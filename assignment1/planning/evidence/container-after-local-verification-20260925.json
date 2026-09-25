@@ -1,0 +1,38 @@
+{
+  "automatic_capture": "Owner container request, superseding ADR, old/new plan, implementation event, regression commands, verification and actual PR URL preserved in English.",
+  "branch": "docs/a1-container-after-local",
+  "changed_file_sha256": {
+    "AGENTS.md": "6ae9229703054a8c13c33728a0384d46e516d6fc62a565d23d75f376da610dc6",
+    "PROCESS_LOG.md": "cf2cc4bfeb4af549f89e619e2ca6cc4bf7288c92616c51f6cd0aaec958b0845a",
+    "README.md": "751aa01c8febb6c54016101632d1714e258a7e7d83f1803094eba7272d29fec8",
+    "planning/M1_COMPATIBILITY.md": "5278471bd5b48124aed2d8d5e7ce3d188894428c6d3a90e5cf460d2bd1d44556",
+    "planning/MILESTONES.md": "3a8bb25e6a5e948004e98081776b73853b4aaca9805426ae6b214b2a1e1b5a70",
+    "planning/REQUIREMENTS.md": "a6948f3c00aeb470e13eff88b1e2ed99fa6ae0ffcd74be50863415883453a72d",
+    "planning/STATUS.md": "e34b38ccd357770274e075144f68c6a9a64b007e333dec6b2de06100f381a3f7",
+    "planning/TEST_PLAN.md": "71a9f1d0cf44ea6ba6e0f41d18efef1a1c5138a38d7c64c468833d62a04b608c",
+    "planning/milestones.json": "4b12d649cd3e98079549f1c1a554e9ab89eaecabd2e79e2c78dda74c561f4f4f"
+  },
+  "checks": {
+    "documentation": "74 assignment-local links valid; prose and proposed flow reviewed in English.",
+    "foundation": "Passed including ledger integrity and staged index.",
+    "gitleaks_staged_and_history": "Passed with existing reviewed assignment-local configuration; no new exceptions.",
+    "independent_review": "No blockers; graded/platform requirement sections unchanged; no historical prompts/ADRs/events/evidence edited.",
+    "milestone_dependencies": "M5C depends on M5; M6 depends on M5C; M0/M1 remain complete; all later stages pending.",
+    "plan_snapshot": "Previous definitions and plan hashes match starting revision; revised definitions and ADR text match immutable snapshot.",
+    "pytest_passed": 66,
+    "scope": "Documentation and traceability only; no application, runtime/config, lockfile, test, or ignore-rule changes.",
+    "subtests_passed": 63
+  },
+  "ci_and_merge": "Pending exact final-head CI at capture. Merge outcome and checked head will be preserved in GitHub/CI artifacts and linked from the next work unit; no direct push to main.",
+  "cloud_operations": 0,
+  "decision_evidence": "planning/evidence/container-after-local-plan-20260925.json",
+  "docker_operations": 0,
+  "main_git_pushes": 0,
+  "pr_base": "main",
+  "pr_url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/4",
+  "provider_calls": 0,
+  "reviewed_change_revision": "1e206e56d97cce9d923d8c23bdac4eccef287c12",
+  "schema_version": 1,
+  "starting_revision": "4c47f3b30f7d689ea1e54fe1a9f9667150381055",
+  "timestamp_utc": "2026-09-25T22:02:30.167799+00:00"
+}
