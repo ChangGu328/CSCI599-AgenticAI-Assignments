@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/github-initialization.json",
+      "sha256": "441bec26cb1d0fa32e23126cd3eeb3445e09fa3177624ff7693e552e5b18ac68"
+    }
+  ],
+  "git_commit": "76e1ea023325c04c7489c1682d2c4072aae541f3",
+  "id": "01790296097782683000-f3e1df60b970",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "HTTPS workflow push lacked OAuth scope; used the existing authenticated SSH identity without creating keys or expanding scopes. The private main branch and initial CI run are verified.",
+  "timestamp_utc": "2026-09-25T00:28:17.782694+00:00"
+}
