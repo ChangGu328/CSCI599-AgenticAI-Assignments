@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-pr-handoff-20260925.json",
+      "sha256": "c6836abd2f8eb80024b31fd27dd45d3fbae192bff9a09b450cfccf4c091927ba"
+    }
+  ],
+  "git_commit": "96b990f1bb10e66303c88d68849e2903c1d2459d",
+  "id": "01790308509083313000-f673c5f2a582",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Create draft PR 2 on the M1 branch and fix failure-report retention after independent review; no main update or milestone completion.",
+  "timestamp_utc": "2026-09-25T03:55:09.083498+00:00"
+}

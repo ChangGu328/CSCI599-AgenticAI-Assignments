@@ -30,7 +30,7 @@ Run from the Assignment 1 directory:
 python3 scripts/workflow.py check
 python3 scripts/workflow.py status
 python3 scripts/workflow.py record --kind decision --summary "Describe a verified decision in English"
-python3 scripts/workflow.py run --label foundation-tests -- python3 -m unittest discover -s tests -v
+python3 scripts/workflow.py run --label regression-tests -- uv run --frozen pytest -q
 ```
 
 Update a milestone using an existing assignment-relative evidence path:
@@ -61,8 +61,11 @@ release reports when relevant.
 The `check` command generates its own structured report in `planning/evidence/`.
 Other `record` events preserve explicit summaries and optional evidence hashes.
 Milestone states are derived from stable definitions in `milestones.json` plus
-append-only milestone events. The `milestone` command adds an event; it does not
-edit JSON status fields. The `status` command refreshes only the generated Markdown
+append-only milestone events. An owner-authorized plan revision preserves a prompt,
+superseding decision, and immutable old/new definitions before editing the active
+plan. Reassess completion explicitly against the revised gates; never rewrite old
+results or treat a deferred requirement as passed. The `milestone` command adds an
+event; it does not edit JSON status fields. The `status` command refreshes only the generated Markdown
 view. It does not watch the desktop, capture every file edit, retrieve all AI
 conversations, or observe commands run elsewhere.
 

@@ -1,19 +1,24 @@
 # Assignment 1 Milestones
 
-This is the execution plan, not a claim of implemented features. The current stage
-is foundation work. Consult [STATUS.md](STATUS.md) for recorded states, the event
+This is the execution plan, not a claim of implemented features. Consult
+[STATUS.md](STATUS.md) for the current milestone and recorded states, the event
 ledger for transitions, and `planning/evidence/` from the assignment root for reports.
 Do not advance a milestone based solely on the presence of a plan or placeholder.
+
+[ADR 0008](decisions/0008-final-stage-cloud-deployment.md) records the owner's
+final-stage cloud decision. M1 is compatibility only. M2-M5 complete local
+implementation and acceptance, M6 owns all GCP setup and deployment, and M7 packages
+the verified release. Cloud gates were moved, not satisfied or removed.
 
 | ID | Milestone | Main outputs | Completion gate |
 | --- | --- | --- | --- |
 | M0 | Foundation | Self-contained directory, local instructions, English docs, workflow records, repository setup | Local checks and tests pass; standalone copy checked; exclusions reviewed; repository setup verified |
-| M1 | Compatibility and deployment preflight | Selected dependency versions, compatibility evidence, resource readiness, lockfiles | Model tool calling, stdio MCP, remote MCP, native memory, and documented cloud prerequisites verified |
-| M2 | HTTP agent and first cloud deployment | Real `/chat`, graph, OpenAI integration, native session memory, first service URL | Local and live basic requests, two-turn recall, isolation, runtime port, and controlled errors verified |
+| M1 | Compatibility baseline | Selected dependency versions, lockfiles, real component compatibility evidence | Model tool calling, stdio/remote MCP, native memory, quality checks, and standalone reproduction verified |
+| M2 | Local HTTP agent and container | Real `/chat`, graph, OpenAI integration, native session memory, non-root local image | Local requests, two-turn recall, isolation, injected port, installed MCP packages, and controlled errors verified |
 | M3 | Three real MCP servers | Filesystem, Tavily Search, Course Resources server, manifest, data | Genuine discovery and invocation demonstrated for each server; argument schemas validated |
 | M4 | Agent reasoning evaluation | Semantic selection, no-tool path, chained calls, held-out questions | Actual model evaluations support appropriate selection and dependent multi-step behavior |
-| M5 | Failure handling and security | Three required fault classes, resource limits, access restrictions, sanitized telemetry | Controlled fault tests pass; no unhandled crashes, secret exposure, or tested boundary violations |
-| M6 | Release and cloud verification | Pinned image, tested revision, live acceptance evidence, measured cost notes | Final live URL passes the rubric scenarios and reasonable held-out queries |
+| M5 | Failure handling and security | Three fault classes, resource limits, access restrictions, sanitized telemetry, complete local application | Fault and boundary tests pass; integrated local HTTP/container acceptance covers all three MCP servers, behavior, and memory before M6 |
+| M6 | Final-stage GCP setup and deployment | Project/readiness checks, first deployment, pinned image/revision, live evidence, cost notes | Cloud prerequisites verified; final unauthenticated URL passes rubric scenarios and reasonable held-out queries |
 | M7 | Final submission | Accurate README and diagrams, owner process narrative, standalone ZIP, release manifest | Empty-directory reproduction succeeds; English/secret/package review passes; submission items are complete |
 
 ## M0: Foundation
@@ -34,31 +39,37 @@ Acceptance evidence:
 
 M0 does not establish model compatibility, live MCP integration, or deployment.
 
-## M1: Compatibility and deployment preflight
+## M1: Compatibility baseline
 
 Verify the Python 3.13 baseline and select exact framework, adapter, MCP SDK, Python
 patch, and Node versions using current official documentation and real compatibility
-experiments. The earlier planning
-discussion flagged adapter migration and SDK version drift; those observations are
-not verified-current facts in this scaffold and must be checked now.
+experiments. The earlier planning discussion flagged adapter migration and SDK
+version drift. The M1 evidence records the verified selections and compatibility
+results; recheck them when upgrading dependencies or resolving a new mismatch.
 
 Confirm available model tool calling, credentials through safe local configuration,
-Tavily access or an explicitly documented alternative, GCP project selection,
-education credit/billing, relevant APIs, and public Cloud Run accessibility. Do not
-log credential values. Do not silently alter account or billing configuration.
+Tavily access or an explicitly documented alternative, genuine stdio and remote
+MCP, native memory retention, and session isolation. Do not log credential values.
+GCP project selection and readiness are M6 work under the owner's revised schedule.
 
-Produce a bounded compatibility report and lockfiles. A passing model call alone
-does not prove protocol adapters and memory work together.
+Produce a bounded compatibility report and lockfiles, with passing local quality
+checks and an assignment-only reproduction. A passing model call alone does not
+prove protocol adapters and memory work together. Historical cloud-preflight
+results remain evidence of their capture time, not a current completion gate.
 
-## M2: HTTP agent and early cloud path
+## M2: Local HTTP agent, native memory, and container
 
 Implement request validation, one reusable graph and checkpointer, session mapping,
 the documented response shape, observability, and the no-tool response path. Build
-the non-root container and deploy the first useful service early enough to expose
-platform problems before the end of the project.
+and run the slim multi-stage non-root container locally; check injected `PORT`,
+`0.0.0.0`, dependency availability without startup downloads, and process shutdown.
+Use local container tooling; do not substitute a GCP build or deployment for this
+stage. A missing local prerequisite must be resolved or explicitly reported.
 
-Verify same-instance memory and interleaved session isolation locally and on the
-live service. Record instance/revision identifiers so memory limitations are clear.
+Verify two-turn recall and interleaved session isolation through the local HTTP
+service. Record process/container identity so memory limitations are clear. Local
+model calls may use OpenAI; local development does not mean an offline model.
+The corresponding live-cloud tests remain mandatory in M6.
 
 ## M3: Genuine MCP integration
 
@@ -85,10 +96,24 @@ distinct categories. Verify bounded recovery, understandable outcomes, and the
 ability to handle another request afterward. Test path boundaries, forbidden tool
 use, arbitrary SQL rejection, prompt injection, input/output limits, and redaction.
 
-## M6: Verified cloud release
+Before entering M6, retain complete local HTTP and container acceptance for the
+three real MCP servers, native memory/recall/isolation, semantic selection, no-tool
+responses, dependent tool calls, held-out local queries, and failure/security tests.
+Prepare accurate local run instructions and review the evidence against requirement
+IDs. A minimal M2 response is not the full local acceptance gate.
 
-Build a fixed artifact and record its source revision, lockfile digests, image
-digest, and Cloud Run revision. Test the service from a client that does not rely on
+## M6: Final-stage GCP setup, deployment, and live verification
+
+Begin only after M2-M5 local acceptance. Create/select the intended GCP project in
+the authorized deployment stage; inspect lifecycle, billing and education credits,
+required APIs, region, deployer/build/runtime permissions, and public-access policy.
+Distinguish account readiness from credit availability. Record any necessary
+configuration changes and resolve prerequisite failures before deployment. Recheck
+current platform requirements rather than relying on earlier local-tool inventory.
+
+Perform the first deployment here, then fix and verify cloud-specific issues before
+calling the release complete. Build a fixed artifact and record its source revision,
+lockfile digests, image digest, and Cloud Run revision. Test the service from a client that does not rely on
 the developer's existing cloud authentication. Verify three MCP servers, memory,
 multi-step behavior, reasonable unfamiliar queries, and failure handling as safely
 as the deployed environment allows. Record measured costs and test coverage limits.

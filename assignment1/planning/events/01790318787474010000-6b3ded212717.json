@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-completion-local-first-20260925.json",
+      "sha256": "0f7c324bbed579c81267af01f07eada48caa36678203f62af2f9040738b538a5"
+    }
+  ],
+  "git_commit": "404a55d09073f622678f5412422f1c458398e52b",
+  "id": "01790318787474010000-6b3ded212717",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Rechecked existing M1 source hashes and exact-revision successful CI against revised compatibility gates; cloud remains pending in M6.",
+  "timestamp_utc": "2026-09-25T06:46:27.474040+00:00"
+}

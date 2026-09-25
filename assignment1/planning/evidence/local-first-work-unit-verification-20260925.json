@@ -1,0 +1,44 @@
+{
+  "branch": "docs/a1-final-cloud-stage",
+  "changed_file_sha256": {
+    ".env.example": "6302f5d3339df65a8d95eb831fffd943830ea82256c5602efe71d349946e8c1e",
+    ".gitleaks.toml": "de949e1d8ba06b37494221ac063be5f62b682d64342a10f38bd4d0369a272ea5",
+    "AGENTS.md": "3fad3b2d3095f2ee6272d83005b27ff968126b35587dd0d95c16a1587bbd0d63",
+    "PROCESS_LOG.md": "ca28bad93b07edac14b3bae84a072f5cad4405e005653397cca12535103743bf",
+    "README.md": "0cb2c787f8c0ddd999f4f92636965ca10f70d4714c422fa8275e47f4c8a1cac1",
+    "planning/M1_COMPATIBILITY.md": "a2335ebb4c91c87f501f3e4278d663bd2a4d4ec23af84ed0b014e3446566db74",
+    "planning/MILESTONES.md": "b400dba1f9c93d1e8519801870476a19e61290e1b2489f9b897e4a17a94fa102",
+    "planning/README.md": "43c1c8366ba01555aac6b7dc04bb824eb613947e631b2999378b56ea49b5c509",
+    "planning/REPOSITORY_SAFETY.md": "e912e337cb680a8240ad87dd3ae6d286f1a38742853245b4ff8af11a3d9fd3ac",
+    "planning/REQUIREMENTS.md": "a1752699b9d0873e3ef1a81dc88b1e58b87db4db02a485a99a518097128b1d13",
+    "planning/STATUS.md": "868637de97a022a6b98b33cdd9107035413f4e91ff6c653fe507d8577ccd9374",
+    "planning/TEST_PLAN.md": "3217a70954e31d7f8404c38e1a4e87036c4674ba50fc4c170ff10f81efe641c4",
+    "planning/milestones.json": "45886fa8d5475032e34c8261fe7baa58ef3a30c32c312f8a7ffa232905dca6b5"
+  },
+  "checks": {
+    "documentation": "65 assignment-local Markdown links checked before scanner documentation addition; plan and English prose manually reviewed",
+    "foundation": "Structure, ASCII, recognized-secret patterns, ledger hashes and staged index passed",
+    "gitleaks_history": "Passed at starting history before this commit",
+    "gitleaks_staged": "Passed with exact-path and exact-public-checksum exception; initial false positive preserved separately",
+    "independent_review": "Passed after updating stale M1 dependency-research wording",
+    "pytest": "66 tests and 63 subtests passed",
+    "repository": "Still private; active non-main branch; no deletions, source/test/lock/ignore changes or key configuration edits",
+    "scanner_boundary": "Five actual fixture cases passed; default detection, exact allow, same-file unrelated credential, wrong-file checksum and export path verified"
+  },
+  "cloud_actions": [],
+  "decisions": [
+    "planning/evidence/local-first-plan-revision-20260925.json",
+    "planning/evidence/local-first-scanner-decision-20260925.json"
+  ],
+  "dependency_branch": "a1/m1-compatibility",
+  "milestone_outcome": "M1 complete against revised compatibility gates; M2-M7 pending. GCP readiness moved to M6, not passed.",
+  "parent_pr_url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/2",
+  "prompt": "planning/prompts/2026-09-25T064117Z-cloud-at-final-stage.md",
+  "provider_calls": 0,
+  "runtime_implementation_added": false,
+  "schema_version": 1,
+  "scope_correction_after_completion_snapshot": "Added assignment-local Gitleaks configuration and explicit CI scanner configuration to resolve a verified public-checksum false positive while preserving immutable evidence and default rules. Application code is unchanged.",
+  "starting_revision": "404a55d09073f622678f5412422f1c458398e52b",
+  "timestamp_utc": "2026-09-25T06:53:43.713790+00:00",
+  "verification_boundary": "No paid provider rerun or cloud verification was needed for this scheduling and scanner-configuration change. CI for the committed PR head must pass before merge."
+}

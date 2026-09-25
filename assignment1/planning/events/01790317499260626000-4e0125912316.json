@@ -1,0 +1,28 @@
+{
+  "details": {
+    "capture_policy": "Arguments, environment, stdout, and stderr are not persisted.",
+    "executable": "mypy",
+    "git_dirty": true,
+    "label": "m1-configured-types",
+    "run_id": "1e132c2a23104be09bd8022985f4ab26",
+    "source_sha256": {
+      "app/__init__.py": "1e6ca8d0137040505364bf74093b5c7ca82416412fa9fb2180b4411b4a9d5d4e",
+      "main.py": "9e3239319660b044debf64f6f478410a220e187aec94c34ee6d34a8104ca488a",
+      "scripts/__init__.py": "a1e3db235600de24b1f13aa4b8e00d6ac1e651b8e47c60c01ac31dbe83763175",
+      "scripts/compatibility.py": "efe90f0356b74ae8587a3b0c6c73753fb72b60a16c58818b239edc0cf06a0dec",
+      "scripts/preflight.py": "49f00f28af509b6091aef86cf0d1971f965bc311f335506d3b1202cc15beea2a",
+      "scripts/workflow.py": "d770c5d0ffae2e182a25b42d580da5f2441f2ee369deb9a014d8a24a390ba92d",
+      "tests/test_compatibility.py": "e1cd7d184f8088116306d8b5f2c107307741f74886210879318af4b55736ec9f",
+      "tests/test_ignore_policy.py": "2431dacde7b7f8be7c1cf3c8fd2d497daa2c389035cdfddd9130a0355247a155",
+      "tests/test_preflight.py": "c460d3f83d00933c25eabd0d26ce11039056b56809773c17965e5dd045dcdf31",
+      "tests/test_workflow.py": "69444b7e4cf75b8a16abde1f766fa5df1fe01f4ad2321853e7fe25210dab41a6"
+    }
+  },
+  "evidence": [],
+  "git_commit": "5a5613568a4c6e101db21df7789da723da83e5c8",
+  "id": "01790317499260626000-4e0125912316",
+  "kind": "command_started",
+  "schema_version": 1,
+  "summary": "Started command: m1-configured-types.",
+  "timestamp_utc": "2026-09-25T06:24:59.260660+00:00"
+}

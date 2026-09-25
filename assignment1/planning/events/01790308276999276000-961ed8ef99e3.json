@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-progress-verification-20260925.json",
+      "sha256": "ed9fb8a81711adf93456ae1cb9d97e9de58a344761a752f563f9bcca10fd3234"
+    }
+  ],
+  "git_commit": "f6d0081da9681c47bf43e3e159b611edc466ef21",
+  "id": "01790308276999276000-961ed8ef99e3",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Verify local and standalone regressions, genuine offline MCP/native memory, type/lint checks, dependency integrity, and staged/history secret scans.",
+  "timestamp_utc": "2026-09-25T03:51:16.999295+00:00"
+}

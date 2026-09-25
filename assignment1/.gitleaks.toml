@@ -1,0 +1,13 @@
+# See planning/evidence/local-first-scanner-decision-20260925.json.
+# Keep default rules; both the report path and verified public digest must match.
+title = "Exact reviewed public evidence digest"
+[extend]
+useDefault = true
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+description = "The exact SHA256 of the reviewed Tavily evidence in the M1 completion report."
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^03d611bff918140756e8b87b7321b1aa9841f5a137e3d7ddb9e098ec48cac1f6$''']
+paths = ['''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m1-completion-local-first-20260925\.json$''']

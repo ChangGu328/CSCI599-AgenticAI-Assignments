@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-09-25T03:24:26.873476+00:00",
+  "milestone": "M1",
+  "scope": "Read-only Cloud Run prerequisites research and local tool inspection. No project API calls, deployment, API enablement, billing, IAM, login, or SDK configuration changes.",
+  "project_selection": {
+    "owner_selected_project_id": "not provided to this investigator",
+    "default_gcloud_project_is_set": false,
+    "default_gcloud_run_region_is_set": false,
+    "read_only_project_checks": "not executed; require an explicitly selected project"
+  },
+  "local_observations": {
+    "docker": {
+      "cli_version": "29.7.2",
+      "cli_build": "a7dcaa6",
+      "cli_available": true,
+      "daemon_accessible": false,
+      "daemon_error_category": "Docker socket missing",
+      "container_build_verified": false,
+      "commands": [
+        "docker --version",
+        "docker info --format '{{json .ServerVersion}}'"
+      ]
+    },
+    "gcloud": {
+      "sdk_version": "586.0.0",
+      "core_version": "2026.09.20",
+      "sdk_bundled_python_version": "3.14.7",
+      "default_account_is_set": true,
+      "stored_account_count": 1,
+      "active_account_count": 1,
+      "credential_file_override_is_set": false,
+      "remote_token_validity": "not tested",
+      "account_identifiers_retained": false,
+      "commands": [
+        "gcloud version --format=json",
+        "gcloud config list --format=json",
+        "gcloud auth list --format=json"
+      ],
+      "execution_notes": [
+        "Version inspection used an empty temporary CLOUDSDK_CONFIG. Existing config and login inspection used the existing config, with file logging and prompts disabled.",
+        "Raw config and account-list output was captured in memory and reduced to booleans and counts before printing. No auth data was copied.",
+        "The sandbox denied the first auth-list credential-database read; the same sanitized read succeeded with scoped escalation."
+      ],
+      "help_verification": {
+        "commands": [
+          "gcloud billing projects describe --help",
+          "gcloud org-policies describe --help"
+        ],
+        "result": "Both commands exist in SDK 586.0.0; org-policies describe supports --effective and --project. Help inspected using an empty temporary CLOUDSDK_CONFIG."
+      }
+    }
+  },
+  "prerequisites": [
+    {
+      "item": "Project and billing",
+      "requirement": "Select the intended project explicitly and verify that billing is enabled. Confirm the linked billing account is the intended course account.",
+      "actual_status": "unverified",
+      "source": "https://docs.cloud.google.com/run/docs/setup"
+    },
+    {
+      "item": "Education credit",
+      "requirement": "Confirm credit redemption, remaining value, applicable services, and expiration on the selected billing account. An enabled billing flag does not prove credit availability.",
+      "actual_status": "unverified",
+      "sources": [
+        "https://docs.cloud.google.com/billing/docs/how-to/edu-grants",
+        "https://docs.cloud.google.com/billing/docs/how-to/resolve-issues"
+      ]
+    },
+    {
+      "item": "APIs",
+      "requirement": "Check run.googleapis.com and artifactregistry.googleapis.com for image deployment; cloudbuild.googleapis.com for a cloud build; secretmanager.googleapis.com when using Secret Manager. Enablement requires separate authorized work.",
+      "actual_status": "unverified",
+      "sources": [
+        "https://docs.cloud.google.com/run/docs/setup",
+        "https://docs.cloud.google.com/run/docs/deploying-source-code",
+        "https://docs.cloud.google.com/run/docs/configuring/services/secrets"
+      ]
+    },
+    {
+      "item": "Container deployment IAM",
+      "requirement": "The deployer needs Cloud Run Developer, Service Account User on the runtime identity, and Artifact Registry Reader on the image repository. Image publishing separately requires repository write access.",
+      "actual_status": "unverified",
+      "source": "https://docs.cloud.google.com/run/docs/deploying"
+    },
+    {
+      "item": "Source deployment IAM, if selected",
+      "requirement": "The deployer needs Cloud Run Source Developer, Service Usage Consumer, and Service Account User. The build identity needs Cloud Run Builder. Source deployment creates builds and may create its Artifact Registry repository.",
+      "actual_status": "unverified; no build path selected here",
+      "source": "https://docs.cloud.google.com/run/docs/deploying-source-code"
+    },
+    {
+      "item": "Secrets",
+      "requirement": "Use Secret Manager for deployed provider keys; grant the runtime identity Secret Manager Secret Accessor on the necessary secrets. Pin secret versions for environment-variable injection. Never bake local .env into images or uploads.",
+      "actual_status": "unverified; no secrets read or created",
+      "source": "https://docs.cloud.google.com/run/docs/configuring/services/secrets"
+    },
+    {
+      "item": "Public Cloud Run access",
+      "requirement": "A grading URL needs publicly reachable ingress and unauthenticated invocation. Current guidance recommends disabling the Invoker IAM check; constraints/run.managed.requireInvokerIam can prevent this. The alternative allUsers invoker binding can be blocked by domain-restricted-sharing policy. Public-access configuration requires run.services.setIamPolicy in addition to create/update.",
+      "actual_status": "unverified; no service exists for this investigation",
+      "source": "https://docs.cloud.google.com/run/docs/authenticating/public"
+    }
+  ],
+  "pending_read_only_checks_after_explicit_project_selection": [
+    {
+      "command": "gcloud projects describe PROJECT_ID --format=json",
+      "retain_only": "lifecycle status and whether a parent organization exists"
+    },
+    {
+      "command": "gcloud billing projects describe PROJECT_ID --format=json",
+      "retain_only": "billingEnabled and whether a billing account is linked; suppress billing account identifier"
+    },
+    {
+      "command": "gcloud services list --enabled --project=PROJECT_ID --format=value(config.name)",
+      "retain_only": "booleans for required service names"
+    },
+    {
+      "command": "gcloud org-policies describe run.managed.requireInvokerIam --project=PROJECT_ID --effective --format=json",
+      "retain_only": "effective constraint behavior; unavailable/denied does not mean unrestricted"
+    },
+    {
+      "command": "gcloud org-policies describe iam.allowedPolicyMemberDomains --project=PROJECT_ID --effective --format=json",
+      "retain_only": "effective domain restriction behavior"
+    },
+    {
+      "command": "gcloud org-policies describe run.allowedIngress --project=PROJECT_ID --effective --format=json",
+      "retain_only": "whether public ingress is allowed"
+    }
+  ],
+  "limits": [
+    "Read-only local account presence does not establish remote credential validity or deployment permissions.",
+    "No billing or promotional-credit status can be established without the selected project and appropriate billing-account visibility.",
+    "A successful policy read is only part of readiness; actual unauthenticated URL access must be tested after deployment.",
+    "A missing Docker daemon prevents local build validation, but a later authorized Cloud Build path can build an image without local Docker.",
+    "No runtime region, quota, service identity, registry repository, secret access, or deployment route was selected or altered."
+  ],
+  "sources_checked_at_utc": "2026-09-25T03:24:26.873691+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-compatibility-decision.json",
+      "sha256": "498be52eb659828f8912a725c4922023524ab01708d3206a1ab07f165acd5275"
+    }
+  ],
+  "git_commit": "f6d0081da9681c47bf43e3e159b611edc466ef21",
+  "id": "01790308174453370000-c46cf19b3ea0",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Select pinned maintained MCP integration, native checkpoint probes, bounded provider checks, and read-only cloud preflight; online and project gates remain unverified.",
+  "timestamp_utc": "2026-09-25T03:49:34.453532+00:00"
+}

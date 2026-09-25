@@ -1,0 +1,76 @@
+{
+  "branch": "docs/a1-final-cloud-stage",
+  "ci_rechecked_this_work_unit": [
+    {
+      "conclusion": "success",
+      "head_sha": "404a55d09073f622678f5412422f1c458398e52b",
+      "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/actions/runs/36103128711"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "404a55d09073f622678f5412422f1c458398e52b",
+      "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/actions/runs/36103131365"
+    }
+  ],
+  "completed_acceptance": [
+    "Verify framework/model/MCP compatibility with genuine local and remote calls",
+    "Verify native memory retention and session isolation in the bounded model integration",
+    "Pin compatible dependencies and verify offline quality and standalone reproduction"
+  ],
+  "deferred_unverified_gate": {
+    "milestone": "M6",
+    "reason": "Latest owner instruction puts GCP deployment at the end of the project, after local M2-M5 acceptance.",
+    "scope": "GCP project creation/selection, billing and education-credit verification, APIs, IAM, region/public access, initial deployment and final live acceptance.",
+    "status": "Pending, not passed or waived."
+  },
+  "definition_revision_evidence": "planning/evidence/local-first-plan-revision-20260925.json",
+  "definitions_sha256": "45886fa8d5475032e34c8261fe7baa58ef3a30c32c312f8a7ffa232905dca6b5",
+  "evidence_sha256": {
+    "planning/evidence/local-first-plan-revision-20260925.json": "dd7b0546d9b317e8d797f1595a25cf427ad7af4fba8fbaca640f106635fa85eb",
+    "planning/evidence/m1-configured-provider-verification-20260925.json": "33fdc614a2e0ee01485f543147638dd860041c8f8809fd605de66e5ba27cbb7b",
+    "planning/evidence/m1-dependency-verification.json": "d91ef2a2ab51cd71ec35b1d01256cb41d4d0f7ef38bcbe6371614ed8361059da",
+    "planning/evidence/m1-offline-local-20260925.json": "ec4dddec5a2a1c664297f3fa3837452bac0a4d9a912e95dfd66870953924321f",
+    "planning/evidence/m1-preflight-openai-sol-recheck-20260925.json": "557f9425a48218508484d68f0cb88095db3ea5f942e97436aed039867687e568",
+    "planning/evidence/m1-preflight-tavily-keyed-20260925.json": "03d611bff918140756e8b87b7321b1aa9841f5a137e3d7ddb9e098ec48cac1f6",
+    "planning/evidence/m1-standalone-verification-20260925.json": "14d0c2bc7b0663b4bfb79323e54152ea60a25a2372ba52f593a297847b78bdea"
+  },
+  "independent_review": "A delegated read-only review found no remaining non-cloud M1 gate and confirmed provider report source hashes match current files.",
+  "lockfile_sha256": {
+    "package-lock.json": "cfb51f9d71f8a11b4657b781da484c82601db6d73844b526babd547611f47fc5",
+    "uv.lock": "78d85c9cc022c121680516460412f06670ff3c6bb74a4ece16e9a9b56ff37503"
+  },
+  "m2_status": "pending; enter on a fresh branch",
+  "milestone": "M1",
+  "not_implemented": [
+    "HTTP agent",
+    "Custom SQLite MCP server",
+    "Semantic agent evaluation",
+    "Production permission and error boundaries",
+    "Local container runtime",
+    "Cloud Run deployment"
+  ],
+  "preserved_history": "Earlier failed probes, ADR 0007, in-progress events and GCP pending-gate reports remain unchanged; this report supersedes their milestone allocation, not their factual observations.",
+  "requirement_ids": [
+    "OWNER-07",
+    "OWNER-08",
+    "OWNER-09",
+    "OWNER-10"
+  ],
+  "schema_version": 1,
+  "source_hashes_rechecked": {
+    "scripts/compatibility.py": "efe90f0356b74ae8587a3b0c6c73753fb72b60a16c58818b239edc0cf06a0dec",
+    "scripts/preflight.py": "49f00f28af509b6091aef86cf0d1971f965bc311f335506d3b1202cc15beea2a",
+    "tests/test_preflight.py": "c460d3f83d00933c25eabd0d26ce11039056b56809773c17965e5dd045dcdf31"
+  },
+  "starting_revision": "404a55d09073f622678f5412422f1c458398e52b",
+  "status": "complete under owner-approved revised compatibility gates",
+  "timestamp_utc": "2026-09-25T06:46:27.398740+00:00",
+  "verified_gates": {
+    "dependencies_and_quality": "Pinned dependencies; recorded suite of 66 tests plus 63 subtests, Ruff lint/format, strict M1/app mypy, dependency audits and secret scans passed at checked revision.",
+    "local_protocol": "Real Filesystem stdio discovery, original-schema validation, random fixture read, and maintained adapter invocation; five offline checks passed.",
+    "model_and_native_memory": "Configured gpt-5.6-sol completed four model calls, one actual MCP fixture read, same-session recall, and cross-session isolation using native checkpoints.",
+    "remote_protocol": "Credential-backed Tavily MCP discovery/schema validation and one search with a usable public source.",
+    "standalone": "Separate assignment-only install and real offline probe passed; exact checked revision CI also includes fresh standalone reproduction."
+  },
+  "work_unit_effect": "Documentation and evidence revision only; no new model or Tavily calls, no cloud requests/mutations/builds/deployments, and no M2 implementation."
+}

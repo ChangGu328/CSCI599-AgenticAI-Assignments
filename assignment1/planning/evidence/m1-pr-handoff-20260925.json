@@ -1,0 +1,27 @@
+{
+  "ci_status": "The recorded PR head is the initial code commit. Follow-up changes require fresh exact-head CI; its outcome is retained by GitHub and validated Actions artifacts.",
+  "ci_workflow_sha256": "ba01bd8877e709e29c73fe90de2dd958ad603edc2c3786bcd0eecab9a1058249",
+  "followup_changes": [
+    "Preserve the standalone CI JSON report for both successful and failed probe exits, then return the original exit code.",
+    "Describe the model experiment as a tool round trip and recall check; do not claim an unasserted synthesis result."
+  ],
+  "followup_validation": "Actual extracted CI shell tail simulated with exit codes 0 and 1; both copied the available report and preserved the exit code.",
+  "main_policy": "No Git push to main. PR remains draft and will not be merged while required M1 online/cloud gates are unverified.",
+  "milestone": "M1",
+  "pull_request": {
+    "baseRefName": "main",
+    "headRefName": "a1/m1-compatibility",
+    "headRefOid": "96b990f1bb10e66303c88d68849e2903c1d2459d",
+    "isDraft": true,
+    "state": "OPEN",
+    "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/2"
+  },
+  "required_owner_configuration": [
+    "Local OPENAI_API_KEY for the bounded model experiment.",
+    "Local GCP_PROJECT_ID for explicit-project read-only readiness inspection.",
+    "A usable Tavily credential or separately verified alternative after the failed keyless experiment."
+  ],
+  "review_outcome": "Independent final review confirmed source/lock evidence hashes, truthful pending gates, and separate-session process cleanup.",
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-25T03:55:09.037351+00:00"
+}

@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M1",
+    "previous_status": "in_progress",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-progress-verification-20260925.json",
+      "sha256": "ed9fb8a81711adf93456ae1cb9d97e9de58a344761a752f563f9bcca10fd3234"
+    }
+  ],
+  "git_commit": "f6d0081da9681c47bf43e3e159b611edc466ef21",
+  "id": "01790308277059928000-722502ff9c44",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "Offline baseline verified. Real OpenAI integration, usable remote MCP result, and selected GCP project readiness still require evidence.",
+  "timestamp_utc": "2026-09-25T03:51:17.059961+00:00"
+}

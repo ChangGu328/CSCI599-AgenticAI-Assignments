@@ -1,0 +1,210 @@
+{
+  "branch": "docs/a1-final-cloud-stage",
+  "cloud_actions_this_work_unit": [],
+  "cloud_status": "Deferred to M6, not verified; no project exists per owner.",
+  "decision_path": "planning/decisions/0008-final-stage-cloud-deployment.md",
+  "decision_text": "# ADR 0008: Complete Local Development Before Final-Stage GCP Deployment\n\n- Captured at (UTC): 2026-09-25T06:42:41.372391+00:00\n- Status: accepted owner scheduling decision; milestone mapping is the agent's implementation of that decision.\n- Source: [owner clarification](../prompts/2026-09-25T064117Z-cloud-at-final-stage.md).\n- Milestones: M1-M7; requirements: OWNER-07 through OWNER-10, DEPLOY-01 through DEPLOY-04, LIVE-01, MEM-02 through MEM-04, SUB-03.\n- Branch: `docs/a1-final-cloud-stage`.\n- Dependency branch and starting revision: `a1/m1-compatibility` at `404a55d09073f622678f5412422f1c458398e52b`.\n- Supersedes: cloud scheduling and the cloud completion gate in ADR 0007 and the initial M1/M2 plan; compatibility selections remain unchanged.\n\n## Context\n\nThe owner has not created a GCP project. After initially deferring cloud deployment\nuntil local operation, the owner clarified that deployment belongs at the end of\nthe project. This replaces the earlier M1 cloud preflight and M2 early-deployment\nschedule. Existing successful compatibility evidence is sufficient to review M1\nunder a compatibility-only gate. Moving a gate does not make its checks pass.\n\n## Decision\n\n1. M1 covers pinned dependencies, genuine local and remote MCP, integrated model\n   tool calling, native memory, quality checks, and standalone reproduction.\n2. M2 implements and verifies the local HTTP agent, native session memory, and\n   non-root container. M3 integrates all three genuine MCP servers; M4 evaluates\n   semantic/no-tool/chained behavior; M5 verifies failures, safety, and the complete\n   local application and container. Local execution can use OpenAI and Tavily.\n3. M6 begins only after M2-M5 have actual acceptance evidence. It owns GCP project\n   creation/selection, billing and education-credit verification, required APIs,\n   IAM roles, region and public-access readiness, initial deployment, and final\n   live release validation. Recheck current cloud prerequisites at that time.\n4. M7 completes accurate English documentation and the standalone submission using\n   M6's real release evidence. Documentation and factual process records continue\n   throughout development; final packaging follows the live test results.\n5. Cloud checks remain pending. Do not request GCP project configuration as an M1\n   blocker or perform cloud account/project operations during this work unit.\n   Future cloud operations must remain within the authorized deployment scope.\n6. Preserve prior prompts, ADRs, failed attempts, and in-progress events unchanged.\n   Add a versioned plan snapshot, a new M1 completion report, and append-only events\n   that explicitly identify the revised acceptance criteria.\n\n## Alternatives\n\nKeeping cloud readiness in M1 would block local progress despite the owner's new\ninstruction. Deploying immediately after minimal M2 operation follows the earlier,\nless-specific message but conflicts with the latest final-stage instruction.\nRemoving Cloud Run entirely would fail the handout's required live deployment and\nis not an accepted alternative.\n\n## Consequences and acceptance\n\nNo rubric requirement or weight is removed. The release still requires a real\nunauthenticated Cloud Run URL, three genuine MCP servers, native memory, reasonable\nunfamiliar queries, failure handling, cost disclosure, and availability through\ngrading. Local passes never substitute for live cloud results. Cloud integration\nissues will be discovered in M6; reserve time for fixes and repeat affected tests\nbefore packaging. Local container verification reduces some deployment uncertainty.\n\nM1 can complete only against the revised gates with the existing successful\ncompatibility and verification reports. Production HTTP, semantic tool selection,\ncustom SQLite MCP, container runtime, and live cloud behavior remain future work.\nThis scheduling change does not implement M2. Start M2 on a fresh branch when that\nstage is entered.\n\n## Evidence\n\n- [Immutable old/new plan and decision snapshot](../evidence/local-first-plan-revision-20260925.json).\n- [Configured model and remote MCP verification](../evidence/m1-configured-provider-verification-20260925.json).\n- [Offline MCP and native memory](../evidence/m1-offline-local-20260925.json).\n- [Dependencies and lockfiles](../evidence/m1-dependency-verification.json).\n- [Standalone reproduction](../evidence/m1-standalone-verification-20260925.json).\n",
+  "dependency_branch": "a1/m1-compatibility",
+  "previous_definitions": [
+    {
+      "acceptance": [
+        "Self-contained assignment1 scaffold",
+        "English instructions and planning records",
+        "Foundation tests and standalone verification"
+      ],
+      "depends_on": [],
+      "id": "M0",
+      "title": "Repository foundation and traceability"
+    },
+    {
+      "acceptance": [
+        "Verify framework/model/MCP compatibility",
+        "Pin compatible dependencies",
+        "Verify cloud access and required resources"
+      ],
+      "depends_on": [
+        "M0"
+      ],
+      "id": "M1",
+      "title": "Compatibility spike and deployment preflight"
+    },
+    {
+      "acceptance": [
+        "POST /chat contract",
+        "Framework-native session memory and isolation",
+        "Initial Cloud Run URL"
+      ],
+      "depends_on": [
+        "M1"
+      ],
+      "id": "M2",
+      "title": "HTTP graph memory and first cloud deployment"
+    },
+    {
+      "acceptance": [
+        "Real discovery and calls against each server",
+        "Input schema validation",
+        "Document additional server rationale"
+      ],
+      "depends_on": [
+        "M2"
+      ],
+      "id": "M3",
+      "title": "Three real MCP integrations"
+    },
+    {
+      "acceptance": [
+        "No-tool and correct-tool queries",
+        "Dependent multi-step calls",
+        "Held-out query evaluation"
+      ],
+      "depends_on": [
+        "M3"
+      ],
+      "id": "M4",
+      "title": "Agent behavior evaluation"
+    },
+    {
+      "acceptance": [
+        "Three MCP failure categories",
+        "Filesystem and database permissions",
+        "Timeouts and secret-safe observability"
+      ],
+      "depends_on": [
+        "M4"
+      ],
+      "id": "M5",
+      "title": "Failure handling and security"
+    },
+    {
+      "acceptance": [
+        "Pinned image and Cloud Run revision",
+        "Unauthenticated endpoint validation",
+        "Cloud memory/tool tests and cost disclosure"
+      ],
+      "depends_on": [
+        "M5"
+      ],
+      "id": "M6",
+      "title": "Release deployment and verification"
+    },
+    {
+      "acceptance": [
+        "README and three accurate architecture diagrams",
+        "Human-written process narrative and reflection",
+        "Clean standalone ZIP verification"
+      ],
+      "depends_on": [
+        "M6"
+      ],
+      "id": "M7",
+      "title": "English documentation and final submission"
+    }
+  ],
+  "previous_milestones_file_sha256": "91ab25981586e9a425c8005ff07b6afc6e2eec5929cd663a4306102fbfcaf24d",
+  "previous_plan_sha256": "50299c00eb064fab54abe49539b833e4f2e1561acaabae14e910e349b9fcd51d",
+  "prompt": "planning/prompts/2026-09-25T064117Z-cloud-at-final-stage.md",
+  "revised_definitions": [
+    {
+      "acceptance": [
+        "Self-contained assignment1 scaffold",
+        "English instructions and planning records",
+        "Foundation tests and standalone verification"
+      ],
+      "depends_on": [],
+      "id": "M0",
+      "title": "Repository foundation and traceability"
+    },
+    {
+      "acceptance": [
+        "Verify framework/model/MCP compatibility with genuine local and remote calls",
+        "Verify native memory retention and session isolation in the bounded model integration",
+        "Pin compatible dependencies and verify offline quality and standalone reproduction"
+      ],
+      "depends_on": [
+        "M0"
+      ],
+      "id": "M1",
+      "title": "Compatibility baseline"
+    },
+    {
+      "acceptance": [
+        "Local POST /chat contract and controlled errors",
+        "Framework-native session memory and isolation",
+        "Local non-root container, injected PORT, and installed MCP dependencies"
+      ],
+      "depends_on": [
+        "M1"
+      ],
+      "id": "M2",
+      "title": "Local HTTP agent, native memory, and container"
+    },
+    {
+      "acceptance": [
+        "Real discovery and calls against each server",
+        "Input schema validation",
+        "Document additional server rationale"
+      ],
+      "depends_on": [
+        "M2"
+      ],
+      "id": "M3",
+      "title": "Three real MCP integrations"
+    },
+    {
+      "acceptance": [
+        "No-tool and correct-tool queries",
+        "Dependent multi-step calls",
+        "Held-out query evaluation"
+      ],
+      "depends_on": [
+        "M3"
+      ],
+      "id": "M4",
+      "title": "Agent behavior evaluation"
+    },
+    {
+      "acceptance": [
+        "Three MCP failure categories",
+        "Filesystem and database permissions",
+        "Timeouts and secret-safe observability",
+        "Full local HTTP and container acceptance with all three MCP servers, memory, behavior, and safety evidence before M6"
+      ],
+      "depends_on": [
+        "M4"
+      ],
+      "id": "M5",
+      "title": "Failure handling and security"
+    },
+    {
+      "acceptance": [
+        "Create/select GCP project and verify billing/credits, APIs, permissions, region, and public-access prerequisites",
+        "First Cloud Run deployment and pinned release image/revision",
+        "Unauthenticated endpoint validation",
+        "Cloud memory/tool/behavior/error tests and cost disclosure"
+      ],
+      "depends_on": [
+        "M5"
+      ],
+      "id": "M6",
+      "title": "Final-stage GCP setup, deployment, and live verification"
+    },
+    {
+      "acceptance": [
+        "README and three accurate architecture diagrams",
+        "Human-written process narrative and reflection",
+        "Clean standalone ZIP verification"
+      ],
+      "depends_on": [
+        "M6"
+      ],
+      "id": "M7",
+      "title": "English documentation and final submission"
+    }
+  ],
+  "rubric_requirements_removed": [],
+  "schema_version": 1,
+  "starting_revision": "404a55d09073f622678f5412422f1c458398e52b",
+  "status": "accepted owner scheduling change",
+  "timestamp_utc": "2026-09-25T06:42:41.372391+00:00"
+}

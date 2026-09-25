@@ -1,7 +1,7 @@
 # Test and Verification Plan
 
-Only foundation checks belong to the current scaffold. All application and cloud
-cases below are planned until evidence records show actual execution.
+Foundation and bounded M1 compatibility checks are implemented. Application and
+cloud cases below remain planned until evidence records show actual execution.
 
 ## Verification layers
 
@@ -18,11 +18,36 @@ Current foundation commands use Python 3.13 (`>=3.13,<3.14`):
 
 ```sh
 python3 scripts/workflow.py check
-python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -p test_workflow.py -v
+python3 -m unittest discover -s tests -p test_ignore_policy.py -v
 ```
 
-Introduce pytest, Ruff, and a type checker only after dependency selection and
-configuration. Document actual commands and results at that time.
+After the locked setup in [M1_COMPATIBILITY.md](M1_COMPATIBILITY.md), run
+`uv run --frozen pytest -q`, `uv run --frozen ruff check .`,
+`uv run --frozen ruff format --check .`, and `uv run --frozen mypy`.
+Strict typing covers M1 probes and `app/`; the older workflow is not yet fully
+annotated. Explicit protocol probes run separately from ordinary unit tests.
+
+M1 checks genuine Filesystem discovery/schema validation/read and adapter calls,
+native state retention/isolation, remote Tavily discovery/search, and a bounded
+integrated model/tool/memory experiment. Only actually executed modes count as
+evidence. Offline graph plumbing does not establish model behavior. Online calls
+are opt-in commands and never run as part of ordinary pytest or CI.
+
+## Stage allocation and local completion gate
+
+Under [ADR 0008](decisions/0008-final-stage-cloud-deployment.md), M1 verifies bounded
+component compatibility. M2 owns local T-API-01, T-MEM-01/02, and T-CONTAINER-01/02/03.
+M3 owns actual three-server integration and schemas; M4 owns real model behavior;
+M5 owns faults, security, and integrated local HTTP/container regression of all
+these paths. Preserve code/configuration revisions and observable evidence.
+
+M6 begins after this complete local gate, with GCP project creation/selection and
+readiness followed by the first deployment and final live acceptance. T-LIVE-01,
+T-MEM-03, live session isolation/recall, and deployed MCP/behavior/fault checks remain
+mandatory M6 work. Local test passes cannot satisfy these cloud cases. M7 verifies
+final English documentation and the standalone submission. No provider or cloud
+calls are needed to validate this documentation-only schedule change.
 
 ## Foundation acceptance
 

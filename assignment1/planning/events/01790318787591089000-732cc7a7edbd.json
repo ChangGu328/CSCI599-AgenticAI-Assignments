@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/local-first-plan-revision-20260925.json",
+      "sha256": "dd7b0546d9b317e8d797f1595a25cf427ad7af4fba8fbaca640f106635fa85eb"
+    }
+  ],
+  "git_commit": "404a55d09073f622678f5412422f1c458398e52b",
+  "id": "01790318787591089000-732cc7a7edbd",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Synchronize instructions, active plans, README, test allocation and factual process log with final-stage GCP sequencing; no runtime code changed.",
+  "timestamp_utc": "2026-09-25T06:46:27.591104+00:00"
+}

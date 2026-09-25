@@ -1,13 +1,14 @@
 # Process Log
 
-Status: factual foundation notes only. This file is not submission-ready. The owner
+Status: factual development notes; final owner narrative pending. This file is not submission-ready. The owner
 must replace the pending narrative and reflection with their own English account
 after the corresponding work occurs. Do not describe a planned API integration,
 test, deployment, or learning outcome as completed.
 
 ## 1. AI Tools Used
 
-- OpenAI Codex: used for assignment planning and the initial repository scaffold.
+- OpenAI Codex: used for assignment planning, repository scaffolding, and delegated
+  M1 dependency research, compatibility probes, independent review, and verification.
   Exact development model version has not been independently recorded in this log.
   Add a version only if it is available from the actual session record.
 - Other AI tools: none recorded yet. Add every additional tool actually used.
@@ -29,7 +30,7 @@ Factual starting point on 2026-09-24:
   GitHub repository for all four semester assignments.
 - The owner requested a self-contained Assignment 1 directory, English-only
   deliverables, an assignment-local `AGENTS.md`, and automatic workflow evidence.
-- The current work establishes that foundation. Runtime implementation is pending.
+- The initial work established that foundation. HTTP runtime implementation is pending.
 
 Material prompt record:
 [English translation of the bootstrap request](planning/prompts/2026-09-24-bootstrap.md).
@@ -46,7 +47,8 @@ The foundation verification commands use Python 3.13:
 
 ```sh
 python3 scripts/workflow.py check
-python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -p test_workflow.py -v
+python3 -m unittest discover -s tests -p test_ignore_policy.py -v
 ```
 
 The presence of these commands is not proof of a passing run. Consult recorded
@@ -71,6 +73,38 @@ review found malformed-record and nested-payload validation gaps; these were fix
 and covered by regression tests before the final verification. See
 [the immutable foundation report](planning/evidence/foundation-verification.json).
 These are factual verification notes, not the owner's final personal narrative.
+
+M1 factual progress (2026-09-25 UTC): the owner requested starting M1. Scoped
+agents researched current dependencies, implemented probes, and reviewed the
+combined changes. The legacy MCP adapter repository was archived; the maintained
+`langchain.mcp.MCPAdapter` was selected and pinned, with its beta status recorded.
+Real offline Filesystem MCP discovery/read and deterministic native-memory checks
+passed. See [M1_COMPATIBILITY.md](planning/M1_COMPATIBILITY.md) and its evidence
+links for online/cloud gate status. These notes are evidence for the owner, not a
+personal reflection or a claim that the production agent is implemented.
+
+M1 external adaptation: the keyless request header in `scripts/preflight.py` is
+adapted from [Tavily's official keyless documentation](https://docs.tavily.com/documentation/keyless)
+to authenticate a bounded public exploration call without a key. The source comment
+uses the required attribution format. SDK APIs are used through their public
+interfaces; the experimental graph and safety/evidence code are project code.
+
+M1 configured-provider follow-up (2026-09-25 UTC): after the owner reported local
+configuration, Tavily remote MCP returned a validated source. The configured
+GPT-5.6 Sol model completed a four-call real MCP/native-memory experiment. An
+earlier one-call failure was preserved; explicit API schema mode now preserves
+native optional MCP fields while exact fixture authorization remains enforced.
+At that capture, the missing GCP project kept M1 in progress under the original
+plan. See [the preserved verification report](planning/evidence/m1-configured-provider-verification-20260925.json).
+
+M1 sequencing revision (2026-09-25 UTC): the owner clarified that no GCP project
+exists and deployment belongs at the end of development. The agent recorded the
+English prompt, ADR 0008, and old/new milestone definitions, preserving earlier
+evidence. M1 now completes on verified compatibility gates; M2-M5 complete local
+HTTP/container, integration, behavior, and safety work. M6 owns GCP setup and first
+and final deployment; M7 packages the verified release. No cloud checks passed as
+a result of this scheduling change, and no runtime implementation was added. See
+[the M1 completion report](planning/evidence/m1-completion-local-first-20260925.json).
 
 ## 4. What I Learned
 

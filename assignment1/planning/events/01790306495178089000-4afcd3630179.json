@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M1",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-25T032135Z-start-m1.md",
+      "sha256": "233d948f806e4eda29de12bfbe8f30efe6274cc60e148c60de0579288274e8e0"
+    }
+  ],
+  "git_commit": "f6d0081da9681c47bf43e3e159b611edc466ef21",
+  "id": "01790306495178089000-4afcd3630179",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "Started the authorized compatibility spike and deployment preflight on its own branch.",
+  "timestamp_utc": "2026-09-25T03:21:35.178106+00:00"
+}

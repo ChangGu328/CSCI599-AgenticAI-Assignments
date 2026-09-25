@@ -1,0 +1,28 @@
+{
+  "details": {
+    "capture_policy": "Arguments, environment, stdout, and stderr are not persisted.",
+    "executable": "python",
+    "git_dirty": true,
+    "label": "m1-preflight-fixture-regression",
+    "run_id": "649f59eb6755474481ea3d16b6e46ad8",
+    "source_sha256": {
+      "app/__init__.py": "1e6ca8d0137040505364bf74093b5c7ca82416412fa9fb2180b4411b4a9d5d4e",
+      "main.py": "9e3239319660b044debf64f6f478410a220e187aec94c34ee6d34a8104ca488a",
+      "scripts/__init__.py": "a1e3db235600de24b1f13aa4b8e00d6ac1e651b8e47c60c01ac31dbe83763175",
+      "scripts/compatibility.py": "efe90f0356b74ae8587a3b0c6c73753fb72b60a16c58818b239edc0cf06a0dec",
+      "scripts/preflight.py": "6c550889580485aed9bbbb92b65253ce38bcef723be9ad7286b6ee71e300494f",
+      "scripts/workflow.py": "d770c5d0ffae2e182a25b42d580da5f2441f2ee369deb9a014d8a24a390ba92d",
+      "tests/test_compatibility.py": "e1cd7d184f8088116306d8b5f2c107307741f74886210879318af4b55736ec9f",
+      "tests/test_ignore_policy.py": "2431dacde7b7f8be7c1cf3c8fd2d497daa2c389035cdfddd9130a0355247a155",
+      "tests/test_preflight.py": "39782d025321e6a2f6f34ac3352714bfe0fb725c802ef6ccbdba5d2139f27d68",
+      "tests/test_workflow.py": "69444b7e4cf75b8a16abde1f766fa5df1fe01f4ad2321853e7fe25210dab41a6"
+    }
+  },
+  "evidence": [],
+  "git_commit": "f6d0081da9681c47bf43e3e159b611edc466ef21",
+  "id": "01790308095105725000-ffd6fce09b56",
+  "kind": "command_started",
+  "schema_version": 1,
+  "summary": "Started command: m1-preflight-fixture-regression.",
+  "timestamp_utc": "2026-09-25T03:48:15.105751+00:00"
+}

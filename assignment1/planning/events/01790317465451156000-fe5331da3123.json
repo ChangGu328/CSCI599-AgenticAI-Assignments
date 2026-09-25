@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-native-optional-schema-decision-20260925.json",
+      "sha256": "a0e0d4dcb050e3b790a176e7cac482395356e8892bc22847b860578b4392e944"
+    }
+  ],
+  "git_commit": "5a5613568a4c6e101db21df7789da723da83e5c8",
+  "id": "01790317465451156000-fe5331da3123",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Preserve the discovered optional MCP parameters with explicit non-strict API schema handling while retaining exact fixture authorization and schema validation. Original failure cause remains unproven.",
+  "timestamp_utc": "2026-09-25T06:24:25.451673+00:00"
+}

@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-configured-model-decision-20260925.json",
+      "sha256": "ad41689111756421cda0adb5768381e5fb51756c6a680486bc5d826f281e79cb"
+    },
+    {
+      "path": "planning/evidence/m1-native-optional-schema-decision-20260925.json",
+      "sha256": "a0e0d4dcb050e3b790a176e7cac482395356e8892bc22847b860578b4392e944"
+    }
+  ],
+  "git_commit": "5a5613568a4c6e101db21df7789da723da83e5c8",
+  "id": "01790317670157074000-8f1afddb8d6e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Support the configured model reasoning option and preserve optional MCP schema semantics; all model/tool/path budgets and validation boundaries remain enforced.",
+  "timestamp_utc": "2026-09-25T06:27:50.157090+00:00"
+}
