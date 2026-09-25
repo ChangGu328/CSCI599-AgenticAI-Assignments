@@ -37,6 +37,8 @@ from scripts.workflow import safe_payload
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MODEL = "gpt-5.4-mini-2026-03-17"
+# Explicit none support verified in official docs for these exact model IDs.
+NO_REASONING_MODELS = frozenset({DEFAULT_MODEL, "gpt-5.6-sol"})
 OPENAI_ENDPOINT = "https://api.openai.com/v1"
 TAVILY_ENDPOINT = "https://mcp.tavily.com/mcp/"
 MAX_MODEL_CALLS = 4
@@ -256,10 +258,14 @@ async def probe_openai(root: Path, key: str, model_id: str) -> dict[str, Any]:
                 max_retries=0,
                 max_completion_tokens=MAX_OUTPUT_TOKENS,
                 timeout=MODEL_TIMEOUT_SECONDS,
-                reasoning_effort="none" if model_id == DEFAULT_MODEL else None,
+                reasoning_effort="none" if model_id in NO_REASONING_MODELS else None,
             )
+            # Preserve optional MCP fields; local authorization and schema checks still apply.
             tool_model = model.bind_tools(
-                [fixture.tool], tool_choice=fixture.tool.name, parallel_tool_calls=False
+                [fixture.tool],
+                tool_choice=fixture.tool.name,
+                parallel_tool_calls=False,
+                strict=False,
             )
 
             async def model_node(state: MessagesState) -> dict[str, list[BaseMessage]]:

@@ -124,7 +124,7 @@ flowchart LR
         FS <--> NOTES[Read-only notes]
         RES <--> DB[Read-only SQLite catalog]
     end
-    GRAPH <--> MODEL[OpenAI cloud model: selection pending M1]
+    GRAPH <--> MODEL[OpenAI model: GPT-5.6 Sol verified in M1]
     WRAPPER <-->|Streamable HTTP| SEARCH[Tavily Search MCP]
 ```
 
@@ -211,7 +211,10 @@ Production agent evaluations and Cloud Run checks remain later milestones.
 ## Cost disclosure
 
 M1 probes keep online usage bounded and record executed modes and model token
-counts when available. Consult the latest preflight evidence to distinguish calls
+counts when available. The configured follow-up used five model calls across one
+failed attempt and one successful integration run, totaling 1,126 reported input
+and 192 output tokens, plus one credential-backed Tavily search. See the
+[configured-provider evidence](planning/evidence/m1-configured-provider-verification-20260925.json). Consult the latest preflight evidence to distinguish calls
 actually made from unverified gates. No application build or deployment is claimed.
 This is not an account-wide billing statement; eventual service costs remain
 unmeasured. The keyless Tavily exploration endpoint is free and rate limited.

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-configured-model-decision-20260925.json",
+      "sha256": "ad41689111756421cda0adb5768381e5fb51756c6a680486bc5d826f281e79cb"
+    }
+  ],
+  "git_commit": "5a5613568a4c6e101db21df7789da723da83e5c8",
+  "id": "01790317163576402000-06151561ab25",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Preserve the configured GPT-5.6 Sol model; use its documented none reasoning setting for bounded compatibility, retaining all call and token limits.",
+  "timestamp_utc": "2026-09-25T06:19:23.576425+00:00"
+}

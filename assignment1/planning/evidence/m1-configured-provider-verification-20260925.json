@@ -1,0 +1,62 @@
+{
+  "branch": "a1/m1-compatibility",
+  "cloud_mutations": [],
+  "deployments": 0,
+  "evidence": [
+    "planning/evidence/m1-preflight-configured-inventory-20260925.json",
+    "planning/evidence/m1-preflight-tavily-keyed-20260925.json",
+    "planning/evidence/m1-preflight-openai-sol-20260925.json",
+    "planning/evidence/m1-preflight-openai-sol-recheck-20260925.json",
+    "planning/evidence/m1-configured-model-decision-20260925.json",
+    "planning/evidence/m1-native-optional-schema-decision-20260925.json"
+  ],
+  "limitations": [
+    "Forced single-tool compatibility does not establish semantic tool selection or a production HTTP agent.",
+    "Native memory is process-local; session authentication and production permissions remain future milestones.",
+    "The configured model ID is not a dated snapshot; future provider behavior requires verification.",
+    "No raw credentials, model/tool content or hidden reasoning were retained."
+  ],
+  "local_checks": {
+    "pytest_passed": 66,
+    "ruff_format": "passed",
+    "ruff_lint": "passed",
+    "strict_mypy": "passed for 3 M1/app source files",
+    "subtests_passed": 63
+  },
+  "milestone": "M1",
+  "openai_cost_estimate": {
+    "basis": "Estimate at published short-context standard input/output rates, treating all input as uncached; not an account invoice or measured billing total.",
+    "estimated_usd": 0.008344,
+    "input_usd_per_million": 4,
+    "output_usd_per_million": 20,
+    "source": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+    "tavily_charge": "Not measured; one basic search request was made using the configured key."
+  },
+  "pending_gate": "Explicit GCP project ID and read-only project readiness, including billing/education credits, required APIs, permissions and public-access prerequisites.",
+  "preserved_failure": "The initial model response failed the integration contract before tool execution. Its raw arguments were not retained. Strict normalization is a compatibility hazard supported by documentation and local schema inspection, not a proven exact cause of the original returned arguments.",
+  "schema_version": 1,
+  "source_sha256": {
+    "scripts/compatibility.py": "efe90f0356b74ae8587a3b0c6c73753fb72b60a16c58818b239edc0cf06a0dec",
+    "scripts/preflight.py": "49f00f28af509b6091aef86cf0d1971f965bc311f335506d3b1202cc15beea2a",
+    "tests/test_preflight.py": "c460d3f83d00933c25eabd0d26ce11039056b56809773c17965e5dd045dcdf31"
+  },
+  "starting_revision": "5a5613568a4c6e101db21df7789da723da83e5c8",
+  "status": "in_progress",
+  "timestamp_utc": "2026-09-25T06:27:50.082967+00:00",
+  "usage": {
+    "credential_backed_tavily_searches": 1,
+    "openai_calls_attempted": 5,
+    "openai_calls_completed": 5,
+    "reported_tokens": {
+      "input_tokens": 1126,
+      "output_tokens": 192,
+      "total_tokens": 1318
+    },
+    "sdk_retries": 0,
+    "usage_available_for_all_completed_calls": true
+  },
+  "verified_gates": {
+    "configured_model_tool_native_memory": "passed: GPT-5.6 Sol, four model calls, one genuine Filesystem MCP read, same-session recall and native cross-session isolation",
+    "remote_mcp": "passed: credential-backed Tavily tools/list, schema validation and one usable result"
+  }
+}

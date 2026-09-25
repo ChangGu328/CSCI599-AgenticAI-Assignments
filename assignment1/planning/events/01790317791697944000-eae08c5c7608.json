@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-configured-provider-verification-20260925.json",
+      "sha256": "33fdc614a2e0ee01485f543147638dd860041c8f8809fd605de66e5ba27cbb7b"
+    }
+  ],
+  "git_commit": "5a5613568a4c6e101db21df7789da723da83e5c8",
+  "id": "01790317791697944000-eae08c5c7608",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Updated configured-provider suite passed 66 tests and 63 subtests plus lint, format and strict types. Working-tree and staged evidence checks passed; exact configured keys are absent from candidate files; .env remains ignored with mode0600; staged and nine-commit history secret scans passed.",
+  "timestamp_utc": "2026-09-25T06:29:51.697971+00:00"
+}

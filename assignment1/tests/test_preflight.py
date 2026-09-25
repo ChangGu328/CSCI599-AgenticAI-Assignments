@@ -227,13 +227,15 @@ class PreflightSafetyTests(unittest.TestCase):
             },
         )
         model_options: dict[str, object] = {}
+        bind_options: dict[str, object] = {}
         messages_seen: list[list[object]] = []
 
         class SimulatedModel:
             def __init__(self, **kwargs: object) -> None:
                 model_options.update(kwargs)
 
-            def bind_tools(self, *_args: object, **_kwargs: object) -> SimulatedModel:
+            def bind_tools(self, *_args: object, **kwargs: object) -> SimulatedModel:
+                bind_options.update(kwargs)
                 return self
 
             async def ainvoke(self, messages: list[object]) -> AIMessage:
@@ -261,27 +263,41 @@ class PreflightSafetyTests(unittest.TestCase):
         async def simulated_fixture(_root: Path):
             yield fixture
 
-        with (
-            patch.object(preflight, "filesystem_probe_context", simulated_fixture),
-            patch("langchain_openai.ChatOpenAI", SimulatedModel),
-            patch.object(socket, "socket", wraps=socket.socket),
+        for model_id, expected_effort in (
+            (preflight.DEFAULT_MODEL, "none"),
+            ("gpt-5.6-sol", "none"),
+            ("gpt-5", None),
         ):
-            result = asyncio.run(
-                preflight.probe_openai(self.root, self.secret, preflight.DEFAULT_MODEL)
-            )
-        self.assertEqual(result["status"], "passed")
-        self.assertEqual(len(messages_seen), 4)
-        self.assertEqual(fixture.tool.ainvoke.await_count, 1)
-        self.assertTrue(result["same_session_recall"])
-        self.assertTrue(result["cross_session_isolation"])
-        self.assertFalse(any(isinstance(item, ToolMessage) for item in messages_seen[3]))
-        self.assertEqual(model_options["base_url"], preflight.OPENAI_ENDPOINT)
-        self.assertEqual(model_options["max_retries"], 0)
-        self.assertLessEqual(model_options["max_completion_tokens"], 1024)
-        self.assertLessEqual(model_options["timeout"], 60)
-        self.assertFalse(model_options["store"])
-        self.assertNotIn(self.secret, json.dumps(result))
-        self.assertNotIn(fixture.marker, json.dumps(result))
+            with self.subTest(model=model_id):
+                model_options.clear()
+                bind_options.clear()
+                messages_seen.clear()
+                fixture.tool.ainvoke.reset_mock()
+                with (
+                    patch.object(preflight, "filesystem_probe_context", simulated_fixture),
+                    patch("langchain_openai.ChatOpenAI", SimulatedModel),
+                    patch.object(socket, "socket", wraps=socket.socket),
+                ):
+                    result = asyncio.run(preflight.probe_openai(self.root, self.secret, model_id))
+                self.assertEqual(result["status"], "passed")
+                self.assertEqual(len(messages_seen), 4)
+                self.assertEqual(fixture.tool.ainvoke.await_count, 1)
+                self.assertTrue(result["same_session_recall"])
+                self.assertTrue(result["cross_session_isolation"])
+                self.assertFalse(any(isinstance(item, ToolMessage) for item in messages_seen[3]))
+                self.assertEqual(model_options["base_url"], preflight.OPENAI_ENDPOINT)
+                self.assertEqual(model_options["max_retries"], 0)
+                self.assertLessEqual(model_options["max_completion_tokens"], 1024)
+                self.assertLessEqual(model_options["timeout"], 60)
+                self.assertFalse(model_options["store"])
+                self.assertNotIn(self.secret, json.dumps(result))
+                self.assertNotIn(fixture.marker, json.dumps(result))
+
+                self.assertEqual(model_options["model"], model_id)
+                self.assertEqual(model_options["reasoning_effort"], expected_effort)
+                self.assertIs(bind_options["strict"], False)
+                self.assertEqual(bind_options["tool_choice"], "read_text_file")
+                self.assertIs(bind_options["parallel_tool_calls"], False)
 
     def fake_tavily(self, body: object, key: str = "", text: str = ""):
         """Transport test double only; this helper makes no real MCP requests."""

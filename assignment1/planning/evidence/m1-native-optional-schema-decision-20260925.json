@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-25T06:24:25.414051+00:00",
+  "milestone": "M1",
+  "status": "accepted agent implementation choice within M1",
+  "observation": "The initial configured model request completed with 410 reported tokens but the probe failed before a tool invocation. Actual returned arguments were not retained; exact failure cause is not established.",
+  "verified_schema": "Real local discovery exposes path as required string; head and tail are optional numbers, not nullable. Local serialization omits strict when unspecified. Setting strict true makes all three fields required.",
+  "decision": "Explicitly set strict false for this compatibility probe to preserve the discovered optional-argument contract. Keep exact tool name and path-only argument equality plus original MCP JSON Schema validation before actual invocation. Never strip arbitrary null fields or accept a different path.",
+  "rationale": "Official Responses documentation states that omitted strict may normalize a schema; explicit false opts out. This addresses a concrete compatibility hazard without relaxing application authorization.",
+  "validation_plan": "Verify outgoing bind options offline, then make one new bounded integration attempt. Retain the original failed report unchanged.",
+  "source": "https://developers.openai.com/api/docs/guides/function-calling",
+  "original_failure": "planning/evidence/m1-preflight-openai-sol-20260925.json"
+}

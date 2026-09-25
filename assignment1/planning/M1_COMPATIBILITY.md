@@ -4,16 +4,32 @@ M1 is in progress. This work supplies reproducible probes and dependency locks;
 HTTP `/chat`, the production agent, the custom SQLite server, and deployment belong
 to later milestones. Do not infer rubric completion from installed packages.
 
-## Observed progress on 2026-09-25 UTC
+## Initial offline progress on 2026-09-25 UTC
 
 - [Real local MCP and deterministic native memory](evidence/m1-offline-local-20260925.json): all five checks passed, with 14 tools discovered and the random fixture matched through raw MCP and the adapter.
 - [Local configuration inventory](evidence/m1-preflight-inventory-20260925.json): no OpenAI key, Tavily key, or GCP project ID was configured at inspection time.
 - [Keyless Tavily preflight](evidence/m1-preflight-tavily-20260925.json): failed usable-result validation after connecting and discovering the tool. [Two bounded diagnostic attempts](evidence/m1-tavily-diagnostic-20260925.json) established no usable source and did not establish a quota, billing, or authentication cause. No additional keyless retries were made.
-- OpenAI integrated behavior and project-specific GCP checks remain unverified. No paid model call, build, or deployment was executed.
+- At this initial capture, OpenAI integration and project-specific GCP checks were unverified. No paid model call, build, or deployment had been executed.
 
 Preserve the failed reports. A later credential-backed run or justified service
 change must create new evidence; do not overwrite the failure or weaken source
 validation to declare compatibility.
+
+## Configured online follow-up on 2026-09-25 UTC
+
+- [Credential-backed Tavily](evidence/m1-preflight-tavily-keyed-20260925.json) passed: five tools discovered, one schema-validated search, one usable public source. This supersedes the remote-access gap while preserving the earlier keyless failures.
+- The owner selected `gpt-5.6-sol` locally. [The first integrated attempt](evidence/m1-preflight-openai-sol-20260925.json) completed one model request but failed before tool execution. Returned arguments were not retained, so its exact cause is not established.
+- [The bounded recheck](evidence/m1-preflight-openai-sol-recheck-20260925.json) passed after explicit preservation of optional MCP schema fields: four real model calls, one real fixture read, same-thread recall, and native cross-thread isolation. All exact-path and original-schema checks remain enforced.
+- Total reported OpenAI usage across both attempts: 1,126 input and 192 output tokens (1,318 total), with no SDK retries. See [the configured-provider report](evidence/m1-configured-provider-verification-20260925.json) for counts, source hashes and the pricing estimate. Token accounting is not an account invoice.
+- GCP project selection is still missing. Project lifecycle, billing/education credits, enabled APIs, permissions and public-access prerequisites remain unverified. M1 stays in progress; no deployment or cloud configuration change was performed.
+
+For this probe, explicit `strict=False` preserves the discovered MCP tool's optional
+numeric `head` and `tail` fields. The tool boundary still accepts only the exact
+fixture path argument and validates it against the original MCP schema. This is a
+bounded compatibility choice, not the production schema policy. The reasoning
+setting is explicitly `none` for the two documented supported model IDs; other
+model settings are not silently rewritten. The successful check proves component
+compatibility, not semantic tool selection or an implemented HTTP service.
 
 ## Selected environment
 
@@ -28,7 +44,8 @@ validation to declare compatibility.
 | Local Filesystem MCP | @modelcontextprotocol/server-filesystem 2026.8.31 |
 | Optional Tavily stdio package | tavily-mcp 0.2.22; remote probe uses hosted MCP |
 | HTTP foundation | FastAPI 0.141.1 and Uvicorn 0.53.0 |
-| Candidate model snapshot | gpt-5.4-mini-2026-03-17; account access unverified |
+| Verified configured model | gpt-5.6-sol; integrated M1 probe passed |
+| Original template candidate | gpt-5.4-mini-2026-03-17; account availability not tested |
 
 All direct and transitive dependencies are captured in `uv.lock` and
 `package-lock.json`. [The dependency report](evidence/m1-dependency-verification.json)
@@ -167,14 +184,17 @@ reports use `m1-offline-*` and `m1-preflight-*` names; the event ledger records 
 reports were reviewed. Consult generated [STATUS.md](STATUS.md) for stage state.
 M1 cannot be marked complete until real model/tool/native-memory integration,
 remote MCP invocation, and selected-project prerequisites have sufficient evidence.
-An implemented command with no successful execution is not a passed gate.
+An implemented command with no successful execution is not a passed gate. The
+model and remote MCP gates now have successful evidence; the selected-project gate
+remains outstanding.
 
 ## Primary references
 
 - [Maintained LangChain MCP integration](https://docs.langchain.com/oss/python/langchain/mcp)
 - [LangGraph native persistence](https://docs.langchain.com/oss/python/langgraph/persistence)
 - [Archived legacy adapter](https://github.com/langchain-ai/langchain-mcp-adapters)
-- [OpenAI model snapshot and capabilities](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
+- [Configured model capabilities and pricing](https://developers.openai.com/api/docs/models/gpt-5.6-sol)
+- [Original model candidate](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
 - [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling)
 - [Tavily remote MCP](https://docs.tavily.com/documentation/mcp)
 - [Tavily keyless access](https://docs.tavily.com/documentation/keyless)

@@ -1,0 +1,27 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-configured-provider-verification-20260925.json",
+      "sha256": "33fdc614a2e0ee01485f543147638dd860041c8f8809fd605de66e5ba27cbb7b"
+    },
+    {
+      "path": "planning/evidence/m1-preflight-tavily-keyed-20260925.json",
+      "sha256": "03d611bff918140756e8b87b7321b1aa9841f5a137e3d7ddb9e098ec48cac1f6"
+    },
+    {
+      "path": "planning/evidence/m1-preflight-openai-sol-20260925.json",
+      "sha256": "3ce73e43f1c006063773234e989148d7a8f96de458989f607c74939b435cb4a3"
+    },
+    {
+      "path": "planning/evidence/m1-preflight-openai-sol-recheck-20260925.json",
+      "sha256": "557f9425a48218508484d68f0cb88095db3ea5f942e97436aed039867687e568"
+    }
+  ],
+  "git_commit": "5a5613568a4c6e101db21df7789da723da83e5c8",
+  "id": "01790317670111923000-00131a1ed2e9",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Verify configured Tavily search and real GPT-5.6 Sol tool/native-memory integration; preserve the initial failed call and total reported usage.",
+  "timestamp_utc": "2026-09-25T06:27:50.111953+00:00"
+}

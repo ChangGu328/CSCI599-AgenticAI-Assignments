@@ -89,6 +89,14 @@ to authenticate a bounded public exploration call without a key. The source comm
 uses the required attribution format. SDK APIs are used through their public
 interfaces; the experimental graph and safety/evidence code are project code.
 
+M1 configured-provider follow-up (2026-09-25 UTC): after the owner reported local
+configuration, Tavily remote MCP returned a validated source. The configured
+GPT-5.6 Sol model completed a four-call real MCP/native-memory experiment. An
+earlier one-call failure was preserved; explicit API schema mode now preserves
+native optional MCP fields while exact fixture authorization remains enforced.
+The owner-selected GCP project is still missing, so the milestone remains in
+progress. See [the new verification report](planning/evidence/m1-configured-provider-verification-20260925.json).
+
 ## 4. What I Learned
 
 **Pending owner authorship: 2-3 sentences.** Explain what the AI tools could not do
