@@ -43,6 +43,39 @@ copied out of the semester repository into an otherwise empty directory.
 - Source assignment handouts and other external reference files are read-only.
   Do not modify them or copy them into the submission by default.
 
+## Mandatory branch and merge workflow
+
+- Before entering each new stage/milestone or starting a distinct requirement,
+  create a fresh, clearly named non-main branch. Fetch first and start from current
+  `origin/main`, or an explicitly documented dependency branch when required by
+  the task. Examples: `a1/m1-compatibility`, `feat/a1-session-memory`, and
+  `docs/a1-branch-only-workflow`. Continuing the same task may reuse its active
+  branch; a new stage or separate requirement must use a newly created branch.
+- Verify the active branch before project edits, generated records, or commits.
+  Perform all related source, configuration, documentation, tests, prompts,
+  decisions, and evidence changes on the working branch. If checked out on main,
+  create/switch to the task branch first. Never commit development work on main.
+- Never execute any Git push whose destination includes remote `refs/heads/main`.
+  This includes explicit main pushes, `HEAD:main`, a local merge followed by a
+  push, implicit push targets, and multi-ref `--all` or `--mirror` pushes. Do not
+  force-push or rewrite published history. Verify the destination and push only
+  the explicitly named non-main working branch.
+- Remote main may change only through a GitHub pull-request merge. Review the diff,
+  pass the relevant local checks, and confirm successful CI for the exact current
+  PR head before merging. A new commit invalidates an earlier head's verification.
+  Resolve conflicts on the working branch and rerun affected checks. After merge,
+  verify the result and refresh local main with fetch and fast-forward from
+  `origin/main`; never push a local merge or verification record to main.
+- Record the branch, starting revision, relevant prompt/decision, PR URL, and checked
+  revision in assignment-local evidence. Preserve the merge outcome in the PR and
+  CI artifacts, and link that outcome in the next work unit's evidence when needed.
+  Post-merge evidence edits also require a new branch and PR; never push them to
+  main. Preserve older historical records unchanged.
+- The lack of server-side branch protection is never permission to bypass this
+  policy. Apply it immediately, including to changes to these instructions.
+  This development workflow does not make a Git checkout, GitHub account, or
+  semester root a dependency of the standalone assignment's normal commands.
+
 ## Mandatory automatic prompt and decision capture
 
 The acting agent MUST automatically preserve the owner's material prompts and

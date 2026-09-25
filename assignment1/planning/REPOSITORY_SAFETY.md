@@ -9,6 +9,9 @@ narrative. Automation does not by itself establish correctness or full rubric cr
 
 1. Read local instructions, milestone state, and relevant requirement IDs. Define
    the acceptance criteria and keep the change within the authorized milestone.
+   Before each new stage or distinct requirement, fetch and create a new named
+   non-main branch from current `origin/main` (or a documented required dependency
+   branch). Verify the active branch before any edits, including prompt capture.
 2. Delegate independent work when useful, with explicit file ownership. Keep the
    integration review with one agent; never overwrite another worker's changes.
 3. Inspect the combined diff. Run the relevant assignment-local checks using
@@ -18,10 +21,24 @@ narrative. Automation does not by itself establish correctness or full rubric cr
    Reference it in an append-only event. Retain failed evidence and add corrections.
 5. Stage intended files, inspect the staged diff, run the foundation check again,
    and scan the staged contents. Commit a small coherent change, scan history,
-   push with the existing SSH remote, and inspect CI for that exact commit.
+   push only the explicit working branch through the existing SSH remote, and
+   open a pull request. Inspect CI for the exact current PR head before using
+   GitHub's PR merge operation to update main. Verify the merge result and refresh
+   local main only by fetching and fast-forwarding from `origin/main`.
 6. Mark a milestone complete only after its acceptance criteria pass. Do not start
    cloud deployment, billing changes, or external publication just because a plan
    describes them. Record actual deployment evidence when that work is authorized.
+
+Never push to remote `refs/heads/main`, including through `HEAD:main`, an implicit
+push target, `--all`, `--mirror`, or a local merge followed by a push. All source,
+configuration, documentation, prompt/decision records, and evidence changes follow
+the same branch and PR policy. Continuing the same task can reuse its active branch;
+new stages and distinct requirements cannot. Record branch/base revision, PR URL,
+and checked commit in assignment-local evidence. Preserve the merge outcome in the
+PR and CI artifacts, linking it in the next work unit's evidence when needed.
+Post-merge documentation updates need another
+branch/PR; they never justify a direct main push. See the complete self-contained
+policy in [AGENTS.md](../AGENTS.md).
 
 Run from this directory:
 
@@ -90,7 +107,9 @@ SHA pinning; this workflow pins its own action revisions explicitly.
 The branch-protection API returned HTTP 403 with an account-plan restriction for
 this private repository. CI checks therefore run but are not enforced as a protected
 branch requirement. Keep the repository private. Use the reviewed staged diff,
-local checks, and exact-commit CI result as the current operational gate. No account
+local checks, and exact-commit CI result as the current operational gate. The
+mandatory branch/PR workflow applies despite this limitation: missing protection
+does not authorize direct pushes to main. No account
 upgrade, visibility change, or repository-wide policy change was made by this audit.
 
 Docker's engine was unavailable locally during the audit. Recursive patterns were
