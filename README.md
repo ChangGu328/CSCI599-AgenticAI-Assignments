@@ -4,7 +4,7 @@ Private semester repository for four individual assignments.
 
 | Assignment | Directory | Current state |
 | --- | --- | --- |
-| Assignment 1 | [assignment1](assignment1/README.md) | Foundation scaffold; agent implementation pending |
+| Assignment 1 | [assignment1](assignment1/README.md) | M1 compatibility in progress; HTTP agent pending |
 | Assignment 2 | [assignment2](assignment2/README.md) | Requirements not received |
 | Assignment 3 | [assignment3](assignment3/README.md) | Requirements not received |
 | Assignment 4 | [assignment4](assignment4/README.md) | Requirements not received |
@@ -17,10 +17,11 @@ Start with `assignment1/AGENTS.md`, then `assignment1/planning/README.md`. Run f
 
 ```sh
 python3 scripts/workflow.py check
-python3 scripts/workflow.py run --label scaffold-tests -- python3 -m unittest discover -s tests -v
+uv sync --locked --dev
+uv run --frozen pytest -q
 python3 scripts/workflow.py status
 ```
 
-The scaffold does not call an LLM, start an MCP integration, or deploy a cloud service. The grading submission is not ready.
+See the assignment-local M1 guide for pinned Node setup and explicit protocol/online probes. The HTTP agent and cloud deployment remain pending; the grading submission is not ready.
 
 The GitHub remote is https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments.

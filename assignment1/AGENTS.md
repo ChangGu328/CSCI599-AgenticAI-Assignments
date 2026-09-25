@@ -8,15 +8,17 @@ copied out of the semester repository into an otherwise empty directory.
 
 - Build one tool-using agent for CSCI 599 Assignment 1, with genuine MCP discovery
   and invocation, framework-native session memory, and a Google Cloud Run service.
-- The current work is the project foundation. Application implementation, external
-  API calls, dependency compatibility verification, and cloud deployment are later
-  milestones. Do not describe proposed features as implemented or tested.
+- Read the current milestone status before working. M1 authorizes bounded
+  compatibility experiments and read-only deployment preflight; the production
+  HTTP agent and deployment remain later milestones. Do not describe proposed
+  features or unexecuted online checks as implemented or tested.
 - Check `planning/STATUS.md`, `planning/milestones.json`, and relevant decision
   records before starting work. Treat generated status as a summary, not a
   replacement for the underlying evidence.
-- The target architecture is provisional: FastAPI, LangGraph, OpenAI API, and three
+- The target architecture uses FastAPI, LangGraph, OpenAI API, and three
   MCP servers: Filesystem, Tavily Search, and a student-authored read-only SQLite
-  resources server. Resolve and pin exact versions during milestone M1.
+  resources server. M1 locks exact dependency versions and checks the maintained
+  `langchain[mcp]` adapter; account access and release readiness need actual evidence.
 - Work only within the user's authorized scope. Continue authorized reversible
   work without inventing extra permission gates. Do not run deployment, enable
   billing, publish private material, or make destructive changes merely because a
@@ -141,7 +143,7 @@ on an agent's assertion of success. See [the safety workflow](planning/REPOSITOR
 6. Record command start/finish, elapsed time, and exit status with the recorder:
 
    ```sh
-   python3 scripts/workflow.py run --label foundation-tests -- python3 -m unittest discover -s tests -v
+   python3 scripts/workflow.py run --label regression-tests -- uv run --frozen pytest -q
    ```
 
 7. Put significant architectural decisions in a numbered file under
@@ -187,7 +189,8 @@ a command argument or summary.
 
   ```sh
   python3 scripts/workflow.py check
-  python3 -m unittest discover -s tests -v
+  python3 -m unittest discover -s tests -p test_workflow.py -v
+  python3 -m unittest discover -s tests -p test_ignore_policy.py -v
   ```
 
   Git must be installed for ignore-policy regression tests. A parent repository
@@ -195,9 +198,13 @@ a command argument or summary.
 
 - Use meaningful checks for the change. Do not create tests that only reproduce
   implementation details or claim runtime coverage from placeholder files.
-- Once dependencies are selected and pinned, introduce pytest, Ruff, and a type
-  checker with documented local commands. Do not claim those checks exist before
-  their configuration and execution are verified.
+- M1 development uses the assignment-local lockfiles. Install with uv 0.12.18
+  (`uv sync --locked --dev`) and the pinned Node/npm runtime (`npm ci --ignore-scripts`).
+  Run `uv run --frozen pytest -q`, `uv run --frozen ruff check .`,
+  `uv run --frozen ruff format --check .`, and `uv run --frozen mypy`.
+  Strict typing currently covers the new M1 probes and `app`; the older foundation
+  workflow and its tests are not claimed as fully typed. Online probes require
+  explicit invocation and use bounded calls; never put provider keys into CI.
 - Keep HTTP validation, graph orchestration, MCP access, settings, and telemetry
   separated. Prefer clear names, small modules, typed boundaries, and explicit
   error handling over unnecessary abstraction.

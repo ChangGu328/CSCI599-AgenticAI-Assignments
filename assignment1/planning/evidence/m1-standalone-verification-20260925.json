@@ -1,0 +1,49 @@
+{
+  "elapsed_seconds": 13.332,
+  "installed_tools": "uv 0.12.18 and independently installed Python 3.13.15 / Node 24.21.0; public package caches reused.",
+  "limitations": [
+    "No HTTP service, paid model call, remote MCP call, Docker build or cloud deployment was exercised by this reproduction."
+  ],
+  "milestone": "M1",
+  "schema_version": 1,
+  "scope": "Fresh assignment-only copy, new virtual environment and npm install, no Git metadata, parent repository files, local credentials, or copied dependencies.",
+  "source_sha256": {
+    ".node-version": "73fb1b615e2043a933be1c0895cde4358036acc28d785692509b822aa53c761f",
+    ".python-version": "861b3dd8083d28f336ef70f6755bc399538ddad627b1d095820ca34cb953cf14",
+    "package-lock.json": "cfb51f9d71f8a11b4657b781da484c82601db6d73844b526babd547611f47fc5",
+    "package.json": "77b9c03a9ea8897967fda46103b07560e390cbd75e7b31715450a85aa3cf27c0",
+    "pyproject.toml": "fa7285da1513aa8f474091ede1b0364c39308bab8af1a0321005fd0d052175ff",
+    "scripts/compatibility.py": "efe90f0356b74ae8587a3b0c6c73753fb72b60a16c58818b239edc0cf06a0dec",
+    "scripts/preflight.py": "6c550889580485aed9bbbb92b65253ce38bcef723be9ad7286b6ee71e300494f",
+    "scripts/workflow.py": "d770c5d0ffae2e182a25b42d580da5f2441f2ee369deb9a014d8a24a390ba92d",
+    "tests/test_compatibility.py": "e1cd7d184f8088116306d8b5f2c107307741f74886210879318af4b55736ec9f",
+    "tests/test_ignore_policy.py": "2431dacde7b7f8be7c1cf3c8fd2d497daa2c389035cdfddd9130a0355247a155",
+    "tests/test_preflight.py": "39782d025321e6a2f6f34ac3352714bfe0fb725c802ef6ccbdba5d2139f27d68",
+    "tests/test_workflow.py": "69444b7e4cf75b8a16abde1f766fa5df1fe01f4ad2321853e7fe25210dab41a6",
+    "uv.lock": "78d85c9cc022c121680516460412f06670ff3c6bb74a4ece16e9a9b56ff37503"
+  },
+  "status": "passed",
+  "steps": [
+    {
+      "exit_code": 0,
+      "label": "install_locked_python"
+    },
+    {
+      "exit_code": 0,
+      "label": "install_locked_mcp"
+    },
+    {
+      "exit_code": 0,
+      "label": "foundation"
+    },
+    {
+      "exit_code": 0,
+      "label": "regressions"
+    },
+    {
+      "exit_code": 0,
+      "label": "real_offline_mcp_memory"
+    }
+  ],
+  "timestamp_utc": "2026-09-25T03:48:31.302138+00:00"
+}

@@ -1,0 +1,103 @@
+{
+  "branch": "a1/m1-compatibility",
+  "external_actions": {
+    "account_billing_iam_api_changes": 0,
+    "cloud_project_api_calls": 0,
+    "deployments": 0,
+    "keyless_tavily_diagnostic_attempts": 2,
+    "keyless_tavily_preflight_attempts": 1,
+    "openai_calls": 0
+  },
+  "limitations": [
+    "M1 is not complete and M2 was not started.",
+    "Forced-tool compatibility and deterministic memory checks do not establish semantic tool routing, a production HTTP agent, production filesystem permissions, or a deployed grading endpoint.",
+    "Known-vulnerability and secret scans are not proofs that all security defects are absent.",
+    "Submission process narrative and personal reflection remain owner-authored work."
+  ],
+  "local_environment": "Pinned Python and Node installed inside ignored assignment-local artifacts; new local virtual environment and node_modules; no global runtime replacement.",
+  "milestone": "M1",
+  "owner_prompt": "planning/prompts/2026-09-25T032135Z-start-m1.md",
+  "pending_gates": {
+    "gcp_project_billing_education_credits_apis_permissions_public_access": "No selected project; local tools inspected only. Docker daemon unavailable; later authorized Cloud Build is an option.",
+    "openai_model_tool_native_memory": "No configured key; real integrated call not executed.",
+    "remote_mcp_usable_result": "Keyless Tavily call failed result validation; no usable source established by two diagnostics. Exact cause unverified. A later configured credential or justified service change needs fresh evidence."
+  },
+  "review_and_corrections": [
+    {
+      "change": "Check process-inspection capability before spawn; suspend and terminate task-owned descendants using psutil identity checks; verify cleanup and remove parent-managed temporary fixtures.",
+      "evidence": "Separate-session child cleanup and sanitized capability-denial regression tests pass.",
+      "finding": "Outer worker timeout could leave an MCP subprocess in its own session alive."
+    },
+    {
+      "change": "Copy its JSON report back for validation, secret scan, and artifact export.",
+      "finding": "Independent CI reproduction evidence would remain only in a discarded temporary directory."
+    },
+    {
+      "change": "Construct that fake URL from pieces; preserve security assertion and prior failed check evidence.",
+      "evidence": "Subsequent foundation check and affected tests passed.",
+      "finding": "The foundation guard correctly rejected a literal fake credential-bearing URL in a regression fixture."
+    },
+    {
+      "change": "Retain the failed report and two bounded diagnostics. Do not weaken validation, invent a service cause, or repeat unbounded calls.",
+      "finding": "Keyless Tavily tool call did not return a usable source."
+    }
+  ],
+  "schema_version": 1,
+  "source_sha256": {
+    ".node-version": "73fb1b615e2043a933be1c0895cde4358036acc28d785692509b822aa53c761f",
+    ".python-version": "861b3dd8083d28f336ef70f6755bc399538ddad627b1d095820ca34cb953cf14",
+    "package-lock.json": "cfb51f9d71f8a11b4657b781da484c82601db6d73844b526babd547611f47fc5",
+    "package.json": "77b9c03a9ea8897967fda46103b07560e390cbd75e7b31715450a85aa3cf27c0",
+    "pyproject.toml": "fa7285da1513aa8f474091ede1b0364c39308bab8af1a0321005fd0d052175ff",
+    "scripts/compatibility.py": "efe90f0356b74ae8587a3b0c6c73753fb72b60a16c58818b239edc0cf06a0dec",
+    "scripts/preflight.py": "6c550889580485aed9bbbb92b65253ce38bcef723be9ad7286b6ee71e300494f",
+    "scripts/workflow.py": "d770c5d0ffae2e182a25b42d580da5f2441f2ee369deb9a014d8a24a390ba92d",
+    "tests/test_compatibility.py": "e1cd7d184f8088116306d8b5f2c107307741f74886210879318af4b55736ec9f",
+    "tests/test_ignore_policy.py": "2431dacde7b7f8be7c1cf3c8fd2d497daa2c389035cdfddd9130a0355247a155",
+    "tests/test_preflight.py": "39782d025321e6a2f6f34ac3352714bfe0fb725c802ef6ccbdba5d2139f27d68",
+    "tests/test_workflow.py": "69444b7e4cf75b8a16abde1f766fa5df1fe01f4ad2321853e7fe25210dab41a6",
+    "uv.lock": "78d85c9cc022c121680516460412f06670ff3c6bb74a4ece16e9a9b56ff37503"
+  },
+  "starting_main_revision": "f6d0081da9681c47bf43e3e159b611edc466ef21",
+  "status": "in_progress",
+  "timestamp_utc": "2026-09-25T03:51:16.925536+00:00",
+  "verified": {
+    "dependency_lock_check": "passed; 137 locked Python packages",
+    "dependency_report_hashes_match": true,
+    "filesystem_tools_discovered": 14,
+    "foundation_tree_and_index_check": "passed after fake fixture URL correction",
+    "history_secret_scan": "Gitleaks 8.30.1 passed for all refs; 7 commits before this M1 commit",
+    "ignored_local_paths": [
+      ".env",
+      ".venv/",
+      ".artifacts/",
+      "node_modules/"
+    ],
+    "installed_dependency_check": "passed; 130 installed Python packages",
+    "local_env_permissions": "0600",
+    "local_regressions": {
+      "later_fixture_only_change": "20 affected preflight tests and 18 subtests passed again; full updated suite also ran in standalone reproduction.",
+      "subtests_passed": 60,
+      "tests_passed": 66
+    },
+    "markdown_local_links": "all checked links resolve",
+    "npm_known_vulnerability_audit": "zero findings for 137 packages including root",
+    "python_known_vulnerability_audit": "zero findings for 130 packages at reported capture time",
+    "real_offline_checks_passed": 5,
+    "retained_paths": [
+      "uv.lock",
+      "package-lock.json",
+      "planning/evidence/"
+    ],
+    "ruff_format": "passed for 38 Python files",
+    "ruff_lint": "passed",
+    "staged_secret_scan": "Gitleaks 8.30.1 passed with redacted reporting",
+    "standalone_regressions": {
+      "skip_reason": "Semester-root ignore-file equality is inapplicable without a semester root; assignment-local exclusion cases passed.",
+      "subtests_passed": 60,
+      "tests_passed": 65,
+      "tests_skipped": 1
+    },
+    "strict_mypy": "passed for M1 probes and app package; 3 source files; older workflow is not fully typed"
+  }
+}

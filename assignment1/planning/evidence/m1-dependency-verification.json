@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "kind": "dependency-verification",
+  "checked_at_utc": "2026-09-25T03:39:00.132256+00:00",
+  "scope": "M1 temporary standalone assignment workspace; no deployment or model access verification",
+  "versions": {
+    "python": "3.13.15",
+    "node": "24.21.0",
+    "npm": "11.19.0",
+    "uv": "0.12.18",
+    "python_direct_dependencies": {
+      "fastapi": "0.141.1",
+      "fastmcp": "4.0.9",
+      "httpx": "0.28.1",
+      "jsonschema": "4.26.0",
+      "langchain": "1.4.2",
+      "langchain-core": "1.6.5",
+      "langchain-openai": "1.6.6",
+      "langgraph": "1.2.12",
+      "mcp": "2.2.0",
+      "openai": "3.19.2",
+      "pydantic-settings": "2.15.0",
+      "python-dotenv": "1.2.3",
+      "uvicorn": "0.53.0",
+      "mypy": "2.3.1",
+      "pip-audit": "2.10.1",
+      "pytest": "9.1.1",
+      "pytest-asyncio": "1.4.0",
+      "pytest-cov": "7.1.0",
+      "ruff": "0.16.9",
+      "types-jsonschema": "4.26.0.20260518",
+      "psutil": "7.2.2",
+      "types-psutil": "7.2.2.20260906"
+    },
+    "npm_direct_dependencies": {
+      "@modelcontextprotocol/server-filesystem": "2026.8.31",
+      "tavily-mcp": "0.2.22"
+    }
+  },
+  "lockfiles": {
+    "pyproject.toml": {
+      "sha256": "fa7285da1513aa8f474091ede1b0364c39308bab8af1a0321005fd0d052175ff"
+    },
+    "uv.lock": {
+      "sha256": "78d85c9cc022c121680516460412f06670ff3c6bb74a4ece16e9a9b56ff37503"
+    },
+    "package.json": {
+      "sha256": "77b9c03a9ea8897967fda46103b07560e390cbd75e7b31715450a85aa3cf27c0"
+    },
+    "package-lock.json": {
+      "sha256": "cfb51f9d71f8a11b4657b781da484c82601db6d73844b526babd547611f47fc5"
+    },
+    ".python-version": {
+      "sha256": "861b3dd8083d28f336ef70f6755bc399538ddad627b1d095820ca34cb953cf14"
+    },
+    ".node-version": {
+      "sha256": "73fb1b615e2043a933be1c0895cde4358036acc28d785692509b822aa53c761f"
+    }
+  },
+  "resolution": {
+    "universal_python_lock_packages": 137,
+    "installed_python_packages": 130,
+    "npm_packages_including_root": 137,
+    "npm_tarballs_with_integrity": 136,
+    "uv_lock_check": "passed for final137 package lock including process-cleanup dependencies",
+    "uv_pip_check": "passed for final130 installed packages including process-cleanup dependencies",
+    "npm_ci_ignore_scripts": "passed",
+    "npm_dependencies_declaring_install_scripts": 0,
+    "prebuilt_server_entrypoints_present": true
+  },
+  "security": {
+    "python_audit_tool": "pip-audit 2.10.1",
+    "python_audit_packages": 130,
+    "python_known_vulnerabilities": 0,
+    "npm_audit_vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "registry_urls_checked": 918,
+    "registry_hosts": [
+      "files.pythonhosted.org",
+      "pypi.org",
+      "registry.npmjs.org"
+    ],
+    "credential_bearing_or_nonpublic_registry_urls": 0,
+    "project_npmrc_or_uv_config_present": false,
+    "limitation": "Known-vulnerability databases and URL checks do not prove absence of vulnerabilities or malicious package code."
+  },
+  "runtime_integrity": {
+    "node_darwin_arm64_archive_sha256": "bed7eea5325e1108f32ce5228ddd6a5f0f08a499ee42aa7442aea583702f6057",
+    "node_checksum_source": "https://nodejs.org/dist/v24.21.0/SHASUMS256.txt",
+    "python_install": "uv-managed CPython 3.13.15; no global Python replacement"
+  },
+  "adapter_decision": {
+    "selected": "langchain.mcp.MCPAdapter from langchain[mcp] 1.4.2 with FastMCP 4.0.9",
+    "status": "Maintained namespace is beta; exact versions are pinned and import verified. Separate compatibility probe tests behavior.",
+    "legacy_not_selected": "langchain-mcp-adapters repository was archived on 2026-09-17; its 0.3.2 package requires MCP<2.0.0.",
+    "graph_memory": "langgraph.checkpoint.memory.InMemorySaver; configurable.thread_id"
+  },
+  "sources": [
+    "https://www.python.org/downloads/release/python-31315/",
+    "https://nodejs.org/en/blog/release/v24.21.0",
+    "https://nodejs.org/dist/index.json",
+    "https://docs.langchain.com/oss/python/langchain/mcp",
+    "https://github.com/langchain-ai/langchain-mcp-adapters",
+    "https://docs.langchain.com/oss/python/langgraph/persistence",
+    "https://docs.langchain.com/oss/python/integrations/chat/openai",
+    "https://developers.openai.com/api/docs/guides/function-calling",
+    "https://registry.npmjs.org/@modelcontextprotocol/server-filesystem",
+    "https://registry.npmjs.org/tavily-mcp",
+    "https://pypi.org/pypi/fastapi/json",
+    "https://pypi.org/pypi/fastmcp/json",
+    "https://pypi.org/pypi/httpx/json",
+    "https://pypi.org/pypi/jsonschema/json",
+    "https://pypi.org/pypi/langchain/json",
+    "https://pypi.org/pypi/langchain-core/json",
+    "https://pypi.org/pypi/langchain-openai/json",
+    "https://pypi.org/pypi/langgraph/json",
+    "https://pypi.org/pypi/mcp/json",
+    "https://pypi.org/pypi/openai/json",
+    "https://pypi.org/pypi/pydantic-settings/json",
+    "https://pypi.org/pypi/python-dotenv/json",
+    "https://pypi.org/pypi/uvicorn/json",
+    "https://pypi.org/pypi/mypy/json",
+    "https://pypi.org/pypi/pip-audit/json",
+    "https://pypi.org/pypi/pytest/json",
+    "https://pypi.org/pypi/pytest-asyncio/json",
+    "https://pypi.org/pypi/pytest-cov/json",
+    "https://pypi.org/pypi/ruff/json",
+    "https://pypi.org/pypi/types-jsonschema/json",
+    "https://pypi.org/pypi/psutil/json",
+    "https://pypi.org/pypi/types-psutil/json"
+  ],
+  "limitations": [
+    "No API account model availability or cloud deployment proven by dependency installation.",
+    "Audit results apply to these exact locks at this capture time.",
+    "Local Node and managed Python installations are isolated under temporary paths for this run; they are not committed and may be removed by operating-system cleanup."
+  ],
+  "quality_configuration": {
+    "pytest_pythonpath": "assignment-local current directory; supports both pytest and python -m pytest",
+    "mypy_scope": [
+      "scripts/compatibility.py",
+      "scripts/preflight.py",
+      "app"
+    ],
+    "mypy_strict": true,
+    "mypy_follow_imports": "silent",
+    "legacy_workflow_typing": "not claimed"
+  }
+}

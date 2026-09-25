@@ -1,0 +1,23 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-offline-local-20260925.json",
+      "sha256": "ec4dddec5a2a1c664297f3fa3837452bac0a4d9a912e95dfd66870953924321f"
+    },
+    {
+      "path": "planning/evidence/m1-offline-standalone-20260925.json",
+      "sha256": "ccddffca36a56f16a234b384c58a5bab2d279c93d669e3c5defd27766908cb2d"
+    },
+    {
+      "path": "planning/evidence/m1-standalone-verification-20260925.json",
+      "sha256": "14d0c2bc7b0663b4bfb79323e54152ea60a25a2372ba52f593a297847b78bdea"
+    }
+  ],
+  "git_commit": "f6d0081da9681c47bf43e3e159b611edc466ef21",
+  "id": "01790308174548243000-9aab9ced0fcb",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Pass five genuine offline Filesystem MCP, adapter, and native-memory checks locally and in a clean assignment-only reproduction.",
+  "timestamp_utc": "2026-09-25T03:49:34.548258+00:00"
+}

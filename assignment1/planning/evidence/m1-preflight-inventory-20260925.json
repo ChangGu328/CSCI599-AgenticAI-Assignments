@@ -1,0 +1,46 @@
+{
+  "checks": [],
+  "inventory": {
+    "gcp_billing_credits_apis_iam_public_access": "unverified",
+    "gcp_project_id_present": false,
+    "gcp_project_id_valid": false,
+    "mode": "offline_inventory",
+    "openai_access": "unverified",
+    "openai_api_key_present": false,
+    "openai_model_configured": true,
+    "openai_model_identifier_valid": true,
+    "tavily_access": "unverified",
+    "tavily_api_key_present": false
+  },
+  "limitations": [
+    "Inventory presence does not establish provider access or cloud readiness.",
+    "The probe forces one tool; semantic tool selection remains unverified.",
+    "Native memory is process-local; this is not production session authentication.",
+    "A keyless search does not establish credits or future availability.",
+    "No GCP project inspection, account change, API enablement, or deployment.",
+    "Unreported or interrupted call usage is unavailable, not zero cost.",
+    "Remote payload limits are checked after receipt; transport buffers may be larger."
+  ],
+  "milestone": "M1",
+  "mode": "explicit_provider_preflight",
+  "schema_version": 1,
+  "source_sha256": "6c550889580485aed9bbbb92b65253ce38bcef723be9ad7286b6ee71e300494f",
+  "status": "passed",
+  "timestamp_utc": "2026-09-25T03:43:35.721465+00:00",
+  "versions": {
+    "@modelcontextprotocol/server-filesystem": "2026.8.31",
+    "fastapi": "0.141.1",
+    "fastmcp": "4.0.9",
+    "langchain": "1.4.2",
+    "langchain-core": "1.6.5",
+    "langchain-openai": "1.6.6",
+    "langgraph": "1.2.12",
+    "langgraph-checkpoint": "4.2.0",
+    "mcp": "2.2.0",
+    "node": "24.21.0",
+    "openai": "3.19.2",
+    "psutil": "7.2.2",
+    "pydantic": "2.13.5",
+    "python": "3.13.15"
+  }
+}

@@ -1,4 +1,4 @@
-name: Assignment 1 foundation
+name: Assignment 1 verification
 
 on:
   push:
@@ -31,7 +31,18 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
-          python-version: "3.13"
+          python-version-file: assignment1/.python-version
+      - name: Set up locked Node runtime
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: assignment1/.node-version
+      - name: Install pinned package manager
+        run: python3 -m pip install uv==0.12.18
+      - name: Install locked Python and MCP dependencies
+        working-directory: assignment1
+        run: |
+          uv sync --locked --dev
+          npm ci --ignore-scripts
       - name: Install checksum-pinned secret scanner
         shell: bash
         run: |
@@ -65,15 +76,52 @@ jobs:
         run: python3 scripts/workflow.py check
       - name: Test foundation tooling
         working-directory: assignment1
-        run: python3 scripts/workflow.py run --label ci-foundation-tests -- python3 -m unittest discover -s tests -v
+        run: python3 scripts/workflow.py run --label ci-regression-tests -- uv run --frozen pytest -q
+      - name: Check formatting, lint, and M1 types
+        working-directory: assignment1
+        run: |
+          python3 scripts/workflow.py run --label ci-lint -- uv run --frozen ruff check .
+          python3 scripts/workflow.py run --label ci-format -- uv run --frozen ruff format --check .
+          python3 scripts/workflow.py run --label ci-m1-types -- uv run --frozen mypy
+      - name: Verify real stdio MCP and native memory offline
+        working-directory: assignment1
+        run: python3 scripts/workflow.py run --label ci-m1-offline -- uv run --frozen python -m scripts.compatibility --offline --output planning/evidence/m1-offline-ci.json
+      - name: Audit locked dependency environment
+        working-directory: assignment1
+        run: |
+          mkdir -p .artifacts
+          uv run --frozen pip-audit --local --format=json --output .artifacts/pip-audit.json
+          npm audit --omit=dev --json > .artifacts/npm-audit.json
       - name: Verify without semester root files or Git metadata
         shell: bash
         run: |
+          source_assignment="$GITHUB_WORKSPACE/assignment1"
           isolated_dir=$(mktemp -d)
-          cp -R assignment1/. "$isolated_dir/"
+          python3 - "$isolated_dir" <<'PY'
+          import shutil
+          import sys
+          shutil.copytree(
+              "assignment1", sys.argv[1], dirs_exist_ok=True,
+              ignore=shutil.ignore_patterns(
+                  ".venv", "node_modules", ".artifacts", "__pycache__",
+                  ".pytest_cache", ".ruff_cache", ".mypy_cache", ".git", ".env",
+              ),
+          )
+          PY
           cd "$isolated_dir"
+          uv sync --locked --dev
+          npm ci --ignore-scripts
           python3 scripts/workflow.py check
-          python3 -m unittest discover -s tests -v
+          uv run --frozen pytest -q
+          uv run --frozen python -m scripts.compatibility --offline --output planning/evidence/m1-offline-isolated-ci.json
+          python3 - "$source_assignment" <<'PY'
+          from pathlib import Path
+          import sys
+          source = Path("planning/evidence/m1-offline-isolated-ci.json")
+          destination = Path(sys.argv[1]) / source
+          with destination.open("xb") as stream:
+              stream.write(source.read_bytes())
+          PY
       - name: Export only validated English JSON evidence
         id: export
         if: always() && steps.history_scan.outcome == 'success'
@@ -93,6 +141,8 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-# This CI validates the scaffold only. It uses no API credentials and does not deploy.
+# This CI validates foundation and offline M1 compatibility. It has no provider keys.
+# Online model, remote MCP, and project-specific cloud gates are verified separately.
+# It does not deploy or change cloud accounts, IAM, billing, or enabled APIs.
 # Safe summaries are artifacts; raw test output remains in workflow logs.
 # Reviewed milestone evidence in A1 provides longer-lived versioned records.

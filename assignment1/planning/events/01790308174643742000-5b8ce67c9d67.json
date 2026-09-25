@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-preflight-inventory-20260925.json",
+      "sha256": "5383bb1814d730355341d04aa79c90a64fbb12b3812faba8153cee6fd38f6753"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-local-preflight.json",
+      "sha256": "ed1a6b6645a0badae374cbb90cad0bac07af5842c8fc61e153dd0301d2e3dde6"
+    }
+  ],
+  "git_commit": "f6d0081da9681c47bf43e3e159b611edc466ef21",
+  "id": "01790308174643742000-5b8ce67c9d67",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Confirm local OpenAI/Tavily keys and GCP project ID are absent; retain read-only local cloud-tool inspection without changing cloud state.",
+  "timestamp_utc": "2026-09-25T03:49:34.643764+00:00"
+}

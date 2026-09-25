@@ -44,7 +44,7 @@ Run from this directory:
 
 ```sh
 python3 scripts/workflow.py check
-python3 scripts/workflow.py run --label foundation-tests -- python3 -m unittest discover -s tests -v
+python3 scripts/workflow.py run --label regression-tests -- uv run --frozen pytest -q
 git diff --check
 git diff --cached --stat
 gitleaks git . --pre-commit --staged --redact=100 --no-banner

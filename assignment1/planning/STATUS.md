@@ -6,7 +6,7 @@ Run `python3 scripts/workflow.py status` to refresh. Do not edit this view by ha
 | ID | Milestone | Status |
 | --- | --- | --- |
 | M0 | Repository foundation and traceability | complete |
-| M1 | Compatibility spike and deployment preflight | pending |
+| M1 | Compatibility spike and deployment preflight | in_progress |
 | M2 | HTTP graph memory and first cloud deployment | pending |
 | M3 | Three real MCP integrations | pending |
 | M4 | Agent behavior evaluation | pending |

@@ -1,0 +1,74 @@
+{
+  "limitations": [
+    "No model, search provider, cloud service, or other remote API was called.",
+    "Deterministic graph state checks do not establish model recall or agent behavior.",
+    "The local server receives only a temporary directory with public synthetic data.",
+    "Read-only tool selection does not establish production filesystem confinement.",
+    "The checkpoint state is in memory and is lost when the worker process exits."
+  ],
+  "milestone": "M1",
+  "mode": "offline_compatibility_plumbing",
+  "schema_version": 1,
+  "source_sha256": "efe90f0356b74ae8587a3b0c6c73753fb72b60a16c58818b239edc0cf06a0dec",
+  "status": "passed",
+  "steps": [
+    {
+      "details": {
+        "discovered_tool_count": 14,
+        "schema_validation": "passed",
+        "selected_tool": "read_text_file",
+        "transport": "stdio"
+      },
+      "name": "mcp_tools_list",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "marker_match": true
+      },
+      "name": "mcp_tools_call",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "marker_match": true,
+        "selected_adapter_tools": [
+          "read_text_file"
+        ]
+      },
+      "name": "langchain_mcp_adapter_call",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "checkpointer": "langgraph.checkpoint.memory.InMemorySaver"
+      },
+      "name": "native_same_thread_retention",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "distinct_threads": 2
+      },
+      "name": "native_cross_thread_isolation",
+      "status": "passed"
+    }
+  ],
+  "timestamp_utc": "2026-09-25T03:43:20.649954+00:00",
+  "versions": {
+    "@modelcontextprotocol/server-filesystem": "2026.8.31",
+    "fastapi": "0.141.1",
+    "fastmcp": "4.0.9",
+    "langchain": "1.4.2",
+    "langchain-core": "1.6.5",
+    "langchain-openai": "1.6.6",
+    "langgraph": "1.2.12",
+    "langgraph-checkpoint": "4.2.0",
+    "mcp": "2.2.0",
+    "node": "24.21.0",
+    "openai": "3.19.2",
+    "psutil": "7.2.2",
+    "pydantic": "2.13.5",
+    "python": "3.13.15"
+  }
+}

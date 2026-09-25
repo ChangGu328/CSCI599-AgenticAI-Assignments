@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-dependency-verification.json",
+      "sha256": "d91ef2a2ab51cd71ec35b1d01256cb41d4d0f7ef38bcbe6371614ed8361059da"
+    }
+  ],
+  "git_commit": "f6d0081da9681c47bf43e3e159b611edc466ef21",
+  "id": "01790308174493108000-dbe400a38287",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Verify exact dependency locks, public registries, compatible installations, and zero known Python/npm audit findings for the recorded versions.",
+  "timestamp_utc": "2026-09-25T03:49:34.493125+00:00"
+}

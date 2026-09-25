@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-25T03:47:10.478614+00:00",
+  "milestone": "M1",
+  "scope": "Two bounded public keyless Tavily MCP diagnostic attempts after the retained root preflight failure. No API key or private material was supplied.",
+  "endpoint": "https://mcp.tavily.com/mcp/",
+  "query": "LangGraph official documentation persistence checkpointer",
+  "max_results_per_request": 1,
+  "search_depth": "basic",
+  "diagnostic_attempt_count": 2,
+  "usable_search_result_count": 0,
+  "prior_root_preflight_attempt_count": 1,
+  "source_sha256": "6c550889580485aed9bbbb92b65253ce38bcef723be9ad7286b6ee71e300494f",
+  "status": "unverified",
+  "attempts": [
+    {
+      "attempt": 1,
+      "discovery_performed": true,
+      "input_schema_validated": true,
+      "mcp_tool_error_flag": false,
+      "structured_payload_type": "dict",
+      "structured_payload_field_count": 6,
+      "known_fields_present": [],
+      "known_fields_checked": [
+        "results",
+        "query",
+        "answer",
+        "response_time",
+        "request_id",
+        "data",
+        "result",
+        "isError",
+        "structuredContent"
+      ],
+      "content_text_block_count": 1,
+      "content_text_character_count": 1298,
+      "text_json_type": "dict",
+      "text_json_field_count": 6,
+      "source_contract": "not_met; no results array",
+      "classification": "unexpected_response_shape"
+    },
+    {
+      "attempt": 2,
+      "discovery_performed": false,
+      "requested_documented_tool_name": "tavily-search",
+      "exception_class": "MCPError",
+      "exception_message_retained": false,
+      "source_contract": "no usable result returned",
+      "classification": "protocol_or_tool_failure; cause not established"
+    }
+  ],
+  "conclusions": [
+    "The original probe did not reject a verified usable search source; no usable source is established by these diagnostic attempts.",
+    "The first response was JSON in both structured content and a text block. Missing JSON parsing support is not the diagnosed cause.",
+    "The second attempt used the documented hyphenated name without discovery; it cannot establish whether rate limiting caused the error.",
+    "The retained metadata does not establish account requirements, quota exhaustion, billing state, or an exact service error.",
+    "No further keyless calls were made after the two-attempt cap. Preserve the failed immutable evidence and leave remote compatibility unverified pending an appropriate credential or later external-state change."
+  ],
+  "privacy": {
+    "api_key_supplied": false,
+    "raw_response_retained": false,
+    "raw_exception_retained": false,
+    "private_query_supplied": false
+  },
+  "official_reference": "https://docs.tavily.com/documentation/keyless"
+}

@@ -30,7 +30,7 @@ Run from the Assignment 1 directory:
 python3 scripts/workflow.py check
 python3 scripts/workflow.py status
 python3 scripts/workflow.py record --kind decision --summary "Describe a verified decision in English"
-python3 scripts/workflow.py run --label foundation-tests -- python3 -m unittest discover -s tests -v
+python3 scripts/workflow.py run --label regression-tests -- uv run --frozen pytest -q
 ```
 
 Update a milestone using an existing assignment-relative evidence path:

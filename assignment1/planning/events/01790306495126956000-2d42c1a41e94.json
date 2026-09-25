@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-25T032135Z-start-m1.md",
+      "sha256": "233d948f806e4eda29de12bfbe8f30efe6274cc60e148c60de0579288274e8e0"
+    }
+  ],
+  "git_commit": "f6d0081da9681c47bf43e3e159b611edc466ef21",
+  "id": "01790306495126956000-2d42c1a41e94",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "English translation: the owner requests starting M1, compatibility spike and deployment preflight.",
+  "timestamp_utc": "2026-09-25T03:21:35.126970+00:00"
+}

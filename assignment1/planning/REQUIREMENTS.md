@@ -68,6 +68,8 @@ claims about the grading rubric.
 | OWNER-05 | Traceable development | Requirements, decisions, work records, tests, and releases are linked |
 | OWNER-06 | Automatic key process records | Commands routed through the workflow retain outcomes, including failures |
 | OWNER-07 | Incremental delivery and code safety | Milestones advance only on verified acceptance evidence |
+| OWNER-08 | Branch-only development | A fresh branch for each new stage or requirement; main changes only through PR merge, never Git push |
+| OWNER-09 | Automatic material prompt/decision capture | Agents preserve reviewed English prompts and decisions without reminders, with immutable evidence and events |
 
 ## Boundaries that prevent unnecessary scope
 

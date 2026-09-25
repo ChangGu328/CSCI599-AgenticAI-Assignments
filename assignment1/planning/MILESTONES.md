@@ -1,7 +1,7 @@
 # Assignment 1 Milestones
 
-This is the execution plan, not a claim of implemented features. The current stage
-is foundation work. Consult [STATUS.md](STATUS.md) for recorded states, the event
+This is the execution plan, not a claim of implemented features. Consult
+[STATUS.md](STATUS.md) for the current milestone and recorded states, the event
 ledger for transitions, and `planning/evidence/` from the assignment root for reports.
 Do not advance a milestone based solely on the presence of a plan or placeholder.
 

@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-progress-verification-20260925.json",
+      "sha256": "ed9fb8a81711adf93456ae1cb9d97e9de58a344761a752f563f9bcca10fd3234"
+    },
+    {
+      "path": "planning/evidence/m1-compatibility-decision.json",
+      "sha256": "498be52eb659828f8912a725c4922023524ab01708d3206a1ab07f165acd5275"
+    }
+  ],
+  "git_commit": "f6d0081da9681c47bf43e3e159b611edc466ef21",
+  "id": "01790308276955114000-bd191d6f704e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Implement bounded M1 probes, pinned dependency locks, offline CI and standalone reproduction; retain actual failures and required follow-up gates.",
+  "timestamp_utc": "2026-09-25T03:51:16.955140+00:00"
+}

@@ -1,8 +1,9 @@
 # CSCI 599 Assignment 1: Tool-Using Agent with MCP
 
-**Status: foundation scaffold.** No agent runtime, external API integration, MCP
-integration, or Cloud Run deployment has been completed. This README distinguishes
-the planned design from the currently available local workflow.
+**Status: M1 compatibility work in progress.** Locked dependencies and bounded
+compatibility probes are available. The HTTP agent and Cloud Run deployment remain
+unimplemented. Consult [the M1 guide](planning/M1_COMPATIBILITY.md) and immutable
+evidence for actual results and outstanding gates.
 
 This directory is the complete Assignment 1 project and future submission root.
 It must remain independently usable outside the semester repository. All submission
@@ -14,11 +15,14 @@ content is English. Read [AGENTS.md](AGENTS.md) for development rules and
 - Assignment-local requirements, milestones, test plan, and decision records.
 - A standard-library workflow utility for checks, evidence recording, and status.
 - An English-only documentation foundation and an honest process-log outline.
+- Locked Python and Node dependencies, actual local MCP compatibility probes,
+  framework-native memory checks, and explicit online preflight commands.
+- Automated regression, lint, format, type, dependency, and secret checks.
 - A structure for future application code, MCP servers, tests, and release evidence.
 
-Nothing in this scaffold establishes that a grading criterion involving a running
-agent has passed. Runtime dependencies and exact versions are intentionally deferred
-to the compatibility milestone.
+Compatibility probes do not establish that the final HTTP agent satisfies a rubric
+criterion. M1 completion requires actual model, remote MCP, and selected-project
+checks in addition to offline results. See [M1 setup and commands](planning/M1_COMPATIBILITY.md).
 
 ## Foundation setup and checks
 
@@ -30,14 +34,15 @@ not need a Git checkout or semester root files for standalone verification.
 
 ```sh
 python3 scripts/workflow.py check
-python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -p test_workflow.py -v
+python3 -m unittest discover -s tests -p test_ignore_policy.py -v
 python3 scripts/workflow.py status
 ```
 
 To record a verification command's start, finish, elapsed time, and exit status:
 
 ```sh
-python3 scripts/workflow.py run --label foundation-tests -- python3 -m unittest discover -s tests -v
+python3 scripts/workflow.py run --label foundation-tests -- python3 -m unittest discover -s tests -p test_workflow.py -v
 ```
 
 The recorder does not persist command arguments, environment variables, stdout, or
@@ -171,9 +176,9 @@ flowchart LR
 These instructions are pending implementation and verification. Do not treat the
 foundation commands as an agent launch or deployment procedure.
 
-Milestone M1 must verify the Python 3.13 baseline and select and lock compatible
-Python patch, Node, framework, model-client, and MCP versions. It must also verify
-GCP prerequisites and model availability.
+M1 selects Python 3.13.15, Node 24.21.0, and exact dependency locks. Its guide
+contains installation and probe commands. Model account availability and selected
+GCP project readiness require separate recorded verification.
 Milestone M2 will provide tested local launch and first Cloud Run instructions.
 Later milestones will add all three servers and release-grade deployment steps.
 
@@ -199,15 +204,17 @@ acceptance evidence. [planning/TEST_PLAN.md](planning/TEST_PLAN.md) defines test
 real MCP traffic, semantic tool choice, multi-step reasoning, session memory,
 failure handling, safe boundaries, and a standalone submission.
 
-Foundation tests validate the scaffold and workflow only. Future pytest, Ruff, type
-checks, protocol integration tests, online evaluations, and Cloud Run checks must
-be configured and executed before being reported as passed.
+Foundation tests validate the scaffold and workflow. M1 adds pytest, Ruff, strict
+typing for the new probes and app package, and genuine protocol experiments.
+Production agent evaluations and Cloud Run checks remain later milestones.
 
 ## Cost disclosure
 
-No project runtime, model API, Tavily, build, or deployment activity has been
-performed by this scaffold. This is not a statement about the owner's account-wide
-charges. API and cloud costs for the eventual application remain unmeasured.
+M1 probes keep online usage bounded and record executed modes and model token
+counts when available. Consult the latest preflight evidence to distinguish calls
+actually made from unverified gates. No application build or deployment is claimed.
+This is not an account-wide billing statement; eventual service costs remain
+unmeasured. The keyless Tavily exploration endpoint is free and rate limited.
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured
@@ -251,13 +258,13 @@ The course handout, *CSCI 599 Assignment 1 - Tool-Using Agent with MCP Integrati
 Fall 2026, is the requirement source. It is retained externally as read-only
 reference material and is not redistributed by this scaffold.
 
-The following are proposed dependencies and reference sources, not evidence that
-their integrations already work:
+The following are dependency and design references. Actual integration results are
+recorded separately; a source link is not verification evidence:
 
 - [LangGraph documentation](https://docs.langchain.com/oss/python/langgraph/overview)
 - [LangGraph memory](https://docs.langchain.com/oss/python/langgraph/add-memory)
 - [LangChain MCP integration](https://docs.langchain.com/oss/python/langchain/mcp)
-- [Legacy MCP adapter repository](https://github.com/langchain-ai/langchain-mcp-adapters)
+- [Legacy MCP adapter repository (archived; not selected)](https://github.com/langchain-ai/langchain-mcp-adapters)
 - [MCP Python SDK](https://py.sdk.modelcontextprotocol.io/)
 - [Filesystem MCP server](https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem)
 - [Tavily MCP documentation](https://docs.tavily.com/documentation/mcp)

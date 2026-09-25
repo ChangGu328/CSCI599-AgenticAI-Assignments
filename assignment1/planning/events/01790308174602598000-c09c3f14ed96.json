@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-preflight-tavily-20260925.json",
+      "sha256": "2d95ea7adf6ad10c7902f7f8d66edc6f153c97abec51ca47c292cfc66fed02d8"
+    },
+    {
+      "path": "planning/evidence/m1-tavily-diagnostic-20260925.json",
+      "sha256": "a6c6c057ebc2b7403320f4808e5205653d146b2d3dc1d27fe4e2a430142cc641"
+    }
+  ],
+  "git_commit": "f6d0081da9681c47bf43e3e159b611edc466ef21",
+  "id": "01790308174602598000-c09c3f14ed96",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Retain failed keyless Tavily validation and two bounded diagnostics; no usable remote source or exact service cause was established.",
+  "timestamp_utc": "2026-09-25T03:49:34.602618+00:00"
+}
