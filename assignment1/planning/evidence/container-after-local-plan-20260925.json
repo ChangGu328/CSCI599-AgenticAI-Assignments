@@ -1,0 +1,225 @@
+{
+  "branch": "docs/a1-container-after-local",
+  "decision_text": "# ADR 0009: Containerize Only After Native Local Acceptance\n\n- Captured at (UTC): 2026-09-25T21:57:54.887647+00:00\n- Status: accepted owner sequencing decision; M5C is the agent-selected stage mapping.\n- Source: [owner request](../prompts/2026-09-25T215754Z-container-after-local.md).\n- Branch: `docs/a1-container-after-local`; starting revision: `4c47f3b30f7d689ea1e54fe1a9f9667150381055` from `origin/main`.\n- Requirements: OWNER-07 through OWNER-11, DEPLOY-02, DEPLOY-03; all rubric criteria remain unchanged.\n- Supersedes: the M2 container and M5 container-regression allocation in ADR 0008. Its final-stage GCP decision remains in force.\n\n## Context and decision\n\nThe owner requests containerization after local development is complete and works.\nM2-M5 therefore implement and verify the application directly on the local Python\nand Node runtimes. M2 supplies HTTP and native memory, M3 all three real MCP servers,\nM4 real model behavior, and M5 failure/security handling plus integrated native HTTP\nacceptance. OpenAI and Tavily may still be used; native local does not mean offline.\n\nAdd M5C between M5 and M6, without renumbering existing milestones. Begin Dockerfile\nimplementation, image construction, container startup, and container-specific tests\nonly after M5 completion evidence establishes the full native application works.\nDocker daemon availability must not block M2-M5. Existing container placeholders,\nignore rules, and documented release constraints remain protective scaffolding;\ntheir presence is not container implementation or verification.\n\nM5C must verify the slim multi-stage non-root image, injected PORT and binding,\ninstalled MCP packages without startup downloads, bundled data, process cleanup,\nand integrated application behavior through the local container. Record image and\nsource identities and repeat affected integration and security tests. Do not move\nGCP builds earlier as a substitute for this local container gate.\n\nM6 depends on completed M5C and retains GCP project/readiness, first deployment,\nfinal live acceptance, cost disclosure, and service availability through grading.\nM7 retains the final English documents and standalone submission. Preserve earlier\nprompts, ADRs, evidence, and completed milestone states. This change adds only a\npending stage and revised dependencies; it does not claim any runtime work passed.\n\n## Alternatives and consequences\n\nKeeping the image in M2 conflicts with the new request. Combining containerization\nand cloud deployment into one undifferentiated gate would obscure the local image\nverification. M5C makes the ordering and separate acceptance evidence explicit\nwhile preserving M6/M7 references and all grading requirements.\n\nContainer-specific problems may appear after native development; resolve them and\nrepeat affected checks in M5C before cloud deployment. Keep the application runtime\nconfigurable during local development, without making Docker an early prerequisite.\n\n## Evidence\n\nThe [immutable plan revision](../evidence/container-after-local-plan-20260925.json)\ncontains the old/new milestone definitions and this decision. M1 remains complete\nunder its recorded compatibility scope; M2-M7, including M5C, remain pending.\n",
+  "previous_definition_sha256": "45886fa8d5475032e34c8261fe7baa58ef3a30c32c312f8a7ffa232905dca6b5",
+  "previous_definitions": [
+    {
+      "acceptance": [
+        "Self-contained assignment1 scaffold",
+        "English instructions and planning records",
+        "Foundation tests and standalone verification"
+      ],
+      "depends_on": [],
+      "id": "M0",
+      "title": "Repository foundation and traceability"
+    },
+    {
+      "acceptance": [
+        "Verify framework/model/MCP compatibility with genuine local and remote calls",
+        "Verify native memory retention and session isolation in the bounded model integration",
+        "Pin compatible dependencies and verify offline quality and standalone reproduction"
+      ],
+      "depends_on": [
+        "M0"
+      ],
+      "id": "M1",
+      "title": "Compatibility baseline"
+    },
+    {
+      "acceptance": [
+        "Local POST /chat contract and controlled errors",
+        "Framework-native session memory and isolation",
+        "Local non-root container, injected PORT, and installed MCP dependencies"
+      ],
+      "depends_on": [
+        "M1"
+      ],
+      "id": "M2",
+      "title": "Local HTTP agent, native memory, and container"
+    },
+    {
+      "acceptance": [
+        "Real discovery and calls against each server",
+        "Input schema validation",
+        "Document additional server rationale"
+      ],
+      "depends_on": [
+        "M2"
+      ],
+      "id": "M3",
+      "title": "Three real MCP integrations"
+    },
+    {
+      "acceptance": [
+        "No-tool and correct-tool queries",
+        "Dependent multi-step calls",
+        "Held-out query evaluation"
+      ],
+      "depends_on": [
+        "M3"
+      ],
+      "id": "M4",
+      "title": "Agent behavior evaluation"
+    },
+    {
+      "acceptance": [
+        "Three MCP failure categories",
+        "Filesystem and database permissions",
+        "Timeouts and secret-safe observability",
+        "Full local HTTP and container acceptance with all three MCP servers, memory, behavior, and safety evidence before M6"
+      ],
+      "depends_on": [
+        "M4"
+      ],
+      "id": "M5",
+      "title": "Failure handling and security"
+    },
+    {
+      "acceptance": [
+        "Create/select GCP project and verify billing/credits, APIs, permissions, region, and public-access prerequisites",
+        "First Cloud Run deployment and pinned release image/revision",
+        "Unauthenticated endpoint validation",
+        "Cloud memory/tool/behavior/error tests and cost disclosure"
+      ],
+      "depends_on": [
+        "M5"
+      ],
+      "id": "M6",
+      "title": "Final-stage GCP setup, deployment, and live verification"
+    },
+    {
+      "acceptance": [
+        "README and three accurate architecture diagrams",
+        "Human-written process narrative and reflection",
+        "Clean standalone ZIP verification"
+      ],
+      "depends_on": [
+        "M6"
+      ],
+      "id": "M7",
+      "title": "English documentation and final submission"
+    }
+  ],
+  "previous_plan_sha256": "b400dba1f9c93d1e8519801870476a19e61290e1b2489f9b897e4a17a94fa102",
+  "prior_work_unit": {
+    "cloud_sequence_pr": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/3",
+    "m1_pr": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/2",
+    "main_merge_commit": "4c47f3b30f7d689ea1e54fe1a9f9667150381055"
+  },
+  "prompt": "planning/prompts/2026-09-25T215754Z-container-after-local.md",
+  "revised_definitions": [
+    {
+      "acceptance": [
+        "Self-contained assignment1 scaffold",
+        "English instructions and planning records",
+        "Foundation tests and standalone verification"
+      ],
+      "depends_on": [],
+      "id": "M0",
+      "title": "Repository foundation and traceability"
+    },
+    {
+      "acceptance": [
+        "Verify framework/model/MCP compatibility with genuine local and remote calls",
+        "Verify native memory retention and session isolation in the bounded model integration",
+        "Pin compatible dependencies and verify offline quality and standalone reproduction"
+      ],
+      "depends_on": [
+        "M0"
+      ],
+      "id": "M1",
+      "title": "Compatibility baseline"
+    },
+    {
+      "acceptance": [
+        "Native local POST /chat contract and controlled errors",
+        "Framework-native session memory and isolation",
+        "Documented local launch without Docker or a GCP project"
+      ],
+      "depends_on": [
+        "M1"
+      ],
+      "id": "M2",
+      "title": "Local HTTP agent and native memory"
+    },
+    {
+      "acceptance": [
+        "Real discovery and calls against each server",
+        "Input schema validation",
+        "Document additional server rationale"
+      ],
+      "depends_on": [
+        "M2"
+      ],
+      "id": "M3",
+      "title": "Three real MCP integrations"
+    },
+    {
+      "acceptance": [
+        "No-tool and correct-tool queries",
+        "Dependent multi-step calls",
+        "Held-out query evaluation"
+      ],
+      "depends_on": [
+        "M3"
+      ],
+      "id": "M4",
+      "title": "Agent behavior evaluation"
+    },
+    {
+      "acceptance": [
+        "Three MCP failure categories",
+        "Filesystem and database permissions",
+        "Timeouts and secret-safe observability",
+        "Full native local HTTP acceptance with all three MCP servers, memory, behavior, and safety evidence before containerization"
+      ],
+      "depends_on": [
+        "M4"
+      ],
+      "id": "M5",
+      "title": "Failure handling and security"
+    },
+    {
+      "acceptance": [
+        "Build and run the complete application in a slim multi-stage non-root image after native local acceptance",
+        "Verify injected PORT, binding, installed MCP dependencies, bundled data, and process shutdown",
+        "Repeat integrated HTTP, three-server MCP, memory, behavior, and safety checks against the local image before GCP setup"
+      ],
+      "depends_on": [
+        "M5"
+      ],
+      "id": "M5C",
+      "title": "Containerization and local image verification"
+    },
+    {
+      "acceptance": [
+        "Create/select GCP project and verify billing/credits, APIs, permissions, region, and public-access prerequisites",
+        "First Cloud Run deployment and pinned release image/revision",
+        "Unauthenticated endpoint validation",
+        "Cloud memory/tool/behavior/error tests and cost disclosure"
+      ],
+      "depends_on": [
+        "M5C"
+      ],
+      "id": "M6",
+      "title": "Final-stage GCP setup, deployment, and live verification"
+    },
+    {
+      "acceptance": [
+        "README and three accurate architecture diagrams",
+        "Human-written process narrative and reflection",
+        "Clean standalone ZIP verification"
+      ],
+      "depends_on": [
+        "M6"
+      ],
+      "id": "M7",
+      "title": "English documentation and final submission"
+    }
+  ],
+  "rubric_requirements_removed": [],
+  "runtime_container_cloud_actions": [],
+  "schema_version": 1,
+  "starting_revision": "4c47f3b30f7d689ea1e54fe1a9f9667150381055",
+  "timestamp_utc": "2026-09-25T21:57:54.887647+00:00"
+}

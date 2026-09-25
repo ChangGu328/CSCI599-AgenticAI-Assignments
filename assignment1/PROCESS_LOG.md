@@ -106,6 +106,14 @@ and final deployment; M7 packages the verified release. No cloud checks passed a
 a result of this scheduling change, and no runtime implementation was added. See
 [the M1 completion report](planning/evidence/m1-completion-local-first-20260925.json).
 
+Container sequencing revision (2026-09-25 UTC): the owner subsequently requested
+containerization only after local development is complete and running. ADR 0009
+supersedes the earlier M2 container allocation: M2-M5 now require native local
+acceptance, then separate M5C implements and verifies the image before GCP M6.
+Previous prompts, ADRs, and evidence remain unchanged. This update changes the plan,
+not the runtime; M1 remains complete and the implementation stages remain pending.
+See [the decision](planning/decisions/0009-container-after-local-development.md).
+
 ## 4. What I Learned
 
 **Pending owner authorship: 2-3 sentences.** Explain what the AI tools could not do

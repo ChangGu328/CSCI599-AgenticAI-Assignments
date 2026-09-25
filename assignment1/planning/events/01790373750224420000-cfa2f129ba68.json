@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/container-after-local-verification-20260925.json",
+      "sha256": "806c3307bab80907c1e7ddd88b6580ff402403ece9518ddf6c920aa0490a6af5"
+    }
+  ],
+  "git_commit": "1e206e56d97cce9d923d8c23bdac4eccef287c12",
+  "id": "01790373750224420000-cfa2f129ba68",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Verified native-local then container then cloud sequencing, unchanged rubric/history, existing tests, independent review and secret scans; created PR 4.",
+  "timestamp_utc": "2026-09-25T22:02:30.224448+00:00"
+}

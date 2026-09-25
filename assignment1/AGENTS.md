@@ -9,11 +9,14 @@ copied out of the semester repository into an otherwise empty directory.
 - Build one tool-using agent for CSCI 599 Assignment 1, with genuine MCP discovery
   and invocation, framework-native session memory, and a Google Cloud Run service.
 - Read the current milestone status before working. M1 covers bounded compatibility
-  experiments. M2-M5 implement and verify the local HTTP agent, container, three
-  MCP integrations, behavior, and safety. GCP project creation/readiness and all
-  deployment belong to M6, after complete local acceptance; M7 finalizes the
-  submission using live evidence. Follow ADR 0008 for the owner's final-stage cloud
-  decision. Do not treat missing GCP configuration as an M1 or local-stage blocker.
+  experiments. M2-M5 implement and verify the native local HTTP agent, three MCP
+  integrations, behavior, and safety without requiring Docker. Only after complete
+  native local acceptance may M5C implement and verify containerization. M6 GCP
+  project setup and deployment depend on completed M5C; M7 finalizes the submission.
+  Follow ADR 0008 for final-stage cloud deployment and ADR 0009 for container timing.
+  Do not start Dockerfile implementation, image builds, or container-specific tests
+  in M2-M5. Existing ignore rules and placeholders remain protective scaffolding.
+  Missing Docker or GCP configuration must not block native local development.
   Do not describe proposed features or unexecuted checks as implemented or tested.
 - Check `planning/STATUS.md`, `planning/milestones.json`, and relevant decision
   records before starting work. Treat generated status as a summary, not a
