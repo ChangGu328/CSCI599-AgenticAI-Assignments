@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/local-first-scanner-decision-20260925.json",
+      "sha256": "b7d1966040f78b1a6887986e1abed5492a47445a5affe81af0defb2b347430bc"
+    }
+  ],
+  "git_commit": "404a55d09073f622678f5412422f1c458398e52b",
+  "id": "01790319089477633000-e2c3a29b8908",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Preserve immutable evidence and handle one verified public-checksum false positive with an exact-digest and exact-report scanner exception; retain default secret detection.",
+  "timestamp_utc": "2026-09-25T06:51:29.477656+00:00"
+}

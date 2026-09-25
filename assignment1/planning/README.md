@@ -61,8 +61,11 @@ release reports when relevant.
 The `check` command generates its own structured report in `planning/evidence/`.
 Other `record` events preserve explicit summaries and optional evidence hashes.
 Milestone states are derived from stable definitions in `milestones.json` plus
-append-only milestone events. The `milestone` command adds an event; it does not
-edit JSON status fields. The `status` command refreshes only the generated Markdown
+append-only milestone events. An owner-authorized plan revision preserves a prompt,
+superseding decision, and immutable old/new definitions before editing the active
+plan. Reassess completion explicitly against the revised gates; never rewrite old
+results or treat a deferred requirement as passed. The `milestone` command adds an
+event; it does not edit JSON status fields. The `status` command refreshes only the generated Markdown
 view. It does not watch the desktop, capture every file edit, retrieve all AI
 conversations, or observe commands run elsewhere.
 

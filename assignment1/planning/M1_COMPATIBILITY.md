@@ -1,8 +1,12 @@
-# M1 Compatibility and Cloud Preflight
+# M1 Compatibility Baseline
 
-M1 is in progress. This work supplies reproducible probes and dependency locks;
-HTTP `/chat`, the production agent, the custom SQLite server, and deployment belong
-to later milestones. Do not infer rubric completion from installed packages.
+M1 is complete against the compatibility-only gates approved in
+[ADR 0008](decisions/0008-final-stage-cloud-deployment.md). See the
+[completion evidence](evidence/m1-completion-local-first-20260925.json).
+HTTP `/chat`, the production agent, the custom SQLite server, and the local
+container remain M2-M5 work. GCP project setup, readiness, and deployment are M6
+work after full local acceptance. Do not infer rubric completion from probes or
+installed packages.
 
 ## Initial offline progress on 2026-09-25 UTC
 
@@ -21,7 +25,7 @@ validation to declare compatibility.
 - The owner selected `gpt-5.6-sol` locally. [The first integrated attempt](evidence/m1-preflight-openai-sol-20260925.json) completed one model request but failed before tool execution. Returned arguments were not retained, so its exact cause is not established.
 - [The bounded recheck](evidence/m1-preflight-openai-sol-recheck-20260925.json) passed after explicit preservation of optional MCP schema fields: four real model calls, one real fixture read, same-thread recall, and native cross-thread isolation. All exact-path and original-schema checks remain enforced.
 - Total reported OpenAI usage across both attempts: 1,126 input and 192 output tokens (1,318 total), with no SDK retries. See [the configured-provider report](evidence/m1-configured-provider-verification-20260925.json) for counts, source hashes and the pricing estimate. Token accounting is not an account invoice.
-- GCP project selection is still missing. Project lifecycle, billing/education credits, enabled APIs, permissions and public-access prerequisites remain unverified. M1 stays in progress; no deployment or cloud configuration change was performed.
+- At that capture, GCP project selection was missing and M1 remained in progress under the original plan. Project lifecycle, billing/education credits, APIs, permissions, and public access were unverified. No deployment or cloud configuration change occurred. The owner's later scheduling decision moves those pending gates to M6; it does not make them pass.
 
 For this probe, explicit `strict=False` preserves the discovered MCP tool's optional
 numeric `head` and `tail` fields. The tool boundary still accepts only the exact
@@ -147,7 +151,7 @@ Isolated workers disable tracing and limit inherited configuration. Explicit
 online modes may consume account quota; ordinary CI never receives provider keys.
 A missing key or failed requested live probe returns a failure/unverified status.
 
-## Cloud readiness
+## Cloud readiness deferred to M6
 
 [The local preflight report](evidence/m1-cloud-local-preflight.json) records installed
 Docker and gcloud tooling. Docker's daemon was unavailable; gcloud had a stored
@@ -155,22 +159,24 @@ active account but no selected project. Stored login presence does not prove a
 valid remote token or deployment permission. No account configuration, API, billing,
 IAM, or deployment state was changed.
 
-Provide the intended `GCP_PROJECT_ID` in the ignored local `.env`. Then perform
-read-only checks against that explicit project: lifecycle, billing enabled, linked
-course billing account, education-credit balance/expiration, required APIs, region,
-public-access constraints, and deployer/runtime/build permissions. Retain reviewed
-booleans and conclusions, not raw account data or credentials. Billing enabled does
-not establish available education credit. A denied policy read is unverified,
-not proof that the policy permits access.
+The owner confirms no GCP project has been created. No project setting is required
+for M1 or local M2-M5 work. At final-stage M6, create/select the intended project
+within the deployment scope and configure `GCP_PROJECT_ID` in the ignored local
+`.env`. Then check that explicit project's lifecycle, billing, linked course billing
+account, education-credit balance/expiration, APIs, region, public-access constraints,
+and deployer/runtime/build permissions. Retain reviewed booleans and conclusions,
+not raw account data or credentials. Billing enabled does not establish available
+education credit. A denied policy read remains unverified.
 
 For the intended container path, check Cloud Run and Artifact Registry APIs, plus
 Cloud Build if building remotely and Secret Manager for deployed keys. No API
 should be enabled merely to complete this inspection. Final unauthenticated URL
-access can only be tested after an authorized deployment in M2. A missing Docker
-daemon can be resolved later through local Docker or an authorized Cloud Build
-path; neither is silently started here.
+access can only be tested after deployment in M6. Resolve local Docker availability
+for M2 container validation; do not use Cloud Build before M6 as a workaround for
+the deferred cloud stage. A remote release build can be chosen and verified in M6.
+No tool or daemon is started merely because this plan describes it.
 
-## Evidence and remaining gates
+## Evidence and revised completion gate
 
 [The M1 progress verification report](evidence/m1-progress-verification-20260925.json)
 records tests, review fixes, content/secret checks, source hashes, and outstanding
@@ -182,11 +188,13 @@ offline MCP/native-memory execution without parent repository files.
 The dependency report and local cloud report are immutable snapshots. New probe
 reports use `m1-offline-*` and `m1-preflight-*` names; the event ledger records which
 reports were reviewed. Consult generated [STATUS.md](STATUS.md) for stage state.
-M1 cannot be marked complete until real model/tool/native-memory integration,
-remote MCP invocation, and selected-project prerequisites have sufficient evidence.
-An implemented command with no successful execution is not a passed gate. The
-model and remote MCP gates now have successful evidence; the selected-project gate
-remains outstanding.
+Real model/tool/native-memory integration, genuine local and remote MCP invocation,
+locked dependencies, quality checks, and standalone reproduction have successful
+evidence. The completion report maps those results to the revised M1 definitions
+and records exact-source CI. Selected-project readiness remains pending in M6.
+Previous reports that call it an M1 blocker accurately describe the earlier plan
+and remain immutable. An implemented command with no successful execution is not
+a passed gate. The production application and final cloud release remain unverified.
 
 ## Primary references
 

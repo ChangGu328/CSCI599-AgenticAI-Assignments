@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M1",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-completion-local-first-20260925.json",
+      "sha256": "0f7c324bbed579c81267af01f07eada48caa36678203f62af2f9040738b538a5"
+    }
+  ],
+  "git_commit": "404a55d09073f622678f5412422f1c458398e52b",
+  "id": "01790318787545007000-400ea9fa545d",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "Complete verified compatibility-only M1 under ADR 0008; project readiness and live deployment are deferred unverified M6 gates.",
+  "timestamp_utc": "2026-09-25T06:46:27.545035+00:00"
+}

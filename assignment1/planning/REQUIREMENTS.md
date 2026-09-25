@@ -70,6 +70,12 @@ claims about the grading rubric.
 | OWNER-07 | Incremental delivery and code safety | Milestones advance only on verified acceptance evidence |
 | OWNER-08 | Branch-only development | A fresh branch for each new stage or requirement; main changes only through PR merge, never Git push |
 | OWNER-09 | Automatic material prompt/decision capture | Agents preserve reviewed English prompts and decisions without reminders, with immutable evidence and events |
+| OWNER-10 | Final-stage cloud deployment | Complete local M2-M5 acceptance before GCP project setup and all deployment in M6; final Cloud Run rubric and M7 submission remain mandatory |
+
+The owner-approved sequencing change is recorded in
+[ADR 0008](decisions/0008-final-stage-cloud-deployment.md). M2 memory and container
+checks are local; the corresponding deployed checks and all GCP readiness remain
+M6 acceptance. No grading criterion or weight changes with this schedule.
 
 ## Boundaries that prevent unnecessary scope
 

@@ -47,8 +47,8 @@ python3 scripts/workflow.py check
 python3 scripts/workflow.py run --label regression-tests -- uv run --frozen pytest -q
 git diff --check
 git diff --cached --stat
-gitleaks git . --pre-commit --staged --redact=100 --no-banner
-gitleaks git . --redact=100 --no-banner --log-opts=--all
+gitleaks git . --config .gitleaks.toml --pre-commit --staged --redact=100 --no-banner
+gitleaks git . --config .gitleaks.toml --redact=100 --no-banner --log-opts=--all
 ```
 
 The Git commands require a checkout; the Python workflow also works in a standalone
@@ -56,6 +56,14 @@ copy. Git must be installed for tests that exercise the real ignore matcher. Use
 Gitleaks 8.30.1 for parity with this audit and CI; install an official release and
 verify its published SHA-256 checksum. Scanner findings need review, not automatic
 suppression. Do not paste matched values into issues, chat, or evidence.
+
+The assignment-local `.gitleaks.toml` preserves the default rules and handles one
+reviewed public-evidence checksum false positive using the exact digest and report
+path together. See [the decision](evidence/local-first-scanner-decision-20260925.json).
+Pass this configuration explicitly for history, staged, and exported-evidence scans;
+CI uses `--config assignment1/.gitleaks.toml` from the semester root. Other values in
+the same report and the same value in another file must still be detected. Never
+expand this exception to arbitrary hashes, evidence directories, or credentials.
 
 ## File boundaries
 

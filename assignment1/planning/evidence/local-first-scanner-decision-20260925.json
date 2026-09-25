@@ -1,0 +1,22 @@
+{
+  "authority": "Agent implementation decision resolving a verified scanner false positive within the authorized scheduling work unit.",
+  "decision": "Preserve immutable completion evidence. Retain all default scanner rules; allow only this exact digest under generic-api-key and only in the named completion-report evidence path. Use an assignment-local config with explicit CI and documented local configuration paths.",
+  "initial_scan": {
+    "exit_code": 1,
+    "file": "planning/evidence/m1-completion-local-first-20260925.json",
+    "finding_count": 1,
+    "line": 34,
+    "rule": "generic-api-key",
+    "scanner": "Gitleaks 8.30.1",
+    "scope": "staged changes"
+  },
+  "planned_configuration": "assignment1/.gitleaks.toml; no parent configuration is required for standalone checks.",
+  "review": "Independent temporary-fixture checks distinguish the approved digest/path from an unrelated generic credential in the same file and the same digest in a different file. Preserve the initial finding here.",
+  "schema_version": 1,
+  "sources": [
+    "https://github.com/gitleaks/gitleaks/blob/v8.30.1/README.md#configuration"
+  ],
+  "timestamp_utc": "2026-09-25T06:51:29.418743+00:00",
+  "verification": "The flagged value exactly equals the recomputed SHA256 of the existing sanitized Tavily verification report. It is a public evidence checksum, not a credential. No real secret was inspected or printed.",
+  "verified_sha256": "03d611bff918140756e8b87b7321b1aa9841f5a137e3d7ddb9e098ec48cac1f6"
+}

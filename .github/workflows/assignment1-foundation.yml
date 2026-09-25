@@ -58,7 +58,7 @@ jobs:
           echo "$tool_dir" >> "$GITHUB_PATH"
       - name: Scan repository history without exposing matched values
         id: history_scan
-        run: gitleaks git . --redact=100 --no-banner --log-opts=--all
+        run: gitleaks git . --config assignment1/.gitleaks.toml --redact=100 --no-banner --log-opts=--all
       - name: Reject tracked files that bypass ignore rules
         shell: bash
         run: |
@@ -133,7 +133,7 @@ jobs:
       - name: Scan exported evidence before uploading
         id: evidence_scan
         if: always() && steps.export.outcome == 'success'
-        run: gitleaks dir assignment1/.artifacts/ci-evidence --redact=100 --no-banner
+        run: gitleaks dir assignment1/.artifacts/ci-evidence --config assignment1/.gitleaks.toml --redact=100 --no-banner
       - name: Retain validated foundation evidence
         if: always() && steps.evidence_scan.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

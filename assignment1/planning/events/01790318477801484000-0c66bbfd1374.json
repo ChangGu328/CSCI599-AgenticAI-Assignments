@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-25T064117Z-cloud-at-final-stage.md",
+      "sha256": "b5fad9ee5c289636691da80e601ee89e6783b7a8a43968d83fa856211cc87775"
+    }
+  ],
+  "git_commit": "404a55d09073f622678f5412422f1c458398e52b",
+  "id": "01790318477801484000-0c66bbfd1374",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner clarified that GCP deployment belongs at the final project stage after local development; no GCP project exists.",
+  "timestamp_utc": "2026-09-25T06:41:17.801659+00:00"
+}

@@ -34,6 +34,21 @@ integrated model/tool/memory experiment. Only actually executed modes count as
 evidence. Offline graph plumbing does not establish model behavior. Online calls
 are opt-in commands and never run as part of ordinary pytest or CI.
 
+## Stage allocation and local completion gate
+
+Under [ADR 0008](decisions/0008-final-stage-cloud-deployment.md), M1 verifies bounded
+component compatibility. M2 owns local T-API-01, T-MEM-01/02, and T-CONTAINER-01/02/03.
+M3 owns actual three-server integration and schemas; M4 owns real model behavior;
+M5 owns faults, security, and integrated local HTTP/container regression of all
+these paths. Preserve code/configuration revisions and observable evidence.
+
+M6 begins after this complete local gate, with GCP project creation/selection and
+readiness followed by the first deployment and final live acceptance. T-LIVE-01,
+T-MEM-03, live session isolation/recall, and deployed MCP/behavior/fault checks remain
+mandatory M6 work. Local test passes cannot satisfy these cloud cases. M7 verifies
+final English documentation and the standalone submission. No provider or cloud
+calls are needed to validate this documentation-only schedule change.
+
 ## Foundation acceptance
 
 | ID | Case | Expected evidence |

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/local-first-work-unit-verification-20260925.json",
+      "sha256": "671d9cfc4597fd9e45f2fe1a60d1c92b9f2fd5fc95b939123cf0873bd86121a7"
+    }
+  ],
+  "git_commit": "404a55d09073f622678f5412422f1c458398e52b",
+  "id": "01790319223785409000-25604325931a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Verified final-stage cloud plan, preserved rubric/history, local tests, independent review and narrow scanner boundary; no runtime or cloud work performed.",
+  "timestamp_utc": "2026-09-25T06:53:43.785438+00:00"
+}

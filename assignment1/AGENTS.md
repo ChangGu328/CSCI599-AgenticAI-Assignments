@@ -8,10 +8,13 @@ copied out of the semester repository into an otherwise empty directory.
 
 - Build one tool-using agent for CSCI 599 Assignment 1, with genuine MCP discovery
   and invocation, framework-native session memory, and a Google Cloud Run service.
-- Read the current milestone status before working. M1 authorizes bounded
-  compatibility experiments and read-only deployment preflight; the production
-  HTTP agent and deployment remain later milestones. Do not describe proposed
-  features or unexecuted online checks as implemented or tested.
+- Read the current milestone status before working. M1 covers bounded compatibility
+  experiments. M2-M5 implement and verify the local HTTP agent, container, three
+  MCP integrations, behavior, and safety. GCP project creation/readiness and all
+  deployment belong to M6, after complete local acceptance; M7 finalizes the
+  submission using live evidence. Follow ADR 0008 for the owner's final-stage cloud
+  decision. Do not treat missing GCP configuration as an M1 or local-stage blocker.
+  Do not describe proposed features or unexecuted checks as implemented or tested.
 - Check `planning/STATUS.md`, `planning/milestones.json`, and relevant decision
   records before starting work. Treat generated status as a summary, not a
   replacement for the underlying evidence.
@@ -172,8 +175,11 @@ or generated status as if they were immutable evidence. Source documents can evo
 the evidence snapshot preserves what was reviewed at a particular time.
 
 Milestone definitions in `planning/milestones.json` are stable definitions, not
-mutable state records. The workflow derives state from definitions and append-only
-milestone events, then regenerates `planning/STATUS.md`.
+mutable state records. An owner-authorized scope or sequencing change requires a
+new prompt, superseding decision, and immutable old/new definition snapshot before
+the reviewed plan edit. Preserve previous evidence and explain any changed gate;
+moving a requirement never counts as passing it. The workflow derives state from
+definitions and append-only milestone events, then regenerates `planning/STATUS.md`.
 
 The workflow utility records only actions routed through it. It is not a background
 watcher and does not automatically capture every terminal command, editor action,

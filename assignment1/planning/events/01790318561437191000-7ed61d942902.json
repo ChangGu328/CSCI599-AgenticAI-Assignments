@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/local-first-plan-revision-20260925.json",
+      "sha256": "dd7b0546d9b317e8d797f1595a25cf427ad7af4fba8fbaca640f106635fa85eb"
+    }
+  ],
+  "git_commit": "404a55d09073f622678f5412422f1c458398e52b",
+  "id": "01790318561437191000-7ed61d942902",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Move GCP project readiness and all deployment to M6 after local M2-M5 acceptance; preserve every cloud rubric requirement and prior evidence.",
+  "timestamp_utc": "2026-09-25T06:42:41.437222+00:00"
+}

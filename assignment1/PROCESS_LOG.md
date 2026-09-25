@@ -94,8 +94,17 @@ configuration, Tavily remote MCP returned a validated source. The configured
 GPT-5.6 Sol model completed a four-call real MCP/native-memory experiment. An
 earlier one-call failure was preserved; explicit API schema mode now preserves
 native optional MCP fields while exact fixture authorization remains enforced.
-The owner-selected GCP project is still missing, so the milestone remains in
-progress. See [the new verification report](planning/evidence/m1-configured-provider-verification-20260925.json).
+At that capture, the missing GCP project kept M1 in progress under the original
+plan. See [the preserved verification report](planning/evidence/m1-configured-provider-verification-20260925.json).
+
+M1 sequencing revision (2026-09-25 UTC): the owner clarified that no GCP project
+exists and deployment belongs at the end of development. The agent recorded the
+English prompt, ADR 0008, and old/new milestone definitions, preserving earlier
+evidence. M1 now completes on verified compatibility gates; M2-M5 complete local
+HTTP/container, integration, behavior, and safety work. M6 owns GCP setup and first
+and final deployment; M7 packages the verified release. No cloud checks passed as
+a result of this scheduling change, and no runtime implementation was added. See
+[the M1 completion report](planning/evidence/m1-completion-local-first-20260925.json).
 
 ## 4. What I Learned
 

@@ -1,9 +1,12 @@
 # CSCI 599 Assignment 1: Tool-Using Agent with MCP
 
-**Status: M1 compatibility work in progress.** Locked dependencies and bounded
-compatibility probes are available. The HTTP agent and Cloud Run deployment remain
-unimplemented. Consult [the M1 guide](planning/M1_COMPATIBILITY.md) and immutable
-evidence for actual results and outstanding gates.
+**Status: M1 compatibility complete under the revised local-first plan.** Locked
+dependencies and real model/MCP/native-memory probes have verified evidence.
+The HTTP agent, custom SQLite server, and container remain unimplemented. M2-M5
+cover local development and testing; GCP project setup and deployment take place
+in M6 at the end of development, followed by M7 final submission. Consult
+[the M1 completion report](planning/evidence/m1-completion-local-first-20260925.json)
+and [ADR 0008](planning/decisions/0008-final-stage-cloud-deployment.md).
 
 This directory is the complete Assignment 1 project and future submission root.
 It must remain independently usable outside the semester repository. All submission
@@ -21,8 +24,9 @@ content is English. Read [AGENTS.md](AGENTS.md) for development rules and
 - A structure for future application code, MCP servers, tests, and release evidence.
 
 Compatibility probes do not establish that the final HTTP agent satisfies a rubric
-criterion. M1 completion requires actual model, remote MCP, and selected-project
-checks in addition to offline results. See [M1 setup and commands](planning/M1_COMPATIBILITY.md).
+criterion. M1 completion covers actual model, local/remote MCP, native memory,
+locked dependencies, and quality/reproduction evidence. Cloud readiness is pending
+in M6, not passed or waived. See [M1 setup and commands](planning/M1_COMPATIBILITY.md).
 
 ## Foundation setup and checks
 
@@ -177,10 +181,13 @@ These instructions are pending implementation and verification. Do not treat the
 foundation commands as an agent launch or deployment procedure.
 
 M1 selects Python 3.13.15, Node 24.21.0, and exact dependency locks. Its guide
-contains installation and probe commands. Model account availability and selected
-GCP project readiness require separate recorded verification.
-Milestone M2 will provide tested local launch and first Cloud Run instructions.
-Later milestones will add all three servers and release-grade deployment steps.
+contains installation and probe commands. The configured model and remote MCP
+passed bounded compatibility checks; full application behavior remains unverified.
+M2 will provide tested local launch and container instructions, and M3-M5 will
+complete local integrations, evaluations, and safety. Only after those gates pass
+will M6 create/select the GCP project, verify cloud prerequisites, deploy the first
+service, and run final live acceptance. No GCP project is currently required for
+local development. M7 finalizes documentation and the standalone submission.
 
 Planned deployment requirements include:
 
