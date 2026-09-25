@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/automatic-prompt-capture-policy.json",
+      "sha256": "fe31f13c4ac9b138436001acbaf3485d5f10762d88c46b53b53d57d0484a21d4"
+    }
+  ],
+  "git_commit": "dac765aa62fef0af5bd381010fef042da8e718a9",
+  "id": "01790304407001136000-a61ad77988fb",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Added mandatory automatic capture instructions to root and assignment AGENTS.md and planning guidance, with the actual user request, ADR 0005, and immutable evidence.",
+  "timestamp_utc": "2026-09-25T02:46:47.001147+00:00"
+}

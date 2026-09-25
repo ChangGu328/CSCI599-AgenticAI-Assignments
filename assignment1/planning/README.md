@@ -14,8 +14,8 @@ English; translate non-English prompts explicitly before recording them here.
 | `REPOSITORY_SAFETY.md` | Agent-assisted quality and repository safety workflow | Reviewed documentation edit |
 | `milestones.json` | Stable milestone definitions and dependencies; no status fields | Reviewed plan changes only |
 | `STATUS.md` | Generated progress summary | `workflow.py status` |
-| `decisions/` | Numbered architectural decision records | New or explicitly superseding record |
-| `prompts/` | Material prompts or labeled English translations | Explicit sanitized capture |
+| `decisions/` | Numbered material decision records | Automatic agent capture; new or superseding record |
+| `prompts/` | Material prompts or labeled English translations | Automatic agent capture; reviewed English record |
 | `events/` | Unique append-only JSON event files | Workflow utility |
 | `evidence/` | Immutable English verification reports and snapshots | Workflow check and reviewed reports |
 
@@ -66,10 +66,25 @@ edit JSON status fields. The `status` command refreshes only the generated Markd
 view. It does not watch the desktop, capture every file edit, retrieve all AI
 conversations, or observe commands run elsewhere.
 
-At the end of a meaningful work unit, the developer must explicitly record changes,
-decisions, external actions, and useful prompt excerpts that the recorder could not
-observe. Keep the log proportional: record facts needed to reconstruct important
-changes and failures rather than every keystroke.
+The acting agent must automatically capture material user prompts and decisions,
+without reminders, under the self-contained policy in [AGENTS.md](../AGENTS.md).
+Capture new instructions before dependent implementation, and complete any remaining
+decision records before committing, handing off, or ending the work unit. The owner
+does not need to run the recorder. This is an agent responsibility, not passive
+conversation capture by the utility.
+
+Keep sanitized English prompt records in `prompts/`, material decision records in
+`decisions/`, and immutable snapshots of editable source documents in `evidence/`.
+Include actual UTC capture time, source, translation/paraphrase status, decision
+authority/status, and relevant milestone or requirement links when known. Add
+`prompt` and `decision` events referencing immutable evidence, then link subsequent
+implementation and verification to it. Preserve history through new superseding
+records. Before ending the work unit, verify that all material prompts and decisions
+visible during that work unit were captured.
+
+The agent must also record actual changes, external actions, and useful failures
+that the recorder could not observe. Keep the log proportional: retain facts needed
+to reconstruct consequential choices, not every keystroke or status-only exchange.
 
 ## Evidence rules
 

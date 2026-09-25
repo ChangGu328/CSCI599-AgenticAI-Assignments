@@ -7,6 +7,7 @@
 - Assignment 1 has complete local instructions in `assignment1/AGENTS.md`; preserve that independence.
 - Protect existing files. Do not add credentials, private keys, raw sensitive logs, virtual environments, or dependency directories to Git.
 - Distinguish plans from verified work. Record actual changes and validation in the assignment's planning directory. Do not fabricate evidence or personal learning narratives.
+- Automatically preserve material user prompts and decisions during every agent work unit, without waiting for another reminder. Follow the assignment-local capture policy; save reviewed English records and corresponding events before acting on new material instructions and before handing off or ending the work unit.
 - Use small reviewable commits. Run the assignment-local checks before committing. Do not force-push or rewrite published history.
 - Prefer agent-assisted coding and automation for scoped, reviewable work. Delegate independent tasks with non-overlapping file ownership when useful, then inspect and validate the combined result.
 - Follow the assignment's safety workflow. Verify both the working tree and staged content, preserve essential sanitized evidence, and scan Git history before pushing. Private visibility does not make credentials safe to commit.

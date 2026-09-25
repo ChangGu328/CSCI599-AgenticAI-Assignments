@@ -43,6 +43,47 @@ copied out of the semester repository into an otherwise empty directory.
 - Source assignment handouts and other external reference files are read-only.
   Do not modify them or copy them into the submission by default.
 
+## Mandatory automatic prompt and decision capture
+
+The acting agent MUST automatically preserve the owner's material prompts and
+decisions without another reminder or a separate logging request. This is part of
+every work unit, including corrections received while work is underway.
+
+- Capture instructions that establish or change objectives, rubric interpretation,
+  scope, acceptance criteria, architecture, dependencies, security/privacy, cost,
+  deployment, submission/language rules, milestones, or permission to proceed.
+  Preserve consequential choices, rejected options, reversals, and blocker
+  resolutions. Skip small talk, duplicate requests, and status-only exchanges.
+- Save a sanitized, timestamped record in `planning/prompts/` before implementing
+  a change that depends on the instruction. Save decisions as they arise and
+  complete capture before a commit, handoff, or final response. Do not defer it to
+  the final assignment narrative or ask the owner to run the recorder.
+- Record the actual UTC capture time, source/author, capture mode, relevant
+  milestone and requirement IDs when known, the instruction or choice, and its
+  effect on the work. Do not invent unavailable message IDs or original timestamps.
+  Quote English only when exact; label Chinese input as a faithful English
+  translation and distinguish paraphrase or agent interpretation from user words.
+- Distinguish user-confirmed decisions from agent proposals and assumptions. Record
+  rationale only when known. Logging a proposal never grants permission to execute
+  it. Put significant decisions in numbered `planning/decisions/` records with
+  context, status, alternatives, consequences, and a link to the relevant prompt.
+  Smaller decisions may use a structured decision event.
+- Add `workflow.py record --kind prompt` and `--kind decision` events as applicable,
+  with `--evidence` linking the immutable prompt or decision snapshot. If a source
+  ADR or plan remains editable, preserve its relevant content in a separate
+  immutable snapshot under `planning/evidence/` before linking it. Link later
+  implementation and verification events to the same prompt/decision evidence.
+- Preserve recorded history. Corrections, rejected proposals, or reversals must
+  add linked superseding records and events instead of overwriting hashed evidence.
+  Never retain credentials, raw private conversations, or hidden model reasoning.
+
+Before ending each work unit, check that all material prompts and decisions visible
+in that work unit have records and corresponding events. If capture fails, state
+the failure and remaining gap; do not claim successful automatic retention.
+Automatic capture means the acting agent performs these steps proactively. The
+workflow utility is not a background conversation listener and cannot observe
+unavailable conversations or commands outside its execution.
+
 ## Development and evidence workflow
 
 Use agent-assisted coding to accelerate implementation, review, testing, and future
@@ -101,8 +142,9 @@ milestone events, then regenerates `planning/STATUS.md`.
 
 The workflow utility records only actions routed through it. It is not a background
 watcher and does not automatically capture every terminal command, editor action,
-or AI conversation. Add important external actions and prompt translations
-explicitly. Read generated output before committing it, and never pass a secret as
+or AI conversation. The acting agent must proactively capture material prompts and
+decisions under the mandatory policy above, and explicitly record important
+external actions. Read generated output before committing it, and never pass a secret as
 a command argument or summary.
 
 ## Tests and implementation quality

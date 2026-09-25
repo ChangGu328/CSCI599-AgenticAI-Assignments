@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "dac765aa62fef0af5bd381010fef042da8e718a9",
+  "id": "01790304444510911000-c5ec255202fe",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Independent instruction review passed. Clarified ADR 0005 wording to mean the final response, consistent with AGENTS.md; routine progress commentary is not the capture deadline. The initial immutable snapshot remains unchanged.",
+  "timestamp_utc": "2026-09-25T02:47:24.510920+00:00"
+}

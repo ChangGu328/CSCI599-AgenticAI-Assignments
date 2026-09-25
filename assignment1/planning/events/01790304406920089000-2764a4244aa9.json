@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-25T024553Z-automatic-prompt-and-decision-capture.md",
+      "sha256": "fc8536a00507fcf5b0df2c7f19f44c7882ad679d762883793878f7c4f84465e2"
+    }
+  ],
+  "git_commit": "dac765aa62fef0af5bd381010fef042da8e718a9",
+  "id": "01790304406920089000-2764a4244aa9",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "English translation: the owner requires explicit instructions for automatic preservation of key prompts and decisions.",
+  "timestamp_utc": "2026-09-25T02:46:46.920100+00:00"
+}

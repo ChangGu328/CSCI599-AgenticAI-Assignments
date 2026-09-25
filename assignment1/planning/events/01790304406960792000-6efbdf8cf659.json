@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/automatic-prompt-capture-policy.json",
+      "sha256": "fe31f13c4ac9b138436001acbaf3485d5f10762d88c46b53b53d57d0484a21d4"
+    }
+  ],
+  "git_commit": "dac765aa62fef0af5bd381010fef042da8e718a9",
+  "id": "01790304406960792000-6efbdf8cf659",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "User-confirmed policy: agents must proactively capture material prompts and decisions without reminders, before dependent work and before commit, handoff, or final response.",
+  "timestamp_utc": "2026-09-25T02:46:46.960801+00:00"
+}
