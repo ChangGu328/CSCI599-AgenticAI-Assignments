@@ -3,10 +3,12 @@
 **Status: M1 compatibility complete under the revised local-first plan.** Locked
 dependencies and real model/MCP/native-memory probes have verified evidence.
 The HTTP agent, custom SQLite server, and container remain unimplemented. M2-M5
-cover local development and testing; GCP project setup and deployment take place
-in M6 at the end of development, followed by M7 final submission. Consult
+cover native local development and testing without Docker. M5C containerization
+begins only after the complete local application passes; M6 GCP setup and deployment
+follow container verification, then M7 final submission. Consult
 [the M1 completion report](planning/evidence/m1-completion-local-first-20260925.json)
-and [ADR 0008](planning/decisions/0008-final-stage-cloud-deployment.md).
+and [ADR 0008](planning/decisions/0008-final-stage-cloud-deployment.md), with container
+timing updated by [ADR 0009](planning/decisions/0009-container-after-local-development.md).
 
 This directory is the complete Assignment 1 project and future submission root.
 It must remain independently usable outside the semester repository. All submission
@@ -163,10 +165,14 @@ after it is tested.
 
 ```mermaid
 flowchart LR
-    ENV[Local .env] --> LOCAL[Local Docker development]
-    LOCAL <--> LLM[OpenAI cloud model]
+    ENV[Local .env] --> NATIVE[Native local development M2-M5]
+    NATIVE -->|Native acceptance passed| LOCAL[Local container verification M5C]
+    ENV --> LOCAL
+    NATIVE <--> LLM[OpenAI cloud model]
+    LOCAL <--> LLM
     ENV -->|Non-secret values| SHELL[Shell environment variables]
-    COMMIT[Source at a recorded Git commit] --> BUILD[Cloud Build and Docker image]
+    LOCAL -->|Container acceptance passed| BUILD[Release image build in M6]
+    COMMIT[Source at a recorded Git commit] --> BUILD
     BUILD --> REGISTRY[Artifact Registry]
     REGISTRY --> SERVICE[Cloud Run service]
     SERVICE --> URL[Public HTTPS live URL]
@@ -183,11 +189,13 @@ foundation commands as an agent launch or deployment procedure.
 M1 selects Python 3.13.15, Node 24.21.0, and exact dependency locks. Its guide
 contains installation and probe commands. The configured model and remote MCP
 passed bounded compatibility checks; full application behavior remains unverified.
-M2 will provide tested local launch and container instructions, and M3-M5 will
-complete local integrations, evaluations, and safety. Only after those gates pass
-will M6 create/select the GCP project, verify cloud prerequisites, deploy the first
-service, and run final live acceptance. No GCP project is currently required for
-local development. M7 finalizes documentation and the standalone submission.
+M2 will provide tested native local launch instructions; M3-M5 complete local
+integrations, evaluations, safety, and full HTTP acceptance without Docker. M5C
+then implements and verifies the container, including integrated image regression.
+Only after M5C passes will M6 create/select the GCP project, verify prerequisites,
+deploy the first service, and run final live acceptance. Docker and a GCP project
+are not prerequisites for M2-M5. M7 finalizes documentation and the standalone
+submission.
 
 Planned deployment requirements include:
 

@@ -36,13 +36,18 @@ are opt-in commands and never run as part of ordinary pytest or CI.
 
 ## Stage allocation and local completion gate
 
-Under [ADR 0008](decisions/0008-final-stage-cloud-deployment.md), M1 verifies bounded
-component compatibility. M2 owns local T-API-01, T-MEM-01/02, and T-CONTAINER-01/02/03.
-M3 owns actual three-server integration and schemas; M4 owns real model behavior;
-M5 owns faults, security, and integrated local HTTP/container regression of all
-these paths. Preserve code/configuration revisions and observable evidence.
+Under [ADR 0008](decisions/0008-final-stage-cloud-deployment.md) and
+[ADR 0009](decisions/0009-container-after-local-development.md), M1 verifies bounded
+component compatibility. M2 owns native local T-API-01 and T-MEM-01/02. M3 owns real
+three-server integration and schemas; M4 owns real model behavior; M5 owns faults,
+security, and full native HTTP regression. Docker is not needed for M2-M5.
 
-M6 begins after this complete local gate, with GCP project creation/selection and
+M5C begins only after M5's complete native application acceptance. It owns
+T-CONTAINER-01/02/03 and reruns integrated HTTP, MCP, memory, behavior, and applicable
+fault/security cases against the image. Preserve code/configuration and image
+identities with observable evidence; a successful build is not functional acceptance.
+
+M6 begins after M5C container acceptance, with GCP project creation/selection and
 readiness followed by the first deployment and final live acceptance. T-LIVE-01,
 T-MEM-03, live session isolation/recall, and deployed MCP/behavior/fault checks remain
 mandatory M6 work. Local test passes cannot satisfy these cloud cases. M7 verifies

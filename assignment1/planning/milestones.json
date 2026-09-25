@@ -23,14 +23,14 @@
   },
   {
     "id": "M2",
-    "title": "Local HTTP agent, native memory, and container",
+    "title": "Local HTTP agent and native memory",
     "depends_on": [
       "M1"
     ],
     "acceptance": [
-      "Local POST /chat contract and controlled errors",
+      "Native local POST /chat contract and controlled errors",
       "Framework-native session memory and isolation",
-      "Local non-root container, injected PORT, and installed MCP dependencies"
+      "Documented local launch without Docker or a GCP project"
     ]
   },
   {
@@ -67,14 +67,26 @@
       "Three MCP failure categories",
       "Filesystem and database permissions",
       "Timeouts and secret-safe observability",
-      "Full local HTTP and container acceptance with all three MCP servers, memory, behavior, and safety evidence before M6"
+      "Full native local HTTP acceptance with all three MCP servers, memory, behavior, and safety evidence before containerization"
+    ]
+  },
+  {
+    "id": "M5C",
+    "title": "Containerization and local image verification",
+    "depends_on": [
+      "M5"
+    ],
+    "acceptance": [
+      "Build and run the complete application in a slim multi-stage non-root image after native local acceptance",
+      "Verify injected PORT, binding, installed MCP dependencies, bundled data, and process shutdown",
+      "Repeat integrated HTTP, three-server MCP, memory, behavior, and safety checks against the local image before GCP setup"
     ]
   },
   {
     "id": "M6",
     "title": "Final-stage GCP setup, deployment, and live verification",
     "depends_on": [
-      "M5"
+      "M5C"
     ],
     "acceptance": [
       "Create/select GCP project and verify billing/credits, APIs, permissions, region, and public-access prerequisites",

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-25T215754Z-container-after-local.md",
+      "sha256": "701c5b37ae1e40aa5ba3e5bbec6285d6ab10cf945e8bd6b3b31e9e591924a95a"
+    }
+  ],
+  "git_commit": "4c47f3b30f7d689ea1e54fe1a9f9667150381055",
+  "id": "01790373474975174000-7093c9480d33",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner requests containerization only after local application development is complete and running.",
+  "timestamp_utc": "2026-09-25T21:57:54.975351+00:00"
+}

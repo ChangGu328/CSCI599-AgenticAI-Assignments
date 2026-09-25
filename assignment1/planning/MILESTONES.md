@@ -7,18 +7,21 @@ Do not advance a milestone based solely on the presence of a plan or placeholder
 
 [ADR 0008](decisions/0008-final-stage-cloud-deployment.md) records the owner's
 final-stage cloud decision. M1 is compatibility only. M2-M5 complete local
-implementation and acceptance, M6 owns all GCP setup and deployment, and M7 packages
-the verified release. Cloud gates were moved, not satisfied or removed.
+implementation and acceptance. [ADR 0009](decisions/0009-container-after-local-development.md)
+places containerization in separate M5C only after M2-M5 native local acceptance.
+M6 owns GCP setup and deployment after M5C; M7 packages the verified release.
+Container and cloud gates were moved, not satisfied or removed.
 
 | ID | Milestone | Main outputs | Completion gate |
 | --- | --- | --- | --- |
 | M0 | Foundation | Self-contained directory, local instructions, English docs, workflow records, repository setup | Local checks and tests pass; standalone copy checked; exclusions reviewed; repository setup verified |
 | M1 | Compatibility baseline | Selected dependency versions, lockfiles, real component compatibility evidence | Model tool calling, stdio/remote MCP, native memory, quality checks, and standalone reproduction verified |
-| M2 | Local HTTP agent and container | Real `/chat`, graph, OpenAI integration, native session memory, non-root local image | Local requests, two-turn recall, isolation, injected port, installed MCP packages, and controlled errors verified |
+| M2 | Native local HTTP agent and memory | Real `/chat`, graph, OpenAI integration, native session memory, documented local launch | Native local requests, two-turn recall, isolation, and controlled errors verified without Docker or GCP |
 | M3 | Three real MCP servers | Filesystem, Tavily Search, Course Resources server, manifest, data | Genuine discovery and invocation demonstrated for each server; argument schemas validated |
 | M4 | Agent reasoning evaluation | Semantic selection, no-tool path, chained calls, held-out questions | Actual model evaluations support appropriate selection and dependent multi-step behavior |
-| M5 | Failure handling and security | Three fault classes, resource limits, access restrictions, sanitized telemetry, complete local application | Fault and boundary tests pass; integrated local HTTP/container acceptance covers all three MCP servers, behavior, and memory before M6 |
-| M6 | Final-stage GCP setup and deployment | Project/readiness checks, first deployment, pinned image/revision, live evidence, cost notes | Cloud prerequisites verified; final unauthenticated URL passes rubric scenarios and reasonable held-out queries |
+| M5 | Failure handling and security | Three fault classes, resource limits, access restrictions, sanitized telemetry, complete native local application | Fault and boundary tests pass; full native HTTP acceptance covers all three MCP servers, behavior, and memory before containerization |
+| M5C | Containerization after local completion | Slim non-root image, container launch instructions, image regression evidence | M5 complete; injected port, installed dependencies, data/permissions, process cleanup, and integrated container behavior verified |
+| M6 | Final-stage GCP setup and deployment | Project/readiness checks, first deployment, pinned image/revision, live evidence, cost notes | M5C complete; cloud prerequisites verified; final unauthenticated URL passes rubric scenarios and reasonable held-out queries |
 | M7 | Final submission | Accurate README and diagrams, owner process narrative, standalone ZIP, release manifest | Empty-directory reproduction succeeds; English/secret/package review passes; submission items are complete |
 
 ## M0: Foundation
@@ -57,19 +60,18 @@ checks and an assignment-only reproduction. A passing model call alone does not
 prove protocol adapters and memory work together. Historical cloud-preflight
 results remain evidence of their capture time, not a current completion gate.
 
-## M2: Local HTTP agent, native memory, and container
+## M2: Native local HTTP agent and memory
 
 Implement request validation, one reusable graph and checkpointer, session mapping,
-the documented response shape, observability, and the no-tool response path. Build
-and run the slim multi-stage non-root container locally; check injected `PORT`,
-`0.0.0.0`, dependency availability without startup downloads, and process shutdown.
-Use local container tooling; do not substitute a GCP build or deployment for this
-stage. A missing local prerequisite must be resolved or explicitly reported.
+the documented response shape, observability, and the no-tool response path. Supply
+and verify native local launch commands using the assignment's Python and Node
+environments. Keep configuration explicit; Docker is not an M2-M5 prerequisite.
+Do not implement the Dockerfile, build images, or run container-specific checks yet.
 
-Verify two-turn recall and interleaved session isolation through the local HTTP
-service. Record process/container identity so memory limitations are clear. Local
-model calls may use OpenAI; local development does not mean an offline model.
-The corresponding live-cloud tests remain mandatory in M6.
+Verify two-turn recall and interleaved session isolation through the native HTTP
+service. Record process identity so memory limitations are clear. Local model calls
+may use OpenAI; local development does not mean an offline model. Container checks
+belong to M5C and corresponding live-cloud tests remain mandatory in M6.
 
 ## M3: Genuine MCP integration
 
@@ -96,15 +98,29 @@ distinct categories. Verify bounded recovery, understandable outcomes, and the
 ability to handle another request afterward. Test path boundaries, forbidden tool
 use, arbitrary SQL rejection, prompt injection, input/output limits, and redaction.
 
-Before entering M6, retain complete local HTTP and container acceptance for the
+Before entering M5C, retain complete native local HTTP acceptance for the
 three real MCP servers, native memory/recall/isolation, semantic selection, no-tool
 responses, dependent tool calls, held-out local queries, and failure/security tests.
 Prepare accurate local run instructions and review the evidence against requirement
 IDs. A minimal M2 response is not the full local acceptance gate.
 
+## M5C: Containerization after native local completion
+
+Begin only after M5 confirms the complete native local application works. Implement
+and build the slim multi-stage non-root image and document local container launch.
+Resolve local Docker availability here. Verify injected `PORT`, `0.0.0.0`, installed
+MCP executables without startup downloads, bundled data, read-only boundaries,
+secret exclusions, and process shutdown. Keep existing protective ignore rules.
+
+Repeat integrated HTTP, three-server MCP, native memory/recall/isolation, semantic
+and chained tool behavior, and applicable fault/security checks against the image.
+Record source, lockfile and image identities. A successful image build alone is not
+acceptance. Fix container-specific regressions before proceeding to M6. Do not use
+GCP builds or deployments as a workaround before local container acceptance.
+
 ## M6: Final-stage GCP setup, deployment, and live verification
 
-Begin only after M2-M5 local acceptance. Create/select the intended GCP project in
+Begin only after M5C container acceptance. Create/select the intended GCP project in
 the authorized deployment stage; inspect lifecycle, billing and education credits,
 required APIs, region, deployer/build/runtime permissions, and public-access policy.
 Distinguish account readiness from credit availability. Record any necessary

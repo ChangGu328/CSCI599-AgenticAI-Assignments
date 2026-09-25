@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/container-after-local-plan-20260925.json",
+      "sha256": "e04b3e63db6a41068553f7c148e3591d54f1e3c05dc6048a78093595bb814a61"
+    }
+  ],
+  "git_commit": "4c47f3b30f7d689ea1e54fe1a9f9667150381055",
+  "id": "01790373475013900000-09a3c1c3e206",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Complete native local development and acceptance in M2-M5 before separate M5C containerization; GCP M6 depends on M5C.",
+  "timestamp_utc": "2026-09-25T21:57:55.013914+00:00"
+}

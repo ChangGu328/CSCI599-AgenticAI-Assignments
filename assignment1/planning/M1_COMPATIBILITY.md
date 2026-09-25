@@ -3,10 +3,11 @@
 M1 is complete against the compatibility-only gates approved in
 [ADR 0008](decisions/0008-final-stage-cloud-deployment.md). See the
 [completion evidence](evidence/m1-completion-local-first-20260925.json).
-HTTP `/chat`, the production agent, the custom SQLite server, and the local
-container remain M2-M5 work. GCP project setup, readiness, and deployment are M6
-work after full local acceptance. Do not infer rubric completion from probes or
-installed packages.
+HTTP `/chat`, the production agent, and the custom SQLite server remain native
+local M2-M5 work. [ADR 0009](decisions/0009-container-after-local-development.md)
+places containerization in M5C after full native acceptance. GCP project setup,
+readiness, and deployment remain M6 work after container acceptance. Do not infer
+rubric completion from probes or installed packages.
 
 ## Initial offline progress on 2026-09-25 UTC
 
@@ -172,7 +173,8 @@ For the intended container path, check Cloud Run and Artifact Registry APIs, plu
 Cloud Build if building remotely and Secret Manager for deployed keys. No API
 should be enabled merely to complete this inspection. Final unauthenticated URL
 access can only be tested after deployment in M6. Resolve local Docker availability
-for M2 container validation; do not use Cloud Build before M6 as a workaround for
+in M5C after native local completion; Docker is not needed for M2-M5. Do not use
+Cloud Build before M6 as a workaround for
 the deferred cloud stage. A remote release build can be chosen and verified in M6.
 No tool or daemon is started merely because this plan describes it.
 
