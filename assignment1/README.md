@@ -25,6 +25,9 @@ to the compatibility milestone.
 Use Python 3.13, matching `pyproject.toml` (`>=3.13,<3.14`). No API keys, cloud account, or third-party packages are
 needed for the foundation checks. Run these commands from this directory:
 
+Install Git as well to run the ignore-policy regression tests. The assignment does
+not need a Git checkout or semester root files for standalone verification.
+
 ```sh
 python3 scripts/workflow.py check
 python3 -m unittest discover -s tests -v
@@ -50,14 +53,21 @@ python3 scripts/workflow.py record --kind change --summary "Describe the complet
 See [planning/README.md](planning/README.md) for evidence handling and limitations.
 The GitHub workflow is a convenience layer; the commands above are available without
 the parent repository or GitHub.
+See [the repository safety workflow](planning/REPOSITORY_SAFETY.md) for the agent
+development loop, staged-content checks, secret scanning, and safe CI exports.
 
 ## Verified foundation
 
-The foundation passed 18 tests both locally and in an isolated copy containing only
+The initial foundation passed 18 tests both locally and in an isolated copy containing only
 this assignment. Ruff 0.16.9 static and formatting checks, local documentation links,
 standalone ignore rules, and explicit unimplemented-entry-point guards also passed.
 See [the verification report](planning/evidence/foundation-verification.json) for
 the exact scope and limitations. These results do not verify an agent runtime.
+
+The subsequent [repository safety audit](planning/evidence/repository-safety-audit.json)
+records expanded regression tests, ignore-policy path probes, secret scans,
+standalone verification, and repository configuration limits. Historical evidence
+is preserved; later results describe the code inspected during that audit.
 
 ## Proposed application
 

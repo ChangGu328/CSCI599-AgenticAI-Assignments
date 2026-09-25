@@ -1,0 +1,26 @@
+{
+  "details": {
+    "capture_policy": "Arguments, environment, stdout, and stderr are not persisted.",
+    "duration_seconds": 1.025,
+    "executable": "python3",
+    "exit_code": 0,
+    "git_dirty": true,
+    "label": "repository-safety-tests",
+    "run_id": "5fce2771fb984302a5f1bca263e3e4c5",
+    "source_sha256": {
+      "app/__init__.py": "1e6ca8d0137040505364bf74093b5c7ca82416412fa9fb2180b4411b4a9d5d4e",
+      "main.py": "9e3239319660b044debf64f6f478410a220e187aec94c34ee6d34a8104ca488a",
+      "scripts/__init__.py": "a1e3db235600de24b1f13aa4b8e00d6ac1e651b8e47c60c01ac31dbe83763175",
+      "scripts/workflow.py": "d770c5d0ffae2e182a25b42d580da5f2441f2ee369deb9a014d8a24a390ba92d",
+      "tests/test_ignore_policy.py": "2431dacde7b7f8be7c1cf3c8fd2d497daa2c389035cdfddd9130a0355247a155",
+      "tests/test_workflow.py": "69444b7e4cf75b8a16abde1f766fa5df1fe01f4ad2321853e7fe25210dab41a6"
+    }
+  },
+  "evidence": [],
+  "git_commit": "25c111e4a3ec05a70e6fa5d07a5050cad866a04f",
+  "id": "01790303634919907000-d0549c93eeda",
+  "kind": "command_finished",
+  "schema_version": 1,
+  "summary": "Finished command: repository-safety-tests; exit code 0.",
+  "timestamp_utc": "2026-09-25T02:33:54.919936+00:00"
+}

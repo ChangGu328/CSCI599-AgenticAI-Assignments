@@ -1,0 +1,122 @@
+{
+  "attempts_and_corrections": [
+    "An initial Ruff invocation used assignment-prefixed paths while already inside the assignment; it failed to find paths. Corrected relative paths passed check and format validation.",
+    "The first synthetic GCloud fixture expectation treated nested planning/tests paths as retained; corrected the expectation to reflect intentional development-content exclusions.",
+    "Independent review reproduced a false positive for ignored local agent authentication. Added explicit local-file exclusions and regressions while retaining unconditional index checks."
+  ],
+  "baseline_commit": "25c111e4a3ec05a70e6fa5d07a5050cad866a04f",
+  "changed_file_sha256": {
+    ".github/workflows/assignment1-foundation.yml": "ca18c7a1e4b9d86835c1716462806ccd099c7f92e1c7935da3068f49177c30ee",
+    ".gitignore": "cb4c100aae690f10dde0316ea60417dae306190766327c328ae69bc6d012e1cd",
+    "AGENTS.md": "298fa4afbabe351a0a9f685b5bc656603238d63301f597b3da6bac647c4c7ca5",
+    "assignment1/.dockerignore": "8567a2f0cc9617095c22359cf2ec52221d1c9423a3fbcea4423ca6ed0b418d4f",
+    "assignment1/.gcloudignore": "c76540a7aa918032364df332af5d670bdedfa39613550883456bdc30a7677324",
+    "assignment1/.gitignore": "cb4c100aae690f10dde0316ea60417dae306190766327c328ae69bc6d012e1cd",
+    "assignment1/AGENTS.md": "1d320b1d6e9a887751b5c46e378253c8e502d4cdb4192502fe610590b75056a8",
+    "assignment1/README.md": "5a41ce4b26c1fedd9d9fc27ca4a4306bd785582e86fdbf9f9fbbc9353ce3b394",
+    "assignment1/planning/README.md": "1513daa39131cf964ee4c4846f736701e2b3f0c67321c2574c5f2b2ee9b174f5",
+    "assignment1/planning/REPOSITORY_SAFETY.md": "102b1145cd9e79c59bb124c92aa3b83247c7a7a9b46c2492e3ef8cd1a081be20",
+    "assignment1/planning/decisions/0004-agent-assisted-safety-workflow.md": "aeb5c10c79ffd7a985eee2ad23590c72f1668d9ff95009d7309fc256a1f2a3c4",
+    "assignment1/planning/prompts/2026-09-24-repository-audit.md": "c321d5b7ffd0cd5d4a08766f836b3d981f560ad5e3a2b029b6009b6bf5e7af45",
+    "assignment1/scripts/workflow.py": "d770c5d0ffae2e182a25b42d580da5f2441f2ee369deb9a014d8a24a390ba92d",
+    "assignment1/tests/test_ignore_policy.py": "2431dacde7b7f8be7c1cf3c8fd2d497daa2c389035cdfddd9130a0355247a155",
+    "assignment1/tests/test_workflow.py": "69444b7e4cf75b8a16abde1f766fa5df1fe01f4ad2321853e7fe25210dab41a6"
+  },
+  "changes": [
+    "Complete independent root and assignment Git exclusions for credential files, private cloud/SSH/agent state, caches, raw output, and SQLite sidecars.",
+    "Recursive Docker exclusions and independently tested GCloud upload exclusions; reviewed planning evidence remains tracked in Git.",
+    "Assignment-scoped index checks inspect staged blobs and reject force-tracked ignored paths, even when working-tree content differs.",
+    "Legitimate ignored local authentication/history files are skipped in working-tree inspection, but cannot be referenced as evidence.",
+    "Evidence exports validate all candidate JSON and ledger hashes before writing, and CI uploads only after a separate secret scan.",
+    "Command events add starting Python source hashes and optional Git dirty state without saving raw arguments, environment, or output.",
+    "English agent-assisted safety workflow, ADR, and translated owner request retained inside Assignment 1."
+  ],
+  "limitations": [
+    "Pattern scanning is not a proof that every possible secret is absent.",
+    "ASCII validation is not a natural-language proof of English; repository prose was also reviewed.",
+    "Branch protection is unavailable under the observed private-repository plan; CI is not an enforced protected-branch gate.",
+    "Docker engine unavailable; no image build or native Docker context execution performed.",
+    "Foundation text validation still rejects binary SQLite data; implement deliberate binary validation before introducing the planned dataset.",
+    "Python hashes identify starting source content only, not full configuration or dependency snapshots.",
+    "No runtime API, model, MCP, deployment, cloud upload, billing change, or ZIP packaging was performed.",
+    "Remote CI for the audit commit is recorded separately after pushing; this report does not claim an unperformed CI run."
+  ],
+  "owner_request": "Recheck local and private repository configuration, strengthen exclusions, and use agent coding with traceable and verifiable quality and security gates.",
+  "repository": {
+    "actions_enabled": true,
+    "actions_policy": "all actions allowed; SHA pinning not mandated globally",
+    "active_repository_hooks": 0,
+    "branch": "main",
+    "branch_protection": "API returned HTTP 403: current plan does not permit this feature for the private repository. No visibility or account-plan changes made.",
+    "git_fsck": "passed",
+    "initial_tracked_ignored_files": 0,
+    "initial_worktree_clean": true,
+    "origin": "git@github.com:ChangGu328/CSCI599-AgenticAI-Assignments.git",
+    "private": true,
+    "remote_baseline_matches": true,
+    "upstream": "origin/main",
+    "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments",
+    "viewer_permission": "ADMIN",
+    "workflow_policy": "read-only contents; pinned actions; checkout credentials not persisted; no application secrets"
+  },
+  "scanner_checksums": {
+    "darwin_arm64": "b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5",
+    "linux_x64": "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+  },
+  "schema_version": 1,
+  "scope": "M0 repository safety maintenance before M1; no application implementation or deployment.",
+  "sources": [
+    "https://git-scm.com/docs/gitignore",
+    "https://docs.docker.com/build/concepts/context/#dockerignore-files",
+    "https://docs.cloud.google.com/sdk/gcloud/reference/topic/gcloudignore",
+    "https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1"
+  ],
+  "timestamp_utc": "2026-09-25T02:35:17.944372+00:00",
+  "validation": {
+    "git_ignore_matcher": {
+      "cases": 345,
+      "depths": 3,
+      "excluded_patterns": 88,
+      "result": "passed",
+      "retained_patterns": 27
+    },
+    "gitleaks_baseline_history": {
+      "commits": 2,
+      "findings": 0
+    },
+    "gitleaks_candidate_source_directory": {
+      "findings": 0
+    },
+    "independent_agent_review": "completed; local credential false positive corrected; no remaining new blocking issue identified",
+    "isolated_assignment_unittest": {
+      "discovered": 34,
+      "passed": 33,
+      "skip_reason": "Optional semester-root ignore mirror is absent by design.",
+      "skipped": 1
+    },
+    "isolated_evidence_export_and_scan": "passed",
+    "isolated_foundation_check": "passed without parent files or Git metadata",
+    "local_unittest": {
+      "discovered": 34,
+      "passed": 34,
+      "skipped": 0
+    },
+    "native_gcloud_upload_listing": {
+      "cases": 345,
+      "command": "gcloud meta list-files-for-upload .",
+      "fixture_source": "tests/test_ignore_policy.py EXCLUDED and INCLUDED at three directory depths",
+      "planning_or_test_paths_intentionally_omitted": 12,
+      "result": "passed",
+      "upload_performed": false
+    },
+    "prior_evidence_and_events": "unchanged",
+    "ruff_check": "passed",
+    "ruff_format_check": "passed for 6 Python files"
+  },
+  "versions": {
+    "git": "2.54.0 (Apple Git-157)",
+    "gitleaks": "8.30.1",
+    "python": "3.13.7",
+    "ruff": "0.16.9"
+  }
+}

@@ -8,4 +8,6 @@
 - Protect existing files. Do not add credentials, private keys, raw sensitive logs, virtual environments, or dependency directories to Git.
 - Distinguish plans from verified work. Record actual changes and validation in the assignment's planning directory. Do not fabricate evidence or personal learning narratives.
 - Use small reviewable commits. Run the assignment-local checks before committing. Do not force-push or rewrite published history.
+- Prefer agent-assisted coding and automation for scoped, reviewable work. Delegate independent tasks with non-overlapping file ownership when useful, then inspect and validate the combined result.
+- Follow the assignment's safety workflow. Verify both the working tree and staged content, preserve essential sanitized evidence, and scan Git history before pushing. Private visibility does not make credentials safe to commit.
 - Assignment 2 through Assignment 4 requirements are unknown. Do not invent their designs or implement shared runtime abstractions in anticipation of them.

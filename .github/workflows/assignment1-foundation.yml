@@ -4,10 +4,14 @@ on:
   push:
     paths:
       - "assignment1/**"
+      - ".gitignore"
+      - "AGENTS.md"
       - ".github/workflows/assignment1-foundation.yml"
   pull_request:
     paths:
       - "assignment1/**"
+      - ".gitignore"
+      - "AGENTS.md"
       - ".github/workflows/assignment1-foundation.yml"
   workflow_dispatch:
 
@@ -21,10 +25,41 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.13"
+      - name: Install checksum-pinned secret scanner
+        shell: bash
+        run: |
+          tool_dir="$RUNNER_TEMP/a1-security-tools"
+          mkdir -p "$tool_dir"
+          curl --fail --silent --show-error --location --retry 2 \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output "$tool_dir/gitleaks.tar.gz"
+          printf '%s  %s\n' \
+            551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb \
+            "$tool_dir/gitleaks.tar.gz" | sha256sum --check
+          tar -xzf "$tool_dir/gitleaks.tar.gz" -C "$tool_dir" gitleaks
+          echo "$tool_dir" >> "$GITHUB_PATH"
+      - name: Scan repository history without exposing matched values
+        id: history_scan
+        run: gitleaks git . --redact=100 --no-banner --log-opts=--all
+      - name: Reject tracked files that bypass ignore rules
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          result = subprocess.run(
+              ["git", "ls-files", "-ci", "--exclude-standard", "-z"],
+              capture_output=True, check=True,
+          )
+          if result.stdout:
+              raise SystemExit("Tracked files violate ignore rules; inspect the index locally.")
+          PY
       - name: Check assignment-local foundation
         working-directory: assignment1
         run: python3 scripts/workflow.py check
@@ -39,14 +74,22 @@ jobs:
           cd "$isolated_dir"
           python3 scripts/workflow.py check
           python3 -m unittest discover -s tests -v
-      - name: Retain safe foundation evidence
-        if: always()
+      - name: Export only validated English JSON evidence
+        id: export
+        if: always() && steps.history_scan.outcome == 'success'
+        working-directory: assignment1
+        run: python3 scripts/workflow.py export-evidence --destination .artifacts/ci-evidence
+      - name: Scan exported evidence before uploading
+        id: evidence_scan
+        if: always() && steps.export.outcome == 'success'
+        run: gitleaks dir assignment1/.artifacts/ci-evidence --redact=100 --no-banner
+      - name: Retain validated foundation evidence
+        if: always() && steps.evidence_scan.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: assignment1-foundation-evidence
-          path: |
-            assignment1/planning/events/*.json
-            assignment1/planning/evidence/*.json
+          path: assignment1/.artifacts/ci-evidence/
+          include-hidden-files: true
           retention-days: 90
           if-no-files-found: error
 

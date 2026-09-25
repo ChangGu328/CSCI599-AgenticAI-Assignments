@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/repository-safety-audit.json",
+      "sha256": "438e5bcb7da122fff5fc8d7eabb5f4b8059a59fe7eeff4ea203772b18d7e652d"
+    }
+  ],
+  "git_commit": "25c111e4a3ec05a70e6fa5d07a5050cad866a04f",
+  "id": "01790303755212330000-c5961e13cae8",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Adopted the agent-assisted safety workflow in ADR 0004 while preserving private visibility and the standalone English assignment boundary.",
+  "timestamp_utc": "2026-09-25T02:35:55.212342+00:00"
+}

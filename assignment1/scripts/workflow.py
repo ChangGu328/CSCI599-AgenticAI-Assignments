@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 from datetime import UTC, datetime
+from fnmatch import fnmatchcase
 from pathlib import Path
 from uuid import uuid4
 
@@ -30,6 +31,77 @@ IGNORED = {
     "dist",
     "build",
     "htmlcov",
+    ".env",
+    "env",
+    ".tox",
+    ".nox",
+    ".hypothesis",
+    "secrets",
+    ".secrets",
+    "credentials",
+    ".credentials",
+    ".ssh",
+    ".aws",
+    ".azure",
+    ".gcloud",
+    ".kube",
+    ".local",
+    ".private",
+    "logs",
+    "traces",
+    "raw_logs",
+    "raw_traces",
+}
+IGNORED_CHILDREN = {
+    ".codex": {"sessions", "archived_sessions", "log", "logs"},
+    ".claude": {"projects"},
+    ".config": {"gcloud", "gh"},
+}
+IGNORED_FILES = (
+    ".DS_Store",
+    "._*",
+    "*.swp",
+    "*.swo",
+    "*~",
+    ".env",
+    ".env.*",
+    ".envrc",
+    ".envrc.*",
+    ".netrc",
+    ".pypirc",
+    ".git-credentials",
+    "*.pem",
+    "*.key",
+    "*.p12",
+    "*.pfx",
+    "id_rsa",
+    "id_dsa",
+    "id_ecdsa",
+    "id_ed25519",
+    "*service-account*.json",
+    "*service_account*.json",
+    "credentials*.json",
+    "application_default_credentials.json",
+    "client_secret*.json",
+    "*.py[cod]",
+    ".coverage",
+    ".coverage.*",
+    "coverage.xml",
+    "*.log",
+    "*.log.*",
+    "*.sqlite-wal",
+    "*.sqlite-shm",
+    "*.sqlite-journal",
+    "*.sqlite3-wal",
+    "*.sqlite3-shm",
+    "*.sqlite3-journal",
+    "*.db-wal",
+    "*.db-shm",
+    "*.db-journal",
+)
+IGNORED_CHILD_FILES = {
+    ".codex": ("auth.json", "history.jsonl", "state_*.sqlite*"),
+    ".claude": (".credentials.json", "settings.local.json", "history.jsonl"),
 }
 STATES = {"pending", "in_progress", "complete", "blocked"}
 REQUIRED = [
@@ -54,8 +126,28 @@ SECRET_PATTERNS = [
     re.compile(r"\bsk-[A-Za-z0-9_-]{16,}"),
     re.compile(r"\btvly-[A-Za-z0-9_-]{16,}"),
     re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}"),
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}"),
+    re.compile(r"\bAIza[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])"),
+    re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://[^/\s:@]+:[^/\s@]+@[^/\s]+"),
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
 ]
+
+
+def ignored_directory(path: Path) -> bool:
+    """Exclude local-only directories even when a standalone copy has no Git metadata."""
+    return (
+        path.name in IGNORED
+        or path.name.endswith(".egg-info")
+        or path.name in IGNORED_CHILDREN.get(path.parent.name, set())
+    )
+
+
+def ignored_local_file(path: Path) -> bool:
+    """Skip local-only files in working copies, never in the independent index scan."""
+    if path.name == ".env.example":
+        return False
+    patterns = IGNORED_FILES + IGNORED_CHILD_FILES.get(path.parent.name, ())
+    return any(fnmatchcase(path.name, pattern) for pattern in patterns)
 
 
 def safe_text(value: str) -> None:
@@ -101,8 +193,12 @@ def evidence_items(root: Path, names: list[str]) -> list[dict[str, str]]:
             raise ValueError("Generated milestone status is not immutable verification evidence.")
         if not path.is_file():
             raise ValueError(f"Evidence file does not exist: {name}")
-        if path.name.startswith(".env") or path.suffix in {".pem", ".key"}:
-            raise ValueError("Credential files cannot be evidence.")
+        if ignored_local_file(path) or any(
+            ignored_directory(root / parent)
+            for parent in path.relative_to(root).parents
+            if parent != Path(".")
+        ):
+            raise ValueError("Local-only files cannot be evidence.")
         content = path.read_bytes()
         safe_text(content.decode("utf-8"))
         if path.suffix == ".json":
@@ -129,6 +225,123 @@ def git_revision(root: Path) -> str | None:
     except (OSError, subprocess.TimeoutExpired):
         return None
     return result.stdout.strip() if result.returncode == 0 else None
+
+
+def git_dirty(root: Path) -> bool | None:
+    """Report assignment-local changes without saving their content or names."""
+    try:
+        result = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=normal", "--", "."],
+            cwd=root,
+            capture_output=True,
+            check=False,
+            timeout=5,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return bool(result.stdout) if result.returncode == 0 else None
+
+
+def source_hashes(root: Path) -> dict[str, str]:
+    """Hash current Python sources; never follow links or inspect local caches."""
+    candidates = {}
+    for directory, folders, files in os.walk(root, followlinks=False):
+        folders[:] = [
+            name
+            for name in folders
+            if not ignored_directory(Path(directory) / name)
+            and not (Path(directory) / name).is_symlink()
+        ]
+        for filename in files:
+            path = Path(directory) / filename
+            if path.suffix != ".py" or path.is_symlink() or ignored_local_file(path):
+                continue
+            name = path.relative_to(root).as_posix()
+            candidates[name] = path
+    ignored = set()
+    if candidates:
+        try:
+            result = subprocess.run(
+                ["git", "check-ignore", "--no-index", "--stdin", "-z"],
+                cwd=root,
+                input=b"\0".join(name.encode("utf-8") for name in candidates) + b"\0",
+                capture_output=True,
+                check=False,
+                timeout=5,
+            )
+            if result.returncode == 0:
+                ignored = {name.decode("utf-8") for name in result.stdout.split(b"\0") if name}
+        except (OSError, subprocess.TimeoutExpired):
+            pass  # Standalone copies need no Git executable or metadata.
+    hashes = {}
+    for name, path in sorted(candidates.items()):
+        if name not in ignored:
+            safe_text(name)
+            hashes[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashes
+
+
+def inspect_git_index(root: Path) -> list[str]:
+    """Inspect staged assignment files, including force-added ignored paths."""
+    try:
+        try:
+            probe = subprocess.run(
+                ["git", "rev-parse", "--is-inside-work-tree"],
+                cwd=root,
+                capture_output=True,
+                check=False,
+                timeout=5,
+            )
+        except FileNotFoundError:
+            return []  # Git is optional for assignment-only copies.
+        if probe.returncode != 0 or probe.stdout.strip() != b"true":
+            return []  # Assignment-only copies intentionally have no Git metadata.
+        ignored = subprocess.run(
+            ["git", "ls-files", "--cached", "--ignored", "--exclude-standard", "-z", "--", "."],
+            cwd=root,
+            capture_output=True,
+            check=True,
+            timeout=5,
+        )
+        staged = subprocess.run(
+            ["git", "ls-files", "--stage", "-z", "--", "."],
+            cwd=root,
+            capture_output=True,
+            check=True,
+            timeout=5,
+        )
+        issues = [
+            f"Git tracks an ignored path: {name.decode('utf-8', errors='backslashreplace')}"
+            for name in ignored.stdout.split(b"\0")
+            if name
+        ]
+        for entry in staged.stdout.split(b"\0"):
+            if not entry:
+                continue
+            metadata, raw_name = entry.split(b"\t", 1)
+            mode, object_id, stage = metadata.split()
+            name = raw_name.decode("utf-8", errors="backslashreplace")
+            if mode not in {b"100644", b"100755"} or stage != b"0":
+                issues.append(f"Git index entry is not a regular merged file: {name}")
+                continue
+            blob = subprocess.run(
+                ["git", "cat-file", "blob", object_id.decode("ascii")],
+                cwd=root,
+                capture_output=True,
+                check=True,
+                timeout=5,
+            )
+            try:
+                safe_text(name)
+                content = blob.stdout.decode("utf-8")
+                safe_text(content)
+                if Path(name).suffix == ".json":
+                    safe_payload(json.loads(content))
+            except (ValueError, UnicodeError):
+                issues.append(f"Git index English/credential/text validation failed: {name}")
+        return issues
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return ["Git index inspection failed; staged files were not verified."]
 
 
 def record(
@@ -274,7 +487,7 @@ def update_milestone(
 
 
 def inspect_scaffold(root: Path) -> list[str]:
-    issues = []
+    issues = inspect_git_index(root)
     for name in REQUIRED:
         if not (root / name).is_file():
             issues.append(f"Missing required foundation file: {name}")
@@ -286,14 +499,13 @@ def inspect_scaffold(root: Path) -> list[str]:
         folders[:] = [
             name
             for name in folders
-            if name not in IGNORED and not (Path(directory) / name).is_symlink()
+            if not ignored_directory(Path(directory) / name)
+            and not (Path(directory) / name).is_symlink()
         ]
         for filename in files:
             path = Path(directory) / filename
-            if filename == ".DS_Store" or filename.endswith((".pyc", ".pyo")):
-                continue
-            if filename.startswith(".env") and filename != ".env.example":
-                continue  # Local secrets are permitted but must be excluded from Git and exports.
+            if ignored_local_file(path):
+                continue  # The independent index scan still checks force-added private files.
             relative = path.relative_to(root).as_posix()
             if path.is_symlink():
                 issues.append(f"Symbolic link is not self-contained: {relative}")
@@ -350,6 +562,38 @@ def check(root: Path) -> int:
     return int(bool(issues))
 
 
+def export_evidence(root: Path, destination: str) -> int:
+    """Validate all inputs before exporting safe snapshots to a new local directory."""
+    safe_text(destination)
+    relative = Path(destination)
+    if len(relative.parts) < 2 or relative.parts[0] != ".artifacts":
+        raise ValueError("Evidence exports must use a new directory inside .artifacts.")
+    output = contained_path(root, destination)
+    if output.exists():
+        raise ValueError("Evidence export destination already exists.")
+    if inspect_scaffold(root):
+        raise ValueError("Evidence export refused because foundation validation failed.")
+    snapshots = {}
+    for category in ("events", "evidence"):
+        directory = contained_path(root, f"planning/{category}")
+        for candidate in sorted(directory.glob("*.json")):
+            source = contained_path(root, candidate.relative_to(root).as_posix())
+            safe_text(candidate.name)
+            content = source.read_bytes()
+            safe_text(content.decode("utf-8"))
+            safe_payload(json.loads(content))
+            snapshots[Path(category) / candidate.name] = content
+    if not snapshots:
+        raise ValueError("No verified JSON evidence is available to export.")
+    # All payloads are validated and buffered before any destination file is created.
+    output.mkdir(parents=True, exist_ok=False)
+    for name, content in snapshots.items():
+        path = output / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+    return len(snapshots)
+
+
 def run_command(root: Path, label: str, command: list[str]) -> int:
     if command and command[0] == "--":
         command = command[1:]
@@ -364,6 +608,8 @@ def run_command(root: Path, label: str, command: list[str]) -> int:
         "label": label,
         "executable": executable,
         "capture_policy": "Arguments, environment, stdout, and stderr are not persisted.",
+        "git_dirty": git_dirty(root),
+        "source_sha256": source_hashes(root),
     }
     record(root, "command_started", f"Started command: {label}.", details=details)
     started = time.monotonic()
@@ -386,6 +632,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("check", help="Check foundation files and persist a factual report.")
     sub.add_parser("status", help="Regenerate the milestone view from saved events.")
+    export = sub.add_parser("export-evidence", help="Export only fully validated JSON evidence.")
+    export.add_argument("--destination", required=True)
     entry = sub.add_parser("record", help="Record an English factual development event.")
     entry.add_argument(
         "--kind", choices=["change", "decision", "verification", "prompt", "note"], required=True
@@ -415,6 +663,9 @@ def main(argv: list[str] | None = None) -> int:
                     ROOT, args.id, args.status, args.summary, args.evidence
                 ).relative_to(ROOT)
             )
+        elif args.action == "export-evidence":
+            count = export_evidence(ROOT, args.destination)
+            print(f"Exported {count} verified JSON evidence files.")
         elif args.action == "run":
             return run_command(ROOT, args.label, args.command)
     except (ValueError, OSError, KeyError, TypeError):

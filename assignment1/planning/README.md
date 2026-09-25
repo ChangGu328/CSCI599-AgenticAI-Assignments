@@ -11,6 +11,7 @@ English; translate non-English prompts explicitly before recording them here.
 | `MILESTONES.md` | Milestone intent and acceptance gates | Reviewed documentation edit |
 | `REQUIREMENTS.md` | Rubric and submission traceability | Reviewed documentation edit |
 | `TEST_PLAN.md` | Planned verification cases | Reviewed documentation edit |
+| `REPOSITORY_SAFETY.md` | Agent-assisted quality and repository safety workflow | Reviewed documentation edit |
 | `milestones.json` | Stable milestone definitions and dependencies; no status fields | Reviewed plan changes only |
 | `STATUS.md` | Generated progress summary | `workflow.py status` |
 | `decisions/` | Numbered architectural decision records | New or explicitly superseding record |
@@ -52,6 +53,10 @@ status. It deliberately omits raw command arguments, environment variables, stdo
 and stderr. Those streams remain visible to the person running the command but are
 not automatically retained by the utility. Write and review a separate English
 report when detailed output is needed, then link that report through `--evidence`.
+Command records also include a Git revision and assignment-local dirty flag when
+available, and SHA-256 hashes of current Python sources. Configuration and dependency
+files are not part of that source hash map; include their hashes in milestone or
+release reports when relevant.
 
 The `check` command generates its own structured report in `planning/evidence/`.
 Other `record` events preserve explicit summaries and optional evidence hashes.
@@ -107,3 +112,16 @@ ZIP contains the evidence needed by the grader.
 
 The final `PROCESS_LOG.md` is a concise human account built from these records. The
 owner must write the required narrative and reflection in their own voice.
+
+## Safe CI exports
+
+```sh
+python3 scripts/workflow.py export-evidence --destination .artifacts/ci-evidence
+```
+
+The destination must be new and inside `.artifacts/`. The exporter checks foundation
+state, the Git index when available, ledger hashes, and every candidate JSON record
+before writing any output. It copies only top-level event and evidence JSON files;
+other documents remain in Git. It does not sanitize unsafe input into safe output:
+it rejects the export instead. CI then scans the export with Gitleaks before upload.
+See [the safety workflow](REPOSITORY_SAFETY.md) for the complete verification loop.

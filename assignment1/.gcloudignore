@@ -1,26 +1,106 @@
+# Standalone Cloud Build upload policy; no parent-file include is required.
+# Local editor and operating-system state.
 .DS_Store
+._*
 .idea/
 .vscode/
+*.swp
+*.swo
+*~
+
+# Local environment values; keep the reviewed placeholder template.
 .env
 .env.*
 !.env.example
+.envrc
+.envrc.*
+
+# Credentials and personal cloud/SSH state.
+secrets/
+.secrets/
+credentials/
+.credentials/
+.ssh/
+.aws/
+.azure/
+.gcloud/
+.kube/
+**/.config/gcloud/
+**/.config/gh/
+.netrc
+.pypirc
+.git-credentials
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+*service-account*.json
+*service_account*.json
+credentials*.json
+application_default_credentials.json
+client_secret*.json
+
+# Agent-local authentication and private history; shared instructions stay tracked.
+**/.codex/auth.json
+**/.codex/history.jsonl
+**/.codex/sessions/
+**/.codex/archived_sessions/
+**/.codex/log/
+**/.codex/logs/
+**/.codex/state_*.sqlite*
+**/.claude/.credentials.json
+**/.claude/settings.local.json
+**/.claude/history.jsonl
+**/.claude/projects/
+
+# Reproducible dependencies, caches, and generated build output.
 .venv/
 venv/
+env/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+.tox/
+.nox/
+.hypothesis/
 node_modules/
-.artifacts/
 dist/
 build/
 *.egg-info/
-*.pem
-*.key
-*service-account*.json
-credentials*.json
 .coverage
+.coverage.*
+coverage.xml
 htmlcov/
 
+# Raw output stays local; reviewed planning records remain versioned.
+.artifacts/
+.local/
+.private/
+logs/
+traces/
+raw_logs/
+raw_traces/
+*.log
+*.log.*
+
+# SQLite working sidecars; curated .sqlite and .db data remain versioned.
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Development evidence and tests are retained in Git and the submission.
 .git/
+planning/
+tests/

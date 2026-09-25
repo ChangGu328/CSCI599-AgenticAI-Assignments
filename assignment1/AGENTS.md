@@ -45,6 +45,12 @@ copied out of the semester repository into an otherwise empty directory.
 
 ## Development and evidence workflow
 
+Use agent-assisted coding to accelerate implementation, review, testing, and future
+deployment within the authorized milestone. Split independent work by explicit
+file ownership, review the combined diff, and run the acceptance checks after
+integration. Automate repeatable checks and evidence collection instead of relying
+on an agent's assertion of success. See [the safety workflow](planning/REPOSITORY_SAFETY.md).
+
 1. Identify the requirement IDs and milestone before making a meaningful change.
 2. Read the relevant local files and current official documentation when resolving
    version-sensitive behavior. Record the actual versions and sources checked.
@@ -79,6 +85,9 @@ copied out of the semester repository into an otherwise empty directory.
    A milestone is not complete
    because documents list the intended behavior.
 
+Command records include an optional Git revision and dirty flag plus hashes of
+current assignment Python sources. These identify the checked code even before a
+commit; they are not a complete snapshot of configuration or dependencies.
 The wrapper deliberately does not persist raw command arguments, environment
 variables, stdout, or stderr. Write a reviewed English evidence report when detailed
 results are needed. Evidence references include file hashes, so preserve referenced
@@ -106,6 +115,9 @@ a command argument or summary.
   python3 -m unittest discover -s tests -v
   ```
 
+  Git must be installed for ignore-policy regression tests. A parent repository
+  or Git checkout is not required for standalone assignment checks.
+
 - Use meaningful checks for the change. Do not create tests that only reproduce
   implementation details or claim runtime coverage from placeholder files.
 - Once dependencies are selected and pinned, introduce pytest, Ruff, and a type
@@ -131,6 +143,13 @@ a command argument or summary.
 - Never commit real keys, tokens, passwords, service-account files, `.env`, raw
   personal conversations, or credentials embedded in URLs. Commit placeholders
   only. Exclude secrets from Git, Docker, cloud upload contexts, logs, and ZIPs.
+- Keep the assignment-local ignore rules independent of the semester root. Test
+  sensitive paths and retained deliverables after changing them. Ignore rules do
+  not remove previously tracked files; inspect the index before committing.
+- CI scans Git history with a checksum-pinned Gitleaks binary and uploads only
+  validated, separately scanned evidence exports. Never upload raw planning
+  directories after a failed validation. Review Actions console output separately;
+  command stdout and stderr are not automatically redacted by the recorder.
 - The foundation recorder rejects recognized credential patterns; it is not a
   comprehensive secret scanner or output-redaction system. Read evidence before
   committing or submitting it. Later runtime redaction is defense in depth, not

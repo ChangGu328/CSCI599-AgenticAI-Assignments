@@ -7,10 +7,12 @@ import hashlib
 import importlib.util
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "workflow.py"
 SPEC = importlib.util.spec_from_file_location("assignment_workflow", SCRIPT)
@@ -291,6 +293,232 @@ class WorkflowTests(unittest.TestCase):
         report = json.loads((self.root / event["evidence"][0]["path"]).read_text())
         self.assertFalse(report["passed"])
         self.assertIn("Planning state or evidence ledger is invalid.", report["issues"])
+
+    def git(self, *arguments: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", *arguments], cwd=self.root, capture_output=True, check=True)
+
+    def test_additional_credentials_are_rejected_without_persistence(self) -> None:
+        candidates = [
+            "github_pat" + "_" + "A" * 40,
+            "AI" + "za" + "B" * 35,
+            "AI" + "za" + "B" * 34 + "-",
+            "https://fixture-user:" + "fixture-password@example.invalid/path",
+        ]
+        for candidate in candidates:
+            with self.subTest(kind=candidate[:4]), self.assertRaises(ValueError):
+                workflow.record(self.root, "note", "Unsafe input: " + candidate)
+        self.assertEqual(self.events(), [])
+
+    def test_standalone_private_files_are_excluded_but_env_example_is_checked(self) -> None:
+        private_paths = [
+            ".env",
+            ".env.local",
+            ".envrc",
+            ".netrc",
+            "identity.pem",
+            "identity.key",
+            "identity.p12",
+            "identity.pfx",
+            "credentials.json",
+            "service_account_test.json",
+            "application_default_credentials.json",
+            "client_secret_test.json",
+            "runtime.log",
+            "runtime.log.1",
+            ".codex/auth.json",
+            ".codex/history.jsonl",
+            ".codex/state_test.sqlite",
+            ".claude/.credentials.json",
+            ".claude/settings.local.json",
+            ".claude/history.jsonl",
+            "cache.db-wal",
+        ]
+        private_content = b"\xff" + ("sk-" + "F" * 24).encode("ascii")
+        for name in private_paths:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(private_content)
+        self.assertEqual(workflow.inspect_scaffold(self.root), [])
+        (self.root / ".env.example").write_text("TOKEN=" + "sk-" + "G" * 24)
+        self.assertIn(
+            "English/credential/text validation failed: .env.example",
+            workflow.inspect_scaffold(self.root),
+        )
+
+    def test_local_private_files_cannot_become_evidence(self) -> None:
+        names = [".codex/auth.json", "credentials.json", ".private/summary.json", "runtime.log"]
+        for name in names:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('{"private": "placeholder"}\n')
+            with self.subTest(path=name), self.assertRaises(ValueError):
+                workflow.record(self.root, "verification", "Rejected private reference.", [name])
+        self.assertEqual(self.events(), [])
+
+    def test_standalone_inspection_does_not_require_git_executable(self) -> None:
+        with patch.object(workflow.subprocess, "run", side_effect=FileNotFoundError):
+            self.assertEqual(workflow.inspect_scaffold(self.root), [])
+
+    def test_git_index_checks_ignored_and_staged_only_credentials(self) -> None:
+        self.git("init", "--quiet")
+        (self.root / ".gitignore").write_text(".env\n.artifacts/\n**/.codex/auth.json\n")
+        secret = "github_pat" + "_" + "C" * 40
+        (self.root / ".env").write_text("TOKEN=" + secret)
+        artifact = self.root / ".artifacts" / "cached.py"
+        artifact.parent.mkdir()
+        artifact.write_text("# Local cache fixture.\n")
+        staged = self.root / "staged.json"
+        staged.write_text(json.dumps({"token": secret}))
+        auth = self.root / ".codex/auth.json"
+        auth.parent.mkdir()
+        auth.write_text(json.dumps({"token": secret}))
+        self.git(
+            "add", "--force", ".env", ".artifacts/cached.py", ".codex/auth.json", "staged.json"
+        )
+        staged.write_text('{"token": "removed from working tree"}\n')
+        issues = workflow.inspect_scaffold(self.root)
+        for path in (".env", ".artifacts/cached.py", ".codex/auth.json"):
+            self.assertIn(f"Git tracks an ignored path: {path}", issues)
+        self.assertIn("Git index English/credential/text validation failed: staged.json", issues)
+        self.assertNotIn(secret, json.dumps(issues))
+
+    def test_git_index_checks_json_decoded_content(self) -> None:
+        self.git("init", "--quiet")
+        encoded = self.root / "encoded.json"
+        encoded.write_text(json.dumps({"note": chr(0x4E2D)}, ensure_ascii=True))
+        self.git("add", "encoded.json")
+        encoded.write_text('{"note": "Safe working copy"}\n')
+        self.assertIn(
+            "Git index English/credential/text validation failed: encoded.json",
+            workflow.inspect_scaffold(self.root),
+        )
+
+    def test_git_index_is_scoped_to_assignment_directory(self) -> None:
+        self.git("init", "--quiet")
+        outer = self.root
+        inner = outer / "assignment1"
+        inner.mkdir()
+        (outer / "outside.txt").write_text("sk-" + "D" * 24)
+        (inner / "safe.txt").write_text("Assignment fixture.\n")
+        self.git("add", "outside.txt", "assignment1/safe.txt")
+        self.assertEqual(workflow.inspect_git_index(inner), [])
+
+    def test_export_copies_only_validated_json_snapshots(self) -> None:
+        evidence = self.write_evidence("result.json", '{"passed": true}\n')
+        event = workflow.record(self.root, "verification", "Verified fixture.", [evidence])
+        count = workflow.export_evidence(self.root, ".artifacts/safe-export")
+        output = self.root / ".artifacts/safe-export"
+        self.assertEqual(count, 2)
+        self.assertEqual((output / "events" / event.name).read_bytes(), event.read_bytes())
+        self.assertEqual(
+            (output / "evidence/result.json").read_bytes(), (self.root / evidence).read_bytes()
+        )
+        self.assertEqual(len(list(output.rglob("*.json"))), 2)
+
+    def test_export_rejects_unsafe_unreferenced_json_before_any_write(self) -> None:
+        self.write_evidence("first-safe.json", '{"passed": true}\n')
+        self.write_evidence("last-unsafe.json", json.dumps({"key": "sk-" + "E" * 24}))
+        with self.assertRaises(ValueError):
+            workflow.export_evidence(self.root, ".artifacts/blocked-export")
+        self.assertFalse((self.root / ".artifacts").exists())
+
+    def test_export_rejects_changed_ledger_evidence_before_any_write(self) -> None:
+        evidence = self.write_evidence("result.json", '{"passed": true}\n')
+        workflow.record(self.root, "verification", "Verified fixture.", [evidence])
+        (self.root / evidence).write_text('{"passed": false}\n')
+        with self.assertRaises(ValueError):
+            workflow.export_evidence(self.root, ".artifacts/changed-export")
+        self.assertFalse((self.root / ".artifacts").exists())
+
+    def test_export_rejects_invalid_existing_and_symlink_destinations(self) -> None:
+        self.write_evidence("result.json", '{"passed": true}\n')
+        existing = self.root / ".artifacts/existing"
+        existing.mkdir(parents=True)
+        marker = existing / "preserve.txt"
+        marker.write_text("Preserved fixture.\n")
+        (self.root / ".artifacts/link").symlink_to(existing, target_is_directory=True)
+        destinations = [
+            "outside",
+            ".artifacts",
+            "../outside",
+            str(self.root / ".artifacts/absolute"),
+            ".artifacts/existing",
+            ".artifacts/link/nested",
+            ".artifacts/../outside",
+        ]
+        for destination in destinations:
+            with self.subTest(path=destination), self.assertRaises(ValueError):
+                workflow.export_evidence(self.root, destination)
+        self.assertEqual(marker.read_text(), "Preserved fixture.\n")
+        self.assertEqual(list(existing.iterdir()), [marker])
+
+    def test_standalone_source_hashes_exclude_private_directories(self) -> None:
+        private_folders = [
+            ".private",
+            ".local",
+            "secrets",
+            "credentials",
+            "logs",
+            "raw_logs",
+            "traces",
+            "raw_traces",
+            "env",
+            ".aws",
+            ".azure",
+            ".ssh",
+            ".gcloud",
+            ".kube",
+            ".tox",
+            ".nox",
+            ".hypothesis",
+            ".config/gcloud",
+            ".config/gh",
+            ".codex/sessions",
+            ".codex/archived_sessions",
+            ".codex/log",
+            ".claude/projects",
+            "sample.egg-info",
+        ]
+        for folder in private_folders:
+            path = self.root / folder / "private.py"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("# Private source fixture.\n")
+        kept = ["main.py", ".codex/skills/helper.py", "app/sessions/session.py"]
+        for name in kept[1:]:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("# Shared source fixture.\n")
+        self.assertEqual(set(workflow.source_hashes(self.root)), set(kept))
+
+    def test_command_records_starting_source_hashes_and_optional_dirty_state(self) -> None:
+        source = self.root / "main.py"
+        original = source.read_bytes()
+        for folder in (".artifacts", ".venv", "__pycache__"):
+            ignored = self.root / folder / "local.py"
+            ignored.parent.mkdir()
+            ignored.write_text("# Excluded local file.\n")
+        (self.root / "linked.py").symlink_to(source)
+        self.assertEqual(
+            workflow.run_command(self.root, "Source snapshot", [sys.executable, "-c", "pass"]), 0
+        )
+        first = self.events()[0]["details"]
+        self.assertIsNone(first["git_dirty"])
+        self.assertEqual(first["source_sha256"], {"main.py": hashlib.sha256(original).hexdigest()})
+        source.write_text("# A changed source file.\n")
+        self.git("init", "--quiet")
+        custom = self.root / "scratch.py"
+        custom.write_text("# Custom ignored source.\n")
+        (self.root / ".gitignore").write_text("scratch.py\n")
+        self.assertEqual(
+            workflow.run_command(
+                self.root, "Changed source snapshot", [sys.executable, "-c", "pass"]
+            ),
+            0,
+        )
+        latest = self.events()[-1]["details"]
+        self.assertTrue(latest["git_dirty"])
+        self.assertEqual(set(latest["source_sha256"]), {"main.py"})
+        self.assertNotEqual(first["source_sha256"]["main.py"], latest["source_sha256"]["main.py"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/repository-safety-audit.json",
+      "sha256": "438e5bcb7da122fff5fc8d7eabb5f4b8059a59fe7eeff4ea203772b18d7e652d"
+    }
+  ],
+  "git_commit": "25c111e4a3ec05a70e6fa5d07a5050cad866a04f",
+  "id": "01790303755170383000-0df4d2fe012c",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Hardened independent ignore policies, staged-content checks, command provenance, and safe CI evidence uploads.",
+  "timestamp_utc": "2026-09-25T02:35:55.170398+00:00"
+}
