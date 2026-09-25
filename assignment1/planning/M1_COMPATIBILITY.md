@@ -121,7 +121,7 @@ validates its arguments, and requests one result for a fixed public query.
 
 The OpenAI experiment requires `OPENAI_API_KEY`. It uses at most four model calls,
 no SDK retries, a per-call output cap, and timeouts. It forces one discovered read
-tool on a random public file, verifies synthesis, then checks same-thread recall
+tool on a random public file, completes a model/tool round trip, then checks same-thread recall
 and separate-thread isolation using a native graph checkpointer. The forced first
 tool verifies compatibility; semantic tool selection remains M4. Reports retain
 counts, hashes, tool names, selected model, usage, and pass/fail outcomes. They omit

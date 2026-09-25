@@ -113,15 +113,18 @@ jobs:
           npm ci --ignore-scripts
           python3 scripts/workflow.py check
           uv run --frozen pytest -q
-          uv run --frozen python -m scripts.compatibility --offline --output planning/evidence/m1-offline-isolated-ci.json
+          isolated_probe_status=0
+          uv run --frozen python -m scripts.compatibility --offline --output planning/evidence/m1-offline-isolated-ci.json || isolated_probe_status=$?
           python3 - "$source_assignment" <<'PY'
           from pathlib import Path
           import sys
           source = Path("planning/evidence/m1-offline-isolated-ci.json")
           destination = Path(sys.argv[1]) / source
-          with destination.open("xb") as stream:
-              stream.write(source.read_bytes())
+          if source.exists():
+              with destination.open("xb") as stream:
+                  stream.write(source.read_bytes())
           PY
+          exit "$isolated_probe_status"
       - name: Export only validated English JSON evidence
         id: export
         if: always() && steps.history_scan.outcome == 'success'
