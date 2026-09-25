@@ -4,7 +4,7 @@ Private semester repository for four individual assignments.
 
 | Assignment | Directory | Current state |
 | --- | --- | --- |
-| Assignment 1 | [assignment1](assignment1/README.md) | M1 compatibility complete; native local development, then containerization and GCP deployment |
+| Assignment 1 | [assignment1](assignment1/README.md) | M2 native HTTP and memory verified; MCP integration next, then containerization and GCP deployment |
 | Assignment 2 | [assignment2](assignment2/README.md) | Requirements not received |
 | Assignment 3 | [assignment3](assignment3/README.md) | Requirements not received |
 | Assignment 4 | [assignment4](assignment4/README.md) | Requirements not received |
@@ -22,6 +22,8 @@ uv run --frozen pytest -q
 python3 scripts/workflow.py status
 ```
 
-See the assignment-local M1 guide for pinned Node setup and explicit protocol/online probes. The HTTP agent and cloud deployment remain pending; the grading submission is not ready.
+See the assignment-local M2 guide for native HTTP launch and verification, and the
+M1 guide for pinned Node setup and protocol probes. Production MCP integration and
+cloud deployment remain pending; the grading submission is not ready.
 
 The GitHub remote is https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments.

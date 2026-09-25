@@ -4,9 +4,10 @@ Requirement source: the Fall 2026 *CSCI 599 Assignment 1 - Tool-Using Agent with
 Integration* handout, sections 2-7. The handout is external read-only reference
 material. The deadline must be obtained from Brightspace.
 
-This is a planned traceability matrix. No runtime criterion is satisfied merely by
-being listed here. As implementation proceeds, add actual code paths, test-run
-paths, revisions, and release evidence. IDs remain stable when wording is refined.
+This matrix preserves planned release criteria and links completed local evidence
+below. No runtime criterion is satisfied merely by being listed here. Add actual
+code paths, test-run paths, revisions, and release evidence as implementation
+proceeds. IDs remain stable when wording is refined.
 
 ## Graded requirements
 
@@ -36,6 +37,30 @@ paths, revisions, and release evidence. IDs remain stable when wording is refine
 The five rubric weights are 25%, 25%, 20%, 20%, and 10%, for 100% total. Three
 servers cover the full rubric; the additional-server criterion is not a separate
 bonus. Three tools exposed by one server do not count as three servers.
+
+## Verified M2 local evidence
+
+The [2026-09-25 production HTTP report](evidence/m2-http-local-20260925.json) records
+all local checks passing against `main.py` and the real `gpt-5.6-sol` provider. It
+retains source/dependency hashes and versions, six model requests, 744 input tokens,
+126 output tokens, one process instance, and verified process cleanup. It contains
+no raw conversations or credentials.
+
+| Requirement | Current implementation and evidence | Remaining boundary |
+| --- | --- | --- |
+| API-01 | [HTTP application](../app/api.py), [offline contract tests](../tests/test_api.py), and the real report's valid responses plus seven invalid-request cases | Integrated tools and cloud HTTP acceptance remain M3-M6 |
+| MEM-01 | [ConversationAgent](../app/agent.py) compiles one graph with native `InMemorySaver`; [graph tests](../tests/test_agent.py) inspect native state and object reuse | Instance-lifetime storage only; no durable-memory claim |
+| MEM-02, MEM-04 | Real report passes A/B storage and exact random-marker recall across interleaved turns | Repeat same-instance live recall in M6 |
+| MEM-03 | Real report passes interleaved A/B recall and a new session with no prior marker; graph/HTTP tests inspect separated histories | Session IDs are routing keys, not authentication; live isolation remains M6 |
+| AGENT-02 | Real report passes a general answer with zero tool calls in the M2 service | Provisional baseline only: selecting no tool when MCP tools are available remains M4 |
+| QUALITY-01, SEC-01 | Separated HTTP/graph/provider/settings/telemetry modules; [offline safety tests](../tests/test_settings_provider.py) and [probe controls](../tests/test_verify_m2.py) | These local checks do not complete full M5 security or final artifact/release review |
+
+Controlled model failures, concurrency, cancellation, capacity, private telemetry,
+and request bounds are exercised offline with explicit test doubles. These are
+not claims of injected live-provider failures. M2 exposes no production MCP tools;
+MCP, semantic tool choice, dependent tool calls, containerization, and Cloud Run
+release requirements remain open. M1 compatibility evidence remains valid within
+its original bounded component scope and is not relabeled as production integration.
 
 ## Required delivery and platform constraints
 

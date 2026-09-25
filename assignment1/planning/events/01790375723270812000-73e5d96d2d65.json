@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-standalone-first-attempt-20260925.json",
+      "sha256": "d568be3b7bf6181805823df12abe21e57a8113f80827f3e4adc0b93edcd7f105"
+    }
+  ],
+  "git_commit": "2c3f0676c7ce047eb7ce7aac0e29628fccfc4d60",
+  "id": "01790375723270812000-73e5d96d2d65",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "The first standalone verifier passed install, tests, and HTTP startup but had an incorrect zero-exit assertion for Uvicorn graceful SIGTERM; preserve the failed attempt and correct only the verifier.",
+  "timestamp_utc": "2026-09-25T22:35:23.270862+00:00"
+}

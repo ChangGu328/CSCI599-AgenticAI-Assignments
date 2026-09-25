@@ -1,7 +1,7 @@
 [project]
 name = "csci599-assignment1"
 version = "0.1.0"
-description = "Assignment 1 compatibility probes; runtime service implementation pending"
+description = "Assignment 1 native local HTTP agent and compatibility verification"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "fastapi==0.141.1",
@@ -51,8 +51,8 @@ asyncio_mode = "strict"
 [tool.mypy]
 python_version = "3.13"
 strict = true
-files = ["scripts/compatibility.py", "scripts/preflight.py", "app"]
+files = ["scripts/compatibility.py", "scripts/preflight.py", "scripts/verify_m2.py", "app", "main.py"]
 follow_imports = "silent"
 
 # Foundation workflow and legacy unittest modules are not yet fully annotated.
-# M1 strict typing covers the new probes and the application package.
+# Strict typing covers runtime, entry point, and M1/M2 verification utilities.

@@ -1,7 +1,8 @@
 # Test and Verification Plan
 
-Foundation and bounded M1 compatibility checks are implemented. Application and
-cloud cases below remain planned until evidence records show actual execution.
+Foundation, bounded M1 compatibility, and the M2 native HTTP/memory baseline are
+implemented. Actual M2 evidence is linked below. Later MCP/behavior/safety, image,
+and cloud cases remain planned until their own evidence records show execution.
 
 ## Verification layers
 
@@ -25,8 +26,9 @@ python3 -m unittest discover -s tests -p test_ignore_policy.py -v
 After the locked setup in [M1_COMPATIBILITY.md](M1_COMPATIBILITY.md), run
 `uv run --frozen pytest -q`, `uv run --frozen ruff check .`,
 `uv run --frozen ruff format --check .`, and `uv run --frozen mypy`.
-Strict typing covers M1 probes and `app/`; the older workflow is not yet fully
-annotated. Explicit protocol probes run separately from ordinary unit tests.
+Strict typing covers `app/`, `main.py`, and the M1/M2 verification utilities; the
+older workflow and all test modules are not claimed as fully annotated. Explicit
+protocol and provider probes run separately from ordinary unit tests.
 
 M1 checks genuine Filesystem discovery/schema validation/read and adapter calls,
 native state retention/isolation, remote Tavily discovery/search, and a bounded
@@ -51,8 +53,9 @@ M6 begins after M5C container acceptance, with GCP project creation/selection an
 readiness followed by the first deployment and final live acceptance. T-LIVE-01,
 T-MEM-03, live session isolation/recall, and deployed MCP/behavior/fault checks remain
 mandatory M6 work. Local test passes cannot satisfy these cloud cases. M7 verifies
-final English documentation and the standalone submission. No provider or cloud
-calls are needed to validate this documentation-only schedule change.
+final English documentation and the standalone submission. This allocation
+preserves the owner-approved local-first schedule without treating a moved gate
+as a passed gate.
 
 ## Foundation acceptance
 
@@ -98,6 +101,44 @@ Review that the checkpointer is native to the selected framework and initialized
 once for the application process. A successful recall test alone does not prove the
 required implementation primitive was used. Do not require persistence after
 instance termination because the assignment does not require it.
+
+## Executed M2 baseline and reproducible controls
+
+The [real localhost report](evidence/m2-http-local-20260925.json), captured on
+2026-09-25, passes production readiness, seven invalid-request checks, interleaved
+A/B marker storage and recall, new-session isolation, a general no-tool answer,
+and correlated runtime evidence. Six real `gpt-5.6-sol` requests consumed 744 input
+and 126 output tokens with no SDK retries. All thirteen chat requests matched one
+instance's metadata; tool-call counts were zero. Source/dependency hashes and
+versions identify the tested implementation. Token usage is not a billing invoice.
+
+This establishes the local T-API-01 and bounded T-MEM-01/02 baseline. The no-tool
+answer is preliminary T-AGENT-02 evidence because M2 exposes no MCP tools. T-MEM-03,
+selection among available tools, arbitrary conversational quality, and release
+acceptance remain unverified by this run.
+
+| Offline test module | Behavior verified with explicit test doubles |
+| --- | --- |
+| [test_agent.py](../tests/test_agent.py) | Native checkpointer reuse and successful history, interleaved isolation, same-session serialization, parallel sessions, timeout/cancellation recovery, capacity and attempt bounds, malformed/oversized answers, and disabled tracing |
+| [test_api.py](../tests/test_api.py) | Strict HTTP validation before provider work, body/content-type errors, safe failure recovery, lifespan ownership, admission of slow bodies, metadata privacy, and memory routing |
+| [test_settings_provider.py](../tests/test_settings_provider.py) | Explicit provider settings, safe configuration/error categories, rejection of incomplete answers, client cleanup, and private rotating logs |
+| [test_verify_m2.py](../tests/test_verify_m2.py) | Paid-call opt-in, no-overwrite evidence, isolated environment, request/deadline bounds, instance-correlated usage, and synthetic descendant cleanup |
+
+Use the separate live command only when actual provider verification is warranted:
+
+```sh
+uv run --frozen python -m scripts.verify_m2 --online --output planning/evidence/m2-http-new-run.json
+```
+
+Choose an unused output filename. The verifier reserves evidence before starting
+`main.py`, validates requests before model work, allows at most six model requests
+with a 256-token output limit, and imposes 20-second readiness, up to 65-second HTTP,
+and 420-second supervisor deadlines. It retains sanitized failures without
+retrying. A supervisor failure may leave usage unknown; that is not a zero-cost
+claim. Raw prompts, answers, session IDs, credentials, and exception text are not
+retained in the committed report. See [the test scope](../tests/README.md) for
+ordinary offline commands. M2 tests do not replace the MCP-specific fault cases
+below or the M5C/M6 checks.
 
 ## Required error categories
 

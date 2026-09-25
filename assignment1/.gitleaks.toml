@@ -11,3 +11,19 @@ condition = "AND"
 regexTarget = "secret"
 regexes = ['''^03d611bff918140756e8b87b7321b1aa9841f5a137e3d7ddb9e098ec48cac1f6$''']
 paths = ['''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m1-completion-local-first-20260925\.json$''']
+
+# M2 source-file hashes reviewed in planning/evidence/m2-scanner-review-20260925.json.
+# Match the exact field AND one of six public digests AND a planning/export path.
+# This intentionally does not exempt arbitrary hashes or all planning evidence.
+[[rules.allowlists]]
+description = "Six exact public M2 API source checksums in immutable workflow evidence."
+condition = "AND"
+regexTarget = "match"
+regexes = [
+  '''^api\.py": "(?:8f4c8c2ed962c51d1999892f62505fa1984229c1cf2f82085d049a058f785828|dd72ab10bff9717b38c003886c43390f729d90d19d65a0380acae5598c0a7619|ef41db086a5ec96d6274f990a044fcfb3cdedb7a935f0c43b10131d2920aa7bf)"$''',
+  '''^test_api\.py": "(?:a436d3de4e105b9a2eea2b51afe55fdf9fc6e4b0b9cfb513236b2260014b6520|f03ed8f3ad137da3f50339b097014a4b73d99a9834aa44a5c76b8a34c3eb95df|f610569e17f3ba6d9d86d4f505ae3c2aff68486928d15d87ba669205e130599e)"$''',
+]
+paths = [
+  '''(^|/)(assignment1/)?(planning/events|\.artifacts/ci-evidence/events|events)/[0-9]{20}-[0-9a-f]{12}\.json$''',
+  '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m2-http-local-20260925\.json$''',
+]

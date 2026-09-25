@@ -1,0 +1,102 @@
+"""Bounded OpenAI adapter with a fixed endpoint and no implicit remote tracing."""
+
+from __future__ import annotations
+
+import logging
+from contextlib import AsyncExitStack
+from typing import Self
+
+import httpx
+from langchain_core.messages import AIMessage, BaseMessage
+from langchain_openai import ChatOpenAI
+from langsmith import tracing_context
+from openai import (
+    APIConnectionError,
+    APIError,
+    APITimeoutError,
+    AuthenticationError,
+    RateLimitError,
+)
+
+from app.errors import ServiceError
+from app.settings import Settings
+
+ENDPOINT = "https://api.openai.com/v1"
+NO_REASONING_MODELS = frozenset({"gpt-5.6-sol", "gpt-5.4-mini-2026-03-17"})
+
+
+class OpenAIChatModel:
+    """Own both HTTP clients and close them with the application lifespan."""
+
+    def __init__(
+        self, model: ChatOpenAI, sync_client: httpx.Client, async_client: httpx.AsyncClient
+    ) -> None:
+        self._model = model
+        self._sync = sync_client
+        self._async = async_client
+
+    @classmethod
+    async def create(cls, settings: Settings) -> Self:
+        """Transfer client ownership only after the complete provider is initialized."""
+        for name in ("openai", "httpx", "httpcore", "langsmith"):
+            logging.getLogger(name).setLevel(logging.CRITICAL)
+        async with AsyncExitStack() as cleanup:
+            sync_client = httpx.Client(trust_env=False, timeout=settings.model_timeout_seconds)
+            cleanup.callback(sync_client.close)
+            async_client = httpx.AsyncClient(
+                trust_env=False, timeout=settings.model_timeout_seconds
+            )
+            cleanup.push_async_callback(async_client.aclose)
+            model = ChatOpenAI(
+                model=settings.model,
+                api_key=settings.openai_key,
+                base_url=ENDPOINT,
+                openai_proxy="",
+                http_client=sync_client,
+                http_async_client=async_client,
+                use_responses_api=True,
+                use_previous_response_id=False,
+                store=False,
+                max_retries=0,
+                timeout=settings.model_timeout_seconds,
+                max_completion_tokens=settings.max_output_tokens,
+                reasoning_effort="none" if settings.model in NO_REASONING_MODELS else None,
+                callbacks=[],
+                verbose=False,
+                cache=False,
+            )
+            provider = cls(model, sync_client, async_client)
+            cleanup.pop_all()
+            return provider
+
+    async def complete(self, messages: list[BaseMessage]) -> AIMessage:
+        try:
+            with tracing_context(enabled=False, parent=False):
+                reply = await self._model.ainvoke(messages, config={"callbacks": []})
+        except APITimeoutError:
+            raise ServiceError("model_timeout", 504, "The model response timed out.") from None
+        except (AuthenticationError, RateLimitError, APIConnectionError):
+            raise ServiceError(
+                "model_unavailable", 503, "The model service is unavailable."
+            ) from None
+        except APIError:
+            raise ServiceError(
+                "model_failure", 502, "The model request could not be completed."
+            ) from None
+        if not isinstance(reply, AIMessage):
+            raise ServiceError(
+                "invalid_model_response", 502, "The model returned an invalid response."
+            )
+        if reply.response_metadata.get("status") != "completed" or reply.response_metadata.get(
+            "incomplete_details"
+        ):
+            raise ServiceError(
+                "incomplete_model_response", 502, "The model did not complete its answer."
+            )
+        return reply
+
+    async def aclose(self) -> None:
+        try:
+            await self._async.aclose()
+        finally:
+            self._sync.close()

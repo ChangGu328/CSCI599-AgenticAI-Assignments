@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-25T22:35:23.237045+00:00",
+  "milestone": "M2",
+  "status": "failed",
+  "scope": "First standalone verifier attempt",
+  "checks_passed": [
+    "Fresh locked install",
+    "Full offline tests",
+    "Ruff lint and format",
+    "Strict mypy",
+    "Foundation and ledger validation",
+    "Actual production startup with synthetic credential",
+    "Health and invalid chat HTTP contract"
+  ],
+  "failure": "The ad hoc verifier required exit code zero after SIGTERM. The child exited with a nonzero code; this assertion did not account for pinned Uvicorn signal re-raising after graceful shutdown.",
+  "diagnosis": "Installed Uvicorn 0.53.0 server.py capture_signals restores original handlers and re-raises captured signals after shutdown. The corrected verifier will accept the expected SIGTERM termination only with an Application shutdown complete log marker and no forced kill.",
+  "provider_calls": 0,
+  "resolution": "Correct the verification assumption, preserve this failure, and rerun standalone reproduction. No application source change is needed."
+}

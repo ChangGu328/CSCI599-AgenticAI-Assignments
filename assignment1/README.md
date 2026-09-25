@@ -1,14 +1,14 @@
 # CSCI 599 Assignment 1: Tool-Using Agent with MCP
 
-**Status: M1 compatibility complete under the revised local-first plan.** Locked
-dependencies and real model/MCP/native-memory probes have verified evidence.
-The HTTP agent, custom SQLite server, and container remain unimplemented. M2-M5
-cover native local development and testing without Docker. M5C containerization
-begins only after the complete local application passes; M6 GCP setup and deployment
-follow container verification, then M7 final submission. Consult
-[the M1 completion report](planning/evidence/m1-completion-local-first-20260925.json)
-and [ADR 0008](planning/decisions/0008-final-stage-cloud-deployment.md), with container
-timing updated by [ADR 0009](planning/decisions/0009-container-after-local-development.md).
+**Status: M2 complete - local HTTP agent and native memory verified.**
+The native FastAPI service uses LangGraph session memory and an OpenAI model.
+[The real HTTP probe](planning/evidence/m2-http-local-20260925.json) verifies the
+contract, controlled validation errors, same-session recall, and isolation in one
+process lifetime. Production MCP integration remains M3; complete native local
+acceptance is M5, containerization M5C, GCP setup/deployment M6, and submission M7.
+See [the completion report](planning/evidence/m2-completion-20260925.json),
+[milestone status](planning/STATUS.md), and the
+[local service guide](planning/M2_LOCAL_SERVICE.md).
 
 This directory is the complete Assignment 1 project and future submission root.
 It must remain independently usable outside the semester repository. All submission
@@ -23,7 +23,9 @@ content is English. Read [AGENTS.md](AGENTS.md) for development rules and
 - Locked Python and Node dependencies, actual local MCP compatibility probes,
   framework-native memory checks, and explicit online preflight commands.
 - Automated regression, lint, format, type, dependency, and secret checks.
-- A structure for future application code, MCP servers, tests, and release evidence.
+- A native local `/chat` service with framework-native memory, bounded requests,
+  controlled errors, private metadata logs, and a real HTTP verification command.
+- A structure for future MCP servers and release evidence.
 
 Compatibility probes do not establish that the final HTTP agent satisfies a rubric
 criterion. M1 completion covers actual model, local/remote MCP, native memory,
@@ -80,13 +82,48 @@ records expanded regression tests, ignore-policy path probes, secret scans,
 standalone verification, and repository configuration limits. Historical evidence
 is preserved; later results describe the code inspected during that audit.
 
-## Proposed application
+## Local quick start
 
-The agent will help a user find course resources, read local research notes, and
+Use Python 3.13.15 and uv 0.12.18. From this directory:
+
+```sh
+uv sync --locked --dev
+```
+
+If `.env` does not exist, copy `.env.example` to `.env`, set `OPENAI_API_KEY`
+privately, and restrict the file with `chmod 600 .env`. Preserve an existing `.env`.
+The verified model is `gpt-5.6-sol`; model access and provider charges apply.
+No Node runtime, MCP credentials, Docker, or GCP project is needed for M2 launch.
+
+```sh
+uv run --frozen python main.py
+```
+
+The default bind is `127.0.0.1:8080`. In another terminal:
+
+```sh
+curl -sS http://127.0.0.1:8080/health
+curl -sS http://127.0.0.1:8080/chat \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"Remember my public project label is Orion.","session_id":"demo-a"}'
+curl -sS http://127.0.0.1:8080/chat \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"What project label did I give you?","session_id":"demo-a"}'
+```
+
+`/health` checks process readiness without calling the provider. Each valid chat
+can incur model usage. The same session ID preserves successful turns in this
+process; restart clears memory. Session IDs provide separation, not authentication.
+Keep the development service on loopback. See [the guide](planning/M2_LOCAL_SERVICE.md)
+for limits, error codes, testing, logs, and recovery.
+
+## Application scope
+
+The completed assignment will help a user find course resources, read local research notes, and
 compare them with current web information. It will also answer general questions
 without tools when a tool is unnecessary.
 
-The intended HTTP contract is:
+The implemented M2 HTTP contract is:
 
 ```text
 POST /chat
@@ -94,10 +131,11 @@ Request:  {"query": "A user question", "session_id": "a-conversation-id"}
 Response: {"response": "The final answer"}
 ```
 
-The proposed stack is FastAPI, LangGraph, an OpenAI cloud model, a compatible MCP
-client adapter, and a framework-native in-memory checkpointer. A process-level
-checkpointer maps each request's `session_id` to a LangGraph `thread_id`. Memory is
-required only while that Cloud Run instance remains alive.
+The implemented stack is FastAPI, LangGraph, an OpenAI cloud model, and a native
+`InMemorySaver` created once during application startup. Each `session_id` maps to
+a LangGraph `thread_id`. M2 has no tools: the production model answers from the
+query and successful conversation history. M3 adds the MCP client and servers.
+Final cloud memory is required only while the same instance remains alive.
 
 | Proposed MCP server | Transport | Purpose | Planned restriction |
 | --- | --- | --- | --- |
@@ -113,31 +151,29 @@ A representative multi-step task is: find a catalog entry about session memory,
 read the linked local note, search current official guidance, and compare the two.
 Production responses must come from genuine protocol discovery and invocation.
 
-## Proposed system architecture
+## Current system architecture
 
-This diagram is a design proposal, not a record of a working implementation. Update
-it after implementation and verify it against the release.
+This diagram describes the tested native M2 application. MCP and deployment are
+future stages; update the diagram again when they are implemented.
 
 ```mermaid
 flowchart LR
-    USER[User or grading client] <-->|POST /chat| API[FastAPI]
-    subgraph CLOUD[Cloud Run container]
-        API <--> GRAPH[LangGraph state graph]
-        GRAPH <--> MEMORY[Native in-memory checkpointer]
-        GRAPH <--> WRAPPER[MCP client wrapper]
-        WRAPPER <-->|stdio| FS[Filesystem MCP]
-        WRAPPER <-->|stdio| RES[Course Resources MCP]
-        FS <--> NOTES[Read-only notes]
-        RES <--> DB[Read-only SQLite catalog]
+    USER[Local client] <-->|POST /chat| API[FastAPI validation and limits]
+    subgraph PROCESS[One native Python process]
+        API <--> GRAPH[LangGraph conversation graph]
+        GRAPH <--> MEMORY[Native InMemorySaver]
+        API --> LOG[Private bounded metadata logs]
     end
-    GRAPH <--> MODEL[OpenAI model: GPT-5.6 Sol verified in M1]
-    WRAPPER <-->|Streamable HTTP| SEARCH[Tavily Search MCP]
+    GRAPH <-->|Responses API| MODEL[OpenAI GPT-5.6 Sol]
+    CONFIG[Local .env or environment] --> API
 ```
 
 ## Proposed tool invocation flow
 
-This diagram includes the return to reasoning after a tool result. No-tool answers
-and bounded error recovery are part of the intended behavior.
+This is the future M3-M4 tool loop, not implemented M2 behavior. M2 executes one
+model step with successful conversation history and stores the validated answer;
+no tool selection or tool execution is claimed. Replace this proposal with the
+verified loop before final submission.
 
 ```mermaid
 flowchart TD
@@ -183,15 +219,11 @@ flowchart LR
 
 ## Runtime setup, run, and deployment
 
-These instructions are pending implementation and verification. Do not treat the
-foundation commands as an agent launch or deployment procedure.
-
-M1 selects Python 3.13.15, Node 24.21.0, and exact dependency locks. Its guide
-contains installation and probe commands. The configured model and remote MCP
-passed bounded compatibility checks; full application behavior remains unverified.
-M2 will provide tested native local launch instructions; M3-M5 complete local
-integrations, evaluations, safety, and full HTTP acceptance without Docker. M5C
-then implements and verifies the container, including integrated image regression.
+Native M2 setup and launch are verified above and in the
+[local service guide](planning/M2_LOCAL_SERVICE.md). Deployment remains unimplemented.
+M1 locks Python 3.13.15, Node 24.21.0, and dependencies. M3-M5 complete native local
+integrations, evaluations, safety, and full HTTP acceptance. M5C then implements
+and verifies the container, including integrated image regression.
 Only after M5C passes will M6 create/select the GCP project, verify prerequisites,
 deploy the first service, and run final live acceptance. Docker and a GCP project
 are not prerequisites for M2-M5. M7 finalizes documentation and the standalone
@@ -219,9 +251,12 @@ acceptance evidence. [planning/TEST_PLAN.md](planning/TEST_PLAN.md) defines test
 real MCP traffic, semantic tool choice, multi-step reasoning, session memory,
 failure handling, safe boundaries, and a standalone submission.
 
-Foundation tests validate the scaffold and workflow. M1 adds pytest, Ruff, strict
-typing for the new probes and app package, and genuine protocol experiments.
-Production agent evaluations and Cloud Run checks remain later milestones.
+Offline tests now exercise HTTP validation and errors, native graph memory,
+concurrency and failure recovery, provider configuration, private log rotation, and
+probe cleanup, using explicitly injected test doubles. Strict typing covers the
+application, launcher, and M1/M2 probes. The separate real local HTTP report proves
+bounded model-backed recall and isolation. Production MCP behavior evaluations and
+Cloud Run checks remain later milestones.
 
 ## Cost disclosure
 
@@ -231,8 +266,11 @@ failed attempt and one successful integration run, totaling 1,126 reported input
 and 192 output tokens, plus one credential-backed Tavily search. See the
 [configured-provider evidence](planning/evidence/m1-configured-provider-verification-20260925.json). Consult the latest preflight evidence to distinguish calls
 actually made from unverified gates. No application build or deployment is claimed.
-This is not an account-wide billing statement; eventual service costs remain
-unmeasured. The keyless Tavily exploration endpoint is free and rate limited.
+M2's [local HTTP run](planning/evidence/m2-http-local-20260925.json) used six
+successful GPT-5.6 Sol requests, with 744 reported input tokens and 126 output tokens;
+no MCP calls occurred. These are observed usage counts, not an account-wide billing
+statement. No deployment charges were incurred by these local checks. The keyless
+Tavily exploration endpoint is free and rate limited.
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured
