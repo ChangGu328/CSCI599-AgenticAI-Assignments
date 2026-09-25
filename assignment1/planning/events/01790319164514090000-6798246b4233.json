@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/local-first-scanner-verification-20260925.json",
+      "sha256": "0ebeb0a23a8ce38f4834eafa970f28dbeb0f1dbb1686b9ddbc33695b1ae8f9ca"
+    }
+  ],
+  "git_commit": "404a55d09073f622678f5412422f1c458398e52b",
+  "id": "01790319164514090000-6798246b4233",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Verified the exact public-checksum exception while preserving detection of other values in the same report and the same digest in another report.",
+  "timestamp_utc": "2026-09-25T06:52:44.514115+00:00"
+}

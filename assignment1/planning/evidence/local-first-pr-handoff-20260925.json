@@ -1,0 +1,16 @@
+{
+  "branch": "docs/a1-final-cloud-stage",
+  "capture_audit": "Both owner messages, the controlling final-stage decision, the revised M1 gates, scanner false positive and narrowly scoped resolution are recorded with immutable evidence and events.",
+  "git_push_destination": "refs/heads/docs/a1-final-cloud-stage",
+  "local_validation": "66 tests and 63 subtests; integrity and reviewed English documents; exact scanner boundary tests; staged/history scans; validated export of 170 JSON files and separate export scan passed.",
+  "main_pushes": 0,
+  "merge_policy": "Review exact final head and passing CI, then merge PR 3 into M1; finalize PR 2 only after its updated exact head passes CI. Preserve merge outcomes in GitHub/CI artifacts and cite them in the next work unit, without a direct main push.",
+  "parent_pr_url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/2",
+  "pr_base": "a1/m1-compatibility",
+  "pr_url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/3",
+  "reviewed_change_revision": "c9dba1a5c2f5d7000c76a33598c116bc0c86754c",
+  "schema_version": 1,
+  "starting_revision": "404a55d09073f622678f5412422f1c458398e52b",
+  "state_at_capture": "PR created; exact final-head CI required before merge.",
+  "timestamp_utc": "2026-09-25T06:54:52.301464+00:00"
+}

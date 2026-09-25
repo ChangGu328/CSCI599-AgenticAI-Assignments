@@ -4,7 +4,7 @@ Private semester repository for four individual assignments.
 
 | Assignment | Directory | Current state |
 | --- | --- | --- |
-| Assignment 1 | [assignment1](assignment1/README.md) | M1 compatibility in progress; HTTP agent pending |
+| Assignment 1 | [assignment1](assignment1/README.md) | M1 compatibility complete; local application next; GCP deployment in final stage |
 | Assignment 2 | [assignment2](assignment2/README.md) | Requirements not received |
 | Assignment 3 | [assignment3](assignment3/README.md) | Requirements not received |
 | Assignment 4 | [assignment4](assignment4/README.md) | Requirements not received |

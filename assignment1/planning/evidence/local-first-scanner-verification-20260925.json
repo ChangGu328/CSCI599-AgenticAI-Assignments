@@ -1,0 +1,41 @@
+{
+  "cases": [
+    {
+      "case": "default-detects-original",
+      "exit_code": 1,
+      "finding_count": 1,
+      "passed": true
+    },
+    {
+      "case": "exact-digest-and-path",
+      "exit_code": 0,
+      "finding_count": 0,
+      "passed": true
+    },
+    {
+      "case": "unrelated-value-same-path",
+      "exit_code": 1,
+      "finding_count": 1,
+      "passed": true
+    },
+    {
+      "case": "same-digest-other-path",
+      "exit_code": 1,
+      "finding_count": 1,
+      "passed": true
+    },
+    {
+      "case": "export-path",
+      "exit_code": 0,
+      "finding_count": 0,
+      "passed": true
+    }
+  ],
+  "configuration_sha256": "de949e1d8ba06b37494221ac063be5f62b682d64342a10f38bd4d0369a272ea5",
+  "default_rules_retained": true,
+  "fixture_policy": "Temporary public report copies and an explicitly synthetic marker; no real keys accessed and no matched values retained.",
+  "result": "All boundary cases passed. The exception requires both the exact report path and the verified public digest.",
+  "scanner": "Gitleaks 8.30.1",
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-25T06:52:44.452913+00:00"
+}

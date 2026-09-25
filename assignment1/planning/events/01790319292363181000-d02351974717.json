@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/local-first-pr-handoff-20260925.json",
+      "sha256": "9b5e9557a6c9e9b36cd2bf42cd3d99a95bf2b33088568c6f53864ce57c423528"
+    }
+  ],
+  "git_commit": "c9dba1a5c2f5d7000c76a33598c116bc0c86754c",
+  "id": "01790319292363181000-d02351974717",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Created PR 3 for the final-stage cloud plan against its M1 dependency; preserve exact-head CI and PR merge outcomes before updating main through PR 2.",
+  "timestamp_utc": "2026-09-25T06:54:52.363210+00:00"
+}
