@@ -1,0 +1,23 @@
+{
+  "authority": "Explicit project-owner instruction",
+  "base_commit": "573d429bdf1e2361657ed491e1289c1adcfcaa14",
+  "branch": "docs/a1-branch-only-workflow",
+  "decision_path": "planning/decisions/0006-branch-and-merge-workflow.md",
+  "decision_snapshot": "# ADR 0006: New Branches and Pull-Request-Only Main Updates\n\n- Captured at (UTC): 2026-09-25T03:12:36.765464+00:00\n- Status: accepted by explicit owner instruction.\n- Relevant milestone: M0 maintenance; applies to every new stage and requirement.\n- Source: [owner request](../prompts/2026-09-25T030953Z-branch-only-development.md).\n- Policy branch: `docs/a1-branch-only-workflow`.\n- Starting commit: `573d429bdf1e2361657ed491e1289c1adcfcaa14`.\n\n## Decision\n\nCreate a fresh named branch for each new milestone or distinct requirement before\nediting project files. Continue work within that scope on its branch, including\ncode, tests, configuration, documentation, and prompt/decision/evidence records.\nNever commit development work on main or push any ref to remote main. Only a\nreviewed GitHub pull-request merge after applicable checks may update remote main.\nRefresh local main by fetch and fast-forward; never push a locally produced merge.\n\nThis policy applies immediately to the current documentation change. It supersedes\nprevious unrestricted push guidance for future work. Earlier direct-main commits\nand immutable audit records describe historical actions and are preserved.\n\n## Alternatives and consequences\n\nDirect pushes, implicit push destinations, and local merge-then-push workflows\nviolate the owner's requirement. Use explicitly named branch pushes and record\nbranch/base, PR, and verification references. Keep the merge outcome in GitHub PR\nmetadata and CI artifacts; link it in the next work unit's evidence when needed.\nFurther documentation edits after merge need a new branch and PR as well.\n\nPreviously observed limits on private-repository branch protection do not grant\nan exception. This change establishes instructions and a PR workflow; it does not\nclaim to install server-side enforcement or local push hooks. Standalone assignment\nverification continues without a repository checkout or semester-root dependency.\n",
+  "instruction_sha256": {
+    "AGENTS.md": "dcc0910757d7f8cd80ceaf25c958155ac3f9ed9f45bf61f8ecae325a323250ba",
+    "assignment1/AGENTS.md": "59162fff20feddf3e8105ab6145423f0d84ec0e00844bcfe894637f00af1ccae",
+    "assignment1/planning/REPOSITORY_SAFETY.md": "79dbfbe8d1f261a4964129563f7a93d08fba001346060955c3adcf5261d1cff5"
+  },
+  "limitations": [
+    "Documentation and workflow policy, not newly installed server-side protection or local hooks.",
+    "No application implementation or deployment performed.",
+    "PR URL and checked commit will be recorded separately after branch publication."
+  ],
+  "milestone": "M0 maintenance",
+  "policy": "New branch for each stage or distinct requirement; all development on branches; remote main updates only by GitHub PR merge; never Git-push any ref to remote main.",
+  "prompt_path": "planning/prompts/2026-09-25T030953Z-branch-only-development.md",
+  "schema_version": 1,
+  "status": "accepted",
+  "timestamp_utc": "2026-09-25T03:12:36.765894+00:00"
+}

@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/branch-and-merge-policy.json",
+      "sha256": "334ec55f2e71fae9a956d51a72beced77f28e56b4eef6bc016e001b6bfdc8ffc"
+    },
+    {
+      "path": "planning/prompts/2026-09-25T030953Z-branch-only-development.md",
+      "sha256": "2f57794b32e5de1eb169186173d03e90264b9c3baf9d17864261f00c4a2f249e"
+    }
+  ],
+  "git_commit": "573d429bdf1e2361657ed491e1289c1adcfcaa14",
+  "id": "01790305996230221000-960741953f6c",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "User-confirmed ADR 0006: use a fresh branch for every stage or distinct requirement; update main only by reviewed GitHub PR merge and never Git-push to main.",
+  "timestamp_utc": "2026-09-25T03:13:16.230238+00:00"
+}

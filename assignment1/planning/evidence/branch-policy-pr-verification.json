@@ -1,0 +1,47 @@
+{
+  "base_commit": "573d429bdf1e2361657ed491e1289c1adcfcaa14",
+  "branch": "docs/a1-branch-only-workflow",
+  "git_publish_destination": "refs/heads/docs/a1-branch-only-workflow",
+  "limitations": [
+    "The recorded CI results apply to the named pre-evidence head, not to a later untested commit.",
+    "No server-side branch protection or local hook was installed."
+  ],
+  "main_push_performed": false,
+  "merge_status_at_capture": "not yet merged",
+  "next_step": "Check the later evidence-only head again, then use GitHub PR merge with a matching head SHA. Preserve merge outcome in PR metadata and CI artifacts.",
+  "policy_evidence": "planning/evidence/branch-and-merge-policy.json",
+  "prompt_path": "planning/prompts/2026-09-25T030953Z-branch-only-development.md",
+  "pull_request": {
+    "baseRefName": "main",
+    "headRefName": "docs/a1-branch-only-workflow",
+    "headRefOid": "fc17bf7d0bead52478fb601990822db2a94da475",
+    "number": 1,
+    "state": "OPEN",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-09-25T03:14:23Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/actions/runs/36089527086/job/107928703928",
+        "name": "foundation",
+        "startedAt": "2026-09-25T03:14:10Z",
+        "status": "COMPLETED",
+        "workflowName": "Assignment 1 foundation"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-09-25T03:14:22Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/actions/runs/36089524533/job/107928694973",
+        "name": "foundation",
+        "startedAt": "2026-09-25T03:14:07Z",
+        "status": "COMPLETED",
+        "workflowName": "Assignment 1 foundation"
+      }
+    ],
+    "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/1"
+  },
+  "review": "Independent policy review passed; no direct-main push exception, standalone dependency, or recursive post-merge evidence requirement.",
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-25T03:15:23.662576+00:00"
+}
