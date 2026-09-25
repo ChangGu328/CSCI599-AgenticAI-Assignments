@@ -211,8 +211,8 @@ a command argument or summary.
   (`uv sync --locked --dev`) and the pinned Node/npm runtime (`npm ci --ignore-scripts`).
   Run `uv run --frozen pytest -q`, `uv run --frozen ruff check .`,
   `uv run --frozen ruff format --check .`, and `uv run --frozen mypy`.
-  Strict typing currently covers the new M1 probes and `app`; the older foundation
-  workflow and its tests are not claimed as fully typed. Online probes require
+  Strict typing covers `app`, `main.py`, and the M1/M2 verification probes; the
+  older foundation workflow and its tests are not claimed as fully typed. Online probes require
   explicit invocation and use bounded calls; never put provider keys into CI.
 - Keep HTTP validation, graph orchestration, MCP access, settings, and telemetry
   separated. Prefer clear names, small modules, typed boundaries, and explicit

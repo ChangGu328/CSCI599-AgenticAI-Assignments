@@ -1,1 +1,1 @@
-"""Assignment-local application package. Runtime implementation is pending."""
+"""Assignment-local HTTP agent, native memory, configuration, and safe telemetry."""

@@ -1,0 +1,205 @@
+"""Offline configuration and provider-boundary checks; all credentials are synthetic."""
+
+from pathlib import Path
+from unittest.mock import AsyncMock, patch
+
+import httpx
+import pytest
+from langchain_core.messages import AIMessage, HumanMessage
+from openai import APIConnectionError, APITimeoutError, AuthenticationError, RateLimitError
+from pydantic import SecretStr
+
+from app.errors import ServiceError
+from app.provider import ENDPOINT, OpenAIChatModel
+from app.settings import ConfigurationError, Settings, load_settings
+from app.telemetry import Telemetry
+
+
+def test_named_settings_no_expansion_and_environment_priority(tmp_path: Path) -> None:
+    (tmp_path / ".env").write_text(
+        "OPENAI_API_KEY=synthetic-${UNEXPANDED}\nOPENAI_MODEL=gpt-5.6-sol\nPORT=9090\nUNKNOWN=ignored\n"
+    )
+    settings = load_settings(tmp_path, {"PORT": "9091", "UNKNOWN": "other"})
+    assert settings.openai_key.get_secret_value() == "synthetic-${UNEXPANDED}"
+    assert "synthetic" not in repr(settings)
+    assert settings.port == 9091
+    assert settings.model == "gpt-5.6-sol"
+    assert settings.host == "127.0.0.1"
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {},
+        {"OPENAI_API_KEY": ""},
+        {"OPENAI_API_KEY": "synthetic\nprivate"},
+        {"OPENAI_API_KEY": "synthetic", "PORT": "0"},
+        {"OPENAI_API_KEY": "synthetic", "OPENAI_MODEL": "https://private.example"},
+        {"OPENAI_API_KEY": "synthetic", "A1_MAX_TURNS": "10000000"},
+        {"OPENAI_API_KEY": "synthetic", "HOST": "example.invalid"},
+        {"OPENAI_API_KEY": "synthetic", "A1_REQUEST_TIMEOUT_SECONDS": "1"},
+    ],
+)
+def test_invalid_settings_fail_without_value_disclosure(
+    tmp_path: Path, overrides: dict[str, str]
+) -> None:
+    with pytest.raises(ConfigurationError) as failure:
+        load_settings(tmp_path, overrides)
+    assert "synthetic" not in str(failure.value)
+    assert "private.example" not in str(failure.value)
+
+
+def test_symbolic_settings_and_logs_rejected(tmp_path: Path) -> None:
+    target = tmp_path / "target"
+    target.write_text("OPENAI_API_KEY=synthetic")
+    (tmp_path / ".env").symlink_to(target)
+    with pytest.raises(ConfigurationError):
+        load_settings(tmp_path, {})
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    (logs / "events.jsonl").symlink_to(target)
+    with pytest.raises(ValueError):
+        Telemetry("instance", "gpt-5.6-sol", logs)
+    assert target.read_text() == "OPENAI_API_KEY=synthetic"
+
+
+@pytest.mark.asyncio
+async def test_provider_explicit_settings_and_client_cleanup() -> None:
+    response = AIMessage(content="A safe answer", response_metadata={"status": "completed"})
+    fake = AsyncMock()
+    fake.ainvoke.return_value = response
+    with patch("app.provider.ChatOpenAI", return_value=fake) as factory:
+        provider = await OpenAIChatModel.create(Settings(openai_key=SecretStr("synthetic")))
+        kwargs = factory.call_args.kwargs
+        assert kwargs["base_url"] == ENDPOINT
+        assert kwargs["use_responses_api"] is True
+        assert kwargs["store"] is False
+        assert kwargs["use_previous_response_id"] is False
+        assert kwargs["max_retries"] == 0
+        assert kwargs["reasoning_effort"] == "none"
+        assert kwargs["cache"] is False
+        assert await provider.complete([HumanMessage(content="test")]) is response
+        assert not kwargs["http_async_client"].is_closed
+        assert not kwargs["http_client"].is_closed
+        await provider.aclose()
+        assert kwargs["http_async_client"].is_closed
+        assert kwargs["http_client"].is_closed
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "kind,expected",
+    [
+        (APITimeoutError, 504),
+        (APIConnectionError, 503),
+        (AuthenticationError, 503),
+        (RateLimitError, 503),
+    ],
+)
+async def test_provider_error_categories_hide_raw_details(
+    kind: type[Exception], expected: int
+) -> None:
+    request = httpx.Request("POST", "https://example.invalid")
+    if kind in (APITimeoutError, APIConnectionError):
+        error = kind(request=request)
+    else:
+        error = kind(
+            "SYNTHETIC_PRIVATE_RESPONSE",
+            response=httpx.Response(401, request=request),
+            body={"private": "value"},
+        )
+    fake = AsyncMock()
+    fake.ainvoke.side_effect = error
+    with patch("app.provider.ChatOpenAI", return_value=fake):
+        provider = await OpenAIChatModel.create(Settings(openai_key=SecretStr("synthetic")))
+        try:
+            with pytest.raises(ServiceError) as caught:
+                await provider.complete([HumanMessage(content="test")])
+            assert caught.value.status_code == expected
+            assert "SYNTHETIC_PRIVATE_RESPONSE" not in str(caught.value)
+        finally:
+            await provider.aclose()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "metadata",
+    [
+        {"status": "incomplete"},
+        {"status": "completed", "incomplete_details": {"reason": "max_output_tokens"}},
+    ],
+)
+async def test_incomplete_provider_response_is_not_success(metadata: dict[str, object]) -> None:
+    fake = AsyncMock()
+    fake.ainvoke.return_value = AIMessage(content="Partial answer", response_metadata=metadata)
+    with patch("app.provider.ChatOpenAI", return_value=fake):
+        provider = await OpenAIChatModel.create(Settings(openai_key=SecretStr("synthetic")))
+        try:
+            with pytest.raises(ServiceError) as error:
+                await provider.complete([HumanMessage(content="test")])
+            assert error.value.code == "incomplete_model_response"
+        finally:
+            await provider.aclose()
+
+
+def test_rotated_metadata_logs_remain_private(tmp_path: Path) -> None:
+    from app.telemetry import PrivateRotatingHandler
+
+    handler = PrivateRotatingHandler(tmp_path / "events.jsonl", maxBytes=64, backupCount=2)
+    try:
+        handler.doRollover()
+        assert (tmp_path / "events.jsonl").stat().st_mode & 0o777 == 0o600
+        assert (tmp_path / "events.jsonl.1").stat().st_mode & 0o777 == 0o600
+    finally:
+        handler.close()
+
+
+def test_model_identifier_bound_and_filesystem_error_sanitization(tmp_path: Path) -> None:
+    with pytest.raises(ConfigurationError):
+        load_settings(tmp_path, {"OPENAI_API_KEY": "synthetic", "OPENAI_MODEL": "o1" + "0" * 1000})
+    with patch.object(Path, "is_symlink", side_effect=OSError("SYNTHETIC_PRIVATE_PATH")):
+        with pytest.raises(ConfigurationError) as error:
+            load_settings(tmp_path, {})
+        assert "SYNTHETIC_PRIVATE_PATH" not in str(error.value)
+
+
+@pytest.mark.asyncio
+async def test_provider_initialization_failure_closes_both_clients() -> None:
+    sync_client = httpx.Client(trust_env=False)
+    async_client = httpx.AsyncClient(trust_env=False)
+    try:
+        with (
+            patch("app.provider.httpx.Client", return_value=sync_client),
+            patch("app.provider.httpx.AsyncClient", return_value=async_client),
+            patch(
+                "app.provider.ChatOpenAI",
+                side_effect=ValueError("Synthetic initialization failure"),
+            ),
+        ):
+            with pytest.raises(ValueError, match="Synthetic initialization failure"):
+                await OpenAIChatModel.create(Settings(openai_key=SecretStr("synthetic")))
+        assert sync_client.is_closed
+        assert async_client.is_closed
+    finally:
+        await async_client.aclose()
+        sync_client.close()
+
+
+@pytest.mark.asyncio
+async def test_second_client_initialization_failure_closes_first_client() -> None:
+    sync_client = httpx.Client(trust_env=False)
+    try:
+        with (
+            patch("app.provider.httpx.Client", return_value=sync_client),
+            patch(
+                "app.provider.httpx.AsyncClient",
+                side_effect=RuntimeError("Synthetic client failure"),
+            ),
+            patch("app.provider.ChatOpenAI") as model_factory,
+        ):
+            with pytest.raises(RuntimeError, match="Synthetic client failure"):
+                await OpenAIChatModel.create(Settings(openai_key=SecretStr("synthetic")))
+        assert sync_client.is_closed
+        model_factory.assert_not_called()
+    finally:
+        sync_client.close()

@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-25T22:41:32.531229+00:00",
+  "milestone": "M2",
+  "status": "complete",
+  "branch": "a1/m2-local-http-memory",
+  "starting_revision": "2c3f0676c7ce047eb7ce7aac0e29628fccfc4d60",
+  "requirements": [
+    "API-01",
+    "MEM-01",
+    "MEM-02",
+    "MEM-03",
+    "MEM-04",
+    "QUALITY-01",
+    "OWNER-02",
+    "OWNER-03",
+    "OWNER-05",
+    "OWNER-06",
+    "OWNER-07",
+    "OWNER-08",
+    "OWNER-09",
+    "OWNER-10",
+    "OWNER-11"
+  ],
+  "scope": "Native local HTTP contract, controlled errors, native framework session memory and isolation, and standalone launch documentation. This milestone does not complete the full assignment rubric.",
+  "prompt": "planning/prompts/2026-09-25T221106Z-start-m2.md",
+  "decision": "planning/evidence/m2-architecture-decision-20260925.json",
+  "implementation": [
+    "FastAPI lifespan creates one compiled LangGraph and native InMemorySaver per process; session_id maps to thread_id.",
+    "OpenAI Responses adapter has a fixed official endpoint, disabled remote tracing/application-state storage, no SDK retry, bounded output/time, and owned HTTP clients.",
+    "Successful history includes only validated human/assistant pairs. Failed calls do not enter subsequent successful history; native checkpoints may still retain pending failed queries in RAM.",
+    "Strict JSON validation, pre-body admission, session locks, finite session/turn/attempt counts, safe error messages, loopback default, and private rotating metadata logs.",
+    "Assignment-only launch guide, sample environment, traceability matrix, test plan, and factual process-log notes updated in English."
+  ],
+  "verification": {
+    "local_offline": {
+      "passed": 147,
+      "subtests_passed": 71,
+      "failed": 0,
+      "command_label": "m2-final-offline-tests"
+    },
+    "quality": {
+      "ruff_lint": "passed",
+      "ruff_format": "57 files already formatted",
+      "strict_mypy": "11 source files passed",
+      "uv_lock_check": "137 locked packages; passed",
+      "foundation_ledger_ascii": "passed",
+      "local_markdown_links": "passed",
+      "git_diff_check": "passed"
+    },
+    "real_http": {
+      "report": "planning/evidence/m2-http-local-20260925.json",
+      "status": "passed",
+      "model_requests": 6,
+      "model": "gpt-5.6-sol",
+      "input_tokens": 744,
+      "output_tokens": 126,
+      "mcp_calls": 0,
+      "validation_cases": 7,
+      "same_session_recall": true,
+      "interleaved_isolation": true,
+      "fresh_session_isolation": true,
+      "general_answer": true,
+      "process_cleanup": true
+    },
+    "standalone": {
+      "report": "planning/evidence/m2-standalone-20260925.json",
+      "passed": 146,
+      "subtests_passed": 71,
+      "skipped": 1,
+      "skip_reason": "Semester-root ignore-policy mirror check is inapplicable without the parent directory.",
+      "fresh_lock_install": true,
+      "parent_files_required": false,
+      "git_metadata_required": false,
+      "real_credentials_copied": false,
+      "actual_launcher_health_validation_and_shutdown": true,
+      "provider_requests": 0
+    },
+    "privacy_and_scanning": {
+      "tracked_ignore_violations": 0,
+      "prospective_tree": "passed",
+      "git_history": "14 commits passed before M2 commit",
+      "validated_export": "223 JSON files passed before completion record",
+      "scanner": "Gitleaks 8.30.1 with default rules and narrowly reviewed public checksum exceptions",
+      "review": "planning/evidence/m2-scanner-review-20260925.json"
+    }
+  },
+  "failures_and_fixes": [
+    "Integration formatting and a telemetry TextIO typing mismatch were fixed before final checks.",
+    "Review added HTTP admission before body intake, model-name length bound, and sanitized configuration filesystem failures.",
+    "After the live run, review found partial provider initialization could leave clients unclosed. AsyncExitStack factory now closes allocated clients on failure; targeted tests and current actual SDK startup/shutdown pass.",
+    "First standalone verifier wrongly required zero exit after Uvicorn graceful SIGTERM. Preserved failed-verifier report and command outcome; source confirms signal re-raising, and corrected verification passed with shutdown-complete marker and expected signal exit.",
+    "Precommit scan flagged 41 public source-checksum occurrences. Independent review confirmed all were api.py/test_api.py source_sha256 entries. Six precise digests plus field and path constraints were allowlisted; positive/negative synthetic controls and subsequent scans passed."
+  ],
+  "live_code_delta": {
+    "files": [
+      "app/provider.py",
+      "app/api.py"
+    ],
+    "change": "Only startup ownership/partial-initialization cleanup changed after the live report. Request options and inference behavior are unchanged.",
+    "evidence": "The original live source hashes remain immutable; final source identities appear below and in current standalone evidence. Offline integration and actual synthetic-credential startup/shutdown revalidate the lifecycle change without repeating paid inference."
+  },
+  "source_files": [
+    {
+      "path": ".gitleaks.toml",
+      "sha256": "d941069818a48490fed04d288c9004c2897e8067ca26e4957ea7de2137494ac8"
+    },
+    {
+      "path": "app/__init__.py",
+      "sha256": "749a610eac8710796a7fd0c07d84f0b7267930b5b3c9b5b36da94fb1d32b1cf8"
+    },
+    {
+      "path": "app/agent.py",
+      "sha256": "d7f183c82fc33df2f18c2466ff84c4c24666bbe286b7133bf47a6c74f5df4549"
+    },
+    {
+      "path": "app/api.py",
+      "sha256": "dd72ab10bff9717b38c003886c43390f729d90d19d65a0380acae5598c0a7619"
+    },
+    {
+      "path": "app/errors.py",
+      "sha256": "0660b8471f731eeb812cd1d26a690ec11ef89346137035990fe664e88fe7f285"
+    },
+    {
+      "path": "app/provider.py",
+      "sha256": "7cc761b6be4c75c5dd520b582a2455932379b663f8e43f893f2351bb0e935d2b"
+    },
+    {
+      "path": "app/settings.py",
+      "sha256": "402d972d4ec6c9538b54c098c5664bab1733161e453cc1772c0bed90a20b76ae"
+    },
+    {
+      "path": "app/telemetry.py",
+      "sha256": "f3fc6b16b4679ff8aaeebf2edef100548edd941e82561e93007215af989e8a4c"
+    },
+    {
+      "path": "main.py",
+      "sha256": "f4125617e06d9cada907300a6176018c6f482c136445374c7a5ea5b441925add"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "6216452b0121c87f21a273318f272a0c877db32a1352453470f9a07b06287d89"
+    },
+    {
+      "path": "scripts/verify_m2.py",
+      "sha256": "0b78a625d3155bb47f78b6ef30177290aeb92938f409794f974e81bd1e0650c1"
+    },
+    {
+      "path": "tests/test_agent.py",
+      "sha256": "a86d6293ecb6602a3bb1785b7218d1c552d9d7592d9d8d08f23ace72ad8d34bc"
+    },
+    {
+      "path": "tests/test_api.py",
+      "sha256": "f610569e17f3ba6d9d86d4f505ae3c2aff68486928d15d87ba669205e130599e"
+    },
+    {
+      "path": "tests/test_compatibility.py",
+      "sha256": "e1cd7d184f8088116306d8b5f2c107307741f74886210879318af4b55736ec9f"
+    },
+    {
+      "path": "tests/test_ignore_policy.py",
+      "sha256": "2431dacde7b7f8be7c1cf3c8fd2d497daa2c389035cdfddd9130a0355247a155"
+    },
+    {
+      "path": "tests/test_preflight.py",
+      "sha256": "c460d3f83d00933c25eabd0d26ce11039056b56809773c17965e5dd045dcdf31"
+    },
+    {
+      "path": "tests/test_settings_provider.py",
+      "sha256": "8d9ad2617c9f51ff03a60828ae56c369b1a80e86464c4cfac8c0ee354287200b"
+    },
+    {
+      "path": "tests/test_verify_m2.py",
+      "sha256": "60d9c755342f22665cd2ff01bc7350eac7bffc8c86ccda8cffccebd040b356cd"
+    },
+    {
+      "path": "tests/test_workflow.py",
+      "sha256": "69444b7e4cf75b8a16abde1f766fa5df1fe01f4ad2321853e7fe25210dab41a6"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "78d85c9cc022c121680516460412f06670ff3c6bb74a4ece16e9a9b56ff37503"
+    }
+  ],
+  "review": {
+    "delegation": "Separate scoped agents implemented graph/memory and the bounded HTTP probe. Primary agent integrated HTTP/provider/settings/telemetry. Independent code, documentation, and scanner review findings were handled.",
+    "external_sources": [
+      "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+      "https://developers.openai.com/api/docs/guides/migrate-to-responses",
+      "https://docs.langchain.com/oss/python/langgraph/add-memory",
+      "https://fastapi.tiangolo.com/advanced/events/"
+    ],
+    "attribution": "Original M2 implementation uses documented SDK interfaces; no copied or substantially adapted source excerpt introduced."
+  },
+  "limitations": [
+    "No production MCP tools or semantic tool-selection evaluation in M2. No-tool answers are a preliminary baseline until tools exist.",
+    "No cloud memory, authentication, durable storage, container or GCP verification. No Docker/GCP operation performed.",
+    "Memory counts bound work but are not a measured memory-byte budget. M5 reviews complete application safety after MCP integration.",
+    "Caller-selected session labels are not identity authentication. Keep local service on loopback.",
+    "Token totals are observed usage for this run, not a provider invoice or account-wide bill.",
+    "Final owner-written narrative/reflection and final submission diagrams, deployment evidence, cost disclosure, and ZIP remain pending.",
+    "Exact PR head CI and reviewed GitHub PR merge remain the integration gate. Only the named feature branch may be pushed; main is never Git-pushed."
+  ]
+}

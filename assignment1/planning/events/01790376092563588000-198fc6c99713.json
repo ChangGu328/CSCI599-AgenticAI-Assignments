@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-completion-20260925.json",
+      "sha256": "f461820fd90c2ea3d06ab65118938d64d0ed6781f0f2923143c53fed2d47ea89"
+    }
+  ],
+  "git_commit": "2c3f0676c7ce047eb7ce7aac0e29628fccfc4d60",
+  "id": "01790376092563588000-198fc6c99713",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Implement M2 native local HTTP, framework memory, bounded provider errors, metadata logging, and independent acceptance tooling; preserve review fixes and scope limits.",
+  "timestamp_utc": "2026-09-25T22:41:32.563611+00:00"
+}

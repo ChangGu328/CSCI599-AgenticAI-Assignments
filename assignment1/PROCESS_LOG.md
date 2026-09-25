@@ -8,13 +8,14 @@ test, deployment, or learning outcome as completed.
 ## 1. AI Tools Used
 
 - OpenAI Codex: used for assignment planning, repository scaffolding, and delegated
-  M1 dependency research, compatibility probes, independent review, and verification.
+  M1 dependency research and probes, and M2 graph/HTTP implementation, delegated
+  verification tooling, independent review, and documentation.
   Exact development model version has not been independently recorded in this log.
   Add a version only if it is available from the actual session record.
 - Other AI tools: none recorded yet. Add every additional tool actually used.
 
-The OpenAI runtime model proposed for the future agent is not yet an implemented
-service dependency and must not be confused with development assistance.
+GPT-5.6 Sol is the configured M2 runtime model, verified through six local HTTP
+requests. Runtime model usage is separate from Codex development assistance.
 
 ## 2. Development Narrative
 
@@ -30,7 +31,8 @@ Factual starting point on 2026-09-24:
   GitHub repository for all four semester assignments.
 - The owner requested a self-contained Assignment 1 directory, English-only
   deliverables, an assignment-local `AGENTS.md`, and automatic workflow evidence.
-- The initial work established that foundation. HTTP runtime implementation is pending.
+- The initial work established the foundation; subsequent M2 work implemented the
+  native HTTP runtime. The evidence below preserves that chronology.
 
 Material prompt record:
 [English translation of the bootstrap request](planning/prompts/2026-09-24-bootstrap.md).
@@ -113,6 +115,31 @@ acceptance, then separate M5C implements and verifies the image before GCP M6.
 Previous prompts, ADRs, and evidence remain unchanged. This update changes the plan,
 not the runtime; M1 remains complete and the implementation stages remain pending.
 See [the decision](planning/decisions/0009-container-after-local-development.md).
+
+M2 factual progress (2026-09-25 UTC): the owner requested starting M2. The agent
+captured the English prompt and ADR 0010 before implementation. Scoped agents
+implemented the native graph and an explicit local HTTP probe; the primary agent
+implemented HTTP, settings, provider, telemetry, and documentation. Review found
+that HTTP capacity admission needed to happen before body consumption, model names
+needed a length bound, and configuration filesystem errors needed safe messages.
+These were corrected and covered by tests. Formatting and strict typing failures
+during integration were corrected before acceptance; these were development
+failures, not failed provider calls. The real production launcher passed a bounded
+six-call HTTP experiment using two interleaved remembered markers, a fresh session,
+and a general question. It reported 744 input and 126 output tokens. See the
+[HTTP evidence](planning/evidence/m2-http-local-20260925.json) and
+[local guide](planning/M2_LOCAL_SERVICE.md). This is local no-tool service evidence;
+production MCP, full safety acceptance, containerization, and cloud remain later
+stages. Original M2 code uses documented SDK interfaces; no external source excerpt
+was copied or substantially adapted. A later lifecycle review added cleanup for partial provider initialization; the
+same inference options were retained. Final checks passed 147 offline tests and
+71 subtests. The independent directory passed 146 tests, 71 subtests, and native
+startup/shutdown; only a parent-repository mirror test was skipped. Its first
+verifier incorrectly required exit code zero after Uvicorn gracefully re-raised
+SIGTERM; the failed attempt was preserved and the verifier was corrected. See
+[standalone evidence](planning/evidence/m2-standalone-20260925.json).
+These facts support the owner's final account
+and do not replace the required personal narrative.
 
 ## 4. What I Learned
 

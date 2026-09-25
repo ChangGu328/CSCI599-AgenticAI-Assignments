@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-25T22:35:42.209484+00:00",
+  "milestone": "M2",
+  "status": "passed",
+  "branch": "a1/m2-local-http-memory",
+  "checks": [
+    {
+      "name": "locked_fresh_install",
+      "passed": true
+    },
+    {
+      "name": "full_offline_tests",
+      "passed": true,
+      "summary": "146 passed, 1 skipped, 71 subtests passed in 5.44s"
+    },
+    {
+      "name": "lint",
+      "passed": true
+    },
+    {
+      "name": "format",
+      "passed": true
+    },
+    {
+      "name": "strict_types",
+      "passed": true,
+      "summary": "Success: no issues found in 11 source files"
+    },
+    {
+      "name": "foundation_ledger",
+      "passed": true
+    },
+    {
+      "name": "production_startup_health_validation_after_cleanup_fix",
+      "passed": true,
+      "provider_requests": 0,
+      "credential": "synthetic nonfunctional placeholder",
+      "instance_id": "fac5bf5f-d0e1-488f-a3a5-6b76f4047636"
+    },
+    {
+      "name": "production_graceful_shutdown",
+      "passed": true,
+      "exit_code": -15,
+      "graceful_shutdown_marker": true,
+      "signal_semantics": "Pinned Uvicorn re-raises SIGTERM after successful graceful shutdown."
+    }
+  ],
+  "source_files": [
+    {
+      "path": "app/__init__.py",
+      "sha256": "749a610eac8710796a7fd0c07d84f0b7267930b5b3c9b5b36da94fb1d32b1cf8"
+    },
+    {
+      "path": "app/agent.py",
+      "sha256": "d7f183c82fc33df2f18c2466ff84c4c24666bbe286b7133bf47a6c74f5df4549"
+    },
+    {
+      "path": "app/api.py",
+      "sha256": "dd72ab10bff9717b38c003886c43390f729d90d19d65a0380acae5598c0a7619"
+    },
+    {
+      "path": "app/errors.py",
+      "sha256": "0660b8471f731eeb812cd1d26a690ec11ef89346137035990fe664e88fe7f285"
+    },
+    {
+      "path": "app/provider.py",
+      "sha256": "7cc761b6be4c75c5dd520b582a2455932379b663f8e43f893f2351bb0e935d2b"
+    },
+    {
+      "path": "app/settings.py",
+      "sha256": "402d972d4ec6c9538b54c098c5664bab1733161e453cc1772c0bed90a20b76ae"
+    },
+    {
+      "path": "app/telemetry.py",
+      "sha256": "f3fc6b16b4679ff8aaeebf2edef100548edd941e82561e93007215af989e8a4c"
+    },
+    {
+      "path": "main.py",
+      "sha256": "f4125617e06d9cada907300a6176018c6f482c136445374c7a5ea5b441925add"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "6216452b0121c87f21a273318f272a0c877db32a1352453470f9a07b06287d89"
+    },
+    {
+      "path": "scripts/verify_m2.py",
+      "sha256": "0b78a625d3155bb47f78b6ef30177290aeb92938f409794f974e81bd1e0650c1"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "78d85c9cc022c121680516460412f06670ff3c6bb74a4ece16e9a9b56ff37503"
+    }
+  ],
+  "scope": "Independent assignment-only temporary copy with fresh locked Python environment, no original .env, no copied dependencies, no Git metadata, no semester parent files. Temporary copy removed afterward.",
+  "limitations": [
+    "No actual provider inference was performed in the standalone copy. The separate six-call real HTTP report remains the model-backed evidence.",
+    "The later async provider initialization patch preserves request configuration and inference behavior and adds construction-failure cleanup. Its actual SDK startup and graceful shutdown passed here with a synthetic credential.",
+    "No Node/MCP invocation, Docker, or GCP operation in this M2 reproduction. CI separately repeats existing offline M1 MCP verification."
+  ]
+}
