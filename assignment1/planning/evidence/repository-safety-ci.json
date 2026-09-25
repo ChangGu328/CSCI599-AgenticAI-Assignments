@@ -1,0 +1,39 @@
+{
+  "artifact": {
+    "digest": "sha256:a0611e9a08bc2bb3671e8457b2540c50d10ecf211d71a9e62bbd61268cccdbf5",
+    "expired_at_inspection": false,
+    "expires_at": "2026-12-24T02:36:53Z",
+    "id": 10843853432,
+    "name": "assignment1-foundation-evidence",
+    "size_in_bytes": 29801
+  },
+  "conclusion": "success",
+  "head_commit": "f0f566efa01687846590d7c2cc7e3e85aa97fed4",
+  "limitations": [
+    "Evidence describes the named commit; future revisions require their own verification.",
+    "CI success does not establish runtime correctness, rubric completion, or absence of every possible secret.",
+    "Artifact metadata was inspected through GitHub API; the archive was not downloaded for separate inspection."
+  ],
+  "local_post_commit_history_scan": {
+    "commits": 3,
+    "findings": 0,
+    "scanner": "Gitleaks 8.30.1"
+  },
+  "run_id": 36086988267,
+  "schema_version": 1,
+  "scope": "Remote verification of the repository safety audit commit; no deployment.",
+  "status": "completed",
+  "timestamp_utc": "2026-09-25T02:38:08.433475+00:00",
+  "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/actions/runs/36086988267",
+  "verified_steps": [
+    "Checksum-pinned Gitleaks installation",
+    "Repository history scan",
+    "Tracked ignored-file rejection",
+    "Assignment-local foundation check",
+    "Foundation tooling tests",
+    "Standalone copy without root files or Git metadata",
+    "Validated English JSON export",
+    "Exported-evidence secret scan",
+    "Validated evidence artifact upload"
+  ]
+}

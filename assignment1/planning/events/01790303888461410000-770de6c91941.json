@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/repository-safety-ci.json",
+      "sha256": "0828c636e526bdda4b133b727a5f80853af4b48fd7f48b102186c828bb3004af"
+    }
+  ],
+  "git_commit": "f0f566efa01687846590d7c2cc7e3e85aa97fed4",
+  "id": "01790303888461410000-770de6c91941",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "GitHub Actions run 36086988267 passed for the repository safety audit commit, including full history scanning, standalone checks, and validated evidence export and upload.",
+  "timestamp_utc": "2026-09-25T02:38:08.461422+00:00"
+}
