@@ -1,0 +1,15 @@
+{
+  "details": {
+    "capture_policy": "Arguments, environment, stdout, and stderr are not persisted.",
+    "executable": "ruff",
+    "label": "staged-ruff-check",
+    "run_id": "92fbae1b61b7433bbf468500ccc2285e"
+  },
+  "evidence": [],
+  "git_commit": null,
+  "id": "01790295787022607000-5136ebfa4dc9",
+  "kind": "command_started",
+  "schema_version": 1,
+  "summary": "Started command: staged-ruff-check.",
+  "timestamp_utc": "2026-09-25T00:23:07.022612+00:00"
+}

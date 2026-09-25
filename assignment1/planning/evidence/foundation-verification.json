@@ -1,0 +1,135 @@
+{
+  "checks": [
+    {
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "name": "assignment-local-foundation-check",
+      "passed": true
+    },
+    {
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "name": "assignment-local-foundation-tests",
+      "passed": true,
+      "test_count": 18
+    },
+    {
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "name": "ruff-0.16.9-static-check",
+      "passed": true
+    },
+    {
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "name": "ruff-0.16.9-format-check",
+      "passed": true
+    },
+    {
+      "exit_code": 2,
+      "expected_exit_code": 2,
+      "name": "unimplemented-runtime-exits-explicitly",
+      "passed": true
+    },
+    {
+      "exit_code": 2,
+      "expected_exit_code": 2,
+      "name": "unimplemented-deploy-exits-explicitly",
+      "passed": true
+    },
+    {
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "name": "deployment-shell-syntax",
+      "passed": true
+    },
+    {
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "name": "standalone-foundation-check",
+      "passed": true
+    },
+    {
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "name": "standalone-foundation-tests",
+      "passed": true,
+      "test_count": 18
+    },
+    {
+      "name": "assignment-local-markdown-links",
+      "passed": true
+    },
+    {
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "name": "isolated-git-initialization",
+      "passed": true
+    },
+    {
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "name": "isolated-ignore-.env",
+      "passed": true
+    },
+    {
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "name": "isolated-ignore-.env.local",
+      "passed": true
+    },
+    {
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "name": "isolated-ignore-.venv/example",
+      "passed": true
+    },
+    {
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "name": "isolated-ignore-node_modules/example",
+      "passed": true
+    },
+    {
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "name": "isolated-ignore-private.key",
+      "passed": true
+    },
+    {
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "name": "isolated-ignore-credentials.json",
+      "passed": true
+    },
+    {
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "name": "isolated-ignore-.artifacts/example",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "The ASCII guard is not proof of natural language. English prose was also manually reviewed.",
+    "Known-secret matching is heuristic and does not replace manual review.",
+    "Only commands routed through the workflow are automatically recorded.",
+    "Application and cloud milestones remain pending."
+  ],
+  "passed": true,
+  "repository": {
+    "branch": "main",
+    "remote": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments.git",
+    "remote_is_private": true,
+    "remote_push": "Not attempted at the time of this report.",
+    "remote_was_empty_at_preflight": true
+  },
+  "scope": "Assignment 1 foundation only; no model, MCP, Docker, or Cloud Run validation",
+  "source_files": {
+    "app/__init__.py": "1e6ca8d0137040505364bf74093b5c7ca82416412fa9fb2180b4411b4a9d5d4e",
+    "main.py": "9e3239319660b044debf64f6f478410a220e187aec94c34ee6d34a8104ca488a",
+    "scripts/__init__.py": "a1e3db235600de24b1f13aa4b8e00d6ac1e651b8e47c60c01ac31dbe83763175",
+    "scripts/workflow.py": "13a260d7f5b91c56cfd0b44ab2d7a635650f54831af0399710eaef6fd513b74a",
+    "tests/test_workflow.py": "9d982f599aeafeef3ab617d921e43c11171560205cf08e46b43d5184da0b489e"
+  },
+  "timestamp_utc": "2026-09-25T00:24:37.865762+00:00"
+}

@@ -1,0 +1,17 @@
+{
+  "details": {
+    "capture_policy": "Arguments, environment, stdout, and stderr are not persisted.",
+    "duration_seconds": 0.012,
+    "executable": "ruff",
+    "exit_code": 0,
+    "label": "staged-ruff-check",
+    "run_id": "92fbae1b61b7433bbf468500ccc2285e"
+  },
+  "evidence": [],
+  "git_commit": null,
+  "id": "01790295787043735000-4bb82fc902cd",
+  "kind": "command_finished",
+  "schema_version": 1,
+  "summary": "Finished command: staged-ruff-check; exit code 0.",
+  "timestamp_utc": "2026-09-25T00:23:07.043762+00:00"
+}

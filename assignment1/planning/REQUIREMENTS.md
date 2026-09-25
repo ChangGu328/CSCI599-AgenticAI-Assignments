@@ -1,0 +1,89 @@
+# Requirements and Rubric Traceability
+
+Requirement source: the Fall 2026 *CSCI 599 Assignment 1 - Tool-Using Agent with MCP
+Integration* handout, sections 2-7. The handout is external read-only reference
+material. The deadline must be obtained from Brightspace.
+
+This is a planned traceability matrix. No runtime criterion is satisfied merely by
+being listed here. As implementation proceeds, add actual code paths, test-run
+paths, revisions, and release evidence. IDs remain stable when wording is refined.
+
+## Graded requirements
+
+| ID | Criterion | Weight | Acceptance condition | Planned verification | Milestone |
+| --- | --- | --- | --- | --- | --- |
+| MCP-01 | Server manifests | Part of 25% MCP | At least two separately configured servers are reachable at runtime | T-MCP-01, T-MCP-02 | M3 |
+| MCP-02 | Genuine protocol | Part of 25% MCP | `tools/list` and `tools/call` execute against each configured server | T-MCP-01, T-MCP-02, T-MCP-03 | M3 |
+| MCP-03 | Argument schemas | Part of 25% MCP | Invocations match each tool's declared JSON Schema | T-MCP-04 | M3 |
+| ERR-01 | Connection failures | Part of 25% MCP | Unavailable or interrupted transport produces a controlled outcome | T-ERR-01 | M5 |
+| ERR-02 | Tool execution errors | Part of 25% MCP | Valid calls that fail at the server are recognized and handled | T-ERR-02 | M5 |
+| ERR-03 | Invalid responses | Part of 25% MCP | Malformed or schema-invalid responses do not crash the agent | T-ERR-03 | M5 |
+| AGENT-01 | Semantic tool choice | Part of 25% reasoning | Appropriate tools are selected from query meaning, not keyword routing | T-AGENT-01, T-AGENT-04 | M4 |
+| AGENT-02 | No-tool responses | Part of 25% reasoning | Queries that need no external tool can be answered directly | T-AGENT-02 | M4 |
+| AGENT-03 | Multi-step reasoning | Part of 25% reasoning | A suitable task chains at least two genuine dependent tool calls | T-AGENT-03 | M4 |
+| MEM-01 | Native memory | Part of 20% memory | Framework checkpointer or equivalent stores conversation state | T-MEM-01 and code review | M2 |
+| MEM-02 | Same-session persistence | Part of 20% memory | At least two turns share context during one running instance's lifetime | T-MEM-01, T-MEM-03 | M2, M6 |
+| MEM-03 | Session isolation | Part of 20% memory | Request session ID maps to the correct independent memory context | T-MEM-02 | M2, M6 |
+| MEM-04 | Actual historical recall | Part of 20% memory | Follow-up questions refer accurately to earlier turn content | T-MEM-01 | M2, M6 |
+| DOC-01 | Complete README | Part of 20% quality | Verified setup, run, deploy, and cost disclosure are present | T-DOC-01 | M7 |
+| DOC-02 | Three accurate diagrams | Part of 20% quality | System, looped tool flow, and deployment/config flow match the code | T-DOC-02 | M7 |
+| QUALITY-01 | Readable source | Part of 20% quality | Clear names, minimal duplication, no dead code or debug debris | T-QUALITY-01 and review | M2-M7 |
+| DOC-03 | Substantive process log | Part of 20% quality | Four required sections, actual tools, 200-300-word narrative, 2-3-sentence reflection | T-DOC-03 | M7 |
+| LIVE-01 | General working live URL | Part of 20% quality | Cloud Run handles reasonable unfamiliar queries at grading time | T-LIVE-01, T-AGENT-04 | M6 |
+| EXTRA-01 | Third MCP server | 10% additional servers | Three total servers support real discovery and invocation | T-MCP-03 | M3 |
+| EXTRA-02 | Additional-server rationale | Part of 10% additional servers | README explains the third server's useful role | T-DOC-01 | M7 |
+
+The five rubric weights are 25%, 25%, 20%, 20%, and 10%, for 100% total. Three
+servers cover the full rubric; the additional-server criterion is not a separate
+bonus. Three tools exposed by one server do not count as three servers.
+
+## Required delivery and platform constraints
+
+| ID | Requirement | Planned evidence |
+| --- | --- | --- |
+| API-01 | `POST /chat` accepts string `query` and `session_id`, returning string `response` | T-API-01 |
+| DEPLOY-01 | Live Cloud Run deployment; localhost-only is insufficient | T-LIVE-01 |
+| DEPLOY-02 | Read injected `PORT` and bind `0.0.0.0` | T-CONTAINER-01 |
+| DEPLOY-03 | Slim multi-stage image with non-root final user | T-CONTAINER-02 |
+| DEPLOY-04 | Deployed model is cloud accessible; no deployed Ollama | Deployment inspection |
+| SEC-01 | Real API keys never enter source, image context, logs, or submission | T-SEC-01 and manual review |
+| SUB-01 | Canonical unprefixed filenames and all required submission items | T-PACKAGE-01 |
+| SUB-02 | Submission excludes `.env`, dependencies, virtual environments, and secrets | T-PACKAGE-01, T-SEC-01 |
+| SUB-03 | Service remains available until grades are posted | Release operations record |
+| ATTR-01 | Copied/adapted code is cited in source comments and process log | T-DOC-03 and review |
+| ATTR-02 | External MCP projects are cited in README | T-DOC-01 |
+| INTEGRITY-01 | Individual work; process account reflects the owner's understanding | Owner review of final deliverables |
+
+## Additional owner requirements
+
+These requirements are project decisions requested by the owner, rather than extra
+claims about the grading rubric.
+
+| ID | Owner requirement | Acceptance condition |
+| --- | --- | --- |
+| OWNER-01 | One private semester repository | Assignments remain separate in `CSCI599-AgenticAI-Assignments` |
+| OWNER-02 | Self-contained Assignment 1 | Empty-directory reproduction works with only this directory |
+| OWNER-03 | English-only deliverables | Submitted source, prose, data, prompts, and evidence are English |
+| OWNER-04 | Assignment-local agent instructions | `AGENTS.md` is usable without reading the parent directory |
+| OWNER-05 | Traceable development | Requirements, decisions, work records, tests, and releases are linked |
+| OWNER-06 | Automatic key process records | Commands routed through the workflow retain outcomes, including failures |
+| OWNER-07 | Incremental delivery and code safety | Milestones advance only on verified acceptance evidence |
+
+## Boundaries that prevent unnecessary scope
+
+- Durable memory across instance replacement is not required.
+- A frontend, multiple agents, a separate personal server, and a cloud database are
+  not required by the proposed solution.
+- Secret Manager and artifact digests are engineering choices to be validated;
+  neither is evidence of functionality on its own.
+- Private repository initialization does not mean the cloud service or assignment
+  has been released.
+- Foundation checks do not substitute for actual model, MCP, container, or cloud
+  verification.
+
+## Evidence completion rule
+
+For every graded requirement, the release review must identify its implementation
+and actual verification evidence. Record limitations or failures explicitly. Do not
+replace missing evidence with a screenshot of a configuration file or an intended
+architecture diagram.

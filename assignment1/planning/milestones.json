@@ -1,0 +1,96 @@
+[
+  {
+    "id": "M0",
+    "title": "Repository foundation and traceability",
+    "depends_on": [],
+    "acceptance": [
+      "Self-contained assignment1 scaffold",
+      "English instructions and planning records",
+      "Foundation tests and standalone verification"
+    ]
+  },
+  {
+    "id": "M1",
+    "title": "Compatibility spike and deployment preflight",
+    "depends_on": [
+      "M0"
+    ],
+    "acceptance": [
+      "Verify framework/model/MCP compatibility",
+      "Pin compatible dependencies",
+      "Verify cloud access and required resources"
+    ]
+  },
+  {
+    "id": "M2",
+    "title": "HTTP graph memory and first cloud deployment",
+    "depends_on": [
+      "M1"
+    ],
+    "acceptance": [
+      "POST /chat contract",
+      "Framework-native session memory and isolation",
+      "Initial Cloud Run URL"
+    ]
+  },
+  {
+    "id": "M3",
+    "title": "Three real MCP integrations",
+    "depends_on": [
+      "M2"
+    ],
+    "acceptance": [
+      "Real discovery and calls against each server",
+      "Input schema validation",
+      "Document additional server rationale"
+    ]
+  },
+  {
+    "id": "M4",
+    "title": "Agent behavior evaluation",
+    "depends_on": [
+      "M3"
+    ],
+    "acceptance": [
+      "No-tool and correct-tool queries",
+      "Dependent multi-step calls",
+      "Held-out query evaluation"
+    ]
+  },
+  {
+    "id": "M5",
+    "title": "Failure handling and security",
+    "depends_on": [
+      "M4"
+    ],
+    "acceptance": [
+      "Three MCP failure categories",
+      "Filesystem and database permissions",
+      "Timeouts and secret-safe observability"
+    ]
+  },
+  {
+    "id": "M6",
+    "title": "Release deployment and verification",
+    "depends_on": [
+      "M5"
+    ],
+    "acceptance": [
+      "Pinned image and Cloud Run revision",
+      "Unauthenticated endpoint validation",
+      "Cloud memory/tool tests and cost disclosure"
+    ]
+  },
+  {
+    "id": "M7",
+    "title": "English documentation and final submission",
+    "depends_on": [
+      "M6"
+    ],
+    "acceptance": [
+      "README and three accurate architecture diagrams",
+      "Human-written process narrative and reflection",
+      "Clean standalone ZIP verification"
+    ]
+  }
+]

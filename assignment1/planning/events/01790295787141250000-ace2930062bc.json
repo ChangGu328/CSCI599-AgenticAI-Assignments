@@ -1,0 +1,15 @@
+{
+  "details": {
+    "capture_policy": "Arguments, environment, stdout, and stderr are not persisted.",
+    "executable": "python3",
+    "label": "staged-final-foundation-tests",
+    "run_id": "de623e42ca2d4b12b9ff64dc01cf8ec3"
+  },
+  "evidence": [],
+  "git_commit": null,
+  "id": "01790295787141250000-ace2930062bc",
+  "kind": "command_started",
+  "schema_version": 1,
+  "summary": "Started command: staged-final-foundation-tests.",
+  "timestamp_utc": "2026-09-25T00:23:07.141255+00:00"
+}

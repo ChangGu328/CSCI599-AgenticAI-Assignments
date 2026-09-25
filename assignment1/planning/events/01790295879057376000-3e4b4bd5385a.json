@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/foundation-verification.json",
+      "sha256": "b875388659c1610bb5a5f6dff07dd29165843027d34895c5e76ef530f5656d1b"
+    }
+  ],
+  "git_commit": null,
+  "id": "01790295879057376000-3e4b4bd5385a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Foundation verification passed: 18 tests locally and in an isolated assignment-only copy, Ruff 0.16.9 checks, local Markdown links, ignore rules, and explicit runtime/deployment guards.",
+  "timestamp_utc": "2026-09-25T00:24:39.057388+00:00"
+}

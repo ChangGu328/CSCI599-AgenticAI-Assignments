@@ -1,0 +1,23 @@
+[project]
+name = "csci599-assignment1"
+version = "0.0.0"
+description = "Assignment 1 foundation scaffold; runtime implementation pending"
+requires-python = ">=3.13,<3.14"
+dependencies = []
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+
+# Runtime and development dependencies will be selected and locked in M1.
+# The current scaffold checks and tests use the Python standard library only.

@@ -1,0 +1,14 @@
+{
+  "details": {
+    "milestone_id": "M0",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [],
+  "git_commit": null,
+  "id": "01790295507913948000-8697b6e32b9f",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "Building the self-contained English foundation scaffold and verification tooling.",
+  "timestamp_utc": "2026-09-25T00:18:27.913972+00:00"
+}

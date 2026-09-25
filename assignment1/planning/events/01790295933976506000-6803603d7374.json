@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": null,
+  "id": "01790295933976506000-6803603d7374",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Created the assignment-local instructions, English planning and decision records, process-log outline, workflow recorder, foundation tests, and CI convenience workflow. Added the verified foundation summary; application implementation remains pending.",
+  "timestamp_utc": "2026-09-25T00:25:33.976521+00:00"
+}

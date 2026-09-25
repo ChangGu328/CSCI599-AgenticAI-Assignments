@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M0",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/foundation-verification.json",
+      "sha256": "b875388659c1610bb5a5f6dff07dd29165843027d34895c5e76ef530f5656d1b"
+    }
+  ],
+  "git_commit": null,
+  "id": "01790295879102676000-9e070944e9fd",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "Completed the English self-contained foundation, local Git initialization, verified private remote configuration, and evidenced foundation checks. Runtime milestones remain pending.",
+  "timestamp_utc": "2026-09-25T00:24:39.102695+00:00"
+}

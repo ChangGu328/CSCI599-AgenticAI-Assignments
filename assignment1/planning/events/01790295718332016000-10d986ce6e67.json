@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": null,
+  "id": "01790295718332016000-10d986ce6e67",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Keep command logs to metadata only; preserve English evidence inside planning/evidence and derive milestone status from append-only events. Runtime dependencies remain pending M1.",
+  "timestamp_utc": "2026-09-25T00:21:58.332029+00:00"
+}
