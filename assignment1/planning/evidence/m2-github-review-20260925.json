@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-25T22:43:27.625430+00:00",
+  "milestone": "M2",
+  "branch": "a1/m2-local-http-memory",
+  "starting_revision": "2c3f0676c7ce047eb7ce7aac0e29628fccfc4d60",
+  "implementation_commit": "60eb783ea276bb7ef9e6a03a0368044e68f54227",
+  "pull_request": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/5",
+  "status": "PR open; exact final-head CI required before merge",
+  "verified_local_reports": [
+    {
+      "path": "planning/evidence/m2-completion-20260925.json",
+      "sha256": "f461820fd90c2ea3d06ab65118938d64d0ed6781f0f2923143c53fed2d47ea89"
+    },
+    {
+      "path": "planning/evidence/m2-http-local-20260925.json",
+      "sha256": "4364df70ada5b4c85cfb421f5d817e95bee6d9282731e62591907938d4a9fa08"
+    },
+    {
+      "path": "planning/evidence/m2-standalone-20260925.json",
+      "sha256": "55db00f7ceb93921f0cdd2dd93a18db762f14b7b494d22857414af0ba958de4c"
+    },
+    {
+      "path": "planning/evidence/m2-scanner-review-20260925.json",
+      "sha256": "02e82d76ac92d3ca0162afbb8f7b639c9d0c3e1af068fd6e54684e3edece119f"
+    }
+  ],
+  "review": "Primary integrated review and independent code/documentation/scanner reviews complete. Findings corrected and targeted checks passed. The scanner reviewer additionally reconstructed two pre-factory digests in memory, without changing historical records.",
+  "repository": "Private remote confirmed; current origin/main still equals starting revision before PR. No remote main push performed.",
+  "checks": "147 tests and 71 subtests passed on final application source; staged tree scan passed; 15-commit history including implementation commit scanned successfully before feature-branch push.",
+  "integration_policy": "This evidence-only follow-up records the actual PR URL. It does not change runtime behavior. Its new head invalidates earlier head CI for merging. Verify final push and pull_request runs, retain their evidence artifacts locally, and merge only through GitHub with the exact checked head.",
+  "merge_record_policy": "Do not add post-merge records directly on main. The merge outcome is preserved by GitHub/CI and in ignored local artifacts; the next authorized work unit can link it in a new branch."
+}
