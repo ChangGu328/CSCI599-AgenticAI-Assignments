@@ -27,3 +27,19 @@ paths = [
   '''(^|/)(assignment1/)?(planning/events|\.artifacts/ci-evidence/events|events)/[0-9]{20}-[0-9a-f]{12}\.json$''',
   '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m2-http-local-20260925\.json$''',
 ]
+
+# M3 source-file hashes reviewed in planning/evidence/m3-scanner-review-20260929.json.
+# Require the exact matched field, one independently recomputed digest, and a
+# workflow event or explicitly named M3 protocol report, including CI exports.
+[[rules.allowlists]]
+description = "Two exact public M3 API source checksums in immutable workflow evidence."
+condition = "AND"
+regexTarget = "match"
+regexes = [
+  '''^api\.py": "344ab3d2cff94ac7e860bba82877576f379f42af1ac4be4d991fa52b07f931da"$''',
+  '''^test_api\.py": "e6209fff6d90de72052bafe4155c70a3c6c58451f879c2dd7279225d6111bc03"$''',
+]
+paths = [
+  '''(^|/)(assignment1/)?(planning/events|\.artifacts/ci-evidence/events|events)/[0-9]{20}-[0-9a-f]{12}\.json$''',
+  '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m3-(offline-20260929|online-20260929|http-20260929|standalone-20260929|offline-ci|offline-isolated-ci)\.json$''',
+]

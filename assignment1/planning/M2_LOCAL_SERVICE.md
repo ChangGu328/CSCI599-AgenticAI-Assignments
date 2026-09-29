@@ -1,5 +1,9 @@
 # M2: Native Local HTTP Agent and Memory
 
+Historical M2 guide: current production launch defaults to M3 all-server mode.
+Use [the M3 guide](M3_MCP_INTEGRATIONS.md) for the current application.
+Commands below explicitly select `A1_MCP_MODE=off` to reproduce M2 behavior.
+
 M2 implements the local HTTP and memory milestone. The actual production entry
 point passed the [bounded live probe](evidence/m2-http-local-20260925.json).
 This guide is standalone: run all commands from the Assignment 1 directory.
@@ -19,7 +23,7 @@ credential into a command, report, screenshot, or committed file. The M2 runtime
 uses only named OpenAI/local runtime settings; Tavily and GCP settings are unused.
 
 ```sh
-uv run --frozen python main.py
+A1_MCP_MODE=off uv run --frozen python main.py
 ```
 
 The service defaults to `http://127.0.0.1:8080` with one worker. Stop it with Ctrl-C.

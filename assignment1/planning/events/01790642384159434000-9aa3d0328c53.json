@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-completion-20260929.json",
+      "sha256": "b76d6443b342007a1e19432d50e856798f588f78886be182d4d6dff7fdd4abe8"
+    }
+  ],
+  "git_commit": "ce7fbac1152dda8f817da7cfdfcc23b4e860f5f7",
+  "id": "01790642384159434000-9aa3d0328c53",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Real local MCP, remote Tavily, three production HTTP tool chats, fresh standalone reproduction and fixture follow-up passed.",
+  "timestamp_utc": "2026-09-29T00:39:44.159449+00:00"
+}

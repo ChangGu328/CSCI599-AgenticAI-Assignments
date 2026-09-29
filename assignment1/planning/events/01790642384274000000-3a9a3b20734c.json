@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M3",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-completion-20260929.json",
+      "sha256": "b76d6443b342007a1e19432d50e856798f588f78886be182d4d6dff7fdd4abe8"
+    }
+  ],
+  "git_commit": "ce7fbac1152dda8f817da7cfdfcc23b4e860f5f7",
+  "id": "01790642384274000000-3a9a3b20734c",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "Three real MCP servers, schema validation, original additional-server rationale and bounded native HTTP integration verified; later behavior, safety, container and cloud gates remain pending.",
+  "timestamp_utc": "2026-09-29T00:39:44.274016+00:00"
+}

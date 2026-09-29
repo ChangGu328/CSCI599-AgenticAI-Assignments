@@ -117,6 +117,7 @@ def child_environment(environment: Mapping[str, str], home: str, port: int) -> d
         "LANGSMITH_TRACING": "false",
         "LANGCHAIN_TRACING_V2": "false",
         "HOST": "127.0.0.1",
+        "A1_MCP_MODE": "off",
         "PORT": str(port),
         "A1_MAX_OUTPUT_TOKENS": "256",
         "A1_MODEL_TIMEOUT_SECONDS": "45",

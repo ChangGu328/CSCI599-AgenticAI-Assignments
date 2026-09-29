@@ -13,6 +13,7 @@ from io import BufferedWriter, FileIO, TextIOWrapper
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
+from app.run_metrics import TurnMetrics
 from app.settings import ROOT
 
 
@@ -66,6 +67,7 @@ class Telemetry:
         duration_ms: int,
         input_tokens: int | None = None,
         output_tokens: int | None = None,
+        metrics: TurnMetrics | None = None,
     ) -> None:
         session_tag = None
         if session_id is not None:
@@ -80,9 +82,12 @@ class Telemetry:
             "status_code": status_code,
             "error_code": error_code,
             "duration_ms": duration_ms,
-            "input_tokens": input_tokens,
-            "output_tokens": output_tokens,
-            "tool_calls": 0,
+            "input_tokens": metrics.input_tokens if metrics else input_tokens,
+            "output_tokens": metrics.output_tokens if metrics else output_tokens,
+            "model_calls": metrics.model_calls if metrics else 0,
+            "tool_calls": len(metrics.tool_events) if metrics else 0,
+            "tool_names": metrics.tool_names if metrics else [],
+            "tool_events": metrics.tool_events if metrics else [],
         }
         self._logger.info(json.dumps(record, ensure_ascii=True, separators=(",", ":")))
 

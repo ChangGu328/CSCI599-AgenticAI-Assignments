@@ -1,0 +1,197 @@
+{
+  "chat_request_limit": 0,
+  "chat_requests_started": 0,
+  "checks": [
+    {
+      "details": {
+        "server_count": 3
+      },
+      "name": "production_tools_list",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "error_code": null,
+        "fixture_sha256": "dd7163689fca82f5dc1a19878c6f3b29161a6446dcd33fef6c61201d1ec9b9e1",
+        "success": true
+      },
+      "name": "filesystem_real_read",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "error_code": null,
+        "success": true
+      },
+      "name": "catalog_real_search",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "error_code": null,
+        "success": true
+      },
+      "name": "catalog_real_get",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "error_code": "invalid_arguments"
+      },
+      "name": "filesystem_traversal_rejected",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "error_code": "unknown_tool"
+      },
+      "name": "filesystem_write_unavailable",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "error_code": "invalid_arguments"
+      },
+      "name": "catalog_extra_sql_rejected",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "error_code": "invalid_arguments"
+      },
+      "name": "catalog_limit_rejected",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "error_code": null,
+        "result_count": 3
+      },
+      "name": "tavily_real_search",
+      "status": "passed"
+    },
+    {
+      "details": {},
+      "name": "mcp_descendant_cleanup",
+      "status": "passed"
+    }
+  ],
+  "cleanup_verified": true,
+  "direct_search_limit": 1,
+  "direct_searches_started": 1,
+  "identities": {
+    "dependency_sha256": {
+      "package-lock.json": "cfb51f9d71f8a11b4657b781da484c82601db6d73844b526babd547611f47fc5",
+      "pyproject.toml": "b461883dca124ae8d11c840f711331d4e7a784833e9187ad014ff4717a1f88cd",
+      "uv.lock": "d064fb213b12dd4d11c3c3a5a49d2c9b284d59eeb00b3be8a6024dc76775931f"
+    },
+    "entry_point": "main.py",
+    "source_sha256": {
+      "app/__init__.py": "749a610eac8710796a7fd0c07d84f0b7267930b5b3c9b5b36da94fb1d32b1cf8",
+      "app/agent.py": "39bd341df86fbbc8f24e06ac56bc84742293275bf7401bd6e5a3f066544af777",
+      "app/api.py": "344ab3d2cff94ac7e860bba82877576f379f42af1ac4be4d991fa52b07f931da",
+      "app/errors.py": "0660b8471f731eeb812cd1d26a690ec11ef89346137035990fe664e88fe7f285",
+      "app/mcp_gateway.py": "8348cde20d464a85cca0c79bf7e244a042a65d202203e9a215cf7456b1ddc520",
+      "app/provider.py": "fefd38851bb4c6d063b00b9b537be541fcb7dd9d19689412bbe1336377e64b11",
+      "app/run_metrics.py": "ead7e258fde95524e7372889e0bc43306c6fac70e6cbf295cdca459e8b543077",
+      "app/settings.py": "d057c3e74e28db1224f9324f3b67b33957bf827fdbb4e1e389fe454595064373",
+      "app/telemetry.py": "ea16da4e3aeef3e35f3e2403b045e2b1166f3ec0693504621e68e8fb31c879b0",
+      "data/notes/http-validation.md": "dd7163689fca82f5dc1a19878c6f3b29161a6446dcd33fef6c61201d1ec9b9e1",
+      "data/notes/mcp-tool-contracts.md": "09412f2aec8cd22de6510f42ba45be9f4e9af3d1784c029b0a8f96d71ea055df",
+      "data/notes/parameterized-queries.md": "ae3db6ac1a8a267d4546907aba7043f5d1eb4980837764d5491fc4e0ec1b4383",
+      "data/notes/session-memory.md": "2e4047fc26f6bb9b76b08d0c969f7de566a8b16a6ea3ef28a512f2651b563efd",
+      "data/notes/sqlite-read-only.md": "8b9dbb2a67e14499ebb62e7a569709a39a4bfe040b84a454ec9e0efda3a78131",
+      "data/notes/structured-tool-results.md": "d932769c1e8470f98ea9e177bae98201f5478903463a63a1d01afe6bbe99435f",
+      "data/resources.json": "807436337b59368a7417b61b1569ebe8372d7e7176d1b915701f9db16a289065",
+      "main.py": "f4125617e06d9cada907300a6176018c6f482c136445374c7a5ea5b441925add",
+      "mcp_servers/__init__.py": "f5e7080cdb3750f9383697182d8cb1a662385e1ecbb21bbc86587eb9a15f583c",
+      "mcp_servers/catalog.py": "1eb774333e1f9b0040e867458f07c95a325594ab7f6c7d928c89c53dafa2daa9",
+      "mcp_servers/course_resources.py": "1015943319a2546441c544c150c8818172b1f16d14121044703680b8e56a4a65",
+      "scripts/verify_m2.py": "eb26c85d208c4599dffa0dbbade28eb2e5b4466691b4ed242cf3e4a2ed1ad610",
+      "scripts/verify_m3.py": "15d4c54720aa3453a6bffa139e6c2a0b06821b665468fd7d2bd6d9244e08af96"
+    },
+    "transport": "Local MCP uses stdio; Tavily uses Streamable HTTP. HTTP mode also uses IPv4 loopback.",
+    "versions": {
+      "@modelcontextprotocol/sdk": "1.30.1",
+      "@modelcontextprotocol/server-filesystem": "2026.8.31",
+      "fastapi": "0.141.1",
+      "fastmcp": "4.0.9",
+      "httpx": "0.28.1",
+      "httpx2": "2.13.1",
+      "jsonschema": "4.26.0",
+      "langchain": "1.4.2",
+      "langchain-core": "1.6.5",
+      "langchain-openai": "1.6.6",
+      "langgraph": "1.2.12",
+      "langgraph-checkpoint": "4.2.0",
+      "mcp": "2.2.0",
+      "node": "v24.21.0",
+      "openai": "3.19.2",
+      "psutil": "7.2.2",
+      "pydantic": "2.13.5",
+      "python": "3.13.15",
+      "uvicorn": "0.53.0"
+    }
+  },
+  "inventory": [
+    {
+      "discovered_count": 14,
+      "server": "filesystem",
+      "tools": [
+        {
+          "input_schema_sha256": "d035cd0c9ce05f046ecb5eefa5c6c6c355c96b198cd00824c3a9e0dd91aa89b8",
+          "name": "filesystem_read_text_file",
+          "safe_schema_sha256": "8b823089caa232ca0377fca1dfdaf333458dcf153eb96bed53d0f7eb7336f35e",
+          "upstream_name": "read_text_file"
+        }
+      ],
+      "transport": "stdio"
+    },
+    {
+      "discovered_count": 2,
+      "server": "course_resources",
+      "tools": [
+        {
+          "input_schema_sha256": "f0ede8f1948d0702e4123f9dec9a9ac788fbc60b2f091614fb8613e08f8fc28a",
+          "name": "resources_search_resources",
+          "safe_schema_sha256": "db4687fb9b7e04ca3ba208077290a12b502f7c22e41929cda9d91271ab32d39b",
+          "upstream_name": "search_resources"
+        },
+        {
+          "input_schema_sha256": "2c85c4c02fde041826ea83f3a298a5fdc9ebdbf33c1710e630861bb694122f72",
+          "name": "resources_get_resource",
+          "safe_schema_sha256": "2c85c4c02fde041826ea83f3a298a5fdc9ebdbf33c1710e630861bb694122f72",
+          "upstream_name": "get_resource"
+        }
+      ],
+      "transport": "stdio"
+    },
+    {
+      "discovered_count": 5,
+      "server": "tavily",
+      "tools": [
+        {
+          "input_schema_sha256": "f4899749e9e4c602b7420aceefdca5f6d6facf172158d34164ececa6aca1fe50",
+          "name": "tavily_search",
+          "safe_schema_sha256": "98e3d243ce8d36eb148f464e0fc7d35386b7040e5d0dcbc8847e8df396cccf32",
+          "upstream_name": "tavily_search"
+        }
+      ],
+      "transport": "streamable_http"
+    }
+  ],
+  "limitations": [
+    "This is native local verification; no container or cloud action occurs.",
+    "Tool and model output is transient; evidence contains only reviewed metadata.",
+    "Protocol integration and bounded smoke checks do not establish full M4 behavior coverage.",
+    "Provider failures may leave charged usage unknown; this probe never retries a paid call."
+  ],
+  "milestone": "M3",
+  "mode": "online",
+  "model_call_limit_per_chat": 0,
+  "schema_version": 1,
+  "status": "passed",
+  "supervisor_cleanup_verified": true,
+  "supervisor_timeout_seconds": 150.0,
+  "timestamp_utc": "2026-09-29T00:30:08.086341+00:00"
+}

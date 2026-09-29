@@ -1,8 +1,9 @@
 # Test and Verification Plan
 
-Foundation, bounded M1 compatibility, and the M2 native HTTP/memory baseline are
-implemented. Actual M2 evidence is linked below. Later MCP/behavior/safety, image,
-and cloud cases remain planned until their own evidence records show execution.
+Foundation, bounded M1 compatibility, the M2 HTTP/memory baseline, and the M3
+three-server integration mechanisms are implemented. Historical M2 evidence is
+linked below; the three reviewed M3 integration reports passed. Broader behavior,
+full native safety, image, and cloud gates require their own executed evidence.
 
 ## Verification layers
 
@@ -26,9 +27,11 @@ python3 -m unittest discover -s tests -p test_ignore_policy.py -v
 After the locked setup in [M1_COMPATIBILITY.md](M1_COMPATIBILITY.md), run
 `uv run --frozen pytest -q`, `uv run --frozen ruff check .`,
 `uv run --frozen ruff format --check .`, and `uv run --frozen mypy`.
-Strict typing covers `app/`, `main.py`, and the M1/M2 verification utilities; the
-older workflow and all test modules are not claimed as fully annotated. Explicit
-protocol and provider probes run separately from ordinary unit tests.
+Strict typing covers `app/`, `mcp_servers/`, `main.py`, the catalog builder, and
+the M1-M3 verification utilities; the older workflow and all test modules are not
+claimed as fully annotated. Ordinary pytest includes genuine local MCP subprocess
+checks after locked Node/npm installation. Explicit remote/provider probes remain
+separate; tests never make paid model or remote-search requests.
 
 M1 checks genuine Filesystem discovery/schema validation/read and adapter calls,
 native state retention/isolation, remote Tavily discovery/search, and a bounded
@@ -76,7 +79,7 @@ value. Supplement it with manual content and secret review.
 | --- | --- | --- |
 | T-MCP-01 | Filesystem discovery and invocation | Real tool schemas discovered; a permitted read returns actual fixture content |
 | T-MCP-02 | Tavily discovery and invocation | Remote MCP call succeeds and returns usable sources |
-| T-MCP-03 | Course Resources discovery and invocation | Real custom server queries the SQLite fixture through MCP |
+| T-MCP-03 | Course Resources discovery and invocation | Real original server queries the prepared public SQLite catalog through MCP |
 | T-MCP-04 | Invalid or mismatched tool arguments | Boundary detects unsupported fields/types or returns a controlled schema error |
 | T-AGENT-01 | Single-tool semantic choices | File, catalog, and current-information queries select appropriate tools |
 | T-AGENT-02 | No-tool question | General explanation returns a suitable answer with zero tool calls |
@@ -139,6 +142,65 @@ claim. Raw prompts, answers, session IDs, credentials, and exception text are no
 retained in the committed report. See [the test scope](../tests/README.md) for
 ordinary offline commands. M2 tests do not replace the MCP-specific fault cases
 below or the M5C/M6 checks.
+
+## M3 integration acceptance and reproducible controls
+
+[ADR 0011](decisions/0011-three-mcp-runtime-integrations.md) implements the gateway,
+original catalog, and bounded model-driven loop. The model can call discovered,
+allowlisted tools, use results in subsequent calls, or answer directly. Catalog
+and Filesystem production traffic is real MCP; isolated model, transport, and
+malformed-response tests use explicitly labeled doubles.
+
+| Offline module | M3 verification scope |
+| --- | --- |
+| [test_catalog.py](../tests/test_catalog.py) | Genuine in-process and separate stdio discovery/calls, typed schemas, deterministic cache creation, unknown/stale cache refusal, read-only queries, literal injection strings, and linked-path rejection |
+| [test_mcp_gateway.py](../tests/test_mcp_gateway.py) | Genuine local Filesystem/catalog calls and cleanup; narrower plus discovered argument schemas; forbidden names/paths; bounded content; sanitized failure categories; tracing/proxy/redirect controls |
+| [test_tool_loop.py](../tests/test_tool_loop.py) | Real graph with provider/tool doubles: no-tool option, observed tool-result chaining, complete-turn history, loop/search bounds, controlled errors, cancelled attempts, and content-free metrics |
+| [test_tool_concurrency.py](../tests/test_tool_concurrency.py) | Guaranteed overlapping model and tool calls with independent usage totals, event objects, transcripts, and native session messages |
+| [test_verify_m3.py](../tests/test_verify_m3.py) | Explicit probe modes, immutable evidence reservation, bounded requests, environment/metadata filters, and process cleanup controls |
+
+Collect explicit reports from the standalone assignment directory, using a new
+filename for every attempt:
+
+```sh
+uv run --frozen python -m scripts.verify_m3 --offline --output planning/evidence/m3-offline-new-run.json
+uv run --frozen python -m scripts.verify_m3 --online --output planning/evidence/m3-online-new-run.json
+uv run --frozen python -m scripts.verify_m3 --http --output planning/evidence/m3-http-new-run.json
+```
+
+The offline mode calls both local production servers without external APIs. The
+online mode adds one bounded Tavily MCP search and makes no model request. HTTP
+mode starts the actual application, makes up to three directed chats, and checks
+metadata for the expected Filesystem, catalog, and Tavily tool names. Its per-chat
+limits are four model calls and three tool attempts, including at most one Tavily
+attempt. These bounded integration checks are narrower than M4 semantic evaluation.
+Mode supervisors and owned-process cleanup prevent unlimited probe execution.
+
+Executed M3 reports and reviewed outcomes:
+
+| Report | Acceptance scope | Status |
+| --- | --- | --- |
+| [Offline report](evidence/m3-offline-20260929.json) | T-MCP-01/03/04, local schema/access checks, and cleanup | Passed |
+| [Online report](evidence/m3-online-20260929.json) | T-MCP-01/02/03/04 across all three configured servers | Passed |
+| [HTTP report](evidence/m3-http-20260929.json) | Integrated T-API-01 smoke traffic and real model/tool-call correlation | Passed |
+
+All reports verified owned-process cleanup. The HTTP report records three
+successful chats, each with two model calls and one expected tool call. Six model
+calls consumed 4,566 input and 172 output tokens. The direct online and HTTP probes
+made two Tavily searches in total. This is observed integration usage, not a billing
+invoice or comprehensive behavior score.
+
+Reports retain source/dependency identities, configured runtime limits, observed
+server/tool inventories, schema digests, pass/fail checks, and usage where known.
+Raw prompts, tool arguments/results, provider exception bodies, credentials, and
+private reasoning are not committed. Unknown usage stays unknown. Do not rerun a
+successful paid probe merely because documentation changed. Preserve failed runs
+and explain any corrective rerun separately.
+
+M3 test doubles do not complete T-AGENT-01/02/03/04 or the full T-ERR/T-SEC matrix.
+M4 still requires real model no-tool and correct-tool behavior, genuine dependent
+chains, and held-out questions. M5 still requires the complete native HTTP fault
+and safety acceptance suite. Containerization remains M5C and GCP remains M6.
 
 ## Required error categories
 

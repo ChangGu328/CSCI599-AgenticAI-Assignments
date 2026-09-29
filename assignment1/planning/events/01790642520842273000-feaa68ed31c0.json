@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-pr-traceability-20260929.json",
+      "sha256": "6e734cf761557c4952fdcb6260a231ea4905a087eda66c0c6d91cb15044ec95e"
+    }
+  ],
+  "git_commit": "91661477bd8092ca29b1f6a5fe43239833ec7d22",
+  "id": "01790642520842273000-feaa68ed31c0",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Published reviewed M3 runtime on its feature branch as PR 6; local tests, scans and immutable evidence passed. Final exact-head push and PR CI remain the required merge gate.",
+  "timestamp_utc": "2026-09-29T00:42:00.842287+00:00"
+}

@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M3",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-29T001152Z-start-m3.md",
+      "sha256": "7398aa931bbe18e1efa4ffdcfc92713b0bd1a24fccabfc408a72038e1d0a8e05"
+    }
+  ],
+  "git_commit": "ce7fbac1152dda8f817da7cfdfcc23b4e860f5f7",
+  "id": "01790640712435992000-ae5a1bde2fdd",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M3 started on a fresh branch from the verified merged M2 baseline.",
+  "timestamp_utc": "2026-09-29T00:11:52.436008+00:00"
+}

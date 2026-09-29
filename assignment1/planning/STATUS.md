@@ -8,7 +8,7 @@ Run `python3 scripts/workflow.py status` to refresh. Do not edit this view by ha
 | M0 | Repository foundation and traceability | complete |
 | M1 | Compatibility baseline | complete |
 | M2 | Local HTTP agent and native memory | complete |
-| M3 | Three real MCP integrations | pending |
+| M3 | Three real MCP integrations | complete |
 | M4 | Agent behavior evaluation | pending |
 | M5 | Failure handling and security | pending |
 | M5C | Containerization and local image verification | pending |

@@ -38,11 +38,13 @@ class Settings:
     max_response_chars: int = 12000
     model_timeout_seconds: float = 45
     request_timeout_seconds: float = 60
+    tavily_key: SecretStr | None = field(default=None, repr=False)
+    mcp_mode: str = "all"
+    max_tool_calls: int = 3
+    max_model_calls: int = 4
 
 
-def load_settings(root: Path = ROOT, environment: Mapping[str, str] | None = None) -> Settings:
-    """Load named values only; environment overrides .env without interpolation."""
-    environment = os.environ if environment is None else environment
+def _local_values(root: Path) -> Mapping[str, str | None]:
     path = root / ".env"
     local: Mapping[str, str | None] = {}
     try:
@@ -54,6 +56,33 @@ def load_settings(root: Path = ROOT, environment: Mapping[str, str] | None = Non
             local = dotenv_values(path, interpolate=False)
     except (OSError, UnicodeError):
         raise ConfigurationError("The local settings file could not be read.") from None
+    return local
+
+
+def _optional_credential(value: str) -> SecretStr | None:
+    value = value.strip()
+    if not value:
+        return None
+    if len(value) > 4096 or any(ord(c) < 33 or ord(c) > 126 for c in value):
+        raise ConfigurationError("A configured credential is invalid.")
+    return SecretStr(value)
+
+
+def load_tavily_key(
+    root: Path = ROOT, environment: Mapping[str, str] | None = None
+) -> SecretStr | None:
+    """Load a named credential for protocol probes without requiring OpenAI access."""
+    environment = os.environ if environment is None else environment
+    local = _local_values(root)
+    return _optional_credential(
+        environment.get("TAVILY_API_KEY", local.get("TAVILY_API_KEY") or "")
+    )
+
+
+def load_settings(root: Path = ROOT, environment: Mapping[str, str] | None = None) -> Settings:
+    """Load named values only; environment overrides .env without interpolation."""
+    environment = os.environ if environment is None else environment
+    local = _local_values(root)
 
     def value(name: str, default: str = "") -> str:
         return environment.get(name, local.get(name) or default).strip()
@@ -77,6 +106,13 @@ def load_settings(root: Path = ROOT, environment: Mapping[str, str] | None = Non
     request_timeout = integer("A1_REQUEST_TIMEOUT_SECONDS", 60, 1, 90)
     if request_timeout < model_timeout:
         raise ConfigurationError("The request deadline must cover the model timeout.")
+    mode = value("A1_MCP_MODE", "all")
+    if mode not in {"all", "local", "off"}:
+        raise ConfigurationError("A1_MCP_MODE must be all, local, or off.")
+    max_tool_calls = integer("A1_MAX_TOOL_CALLS", 3, 1, 6)
+    max_model_calls = integer("A1_MAX_MODEL_CALLS", 4, 2, 7)
+    if max_model_calls < max_tool_calls + 1:
+        raise ConfigurationError("The model call limit must allow final synthesis after tools.")
     return Settings(
         openai_key=SecretStr(key),
         model=model,
@@ -88,4 +124,8 @@ def load_settings(root: Path = ROOT, environment: Mapping[str, str] | None = Non
         max_output_tokens=integer("A1_MAX_OUTPUT_TOKENS", 512, 64, 2048),
         model_timeout_seconds=float(model_timeout),
         request_timeout_seconds=float(request_timeout),
+        tavily_key=_optional_credential(value("TAVILY_API_KEY")),
+        mcp_mode=mode,
+        max_tool_calls=max_tool_calls,
+        max_model_calls=max_model_calls,
     )

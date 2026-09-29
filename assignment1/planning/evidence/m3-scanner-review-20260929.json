@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-29T00:38:12.515272+00:00",
+  "milestone": "M3",
+  "status": "reviewed_false_positive",
+  "scanner": "Gitleaks 8.30.1",
+  "scanner_archive": {
+    "platform": "darwin_arm64",
+    "source_url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_arm64.tar.gz",
+    "checksums_url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_checksums.txt",
+    "sha256": "b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5",
+    "published_checksum_verified": true
+  },
+  "initial_scan": {
+    "prospective_file_count": 352,
+    "scanner_exit": 1,
+    "match_count": 25,
+    "affected_file_count": 14,
+    "rules": [
+      "generic-api-key"
+    ]
+  },
+  "finding": "The generic API key rule interpreted api.py and test_api.py fields followed by public SHA256 source identities as account credentials. Every initial matched value was independently compared with its current source file digest and matched exactly.",
+  "reviewed_source_digests": [
+    {
+      "path": "app/api.py",
+      "sha256": "344ab3d2cff94ac7e860bba82877576f379f42af1ac4be4d991fa52b07f931da"
+    },
+    {
+      "path": "tests/test_api.py",
+      "sha256": "e6209fff6d90de72052bafe4155c70a3c6c58451f879c2dd7279225d6111bc03"
+    }
+  ],
+  "policy": "Retain all default rules and existing M1/M2 exceptions. Add an AND exception requiring the exact api.py or test_api.py matched field, its single reviewed digest, and either a correctly shaped workflow event path or one of six explicitly named M3 protocol reports. Equivalent validated CI export paths are included. No arbitrary hashes, source files, different fields, or other evidence names are exempt.",
+  "allowed_protocol_report_names": [
+    "m3-offline-20260929.json",
+    "m3-online-20260929.json",
+    "m3-http-20260929.json",
+    "m3-standalone-20260929.json",
+    "m3-offline-ci.json",
+    "m3-offline-isolated-ci.json"
+  ],
+  "negative_and_positive_controls": [
+    {
+      "name": "exact_digest_field_event_path_allowed",
+      "passed": true,
+      "expected_scanner_exit": 0,
+      "actual_scanner_exit": 0
+    },
+    {
+      "name": "exact_test_digest_ci_report_allowed",
+      "passed": true,
+      "expected_scanner_exit": 0,
+      "actual_scanner_exit": 0
+    },
+    {
+      "name": "exact_digest_isolated_ci_export_allowed",
+      "passed": true,
+      "expected_scanner_exit": 0,
+      "actual_scanner_exit": 0
+    },
+    {
+      "name": "different_digest_same_allowed_path_detected",
+      "passed": true,
+      "expected_scanner_exit": 1,
+      "actual_scanner_exit": 1
+    },
+    {
+      "name": "exact_digest_ordinary_source_path_detected",
+      "passed": true,
+      "expected_scanner_exit": 1,
+      "actual_scanner_exit": 1
+    },
+    {
+      "name": "exact_digest_wrong_evidence_name_detected",
+      "passed": true,
+      "expected_scanner_exit": 1,
+      "actual_scanner_exit": 1
+    },
+    {
+      "name": "exact_digest_different_field_detected",
+      "passed": true,
+      "expected_scanner_exit": 1,
+      "actual_scanner_exit": 1
+    }
+  ],
+  "reviewed_prospective_scan": {
+    "file_count": 357,
+    "exit_code": 0,
+    "finding_count": 0
+  },
+  "commands": [
+    "git ls-files --cached --others --exclude-standard -z",
+    "gitleaks dir <ignored-prospective-tree> --config assignment1/.gitleaks.toml --redact=100 --no-banner --report-format=json --report-path <ignored-redacted-report>",
+    "gitleaks dir <isolated-control-tree> --config assignment1/.gitleaks.toml --redact=100 --no-banner --report-format=json --report-path <ignored-redacted-report>"
+  ],
+  "scope": "Prospective snapshots copied only existing regular files selected by the Git tracked and non-ignored untracked inventory. Runtime credentials, environments, dependency directories, raw runtime logs, scanner fixtures, and ignored artifacts were excluded. No index, Git history, provider credential, or earlier immutable evidence was modified.",
+  "limitations": "This is a point-in-time prospective tree review, not the final commit history or final validated evidence-export scan. Later file changes require another scan. The scanner cannot prove the absence of all unknown secret formats. Negative controls use public synthetic digests rather than real credentials.",
+  "remaining_work": "The parent work unit must record this immutable review, scan the final prospective tree and Git history, and scan validated evidence exports before publishing the feature branch."
+}

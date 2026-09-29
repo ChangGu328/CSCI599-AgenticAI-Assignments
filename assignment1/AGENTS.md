@@ -211,7 +211,8 @@ a command argument or summary.
   (`uv sync --locked --dev`) and the pinned Node/npm runtime (`npm ci --ignore-scripts`).
   Run `uv run --frozen pytest -q`, `uv run --frozen ruff check .`,
   `uv run --frozen ruff format --check .`, and `uv run --frozen mypy`.
-  Strict typing covers `app`, `main.py`, and the M1/M2 verification probes; the
+  Strict typing covers `app`, `main.py`, `mcp_servers`, the catalog builder, and
+  the M1/M2/M3 verification probes; the
   older foundation workflow and its tests are not claimed as fully typed. Online probes require
   explicit invocation and use bounded calls; never put provider keys into CI.
 - Keep HTTP validation, graph orchestration, MCP access, settings, and telemetry
@@ -220,6 +221,9 @@ a command argument or summary.
 - Never implement fake MCP responses as the production integration. Test doubles
   are allowed for isolated error tests, clearly labeled and separate from real
   protocol evidence.
+- Activate the exact Node version in `.node-version` before M3 tests or launch.
+  Default `A1_MCP_MODE=all` requires Tavily; `local` and `off` are restricted
+  development modes, not full integration acceptance. See ADR 0011.
 - Discover and invoke all three servers through genuine `tools/list` and
   `tools/call`. Validate arguments against declared schemas.
 - Tool selection must be semantic, allow a no-tool answer, and support multiple

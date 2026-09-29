@@ -57,9 +57,10 @@ Gitleaks 8.30.1 for parity with this audit and CI; install an official release a
 verify its published SHA-256 checksum. Scanner findings need review, not automatic
 suppression. Do not paste matched values into issues, chat, or evidence.
 
-The assignment-local `.gitleaks.toml` preserves the default rules and handles one
-reviewed public-evidence checksum false positive using the exact digest and report
-path together. See [the decision](evidence/local-first-scanner-decision-20260925.json).
+The assignment-local `.gitleaks.toml` preserves the default rules and handles
+reviewed public-evidence checksum false positives using exact digests, fields, and
+permitted report paths together. M2 and M3 source checksum reviews extend the same
+narrow policy; no arbitrary digest or evidence-directory exemption is allowed. See [the decision](evidence/local-first-scanner-decision-20260925.json).
 Pass this configuration explicitly for history, staged, and exported-evidence scans;
 CI uses `--config assignment1/.gitleaks.toml` from the semester root. Other values in
 the same report and the same value in another file must still be detected. Never
@@ -124,7 +125,8 @@ Docker's engine was unavailable locally during the audit. Recursive patterns wer
 reviewed, but a real image build remains a later milestone gate. Native GCloud
 upload-file listing was tested without uploading or deploying anything. The current
 foundation text checker is not yet a binary-data validator; adapt it with explicit
-safe binary handling before introducing the planned SQLite dataset.
+safe binary handling before tracking a SQLite binary. M3 instead tracks reviewed
+JSON and notes, generating its verified database under ignored `.artifacts/`.
 
 ## References
 

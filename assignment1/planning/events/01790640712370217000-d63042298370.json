@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-29T001152Z-start-m3.md",
+      "sha256": "7398aa931bbe18e1efa4ffdcfc92713b0bd1a24fccabfc408a72038e1d0a8e05"
+    }
+  ],
+  "git_commit": "ce7fbac1152dda8f817da7cfdfcc23b4e860f5f7",
+  "id": "01790640712370217000-d63042298370",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner authorized entering M3: implement and verify three genuine MCP integrations while preserving local-first sequencing and branch-only delivery.",
+  "timestamp_utc": "2026-09-29T00:11:52.370383+00:00"
+}
