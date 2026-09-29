@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-local-config-audit-20260929.json",
+      "sha256": "f0379fbc2899bbb9a50ed7d1dc91fe63dad4826bbbf98a14768b94709917c5e7"
+    }
+  ],
+  "git_commit": "ce7fbac1152dda8f817da7cfdfcc23b4e860f5f7",
+  "id": "01790642263459603000-5971f859f471",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Rechecked ignore boundaries and private repository; tightened local credential file permissions without changing contents and disabled implicit Git pushes.",
+  "timestamp_utc": "2026-09-29T00:37:43.459624+00:00"
+}

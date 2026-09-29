@@ -9,7 +9,8 @@ test, deployment, or learning outcome as completed.
 
 - OpenAI Codex: used for assignment planning, repository scaffolding, and delegated
   M1 dependency research and probes, and M2 graph/HTTP implementation, delegated
-  verification tooling, independent review, and documentation.
+  verification tooling, independent review, and documentation; M3 delegated
+  catalog/gateway/probe implementation, integration, review, and verification.
   Exact development model version has not been independently recorded in this log.
   Add a version only if it is available from the actual session record.
 - Other AI tools: none recorded yet. Add every additional tool actually used.
@@ -140,6 +141,35 @@ SIGTERM; the failed attempt was preserved and the verifier was corrected. See
 [standalone evidence](planning/evidence/m2-standalone-20260925.json).
 These facts support the owner's final account
 and do not replace the required personal narrative.
+
+M3 factual progress (2026-09-29 UTC): the owner requested entering M3. The agent
+captured the English prompt and ADR 0011 before dependent implementation. Separate
+agents implemented the original six-resource catalog/server, constrained MCP
+gateway, and bounded verification CLI; the primary agent integrated native graph,
+HTTP, provider binding, settings, and per-turn metrics. Independent reviews checked
+schema enforcement, environment isolation, lifecycle cleanup, and concurrency.
+Actual local protocol discovery/read/search/get passed; hosted Tavily discovery
+and one direct search passed. Three production HTTP chats selected Filesystem,
+catalog, and Tavily tools, each followed by a final answer. They used six model
+calls, 4,566 input and 172 output tokens, and one additional Tavily search. No M3
+paid probe failed or retried. Reports preserve versions, schema/source hashes,
+counts, and cleanup outcomes without storing raw prompts, responses, or reasoning.
+
+Final local tests passed 240 cases and 80 subtests; the independent fresh-install
+assignment copy passed 239 cases and 80 subtests with the expected root-mirror skip.
+It also verified real local MCP, native startup, validation without paid inference,
+and graceful shutdown. The foundation guard subsequently caught synthetic
+credential-bearing URL literals in a rejection test. Constructing the same test
+values at runtime removed the source-policy violation without weakening rejection
+coverage or the guard; the failed check remains immutable and focused local and
+standalone follow-ups verify the correction. Earlier Ruff/type failures were
+resolved before acceptance. Original M3 code uses documented public SDK interfaces;
+no external source excerpt was copied or substantially adapted. The adapter's beta
+status and ordinary-process confinement limits remain explicit. See the
+[M3 guide](planning/M3_MCP_INTEGRATIONS.md) and
+[completion evidence](planning/evidence/m3-completion-20260929.json).
+M4 behavior evaluation, M5 complete safety, M5C containerization, M6 GCP, and M7
+submission remain pending. These are factual notes for the owner's final narrative.
 
 ## 4. What I Learned
 

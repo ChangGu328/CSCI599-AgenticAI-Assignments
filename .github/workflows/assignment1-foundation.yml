@@ -86,6 +86,9 @@ jobs:
       - name: Verify real stdio MCP and native memory offline
         working-directory: assignment1
         run: python3 scripts/workflow.py run --label ci-m1-offline -- uv run --frozen python -m scripts.compatibility --offline --output planning/evidence/m1-offline-ci.json
+      - name: Verify M3 production local MCP integrations offline
+        working-directory: assignment1
+        run: python3 scripts/workflow.py run --label ci-m3-offline -- uv run --frozen python -m scripts.verify_m3 --offline --output planning/evidence/m3-offline-ci.json
       - name: Audit locked dependency environment
         working-directory: assignment1
         run: |
@@ -115,16 +118,27 @@ jobs:
           uv run --frozen pytest -q
           isolated_probe_status=0
           uv run --frozen python -m scripts.compatibility --offline --output planning/evidence/m1-offline-isolated-ci.json || isolated_probe_status=$?
-          python3 - "$source_assignment" <<'PY'
+          uv run --frozen python -m scripts.verify_m3 --offline --output planning/evidence/m3-offline-isolated-ci.json || isolated_probe_status=$?
+          copy_status=0
+          python3 - "$source_assignment" <<'PY' || copy_status=$?
           from pathlib import Path
           import sys
-          source = Path("planning/evidence/m1-offline-isolated-ci.json")
-          destination = Path(sys.argv[1]) / source
-          if source.exists():
-              with destination.open("xb") as stream:
-                  stream.write(source.read_bytes())
+          missing = []
+          for name in ("m1-offline-isolated-ci.json", "m3-offline-isolated-ci.json"):
+              source = Path("planning/evidence") / name
+              destination = Path(sys.argv[1]) / source
+              if source.is_file() and not source.is_symlink():
+                  with destination.open("xb") as stream:
+                      stream.write(source.read_bytes())
+              else:
+                  missing.append(name)
+          if missing:
+              raise SystemExit("A standalone probe did not produce its evidence report.")
           PY
-          exit "$isolated_probe_status"
+          if (( isolated_probe_status != 0 )); then
+            exit "$isolated_probe_status"
+          fi
+          exit "$copy_status"
       - name: Export only validated English JSON evidence
         id: export
         if: always() && steps.history_scan.outcome == 'success'
@@ -144,7 +158,8 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-# This CI validates foundation, M1 offline compatibility, and M2 offline tests.
+# This CI validates foundation, M1 compatibility, and M2/M3 offline tests.
+# M3 probes exercise both real local MCP servers in the checkout and a standalone copy.
 # It has no provider keys; test doubles never count as online service evidence.
 # Online model, remote MCP, and project-specific cloud gates are verified separately.
 # It does not deploy or change cloud accounts, IAM, billing, or enabled APIs.

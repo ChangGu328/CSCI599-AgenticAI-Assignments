@@ -1,0 +1,148 @@
+{
+  "acceptance": [
+    {
+      "criterion": "Real discovery and calls against each server",
+      "evidence": [
+        "m3-online-20260929.json",
+        "m3-http-20260929.json"
+      ],
+      "status": "passed"
+    },
+    {
+      "criterion": "Input schema validation",
+      "evidence": [
+        "m3-offline-20260929.json",
+        "tests/test_mcp_gateway.py",
+        "tests/test_catalog.py"
+      ],
+      "status": "passed"
+    },
+    {
+      "criterion": "Document additional server rationale",
+      "evidence": [
+        "README.md",
+        "mcp_servers/README.md",
+        "planning/decisions/0011-three-mcp-runtime-integrations.md"
+      ],
+      "status": "passed"
+    }
+  ],
+  "branch": "a1/m3-mcp-integrations",
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-architecture-decision-20260929.json",
+      "sha256": "4871a6c7c1315a5e2e7147e54f286d8aed5d3e4b9b4c226dd9793ffa527b4a93"
+    },
+    {
+      "path": "planning/evidence/m3-offline-20260929.json",
+      "sha256": "490dc4dbc939fded52bd73a9c47d1afa8776e229edf0c6d7bd727898e0a9b203"
+    },
+    {
+      "path": "planning/evidence/m3-online-20260929.json",
+      "sha256": "0d39d9e0df8d6552cd3871f955962836cc63281b890a0833653a416f997944ed"
+    },
+    {
+      "path": "planning/evidence/m3-http-20260929.json",
+      "sha256": "e8e289bd9133830a5e3ed8c033810c675c872c98abd8160047fc37c4995abd42"
+    },
+    {
+      "path": "planning/evidence/m3-standalone-20260929.json",
+      "sha256": "0bc8dd2cfa44ad8262552721354142b6f9d7d550092a6c54a38d9dd692a83db9"
+    },
+    {
+      "path": "planning/evidence/m3-standalone-fixture-followup-20260929.json",
+      "sha256": "74ae3057eb1c046361cfd19797470687fecae9e1651e6341a0f136e167fdb31b"
+    },
+    {
+      "path": "planning/evidence/m3-scanner-review-20260929.json",
+      "sha256": "96f12ee69be3db5adbfa9042f7e691d538b028786e3b364c968e1b52d079b507"
+    },
+    {
+      "path": "planning/evidence/m3-local-config-audit-20260929.json",
+      "sha256": "f0379fbc2899bbb9a50ed7d1dc91fe63dad4826bbbf98a14768b94709917c5e7"
+    },
+    {
+      "path": "planning/evidence/scaffold-check-1790642097850756000-7da4b6e3.json",
+      "sha256": "21d62d24d6bc7ad4f5ea76ad7e7889da53bbd2bb3cb36e89920e27ae7b7cae74"
+    },
+    {
+      "path": "planning/evidence/scaffold-check-1790642133989862000-8e7c7d14.json",
+      "sha256": "747423c80a8d5cf6c608449afe615bd1789f064d92f63127897bc41e56f3de4f"
+    }
+  ],
+  "implementation": [
+    "Maintained MCPAdapter with fixed endpoints/commands, safe exposed schemas, original-schema validation, bounded results and lifecycle cleanup.",
+    "Filesystem read-only public-note snapshot; original parameterized read-only SQLite metadata server; fixed hosted Tavily basic search.",
+    "Automatic model tool choice, bounded model/tool loop, atomic successful-turn native checkpoint, isolated per-request usage and tool metadata.",
+    "English standalone local guide, automatic safe prompt/decision/command evidence, real local protocol CI in checkout and isolated copy."
+  ],
+  "milestone": "M3",
+  "observed_online_usage": {
+    "dollar_cost": "Not measured; observed calls and token counts are not an account invoice.",
+    "failed_paid_probes": 0,
+    "http_chats": 3,
+    "input_tokens": 4566,
+    "model": "gpt-5.6-sol",
+    "model_calls": 6,
+    "output_tokens": 172,
+    "paid_probe_retries": 0,
+    "tavily_searches": 2
+  },
+  "preserved_failures": [
+    {
+      "cause": "Source credential-pattern guard caught two synthetic URL literals in a rejection test.",
+      "report": "planning/evidence/scaffold-check-1790642097850756000-7da4b6e3.json",
+      "resolution": "Construct the identical synthetic values at runtime; local and standalone focused tests passed. Guard unchanged."
+    },
+    {
+      "cause": "Default generic API key rule flagged two public source checksums.",
+      "report": "planning/evidence/m3-scanner-review-20260929.json",
+      "resolution": "Exact digest, field and evidence-path exceptions with seven positive/negative controls; default rules remain enabled."
+    }
+  ],
+  "remaining": [
+    "M4 actual-model no-tool, dependent-chain and held-out behavior evaluation.",
+    "M5 complete faults/security and native acceptance; ordinary processes are not OS sandboxes and SDK receipt precedes application output bounds.",
+    "M5C image implementation/verification only after M5; all GCP setup/deployment M6.",
+    "M7 live release, final diagrams/costs/ZIP and owner-written personal process narrative/reflection.",
+    "Feature branch commit, scans, PR, final exact-head push/PR CI and GitHub merge evidence follow in separate records."
+  ],
+  "schema_version": 1,
+  "scope": "Native three-server MCP integration; no container or cloud changes.",
+  "starting_revision": "ce7fbac1152dda8f817da7cfdfcc23b4e860f5f7",
+  "status": "complete",
+  "timestamp_utc": "2026-09-29T00:39:44.080536+00:00",
+  "verification": {
+    "ci_definition": "YAML, shell/Python blocks and synthetic failure propagation reviewed; final remote exact-head CI is the merge gate.",
+    "dependency_audits": {
+      "npm_vulnerabilities": 0,
+      "pip_vulnerabilities": 0,
+      "scope": "Known advisories at execution time, not proof of code safety."
+    },
+    "fixture_followup": {
+      "foundation_guard_passed": true,
+      "local_gateway_tests_passed": 34,
+      "runtime_unchanged": true,
+      "standalone_gateway_tests_passed": 34
+    },
+    "independent_reviews": "Catalog, gateway, probe, integrated tool loop and concurrent session accounting reviewed without an unresolved M3 blocker.",
+    "live_probe_source_hashes_match_current_runtime": true,
+    "offline_suite": {
+      "passed": 240,
+      "subtests_passed": 80,
+      "warning": "Pinned LangChain MCP adapter beta notice"
+    },
+    "ruff_format": "78 files formatted",
+    "ruff_lint": "passed",
+    "standalone_suite": {
+      "passed": 239,
+      "skip_reason": "Parent-repository ignore mirror is inapplicable without the semester root.",
+      "skipped": 1,
+      "subtests_passed": 80
+    },
+    "startup_validation_and_shutdown": "Fresh standalone native startup and invalid request passed with synthetic key; graceful SIGTERM shutdown confirmed; no inference.",
+    "strict_mypy": "18 source files passed",
+    "uv_lock_check": "passed",
+    "uv_pip_check": "130 installed packages compatible"
+  }
+}

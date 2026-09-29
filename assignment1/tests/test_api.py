@@ -32,7 +32,9 @@ class RecordingModel:
 
 
 def settings(**overrides: object) -> Settings:
-    return Settings(openai_key=SecretStr("synthetic-offline-credential"), **overrides)
+    return Settings(
+        openai_key=SecretStr("synthetic-offline-credential"), mcp_mode="off", **overrides
+    )
 
 
 def test_http_memory_isolation_and_private_telemetry(tmp_path: Path) -> None:

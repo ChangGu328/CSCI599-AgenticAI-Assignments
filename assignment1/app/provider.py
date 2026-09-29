@@ -7,7 +7,10 @@ from contextlib import AsyncExitStack
 from typing import Self
 
 import httpx
+from langchain_core.language_models import LanguageModelInput
 from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.runnables import Runnable
+from langchain_core.tools import BaseTool
 from langchain_openai import ChatOpenAI
 from langsmith import tracing_context
 from openai import (
@@ -29,14 +32,17 @@ class OpenAIChatModel:
     """Own both HTTP clients and close them with the application lifespan."""
 
     def __init__(
-        self, model: ChatOpenAI, sync_client: httpx.Client, async_client: httpx.AsyncClient
+        self,
+        model: Runnable[LanguageModelInput, AIMessage],
+        sync_client: httpx.Client,
+        async_client: httpx.AsyncClient,
     ) -> None:
         self._model = model
         self._sync = sync_client
         self._async = async_client
 
     @classmethod
-    async def create(cls, settings: Settings) -> Self:
+    async def create(cls, settings: Settings, tools: list[BaseTool] | None = None) -> Self:
         """Transfer client ownership only after the complete provider is initialized."""
         for name in ("openai", "httpx", "httpcore", "langsmith"):
             logging.getLogger(name).setLevel(logging.CRITICAL)
@@ -65,7 +71,13 @@ class OpenAIChatModel:
                 verbose=False,
                 cache=False,
             )
-            provider = cls(model, sync_client, async_client)
+            # Retain optional MCP schema fields; the gateway validates each real invocation.
+            active = (
+                model.bind_tools(tools, tool_choice="auto", strict=False, parallel_tool_calls=False)
+                if tools
+                else model
+            )
+            provider = cls(active, sync_client, async_client)
             cleanup.pop_all()
             return provider
 

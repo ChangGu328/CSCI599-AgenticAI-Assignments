@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import time
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
@@ -17,10 +17,12 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 from starlette.exceptions import HTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from app.agent import ChatModel, ConversationAgent
+from app.agent import ChatModel, ConversationAgent, ToolExecutor
 from app.errors import ServiceError
+from app.mcp_gateway import open_gateway
 from app.provider import OpenAIChatModel
-from app.settings import BODY_MAX_BYTES, QUERY_MAX_CHARS, Settings, load_settings
+from app.run_metrics import TurnMetrics
+from app.settings import BODY_MAX_BYTES, QUERY_MAX_CHARS, ROOT, Settings, load_settings
 from app.telemetry import Telemetry
 
 
@@ -151,8 +153,7 @@ class RequestBoundary:
                 status_code=status_code,
                 error_code=state.get("error_code"),
                 duration_ms=round((time.monotonic() - started) * 1000),
-                input_tokens=state.get("input_tokens"),
-                output_tokens=state.get("output_tokens"),
+                metrics=state.get("metrics"),
             )
 
 
@@ -160,6 +161,7 @@ def create_app(
     settings: Settings | None = None,
     *,
     model: ChatModel | None = None,
+    gateway: ToolExecutor | None = None,
     log_directory: Path | None = None,
 ) -> FastAPI:
     """Tests may inject an offline model; the production launcher never does."""
@@ -169,30 +171,40 @@ def create_app(
         configured = settings or load_settings()
         instance_id = str(uuid4())
         telemetry = Telemetry(instance_id, configured.model, log_directory)
-        provider: OpenAIChatModel | None = None
         try:
-            active_model = model
-            if active_model is None:
-                provider = await OpenAIChatModel.create(configured)
-                active_model = provider
-            application.state.instance_id = instance_id
-            application.state.request_limit = configured.max_concurrent_requests
-            application.state.telemetry = telemetry
-            application.state.agent = ConversationAgent(
-                active_model,
-                max_sessions=configured.max_sessions,
-                max_turns=configured.max_turns,
-                max_concurrent_requests=configured.max_concurrent_requests,
-                request_timeout_seconds=configured.request_timeout_seconds,
-                max_response_chars=configured.max_response_chars,
-            )
-            yield
+            async with AsyncExitStack() as stack:
+                active_gateway = gateway
+                if active_gateway is None and configured.mcp_mode != "off":
+                    active_gateway = await stack.enter_async_context(
+                        open_gateway(
+                            ROOT, tavily_key=configured.tavily_key, mode=configured.mcp_mode
+                        )
+                    )
+                active_model = model
+                if active_model is None:
+                    provider = await OpenAIChatModel.create(
+                        configured, tools=active_gateway.tools if active_gateway else None
+                    )
+                    stack.push_async_callback(provider.aclose)
+                    active_model = provider
+                application.state.instance_id = instance_id
+                application.state.stage = "M3" if active_gateway is not None else "M2"
+                application.state.request_limit = configured.max_concurrent_requests
+                application.state.telemetry = telemetry
+                application.state.agent = ConversationAgent(
+                    active_model,
+                    gateway=active_gateway,
+                    max_tool_calls=configured.max_tool_calls,
+                    max_model_calls=configured.max_model_calls,
+                    max_sessions=configured.max_sessions,
+                    max_turns=configured.max_turns,
+                    max_concurrent_requests=configured.max_concurrent_requests,
+                    request_timeout_seconds=configured.request_timeout_seconds,
+                    max_response_chars=configured.max_response_chars,
+                )
+                yield
         finally:
-            try:
-                if provider is not None:
-                    await provider.aclose()
-            finally:
-                telemetry.close()
+            telemetry.close()
 
     application = FastAPI(title="Assignment 1 Local Agent", lifespan=lifespan, debug=False)
     application.add_middleware(RequestBoundary, owner=application)
@@ -215,14 +227,20 @@ def create_app(
 
     @application.get("/health")
     async def health() -> dict[str, str]:
-        return {"status": "ok", "stage": "M2", "instance_id": application.state.instance_id}
+        return {
+            "status": "ok",
+            "stage": application.state.stage,
+            "instance_id": application.state.instance_id,
+        }
 
     @application.post("/chat", response_model=ChatResponse)
     async def chat(payload: ChatRequest, request: Request) -> ChatResponse:
         request.state.session_id = payload.session_id
-        result = await application.state.agent.reply(payload.query, payload.session_id)
-        request.state.input_tokens = result.input_tokens
-        request.state.output_tokens = result.output_tokens
+        metrics = TurnMetrics()
+        request.state.metrics = metrics
+        result = await application.state.agent.reply(
+            payload.query, payload.session_id, metrics=metrics
+        )
         return ChatResponse(response=result.response)
 
     return application

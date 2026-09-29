@@ -1,0 +1,50 @@
+{
+  "checks": [
+    {
+      "elapsed_seconds": 0.226,
+      "exit_code": 0,
+      "name": "standalone_foundation_check",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 2.532,
+      "exit_code": 0,
+      "name": "revised_gateway_tests",
+      "status": "passed",
+      "summary": "34 passed, 1 warning in 1.69s"
+    },
+    {
+      "elapsed_seconds": 0.035,
+      "exit_code": 0,
+      "name": "revised_fixture_ruff",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 0.011,
+      "exit_code": 0,
+      "name": "revised_fixture_format",
+      "status": "passed"
+    }
+  ],
+  "fixture": {
+    "new_sha256": "216d8f3b4a676cf877129ce1054da207248a3eb3c07e83c524f6cce99e33a87b",
+    "old_sha256": "9c20ed54c0358dd7832484620ed6057f86c1b7ffbe49cfb5e769738bf48f6a84",
+    "path": "tests/test_mcp_gateway.py"
+  },
+  "limitations": [
+    "This is a targeted follow-up to the prior fresh standalone reproduction, not another full install or complete suite run.",
+    "The original standalone and failed foundation reports remain unchanged."
+  ],
+  "locked_dependencies_unchanged": true,
+  "milestone": "M3",
+  "previous_evidence": {
+    "path": "planning/evidence/m3-standalone-20260929.json",
+    "sha256": "0bc8dd2cfa44ad8262552721354142b6f9d7d550092a6c54a38d9dd692a83db9"
+  },
+  "provider_requests": 0,
+  "runtime_sources_unchanged": true,
+  "schema_version": 1,
+  "scope": "Targeted standalone verification after a synthetic test URL literal was split into runtime concatenation for the foundation credential-pattern guard. Production behavior and fixture values are unchanged.",
+  "status": "passed",
+  "timestamp_utc": "2026-09-29T00:36:50.739682+00:00"
+}

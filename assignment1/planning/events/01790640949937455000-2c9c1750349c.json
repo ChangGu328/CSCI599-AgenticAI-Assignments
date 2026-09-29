@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-architecture-decision-20260929.json",
+      "sha256": "4871a6c7c1315a5e2e7147e54f286d8aed5d3e4b9b4c226dd9793ffa527b4a93"
+    }
+  ],
+  "git_commit": "ce7fbac1152dda8f817da7cfdfcc23b4e860f5f7",
+  "id": "01790640949937455000-2c9c1750349c",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Implement three genuine bounded MCP integrations, validated source-built SQLite, and a bounded automatic model/tool loop; retain native memory and deferred container/cloud scope.",
+  "timestamp_utc": "2026-09-29T00:15:49.937470+00:00"
+}

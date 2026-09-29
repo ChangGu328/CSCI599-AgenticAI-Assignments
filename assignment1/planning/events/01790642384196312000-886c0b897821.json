@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-scanner-review-20260929.json",
+      "sha256": "96f12ee69be3db5adbfa9042f7e691d538b028786e3b364c968e1b52d079b507"
+    }
+  ],
+  "git_commit": "ce7fbac1152dda8f817da7cfdfcc23b4e860f5f7",
+  "id": "01790642384196312000-886c0b897821",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Reviewed two public source-checksum scanner false positives with exact field, digest and path exceptions and seven controls; default detection remains enabled.",
+  "timestamp_utc": "2026-09-29T00:39:44.196327+00:00"
+}

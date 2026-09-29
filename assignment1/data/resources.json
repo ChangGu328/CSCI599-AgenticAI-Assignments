@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "resources": [
+    {
+      "id": "session-memory",
+      "title": "Native graph session memory",
+      "topic": "memory",
+      "summary": "A graph checkpointer retains thread state; separate thread identifiers isolate conversations.",
+      "note_path": "session-memory.md",
+      "source_url": "https://docs.langchain.com/oss/python/langgraph/add-memory"
+    },
+    {
+      "id": "mcp-tool-contracts",
+      "title": "MCP discovery and tool contracts",
+      "topic": "mcp",
+      "summary": "MCP discovery supplies tool descriptions and JSON schemas; clients invoke named tools with validated arguments.",
+      "note_path": "mcp-tool-contracts.md",
+      "source_url": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools"
+    },
+    {
+      "id": "sqlite-read-only",
+      "title": "Read-only SQLite resource access",
+      "topic": "database",
+      "summary": "Read-only database URIs and query-only connections restrict a catalog to retrieval operations.",
+      "note_path": "sqlite-read-only.md",
+      "source_url": "https://www.sqlite.org/uri.html"
+    },
+    {
+      "id": "http-validation",
+      "title": "Validate HTTP request bodies",
+      "topic": "http",
+      "summary": "Typed request models reject missing, malformed, or unexpected input before an agent runs.",
+      "note_path": "http-validation.md",
+      "source_url": "https://fastapi.tiangolo.com/tutorial/body/"
+    },
+    {
+      "id": "parameterized-queries",
+      "title": "Parameterized database queries",
+      "topic": "database",
+      "summary": "SQL placeholders keep user-supplied values separate from the fixed query structure.",
+      "note_path": "parameterized-queries.md",
+      "source_url": "https://docs.python.org/3.13/library/sqlite3.html"
+    },
+    {
+      "id": "structured-tool-results",
+      "title": "Structured MCP tool results",
+      "topic": "mcp",
+      "summary": "Typed tool return values provide bounded structured records that clients can validate before using.",
+      "note_path": "structured-tool-results.md",
+      "source_url": "https://gofastmcp.com/servers/tools"
+    }
+  ]
+}

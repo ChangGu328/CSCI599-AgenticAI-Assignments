@@ -1,14 +1,11 @@
 # CSCI 599 Assignment 1: Tool-Using Agent with MCP
 
-**Status: M2 complete - local HTTP agent and native memory verified.**
-The native FastAPI service uses LangGraph session memory and an OpenAI model.
-[The real HTTP probe](planning/evidence/m2-http-local-20260925.json) verifies the
-contract, controlled validation errors, same-session recall, and isolation in one
-process lifetime. Production MCP integration remains M3; complete native local
-acceptance is M5, containerization M5C, GCP setup/deployment M6, and submission M7.
-See [the completion report](planning/evidence/m2-completion-20260925.json),
-[milestone status](planning/STATUS.md), and the
-[local service guide](planning/M2_LOCAL_SERVICE.md).
+**Status: M3 complete - three real MCP integrations verified.**
+The native FastAPI service uses LangGraph session memory, OpenAI, and three real
+MCP integrations. See the [M3 local guide](planning/M3_MCP_INTEGRATIONS.md),
+[milestone status](planning/STATUS.md), and [M3 decision](planning/decisions/0011-three-mcp-runtime-integrations.md).
+M4 evaluates broader agent behavior; M5 completes native safety acceptance;
+M5C verifies containers; M6 sets up and deploys GCP; M7 finalizes submission.
 
 This directory is the complete Assignment 1 project and future submission root.
 It must remain independently usable outside the semester repository. All submission
@@ -25,7 +22,8 @@ content is English. Read [AGENTS.md](AGENTS.md) for development rules and
 - Automated regression, lint, format, type, dependency, and secret checks.
 - A native local `/chat` service with framework-native memory, bounded requests,
   controlled errors, private metadata logs, and a real HTTP verification command.
-- A structure for future MCP servers and release evidence.
+- Real Filesystem, Tavily Search, and original SQLite MCP integrations, schema
+  validation, a bounded model/tool loop, and explicit protocol/HTTP probes.
 
 Compatibility probes do not establish that the final HTTP agent satisfies a rubric
 criterion. M1 completion covers actual model, local/remote MCP, native memory,
@@ -84,16 +82,24 @@ is preserved; later results describe the code inspected during that audit.
 
 ## Local quick start
 
-Use Python 3.13.15 and uv 0.12.18. From this directory:
+Use Python 3.13.15, uv 0.12.18, Node 24.21.0, and npm 11.19.0.
+Activate the pinned Node version before installation and every launch; see
+[M1 setup](planning/M1_COMPATIBILITY.md#independent-setup). From this directory:
 
 ```sh
 uv sync --locked --dev
+node --version
+npm ci --ignore-scripts
 ```
 
 If `.env` does not exist, copy `.env.example` to `.env`, set `OPENAI_API_KEY`
-privately, and restrict the file with `chmod 600 .env`. Preserve an existing `.env`.
+and `TAVILY_API_KEY` privately, and restrict the file with `chmod 600 .env`.
+Preserve an existing `.env`.
 The verified model is `gpt-5.6-sol`; model access and provider charges apply.
-No Node runtime, MCP credentials, Docker, or GCP project is needed for M2 launch.
+Default mode `all` starts all three MCP integrations and requires both keys.
+`A1_MCP_MODE=local` omits Tavily for local integration work; `off` retains the
+historical M2 no-tool mode. Neither restricted mode proves full M3 acceptance.
+Docker and a GCP project are not required.
 
 ```sh
 uv run --frozen python main.py
@@ -114,7 +120,7 @@ curl -sS http://127.0.0.1:8080/chat \
 `/health` checks process readiness without calling the provider. Each valid chat
 can incur model usage. The same session ID preserves successful turns in this
 process; restart clears memory. Session IDs provide separation, not authentication.
-Keep the development service on loopback. See [the guide](planning/M2_LOCAL_SERVICE.md)
+Keep the development service on loopback. See [the guide](planning/M3_MCP_INTEGRATIONS.md)
 for limits, error codes, testing, logs, and recovery.
 
 ## Application scope
@@ -123,7 +129,7 @@ The completed assignment will help a user find course resources, read local rese
 compare them with current web information. It will also answer general questions
 without tools when a tool is unnecessary.
 
-The implemented M2 HTTP contract is:
+The implemented HTTP contract is:
 
 ```text
 POST /chat
@@ -133,62 +139,68 @@ Response: {"response": "The final answer"}
 
 The implemented stack is FastAPI, LangGraph, an OpenAI cloud model, and a native
 `InMemorySaver` created once during application startup. Each `session_id` maps to
-a LangGraph `thread_id`. M2 has no tools: the production model answers from the
-query and successful conversation history. M3 adds the MCP client and servers.
+a LangGraph `thread_id`. The model can answer directly or use the M3 gateway
+and three servers, then retain the completed tool transcript in native memory.
 Final cloud memory is required only while the same instance remains alive.
 
-| Proposed MCP server | Transport | Purpose | Planned restriction |
+| Implemented MCP server | Transport | Exposed tools | Restriction |
 | --- | --- | --- | --- |
-| Filesystem MCP | Local stdio subprocess | Read and search bundled notes | Dedicated read-only directory and allowed read tools |
-| Tavily Search MCP | Remote Streamable HTTP | Retrieve current web information | Controlled endpoint, protected credentials, bounded results |
-| Course Resources MCP | Local stdio subprocess | Query a bundled SQLite resource catalog | Read-only parameterized queries; no arbitrary SQL |
+| Filesystem MCP | Local stdio | `filesystem_read_text_file` | Enum of bundled note basenames; temporary read-only snapshot |
+| Tavily Search MCP | Remote Streamable HTTP | `tavily_search` | Fixed endpoint; basic search, 1-3 results, one search per turn |
+| Course Resources MCP | Local stdio | `resources_search_resources`, `resources_get_resource` | Original SQLite server; validated arguments and read-only parameterized queries |
 
-The third server earns coverage for the additional-server criterion and supplies a
-structured lookup step before reading a note or searching the web. It must be a real
-independent MCP server, not an ordinary Python helper counted as a server.
+The third server supplies structured resource IDs, topics, source URLs, and note
+paths. Its metadata lookup complements file content and current web search. It is
+an independent genuine MCP server with `tools/list` and `tools/call`, implemented
+in `mcp_servers/course_resources.py`. Six original public notes and the JSON catalog
+are bundled; SQLite is deterministically generated into ignored `.artifacts/`.
 
-A representative multi-step task is: find a catalog entry about session memory,
-read the linked local note, search current official guidance, and compare the two.
-Production responses must come from genuine protocol discovery and invocation.
+A representative future M4 evaluation is: find a catalog entry about session
+memory, read its linked note, search current guidance, and compare the sources.
+Targeted M3 smoke prompts do not establish held-out or multi-step task accuracy.
 
 ## Current system architecture
 
-This diagram describes the tested native M2 application. MCP and deployment are
-future stages; update the diagram again when they are implemented.
+This diagram describes the M3 native application; deployment is still planned.
 
 ```mermaid
 flowchart LR
     USER[Local client] <-->|POST /chat| API[FastAPI validation and limits]
     subgraph PROCESS[One native Python process]
-        API <--> GRAPH[LangGraph conversation graph]
+        API <--> GRAPH[LangGraph bounded model and tool loop]
         GRAPH <--> MEMORY[Native InMemorySaver]
         API --> LOG[Private bounded metadata logs]
+        GRAPH <--> GATEWAY[Schema validation and MCPAdapter]
     end
     GRAPH <-->|Responses API| MODEL[OpenAI GPT-5.6 Sol]
+    GATEWAY <-->|stdio| FS[Filesystem MCP: public note snapshot]
+    GATEWAY <-->|stdio| CATALOG[Course Resources MCP: read-only SQLite]
+    GATEWAY <-->|Streamable HTTP| TAVILY[Tavily hosted MCP]
     CONFIG[Local .env or environment] --> API
 ```
 
-## Proposed tool invocation flow
+## Current tool invocation flow
 
-This is the future M3-M4 tool loop, not implemented M2 behavior. M2 executes one
-model step with successful conversation history and stores the validated answer;
-no tool selection or tool execution is claimed. Replace this proposal with the
-verified loop before final submission.
+The model selects tools with automatic tool choice. Production routing has no
+keyword lookup. Offline tests cover no-tool and multi-tool paths; M4 will evaluate
+those behaviors with broader actual-model tasks. Only a completed validated turn
+enters successful conversation history; failed pending state can remain in RAM.
 
 ```mermaid
 flowchart TD
-    INPUT[User query] --> ENTRY[Agent entry: restore session state]
-    ENTRY --> REASON[LLM reasoning step]
-    REASON --> SELECT{Tool selection}
-    SELECT -->|No tool needed| FINAL[Final response]
-    SELECT -->|Tool needed| VALIDATE[Validate permission and arguments]
-    VALIDATE --> CALL[MCP tools/call request]
-    CALL --> RESULT[MCP server result or controlled error]
-    RESULT --> SYNTHESIS[LLM synthesis step]
-    SYNTHESIS --> MORE{More information needed?}
-    MORE -->|Yes, within limits| REASON
-    MORE -->|No| FINAL
-    FINAL --> SAVE[Save framework checkpoint and return response]
+    INPUT[Validated query and session] --> RESTORE[Lock session and restore native history]
+    RESTORE --> MODEL[Model call within turn deadline and count limit]
+    MODEL --> CHOICE{Tool calls returned?}
+    CHOICE -->|No| FINAL[Validate final answer]
+    CHOICE -->|Yes| GUARD[Validate names IDs limits and argument schemas]
+    GUARD --> CALL[Real MCP tools/call]
+    CALL --> RESULT[Bounded result or controlled tool error]
+    RESULT --> MORE{Model call budget remains?}
+    MORE -->|Yes| MODEL
+    MORE -->|No| ERROR[Controlled HTTP error and safe metadata]
+    GUARD -->|Invalid| ERROR
+    FINAL --> SAVE[Commit whole successful turn to native checkpoint]
+    SAVE --> RESPONSE[Return response and safe metadata]
 ```
 
 ## Proposed deployment topology
@@ -219,10 +231,10 @@ flowchart LR
 
 ## Runtime setup, run, and deployment
 
-Native M2 setup and launch are verified above and in the
-[local service guide](planning/M2_LOCAL_SERVICE.md). Deployment remains unimplemented.
-M1 locks Python 3.13.15, Node 24.21.0, and dependencies. M3-M5 complete native local
-integrations, evaluations, safety, and full HTTP acceptance. M5C then implements
+Native M3 setup and launch are documented above and in the
+[integration guide](planning/M3_MCP_INTEGRATIONS.md). Deployment remains unimplemented.
+M1 locks Python 3.13.15, Node 24.21.0, and dependencies. M3 integrates the real servers; M4-M5 complete
+evaluations, safety, and full native HTTP acceptance. M5C then implements
 and verifies the container, including integrated image regression.
 Only after M5C passes will M6 create/select the GCP project, verify prerequisites,
 deploy the first service, and run final live acceptance. Docker and a GCP project
@@ -254,9 +266,10 @@ failure handling, safe boundaries, and a standalone submission.
 Offline tests now exercise HTTP validation and errors, native graph memory,
 concurrency and failure recovery, provider configuration, private log rotation, and
 probe cleanup, using explicitly injected test doubles. Strict typing covers the
-application, launcher, and M1/M2 probes. The separate real local HTTP report proves
-bounded model-backed recall and isolation. Production MCP behavior evaluations and
-Cloud Run checks remain later milestones.
+application, custom server/catalog builder, launcher, and M1/M2/M3 probes. The separate real local HTTP report proves
+bounded model-backed recall and isolation. M3 adds real local/remote protocol checks and targeted
+tool-backed HTTP smoke checks. Broad behavior evaluation and Cloud Run checks
+remain later milestones.
 
 ## Cost disclosure
 
@@ -271,6 +284,10 @@ successful GPT-5.6 Sol requests, with 744 reported input tokens and 126 output t
 no MCP calls occurred. These are observed usage counts, not an account-wide billing
 statement. No deployment charges were incurred by these local checks. The keyless
 Tavily exploration endpoint is free and rate limited.
+
+M3 used six successful model calls with 4,566 input and 172 output tokens,
+plus two Tavily searches across direct protocol and HTTP acceptance. See the
+[M3 evidence and budgets](planning/M3_MCP_INTEGRATIONS.md#repeatable-acceptance).
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured
@@ -327,6 +344,6 @@ recorded separately; a source link is not verification evidence:
 - [OpenAI model documentation](https://developers.openai.com/api/docs/models)
 - [Cloud Run documentation](https://cloud.google.com/run/docs)
 
-The Course Resources MCP server is planned as original assignment code. Record any
+The Course Resources MCP server is original assignment code. Record any
 copied or substantially adapted external code in both source comments and the
 process log. Update this list to identify exact implementations and versions used.
