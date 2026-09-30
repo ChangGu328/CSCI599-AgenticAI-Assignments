@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-open-meteo-decision-20260930.json",
+      "sha256": "cb2b5d304ab6125a0a6d99b1f3a8aed4a23d67fca97335bb343cb18a3047d461"
+    }
+  ],
+  "git_commit": "265b9eb011e87f0ed3d59bae798dafeb66f3b63a",
+  "id": "01790727316363940000-611f416b2592",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Supersede the original SQLite third server with pinned no-key Open-Meteo MCP and two bounded weather tools; retain immutable history only.",
+  "timestamp_utc": "2026-09-30T00:15:16.363964+00:00"
+}

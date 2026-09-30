@@ -30,7 +30,8 @@ paths = [
 
 # M3 source-file hashes reviewed in planning/evidence/m3-scanner-review-20260929.json.
 # Require the exact matched field, one independently recomputed digest, and a
-# workflow event or explicitly named M3 protocol report, including CI exports.
+# workflow event or explicitly named original/replacement M3 protocol report,
+# including the two fixed-name replacement CI exports.
 [[rules.allowlists]]
 description = "Two exact public M3 API source checksums in immutable workflow evidence."
 condition = "AND"
@@ -42,4 +43,6 @@ regexes = [
 paths = [
   '''(^|/)(assignment1/)?(planning/events|\.artifacts/ci-evidence/events|events)/[0-9]{20}-[0-9a-f]{12}\.json$''',
   '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m3-(offline-20260929|online-20260929|http-20260929|standalone-20260929|offline-ci|offline-isolated-ci)\.json$''',
+  '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m3-open-meteo-(?:offline|online|http)-20260930\.json$''',
+  '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m3-open-meteo-offline-(?:ci|isolated-ci)-20260930\.json$''',
 ]

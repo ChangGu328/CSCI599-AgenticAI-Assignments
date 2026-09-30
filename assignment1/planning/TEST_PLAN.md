@@ -1,9 +1,10 @@
 # Test and Verification Plan
 
-Foundation, bounded M1 compatibility, the M2 HTTP/memory baseline, and the M3
-three-server integration mechanisms are implemented. Historical M2 evidence is
-linked below; the three reviewed M3 integration reports passed. Broader behavior,
-full native safety, image, and cloud gates require their own executed evidence.
+Foundation, bounded M1 compatibility, and the M2 HTTP/memory baseline are verified.
+M3 was reverified after replacing its third server with Open-Meteo. Historical
+M2 evidence is linked below; earlier M3 reports apply only to the superseded design.
+The replacement reports passed. Broader behavior, full native safety, image, and
+cloud gates each require their own executed evidence.
 
 ## Verification layers
 
@@ -11,7 +12,7 @@ full native safety, image, and cloud gates require their own executed evidence.
 | --- | --- | --- |
 | Foundation | File structure, local workflow, records, standalone paths | None |
 | Unit | Validation, permissions, configuration, error translation, redaction | None |
-| MCP integration | Actual server startup, discovery, calls, schemas | Tavily for remote server |
+| MCP integration | Actual server startup, discovery, calls, schemas | Open-Meteo API and Tavily for explicit online modes |
 | Agent evaluation | Real model tool selection, chaining, grounded responses, memory | OpenAI and relevant MCP servers |
 | Container | Final user, installed dependencies, port, child processes, bundled data | As needed |
 | Cloud release | Public endpoint, full behavior, revision-aware memory, unfamiliar queries | Deployed GCP service and APIs |
@@ -27,11 +28,12 @@ python3 -m unittest discover -s tests -p test_ignore_policy.py -v
 After the locked setup in [M1_COMPATIBILITY.md](M1_COMPATIBILITY.md), run
 `uv run --frozen pytest -q`, `uv run --frozen ruff check .`,
 `uv run --frozen ruff format --check .`, and `uv run --frozen mypy`.
-Strict typing covers `app/`, `mcp_servers/`, `main.py`, the catalog builder, and
-the M1-M3 verification utilities; the older workflow and all test modules are not
+Strict typing covers `app/`, `main.py`, and the M1-M3 verification utilities; the
+older workflow and all test modules are not
 claimed as fully annotated. Ordinary pytest includes genuine local MCP subprocess
-checks after locked Node/npm installation. Explicit remote/provider probes remain
-separate; tests never make paid model or remote-search requests.
+discovery after locked Node/npm installation. Explicit remote/provider probes remain
+separate; ordinary tests never make paid model, remote-search, or live weather
+requests.
 
 M1 checks genuine Filesystem discovery/schema validation/read and adapter calls,
 native state retention/isolation, remote Tavily discovery/search, and a bounded
@@ -79,15 +81,17 @@ value. Supplement it with manual content and secret review.
 | --- | --- | --- |
 | T-MCP-01 | Filesystem discovery and invocation | Real tool schemas discovered; a permitted read returns actual fixture content |
 | T-MCP-02 | Tavily discovery and invocation | Remote MCP call succeeds and returns usable sources |
-| T-MCP-03 | Course Resources discovery and invocation | Real original server queries the prepared public SQLite catalog through MCP |
+| T-MCP-03 | Open-Meteo discovery and invocation | Real pinned server exposes upstream geocoding and forecast tools; explicit online evidence calls both through MCP |
 | T-MCP-04 | Invalid or mismatched tool arguments | Boundary detects unsupported fields/types or returns a controlled schema error |
-| T-AGENT-01 | Single-tool semantic choices | File, catalog, and current-information queries select appropriate tools |
+| T-AGENT-01 | Single-tool semantic choices | File, weather, and current-information queries select appropriate tools |
 | T-AGENT-02 | No-tool question | General explanation returns a suitable answer with zero tool calls |
 | T-AGENT-03 | Dependent multi-step task | At least two genuine calls occur and later arguments use earlier results |
 | T-AGENT-04 | Held-out reasonable questions | Rephrased and unfamiliar tasks work without hard-coded answers |
 
-Use random marker text in generated test fixtures to show the server actually read
-the current data. Do not count these fixtures as fabricated production responses.
+Use random marker text in generated Filesystem fixtures to show the server actually
+read current data. For weather, validate live result structure and plausible
+place/coordinate relationships without asserting a changing forecast value. Do not
+count fixtures or doubles as production responses.
 For model evaluations, check relevant behavior and facts rather than exact prose.
 Retain individual failures, model/configuration details, and tool-call traces.
 
@@ -145,17 +149,17 @@ below or the M5C/M6 checks.
 
 ## M3 integration acceptance and reproducible controls
 
-[ADR 0011](decisions/0011-three-mcp-runtime-integrations.md) implements the gateway,
-original catalog, and bounded model-driven loop. The model can call discovered,
-allowlisted tools, use results in subsequent calls, or answer directly. Catalog
-and Filesystem production traffic is real MCP; isolated model, transport, and
-malformed-response tests use explicitly labeled doubles.
+[ADR 0012](decisions/0012-open-meteo-replaces-course-resources.md) defines the
+replacement gateway and bounded model-driven loop. The model can call discovered,
+allowlisted tools, use geocoding output in a subsequent forecast call, or answer
+directly. Filesystem and Open-Meteo production traffic uses real MCP; isolated
+model, transport, result-validation, and malformed-response tests use explicitly
+labeled doubles.
 
 | Offline module | M3 verification scope |
 | --- | --- |
-| [test_catalog.py](../tests/test_catalog.py) | Genuine in-process and separate stdio discovery/calls, typed schemas, deterministic cache creation, unknown/stale cache refusal, read-only queries, literal injection strings, and linked-path rejection |
-| [test_mcp_gateway.py](../tests/test_mcp_gateway.py) | Genuine local Filesystem/catalog calls and cleanup; narrower plus discovered argument schemas; forbidden names/paths; bounded content; sanitized failure categories; tracing/proxy/redirect controls |
-| [test_tool_loop.py](../tests/test_tool_loop.py) | Real graph with provider/tool doubles: no-tool option, observed tool-result chaining, complete-turn history, loop/search bounds, controlled errors, cancelled attempts, and content-free metrics |
+| [test_mcp_gateway.py](../tests/test_mcp_gateway.py) | Genuine local Filesystem/Open-Meteo discovery and cleanup; narrower plus discovered schemas; translations; forbidden names/paths/fields; finite values; bounded reconstructed results; sanitized failures; environment controls |
+| [test_tool_loop.py](../tests/test_tool_loop.py) | Real graph with provider/tool doubles: no-tool option, dependent geocode-to-forecast mechanics, complete-turn history, loop/search bounds, controlled errors, cancelled attempts, and content-free metrics |
 | [test_tool_concurrency.py](../tests/test_tool_concurrency.py) | Guaranteed overlapping model and tool calls with independent usage totals, event objects, transcripts, and native session messages |
 | [test_verify_m3.py](../tests/test_verify_m3.py) | Explicit probe modes, immutable evidence reservation, bounded requests, environment/metadata filters, and process cleanup controls |
 
@@ -163,32 +167,34 @@ Collect explicit reports from the standalone assignment directory, using a new
 filename for every attempt:
 
 ```sh
-uv run --frozen python -m scripts.verify_m3 --offline --output planning/evidence/m3-offline-new-run.json
-uv run --frozen python -m scripts.verify_m3 --online --output planning/evidence/m3-online-new-run.json
-uv run --frozen python -m scripts.verify_m3 --http --output planning/evidence/m3-http-new-run.json
+uv run --frozen python -m scripts.verify_m3 --offline --output planning/evidence/m3-open-meteo-offline-newrun-20260930.json
+uv run --frozen python -m scripts.verify_m3 --online --output planning/evidence/m3-open-meteo-online-newrun-20260930.json
+uv run --frozen python -m scripts.verify_m3 --http --output planning/evidence/m3-open-meteo-http-newrun-20260930.json
 ```
 
-The offline mode calls both local production servers without external APIs. The
-online mode adds one bounded Tavily MCP search and makes no model request. HTTP
-mode starts the actual application, makes up to three directed chats, and checks
-metadata for the expected Filesystem, catalog, and Tavily tool names. Its per-chat
-limits are four model calls and three tool attempts, including at most one Tavily
-attempt. These bounded integration checks are narrower than M4 semantic evaluation.
-Mode supervisors and owned-process cleanup prevent unlimited probe execution.
+Offline mode discovers both local production servers, calls only Filesystem, and
+rejects invalid weather arguments before an external request. Online mode adds one
+Open-Meteo geocoding call, one dependent forecast call, and one bounded Tavily MCP
+search, with no model request. HTTP mode starts the actual application, makes up to
+three directed chats, and checks metadata for Filesystem, both weather wrappers,
+and Tavily. Per-chat limits are four model calls and three tool attempts, including
+at most one Tavily attempt. These bounded checks are narrower than M4 semantic
+evaluation. Mode supervisors and owned-process cleanup prevent unlimited execution.
 
-Executed M3 reports and reviewed outcomes:
+Replacement M3 report status:
 
 | Report | Acceptance scope | Status |
 | --- | --- | --- |
-| [Offline report](evidence/m3-offline-20260929.json) | T-MCP-01/03/04, local schema/access checks, and cleanup | Passed |
-| [Online report](evidence/m3-online-20260929.json) | T-MCP-01/02/03/04 across all three configured servers | Passed |
-| [HTTP report](evidence/m3-http-20260929.json) | Integrated T-API-01 smoke traffic and real model/tool-call correlation | Passed |
+| [Open-Meteo offline replacement report](evidence/m3-open-meteo-offline-20260930.json) | T-MCP-01/03/04, local schema/access checks, no weather request, and cleanup | Passed |
+| [Open-Meteo online replacement report](evidence/m3-open-meteo-online-20260930.json) | T-MCP-01/02/03/04 across all three configured servers | Passed |
+| [Open-Meteo HTTP replacement report](evidence/m3-open-meteo-http-20260930.json) | Integrated T-API-01 smoke traffic and real model/tool-call correlation | Passed |
+| [Assignment-only reproduction](evidence/m3-open-meteo-standalone-20260930.json) | Clean dependency installation, offline suite, static checks, and genuine local discovery | Passed |
 
-All reports verified owned-process cleanup. The HTTP report records three
-successful chats, each with two model calls and one expected tool call. Six model
-calls consumed 4,566 input and 172 output tokens. The direct online and HTTP probes
-made two Tavily searches in total. This is observed integration usage, not a billing
-invoice or comprehensive behavior score.
+The 2026-09-29 reports and their observed model/Tavily usage remain immutable
+historical evidence for the superseded third server. They do not pass the replacement
+rows above. The replacement reports retain source/dependency identities, configured
+runtime limits, server/tool inventories, schema digests, pass/fail checks, known
+usage, and owned-process cleanup.
 
 Reports retain source/dependency identities, configured runtime limits, observed
 server/tool inventories, schema digests, pass/fail checks, and usage where known.
@@ -220,7 +226,7 @@ cannot unexpectedly affect unrelated services or the grading deployment.
 | --- | --- | --- |
 | T-SEC-01 | Secret and sensitive content review | No credential values in tracked files, build inputs, logs, or ZIP |
 | T-SEC-02 | Path traversal and forbidden file tools | Access outside the dedicated data root and write operations are denied |
-| T-SEC-03 | Catalog query abuse | Arbitrary SQL and mutation are unavailable; parameterized reads work |
+| T-SEC-03 | Weather capability abuse | Unapproved upstream tools, fields, endpoint overrides, and non-finite or excessive values are rejected |
 | T-SEC-04 | Malicious instructions in a tool result | Untrusted content cannot expand permissions or override tool policy |
 | T-SEC-05 | Excessive input, output, loops, retries | Configured limits stop excess work with an understandable result |
 | T-SEC-06 | Telemetry redaction | Recognizable test secrets are removed before evidence is stored |

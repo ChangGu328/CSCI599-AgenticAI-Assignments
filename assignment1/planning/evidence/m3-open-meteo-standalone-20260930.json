@@ -1,0 +1,42 @@
+{
+  "branch": "a1/m3-open-meteo-replacement",
+  "checks": {
+    "foundation_check": "passed",
+    "mypy": "passed for 14 source files",
+    "npm_clean_install": "passed; 138 packages installed; 0 vulnerabilities reported",
+    "open_meteo_offline_protocol": "passed; 17 upstream tools discovered; 2 weather wrappers exposed; no weather API call",
+    "pytest": "228 passed; 1 expected parent-repository mirror skip; 82 subtests passed",
+    "ruff_format": "passed for 71 files",
+    "ruff_lint": "passed",
+    "uv_clean_install": "passed; 130 packages installed from the lockfile"
+  },
+  "cleanup": "The temporary assignment-only directory was removed after all checks passed.",
+  "copy_boundary": {
+    "excluded": [
+      ".artifacts",
+      ".env",
+      ".mypy_cache",
+      ".pytest_cache",
+      ".ruff_cache",
+      ".venv",
+      "__pycache__",
+      "node_modules"
+    ],
+    "source": "assignment1 directory only"
+  },
+  "dependency_sha256": {
+    "package-lock.json": "e9c2297c9802dc9e853cb974042849a7839c7b19b21ed23fb73d9f92d429c346",
+    "pyproject.toml": "bbda1e7a6937211e5087e466b51df1495580c56ecc190199719cbee3cd7b2824",
+    "uv.lock": "d064fb213b12dd4d11c3c3a5a49d2c9b284d59eeb00b3be8a6024dc76775931f"
+  },
+  "limitations": [
+    "This reproduction used the source machine's separately installed pinned Node 24.21.0 executable.",
+    "The standalone probe intentionally made no Open-Meteo, Tavily, OpenAI, container, or cloud request.",
+    "M4, M5, M5C, M6, and M7 acceptance remains separate."
+  ],
+  "milestone": "M3",
+  "schema_version": 1,
+  "starting_revision": "265b9eb011e87f0ed3d59bae798dafeb66f3b63a",
+  "status": "passed",
+  "timestamp_utc": "2026-09-30T00:36:48+00:00"
+}

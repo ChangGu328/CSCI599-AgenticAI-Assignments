@@ -42,8 +42,12 @@ class ConcurrentModelDouble:
             content="",
             tool_calls=[
                 {
-                    "name": "resources_get_resource",
-                    "args": {"resource_id": query},
+                    "name": "weather_get_forecast",
+                    "args": {
+                        "latitude": 34.0 if query == "first" else 40.7,
+                        "longitude": -118.2 if query == "first" else -74.0,
+                        "forecast_days": 1,
+                    },
                     "id": f"call_{query}",
                 }
             ],
@@ -58,7 +62,7 @@ class ConcurrentModelDouble:
 class ConcurrentGatewayDouble:
     """Public synthetic results distinguish tool transcripts between requests."""
 
-    tools = [SimpleNamespace(name="resources_get_resource")]
+    tools = [SimpleNamespace(name="weather_get_forecast")]
 
     def __init__(self) -> None:
         self.both_started = asyncio.Event()
@@ -69,10 +73,10 @@ class ConcurrentGatewayDouble:
         if self.started == 2:
             self.both_started.set()
         await self.both_started.wait()
-        marker = str(arguments["resource_id"])
+        marker = "first" if arguments["latitude"] == 34.0 else "second"
         return ToolOutcome(
-            text=f'{{"resource":"{marker}"}}',
-            server="resources",
+            text=f'{{"forecast":"{marker}"}}',
+            server="open_meteo",
             name=name,
             success=True,
             error_code=None,
@@ -99,10 +103,10 @@ async def test_overlapping_tool_turns_isolate_metrics_and_native_messages() -> N
         assert answer.output_tokens == 5
         assert answer.model_calls == metrics.model_calls == 2
         assert answer.turns == 1
-        assert answer.tool_names == ("resources_get_resource",)
+        assert answer.tool_names == ("weather_get_forecast",)
         assert len(metrics.tool_events) == 1
         assert metrics.tool_events[0]["success"] is True
-        assert metrics.tool_events[0]["server"] == "resources"
+        assert metrics.tool_events[0]["server"] == "open_meteo"
     assert first_metrics.tool_events is not second_metrics.tool_events
     assert first_metrics.tool_events[0] is not second_metrics.tool_events[0]
 
@@ -114,7 +118,7 @@ async def test_overlapping_tool_turns_isolate_metrics_and_native_messages() -> N
         ]
         tool_messages = [message for message in messages if isinstance(message, ToolMessage)]
         assert len(tool_messages) == 1
-        assert tool_messages[0].content == f'{{"resource":"{marker}"}}'
+        assert tool_messages[0].content == f'{{"forecast":"{marker}"}}'
         assert tool_messages[0].tool_call_id == f"call_{marker}"
         assert messages[-1].content == f"Final answer for {marker}."
         assert len(model.histories[marker]) == 2

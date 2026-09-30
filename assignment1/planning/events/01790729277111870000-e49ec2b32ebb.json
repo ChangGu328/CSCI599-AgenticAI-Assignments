@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M3",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-open-meteo-completion-20260930.json",
+      "sha256": "06c7a59a81b7f7cc56d7559df847f459843d3705ac54e7381e475644f97d9fd1"
+    }
+  ],
+  "git_commit": "265b9eb011e87f0ed3d59bae798dafeb66f3b63a",
+  "id": "01790729277111870000-e49ec2b32ebb",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M3 is complete with Filesystem, pinned Open-Meteo, and Tavily MCP integrations; the original Course Resources implementation is retired and later milestones remain pending.",
+  "timestamp_utc": "2026-09-30T00:47:57.111898+00:00"
+}

@@ -1,0 +1,163 @@
+{
+  "acceptance": [
+    {
+      "criterion": "Real discovery and calls against Filesystem, Open-Meteo, and Tavily MCP servers",
+      "evidence": [
+        "m3-open-meteo-offline-20260930.json",
+        "m3-open-meteo-online-20260930.json",
+        "m3-open-meteo-http-20260930.json"
+      ],
+      "status": "passed"
+    },
+    {
+      "criterion": "Restrictive discovered-schema validation and bounded weather translation",
+      "evidence": [
+        "m3-open-meteo-offline-20260930.json",
+        "tests/test_mcp_gateway.py",
+        "scripts/verify_m3.py"
+      ],
+      "status": "passed"
+    },
+    {
+      "criterion": "Document the Open-Meteo server rationale, source, license, attribution, privacy, and operating boundary",
+      "evidence": [
+        "README.md",
+        "app/README.md",
+        "planning/M3_MCP_INTEGRATIONS.md",
+        "planning/decisions/0012-open-meteo-replaces-course-resources.md"
+      ],
+      "status": "passed"
+    },
+    {
+      "criterion": "Remove the retired Course Resources implementation and current documentation",
+      "evidence": [
+        "planning/decisions/0012-open-meteo-replaces-course-resources.md",
+        "PROCESS_LOG.md"
+      ],
+      "status": "passed"
+    }
+  ],
+  "branch": "a1/m3-open-meteo-replacement",
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-open-meteo-decision-20260930.json",
+      "sha256": "cb2b5d304ab6125a0a6d99b1f3a8aed4a23d67fca97335bb343cb18a3047d461"
+    },
+    {
+      "path": "planning/evidence/m3-open-meteo-offline-20260930.json",
+      "sha256": "00465c66c910747f21fb40e2337283b7d5324e0bb8511967572b8bba6919e1ee"
+    },
+    {
+      "path": "planning/evidence/m3-open-meteo-online-20260930.json",
+      "sha256": "ce5e5518f9fc6403db4d8b4c0df8ca1c849116586ba5f1e23642d1c737920856"
+    },
+    {
+      "path": "planning/evidence/m3-open-meteo-http-20260930.json",
+      "sha256": "eac45f3e5ae473bdb52f65ae8fc84191b6837250c5ef0f3cf3d41cafd3010809"
+    },
+    {
+      "path": "planning/evidence/m3-open-meteo-standalone-20260930.json",
+      "sha256": "942e6639be08dae4e72812237df6202de6c366f530a0bd40f0fcf492dad6be79"
+    }
+  ],
+  "implementation": [
+    "Pinned external community open-meteo-mcp-server 2.5.0 and launched its installed entry point over local stdio.",
+    "Discovered 17 upstream weather tools and exposed only weather_geocode_location and weather_get_forecast through restrictive public schemas.",
+    "Validated translated arguments against discovered upstream schemas, rebuilt bounded typed output, and attached Open-Meteo attribution.",
+    "Isolated local MCP processes in empty temporary working directories with credential-free child environments, a nonexistent dotenv path, disabled weather caching, discarded server stderr, timeouts, and lifecycle cleanup.",
+    "Updated the agent tool loop, documentation, tests, CI, verifier, dependency lock, prompt record, decision record, and milestone plan for the replacement."
+  ],
+  "observed_online_usage": {
+    "direct_open_meteo_calls": 2,
+    "direct_tavily_searches": 1,
+    "dollar_cost": "Not measured; observed calls and token counts are not an account invoice.",
+    "failed_paid_probes": 0,
+    "http_chats": 3,
+    "http_input_tokens": 6811,
+    "http_model_calls": 7,
+    "http_output_tokens": 264,
+    "http_tool_calls": 4,
+    "model": "gpt-5.6-sol",
+    "paid_probe_retries": 0
+  },
+  "package": {
+    "license": "MIT",
+    "name": "open-meteo-mcp-server",
+    "node_requirement": ">=22.0.0",
+    "repository": "https://github.com/cmer81/open-meteo-mcp",
+    "version": "2.5.0",
+    "weather_api_key_required": false
+  },
+  "preserved_failures": [
+    {
+      "cause": "The first Ruff format check found one line-wrap difference in tests/test_tool_loop.py.",
+      "resolution": "The source was formatted and the follow-up check passed for all 71 files.",
+      "result": "Preserved in the event ledger as m3-open-meteo-format followed by m3-open-meteo-format-followup."
+    },
+    {
+      "cause": "The default generic API key rule classified an exact public app/api.py SHA256 as a possible secret in three named replacement protocol reports.",
+      "resolution": "Added an exception requiring the exact digest, exact field, and explicitly named evidence paths; default rules remain enabled.",
+      "result": "The staged scan passed. Positive and negative controls proved that a changed digest, changed field, or changed path is still detected."
+    }
+  ],
+  "remaining": [
+    "M4 actual-model no-tool, dependent-chain, and held-out behavior evaluation.",
+    "M5 complete faults, security, and native local acceptance.",
+    "M5C container implementation and verification only after native local acceptance.",
+    "M6 GCP project setup, deployment, and cloud verification.",
+    "M7 final diagrams, costs, owner-written narrative and reflection, and standalone submission package.",
+    "Feature-branch commit, final staged secret scan, exact-head pull-request CI, and GitHub merge evidence follow in separate immutable records."
+  ],
+  "removed_live_artifacts": [
+    "data/resources.json",
+    "data/notes/parameterized-queries.md",
+    "data/notes/sqlite-read-only.md",
+    "data/notes/structured-tool-results.md",
+    "mcp_servers/README.md",
+    "mcp_servers/__init__.py",
+    "mcp_servers/catalog.py",
+    "mcp_servers/course_resources.py",
+    "scripts/build_catalog.py",
+    "tests/test_catalog.py",
+    ".artifacts/catalog/resources.sqlite",
+    "retired compiled Python cache files"
+  ],
+  "retention_boundary": "Immutable earlier prompts, decisions, events, evidence, and Git history remain as historical facts and are explicitly superseded for the current design.",
+  "schema_version": 1,
+  "scope": "Native M3 replacement of the original local Course Resources MCP with keyless Open-Meteo; no container or cloud changes.",
+  "source_sha256": {
+    "app/mcp_gateway.py": "e1f2b83a2b4c3ca096f9585fb85d213be3e777e9ca5aecf12fea2232de8fff38",
+    "package-lock.json": "e9c2297c9802dc9e853cb974042849a7839c7b19b21ed23fb73d9f92d429c346",
+    "scripts/verify_m3.py": "dbfd8cdaca34a8cc3d18ad2812a19614be0887e3c2112a31dfe99f9247251159",
+    "tests/test_mcp_gateway.py": "640d3d039127ca88c01ee8b8f4495ac8e8f3e9f2a3377eb4a688c477c4357240"
+  },
+  "starting_revision": "265b9eb011e87f0ed3d59bae798dafeb66f3b63a",
+  "status": "complete",
+  "timestamp_utc": "2026-09-30T00:46:36+00:00",
+  "verification": {
+    "dependency_audits": {
+      "npm_vulnerabilities": 0,
+      "pip_vulnerabilities": 0,
+      "scope": "Known advisories at execution time, not proof of code safety."
+    },
+    "dependency_identity": "npm ls --all passed with exact open-meteo-mcp-server@2.5.0; uv lock --check passed.",
+    "gitleaks": "The staged source scan passed with default rules and the narrow exact-digest exception; three negative controls passed.",
+    "local_suite": {
+      "passed": 229,
+      "subtests_passed": 82,
+      "warning": "Pinned LangChain MCP adapter beta notice"
+    },
+    "open_meteo_protocol": "17 upstream tools discovered; 2 public wrappers exposed; one real geocode and one dependent three-day forecast passed.",
+    "ruff_format": "71 files already formatted after one preserved correction.",
+    "ruff_lint": "passed",
+    "standalone_suite": {
+      "passed": 228,
+      "skip_reason": "Parent-repository ignore mirror is inapplicable without the semester root.",
+      "skipped": 1,
+      "subtests_passed": 82
+    },
+    "strict_mypy": "14 source files passed",
+    "tavily_protocol": "One direct real search passed.",
+    "workflow_foundation": "passed"
+  }
+}

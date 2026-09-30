@@ -1,0 +1,31 @@
+{
+  "branch": "a1/m3-open-meteo-replacement",
+  "decision": "Replace the original Course Resources SQLite MCP with pinned open-meteo-mcp-server 2.5.0 over local stdio, exposing only bounded geocoding and forecast tools.",
+  "historical_policy": "Preserve immutable prior prompts, decisions, events, and evidence; remove obsolete current implementation and documentation and add superseding records.",
+  "milestone": "M3",
+  "no_key_boundary": "Open-Meteo requires no API key for the selected non-commercial coursework use; Tavily and OpenAI credentials remain separate existing requirements.",
+  "package": {
+    "license": "MIT",
+    "name": "open-meteo-mcp-server",
+    "node_requirement": ">=22.0.0",
+    "npm_integrity": "sha512-Oaodt4q0t5uc+cDRqgGxzzhVzUL1/+uf5EAQUfXM2r9HY5zlHQ5m3EhvbbW2W9j9AcsvkiEk+qTLdZE2f408OA==",
+    "npm_provenance_published": true,
+    "repository": "https://github.com/cmer81/open-meteo-mcp",
+    "version": "2.5.0"
+  },
+  "references": [
+    "planning/prompts/2026-09-30T001045Z-replace-sqlite-with-open-meteo.md",
+    "planning/decisions/0012-open-meteo-replaces-course-resources.md",
+    "https://open-meteo.com/",
+    "https://github.com/cmer81/open-meteo-mcp"
+  ],
+  "schema_version": 1,
+  "scope": "Architecture decision before dependent implementation; no implementation or verification success is claimed.",
+  "starting_revision": "265b9eb011e87f0ed3d59bae798dafeb66f3b63a",
+  "status": "accepted_owner_direction",
+  "timestamp_utc": "2026-09-30T00:10:45+00:00",
+  "tools": [
+    "weather_geocode_location",
+    "weather_get_forecast"
+  ]
+}

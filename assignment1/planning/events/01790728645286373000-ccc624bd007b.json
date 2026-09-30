@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-open-meteo-standalone-20260930.json",
+      "sha256": "942e6639be08dae4e72812237df6202de6c366f530a0bd40f0fcf492dad6be79"
+    }
+  ],
+  "git_commit": "265b9eb011e87f0ed3d59bae798dafeb66f3b63a",
+  "id": "01790728645286373000-ccc624bd007b",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "A fresh assignment-only copy installed both lockfiles and passed 228 tests, 82 subtests, lint, format, strict typing, foundation checks, and genuine offline Filesystem and Open-Meteo MCP discovery.",
+  "timestamp_utc": "2026-09-30T00:37:25.286409+00:00"
+}
