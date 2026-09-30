@@ -39,7 +39,7 @@ Startup discovery does not make a weather API request.
 | --- | --- | --- |
 | Filesystem | `filesystem_read_text_file` | Reviewed note basenames from a dedicated temporary read-only snapshot |
 | Open-Meteo | `weather_geocode_location`, `weather_get_forecast` | Narrow wrappers over discovered `geocoding` and `weather_forecast`; fixed endpoints and forecast fields, validated inputs, bounded reconstructed output |
-| Tavily | `tavily_search` | Fixed remote MCP endpoint, bounded public queries/results, and one attempted search per turn |
+| Tavily | `tavily_search` | Fixed remote MCP endpoint, bounded public queries/results, and repeated searches within the shared tool budget |
 
 The gateway validates both its narrower public schema and the discovered upstream
 schema before each real invocation. The weather child is launched from the locally
@@ -70,10 +70,12 @@ admission metadata, not conversation history. Requests in one session serialize;
 different sessions can overlap within the global limit. Default limits are 128
 sessions, 32 successful turns and 64 invocation attempts per session, eight
 concurrent requests, 512 output tokens per model call, three attempted tool calls,
-four model calls, and one attempted Tavily call per turn. Provider timeout is 45
+and four model calls per turn. Tavily has no separate search-count cap. Provider timeout is 45
 seconds; the entire graph turn has a 60-second deadline. Body reading has a separate
 ten-second limit. Model answers and accepted tool results are each limited to
-12,000 characters. Configuration ranges are enforced by `settings.py`.
+12,000 characters. Configuration ranges are enforced by `settings.py`. See the complete
+[runtime-limit inventory](../docs/runtime-limits.md), including per-search bounds
+and the distinction between production and evaluation budgets.
 
 Logs under ignored `.artifacts/runtime-logs/` contain generated identifiers, HMAC
 session tags, status/error codes, model identity, timings, tool/server names, result

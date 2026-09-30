@@ -9,6 +9,17 @@ and complete native TCP acceptance passed. Local regression passed 380 tests and
 [requirements](../planning/REQUIREMENTS.md), and
 [test plan](../planning/TEST_PLAN.md).
 
+## Post-M5 search policy
+
+[ADR 0015](../planning/decisions/0015-tavily-shared-call-budget.md) removes the
+Tavily-specific count cap. Repeated searches consume the unchanged shared budgets.
+The [runtime-limit inventory](runtime-limits.md) lists all remaining call,
+conversation, time, and content constraints. Historical M5 results below verify
+their recorded source revision. The [correction report](../planning/evidence/tavily-policy-verification-20260930.json)
+records 385 passing offline tests, passing 4/4 live development cases, and 3/4 fresh
+held-out cases. The weather answer omitted the city name required by the grader;
+full renewed acceptance remains unresolved. This patch remains unmerged.
+
 ## Enforced weather boundaries
 
 The agent permits a forecast only when its exact latitude/longitude pair appeared

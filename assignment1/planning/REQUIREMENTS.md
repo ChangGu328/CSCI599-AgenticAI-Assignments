@@ -67,7 +67,11 @@ and is not relabeled as production integration.
 [ADR 0012](decisions/0012-open-meteo-replaces-course-resources.md) supersedes the
 former third-server choice. The [gateway](../app/mcp_gateway.py) uses real MCP
 discovery and invocation through the maintained adapter. Its target boundary exposes
-one Filesystem read, two narrow Open-Meteo weather wrappers, and one Tavily search.
+one Filesystem read tool, two narrow Open-Meteo weather wrappers, and one Tavily
+search tool. Tool inventory size does not restrict invocation count. Under
+[ADR 0015](decisions/0015-tavily-shared-call-budget.md), Tavily may be selected
+repeatedly within the shared tool/model/deadline budgets; see
+[the full limit inventory](../docs/runtime-limits.md).
 The [agent loop](../app/agent.py) gives the model their schemas and descriptions,
 permits direct answers, and carries observed results into subsequent model calls.
 The implementation does not route requests through keyword rules.

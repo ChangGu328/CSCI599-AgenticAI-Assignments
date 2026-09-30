@@ -57,6 +57,8 @@ per model call, and a 90-second request deadline. The whole run has a 480-second
 supervisor deadline. Cumulative per-suite transport limits are one Filesystem read,
 one Tavily search, one geocode, and one forecast. A wrong or excessive choice fails
 the case and cannot silently route through a substitute tool. No paid retries.
+These limits belong to the explicitly invoked evaluation experiment; they do not
+reinstate a Tavily-specific cap in production after ADR 0015.
 
 ## Development and held-out separation
 
@@ -188,3 +190,16 @@ evaluations still do not claim those transport checks. The
 passed both active offline suite/freeze checks, plus full regression and static
 checks. [M5 local completion](evidence/m5-completion-20260930.json) leaves GitHub
 delivery, M5C containers, M6 GCP, and M7 final owner-authored deliverables outstanding.
+
+
+## Post-M5 Tavily policy renewal
+
+ADR 0015 removes the production Tavily count cap. Development acceptance passed
+4/4 against the changed source, then the runtime was frozen before independent
+held-out authoring. The prior M5 suite is preserved in
+`evaluation/history/m4-heldout-m5-20260930.json`. The new suite's first run passed
+3/4; its weather answer omitted Oslo from final text. Exact expected-location
+coordinate provenance passed, so the failed location assertion is an answer-name
+omission rather than evidence of a wrong city lookup. No grader/runtime tuning or
+retry followed. This failure prevents claiming full renewed held-out acceptance.
+See [the full correction record](evidence/tavily-policy-verification-20260930.json).

@@ -435,3 +435,37 @@ locks, data, and accepted paid evidence are unchanged.
 that you had to work out yourself. Use specific personal experiences from this
 project. Do not invent a learning experience or use this placeholder as the final
 reflection.
+
+
+## Post-M5 Tavily Search Policy Correction
+
+The owner requested removal of the Tavily-specific count cap and disclosure of
+all other limits. On `fix/a1-tavily-search-policy`, [ADR 0015](planning/decisions/0015-tavily-shared-call-budget.md)
+supersedes ADR 0011's one-search production policy. Codex removed only the per-tool
+counter and error branch; repeated searches now consume the existing shared
+tool/model budgets. Current documentation and the [limit inventory](docs/runtime-limits.md)
+explain the remaining constraints. Historical evidence and observed usage remain
+unchanged; the former M5 held-out suite was archived byte-for-byte.
+
+Six new regression cases first failed on the old cap. After removal, the full
+offline suite passed 385 tests and 143 subtests, with lint, formatting, typing,
+foundation integrity, and an independent code/documentation review passing.
+Repeated-search coverage uses deterministic model/gateway doubles through the
+real graph and HTTP boundary; it is not a live research-quality claim.
+
+The renewed live development suite passed 4/4 on the changed runtime. After a new
+freeze, a separate agent authored fresh unseen cases. Their first live run passed
+3/4: arithmetic, file quotation, and official-documentation search passed. The
+weather answer omitted the requested city name required by the unchanged grader.
+Correct-city geocode-to-forecast coordinate provenance and every other weather
+criterion passed, which establishes the omission from persisted booleans without
+retaining raw answers. The failed run is preserved, with no tuning or retry.
+Full renewed held-out acceptance remains unresolved and this correction remains
+on its feature branch for draft PR review rather than being merged to main.
+
+The two runs consumed 16 model calls, 15,307 input tokens, 534 output tokens,
+two Tavily searches, four weather API calls, and two Filesystem calls. Test clients
+were closed; the owner's interactive service was not managed. No cloud or
+container work occurred. The [verification report](planning/evidence/tavily-policy-verification-20260930.json)
+and [scanner review](planning/evidence/tavily-scanner-review-20260930.json) retain
+outcomes and limits; no hidden reasoning, credentials, or raw conversations were saved.

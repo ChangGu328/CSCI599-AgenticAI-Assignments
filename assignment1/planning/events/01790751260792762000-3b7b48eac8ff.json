@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-30T065420Z-remove-tavily-search-cap.md",
+      "sha256": "01aa6c2402b6c0e9cbdd574bb647dc2b8435b5f8c7b73495937295fa1f4fa5d9"
+    }
+  ],
+  "git_commit": "3e79398114bbbeb1519103598390c74db972419d",
+  "id": "01790751260792762000-3b7b48eac8ff",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner requests removal of the Tavily-specific search count cap and an inventory of remaining limits.",
+  "timestamp_utc": "2026-09-30T06:54:20.792777+00:00"
+}

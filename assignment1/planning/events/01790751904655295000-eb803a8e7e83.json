@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/tavily-scanner-review-20260930.json",
+      "sha256": "75e37aee64deaeca3d5a0fd527f6f7d49e320e480193dae2891cd535272d5420"
+    }
+  ],
+  "git_commit": "3e79398114bbbeb1519103598390c74db972419d",
+  "id": "01790751904655295000-eb803a8e7e83",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Reviewed exact public checksum scanner findings; narrow exception and all four controls passed.",
+  "timestamp_utc": "2026-09-30T07:05:04.655317+00:00"
+}

@@ -238,7 +238,6 @@ class ConversationAgent:
         pending: list[BaseMessage] = [human]
         metrics = _ACTIVE_METRICS.get()
         used_ids: set[str] = set()
-        searches = 0
         weather_geocodes = 0
         weather_forecasts = 0
         weather_candidates: set[tuple[float, float]] = set()
@@ -289,13 +288,7 @@ class ConversationAgent:
                     AIMessage(content="", tool_calls=calls, usage_metadata=result.usage_metadata)
                 )
                 for call in calls:
-                    if call["name"] == "tavily_search":
-                        searches += 1
-                        if searches > 1:
-                            raise ServiceError(
-                                "search_call_limit", 502, "This turn reached its search limit."
-                            )
-                    elif call["name"] == "weather_geocode_location":
+                    if call["name"] == "weather_geocode_location":
                         weather_geocodes += 1
                         if weather_geocodes > 1:
                             raise ServiceError(

@@ -76,7 +76,7 @@ for shared HTTP behavior.
 | `A1_MCP_MODE=off` | Explicit override | Historical M2 no-tool mode; no Node or Tavily requirement |
 | `A1_MAX_TOOL_CALLS` | 3 | 1-6 total calls per turn |
 | `A1_MAX_MODEL_CALLS` | 4 | 2-7; at least tool limit plus one |
-| Tavily calls | At most 1 per turn | Basic search; 1-3 results |
+| Tavily calls | No separate count cap | Repeated calls share the total tool/model budgets; basic search, 1-3 results per call |
 | Tool execution | 20 seconds | Also bounded by the whole-turn deadline |
 | `A1_REQUEST_TIMEOUT_SECONDS` | 60 | Covers session wait and model/tool loop; accepted up to 90 |
 | `A1_MAX_OUTPUT_TOKENS` | 512 | Per model request; no SDK retries |
@@ -187,8 +187,10 @@ Online protocol mode adds exactly one bounded public-city geocoding call, one
 dependent forecast call, and one Tavily search, with no model request. HTTP mode
 starts the production launcher and sends at most three chats: one Filesystem task,
 one weather task that requires geocoding before forecast, and one Tavily task. Each
-chat permits at most four model calls and three tool attempts, including at most one
-Tavily search. Probes do not retry external calls. They correlate runtime tool names
+chat permits at most four model calls and three tool attempts. The exact Tavily
+smoke case expects one search; this is a probe acceptance criterion, not the
+production count policy. Under ADR 0015 repeated searches share the general
+budgets. Probes do not retry external calls. They correlate runtime tool names
 with requests rather than accepting unsupported model claims.
 
 Replacement acceptance passed in the

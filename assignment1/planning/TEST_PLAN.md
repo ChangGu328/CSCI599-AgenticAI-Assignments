@@ -162,7 +162,7 @@ labeled doubles.
 | Offline module | M3 verification scope |
 | --- | --- |
 | [test_mcp_gateway.py](../tests/test_mcp_gateway.py) | Genuine local Filesystem/Open-Meteo discovery and cleanup; narrower plus discovered schemas; translations; forbidden names/paths/fields; finite values; bounded reconstructed results; sanitized failures; environment controls |
-| [test_tool_loop.py](../tests/test_tool_loop.py) | Real graph with provider/tool doubles: no-tool option, dependent geocode-to-forecast mechanics, complete-turn history, loop/search bounds, controlled errors, cancelled attempts, and content-free metrics |
+| [test_tool_loop.py](../tests/test_tool_loop.py) | Real graph with provider/tool doubles: no-tool option, dependent geocode-to-forecast mechanics, complete-turn history, repeated search, shared loop bounds, controlled errors, cancelled attempts, and content-free metrics |
 | [test_tool_concurrency.py](../tests/test_tool_concurrency.py) | Guaranteed overlapping model and tool calls with independent usage totals, event objects, transcripts, and native session messages |
 | [test_verify_m3.py](../tests/test_verify_m3.py) | Explicit probe modes, immutable evidence reservation, bounded requests, environment/metadata filters, and process cleanup controls |
 
@@ -180,9 +180,18 @@ rejects invalid weather arguments before an external request. Online mode adds o
 Open-Meteo geocoding call, one dependent forecast call, and one bounded Tavily MCP
 search, with no model request. HTTP mode starts the actual application, makes up to
 three directed chats, and checks metadata for Filesystem, both weather wrappers,
-and Tavily. Per-chat limits are four model calls and three tool attempts, including
-at most one Tavily attempt. These bounded checks are narrower than M4 semantic
+and Tavily. Per-chat limits are four model calls and three tool attempts. The
+direct probe and exact one-search HTTP case are evaluation budgets, not a
+production Tavily cap. Under ADR 0015, repeated production searches share the
+general budget. These bounded checks are narrower than M4 semantic
 evaluation. Mode supervisors and owned-process cleanup prevent unlimited execution.
+
+Post-M5 Tavily regression covers sequential 2/3/6 searches, a two-search batch,
+same-session follow-up, HTTP metrics/history, failed-search follow-up, and shared
+budget exhaustion. See [the correction report](evidence/tavily-policy-verification-20260930.json).
+The final offline suite passed 385 tests/143 subtests. Renewed live development
+passed 4/4; fresh held-out acceptance passed 3/4 and remains unresolved because the
+weather final answer omitted its city name. The failure is preserved unchanged.
 
 Replacement M3 report status:
 

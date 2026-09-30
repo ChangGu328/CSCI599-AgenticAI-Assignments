@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-behavior-tavily-development-20260930.json",
+      "sha256": "ae1198ddfffc95e987c8b981abcbd42b70e01ce0cbdfd1a8b9083b4bc5463130"
+    },
+    {
+      "path": "planning/evidence/m4-runtime-freeze-tavily-20260930.json",
+      "sha256": "425c1808b7c4e7cb6f3360601b639925e617064c5acd4b80232f0269c725bed6"
+    }
+  ],
+  "git_commit": "3e79398114bbbeb1519103598390c74db972419d",
+  "id": "01790751610840984000-ab38351b1e4e",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Development behavior passed all four cases on the updated Tavily runtime; freeze precedes new held-out authoring.",
+  "timestamp_utc": "2026-09-30T07:00:10.841001+00:00"
+}

@@ -178,7 +178,22 @@ Final cloud memory is required only while the same instance remains alive.
 | --- | --- | --- | --- |
 | Filesystem MCP | Local stdio | `filesystem_read_text_file` | Enum of bundled note basenames; temporary read-only snapshot |
 | Open-Meteo weather MCP | Local stdio | `weather_geocode_location`, `weather_get_forecast` | Public-place input; exact coordinates from a successful earlier model-round lookup in the same turn; fixed endpoints/fields and bounded output |
-| Tavily Search MCP | Remote Streamable HTTP | `tavily_search` | Fixed endpoint; basic search, 1-3 results, one search per turn |
+| Tavily Search MCP | Remote Streamable HTTP | `tavily_search` | Fixed endpoint; basic search, 1-3 results per call; repeated searches use the shared tool budget |
+
+Tavily has no separate per-turn search-count cap. The shared defaults still allow
+three total tool attempts and four model calls per request, within a 60-second
+deadline. Read [all runtime limits](docs/runtime-limits.md) before configuring a
+longer research task. [ADR 0015](planning/decisions/0015-tavily-shared-call-budget.md)
+supersedes the historical one-search policy without rewriting earlier evidence.
+
+Post-change verification: 385 offline tests and 143 subtests passed. Renewed live
+development passed 4/4; a new held-out run passed 3/4, with a weather answer omitting
+the requested city name required by the unchanged grader. Full renewed held-out
+acceptance remains unresolved; see the
+[verification report](planning/evidence/tavily-policy-verification-20260930.json).
+The correction remains on its feature branch pending review; old M5 results do
+not verify the changed source. Restart an existing local service yourself to load
+the edited code.
 
 The third server supplies structured geocoding and forecast data. Its dependent
 place-to-coordinate-to-forecast flow complements static file content and broad web
