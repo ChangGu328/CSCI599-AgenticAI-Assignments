@@ -14,6 +14,7 @@ import stat
 import subprocess
 import tempfile
 import time
+import unicodedata
 from collections.abc import AsyncIterator, Mapping
 from contextlib import AsyncExitStack, asynccontextmanager
 from dataclasses import dataclass
@@ -31,7 +32,7 @@ from langchain.mcp import MCPAdapter
 from langchain_core.messages import ToolMessage
 from langchain_core.tools import BaseTool, StructuredTool
 from langsmith import tracing_context
-from pydantic import SecretStr
+from pydantic import SecretStr, ValidationError
 
 TAVILY_ENDPOINT = "https://mcp.tavily.com/mcp/"
 OPEN_METEO_ATTRIBUTION = {"name": "Open-Meteo", "url": "https://open-meteo.com/"}
@@ -104,6 +105,28 @@ def _secret_like(text: str, secret: str = "") -> bool:
     return bool(secret and secret in text) or any(
         pattern.search(text) for pattern in SECRET_PATTERNS
     )
+
+
+def _public_place_name(value: str, secret: str = "") -> str:
+    """Conservatively reject address/contact shapes, not claim universal PII detection."""
+    query = unicodedata.normalize("NFC", value).strip(" ")
+    if (
+        not 2 <= len(query) <= 100
+        or _secret_like(query, secret)
+        or sum(character.isalpha() for character in query) < 2
+        or any(
+            unicodedata.category(character)[0] not in {"L", "M"} and character not in " .,'-\u2019"
+            for character in query
+        )
+        or re.search(
+            r"\b(?:street|road|avenue|lane|boulevard|apartment|suite|postcode|zipcode|"
+            r"email|phone|password|address)\b|\b(?:my|your|his|her)\s+(?:home|house)\b",
+            query,
+            re.IGNORECASE,
+        )
+    ):
+        raise ValueError("Use a public place name without private address or contact details.")
+    return query
 
 
 def _json(value: object) -> str:
@@ -410,9 +433,7 @@ class MCPGateway:
                 raise ValueError("The note path is invalid.")
             translated = {"path": str(path)}
         elif name == "weather_geocode_location":
-            query = arguments["name"].strip()
-            if len(query) < 2 or _secret_like(query, self._remote_secret):
-                raise ValueError("The location name failed validation.")
+            query = _public_place_name(arguments["name"], self._remote_secret)
             translated = {
                 "name": query,
                 "count": arguments.get("count", 3),
@@ -544,6 +565,9 @@ class MCPGateway:
                     )
         except TimeoutError:
             return failure("tool_timeout")
+        except ValidationError:
+            # The installed MCP SDK validates response envelopes at this boundary.
+            return failure("invalid_tool_response")
         except Exception:
             return failure("transport_error")
         if not isinstance(result, ToolMessage):
@@ -554,7 +578,7 @@ class MCPGateway:
             text = self._result_text(name, result, arguments)
         except OverflowError:
             return failure("tool_output_too_large")
-        except (ValueError, TypeError, KeyError, UnicodeError):
+        except (ValueError, TypeError, KeyError, UnicodeError, RecursionError):
             return failure("invalid_tool_response")
         return ToolOutcome(
             text=text,

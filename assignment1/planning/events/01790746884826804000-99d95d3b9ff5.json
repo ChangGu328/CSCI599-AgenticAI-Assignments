@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-scanner-review-20260930.json",
+      "sha256": "c9a4b053acb24fea927d08e06ea2fe5193df7d63ade05b1ba4cc7b500916070a"
+    }
+  ],
+  "git_commit": "e4ddf50eeccc6894f277e2b29216b04fd81c22ba",
+  "id": "01790746884826804000-99d95d3b9ff5",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Reviewed six source-checksum false positives and verified four narrow scanner exception controls.",
+  "timestamp_utc": "2026-09-30T05:41:24.826820+00:00"
+}

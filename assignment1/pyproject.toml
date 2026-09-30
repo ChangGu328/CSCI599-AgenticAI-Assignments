@@ -52,8 +52,8 @@ asyncio_mode = "strict"
 [tool.mypy]
 python_version = "3.13"
 strict = true
-files = ["scripts/compatibility.py", "scripts/preflight.py", "scripts/verify_m2.py", "scripts/verify_m3.py", "scripts/behavior.py", "scripts/verify_m4.py", "app", "main.py"]
+files = ["scripts/compatibility.py", "scripts/preflight.py", "scripts/verify_m2.py", "scripts/verify_m3.py", "scripts/behavior.py", "scripts/verify_m4.py", "scripts/verify_m5.py", "app", "main.py"]
 follow_imports = "silent"
 
 # Foundation workflow and legacy unittest modules are not yet fully annotated.
-# Strict typing covers runtime, entry point, and M1-M4 verification utilities.
+# Strict typing covers runtime, entry point, and M1-M5 verification utilities.

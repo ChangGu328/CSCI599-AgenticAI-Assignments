@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M5",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-completion-20260930.json",
+      "sha256": "2e1d432f0bc9305ce342a268093bb6e7300bd6a24d18313c13a40d52926e1044"
+    }
+  ],
+  "git_commit": "e4ddf50eeccc6894f277e2b29216b04fd81c22ba",
+  "id": "01790747475876583000-3342ba9ce562",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M5 native acceptance passed: genuine MCP fault categories, enforced safety boundaries, all-server TCP and memory checks, renewed frozen development/fresh held-out behavior, full offline quality and fresh assignment-only reproduction. GitHub exact-head delivery follows; M5C and GCP remain pending.",
+  "timestamp_utc": "2026-09-30T05:51:15.876610+00:00"
+}

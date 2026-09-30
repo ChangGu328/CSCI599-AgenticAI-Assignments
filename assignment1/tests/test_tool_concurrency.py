@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -11,6 +12,11 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMe
 from app.agent import ConversationAgent
 from app.mcp_gateway import ToolOutcome
 from app.run_metrics import TurnMetrics
+
+PUBLIC_CANDIDATES = {
+    "first": {"name": "Los Angeles", "latitude": 34.0, "longitude": -118.2},
+    "second": {"name": "New York", "latitude": 40.7, "longitude": -74.0},
+}
 
 
 class ConcurrentModelDouble:
@@ -42,12 +48,8 @@ class ConcurrentModelDouble:
             content="",
             tool_calls=[
                 {
-                    "name": "weather_get_forecast",
-                    "args": {
-                        "latitude": 34.0 if query == "first" else 40.7,
-                        "longitude": -118.2 if query == "first" else -74.0,
-                        "forecast_days": 1,
-                    },
+                    "name": "weather_geocode_location",
+                    "args": {"name": PUBLIC_CANDIDATES[query]["name"]},
                     "id": f"call_{query}",
                 }
             ],
@@ -62,7 +64,7 @@ class ConcurrentModelDouble:
 class ConcurrentGatewayDouble:
     """Public synthetic results distinguish tool transcripts between requests."""
 
-    tools = [SimpleNamespace(name="weather_get_forecast")]
+    tools = [SimpleNamespace(name="weather_geocode_location")]
 
     def __init__(self) -> None:
         self.both_started = asyncio.Event()
@@ -73,9 +75,9 @@ class ConcurrentGatewayDouble:
         if self.started == 2:
             self.both_started.set()
         await self.both_started.wait()
-        marker = "first" if arguments["latitude"] == 34.0 else "second"
+        marker = "first" if arguments["name"] == "Los Angeles" else "second"
         return ToolOutcome(
-            text=f'{{"forecast":"{marker}"}}',
+            text=json.dumps({"results": [PUBLIC_CANDIDATES[marker]]}),
             server="open_meteo",
             name=name,
             success=True,
@@ -103,7 +105,7 @@ async def test_overlapping_tool_turns_isolate_metrics_and_native_messages() -> N
         assert answer.output_tokens == 5
         assert answer.model_calls == metrics.model_calls == 2
         assert answer.turns == 1
-        assert answer.tool_names == ("weather_get_forecast",)
+        assert answer.tool_names == ("weather_geocode_location",)
         assert len(metrics.tool_events) == 1
         assert metrics.tool_events[0]["success"] is True
         assert metrics.tool_events[0]["server"] == "open_meteo"
@@ -118,7 +120,7 @@ async def test_overlapping_tool_turns_isolate_metrics_and_native_messages() -> N
         ]
         tool_messages = [message for message in messages if isinstance(message, ToolMessage)]
         assert len(tool_messages) == 1
-        assert tool_messages[0].content == f'{{"forecast":"{marker}"}}'
+        assert tool_messages[0].content == json.dumps({"results": [PUBLIC_CANDIDATES[marker]]})
         assert tool_messages[0].tool_call_id == f"call_{marker}"
         assert messages[-1].content == f"Final answer for {marker}."
         assert len(model.histories[marker]) == 2

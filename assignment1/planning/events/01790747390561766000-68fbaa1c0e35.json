@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-standalone-20260930.json",
+      "sha256": "086857299f43808605d1cb248584ab10fe12f11bb6a265227df281adec5892d2"
+    }
+  ],
+  "git_commit": "e4ddf50eeccc6894f277e2b29216b04fd81c22ba",
+  "id": "01790747390561766000-68fbaa1c0e35",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Preserve the standalone bootstrap failure: an empty HOME and disabled Python downloads could not discover Python3.13.15. An isolated read-only interpreter search reproduced the cause. The corrective fresh-copy run permits uv to install the pinned interpreter into its temporary directory, with no provider credentials or paid calls.",
+  "timestamp_utc": "2026-09-30T05:49:50.561795+00:00"
+}

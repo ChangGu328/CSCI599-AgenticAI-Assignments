@@ -88,7 +88,11 @@ and standalone reports record replacement source/dependency identities, real
 weather calls where required, Tavily/model usage, and owned-process cleanup. No
 container or GCP deployment is part of M3.
 
-## M4 behavior implementation and acceptance evidence
+## Original M4 behavior implementation and acceptance evidence
+
+This section records the original M4 freeze and results. M5 changed runtime
+boundaries, so current behavior acceptance is renewed in the M5 section below;
+the historical reports are preserved and are not relabeled as current inputs.
 
 [ADR 0013](decisions/0013-m4-behavior-evaluation.md) defines four natural query
 categories, substantive grounding criteria, bounded provider usage, and independent
@@ -106,7 +110,7 @@ fidelity instruction requires exact returned URLs and quotations.
 | AGENT-01 | The [accepted development report](evidence/m4-behavior-development-accepted-20260930.json) and [first held-out execution](evidence/m4-behavior-heldout-20260930.json) pass natural file, official documentation, and weather queries; every observed tool path and call outcome matches its case | Eight small acceptance cases do not establish general task reliability; fresh unfamiliar cloud variants remain M6 |
 | AGENT-02 | Development and held-out arithmetic questions containing irrelevant weather/search keywords return the correct numbers with zero tool calls while all tools are available | These are bounded no-tool acceptance cases, not an unrestricted reasoning benchmark |
 | AGENT-03 | Lisbon development and Tokyo held-out weather use coordinates from successful preceding geocode results in later model rounds; answers match live local dates, labeled maximum/minimum temperatures, Celsius, and attribution | The independently authored location/phrasing passed against frozen inputs; cloud recurrence remains M6 |
-| QUALITY-01 | [Grader controls](../tests/test_behavior.py) and [verifier controls](../tests/test_verify_m4.py) reject false grounding, wrong dependencies, invalid suite/freeze inputs, excess usage, and unsafe evidence; the full current local suite passed 299 tests and 99 subtests; [standalone reproduction](evidence/m4-standalone-20260930.json) passed 298 tests, one expected skip, and 99 subtests | M5 completes native safety acceptance; final release evidence must match the delivered revision |
+| QUALITY-01 | [Grader controls](../tests/test_behavior.py) and [verifier controls](../tests/test_verify_m4.py) reject false grounding, wrong dependencies, invalid suite/freeze inputs, excess usage, and unsafe evidence; the original M4 local suite passed 299 tests and 99 subtests; [standalone reproduction](evidence/m4-standalone-20260930.json) passed 298 tests, one expected skip, and 99 subtests | Current M5 results are below; final release evidence must match the delivered revision |
 | OWNER-05, OWNER-06, OWNER-07, OWNER-09 | Prompt/decision records precede implementation; two failed development runs and the accepted follow-up remain immutable; the [freeze](evidence/m4-runtime-freeze-20260930.json) binds runtime, evaluator/helpers, dependencies, notes, model, and accepted evidence | Held-out execution verified the unchanged freeze; any future tuning informed by these cases requires a new experiment and independent acceptance set |
 
 The [first development failure](evidence/m4-behavior-development-20260930.json)
@@ -125,6 +129,42 @@ secrets and verified four exception-scope controls. M4 is complete locally;
 GitHub delivery uses feature-branch pull requests after exact-head CI.
 Full native safety and final release acceptance
 remain separate gates.
+
+## M5 safety and complete native acceptance
+
+[ADR 0014](decisions/0014-m5-native-safety-acceptance.md) defines the current native
+safety scope. The [M5 guide](../docs/m5-safety.md) documents implemented controls,
+recovery limits, and separate offline/real-provider verification paths. Eight
+real-protocol fault tests passed, together with current-runtime behavior renewal,
+complete native HTTP/memory acceptance, and standalone reproduction. The
+[completion report](evidence/m5-completion-20260930.json) records local acceptance;
+GitHub exact-head CI and PR delivery remain separate checks. Historical M4 evidence
+remains valid for its original frozen inputs.
+
+| Requirement | Implemented M5 boundary and executable verification | Remaining acceptance boundary |
+| --- | --- | --- |
+| ERR-01 | [Real stdio fault tests](../tests/test_m5_faults.py) exercise startup EOF and interrupted calls through installed MCP discovery/invocation, bounded HTTP outcomes, and child cleanup | A no-tool follow-up proves service usability; a killed MCP child requires restart, not automatic reconnection |
+| ERR-02 | The same protocol fixture returns genuine `isError: true`; the gateway emits `server_tool_error` and the agent supplies an error-status ToolMessage | Deterministic model explanations are offline evidence, not a guarantee of real-model wording for every failure |
+| ERR-03 | Invalid JSON, SDK schema-invalid envelopes, and deeply nested JSON become controlled `invalid_tool_response` outcomes; subsequent healthy calls work | The tests cover named fault classes, not every possible malicious upstream implementation |
+| SEC-01, T-SEC-02/03/04 | [Gateway](../app/mcp_gateway.py) restricts paths, tools, endpoints, fields, and location-name shapes; [agent](../app/agent.py) requires exact current-turn, earlier-round geocode candidates before forecast transport; [security tests](../tests/test_m5_security.py) force malicious attempted calls | Conservative public-place validation is not universal personal-data detection; application policy is not a host sandbox or universal prompt-injection defense |
+| SEC-01, T-SEC-06 | [Telemetry](../app/telemetry.py) validates opened regular single-link files, rejects unsafe current/backup objects, preserves private rotation, and retains metadata only | Final tracked-content, evidence-export, archive, image, and cloud secret reviews belong to their respective release gates |
+| API-01, MEM-01/02/03/04 | [Accepted native report](evidence/m5-native-online-followup-20260930.json) passes 22 checks, ten valid and seven invalid loopback requests against `main.py`, real OpenAI, and all three MCP servers; exact interleaved recall, fresh-session isolation, and previous-question recall pass | Instance-lifetime memory only; cloud recurrence and deployed identity remain M6 |
+| AGENT-01/02/03 | [Renewed development](evidence/m4-behavior-m5-development-20260930.json) and [fresh held-out first execution](evidence/m4-behavior-m5-heldout-20260930.json) each pass all four grounding cases against the [M5 freeze](evidence/m4-runtime-freeze-m5-20260930.json), with [independent post-freeze authoring](evidence/m5-heldout-authoring-20260930.json) | Small local samples do not prove universal correctness; unfamiliar cloud tasks remain M6 |
+| QUALITY-01, OWNER-02/05/06/07/09 | Full local regression passed 380 tests and 143 subtests; 87 formatted Python files and 17 typed sources passed; dependency audits found no known vulnerabilities; [standalone follow-up](evidence/m5-standalone-followup-20260930.json) passed 379 tests, 143 subtests, and one expected parent-mirror skip | Final staged/history/export secret scans, exact-head CI, and PR delivery are separate recorded checks; release packaging remains M7 |
+
+The [initial native failure](evidence/m5-native-online-local-20260930.json) and
+[query-contract correction](evidence/m5-native-contract-correction-20260930.json)
+preserve the weather content failure without claiming its exact cause. The
+[initial standalone bootstrap failure](evidence/m5-standalone-20260930.json) is
+also retained. Measured M5 usage includes all four live attempts: 38 model calls,
+35,167 input tokens, 1,279 output tokens, and 16 tool calls. The
+[README usage table](../README.md#cost-disclosure) links each original report.
+
+Forecast provenance resets on every turn and cannot be borrowed from another
+session or from stored conversation history. The boundary does not hardcode query
+keywords or choose the model's tools. Tool failures and denied attempts consume the
+existing finite budgets. M5C container and M6 cloud acceptance remain separate;
+none of DEPLOY-01/02/03 is passed merely by local M5 completion.
 
 ## Required delivery and platform constraints
 

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-heldout-authoring-20260930.json",
+      "sha256": "582f6ebc7db91ccc1fe46ef33e16f68c7b64333299d18a149ee30ed23df15a64"
+    }
+  ],
+  "git_commit": "e4ddf50eeccc6894f277e2b29216b04fd81c22ba",
+  "id": "01790747158599717000-377f7b972edd",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Independent author created four fresh held-out questions only after the M5 runtime freeze; old cases remain byte-preserved, with no live pretesting or production/evaluator changes.",
+  "timestamp_utc": "2026-09-30T05:45:58.599742+00:00"
+}

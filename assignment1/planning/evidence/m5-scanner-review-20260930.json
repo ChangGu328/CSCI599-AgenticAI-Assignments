@@ -1,0 +1,65 @@
+{
+  "controls": [
+    {
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "name": "exact_scope",
+      "passed": true
+    },
+    {
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "name": "different_digest",
+      "passed": true
+    },
+    {
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "name": "different_field",
+      "passed": true
+    },
+    {
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "name": "different_path",
+      "passed": true
+    }
+  ],
+  "exception_policy": "Default rules retained; exact field, recomputed public checksum, and named report/export path must all match. Final candidate, staged, history and exported-evidence scans follow separately.",
+  "milestone": "M5",
+  "reviewed_initial_findings": [
+    {
+      "classification": "Recomputed public app/api.py source checksum, not a credential.",
+      "line": 35,
+      "path": "planning/evidence/m4-runtime-freeze-m5-20260930.json"
+    },
+    {
+      "classification": "Recomputed public app/api.py source checksum, not a credential.",
+      "line": 22,
+      "path": "planning/evidence/m5-native-offline-local-20260930.json"
+    },
+    {
+      "classification": "Recomputed public app/api.py source checksum, not a credential.",
+      "line": 134,
+      "path": "planning/evidence/m5-native-online-local-20260930.json"
+    },
+    {
+      "classification": "Recomputed public app/api.py source checksum, not a credential.",
+      "line": 224,
+      "path": "planning/evidence/m4-behavior-m5-development-20260930.json"
+    },
+    {
+      "classification": "Recomputed public app/api.py source checksum, not a credential.",
+      "line": 245,
+      "path": "planning/evidence/m4-behavior-m5-development-20260930.json"
+    },
+    {
+      "classification": "Recomputed public app/api.py source checksum, not a credential.",
+      "line": 191,
+      "path": "planning/evidence/m5-native-online-followup-20260930.json"
+    }
+  ],
+  "scanner": "Gitleaks 8.30.1",
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-30T05:41:24.826031+00:00"
+}

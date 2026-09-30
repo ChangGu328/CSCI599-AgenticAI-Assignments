@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-behavior-m5-development-20260930.json",
+      "sha256": "7c2e7b1fccf1fd19c9ede5a0511c05b38cc609b5e7bfe76824506b865fe89ee8"
+    },
+    {
+      "path": "planning/evidence/m4-runtime-freeze-m5-20260930.json",
+      "sha256": "eff7fac947ae027f2bd9f57bb2d1e2a53bee5fae091174b822663b0e2152483e"
+    }
+  ],
+  "git_commit": "e4ddf50eeccc6894f277e2b29216b04fd81c22ba",
+  "id": "01790746776890511000-96258ca54dbc",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 runtime passed all four grounded development cases; freeze current inputs before independent fresh held-out authoring.",
+  "timestamp_utc": "2026-09-30T05:39:36.890532+00:00"
+}

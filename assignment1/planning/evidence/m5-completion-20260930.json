@@ -1,0 +1,169 @@
+{
+  "base_merge_commit": "e4ddf50eeccc6894f277e2b29216b04fd81c22ba",
+  "branch": "a1/m5-failure-safety",
+  "commands": [
+    {
+      "path": "planning/events/01790738891468791000-5c11c66467e5.json",
+      "sha256": "e7dafa2a8f0aead36e69df645da9d8575163f4b25bb182a5f44b3bf62c266b19",
+      "summary": "Finished command: m5-node-dependency-audit; exit code 0."
+    },
+    {
+      "path": "planning/events/01790738892962927000-4a2871be4fcf.json",
+      "sha256": "905f8c2fdfb89e69992b667967680e1ba3b7781a7b8a5063a333e183b60feb1e",
+      "summary": "Finished command: m5-python-dependency-audit; exit code 0."
+    },
+    {
+      "path": "planning/events/01790747048305174000-da44d80da3b9.json",
+      "sha256": "26897125cda3ff1101baff0025c67655940480578345fca4a9a02f954373d2d4",
+      "summary": "Finished command: m5-accepted-regression; exit code 0."
+    },
+    {
+      "path": "planning/events/01790747048416763000-1bf5ba305e14.json",
+      "sha256": "7e969b044b413201d1ef09087cc2c7ee4ecc1b6187af5368c5b04b7265d029e8",
+      "summary": "Finished command: m5-accepted-lint; exit code 0."
+    },
+    {
+      "path": "planning/events/01790747048503901000-9d58c46d3502.json",
+      "sha256": "ec18797c397f969990aab1f8e6e5f42af418e877ca2d5c699a11cdc302ee6f61",
+      "summary": "Finished command: m5-accepted-format; exit code 0."
+    },
+    {
+      "path": "planning/events/01790747049128387000-a53fb88d30d4.json",
+      "sha256": "2b59641e019b34b3d06b0ff20520d3efe9d6c76c512a829cf2ffd904be025e77",
+      "summary": "Finished command: m5-accepted-types; exit code 0."
+    },
+    {
+      "path": "planning/events/01790747435472519000-adaf6c37894c.json",
+      "sha256": "1dbbde7b8809b1941e7c027fe7f473496beaebfb52f4e40e5f1b699dd1cf9d8e",
+      "summary": "Finished command: m5-standalone-followup-reproduction; exit code 0."
+    }
+  ],
+  "cost_boundary": "Observed tokens/calls are not a currency invoice; no assumed free credits. No model/weather/search calls in offline tests or standalone reproduction.",
+  "delivery": "Local acceptance complete. Staged/history/evidence export scans and exact-head push plus PR CI are mandatory before GitHub merge; final receipt is recorded separately on this feature branch.",
+  "failure_history": [
+    "Preserved initial telemetry constructor ordering regression, legacy fixture incompatibilities, and import-format check failure with subsequent passing checks.",
+    "First native attempt stopped at weather answer format after four chats; exact failed subcomponent is unknown because answers were transient. Explicit ISO wording and component booleans corrected a question/check mismatch without weakening the grader or changing production code. One corrective full run passed.",
+    "An initial delegated suite-write approval rejected the perceived external-directory scope; the same operation succeeded after verifying existing user authorization and the separate read-only reference directory. No bypass occurred.",
+    "The first isolated copy failed before tests because the empty HOME and disabled downloads could not discover pinned Python3.13.15. A read-only isolated interpreter lookup reproduced the cause. A fresh copy bootstrapped the pinned interpreter in its temporary directory and passed all eleven offline reproduction steps; both reports remain preserved."
+  ],
+  "independent_review": "Scoped agents separately implemented real protocol faults, safety boundaries, native verification and docs. A separate reviewer checked the native verifier and its strict passing-report/usage contract. A fresh agent authored held-out cases after freeze.",
+  "limitations": [
+    "Small behavior sets do not establish universal model correctness or injection immunity.",
+    "Public-place checks are conservative, not comprehensive PII detection. MCP processes are not an OS sandbox; a killed child requires service restart.",
+    "Memory is volatile and session identifiers are not authentication.",
+    "Fault reasoning uses a deterministic model, while healthy TCP/behavior acceptance uses the real configured model.",
+    "No Docker or GCP action: M5C, M6 and final owner-authored M7 deliverables remain pending."
+  ],
+  "milestone": "M5",
+  "observed_tool_totals": {
+    "filesystem_reads": 4,
+    "tavily_searches": 4,
+    "weather_forecasts": 4,
+    "weather_geocodes": 4
+  },
+  "observed_usage_totals_including_failure": {
+    "input_tokens": 35167,
+    "model_calls": 38,
+    "output_tokens": 1279,
+    "tool_calls": 16
+  },
+  "reports": [
+    {
+      "path": "planning/evidence/m5-native-online-local-20260930.json",
+      "sha256": "bc04a5639024982649d52aee6a64c1d7ba565b9426507bf46a0804fc4da689fb"
+    },
+    {
+      "path": "planning/evidence/m5-native-contract-correction-20260930.json",
+      "sha256": "374c1c0cf065258c23ec37bc10449674eed2a82c2f91f577688b4f410f976261"
+    },
+    {
+      "path": "planning/evidence/m5-native-online-followup-20260930.json",
+      "sha256": "ea17e509098fa6dce859066c256df105d936890383ccc19080ea51fc8ca9de31"
+    },
+    {
+      "path": "planning/evidence/m4-behavior-m5-development-20260930.json",
+      "sha256": "7c2e7b1fccf1fd19c9ede5a0511c05b38cc609b5e7bfe76824506b865fe89ee8"
+    },
+    {
+      "path": "planning/evidence/m4-runtime-freeze-m5-20260930.json",
+      "sha256": "eff7fac947ae027f2bd9f57bb2d1e2a53bee5fae091174b822663b0e2152483e"
+    },
+    {
+      "path": "planning/evidence/m5-heldout-authoring-20260930.json",
+      "sha256": "582f6ebc7db91ccc1fe46ef33e16f68c7b64333299d18a149ee30ed23df15a64"
+    },
+    {
+      "path": "planning/evidence/m4-behavior-m5-heldout-20260930.json",
+      "sha256": "566ff559978d4dc38ba6d24da3f04886b15b471168419ce033c76213529342e7"
+    },
+    {
+      "path": "planning/evidence/m5-standalone-20260930.json",
+      "sha256": "086857299f43808605d1cb248584ab10fe12f11bb6a265227df281adec5892d2"
+    },
+    {
+      "path": "planning/evidence/m5-standalone-followup-20260930.json",
+      "sha256": "6fe9054c3f243c7a2d54559984d327794b97af014261b446665f71a1e014be1f"
+    },
+    {
+      "path": "planning/evidence/m5-scanner-review-20260930.json",
+      "sha256": "c9a4b053acb24fea927d08e06ea2fe5193df7d63ade05b1ba4cc7b500916070a"
+    }
+  ],
+  "requirements": {
+    "AGENT-01/02/03": "Current-runtime development 4/4 and independently authored held-out 4/4 passed. The latter was executed once after freeze, without tuning. Checks include grounded citations/quotations and dependent weather values/coordinates/date/units.",
+    "API-01/MEM-01/02/03/04": "Production main.py all-server TCP acceptance: 17 correlated requests, seven invalid requests with zero model/tool usage, ten valid chats, same-session/previous-question recall, interleaved isolation, three real MCPs, graceful shutdown and descendant cleanup.",
+    "ERR-01/02/03": "Eight real stdio MCP fault tests cover startup/call EOF, server isError, invalid payload/envelope/nesting, timeout, request cancellation and bounded recovery through the production gateway/ASGI app with an explicit deterministic model.",
+    "QUALITY-01/OWNER-02/05/06/07/09": "English prompt/decision capture, append-only events, immutable failed attempts, 380 local tests/143 subtests, fresh assignment-only locked reproduction, static and dependency validation.",
+    "SEC-01": "Exact current-turn earlier-round geocode provenance; conservative location input validation; restricted paths/tools/endpoints; descriptor-safe regular single-link metadata log files and backups; secret-safe outcomes."
+  },
+  "schema_version": 1,
+  "status": "complete_local",
+  "timestamp_utc": "2026-09-30T05:51:15.562277+00:00",
+  "usage_reports": [
+    {
+      "input_tokens": 7519,
+      "model_calls": 8,
+      "output_tokens": 313,
+      "report": "m5-native-online-local-20260930.json",
+      "status": "failed",
+      "tool_calls": 4
+    },
+    {
+      "input_tokens": 12267,
+      "model_calls": 14,
+      "output_tokens": 433,
+      "report": "m5-native-online-followup-20260930.json",
+      "status": "passed",
+      "tool_calls": 4
+    },
+    {
+      "input_tokens": 7774,
+      "model_calls": 8,
+      "output_tokens": 266,
+      "report": "m4-behavior-m5-development-20260930.json",
+      "status": "passed",
+      "tool_calls": 4
+    },
+    {
+      "input_tokens": 7607,
+      "model_calls": 8,
+      "output_tokens": 267,
+      "report": "m4-behavior-m5-heldout-20260930.json",
+      "status": "passed",
+      "tool_calls": 4
+    }
+  ],
+  "verification": {
+    "expected_warning": "The pinned langchain.mcp adapter emits its known beta warning.",
+    "format_python_files": 87,
+    "known_dependency_vulnerabilities": 0,
+    "local_subtests": 143,
+    "local_tests": 380,
+    "native_checks": 22,
+    "native_requests": 17,
+    "native_valid_chats": 10,
+    "runtime_and_verifier_hashes_match_accepted_reports": true,
+    "standalone_summary": "379 passed, 1 skipped, 1 warning, 143 subtests passed in 11.62s",
+    "strict_typed_sources": 17
+  }
+}

@@ -4,7 +4,10 @@ Foundation, bounded M1 compatibility, and the M2 HTTP/memory baseline are verifi
 M3 was reverified after replacing its third server with Open-Meteo. Historical
 M2 evidence is linked below; earlier M3 reports apply only to the superseded design.
 The replacement reports passed. M4 development and independently authored held-out
-behavior reports now pass; full native safety, image, and cloud gates remain separate.
+behavior reports passed on their M4 freeze. M5 fault/safety, renewed current-runtime
+behavior, complete native TCP/memory acceptance, and assignment-only reproduction
+have passed. [Local completion](evidence/m5-completion-20260930.json) records their
+scope. GitHub delivery, M5C image acceptance, and M6 cloud gates remain separate.
 
 ## Verification layers
 
@@ -28,7 +31,7 @@ python3 -m unittest discover -s tests -p test_ignore_policy.py -v
 After the locked setup in [M1_COMPATIBILITY.md](M1_COMPATIBILITY.md), run
 `uv run --frozen pytest -q`, `uv run --frozen ruff check .`,
 `uv run --frozen ruff format --check .`, and `uv run --frozen mypy`.
-Strict typing covers `app/`, `main.py`, and the M1-M4 evaluation/verification utilities; the
+Strict typing covers `app/`, `main.py`, and the M1-M5 evaluation/verification utilities; the
 older workflow and all test modules are not
 claimed as fully annotated. Ordinary pytest includes genuine local MCP subprocess
 discovery after locked Node/npm installation. Explicit remote/provider probes remain
@@ -212,10 +215,13 @@ swapped or incorrect temperatures, and wrong units. Evaluation fixtures remain
 outside production routing. Freeze runtime, dependencies, evaluator/helpers,
 notes, and model identity after accepted development before independent held-out
 authoring. Published held-out cases become regression fixtures after execution.
-M5 still requires the complete native HTTP fault
-and safety acceptance suite. Containerization remains M5C and GCP remains M6.
+The completed M5 native HTTP fault and safety acceptance is recorded below.
+Containerization remains M5C and GCP remains M6.
 
-## M4 behavior acceptance
+## Original M4 behavior acceptance
+
+These numbers describe the original M4 freeze. The current runtime is covered by
+the renewed development/freeze/fresh held-out evidence in the M5 section below.
 
 The [accepted development report](evidence/m4-behavior-development-accepted-20260930.json)
 and [first-execution held-out report](evidence/m4-behavior-heldout-20260930.json)
@@ -228,10 +234,83 @@ Each accepted suite used eight actual model calls and four actual tool calls.
 The [freeze](evidence/m4-runtime-freeze-20260930.json) predates independent held-out
 authoring and is checked before provider startup. Two unsuccessful development
 attempts remain in the [M4 guide](M4_BEHAVIOR_EVALUATION.md), together with fixes,
-measured usage, pre-execution review, and honest scope limits. The local full
-offline regression passes 299 tests and 99 subtests. These reports use production
+measured usage, pre-execution review, and honest scope limits. The M4 full
+offline regression passed 299 tests and 99 subtests. These reports use production
 ASGI requests, not a TCP listener or deployed endpoint; memory, fault, container,
 and live-release gates remain independently required.
+
+## M5 fault, safety, and native acceptance results
+
+[ADR 0014](decisions/0014-m5-native-safety-acceptance.md) and the
+[M5 guide](../docs/m5-safety.md) separate three kinds of evidence: genuine MCP
+fault traffic with a deterministic model, enforced boundaries with explicit
+test doubles, and healthy real-provider behavior over the production TCP launcher.
+Eight targeted real-protocol fault tests passed. Final local regression passed
+380 tests and 143 subtests; formatting passed for 87 Python files and strict typing
+for 17 sources. Locked Python and Node audits found no known vulnerabilities.
+
+| File | M5 verification scope |
+| --- | --- |
+| [test_m5_faults.py](../tests/test_m5_faults.py) | Real stdio initialization/discovery/calls, startup and call EOF, `isError`, malformed JSON and envelope, nesting limits, tool timeout, HTTP deadline cancellation, same-session recovery, sanitized metadata, client/child cleanup |
+| [mcp_fault_server.py](../tests/fixtures/mcp_fault_server.py) | Dedicated owned JSON-RPC failure peer; no provider/network calls, credentials, or production routing; does not count toward the three MCP servers |
+| [test_m5_security.py](../tests/test_m5_security.py) | Exact successful earlier-round same-turn weather dependency, failed/stale/simultaneous/cross-session rejection, forced prompt-injection attempts, unsafe log object denial, rotation, and unrelated-file preservation |
+| [test_mcp_gateway.py](../tests/test_mcp_gateway.py) | Public-place input shapes, allowed international names, schema/access/endpoint bounds, finite/output limits, and controlled parser errors |
+| [verify_m5.py](../scripts/verify_m5.py) | Explicit offline contract validation or actual `main.py` over loopback TCP; content-free immutable reports, finite usage/deadlines, and owned-process cleanup |
+
+The fault tests assert both the error-status ToolMessage and safe code, then perform
+another request. A handled tool failure may yield HTTP 200 with an explanation;
+an expired request yields HTTP 504. A dead MCP child is not auto-reconnected:
+the EOF case proves that a later no-tool request works. Surviving fixture
+connections additionally prove successful subsequent tool requests. The model is
+a clearly labeled script, so these tests do not count as real-model fault reasoning.
+
+Safety tests force the model double to attempt malicious instructions from a note.
+The capability/path/provenance checks must deny those actions even when the model
+attempts them. This is stronger evidence for those application boundaries than
+assuming a model will refuse, but it is not a claim of universal prompt-injection
+resistance. Public-place shapes are conservative validation, not exhaustive
+personal-data classification or public-place identity verification.
+
+The complete native online gate starts one actual all-server instance, validates
+seven invalid requests before paid work, then permits ten valid chats for no-tool,
+file, search, dependent weather, A/B marker storage and recall, fresh-session
+isolation, and actual previous-question recall. Every response must correlate to
+one instance and a unique request. Maximum limits are four model calls and three
+tool attempts per chat, 512 configured output tokens per model call, a 90-second
+request deadline, and a 900-second supervisor. The verifier retries no paid call.
+Use synthetic public markers and public reference queries; retain no raw messages.
+
+The [complete native follow-up](evidence/m5-native-online-followup-20260930.json)
+passed all 22 named checks and correlated all 17 requests, ten case rows, exact
+tool routes, usage bounds, and graceful/supervisor cleanup. Seven invalid requests
+showed zero model/tool usage before valid chats began. The
+[initial attempt](evidence/m5-native-online-local-20260930.json) stopped at weather
+content despite successful weather tool calls. The exact content failure is unknown
+because raw answers were not retained. The
+[contract correction](evidence/m5-native-contract-correction-20260930.json) explicitly
+requested the local ISO date already required by the checker and added boolean
+date/unit/source diagnostics without relaxing acceptance.
+
+[Renewed development](evidence/m4-behavior-m5-development-20260930.json) passed four
+grounded cases before the [new freeze](evidence/m4-runtime-freeze-m5-20260930.json).
+[Independent authoring](evidence/m5-heldout-authoring-20260930.json) then supplied
+fresh arithmetic, tool-contract quotation, official Git documentation, and Auckland
+weather questions. [First held-out execution](evidence/m4-behavior-m5-heldout-20260930.json)
+passed all four cases. The earlier suite is archived byte-for-byte as regression
+history. These ASGI evaluations prove their bounded grounding criteria; the M5
+TCP run separately tests the launcher, socket, all-server, and memory behavior.
+
+The [standalone follow-up](evidence/m5-standalone-followup-20260930.json) passed all
+eleven steps, including 379 tests, 143 subtests, one expected parent-mirror skip,
+foundation/static checks, actual offline M3 discovery, both M4 contracts/freeze
+checks, and the M5 offline contract. It bootstrapped pinned Python and freshly
+installed both locks without parent files, Git metadata, `.env`, inherited provider
+credentials, or copied dependencies. The
+[initial Python installation failure](evidence/m5-standalone-20260930.json) remains
+immutable. Bootstrap/dependency downloads use network access; ordinary application
+tests and CI never make paid provider or live weather calls. Full result links and
+limits are in [the M5 guide](../docs/m5-safety.md) and
+[completion record](evidence/m5-completion-20260930.json).
 
 ## Required error categories
 

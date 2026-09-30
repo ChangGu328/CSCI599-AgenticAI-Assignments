@@ -1,9 +1,9 @@
 # CSCI 599 Assignment 1: Tool-Using Agent with MCP
 
-**Status: M4 complete locally - development and held-out behavior are verified.**
+**Status: M5 local acceptance complete; GitHub delivery in progress.**
 The native FastAPI service uses LangGraph session memory, OpenAI, and three real
-MCP integrations. Four natural development questions now pass through the real
-application and providers, including a dependent weather task. Four independently
+MCP integrations. At M4 completion, four natural development questions passed through
+the real application and providers, including a dependent weather task. Four independently
 authored held-out questions also passed on their first live execution against the
 unchanged frozen runtime and evaluator. See the
 [M4 behavior guide](planning/M4_BEHAVIOR_EVALUATION.md),
@@ -11,7 +11,18 @@ unchanged frozen runtime and evaluator. See the
 [milestone status](planning/STATUS.md), and
 [evaluation decision](planning/decisions/0013-m4-behavior-evaluation.md).
 GitHub delivery uses feature-branch pull requests after exact-head CI.
-M5 completes native safety acceptance;
+M5 adds enforced weather provenance, conservative public-place validation,
+descriptor-validated telemetry files, and genuine MCP fault injection. Eight
+targeted protocol/HTTP fault tests have passed. The
+[complete native TCP run](planning/evidence/m5-native-online-followup-20260930.json)
+passed 22 checks across 17 requests, including ten valid chats and memory isolation.
+The changed runtime also passed renewed development and fresh independent held-out
+behavior suites, four cases each. Historical M4 reports describe their original
+frozen inputs. The [assignment-only reproduction](planning/evidence/m5-standalone-followup-20260930.json)
+also passed. See the [M5 completion report](planning/evidence/m5-completion-20260930.json),
+[M5 safety guide](docs/m5-safety.md) and
+[M5 decision](planning/decisions/0014-m5-native-safety-acceptance.md).
+M5 verifies native safety acceptance;
 M5C verifies containers; M6 sets up and deploys GCP; M7 finalizes submission.
 
 This directory is the complete Assignment 1 project and future submission root.
@@ -35,6 +46,12 @@ content is English. Read [AGENTS.md](AGENTS.md) for development rules and
 - A bounded behavior evaluator with natural queries, content-grounded assertions,
   independent held-out authoring after a runtime freeze, and metadata-only reports.
   Development and held-out suites have passed; failed development attempts remain preserved.
+- Enforced same-turn weather dependencies and conservative location-name checks,
+  protected telemetry file creation/rotation, and a real stdio MCP fault fixture
+  exercised through the production HTTP application with a deterministic model.
+- Complete native TCP acceptance with the real provider, all three MCP servers,
+  seven rejected invalid requests, ten valid chats, interleaved session recall,
+  fresh-session isolation, and graceful service/child-process cleanup.
 
 Compatibility probes do not establish that the final HTTP agent satisfies a rubric
 criterion. M1 completion covers actual model, local/remote MCP, native memory,
@@ -159,7 +176,7 @@ Final cloud memory is required only while the same instance remains alive.
 | Implemented MCP server | Transport | Exposed tools | Restriction |
 | --- | --- | --- | --- |
 | Filesystem MCP | Local stdio | `filesystem_read_text_file` | Enum of bundled note basenames; temporary read-only snapshot |
-| Open-Meteo weather MCP | Local stdio | `weather_geocode_location`, `weather_get_forecast` | Pinned package entry point; two narrow wrappers, fixed upstream endpoints/fields, bounded reconstructed output |
+| Open-Meteo weather MCP | Local stdio | `weather_geocode_location`, `weather_get_forecast` | Public-place input; exact coordinates from a successful earlier model-round lookup in the same turn; fixed endpoints/fields and bounded output |
 | Tavily Search MCP | Remote Streamable HTTP | `tavily_search` | Fixed endpoint; basic search, 1-3 results, one search per turn |
 
 The third server supplies structured geocoding and forecast data. Its dependent
@@ -172,8 +189,19 @@ The accepted M4 development weather case requested today's Lisbon temperatures
 without naming a tool or prescribing call order. The observed forecast used exact
 coordinates from the preceding geocoding result in a later model round, and its
 answer matched the returned date, labeled temperatures, units, and attribution.
-The independent Tokyo held-out case passed the same dependency and factual checks
-against unchanged frozen inputs. These cases do not establish arbitrary task accuracy.
+The original independent Tokyo held-out case passed against its M4 freeze.
+After M5 safety changes, [renewed development](planning/evidence/m4-behavior-m5-development-20260930.json)
+passed, followed by a [fresh Auckland held-out case](planning/evidence/m4-behavior-m5-heldout-20260930.json)
+against the [new freeze](planning/evidence/m4-runtime-freeze-m5-20260930.json).
+These cases do not establish arbitrary task accuracy.
+
+The M5 agent now enforces the dependency before forecast transport: direct forecasts,
+same-round lookup/forecast pairs, mismatched coordinates, failed lookups, and candidates
+from another turn or session are rejected with `invalid_weather_dependency`. The
+public-place validator accepts common international name characters and rejects
+recognized address, contact, coordinate, URL, control-text, and credential shapes.
+It can reject legitimate names and cannot identify every private detail or prove
+that a submitted name denotes a public place. See [safety boundaries](docs/m5-safety.md).
 
 ## Current system architecture
 
@@ -186,7 +214,7 @@ flowchart LR
         API <--> GRAPH[LangGraph bounded model and tool loop]
         GRAPH <--> MEMORY[Native InMemorySaver]
         API --> LOG[Private bounded metadata logs]
-        GRAPH <--> GATEWAY[Schema validation and MCPAdapter]
+        GRAPH <--> GATEWAY[Public-place and schema validation; MCPAdapter]
     end
     GRAPH <-->|Responses API| MODEL[OpenAI GPT-5.6 Sol]
     GATEWAY <-->|stdio| FS[Filesystem MCP: public note snapshot]
@@ -210,7 +238,7 @@ flowchart TD
     RESTORE --> MODEL[Model call within turn deadline and count limit]
     MODEL --> CHOICE{Tool calls returned?}
     CHOICE -->|No| FINAL[Validate final answer]
-    CHOICE -->|Yes| GUARD[Validate names IDs limits and argument schemas]
+    CHOICE -->|Yes| GUARD[Validate names IDs limits schemas and current-turn weather dependency]
     GUARD --> CALL[Real MCP tools/call]
     CALL --> RESULT[Bounded result or controlled tool error]
     RESULT --> MORE{Model call budget remains?}
@@ -253,8 +281,8 @@ Native setup and launch are documented above and in the
 [integration guide](planning/M3_MCP_INTEGRATIONS.md). Deployment remains unimplemented.
 M1 locks Python 3.13.15, Node 24.21.0, and dependencies. M3 verifies
 the three real servers with the Open-Meteo replacement. M4 development behavior
-and held-out behavior have passed; M5 completes safety and full native HTTP
-acceptance. M5C then implements
+and held-out behavior have passed and were renewed after the M5 safety changes.
+M5 native safety and full HTTP acceptance passed. M5C then implements
 and verifies the container, including integrated image regression.
 Only after M5C passes will M6 create/select the GCP project, verify prerequisites,
 deploy the first service, and run final live acceptance. Docker and a GCP project
@@ -285,9 +313,11 @@ failure handling, safe boundaries, and a standalone submission.
 
 Offline tests exercise HTTP validation and errors, native graph memory, concurrency
 and failure recovery, provider configuration, private log rotation, gateway schema
-and translation controls, and probe cleanup. The current local suite passed 299
-tests and 99 subtests. Strict typing covers the application, launcher, M1/M2/M3
-probes, and the M4 evaluator/verifier. The separate real local M2 HTTP report proves bounded
+and translation controls, and probe cleanup. The current M5 local suite passed
+380 tests and 143 subtests; 87 Python files passed formatting and 17 sources
+passed strict typing. Typing covers the application, launcher, and M1-M5
+evaluation/verification utilities. Python and Node dependency audits found no
+known vulnerabilities at verification time. The separate historical M2 HTTP report proves bounded
 model-backed recall and isolation. The replacement [offline](planning/evidence/m3-open-meteo-offline-20260930.json),
 [online](planning/evidence/m3-open-meteo-online-20260930.json), and
 [HTTP](planning/evidence/m3-open-meteo-http-20260930.json) reports verify real
@@ -298,7 +328,7 @@ maps these results to the M3 criteria, and the
 [final follow-up](planning/evidence/m3-open-meteo-final-verification-20260930.json)
 records the exact-runtime rerun. Cloud Run checks remain M6 work.
 
-The [accepted M4 development report](planning/evidence/m4-behavior-development-accepted-20260930.json)
+The original [accepted M4 development report](planning/evidence/m4-behavior-development-accepted-20260930.json)
 passes four natural queries: arithmetic containing an irrelevant weather keyword,
 a quotation from an actual bundled note, an exact quotation from a returned
 official documentation source, and a dependent public-city weather answer. The
@@ -322,7 +352,46 @@ formatting, strict typing, genuine offline M3 MCP discovery, and both offline M4
 suite/freeze checks passed. The
 [scanner review](planning/evidence/m4-scanner-review-20260930.json) found no secrets
 in the candidate snapshot and passed four exception-scope controls. These local
-checks do not complete M5 safety or cloud release acceptance.
+checks establish the original M4 baseline, not the changed M5 runtime or cloud release.
+
+M5 adds [real-protocol fault tests](tests/test_m5_faults.py),
+[adversarial safety tests](tests/test_m5_security.py), and the
+[native TCP verifier](scripts/verify_m5.py). The fault fixture is an owned local
+JSON-RPC subprocess, discovered and called through the real MCP client and adapter;
+its deterministic model is explicitly an offline test double. The separate M5
+online verifier [passed its complete follow-up](planning/evidence/m5-native-online-followup-20260930.json):
+`main.py`, the actual provider, and all three real MCP servers handled seven invalid
+requests without model/tool usage and ten valid chats over loopback TCP. All 22
+checks passed, including unique request identities, tool correlation, interleaved
+native memory, actual prior-question recall, and graceful cleanup. The
+[first failed attempt](planning/evidence/m5-native-online-local-20260930.json)
+remains preserved. Its weather tools succeeded but the final content check failed;
+the discarded answer prevents an exact diagnosis. A separately identified date-format
+contract mismatch was [corrected without relaxing the grader](planning/evidence/m5-native-contract-correction-20260930.json).
+The [M5 guide](docs/m5-safety.md) gives commands, budgets, recovery behavior, and evidence.
+Neither path tests a
+container or Cloud Run. A terminated MCP child requires service restart; successful
+no-tool follow-up does not establish automatic recovery of that integration.
+
+The [renewed development report](planning/evidence/m4-behavior-m5-development-20260930.json)
+and [fresh held-out report](planning/evidence/m4-behavior-m5-heldout-20260930.json)
+each pass all four grounding cases on the M5 runtime. The
+[new freeze](planning/evidence/m4-runtime-freeze-m5-20260930.json) predates
+[independent authoring](planning/evidence/m5-heldout-authoring-20260930.json).
+The first execution covered fresh arithmetic, the tool-contract note, official Git
+ignored-file documentation, and Auckland weather. The original M4 held-out fixture
+is preserved byte-for-byte in [evaluation history](evaluation/history/m4-heldout-20260930.json).
+
+The [M5 standalone follow-up](planning/evidence/m5-standalone-followup-20260930.json)
+passed all eleven steps after bootstrapping pinned Python in a fresh temporary
+directory and reinstalling both dependency locks. The assignment-only copy passed
+379 tests, 143 subtests, and one expected parent-mirror skip, plus foundation,
+lint, format, typing, genuine offline M3 discovery, both M4 contracts/freeze checks,
+and the M5 offline contract. It contained no parent files, Git metadata, `.env`,
+installed dependencies, or inherited provider credentials. The
+[initial attempt](planning/evidence/m5-standalone-20260930.json) stopped at Python
+installation and remains preserved. The [completion report](planning/evidence/m5-completion-20260930.json)
+links local acceptance; exact-head CI and GitHub PR delivery are subsequent checks.
 
 Run the contract-only check without credentials or network access:
 
@@ -377,6 +446,22 @@ model calls, 7,248 input tokens, 266 output tokens, and one call each to Filesys
 Tavily, geocoding, and forecast. Across all four M4 runs, including both failures,
 the total is 26 model calls, 23,052 input tokens, 809 output tokens, four Filesystem
 reads, four Tavily searches, two geocoding requests, and two forecast requests.
+
+M5 offline fault and safety tests make no provider or external API calls. Actual
+M5 live usage, including the failed native attempt, is:
+
+| M5 run | Model calls | Input tokens | Output tokens | Tool calls |
+| --- | --- | --- | --- | --- |
+| [Native initial, failed](planning/evidence/m5-native-online-local-20260930.json) | 8 | 7,519 | 313 | 4 |
+| [Native corrected, passed](planning/evidence/m5-native-online-followup-20260930.json) | 14 | 12,267 | 433 | 4 |
+| [Renewed development, passed](planning/evidence/m4-behavior-m5-development-20260930.json) | 8 | 7,774 | 266 | 4 |
+| [Fresh held-out, first execution passed](planning/evidence/m4-behavior-m5-heldout-20260930.json) | 8 | 7,607 | 267 | 4 |
+| Total | 38 | 35,167 | 1,279 | 16 |
+
+Each run made one call each to Filesystem, Tavily, geocoding, and forecast: four
+calls per capability across these runs. The corrective native attempt had a separate
+recorded rationale and fresh report; no verifier automatically retries paid calls.
+These are observed counts, not a currency invoice. No Docker or GCP work occurred.
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured

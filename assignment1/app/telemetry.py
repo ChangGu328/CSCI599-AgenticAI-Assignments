@@ -8,6 +8,7 @@ import json
 import logging
 import os
 import secrets
+import stat
 from datetime import UTC, datetime
 from io import BufferedWriter, FileIO, TextIOWrapper
 from logging.handlers import RotatingFileHandler
@@ -17,14 +18,68 @@ from app.run_metrics import TurnMetrics
 from app.settings import ROOT
 
 
+def _log_descriptor(path: str | Path, *, create: bool) -> int:
+    """Validate the opened object before writing or changing its permissions."""
+    descriptor: int | None = None
+    try:
+        flags = os.O_APPEND | os.O_WRONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+        if create:
+            flags |= os.O_CREAT
+        descriptor = os.open(path, flags, 0o600)
+        metadata = os.fstat(descriptor)
+        if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
+            raise ValueError("Runtime logs must be regular files with one link.")
+        os.fchmod(descriptor, 0o600)
+        return descriptor
+    except (OSError, ValueError):
+        if descriptor is not None:
+            os.close(descriptor)
+        raise ValueError("Runtime log files could not be opened safely.") from None
+
+
+def _validate_log_targets(filename: str, backup_count: int) -> None:
+    """Refuse special files and aliases before rotation can rename or remove them."""
+    for path in [
+        Path(filename),
+        *(Path(f"{filename}.{number}") for number in range(1, backup_count + 1)),
+    ]:
+        try:
+            metadata = path.lstat()
+        except FileNotFoundError:
+            continue
+        except OSError:
+            raise ValueError("Runtime log files could not be inspected safely.") from None
+        if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
+            raise ValueError("Runtime logs must be regular files with one link.")
+        descriptor = _log_descriptor(path, create=False)
+        os.close(descriptor)
+
+
 class PrivateRotatingHandler(RotatingFileHandler):
-    """Keep each new log file private after rollover as well as initial creation."""
+    """Keep current and rotated logs private; reject aliases and special files."""
+
+    def __init__(
+        self,
+        filename: str | Path,
+        mode: str = "a",
+        maxBytes: int = 0,
+        backupCount: int = 0,
+        encoding: str | None = None,
+        delay: bool = False,
+        errors: str | None = None,
+    ) -> None:
+        # FileHandler calls _open before RotatingFileHandler sets this attribute.
+        self.backupCount = backupCount
+        super().__init__(filename, mode, maxBytes, backupCount, encoding, delay, errors)
 
     def _open(self) -> TextIOWrapper:
-        descriptor = os.open(
-            self.baseFilename, os.O_CREAT | os.O_APPEND | os.O_WRONLY | os.O_NOFOLLOW, 0o600
-        )
+        _validate_log_targets(self.baseFilename, self.backupCount)
+        descriptor = _log_descriptor(self.baseFilename, create=True)
         return TextIOWrapper(BufferedWriter(FileIO(descriptor, mode="a")), encoding="ascii")
+
+    def doRollover(self) -> None:
+        _validate_log_targets(self.baseFilename, self.backupCount)
+        super().doRollover()
 
 
 class Telemetry:
@@ -43,14 +98,7 @@ class Telemetry:
                 raise ValueError("Runtime log paths must not contain symbolic links.")
         directory.mkdir(parents=True, exist_ok=True, mode=0o700)
         destination = directory / "events.jsonl"
-        for path in (destination, directory / "events.jsonl.1", directory / "events.jsonl.2"):
-            if path.is_symlink():
-                raise ValueError("Runtime logs must not be symbolic links.")
-        descriptor = os.open(
-            destination, os.O_CREAT | os.O_APPEND | os.O_WRONLY | os.O_NOFOLLOW, 0o600
-        )
-        os.close(descriptor)
-        os.chmod(destination, 0o600)
+        _validate_log_targets(str(destination), 2)
         self._handler = PrivateRotatingHandler(
             destination, maxBytes=2_000_000, backupCount=2, encoding="ascii"
         )

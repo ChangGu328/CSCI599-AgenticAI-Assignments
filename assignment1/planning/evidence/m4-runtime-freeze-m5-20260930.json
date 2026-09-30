@@ -1,0 +1,46 @@
+{
+  "branch": "a1/m5-failure-safety",
+  "data_sha256": {
+    "data/notes/http-validation.md": "dd7163689fca82f5dc1a19878c6f3b29161a6446dcd33fef6c61201d1ec9b9e1",
+    "data/notes/mcp-tool-contracts.md": "09412f2aec8cd22de6510f42ba45be9f4e9af3d1784c029b0a8f96d71ea055df",
+    "data/notes/session-memory.md": "2e4047fc26f6bb9b76b08d0c969f7de566a8b16a6ea3ef28a512f2651b563efd"
+  },
+  "dependency_sha256": {
+    ".node-version": "73fb1b615e2043a933be1c0895cde4358036acc28d785692509b822aa53c761f",
+    ".python-version": "861b3dd8083d28f336ef70f6755bc399538ddad627b1d095820ca34cb953cf14",
+    "package-lock.json": "e9c2297c9802dc9e853cb974042849a7839c7b19b21ed23fb73d9f92d429c346",
+    "package.json": "085ab0bc3a87ea355140362755ccfd3d76ba08b225dea8f8e639ee93d06295b0",
+    "pyproject.toml": "d66621437334fe02f6513637429c65acbf9ba187b3a755a1441ac876d0b13e03",
+    "uv.lock": "d064fb213b12dd4d11c3c3a5a49d2c9b284d59eeb00b3be8a6024dc76775931f"
+  },
+  "development_report": {
+    "path": "planning/evidence/m4-behavior-m5-development-20260930.json",
+    "sha256": "7c2e7b1fccf1fd19c9ede5a0511c05b38cc609b5e7bfe76824506b865fe89ee8"
+  },
+  "evaluator_sha256": {
+    "scripts/behavior.py": "3eb9a6e342e700908f967fd3cae09c06e8547369a453430141314bb0df576138",
+    "scripts/compatibility.py": "efe90f0356b74ae8587a3b0c6c73753fb72b60a16c58818b239edc0cf06a0dec",
+    "scripts/verify_m2.py": "eb26c85d208c4599dffa0dbbade28eb2e5b4466691b4ed242cf3e4a2ed1ad610",
+    "scripts/verify_m3.py": "dbfd8cdaca34a8cc3d18ad2812a19614be0887e3c2112a31dfe99f9247251159",
+    "scripts/verify_m4.py": "a7b47d5ae97b24c60a4f1892ed213559b533155db06086e2fec74a90d3fc1134",
+    "scripts/workflow.py": "d770c5d0ffae2e182a25b42d580da5f2441f2ee369deb9a014d8a24a390ba92d"
+  },
+  "milestone": "M4",
+  "policy": "M5 safety renewal: author independent fresh held-out questions only after this freeze. Runtime, dependencies, data, evaluator and model stay fixed. Preserve earlier M4 cases and reports as history.",
+  "runtime_model": "gpt-5.6-sol",
+  "schema_version": 1,
+  "source_sha256": {
+    "app/__init__.py": "749a610eac8710796a7fd0c07d84f0b7267930b5b3c9b5b36da94fb1d32b1cf8",
+    "app/agent.py": "8ef8a6a5eb4ca7a6e451a6af7c2de150766e36512aabc48cd1f7b028e17e10d0",
+    "app/api.py": "344ab3d2cff94ac7e860bba82877576f379f42af1ac4be4d991fa52b07f931da",
+    "app/errors.py": "0660b8471f731eeb812cd1d26a690ec11ef89346137035990fe664e88fe7f285",
+    "app/mcp_gateway.py": "f3f5b254fcc13bbd0561c1d8b32d8432e0e7b123e4fb1447c108518998096e1f",
+    "app/provider.py": "fefd38851bb4c6d063b00b9b537be541fcb7dd9d19689412bbe1336377e64b11",
+    "app/run_metrics.py": "ead7e258fde95524e7372889e0bc43306c6fac70e6cbf295cdca459e8b543077",
+    "app/settings.py": "d057c3e74e28db1224f9324f3b67b33957bf827fdbb4e1e389fe454595064373",
+    "app/telemetry.py": "b65c945be7970e8848cc647cb5c3a87014e456f6a563b14b025552fc290f6fdc",
+    "main.py": "f4125617e06d9cada907300a6176018c6f482c136445374c7a5ea5b441925add"
+  },
+  "status": "frozen",
+  "timestamp_utc": "2026-09-30T05:39:36.888537+00:00"
+}

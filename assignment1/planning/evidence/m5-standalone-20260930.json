@@ -1,0 +1,23 @@
+{
+  "branch": "a1/m5-failure-safety",
+  "checks": [
+    {
+      "duration_seconds": 0.455,
+      "exit_code": 2,
+      "name": "locked_python_install"
+    }
+  ],
+  "copy_boundary": "Assignment-local files only; workflow local-only exclusions applied; no parent files, Git metadata, environment file, installed dependencies, or raw artifacts copied.",
+  "credentials": "Fresh temporary HOME and explicit child environment omit provider credentials; no .env copied.",
+  "failed_check": "locked_python_install",
+  "limitations": [
+    "Offline reproduction; no paid model, Tavily search, weather API, Docker, or GCP calls.",
+    "Pinned Python, Node and uv are preinstalled host tools; all project dependencies are freshly installed from assignment-local locks."
+  ],
+  "milestone": "M5",
+  "reports": [],
+  "runtime_freeze_sha256": "eff7fac947ae027f2bd9f57bb2d1e2a53bee5fae091174b822663b0e2152483e",
+  "schema_version": 1,
+  "status": "failed",
+  "timestamp_utc": "2026-09-30T05:48:12.912651+00:00"
+}
