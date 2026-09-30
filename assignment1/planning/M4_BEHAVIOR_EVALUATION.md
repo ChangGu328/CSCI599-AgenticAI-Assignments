@@ -221,4 +221,7 @@ documentation, and Helsinki weather. The fresh suite passed its first live run
 4/4 on unchanged frozen inputs. The [verification report](evidence/answer-repair-verification-20260930.json)
 preserves all nine repair runs, including three failed development runs and two
 search-only diagnostics; later passes do not erase model variability. PR #10 was
-closed without merging, and no replacement PR was opened.
+closed without merging at that checkpoint. A later owner instruction authorized
+[PR #11](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/11)
+and its merge after exact-head checks; the new authorization is preserved without
+rewriting prior evidence.

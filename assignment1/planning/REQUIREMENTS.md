@@ -243,4 +243,5 @@ guidance and conservative explicit quotation checking preserve semantic tool
 selection. Correction is limited to one model call within existing budgets, with
 no correction tool execution or invalid-draft checkpointing. Historical milestone
 reports remain unchanged and verify only their recorded source. PR #10 is closed
-without merge; deployment and final submission gates remain separate.
+without merge; subsequent owner-authorized delivery is tracked in [PR #11](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/11).
+Deployment and final submission gates remain separate.

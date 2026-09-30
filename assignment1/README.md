@@ -199,8 +199,11 @@ weather answer context. [ADR 0017](planning/decisions/0017-bounded-quotation-cor
 adds conservative explicit quotation validation and at most one synthesis correction
 within the existing model/deadline budgets. Unsupported wording remains best effort;
 an unsuccessful or unavailable correction returns `answer_constraint_failed` (502).
-PR #10 was closed without merging at the owner's request. Repairs remain on
-`fix/a1-weather-answer-context`; no replacement PR was opened. Historical M5 results
+PR #10 was closed without merging at the owner's earlier request. The owner later
+authorized delivery through [PR #11](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/11);
+[the authorization record](planning/evidence/answer-repair-pr11-authorization-20260930.json)
+preserves that change of scope. PR #11 and its exact-head CI retain the final merge
+outcome. Historical M5 results
 verify their recorded source only. Restart an existing local service yourself to
 load this code.
 
@@ -497,14 +500,14 @@ recorded rationale and fresh report; no verifier automatically retries paid call
 These are observed counts, not a currency invoice. No Docker or GCP work occurred.
 
 The post-PR-10 acceptance repair retained nine additional bounded runs, including
-+three failed development attempts and two diagnostic-only search executions.
-+Together they used 51 model calls, 53,808 input tokens, and
-+1,687 output tokens; tool counts and every run are recorded in the
-+[repair report](planning/evidence/answer-repair-verification-20260930.json).
-+These are additional observed counts, not a currency invoice. Application-level
-+quotation correction may consume one extra call inside the existing budget; SDK
-+transport retries and verifier automatic retries remain zero.
-+
+three failed development attempts and two diagnostic-only search executions.
+Together they used 51 model calls, 53,808 input tokens, and
+1,687 output tokens; tool counts and every run are recorded in the
+[repair report](planning/evidence/answer-repair-verification-20260930.json).
+These are additional observed counts, not a currency invoice. Application-level
+quotation correction may consume one extra call inside the existing budget; SDK
+transport retries and verifier automatic retries remain zero.
+
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured
 costs from estimates and free-credit assumptions. Limit online evaluations and

@@ -23,8 +23,9 @@ failure is superseded by the [acceptance repair](../planning/evidence/answer-rep
 fresh held-out suites passed. The new quotation guard permits one correction within
 existing budgets, prevents correction tool execution, and excludes invalid drafts
 from checkpoints; [ADR 0017](../planning/decisions/0017-bounded-quotation-correction.md)
-defines its limited grammar. PR #10 is closed without merge; the fix remains on its
-branch. This renewal is ASGI/provider behavior evidence, not a new TCP or cloud run.
+defines its limited grammar. PR #10 remains closed without merge; the later
+owner-authorized delivery is tracked in [PR #11](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/11).
+This renewal is ASGI/provider behavior evidence, not a new TCP or cloud run.
 
 ## Enforced weather boundaries
 

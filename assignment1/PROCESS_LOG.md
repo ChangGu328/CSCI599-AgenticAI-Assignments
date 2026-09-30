@@ -508,3 +508,19 @@ The [verification report](planning/evidence/answer-repair-verification-20260930.
 records all nine runs and their usage. Test-owned resources were closed; the owner's
 interactive service was not started, restarted, or stopped. No container or GCP
 work occurred. This remains factual material for the owner's final narrative.
+
+
+## Owner-Authorized PR 11 Delivery
+
+The owner subsequently requested creation of a pull request and merge to main.
+This supersedes the earlier closure-only scope. Codex recorded the translated
+prompt and [authorization](planning/evidence/answer-repair-pr11-authorization-20260930.json), continued the existing repair branch,
+and created [PR #11](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/11). PR #10 remains closed unchanged.
+An independent full-diff review found no blocking issue and rechecked frozen hashes;
+accidental leading patch markers in the README cost paragraph were removed.
+Runtime, evaluator, dependency and accepted live evidence inputs are unchanged.
+The previous exact-head CI passed, but the new documentation/capture commit must
+receive its own successful checks before a match-head GitHub merge. The actual
+merge outcome is preserved by PR #11 and CI; local main is refreshed only by fetch
+and fast-forward. No provider calls, deployment, or interactive service restart
+were performed for this delivery.

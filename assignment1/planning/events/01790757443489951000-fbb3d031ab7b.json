@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-30T083723Z-create-pr-and-merge-answer-repair.md",
+      "sha256": "c038f8427953dc85cce9695a230080677fd8f0473e0b383ba6605affe050ff63"
+    }
+  ],
+  "git_commit": "a06a4dc1d83d71a482486ba3154a69529f6c3b6b",
+  "id": "01790757443489951000-fbb3d031ab7b",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "The owner authorized creation of a pull request and GitHub merge of the existing acceptance repair branch.",
+  "timestamp_utc": "2026-09-30T08:37:23.490101+00:00"
+}

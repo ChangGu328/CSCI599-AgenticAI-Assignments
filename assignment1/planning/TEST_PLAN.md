@@ -197,7 +197,8 @@ tests/143 subtests, final development 4/4, exposed regression 4/4, and newly fro
 independent held-out acceptance 4/4. The regression split never establishes unseen
 acceptance. Negative controls cover location-label diagnostics and explicit quote
 constraints, one correction within budgets, no correction transport, source
-provenance, and checkpoint hygiene. PR #10 is closed without merge.
+provenance, and checkpoint hygiene. PR #10 is closed without merge; subsequent
+owner-authorized delivery and exact-head CI are tracked in [PR #11](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/11).
 
 Replacement M3 report status:
 
