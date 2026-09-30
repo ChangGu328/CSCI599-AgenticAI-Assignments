@@ -79,11 +79,13 @@ Each session ID maps to a LangGraph `thread_id`. Application dictionaries hold
 admission metadata, not conversation history. Requests in one session serialize;
 different sessions can overlap within the global limit. Default limits are 128
 sessions, 32 successful turns and 64 invocation attempts per session, eight
-concurrent requests, 512 output tokens per model call, three attempted tool calls,
+concurrent requests, 2048 output tokens per model call, three attempted tool calls,
 and four model calls per turn. Tavily has no separate search-count cap. Provider timeout is 45
 seconds; the entire graph turn has a 60-second deadline. Body reading has a separate
-ten-second limit. Model answers and accepted tool results are each limited to
-12,000 characters. Configuration ranges are enforced by `settings.py`. See the complete
+ten-second limit. Accepted tool results are limited to 12,000 characters; final
+answers to 16,384 at the default output budget. A text answer stopped by the output
+budget is returned with a truncation notice (ADR 0018). Configuration ranges are
+enforced by `settings.py`. See the complete
 [runtime-limit inventory](../docs/runtime-limits.md), including per-search bounds
 and the distinction between production and evaluation budgets.
 

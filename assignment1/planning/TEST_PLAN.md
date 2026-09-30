@@ -131,7 +131,7 @@ acceptance remain unverified by this run.
 | --- | --- |
 | [test_agent.py](../tests/test_agent.py) | Native checkpointer reuse and successful history, interleaved isolation, same-session serialization, parallel sessions, timeout/cancellation recovery, capacity and attempt bounds, malformed/oversized answers, and disabled tracing |
 | [test_api.py](../tests/test_api.py) | Strict HTTP validation before provider work, body/content-type errors, safe failure recovery, lifespan ownership, admission of slow bodies, metadata privacy, and memory routing |
-| [test_settings_provider.py](../tests/test_settings_provider.py) | Explicit provider settings, safe configuration/error categories, rejection of incomplete answers, client cleanup, and private rotating logs |
+| [test_settings_provider.py](../tests/test_settings_provider.py) | Explicit provider settings, output-budget range and derived answer limit, safe configuration/error categories, labeled budget truncation versus rejected incomplete answers, client cleanup, and private rotating logs |
 | [test_verify_m2.py](../tests/test_verify_m2.py) | Paid-call opt-in, no-overwrite evidence, isolated environment, request/deadline bounds, instance-correlated usage, and synthetic descendant cleanup |
 
 Use the separate live command only when actual provider verification is warranted:
@@ -272,6 +272,8 @@ for 17 sources. Locked Python and Node audits found no known vulnerabilities.
 | [test_m5_security.py](../tests/test_m5_security.py) | Exact successful earlier-round same-turn weather dependency, failed/stale/simultaneous/cross-session rejection, forced prompt-injection attempts, unsafe log object denial, rotation, and unrelated-file preservation |
 | [test_mcp_gateway.py](../tests/test_mcp_gateway.py) | Public-place input shapes, allowed international names, schema/access/endpoint bounds, finite/output limits, and controlled parser errors |
 | [verify_m5.py](../scripts/verify_m5.py) | Explicit offline contract validation or actual `main.py` over loopback TCP; content-free immutable reports, finite usage/deadlines, and owned-process cleanup |
+| [verify_output_budget.py](../scripts/verify_output_budget.py) | ADR 0018: actual `main.py` over loopback TCP at the 2048-token default and a forced 64-token budget; long answer succeeds, forced truncation is labeled and recorded, same-session continuation succeeds; metadata-only reports |
+| [test_verify_output_budget.py](../tests/test_verify_output_budget.py) | Offline controls for that verifier: modes, report reservation, child limits, grading, telemetry correlation |
 
 The fault tests assert both the error-status ToolMessage and safe code, then perform
 another request. A handled tool failure may yield HTTP 200 with an explanation;

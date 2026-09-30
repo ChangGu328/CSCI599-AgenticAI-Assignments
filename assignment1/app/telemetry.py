@@ -134,6 +134,7 @@ class Telemetry:
             "output_tokens": metrics.output_tokens if metrics else output_tokens,
             "model_calls": metrics.model_calls if metrics else 0,
             "tool_calls": len(metrics.tool_events) if metrics else 0,
+            "output_truncated": metrics.output_truncated if metrics else False,
             "tool_names": metrics.tool_names if metrics else [],
             "tool_events": metrics.tool_events if metrics else [],
         }

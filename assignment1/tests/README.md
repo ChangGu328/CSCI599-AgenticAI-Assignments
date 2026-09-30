@@ -24,13 +24,14 @@ older workflow and all test modules are not claimed as fully typed.
 | [test_compatibility.py](test_compatibility.py), [test_preflight.py](test_preflight.py) | M1 probe validation, isolation, bounds, cleanup, and sanitized failures |
 | [test_agent.py](test_agent.py) | Native checkpointer with model doubles; history, isolation, serialization, cancellation, capacity, output bounds, and tracing suppression |
 | [test_api.py](test_api.py) | Real ASGI application with an injected offline model; request validation, safe errors, admission, lifespan, memory routing, and metadata privacy |
-| [test_settings_provider.py](test_settings_provider.py) | Settings/provider configuration, mocked errors, incomplete-response rejection, cleanup, and private rotating logs |
+| [test_settings_provider.py](test_settings_provider.py) | Settings/provider configuration, output-budget range, mocked errors, labeled budget truncation versus rejected incomplete responses, cleanup, and private rotating logs |
 | [test_mcp_gateway.py](test_mcp_gateway.py) | Genuine local Filesystem/Open-Meteo discovery and cleanup; restrictive/discovered schemas; weather translations and bounded sanitization; invalid names, paths, fields, numbers, results, and controlled failure categories |
 | [test_tool_loop.py](test_tool_loop.py) | Model/gateway doubles through the real graph; optional and dependent geocode-to-forecast calls, complete-turn history, repeated Tavily searches, shared loop limits, errors, and content-free metrics |
 | [test_tool_concurrency.py](test_tool_concurrency.py) | Guaranteed overlapping model/tool calls with doubles; isolated token totals, events, transcripts, and native session state |
 | [test_verify_m2.py](test_verify_m2.py), [test_verify_m3.py](test_verify_m3.py) | Explicit probe modes, immutable reports, process/environment isolation, usage correlation, deadlines, and owned-process cleanup |
 | [test_behavior.py](test_behavior.py) | Grounded positive and negative grading controls, immutable suite inputs, public-source quotations, exact weather dependencies/values, and transparent bounded observers |
 | [test_verify_m4.py](test_verify_m4.py) | Explicit modes, offline non-invocation, passing-development provenance, complete freeze hashes, model identity, cleanup, fail-fast cases, and genuine app lifespan with offline doubles |
+| [test_verify_output_budget.py](test_verify_output_budget.py) | ADR 0018 verifier: explicit modes, private no-overwrite reports, production child limits, offline non-invocation, labeled-truncation grading, and instance-correlated metadata |
 
 Ordinary pytest makes no paid model, remote-search, or live weather API call. Some
 tests launch the real installed Filesystem and Open-Meteo MCP subprocesses for

@@ -9,6 +9,18 @@ Reaching a shared budget can still fail the request; no graceful final-synthesis
 fallback on budget exhaustion is implemented. Failed turns do not commit partial
 transcripts to successful conversation history.
 
+## Long answers and the output budget
+
+[ADR 0018](../planning/decisions/0018-output-budget-and-labeled-truncation.md) raised the
+default output budget from 512 to 2048 tokens per model call. When the provider stops a
+text-only answer solely at that budget, the service returns HTTP 200 with the partial
+text followed by a fixed notice that the answer reached the configured output limit.
+The labeled answer is saved like any successful turn, so the user can ask the agent to
+continue, and runtime metadata records `output_truncated`. Other incomplete responses,
+including any tool call, empty text, or another stop reason, still return HTTP 502
+`incomplete_model_response`; a cut-off tool call is never executed. A local `.env` or
+deployment value for `A1_MAX_OUTPUT_TOKENS` overrides the default.
+
 ## Configurable runtime budgets
 
 Named environment variables override the assignment-local ignored `.env`, which
@@ -20,7 +32,7 @@ are code defaults, not a claim about an already-running process's environment.
 | --- | --- | --- |
 | All tool attempts per request, combined | 3 | `A1_MAX_TOOL_CALLS`: 1-6 |
 | Model calls per request | 4 | `A1_MAX_MODEL_CALLS`: 2-7; at least tool limit + 1 |
-| Output tokens per model call | 512 | `A1_MAX_OUTPUT_TOKENS`: 64-2048 |
+| Output tokens per model call | 2048 | `A1_MAX_OUTPUT_TOKENS`: 64-2048 |
 | Individual model timeout | 45 seconds | `A1_MODEL_TIMEOUT_SECONDS`: 1-60 |
 | Whole graph turn, including session-lock wait | 60 seconds | `A1_REQUEST_TIMEOUT_SECONDS`: 1-90; at least model timeout |
 | Sessions per process | 128 | `A1_MAX_SESSIONS`: 1-256 |
@@ -46,7 +58,7 @@ availability are external constraints; this change does not alter them.
 | Request body reading | Separate 10-second timeout |
 | HTTP input | Query 1-4,096 characters; body up to 32,768 bytes; exactly `query` and `session_id` |
 | Session identifier | 1-128 characters matching `[A-Za-z0-9][A-Za-z0-9._-]{0,127}` |
-| Final answer | Up to 12,000 characters; not an environment setting |
+| Final answer | Up to `max(12000, 8 * A1_MAX_OUTPUT_TOKENS)` characters, 16,384 at the default; includes any truncation notice |
 | Tool arguments / result | Arguments up to 8,192 serialized bytes; result envelope text up to 65,536 bytes; accepted result up to 12,000 characters |
 | Automatic OpenAI transport retries | Zero; the model may choose another tool call within the shared budget |
 | Explicit quotation correction | At most one synthesis correction for a recognized word-range request after successful Tavily; consumes the existing model/deadline budgets and cannot invoke tools |

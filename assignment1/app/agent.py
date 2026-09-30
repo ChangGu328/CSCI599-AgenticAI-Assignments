@@ -70,8 +70,19 @@ class ToolExecutor(Protocol):
     async def invoke(self, name: str, arguments: dict[str, Any]) -> ToolOutcome: ...
 
 
+OUTPUT_TRUNCATED = "output_truncated"
+TRUNCATION_NOTICE = (
+    "[Answer shortened: it reached the configured output limit. "
+    "Ask me to continue or ask a narrower question.]"
+)
+
+
 class ChatModel(Protocol):
-    """Small provider boundary; implementations return a native assistant message."""
+    """Small provider boundary; implementations return a native assistant message.
+
+    A text-only answer stopped by the output budget may set
+    ``response_metadata[OUTPUT_TRUNCATED] = True``; the agent labels it for the user.
+    """
 
     async def complete(self, messages: list[BaseMessage]) -> AIMessage: ...
 
@@ -166,6 +177,8 @@ def _answer(message: AIMessage, max_chars: int) -> AIMessage:
     text = text.strip()
     if not text:
         raise ServiceError("invalid_model_response", 502, "The model returned an empty answer.")
+    if message.response_metadata.get(OUTPUT_TRUNCATED) is True:
+        text = f"{text}\n\n{TRUNCATION_NOTICE}"
     if len(text) > max_chars:
         raise ServiceError(
             "response_too_large", 502, "The model answer exceeded the response limit."
@@ -283,6 +296,9 @@ class ConversationAgent:
                         # The invalid draft and feedback stay outside native conversation history.
                         repair_context = [answer, SystemMessage(content=contract.feedback())]
                         continue
+                    metrics.output_truncated = (
+                        result.response_metadata.get(OUTPUT_TRUNCATED) is True
+                    )
                     pending.append(answer)
                     return {
                         "messages": pending,

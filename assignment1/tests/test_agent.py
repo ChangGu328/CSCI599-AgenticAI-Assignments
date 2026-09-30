@@ -11,8 +11,9 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
 from langsmith import get_tracing_context, tracing_context
 
-from app.agent import ConversationAgent
+from app.agent import OUTPUT_TRUNCATED, TRUNCATION_NOTICE, ConversationAgent
 from app.errors import ServiceError
+from app.run_metrics import TurnMetrics
 
 
 class RecordingModel:
@@ -269,6 +270,41 @@ async def test_response_size_limit_fails_without_partial_history() -> None:
     with pytest.raises(ServiceError) as oversized:
         await agent.reply("Question.", "A")
     assert oversized.value.code == "response_too_large" and oversized.value.status_code == 502
+    assert await history(agent, "A") == []
+
+
+@pytest.mark.asyncio
+async def test_budget_truncated_answer_is_labeled_and_kept_for_follow_up() -> None:
+    model = RecordingModel()
+    model.answer = AIMessage(
+        content="The first part of a long explanation",
+        usage_metadata={"input_tokens": 11, "output_tokens": 64, "total_tokens": 75},
+        response_metadata={OUTPUT_TRUNCATED: True},
+    )
+    agent = ConversationAgent(model)
+    metrics = TurnMetrics()
+    result = await agent.reply("Explain everything in detail.", "A", metrics=metrics)
+    assert result.response == f"The first part of a long explanation\n\n{TRUNCATION_NOTICE}"
+    assert metrics.output_truncated is True
+    model.answer = AIMessage(content="The rest.")
+    follow_up = TurnMetrics()
+    await agent.reply("Continue.", "A", metrics=follow_up)
+    assert follow_up.output_truncated is False
+    replayed = [m for m in model.calls[1] if isinstance(m, AIMessage)]
+    assert [str(m.content) for m in replayed] == [result.response]
+    persisted = await history(agent, "A")
+    assert str(persisted[1].content).endswith(TRUNCATION_NOTICE)
+    assert all(not message.response_metadata for message in persisted)
+
+
+@pytest.mark.asyncio
+async def test_truncation_notice_counts_toward_the_answer_limit() -> None:
+    model = RecordingModel()
+    model.answer = AIMessage(content="Partial", response_metadata={OUTPUT_TRUNCATED: True})
+    agent = ConversationAgent(model, max_response_chars=len("Partial") + 5)
+    with pytest.raises(ServiceError) as oversized:
+        await agent.reply("Question.", "A")
+    assert oversized.value.code == "response_too_large"
     assert await history(agent, "A") == []
 
 

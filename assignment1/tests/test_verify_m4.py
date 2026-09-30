@@ -273,7 +273,11 @@ class M4ProductionBoundaryTests(unittest.IsolatedAsyncioTestCase):
     async def test_changed_heldout_model_rejected_before_gateway_or_provider(self) -> None:
         report = verify_m4.base_report("online", "heldout")
         report["freeze"] = {"runtime_model": "gpt-5.4-mini-2026-03-17"}
-        settings = Settings(openai_key=SecretStr("offline-double"), request_timeout_seconds=90)
+        settings = Settings(
+            openai_key=SecretStr("offline-double"),
+            max_output_tokens=512,
+            request_timeout_seconds=90,
+        )
         with (
             patch.object(verify_m4, "load_suite", return_value=[]),
             patch("app.settings.load_settings", return_value=settings),
@@ -314,7 +318,11 @@ class M4ProductionBoundaryTests(unittest.IsolatedAsyncioTestCase):
             for i in range(4)
         ]
         report = verify_m4.base_report("online", "development")
-        settings = Settings(openai_key=SecretStr("offline-double"), request_timeout_seconds=90)
+        settings = Settings(
+            openai_key=SecretStr("offline-double"),
+            max_output_tokens=512,
+            request_timeout_seconds=90,
+        )
         with (
             tempfile.TemporaryDirectory() as directory,
             patch.object(verify_m4, "load_suite", return_value=cases),

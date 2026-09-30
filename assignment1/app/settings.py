@@ -17,6 +17,9 @@ MODEL_PATTERN = re.compile(
 )
 QUERY_MAX_CHARS = 4096
 BODY_MAX_BYTES = 32768
+# Final answers stay bounded, with generous headroom for long URL or code tokens.
+MIN_RESPONSE_CHARS = 12000
+RESPONSE_CHARS_PER_OUTPUT_TOKEN = 8
 
 
 class ConfigurationError(ValueError):
@@ -34,14 +37,18 @@ class Settings:
     max_sessions: int = 128
     max_turns: int = 32
     max_concurrent_requests: int = 8
-    max_output_tokens: int = 512
-    max_response_chars: int = 12000
+    max_output_tokens: int = 2048
     model_timeout_seconds: float = 45
     request_timeout_seconds: float = 60
     tavily_key: SecretStr | None = field(default=None, repr=False)
     mcp_mode: str = "all"
     max_tool_calls: int = 3
     max_model_calls: int = 4
+
+    @property
+    def max_response_chars(self) -> int:
+        """Keep the final-answer limit consistent with the configured output budget."""
+        return max(MIN_RESPONSE_CHARS, RESPONSE_CHARS_PER_OUTPUT_TOKEN * self.max_output_tokens)
 
 
 def _local_values(root: Path) -> Mapping[str, str | None]:
@@ -121,7 +128,7 @@ def load_settings(root: Path = ROOT, environment: Mapping[str, str] | None = Non
         max_sessions=integer("A1_MAX_SESSIONS", 128, 1, 256),
         max_turns=integer("A1_MAX_TURNS", 32, 1, 64),
         max_concurrent_requests=integer("A1_MAX_CONCURRENT_REQUESTS", 8, 1, 16),
-        max_output_tokens=integer("A1_MAX_OUTPUT_TOKENS", 512, 64, 2048),
+        max_output_tokens=integer("A1_MAX_OUTPUT_TOKENS", 2048, 64, 2048),
         model_timeout_seconds=float(model_timeout),
         request_timeout_seconds=float(request_timeout),
         tavily_key=_optional_credential(value("TAVILY_API_KEY")),

@@ -1,0 +1,204 @@
+"""Offline ADR 0018 verifier controls; no test starts the service or calls a provider."""
+
+from __future__ import annotations
+
+import io
+import json
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+from app.agent import TRUNCATION_NOTICE
+from scripts import verify_output_budget as verifier
+
+INSTANCE = "instance-under-test"
+
+
+def record(**overrides: object) -> dict[str, object]:
+    value: dict[str, object] = {
+        "status_code": 200,
+        "error_code": None,
+        "model_calls": 1,
+        "tool_names": [],
+        "input_tokens": 900,
+        "output_tokens": 700,
+        "output_truncated": False,
+        "model": "gpt-5.6-sol",
+    }
+    value.update(overrides)
+    return value
+
+
+class OutputBudgetVerifierTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory(prefix="a1-output-budget-test-")
+        self.root = Path(self.temp.name)
+        (self.root / "planning/evidence").mkdir(parents=True)
+        self.output = "planning/evidence/output-budget-test-20260930.json"
+        self.private = "private-only-test-content"
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def invoke(self, *flags: str) -> tuple[int, str]:
+        output = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            code = verifier.main(list(flags), root=self.root, environment={})
+        return code, output.getvalue()
+
+    def write_log(self, lines: list[object]) -> None:
+        directory = self.root / ".artifacts/runtime-logs"
+        directory.mkdir(parents=True)
+        (directory / "events.jsonl").write_text(
+            "".join(json.dumps(line) + "\n" for line in lines), encoding="ascii"
+        )
+
+    def test_explicit_mode_and_new_output_required_before_execution(self) -> None:
+        for flags in ((), ("--online",), ("--output", self.output)):
+            with self.subTest(flags=flags), patch.object(verifier, "run") as run:
+                with self.assertRaises(SystemExit):
+                    self.invoke(*flags)
+                run.assert_not_called()
+
+    def test_output_is_private_and_never_overwritten(self) -> None:
+        def run(root: Path, environment: object, mode: str) -> dict[str, object]:
+            self.assertEqual((root / self.output).stat().st_mode & 0o777, 0o600)
+            report = verifier.base_report("offline")
+            report["status"] = "passed"
+            return report
+
+        with patch.object(verifier, "run", side_effect=run) as probe:
+            self.assertEqual(self.invoke("--offline", "--output", self.output)[0], 0)
+            original = (self.root / self.output).read_bytes()
+            self.assertEqual(self.invoke("--online", "--output", self.output)[0], 2)
+        self.assertEqual(probe.call_count, 1)
+        self.assertEqual((self.root / self.output).read_bytes(), original)
+
+    def test_bad_output_names_and_symlinks_are_rejected(self) -> None:
+        for name in (
+            "/tmp/report.json",
+            "planning/evidence/output-budget-no-date.json",
+            "planning/evidence/../output-budget-test-20260930.json",
+        ):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                verifier.validate_output(self.root, name)
+        (self.root / self.output).symlink_to(self.root / "absent")
+        with self.assertRaises(ValueError):
+            verifier.reserve_output(self.root, self.output)
+
+    def test_child_uses_production_limits_and_only_varies_the_budget(self) -> None:
+        ambient = {
+            "OPENAI_API_KEY": self.private,
+            "OPENAI_BASE_URL": "https://untrusted.invalid",
+            "HTTP_PROXY": "https://untrusted.invalid",
+            "A1_MAX_OUTPUT_TOKENS": "9",
+            "LANGSMITH_TRACING": "true",
+        }
+        for budget in (verifier.DEFAULT_BUDGET, verifier.FORCED_BUDGET):
+            child = verifier.child_environment(ambient, str(self.root), budget, 4321)
+            self.assertEqual(child["A1_MAX_OUTPUT_TOKENS"], str(budget))
+            self.assertEqual(child["A1_MODEL_TIMEOUT_SECONDS"], "45")
+            self.assertEqual(child["A1_REQUEST_TIMEOUT_SECONDS"], "60")
+            self.assertEqual(child["A1_MCP_MODE"], "all")
+            self.assertEqual((child["HOST"], child["PORT"]), ("127.0.0.1", "4321"))
+            self.assertEqual(child["LANGSMITH_TRACING"], "false")
+            self.assertNotIn("OPENAI_BASE_URL", child)
+            self.assertNotIn("HTTP_PROXY", child)
+        self.assertTrue(verifier.controls_valid(ambient))
+
+    def test_offline_starts_nothing_and_retains_no_query_text(self) -> None:
+        with (
+            patch.object(verifier, "identities", return_value={}),
+            patch.object(verifier, "run_online") as online,
+            patch.object(verifier.subprocess, "Popen") as spawn,
+        ):
+            report = verifier.run(self.root, {}, "offline")
+        online.assert_not_called()
+        spawn.assert_not_called()
+        self.assertEqual(report["status"], "passed")
+        self.assertEqual(report["chat_requests_started"], 0)
+        text = json.dumps(report)
+        self.assertNotIn("checkpointers", text)
+        self.assertNotIn("Continue your previous answer", text)
+
+    def test_grading_requires_success_and_labeled_forced_truncation(self) -> None:
+        default = verifier.SCENARIOS[0].chats[0]
+        forced = verifier.SCENARIOS[1].chats[0]
+        labeled = "Partial answer\n\n" + TRUNCATION_NOTICE
+        self.assertTrue(verifier.grade(default, 200, "Complete answer.", record()))
+        self.assertTrue(verifier.grade(default, 200, labeled, record(output_truncated=True)))
+        self.assertTrue(verifier.grade(forced, 200, labeled, record(output_truncated=True)))
+        for chat, status, answer, runtime in (
+            (forced, 200, "Complete answer.", record()),
+            (forced, 200, labeled, record(output_truncated=False)),
+            (default, 200, "Complete answer.", record(output_truncated=True)),
+            (default, 502, "Complete answer.", record(status_code=502)),
+            (default, 200, "Complete answer.", record(error_code="model_timeout")),
+            (default, 200, "Complete answer.", record(output_truncated=None)),
+            (default, 200, "Complete answer.", record(model_calls=5)),
+            (default, 200, "  ", record()),
+            (default, 200, "Complete answer.", None),
+        ):
+            with self.subTest(chat=chat.name, status=status, runtime=runtime):
+                self.assertFalse(verifier.grade(chat, status, answer, runtime))
+
+    def test_telemetry_correlates_only_this_instance_and_rejects_duplicates(self) -> None:
+        mine = {"instance_id": INSTANCE, "request_id": "r1", **record(output_truncated=True)}
+        self.write_log(
+            [
+                {"instance_id": "other", "request_id": "r1", **record()},
+                {"instance_id": INSTANCE, "request_id": "unrelated", **record()},
+                ["not", "a", "record"],
+                mine,
+            ]
+        )
+        found = verifier.telemetry(self.root, INSTANCE, ["r1"])
+        self.assertEqual(set(found), {"r1"})
+        self.assertIs(found["r1"]["output_truncated"], True)
+        (self.root / ".artifacts/runtime-logs/events.jsonl").unlink()
+        (self.root / ".artifacts/runtime-logs").rmdir()
+        self.write_log([mine, mine])
+        with self.assertRaises(ValueError):
+            verifier.telemetry(self.root, INSTANCE, ["r1"])
+
+    def test_unknown_tool_names_in_telemetry_are_rejected(self) -> None:
+        self.write_log(
+            [{"instance_id": INSTANCE, "request_id": "r1", **record(tool_names=["shell_exec"])}]
+        )
+        with self.assertRaises(ValueError):
+            verifier.telemetry(self.root, INSTANCE, ["r1"])
+
+    def test_online_report_passes_only_when_every_chat_and_shutdown_passes(self) -> None:
+        def outcome(passed: bool):
+            def scenario_run(root, environment, scenario, state):
+                state.model_requests_started += len(scenario.chats)
+                return {
+                    "name": scenario.name,
+                    "output_token_budget": scenario.budget,
+                    "graceful_shutdown": True,
+                    "chats": [
+                        {"name": chat.name, "passed": passed, "runtime": record()}
+                        for chat in scenario.chats
+                    ],
+                }
+
+            return scenario_run
+
+        for passed in (True, False):
+            with (
+                self.subTest(passed=passed),
+                patch.object(verifier, "identities", return_value={}),
+                patch.object(verifier, "require_cleanup_support"),
+                patch.object(verifier, "run_scenario", side_effect=outcome(passed)),
+            ):
+                report = verifier.run(self.root, {}, "online")
+            self.assertEqual(report["status"], "passed" if passed else "failed")
+            self.assertEqual(report["chat_requests_started"], verifier.MAX_CHAT_REQUESTS)
+            self.assertEqual(report["model_calls"], verifier.MAX_CHAT_REQUESTS)
+            self.assertEqual(report["output_tokens"], 700 * verifier.MAX_CHAT_REQUESTS)
+
+
+if __name__ == "__main__":
+    unittest.main()
