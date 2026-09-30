@@ -245,3 +245,16 @@ no correction tool execution or invalid-draft checkpointing. Historical mileston
 reports remain unchanged and verify only their recorded source. PR #10 is closed
 without merge; subsequent owner-authorized delivery is tracked in [PR #11](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/11).
 Deployment and final submission gates remain separate.
+
+## Output-budget repair (ADR 0018)
+
+[ADR 0018](decisions/0018-output-budget-and-labeled-truncation.md) addresses
+LIVE-01 and AGENT-02 risk H1 from the [cross-audit](evidence/cross-audit-20260930.json).
+Budget-limited text answers now return labeled HTTP 200 responses instead of 502.
+Provider, agent, HTTP, and verifier tests cover accepted and rejected incomplete
+shapes. The [targeted live check](evidence/output-budget-online-20260930.json) and
+renewed development suite passed. The fresh
+[held-out execution](evidence/m4-behavior-output-budget-heldout-20260930.json) failed
+its search case, so renewed AGENT-01/03 held-out acceptance for this runtime remains
+open. LIVE-01 still requires M6 Cloud Run evidence. See the
+[verification report](evidence/output-budget-verification-20260930.json).

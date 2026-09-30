@@ -1,0 +1,20 @@
+{
+  "corrected_files": [
+    {
+      "ledger_event_timestamp_utc": "2026-09-30T17:32:10.893994+00:00",
+      "path": "planning/evidence/output-budget-decision-20260930.json",
+      "recorded_timestamp_utc": "2026-09-30T17:36:00+00:00"
+    },
+    {
+      "ledger_event_timestamp_utc": "2026-09-30T17:35:17.520558+00:00",
+      "path": "planning/evidence/output-budget-decision-revision-20260930.json",
+      "recorded_timestamp_utc": "2026-09-30T17:52:00+00:00"
+    }
+  ],
+  "decision_content_affected": false,
+  "finding": "The acting agent typed estimated timestamp_utc values into both hand-written decision snapshots instead of reading the system clock. Each snapshot was written shortly before its decision event, so the ledger event times are the reliable upper bounds; the revision value is later than the time it was actually written.",
+  "kind": "evidence_correction",
+  "resolution": "The hashed snapshots remain unchanged. Treat the ledger event times above as authoritative. Later hand-written records take timestamps from the clock.",
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-30T17:41:54.885514+00:00"
+}

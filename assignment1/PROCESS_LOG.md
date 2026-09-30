@@ -19,6 +19,9 @@ test, deployment, or learning outcome as completed.
   verifier development, independent review, and documentation updates.
   Exact development model version has not been independently recorded in this log.
   Add a version only if it is available from the actual session record.
+- Claude Code with Claude Opus 5.5 (model ID `claude-opus-5-5`), 2026-09-30:
+  read-only cross-audit against the handout, the ADR 0018 output-budget repair,
+  its verification, and a delegated independent held-out case author.
 - Other AI tools: none recorded yet. Add every additional tool actually used.
 
 GPT-5.6 Sol is the configured M2 runtime model, verified through six local HTTP
@@ -524,3 +527,38 @@ receive its own successful checks before a match-head GitHub merge. The actual
 merge outcome is preserved by PR #11 and CI; local main is refreshed only by fetch
 and fast-forward. No provider calls, deployment, or interactive service restart
 were performed for this delivery.
+
+
+## Cross-Audit and Output-Budget Repair
+
+These are factual notes recorded by Claude Code, not the owner's narrative.
+
+The owner asked Claude Code to cross-audit the Codex-completed M5 work against the
+handout without modifying the repository, and approved one bounded live smoke test
+from a scratchpad copy. The
+[audit record](planning/evidence/cross-audit-20260930.json) keeps the findings. The
+offline checks passed. The live test returned HTTP 502 for a detailed explanation
+(H1) and for a two-city weather comparison (H2).
+
+The owner then authorized repairs under `AGENTS.md`, starting with H1. On branch
+`fix/a1-output-budget`, [ADR 0018](planning/decisions/0018-output-budget-and-labeled-truncation.md)
+raised the default output budget from 512 to 2048 tokens. A text answer that stops
+only at that budget is now returned with a truncation notice instead of a 502. An
+initial choice to widen the range to 4096 was superseded before any commit. At the
+audited rate of about 56 tokens per second, such an answer would exceed the
+60-second maximum model timeout. Two hand-typed snapshot timestamps turned out to
+be estimates; a [correction record](planning/evidence/output-budget-timestamp-correction-20260930.json)
+preserves both files unchanged.
+
+The offline suite, lint, format, strict typing, the offline verifiers, and a fresh
+standalone copy all passed. A new explicit live verifier passed. At 2048 tokens the
+audit question still reached the budget and came back as a labeled partial answer.
+A forced 64-token run confirmed the labeled truncation and a same-session
+continuation. The renewed development suite passed 4/4, and the runtime was frozen.
+A separate agent then authored fresh held-out cases without inspecting the runtime.
+Their first execution failed: its React search case returned 502 after three model
+calls, and the weather case did not run. The report does not retain the error code.
+The call pattern matches the ADR 0017 quotation-correction failure, but that is an
+inference. The suite was not tuned or rerun, so held-out acceptance for this
+runtime remains open. Usage is in the
+[verification report](planning/evidence/output-budget-verification-20260930.json).

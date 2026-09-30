@@ -1,0 +1,151 @@
+{
+  "acting_agent": "Claude Code with Claude Opus 5.5 (claude-opus-5-5)",
+  "branch": "fix/a1-output-budget",
+  "conclusion": "H1 as reported is resolved: budget-limited long answers no longer fail with HTTP 502, and other incomplete responses remain rejected. Fresh held-out acceptance for the changed runtime is unresolved because the search case failed; per ADR 0013 the exposed suite is not rerun or tuned and needs an owner decision and new cases.",
+  "decision": "planning/decisions/0018-output-budget-and-labeled-truncation.md",
+  "finding": "H1",
+  "implementation_commits": [
+    "d84d594",
+    "0a9948f"
+  ],
+  "kind": "repair_verification",
+  "limitations": [
+    "Small bounded runs do not establish general answer quality or completeness.",
+    "The default budget did not produce a complete answer for the audit's long question.",
+    "No container or Cloud Run path was tested."
+  ],
+  "live_runs": [
+    {
+      "chats": 3,
+      "input_tokens": 14301,
+      "model_calls": 7,
+      "observations": [
+        "At the 2048-token default the audit's long question returned HTTP 200 instead of 502, but the answer still reached the budget and was returned with the truncation notice (10387 characters, output_truncated true, two Tavily searches).",
+        "At a forced 64-token budget the answer was labeled and recorded as truncated, and a same-session continuation returned HTTP 200."
+      ],
+      "output_tokens": 2370,
+      "report": {
+        "path": "planning/evidence/output-budget-online-20260930.json",
+        "sha256": "f37f825fc8b860ac58bd834bfa25e9853181abed7ca660e563aacf20d52f6953"
+      },
+      "status": "passed",
+      "tool_calls": {
+        "tavily_search": 4
+      }
+    },
+    {
+      "chats": 4,
+      "input_tokens": 8365,
+      "model_calls": 8,
+      "output_tokens": 276,
+      "report": {
+        "path": "planning/evidence/m4-behavior-output-budget-development-20260930.json",
+        "sha256": "332869a925243dfd2ed9a7cd3ed249a08fb3b3307af575782ce7bcc0fd3989d7"
+      },
+      "status": "passed",
+      "tool_calls": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1,
+        "weather_geocode_location": 1,
+        "weather_get_forecast": 1
+      }
+    },
+    {
+      "chats": 3,
+      "input_tokens": 6022,
+      "model_calls": 6,
+      "observations": [
+        "No-tool and bundled-note cases passed. The React useState search case returned HTTP 502 after three model calls and 110 output tokens; the weather case did not run.",
+        "The report does not retain the HTTP error code. Three model calls with one search match the ADR 0017 path of a draft plus one quotation correction ending in answer_constraint_failed; this attribution is an inference, not an observation.",
+        "The failure is not attributed to ADR 0018: the M4 evaluator runs at 512 output tokens and the failed case used 110."
+      ],
+      "output_tokens": 171,
+      "report": {
+        "path": "planning/evidence/m4-behavior-output-budget-heldout-20260930.json",
+        "sha256": "0bd47fc909b303dc4818c04c77c659c3e1527fa4bbf051fa1348dbca0c9ca813"
+      },
+      "status": "failed",
+      "tool_calls": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1
+      }
+    }
+  ],
+  "offline": {
+    "mypy_strict": {
+      "source_files": 19,
+      "status": "passed"
+    },
+    "pytest": {
+      "passed": 479,
+      "status": "passed",
+      "subtests_passed": 160
+    },
+    "reports": [
+      {
+        "path": "planning/evidence/m3-open-meteo-offline-output-budget-20260930.json",
+        "sha256": "186321540d19f0a63980f80aade57b01671ea5134a6e02874bcda2b6fe2990ef"
+      },
+      {
+        "path": "planning/evidence/m5-native-offline-output-budget-20260930.json",
+        "sha256": "2d02365974e68fd6cfa75b3930e0dcaa2383524d2605d3b1e916a0c576f5a474"
+      },
+      {
+        "path": "planning/evidence/output-budget-offline-20260930.json",
+        "sha256": "13089d9cbe6ec9e2ee1d553c32ac7b87ad1793df20bcfac620091ede8677da8b"
+      },
+      {
+        "path": "planning/evidence/m4-behavior-output-budget-development-offline-20260930.json",
+        "sha256": "761bcb12af4c337a91cd84e211f8eef2b826d985ba2bdbed0fe2da45becaa785"
+      },
+      {
+        "path": "planning/evidence/m4-behavior-output-budget-regression-offline-20260930.json",
+        "sha256": "059bc830e3119d2d763b49f4c5fda3db8bb7c3a79e8ec39a27c7f4042fff50b5"
+      },
+      {
+        "path": "planning/evidence/m4-behavior-output-budget-heldout-offline-20260930.json",
+        "sha256": "19dbd4662dc35c477dfe1770512285db0e85182e6670abcc56d43faae2f4a056"
+      }
+    ],
+    "ruff_check": "passed",
+    "ruff_format_check": {
+      "files_already_formatted": 100,
+      "status": "passed"
+    },
+    "standalone_copy": {
+      "scope": "Fresh assignment-only copy without .env, Git metadata, or installed dependencies; locked uv and npm installs; foundation check; pytest 478 passed, 1 expected parent-mirror skip, 160 subtests; lint, format, strict typing on 19 files; offline M1, M3, M4 held-out contract, M5, and output-budget probes.",
+      "status": "passed"
+    },
+    "workflow_check": "passed"
+  },
+  "schema_version": 1,
+  "starting_revision": "b7384a658dae1943702ace5b8528e3b8721d0384",
+  "supporting_records": [
+    {
+      "path": "planning/evidence/m4-runtime-freeze-output-budget-20260930.json",
+      "sha256": "fc2cdc911bf6a9caf35bd5c14d3a5c0e076c81d502e27ba8463ccad291f9bba7"
+    },
+    {
+      "path": "planning/evidence/output-budget-heldout-authoring-20260930.json",
+      "sha256": "6a991c5ffdb7fc4395329be3d92df26b1e2ff0df06c0eee1af29d1048e06700c"
+    },
+    {
+      "path": "planning/evidence/output-budget-timestamp-correction-20260930.json",
+      "sha256": "a02fcae74e5fca11828ec18d0824bfbf20f1ce43ed1c1ed928cecefca8f747d1"
+    }
+  ],
+  "timestamp_utc": "2026-09-30T17:47:36.292908+00:00",
+  "totals": {
+    "automatic_retries": 0,
+    "input_tokens": 28688,
+    "live_runs": 3,
+    "model_calls": 21,
+    "output_tokens": 2817,
+    "tool_calls": {
+      "filesystem_read_text_file": 2,
+      "tavily_search": 6,
+      "weather_geocode_location": 1,
+      "weather_get_forecast": 1
+    }
+  }
+}

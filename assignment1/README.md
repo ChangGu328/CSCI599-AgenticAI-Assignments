@@ -207,6 +207,19 @@ outcome. Historical M5 results
 verify their recorded source only. Restart an existing local service yourself to
 load this code.
 
+[ADR 0018](planning/decisions/0018-output-budget-and-labeled-truncation.md) addresses
+cross-audit finding H1, where a detailed question failed with HTTP 502 at 512 output
+tokens. The default budget is now 2048 tokens per model call. A text answer stopped
+only by that budget returns HTTP 200 with a fixed truncation notice and stays in
+session memory for a follow-up; other incomplete responses still return 502. An
+explicit `A1_MAX_OUTPUT_TOKENS` in `.env` still overrides the default. The
+[targeted live check](planning/evidence/output-budget-online-20260930.json) and the
+renewed development suite passed. At 2048 tokens the audit question still reached
+the budget and returned a labeled partial answer. The first fresh held-out execution
+[failed](planning/evidence/m4-behavior-output-budget-heldout-20260930.json): its
+search case returned 502, and the weather case did not run. That held-out gate
+remains open. See the [verification report](planning/evidence/output-budget-verification-20260930.json).
+
 The third server supplies structured geocoding and forecast data. Its dependent
 place-to-coordinate-to-forecast flow complements static file content and broad web
 search while demonstrating that a live tool result is used. Runtime starts the
@@ -507,6 +520,16 @@ Together they used 51 model calls, 53,808 input tokens, and
 These are additional observed counts, not a currency invoice. Application-level
 quotation correction may consume one extra call inside the existing budget; SDK
 transport retries and verifier automatic retries remain zero.
+
+The Claude Code cross-audit smoke test made 11 chats with 20 model calls, 27,067
+known input and 805 known output tokens (one failed call has unknown usage), and nine
+tool calls. The ADR 0018 repair then made three live runs with 21 model calls,
+28,688 input and 2,817 output tokens, six Tavily searches, two Filesystem reads, and
+one geocode and forecast. It includes the failed held-out attempt; see the
+[audit](planning/evidence/cross-audit-20260930.json) and
+[repair](planning/evidence/output-budget-verification-20260930.json) reports. The
+2048-token default raises the configured output ceiling to 8,192 tokens per request
+with default call limits.
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured

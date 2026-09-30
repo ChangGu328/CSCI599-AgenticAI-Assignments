@@ -1,0 +1,23 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/output-budget-online-20260930.json",
+      "sha256": "f37f825fc8b860ac58bd834bfa25e9853181abed7ca660e563aacf20d52f6953"
+    },
+    {
+      "path": "planning/evidence/m4-behavior-output-budget-development-20260930.json",
+      "sha256": "332869a925243dfd2ed9a7cd3ed249a08fb3b3307af575782ce7bcc0fd3989d7"
+    },
+    {
+      "path": "planning/evidence/m4-runtime-freeze-output-budget-20260930.json",
+      "sha256": "fc2cdc911bf6a9caf35bd5c14d3a5c0e076c81d502e27ba8463ccad291f9bba7"
+    }
+  ],
+  "git_commit": "0a9948fe92519bd6713935914d9f7eec63300b4e",
+  "id": "01790790093733229000-0d89c477ced0",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0018 runtime passed the live output-budget verifier and the M4 development suite 4/4; runtime, dependencies, evaluator, and notes frozen for fresh held-out authoring.",
+  "timestamp_utc": "2026-09-30T17:41:33.733241+00:00"
+}
