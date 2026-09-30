@@ -562,3 +562,65 @@ async def test_model_usage_marks_failure_unknown_without_raw_error() -> None:
         await model.complete([])
     assert observed.model_round == 1
     assert observed.model_usage == [{"input_tokens": None, "output_tokens": None}]
+
+
+@pytest.mark.parametrize("candidate_matches", [False, True])
+@pytest.mark.parametrize("answer_names_place", [False, True])
+def test_weather_location_diagnostics_keep_lookup_and_answer_failures_distinct(
+    candidate_matches: bool, answer_names_place: bool
+) -> None:
+    observed = weather_observation()
+    if not candidate_matches:
+        call = observed.calls[0]
+        observed.calls[0] = ToolCall(
+            call.name,
+            call.args,
+            outcome(call.name, call.outcome.text.replace('"PT"', '"US"')),
+            call.model_round,
+        )
+    answer = (
+        WEATHER_ANSWER if answer_names_place else WEATHER_ANSWER.replace("Lisbon, Portugal ", "")
+    )
+    report = grade_case(cases()["weather"], answer, observed)
+    criteria = report["criteria"]
+    assert criteria["expected_location_candidate"] is candidate_matches
+    assert criteria["location_named_in_answer"] is answer_names_place
+    assert criteria["expected_public_location"] is (candidate_matches and answer_names_place)
+    assert report["passed"] is (candidate_matches and answer_names_place)
+    assert criteria["coordinates_from_prior_result"] is candidate_matches
+    assert all(type(value) is bool for value in criteria.values())
+    saved = json.dumps(report)
+    for private_content in ("Lisbon", "Portugal", "38.72", "2026-09-30", "26.7"):
+        assert private_content not in saved
+
+
+def test_exposed_cases_are_preserved_as_regression_not_heldout() -> None:
+    original = json.loads((ROOT / "evaluation/history/m4-heldout-tavily-20260930.json").read_text())
+    suite = load_suite(ROOT, "regression")
+    assert [case.query for case in suite] == [case["query"] for case in original["cases"]]
+    assert [case.expectation for case in suite] == [
+        case["expectation"] for case in original["cases"]
+    ]
+    assert load_freeze_reference(ROOT, "regression") is None
+
+
+def test_regression_cannot_masquerade_as_frozen_heldout(tmp_path: Path) -> None:
+    document = json.loads((ROOT / "evaluation/regression.json").read_text())
+    document["runtime_freeze"] = "planning/evidence/m4-runtime-freeze-old.json"
+    write_suite(tmp_path, document, "regression")
+    with pytest.raises(ValueError, match="unexpected fields"):
+        load_suite(tmp_path, "regression")
+
+
+@pytest.mark.parametrize("word_count,short,long", [(2, 1, 0), (30, 0, 1)])
+def test_quote_length_diagnostics_classify_failure_without_retaining_text(
+    word_count: int, short: int, long: int
+) -> None:
+    quote = "Pydantic " + " ".join(["synthetic"] * (word_count - 1))
+    report = grade_case(cases()["search"], f'"{quote}"', search_observation())
+    assert not report["passed"]
+    diagnostics = report["search_diagnostics"]
+    assert diagnostics["quote_count"] == 1 and diagnostics["eligible_quote_count"] == 0
+    assert diagnostics["quotes_too_short_count"] == short
+    assert diagnostics["quotes_too_long_count"] == long
+    assert "synthetic" not in json.dumps(report)

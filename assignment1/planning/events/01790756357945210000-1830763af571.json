@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-runtime-freeze-answer-repair-20260930.json",
+      "sha256": "e4fa114bbb7816b954b6499eb96ae185fdc8270ba18893f5efc5a6e9880700ef"
+    },
+    {
+      "path": "planning/evidence/m4-behavior-answer-repair-development-20260930.json",
+      "sha256": "96683ddc7841d7b6fb89b6c9510337b1dfc69af1a614fe951c38a63e7d4c11f6"
+    }
+  ],
+  "git_commit": "93905a6eb9e5619355db2741f843f1d8f9cbac18",
+  "id": "01790756357945210000-1830763af571",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Freeze the corrected runtime and evaluator after accepted four-case live development; independently author new held-out cases.",
+  "timestamp_utc": "2026-09-30T08:19:17.945240+00:00"
+}

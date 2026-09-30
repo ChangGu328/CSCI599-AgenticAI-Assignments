@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-30T08:00:48.355073+00:00",
+  "failure": "Original Oslo regression passed. Development search then failed: one quotation, zero quotations within the requested 6-25-word range, while exact citation and official source checks passed. Raw answer is unavailable; whether too short or too long cannot be recovered.",
+  "decision": "Extend general quotation guidance to honor caller-requested length and subject constraints and choose a contiguous returned passage. Add separate too-short/too-long counts for future diagnostics. Retain strict grading and preserve failed report; new runs use new paths.",
+  "evidence": "planning/evidence/m4-behavior-weather-context-development-20260930.json"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/weather-context-search-structural-diagnostic-followup-20260930.json",
+      "sha256": "53143c67c08c089ce75c187134e1cf0e65ed4fba2f7f4eb8cf3fb484ae3f6f71"
+    }
+  ],
+  "git_commit": "93905a6eb9e5619355db2741f843f1d8f9cbac18",
+  "id": "01790755779735762000-a23d72fd6d26",
+  "kind": "test",
+  "schema_version": 1,
+  "summary": "Preserved bounded search-only structural diagnostics without raw answers or source excerpts.",
+  "timestamp_utc": "2026-09-30T08:09:39.735783+00:00"
+}

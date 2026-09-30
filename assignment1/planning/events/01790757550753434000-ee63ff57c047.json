@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-30T083723Z-create-pr-and-merge-answer-repair.md",
+      "sha256": "c038f8427953dc85cce9695a230080677fd8f0473e0b383ba6605affe050ff63"
+    },
+    {
+      "path": "planning/evidence/answer-repair-pr11-authorization-20260930.json",
+      "sha256": "54b38b334f73a8438bf64d18ff8087d20adbf07d5f8ea4f345b6b119f8ae1ca8"
+    }
+  ],
+  "git_commit": "a06a4dc1d83d71a482486ba3154a69529f6c3b6b",
+  "id": "01790757550753434000-ee63ff57c047",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "The owner authorized PR 11 and a GitHub merge after exact final-head checks, superseding the prior closure-only scope.",
+  "timestamp_utc": "2026-09-30T08:39:10.753456+00:00"
+}

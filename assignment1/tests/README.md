@@ -26,7 +26,7 @@ older workflow and all test modules are not claimed as fully typed.
 | [test_api.py](test_api.py) | Real ASGI application with an injected offline model; request validation, safe errors, admission, lifespan, memory routing, and metadata privacy |
 | [test_settings_provider.py](test_settings_provider.py) | Settings/provider configuration, mocked errors, incomplete-response rejection, cleanup, and private rotating logs |
 | [test_mcp_gateway.py](test_mcp_gateway.py) | Genuine local Filesystem/Open-Meteo discovery and cleanup; restrictive/discovered schemas; weather translations and bounded sanitization; invalid names, paths, fields, numbers, results, and controlled failure categories |
-| [test_tool_loop.py](test_tool_loop.py) | Model/gateway doubles through the real graph; optional and dependent geocode-to-forecast calls, complete-turn history, loop/search limits, errors, and content-free metrics |
+| [test_tool_loop.py](test_tool_loop.py) | Model/gateway doubles through the real graph; optional and dependent geocode-to-forecast calls, complete-turn history, repeated Tavily searches, shared loop limits, errors, and content-free metrics |
 | [test_tool_concurrency.py](test_tool_concurrency.py) | Guaranteed overlapping model/tool calls with doubles; isolated token totals, events, transcripts, and native session state |
 | [test_verify_m2.py](test_verify_m2.py), [test_verify_m3.py](test_verify_m3.py) | Explicit probe modes, immutable reports, process/environment isolation, usage correlation, deadlines, and owned-process cleanup |
 | [test_behavior.py](test_behavior.py) | Grounded positive and negative grading controls, immutable suite inputs, public-source quotations, exact weather dependencies/values, and transparent bounded observers |
@@ -87,7 +87,7 @@ credentials, locations, coordinates, tool results, and exception bodies while
 retaining source/dependency identities, sanitized outcomes, and observable usage.
 
 M4 uses separate explicit `scripts.verify_m4 --offline` and `--online` modes with
-`--suite development` or `--suite heldout`. See the
+`--suite development`, `--suite regression`, or `--suite heldout`. See the
 [M4 guide](../planning/M4_BEHAVIOR_EVALUATION.md) for commands, evidence, and the
 freeze-before-authoring policy. Offline contract checks make no provider or MCP
 connection; CI runs these checks only. Live evaluation invokes the production
@@ -97,3 +97,14 @@ at most sixteen model calls, and one actual call per public tool per suite.
 M5 full native fault/security acceptance, M5C image behavior,
 and M6 live Cloud Run verification remain separate gates in
 [TEST_PLAN.md](../planning/TEST_PLAN.md).
+
+The regression split repeats the archived exposed Oslo suite without a frozen
+unseen claim. Weather negative controls independently test wrong candidate/country
+and omitted final-answer location; the diagnostic fields retain only booleans.
+
+
+Explicit quotation contracts use synthetic sources and deterministic model doubles
+to check supported/ignored grammar, caller-provided bounds, verbatim grounding,
+current-turn provenance, one bounded synthesis correction, transport prohibition
+during correction, counted usage, and exclusion of invalid drafts from history.
+These offline checks do not establish unrestricted natural-language understanding.

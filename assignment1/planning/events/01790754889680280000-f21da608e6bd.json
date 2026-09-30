@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/weather-context-decision-20260930.json",
+      "sha256": "a0a9c5350aa4118235638d0cc51fc4d8b610e5189da147fb34e3e6ab6633c2eb"
+    }
+  ],
+  "git_commit": "93905a6eb9e5619355db2741f843f1d8f9cbac18",
+  "id": "01790754889680280000-f21da608e6bd",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Require grounded location labels in weather answers; preserve strict grading and close PR 10 without replacement.",
+  "timestamp_utc": "2026-09-30T07:54:49.680307+00:00"
+}

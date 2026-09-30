@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/tavily-heldout-authoring-20260930.json",
+      "sha256": "40af714b7e332b2a8bc720f09052c09f2e3e72c87a1a0763c3ecbde801ca5853"
+    }
+  ],
+  "git_commit": "3e79398114bbbeb1519103598390c74db972419d",
+  "id": "01790751904639363000-774eeaed9735",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Fresh held-out cases independently authored after the Tavily runtime freeze; prior M5 suite preserved unchanged in history.",
+  "timestamp_utc": "2026-09-30T07:05:04.639383+00:00"
+}

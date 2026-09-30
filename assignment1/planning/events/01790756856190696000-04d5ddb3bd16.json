@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/answer-repair-delivery-checkpoint-20260930.json",
+      "sha256": "ce933ff36e499851bf2172e2909e589311d587ef0c88e7e5035d558fe57c5e21"
+    },
+    {
+      "path": "planning/evidence/answer-repair-verification-20260930.json",
+      "sha256": "7ab34f03ea5654f15a142ff56c065a9aabd27001ebed179c135d3bf9a44bc3bc"
+    }
+  ],
+  "git_commit": "93905a6eb9e5619355db2741f843f1d8f9cbac18",
+  "id": "01790756856190696000-04d5ddb3bd16",
+  "kind": "test",
+  "schema_version": 1,
+  "summary": "Final acceptance and local integrity checks passed; preserve PR closure and prepare explicit non-main branch publication.",
+  "timestamp_utc": "2026-09-30T08:27:36.190886+00:00"
+}

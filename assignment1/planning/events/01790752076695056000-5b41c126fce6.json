@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/tavily-policy-verification-20260930.json",
+      "sha256": "673d9652aa8f542251228fc274fc5652ca5de4c46ada57d816ab473e571f0209"
+    },
+    {
+      "path": "planning/evidence/m4-behavior-tavily-heldout-20260930.json",
+      "sha256": "9a5f6e7c5163b1fbed87ff108378dea72686eae123c363ce3528e7bed6d71ab4"
+    }
+  ],
+  "git_commit": "3e79398114bbbeb1519103598390c74db972419d",
+  "id": "01790752076695056000-5b41c126fce6",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Tavily regression and static checks passed; renewed online development passed 4/4, held-out passed 3/4 with a final-answer city-name omission.",
+  "timestamp_utc": "2026-09-30T07:07:56.695070+00:00"
+}

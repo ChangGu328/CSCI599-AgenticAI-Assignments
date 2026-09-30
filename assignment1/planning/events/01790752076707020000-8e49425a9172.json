@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/tavily-policy-decision-20260930T065420Z.json",
+      "sha256": "79528888096bc8e72100dc27d492cf750a6e7160f99dcc5adecb5798817280f8"
+    },
+    {
+      "path": "planning/evidence/tavily-policy-verification-20260930.json",
+      "sha256": "673d9652aa8f542251228fc274fc5652ca5de4c46ada57d816ab473e571f0209"
+    }
+  ],
+  "git_commit": "3e79398114bbbeb1519103598390c74db972419d",
+  "id": "01790752076707020000-8e49425a9172",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Removed the Tavily-only search counter, updated active docs and tests, and disclosed remaining shared limits.",
+  "timestamp_utc": "2026-09-30T07:07:56.707038+00:00"
+}

@@ -1,0 +1,9 @@
+{
+  "decision": "Add a narrowly recognized explicit quotation word-range contract for positive current-query requests with successful Tavily context. Parse caller-provided bounds; require whitespace-normalized verbatim returned content. Permit one synthesis correction using existing context within unchanged shared model/deadline budgets. Never execute correction tool calls, checkpoint invalid drafts or feedback, or substitute memorized answers. Fail explicitly when repair cannot satisfy the recognized contract. Unsupported or ambiguous wording remains best effort.",
+  "diagnosis": "The second search-only diagnostic reproduced a failed answer with exactly one curly quotation pair containing three words, no quote-internal newlines, and available longer source passages. This establishes model constraint noncompliance for that run.",
+  "evidence": "planning/evidence/weather-context-search-structural-diagnostic-followup-20260930.json",
+  "schema_version": 1,
+  "scope": "Generic answer validation, not semantic tool routing. No evaluation imports, hard-coded word range, expected topic, URL, or place.",
+  "supersedes": "weather-context-diagnostic-conclusion-20260930.json decision after a new reproduced failure",
+  "timestamp_utc": "2026-09-30T08:11:49.891056+00:00"
+}

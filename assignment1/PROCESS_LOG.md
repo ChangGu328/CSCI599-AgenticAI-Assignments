@@ -435,3 +435,92 @@ locks, data, and accepted paid evidence are unchanged.
 that you had to work out yourself. Use specific personal experiences from this
 project. Do not invent a learning experience or use this placeholder as the final
 reflection.
+
+
+## Post-M5 Tavily Search Policy Correction
+
+The owner requested removal of the Tavily-specific count cap and disclosure of
+all other limits. On `fix/a1-tavily-search-policy`, [ADR 0015](planning/decisions/0015-tavily-shared-call-budget.md)
+supersedes ADR 0011's one-search production policy. Codex removed only the per-tool
+counter and error branch; repeated searches now consume the existing shared
+tool/model budgets. Current documentation and the [limit inventory](docs/runtime-limits.md)
+explain the remaining constraints. Historical evidence and observed usage remain
+unchanged; the former M5 held-out suite was archived byte-for-byte.
+
+Six new regression cases first failed on the old cap. After removal, the full
+offline suite passed 385 tests and 143 subtests, with lint, formatting, typing,
+foundation integrity, and an independent code/documentation review passing.
+Repeated-search coverage uses deterministic model/gateway doubles through the
+real graph and HTTP boundary; it is not a live research-quality claim.
+
+The renewed live development suite passed 4/4 on the changed runtime. After a new
+freeze, a separate agent authored fresh unseen cases. Their first live run passed
+3/4: arithmetic, file quotation, and official-documentation search passed. The
+weather answer omitted the requested city name required by the unchanged grader.
+Correct-city geocode-to-forecast coordinate provenance and every other weather
+criterion passed, which establishes the omission from persisted booleans without
+retaining raw answers. The failed run is preserved, with no tuning or retry.
+Full renewed held-out acceptance remains unresolved and this correction remains
+on its feature branch for draft PR review rather than being merged to main.
+
+The two runs consumed 16 model calls, 15,307 input tokens, 534 output tokens,
+two Tavily searches, four weather API calls, and two Filesystem calls. Test clients
+were closed; the owner's interactive service was not managed. No cloud or
+container work occurred. The [verification report](planning/evidence/tavily-policy-verification-20260930.json)
+and [scanner review](planning/evidence/tavily-scanner-review-20260930.json) retain
+outcomes and limits; no hidden reasoning, credentials, or raw conversations were saved.
+
+
+## Acceptance Repair and PR Closure
+
+The owner asked Codex to diagnose the unresolved acceptance, fix it, and close the
+current PR. A new `fix/a1-weather-answer-context` branch starts from the unmerged
+Tavily correction dependency. PR #10 was closed without merge; no replacement PR
+or main push was performed. The material prompt and decisions are preserved.
+
+The original Oslo report established correct-city coordinate provenance but a
+missing city name in final text. Generic weather instructions now preserve the
+resolved place and returned date, labeled values, units, and attribution. Separate
+diagnostic booleans clarify city selection versus answer labeling without changing
+the pass threshold. The exposed suite was archived and classified as regression.
+
+During renewal, three full development attempts failed search quotation grounding.
+Two search-only structural diagnostics were preserved: one passed with a 22-word
+quotation, and the second reproduced a three-word quotation without an internal
+newline despite available longer source passages. Earlier raw answers were not
+retained and their exact formatting remains unknown. Prompt guidance alone did
+not resolve the repeated failure. A conservative positive explicit word-range
+contract now checks caller-provided bounds and verbatim current-turn search text.
+It permits one synthesis correction within unchanged model and deadline budgets;
+correction cannot invoke tools or persist an invalid draft/feedback into history.
+Unsupported wording remains best effort, and failed correction reports a safe 502.
+
+An independent reviewer found request-grammar false positives and a test author
+found ambiguous multiple ranges; both were fixed with negative controls. Final
+offline verification passed 455 tests/143 subtests, lint, format and typing.
+Final live development and exposed regression each passed 4/4. After a new freeze,
+an independent author prepared fresh arithmetic, health-check note, Kubernetes,
+and Helsinki cases without runtime inspection or provider pretesting; their first
+live execution passed 4/4. Failed attempts and scanner false-positive decisions
+remain immutable. These bounded cases do not guarantee all future model responses.
+
+The [verification report](planning/evidence/answer-repair-verification-20260930.json)
+records all nine runs and their usage. Test-owned resources were closed; the owner's
+interactive service was not started, restarted, or stopped. No container or GCP
+work occurred. This remains factual material for the owner's final narrative.
+
+
+## Owner-Authorized PR 11 Delivery
+
+The owner subsequently requested creation of a pull request and merge to main.
+This supersedes the earlier closure-only scope. Codex recorded the translated
+prompt and [authorization](planning/evidence/answer-repair-pr11-authorization-20260930.json), continued the existing repair branch,
+and created [PR #11](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/11). PR #10 remains closed unchanged.
+An independent full-diff review found no blocking issue and rechecked frozen hashes;
+accidental leading patch markers in the README cost paragraph were removed.
+Runtime, evaluator, dependency and accepted live evidence inputs are unchanged.
+The previous exact-head CI passed, but the new documentation/capture commit must
+receive its own successful checks before a match-head GitHub merge. The actual
+merge outcome is preserved by PR #11 and CI; local main is refreshed only by fetch
+and fast-forward. No provider calls, deployment, or interactive service restart
+were performed for this delivery.

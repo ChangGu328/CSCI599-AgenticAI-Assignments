@@ -67,7 +67,11 @@ and is not relabeled as production integration.
 [ADR 0012](decisions/0012-open-meteo-replaces-course-resources.md) supersedes the
 former third-server choice. The [gateway](../app/mcp_gateway.py) uses real MCP
 discovery and invocation through the maintained adapter. Its target boundary exposes
-one Filesystem read, two narrow Open-Meteo weather wrappers, and one Tavily search.
+one Filesystem read tool, two narrow Open-Meteo weather wrappers, and one Tavily
+search tool. Tool inventory size does not restrict invocation count. Under
+[ADR 0015](decisions/0015-tavily-shared-call-budget.md), Tavily may be selected
+repeatedly within the shared tool/model/deadline budgets; see
+[the full limit inventory](../docs/runtime-limits.md).
 The [agent loop](../app/agent.py) gives the model their schemas and descriptions,
 permits direct answers, and carries observed results into subsequent model calls.
 The implementation does not route requests through keyword rules.
@@ -227,3 +231,17 @@ For every graded requirement, the release review must identify its implementatio
 and actual verification evidence. Record limitations or failures explicitly. Do not
 replace missing evidence with a screenshot of a configuration file or an intended
 architecture diagram.
+
+
+## Current answer-contract repair
+
+[The repair verification](evidence/answer-repair-verification-20260930.json) renews
+AGENT-01/02/03 and QUALITY-01 behavior evidence on the changed runtime: final
+development, exposed regression, and independently authored frozen held-out cases
+each pass 4/4; offline validation passes 455 tests and 143 subtests. Weather context
+guidance and conservative explicit quotation checking preserve semantic tool
+selection. Correction is limited to one model call within existing budgets, with
+no correction tool execution or invalid-draft checkpointing. Historical milestone
+reports remain unchanged and verify only their recorded source. PR #10 is closed
+without merge; subsequent owner-authorized delivery is tracked in [PR #11](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/11).
+Deployment and final submission gates remain separate.

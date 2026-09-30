@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/quotation-repair-decision-20260930.json",
+      "sha256": "6de40625db8bdb6beb1664216676d0451525ccacf79e98f0caf1d56857422f9b"
+    }
+  ],
+  "git_commit": "93905a6eb9e5619355db2741f843f1d8f9cbac18",
+  "id": "01790755909891214000-16e3874a2977",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "A reproduced three-word quote motivates bounded generic validation and one synthesis correction for explicit quote ranges.",
+  "timestamp_utc": "2026-09-30T08:11:49.891237+00:00"
+}

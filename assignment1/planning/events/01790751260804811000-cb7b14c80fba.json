@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/tavily-policy-decision-20260930T065420Z.json",
+      "sha256": "79528888096bc8e72100dc27d492cf750a6e7160f99dcc5adecb5798817280f8"
+    }
+  ],
+  "git_commit": "3e79398114bbbeb1519103598390c74db972419d",
+  "id": "01790751260804811000-cb7b14c80fba",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Remove the Tavily-specific counter while retaining shared runtime budgets and immutable historical evidence.",
+  "timestamp_utc": "2026-09-30T06:54:20.804825+00:00"
+}

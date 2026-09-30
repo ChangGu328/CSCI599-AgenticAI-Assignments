@@ -160,16 +160,13 @@ async def test_controlled_tool_error_is_visible_as_error_to_model() -> None:
         (response(name="weather_geocode_location", identifier="call_2"), "tool_call_limit"),
         (response(name="weather_geocode_location", identifier="call_1"), "invalid_tool_call"),
         (response(name="PRIVATE_UNKNOWN_TOOL", identifier="call_2"), "invalid_tool_call"),
-        (response(name="tavily_search", identifier="call_2"), "search_call_limit"),
         (response(name="weather_geocode_location", identifier="call_2"), "weather_call_limit"),
         (response(name="weather_get_forecast", identifier="call_3"), "weather_call_limit"),
     ],
 )
 async def test_loop_guards_do_not_execute_forbidden_calls(second: AIMessage, expected: str) -> None:
     gateway = DoubleGateway()
-    if expected == "search_call_limit":
-        first_name = "tavily_search"
-    elif expected == "weather_call_limit":
+    if expected == "weather_call_limit":
         first_name = second.tool_calls[0]["name"]
     else:
         first_name = "weather_geocode_location"
@@ -260,3 +257,113 @@ def test_named_tavily_loader_and_mcp_settings(tmp_path: Path) -> None:
     )
     assert config.mcp_mode == "local" and config.max_tool_calls == 2 and config.max_model_calls == 3
     assert "synthetic" not in repr(config)
+
+
+@pytest.mark.parametrize("searches,tool_budget", [(2, 3), (3, 3), (6, 6)])
+def test_repeated_searches_complete_http_turn_and_preserve_history(
+    tmp_path: Path, searches: int, tool_budget: int
+) -> None:
+    model = ScriptedModel(
+        [
+            *[
+                response(name="tavily_search", identifier=f"search_{index}")
+                for index in range(searches)
+            ],
+            response("Three sourced papers."),
+            response(name="tavily_search", identifier="next_turn"),
+            response("An additional source."),
+        ]
+    )
+    gateway = DoubleGateway()
+    config = Settings(
+        openai_key=SecretStr("synthetic"),
+        mcp_mode="off",
+        max_tool_calls=tool_budget,
+        max_model_calls=tool_budget + 1,
+    )
+    app = create_app(config, model=model, gateway=gateway, log_directory=tmp_path)
+    with TestClient(app) as client:
+        first = client.post(
+            "/chat", json={"query": "Find three Transformer papers.", "session_id": "research"}
+        )
+        assert first.status_code == 200
+        assert first.json() == {"response": "Three sourced papers."}
+        later = client.post(
+            "/chat", json={"query": "Find another source.", "session_id": "research"}
+        )
+        assert later.status_code == 200
+    assert gateway.calls == ["tavily_search"] * (searches + 1)
+    assert [
+        message.tool_call_id
+        for message in model.histories[searches]
+        if isinstance(message, ToolMessage)
+    ] == [f"search_{index}" for index in range(searches)]
+    assert sum(isinstance(message, ToolMessage) for message in model.histories[-1]) == searches + 1
+    events = [json.loads(line) for line in (tmp_path / "events.jsonl").read_text().splitlines()]
+    event = next(item for item in events if item["request_id"] == first.headers["x-request-id"])
+    assert event["model_calls"] == searches + 1
+    assert event["tool_calls"] == searches
+    assert all(item["success"] for item in event["tool_events"])
+    assert event["error_code"] is None
+
+
+@pytest.mark.asyncio
+async def test_search_batch_uses_shared_budget() -> None:
+    calls = [
+        response(name="tavily_search", identifier=f"search_{i}").tool_calls[0] for i in range(2)
+    ]
+    model = ScriptedModel([AIMessage(content="", tool_calls=calls), response("Two sources.")])
+    gateway = DoubleGateway()
+    result = await ConversationAgent(model, gateway=gateway).reply("Compare sources.", "a")
+    assert result.response == "Two sources."
+    assert gateway.calls == ["tavily_search", "tavily_search"]
+    assert result.model_calls == 2
+    assert len([m for m in model.histories[-1] if isinstance(m, ToolMessage)]) == 2
+
+
+@pytest.mark.asyncio
+async def test_searches_cannot_exceed_shared_budget_or_commit_failed_turn() -> None:
+    model = ScriptedModel(
+        [
+            *[response(name="tavily_search", identifier=f"search_{i}") for i in range(4)],
+            response("Recovered."),
+        ]
+    )
+    gateway = DoubleGateway()
+    agent = ConversationAgent(model, gateway=gateway)
+    metrics = TurnMetrics()
+    with pytest.raises(ServiceError) as error:
+        await agent.reply("Keep searching.", "a", metrics=metrics)
+    assert error.value.code == "tool_call_limit"
+    assert gateway.calls == ["tavily_search"] * 3
+    assert metrics.model_calls == 4 and len(metrics.tool_events) == 3
+    await agent.reply("New question.", "a")
+    assert [m.content for m in model.histories[-1] if isinstance(m, HumanMessage)] == [
+        "New question."
+    ]
+    assert not any(isinstance(m, ToolMessage) for m in model.histories[-1])
+
+
+@pytest.mark.asyncio
+async def test_model_can_select_another_search_after_a_handled_tool_failure() -> None:
+    model = ScriptedModel(
+        [
+            response(name="tavily_search", identifier="first"),
+            response(name="tavily_search", identifier="second"),
+            response("The searches failed; no sources were verified."),
+        ]
+    )
+    gateway = DoubleGateway(fail=True)
+    metrics = TurnMetrics()
+    result = await ConversationAgent(model, gateway=gateway).reply(
+        "Find sources.", "a", metrics=metrics
+    )
+    assert result.response == "The searches failed; no sources were verified."
+    assert gateway.calls == ["tavily_search"] * 2
+    assert [m.status for m in model.histories[-1] if isinstance(m, ToolMessage)] == [
+        "error",
+        "error",
+    ]
+    assert len(metrics.tool_events) == 2 and not any(
+        event["success"] for event in metrics.tool_events
+    )

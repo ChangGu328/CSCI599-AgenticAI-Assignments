@@ -277,7 +277,11 @@ a command argument or summary.
   link, opened without following symlinks and with private descriptor permissions.
   Reject FIFOs and aliases before writing or changing permissions. Do not claim
   an OS sandbox or safety against a malicious process running as the same user.
-- Bound input size, tool output size, tool-call count, retries, and request time.
+- Bound input size, tool output size, total tool-call count, retries, and request time.
+- Tavily has no separate per-turn search-count cap (ADR 0015). Repeated searches
+  consume the shared tool/model budget. Do not reintroduce a special one-search
+  guard or describe evaluation-only call budgets as production restrictions.
+  See `docs/runtime-limits.md` for the remaining runtime boundaries.
 - Do not record private model reasoning. Record observable inputs, selected tool
   names, sanitized arguments, results, errors, timings, and test conclusions.
 - Keep the repository private unless the owner explicitly changes that decision.

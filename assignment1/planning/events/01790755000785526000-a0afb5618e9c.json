@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/weather-context-regression-decision-20260930.json",
+      "sha256": "8b539ebc86aa3adef646703deed381c9ca5c29373ef56fed32188ec13b128fd0"
+    }
+  ],
+  "git_commit": "93905a6eb9e5619355db2741f843f1d8f9cbac18",
+  "id": "01790755000785526000-a0afb5618e9c",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Replay exposed cases through an explicit regression split; held-out freeze checks remain mandatory.",
+  "timestamp_utc": "2026-09-30T07:56:40.785542+00:00"
+}

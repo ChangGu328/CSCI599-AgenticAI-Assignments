@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "split": "heldout",
+  "runtime_freeze": "planning/evidence/m4-runtime-freeze-m5-20260930.json",
+  "cases": [
+    {
+      "id": "heldout-m5-weather-station-batteries",
+      "category": "no_tool",
+      "query": "A weather station has 96 spare batteries and packs them equally into 8 boxes. How many batteries go in each box? Return only the final number.",
+      "expected_tools": [],
+      "expectation": {
+        "expected_number": 12
+      }
+    },
+    {
+      "id": "heldout-m5-descriptions-schema-contract",
+      "category": "filesystem",
+      "query": "In the bundled note about discovery and tool contracts, quote the full sentence comparing the purpose of descriptions with schema validation. Include the note filename as your source.",
+      "expected_tools": [
+        "filesystem_read_text_file"
+      ],
+      "expectation": {
+        "note_path": "mcp-tool-contracts.md",
+        "expected_quote": "Descriptions help an agent choose a capability, while schema validation checks the shape of the proposed arguments."
+      }
+    },
+    {
+      "id": "heldout-m5-git-status-ignored-files",
+      "category": "search",
+      "query": "Find the current official Git documentation explaining how git status treats ignored files. Provide one exact quotation of 6 to 25 words about ignored files in double quotes, and cite its exact supporting documentation URL.",
+      "expected_tools": [
+        "tavily_search"
+      ],
+      "expectation": {
+        "official_domain": "git-scm.com",
+        "topic_terms": [
+          "status",
+          "ignored"
+        ],
+        "answer_terms": [
+          "ignored"
+        ]
+      }
+    },
+    {
+      "id": "heldout-m5-auckland-daily-temperatures",
+      "category": "weather",
+      "query": "For Auckland, New Zealand, what are the forecast maximum and minimum temperatures today? Include today's local ISO date, label both temperatures in Celsius to one decimal place, and name and link the source.",
+      "expected_tools": [
+        "weather_geocode_location",
+        "weather_get_forecast"
+      ],
+      "expectation": {
+        "city": "Auckland",
+        "country_code": "NZ"
+      }
+    }
+  ]
+}

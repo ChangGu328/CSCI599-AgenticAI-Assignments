@@ -1,0 +1,69 @@
+{
+  "author": "Independent Tavily policy renewal held-out author subagent",
+  "author_task": "/root/author_tavily_heldout",
+  "authored_at_utc": "2026-09-30T07:03:37.245684+00:00",
+  "authoring_scope": "Independent candidate authored after the frozen runtime; coordinator integrated it without changing its bytes.",
+  "authorship": {
+    "after_verified_freeze": true,
+    "distinct_from_runtime_and_evaluator_implementers": true,
+    "fresh_case_identifiers_and_questions": true,
+    "limitation": "The author knew the evaluator contract and previous questions. No live pretesting was performed. This is a small acceptance sample, not a statistically blinded generalization benchmark.",
+    "prior_role": "No implementation role in the runtime, evaluator, or Tavily policy change. Read-only inspection of instructions, frozen evidence, evaluator contract, bundled notes, and all previous suites for independent case authoring."
+  },
+  "branch": "fix/a1-tavily-search-policy",
+  "execution": {
+    "dependency_files_modified": 0,
+    "evaluator_files_modified": 0,
+    "live_case_executions": 0,
+    "mcp_calls": 0,
+    "model_calls": 0,
+    "network_calls": 0,
+    "repository_files_modified": 0,
+    "runtime_files_modified": 0,
+    "validation_method": "Unchanged loader and freeze validator, with an in-memory path view redirecting evaluation/heldout.json to the temporary candidate; all other inputs read from the repository.",
+    "validation_only": [
+      "load_suite",
+      "validate_freeze",
+      "freshness_and_arithmetic_assertions"
+    ],
+    "web_searches": 0
+  },
+  "freeze": {
+    "path": "planning/evidence/m4-runtime-freeze-tavily-20260930.json",
+    "runtime_model": "gpt-5.6-sol",
+    "sha256": "425c1808b7c4e7cb6f3360601b639925e617064c5acd4b80232f0269c725bed6"
+  },
+  "freeze_timestamp_utc": "2026-09-30T07:00:10.839488+00:00",
+  "integrated_at_utc": "2026-09-30T07:05:04.638742+00:00",
+  "milestone": "M4",
+  "offline_checks": {
+    "english_prose_manually_reviewed": true,
+    "freeze_and_accepted_development_report_validated": true,
+    "json_is_ascii": true,
+    "new_case_ids_and_queries": true,
+    "new_note_sentence_and_topic": true,
+    "new_official_topic_and_domain": true,
+    "new_weather_city_and_country": true,
+    "suite_contract_passed": true
+  },
+  "schema_version": 1,
+  "selection_rationale": {
+    "filesystem": "The existing session-memory.md note is reused because all three available notes already appeared in earlier suites, but its conversation-continuity versus proof-of-identity sentence and requested topic are new.",
+    "no_tool": "A new postcard inventory problem uses subtraction and addition, with weather appearing only as the museum subject. The expected value is 73 - 28 + 16 = 61.",
+    "search": "PostgreSQL primary key constraints introduce a new official documentation domain and subject, distinct from FastAPI request bodies, Python task cancellation, and Git ignored files. The answer must quote and cite the live returned documentation.",
+    "weather": "Oslo, Norway introduces a new public city and country. The query requests the live local date, labeled high and low values in Celsius, and source attribution without naming capabilities or prescribing tool order."
+  },
+  "status": "candidate_authored_and_offline_validated",
+  "suite": {
+    "case_count": 4,
+    "categories": [
+      "no_tool",
+      "filesystem",
+      "search",
+      "weather"
+    ],
+    "intended_repository_path": "evaluation/heldout.json",
+    "sha256": "5af8760c891f7a7cc3513b3968f4c511eb6cda83e2da40bbed999d356744f360"
+  },
+  "timestamp_utc": "2026-09-30T07:03:37.245684+00:00"
+}

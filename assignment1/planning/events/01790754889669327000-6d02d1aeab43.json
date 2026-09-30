@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-30T075449Z-resolve-weather-acceptance-close-pr.md",
+      "sha256": "eae44029f8db56daf835e687a242c96eea49ca9faec2ebe57386652cabe0a823"
+    }
+  ],
+  "git_commit": "93905a6eb9e5619355db2741f843f1d8f9cbac18",
+  "id": "01790754889669327000-6d02d1aeab43",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner requests diagnosis and resolution of failed acceptance and closure of PR 10.",
+  "timestamp_utc": "2026-09-30T07:54:49.669341+00:00"
+}

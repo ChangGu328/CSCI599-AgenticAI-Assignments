@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-30T083723Z-create-pr-and-merge-answer-repair.md",
+      "sha256": "c038f8427953dc85cce9695a230080677fd8f0473e0b383ba6605affe050ff63"
+    }
+  ],
+  "git_commit": "a06a4dc1d83d71a482486ba3154a69529f6c3b6b",
+  "id": "01790757443499465000-335709a6b524",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Continue this repair delivery on its existing branch; new owner authorization supersedes the prior no-replacement-PR/no-merge scope, while main remains PR-only.",
+  "timestamp_utc": "2026-09-30T08:37:23.499482+00:00"
+}

@@ -57,6 +57,8 @@ per model call, and a 90-second request deadline. The whole run has a 480-second
 supervisor deadline. Cumulative per-suite transport limits are one Filesystem read,
 one Tavily search, one geocode, and one forecast. A wrong or excessive choice fails
 the case and cannot silently route through a substitute tool. No paid retries.
+These limits belong to the explicitly invoked evaluation experiment; they do not
+reinstate a Tavily-specific cap in production after ADR 0015.
 
 ## Development and held-out separation
 
@@ -188,3 +190,38 @@ evaluations still do not claim those transport checks. The
 passed both active offline suite/freeze checks, plus full regression and static
 checks. [M5 local completion](evidence/m5-completion-20260930.json) leaves GitHub
 delivery, M5C containers, M6 GCP, and M7 final owner-authored deliverables outstanding.
+
+
+## Post-M5 Tavily policy renewal
+
+ADR 0015 removes the production Tavily count cap. Development acceptance passed
+4/4 against the changed source, then the runtime was frozen before independent
+held-out authoring. The prior M5 suite is preserved in
+`evaluation/history/m4-heldout-m5-20260930.json`. The new suite's first run passed
+3/4; its weather answer omitted Oslo from final text. Exact expected-location
+coordinate provenance passed, so the failed location assertion is an answer-name
+omission rather than evidence of a wrong city lookup. At that checkpoint no grader/runtime tuning or
+retry had followed. The failure prevented claiming full renewed acceptance then.
+See [the full correction record](evidence/tavily-policy-verification-20260930.json).
+
+
+## Post-PR-10 acceptance repair
+
+[ADR 0016](decisions/0016-weather-answer-context.md) adds generic weather context;
+[ADR 0017](decisions/0017-bounded-quotation-correction.md) addresses a subsequently
+reproduced short quotation with conservative validation and bounded correction.
+Thresholds and expected tool paths remain unchanged. The failed Oslo suite is
+archived byte-for-byte and copied to `evaluation/regression.json`; its final-source
+rerun passed 4/4 and is explicitly not unseen acceptance.
+
+After final live development passed 4/4, runtime/evaluator/dependency/data hashes
+were frozen. A separate author with no runtime inspection or provider pretesting
+chose new arithmetic, a health-check note sentence, Kubernetes ConfigMap
+documentation, and Helsinki weather. The fresh suite passed its first live run
+4/4 on unchanged frozen inputs. The [verification report](evidence/answer-repair-verification-20260930.json)
+preserves all nine repair runs, including three failed development runs and two
+search-only diagnostics; later passes do not erase model variability. PR #10 was
+closed without merging at that checkpoint. A later owner instruction authorized
+[PR #11](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/11)
+and its merge after exact-head checks; the new authorization is preserved without
+rewriting prior evidence.

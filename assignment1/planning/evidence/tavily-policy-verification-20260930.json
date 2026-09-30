@@ -1,0 +1,60 @@
+{
+  "app_agent_sha256": "033adefc67a91a45d5799b54d63dcc705ff9cf31d7447e6a53df242fc42115b3",
+  "branch": "fix/a1-tavily-search-policy",
+  "coverage": [
+    "Sequential 2 and 3 searches under default shared budget",
+    "Sequential 6 searches under raised shared budget",
+    "Two searches in one model batch",
+    "Next request can search again with retained transcript",
+    "HTTP success and content-free tool metrics",
+    "Shared-budget exhaustion excludes failed turn from native history",
+    "Model-selected follow-up search after handled failure"
+  ],
+  "historical_integrity": "Earlier prompts, ADRs, events and hashed evidence preserved; ADR 0015 supersedes ADR 0011 count policy. Previous held-out suite archived byte-for-byte.",
+  "implementation": "Only searches counter and search_call_limit branch removed; no provider, gateway, global settings, or weather change.",
+  "limitations": [
+    "Multi-search behavior verified with deterministic doubles, not a live multi-search research query.",
+    "Owner interactive service was not started, restarted, or stopped. Restart is required to load changed code.",
+    "No container or cloud work.",
+    "Draft PR delivery pending exact-head CI; no main merge while renewed held-out failure remains unresolved."
+  ],
+  "limits": "Current local named settings match code defaults: tools 3, model calls 4, sessions 128, successful turns 32, attempts 64, concurrency 8, output tokens 512, model timeout 45 seconds, turn deadline 60 seconds.",
+  "live_development": {
+    "cases_passed": 4,
+    "path": "planning/evidence/m4-behavior-tavily-development-20260930.json",
+    "status": "passed"
+  },
+  "live_heldout": {
+    "cases_passed": 3,
+    "cases_total": 4,
+    "diagnosis": "The unchanged grader requires the requested city name in final answer text. coordinates_from_prior_result=true proves an expected-city/country candidate existed and was used. Therefore expected_public_location=false implies the final answer omitted the exact city name. Raw answer was not retained.",
+    "disposition": "Preserve the failed run; no tuning or retry. Full renewed held-out acceptance remains unresolved; PR will remain unmerged.",
+    "failed_criterion": "expected_public_location",
+    "path": "planning/evidence/m4-behavior-tavily-heldout-20260930.json",
+    "status": "failed"
+  },
+  "offline": {
+    "final_tests_passed": 385,
+    "foundation": "passed",
+    "initial_new_regressions_failed": 6,
+    "mypy": "passed: 17 source files",
+    "reason": "Old production one-search guard reproduced before removal.",
+    "ruff_check": "passed",
+    "ruff_format_check": "passed: 90 Python files",
+    "subtests_passed": 143,
+    "warning": "Existing LangChain MCP beta warning."
+  },
+  "review": "Independent read-only review found no blocking defect in the Tavily change or remaining-limit inventory.",
+  "schema_version": 1,
+  "scope": "Remove production Tavily-specific count cap; retain and disclose all shared budgets and per-call validation.",
+  "starting_revision": "3e79398114bbbeb1519103598390c74db972419d",
+  "timestamp_utc": "2026-09-30T07:07:56.694039+00:00",
+  "usage": {
+    "filesystem_calls": 2,
+    "input_tokens": 15307,
+    "model_calls": 16,
+    "output_tokens": 534,
+    "tavily_searches": 2,
+    "weather_api_calls": 4
+  }
+}

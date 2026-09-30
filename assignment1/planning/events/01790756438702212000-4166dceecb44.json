@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/answer-repair-scanner-review-20260930.json",
+      "sha256": "e47f5cbd5ef1fbb3bb62ec625e1218dc692ae2b3e1fcd6954320d3a466c149c0"
+    }
+  ],
+  "git_commit": "93905a6eb9e5619355db2741f843f1d8f9cbac18",
+  "id": "01790756438702212000-4166dceecb44",
+  "kind": "test",
+  "schema_version": 1,
+  "summary": "Reviewed source-checksum false positives and verified narrow scanner exceptions with three negative controls.",
+  "timestamp_utc": "2026-09-30T08:20:38.702362+00:00"
+}

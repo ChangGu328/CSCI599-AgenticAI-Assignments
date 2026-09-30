@@ -1,0 +1,59 @@
+{
+  "archive_files_inspected": [
+    "evaluation/history/m4-heldout-20260930.json",
+    "evaluation/history/m4-heldout-m5-20260930.json",
+    "evaluation/history/m4-heldout-tavily-20260930.json"
+  ],
+  "author_agent": "/root/fresh_answer_acceptance",
+  "author_role": "Independent held-out case author",
+  "candidate_sha256": "c03ff5407b54de616227b919ecf6c3445425add2209d69d2415c049fc9061368",
+  "independence": {
+    "candidate_answers_pretested": false,
+    "evaluator_modified": false,
+    "historical_runtime_results_inspected": false,
+    "production_runtime_code_inspected": false,
+    "providers_or_network_called": false,
+    "repository_files_written": false,
+    "runtime_modified_or_tuned": false
+  },
+  "novel_choices": {
+    "filesystem": "Previously unused complete sentence about inexpensive health checks and external-provider availability in http-validation.md.",
+    "no_tool": "Fictional weather-themed board-game score: four rounds of 15 points minus nine penalty points.",
+    "search": "Official Kubernetes documentation about the data stored by a ConfigMap; new topic and official domain.",
+    "weather": "Helsinki, Finland; new public city and country, with explicit answer requirements for city, local ISO date, labeled high and low in Celsius to one decimal place, and source name and URL."
+  },
+  "preserved_acceptance": {
+    "exact_bundled_note_quote": true,
+    "exact_supporting_search_url_required": true,
+    "exactly_one_case_per_category": true,
+    "existing_expected_tool_paths": true,
+    "queries_prescribe_no_tool_names_or_call_sequences": true,
+    "search_quote_word_range": [
+      6,
+      25
+    ],
+    "unchanged_evaluator_and_call_bounds": true,
+    "weather_live_value_and_attribution_grading_unchanged": true
+  },
+  "result_claim": "Candidate cases authored after the referenced freeze; live acceptance remains untested.",
+  "runtime_freeze": "planning/evidence/m4-runtime-freeze-answer-repair-20260930.json",
+  "runtime_freeze_sha256": "e4fa114bbb7816b954b6499eb96ae185fdc8270ba18893f5efc5a6e9880700ef",
+  "schema_version": 1,
+  "source_files_inspected": [
+    "AGENTS.md",
+    "evaluation/README.md",
+    "scripts/behavior.py",
+    "data/README.md",
+    "data/notes/http-validation.md",
+    "data/notes/mcp-tool-contracts.md",
+    "data/notes/session-memory.md",
+    "evaluation/development.json",
+    "evaluation/heldout.json",
+    "evaluation/history/m4-heldout-20260930.json",
+    "evaluation/history/m4-heldout-m5-20260930.json",
+    "evaluation/history/m4-heldout-tavily-20260930.json",
+    "planning/evidence/m4-runtime-freeze-answer-repair-20260930.json"
+  ],
+  "timestamp_utc": "2026-09-30T08:21:46.236589+00:00",
+  "validation_scope": "Static JSON, ASCII, category and identifier uniqueness, bundled-note quotation membership, and novelty comparisons only. No application import, evaluator execution, provider call, network search, or runtime validation was performed."
+}

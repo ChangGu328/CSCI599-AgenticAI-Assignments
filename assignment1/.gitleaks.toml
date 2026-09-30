@@ -72,3 +72,19 @@ paths = [
   '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m4-runtime-freeze-m5-20260930\.json$''',
   '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m3-open-meteo-offline-m5-standalone-20260930\.json$''',
 ]
+
+# ADR 0015 behavior renewal retains the reviewed public API source digest.
+[[rules.allowlists]]
+description = "Exact public API checksum in named Tavily policy renewal reports."
+condition = "AND"
+regexTarget = "match"
+regexes = ['''^api\.py": "344ab3d2cff94ac7e860bba82877576f379f42af1ac4be4d991fa52b07f931da"$''']
+paths = ['''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/(m4-behavior-tavily-(development|heldout)-20260930|m4-runtime-freeze-tavily-20260930)\.json$''']
+
+# ADRs 0016/0017: independently verified unchanged public API checksum only.
+[[rules.allowlists]]
+description = "Exact public API checksum in named answer repair evidence."
+condition = "AND"
+regexTarget = "match"
+regexes = ['''^api\.py": "344ab3d2cff94ac7e860bba82877576f379f42af1ac4be4d991fa52b07f931da"$''']
+paths = ['''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/(?:m4-behavior-weather-context-development-20260930|m4-behavior-weather-context-development-followup-20260930|m4-behavior-weather-context-development-final-20260930|m4-behavior-weather-context-regression-20260930|weather-context-search-structural-diagnostic-20260930|weather-context-search-structural-diagnostic-followup-20260930|m4-behavior-answer-repair-development-20260930|m4-behavior-answer-repair-regression-20260930|m4-behavior-answer-repair-heldout-20260930|m4-runtime-freeze-answer-repair-20260930|m4-behavior-regression-ci-20260930)\.json$''']

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/answer-repair-pr11-authorization-20260930.json",
+      "sha256": "54b38b334f73a8438bf64d18ff8087d20adbf07d5f8ea4f345b6b119f8ae1ca8"
+    }
+  ],
+  "git_commit": "a06a4dc1d83d71a482486ba3154a69529f6c3b6b",
+  "id": "01790757550778754000-4edde944bc93",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Link current delivery documentation to PR 11, correct README patch markers, and preserve the unchanged accepted runtime freeze.",
+  "timestamp_utc": "2026-09-30T08:39:10.778775+00:00"
+}

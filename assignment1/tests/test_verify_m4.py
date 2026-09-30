@@ -338,3 +338,28 @@ class M4ProductionBoundaryTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_regression_cli_runs_offline_without_current_heldout_freeze(tmp_path: Path) -> None:
+    from shutil import copytree
+
+    source = Path(__file__).resolve().parents[1]
+    copytree(source / "evaluation", tmp_path / "evaluation")
+    copytree(source / "data", tmp_path / "data")
+    (tmp_path / "planning/evidence").mkdir(parents=True)
+    output = "planning/evidence/m4-behavior-regression-contract-20260930.json"
+    with patch.object(verify_m4, "run_probe") as probe:
+        probe.return_value = verify_m4.base_report("offline", "regression")
+        probe.return_value["status"] = "passed"
+        assert (
+            verify_m4.main(
+                ["--offline", "--suite", "regression", "--output", output],
+                root=tmp_path,
+                environment={},
+            )
+            == 0
+        )
+    assert probe.call_args.args[3] == "regression"
+    assert verify_m4.validate_freeze(tmp_path, "regression") is None
+    saved = json.loads((tmp_path / output).read_text())
+    assert saved["suite"] == "regression" and saved["mode"] == "offline"
