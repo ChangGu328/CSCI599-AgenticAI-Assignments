@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-evaluation-decision-20260930.json",
+      "sha256": "89dbd7e0de466c9467e4ad5df828d0d6b110c382f295c02228f9f912fde0b7f1"
+    }
+  ],
+  "git_commit": "415ea6b046353ef4c37d085202f0a5a7e7b9ea16",
+  "id": "01790735408815944000-bbfae36d16f6",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Adopted natural-question development evaluation, transparent real provider observers, bounded grounding checks, and independently authored held-out acceptance after runtime and evaluator freeze.",
+  "timestamp_utc": "2026-09-30T02:30:08.815959+00:00"
+}

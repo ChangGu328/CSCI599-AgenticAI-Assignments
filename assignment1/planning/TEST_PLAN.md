@@ -3,8 +3,8 @@
 Foundation, bounded M1 compatibility, and the M2 HTTP/memory baseline are verified.
 M3 was reverified after replacing its third server with Open-Meteo. Historical
 M2 evidence is linked below; earlier M3 reports apply only to the superseded design.
-The replacement reports passed. Broader behavior, full native safety, image, and
-cloud gates each require their own executed evidence.
+The replacement reports passed. M4 development and independently authored held-out
+behavior reports now pass; full native safety, image, and cloud gates remain separate.
 
 ## Verification layers
 
@@ -28,7 +28,7 @@ python3 -m unittest discover -s tests -p test_ignore_policy.py -v
 After the locked setup in [M1_COMPATIBILITY.md](M1_COMPATIBILITY.md), run
 `uv run --frozen pytest -q`, `uv run --frozen ruff check .`,
 `uv run --frozen ruff format --check .`, and `uv run --frozen mypy`.
-Strict typing covers `app/`, `main.py`, and the M1-M3 verification utilities; the
+Strict typing covers `app/`, `main.py`, and the M1-M4 evaluation/verification utilities; the
 older workflow and all test modules are not
 claimed as fully annotated. Ordinary pytest includes genuine local MCP subprocess
 discovery after locked Node/npm installation. Explicit remote/provider probes remain
@@ -84,7 +84,7 @@ value. Supplement it with manual content and secret review.
 | T-MCP-03 | Open-Meteo discovery and invocation | Real pinned server exposes upstream geocoding and forecast tools; explicit online evidence calls both through MCP |
 | T-MCP-04 | Invalid or mismatched tool arguments | Boundary detects unsupported fields/types or returns a controlled schema error |
 | T-AGENT-01 | Single-tool semantic choices | File, weather, and current-information queries select appropriate tools |
-| T-AGENT-02 | No-tool question | General explanation returns a suitable answer with zero tool calls |
+| T-AGENT-02 | No-tool question | Self-contained reasoning returns a correct answer with zero tool calls while all tools are available |
 | T-AGENT-03 | Dependent multi-step task | At least two genuine calls occur and later arguments use earlier results |
 | T-AGENT-04 | Held-out reasonable questions | Rephrased and unfamiliar tasks work without hard-coded answers |
 
@@ -204,9 +204,34 @@ successful paid probe merely because documentation changed. Preserve failed runs
 and explain any corrective rerun separately.
 
 M3 test doubles do not complete T-AGENT-01/02/03/04 or the full T-ERR/T-SEC matrix.
-M4 still requires real model no-tool and correct-tool behavior, genuine dependent
-chains, and held-out questions. M5 still requires the complete native HTTP fault
+M4 verifies real model no-tool and correct-tool behavior, genuine dependent
+chains, and held-out questions through the [M4 procedure](M4_BEHAVIOR_EVALUATION.md).
+Its grader checks actual returned content and provenance, including negative
+controls for invented citations/quotes, wrong coordinates, same-round calls,
+swapped or incorrect temperatures, and wrong units. Evaluation fixtures remain
+outside production routing. Freeze runtime, dependencies, evaluator/helpers,
+notes, and model identity after accepted development before independent held-out
+authoring. Published held-out cases become regression fixtures after execution.
+M5 still requires the complete native HTTP fault
 and safety acceptance suite. Containerization remains M5C and GCP remains M6.
+
+## M4 behavior acceptance
+
+The [accepted development report](evidence/m4-behavior-development-accepted-20260930.json)
+and [first-execution held-out report](evidence/m4-behavior-heldout-20260930.json)
+pass T-AGENT-01/02/03/04 within their four-category local scope. All four tools were
+bound in every case. Arithmetic used no tool; note and official-document answers
+matched actual returned sources; weather used the exact preceding geocode result
+in a later model round and stated correctly labeled values/date/units/attribution.
+Each accepted suite used eight actual model calls and four actual tool calls.
+
+The [freeze](evidence/m4-runtime-freeze-20260930.json) predates independent held-out
+authoring and is checked before provider startup. Two unsuccessful development
+attempts remain in the [M4 guide](M4_BEHAVIOR_EVALUATION.md), together with fixes,
+measured usage, pre-execution review, and honest scope limits. The local full
+offline regression passes 299 tests and 99 subtests. These reports use production
+ASGI requests, not a TCP listener or deployed endpoint; memory, fault, container,
+and live-release gates remain independently required.
 
 ## Required error categories
 

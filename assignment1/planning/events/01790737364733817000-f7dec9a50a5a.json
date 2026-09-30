@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-pr-checkpoint-20260930.json",
+      "sha256": "db3077898707491d623315d3b24d0918a921ff1c1f612594f0c56efa3f883b3a"
+    }
+  ],
+  "git_commit": "73c98abc3309390a62759f4148a15953c23b63d4",
+  "id": "01790737364733817000-f7dec9a50a5a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Private PR 8 initial head 73c98abc3309390a62759f4148a15953c23b63d4 passed both push and pull-request CI. Independent release review verified all evidence/freeze hashes and usage totals, and the README module invocation was corrected without frozen code changes. This receipt creates a new head that must pass both CI events before a match-head GitHub merge. Main is never a push destination.",
+  "timestamp_utc": "2026-09-30T03:02:44.733951+00:00"
+}

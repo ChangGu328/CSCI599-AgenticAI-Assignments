@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M4",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-30T022504Z-start-m4.md",
+      "sha256": "fc4bb6ebfb5196273999c0fd08430953e9b1e22dee01334e835ca0434ff2e986"
+    }
+  ],
+  "git_commit": "415ea6b046353ef4c37d085202f0a5a7e7b9ea16",
+  "id": "01790735151275212000-a1de76d55017",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "Started M4 behavior evaluation on a fresh feature branch after verified M3 completion.",
+  "timestamp_utc": "2026-09-30T02:25:51.275227+00:00"
+}

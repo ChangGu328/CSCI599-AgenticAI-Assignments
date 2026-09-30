@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-behavior-development-followup-20260930.json",
+      "sha256": "28d71e2da05756684d2e673af0835a84f922274f44cca66af3328a1850a729cf"
+    }
+  ],
+  "git_commit": "415ea6b046353ef4c37d085202f0a5a7e7b9ea16",
+  "id": "01790736409980113000-6bfe1386c80d",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "The diagnostic development follow-up again failed search: three official results were returned, one qualifying quote matched official content, and the sole cited URL differed from a returned URL only by a trailing slash. Keep exact source matching; add a general production instruction to copy source URLs and quotations verbatim. This contains no evaluation facts, fixture answers, tool routing, or domain-specific rule. Both unsuccessful reports remain immutable. No held-out cases have been authored.",
+  "timestamp_utc": "2026-09-30T02:46:49.980138+00:00"
+}

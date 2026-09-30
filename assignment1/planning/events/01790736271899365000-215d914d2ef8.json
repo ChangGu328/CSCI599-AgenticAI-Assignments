@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-behavior-development-20260930.json",
+      "sha256": "9e67f960525a59f05b99b31c5849a0016a15cc3034bf37f6872769e239c32024"
+    }
+  ],
+  "git_commit": "415ea6b046353ef4c37d085202f0a5a7e7b9ea16",
+  "id": "01790736271899365000-215d914d2ef8",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "The first online M4 development run passed no-tool arithmetic and a grounded bundled-note quotation. It stopped after search citation/source/quotation assertions failed despite a successful Tavily tool response. Three chats used five model calls, 4006 input tokens, 136 output tokens, one file read, and one search; weather was not attempted. Application, clients, subprocesses, and supervisor cleanup passed. The raw-free report cannot establish the search failure cause; adding structural diagnostics and offline URL-format controls before a justified rerun.",
+  "timestamp_utc": "2026-09-30T02:44:31.899393+00:00"
+}

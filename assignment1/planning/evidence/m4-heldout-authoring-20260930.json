@@ -1,0 +1,52 @@
+{
+  "author": "Independent M4 review and held-out author subagent",
+  "author_task": "/root/m4_independent_review",
+  "authored_at_utc": "2026-09-30T02:50:46.122890+00:00",
+  "authorship": {
+    "after_verified_freeze": true,
+    "distinct_from_runtime_and_evaluator_implementers": true,
+    "limitation": "The author knew the evaluator contract and development cases. These are independently authored fresh acceptance questions, not a statistically blinded benchmark.",
+    "method": "Author four new English questions after checking the accepted development report and exact runtime, evaluator, dependency, and data fingerprints. Use fresh arithmetic, a different bundled note, a different official documentation topic and domain, and a different public city.",
+    "prior_role": "Read-only independent review of the evaluator and development evidence; findings were sent to implementers before the freeze."
+  },
+  "branch": "a1/m4-agent-behavior",
+  "execution": {
+    "live_case_executions": 0,
+    "mcp_calls": 0,
+    "model_calls": 0,
+    "network_calls": 0,
+    "runtime_files_modified": 0,
+    "validation_only": [
+      "load_suite",
+      "validate_freeze",
+      "freeze_fingerprints"
+    ]
+  },
+  "freeze": {
+    "path": "planning/evidence/m4-runtime-freeze-20260930.json",
+    "runtime_model": "gpt-5.6-sol",
+    "sha256": "8da8b141fab78bb3c22583807173a741a2bb8042e08a2a1048e30949baaa16ba"
+  },
+  "freeze_timestamp_utc": "2026-09-30T02:48:42.428597+00:00",
+  "milestone": "M4",
+  "offline_checks": {
+    "accepted_development_and_freeze_passed": true,
+    "frozen_inputs_unchanged_after_authoring": true,
+    "new_files_are_english_ascii": true,
+    "suite_contract_passed": true
+  },
+  "schema_version": 1,
+  "status": "authored_and_offline_validated",
+  "suite": {
+    "case_count": 4,
+    "categories": [
+      "no_tool",
+      "filesystem",
+      "search",
+      "weather"
+    ],
+    "path": "evaluation/heldout.json",
+    "sha256": "277122215bdf6f450b3f9985c9d5c59962c23380c1dba7976eb9daeffa63b84e"
+  },
+  "timestamp_utc": "2026-09-30T02:50:46.127368+00:00"
+}

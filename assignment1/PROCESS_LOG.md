@@ -12,7 +12,9 @@ test, deployment, or learning outcome as completed.
   verification tooling, independent review, and documentation; M3 delegated
   catalog/gateway/probe implementation, integration, review, and verification;
   and the owner-directed M3 Open-Meteo replacement, package audit, cleanup,
-  security review, testing, and evidence updates.
+  security review, testing, and evidence updates; M4 delegated evaluation/runner
+  implementation, adversarial grading review, bounded development experiments,
+  citation-fidelity correction, and evidence/documentation updates.
   Exact development model version has not been independently recorded in this log.
   Add a version only if it is available from the actual session record.
 - Other AI tools: none recorded yet. Add every additional tool actually used.
@@ -226,6 +228,100 @@ pull-request verification jobs passed for implementation commit
 [PR record](planning/evidence/m3-open-meteo-pr-20260930.json) preserves the job
 links and explicitly requires CI to pass again for the traceability commit before
 GitHub merge. This checkpoint does not claim a merge or a direct update to `main`.
+
+M4 development progress (2026-09-30 UTC): the owner requested the next milestone,
+and work started on `a1/m4-agent-behavior` from the verified M3 replacement merge.
+The agent recorded the translated instruction and
+[ADR 0013](planning/decisions/0013-m4-behavior-evaluation.md) before implementation.
+Separate agents implemented the grading support and supervised verifier; an
+independent reviewer checked source grounding, actual call dependencies, usage
+limits, and evidence integrity. The four development questions express information
+needs without naming MCP implementations or dictating tool-call order.
+
+The runner exercises the production FastAPI application and lifespan through
+in-process ASGI requests using the real model and all three real MCP servers.
+Transparent observers retain arguments/results only in memory to verify that the
+weather forecast uses an earlier geocoding result in a later model round. Other
+criteria check exact arithmetic, a quotation from the requested returned note,
+an exact quotation and URL from current official search results, and the returned
+weather date, labeled temperatures, Celsius, and attribution. Negative controls
+reject invented sources/quotes, unrelated notes, wrong coordinates or dates,
+same-round chains, swapped temperatures, failed tools, and empty answers. The
+reports persist hashes, counts, criteria, and usage, without raw answers or results.
+
+The first development run passed arithmetic and file cases but failed source
+grounding in the search answer. Its preserved report does not contain enough
+information to diagnose the exact cause. Offline review then found and fixed URL
+extraction around inline-code and quotation delimiters, and added content-free
+search diagnostics without relaxing exact matching. The second development run
+still failed search: its diagnostics showed that the cited URL differed from a
+returned official URL only by a trailing slash, while its quotation matched an
+official result. A generic production instruction now requires copying returned
+URLs and quoted text exactly. No query-specific routing or memorized answer was
+added, and the evaluator's exact-source acceptance rule was preserved.
+
+The [first failure](planning/evidence/m4-behavior-development-20260930.json) used
+five model calls, 4,006 input tokens, and 136 output tokens. The
+[second failure](planning/evidence/m4-behavior-development-followup-20260930.json)
+used five calls, 4,730 input tokens, and 136 output tokens. Each stopped at the
+failed search case before weather calls. The
+[third run](planning/evidence/m4-behavior-development-accepted-20260930.json)
+passed all four cases with eight model calls, 7,068 input tokens, 271 output
+tokens, one Filesystem read, one Tavily search, one geocode, and one forecast.
+Development totals were 18 model calls, 15,804 input tokens, 543 output tokens,
+three Tavily searches, and two weather calls. These were separately recorded runs,
+not automatic paid-call retries. All three attempts remain immutable.
+
+The current local regression passed 299 tests and 99 subtests. The production
+runtime, model identity, evaluator and imported helpers, dependency/runtime pins,
+and bundled notes were
+[frozen at 02:48:42 UTC](planning/evidence/m4-runtime-freeze-20260930.json) on
+2026-09-30 against the accepted development report. At that checkpoint, independent
+held-out authoring, acceptance, and additional usage remained pending. M5 full native safety,
+M5C containers, M6 GCP, and M7 final owner-authored submission remain later work.
+
+M4 held-out acceptance (2026-09-30 UTC): an independent agent authored new
+arithmetic, session-memory note, Python Task cancellation, and Tokyo weather cases
+after the freeze. A
+[pre-execution contract review](planning/evidence/m4-heldout-authoring-reviewed-20260930.json)
+strengthened the search question and quotation terms to require cancellation,
+preserving the previous authoring record. This correction happened before any
+held-out case execution and changed no frozen application, evaluator, dependency,
+or data input. The
+[first held-out live run](planning/evidence/m4-behavior-heldout-20260930.json)
+passed all four cases with verified application/provider/process cleanup. The
+Tokyo forecast used exact returned coordinates after the earlier geocoding model
+round; the final answer matched the live date, labeled values, units, and source.
+
+Held-out usage was eight model calls, 7,248 input tokens, 266 output tokens, and
+one call each to Filesystem, Tavily, geocoding, and forecast. Across all four M4
+runs, including the two failed development attempts, observed usage totals 26 model
+calls, 23,052 input tokens, 809 output tokens, four Filesystem reads, four Tavily
+searches, two geocoding requests, and two forecasts. No held-out tuning or repeated
+live execution occurred. These small task sets do not establish a
+universal correctness rate or replace future unfamiliar cloud acceptance cases.
+
+M4 local completion (2026-09-30 UTC): the
+[fresh standalone reproduction](planning/evidence/m4-standalone-20260930.json)
+installed locked Python and Node dependencies from an assignment-only copy and
+passed 298 tests, one expected parent-mirror skip, and 99 subtests. Foundation and
+lint checks passed; 79 Python files passed formatting and 16 sources passed strict
+typing. Genuine offline M3 MCP discovery and both offline M4 suite/freeze checks
+also passed. The [scanner review](planning/evidence/m4-scanner-review-20260930.json)
+reports no candidate-snapshot findings and four successful exception-scope controls.
+M4 is locally complete; GitHub delivery is in progress. No Docker or GCP work was
+started, and M5 full native safety acceptance remains a separate gate.
+
+M4 delivery checkpoint (2026-09-30 UTC):
+[PR #8](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/8)
+passed both push and pull-request CI for initial revision
+`73c98abc3309390a62759f4148a15953c23b63d4`. Independent review recomputed all
+evidence and freeze hashes and verified usage totals. It also reproduced a
+README-only command error; the command now uses `python -m scripts.verify_m4`.
+The [checkpoint](planning/evidence/m4-pr-checkpoint-20260930.json) records these
+facts. This record creates a new head, whose push and PR checks must pass before
+the final match-head GitHub merge. The merge outcome remains in GitHub and is
+referenced by the next work unit; no verification commit is pushed to main.
 
 ## 4. What I Learned
 

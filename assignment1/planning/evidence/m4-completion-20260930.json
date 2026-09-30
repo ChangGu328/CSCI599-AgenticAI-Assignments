@@ -1,0 +1,77 @@
+{
+  "accepted_development": {
+    "path": "planning/evidence/m4-behavior-development-accepted-20260930.json",
+    "sha256": "d2c05ed023db321ff61ce9dd8df02545c09b1af4211a90309a275f0fe0101709"
+  },
+  "authorship": {
+    "path": "planning/evidence/m4-heldout-authoring-reviewed-20260930.json",
+    "sha256": "a56e1575f3571aecb210146a5293105537063a8ed0b7a5b13c1282a70edd69cc"
+  },
+  "branch": "a1/m4-agent-behavior",
+  "failed_development_attempts": [
+    {
+      "path": "planning/evidence/m4-behavior-development-20260930.json",
+      "sha256": "9e67f960525a59f05b99b31c5849a0016a15cc3034bf37f6872769e239c32024"
+    },
+    {
+      "path": "planning/evidence/m4-behavior-development-followup-20260930.json",
+      "sha256": "28d71e2da05756684d2e673af0835a84f922274f44cca66af3328a1850a729cf"
+    }
+  ],
+  "freeze": {
+    "path": "planning/evidence/m4-runtime-freeze-20260930.json",
+    "runtime_model": "gpt-5.6-sol",
+    "sha256": "8da8b141fab78bb3c22583807173a741a2bb8042e08a2a1048e30949baaa16ba"
+  },
+  "heldout": {
+    "path": "planning/evidence/m4-behavior-heldout-20260930.json",
+    "sha256": "08a3a5325ca14a0e9361168d17188338b006ffc83fa9234247de0eac8b568d5f"
+  },
+  "limitations": [
+    "Four categories across two accepted sets are bounded behavior evidence, not a reliability estimate or guarantee of grades.",
+    "Independent author knew the evaluator and development contract; this is fresh authoring, not a statistically blinded benchmark.",
+    "Real production ASGI lifespan and clients were exercised in-process; this is not TCP listener, container or cloud evidence.",
+    "M5 full native failure/security acceptance, M5C containers, M6 GCP, and M7 final deliverables remain pending.",
+    "GitHub final-head CI and PR merge are delivery gates recorded separately; this report does not assert they already happened."
+  ],
+  "local_checks": {
+    "mypy": "16 source files passed",
+    "npm_audit": "0 vulnerabilities",
+    "pip_audit": "no known vulnerabilities found",
+    "pytest": "299 passed; 99 subtests passed; one documented LangChain adapter beta warning",
+    "ruff_format": "79 files already formatted",
+    "ruff_lint": "passed",
+    "uv_lock": "passed"
+  },
+  "milestone": "M4",
+  "privacy": "Reports retain criteria, digests, counts and safe categories; raw queries/answers/tool content and credentials are not captured. Public suite fixtures are English and reviewed.",
+  "requirements": {
+    "AGENT-01 / T-AGENT-01": "Natural note and official-document questions selected the appropriate real tools and returned grounded answers.",
+    "AGENT-02 / T-AGENT-02": "Self-contained arithmetic with misleading tool-related words returned the correct answer with no tool invocation while all four tools were available.",
+    "AGENT-03 / T-AGENT-03": "Geocoding and forecast occurred in separate model rounds; forecast coordinates came from the selected preceding result; answer matched live date, temperature pair, units and attribution.",
+    "T-AGENT-04": "Four fresh independently authored questions passed on their first live execution after the accepted runtime freeze, without subsequent tuning."
+  },
+  "scanner_review": {
+    "path": "planning/evidence/m4-scanner-review-20260930.json",
+    "sha256": "ca958f28d7dc9d721bc3d51c0b5ad2bcf8d6aeabd006d3aca31c09776c3e3074"
+  },
+  "schema_version": 1,
+  "standalone": {
+    "path": "planning/evidence/m4-standalone-20260930.json",
+    "sha256": "ef478d8d1326f486c28bab2a41070d6394843c8e1932ba27a056556a1a8706e7"
+  },
+  "starting_revision": "415ea6b046353ef4c37d085202f0a5a7e7b9ea16",
+  "status": "passed",
+  "timestamp_utc": "2026-09-30T02:56:21.586924+00:00",
+  "total_live_usage_including_failures": {
+    "input_tokens": 23052,
+    "output_tokens": 809,
+    "total_model_calls": 26
+  },
+  "total_real_tool_calls": {
+    "filesystem_read_text_file": 4,
+    "tavily_search": 4,
+    "weather_geocode_location": 2,
+    "weather_get_forecast": 2
+  }
+}

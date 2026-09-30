@@ -1,0 +1,59 @@
+# Behavior evaluation
+
+M4 evaluates the production ConversationAgent and unchanged provider and MCP
+gateway through transparent observers. Four public, bounded queries cover a
+no-tool answer despite a misleading weather keyword, a bundled note quotation,
+current official documentation search, and a public-city weather dependency.
+Queries describe user needs without naming tools or specifying a call sequence.
+
+`development.json` is the development suite. Freeze the runtime, lockfiles,
+configuration, and evaluator after its accepted run, then independently author
+`heldout.json`. The held-out suite must link that immutable runtime-freeze evidence.
+Do not modify a suite, grader, or runtime after observing held-out results and
+continue to call the result held-out. A changed experiment needs a new version and
+a new independently authored suite. Preserve unsuccessful attempts.
+
+Both files use `schema_version: 1`, a matching `split`, and exactly four `cases`.
+Each case has a unique `id`, `category`, natural-language `query`, fixed
+`expected_tools`, and category-specific `expectation`. Held-out data also requires
+`runtime_freeze`, an assignment-relative `planning/evidence/*.json` reference.
+The loader rejects unknown fields, unexpected paths, non-ASCII text, altered tool
+paths, and missing note quotations before starting any provider.
+
+## Grounded pass criteria
+
+- Arithmetic: return only the correct numeric answer; invoke no tool.
+- Note: read the expected filename, quote the requested exact sentence from the
+  actual returned text, and cite that filename.
+- Search: cite exact URLs from the actual result, include an official-domain
+  source whose returned title/content matches the topic, and quote 6 to 25 words
+  exactly from that source's returned content. The quote must contain the required
+  subject terms. Whitespace is normalized. Every answer URL must come from the result.
+- Weather: use a candidate for the expected city and country; pass its exact
+  coordinates to a forecast requested in a later model round; state the first
+  returned local ISO date with correctly labeled maximum/minimum values, Celsius,
+  and the returned Open-Meteo attribution. Values must equal the returned values
+  rounded to one decimal; adjacent tenths, swapped values, or wrong dates fail.
+
+Every case also requires the expected tool path, successful calls, a nonempty
+answer, and at most four model rounds. A suite permits at most one transport call
+per exposed capability, four total transport calls, and sixteen model calls.
+Observers reject excess calls before transport and retain failures for grading.
+Only explicit online runs use the model or network. Unit tests use labeled doubles.
+
+Raw answers, arguments, and tool results remain transient in memory. Persist only
+case identifiers/categories, boolean criteria, answer lengths and SHA-256 digests,
+tool names/counts/model rounds, and token counts. The runner clears observations
+between cases and never prints raw provider errors or transcripts.
+Search reports also contain numeric counts for returned results, extracted and
+exactly matched citations, official/topic sources, and quotation matches. Boolean
+diagnostics identify unmatched URL variants that differ only by a trailing slash
+or fragment. These variants still fail exact matching. Markdown link, autolink,
+inline-code, quotation, and paired emphasis delimiters are presentation syntax;
+removing them does not alter the cited URL or relax source acceptance.
+
+These are small deterministic acceptance experiments, not a statistical quality
+benchmark. Grounded quotation checks establish the requested factual anchors; they do
+not establish unrestricted semantic correctness. Date and weather assertions use
+the actual live response, not hard-coded weather values. Memory and broader
+failure/security coverage remain in their own milestone tests.

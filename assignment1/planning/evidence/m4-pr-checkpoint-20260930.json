@@ -1,0 +1,36 @@
+{
+  "branch": "a1/m4-agent-behavior",
+  "checked_revision": "73c98abc3309390a62759f4148a15953c23b63d4",
+  "ci": [
+    {
+      "conclusion": "success",
+      "event": "push",
+      "run_id": 36662333401,
+      "status": "completed",
+      "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/actions/runs/36662333401"
+    },
+    {
+      "conclusion": "success",
+      "event": "pull_request",
+      "run_id": 36662376753,
+      "status": "completed",
+      "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/actions/runs/36662376753"
+    }
+  ],
+  "completion": {
+    "path": "planning/evidence/m4-completion-20260930.json",
+    "sha256": "0d43621e45fb06eaef758dc10374e4399f199e9bbcb099748b11784e387ac323"
+  },
+  "delivery_policy": "This receipt and README correction create a new head. Both push and pull-request CI must pass that final exact head before a match-head GitHub merge. Do not push main. Record final checked-head and merge outcome in GitHub; reference it from the next work unit rather than modifying main after merge.",
+  "independent_final_review": {
+    "finding": "README direct-file invocation could not import the scripts package; corrected to python -m scripts.verify_m4 and verified help. Runtime/evaluator/suites unchanged.",
+    "frozen_input_and_evidence_hashes": "all recomputed and matched",
+    "other_concrete_blockers": "none identified",
+    "usage_and_scope_claims": "matched actual reports"
+  },
+  "milestone": "M4",
+  "pull_request": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/8",
+  "schema_version": 1,
+  "status": "initial_head_ci_passed_final_head_required",
+  "timestamp_utc": "2026-09-30T03:02:44.703980+00:00"
+}

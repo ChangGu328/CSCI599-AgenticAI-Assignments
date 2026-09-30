@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-completion-20260930.json",
+      "sha256": "0d43621e45fb06eaef758dc10374e4399f199e9bbcb099748b11784e387ac323"
+    }
+  ],
+  "git_commit": "415ea6b046353ef4c37d085202f0a5a7e7b9ea16",
+  "id": "01790737082046693000-21fd18230d29",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Final M4 local delivery gates passed: assignment foundation/English evidence integrity, whitespace review, no tracked ignored files, staged Gitleaks scan with no findings, and full 20-commit Git history scan with no findings. Current branch is a1/m4-agent-behavior; main was not modified or pushed. Standalone and live acceptance evidence is complete; push and pull-request CI will be checked on the final head before merge.",
+  "timestamp_utc": "2026-09-30T02:58:02.046712+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-evaluation-decision-20260930.json",
+      "sha256": "89dbd7e0de466c9467e4ad5df828d0d6b110c382f295c02228f9f912fde0b7f1"
+    }
+  ],
+  "git_commit": "415ea6b046353ef4c37d085202f0a5a7e7b9ea16",
+  "id": "01790736115187249000-3593add64899",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "The first live M4 command was rejected before execution. Read-only review confirmed that the three bundled notes contain generic agent-authored educational text, and evaluation queries contain only synthetic arithmetic and public documentation or city questions. Automatic re-review approved the same bounded command after this payload and destination evidence; no bypass or private document export occurred.",
+  "timestamp_utc": "2026-09-30T02:41:55.187261+00:00"
+}

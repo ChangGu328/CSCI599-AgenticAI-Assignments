@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-behavior-heldout-20260930.json",
+      "sha256": "08a3a5325ca14a0e9361168d17188338b006ffc83fa9234247de0eac8b568d5f"
+    }
+  ],
+  "git_commit": "415ea6b046353ef4c37d085202f0a5a7e7b9ea16",
+  "id": "01790736865195135000-361489c6f80a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "All four independently authored held-out cases passed on the frozen implementation in their first live execution. Natural arithmetic chose no tool; a different note quotation, Python cancellation documentation citation, and Tokyo forecast were grounded in real returns. Weather used exact prior coordinates in a later model round. No tuning or rerun followed held-out results; application, clients, subprocesses, and supervisor cleanup passed.",
+  "timestamp_utc": "2026-09-30T02:54:25.195159+00:00"
+}

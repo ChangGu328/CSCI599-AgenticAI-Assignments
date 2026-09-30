@@ -1,7 +1,8 @@
 # Test scope
 
 The offline suite covers foundation tooling, M1 probe controls, M2 HTTP/memory,
-and M3 gateway, weather translation, orchestration, and probe controls. Complete
+M3 gateway, weather translation, orchestration, and probe controls, and M4
+grounded grading, immutable runtime freezes, and bounded evaluation controls. Complete
 the locked Python and Node setup in
 [M1_COMPATIBILITY.md](../planning/M1_COMPATIBILITY.md), including
 `uv sync --locked --dev` and `npm ci --ignore-scripts`, then run from the assignment
@@ -14,7 +15,7 @@ uv run --frozen ruff format --check .
 uv run --frozen mypy
 ```
 
-Strict typing covers `app/`, `main.py`, and the M1-M3 verification utilities. The
+Strict typing covers `app/`, `main.py`, and the M1-M4 evaluation/verification utilities. The
 older workflow and all test modules are not claimed as fully typed.
 
 | Tests | Offline scope |
@@ -28,6 +29,8 @@ older workflow and all test modules are not claimed as fully typed.
 | [test_tool_loop.py](test_tool_loop.py) | Model/gateway doubles through the real graph; optional and dependent geocode-to-forecast calls, complete-turn history, loop/search limits, errors, and content-free metrics |
 | [test_tool_concurrency.py](test_tool_concurrency.py) | Guaranteed overlapping model/tool calls with doubles; isolated token totals, events, transcripts, and native session state |
 | [test_verify_m2.py](test_verify_m2.py), [test_verify_m3.py](test_verify_m3.py) | Explicit probe modes, immutable reports, process/environment isolation, usage correlation, deadlines, and owned-process cleanup |
+| [test_behavior.py](test_behavior.py) | Grounded positive and negative grading controls, immutable suite inputs, public-source quotations, exact weather dependencies/values, and transparent bounded observers |
+| [test_verify_m4.py](test_verify_m4.py) | Explicit modes, offline non-invocation, passing-development provenance, complete freeze hashes, model identity, cleanup, fail-fast cases, and genuine app lifespan with offline doubles |
 
 Ordinary pytest makes no paid model, remote-search, or live weather API call. Some
 tests launch the real installed Filesystem and Open-Meteo MCP subprocesses for
@@ -83,6 +86,14 @@ not reclassified as M3 evidence. Reports omit raw prompts, answers, session IDs,
 credentials, locations, coordinates, tool results, and exception bodies while
 retaining source/dependency identities, sanitized outcomes, and observable usage.
 
-M4 held-out behavior, M5 full native fault/security acceptance, M5C image behavior,
+M4 uses separate explicit `scripts.verify_m4 --offline` and `--online` modes with
+`--suite development` or `--suite heldout`. See the
+[M4 guide](../planning/M4_BEHAVIOR_EVALUATION.md) for commands, evidence, and the
+freeze-before-authoring policy. Offline contract checks make no provider or MCP
+connection; CI runs these checks only. Live evaluation invokes the production
+FastAPI app through in-process ASGI with real model and MCP clients, four chats,
+at most sixteen model calls, and one actual call per public tool per suite.
+
+M5 full native fault/security acceptance, M5C image behavior,
 and M6 live Cloud Run verification remain separate gates in
 [TEST_PLAN.md](../planning/TEST_PLAN.md).

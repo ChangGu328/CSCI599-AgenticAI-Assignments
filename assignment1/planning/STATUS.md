@@ -9,7 +9,7 @@ Run `python3 scripts/workflow.py status` to refresh. Do not edit this view by ha
 | M1 | Compatibility baseline | complete |
 | M2 | Local HTTP agent and native memory | complete |
 | M3 | Three real MCP integrations | complete |
-| M4 | Agent behavior evaluation | pending |
+| M4 | Agent behavior evaluation | complete |
 | M5 | Failure handling and security | pending |
 | M5C | Containerization and local image verification | pending |
 | M6 | Final-stage GCP setup, deployment, and live verification | pending |

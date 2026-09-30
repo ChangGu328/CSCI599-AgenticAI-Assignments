@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "milestone": "M4",
+  "status": "accepted_implementation_plan",
+  "timestamp_utc": "2026-09-30T02:25:04+00:00",
+  "branch": "a1/m4-agent-behavior",
+  "starting_revision": "415ea6b046353ef4c37d085202f0a5a7e7b9ea16",
+  "owner_prompt": "planning/prompts/2026-09-30T022504Z-start-m4.md",
+  "decision": "Evaluate the production app through explicit ASGI requests with transparent real-model and genuine-MCP observers; freeze runtime and grader hashes after development before independently authored held-out questions.",
+  "case_categories": ["no_tool", "filesystem", "search", "weather"],
+  "suites": ["development", "heldout"],
+  "limits_per_suite": {
+    "chats": 4,
+    "model_calls_per_chat": 4,
+    "tool_attempts_per_chat": 3,
+    "model_output_tokens_per_call": 512,
+    "actual_filesystem_reads": 1,
+    "actual_tavily_searches": 1,
+    "actual_geocodes": 1,
+    "actual_forecasts": 1,
+    "request_seconds": 90,
+    "supervisor_seconds": 480
+  },
+  "evidence_policy": "Reserve immutable reports before execution; retain only reviewed structural criteria, hashes, counts, token usage, safe errors and cleanup. No raw conversations, tool arguments/results, credentials, or private reasoning.",
+  "history_boundary": "M3 PR 7 is merged at the starting revision. Earlier evidence remains unchanged. A held-out case used for tuning must be reclassified and replaced by a new acceptance case.",
+  "remaining": "This plan is not acceptance evidence. M4 implementation and executed development/held-out results are pending; M5-M7 remain later stages."
+}
