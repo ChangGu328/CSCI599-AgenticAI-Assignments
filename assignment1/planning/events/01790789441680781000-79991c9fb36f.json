@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/cross-audit-20260930.json",
+      "sha256": "869c85c835e6ccca6d6a89c03503fd3e30425aa5af87e8a9fc84815d2826046a"
+    },
+    {
+      "path": "planning/prompts/2026-09-30T172930Z-cross-audit-and-output-budget-repair.md",
+      "sha256": "4c4377d0563b784206f478f150e05b037329866b60a557910079987aca1c37fe"
+    }
+  ],
+  "git_commit": "b7384a658dae1943702ace5b8528e3b8721d0384",
+  "id": "01790789441680781000-79991c9fb36f",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Preserve the read-only cross-audit of merged main b7384a6: offline checks passed; a bounded live smoke test reproduced H1 and H2 as HTTP 502 responses.",
+  "timestamp_utc": "2026-09-30T17:30:41.680796+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-30T172930Z-cross-audit-and-output-budget-repair.md",
+      "sha256": "4c4377d0563b784206f478f150e05b037329866b60a557910079987aca1c37fe"
+    }
+  ],
+  "git_commit": "b7384a658dae1943702ace5b8528e3b8721d0384",
+  "id": "01790789441635192000-4033624f8fa0",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "The owner granted modification permission to repair cross-audit findings under AGENTS.md with traceable verification, starting with H1 (long answers failing with HTTP 502).",
+  "timestamp_utc": "2026-09-30T17:30:41.635212+00:00"
+}

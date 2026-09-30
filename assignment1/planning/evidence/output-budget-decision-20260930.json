@@ -1,0 +1,14 @@
+{
+  "adr": "planning/decisions/0018-output-budget-and-labeled-truncation.md",
+  "branch": "fix/a1-output-budget",
+  "decision": "Raise the production output-token default from 512 to 2048 with an accepted range of 64-4096; derive the final-answer character limit as max(12000, 8 * output tokens); return a text-only answer that stopped solely at max_output_tokens as HTTP 200 with a fixed truncation notice, commit it to native memory, and record the truncation in telemetry. All other incomplete responses, including any tool call or empty text, remain HTTP 502 incomplete_model_response.",
+  "diagnosis": "Audit finding H1: a detailed no-tool question at 512 output tokens per model call returned HTTP 502 incomplete_model_response after one model call because the provider adapter rejected every incomplete response.",
+  "evidence": "planning/evidence/cross-audit-20260930.json",
+  "prompt": "planning/prompts/2026-09-30T172930Z-cross-audit-and-output-budget-repair.md",
+  "schema_version": 1,
+  "scope": "Provider completion handling, runtime settings, answer labeling, and metadata telemetry only. No system-instruction, tool-description, routing, tool-budget, or evaluator-budget change.",
+  "starting_revision": "b7384a658dae1943702ace5b8528e3b8721d0384",
+  "status": "accepted",
+  "timestamp_utc": "2026-09-30T17:36:00+00:00",
+  "verification_plan": "Offline unit and HTTP tests for every accepted and rejected incomplete-response shape; full local suite, lint, format, typing, and offline verifiers; an explicit targeted live verifier; then the ADR 0013 development, freeze, fresh held-out authoring, and held-out execution cycle."
+}

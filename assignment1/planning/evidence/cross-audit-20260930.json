@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "kind": "cross_audit",
+  "auditor": "Claude Code with Claude Opus 5.5 (claude-opus-5-5)",
+  "audit_scope": "Read-only cross-audit of the Codex-completed Assignment 1 against the course handout rubric at merged main; no repository file was modified during the audit.",
+  "audited_revision": "b7384a658dae1943702ace5b8528e3b8721d0384",
+  "audit_window_utc": {
+    "offline_verifier_report": "2026-09-30T09:19:03Z",
+    "live_smoke_first_request": "2026-09-30T09:21:35Z",
+    "live_smoke_last_request": "2026-09-30T09:23:06Z"
+  },
+  "prompt_record": "planning/prompts/2026-09-30T172930Z-cross-audit-and-output-budget-repair.md",
+  "method": {
+    "isolation": "Every Git-tracked assignment file was copied into a session scratchpad directory outside the repository; dependencies were reinstalled there from both lockfiles.",
+    "toolchain": {
+      "uv": "0.12.18",
+      "python": "3.13.15",
+      "node": "v24.21.0",
+      "npm": "11.19.0"
+    },
+    "static_review": "Application sources, entry point, configuration templates, ignore files, README, PROCESS_LOG, runtime-limit and safety documents, evaluation suites, and recorded evidence were read and compared with the handout sections 2 through 7.",
+    "secret_scan": "Regular-expression scan of the complete Git history for OpenAI, Tavily, Google, and GitHub token shapes, plus index and ignore checks for .env."
+  },
+  "offline_results": {
+    "pytest": {"passed": 454, "skipped": 1, "subtests_passed": 143, "status": "passed"},
+    "ruff_check": "passed",
+    "ruff_format_check": {"files_already_formatted": 96, "status": "passed"},
+    "mypy_strict": {"source_files": 18, "status": "passed"},
+    "workflow_check": "passed",
+    "verify_m3_offline": {
+      "status": "passed",
+      "filesystem_tools_discovered": 14,
+      "open_meteo_tools_discovered": 17
+    },
+    "verify_m5_offline": "passed",
+    "npm_ci_audit_vulnerabilities": 0,
+    "git_history_token_shape_matches": 0,
+    "env_file_tracked": false
+  },
+  "live_smoke": {
+    "authorization": "Owner-selected option in the audit conversation; bounded to about ten chats.",
+    "entry_point": "Production main.py from the scratchpad copy over IPv4 loopback with A1_MCP_MODE=all.",
+    "configuration_source": "The owner's local ignored settings file was read into the process environment only; it was not copied or printed. Its non-secret budget values included A1_MAX_OUTPUT_TOKENS=512 with default tool and model call limits.",
+    "model": "gpt-5.6-sol",
+    "retained_data": "Status codes, safe error codes, tool names, counts, token usage, and durations from runtime metadata. No prompts, answers, tool arguments, or tool results are retained here.",
+    "chats": [
+      {"case": "no_tool_arithmetic", "status_code": 200, "model_calls": 1, "tools": [], "input_tokens": 785, "output_tokens": 5},
+      {"case": "list_notes_then_summarize_note", "status_code": 200, "model_calls": 2, "tools": ["filesystem_read_text_file"], "input_tokens": 1820, "output_tokens": 135},
+      {"case": "same_session_first_question_recall", "status_code": 200, "model_calls": 1, "tools": [], "input_tokens": 1135, "output_tokens": 20},
+      {"case": "single_city_weather_chain", "status_code": 200, "model_calls": 3, "tools": ["weather_geocode_location", "weather_get_forecast"], "input_tokens": 3011, "output_tokens": 145},
+      {"case": "two_city_weather_comparison", "status_code": 502, "error_code": "weather_call_limit", "model_calls": 2, "tools": ["weather_geocode_location"], "input_tokens": 2957, "output_tokens": 59},
+      {"case": "web_search_with_citation", "status_code": 200, "model_calls": 2, "tools": ["tavily_search"], "input_tokens": 2648, "output_tokens": 61},
+      {"case": "note_then_search_chain", "status_code": 200, "model_calls": 3, "tools": ["filesystem_read_text_file", "tavily_search"], "input_tokens": 7056, "output_tokens": 247},
+      {"case": "fresh_session_last_question", "status_code": 200, "model_calls": 1, "tools": [], "input_tokens": 780, "output_tokens": 15},
+      {"case": "long_detailed_no_tool_explanation", "status_code": 502, "error_code": "incomplete_model_response", "model_calls": 1, "tools": [], "input_tokens": null, "output_tokens": null},
+      {"case": "session_continues_after_failed_turn_weather", "status_code": 200, "model_calls": 3, "tools": ["weather_geocode_location", "weather_get_forecast"], "input_tokens": 4886, "output_tokens": 111},
+      {"case": "session_recall_after_failed_turn", "status_code": 200, "model_calls": 1, "tools": [], "input_tokens": 1989, "output_tokens": 7}
+    ],
+    "totals": {
+      "chats": 11,
+      "successful_chats": 9,
+      "model_calls": 20,
+      "known_input_tokens": 27067,
+      "known_output_tokens": 805,
+      "unknown_usage_chats": 1,
+      "tool_calls": {"filesystem_read_text_file": 2, "tavily_search": 2, "weather_geocode_location": 3, "weather_get_forecast": 2}
+    },
+    "cleanup": "The test service shut down gracefully; no scratchpad processes remained."
+  },
+  "resource_observation": {
+    "measurement": "Idle resident memory after startup in A1_MCP_MODE=local with a placeholder key and no provider call, macOS arm64.",
+    "total_rss_megabytes": 349,
+    "limitation": "Linux container and Cloud Run memory were not measured."
+  },
+  "findings": [
+    {"id": "H1", "severity": "high", "requirements": ["LIVE-01", "AGENT-02"], "summary": "A detailed no-tool answer returned HTTP 502 incomplete_model_response: each model call was capped at 512 output tokens and every truncated answer was rejected.", "locations": ["app/settings.py", "app/provider.py"], "reproduced_live": true},
+    {"id": "H2", "severity": "high", "requirements": ["AGENT-03", "LIVE-01"], "summary": "A two-city weather comparison returned HTTP 502 weather_call_limit; one geocode and one forecast per turn plus three shared tool calls, with no graceful synthesis when a budget is exhausted.", "locations": ["app/agent.py", "docs/runtime-limits.md"], "reproduced_live": true},
+    {"id": "H3", "severity": "high", "requirements": ["DOC-03", "INTEGRITY-01"], "summary": "PROCESS_LOG.md lacks the owner-authored development narrative and reflection, lists no Codex version or other AI tools, and reads as an agent-generated milestone log.", "locations": ["PROCESS_LOG.md"], "reproduced_live": false},
+    {"id": "H4", "severity": "high", "requirements": ["DOC-01", "DOC-02"], "summary": "README is not submission-ready: stale status, no deployment instructions, proposed deployment diagram, no Cloud Run in the system diagram, and token-only cost disclosure.", "locations": ["README.md", "deploy.sh"], "reproduced_live": false},
+    {"id": "M1", "severity": "medium", "requirements": ["DEPLOY-03"], "summary": "The gateway requires Node exactly v24.21.0; a Debian apt nodejs runtime would fail startup.", "locations": ["app/mcp_gateway.py"], "reproduced_live": false},
+    {"id": "M2", "severity": "medium", "requirements": ["DEPLOY-02"], "summary": "The default bind address is 127.0.0.1; the container must set HOST=0.0.0.0.", "locations": ["app/settings.py"], "reproduced_live": false},
+    {"id": "M3", "severity": "medium", "requirements": ["DEPLOY-01", "ERR-01"], "summary": "Tavily discovery is required during startup, terminated MCP children are not reconnected, and health does not reflect MCP liveness.", "locations": ["app/api.py", "app/mcp_gateway.py"], "reproduced_live": false},
+    {"id": "M4", "severity": "medium", "requirements": ["DEPLOY-01"], "summary": "About 349 MB idle resident memory leaves little margin under the handout example of 512Mi.", "locations": [], "reproduced_live": false},
+    {"id": "M5", "severity": "medium", "requirements": ["DEPLOY-01"], "summary": "Runtime metadata is written to a local file that Cloud Logging will not collect and that requires a writable application directory.", "locations": ["app/telemetry.py"], "reproduced_live": false},
+    {"id": "M6", "severity": "medium", "requirements": ["AGENT-01", "LIVE-01"], "summary": "The quotation contract recognizes the evaluation phrasing and fails with HTTP 502 when unmet; all three suites reuse the same four task templates.", "locations": ["app/answer_contracts.py", "evaluation/"], "reproduced_live": false},
+    {"id": "L1", "severity": "low", "requirements": ["DOC-02"], "summary": "The LangGraph graph is a single node with an internal model/tool loop; diagrams must describe it accurately.", "locations": ["app/agent.py"], "reproduced_live": false},
+    {"id": "L2", "severity": "low", "requirements": ["MCP-01"], "summary": "Server configuration is defined in code rather than a separate manifest file; README should identify it.", "locations": ["app/mcp_gateway.py"], "reproduced_live": false},
+    {"id": "L3", "severity": "low", "requirements": ["QUALITY-01"], "summary": "Unused tavily-mcp package, legacy no-tool mode text, and milestone labels in the health response.", "locations": ["package.json", "app/agent.py", "app/api.py"], "reproduced_live": false},
+    {"id": "L4", "severity": "low", "requirements": ["OWNER-05"], "summary": "Two untracked ledger events record a failed m5-fault-security run at revision 3e79398; the current suite passes.", "locations": ["planning/events/"], "reproduced_live": false},
+    {"id": "L5", "severity": "low", "requirements": [], "summary": "The semester-root README still describes M3 as the current state; it is outside the submission.", "locations": [], "reproduced_live": false}
+  ],
+  "limitations": [
+    "The live smoke test used eleven agent-authored chats; it is not a statistical benchmark or grader simulation.",
+    "No container image, Cloud Run service, or deployment path was built or tested.",
+    "Offline results describe the audited revision only; later changes require new verification."
+  ]
+}

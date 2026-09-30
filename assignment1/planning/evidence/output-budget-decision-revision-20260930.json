@@ -1,0 +1,12 @@
+{
+  "adr": "planning/decisions/0018-output-budget-and-labeled-truncation.md",
+  "branch": "fix/a1-output-budget",
+  "decision": "Keep the accepted A1_MAX_OUTPUT_TOKENS range at 64-2048 and use 2048 as the new default; the final-answer character limit remains max(12000, 8 * output tokens), or 16384 characters at the default. All other ADR 0018 choices are unchanged.",
+  "rationale": "The audit's budget-stopped 512-token response took 9183 ms end to end, about 56 output tokens per second. At that throughput a 4096-token answer needs about 75 seconds, beyond the 60-second maximum model timeout accepted by settings, so a 4096 ceiling would produce model timeouts rather than labeled answers.",
+  "evidence": "planning/evidence/cross-audit-20260930.json",
+  "authority": "Agent refinement within the owner-authorized H1 repair before any commit or live run of the original choice.",
+  "schema_version": 1,
+  "status": "accepted",
+  "supersedes": "planning/evidence/output-budget-decision-20260930.json range 64-4096",
+  "timestamp_utc": "2026-09-30T17:52:00+00:00"
+}
