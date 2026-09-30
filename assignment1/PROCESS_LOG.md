@@ -312,6 +312,17 @@ reports no candidate-snapshot findings and four successful exception-scope contr
 M4 is locally complete; GitHub delivery is in progress. No Docker or GCP work was
 started, and M5 full native safety acceptance remains a separate gate.
 
+M4 delivery checkpoint (2026-09-30 UTC):
+[PR #8](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/8)
+passed both push and pull-request CI for initial revision
+`73c98abc3309390a62759f4148a15953c23b63d4`. Independent review recomputed all
+evidence and freeze hashes and verified usage totals. It also reproduced a
+README-only command error; the command now uses `python -m scripts.verify_m4`.
+The [checkpoint](planning/evidence/m4-pr-checkpoint-20260930.json) records these
+facts. This record creates a new head, whose push and PR checks must pass before
+the final match-head GitHub merge. The merge outcome remains in GitHub and is
+referenced by the next work unit; no verification commit is pushed to main.
+
 ## 4. What I Learned
 
 **Pending owner authorship: 2-3 sentences.** Explain what the AI tools could not do

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-completion-20260930.json",
+      "sha256": "0d43621e45fb06eaef758dc10374e4399f199e9bbcb099748b11784e387ac323"
+    }
+  ],
+  "git_commit": "73c98abc3309390a62759f4148a15953c23b63d4",
+  "id": "01790737316644971000-1e9a8bab144b",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Final independent release review reproduced a README-only command defect: direct-file verifier invocation could not import the scripts package. Corrected the documented command to python -m scripts.verify_m4, matching the tested guide and CI. Frozen runtime, evaluator, suites and acceptance evidence are unchanged; no paid rerun is warranted.",
+  "timestamp_utc": "2026-09-30T03:01:56.644994+00:00"
+}

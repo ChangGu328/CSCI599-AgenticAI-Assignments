@@ -327,7 +327,7 @@ checks do not complete M5 safety or cloud release acceptance.
 Run the contract-only check without credentials or network access:
 
 ```sh
-uv run --frozen python scripts/verify_m4.py --offline --suite development \
+uv run --frozen python -m scripts.verify_m4 --offline --suite development \
   --output planning/evidence/m4-behavior-development-local-20260930.json
 ```
 
