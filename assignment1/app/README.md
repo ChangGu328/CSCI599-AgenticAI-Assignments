@@ -13,6 +13,7 @@ are not prerequisites.
 | [api.py](api.py) | FastAPI lifespan, `/health`, `POST /chat`, payload validation, body admission, safe errors, and response identifiers |
 | [agent.py](agent.py) | One native LangGraph/checkpointer, session locks, model-selected tools, bounded tool/model loop, and complete-turn history |
 | [mcp_gateway.py](mcp_gateway.py) | Real MCP discovery and calls, allowlisted wrappers, restrictive schema validation, public-note snapshot, weather translation, and bounded results |
+| [answer_contracts.py](answer_contracts.py) | Conservative explicit quotation range and current-turn returned-source checks; no tool routing or evaluation data |
 | [provider.py](provider.py) | OpenAI Responses integration with automatic tool choice, fixed endpoint, no SDK retries, bounded output/time, and client cleanup |
 | [settings.py](settings.py) | Named environment or assignment-local `.env` values, no dotenv interpolation, validated limits/modes, and private credentials |
 | [run_metrics.py](run_metrics.py) | Request-local model/tool counts and aggregate known token usage, including failed turns |
@@ -52,8 +53,17 @@ replaced by controlled errors.
 
 The model selects tools through schemas and descriptions, can answer without a
 tool, and can pass geocoding coordinates to the dependent forecast tool. No keyword
-router selects a tool. Validated tool calls and results form an in-flight transcript;
-only a successful final answer commits the complete turn to native history. A failed
+router selects a tool. Weather synthesis instructions require the returned public
+place name, available country, relevant local date, labeled values/units, and
+source attribution. This general guidance does not embed evaluation cities or
+replace model-selected tools. Validated tool calls and results form an in-flight transcript;
+only a successful final answer commits the complete turn to native history.
+For a recognized explicit quotation range after Tavily, the answer must satisfy
+caller-provided bounds and match returned text. One correction can use the remaining
+model budget; it cannot invoke tools. Invalid drafts and feedback are never committed.
+Failed or unavailable correction returns `answer_constraint_failed` (HTTP 502).
+See [ADR 0017](../planning/decisions/0017-bounded-quotation-correction.md) for the
+conservative supported grammar and limits. A failed
 turn leaves prior successful history unchanged. Broader semantic accuracy and
 held-out chaining evaluation remain M4 work.
 

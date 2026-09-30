@@ -1,0 +1,15 @@
+{
+  "decision": "Keep generic production instructions and strict grading. Do not add a request regex parser or evaluation-specific output repair. Run one planned final full development and exposed regression on the current source, then freeze for independent fresh acceptance if development passes. Preserve all failures and disclose observed variability; a later pass is not proof of general reliability.",
+  "evidence": [
+    "planning/evidence/m4-behavior-weather-context-development-followup-20260930.json",
+    "planning/evidence/weather-context-search-structural-diagnostic-20260930.json"
+  ],
+  "observations": [
+    "The first followup full development run again failed search grounding: its parser extracted one quote shorter than six words. Prior raw text is unavailable, so a multiline or nested quotation cannot be excluded retrospectively.",
+    "One subsequent bounded search-only structural diagnostic on unchanged runtime and evaluator passed the unchanged grade with a 22-word exact quote. It had two straight delimiters, no quote-internal newline, and source excerpts with multiple six-word subject-containing windows.",
+    "The search diagnostic and preceding failed case each used 2720 input tokens; identical token counts do not prove identical search result bytes.",
+    "The search-only diagnostic deliberately does not meet the four-case contract and is not acceptance evidence."
+  ],
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-30T08:08:37.518542+00:00"
+}

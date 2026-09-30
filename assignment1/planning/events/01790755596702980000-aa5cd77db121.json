@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "93905a6eb9e5619355db2741f843f1d8f9cbac18",
+  "id": "01790755596702980000-aa5cd77db121",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Run one bounded search-only structural diagnostic to distinguish short quotes from multiline parsing or unavailable source passages. It does not count as acceptance.",
+  "timestamp_utc": "2026-09-30T08:06:36.702993+00:00"
+}

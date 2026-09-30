@@ -103,6 +103,7 @@ jobs:
         run: |
           python3 scripts/workflow.py run --label ci-m4-development-contract -- uv run --frozen python -m scripts.verify_m4 --offline --suite development --output planning/evidence/m4-behavior-development-ci-20260930.json
           python3 scripts/workflow.py run --label ci-m4-heldout-contract -- uv run --frozen python -m scripts.verify_m4 --offline --suite heldout --output planning/evidence/m4-behavior-heldout-ci-20260930.json
+          python3 scripts/workflow.py run --label ci-m4-regression-contract -- uv run --frozen python -m scripts.verify_m4 --offline --suite regression --output planning/evidence/m4-behavior-regression-ci-20260930.json
       - name: Verify without semester root files or Git metadata
         shell: bash
         run: |

@@ -231,3 +231,16 @@ For every graded requirement, the release review must identify its implementatio
 and actual verification evidence. Record limitations or failures explicitly. Do not
 replace missing evidence with a screenshot of a configuration file or an intended
 architecture diagram.
+
+
+## Current answer-contract repair
+
+[The repair verification](evidence/answer-repair-verification-20260930.json) renews
+AGENT-01/02/03 and QUALITY-01 behavior evidence on the changed runtime: final
+development, exposed regression, and independently authored frozen held-out cases
+each pass 4/4; offline validation passes 455 tests and 143 subtests. Weather context
+guidance and conservative explicit quotation checking preserve semantic tool
+selection. Correction is limited to one model call within existing budgets, with
+no correction tool execution or invalid-draft checkpointing. Historical milestone
+reports remain unchanged and verify only their recorded source. PR #10 is closed
+without merge; deployment and final submission gates remain separate.

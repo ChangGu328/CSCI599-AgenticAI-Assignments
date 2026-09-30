@@ -1,0 +1,30 @@
+{
+  "classification": "All findings were exact independently recomputed public app/api.py source checksums, duplicated in source and evaluation identities. No credentials matched.",
+  "finding_count": 14,
+  "initial_scan_exit_code": 1,
+  "negative_controls": {
+    "different_digest_same_path": {
+      "exit_code": 1,
+      "expected": 1,
+      "passed": true
+    },
+    "different_field_same_path": {
+      "exit_code": 1,
+      "expected": 1,
+      "passed": true
+    },
+    "exact_reviewed_checksum": {
+      "exit_code": 0,
+      "expected": 0,
+      "passed": true
+    },
+    "same_digest_unrelated_path": {
+      "exit_code": 1,
+      "expected": 1,
+      "passed": true
+    }
+  },
+  "remediation": "Require the exact matched field and digest and explicitly named evidence/export paths. All default rules stay active.",
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-30T08:20:38.701590+00:00"
+}

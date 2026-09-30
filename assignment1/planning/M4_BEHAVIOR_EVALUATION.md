@@ -200,6 +200,25 @@ held-out authoring. The prior M5 suite is preserved in
 `evaluation/history/m4-heldout-m5-20260930.json`. The new suite's first run passed
 3/4; its weather answer omitted Oslo from final text. Exact expected-location
 coordinate provenance passed, so the failed location assertion is an answer-name
-omission rather than evidence of a wrong city lookup. No grader/runtime tuning or
-retry followed. This failure prevents claiming full renewed held-out acceptance.
+omission rather than evidence of a wrong city lookup. At that checkpoint no grader/runtime tuning or
+retry had followed. The failure prevented claiming full renewed acceptance then.
 See [the full correction record](evidence/tavily-policy-verification-20260930.json).
+
+
+## Post-PR-10 acceptance repair
+
+[ADR 0016](decisions/0016-weather-answer-context.md) adds generic weather context;
+[ADR 0017](decisions/0017-bounded-quotation-correction.md) addresses a subsequently
+reproduced short quotation with conservative validation and bounded correction.
+Thresholds and expected tool paths remain unchanged. The failed Oslo suite is
+archived byte-for-byte and copied to `evaluation/regression.json`; its final-source
+rerun passed 4/4 and is explicitly not unseen acceptance.
+
+After final live development passed 4/4, runtime/evaluator/dependency/data hashes
+were frozen. A separate author with no runtime inspection or provider pretesting
+chose new arithmetic, a health-check note sentence, Kubernetes ConfigMap
+documentation, and Helsinki weather. The fresh suite passed its first live run
+4/4 on unchanged frozen inputs. The [verification report](evidence/answer-repair-verification-20260930.json)
+preserves all nine repair runs, including three failed development runs and two
+search-only diagnostics; later passes do not erase model variability. PR #10 was
+closed without merging, and no replacement PR was opened.

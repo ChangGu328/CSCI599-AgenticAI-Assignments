@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/weather-context-quotation-decision-20260930.json",
+      "sha256": "0afc79f046bf6d202bb333a2b1e497f76a01c898eb1df3bd80c484bcc0681b11"
+    }
+  ],
+  "git_commit": "93905a6eb9e5619355db2741f843f1d8f9cbac18",
+  "id": "01790755248355302000-53b5e50fd6ae",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Repair the additional demonstrated quote-length instruction gap without weakening grading or retrying the same report.",
+  "timestamp_utc": "2026-09-30T08:00:48.355315+00:00"
+}

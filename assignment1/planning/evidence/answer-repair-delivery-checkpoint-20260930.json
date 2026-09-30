@@ -1,0 +1,15 @@
+{
+  "branch": "fix/a1-weather-answer-context",
+  "checks": {
+    "candidate_tree_secret_scan": "passed, no findings",
+    "existing_git_history_secret_scan": "passed, 26 commits",
+    "foundation_integrity": "passed",
+    "full_final_fixture_suite": "455 passed, 143 subtests, one known LangChain MCP beta warning",
+    "independent_review": "Parser ambiguity/mention issues corrected; final core review found no blockers; frozen input hashes independently matched.",
+    "validated_evidence_export": "633 JSON files; separate secret scan passed"
+  },
+  "preservation": "Two pre-existing untracked owner event files remain untouched and will not be staged.",
+  "publication": "Push only this explicit non-main branch after staged/history verification. PR 10 is closed unmerged. No replacement PR or merge will be performed. Exact pushed-head CI result remains on GitHub.",
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-30T08:27:36.188481+00:00"
+}

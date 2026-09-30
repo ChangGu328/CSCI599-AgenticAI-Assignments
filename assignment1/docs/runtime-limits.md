@@ -48,7 +48,8 @@ availability are external constraints; this change does not alter them.
 | Session identifier | 1-128 characters matching `[A-Za-z0-9][A-Za-z0-9._-]{0,127}` |
 | Final answer | Up to 12,000 characters; not an environment setting |
 | Tool arguments / result | Arguments up to 8,192 serialized bytes; result envelope text up to 65,536 bytes; accepted result up to 12,000 characters |
-| Automatic OpenAI retries | Zero; the model may choose another tool call within the shared budget |
+| Automatic OpenAI transport retries | Zero; the model may choose another tool call within the shared budget |
+| Explicit quotation correction | At most one synthesis correction for a recognized word-range request after successful Tavily; consumes the existing model/deadline budgets and cannot invoke tools |
 | Tool concurrency | Provider requests `parallel_tool_calls=False`; returned calls are executed serially |
 | File access | Only enumerated bundled note basenames from the read-only snapshot; no arbitrary path or write tool |
 
@@ -57,7 +58,12 @@ Restart clears session memory and admission counts. A new session ID starts a ne
 conversation while capacity remains; it does not recover old history. Session IDs
 are routing keys, not authentication. Same-session requests serialize. A response
 can fail with `tool_call_limit`, `model_call_limit`, `request_timeout`, `session_full`,
-`session_attempt_limit`, or capacity errors even without a Tavily-specific cap.
+`session_attempt_limit`, `answer_constraint_failed`, or capacity errors even without
+a Tavily-specific cap. The quotation guard checks explicit caller-provided word
+ranges and verbatim current-turn source text; unsupported phrasing remains best
+effort. Failure or lack of correction budget returns HTTP 502. See
+[ADR 0017](../planning/decisions/0017-bounded-quotation-correction.md) for the exact
+recognized grammar. This application-level correction is distinct from SDK retries.
 
 Schemas, allowed endpoints, credential-pattern checks, and weather provenance
 remain enforced. The gateway additionally bounds discovery inventory to 64 tools,

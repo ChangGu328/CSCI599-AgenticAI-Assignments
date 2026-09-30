@@ -45,7 +45,7 @@ from scripts.workflow import safe_payload
 
 ROOT = Path(__file__).resolve().parents[1]
 Mode = Literal["offline", "online"]
-Split = Literal["development", "heldout"]
+Split = Literal["development", "regression", "heldout"]
 OUTPUT_PATTERN = re.compile(r"planning/evidence/m4-behavior-[A-Za-z0-9_-]{1,79}-[0-9]{8}\.json")
 FREEZE_PATTERN = re.compile(r"planning/evidence/m4-runtime-freeze-[A-Za-z0-9_-]{1,79}\.json")
 TIMEOUTS: dict[Mode, float] = {"offline": 45.0, "online": 480.0}
@@ -143,7 +143,7 @@ def freeze_fingerprints(root: Path) -> dict[str, dict[str, str]]:
 
 def validate_freeze(root: Path, suite: Split) -> dict[str, str] | None:
     reference = load_freeze_reference(root, suite)
-    if suite == "development":
+    if suite in {"development", "regression"}:
         return None
     if reference is None or not FREEZE_PATTERN.fullmatch(reference):
         raise ValueError("The held-out runtime freeze reference is invalid.")
@@ -528,7 +528,7 @@ def main(
     modes = parser.add_mutually_exclusive_group(required=True)
     modes.add_argument("--offline", action="store_const", dest="mode", const="offline")
     modes.add_argument("--online", action="store_const", dest="mode", const="online")
-    parser.add_argument("--suite", choices=("development", "heldout"), required=True)
+    parser.add_argument("--suite", choices=("development", "regression", "heldout"), required=True)
     parser.add_argument(
         "--output",
         required=True,

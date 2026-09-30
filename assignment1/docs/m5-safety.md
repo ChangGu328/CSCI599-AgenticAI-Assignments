@@ -1,6 +1,6 @@
 # M5 Native Failure Handling and Safety
 
-Status: M5 local acceptance complete; GitHub delivery in progress. The eight targeted
+Status: historical M5 local acceptance complete for its recorded source. The eight targeted
 real-protocol fault tests, current-runtime development and fresh held-out behavior,
 and complete native TCP acceptance passed. Local regression passed 380 tests and
 143 subtests. Assignment-only reproduction also passed. See the
@@ -17,8 +17,14 @@ The [runtime-limit inventory](runtime-limits.md) lists all remaining call,
 conversation, time, and content constraints. Historical M5 results below verify
 their recorded source revision. The [correction report](../planning/evidence/tavily-policy-verification-20260930.json)
 records 385 passing offline tests, passing 4/4 live development cases, and 3/4 fresh
-held-out cases. The weather answer omitted the city name required by the grader;
-full renewed acceptance remains unresolved. This patch remains unmerged.
+held-out cases. The weather answer omitted the city name required by the grader. This historical
+failure is superseded by the [acceptance repair](../planning/evidence/answer-repair-verification-20260930.json):
+455 offline tests/143 subtests and final live development, exposed regression, and
+fresh held-out suites passed. The new quotation guard permits one correction within
+existing budgets, prevents correction tool execution, and excludes invalid drafts
+from checkpoints; [ADR 0017](../planning/decisions/0017-bounded-quotation-correction.md)
+defines its limited grammar. PR #10 is closed without merge; the fix remains on its
+branch. This renewal is ASGI/provider behavior evidence, not a new TCP or cloud run.
 
 ## Enforced weather boundaries
 

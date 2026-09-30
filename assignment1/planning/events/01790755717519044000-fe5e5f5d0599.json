@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/weather-context-diagnostic-conclusion-20260930.json",
+      "sha256": "2ad73bd5a69e10d74c21f32ace514b07d9f65ad3fa526737a946246895972a8d"
+    }
+  ],
+  "git_commit": "93905a6eb9e5619355db2741f843f1d8f9cbac18",
+  "id": "01790755717519044000-fe5e5f5d0599",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Structural diagnosis found current source quotation capability; retain strict criteria and disclose variability in final full acceptance.",
+  "timestamp_utc": "2026-09-30T08:08:37.519173+00:00"
+}

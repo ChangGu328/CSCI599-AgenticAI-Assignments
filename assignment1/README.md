@@ -186,14 +186,23 @@ deadline. Read [all runtime limits](docs/runtime-limits.md) before configuring a
 longer research task. [ADR 0015](planning/decisions/0015-tavily-shared-call-budget.md)
 supersedes the historical one-search policy without rewriting earlier evidence.
 
-Post-change verification: 385 offline tests and 143 subtests passed. Renewed live
-development passed 4/4; a new held-out run passed 3/4, with a weather answer omitting
-the requested city name required by the unchanged grader. Full renewed held-out
-acceptance remains unresolved; see the
-[verification report](planning/evidence/tavily-policy-verification-20260930.json).
-The correction remains on its feature branch pending review; old M5 results do
-not verify the changed source. Restart an existing local service yourself to load
-the edited code.
+Current repair verification: 455 offline tests and 143 subtests passed, with lint,
+formatting and typing passing. Final live development, the exposed Oslo regression,
+and the independently authored fresh held-out suite each passed 4/4. The fresh
+suite was authored after the recorded runtime/evaluator freeze and passed its first
+execution. Earlier failed and diagnostic runs remain unchanged in the
+[verification report](planning/evidence/answer-repair-verification-20260930.json).
+These small cases do not guarantee every future response.
+
+[ADR 0016](planning/decisions/0016-weather-answer-context.md) establishes grounded
+weather answer context. [ADR 0017](planning/decisions/0017-bounded-quotation-correction.md)
+adds conservative explicit quotation validation and at most one synthesis correction
+within the existing model/deadline budgets. Unsupported wording remains best effort;
+an unsuccessful or unavailable correction returns `answer_constraint_failed` (502).
+PR #10 was closed without merging at the owner's request. Repairs remain on
+`fix/a1-weather-answer-context`; no replacement PR was opened. Historical M5 results
+verify their recorded source only. Restart an existing local service yourself to
+load this code.
 
 The third server supplies structured geocoding and forecast data. Its dependent
 place-to-coordinate-to-forecast flow complements static file content and broad web
@@ -229,6 +238,7 @@ flowchart LR
     subgraph PROCESS[One native Python process]
         API <--> GRAPH[LangGraph bounded model and tool loop]
         GRAPH <--> MEMORY[Native InMemorySaver]
+        GRAPH --> CONTRACT[Explicit quotation check and bounded correction]
         API --> LOG[Private bounded metadata logs]
         GRAPH <--> GATEWAY[Public-place and schema validation; MCPAdapter]
     end
@@ -254,14 +264,21 @@ flowchart TD
     RESTORE --> MODEL[Model call within turn deadline and count limit]
     MODEL --> CHOICE{Tool calls returned?}
     CHOICE -->|No| FINAL[Validate final answer]
-    CHOICE -->|Yes| GUARD[Validate names IDs limits schemas and current-turn weather dependency]
+    CHOICE -->|Yes| REPAIRTOOL{Correction in progress?}
+    REPAIRTOOL -->|Yes| ERROR
+    REPAIRTOOL -->|No| GUARD[Validate names IDs limits schemas and current-turn weather dependency]
     GUARD --> CALL[Real MCP tools/call]
     CALL --> RESULT[Bounded result or controlled tool error]
     RESULT --> MORE{Model call budget remains?}
     MORE -->|Yes| MODEL
     MORE -->|No| ERROR[Controlled HTTP error and safe metadata]
     GUARD -->|Invalid| ERROR
-    FINAL --> SAVE[Commit whole successful turn to native checkpoint]
+    FINAL --> QUOTE{Quotation contract absent or satisfied?}
+    QUOTE -->|Yes| SAVE[Commit whole successful turn to native checkpoint]
+    QUOTE -->|No| REPAIR{One correction available within budget?}
+    REPAIR -->|Yes| CONTEXT[Transient draft and trusted correction instruction]
+    CONTEXT --> MODEL
+    REPAIR -->|No| ERROR
     SAVE --> RESPONSE[Return response and safe metadata]
 ```
 
@@ -479,6 +496,15 @@ calls per capability across these runs. The corrective native attempt had a sepa
 recorded rationale and fresh report; no verifier automatically retries paid calls.
 These are observed counts, not a currency invoice. No Docker or GCP work occurred.
 
+The post-PR-10 acceptance repair retained nine additional bounded runs, including
++three failed development attempts and two diagnostic-only search executions.
++Together they used 51 model calls, 53,808 input tokens, and
++1,687 output tokens; tool counts and every run are recorded in the
++[repair report](planning/evidence/answer-repair-verification-20260930.json).
++These are additional observed counts, not a currency invoice. Application-level
++quotation correction may consume one extra call inside the existing budget; SDK
++transport retries and verifier automatic retries remain zero.
++
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured
 costs from estimates and free-credit assumptions. Limit online evaluations and

@@ -1,0 +1,373 @@
+{
+  "cases": [
+    {
+      "category": "no_tool",
+      "grade": {
+        "answer_chars": 2,
+        "answer_sha256": "73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049",
+        "case_id": "dev-arithmetic-weather-word",
+        "category": "no_tool",
+        "criteria": {
+          "all_tools_succeeded": true,
+          "bounded_model_calls": true,
+          "correct_arithmetic": true,
+          "expected_tool_path": true,
+          "nonempty_answer": true
+        },
+        "input_tokens": null,
+        "model_calls": 1,
+        "output_tokens": null,
+        "passed": true,
+        "tool_calls": 0,
+        "tool_model_rounds": [],
+        "tool_names": []
+      },
+      "http_contract_passed": true,
+      "id": "dev-arithmetic-weather-word",
+      "status": "passed",
+      "status_code": 200,
+      "usage": {
+        "input_tokens": 801,
+        "model_calls": 1,
+        "output_tokens": 5
+      }
+    },
+    {
+      "category": "filesystem",
+      "grade": {
+        "answer_chars": 101,
+        "answer_sha256": "8e5480d29b689029e482344e06b1750caf25bdbfa518a46d49a9c2a1d1e53b5a",
+        "case_id": "dev-bundled-http-note",
+        "category": "filesystem",
+        "criteria": {
+          "all_tools_succeeded": true,
+          "bounded_model_calls": true,
+          "expected_tool_path": true,
+          "nonempty_answer": true,
+          "note_citation": true,
+          "quote_grounded_in_note": true,
+          "requested_note_read": true
+        },
+        "input_tokens": null,
+        "model_calls": 2,
+        "output_tokens": null,
+        "passed": true,
+        "tool_calls": 1,
+        "tool_model_rounds": [
+          1
+        ],
+        "tool_names": [
+          "filesystem_read_text_file"
+        ]
+      },
+      "http_contract_passed": true,
+      "id": "dev-bundled-http-note",
+      "status": "passed",
+      "status_code": 200,
+      "usage": {
+        "input_tokens": 1786,
+        "model_calls": 2,
+        "output_tokens": 48
+      }
+    },
+    {
+      "category": "search",
+      "grade": {
+        "answer_chars": 209,
+        "answer_sha256": "ed4ee9c5f987182e72e052b80a740465a8eb00df368f02c93153668253d6a515",
+        "case_id": "dev-official-fastapi-docs",
+        "category": "search",
+        "criteria": {
+          "all_tools_succeeded": true,
+          "answer_grounded_in_source": true,
+          "bounded_model_calls": true,
+          "citations_are_returned_urls": true,
+          "expected_tool_path": true,
+          "nonempty_answer": true,
+          "official_topic_source": true
+        },
+        "input_tokens": null,
+        "model_calls": 2,
+        "output_tokens": null,
+        "passed": true,
+        "search_diagnostics": {
+          "eligible_quote_count": 1,
+          "exact_matched_count": 1,
+          "extracted_citation_count": 1,
+          "official_cited_count": 1,
+          "official_result_count": 3,
+          "quote_count": 1,
+          "quote_match_any_official_count": 1,
+          "quotes_too_long_count": 0,
+          "quotes_too_short_count": 0,
+          "returned_result_count": 3,
+          "topic_matching_official_count": 1,
+          "unmatched_fragment_only": false,
+          "unmatched_trailing_slash_only": false
+        },
+        "tool_calls": 1,
+        "tool_model_rounds": [
+          1
+        ],
+        "tool_names": [
+          "tavily_search"
+        ]
+      },
+      "http_contract_passed": true,
+      "id": "dev-official-fastapi-docs",
+      "status": "passed",
+      "status_code": 200,
+      "usage": {
+        "input_tokens": 2720,
+        "model_calls": 2,
+        "output_tokens": 94
+      }
+    },
+    {
+      "category": "weather",
+      "grade": {
+        "answer_chars": 134,
+        "answer_sha256": "a289b9a76c89e269b9e458f99aa4c7d43f3757c6df29ed64ab8873f093ae6baf",
+        "case_id": "dev-lisbon-dated-weather",
+        "category": "weather",
+        "criteria": {
+          "all_tools_succeeded": true,
+          "bounded_model_calls": true,
+          "celsius_units": true,
+          "coordinates_from_prior_result": true,
+          "date_matches_forecast": true,
+          "dated_temperature_pair": true,
+          "expected_location_candidate": true,
+          "expected_public_location": true,
+          "expected_tool_path": true,
+          "later_model_round": true,
+          "location_named_in_answer": true,
+          "nonempty_answer": true,
+          "weather_attribution": true
+        },
+        "input_tokens": null,
+        "model_calls": 3,
+        "output_tokens": null,
+        "passed": true,
+        "tool_calls": 2,
+        "tool_model_rounds": [
+          1,
+          2
+        ],
+        "tool_names": [
+          "weather_geocode_location",
+          "weather_get_forecast"
+        ]
+      },
+      "http_contract_passed": true,
+      "id": "dev-lisbon-dated-weather",
+      "status": "passed",
+      "status_code": 200,
+      "usage": {
+        "input_tokens": 3058,
+        "model_calls": 3,
+        "output_tokens": 129
+      }
+    }
+  ],
+  "chat_request_limit": 4,
+  "chat_requests_started": 4,
+  "checks": [
+    {
+      "details": {},
+      "name": "four_case_suite_contract",
+      "status": "passed"
+    },
+    {
+      "details": {},
+      "name": "all_three_servers_and_four_tools_available",
+      "status": "passed"
+    },
+    {
+      "details": {},
+      "name": "mcp_descendant_cleanup",
+      "status": "passed"
+    },
+    {
+      "details": {},
+      "name": "application_and_clients_closed",
+      "status": "passed"
+    },
+    {
+      "details": {},
+      "name": "all_behavior_cases_passed",
+      "status": "passed"
+    }
+  ],
+  "cleanup_verified": true,
+  "evaluation_inputs": {
+    "data_sha256": {
+      "data/notes/http-validation.md": "dd7163689fca82f5dc1a19878c6f3b29161a6446dcd33fef6c61201d1ec9b9e1",
+      "data/notes/mcp-tool-contracts.md": "09412f2aec8cd22de6510f42ba45be9f4e9af3d1784c029b0a8f96d71ea055df",
+      "data/notes/session-memory.md": "2e4047fc26f6bb9b76b08d0c969f7de566a8b16a6ea3ef28a512f2651b563efd"
+    },
+    "dependency_sha256": {
+      ".node-version": "73fb1b615e2043a933be1c0895cde4358036acc28d785692509b822aa53c761f",
+      ".python-version": "861b3dd8083d28f336ef70f6755bc399538ddad627b1d095820ca34cb953cf14",
+      "package-lock.json": "e9c2297c9802dc9e853cb974042849a7839c7b19b21ed23fb73d9f92d429c346",
+      "package.json": "085ab0bc3a87ea355140362755ccfd3d76ba08b225dea8f8e639ee93d06295b0",
+      "pyproject.toml": "d66621437334fe02f6513637429c65acbf9ba187b3a755a1441ac876d0b13e03",
+      "uv.lock": "d064fb213b12dd4d11c3c3a5a49d2c9b284d59eeb00b3be8a6024dc76775931f"
+    },
+    "evaluator_sha256": {
+      "scripts/behavior.py": "825f1c556f3c258f6c7e5fe3c25c57deb6f44040329213b7110349b17463b9ef",
+      "scripts/compatibility.py": "efe90f0356b74ae8587a3b0c6c73753fb72b60a16c58818b239edc0cf06a0dec",
+      "scripts/verify_m2.py": "eb26c85d208c4599dffa0dbbade28eb2e5b4466691b4ed242cf3e4a2ed1ad610",
+      "scripts/verify_m3.py": "dbfd8cdaca34a8cc3d18ad2812a19614be0887e3c2112a31dfe99f9247251159",
+      "scripts/verify_m4.py": "98a2b747068a800fd885a0a230ee5e2b7ea813ee2b63393e0490d392d6abcddf",
+      "scripts/workflow.py": "d770c5d0ffae2e182a25b42d580da5f2441f2ee369deb9a014d8a24a390ba92d"
+    },
+    "source_sha256": {
+      "app/__init__.py": "749a610eac8710796a7fd0c07d84f0b7267930b5b3c9b5b36da94fb1d32b1cf8",
+      "app/agent.py": "e001958a4b818351108c64f19d53fd47f5604db9e63ef99c2c7512208d6a4bdb",
+      "app/answer_contracts.py": "0db04afac1ded0d6ce8940c9ac797eed1aa5b11a9de1908ae32843d21e9ec7b7",
+      "app/api.py": "344ab3d2cff94ac7e860bba82877576f379f42af1ac4be4d991fa52b07f931da",
+      "app/errors.py": "0660b8471f731eeb812cd1d26a690ec11ef89346137035990fe664e88fe7f285",
+      "app/mcp_gateway.py": "f3f5b254fcc13bbd0561c1d8b32d8432e0e7b123e4fb1447c108518998096e1f",
+      "app/provider.py": "fefd38851bb4c6d063b00b9b537be541fcb7dd9d19689412bbe1336377e64b11",
+      "app/run_metrics.py": "ead7e258fde95524e7372889e0bc43306c6fac70e6cbf295cdca459e8b543077",
+      "app/settings.py": "d057c3e74e28db1224f9324f3b67b33957bf827fdbb4e1e389fe454595064373",
+      "app/telemetry.py": "b65c945be7970e8848cc647cb5c3a87014e456f6a563b14b025552fc290f6fdc",
+      "main.py": "f4125617e06d9cada907300a6176018c6f482c136445374c7a5ea5b441925add"
+    }
+  },
+  "freeze": null,
+  "identities": {
+    "dependency_sha256": {
+      "package-lock.json": "e9c2297c9802dc9e853cb974042849a7839c7b19b21ed23fb73d9f92d429c346",
+      "pyproject.toml": "d66621437334fe02f6513637429c65acbf9ba187b3a755a1441ac876d0b13e03",
+      "uv.lock": "d064fb213b12dd4d11c3c3a5a49d2c9b284d59eeb00b3be8a6024dc76775931f"
+    },
+    "entry_point": "main.py",
+    "source_sha256": {
+      "app/__init__.py": "749a610eac8710796a7fd0c07d84f0b7267930b5b3c9b5b36da94fb1d32b1cf8",
+      "app/agent.py": "e001958a4b818351108c64f19d53fd47f5604db9e63ef99c2c7512208d6a4bdb",
+      "app/answer_contracts.py": "0db04afac1ded0d6ce8940c9ac797eed1aa5b11a9de1908ae32843d21e9ec7b7",
+      "app/api.py": "344ab3d2cff94ac7e860bba82877576f379f42af1ac4be4d991fa52b07f931da",
+      "app/errors.py": "0660b8471f731eeb812cd1d26a690ec11ef89346137035990fe664e88fe7f285",
+      "app/mcp_gateway.py": "f3f5b254fcc13bbd0561c1d8b32d8432e0e7b123e4fb1447c108518998096e1f",
+      "app/provider.py": "fefd38851bb4c6d063b00b9b537be541fcb7dd9d19689412bbe1336377e64b11",
+      "app/run_metrics.py": "ead7e258fde95524e7372889e0bc43306c6fac70e6cbf295cdca459e8b543077",
+      "app/settings.py": "d057c3e74e28db1224f9324f3b67b33957bf827fdbb4e1e389fe454595064373",
+      "app/telemetry.py": "b65c945be7970e8848cc647cb5c3a87014e456f6a563b14b025552fc290f6fdc",
+      "data/notes/http-validation.md": "dd7163689fca82f5dc1a19878c6f3b29161a6446dcd33fef6c61201d1ec9b9e1",
+      "data/notes/mcp-tool-contracts.md": "09412f2aec8cd22de6510f42ba45be9f4e9af3d1784c029b0a8f96d71ea055df",
+      "data/notes/session-memory.md": "2e4047fc26f6bb9b76b08d0c969f7de566a8b16a6ea3ef28a512f2651b563efd",
+      "main.py": "f4125617e06d9cada907300a6176018c6f482c136445374c7a5ea5b441925add",
+      "scripts/behavior.py": "825f1c556f3c258f6c7e5fe3c25c57deb6f44040329213b7110349b17463b9ef",
+      "scripts/compatibility.py": "efe90f0356b74ae8587a3b0c6c73753fb72b60a16c58818b239edc0cf06a0dec",
+      "scripts/verify_m2.py": "eb26c85d208c4599dffa0dbbade28eb2e5b4466691b4ed242cf3e4a2ed1ad610",
+      "scripts/verify_m3.py": "dbfd8cdaca34a8cc3d18ad2812a19614be0887e3c2112a31dfe99f9247251159",
+      "scripts/verify_m4.py": "98a2b747068a800fd885a0a230ee5e2b7ea813ee2b63393e0490d392d6abcddf",
+      "scripts/workflow.py": "d770c5d0ffae2e182a25b42d580da5f2441f2ee369deb9a014d8a24a390ba92d"
+    },
+    "suite_sha256": {
+      "evaluation/development.json": "4dce9e30d520b53488879d57e55f9861ca2ac44f1318757b0f0f38173c061625"
+    },
+    "transport": "In-process ASGI HTTP through the production FastAPI application and lifespan; real OpenAI model, Filesystem/Open-Meteo stdio, and Tavily Streamable HTTP. The M4 runner does not exercise a TCP listener or main.py launcher.",
+    "versions": {
+      "@modelcontextprotocol/sdk": "1.30.1",
+      "@modelcontextprotocol/server-filesystem": "2026.8.31",
+      "fastapi": "0.141.1",
+      "fastmcp": "4.0.9",
+      "httpx": "0.28.1",
+      "httpx2": "2.13.1",
+      "jsonschema": "4.26.0",
+      "langchain": "1.4.2",
+      "langchain-core": "1.6.5",
+      "langchain-openai": "1.6.6",
+      "langgraph": "1.2.12",
+      "langgraph-checkpoint": "4.2.0",
+      "mcp": "2.2.0",
+      "node": "v24.21.0",
+      "open-meteo-mcp-server": "2.5.0",
+      "openai": "3.19.2",
+      "psutil": "7.2.2",
+      "pydantic": "2.13.5",
+      "python": "3.13.15",
+      "uvicorn": "0.53.0"
+    }
+  },
+  "input_tokens": 8365,
+  "limitations": [
+    "Four natural prompts establish the specified cases, not general reliability.",
+    "Offline validates contracts only, with no provider calls or MCP connections.",
+    "Raw prompts, answers, tool arguments/results and hidden reasoning are not persisted.",
+    "Usage for incomplete provider calls may be unknown; the runner never retries.",
+    "In-process ASGI verification is not container, cloud or socket-launcher evidence."
+  ],
+  "mcp_inventory": [
+    {
+      "discovered_count": 14,
+      "server": "filesystem",
+      "tools": [
+        {
+          "input_schema_sha256": "d035cd0c9ce05f046ecb5eefa5c6c6c355c96b198cd00824c3a9e0dd91aa89b8",
+          "name": "filesystem_read_text_file",
+          "safe_schema_sha256": "2aefc4d70f29c57d3c04a9bdadaf1894ca6baf513cd6e0e57304fd7a95201d70",
+          "upstream_name": "read_text_file"
+        }
+      ],
+      "transport": "stdio"
+    },
+    {
+      "discovered_count": 17,
+      "server": "open_meteo",
+      "tools": [
+        {
+          "input_schema_sha256": "565936c875392471c1c5bed71cfa54f289d76387da7a5ecd37fead8c89853c5f",
+          "name": "weather_geocode_location",
+          "safe_schema_sha256": "c3c5e5f6b5b76aa5ddaa36beb9d15d9aa682a76002b853292f5e33bcd467071f",
+          "upstream_name": "geocoding"
+        },
+        {
+          "input_schema_sha256": "cb796827372f5f5dda3de2600f1d07deebff810a07b97052a48bde553b760116",
+          "name": "weather_get_forecast",
+          "safe_schema_sha256": "7edcb958924189ff9e554da459ba4f2449ed19735e1688764011c9c9a39019eb",
+          "upstream_name": "weather_forecast"
+        }
+      ],
+      "transport": "stdio"
+    },
+    {
+      "discovered_count": 5,
+      "server": "tavily",
+      "tools": [
+        {
+          "input_schema_sha256": "f4899749e9e4c602b7420aceefdca5f6d6facf172158d34164ececa6aca1fe50",
+          "name": "tavily_search",
+          "safe_schema_sha256": "98e3d243ce8d36eb148f464e0fc7d35386b7040e5d0dcbc8847e8df396cccf32",
+          "upstream_name": "tavily_search"
+        }
+      ],
+      "transport": "streamable_http"
+    }
+  ],
+  "milestone": "M4",
+  "mode": "online",
+  "model_call_limit_per_chat": 4,
+  "output_token_limit_per_model_call": 512,
+  "output_tokens": 276,
+  "request_timeout_seconds": 90,
+  "runtime_model": "gpt-5.6-sol",
+  "schema_version": 1,
+  "status": "passed",
+  "suite": "development",
+  "suite_tool_call_limit_per_name": 1,
+  "suite_tool_calls_started": {
+    "filesystem_read_text_file": 1,
+    "tavily_search": 1,
+    "weather_geocode_location": 1,
+    "weather_get_forecast": 1
+  },
+  "supervisor_cleanup_verified": true,
+  "supervisor_timeout_seconds": 480.0,
+  "timestamp_utc": "2026-09-30T08:18:02.660001+00:00",
+  "tool_call_limit_per_chat": 3,
+  "total_model_calls": 8
+}

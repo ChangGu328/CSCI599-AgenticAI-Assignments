@@ -1,0 +1,212 @@
+{
+  "branch": "fix/a1-weather-answer-context",
+  "causes": [
+    "Original Oslo final answer omitted the city label while correct-city coordinate provenance passed; production weather answer guidance was underspecified.",
+    "Subsequent search development failures exposed variable quotation compliance. A structural diagnostic reproduced an actual three-word quote without internal newlines and with usable source passages. Earlier raw answers remain unavailable."
+  ],
+  "changes": [
+    "Generic grounded weather answer instructions, separate location candidate/name diagnostics without threshold changes.",
+    "Conservative explicit current-query quotation bounds and exact returned-content check, with one correction inside existing budgets and no tool transport during correction.",
+    "Exposed cases archived byte-for-byte and replayed as regression; fresh independent held-out cases authored after an accepted development freeze."
+  ],
+  "delivery": "Local fix remains on its non-main branch. Push and exact-head CI are performed after local integrity and secret checks; no merge or main push is authorized by this closure task.",
+  "dependency_revision": "93905a6eb9e5619355db2741f843f1d8f9cbac18",
+  "limits": [
+    "Small suites are not a reliability benchmark or full-score guarantee. All unsuccessful attempts are retained.",
+    "Quotation recognition supports a conservative documented grammar; other phrasing remains best effort. Guard checks length and verbatim grounding, not semantic relevance or all citations.",
+    "The three final live search cases may or may not require correction; deterministic tests establish the correction paths.",
+    "M4 uses in-process ASGI and genuine providers, not a fresh native TCP/container/cloud acceptance. Existing M5 evidence remains tied to its recorded hashes.",
+    "The owner interactive service was not started, restarted or stopped. M5C, GCP and final owner-written submission remain separate work."
+  ],
+  "live_runs": [
+    {
+      "cases_passed": 4,
+      "cases_started": 4,
+      "diagnostic_only": false,
+      "input_tokens": 7985,
+      "model_calls": 8,
+      "output_tokens": 268,
+      "path": "planning/evidence/m4-behavior-weather-context-regression-20260930.json",
+      "sha256": "d5f3df336d23e5f35006b2d42c2fbebd4453e324868dde76710fb926a87c11aa",
+      "status": "passed",
+      "tools": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1,
+        "weather_geocode_location": 1,
+        "weather_get_forecast": 1
+      }
+    },
+    {
+      "cases_passed": 2,
+      "cases_started": 3,
+      "diagnostic_only": false,
+      "input_tokens": 5172,
+      "model_calls": 5,
+      "output_tokens": 137,
+      "path": "planning/evidence/m4-behavior-weather-context-development-20260930.json",
+      "sha256": "7c18b476f83408c9f9608623e78039a7891088d6cec8c702ff85d668845e6948",
+      "status": "failed",
+      "tools": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1,
+        "weather_geocode_location": 0,
+        "weather_get_forecast": 0
+      }
+    },
+    {
+      "cases_passed": 2,
+      "cases_started": 3,
+      "diagnostic_only": false,
+      "input_tokens": 5307,
+      "model_calls": 5,
+      "output_tokens": 133,
+      "path": "planning/evidence/m4-behavior-weather-context-development-followup-20260930.json",
+      "sha256": "7865eb174f30d404ebe618e3152239cc71ee0a361a0fb1d1a7cfe4374815b5ce",
+      "status": "failed",
+      "tools": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1,
+        "weather_geocode_location": 0,
+        "weather_get_forecast": 0
+      }
+    },
+    {
+      "cases_passed": 1,
+      "cases_started": 1,
+      "diagnostic_only": true,
+      "input_tokens": 2720,
+      "model_calls": 2,
+      "output_tokens": 94,
+      "path": "planning/evidence/weather-context-search-structural-diagnostic-20260930.json",
+      "sha256": "6db3f0f51b69003d3f5d6e07d2c209251f1f4ad435b6d9ed946e15ceae93258c",
+      "status": "failed",
+      "tools": {
+        "filesystem_read_text_file": 0,
+        "tavily_search": 1,
+        "weather_geocode_location": 0,
+        "weather_get_forecast": 0
+      }
+    },
+    {
+      "cases_passed": 2,
+      "cases_started": 3,
+      "diagnostic_only": false,
+      "input_tokens": 5307,
+      "model_calls": 5,
+      "output_tokens": 149,
+      "path": "planning/evidence/m4-behavior-weather-context-development-final-20260930.json",
+      "sha256": "fcb8cb1296fbc172263bb074dc02a2d2bd819ba414fb0e1f9ed57b9b473a73f8",
+      "status": "failed",
+      "tools": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1,
+        "weather_geocode_location": 0,
+        "weather_get_forecast": 0
+      }
+    },
+    {
+      "cases_passed": 0,
+      "cases_started": 1,
+      "diagnostic_only": true,
+      "input_tokens": 2720,
+      "model_calls": 2,
+      "output_tokens": 96,
+      "path": "planning/evidence/weather-context-search-structural-diagnostic-followup-20260930.json",
+      "sha256": "53143c67c08c089ce75c187134e1cf0e65ed4fba2f7f4eb8cf3fb484ae3f6f71",
+      "status": "failed",
+      "tools": {
+        "filesystem_read_text_file": 0,
+        "tavily_search": 1,
+        "weather_geocode_location": 0,
+        "weather_get_forecast": 0
+      }
+    },
+    {
+      "cases_passed": 4,
+      "cases_started": 4,
+      "diagnostic_only": false,
+      "input_tokens": 8365,
+      "model_calls": 8,
+      "output_tokens": 276,
+      "path": "planning/evidence/m4-behavior-answer-repair-development-20260930.json",
+      "sha256": "96683ddc7841d7b6fb89b6c9510337b1dfc69af1a614fe951c38a63e7d4c11f6",
+      "status": "passed",
+      "tools": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1,
+        "weather_geocode_location": 1,
+        "weather_get_forecast": 1
+      }
+    },
+    {
+      "cases_passed": 4,
+      "cases_started": 4,
+      "diagnostic_only": false,
+      "input_tokens": 8132,
+      "model_calls": 8,
+      "output_tokens": 266,
+      "path": "planning/evidence/m4-behavior-answer-repair-regression-20260930.json",
+      "sha256": "50bd41a5ea9554a3171e3838b73519164bd3ea5d41420ee10f1902fb9f57ab38",
+      "status": "passed",
+      "tools": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1,
+        "weather_geocode_location": 1,
+        "weather_get_forecast": 1
+      }
+    },
+    {
+      "cases_passed": 4,
+      "cases_started": 4,
+      "diagnostic_only": false,
+      "input_tokens": 8100,
+      "model_calls": 8,
+      "output_tokens": 268,
+      "path": "planning/evidence/m4-behavior-answer-repair-heldout-20260930.json",
+      "sha256": "c1505f82be757b35bbf6050fa2864967cd6aebe76f7e51437f60dc3c481a000d",
+      "status": "passed",
+      "tools": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1,
+        "weather_geocode_location": 1,
+        "weather_get_forecast": 1
+      }
+    }
+  ],
+  "local_checks": {
+    "independent_core_review": "No blockers; reviewer independently recomputed all frozen hashes.",
+    "known_warning": "LangChain MCP beta warning",
+    "mypy": "passed",
+    "mypy_sources": 18,
+    "pytest_passed": 455,
+    "pytest_subtests_passed": 143,
+    "ruff_check": "passed",
+    "ruff_format_files": 95
+  },
+  "pr": {
+    "closed_at": "2026-09-30T07:52:38Z",
+    "merged_at": null,
+    "number": 10,
+    "replacement_pr_created": false,
+    "state": "CLOSED",
+    "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/10"
+  },
+  "preserved_offline_failures": [
+    "Regression CLI fixture initially omitted required planning/evidence parent; fixture corrected.",
+    "Independent contract tests initially found ambiguous second word range; parser narrowed and negative controls expanded."
+  ],
+  "schema_version": 1,
+  "status": "local_acceptance_passed",
+  "timestamp_utc": "2026-09-30T08:25:31.460006+00:00",
+  "total_observed_usage": {
+    "input_tokens": 53808,
+    "model_calls": 51,
+    "output_tokens": 1687,
+    "tools": {
+      "filesystem_read_text_file": 7,
+      "tavily_search": 9,
+      "weather_geocode_location": 4,
+      "weather_get_forecast": 4
+    }
+  }
+}

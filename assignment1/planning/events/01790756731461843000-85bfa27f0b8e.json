@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/answer-repair-verification-20260930.json",
+      "sha256": "7ab34f03ea5654f15a142ff56c065a9aabd27001ebed179c135d3bf9a44bc3bc"
+    },
+    {
+      "path": "planning/evidence/quotation-repair-decision-20260930.json",
+      "sha256": "6de40625db8bdb6beb1664216676d0451525ccacf79e98f0caf1d56857422f9b"
+    }
+  ],
+  "git_commit": "93905a6eb9e5619355db2741f843f1d8f9cbac18",
+  "id": "01790756731461843000-85bfa27f0b8e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Complete acceptance repair documentation and preserve all failed, diagnostic, regression and fresh held-out results; PR 10 closed unmerged.",
+  "timestamp_utc": "2026-09-30T08:25:31.461859+00:00"
+}

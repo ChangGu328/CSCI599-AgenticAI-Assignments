@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-30T07:56:40.785348+00:00",
+  "decision": "Add an explicitly labeled regression split to the existing bounded M4 runner. Replay exposed questions unchanged without claiming they are unseen. Held-out still requires a valid frozen runtime and accepted development report.",
+  "archive": "evaluation/history/m4-heldout-tavily-20260930.json",
+  "scope": "No new provider budget, retry, routing, or weaker grading."
+}

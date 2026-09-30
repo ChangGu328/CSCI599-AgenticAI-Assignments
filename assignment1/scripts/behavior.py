@@ -160,7 +160,7 @@ def _terms(value: object) -> list[str]:
 
 
 def _suite_document(root: Path, name: str) -> dict[str, Any]:
-    if name not in {"development", "heldout"}:
+    if name not in {"development", "regression", "heldout"}:
         raise ValueError("The evaluation split is not supported.")
     path = root / "evaluation" / f"{name}.json"
     if (
@@ -362,6 +362,8 @@ def _search_assessment(
         ),
         "quote_count": len(all_quotes),
         "eligible_quote_count": len(quotes),
+        "quotes_too_short_count": sum(len(quote.split()) < 6 for quote in all_quotes),
+        "quotes_too_long_count": sum(len(quote.split()) > 25 for quote in all_quotes),
         "quote_match_any_official_count": sum(
             any(
                 quote in " ".join(str(item.get("content", "")).split())
@@ -433,6 +435,8 @@ def _weather_criteria(case: Case, answer: str, calls: list[ToolCall]) -> dict[st
     criteria = dict.fromkeys(
         [
             "expected_public_location",
+            "expected_location_candidate",
+            "location_named_in_answer",
             "coordinates_from_prior_result",
             "later_model_round",
             "date_matches_forecast",
@@ -455,7 +459,11 @@ def _weather_criteria(case: Case, answer: str, calls: list[ToolCall]) -> dict[st
         and str(item.get("name", "")).casefold() == city.casefold()
         and item.get("country_code") == case.expectation["country_code"]
     ]
-    criteria["expected_public_location"] = bool(candidates) and city.casefold() in answer.casefold()
+    criteria["expected_location_candidate"] = bool(candidates)
+    criteria["location_named_in_answer"] = city.casefold() in answer.casefold()
+    criteria["expected_public_location"] = (
+        criteria["expected_location_candidate"] and criteria["location_named_in_answer"]
+    )
     criteria["coordinates_from_prior_result"] = geocode.outcome.success and any(
         all(
             _number(item.get(key))

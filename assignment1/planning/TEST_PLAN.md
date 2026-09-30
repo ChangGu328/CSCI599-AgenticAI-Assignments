@@ -190,8 +190,14 @@ Post-M5 Tavily regression covers sequential 2/3/6 searches, a two-search batch,
 same-session follow-up, HTTP metrics/history, failed-search follow-up, and shared
 budget exhaustion. See [the correction report](evidence/tavily-policy-verification-20260930.json).
 The final offline suite passed 385 tests/143 subtests. Renewed live development
-passed 4/4; fresh held-out acceptance passed 3/4 and remains unresolved because the
-weather final answer omitted its city name. The failure is preserved unchanged.
+passed 4/4; that fresh held-out run passed 3/4 because the weather final answer
+omitted its city name. That failed report remains unchanged. The subsequent
+[acceptance repair](evidence/answer-repair-verification-20260930.json) passes 455
+tests/143 subtests, final development 4/4, exposed regression 4/4, and newly frozen
+independent held-out acceptance 4/4. The regression split never establishes unseen
+acceptance. Negative controls cover location-label diagnostics and explicit quote
+constraints, one correction within budgets, no correction transport, source
+provenance, and checkpoint hygiene. PR #10 is closed without merge.
 
 Replacement M3 report status:
 

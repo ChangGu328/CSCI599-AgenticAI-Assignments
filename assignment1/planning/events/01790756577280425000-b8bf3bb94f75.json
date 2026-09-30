@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/answer-repair-heldout-authoring-20260930.json",
+      "sha256": "eff29ef1a0f0d97d62c87efc466441c9fa84226b0866ca650468000b6a32c5c1"
+    },
+    {
+      "path": "planning/evidence/m4-runtime-freeze-answer-repair-20260930.json",
+      "sha256": "e4fa114bbb7816b954b6499eb96ae185fdc8270ba18893f5efc5a6e9880700ef"
+    }
+  ],
+  "git_commit": "93905a6eb9e5619355db2741f843f1d8f9cbac18",
+  "id": "01790756577280425000-b8bf3bb94f75",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Install independently authored fresh four-case acceptance after the verified freeze; archived exposed cases remain regression-only.",
+  "timestamp_utc": "2026-09-30T08:22:57.280441+00:00"
+}

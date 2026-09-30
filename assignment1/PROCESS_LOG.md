@@ -469,3 +469,42 @@ were closed; the owner's interactive service was not managed. No cloud or
 container work occurred. The [verification report](planning/evidence/tavily-policy-verification-20260930.json)
 and [scanner review](planning/evidence/tavily-scanner-review-20260930.json) retain
 outcomes and limits; no hidden reasoning, credentials, or raw conversations were saved.
+
+
+## Acceptance Repair and PR Closure
+
+The owner asked Codex to diagnose the unresolved acceptance, fix it, and close the
+current PR. A new `fix/a1-weather-answer-context` branch starts from the unmerged
+Tavily correction dependency. PR #10 was closed without merge; no replacement PR
+or main push was performed. The material prompt and decisions are preserved.
+
+The original Oslo report established correct-city coordinate provenance but a
+missing city name in final text. Generic weather instructions now preserve the
+resolved place and returned date, labeled values, units, and attribution. Separate
+diagnostic booleans clarify city selection versus answer labeling without changing
+the pass threshold. The exposed suite was archived and classified as regression.
+
+During renewal, three full development attempts failed search quotation grounding.
+Two search-only structural diagnostics were preserved: one passed with a 22-word
+quotation, and the second reproduced a three-word quotation without an internal
+newline despite available longer source passages. Earlier raw answers were not
+retained and their exact formatting remains unknown. Prompt guidance alone did
+not resolve the repeated failure. A conservative positive explicit word-range
+contract now checks caller-provided bounds and verbatim current-turn search text.
+It permits one synthesis correction within unchanged model and deadline budgets;
+correction cannot invoke tools or persist an invalid draft/feedback into history.
+Unsupported wording remains best effort, and failed correction reports a safe 502.
+
+An independent reviewer found request-grammar false positives and a test author
+found ambiguous multiple ranges; both were fixed with negative controls. Final
+offline verification passed 455 tests/143 subtests, lint, format and typing.
+Final live development and exposed regression each passed 4/4. After a new freeze,
+an independent author prepared fresh arithmetic, health-check note, Kubernetes,
+and Helsinki cases without runtime inspection or provider pretesting; their first
+live execution passed 4/4. Failed attempts and scanner false-positive decisions
+remain immutable. These bounded cases do not guarantee all future model responses.
+
+The [verification report](planning/evidence/answer-repair-verification-20260930.json)
+records all nine runs and their usage. Test-owned resources were closed; the owner's
+interactive service was not started, restarted, or stopped. No container or GCP
+work occurred. This remains factual material for the owner's final narrative.
