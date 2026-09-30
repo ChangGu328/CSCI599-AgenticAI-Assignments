@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/tavily-pr-delivery-20260930.json",
+      "sha256": "12b5d773084dfa308e308f686286e209e58f67a0f2209b80959915a52b088a24"
+    }
+  ],
+  "git_commit": "5efa6d2ee54d1b7d228399614a6db89406e1202b",
+  "id": "01790752239173741000-d1f45ed600b6",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Created draft PR 10 for the reviewed Tavily change; main is unchanged and final-head CI remains visible in GitHub Actions.",
+  "timestamp_utc": "2026-09-30T07:10:39.173756+00:00"
+}
