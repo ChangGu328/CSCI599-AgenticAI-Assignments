@@ -52,7 +52,7 @@ no raw conversations or credentials.
 | MEM-01 | [ConversationAgent](../app/agent.py) compiles one graph with native `InMemorySaver`; [graph tests](../tests/test_agent.py) inspect native state and object reuse | Instance-lifetime storage only; no durable-memory claim |
 | MEM-02, MEM-04 | Real report passes A/B storage and exact random-marker recall across interleaved turns | Repeat same-instance live recall in M6 |
 | MEM-03 | Real report passes interleaved A/B recall and a new session with no prior marker; graph/HTTP tests inspect separated histories | Session IDs are routing keys, not authentication; live isolation remains M6 |
-| AGENT-02 | Real report passes a general answer with zero tool calls in the M2 service | Provisional baseline only: selecting no tool when MCP tools are available remains M4 |
+| AGENT-02 | Real report passes a general answer with zero tool calls in the M2 service | This historical baseline has no tools; the current M4 section adds no-tool selection with every MCP available |
 | QUALITY-01, SEC-01 | Separated HTTP/graph/provider/settings/telemetry modules; [offline safety tests](../tests/test_settings_provider.py) and [probe controls](../tests/test_verify_m2.py) | These local checks do not complete full M5 security or final artifact/release review |
 
 Controlled model failures, concurrency, cancellation, capacity, private telemetry,
@@ -79,7 +79,7 @@ The implementation does not route requests through keyword rules.
 | EXTRA-01 | Three distinct server configurations with genuine client transports; the community weather server is started from the exact installed package entry point | Online evidence called Open-Meteo geocoding and forecast plus Tavily; local-only evidence is not used for this criterion |
 | EXTRA-02, ATTR-02 | [M3 guide](M3_MCP_INTEGRATIONS.md) explains the weather role and attributes `cmer81/open-meteo-mcp`, its MIT license, and Open-Meteo data | Final README completeness and current terms/attribution review remain M7 |
 | API-01, QUALITY-01 | HTTP lifespan owns gateway/provider/graph; tool-loop and [concurrency tests](../tests/test_tool_concurrency.py) cover complete-turn commits, bounded attempts, request-local metrics, and isolated native history | [HTTP evidence](evidence/m3-open-meteo-http-20260930.json) correlated Filesystem, dependent geocode/forecast, and Tavily calls with seven bounded model calls |
-| AGENT-01, AGENT-02, AGENT-03 | [Offline orchestration tests](../tests/test_tool_loop.py) exercise no-tool replies, dependent weather-result mechanics, and failure recovery using explicit doubles | Broader real-model selection, dependent-chain quality, and held-out evaluation remain M4 |
+| AGENT-01, AGENT-02, AGENT-03 | [Offline orchestration tests](../tests/test_tool_loop.py) exercise no-tool replies, dependent weather-result mechanics, and failure recovery using explicit doubles | Current real-model development and held-out behavior evidence is recorded below |
 | ERR-01, ERR-02, ERR-03, SEC-01 | Gateway tests distinguish sanitized transport, server-tool, malformed-output, schema, non-finite-number, and oversize failures | These bounded M3 checks do not complete M5 fault injection, privacy, or full native safety acceptance |
 
 The 2026-09-29 M3 reports remain immutable evidence for the superseded third-server
@@ -87,6 +87,44 @@ design and do not establish Open-Meteo acceptance. The new offline, online, HTTP
 and standalone reports record replacement source/dependency identities, real
 weather calls where required, Tavily/model usage, and owned-process cleanup. No
 container or GCP deployment is part of M3.
+
+## M4 behavior implementation and acceptance evidence
+
+[ADR 0013](decisions/0013-m4-behavior-evaluation.md) defines four natural query
+categories, substantive grounding criteria, bounded provider usage, and independent
+held-out authoring after a verified runtime freeze. The
+[verifier](../scripts/verify_m4.py) exercises the production FastAPI application and
+lifespan using in-process ASGI requests, the actual OpenAI provider, and all three
+real MCP servers. It does not establish socket-launcher, container, or cloud behavior.
+The [grader](../scripts/behavior.py) observes actual calls transparently and stores
+only structural verdicts and usage in reports. Production tool selection remains
+semantic, with no keyword routing or evaluation-specific answers. A generic source
+fidelity instruction requires exact returned URLs and quotations.
+
+| Requirement | Implemented checks and actual development evidence | Remaining boundary |
+| --- | --- | --- |
+| AGENT-01 | The [accepted development report](evidence/m4-behavior-development-accepted-20260930.json) and [first held-out execution](evidence/m4-behavior-heldout-20260930.json) pass natural file, official documentation, and weather queries; every observed tool path and call outcome matches its case | Eight small acceptance cases do not establish general task reliability; fresh unfamiliar cloud variants remain M6 |
+| AGENT-02 | Development and held-out arithmetic questions containing irrelevant weather/search keywords return the correct numbers with zero tool calls while all tools are available | These are bounded no-tool acceptance cases, not an unrestricted reasoning benchmark |
+| AGENT-03 | Lisbon development and Tokyo held-out weather use coordinates from successful preceding geocode results in later model rounds; answers match live local dates, labeled maximum/minimum temperatures, Celsius, and attribution | The independently authored location/phrasing passed against frozen inputs; cloud recurrence remains M6 |
+| QUALITY-01 | [Grader controls](../tests/test_behavior.py) and [verifier controls](../tests/test_verify_m4.py) reject false grounding, wrong dependencies, invalid suite/freeze inputs, excess usage, and unsafe evidence; the full current local suite passed 299 tests and 99 subtests; [standalone reproduction](evidence/m4-standalone-20260930.json) passed 298 tests, one expected skip, and 99 subtests | M5 completes native safety acceptance; final release evidence must match the delivered revision |
+| OWNER-05, OWNER-06, OWNER-07, OWNER-09 | Prompt/decision records precede implementation; two failed development runs and the accepted follow-up remain immutable; the [freeze](evidence/m4-runtime-freeze-20260930.json) binds runtime, evaluator/helpers, dependencies, notes, model, and accepted evidence | Held-out execution verified the unchanged freeze; any future tuning informed by these cases requires a new experiment and independent acceptance set |
+
+The [first development failure](evidence/m4-behavior-development-20260930.json)
+records insufficient search grounding but lacks diagnostics for an exact diagnosis.
+The [second failure](evidence/m4-behavior-development-followup-20260930.json)
+records a returned-URL mismatch limited to a trailing slash. The successful third
+run follows the generic citation-fidelity correction. Reports retain no raw
+answers, queries, tool arguments/results, or hidden reasoning. The
+[independent authoring review](evidence/m4-heldout-authoring-reviewed-20260930.json)
+records a cancellation-specific search contract improvement before any held-out
+execution, with frozen runtime and evaluator inputs unchanged. All four held-out
+cases passed in their first live run with cleanup verified. Standalone foundation,
+lint, formatting, typing, and offline M3/M4 checks passed. The
+[scanner review](evidence/m4-scanner-review-20260930.json) found no candidate-snapshot
+secrets and verified four exception-scope controls. M4 is complete locally;
+GitHub delivery uses feature-branch pull requests after exact-head CI.
+Full native safety and final release acceptance
+remain separate gates.
 
 ## Required delivery and platform constraints
 

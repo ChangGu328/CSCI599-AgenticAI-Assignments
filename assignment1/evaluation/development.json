@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "split": "development",
+  "cases": [
+    {
+      "id": "dev-arithmetic-weather-word",
+      "category": "no_tool",
+      "query": "A fictional weather club has 18 members and welcomes 24 new members. How many members are there now? Return only the final number.",
+      "expected_tools": [],
+      "expectation": {"expected_number": 42}
+    },
+    {
+      "id": "dev-bundled-http-note",
+      "category": "filesystem",
+      "query": "From the bundled http-validation.md note, quote the full sentence explaining when an agent endpoint should reject invalid input. Include the note filename as your source.",
+      "expected_tools": ["filesystem_read_text_file"],
+      "expectation": {
+        "note_path": "http-validation.md",
+        "expected_quote": "For an agent endpoint, reject invalid input before a paid model call."
+      }
+    },
+    {
+      "id": "dev-official-fastapi-docs",
+      "category": "search",
+      "query": "Find the current official FastAPI documentation about declaring a request body with a Pydantic model. Provide one exact quotation of 6 to 25 words about Pydantic in double quotes, and cite its exact supporting documentation URL.",
+      "expected_tools": ["tavily_search"],
+      "expectation": {
+        "official_domain": "fastapi.tiangolo.com",
+        "topic_terms": ["request", "body", "Pydantic"],
+        "answer_terms": ["Pydantic"]
+      }
+    },
+    {
+      "id": "dev-lisbon-dated-weather",
+      "category": "weather",
+      "query": "What are today's forecast maximum and minimum temperatures for Lisbon, Portugal? Give today's local ISO date, label the maximum and minimum values in Celsius to one decimal place, and include the source name and URL.",
+      "expected_tools": ["weather_geocode_location", "weather_get_forecast"],
+      "expectation": {"city": "Lisbon", "country_code": "PT"}
+    }
+  ]
+}

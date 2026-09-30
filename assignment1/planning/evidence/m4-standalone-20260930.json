@@ -1,0 +1,80 @@
+{
+  "branch": "a1/m4-agent-behavior",
+  "checks": [
+    {
+      "duration_seconds": 0.358,
+      "exit_code": 0,
+      "name": "locked_python_install"
+    },
+    {
+      "duration_seconds": 0.852,
+      "exit_code": 0,
+      "name": "locked_node_install"
+    },
+    {
+      "duration_seconds": 0.443,
+      "exit_code": 0,
+      "name": "foundation"
+    },
+    {
+      "duration_seconds": 8.964,
+      "exit_code": 0,
+      "name": "regression"
+    },
+    {
+      "duration_seconds": 0.259,
+      "exit_code": 0,
+      "name": "lint"
+    },
+    {
+      "duration_seconds": 0.035,
+      "exit_code": 0,
+      "name": "format"
+    },
+    {
+      "duration_seconds": 8.228,
+      "exit_code": 0,
+      "name": "types"
+    },
+    {
+      "duration_seconds": 1.547,
+      "exit_code": 0,
+      "name": "m3_offline"
+    },
+    {
+      "duration_seconds": 1.627,
+      "exit_code": 0,
+      "name": "m4_development_offline"
+    },
+    {
+      "duration_seconds": 1.467,
+      "exit_code": 0,
+      "name": "m4_heldout_offline"
+    }
+  ],
+  "copy_boundary": {
+    "excluded": [
+      ".venv",
+      "node_modules",
+      ".artifacts",
+      "__pycache__",
+      ".pytest_cache",
+      ".ruff_cache",
+      ".mypy_cache",
+      ".git",
+      ".env"
+    ],
+    "source": "assignment1 only"
+  },
+  "credentials": "No .env copied; inherited provider credentials absent from explicit child environment.",
+  "limitations": [
+    "Uses the separately installed pinned Node executable from this machine.",
+    "Offline only: no OpenAI, Tavily, weather API, container, or cloud requests."
+  ],
+  "milestone": "M4",
+  "regression_summary": "298 passed, 1 skipped, 1 warning, 99 subtests passed in 7.26s",
+  "runtime_freeze_sha256": "8da8b141fab78bb3c22583807173a741a2bb8042e08a2a1048e30949baaa16ba",
+  "schema_version": 1,
+  "status": "passed",
+  "timestamp_utc": "2026-09-30T02:54:52.463469+00:00"
+}

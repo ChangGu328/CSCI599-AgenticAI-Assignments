@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-30T02:53:06Z",
+  "milestone": "M4",
+  "branch": "a1/m4-agent-behavior",
+  "status": "passed",
+  "scanner": {
+    "name": "Gitleaks",
+    "version": "8.30.1",
+    "mode": "dir",
+    "redaction_percent": 100,
+    "configuration_path": ".gitleaks.toml",
+    "configuration_sha256": "c57c0da36d90e7689c599706dd822d1bdf10e45761c593a97abd1fd3e61cfe72",
+    "default_rules_retained": true
+  },
+  "original_review": {
+    "candidate_files": 471,
+    "finding_count": 9,
+    "rule_id": "generic-api-key",
+    "matched_field": "app/api.py",
+    "all_matches_independently_equal_public_source_digest": true,
+    "public_source": {
+      "path": "app/api.py",
+      "sha256": "344ab3d2cff94ac7e860bba82877576f379f42af1ac4be4d991fa52b07f931da"
+    },
+    "report_occurrences": [
+      {
+        "path": "planning/evidence/m4-behavior-development-20260930.json",
+        "count": 2
+      },
+      {
+        "path": "planning/evidence/m4-behavior-development-offline-20260930.json",
+        "count": 2
+      },
+      {
+        "path": "planning/evidence/m4-behavior-development-followup-20260930.json",
+        "count": 2
+      },
+      {
+        "path": "planning/evidence/m4-behavior-development-accepted-20260930.json",
+        "count": 2
+      },
+      {
+        "path": "planning/evidence/m4-runtime-freeze-20260930.json",
+        "count": 1
+      }
+    ],
+    "redacted_findings_sha256": "43395e73346ecd1021122af0e14b5b1d77a6bccd461030a33d21f4ed966a6615"
+  },
+  "updated_candidate_scan": {
+    "candidate_files": 474,
+    "candidate_file_bytes": 1790755,
+    "selection": "All existing Git tracked and nonignored untracked files copied into a new temporary candidate directory.",
+    "excluded": [
+      "Ignored credentials and .env files",
+      "Ignored virtual environments and installed Node dependencies",
+      "Ignored runtime artifacts and caches",
+      "Git metadata"
+    ],
+    "symlinks_rejected": true,
+    "exit_code": 0,
+    "finding_count": 0,
+    "redacted_findings_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  "allowlist_boundary": {
+    "condition": "AND",
+    "match_requirements": [
+      "The exact public source checksum independently recomputed above",
+      "The exact scanner match for the api.py JSON checksum field",
+      "An explicitly named dated M4 report or its equivalent validated CI export path"
+    ],
+    "arbitrary_hashes_or_all_evidence_exempted": false
+  },
+  "controls_against_actual_configuration": [
+    {
+      "name": "exact_field_digest_path",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "name": "wrong_digest",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "passed": true
+    },
+    {
+      "name": "wrong_field",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "passed": true
+    },
+    {
+      "name": "wrong_path",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "This verifies the candidate snapshot at the recorded time, before this report was added.",
+    "Later evidence, staged changes, and Git history require their own final scans.",
+    "The scan does not establish that every possible secret format is detectable.",
+    "Raw matches and machine-specific temporary paths are not included in this report."
+  ]
+}

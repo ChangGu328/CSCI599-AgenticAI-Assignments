@@ -91,8 +91,12 @@ from production data and never count an error-test double as a real integration.
 
 Evaluate no-tool, single-tool, and dependent multi-tool tasks with real model calls.
 Check tool names, argument shapes, dependencies between steps, and grounded final
-facts instead of brittle exact wording. Reserve held-out variants until release.
-Retain failures that informed fixes and document known limitations.
+facts instead of brittle exact wording. Run independently authored held-out cases
+after freezing the runtime and evaluator in M4; reserve new unfamiliar variants
+for the later cloud release. Retain failures that informed fixes and document known
+limitations. [ADR 0013](decisions/0013-m4-behavior-evaluation.md) defines the bounded
+development/freeze/held-out procedure and [the M4 guide](M4_BEHAVIOR_EVALUATION.md)
+explains the evidence boundary.
 
 ## M5: Failure handling and safety
 

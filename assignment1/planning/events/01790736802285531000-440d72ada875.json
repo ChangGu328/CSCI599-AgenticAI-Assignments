@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-heldout-authoring-reviewed-20260930.json",
+      "sha256": "a56e1575f3571aecb210146a5293105537063a8ed0b7a5b13c1282a70edd69cc"
+    }
+  ],
+  "git_commit": "415ea6b046353ef4c37d085202f0a5a7e7b9ea16",
+  "id": "01790736802285531000-440d72ada875",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Independent held-out cases were authored after the accepted runtime freeze. A pre-execution contract review strengthened the task-cancellation quotation criterion before any live run; prior authoring evidence and prior suite snapshot are preserved. No runtime, evaluator, dependency, note, or model configuration changed. These fresh cases are small acceptance samples, not a statistically blinded benchmark.",
+  "timestamp_utc": "2026-09-30T02:53:22.285546+00:00"
+}

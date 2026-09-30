@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M4",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-completion-20260930.json",
+      "sha256": "0d43621e45fb06eaef758dc10374e4399f199e9bbcb099748b11784e387ac323"
+    }
+  ],
+  "git_commit": "415ea6b046353ef4c37d085202f0a5a7e7b9ea16",
+  "id": "01790736981774121000-3a9ba3c34fc3",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M4 local behavior acceptance passed: four development and four independently authored held-out cases, exact returned-source grounding, genuine later-round weather dependency, frozen provenance, 299 offline tests with 99 subtests, credential-free standalone reproduction, strict static gates and reviewed scanner controls. Preserved two failed development attempts and all measured usage. Final GitHub delivery gates remain separately recorded.",
+  "timestamp_utc": "2026-09-30T02:56:21.774138+00:00"
+}

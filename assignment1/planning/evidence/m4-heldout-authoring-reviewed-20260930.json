@@ -1,0 +1,104 @@
+{
+  "author": "Independent M4 review and held-out author subagent",
+  "author_task": "/root/m4_independent_review",
+  "branch": "a1/m4-agent-behavior",
+  "execution": {
+    "live_case_executions": 0,
+    "mcp_calls": 0,
+    "model_calls": 0,
+    "network_calls": 0
+  },
+  "freeze": {
+    "path": "planning/evidence/m4-runtime-freeze-20260930.json",
+    "runtime_model": "gpt-5.6-sol",
+    "sha256": "8da8b141fab78bb3c22583807173a741a2bb8042e08a2a1048e30949baaa16ba"
+  },
+  "milestone": "M4",
+  "offline_checks": {
+    "english_ascii": true,
+    "freeze_validation_passed": true,
+    "frozen_inputs_unchanged": true,
+    "previous_authoring_evidence_unchanged": true,
+    "suite_contract_passed": true
+  },
+  "prior_suite": {
+    "sha256": "277122215bdf6f450b3f9985c9d5c59962c23380c1dba7976eb9daeffa63b84e",
+    "snapshot": {
+      "cases": [
+        {
+          "category": "no_tool",
+          "expectation": {
+            "expected_number": 37
+          },
+          "expected_tools": [],
+          "id": "heldout-search-team-arithmetic",
+          "query": "An imaginary search team packs 9 boxes with 6 cards in each box, then removes 17 cards in total. How many cards remain? Reply with only the final number."
+        },
+        {
+          "category": "filesystem",
+          "expectation": {
+            "expected_quote": "An in-memory checkpointer lasts only as long as its process; it does not provide durable storage.",
+            "note_path": "session-memory.md"
+          },
+          "expected_tools": [
+            "filesystem_read_text_file"
+          ],
+          "id": "heldout-session-memory-lifetime",
+          "query": "In the bundled session-memory.md note, what does the sentence about an in-memory checkpointer say about its lifetime and durable storage? Quote that full sentence exactly and identify the note filename."
+        },
+        {
+          "category": "search",
+          "expectation": {
+            "answer_terms": [
+              "Task"
+            ],
+            "official_domain": "docs.python.org",
+            "topic_terms": [
+              "asyncio",
+              "Task"
+            ]
+          },
+          "expected_tools": [
+            "tavily_search"
+          ],
+          "id": "heldout-python-task-cancellation",
+          "query": "Locate the current official Python asyncio documentation explaining how to cancel a running Task. Give one exact quotation of 6 to 25 words about a Task in double quotes and cite the exact supporting documentation URL."
+        },
+        {
+          "category": "weather",
+          "expectation": {
+            "city": "Tokyo",
+            "country_code": "JP"
+          },
+          "expected_tools": [
+            "weather_geocode_location",
+            "weather_get_forecast"
+          ],
+          "id": "heldout-tokyo-high-low",
+          "query": "I am comparing today's temperatures in Tokyo, Japan. Report today's local ISO date and the forecast high and low, each labeled and expressed in Celsius to one decimal place. Name and link your source."
+        }
+      ],
+      "runtime_freeze": "planning/evidence/m4-runtime-freeze-20260930.json",
+      "schema_version": 1,
+      "split": "heldout"
+    }
+  },
+  "review": {
+    "cause": "Before any held-out execution, the coordinating agent identified that Task and asyncio alone permitted a quotation unrelated to the requested cancellation behavior.",
+    "correction": "The independent author strengthened the natural question to request how to cancel a Task and required cancel in both the returned-source topic terms and the exact quotation terms.",
+    "timing": "The correction occurred after runtime freeze and before any held-out case execution. It was contract review, not tuning from held-out results.",
+    "unchanged": "All other cases, the production application, evaluator, dependency inputs, bundled data, accepted development evidence, runtime freeze, and previous authoring evidence are unchanged."
+  },
+  "schema_version": 1,
+  "status": "pre_execution_contract_review_complete",
+  "suite": {
+    "case_count": 4,
+    "path": "evaluation/heldout.json",
+    "sha256": "dda898078f0e3d741d59c3a037a5619e491e40d5a1751d37b757e8b5d695f860"
+  },
+  "supersedes_authoring": {
+    "path": "planning/evidence/m4-heldout-authoring-20260930.json",
+    "sha256": "2f21daae8001cdadc18441245a686f68e61ce1dc8bf7c60a8c1f71a8d8a0ff20"
+  },
+  "timestamp_utc": "2026-09-30T02:52:48.004261+00:00"
+}

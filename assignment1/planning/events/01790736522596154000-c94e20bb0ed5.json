@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-runtime-freeze-20260930.json",
+      "sha256": "8da8b141fab78bb3c22583807173a741a2bb8042e08a2a1048e30949baaa16ba"
+    }
+  ],
+  "git_commit": "415ea6b046353ef4c37d085202f0a5a7e7b9ea16",
+  "id": "01790736522596154000-c94e20bb0ed5",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Accepted M4 development: all four real-model cases passed, with no-tool reasoning, grounded file quotation, exact official-source citation/quotation, and later-round geocode-to-forecast dependency. Eight model calls used 7068 input and 271 output tokens; each public capability was called once. Cleanup passed. Froze application, dependencies, evaluator/helpers, notes, model identity, and the exact accepted report before independent held-out authoring.",
+  "timestamp_utc": "2026-09-30T02:48:42.596170+00:00"
+}

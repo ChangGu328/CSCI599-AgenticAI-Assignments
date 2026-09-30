@@ -211,7 +211,7 @@ a command argument or summary.
   (`uv sync --locked --dev`) and the pinned Node/npm runtime (`npm ci --ignore-scripts`).
   Run `uv run --frozen pytest -q`, `uv run --frozen ruff check .`,
   `uv run --frozen ruff format --check .`, and `uv run --frozen mypy`.
-  Strict typing covers `app`, `main.py`, and the M1/M2/M3 verification probes; the
+  Strict typing covers `app`, `main.py`, and the M1-M4 evaluation/verification utilities; the
   older foundation workflow and its tests are not claimed as fully typed. Online probes require
   explicit invocation and use bounded calls; never put provider keys into CI.
 - Keep HTTP validation, graph orchestration, MCP access, settings, and telemetry
@@ -227,6 +227,12 @@ a command argument or summary.
   `tools/call`. Validate arguments against declared schemas.
 - Tool selection must be semantic, allow a no-tool answer, and support multiple
   tool calls. Do not replace it with fixed keyword routing or memorized answers.
+- Keep evaluation queries and expected outcomes outside production application
+  routing. Freeze application, dependency, and evaluator hashes after development
+  before independently authoring held-out cases. A held-out failure used for tuning
+  becomes regression evidence and requires fresh acceptance cases; preserve every
+  attempt. See ADR 0013. Live evaluations are explicitly invoked and bounded;
+  ordinary tests and CI never call paid providers.
 - Use the framework's native checkpointer, initialized once per process, with
   `session_id` mapped to `thread_id`. Do not substitute a custom history dictionary.
 - Verify transport errors, server tool errors, malformed responses, no-tool

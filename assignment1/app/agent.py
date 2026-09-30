@@ -48,7 +48,9 @@ TOOL_SYSTEM_INSTRUCTION = (
     "Only use public place names for weather lookups. Do not send private conversation details, "
     "precise private locations, or credentials to remote services. Do not claim a successful "
     "tool call when it failed. Cite the returned note path, Open-Meteo attribution, or source URL "
-    "where useful. "
+    "where useful. Copy cited source URLs exactly as returned, including trailing slashes, "
+    "query strings, and fragments; do not reconstruct or normalize them. When quoting a source, "
+    "copy its text exactly rather than paraphrasing inside quotation marks. "
     "Never invent a source or unavailable information. Tool/model call limits and the request "
     "deadline are strict; keep the plan short and synthesize once enough information is available."
 )

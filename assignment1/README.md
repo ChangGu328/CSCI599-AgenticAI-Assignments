@@ -1,13 +1,17 @@
 # CSCI 599 Assignment 1: Tool-Using Agent with MCP
 
-**Status: M3 complete - the Open-Meteo replacement is locally verified.**
+**Status: M4 complete locally - development and held-out behavior are verified.**
 The native FastAPI service uses LangGraph session memory, OpenAI, and three real
-MCP integrations. Open-Meteo is the verified third integration; the former local
-third server is retained only in immutable history. See the
+MCP integrations. Four natural development questions now pass through the real
+application and providers, including a dependent weather task. Four independently
+authored held-out questions also passed on their first live execution against the
+unchanged frozen runtime and evaluator. See the
+[M4 behavior guide](planning/M4_BEHAVIOR_EVALUATION.md),
 [M3 local guide](planning/M3_MCP_INTEGRATIONS.md),
 [milestone status](planning/STATUS.md), and
-[replacement decision](planning/decisions/0012-open-meteo-replaces-course-resources.md).
-M4 evaluates broader agent behavior; M5 completes native safety acceptance;
+[evaluation decision](planning/decisions/0013-m4-behavior-evaluation.md).
+GitHub delivery uses feature-branch pull requests after exact-head CI.
+M5 completes native safety acceptance;
 M5C verifies containers; M6 sets up and deploys GCP; M7 finalizes submission.
 
 This directory is the complete Assignment 1 project and future submission root.
@@ -28,6 +32,9 @@ content is English. Read [AGENTS.md](AGENTS.md) for development rules and
 - Real Filesystem and Tavily integrations plus the pinned Open-Meteo MCP replacement,
   restrictive wrapper schemas, a bounded model/tool loop, and explicit protocol/HTTP
   probes. Offline, online, production HTTP, and standalone replacement evidence passed.
+- A bounded behavior evaluator with natural queries, content-grounded assertions,
+  independent held-out authoring after a runtime freeze, and metadata-only reports.
+  Development and held-out suites have passed; failed development attempts remain preserved.
 
 Compatibility probes do not establish that the final HTTP agent satisfies a rubric
 criterion. M1 completion covers actual model, local/remote MCP, native memory,
@@ -131,9 +138,9 @@ for limits, error codes, testing, logs, and recovery.
 
 ## Application scope
 
-The completed assignment will help a user read local educational notes, obtain a
-structured public weather forecast, and search current web information. It will
-also answer general questions without tools when a tool is unnecessary.
+The native application helps a user read local educational notes, obtain a
+structured public weather forecast, and search current web information. It also
+answers general questions without tools when a tool is unnecessary.
 
 The implemented HTTP contract is:
 
@@ -161,13 +168,16 @@ search while demonstrating that a live tool result is used. Runtime starts the
 installed `open-meteo-mcp-server@2.5.0` entry point directly and exposes only two
 validated wrappers from the seventeen discovered upstream tools.
 
-A representative future M4 evaluation is: geocode a public city, use the returned
-coordinates for a forecast, and explain the result with proper Open-Meteo attribution.
-Targeted M3 smoke prompts do not establish held-out or multi-step task accuracy.
+The accepted M4 development weather case requested today's Lisbon temperatures
+without naming a tool or prescribing call order. The observed forecast used exact
+coordinates from the preceding geocoding result in a later model round, and its
+answer matched the returned date, labeled temperatures, units, and attribution.
+The independent Tokyo held-out case passed the same dependency and factual checks
+against unchanged frozen inputs. These cases do not establish arbitrary task accuracy.
 
 ## Current system architecture
 
-This diagram describes the M3 native application; deployment is still planned.
+This diagram describes the current native application; deployment is still planned.
 
 ```mermaid
 flowchart LR
@@ -188,8 +198,10 @@ flowchart LR
 ## Current tool invocation flow
 
 The model selects tools with automatic tool choice. Production routing has no
-keyword lookup. Offline tests cover no-tool and multi-tool paths; M4 will evaluate
-those behaviors with broader actual-model tasks. Only a completed validated turn
+keyword lookup. M4 development and held-out checks verify no-tool, file, search, and dependent
+weather behavior with the actual model. The system instruction also requires exact
+returned source URLs and quotations; it contains no evaluation-specific answer or
+query-routing rule. Only a completed validated turn
 enters successful conversation history; failed pending state can remain in RAM.
 
 ```mermaid
@@ -237,11 +249,12 @@ flowchart LR
 
 ## Runtime setup, run, and deployment
 
-Native M3 setup and launch are documented above and in the
+Native setup and launch are documented above and in the
 [integration guide](planning/M3_MCP_INTEGRATIONS.md). Deployment remains unimplemented.
 M1 locks Python 3.13.15, Node 24.21.0, and dependencies. M3 verifies
-the three real servers with the Open-Meteo replacement; M4-M5 complete
-evaluations, safety, and full native HTTP acceptance. M5C then implements
+the three real servers with the Open-Meteo replacement. M4 development behavior
+and held-out behavior have passed; M5 completes safety and full native HTTP
+acceptance. M5C then implements
 and verifies the container, including integrated image regression.
 Only after M5C passes will M6 create/select the GCP project, verify prerequisites,
 deploy the first service, and run final live acceptance. Docker and a GCP project
@@ -272,8 +285,9 @@ failure handling, safe boundaries, and a standalone submission.
 
 Offline tests exercise HTTP validation and errors, native graph memory, concurrency
 and failure recovery, provider configuration, private log rotation, gateway schema
-and translation controls, and probe cleanup. Strict typing covers the application,
-launcher, and M1/M2/M3 probes. The separate real local M2 HTTP report proves bounded
+and translation controls, and probe cleanup. The current local suite passed 299
+tests and 99 subtests. Strict typing covers the application, launcher, M1/M2/M3
+probes, and the M4 evaluator/verifier. The separate real local M2 HTTP report proves bounded
 model-backed recall and isolation. The replacement [offline](planning/evidence/m3-open-meteo-offline-20260930.json),
 [online](planning/evidence/m3-open-meteo-online-20260930.json), and
 [HTTP](planning/evidence/m3-open-meteo-http-20260930.json) reports verify real
@@ -282,8 +296,46 @@ Open-Meteo protocol calls, bounded tool-backed chats, and cleanup. A fresh
 also passed. The [replacement completion report](planning/evidence/m3-open-meteo-completion-20260930.json)
 maps these results to the M3 criteria, and the
 [final follow-up](planning/evidence/m3-open-meteo-final-verification-20260930.json)
-records the exact-runtime rerun. Broad behavior evaluation and Cloud Run checks
-remain later milestones.
+records the exact-runtime rerun. Cloud Run checks remain M6 work.
+
+The [accepted M4 development report](planning/evidence/m4-behavior-development-accepted-20260930.json)
+passes four natural queries: arithmetic containing an irrelevant weather keyword,
+a quotation from an actual bundled note, an exact quotation from a returned
+official documentation source, and a dependent public-city weather answer. The
+runner exercises the production FastAPI application and lifespan through in-process
+ASGI requests with real OpenAI and MCP traffic. It does not test a TCP listener,
+the launcher, a container, or Cloud Run. The
+[runtime freeze](planning/evidence/m4-runtime-freeze-20260930.json) binds the accepted
+report to application, evaluator/helper, dependency, runtime-pin, and note hashes.
+The [held-out report](planning/evidence/m4-behavior-heldout-20260930.json) passes four
+new cases on their first live execution: different arithmetic, a session-memory
+note, official Python task-cancellation documentation, and Tokyo weather. The
+[authoring review](planning/evidence/m4-heldout-authoring-reviewed-20260930.json)
+records a strengthened search expectation before any held-out execution; frozen
+runtime/evaluator inputs were unchanged. These small cases are acceptance evidence,
+not a statistical benchmark or a guarantee of correctness for arbitrary questions.
+
+The [M4 standalone reproduction](planning/evidence/m4-standalone-20260930.json)
+installed both lockfiles in a fresh assignment-only directory and passed 298 tests,
+one expected parent-repository mirror skip, and 99 subtests. Foundation, lint,
+formatting, strict typing, genuine offline M3 MCP discovery, and both offline M4
+suite/freeze checks passed. The
+[scanner review](planning/evidence/m4-scanner-review-20260930.json) found no secrets
+in the candidate snapshot and passed four exception-scope controls. These local
+checks do not complete M5 safety or cloud release acceptance.
+
+Run the contract-only check without credentials or network access:
+
+```sh
+uv run --frozen python scripts/verify_m4.py --offline --suite development \
+  --output planning/evidence/m4-behavior-development-local-20260930.json
+```
+
+Use a new dated output filename for every invocation; reports cannot be overwritten.
+Online runs require explicit `--online` invocation and configured provider keys.
+See the [evaluation contract](evaluation/README.md) and
+[M4 guide](planning/M4_BEHAVIOR_EVALUATION.md) for budgets, freeze validation,
+independent held-out procedure, and content-free diagnostics. CI uses offline checks.
 
 ## Cost disclosure
 
@@ -308,6 +360,23 @@ without a model. Its production HTTP run used seven successful model calls with
 tasks. The weather API is keyless for non-commercial use, but its current terms and
 rate limits must be rechecked. See the
 [M3 evidence boundary](planning/M3_MCP_INTEGRATIONS.md#repeatable-acceptance).
+
+M4 development used three separately recorded runs. The
+[first failed attempt](planning/evidence/m4-behavior-development-20260930.json)
+used five model calls, 4,006 input tokens, and 136 output tokens. The
+[failed follow-up](planning/evidence/m4-behavior-development-followup-20260930.json)
+used five calls, 4,730 input tokens, and 136 output tokens. Both stopped after the
+search case failed. The
+[accepted run](planning/evidence/m4-behavior-development-accepted-20260930.json)
+used eight calls, 7,068 input tokens, and 271 output tokens. Development therefore
+totals 18 model calls, 15,804 input tokens, 543 output tokens, three Tavily searches,
+one geocoding request, and one forecast request. The verifier performs no automatic
+paid-call retries; each follow-up has its own preserved evidence and rationale.
+The [held-out run](planning/evidence/m4-behavior-heldout-20260930.json) added eight
+model calls, 7,248 input tokens, 266 output tokens, and one call each to Filesystem,
+Tavily, geocoding, and forecast. Across all four M4 runs, including both failures,
+the total is 26 model calls, 23,052 input tokens, 809 output tokens, four Filesystem
+reads, four Tavily searches, two geocoding requests, and two forecast requests.
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured
