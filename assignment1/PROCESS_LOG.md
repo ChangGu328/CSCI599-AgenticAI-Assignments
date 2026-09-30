@@ -417,6 +417,18 @@ public-checksum exceptions and four negative/positive scope controls. The
 M5 acceptance; final secret scans, exact-head CI, and PR delivery remain separate
 checks. M5C containers, M6 GCP, and M7 owner-authored submission remain later work.
 
+M5 delivery checkpoint (2026-09-30 UTC):
+[PR #9](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/9)
+contains source revision `534010daf93dafee897a94a5232d1de3115c31df` and is mergeable
+in the private repository. Its push CI passed; a pull-request event run was not
+yet visible at the recorded checkpoint. The
+[receipt](planning/evidence/m5-pr-checkpoint-20260930.json) preserves that distinction.
+The independent review and final candidate/staged/history/export scans passed.
+This metadata-only record creates a new head; both push and pull-request CI must
+pass for that exact head before GitHub match-head merge. Final merge/check outcomes
+remain on the PR; no verification commit is pushed to main. Runtime, evaluator,
+locks, data, and accepted paid evidence are unchanged.
+
 ## 4. What I Learned
 
 **Pending owner authorship: 2-3 sentences.** Explain what the AI tools could not do

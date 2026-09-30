@@ -10,7 +10,8 @@ unchanged frozen runtime and evaluator. See the
 [M3 local guide](planning/M3_MCP_INTEGRATIONS.md),
 [milestone status](planning/STATUS.md), and
 [evaluation decision](planning/decisions/0013-m4-behavior-evaluation.md).
-GitHub delivery uses feature-branch pull requests after exact-head CI.
+GitHub delivery uses feature-branch pull requests after exact-head CI. M5 delivery is tracked in
+[PR #9](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/9).
 M5 adds enforced weather provenance, conservative public-place validation,
 descriptor-validated telemetry files, and genuine MCP fault injection. Eight
 targeted protocol/HTTP fault tests have passed. The
