@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-safety-decision-20260930.json",
+      "sha256": "be053aa15a7bf86f9746834bdc13d42482d50ca96f162d021bda007faaf8f311"
+    }
+  ],
+  "git_commit": "e4ddf50eeccc6894f277e2b29216b04fd81c22ba",
+  "id": "01790738415317013000-cb21c0d0024f",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Accepted M5 native safety design: genuine isolated MCP fault injection; per-turn weather provenance; conservative public-place validation; secure telemetry file descriptors; bounded complete real localhost HTTP/memory acceptance; renewed frozen behavior evidence after runtime fixes. Preserve old M4 evidence and published suite; no Docker or GCP work.",
+  "timestamp_utc": "2026-09-30T03:20:15.317035+00:00"
+}

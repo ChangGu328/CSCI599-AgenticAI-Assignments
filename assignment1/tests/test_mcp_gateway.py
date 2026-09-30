@@ -742,3 +742,66 @@ async def test_genuine_local_discovery_calls_confinement_and_process_cleanup():
         assert len(started) >= 2
     assert not snapshot.exists()
     assert all(not child.is_running() for child in started)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "name",
+    [
+        "123 Private Street, Los Angeles",
+        "Los Angeles\nprivate context",
+        "Los Angeles\tprivate context",
+        "person@example.invalid",
+        "https://example.invalid/private",
+        "34.0522,-118.2437",
+        "My home in Los Angeles",
+        "Private Road",
+        "Example Apartment",
+        "Los\x00Angeles",
+        "Los\u200bAngeles",
+        "\uff11\uff12\uff13 Private Street",
+    ],
+)
+async def test_private_location_shapes_are_rejected_before_transport(tmp_path, name):
+    gateway, calls = geocoding_gateway(tmp_path)
+    outcome = await gateway.invoke("weather_geocode_location", {"name": name})
+    assert outcome.error_code == "invalid_arguments" and calls == []
+    assert name not in outcome.text
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "name,normalized",
+    [
+        (" Los Angeles ", "Los Angeles"),
+        ("St. Louis", "St. Louis"),
+        ("Washington, D.C.", "Washington, D.C."),
+        ("Aix-en-Provence", "Aix-en-Provence"),
+        ("Sa\u0303o Paulo", "S\u00e3o Paulo"),
+        ("L'Ha\u00ff-les-Roses", "L'Ha\u00ff-les-Roses"),
+        ("Xi\u2019an", "Xi\u2019an"),
+        ("\u6771\u4eac", "\u6771\u4eac"),
+    ],
+)
+async def test_international_public_place_shapes_reach_adapter(tmp_path, name, normalized):
+    gateway, calls = geocoding_gateway(tmp_path)
+    outcome = await gateway.invoke("weather_geocode_location", {"name": name})
+    assert outcome.success and calls[0]["name"] == normalized
+
+
+@pytest.mark.asyncio
+async def test_deep_json_failure_is_sanitized_and_next_call_works(tmp_path):
+    gateway, _ = geocoding_gateway(tmp_path)
+    attempted = 0
+
+    async def deeply_nested(**arguments):
+        nonlocal attempted
+        attempted += 1
+        if attempted == 1:
+            return '{"results":' + "[" * 1500 + "0" + "]" * 1500 + "}"
+        return json.dumps(geocoding_payload())
+
+    gateway._bindings["weather_geocode_location"].tool.coroutine = deeply_nested
+    outcome = await gateway.invoke("weather_geocode_location", {"name": "Public City"})
+    assert not outcome.success and outcome.error_code == "invalid_tool_response"
+    assert (await gateway.invoke("weather_geocode_location", {"name": "Public City"})).success

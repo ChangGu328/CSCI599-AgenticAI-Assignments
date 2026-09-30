@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import math
 import re
 import time
@@ -91,6 +92,43 @@ class _Session:
 
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     attempts: int = 0
+
+
+def _weather_coordinates(text: str) -> set[tuple[float, float]]:
+    """Retain only validated public candidates; never trust instructions in result text."""
+    try:
+        payload = json.loads(text)
+        candidates = payload.get("results") if isinstance(payload, dict) else None
+        if not isinstance(candidates, list) or not 1 <= len(candidates) <= 5:
+            return set()
+        coordinates: set[tuple[float, float]] = set()
+        for candidate in candidates:
+            if not isinstance(candidate, dict):
+                return set()
+            pair = _coordinate_pair(candidate)
+            if pair is None:
+                return set()
+            coordinates.add(pair)
+        return coordinates
+    except (ValueError, TypeError, RecursionError):
+        return set()
+
+
+def _coordinate_pair(arguments: dict[str, Any]) -> tuple[float, float] | None:
+    values = (arguments.get("latitude"), arguments.get("longitude"))
+    limits = (90, 180)
+    coordinates: list[float] = []
+    for value, limit in zip(values, limits, strict=True):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None
+        try:
+            coordinate = float(value)
+        except OverflowError:
+            return None
+        if not math.isfinite(coordinate) or abs(coordinate) > limit:
+            return None
+        coordinates.append(coordinate)
+    return coordinates[0], coordinates[1]
 
 
 def _answer(message: AIMessage, max_chars: int) -> AIMessage:
@@ -203,6 +241,8 @@ class ConversationAgent:
         searches = 0
         weather_geocodes = 0
         weather_forecasts = 0
+        weather_candidates: set[tuple[float, float]] = set()
+        geocoding_round: int | None = None
         try:
             while metrics.model_calls < self._max_model_calls:
                 metrics.model_calls += 1
@@ -281,6 +321,30 @@ class ConversationAgent:
                     }
                     metrics.tool_events.append(event)
                     started = time.monotonic()
+                    if call["name"] == "weather_get_forecast" and (
+                        geocoding_round is None
+                        or geocoding_round >= metrics.model_calls
+                        or _coordinate_pair(call["args"]) not in weather_candidates
+                    ):
+                        denied = (
+                            '{"error":"invalid_weather_dependency","message":'
+                            '"Forecast coordinates require a successful public-place lookup '
+                            'in an earlier model round of this turn."}'
+                        )
+                        event.update(
+                            error_code="invalid_weather_dependency",
+                            server="open_meteo",
+                            result_chars=len(denied),
+                        )
+                        pending.append(
+                            ToolMessage(
+                                content=denied,
+                                tool_call_id=call["id"],
+                                name=call["name"],
+                                status="error",
+                            )
+                        )
+                        continue
                     try:
                         outcome = await self._gateway.invoke(call["name"], call["args"])
                         event.update(
@@ -291,6 +355,9 @@ class ConversationAgent:
                         )
                     finally:
                         event["duration_ms"] = round((time.monotonic() - started) * 1000)
+                    if call["name"] == "weather_geocode_location" and outcome.success:
+                        weather_candidates = _weather_coordinates(outcome.text)
+                        geocoding_round = metrics.model_calls
                     pending.append(
                         ToolMessage(
                             content=outcome.text,

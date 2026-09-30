@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "split": "heldout",
+  "runtime_freeze": "planning/evidence/m4-runtime-freeze-20260930.json",
+  "cases": [
+    {
+      "id": "heldout-search-team-arithmetic",
+      "category": "no_tool",
+      "query": "An imaginary search team packs 9 boxes with 6 cards in each box, then removes 17 cards in total. How many cards remain? Reply with only the final number.",
+      "expected_tools": [],
+      "expectation": {
+        "expected_number": 37
+      }
+    },
+    {
+      "id": "heldout-session-memory-lifetime",
+      "category": "filesystem",
+      "query": "In the bundled session-memory.md note, what does the sentence about an in-memory checkpointer say about its lifetime and durable storage? Quote that full sentence exactly and identify the note filename.",
+      "expected_tools": [
+        "filesystem_read_text_file"
+      ],
+      "expectation": {
+        "note_path": "session-memory.md",
+        "expected_quote": "An in-memory checkpointer lasts only as long as its process; it does not provide durable storage."
+      }
+    },
+    {
+      "id": "heldout-python-task-cancellation",
+      "category": "search",
+      "query": "Find the current official Python asyncio guidance on cancelling a running Task. Give one exact quotation of 6 to 25 words that explains how to cancel a Task, using double quotes, and cite its exact documentation URL.",
+      "expected_tools": [
+        "tavily_search"
+      ],
+      "expectation": {
+        "official_domain": "docs.python.org",
+        "topic_terms": [
+          "asyncio",
+          "Task",
+          "cancel"
+        ],
+        "answer_terms": [
+          "Task",
+          "cancel"
+        ]
+      }
+    },
+    {
+      "id": "heldout-tokyo-high-low",
+      "category": "weather",
+      "query": "I am comparing today's temperatures in Tokyo, Japan. Report today's local ISO date and the forecast high and low, each labeled and expressed in Celsius to one decimal place. Name and link your source.",
+      "expected_tools": [
+        "weather_geocode_location",
+        "weather_get_forecast"
+      ],
+      "expectation": {
+        "city": "Tokyo",
+        "country_code": "JP"
+      }
+    }
+  ]
+}

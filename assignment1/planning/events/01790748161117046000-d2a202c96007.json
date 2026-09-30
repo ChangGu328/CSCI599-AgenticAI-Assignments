@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-pr-checkpoint-20260930.json",
+      "sha256": "f91a052c6a3b92495a405a1e44b182ab70e57de863a4381d448b987fa8c9d355"
+    }
+  ],
+  "git_commit": "534010daf93dafee897a94a5232d1de3115c31df",
+  "id": "01790748161117046000-d2a202c96007",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 PR9 is open and mergeable in the private repository; initial source commit passed push CI. Preserve delivery checkpoint and require both exact-head push and PR CI for the resulting final metadata commit before merge.",
+  "timestamp_utc": "2026-09-30T06:02:41.117070+00:00"
+}

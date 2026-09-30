@@ -1,0 +1,27 @@
+{
+  "base_commit": "e4ddf50eeccc6894f277e2b29216b04fd81c22ba",
+  "branch": "a1/m5-failure-safety",
+  "checked_source_commit": "534010daf93dafee897a94a5232d1de3115c31df",
+  "completion_sha256": "2e1d432f0bc9305ce342a268093bb6e7300bd6a24d18313c13a40d52926e1044",
+  "delivery_rule": "This documentation/evidence checkpoint creates a new head. Require successful push and pull_request CI with exactly that final head before GitHub match-head merge. Verify merge outcome through PR/CI, fetch and fast-forward local main only. Never push main.",
+  "frozen_inputs_changed": false,
+  "initial_pull_request_ci": "No pull_request event run was visible in the read-only API listing at this checkpoint. Do not infer a pass or merge from push CI alone.",
+  "initial_push_ci": {
+    "conclusion": "success",
+    "head_sha": "534010daf93dafee897a94a5232d1de3115c31df",
+    "id": 36675960209,
+    "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/actions/runs/36675960209"
+  },
+  "mergeable": true,
+  "milestone": "M5",
+  "pull_request": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/9",
+  "repository_private": true,
+  "review": {
+    "candidate_staged_history_and_export_scans": "passed",
+    "independent_review": "no material blockers",
+    "local_acceptance": "complete"
+  },
+  "schema_version": 1,
+  "status": "premerge_checkpoint",
+  "timestamp_utc": "2026-09-30T06:02:41.115901+00:00"
+}

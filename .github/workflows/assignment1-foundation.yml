@@ -89,6 +89,9 @@ jobs:
       - name: Verify M3 Filesystem and Open-Meteo MCP integrations offline
         working-directory: assignment1
         run: python3 scripts/workflow.py run --label ci-m3-open-meteo-offline -- uv run --frozen python -m scripts.verify_m3 --offline --output planning/evidence/m3-open-meteo-offline-ci-20260930.json
+      - name: Validate M5 native acceptance controls without provider calls
+        working-directory: assignment1
+        run: python3 scripts/workflow.py run --label ci-m5-native-contract -- uv run --frozen python -m scripts.verify_m5 --offline --output planning/evidence/m5-native-ci-20260930.json
       - name: Audit locked dependency environment
         working-directory: assignment1
         run: |
@@ -125,6 +128,7 @@ jobs:
           uv run --frozen python -m scripts.compatibility --offline --output planning/evidence/m1-offline-isolated-ci.json || isolated_probe_status=$?
           uv run --frozen python -m scripts.verify_m3 --offline --output planning/evidence/m3-open-meteo-offline-isolated-ci-20260930.json || isolated_probe_status=$?
           uv run --frozen python -m scripts.verify_m4 --offline --suite heldout --output planning/evidence/m4-behavior-heldout-isolated-ci-20260930.json || isolated_probe_status=$?
+          uv run --frozen python -m scripts.verify_m5 --offline --output planning/evidence/m5-native-isolated-ci-20260930.json || isolated_probe_status=$?
           copy_status=0
           python3 - "$source_assignment" <<'PY' || copy_status=$?
           from pathlib import Path
@@ -134,6 +138,7 @@ jobs:
               "m1-offline-isolated-ci.json",
               "m3-open-meteo-offline-isolated-ci-20260930.json",
               "m4-behavior-heldout-isolated-ci-20260930.json",
+              "m5-native-isolated-ci-20260930.json",
           ):
               source = Path("planning/evidence") / name
               destination = Path(sys.argv[1]) / source
@@ -168,7 +173,9 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-# This CI validates foundation, M1 compatibility, and M2-M4 offline tests.
+# This CI validates foundation, M1 compatibility, and M2-M5 offline tests.
+# M5 includes a real local stdio fault process with a deterministic model.
+# Its native verifier offline mode checks contracts without starting the service.
 # M4 CI validates frozen suites and grader controls without paid provider calls.
 # M3 probes discover real local Filesystem and Open-Meteo MCP servers in the checkout
 # and a standalone copy. Offline CI does not make an Open-Meteo API request.

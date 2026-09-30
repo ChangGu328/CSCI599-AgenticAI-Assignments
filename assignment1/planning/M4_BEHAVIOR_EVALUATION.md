@@ -1,8 +1,12 @@
 # M4: Semantic Tool Choice and Grounded Answers
 
-Status: M4 local acceptance complete. Development, first-execution held-out, and
-standalone checks passed. See the [completion evidence](evidence/m4-completion-20260930.json),
-[ADR 0013](decisions/0013-m4-behavior-evaluation.md) and [STATUS.md](STATUS.md).
+Status: M4 acceptance complete and renewed after M5 runtime changes. The original
+M4 counts below remain historical. The active `evaluation/heldout.json` now points
+to the [M5 runtime freeze](evidence/m4-runtime-freeze-m5-20260930.json); its four
+fresh cases passed their first execution. See the renewal section below,
+[M5 completion evidence](evidence/m5-completion-20260930.json),
+[original M4 completion](evidence/m4-completion-20260930.json),
+[ADR 0013](decisions/0013-m4-behavior-evaluation.md), and [STATUS.md](STATUS.md).
 
 ## Scope and architecture
 
@@ -88,7 +92,11 @@ are immutable and missing usage remains unknown.
 The chosen provider and dependency versions are captured at execution. Known
 token counts and call caps are not a measured dollar invoice.
 
-## Executed development and corrective work
+## Original M4 development and corrective work
+
+This section describes the original M4 experiment, including its failed attempts,
+freeze, Tokyo held-out suite, and usage. Those reports were not changed when M5
+renewed acceptance against new runtime inputs.
 
 The [first development attempt](evidence/m4-behavior-development-20260930.json)
 passed arithmetic and the file quotation, then failed search-source assertions.
@@ -143,5 +151,40 @@ The [scanner review](evidence/m4-scanner-review-20260930.json) documents exact
 public-checksum exceptions and negative controls; final staged/history scans and
 GitHub exact-head CI are separate delivery checks.
 
-M4 completion leaves M5 faults/security/full local acceptance, M5C containers,
-M6 GCP, and M7 final deliverables and owner-written narrative outstanding.
+## Current M5 renewal
+
+M5 added weather provenance enforcement, conservative public-place validation,
+telemetry protections, and parser error handling. Those runtime changes invalidate
+the original freeze for current acceptance; historical passing results are not
+silently transferred to the new implementation.
+
+The [renewed development suite](evidence/m4-behavior-m5-development-20260930.json)
+passed all four existing development cases. The
+[new freeze](evidence/m4-runtime-freeze-m5-20260930.json) binds that accepted report,
+runtime, model identity, evaluator/helpers, runtime/dependency inputs, and notes.
+An [independent author](evidence/m5-heldout-authoring-20260930.json) then created
+fresh questions without live pretesting: division with an incidental weather term,
+a tool-contract note quotation, official Git documentation about ignored files,
+and Auckland weather. The earlier published suite is preserved byte-for-byte in
+[evaluation history](../evaluation/history/m4-heldout-20260930.json).
+
+The [first fresh held-out execution](evidence/m4-behavior-m5-heldout-20260930.json)
+passed all four cases against unchanged frozen inputs. No tuning or repeat live
+execution followed that result. The author knew the evaluator contract and prior
+cases; this is a small independently authored acceptance sample, not a statistically
+blinded benchmark. The now-published active set is regression data for later work.
+
+| Renewal run | Model calls | Input tokens | Output tokens | Tool calls |
+| --- | --- | --- | --- | --- |
+| M5 development, passed | 8 | 7,774 | 266 | One each: file read, search, geocode, forecast |
+| Fresh held-out, first execution passed | 8 | 7,607 | 267 | One each: file read, search, geocode, forecast |
+
+The renewed behavior totals are 16 model calls, 15,381 input tokens, 533 output
+tokens, and eight tool calls. These are part of the larger M5 totals, not additional
+usage beyond them. The [native TCP follow-up](evidence/m5-native-online-followup-20260930.json)
+separately passed launcher, socket, three-server, and memory acceptance; M4 ASGI
+evaluations still do not claim those transport checks. The
+[fresh standalone reproduction](evidence/m5-standalone-followup-20260930.json)
+passed both active offline suite/freeze checks, plus full regression and static
+checks. [M5 local completion](evidence/m5-completion-20260930.json) leaves GitHub
+delivery, M5C containers, M6 GCP, and M7 final owner-authored deliverables outstanding.

@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-completion-20260930.json",
+      "sha256": "2e1d432f0bc9305ce342a268093bb6e7300bd6a24d18313c13a40d52926e1044"
+    },
+    {
+      "path": "planning/prompts/2026-09-30T031603Z-start-m5.md",
+      "sha256": "22f9ddde0244371cc49f4b5654dea65c9e4fcfc2da204bae9eee28ac2d849280"
+    }
+  ],
+  "git_commit": "e4ddf50eeccc6894f277e2b29216b04fd81c22ba",
+  "id": "01790747475563473000-d3581d05c5b8",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Complete M5 native fault handling, weather authority validation, private telemetry robustness, bounded TCP acceptance and renewed independent behavior verification.",
+  "timestamp_utc": "2026-09-30T05:51:15.563492+00:00"
+}

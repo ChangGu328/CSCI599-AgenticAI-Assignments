@@ -58,3 +58,17 @@ paths = [
   '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m4-behavior-(?:development|development-offline|development-followup|development-accepted|development-standalone|development-ci|heldout|heldout-offline|heldout-standalone|heldout-ci|heldout-isolated-ci)-20260930\.json$''',
   '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m4-runtime-freeze-20260930\.json$''',
 ]
+
+# M5 retains the unchanged reviewed public API source checksum. Exact field,
+# digest and explicitly named evidence/export paths are all required.
+[[rules.allowlists]]
+description = "Exact public API checksum in named M5 native and renewed behavior evidence."
+condition = "AND"
+regexTarget = "match"
+regexes = ['''^api\.py": "344ab3d2cff94ac7e860bba82877576f379f42af1ac4be4d991fa52b07f931da"$''']
+paths = [
+  '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m5-native-(?:offline-local|online-local|online-followup|standalone|ci|isolated-ci)-20260930\.json$''',
+  '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m4-behavior-m5-(?:development|heldout|development-standalone|heldout-standalone)-20260930\.json$''',
+  '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m4-runtime-freeze-m5-20260930\.json$''',
+  '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m3-open-meteo-offline-m5-standalone-20260930\.json$''',
+]

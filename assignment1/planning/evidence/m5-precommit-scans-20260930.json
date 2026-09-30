@@ -1,0 +1,31 @@
+{
+  "candidate_file_count": 614,
+  "checks": [
+    {
+      "exit_code": 0,
+      "name": "candidate_snapshot",
+      "passed": true
+    },
+    {
+      "exit_code": 0,
+      "name": "staged",
+      "passed": true
+    },
+    {
+      "exit_code": 0,
+      "name": "existing_history",
+      "passed": true
+    },
+    {
+      "exit_code": 0,
+      "name": "validated_export",
+      "passed": true
+    }
+  ],
+  "config_sha256": "78e3e9550f3ce58ec59844168c141bc1231bf0074b8eca3a27095232e3014fd3",
+  "milestone": "M5",
+  "scanner": "Gitleaks 8.30.1",
+  "schema_version": 1,
+  "status": "passed",
+  "timestamp_utc": "2026-09-30T05:57:59.386334+00:00"
+}

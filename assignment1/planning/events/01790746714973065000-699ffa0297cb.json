@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-native-contract-correction-20260930.json",
+      "sha256": "374c1c0cf065258c23ec37bc10449674eed2a82c2f91f577688b4f410f976261"
+    },
+    {
+      "path": "planning/evidence/m5-native-online-local-20260930.json",
+      "sha256": "bc04a5639024982649d52aee6a64c1d7ba565b9426507bf46a0804fc4da689fb"
+    }
+  ],
+  "git_commit": "e4ddf50eeccc6894f277e2b29216b04fd81c22ba",
+  "id": "01790746714973065000-699ffa0297cb",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Preserve the first native weather format failure and correct the explicit acceptance question before one bounded followup.",
+  "timestamp_utc": "2026-09-30T05:38:34.973096+00:00"
+}

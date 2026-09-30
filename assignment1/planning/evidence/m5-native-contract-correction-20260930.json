@@ -1,0 +1,23 @@
+{
+  "author": "Coding agent implementation decision within owner-authorized M5",
+  "correction": "Request the local ISO date explicitly and record separate date/unit/source booleans. Preserve the existing acceptance conditions and production application; do not weaken safety policy or alter the failed report.",
+  "decision": "Correct the native weather question/check contract and add component-only diagnostics before one new full native acceptance attempt.",
+  "limits_of_diagnosis": "The transient answer was not retained. The exact failed date/unit/source component is unknown. The existing question requested a date, while its checker required ISO formatting; this is an independently identified contract mismatch, not proof of the exact failure cause.",
+  "maximum_total_model_calls_including_prior_attempt": 80,
+  "milestone": "M5",
+  "observed": "Four chats started; weather geocoding and forecast succeeded, but the final weather content check failed. Seven invalid requests consumed no model/tool calls; graceful and supervisor cleanup passed.",
+  "previous_report": {
+    "path": "planning/evidence/m5-native-online-local-20260930.json",
+    "sha256": "bc04a5639024982649d52aee6a64c1d7ba565b9426507bf46a0804fc4da689fb"
+  },
+  "prior_usage": {
+    "input_tokens": 7519,
+    "model_calls": 8,
+    "output_tokens": 313,
+    "tool_calls": 4
+  },
+  "raw_content_retained": false,
+  "retry_policy": "One corrective full native run with a fresh report and unchanged 10-chat/40-model/30-tool/512-output-token/900-second limits. No automatic paid retry. M4 development/freeze/fresh held-out remain required.",
+  "schema_version": 1,
+  "timestamp_utc": "2026-09-30T05:38:34.972388+00:00"
+}

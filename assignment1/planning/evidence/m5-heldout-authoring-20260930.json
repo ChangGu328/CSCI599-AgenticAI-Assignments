@@ -1,0 +1,66 @@
+{
+  "author": "Independent M5 held-out author subagent",
+  "author_task": "/root/m5_heldout_author",
+  "authored_at_utc": "2026-09-30T05:45:16.581610+00:00",
+  "authoring_scope": "Author four fresh held-out cases after the accepted M5 behavior renewal freeze; replace only the archived active suite and create this immutable authoring evidence. No runtime, evaluator, data, or dependency changes and no Git mutation commands.",
+  "authorship": {
+    "after_verified_freeze": true,
+    "distinct_from_runtime_and_evaluator_implementers": true,
+    "fresh_case_identifiers_and_questions": true,
+    "limitation": "The author knew the evaluator contract, development cases, and earlier held-out cases. Fresh questions were authored after the verified freeze without live pretesting. This is a small acceptance sample, not statistical generalization or a statistically blinded benchmark.",
+    "method": "Use division with an incidental weather word, a different bundled note and sentence, an official Git documentation topic and domain not used before, and a different public city and country.",
+    "prior_role": "No runtime or evaluator implementation role; read-only review of the suite schema, frozen-input validation, development cases, and earlier held-out archive for this authoring task."
+  },
+  "branch": "a1/m5-failure-safety",
+  "execution": {
+    "dependency_files_modified": 0,
+    "evaluator_files_modified": 0,
+    "live_case_executions": 0,
+    "mcp_calls": 0,
+    "model_calls": 0,
+    "network_calls": 0,
+    "runtime_files_modified": 0,
+    "validation_only": [
+      "freeze_fingerprints",
+      "load_suite",
+      "validate_freeze"
+    ]
+  },
+  "freeze": {
+    "path": "planning/evidence/m4-runtime-freeze-m5-20260930.json",
+    "runtime_model": "gpt-5.6-sol",
+    "sha256": "eff7fac947ae027f2bd9f57bb2d1e2a53bee5fae091174b822663b0e2152483e"
+  },
+  "freeze_timestamp_utc": "2026-09-30T05:39:36.888537+00:00",
+  "milestone": "M5",
+  "offline_checks": {
+    "accepted_development_and_freeze_passed": true,
+    "frozen_inputs_unchanged_after_authoring": true,
+    "new_files_are_english_ascii": true,
+    "new_note_and_quote": true,
+    "new_official_topic_and_domain": true,
+    "new_weather_city_and_country": true,
+    "old_active_matches_archived_bytes": true,
+    "suite_contract_passed": true
+  },
+  "previous_suite_archive": {
+    "byte_identical_to_old_active_before_replacement": true,
+    "path": "evaluation/history/m4-heldout-20260930.json",
+    "preserved_unchanged_after_authoring": true,
+    "sha256": "dda898078f0e3d741d59c3a037a5619e491e40d5a1751d37b757e8b5d695f860"
+  },
+  "schema_version": 1,
+  "status": "authored_and_offline_validated",
+  "suite": {
+    "case_count": 4,
+    "categories": [
+      "no_tool",
+      "filesystem",
+      "search",
+      "weather"
+    ],
+    "path": "evaluation/heldout.json",
+    "sha256": "121393f9a147f15ae8a23192e9caaae81cd6dbc6681586fef8e8b116dc9595ad"
+  },
+  "timestamp_utc": "2026-09-30T05:45:16.585648+00:00"
+}

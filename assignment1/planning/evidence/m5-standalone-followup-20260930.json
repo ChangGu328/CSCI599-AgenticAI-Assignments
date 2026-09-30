@@ -1,0 +1,90 @@
+{
+  "branch": "a1/m5-failure-safety",
+  "checks": [
+    {
+      "duration_seconds": 3.029,
+      "exit_code": 0,
+      "name": "locked_python_install"
+    },
+    {
+      "duration_seconds": 1.947,
+      "exit_code": 0,
+      "name": "locked_node_install"
+    },
+    {
+      "duration_seconds": 0.869,
+      "exit_code": 0,
+      "name": "foundation"
+    },
+    {
+      "duration_seconds": 14.459,
+      "exit_code": 0,
+      "name": "regression"
+    },
+    {
+      "duration_seconds": 0.38,
+      "exit_code": 0,
+      "name": "lint"
+    },
+    {
+      "duration_seconds": 0.037,
+      "exit_code": 0,
+      "name": "format"
+    },
+    {
+      "duration_seconds": 12.208,
+      "exit_code": 0,
+      "name": "types"
+    },
+    {
+      "duration_seconds": 2.325,
+      "exit_code": 0,
+      "name": "m3_offline"
+    },
+    {
+      "duration_seconds": 1.802,
+      "exit_code": 0,
+      "name": "m4_development_offline"
+    },
+    {
+      "duration_seconds": 1.572,
+      "exit_code": 0,
+      "name": "m4_heldout_offline"
+    },
+    {
+      "duration_seconds": 0.222,
+      "exit_code": 0,
+      "name": "m5_offline"
+    }
+  ],
+  "copy_boundary": "Assignment-local files only; workflow local-only exclusions applied; no parent files, Git metadata, environment file, installed dependencies, or raw artifacts copied.",
+  "credentials": "Fresh temporary HOME and explicit child environment omit provider credentials; no .env copied.",
+  "limitations": [
+    "Offline application reproduction; no paid model, Tavily search, weather API, Docker, or GCP calls. Dependency/bootstrap downloads use the network.",
+    "Node and uv are preinstalled host tools; Python is bootstrapped in the fresh temporary directory and project dependencies are freshly installed from assignment-local locks."
+  ],
+  "milestone": "M5",
+  "regression_summary": "379 passed, 1 skipped, 1 warning, 143 subtests passed in 11.62s",
+  "reports": [
+    {
+      "path": "planning/evidence/m3-open-meteo-offline-m5-standalone-20260930.json",
+      "sha256": "ad588f774897edce4d75aa8d8af3852db744f3102f839a79fd703316618e0ed4"
+    },
+    {
+      "path": "planning/evidence/m4-behavior-m5-development-standalone-20260930.json",
+      "sha256": "a8ecb28ed4d782b1983f3bbe88bf00b255340349e112c4c9374a5517a9c51ee7"
+    },
+    {
+      "path": "planning/evidence/m4-behavior-m5-heldout-standalone-20260930.json",
+      "sha256": "a470a4a82d7e4becb30d3a6237f320f766c5b632649451ccd604c6f15d6b7f97"
+    },
+    {
+      "path": "planning/evidence/m5-native-standalone-20260930.json",
+      "sha256": "0135beb0d373968ea8a1bb35c61b9dac1fccc39b521d851f71efaae270d35f99"
+    }
+  ],
+  "runtime_freeze_sha256": "eff7fac947ae027f2bd9f57bb2d1e2a53bee5fae091174b822663b0e2152483e",
+  "schema_version": 1,
+  "status": "passed",
+  "timestamp_utc": "2026-09-30T05:49:55.198044+00:00"
+}

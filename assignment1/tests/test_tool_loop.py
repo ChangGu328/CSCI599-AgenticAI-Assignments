@@ -28,7 +28,12 @@ NAMES = (
 
 
 def response(text: str = "Done", *, name: str = "", identifier: str = "call_1") -> AIMessage:
-    calls = [{"name": name, "args": {"query": "PUBLIC_QUERY"}, "id": identifier}] if name else []
+    arguments: dict[str, object] = {"query": "PUBLIC_QUERY"}
+    if name == "weather_geocode_location":
+        arguments = {"name": "Los Angeles"}
+    elif name == "weather_get_forecast":
+        arguments = {"latitude": 34.0522, "longitude": -118.2437}
+    calls = [{"name": name, "args": arguments, "id": identifier}] if name else []
     return AIMessage(
         content=text,
         tool_calls=calls,
@@ -60,8 +65,13 @@ class DoubleGateway:
         self.calls.append(name)
         if self.slow:
             await asyncio.sleep(1)
+        text = '{"weather":"PUBLIC_RESULT"}'
+        if name == "weather_geocode_location":
+            text = json.dumps(
+                {"results": [{"name": "Los Angeles", "latitude": 34.0522, "longitude": -118.2437}]}
+            )
         return ToolOutcome(
-            text='{"error":"invalid_arguments"}' if self.fail else '{"weather":"PUBLIC_RESULT"}',
+            text='{"error":"invalid_arguments"}' if self.fail else text,
             server=name.split("_", 1)[0],
             name=name,
             success=not self.fail,
@@ -152,7 +162,7 @@ async def test_controlled_tool_error_is_visible_as_error_to_model() -> None:
         (response(name="PRIVATE_UNKNOWN_TOOL", identifier="call_2"), "invalid_tool_call"),
         (response(name="tavily_search", identifier="call_2"), "search_call_limit"),
         (response(name="weather_geocode_location", identifier="call_2"), "weather_call_limit"),
-        (response(name="weather_get_forecast", identifier="call_2"), "weather_call_limit"),
+        (response(name="weather_get_forecast", identifier="call_3"), "weather_call_limit"),
     ],
 )
 async def test_loop_guards_do_not_execute_forbidden_calls(second: AIMessage, expected: str) -> None:
@@ -163,8 +173,17 @@ async def test_loop_guards_do_not_execute_forbidden_calls(second: AIMessage, exp
         first_name = second.tool_calls[0]["name"]
     else:
         first_name = "weather_geocode_location"
+    replies = [response(name=first_name), second]
+    expected_calls = 1
+    if expected == "weather_call_limit" and first_name == "weather_get_forecast":
+        replies = [
+            response(name="weather_geocode_location"),
+            response(name="weather_get_forecast", identifier="call_2"),
+            second,
+        ]
+        expected_calls = 2
     agent = ConversationAgent(
-        ScriptedModel([response(name=first_name), second]),
+        ScriptedModel(replies),
         gateway=gateway,
         max_tool_calls=1 if expected == "tool_call_limit" else 3,
     )
@@ -172,7 +191,8 @@ async def test_loop_guards_do_not_execute_forbidden_calls(second: AIMessage, exp
     with pytest.raises(ServiceError) as error:
         await agent.reply("Test limit", "a", metrics=metrics)
     assert error.value.code == expected
-    assert len(gateway.calls) == len(metrics.tool_events) == 1
+    assert len(gateway.calls) == len(metrics.tool_events) == expected_calls
+    assert all(event["success"] for event in metrics.tool_events)
     assert "PRIVATE_UNKNOWN_TOOL" not in str(metrics)
 
 
@@ -180,7 +200,7 @@ async def test_loop_guards_do_not_execute_forbidden_calls(second: AIMessage, exp
 async def test_cancelled_tool_attempt_is_counted_without_sensitive_details() -> None:
     metrics = TurnMetrics()
     agent = ConversationAgent(
-        ScriptedModel([response(name="weather_get_forecast")]),
+        ScriptedModel([response(name="weather_geocode_location")]),
         gateway=DoubleGateway(slow=True),
         request_timeout_seconds=0.02,
     )
@@ -211,6 +231,8 @@ def test_http_tool_metrics_exclude_content_and_capture_failure(tmp_path: Path) -
             "PRIVATE_SESSION",
             "PUBLIC_QUERY",
             "PUBLIC_RESULT",
+            "Los Angeles",
+            "34.0522",
         ]
     )
     event = next(

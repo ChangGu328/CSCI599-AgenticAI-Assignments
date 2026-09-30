@@ -211,7 +211,7 @@ a command argument or summary.
   (`uv sync --locked --dev`) and the pinned Node/npm runtime (`npm ci --ignore-scripts`).
   Run `uv run --frozen pytest -q`, `uv run --frozen ruff check .`,
   `uv run --frozen ruff format --check .`, and `uv run --frozen mypy`.
-  Strict typing covers `app`, `main.py`, and the M1-M4 evaluation/verification utilities; the
+  Strict typing covers `app`, `main.py`, and the M1-M5 evaluation/verification utilities; the
   older foundation workflow and its tests are not claimed as fully typed. Online probes require
   explicit invocation and use bounded calls; never put provider keys into CI.
 - Keep HTTP validation, graph orchestration, MCP access, settings, and telemetry
@@ -237,6 +237,12 @@ a command argument or summary.
   `session_id` mapped to `thread_id`. Do not substitute a custom history dictionary.
 - Verify transport errors, server tool errors, malformed responses, no-tool
   answers, chained calls, same-session recall, and cross-session isolation.
+- Retain the real stdio fault-process tests as protocol evidence; clearly identify
+  their deterministic model and test-only server. Native HTTP acceptance uses the
+  production entry point, all three production MCP servers, and a real model.
+  Run `python -m scripts.verify_m5 --offline --output <fresh-evidence-path>` in
+  the locked environment for CI; live acceptance requires explicit `--online`
+  invocation and a fresh evidence path. Keep failed reports unchanged.
 
 ## Security and operational constraints
 
@@ -262,6 +268,15 @@ a command argument or summary.
   stdio. Expose only the geocoding and forecast wrappers, translate only validated
   fields, use fixed Open-Meteo endpoints, and never expose user-selected MCP process
   commands or endpoint overrides. Treat returned weather data as untrusted content.
+- Require forecast coordinates from a successful public-place geocode in an
+  earlier model round of the same turn. Never accept stale, cross-session,
+  concurrent-turn, or model-invented coordinates as that evidence. Public-place
+  syntax checks reject common address/contact shapes but are not a complete PII
+  detector. Do not expand that claim in documentation.
+- Runtime log files and their rotation targets must be regular files with one
+  link, opened without following symlinks and with private descriptor permissions.
+  Reject FIFOs and aliases before writing or changing permissions. Do not claim
+  an OS sandbox or safety against a malicious process running as the same user.
 - Bound input size, tool output size, tool-call count, retries, and request time.
 - Do not record private model reasoning. Record observable inputs, selected tool
   names, sanitized arguments, results, errors, timings, and test conclusions.

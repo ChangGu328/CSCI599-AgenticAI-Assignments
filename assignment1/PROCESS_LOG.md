@@ -14,7 +14,9 @@ test, deployment, or learning outcome as completed.
   and the owner-directed M3 Open-Meteo replacement, package audit, cleanup,
   security review, testing, and evidence updates; M4 delegated evaluation/runner
   implementation, adversarial grading review, bounded development experiments,
-  citation-fidelity correction, and evidence/documentation updates.
+  citation-fidelity correction, and evidence/documentation updates; M5 delegated
+  real-protocol fault injection, adversarial safety implementation, native HTTP
+  verifier development, independent review, and documentation updates.
   Exact development model version has not been independently recorded in this log.
   Add a version only if it is available from the actual session record.
 - Other AI tools: none recorded yet. Add every additional tool actually used.
@@ -322,6 +324,110 @@ The [checkpoint](planning/evidence/m4-pr-checkpoint-20260930.json) records these
 facts. This record creates a new head, whose push and PR checks must pass before
 the final match-head GitHub merge. The merge outcome remains in GitHub and is
 referenced by the next work unit; no verification commit is pushed to main.
+
+M5 implementation checkpoint (2026-09-30 UTC): the owner requested entering M5.
+The [captured prompt](planning/prompts/2026-09-30T031603Z-start-m5.md) and
+[ADR 0014](planning/decisions/0014-m5-native-safety-acceptance.md) precede the
+implementation on `a1/m5-failure-safety`, based on merged M4 revision
+`e4ddf50eeccc6894f277e2b29216b04fd81c22ba`. The audit identified unenforced forecast
+coordinate provenance, permissive location text, unsafe existing log objects,
+and response-parser classification gaps. Scoped agents added exact earlier-round
+same-turn geocode authorization, conservative public-place checks, descriptor-based
+log validation/rotation, real stdio fault fixtures, and a native TCP verifier.
+The inherited M4 reports remain historical evidence; changed runtime inputs require
+renewed development, a new freeze, and fresh independently authored held-out cases.
+
+M5 targeted fault verification: eight real-protocol tests passed through installed
+MCP negotiation/discovery/invocation and the production HTTP application with a
+clearly labeled deterministic model. They cover startup/call EOF, server `isError`,
+invalid JSON, malformed MCP envelopes, deep nesting, tool timeout, request
+cancellation, safe subsequent requests, metadata privacy, and owned-child cleanup.
+A direct SDK probe established that a malformed envelope raises Pydantic
+`ValidationError`; the gateway now classifies it as an invalid tool response.
+Excessively nested JSON is also handled without escaping the tool boundary.
+The first fixture check used a client without the production elicitation handler;
+MCPAdapter cloned it, invalidating the connection assertion. Matching the production
+handler fixed that test setup. A later recorded development run caught log-handler
+initialization reading `backupCount` before the base class assigned it; the
+constructor now initializes it before opening the file. Failed workflow records
+remain preserved. Targeted lint and formatting passed after the corrections.
+
+M5 evidence boundary: the offline model's scripted explanation does not prove how
+the real model will describe every fault. A killed MCP child is not automatically
+reconnected; the service can handle a subsequent no-tool request, while restart
+restores the integration and clears instance memory. Public-place validation is
+conservative, and prompt-injection tests establish the enforced application access
+boundaries rather than universal model immunity. Current-runtime behavior renewal,
+complete healthy real-provider TCP/memory acceptance, final integrated checks,
+standalone reproduction, measured usage, and PR delivery are pending at this
+checkpoint. See [the safety guide](docs/m5-safety.md). No Docker or GCP work belongs
+to this milestone; M5C and M6 remain later gates. These are factual development
+notes, not the owner's final personal narrative or reflection.
+
+M5 native acceptance and correction (2026-09-30 UTC): the
+[initial native run](planning/evidence/m5-native-online-local-20260930.json)
+passed invalid-request checks and reached the weather task. Both weather tool
+calls succeeded, but the final content check failed. The raw answer was discarded,
+so the exact missing component cannot be established. Review independently found
+that the question requested a date while its checker required ISO formatting.
+The [recorded correction](planning/evidence/m5-native-contract-correction-20260930.json)
+made the local YYYY-MM-DD requirement explicit and added date/unit/source boolean
+diagnostics, preserving the same grader and production runtime. The
+[fresh full native run](planning/evidence/m5-native-online-followup-20260930.json)
+then passed all 22 checks over 17 requests: seven rejected invalid inputs without
+model/tool usage, ten valid chats, all three MCP integrations, interleaved A/B
+recall, fresh-session isolation, previous-question recall, and graceful cleanup.
+This is one separately recorded corrective run, not an automatic paid retry.
+
+M5 behavior renewal (2026-09-30 UTC): the changed production runtime passed all
+four [development cases](planning/evidence/m4-behavior-m5-development-20260930.json).
+After the [new freeze](planning/evidence/m4-runtime-freeze-m5-20260930.json), an
+[independent agent](planning/evidence/m5-heldout-authoring-20260930.json) authored
+fresh arithmetic, tool-contract note, official Git ignored-file documentation,
+and Auckland weather questions without live pretesting. The
+[first held-out execution](planning/evidence/m4-behavior-m5-heldout-20260930.json)
+passed all four cases against unchanged frozen inputs. The old held-out suite was
+archived byte-for-byte; no tuning or repeat execution followed the new result.
+
+The failed native attempt used eight model calls, 7,519 input tokens, and 313
+output tokens. The successful native run used 14 calls, 12,267 input tokens, and
+433 output tokens. Renewed development used eight calls, 7,774 input tokens, and
+266 output tokens; fresh held-out acceptance used eight calls, 7,607 input tokens,
+and 267 output tokens. All four runs together used 38 model calls, 35,167 input
+tokens, 1,279 output tokens, and 16 tool calls: four each to Filesystem, Tavily,
+geocoding, and forecast. These observed counts include the failure and are not a
+currency invoice. No raw answers, tool results, or private reasoning were saved.
+
+M5 local completion (2026-09-30 UTC): the complete local suite passed 380 tests
+and 143 subtests; 87 Python files passed formatting and 17 sources passed strict
+typing. Locked Python/Node audits reported no known vulnerabilities. The first
+[assignment-only reproduction](planning/evidence/m5-standalone-20260930.json)
+failed during locked Python installation before application checks. Its report
+remains preserved. The [follow-up](planning/evidence/m5-standalone-followup-20260930.json)
+bootstrapped pinned Python in a fresh temporary directory, installed both locks,
+and passed all eleven steps. The isolated copy passed 379 tests, 143 subtests,
+one expected parent-mirror skip, foundation/static checks, genuine offline M3
+discovery, active M4 contracts/freeze checks, and the offline M5 contract. No
+parent files, Git metadata, `.env`, inherited provider credentials, or installed
+dependencies were copied. Bootstrap/dependency downloads used the network;
+application checks made no paid or weather API calls. The
+[scanner review](planning/evidence/m5-scanner-review-20260930.json) records exact
+public-checksum exceptions and four negative/positive scope controls. The
+[completion report](planning/evidence/m5-completion-20260930.json) establishes local
+M5 acceptance; final secret scans, exact-head CI, and PR delivery remain separate
+checks. M5C containers, M6 GCP, and M7 owner-authored submission remain later work.
+
+M5 delivery checkpoint (2026-09-30 UTC):
+[PR #9](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/9)
+contains source revision `534010daf93dafee897a94a5232d1de3115c31df` and is mergeable
+in the private repository. Its push CI passed; a pull-request event run was not
+yet visible at the recorded checkpoint. The
+[receipt](planning/evidence/m5-pr-checkpoint-20260930.json) preserves that distinction.
+The independent review and final candidate/staged/history/export scans passed.
+This metadata-only record creates a new head; both push and pull-request CI must
+pass for that exact head before GitHub match-head merge. Final merge/check outcomes
+remain on the PR; no verification commit is pushed to main. Runtime, evaluator,
+locks, data, and accepted paid evidence are unchanged.
 
 ## 4. What I Learned
 

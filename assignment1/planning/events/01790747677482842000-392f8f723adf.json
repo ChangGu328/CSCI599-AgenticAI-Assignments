@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-final-review-20260930.json",
+      "sha256": "a31910d73002a7cd6f95e0a55342b2f3250cfea187316ee55d5a4ab43d31faf7"
+    }
+  ],
+  "git_commit": "e4ddf50eeccc6894f277e2b29216b04fd81c22ba",
+  "id": "01790747677482842000-392f8f723adf",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Independent final review found no material blocker in M5 source/evidence integrity, acceptance validators, usage totals, historical preservation or native-only scope.",
+  "timestamp_utc": "2026-09-30T05:54:37.482870+00:00"
+}

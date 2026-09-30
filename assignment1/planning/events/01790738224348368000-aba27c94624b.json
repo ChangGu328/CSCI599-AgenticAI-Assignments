@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-30T031603Z-start-m5.md",
+      "sha256": "22f9ddde0244371cc49f4b5654dea65c9e4fcfc2da204bae9eee28ac2d849280"
+    }
+  ],
+  "git_commit": "e4ddf50eeccc6894f277e2b29216b04fd81c22ba",
+  "id": "01790738224348368000-aba27c94624b",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "The owner requested entering M5. Preserve the established native-local fault/security and complete HTTP acceptance scope, automatic English prompt/decision capture, fresh feature branch, and PR-only delivery. M5C and GCP remain later stages.",
+  "timestamp_utc": "2026-09-30T03:17:04.348395+00:00"
+}

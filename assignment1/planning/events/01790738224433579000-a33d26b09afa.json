@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M5",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-30T031603Z-start-m5.md",
+      "sha256": "22f9ddde0244371cc49f4b5654dea65c9e4fcfc2da204bae9eee28ac2d849280"
+    }
+  ],
+  "git_commit": "e4ddf50eeccc6894f277e2b29216b04fd81c22ba",
+  "id": "01790738224433579000-a33d26b09afa",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "Started M5 from verified M4 merge e4ddf50 on a1/m5-failure-safety; auditing concrete fault/security gaps and planning bounded full local acceptance.",
+  "timestamp_utc": "2026-09-30T03:17:04.433598+00:00"
+}

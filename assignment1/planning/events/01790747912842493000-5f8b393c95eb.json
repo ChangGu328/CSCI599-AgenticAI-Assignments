@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-precommit-scans-20260930.json",
+      "sha256": "f4e3d3f6ab9170ee897ee7029c8f61d654df12452b351e5d39740c96bf88c67f"
+    },
+    {
+      "path": "planning/evidence/m5-final-review-20260930.json",
+      "sha256": "a31910d73002a7cd6f95e0a55342b2f3250cfea187316ee55d5a4ab43d31faf7"
+    }
+  ],
+  "git_commit": "e4ddf50eeccc6894f277e2b29216b04fd81c22ba",
+  "id": "01790747912842493000-5f8b393c95eb",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Final candidate, staged, existing-history and validated evidence-export Gitleaks scans passed with default rules and narrow reviewed checksum exceptions. Independent review and English relative-link checks passed.",
+  "timestamp_utc": "2026-09-30T05:58:32.842523+00:00"
+}
