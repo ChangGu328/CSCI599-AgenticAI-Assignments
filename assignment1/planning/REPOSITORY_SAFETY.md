@@ -77,8 +77,9 @@ expand this exception to arbitrary hashes, evidence directories, or credentials.
 | Cloud/SSH state and private agent authentication/history | Exclude | Exclude |
 | Virtual environments, IDE state, caches, generated build output | Exclude | Exclude |
 | Raw logs, raw traces, `.private/`, `.local/`, `.artifacts/` | Exclude | Exclude |
-| Curated SQLite database data | Retain if required and reviewed | Retain if needed at runtime |
-| SQLite journal, WAL and SHM sidecars | Exclude | Exclude |
+| Reviewed public Markdown notes | Retain | Retain read-only runtime notes |
+| Weather responses, MCP caches, and raw remote output | Exclude | Do not persist or include |
+| Generic SQLite journal, WAL and SHM sidecars | Exclude | Exclude |
 
 The root and assignment `.gitignore` policies are intentionally mirrored. The
 assignment retains its own complete rules. `.gcloudignore` is independent, and
@@ -124,9 +125,10 @@ upgrade, visibility change, or repository-wide policy change was made by this au
 Docker's engine was unavailable locally during the audit. Recursive patterns were
 reviewed, but a real image build remains a later milestone gate. Native GCloud
 upload-file listing was tested without uploading or deploying anything. The current
-foundation text checker is not yet a binary-data validator; adapt it with explicit
-safe binary handling before tracking a SQLite binary. M3 instead tracks reviewed
-JSON and notes, generating its verified database under ignored `.artifacts/`.
+foundation text checker is not a general binary-data validator. M3 tracks only
+reviewed Markdown notes for Filesystem; Open-Meteo responses and MCP caches remain
+untracked runtime data. The external weather server is installed from the exact
+lockfile and is not copied into the repository as original source.
 
 ## References
 

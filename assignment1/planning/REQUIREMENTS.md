@@ -62,33 +62,31 @@ exposes no MCP tools; the M3 implementation is tracked separately below. M1
 compatibility evidence remains valid within its original bounded component scope
 and is not relabeled as production integration.
 
-## Verified M3 integration evidence
+## M3 replacement implementation and evidence
 
-[ADR 0011](decisions/0011-three-mcp-runtime-integrations.md) defines the implemented
-three-server boundary. The [gateway](../app/mcp_gateway.py) uses real MCP discovery
-and invocation through the maintained adapter. It exposes one Filesystem read,
-two original Course Resources lookups, and one Tavily search capability. The
-[agent loop](../app/agent.py) gives the model their schemas and descriptions,
+[ADR 0012](decisions/0012-open-meteo-replaces-course-resources.md) supersedes the
+former third-server choice. The [gateway](../app/mcp_gateway.py) uses real MCP
+discovery and invocation through the maintained adapter. Its target boundary exposes
+one Filesystem read, two narrow Open-Meteo weather wrappers, and one Tavily search.
+The [agent loop](../app/agent.py) gives the model their schemas and descriptions,
 permits direct answers, and carries observed results into subsequent model calls.
 The implementation does not route requests through keyword rules.
 
-| Requirement | Implemented code and offline checks | M3 acceptance evidence / remaining gate |
+| Requirement | Replacement implementation and offline checks | M3 acceptance evidence / remaining gate |
 | --- | --- | --- |
-| MCP-01, MCP-02 | Gateway lifespan opens Filesystem and Course Resources stdio clients plus the configured Tavily HTTP client; [gateway tests](../tests/test_mcp_gateway.py) include genuine local protocol discovery/calls | [Offline](evidence/m3-offline-20260929.json) and [online](evidence/m3-online-20260929.json) reports passed with cleanup verified |
-| MCP-03 | Gateway enforces restrictive public and discovered JSON Schemas; [catalog tests](../tests/test_catalog.py) exercise actual MCP schemas and bounded typed tools | Schema/access checks passed in the M3 offline and online reports |
-| EXTRA-01 | Three distinct server configurations with genuine client transports; the [original catalog server](../mcp_servers/course_resources.py) reads an independently prepared public SQLite catalog | The online report passed genuine discovery/calls across all three servers; local-only mode alone would be insufficient |
-| EXTRA-02, ATTR-02 | [Server guide](../mcp_servers/README.md) explains the database role and official references; public catalog records identify note files for a later Filesystem read | Final README completeness/attribution review remains M7 |
-| API-01, QUALITY-01 | HTTP lifespan owns gateway/provider/graph; tool-loop and [concurrency tests](../tests/test_tool_concurrency.py) cover complete-turn commits, bounded attempts, request-local metrics, and isolated native history | [HTTP report](evidence/m3-http-20260929.json) passed three real provider/tool chats with correlated runtime metadata |
-| AGENT-01, AGENT-02, AGENT-03 | [Offline orchestration tests](../tests/test_tool_loop.py) exercise semantic-loop mechanics, no-tool replies with tools available, dependent results, and failure recovery using explicit doubles | Broader real model selection, dependent-chain quality, and held-out evaluation remain M4 |
-| ERR-01, ERR-02, ERR-03, SEC-01 | Gateway tests distinguish sanitized transport, server-tool, and malformed-output errors; catalog tests verify parameterized read-only access and integrity | These bounded M3 checks do not complete M5 fault injection or full native safety acceptance |
+| MCP-01, MCP-02 | Gateway lifespan opens Filesystem and pinned `open-meteo-mcp-server@2.5.0` stdio clients plus the configured Tavily HTTP client; [gateway tests](../tests/test_mcp_gateway.py) cover genuine local discovery and bounded calls | [Offline](evidence/m3-open-meteo-offline-20260930.json) and [online](evidence/m3-open-meteo-online-20260930.json) replacement reports passed with cleanup verified |
+| MCP-03 | Gateway enforces restrictive public and discovered JSON Schemas, translates only allowlisted weather arguments, and reconstructs bounded typed results | Offline schema/access checks and unit fault cases passed without an unintended live request |
+| EXTRA-01 | Three distinct server configurations with genuine client transports; the community weather server is started from the exact installed package entry point | Online evidence called Open-Meteo geocoding and forecast plus Tavily; local-only evidence is not used for this criterion |
+| EXTRA-02, ATTR-02 | [M3 guide](M3_MCP_INTEGRATIONS.md) explains the weather role and attributes `cmer81/open-meteo-mcp`, its MIT license, and Open-Meteo data | Final README completeness and current terms/attribution review remain M7 |
+| API-01, QUALITY-01 | HTTP lifespan owns gateway/provider/graph; tool-loop and [concurrency tests](../tests/test_tool_concurrency.py) cover complete-turn commits, bounded attempts, request-local metrics, and isolated native history | [HTTP evidence](evidence/m3-open-meteo-http-20260930.json) correlated Filesystem, dependent geocode/forecast, and Tavily calls with seven bounded model calls |
+| AGENT-01, AGENT-02, AGENT-03 | [Offline orchestration tests](../tests/test_tool_loop.py) exercise no-tool replies, dependent weather-result mechanics, and failure recovery using explicit doubles | Broader real-model selection, dependent-chain quality, and held-out evaluation remain M4 |
+| ERR-01, ERR-02, ERR-03, SEC-01 | Gateway tests distinguish sanitized transport, server-tool, malformed-output, schema, non-finite-number, and oversize failures | These bounded M3 checks do not complete M5 fault injection, privacy, or full native safety acceptance |
 
-All three M3 reports passed. HTTP produced three successful chats, each with two
-model calls and one expected tool call: Filesystem read, catalog lookup, and Tavily
-search. Six model calls used 4,566 input and 172 output tokens. The direct online
-and HTTP probes together made two Tavily searches. Cleanup was verified in each
-report. Directed smoke queries establish integration within this observed scope;
-they do not satisfy every reasoning or security criterion. M4, M5, M5C, M6, and M7
-remain separate milestones. No container or GCP deployment is part of M3.
+The 2026-09-29 M3 reports remain immutable evidence for the superseded third-server
+design and do not establish Open-Meteo acceptance. The new offline, online, HTTP,
+and standalone reports record replacement source/dependency identities, real
+weather calls where required, Tavily/model usage, and owned-process cleanup. No
+container or GCP deployment is part of M3.
 
 ## Required delivery and platform constraints
 

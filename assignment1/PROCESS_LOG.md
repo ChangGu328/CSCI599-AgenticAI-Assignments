@@ -10,7 +10,9 @@ test, deployment, or learning outcome as completed.
 - OpenAI Codex: used for assignment planning, repository scaffolding, and delegated
   M1 dependency research and probes, and M2 graph/HTTP implementation, delegated
   verification tooling, independent review, and documentation; M3 delegated
-  catalog/gateway/probe implementation, integration, review, and verification.
+  catalog/gateway/probe implementation, integration, review, and verification;
+  and the owner-directed M3 Open-Meteo replacement, package audit, cleanup,
+  security review, testing, and evidence updates.
   Exact development model version has not been independently recorded in this log.
   Add a version only if it is available from the actual session record.
 - Other AI tools: none recorded yet. Add every additional tool actually used.
@@ -170,6 +172,60 @@ status and ordinary-process confinement limits remain explicit. See the
 [completion evidence](planning/evidence/m3-completion-20260929.json).
 M4 behavior evaluation, M5 complete safety, M5C containerization, M6 GCP, and M7
 submission remain pending. These are factual notes for the owner's final narrative.
+
+M3 replacement progress (2026-09-30 UTC): the owner replaced the original local
+third server with the assignment handout's keyless Open-Meteo weather option. The
+agent recorded the translated prompt and ADR 0012 before implementation, reopened
+M3, and worked on branch `a1/m3-open-meteo-replacement`. The retired server source,
+builder, catalog data, dedicated notes/tests, generated database, and compiled
+remnants were removed. Immutable earlier prompts, ADR 0011, events, and reports
+remain historical facts and are explicitly superseded for the current design.
+
+The replacement pins the external community
+[`open-meteo-mcp-server@2.5.0`](https://github.com/cmer81/open-meteo-mcp) package
+and starts its installed entry point over local stdio. The gateway discovers all
+17 upstream tools but exposes only bounded geocoding and forecast wrappers. Review
+found that the package imports dotenv at startup and logs location arguments to
+stderr. The final launcher therefore uses an empty per-process temporary working
+directory, a nonexistent dotenv path, a credential/proxy-free child environment,
+disabled caching, and discarded server stderr. No external source code was copied
+or substantially adapted; the package is used through its published interface and
+is attributed in the README along with Open-Meteo data.
+
+The final local suite passed 229 tests and 82 subtests; lint, strict typing, both
+lock checks, and Python/Node advisory checks passed with no known vulnerabilities.
+The first format check reported one line-wrap difference; the correction and
+passing follow-up are preserved in the event ledger. A fresh assignment-only copy
+installed both lockfiles and passed 228 tests, one expected parent-mirror skip, 82
+subtests, static checks, foundation checks, and real offline MCP discovery. Online
+protocol evidence records one Open-Meteo geocoding call, one dependent forecast,
+and one Tavily search without retries. Three production HTTP chats used the exact
+Filesystem, geocode-to-forecast, and Tavily paths with seven model calls, 6,811
+input tokens, and 264 output tokens. Reports retain only reviewed structural and
+usage metadata. See the [offline](planning/evidence/m3-open-meteo-offline-20260930.json),
+[online](planning/evidence/m3-open-meteo-online-20260930.json),
+[HTTP](planning/evidence/m3-open-meteo-http-20260930.json), and
+[standalone](planning/evidence/m3-open-meteo-standalone-20260930.json) evidence.
+The [completion report](planning/evidence/m3-open-meteo-completion-20260930.json)
+maps the evidence to the M3 criteria.
+
+The first final pre-PR regression invocation resolved the system Node v26.8.1
+instead of the required v24.21.0. The gateway correctly rejected the mismatch
+before starting the local MCP processes. No application code or version check was
+changed; selecting the already installed exact runtime made the same suite pass
+229 tests and 82 subtests. Final lint, format, typing, and foundation checks also
+passed. The failed event and its passing follow-up are linked in the
+[final verification report](planning/evidence/m3-open-meteo-final-verification-20260930.json).
+No container or cloud action occurred; M4 and later gates remain pending.
+
+M3 replacement delivery checkpoint (2026-09-30 UTC):
+[PR #7](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/7)
+targets `main` from `a1/m3-open-meteo-replacement`. Both the branch-push and
+pull-request verification jobs passed for implementation commit
+`78cc340293877824dc02c92eaabdbd01108d84ff`. The assignment-local
+[PR record](planning/evidence/m3-open-meteo-pr-20260930.json) preserves the job
+links and explicitly requires CI to pass again for the traceability commit before
+GitHub merge. This checkpoint does not claim a merge or a direct update to `main`.
 
 ## 4. What I Learned
 

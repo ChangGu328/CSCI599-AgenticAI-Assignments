@@ -1,10 +1,15 @@
 # M3: Three Real MCP Integrations
 
-The native application now discovers and calls Filesystem MCP, Tavily hosted MCP,
-and an original Course Resources SQLite MCP server. The three targeted HTTP smoke
-requests passed with actual model-selected tools. This is M3 integration evidence;
-broad behavior evaluation remains M4 and complete safety acceptance remains M5.
-No container or GCP project is required. Run commands from this assignment directory.
+M3 was reverified after replacing the original local third server with the
+community Open-Meteo weather MCP. The native application discovers and
+calls Filesystem MCP, the pinned Open-Meteo MCP package, and Tavily hosted MCP.
+The replacement offline, online, production HTTP, and standalone reports passed.
+Earlier M3 reports remain immutable
+historical evidence for the superseded server and do not verify this design.
+
+No container or GCP project is required. Native local acceptance remains the gate
+before M5C containerization and M6 cloud setup. Run commands from the assignment
+directory.
 
 ## Setup and launch
 
@@ -27,19 +32,26 @@ uv sync --locked --dev
 npm ci --ignore-scripts
 ```
 
-For a new setup only, copy `.env.example` to `.env`, privately configure both
+The lockfile installs `open-meteo-mcp-server@2.5.0` from the npm registry. Runtime
+starts its already-installed `dist/index.js` entry point directly. It never invokes
+`npx`, `@latest`, or a user-selected executable. The package requires no weather API
+key. A real forecast call still requires outbound access to Open-Meteo.
+
+For a new setup only, copy `.env.example` to `.env`, privately configure
 `OPENAI_API_KEY` and `TAVILY_API_KEY`, and run `chmod 600 .env`. Preserve an existing
-file; never put keys in command arguments, URLs, reports, or Git. Named environment
-values override local `.env` values without interpolation. No GCP values are used.
+file; never put keys in command arguments, URLs, reports, or Git. Open-Meteo has no
+secret setting. Named environment values override local `.env` values without
+interpolation. No GCP values are used.
 
 ```sh
 uv run --frozen python main.py
 ```
 
-The default address is `http://127.0.0.1:8080`. Stop with Ctrl-C. Startup verifies
-bundled data, builds or validates the SQLite database, creates a temporary note
-snapshot, starts both local MCP processes, and discovers all three servers.
-Shutdown closes MCP sessions, subprocesses, provider clients, and logging resources.
+The default address is `http://127.0.0.1:8080`. Stop with Ctrl-C. Startup creates a
+temporary note snapshot, starts Filesystem and Open-Meteo as separate local stdio
+processes, connects to Tavily in `all` mode, and discovers each server's real tools.
+Startup discovery does not make a weather API request. Shutdown closes MCP sessions,
+subprocesses, provider clients, and logging resources.
 
 ```sh
 curl -sS http://127.0.0.1:8080/health
@@ -51,120 +63,143 @@ curl -sS http://127.0.0.1:8080/chat \
 `POST /chat` retains the M2 contract: exactly `query` and `session_id` in the
 request, and `{"response":"..."}` on success. The instance/request correlation
 headers and controlled error format are unchanged. `/health` does not call the
-model or search; successful startup discovery is not proof of later availability.
-See [the M2 contract and limits](M2_LOCAL_SERVICE.md) for shared HTTP behavior.
+model, Tavily, or the weather API; successful startup discovery is not proof of
+later network availability. See [the M2 contract and limits](M2_LOCAL_SERVICE.md)
+for shared HTTP behavior.
 
 ## Modes and budgets
 
 | Setting | Default | Behavior |
 | --- | --- | --- |
-| `A1_MCP_MODE` | `all` | All three servers; Tavily key required |
-| `A1_MCP_MODE=local` | Explicit override | Filesystem and Course Resources only |
-| `A1_MCP_MODE=off` | Explicit override | Historical M2 no-tool mode; no Node/Tavily requirement |
+| `A1_MCP_MODE` | `all` | Filesystem and Open-Meteo stdio plus Tavily; Tavily key required |
+| `A1_MCP_MODE=local` | Explicit override | Filesystem and Open-Meteo only; weather calls still use the public internet |
+| `A1_MCP_MODE=off` | Explicit override | Historical M2 no-tool mode; no Node or Tavily requirement |
 | `A1_MAX_TOOL_CALLS` | 3 | 1-6 total calls per turn |
 | `A1_MAX_MODEL_CALLS` | 4 | 2-7; at least tool limit plus one |
 | Tavily calls | At most 1 per turn | Basic search; 1-3 results |
-| Tool execution | 20 seconds | Also bounded by whole-turn deadline |
-| `A1_REQUEST_TIMEOUT_SECONDS` | 60 | Covers session wait and model/tool loop, accepted up to 90 |
+| Tool execution | 20 seconds | Also bounded by the whole-turn deadline |
+| `A1_REQUEST_TIMEOUT_SECONDS` | 60 | Covers session wait and model/tool loop; accepted up to 90 |
 | `A1_MAX_OUTPUT_TOKENS` | 512 | Per model request; no SDK retries |
 
 `local` and `off` are development modes and do not establish three-server
-acceptance. Ordinary tests use injected model doubles and real local MCP cases;
-they do not make paid calls. Model/tool limits constrain each turn, not total
-account spending. Client retries can incur new charges.
+acceptance. Ordinary tests use injected model doubles and real local MCP discovery;
+they make no paid model call, Tavily search, or live weather request. Model/tool
+limits constrain each turn, not total account spending.
 
-## Tools and data boundaries
+## Tools and trust boundaries
 
 | Exposed name | Inputs | Source and restrictions |
 | --- | --- | --- |
 | `filesystem_read_text_file` | `path` | Exact enum of bundled note basenames; no arbitrary path, writes, or directory operations |
-| `resources_search_resources` | `query`, optional `limit` | Query 1-200 characters, limit 1-10; parameterized read-only SQLite search |
-| `resources_get_resource` | `resource_id` | Validated bounded ID; returns one record or null |
+| `weather_geocode_location` | `name`, optional `count`, optional `country_code` | Public place name, 2-100 characters; at most five results; optional two-letter country code |
+| `weather_get_forecast` | `latitude`, `longitude`, optional `forecast_days`, optional `temperature_unit` | Coordinates in valid ranges; 1-7 days; Celsius or Fahrenheit; fixed current/daily fields |
 | `tavily_search` | `query`, optional `max_results` | Query 1-400 characters, results 1-3; fixed hosted HTTPS endpoint |
 
-MCPAdapter imports real discovered tools. Arguments must pass both the restrictive
-public tool schema and the discovered upstream schema after authorized translation.
-The model sees only four allowed tools even though upstream discovery advertises
-14 Filesystem and five Tavily tools. Production uses automatic tool choice and
-never keyword routing. `strict=False` preserves optional fields; it does not skip
-local validation. Tool errors become controlled error messages for the model.
-Invalid names/IDs, budget exhaustion, and invalid final answers fail the turn.
+MCPAdapter imports real discovered tools. The installed weather package currently
+advertises seventeen tools, including upstream `geocoding` and `weather_forecast`;
+the application exposes only the two narrower wrappers above. The gateway translates
+validated wrapper inputs to the upstream schemas and reconstructs bounded outputs
+from an explicit field allowlist. Forecast requests fix the timezone behavior,
+weather variables, best-match model, wind and precipitation units, and time format.
+Callers cannot choose an upstream tool, executable, API endpoint, request header,
+or arbitrary upstream parameter.
 
-The original additional server adds structured metadata lookup: IDs, topics,
-source URLs, and note paths. This supports future dependent catalog-to-file tasks
-without exposing SQL. `data/resources.json` and six original English notes are
-tracked. The generated database is ignored at `.artifacts/catalog/resources.sqlite`.
-It is verified against source hashes, schema, and rows before reuse; a stale or
-unknown database is rejected without overwriting it. After an intentional fixture
-edit, inspect and preserve the old generated database before rebuilding with
-`uv run --frozen python -m scripts.build_catalog`.
+The model receives restrictive wrapper schemas and descriptions. It can answer
+without a tool or use geocoding coordinates in a dependent forecast call. Production
+uses automatic tool choice and never keyword routing. Invalid names, fields, IDs,
+schema values, non-finite numbers, oversized responses, budget exhaustion, and
+invalid final answers fail with controlled outcomes.
 
 Filesystem receives a temporary snapshot containing only bundled public notes,
-with read-only file permissions. Child environments exclude provider keys and
-ambient proxy/debug settings. Tavily uses a bearer header, never a key in its URL;
-its client rejects redirects and ambient proxies. Results are bounded and checked
-before returning to the model. Remote content is untrusted reference data.
-These local subprocesses are ordinary host processes, not an operating-system
-sandbox. SDKs receive responses before application-level output checks; M5 owns
-broader failure and security acceptance. Secret-pattern checks are defense in depth,
-not a complete detector for all private information.
+with read-only file permissions. Child environments exclude provider keys, proxy
+variables, debug settings, and Open-Meteo endpoint overrides. Open-Meteo caching is
+disabled for the child process. Tavily uses a bearer header, never a key in its URL;
+its client rejects redirects and ambient proxies. Remote content is untrusted
+reference data.
+
+Local MCP subprocesses are ordinary host processes, not an operating-system sandbox.
+The Open-Meteo package itself performs outbound HTTP requests. Application-level
+schema, result, timeout, and size checks limit the exposed capability but do not
+prove wire-level confinement. M5 owns broader failure, privacy, and security
+acceptance. A location may reveal personal information; tests use fixed public
+cities, and metadata logs omit queries, coordinates, arguments, and results.
+
+## Why Open-Meteo is the third server
+
+Weather adds a useful structured capability that differs from static file reading
+and broad web search. A question such as "What is the forecast for Seattle?" can
+demonstrate dependent reasoning: geocode a place, pass the returned coordinates to
+the forecast tool, then explain the result. The live data also makes genuine tool
+use observable without relying on a memorized static answer.
+
+The integration uses the community
+[`cmer81/open-meteo-mcp`](https://github.com/cmer81/open-meteo-mcp) implementation,
+distributed through npm as `open-meteo-mcp-server`, pinned to version 2.5.0. The
+package declares the MIT license. Weather and geocoding data come from
+[Open-Meteo](https://open-meteo.com/). Open-Meteo describes its free API as
+keyless for non-commercial use and requires attribution; current terms and limits
+must be rechecked before deployment or any different use. This project neither
+claims authorship of the external server nor redistributes its source as original
+assignment code.
 
 ## Memory and observable evidence
 
 One native LangGraph `InMemorySaver` retains successful turns by `session_id`.
 Successful history includes the human message, assistant tool calls, tool results,
 and final answer. The entire turn is committed after a valid final answer; failed
-partial tool transcripts do not become successful history. Failed pending queries
-can remain in native in-memory checkpoints. Session IDs are routing labels rather
-than authenticated identities; keep local binding on loopback.
+partial transcripts do not become successful history. Failed pending queries can
+remain in native in-memory checkpoints. Session IDs are routing labels rather than
+authenticated identities; keep local binding on loopback.
 
-Ignored private runtime logs retain request/session tags, model and tool counts,
-allowed tool names, server names, statuses, durations, result lengths, and available
-aggregate token usage. They omit prompts, answers, arguments, result content,
-credentials, and hidden reasoning. Usage is unknown when a provider attempt did
-not return accounting; an error is not proof of zero cost. Only reviewed sanitized
-English reports enter the versioned planning ledger.
+Ignored private runtime logs retain generated request/session tags, model and tool
+counts, allowed tool names, server names, statuses, durations, result lengths, and
+available aggregate token usage. They omit prompts, answers, arguments, result
+content, credentials, exact locations, and hidden reasoning. Usage is unknown when
+a provider attempt does not return accounting; an error is not proof of zero cost.
+Only reviewed sanitized English reports enter the versioned planning ledger.
 
 ## Repeatable acceptance
 
-Use a new output filename for every run; existing evidence cannot be replaced.
-Each explicit probe supervises its own child processes and verifies cleanup.
+Use a new output filename for every run; existing evidence cannot be replaced. Each
+explicit probe supervises its own child processes and verifies cleanup.
 
 ```sh
-uv run --frozen python scripts/workflow.py run --label m3-local-protocol -- \
+uv run --frozen python scripts/workflow.py run --label m3-open-meteo-offline -- \
   uv run --frozen python -m scripts.verify_m3 --offline \
-  --output planning/evidence/m3-offline-new-run.json
+  --output planning/evidence/m3-open-meteo-offline-newrun-20260930.json
 ```
 
-The offline mode discovers and invokes both local production servers, checks
-fixture/result agreement, rejects traversal, unavailable write tools, extra SQL
-arguments and invalid limits, and checks subprocess cleanup. It needs no keys.
+Offline mode starts the real installed Filesystem and Open-Meteo MCP subprocesses,
+uses `tools/list`, performs an allowed Filesystem read, validates exposed/discovered
+schemas, rejects traversal and invalid weather arguments before any network call,
+and checks subprocess cleanup. It does not call the Open-Meteo API.
 
 ```sh
-uv run --frozen python scripts/workflow.py run --label m3-remote-protocol -- \
+uv run --frozen python scripts/workflow.py run --label m3-open-meteo-online -- \
   uv run --frozen python -m scripts.verify_m3 --online \
-  --output planning/evidence/m3-online-new-run.json
-uv run --frozen python scripts/workflow.py run --label m3-tool-http -- \
+  --output planning/evidence/m3-open-meteo-online-newrun-20260930.json
+uv run --frozen python scripts/workflow.py run --label m3-open-meteo-http -- \
   uv run --frozen python -m scripts.verify_m3 --http \
-  --output planning/evidence/m3-http-new-run.json
+  --output planning/evidence/m3-open-meteo-http-newrun-20260930.json
 ```
 
-Online mode adds at most one direct Tavily search and no model request. HTTP mode
-starts the actual production launcher and sends at most three chats; each permits
-at most four model calls and three tool calls, including at most one search.
-The probe never retries a paid call. It correlates actual runtime tool names with
-the three HTTP requests rather than accepting unsupported model claims.
+Online protocol mode adds exactly one bounded public-city geocoding call, one
+dependent forecast call, and one Tavily search, with no model request. HTTP mode
+starts the production launcher and sends at most three chats: one Filesystem task,
+one weather task that requires geocoding before forecast, and one Tavily task. Each
+chat permits at most four model calls and three tool attempts, including at most one
+Tavily search. Probes do not retry external calls. They correlate runtime tool names
+with requests rather than accepting unsupported model claims.
 
-Recorded M3 evidence:
-
-- [Local protocol](evidence/m3-offline-20260929.json): both local servers, actual reads/queries, schema rejection checks, and cleanup passed.
-- [Remote protocol](evidence/m3-online-20260929.json): all three discovered, one Tavily search returned three validated results, cleanup passed.
-- [Production HTTP](evidence/m3-http-20260929.json): three successful chats, one call each to Filesystem, catalog, and Tavily; six model calls with 4,566 input and 172 output tokens; cleanup passed.
-
-These runs used two total Tavily searches: one direct and one through HTTP. Counts
-are observed test usage, not an account billing statement. No exact dollar amount
-is asserted. The maintained LangChain adapter is beta and remains pinned; the
-hosted Tavily server can change independently, so schema hashes are recorded.
+Replacement acceptance passed in the
+[offline](evidence/m3-open-meteo-offline-20260930.json),
+[online](evidence/m3-open-meteo-online-20260930.json),
+[HTTP](evidence/m3-open-meteo-http-20260930.json), and
+[standalone](evidence/m3-open-meteo-standalone-20260930.json) reports. They record
+cleanup, source/dependency identity, bounded usage, 17 discovered weather tools,
+the two-tool public allowlist, two real Open-Meteo calls, one direct Tavily call,
+and the three expected production HTTP tool paths. The 2026-09-29 superseded
+third-server reports remain historical evidence only and cannot verify this design.
 
 Run the ordinary quality checks from this directory:
 
@@ -177,6 +212,7 @@ uv lock --check
 python3 scripts/workflow.py check
 ```
 
-CI repeats tests and real offline MCP probes in both the checkout and an isolated
-assignment-only copy. No provider keys enter CI. Final submission still needs M4,
-M5, M5C, M6, and M7, including the owner's process narrative and reflection.
+CI repeats tests and real offline MCP discovery in both the checkout and an isolated
+assignment-only copy. It does not receive provider keys and makes no live weather
+request. Final submission still needs M4, M5, M5C, M6, and M7, including the owner's
+process narrative and reflection.

@@ -3,7 +3,7 @@
 M1 is complete against the compatibility-only gates approved in
 [ADR 0008](decisions/0008-final-stage-cloud-deployment.md). See the
 [completion evidence](evidence/m1-completion-local-first-20260925.json).
-HTTP `/chat`, the production agent, and the custom SQLite server remain native
+HTTP `/chat`, the production agent, and production MCP integrations remain native
 local M2-M5 work. [ADR 0009](decisions/0009-container-after-local-development.md)
 places containerization in M5C after full native acceptance. GCP project setup,
 readiness, and deployment remain M6 work after container acceptance. Do not infer
@@ -47,6 +47,7 @@ compatibility, not semantic tool selection or an implemented HTTP service.
 | MCP clients | FastMCP 4.0.9 and MCP Python SDK 2.2.0 |
 | OpenAI integration | langchain-openai 1.6.6 and OpenAI SDK 3.19.2 |
 | Local Filesystem MCP | @modelcontextprotocol/server-filesystem 2026.8.31 |
+| M3 weather MCP | open-meteo-mcp-server 2.5.0; selected and locked during M3 |
 | Optional Tavily stdio package | tavily-mcp 0.2.22; remote probe uses hosted MCP |
 | HTTP foundation | FastAPI 0.141.1 and Uvicorn 0.53.0 |
 | Verified configured model | gpt-5.6-sol; integrated M1 probe passed |
@@ -103,7 +104,8 @@ npm audit --omit=dev
 Mypy strict mode covers the new M1 probes and `app/`. The foundation workflow and
 older unittest modules are not yet fully annotated. Vulnerability audits reflect
 known advisories at execution time; they do not prove package code is safe.
-Ordinary tests use offline cases and do not call OpenAI or Tavily.
+Ordinary tests use offline cases and do not call OpenAI, Tavily, or the live
+Open-Meteo API.
 
 ## Explicit compatibility experiments
 

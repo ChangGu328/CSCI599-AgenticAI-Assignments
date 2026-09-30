@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-open-meteo-completion-20260930.json",
+      "sha256": "06c7a59a81b7f7cc56d7559df847f459843d3705ac54e7381e475644f97d9fd1"
+    }
+  ],
+  "git_commit": "265b9eb011e87f0ed3d59bae798dafeb66f3b63a",
+  "id": "01790729273346055000-59fc35e72f67",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Completed the Open-Meteo M3 replacement with pinned external server identity, bounded wrappers, retired implementation removal, local and standalone suites, real protocol and HTTP probes, dependency audits, and narrow secret-scan controls.",
+  "timestamp_utc": "2026-09-30T00:47:53.346069+00:00"
+}

@@ -17,7 +17,7 @@ Container and cloud gates were moved, not satisfied or removed.
 | M0 | Foundation | Self-contained directory, local instructions, English docs, workflow records, repository setup | Local checks and tests pass; standalone copy checked; exclusions reviewed; repository setup verified |
 | M1 | Compatibility baseline | Selected dependency versions, lockfiles, real component compatibility evidence | Model tool calling, stdio/remote MCP, native memory, quality checks, and standalone reproduction verified |
 | M2 | Native local HTTP agent and memory | Real `/chat`, graph, OpenAI integration, native session memory, documented local launch | Native local requests, two-turn recall, isolation, and controlled errors verified without Docker or GCP |
-| M3 | Three real MCP servers | Filesystem, Tavily Search, Course Resources server, manifest, data | Genuine discovery and invocation demonstrated for each server; argument schemas validated |
+| M3 | Three real MCP servers | Filesystem, Tavily Search, pinned Open-Meteo server, wrapper schemas, attribution | Genuine discovery and invocation demonstrated for each server; argument schemas and bounded translations validated |
 | M4 | Agent reasoning evaluation | Semantic selection, no-tool path, chained calls, held-out questions | Actual model evaluations support appropriate selection and dependent multi-step behavior |
 | M5 | Failure handling and security | Three fault classes, resource limits, access restrictions, sanitized telemetry, complete native local application | Fault and boundary tests pass; full native HTTP acceptance covers all three MCP servers, behavior, and memory before containerization |
 | M5C | Containerization after local completion | Slim non-root image, container launch instructions, image regression evidence | M5 complete; injected port, installed dependencies, data/permissions, process cleanup, and integrated container behavior verified |
@@ -76,9 +76,12 @@ belong to M5C and corresponding live-cloud tests remain mandatory in M6.
 ## M3: Genuine MCP integration
 
 Connect three separate servers, discover their actual tools, and call each over the
-protocol. Package public or clearly labeled synthetic resource data locally. Check
-that Filesystem and SQLite cannot read or change material beyond their intended
-scope. Provide a purpose for the third server in the README.
+protocol. Package public or clearly labeled synthetic Filesystem data locally.
+Launch the pinned community Open-Meteo package from its installed entry point and
+expose only bounded geocoding and forecast wrappers. Check that Filesystem cannot
+read or change material beyond its intended scope and that callers cannot select
+other weather tools, endpoints, or upstream parameters. Attribute the external
+server and Open-Meteo data, and explain the third server's purpose in the README.
 
 Use unpredictable test fixture values to demonstrate that tool results were read
 from actual sources rather than memorized answers. Keep fixture generation separate
@@ -96,7 +99,8 @@ Retain failures that informed fixes and document known limitations.
 Exercise connection failures, tool-execution failures, and malformed responses as
 distinct categories. Verify bounded recovery, understandable outcomes, and the
 ability to handle another request afterward. Test path boundaries, forbidden tool
-use, arbitrary SQL rejection, prompt injection, input/output limits, and redaction.
+and weather-parameter use, endpoint-override rejection, prompt injection,
+input/output limits, location privacy, and redaction.
 
 Before entering M5C, retain complete native local HTTP acceptance for the
 three real MCP servers, native memory/recall/isolation, semantic selection, no-tool

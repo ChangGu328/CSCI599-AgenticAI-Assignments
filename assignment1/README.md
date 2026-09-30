@@ -1,9 +1,12 @@
 # CSCI 599 Assignment 1: Tool-Using Agent with MCP
 
-**Status: M3 complete - three real MCP integrations verified.**
+**Status: M3 complete - the Open-Meteo replacement is locally verified.**
 The native FastAPI service uses LangGraph session memory, OpenAI, and three real
-MCP integrations. See the [M3 local guide](planning/M3_MCP_INTEGRATIONS.md),
-[milestone status](planning/STATUS.md), and [M3 decision](planning/decisions/0011-three-mcp-runtime-integrations.md).
+MCP integrations. Open-Meteo is the verified third integration; the former local
+third server is retained only in immutable history. See the
+[M3 local guide](planning/M3_MCP_INTEGRATIONS.md),
+[milestone status](planning/STATUS.md), and
+[replacement decision](planning/decisions/0012-open-meteo-replaces-course-resources.md).
 M4 evaluates broader agent behavior; M5 completes native safety acceptance;
 M5C verifies containers; M6 sets up and deploys GCP; M7 finalizes submission.
 
@@ -22,8 +25,9 @@ content is English. Read [AGENTS.md](AGENTS.md) for development rules and
 - Automated regression, lint, format, type, dependency, and secret checks.
 - A native local `/chat` service with framework-native memory, bounded requests,
   controlled errors, private metadata logs, and a real HTTP verification command.
-- Real Filesystem, Tavily Search, and original SQLite MCP integrations, schema
-  validation, a bounded model/tool loop, and explicit protocol/HTTP probes.
+- Real Filesystem and Tavily integrations plus the pinned Open-Meteo MCP replacement,
+  restrictive wrapper schemas, a bounded model/tool loop, and explicit protocol/HTTP
+  probes. Offline, online, production HTTP, and standalone replacement evidence passed.
 
 Compatibility probes do not establish that the final HTTP agent satisfies a rubric
 criterion. M1 completion covers actual model, local/remote MCP, native memory,
@@ -97,8 +101,10 @@ and `TAVILY_API_KEY` privately, and restrict the file with `chmod 600 .env`.
 Preserve an existing `.env`.
 The verified model is `gpt-5.6-sol`; model access and provider charges apply.
 Default mode `all` starts all three MCP integrations and requires both keys.
-`A1_MCP_MODE=local` omits Tavily for local integration work; `off` retains the
-historical M2 no-tool mode. Neither restricted mode proves full M3 acceptance.
+Open-Meteo itself is keyless. `A1_MCP_MODE=local` omits Tavily while retaining
+Filesystem and Open-Meteo; a live weather call still needs outbound network access.
+`off` retains the historical M2 no-tool mode. Neither restricted mode proves full
+M3 acceptance.
 Docker and a GCP project are not required.
 
 ```sh
@@ -125,9 +131,9 @@ for limits, error codes, testing, logs, and recovery.
 
 ## Application scope
 
-The completed assignment will help a user find course resources, read local research notes, and
-compare them with current web information. It will also answer general questions
-without tools when a tool is unnecessary.
+The completed assignment will help a user read local educational notes, obtain a
+structured public weather forecast, and search current web information. It will
+also answer general questions without tools when a tool is unnecessary.
 
 The implemented HTTP contract is:
 
@@ -146,17 +152,17 @@ Final cloud memory is required only while the same instance remains alive.
 | Implemented MCP server | Transport | Exposed tools | Restriction |
 | --- | --- | --- | --- |
 | Filesystem MCP | Local stdio | `filesystem_read_text_file` | Enum of bundled note basenames; temporary read-only snapshot |
+| Open-Meteo weather MCP | Local stdio | `weather_geocode_location`, `weather_get_forecast` | Pinned package entry point; two narrow wrappers, fixed upstream endpoints/fields, bounded reconstructed output |
 | Tavily Search MCP | Remote Streamable HTTP | `tavily_search` | Fixed endpoint; basic search, 1-3 results, one search per turn |
-| Course Resources MCP | Local stdio | `resources_search_resources`, `resources_get_resource` | Original SQLite server; validated arguments and read-only parameterized queries |
 
-The third server supplies structured resource IDs, topics, source URLs, and note
-paths. Its metadata lookup complements file content and current web search. It is
-an independent genuine MCP server with `tools/list` and `tools/call`, implemented
-in `mcp_servers/course_resources.py`. Six original public notes and the JSON catalog
-are bundled; SQLite is deterministically generated into ignored `.artifacts/`.
+The third server supplies structured geocoding and forecast data. Its dependent
+place-to-coordinate-to-forecast flow complements static file content and broad web
+search while demonstrating that a live tool result is used. Runtime starts the
+installed `open-meteo-mcp-server@2.5.0` entry point directly and exposes only two
+validated wrappers from the seventeen discovered upstream tools.
 
-A representative future M4 evaluation is: find a catalog entry about session
-memory, read its linked note, search current guidance, and compare the sources.
+A representative future M4 evaluation is: geocode a public city, use the returned
+coordinates for a forecast, and explain the result with proper Open-Meteo attribution.
 Targeted M3 smoke prompts do not establish held-out or multi-step task accuracy.
 
 ## Current system architecture
@@ -174,7 +180,7 @@ flowchart LR
     end
     GRAPH <-->|Responses API| MODEL[OpenAI GPT-5.6 Sol]
     GATEWAY <-->|stdio| FS[Filesystem MCP: public note snapshot]
-    GATEWAY <-->|stdio| CATALOG[Course Resources MCP: read-only SQLite]
+    GATEWAY <-->|stdio| WEATHER[Open-Meteo MCP: geocoding and forecast]
     GATEWAY <-->|Streamable HTTP| TAVILY[Tavily hosted MCP]
     CONFIG[Local .env or environment] --> API
 ```
@@ -233,7 +239,8 @@ flowchart LR
 
 Native M3 setup and launch are documented above and in the
 [integration guide](planning/M3_MCP_INTEGRATIONS.md). Deployment remains unimplemented.
-M1 locks Python 3.13.15, Node 24.21.0, and dependencies. M3 integrates the real servers; M4-M5 complete
+M1 locks Python 3.13.15, Node 24.21.0, and dependencies. M3 verifies
+the three real servers with the Open-Meteo replacement; M4-M5 complete
 evaluations, safety, and full native HTTP acceptance. M5C then implements
 and verifies the container, including integrated image regression.
 Only after M5C passes will M6 create/select the GCP project, verify prerequisites,
@@ -263,12 +270,19 @@ acceptance evidence. [planning/TEST_PLAN.md](planning/TEST_PLAN.md) defines test
 real MCP traffic, semantic tool choice, multi-step reasoning, session memory,
 failure handling, safe boundaries, and a standalone submission.
 
-Offline tests now exercise HTTP validation and errors, native graph memory,
-concurrency and failure recovery, provider configuration, private log rotation, and
-probe cleanup, using explicitly injected test doubles. Strict typing covers the
-application, custom server/catalog builder, launcher, and M1/M2/M3 probes. The separate real local HTTP report proves
-bounded model-backed recall and isolation. M3 adds real local/remote protocol checks and targeted
-tool-backed HTTP smoke checks. Broad behavior evaluation and Cloud Run checks
+Offline tests exercise HTTP validation and errors, native graph memory, concurrency
+and failure recovery, provider configuration, private log rotation, gateway schema
+and translation controls, and probe cleanup. Strict typing covers the application,
+launcher, and M1/M2/M3 probes. The separate real local M2 HTTP report proves bounded
+model-backed recall and isolation. The replacement [offline](planning/evidence/m3-open-meteo-offline-20260930.json),
+[online](planning/evidence/m3-open-meteo-online-20260930.json), and
+[HTTP](planning/evidence/m3-open-meteo-http-20260930.json) reports verify real
+Open-Meteo protocol calls, bounded tool-backed chats, and cleanup. A fresh
+[assignment-only reproduction](planning/evidence/m3-open-meteo-standalone-20260930.json)
+also passed. The [replacement completion report](planning/evidence/m3-open-meteo-completion-20260930.json)
+maps these results to the M3 criteria, and the
+[final follow-up](planning/evidence/m3-open-meteo-final-verification-20260930.json)
+records the exact-runtime rerun. Broad behavior evaluation and Cloud Run checks
 remain later milestones.
 
 ## Cost disclosure
@@ -285,9 +299,15 @@ no MCP calls occurred. These are observed usage counts, not an account-wide bill
 statement. No deployment charges were incurred by these local checks. The keyless
 Tavily exploration endpoint is free and rate limited.
 
-M3 used six successful model calls with 4,566 input and 172 output tokens,
-plus two Tavily searches across direct protocol and HTTP acceptance. See the
-[M3 evidence and budgets](planning/M3_MCP_INTEGRATIONS.md#repeatable-acceptance).
+The superseded M3 run used six successful model calls with 4,566 input and 172
+output tokens plus two Tavily searches. Those immutable reports describe the former
+third-server integration and are not replacement acceptance evidence. The replacement
+online protocol run made one geocoding call, one forecast call, and one Tavily search
+without a model. Its production HTTP run used seven successful model calls with
+6,811 input and 264 output tokens across Filesystem, dependent weather, and Tavily
+tasks. The weather API is keyless for non-commercial use, but its current terms and
+rate limits must be rechecked. See the
+[M3 evidence boundary](planning/M3_MCP_INTEGRATIONS.md#repeatable-acceptance).
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured
@@ -340,10 +360,14 @@ recorded separately; a source link is not verification evidence:
 - [Legacy MCP adapter repository (archived; not selected)](https://github.com/langchain-ai/langchain-mcp-adapters)
 - [MCP Python SDK](https://py.sdk.modelcontextprotocol.io/)
 - [Filesystem MCP server](https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem)
+- [Community Open-Meteo MCP server](https://github.com/cmer81/open-meteo-mcp)
+- [Open-Meteo API](https://open-meteo.com/)
 - [Tavily MCP documentation](https://docs.tavily.com/documentation/mcp)
 - [OpenAI model documentation](https://developers.openai.com/api/docs/models)
 - [Cloud Run documentation](https://cloud.google.com/run/docs)
 
-The Course Resources MCP server is original assignment code. Record any
-copied or substantially adapted external code in both source comments and the
-process log. Update this list to identify exact implementations and versions used.
+The Open-Meteo MCP server is external community code pinned through the assignment
+lockfile; this project does not claim authorship. Open-Meteo provides the weather
+and geocoding data and requires attribution for its free non-commercial API. Record
+any copied or substantially adapted external code in both source comments and the
+process log. Update this list when an implementation or version changes.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import shutil
 import stat
 import subprocess
@@ -22,15 +23,45 @@ from app.mcp_gateway import MCPGateway, _Binding, _object_schema, open_gateway
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def double_gateway(tmp_path, *, name="resources_search_resources", behavior="success", raw=None):
+def geocoding_payload() -> dict[str, object]:
+    return {
+        "results": [
+            {
+                "id": 123,
+                "name": "Los Angeles",
+                "latitude": 34.0522,
+                "longitude": -118.2437,
+                "country_code": "US",
+                "country": "United States",
+                "admin1": "California",
+                "timezone": "America/Los_Angeles",
+                "population": 3_800_000,
+            }
+        ],
+        "generationtime_ms": 0.1,
+    }
+
+
+def geocoding_gateway(tmp_path, *, behavior="success", raw=None, payload=None):
     """This explicit adapter double never starts subprocesses or sends network traffic."""
     calls = []
-    schema = _object_schema(
-        {"query": {"type": "string", "minLength": 1, "maxLength": 200}}, ["query"]
+    safe_schema = _object_schema(
+        {
+            "name": {"type": "string", "minLength": 2, "maxLength": 100},
+            "count": {"type": "integer", "minimum": 1, "maximum": 5},
+            "country_code": {"type": "string", "pattern": "^[A-Z]{2}$"},
+        },
+        ["name"],
     )
     raw_schema = raw or _object_schema(
-        {"query": {"type": "string"}, "limit": {"type": "integer", "minimum": 1, "maximum": 10}},
-        ["query", "limit"],
+        {
+            "name": {"type": "string", "minLength": 2},
+            "count": {"type": "integer", "minimum": 1, "maximum": 100},
+            "language": {"type": "string"},
+            "countryCode": {"type": "string", "pattern": "^[A-Z]{2}$"},
+            "format": {"type": "string", "enum": ["json"]},
+        },
+        ["name"],
     )
 
     async def call(**arguments):
@@ -49,17 +80,17 @@ def double_gateway(tmp_path, *, name="resources_search_resources", behavior="suc
             return "x" * 65537
         if behavior == "invalid":
             return "not JSON private-provider-diagnostic"
-        return '{"resources":[],"count":0}'
+        return json.dumps(payload if payload is not None else geocoding_payload())
 
     tool = StructuredTool(
-        name="search_resources",
+        name="geocoding",
         description="Explicit offline adapter double",
         args_schema=raw_schema,
         coroutine=call,
         handle_tool_error=True,
     )
-    binding = _Binding("course_resources", tool, raw_schema, schema, "Offline double")
-    return MCPGateway({name: binding}, [], tmp_path), calls
+    binding = _Binding("open_meteo", tool, raw_schema, safe_schema, "Offline double")
+    return MCPGateway({"weather_geocode_location": binding}, [], tmp_path), calls
 
 
 @pytest.mark.asyncio
@@ -67,39 +98,51 @@ def double_gateway(tmp_path, *, name="resources_search_resources", behavior="suc
     "arguments",
     [
         {},
-        {"query": 1},
-        {"query": " "},
-        {"query": "x", "sql": "DROP TABLE resources"},
-        {"query": "x" * 201},
+        {"name": 1},
+        {"name": " "},
+        {"name": "Los Angeles", "count": 6},
+        {"name": "Los Angeles", "country_code": "us"},
+        {"name": "Los Angeles", "sql": "SELECT 1"},
+        {"name": "x" * 101},
+        {"name": "sk-" + "x" * 20},
     ],
 )
 async def test_bad_arguments_never_reach_adapter(tmp_path, arguments):
-    gateway, calls = double_gateway(tmp_path)
-    result = await gateway.invoke("resources_search_resources", arguments)
+    gateway, calls = geocoding_gateway(tmp_path)
+    result = await gateway.invoke("weather_geocode_location", arguments)
     assert result.error_code == "invalid_arguments" and not result.success
     assert calls == []
 
 
 @pytest.mark.asyncio
 async def test_raw_discovered_schema_is_also_enforced(tmp_path):
-    gateway, calls = double_gateway(
-        tmp_path, raw=_object_schema({"query": {"type": "string", "const": "allowed"}}, ["query"])
+    gateway, calls = geocoding_gateway(
+        tmp_path,
+        raw=_object_schema(
+            {
+                "name": {"type": "string", "const": "allowed"},
+                "count": {"type": "integer"},
+                "language": {"type": "string"},
+                "format": {"type": "string"},
+            },
+            ["name"],
+        ),
     )
-    result = await gateway.invoke("resources_search_resources", {"query": "other"})
+    result = await gateway.invoke("weather_geocode_location", {"name": "other"})
     assert result.error_code == "invalid_arguments"
     assert calls == []
 
 
 @pytest.mark.asyncio
 async def test_broken_discovered_local_schema_reference_is_sanitized(tmp_path):
-    gateway, calls = double_gateway(tmp_path, raw={"$ref": "#/$defs/missing"})
-    result = await gateway.invoke("resources_search_resources", {"query": "public"})
+    gateway, calls = geocoding_gateway(tmp_path, raw={"$ref": "#/$defs/missing"})
+    result = await gateway.invoke("weather_geocode_location", {"name": "Public City"})
     assert result.error_code == "invalid_arguments" and calls == []
 
 
 @pytest.mark.asyncio
 async def test_unknown_tool_names_are_not_reflected_or_executed(tmp_path):
-    gateway, calls = double_gateway(tmp_path)
+    gateway, calls = geocoding_gateway(tmp_path)
     result = await gateway.invoke("private-user-content", {"private": "value"})
     assert result.error_code == "unknown_tool"
     assert result.name == result.server == "unknown"
@@ -122,57 +165,297 @@ async def test_unknown_tool_names_are_not_reflected_or_executed(tmp_path):
 async def test_failures_are_classified_without_private_details(
     tmp_path, monkeypatch, behavior, code
 ):
-    gateway, calls = double_gateway(tmp_path, behavior=behavior)
+    gateway, calls = geocoding_gateway(tmp_path, behavior=behavior)
     monkeypatch.setattr(module, "TOOL_TIMEOUT_SECONDS", 0.02)
-    result = await gateway.invoke("resources_search_resources", {"query": "public"})
+    result = await gateway.invoke("weather_geocode_location", {"name": "Public City"})
     assert result.error_code == code and not result.success and len(calls) == 1
     assert "private" not in repr(result)
 
 
 @pytest.mark.asyncio
 async def test_cancellation_propagates_without_fabricated_success(tmp_path):
-    gateway, _ = double_gateway(tmp_path, behavior="cancel")
+    gateway, _ = geocoding_gateway(tmp_path, behavior="cancel")
     with pytest.raises(asyncio.CancelledError):
-        await gateway.invoke("resources_search_resources", {"query": "public"})
+        await gateway.invoke("weather_geocode_location", {"name": "Public City"})
 
 
 @pytest.mark.asyncio
 async def test_safe_model_tool_wrapper_still_uses_gateway_boundary(tmp_path):
-    gateway, calls = double_gateway(tmp_path)
-    result = await gateway.tools[0].ainvoke({"query": "public"})
-    assert json.loads(result) == {"count": 0, "resources": []}
-    assert calls == [{"query": "public", "limit": 5}]
+    gateway, calls = geocoding_gateway(tmp_path)
+    result = await gateway.tools[0].ainvoke({"name": " Los Angeles "})
+    assert json.loads(result) == {
+        "attribution": {"name": "Open-Meteo", "url": "https://open-meteo.com/"},
+        "results": [
+            {
+                "admin1": "California",
+                "country": "United States",
+                "country_code": "US",
+                "latitude": 34.0522,
+                "longitude": -118.2437,
+                "name": "Los Angeles",
+                "timezone": "America/Los_Angeles",
+            }
+        ],
+    }
+    assert calls == [{"name": "Los Angeles", "count": 3, "language": "en", "format": "json"}]
     gateway._closed = True
     assert (
-        await gateway.invoke("resources_search_resources", {"query": "public"})
+        await gateway.invoke("weather_geocode_location", {"name": "Public City"})
     ).error_code == "transport_error"
     assert len(calls) == 1
 
 
 @pytest.mark.asyncio
 async def test_invocation_disables_ambient_tracing_inside_the_adapter(tmp_path, monkeypatch):
-    gateway, _ = double_gateway(tmp_path)
+    gateway, _ = geocoding_gateway(tmp_path)
     observed = []
 
     async def observe(**arguments):
         observed.append(get_tracing_context())
-        return '{"resources":[],"count":0}'
+        return json.dumps(geocoding_payload())
 
-    gateway._bindings["resources_search_resources"].tool.coroutine = observe
+    gateway._bindings["weather_geocode_location"].tool.coroutine = observe
     monkeypatch.setenv("LANGSMITH_TRACING", "true")
     monkeypatch.setenv("LANGCHAIN_TRACING_V2", "true")
-    result = await gateway.invoke("resources_search_resources", {"query": "public"})
+    result = await gateway.invoke("weather_geocode_location", {"name": "Public City"})
     assert result.success and observed[0]["enabled"] is False
     assert observed[0]["parent"] is None
 
 
+def forecast_payload(days=2):
+    dates = [f"2026-10-0{day}" for day in range(1, days + 1)]
+    return {
+        "latitude": 34.05,
+        "longitude": -118.25,
+        "generationtime_ms": 0.2,
+        "utc_offset_seconds": -25200,
+        "timezone": "America/Los_Angeles",
+        "timezone_abbreviation": "PDT",
+        "elevation": 89.0,
+        "current_units": {
+            "time": "iso8601",
+            "interval": "seconds",
+            "temperature_2m": "\u00b0C",
+            "relative_humidity_2m": "%",
+            "apparent_temperature": "\u00b0C",
+            "precipitation": "mm",
+            "weather_code": "wmo code",
+            "wind_speed_10m": "km/h",
+        },
+        "current": {
+            "time": "2026-10-01T12:00",
+            "interval": 900,
+            "temperature_2m": 24.5,
+            "relative_humidity_2m": 45,
+            "apparent_temperature": 24.0,
+            "precipitation": 0.0,
+            "weather_code": 1,
+            "wind_speed_10m": 8.4,
+            "discard": "untrusted extra",
+        },
+        "daily_units": {
+            "time": "iso8601",
+            "weather_code": "wmo code",
+            "temperature_2m_max": "\u00b0C",
+            "temperature_2m_min": "\u00b0C",
+            "precipitation_probability_max": "%",
+            "sunrise": "iso8601",
+            "sunset": "iso8601",
+        },
+        "daily": {
+            "time": dates,
+            "weather_code": [1] * days,
+            "temperature_2m_max": [25.0] * days,
+            "temperature_2m_min": [15.0] * days,
+            "precipitation_probability_max": [10] * days,
+            "sunrise": [f"{date}T06:50" for date in dates],
+            "sunset": [f"{date}T18:40" for date in dates],
+        },
+        "hourly": {"private_extra": [1, 2]},
+    }
+
+
+def forecast_gateway(tmp_path, payload):
+    calls = []
+    safe_schema = _object_schema(
+        {
+            "latitude": {"type": "number", "minimum": -90, "maximum": 90},
+            "longitude": {"type": "number", "minimum": -180, "maximum": 180},
+            "forecast_days": {"type": "integer", "minimum": 1, "maximum": 7},
+            "temperature_unit": {"type": "string", "enum": ["celsius", "fahrenheit"]},
+        },
+        ["latitude", "longitude"],
+    )
+    raw_schema = _object_schema(
+        {
+            "latitude": {"type": "number"},
+            "longitude": {"type": "number"},
+            "forecast_days": {"type": "integer"},
+            "temperature_unit": {"type": "string"},
+            "wind_speed_unit": {"type": "string"},
+            "precipitation_unit": {"type": "string"},
+            "timeformat": {"type": "string"},
+            "timezone": {"type": "string"},
+            "models": {"type": "string"},
+            "current": {"type": "array", "items": {"type": "string"}},
+            "daily": {"type": "array", "items": {"type": "string"}},
+        },
+        ["latitude", "longitude"],
+    )
+
+    async def call(**arguments):
+        calls.append(arguments)
+        return json.dumps(payload)
+
+    tool = StructuredTool(
+        name="weather_forecast",
+        description="Explicit offline adapter double",
+        args_schema=raw_schema,
+        coroutine=call,
+    )
+    binding = _Binding("open_meteo", tool, raw_schema, safe_schema, "Offline double")
+    return MCPGateway({"weather_get_forecast": binding}, [], tmp_path), calls
+
+
+@pytest.mark.asyncio
+async def test_forecast_uses_only_fixed_options_and_rebuilds_the_result(tmp_path):
+    gateway, calls = forecast_gateway(tmp_path, forecast_payload())
+    result = await gateway.invoke(
+        "weather_get_forecast",
+        {
+            "latitude": 34.05,
+            "longitude": -118.25,
+            "forecast_days": 2,
+            "temperature_unit": "celsius",
+        },
+    )
+    assert result.success, result.error_code
+    assert calls == [
+        {
+            "latitude": 34.05,
+            "longitude": -118.25,
+            "forecast_days": 2,
+            "temperature_unit": "celsius",
+            "wind_speed_unit": "kmh",
+            "precipitation_unit": "mm",
+            "timeformat": "iso8601",
+            "timezone": "auto",
+            "models": "best_match",
+            "current": list(module.CURRENT_WEATHER_FIELDS),
+            "daily": list(module.DAILY_WEATHER_FIELDS),
+        }
+    ]
+    sanitized = json.loads(result.text)
+    assert sanitized["attribution"] == {
+        "name": "Open-Meteo",
+        "url": "https://open-meteo.com/",
+    }
+    assert set(sanitized) == {
+        "latitude",
+        "longitude",
+        "elevation",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "current_units",
+        "current",
+        "daily_units",
+        "daily",
+        "attribution",
+    }
+    assert "discard" not in result.text and "hourly" not in result.text
+    assert len(sanitized["daily"]["time"]) == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"latitude": float("nan"), "longitude": 0},
+        {"latitude": 0, "longitude": float("inf")},
+        {"latitude": 91, "longitude": 0},
+        {"latitude": 0, "longitude": 0, "forecast_days": 8},
+        {"latitude": 0, "longitude": 0, "temperature_unit": "kelvin"},
+        {"latitude": 0, "longitude": 0, "hourly": ["temperature_2m"]},
+    ],
+)
+async def test_invalid_forecast_arguments_never_reach_adapter(tmp_path, arguments):
+    gateway, calls = forecast_gateway(tmp_path, forecast_payload())
+    result = await gateway.invoke("weather_get_forecast", arguments)
+    assert result.error_code == "invalid_arguments" and calls == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"generationtime_ms": 1},
+        {"results": [{"name": "Nowhere", "latitude": float("nan"), "longitude": 0}]},
+        {
+            "results": [
+                {"name": "One", "latitude": 1, "longitude": 1},
+                {"name": "Two", "latitude": 2, "longitude": 2},
+            ]
+        },
+        {
+            "results": [
+                {
+                    "name": "sk-" + "x" * 20,
+                    "latitude": 1,
+                    "longitude": 1,
+                }
+            ]
+        },
+    ],
+)
+async def test_malformed_geocoding_results_are_rejected(tmp_path, payload):
+    gateway, _ = geocoding_gateway(tmp_path, payload=payload)
+    result = await gateway.invoke("weather_geocode_location", {"name": "Public City", "count": 1})
+    assert result.error_code == "invalid_tool_response"
+
+
+@pytest.mark.asyncio
+async def test_misaligned_or_nonfinite_forecasts_are_rejected(tmp_path):
+    misaligned = forecast_payload()
+    misaligned["daily"]["weather_code"] = [1]
+    gateway, _ = forecast_gateway(tmp_path, misaligned)
+    result = await gateway.invoke(
+        "weather_get_forecast", {"latitude": 34.05, "longitude": -118.25, "forecast_days": 2}
+    )
+    assert result.error_code == "invalid_tool_response"
+
+    nonfinite = forecast_payload()
+    nonfinite["current"]["temperature_2m"] = float("nan")
+    gateway, _ = forecast_gateway(tmp_path, nonfinite)
+    result = await gateway.invoke(
+        "weather_get_forecast", {"latitude": 34.05, "longitude": -118.25, "forecast_days": 2}
+    )
+    assert result.error_code == "invalid_tool_response"
+
+
 def test_environment_contains_no_parent_secrets_or_proxies(tmp_path, monkeypatch):
-    for name in ("OPENAI_API_KEY", "TAVILY_API_KEY", "HTTPS_PROXY", "PYTHONPATH", "NODE_OPTIONS"):
+    for name in (
+        "OPENAI_API_KEY",
+        "TAVILY_API_KEY",
+        "HTTPS_PROXY",
+        "ALL_PROXY",
+        "PYTHONPATH",
+        "NODE_OPTIONS",
+        "OPEN_METEO_API_URL",
+        "OPEN_METEO_GEOCODING_API_URL",
+        "DOTENV_CONFIG_PATH",
+    ):
         monkeypatch.setenv(name, "private-parent-value")
     environment = module._child_environment(tmp_path, "/usr/local/bin/node")
     assert "private-parent-value" not in repr(environment)
     assert environment["HOME"] == str(tmp_path)
     assert environment["SHELL"] == "/bin/false"
+    assert environment["TRANSPORT"] == "stdio"
+    assert environment["OPEN_METEO_CACHE_MAX_BYTES"] == "0"
+    assert environment["DOTENV_CONFIG_PATH"] == str(tmp_path / "disabled.env")
+    assert not (tmp_path / "disabled.env").exists()
+    assert "OPEN_METEO_API_URL" not in environment
+    assert "OPEN_METEO_GEOCODING_API_URL" not in environment
 
 
 def test_node_runtime_guard_rejects_mismatch_without_secret_output(tmp_path, monkeypatch):
@@ -244,6 +527,51 @@ async def test_bad_startup_modes_and_missing_remote_credential_fail_early(tmp_pa
         with pytest.raises(module.GatewayStartupError):
             async with open_gateway(tmp_path, mode=mode, tavily_key=key):
                 pytest.fail("Invalid startup must not yield a gateway")
+
+
+@pytest.mark.asyncio
+async def test_local_servers_use_an_isolated_empty_working_directory(tmp_path, monkeypatch):
+    root = tmp_path / "assignment"
+    (root / "data/notes").mkdir(parents=True)
+    (root / "data/notes/public.md").write_text("Public note.\n", encoding="ascii")
+    filesystem_server = root / "node_modules/@modelcontextprotocol/server-filesystem/dist/index.js"
+    weather_server = root / "node_modules/open-meteo-mcp-server/dist/index.js"
+    filesystem_server.parent.mkdir(parents=True)
+    weather_server.parent.mkdir(parents=True)
+    filesystem_server.write_text("", encoding="ascii")
+    weather_server.write_text("", encoding="ascii")
+    captured = []
+
+    class CapturedTransport:
+        def __init__(self, **kwargs):
+            captured.append(kwargs)
+
+    async def fake_discover(stack, client, server, transport, specifications):
+        return {}, {
+            "server": server,
+            "transport": transport,
+            "discovered_count": len(specifications),
+            "tools": [],
+        }
+
+    monkeypatch.setattr(module.shutil, "which", lambda _: "/fixed/node")
+    monkeypatch.setattr(module, "_verify_node", lambda *_: None)
+    monkeypatch.setattr(module, "StdioTransport", CapturedTransport)
+    monkeypatch.setattr(module, "Client", lambda *_args, **_kwargs: object())
+    monkeypatch.setattr(module, "_discover", fake_discover)
+
+    async with open_gateway(root, mode="local", tavily_key=None):
+        assert len(captured) == 2
+        working_directories = {item["cwd"] for item in captured}
+        assert len(working_directories) == 2
+        for item in captured:
+            working_directory = Path(item["cwd"])
+            assert working_directory != root.resolve()
+            assert list(working_directory.iterdir()) == []
+            assert not (working_directory / ".env").exists()
+            assert item["env"]["HOME"] == str(working_directory)
+            assert item["env"]["DOTENV_CONFIG_PATH"] == str(working_directory / "disabled.env")
+            assert item["log_file"].name == os.devnull
 
 
 def tavily_gateway(tmp_path, payload):
@@ -346,29 +674,48 @@ async def test_genuine_local_discovery_calls_confinement_and_process_cleanup():
         or not (
             ROOT / "node_modules/@modelcontextprotocol/server-filesystem/dist/index.js"
         ).is_file()
+        or not (ROOT / "node_modules/open-meteo-mcp-server/dist/index.js").is_file()
     ):
         pytest.skip("Run npm ci with the pinned Node runtime for the genuine local MCP test.")
     process = psutil.Process()
     before = {child.pid for child in process.children(recursive=True)}
     async with asyncio.timeout(55), open_gateway(ROOT, mode="local", tavily_key=None) as gateway:
         inventory = gateway.inventory()
-        assert {item["server"] for item in inventory} == {"filesystem", "course_resources"}
+        assert {item["server"] for item in inventory} == {"filesystem", "open_meteo"}
         assert all(item["transport"] == "stdio" for item in inventory)
         assert all(item["discovered_count"] >= len(item["tools"]) for item in inventory)
+        weather_inventory = next(item for item in inventory if item["server"] == "open_meteo")
+        assert weather_inventory["discovered_count"] == 17
+        assert {tool["upstream_name"] for tool in weather_inventory["tools"]} == {
+            "geocoding",
+            "weather_forecast",
+        }
         assert {tool.name for tool in gateway.tools} == {
             "filesystem_read_text_file",
-            "resources_search_resources",
-            "resources_get_resource",
+            "weather_geocode_location",
+            "weather_get_forecast",
         }
-        search = await gateway.invoke("resources_search_resources", {"query": "memory"})
-        assert search.success, search.error_code
-        records = json.loads(search.text)["resources"]
-        assert records
-        record = records[0]
-        lookup = await gateway.invoke("resources_get_resource", {"resource_id": record["id"]})
-        assert lookup.success and json.loads(lookup.text)["resource"] == record
-        note = await gateway.invoke("filesystem_read_text_file", {"path": record["note_path"]})
-        assert note.success and note.text == (ROOT / "data/notes" / record["note_path"]).read_text()
+        geocoding_arguments = gateway._arguments(
+            "weather_geocode_location",
+            {"name": "Los Angeles", "count": 2, "country_code": "US"},
+        )
+        assert geocoding_arguments == {
+            "name": "Los Angeles",
+            "count": 2,
+            "countryCode": "US",
+            "language": "en",
+            "format": "json",
+        }
+        forecast_arguments = gateway._arguments(
+            "weather_get_forecast",
+            {"latitude": 34.05, "longitude": -118.25, "forecast_days": 2},
+        )
+        assert forecast_arguments["current"] == list(module.CURRENT_WEATHER_FIELDS)
+        assert forecast_arguments["daily"] == list(module.DAILY_WEATHER_FIELDS)
+        assert forecast_arguments["models"] == "best_match"
+        note_name = next(path.name for path in (ROOT / "data/notes").iterdir() if path.is_file())
+        note = await gateway.invoke("filesystem_read_text_file", {"path": note_name})
+        assert note.success and note.text == (ROOT / "data/notes" / note_name).read_text()
         assert (
             await gateway.invoke("filesystem_read_text_file", {"path": "../.env"})
         ).error_code == "invalid_arguments"
@@ -376,11 +723,15 @@ async def test_genuine_local_discovery_calls_confinement_and_process_cleanup():
             await gateway.invoke("write_file", {"path": "public.md", "content": "no"})
         ).error_code == "unknown_tool"
         assert (
-            await gateway.invoke("resources_get_resource", {"resource_id": "missing-public-id"})
-        ).text == '{"resource":null}'
+            await gateway.invoke(
+                "weather_geocode_location",
+                {"name": "Los Angeles", "count": 100},
+            )
+        ).error_code == "invalid_arguments"
         assert (
             await gateway.invoke(
-                "resources_search_resources", {"query": "memory", "sql": "SELECT 1"}
+                "weather_get_forecast",
+                {"latitude": 34.05, "longitude": -118.25, "forecast_days": 30},
             )
         ).error_code == "invalid_arguments"
         safe_inventory = json.dumps(inventory)

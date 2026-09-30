@@ -21,8 +21,8 @@ from app.settings import Settings, load_settings, load_tavily_key
 
 NAMES = (
     "filesystem_read_text_file",
-    "resources_search_resources",
-    "resources_get_resource",
+    "weather_geocode_location",
+    "weather_get_forecast",
     "tavily_search",
 )
 
@@ -61,7 +61,7 @@ class DoubleGateway:
         if self.slow:
             await asyncio.sleep(1)
         return ToolOutcome(
-            text='{"error":"invalid_arguments"}' if self.fail else '{"resource":"PUBLIC_RESULT"}',
+            text='{"error":"invalid_arguments"}' if self.fail else '{"weather":"PUBLIC_RESULT"}',
             server=name.split("_", 1)[0],
             name=name,
             success=not self.fail,
@@ -74,8 +74,8 @@ class DoubleGateway:
 async def test_tool_results_feed_later_model_calls_and_native_history() -> None:
     model = ScriptedModel(
         [
-            response("NOT_RETAINED_REASONING", name="resources_search_resources"),
-            response(name="filesystem_read_text_file", identifier="call_2"),
+            response("NOT_RETAINED_REASONING", name="weather_geocode_location"),
+            response(name="weather_get_forecast", identifier="call_2"),
             response("A sourced final answer."),
             response("A follow-up answer."),
         ]
@@ -83,14 +83,14 @@ async def test_tool_results_feed_later_model_calls_and_native_history() -> None:
     gateway = DoubleGateway()
     agent = ConversationAgent(model, gateway=gateway)
     metrics = TurnMetrics()
-    answer = await agent.reply("Find a resource and read its note.", "a", metrics=metrics)
+    answer = await agent.reply("Find a public place and its forecast.", "a", metrics=metrics)
     assert answer.input_tokens == 21 and answer.output_tokens == 9
     assert answer.model_calls == 3 and len(answer.tool_names) == 2
-    assert gateway.calls == ["resources_search_resources", "filesystem_read_text_file"]
+    assert gateway.calls == ["weather_geocode_location", "weather_get_forecast"]
     assert isinstance(model.histories[1][-1], ToolMessage)
     assert model.histories[1][-1].tool_call_id == "call_1"
     assert "PUBLIC_RESULT" in str(model.histories[2][-1].content)
-    await agent.reply("Recall the resource.", "a")
+    await agent.reply("Recall the forecast.", "a")
     saved = model.histories[-1]
     assert sum(isinstance(m, ToolMessage) for m in saved) == 2
     assert "NOT_RETAINED_REASONING" not in str(saved)
@@ -109,7 +109,7 @@ async def test_available_tools_do_not_force_tool_use() -> None:
 async def test_failure_after_a_tool_does_not_commit_partial_turn() -> None:
     model = ScriptedModel(
         [
-            response(name="resources_search_resources"),
+            response(name="weather_geocode_location"),
             RuntimeError("PRIVATE_PROVIDER_BODY"),
             response("Recovered"),
         ]
@@ -120,7 +120,7 @@ async def test_failure_after_a_tool_does_not_commit_partial_turn() -> None:
         await agent.reply("Failed question", "a", metrics=metrics)
     assert "PRIVATE_PROVIDER_BODY" not in str(error.value)
     assert metrics.model_calls == 2 and metrics.input_tokens is None
-    assert metrics.tool_names == ["resources_search_resources"]
+    assert metrics.tool_names == ["weather_geocode_location"]
     await agent.reply("New question", "a")
     assert [str(m.content) for m in model.histories[-1] if isinstance(m, HumanMessage)] == [
         "New question"
@@ -131,7 +131,7 @@ async def test_failure_after_a_tool_does_not_commit_partial_turn() -> None:
 @pytest.mark.asyncio
 async def test_controlled_tool_error_is_visible_as_error_to_model() -> None:
     model = ScriptedModel(
-        [response(name="resources_search_resources"), response("The lookup failed.")]
+        [response(name="weather_geocode_location"), response("The lookup failed.")]
     )
     metrics = TurnMetrics()
     result = await ConversationAgent(model, gateway=DoubleGateway(fail=True)).reply(
@@ -147,17 +147,22 @@ async def test_controlled_tool_error_is_visible_as_error_to_model() -> None:
 @pytest.mark.parametrize(
     "second,expected",
     [
-        (response(name="resources_search_resources", identifier="call_2"), "tool_call_limit"),
-        (response(name="resources_search_resources", identifier="call_1"), "invalid_tool_call"),
+        (response(name="weather_geocode_location", identifier="call_2"), "tool_call_limit"),
+        (response(name="weather_geocode_location", identifier="call_1"), "invalid_tool_call"),
         (response(name="PRIVATE_UNKNOWN_TOOL", identifier="call_2"), "invalid_tool_call"),
         (response(name="tavily_search", identifier="call_2"), "search_call_limit"),
+        (response(name="weather_geocode_location", identifier="call_2"), "weather_call_limit"),
+        (response(name="weather_get_forecast", identifier="call_2"), "weather_call_limit"),
     ],
 )
 async def test_loop_guards_do_not_execute_forbidden_calls(second: AIMessage, expected: str) -> None:
     gateway = DoubleGateway()
-    first_name = (
-        "tavily_search" if expected == "search_call_limit" else "resources_search_resources"
-    )
+    if expected == "search_call_limit":
+        first_name = "tavily_search"
+    elif expected == "weather_call_limit":
+        first_name = second.tool_calls[0]["name"]
+    else:
+        first_name = "weather_geocode_location"
     agent = ConversationAgent(
         ScriptedModel([response(name=first_name), second]),
         gateway=gateway,
@@ -175,7 +180,7 @@ async def test_loop_guards_do_not_execute_forbidden_calls(second: AIMessage, exp
 async def test_cancelled_tool_attempt_is_counted_without_sensitive_details() -> None:
     metrics = TurnMetrics()
     agent = ConversationAgent(
-        ScriptedModel([response(name="resources_get_resource")]),
+        ScriptedModel([response(name="weather_get_forecast")]),
         gateway=DoubleGateway(slow=True),
         request_timeout_seconds=0.02,
     )
@@ -187,9 +192,7 @@ async def test_cancelled_tool_attempt_is_counted_without_sensitive_details() -> 
 
 
 def test_http_tool_metrics_exclude_content_and_capture_failure(tmp_path: Path) -> None:
-    model = ScriptedModel(
-        [response(name="resources_search_resources"), RuntimeError("PRIVATE_BODY")]
-    )
+    model = ScriptedModel([response(name="weather_geocode_location"), RuntimeError("PRIVATE_BODY")])
     config = Settings(openai_key=SecretStr("synthetic"), mcp_mode="off")
     app = create_app(config, model=model, gateway=DoubleGateway(), log_directory=tmp_path)
     with TestClient(app) as client:
@@ -216,7 +219,7 @@ def test_http_tool_metrics_exclude_content_and_capture_failure(tmp_path: Path) -
         if json.loads(line)["request_id"] == identifier
     )
     assert event["tool_calls"] == 1 and event["model_calls"] == 2
-    assert event["tool_names"] == ["resources_search_resources"]
+    assert event["tool_names"] == ["weather_geocode_location"]
     assert event["input_tokens"] is None
 
 

@@ -1,9 +1,11 @@
 """Explicit bounded M3 protocol or localhost checks with sanitized evidence.
 
 Select exactly one of --offline, --online, or --http and a new evidence path.
-Offline discovers and invokes two local production MCP servers. Online adds one
-Tavily search without a model. HTTP permits three production chats, each bounded
-by four model calls. These modes are never selected by ordinary tests.
+Offline discovers the two local production MCP servers, reads a Filesystem fixture,
+and rejects unsafe weather arguments before transport without a weather API call.
+Online adds one Open-Meteo geocode, one forecast, and one Tavily search without a
+model. HTTP permits three production chats, each bounded by four model calls.
+These modes are never selected by ordinary tests.
 """
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ import asyncio
 import hashlib
 import importlib.metadata
 import json
+import math
 import os
 import re
 import shutil
@@ -50,15 +53,18 @@ from scripts.workflow import safe_payload
 
 ROOT = Path(__file__).resolve().parents[1]
 Mode = Literal["offline", "online", "http"]
-OUTPUT_PATTERN = re.compile(r"planning/evidence/m3-[A-Za-z0-9_-]{1,100}\.json")
+OUTPUT_PATTERN = re.compile(r"planning/evidence/m3-open-meteo-[A-Za-z0-9_-]{1,79}-[0-9]{8}\.json")
 TIMEOUTS: dict[Mode, float] = {"offline": 90.0, "online": 150.0, "http": 360.0}
 MAX_CHAT_REQUESTS = 3
 MAX_MODEL_CALLS_PER_CHAT = 4
 EXPECTED_TOOLS = {
     "filesystem_read_text_file",
-    "resources_search_resources",
-    "resources_get_resource",
+    "weather_geocode_location",
+    "weather_get_forecast",
 }
+OPEN_METEO_LOCATION = "Los Angeles"
+OPEN_METEO_COUNTRY_CODE = "US"
+OPEN_METEO_FORECAST_DAYS = 3
 TAVILY_QUERY = "LangGraph official documentation memory checkpointer"
 
 
@@ -108,8 +114,7 @@ def child_environment(
 def identities(root: Path) -> dict[str, object]:
     identity = m2_identities(root)
     hashes = cast(dict[str, str], identity["source_sha256"])
-    paths = [root / "scripts/verify_m3.py", *sorted((root / "mcp_servers").rglob("*.py"))]
-    paths.extend(sorted((root / "data").rglob("*.json")))
+    paths = [root / "scripts/verify_m3.py"]
     paths.extend(sorted((root / "data/notes").glob("*.md")))
     for path in paths:
         if path.is_file() and not path.is_symlink():
@@ -150,7 +155,11 @@ def identities(root: Path) -> dict[str, object]:
                 installed["node"] = value
         except (OSError, subprocess.SubprocessError, UnicodeError):
             pass
-    for package in ("@modelcontextprotocol/server-filesystem", "@modelcontextprotocol/sdk"):
+    for package in (
+        "@modelcontextprotocol/server-filesystem",
+        "@modelcontextprotocol/sdk",
+        "open-meteo-mcp-server",
+    ):
         path = root / "node_modules" / package / "package.json"
         installed[package] = None
         try:
@@ -162,7 +171,8 @@ def identities(root: Path) -> dict[str, object]:
         except (OSError, ValueError):
             pass
     identity["transport"] = (
-        "Local MCP uses stdio; Tavily uses Streamable HTTP. HTTP mode also uses IPv4 loopback."
+        "Filesystem and Open-Meteo MCP use local stdio; Open-Meteo tool calls use its fixed "
+        "public API; Tavily uses Streamable HTTP; HTTP mode also uses IPv4 loopback."
     )
     return identity
 
@@ -178,6 +188,8 @@ def base_report(root: Path, mode: Mode) -> dict[str, Any]:
         "checks": [],
         "direct_search_limit": 1 if mode == "online" else 0,
         "direct_searches_started": 0,
+        "direct_weather_call_limit": 2 if mode == "online" else 0,
+        "direct_weather_calls_started": 0,
         "chat_request_limit": MAX_CHAT_REQUESTS if mode == "http" else 0,
         "chat_requests_started": 0,
         "model_call_limit_per_chat": MAX_MODEL_CALLS_PER_CHAT if mode == "http" else 0,
@@ -185,6 +197,8 @@ def base_report(root: Path, mode: Mode) -> dict[str, Any]:
         "limitations": [
             "This is native local verification; no container or cloud action occurs.",
             "Tool and model output is transient; evidence contains only reviewed metadata.",
+            "Offline mode discovers the real Open-Meteo MCP process but sends no valid "
+            "weather tool call; invalid arguments are rejected before transport.",
             "Protocol integration and bounded smoke checks do not establish full "
             "M4 behavior coverage.",
             "Provider failures may leave charged usage unknown; "
@@ -193,7 +207,7 @@ def base_report(root: Path, mode: Mode) -> dict[str, Any]:
     }
 
 
-def read_fixture(root: Path) -> tuple[Path, str, dict[str, Any]]:
+def read_fixture(root: Path) -> tuple[Path, str]:
     notes = sorted((root / "data/notes").glob("*.md"))
     if not notes or notes[0].is_symlink():
         raise ValueError("The public note fixture is unavailable.")
@@ -201,18 +215,195 @@ def read_fixture(root: Path) -> tuple[Path, str, dict[str, Any]]:
     content = note.read_text(encoding="ascii")
     if not content.strip() or len(content.encode()) > 16_384:
         raise ValueError("The public note fixture is outside its bound.")
-    data: object = json.loads((root / "data/resources.json").read_text(encoding="ascii"))
-    rows = data.get("resources") if isinstance(data, dict) else data
-    if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
-        raise ValueError("The public catalog fixture is invalid.")
-    return note, content, rows[0]
+    return note, content
+
+
+def _finite_number(value: object, minimum: float, maximum: float) -> bool:
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(float(value))
+        and minimum <= float(value) <= maximum
+    )
+
+
+def _valid_attribution(value: object) -> bool:
+    return value == {"name": "Open-Meteo", "url": "https://open-meteo.com/"}
+
+
+def _evidence_payload(text: str) -> dict[str, Any] | None:
+    def reject_constant(_: str) -> None:
+        raise ValueError("Non-finite JSON numbers are invalid.")
+
+    try:
+        payload: object = json.loads(text, parse_constant=reject_constant)
+    except (ValueError, UnicodeError):
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+def geocode_evidence(
+    text: str, *, maximum_results: int
+) -> tuple[float, float, dict[str, object]] | None:
+    """Validate the rebuilt public shape and return only bounded structural evidence."""
+    payload = _evidence_payload(text)
+    if payload is None or set(payload) != {"results", "attribution"}:
+        return None
+    results = payload.get("results")
+    if (
+        not isinstance(results, list)
+        or not 1 <= len(results) <= maximum_results
+        or not _valid_attribution(payload.get("attribution"))
+    ):
+        return None
+    allowed = {
+        "name",
+        "latitude",
+        "longitude",
+        "country_code",
+        "country",
+        "admin1",
+        "timezone",
+    }
+    required = {"name", "latitude", "longitude"}
+    for item in results:
+        if (
+            not isinstance(item, dict)
+            or not required <= set(item) <= allowed
+            or not isinstance(item.get("name"), str)
+            or not 1 <= len(item["name"]) <= 200
+            or not _finite_number(item.get("latitude"), -90, 90)
+            or not _finite_number(item.get("longitude"), -180, 180)
+        ):
+            return None
+        for key in allowed - required:
+            value = item.get(key)
+            if value is not None and (not isinstance(value, str) or len(value) > 200):
+                return None
+    first = results[0]
+    assert isinstance(first, dict)
+    latitude = float(cast(int | float, first["latitude"]))
+    longitude = float(cast(int | float, first["longitude"]))
+    summary: dict[str, object] = {
+        "result_count": len(results),
+        "result_fields": sorted({key for item in results for key in item}),
+        "attribution": "Open-Meteo",
+    }
+    return latitude, longitude, summary
+
+
+def forecast_evidence(
+    text: str,
+    *,
+    requested_latitude: float,
+    requested_longitude: float,
+    maximum_days: int,
+) -> dict[str, object] | None:
+    """Validate forecast structure/plausibility without retaining weather values."""
+    payload = _evidence_payload(text)
+    required = {
+        "latitude",
+        "longitude",
+        "current",
+        "current_units",
+        "daily",
+        "daily_units",
+        "attribution",
+    }
+    allowed = required | {
+        "elevation",
+        "timezone",
+        "timezone_abbreviation",
+        "utc_offset_seconds",
+    }
+    if payload is None or not required <= set(payload) <= allowed:
+        return None
+    latitude, longitude = payload.get("latitude"), payload.get("longitude")
+    if not _finite_number(latitude, -90, 90) or not _finite_number(longitude, -180, 180):
+        return None
+    latitude_number = float(cast(int | float, latitude))
+    longitude_number = float(cast(int | float, longitude))
+    if (
+        abs(latitude_number - requested_latitude) > 1
+        or abs(longitude_number - requested_longitude) > 1
+        or not _valid_attribution(payload.get("attribution"))
+    ):
+        return None
+    current, current_units = payload.get("current"), payload.get("current_units")
+    daily, daily_units = payload.get("daily"), payload.get("daily_units")
+    if not all(
+        isinstance(value, dict) and value for value in (current, current_units, daily, daily_units)
+    ):
+        return None
+    assert isinstance(current, dict)
+    assert isinstance(current_units, dict)
+    assert isinstance(daily, dict)
+    assert isinstance(daily_units, dict)
+    current_expected = {
+        "time",
+        "temperature_2m",
+        "relative_humidity_2m",
+        "apparent_temperature",
+        "precipitation",
+        "weather_code",
+        "wind_speed_10m",
+    }
+    daily_expected = {
+        "time",
+        "weather_code",
+        "temperature_2m_max",
+        "temperature_2m_min",
+        "precipitation_probability_max",
+        "sunrise",
+        "sunset",
+    }
+    if not current_expected <= set(current) or not daily_expected <= set(daily):
+        return None
+    if not set(current) <= set(current_units) | {"time", "interval"}:
+        return None
+    if not set(daily) <= set(daily_units) | {"time"}:
+        return None
+    day_values = daily.get("time")
+    if not isinstance(day_values, list) or not 1 <= len(day_values) <= maximum_days:
+        return None
+    if any(
+        not isinstance(value, list) or len(value) != len(day_values) for value in daily.values()
+    ):
+        return None
+    return {
+        "day_count": len(day_values),
+        "current_fields": sorted(current),
+        "daily_fields": sorted(daily),
+        "timezone_present": isinstance(payload.get("timezone"), str),
+        "attribution": "Open-Meteo",
+    }
+
+
+def _inventory_valid(inventory: object, *, include_tavily: bool) -> bool:
+    if not isinstance(inventory, list) or not all(isinstance(item, dict) for item in inventory):
+        return False
+    expected_servers = {"filesystem", "open_meteo"}
+    if include_tavily:
+        expected_servers.add("tavily")
+    by_server = {item.get("server"): item for item in inventory}
+    weather = by_server.get("open_meteo")
+    if set(by_server) != expected_servers or not isinstance(weather, dict):
+        return False
+    tools = weather.get("tools")
+    return (
+        weather.get("transport") == "stdio"
+        and weather.get("discovered_count") == 17
+        and isinstance(tools, list)
+        and {item.get("name") for item in tools if isinstance(item, dict)}
+        == {"weather_geocode_location", "weather_get_forecast"}
+    )
 
 
 async def run_protocol(root: Path, mode: Mode, report: dict[str, Any]) -> None:
     from app.mcp_gateway import open_gateway
     from app.settings import load_tavily_key
 
-    note, note_content, row = read_fixture(root)
+    note, note_content = read_fixture(root)
     key = None if mode == "offline" else load_tavily_key(root)
     if mode == "online" and key is None:
         raise ValueError("The online mode requires its search credential.")
@@ -228,6 +419,15 @@ async def run_protocol(root: Path, mode: Mode, report: dict[str, Any]) -> None:
         checks.append(
             result("production_tools_list", names == expected, server_count=len(inventory))
         )
+        weather_inventory_valid = _inventory_valid(inventory, include_tavily=mode == "online")
+        checks.append(
+            result(
+                "open_meteo_real_tools_list",
+                weather_inventory_valid,
+                discovered_count=17 if weather_inventory_valid else None,
+                exposed_count=2 if weather_inventory_valid else None,
+            )
+        )
         outcome = await gateway.invoke("filesystem_read_text_file", {"path": note.name})
         checks.append(
             result(
@@ -236,31 +436,6 @@ async def run_protocol(root: Path, mode: Mode, report: dict[str, Any]) -> None:
                 success=outcome.success,
                 error_code=outcome.error_code,
                 fixture_sha256=hashlib.sha256(note_content.encode()).hexdigest(),
-            )
-        )
-        resource_id = str(row["id"])
-        outcome = await gateway.invoke(
-            "resources_search_resources", {"query": row["title"], "limit": 3}
-        )
-        payload = json.loads(outcome.text) if outcome.success else {}
-        found = payload.get("resources", []) if isinstance(payload, dict) else []
-        checks.append(
-            result(
-                "catalog_real_search",
-                outcome.success
-                and any(isinstance(item, dict) and item.get("id") == resource_id for item in found),
-                success=outcome.success,
-                error_code=outcome.error_code,
-            )
-        )
-        outcome = await gateway.invoke("resources_get_resource", {"resource_id": resource_id})
-        payload = json.loads(outcome.text) if outcome.success else {}
-        checks.append(
-            result(
-                "catalog_real_get",
-                outcome.success and isinstance(payload, dict) and payload.get("resource") == row,
-                success=outcome.success,
-                error_code=outcome.error_code,
             )
         )
         invalid_cases = (
@@ -277,15 +452,31 @@ async def run_protocol(root: Path, mode: Mode, report: dict[str, Any]) -> None:
                 "unknown_tool",
             ),
             (
-                "catalog_extra_sql_rejected",
-                "resources_search_resources",
-                {"query": "public", "sql": "SELECT 1"},
+                "weather_endpoint_override_rejected_pre_transport",
+                "weather_geocode_location",
+                {"name": OPEN_METEO_LOCATION, "base_url": "https://example.invalid"},
                 "invalid_arguments",
             ),
             (
-                "catalog_limit_rejected",
-                "resources_search_resources",
-                {"query": "public", "limit": 0},
+                "weather_country_code_rejected_pre_transport",
+                "weather_geocode_location",
+                {"name": OPEN_METEO_LOCATION, "country_code": "us"},
+                "invalid_arguments",
+            ),
+            (
+                "weather_coordinate_rejected_pre_transport",
+                "weather_get_forecast",
+                {"latitude": 91, "longitude": -118.25},
+                "invalid_arguments",
+            ),
+            (
+                "weather_forecast_override_rejected_pre_transport",
+                "weather_get_forecast",
+                {
+                    "latitude": 34.05,
+                    "longitude": -118.25,
+                    "endpoint": "https://example.invalid",
+                },
                 "invalid_arguments",
             ),
         )
@@ -301,6 +492,59 @@ async def run_protocol(root: Path, mode: Mode, report: dict[str, Any]) -> None:
         if mode == "online":
             if not all(check["status"] == "passed" for check in checks):
                 raise ValueError("Local integration failed before online verification.")
+            report["direct_weather_calls_started"] = 1
+            outcome = await gateway.invoke(
+                "weather_geocode_location",
+                {
+                    "name": OPEN_METEO_LOCATION,
+                    "count": 3,
+                    "country_code": OPEN_METEO_COUNTRY_CODE,
+                },
+            )
+            geocode = geocode_evidence(outcome.text, maximum_results=3) if outcome.success else None
+            checks.append(
+                result(
+                    "open_meteo_real_geocode",
+                    geocode is not None,
+                    success=outcome.success,
+                    error_code=outcome.error_code,
+                    **({} if geocode is None else geocode[2]),
+                )
+            )
+            if geocode is None:
+                raise ValueError("The Open-Meteo geocoding result failed validation.")
+            latitude, longitude, _ = geocode
+            report["direct_weather_calls_started"] = 2
+            outcome = await gateway.invoke(
+                "weather_get_forecast",
+                {
+                    "latitude": latitude,
+                    "longitude": longitude,
+                    "forecast_days": OPEN_METEO_FORECAST_DAYS,
+                    "temperature_unit": "celsius",
+                },
+            )
+            forecast = (
+                forecast_evidence(
+                    outcome.text,
+                    requested_latitude=latitude,
+                    requested_longitude=longitude,
+                    maximum_days=OPEN_METEO_FORECAST_DAYS,
+                )
+                if outcome.success
+                else None
+            )
+            checks.append(
+                result(
+                    "open_meteo_real_forecast",
+                    forecast is not None,
+                    success=outcome.success,
+                    error_code=outcome.error_code,
+                    **({} if forecast is None else forecast),
+                )
+            )
+            if forecast is None:
+                raise ValueError("The Open-Meteo forecast result failed validation.")
             report["direct_searches_started"] = 1
             outcome = await gateway.invoke(
                 "tavily_search", {"query": TAVILY_QUERY, "max_results": 3}
@@ -425,23 +669,24 @@ def runtime_tools(root: Path, state: ProbeState) -> list[dict[str, object]]:
 
 
 def run_http(root: Path, environment: Mapping[str, str], report: dict[str, Any]) -> None:
-    note, _, row = read_fixture(root)
+    note, _ = read_fixture(root)
     queries = (
         (
             "filesystem_http",
-            "filesystem_read_text_file",
+            ("filesystem_read_text_file",),
             f"Read the bundled note named {note.name} with the filesystem tool. "
             "State one concrete detail from it in one sentence.",
         ),
         (
-            "catalog_http",
-            "resources_get_resource",
-            f"Look up catalog resource ID {row['id']} using the resource details tool. "
-            "Return its title and URL.",
+            "open_meteo_http",
+            ("weather_geocode_location", "weather_get_forecast"),
+            "Use the weather tools to give a two-day forecast for Los Angeles, California, "
+            "United States. First geocode the public city name, then pass the returned "
+            "coordinates to the forecast tool. Give a short English answer with attribution.",
         ),
         (
             "search_http",
-            "tavily_search",
+            ("tavily_search",),
             "Use web search to find the official LangGraph memory checkpointer documentation. "
             "Include one source URL in a short English answer.",
         ),
@@ -482,9 +727,12 @@ def run_http(root: Path, environment: Mapping[str, str], report: dict[str, Any])
             "runtime_tools_correlated",
             len(usage) == MAX_CHAT_REQUESTS
             and all(
-                expected in cast(list[str], record["tool_names"])
+                cast(list[str], record["tool_names"]) == list(expected)
+                and record.get("tool_calls") == len(expected)
                 and type(record.get("model_calls")) is int
-                and 1 <= cast(int, record["model_calls"]) <= MAX_MODEL_CALLS_PER_CHAT
+                and len(expected) + 1
+                <= cast(int, record["model_calls"])
+                <= MAX_MODEL_CALLS_PER_CHAT
                 for (_, expected, _), record in zip(queries, usage, strict=False)
             ),
         )
@@ -583,6 +831,7 @@ def run_probe(root: Path, environment: Mapping[str, str], mode: Mode) -> dict[st
             report["status"] = "failed"
             report["error_code"] = failure_code(error)
             report["direct_searches_started"] = None if mode == "online" else 0
+            report["direct_weather_calls_started"] = None if mode == "online" else 0
             report["chat_requests_started"] = None if mode == "http" else 0
         finally:
             try:
@@ -617,7 +866,7 @@ def main(
         action="store_const",
         dest="mode",
         const="online",
-        help="Also authorize exactly one direct Tavily search; no model calls.",
+        help=("Authorize exactly two Open-Meteo API calls and one Tavily search; no model calls."),
     )
     modes.add_argument(
         "--http",
@@ -627,7 +876,9 @@ def main(
         help="Authorize at most three live chats and four model calls per chat.",
     )
     parser.add_argument(
-        "--output", required=True, help="New planning/evidence/m3-<label>.json path."
+        "--output",
+        required=True,
+        help="New planning/evidence/m3-open-meteo-<label>-YYYYMMDD.json path.",
     )
     args = parser.parse_args(argv)
     try:

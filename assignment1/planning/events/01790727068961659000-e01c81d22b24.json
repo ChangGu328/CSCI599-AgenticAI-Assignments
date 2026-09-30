@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-09-30T001045Z-replace-sqlite-with-open-meteo.md",
+      "sha256": "51ae7b802749b9143cea8bea2a46ca2ee4032eb143f25af22f588eae82dbd5aa"
+    }
+  ],
+  "git_commit": "265b9eb011e87f0ed3d59bae798dafeb66f3b63a",
+  "id": "01790727068961659000-e01c81d22b24",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner requested replacing the original SQLite third MCP with no-key Open-Meteo weather MCP and removing obsolete current code and documentation.",
+  "timestamp_utc": "2026-09-30T00:11:08.961687+00:00"
+}

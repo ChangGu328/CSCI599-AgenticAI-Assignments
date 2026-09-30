@@ -1,0 +1,50 @@
+{
+  "branch": "a1/m3-open-meteo-replacement",
+  "completion_evidence": {
+    "path": "planning/evidence/m3-open-meteo-completion-20260930.json",
+    "sha256": "06c7a59a81b7f7cc56d7559df847f459843d3705ac54e7381e475644f97d9fd1"
+  },
+  "final_checks": {
+    "foundation": {
+      "path": "planning/evidence/scaffold-check-1790729356677333000-b92f3403.json",
+      "sha256": "747423c80a8d5cf6c608449afe615bd1789f064d92f63127897bc41e56f3de4f",
+      "status": "passed"
+    },
+    "mypy": "passed for 14 source files",
+    "pytest": "229 passed; 82 subtests passed; one pinned LangChain MCP adapter beta warning",
+    "ruff_format": "passed for 71 files",
+    "ruff_lint": "passed"
+  },
+  "initial_final_regression_failure": {
+    "cause": "The shell PATH selected system Node v26.8.1 while .node-version requires v24.21.0. The gateway rejected the mismatch before starting either local MCP process.",
+    "event": "planning/events/01790729378849569000-38785a2d0adc.json",
+    "exit_code": 1,
+    "impact": "No source defect was identified, no application code changed, and no valid weather, Tavily, or model call was made by the offline suite.",
+    "resolution": "Selected the already installed exact Node v24.21.0 runtime and reran the same suite without weakening the version check."
+  },
+  "limitations": [
+    "This final follow-up was offline and made no valid Open-Meteo, Tavily, OpenAI, container, or cloud request.",
+    "The earlier online and HTTP reports remain the protocol and model-backed acceptance evidence.",
+    "M4 and later milestones remain separate."
+  ],
+  "milestone": "M3",
+  "passing_followup_events": {
+    "mypy": "planning/events/01790729469776986000-156a900ee4a9.json",
+    "pytest": "planning/events/01790729457332330000-7f8ce16cdb26.json",
+    "ruff_format": "planning/events/01790729465918013000-b9bf6b4b9d08.json",
+    "ruff_lint": "planning/events/01790729462053107000-780b98b66291.json"
+  },
+  "runtime_versions": {
+    "node": "v24.21.0",
+    "python": "3.13.15"
+  },
+  "schema_version": 1,
+  "source_sha256": {
+    "app/mcp_gateway.py": "e1f2b83a2b4c3ca096f9585fb85d213be3e777e9ca5aecf12fea2232de8fff38",
+    "package-lock.json": "e9c2297c9802dc9e853cb974042849a7839c7b19b21ed23fb73d9f92d429c346",
+    "scripts/verify_m3.py": "dbfd8cdaca34a8cc3d18ad2812a19614be0887e3c2112a31dfe99f9247251159",
+    "tests/test_mcp_gateway.py": "640d3d039127ca88c01ee8b8f4495ac8e8f3e9f2a3377eb4a688c477c4357240"
+  },
+  "status": "passed",
+  "timestamp_utc": "2026-09-30T00:51:59+00:00"
+}

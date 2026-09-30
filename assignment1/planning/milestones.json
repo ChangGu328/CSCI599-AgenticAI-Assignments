@@ -40,9 +40,9 @@
       "M2"
     ],
     "acceptance": [
-      "Real discovery and calls against each server",
-      "Input schema validation",
-      "Document additional server rationale"
+      "Real discovery and calls against Filesystem, pinned Open-Meteo, and Tavily servers",
+      "Restrictive and discovered input schema validation with bounded weather translation",
+      "Document Open-Meteo server rationale, source, license, data attribution, and operating boundary"
     ]
   },
   {
@@ -65,7 +65,7 @@
     ],
     "acceptance": [
       "Three MCP failure categories",
-      "Filesystem and database permissions",
+      "Filesystem permissions and weather tool/network boundaries",
       "Timeouts and secret-safe observability",
       "Full native local HTTP acceptance with all three MCP servers, memory, behavior, and safety evidence before containerization"
     ]

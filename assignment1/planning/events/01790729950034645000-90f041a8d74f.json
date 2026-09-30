@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-open-meteo-pr-20260930.json",
+      "sha256": "2cfa0ee239b013a3eb37aadb689605414d534ae7a54d0286352a71c57d3af3e0"
+    }
+  ],
+  "git_commit": "78cc340293877824dc02c92eaabdbd01108d84ff",
+  "id": "01790729950034645000-90f041a8d74f",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "PR 7 opened from the Open-Meteo feature branch; both verification jobs passed for implementation commit 78cc340, and the new traceability head must pass exact-head CI before GitHub merge.",
+  "timestamp_utc": "2026-09-30T00:59:10.034662+00:00"
+}

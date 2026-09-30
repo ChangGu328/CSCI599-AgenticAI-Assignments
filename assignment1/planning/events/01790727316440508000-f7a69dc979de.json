@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M3",
+    "previous_status": "complete",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-open-meteo-decision-20260930.json",
+      "sha256": "cb2b5d304ab6125a0a6d99b1f3a8aed4a23d67fca97335bb343cb18a3047d461"
+    }
+  ],
+  "git_commit": "265b9eb011e87f0ed3d59bae798dafeb66f3b63a",
+  "id": "01790727316440508000-f7a69dc979de",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "Owner-directed replacement of the third server is underway; prior SQLite integration evidence is historical until Open-Meteo acceptance passes.",
+  "timestamp_utc": "2026-09-30T00:15:16.440531+00:00"
+}
