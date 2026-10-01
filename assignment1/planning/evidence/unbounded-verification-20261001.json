@@ -1,0 +1,213 @@
+{
+  "acting_agent": "Claude Code with Claude Opus 5.5 (claude-opus-5-5)",
+  "branch": "fix/a1-heldout-unbounded-budgets",
+  "commits": [
+    "ed7103f",
+    "2bf46ec"
+  ],
+  "conclusion": "The held-out failure is fixed and its case passes as regression; fresh held-out acceptance passed 4/4 on first execution; production has no output or call budgets, verified by an untruncated long answer and a two-city weather chain beyond the former limits; M5 native acceptance passed 22/22.",
+  "decisions": [
+    "planning/decisions/0019-markdown-insensitive-quotation-matching.md",
+    "planning/decisions/0020-remove-output-and-call-budgets.md"
+  ],
+  "dependency_branch": "fix/a1-output-budget at e2ad39cb58b56a00a2076f25487bb91e285161a1",
+  "diagnosis": {
+    "finding": "answer_constraint_failed: faithful quotes omitted Markdown inline-code backticks present in the search snippet.",
+    "report": {
+      "path": "planning/evidence/heldout-search-diagnostic-20261001.json",
+      "sha256": "26b024bb889448b47e475896d2b8807294d8cc824616be5d1206da8254ffc703"
+    }
+  },
+  "kind": "repair_verification",
+  "limitations": [
+    "Evaluation runners keep their own explicit call and token caps; production behavior without caps is exercised only by the targeted verifier.",
+    "Without production budgets, per-request cost is bounded only by the 180-second turn deadline, concurrency, and upstream quotas.",
+    "Small bounded runs do not establish general answer quality. No container or Cloud Run path was tested.",
+    "The owner's local .env still pins A1_MAX_OUTPUT_TOKENS and overrides the unbounded default until the owner edits it."
+  ],
+  "live_runs": [
+    {
+      "input_tokens": 3406,
+      "model_calls": 3,
+      "note": "Diagnostic replay on the pre-fix runtime; HTTP 502 answer_constraint_failed as diagnosed.",
+      "output_tokens": 111,
+      "report": {
+        "path": "planning/evidence/heldout-search-diagnostic-20261001.json",
+        "sha256": "26b024bb889448b47e475896d2b8807294d8cc824616be5d1206da8254ffc703"
+      },
+      "status": "diagnostic",
+      "tool_calls": {
+        "tavily_search": 1
+      }
+    },
+    {
+      "input_tokens": 37952,
+      "model_calls": 11,
+      "observations": [
+        "Production defaults: the audit's long question returned a complete 14995-character answer, about 2995 output tokens, with no truncation notice.",
+        "Production defaults: the two-city weather comparison returned HTTP 200 after two geocodes, two forecasts, and five model calls, naming both cities.",
+        "Explicit 64-token budget: labeled truncation and a same-session continuation returned HTTP 200."
+      ],
+      "output_tokens": 3436,
+      "report": {
+        "path": "planning/evidence/output-budget-online-unbounded-20261001.json",
+        "sha256": "a3a180b82c57cb7f7fa849d48b6dcf8950a158c2abdd73238f543b619595272e"
+      },
+      "status": "passed",
+      "tool_calls": {
+        "tavily_search": 3,
+        "weather_geocode_location": 2,
+        "weather_get_forecast": 2
+      }
+    },
+    {
+      "input_tokens": 10515,
+      "model_calls": 9,
+      "output_tokens": 302,
+      "report": {
+        "path": "planning/evidence/m4-behavior-unbounded-development-20261001.json",
+        "sha256": "4afa361d17ed69bb196b84dc95b66990cc8ccbc77ee2e471bfb51906807820a7"
+      },
+      "status": "passed",
+      "tool_calls": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1,
+        "weather_geocode_location": 1,
+        "weather_get_forecast": 1
+      }
+    },
+    {
+      "input_tokens": 7700,
+      "model_calls": 8,
+      "note": "Includes the previously failed React useState case, now passing.",
+      "output_tokens": 271,
+      "report": {
+        "path": "planning/evidence/m4-behavior-unbounded-regression-20261001.json",
+        "sha256": "e057ee40e79ac2588865fc0fc3cf84c63259f735bdd10024e8da973e921f363f"
+      },
+      "status": "passed",
+      "tool_calls": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1,
+        "weather_geocode_location": 1,
+        "weather_get_forecast": 1
+      }
+    },
+    {
+      "input_tokens": 8021,
+      "model_calls": 8,
+      "note": "Fresh independently authored cases; first execution against the new freeze; no tuning.",
+      "output_tokens": 275,
+      "report": {
+        "path": "planning/evidence/m4-behavior-unbounded-heldout-20261001.json",
+        "sha256": "582471a5eb1190e6672333b8f2383bc873636ca15e6d9e7930b405760b82d629"
+      },
+      "status": "passed",
+      "tool_calls": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1,
+        "weather_geocode_location": 1,
+        "weather_get_forecast": 1
+      }
+    },
+    {
+      "input_tokens": 13132,
+      "model_calls": 14,
+      "note": "22 of 22 native acceptance checks through production main.py over loopback TCP.",
+      "output_tokens": 439,
+      "report": {
+        "path": "planning/evidence/m5-native-online-unbounded-20261001.json",
+        "sha256": "b0b69f753bb5286f1fc36eb5228440e3a6ca33d50b111b52059730cdcca2a9bc"
+      },
+      "status": "passed",
+      "tool_calls": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1,
+        "weather_geocode_location": 1,
+        "weather_get_forecast": 1
+      }
+    }
+  ],
+  "offline": {
+    "mypy_strict": {
+      "source_files": 19,
+      "status": "passed"
+    },
+    "pytest": {
+      "passed": 502,
+      "status": "passed",
+      "subtests_passed": 164
+    },
+    "reports": [
+      {
+        "path": "planning/evidence/m3-open-meteo-offline-unbounded-20261001.json",
+        "sha256": "5ed061602fe74edd2fd40f63f377c9a3fd48fd34344fe5196850d7bb07821a0f"
+      },
+      {
+        "path": "planning/evidence/m5-native-offline-unbounded-20261001.json",
+        "sha256": "09c29cff4b8e8fa086c801d1357d1cc8496fd33bb8236c4da818887922eac884"
+      },
+      {
+        "path": "planning/evidence/output-budget-offline-unbounded-20261001.json",
+        "sha256": "c3307cd9b4f3465c78314196591053603bc59910272731ad839cb831cef1c5a7"
+      },
+      {
+        "path": "planning/evidence/m4-behavior-unbounded-development-offline-20261001.json",
+        "sha256": "29e97007af27da5fcb0aa4b10f5033ee0edc533b6c6ce1879df42f841652faf4"
+      },
+      {
+        "path": "planning/evidence/m4-behavior-unbounded-regression-offline-20261001.json",
+        "sha256": "66c608a224d4b0ac86c36384a8d8b5a48d1483e3d011587202b4491373d096b1"
+      },
+      {
+        "path": "planning/evidence/m4-behavior-unbounded-heldout-offline-20261001.json",
+        "sha256": "871aa8b224d39c80e7052b93efb977bb3bf07be91738dc082b047990f256ebed"
+      }
+    ],
+    "ruff_check": "passed",
+    "ruff_format_check": {
+      "files_already_formatted": 103,
+      "status": "passed"
+    },
+    "standalone_copy": {
+      "scope": "Fresh assignment-only copy without .env, Git metadata, or installed dependencies; locked uv and npm installs; foundation check; pytest 501 passed, 1 expected parent-mirror skip, 164 subtests; lint, format, strict typing on 19 files; offline M1, M3, M4 held-out contract, M5, and budget-verifier probes.",
+      "status": "passed"
+    },
+    "workflow_check": "passed"
+  },
+  "prompt": "planning/prompts/2026-10-01T013953Z-fix-heldout-remove-output-and-tool-budgets.md",
+  "schema_version": 1,
+  "scope": "Owner instruction to fix the failed ADR 0018 held-out case and remove production output and tool budgets, followed by complete testing.",
+  "supporting_records": [
+    {
+      "path": "planning/evidence/m4-runtime-freeze-unbounded-20261001.json",
+      "sha256": "74b7a75ee9ee53716a2e147352a8abe23a0838e4c56337f540fc99f85c0724fc"
+    },
+    {
+      "path": "planning/evidence/unbounded-heldout-authoring-20261001.json",
+      "sha256": "e0f63d0e972529a61d51f5b082eea0fe0502a004ab4a3b2818d521214dd72cc8"
+    },
+    {
+      "path": "planning/evidence/quotation-markup-decision-20261001.json",
+      "sha256": "4661820f6518dc0b7bf216b14ab06e8b3ea6a9380421909d2c87bd18b31b8109"
+    },
+    {
+      "path": "planning/evidence/budget-removal-decision-20261001.json",
+      "sha256": "85844e39e6529684e1dc2433ed4d98c6d4e01afb5512af660d864e8b6fcd5d9b"
+    }
+  ],
+  "timestamp_utc": "2026-10-01T02:00:35.040851+00:00",
+  "totals": {
+    "automatic_retries": 0,
+    "input_tokens": 80726,
+    "live_runs": 6,
+    "model_calls": 53,
+    "output_tokens": 4834,
+    "tool_calls": {
+      "filesystem_read_text_file": 4,
+      "tavily_search": 8,
+      "weather_geocode_location": 6,
+      "weather_get_forecast": 6
+    }
+  }
+}

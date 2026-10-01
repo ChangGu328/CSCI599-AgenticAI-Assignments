@@ -562,3 +562,35 @@ The call pattern matches the ADR 0017 quotation-correction failure, but that is 
 inference. The suite was not tuned or rerun, so held-out acceptance for this
 runtime remains open. Usage is in the
 [verification report](planning/evidence/output-budget-verification-20260930.json).
+
+
+## Held-Out Repair and Budget Removal
+
+These are factual notes recorded by Claude Code, not the owner's narrative.
+
+The owner asked Claude Code to fix the failed held-out case first, remove the output
+limit and tool budget, and then run and record a complete test. Work continued on
+`fix/a1-heldout-unbounded-budgets`, branched from the unmerged output-budget branch.
+A recorded diagnostic replay of the React search case returned
+`answer_constraint_failed`. The model had quoted the documentation sentence as the
+page displays it, but the search snippet wrapped `useState` in Markdown backticks.
+Both the production quotation contract and the evaluator compared raw characters.
+[ADR 0019](planning/decisions/0019-markdown-insensitive-quotation-matching.md) makes
+both ignore backtick and asterisk delimiters while still requiring the exact words.
+
+[ADR 0020](planning/decisions/0020-remove-output-and-call-budgets.md) removed the
+production output-token, answer-length, tool-call, model-call, and per-turn weather
+budgets. Two consequences were agent choices for the owner to review. First,
+deadlines rose to 120 seconds per model call and 180 seconds per turn, so the turn
+deadline now bounds looping and cost. Second, weather provenance accumulates every
+earlier geocode, so multi-city forecasts work. Explicit budgets remain optional for
+evaluation runners. The owner's change also replaced an `AGENTS.md` rule that had
+required a production tool-call count bound.
+
+The exposed held-out suite became the regression suite. After a new freeze, a separate
+agent authored fresh cases without inspecting the runtime. The complete test then
+passed: 502 offline tests, static checks, offline verifiers, a fresh standalone copy,
+the live budget verifier, development and regression 4/4, fresh held-out 4/4 on the
+first execution, and M5 native acceptance 22/22. The long audit question now
+completes untruncated, and the two-city weather comparison succeeds. Usage is in the
+[verification report](planning/evidence/unbounded-verification-20261001.json).

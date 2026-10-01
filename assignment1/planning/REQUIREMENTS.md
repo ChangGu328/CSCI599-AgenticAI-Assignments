@@ -258,3 +258,17 @@ renewed development suite passed. The fresh
 its search case, so renewed AGENT-01/03 held-out acceptance for this runtime remains
 open. LIVE-01 still requires M6 Cloud Run evidence. See the
 [verification report](evidence/output-budget-verification-20260930.json).
+
+## Held-out repair and budget removal (ADR 0019 and ADR 0020)
+
+[ADR 0019](decisions/0019-markdown-insensitive-quotation-matching.md) fixed the
+held-out search failure diagnosed in
+[the replay](evidence/heldout-search-diagnostic-20261001.json).
+[ADR 0020](decisions/0020-remove-output-and-call-budgets.md) removed production
+output and call budgets, addressing audit findings H1 and H2 for AGENT-02, AGENT-03,
+and LIVE-01. Renewed development and regression passed 4/4. Fresh independently
+authored [held-out cases](evidence/m4-behavior-unbounded-heldout-20261001.json) passed
+4/4 on their first execution, closing the ADR 0018 held-out gate for this runtime.
+[M5 native acceptance](evidence/m5-native-online-unbounded-20261001.json) passed 22/22.
+LIVE-01 still requires M6 Cloud Run evidence. See the
+[verification report](evidence/unbounded-verification-20261001.json).

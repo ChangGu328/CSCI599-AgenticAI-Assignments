@@ -221,6 +221,21 @@ the budget and returned a labeled partial answer. Its first fresh held-out execu
 search case returned 502, and the weather case did not run. See the
 [ADR 0018 verification report](planning/evidence/output-budget-verification-20260930.json).
 
+A [diagnostic replay](planning/evidence/heldout-search-diagnostic-20261001.json) traced that
+failure to `answer_constraint_failed`. The model quoted the documentation sentence as
+the page displays it, while the search snippet wrapped one word in Markdown backticks.
+[ADR 0019](planning/decisions/0019-markdown-insensitive-quotation-matching.md) makes the
+quotation contract and the evaluator ignore backtick and asterisk delimiters; words
+must still match exactly. [ADR 0020](planning/decisions/0020-remove-output-and-call-budgets.md)
+removed every production output and call budget. The
+[complete verification](planning/evidence/unbounded-verification-20261001.json) passed:
+- 502 offline tests, static checks, offline verifiers, and a fresh standalone copy.
+- A live check: the long audit question completed untruncated (14,995 characters),
+  and the two-city weather comparison succeeded with two geocodes and two forecasts.
+- Development and regression 4/4, including the formerly failing case.
+- Fresh independently authored held-out cases 4/4 on their first execution.
+- M5 native acceptance 22/22.
+
 The third server supplies structured geocoding and forecast data. Its dependent
 place-to-coordinate-to-forecast flow complements static file content and broad web
 search while demonstrating that a live tool result is used. Runtime starts the
@@ -253,7 +268,7 @@ This diagram describes the current native application; deployment is still plann
 flowchart LR
     USER[Local client] <-->|POST /chat| API[FastAPI validation and limits]
     subgraph PROCESS[One native Python process]
-        API <--> GRAPH[LangGraph bounded model and tool loop]
+        API <--> GRAPH[LangGraph deadline-bounded model and tool loop]
         GRAPH <--> MEMORY[Native InMemorySaver]
         GRAPH --> CONTRACT[Explicit quotation check and bounded correction]
         API --> LOG[Private bounded metadata logs]
@@ -278,15 +293,15 @@ enters successful conversation history; failed pending state can remain in RAM.
 ```mermaid
 flowchart TD
     INPUT[Validated query and session] --> RESTORE[Lock session and restore native history]
-    RESTORE --> MODEL[Model call within turn deadline and count limit]
+    RESTORE --> MODEL[Model call within the turn deadline]
     MODEL --> CHOICE{Tool calls returned?}
     CHOICE -->|No| FINAL[Validate final answer]
     CHOICE -->|Yes| REPAIRTOOL{Correction in progress?}
     REPAIRTOOL -->|Yes| ERROR
-    REPAIRTOOL -->|No| GUARD[Validate names IDs limits schemas and current-turn weather dependency]
+    REPAIRTOOL -->|No| GUARD[Validate names IDs schemas and current-turn weather dependency]
     GUARD --> CALL[Real MCP tools/call]
     CALL --> RESULT[Bounded result or controlled tool error]
-    RESULT --> MORE{Model call budget remains?}
+    RESULT --> MORE{Turn deadline remains?}
     MORE -->|Yes| MODEL
     MORE -->|No| ERROR[Controlled HTTP error and safe metadata]
     GUARD -->|Invalid| ERROR
@@ -531,6 +546,10 @@ one geocode and forecast. It includes the failed held-out attempt; see the
 [repair](planning/evidence/output-budget-verification-20260930.json) reports. Under
 ADR 0020, production has no configured output or call ceiling, so per-request usage
 is bounded only by the 180-second turn deadline, concurrency, and upstream quotas.
+The ADR 0019/0020 work made six live runs, including one diagnostic replay: 53 model
+calls, 80,726 input and 4,834 output tokens, eight Tavily searches, four Filesystem
+reads, and six geocodes and six forecasts. See the
+[verification report](planning/evidence/unbounded-verification-20261001.json).
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured

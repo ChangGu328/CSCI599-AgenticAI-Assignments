@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-native-online-unbounded-20261001.json",
+      "sha256": "b0b69f753bb5286f1fc36eb5228440e3a6ca33d50b111b52059730cdcca2a9bc"
+    }
+  ],
+  "git_commit": "2bf46ecd1da0f1e5e664c829d26d647e076ed898",
+  "id": "01790819972263647000-cf9c5ba9c839",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 native acceptance through production main.py passed 22/22 checks on the ADR 0019/0020 runtime.",
+  "timestamp_utc": "2026-10-01T01:59:32.263659+00:00"
+}
