@@ -22,6 +22,7 @@ def record(**overrides: object) -> dict[str, object]:
         "error_code": None,
         "model_calls": 1,
         "tool_names": [],
+        "all_tools_succeeded": True,
         "input_tokens": 900,
         "output_tokens": 700,
         "output_truncated": False,
@@ -88,19 +89,22 @@ class OutputBudgetVerifierTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verifier.reserve_output(self.root, self.output)
 
-    def test_child_uses_production_limits_and_only_varies_the_budget(self) -> None:
+    def test_child_uses_production_defaults_and_only_varies_the_output_budget(self) -> None:
         ambient = {
             "OPENAI_API_KEY": self.private,
             "OPENAI_BASE_URL": "https://untrusted.invalid",
             "HTTP_PROXY": "https://untrusted.invalid",
             "A1_MAX_OUTPUT_TOKENS": "9",
+            "A1_MAX_TOOL_CALLS": "1",
             "LANGSMITH_TRACING": "true",
         }
-        for budget in (verifier.DEFAULT_BUDGET, verifier.FORCED_BUDGET):
+        for budget, configured in ((None, ""), (verifier.FORCED_BUDGET, "64")):
             child = verifier.child_environment(ambient, str(self.root), budget, 4321)
-            self.assertEqual(child["A1_MAX_OUTPUT_TOKENS"], str(budget))
-            self.assertEqual(child["A1_MODEL_TIMEOUT_SECONDS"], "45")
-            self.assertEqual(child["A1_REQUEST_TIMEOUT_SECONDS"], "60")
+            self.assertEqual(child["A1_MAX_OUTPUT_TOKENS"], configured)
+            self.assertEqual(child["A1_MAX_TOOL_CALLS"], "")
+            self.assertEqual(child["A1_MAX_MODEL_CALLS"], "")
+            self.assertEqual(child["A1_MODEL_TIMEOUT_SECONDS"], "120")
+            self.assertEqual(child["A1_REQUEST_TIMEOUT_SECONDS"], "180")
             self.assertEqual(child["A1_MCP_MODE"], "all")
             self.assertEqual((child["HOST"], child["PORT"]), ("127.0.0.1", "4321"))
             self.assertEqual(child["LANGSMITH_TRACING"], "false")
@@ -121,25 +125,38 @@ class OutputBudgetVerifierTests(unittest.TestCase):
         self.assertEqual(report["chat_requests_started"], 0)
         text = json.dumps(report)
         self.assertNotIn("checkpointers", text)
+        self.assertNotIn("San Francisco", text)
         self.assertNotIn("Continue your previous answer", text)
 
-    def test_grading_requires_success_and_labeled_forced_truncation(self) -> None:
-        default = verifier.SCENARIOS[0].chats[0]
-        forced = verifier.SCENARIOS[1].chats[0]
+    def test_grading_requires_success_and_each_chat_expectation(self) -> None:
+        long_answer, cities = verifier.SCENARIOS[0].chats
+        forced, continuation = verifier.SCENARIOS[1].chats
         labeled = "Partial answer\n\n" + TRUNCATION_NOTICE
-        self.assertTrue(verifier.grade(default, 200, "Complete answer.", record()))
-        self.assertTrue(verifier.grade(default, 200, labeled, record(output_truncated=True)))
+        chained = record(
+            model_calls=5,
+            tool_names=["weather_geocode_location", "weather_geocode_location"]
+            + ["weather_get_forecast", "weather_get_forecast"],
+        )
+        city_answer = "San Francisco reaches 19.2 C and Seattle 16.8 C today."
+        self.assertTrue(verifier.grade(long_answer, 200, "Complete answer.", record(model_calls=9)))
+        self.assertTrue(verifier.grade(cities, 200, city_answer, chained))
         self.assertTrue(verifier.grade(forced, 200, labeled, record(output_truncated=True)))
+        self.assertTrue(verifier.grade(continuation, 200, labeled, record(output_truncated=True)))
+        one_city = record(tool_names=["weather_geocode_location", "weather_get_forecast"])
         for chat, status, answer, runtime in (
+            (long_answer, 200, labeled, record(output_truncated=True)),
             (forced, 200, "Complete answer.", record()),
             (forced, 200, labeled, record(output_truncated=False)),
-            (default, 200, "Complete answer.", record(output_truncated=True)),
-            (default, 502, "Complete answer.", record(status_code=502)),
-            (default, 200, "Complete answer.", record(error_code="model_timeout")),
-            (default, 200, "Complete answer.", record(output_truncated=None)),
-            (default, 200, "Complete answer.", record(model_calls=5)),
-            (default, 200, "  ", record()),
-            (default, 200, "Complete answer.", None),
+            (cities, 200, city_answer, one_city),
+            (cities, 200, city_answer, {**chained, "all_tools_succeeded": False}),
+            (cities, 200, "Only San Francisco was found.", chained),
+            (long_answer, 200, "Complete answer.", record(output_truncated=True)),
+            (long_answer, 502, "Complete answer.", record(status_code=502)),
+            (long_answer, 200, "Complete answer.", record(error_code="request_timeout")),
+            (long_answer, 200, "Complete answer.", record(output_truncated=None)),
+            (long_answer, 200, "Complete answer.", record(model_calls=0)),
+            (long_answer, 200, "  ", record()),
+            (long_answer, 200, "Complete answer.", None),
         ):
             with self.subTest(chat=chat.name, status=status, runtime=runtime):
                 self.assertFalse(verifier.grade(chat, status, answer, runtime))

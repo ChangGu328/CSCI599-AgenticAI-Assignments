@@ -1,25 +1,30 @@
 # Runtime Call and Conversation Limits
 
-The Tavily-specific one-search-per-turn counter was removed by
-[ADR 0015](../planning/decisions/0015-tavily-shared-call-budget.md). A model may
-choose another Tavily search in the same `/chat` request. There is no additional
-Tavily count ceiling, but every search consumes the shared tool/model/time budgets.
-The default allows up to three searches if no other tool consumes that budget.
-Reaching a shared budget can still fail the request; no graceful final-synthesis
-fallback on budget exhaustion is implemented. Failed turns do not commit partial
-transcripts to successful conversation history.
+[ADR 0020](../planning/decisions/0020-remove-output-and-call-budgets.md) removed the
+production output budget and every production call budget at the owner's direction.
+By default the service sets no output-token limit, no final-answer length limit, no
+tool-call or model-call count, and no per-turn geocode or forecast count. The model may
+search, read notes, and geocode or forecast as often as a turn needs. The turn deadline
+is the bound on looping and therefore on per-request cost: a turn that has not finished
+within 180 seconds returns HTTP 504 `request_timeout`. Failed turns do not commit
+partial transcripts to successful conversation history.
 
-## Long answers and the output budget
+## Optional budgets and labeled truncation
 
-[ADR 0018](../planning/decisions/0018-output-budget-and-labeled-truncation.md) raised the
-default output budget from 512 to 2048 tokens per model call. When the provider stops a
-text-only answer solely at that budget, the service returns HTTP 200 with the partial
-text followed by a fixed notice that the answer reached the configured output limit.
-The labeled answer is saved like any successful turn, so the user can ask the agent to
-continue, and runtime metadata records `output_truncated`. Other incomplete responses,
-including any tool call, empty text, or another stop reason, still return HTTP 502
-`incomplete_model_response`; a cut-off tool call is never executed. A local `.env` or
-deployment value for `A1_MAX_OUTPUT_TOKENS` overrides the default.
+`A1_MAX_OUTPUT_TOKENS`, `A1_MAX_TOOL_CALLS`, and `A1_MAX_MODEL_CALLS` are unset by
+default. An empty value also means no limit and overrides a value in `.env`. Explicit
+values remain available, mainly for bounded evaluation runs. With an explicit output
+budget, the final answer is limited to `max(12000, 8 * A1_MAX_OUTPUT_TOKENS)`
+characters. With explicit call budgets, exceeding one returns HTTP 502
+`tool_call_limit` or `model_call_limit`.
+
+[ADR 0018](../planning/decisions/0018-output-budget-and-labeled-truncation.md) still
+applies whenever a provider stops a text-only answer at an output maximum, whether an
+explicit budget or the model's own. The service returns HTTP 200 with the partial text
+and a fixed notice. The labeled answer is saved like any successful turn, so the user
+can ask the agent to continue, and runtime metadata records `output_truncated`. Other
+incomplete responses, including any tool call, empty text, or another stop reason,
+return HTTP 502 `incomplete_model_response`; a cut-off tool call is never executed.
 
 ## Configurable runtime budgets
 
@@ -30,20 +35,20 @@ are code defaults, not a claim about an already-running process's environment.
 
 | Boundary | Default | Accepted configuration |
 | --- | --- | --- |
-| All tool attempts per request, combined | 3 | `A1_MAX_TOOL_CALLS`: 1-6 |
-| Model calls per request | 4 | `A1_MAX_MODEL_CALLS`: 2-7; at least tool limit + 1 |
-| Output tokens per model call | 2048 | `A1_MAX_OUTPUT_TOKENS`: 64-2048 |
-| Individual model timeout | 45 seconds | `A1_MODEL_TIMEOUT_SECONDS`: 1-60 |
-| Whole graph turn, including session-lock wait | 60 seconds | `A1_REQUEST_TIMEOUT_SECONDS`: 1-90; at least model timeout |
+| All tool attempts per request, combined | No limit | Optional `A1_MAX_TOOL_CALLS`: 1-64 |
+| Model calls per request | No limit | Optional `A1_MAX_MODEL_CALLS`: 2-65; at least tool limit + 1 when both are set |
+| Output tokens per model call | No limit | Optional `A1_MAX_OUTPUT_TOKENS`: 64-32768 |
+| Individual model timeout | 120 seconds | `A1_MODEL_TIMEOUT_SECONDS`: 1-300 |
+| Whole graph turn, including session-lock wait | 180 seconds | `A1_REQUEST_TIMEOUT_SECONDS`: 1-600; at least model timeout |
 | Sessions per process | 128 | `A1_MAX_SESSIONS`: 1-256 |
 | Successful turns per session | 32 | `A1_MAX_TURNS`: 1-64 |
 | Admitted invocation attempts per session | 64 | Twice `A1_MAX_TURNS`; failed admitted turns consume attempts |
 | Concurrent chat requests | 8 | `A1_MAX_CONCURRENT_REQUESTS`: 1-16; includes waiting same-session callers |
 
-For example, tools=6 and model calls=7 increases the shared tool budget; changing
-only tools to 6 while leaving model calls at 4 fails configuration validation.
-There is no separate per-minute/daily application rate quota or currency-spend
-cap. Upstream account quotas, available credit, context capacity, and service
+For example, explicit tools=3 and model calls=3 fails configuration validation
+because no model call would remain for synthesis. There is no per-minute or daily
+application rate quota and no currency-spend cap; a Cloud Run deployment needs a
+request timeout of at least the turn deadline. Upstream account quotas, available credit, context capacity, and service
 availability are external constraints; this change does not alter them.
 
 ## Fixed production boundaries
@@ -52,15 +57,15 @@ availability are external constraints; this change does not alter them.
 | --- | --- |
 | Tavily per call | Query 1-400 characters; `max_results` 1-3 (default 3); basic search; images/raw content disabled |
 | Tavily result fields | URL up to 2,048 characters; title up to 300; content excerpt up to 1,200 |
-| Weather per request | At most one geocode and one forecast; successful geocode coordinates must be observed in an earlier model round |
+| Weather per request | No count limit; each forecast must use coordinates returned by a successful geocode in an earlier model round of the same turn |
 | Weather input/output | Public-place name 2-100 characters; geocode count 1-5 (default 3); forecast 1-7 days (default 3); allowlisted fields/units and finite coordinates |
 | MCP tool execution / discovery | 20 seconds each; HTTP connection and MCP initialization bounds also apply (10 seconds) |
 | Request body reading | Separate 10-second timeout |
 | HTTP input | Query 1-4,096 characters; body up to 32,768 bytes; exactly `query` and `session_id` |
 | Session identifier | 1-128 characters matching `[A-Za-z0-9][A-Za-z0-9._-]{0,127}` |
-| Final answer | Up to `max(12000, 8 * A1_MAX_OUTPUT_TOKENS)` characters, 16,384 at the default; includes any truncation notice |
+| Final answer | No limit by default; with an explicit output budget, up to `max(12000, 8 * A1_MAX_OUTPUT_TOKENS)` characters including any truncation notice |
 | Tool arguments / result | Arguments up to 8,192 serialized bytes; result envelope text up to 65,536 bytes; accepted result up to 12,000 characters |
-| Automatic OpenAI transport retries | Zero; the model may choose another tool call within the shared budget |
+| Automatic OpenAI transport retries | Zero; the model may choose another tool call before the deadline |
 | Explicit quotation correction | At most one synthesis correction for a recognized word-range request after successful Tavily; consumes the existing model/deadline budgets and cannot invoke tools |
 | Tool concurrency | Provider requests `parallel_tool_calls=False`; returned calls are executed serially |
 | File access | Only enumerated bundled note basenames from the read-only snapshot; no arbitrary path or write tool |
@@ -69,7 +74,7 @@ Sessions are held in a single process with no automatic eviction or durable stor
 Restart clears session memory and admission counts. A new session ID starts a new
 conversation while capacity remains; it does not recover old history. Session IDs
 are routing keys, not authentication. Same-session requests serialize. A response
-can fail with `tool_call_limit`, `model_call_limit`, `request_timeout`, `session_full`,
+can fail with `request_timeout`, `session_full`, explicitly configured `tool_call_limit` or `model_call_limit`,
 `session_attempt_limit`, `answer_constraint_failed`, or capacity errors even without
 a Tavily-specific cap. The quotation guard checks explicit caller-provided word
 ranges and verbatim current-turn source text; unsupported phrasing remains best
@@ -94,7 +99,7 @@ describe the earlier implementation and remain unchanged. ADR 0015 supersedes on
 the production Tavily count policy. Current README, integration plan, test plan,
 requirements, agent instructions, and application/test docs describe the new rule.
 Tests use deterministic model/gateway doubles for repeated search; they do not
-claim that every real research query finishes within the shared budgets.
+claim that every real research query finishes before the turn deadline.
 
 Sources: [settings](../app/settings.py), [agent](../app/agent.py),
 [HTTP validation](../app/api.py), [provider](../app/provider.py), and

@@ -31,7 +31,7 @@ older workflow and all test modules are not claimed as fully typed.
 | [test_verify_m2.py](test_verify_m2.py), [test_verify_m3.py](test_verify_m3.py) | Explicit probe modes, immutable reports, process/environment isolation, usage correlation, deadlines, and owned-process cleanup |
 | [test_behavior.py](test_behavior.py) | Grounded positive and negative grading controls, immutable suite inputs, public-source quotations, exact weather dependencies/values, and transparent bounded observers |
 | [test_verify_m4.py](test_verify_m4.py) | Explicit modes, offline non-invocation, passing-development provenance, complete freeze hashes, model identity, cleanup, fail-fast cases, and genuine app lifespan with offline doubles |
-| [test_verify_output_budget.py](test_verify_output_budget.py) | ADR 0018 verifier: explicit modes, private no-overwrite reports, production child limits, offline non-invocation, labeled-truncation grading, and instance-correlated metadata |
+| [test_verify_output_budget.py](test_verify_output_budget.py) | ADR 0018/0020 verifier: explicit modes, private no-overwrite reports, unbudgeted production child settings, offline non-invocation, completion/truncation/tool-chain grading, and instance-correlated metadata |
 
 Ordinary pytest makes no paid model, remote-search, or live weather API call. Some
 tests launch the real installed Filesystem and Open-Meteo MCP subprocesses for

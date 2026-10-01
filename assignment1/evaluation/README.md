@@ -45,8 +45,9 @@ Observers reject excess calls before transport and retain failures for grading.
 Only explicit online runs use the model or network. Unit tests use labeled doubles.
 The one-call-per-capability rule is an evaluator-only cost and expected-path
 constraint. Production Tavily calls have no separate count cap under
-[ADR 0015](../planning/decisions/0015-tavily-shared-call-budget.md); shared runtime
-budgets still apply. Offline multi-search regressions cover the changed path.
+[ADR 0015](../planning/decisions/0015-tavily-shared-call-budget.md), and
+[ADR 0020](../planning/decisions/0020-remove-output-and-call-budgets.md) removed all
+production call budgets. Offline multi-search regressions cover the changed path.
 
 Raw answers, arguments, and tool results remain transient in memory. Persist only
 case identifiers/categories, boolean criteria, answer lengths and SHA-256 digests,

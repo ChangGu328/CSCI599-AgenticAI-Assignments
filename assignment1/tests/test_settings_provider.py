@@ -146,14 +146,16 @@ async def test_incomplete_provider_response_is_not_success(metadata: dict[str, o
 @pytest.mark.parametrize(
     "configured,tokens,characters",
     [
-        (None, 2048, 16384),
+        (None, None, None),
+        ("", None, None),
         ("64", 64, 12000),
         ("512", 512, 12000),
         ("2048", 2048, 16384),
+        ("32768", 32768, 262144),
     ],
 )
 def test_output_budget_default_range_and_answer_limit(
-    tmp_path: Path, configured: str | None, tokens: int, characters: int
+    tmp_path: Path, configured: str | None, tokens: int | None, characters: int | None
 ) -> None:
     environment = {"OPENAI_API_KEY": "synthetic"}
     if configured is not None:
@@ -163,10 +165,48 @@ def test_output_budget_default_range_and_answer_limit(
     assert loaded.max_response_chars == characters
 
 
-@pytest.mark.parametrize("configured", ["63", "2049", "4096"])
+@pytest.mark.parametrize("configured", ["63", "32769", "unlimited"])
 def test_output_budget_outside_range_is_rejected(tmp_path: Path, configured: str) -> None:
     with pytest.raises(ConfigurationError):
         load_settings(tmp_path, {"OPENAI_API_KEY": "synthetic", "A1_MAX_OUTPUT_TOKENS": configured})
+
+
+def test_production_defaults_have_no_call_budget_and_longer_deadlines(tmp_path: Path) -> None:
+    (tmp_path / ".env").write_text(
+        "OPENAI_API_KEY=synthetic\nA1_MAX_OUTPUT_TOKENS=512\nA1_MAX_TOOL_CALLS=3\n"
+    )
+    pinned = load_settings(tmp_path, {})
+    assert (pinned.max_output_tokens, pinned.max_tool_calls) == (512, 3)
+    cleared = load_settings(tmp_path, {"A1_MAX_OUTPUT_TOKENS": "", "A1_MAX_TOOL_CALLS": ""})
+    assert cleared.max_output_tokens is None and cleared.max_tool_calls is None
+    defaults = load_settings(tmp_path / "absent", {"OPENAI_API_KEY": "synthetic"})
+    assert defaults.max_tool_calls is None and defaults.max_model_calls is None
+    assert (defaults.model_timeout_seconds, defaults.request_timeout_seconds) == (120, 180)
+
+
+@pytest.mark.parametrize(
+    "overrides,valid",
+    [
+        ({"A1_MAX_TOOL_CALLS": "8"}, True),
+        ({"A1_MAX_MODEL_CALLS": "2"}, True),
+        ({"A1_MAX_TOOL_CALLS": "3", "A1_MAX_MODEL_CALLS": "4"}, True),
+        ({"A1_MAX_TOOL_CALLS": "3", "A1_MAX_MODEL_CALLS": "3"}, False),
+        ({"A1_MAX_TOOL_CALLS": "0"}, False),
+        ({"A1_MAX_MODEL_CALLS": "66"}, False),
+        ({"A1_MODEL_TIMEOUT_SECONDS": "301"}, False),
+        ({"A1_REQUEST_TIMEOUT_SECONDS": "601"}, False),
+        ({"A1_MODEL_TIMEOUT_SECONDS": "300", "A1_REQUEST_TIMEOUT_SECONDS": "200"}, False),
+    ],
+)
+def test_explicit_call_budgets_and_deadlines_stay_validated(
+    tmp_path: Path, overrides: dict[str, str], valid: bool
+) -> None:
+    environment = {"OPENAI_API_KEY": "synthetic", **overrides}
+    if valid:
+        load_settings(tmp_path, environment)
+    else:
+        with pytest.raises(ConfigurationError):
+            load_settings(tmp_path, environment)
 
 
 BUDGET_STOP = {"status": "incomplete", "incomplete_details": {"reason": "max_output_tokens"}}

@@ -1,9 +1,11 @@
-"""Explicit bounded check of ADR 0018 long-answer handling through production main.py.
+"""Explicit bounded check of ADR 0018/0020 answer and call budgets through production main.py.
 
 Offline validates the scenario plan and child controls without starting the service.
-Online launches main.py over IPv4 loopback with all MCP servers twice: once at the
-default 2048-token output budget with a detailed question that previously failed,
-and once at a forced 64-token budget to exercise a labeled truncated answer and a
+Online launches main.py over IPv4 loopback with all MCP servers twice. The first run
+uses production defaults, with no output, tool-call, or model-call budget: the
+audit's detailed question must finish without truncation, and a two-city weather
+comparison must chain at least two geocodes and two forecasts. The second run sets
+an explicit 64-token budget to exercise a labeled truncated answer and a
 same-session continuation. Only metadata is retained: no prompt, answer, session
 identifier, raw tool content, or credential.
 """
@@ -19,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -44,13 +47,13 @@ from scripts.workflow import safe_payload
 
 ROOT = Path(__file__).resolve().parents[1]
 Mode = Literal["offline", "online"]
+Expectation = Literal["complete", "truncated", "any"]
 OUTPUT_PATTERN = re.compile(r"planning/evidence/output-budget-[A-Za-z0-9_-]{1,79}-[0-9]{8}\.json")
-DEFAULT_BUDGET = 2048
 FORCED_BUDGET = 64
-MAX_MODEL_CALLS = 4
-MAX_TOOL_CALLS = 3
-MAX_CHAT_REQUESTS = 3
-ONLINE_TIMEOUT_SECONDS = 600.0
+MODEL_TIMEOUT_SECONDS = 120
+REQUEST_TIMEOUT_SECONDS = 180
+MAX_CHAT_REQUESTS = 4
+ONLINE_TIMEOUT_SECONDS = 1200.0
 TOOLS = {
     "filesystem_read_text_file",
     "tavily_search",
@@ -64,6 +67,8 @@ LONG_QUERY = (
     "Postgres savers, time travel, and failure recovery. Use headings and at least ten "
     "bullet points."
 )
+# The audit's two-city comparison, which returned HTTP 502 weather_call_limit.
+CITY_QUERY = "Compare today's forecast high temperatures in San Francisco and Seattle."
 CONTINUE_QUERY = "Continue your previous answer from where it stopped, in a few sentences."
 
 
@@ -71,23 +76,38 @@ CONTINUE_QUERY = "Continue your previous answer from where it stopped, in a few 
 class Chat:
     name: str
     query: str = field(repr=False)
-    expect_truncated: bool = False
+    expect: Expectation = "any"
+    minimum_tools: tuple[tuple[str, int], ...] = ()
+    answer_terms: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class Scenario:
     name: str
-    budget: int
+    budget: int | None
     chats: tuple[Chat, ...]
 
 
 SCENARIOS = (
-    Scenario("default_budget", DEFAULT_BUDGET, (Chat("default_long_answer", LONG_QUERY),)),
+    Scenario(
+        "production_defaults",
+        None,
+        (
+            Chat("unbudgeted_long_answer", LONG_QUERY, expect="complete"),
+            Chat(
+                "unbudgeted_two_city_weather",
+                CITY_QUERY,
+                expect="complete",
+                minimum_tools=(("weather_geocode_location", 2), ("weather_get_forecast", 2)),
+                answer_terms=("San Francisco", "Seattle"),
+            ),
+        ),
+    ),
     Scenario(
         "forced_small_budget",
         FORCED_BUDGET,
         (
-            Chat("forced_labeled_truncation", LONG_QUERY, expect_truncated=True),
+            Chat("forced_labeled_truncation", LONG_QUERY, expect="truncated"),
             Chat("forced_same_session_continuation", CONTINUE_QUERY),
         ),
     ),
@@ -117,15 +137,17 @@ def reserve_output(root: Path, name: str) -> TextIO:
 
 
 def child_environment(
-    environment: Mapping[str, str], home: str, budget: int, port: int = 1
+    environment: Mapping[str, str], home: str, budget: int | None, port: int = 1
 ) -> dict[str, str]:
-    """Use production call limits and timeouts; only the output budget varies."""
+    """Use production deadlines and no call budget; empty values override any local .env."""
     child = m3_environment(environment, home, "http", port)
     child.update(
         {
-            "A1_MAX_OUTPUT_TOKENS": str(budget),
-            "A1_MODEL_TIMEOUT_SECONDS": "45",
-            "A1_REQUEST_TIMEOUT_SECONDS": "60",
+            "A1_MAX_OUTPUT_TOKENS": "" if budget is None else str(budget),
+            "A1_MAX_TOOL_CALLS": "",
+            "A1_MAX_MODEL_CALLS": "",
+            "A1_MODEL_TIMEOUT_SECONDS": str(MODEL_TIMEOUT_SECONDS),
+            "A1_REQUEST_TIMEOUT_SECONDS": str(REQUEST_TIMEOUT_SECONDS),
         }
     )
     return child
@@ -137,11 +159,11 @@ def controls_valid(environment: Mapping[str, str]) -> bool:
         expected = {
             "HOST": "127.0.0.1",
             "A1_MCP_MODE": "all",
-            "A1_MAX_MODEL_CALLS": str(MAX_MODEL_CALLS),
-            "A1_MAX_TOOL_CALLS": str(MAX_TOOL_CALLS),
-            "A1_MAX_OUTPUT_TOKENS": str(scenario.budget),
-            "A1_MODEL_TIMEOUT_SECONDS": "45",
-            "A1_REQUEST_TIMEOUT_SECONDS": "60",
+            "A1_MAX_MODEL_CALLS": "",
+            "A1_MAX_TOOL_CALLS": "",
+            "A1_MAX_OUTPUT_TOKENS": "" if scenario.budget is None else str(scenario.budget),
+            "A1_MODEL_TIMEOUT_SECONDS": str(MODEL_TIMEOUT_SECONDS),
+            "A1_REQUEST_TIMEOUT_SECONDS": str(REQUEST_TIMEOUT_SECONDS),
         }
         if any(child.get(key) != value for key, value in expected.items()):
             return False
@@ -169,7 +191,10 @@ def base_report(mode: Mode) -> dict[str, Any]:
     return {
         "schema_version": 1,
         "kind": "output_budget",
-        "decision": "planning/decisions/0018-output-budget-and-labeled-truncation.md",
+        "decisions": [
+            "planning/decisions/0018-output-budget-and-labeled-truncation.md",
+            "planning/decisions/0020-remove-output-and-call-budgets.md",
+        ],
         "timestamp_utc": datetime.now(UTC).isoformat(),
         "mode": mode,
         "status": "failed",
@@ -177,18 +202,13 @@ def base_report(mode: Mode) -> dict[str, Any]:
         "scenarios": [],
         "chat_requests_started": 0,
         "chat_request_limit": MAX_CHAT_REQUESTS if online else 0,
-        "model_call_limit_per_chat": MAX_MODEL_CALLS if online else 0,
-        "tool_call_limit_per_chat": MAX_TOOL_CALLS if online else 0,
-        "maximum_configured_output_tokens": sum(
-            scenario.budget * MAX_MODEL_CALLS * len(scenario.chats) for scenario in SCENARIOS
-        )
-        if online
-        else 0,
+        "turn_deadline_seconds": REQUEST_TIMEOUT_SECONDS if online else 0,
+        "model_timeout_seconds": MODEL_TIMEOUT_SECONDS if online else 0,
         "model_sdk_retries": 0,
         "cleanup_verified": False,
         "limitations": [
-            "Three bounded chats test long-answer handling, not general answer quality.",
-            "Whether the default-budget answer is complete depends on the live model's length.",
+            "Four bounded chats test budget handling, not general answer quality.",
+            "Without production budgets, cost per chat is bounded only by the turn deadline.",
             "Offline validates the plan and child controls without starting the service.",
             "No container or cloud path is tested. Only metadata is retained. No retries.",
         ],
@@ -223,11 +243,16 @@ def telemetry(root: Path, instance_id: str, request_ids: list[str]) -> dict[str,
             names = item.get("tool_names")
             if not isinstance(names, list) or not set(names) <= TOOLS:
                 raise ValueError("Invalid runtime tool names.")
+            events = item.get("tool_events")
             records[identifier] = {
                 "status_code": item.get("status_code"),
                 "error_code": item.get("error_code"),
                 "model_calls": item.get("model_calls"),
                 "tool_names": names,
+                "all_tools_succeeded": isinstance(events, list)
+                and all(
+                    isinstance(event, dict) and event.get("success") is True for event in events
+                ),
                 "input_tokens": item.get("input_tokens"),
                 "output_tokens": item.get("output_tokens"),
                 "output_truncated": item.get("output_truncated"),
@@ -239,7 +264,7 @@ def telemetry(root: Path, instance_id: str, request_ids: list[str]) -> dict[str,
 
 
 def grade(chat: Chat, status: int, answer: object, record: Mapping[str, Any] | None) -> bool:
-    """Require HTTP success; a forced truncation must also be labeled and recorded."""
+    """Require HTTP success, consistent metadata, and the chat's specific expectation."""
     if status != 200 or not isinstance(answer, str) or not answer.strip() or record is None:
         return False
     labeled = answer.endswith(TRUNCATION_NOTICE)
@@ -247,11 +272,18 @@ def grade(chat: Chat, status: int, answer: object, record: Mapping[str, Any] | N
         record.get("status_code") != 200
         or record.get("error_code") is not None
         or record.get("output_truncated") is not labeled
-        or not isinstance(record.get("model_calls"), int)
-        or not 1 <= record["model_calls"] <= MAX_MODEL_CALLS
+        or type(record.get("model_calls")) is not int
+        or record["model_calls"] < 1
     ):
         return False
-    return labeled if chat.expect_truncated else True
+    if (chat.expect == "complete" and labeled) or (chat.expect == "truncated" and not labeled):
+        return False
+    counts = Counter(record.get("tool_names") or [])
+    if any(counts[name] < minimum for name, minimum in chat.minimum_tools):
+        return False
+    if chat.minimum_tools and record.get("all_tools_succeeded") is not True:
+        return False
+    return all(term in answer for term in chat.answer_terms)
 
 
 def run_scenario(
@@ -260,6 +292,7 @@ def run_scenario(
     outcome: dict[str, Any] = {
         "name": scenario.name,
         "output_token_budget": scenario.budget,
+        "tool_and_model_call_budgets": None,
         "chats": [],
         "graceful_shutdown": False,
     }
@@ -295,6 +328,7 @@ def run_scenario(
                         "POST",
                         "/chat",
                         body=json.dumps({"query": chat.query, "session_id": session}).encode(),
+                        maximum_timeout=REQUEST_TIMEOUT_SECONDS + 15,
                     )
                     if reply.instance_id != state.instance_id:
                         raise ValueError("The HTTP response identity is inconsistent.")
@@ -318,6 +352,8 @@ def run_scenario(
                     "answer_chars": len(answer) if isinstance(answer, str) else 0,
                     "truncation_notice_present": isinstance(answer, str)
                     and answer.endswith(TRUNCATION_NOTICE),
+                    "answer_terms_present": isinstance(answer, str)
+                    and all(term in answer for term in chat.answer_terms),
                     "runtime": record,
                 }
             )
@@ -357,6 +393,9 @@ def run_online(root: Path, environment: Mapping[str, str], report: dict[str, Any
             for key in ("input_tokens", "output_tokens")
         )
         report["model_calls"] = sum(int(item["model_calls"]) for item in usage) if usage else 0
+        report["tool_calls"] = dict(
+            sorted(Counter(name for item in usage for name in item["tool_names"]).items())
+        )
         for key in ("input_tokens", "output_tokens"):
             report[key] = sum(int(item[key]) for item in usage) if known else None
 

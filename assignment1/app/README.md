@@ -11,7 +11,7 @@ are not prerequisites.
 | Module | Responsibility |
 | --- | --- |
 | [api.py](api.py) | FastAPI lifespan, `/health`, `POST /chat`, payload validation, body admission, safe errors, and response identifiers |
-| [agent.py](agent.py) | One native LangGraph/checkpointer, session locks, model-selected tools, bounded tool/model loop, and complete-turn history |
+| [agent.py](agent.py) | One native LangGraph/checkpointer, session locks, model-selected tools, deadline-bounded tool/model loop, and complete-turn history |
 | [mcp_gateway.py](mcp_gateway.py) | Real MCP discovery and calls, allowlisted wrappers, restrictive schema validation, public-note snapshot, weather translation, and bounded results |
 | [answer_contracts.py](answer_contracts.py) | Conservative explicit quotation range and current-turn returned-source checks; no tool routing or evaluation data |
 | [provider.py](provider.py) | OpenAI Responses integration with automatic tool choice, fixed endpoint, no SDK retries, bounded output/time, and client cleanup |
@@ -40,7 +40,7 @@ Startup discovery does not make a weather API request.
 | --- | --- | --- |
 | Filesystem | `filesystem_read_text_file` | Reviewed note basenames from a dedicated temporary read-only snapshot |
 | Open-Meteo | `weather_geocode_location`, `weather_get_forecast` | Narrow wrappers over discovered `geocoding` and `weather_forecast`; fixed endpoints and forecast fields, validated inputs, bounded reconstructed output |
-| Tavily | `tavily_search` | Fixed remote MCP endpoint, bounded public queries/results, and repeated searches within the shared tool budget |
+| Tavily | `tavily_search` | Fixed remote MCP endpoint, bounded public queries/results, and repeated searches within the turn deadline |
 
 The gateway validates both its narrower public schema and the discovered upstream
 schema before each real invocation. The weather child is launched from the locally
@@ -78,14 +78,14 @@ attribution, exact schemas, network behavior, and repeatable probes.
 Each session ID maps to a LangGraph `thread_id`. Application dictionaries hold
 admission metadata, not conversation history. Requests in one session serialize;
 different sessions can overlap within the global limit. Default limits are 128
-sessions, 32 successful turns and 64 invocation attempts per session, eight
-concurrent requests, 2048 output tokens per model call, three attempted tool calls,
-and four model calls per turn. Tavily has no separate search-count cap. Provider timeout is 45
-seconds; the entire graph turn has a 60-second deadline. Body reading has a separate
-ten-second limit. Accepted tool results are limited to 12,000 characters; final
-answers to 16,384 at the default output budget. A text answer stopped by the output
-budget is returned with a truncation notice (ADR 0018). Configuration ranges are
-enforced by `settings.py`. See the complete
+sessions, 32 successful turns and 64 invocation attempts per session, and eight
+concurrent requests. Production sets no output-token, answer-length, tool-call,
+or model-call budget (ADR 0020). Provider timeout is 120 seconds, and the entire graph
+turn has a 180-second deadline that bounds the loop. Body reading has a separate
+ten-second limit. Accepted tool results are limited to 12,000 characters. A text
+answer stopped at an output maximum is returned with a truncation notice (ADR 0018).
+Configuration ranges, including optional evaluation budgets, are enforced by
+`settings.py`. See the complete
 [runtime-limit inventory](../docs/runtime-limits.md), including per-search bounds
 and the distinction between production and evaluation budgets.
 

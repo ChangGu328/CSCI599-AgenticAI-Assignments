@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/unbounded-heldout-authoring-20261001.json",
+      "sha256": "e0f63d0e972529a61d51f5b082eea0fe0502a004ab4a3b2818d521214dd72cc8"
+    },
+    {
+      "path": "planning/evidence/m4-runtime-freeze-unbounded-20261001.json",
+      "sha256": "74b7a75ee9ee53716a2e147352a8abe23a0838e4c56337f540fc99f85c0724fc"
+    }
+  ],
+  "git_commit": "ed7103f13d72739065d6c328dc30df0166b3863c",
+  "id": "01790819863369185000-5e34224179ba",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Adopt four fresh held-out cases authored by an independent agent after the ADR 0019/0020 freeze; the exposed ADR 0018 held-out suite remains regression only.",
+  "timestamp_utc": "2026-10-01T01:57:43.369195+00:00"
+}

@@ -286,6 +286,11 @@ def _contains_terms(text: str, terms: list[str]) -> bool:
     return all(re.search(r"\b" + re.escape(term) + r"\b", text, re.IGNORECASE) for term in terms)
 
 
+def _quotable(text: str) -> str:
+    """Markdown code/emphasis delimiters are presentation, not quoted words (ADR 0019)."""
+    return " ".join(text.replace("`", "").replace("*", "").split())
+
+
 def _citations(answer: str) -> set[str]:
     """Remove prose delimiters without normalizing or repairing source URLs."""
     citations: set[str] = set()
@@ -320,14 +325,14 @@ def _search_assessment(
     }
     relevant = [official[url] for url in citations & official.keys()]
     all_quotes = [
-        " ".join(part.split())
+        _quotable(part)
         for match in re.findall(r'"([^"\n]+)"|\u201c([^\u201d\n]+)\u201d', answer)
         for part in match
         if part
     ]
     quotes = [quote for quote in all_quotes if 6 <= len(quote.split()) <= 25]
     grounded = any(
-        quote in " ".join(str(item.get("content", "")).split())
+        quote in _quotable(str(item.get("content", "")))
         and _contains_terms(quote, case.expectation["answer_terms"])
         and _contains_terms(
             f"{item.get('title', '')} {item.get('content', '')}", case.expectation["topic_terms"]
@@ -365,10 +370,7 @@ def _search_assessment(
         "quotes_too_short_count": sum(len(quote.split()) < 6 for quote in all_quotes),
         "quotes_too_long_count": sum(len(quote.split()) > 25 for quote in all_quotes),
         "quote_match_any_official_count": sum(
-            any(
-                quote in " ".join(str(item.get("content", "")).split())
-                for item in official.values()
-            )
+            any(quote in _quotable(str(item.get("content", ""))) for item in official.values())
             for quote in quotes
         ),
         "unmatched_trailing_slash_only": any(

@@ -17,7 +17,7 @@ MODEL_PATTERN = re.compile(
 )
 QUERY_MAX_CHARS = 4096
 BODY_MAX_BYTES = 32768
-# Final answers stay bounded, with generous headroom for long URL or code tokens.
+# An explicit output budget also bounds final answers, with headroom for long tokens.
 MIN_RESPONSE_CHARS = 12000
 RESPONSE_CHARS_PER_OUTPUT_TOKEN = 8
 
@@ -37,17 +37,20 @@ class Settings:
     max_sessions: int = 128
     max_turns: int = 32
     max_concurrent_requests: int = 8
-    max_output_tokens: int = 2048
-    model_timeout_seconds: float = 45
-    request_timeout_seconds: float = 60
+    # Production sets no output or call budget (ADR 0020); evaluation may opt in.
+    max_output_tokens: int | None = None
+    model_timeout_seconds: float = 120
+    request_timeout_seconds: float = 180
     tavily_key: SecretStr | None = field(default=None, repr=False)
     mcp_mode: str = "all"
-    max_tool_calls: int = 3
-    max_model_calls: int = 4
+    max_tool_calls: int | None = None
+    max_model_calls: int | None = None
 
     @property
-    def max_response_chars(self) -> int:
-        """Keep the final-answer limit consistent with the configured output budget."""
+    def max_response_chars(self) -> int | None:
+        """Only an explicit output budget limits the final answer length."""
+        if self.max_output_tokens is None:
+            return None
         return max(MIN_RESPONSE_CHARS, RESPONSE_CHARS_PER_OUTPUT_TOKEN * self.max_output_tokens)
 
 
@@ -100,6 +103,12 @@ def load_settings(root: Path = ROOT, environment: Mapping[str, str] | None = Non
             raise ConfigurationError("A numeric runtime setting is outside its allowed range.")
         return int(raw)
 
+    def optional_integer(name: str, low: int, high: int) -> int | None:
+        """An unset or empty value means no limit; an explicit one must be in range."""
+        if not value(name):
+            return None
+        return integer(name, low, low, high)
+
     key = value("OPENAI_API_KEY")
     if not key or len(key) > 4096 or any(ord(c) < 33 or ord(c) > 126 for c in key):
         raise ConfigurationError("Set a valid OPENAI_API_KEY in the local environment or .env.")
@@ -109,16 +118,20 @@ def load_settings(root: Path = ROOT, environment: Mapping[str, str] | None = Non
     host = value("HOST", "127.0.0.1")
     if host not in {"127.0.0.1", "0.0.0.0", "::1"}:
         raise ConfigurationError("HOST must be a supported local bind address.")
-    model_timeout = integer("A1_MODEL_TIMEOUT_SECONDS", 45, 1, 60)
-    request_timeout = integer("A1_REQUEST_TIMEOUT_SECONDS", 60, 1, 90)
+    model_timeout = integer("A1_MODEL_TIMEOUT_SECONDS", 120, 1, 300)
+    request_timeout = integer("A1_REQUEST_TIMEOUT_SECONDS", 180, 1, 600)
     if request_timeout < model_timeout:
         raise ConfigurationError("The request deadline must cover the model timeout.")
     mode = value("A1_MCP_MODE", "all")
     if mode not in {"all", "local", "off"}:
         raise ConfigurationError("A1_MCP_MODE must be all, local, or off.")
-    max_tool_calls = integer("A1_MAX_TOOL_CALLS", 3, 1, 6)
-    max_model_calls = integer("A1_MAX_MODEL_CALLS", 4, 2, 7)
-    if max_model_calls < max_tool_calls + 1:
+    max_tool_calls = optional_integer("A1_MAX_TOOL_CALLS", 1, 64)
+    max_model_calls = optional_integer("A1_MAX_MODEL_CALLS", 2, 65)
+    if (
+        max_tool_calls is not None
+        and max_model_calls is not None
+        and max_model_calls < max_tool_calls + 1
+    ):
         raise ConfigurationError("The model call limit must allow final synthesis after tools.")
     return Settings(
         openai_key=SecretStr(key),
@@ -128,7 +141,7 @@ def load_settings(root: Path = ROOT, environment: Mapping[str, str] | None = Non
         max_sessions=integer("A1_MAX_SESSIONS", 128, 1, 256),
         max_turns=integer("A1_MAX_TURNS", 32, 1, 64),
         max_concurrent_requests=integer("A1_MAX_CONCURRENT_REQUESTS", 8, 1, 16),
-        max_output_tokens=integer("A1_MAX_OUTPUT_TOKENS", 2048, 64, 2048),
+        max_output_tokens=optional_integer("A1_MAX_OUTPUT_TOKENS", 64, 32768),
         model_timeout_seconds=float(model_timeout),
         request_timeout_seconds=float(request_timeout),
         tavily_key=_optional_credential(value("TAVILY_API_KEY")),

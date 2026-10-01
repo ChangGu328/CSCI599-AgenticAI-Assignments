@@ -272,7 +272,7 @@ for 17 sources. Locked Python and Node audits found no known vulnerabilities.
 | [test_m5_security.py](../tests/test_m5_security.py) | Exact successful earlier-round same-turn weather dependency, failed/stale/simultaneous/cross-session rejection, forced prompt-injection attempts, unsafe log object denial, rotation, and unrelated-file preservation |
 | [test_mcp_gateway.py](../tests/test_mcp_gateway.py) | Public-place input shapes, allowed international names, schema/access/endpoint bounds, finite/output limits, and controlled parser errors |
 | [verify_m5.py](../scripts/verify_m5.py) | Explicit offline contract validation or actual `main.py` over loopback TCP; content-free immutable reports, finite usage/deadlines, and owned-process cleanup |
-| [verify_output_budget.py](../scripts/verify_output_budget.py) | ADR 0018: actual `main.py` over loopback TCP at the 2048-token default and a forced 64-token budget; long answer succeeds, forced truncation is labeled and recorded, same-session continuation succeeds; metadata-only reports |
+| [verify_output_budget.py](../scripts/verify_output_budget.py) | ADR 0018/0020: actual `main.py` over loopback TCP with production defaults (long answer completes untruncated; two-city weather chains at least two geocodes and two forecasts) and a forced 64-token budget (labeled truncation and same-session continuation); metadata-only reports |
 | [test_verify_output_budget.py](../tests/test_verify_output_budget.py) | Offline controls for that verifier: modes, report reservation, child limits, grading, telemetry correlation |
 
 The fault tests assert both the error-status ToolMessage and safe code, then perform

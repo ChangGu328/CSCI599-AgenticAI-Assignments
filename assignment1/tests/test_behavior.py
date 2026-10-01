@@ -258,6 +258,54 @@ def test_search_citations_and_topic_must_come_from_returned_official_source() ->
     assert not grade_case(case, answer, observed)["passed"]
 
 
+@pytest.mark.parametrize(
+    "content,quote,grounded",
+    [
+        (
+            "`Pydantic` models let you declare a request body in FastAPI.",
+            "Pydantic models let you declare a request body in FastAPI.",
+            True,
+        ),
+        (
+            "Use a **Pydantic** model to declare a request body in FastAPI.",
+            "Use a Pydantic model to declare a request body in FastAPI.",
+            True,
+        ),
+        (
+            "Use a Pydantic model to declare a request body in FastAPI.",
+            "Use a `Pydantic` model to declare a request body in FastAPI.",
+            True,
+        ),
+        (
+            "`Pydantic` models let you declare a request body in FastAPI.",
+            "pydantic models let you declare a request body in FastAPI.",
+            False,
+        ),
+        (
+            "`Pydantic` models let you declare a request body in FastAPI.",
+            "Pydantic models let you define a request body in FastAPI.",
+            False,
+        ),
+        (
+            "Use a Pydantic_model to declare a request body in FastAPI.",
+            "Use a Pydanticmodel to declare a request body in FastAPI.",
+            False,
+        ),
+    ],
+)
+def test_search_quote_ignores_only_markdown_code_and_emphasis_delimiters(
+    content: str, quote: str, grounded: bool
+) -> None:
+    observed = search_observation()
+    actual = observed.calls[0]
+    data = json.loads(actual.outcome.text)
+    data["results"][0]["content"] = content
+    observed.calls[0] = ToolCall(actual.name, actual.args, outcome(actual.name, data), 1)
+    answer = f'"{quote}" https://fastapi.tiangolo.com/tutorial/body/'
+    report = grade_case(cases()["search"], answer, observed)
+    assert report["criteria"]["answer_grounded_in_source"] is grounded
+
+
 def test_search_quote_must_be_long_enough_and_grounded_in_the_cited_source() -> None:
     case = cases()["search"]
     observed = search_observation()
@@ -595,7 +643,9 @@ def test_weather_location_diagnostics_keep_lookup_and_answer_failures_distinct(
 
 
 def test_exposed_cases_are_preserved_as_regression_not_heldout() -> None:
-    original = json.loads((ROOT / "evaluation/history/m4-heldout-tavily-20260930.json").read_text())
+    original = json.loads(
+        (ROOT / "evaluation/history/m4-heldout-output-budget-20261001.json").read_text()
+    )
     suite = load_suite(ROOT, "regression")
     assert [case.query for case in suite] == [case["query"] for case in original["cases"]]
     assert [case.expectation for case in suite] == [

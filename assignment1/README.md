@@ -178,13 +178,14 @@ Final cloud memory is required only while the same instance remains alive.
 | --- | --- | --- | --- |
 | Filesystem MCP | Local stdio | `filesystem_read_text_file` | Enum of bundled note basenames; temporary read-only snapshot |
 | Open-Meteo weather MCP | Local stdio | `weather_geocode_location`, `weather_get_forecast` | Public-place input; exact coordinates from a successful earlier model-round lookup in the same turn; fixed endpoints/fields and bounded output |
-| Tavily Search MCP | Remote Streamable HTTP | `tavily_search` | Fixed endpoint; basic search, 1-3 results per call; repeated searches use the shared tool budget |
+| Tavily Search MCP | Remote Streamable HTTP | `tavily_search` | Fixed endpoint; basic search, 1-3 results per call; repeated searches within the turn deadline |
 
-Tavily has no separate per-turn search-count cap. The shared defaults still allow
-three total tool attempts and four model calls per request, within a 60-second
-deadline. Read [all runtime limits](docs/runtime-limits.md) before configuring a
-longer research task. [ADR 0015](planning/decisions/0015-tavily-shared-call-budget.md)
-supersedes the historical one-search policy without rewriting earlier evidence.
+Production sets no output-token, answer-length, tool-call, model-call, or per-turn
+weather count budget ([ADR 0020](planning/decisions/0020-remove-output-and-call-budgets.md)).
+A turn may chain as many tool calls as it needs; its 180-second deadline is the bound
+on looping and cost. Read [all runtime limits](docs/runtime-limits.md) before deploying.
+[ADR 0015](planning/decisions/0015-tavily-shared-call-budget.md) superseded the
+historical one-search policy without rewriting earlier evidence.
 
 Current repair verification: 455 offline tests and 143 subtests passed, with lint,
 formatting and typing passing. Final live development, the exposed Oslo regression,
@@ -207,18 +208,18 @@ outcome. Historical M5 results
 verify their recorded source only. Restart an existing local service yourself to
 load this code.
 
-[ADR 0018](planning/decisions/0018-output-budget-and-labeled-truncation.md) addresses
+[ADR 0018](planning/decisions/0018-output-budget-and-labeled-truncation.md) addressed
 cross-audit finding H1, where a detailed question failed with HTTP 502 at 512 output
-tokens. The default budget is now 2048 tokens per model call. A text answer stopped
-only by that budget returns HTTP 200 with a fixed truncation notice and stays in
-session memory for a follow-up; other incomplete responses still return 502. An
-explicit `A1_MAX_OUTPUT_TOKENS` in `.env` still overrides the default. The
+tokens. It raised the default budget to 2048 tokens per model call, which ADR 0020
+later removed. A text answer stopped at an output maximum returns HTTP 200 with a
+fixed truncation notice and stays in session memory for a follow-up; other incomplete
+responses still return 502. Its
 [targeted live check](planning/evidence/output-budget-online-20260930.json) and the
 renewed development suite passed. At 2048 tokens the audit question still reached
-the budget and returned a labeled partial answer. The first fresh held-out execution
+the budget and returned a labeled partial answer. Its first fresh held-out execution
 [failed](planning/evidence/m4-behavior-output-budget-heldout-20260930.json): its
-search case returned 502, and the weather case did not run. That held-out gate
-remains open. See the [verification report](planning/evidence/output-budget-verification-20260930.json).
+search case returned 502, and the weather case did not run. See the
+[ADR 0018 verification report](planning/evidence/output-budget-verification-20260930.json).
 
 The third server supplies structured geocoding and forecast data. Its dependent
 place-to-coordinate-to-forecast flow complements static file content and broad web
@@ -527,9 +528,9 @@ tool calls. The ADR 0018 repair then made three live runs with 21 model calls,
 28,688 input and 2,817 output tokens, six Tavily searches, two Filesystem reads, and
 one geocode and forecast. It includes the failed held-out attempt; see the
 [audit](planning/evidence/cross-audit-20260930.json) and
-[repair](planning/evidence/output-budget-verification-20260930.json) reports. The
-2048-token default raises the configured output ceiling to 8,192 tokens per request
-with default call limits.
+[repair](planning/evidence/output-budget-verification-20260930.json) reports. Under
+ADR 0020, production has no configured output or call ceiling, so per-request usage
+is bounded only by the 180-second turn deadline, concurrency, and upstream quotas.
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured

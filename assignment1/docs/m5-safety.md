@@ -12,7 +12,8 @@ and complete native TCP acceptance passed. Local regression passed 380 tests and
 ## Post-M5 search policy
 
 [ADR 0015](../planning/decisions/0015-tavily-shared-call-budget.md) removes the
-Tavily-specific count cap. Repeated searches consume the unchanged shared budgets.
+Tavily-specific count cap. [ADR 0020](../planning/decisions/0020-remove-output-and-call-budgets.md)
+later removed all production call budgets; the turn deadline now bounds each turn.
 The [runtime-limit inventory](runtime-limits.md) lists all remaining call,
 conversation, time, and content constraints. Historical M5 results below verify
 their recorded source revision. The [correction report](../planning/evidence/tavily-policy-verification-20260930.json)

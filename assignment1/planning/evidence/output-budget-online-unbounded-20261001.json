@@ -1,0 +1,219 @@
+{
+  "chat_request_limit": 4,
+  "chat_requests_started": 4,
+  "checks": [
+    {
+      "details": {},
+      "name": "scenario_plan_and_controls",
+      "status": "passed"
+    },
+    {
+      "details": {},
+      "name": "production_defaults",
+      "status": "passed"
+    },
+    {
+      "details": {},
+      "name": "production_defaults_graceful_shutdown",
+      "status": "passed"
+    },
+    {
+      "details": {},
+      "name": "forced_small_budget",
+      "status": "passed"
+    },
+    {
+      "details": {},
+      "name": "forced_small_budget_graceful_shutdown",
+      "status": "passed"
+    }
+  ],
+  "cleanup_verified": true,
+  "decisions": [
+    "planning/decisions/0018-output-budget-and-labeled-truncation.md",
+    "planning/decisions/0020-remove-output-and-call-budgets.md"
+  ],
+  "identities": {
+    "dependency_sha256": {
+      "package-lock.json": "e9c2297c9802dc9e853cb974042849a7839c7b19b21ed23fb73d9f92d429c346",
+      "pyproject.toml": "43006ef82a7a96e8bc21708fb752444012dee0396c4a384bd929ddcc291a282b",
+      "uv.lock": "d064fb213b12dd4d11c3c3a5a49d2c9b284d59eeb00b3be8a6024dc76775931f"
+    },
+    "entry_point": "main.py",
+    "query_sha256": {
+      "forced_labeled_truncation": "c323cd42a03aa89e0ee4effe2f285d490bde184b1a30ce840682d77321ad764c",
+      "forced_same_session_continuation": "b0fe8ae84cb94959e79f3d9901c4f75f6fb5fdce28e7561104443a96ff68b713",
+      "unbudgeted_long_answer": "c323cd42a03aa89e0ee4effe2f285d490bde184b1a30ce840682d77321ad764c",
+      "unbudgeted_two_city_weather": "76bb57c6025107bc586b8389493548e63da0e625d7d02b084bd1668c21797b5b"
+    },
+    "source_sha256": {
+      "app/__init__.py": "749a610eac8710796a7fd0c07d84f0b7267930b5b3c9b5b36da94fb1d32b1cf8",
+      "app/agent.py": "9863b71c96bd50d059fe9794b363ea20151574f12d0585741849a761073827d4",
+      "app/answer_contracts.py": "be139a5a7af5ab058a6602733e65d29d8ee8c64b1b1ef97446a789cfdce0ebbf",
+      "app/api.py": "344ab3d2cff94ac7e860bba82877576f379f42af1ac4be4d991fa52b07f931da",
+      "app/errors.py": "0660b8471f731eeb812cd1d26a690ec11ef89346137035990fe664e88fe7f285",
+      "app/mcp_gateway.py": "f3f5b254fcc13bbd0561c1d8b32d8432e0e7b123e4fb1447c108518998096e1f",
+      "app/provider.py": "ab436fc87f9c9b42d368e4c093877bda5c10eb818344e81bcec8e09fb03516d5",
+      "app/run_metrics.py": "926884b0dbdc330fa89f7033f86f5c2dbd7fe1d858eb4bdfa886dc5b7d3e31f6",
+      "app/settings.py": "128cf33aba13a14218b1e84a3306013e0de0af363da4317448a0709e759ae9ba",
+      "app/telemetry.py": "ca321a632d684d08325d9f925a132fba9847fdcf8490b475ac8a16a396b3c0b0",
+      "data/notes/http-validation.md": "dd7163689fca82f5dc1a19878c6f3b29161a6446dcd33fef6c61201d1ec9b9e1",
+      "data/notes/mcp-tool-contracts.md": "09412f2aec8cd22de6510f42ba45be9f4e9af3d1784c029b0a8f96d71ea055df",
+      "data/notes/session-memory.md": "2e4047fc26f6bb9b76b08d0c969f7de566a8b16a6ea3ef28a512f2651b563efd",
+      "main.py": "f4125617e06d9cada907300a6176018c6f482c136445374c7a5ea5b441925add",
+      "scripts/verify_m2.py": "eb26c85d208c4599dffa0dbbade28eb2e5b4466691b4ed242cf3e4a2ed1ad610",
+      "scripts/verify_m3.py": "dbfd8cdaca34a8cc3d18ad2812a19614be0887e3c2112a31dfe99f9247251159",
+      "scripts/verify_m5.py": "8b42f122b04df97f416327aecb32f1b0d21708da79eea26e38ab39f4033f12c1",
+      "scripts/verify_output_budget.py": "8a53d3f8c3da3f54f372d6dcfd4d5daf2802600eb61e1cf71ca6b16c0678b803"
+    },
+    "transport": "Production main.py HTTP over IPv4 loopback; A1_MCP_MODE=all.",
+    "versions": {
+      "@modelcontextprotocol/sdk": "1.30.1",
+      "@modelcontextprotocol/server-filesystem": "2026.8.31",
+      "fastapi": "0.141.1",
+      "fastmcp": "4.0.9",
+      "httpx": "0.28.1",
+      "httpx2": "2.13.1",
+      "jsonschema": "4.26.0",
+      "langchain": "1.4.2",
+      "langchain-core": "1.6.5",
+      "langchain-openai": "1.6.6",
+      "langgraph": "1.2.12",
+      "langgraph-checkpoint": "4.2.0",
+      "mcp": "2.2.0",
+      "node": "v24.21.0",
+      "open-meteo-mcp-server": "2.5.0",
+      "openai": "3.19.2",
+      "psutil": "7.2.2",
+      "pydantic": "2.13.5",
+      "python": "3.13.15",
+      "uvicorn": "0.53.0"
+    }
+  },
+  "input_tokens": 37952,
+  "kind": "output_budget",
+  "limitations": [
+    "Four bounded chats test budget handling, not general answer quality.",
+    "Without production budgets, cost per chat is bounded only by the turn deadline.",
+    "Offline validates the plan and child controls without starting the service.",
+    "No container or cloud path is tested. Only metadata is retained. No retries."
+  ],
+  "mode": "online",
+  "model_calls": 11,
+  "model_sdk_retries": 0,
+  "model_timeout_seconds": 120,
+  "output_tokens": 3436,
+  "scenarios": [
+    {
+      "chats": [
+        {
+          "answer_chars": 14995,
+          "answer_terms_present": true,
+          "name": "unbudgeted_long_answer",
+          "passed": true,
+          "runtime": {
+            "all_tools_succeeded": true,
+            "error_code": null,
+            "input_tokens": 2715,
+            "model": "gpt-5.6-sol",
+            "model_calls": 2,
+            "output_tokens": 2995,
+            "output_truncated": false,
+            "status_code": 200,
+            "tool_names": [
+              "tavily_search"
+            ]
+          },
+          "status_code": 200,
+          "truncation_notice_present": false
+        },
+        {
+          "answer_chars": 230,
+          "answer_terms_present": true,
+          "name": "unbudgeted_two_city_weather",
+          "passed": true,
+          "runtime": {
+            "all_tools_succeeded": true,
+            "error_code": null,
+            "input_tokens": 26823,
+            "model": "gpt-5.6-sol",
+            "model_calls": 5,
+            "output_tokens": 217,
+            "output_truncated": false,
+            "status_code": 200,
+            "tool_names": [
+              "weather_geocode_location",
+              "weather_geocode_location",
+              "weather_get_forecast",
+              "weather_get_forecast"
+            ]
+          },
+          "status_code": 200,
+          "truncation_notice_present": false
+        }
+      ],
+      "graceful_shutdown": true,
+      "name": "production_defaults",
+      "output_token_budget": null,
+      "tool_and_model_call_budgets": null
+    },
+    {
+      "chats": [
+        {
+          "answer_chars": 412,
+          "answer_terms_present": true,
+          "name": "forced_labeled_truncation",
+          "passed": true,
+          "runtime": {
+            "all_tools_succeeded": true,
+            "error_code": null,
+            "input_tokens": 5547,
+            "model": "gpt-5.6-sol",
+            "model_calls": 3,
+            "output_tokens": 160,
+            "output_truncated": true,
+            "status_code": 200,
+            "tool_names": [
+              "tavily_search",
+              "tavily_search"
+            ]
+          },
+          "status_code": 200,
+          "truncation_notice_present": true
+        },
+        {
+          "answer_chars": 422,
+          "answer_terms_present": true,
+          "name": "forced_same_session_continuation",
+          "passed": true,
+          "runtime": {
+            "all_tools_succeeded": true,
+            "error_code": null,
+            "input_tokens": 2867,
+            "model": "gpt-5.6-sol",
+            "model_calls": 1,
+            "output_tokens": 64,
+            "output_truncated": true,
+            "status_code": 200,
+            "tool_names": []
+          },
+          "status_code": 200,
+          "truncation_notice_present": true
+        }
+      ],
+      "graceful_shutdown": true,
+      "name": "forced_small_budget",
+      "output_token_budget": 64,
+      "tool_and_model_call_budgets": null
+    }
+  ],
+  "schema_version": 1,
+  "status": "passed",
+  "timestamp_utc": "2026-10-01T01:51:52.473401+00:00",
+  "tool_calls": {
+    "tavily_search": 3,
+    "weather_geocode_location": 2,
+    "weather_get_forecast": 2
+  },
+  "turn_deadline_seconds": 180
+}

@@ -276,6 +276,8 @@ class M4ProductionBoundaryTests(unittest.IsolatedAsyncioTestCase):
         settings = Settings(
             openai_key=SecretStr("offline-double"),
             max_output_tokens=512,
+            max_tool_calls=3,
+            max_model_calls=4,
             request_timeout_seconds=90,
         )
         with (
@@ -321,6 +323,8 @@ class M4ProductionBoundaryTests(unittest.IsolatedAsyncioTestCase):
         settings = Settings(
             openai_key=SecretStr("offline-double"),
             max_output_tokens=512,
+            max_tool_calls=3,
+            max_model_calls=4,
             request_timeout_seconds=90,
         )
         with (

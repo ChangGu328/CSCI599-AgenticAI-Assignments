@@ -160,29 +160,16 @@ async def test_controlled_tool_error_is_visible_as_error_to_model() -> None:
         (response(name="weather_geocode_location", identifier="call_2"), "tool_call_limit"),
         (response(name="weather_geocode_location", identifier="call_1"), "invalid_tool_call"),
         (response(name="PRIVATE_UNKNOWN_TOOL", identifier="call_2"), "invalid_tool_call"),
-        (response(name="weather_geocode_location", identifier="call_2"), "weather_call_limit"),
-        (response(name="weather_get_forecast", identifier="call_3"), "weather_call_limit"),
     ],
 )
 async def test_loop_guards_do_not_execute_forbidden_calls(second: AIMessage, expected: str) -> None:
     gateway = DoubleGateway()
-    if expected == "weather_call_limit":
-        first_name = second.tool_calls[0]["name"]
-    else:
-        first_name = "weather_geocode_location"
-    replies = [response(name=first_name), second]
+    replies = [response(name="weather_geocode_location"), second]
     expected_calls = 1
-    if expected == "weather_call_limit" and first_name == "weather_get_forecast":
-        replies = [
-            response(name="weather_geocode_location"),
-            response(name="weather_get_forecast", identifier="call_2"),
-            second,
-        ]
-        expected_calls = 2
     agent = ConversationAgent(
         ScriptedModel(replies),
         gateway=gateway,
-        max_tool_calls=1 if expected == "tool_call_limit" else 3,
+        max_tool_calls=1 if expected == "tool_call_limit" else None,
     )
     metrics = TurnMetrics()
     with pytest.raises(ServiceError) as error:
@@ -322,7 +309,7 @@ async def test_search_batch_uses_shared_budget() -> None:
 
 
 @pytest.mark.asyncio
-async def test_searches_cannot_exceed_shared_budget_or_commit_failed_turn() -> None:
+async def test_explicit_budget_still_stops_searches_without_committing_turn() -> None:
     model = ScriptedModel(
         [
             *[response(name="tavily_search", identifier=f"search_{i}") for i in range(4)],
@@ -330,7 +317,7 @@ async def test_searches_cannot_exceed_shared_budget_or_commit_failed_turn() -> N
         ]
     )
     gateway = DoubleGateway()
-    agent = ConversationAgent(model, gateway=gateway)
+    agent = ConversationAgent(model, gateway=gateway, max_tool_calls=3, max_model_calls=4)
     metrics = TurnMetrics()
     with pytest.raises(ServiceError) as error:
         await agent.reply("Keep searching.", "a", metrics=metrics)
@@ -367,3 +354,71 @@ async def test_model_can_select_another_search_after_a_handled_tool_failure() ->
     assert len(metrics.tool_events) == 2 and not any(
         event["success"] for event in metrics.tool_events
     )
+
+
+@pytest.mark.asyncio
+async def test_production_default_allows_long_tool_chains() -> None:
+    searches = [response(name="tavily_search", identifier=f"search_{i}") for i in range(8)]
+    model = ScriptedModel([*searches, response("Synthesized from eight searches.")])
+    gateway = DoubleGateway()
+    metrics = TurnMetrics()
+    result = await ConversationAgent(model, gateway=gateway).reply(
+        "Research.", "a", metrics=metrics
+    )
+    assert result.response == "Synthesized from eight searches."
+    assert gateway.calls == ["tavily_search"] * 8 and metrics.model_calls == 9
+
+
+class CityGateway(DoubleGateway):
+    """Return distinct public coordinates for each geocoded city."""
+
+    CITIES = {"San Francisco": (37.7749, -122.4194), "Seattle": (47.6062, -122.3321)}
+
+    async def invoke(self, name: str, arguments: dict[str, object]) -> ToolOutcome:
+        if name != "weather_geocode_location":
+            return await super().invoke(name, arguments)
+        self.calls.append(name)
+        latitude, longitude = self.CITIES[str(arguments["name"])]
+        text = json.dumps(
+            {"results": [{"name": arguments["name"], "latitude": latitude, "longitude": longitude}]}
+        )
+        return ToolOutcome(text, "open_meteo", name, True, None, 2)
+
+
+def city_call(tool: str, identifier: str, **arguments: object) -> AIMessage:
+    return AIMessage(content="", tool_calls=[{"name": tool, "args": arguments, "id": identifier}])
+
+
+@pytest.mark.asyncio
+async def test_multi_city_weather_uses_every_earlier_geocode() -> None:
+    model = ScriptedModel(
+        [
+            city_call("weather_geocode_location", "g1", name="San Francisco"),
+            city_call("weather_geocode_location", "g2", name="Seattle"),
+            city_call("weather_get_forecast", "f1", latitude=37.7749, longitude=-122.4194),
+            city_call("weather_get_forecast", "f2", latitude=47.6062, longitude=-122.3321),
+            response("Both forecasts retrieved."),
+        ]
+    )
+    gateway = CityGateway()
+    metrics = TurnMetrics()
+    result = await ConversationAgent(model, gateway=gateway).reply("Compare.", "a", metrics=metrics)
+    assert result.response == "Both forecasts retrieved."
+    assert gateway.calls == ["weather_geocode_location"] * 2 + ["weather_get_forecast"] * 2
+    assert all(event["success"] for event in metrics.tool_events)
+
+
+@pytest.mark.asyncio
+async def test_forecast_for_ungeocoded_coordinates_is_still_denied() -> None:
+    model = ScriptedModel(
+        [
+            city_call("weather_geocode_location", "g1", name="San Francisco"),
+            city_call("weather_get_forecast", "f1", latitude=47.6062, longitude=-122.3321),
+            response("Seattle was not looked up."),
+        ]
+    )
+    gateway = CityGateway()
+    metrics = TurnMetrics()
+    await ConversationAgent(model, gateway=gateway).reply("Weather.", "a", metrics=metrics)
+    assert gateway.calls == ["weather_geocode_location"]
+    assert metrics.tool_events[-1]["error_code"] == "invalid_weather_dependency"
