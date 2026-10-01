@@ -105,7 +105,8 @@ and omitted final-answer location; the diagnostic fields retain only booleans.
 
 
 Explicit quotation contracts use synthetic sources and deterministic model doubles
-to check supported/ignored grammar, caller-provided bounds, verbatim grounding,
+to check supported/ignored grammar, caller-provided bounds, verbatim grounding that
+ignores only Markdown backtick and asterisk delimiters,
 current-turn provenance, one bounded synthesis correction, transport prohibition
 during correction, counted usage, and exclusion of invalid drafts from history.
 These offline checks do not establish unrestricted natural-language understanding.

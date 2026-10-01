@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-01T061806Z-sync-docs-push-and-merge.md",
+      "sha256": "b20874623b5a0ec814de43e2aa35956d19120dd01d1c0ed16c60f1b9a0a7cd8b"
+    }
+  ],
+  "git_commit": "8e7a94d0caf8e8293bc42b254a4f79c8bcf26c2e",
+  "id": "01790835498613569000-829950109997",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Deliver both stacked repair branches through one PR from fix/a1-heldout-unbounded-budgets; merge only after doc sync, local checks, full-diff review, and exact-head CI pass.",
+  "timestamp_utc": "2026-10-01T06:18:18.613580+00:00"
+}

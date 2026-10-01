@@ -1,6 +1,7 @@
 # CSCI 599 Assignment 1: Tool-Using Agent with MCP
 
-**Status: M5 local acceptance complete; GitHub delivery in progress.**
+**Status: M5 local acceptance complete, followed by cross-audit repairs (ADR 0018-0020).
+M5C containerization, M6 GCP deployment, and M7 final submission are pending.**
 The native FastAPI service uses LangGraph session memory, OpenAI, and three real
 MCP integrations. At M4 completion, four natural development questions passed through
 the real application and providers, including a dependent weather task. Four independently
@@ -187,7 +188,7 @@ on looping and cost. Read [all runtime limits](docs/runtime-limits.md) before de
 [ADR 0015](planning/decisions/0015-tavily-shared-call-budget.md) superseded the
 historical one-search policy without rewriting earlier evidence.
 
-Current repair verification: 455 offline tests and 143 subtests passed, with lint,
+Answer-contract repair verification (historical): 455 offline tests and 143 subtests passed, with lint,
 formatting and typing passing. Final live development, the exposed Oslo regression,
 and the independently authored fresh held-out suite each passed 4/4. The fresh
 suite was authored after the recorded runtime/evaluator freeze and passed its first
@@ -364,6 +365,8 @@ Planned deployment requirements include:
   instance; verify and document the limits of instance-lifetime memory.
 - Use `us-west1` unless an actual project constraint requires a documented change.
   Region names and capabilities must be rechecked during deployment preflight.
+- Set the Cloud Run request timeout to at least the 180-second turn deadline, because
+  production has no output or call budgets (ADR 0020).
 - Keep the grading service available until grades are posted.
 
 The final README must replace this section with verified setup, run, configuration,
@@ -378,10 +381,11 @@ failure handling, safe boundaries, and a standalone submission.
 
 Offline tests exercise HTTP validation and errors, native graph memory, concurrency
 and failure recovery, provider configuration, private log rotation, gateway schema
-and translation controls, and probe cleanup. The current M5 local suite passed
+and translation controls, and probe cleanup. The original M5 local suite passed
 380 tests and 143 subtests; 87 Python files passed formatting and 17 sources
-passed strict typing. Typing covers the application, launcher, and M1-M5
-evaluation/verification utilities. Python and Node dependency audits found no
+passed strict typing. After ADR 0020 the suite passes 502 tests and 164 subtests,
+and strict typing covers 19 sources: the application, launcher, and evaluation and
+verification utilities. Python and Node dependency audits found no
 known vulnerabilities at verification time. The separate historical M2 HTTP report proves bounded
 model-backed recall and isolation. The replacement [offline](planning/evidence/m3-open-meteo-offline-20260930.json),
 [online](planning/evidence/m3-open-meteo-online-20260930.json), and

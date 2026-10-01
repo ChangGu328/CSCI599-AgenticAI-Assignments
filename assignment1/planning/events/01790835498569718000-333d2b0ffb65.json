@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-01T061806Z-sync-docs-push-and-merge.md",
+      "sha256": "b20874623b5a0ec814de43e2aa35956d19120dd01d1c0ed16c60f1b9a0a7cd8b"
+    }
+  ],
+  "git_commit": "8e7a94d0caf8e8293bc42b254a4f79c8bcf26c2e",
+  "id": "01790835498569718000-333d2b0ffb65",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "The owner asked to synchronize documentation with the ADR 0018-0020 decisions, then push the branch, open a PR, review it, and merge it through GitHub.",
+  "timestamp_utc": "2026-10-01T06:18:18.569736+00:00"
+}

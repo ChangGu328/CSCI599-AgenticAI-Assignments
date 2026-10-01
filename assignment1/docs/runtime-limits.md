@@ -77,8 +77,9 @@ are routing keys, not authentication. Same-session requests serialize. A respons
 can fail with `request_timeout`, `session_full`, explicitly configured `tool_call_limit` or `model_call_limit`,
 `session_attempt_limit`, `answer_constraint_failed`, or capacity errors even without
 a Tavily-specific cap. The quotation guard checks explicit caller-provided word
-ranges and verbatim current-turn source text; unsupported phrasing remains best
-effort. Failure or lack of correction budget returns HTTP 502. See
+ranges and verbatim current-turn source text, ignoring only Markdown backtick and
+asterisk delimiters (ADR 0019); unsupported phrasing remains best effort. A failed
+correction, or no remaining explicit model-call budget, returns HTTP 502. See
 [ADR 0017](../planning/decisions/0017-bounded-quotation-correction.md) for the exact
 recognized grammar. This application-level correction is distinct from SDK retries.
 

@@ -95,18 +95,18 @@ remain local and ignored. These defaults are intentional bounded local behavior:
 | `A1_MAX_TURNS` | 32 | 1-64 successful turns per session |
 | Attempts per session | 64 | Twice the configured turn limit, including failed model/graph attempts |
 | `A1_MAX_CONCURRENT_REQUESTS` | 8 | 1-16 admitted chat requests |
-| `A1_MAX_OUTPUT_TOKENS` | 512 | 64-2048; insufficient output budget produces a controlled incomplete-response error |
-| `A1_MODEL_TIMEOUT_SECONDS` | 45 | 1-60; provider transport timeout |
-| `A1_REQUEST_TIMEOUT_SECONDS` | 60 | 1-90; covers session lock wait and graph/model execution; must cover model timeout |
+| `A1_MAX_OUTPUT_TOKENS` | Unset (no limit) | Optional 64-32768; a text answer stopped at an output maximum is returned with a truncation notice (ADR 0018, ADR 0020) |
+| `A1_MODEL_TIMEOUT_SECONDS` | 120 | 1-300; provider transport timeout (ADR 0020) |
+| `A1_REQUEST_TIMEOUT_SECONDS` | 180 | 1-600; covers session lock wait and graph/model execution; must cover model timeout (ADR 0020) |
 | Body read deadline | 10 seconds | Separate from graph deadline, before payload validation |
 | HTTP body | 32768 bytes | Larger requests rejected before JSON validation |
 | `query` | 1-4096 characters | Nonblank string, surrounding whitespace trimmed |
 | `session_id` | 1-128 characters | First ASCII letter/digit, then letters/digits, dot, underscore, or hyphen |
-| Successful answer | 12000 characters | Empty, unsupported, incomplete, or excessive answers rejected |
+| Successful answer | No limit by default | Empty or unsupported answers rejected; an explicit output budget limits length (ADR 0020) |
 | Runtime logs | About 6 MB per process destination | 2 MB per file, two rotated backups; record-level rollover |
 
 Body and graph deadlines are separate: the default admitted request can spend up
-to 10 seconds receiving its body and then up to 60 seconds waiting/executing the
+to 10 seconds receiving its body and then up to 180 seconds waiting/executing the
 graph. There are no automated model retries. A client retry may incur another
 provider request; client cancellation does not establish zero provider billing.
 

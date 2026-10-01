@@ -30,7 +30,9 @@ paths, and missing note quotations before starting any provider.
 - Search: cite exact URLs from the actual result, include an official-domain
   source whose returned title/content matches the topic, and quote 6 to 25 words
   exactly from that source's returned content. The quote must contain the required
-  subject terms. Whitespace is normalized. Every answer URL must come from the result.
+  subject terms. Whitespace is normalized, and Markdown backtick and asterisk
+  delimiters are ignored in the quote and the source (ADR 0019); words, case, and
+  punctuation must match. Every answer URL must come from the result.
 - Weather: name the resolved city in the final answer, use a candidate for the
   expected city and country; pass its exact
   coordinates to a forecast requested in a later model round; state the first

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-01T061806Z-sync-docs-push-and-merge.md",
+      "sha256": "b20874623b5a0ec814de43e2aa35956d19120dd01d1c0ed16c60f1b9a0a7cd8b"
+    }
+  ],
+  "git_commit": "8e7a94d0caf8e8293bc42b254a4f79c8bcf26c2e",
+  "id": "01790835575025939000-2eee5e50a965",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Synchronize AGENTS.md, both READMEs, runtime limits, evaluation, test, M2 and M4 guides, requirements, and ADR 0017 with the ADR 0018-0020 decisions.",
+  "timestamp_utc": "2026-10-01T06:19:35.025957+00:00"
+}

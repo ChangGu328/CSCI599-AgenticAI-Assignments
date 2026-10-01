@@ -1,6 +1,8 @@
 # ADR 0017: Bounded Explicit Quotation Correction
 
-- Status: accepted implementation within the acceptance repair.
+- Status: accepted implementation within the acceptance repair. Its matching rule is
+  amended by [ADR 0019](0019-markdown-insensitive-quotation-matching.md), which ignores
+  Markdown backtick and asterisk delimiters.
 - Branch: `fix/a1-weather-answer-context`.
 - Owner prompt: [resolve acceptance](../prompts/2026-09-30T075449Z-resolve-weather-acceptance-close-pr.md).
 - Decision snapshot: [reproduced failure and response](../evidence/quotation-repair-decision-20260930.json).

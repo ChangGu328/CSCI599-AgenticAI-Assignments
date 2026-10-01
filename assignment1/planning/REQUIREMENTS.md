@@ -70,7 +70,8 @@ discovery and invocation through the maintained adapter. Its target boundary exp
 one Filesystem read tool, two narrow Open-Meteo weather wrappers, and one Tavily
 search tool. Tool inventory size does not restrict invocation count. Under
 [ADR 0015](decisions/0015-tavily-shared-call-budget.md), Tavily may be selected
-repeatedly within the shared tool/model/deadline budgets; see
+repeatedly within the shared tool/model/deadline budgets (call budgets later
+removed by ADR 0020); see
 [the full limit inventory](../docs/runtime-limits.md).
 The [agent loop](../app/agent.py) gives the model their schemas and descriptions,
 permits direct answers, and carries observed results into subsequent model calls.
