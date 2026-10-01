@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pre-m5c-audit-20261001.json",
+      "sha256": "f088065f555a0275562cf0e58b8419748d20cd72359f9fb680fd8922d1f8d9f5"
+    }
+  ],
+  "git_commit": "f37669551bfdf8ae944381291436fbe4e6dd70f8",
+  "id": "01790842273459246000-a16cc6df79c8",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Pre-M5C audit of main f376695: offline checks pass with pinned Node; findings P1-P9 recorded, including the empty environment value startup failure and quadratic checkpoint retention; PR 13 merge outcome linked.",
+  "timestamp_utc": "2026-10-01T08:11:13.459258+00:00"
+}
