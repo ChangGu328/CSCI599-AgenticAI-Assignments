@@ -15,6 +15,7 @@ class TurnMetrics:
     observed_input_tokens: int = 0
     observed_output_tokens: int = 0
     output_truncated: bool = False
+    quotation_unverified: bool = False
     tool_events: list[dict[str, object]] = field(default_factory=list)
 
     def response(self, message: AIMessage) -> None:

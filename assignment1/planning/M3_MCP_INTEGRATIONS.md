@@ -64,7 +64,9 @@ curl -sS http://127.0.0.1:8080/chat \
 request, and `{"response":"..."}` on success. The instance/request correlation
 headers and controlled error format are unchanged. `/health` does not call the
 model, Tavily, or the weather API; successful startup discovery is not proof of
-later network availability. See [the M2 contract and limits](M2_LOCAL_SERVICE.md)
+later network availability. It reports each integration's availability and returns
+503 when a stdio child failed or Tavily had three consecutive transport failures.
+Startup gives each server three discovery attempts (ADR 0021). See [the M2 contract and limits](M2_LOCAL_SERVICE.md)
 for shared HTTP behavior.
 
 ## Modes and budgets

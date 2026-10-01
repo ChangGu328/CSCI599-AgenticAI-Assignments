@@ -1,0 +1,58 @@
+{
+  "archived_previous_suite": {
+    "path": "evaluation/history/m4-heldout-unbounded-20261001.json",
+    "sha256": "24e6dbd5c4a4feb991eece52ff16b36524da15182e199e55abae0d5634e9e595"
+  },
+  "author_agent": "Claude Code general-purpose subagent adc2495db4c0f59d4",
+  "author_reported_risks": [
+    "The geocoder is assumed, not verified, to return the English name Copenhagen with country code DK.",
+    "Search may rank non-official pages above nodejs.org.",
+    "The official event-loop sentence may contain em dashes, so a quote spanning them may not match exactly.",
+    "The answer term requires the two-word phrase event loop."
+  ],
+  "author_role": "Independent held-out case author",
+  "candidate_path": "evaluation/heldout.json",
+  "candidate_sha256": "544deef02c80c3a575246e6c1ca62eef30d6ceaf685aae25b8401e9a37418eec",
+  "independence": {
+    "candidate_answers_pretested": false,
+    "evaluator_modified": false,
+    "historical_runtime_results_inspected": false,
+    "production_runtime_code_inspected": false,
+    "providers_or_network_called": false,
+    "repository_files_written": false,
+    "runtime_modified_or_tuned": false
+  },
+  "independence_basis": "Self-reported by the author agent under read-only instructions listing permitted files; the primary agent wrote the returned candidate unchanged apart from JSON formatting and checked the arithmetic.",
+  "novel_choices": {
+    "filesystem": "Quotes the http-validation.md sentence about typed request models validating a JSON body, which no earlier suite used as its expected quote.",
+    "no_tool": "A new fictional thunderstorm-themed bakery problem (8 x 12 - 37 + 15) whose integer answer 74 appears in no earlier suite.",
+    "search": "Uses the Node.js event loop topic on the official domain nodejs.org, which no earlier suite used as a domain or topic.",
+    "weather": "Uses Copenhagen, Denmark (DK), which differs from every earlier city."
+  },
+  "result_claim": "Candidate cases authored after the referenced freeze; live acceptance remains untested at capture time.",
+  "runtime_freeze": "planning/evidence/m4-runtime-freeze-audit-ml-20261001.json",
+  "runtime_freeze_sha256": "bc3f318643592709383b68d89bb72dca627bb3d35cfda681b6151c74673be477",
+  "schema_version": 1,
+  "source_files_inspected": [
+    "AGENTS.md",
+    "evaluation/README.md",
+    "scripts/behavior.py",
+    "data/README.md",
+    "data/notes/http-validation.md",
+    "data/notes/mcp-tool-contracts.md",
+    "data/notes/session-memory.md",
+    "evaluation/development.json",
+    "evaluation/regression.json",
+    "evaluation/heldout.json",
+    "evaluation/history/m4-heldout-20260930.json",
+    "evaluation/history/m4-heldout-answer-repair-20260930.json",
+    "evaluation/history/m4-heldout-m5-20260930.json",
+    "evaluation/history/m4-heldout-output-budget-20261001.json",
+    "evaluation/history/m4-heldout-tavily-20260930.json",
+    "evaluation/history/m4-heldout-unbounded-20261001.json",
+    "evaluation/history/m4-regression-tavily-20261001.json",
+    "planning/evidence/m4-runtime-freeze-audit-ml-20261001.json"
+  ],
+  "timestamp_utc": "2026-10-01T07:38:23.631895+00:00",
+  "validation_scope": "Author: manual check against every loader rule, verbatim quote membership, ASCII, and novelty against all ten earlier suite files. Primary agent: arithmetic check and the offline evaluator contract and freeze check before any live execution."
+}

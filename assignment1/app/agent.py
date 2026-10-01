@@ -11,7 +11,14 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Annotated, Any, Protocol, TypedDict
 
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.messages import (
+    AIMessage,
+    BaseMessage,
+    HumanMessage,
+    RemoveMessage,
+    SystemMessage,
+    ToolMessage,
+)
 from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import BaseTool
 from langgraph.checkpoint.memory import InMemorySaver
@@ -27,11 +34,21 @@ if TYPE_CHECKING:
     from app.mcp_gateway import ToolOutcome
 
 _ACTIVE_METRICS: ContextVar[TurnMetrics] = ContextVar("assignment1_turn_metrics")
+_ANSWER_DEADLINE: ContextVar[float | None] = ContextVar("assignment1_answer_deadline", default=None)
+# A provider stops streaming text at the soft deadline so the turn can still answer.
+SOFT_DEADLINE_MARGIN_SECONDS = 5.0
+SOFT_DEADLINE_MARGIN_FRACTION = 0.1
+
+
+def answer_deadline() -> float | None:
+    """Monotonic soft deadline of the current turn, or None outside a turn (ADR 0022)."""
+    return _ANSWER_DEADLINE.get()
+
 
 SYSTEM_INSTRUCTION = (
     "You are a helpful course assistant. Answer truthfully and concisely in English. "
     "Use the conversation history to answer follow-up questions. "
-    "No tools are available in this local milestone. Do not claim to search the web, "
+    "No tools are configured for this service. Do not claim to search the web, "
     "read files, query databases, or perform actions. Acknowledge uncertainty and "
     "unavailable information rather than inventing results."
 )
@@ -75,13 +92,16 @@ TRUNCATION_NOTICE = (
     "[Answer shortened: it reached the configured output limit. "
     "Ask me to continue or ask a narrower question.]"
 )
+QUOTATION_NOTICE = (
+    "[Note: the quoted passage could not be verified word for word against the retrieved sources.]"
+)
 
 
 class ChatModel(Protocol):
     """Small provider boundary; implementations return a native assistant message.
 
-    A text-only answer stopped by the output budget may set
-    ``response_metadata[OUTPUT_TRUNCATED] = True``; the agent labels it for the user.
+    A text-only answer stopped by an output maximum or the soft answer deadline may
+    set ``response_metadata[OUTPUT_TRUNCATED] = True``; the agent labels it for the user.
     """
 
     async def complete(self, messages: list[BaseMessage]) -> AIMessage: ...
@@ -186,6 +206,28 @@ def _answer(message: AIMessage, max_chars: int | None) -> AIMessage:
     return AIMessage(content=text, usage_metadata=message.usage_metadata)
 
 
+def _with_notice(answer: AIMessage, notice: str, max_chars: int | None) -> AIMessage:
+    text = f"{answer.content}\n\n{notice}"
+    if max_chars is not None and len(text) > max_chars:
+        raise ServiceError(
+            "response_too_large", 502, "The model answer exceeded the response limit."
+        )
+    return AIMessage(content=text, usage_metadata=answer.usage_metadata)
+
+
+def _earlier_tool_transcript(messages: list[BaseMessage]) -> list[RemoveMessage]:
+    """Compact tool calls and results of earlier turns; questions and answers stay."""
+    return [
+        RemoveMessage(id=message.id)
+        for message in messages
+        if message.id
+        and (
+            isinstance(message, ToolMessage)
+            or (isinstance(message, AIMessage) and message.tool_calls)
+        )
+    ]
+
+
 class ConversationAgent:
     """One process-lifetime graph with finite, non-evicting native session memory.
 
@@ -261,6 +303,21 @@ class ConversationAgent:
         used_ids: set[str] = set()
         # Validated geocode candidates of this turn, each with the round that observed it.
         weather_candidates: dict[tuple[float, float], int] = {}
+        draft: tuple[AIMessage, bool] | None = None
+
+        def finish(answer: AIMessage, truncated: bool, unverified: bool) -> ConversationState:
+            metrics.output_truncated = truncated
+            metrics.quotation_unverified = unverified
+            if unverified:
+                answer = _with_notice(answer, QUOTATION_NOTICE, self._max_response_chars)
+            pending.append(answer)
+            return {
+                # The checkpoint keeps this turn's tool transcript, not earlier ones (ADR 0022).
+                "messages": [*_earlier_tool_transcript(state.get("messages", [])), *pending],
+                "pending_query": "",
+                "turns": state.get("turns", 0) + 1,
+            }
+
         try:
             while self._max_model_calls is None or metrics.model_calls < self._max_model_calls:
                 metrics.model_calls += 1
@@ -276,37 +333,28 @@ class ConversationAgent:
                         "invalid_model_response", 502, "The model returned an unsupported answer."
                     )
                 metrics.response(result)
-                if repair_context and result.tool_calls:
-                    raise ServiceError(
-                        "answer_constraint_failed",
-                        502,
-                        "The answer could not satisfy its quotation constraint.",
-                    )
+                if draft is not None and result.tool_calls:
+                    # A correction may not call tools; keep the validated draft, labeled.
+                    return finish(*draft, unverified=True)
                 if not result.tool_calls:
                     answer = _answer(result, self._max_response_chars)
+                    truncated = result.response_metadata.get(OUTPUT_TRUNCATED) is True
                     contract = quotation_contract(state["pending_query"], pending)
                     if contract is not None and not contract.accepts(str(answer.content)):
-                        if repair_context or (
-                            self._max_model_calls is not None
-                            and metrics.model_calls >= self._max_model_calls
-                        ):
-                            raise ServiceError(
-                                "answer_constraint_failed",
-                                502,
-                                "The answer could not satisfy its quotation constraint.",
+                        if (
+                            draft is not None
+                            or truncated
+                            or (
+                                self._max_model_calls is not None
+                                and metrics.model_calls >= self._max_model_calls
                             )
+                        ):
+                            return finish(answer, truncated, unverified=True)
                         # The invalid draft and feedback stay outside native conversation history.
+                        draft = (answer, truncated)
                         repair_context = [answer, SystemMessage(content=contract.feedback())]
                         continue
-                    metrics.output_truncated = (
-                        result.response_metadata.get(OUTPUT_TRUNCATED) is True
-                    )
-                    pending.append(answer)
-                    return {
-                        "messages": pending,
-                        "pending_query": "",
-                        "turns": state.get("turns", 0) + 1,
-                    }
+                    return finish(answer, truncated, unverified=False)
                 if self._gateway is None:
                     raise ServiceError(
                         "invalid_model_response", 502, "Tools are unavailable in this mode."
@@ -346,10 +394,8 @@ class ConversationAgent:
                     }
                     metrics.tool_events.append(event)
                     started = time.monotonic()
-                    pair = _coordinate_pair(call["args"])
-                    observed_round = weather_candidates.get(pair) if pair is not None else None
-                    if call["name"] == "weather_get_forecast" and (
-                        observed_round is None or observed_round >= metrics.model_calls
+                    if call["name"] == "weather_get_forecast" and not self._earlier_candidate(
+                        call["args"], weather_candidates, metrics.model_calls
                     ):
                         denied = (
                             '{"error":"invalid_weather_dependency","message":'
@@ -399,6 +445,15 @@ class ConversationAgent:
                 "model_unavailable", 502, "The model request could not be completed."
             ) from None
 
+    @staticmethod
+    def _earlier_candidate(
+        arguments: dict[str, Any], candidates: dict[tuple[float, float], int], model_round: int
+    ) -> bool:
+        """Forecast coordinates must come from a geocode observed in an earlier round."""
+        pair = _coordinate_pair(arguments)
+        observed = candidates.get(pair) if pair is not None else None
+        return observed is not None and observed < model_round
+
     async def reply(
         self, query: str, session_id: str, *, metrics: TurnMetrics | None = None
     ) -> ChatResult:
@@ -415,6 +470,13 @@ class ConversationAgent:
         self._in_flight += 1
         observed = metrics if metrics is not None else TurnMetrics()
         context_token = _ACTIVE_METRICS.set(observed)
+        margin = min(
+            SOFT_DEADLINE_MARGIN_SECONDS,
+            SOFT_DEADLINE_MARGIN_FRACTION * self._request_timeout_seconds,
+        )
+        deadline_token = _ANSWER_DEADLINE.set(
+            time.monotonic() + self._request_timeout_seconds - margin
+        )
         config: RunnableConfig = {"configurable": {"thread_id": session_id}}
         try:
             async with asyncio.timeout(self._request_timeout_seconds), session.lock:
@@ -454,5 +516,6 @@ class ConversationAgent:
                 "agent_unavailable", 503, "The conversation could not be completed."
             ) from None
         finally:
+            _ANSWER_DEADLINE.reset(deadline_token)
             _ACTIVE_METRICS.reset(context_token)
             self._in_flight -= 1

@@ -149,7 +149,9 @@ curl -sS http://127.0.0.1:8080/chat \
   -d '{"query":"What project label did I give you?","session_id":"demo-a"}'
 ```
 
-`/health` checks process readiness without calling the provider. Each valid chat
+`/health` reports `status`, `instance_id`, `tools`, and each MCP integration's
+availability without calling any provider; it returns HTTP 503 `degraded` when an
+integration has failed (ADR 0021). Each valid chat
 can incur model usage. The same session ID preserves successful turns in this
 process; restart clears memory. Session IDs provide separation, not authentication.
 Keep the development service on loopback. See [the guide](planning/M3_MCP_INTEGRATIONS.md)
@@ -181,6 +183,11 @@ Final cloud memory is required only while the same instance remains alive.
 | Open-Meteo weather MCP | Local stdio | `weather_geocode_location`, `weather_get_forecast` | Public-place input; exact coordinates from a successful earlier model-round lookup in the same turn; fixed endpoints/fields and bounded output |
 | Tavily Search MCP | Remote Streamable HTTP | `tavily_search` | Fixed endpoint; basic search, 1-3 results per call; repeated searches within the turn deadline |
 
+The server manifest is the `specifications` list and Tavily block in `open_gateway`
+in [app/mcp_gateway.py](app/mcp_gateway.py). It defines each server's transport,
+pinned entry point or endpoint, exposed tool mapping, and restrictive schema.
+`A1_MCP_MODE` selects all servers or the local pair.
+
 Production sets no output-token, answer-length, tool-call, model-call, or per-turn
 weather count budget ([ADR 0020](planning/decisions/0020-remove-output-and-call-budgets.md)).
 A turn may chain as many tool calls as it needs; its 180-second deadline is the bound
@@ -200,7 +207,8 @@ These small cases do not guarantee every future response.
 weather answer context. [ADR 0017](planning/decisions/0017-bounded-quotation-correction.md)
 adds conservative explicit quotation validation and at most one synthesis correction
 within the existing model/deadline budgets. Unsupported wording remains best effort;
-an unsuccessful or unavailable correction returns `answer_constraint_failed` (502).
+an unsuccessful or unavailable correction returned `answer_constraint_failed` (502)
+until ADR 0022 replaced that error with a labeled answer.
 PR #10 was closed without merging at the owner's earlier request. The owner later
 authorized delivery through [PR #11](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/11);
 [the authorization record](planning/evidence/answer-repair-pr11-authorization-20260930.json)
@@ -237,6 +245,26 @@ removed every production output and call budget. The
 - Fresh independently authored held-out cases 4/4 on their first execution.
 - M5 native acceptance 22/22.
 
+The medium- and low-priority audit findings were then fixed:
+- [ADR 0021](planning/decisions/0021-cloud-run-readiness-and-integration-health.md) adds
+  Cloud Run bind and stdout-log defaults, three startup discovery attempts, and
+  integration health (`/health` returns 503 when an MCP child fails). It also makes the
+  Node pin error explicit and turns the deployment requirements into binding rules.
+- [ADR 0022](planning/decisions/0022-deadline-aware-answers-and-quotation-notice.md)
+  streams answers with a soft turn deadline, so a long answer is labeled instead of
+  timing out. It also compacts earlier turns' tool transcripts and returns an
+  unverifiable quotation as a labeled answer instead of HTTP 502.
+- The unused `tavily-mcp` package was removed.
+
+The [complete verification](planning/evidence/audit-ml-verification-20261001.json) passed:
+- 521 offline tests, static checks, offline verifiers, and a standalone copy.
+- The live budget verifier. Its first run's short-deadline prompt drew a short reply and
+  is preserved; the follow-up returned a labeled partial answer at a 40-second
+  deadline.
+- Development and regression 4/4.
+- Fresh independently authored held-out cases 4/4 on their first execution.
+- M5 native acceptance 22/22.
+
 The third server supplies structured geocoding and forecast data. Its dependent
 place-to-coordinate-to-forecast flow complements static file content and broad web
 search while demonstrating that a live tool result is used. Runtime starts the
@@ -264,18 +292,20 @@ that a submitted name denotes a public place. See [safety boundaries](docs/m5-sa
 ## Current system architecture
 
 This diagram describes the current native application; deployment is still planned.
+LangGraph runs a single `answer` node between START and END. The whole model and
+tool loop runs inside that node, so only completed turns reach the checkpoint.
 
 ```mermaid
 flowchart LR
-    USER[Local client] <-->|POST /chat| API[FastAPI validation and limits]
+    USER[Client] <-->|POST /chat and GET /health| API[FastAPI validation, limits, and health]
     subgraph PROCESS[One native Python process]
-        API <--> GRAPH[LangGraph deadline-bounded model and tool loop]
-        GRAPH <--> MEMORY[Native InMemorySaver]
-        GRAPH --> CONTRACT[Explicit quotation check and bounded correction]
-        API --> LOG[Private bounded metadata logs]
-        GRAPH <--> GATEWAY[Public-place and schema validation; MCPAdapter]
+        API <--> GRAPH[LangGraph StateGraph: START, answer node with model and tool loop, END]
+        GRAPH <--> MEMORY[Native InMemorySaver per session thread; earlier tool transcripts compacted]
+        GRAPH --> CONTRACT[Quotation check, one correction, labeled notice]
+        API --> LOG[Metadata logs: private file or stdout]
+        GRAPH <--> GATEWAY[MCP gateway: schema validation, MCPAdapter, integration health]
     end
-    GRAPH <-->|Responses API| MODEL[OpenAI GPT-5.6 Sol]
+    GRAPH <-->|Streamed Responses API| MODEL[OpenAI GPT-5.6 Sol]
     GATEWAY <-->|stdio| FS[Filesystem MCP: public note snapshot]
     GATEWAY <-->|stdio| WEATHER[Open-Meteo MCP: geocoding and forecast]
     GATEWAY <-->|Streamable HTTP| TAVILY[Tavily hosted MCP]
@@ -288,17 +318,21 @@ The model selects tools with automatic tool choice. Production routing has no
 keyword lookup. M4 development and held-out checks verify no-tool, file, search, and dependent
 weather behavior with the actual model. The system instruction also requires exact
 returned source URLs and quotations; it contains no evaluation-specific answer or
-query-routing rule. Only a completed validated turn
-enters successful conversation history; failed pending state can remain in RAM.
+query-routing rule. The loop below runs inside the single `answer` node. Only a
+completed validated turn enters successful conversation history; failed pending
+state can remain in RAM.
 
 ```mermaid
 flowchart TD
-    INPUT[Validated query and session] --> RESTORE[Lock session and restore native history]
-    RESTORE --> MODEL[Model call within the turn deadline]
+    INPUT[Validated query and session] --> RESTORE[Lock session, restore history, set soft deadline]
+    RESTORE --> MODEL[Streamed model call]
     MODEL --> CHOICE{Tool calls returned?}
-    CHOICE -->|No| FINAL[Validate final answer]
+    MODEL -->|Soft deadline reached| CUT{Only text streamed?}
+    CUT -->|Yes| FINAL
+    CUT -->|No| ERROR
+    CHOICE -->|No| FINAL[Validate final answer; label any truncation]
     CHOICE -->|Yes| REPAIRTOOL{Correction in progress?}
-    REPAIRTOOL -->|Yes| ERROR
+    REPAIRTOOL -->|Yes| LABEL[Keep validated draft with quotation notice]
     REPAIRTOOL -->|No| GUARD[Validate names IDs schemas and current-turn weather dependency]
     GUARD --> CALL[Real MCP tools/call]
     CALL --> RESULT[Bounded result or controlled tool error]
@@ -307,11 +341,12 @@ flowchart TD
     MORE -->|No| ERROR[Controlled HTTP error and safe metadata]
     GUARD -->|Invalid| ERROR
     FINAL --> QUOTE{Quotation contract absent or satisfied?}
-    QUOTE -->|Yes| SAVE[Commit whole successful turn to native checkpoint]
-    QUOTE -->|No| REPAIR{One correction available within budget?}
+    QUOTE -->|Yes| SAVE[Commit turn; compact earlier tool transcripts]
+    QUOTE -->|No| REPAIR{One correction possible?}
     REPAIR -->|Yes| CONTEXT[Transient draft and trusted correction instruction]
     CONTEXT --> MODEL
-    REPAIR -->|No| ERROR
+    REPAIR -->|No| LABEL
+    LABEL --> SAVE
     SAVE --> RESPONSE[Return response and safe metadata]
 ```
 
@@ -357,7 +392,17 @@ submission.
 
 Planned deployment requirements include:
 
-- Read `PORT` and bind to `0.0.0.0`.
+- Read `PORT` and bind to `0.0.0.0`; `HOST` defaults to `0.0.0.0` when Cloud Run sets
+  `K_SERVICE` (ADR 0021).
+- Install Node exactly as pinned in `.node-version` from the official release
+  (checksum-verified, or copied from a matching official Node image stage). A
+  distribution `nodejs` package fails the startup check.
+- Allocate at least 1 GiB of memory; the idle service with both stdio servers used
+  about 349 MB locally, before any requests.
+- Configure a liveness probe on `/health`, which returns 503 when an MCP integration
+  has failed, so the platform restarts the instance.
+- Metadata logs go to stdout on Cloud Run (`A1_LOG_DESTINATION`), where Cloud
+  Logging collects them.
 - Build a slim multi-stage image and run as a non-root user.
 - Install MCP dependencies during image construction instead of at cold start.
 - Use a cloud-accessible model, not a deployed local Ollama server.
@@ -439,8 +484,9 @@ the discarded answer prevents an exact diagnosis. A separately identified date-f
 contract mismatch was [corrected without relaxing the grader](planning/evidence/m5-native-contract-correction-20260930.json).
 The [M5 guide](docs/m5-safety.md) gives commands, budgets, recovery behavior, and evidence.
 Neither path tests a
-container or Cloud Run. A terminated MCP child requires service restart; successful
-no-tool follow-up does not establish automatic recovery of that integration.
+container or Cloud Run. A terminated MCP child is not reconnected in process. Since
+ADR 0021 `/health` reports it as degraded (HTTP 503), so a liveness probe can restart
+the instance.
 
 The [renewed development report](planning/evidence/m4-behavior-m5-development-20260930.json)
 and [fresh held-out report](planning/evidence/m4-behavior-m5-heldout-20260930.json)
@@ -554,6 +600,11 @@ The ADR 0019/0020 work made six live runs, including one diagnostic replay: 53 m
 calls, 80,726 input and 4,834 output tokens, eight Tavily searches, four Filesystem
 reads, and six geocodes and six forecasts. See the
 [verification report](planning/evidence/unbounded-verification-20261001.json).
+The medium/low audit repairs made six live runs, including one failed verifier run:
+72 model calls, 173,531 known input and 10,055 known output tokens (one deadline-cut
+stream has unknown usage), 16 Tavily searches, six Filesystem reads, and eight
+geocodes and eight forecasts. See the
+[repair report](planning/evidence/audit-ml-verification-20261001.json).
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured

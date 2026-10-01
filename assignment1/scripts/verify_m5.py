@@ -295,8 +295,13 @@ def readiness(client: httpx.Client, process: subprocess.Popen[bytes], state: Pro
             )
             if reply.status != 200 or reply.payload != {
                 "status": "ok",
-                "stage": "M3",
                 "instance_id": reply.instance_id,
+                "tools": "enabled",
+                "integrations": {
+                    "filesystem": "available",
+                    "open_meteo": "available",
+                    "tavily": "available",
+                },
             }:
                 raise ValueError("The readiness contract is invalid.")
             state.instance_id = reply.instance_id

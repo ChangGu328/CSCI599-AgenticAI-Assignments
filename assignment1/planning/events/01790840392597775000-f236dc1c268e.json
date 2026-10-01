@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-native-online-audit-ml-20261001.json",
+      "sha256": "cace4bc5d6f23a69918963f73f1659beea77ebade730d9972db49d3fbe9acfac"
+    }
+  ],
+  "git_commit": "ae0880c9b40c7ba2f448db390b4de33d729b96fc",
+  "id": "01790840392597775000-f236dc1c268e",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 native acceptance through production main.py passed 22/22 on the ADR 0021/0022 runtime, including the new health readiness contract.",
+  "timestamp_utc": "2026-10-01T07:39:52.597786+00:00"
+}

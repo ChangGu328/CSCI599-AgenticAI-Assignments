@@ -10,7 +10,7 @@ are not prerequisites.
 
 | Module | Responsibility |
 | --- | --- |
-| [api.py](api.py) | FastAPI lifespan, `/health`, `POST /chat`, payload validation, body admission, safe errors, and response identifiers |
+| [api.py](api.py) | FastAPI lifespan, `/health` with integration availability, `POST /chat`, payload validation, body admission, safe errors, and response identifiers |
 | [agent.py](agent.py) | One native LangGraph/checkpointer, session locks, model-selected tools, deadline-bounded tool/model loop, and complete-turn history |
 | [mcp_gateway.py](mcp_gateway.py) | Real MCP discovery and calls, allowlisted wrappers, restrictive schema validation, public-note snapshot, weather translation, and bounded results |
 | [answer_contracts.py](answer_contracts.py) | Conservative explicit quotation range and current-turn returned-source checks; no tool routing or evaluation data |
@@ -61,7 +61,8 @@ only a successful final answer commits the complete turn to native history.
 For a recognized explicit quotation range after Tavily, the answer must satisfy
 caller-provided bounds and match returned text. One correction can use the remaining
 model budget; it cannot invoke tools. Invalid drafts and feedback are never committed.
-Failed or unavailable correction returns `answer_constraint_failed` (HTTP 502).
+If the correction still fails, asks for a tool, or cannot run, the answer is returned
+with a fixed unverified-quotation notice instead of an error (ADR 0022).
 See [ADR 0017](../planning/decisions/0017-bounded-quotation-correction.md) for the
 conservative supported grammar and limits. A failed
 turn leaves prior successful history unchanged. Broader semantic accuracy and
@@ -89,7 +90,16 @@ Configuration ranges, including optional evaluation budgets, are enforced by
 [runtime-limit inventory](../docs/runtime-limits.md), including per-search bounds
 and the distinction between production and evaluation budgets.
 
-Logs under ignored `.artifacts/runtime-logs/` contain generated identifiers, HMAC
+Answers stream from the model. The model timeout bounds inactivity between chunks,
+and text still streaming at the soft turn deadline is returned with a truncation
+notice (ADR 0022). After each successful turn, tool calls and results from earlier
+turns are removed from the checkpoint; the latest turn's transcript stays.
+`/health` reports each MCP integration and returns 503 when one has failed. MCP
+discovery gets three startup attempts (ADR 0021). The server manifest is the
+specification list in `open_gateway` in [mcp_gateway.py](mcp_gateway.py).
+
+Logs under ignored `.artifacts/runtime-logs/` (or stdout with
+`A1_LOG_DESTINATION=stdout`, the Cloud Run default) contain generated identifiers, HMAC
 session tags, status/error codes, model identity, timings, tool/server names, result
 sizes, outcomes, and aggregate token counts when known. They omit raw session IDs,
 prompts, arguments, results, answers, credentials, coordinates, and provider

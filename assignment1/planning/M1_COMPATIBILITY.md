@@ -48,7 +48,7 @@ compatibility, not semantic tool selection or an implemented HTTP service.
 | OpenAI integration | langchain-openai 1.6.6 and OpenAI SDK 3.19.2 |
 | Local Filesystem MCP | @modelcontextprotocol/server-filesystem 2026.8.31 |
 | M3 weather MCP | open-meteo-mcp-server 2.5.0; selected and locked during M3 |
-| Optional Tavily stdio package | tavily-mcp 0.2.22; remote probe uses hosted MCP |
+| Optional Tavily stdio package | tavily-mcp 0.2.22 at M1; removed as unused by ADR 0021 cleanup, because runtime and probes use the hosted MCP |
 | HTTP foundation | FastAPI 0.141.1 and Uvicorn 0.53.0 |
 | Verified configured model | gpt-5.6-sol; integrated M1 probe passed |
 | Original template candidate | gpt-5.4-mini-2026-03-17; account availability not tested |

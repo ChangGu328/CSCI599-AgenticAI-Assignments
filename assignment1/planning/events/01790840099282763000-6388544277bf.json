@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/output-budget-online-audit-ml-followup-20261001.json",
+      "sha256": "880a838b54e15eb6f9f5ab72ba3a4bea2f5c9ea1ddf298c2344a0b2d21f396d8"
+    }
+  ],
+  "git_commit": "b431c4300f16b915ed7c868e6f5cb16553f4f33d",
+  "id": "01790840099282763000-6388544277bf",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Follow-up live budget verifier passed 6/6, including a labeled partial answer at a 40-second soft deadline instead of HTTP 504.",
+  "timestamp_utc": "2026-10-01T07:34:59.282784+00:00"
+}

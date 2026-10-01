@@ -306,6 +306,15 @@ def test_search_quote_ignores_only_markdown_code_and_emphasis_delimiters(
     assert report["criteria"]["answer_grounded_in_source"] is grounded
 
 
+def test_search_quote_spanning_a_line_break_is_extracted_like_production() -> None:
+    answer = (
+        '"Use a Pydantic model\nto declare a request body in FastAPI."'
+        " https://fastapi.tiangolo.com/tutorial/body/"
+    )
+    report = grade_case(cases()["search"], answer, search_observation())
+    assert report["criteria"]["answer_grounded_in_source"] is True
+
+
 def test_search_quote_must_be_long_enough_and_grounded_in_the_cited_source() -> None:
     case = cases()["search"]
     observed = search_observation()

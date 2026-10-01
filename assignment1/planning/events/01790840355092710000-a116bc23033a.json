@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-behavior-audit-ml-heldout-20261001.json",
+      "sha256": "ff29217d3af45c97cf87785775031485cae8877dbe4fd64388b4b6fbc74afe71"
+    },
+    {
+      "path": "planning/evidence/audit-ml-heldout-authoring-20261001.json",
+      "sha256": "82e9f09284565746f6363c8696c28cf6ae75f57ab9ed3e9aaaae3aa246440d60"
+    }
+  ],
+  "git_commit": "ae0880c9b40c7ba2f448db390b4de33d729b96fc",
+  "id": "01790840355092710000-a116bc23033a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "First execution of the fresh held-out suite against the ADR 0021/0022 freeze passed 4/4 with no tuning.",
+  "timestamp_utc": "2026-10-01T07:39:15.092723+00:00"
+}

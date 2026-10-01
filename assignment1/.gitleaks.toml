@@ -106,3 +106,26 @@ condition = "AND"
 regexTarget = "match"
 regexes = ['''^test_api\.py": "0ec6565e7e597e48d5c8813c54c09488383370c3003222876888ed130e8f11fd"$''']
 paths = ['''(^|/)(assignment1/)?(planning/events|\.artifacts/ci-evidence/events|events)/[0-9]{20}-[0-9a-f]{12}\.json$''']
+
+# ADR 0021/0022 audit repairs; see planning/evidence/audit-ml-scanner-review-20261001.json.
+# The revised public API source digest: workflow events, the named new reports, and
+# the fixed-name CI and isolated-CI exports regenerated on every run.
+[[rules.allowlists]]
+description = "Exact public checksum of the revised API source in events and named reports."
+condition = "AND"
+regexTarget = "match"
+regexes = ['''^api\.py": "288021ba3aba5dc3b513665b0c993e8cc14d9923ad62d3b12ee32f77a9c404df"$''']
+paths = [
+  '''(^|/)(assignment1/)?(planning/events|\.artifacts/ci-evidence/events|events)/[0-9]{20}-[0-9a-f]{12}\.json$''',
+  '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/(?:m3-open-meteo-offline-audit-ml-20261001|m4-behavior-audit-ml-(?:development|development-offline|heldout|heldout-offline|regression|regression-offline)-20261001|m4-runtime-freeze-audit-ml-20261001|m5-native-(?:offline|online)-audit-ml-20261001|output-budget-(?:offline-audit-ml|online-audit-ml|online-audit-ml-followup)-20261001)\.json$''',
+  '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/(?:m3-open-meteo-offline-(?:ci|isolated-ci)-20260930|m5-native-(?:ci|isolated-ci)-20260930|m4-behavior-(?:development|heldout|regression|heldout-isolated)-ci-20260930)\.json$''',
+]
+
+# The revised public HTTP test file digest (tests/test_api.py since b431c43) in
+# workflow command events only.
+[[rules.allowlists]]
+description = "Exact public checksum of the revised HTTP test file in workflow events."
+condition = "AND"
+regexTarget = "match"
+regexes = ['''^test_api\.py": "ab6665c1307ca0ddb1a4a0fffd6bad8815464d53941465144c74fcbc263962d0"$''']
+paths = ['''(^|/)(assignment1/)?(planning/events|\.artifacts/ci-evidence/events|events)/[0-9]{20}-[0-9a-f]{12}\.json$''']

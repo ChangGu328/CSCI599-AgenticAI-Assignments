@@ -9,12 +9,14 @@ is the bound on looping and therefore on per-request cost: a turn that has not f
 within 180 seconds returns HTTP 504 `request_timeout`. Failed turns do not commit
 partial transcripts to successful conversation history.
 
-Two consequences follow. An uncapped answer that takes longer than the 120-second
-model timeout, roughly 6,700 output tokens at the audited rate, fails with HTTP 504
-instead of returning a labeled partial answer. Every tool result in a turn, up to
-12,000 characters each, is resent on later model calls and saved with a successful
-turn. A very long chain can therefore exceed the model context window (HTTP 502
-`model_failure`), and long successful turns enlarge in-memory session history.
+[ADR 0022](../planning/decisions/0022-deadline-aware-answers-and-quotation-notice.md)
+handles the two consequences first recorded for ADR 0020. Answers stream, so the
+model timeout limits only inactivity between chunks. Text still streaming near the
+deadline is returned as a labeled partial answer instead of HTTP 504. After a
+successful turn, tool transcripts from earlier turns are removed from the
+checkpoint. Within one turn, every tool result is still resent on later model
+calls, so a very long chain can exceed the model context window (HTTP 502
+`model_failure`).
 
 ## Optional budgets and labeled truncation
 
@@ -73,7 +75,10 @@ availability are external constraints; this change does not alter them.
 | Final answer | No limit by default; with an explicit output budget, up to `max(12000, 8 * A1_MAX_OUTPUT_TOKENS)` characters including any truncation notice |
 | Tool arguments / result | Arguments up to 8,192 serialized bytes; result envelope text up to 65,536 bytes; accepted result up to 12,000 characters |
 | Automatic OpenAI transport retries | Zero; the model may choose another tool call before the deadline |
-| Explicit quotation correction | At most one synthesis correction for a recognized word-range request after successful Tavily; consumes the existing model/deadline budgets and cannot invoke tools |
+| Explicit quotation correction | At most one synthesis correction for a recognized word-range request after successful Tavily; cannot invoke tools; an unverifiable quote returns a labeled answer (ADR 0022) |
+| Streaming and soft deadline | The model timeout bounds inactivity between streamed chunks; text still streaming at the turn deadline minus min(5 s, 10 percent) is returned with a truncation notice; a tool call at that point returns HTTP 504 |
+| Session history | After each successful turn, earlier turns' tool calls and results are removed from the checkpoint; questions, answers, and the latest turn's transcript stay |
+| MCP startup and health | Three discovery attempts per server at startup; `/health` returns 503 `degraded` when a stdio child has failed or Tavily has three consecutive transport failures |
 | Tool concurrency | Provider requests `parallel_tool_calls=False`; returned calls are executed serially |
 | File access | Only enumerated bundled note basenames from the read-only snapshot; no arbitrary path or write tool |
 
@@ -82,11 +87,12 @@ Restart clears session memory and admission counts. A new session ID starts a ne
 conversation while capacity remains; it does not recover old history. Session IDs
 are routing keys, not authentication. Same-session requests serialize. A response
 can fail with `request_timeout`, `session_full`, explicitly configured `tool_call_limit` or `model_call_limit`,
-`session_attempt_limit`, `answer_constraint_failed`, or capacity errors even without
+`session_attempt_limit`, or capacity errors even without
 a Tavily-specific cap. The quotation guard checks explicit caller-provided word
 ranges and verbatim current-turn source text, ignoring only Markdown backtick and
 asterisk delimiters (ADR 0019); unsupported phrasing remains best effort. A failed
-correction, or no remaining explicit model-call budget, returns HTTP 502. See
+correction, or no remaining explicit model-call budget, returns the answer with an
+unverified-quotation notice (ADR 0022). See
 [ADR 0017](../planning/decisions/0017-bounded-quotation-correction.md) for the exact
 recognized grammar. This application-level correction is distinct from SDK retries.
 

@@ -1,19 +1,54 @@
 """Offline configuration and provider-boundary checks; all credentials are synthetic."""
 
+import asyncio
+import json
+import time
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from unittest.mock import MagicMock, patch
 
 import httpx
 import pytest
-from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage
 from openai import APIConnectionError, APITimeoutError, AuthenticationError, RateLimitError
 from pydantic import SecretStr
 
-from app.agent import OUTPUT_TRUNCATED
+from app.agent import _ANSWER_DEADLINE, OUTPUT_TRUNCATED
 from app.errors import ServiceError
 from app.provider import ENDPOINT, OpenAIChatModel
 from app.settings import ConfigurationError, Settings, load_settings
 from app.telemetry import Telemetry
+
+
+def as_chunk(message: AIMessage) -> AIMessageChunk:
+    """Express a complete provider reply as the streamed chunk the adapter aggregates."""
+    calls = [
+        {"name": c["name"], "args": json.dumps(c["args"]), "id": c["id"], "index": i}
+        for i, c in enumerate(message.tool_calls)
+    ] + [
+        {"name": c["name"], "args": c["args"], "id": c["id"], "index": 100 + i}
+        for i, c in enumerate(message.invalid_tool_calls)
+    ]
+    return AIMessageChunk(
+        content=message.content,
+        response_metadata=message.response_metadata,
+        usage_metadata=message.usage_metadata,
+        tool_call_chunks=calls,
+    )
+
+
+def streaming(*items: AIMessage | Exception, pause: float = 0.0) -> MagicMock:
+    """Labeled double for ChatOpenAI.astream; no provider call is made."""
+
+    async def astream(*args: object, **kwargs: object):  # type: ignore[no-untyped-def]
+        for item in items:
+            if isinstance(item, Exception):
+                raise item
+            await asyncio.sleep(pause)
+            yield item if isinstance(item, AIMessageChunk) else as_chunk(item)
+
+    fake = MagicMock()
+    fake.astream = astream
+    return fake
 
 
 def test_named_settings_no_expansion_and_environment_priority(tmp_path: Path) -> None:
@@ -67,8 +102,7 @@ def test_symbolic_settings_and_logs_rejected(tmp_path: Path) -> None:
 @pytest.mark.asyncio
 async def test_provider_explicit_settings_and_client_cleanup() -> None:
     response = AIMessage(content="A safe answer", response_metadata={"status": "completed"})
-    fake = AsyncMock()
-    fake.ainvoke.return_value = response
+    fake = streaming(response)
     with patch("app.provider.ChatOpenAI", return_value=fake) as factory:
         provider = await OpenAIChatModel.create(Settings(openai_key=SecretStr("synthetic")))
         kwargs = factory.call_args.kwargs
@@ -79,7 +113,9 @@ async def test_provider_explicit_settings_and_client_cleanup() -> None:
         assert kwargs["max_retries"] == 0
         assert kwargs["reasoning_effort"] == "none"
         assert kwargs["cache"] is False
-        assert await provider.complete([HumanMessage(content="test")]) is response
+        completed = await provider.complete([HumanMessage(content="test")])
+        assert completed.content == response.content
+        assert completed.response_metadata["status"] == "completed"
         assert not kwargs["http_async_client"].is_closed
         assert not kwargs["http_client"].is_closed
         await provider.aclose()
@@ -109,8 +145,7 @@ async def test_provider_error_categories_hide_raw_details(
             response=httpx.Response(401, request=request),
             body={"private": "value"},
         )
-    fake = AsyncMock()
-    fake.ainvoke.side_effect = error
+    fake = streaming(error)
     with patch("app.provider.ChatOpenAI", return_value=fake):
         provider = await OpenAIChatModel.create(Settings(openai_key=SecretStr("synthetic")))
         try:
@@ -131,8 +166,7 @@ async def test_provider_error_categories_hide_raw_details(
     ],
 )
 async def test_incomplete_provider_response_is_not_success(metadata: dict[str, object]) -> None:
-    fake = AsyncMock()
-    fake.ainvoke.return_value = AIMessage(content="Partial answer", response_metadata=metadata)
+    fake = streaming(AIMessage(content="Partial answer", response_metadata=metadata))
     with patch("app.provider.ChatOpenAI", return_value=fake):
         provider = await OpenAIChatModel.create(Settings(openai_key=SecretStr("synthetic")))
         try:
@@ -217,8 +251,7 @@ async def test_budget_truncated_text_is_marked_for_labeling() -> None:
     reply = AIMessage(
         content=[{"type": "text", "text": "A long partial"}], response_metadata=BUDGET_STOP
     )
-    fake = AsyncMock()
-    fake.ainvoke.return_value = reply
+    fake = streaming(reply)
     with patch("app.provider.ChatOpenAI", return_value=fake):
         provider = await OpenAIChatModel.create(Settings(openai_key=SecretStr("synthetic")))
         try:
@@ -265,8 +298,7 @@ async def test_budget_truncated_text_is_marked_for_labeling() -> None:
     ids=["tool-call", "cut-off-tool-call", "empty-text", "content-filter"],
 )
 async def test_other_incomplete_responses_remain_failures(reply: AIMessage) -> None:
-    fake = AsyncMock()
-    fake.ainvoke.return_value = reply
+    fake = streaming(reply)
     with patch("app.provider.ChatOpenAI", return_value=fake):
         provider = await OpenAIChatModel.create(Settings(openai_key=SecretStr("synthetic")))
         try:
@@ -339,3 +371,114 @@ async def test_second_client_initialization_failure_closes_first_client() -> Non
         model_factory.assert_not_called()
     finally:
         sync_client.close()
+
+
+def test_cloud_run_defaults_bind_all_interfaces_and_log_to_stdout(tmp_path: Path) -> None:
+    local = load_settings(tmp_path, {"OPENAI_API_KEY": "synthetic"})
+    assert (local.host, local.log_destination) == ("127.0.0.1", "file")
+    cloud = load_settings(tmp_path, {"OPENAI_API_KEY": "synthetic", "K_SERVICE": "csci599-a1"})
+    assert (cloud.host, cloud.log_destination) == ("0.0.0.0", "stdout")
+    pinned = load_settings(
+        tmp_path,
+        {
+            "OPENAI_API_KEY": "synthetic",
+            "K_SERVICE": "csci599-a1",
+            "HOST": "127.0.0.1",
+            "A1_LOG_DESTINATION": "file",
+        },
+    )
+    assert (pinned.host, pinned.log_destination) == ("127.0.0.1", "file")
+    with pytest.raises(ConfigurationError):
+        load_settings(tmp_path, {"OPENAI_API_KEY": "synthetic", "A1_LOG_DESTINATION": "syslog"})
+
+
+def test_stdout_telemetry_writes_metadata_lines_and_no_files(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    directory = tmp_path / "unused-logs"
+    telemetry = Telemetry("instance", "gpt-5.6-sol", directory, destination="stdout")
+    try:
+        telemetry.request(
+            request_id="request",
+            session_id="private-session",
+            status_code=200,
+            error_code=None,
+            duration_ms=5,
+        )
+    finally:
+        telemetry.close()
+    record = json.loads(capsys.readouterr().out.strip())
+    assert record["status_code"] == 200 and record["instance_id"] == "instance"
+    assert "private-session" not in json.dumps(record)
+    assert not directory.exists()
+    with pytest.raises(ValueError):
+        Telemetry("instance", "gpt-5.6-sol", directory, destination="syslog")
+
+
+async def complete_with_deadline(fake: MagicMock, seconds: float) -> AIMessage:
+    token = _ANSWER_DEADLINE.set(time.monotonic() + seconds)
+    try:
+        with patch("app.provider.ChatOpenAI", return_value=fake):
+            provider = await OpenAIChatModel.create(Settings(openai_key=SecretStr("synthetic")))
+            try:
+                return await provider.complete([HumanMessage(content="test")])
+            finally:
+                await provider.aclose()
+    finally:
+        _ANSWER_DEADLINE.reset(token)
+
+
+@pytest.mark.asyncio
+async def test_soft_deadline_returns_streamed_text_as_a_labeled_partial_answer() -> None:
+    chunks = [AIMessageChunk(content="First part. "), AIMessageChunk(content="Never seen.")]
+    partial = await complete_with_deadline(streaming(*chunks, pause=0.15), 0.25)
+    assert partial.text == "First part. "
+    assert partial.response_metadata[OUTPUT_TRUNCATED] is True
+    assert partial.response_metadata["incomplete_details"] == {"reason": "turn_deadline"}
+    assert partial.usage_metadata is None
+
+
+PARTIAL_TOOL_CALL = AIMessageChunk(
+    content="",
+    tool_call_chunks=[
+        {"name": "tavily_search", "args": '{"query": "x', "id": "call_1", "index": 0}
+    ],
+)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "chunks,deadline",
+    [([], 0.05), ([PARTIAL_TOOL_CALL], 0.2)],
+    ids=["nothing-streamed", "partial-tool-call"],
+)
+async def test_soft_deadline_never_returns_a_tool_call_or_empty_answer(
+    chunks: list[AIMessageChunk], deadline: float
+) -> None:
+    fake = streaming(*chunks, AIMessageChunk(content="late"), pause=0.15)
+    with pytest.raises(ServiceError) as error:
+        await complete_with_deadline(fake, deadline)
+    assert (error.value.code, error.value.status_code) == ("request_timeout", 504)
+
+
+@pytest.mark.asyncio
+async def test_stream_timeout_outside_the_soft_deadline_is_a_model_timeout() -> None:
+    with pytest.raises(ServiceError) as error:
+        await complete_with_deadline(streaming(TimeoutError("inactivity")), 30)
+    assert (error.value.code, error.value.status_code) == ("model_timeout", 504)
+
+
+@pytest.mark.asyncio
+async def test_truncation_detection_compares_only_the_reason() -> None:
+    stop = {
+        "status": "incomplete",
+        "incomplete_details": {"reason": "max_output_tokens", "tokens": 9},
+    }
+    fake = streaming(AIMessage(content="Partial", response_metadata=stop))
+    with patch("app.provider.ChatOpenAI", return_value=fake):
+        provider = await OpenAIChatModel.create(Settings(openai_key=SecretStr("synthetic")))
+        try:
+            marked = await provider.complete([HumanMessage(content="test")])
+        finally:
+            await provider.aclose()
+    assert marked.response_metadata[OUTPUT_TRUNCATED] is True

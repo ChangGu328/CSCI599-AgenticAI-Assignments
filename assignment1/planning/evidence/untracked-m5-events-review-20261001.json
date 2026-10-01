@@ -1,0 +1,34 @@
+{
+  "conclusion": "The failure is not reproducible from the recorded revision. The recorder deliberately omits arguments and output, so the original command and cause cannot be established; a different command, an incomplete local environment, or a transient condition are possible but unconfirmed. Current main passes these tests.",
+  "events": [
+    {
+      "path": "planning/events/01790749721613000000-159fb27bbd47.json",
+      "sha256": "87fd5a876312a6f914715d30092cc6d7f14add034fdb66e7cb5dce2982e4ce46"
+    },
+    {
+      "path": "planning/events/01790749724885085000-18efb9657c36.json",
+      "sha256": "aabd4cbb2eff9ec574797c4cca0fed37c19d9ce994909d7040fad8e22d026fe6"
+    }
+  ],
+  "finding": "Audit L4: two untracked ledger events record a failed m5-fault-security command.",
+  "kind": "ledger_review",
+  "recorded_facts": {
+    "duration_seconds": 3.264,
+    "executable": "uv",
+    "exit_code": 1,
+    "git_commit": "3e79398114bbbeb1519103598390c74db972419d",
+    "git_dirty": false,
+    "label": "m5-fault-security",
+    "started_utc": "2026-09-30T06:28:41Z"
+  },
+  "replay": {
+    "method": "Extracted 3e79398 with git archive into a scratchpad directory, installed both lockfiles, and ran the M5 fault and security test files.",
+    "pinned_node_v24_21_0": "40 passed in each of 6 repeated runs",
+    "ruff_check_and_format_on_those_files": "passed",
+    "source_hashes_match_event": true,
+    "system_node_v26_8_1": "40 passed"
+  },
+  "resolution": "Commit both events unchanged so the failed attempt stays in the ledger, with this review linked by a note event.",
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-01T07:16:19.100211+00:00"
+}

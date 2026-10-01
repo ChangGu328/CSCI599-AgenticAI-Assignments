@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/readiness-decision-20261001.json",
+      "sha256": "36dca09f10c4f57a9d99ab46b8feab38d11483b0f6fd1f82c5bcb9dd193f97bb"
+    }
+  ],
+  "git_commit": "5100ddbdc345d4c01f6499213d4f0f4560e873bd",
+  "id": "01790839094490798000-acab9f56a016",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0021: Cloud Run bind and stdout-log defaults, three-attempt MCP discovery, per-integration availability with HTTP 503 degraded health, clearer Node pin diagnostics, and binding deployment requirements.",
+  "timestamp_utc": "2026-10-01T07:18:14.490813+00:00"
+}

@@ -170,7 +170,9 @@ def create_app(
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         configured = settings or load_settings()
         instance_id = str(uuid4())
-        telemetry = Telemetry(instance_id, configured.model, log_directory)
+        telemetry = Telemetry(
+            instance_id, configured.model, log_directory, destination=configured.log_destination
+        )
         try:
             async with AsyncExitStack() as stack:
                 active_gateway = gateway
@@ -188,7 +190,7 @@ def create_app(
                     stack.push_async_callback(provider.aclose)
                     active_model = provider
                 application.state.instance_id = instance_id
-                application.state.stage = "M3" if active_gateway is not None else "M2"
+                application.state.gateway = active_gateway
                 application.state.request_limit = configured.max_concurrent_requests
                 application.state.telemetry = telemetry
                 application.state.agent = ConversationAgent(
@@ -226,12 +228,21 @@ def create_app(
         return error_response(request, error.code, error.message, error.status_code)
 
     @application.get("/health")
-    async def health() -> dict[str, str]:
-        return {
-            "status": "ok",
-            "stage": application.state.stage,
-            "instance_id": application.state.instance_id,
-        }
+    async def health() -> JSONResponse:
+        """Report local integration state without contacting any provider (ADR 0021)."""
+        gateway = application.state.gateway
+        report = getattr(gateway, "availability", None)
+        integrations: dict[str, str] = report() if callable(report) else {}
+        degraded = any(state != "available" for state in integrations.values())
+        return JSONResponse(
+            {
+                "status": "degraded" if degraded else "ok",
+                "instance_id": application.state.instance_id,
+                "tools": "enabled" if gateway is not None else "disabled",
+                "integrations": integrations,
+            },
+            status_code=503 if degraded else 200,
+        )
 
     @application.post("/chat", response_model=ChatResponse)
     async def chat(payload: ChatRequest, request: Request) -> ChatResponse:

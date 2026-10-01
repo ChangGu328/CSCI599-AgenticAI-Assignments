@@ -1,0 +1,23 @@
+{
+  "adr": "planning/decisions/0021-cloud-run-readiness-and-integration-health.md",
+  "authority": "Agent implementation choices within the owner instruction to fix all medium and low findings.",
+  "branch": "fix/a1-audit-medium-low",
+  "decision": "HOST defaults to 0.0.0.0 when K_SERVICE is set; A1_LOG_DESTINATION file|stdout defaults to stdout on Cloud Run; MCP discovery gets three startup attempts with fresh clients; the gateway tracks per-integration availability (stdio unavailable on first transport failure, Tavily after three consecutive); /health returns status, instance_id, tools, and integrations, with HTTP 503 degraded when any integration is unavailable; the Node check reports required and found versions; AGENTS.md and README require the exact official Node release, at least 1 GiB memory, a /health liveness probe, and a request timeout covering the turn deadline.",
+  "findings": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "L3 health labels"
+  ],
+  "prompt": "planning/prompts/2026-10-01T071451Z-fix-medium-and-low-audit-findings.md",
+  "rejected": [
+    "live stdio reconnection across tasks",
+    "permanent startup degradation without Tavily",
+    "remote pings from health checks"
+  ],
+  "schema_version": 1,
+  "status": "accepted",
+  "timestamp_utc": "2026-10-01T07:18:14.442346+00:00"
+}

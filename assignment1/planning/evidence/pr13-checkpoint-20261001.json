@@ -1,0 +1,13 @@
+{
+  "base": "main at 5100ddbdc345d4c01f6499213d4f0f4560e873bd",
+  "first_pushed_head": "0fa3efb",
+  "head_branch": "fix/a1-audit-medium-low",
+  "kind": "pull_request_checkpoint",
+  "merge_rule": "This record creates a new head. Merge through GitHub only after local checks pass and CI succeeds for that exact head; never push to main. The merge outcome is preserved by the pull request and CI.",
+  "owner_authorization": "planning/prompts/2026-10-01T074820Z-push-pr-and-merge-audit-repairs.md",
+  "pull_request": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/13",
+  "scanner_review": "planning/evidence/audit-ml-scanner-review-20261001.json",
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-01T07:49:19.505031+00:00",
+  "verification": "planning/evidence/audit-ml-verification-20261001.json"
+}

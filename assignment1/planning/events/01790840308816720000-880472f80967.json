@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/audit-ml-heldout-authoring-20261001.json",
+      "sha256": "82e9f09284565746f6363c8696c28cf6ae75f57ab9ed3e9aaaae3aa246440d60"
+    },
+    {
+      "path": "planning/evidence/m4-runtime-freeze-audit-ml-20261001.json",
+      "sha256": "bc3f318643592709383b68d89bb72dca627bb3d35cfda681b6151c74673be477"
+    }
+  ],
+  "git_commit": "b431c4300f16b915ed7c868e6f5cb16553f4f33d",
+  "id": "01790840308816720000-880472f80967",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Adopt four fresh held-out cases authored by an independent agent after the ADR 0021/0022 freeze; the executed ADR 0019/0020 held-out suite is archived.",
+  "timestamp_utc": "2026-10-01T07:38:28.816732+00:00"
+}

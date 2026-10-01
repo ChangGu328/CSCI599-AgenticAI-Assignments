@@ -326,7 +326,7 @@ def _search_assessment(
     relevant = [official[url] for url in citations & official.keys()]
     all_quotes = [
         _quotable(part)
-        for match in re.findall(r'"([^"\n]+)"|\u201c([^\u201d\n]+)\u201d', answer)
+        for match in re.findall(r'"([^"\r]+)"|\u201c([^\u201d\r]+)\u201d', answer)
         for part in match
         if part
     ]

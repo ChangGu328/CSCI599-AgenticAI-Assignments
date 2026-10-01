@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/audit-ml-verification-20261001.json",
+      "sha256": "d05eb4f898ce7afaecd6ab59b1f559218e9a55a69ec5936128f8c023ef3904b5"
+    }
+  ],
+  "git_commit": "ae0880c9b40c7ba2f448db390b4de33d729b96fc",
+  "id": "01790840479916057000-5aed83f79e97",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Complete verification of ADR 0021/0022 and the medium/low audit repairs: offline, standalone, live budget verifier (after one preserved prompt failure), M4 development, regression, fresh held-out 4/4, and M5 native 22/22 passed.",
+  "timestamp_utc": "2026-10-01T07:41:19.916071+00:00"
+}

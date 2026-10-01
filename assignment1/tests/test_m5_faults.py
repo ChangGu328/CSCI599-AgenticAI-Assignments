@@ -165,7 +165,12 @@ async def test_protocol_fault_is_sanitized_and_http_recovers(
                 )
                 assert second.status_code == 200
                 assert second.headers["x-request-id"] != first.headers["x-request-id"]
-                assert (await client.get("/health")).status_code == 200
+                health = await client.get("/health")
+                # A dead stdio child is reported so a liveness probe can restart (ADR 0021).
+                state = "unavailable" if dead_transport else "available"
+                assert health.status_code == (503 if dead_transport else 200)
+                assert health.json()["status"] == ("degraded" if dead_transport else "ok")
+                assert health.json()["integrations"] == {"open_meteo": state}
                 if not dead_transport:
                     recovered = model.histories[-1][-1]
                     assert isinstance(recovered, ToolMessage) and recovered.status == "success"

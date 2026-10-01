@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/output-budget-online-audit-ml-20261001.json",
+      "sha256": "67670c4ca816dd8fdc3a55fdc9273882a6dca67a430fc041ccc519a2bd54c99f"
+    }
+  ],
+  "git_commit": "b431c4300f16b915ed7c868e6f5cb16553f4f33d",
+  "id": "01790839942943466000-aad4c46a3039",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Live budget verifier failed only its short-deadline case: the essay prompt drew a 47-token reply, so the soft deadline was never reached; production defaults (untruncated long answer, two-city weather, note-then-search chain) and forced truncation passed. Report preserved; the scenario will use the proven long question.",
+  "timestamp_utc": "2026-10-01T07:32:22.943482+00:00"
+}

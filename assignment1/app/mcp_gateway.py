@@ -15,9 +15,10 @@ import subprocess
 import tempfile
 import time
 import unicodedata
-from collections.abc import AsyncIterator, Mapping
+from collections.abc import AsyncIterator, Callable, Mapping
 from contextlib import AsyncExitStack, asynccontextmanager
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -38,6 +39,11 @@ TAVILY_ENDPOINT = "https://mcp.tavily.com/mcp/"
 OPEN_METEO_ATTRIBUTION = {"name": "Open-Meteo", "url": "https://open-meteo.com/"}
 TOOL_TIMEOUT_SECONDS = 20
 DISCOVERY_TIMEOUT_SECONDS = 20
+# Startup tolerates transient discovery failures (ADR 0021); pauses follow attempts 1 and 2.
+DISCOVERY_ATTEMPTS = 3
+DISCOVERY_RETRY_PAUSES = (1.0, 2.0)
+# A remote server is reported unavailable after this many consecutive transport failures.
+REMOTE_FAILURE_THRESHOLD = 3
 MAX_OUTPUT_BYTES = 65536
 MAX_OUTPUT_CHARS = 12000
 NOTE_NAME = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}\.md")
@@ -348,8 +354,17 @@ def _verify_node(node: str, root: Path) -> None:
             check=False,
             env={"PATH": os.defpath},
         )
-        if result.returncode != 0 or result.stdout.strip() != "v" + version:
-            raise ValueError("The Node runtime does not match its pin.")
+        found = result.stdout.strip()
+        if result.returncode != 0 or found != "v" + version:
+            reported = (
+                found if re.fullmatch(r"v[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}", found) else "none"
+            )
+            raise GatewayStartupError(
+                f"Node v{version} from .node-version is required on PATH (found {reported}). "
+                "Install that exact official release; a distribution nodejs package differs."
+            )
+    except GatewayStartupError:
+        raise
     except Exception:
         raise GatewayStartupError(
             "Select the exact Node version in .node-version on PATH before starting the service."
@@ -401,7 +416,31 @@ class MCPGateway:
         self._notes_directory = notes_directory
         self._remote_secret = remote_secret
         self._closed = False
+        self._transports = {str(item["server"]): str(item["transport"]) for item in inventory}
+        self._remote_failures = dict.fromkeys(self._transports, 0)
+        self._unavailable: set[str] = set()
         self.tools = [self._public_tool(name, binding) for name, binding in bindings.items()]
+
+    def availability(self) -> dict[str, str]:
+        """Report each configured integration without contacting any server (ADR 0021)."""
+        return {
+            server: "unavailable" if self._closed or server in self._unavailable else "available"
+            for server in self._transports
+        }
+
+    def _transport_failed(self, server: str) -> None:
+        # A stdio transport error means the owned child is gone; it is never reconnected.
+        if self._transports.get(server) == "stdio":
+            self._unavailable.add(server)
+            return
+        self._remote_failures[server] = self._remote_failures.get(server, 0) + 1
+        if self._remote_failures[server] >= REMOTE_FAILURE_THRESHOLD:
+            self._unavailable.add(server)
+
+    def _transport_succeeded(self, server: str) -> None:
+        if self._transports.get(server) != "stdio":
+            self._remote_failures[server] = 0
+            self._unavailable.discard(server)
 
     def _public_tool(self, name: str, binding: _Binding) -> BaseTool:
         async def guarded_call(**arguments: Any) -> str:
@@ -545,7 +584,9 @@ class MCPGateway:
 
         if binding is None:
             return failure("unknown_tool")
-        if self._closed:
+        if self._closed or (
+            server in self._unavailable and self._transports.get(server) == "stdio"
+        ):
             return failure("transport_error")
         try:
             translated = self._arguments(name, arguments)
@@ -569,7 +610,9 @@ class MCPGateway:
             # The installed MCP SDK validates response envelopes at this boundary.
             return failure("invalid_tool_response")
         except Exception:
+            self._transport_failed(server)
             return failure("transport_error")
+        self._transport_succeeded(server)
         if not isinstance(result, ToolMessage):
             return failure("invalid_tool_response")
         if result.status == "error":
@@ -631,6 +674,39 @@ async def _discover(
     }
 
 
+def _client(transport: StdioTransport | StreamableHttpTransport) -> Client[Any]:
+    return Client(
+        transport,
+        timeout=TOOL_TIMEOUT_SECONDS,
+        init_timeout=10,
+        elicitation_handler=_decline_elicitation,
+    )
+
+
+async def _discover_with_retry(
+    stack: AsyncExitStack,
+    make_transport: Callable[[], StdioTransport | StreamableHttpTransport],
+    server: str,
+    transport: str,
+    specifications: Mapping[str, tuple[tuple[str, ...], dict[str, Any], str]],
+) -> tuple[dict[str, _Binding], dict[str, Any]]:
+    """Retry startup discovery with a fresh client, closing each failed attempt first."""
+    for attempt in range(DISCOVERY_ATTEMPTS):
+        try:
+            async with AsyncExitStack() as attempt_stack:
+                result = await _discover(
+                    attempt_stack, _client(make_transport()), server, transport, specifications
+                )
+                # The live session now closes with the owning gateway stack, in this task.
+                stack.push_async_exit(attempt_stack.pop_all())
+                return result
+        except Exception:
+            if attempt + 1 >= DISCOVERY_ATTEMPTS:
+                raise
+            await asyncio.sleep(DISCOVERY_RETRY_PAUSES[attempt])
+    raise RuntimeError("Discovery attempts were not configured.")
+
+
 @asynccontextmanager
 async def open_gateway(
     root: Path, *, tavily_key: SecretStr | None, mode: str = "all"
@@ -675,7 +751,8 @@ async def open_gateway(
                 specifications = [
                     (
                         "filesystem",
-                        StdioTransport(
+                        partial(
+                            StdioTransport,
                             command=node,
                             args=[str(filesystem_server), str(notes)],
                             env=filesystem_environment,
@@ -698,7 +775,8 @@ async def open_gateway(
                     ),
                     (
                         "open_meteo",
-                        StdioTransport(
+                        partial(
+                            StdioTransport,
                             command=node,
                             args=[str(weather_server)],
                             env=weather_environment,
@@ -772,35 +850,22 @@ async def open_gateway(
                 ]
                 bindings: dict[str, _Binding] = {}
                 inventory: list[dict[str, Any]] = []
-                for server_name, transport, tools in specifications:
-                    discovered, item = await _discover(
-                        stack,
-                        Client(
-                            transport,
-                            timeout=TOOL_TIMEOUT_SECONDS,
-                            init_timeout=10,
-                            elicitation_handler=_decline_elicitation,
-                        ),
-                        server_name,
-                        "stdio",
-                        tools,
+                for server_name, make_transport, tools in specifications:
+                    discovered, item = await _discover_with_retry(
+                        stack, make_transport, server_name, "stdio", tools
                     )
                     bindings.update(discovered)
                     inventory.append(item)
                 if mode == "all":
-                    remote_transport = StreamableHttpTransport(
+                    remote_transport = partial(
+                        StreamableHttpTransport,
                         TAVILY_ENDPOINT,
                         headers={"Authorization": "Bearer " + secret},
                         httpx_client_factory=_http_client,
                     )
-                    discovered, item = await _discover(
+                    discovered, item = await _discover_with_retry(
                         stack,
-                        Client(
-                            remote_transport,
-                            timeout=TOOL_TIMEOUT_SECONDS,
-                            init_timeout=10,
-                            elicitation_handler=_decline_elicitation,
-                        ),
+                        remote_transport,
                         "tavily",
                         "streamable_http",
                         {
