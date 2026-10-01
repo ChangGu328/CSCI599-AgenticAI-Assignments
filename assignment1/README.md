@@ -245,6 +245,26 @@ removed every production output and call budget. The
 - Fresh independently authored held-out cases 4/4 on their first execution.
 - M5 native acceptance 22/22.
 
+The medium- and low-priority audit findings were then fixed:
+- [ADR 0021](planning/decisions/0021-cloud-run-readiness-and-integration-health.md) adds
+  Cloud Run bind and stdout-log defaults, three startup discovery attempts, and
+  integration health (`/health` returns 503 when an MCP child fails). It also makes the
+  Node pin error explicit and turns the deployment requirements into binding rules.
+- [ADR 0022](planning/decisions/0022-deadline-aware-answers-and-quotation-notice.md)
+  streams answers with a soft turn deadline, so a long answer is labeled instead of
+  timing out. It also compacts earlier turns' tool transcripts and returns an
+  unverifiable quotation as a labeled answer instead of HTTP 502.
+- The unused `tavily-mcp` package was removed.
+
+The [complete verification](planning/evidence/audit-ml-verification-20261001.json) passed:
+- 521 offline tests, static checks, offline verifiers, and a standalone copy.
+- The live budget verifier. Its first run's short-deadline prompt drew a short reply and
+  is preserved; the follow-up returned a labeled partial answer at a 40-second
+  deadline.
+- Development and regression 4/4.
+- Fresh independently authored held-out cases 4/4 on their first execution.
+- M5 native acceptance 22/22.
+
 The third server supplies structured geocoding and forecast data. Its dependent
 place-to-coordinate-to-forecast flow complements static file content and broad web
 search while demonstrating that a live tool result is used. Runtime starts the
@@ -580,6 +600,11 @@ The ADR 0019/0020 work made six live runs, including one diagnostic replay: 53 m
 calls, 80,726 input and 4,834 output tokens, eight Tavily searches, four Filesystem
 reads, and six geocodes and six forecasts. See the
 [verification report](planning/evidence/unbounded-verification-20261001.json).
+The medium/low audit repairs made six live runs, including one failed verifier run:
+72 model calls, 173,531 known input and 10,055 known output tokens (one deadline-cut
+stream has unknown usage), 16 Tavily searches, six Filesystem reads, and eight
+geocodes and eight forecasts. See the
+[repair report](planning/evidence/audit-ml-verification-20261001.json).
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured

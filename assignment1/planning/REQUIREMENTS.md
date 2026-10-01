@@ -273,3 +273,17 @@ authored [held-out cases](evidence/m4-behavior-unbounded-heldout-20261001.json) 
 [M5 native acceptance](evidence/m5-native-online-unbounded-20261001.json) passed 22/22.
 LIVE-01 still requires M6 Cloud Run evidence. See the
 [verification report](evidence/unbounded-verification-20261001.json).
+
+## Medium and low audit repairs (ADR 0021 and ADR 0022)
+
+[ADR 0021](decisions/0021-cloud-run-readiness-and-integration-health.md) addresses
+DEPLOY-01 and DEPLOY-02 readiness and ERR-01 recovery (audit M1-M5). It adds the
+Cloud Run bind and stdout-log defaults, startup discovery retries, and a 503 health
+response when an integration fails. Real stdio EOF tests show that response.
+[ADR 0022](decisions/0022-deadline-aware-answers-and-quotation-notice.md) addresses
+LIVE-01 robustness (M6 and the PR #12 review items): labeled partial answers at the
+soft deadline, transcript compaction, and labeled unverifiable quotations. The
+documentation fixes for L1-L2 support DOC-02 and MCP-01. Fresh held-out cases passed
+4/4 and [M5 native acceptance](evidence/m5-native-online-audit-ml-20261001.json)
+passed 22/22. Container and Cloud Run evidence remain M5C and M6 work. See the
+[verification report](evidence/audit-ml-verification-20261001.json).

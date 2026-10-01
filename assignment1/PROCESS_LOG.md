@@ -594,3 +594,43 @@ the live budget verifier, development and regression 4/4, fresh held-out 4/4 on 
 first execution, and M5 native acceptance 22/22. The long audit question now
 completes untruncated, and the two-city weather comparison succeeds. Usage is in the
 [verification report](planning/evidence/unbounded-verification-20261001.json).
+
+
+## Medium and Low Audit Repairs
+
+These are factual notes recorded by Claude Code, not the owner's narrative.
+
+The owner deferred H3 and H4 and asked Claude Code to fix every medium- and
+low-priority finding, including the PR #12 review items. Work ran on
+`fix/a1-audit-medium-low`.
+
+For L4, Claude Code replayed the untracked failed `m5-fault-security` run at its
+recorded revision; the tests passed under both Node versions. The original cause
+could not be recovered, so the two events were committed with a
+[review record](planning/evidence/untracked-m5-events-review-20261001.json).
+
+[ADR 0021](planning/decisions/0021-cloud-run-readiness-and-integration-health.md)
+covers deployment readiness without starting M5C:
+- Cloud Run bind and stdout-log defaults;
+- startup discovery retries;
+- integration health that reports a failed MCP child with HTTP 503;
+- a clearer Node pin error and binding deployment requirements.
+
+[ADR 0022](planning/decisions/0022-deadline-aware-answers-and-quotation-notice.md)
+covers answer handling without reintroducing ADR 0020 limits:
+- streamed answers with a soft turn deadline;
+- compaction of earlier turns' tool transcripts;
+- labeled unverifiable quotations instead of HTTP 502;
+- grader parity for multi-line quotes.
+
+The unused `tavily-mcp` package was removed, and the README diagrams now show the
+single LangGraph `answer` node.
+
+The first live verifier run failed only its short-deadline case. Its essay prompt drew
+a 47-token reply, so the deadline was never reached. That report was preserved, and
+the scenario switched to the long question that is known to run past the deadline.
+The follow-up passed and returned a labeled partial answer at a 40-second deadline.
+Development and regression then passed 4/4, and the runtime was frozen. Fresh
+independently authored held-out cases passed 4/4 on their first execution. M5 native
+acceptance passed 22/22, and a standalone copy passed. Usage is in the
+[verification report](planning/evidence/audit-ml-verification-20261001.json).

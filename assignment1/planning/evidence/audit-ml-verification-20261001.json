@@ -1,0 +1,272 @@
+{
+  "acting_agent": "Claude Code with Claude Opus 5.5 (claude-opus-5-5)",
+  "base": "origin/main 5100ddbdc345d4c01f6499213d4f0f4560e873bd",
+  "branch": "fix/a1-audit-medium-low",
+  "commits_before_this_record": [
+    "533f7cc",
+    "b431c43",
+    "ae0880c"
+  ],
+  "decisions": [
+    "planning/decisions/0021-cloud-run-readiness-and-integration-health.md",
+    "planning/decisions/0022-deadline-aware-answers-and-quotation-notice.md"
+  ],
+  "findings": {
+    "L1": {
+      "evidence": "README.md",
+      "resolution": "README diagrams and text state the single LangGraph answer node hosting the loop."
+    },
+    "L2": {
+      "evidence": "README.md, app/README.md",
+      "resolution": "README and app/README identify the server manifest in open_gateway."
+    },
+    "L3": {
+      "evidence": "npm ci and audit with 0 vulnerabilities; health tests",
+      "resolution": "tavily-mcp removed from package.json and the lock; neutral no-tool wording; /health milestone labels replaced by the integration contract."
+    },
+    "L4": {
+      "evidence": "planning/evidence/untracked-m5-events-review-20261001.json",
+      "resolution": "Two previously untracked failed events committed with a replay review."
+    },
+    "L5": {
+      "evidence": "semester-root README",
+      "resolution": "Already fixed in PR #12."
+    },
+    "M1": {
+      "evidence": "tests/test_mcp_gateway.py node guard test",
+      "resolution": "Node pin error names required and found versions and the official-release requirement; AGENTS.md and README require the exact official release in the image."
+    },
+    "M2": {
+      "evidence": "tests/test_settings_provider.py Cloud Run defaults test",
+      "resolution": "HOST defaults to 0.0.0.0 when K_SERVICE is set; explicit HOST wins."
+    },
+    "M3": {
+      "evidence": "real stdio EOF fault test now asserts 503 degraded; availability and retry unit tests; M5 native readiness with the new contract",
+      "resolution": "Three discovery attempts with fresh clients; per-integration availability; /health 503 degraded; liveness probe requirement documented."
+    },
+    "M4": {
+      "evidence": "documentation",
+      "resolution": "At least 1 GiB memory is a binding deployment requirement in AGENTS.md and README; container measurement remains M5C."
+    },
+    "M5": {
+      "evidence": "tests/test_settings_provider.py stdout telemetry test",
+      "resolution": "A1_LOG_DESTINATION file|stdout, stdout by default on Cloud Run, no files written."
+    },
+    "M6": {
+      "evidence": "tests/test_answer_contracts.py; live budget verifier chain case",
+      "resolution": "Unverifiable quotations return a labeled answer instead of HTTP 502; a note-then-search chain outside the four evaluation templates is verified live."
+    },
+    "PR12-1": {
+      "evidence": "provider deadline tests; live 40-second deadline case",
+      "resolution": "Streaming with a soft turn deadline returns labeled partial text instead of HTTP 504."
+    },
+    "PR12-10": {
+      "evidence": "app/agent.py",
+      "resolution": "Forecast coordinate lookup runs only for forecast calls."
+    },
+    "PR12-2": {
+      "evidence": "tests/test_tool_loop.py compaction test",
+      "resolution": "Earlier turns' tool transcripts are compacted from the checkpoint."
+    },
+    "PR12-4": {
+      "evidence": "ADR 0022",
+      "resolution": "With streaming, explicit output budgets are limited by the deadline, not the model timeout."
+    },
+    "PR12-5": {
+      "evidence": "tests/test_settings_provider.py reason-only test",
+      "resolution": "Truncation detection compares only incomplete_details.reason."
+    },
+    "PR12-7": {
+      "evidence": "tests/test_behavior.py multi-line test",
+      "resolution": "The grader extracts quotes across line breaks like the contract."
+    },
+    "PR12-9": {
+      "evidence": "app/settings.py",
+      "resolution": "optional_integer parses directly through a shared bounded parser."
+    }
+  },
+  "kind": "repair_verification",
+  "limitations": [
+    "No container image or Cloud Run deployment was built or tested; M1, M4, and the liveness probe remain requirements for M5C and M6.",
+    "Integration health detects failures passively from tool calls; it does not prove remote availability.",
+    "Small bounded runs do not establish general answer quality.",
+    "The owner's local .env still pins A1_MAX_OUTPUT_TOKENS and the 45/60-second timeouts until the owner edits it."
+  ],
+  "live_runs": [
+    {
+      "known_input_tokens": 65274,
+      "known_output_tokens": 4271,
+      "model_calls": 16,
+      "observation": "Five of six chats passed; the short-deadline essay prompt drew a 47-token reply, so the soft deadline was never reached. Preserved unchanged; the scenario switched to the proven long question.",
+      "report": {
+        "path": "planning/evidence/output-budget-online-audit-ml-20261001.json",
+        "sha256": "67670c4ca816dd8fdc3a55fdc9273882a6dca67a430fc041ccc519a2bd54c99f"
+      },
+      "status": "failed"
+    },
+    {
+      "known_input_tokens": 70766,
+      "known_output_tokens": 4505,
+      "model_calls": 18,
+      "observation": "Untruncated 17,281-character long answer; two-city weather with two geocodes and two forecasts; note-then-search chain; forced 64-token labeled truncation and continuation; a 13,230-character labeled partial answer at a 40-second soft deadline instead of HTTP 504.",
+      "report": {
+        "path": "planning/evidence/output-budget-online-audit-ml-followup-20261001.json",
+        "sha256": "880a838b54e15eb6f9f5ab72ba3a4bea2f5c9ea1ddf298c2344a0b2d21f396d8"
+      },
+      "status": "passed",
+      "unknown_usage_chats": 1
+    },
+    {
+      "known_input_tokens": 8505,
+      "known_output_tokens": 276,
+      "model_calls": 8,
+      "report": {
+        "path": "planning/evidence/m4-behavior-audit-ml-development-20261001.json",
+        "sha256": "1923cf3d726ef2ea2d481457743a2c28ee42136966e0912db23bea5fc29d43db"
+      },
+      "status": "passed",
+      "tool_calls": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1,
+        "weather_geocode_location": 1,
+        "weather_get_forecast": 1
+      }
+    },
+    {
+      "known_input_tokens": 7699,
+      "known_output_tokens": 275,
+      "model_calls": 8,
+      "report": {
+        "path": "planning/evidence/m4-behavior-audit-ml-regression-20261001.json",
+        "sha256": "208e3e1b8f97556df963bf32b3047c2fd6202223208058f9c25a8c2a099d143e"
+      },
+      "status": "passed",
+      "tool_calls": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1,
+        "weather_geocode_location": 1,
+        "weather_get_forecast": 1
+      }
+    },
+    {
+      "known_input_tokens": 8152,
+      "known_output_tokens": 289,
+      "model_calls": 8,
+      "observation": "Fresh independently authored cases; first execution; no tuning.",
+      "report": {
+        "path": "planning/evidence/m4-behavior-audit-ml-heldout-20261001.json",
+        "sha256": "ff29217d3af45c97cf87785775031485cae8877dbe4fd64388b4b6fbc74afe71"
+      },
+      "status": "passed",
+      "tool_calls": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1,
+        "weather_geocode_location": 1,
+        "weather_get_forecast": 1
+      }
+    },
+    {
+      "known_input_tokens": 13135,
+      "known_output_tokens": 439,
+      "model_calls": 14,
+      "observation": "22 of 22 native checks, including the new health readiness contract.",
+      "report": {
+        "path": "planning/evidence/m5-native-online-audit-ml-20261001.json",
+        "sha256": "cace4bc5d6f23a69918963f73f1659beea77ebade730d9972db49d3fbe9acfac"
+      },
+      "status": "passed",
+      "tool_calls": {
+        "filesystem_read_text_file": 1,
+        "tavily_search": 1,
+        "weather_geocode_location": 1,
+        "weather_get_forecast": 1
+      }
+    }
+  ],
+  "offline": {
+    "ignore_policy_tests": "passed",
+    "mypy_strict": {
+      "source_files": 19,
+      "status": "passed"
+    },
+    "pytest": {
+      "passed": 521,
+      "status": "passed",
+      "subtests_passed": 166
+    },
+    "reports": [
+      {
+        "path": "planning/evidence/m3-open-meteo-offline-audit-ml-20261001.json",
+        "sha256": "3756da0f9e4d818ddd93e01e272a46e889451d5ff0cc735d116b7ed8e812988a"
+      },
+      {
+        "path": "planning/evidence/m5-native-offline-audit-ml-20261001.json",
+        "sha256": "2adda69c279f2e4a59f4d19f8a451b96fdfd7460db8c47ae213b119bc8bf325e"
+      },
+      {
+        "path": "planning/evidence/output-budget-offline-audit-ml-20261001.json",
+        "sha256": "8c266d01ba68df98238bac057cccf925b28344f07dd2f77a29e39db8b4825970"
+      },
+      {
+        "path": "planning/evidence/m1-offline-audit-ml-20261001.json",
+        "sha256": "1b3b0d2d650044fb3c9081053923fb77fea92ce71af29b7dd63a77e764caba68"
+      },
+      {
+        "path": "planning/evidence/m4-behavior-audit-ml-development-offline-20261001.json",
+        "sha256": "d93b1bb805fb778343ea2736dba57cc3716bb7c7c46c3d44b6e048ed69836966"
+      },
+      {
+        "path": "planning/evidence/m4-behavior-audit-ml-regression-offline-20261001.json",
+        "sha256": "f4c4ed1ebac5235d8d31763de7238b6d32d620bd28e1564ea77a0dfec1af26f0"
+      },
+      {
+        "path": "planning/evidence/m4-behavior-audit-ml-heldout-offline-20261001.json",
+        "sha256": "216b1017eadffc724e84909d3503c2eefd8793389835c43f3232ce42b0fde3bd"
+      }
+    ],
+    "ruff_check": "passed",
+    "ruff_format_check": "passed",
+    "standalone_copy": "Fresh assignment-only copy with locked installs passed foundation, pytest, lint, format, strict typing, and offline M1, M3, M4 held-out, M5, and budget-verifier probes (ledger exit code 0).",
+    "workflow_check": "passed"
+  },
+  "prompt": "planning/prompts/2026-10-01T071451Z-fix-medium-and-low-audit-findings.md",
+  "schema_version": 1,
+  "scope": "Owner instruction to fix all medium and low audit findings (H3 and H4 deferred to the owner).",
+  "supporting_records": [
+    {
+      "path": "planning/evidence/m4-runtime-freeze-audit-ml-20261001.json",
+      "sha256": "bc3f318643592709383b68d89bb72dca627bb3d35cfda681b6151c74673be477"
+    },
+    {
+      "path": "planning/evidence/audit-ml-heldout-authoring-20261001.json",
+      "sha256": "82e9f09284565746f6363c8696c28cf6ae75f57ab9ed3e9aaaae3aa246440d60"
+    },
+    {
+      "path": "planning/evidence/readiness-decision-20261001.json",
+      "sha256": "36dca09f10c4f57a9d99ab46b8feab38d11483b0f6fd1f82c5bcb9dd193f97bb"
+    },
+    {
+      "path": "planning/evidence/answer-handling-decision-20261001.json",
+      "sha256": "51250049f1dbd99f71265cc20f541534e9b7f3304f1f5b0887a11784e0419280"
+    },
+    {
+      "path": "planning/evidence/untracked-m5-events-review-20261001.json",
+      "sha256": "0d8c7b87fc28670a6217ecd033de199806d1f65bda12a815a7c8f4f793c2e663"
+    }
+  ],
+  "timestamp_utc": "2026-10-01T07:41:19.874022+00:00",
+  "totals": {
+    "automatic_retries": 0,
+    "known_input_tokens": 173531,
+    "known_output_tokens": 10055,
+    "live_runs": 6,
+    "model_calls": 72,
+    "tool_calls": {
+      "filesystem_read_text_file": 6,
+      "tavily_search": 16,
+      "weather_geocode_location": 8,
+      "weather_get_forecast": 8
+    },
+    "unknown_usage_chats": 1
+  }
+}
