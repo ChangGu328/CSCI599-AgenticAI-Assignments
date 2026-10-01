@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-01T013953Z-fix-heldout-remove-output-and-tool-budgets.md",
+      "sha256": "e83531b930ccf5543c5da0a21b7970868ea97e0a4dac896ac2984d38e3956809"
+    }
+  ],
+  "git_commit": "e2ad39cb58b56a00a2076f25487bb91e285161a1",
+  "id": "01790818806703020000-04cc27f380f4",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "The owner asked to fix the failed held-out search case, remove the production output limit and tool budget, then run and record a complete test.",
+  "timestamp_utc": "2026-10-01T01:40:06.703084+00:00"
+}

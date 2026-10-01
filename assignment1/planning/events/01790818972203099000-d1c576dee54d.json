@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/heldout-search-diagnostic-20261001.json",
+      "sha256": "26b024bb889448b47e475896d2b8807294d8cc824616be5d1206da8254ffc703"
+    },
+    {
+      "path": "planning/evidence/m4-behavior-output-budget-heldout-20260930.json",
+      "sha256": "0bd47fc909b303dc4818c04c77c659c3e1527fa4bbf051fa1348dbca0c9ca813"
+    }
+  ],
+  "git_commit": "e2ad39cb58b56a00a2076f25487bb91e285161a1",
+  "id": "01790818972203099000-d1c576dee54d",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Diagnostic replay of the failed held-out search case: HTTP 502 answer_constraint_failed because the draft and correction quoted the source sentence without the Markdown inline-code backticks present in the search snippet.",
+  "timestamp_utc": "2026-10-01T01:42:52.203111+00:00"
+}

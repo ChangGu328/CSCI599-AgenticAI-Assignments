@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/quotation-markup-decision-20261001.json",
+      "sha256": "4661820f6518dc0b7bf216b14ab06e8b3ea6a9380421909d2c87bd18b31b8109"
+    },
+    {
+      "path": "planning/evidence/heldout-search-diagnostic-20261001.json",
+      "sha256": "26b024bb889448b47e475896d2b8807294d8cc824616be5d1206da8254ffc703"
+    }
+  ],
+  "git_commit": "e2ad39cb58b56a00a2076f25487bb91e285161a1",
+  "id": "01790819009379033000-d17f7255c05d",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0019: compare search quotations without Markdown backtick and asterisk delimiters in both the production contract and the M4 grader; words must still match verbatim.",
+  "timestamp_utc": "2026-10-01T01:43:29.379046+00:00"
+}
