@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-01T074820Z-push-pr-and-merge-audit-repairs.md",
+      "sha256": "4833d53e30253e771cc5047e4587449cf0c87b86bd0be213b9d18f3f662ca062"
+    }
+  ],
+  "git_commit": "df8fe519332ccdbe6b4c171df907453a7b9c6327",
+  "id": "01790840915100747000-acdffc14a013",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "The owner authorized pushing fix/a1-audit-medium-low, opening a PR, and merging it after CI passes.",
+  "timestamp_utc": "2026-10-01T07:48:35.100768+00:00"
+}
