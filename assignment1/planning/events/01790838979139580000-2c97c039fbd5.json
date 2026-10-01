@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/untracked-m5-events-review-20261001.json",
+      "sha256": "0d8c7b87fc28670a6217ecd033de199806d1f65bda12a815a7c8f4f793c2e663"
+    }
+  ],
+  "git_commit": "5100ddbdc345d4c01f6499213d4f0f4560e873bd",
+  "id": "01790838979139580000-2c97c039fbd5",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Audit L4: preserve two previously untracked events of a failed m5-fault-security run at 3e79398; replay at that revision passed, and the original cause cannot be established.",
+  "timestamp_utc": "2026-10-01T07:16:19.139594+00:00"
+}

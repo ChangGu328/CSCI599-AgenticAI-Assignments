@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-01T071451Z-fix-medium-and-low-audit-findings.md",
+      "sha256": "56010cc0ced8f0c5dec767cec4f2792a75e4df8d5e7f8c2758e1da73d497b3b1"
+    }
+  ],
+  "git_commit": "5100ddbdc345d4c01f6499213d4f0f4560e873bd",
+  "id": "01790838905560011000-47a1fcd20c54",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "The owner deferred H3 and H4 and asked to fix every medium and low audit finding (M1-M6, L1-L5) and the PR 12 review items.",
+  "timestamp_utc": "2026-10-01T07:15:05.560036+00:00"
+}

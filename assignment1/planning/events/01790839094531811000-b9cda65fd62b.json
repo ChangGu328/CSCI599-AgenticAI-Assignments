@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/answer-handling-decision-20261001.json",
+      "sha256": "51250049f1dbd99f71265cc20f541534e9b7f3304f1f5b0887a11784e0419280"
+    }
+  ],
+  "git_commit": "5100ddbdc345d4c01f6499213d4f0f4560e873bd",
+  "id": "01790839094531811000-b9cda65fd62b",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0022: streamed answers with a soft turn deadline and labeled partial text, compaction of earlier-turn tool transcripts, an unverified-quotation notice instead of HTTP 502, reason-only truncation detection, and grader quote extraction across line breaks.",
+  "timestamp_utc": "2026-10-01T07:18:14.531822+00:00"
+}

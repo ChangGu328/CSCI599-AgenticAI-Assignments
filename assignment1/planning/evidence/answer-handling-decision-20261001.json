@@ -1,0 +1,19 @@
+{
+  "adr": "planning/decisions/0022-deadline-aware-answers-and-quotation-notice.md",
+  "authority": "Agent implementation choices within the owner instruction to fix all medium and low findings.",
+  "branch": "fix/a1-audit-medium-low",
+  "constraint": "ADR 0020 stands: no output-token or call-count limit is reintroduced.",
+  "decision": "Stream model responses with chunk-inactivity timeouts and a soft answer deadline (turn deadline minus min(5 s, 10 percent)); return text-only partial output at the soft deadline with the truncation notice and reason turn_deadline, never executing a partial tool call (HTTP 504 instead). Remove earlier turns' tool-call and tool-result messages from the checkpoint with RemoveMessage on each successful turn. Replace the answer_constraint_failed 502 with an HTTP 200 answer carrying a fixed unverified-quotation notice after the single correction, using the draft when the correction requests a tool, and record quotation_unverified. Compare only incomplete_details.reason. Let the M4 grader extract quotes across line breaks like the contract.",
+  "findings": [
+    "M6",
+    "PR12 review 1",
+    "PR12 review 2",
+    "PR12 review 4",
+    "PR12 review 5",
+    "PR12 review 7"
+  ],
+  "prompt": "planning/prompts/2026-10-01T071451Z-fix-medium-and-low-audit-findings.md",
+  "schema_version": 1,
+  "status": "accepted",
+  "timestamp_utc": "2026-10-01T07:18:14.442346+00:00"
+}
