@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pr13-checkpoint-20261001.json",
+      "sha256": "22ee9722ec8509e96ae0dbc7444052b5fa12b4594fd4cf76510c1f1569161d45"
+    }
+  ],
+  "git_commit": "0fa3efb4c86133dfc867ff67fea8bccd0c087130",
+  "id": "01790840959555877000-8f75ac41381e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Record the PR 13 delivery checkpoint for the audit repairs.",
+  "timestamp_utc": "2026-10-01T07:49:19.555888+00:00"
+}
