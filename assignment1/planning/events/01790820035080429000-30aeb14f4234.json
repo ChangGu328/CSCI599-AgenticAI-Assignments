@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/unbounded-verification-20261001.json",
+      "sha256": "a1e56a3310403713ef7a6837e41091b0be5c3fb618060951103816c896cf3f67"
+    }
+  ],
+  "git_commit": "2bf46ecd1da0f1e5e664c829d26d647e076ed898",
+  "id": "01790820035080429000-30aeb14f4234",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Complete verification of ADR 0019/0020: offline suite, static checks, offline verifiers, standalone copy, live budget verifier, M4 development, regression, fresh held-out 4/4, and M5 native 22/22 all passed.",
+  "timestamp_utc": "2026-10-01T02:00:35.080442+00:00"
+}

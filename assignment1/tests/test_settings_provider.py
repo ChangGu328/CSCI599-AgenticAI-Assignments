@@ -9,6 +9,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from openai import APIConnectionError, APITimeoutError, AuthenticationError, RateLimitError
 from pydantic import SecretStr
 
+from app.agent import OUTPUT_TRUNCATED
 from app.errors import ServiceError
 from app.provider import ENDPOINT, OpenAIChatModel
 from app.settings import ConfigurationError, Settings, load_settings
@@ -138,6 +139,141 @@ async def test_incomplete_provider_response_is_not_success(metadata: dict[str, o
             with pytest.raises(ServiceError) as error:
                 await provider.complete([HumanMessage(content="test")])
             assert error.value.code == "incomplete_model_response"
+        finally:
+            await provider.aclose()
+
+
+@pytest.mark.parametrize(
+    "configured,tokens,characters",
+    [
+        (None, None, None),
+        ("", None, None),
+        ("64", 64, 12000),
+        ("512", 512, 12000),
+        ("2048", 2048, 16384),
+        ("32768", 32768, 262144),
+    ],
+)
+def test_output_budget_default_range_and_answer_limit(
+    tmp_path: Path, configured: str | None, tokens: int | None, characters: int | None
+) -> None:
+    environment = {"OPENAI_API_KEY": "synthetic"}
+    if configured is not None:
+        environment["A1_MAX_OUTPUT_TOKENS"] = configured
+    loaded = load_settings(tmp_path, environment)
+    assert loaded.max_output_tokens == tokens
+    assert loaded.max_response_chars == characters
+
+
+@pytest.mark.parametrize("configured", ["63", "32769", "unlimited"])
+def test_output_budget_outside_range_is_rejected(tmp_path: Path, configured: str) -> None:
+    with pytest.raises(ConfigurationError):
+        load_settings(tmp_path, {"OPENAI_API_KEY": "synthetic", "A1_MAX_OUTPUT_TOKENS": configured})
+
+
+def test_production_defaults_have_no_call_budget_and_longer_deadlines(tmp_path: Path) -> None:
+    (tmp_path / ".env").write_text(
+        "OPENAI_API_KEY=synthetic\nA1_MAX_OUTPUT_TOKENS=512\nA1_MAX_TOOL_CALLS=3\n"
+    )
+    pinned = load_settings(tmp_path, {})
+    assert (pinned.max_output_tokens, pinned.max_tool_calls) == (512, 3)
+    cleared = load_settings(tmp_path, {"A1_MAX_OUTPUT_TOKENS": "", "A1_MAX_TOOL_CALLS": ""})
+    assert cleared.max_output_tokens is None and cleared.max_tool_calls is None
+    defaults = load_settings(tmp_path / "absent", {"OPENAI_API_KEY": "synthetic"})
+    assert defaults.max_tool_calls is None and defaults.max_model_calls is None
+    assert (defaults.model_timeout_seconds, defaults.request_timeout_seconds) == (120, 180)
+
+
+@pytest.mark.parametrize(
+    "overrides,valid",
+    [
+        ({"A1_MAX_TOOL_CALLS": "8"}, True),
+        ({"A1_MAX_MODEL_CALLS": "2"}, True),
+        ({"A1_MAX_TOOL_CALLS": "3", "A1_MAX_MODEL_CALLS": "4"}, True),
+        ({"A1_MAX_TOOL_CALLS": "3", "A1_MAX_MODEL_CALLS": "3"}, False),
+        ({"A1_MAX_TOOL_CALLS": "0"}, False),
+        ({"A1_MAX_MODEL_CALLS": "66"}, False),
+        ({"A1_MODEL_TIMEOUT_SECONDS": "301"}, False),
+        ({"A1_REQUEST_TIMEOUT_SECONDS": "601"}, False),
+        ({"A1_MODEL_TIMEOUT_SECONDS": "300", "A1_REQUEST_TIMEOUT_SECONDS": "200"}, False),
+    ],
+)
+def test_explicit_call_budgets_and_deadlines_stay_validated(
+    tmp_path: Path, overrides: dict[str, str], valid: bool
+) -> None:
+    environment = {"OPENAI_API_KEY": "synthetic", **overrides}
+    if valid:
+        load_settings(tmp_path, environment)
+    else:
+        with pytest.raises(ConfigurationError):
+            load_settings(tmp_path, environment)
+
+
+BUDGET_STOP = {"status": "incomplete", "incomplete_details": {"reason": "max_output_tokens"}}
+
+
+@pytest.mark.asyncio
+async def test_budget_truncated_text_is_marked_for_labeling() -> None:
+    reply = AIMessage(
+        content=[{"type": "text", "text": "A long partial"}], response_metadata=BUDGET_STOP
+    )
+    fake = AsyncMock()
+    fake.ainvoke.return_value = reply
+    with patch("app.provider.ChatOpenAI", return_value=fake):
+        provider = await OpenAIChatModel.create(Settings(openai_key=SecretStr("synthetic")))
+        try:
+            marked = await provider.complete([HumanMessage(content="test")])
+        finally:
+            await provider.aclose()
+    assert marked.response_metadata[OUTPUT_TRUNCATED] is True
+    assert marked.response_metadata["incomplete_details"] == {"reason": "max_output_tokens"}
+    assert marked.content == reply.content
+    assert OUTPUT_TRUNCATED not in reply.response_metadata
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "reply",
+    [
+        AIMessage(
+            content="Partial",
+            tool_calls=[{"name": "tavily_search", "args": {"query": "x"}, "id": "call_1"}],
+            response_metadata=BUDGET_STOP,
+        ),
+        AIMessage(
+            content="Partial",
+            invalid_tool_calls=[
+                {
+                    "type": "invalid_tool_call",
+                    "name": "tavily_search",
+                    "args": '{"query": "x',
+                    "id": "call_1",
+                    "error": "Unterminated string",
+                }
+            ],
+            response_metadata=BUDGET_STOP,
+        ),
+        AIMessage(content="  ", response_metadata=BUDGET_STOP),
+        AIMessage(
+            content="Partial",
+            response_metadata={
+                "status": "incomplete",
+                "incomplete_details": {"reason": "content_filter"},
+            },
+        ),
+    ],
+    ids=["tool-call", "cut-off-tool-call", "empty-text", "content-filter"],
+)
+async def test_other_incomplete_responses_remain_failures(reply: AIMessage) -> None:
+    fake = AsyncMock()
+    fake.ainvoke.return_value = reply
+    with patch("app.provider.ChatOpenAI", return_value=fake):
+        provider = await OpenAIChatModel.create(Settings(openai_key=SecretStr("synthetic")))
+        try:
+            with pytest.raises(ServiceError) as error:
+                await provider.complete([HumanMessage(content="test")])
+            assert error.value.code == "incomplete_model_response"
+            assert error.value.status_code == 502
         finally:
             await provider.aclose()
 

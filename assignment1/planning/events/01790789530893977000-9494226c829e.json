@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/output-budget-decision-20260930.json",
+      "sha256": "1ad4019879d280053ec092435d689dd347cddef521b1650807943f8b5f883921"
+    },
+    {
+      "path": "planning/prompts/2026-09-30T172930Z-cross-audit-and-output-budget-repair.md",
+      "sha256": "4c4377d0563b784206f478f150e05b037329866b60a557910079987aca1c37fe"
+    }
+  ],
+  "git_commit": "b7384a658dae1943702ace5b8528e3b8721d0384",
+  "id": "01790789530893977000-9494226c829e",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0018: raise the production output budget to 2048 tokens, derive the answer character limit, and return budget-truncated text answers as labeled HTTP 200 responses; other incomplete responses stay HTTP 502.",
+  "timestamp_utc": "2026-09-30T17:32:10.893994+00:00"
+}

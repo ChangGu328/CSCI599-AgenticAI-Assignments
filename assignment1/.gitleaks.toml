@@ -88,3 +88,21 @@ condition = "AND"
 regexTarget = "match"
 regexes = ['''^api\.py": "344ab3d2cff94ac7e860bba82877576f379f42af1ac4be4d991fa52b07f931da"$''']
 paths = ['''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/(?:m4-behavior-weather-context-development-20260930|m4-behavior-weather-context-development-followup-20260930|m4-behavior-weather-context-development-final-20260930|m4-behavior-weather-context-regression-20260930|weather-context-search-structural-diagnostic-20260930|weather-context-search-structural-diagnostic-followup-20260930|m4-behavior-answer-repair-development-20260930|m4-behavior-answer-repair-regression-20260930|m4-behavior-answer-repair-heldout-20260930|m4-runtime-freeze-answer-repair-20260930|m4-behavior-regression-ci-20260930)\.json$''']
+
+# ADR 0018-0020 repairs and PR 12; see planning/evidence/pr12-scanner-review-20261001.json.
+# Exact field, exact unchanged public API digest, and explicitly named new reports.
+[[rules.allowlists]]
+description = "Exact public API checksum in named ADR 0018-0020 and PR 12 reports."
+condition = "AND"
+regexTarget = "match"
+regexes = ['''^api\.py": "344ab3d2cff94ac7e860bba82877576f379f42af1ac4be4d991fa52b07f931da"$''']
+paths = ['''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/(?:m3-open-meteo-offline-(?:output-budget-20260930|unbounded-20261001)|m4-behavior-output-budget-(?:development|development-offline|heldout|heldout-offline|regression-offline)-20260930|m4-behavior-unbounded-(?:development|development-offline|heldout|heldout-offline|regression|regression-offline)-20261001|m4-behavior-pr12-heldout-offline-20261001|m4-runtime-freeze-(?:output-budget-20260930|unbounded-20261001)|m5-native-(?:offline-output-budget-20260930|offline-unbounded-20261001|online-unbounded-20261001)|output-budget-(?:offline-20260930|online-20260930|offline-unbounded-20261001|online-unbounded-20261001|pr12-offline-20261001))\.json$''']
+
+# The revised public HTTP test file digest (tests/test_api.py since 0a9948f) in
+# workflow command events only; evidence reports do not carry test digests.
+[[rules.allowlists]]
+description = "Exact public checksum of the revised HTTP test file in workflow events."
+condition = "AND"
+regexTarget = "match"
+regexes = ['''^test_api\.py": "0ec6565e7e597e48d5c8813c54c09488383370c3003222876888ed130e8f11fd"$''']
+paths = ['''(^|/)(assignment1/)?(planning/events|\.artifacts/ci-evidence/events|events)/[0-9]{20}-[0-9a-f]{12}\.json$''']

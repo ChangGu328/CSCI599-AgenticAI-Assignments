@@ -74,12 +74,12 @@ for shared HTTP behavior.
 | `A1_MCP_MODE` | `all` | Filesystem and Open-Meteo stdio plus Tavily; Tavily key required |
 | `A1_MCP_MODE=local` | Explicit override | Filesystem and Open-Meteo only; weather calls still use the public internet |
 | `A1_MCP_MODE=off` | Explicit override | Historical M2 no-tool mode; no Node or Tavily requirement |
-| `A1_MAX_TOOL_CALLS` | 3 | 1-6 total calls per turn |
-| `A1_MAX_MODEL_CALLS` | 4 | 2-7; at least tool limit plus one |
-| Tavily calls | No separate count cap | Repeated calls share the total tool/model budgets; basic search, 1-3 results per call |
+| `A1_MAX_TOOL_CALLS` | Unset (no limit) | Optional 1-64 total calls per turn (ADR 0020) |
+| `A1_MAX_MODEL_CALLS` | Unset (no limit) | Optional 2-65; at least tool limit plus one when both are set |
+| Tavily calls | No count cap | Basic search, 1-3 results per call; bounded by the turn deadline |
 | Tool execution | 20 seconds | Also bounded by the whole-turn deadline |
-| `A1_REQUEST_TIMEOUT_SECONDS` | 60 | Covers session wait and model/tool loop; accepted up to 90 |
-| `A1_MAX_OUTPUT_TOKENS` | 512 | Per model request; no SDK retries |
+| `A1_REQUEST_TIMEOUT_SECONDS` | 180 | Covers session wait and model/tool loop; accepted up to 600 |
+| `A1_MAX_OUTPUT_TOKENS` | Unset (no limit) | Optional 64-32768 per model request; no SDK retries |
 
 `local` and `off` are development modes and do not establish three-server
 acceptance. Ordinary tests use injected model doubles and real local MCP discovery;

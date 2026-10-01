@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-behavior-unbounded-heldout-20261001.json",
+      "sha256": "582471a5eb1190e6672333b8f2383bc873636ca15e6d9e7930b405760b82d629"
+    },
+    {
+      "path": "planning/evidence/unbounded-heldout-authoring-20261001.json",
+      "sha256": "e0f63d0e972529a61d51f5b082eea0fe0502a004ab4a3b2818d521214dd72cc8"
+    }
+  ],
+  "git_commit": "2bf46ecd1da0f1e5e664c829d26d647e076ed898",
+  "id": "01790819934425783000-31d34f6e8255",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "First execution of the fresh held-out suite against the ADR 0019/0020 freeze passed 4/4 with no tuning.",
+  "timestamp_utc": "2026-10-01T01:58:54.425796+00:00"
+}

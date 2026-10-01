@@ -1,6 +1,7 @@
 # ADR 0015: Tavily Uses the Shared Tool Budget
 
-- Status: accepted owner-directed local correction after M5.
+- Status: accepted owner-directed local correction after M5. The shared production
+  call budgets were later removed by [ADR 0020](0020-remove-output-and-call-budgets.md).
 - Captured UTC: 2026-09-30T06:54:20.792108+00:00.
 - Owner prompt: [remove the Tavily cap](../prompts/2026-09-30T065420Z-remove-tavily-search-cap.md).
 - Branch: `fix/a1-tavily-search-policy`.

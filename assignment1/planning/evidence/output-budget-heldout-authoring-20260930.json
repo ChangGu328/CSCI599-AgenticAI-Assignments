@@ -1,0 +1,54 @@
+{
+  "archived_previous_suite": {
+    "path": "evaluation/history/m4-heldout-answer-repair-20260930.json",
+    "sha256": "c03ff5407b54de616227b919ecf6c3445425add2209d69d2415c049fc9061368"
+  },
+  "author_agent": "Claude Code general-purpose subagent aaff73b1986390093",
+  "author_reported_risks": [
+    "The react.dev useState reference is expected, not verified, to contain a definitional sentence with the topic and answer terms.",
+    "Search may return legacy or third-party React pages, which would fail the official-domain criterion.",
+    "The geocoder is assumed, not verified, to return Montevideo with country code UY."
+  ],
+  "author_role": "Independent held-out case author",
+  "candidate_path": "evaluation/heldout.json",
+  "candidate_sha256": "67f92109853905f5640ace1539be3417f5dc7be16375884487581e1d42482fc6",
+  "independence": {
+    "candidate_answers_pretested": false,
+    "evaluator_modified": false,
+    "historical_runtime_results_inspected": false,
+    "production_runtime_code_inspected": false,
+    "providers_or_network_called": false,
+    "repository_files_written": false,
+    "runtime_modified_or_tuned": false
+  },
+  "independence_basis": "Self-reported by the author agent under read-only instructions that listed permitted files; the primary agent wrote the returned candidate unchanged apart from JSON formatting.",
+  "novel_choices": {
+    "filesystem": "A sentence from http-validation.md about application-specific limits that no earlier suite has used as its expected quote.",
+    "no_tool": "A new search-engine-flavored division-then-addition word problem (84 / 7 + 5) whose unique integer answer, 17, no earlier suite has used.",
+    "search": "The React useState Hook reference on the official domain react.dev, which no earlier suite has used.",
+    "weather": "Montevideo, Uruguay (UY), which no earlier suite has used; earlier cities are Lisbon, Tokyo, Auckland, Oslo and Helsinki."
+  },
+  "result_claim": "Candidate cases authored after the referenced freeze; live acceptance remains untested at capture time.",
+  "runtime_freeze": "planning/evidence/m4-runtime-freeze-output-budget-20260930.json",
+  "runtime_freeze_sha256": "fc2cdc911bf6a9caf35bd5c14d3a5c0e076c81d502e27ba8463ccad291f9bba7",
+  "schema_version": 1,
+  "source_files_inspected": [
+    "AGENTS.md",
+    "evaluation/README.md",
+    "scripts/behavior.py",
+    "data/README.md",
+    "data/notes/http-validation.md",
+    "data/notes/mcp-tool-contracts.md",
+    "data/notes/session-memory.md",
+    "evaluation/development.json",
+    "evaluation/regression.json",
+    "evaluation/heldout.json",
+    "evaluation/history/m4-heldout-20260930.json",
+    "evaluation/history/m4-heldout-answer-repair-20260930.json",
+    "evaluation/history/m4-heldout-m5-20260930.json",
+    "evaluation/history/m4-heldout-tavily-20260930.json",
+    "planning/evidence/m4-runtime-freeze-output-budget-20260930.json"
+  ],
+  "timestamp_utc": "2026-09-30T17:45:10.417547+00:00",
+  "validation_scope": "Author: ASCII, forbidden tool-name terms, verbatim note quote, novelty against earlier suites, and arithmetic, all static. Primary agent: verbatim note-quote membership and the offline evaluator contract check before any live execution."
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/output-budget-verification-20260930.json",
+      "sha256": "bff10a70ab8c8327d81729055778e11037d9a0bd906c1744f2b615544c78af26"
+    }
+  ],
+  "git_commit": "0a9948fe92519bd6713935914d9f7eec63300b4e",
+  "id": "01790790495932994000-6fd8f14fa8ec",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Consolidate ADR 0018 verification: offline, standalone, targeted live, and development checks passed; the first fresh held-out execution failed on search and remains an open acceptance gate.",
+  "timestamp_utc": "2026-09-30T17:48:15.933010+00:00"
+}

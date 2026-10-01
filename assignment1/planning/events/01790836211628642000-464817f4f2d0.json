@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pr12-scanner-review-20261001.json",
+      "sha256": "c6aa3c51e329e860fd92968a2b0d087b739334f2db2bd4a0306de22a234d721b"
+    }
+  ],
+  "git_commit": "3d30c8aec1defbc0e646d46662f935d212d489c5",
+  "id": "01790836211628642000-464817f4f2d0",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Allowlist two exact public file digests flagged by the CI history scan (tests/test_api.py in workflow events; unchanged app/api.py in 24 named new reports) with exact field, digest, and path scope; six emulated scope controls passed.",
+  "timestamp_utc": "2026-10-01T06:30:11.628654+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/output-budget-timestamp-correction-20260930.json",
+      "sha256": "a02fcae74e5fca11828ec18d0824bfbf20f1ce43ed1c1ed928cecefca8f747d1"
+    },
+    {
+      "path": "planning/evidence/output-budget-decision-20260930.json",
+      "sha256": "1ad4019879d280053ec092435d689dd347cddef521b1650807943f8b5f883921"
+    },
+    {
+      "path": "planning/evidence/output-budget-decision-revision-20260930.json",
+      "sha256": "581aab1d70649290f1e31cf82fcedf3a5bd03bc817d63a966cfba072f82eaaa1"
+    }
+  ],
+  "git_commit": "0a9948fe92519bd6713935914d9f7eec63300b4e",
+  "id": "01790790114936827000-7fb89701c395",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Correct two agent-estimated decision snapshot timestamps without rewriting hashed evidence; the ledger decision event times are authoritative.",
+  "timestamp_utc": "2026-09-30T17:41:54.936857+00:00"
+}

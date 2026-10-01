@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/output-budget-heldout-authoring-20260930.json",
+      "sha256": "6a991c5ffdb7fc4395329be3d92df26b1e2ff0df06c0eee1af29d1048e06700c"
+    },
+    {
+      "path": "planning/evidence/m4-runtime-freeze-output-budget-20260930.json",
+      "sha256": "fc2cdc911bf6a9caf35bd5c14d3a5c0e076c81d502e27ba8463ccad291f9bba7"
+    }
+  ],
+  "git_commit": "0a9948fe92519bd6713935914d9f7eec63300b4e",
+  "id": "01790790325158609000-35bf03494ac4",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Archive the exposed answer-repair held-out suite byte-for-byte and adopt four fresh held-out cases authored by an independent agent after the ADR 0018 freeze.",
+  "timestamp_utc": "2026-09-30T17:45:25.158625+00:00"
+}

@@ -36,6 +36,22 @@ def source_message(
 @pytest.mark.parametrize(
     "answer,expected",
     [
+        ('"Amber birch cedar dune"', True),
+        ('"Amber birch `cedar` dune"', True),
+        ('"amber birch cedar dune"', False),
+        ('"Amber birch cedar_dune"', False),
+    ],
+)
+def test_markdown_delimiters_in_source_are_not_quoted_words(answer: str, expected: bool) -> None:
+    source = "`Amber` birch **cedar** dune elm fern grove heath."
+    contract = quotation_contract(QUERY, [source_message(source)])
+    assert contract is not None
+    assert contract.accepts(answer) is expected
+
+
+@pytest.mark.parametrize(
+    "answer,expected",
+    [
         (VALID, True),
         ('"Amber birch cedar dune"', True),
         ('"Amber birch cedar dune elm fern"', True),

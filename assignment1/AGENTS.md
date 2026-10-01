@@ -211,7 +211,7 @@ a command argument or summary.
   (`uv sync --locked --dev`) and the pinned Node/npm runtime (`npm ci --ignore-scripts`).
   Run `uv run --frozen pytest -q`, `uv run --frozen ruff check .`,
   `uv run --frozen ruff format --check .`, and `uv run --frozen mypy`.
-  Strict typing covers `app`, `main.py`, and the M1-M5 evaluation/verification utilities; the
+  Strict typing covers `app`, `main.py`, and the evaluation/verification utilities; the
   older foundation workflow and its tests are not claimed as fully typed. Online probes require
   explicit invocation and use bounded calls; never put provider keys into CI.
 - Keep HTTP validation, graph orchestration, MCP access, settings, and telemetry
@@ -277,16 +277,20 @@ a command argument or summary.
   link, opened without following symlinks and with private descriptor permissions.
   Reject FIFOs and aliases before writing or changing permissions. Do not claim
   an OS sandbox or safety against a malicious process running as the same user.
-- Bound input size, tool output size, total tool-call count, retries, and request time.
-- Tavily has no separate per-turn search-count cap (ADR 0015). Repeated searches
-  consume the shared tool/model budget. Do not reintroduce a special one-search
-  guard or describe evaluation-only call budgets as production restrictions.
-  See `docs/runtime-limits.md` for the remaining runtime boundaries.
+- Bound input size, tool output size, retries, and request time. At the owner's
+  direction (ADR 0020), production sets no output-token, answer-length, tool-call,
+  model-call, or per-turn weather count budget; the turn deadline bounds each turn.
+  Do not reintroduce production call budgets or describe evaluation-only call
+  budgets as production restrictions. See `docs/runtime-limits.md`.
 - Do not record private model reasoning. Record observable inputs, selected tool
   names, sanitized arguments, results, errors, timings, and test conclusions.
 - Keep the repository private unless the owner explicitly changes that decision.
 - Cloud deployment must read `PORT`, listen on `0.0.0.0`, use a multi-stage slim
-  image with a non-root runtime, and use a cloud-accessible model.
+  image with a non-root runtime, and use a cloud-accessible model. Its request
+  timeout must cover the turn deadline (180 seconds by default, ADR 0020).
+- Quotation checks in the production contract and the M4 grader ignore only Markdown
+  backtick and asterisk delimiters (ADR 0019); words, case, and punctuation must
+  match exactly. Keep the two implementations separate.
 - Instance-lifetime memory is sufficient; do not claim durable memory or strong
   identity authentication from a user-supplied session identifier.
 

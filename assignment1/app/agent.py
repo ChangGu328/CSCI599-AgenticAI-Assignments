@@ -58,8 +58,8 @@ TOOL_SYSTEM_INSTRUCTION = (
     "copy its text exactly rather than paraphrasing inside quotation marks. "
     "Honor any requested quotation length and subject constraints: count its words and select "
     "a contiguous passage from the returned source before writing the final answer. "
-    "Never invent a source or unavailable information. Tool/model call limits and the request "
-    "deadline are strict; keep the plan short and synthesize once enough information is available."
+    "Never invent a source or unavailable information. The request deadline is strict; keep "
+    "the plan short and synthesize once enough information is available."
 )
 
 
@@ -70,8 +70,19 @@ class ToolExecutor(Protocol):
     async def invoke(self, name: str, arguments: dict[str, Any]) -> ToolOutcome: ...
 
 
+OUTPUT_TRUNCATED = "output_truncated"
+TRUNCATION_NOTICE = (
+    "[Answer shortened: it reached the configured output limit. "
+    "Ask me to continue or ask a narrower question.]"
+)
+
+
 class ChatModel(Protocol):
-    """Small provider boundary; implementations return a native assistant message."""
+    """Small provider boundary; implementations return a native assistant message.
+
+    A text-only answer stopped by the output budget may set
+    ``response_metadata[OUTPUT_TRUNCATED] = True``; the agent labels it for the user.
+    """
 
     async def complete(self, messages: list[BaseMessage]) -> AIMessage: ...
 
@@ -137,7 +148,7 @@ def _coordinate_pair(arguments: dict[str, Any]) -> tuple[float, float] | None:
     return coordinates[0], coordinates[1]
 
 
-def _answer(message: AIMessage, max_chars: int) -> AIMessage:
+def _answer(message: AIMessage, max_chars: int | None) -> AIMessage:
     """Keep only supported text and usage; discard provider response metadata."""
     if (
         message.tool_calls
@@ -166,7 +177,9 @@ def _answer(message: AIMessage, max_chars: int) -> AIMessage:
     text = text.strip()
     if not text:
         raise ServiceError("invalid_model_response", 502, "The model returned an empty answer.")
-    if len(text) > max_chars:
+    if message.response_metadata.get(OUTPUT_TRUNCATED) is True:
+        text = f"{text}\n\n{TRUNCATION_NOTICE}"
+    if max_chars is not None and len(text) > max_chars:
         raise ServiceError(
             "response_too_large", 502, "The model answer exceeded the response limit."
         )
@@ -176,9 +189,11 @@ def _answer(message: AIMessage, max_chars: int) -> AIMessage:
 class ConversationAgent:
     """One process-lifetime graph with finite, non-evicting native session memory.
 
-    Call from one asyncio event loop. The in-flight limit includes callers waiting
-    for a session lock. A session has at most twice max_turns invocation attempts,
-    bounding native checkpoint growth even when the provider repeatedly fails.
+    Call from one asyncio event loop. Output, tool-call, and model-call budgets are
+    optional (ADR 0020); without them the request deadline bounds each turn. The
+    in-flight limit includes callers waiting for a session lock. A session has at
+    most twice max_turns invocation attempts, bounding native checkpoint growth
+    even when the provider repeatedly fails.
     Full sessions are rejected, never silently reset or trimmed. Restarting the
     process clears memory. Session IDs are routing keys, not authentication.
     """
@@ -188,22 +203,17 @@ class ConversationAgent:
         model: ChatModel,
         *,
         gateway: ToolExecutor | None = None,
-        max_tool_calls: int = 3,
-        max_model_calls: int = 4,
+        max_tool_calls: int | None = None,
+        max_model_calls: int | None = None,
         max_sessions: int = 128,
         max_turns: int = 32,
         max_concurrent_requests: int = 8,
-        request_timeout_seconds: float = 60.0,
-        max_response_chars: int = 12000,
+        request_timeout_seconds: float = 180.0,
+        max_response_chars: int | None = None,
     ) -> None:
-        for value in (
-            max_sessions,
-            max_turns,
-            max_concurrent_requests,
-            max_response_chars,
-            max_tool_calls,
-            max_model_calls,
-        ):
+        required = (max_sessions, max_turns, max_concurrent_requests)
+        optional = (max_response_chars, max_tool_calls, max_model_calls)
+        for value in (*required, *(limit for limit in optional if limit is not None)):
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
                 raise ValueError("Conversation capacity limits must be positive integers.")
         if (
@@ -212,7 +222,11 @@ class ConversationAgent:
             or request_timeout_seconds <= 0
         ):
             raise ValueError("The request timeout must be finite and positive.")
-        if max_model_calls < max_tool_calls + 1:
+        if (
+            max_tool_calls is not None
+            and max_model_calls is not None
+            and max_model_calls < max_tool_calls + 1
+        ):
             raise ValueError("The model call limit must cover tools and final synthesis.")
         self._model = model
         self._gateway = gateway
@@ -245,12 +259,10 @@ class ConversationAgent:
         repair_context: list[BaseMessage] = []
         metrics = _ACTIVE_METRICS.get()
         used_ids: set[str] = set()
-        weather_geocodes = 0
-        weather_forecasts = 0
-        weather_candidates: set[tuple[float, float]] = set()
-        geocoding_round: int | None = None
+        # Validated geocode candidates of this turn, each with the round that observed it.
+        weather_candidates: dict[tuple[float, float], int] = {}
         try:
-            while metrics.model_calls < self._max_model_calls:
+            while self._max_model_calls is None or metrics.model_calls < self._max_model_calls:
                 metrics.model_calls += 1
                 # A provider cannot mutate native history or the in-flight tool transcript.
                 result = await self._model.complete(
@@ -274,7 +286,10 @@ class ConversationAgent:
                     answer = _answer(result, self._max_response_chars)
                     contract = quotation_contract(state["pending_query"], pending)
                     if contract is not None and not contract.accepts(str(answer.content)):
-                        if repair_context or metrics.model_calls >= self._max_model_calls:
+                        if repair_context or (
+                            self._max_model_calls is not None
+                            and metrics.model_calls >= self._max_model_calls
+                        ):
                             raise ServiceError(
                                 "answer_constraint_failed",
                                 502,
@@ -283,6 +298,9 @@ class ConversationAgent:
                         # The invalid draft and feedback stay outside native conversation history.
                         repair_context = [answer, SystemMessage(content=contract.feedback())]
                         continue
+                    metrics.output_truncated = (
+                        result.response_metadata.get(OUTPUT_TRUNCATED) is True
+                    )
                     pending.append(answer)
                     return {
                         "messages": pending,
@@ -293,7 +311,10 @@ class ConversationAgent:
                     raise ServiceError(
                         "invalid_model_response", 502, "Tools are unavailable in this mode."
                     )
-                if len(metrics.tool_events) + len(result.tool_calls) > self._max_tool_calls:
+                if (
+                    self._max_tool_calls is not None
+                    and len(metrics.tool_events) + len(result.tool_calls) > self._max_tool_calls
+                ):
                     raise ServiceError(
                         "tool_call_limit", 502, "The model exceeded the tool call limit."
                     )
@@ -315,22 +336,6 @@ class ConversationAgent:
                     AIMessage(content="", tool_calls=calls, usage_metadata=result.usage_metadata)
                 )
                 for call in calls:
-                    if call["name"] == "weather_geocode_location":
-                        weather_geocodes += 1
-                        if weather_geocodes > 1:
-                            raise ServiceError(
-                                "weather_call_limit",
-                                502,
-                                "This turn reached its weather geocoding limit.",
-                            )
-                    elif call["name"] == "weather_get_forecast":
-                        weather_forecasts += 1
-                        if weather_forecasts > 1:
-                            raise ServiceError(
-                                "weather_call_limit",
-                                502,
-                                "This turn reached its weather forecast limit.",
-                            )
                     event: dict[str, object] = {
                         "name": call["name"],
                         "server": call["name"].split("_", 1)[0],
@@ -341,10 +346,10 @@ class ConversationAgent:
                     }
                     metrics.tool_events.append(event)
                     started = time.monotonic()
+                    pair = _coordinate_pair(call["args"])
+                    observed_round = weather_candidates.get(pair) if pair is not None else None
                     if call["name"] == "weather_get_forecast" and (
-                        geocoding_round is None
-                        or geocoding_round >= metrics.model_calls
-                        or _coordinate_pair(call["args"]) not in weather_candidates
+                        observed_round is None or observed_round >= metrics.model_calls
                     ):
                         denied = (
                             '{"error":"invalid_weather_dependency","message":'
@@ -376,8 +381,8 @@ class ConversationAgent:
                     finally:
                         event["duration_ms"] = round((time.monotonic() - started) * 1000)
                     if call["name"] == "weather_geocode_location" and outcome.success:
-                        weather_candidates = _weather_coordinates(outcome.text)
-                        geocoding_round = metrics.model_calls
+                        for candidate in _weather_coordinates(outcome.text):
+                            weather_candidates.setdefault(candidate, metrics.model_calls)
                     pending.append(
                         ToolMessage(
                             content=outcome.text,

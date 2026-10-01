@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/output-budget-decision-20260930.json",
+      "sha256": "1ad4019879d280053ec092435d689dd347cddef521b1650807943f8b5f883921"
+    },
+    {
+      "path": "planning/evidence/output-budget-decision-revision-20260930.json",
+      "sha256": "581aab1d70649290f1e31cf82fcedf3a5bd03bc817d63a966cfba072f82eaaa1"
+    }
+  ],
+  "git_commit": "b7384a658dae1943702ace5b8528e3b8721d0384",
+  "id": "01790789898999235000-fbeb13283841",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "ADR 0018 implementation: 2048-token default output budget (64-2048), derived final-answer limit, labeled HTTP 200 for budget-truncated text, output_truncated telemetry, an explicit live verifier, and offline tests.",
+  "timestamp_utc": "2026-09-30T17:38:18.999248+00:00"
+}

@@ -21,11 +21,24 @@ from openai import (
     RateLimitError,
 )
 
+from app.agent import OUTPUT_TRUNCATED
 from app.errors import ServiceError
 from app.settings import Settings
 
 ENDPOINT = "https://api.openai.com/v1"
 NO_REASONING_MODELS = frozenset({"gpt-5.6-sol", "gpt-5.4-mini-2026-03-17"})
+
+
+def _budget_truncated_text(reply: AIMessage) -> bool:
+    """Only text cut by the output budget is usable; a cut-off tool call never runs."""
+    details = reply.response_metadata.get("incomplete_details")
+    return (
+        reply.response_metadata.get("status") == "incomplete"
+        and details == {"reason": "max_output_tokens"}
+        and not reply.tool_calls
+        and not reply.invalid_tool_calls
+        and bool(reply.text.strip())
+    )
 
 
 class OpenAIChatModel:
@@ -99,13 +112,16 @@ class OpenAIChatModel:
             raise ServiceError(
                 "invalid_model_response", 502, "The model returned an invalid response."
             )
-        if reply.response_metadata.get("status") != "completed" or reply.response_metadata.get(
-            "incomplete_details"
-        ):
-            raise ServiceError(
-                "incomplete_model_response", 502, "The model did not complete its answer."
+        metadata = reply.response_metadata
+        if metadata.get("status") == "completed" and not metadata.get("incomplete_details"):
+            return reply
+        if _budget_truncated_text(reply):
+            return reply.model_copy(
+                update={"response_metadata": {**metadata, OUTPUT_TRUNCATED: True}}
             )
-        return reply
+        raise ServiceError(
+            "incomplete_model_response", 502, "The model did not complete its answer."
+        )
 
     async def aclose(self) -> None:
         try:

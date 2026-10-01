@@ -1,0 +1,11 @@
+{
+  "adr": "planning/decisions/0019-markdown-insensitive-quotation-matching.md",
+  "authority": "Agent implementation choice within the owner instruction to fix the held-out failure.",
+  "branch": "fix/a1-heldout-unbounded-budgets",
+  "decision": "Production quotation contract and M4 search grader remove backtick and asterisk characters from both the quotation and the returned search content, then normalize whitespace, before checking verbatim containment and word counts. Words, case, punctuation, and order must still match exactly. Implementations stay separate.",
+  "diagnosis": "planning/evidence/heldout-search-diagnostic-20261001.json",
+  "evaluation_consequence": "New runtime freeze and fresh independent held-out cases; the exposed held-out suite becomes regression.json and the previous regression suite is archived byte-for-byte.",
+  "schema_version": 1,
+  "status": "accepted",
+  "timestamp_utc": "2026-10-01T01:43:29.331708+00:00"
+}

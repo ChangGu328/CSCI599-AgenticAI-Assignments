@@ -1,0 +1,67 @@
+{
+  "change": "Two allowlist entries appended to .gitleaks.toml. Each requires the exact matched field, the exact digest, and named paths: the API digest only in the 24 named new reports and their CI exports, and the test digest only in workflow event files. Default rules stay active.",
+  "classified_findings": [
+    {
+      "count": 74,
+      "digest": "0ec6565e7e597e48d5c8813c54c09488383370c3003222876888ed130e8f11fd",
+      "field": "tests/test_api.py source digest",
+      "location": "planning/events command events",
+      "verification": "Recomputed SHA-256 of tests/test_api.py at 0a9948f and at the PR head; the file changed once on this branch."
+    },
+    {
+      "count": 36,
+      "digest": "344ab3d2cff94ac7e860bba82877576f379f42af1ac4be4d991fa52b07f931da",
+      "field": "app/api.py source digest",
+      "location": "24 newly named planning/evidence reports",
+      "verification": "Recomputed SHA-256 of the unchanged app/api.py; the same digest is already allowlisted for earlier named reports."
+    },
+    {
+      "count": 1,
+      "field": "secret_scan description",
+      "location": "planning/evidence/cross-audit-20260930.json",
+      "verification": "Plain English prose, not a credential. The CI count of 110 equals the 110 digests, so real Gitleaks does not report it; no allowlist entry was added for it."
+    }
+  ],
+  "kind": "scanner_review",
+  "limitations": [
+    "Scope controls ran against the emulated rule, not the real binary; the CI history scan on the new head is the authoritative check.",
+    "Allowlists exempt only the two public digests in the stated fields and paths; any other value is still scanned."
+  ],
+  "local_method": "Gitleaks is not installed locally; the agent emulated the default generic-api-key rule (pattern and 3.5 entropy threshold) plus this repository's allowlists over the added lines of origin/main..HEAD. The emulation produced 111 candidates: 110 public file digests and 1 prose value.",
+  "pull_request": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/12",
+  "schema_version": 1,
+  "scope_controls": [
+    {
+      "control": "API digest in a named new report",
+      "expected": "allowed",
+      "result": "passed"
+    },
+    {
+      "control": "test digest in a workflow event",
+      "expected": "allowed",
+      "result": "passed"
+    },
+    {
+      "control": "API digest in an unlisted report",
+      "expected": "flagged",
+      "result": "passed"
+    },
+    {
+      "control": "test digest outside workflow events",
+      "expected": "flagged",
+      "result": "passed"
+    },
+    {
+      "control": "different digest in the same field and event path",
+      "expected": "flagged",
+      "result": "passed"
+    },
+    {
+      "control": "synthetic credential-shaped value in an event",
+      "expected": "flagged",
+      "result": "passed"
+    }
+  ],
+  "timestamp_utc": "2026-10-01T06:30:11.574963+00:00",
+  "trigger": "CI history scan (checksum-pinned Gitleaks 8.30.1, redacted output) reported 110 findings on heads d47b86b and 3d30c8a; the job failed before tests ran."
+}

@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-behavior-output-budget-heldout-20260930.json",
+      "sha256": "0bd47fc909b303dc4818c04c77c659c3e1527fa4bbf051fa1348dbca0c9ca813"
+    },
+    {
+      "path": "planning/evidence/output-budget-heldout-authoring-20260930.json",
+      "sha256": "6a991c5ffdb7fc4395329be3d92df26b1e2ff0df06c0eee1af29d1048e06700c"
+    }
+  ],
+  "git_commit": "0a9948fe92519bd6713935914d9f7eec63300b4e",
+  "id": "01790790369131776000-a7d2ebc0321b",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "First held-out execution against the ADR 0018 freeze failed: arithmetic and note cases passed; the React search case returned HTTP 502 after three model calls and weather did not run. No tuning or repeat execution; the suite is now exposed.",
+  "timestamp_utc": "2026-09-30T17:46:09.131788+00:00"
+}

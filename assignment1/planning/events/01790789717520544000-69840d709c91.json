@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/output-budget-decision-revision-20260930.json",
+      "sha256": "581aab1d70649290f1e31cf82fcedf3a5bd03bc817d63a966cfba072f82eaaa1"
+    },
+    {
+      "path": "planning/evidence/output-budget-decision-20260930.json",
+      "sha256": "1ad4019879d280053ec092435d689dd347cddef521b1650807943f8b5f883921"
+    }
+  ],
+  "git_commit": "b7384a658dae1943702ace5b8528e3b8721d0384",
+  "id": "01790789717520544000-69840d709c91",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Supersede the ADR 0018 output-token range: keep 64-2048 with a 2048 default because a 4096-token answer at the audited throughput would exceed the 60-second maximum model timeout.",
+  "timestamp_utc": "2026-09-30T17:35:17.520558+00:00"
+}

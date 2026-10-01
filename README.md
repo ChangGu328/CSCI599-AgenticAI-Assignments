@@ -4,7 +4,7 @@ Private semester repository for four individual assignments.
 
 | Assignment | Directory | Current state |
 | --- | --- | --- |
-| Assignment 1 | [assignment1](assignment1/README.md) | M3 real MCP integration; behavior and safety next, then containerization and GCP |
+| Assignment 1 | [assignment1](assignment1/README.md) | M5 local acceptance and cross-audit repairs complete; containerization (M5C), GCP deployment (M6), and submission (M7) next |
 | Assignment 2 | [assignment2](assignment2/README.md) | Requirements not received |
 | Assignment 3 | [assignment3](assignment3/README.md) | Requirements not received |
 | Assignment 4 | [assignment4](assignment4/README.md) | Requirements not received |
@@ -23,7 +23,8 @@ python3 scripts/workflow.py status
 ```
 
 See the assignment-local M3 guide for native HTTP launch and integration checks,
-and the M1 guide for pinned Node setup. Full behavior/security acceptance and
-cloud deployment remain pending; the grading submission is not ready.
+and the M1 guide for pinned Node setup. Local behavior and safety acceptance have
+passed; containerization, cloud deployment, and the final submission remain
+pending, so the grading submission is not ready.
 
 The GitHub remote is https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments.

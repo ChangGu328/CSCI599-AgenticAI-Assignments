@@ -1,6 +1,7 @@
 # CSCI 599 Assignment 1: Tool-Using Agent with MCP
 
-**Status: M5 local acceptance complete; GitHub delivery in progress.**
+**Status: M5 local acceptance complete, followed by cross-audit repairs (ADR 0018-0020).
+M5C containerization, M6 GCP deployment, and M7 final submission are pending.**
 The native FastAPI service uses LangGraph session memory, OpenAI, and three real
 MCP integrations. At M4 completion, four natural development questions passed through
 the real application and providers, including a dependent weather task. Four independently
@@ -178,15 +179,16 @@ Final cloud memory is required only while the same instance remains alive.
 | --- | --- | --- | --- |
 | Filesystem MCP | Local stdio | `filesystem_read_text_file` | Enum of bundled note basenames; temporary read-only snapshot |
 | Open-Meteo weather MCP | Local stdio | `weather_geocode_location`, `weather_get_forecast` | Public-place input; exact coordinates from a successful earlier model-round lookup in the same turn; fixed endpoints/fields and bounded output |
-| Tavily Search MCP | Remote Streamable HTTP | `tavily_search` | Fixed endpoint; basic search, 1-3 results per call; repeated searches use the shared tool budget |
+| Tavily Search MCP | Remote Streamable HTTP | `tavily_search` | Fixed endpoint; basic search, 1-3 results per call; repeated searches within the turn deadline |
 
-Tavily has no separate per-turn search-count cap. The shared defaults still allow
-three total tool attempts and four model calls per request, within a 60-second
-deadline. Read [all runtime limits](docs/runtime-limits.md) before configuring a
-longer research task. [ADR 0015](planning/decisions/0015-tavily-shared-call-budget.md)
-supersedes the historical one-search policy without rewriting earlier evidence.
+Production sets no output-token, answer-length, tool-call, model-call, or per-turn
+weather count budget ([ADR 0020](planning/decisions/0020-remove-output-and-call-budgets.md)).
+A turn may chain as many tool calls as it needs; its 180-second deadline is the bound
+on looping and cost. Read [all runtime limits](docs/runtime-limits.md) before deploying.
+[ADR 0015](planning/decisions/0015-tavily-shared-call-budget.md) superseded the
+historical one-search policy without rewriting earlier evidence.
 
-Current repair verification: 455 offline tests and 143 subtests passed, with lint,
+Answer-contract repair verification (historical): 455 offline tests and 143 subtests passed, with lint,
 formatting and typing passing. Final live development, the exposed Oslo regression,
 and the independently authored fresh held-out suite each passed 4/4. The fresh
 suite was authored after the recorded runtime/evaluator freeze and passed its first
@@ -206,6 +208,34 @@ preserves that change of scope. PR #11 and its exact-head CI retain the final me
 outcome. Historical M5 results
 verify their recorded source only. Restart an existing local service yourself to
 load this code.
+
+[ADR 0018](planning/decisions/0018-output-budget-and-labeled-truncation.md) addressed
+cross-audit finding H1, where a detailed question failed with HTTP 502 at 512 output
+tokens. It raised the default budget to 2048 tokens per model call, which ADR 0020
+later removed. A text answer stopped at an output maximum returns HTTP 200 with a
+fixed truncation notice and stays in session memory for a follow-up; other incomplete
+responses still return 502. Its
+[targeted live check](planning/evidence/output-budget-online-20260930.json) and the
+renewed development suite passed. At 2048 tokens the audit question still reached
+the budget and returned a labeled partial answer. Its first fresh held-out execution
+[failed](planning/evidence/m4-behavior-output-budget-heldout-20260930.json): its
+search case returned 502, and the weather case did not run. See the
+[ADR 0018 verification report](planning/evidence/output-budget-verification-20260930.json).
+
+A [diagnostic replay](planning/evidence/heldout-search-diagnostic-20261001.json) traced that
+failure to `answer_constraint_failed`. The model quoted the documentation sentence as
+the page displays it, while the search snippet wrapped one word in Markdown backticks.
+[ADR 0019](planning/decisions/0019-markdown-insensitive-quotation-matching.md) makes the
+quotation contract and the evaluator ignore backtick and asterisk delimiters; words
+must still match exactly. [ADR 0020](planning/decisions/0020-remove-output-and-call-budgets.md)
+removed every production output and call budget. The
+[complete verification](planning/evidence/unbounded-verification-20261001.json) passed:
+- 502 offline tests, static checks, offline verifiers, and a fresh standalone copy.
+- A live check: the long audit question completed untruncated (14,995 characters),
+  and the two-city weather comparison succeeded with two geocodes and two forecasts.
+- Development and regression 4/4, including the formerly failing case.
+- Fresh independently authored held-out cases 4/4 on their first execution.
+- M5 native acceptance 22/22.
 
 The third server supplies structured geocoding and forecast data. Its dependent
 place-to-coordinate-to-forecast flow complements static file content and broad web
@@ -239,7 +269,7 @@ This diagram describes the current native application; deployment is still plann
 flowchart LR
     USER[Local client] <-->|POST /chat| API[FastAPI validation and limits]
     subgraph PROCESS[One native Python process]
-        API <--> GRAPH[LangGraph bounded model and tool loop]
+        API <--> GRAPH[LangGraph deadline-bounded model and tool loop]
         GRAPH <--> MEMORY[Native InMemorySaver]
         GRAPH --> CONTRACT[Explicit quotation check and bounded correction]
         API --> LOG[Private bounded metadata logs]
@@ -264,15 +294,15 @@ enters successful conversation history; failed pending state can remain in RAM.
 ```mermaid
 flowchart TD
     INPUT[Validated query and session] --> RESTORE[Lock session and restore native history]
-    RESTORE --> MODEL[Model call within turn deadline and count limit]
+    RESTORE --> MODEL[Model call within the turn deadline]
     MODEL --> CHOICE{Tool calls returned?}
     CHOICE -->|No| FINAL[Validate final answer]
     CHOICE -->|Yes| REPAIRTOOL{Correction in progress?}
     REPAIRTOOL -->|Yes| ERROR
-    REPAIRTOOL -->|No| GUARD[Validate names IDs limits schemas and current-turn weather dependency]
+    REPAIRTOOL -->|No| GUARD[Validate names IDs schemas and current-turn weather dependency]
     GUARD --> CALL[Real MCP tools/call]
     CALL --> RESULT[Bounded result or controlled tool error]
-    RESULT --> MORE{Model call budget remains?}
+    RESULT --> MORE{Turn deadline remains?}
     MORE -->|Yes| MODEL
     MORE -->|No| ERROR[Controlled HTTP error and safe metadata]
     GUARD -->|Invalid| ERROR
@@ -335,6 +365,8 @@ Planned deployment requirements include:
   instance; verify and document the limits of instance-lifetime memory.
 - Use `us-west1` unless an actual project constraint requires a documented change.
   Region names and capabilities must be rechecked during deployment preflight.
+- Set the Cloud Run request timeout to at least the 180-second turn deadline, because
+  production has no output or call budgets (ADR 0020).
 - Keep the grading service available until grades are posted.
 
 The final README must replace this section with verified setup, run, configuration,
@@ -349,10 +381,11 @@ failure handling, safe boundaries, and a standalone submission.
 
 Offline tests exercise HTTP validation and errors, native graph memory, concurrency
 and failure recovery, provider configuration, private log rotation, gateway schema
-and translation controls, and probe cleanup. The current M5 local suite passed
+and translation controls, and probe cleanup. The original M5 local suite passed
 380 tests and 143 subtests; 87 Python files passed formatting and 17 sources
-passed strict typing. Typing covers the application, launcher, and M1-M5
-evaluation/verification utilities. Python and Node dependency audits found no
+passed strict typing. After ADR 0020 the suite passes 502 tests and 164 subtests,
+and strict typing covers 19 sources: the application, launcher, and evaluation and
+verification utilities. Python and Node dependency audits found no
 known vulnerabilities at verification time. The separate historical M2 HTTP report proves bounded
 model-backed recall and isolation. The replacement [offline](planning/evidence/m3-open-meteo-offline-20260930.json),
 [online](planning/evidence/m3-open-meteo-online-20260930.json), and
@@ -507,6 +540,20 @@ Together they used 51 model calls, 53,808 input tokens, and
 These are additional observed counts, not a currency invoice. Application-level
 quotation correction may consume one extra call inside the existing budget; SDK
 transport retries and verifier automatic retries remain zero.
+
+The Claude Code cross-audit smoke test made 11 chats with 20 model calls, 27,067
+known input and 805 known output tokens (one failed call has unknown usage), and nine
+tool calls. The ADR 0018 repair then made three live runs with 21 model calls,
+28,688 input and 2,817 output tokens, six Tavily searches, two Filesystem reads, and
+one geocode and forecast. It includes the failed held-out attempt; see the
+[audit](planning/evidence/cross-audit-20260930.json) and
+[repair](planning/evidence/output-budget-verification-20260930.json) reports. Under
+ADR 0020, production has no configured output or call ceiling, so per-request usage
+is bounded only by the 180-second turn deadline, concurrency, and upstream quotas.
+The ADR 0019/0020 work made six live runs, including one diagnostic replay: 53 model
+calls, 80,726 input and 4,834 output tokens, eight Tavily searches, four Filesystem
+reads, and six geocodes and six forecasts. See the
+[verification report](planning/evidence/unbounded-verification-20261001.json).
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured

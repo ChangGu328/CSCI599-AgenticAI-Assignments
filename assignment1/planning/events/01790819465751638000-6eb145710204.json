@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/quotation-markup-decision-20261001.json",
+      "sha256": "4661820f6518dc0b7bf216b14ab06e8b3ea6a9380421909d2c87bd18b31b8109"
+    },
+    {
+      "path": "planning/evidence/budget-removal-decision-20261001.json",
+      "sha256": "85844e39e6529684e1dc2433ed4d98c6d4e01afb5512af660d864e8b6fcd5d9b"
+    }
+  ],
+  "git_commit": "e2ad39cb58b56a00a2076f25487bb91e285161a1",
+  "id": "01790819465751638000-6eb145710204",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Implement ADR 0019 markup-insensitive quotation matching in the contract and grader, ADR 0020 optional output and call budgets with 120/180-second deadlines and accumulated weather provenance, rotate the exposed held-out suite into regression, and update the live verifier, tests, and docs.",
+  "timestamp_utc": "2026-10-01T01:51:05.751652+00:00"
+}

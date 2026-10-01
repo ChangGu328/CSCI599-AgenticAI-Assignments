@@ -1,0 +1,26 @@
+{
+  "adr": "planning/decisions/0020-remove-output-and-call-budgets.md",
+  "authority": "Owner instruction to remove the output limit and tool budget; deadline, timeout, and provenance consequences are agent choices recorded for owner review.",
+  "branch": "fix/a1-heldout-unbounded-budgets",
+  "decision": "Production defaults set no output-token limit, no final-answer character limit, no tool-call count, no model-call count, and no per-turn geocode or forecast count. Explicit A1_MAX_OUTPUT_TOKENS (64-32768), A1_MAX_TOOL_CALLS, and A1_MAX_MODEL_CALLS remain optional for evaluation harnesses. Weather provenance accumulates validated candidates from every successful geocode with their observing round. Default deadlines rise to 120 seconds per model call (1-300) and 180 seconds per turn (1-600).",
+  "prompt": "planning/prompts/2026-10-01T013953Z-fix-heldout-remove-output-and-tool-budgets.md",
+  "retained_controls": [
+    "input and body bounds",
+    "session and concurrency bounds",
+    "tool argument and result size bounds",
+    "schemas and allowlists",
+    "weather coordinate provenance",
+    "zero transport retries",
+    "one quotation correction",
+    "turn deadline"
+  ],
+  "schema_version": 1,
+  "status": "accepted",
+  "supersedes": [
+    "ADR 0018 2048-token default",
+    "ADR 0015 shared tool and model call budgets",
+    "per-turn one geocode and one forecast limit",
+    "AGENTS.md total tool-call count bound"
+  ],
+  "timestamp_utc": "2026-10-01T01:43:29.331708+00:00"
+}

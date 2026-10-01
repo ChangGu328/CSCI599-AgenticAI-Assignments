@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/budget-removal-decision-20261001.json",
+      "sha256": "85844e39e6529684e1dc2433ed4d98c6d4e01afb5512af660d864e8b6fcd5d9b"
+    },
+    {
+      "path": "planning/prompts/2026-10-01T013953Z-fix-heldout-remove-output-and-tool-budgets.md",
+      "sha256": "e83531b930ccf5543c5da0a21b7970868ea97e0a4dac896ac2984d38e3956809"
+    }
+  ],
+  "git_commit": "e2ad39cb58b56a00a2076f25487bb91e285161a1",
+  "id": "01790819009424537000-baba3fa7267c",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0020: remove production output-token, answer-length, tool-call, model-call, and per-turn weather call budgets; keep the turn deadline (raised to 180 seconds) and all safety controls.",
+  "timestamp_utc": "2026-10-01T01:43:29.424551+00:00"
+}

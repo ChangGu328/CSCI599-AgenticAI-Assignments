@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/unbounded-verification-20261001.json",
+      "sha256": "a1e56a3310403713ef7a6837e41091b0be5c3fb618060951103816c896cf3f67"
+    }
+  ],
+  "git_commit": "2bf46ecd1da0f1e5e664c829d26d647e076ed898",
+  "id": "01790820073573290000-cba988e2ce0a",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Document ADR 0019/0020 results, measured usage, and deadline-bounded diagrams in README, PROCESS_LOG, and requirements traceability.",
+  "timestamp_utc": "2026-10-01T02:01:13.573314+00:00"
+}

@@ -1,0 +1,61 @@
+{
+  "budget_note": "The replay used the evaluator's fixed budgets; neither the output budget nor any call budget was reached.",
+  "conclusion": "Both the draft and the single quotation correction quoted the defining sentence word for word as the page displays it, omitting only the Markdown inline-code backticks present in the search snippet. The production quotation contract and the M4 grader both compare raw characters, so the contract rejected both answers and returned HTTP 502 answer_constraint_failed. The failure is independent of ADR 0018.",
+  "kind": "diagnostic",
+  "method": {
+    "query": "The exact query of held-out case heldout-budget-react-usestate-hook.",
+    "retention": "Answer and source text were inspected transiently by the agent and are not persisted; only the structure below is retained.",
+    "runner": "Agent-authored scratchpad script outside the repository; in-process production FastAPI app and lifespan with the real provider, all three real MCP servers, and transparent recorders of model outputs and tool results kept only in memory.",
+    "script_sha256": "c622c2133fbb93d4a42399e875a366d7195387115c0467a57543aad9008a04a6",
+    "settings": {
+      "A1_MAX_MODEL_CALLS": 4,
+      "A1_MAX_OUTPUT_TOKENS": 512,
+      "A1_MAX_TOOL_CALLS": 3,
+      "A1_MCP_MODE": "all",
+      "A1_REQUEST_TIMEOUT_SECONDS": 90
+    }
+  },
+  "observed": {
+    "error_code": "answer_constraint_failed",
+    "model_rounds": 3,
+    "result_at_snippet_cap": true,
+    "result_content_chars": 1200,
+    "result_host": "react.dev",
+    "returned_results": 1,
+    "rounds": [
+      {
+        "quotes": 0,
+        "round": 1,
+        "tool_calls": [
+          "tavily_search"
+        ]
+      },
+      {
+        "case_insensitive_match": false,
+        "exact_match": false,
+        "match_after_removing_markdown_delimiters": true,
+        "quote_words": 15,
+        "quotes": 1,
+        "round": 2,
+        "tool_calls": []
+      },
+      {
+        "case_insensitive_match": false,
+        "exact_match": false,
+        "match_after_removing_markdown_delimiters": true,
+        "quote_words": 15,
+        "quotes": 1,
+        "round": 3,
+        "tool_calls": []
+      }
+    ],
+    "source_markup": "The returned content is Markdown; the defining sentence wraps the subject identifier in inline-code backticks.",
+    "status_code": 502,
+    "subject_term_in_content": true,
+    "tavily_searches": 1
+  },
+  "purpose": "Diagnose the failed search case of planning/evidence/m4-behavior-output-budget-heldout-20260930.json; diagnostic only, not acceptance evidence.",
+  "runtime_revision": "e2ad39cb58b56a00a2076f25487bb91e285161a1",
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-01T01:42:52.156763+00:00"
+}

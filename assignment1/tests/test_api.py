@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from pydantic import SecretStr
 
+from app.agent import OUTPUT_TRUNCATED, TRUNCATION_NOTICE
 from app.api import create_app
 from app.settings import Settings
 
@@ -76,7 +77,28 @@ def test_http_memory_isolation_and_private_telemetry(tmp_path: Path) -> None:
     assert chats[0]["session_tag"] == chats[2]["session_tag"]
     assert chats[0]["session_tag"] != chats[1]["session_tag"]
     assert all(item["tool_calls"] == 0 for item in events)
+    assert all(item["output_truncated"] is False for item in events)
     assert (tmp_path / "events.jsonl").stat().st_mode & 0o777 == 0o600
+
+
+def test_budget_truncated_answer_is_http_success_with_notice(tmp_path: Path) -> None:
+    class TruncatingModel:
+        async def complete(self, messages: list[BaseMessage]) -> AIMessage:
+            return AIMessage(
+                content="Partial detailed answer",
+                usage_metadata={"input_tokens": 9, "output_tokens": 64, "total_tokens": 73},
+                response_metadata={OUTPUT_TRUNCATED: True},
+            )
+
+    application = create_app(settings(), model=TruncatingModel(), log_directory=tmp_path)
+    with TestClient(application) as client:
+        response = client.post("/chat", json={"query": "Explain in detail.", "session_id": "a"})
+    assert response.status_code == 200
+    assert response.json() == {"response": f"Partial detailed answer\n\n{TRUNCATION_NOTICE}"}
+    events = [json.loads(line) for line in (tmp_path / "events.jsonl").read_text().splitlines()]
+    chat = next(item for item in events if item["request_id"] == response.headers["x-request-id"])
+    assert chat["output_truncated"] is True
+    assert chat["error_code"] is None and chat["output_tokens"] == 64
 
 
 @pytest.mark.parametrize(

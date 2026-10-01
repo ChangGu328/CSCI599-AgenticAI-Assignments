@@ -30,7 +30,9 @@ paths, and missing note quotations before starting any provider.
 - Search: cite exact URLs from the actual result, include an official-domain
   source whose returned title/content matches the topic, and quote 6 to 25 words
   exactly from that source's returned content. The quote must contain the required
-  subject terms. Whitespace is normalized. Every answer URL must come from the result.
+  subject terms. Whitespace is normalized, and Markdown backtick and asterisk
+  delimiters are ignored in the quote and the source (ADR 0019); words, case, and
+  punctuation must match. Every answer URL must come from the result.
 - Weather: name the resolved city in the final answer, use a candidate for the
   expected city and country; pass its exact
   coordinates to a forecast requested in a later model round; state the first
@@ -45,8 +47,9 @@ Observers reject excess calls before transport and retain failures for grading.
 Only explicit online runs use the model or network. Unit tests use labeled doubles.
 The one-call-per-capability rule is an evaluator-only cost and expected-path
 constraint. Production Tavily calls have no separate count cap under
-[ADR 0015](../planning/decisions/0015-tavily-shared-call-budget.md); shared runtime
-budgets still apply. Offline multi-search regressions cover the changed path.
+[ADR 0015](../planning/decisions/0015-tavily-shared-call-budget.md), and
+[ADR 0020](../planning/decisions/0020-remove-output-and-call-budgets.md) removed all
+production call budgets. Offline multi-search regressions cover the changed path.
 
 Raw answers, arguments, and tool results remain transient in memory. Persist only
 case identifiers/categories, boolean criteria, answer lengths and SHA-256 digests,

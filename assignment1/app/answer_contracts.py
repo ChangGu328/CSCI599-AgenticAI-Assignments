@@ -16,6 +16,12 @@ _REQUEST = re.compile(
     r"([0-9]{1,3})\s*(?:to|-)\s*([0-9]{1,3})\s+words\b",
     re.IGNORECASE,
 )
+# Markdown code and emphasis delimiters in search snippets are not words on the page.
+_MARKUP = str.maketrans("", "", "`*")
+
+
+def _comparable(text: str) -> str:
+    return " ".join(text.translate(_MARKUP).split())
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,7 +32,7 @@ class QuotationContract:
 
     def accepts(self, answer: str) -> bool:
         passages = (
-            " ".join(part.split()) for match in _QUOTED.findall(answer) for part in match if part
+            _comparable(part) for match in _QUOTED.findall(answer) for part in match if part
         )
         return any(
             self.minimum <= len(passage.split()) <= self.maximum
@@ -81,5 +87,5 @@ def quotation_contract(query: str, pending: list[BaseMessage]) -> QuotationContr
         for item in records:
             content = item.get("content") if isinstance(item, dict) else None
             if isinstance(content, str) and content.strip():
-                sources.append(" ".join(content.split()))
+                sources.append(_comparable(content))
     return QuotationContract(minimum, maximum, tuple(sources)) if sources else None

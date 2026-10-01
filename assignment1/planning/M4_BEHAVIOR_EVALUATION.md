@@ -225,3 +225,18 @@ closed without merging at that checkpoint. A later owner instruction authorized
 [PR #11](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/11)
 and its merge after exact-head checks; the new authorization is preserved without
 rewriting prior evidence.
+
+## Held-out repair and budget removal
+
+The fresh held-out run against the ADR 0018 freeze
+[failed its search case](evidence/m4-behavior-output-budget-heldout-20260930.json). A
+[diagnostic replay](evidence/heldout-search-diagnostic-20261001.json) showed that the
+model's faithful quote omitted Markdown backticks present in the search snippet.
+[ADR 0019](decisions/0019-markdown-insensitive-quotation-matching.md) makes the grader
+and the production contract ignore backtick and asterisk delimiters; the words must
+still match. [ADR 0020](decisions/0020-remove-output-and-call-budgets.md) removed the
+production output and call budgets; this evaluator keeps its own explicit caps. The
+exposed suite now forms `evaluation/regression.json`, and the previous regression
+suite is archived. Renewed development and regression passed 4/4. After a new freeze,
+[fresh independently authored held-out cases](evidence/m4-behavior-unbounded-heldout-20261001.json)
+passed 4/4 on their first execution.

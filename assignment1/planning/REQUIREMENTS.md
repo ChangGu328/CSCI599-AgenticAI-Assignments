@@ -70,7 +70,8 @@ discovery and invocation through the maintained adapter. Its target boundary exp
 one Filesystem read tool, two narrow Open-Meteo weather wrappers, and one Tavily
 search tool. Tool inventory size does not restrict invocation count. Under
 [ADR 0015](decisions/0015-tavily-shared-call-budget.md), Tavily may be selected
-repeatedly within the shared tool/model/deadline budgets; see
+repeatedly within the shared tool/model/deadline budgets (call budgets later
+removed by ADR 0020); see
 [the full limit inventory](../docs/runtime-limits.md).
 The [agent loop](../app/agent.py) gives the model their schemas and descriptions,
 permits direct answers, and carries observed results into subsequent model calls.
@@ -245,3 +246,30 @@ no correction tool execution or invalid-draft checkpointing. Historical mileston
 reports remain unchanged and verify only their recorded source. PR #10 is closed
 without merge; subsequent owner-authorized delivery is tracked in [PR #11](https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/11).
 Deployment and final submission gates remain separate.
+
+## Output-budget repair (ADR 0018)
+
+[ADR 0018](decisions/0018-output-budget-and-labeled-truncation.md) addresses
+LIVE-01 and AGENT-02 risk H1 from the [cross-audit](evidence/cross-audit-20260930.json).
+Budget-limited text answers now return labeled HTTP 200 responses instead of 502.
+Provider, agent, HTTP, and verifier tests cover accepted and rejected incomplete
+shapes. The [targeted live check](evidence/output-budget-online-20260930.json) and
+renewed development suite passed. The fresh
+[held-out execution](evidence/m4-behavior-output-budget-heldout-20260930.json) failed
+its search case, so renewed AGENT-01/03 held-out acceptance for this runtime remains
+open. LIVE-01 still requires M6 Cloud Run evidence. See the
+[verification report](evidence/output-budget-verification-20260930.json).
+
+## Held-out repair and budget removal (ADR 0019 and ADR 0020)
+
+[ADR 0019](decisions/0019-markdown-insensitive-quotation-matching.md) fixed the
+held-out search failure diagnosed in
+[the replay](evidence/heldout-search-diagnostic-20261001.json).
+[ADR 0020](decisions/0020-remove-output-and-call-budgets.md) removed production
+output and call budgets, addressing audit findings H1 and H2 for AGENT-02, AGENT-03,
+and LIVE-01. Renewed development and regression passed 4/4. Fresh independently
+authored [held-out cases](evidence/m4-behavior-unbounded-heldout-20261001.json) passed
+4/4 on their first execution, closing the ADR 0018 held-out gate for this runtime.
+[M5 native acceptance](evidence/m5-native-online-unbounded-20261001.json) passed 22/22.
+LIVE-01 still requires M6 Cloud Run evidence. See the
+[verification report](evidence/unbounded-verification-20261001.json).

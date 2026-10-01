@@ -1,0 +1,27 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/output-budget-online-unbounded-20261001.json",
+      "sha256": "a3a180b82c57cb7f7fa849d48b6dcf8950a158c2abdd73238f543b619595272e"
+    },
+    {
+      "path": "planning/evidence/m4-behavior-unbounded-development-20261001.json",
+      "sha256": "4afa361d17ed69bb196b84dc95b66990cc8ccbc77ee2e471bfb51906807820a7"
+    },
+    {
+      "path": "planning/evidence/m4-behavior-unbounded-regression-20261001.json",
+      "sha256": "e057ee40e79ac2588865fc0fc3cf84c63259f735bdd10024e8da973e921f363f"
+    },
+    {
+      "path": "planning/evidence/m4-runtime-freeze-unbounded-20261001.json",
+      "sha256": "74b7a75ee9ee53716a2e147352a8abe23a0838e4c56337f540fc99f85c0724fc"
+    }
+  ],
+  "git_commit": "ed7103f13d72739065d6c328dc30df0166b3863c",
+  "id": "01790819656323652000-b651bb6c43c7",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0019/0020 runtime passed the live budget verifier (untruncated long answer, two-city weather chain, labeled forced truncation) and M4 development and exposed regression suites 4/4; runtime frozen for fresh held-out authoring.",
+  "timestamp_utc": "2026-10-01T01:54:16.323667+00:00"
+}
