@@ -9,6 +9,13 @@ is the bound on looping and therefore on per-request cost: a turn that has not f
 within 180 seconds returns HTTP 504 `request_timeout`. Failed turns do not commit
 partial transcripts to successful conversation history.
 
+Two consequences follow. An uncapped answer that takes longer than the 120-second
+model timeout, roughly 6,700 output tokens at the audited rate, fails with HTTP 504
+instead of returning a labeled partial answer. Every tool result in a turn, up to
+12,000 characters each, is resent on later model calls and saved with a successful
+turn. A very long chain can therefore exceed the model context window (HTTP 502
+`model_failure`), and long successful turns enlarge in-memory session history.
+
 ## Optional budgets and labeled truncation
 
 `A1_MAX_OUTPUT_TOKENS`, `A1_MAX_TOOL_CALLS`, and `A1_MAX_MODEL_CALLS` are unset by

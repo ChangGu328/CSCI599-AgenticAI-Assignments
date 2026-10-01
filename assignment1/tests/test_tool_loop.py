@@ -10,6 +10,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
+from langchain_core.runnables import RunnableConfig
 from pydantic import SecretStr
 
 from app.agent import ConversationAgent
@@ -422,3 +423,29 @@ async def test_forecast_for_ungeocoded_coordinates_is_still_denied() -> None:
     await ConversationAgent(model, gateway=gateway).reply("Weather.", "a", metrics=metrics)
     assert gateway.calls == ["weather_geocode_location"]
     assert metrics.tool_events[-1]["error_code"] == "invalid_weather_dependency"
+
+
+class EndlessToolModel:
+    """Keep requesting searches so only the turn deadline can end the loop."""
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    async def complete(self, messages: list[BaseMessage]) -> AIMessage:
+        self.calls += 1
+        await asyncio.sleep(0.01)
+        return response(name="tavily_search", identifier=f"endless_{self.calls}")
+
+
+@pytest.mark.asyncio
+async def test_deadline_stops_an_unbudgeted_tool_loop_without_committing() -> None:
+    model = EndlessToolModel()
+    gateway = DoubleGateway()
+    agent = ConversationAgent(model, gateway=gateway, request_timeout_seconds=0.3)
+    metrics = TurnMetrics()
+    with pytest.raises(ServiceError) as error:
+        await agent.reply("Keep researching.", "a", metrics=metrics)
+    assert (error.value.code, error.value.status_code) == ("request_timeout", 504)
+    assert model.calls > 3 and len(gateway.calls) > 3
+    config: RunnableConfig = {"configurable": {"thread_id": "a"}}
+    assert (await agent.graph.aget_state(config)).values.get("messages", []) == []

@@ -1,0 +1,13 @@
+{
+  "base": "main at b7384a658dae1943702ace5b8528e3b8721d0384",
+  "first_pushed_head": "d47b86b",
+  "head_branch": "fix/a1-heldout-unbounded-budgets",
+  "kind": "pull_request_checkpoint",
+  "merge_rule": "This record and the review fixes create a new head. Merge through GitHub only after local checks pass and CI succeeds for that exact head; never push to main. The merge outcome is preserved by the pull request and CI.",
+  "owner_authorization": "planning/prompts/2026-10-01T061806Z-sync-docs-push-and-merge.md",
+  "pull_request": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/12",
+  "review": "planning/evidence/pr12-review-20261001.json",
+  "schema_version": 1,
+  "stacked_branch_included": "fix/a1-output-budget",
+  "timestamp_utc": "2026-10-01T06:25:42.513650+00:00"
+}

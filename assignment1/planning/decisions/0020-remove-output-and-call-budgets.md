@@ -57,6 +57,14 @@ call. The final-answer character limit was derived from the output budget.
   deadline, the concurrency limit, upstream quotas, and the model's own maximum
   output. A model that keeps requesting tools runs until the deadline.
 - Cloud Run deployment needs a request timeout of at least the turn deadline.
+- Without an output cap, an answer that takes longer than the 120-second model
+  timeout fails with HTTP 504 instead of returning a labeled partial answer. At the
+  audited rate of about 56 tokens per second, that happens at roughly 6,700 output
+  tokens. Labeled truncation applies only when an output maximum stops the answer.
+- Every tool result in a turn, up to 12,000 characters each, is resent on later
+  model calls and saved with a successful turn. A very long chain can exceed the
+  model context window, which returns HTTP 502 `model_failure`. Long successful
+  turns also enlarge in-memory session history and later-turn input tokens.
 - Explicit settings in a local `.env` or deployment environment still take
   precedence. The owner's local `.env` currently pins `A1_MAX_OUTPUT_TOKENS`.
 - The `AGENTS.md` requirement to bound total tool-call count is replaced by the

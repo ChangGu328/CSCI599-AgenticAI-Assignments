@@ -1,0 +1,93 @@
+{
+  "deferral_rationale": "Changes to app/*.py, main.py, dependency files, or evaluator scripts invalidate the ADR 0019/0020 runtime freeze and require a renewed development run and fresh held-out cycle; the deferred items are low severity and recorded for a follow-up work unit.",
+  "findings": [
+    {
+      "disposition": "accepted_consequence_documented",
+      "id": 1,
+      "severity": "medium",
+      "summary": "Uncapped answers longer than the 120-second model timeout return HTTP 504 instead of labeled partial text.",
+      "where": [
+        "planning/decisions/0020-remove-output-and-call-budgets.md",
+        "docs/runtime-limits.md"
+      ]
+    },
+    {
+      "disposition": "accepted_consequence_documented",
+      "id": 2,
+      "severity": "medium",
+      "summary": "Unbounded tool chains enlarge the per-turn transcript, risking context-window overflow and in-memory history growth.",
+      "where": [
+        "planning/decisions/0020-remove-output-and-call-budgets.md",
+        "docs/runtime-limits.md"
+      ]
+    },
+    {
+      "disposition": "fixed",
+      "id": 3,
+      "severity": "medium",
+      "summary": "No test showed that the deadline stops an unbudgeted tool loop without committing history.",
+      "where": [
+        "tests/test_tool_loop.py"
+      ]
+    },
+    {
+      "disposition": "deferred_requires_new_freeze",
+      "id": 4,
+      "severity": "low",
+      "summary": "Explicit A1_MAX_OUTPUT_TOKENS up to 32768 exceeds what the 300-second model timeout can produce."
+    },
+    {
+      "disposition": "deferred_requires_new_freeze",
+      "id": 5,
+      "severity": "low",
+      "summary": "Truncation detection compares incomplete_details to an exact dictionary."
+    },
+    {
+      "disposition": "fixed",
+      "id": 6,
+      "severity": "low",
+      "summary": "The budget verifier rejected chat responses above the shared 64 KiB probe bound.",
+      "where": [
+        "scripts/verify_output_budget.py",
+        "tests/test_verify_output_budget.py"
+      ]
+    },
+    {
+      "disposition": "deferred_requires_new_freeze",
+      "id": 7,
+      "severity": "low",
+      "summary": "The production contract allows newlines inside quotes while the grader does not (pre-existing)."
+    },
+    {
+      "disposition": "fixed",
+      "id": 8,
+      "severity": "low",
+      "summary": "A null model_calls value in the verifier's finally block could mask the original error.",
+      "where": [
+        "scripts/verify_output_budget.py",
+        "tests/test_verify_output_budget.py"
+      ]
+    },
+    {
+      "disposition": "deferred_requires_new_freeze",
+      "id": 9,
+      "severity": "low",
+      "summary": "optional_integer passes an unused default to integer()."
+    },
+    {
+      "disposition": "deferred_requires_new_freeze",
+      "id": 10,
+      "severity": "low",
+      "summary": "Coordinate lookup runs for every tool call rather than only forecasts."
+    }
+  ],
+  "freeze_unchanged": "planning/evidence/m4-runtime-freeze-unbounded-20261001.json",
+  "kind": "pull_request_review",
+  "live_rerun": "Not repeated: the fixes touch only tests and the explicitly invoked budget verifier, not the service.",
+  "prompt": "planning/prompts/2026-10-01T061806Z-sync-docs-push-and-merge.md",
+  "pull_request": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/12",
+  "reviewed_head": "d47b86b",
+  "reviewer": "Claude Code code-review skill (single-context, ten review angles), Claude Opus 5.5",
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-01T06:24:51.163846+00:00"
+}

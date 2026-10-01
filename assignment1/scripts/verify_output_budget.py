@@ -37,12 +37,15 @@ from scripts.verify_m2 import (
     MAX_LOG_BYTES,
     MODEL_PATTERN,
     ProbeState,
+    Reply,
     result,
+    timeout_remaining,
     unused_port,
+    valid_uuid,
 )
 from scripts.verify_m3 import child_environment as m3_environment
 from scripts.verify_m3 import identities as m3_identities
-from scripts.verify_m5 import bounded_reply, readiness, stop_service
+from scripts.verify_m5 import readiness, stop_service
 from scripts.workflow import safe_payload
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,6 +56,8 @@ FORCED_BUDGET = 64
 MODEL_TIMEOUT_SECONDS = 120
 REQUEST_TIMEOUT_SECONDS = 180
 MAX_CHAT_REQUESTS = 4
+# Uncapped production answers can exceed the shared 64 KiB probe bound.
+MAX_CHAT_REPLY_BYTES = 4_194_304
 ONLINE_TIMEOUT_SECONDS = 1200.0
 TOOLS = {
     "filesystem_read_text_file",
@@ -286,6 +291,32 @@ def grade(chat: Chat, status: int, answer: object, record: Mapping[str, Any] | N
     return all(term in answer for term in chat.answer_terms)
 
 
+def chat_reply(client: httpx.Client, state: ProbeState, body: bytes) -> Reply:
+    """Read one bounded chat response without retaining it beyond grading."""
+    with client.stream(
+        "POST",
+        "/chat",
+        content=body,
+        headers={"Content-Type": "application/json"},
+        timeout=timeout_remaining(state.deadline, REQUEST_TIMEOUT_SECONDS + 15),
+    ) as response:
+        chunks: list[bytes] = []
+        size = 0
+        for chunk in response.iter_bytes():
+            timeout_remaining(state.deadline)
+            size += len(chunk)
+            if size > MAX_CHAT_REPLY_BYTES:
+                raise ValueError("The chat response exceeds its processing bound.")
+            chunks.append(chunk)
+        status = response.status_code
+        request_id = response.headers.get("x-request-id", "")
+        instance_id = response.headers.get("x-instance-id", "")
+    payload: object = json.loads(b"".join(chunks))
+    if not isinstance(payload, dict) or not valid_uuid(request_id) or not valid_uuid(instance_id):
+        raise ValueError("The HTTP response contract is invalid.")
+    return Reply(status, request_id, instance_id, payload)
+
+
 def run_scenario(
     root: Path, environment: Mapping[str, str], scenario: Scenario, state: ProbeState
 ) -> dict[str, Any]:
@@ -322,13 +353,10 @@ def run_scenario(
                     if state.model_requests_started >= MAX_CHAT_REQUESTS:
                         raise ValueError("The chat budget is exhausted.")
                     state.model_requests_started += 1
-                    reply = bounded_reply(
+                    reply = chat_reply(
                         client,
                         state,
-                        "POST",
-                        "/chat",
-                        body=json.dumps({"query": chat.query, "session_id": session}).encode(),
-                        maximum_timeout=REQUEST_TIMEOUT_SECONDS + 15,
+                        json.dumps({"query": chat.query, "session_id": session}).encode(),
                     )
                     if reply.instance_id != state.instance_id:
                         raise ValueError("The HTTP response identity is inconsistent.")
@@ -392,7 +420,12 @@ def run_online(root: Path, environment: Mapping[str, str], report: dict[str, Any
             for item in usage
             for key in ("input_tokens", "output_tokens")
         )
-        report["model_calls"] = sum(int(item["model_calls"]) for item in usage) if usage else 0
+        calls = [item.get("model_calls") for item in usage]
+        report["model_calls"] = (
+            sum(cast(int, count) for count in calls)
+            if usage and all(type(count) is int for count in calls)
+            else None
+        )
         report["tool_calls"] = dict(
             sorted(Counter(name for item in usage for name in item["tool_names"]).items())
         )

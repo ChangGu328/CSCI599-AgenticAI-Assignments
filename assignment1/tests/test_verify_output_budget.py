@@ -5,13 +5,18 @@ from __future__ import annotations
 import io
 import json
 import tempfile
+import time
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
+from uuid import uuid4
+
+import httpx
 
 from app.agent import TRUNCATION_NOTICE
 from scripts import verify_output_budget as verifier
+from scripts.verify_m2 import ProbeState
 
 INSTANCE = "instance-under-test"
 
@@ -215,6 +220,46 @@ class OutputBudgetVerifierTests(unittest.TestCase):
             self.assertEqual(report["chat_requests_started"], verifier.MAX_CHAT_REQUESTS)
             self.assertEqual(report["model_calls"], verifier.MAX_CHAT_REQUESTS)
             self.assertEqual(report["output_tokens"], 700 * verifier.MAX_CHAT_REQUESTS)
+
+    def test_chat_reply_accepts_long_answers_within_its_own_bound(self) -> None:
+        identifier = str(uuid4())
+
+        def respond(text_size: int, request_id: str = identifier) -> httpx.MockTransport:
+            body = json.dumps({"response": "x" * text_size}).encode()
+            headers = {"x-request-id": request_id, "x-instance-id": identifier}
+            return httpx.MockTransport(
+                lambda request: httpx.Response(200, content=body, headers=headers)
+            )
+
+        state = ProbeState(time.monotonic() + 30)
+        with httpx.Client(transport=respond(100_000), base_url="http://test") as client:
+            reply = verifier.chat_reply(client, state, b"{}")
+        self.assertEqual((reply.status, len(reply.payload["response"])), (200, 100_000))
+        for transport in (respond(verifier.MAX_CHAT_REPLY_BYTES + 1), respond(10, "not-a-uuid")):
+            with (
+                self.subTest(transport=transport),
+                httpx.Client(transport=transport, base_url="http://test") as client,
+                self.assertRaises(ValueError),
+            ):
+                verifier.chat_reply(client, state, b"{}")
+
+    def test_unknown_runtime_counts_do_not_mask_the_report(self) -> None:
+        def scenario_run(root, environment, scenario, state):
+            state.model_requests_started += len(scenario.chats)
+            chats = [
+                {"name": chat.name, "passed": True, "runtime": record(model_calls=None)}
+                for chat in scenario.chats
+            ]
+            return {"name": scenario.name, "graceful_shutdown": True, "chats": chats}
+
+        with (
+            patch.object(verifier, "identities", return_value={}),
+            patch.object(verifier, "require_cleanup_support"),
+            patch.object(verifier, "run_scenario", side_effect=scenario_run),
+        ):
+            report = verifier.run(self.root, {}, "online")
+        self.assertIsNone(report["model_calls"])
+        self.assertEqual(report["chat_requests_started"], verifier.MAX_CHAT_REQUESTS)
 
 
 if __name__ == "__main__":
