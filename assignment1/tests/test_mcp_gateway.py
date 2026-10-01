@@ -467,9 +467,10 @@ def test_node_runtime_guard_rejects_mismatch_without_secret_output(tmp_path, mon
         return subprocess.CompletedProcess(command, 0, "v26.8.1\n", "private-debug-value")
 
     monkeypatch.setattr(subprocess, "run", mismatch)
-    with pytest.raises(module.GatewayStartupError, match="exact Node version") as error:
+    with pytest.raises(module.GatewayStartupError, match="exact official release") as error:
         module._verify_node("/fixed/node", tmp_path)
     assert "private" not in str(error.value)
+    assert "v24.21.0" in str(error.value) and "found v26.8.1" in str(error.value)
     assert calls[0][0] == ["/fixed/node", "--version"]
     assert calls[0][1]["env"] == {"PATH": module.os.defpath}
     assert calls[0][1]["timeout"] == 3
@@ -805,3 +806,112 @@ async def test_deep_json_failure_is_sanitized_and_next_call_works(tmp_path):
     outcome = await gateway.invoke("weather_geocode_location", {"name": "Public City"})
     assert not outcome.success and outcome.error_code == "invalid_tool_response"
     assert (await gateway.invoke("weather_geocode_location", {"name": "Public City"})).success
+
+
+class FlakyTool:
+    """Labeled double for a discovered MCP tool: fails or succeeds on request."""
+
+    name = "probe"
+
+    def __init__(self) -> None:
+        self.fail = True
+        self.calls = 0
+
+    async def ainvoke(self, call):
+        from langchain_core.messages import ToolMessage
+
+        self.calls += 1
+        if self.fail:
+            raise ConnectionError("synthetic closed transport")
+        return ToolMessage(content="ok", tool_call_id=call["id"], status="success")
+
+
+def availability_gateway(transport: str) -> tuple[MCPGateway, FlakyTool]:
+    tool = FlakyTool()
+    schema = _object_schema({}, [])
+    server = "tavily" if transport == "streamable_http" else "open_meteo"
+    binding = _Binding(server, tool, schema, schema, "Synthetic probe.")
+    inventory = [{"server": server, "transport": transport, "discovered_count": 1, "tools": []}]
+    return MCPGateway({"probe_tool": binding}, inventory, Path(".")), tool
+
+
+@pytest.mark.asyncio
+async def test_stdio_transport_failure_marks_integration_unavailable_and_fails_fast():
+    gateway, tool = availability_gateway("stdio")
+    assert gateway.availability() == {"open_meteo": "available"}
+    assert (await gateway.invoke("probe_tool", {})).error_code == "transport_error"
+    assert gateway.availability() == {"open_meteo": "unavailable"}
+    tool.fail = False
+    assert (await gateway.invoke("probe_tool", {})).error_code == "transport_error"
+    assert tool.calls == 1
+
+
+@pytest.mark.asyncio
+async def test_remote_integration_needs_consecutive_failures_and_recovers():
+    gateway, tool = availability_gateway("streamable_http")
+    for expected in ("available", "available", "unavailable"):
+        await gateway.invoke("probe_tool", {})
+        assert gateway.availability() == {"tavily": expected}
+    tool.fail = False
+    assert (await gateway.invoke("probe_tool", {})).success
+    assert gateway.availability() == {"tavily": "available"}
+
+
+@pytest.mark.asyncio
+async def test_discovery_retries_with_fresh_clients_and_keeps_only_the_live_session(monkeypatch):
+    from contextlib import AsyncExitStack
+
+    attempts: list[object] = []
+    closed: list[int] = []
+    pauses: list[float] = []
+
+    async def flaky_discover(stack, client, server, transport, specifications):
+        number = len(attempts)
+        attempts.append(client)
+        stack.push_async_callback(lambda: _record(closed, number))
+        if number < 2:
+            raise ConnectionError("synthetic startup failure")
+        return {}, {"server": server, "transport": transport}
+
+    async def _record(target, number):
+        target.append(number)
+
+    async def no_sleep(seconds):
+        pauses.append(seconds)
+
+    monkeypatch.setattr(module, "_discover", flaky_discover)
+    monkeypatch.setattr(module.asyncio, "sleep", no_sleep)
+    # The transport double stands in for a client; real clients are covered elsewhere.
+    monkeypatch.setattr(module, "_client", lambda transport: transport)
+    async with AsyncExitStack() as stack:
+        result = await module._discover_with_retry(
+            stack, lambda: object(), "tavily", "streamable_http", {}
+        )
+        assert result[1]["server"] == "tavily"
+        assert closed == [0, 1]
+    assert closed == [0, 1, 2]
+    assert len({id(client) for client in attempts}) == 3
+    assert pauses == list(module.DISCOVERY_RETRY_PAUSES)
+
+
+@pytest.mark.asyncio
+async def test_discovery_gives_up_after_the_configured_attempts(monkeypatch):
+    from contextlib import AsyncExitStack
+
+    calls = []
+
+    async def failing(*args):
+        calls.append(args)
+        raise ConnectionError("synthetic startup failure")
+
+    async def no_sleep(seconds):
+        return None
+
+    monkeypatch.setattr(module, "_discover", failing)
+    monkeypatch.setattr(module.asyncio, "sleep", no_sleep)
+    # The transport double stands in for a client; real clients are covered elsewhere.
+    monkeypatch.setattr(module, "_client", lambda transport: transport)
+    with pytest.raises(ConnectionError):
+        async with AsyncExitStack() as stack:
+            await module._discover_with_retry(stack, lambda: object(), "tavily", "x", {})
+    assert len(calls) == module.DISCOVERY_ATTEMPTS

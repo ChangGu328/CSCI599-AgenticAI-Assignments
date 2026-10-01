@@ -10,7 +10,12 @@ import pytest
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 
-from app.agent import ConversationAgent
+from app.agent import (
+    OUTPUT_TRUNCATED,
+    QUOTATION_NOTICE,
+    TRUNCATION_NOTICE,
+    ConversationAgent,
+)
 from app.answer_contracts import quotation_contract
 from app.errors import ServiceError
 from app.mcp_gateway import ToolOutcome
@@ -247,61 +252,62 @@ async def test_one_repair_uses_existing_sources_counts_usage_and_saves_only_corr
     assert sum(isinstance(message, SystemMessage) for message in model.histories[-1]) == 1
 
 
+async def assert_feedback_never_checkpointed(agent: ConversationAgent) -> None:
+    config: RunnableConfig = {"configurable": {"thread_id": "test"}}
+    saved = repr([snapshot async for snapshot in agent.checkpointer.alist(config)])
+    assert "Revise the draft" not in saved
+    assert "EXCLUDE_PROVIDER_METADATA" not in saved
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("repair", [INVALID, '"Invented text absent from every source"'])
-async def test_failed_repair_is_sanitized_and_does_not_commit_partial_turn(repair: str) -> None:
+async def test_failed_repair_returns_a_labeled_answer_instead_of_an_error(repair: str) -> None:
     model = ScriptedModel(
         [reply("", search=True), reply(INVALID), reply(repair), reply("Recovered.")]
     )
     agent = ConversationAgent(model, gateway=SearchGateway())
     metrics = TurnMetrics()
-    with pytest.raises(ServiceError) as failure:
-        await agent.reply(QUERY, "test", metrics=metrics)
-    assert failure.value.code == "answer_constraint_failed"
-    assert failure.value.status_code == 502
-    assert INVALID not in str(failure.value) and repair not in str(failure.value)
+    result = await agent.reply(QUERY, "test", metrics=metrics)
+    assert result.response == f"{repair}\n\n{QUOTATION_NOTICE}"
+    assert metrics.quotation_unverified is True
     assert metrics.model_calls == metrics.completed_model_calls == 3
     assert (metrics.input_tokens, metrics.output_tokens) == (21, 9)
-    assert await persisted_messages(agent) == []
-    await assert_draft_and_feedback_never_checkpointed(agent)
-    assert (await agent.reply("Recovery question.", "test")).turns == 1
-    assert [m.content for m in model.histories[-1] if isinstance(m, HumanMessage)] == [
-        "Recovery question."
-    ]
+    saved = await persisted_messages(agent)
+    assert saved[-1].content == result.response
+    await assert_feedback_never_checkpointed(agent)
+    assert (await agent.reply("Recovery question.", "test")).turns == 2
 
 
 @pytest.mark.asyncio
-async def test_exhausted_shared_model_budget_does_not_start_repair() -> None:
+async def test_exhausted_explicit_model_budget_labels_without_repair() -> None:
     model = ScriptedModel([reply("", search=True), reply(INVALID), reply(VALID)])
     gateway = SearchGateway()
     agent = ConversationAgent(model, gateway=gateway, max_tool_calls=1, max_model_calls=2)
     metrics = TurnMetrics()
-    with pytest.raises(ServiceError) as failure:
-        await agent.reply(QUERY, "test", metrics=metrics)
-    assert failure.value.code == "answer_constraint_failed"
+    result = await agent.reply(QUERY, "test", metrics=metrics)
+    assert result.response == f"{INVALID}\n\n{QUOTATION_NOTICE}"
     assert len(model.histories) == metrics.model_calls == 2
     assert (metrics.input_tokens, metrics.output_tokens) == (14, 6)
     assert gateway.calls == ["tavily_search"]
-    assert await persisted_messages(agent) == []
-    await assert_draft_and_feedback_never_checkpointed(agent)
+    await assert_feedback_never_checkpointed(agent)
 
 
 @pytest.mark.asyncio
-async def test_repair_tool_request_is_rejected_before_execution() -> None:
+async def test_repair_tool_request_keeps_the_labeled_draft_without_execution() -> None:
     model = ScriptedModel(
         [reply("", search=True), reply(INVALID), reply("", search=True, identifier="forbidden")]
     )
     gateway = SearchGateway()
     agent = ConversationAgent(model, gateway=gateway)
     metrics = TurnMetrics()
-    with pytest.raises(ServiceError) as failure:
-        await agent.reply(QUERY, "test", metrics=metrics)
-    assert failure.value.code == "answer_constraint_failed"
+    result = await agent.reply(QUERY, "test", metrics=metrics)
+    assert result.response == f"{INVALID}\n\n{QUOTATION_NOTICE}"
     assert gateway.calls == ["tavily_search"]
     assert len(metrics.tool_events) == 1 and metrics.model_calls == 3
     assert (metrics.input_tokens, metrics.output_tokens) == (21, 9)
-    assert await persisted_messages(agent) == []
-    await assert_draft_and_feedback_never_checkpointed(agent)
+    saved = await persisted_messages(agent)
+    assert not any(getattr(message, "tool_call_id", None) == "forbidden" for message in saved)
+    await assert_feedback_never_checkpointed(agent)
 
 
 @pytest.mark.asyncio
@@ -362,3 +368,17 @@ async def test_prior_turn_sources_do_not_establish_current_quotation_contract() 
     assert result.response == INVALID and result.model_calls == 1 and result.turns == 2
     assert gateway.calls == ["tavily_search"]
     assert any(isinstance(message, ToolMessage) for message in model.histories[-1])
+
+
+@pytest.mark.asyncio
+async def test_truncated_answer_is_labeled_without_a_pointless_correction() -> None:
+    cut = reply(INVALID)
+    cut.response_metadata = {OUTPUT_TRUNCATED: True}
+    model = ScriptedModel([reply("", search=True), cut, reply(VALID)])
+    metrics = TurnMetrics()
+    result = await ConversationAgent(model, gateway=SearchGateway()).reply(
+        QUERY, "test", metrics=metrics
+    )
+    assert result.response == f"{INVALID}\n\n{TRUNCATION_NOTICE}\n\n{QUOTATION_NOTICE}"
+    assert metrics.model_calls == 2
+    assert metrics.output_truncated is True and metrics.quotation_unverified is True

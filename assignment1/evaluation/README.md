@@ -32,7 +32,8 @@ paths, and missing note quotations before starting any provider.
   exactly from that source's returned content. The quote must contain the required
   subject terms. Whitespace is normalized, and Markdown backtick and asterisk
   delimiters are ignored in the quote and the source (ADR 0019); words, case, and
-  punctuation must match. Every answer URL must come from the result.
+  punctuation must match. Quotes may span a line break, as in the production
+  contract (ADR 0022). Every answer URL must come from the result.
 - Weather: name the resolved city in the final answer, use a candidate for the
   expected city and country; pass its exact
   coordinates to a forecast requested in a later model round; state the first

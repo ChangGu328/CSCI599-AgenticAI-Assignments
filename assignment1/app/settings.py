@@ -45,6 +45,7 @@ class Settings:
     mcp_mode: str = "all"
     max_tool_calls: int | None = None
     max_model_calls: int | None = None
+    log_destination: str = "file"
 
     @property
     def max_response_chars(self) -> int | None:
@@ -97,17 +98,21 @@ def load_settings(root: Path = ROOT, environment: Mapping[str, str] | None = Non
     def value(name: str, default: str = "") -> str:
         return environment.get(name, local.get(name) or default).strip()
 
-    def integer(name: str, default: int, low: int, high: int) -> int:
-        raw = value(name, str(default))
+    def bounded(raw: str, low: int, high: int) -> int:
         if not re.fullmatch(r"[0-9]{1,6}", raw) or not low <= int(raw) <= high:
             raise ConfigurationError("A numeric runtime setting is outside its allowed range.")
         return int(raw)
 
+    def integer(name: str, default: int, low: int, high: int) -> int:
+        return bounded(value(name, str(default)), low, high)
+
     def optional_integer(name: str, low: int, high: int) -> int | None:
         """An unset or empty value means no limit; an explicit one must be in range."""
-        if not value(name):
-            return None
-        return integer(name, low, low, high)
+        raw = value(name)
+        return bounded(raw, low, high) if raw else None
+
+    # Cloud Run sets K_SERVICE; only the real process environment can signal it.
+    cloud_run = bool(environment.get("K_SERVICE", "").strip())
 
     key = value("OPENAI_API_KEY")
     if not key or len(key) > 4096 or any(ord(c) < 33 or ord(c) > 126 for c in key):
@@ -115,7 +120,7 @@ def load_settings(root: Path = ROOT, environment: Mapping[str, str] | None = Non
     model = value("OPENAI_MODEL", "gpt-5.6-sol")
     if len(model) > 100 or not MODEL_PATTERN.fullmatch(model):
         raise ConfigurationError("The configured model identifier is invalid.")
-    host = value("HOST", "127.0.0.1")
+    host = value("HOST", "0.0.0.0" if cloud_run else "127.0.0.1")
     if host not in {"127.0.0.1", "0.0.0.0", "::1"}:
         raise ConfigurationError("HOST must be a supported local bind address.")
     model_timeout = integer("A1_MODEL_TIMEOUT_SECONDS", 120, 1, 300)
@@ -125,6 +130,9 @@ def load_settings(root: Path = ROOT, environment: Mapping[str, str] | None = Non
     mode = value("A1_MCP_MODE", "all")
     if mode not in {"all", "local", "off"}:
         raise ConfigurationError("A1_MCP_MODE must be all, local, or off.")
+    log_destination = value("A1_LOG_DESTINATION", "stdout" if cloud_run else "file")
+    if log_destination not in {"file", "stdout"}:
+        raise ConfigurationError("A1_LOG_DESTINATION must be file or stdout.")
     max_tool_calls = optional_integer("A1_MAX_TOOL_CALLS", 1, 64)
     max_model_calls = optional_integer("A1_MAX_MODEL_CALLS", 2, 65)
     if (
@@ -148,4 +156,5 @@ def load_settings(root: Path = ROOT, environment: Mapping[str, str] | None = Non
         mcp_mode=mode,
         max_tool_calls=max_tool_calls,
         max_model_calls=max_model_calls,
+        log_destination=log_destination,
     )

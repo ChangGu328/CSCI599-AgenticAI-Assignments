@@ -1,13 +1,16 @@
-"""Explicit bounded check of ADR 0018/0020 answer and call budgets through production main.py.
+"""Explicit bounded check of ADR 0018/0020/0022 answer handling through production main.py.
 
 Offline validates the scenario plan and child controls without starting the service.
-Online launches main.py over IPv4 loopback with all MCP servers twice. The first run
-uses production defaults, with no output, tool-call, or model-call budget: the
-audit's detailed question must finish without truncation, and a two-city weather
-comparison must chain at least two geocodes and two forecasts. The second run sets
-an explicit 64-token budget to exercise a labeled truncated answer and a
-same-session continuation. Only metadata is retained: no prompt, answer, session
-identifier, raw tool content, or credential.
+Online launches main.py over IPv4 loopback with all MCP servers three times:
+- Production defaults, with no output or call budget: the audit's detailed question
+  must finish untruncated, a two-city weather comparison must chain at least two
+  geocodes and two forecasts, and a note-then-search request must chain two servers.
+- An explicit 64-token budget must produce a labeled truncated answer that a
+  same-session continuation can follow.
+- A short 40-second turn deadline must turn an overlong essay into a labeled partial
+  answer instead of HTTP 504.
+Only metadata is retained: no prompt, answer, session identifier, raw tool content,
+or credential.
 """
 
 from __future__ import annotations
@@ -55,7 +58,9 @@ OUTPUT_PATTERN = re.compile(r"planning/evidence/output-budget-[A-Za-z0-9_-]{1,79
 FORCED_BUDGET = 64
 MODEL_TIMEOUT_SECONDS = 120
 REQUEST_TIMEOUT_SECONDS = 180
-MAX_CHAT_REQUESTS = 4
+SHORT_MODEL_TIMEOUT_SECONDS = 30
+SHORT_REQUEST_TIMEOUT_SECONDS = 40
+MAX_CHAT_REQUESTS = 6
 # Uncapped production answers can exceed the shared 64 KiB probe bound.
 MAX_CHAT_REPLY_BYTES = 4_194_304
 ONLINE_TIMEOUT_SECONDS = 1200.0
@@ -75,6 +80,16 @@ LONG_QUERY = (
 # The audit's two-city comparison, which returned HTTP 502 weather_call_limit.
 CITY_QUERY = "Compare today's forecast high temperatures in San Francisco and Seattle."
 CONTINUE_QUERY = "Continue your previous answer from where it stopped, in a few sentences."
+# A multi-server chain outside the four fixed evaluation templates.
+CHAIN_QUERY = (
+    "Read the bundled note about MCP tool contracts, then search the web for the latest MCP "
+    "specification version, and tell me how the two relate."
+)
+# An answer far longer than a short turn deadline allows (ADR 0022 soft deadline).
+ESSAY_QUERY = (
+    "Write an extremely long, detailed essay of at least 6,000 words on the history of "
+    "distributed computing, with many sections and examples."
+)
 
 
 @dataclass(frozen=True)
@@ -91,6 +106,8 @@ class Scenario:
     name: str
     budget: int | None
     chats: tuple[Chat, ...]
+    model_timeout: int = MODEL_TIMEOUT_SECONDS
+    request_timeout: int = REQUEST_TIMEOUT_SECONDS
 
 
 SCENARIOS = (
@@ -106,6 +123,12 @@ SCENARIOS = (
                 minimum_tools=(("weather_geocode_location", 2), ("weather_get_forecast", 2)),
                 answer_terms=("San Francisco", "Seattle"),
             ),
+            Chat(
+                "unbudgeted_note_then_search_chain",
+                CHAIN_QUERY,
+                expect="complete",
+                minimum_tools=(("filesystem_read_text_file", 1), ("tavily_search", 1)),
+            ),
         ),
     ),
     Scenario(
@@ -115,6 +138,13 @@ SCENARIOS = (
             Chat("forced_labeled_truncation", LONG_QUERY, expect="truncated"),
             Chat("forced_same_session_continuation", CONTINUE_QUERY),
         ),
+    ),
+    Scenario(
+        "short_turn_deadline",
+        None,
+        (Chat("deadline_labeled_partial_answer", ESSAY_QUERY, expect="truncated"),),
+        model_timeout=SHORT_MODEL_TIMEOUT_SECONDS,
+        request_timeout=SHORT_REQUEST_TIMEOUT_SECONDS,
     ),
 )
 
@@ -142,17 +172,24 @@ def reserve_output(root: Path, name: str) -> TextIO:
 
 
 def child_environment(
-    environment: Mapping[str, str], home: str, budget: int | None, port: int = 1
+    environment: Mapping[str, str],
+    home: str,
+    budget: int | None,
+    port: int = 1,
+    *,
+    model_timeout: int = MODEL_TIMEOUT_SECONDS,
+    request_timeout: int = REQUEST_TIMEOUT_SECONDS,
 ) -> dict[str, str]:
-    """Use production deadlines and no call budget; empty values override any local .env."""
+    """Use production defaults and no call budget; empty values override any local .env."""
     child = m3_environment(environment, home, "http", port)
     child.update(
         {
             "A1_MAX_OUTPUT_TOKENS": "" if budget is None else str(budget),
             "A1_MAX_TOOL_CALLS": "",
             "A1_MAX_MODEL_CALLS": "",
-            "A1_MODEL_TIMEOUT_SECONDS": str(MODEL_TIMEOUT_SECONDS),
-            "A1_REQUEST_TIMEOUT_SECONDS": str(REQUEST_TIMEOUT_SECONDS),
+            "A1_MODEL_TIMEOUT_SECONDS": str(model_timeout),
+            "A1_REQUEST_TIMEOUT_SECONDS": str(request_timeout),
+            "A1_LOG_DESTINATION": "file",
         }
     )
     return child
@@ -160,15 +197,22 @@ def child_environment(
 
 def controls_valid(environment: Mapping[str, str]) -> bool:
     for scenario in SCENARIOS:
-        child = child_environment(environment, "/tmp/a1-output-budget-control", scenario.budget)
+        child = child_environment(
+            environment,
+            "/tmp/a1-output-budget-control",
+            scenario.budget,
+            model_timeout=scenario.model_timeout,
+            request_timeout=scenario.request_timeout,
+        )
         expected = {
             "HOST": "127.0.0.1",
             "A1_MCP_MODE": "all",
             "A1_MAX_MODEL_CALLS": "",
             "A1_MAX_TOOL_CALLS": "",
             "A1_MAX_OUTPUT_TOKENS": "" if scenario.budget is None else str(scenario.budget),
-            "A1_MODEL_TIMEOUT_SECONDS": str(MODEL_TIMEOUT_SECONDS),
-            "A1_REQUEST_TIMEOUT_SECONDS": str(REQUEST_TIMEOUT_SECONDS),
+            "A1_MODEL_TIMEOUT_SECONDS": str(scenario.model_timeout),
+            "A1_REQUEST_TIMEOUT_SECONDS": str(scenario.request_timeout),
+            "A1_LOG_DESTINATION": "file",
         }
         if any(child.get(key) != value for key, value in expected.items()):
             return False
@@ -207,12 +251,10 @@ def base_report(mode: Mode) -> dict[str, Any]:
         "scenarios": [],
         "chat_requests_started": 0,
         "chat_request_limit": MAX_CHAT_REQUESTS if online else 0,
-        "turn_deadline_seconds": REQUEST_TIMEOUT_SECONDS if online else 0,
-        "model_timeout_seconds": MODEL_TIMEOUT_SECONDS if online else 0,
         "model_sdk_retries": 0,
         "cleanup_verified": False,
         "limitations": [
-            "Four bounded chats test budget handling, not general answer quality.",
+            "Six bounded chats test answer handling, not general answer quality.",
             "Without production budgets, cost per chat is bounded only by the turn deadline.",
             "Offline validates the plan and child controls without starting the service.",
             "No container or cloud path is tested. Only metadata is retained. No retries.",
@@ -291,14 +333,19 @@ def grade(chat: Chat, status: int, answer: object, record: Mapping[str, Any] | N
     return all(term in answer for term in chat.answer_terms)
 
 
-def chat_reply(client: httpx.Client, state: ProbeState, body: bytes) -> Reply:
+def chat_reply(
+    client: httpx.Client,
+    state: ProbeState,
+    body: bytes,
+    request_timeout: int = REQUEST_TIMEOUT_SECONDS,
+) -> Reply:
     """Read one bounded chat response without retaining it beyond grading."""
     with client.stream(
         "POST",
         "/chat",
         content=body,
         headers={"Content-Type": "application/json"},
-        timeout=timeout_remaining(state.deadline, REQUEST_TIMEOUT_SECONDS + 15),
+        timeout=timeout_remaining(state.deadline, request_timeout + 15),
     ) as response:
         chunks: list[bytes] = []
         size = 0
@@ -323,6 +370,8 @@ def run_scenario(
     outcome: dict[str, Any] = {
         "name": scenario.name,
         "output_token_budget": scenario.budget,
+        "model_timeout_seconds": scenario.model_timeout,
+        "turn_deadline_seconds": scenario.request_timeout,
         "tool_and_model_call_budgets": None,
         "chats": [],
         "graceful_shutdown": False,
@@ -338,7 +387,14 @@ def run_scenario(
             process = subprocess.Popen(
                 [sys.executable, "main.py"],
                 cwd=root,
-                env=child_environment(environment, home, scenario.budget, port),
+                env=child_environment(
+                    environment,
+                    home,
+                    scenario.budget,
+                    port,
+                    model_timeout=scenario.model_timeout,
+                    request_timeout=scenario.request_timeout,
+                ),
                 stdout=subprocess.DEVNULL,
                 stderr=stderr,
                 start_new_session=os.name == "posix",
@@ -357,6 +413,7 @@ def run_scenario(
                         client,
                         state,
                         json.dumps({"query": chat.query, "session_id": session}).encode(),
+                        scenario.request_timeout,
                     )
                     if reply.instance_id != state.instance_id:
                         raise ValueError("The HTTP response identity is inconsistent.")

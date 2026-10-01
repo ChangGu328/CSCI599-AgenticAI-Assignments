@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -13,7 +14,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMe
 from langchain_core.runnables import RunnableConfig
 from pydantic import SecretStr
 
-from app.agent import ConversationAgent
+from app.agent import ConversationAgent, answer_deadline
 from app.api import create_app
 from app.errors import ServiceError
 from app.mcp_gateway import ToolOutcome
@@ -201,7 +202,7 @@ def test_http_tool_metrics_exclude_content_and_capture_failure(tmp_path: Path) -
     config = Settings(openai_key=SecretStr("synthetic"), mcp_mode="off")
     app = create_app(config, model=model, gateway=DoubleGateway(), log_directory=tmp_path)
     with TestClient(app) as client:
-        assert client.get("/health").json()["stage"] == "M3"
+        assert client.get("/health").json()["tools"] == "enabled"
         reply = client.post(
             "/chat", json={"query": "PRIVATE_QUERY", "session_id": "PRIVATE_SESSION"}
         )
@@ -449,3 +450,56 @@ async def test_deadline_stops_an_unbudgeted_tool_loop_without_committing() -> No
     assert model.calls > 3 and len(gateway.calls) > 3
     config: RunnableConfig = {"configurable": {"thread_id": "a"}}
     assert (await agent.graph.aget_state(config)).values.get("messages", []) == []
+
+
+@pytest.mark.asyncio
+async def test_earlier_turn_tool_transcripts_are_compacted_but_last_turn_is_kept() -> None:
+    model = ScriptedModel(
+        [
+            response(name="tavily_search", identifier="first_search"),
+            response("First answer."),
+            response("Second answer from memory."),
+            response(name="tavily_search", identifier="third_search"),
+            response("Third answer."),
+        ]
+    )
+    agent = ConversationAgent(model, gateway=DoubleGateway())
+    config: RunnableConfig = {"configurable": {"thread_id": "a"}}
+
+    async def saved() -> list[BaseMessage]:
+        return (await agent.graph.aget_state(config)).values["messages"]
+
+    await agent.reply("Search once.", "a")
+    assert sum(isinstance(m, ToolMessage) for m in await saved()) == 1
+    await agent.reply("Use the previous result.", "a")
+    # The second turn still saw the first turn's tool result before compaction.
+    assert any(isinstance(m, ToolMessage) for m in model.histories[2])
+    after_second = await saved()
+    assert not any(
+        isinstance(m, ToolMessage) or getattr(m, "tool_calls", None) for m in after_second
+    )
+    assert [m.content for m in after_second if isinstance(m, HumanMessage)] == [
+        "Search once.",
+        "Use the previous result.",
+    ]
+    await agent.reply("Search again.", "a")
+    tool_ids = [m.tool_call_id for m in await saved() if isinstance(m, ToolMessage)]
+    assert tool_ids == ["third_search"]
+
+
+@pytest.mark.asyncio
+async def test_model_calls_see_the_soft_answer_deadline_of_their_turn() -> None:
+    seen: list[float | None] = []
+
+    class DeadlineModel:
+        async def complete(self, messages: list[BaseMessage]) -> AIMessage:
+            seen.append(answer_deadline())
+            return response("Done.")
+
+    agent = ConversationAgent(DeadlineModel(), request_timeout_seconds=40)
+    started = time.monotonic()
+    await agent.reply("Question.", "a")
+    assert seen[0] is not None
+    # Forty-second turn: the margin is min(5 s, 10 percent) = 4 s.
+    assert started + 35.5 < seen[0] < time.monotonic() + 36.5
+    assert answer_deadline() is None

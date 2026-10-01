@@ -115,6 +115,13 @@ class OutputBudgetVerifierTests(unittest.TestCase):
             self.assertEqual(child["LANGSMITH_TRACING"], "false")
             self.assertNotIn("OPENAI_BASE_URL", child)
             self.assertNotIn("HTTP_PROXY", child)
+            self.assertEqual(child["A1_LOG_DESTINATION"], "file")
+        short = verifier.child_environment(
+            ambient, str(self.root), None, 4321, model_timeout=30, request_timeout=40
+        )
+        self.assertEqual(
+            (short["A1_MODEL_TIMEOUT_SECONDS"], short["A1_REQUEST_TIMEOUT_SECONDS"]), ("30", "40")
+        )
         self.assertTrue(verifier.controls_valid(ambient))
 
     def test_offline_starts_nothing_and_retains_no_query_text(self) -> None:
@@ -134,7 +141,8 @@ class OutputBudgetVerifierTests(unittest.TestCase):
         self.assertNotIn("Continue your previous answer", text)
 
     def test_grading_requires_success_and_each_chat_expectation(self) -> None:
-        long_answer, cities = verifier.SCENARIOS[0].chats
+        long_answer, cities, chain = verifier.SCENARIOS[0].chats
+        (deadline,) = verifier.SCENARIOS[2].chats
         forced, continuation = verifier.SCENARIOS[1].chats
         labeled = "Partial answer\n\n" + TRUNCATION_NOTICE
         chained = record(
@@ -147,6 +155,13 @@ class OutputBudgetVerifierTests(unittest.TestCase):
         self.assertTrue(verifier.grade(cities, 200, city_answer, chained))
         self.assertTrue(verifier.grade(forced, 200, labeled, record(output_truncated=True)))
         self.assertTrue(verifier.grade(continuation, 200, labeled, record(output_truncated=True)))
+        self.assertTrue(verifier.grade(deadline, 200, labeled, record(output_truncated=True)))
+        both = record(tool_names=["filesystem_read_text_file", "tavily_search"])
+        self.assertTrue(verifier.grade(chain, 200, "Related answer.", both))
+        self.assertFalse(
+            verifier.grade(chain, 200, "Related answer.", record(tool_names=["tavily_search"]))
+        )
+        self.assertFalse(verifier.grade(deadline, 200, "Complete answer.", record()))
         one_city = record(tool_names=["weather_geocode_location", "weather_get_forecast"])
         for chat, status, answer, runtime in (
             (long_answer, 200, labeled, record(output_truncated=True)),

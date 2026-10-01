@@ -44,7 +44,12 @@ def test_http_memory_isolation_and_private_telemetry(tmp_path: Path) -> None:
     with TestClient(application) as client:
         health = client.get("/health")
         instance = health.json()["instance_id"]
-        assert health.json()["stage"] == "M2"
+        assert health.json() == {
+            "status": "ok",
+            "instance_id": instance,
+            "tools": "disabled",
+            "integrations": {},
+        }
         assert model.histories == []
         ids = []
         for session, query in [
@@ -258,3 +263,21 @@ async def test_admission_bounds_slow_bodies_before_model_work(tmp_path: Path) ->
             assert (
                 await client.post("/chat", json={"query": "next", "session_id": "a"})
             ).status_code == 200
+
+
+def test_health_reports_degraded_integrations_with_503(tmp_path: Path) -> None:
+    class DegradedGateway:
+        tools: list[object] = []
+
+        def availability(self) -> dict[str, str]:
+            return {"filesystem": "available", "tavily": "unavailable"}
+
+    application = create_app(
+        settings(), model=RecordingModel(), gateway=DegradedGateway(), log_directory=tmp_path
+    )
+    with TestClient(application) as client:
+        health = client.get("/health")
+    assert health.status_code == 503
+    assert health.json()["status"] == "degraded"
+    assert health.json()["integrations"] == {"filesystem": "available", "tavily": "unavailable"}
+    assert health.json()["tools"] == "enabled"

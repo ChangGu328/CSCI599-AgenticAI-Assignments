@@ -89,7 +89,7 @@ The fixture is not one of the three production MCP integrations.
 | Injected condition | Implemented outcome | Verified recovery boundary |
 | --- | --- | --- |
 | Exit before initialization | Bounded discovery failure | Owned child is gone; no serving instance was established |
-| Exit during a tool call | `transport_error` | Service remains usable for a no-tool request; failed integration requires restart |
+| Exit during a tool call | `transport_error` | Service remains usable for a no-tool request; `/health` reports the integration unavailable (HTTP 503, ADR 0021) so a liveness probe can restart it |
 | Valid MCP `isError: true` | `server_tool_error` | Error-status tool message and a subsequent healthy lookup |
 | Invalid JSON payload, schema-invalid envelope, or excessive nesting | `invalid_tool_response` | Sanitized error and a subsequent healthy lookup |
 | Tool does not answer | `tool_timeout` | Next lookup succeeds on the surviving fixture connection |
@@ -101,8 +101,10 @@ the conversational turn completed; request-level failures produce controlled HTT
 errors. Tests verify error status and metadata independently of that final prose.
 The offline double's explanation is not evidence that the real model always
 describes every future service failure correctly. The application does not
-automatically reconnect a terminated MCP child. Restart the local service to
-restore that integration; restart also clears instance-lifetime session memory.
+automatically reconnect a terminated MCP child. Since ADR 0021, `/health` reports
+the failed integration with HTTP 503 so a liveness probe can restart the instance.
+Locally, restart the service yourself. A restart also clears instance-lifetime
+session memory.
 
 ## Repeatable native verification
 

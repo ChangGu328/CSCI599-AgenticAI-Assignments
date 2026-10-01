@@ -287,10 +287,21 @@ a command argument or summary.
 - Keep the repository private unless the owner explicitly changes that decision.
 - Cloud deployment must read `PORT`, listen on `0.0.0.0`, use a multi-stage slim
   image with a non-root runtime, and use a cloud-accessible model. Its request
-  timeout must cover the turn deadline (180 seconds by default, ADR 0020).
+  timeout must cover the turn deadline (180 seconds by default, ADR 0020). Per
+  ADR 0021:
+  - install the exact `.node-version` release from the official distribution, not a
+    distribution `nodejs` package;
+  - allocate at least 1 GiB of memory;
+  - configure a liveness probe on `/health`, which returns 503 when an MCP
+    integration has failed;
+  - rely on the `K_SERVICE` defaults for `0.0.0.0` binding and stdout metadata logs.
 - Quotation checks in the production contract and the M4 grader ignore only Markdown
   backtick and asterisk delimiters (ADR 0019); words, case, and punctuation must
-  match exactly. Keep the two implementations separate.
+  match exactly. Keep the two implementations separate. An unverifiable quotation
+  returns a labeled answer, not an error (ADR 0022).
+- Answers stream with a soft turn deadline, and earlier turns' tool transcripts are
+  compacted from the checkpoint (ADR 0022). Neither may become an output or call
+  limit.
 - Instance-lifetime memory is sufficient; do not claim durable memory or strong
   identity authentication from a user-supplied session identifier.
 

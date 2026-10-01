@@ -2,7 +2,8 @@
 
 - Status: accepted implementation within the acceptance repair. Its matching rule is
   amended by [ADR 0019](0019-markdown-insensitive-quotation-matching.md), which ignores
-  Markdown backtick and asterisk delimiters.
+  Markdown backtick and asterisk delimiters. Its HTTP 502 on an unverifiable quote is
+  replaced by a labeled answer in [ADR 0022](0022-deadline-aware-answers-and-quotation-notice.md).
 - Branch: `fix/a1-weather-answer-context`.
 - Owner prompt: [resolve acceptance](../prompts/2026-09-30T075449Z-resolve-weather-acceptance-close-pr.md).
 - Decision snapshot: [reproduced failure and response](../evidence/quotation-repair-decision-20260930.json).

@@ -9,6 +9,7 @@ import logging
 import os
 import secrets
 import stat
+import sys
 from datetime import UTC, datetime
 from io import BufferedWriter, FileIO, TextIOWrapper
 from logging.handlers import RotatingFileHandler
@@ -83,24 +84,42 @@ class PrivateRotatingHandler(RotatingFileHandler):
 
 
 class Telemetry:
-    """One rotating writer per process; file data is explicitly allowlisted."""
+    """One writer per process; records are explicitly allowlisted metadata.
 
-    def __init__(self, instance_id: str, model: str, directory: Path | None = None) -> None:
+    ``file`` keeps private rotating local logs. ``stdout`` emits the same JSON lines
+    for a platform log collector such as Cloud Logging and creates no files.
+    """
+
+    def __init__(
+        self,
+        instance_id: str,
+        model: str,
+        directory: Path | None = None,
+        *,
+        destination: str = "file",
+    ) -> None:
         self.instance_id = instance_id
         self.model = model
         self._salt = secrets.token_bytes(32)
-        self._handler: RotatingFileHandler | None = None
+        self._handler: logging.Handler | None = None
         self._logger = logging.Logger("assignment1.metadata", level=logging.INFO)
         self._logger.propagate = False
+        if destination == "stdout":
+            self._handler = logging.StreamHandler(sys.stdout)
+            self._handler.setFormatter(logging.Formatter("%(message)s"))
+            self._logger.addHandler(self._handler)
+            return
+        if destination != "file":
+            raise ValueError("The telemetry destination must be file or stdout.")
         directory = ROOT / ".artifacts/runtime-logs" if directory is None else directory
         for path in (directory, *directory.parents):
             if path.is_symlink():
                 raise ValueError("Runtime log paths must not contain symbolic links.")
         directory.mkdir(parents=True, exist_ok=True, mode=0o700)
-        destination = directory / "events.jsonl"
-        _validate_log_targets(str(destination), 2)
+        log_file = directory / "events.jsonl"
+        _validate_log_targets(str(log_file), 2)
         self._handler = PrivateRotatingHandler(
-            destination, maxBytes=2_000_000, backupCount=2, encoding="ascii"
+            log_file, maxBytes=2_000_000, backupCount=2, encoding="ascii"
         )
         self._handler.setFormatter(logging.Formatter("%(message)s"))
         self._logger.addHandler(self._handler)
@@ -135,6 +154,7 @@ class Telemetry:
             "model_calls": metrics.model_calls if metrics else 0,
             "tool_calls": len(metrics.tool_events) if metrics else 0,
             "output_truncated": metrics.output_truncated if metrics else False,
+            "quotation_unverified": metrics.quotation_unverified if metrics else False,
             "tool_names": metrics.tool_names if metrics else [],
             "tool_events": metrics.tool_events if metrics else [],
         }

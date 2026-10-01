@@ -61,6 +61,8 @@ call. The final-answer character limit was derived from the output budget.
   timeout fails with HTTP 504 instead of returning a labeled partial answer. At the
   audited rate of about 56 tokens per second, that happens at roughly 6,700 output
   tokens. Labeled truncation applies only when an output maximum stops the answer.
+  [ADR 0022](0022-deadline-aware-answers-and-quotation-notice.md) later resolved this
+  with streaming and a soft deadline, and compacted earlier-turn tool transcripts.
 - Every tool result in a turn, up to 12,000 characters each, is resent on later
   model calls and saved with a successful turn. A very long chain can exceed the
   model context window, which returns HTTP 502 `model_failure`. Long successful

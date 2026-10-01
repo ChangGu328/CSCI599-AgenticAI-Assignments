@@ -45,8 +45,10 @@ curl -sS http://127.0.0.1:8080/chat \
 
 Successful chat responses contain exactly `{"response":"..."}`. Generated
 `X-Request-ID` and `X-Instance-ID` headers correlate requests with local metadata.
-`Cache-Control: no-store` is included. `/health` reports process readiness and
-instance identity without a provider request; it does not prove credential access.
+`Cache-Control: no-store` is included. `/health` reports readiness, instance
+identity, tool mode, and MCP integration availability without a provider request.
+It returns 503 when an integration has failed (ADR 0021) and does not prove
+credential access.
 Interactive local API documentation is available at `/docs`.
 
 The configured `gpt-5.6-sol` model passed actual HTTP verification. Other syntactically
@@ -134,7 +136,9 @@ A timeout/error never proves that the provider incurred no charge.
 
 ## Logging and privacy
 
-The runtime automatically writes `.artifacts/runtime-logs/events.jsonl` and at most
+With `A1_LOG_DESTINATION=stdout` (the Cloud Run default, ADR 0021) the same records
+go to stdout and no files are written. Otherwise the runtime writes
+`.artifacts/runtime-logs/events.jsonl` and at most
 two rotated backups. New log files use mode 0600 and the created log directory uses
 0700. Symlink log paths are rejected. `.artifacts/` is excluded from Git, build and
 submission contexts by existing ignore policies.

@@ -130,8 +130,8 @@ acceptance remain unverified by this run.
 | Offline test module | Behavior verified with explicit test doubles |
 | --- | --- |
 | [test_agent.py](../tests/test_agent.py) | Native checkpointer reuse and successful history, interleaved isolation, same-session serialization, parallel sessions, timeout/cancellation recovery, capacity and attempt bounds, malformed/oversized answers, and disabled tracing |
-| [test_api.py](../tests/test_api.py) | Strict HTTP validation before provider work, body/content-type errors, safe failure recovery, lifespan ownership, admission of slow bodies, metadata privacy, and memory routing |
-| [test_settings_provider.py](../tests/test_settings_provider.py) | Explicit provider settings, output-budget range and derived answer limit, safe configuration/error categories, labeled budget truncation versus rejected incomplete answers, client cleanup, and private rotating logs |
+| [test_api.py](../tests/test_api.py) | Strict HTTP validation before provider work, body/content-type errors, safe failure recovery, lifespan ownership, admission of slow bodies, metadata privacy, memory routing, and 503 degraded health |
+| [test_settings_provider.py](../tests/test_settings_provider.py) | Explicit provider settings, output-budget range and derived answer limit, safe configuration/error categories, labeled budget truncation versus rejected incomplete answers, streamed soft-deadline partial answers, Cloud Run defaults, stdout telemetry, client cleanup, and private rotating logs |
 | [test_verify_m2.py](../tests/test_verify_m2.py) | Paid-call opt-in, no-overwrite evidence, isolated environment, request/deadline bounds, instance-correlated usage, and synthetic descendant cleanup |
 
 Use the separate live command only when actual provider verification is warranted:
@@ -161,8 +161,8 @@ labeled doubles.
 
 | Offline module | M3 verification scope |
 | --- | --- |
-| [test_mcp_gateway.py](../tests/test_mcp_gateway.py) | Genuine local Filesystem/Open-Meteo discovery and cleanup; narrower plus discovered schemas; translations; forbidden names/paths/fields; finite values; bounded reconstructed results; sanitized failures; environment controls |
-| [test_tool_loop.py](../tests/test_tool_loop.py) | Real graph with provider/tool doubles: no-tool option, dependent geocode-to-forecast mechanics, complete-turn history, repeated search, shared loop bounds, controlled errors, cancelled attempts, and content-free metrics |
+| [test_mcp_gateway.py](../tests/test_mcp_gateway.py) | Genuine local Filesystem/Open-Meteo discovery and cleanup; narrower plus discovered schemas; translations; forbidden names/paths/fields; finite values; bounded reconstructed results; sanitized failures; environment controls; integration availability and startup retries |
+| [test_tool_loop.py](../tests/test_tool_loop.py) | Real graph with provider/tool doubles: no-tool option, dependent geocode-to-forecast mechanics, complete-turn history, repeated search, optional loop bounds, deadline-bounded loops, transcript compaction, controlled errors, cancelled attempts, and content-free metrics |
 | [test_tool_concurrency.py](../tests/test_tool_concurrency.py) | Guaranteed overlapping model and tool calls with independent usage totals, event objects, transcripts, and native session messages |
 | [test_verify_m3.py](../tests/test_verify_m3.py) | Explicit probe modes, immutable evidence reservation, bounded requests, environment/metadata filters, and process cleanup controls |
 
@@ -278,7 +278,8 @@ for 17 sources. Locked Python and Node audits found no known vulnerabilities.
 The fault tests assert both the error-status ToolMessage and safe code, then perform
 another request. A handled tool failure may yield HTTP 200 with an explanation;
 an expired request yields HTTP 504. A dead MCP child is not auto-reconnected:
-the EOF case proves that a later no-tool request works. Surviving fixture
+the EOF case proves that a later no-tool request works and that `/health` then
+returns 503 with the integration unavailable (ADR 0021). Surviving fixture
 connections additionally prove successful subsequent tool requests. The model is
 a clearly labeled script, so these tests do not count as real-model fault reasoning.
 

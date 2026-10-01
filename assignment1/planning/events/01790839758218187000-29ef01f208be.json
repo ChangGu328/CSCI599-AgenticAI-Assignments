@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/readiness-decision-20261001.json",
+      "sha256": "36dca09f10c4f57a9d99ab46b8feab38d11483b0f6fd1f82c5bcb9dd193f97bb"
+    },
+    {
+      "path": "planning/evidence/answer-handling-decision-20261001.json",
+      "sha256": "51250049f1dbd99f71265cc20f541534e9b7f3304f1f5b0887a11784e0419280"
+    }
+  ],
+  "git_commit": "5100ddbdc345d4c01f6499213d4f0f4560e873bd",
+  "id": "01790839758218187000-29ef01f208be",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Implement ADR 0021 (Cloud Run bind and stdout-log defaults, discovery retries, integration availability with 503 degraded health, Node diagnostics) and ADR 0022 (streamed soft-deadline answers, earlier-turn transcript compaction, unverified-quotation notice, reason-only truncation, grader multi-line quotes), remove the unused tavily-mcp package, neutral no-tool wording, and documentation for M1-M6, L1-L3.",
+  "timestamp_utc": "2026-10-01T07:29:18.218205+00:00"
+}
