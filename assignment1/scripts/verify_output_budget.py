@@ -7,8 +7,8 @@ Online launches main.py over IPv4 loopback with all MCP servers three times:
   geocodes and two forecasts, and a note-then-search request must chain two servers.
 - An explicit 64-token budget must produce a labeled truncated answer that a
   same-session continuation can follow.
-- A short 40-second turn deadline must turn an overlong essay into a labeled partial
-  answer instead of HTTP 504.
+- A short 40-second turn deadline must turn the long answer into a labeled partial
+  answer instead of HTTP 504 for the same long question.
 Only metadata is retained: no prompt, answer, session identifier, raw tool content,
 or credential.
 """
@@ -85,11 +85,6 @@ CHAIN_QUERY = (
     "Read the bundled note about MCP tool contracts, then search the web for the latest MCP "
     "specification version, and tell me how the two relate."
 )
-# An answer far longer than a short turn deadline allows (ADR 0022 soft deadline).
-ESSAY_QUERY = (
-    "Write an extremely long, detailed essay of at least 6,000 words on the history of "
-    "distributed computing, with many sections and examples."
-)
 
 
 @dataclass(frozen=True)
@@ -142,7 +137,8 @@ SCENARIOS = (
     Scenario(
         "short_turn_deadline",
         None,
-        (Chat("deadline_labeled_partial_answer", ESSAY_QUERY, expect="truncated"),),
+        # The long question streams about 3,300 tokens, past a 40-second deadline.
+        (Chat("deadline_labeled_partial_answer", LONG_QUERY, expect="truncated"),),
         model_timeout=SHORT_MODEL_TIMEOUT_SECONDS,
         request_timeout=SHORT_REQUEST_TIMEOUT_SECONDS,
     ),

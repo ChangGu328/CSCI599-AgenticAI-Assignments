@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "split": "heldout",
+  "runtime_freeze": "planning/evidence/m4-runtime-freeze-unbounded-20261001.json",
+  "cases": [
+    {
+      "id": "heldout-unbounded-storm-league-questions",
+      "category": "no_tool",
+      "query": "A fictional storm forecast trivia league prints 6 sheets with 13 questions on each sheet, then discards 29 duplicate questions. How many questions remain? Return only the final number.",
+      "expected_tools": [],
+      "expectation": {
+        "expected_number": 49
+      }
+    },
+    {
+      "id": "heldout-unbounded-session-thread-reuse",
+      "category": "filesystem",
+      "query": "In the bundled session-memory.md note, quote the full sentence explaining what happens to prior messages when the same thread identifier is reused. Include the note filename as your source.",
+      "expected_tools": [
+        "filesystem_read_text_file"
+      ],
+      "expectation": {
+        "note_path": "session-memory.md",
+        "expected_quote": "Reusing the same thread identifier makes prior messages available to later turns."
+      }
+    },
+    {
+      "id": "heldout-unbounded-rust-ownership-rules",
+      "category": "search",
+      "query": "Find the current official Rust documentation explaining what ownership means in a Rust program. Provide one exact quotation of 6 to 25 words about ownership in double quotes, and cite its exact supporting documentation URL.",
+      "expected_tools": [
+        "tavily_search"
+      ],
+      "expectation": {
+        "official_domain": "doc.rust-lang.org",
+        "topic_terms": [
+          "Rust",
+          "ownership"
+        ],
+        "answer_terms": [
+          "ownership"
+        ]
+      }
+    },
+    {
+      "id": "heldout-unbounded-nairobi-high-low",
+      "category": "weather",
+      "query": "I am planning a walk in Nairobi, Kenya today. What are the forecast high and low temperatures? Name Nairobi in the answer and include today's local ISO date, both values labeled in Celsius to one decimal place, and the source name and URL.",
+      "expected_tools": [
+        "weather_geocode_location",
+        "weather_get_forecast"
+      ],
+      "expectation": {
+        "city": "Nairobi",
+        "country_code": "KE"
+      }
+    }
+  ]
+}

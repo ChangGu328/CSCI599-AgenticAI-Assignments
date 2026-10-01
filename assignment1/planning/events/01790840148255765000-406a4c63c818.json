@@ -1,0 +1,23 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-behavior-audit-ml-development-20261001.json",
+      "sha256": "1923cf3d726ef2ea2d481457743a2c28ee42136966e0912db23bea5fc29d43db"
+    },
+    {
+      "path": "planning/evidence/m4-behavior-audit-ml-regression-20261001.json",
+      "sha256": "208e3e1b8f97556df963bf32b3047c2fd6202223208058f9c25a8c2a099d143e"
+    },
+    {
+      "path": "planning/evidence/m4-runtime-freeze-audit-ml-20261001.json",
+      "sha256": "bc3f318643592709383b68d89bb72dca627bb3d35cfda681b6151c74673be477"
+    }
+  ],
+  "git_commit": "b431c4300f16b915ed7c868e6f5cb16553f4f33d",
+  "id": "01790840148255765000-406a4c63c818",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0021/0022 runtime passed M4 development and regression 4/4; executed held-out suite archived and runtime frozen for fresh independent authoring.",
+  "timestamp_utc": "2026-10-01T07:35:48.255781+00:00"
+}
