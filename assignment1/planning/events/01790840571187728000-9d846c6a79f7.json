@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/audit-ml-scanner-review-20261001.json",
+      "sha256": "7eeae54811020465799ba75a5687d65b93e8d10558e1ddcdf66a21ef3b9e44d3"
+    }
+  ],
+  "git_commit": "d049037ef488a00903b878283170936dc59c4287",
+  "id": "01790840571187728000-9d846c6a79f7",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Allowlist the two revised public file digests (app/api.py and tests/test_api.py) with exact field, digest, and path scope, including CI export names; emulated scan has 0 candidates and eight scope controls passed.",
+  "timestamp_utc": "2026-10-01T07:42:51.187740+00:00"
+}

@@ -1,0 +1,71 @@
+{
+  "branch": "fix/a1-audit-medium-low",
+  "change": "Two allowlist entries require the exact matched field and digest. The API digest is allowed in workflow events, the 13 named new reports, and the fixed-name CI and isolated-CI exports that CI regenerates. The test digest is allowed only in workflow events. Default rules stay active.",
+  "classified_findings": [
+    {
+      "count": 55,
+      "digest": "288021ba3aba5dc3b513665b0c993e8cc14d9923ad62d3b12ee32f77a9c404df",
+      "field": "app/api.py source digest",
+      "locations": "36 workflow events and 13 named new reports",
+      "verification": "Recomputed SHA-256 of app/api.py at the branch head."
+    },
+    {
+      "count": 36,
+      "digest": "ab6665c1307ca0ddb1a4a0fffd6bad8815464d53941465144c74fcbc263962d0",
+      "field": "tests/test_api.py source digest",
+      "locations": "36 workflow events",
+      "verification": "Recomputed SHA-256 of tests/test_api.py at the branch head."
+    }
+  ],
+  "kind": "scanner_review",
+  "limitations": [
+    "Scope controls ran against the emulated rule; the CI scans on the pushed head are authoritative."
+  ],
+  "local_method": "Gitleaks is not installed locally; the agent emulated the default generic-api-key rule (pattern and 3.5 entropy threshold) with this repository's allowlists. The CI history and export scans are authoritative.",
+  "post_change_emulation": "0 candidates over origin/main..HEAD.",
+  "schema_version": 1,
+  "scope_controls": [
+    {
+      "control": "API digest in a named new report",
+      "expected": "allowed",
+      "result": "passed"
+    },
+    {
+      "control": "API digest in a CI export",
+      "expected": "allowed",
+      "result": "passed"
+    },
+    {
+      "control": "API digest in a workflow event",
+      "expected": "allowed",
+      "result": "passed"
+    },
+    {
+      "control": "test digest in a workflow event",
+      "expected": "allowed",
+      "result": "passed"
+    },
+    {
+      "control": "API digest in an unlisted report",
+      "expected": "flagged",
+      "result": "passed"
+    },
+    {
+      "control": "test digest in a report",
+      "expected": "flagged",
+      "result": "passed"
+    },
+    {
+      "control": "different digest in the API field of an event",
+      "expected": "flagged",
+      "result": "passed"
+    },
+    {
+      "control": "synthetic credential-shaped value in an event",
+      "expected": "flagged",
+      "result": "passed"
+    }
+  ],
+  "timestamp_utc": "2026-10-01T07:42:51.136833+00:00",
+  "trigger": "Pre-push emulation of the CI Gitleaks generic-api-key rule over origin/main..HEAD found 91 candidates, all public SHA-256 digests of two files changed in b431c43."
+}
