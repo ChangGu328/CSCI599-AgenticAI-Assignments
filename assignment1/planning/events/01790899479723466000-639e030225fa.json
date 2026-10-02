@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pre-m5c-hardening-decision-20261002.json",
+      "sha256": "480d796062b31aa2376290fa99b540e5d85fd20c97d046ff2414660ca657202b"
+    }
+  ],
+  "git_commit": "e7a3607792189a989e6b66c781bc0ba03702c20c",
+  "id": "01790899479723466000-639e030225fa",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0023: empty settings mean defaults, latest-only checkpoint pruning, non-fatal Tavily with 503 reserved for stdio, idle session expiry, empty geocode results, neutral truncation notice, draft-preserving quotation correction.",
+  "timestamp_utc": "2026-10-02T00:04:39.723479+00:00"
+}
