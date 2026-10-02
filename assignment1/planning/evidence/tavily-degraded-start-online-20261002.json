@@ -1,0 +1,78 @@
+{
+  "adr": "planning/decisions/0023-pre-m5c-runtime-hardening.md",
+  "chat_metadata": [
+    {
+      "error_code": null,
+      "input_tokens": 783,
+      "model_calls": 1,
+      "output_tokens": 5,
+      "status_code": 200,
+      "tool_events": []
+    },
+    {
+      "error_code": null,
+      "input_tokens": 1633,
+      "model_calls": 2,
+      "output_tokens": 85,
+      "status_code": 200,
+      "tool_events": [
+        {
+          "error_code": "integration_unavailable",
+          "name": "tavily_search",
+          "server": "tavily",
+          "success": false
+        }
+      ]
+    },
+    {
+      "error_code": null,
+      "input_tokens": 802,
+      "model_calls": 1,
+      "output_tokens": 5,
+      "status_code": 200,
+      "tool_events": []
+    }
+  ],
+  "checks": {
+    "health_reports_tavily_unavailable": true,
+    "health_status_degraded_without_503": true,
+    "health_still_200_after_search": true,
+    "no_tool_chat_succeeds": true,
+    "same_session_recall_succeeds": true,
+    "search_answer_not_empty": true,
+    "search_attempt_was_controlled": true,
+    "search_chat_returns_http_200": true,
+    "service_exited": true,
+    "service_started_despite_tavily_failure": true
+  },
+  "finished_utc": "2026-10-02T00:28:42.093927+00:00",
+  "health": {
+    "integrations": {
+      "filesystem": "available",
+      "open_meteo": "available",
+      "tavily": "unavailable"
+    },
+    "status": "degraded",
+    "status_code": 200,
+    "tools": "enabled"
+  },
+  "kind": "tavily_degraded_start_online",
+  "limitations": [
+    "An invalid credential simulates a Tavily failure; a network outage was not tested.",
+    "Three chats are a smoke test, not a quality benchmark."
+  ],
+  "method": "Launched main.py over loopback TCP with all three MCP servers configured and a synthetic invalid Tavily credential, the real OpenAI provider from the private .env, and stdout metadata logs. Prompts, answers, session identifiers, and raw tool content are not retained; checks are booleans.",
+  "runner": "Agent-authored scratchpad script outside the repository, run through workflow.py run.",
+  "schema_version": 1,
+  "script_sha256": "5ca62df416bb8e9d1388427b6eeda97bd490235a029b2e7261e256d293b44df2",
+  "started_utc": "2026-10-02T00:28:31.317783+00:00",
+  "startup_seconds": 6.1,
+  "status": "passed",
+  "totals": {
+    "chats": 3,
+    "input_tokens": 3218,
+    "model_calls": 4,
+    "output_tokens": 95,
+    "tavily_attempts": 1
+  }
+}

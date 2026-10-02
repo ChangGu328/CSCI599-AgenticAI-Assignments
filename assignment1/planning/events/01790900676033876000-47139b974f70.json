@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-behavior-pre-m5c-heldout-20261002.json",
+      "sha256": "3abda01bc9cc593108bcab432d5701bffd7044931094b2bb5cd38a01e5897478"
+    }
+  ],
+  "git_commit": "f04885658db96baa325b9039dcd3090d94dbbb7f",
+  "id": "01790900676033876000-47139b974f70",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "First ADR 0023 held-out execution failed: arithmetic and note passed, the Django search case failed under the evaluator's one-search cap, and weather did not run. Report preserved unchanged; suite archived.",
+  "timestamp_utc": "2026-10-02T00:24:36.033885+00:00"
+}

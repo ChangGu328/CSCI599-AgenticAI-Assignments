@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pre-m5c-verification-20261002.json",
+      "sha256": "7d3e1d0b82f00dc155b1ca0223604bd4aad715788e15273c74d50fe6f0072f3a"
+    }
+  ],
+  "git_commit": "531d940c1b682ba20da08525193325ad5cc8fe11",
+  "id": "01790901152910017000-b7b91e026510",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0023 repairs verified: 546 offline tests, static checks, offline verifiers, standalone copy; live budget verifier, development and regression 4/4, second fresh held-out 4/4 after a disclosed first failure, M5 native 22/22, and a live Tavily outage start.",
+  "timestamp_utc": "2026-10-02T00:32:32.910028+00:00"
+}

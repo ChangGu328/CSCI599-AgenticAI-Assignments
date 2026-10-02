@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-02T000335Z-fix-pre-m5c-findings.md",
+      "sha256": "f9fded5b61f9690d858a6d8872b71671ed0d7911f42c76c94c9d28cd004017f5"
+    }
+  ],
+  "git_commit": "e7a3607792189a989e6b66c781bc0ba03702c20c",
+  "id": "01790899479677116000-36989bf2c1b1",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instructed fixing pre-M5C findings P1-P8 (English translation): Tavily startup failure reported in /health without 503, idle-timeout session cleanup, synchronized docs, audit branch stays local.",
+  "timestamp_utc": "2026-10-02T00:04:39.677137+00:00"
+}

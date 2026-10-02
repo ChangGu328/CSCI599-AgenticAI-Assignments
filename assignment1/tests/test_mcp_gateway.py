@@ -389,7 +389,8 @@ async def test_invalid_forecast_arguments_never_reach_adapter(tmp_path, argument
 @pytest.mark.parametrize(
     "payload",
     [
-        {"generationtime_ms": 1},
+        {"error": True, "reason": "Synthetic invalid request"},
+        {"results": "not a list"},
         {"results": [{"name": "Nowhere", "latitude": float("nan"), "longitude": 0}]},
         {
             "results": [
@@ -412,6 +413,18 @@ async def test_malformed_geocoding_results_are_rejected(tmp_path, payload):
     gateway, _ = geocoding_gateway(tmp_path, payload=payload)
     result = await gateway.invoke("weather_geocode_location", {"name": "Public City", "count": 1})
     assert result.error_code == "invalid_tool_response"
+
+
+@pytest.mark.asyncio
+async def test_no_matching_place_is_an_empty_successful_result(tmp_path):
+    # Open-Meteo omits "results" when no place matches; that is not a malformed reply.
+    gateway, _ = geocoding_gateway(tmp_path, payload={"generationtime_ms": 0.25})
+    result = await gateway.invoke("weather_geocode_location", {"name": "Public City"})
+    assert result.success and result.error_code is None
+    assert json.loads(result.text) == {
+        "results": [],
+        "attribution": module.OPEN_METEO_ATTRIBUTION,
+    }
 
 
 @pytest.mark.asyncio
@@ -841,6 +854,8 @@ async def test_stdio_transport_failure_marks_integration_unavailable_and_fails_f
     assert gateway.availability() == {"open_meteo": "available"}
     assert (await gateway.invoke("probe_tool", {})).error_code == "transport_error"
     assert gateway.availability() == {"open_meteo": "unavailable"}
+    # Only a restart can replace the lost child, so health asks for one.
+    assert gateway.restart_required()
     tool.fail = False
     assert (await gateway.invoke("probe_tool", {})).error_code == "transport_error"
     assert tool.calls == 1
@@ -852,9 +867,68 @@ async def test_remote_integration_needs_consecutive_failures_and_recovers():
     for expected in ("available", "available", "unavailable"):
         await gateway.invoke("probe_tool", {})
         assert gateway.availability() == {"tavily": expected}
+        # A restart cannot repair a remote service (ADR 0023).
+        assert not gateway.restart_required()
     tool.fail = False
     assert (await gateway.invoke("probe_tool", {})).success
     assert gateway.availability() == {"tavily": "available"}
+
+
+@pytest.mark.asyncio
+async def test_undiscovered_remote_server_has_a_controlled_placeholder_tool():
+    bindings, item = module._undiscovered_server(
+        "tavily",
+        "streamable_http",
+        {"tavily_search": ((), _object_schema({}, []), "Synthetic search.")},
+    )
+    gateway = MCPGateway(bindings, [item], Path("."))
+    assert [tool.name for tool in gateway.tools] == ["tavily_search"]
+    assert gateway.availability() == {"tavily": "unavailable"}
+    assert not gateway.restart_required()
+    for _ in range(2):
+        outcome = await gateway.invoke("tavily_search", {"query": "public question"})
+        assert not outcome.success and outcome.error_code == "integration_unavailable"
+        assert outcome.server == "tavily"
+    assert gateway.availability() == {"tavily": "unavailable"}
+    assert gateway.inventory() == [
+        {"server": "tavily", "transport": "streamable_http", "discovered_count": 0, "tools": []}
+    ]
+
+
+@pytest.mark.asyncio
+async def test_tavily_startup_failure_starts_the_local_servers_degraded(monkeypatch):
+    """Real local discovery; only the remote discovery is replaced by a labeled outage."""
+    if (
+        shutil.which("node") is None
+        or not (
+            ROOT / "node_modules/@modelcontextprotocol/server-filesystem/dist/index.js"
+        ).is_file()
+    ):
+        pytest.skip("Run npm ci with the pinned Node runtime for the genuine local MCP test.")
+    genuine = module._discover_with_retry
+
+    async def remote_outage(stack, make_transport, server, transport, specifications):
+        if server == "tavily":
+            raise ConnectionError("synthetic remote outage after every attempt")
+        return await genuine(stack, make_transport, server, transport, specifications)
+
+    monkeypatch.setattr(module, "_discover_with_retry", remote_outage)
+    credential = SecretStr("synthetic-placeholder-credential")
+    async with (
+        asyncio.timeout(55),
+        open_gateway(ROOT, mode="all", tavily_key=credential) as gateway,
+    ):
+        assert gateway.availability() == {
+            "filesystem": "available",
+            "open_meteo": "available",
+            "tavily": "unavailable",
+        }
+        assert not gateway.restart_required()
+        assert "tavily_search" in {tool.name for tool in gateway.tools}
+        search = await gateway.invoke("tavily_search", {"query": "public question"})
+        assert search.error_code == "integration_unavailable"
+        note = await gateway.invoke("filesystem_read_text_file", {"path": "session-memory.md"})
+        assert note.success
 
 
 @pytest.mark.asyncio

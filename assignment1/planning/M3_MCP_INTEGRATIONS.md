@@ -41,7 +41,7 @@ For a new setup only, copy `.env.example` to `.env`, privately configure
 `OPENAI_API_KEY` and `TAVILY_API_KEY`, and run `chmod 600 .env`. Preserve an existing
 file; never put keys in command arguments, URLs, reports, or Git. Open-Meteo has no
 secret setting. Named environment values override local `.env` values without
-interpolation. No GCP values are used.
+interpolation; an empty value at either level means the default (ADR 0023). No GCP values are used.
 
 ```sh
 uv run --frozen python main.py
@@ -64,9 +64,11 @@ curl -sS http://127.0.0.1:8080/chat \
 request, and `{"response":"..."}` on success. The instance/request correlation
 headers and controlled error format are unchanged. `/health` does not call the
 model, Tavily, or the weather API; successful startup discovery is not proof of
-later network availability. It reports each integration's availability and returns
-503 when a stdio child failed or Tavily had three consecutive transport failures.
-Startup gives each server three discovery attempts (ADR 0021). See [the M2 contract and limits](M2_LOCAL_SERVICE.md)
+later network availability. It reports each integration's availability and status
+`degraded` when one is unavailable. It returns 503 only when a local stdio child
+failed; an unavailable Tavily, whether discovery failed at startup or three
+consecutive calls failed, is reported with HTTP 200 (ADR 0023). Startup gives each
+server three discovery attempts (ADR 0021); only a local server failure stops it. See [the M2 contract and limits](M2_LOCAL_SERVICE.md)
 for shared HTTP behavior.
 
 ## Modes and budgets
@@ -146,7 +148,9 @@ assignment code.
 
 ## Memory and observable evidence
 
-One native LangGraph `InMemorySaver` retains successful turns by `session_id`.
+One native LangGraph `InMemorySaver` retains successful turns by `session_id`,
+pruned to each session's latest checkpoint after every turn; a session idle longer
+than `A1_SESSION_IDLE_SECONDS` is forgotten (ADR 0023).
 Successful history includes the human message, assistant tool calls, tool results,
 and final answer. The entire turn is committed after a valid final answer; failed
 partial transcripts do not become successful history. Failed pending queries can

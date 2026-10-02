@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-02T032016Z-push-pr-and-merge-pre-m5c-repairs.md",
+      "sha256": "7725e8f6b12744af88202ab99bd778c03e1f56ddddee68c19d2c81263d08f3e3"
+    }
+  ],
+  "git_commit": "1ac378832873b30973527843830d1e529b88c19c",
+  "id": "01790911226758405000-8ddebedd620e",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner authorized pushing fix/a1-pre-m5c-findings, opening a PR to main, and merging after CI passes (English translation); the audit branch itself stays local.",
+  "timestamp_utc": "2026-10-02T03:20:26.758420+00:00"
+}

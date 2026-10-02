@@ -91,8 +91,10 @@ class ToolOutcome:
 
 @dataclass(frozen=True)
 class _Binding:
+    """A discovered tool, or a placeholder (``tool=None``) for a remote startup failure."""
+
     server: str
-    tool: BaseTool
+    tool: BaseTool | None
     raw_schema: dict[str, Any]
     safe_schema: dict[str, Any]
     description: str
@@ -195,7 +197,8 @@ def _weather_units(payload: object, fields: tuple[str, ...], *, daily: bool) -> 
 
 
 def _sanitize_geocoding(payload: dict[str, Any], count: int) -> dict[str, Any]:
-    records = payload.get("results")
+    # Open-Meteo omits ``results`` when no place matches; that is an empty answer (ADR 0023).
+    records = payload.get("results", [] if "error" not in payload else None)
     if not isinstance(records, list) or len(records) > count:
         raise ValueError("The geocoding result list is malformed.")
     sanitized: list[dict[str, Any]] = []
@@ -418,7 +421,11 @@ class MCPGateway:
         self._closed = False
         self._transports = {str(item["server"]): str(item["transport"]) for item in inventory}
         self._remote_failures = dict.fromkeys(self._transports, 0)
-        self._unavailable: set[str] = set()
+        # Servers whose startup discovery failed have placeholder bindings only.
+        self._undiscovered = {
+            binding.server for binding in bindings.values() if binding.tool is None
+        }
+        self._unavailable: set[str] = set(self._undiscovered)
         self.tools = [self._public_tool(name, binding) for name, binding in bindings.items()]
 
     def availability(self) -> dict[str, str]:
@@ -427,6 +434,12 @@ class MCPGateway:
             server: "unavailable" if self._closed or server in self._unavailable else "available"
             for server in self._transports
         }
+
+    def restart_required(self) -> bool:
+        """Only a lost local stdio child is repaired by a restart; remote outages are not."""
+        return self._closed or any(
+            self._transports.get(server) == "stdio" for server in self._unavailable
+        )
 
     def _transport_failed(self, server: str) -> None:
         # A stdio transport error means the owned child is gone; it is never reconnected.
@@ -438,7 +451,7 @@ class MCPGateway:
             self._unavailable.add(server)
 
     def _transport_succeeded(self, server: str) -> None:
-        if self._transports.get(server) != "stdio":
+        if self._transports.get(server) != "stdio" and server not in self._undiscovered:
             self._remote_failures[server] = 0
             self._unavailable.discard(server)
 
@@ -584,6 +597,8 @@ class MCPGateway:
 
         if binding is None:
             return failure("unknown_tool")
+        if binding.tool is None:
+            return failure("integration_unavailable")
         if self._closed or (
             server in self._unavailable and self._transports.get(server) == "stdio"
         ):
@@ -681,6 +696,23 @@ def _client(transport: StdioTransport | StreamableHttpTransport) -> Client[Any]:
         init_timeout=10,
         elicitation_handler=_decline_elicitation,
     )
+
+
+def _undiscovered_server(
+    server: str,
+    transport: str,
+    specifications: Mapping[str, tuple[tuple[str, ...], dict[str, Any], str]],
+) -> tuple[dict[str, _Binding], dict[str, Any]]:
+    """Placeholder bindings for a remote server whose startup discovery failed (ADR 0023).
+
+    The model still sees the restrictive public tool, but each call returns a controlled
+    ``integration_unavailable`` outcome without any transport.
+    """
+    bindings = {
+        name: _Binding(server, None, {}, safe_schema, description)
+        for name, (_, safe_schema, description) in specifications.items()
+    }
+    return bindings, {"server": server, "transport": transport, "discovered_count": 0, "tools": []}
 
 
 async def _discover_with_retry(
@@ -863,38 +895,41 @@ async def open_gateway(
                         headers={"Authorization": "Bearer " + secret},
                         httpx_client_factory=_http_client,
                     )
-                    discovered, item = await _discover_with_retry(
-                        stack,
-                        remote_transport,
-                        "tavily",
-                        "streamable_http",
-                        {
-                            "tavily_search": (
-                                ("tavily-search", "tavily_search"),
-                                _object_schema(
-                                    {
-                                        "query": {
-                                            "type": "string",
-                                            "minLength": 1,
-                                            "maxLength": 400,
-                                        },
-                                        "max_results": {
-                                            "type": "integer",
-                                            "minimum": 1,
-                                            "maximum": 3,
-                                        },
+                    tavily_tools = {
+                        "tavily_search": (
+                            ("tavily-search", "tavily_search"),
+                            _object_schema(
+                                {
+                                    "query": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 400,
                                     },
-                                    ["query"],
-                                ),
-                                (
-                                    "Search the public web for current information "
-                                    "using a short public query. "
-                                    "Never include secrets or private conversation details. "
-                                    "Returns up to three source URLs and text snippets."
-                                ),
-                            )
-                        },
-                    )
+                                    "max_results": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 3,
+                                    },
+                                },
+                                ["query"],
+                            ),
+                            (
+                                "Search the public web for current information "
+                                "using a short public query. "
+                                "Never include secrets or private conversation details. "
+                                "Returns up to three source URLs and text snippets."
+                            ),
+                        )
+                    }
+                    try:
+                        discovered, item = await _discover_with_retry(
+                            stack, remote_transport, "tavily", "streamable_http", tavily_tools
+                        )
+                    except Exception:
+                        # A remote outage must not stop the service; health reports it.
+                        discovered, item = _undiscovered_server(
+                            "tavily", "streamable_http", tavily_tools
+                        )
                     bindings.update(discovered)
                     inventory.append(item)
                 gateway = MCPGateway(bindings, inventory, notes, remote_secret=secret)

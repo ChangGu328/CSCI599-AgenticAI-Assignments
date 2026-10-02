@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "kind": "pre_m5c_audit",
+  "auditor": "Claude Code with Claude Opus 5.5 (claude-opus-5-5)",
+  "audit_scope": "Audit of merged main against the course handout (sections 2-7) and the assignment process records before M5C. No application, test, documentation, or configuration file was changed.",
+  "audited_revision": "f37669551bfdf8ae944381291436fbe4e6dd70f8",
+  "previous_work_unit_outcome": "PR #13 (fix/a1-audit-medium-low) merged at f37669551bfdf8ae944381291436fbe4e6dd70f8 after push and pull-request CI passed on head 13f9d99; local main was fast-forwarded and equals origin/main.",
+  "audit_window_utc": {
+    "workflow_check": "2026-10-01T08:03:25Z",
+    "report_written": "2026-10-01T08:10:21Z"
+  },
+  "prompt_record": "planning/prompts/2026-10-01T081021Z-pre-m5c-audit.md",
+  "method": {
+    "toolchain": {
+      "uv": "0.12.18",
+      "python": "3.13.15",
+      "node": "v24.21.0 (pinned runtime under .artifacts)",
+      "npm": "11.19.0"
+    },
+    "static_review": "Read app/*.py, main.py, settings and ignore templates, deploy.sh, README, PROCESS_LOG, runtime-limit documentation, ADR 0021 and 0022, requirement and test-plan tables, and the CI workflow; compared them with handout sections 2 through 7.",
+    "offline_measurements": "Settings loading under handout-style exported environments; LangGraph InMemorySaver retained size versus turns with a deterministic test double model; gateway geocoding sanitizer on the public Open-Meteo no-match response shape.",
+    "external_requests": "Two keyless Open-Meteo geocoding GET requests (one unknown name, one public city) to observe the no-match response shape. No model, Tavily, container, or GCP call was made."
+  },
+  "offline_results": {
+    "pytest": "521 passed, 166 subtests, with the pinned Node v24.21.0 on PATH. With Homebrew Node v26.8.1 first on PATH, the genuine local MCP test fails at the Node pin check by design.",
+    "ruff_check": "passed",
+    "ruff_format": "108 files already formatted",
+    "mypy_strict": "no issues in 19 source files",
+    "workflow_check": "passed (foundation structure, ASCII guard, known-secret patterns, ledger integrity)",
+    "markdown_links": "67 tracked Markdown files, 0 broken local links",
+    "non_ascii_tracked_text_files": 0,
+    "pip_audit": "no known vulnerabilities",
+    "npm_audit_omit_dev": "0 vulnerabilities",
+    "tracked_env_files": ".env.example only"
+  },
+  "rubric_status": [
+    {
+      "criterion": "MCP integration correctness (25%)",
+      "status": "met locally",
+      "basis": "Three servers with genuine tools/list and tools/call through langchain.mcp MCPAdapter and fastmcp; wrapper and upstream schema validation; transport, server-tool, and malformed-response faults tested with a real stdio fixture."
+    },
+    {
+      "criterion": "Agent reasoning and tool selection (25%)",
+      "status": "met locally",
+      "basis": "Semantic automatic tool choice, no-tool answers, dependent geocode-to-forecast chains; development, regression, and fresh held-out suites passed 4/4 on the current freeze."
+    },
+    {
+      "criterion": "Memory implementation (20%)",
+      "status": "met locally",
+      "basis": "Native InMemorySaver with session_id as thread_id; interleaved recall, isolation, and previous-question recall passed in M5 native acceptance. Live recurrence is M6."
+    },
+    {
+      "criterion": "Code quality and documentation (20%)",
+      "status": "partial, pending M6/M7 and owner items",
+      "basis": "Code is lint/type clean without debug output. README is not final (H4), PROCESS_LOG narrative and reflection are pending (H3), the deployment diagram is proposed, cost disclosure has token counts but no currency estimate, and no live URL exists yet."
+    },
+    {
+      "criterion": "Additional MCP servers (10%)",
+      "status": "met locally",
+      "basis": "Open-Meteo is a third genuinely discovered and invoked server, with a README rationale and attribution."
+    },
+    {
+      "criterion": "Cloud Run deployment (required)",
+      "status": "not started",
+      "basis": "M5C and M6 are pending; deploy.sh is a placeholder and no Dockerfile exists, as the milestone plan requires."
+    }
+  ],
+  "findings": [
+    {
+      "id": "P1",
+      "severity": "medium-high",
+      "milestone_impact": "blocks the M5C env-file path",
+      "requirements": [
+        "DEPLOY-01",
+        "LIVE-01"
+      ],
+      "summary": "An empty environment variable is not treated like an empty .env value. Empty A1_MODEL_TIMEOUT_SECONDS, A1_REQUEST_TIMEOUT_SECONDS, A1_LOG_DESTINATION, A1_MCP_MODE, or OPENAI_MODEL in the process environment raises ConfigurationError, while the same empty value in .env falls back to the default.",
+      "evidence": "Reproduced with load_settings: a copy of .env.example loads directly, but exporting it (set -a; source .env) fails on A1_LOG_DESTINATION. The owner's .env, inspected only for non-secret A1_/HOST/PORT/OPENAI_MODEL lines, leaves both timeout values empty, so docker run --env-file or the handout's sourcing flow would fail at startup.",
+      "locations": [
+        "app/settings.py",
+        ".env.example",
+        "docs/runtime-limits.md"
+      ]
+    },
+    {
+      "id": "P2",
+      "severity": "medium",
+      "milestone_impact": "memory sizing for M5C/M6",
+      "requirements": [
+        "MEM-01",
+        "LIVE-01"
+      ],
+      "summary": "InMemorySaver keeps every checkpoint version, so retained memory grows quadratically with turns. ADR 0022 transcript compaction shrinks the live state and the model context, but not retained process memory; its statement that compaction bounds memory growth is inaccurate.",
+      "evidence": "Deterministic offline measurement, 32 turns in one session: 2,000-character answers retained 1,583,852 serialized bytes against a 78,385-byte live state; 15,000-character answers retained 8,864,688 bytes against 494,430. At the 128-session capacity the second case is about 1.1 GB, above the planned 1 GiB.",
+      "locations": [
+        "app/agent.py",
+        "planning/decisions/0022-deadline-aware-answers-and-quotation-notice.md"
+      ]
+    },
+    {
+      "id": "P3",
+      "severity": "medium",
+      "milestone_impact": "M6 availability",
+      "requirements": [
+        "LIVE-01"
+      ],
+      "summary": "A remote outage can take down the whole service. Startup fails unless all three servers are discovered, and Tavily is marked unavailable after three consecutive transport failures, which makes /health return 503. With the required liveness probe, a sustained Tavily outage or a revoked key leads to restart, failed startup, and a crash loop, also losing no-tool, file, and weather answers.",
+      "evidence": "Code review of open_gateway, MCPGateway._transport_failed, the /health handler, and ADR 0021 decisions 3-5; degraded startup was rejected in ADR 0021.",
+      "locations": [
+        "app/mcp_gateway.py",
+        "app/api.py",
+        "planning/decisions/0021-cloud-run-readiness-and-integration-health.md"
+      ]
+    },
+    {
+      "id": "P4",
+      "severity": "medium",
+      "milestone_impact": "M6 availability",
+      "requirements": [
+        "LIVE-01",
+        "MEM-03"
+      ],
+      "summary": "The session table never evicts. On an unauthenticated public URL, 128 distinct session IDs exhaust capacity, after which every new session receives 503 session_capacity until the instance is replaced.",
+      "evidence": "Code review of ConversationAgent.reply and docs/runtime-limits.md; this matches the recorded reject-not-evict design.",
+      "locations": [
+        "app/agent.py"
+      ]
+    },
+    {
+      "id": "P5",
+      "severity": "low-medium",
+      "requirements": [
+        "ERR-02",
+        "AGENT-03"
+      ],
+      "summary": "A valid Open-Meteo no-match geocode is reported as a malformed response. The public API omits the results key for an unknown name, and the sanitizer then raises, so the gateway returns invalid_tool_response instead of an empty successful result.",
+      "evidence": "The live keyless response for an unknown name contained only generationtime_ms; _sanitize_geocoding on that shape raised 'The geocoding result list is malformed.'",
+      "locations": [
+        "app/mcp_gateway.py"
+      ]
+    },
+    {
+      "id": "P6",
+      "severity": "low",
+      "requirements": [
+        "LIVE-01"
+      ],
+      "summary": "The truncation notice says the answer reached the configured output limit, but production has no output limit, so its only production cause is the soft turn deadline.",
+      "locations": [
+        "app/agent.py"
+      ]
+    },
+    {
+      "id": "P7",
+      "severity": "low",
+      "requirements": [
+        "ERR-03"
+      ],
+      "summary": "The previously disclosed gap remains: a malformed tool call returned by the single quotation correction yields HTTP 502 invalid_model_response, because that check runs before the labeled-draft fallback.",
+      "locations": [
+        "app/agent.py"
+      ]
+    },
+    {
+      "id": "P8",
+      "severity": "low",
+      "requirements": [
+        "DOC-02",
+        "DOC-03"
+      ],
+      "summary": "Documentation drift: README tool-flow diagram labels the failed-correction path as keeping the draft, while the code returns the corrected answer with the notice; the README status line still cites ADR 0018-0020; PROCESS_LOG section 1 lists Claude Code work only for 2026-09-30.",
+      "locations": [
+        "README.md",
+        "PROCESS_LOG.md"
+      ]
+    },
+    {
+      "id": "P9",
+      "severity": "info",
+      "requirements": [
+        "QUALITY-01",
+        "MCP-01"
+      ],
+      "summary": "Minor observations: every liveness probe request writes a telemetry record; psutil is a runtime dependency used only by verifiers; langchain.mcp emits a beta warning at import; the server manifest is Python code rather than the handout's MCP_SERVERS_CONFIG file, which the README explains.",
+      "locations": [
+        "app/api.py",
+        "pyproject.toml",
+        "app/mcp_gateway.py"
+      ]
+    }
+  ],
+  "m5c_m6_notes": [
+    "The handout Dockerfile copies /root/.local into an image that runs as a non-root user, which cannot read /root; install into a location the runtime user can read.",
+    "Install Node exactly v24.21.0 from an official image stage or checksum-verified release, and run npm ci during the build.",
+    "A container started with an env file that sets HOST=127.0.0.1 binds loopback and is unreachable through a published port; PORT is reserved on Cloud Run and must not be passed with --set-env-vars.",
+    "Decide and record how credentials reach Cloud Run: the handout's --set-env-vars flow or the proposed Secret Manager path, then make Diagram 3 match.",
+    "Owner items H3 (PROCESS_LOG narrative and reflection) and H4 (final README) remain open; the cost disclosure needs a currency estimate."
+  ],
+  "process_record_review": {
+    "ledger": "workflow check passed; milestones M0-M5 complete, M5C-M7 pending.",
+    "prompts_and_decisions": "21 prompt records before this one and ADRs 0001-0022; prior work units have prompt, decision, and verification records.",
+    "branch_policy": "main equals origin/main at the PR #13 merge; PR #12 and PR #13 were merged through GitHub after exact-head CI.",
+    "untracked_artifact": "The workflow check run during this audit created one verification event and its scaffold-check evidence; both are committed on this branch."
+  },
+  "limitations": [
+    "No live model, Tavily, container, or Cloud Run test was run in this audit.",
+    "Memory figures are serialized checkpoint sizes from a deterministic double, not process RSS.",
+    "Results describe the audited revision only."
+  ]
+}

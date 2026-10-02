@@ -11,11 +11,12 @@ are not prerequisites.
 | Module | Responsibility |
 | --- | --- |
 | [api.py](api.py) | FastAPI lifespan, `/health` with integration availability, `POST /chat`, payload validation, body admission, safe errors, and response identifiers |
-| [agent.py](agent.py) | One native LangGraph/checkpointer, session locks, model-selected tools, deadline-bounded tool/model loop, and complete-turn history |
+| [agent.py](agent.py) | One native LangGraph/checkpointer, session locks and idle expiry, model-selected tools, deadline-bounded tool/model loop, and complete-turn history |
+| [checkpoints.py](checkpoints.py) | `InMemorySaver` subclass implementing LangGraph's `prune` contract, so each session keeps only its latest checkpoint |
 | [mcp_gateway.py](mcp_gateway.py) | Real MCP discovery and calls, allowlisted wrappers, restrictive schema validation, public-note snapshot, weather translation, and bounded results |
 | [answer_contracts.py](answer_contracts.py) | Conservative explicit quotation range and current-turn returned-source checks; no tool routing or evaluation data |
 | [provider.py](provider.py) | OpenAI Responses integration with automatic tool choice, fixed endpoint, no SDK retries, bounded output/time, and client cleanup |
-| [settings.py](settings.py) | Named environment or assignment-local `.env` values, no dotenv interpolation, validated limits/modes, and private credentials |
+| [settings.py](settings.py) | Named environment or assignment-local `.env` values (an empty value means the default), no dotenv interpolation, validated limits/modes, and private credentials |
 | [run_metrics.py](run_metrics.py) | Request-local model/tool counts and aggregate known token usage, including failed turns |
 | [telemetry.py](telemetry.py) | Rotating metadata-only JSON logs with private permissions and process-specific session tags |
 | [errors.py](errors.py) | Controlled English service errors with stable codes and HTTP status |
@@ -61,8 +62,9 @@ only a successful final answer commits the complete turn to native history.
 For a recognized explicit quotation range after Tavily, the answer must satisfy
 caller-provided bounds and match returned text. One correction can use the remaining
 model budget; it cannot invoke tools. Invalid drafts and feedback are never committed.
-If the correction still fails, asks for a tool, or cannot run, the answer is returned
-with a fixed unverified-quotation notice instead of an error (ADR 0022).
+If the correction still fails, asks for a tool, returns an unusable reply, or cannot
+run, the draft is returned with a fixed unverified-quotation notice instead of an
+error (ADR 0022, ADR 0023).
 See [ADR 0017](../planning/decisions/0017-bounded-quotation-correction.md) for the
 conservative supported grammar and limits. A failed
 turn leaves prior successful history unchanged. Broader semantic accuracy and
@@ -91,11 +93,16 @@ Configuration ranges, including optional evaluation budgets, are enforced by
 and the distinction between production and evaluation budgets.
 
 Answers stream from the model. The model timeout bounds inactivity between chunks,
-and text still streaming at the soft turn deadline is returned with a truncation
-notice (ADR 0022). After each successful turn, tool calls and results from earlier
-turns are removed from the checkpoint; the latest turn's transcript stays.
-`/health` reports each MCP integration and returns 503 when one has failed. MCP
-discovery gets three startup attempts (ADR 0021). The server manifest is the
+and text still streaming at the soft turn deadline is returned with a notice that it
+reached the output or time limit (ADR 0022). After each successful turn, tool calls
+and results from earlier turns are removed from the checkpoint; the latest turn's
+transcript stays. The checkpointer, an `InMemorySaver` subclass in
+[checkpoints.py](checkpoints.py), keeps only each session's latest checkpoint, and a
+session idle longer than `A1_SESSION_IDLE_SECONDS` is forgotten (ADR 0023).
+`/health` reports each MCP integration and status `degraded` when one is
+unavailable; it returns 503 only for a failed local stdio child. MCP discovery gets
+three startup attempts (ADR 0021); a Tavily failure leaves the service running with
+`tavily_search` returning `integration_unavailable` (ADR 0023). The server manifest is the
 specification list in `open_gateway` in [mcp_gateway.py](mcp_gateway.py).
 
 Logs under ignored `.artifacts/runtime-logs/` (or stdout with

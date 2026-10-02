@@ -1,0 +1,60 @@
+{
+ "archived_previous_suite": {
+  "path": "evaluation/history/m4-heldout-audit-ml-20261001.json",
+  "sha256": "544deef02c80c3a575246e6c1ca62eef30d6ceaf685aae25b8401e9a37418eec"
+ },
+ "author_agent": "Claude Code general-purpose subagent ab3b3e8f1281aaedd",
+ "author_reported_risks": [
+  "The search snippet may not contain a quotable sentence about models, or the search may return a tutorial or versioned URL.",
+  "The topic term model must appear as a whole word; models alone does not count.",
+  "Seoul is UTC+9, so its local date may differ from the UTC date.",
+  "The filesystem quote check is a substring match, so emphasis, a line break, or curly quotes inside the sentence would fail it.",
+  "The monsoon distractor could tempt a weather lookup.",
+  "The evaluation allows one call per tool and at most four model rounds per case."
+ ],
+ "author_role": "Independent held-out case author",
+ "candidate_path": "evaluation/heldout.json",
+ "candidate_sha256": "3835c89838e77df75197d7375e742eab4330070aa17c365c2554ad39f610c649",
+ "independence": {
+  "candidate_answers_pretested": false,
+  "evaluator_modified": false,
+  "historical_runtime_results_inspected": false,
+  "production_runtime_code_inspected": false,
+  "providers_or_network_called": false,
+  "repository_files_written": false,
+  "runtime_modified_or_tuned": false
+ },
+ "independence_basis": "Self-reported by the author agent under read-only instructions listing permitted files; the primary agent wrote the returned candidate unchanged apart from JSON formatting, checked the arithmetic, and confirmed the quoted sentence appears once in the note.",
+ "novel_choices": {
+  "filesystem": "Quotes the session-memory.md sentence about what a graph checkpointer saves, which no earlier suite used as its expected quote.",
+  "no_tool": "A new fictional monsoon-themed library-cart problem (7 x 14 - 26 + 9) whose integer answer 81 appears in no earlier suite.",
+  "search": "Uses Django models on docs.djangoproject.com, a topic and domain no earlier suite used.",
+  "weather": "Uses Seoul, South Korea (KR), which differs from every earlier city."
+ },
+ "result_claim": "Candidate cases authored after the referenced freeze; live acceptance remains untested at capture time.",
+ "runtime_freeze": "planning/evidence/m4-runtime-freeze-pre-m5c-20261002.json",
+ "runtime_freeze_sha256": "6d1e6545088aa74bd0ccd7f4faf6d3e703c01c10a2b00cf8976cd72cb93c1f3e",
+ "schema_version": 1,
+ "source_files_inspected": [
+  "AGENTS.md",
+  "evaluation/README.md",
+  "scripts/behavior.py",
+  "data/README.md",
+  "data/notes/http-validation.md",
+  "data/notes/mcp-tool-contracts.md",
+  "data/notes/session-memory.md",
+  "evaluation/development.json",
+  "evaluation/regression.json",
+  "evaluation/history/m4-heldout-20260930.json",
+  "evaluation/history/m4-heldout-answer-repair-20260930.json",
+  "evaluation/history/m4-heldout-audit-ml-20261001.json",
+  "evaluation/history/m4-heldout-m5-20260930.json",
+  "evaluation/history/m4-heldout-output-budget-20261001.json",
+  "evaluation/history/m4-heldout-tavily-20260930.json",
+  "evaluation/history/m4-heldout-unbounded-20261001.json",
+  "evaluation/history/m4-regression-tavily-20261001.json",
+  "planning/evidence/m4-runtime-freeze-pre-m5c-20261002.json"
+ ],
+ "timestamp_utc": "2026-10-02T00:22:13.226175+00:00",
+ "validation_scope": "Author: in-memory check against every loader rule, verbatim quote membership, ASCII, arithmetic, and novelty against all ten earlier suite files. Primary agent: arithmetic, quote membership, and the offline evaluator contract and freeze check before any live execution."
+}

@@ -1,6 +1,11 @@
 # ADR 0022: Deadline-Aware Answers, Transcript Compaction, and Quotation Notices
 
-- Status: accepted implementation choice within the owner-authorized audit repair.
+- Status: accepted implementation choice within the owner-authorized audit repair;
+  corrected and amended by [ADR 0023](0023-pre-m5c-runtime-hardening.md). Decision 2
+  compaction bounds the live state and model context, not retained memory, which
+  ADR 0023 bounds by pruning older checkpoints. After a failed or unusable
+  correction, decision 3 now returns the labeled draft, and the truncation notice
+  names the output or time limit.
 - Owner prompt: [fix medium and low findings](../prompts/2026-10-01T071451Z-fix-medium-and-low-audit-findings.md).
 - Decision snapshot: [answer handling decision](../evidence/answer-handling-decision-20261001.json).
 - Branch: `fix/a1-audit-medium-low`.

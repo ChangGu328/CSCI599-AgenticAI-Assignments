@@ -16,7 +16,11 @@ deadline is returned as a labeled partial answer instead of HTTP 504. After a
 successful turn, tool transcripts from earlier turns are removed from the
 checkpoint. Within one turn, every tool result is still resent on later model
 calls, so a very long chain can exceed the model context window (HTTP 502
-`model_failure`).
+`model_failure`). Compaction bounds the live state and the model context; it does
+not shrink retained memory, because `InMemorySaver` keeps every checkpoint version.
+[ADR 0023](../planning/decisions/0023-pre-m5c-runtime-hardening.md) prunes each
+session to its latest checkpoint after every turn, so retained memory grows with the
+conversation instead of with the square of its turns.
 
 ## Optional budgets and labeled truncation
 
@@ -38,7 +42,9 @@ return HTTP 502 `incomplete_model_response`; a cut-off tool call is never execut
 ## Configurable runtime budgets
 
 Named environment variables override the assignment-local ignored `.env`, which
-overrides defaults. Settings are read at startup, so restart the service yourself
+overrides defaults. An empty or blank value, at whichever level applies, means the
+default (ADR 0023). An exported `.env` (`set -a; source .env`) or a container env
+file therefore starts the same service as the file itself. Settings are read at startup, so restart the service yourself
 after changing code or settings. Do not publish credential values. Defaults below
 are code defaults, not a claim about an already-running process's environment.
 
@@ -53,6 +59,7 @@ are code defaults, not a claim about an already-running process's environment.
 | Successful turns per session | 32 | `A1_MAX_TURNS`: 1-64 |
 | Admitted invocation attempts per session | 64 | Twice `A1_MAX_TURNS`; failed admitted turns consume attempts |
 | Concurrent chat requests | 8 | `A1_MAX_CONCURRENT_REQUESTS`: 1-16; includes waiting same-session callers |
+| Session idle timeout | 1,800 seconds | `A1_SESSION_IDLE_SECONDS`: 60-86,400; an idle session is forgotten when the next request is admitted |
 
 For example, explicit tools=3 and model calls=3 fails configuration validation
 because no model call would remain for synthesis. There is no per-minute or daily
@@ -67,7 +74,7 @@ availability are external constraints; this change does not alter them.
 | Tavily per call | Query 1-400 characters; `max_results` 1-3 (default 3); basic search; images/raw content disabled |
 | Tavily result fields | URL up to 2,048 characters; title up to 300; content excerpt up to 1,200 |
 | Weather per request | No count limit; each forecast must use coordinates returned by a successful geocode in an earlier model round of the same turn |
-| Weather input/output | Public-place name 2-100 characters; geocode count 1-5 (default 3); forecast 1-7 days (default 3); allowlisted fields/units and finite coordinates |
+| Weather input/output | Public-place name 2-100 characters; geocode count 1-5 (default 3); forecast 1-7 days (default 3); allowlisted fields/units and finite coordinates; a lookup with no matching place is an empty successful result (ADR 0023) |
 | MCP tool execution / discovery | 20 seconds each; HTTP connection and MCP initialization bounds also apply (10 seconds) |
 | Request body reading | Separate 10-second timeout |
 | HTTP input | Query 1-4,096 characters; body up to 32,768 bytes; exactly `query` and `session_id` |
@@ -75,14 +82,17 @@ availability are external constraints; this change does not alter them.
 | Final answer | No limit by default; with an explicit output budget, up to `max(12000, 8 * A1_MAX_OUTPUT_TOKENS)` characters including any truncation notice |
 | Tool arguments / result | Arguments up to 8,192 serialized bytes; result envelope text up to 65,536 bytes; accepted result up to 12,000 characters |
 | Automatic OpenAI transport retries | Zero; the model may choose another tool call before the deadline |
-| Explicit quotation correction | At most one synthesis correction for a recognized word-range request after successful Tavily; cannot invoke tools; an unverifiable quote returns a labeled answer (ADR 0022) |
-| Streaming and soft deadline | The model timeout bounds inactivity between streamed chunks; text still streaming at the turn deadline minus min(5 s, 10 percent) is returned with a truncation notice; a tool call at that point returns HTTP 504 |
-| Session history | After each successful turn, earlier turns' tool calls and results are removed from the checkpoint; questions, answers, and the latest turn's transcript stay |
-| MCP startup and health | Three discovery attempts per server at startup; `/health` returns 503 `degraded` when a stdio child has failed or Tavily has three consecutive transport failures |
+| Explicit quotation correction | At most one synthesis correction for a recognized word-range request after successful Tavily; cannot invoke tools; only a verifiable text answer replaces the draft, and any other outcome returns the draft with an unverified-quotation notice (ADR 0022, 0023) |
+| Streaming and soft deadline | The model timeout bounds inactivity between streamed chunks; text still streaming at the turn deadline minus min(5 s, 10 percent) is returned with a notice that the answer reached the output or time limit; a tool call at that point returns HTTP 504 |
+| Session history | After each successful turn, earlier turns' tool calls and results are removed from the checkpoint; questions, answers, and the latest turn's transcript stay. After every invocation the session keeps only its latest checkpoint (ADR 0023) |
+| MCP startup and health | Three discovery attempts per server at startup. A local server that still fails stops startup; a Tavily failure starts the service with `tavily_search` returning `integration_unavailable`. `/health` reports `degraded` whenever an integration is unavailable, including Tavily after three consecutive transport failures, but returns 503 only for a failed local stdio child (ADR 0023) |
 | Tool concurrency | Provider requests `parallel_tool_calls=False`; returned calls are executed serially |
 | File access | Only enumerated bundled note basenames from the read-only snapshot; no arbitrary path or write tool |
 
-Sessions are held in a single process with no automatic eviction or durable store.
+Sessions are held in a single process with no durable store. A session with no
+request for `A1_SESSION_IDLE_SECONDS` (30 minutes by default) is removed, with its
+LangGraph thread, when the next request is admitted; a session with a request in
+progress is never removed. Its ID then starts a new conversation (ADR 0023).
 Restart clears session memory and admission counts. A new session ID starts a new
 conversation while capacity remains; it does not recover old history. Session IDs
 are routing keys, not authentication. Same-session requests serialize. A response
@@ -91,8 +101,8 @@ can fail with `request_timeout`, `session_full`, explicitly configured `tool_cal
 a Tavily-specific cap. The quotation guard checks explicit caller-provided word
 ranges and verbatim current-turn source text, ignoring only Markdown backtick and
 asterisk delimiters (ADR 0019); unsupported phrasing remains best effort. A failed
-correction, or no remaining explicit model-call budget, returns the answer with an
-unverified-quotation notice (ADR 0022). See
+or unusable correction returns the draft, and no remaining explicit model-call budget
+returns the answer, each with an unverified-quotation notice (ADR 0022, 0023). See
 [ADR 0017](../planning/decisions/0017-bounded-quotation-correction.md) for the exact
 recognized grammar. This application-level correction is distinct from SDK retries.
 

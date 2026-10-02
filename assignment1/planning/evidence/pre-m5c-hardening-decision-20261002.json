@@ -1,0 +1,33 @@
+{
+  "adr": "planning/decisions/0023-pre-m5c-runtime-hardening.md",
+  "authority": {
+    "agent_choices": "All other details, within the owner's instruction to fix P1-P8.",
+    "owner_designs": [
+      "P3: a Tavily startup failure is reported in /health without HTTP 503 and the service stays available.",
+      "P4: idle-timeout cleanup of sessions."
+    ]
+  },
+  "branch": "fix/a1-pre-m5c-findings",
+  "decisions": {
+    "P1": "An environment value takes precedence over .env; an empty or blank value at the applicable level means the documented default (no limit for optional budgets).",
+    "P2": "PruningInMemorySaver subclasses InMemorySaver and implements prune (keep_latest, delete); the agent prunes the session thread to its latest checkpoint after every invocation inside the session lock.",
+    "P3": "A Tavily discovery failure after three attempts starts the service with a placeholder tavily_search binding that returns integration_unavailable without transport; /health reports tavily unavailable and status degraded with HTTP 200; HTTP 503 is reserved for an unavailable local stdio integration or a closed gateway, including after runtime remote failures; a missing or malformed credential remains a startup configuration error.",
+    "P4": "A1_SESSION_IDLE_SECONDS (default 1800, range 60-86400); each admission evicts sessions idle at least that long with no active request and deletes their LangGraph thread.",
+    "P5": "An Open-Meteo geocoding payload without results and without error is a successful empty result list.",
+    "P6": "Neutral truncation notice naming the output or time limit for the request.",
+    "P7": "After a quotation draft exists, only a contract-satisfying text correction replaces it; every other correction outcome, including tool calls, malformed tool calls, unusable content, a failing answer, or a provider ServiceError, returns the draft with the quotation notice.",
+    "P8": "README flow diagram, README status line, and PROCESS_LOG tool list match the code; ADR 0021 and 0022 receive status notes."
+  },
+  "findings_report": "planning/evidence/pre-m5c-audit-20261001.json",
+  "prompt": "planning/prompts/2026-10-02T000335Z-fix-pre-m5c-findings.md",
+  "rejected": [
+    "empty values falling back to .env (breaks evaluator overrides of a .env budget)",
+    "durability exit instead of pruning (still quadratic)",
+    "hiding tavily_search while unavailable",
+    "rediscovering Tavily inside a request task",
+    "LRU eviction only when the session table is full"
+  ],
+  "schema_version": 1,
+  "status": "accepted",
+  "timestamp_utc": "2026-10-02T00:04:39.485079+00:00"
+}

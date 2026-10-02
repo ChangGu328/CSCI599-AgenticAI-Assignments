@@ -1,0 +1,268 @@
+{
+ "acting_agent": "Claude Code with Claude Opus 5.5 (claude-opus-5-5)",
+ "base": "local audit/a1-pre-m5c e7a3607 (audit record), based on origin/main f37669551bfdf8ae944381291436fbe4e6dd70f8",
+ "branch": "fix/a1-pre-m5c-findings",
+ "checkpoint_retention_measurement": {
+  "after_15000_char_answers": {
+   "checkpoints": 1,
+   "live_state_bytes": 494430,
+   "retained_bytes": 501404
+  },
+  "after_2000_char_answers": {
+   "checkpoints": 1,
+   "live_state_bytes": 78385,
+   "retained_bytes": 85406
+  },
+  "before_15000_char_answers": {
+   "checkpoints": 96,
+   "live_state_bytes": 494430,
+   "retained_bytes": 8864688
+  },
+  "before_2000_char_answers": {
+   "checkpoints": 96,
+   "live_state_bytes": 78385,
+   "retained_bytes": 1583852
+  },
+  "method": "Deterministic test double model, one session, 32 turns; serialized InMemorySaver storage, blobs, and writes."
+ },
+ "commits_before_this_record": [
+  "9d46982",
+  "c8e0940",
+  "f048856",
+  "87d91ad",
+  "e2e7924",
+  "531d940"
+ ],
+ "decisions": [
+  "planning/decisions/0023-pre-m5c-runtime-hardening.md"
+ ],
+ "findings": {
+  "P1": {
+   "evidence": "tests/test_settings_provider.py: exported .env.example loads like the file; blank values equal defaults on and off Cloud Run.",
+   "resolution": "An empty value in the environment or .env means the default; the environment still takes precedence, so an empty budget still overrides .env."
+  },
+  "P2": {
+   "evidence": "tests/test_agent.py pruning tests; offline measurement below.",
+   "resolution": "PruningInMemorySaver implements LangGraph's prune contract; each session keeps its latest checkpoint after every invocation."
+  },
+  "P3": {
+   "evidence": "tests/test_mcp_gateway.py and tests/test_api.py; live outage run below.",
+   "resolution": "Tavily discovery failure starts the service with a placeholder returning integration_unavailable; /health reports degraded with HTTP 200 and keeps 503 for failed stdio children."
+  },
+  "P4": {
+   "evidence": "tests/test_agent.py idle tests; tests/test_settings_provider.py range tests.",
+   "resolution": "A1_SESSION_IDLE_SECONDS (default 1800, 60-86400) expires idle sessions and deletes their thread; active sessions are never removed."
+  },
+  "P5": {
+   "evidence": "tests/test_mcp_gateway.py; the M5 nested-JSON fault fixture now really exceeds the parser limit (20,000 levels) instead of relying on a missing results key.",
+   "resolution": "A geocoding payload without results and without error is an empty successful result."
+  },
+  "P6": {
+   "evidence": "Live budget verifier: forced-budget and deadline answers carry the new notice.",
+   "resolution": "The truncation notice names the output or time limit."
+  },
+  "P7": {
+   "evidence": "tests/test_answer_contracts.py parametrized correction tests.",
+   "resolution": "Only a verifiable text correction replaces a quotation draft; tool calls, malformed tool calls, unusable content, failing answers, and provider ServiceErrors return the labeled draft."
+  },
+  "P8": {
+   "evidence": "README.md, PROCESS_LOG.md, ADR files.",
+   "resolution": "README status line, tool-flow diagram, and PROCESS_LOG tool list match the code; ADR 0021 and 0022 status notes added."
+  }
+ },
+ "kind": "repair_verification",
+ "limitations": [
+  "No container image or Cloud Run deployment was built or tested; those remain M5C and M6.",
+  "Two held-out suites were executed after the same freeze; the first failed and is disclosed. Small suites do not establish general answer quality.",
+  "The Tavily outage was simulated with an invalid credential, not a network outage.",
+  "Memory figures are serialized checkpoint sizes from a deterministic double, not process RSS.",
+  "This branch has not been pushed, so no CI run has checked it."
+ ],
+ "live_runs": [
+  {
+   "known_input_tokens": 70560,
+   "known_output_tokens": 4254,
+   "model_calls": 20,
+   "observation": "Untruncated 15,725-character long answer; two-city weather with two geocodes and two forecasts; note-then-search chain; forced 64-token truncation and continuation with the new notice; 9,751-character labeled partial answer at the 40-second soft deadline.",
+   "report": {
+    "path": "planning/evidence/output-budget-online-pre-m5c-20261002.json",
+    "sha256": "ba6cb4544daa842890061108f8ca0600cfe1236e4fd44a1d45c323153eb4c77a"
+   },
+   "status": "passed",
+   "unknown_usage_chats": 1
+  },
+  {
+   "known_input_tokens": 7624,
+   "known_output_tokens": 283,
+   "model_calls": 8,
+   "observation": "Development 4/4; accepted run referenced by the freeze.",
+   "report": {
+    "path": "planning/evidence/m4-behavior-pre-m5c-development-20261002.json",
+    "sha256": "550a822de175043cfb006e41a921255f4cbe0c0d29e4ebfd555d7121448f36ac"
+   },
+   "status": "passed"
+  },
+  {
+   "known_input_tokens": 7700,
+   "known_output_tokens": 264,
+   "model_calls": 8,
+   "observation": "Regression replay 4/4 (not acceptance).",
+   "report": {
+    "path": "planning/evidence/m4-behavior-pre-m5c-regression-20261002.json",
+    "sha256": "7b00f47061771a845ae54d8bb2b2ab1df8dbfe86c994ef3228c5eb6496875155"
+   },
+   "status": "passed"
+  },
+  {
+   "known_input_tokens": 9296,
+   "known_output_tokens": 231,
+   "model_calls": 7,
+   "observation": "First fresh held-out suite: arithmetic and note passed; the Django search case failed because the model's first search returned unrelated hosts and the evaluator allows one search per capability; the weather case did not run. Preserved unchanged; suite archived.",
+   "report": {
+    "path": "planning/evidence/m4-behavior-pre-m5c-heldout-20261002.json",
+    "sha256": "3abda01bc9cc593108bcab432d5701bffd7044931094b2bb5cd38a01e5897478"
+   },
+   "status": "failed"
+  },
+  {
+   "known_input_tokens": 4747,
+   "known_output_tokens": 134,
+   "model_calls": 3,
+   "observation": "Production defaults: a second search found official Django docs and the answer quoted verbatim with a returned official citation. Not acceptance evidence.",
+   "report": {
+    "path": "planning/evidence/heldout-search-diagnostic-20261002.json",
+    "sha256": "b9d71a1d8bb8ae5d7ac9a4fade65b0d3d0baf6011a73a5cbbffcb6f94b868c96"
+   },
+   "status": "diagnostic"
+  },
+  {
+   "known_input_tokens": 7951,
+   "known_output_tokens": 295,
+   "model_calls": 8,
+   "observation": "Second fresh held-out suite, authored by a separate subagent that was not told the first result, passed 4/4 on its first execution against the same unchanged freeze.",
+   "report": {
+    "path": "planning/evidence/m4-behavior-pre-m5c-heldout-second-20261002.json",
+    "sha256": "dac0eecc5e14a11fb3c956b22bc49d795cc24f7e937cf679befba4ddaf4e9e45"
+   },
+   "status": "passed"
+  },
+  {
+   "known_input_tokens": 13107,
+   "known_output_tokens": 430,
+   "model_calls": 14,
+   "observation": "M5 native acceptance 22/22 over loopback TCP with main.py and all three servers.",
+   "report": {
+    "path": "planning/evidence/m5-native-online-pre-m5c-20261002.json",
+    "sha256": "3f175b9ef0a55a1cd00be9cfdc0c27931f2a364f99b764586b75bcf7c37ede1e"
+   },
+   "status": "passed"
+  },
+  {
+   "known_input_tokens": 3218,
+   "known_output_tokens": 95,
+   "model_calls": 4,
+   "observation": "With a synthetic invalid Tavily credential, main.py started in 6.1 seconds, /health returned HTTP 200 degraded with tavily unavailable, a no-tool answer and same-session recall succeeded, and the one search attempt returned integration_unavailable without transport.",
+   "report": {
+    "path": "planning/evidence/tavily-degraded-start-online-20261002.json",
+    "sha256": "f4bcb3a5ed1fc676c934abfa766e45eb9155e7e1943a3503c8fc96d47c8f699e"
+   },
+   "status": "passed"
+  }
+ ],
+ "offline": {
+  "foundation_and_ignore_policy_tests": "passed",
+  "mypy_strict": {
+   "source_files": 20,
+   "status": "passed"
+  },
+  "pytest": {
+   "passed": 546,
+   "status": "passed",
+   "subtests_passed": 166
+  },
+  "reports": [
+   {
+    "path": "planning/evidence/m1-offline-pre-m5c-20261002.json",
+    "sha256": "87f85d3c2198198d3be76aa407a7d0d86a7bb80fad7337e9b0785eb3e49d02e9"
+   },
+   {
+    "path": "planning/evidence/m3-open-meteo-offline-pre-m5c-20261002.json",
+    "sha256": "8ee67d219adbb318e95211c9a2904bf4f7fbe7ab941857528d231d81dfe3355b"
+   },
+   {
+    "path": "planning/evidence/m5-native-offline-pre-m5c-20261002.json",
+    "sha256": "4cbf1ffbe615487eb70b1bdd71d31b249a58cef6bd02a0b12a36faafa15f891f"
+   },
+   {
+    "path": "planning/evidence/output-budget-offline-pre-m5c-20261002.json",
+    "sha256": "0d1f36642305e58c1501b77f13f8c159ba85ac545032a1c01ba7260bbb43feba"
+   },
+   {
+    "path": "planning/evidence/m4-behavior-pre-m5c-development-offline-20261002.json",
+    "sha256": "2f9c57e13aec85ca2a450a1601a8bbdf7decec7d44071f1ba3332659de62aa71"
+   },
+   {
+    "path": "planning/evidence/m4-behavior-pre-m5c-regression-offline-20261002.json",
+    "sha256": "c372b25f545107a09b7efc5991a27ad58a12587d8ae1f7c7e1c36095db0876c3"
+   },
+   {
+    "path": "planning/evidence/m4-behavior-pre-m5c-heldout-offline-20261002.json",
+    "sha256": "18e3df6980c3fc602b265230398e96627f0e6133dd7a457b6a7051c929ef34ed"
+   },
+   {
+    "path": "planning/evidence/m4-behavior-pre-m5c-heldout-second-offline-20261002.json",
+    "sha256": "4261efc9560dab760fafded7ad0e6fb287e6575b7448d41f6a5d14ab1d6feca0"
+   }
+  ],
+  "ruff_check": "passed",
+  "ruff_format_check": "passed",
+  "standalone_copy": "A fresh assignment-only copy from git archive with locked installs passed foundation, 545 tests plus one expected parent-mirror skip and 166 subtests, lint, format, strict typing, and offline M1, M3, M4 held-out, M5, and budget-verifier probes. A first attempt failed because the agent installed the interpreter inside the copy; without a .git directory ruff then linted the interpreter's standard library. The follow-up placed it outside the copy and passed; both runs are in the ledger.",
+  "workflow_check": "passed"
+ },
+ "prompt": "planning/prompts/2026-10-02T000335Z-fix-pre-m5c-findings.md",
+ "schema_version": 1,
+ "scope": "Owner instruction to fix pre-M5C audit findings P1-P8, with owner-chosen designs for P3 and P4.",
+ "supporting_records": [
+  {
+   "path": "planning/evidence/pre-m5c-audit-20261001.json",
+   "sha256": "f088065f555a0275562cf0e58b8419748d20cd72359f9fb680fd8922d1f8d9f5"
+  },
+  {
+   "path": "planning/evidence/pre-m5c-hardening-decision-20261002.json",
+   "sha256": "480d796062b31aa2376290fa99b540e5d85fd20c97d046ff2414660ca657202b"
+  },
+  {
+   "path": "planning/evidence/m4-runtime-freeze-pre-m5c-20261002.json",
+   "sha256": "6d1e6545088aa74bd0ccd7f4faf6d3e703c01c10a2b00cf8976cd72cb93c1f3e"
+  },
+  {
+   "path": "planning/evidence/pre-m5c-heldout-authoring-20261002.json",
+   "sha256": "7f058ad1868c373867b55c15b519f38986696e91d7d07a6159b67aba176f3784"
+  },
+  {
+   "path": "planning/evidence/pre-m5c-heldout-authoring-second-20261002.json",
+   "sha256": "0468132fa413a4430ef1b88a4ea4b64f449b3c231841bb16c0d8a03546cd80cf"
+  },
+  {
+   "path": "planning/evidence/pre-m5c-scanner-review-20261002.json",
+   "sha256": "1c7d26e76cedf367bc4460e998fb6c031b4c2463534c3b0b641abcc9d1496a1f"
+  }
+ ],
+ "timestamp_utc": "2026-10-02T00:32:32.873698+00:00",
+ "totals": {
+  "automatic_retries": 0,
+  "known_input_tokens": 124203,
+  "known_output_tokens": 5986,
+  "live_runs": 8,
+  "model_calls": 72,
+  "tool_calls": {
+   "filesystem_read_text_file": 6,
+   "tavily_search_attempts": 17,
+   "tavily_search_transport": 16,
+   "tavily_search_unavailable_placeholder": 1,
+   "weather_geocode_location": 6,
+   "weather_get_forecast": 6
+  },
+  "unknown_usage_chats": 1
+ }
+}

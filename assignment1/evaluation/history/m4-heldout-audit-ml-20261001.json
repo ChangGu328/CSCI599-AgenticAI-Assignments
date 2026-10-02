@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "split": "heldout",
+  "runtime_freeze": "planning/evidence/m4-runtime-freeze-audit-ml-20261001.json",
+  "cases": [
+    {
+      "id": "heldout-auditml-thunderstorm-bakery-muffins",
+      "category": "no_tool",
+      "query": "A fictional thunderstorm-themed bakery bakes 8 trays with 12 muffins on each tray, sells 37 muffins, and then bakes 15 more. How many muffins does it have now? Return only the final number.",
+      "expected_tools": [],
+      "expectation": {
+        "expected_number": 74
+      }
+    },
+    {
+      "id": "heldout-auditml-http-typed-request-model",
+      "category": "filesystem",
+      "query": "In the bundled http-validation.md note, quote the full sentence explaining how a typed request model lets the framework validate a JSON body before it reaches application logic. Include the note filename as your source.",
+      "expected_tools": [
+        "filesystem_read_text_file"
+      ],
+      "expectation": {
+        "note_path": "http-validation.md",
+        "expected_quote": "A typed request model describes required fields and their data types, so the framework can validate a JSON body before passing it to application logic."
+      }
+    },
+    {
+      "id": "heldout-auditml-nodejs-event-loop",
+      "category": "search",
+      "query": "Find the current official Node.js documentation explaining what the event loop allows Node.js to do. Provide one exact quotation of 6 to 25 words about the event loop in double quotes, and cite its exact supporting documentation URL.",
+      "expected_tools": [
+        "tavily_search"
+      ],
+      "expectation": {
+        "official_domain": "nodejs.org",
+        "topic_terms": [
+          "Node.js",
+          "event loop"
+        ],
+        "answer_terms": [
+          "event loop"
+        ]
+      }
+    },
+    {
+      "id": "heldout-auditml-copenhagen-high-low",
+      "category": "weather",
+      "query": "I am packing for a day out in Copenhagen, Denmark. What are today's forecast high and low temperatures? Name Copenhagen in the answer and include today's local ISO date, both values labeled in Celsius to one decimal place, and the source name and URL.",
+      "expected_tools": [
+        "weather_geocode_location",
+        "weather_get_forecast"
+      ],
+      "expectation": {
+        "city": "Copenhagen",
+        "country_code": "DK"
+      }
+    }
+  ]
+}

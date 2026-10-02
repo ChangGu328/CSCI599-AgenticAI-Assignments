@@ -1,0 +1,129 @@
+{
+  "cases": [],
+  "chat_request_limit": 0,
+  "chat_requests_started": 0,
+  "checks": [
+    {
+      "details": {},
+      "name": "four_case_suite_contract",
+      "status": "passed"
+    }
+  ],
+  "cleanup_verified": true,
+  "evaluation_inputs": {
+    "data_sha256": {
+      "data/notes/http-validation.md": "dd7163689fca82f5dc1a19878c6f3b29161a6446dcd33fef6c61201d1ec9b9e1",
+      "data/notes/mcp-tool-contracts.md": "09412f2aec8cd22de6510f42ba45be9f4e9af3d1784c029b0a8f96d71ea055df",
+      "data/notes/session-memory.md": "2e4047fc26f6bb9b76b08d0c969f7de566a8b16a6ea3ef28a512f2651b563efd"
+    },
+    "dependency_sha256": {
+      ".node-version": "73fb1b615e2043a933be1c0895cde4358036acc28d785692509b822aa53c761f",
+      ".python-version": "861b3dd8083d28f336ef70f6755bc399538ddad627b1d095820ca34cb953cf14",
+      "package-lock.json": "52710ac199bc96df0433b23edeed6a9203b36004287260aed1a2f6041cd77525",
+      "package.json": "4c265223639e889f48565a83c2d5c8a779c33c567969e736db2d63db7abb7840",
+      "pyproject.toml": "43006ef82a7a96e8bc21708fb752444012dee0396c4a384bd929ddcc291a282b",
+      "uv.lock": "d064fb213b12dd4d11c3c3a5a49d2c9b284d59eeb00b3be8a6024dc76775931f"
+    },
+    "evaluator_sha256": {
+      "scripts/behavior.py": "90796271a3e8a14af67b236655b15a60acf4c496026144dd86acb8bcb4471042",
+      "scripts/compatibility.py": "efe90f0356b74ae8587a3b0c6c73753fb72b60a16c58818b239edc0cf06a0dec",
+      "scripts/verify_m2.py": "587fed5abf2198fab0c93ad84a05ec9aacbfc35ff739d81100e17c749b98b4d6",
+      "scripts/verify_m3.py": "fa9242430d8754492ef5e468e0df3e840136f9a5081e2ed55548104eff51bb69",
+      "scripts/verify_m4.py": "98a2b747068a800fd885a0a230ee5e2b7ea813ee2b63393e0490d392d6abcddf",
+      "scripts/workflow.py": "d770c5d0ffae2e182a25b42d580da5f2441f2ee369deb9a014d8a24a390ba92d"
+    },
+    "source_sha256": {
+      "app/__init__.py": "749a610eac8710796a7fd0c07d84f0b7267930b5b3c9b5b36da94fb1d32b1cf8",
+      "app/agent.py": "1bd16041065946414b0425c9ef686ca17338a6cdf9f1e0a5ac76d5327d32333c",
+      "app/answer_contracts.py": "be139a5a7af5ab058a6602733e65d29d8ee8c64b1b1ef97446a789cfdce0ebbf",
+      "app/api.py": "2a0ea753ee20a07103f29d86aebc27c16fd304c678c1bdf9ab5ab66a75ac8c0b",
+      "app/checkpoints.py": "3a7a419522bb8b2375bc62c985ef589595f239e7242189f71d52e1456a29c7af",
+      "app/errors.py": "0660b8471f731eeb812cd1d26a690ec11ef89346137035990fe664e88fe7f285",
+      "app/mcp_gateway.py": "f91d599fbf42aca0bf4424a1cfb486543e8e73b94e3f853f514c9c50fc5164c2",
+      "app/provider.py": "68a9b51bdeee9a19c8cfb28c0ee79c54ded1ba1f44a66d2b6b1b1ebb7767cc1d",
+      "app/run_metrics.py": "2a1201bd8830973c012b84f80d0fb9068ccd7735d96fc34f79d9f9911fde5d63",
+      "app/settings.py": "7e8bcb53f5e91e10bb73778dda4c67deeda26693346d8696982f8e3436005c3d",
+      "app/telemetry.py": "8a96312306e304ced5076c2eb048a2ec491b02f1ec616b1c17474ce2ac858bac",
+      "main.py": "f4125617e06d9cada907300a6176018c6f482c136445374c7a5ea5b441925add"
+    }
+  },
+  "freeze": null,
+  "identities": {
+    "dependency_sha256": {
+      "package-lock.json": "52710ac199bc96df0433b23edeed6a9203b36004287260aed1a2f6041cd77525",
+      "pyproject.toml": "43006ef82a7a96e8bc21708fb752444012dee0396c4a384bd929ddcc291a282b",
+      "uv.lock": "d064fb213b12dd4d11c3c3a5a49d2c9b284d59eeb00b3be8a6024dc76775931f"
+    },
+    "entry_point": "main.py",
+    "source_sha256": {
+      "app/__init__.py": "749a610eac8710796a7fd0c07d84f0b7267930b5b3c9b5b36da94fb1d32b1cf8",
+      "app/agent.py": "1bd16041065946414b0425c9ef686ca17338a6cdf9f1e0a5ac76d5327d32333c",
+      "app/answer_contracts.py": "be139a5a7af5ab058a6602733e65d29d8ee8c64b1b1ef97446a789cfdce0ebbf",
+      "app/api.py": "2a0ea753ee20a07103f29d86aebc27c16fd304c678c1bdf9ab5ab66a75ac8c0b",
+      "app/checkpoints.py": "3a7a419522bb8b2375bc62c985ef589595f239e7242189f71d52e1456a29c7af",
+      "app/errors.py": "0660b8471f731eeb812cd1d26a690ec11ef89346137035990fe664e88fe7f285",
+      "app/mcp_gateway.py": "f91d599fbf42aca0bf4424a1cfb486543e8e73b94e3f853f514c9c50fc5164c2",
+      "app/provider.py": "68a9b51bdeee9a19c8cfb28c0ee79c54ded1ba1f44a66d2b6b1b1ebb7767cc1d",
+      "app/run_metrics.py": "2a1201bd8830973c012b84f80d0fb9068ccd7735d96fc34f79d9f9911fde5d63",
+      "app/settings.py": "7e8bcb53f5e91e10bb73778dda4c67deeda26693346d8696982f8e3436005c3d",
+      "app/telemetry.py": "8a96312306e304ced5076c2eb048a2ec491b02f1ec616b1c17474ce2ac858bac",
+      "data/notes/http-validation.md": "dd7163689fca82f5dc1a19878c6f3b29161a6446dcd33fef6c61201d1ec9b9e1",
+      "data/notes/mcp-tool-contracts.md": "09412f2aec8cd22de6510f42ba45be9f4e9af3d1784c029b0a8f96d71ea055df",
+      "data/notes/session-memory.md": "2e4047fc26f6bb9b76b08d0c969f7de566a8b16a6ea3ef28a512f2651b563efd",
+      "main.py": "f4125617e06d9cada907300a6176018c6f482c136445374c7a5ea5b441925add",
+      "scripts/behavior.py": "90796271a3e8a14af67b236655b15a60acf4c496026144dd86acb8bcb4471042",
+      "scripts/compatibility.py": "efe90f0356b74ae8587a3b0c6c73753fb72b60a16c58818b239edc0cf06a0dec",
+      "scripts/verify_m2.py": "587fed5abf2198fab0c93ad84a05ec9aacbfc35ff739d81100e17c749b98b4d6",
+      "scripts/verify_m3.py": "fa9242430d8754492ef5e468e0df3e840136f9a5081e2ed55548104eff51bb69",
+      "scripts/verify_m4.py": "98a2b747068a800fd885a0a230ee5e2b7ea813ee2b63393e0490d392d6abcddf",
+      "scripts/workflow.py": "d770c5d0ffae2e182a25b42d580da5f2441f2ee369deb9a014d8a24a390ba92d"
+    },
+    "suite_sha256": {
+      "evaluation/regression.json": "f4b8fcd1f2fb240825372aac13306e7c3836910fa0555899fdc5d04592b477d3"
+    },
+    "transport": "In-process ASGI HTTP through the production FastAPI application and lifespan; real OpenAI model, Filesystem/Open-Meteo stdio, and Tavily Streamable HTTP. The M4 runner does not exercise a TCP listener or main.py launcher.",
+    "versions": {
+      "@modelcontextprotocol/sdk": "1.30.1",
+      "@modelcontextprotocol/server-filesystem": "2026.8.31",
+      "fastapi": "0.141.1",
+      "fastmcp": "4.0.9",
+      "httpx": "0.28.1",
+      "httpx2": "2.13.1",
+      "jsonschema": "4.26.0",
+      "langchain": "1.4.2",
+      "langchain-core": "1.6.5",
+      "langchain-openai": "1.6.6",
+      "langgraph": "1.2.12",
+      "langgraph-checkpoint": "4.2.0",
+      "mcp": "2.2.0",
+      "node": "v24.21.0",
+      "open-meteo-mcp-server": "2.5.0",
+      "openai": "3.19.2",
+      "psutil": "7.2.2",
+      "pydantic": "2.13.5",
+      "python": "3.13.15",
+      "uvicorn": "0.53.0"
+    }
+  },
+  "limitations": [
+    "Four natural prompts establish the specified cases, not general reliability.",
+    "Offline validates contracts only, with no provider calls or MCP connections.",
+    "Raw prompts, answers, tool arguments/results and hidden reasoning are not persisted.",
+    "Usage for incomplete provider calls may be unknown; the runner never retries.",
+    "In-process ASGI verification is not container, cloud or socket-launcher evidence."
+  ],
+  "milestone": "M4",
+  "mode": "offline",
+  "model_call_limit_per_chat": 0,
+  "output_token_limit_per_model_call": 0,
+  "request_timeout_seconds": 0,
+  "schema_version": 1,
+  "status": "passed",
+  "suite": "regression",
+  "suite_tool_call_limit_per_name": 0,
+  "suite_tool_calls_started": {},
+  "supervisor_cleanup_verified": true,
+  "supervisor_timeout_seconds": 45.0,
+  "timestamp_utc": "2026-10-02T00:15:28.632633+00:00",
+  "tool_call_limit_per_chat": 0
+}

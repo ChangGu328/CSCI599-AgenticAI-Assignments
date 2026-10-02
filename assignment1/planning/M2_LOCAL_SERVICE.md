@@ -47,8 +47,8 @@ Successful chat responses contain exactly `{"response":"..."}`. Generated
 `X-Request-ID` and `X-Instance-ID` headers correlate requests with local metadata.
 `Cache-Control: no-store` is included. `/health` reports readiness, instance
 identity, tool mode, and MCP integration availability without a provider request.
-It returns 503 when an integration has failed (ADR 0021) and does not prove
-credential access.
+It reports `degraded` when an integration is unavailable and returns 503 only when
+a local stdio child has failed (ADR 0021, 0023); it does not prove credential access.
 Interactive local API documentation is available at `/docs`.
 
 The configured `gpt-5.6-sol` model passed actual HTTP verification. Other syntactically
@@ -83,8 +83,8 @@ application's resource bounds after MCP integration.
 
 ## Configuration and limits
 
-Environment values override the same names in the assignment-local `.env`.
-Interpolation is disabled, unknown fields are ignored, and invalid settings stop
+Environment values override the same names in the assignment-local `.env`, and an
+empty value at either level means the default (ADR 0023). Interpolation is disabled, unknown fields are ignored, and invalid settings stop
 startup with a static explanation. `.env` symlinks are rejected. Real credentials
 remain local and ignored. These defaults are intentional bounded local behavior:
 
@@ -93,7 +93,8 @@ remain local and ignored. These defaults are intentional bounded local behavior:
 | `OPENAI_MODEL` | `gpt-5.6-sol` | Valid GPT/o model identifier, at most 100 characters; availability requires verification |
 | `HOST` | `127.0.0.1` | `127.0.0.1`, `::1`, or `0.0.0.0`; retain loopback for local use |
 | `PORT` | `8080` | 1-65535 |
-| `A1_MAX_SESSIONS` | 128 | 1-256; no automatic eviction |
+| `A1_MAX_SESSIONS` | 128 | 1-256; idle sessions expire (next row) |
+| `A1_SESSION_IDLE_SECONDS` | 1800 | 60-86400; a session idle this long is forgotten when the next request is admitted (ADR 0023) |
 | `A1_MAX_TURNS` | 32 | 1-64 successful turns per session |
 | Attempts per session | 64 | Twice the configured turn limit, including failed model/graph attempts |
 | `A1_MAX_CONCURRENT_REQUESTS` | 8 | 1-16 admitted chat requests |

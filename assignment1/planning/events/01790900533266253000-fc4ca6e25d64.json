@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pre-m5c-heldout-authoring-20261002.json",
+      "sha256": "7f058ad1868c373867b55c15b519f38986696e91d7d07a6159b67aba176f3784"
+    }
+  ],
+  "git_commit": "c8e094077412a6ab3764cf9c97fe3a571b951aae",
+  "id": "01790900533266253000-fc4ca6e25d64",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Independent subagent authored fresh held-out cases after the ADR 0023 freeze; the exposed ADR 0021/0022 suite was archived byte-for-byte.",
+  "timestamp_utc": "2026-10-02T00:22:13.266266+00:00"
+}

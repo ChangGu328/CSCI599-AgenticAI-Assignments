@@ -8,6 +8,7 @@ from unittest.mock import MagicMock, patch
 
 import httpx
 import pytest
+from dotenv import dotenv_values
 from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage
 from openai import APIConnectionError, APITimeoutError, AuthenticationError, RateLimitError
 from pydantic import SecretStr
@@ -15,7 +16,7 @@ from pydantic import SecretStr
 from app.agent import _ANSWER_DEADLINE, OUTPUT_TRUNCATED
 from app.errors import ServiceError
 from app.provider import ENDPOINT, OpenAIChatModel
-from app.settings import ConfigurationError, Settings, load_settings
+from app.settings import ROOT, ConfigurationError, Settings, load_settings
 from app.telemetry import Telemetry
 
 
@@ -390,6 +391,69 @@ def test_cloud_run_defaults_bind_all_interfaces_and_log_to_stdout(tmp_path: Path
     assert (pinned.host, pinned.log_destination) == ("127.0.0.1", "file")
     with pytest.raises(ConfigurationError):
         load_settings(tmp_path, {"OPENAI_API_KEY": "synthetic", "A1_LOG_DESTINATION": "syslog"})
+
+
+def test_exported_env_template_loads_like_the_file_itself(tmp_path: Path) -> None:
+    """`set -a; source .env` and `docker run --env-file` export empty values (ADR 0023)."""
+    template = (ROOT / ".env.example").read_text(encoding="ascii")
+    assert "\nOPENAI_API_KEY=\n" in template
+    (tmp_path / ".env").write_text(
+        template.replace("\nOPENAI_API_KEY=\n", "\nOPENAI_API_KEY=synthetic\n")
+    )
+    exported = {name: value or "" for name, value in dotenv_values(tmp_path / ".env").items()}
+    assert "" in exported.values()
+    assert load_settings(tmp_path, exported) == load_settings(tmp_path, {})
+
+
+def test_empty_values_mean_defaults_and_the_environment_still_wins(tmp_path: Path) -> None:
+    names = [
+        "OPENAI_MODEL",
+        "HOST",
+        "PORT",
+        "A1_MCP_MODE",
+        "A1_MODEL_TIMEOUT_SECONDS",
+        "A1_REQUEST_TIMEOUT_SECONDS",
+        "A1_LOG_DESTINATION",
+        "A1_SESSION_IDLE_SECONDS",
+        "A1_MAX_SESSIONS",
+    ]
+    absent = tmp_path / "absent"
+    baseline = load_settings(absent, {"OPENAI_API_KEY": "synthetic"})
+    for blank in ("", "  "):
+        environment = {"OPENAI_API_KEY": "synthetic", **dict.fromkeys(names, blank)}
+        assert load_settings(absent, environment) == baseline
+    cloud = load_settings(
+        absent,
+        {
+            "OPENAI_API_KEY": "synthetic",
+            "K_SERVICE": "csci599-a1",
+            "HOST": "",
+            "A1_LOG_DESTINATION": "",
+        },
+    )
+    assert (cloud.host, cloud.log_destination) == ("0.0.0.0", "stdout")
+    # An empty environment value overrides a .env value with the default.
+    (tmp_path / ".env").write_text("OPENAI_API_KEY=synthetic\nA1_MODEL_TIMEOUT_SECONDS=45\n")
+    assert load_settings(tmp_path, {}).model_timeout_seconds == 45
+    assert load_settings(tmp_path, {"A1_MODEL_TIMEOUT_SECONDS": ""}).model_timeout_seconds == 120
+    with pytest.raises(ConfigurationError):
+        load_settings(absent, {"OPENAI_API_KEY": " "})
+
+
+@pytest.mark.parametrize(("configured", "expected"), [("", 1800), ("60", 60), ("86400", 86400)])
+def test_session_idle_timeout_default_and_range(
+    tmp_path: Path, configured: str, expected: int
+) -> None:
+    environment = {"OPENAI_API_KEY": "synthetic", "A1_SESSION_IDLE_SECONDS": configured}
+    assert load_settings(tmp_path, environment).session_idle_seconds == expected
+
+
+@pytest.mark.parametrize("configured", ["59", "86401", "1.5", "-60"])
+def test_session_idle_timeout_outside_range_is_rejected(tmp_path: Path, configured: str) -> None:
+    with pytest.raises(ConfigurationError):
+        load_settings(
+            tmp_path, {"OPENAI_API_KEY": "synthetic", "A1_SESSION_IDLE_SECONDS": configured}
+        )
 
 
 def test_stdout_telemetry_writes_metadata_lines_and_no_files(

@@ -22,7 +22,7 @@ older workflow and all test modules are not claimed as fully typed.
 | --- | --- |
 | [test_workflow.py](test_workflow.py), [test_ignore_policy.py](test_ignore_policy.py) | Evidence integrity, assignment independence, and sensitive/generated path exclusions |
 | [test_compatibility.py](test_compatibility.py), [test_preflight.py](test_preflight.py) | M1 probe validation, isolation, bounds, cleanup, and sanitized failures |
-| [test_agent.py](test_agent.py) | Native checkpointer with model doubles; history, isolation, serialization, cancellation, capacity, output bounds, and tracing suppression |
+| [test_agent.py](test_agent.py) | Native checkpointer with model doubles; history, isolation, serialization, cancellation, capacity, latest-only checkpoint pruning, idle-session expiry, output bounds, and tracing suppression |
 | [test_api.py](test_api.py) | Real ASGI application with an injected offline model; request validation, safe errors, admission, lifespan, memory routing, metadata privacy, and the health contract including 503 degraded integrations |
 | [test_settings_provider.py](test_settings_provider.py) | Settings/provider configuration, output-budget range, mocked errors, labeled budget truncation versus rejected incomplete responses, streamed soft-deadline partial answers, Cloud Run bind and log defaults, stdout telemetry, cleanup, and private rotating logs |
 | [test_mcp_gateway.py](test_mcp_gateway.py) | Genuine local Filesystem/Open-Meteo discovery and cleanup; restrictive/discovered schemas; weather translations and bounded sanitization; invalid names, paths, fields, numbers, results, and controlled failure categories; integration availability thresholds and startup discovery retries |
