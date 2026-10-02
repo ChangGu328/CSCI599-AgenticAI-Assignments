@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/final-audit-docs-verification-20261002.json",
+      "sha256": "7d9b8eec3026f6eee7a89826f5b681d285f95377754c06f432bc7d258f20afef"
+    }
+  ],
+  "git_commit": "801df01dbaa53e1e19f99dacb6a86c979fb714f5",
+  "id": "01790928536133553000-33eada56f193",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "F1 and F2 verified: docstring-only runtime change (AST identical), 546 offline tests and static checks, live development 4/4, and a fresh held-out suite 4/4 on its first execution.",
+  "timestamp_utc": "2026-10-02T08:08:56.133568+00:00"
+}

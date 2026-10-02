@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/final-audit-docs-scanner-review-20261002.json",
+      "sha256": "f8a44a83682918f3f2779da88df1c867aeb7a8f32c2065aee6692bc05e6f81f8"
+    }
+  ],
+  "git_commit": "801df01dbaa53e1e19f99dacb6a86c979fb714f5",
+  "id": "01790928520301114000-ec72cec67b77",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Allowlist the unchanged app/api.py digest in the five named F1-cycle reports; emulated scan has 0 candidates and scope controls pass.",
+  "timestamp_utc": "2026-10-02T08:08:40.301136+00:00"
+}

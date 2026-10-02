@@ -1,0 +1,62 @@
+{
+ "archived_previous_suite": {
+  "path": "evaluation/history/m4-heldout-pre-m5c2-20261002.json",
+  "sha256": "21bf31df6fdaa1ddb18f066bd65e6f05e08752ce59b15fcb355c2648e0bc30b1"
+ },
+ "author_agent": "Claude Code general-purpose subagent a10a09c48078b00a4",
+ "author_reported_risks": [
+  "The grader matches the singular word workflow; a plural-only quote would fail answer_terms.",
+  "The search may return a snippet without the definition or only non-docs.github.com hosts.",
+  "The short filesystem quote must be copied exactly, including its period.",
+  "The geocoder must rank Toronto, CA first; date, rounding, Celsius, and attribution rules apply.",
+  "The weather-forecast decoy could tempt a tool call; the answer must be only 76."
+ ],
+ "author_role": "Independent held-out case author",
+ "candidate_path": "evaluation/heldout.json",
+ "candidate_sha256": "704709e5db3d5ea771aa6460332698906df4a0662c4ef39acc9b65214dd8ff5a",
+ "context": "Fresh cases after the F1 docstring freeze; the executed second ADR 0023 suite is archived. The runtime is AST-identical to the ADR 0023 runtime apart from one docstring.",
+ "independence": {
+  "candidate_answers_pretested": false,
+  "evaluator_modified": false,
+  "historical_runtime_results_inspected": false,
+  "production_runtime_code_inspected": false,
+  "providers_or_network_called": false,
+  "repository_files_written": false,
+  "runtime_modified_or_tuned": false
+ },
+ "independence_basis": "Self-reported by the author agent under read-only instructions listing permitted files; the primary agent wrote the returned candidate unchanged apart from JSON formatting, checked the arithmetic, and confirmed the quoted sentence appears once in the note.",
+ "novel_choices": {
+  "filesystem": "Quotes the session-memory.md sentence about a different identifier selecting a different history, unused by any earlier suite.",
+  "no_tool": "A new fictional choir problem (9 x 11 - 27 + 4) with a weather-forecast decoy; its integer answer 76 appears in no earlier suite.",
+  "search": "Uses GitHub Actions workflows on docs.github.com, a topic and domain no earlier suite used.",
+  "weather": "Uses Toronto, Canada (CA), which differs from every earlier city."
+ },
+ "result_claim": "Candidate cases authored after the referenced freeze; live acceptance remains untested at capture time.",
+ "runtime_freeze": "planning/evidence/m4-runtime-freeze-final-audit-20261002.json",
+ "runtime_freeze_sha256": "b7bc82d98b8e56e6e7c4784913bb00b84c24bc9fe3b5aef54dbf124068cb7146",
+ "schema_version": 1,
+ "source_files_inspected": [
+  "AGENTS.md",
+  "evaluation/README.md",
+  "scripts/behavior.py",
+  "data/README.md",
+  "data/notes/http-validation.md",
+  "data/notes/mcp-tool-contracts.md",
+  "data/notes/session-memory.md",
+  "evaluation/development.json",
+  "evaluation/regression.json",
+  "evaluation/history/m4-heldout-20260930.json",
+  "evaluation/history/m4-heldout-answer-repair-20260930.json",
+  "evaluation/history/m4-heldout-audit-ml-20261001.json",
+  "evaluation/history/m4-heldout-m5-20260930.json",
+  "evaluation/history/m4-heldout-output-budget-20261001.json",
+  "evaluation/history/m4-heldout-pre-m5c-20261002.json",
+  "evaluation/history/m4-heldout-pre-m5c2-20261002.json",
+  "evaluation/history/m4-heldout-tavily-20260930.json",
+  "evaluation/history/m4-heldout-unbounded-20261001.json",
+  "evaluation/history/m4-regression-tavily-20261001.json",
+  "planning/evidence/m4-runtime-freeze-final-audit-20261002.json"
+ ],
+ "timestamp_utc": "2026-10-02T08:07:29.202096+00:00",
+ "validation_scope": "Author: in-memory re-implementation of the loader rules, quote membership, ASCII, arithmetic, and novelty against all twelve earlier suite files. Primary agent: arithmetic, quote membership, and the offline evaluator contract and freeze check before the single live execution."
+}

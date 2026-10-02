@@ -1,0 +1,14 @@
+{
+  "base": "main at 66b172a0ffb8b634a4a750f46effd81cb1e1c993",
+  "first_pushed_head": "890d8bf",
+  "head_branch": "fix/a1-final-audit-docs",
+  "includes": "The local final audit record commit ea0ea1a (audit/a1-final-pre-m5c), which defines findings F1 and F2.",
+  "kind": "pull_request_checkpoint",
+  "merge_rule": "The owner requested a push and a pull request, not a merge. Merge only on a later owner instruction, through GitHub, after CI succeeds for the exact head; never push to main.",
+  "owner_authorization": "planning/prompts/2026-10-02T080246Z-fix-f1-f2-pr-and-branch-cleanup.md",
+  "pull_request": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/15",
+  "scanner_review": "planning/evidence/final-audit-docs-scanner-review-20261002.json",
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-02T08:10:49.513568+00:00",
+  "verification": "planning/evidence/final-audit-docs-verification-20261002.json"
+}

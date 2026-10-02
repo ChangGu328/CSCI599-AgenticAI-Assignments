@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-02T033427Z-final-pre-m5c-audit.md",
+      "sha256": "6b9dc345786e562cdcef97bf13981c3616d1a69f911fd645c4d67fb9092eae9b"
+    }
+  ],
+  "git_commit": "66b172a0ffb8b634a4a750f46effd81cb1e1c993",
+  "id": "01790912100823679000-391ad65c42b2",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner asked for one last audit before M5C (English translation); audit only, no repair authorized.",
+  "timestamp_utc": "2026-10-02T03:35:00.823691+00:00"
+}

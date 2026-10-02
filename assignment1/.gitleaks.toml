@@ -139,6 +139,8 @@ condition = "AND"
 regexTarget = "match"
 regexes = ['''^api\.py": "2a0ea753ee20a07103f29d86aebc27c16fd304c678c1bdf9ab5ab66a75ac8c0b"$''']
 paths = [
+  # Unchanged API digest in the F1 docstring cycle's named reports (final audit).
+  '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/(?:m4-behavior-final-audit-(?:development|development-offline|heldout|heldout-offline)-20261002|m4-runtime-freeze-final-audit-20261002)\.json$''',
   '''(^|/)(assignment1/)?(planning/events|\.artifacts/ci-evidence/events|events)/[0-9]{20}-[0-9a-f]{12}\.json$''',
   '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/(?:m3-open-meteo-offline-pre-m5c-20261002|m4-behavior-pre-m5c-(?:development|development-offline|regression|regression-offline|heldout|heldout-offline|heldout-second|heldout-second-offline)-20261002|m4-runtime-freeze-pre-m5c-20261002|m5-native-(?:offline|online)-pre-m5c-20261002|output-budget-(?:offline|online)-pre-m5c-20261002)\.json$''',
   '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/(?:m3-open-meteo-offline-(?:ci|isolated-ci)-20260930|m5-native-(?:ci|isolated-ci)-20260930|m4-behavior-(?:development|heldout|regression|heldout-isolated)-ci-20260930)\.json$''',

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-runtime-freeze-final-audit-20261002.json",
+      "sha256": "b7bc82d98b8e56e6e7c4784913bb00b84c24bc9fe3b5aef54dbf124068cb7146"
+    }
+  ],
+  "git_commit": "2f1737fe65bfa9a7a56a90630564f80e82b3e632",
+  "id": "01790928275703260000-0b0e5ba15dc3",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "F1 docstring runtime frozen after the accepted live development run (4/4); fresh held-out cases must be authored independently after this freeze.",
+  "timestamp_utc": "2026-10-02T08:04:35.703275+00:00"
+}

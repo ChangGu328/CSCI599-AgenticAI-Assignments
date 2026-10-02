@@ -1,0 +1,113 @@
+{
+ "acting_agent": "Claude Code with Claude Opus 5.5 (claude-opus-5-5)",
+ "base": "local audit/a1-final-pre-m5c ea0ea1a (final audit record), based on origin/main 66b172a0ffb8b634a4a750f46effd81cb1e1c993",
+ "branch": "fix/a1-final-audit-docs",
+ "commits_before_this_record": [
+  "2f1737f",
+  "7a9a663",
+  "801df01"
+ ],
+ "decision": {
+  "path": "planning/evidence/final-audit-docs-decision-20261002.json",
+  "sha256": "2deb6d7467f7a9350ac7397ed33852333b982bb58b5fd87bcf888d1ebdd3def2"
+ },
+ "findings": {
+  "F1": {
+   "evidence": "An AST comparison of app/agent.py before and after, with docstrings removed, is identical: no executable code changed.",
+   "resolution": "The ConversationAgent docstring now states finite native session memory with idle expiry."
+  },
+  "F2": {
+   "evidence": "planning/decisions/0018-output-budget-and-labeled-truncation.md",
+   "resolution": "ADR 0018's status note points to ADR 0023's truncation notice wording."
+  }
+ },
+ "kind": "repair_verification",
+ "limitations": [
+  "No container image or Cloud Run deployment was built or tested.",
+  "Small suites do not establish general answer quality."
+ ],
+ "live_runs": [
+  {
+   "known_input_tokens": 8323,
+   "known_output_tokens": 276,
+   "model_calls": 8,
+   "observation": "Development 4/4; accepted run referenced by the freeze.",
+   "report": {
+    "path": "planning/evidence/m4-behavior-final-audit-development-20261002.json",
+    "sha256": "d4f090e011fb4d78095ccc08d18d4950a34156e2afb540f5641505884d25b44e"
+   },
+   "status": "passed"
+  },
+  {
+   "known_input_tokens": 7974,
+   "known_output_tokens": 263,
+   "model_calls": 8,
+   "observation": "Fresh independently authored held-out suite passed 4/4 on its first execution.",
+   "report": {
+    "path": "planning/evidence/m4-behavior-final-audit-heldout-20261002.json",
+    "sha256": "6ba22cef6548dc7ebdf47f7db6354f1c6d03a4e388a67cef46de9e3fdf329865"
+   },
+   "status": "passed"
+  }
+ ],
+ "not_repeated": "The output-budget verifier, regression replay, and M5 native run were not repeated because no executable code changed (decision snapshot).",
+ "offline": {
+  "mypy_strict": {
+   "source_files": 20,
+   "status": "passed"
+  },
+  "pytest": {
+   "passed": 546,
+   "status": "passed",
+   "subtests_passed": 166
+  },
+  "reports": [
+   {
+    "path": "planning/evidence/m4-behavior-final-audit-development-offline-20261002.json",
+    "sha256": "1cf6dd406101022c1eba56e373e9ab4274daac7bbef9a95d03ff27ebe2ee794d"
+   },
+   {
+    "path": "planning/evidence/m4-behavior-final-audit-heldout-offline-20261002.json",
+    "sha256": "5f90fe9211e547f1bcc782d5e02ed13df977ea731e2bc8ac6fa45dadb140203e"
+   }
+  ],
+  "ruff_check": "passed",
+  "ruff_format_check": "passed",
+  "workflow_check": "passed"
+ },
+ "prompt": "planning/prompts/2026-10-02T080246Z-fix-f1-f2-pr-and-branch-cleanup.md",
+ "schema_version": 1,
+ "scope": "Owner instruction to fix final-audit findings F1 and F2, push, open a PR, and clean up merged branches.",
+ "supporting_records": [
+  {
+   "path": "planning/evidence/final-pre-m5c-audit-20261002.json",
+   "sha256": "e329465654ae0bce22c46129a09d3eae1cef507965854fdf056a8b857292509c"
+  },
+  {
+   "path": "planning/evidence/m4-runtime-freeze-final-audit-20261002.json",
+   "sha256": "b7bc82d98b8e56e6e7c4784913bb00b84c24bc9fe3b5aef54dbf124068cb7146"
+  },
+  {
+   "path": "planning/evidence/final-audit-heldout-authoring-20261002.json",
+   "sha256": "d29835c916fb188e2dbc9b363aa10947a394d75b78753ed088d2a78a734ff071"
+  },
+  {
+   "path": "planning/evidence/final-audit-docs-scanner-review-20261002.json",
+   "sha256": "f8a44a83682918f3f2779da88df1c867aeb7a8f32c2065aee6692bc05e6f81f8"
+  }
+ ],
+ "timestamp_utc": "2026-10-02T08:08:56.094864+00:00",
+ "totals": {
+  "automatic_retries": 0,
+  "known_input_tokens": 16297,
+  "known_output_tokens": 539,
+  "live_runs": 2,
+  "model_calls": 16,
+  "tool_calls": {
+   "filesystem_read_text_file": 2,
+   "tavily_search": 2,
+   "weather_geocode_location": 2,
+   "weather_get_forecast": 2
+  }
+ }
+}

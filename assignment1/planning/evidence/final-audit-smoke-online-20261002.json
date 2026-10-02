@@ -1,0 +1,126 @@
+{
+  "chats": [
+    {
+      "category": "no_tool",
+      "input_tokens": 783,
+      "model_calls": 1,
+      "output_tokens": 5,
+      "status_code": 200,
+      "tool_events": []
+    },
+    {
+      "category": "memory_store",
+      "input_tokens": 780,
+      "model_calls": 1,
+      "output_tokens": 18,
+      "status_code": 200,
+      "tool_events": []
+    },
+    {
+      "category": "memory_recall",
+      "input_tokens": 814,
+      "model_calls": 1,
+      "output_tokens": 17,
+      "status_code": 200,
+      "tool_events": []
+    },
+    {
+      "category": "filesystem",
+      "input_tokens": 1754,
+      "model_calls": 2,
+      "output_tokens": 62,
+      "status_code": 200,
+      "tool_events": [
+        {
+          "error_code": null,
+          "name": "filesystem_read_text_file",
+          "success": true
+        }
+      ]
+    },
+    {
+      "category": "weather_unknown_place",
+      "input_tokens": 1636,
+      "model_calls": 2,
+      "output_tokens": 85,
+      "status_code": 200,
+      "tool_events": [
+        {
+          "error_code": null,
+          "name": "weather_geocode_location",
+          "success": true
+        }
+      ]
+    },
+    {
+      "category": "weather_known_city",
+      "input_tokens": 3134,
+      "model_calls": 3,
+      "output_tokens": 119,
+      "status_code": 200,
+      "tool_events": [
+        {
+          "error_code": null,
+          "name": "weather_geocode_location",
+          "success": true
+        },
+        {
+          "error_code": null,
+          "name": "weather_get_forecast",
+          "success": true
+        }
+      ]
+    },
+    {
+      "category": "search",
+      "input_tokens": 2642,
+      "model_calls": 2,
+      "output_tokens": 54,
+      "status_code": 200,
+      "tool_events": [
+        {
+          "error_code": null,
+          "name": "tavily_search",
+          "success": true
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "all_chats_http_200": true,
+    "filesystem_tool_used_and_cited": true,
+    "health_ok_all_integrations": true,
+    "known_city_geocode_then_forecast": true,
+    "memory_recall_correct": true,
+    "no_tool_answer_correct_without_tools": true,
+    "search_tool_used_and_official_url": true,
+    "service_exited": true,
+    "sourced_env_service_started": true,
+    "unknown_place_geocode_succeeds_without_forecast": true
+  },
+  "finished_utc": "2026-10-02T03:34:02.961997+00:00",
+  "health": {
+    "integrations": {
+      "filesystem": "available",
+      "open_meteo": "available",
+      "tavily": "available"
+    },
+    "status": "ok",
+    "status_code": 200
+  },
+  "kind": "final_audit_live_smoke",
+  "limitations": [
+    "Seven chats are a smoke test, not a quality benchmark; no container or Cloud Run was tested."
+  ],
+  "method": "main.py launched by sh with the handout flow `set -a; . ./.env; set +a`, then PORT, HOST=127.0.0.1, and A1_LOG_DESTINATION=stdout overrides; the owner's private .env supplied keys and its empty timeout and output-budget lines. Seven chats over loopback TCP with the real provider and all three MCP servers. Prompts are listed by category only; answers, session identifiers, and raw tool content are not retained.",
+  "schema_version": 1,
+  "script_sha256": "e844f3183475328bdb073c5433f307e3e45f037113d6e1a13f6c194b81ce8912",
+  "started_utc": "2026-10-02T03:33:38.490631+00:00",
+  "status": "passed",
+  "totals": {
+    "chats": 7,
+    "input_tokens": 11543,
+    "model_calls": 12,
+    "output_tokens": 360
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "authority": "Agent verification-scope choice within the owner's instruction to fix F1 and F2.",
+  "branch": "fix/a1-final-audit-docs",
+  "decision": "F1 changes only the ConversationAgent docstring; an AST comparison with docstrings removed shows app/agent.py is otherwise identical. Because the source hash changes, run the ADR 0013 freeze cycle: a live development run, a new freeze, independently authored fresh held-out cases, and one held-out execution. The output-budget verifier, regression replay, and M5 native run are not repeated because no executable code changed.",
+  "findings_report": "planning/evidence/final-pre-m5c-audit-20261002.json",
+  "prompt": "planning/prompts/2026-10-02T080246Z-fix-f1-f2-pr-and-branch-cleanup.md",
+  "rejected": [
+    "skipping the freeze cycle (CI validates the held-out freeze against current source hashes)",
+    "repeating every live verifier for a docstring-only change"
+  ],
+  "schema_version": 1,
+  "status": "accepted",
+  "timestamp_utc": "2026-10-02T08:03:23.743719+00:00"
+}

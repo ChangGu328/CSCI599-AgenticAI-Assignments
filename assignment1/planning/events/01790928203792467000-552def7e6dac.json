@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/final-audit-docs-decision-20261002.json",
+      "sha256": "2deb6d7467f7a9350ac7397ed33852333b982bb58b5fd87bcf888d1ebdd3def2"
+    }
+  ],
+  "git_commit": "ea0ea1afd60af41aa89dc2fa406bdf08ef2ce89c",
+  "id": "01790928203792467000-552def7e6dac",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Verify the docstring-only F1 change with the ADR 0013 freeze cycle (development, freeze, fresh held-out); skip budget, regression, and M5 native reruns because the AST is unchanged.",
+  "timestamp_utc": "2026-10-02T08:03:23.792481+00:00"
+}

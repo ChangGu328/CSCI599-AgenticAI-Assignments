@@ -670,3 +670,19 @@ first run.
 M5 native acceptance passed 22/22. A live start with an invalid Tavily key kept the
 service answering with `/health` at HTTP 200. Usage is in the
 [verification report](planning/evidence/pre-m5c-verification-20261002.json).
+
+## Final Pre-M5C Audit
+
+These are factual notes recorded by Claude Code, not the owner's narrative.
+
+The [final audit](planning/evidence/final-pre-m5c-audit-20261002.json) confirmed
+P1-P8 on `main`. Its live smoke test started the service through the handout's
+`set -a; source .env` flow and passed seven chats. It found two low-severity items:
+- F1: a stale agent docstring;
+- F2: a missing ADR 0018 status note.
+
+At the owner's instruction both were fixed. F1 changes only a docstring, as an AST
+comparison confirms, but any `app/` edit changes the frozen source hash. A new
+development run, a freeze, and a fresh independently authored held-out suite were
+therefore required, and both passed 4/4. See the
+[F1/F2 report](planning/evidence/final-audit-docs-verification-20261002.json).
