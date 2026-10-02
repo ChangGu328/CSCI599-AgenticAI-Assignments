@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-runtime-freeze-pre-m5c-20261002.json",
+      "sha256": "6d1e6545088aa74bd0ccd7f4faf6d3e703c01c10a2b00cf8976cd72cb93c1f3e"
+    }
+  ],
+  "git_commit": "c8e094077412a6ab3764cf9c97fe3a571b951aae",
+  "id": "01790900358919591000-ecae0a10dd5a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0023 runtime frozen after the accepted live development run (4/4) and regression replay (4/4); held-out cases must be authored independently after this freeze.",
+  "timestamp_utc": "2026-10-02T00:19:18.919601+00:00"
+}

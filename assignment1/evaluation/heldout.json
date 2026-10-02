@@ -1,58 +1,58 @@
 {
   "schema_version": 1,
   "split": "heldout",
-  "runtime_freeze": "planning/evidence/m4-runtime-freeze-audit-ml-20261001.json",
+  "runtime_freeze": "planning/evidence/m4-runtime-freeze-pre-m5c-20261002.json",
   "cases": [
     {
-      "id": "heldout-auditml-thunderstorm-bakery-muffins",
+      "id": "heldout-prem5c-monsoon-library-carts",
       "category": "no_tool",
-      "query": "A fictional thunderstorm-themed bakery bakes 8 trays with 12 muffins on each tray, sells 37 muffins, and then bakes 15 more. How many muffins does it have now? Return only the final number.",
+      "query": "A fictional monsoon-themed library loads 7 carts with 14 books on each cart, removes 26 books for repair, and then adds 9 donated books to the carts. How many books are on the carts now? Return only the final number.",
       "expected_tools": [],
       "expectation": {
-        "expected_number": 74
+        "expected_number": 81
       }
     },
     {
-      "id": "heldout-auditml-http-typed-request-model",
+      "id": "heldout-prem5c-session-checkpointer-state",
       "category": "filesystem",
-      "query": "In the bundled http-validation.md note, quote the full sentence explaining how a typed request model lets the framework validate a JSON body before it reaches application logic. Include the note filename as your source.",
+      "query": "In the bundled session-memory.md note, quote the full sentence stating what a graph checkpointer saves. Include the note filename as your source.",
       "expected_tools": [
         "filesystem_read_text_file"
       ],
       "expectation": {
-        "note_path": "http-validation.md",
-        "expected_quote": "A typed request model describes required fields and their data types, so the framework can validate a JSON body before passing it to application logic."
+        "note_path": "session-memory.md",
+        "expected_quote": "A graph checkpointer saves the state associated with a thread."
       }
     },
     {
-      "id": "heldout-auditml-nodejs-event-loop",
+      "id": "heldout-prem5c-django-model-definition",
       "category": "search",
-      "query": "Find the current official Node.js documentation explaining what the event loop allows Node.js to do. Provide one exact quotation of 6 to 25 words about the event loop in double quotes, and cite its exact supporting documentation URL.",
+      "query": "Find the current official Django documentation explaining what a Django model is. Provide one exact quotation of 6 to 25 words about a model in double quotes, and cite its exact supporting documentation URL.",
       "expected_tools": [
         "tavily_search"
       ],
       "expectation": {
-        "official_domain": "nodejs.org",
+        "official_domain": "docs.djangoproject.com",
         "topic_terms": [
-          "Node.js",
-          "event loop"
+          "Django",
+          "model"
         ],
         "answer_terms": [
-          "event loop"
+          "model"
         ]
       }
     },
     {
-      "id": "heldout-auditml-copenhagen-high-low",
+      "id": "heldout-prem5c-seoul-high-low",
       "category": "weather",
-      "query": "I am packing for a day out in Copenhagen, Denmark. What are today's forecast high and low temperatures? Name Copenhagen in the answer and include today's local ISO date, both values labeled in Celsius to one decimal place, and the source name and URL.",
+      "query": "I am meeting a friend in Seoul, South Korea today. What are the forecast high and low temperatures? Name Seoul in the answer and include today's local ISO date, both values labeled in Celsius to one decimal place, and the source name and URL.",
       "expected_tools": [
         "weather_geocode_location",
         "weather_get_forecast"
       ],
       "expectation": {
-        "city": "Copenhagen",
-        "country_code": "DK"
+        "city": "Seoul",
+        "country_code": "KR"
       }
     }
   ]
