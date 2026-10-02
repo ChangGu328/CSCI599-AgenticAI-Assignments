@@ -391,3 +391,30 @@ change or unresolved risk that justifies the rerun.
 Completion means all applicable cases pass with evidence or an explicitly reviewed
 limitation is documented. A required rubric failure cannot be relabeled as an
 optional limitation to claim full coverage.
+
+## M5C container acceptance (ADR 0024)
+
+`scripts/verify_m5.py` adds container modes. The full run reuses the native ten-chat case
+plan and its correlation checks.
+
+| Test | M5C check | Result |
+| --- | --- | --- |
+| T-CONTAINER-01 | Readiness on an injected non-default port (`PORT=9090`) published on loopback; the image sets `HOST=0.0.0.0` | Passed in the [full run](evidence/m5c-container-online-arm64-final-20261002.json) |
+| T-CONTAINER-02 | User and group 10001, no `/root` access, exact Node and Python versions, root-owned read-only application files, no development packages, four non-root processes under `tini` | Passed in the full and [arm64](evidence/m5c-container-smoke-arm64-tini-20261002.json) and [amd64](evidence/m5c-container-smoke-amd64-20261002.json) smoke runs |
+| T-CONTAINER-03 | With `--network none`, both stdio MCP servers start; the image has no npm, `npx`, or corepack | Passed in the same runs |
+| T-SEC-01 (image) | The exported filesystem of about 21,000 files contains no `.env` and neither configured key value | Passed |
+| ERR-01 (image) | An invalid Tavily credential gives `/health` 200 `degraded`; an early `SIGTERM` ends the container promptly, and a later one shuts down gracefully | Passed |
+
+The full run also repeats native acceptance against a hardened container (read-only root
+filesystem, `/tmp` tmpfs, no capabilities, `no-new-privileges`, 1 GiB, one CPU):
+- the seven invalid requests, with zero usage;
+- ten chats covering no-tool, Filesystem, Tavily, the weather chain, A/B recall,
+  isolation, and prior-question recall;
+- all 17 requests correlated with stdout telemetry.
+
+Three earlier full runs failed and are preserved. Two failed before any paid request:
+a missing port publication and a timeout mismatch, then a readiness race with Docker
+Desktop's forwarder and the PID 1 `SIGTERM` problem. The third failed after its chats,
+on the process check's format. The M4 grounding grader still runs in-process; it does
+not target the container.
+

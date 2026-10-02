@@ -1,0 +1,155 @@
+{
+ "acceptance": [
+  {
+   "basis": "Digest-pinned uv, Python, Node, and init stages; python:3.13.15-slim runtime with the official node binary and tini; user 10001; M5 was complete before the container work began.",
+   "criterion": "Build and run the complete application in a slim multi-stage non-root image after native local acceptance",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5c-container-contract-tini-20261002.json",
+     "sha256": "bed020d99e91f15d6b347c280491635f64611faf7f56bc93fa245c8145d87220"
+    },
+    {
+     "path": "planning/evidence/m5c-container-online-arm64-final-20261002.json",
+     "sha256": "4b9271b34117136b6b04b292f64ef565bab96cf9eeed7899f4d696cf2f00e6f2"
+    }
+   ],
+   "status": "met"
+  },
+  {
+   "basis": "PORT=9090 with the image's HOST=0.0.0.0; both stdio servers start with --network none and no npm or npx; the three notes are present and read-only; early SIGTERM ends promptly and a post-readiness SIGTERM shuts down gracefully; containers are removed.",
+   "criterion": "Verify injected PORT, binding, installed MCP dependencies, bundled data, and process shutdown",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5c-container-smoke-arm64-tini-20261002.json",
+     "sha256": "cf17b82316235d5ac75b1b05affb7223e9786cf8e0274eebdd28bd46f9016011"
+    },
+    {
+     "path": "planning/evidence/m5c-container-smoke-amd64-20261002.json",
+     "sha256": "763167c359cb34b3fd28d54320529824a2928e8f3f0a7df2c4effdb87e58794b"
+    },
+    {
+     "path": "planning/evidence/m5c-container-online-arm64-final-20261002.json",
+     "sha256": "4b9271b34117136b6b04b292f64ef565bab96cf9eeed7899f4d696cf2f00e6f2"
+    }
+   ],
+   "status": "met"
+  },
+  {
+   "basis": "29/29 checks: readiness with three integrations, seven invalid requests with zero usage, ten chats (no-tool, Filesystem, Tavily, weather chain, A/B recall, isolation, prior-question recall), 17 requests correlated with stdout telemetry, four non-root processes, graceful shutdown; secret scan and Tavily-outage health in smoke mode.",
+   "criterion": "Repeat integrated HTTP, three-server MCP, memory, behavior, and safety checks against the local image before GCP setup",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5c-container-online-arm64-final-20261002.json",
+     "sha256": "4b9271b34117136b6b04b292f64ef565bab96cf9eeed7899f4d696cf2f00e6f2"
+    }
+   ],
+   "status": "met"
+  }
+ ],
+ "acting_agent": "Claude Code with Claude Opus 5.5 (claude-opus-5-5)",
+ "base": "origin/main bfea37a60a55b503588de8f111a3de1c66d6782e",
+ "branch": "a1/m5c-containerization",
+ "decision": "planning/decisions/0024-m5c-container-image-and-acceptance.md",
+ "decision_snapshots": [
+  {
+   "path": "planning/evidence/m5c-container-decision-20261002.json",
+   "sha256": "73176eecd2f1a122de1c3f0dab01e1926e3f7edaf0fb017b07c331bccb28d5e9"
+  },
+  {
+   "path": "planning/evidence/m5c-init-decision-20261002.json",
+   "sha256": "17f322cdf9c9c2da448a2f96ad682f5d8f4b21c50248942feae5b73956e2b75e"
+  }
+ ],
+ "earlier_passing_reports": [
+  {
+   "path": "planning/evidence/m5c-container-contract-20261002.json",
+   "sha256": "d7425b80239915dbe028cb7efde46753be008f31244b69ecf17f8392791dc077"
+  },
+  {
+   "path": "planning/evidence/m5c-container-smoke-arm64-20261002.json",
+   "sha256": "3daa8f99d315d6aad560e60e3173c17766c33805744bbe87cd87c38f4aa34e34"
+  }
+ ],
+ "failed_attempts_preserved": [
+  {
+   "cause": "Port not published; the 90-second evaluation deadline was below the default 120-second model timeout. No paid request.",
+   "report": {
+    "path": "planning/evidence/m5c-container-online-arm64-20261002.json",
+    "sha256": "1742ffa548b77e3bf33cf8bcefb927fe3ae1172ab0e8d50421f586972f0bac4b"
+   }
+  },
+  {
+   "cause": "Readiness treated Docker Desktop's early dropped connection as fatal; SIGTERM during startup was ignored by python as PID 1 (exit 137). No paid request.",
+   "report": {
+    "path": "planning/evidence/m5c-container-online-arm64-followup-20261002.json",
+    "sha256": "7fd1c9c754ea225aa4905b91681a687812d6cc1053009394fd5df41eee43c255"
+   }
+  },
+  {
+   "cause": "All ten chats passed (14 model calls), but docker top rejected a format without a PID column.",
+   "report": {
+    "path": "planning/evidence/m5c-container-online-arm64-tini-20261002.json",
+    "sha256": "f86bf5f0eb00f34953d342e6473d756dc2c7f909f8c7f91999b4256f0b7fbf60"
+   }
+  }
+ ],
+ "freeze_status": "No frozen runtime, dependency, or evaluator file changed; the held-out freeze validates (planning/evidence/m4-behavior-m5c-heldout-offline-20261002.json).",
+ "images": {
+  "amd64": {
+   "built_from_commit": "c0d5330",
+   "image_id": "sha256:15cb6656c0b133c22b7f0817e22b880cdc0bdb93bcd3ee0e9f70784321f93527",
+   "note": "Built with docker buildx under emulation; not pushed to any registry.",
+   "size_bytes": 142446333,
+   "tag": "csci599-a1:m5c-c0d5330-amd64"
+  },
+  "arm64": {
+   "built_from_commit": "c0d5330",
+   "image_id": "sha256:0f4936bf2ca3bee8e120d1e12cf7e3bf0d0b15740ad126c368a4abc9cc14cd10",
+   "image_inputs_dirty": false,
+   "size_bytes": 142086391,
+   "tag": "csci599-a1:m5c-c0d5330",
+   "verified_at_commit": "ab35d75f90a2b77af4081b39de80ae6a706fb28b"
+  },
+  "base_images": {
+   "NODE_IMAGE": "node:24.21.0-slim@sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6",
+   "PYTHON_IMAGE": "python:3.13.15-slim@sha256:7c61056e61ac89e852de05f3dc6fa51a6dd2181797bceed46aa725dd7cb2cd3b",
+   "UV_IMAGE": "ghcr.io/astral-sh/uv:0.12.18@sha256:3adc3706091ce7c2fe595e669628caedd6d951551b92b258b7e7dbe06d9440bc"
+  },
+  "build_input_sha256": {
+   ".dockerignore": "8567a2f0cc9617095c22359cf2ec52221d1c9423a3fbcea4423ca6ed0b418d4f",
+   ".node-version": "73fb1b615e2043a933be1c0895cde4358036acc28d785692509b822aa53c761f",
+   ".python-version": "861b3dd8083d28f336ef70f6755bc399538ddad627b1d095820ca34cb953cf14",
+   "Dockerfile": "56bc95b825c81bb695efaca658b5cd72e0524ddcb9c42b62d1e62777877416c8",
+   "package-lock.json": "52710ac199bc96df0433b23edeed6a9203b36004287260aed1a2f6041cd77525",
+   "uv.lock": "d064fb213b12dd4d11c3c3a5a49d2c9b284d59eeb00b3be8a6024dc76775931f"
+  }
+ },
+ "kind": "milestone_completion",
+ "limitations": [
+  "The local Docker engine is not Cloud Run; M6 deploys the linux/amd64 image and repeats live checks.",
+  "The amd64 image was exercised only under emulation and without paid calls.",
+  "The M4 grounding grader runs in-process against the same frozen runtime, not against the container."
+ ],
+ "measurements": {
+  "amd64_offline_startup_seconds": 5.8,
+  "memory_after_chats": "232.6MiB / 1GiB",
+  "startup_seconds_arm64": 1.8
+ },
+ "milestone": "M5C",
+ "prompt": "planning/prompts/2026-10-02T083258Z-start-m5c.md",
+ "schema_version": 1,
+ "timestamp_utc": "2026-10-02T08:59:34.475341+00:00",
+ "usage": {
+  "known_input_tokens": 25894,
+  "known_output_tokens": 878,
+  "model_calls": 28,
+  "note": "Smoke runs used synthetic credentials only; their outage check sends a deliberately invalid key to Tavily.",
+  "paid_runs": 2,
+  "tool_calls": {
+   "filesystem_read_text_file": 2,
+   "tavily_search": 2,
+   "weather_geocode_location": 2,
+   "weather_get_forecast": 2
+  }
+ }
+}

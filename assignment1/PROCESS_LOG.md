@@ -686,3 +686,26 @@ comparison confirms, but any `app/` edit changes the frozen source hash. A new
 development run, a freeze, and a fresh independently authored held-out suite were
 therefore required, and both passed 4/4. See the
 [F1/F2 report](planning/evidence/final-audit-docs-verification-20261002.json).
+
+## M5C Containerization
+
+These are factual notes recorded by Claude Code, not the owner's narrative.
+
+The owner asked to "Go into M5C". Docker Desktop was installed but not running, so it was
+started. [ADR 0024](planning/decisions/0024-m5c-container-image-and-acceptance.md)
+records the image design. The handout's sample Dockerfile was not copied: its
+`/root/.local` hand-off cannot work for a non-root user, and a distribution `nodejs`
+fails the exact Node pin. Container acceptance became a mode of the existing M5 verifier,
+so the same ten chats and correlation checks run against the image.
+
+The first full container runs failed and are preserved:
+- the port was never published, and the evaluation deadline was below the model
+  timeout;
+- Docker Desktop's forwarder dropped early connections, and Python as PID 1 ignored a
+  `SIGTERM` during startup, which led to adding `tini`;
+- `docker top` rejected a format without a PID column.
+
+The fourth run passed all 29 checks, and an amd64 build passed the smoke checks under
+emulation. The details are in the
+[completion report](planning/evidence/m5c-completion-20261002.json).
+
