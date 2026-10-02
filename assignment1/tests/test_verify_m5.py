@@ -514,5 +514,221 @@ class M5VerifierTests(unittest.TestCase):
             )
 
 
+ASSIGNMENT = Path(__file__).resolve().parents[1]
+CONTAINER_OUTPUT = "planning/evidence/m5c-container-test-20261002.json"
+BUILD_INPUTS = (
+    "Dockerfile",
+    ".dockerignore",
+    "uv.lock",
+    "package-lock.json",
+    ".node-version",
+    ".python-version",
+)
+
+
+class M5CContainerTests(unittest.TestCase):
+    """Container acceptance controls with labeled Docker doubles; no daemon or provider."""
+
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory(prefix="a1-m5c-verifier-test-")
+        self.root = Path(self.temp.name)
+        (self.root / "planning/evidence").mkdir(parents=True)
+        for name in BUILD_INPUTS:
+            (self.root / name).write_bytes((ASSIGNMENT / name).read_bytes())
+        self.private = "private-only-test-credential-value"
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def invoke(self, *flags):
+        output = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            code = verify_m5.main(list(flags), root=self.root, environment={})
+        return code, output.getvalue()
+
+    def mutate(self, name: str, old: str, new: str) -> None:
+        path = self.root / name
+        text = path.read_text()
+        self.assertIn(old, text)
+        path.write_text(text.replace(old, new, 1))
+
+    def test_repository_dockerfile_satisfies_the_contract(self) -> None:
+        contract = verify_m5.dockerfile_contract(ASSIGNMENT)
+        self.assertTrue(contract and all(contract.values()), contract)
+
+    def test_contract_rejects_each_unsafe_change(self) -> None:
+        variants = (
+            ("non_root_numeric_user", "Dockerfile", "USER 10001:10001", "USER root"),
+            ("no_whole_context_copy", "Dockerfile", "COPY app ./app", "COPY . ."),
+            (
+                "base_images_pinned_by_digest",
+                "Dockerfile",
+                "python:3.13.15-slim@",
+                "python:3.13-slim@",
+            ),
+            (
+                "no_package_manager_in_runtime",
+                "Dockerfile",
+                "COPY data ./data",
+                "RUN npm install x",
+            ),
+            ("no_credential_settings", "Dockerfile", "HOST=0.0.0.0", "OPENAI_API_KEY=x"),
+            ("exec_form_command", "Dockerfile", 'CMD ["python", "main.py"]', "CMD python main.py"),
+            ("dockerignore_guards", ".dockerignore", "**/.env\n", "\n"),
+            ("locked_dependency_installs", "Dockerfile", "uv sync --locked --no-dev", "uv sync"),
+        )
+        for flag, name, old, new in variants:
+            with self.subTest(flag=flag):
+                original = (self.root / name).read_bytes()
+                self.mutate(name, old, new)
+                self.assertFalse(verify_m5.dockerfile_contract(self.root)[flag])
+                (self.root / name).write_bytes(original)
+
+    def test_scan_counts_env_files_and_values_across_read_chunks(self) -> None:
+        import tarfile
+
+        archive = io.BytesIO()
+        boundary = (1 << 20) - 5
+        with tarfile.open(fileobj=archive, mode="w") as tar:
+            for name, data in (
+                ("app/.env", b"placeholder"),
+                ("big.bin", b"x" * boundary + self.private.encode() + b"y" * 10),
+                ("clean.txt", b"public text"),
+            ):
+                info = tarfile.TarInfo(name)
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+        archive.seek(0)
+        summary = verify_m5.scan_archive(archive, [self.private, ""])
+        self.assertEqual(
+            summary,
+            {
+                "files_scanned": 3,
+                "bytes_scanned": 11 + boundary + len(self.private) + 10 + 11,
+                "env_files": 1,
+                "secret_matches": 1,
+                "secrets_checked": 1,
+            },
+        )
+
+    def test_credential_values_reach_docker_only_through_its_environment(self) -> None:
+        ambient = {
+            "PATH": "/usr/bin",
+            "HOME": "/home/test",
+            "DOCKER_CONTEXT": "desktop-linux",
+            "OPENAI_API_KEY": self.private,
+            "HTTP_PROXY": "https://untrusted.invalid",
+        }
+        environment = verify_m5.docker_environment(ambient)
+        self.assertEqual(set(environment), {"PATH", "HOME", "DOCKER_CONTEXT"})
+        calls = []
+        with patch.object(
+            verify_m5, "docker", side_effect=lambda args, env, **_: calls.append((args, env))
+        ):
+            verify_m5.started_container(
+                "csci599-a1:test",
+                {**environment, "OPENAI_API_KEY": self.private},
+                verify_m5.online_settings(),
+                network=None,
+            )
+        arguments, docker_env = calls[0]
+        self.assertNotIn(self.private, " ".join(arguments))
+        self.assertEqual(docker_env["OPENAI_API_KEY"], self.private)
+        for name in ("OPENAI_API_KEY", "TAVILY_API_KEY", "OPENAI_MODEL"):
+            self.assertIn(name, arguments)
+        self.assertIn("PORT=9090", arguments)
+        for flag in ("--read-only", "--cap-drop", "--memory"):
+            self.assertIn(flag, arguments)
+
+    def test_process_listing_requires_non_root_service_and_both_servers(self) -> None:
+        listing = (
+            "UID ARGS\n"
+            "10001 python main.py\n"
+            "10001 /usr/local/bin/node /app/node_modules/@modelcontextprotocol/"
+            "server-filesystem/dist/index.js /tmp/a1-mcp-runtime-x/notes\n"
+            "10001 /usr/local/bin/node /app/node_modules/open-meteo-mcp-server/dist/index.js\n"
+        )
+        parsed = verify_m5.parse_processes(listing)
+        self.assertEqual(parsed["process_count"], 3)
+        self.assertTrue(
+            all(value is True for key, value in parsed.items() if key != "process_count")
+        )
+        self.assertFalse(
+            verify_m5.parse_processes(listing.replace("10001 python", "0 python"))["all_non_root"]
+        )
+        self.assertFalse(
+            verify_m5.parse_processes("UID ARGS\n10001 python main.py\n")["weather_server"]
+        )
+
+    def test_graceful_shutdown_needs_exit_zero_message_and_grace_period(self) -> None:
+        good = {
+            "exit_code": 0,
+            "oom_killed": False,
+            "shutdown_message": True,
+            "shutdown_seconds": 0.5,
+        }
+        self.assertTrue(verify_m5.graceful(good))
+        for change in (
+            {"exit_code": 137},
+            {"oom_killed": True},
+            {"shutdown_message": False},
+            {"shutdown_seconds": 20.0},
+        ):
+            with self.subTest(change=change):
+                self.assertFalse(verify_m5.graceful({**good, **change}))
+
+    def test_contract_mode_writes_a_passing_report_without_source_digests(self) -> None:
+        with patch.object(verify_m5, "docker") as docker:
+            code, text = self.invoke("--container-contract", "--output", CONTAINER_OUTPUT)
+        docker.assert_not_called()
+        self.assertEqual(code, 0, text)
+        report = json.loads((self.root / CONTAINER_OUTPUT).read_text())
+        self.assertEqual((report["milestone"], report["status"]), ("M5C", "passed"))
+        self.assertEqual([item["name"] for item in report["checks"]], ["dockerfile_contract"])
+        self.assertNotIn("api.py", json.dumps(report))
+
+    def test_container_modes_need_their_own_output_and_a_valid_image(self) -> None:
+        self.assertEqual(
+            self.invoke(
+                "--container-contract", "--output", "planning/evidence/m5-native-x-20261002.json"
+            )[0],
+            2,
+        )
+        with patch.object(verify_m5, "docker") as docker:
+            code, _ = self.invoke("--container", "Bad Image!", "--output", CONTAINER_OUTPUT)
+        self.assertEqual(code, 1)
+        docker.assert_not_called()
+        report = json.loads((self.root / CONTAINER_OUTPUT).read_text())
+        self.assertEqual(report["checks"][-1]["name"], "container_execution")
+
+    def test_failed_image_checks_prevent_any_paid_container_run(self) -> None:
+        failed = [
+            verify_m5.result("image_runtime_identity", False),
+            verify_m5.result("image_contents", True),
+        ]
+        passed = verify_m5.result("check", True)
+        with (
+            patch.object(
+                verify_m5,
+                "configured_credentials",
+                return_value={
+                    "OPENAI_API_KEY": self.private,
+                    "TAVILY_API_KEY": self.private,
+                    "OPENAI_MODEL": "gpt-5.6-sol",
+                },
+            ),
+            patch.object(verify_m5, "image_identity", return_value={}),
+            patch.object(verify_m5, "image_checks", return_value=failed),
+            patch.object(verify_m5, "secret_scan", return_value=passed),
+            patch.object(verify_m5, "offline_startup", return_value=passed),
+            patch.object(verify_m5, "remote_outage", return_value=passed),
+            patch.object(verify_m5, "run_container_online") as online,
+        ):
+            report = verify_m5.run_container_mode(self.root, {}, "container", "csci599-a1:test")
+        online.assert_not_called()
+        self.assertEqual(report["status"], "failed")
+        self.assertNotIn(self.private, json.dumps(report))
+
+
 if __name__ == "__main__":
     unittest.main()
