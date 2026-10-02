@@ -7,6 +7,7 @@ import json
 import math
 import re
 import time
+from collections.abc import Callable
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Annotated, Any, Protocol, TypedDict
@@ -21,12 +22,12 @@ from langchain_core.messages import (
 )
 from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import BaseTool
-from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langsmith import tracing_context
 
-from app.answer_contracts import quotation_contract
+from app.answer_contracts import QuotationContract, quotation_contract
+from app.checkpoints import PruningInMemorySaver
 from app.errors import ServiceError
 from app.run_metrics import TurnMetrics
 
@@ -89,7 +90,7 @@ class ToolExecutor(Protocol):
 
 OUTPUT_TRUNCATED = "output_truncated"
 TRUNCATION_NOTICE = (
-    "[Answer shortened: it reached the configured output limit. "
+    "[Answer shortened: it reached the output or time limit for this request. "
     "Ask me to continue or ask a narrower question.]"
 )
 QUOTATION_NOTICE = (
@@ -127,8 +128,10 @@ class ConversationState(TypedDict, total=False):
 class _Session:
     """Admission metadata only; conversation history belongs to LangGraph."""
 
+    last_used: float
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     attempts: int = 0
+    active: int = 0
 
 
 def _weather_coordinates(text: str) -> set[tuple[float, float]]:
@@ -236,8 +239,11 @@ class ConversationAgent:
     in-flight limit includes callers waiting for a session lock. A session has at
     most twice max_turns invocation attempts, bounding native checkpoint growth
     even when the provider repeatedly fails.
-    Full sessions are rejected, never silently reset or trimmed. Restarting the
-    process clears memory. Session IDs are routing keys, not authentication.
+    Full sessions are rejected, never silently reset or trimmed. A session with no
+    request for ``session_idle_seconds`` is removed with its LangGraph thread when
+    the next request is admitted (ADR 0023). After each invocation the thread keeps
+    only its latest checkpoint. Restarting the process clears memory. Session IDs
+    are routing keys, not authentication.
     """
 
     def __init__(
@@ -252,18 +258,17 @@ class ConversationAgent:
         max_concurrent_requests: int = 8,
         request_timeout_seconds: float = 180.0,
         max_response_chars: int | None = None,
+        session_idle_seconds: float = 1800.0,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         required = (max_sessions, max_turns, max_concurrent_requests)
         optional = (max_response_chars, max_tool_calls, max_model_calls)
         for value in (*required, *(limit for limit in optional if limit is not None)):
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
                 raise ValueError("Conversation capacity limits must be positive integers.")
-        if (
-            isinstance(request_timeout_seconds, bool)
-            or not math.isfinite(request_timeout_seconds)
-            or request_timeout_seconds <= 0
-        ):
-            raise ValueError("The request timeout must be finite and positive.")
+        for seconds in (request_timeout_seconds, session_idle_seconds):
+            if isinstance(seconds, bool) or not math.isfinite(seconds) or seconds <= 0:
+                raise ValueError("Timeouts must be finite and positive.")
         if (
             max_tool_calls is not None
             and max_model_calls is not None
@@ -283,9 +288,11 @@ class ConversationAgent:
         self._max_concurrent_requests = max_concurrent_requests
         self._request_timeout_seconds = request_timeout_seconds
         self._max_response_chars = max_response_chars
+        self._session_idle_seconds = session_idle_seconds
+        self._clock = clock
         self._sessions: dict[str, _Session] = {}
         self._in_flight = 0
-        self.checkpointer = InMemorySaver()
+        self.checkpointer = PruningInMemorySaver()
         builder = StateGraph(ConversationState)
         builder.add_node("answer", self._complete)
         builder.add_edge(START, "answer")
@@ -303,7 +310,7 @@ class ConversationAgent:
         used_ids: set[str] = set()
         # Validated geocode candidates of this turn, each with the round that observed it.
         weather_candidates: dict[tuple[float, float], int] = {}
-        draft: tuple[AIMessage, bool] | None = None
+        draft: tuple[AIMessage, bool, QuotationContract] | None = None
 
         def finish(answer: AIMessage, truncated: bool, unverified: bool) -> ConversationState:
             metrics.output_truncated = truncated
@@ -322,36 +329,49 @@ class ConversationAgent:
             while self._max_model_calls is None or metrics.model_calls < self._max_model_calls:
                 metrics.model_calls += 1
                 # A provider cannot mutate native history or the in-flight tool transcript.
-                result = await self._model.complete(
-                    [
-                        message.model_copy(deep=True)
-                        for message in [*messages, *pending, *repair_context]
-                    ]
-                )
+                request = [
+                    message.model_copy(deep=True)
+                    for message in [*messages, *pending, *repair_context]
+                ]
+                if draft is not None:
+                    # Only a verifiable text answer replaces the draft; any other outcome of
+                    # the single correction keeps the draft with a notice (ADR 0023).
+                    draft_answer, draft_truncated, draft_contract = draft
+                    try:
+                        correction = await self._model.complete(request)
+                        if isinstance(correction, AIMessage):
+                            metrics.response(correction)
+                        if not isinstance(correction, AIMessage) or correction.invalid_tool_calls:
+                            raise ServiceError(
+                                "invalid_model_response",
+                                502,
+                                "The model returned an invalid answer.",
+                            )
+                        revised = _answer(correction, self._max_response_chars)
+                    except ServiceError:
+                        return finish(draft_answer, draft_truncated, unverified=True)
+                    if draft_contract.accepts(str(revised.content)):
+                        revised_truncated = correction.response_metadata.get(OUTPUT_TRUNCATED)
+                        return finish(revised, revised_truncated is True, unverified=False)
+                    return finish(draft_answer, draft_truncated, unverified=True)
+                result = await self._model.complete(request)
                 if not isinstance(result, AIMessage) or result.invalid_tool_calls:
                     raise ServiceError(
                         "invalid_model_response", 502, "The model returned an unsupported answer."
                     )
                 metrics.response(result)
-                if draft is not None and result.tool_calls:
-                    # A correction may not call tools; keep the validated draft, labeled.
-                    return finish(*draft, unverified=True)
                 if not result.tool_calls:
                     answer = _answer(result, self._max_response_chars)
                     truncated = result.response_metadata.get(OUTPUT_TRUNCATED) is True
                     contract = quotation_contract(state["pending_query"], pending)
                     if contract is not None and not contract.accepts(str(answer.content)):
-                        if (
-                            draft is not None
-                            or truncated
-                            or (
-                                self._max_model_calls is not None
-                                and metrics.model_calls >= self._max_model_calls
-                            )
+                        if truncated or (
+                            self._max_model_calls is not None
+                            and metrics.model_calls >= self._max_model_calls
                         ):
                             return finish(answer, truncated, unverified=True)
                         # The invalid draft and feedback stay outside native conversation history.
-                        draft = (answer, truncated)
+                        draft = (answer, truncated, contract)
                         repair_context = [answer, SystemMessage(content=contract.feedback())]
                         continue
                     return finish(answer, truncated, unverified=False)
@@ -454,19 +474,28 @@ class ConversationAgent:
         observed = candidates.get(pair) if pair is not None else None
         return observed is not None and observed < model_round
 
+    def _evict_idle_sessions(self, now: float) -> None:
+        """Forget sessions idle past the timeout; a session in use is never removed."""
+        for session_id, session in list(self._sessions.items()):
+            if session.active == 0 and now - session.last_used >= self._session_idle_seconds:
+                del self._sessions[session_id]
+                self.checkpointer.delete_thread(session_id)
+
     async def reply(
         self, query: str, session_id: str, *, metrics: TurnMetrics | None = None
     ) -> ChatResult:
         if self._in_flight >= self._max_concurrent_requests:
             raise ServiceError("service_busy", 503, "The service is busy. Please retry later.")
+        self._evict_idle_sessions(self._clock())
         session = self._sessions.get(session_id)
         if session is None:
             if len(self._sessions) >= self._max_sessions:
                 raise ServiceError(
                     "session_capacity", 503, "The service has reached its session limit."
                 )
-            session = _Session()
+            session = _Session(last_used=self._clock())
             self._sessions[session_id] = session
+        session.active += 1
         self._in_flight += 1
         observed = metrics if metrics is not None else TurnMetrics()
         context_token = _ACTIVE_METRICS.set(observed)
@@ -494,8 +523,12 @@ class ConversationAgent:
                     )
                 session.attempts += 1
                 # An inherited tracing environment must not export private conversations.
-                with tracing_context(enabled=False, parent=False):
-                    state = await self.graph.ainvoke({"pending_query": query}, config=config)
+                try:
+                    with tracing_context(enabled=False, parent=False):
+                        state = await self.graph.ainvoke({"pending_query": query}, config=config)
+                finally:
+                    # Superseded checkpoints are never read again (ADR 0023).
+                    await self.checkpointer.aprune([session_id])
                 answer = state["messages"][-1]
                 return ChatResult(
                     response=str(answer.content),
@@ -519,3 +552,5 @@ class ConversationAgent:
             _ANSWER_DEADLINE.reset(deadline_token)
             _ACTIVE_METRICS.reset(context_token)
             self._in_flight -= 1
+            session.active -= 1
+            session.last_used = self._clock()

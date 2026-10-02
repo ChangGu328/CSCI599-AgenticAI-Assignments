@@ -221,8 +221,10 @@ a command argument or summary.
   are allowed for isolated error tests, clearly labeled and separate from real
   protocol evidence.
 - Activate the exact Node version in `.node-version` before M3 tests or launch.
-  Default `A1_MCP_MODE=all` requires Tavily; `local` and `off` are restricted
-  development modes, not full integration acceptance. See ADR 0012.
+  Default `A1_MCP_MODE=all` requires a Tavily credential; `local` and `off` are
+  restricted development modes, not full integration acceptance. See ADR 0012. If
+  Tavily discovery fails, the service still starts and reports Tavily unavailable
+  (ADR 0023).
 - Discover and invoke all three servers through genuine `tools/list` and
   `tools/call`. Validate arguments against declared schemas.
 - Tool selection must be semantic, allow a no-tool answer, and support multiple
@@ -235,6 +237,8 @@ a command argument or summary.
   ordinary tests and CI never call paid providers.
 - Use the framework's native checkpointer, initialized once per process, with
   `session_id` mapped to `thread_id`. Do not substitute a custom history dictionary.
+  The `InMemorySaver` subclass only implements LangGraph's `prune` contract, keeping
+  each session's latest checkpoint after every turn (ADR 0023).
 - Verify transport errors, server tool errors, malformed responses, no-tool
   answers, chained calls, same-session recall, and cross-session isolation.
 - Retain the real stdio fault-process tests as protocol evidence; clearly identify
@@ -292,18 +296,24 @@ a command argument or summary.
   - install the exact `.node-version` release from the official distribution, not a
     distribution `nodejs` package;
   - allocate at least 1 GiB of memory;
-  - configure a liveness probe on `/health`, which returns 503 when an MCP
-    integration has failed;
+  - configure a liveness probe on `/health`, which returns 503 only when a local
+    stdio MCP integration has failed; an unavailable Tavily is reported as
+    `degraded` with HTTP 200, because a restart cannot repair it (ADR 0023);
   - rely on the `K_SERVICE` defaults for `0.0.0.0` binding and stdout metadata logs.
+- An empty setting, whether from the environment or `.env`, means its default
+  (ADR 0023), so an exported `.env` or a container env file starts the same service.
 - Quotation checks in the production contract and the M4 grader ignore only Markdown
   backtick and asterisk delimiters (ADR 0019); words, case, and punctuation must
   match exactly. Keep the two implementations separate. An unverifiable quotation
-  returns a labeled answer, not an error (ADR 0022).
+  returns a labeled answer, not an error (ADR 0022); after a failed or unusable
+  correction it is the labeled draft (ADR 0023).
 - Answers stream with a soft turn deadline, and earlier turns' tool transcripts are
   compacted from the checkpoint (ADR 0022). Neither may become an output or call
   limit.
 - Instance-lifetime memory is sufficient; do not claim durable memory or strong
-  identity authentication from a user-supplied session identifier.
+  identity authentication from a user-supplied session identifier. A session idle
+  longer than `A1_SESSION_IDLE_SECONDS` (30 minutes by default) is forgotten
+  (ADR 0023).
 
 ## Documentation, integrity, and final delivery
 

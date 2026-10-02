@@ -261,14 +261,15 @@ async def assert_feedback_never_checkpointed(agent: ConversationAgent) -> None:
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("repair", [INVALID, '"Invented text absent from every source"'])
-async def test_failed_repair_returns_a_labeled_answer_instead_of_an_error(repair: str) -> None:
+async def test_failed_repair_keeps_the_labeled_draft_instead_of_an_error(repair: str) -> None:
     model = ScriptedModel(
         [reply("", search=True), reply(INVALID), reply(repair), reply("Recovered.")]
     )
     agent = ConversationAgent(model, gateway=SearchGateway())
     metrics = TurnMetrics()
     result = await agent.reply(QUERY, "test", metrics=metrics)
-    assert result.response == f"{repair}\n\n{QUOTATION_NOTICE}"
+    # A correction that still fails never replaces the draft (ADR 0023).
+    assert result.response == f"{INVALID}\n\n{QUOTATION_NOTICE}"
     assert metrics.quotation_unverified is True
     assert metrics.model_calls == metrics.completed_model_calls == 3
     assert (metrics.input_tokens, metrics.output_tokens) == (21, 9)
@@ -307,6 +308,42 @@ async def test_repair_tool_request_keeps_the_labeled_draft_without_execution() -
     assert (metrics.input_tokens, metrics.output_tokens) == (21, 9)
     saved = await persisted_messages(agent)
     assert not any(getattr(message, "tool_call_id", None) == "forbidden" for message in saved)
+    await assert_feedback_never_checkpointed(agent)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "correction",
+    [
+        AIMessage(content="", invalid_tool_calls=[{"name": "tavily_search", "args": "{broken"}]),
+        AIMessage(content="  "),
+        AIMessage(content=[{"type": "image_url", "image_url": {"url": "https://example.test"}}]),
+        ServiceError("model_timeout", 504, "The model response timed out."),
+        ServiceError("request_timeout", 504, "The request exceeded its time limit."),
+    ],
+)
+async def test_any_unusable_correction_keeps_the_labeled_draft(
+    correction: AIMessage | ServiceError,
+) -> None:
+    class CorrectionModel(ScriptedModel):
+        """Labeled double: the single correction round returns or raises ``correction``."""
+
+        async def complete(self, messages: list[BaseMessage]) -> AIMessage:
+            if len(self.histories) == 2:
+                self.histories.append(messages)
+                if isinstance(correction, ServiceError):
+                    raise correction
+                return correction
+            return await super().complete(messages)
+
+    model = CorrectionModel([reply("", search=True), reply(INVALID)])
+    agent = ConversationAgent(model, gateway=SearchGateway())
+    metrics = TurnMetrics()
+    result = await agent.reply(QUERY, "test", metrics=metrics)
+    assert result.response == f"{INVALID}\n\n{QUOTATION_NOTICE}"
+    assert metrics.quotation_unverified is True and metrics.model_calls == 3
+    saved = await persisted_messages(agent)
+    assert saved[-1].content == result.response
     await assert_feedback_never_checkpointed(agent)
 
 

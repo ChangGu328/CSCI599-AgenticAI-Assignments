@@ -265,19 +265,35 @@ async def test_admission_bounds_slow_bodies_before_model_work(tmp_path: Path) ->
             ).status_code == 200
 
 
-def test_health_reports_degraded_integrations_with_503(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("integrations", "restart", "code"),
+    [
+        # A remote outage is reported, but the service stays in rotation (ADR 0023).
+        ({"filesystem": "available", "tavily": "unavailable"}, False, 200),
+        # A lost local stdio child needs a restart, which HTTP 503 requests.
+        ({"filesystem": "unavailable", "tavily": "available"}, True, 503),
+    ],
+)
+def test_health_reports_degraded_integrations(
+    tmp_path: Path, integrations: dict[str, str], restart: bool, code: int
+) -> None:
     class DegradedGateway:
         tools: list[object] = []
 
         def availability(self) -> dict[str, str]:
-            return {"filesystem": "available", "tavily": "unavailable"}
+            return integrations
+
+        def restart_required(self) -> bool:
+            return restart
 
     application = create_app(
         settings(), model=RecordingModel(), gateway=DegradedGateway(), log_directory=tmp_path
     )
     with TestClient(application) as client:
         health = client.get("/health")
-    assert health.status_code == 503
-    assert health.json()["status"] == "degraded"
-    assert health.json()["integrations"] == {"filesystem": "available", "tavily": "unavailable"}
-    assert health.json()["tools"] == "enabled"
+        assert health.status_code == code
+        assert health.json()["status"] == "degraded"
+        assert health.json()["integrations"] == integrations
+        assert health.json()["tools"] == "enabled"
+        chat = client.post("/chat", json={"query": "Still answering?", "session_id": "a"})
+        assert chat.status_code == 200

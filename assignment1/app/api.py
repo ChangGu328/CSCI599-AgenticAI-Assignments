@@ -203,6 +203,7 @@ def create_app(
                     max_concurrent_requests=configured.max_concurrent_requests,
                     request_timeout_seconds=configured.request_timeout_seconds,
                     max_response_chars=configured.max_response_chars,
+                    session_idle_seconds=configured.session_idle_seconds,
                 )
                 yield
         finally:
@@ -229,11 +230,17 @@ def create_app(
 
     @application.get("/health")
     async def health() -> JSONResponse:
-        """Report local integration state without contacting any provider (ADR 0021)."""
+        """Report integration state without contacting any provider (ADR 0021, 0023).
+
+        HTTP 503 asks a liveness probe for a restart, so it is reserved for failures a
+        restart repairs: a lost local stdio child. An unavailable remote server is
+        reported as degraded with HTTP 200 and the service keeps answering.
+        """
         gateway = application.state.gateway
         report = getattr(gateway, "availability", None)
         integrations: dict[str, str] = report() if callable(report) else {}
         degraded = any(state != "available" for state in integrations.values())
+        restart = getattr(gateway, "restart_required", None)
         return JSONResponse(
             {
                 "status": "degraded" if degraded else "ok",
@@ -241,7 +248,7 @@ def create_app(
                 "tools": "enabled" if gateway is not None else "disabled",
                 "integrations": integrations,
             },
-            status_code=503 if degraded else 200,
+            status_code=503 if callable(restart) and restart() else 200,
         )
 
     @application.post("/chat", response_model=ChatResponse)

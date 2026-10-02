@@ -46,6 +46,7 @@ class Settings:
     max_tool_calls: int | None = None
     max_model_calls: int | None = None
     log_destination: str = "file"
+    session_idle_seconds: float = 1800
 
     @property
     def max_response_chars(self) -> int | None:
@@ -96,7 +97,9 @@ def load_settings(root: Path = ROOT, environment: Mapping[str, str] | None = Non
     local = _local_values(root)
 
     def value(name: str, default: str = "") -> str:
-        return environment.get(name, local.get(name) or default).strip()
+        """The environment wins over .env; an empty value at either level means the default."""
+        raw = environment[name] if name in environment else local.get(name)
+        return (raw or "").strip() or default
 
     def bounded(raw: str, low: int, high: int) -> int:
         if not re.fullmatch(r"[0-9]{1,6}", raw) or not low <= int(raw) <= high:
@@ -149,6 +152,7 @@ def load_settings(root: Path = ROOT, environment: Mapping[str, str] | None = Non
         max_sessions=integer("A1_MAX_SESSIONS", 128, 1, 256),
         max_turns=integer("A1_MAX_TURNS", 32, 1, 64),
         max_concurrent_requests=integer("A1_MAX_CONCURRENT_REQUESTS", 8, 1, 16),
+        session_idle_seconds=float(integer("A1_SESSION_IDLE_SECONDS", 1800, 60, 86400)),
         max_output_tokens=optional_integer("A1_MAX_OUTPUT_TOKENS", 64, 32768),
         model_timeout_seconds=float(model_timeout),
         request_timeout_seconds=float(request_timeout),

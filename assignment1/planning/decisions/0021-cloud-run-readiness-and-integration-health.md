@@ -1,6 +1,9 @@
 # ADR 0021: Cloud Run Readiness Defaults and Integration Health
 
-- Status: accepted implementation choice within the owner-authorized audit repair.
+- Status: accepted implementation choice within the owner-authorized audit repair;
+  decisions 3 and 5 are amended by [ADR 0023](0023-pre-m5c-runtime-hardening.md). A
+  Tavily discovery failure no longer stops startup, and `/health` returns 503 only
+  for a failed local stdio child; an unavailable Tavily is reported with HTTP 200.
 - Owner prompt: [fix medium and low findings](../prompts/2026-10-01T071451Z-fix-medium-and-low-audit-findings.md).
 - Decision snapshot: [readiness decision](../evidence/readiness-decision-20261001.json).
 - Branch: `fix/a1-audit-medium-low`.

@@ -19,9 +19,13 @@ test, deployment, or learning outcome as completed.
   verifier development, independent review, and documentation updates.
   Exact development model version has not been independently recorded in this log.
   Add a version only if it is available from the actual session record.
-- Claude Code with Claude Opus 5.5 (model ID `claude-opus-5-5`), 2026-09-30:
-  read-only cross-audit against the handout, the ADR 0018 output-budget repair,
-  its verification, and a delegated independent held-out case author.
+- Claude Code with Claude Opus 5.5 (model ID `claude-opus-5-5`):
+  - 2026-09-30: read-only cross-audit against the handout, the ADR 0018 output-budget
+    repair, its verification, and a delegated independent held-out case author;
+  - 2026-10-01: the held-out repair and budget removal (ADR 0019-0020, PR #12), and
+    the medium/low audit repairs (ADR 0021-0022, PR #13), each with a delegated
+    held-out author;
+  - 2026-10-01 to 2026-10-02: the pre-M5C audit and its repairs (ADR 0023).
 - Other AI tools: none recorded yet. Add every additional tool actually used.
 
 GPT-5.6 Sol is the configured M2 runtime model, verified through six local HTTP

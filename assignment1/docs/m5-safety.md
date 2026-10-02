@@ -103,6 +103,8 @@ The offline double's explanation is not evidence that the real model always
 describes every future service failure correctly. The application does not
 automatically reconnect a terminated MCP child. Since ADR 0021, `/health` reports
 the failed integration with HTTP 503 so a liveness probe can restart the instance.
+ADR 0023 limits that 503 to local stdio children: an unavailable remote Tavily is
+reported as `degraded` with HTTP 200, because a restart cannot repair it.
 Locally, restart the service yourself. A restart also clears instance-lifetime
 session memory.
 

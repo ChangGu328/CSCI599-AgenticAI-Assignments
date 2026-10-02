@@ -1,6 +1,6 @@
 # CSCI 599 Assignment 1: Tool-Using Agent with MCP
 
-**Status: M5 local acceptance complete, followed by cross-audit repairs (ADR 0018-0020).
+**Status: M5 local acceptance complete, followed by cross-audit repairs (ADR 0018-0023).
 M5C containerization, M6 GCP deployment, and M7 final submission are pending.**
 The native FastAPI service uses LangGraph session memory, OpenAI, and three real
 MCP integrations. At M4 completion, four natural development questions passed through
@@ -126,7 +126,9 @@ If `.env` does not exist, copy `.env.example` to `.env`, set `OPENAI_API_KEY`
 and `TAVILY_API_KEY` privately, and restrict the file with `chmod 600 .env`.
 Preserve an existing `.env`.
 The verified model is `gpt-5.6-sol`; model access and provider charges apply.
-Default mode `all` starts all three MCP integrations and requires both keys.
+Default mode `all` starts all three MCP integrations and requires both keys. If
+Tavily cannot be reached at startup, the service still starts and reports Tavily
+unavailable. An empty setting means its default, so `set -a; source .env` works too.
 Open-Meteo itself is keyless. `A1_MCP_MODE=local` omits Tavily while retaining
 Filesystem and Open-Meteo; a live weather call still needs outbound network access.
 `off` retains the historical M2 no-tool mode. Neither restricted mode proves full
@@ -150,10 +152,12 @@ curl -sS http://127.0.0.1:8080/chat \
 ```
 
 `/health` reports `status`, `instance_id`, `tools`, and each MCP integration's
-availability without calling any provider; it returns HTTP 503 `degraded` when an
-integration has failed (ADR 0021). Each valid chat
-can incur model usage. The same session ID preserves successful turns in this
-process; restart clears memory. Session IDs provide separation, not authentication.
+availability without calling any provider. It reports `degraded` when an integration
+is unavailable, but returns HTTP 503 only when a local stdio child has failed, because
+only a restart repairs that; an unavailable Tavily keeps HTTP 200 (ADR 0021, 0023).
+Each valid chat can incur model usage. The same session ID preserves successful turns
+in this process until it has been idle for 30 minutes (`A1_SESSION_IDLE_SECONDS`);
+restart clears memory. Session IDs provide separation, not authentication.
 Keep the development service on loopback. See [the guide](planning/M3_MCP_INTEGRATIONS.md)
 for limits, error codes, testing, logs, and recovery.
 
@@ -172,8 +176,9 @@ Response: {"response": "The final answer"}
 ```
 
 The implemented stack is FastAPI, LangGraph, an OpenAI cloud model, and a native
-`InMemorySaver` created once during application startup. Each `session_id` maps to
-a LangGraph `thread_id`. The model can answer directly or use the M3 gateway
+`InMemorySaver` created once during application startup; a subclass implements
+LangGraph's `prune` contract so each session keeps only its latest checkpoint. Each
+`session_id` maps to a LangGraph `thread_id`. The model can answer directly or use the M3 gateway
 and three servers, then retain the completed tool transcript in native memory.
 Final cloud memory is required only while the same instance remains alive.
 
@@ -265,6 +270,19 @@ The [complete verification](planning/evidence/audit-ml-verification-20261001.jso
 - Fresh independently authored held-out cases 4/4 on their first execution.
 - M5 native acceptance 22/22.
 
+The pre-M5C audit ([report](planning/evidence/pre-m5c-audit-20261001.json)) then led to
+[ADR 0023](planning/decisions/0023-pre-m5c-runtime-hardening.md):
+- An empty setting means its default, so an exported `.env` or a container env file
+  starts the service.
+- Each session keeps only its latest LangGraph checkpoint; 32 turns of 15,000-character
+  answers retain about 0.5 MB instead of 8.9 MB.
+- A Tavily startup failure no longer stops the service; `/health` reports it with
+  HTTP 200 and keeps 503 for failed local stdio children.
+- A session idle for 30 minutes is forgotten, freeing its capacity.
+- A geocoding lookup with no match is an empty result rather than a malformed response.
+- The truncation notice names the output or time limit.
+- A failed or unusable quotation correction keeps the labeled draft instead of HTTP 502.
+
 The third server supplies structured geocoding and forecast data. Its dependent
 place-to-coordinate-to-forecast flow complements static file content and broad web
 search while demonstrating that a live tool result is used. Runtime starts the
@@ -300,7 +318,7 @@ flowchart LR
     USER[Client] <-->|POST /chat and GET /health| API[FastAPI validation, limits, and health]
     subgraph PROCESS[One native Python process]
         API <--> GRAPH[LangGraph StateGraph: START, answer node with model and tool loop, END]
-        GRAPH <--> MEMORY[Native InMemorySaver per session thread; earlier tool transcripts compacted]
+        GRAPH <--> MEMORY[Native InMemorySaver per session thread: latest checkpoint only, earlier tool transcripts compacted, idle sessions expire]
         GRAPH --> CONTRACT[Quotation check, one correction, labeled notice]
         API --> LOG[Metadata logs: private file or stdout]
         GRAPH <--> GATEWAY[MCP gateway: schema validation, MCPAdapter, integration health]
@@ -308,7 +326,7 @@ flowchart LR
     GRAPH <-->|Streamed Responses API| MODEL[OpenAI GPT-5.6 Sol]
     GATEWAY <-->|stdio| FS[Filesystem MCP: public note snapshot]
     GATEWAY <-->|stdio| WEATHER[Open-Meteo MCP: geocoding and forecast]
-    GATEWAY <-->|Streamable HTTP| TAVILY[Tavily hosted MCP]
+    GATEWAY <-->|Streamable HTTP| TAVILY[Tavily hosted MCP; an outage is reported, not fatal]
     CONFIG[Local .env or environment] --> API
 ```
 
@@ -332,7 +350,8 @@ flowchart TD
     CUT -->|No| ERROR
     CHOICE -->|No| FINAL[Validate final answer; label any truncation]
     CHOICE -->|Yes| REPAIRTOOL{Correction in progress?}
-    REPAIRTOOL -->|Yes| LABEL[Keep validated draft with quotation notice]
+    MODEL -->|Correction unusable or provider error| LABEL
+    REPAIRTOOL -->|Yes| LABEL[Keep the draft with a quotation notice]
     REPAIRTOOL -->|No| GUARD[Validate names IDs schemas and current-turn weather dependency]
     GUARD --> CALL[Real MCP tools/call]
     CALL --> RESULT[Bounded result or controlled tool error]
@@ -341,11 +360,11 @@ flowchart TD
     MORE -->|No| ERROR[Controlled HTTP error and safe metadata]
     GUARD -->|Invalid| ERROR
     FINAL --> QUOTE{Quotation contract absent or satisfied?}
-    QUOTE -->|Yes| SAVE[Commit turn; compact earlier tool transcripts]
+    QUOTE -->|Yes| SAVE[Commit turn; compact earlier tool transcripts; keep latest checkpoint]
     QUOTE -->|No| REPAIR{One correction possible?}
     REPAIR -->|Yes| CONTEXT[Transient draft and trusted correction instruction]
     CONTEXT --> MODEL
-    REPAIR -->|No| LABEL
+    REPAIR -->|No: correction already used or answer truncated| LABEL
     LABEL --> SAVE
     SAVE --> RESPONSE[Return response and safe metadata]
 ```
@@ -399,8 +418,12 @@ Planned deployment requirements include:
   distribution `nodejs` package fails the startup check.
 - Allocate at least 1 GiB of memory; the idle service with both stdio servers used
   about 349 MB locally, before any requests.
-- Configure a liveness probe on `/health`, which returns 503 when an MCP integration
-  has failed, so the platform restarts the instance.
+- Configure a liveness probe on `/health`, which returns 503 when a local stdio MCP
+  child has failed, so the platform restarts the instance. An unavailable Tavily is
+  reported as `degraded` with HTTP 200, because a restart cannot repair it (ADR 0023).
+- An empty setting means its default, so an env file exported from `.env` starts the
+  same service (ADR 0023). An env file that sets `HOST=127.0.0.1` binds loopback in a
+  container, and Cloud Run reserves `PORT`.
 - Metadata logs go to stdout on Cloud Run (`A1_LOG_DESTINATION`), where Cloud
   Logging collects them.
 - Build a slim multi-stage image and run as a non-root user.
@@ -486,7 +509,7 @@ The [M5 guide](docs/m5-safety.md) gives commands, budgets, recovery behavior, an
 Neither path tests a
 container or Cloud Run. A terminated MCP child is not reconnected in process. Since
 ADR 0021 `/health` reports it as degraded (HTTP 503), so a liveness probe can restart
-the instance.
+the instance. ADR 0023 keeps HTTP 200 for an unavailable remote Tavily.
 
 The [renewed development report](planning/evidence/m4-behavior-m5-development-20260930.json)
 and [fresh held-out report](planning/evidence/m4-behavior-m5-heldout-20260930.json)

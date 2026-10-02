@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pre-m5c-hardening-decision-20261002.json",
+      "sha256": "480d796062b31aa2376290fa99b540e5d85fd20c97d046ff2414660ca657202b"
+    }
+  ],
+  "git_commit": "9d46982a715abd9c7855254c47b47a0c2b51060f",
+  "id": "01790900076745452000-ddcb14815529",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "ADR 0023 runtime hardening: empty settings mean defaults, PruningInMemorySaver keeps the latest checkpoint, Tavily startup failure is non-fatal with 503 reserved for stdio, idle sessions expire, no-match geocodes are empty results, neutral truncation notice, draft-preserving correction; docs synchronized.",
+  "timestamp_utc": "2026-10-02T00:14:36.745466+00:00"
+}

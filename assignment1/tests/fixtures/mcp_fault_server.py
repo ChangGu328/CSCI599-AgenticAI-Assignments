@@ -87,8 +87,9 @@ def main() -> None:
                 text = {
                     "server_error": DIAGNOSTIC,
                     "malformed_json": "not JSON " + DIAGNOSTIC,
-                    # Beneath the byte limit, but past Python's JSON nesting limit.
-                    "nested_json": '{"extra":' + "[" * 1500 + "0" + "]" * 1500 + "}",
+                    # Beneath the 65,536-byte limit, but past the JSON parser's nesting
+                    # limit (about 10,000 levels on CPython 3.13); 1,500 levels still parse.
+                    "nested_json": '{"results":' + "[" * 20000 + "0" + "]" * 20000 + "}",
                 }.get(mode)
                 if text is not None:
                     emit(
