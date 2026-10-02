@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/heldout-search-diagnostic-20261002.json",
+      "sha256": "b9d71a1d8bb8ae5d7ac9a4fade65b0d3d0baf6011a73a5cbbffcb6f94b868c96"
+    }
+  ],
+  "git_commit": "f04885658db96baa325b9039dcd3090d94dbbb7f",
+  "id": "01790900676073696000-c36f88066ec4",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Diagnostic replay (not acceptance): the first search returned unrelated hosts, the second returned official Django docs; production defaults answered with a verbatim, cited quote. Failure is evaluator-cap related, not a runtime defect; no tuning.",
+  "timestamp_utc": "2026-10-02T00:24:36.073706+00:00"
+}

@@ -1,0 +1,59 @@
+{
+ "conclusion": "The model's first search returned three unrelated hosts and no official result; its second search returned three docs.djangoproject.com results. With production defaults, which allow the second search, the answer was HTTP 200 with a verbatim quote and a returned official citation, and no notices. The held-out evaluator permits one transport call per capability, so the same second search failed the case there. The failure reflects first-search quality under that evaluator cap, not a runtime defect, and no ADR 0023 change affects search or tool choice. Nothing was tuned; the exposed suite is archived and fresh cases are required.",
+ "kind": "diagnostic",
+ "method": {
+  "query": "The exact query of held-out case heldout-prem5c-django-model-definition.",
+  "retention": "Answer and source text were inspected in memory only; the report keeps structure.",
+  "runner": "Agent-authored scratchpad script outside the repository; in-process production FastAPI app and lifespan, real provider, all three real MCP servers, production defaults with no call budgets, and a transparent in-memory tool recorder.",
+  "script_sha256": "3af6153b2494074e25028b2c997aa81a555ecfc1936f022f712c8a66a147450f"
+ },
+ "observed": {
+  "answer_quotes": 1,
+  "cited_official_host": true,
+  "cited_urls_returned": [
+   true
+  ],
+  "error_code": null,
+  "input_tokens": 4747,
+  "model_calls": 3,
+  "output_tokens": 134,
+  "output_truncated": false,
+  "quotation_notice_present": false,
+  "quotation_unverified": false,
+  "quotes_found_verbatim_in_sources": [
+   true
+  ],
+  "status_code": 200,
+  "tool_calls": [
+   {
+    "error_code": null,
+    "hosts": [
+     "www.definitivehc.com",
+     "www.definitive.fi",
+     "interconnect.substack.com"
+    ],
+    "name": "tavily_search",
+    "official_results": 0,
+    "official_text_has_model_word": false,
+    "success": true
+   },
+   {
+    "error_code": null,
+    "hosts": [
+     "docs.djangoproject.com",
+     "docs.djangoproject.com",
+     "docs.djangoproject.com"
+    ],
+    "name": "tavily_search",
+    "official_results": 3,
+    "official_text_has_model_word": true,
+    "success": true
+   }
+  ],
+  "truncation_notice_present": false
+ },
+ "purpose": "Diagnose the failed search case of planning/evidence/m4-behavior-pre-m5c-heldout-20261002.json; diagnostic only, not acceptance evidence.",
+ "runtime_revision": "c8e0940 (ADR 0023 runtime; unchanged since the freeze)",
+ "schema_version": 1,
+ "timestamp_utc": "2026-10-02T00:24:15.383964+00:00"
+}
