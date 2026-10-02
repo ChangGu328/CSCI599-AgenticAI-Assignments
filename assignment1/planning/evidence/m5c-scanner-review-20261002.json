@@ -1,0 +1,59 @@
+{
+  "branch": "a1/m5c-containerization",
+  "change": "Two report names were added to the existing exact-digest ADR 0023 API entry, and a new entry allows exactly the two synthetic values only in scripts/verify_m5.py. Container reports carry no source digests. Default rules stay active.",
+  "classified_findings": [
+    {
+      "count": 4,
+      "field": "app/api.py source digest (unchanged since c8e0940)",
+      "locations": "m4-behavior-m5c-heldout-offline-20261002.json and its -final variant",
+      "verification": "Recomputed SHA-256 of app/api.py."
+    },
+    {
+      "count": 2,
+      "field": "synthetic placeholders",
+      "locations": "scripts/verify_m5.py constants used only with --network none or to make Tavily reject discovery",
+      "verification": "Values are fixed literals reviewed in the source; no real credential."
+    }
+  ],
+  "kind": "scanner_review",
+  "limitations": [
+    "CI scans on a pushed head are authoritative; this branch has not been pushed."
+  ],
+  "local_method": "Gitleaks is not installed locally; the agent's emulation of the default generic-api-key rule (pattern and 3.5 entropy threshold) with this repository's allowlists. CI scans are authoritative.",
+  "post_change_emulation": "0 candidates over origin/main..HEAD.",
+  "schema_version": 1,
+  "scope_controls": [
+    {
+      "control": "synthetic placeholder in the container verifier",
+      "expected": "allowed",
+      "result": "passed"
+    },
+    {
+      "control": "synthetic outage placeholder in the container verifier",
+      "expected": "allowed",
+      "result": "passed"
+    },
+    {
+      "control": "same placeholder in another file",
+      "expected": "flagged",
+      "result": "passed"
+    },
+    {
+      "control": "different value in the container verifier",
+      "expected": "flagged",
+      "result": "passed"
+    },
+    {
+      "control": "API digest in an M5C freeze-validation report",
+      "expected": "allowed",
+      "result": "passed"
+    },
+    {
+      "control": "API digest in an M5C container report",
+      "expected": "flagged",
+      "result": "passed"
+    }
+  ],
+  "timestamp_utc": "2026-10-02T09:01:25.310848+00:00",
+  "trigger": "Emulation of the CI Gitleaks generic-api-key rule over origin/main..HEAD found 6 candidates: the unchanged public app/api.py digest in two M5C freeze-validation reports (4) and two fixed synthetic placeholder values in scripts/verify_m5.py (2)."
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5c-scanner-review-20261002.json",
+      "sha256": "3cfe556c3979f4579ae610c0c9cf7d0c92beaabc19e9ff86b2bd1832b8d4532d"
+    }
+  ],
+  "git_commit": "ba0effe87284b1d65bebaaf29776195f98e612af",
+  "id": "01790931685346716000-8fd017ccdd18",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Allowlist the unchanged API digest in two M5C freeze-validation reports and exactly two synthetic placeholders in scripts/verify_m5.py; emulated scan has 0 candidates and scope controls pass.",
+  "timestamp_utc": "2026-10-02T09:01:25.346730+00:00"
+}
