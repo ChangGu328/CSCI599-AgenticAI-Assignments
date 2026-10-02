@@ -1242,12 +1242,20 @@ def graceful(stop: Mapping[str, object]) -> bool:
 
 
 def started_container(
-    image: str, environment: Mapping[str, str], settings: list[str], *, network: str | None
+    image: str,
+    environment: Mapping[str, str],
+    settings: list[str],
+    *,
+    network: str | None,
+    publish: bool = False,
 ) -> str:
     name = "a1-m5c-" + uuid4().hex[:12]
     arguments = ["run", "--detach", "--name", name, *HARDENING]
     if network is not None:
         arguments += ["--network", network]
+    if publish:
+        # A random host port on loopback only; the service itself binds 0.0.0.0.
+        arguments += ["--publish", f"127.0.0.1::{CONTAINER_PORT}"]
     for setting in (f"PORT={CONTAINER_PORT}", *settings):
         arguments += ["--env", setting]
     docker([*arguments, image], environment)
@@ -1326,6 +1334,7 @@ def online_settings() -> list[str]:
         f"A1_MAX_MODEL_CALLS={MAX_MODEL_CALLS}",
         f"A1_MAX_TOOL_CALLS={MAX_TOOL_CALLS}",
         f"A1_MAX_OUTPUT_TOKENS={MAX_OUTPUT_TOKENS}",
+        "A1_MODEL_TIMEOUT_SECONDS=45",
         "A1_REQUEST_TIMEOUT_SECONDS=90",
         "OPENAI_MODEL",
         "OPENAI_API_KEY",
@@ -1387,10 +1396,12 @@ def run_container_online(
     state = ProbeState(time.monotonic() + CONTAINER_TIMEOUT_SECONDS - 120)
     checks: list[dict[str, object]] = report["checks"]
     # Values exist only in the Docker CLI's environment; arguments carry names.
-    name = started_container(image, {**environment, **credentials}, online_settings(), network=None)
-    mapping = docker(["port", name, f"{CONTAINER_PORT}/tcp"], environment)
+    name = started_container(
+        image, {**environment, **credentials}, online_settings(), network=None, publish=True
+    )
     started = time.monotonic()
     try:
+        mapping = docker(["port", name, f"{CONTAINER_PORT}/tcp"], environment)
         published = mapping.stdout.decode("ascii").split()
         host, _, port = (published[0] if published else "").rpartition(":")
         if host != "127.0.0.1" or not port.isdigit():

@@ -630,8 +630,10 @@ class M5CContainerTests(unittest.TestCase):
                 {**environment, "OPENAI_API_KEY": self.private},
                 verify_m5.online_settings(),
                 network=None,
+                publish=True,
             )
         arguments, docker_env = calls[0]
+        self.assertIn("127.0.0.1::9090", arguments)
         self.assertNotIn(self.private, " ".join(arguments))
         self.assertEqual(docker_env["OPENAI_API_KEY"], self.private)
         for name in ("OPENAI_API_KEY", "TAVILY_API_KEY", "OPENAI_MODEL"):
@@ -639,6 +641,20 @@ class M5CContainerTests(unittest.TestCase):
         self.assertIn("PORT=9090", arguments)
         for flag in ("--read-only", "--cap-drop", "--memory"):
             self.assertIn(flag, arguments)
+
+    def test_online_settings_are_a_valid_runtime_configuration(self) -> None:
+        from app.settings import load_settings
+
+        environment = {"PORT": "9090"}
+        for setting in verify_m5.online_settings():
+            name, _, value = setting.partition("=")
+            environment[name] = value or "synthetic-test-value"
+        environment["OPENAI_MODEL"] = "gpt-5.6-sol"
+        settings = load_settings(self.root, environment)
+        self.assertEqual(
+            (settings.model_timeout_seconds, settings.request_timeout_seconds), (45, 90)
+        )
+        self.assertEqual((settings.max_model_calls, settings.max_tool_calls), (4, 3))
 
     def test_process_listing_requires_non_root_service_and_both_servers(self) -> None:
         listing = (
