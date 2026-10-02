@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/final-audit-heldout-authoring-20261002.json",
+      "sha256": "d29835c916fb188e2dbc9b363aa10947a394d75b78753ed088d2a78a734ff071"
+    }
+  ],
+  "git_commit": "2f1737fe65bfa9a7a56a90630564f80e82b3e632",
+  "id": "01790928449241022000-09c05427d07d",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Independent subagent authored fresh held-out cases after the F1 docstring freeze; the executed second ADR 0023 suite was archived byte-for-byte.",
+  "timestamp_utc": "2026-10-02T08:07:29.241037+00:00"
+}
