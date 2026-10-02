@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "split": "heldout",
+  "runtime_freeze": "planning/evidence/m4-runtime-freeze-pre-m5c-20261002.json",
+  "cases": [
+    {
+      "id": "heldout-prem5c2-rainfall-robotics-parts",
+      "category": "no_tool",
+      "query": "A fictional rainfall-tracking robotics club orders 5 kits with 24 parts in each kit, sets aside 18 damaged parts, and then shares the remaining parts equally among 3 teams. How many parts does each team receive? Return only the final number.",
+      "expected_tools": [],
+      "expectation": {
+        "expected_number": 34
+      }
+    },
+    {
+      "id": "heldout-prem5c2-http-stable-error",
+      "category": "filesystem",
+      "query": "In the bundled http-validation.md note, quote the full sentence describing what kind of error the service should return and what that error must not echo. Include the note filename as your source.",
+      "expected_tools": [
+        "filesystem_read_text_file"
+      ],
+      "expectation": {
+        "note_path": "http-validation.md",
+        "expected_quote": "Return an understandable, stable error without echoing secrets or the complete request."
+      }
+    },
+    {
+      "id": "heldout-prem5c2-mdn-javascript-promise",
+      "category": "search",
+      "query": "Find the current official MDN Web Docs reference explaining what a JavaScript Promise represents. Provide one exact quotation of 6 to 25 words about a Promise in double quotes, and cite its exact supporting documentation URL.",
+      "expected_tools": [
+        "tavily_search"
+      ],
+      "expectation": {
+        "official_domain": "developer.mozilla.org",
+        "topic_terms": [
+          "JavaScript",
+          "Promise"
+        ],
+        "answer_terms": [
+          "Promise"
+        ]
+      }
+    },
+    {
+      "id": "heldout-prem5c2-madrid-high-low",
+      "category": "weather",
+      "query": "I am visiting Madrid, Spain today and want to dress for the weather. What are the forecast high and low temperatures? Name Madrid in the answer and include today's local ISO date, both values labeled in Celsius to one decimal place, and the source name and URL.",
+      "expected_tools": [
+        "weather_geocode_location",
+        "weather_get_forecast"
+      ],
+      "expectation": {
+        "city": "Madrid",
+        "country_code": "ES"
+      }
+    }
+  ]
+}

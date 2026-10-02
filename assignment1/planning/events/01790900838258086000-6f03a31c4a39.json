@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pre-m5c-heldout-authoring-second-20261002.json",
+      "sha256": "0468132fa413a4430ef1b88a4ea4b64f449b3c231841bb16c0d8a03546cd80cf"
+    }
+  ],
+  "git_commit": "87d91adcdc139889798307baa7d8c0c1fa5bafb1",
+  "id": "01790900838258086000-6f03a31c4a39",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "A second independent subagent authored fresh held-out cases after the same ADR 0023 freeze; the failed first suite is archived and the author was not told its result.",
+  "timestamp_utc": "2026-10-02T00:27:18.258099+00:00"
+}

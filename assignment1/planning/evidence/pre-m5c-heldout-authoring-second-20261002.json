@@ -1,0 +1,62 @@
+{
+ "archived_previous_suite": {
+  "path": "evaluation/history/m4-heldout-pre-m5c-20261002.json",
+  "sha256": "3835c89838e77df75197d7375e742eab4330070aa17c365c2554ad39f610c649"
+ },
+ "author_agent": "Claude Code general-purpose subagent a68c49bc132b33843",
+ "author_reported_risks": [
+  "MDN results may arrive as Markdown with link syntax or entities inside the intro sentence; only backticks and asterisks are ignored.",
+  "Search may return a locale variant, a glossary or guide page, or non-MDN sites; citations must match returned URLs exactly.",
+  "The paraphrased note query may lead the model to quote a neighbouring sentence.",
+  "Madrid exists in several countries; the ES candidate's coordinates must be used.",
+  "The first forecast date must be Madrid's local date.",
+  "The arithmetic answer must be only 34."
+ ],
+ "author_role": "Independent held-out case author (second fresh suite after the same freeze)",
+ "candidate_path": "evaluation/heldout.json",
+ "candidate_sha256": "21bf31df6fdaa1ddb18f066bd65e6f05e08752ce59b15fcb355c2648e0bc30b1",
+ "context": "The first suite authored after this freeze failed its search case under the evaluator's one-search cap (planning/evidence/m4-behavior-pre-m5c-heldout-20261002.json) and is archived. The runtime and evaluator were not changed. The author was not told the failure or its diagnosis.",
+ "independence": {
+  "candidate_answers_pretested": false,
+  "evaluator_modified": false,
+  "historical_runtime_results_inspected": false,
+  "production_runtime_code_inspected": false,
+  "providers_or_network_called": false,
+  "repository_files_written": false,
+  "runtime_modified_or_tuned": false
+ },
+ "independence_basis": "Self-reported by the author agent under read-only instructions listing permitted files; the primary agent wrote the returned candidate unchanged apart from JSON formatting, checked the arithmetic, and confirmed the quoted sentence appears once in the note.",
+ "novel_choices": {
+  "filesystem": "Quotes the http-validation.md sentence about returning a stable error without echoing secrets, which no earlier suite used as its expected quote.",
+  "no_tool": "A new fictional rainfall-tracking robotics-club problem ((5 x 24 - 18) / 3) whose integer answer 34 appears in no earlier suite.",
+  "search": "Uses JavaScript Promise on developer.mozilla.org, a topic and domain no earlier suite used.",
+  "weather": "Uses Madrid, Spain (ES), which differs from every earlier city."
+ },
+ "result_claim": "Candidate cases authored after the referenced freeze; live acceptance remains untested at capture time.",
+ "runtime_freeze": "planning/evidence/m4-runtime-freeze-pre-m5c-20261002.json",
+ "runtime_freeze_sha256": "6d1e6545088aa74bd0ccd7f4faf6d3e703c01c10a2b00cf8976cd72cb93c1f3e",
+ "schema_version": 1,
+ "source_files_inspected": [
+  "AGENTS.md",
+  "evaluation/README.md",
+  "scripts/behavior.py",
+  "data/README.md",
+  "data/notes/http-validation.md",
+  "data/notes/mcp-tool-contracts.md",
+  "data/notes/session-memory.md",
+  "evaluation/development.json",
+  "evaluation/regression.json",
+  "evaluation/history/m4-heldout-20260930.json",
+  "evaluation/history/m4-heldout-answer-repair-20260930.json",
+  "evaluation/history/m4-heldout-audit-ml-20261001.json",
+  "evaluation/history/m4-heldout-m5-20260930.json",
+  "evaluation/history/m4-heldout-output-budget-20261001.json",
+  "evaluation/history/m4-heldout-pre-m5c-20261002.json",
+  "evaluation/history/m4-heldout-tavily-20260930.json",
+  "evaluation/history/m4-heldout-unbounded-20261001.json",
+  "evaluation/history/m4-regression-tavily-20261001.json",
+  "planning/evidence/m4-runtime-freeze-pre-m5c-20261002.json"
+ ],
+ "timestamp_utc": "2026-10-02T00:27:18.218801+00:00",
+ "validation_scope": "Author: in-memory re-implementation of the loader rules, verbatim quote membership, ASCII, arithmetic, and novelty against all eleven earlier suite files. Primary agent: arithmetic, quote membership, and the offline evaluator contract and freeze check before the single live execution."
+}
