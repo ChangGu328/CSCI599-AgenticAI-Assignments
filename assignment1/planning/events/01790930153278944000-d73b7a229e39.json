@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5c-container-decision-20261002.json",
+      "sha256": "73176eecd2f1a122de1c3f0dab01e1926e3f7edaf0fb017b07c331bccb28d5e9"
+    }
+  ],
+  "git_commit": "bfea37a60a55b503588de8f111a3de1c66d6782e",
+  "id": "01790930153278944000-d73b7a229e39",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0024: digest-pinned multi-stage image (uv, Python deps, Node deps, Python slim runtime with the official node binary), non-root 10001, explicit copies, stdout logs, named credentials only, container acceptance in verify_m5 with a CI contract check.",
+  "timestamp_utc": "2026-10-02T08:35:53.278963+00:00"
+}
