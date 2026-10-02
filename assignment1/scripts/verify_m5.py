@@ -829,6 +829,19 @@ REQUIRED_DOCKERIGNORE = (
     "planning/",
     "tests/",
 )
+IMAGE_INPUTS = (
+    "Dockerfile",
+    ".dockerignore",
+    "pyproject.toml",
+    "uv.lock",
+    "package.json",
+    "package-lock.json",
+    ".node-version",
+    ".python-version",
+    "main.py",
+    "app",
+    "data",
+)
 # Cloud Run-like limits plus a read-only root filesystem: only /tmp is writable.
 HARDENING = (
     "--read-only",
@@ -966,8 +979,9 @@ def container_identities(root: Path) -> dict[str, Any]:
     revision = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=False
     )
+    # Only files the image copies; ledger records written during a run do not count.
     dirty = subprocess.run(
-        ["git", "status", "--porcelain", "--", "."],
+        ["git", "status", "--porcelain", "--", *IMAGE_INPUTS],
         cwd=root,
         capture_output=True,
         text=True,
@@ -979,7 +993,7 @@ def container_identities(root: Path) -> dict[str, Any]:
             name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names
         },
         "git_commit": commit if re.fullmatch(r"[0-9a-f]{40}", commit) else None,
-        "git_worktree_dirty": bool(dirty.stdout.strip()) if dirty.returncode == 0 else None,
+        "image_inputs_dirty": bool(dirty.stdout.strip()) if dirty.returncode == 0 else None,
         "base_images": dict(BASE_IMAGES),
     }
 
