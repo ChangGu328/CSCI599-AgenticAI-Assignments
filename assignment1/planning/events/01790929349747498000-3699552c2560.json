@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-02T082218Z-merge-pr15-and-clean-remaining-branches.md",
+      "sha256": "73dfec93674538868be88401f220e962d3b92b93562a10d2c620669baf46b75b"
+    }
+  ],
+  "git_commit": "23a2e1255817e5d78987f7a77e5f38f4c847886a",
+  "id": "01790929349747498000-3699552c2560",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner authorized merging PR 15 after exact-head CI passes, then deleting the remaining merged branches (English translation).",
+  "timestamp_utc": "2026-10-02T08:22:29.747517+00:00"
+}
