@@ -638,3 +638,35 @@ Development and regression then passed 4/4, and the runtime was frozen. Fresh
 independently authored held-out cases passed 4/4 on their first execution. M5 native
 acceptance passed 22/22, and a standalone copy passed. Usage is in the
 [verification report](planning/evidence/audit-ml-verification-20261001.json).
+
+
+## Pre-M5C Audit and Hardening
+
+These are factual notes recorded by Claude Code, not the owner's narrative.
+
+Before starting M5C, the owner asked for another audit against the handout and the process
+records. The [audit](planning/evidence/pre-m5c-audit-20261001.json) found:
+- P1: an empty environment value failed startup.
+- P2: checkpoint memory grew quadratically with turns.
+- P3: a Tavily outage could crash-loop the service under a liveness probe.
+- P4: sessions were never evicted.
+- P5: a geocoding lookup with no match was reported as malformed.
+- P6-P8: smaller items.
+
+The owner asked for all eight to be fixed. For P3, Tavily failures are reported without
+HTTP 503; for P4, idle sessions expire.
+[ADR 0023](planning/decisions/0023-pre-m5c-runtime-hardening.md) records the design.
+
+The audit also showed that an M5 fault fixture claimed to exceed Python's JSON
+nesting limit but did not on Python 3.13. It had passed only because its payload lacked
+a `results` key, so it now nests 20,000 levels.
+
+The first fresh held-out run failed its Django search case: the model's first search
+found unrelated sites, and the evaluator allows one search per case. A diagnostic replay
+showed that production finds the official page with a second search. Nothing was tuned.
+A second author, not told of the failure, wrote fresh cases that passed 4/4 on their
+first run.
+
+M5 native acceptance passed 22/22. A live start with an invalid Tavily key kept the
+service answering with `/health` at HTTP 200. Usage is in the
+[verification report](planning/evidence/pre-m5c-verification-20261002.json).

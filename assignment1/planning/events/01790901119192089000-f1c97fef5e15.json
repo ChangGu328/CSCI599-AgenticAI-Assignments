@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pre-m5c-scanner-review-20261002.json",
+      "sha256": "1c7d26e76cedf367bc4460e998fb6c031b4c2463534c3b0b641abcc9d1496a1f"
+    }
+  ],
+  "git_commit": "531d940c1b682ba20da08525193325ad5cc8fe11",
+  "id": "01790901119192089000-f1c97fef5e15",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Allowlist the exact ADR 0023 public digests of app/api.py (events, named reports, CI exports) and tests/test_api.py (events only); emulated scan has 0 candidates and 8 scope controls pass.",
+  "timestamp_utc": "2026-10-02T00:31:59.192098+00:00"
+}

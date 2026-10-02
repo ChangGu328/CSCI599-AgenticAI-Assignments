@@ -287,3 +287,23 @@ documentation fixes for L1-L2 support DOC-02 and MCP-01. Fresh held-out cases pa
 4/4 and [M5 native acceptance](evidence/m5-native-online-audit-ml-20261001.json)
 passed 22/22. Container and Cloud Run evidence remain M5C and M6 work. See the
 [verification report](evidence/audit-ml-verification-20261001.json).
+
+## Pre-M5C hardening (ADR 0023)
+
+The [pre-M5C audit](evidence/pre-m5c-audit-20261001.json) findings P1-P8 are resolved
+by [ADR 0023](decisions/0023-pre-m5c-runtime-hardening.md):
+- DEPLOY-01 and LIVE-01 readiness: an empty setting means its default, a Tavily
+  outage no longer stops the service, and idle sessions expire.
+- MEM-01: each session keeps only its latest native checkpoint.
+- ERR-02: a geocoding lookup with no match is an empty result.
+- LIVE-01: a failed quotation correction keeps the labeled draft.
+- DOC-02 and DOC-03: the documentation now matches the code.
+
+A [live run with an invalid Tavily key](evidence/tavily-degraded-start-online-20261002.json)
+supports ERR-01 for a remote outage at startup.
+
+The first fresh held-out suite failed its search case under the evaluator's one-search
+cap, and that failure is preserved. A second fresh suite passed 4/4, and
+[M5 native acceptance](evidence/m5-native-online-pre-m5c-20261002.json) passed 22/22.
+Container and Cloud Run evidence remain M5C and M6 work. See the
+[verification report](evidence/pre-m5c-verification-20261002.json).

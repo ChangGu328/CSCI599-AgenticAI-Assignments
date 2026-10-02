@@ -283,6 +283,20 @@ The pre-M5C audit ([report](planning/evidence/pre-m5c-audit-20261001.json)) then
 - The truncation notice names the output or time limit.
 - A failed or unusable quotation correction keeps the labeled draft instead of HTTP 502.
 
+The [verification](planning/evidence/pre-m5c-verification-20261002.json) passed:
+- 546 offline tests, static checks, offline verifiers, and a fresh standalone copy.
+- The live budget verifier, and development and regression 4/4.
+- Held-out acceptance, after one disclosed failure. The first fresh held-out suite
+  [failed its search case](planning/evidence/m4-behavior-pre-m5c-heldout-20261002.json):
+  the model's first search found unrelated sites, and the evaluator allows one search
+  per case. A [diagnostic replay](planning/evidence/heldout-search-diagnostic-20261002.json)
+  showed production finds the official page with a second search. A second fresh suite,
+  written by an author who was not told that result, passed 4/4 on its first run.
+- M5 native acceptance 22/22.
+- A [live start with an invalid Tavily key](planning/evidence/tavily-degraded-start-online-20261002.json):
+  the service answered, `/health` returned HTTP 200 `degraded`, and search returned
+  `integration_unavailable`.
+
 The third server supplies structured geocoding and forecast data. Its dependent
 place-to-coordinate-to-forecast flow complements static file content and broad web
 search while demonstrating that a live tool result is used. Runtime starts the
@@ -451,8 +465,8 @@ Offline tests exercise HTTP validation and errors, native graph memory, concurre
 and failure recovery, provider configuration, private log rotation, gateway schema
 and translation controls, and probe cleanup. The original M5 local suite passed
 380 tests and 143 subtests; 87 Python files passed formatting and 17 sources
-passed strict typing. After ADR 0020 the suite passes 502 tests and 164 subtests,
-and strict typing covers 19 sources: the application, launcher, and evaluation and
+passed strict typing. After ADR 0023 the suite passes 546 tests and 166 subtests,
+and strict typing covers 20 sources: the application, launcher, and evaluation and
 verification utilities. Python and Node dependency audits found no
 known vulnerabilities at verification time. The separate historical M2 HTTP report proves bounded
 model-backed recall and isolation. The replacement [offline](planning/evidence/m3-open-meteo-offline-20260930.json),
@@ -628,6 +642,11 @@ The medium/low audit repairs made six live runs, including one failed verifier r
 stream has unknown usage), 16 Tavily searches, six Filesystem reads, and eight
 geocodes and eight forecasts. See the
 [repair report](planning/evidence/audit-ml-verification-20261001.json).
+The ADR 0023 repairs made eight live runs, including the failed held-out run and one
+diagnostic replay: 72 model calls, 124,203 known input and 5,986 known output tokens
+(one deadline-cut stream has unknown usage), 16 Tavily searches, six Filesystem reads,
+and six geocodes and six forecasts. See the
+[verification report](planning/evidence/pre-m5c-verification-20261002.json).
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured
