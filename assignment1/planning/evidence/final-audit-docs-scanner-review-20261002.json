@@ -1,0 +1,49 @@
+{
+  "branch": "fix/a1-final-audit-docs",
+  "change": "One path pattern naming the five reports was added to the existing exact-digest ADR 0023 API entry; no new digest is allowed and default rules stay active.",
+  "classified_findings": [
+    {
+      "count": 9,
+      "digest": "2a0ea753ee20a07103f29d86aebc27c16fd304c678c1bdf9ab5ab66a75ac8c0b",
+      "field": "app/api.py source digest (unchanged since c8e0940)",
+      "locations": "five named final-audit reports",
+      "verification": "Recomputed SHA-256 of app/api.py at the branch head."
+    }
+  ],
+  "kind": "scanner_review",
+  "limitations": [
+    "CI scans on the pushed head are authoritative."
+  ],
+  "local_method": "Gitleaks is not installed locally; the agent re-created its emulation of the default generic-api-key rule (pattern and 3.5 entropy threshold) after the scratch directory was cleared, and confirmed it still reports 0 candidates for the PR 14 range verified earlier. CI scans are authoritative.",
+  "post_change_emulation": "0 candidates over origin/main..HEAD.",
+  "schema_version": 1,
+  "scope_controls": [
+    {
+      "control": "API digest in a new final-audit report",
+      "expected": "allowed",
+      "result": "passed"
+    },
+    {
+      "control": "API digest in a final-audit held-out report",
+      "expected": "allowed",
+      "result": "passed"
+    },
+    {
+      "control": "API digest in an unlisted report",
+      "expected": "flagged",
+      "result": "passed"
+    },
+    {
+      "control": "different digest in a final-audit report",
+      "expected": "flagged",
+      "result": "passed"
+    },
+    {
+      "control": "synthetic credential-shaped value in a final-audit report",
+      "expected": "flagged",
+      "result": "passed"
+    }
+  ],
+  "timestamp_utc": "2026-10-02T08:08:40.257214+00:00",
+  "trigger": "Emulation of the CI Gitleaks generic-api-key rule over origin/main..HEAD found 9 candidates: the unchanged public SHA-256 digest of app/api.py in five new named reports of the F1 docstring cycle."
+}

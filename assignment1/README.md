@@ -647,6 +647,11 @@ diagnostic replay: 72 model calls, 124,203 known input and 5,986 known output to
 (one deadline-cut stream has unknown usage), 16 Tavily searches, six Filesystem reads,
 and six geocodes and six forecasts. See the
 [verification report](planning/evidence/pre-m5c-verification-20261002.json).
+The [final pre-M5C audit](planning/evidence/final-pre-m5c-audit-20261002.json) smoke test
+made 12 model calls (11,543 input and 360 output tokens) across seven chats. The
+docstring-only F1 correction then needed a new freeze: a development run and a fresh
+held-out run, 16 model calls with 16,297 input and 539 output tokens, both 4/4. See
+the [F1/F2 report](planning/evidence/final-audit-docs-verification-20261002.json).
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured
