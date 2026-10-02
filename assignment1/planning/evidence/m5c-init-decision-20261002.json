@@ -1,0 +1,22 @@
+{
+  "adr": "planning/decisions/0024-m5c-container-image-and-acceptance.md",
+  "authority": "Agent implementation choice within the owner's instruction to start M5C.",
+  "branch": "a1/m5c-containerization",
+  "decisions": [
+    "Install Debian tini 0.19.0 in a separate init stage from the same pinned Python slim base and copy only the static binary to /usr/bin/tini; ENTRYPOINT [\"/usr/bin/tini\", \"--\"] with CMD [\"python\", \"main.py\"], so python is not PID 1 and every SIGTERM is forwarded.",
+    "The runtime stage still has no package manager; apt runs only in the init stage.",
+    "Contract, image checks, and the process check expect tini as PID 1; smoke mode adds an early-SIGTERM check (stop about 0.3 seconds after start must end promptly with exit 0 or 143, never 137).",
+    "The readiness loop treats any httpx transport error as not ready within its existing 40-second bound."
+  ],
+  "finding": "With python as PID 1, a SIGTERM delivered about 0.3 seconds after start (before uvicorn installs signal handlers) was ignored and the container was killed after the 20-second grace period (exit 137); a SIGTERM after 1 second shut down gracefully in 0.6 seconds. Separately, the verifier's readiness loop treated the connection that Docker Desktop's port forwarder accepts and drops before the service listens as fatal.",
+  "prompt": "planning/prompts/2026-10-02T083258Z-start-m5c.md",
+  "rejected": [
+    "Changing main.py to install an early handler (frozen runtime file; would need another ADR 0013 cycle)",
+    "STOPSIGNAL SIGINT (helps local docker stop only; Cloud Run sends SIGTERM)",
+    "Accepting the delay (process shutdown is an explicit M5C acceptance item)"
+  ],
+  "revises": "planning/evidence/m5c-container-decision-20261002.json",
+  "schema_version": 1,
+  "status": "accepted",
+  "timestamp_utc": "2026-10-02T08:51:04.259966+00:00"
+}

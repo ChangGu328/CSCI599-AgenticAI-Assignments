@@ -112,3 +112,23 @@ linux/amd64.
 - Local and Cloud Run logs both go to stdout.
 - The M4 grounding grader still runs natively against the same frozen runtime; the
   container run repeats the M5 behavior checks.
+
+## Revision: init process and readiness (same work unit)
+
+The first container acceptance attempts found two problems (see the
+[init decision](../evidence/m5c-init-decision-20261002.json)):
+- With Python as PID 1, a `SIGTERM` that arrives before uvicorn installs its handlers
+  is ignored, and the container is killed after the grace period.
+- The readiness loop treated the connection that Docker Desktop's forwarder accepts
+  and drops before the service listens as fatal.
+
+The image now:
+- installs Debian `tini` 0.19.0 in a separate init stage from the same pinned base;
+- copies only the static binary;
+- runs `ENTRYPOINT ["/usr/bin/tini", "--"]` with the unchanged command, so every
+  `SIGTERM` reaches Python.
+
+The runtime stage still has no package manager. The contract and process checks
+expect `tini` as PID 1. Smoke mode adds an early-`SIGTERM` check. Readiness treats any
+transport error as not ready within its existing bound. Editing `main.py` instead
+was rejected, because it is a frozen runtime file.

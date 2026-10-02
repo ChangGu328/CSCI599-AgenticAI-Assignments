@@ -28,6 +28,13 @@ COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --omit=dev --no-audit --no-fund \
     && npm cache clean --force
 
+# tini as PID 1 forwards SIGTERM; Python as PID 1 ignores one that arrives before
+# uvicorn installs its handlers. Only the static binary reaches the runtime.
+FROM ${PYTHON_IMAGE} AS init
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends tini=0.19.0-* \
+    && rm -rf /var/lib/apt/lists/*
+
 # Runtime: the same Python slim base plus only the official node binary. Without npm
 # or npx, startup cannot download packages; application files stay root-owned.
 FROM ${PYTHON_IMAGE} AS runtime
@@ -37,6 +44,7 @@ ENV PATH=/app/.venv/bin:$PATH \
     HOST=0.0.0.0 \
     A1_LOG_DESTINATION=stdout
 RUN useradd --uid 10001 --user-group --create-home --shell /usr/sbin/nologin app
+COPY --from=init /usr/bin/tini-static /usr/bin/tini
 COPY --from=node-deps /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app
 COPY --from=python-deps /app/.venv /app/.venv
@@ -46,4 +54,5 @@ COPY app ./app
 COPY data ./data
 USER 10001:10001
 EXPOSE 8080
+ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["python", "main.py"]

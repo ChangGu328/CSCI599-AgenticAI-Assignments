@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5c-init-decision-20261002.json",
+      "sha256": "17f322cdf9c9c2da448a2f96ad682f5d8f4b21c50248942feae5b73956e2b75e"
+    }
+  ],
+  "git_commit": "0a78e5255dd413bf9655dcd227f8de473cea819b",
+  "id": "01790931163721509000-8681b409161f",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Add tini as PID 1 from a separate init stage, the early-SIGTERM smoke check, transport-tolerant readiness, and accept exit 143 with the shutdown message as graceful (uvicorn re-raises SIGTERM).",
+  "timestamp_utc": "2026-10-02T08:52:43.721521+00:00"
+}

@@ -309,7 +309,9 @@ def readiness(client: httpx.Client, alive: Callable[[], bool], state: ProbeState
                 raise ValueError("The readiness contract is invalid.")
             state.instance_id = reply.instance_id
             return
-        except (httpx.ConnectError, httpx.TimeoutException):
+        # A published container port can accept and drop connections before the service
+        # listens (Docker Desktop's forwarder), so any transport error means "not yet".
+        except httpx.TransportError:
             time.sleep(min(0.1, timeout_remaining(deadline)))
 
 
@@ -866,6 +868,7 @@ SMOKE_CHECKS = (
     "image_secret_exclusion",
     "offline_startup_without_downloads",
     "remote_outage_reported_without_503",
+    "early_sigterm_terminates",
 )
 CONTAINER_CHECKS = (
     *SMOKE_CHECKS,
@@ -953,6 +956,8 @@ def dockerfile_contract(root: Path) -> dict[str, bool]:
         "non_root_numeric_user": [line for line in runtime if line.startswith("USER ")]
         == [f"USER {CONTAINER_USER}"],
         "exec_form_command": runtime[-1:] == ['CMD ["python", "main.py"]'],
+        "init_entrypoint": [line for line in runtime if line.startswith("ENTRYPOINT ")]
+        == ['ENTRYPOINT ["/usr/bin/tini", "--"]'],
         "locked_dependency_installs": "uv sync --locked --no-dev" in text
         and "npm ci --ignore-scripts --omit=dev" in text,
         "no_whole_context_copy": not any(re.match(r"COPY\s+\.\s", line) for line in instructions),
@@ -1091,7 +1096,7 @@ def image_checks(
         identity["user"] == CONTAINER_USER
         and identity["exposed_ports"] == ["8080/tcp"]
         and identity["command"] == ["python", "main.py"]
-        and not identity["entrypoint"]
+        and identity["entrypoint"] == ["/usr/bin/tini", "--"]
         and settings.get("HOST") == "0.0.0.0"
         and settings.get("A1_LOG_DESTINATION") == "stdout"
         and probe.get("uid") == CONTAINER_UID
@@ -1231,9 +1236,11 @@ def stop_container(name: str, environment: Mapping[str, str]) -> dict[str, objec
 
 
 def graceful(stop: Mapping[str, object]) -> bool:
+    """Uvicorn re-raises SIGTERM after a clean shutdown, so 143 with the message is graceful;
+    137 means the grace period expired and SIGKILL followed."""
     seconds = stop["shutdown_seconds"]
     return (
-        stop["exit_code"] == 0
+        stop["exit_code"] in (0, 143)
         and stop["oom_killed"] is False
         and stop["shutdown_message"] is True
         and isinstance(seconds, float)
@@ -1327,6 +1334,31 @@ def remote_outage(image: str, environment: Mapping[str, str]) -> dict[str, objec
     )
 
 
+def early_sigterm(image: str, environment: Mapping[str, str]) -> dict[str, object]:
+    """A SIGTERM during import must end the container promptly, never by SIGKILL."""
+    name = started_container(
+        image,
+        environment,
+        ["A1_MCP_MODE=local", f"OPENAI_API_KEY={SYNTHETIC_OPENAI_KEY}"],
+        network="none",
+    )
+    try:
+        time.sleep(0.3)
+        started = time.monotonic()
+        docker(["stop", "--time", "20", name], environment, timeout=60)
+        elapsed = time.monotonic() - started
+        state = container_state(name, environment)
+    finally:
+        docker(["rm", "-f", name], environment, check=False)
+    passed = state.get("ExitCode") in (0, 143) and state.get("OOMKilled") is False and elapsed < 10
+    return result(
+        "early_sigterm_terminates",
+        passed,
+        exit_code=state.get("ExitCode"),
+        stop_seconds=round(elapsed, 1),
+    )
+
+
 def online_settings() -> list[str]:
     """Evaluation caps as in the native run; credentials by name only, never values."""
     return [
@@ -1348,6 +1380,8 @@ def parse_processes(text: str) -> dict[str, object]:
     return {
         "process_count": len(rows),
         "all_non_root": bool(rows) and all(row[0] == str(CONTAINER_UID) for row in rows),
+        "init_process": sum(command == "/usr/bin/tini -- python main.py" for command in commands)
+        == 1,
         "python_service": sum(command == "python main.py" for command in commands) == 1,
         "filesystem_server": sum(
             "server-filesystem/dist/index.js" in command for command in commands
@@ -1439,7 +1473,7 @@ def run_container_online(
             checks.append(
                 result(
                     "container_processes_non_root",
-                    processes["process_count"] == 3
+                    processes["process_count"] == 4
                     and all(
                         value is True for key, value in processes.items() if key != "process_count"
                     ),
@@ -1534,6 +1568,7 @@ def run_container_mode(
             )
             checks.append(offline_startup(image, docker_env))
             checks.append(remote_outage(image, docker_env))
+            checks.append(early_sigterm(image, docker_env))
             if mode == "container-smoke":
                 report["cleanup_verified"] = True
             else:

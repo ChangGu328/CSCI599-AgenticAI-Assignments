@@ -574,6 +574,13 @@ class M5CContainerTests(unittest.TestCase):
             ),
             ("no_credential_settings", "Dockerfile", "HOST=0.0.0.0", "OPENAI_API_KEY=x"),
             ("exec_form_command", "Dockerfile", 'CMD ["python", "main.py"]', "CMD python main.py"),
+            ("init_entrypoint", "Dockerfile", 'ENTRYPOINT ["/usr/bin/tini", "--"]\n', ""),
+            (
+                "no_package_manager_in_runtime",
+                "Dockerfile",
+                "COPY app ./app",
+                "RUN apt-get install x",
+            ),
             ("dockerignore_guards", ".dockerignore", "**/.env\n", "\n"),
             ("locked_dependency_installs", "Dockerfile", "uv sync --locked --no-dev", "uv sync"),
         )
@@ -659,13 +666,14 @@ class M5CContainerTests(unittest.TestCase):
     def test_process_listing_requires_non_root_service_and_both_servers(self) -> None:
         listing = (
             "UID ARGS\n"
+            "10001 /usr/bin/tini -- python main.py\n"
             "10001 python main.py\n"
             "10001 /usr/local/bin/node /app/node_modules/@modelcontextprotocol/"
             "server-filesystem/dist/index.js /tmp/a1-mcp-runtime-x/notes\n"
             "10001 /usr/local/bin/node /app/node_modules/open-meteo-mcp-server/dist/index.js\n"
         )
         parsed = verify_m5.parse_processes(listing)
-        self.assertEqual(parsed["process_count"], 3)
+        self.assertEqual(parsed["process_count"], 4)
         self.assertTrue(
             all(value is True for key, value in parsed.items() if key != "process_count")
         )
@@ -684,6 +692,7 @@ class M5CContainerTests(unittest.TestCase):
             "shutdown_seconds": 0.5,
         }
         self.assertTrue(verify_m5.graceful(good))
+        self.assertTrue(verify_m5.graceful({**good, "exit_code": 143}))
         for change in (
             {"exit_code": 137},
             {"oom_killed": True},
@@ -738,6 +747,7 @@ class M5CContainerTests(unittest.TestCase):
             patch.object(verify_m5, "secret_scan", return_value=passed),
             patch.object(verify_m5, "offline_startup", return_value=passed),
             patch.object(verify_m5, "remote_outage", return_value=passed),
+            patch.object(verify_m5, "early_sigterm", return_value=passed),
             patch.object(verify_m5, "run_container_online") as online,
         ):
             report = verify_m5.run_container_mode(self.root, {}, "container", "csci599-a1:test")
