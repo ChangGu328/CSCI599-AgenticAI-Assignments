@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/branch-cleanup-20261002.json",
+      "sha256": "9f35c15563a8f4d5cb5595706ca67a0cc10c548875087df95806bf8601f4e3a1"
+    }
+  ],
+  "git_commit": "890d8bf525ba1dfd7d1243a55c6f08e5116f21c1",
+  "id": "01790928649601906000-6948c4674e58",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Deleted 14 remote and 16 local branches whose tips are contained in origin/main; kept main, the PR 15 branch, and the unmerged final audit branch. Tips recorded for restoration.",
+  "timestamp_utc": "2026-10-02T08:10:49.601916+00:00"
+}

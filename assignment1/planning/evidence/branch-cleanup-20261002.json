@@ -1,0 +1,150 @@
+{
+  "deleted_local_branches": [
+    {
+      "branch": "a1/m1-compatibility",
+      "tip": "404a55d09073f622678f5412422f1c458398e52b"
+    },
+    {
+      "branch": "a1/m2-local-http-memory",
+      "tip": "d00de138efdddd53adcb3ce2bcd7f78dccb8a5c6"
+    },
+    {
+      "branch": "a1/m3-mcp-integrations",
+      "tip": "eb91cf127da03565fc84af73f9f65e5560deedf7"
+    },
+    {
+      "branch": "a1/m3-open-meteo-replacement",
+      "tip": "a234d63663a92e912a1d80b00795af1b72eba87d"
+    },
+    {
+      "branch": "a1/m4-agent-behavior",
+      "tip": "d7bb9a074e69d868392700efcfa5457e9c8dceb6"
+    },
+    {
+      "branch": "a1/m5-failure-safety",
+      "tip": "517772e66e22e4e38530fafbc5a3ffd2f1a01e9e"
+    },
+    {
+      "branch": "audit/a1-pre-m5c",
+      "tip": "e7a3607792189a989e6b66c781bc0ba03702c20c"
+    },
+    {
+      "branch": "docs/a1-branch-only-workflow",
+      "tip": "07b1d6ebf819ce27d68378ffeed34e973896db8d"
+    },
+    {
+      "branch": "docs/a1-container-after-local",
+      "tip": "9d1f23afe46d4de67217ae563ea03237137d01f0"
+    },
+    {
+      "branch": "docs/a1-final-cloud-stage",
+      "tip": "e072fd0c1215d7bb875669cc2bd812392141d179"
+    },
+    {
+      "branch": "fix/a1-audit-medium-low",
+      "tip": "13f9d99a4f1880985905f846342232826240115e"
+    },
+    {
+      "branch": "fix/a1-heldout-unbounded-budgets",
+      "tip": "fbb71ee00707ca288a68d6061b9fa38f39223da1"
+    },
+    {
+      "branch": "fix/a1-output-budget",
+      "tip": "e2ad39cb58b56a00a2076f25487bb91e285161a1"
+    },
+    {
+      "branch": "fix/a1-pre-m5c-findings",
+      "tip": "4bef24508bfb40890225ec5f9c384f4d3cd6d65f"
+    },
+    {
+      "branch": "fix/a1-tavily-search-policy",
+      "tip": "93905a6eb9e5619355db2741f843f1d8f9cbac18"
+    },
+    {
+      "branch": "fix/a1-weather-answer-context",
+      "tip": "a29150c16579c4bbccf248cc1b52a7d8aa0f7ca3"
+    }
+  ],
+  "deleted_remote_branches": [
+    {
+      "branch": "a1/m1-compatibility",
+      "tip": "b4bb8055e94c2e3fd1bd424bf907271bf87d1f68"
+    },
+    {
+      "branch": "a1/m2-local-http-memory",
+      "tip": "d00de138efdddd53adcb3ce2bcd7f78dccb8a5c6"
+    },
+    {
+      "branch": "a1/m3-mcp-integrations",
+      "tip": "eb91cf127da03565fc84af73f9f65e5560deedf7"
+    },
+    {
+      "branch": "a1/m3-open-meteo-replacement",
+      "tip": "a234d63663a92e912a1d80b00795af1b72eba87d"
+    },
+    {
+      "branch": "a1/m4-agent-behavior",
+      "tip": "d7bb9a074e69d868392700efcfa5457e9c8dceb6"
+    },
+    {
+      "branch": "a1/m5-failure-safety",
+      "tip": "517772e66e22e4e38530fafbc5a3ffd2f1a01e9e"
+    },
+    {
+      "branch": "docs/a1-branch-only-workflow",
+      "tip": "07b1d6ebf819ce27d68378ffeed34e973896db8d"
+    },
+    {
+      "branch": "docs/a1-container-after-local",
+      "tip": "9d1f23afe46d4de67217ae563ea03237137d01f0"
+    },
+    {
+      "branch": "docs/a1-final-cloud-stage",
+      "tip": "e072fd0c1215d7bb875669cc2bd812392141d179"
+    },
+    {
+      "branch": "fix/a1-audit-medium-low",
+      "tip": "13f9d99a4f1880985905f846342232826240115e"
+    },
+    {
+      "branch": "fix/a1-heldout-unbounded-budgets",
+      "tip": "fbb71ee00707ca288a68d6061b9fa38f39223da1"
+    },
+    {
+      "branch": "fix/a1-pre-m5c-findings",
+      "tip": "4bef24508bfb40890225ec5f9c384f4d3cd6d65f"
+    },
+    {
+      "branch": "fix/a1-tavily-search-policy",
+      "tip": "93905a6eb9e5619355db2741f843f1d8f9cbac18"
+    },
+    {
+      "branch": "fix/a1-weather-answer-context",
+      "tip": "a29150c16579c4bbccf248cc1b52a7d8aa0f7ca3"
+    }
+  ],
+  "kept": [
+    {
+      "branch": "main",
+      "reason": "protected"
+    },
+    {
+      "branch": "fix/a1-final-audit-docs",
+      "reason": "open PR 15 head (local and remote)"
+    },
+    {
+      "branch": "audit/a1-final-pre-m5c",
+      "reason": "local only; its commit ea0ea1a is not yet in main (it is carried by PR 15)"
+    }
+  ],
+  "kind": "branch_cleanup",
+  "method": "Dry-run classification first; remote deletions with explicit :refs/heads/<branch> refspecs in one push (main excluded and verified absent); local deletions with git branch -d, which refuses unmerged branches.",
+  "open_pull_requests_checked": [
+    "fix/a1-final-audit-docs (PR 15)"
+  ],
+  "owner_authorization": "planning/prompts/2026-10-02T080246Z-fix-f1-f2-pr-and-branch-cleanup.md",
+  "restore": "Every deleted tip is reachable from main, so a branch can be recreated with git branch <name> <tip> and, if needed, pushed with an explicit refspec.",
+  "rule": "Delete only branches whose tip is an ancestor of origin/main 66b172a0ffb8b634a4a750f46effd81cb1e1c993 (checked with git merge-base --is-ancestor). Keep main, the open PR 15 head, and every branch with commits not in main.",
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-02T08:10:49.513267+00:00"
+}

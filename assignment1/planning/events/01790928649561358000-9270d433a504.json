@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pr15-checkpoint-20261002.json",
+      "sha256": "184c33caf74aca91c149db5da9b0b7a38b0e4670a6171c3fa947a8ee4367d9ae"
+    }
+  ],
+  "git_commit": "890d8bf525ba1dfd7d1243a55c6f08e5116f21c1",
+  "id": "01790928649561358000-9270d433a504",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Opened PR 15 for fix/a1-final-audit-docs at 890d8bf; no merge was requested.",
+  "timestamp_utc": "2026-10-02T08:10:49.561379+00:00"
+}
