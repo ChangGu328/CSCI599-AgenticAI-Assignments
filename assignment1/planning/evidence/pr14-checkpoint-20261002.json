@@ -1,0 +1,14 @@
+{
+  "base": "main at f37669551bfdf8ae944381291436fbe4e6dd70f8",
+  "first_pushed_head": "88efe23",
+  "head_branch": "fix/a1-pre-m5c-findings",
+  "includes": "The local audit record commit e7a3607 (audit/a1-pre-m5c), which defines findings P1-P8; the audit branch itself is not pushed.",
+  "kind": "pull_request_checkpoint",
+  "merge_rule": "This record creates a new head. Merge through GitHub only after local checks pass and CI succeeds for that exact head; never push to main. The merge outcome is preserved by the pull request and CI.",
+  "owner_authorization": "planning/prompts/2026-10-02T032016Z-push-pr-and-merge-pre-m5c-repairs.md",
+  "pull_request": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/14",
+  "scanner_review": "planning/evidence/pre-m5c-scanner-review-20261002.json",
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-02T03:21:31.729753+00:00",
+  "verification": "planning/evidence/pre-m5c-verification-20261002.json"
+}

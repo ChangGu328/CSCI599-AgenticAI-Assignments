@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pr14-checkpoint-20261002.json",
+      "sha256": "ed0e15be3827bacec3fb2e443ac145f48185d92de6cf00e20a0b5a964fde88d9"
+    }
+  ],
+  "git_commit": "88efe235233f846546b0d03d1f9a1a7efdfe5a40",
+  "id": "01790911291774977000-8a322aa23487",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Opened PR 14 for fix/a1-pre-m5c-findings at 88efe23; merge only after exact-head CI passes.",
+  "timestamp_utc": "2026-10-02T03:21:31.775000+00:00"
+}
