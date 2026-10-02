@@ -1375,8 +1375,9 @@ def online_settings() -> list[str]:
 
 
 def parse_processes(text: str) -> dict[str, object]:
-    rows = [line.split(None, 1) for line in text.splitlines()[1:] if line.strip()]
-    commands = [row[1] if len(row) == 2 else "" for row in rows]
+    # docker top requires a PID column: "UID PID ARGS".
+    rows = [line.split(None, 2) for line in text.splitlines()[1:] if line.strip()]
+    commands = [row[2] if len(row) == 3 else "" for row in rows]
     return {
         "process_count": len(rows),
         "all_non_root": bool(rows) and all(row[0] == str(CONTAINER_UID) for row in rows),
@@ -1468,7 +1469,7 @@ def run_container_online(
                     raise ValueError("A container acceptance chat failed.")
             report["memory_after_chats"] = memory_usage(name, environment)
             processes = parse_processes(
-                docker(["top", name, "-eo", "uid,args"], environment).stdout.decode("ascii")
+                docker(["top", name, "-eo", "uid,pid,args"], environment).stdout.decode("ascii")
             )
             checks.append(
                 result(

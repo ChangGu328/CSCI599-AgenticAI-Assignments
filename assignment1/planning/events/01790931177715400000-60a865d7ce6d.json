@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5c-container-online-arm64-followup-20261002.json",
+      "sha256": "7fd1c9c754ea225aa4905b91681a687812d6cc1053009394fd5df41eee43c255"
+    }
+  ],
+  "git_commit": "c0d5330dd75b443dcd3179f4c95d41b295b80809",
+  "id": "01790931177715400000-60a865d7ce6d",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Second full container run failed before any paid request: readiness treated the forwarder's early dropped connection as fatal, and SIGTERM during startup was ignored by python as PID 1 (exit 137). Report preserved; fixed in c0d5330.",
+  "timestamp_utc": "2026-10-02T08:52:57.715412+00:00"
+}

@@ -665,12 +665,12 @@ class M5CContainerTests(unittest.TestCase):
 
     def test_process_listing_requires_non_root_service_and_both_servers(self) -> None:
         listing = (
-            "UID ARGS\n"
-            "10001 /usr/bin/tini -- python main.py\n"
-            "10001 python main.py\n"
-            "10001 /usr/local/bin/node /app/node_modules/@modelcontextprotocol/"
+            "UID PID ARGS\n"
+            "10001 1 /usr/bin/tini -- python main.py\n"
+            "10001 7 python main.py\n"
+            "10001 9 /usr/local/bin/node /app/node_modules/@modelcontextprotocol/"
             "server-filesystem/dist/index.js /tmp/a1-mcp-runtime-x/notes\n"
-            "10001 /usr/local/bin/node /app/node_modules/open-meteo-mcp-server/dist/index.js\n"
+            "10001 20 /usr/local/bin/node /app/node_modules/open-meteo-mcp-server/dist/index.js\n"
         )
         parsed = verify_m5.parse_processes(listing)
         self.assertEqual(parsed["process_count"], 4)
@@ -678,10 +678,12 @@ class M5CContainerTests(unittest.TestCase):
             all(value is True for key, value in parsed.items() if key != "process_count")
         )
         self.assertFalse(
-            verify_m5.parse_processes(listing.replace("10001 python", "0 python"))["all_non_root"]
+            verify_m5.parse_processes(listing.replace("10001 7 python", "0 7 python"))[
+                "all_non_root"
+            ]
         )
         self.assertFalse(
-            verify_m5.parse_processes("UID ARGS\n10001 python main.py\n")["weather_server"]
+            verify_m5.parse_processes("UID PID ARGS\n10001 7 python main.py\n")["weather_server"]
         )
 
     def test_graceful_shutdown_needs_exit_zero_message_and_grace_period(self) -> None:
