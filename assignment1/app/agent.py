@@ -232,7 +232,7 @@ def _earlier_tool_transcript(messages: list[BaseMessage]) -> list[RemoveMessage]
 
 
 class ConversationAgent:
-    """One process-lifetime graph with finite, non-evicting native session memory.
+    """One process-lifetime graph with finite native session memory and idle expiry.
 
     Call from one asyncio event loop. Output, tool-call, and model-call budgets are
     optional (ADR 0020); without them the request deadline bounds each turn. The

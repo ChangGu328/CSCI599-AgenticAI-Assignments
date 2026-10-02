@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/final-audit-docs-decision-20261002.json",
+      "sha256": "2deb6d7467f7a9350ac7397ed33852333b982bb58b5fd87bcf888d1ebdd3def2"
+    }
+  ],
+  "git_commit": "ea0ea1afd60af41aa89dc2fa406bdf08ef2ce89c",
+  "id": "01790928215046781000-6925a315077e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "F1: ConversationAgent docstring now states finite memory with idle expiry; F2: ADR 0018 status note points to the ADR 0023 notice wording.",
+  "timestamp_utc": "2026-10-02T08:03:35.046796+00:00"
+}

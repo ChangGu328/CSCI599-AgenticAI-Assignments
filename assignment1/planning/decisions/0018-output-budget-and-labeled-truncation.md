@@ -2,7 +2,10 @@
 
 - Status: accepted implementation choice within the owner-authorized H1 repair. The
   2048-token production default is superseded by [ADR 0020](0020-remove-output-and-call-budgets.md);
-  labeled truncation remains in effect.
+  labeled truncation remains in effect. Since [ADR 0023](0023-pre-m5c-runtime-hardening.md),
+  the decision 3 notice says the answer reached the output or time limit for the
+  request, because production has no configured output limit and the soft turn
+  deadline can also shorten an answer (ADR 0022).
 - Owner prompt: [cross-audit repair, starting with H1](../prompts/2026-09-30T172930Z-cross-audit-and-output-budget-repair.md).
 - Audit evidence: [cross-audit finding H1](../evidence/cross-audit-20260930.json).
 - Decision snapshots: [original decision](../evidence/output-budget-decision-20260930.json)

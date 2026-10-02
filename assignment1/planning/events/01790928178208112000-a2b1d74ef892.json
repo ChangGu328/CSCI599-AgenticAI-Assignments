@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-02T080246Z-fix-f1-f2-pr-and-branch-cleanup.md",
+      "sha256": "2021186a7e75188c078b15aa222808db5277b1f2a183e76edac6c036472a7fc5"
+    }
+  ],
+  "git_commit": "ea0ea1afd60af41aa89dc2fa406bdf08ef2ce89c",
+  "id": "01790928178208112000-a2b1d74ef892",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instructed fixing F1 and F2, pushing and opening a PR (no merge requested), then deleting already merged local and remote branches (English translation).",
+  "timestamp_utc": "2026-10-02T08:02:58.208132+00:00"
+}
