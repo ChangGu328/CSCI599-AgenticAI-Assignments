@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "kind": "final_pre_m5c_audit",
+  "auditor": "Claude Code with Claude Opus 5.5 (claude-opus-5-5)",
+  "audit_scope": "Final audit of merged main against the course handout (sections 2-7) and the assignment process records before M5C, including confirmation that pre-M5C findings P1-P8 are resolved. No application, test, documentation, or configuration file was changed.",
+  "audited_revision": "66b172a0ffb8b634a4a750f46effd81cb1e1c993",
+  "previous_work_unit_outcome": "PR #14 (fix/a1-pre-m5c-findings, including the local audit record commit e7a3607) merged at 66b172a0ffb8b634a4a750f46effd81cb1e1c993 on 2026-10-02T03:25:51Z after push and pull-request CI passed on head 4bef245; local main was fast-forwarded and equals origin/main.",
+  "audit_window_utc": {
+    "started": "2026-10-02T03:31:35Z",
+    "report_written": "2026-10-02T03:35:00.787397+00:00"
+  },
+  "prompt_record": "planning/prompts/2026-10-02T033427Z-final-pre-m5c-audit.md",
+  "offline_results": {
+    "pytest": "546 passed, 166 subtests, with the pinned Node v24.21.0",
+    "ruff_check": "passed",
+    "ruff_format": "113 files already formatted",
+    "mypy_strict": "no issues in 20 source files",
+    "foundation_and_ignore_policy_tests": "passed",
+    "workflow_check": "passed",
+    "markdown_links": "71 tracked Markdown files, 0 broken local links",
+    "non_ascii_tracked_files": 0,
+    "pip_audit": "no known vulnerabilities",
+    "npm_audit_omit_dev": "0 vulnerabilities",
+    "tracked_env_files": ".env.example only",
+    "repository_visibility": "PRIVATE",
+    "open_pull_requests": 0
+  },
+  "live_smoke": {
+    "report": {
+      "path": "planning/evidence/final-audit-smoke-online-20261002.json",
+      "sha256": "d7fccb6489cfc1f2344a5d00d6436991fe88fce14d927f159a9c0cb1bc3de139"
+    },
+    "summary": "main.py started through `set -a; . ./.env; set +a` with the owner's .env, whose timeout and output-budget lines are empty; health ok with all three integrations; seven chats returned HTTP 200: a correct no-tool answer, same-session recall, a cited Filesystem read, an unknown place geocoded as an empty result with no forecast, Kyoto geocode then forecast, and a Tavily search citing docs.python.org. 12 model calls, 11,543 input and 360 output tokens."
+  },
+  "p1_p8_confirmation": {
+    "P1": "Resolved: the handout sourcing flow started the service with the owner's empty .env lines (live smoke); offline tests cover the exported .env.example.",
+    "P2": "Resolved: one checkpoint per session after each turn (tests); measured retention 0.5 MB instead of 8.9 MB for 32 long turns.",
+    "P3": "Resolved: invalid-Tavily live start reported HTTP 200 degraded with a controlled search outcome; 503 is reserved for stdio failures.",
+    "P4": "Resolved: idle sessions expire with their thread; active sessions are kept (tests).",
+    "P5": "Resolved: the live unknown-place lookup succeeded with an empty result and no forecast call.",
+    "P6": "Resolved: the notice names the output or time limit (live budget verifier).",
+    "P7": "Resolved: any unusable correction keeps the labeled draft (tests).",
+    "P8": "Resolved, except the residual docstring noted in F1."
+  },
+  "rubric_status": [
+    {
+      "criterion": "MCP integration correctness (25%)",
+      "status": "met locally"
+    },
+    {
+      "criterion": "Agent reasoning and tool selection (25%)",
+      "status": "met locally"
+    },
+    {
+      "criterion": "Memory implementation (20%)",
+      "status": "met locally; live recurrence is M6"
+    },
+    {
+      "criterion": "Code quality and documentation (20%)",
+      "status": "partial: README final (H4), PROCESS_LOG narrative and reflection (H3), deployment diagram, currency cost estimate, and live URL remain M6/M7 and owner items"
+    },
+    {
+      "criterion": "Additional MCP servers (10%)",
+      "status": "met locally"
+    },
+    {
+      "criterion": "Cloud Run deployment (required)",
+      "status": "not started; M5C may begin because M5 is complete"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "The ConversationAgent docstring still describes 'non-evicting' session memory, contradicting ADR 0023 idle expiry.",
+      "locations": [
+        "app/agent.py"
+      ],
+      "note": "Any edit to app/*.py changes the frozen runtime hash and requires the ADR 0013 cycle, so bundle it with the next runtime change."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "ADR 0018, which introduced the truncation notice, has no status note pointing to the ADR 0023 wording change; ADR 0022's note covers it.",
+      "locations": [
+        "planning/decisions/0018-output-budget-and-labeled-truncation.md"
+      ]
+    },
+    {
+      "id": "F3",
+      "severity": "info",
+      "summary": "The M4 evaluator allows one search per case, stricter than production; a first-search miss failed one held-out case. M5C must repeat behavior checks against the image, so decide in advance how such a miss is handled.",
+      "locations": [
+        "scripts/verify_m4.py"
+      ]
+    },
+    {
+      "id": "F4",
+      "severity": "info",
+      "summary": "A local stdio server that fails discovery still stops startup by design (ADR 0021/0023); only Tavily is non-fatal.",
+      "locations": [
+        "app/mcp_gateway.py"
+      ]
+    },
+    {
+      "id": "F5",
+      "severity": "info",
+      "summary": "Earlier P9 observations remain: health-probe telemetry records, psutil as a runtime dependency used only by verifiers, the langchain.mcp beta warning, and the server manifest in Python code.",
+      "locations": [
+        "app/api.py",
+        "pyproject.toml",
+        "app/mcp_gateway.py"
+      ]
+    },
+    {
+      "id": "F6",
+      "severity": "info",
+      "summary": "Merged feature branches remain locally and on origin; cleanup is optional and needs owner approval.",
+      "locations": [
+        "Git branches"
+      ]
+    }
+  ],
+  "m5c_m6_notes": [
+    "Do not copy the handout Dockerfile's /root/.local hand-off into a non-root image.",
+    "Install Node exactly v24.21.0 from an official image stage or checksum-verified release; run npm ci at build time.",
+    "An env file carrying HOST=127.0.0.1 binds loopback in a container; Cloud Run reserves PORT.",
+    "Decide credential delivery (--set-env-vars per the handout, or Secret Manager) and make Diagram 3 match.",
+    "Cloud Run: at least 1 GiB memory, a /health liveness probe, request timeout at least 180 seconds, max instances 1."
+  ],
+  "process_record_review": {
+    "ledger": "workflow check passed; milestones M0-M5 complete and M5C-M7 pending; M5C depends only on M5.",
+    "records": "24 prompt records and ADRs 0001-0023 before this audit; every recent work unit has prompt, decision, verification, and PR checkpoint records.",
+    "branch_policy": "PRs #12-#14 merged through GitHub after exact-head CI; main equals origin/main; nothing was pushed to main directly."
+  },
+  "limitations": [
+    "The live smoke used seven agent-authored chats; it is not a benchmark or a grader simulation.",
+    "No container image or Cloud Run service was built or tested.",
+    "Results describe the audited revision only."
+  ]
+}

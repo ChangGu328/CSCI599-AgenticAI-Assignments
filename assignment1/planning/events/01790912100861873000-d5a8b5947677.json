@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/final-pre-m5c-audit-20261002.json",
+      "sha256": "e329465654ae0bce22c46129a09d3eae1cef507965854fdf056a8b857292509c"
+    }
+  ],
+  "git_commit": "66b172a0ffb8b634a4a750f46effd81cb1e1c993",
+  "id": "01790912100861873000-d5a8b5947677",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Final pre-M5C audit of main 66b172a: offline checks and a live sourced-.env smoke pass; P1-P8 confirmed resolved; findings F1-F6 are low or informational; PR 14 merge outcome linked.",
+  "timestamp_utc": "2026-10-02T03:35:00.861883+00:00"
+}
