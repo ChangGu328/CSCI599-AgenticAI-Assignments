@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-05T075309Z-start-m6.md",
+      "sha256": "20def004eaec58d50ffa89b20ab3e36a8be06ef94aa4f34bcd586b044e3f8e45"
+    }
+  ],
+  "git_commit": "bd1fa84d5928854d440adb34ee9e7fd72abc03f9",
+  "id": "01791186805526416000-8ede9a6211ca",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner authorized M6 in project csci599-assignment1-510707 under the owner's personal Google account, with credentials passed by the handout's --set-env-vars method (English translation).",
+  "timestamp_utc": "2026-10-05T07:53:25.526434+00:00"
+}

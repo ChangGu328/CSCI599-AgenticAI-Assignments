@@ -1,0 +1,41 @@
+{
+  "adr": "planning/decisions/0025-m6-cloud-run-deployment.md",
+  "agent_choices": {
+    "acceptance": "verify_m5 --live URL with the native case plan, Cloud Logging correlation, and a short unfamiliar-question set.",
+    "identity": "Dedicated runtime service account csci599-a1-runtime with no project roles; Cloud Build roles only as a failed build demonstrates, each recorded.",
+    "registry": "Artifact Registry Docker repository csci599 in us-west1; tag by Git commit or UTC timestamp; deploy by digest.",
+    "script": "Idempotent deploy.sh: enable APIs, create repository and runtime account if missing, build, deploy by digest, print URL; no literal credentials.",
+    "service": "csci599-a1, us-west1, --allow-unauthenticated, --memory 1Gi, --cpu 1, --min-instances 0, --max-instances 1, --concurrency 8, --timeout 300, --cpu-boost, --execution-environment gen2, liveness httpGet /health every 30 s with failureThreshold 3, default TCP startup probe."
+  },
+  "branch": "a1/m6-gcp-deployment",
+  "owner_decisions": [
+    "Enter M6 in project csci599-assignment1-510707 under the owner's personal Google account (address withheld).",
+    "Pass credentials with the handout's --set-env-vars method from the sourced .env; no Secret Manager."
+  ],
+  "preflight_observed": {
+    "apis_initially_enabled": [
+      "logging.googleapis.com",
+      "storage.googleapis.com"
+    ],
+    "apis_to_enable": [
+      "run.googleapis.com",
+      "cloudbuild.googleapis.com",
+      "artifactregistry.googleapis.com"
+    ],
+    "billing_account_display_name": "Billing Account for Education",
+    "billing_enabled": true,
+    "organization_parent": null,
+    "owner_role": true,
+    "project_lifecycle": "ACTIVE"
+  },
+  "prompt": "planning/prompts/2026-10-05T075309Z-start-m6.md",
+  "rejected": [
+    "Secret Manager (owner)",
+    "handout gcr.io path",
+    "512 MiB",
+    "default compute service account at runtime"
+  ],
+  "schema_version": 1,
+  "status": "accepted",
+  "timestamp_utc": "2026-10-05T07:54:38.035456+00:00"
+}
