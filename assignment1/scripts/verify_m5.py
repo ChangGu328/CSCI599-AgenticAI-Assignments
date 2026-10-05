@@ -382,19 +382,35 @@ def chat(client: httpx.Client, state: ProbeState, case: Case) -> dict[str, objec
     )
 
 
+def collapsed(names: object) -> list[object] | None:
+    """Merge consecutive repeats of the same tool; production may repeat a call."""
+    if not isinstance(names, list):
+        return None
+    return [name for index, name in enumerate(names) if index == 0 or names[index - 1] != name]
+
+
 def valid_case_usage(
     record: Mapping[str, Any],
     name: str,
     limits: tuple[int, int | None] = (MAX_MODEL_CALLS, MAX_OUTPUT_TOKENS),
+    *,
+    exact_route: bool = True,
 ) -> bool:
-    """Exact tool path and usage within the run's caps; production sets no output cap."""
+    """Tool route and usage within the run's caps; production sets no output cap.
+
+    Evaluation runs require the exact route. The live service has no tool budget, so
+    there consecutive repeats of the expected tools are accepted (ADR 0025 revision).
+    """
     expected = CASE_ROUTES[name]
     model_limit, output_limit = limits
+    names = record.get("tool_names")
+    route = names == list(expected) if exact_route else collapsed(names) == list(expected)
     return (
         record.get("status_code") == 200
-        and record.get("tool_names") == list(expected)
+        and route
         and type(record.get("tool_calls")) is int
-        and record["tool_calls"] == len(expected)
+        and isinstance(names, list)
+        and record["tool_calls"] == len(names)
         and type(record.get("model_calls")) is int
         and 1 + len(expected) <= record["model_calls"] <= model_limit
         and record.get("all_tools_succeeded") is True
@@ -437,6 +453,8 @@ def runtime_evidence(
     cases: list[Case],
     lines: list[str] | None = None,
     limits: tuple[int, int | None] = (MAX_MODEL_CALLS, MAX_OUTPUT_TOKENS),
+    *,
+    exact_route: bool = True,
 ) -> dict[str, Any]:
     """Correlate completion metadata with each HTTP result without retaining raw records.
 
@@ -505,7 +523,7 @@ def runtime_evidence(
         if identifier not in records:
             continue
         record = records[identifier]
-        passed = valid_case_usage(record, case.name, limits)
+        passed = valid_case_usage(record, case.name, limits, exact_route=exact_route)
         correlated.append(
             {
                 "name": case.name,
@@ -1875,7 +1893,7 @@ def run_live(root: Path, environment: Mapping[str, str], url: str | None) -> dic
                 )
         expected = {*state.request_ids, *(str(row["request_id"]) for row in rows)}
         lines = cloud_log_lines(project, state.instance_id, since, cloud, expected)
-        evidence = runtime_evidence(root, state, cases, lines, LIVE_LIMITS)
+        evidence = runtime_evidence(root, state, cases, lines, LIVE_LIMITS, exact_route=False)
         unfamiliar_evidence(lines, state.instance_id, rows)
         for row in rows:
             details = {

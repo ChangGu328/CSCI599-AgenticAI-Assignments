@@ -862,6 +862,57 @@ class M6LiveTests(unittest.TestCase):
             verify_m5.valid_case_usage(wrong_path, "official_search", verify_m5.LIVE_LIMITS)
         )
 
+    def test_live_route_accepts_only_consecutive_repeats_of_the_expected_tools(self) -> None:
+        base = {
+            "status_code": 200,
+            "model_calls": 4,
+            "all_tools_succeeded": True,
+            "input_tokens": 100,
+            "output_tokens": 50,
+        }
+
+        def usage(names):
+            return {**base, "tool_names": names, "tool_calls": len(names)}
+
+        search = usage(["tavily_search", "tavily_search"])
+        self.assertFalse(
+            verify_m5.valid_case_usage(search, "official_search", verify_m5.LIVE_LIMITS)
+        )
+        self.assertTrue(
+            verify_m5.valid_case_usage(
+                search, "official_search", verify_m5.LIVE_LIMITS, exact_route=False
+            )
+        )
+        for name, names in (
+            ("official_search", ["tavily_search", "filesystem_read_text_file"]),
+            ("weather_chain", ["weather_get_forecast", "weather_geocode_location"]),
+            (
+                "weather_chain",
+                ["weather_geocode_location", "weather_get_forecast", "weather_geocode_location"],
+            ),
+            ("no_tool_arithmetic", ["tavily_search"]),
+        ):
+            with self.subTest(names=names):
+                self.assertFalse(
+                    verify_m5.valid_case_usage(
+                        usage(names), name, verify_m5.LIVE_LIMITS, exact_route=False
+                    )
+                )
+        repeated_geocode = usage(
+            ["weather_geocode_location", "weather_geocode_location", "weather_get_forecast"]
+        )
+        self.assertTrue(
+            verify_m5.valid_case_usage(
+                repeated_geocode, "weather_chain", verify_m5.LIVE_LIMITS, exact_route=False
+            )
+        )
+        failed = {**search, "all_tools_succeeded": False}
+        self.assertFalse(
+            verify_m5.valid_case_usage(
+                failed, "official_search", verify_m5.LIVE_LIMITS, exact_route=False
+            )
+        )
+
     def test_live_mode_requires_its_own_output_pattern(self) -> None:
         output = io.StringIO()
         with redirect_stdout(output), redirect_stderr(output):
