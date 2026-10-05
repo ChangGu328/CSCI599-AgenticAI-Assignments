@@ -1,0 +1,135 @@
+{
+ "acceptance": [
+  {
+   "criterion": "Create/select GCP project and verify billing/credits, APIs, permissions, region, and public-access prerequisites",
+   "evidence": [
+    {
+     "path": "planning/evidence/m6-preflight-new-project-20261005.json",
+     "sha256": "44d1ef49de26fdcf6f36407e4d0321e0c49c53e65a8e498d9b39d1e027845d96"
+    },
+    {
+     "path": "planning/evidence/m6-region-decision-20261005.json",
+     "sha256": "44bf3802e0c41e36c8be423c07e2802ecad4e5b24861cad53d035f7108eedc22"
+    }
+   ],
+   "limitation": "The education credit balance must be confirmed by the owner in the Billing console.",
+   "status": "met"
+  },
+  {
+   "basis": "Revision csci599-a1-00001-lb6 in us-west2 runs the image by digest; deployed with deploy.sh after one transient PERMISSION_DENIED build submission and a stopped us-west1 redeploy.",
+   "criterion": "First Cloud Run deployment and pinned release image/revision",
+   "evidence": [
+    {
+     "path": "planning/evidence/m6-live-acceptance-los-angeles-followup-20261005.json",
+     "sha256": "66567855eb958aac0764cbb96028380a7a3f2d55a101715558122ffffd7906c7"
+    }
+   ],
+   "status": "met"
+  },
+  {
+   "basis": "All 22 HTTP requests (one readiness check, seven invalid, ten planned, four unfamiliar) were sent without credentials.",
+   "criterion": "Unauthenticated endpoint validation",
+   "evidence": [
+    {
+     "path": "planning/evidence/m6-live-acceptance-los-angeles-followup-20261005.json",
+     "sha256": "66567855eb958aac0764cbb96028380a7a3f2d55a101715558122ffffd7906c7"
+    }
+   ],
+   "status": "met"
+  },
+  {
+   "basis": "The follow-up passed 24/24 with Cloud Logging correlation; the first Los Angeles run (23/24, two successful searches under the then-exact route rule) is preserved. README discloses GCP resource use for both projects and model usage.",
+   "criterion": "Cloud memory/tool/behavior/error tests and cost disclosure",
+   "evidence": [
+    {
+     "path": "planning/evidence/m6-live-acceptance-los-angeles-20261005.json",
+     "sha256": "62922dec9bd4de9957412a4b979a91b539e5379c456bb076f0ff6608ee94aa97"
+    },
+    {
+     "path": "planning/evidence/m6-live-acceptance-los-angeles-followup-20261005.json",
+     "sha256": "66567855eb958aac0764cbb96028380a7a3f2d55a101715558122ffffd7906c7"
+    }
+   ],
+   "limitation": "Fault injection stays native and container evidence; billed amounts await the owner's billing report.",
+   "status": "met"
+  }
+ ],
+ "acting_agent": "Claude Code with Claude Opus 5.5 (claude-opus-5-5)",
+ "branch": "a1/m6-gcp-deployment",
+ "decision": "planning/decisions/0025-m6-cloud-run-deployment.md",
+ "decision_snapshots": [
+  {
+   "path": "planning/evidence/m6-deployment-decision-20261005.json",
+   "sha256": "f039d2ba6432fd02f6bbf6964e6f87304450f417715c63f063e1f4bea8cc1291"
+  },
+  {
+   "path": "planning/evidence/m6-region-decision-20261005.json",
+   "sha256": "44bf3802e0c41e36c8be423c07e2802ecad4e5b24861cad53d035f7108eedc22"
+  },
+  {
+   "path": "planning/evidence/m6-live-route-rule-20261005.json",
+   "sha256": "e90d48a44fb0d5e681b529b6cdad7a4c059b9512c83a074a320e37d6280f43ae"
+  }
+ ],
+ "kind": "milestone_completion",
+ "milestone": "M6",
+ "ongoing_obligations": [
+  "Keep the us-west2 service deployed and the keys valid until grades are posted."
+ ],
+ "pending_owner_decisions": [
+  "Whether to delete the us-west1 service csci599-a1 (revision csci599-a1-00001-vdd, https://csci599-a1-ir4mkrsy5a-uw.a.run.app) and the us-west1 csci599 repository in the current project.",
+  "Update GCP_REGION in the private .env from us-west1 to us-west2."
+ ],
+ "prompts": [
+  "planning/prompts/2026-10-05T075309Z-start-m6.md",
+  "planning/prompts/2026-10-05T081105Z-redeploy-new-project.md",
+  "planning/prompts/2026-10-05T081544Z-deploy-to-los-angeles-region.md"
+ ],
+ "reason": "The owner deleted project csci599-assignment1-510707 (DELETE_REQUESTED), so its service no longer runs; the release moved to project csci599-agenticai-510708 in us-west2 (Los Angeles).",
+ "release": {
+  "alternate_url": "https://csci599-a1-654583127899.us-west2.run.app",
+  "cloud_build_id": "08358be1-77b8-412c-89b0-79e5ec295134",
+  "cloud_build_seconds": 107.7,
+  "credential_delivery": "--set-env-vars from the sourced .env (owner decision); values never recorded.",
+  "image": "us-west2-docker.pkg.dev/csci599-agenticai-510708/csci599/csci599-a1@sha256:3c5199d5654a8ae545c16d2716a2158278161f48d30daf15ba191cde75234a63",
+  "image_built_from_commit": "a8b23ca",
+  "project": "csci599-agenticai-510708",
+  "region": "us-west2 (Los Angeles)",
+  "revision": "csci599-a1-00001-lb6",
+  "service": "csci599-a1",
+  "settings": {
+   "concurrency": "8",
+   "cpu": "1",
+   "liveness_path": "/health",
+   "max_instances": "1",
+   "memory": "1Gi",
+   "timeout_seconds": "300"
+  },
+  "url": "https://csci599-a1-ir4mkrsy5a-wl.a.run.app"
+ },
+ "schema_version": 1,
+ "supersedes": [
+  {
+   "path": "planning/evidence/m6-completion-20261005.json",
+   "sha256": "788ceb82f172d29c6d8b2906d732fb067d988e45285388cf960a8357a7fa5cd8"
+  },
+  {
+   "path": "planning/evidence/m6-completion-correction-20261005.json",
+   "sha256": "10629fc12187d49fbc029b56352d4b03393a4c38c461461c6416dc17c2fde51c"
+  }
+ ],
+ "timestamp_utc": "2026-10-05T08:24:46.596453+00:00",
+ "usage": {
+  "gcp_current_project": "Builds 27909cc7 (us-west1, 102.4 s) and 08358be1 (us-west2, 107.7 s); two 143.5 MB images; 772 KB build source; two Cloud Run services.",
+  "input_tokens": 44162,
+  "los_angeles_live_runs": 2,
+  "model_calls": 45,
+  "output_tokens": 1495,
+  "tool_calls": {
+   "filesystem_read_text_file": 4,
+   "tavily_search": 5,
+   "weather_geocode_location": 4,
+   "weather_get_forecast": 4
+  }
+ }
+}

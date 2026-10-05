@@ -730,3 +730,23 @@ in the output.
 A new live mode of the M5 verifier reads request metadata back from Cloud Logging. It
 passed all 24 checks on its first run, including four unfamiliar questions.
 
+### M6 redeployment to Los Angeles
+
+The owner then deleted that project, created `csci599-agenticai-510708`, and asked for
+a redeployment without a push. Partway through, the owner asked for the Los Angeles
+region. gcloud lists `us-west2` as Los Angeles and `us-west1` as Oregon, so the
+handout's pairing of `us-west1` with Los Angeles did not hold.
+
+Three runs preceded the switch:
+- The first deploy into the new project failed with a transient `PERMISSION_DENIED` on
+  the build.
+- A retry to `us-west1` was stopped too late: its build and service had already
+  finished.
+- That `us-west1` service was left in place, because deleting it needs the owner's
+  confirmation.
+
+The `us-west2` deploy succeeded. Its first live run failed one check: the model searched
+twice, and the strict route rule required one search. Production has no tool budget, so
+the live rule now accepts consecutive repeats of an expected tool. The rerun passed 24
+checks. All runs and the rule decision are recorded.
+

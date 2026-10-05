@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-live-acceptance-los-angeles-followup-20261005.json",
+      "sha256": "66567855eb958aac0764cbb96028380a7a3f2d55a101715558122ffffd7906c7"
+    }
+  ],
+  "git_commit": "f8551c6f41c4844f0ace51cdc79dc4204035bdce",
+  "id": "01791188686671795000-de57d359d576",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Los Angeles live acceptance follow-up passed 24/24 unauthenticated at https://csci599-a1-ir4mkrsy5a-wl.a.run.app (revision csci599-a1-00001-lb6, us-west2).",
+  "timestamp_utc": "2026-10-05T08:24:46.671809+00:00"
+}

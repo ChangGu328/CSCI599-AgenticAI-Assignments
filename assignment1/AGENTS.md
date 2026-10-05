@@ -309,7 +309,8 @@ a command argument or summary.
     `degraded` with HTTP 200, because a restart cannot repair it (ADR 0023);
   - rely on the `K_SERVICE` defaults for `0.0.0.0` binding and stdout metadata logs.
 - Deploy only with `deploy.sh` (ADR 0025):
-  - Cloud Build builds the M5C image, which goes to Artifact Registry `us-west1/csci599`;
+  - Cloud Build builds the M5C image, which goes to Artifact Registry `us-west2/csci599`
+    (`us-west2` is Los Angeles; the handout's `us-west1` is Oregon);
   - service `csci599-a1` is deployed by digest with the ADR 0025 settings and runs
     as a runtime account that holds no project roles.
   - Credentials follow the owner's choice of the handout method: values from the

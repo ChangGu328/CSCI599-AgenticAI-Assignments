@@ -4,7 +4,7 @@
 local container acceptance (ADR 0024) and M6 Cloud Run deployment and live acceptance
 (ADR 0025) passed. M7 final submission is pending.**
 
-**Live service: <https://csci599-a1-ulvog5uoha-uw.a.run.app>** (`POST /chat`, `GET /health`;
+**Live service: <https://csci599-a1-ir4mkrsy5a-wl.a.run.app>** (`POST /chat`, `GET /health`;
 no authentication).
 The native FastAPI service uses LangGraph session memory, OpenAI, and three real
 MCP integrations. At M4 completion, four natural development questions passed through
@@ -404,8 +404,8 @@ flowchart LR
     SHELL --> SCRIPT[deploy.sh]
     SOURCE[Assignment source at a Git commit] --> SCRIPT
     SCRIPT -->|gcloud builds submit| BUILD[Cloud Build: linux/amd64 image]
-    BUILD --> REGISTRY[Artifact Registry us-west1/csci599]
-    REGISTRY -->|image by digest| SERVICE[Cloud Run csci599-a1, us-west1, 1 GiB, max 1 instance]
+    BUILD --> REGISTRY[Artifact Registry us-west2/csci599]
+    REGISTRY -->|image by digest| SERVICE[Cloud Run csci599-a1, us-west2 Los Angeles, 1 GiB, max 1 instance]
     SCRIPT -->|--set-env-vars OPENAI_API_KEY, TAVILY_API_KEY, OPENAI_MODEL| SERVICE
     SERVICE --> URL[Public HTTPS URL, unauthenticated]
     NATIVE <--> LLM[OpenAI GPT-5.6 Sol]
@@ -465,19 +465,19 @@ the passing runs and the three preserved failed attempts.
 
 Requirements:
 - the gcloud CLI, authenticated to an account that owns the project (the owner's
-  project is `csci599-assignment1-510707`, billed to an education billing account);
+  project is `csci599-agenticai-510708`, billed to an education billing account);
 - `.env` with `OPENAI_API_KEY` and `TAVILY_API_KEY`.
 
 From this directory:
 
 ```sh
 set -a; . ./.env; set +a
-GCP_PROJECT_ID=csci599-assignment1-510707 ./deploy.sh
+GCP_PROJECT_ID=csci599-agenticai-510708 GCP_REGION=us-west2 ./deploy.sh
 ```
 
 [deploy.sh](deploy.sh) is idempotent:
 - it enables the Cloud Run, Cloud Build, and Artifact Registry APIs;
-- it creates the `csci599` Docker repository in `us-west1` and the runtime service
+- it creates the `csci599` Docker repository in `us-west2` and the runtime service
   account `csci599-a1-runtime`, which holds no project roles;
 - it builds the M5C Dockerfile with Cloud Build for linux/amd64, tagged with the Git
   commit;
@@ -501,20 +501,31 @@ Differences from the handout's example:
 - a liveness probe;
 - a dedicated runtime identity with no project roles.
 
-The first deployment on 2026-10-05:
-- Cloud Build `a54b691e` ran for 101 seconds;
-- it built image `csci599-a1@sha256:1007e1c3c5ee...` (143.5 MB) from commit
-  `f746664`;
-- revision `csci599-a1-00001-cz7` serves 100 percent of traffic.
+The region is `us-west2`, which gcloud lists as Los Angeles. The handout pairs
+`us-west1` with Los Angeles, but `us-west1` is Oregon, and `deploy.sh` defaults to
+`us-west2`. A `.env` copied from an older `.env.example` may still set
+`GCP_REGION=us-west1`, so pass `GCP_REGION=us-west2` or update the file.
 
-See the [preflight](planning/evidence/m6-preflight-20261005.json) and
-[live acceptance](planning/evidence/m6-live-acceptance-20261005.json).
+The current deployment on 2026-10-05:
+- Cloud Build `08358be1` ran for 108 seconds;
+- it built image `csci599-a1@sha256:3c5199d5654a...` (143.5 MB) from commit `a8b23ca`;
+- revision `csci599-a1-00001-lb6` in `us-west2` serves 100 percent of traffic.
+
+See the [preflight](planning/evidence/m6-preflight-new-project-20261005.json),
+[region decision](planning/evidence/m6-region-decision-20261005.json), and
+[live acceptance](planning/evidence/m6-live-acceptance-los-angeles-followup-20261005.json).
+
+Earlier deployments are kept as history:
+- The first deployment went to `us-west1` in project `csci599-assignment1-510707`, which
+  the owner later deleted. It passed live acceptance.
+- A `us-west1` redeployment in the current project finished before the region change
+  could stop it ([ADR 0025 revision](planning/decisions/0025-m6-cloud-run-deployment.md)).
 
 Smoke test:
 
 ```sh
-curl -sS https://csci599-a1-ulvog5uoha-uw.a.run.app/health
-curl -sS https://csci599-a1-ulvog5uoha-uw.a.run.app/chat \
+curl -sS https://csci599-a1-ir4mkrsy5a-wl.a.run.app/health
+curl -sS https://csci599-a1-ir4mkrsy5a-wl.a.run.app/chat \
   -H 'Content-Type: application/json' \
   -d '{"query":"What is 6 times 7?","session_id":"demo"}'
 ```
@@ -522,11 +533,16 @@ curl -sS https://csci599-a1-ulvog5uoha-uw.a.run.app/chat \
 Live acceptance reuses the native and container checks:
 
 ```sh
-GCP_PROJECT_ID=csci599-assignment1-510707 uv run --frozen python -m scripts.verify_m5 \
-  --live https://csci599-a1-ulvog5uoha-uw.a.run.app --output planning/evidence/m6-live-<label>-YYYYMMDD.json
+GCP_PROJECT_ID=csci599-agenticai-510708 GCP_REGION=us-west2 uv run --frozen python -m scripts.verify_m5 \
+  --live https://csci599-a1-ir4mkrsy5a-wl.a.run.app --output planning/evidence/m6-live-<label>-YYYYMMDD.json
 ```
 
-The first live run passed 24 checks without authentication:
+The live check repeats the native case plan. Production has no tool budget, so it
+accepts consecutive repeats of an expected tool; wrong tools and failed calls still fail.
+
+The first Los Angeles run passed 23 of 24 checks: the FastAPI search case searched twice
+successfully and failed the exact one-search route that the rule then required. Both
+reports are kept. The follow-up passed all 24 checks without authentication:
 - `/health` with all three integrations;
 - seven invalid requests, with zero usage confirmed in Cloud Logging;
 - ten chats across Filesystem, Tavily, the weather chain, A/B recall, isolation, and
@@ -541,7 +557,7 @@ Troubleshooting:
 - Memory is instance-lifetime: a session is forgotten after 30 idle minutes or when
   Cloud Run scales the service to zero.
 - Read metadata with
-  `gcloud logging read 'resource.labels.service_name="csci599-a1"' --project csci599-assignment1-510707`.
+  `gcloud logging read 'resource.labels.service_name="csci599-a1"' --project csci599-agenticai-510708`.
   The records hold identifiers and counts only, never prompts or answers.
 
 Native setup is documented above and in the
@@ -746,19 +762,29 @@ made 12 model calls (11,543 input and 360 output tokens) across seven chats. The
 docstring-only F1 correction then needed a new freeze: a development run and a fresh
 held-out run, 16 model calls with 16,297 input and 539 output tokens, both 4/4. See
 the [F1/F2 report](planning/evidence/final-audit-docs-verification-20261002.json).
-M6 used Google Cloud resources in project `csci599-assignment1-510707`, billed to the
-owner's education billing account:
-- one Cloud Build build on the default pool, about 101 seconds;
-- one 143.5 MB image in Artifact Registry;
-- a 253 KB build source archive in Cloud Storage;
-- Cloud Run requests with request-based CPU and scale-to-zero;
-- the service's metadata logs in Cloud Logging.
+M6 used Google Cloud resources billed to the owner's education billing account.
+
+In the first project, `csci599-assignment1-510707` (deleted by the owner):
+- one Cloud Build build of about 101 seconds;
+- a 143.5 MB image and a 253 KB source archive;
+- Cloud Run requests and logs.
+
+Its live acceptance made 22 model calls, with 21,493 input and 721 output tokens.
+
+In the current project, `csci599-agenticai-510708`:
+- two Cloud Build builds of about 102 and 108 seconds, the first for the stopped
+  `us-west1` redeployment;
+- two 143.5 MB images, in `us-west1` and `us-west2`, and a 772 KB source archive;
+- two Cloud Run services, with request-based CPU and scale-to-zero;
+- Cloud Logging metadata.
+
+Its two Los Angeles live runs made 45 model calls, with 44,162 input and 1,495 output
+tokens, plus four Filesystem reads, five Tavily searches, four geocodes, and four
+forecasts.
 
 Cloud billing data is not available through the CLI, and the charge for this usage has
-not been confirmed. The owner should check the Billing reports page; this disclosure
-makes no claim that the usage fell within free tiers. The live acceptance run made
-22 model calls: 21,493 input and 721 output tokens, two Filesystem reads, two
-Tavily searches, two geocodes, and two forecasts.
+not been confirmed. The owner should check the Billing reports page. This disclosure
+makes no claim that the usage fell within free tiers.
 
 M5C container acceptance ran four full container runs. The first two failed before any
 paid request. The last two each made 14 model calls: 28 calls in total, with 25,894

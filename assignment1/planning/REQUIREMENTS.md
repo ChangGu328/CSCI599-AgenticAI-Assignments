@@ -344,3 +344,16 @@ not injected into the public service. Service availability through grading is an
 ongoing obligation, and billed costs await the owner's billing check. See the
 [M6 completion report](evidence/m6-completion-20261005.json).
 
+## M6 redeployment to Los Angeles (ADR 0025 revision)
+
+The owner deleted the first project and redeployed to `csci599-agenticai-510708` in
+`us-west2`, which gcloud lists as Los Angeles. The current service is
+<https://csci599-a1-ir4mkrsy5a-wl.a.run.app>.
+
+DEPLOY-01, DEPLOY-04, LIVE-01, API-01, MEM-02/03/04, AGENT-01/02/03, and MCP-01/02 are
+re-verified there by the
+[follow-up live run](evidence/m6-live-acceptance-los-angeles-followup-20261005.json),
+which passed 24 checks without authentication. An earlier run failed one strict-route
+check, and its report is preserved. The first section's project and URL are now
+historical. See the [superseding completion report](evidence/m6-completion-los-angeles-20261005.json).
+
