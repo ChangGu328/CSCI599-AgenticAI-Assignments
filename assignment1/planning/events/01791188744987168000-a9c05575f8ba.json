@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-scanner-review-20261005.json",
+      "sha256": "628d9c9093c3e136a36bc039c3d7a512ee977aae47933c4fd6d775579c8a4449"
+    }
+  ],
+  "git_commit": "4f5bf05d89595c346f4971c60fb37d49cd3d5219",
+  "id": "01791188744987168000-a9c05575f8ba",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Allowlist the unchanged API digest in the M6 freeze-validation report; emulated scan has 0 candidates.",
+  "timestamp_utc": "2026-10-05T08:25:44.987180+00:00"
+}
