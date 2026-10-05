@@ -758,5 +758,125 @@ class M5CContainerTests(unittest.TestCase):
         self.assertNotIn(self.private, json.dumps(report))
 
 
+class M6LiveTests(unittest.TestCase):
+    """Live acceptance controls with gcloud and HTTP doubles; no cloud or provider call."""
+
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory(prefix="a1-m6-verifier-test-")
+        self.root = Path(self.temp.name)
+        (self.root / "planning/evidence").mkdir(parents=True)
+        self.private = "private-only-test-credential-value"
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def test_bad_url_or_project_stops_before_any_cloud_or_http_call(self) -> None:
+        good = "https://csci599-a1-abc123-uw.a.run.app"
+        for url, project in (
+            ("http://csci599-a1-abc123-uw.a.run.app", "csci599-assignment1-510707"),
+            (good + "/chat", "csci599-assignment1-510707"),
+            ("https://example.com", "csci599-assignment1-510707"),
+            (good, "Bad Project!"),
+            (good, ""),
+        ):
+            with (
+                self.subTest(url=url, project=project),
+                patch.object(verify_m5.subprocess, "run") as run,
+                patch.object(verify_m5.httpx, "Client") as client,
+            ):
+                report = verify_m5.run_live(self.root, {"GCP_PROJECT_ID": project}, url)
+                run.assert_not_called()
+                client.assert_not_called()
+            self.assertEqual(report["status"], "failed")
+            self.assertEqual(report["checks"][-1]["name"], "live_execution")
+
+    def test_gcloud_environment_excludes_credentials(self) -> None:
+        environment = verify_m5.gcloud_environment(
+            {
+                "PATH": "/usr/bin",
+                "HOME": "/home/test",
+                "CLOUDSDK_CONFIG": "/home/test/.config/gcloud",
+                "OPENAI_API_KEY": self.private,
+                "TAVILY_API_KEY": self.private,
+            }
+        )
+        self.assertEqual(set(environment), {"PATH", "HOME", "CLOUDSDK_CONFIG"})
+
+    def test_logged_float_integers_are_restored(self) -> None:
+        value = {"status_code": 200.0, "tool_events": [{"duration_ms": 12.0}], "rate": 0.5}
+        self.assertEqual(
+            verify_m5.integral(value),
+            {"status_code": 200, "tool_events": [{"duration_ms": 12}], "rate": 0.5},
+        )
+        self.assertIs(type(verify_m5.integral(200.0)), int)
+
+    def test_unfamiliar_rows_need_capability_success_and_correlation(self) -> None:
+        def record(request_id, names, success=True):
+            return json.dumps(
+                {
+                    "instance_id": "instance",
+                    "request_id": request_id,
+                    "tool_names": names,
+                    "tool_events": [{"name": name, "success": success} for name in names],
+                    "model_calls": len(names) + 1,
+                    "input_tokens": 10,
+                    "output_tokens": 5,
+                }
+            )
+
+        lines = [
+            record("a", []),
+            record("b", ["tavily_search", "tavily_search"]),
+            record("c", ["weather_geocode_location"], success=False),
+            record("d", ["filesystem_read_text_file"]),
+            json.dumps({"instance_id": "other", "request_id": "e", "tool_names": []}),
+        ]
+        rows = [
+            {"name": n, "request_id": r, "expected_tools": t, "status_code": 200, "http_ok": True}
+            for n, r, t in (
+                ("no_tool", "a", []),
+                ("extra_search_allowed", "b", ["tavily_search"]),
+                ("failed_tool", "c", ["weather_geocode_location"]),
+                ("forced_tool", "d", []),
+                ("other_instance", "e", []),
+            )
+        ]
+        verify_m5.unfamiliar_evidence(lines, "instance", rows)
+        self.assertEqual([row["passed"] for row in rows], [True, True, False, False, False])
+        self.assertTrue(all("request_id" not in row for row in rows))
+
+    def test_live_limits_relax_only_model_rounds_and_output_cap(self) -> None:
+        row = {
+            "status_code": 200,
+            "tool_names": ["tavily_search"],
+            "tool_calls": 1,
+            "model_calls": 6,
+            "all_tools_succeeded": True,
+            "input_tokens": 100,
+            "output_tokens": 9000,
+        }
+        self.assertFalse(verify_m5.valid_case_usage(row, "official_search"))
+        self.assertTrue(verify_m5.valid_case_usage(row, "official_search", verify_m5.LIVE_LIMITS))
+        wrong_path = {**row, "tool_names": ["tavily_search", "tavily_search"], "tool_calls": 2}
+        self.assertFalse(
+            verify_m5.valid_case_usage(wrong_path, "official_search", verify_m5.LIVE_LIMITS)
+        )
+
+    def test_live_mode_requires_its_own_output_pattern(self) -> None:
+        output = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            code = verify_m5.main(
+                [
+                    "--live",
+                    "https://csci599-a1-abc123-uw.a.run.app",
+                    "--output",
+                    "planning/evidence/m5c-container-x-20261005.json",
+                ],
+                root=self.root,
+                environment={},
+            )
+        self.assertEqual(code, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-deployment-decision-20261005.json",
+      "sha256": "f039d2ba6432fd02f6bbf6964e6f87304450f417715c63f063e1f4bea8cc1291"
+    }
+  ],
+  "git_commit": "f746664c0be673bd292c7c670fd50eabb4df9e16",
+  "id": "01791187358651341000-65141b19a66d",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Add verify_m5 --live: native case plan against the public Cloud Run URL with Cloud Logging correlation, four unfamiliar questions, and relaxed production usage bounds; tests cover validation, environment, logging, and correlation.",
+  "timestamp_utc": "2026-10-05T08:02:38.651355+00:00"
+}

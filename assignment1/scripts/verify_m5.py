@@ -382,20 +382,29 @@ def chat(client: httpx.Client, state: ProbeState, case: Case) -> dict[str, objec
     )
 
 
-def valid_case_usage(record: Mapping[str, Any], name: str) -> bool:
+def valid_case_usage(
+    record: Mapping[str, Any],
+    name: str,
+    limits: tuple[int, int | None] = (MAX_MODEL_CALLS, MAX_OUTPUT_TOKENS),
+) -> bool:
+    """Exact tool path and usage within the run's caps; production sets no output cap."""
     expected = CASE_ROUTES[name]
+    model_limit, output_limit = limits
     return (
         record.get("status_code") == 200
         and record.get("tool_names") == list(expected)
         and type(record.get("tool_calls")) is int
         and record["tool_calls"] == len(expected)
         and type(record.get("model_calls")) is int
-        and 1 + len(expected) <= record["model_calls"] <= MAX_MODEL_CALLS
+        and 1 + len(expected) <= record["model_calls"] <= model_limit
         and record.get("all_tools_succeeded") is True
         and type(record.get("input_tokens")) is int
         and record["input_tokens"] >= 0
         and type(record.get("output_tokens")) is int
-        and 0 <= record["output_tokens"] <= record["model_calls"] * MAX_OUTPUT_TOKENS
+        and record["output_tokens"] >= 0
+        and (
+            output_limit is None or record["output_tokens"] <= record["model_calls"] * output_limit
+        )
     )
 
 
@@ -423,7 +432,11 @@ def runtime_log_lines(root: Path) -> list[str]:
 
 
 def runtime_evidence(
-    root: Path, state: ProbeState, cases: list[Case], lines: list[str] | None = None
+    root: Path,
+    state: ProbeState,
+    cases: list[Case],
+    lines: list[str] | None = None,
+    limits: tuple[int, int | None] = (MAX_MODEL_CALLS, MAX_OUTPUT_TOKENS),
 ) -> dict[str, Any]:
     """Correlate completion metadata with each HTTP result without retaining raw records.
 
@@ -492,7 +505,7 @@ def runtime_evidence(
         if identifier not in records:
             continue
         record = records[identifier]
-        passed = valid_case_usage(record, case.name)
+        passed = valid_case_usage(record, case.name, limits)
         correlated.append(
             {
                 "name": case.name,
@@ -1594,6 +1607,305 @@ def run_container_mode(
     return report
 
 
+# M6 live acceptance (ADR 0025): the same case plan against the public Cloud Run URL,
+# unauthenticated, with request metadata read back from Cloud Logging.
+
+LIVE_OUTPUT_PATTERN = re.compile(r"planning/evidence/m6-live-[A-Za-z0-9_-]{1,79}-[0-9]{8}\.json")
+LIVE_URL_PATTERN = re.compile(r"https://[a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63})*\.run\.app")
+LIVE_SERVICE = "csci599-a1"
+# Production sets no call or output budget (ADR 0020); bound the plan's model rounds only.
+LIVE_LIMITS: tuple[int, int | None] = (8, None)
+LIVE_LOG_WAIT_SECONDS = 120.0
+UNFAMILIAR_CASES = (
+    (
+        "unfamiliar_concept",
+        (),
+        "In two sentences, what does a liveness probe do for a container service?",
+    ),
+    (
+        "unfamiliar_note",
+        ("filesystem_read_text_file",),
+        "Which bundled course note explains session memory? Summarize its main advice in "
+        "one sentence and name the file.",
+    ),
+    (
+        "unfamiliar_weather",
+        ("weather_geocode_location", "weather_get_forecast"),
+        "What is today's forecast high temperature in Kyoto, Japan? Include the source.",
+    ),
+    (
+        "unfamiliar_search",
+        ("tavily_search",),
+        "Find a current official web page that introduces the Model Context Protocol and "
+        "give its exact URL.",
+    ),
+)
+LIVE_CHECKS = (
+    *ONLINE_CHECKS[1:-2],
+    *(name for name, _, _ in UNFAMILIAR_CASES),
+    "live_runtime_evidence",
+)
+
+
+def gcloud_environment(environment: Mapping[str, str]) -> dict[str, str]:
+    """Only what gcloud needs to find its configuration; never provider credentials."""
+    return {
+        name: value
+        for name, value in environment.items()
+        if name in {"PATH", "HOME"} or name.startswith("CLOUDSDK_")
+    }
+
+
+def integral(value: Any) -> Any:
+    """Cloud Logging may render JSON integers as floats; restore them for correlation."""
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, dict):
+        return {key: integral(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [integral(item) for item in value]
+    return value
+
+
+def cloud_log_lines(
+    project: str,
+    instance_id: str,
+    since: str,
+    environment: Mapping[str, str],
+    expected: set[str],
+) -> list[str]:
+    """Read this instance's request records until every expected request ID is present."""
+    executable = shutil.which("gcloud", path=environment.get("PATH"))
+    if executable is None:
+        raise RuntimeError("The gcloud CLI is unavailable.")
+    query = (
+        'resource.type="cloud_run_revision" '
+        f'AND resource.labels.service_name="{LIVE_SERVICE}" '
+        'AND jsonPayload.event="request_finished" '
+        f'AND jsonPayload.instance_id="{instance_id}" '
+        f'AND timestamp>="{since}"'
+    )
+    deadline = time.monotonic() + LIVE_LOG_WAIT_SECONDS
+    while True:
+        completed = subprocess.run(
+            [executable, "logging", "read", query, "--project", project, "--format", "json"]
+            + ["--limit", "500", "--order", "asc"],
+            env=dict(environment),
+            capture_output=True,
+            timeout=90,
+            check=False,
+        )
+        if completed.returncode != 0 or len(completed.stdout) > MAX_LOG_BYTES:
+            raise RuntimeError("Cloud Logging could not be read within its bound.")
+        entries: Any = json.loads(completed.stdout or b"[]")
+        payloads = [
+            integral(entry["jsonPayload"])
+            for entry in entries
+            if isinstance(entry, dict) and isinstance(entry.get("jsonPayload"), dict)
+        ]
+        found = {str(payload.get("request_id")) for payload in payloads}
+        if expected <= found or time.monotonic() > deadline:
+            return [json.dumps(payload) for payload in payloads]
+        time.sleep(5)
+
+
+def unfamiliar_evidence(lines: list[str], instance_id: str, rows: list[dict[str, Any]]) -> None:
+    """Expected capability per question; extra tool calls are allowed, failures are not."""
+    records = {}
+    for line in lines:
+        item: Any = json.loads(line)
+        if isinstance(item, dict) and item.get("instance_id") == instance_id:
+            records[item.get("request_id")] = item
+    for row in rows:
+        record = records.get(row["request_id"])
+        names = record.get("tool_names") if record else None
+        events = record.get("tool_events") if record else None
+        row["correlated"] = record is not None
+        row["tool_names"] = names if isinstance(names, list) else None
+        row["model_calls"] = record.get("model_calls") if record else None
+        row["input_tokens"] = record.get("input_tokens") if record else None
+        row["output_tokens"] = record.get("output_tokens") if record else None
+        row["passed"] = (
+            record is not None
+            and row["http_ok"] is True
+            and isinstance(names, list)
+            and set(row["expected_tools"]) <= set(names)
+            and (row["expected_tools"] != [] or names == [])
+            and isinstance(events, list)
+            and all(isinstance(event, dict) and event.get("success") is True for event in events)
+        )
+        del row["request_id"]
+
+
+def service_identity(project: str, environment: Mapping[str, str]) -> dict[str, Any]:
+    """Public deployment facts only; the revision's environment values are never read."""
+    executable = shutil.which("gcloud", path=environment.get("PATH"))
+    if executable is None:
+        raise RuntimeError("The gcloud CLI is unavailable.")
+    fields = (
+        "status.url",
+        "status.latestReadyRevisionName",
+        "spec.template.spec.containers[0].image",
+        "spec.template.spec.containers[0].resources.limits.memory",
+        "spec.template.spec.containers[0].resources.limits.cpu",
+        "spec.template.spec.containerConcurrency",
+        "spec.template.spec.timeoutSeconds",
+        'spec.template.metadata.annotations."autoscaling.knative.dev/maxScale"',
+        "spec.template.spec.containers[0].livenessProbe.httpGet.path",
+    )
+    completed = subprocess.run(
+        [executable, "run", "services", "describe", LIVE_SERVICE, "--project", project]
+        + ["--region", "us-west1", "--format", "value(" + ",".join(fields) + ")"],
+        env=dict(environment),
+        capture_output=True,
+        text=True,
+        timeout=90,
+        check=False,
+    )
+    values = completed.stdout.rstrip("\n").split("\t")
+    if completed.returncode != 0 or len(values) != len(fields):
+        raise RuntimeError("The Cloud Run service could not be described.")
+    names = (
+        "url",
+        "revision",
+        "image",
+        "memory",
+        "cpu",
+        "concurrency",
+        "timeout_seconds",
+        "max_instances",
+        "liveness_path",
+    )
+    return dict(zip(names, values, strict=True))
+
+
+def live_report(url: str | None) -> dict[str, Any]:
+    return {
+        "schema_version": 1,
+        "timestamp_utc": datetime.now(UTC).isoformat(),
+        "milestone": "M6",
+        "mode": "live",
+        "url": url,
+        "authentication": "none",
+        "status": "failed",
+        "checks": [],
+        "chat_requests_started": 0,
+        "chat_request_limit": MAX_CHAT_REQUESTS + len(UNFAMILIAR_CASES),
+        "invalid_request_limit": 7,
+        "model_call_limit_per_planned_chat": LIVE_LIMITS[0],
+        "model_sdk_retries": 0,
+        "cleanup_verified": True,
+        "limitations": [
+            "The live service runs production settings without call or output budgets.",
+            "Unfamiliar questions check status, expected capability, and tool success, "
+            "not answer quality in depth.",
+            "Only metadata is retained; no prompt, answer, or credential.",
+        ],
+    }
+
+
+def run_live(root: Path, environment: Mapping[str, str], url: str | None) -> dict[str, Any]:
+    report = live_report(url)
+    checks: list[dict[str, object]] = report["checks"]
+    state = ProbeState(time.monotonic() + 1500)
+    rows: list[dict[str, Any]] = []
+    try:
+        if url is None or not LIVE_URL_PATTERN.fullmatch(url):
+            raise ValueError("Use the service's https://...run.app origin without a path.")
+        project = environment.get("GCP_PROJECT_ID", "")
+        if not re.fullmatch(r"[a-z][a-z0-9-]{4,28}[a-z0-9]", project):
+            raise ValueError("Set GCP_PROJECT_ID to the deployed project.")
+        cloud = gcloud_environment(environment)
+        report["service"] = service_identity(project, cloud)
+        cases = plan(root)
+        since = datetime.now(UTC).isoformat()
+        with httpx.Client(base_url=url, trust_env=False, follow_redirects=False) as client:
+            started = time.monotonic()
+            readiness(client, lambda: True, state)
+            report["first_health_seconds"] = round(time.monotonic() - started, 2)
+            checks.append(result("production_http_readiness", True))
+            checks.extend(validate_requests(client, state))
+            if not all(item["status"] == "passed" for item in checks):
+                raise ValueError("Invalid requests were not rejected before paid work.")
+            validation = runtime_evidence(
+                root,
+                state,
+                cases,
+                cloud_log_lines(project, state.instance_id, since, cloud, set(state.request_ids)),
+                LIVE_LIMITS,
+            )
+            validation_passed = (
+                validation["all_requests_correlated"] is True
+                and validation["validation_usage_zero"] is True
+            )
+            checks.append(result("prepaid_validation_usage_zero", validation_passed))
+            if not validation_passed:
+                raise ValueError("Invalid request metadata failed before valid chats.")
+            for case in cases:
+                check = chat(client, state, case)
+                checks.append(check)
+                if check["status"] != "passed":
+                    raise ValueError("A live acceptance chat failed.")
+            for name, tools, query in UNFAMILIAR_CASES:
+                reply = bounded_reply(
+                    client,
+                    state,
+                    "POST",
+                    "/chat",
+                    body=json.dumps({"query": query, "session_id": "m6-" + uuid4().hex}).encode(),
+                )
+                answer = reply.payload.get("response")
+                rows.append(
+                    {
+                        "name": name,
+                        "request_id": reply.request_id,
+                        "expected_tools": list(tools),
+                        "status_code": reply.status,
+                        "http_ok": reply.status == 200
+                        and reply.instance_id == state.instance_id
+                        and isinstance(answer, str)
+                        and bool(answer.strip()),
+                    }
+                )
+        expected = {*state.request_ids, *(str(row["request_id"]) for row in rows)}
+        lines = cloud_log_lines(project, state.instance_id, since, cloud, expected)
+        evidence = runtime_evidence(root, state, cases, lines, LIVE_LIMITS)
+        unfamiliar_evidence(lines, state.instance_id, rows)
+        for row in rows:
+            details = {
+                key: row[key]
+                for key in ("status_code", "expected_tools", "tool_names", "model_calls")
+            }
+            checks.append(result(row["name"], row["passed"] is True, **details))
+        report["unfamiliar_usage"] = rows
+        report["runtime_usage"] = evidence
+        report["instance_id"] = state.instance_id
+        checks.append(
+            result(
+                "live_runtime_evidence",
+                all(
+                    evidence[key] is True
+                    for key in (
+                        "all_requests_correlated",
+                        "validation_usage_zero",
+                        "all_case_tools_correlated",
+                        "all_three_servers_used",
+                        "usage_available",
+                    )
+                ),
+            )
+        )
+    except Exception as error:
+        checks.append(result("live_execution", False, error_code=failure_code(error)))
+    report["chat_requests_started"] = state.model_requests_started + len(rows)
+    if tuple(item["name"] for item in checks) == LIVE_CHECKS and all(
+        item["status"] == "passed" for item in checks
+    ):
+        report["status"] = "passed"
+    safe_payload(report)
+    return report
+
+
 def main(
     argv: list[str] | None = None,
     *,
@@ -1621,24 +1933,44 @@ def main(
         metavar="IMAGE",
         help="M5C: complete local container acceptance with the real provider.",
     )
+    modes.add_argument(
+        "--live",
+        metavar="URL",
+        help="M6: acceptance against the public Cloud Run URL; needs GCP_PROJECT_ID.",
+    )
     parser.add_argument(
         "--output",
         required=True,
-        help="New planning/evidence/m5-native-<label>-YYYYMMDD.json path, or "
-        "planning/evidence/m5c-container-<label>-YYYYMMDD.json for container modes.",
+        help="New planning/evidence/m5-native-<label>-YYYYMMDD.json path, "
+        "planning/evidence/m5c-container-<label>-YYYYMMDD.json for container modes, or "
+        "planning/evidence/m6-live-<label>-YYYYMMDD.json for --live.",
     )
     args = parser.parse_args(argv)
     image: str | None = args.container or args.container_smoke
     mode: str = (
-        "container" if args.container else "container-smoke" if args.container_smoke else args.mode
+        "live"
+        if args.live
+        else "container"
+        if args.container
+        else "container-smoke"
+        if args.container_smoke
+        else args.mode
     )
     container = mode.startswith("container")
-    pattern = CONTAINER_OUTPUT_PATTERN if container else OUTPUT_PATTERN
+    pattern = (
+        LIVE_OUTPUT_PATTERN
+        if mode == "live"
+        else CONTAINER_OUTPUT_PATTERN
+        if container
+        else OUTPUT_PATTERN
+    )
     source = os.environ if environment is None else environment
     try:
         with reserve_output(root, args.output, pattern) as stream:
             try:
-                if container:
+                if mode == "live":
+                    report = run_live(root, source, args.live)
+                elif container:
                     report = run_container_mode(root, source, cast(ContainerMode, mode), image)
                 else:
                     report = run_probe(root, source, cast(Mode, mode))
@@ -1648,7 +1980,9 @@ def main(
                     raise ValueError("The sanitized report exceeds its size bound.")
             except Exception as error:
                 report = (
-                    container_report(cast(ContainerMode, mode), image)
+                    live_report(args.live)
+                    if mode == "live"
+                    else container_report(cast(ContainerMode, mode), image)
                     if container
                     else base_report(cast(Mode, mode))
                 )
