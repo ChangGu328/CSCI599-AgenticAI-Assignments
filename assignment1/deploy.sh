@@ -12,7 +12,7 @@ set -eu
 : "${GCP_PROJECT_ID:?Set GCP_PROJECT_ID to the target Google Cloud project.}"
 : "${OPENAI_API_KEY:?Load .env into this shell so OPENAI_API_KEY is set.}"
 : "${TAVILY_API_KEY:?Load .env into this shell so TAVILY_API_KEY is set.}"
-REGION="${GCP_REGION:-us-west1}"
+REGION="${GCP_REGION:-us-west2}"  # us-west2 is Los Angeles (ADR 0025 revision).
 MODEL="${OPENAI_MODEL:-gpt-5.6-sol}"
 SERVICE=csci599-a1
 REPOSITORY=csci599

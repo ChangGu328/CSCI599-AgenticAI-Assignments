@@ -1613,6 +1613,7 @@ def run_container_mode(
 LIVE_OUTPUT_PATTERN = re.compile(r"planning/evidence/m6-live-[A-Za-z0-9_-]{1,79}-[0-9]{8}\.json")
 LIVE_URL_PATTERN = re.compile(r"https://[a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63})*\.run\.app")
 LIVE_SERVICE = "csci599-a1"
+LIVE_REGION = "us-west2"  # Los Angeles (ADR 0025 revision).
 # Production sets no call or output budget (ADR 0020); bound the plan's model rounds only.
 LIVE_LIMITS: tuple[int, int | None] = (8, None)
 LIVE_LOG_WAIT_SECONDS = 120.0
@@ -1737,7 +1738,9 @@ def unfamiliar_evidence(lines: list[str], instance_id: str, rows: list[dict[str,
         del row["request_id"]
 
 
-def service_identity(project: str, environment: Mapping[str, str]) -> dict[str, Any]:
+def service_identity(
+    project: str, environment: Mapping[str, str], region: str = LIVE_REGION
+) -> dict[str, Any]:
     """Public deployment facts only; the revision's environment values are never read."""
     executable = shutil.which("gcloud", path=environment.get("PATH"))
     if executable is None:
@@ -1755,7 +1758,7 @@ def service_identity(project: str, environment: Mapping[str, str]) -> dict[str, 
     )
     completed = subprocess.run(
         [executable, "run", "services", "describe", LIVE_SERVICE, "--project", project]
-        + ["--region", "us-west1", "--format", "value(" + ",".join(fields) + ")"],
+        + ["--region", region, "--format", "value(" + ",".join(fields) + ")"],
         env=dict(environment),
         capture_output=True,
         text=True,
@@ -1815,8 +1818,11 @@ def run_live(root: Path, environment: Mapping[str, str], url: str | None) -> dic
         project = environment.get("GCP_PROJECT_ID", "")
         if not re.fullmatch(r"[a-z][a-z0-9-]{4,28}[a-z0-9]", project):
             raise ValueError("Set GCP_PROJECT_ID to the deployed project.")
+        region = environment.get("GCP_REGION", "") or LIVE_REGION
+        if not re.fullmatch(r"[a-z]+-[a-z]+[0-9]", region):
+            raise ValueError("GCP_REGION must be a Cloud Run region such as us-west2.")
         cloud = gcloud_environment(environment)
-        report["service"] = service_identity(project, cloud)
+        report["service"] = {"region": region, **service_identity(project, cloud, region)}
         cases = plan(root)
         since = datetime.now(UTC).isoformat()
         with httpx.Client(base_url=url, trust_env=False, follow_redirects=False) as client:

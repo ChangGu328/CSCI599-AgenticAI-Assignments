@@ -1,0 +1,28 @@
+{
+  "adr": "planning/decisions/0025-m6-cloud-run-deployment.md",
+  "authority": "Owner decision: deploy to the Los Angeles region; the agent identified the region ID.",
+  "decision": "Deploy the Cloud Run service, its Artifact Registry repository, and Cloud Build in us-west2 (Los Angeles). deploy.sh and verify_m5 default to us-west2; GCP_REGION still overrides.",
+  "handout_note": "The handout recommends 'us-west1 (Los Angeles data center)'; us-west1 is Oregon, so the owner's Los Angeles intent maps to us-west2.",
+  "interrupted_deployment": {
+    "cloud_build": "27909cc7-2201-4d0f-b6ce-39028b36d544 (SUCCESS before the stop)",
+    "local_task": "stopped; its workflow finish event is missing because the recorder was terminated",
+    "pending": "Deleting the us-west1 service and repository awaits the owner's confirmation.",
+    "project": "csci599-agenticai-510708",
+    "region": "us-west1",
+    "service_revision": "csci599-a1-00001-vdd (serving)"
+  },
+  "prompt": "planning/prompts/2026-10-05T081544Z-deploy-to-los-angeles-region.md",
+  "revises": "planning/evidence/m6-deployment-decision-20261005.json (region us-west1)",
+  "schema_version": 1,
+  "status": "accepted",
+  "timestamp_utc": "2026-10-05T08:16:04.607750+00:00",
+  "verification": {
+    "command": "gcloud run regions list --format='value(locationId,displayName)'",
+    "observed": {
+      "us-west1": "Oregon",
+      "us-west2": "Los Angeles",
+      "us-west3": "Salt Lake City",
+      "us-west4": "Las Vegas"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-region-decision-20261005.json",
+      "sha256": "44bf3802e0c41e36c8be423c07e2802ecad4e5b24861cad53d035f7108eedc22"
+    }
+  ],
+  "git_commit": "1aae87920af062ebaf8551ff7611adbd8f378e53",
+  "id": "01791188184753760000-d170c0344ca4",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Wording correction to the Los Angeles prompt record: the us-west1 repository is not empty; it holds the image pushed by Cloud Build 27909cc7. The region decision snapshot states this correctly.",
+  "timestamp_utc": "2026-10-05T08:16:24.753776+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-region-decision-20261005.json",
+      "sha256": "44bf3802e0c41e36c8be423c07e2802ecad4e5b24861cad53d035f7108eedc22"
+    }
+  ],
+  "git_commit": "1aae87920af062ebaf8551ff7611adbd8f378e53",
+  "id": "01791188197867335000-49c6c1523844",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "deploy.sh, verify_m5 --live, and .env.example default to us-west2 (Los Angeles); ADR 0025 records the new project and region.",
+  "timestamp_utc": "2026-10-05T08:16:37.867359+00:00"
+}

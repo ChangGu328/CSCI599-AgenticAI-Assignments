@@ -97,3 +97,20 @@
 - Costs come from Cloud Build minutes, Artifact Registry storage, Cloud Run requests,
   and logging. They are disclosed from the deployment record and billing data, and
   estimates are labeled as such.
+
+## Revision: new project and Los Angeles region (2026-10-05)
+
+- The owner deleted project `csci599-assignment1-510707`, which `gcloud` reports as
+  `DELETE_REQUESTED`, and created `csci599-agenticai-510708` under the same account
+  ([prompt](../prompts/2026-10-05T081105Z-redeploy-new-project.md)).
+- The owner then asked for the Los Angeles region
+  ([prompt](../prompts/2026-10-05T081544Z-deploy-to-los-angeles-region.md)).
+  `gcloud run regions list` names `us-west2` "Los Angeles" and `us-west1` "Oregon", so
+  the service, its Artifact Registry repository, and Cloud Build now use `us-west2`
+  ([region decision](../evidence/m6-region-decision-20261005.json)).
+- `deploy.sh` and the live verifier default to `us-west2`; `GCP_REGION` still
+  overrides. The handout pairs `us-west1` with Los Angeles, but that region ID is
+  Oregon.
+- A redeployment to `us-west1` in the new project finished before it could be stopped.
+  Its service and repository remain until the owner confirms their deletion.
+

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-05T081544Z-deploy-to-los-angeles-region.md",
+      "sha256": "2a6a435c43b58c30df9f0bbf85cbac73c390b0c815f985e8a4da99aadffc55b0"
+    }
+  ],
+  "git_commit": "1aae87920af062ebaf8551ff7611adbd8f378e53",
+  "id": "01791188164662844000-6bc2e7a7ae2e",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instructed deploying to the Los Angeles region, finding the correct region ID, and recording the decision (English translation).",
+  "timestamp_utc": "2026-10-05T08:16:04.662868+00:00"
+}

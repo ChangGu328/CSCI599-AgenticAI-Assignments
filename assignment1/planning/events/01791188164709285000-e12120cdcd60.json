@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-region-decision-20261005.json",
+      "sha256": "44bf3802e0c41e36c8be423c07e2802ecad4e5b24861cad53d035f7108eedc22"
+    }
+  ],
+  "git_commit": "1aae87920af062ebaf8551ff7611adbd8f378e53",
+  "id": "01791188164709285000-e12120cdcd60",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Region revised to us-west2 (gcloud lists it as Los Angeles; us-west1 is Oregon). The interrupted us-west1 redeploy finished (revision csci599-a1-00001-vdd); its deletion awaits the owner.",
+  "timestamp_utc": "2026-10-05T08:16:04.709300+00:00"
+}
