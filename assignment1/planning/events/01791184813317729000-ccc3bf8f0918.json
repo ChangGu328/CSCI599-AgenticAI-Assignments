@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pr16-checkpoint-20261005.json",
+      "sha256": "1fd65ef60d2963f8b2764000e9b13e3b04ca317abe1f3e9cee1f9c7f889dd369"
+    }
+  ],
+  "git_commit": "d43f5701573733fed29382788fbd133fb8fcd141",
+  "id": "01791184813317729000-ccc3bf8f0918",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Opened PR 16 for a1/m5c-containerization at d43f570; merge only after exact-head CI passes.",
+  "timestamp_utc": "2026-10-05T07:20:13.317744+00:00"
+}
