@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-live-acceptance-20261005.json",
+      "sha256": "538256d8ad33545076c0d2a981ad639b6fac6ab8662cfb54627bb2e2725cde5d"
+    }
+  ],
+  "git_commit": "c44039f844d006262a930d06b73dc748d0af0386",
+  "id": "01791187560778288000-96955a4f75ca",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M6 live acceptance passed 24/24 unauthenticated against https://csci599-a1-ulvog5uoha-uw.a.run.app with Cloud Logging correlation (22 model calls); first deployment revision csci599-a1-00001-cz7 by digest.",
+  "timestamp_utc": "2026-10-05T08:06:00.778304+00:00"
+}

@@ -709,3 +709,24 @@ The fourth run passed all 29 checks, and an amd64 build passed the smoke checks 
 emulation. The details are in the
 [completion report](planning/evidence/m5c-completion-20261002.json).
 
+## M6 Cloud Run Deployment
+
+These are factual notes recorded by Claude Code, not the owner's narrative.
+
+The owner authorized M6 in project `csci599-assignment1-510707` under the owner's
+personal Google account, and chose the handout's `--set-env-vars` method for
+credentials. [ADR 0025](planning/decisions/0025-m6-cloud-run-deployment.md) records the
+deployment.
+
+The [preflight](planning/evidence/m6-preflight-20261005.json) found an active project
+with no organization, an education billing account, and the owner role. Claude Code
+then enabled the Cloud Run, Cloud Build, and Artifact Registry APIs.
+
+`deploy.sh` replaced the placeholder. It created the registry and a no-role runtime
+account, built the image with Cloud Build in 101 seconds, and deployed it by digest on
+the first attempt. A deploy log check confirmed that neither credential value appeared
+in the output.
+
+A new live mode of the M5 verifier reads request metadata back from Cloud Logging. It
+passed all 24 checks on its first run, including four unfamiliar questions.
+

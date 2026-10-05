@@ -418,3 +418,16 @@ Desktop's forwarder and the PID 1 `SIGTERM` problem. The third failed after its 
 on the process check's format. The M4 grounding grader still runs in-process; it does
 not target the container.
 
+## M6 live acceptance (ADR 0025)
+
+`scripts/verify_m5.py --live URL` runs the M5 native case plan without authentication
+against the public Cloud Run URL. Cloud Logging supplies the service's own request
+records, so the run is correlated as the native and container runs are. The plan's
+model rounds are bounded at eight, and no output cap applies, because production sets
+no budgets (ADR 0020); tool paths must still match exactly.
+
+| Test | Result |
+| --- | --- |
+| T-LIVE-01 | Passed. `/health` returned ok with three integrations in 0.11 s; seven invalid requests were rejected with zero usage. Ten chats passed: no-tool, Filesystem, Tavily, the weather chain, A/B recall, isolation, and prior-question recall. Four unfamiliar questions used the expected capability with successful tools, and all 21 requests correlated ([report](evidence/m6-live-acceptance-20261005.json)). |
+| DEPLOY-01 | Passed. The URL answers unauthenticated requests. The revision runs the digest-pinned image with 1 GiB, one CPU, a maximum of one instance, concurrency 8, a 300 s timeout, and a `/health` liveness probe. |
+
