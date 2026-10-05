@@ -520,6 +520,8 @@ Earlier deployments are kept as history:
   the owner later deleted. It passed live acceptance.
 - A `us-west1` redeployment in the current project finished before the region change
   could stop it ([ADR 0025 revision](planning/decisions/0025-m6-cloud-run-deployment.md)).
+  The owner deleted its service, and its repository was then deleted
+  ([cleanup record](planning/evidence/m6-cleanup-env-check-20261005.json)).
 
 Smoke test:
 

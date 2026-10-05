@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-05T210657Z-clean-us-west1-check-env-push-pr.md",
+      "sha256": "e8a408ef6552add2e7f42352cf7434506fa07043333016431b6039442563fe50"
+    }
+  ],
+  "git_commit": "168b0f75be426108233feacc4099aa00a356605b",
+  "id": "01791234433015683000-0f31f6dc6377",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner deleted the us-west1 service, asked to verify and delete the us-west1 image repository if present, to confirm the edited .env, and then to push and open a PR without merging (English translation).",
+  "timestamp_utc": "2026-10-05T21:07:13.015701+00:00"
+}
