@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-live-route-rule-20261005.json",
+      "sha256": "e90d48a44fb0d5e681b529b6cdad7a4c059b9512c83a074a320e37d6280f43ae"
+    }
+  ],
+  "git_commit": "a8b23ca7fc8a2887390f9bd07775e8da83ac3a33",
+  "id": "01791188523441893000-c7de2f5298b9",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Live acceptance route rule: consecutive repeats of the expected tools pass in --live mode only (production has no tool budget); wrong tool types, failed calls, and broken order still fail. Native and container runs keep exact routes.",
+  "timestamp_utc": "2026-10-05T08:22:03.441904+00:00"
+}

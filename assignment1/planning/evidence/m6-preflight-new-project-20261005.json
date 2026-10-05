@@ -1,0 +1,47 @@
+{
+  "account": "The same owner-designated personal Google account; the address is withheld from the repository.",
+  "apis": {
+    "already_enabled": [
+      "logging.googleapis.com",
+      "storage.googleapis.com"
+    ],
+    "enabled_by_agent": [
+      "run.googleapis.com",
+      "cloudbuild.googleapis.com",
+      "artifactregistry.googleapis.com"
+    ]
+  },
+  "billing": {
+    "account_display_name": "Billing Account for Education",
+    "account_open": true,
+    "credit_balance": "Not visible through gcloud; the owner should confirm it in the Cloud Console billing page.",
+    "enabled": true
+  },
+  "kind": "m6_preflight",
+  "permissions": {
+    "caller_role": "roles/owner",
+    "cloud_build_service_account": "Compute Engine default service account with the default roles/editor in this organization-less project; no grant needed.",
+    "runtime_service_account": "csci599-a1-runtime, created by deploy.sh with no project roles (ADR 0025)."
+  },
+  "project": {
+    "created_utc": "2026-10-05T08:09:09Z",
+    "id": "csci599-agenticai-510708",
+    "lifecycle": "ACTIVE",
+    "number": "654583127899",
+    "organization_parent": null
+  },
+  "prompt": "planning/prompts/2026-10-05T081105Z-redeploy-new-project.md",
+  "public_access": "No organization, so no domain-restricted-sharing policy blocks an allUsers invoker binding; the deploy confirms it.",
+  "region": {
+    "available_for_cloud_run": true,
+    "selected": "us-west1"
+  },
+  "result": "passed",
+  "schema_version": 1,
+  "supersedes": "planning/evidence/m6-preflight-20261005.json (project csci599-assignment1-510707, deleted by the owner; gcloud reports DELETE_REQUESTED)",
+  "timestamp_utc": "2026-10-05T08:11:56.272767+00:00",
+  "tooling": {
+    "gcloud_core": "2026.09.20",
+    "gcloud_sdk": "586.0.0"
+  }
+}

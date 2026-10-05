@@ -12,7 +12,7 @@ Run `python3 scripts/workflow.py status` to refresh. Do not edit this view by ha
 | M4 | Agent behavior evaluation | complete |
 | M5 | Failure handling and security | complete |
 | M5C | Containerization and local image verification | complete |
-| M6 | Final-stage GCP setup, deployment, and live verification | pending |
+| M6 | Final-stage GCP setup, deployment, and live verification | complete |
 | M7 | English documentation and final submission | pending |
 
 Foundation completion does not establish agent or deployment readiness.

@@ -1,0 +1,14 @@
+{
+  "base": "main at bd1fa84d5928854d440adb34ee9e7fd72abc03f9",
+  "first_pushed_head": "3509c68",
+  "head_branch": "a1/m6-gcp-deployment",
+  "kind": "pull_request_checkpoint",
+  "merge_rule": "The owner authorized push and PR only. Merge only on a later owner instruction, through GitHub, after CI succeeds for the exact head; never push to main.",
+  "milestone": "M6",
+  "owner_authorization": "planning/prompts/2026-10-05T210657Z-clean-us-west1-check-env-push-pr.md",
+  "pull_request": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/17",
+  "scanner_review": "planning/evidence/m6-scanner-review-20261005.json",
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-05T21:09:24.491248+00:00",
+  "verification": "planning/evidence/m6-completion-los-angeles-20261005.json"
+}

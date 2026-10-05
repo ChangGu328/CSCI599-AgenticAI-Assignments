@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-preflight-new-project-20261005.json",
+      "sha256": "44d1ef49de26fdcf6f36407e4d0321e0c49c53e65a8e498d9b39d1e027845d96"
+    }
+  ],
+  "git_commit": "37ae34588c51b1e09e1c1c4bf60eee4e8f824982",
+  "id": "01791187916318826000-99261c698507",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M6 preflight for the new project csci599-agenticai-510708: ACTIVE without organization, education billing enabled, owner role, Run/Cloud Build/Artifact Registry APIs enabled, us-west1 available, Cloud Build default account has editor.",
+  "timestamp_utc": "2026-10-05T08:11:56.318844+00:00"
+}

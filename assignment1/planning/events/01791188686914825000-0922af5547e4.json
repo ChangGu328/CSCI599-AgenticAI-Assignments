@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M6",
+    "previous_status": "complete",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-completion-los-angeles-20261005.json",
+      "sha256": "ed8cdff9088553cd968fdad4a60b84a48f67ec8e2343075cedaaaccfd39c3ff8"
+    }
+  ],
+  "git_commit": "f8551c6f41c4844f0ace51cdc79dc4204035bdce",
+  "id": "01791188686914825000-0922af5547e4",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M6 re-verified after the owner moved the release to project csci599-agenticai-510708 in us-west2 (Los Angeles): preflight, digest-pinned revision, unauthenticated URL, 24/24 live checks; supersedes the deleted project's completion.",
+  "timestamp_utc": "2026-10-05T08:24:46.914851+00:00"
+}

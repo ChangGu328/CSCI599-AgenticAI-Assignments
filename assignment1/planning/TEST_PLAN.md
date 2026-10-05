@@ -418,3 +418,29 @@ Desktop's forwarder and the PID 1 `SIGTERM` problem. The third failed after its 
 on the process check's format. The M4 grounding grader still runs in-process; it does
 not target the container.
 
+## M6 live acceptance (ADR 0025)
+
+`scripts/verify_m5.py --live URL` runs the M5 native case plan without authentication
+against the public Cloud Run URL. Cloud Logging supplies the service's own request
+records, so the run is correlated as the native and container runs are. The plan's
+model rounds are bounded at eight, and no output cap applies, because production sets
+no budgets (ADR 0020); tool paths must still match exactly.
+
+| Test | Result |
+| --- | --- |
+| T-LIVE-01 | Passed. `/health` returned ok with three integrations in 0.11 s; seven invalid requests were rejected with zero usage. Ten chats passed: no-tool, Filesystem, Tavily, the weather chain, A/B recall, isolation, and prior-question recall. Four unfamiliar questions used the expected capability with successful tools, and all 21 requests correlated ([report](evidence/m6-live-acceptance-20261005.json)). |
+| DEPLOY-01 | Passed. The URL answers unauthenticated requests. The revision runs the digest-pinned image with 1 GiB, one CPU, a maximum of one instance, concurrency 8, a 300 s timeout, and a `/health` liveness probe. |
+
+### M6 Los Angeles redeployment
+
+The service now runs in `us-west2` (Los Angeles), in project `csci599-agenticai-510708`.
+
+- In `--live` mode, the route check accepts consecutive repeats of an expected tool,
+  because production has no tool budget. Wrong tool types, failed calls, and broken
+  weather order still fail; native and container runs keep exact routes.
+- The [first Los Angeles run](evidence/m6-live-acceptance-los-angeles-20261005.json)
+  passed 23 of 24 checks; it failed on two successful searches.
+- The [follow-up](evidence/m6-live-acceptance-los-angeles-followup-20261005.json)
+  passed all 24 checks for T-LIVE-01 and DEPLOY-01, against revision
+  `csci599-a1-00001-lb6`.
+

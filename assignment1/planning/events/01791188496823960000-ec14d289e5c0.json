@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-live-acceptance-los-angeles-20261005.json",
+      "sha256": "62922dec9bd4de9957412a4b979a91b539e5379c456bb076f0ff6608ee94aa97"
+    }
+  ],
+  "git_commit": "a8b23ca7fc8a2887390f9bd07775e8da83ac3a33",
+  "id": "01791188496823960000-ec14d289e5c0",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "First Los Angeles live run: 23/24. All chats and unfamiliar questions passed, but the FastAPI search case made two successful searches and failed the exact one-search tool path. Report preserved.",
+  "timestamp_utc": "2026-10-05T08:21:36.823974+00:00"
+}

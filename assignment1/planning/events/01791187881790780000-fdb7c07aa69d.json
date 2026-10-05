@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-05T081105Z-redeploy-new-project.md",
+      "sha256": "289b419abc4d2bc97175c34d8558c640ce41b390532ad3b1dff60fcf85c9aacf"
+    }
+  ],
+  "git_commit": "37ae34588c51b1e09e1c1c4bf60eee4e8f824982",
+  "id": "01791187881790780000-fdb7c07aa69d",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner deleted project csci599-assignment1-510707, created csci599-agenticai-510708 under the same account, and asked to redeploy without pushing (English translation).",
+  "timestamp_utc": "2026-10-05T08:11:21.790795+00:00"
+}

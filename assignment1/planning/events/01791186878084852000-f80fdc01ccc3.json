@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-deployment-decision-20261005.json",
+      "sha256": "f039d2ba6432fd02f6bbf6964e6f87304450f417715c63f063e1f4bea8cc1291"
+    }
+  ],
+  "git_commit": "bd1fa84d5928854d440adb34ee9e7fd72abc03f9",
+  "id": "01791186878084852000-f80fdc01ccc3",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0025: handout --set-env-vars credentials (owner), Artifact Registry us-west1 repository, digest-pinned csci599-a1 service with 1 GiB, max one instance, concurrency 8, 300 s timeout, /health liveness probe, no-role runtime account, idempotent deploy.sh, live acceptance via verify_m5 --live.",
+  "timestamp_utc": "2026-10-05T07:54:38.084868+00:00"
+}

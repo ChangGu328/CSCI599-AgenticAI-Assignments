@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-05T221159Z-merge-pr17-and-clean-branches.md",
+      "sha256": "1f388a7501f772c16df4a28d188c9f9b36664ac1033706e5d784c7b10fb9077c"
+    }
+  ],
+  "git_commit": "a2f270b590571a7319498afa71f640d2f9b4c1cc",
+  "id": "01791238381280396000-f850513c28d4",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner authorized merging PR 17 after exact-head CI passes and then deleting the merged branches a1/m6-gcp-deployment and a1/m5c-containerization (English translation).",
+  "timestamp_utc": "2026-10-05T22:13:01.280417+00:00"
+}

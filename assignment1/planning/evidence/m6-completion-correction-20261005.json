@@ -1,0 +1,14 @@
+{
+  "cause": "Arithmetic error by the acting agent when writing the report; the live report itself counts 14 chat requests and 17 correlated plan requests, which with the four unfamiliar questions and readiness gives 22.",
+  "correct_text": "All 22 HTTP requests (one readiness health check, seven invalid, ten planned, and four unfamiliar) were sent without credentials.",
+  "corrects": {
+    "path": "planning/evidence/m6-completion-20261005.json",
+    "sha256": "788ceb82f172d29c6d8b2906d732fb067d988e45285388cf960a8357a7fa5cd8"
+  },
+  "effect": "None on the acceptance result; the original report stays unchanged because the milestone event references its hash.",
+  "field": "acceptance[2].basis (unauthenticated endpoint validation)",
+  "kind": "evidence_correction",
+  "recorded_text": "All 25 HTTP requests (health, seven invalid, ten planned, four unfamiliar, plus readiness) were sent without credentials.",
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-05T08:06:19.632437+00:00"
+}

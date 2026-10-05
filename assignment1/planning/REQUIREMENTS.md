@@ -322,3 +322,38 @@ the image. ERR-01 and SEC-01 image checks passed in the arm64 and amd64 smoke ru
 DEPLOY-01, DEPLOY-04, and LIVE-01 remain M6 Cloud Run acceptance. See the
 [M5C completion report](evidence/m5c-completion-20261002.json).
 
+## M6 Cloud Run deployment (ADR 0025)
+
+DEPLOY-01 and DEPLOY-04 are met. The live service
+<https://csci599-a1-ulvog5uoha-uw.a.run.app> runs the M5C image by digest on Cloud Run in
+`us-west1`, uses the cloud OpenAI model, and needs no authentication. The
+[preflight](evidence/m6-preflight-20261005.json) recorded:
+- the active project and its education billing account;
+- the owner role, the enabled APIs, and region availability;
+- the absence of an organization policy.
+
+The [live acceptance run](evidence/m6-live-acceptance-20261005.json) passed 24 checks
+against the public URL, with request metadata correlated from Cloud Logging:
+- API-01, the HTTP contract and the seven invalid requests;
+- MEM-02/03/04 within the single instance;
+- AGENT-01/02/03 and MCP-01/02 across all three servers;
+- LIVE-01, four unfamiliar questions.
+
+ERR-01/02/03 fault injection stays native and container evidence, because faults are
+not injected into the public service. Service availability through grading is an
+ongoing obligation, and billed costs await the owner's billing check. See the
+[M6 completion report](evidence/m6-completion-20261005.json).
+
+## M6 redeployment to Los Angeles (ADR 0025 revision)
+
+The owner deleted the first project and redeployed to `csci599-agenticai-510708` in
+`us-west2`, which gcloud lists as Los Angeles. The current service is
+<https://csci599-a1-ir4mkrsy5a-wl.a.run.app>.
+
+DEPLOY-01, DEPLOY-04, LIVE-01, API-01, MEM-02/03/04, AGENT-01/02/03, and MCP-01/02 are
+re-verified there by the
+[follow-up live run](evidence/m6-live-acceptance-los-angeles-followup-20261005.json),
+which passed 24 checks without authentication. An earlier run failed one strict-route
+check, and its report is preserved. The first section's project and URL are now
+historical. See the [superseding completion report](evidence/m6-completion-los-angeles-20261005.json).
+

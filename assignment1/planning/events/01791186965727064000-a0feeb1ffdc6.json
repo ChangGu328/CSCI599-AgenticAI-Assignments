@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-preflight-20261005.json",
+      "sha256": "3f1385d7a0d27b4ae235bb2cf1fc433d6555062dae9e28163839e762f45e6889"
+    }
+  ],
+  "git_commit": "bd1fa84d5928854d440adb34ee9e7fd72abc03f9",
+  "id": "01791186965727064000-a0feeb1ffdc6",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M6 preflight: project ACTIVE without organization, education billing enabled, owner role, Run/Cloud Build/Artifact Registry APIs enabled, us-west1 available, Cloud Build default account has editor.",
+  "timestamp_utc": "2026-10-05T07:56:05.727084+00:00"
+}

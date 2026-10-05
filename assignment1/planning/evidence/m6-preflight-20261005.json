@@ -1,0 +1,47 @@
+{
+  "account": "The owner's personal Google account, designated by the owner; the address is withheld from the repository.",
+  "apis": {
+    "already_enabled": [
+      "logging.googleapis.com",
+      "storage.googleapis.com"
+    ],
+    "enabled_by_agent": [
+      "run.googleapis.com",
+      "cloudbuild.googleapis.com",
+      "artifactregistry.googleapis.com"
+    ]
+  },
+  "billing": {
+    "account_display_name": "Billing Account for Education",
+    "account_open": true,
+    "credit_balance": "Not visible through gcloud; the owner should confirm the education credit balance in the Cloud Console billing page.",
+    "enabled": true
+  },
+  "kind": "m6_preflight",
+  "permissions": {
+    "caller_role": "roles/owner",
+    "cloud_build_service_account": "Compute Engine default service account, which holds the default roles/editor in this organization-less project; no grant was needed.",
+    "runtime_service_account": "csci599-a1-runtime, created by deploy.sh with no project roles (ADR 0025)."
+  },
+  "project": {
+    "created_utc": "2026-10-05T07:48:32Z",
+    "id": "csci599-assignment1-510707",
+    "lifecycle": "ACTIVE",
+    "number": "900138948261",
+    "organization_parent": null
+  },
+  "prompt": "planning/prompts/2026-10-05T075309Z-start-m6.md",
+  "public_access": "The project has no organization, so no domain-restricted-sharing policy blocks an allUsers invoker binding; the deploy confirms it.",
+  "region": {
+    "available_for_cloud_run": true,
+    "selected": "us-west1"
+  },
+  "result": "passed",
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-05T07:56:05.674302+00:00",
+  "tooling": {
+    "docker_local": "29.7.2 (M5C only; not used for M6 builds)",
+    "gcloud_core": "2026.09.20",
+    "gcloud_sdk": "586.0.0"
+  }
+}

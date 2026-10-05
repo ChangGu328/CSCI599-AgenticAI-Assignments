@@ -1,0 +1,21 @@
+{
+  "branch": "a1/m6-gcp-deployment",
+  "change": "One exact report path was added to the existing exact-digest ADR 0023 API entry. deploy.sh, live reports, and preflight records produced no candidate; default rules stay active.",
+  "classified_findings": [
+    {
+      "count": 2,
+      "digest": "2a0ea753ee20a07103f29d86aebc27c16fd304c678c1bdf9ab5ab66a75ac8c0b",
+      "field": "app/api.py source digest (unchanged since c8e0940)",
+      "verification": "Recomputed SHA-256 of app/api.py."
+    }
+  ],
+  "kind": "scanner_review",
+  "limitations": [
+    "This branch has not been pushed, so no CI scan has run on it."
+  ],
+  "local_method": "Agent emulation of the default generic-api-key rule with this repository's allowlists; CI scans are authoritative.",
+  "post_change_emulation": "0 candidates over origin/main..HEAD.",
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-05T08:25:44.929442+00:00",
+  "trigger": "Emulation of the CI Gitleaks generic-api-key rule over origin/main..HEAD found 2 candidates: the unchanged public app/api.py digest in the M6 freeze-validation report m4-behavior-m6-heldout-offline-20261005.json."
+}

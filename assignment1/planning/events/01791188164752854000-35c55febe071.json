@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-region-decision-20261005.json",
+      "sha256": "44bf3802e0c41e36c8be423c07e2802ecad4e5b24861cad53d035f7108eedc22"
+    }
+  ],
+  "git_commit": "1aae87920af062ebaf8551ff7611adbd8f378e53",
+  "id": "01791188164752854000-35c55febe071",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "The m6-deploy-new-project-retry recorder was stopped while gcloud ran, so it has a start event without a finish event; Cloud Build 27909cc7 succeeded and deployed revision csci599-a1-00001-vdd in us-west1.",
+  "timestamp_utc": "2026-10-05T08:16:04.752866+00:00"
+}

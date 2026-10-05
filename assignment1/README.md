@@ -1,8 +1,11 @@
 # CSCI 599 Assignment 1: Tool-Using Agent with MCP
 
-**Status: M5 local acceptance and cross-audit repairs (ADR 0018-0023) are complete, and
-M5C local container acceptance passed (ADR 0024). M6 GCP deployment and M7 final
-submission are pending.**
+**Status: M5 local acceptance and cross-audit repairs (ADR 0018-0023) are complete. M5C
+local container acceptance (ADR 0024) and M6 Cloud Run deployment and live acceptance
+(ADR 0025) passed. M7 final submission is pending.**
+
+**Live service: <https://csci599-a1-ir4mkrsy5a-wl.a.run.app>** (`POST /chat`, `GET /health`;
+no authentication).
 The native FastAPI service uses LangGraph session memory, OpenAI, and three real
 MCP integrations. At M4 completion, four natural development questions passed through
 the real application and providers, including a dependent weather task. Four independently
@@ -58,8 +61,8 @@ content is English. Read [AGENTS.md](AGENTS.md) for development rules and
 
 Compatibility probes do not establish that the final HTTP agent satisfies a rubric
 criterion. M1 completion covers actual model, local/remote MCP, native memory,
-locked dependencies, and quality/reproduction evidence. Cloud readiness is pending
-in M6, not passed or waived. See [M1 setup and commands](planning/M1_COMPATIBILITY.md).
+locked dependencies, and quality/reproduction evidence. Cloud readiness was verified
+separately in M6 (see [Cloud Run deployment](#cloud-run-deployment)). See [M1 setup and commands](planning/M1_COMPATIBILITY.md).
 
 ## Foundation setup and checks
 
@@ -384,30 +387,31 @@ flowchart TD
     SAVE --> RESPONSE[Return response and safe metadata]
 ```
 
-## Proposed deployment topology
+## Deployment topology
 
-The final deployment command and secret handling remain to be verified. Ordinary
-configuration will use shell variables and `--set-env-vars`; the proposed secret
-path uses Secret Manager to inject credentials as runtime environment variables.
-Document the exact mechanism and its relationship to the course deployment example
-after it is tested.
+As in the handout, `.env` serves local development and is sourced into the shell for
+deployment. `deploy.sh` passes the credentials to Cloud Run with `--set-env-vars`
+([ADR 0025](planning/decisions/0025-m6-cloud-run-deployment.md)). The local container
+and Cloud Run use the same cloud model.
 
 ```mermaid
 flowchart LR
-    ENV[Local .env] --> NATIVE[Native local development M2-M5]
-    NATIVE -->|Native acceptance passed| LOCAL[Local container: docker build and run, verified in M5C]
-    ENV --> LOCAL
-    NATIVE <--> LLM[OpenAI cloud model]
-    LOCAL <--> LLM
-    ENV -->|Non-secret values| SHELL[Shell environment variables]
-    LOCAL -->|Container acceptance passed| BUILD[Release image build in M6]
-    COMMIT[Source at a recorded Git commit] --> BUILD
-    BUILD --> REGISTRY[Artifact Registry]
-    REGISTRY --> SERVICE[Cloud Run service]
-    SERVICE --> URL[Public HTTPS live URL]
+    subgraph LOCAL[Local development]
+        ENV[Local .env: OPENAI_API_KEY, TAVILY_API_KEY] --> NATIVE[Native service: uv run python main.py]
+        ENV -->|-e NAME, values from the shell| DOCKER[Local container: docker build and run, verified in M5C]
+        ENV -->|set -a; source .env| SHELL[Shell variables plus GCP_PROJECT_ID]
+    end
+    SHELL --> SCRIPT[deploy.sh]
+    SOURCE[Assignment source at a Git commit] --> SCRIPT
+    SCRIPT -->|gcloud builds submit| BUILD[Cloud Build: linux/amd64 image]
+    BUILD --> REGISTRY[Artifact Registry us-west2/csci599]
+    REGISTRY -->|image by digest| SERVICE[Cloud Run csci599-a1, us-west2 Los Angeles, 1 GiB, max 1 instance]
+    SCRIPT -->|--set-env-vars OPENAI_API_KEY, TAVILY_API_KEY, OPENAI_MODEL| SERVICE
+    SERVICE --> URL[Public HTTPS URL, unauthenticated]
+    NATIVE <--> LLM[OpenAI GPT-5.6 Sol]
+    DOCKER <--> LLM
     SERVICE <--> LLM
-    SHELL -->|--set-env-vars| SERVICE
-    SECRET[Secret Manager: proposed] -->|Runtime secret environment variables| SERVICE
+    SERVICE -->|stdout metadata| LOGS[Cloud Logging]
 ```
 
 ## Local container
@@ -457,52 +461,110 @@ uv run --frozen python -m scripts.verify_m5 --container csci599-a1 --output plan
 The [M5C completion report](planning/evidence/m5c-completion-20261002.json) records
 the passing runs and the three preserved failed attempts.
 
-## Runtime setup, run, and deployment
+## Cloud Run deployment
 
-Native setup and launch are documented above and in the
-[integration guide](planning/M3_MCP_INTEGRATIONS.md). The local container is described
-above; Cloud Run deployment remains M6 work.
-M1 locks Python 3.13.15, Node 24.21.0, and dependencies. M3 verifies
-the three real servers with the Open-Meteo replacement. M4 development behavior
-and held-out behavior have passed and were renewed after the M5 safety changes.
-M5 native safety and full HTTP acceptance passed. M5C then implements
-and verifies the container, including integrated image regression.
-Only after M5C passes will M6 create/select the GCP project, verify prerequisites,
-deploy the first service, and run final live acceptance. Docker and a GCP project
-are not prerequisites for M2-M5. M7 finalizes documentation and the standalone
-submission.
+Requirements:
+- the gcloud CLI, authenticated to an account that owns the project (the owner's
+  project is `csci599-agenticai-510708`, billed to an education billing account);
+- `.env` with `OPENAI_API_KEY` and `TAVILY_API_KEY`.
 
-Planned deployment requirements include:
+From this directory:
 
-- Read `PORT` and bind to `0.0.0.0`; `HOST` defaults to `0.0.0.0` when Cloud Run sets
-  `K_SERVICE` (ADR 0021).
-- Install Node exactly as pinned in `.node-version` from the official release
-  (checksum-verified, or copied from a matching official Node image stage). A
-  distribution `nodejs` package fails the startup check.
-- Allocate at least 1 GiB of memory; the idle service with both stdio servers used
-  about 349 MB locally, before any requests.
-- Configure a liveness probe on `/health`, which returns 503 when a local stdio MCP
-  child has failed, so the platform restarts the instance. An unavailable Tavily is
-  reported as `degraded` with HTTP 200, because a restart cannot repair it (ADR 0023).
-- An empty setting means its default, so an env file exported from `.env` starts the
-  same service (ADR 0023). An env file that sets `HOST=127.0.0.1` binds loopback in a
-  container, and Cloud Run reserves `PORT`.
-- Metadata logs go to stdout on Cloud Run (`A1_LOG_DESTINATION`), where Cloud
-  Logging collects them.
-- Build the release image for linux/amd64 from the M5C Dockerfile. It is verified on
-  linux/arm64 and smoke-tested as linux/amd64 under emulation, runs as non-root, and
-  installs MCP dependencies at build time (ADR 0024).
-- Use a cloud-accessible model, not a deployed local Ollama server.
-- Start with one application worker, minimum zero instances, and maximum one
-  instance; verify and document the limits of instance-lifetime memory.
-- Use `us-west1` unless an actual project constraint requires a documented change.
-  Region names and capabilities must be rechecked during deployment preflight.
-- Set the Cloud Run request timeout to at least the 180-second turn deadline, because
-  production has no output or call budgets (ADR 0020).
-- Keep the grading service available until grades are posted.
+```sh
+set -a; . ./.env; set +a
+GCP_PROJECT_ID=csci599-agenticai-510708 GCP_REGION=us-west2 ./deploy.sh
+```
 
-The final README must replace this section with verified setup, run, configuration,
-deployment, smoke-test, and troubleshooting instructions, including the live URL.
+[deploy.sh](deploy.sh) is idempotent:
+- it enables the Cloud Run, Cloud Build, and Artifact Registry APIs;
+- it creates the `csci599` Docker repository in `us-west2` and the runtime service
+  account `csci599-a1-runtime`, which holds no project roles;
+- it builds the M5C Dockerfile with Cloud Build for linux/amd64, tagged with the Git
+  commit;
+- it deploys service `csci599-a1` by image digest.
+
+The service runs with:
+- `--allow-unauthenticated`, `--memory 1Gi`, and `--cpu 1`;
+- `--min-instances 0` and `--max-instances 1`, so memory lives with the single
+  instance;
+- `--concurrency 8` and `--timeout 300` (the turn deadline is 180 seconds);
+- `--cpu-boost` and `--execution-environment gen2`;
+- a liveness probe on `/health` every 30 seconds.
+
+Credentials reach the service only through `--set-env-vars`. The script never prints
+them and contains none. Anyone with view access to the Cloud Run service can read them
+in the revision configuration.
+
+Differences from the handout's example:
+- an explicit regional Artifact Registry repository instead of a `gcr.io` path;
+- 1 GiB of memory instead of 512 MiB;
+- a liveness probe;
+- a dedicated runtime identity with no project roles.
+
+The region is `us-west2`, which gcloud lists as Los Angeles. The handout pairs
+`us-west1` with Los Angeles, but `us-west1` is Oregon, and `deploy.sh` defaults to
+`us-west2`. A `.env` copied from an older `.env.example` may still set
+`GCP_REGION=us-west1`, so pass `GCP_REGION=us-west2` or update the file.
+
+The current deployment on 2026-10-05:
+- Cloud Build `08358be1` ran for 108 seconds;
+- it built image `csci599-a1@sha256:3c5199d5654a...` (143.5 MB) from commit `a8b23ca`;
+- revision `csci599-a1-00001-lb6` in `us-west2` serves 100 percent of traffic.
+
+See the [preflight](planning/evidence/m6-preflight-new-project-20261005.json),
+[region decision](planning/evidence/m6-region-decision-20261005.json), and
+[live acceptance](planning/evidence/m6-live-acceptance-los-angeles-followup-20261005.json).
+
+Earlier deployments are kept as history:
+- The first deployment went to `us-west1` in project `csci599-assignment1-510707`, which
+  the owner later deleted. It passed live acceptance.
+- A `us-west1` redeployment in the current project finished before the region change
+  could stop it ([ADR 0025 revision](planning/decisions/0025-m6-cloud-run-deployment.md)).
+  The owner deleted its service, and its repository was then deleted
+  ([cleanup record](planning/evidence/m6-cleanup-env-check-20261005.json)).
+
+Smoke test:
+
+```sh
+curl -sS https://csci599-a1-ir4mkrsy5a-wl.a.run.app/health
+curl -sS https://csci599-a1-ir4mkrsy5a-wl.a.run.app/chat \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"What is 6 times 7?","session_id":"demo"}'
+```
+
+Live acceptance reuses the native and container checks:
+
+```sh
+GCP_PROJECT_ID=csci599-agenticai-510708 GCP_REGION=us-west2 uv run --frozen python -m scripts.verify_m5 \
+  --live https://csci599-a1-ir4mkrsy5a-wl.a.run.app --output planning/evidence/m6-live-<label>-YYYYMMDD.json
+```
+
+The live check repeats the native case plan. Production has no tool budget, so it
+accepts consecutive repeats of an expected tool; wrong tools and failed calls still fail.
+
+The first Los Angeles run passed 23 of 24 checks: the FastAPI search case searched twice
+successfully and failed the exact one-search route that the rule then required. Both
+reports are kept. The follow-up passed all 24 checks without authentication:
+- `/health` with all three integrations;
+- seven invalid requests, with zero usage confirmed in Cloud Logging;
+- ten chats across Filesystem, Tavily, the weather chain, A/B recall, isolation, and
+  prior-question recall;
+- four unfamiliar questions that used the expected capability with successful tools;
+- all 21 requests correlated with the service's own Cloud Logging records.
+
+Troubleshooting:
+- `/health` reports `degraded` when an integration is unavailable. It returns 503,
+  which triggers a liveness restart, only for a failed local stdio MCP child.
+- An unavailable Tavily keeps HTTP 200, and search answers say search is unavailable.
+- Memory is instance-lifetime: a session is forgotten after 30 idle minutes or when
+  Cloud Run scales the service to zero.
+- Read metadata with
+  `gcloud logging read 'resource.labels.service_name="csci599-a1"' --project csci599-agenticai-510708`.
+  The records hold identifiers and counts only, never prompts or answers.
+
+Native setup is documented above and in the
+[integration guide](planning/M3_MCP_INTEGRATIONS.md); the local container is described
+in the previous section.
 
 ## Verification plan
 
@@ -527,7 +589,7 @@ Open-Meteo protocol calls, bounded tool-backed chats, and cleanup. A fresh
 also passed. The [replacement completion report](planning/evidence/m3-open-meteo-completion-20260930.json)
 maps these results to the M3 criteria, and the
 [final follow-up](planning/evidence/m3-open-meteo-final-verification-20260930.json)
-records the exact-runtime rerun. Cloud Run checks remain M6 work.
+records the exact-runtime rerun. The Cloud Run checks were completed later, in M6.
 
 The original [accepted M4 development report](planning/evidence/m4-behavior-development-accepted-20260930.json)
 passes four natural queries: arithmetic containing an irrelevant weather keyword,
@@ -702,6 +764,30 @@ made 12 model calls (11,543 input and 360 output tokens) across seven chats. The
 docstring-only F1 correction then needed a new freeze: a development run and a fresh
 held-out run, 16 model calls with 16,297 input and 539 output tokens, both 4/4. See
 the [F1/F2 report](planning/evidence/final-audit-docs-verification-20261002.json).
+M6 used Google Cloud resources billed to the owner's education billing account.
+
+In the first project, `csci599-assignment1-510707` (deleted by the owner):
+- one Cloud Build build of about 101 seconds;
+- a 143.5 MB image and a 253 KB source archive;
+- Cloud Run requests and logs.
+
+Its live acceptance made 22 model calls, with 21,493 input and 721 output tokens.
+
+In the current project, `csci599-agenticai-510708`:
+- two Cloud Build builds of about 102 and 108 seconds, the first for the stopped
+  `us-west1` redeployment;
+- two 143.5 MB images, in `us-west1` and `us-west2`, and a 772 KB source archive;
+- two Cloud Run services, with request-based CPU and scale-to-zero;
+- Cloud Logging metadata.
+
+Its two Los Angeles live runs made 45 model calls, with 44,162 input and 1,495 output
+tokens, plus four Filesystem reads, five Tavily searches, four geocodes, and four
+forecasts.
+
+Cloud billing data is not available through the CLI, and the charge for this usage has
+not been confirmed. The owner should check the Billing reports page. This disclosure
+makes no claim that the usage fell within free tiers.
+
 M5C container acceptance ran four full container runs. The first two failed before any
 paid request. The last two each made 14 model calls: 28 calls in total, with 25,894
 input and 878 output tokens, and two Filesystem reads, two Tavily searches, two geocodes,

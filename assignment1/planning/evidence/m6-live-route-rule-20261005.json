@@ -1,0 +1,12 @@
+{
+  "adr": "planning/decisions/0025-m6-cloud-run-deployment.md",
+  "authority": "Agent verification-rule choice within the owner's M6 instruction.",
+  "decision": "In --live mode only, a planned case's tool route passes when its consecutive duplicate calls collapse to exactly the expected route (no other tool, dependency order kept, no-tool cases still need zero calls) and every call succeeded. Native and container acceptance keep the exact route under their evaluation caps.",
+  "disclosure": "The failed report stays unchanged, and a new run uses a new report name; both are disclosed. This is not a held-out behavior evaluation, so the ADR 0013 freeze does not apply.",
+  "prompt": "planning/prompts/2026-10-05T075309Z-start-m6.md",
+  "rationale": "Production sets no tool-call budget (ADR 0020), so repeating a successful search is valid behavior there; the unfamiliar questions already allow extra calls of the expected capability. The rule still rejects wrong or extra tool types, failed calls, and broken weather ordering.",
+  "schema_version": 1,
+  "status": "accepted",
+  "timestamp_utc": "2026-10-05T08:21:36.857239+00:00",
+  "trigger": "planning/evidence/m6-live-acceptance-los-angeles-20261005.json: the official_search case answered correctly with a returned official FastAPI URL after two successful tavily_search calls, and failed only the exact one-search path rule."
+}

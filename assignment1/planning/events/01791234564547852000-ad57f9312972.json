@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pr17-checkpoint-20261005.json",
+      "sha256": "2c4aa381557361bcec36f940f81d35ce1c608a16d622ef1b7966253193ea7ef2"
+    }
+  ],
+  "git_commit": "3509c68deba649b63e8cac74a9f3ab6591d05bba",
+  "id": "01791234564547852000-ad57f9312972",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Opened PR 17 for a1/m6-gcp-deployment at 3509c68; push and PR only, no merge authorized.",
+  "timestamp_utc": "2026-10-05T21:09:24.547866+00:00"
+}

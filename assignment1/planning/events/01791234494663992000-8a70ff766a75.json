@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-cleanup-env-check-20261005.json",
+      "sha256": "4782c35949acceb464bf705e10ec21325472ec8f6ac57ee4794befd4704fbf6b"
+    }
+  ],
+  "git_commit": "168b0f75be426108233feacc4099aa00a356605b",
+  "id": "01791234494663992000-8a70ff766a75",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "us-west1 service deleted by the owner; agent deleted the us-west1 repository csci599 (one stopped-redeploy image); us-west2 service and repository intact; owner's .env has GCP_REGION=us-west2 and both credentials set.",
+  "timestamp_utc": "2026-10-05T21:08:14.664011+00:00"
+}

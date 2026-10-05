@@ -1,0 +1,101 @@
+{
+ "acceptance": [
+  {
+   "criterion": "Create/select GCP project and verify billing/credits, APIs, permissions, region, and public-access prerequisites",
+   "evidence": [
+    {
+     "path": "planning/evidence/m6-preflight-20261005.json",
+     "sha256": "3f1385d7a0d27b4ae235bb2cf1fc433d6555062dae9e28163839e762f45e6889"
+    }
+   ],
+   "limitation": "The education credit balance is not visible through gcloud; the owner should confirm it in the Billing console.",
+   "status": "met"
+  },
+  {
+   "basis": "deploy.sh built with Cloud Build and deployed by digest on the first attempt; revision csci599-a1-00001-cz7 serves all traffic.",
+   "criterion": "First Cloud Run deployment and pinned release image/revision",
+   "evidence": [
+    {
+     "path": "planning/evidence/m6-live-acceptance-20261005.json",
+     "sha256": "538256d8ad33545076c0d2a981ad639b6fac6ab8662cfb54627bb2e2725cde5d"
+    }
+   ],
+   "status": "met"
+  },
+  {
+   "basis": "All 25 HTTP requests (health, seven invalid, ten planned, four unfamiliar, plus readiness) were sent without credentials.",
+   "criterion": "Unauthenticated endpoint validation",
+   "evidence": [
+    {
+     "path": "planning/evidence/m6-live-acceptance-20261005.json",
+     "sha256": "538256d8ad33545076c0d2a981ad639b6fac6ab8662cfb54627bb2e2725cde5d"
+    }
+   ],
+   "status": "met"
+  },
+  {
+   "basis": "24/24 live checks with Cloud Logging correlation: A/B recall, isolation, prior-question recall, all three MCP servers, the dependent weather chain, no-tool answers, four unfamiliar questions, and invalid-request errors with zero usage. README discloses measured GCP resource use and model usage.",
+   "criterion": "Cloud memory/tool/behavior/error tests and cost disclosure",
+   "evidence": [
+    {
+     "path": "planning/evidence/m6-live-acceptance-20261005.json",
+     "sha256": "538256d8ad33545076c0d2a981ad639b6fac6ab8662cfb54627bb2e2725cde5d"
+    }
+   ],
+   "limitation": "Fault injection (transport, tool, malformed response) is not performed on the public service; it remains native and container evidence. The billed amount awaits the owner's billing report.",
+   "status": "met"
+  }
+ ],
+ "acting_agent": "Claude Code with Claude Opus 5.5 (claude-opus-5-5)",
+ "base": "origin/main bd1fa84d5928854d440adb34ee9e7fd72abc03f9",
+ "branch": "a1/m6-gcp-deployment",
+ "decision": "planning/decisions/0025-m6-cloud-run-deployment.md",
+ "decision_snapshot": {
+  "path": "planning/evidence/m6-deployment-decision-20261005.json",
+  "sha256": "f039d2ba6432fd02f6bbf6964e6f87304450f417715c63f063e1f4bea8cc1291"
+ },
+ "kind": "milestone_completion",
+ "milestone": "M6",
+ "ongoing_obligations": [
+  "Keep the service deployed and the keys valid until grades are posted.",
+  "Do not change the service outside deploy.sh; a credential rotation requires a redeploy."
+ ],
+ "prompt": "planning/prompts/2026-10-05T075309Z-start-m6.md",
+ "release": {
+  "alternate_url": "https://csci599-a1-900138948261.us-west1.run.app",
+  "cloud_build_id": "a54b691e-4b24-45b9-8aad-13581179b643",
+  "cloud_build_seconds": 101,
+  "credential_delivery": "--set-env-vars from the sourced .env (owner decision, ADR 0025); values never recorded.",
+  "image": "us-west1-docker.pkg.dev/csci599-assignment1-510707/csci599/csci599-a1@sha256:1007e1c3c5ee82e09005970c3febedc38a97edc5f5767b684c8af0d07a1c35b1",
+  "image_built_from_commit": "f746664",
+  "image_inputs_unchanged_since": "f746664 (later commits change scripts and documentation only)",
+  "image_size_bytes": 143458683,
+  "project": "csci599-assignment1-510707",
+  "region": "us-west1",
+  "revision": "csci599-a1-00001-cz7",
+  "service": "csci599-a1",
+  "settings": {
+   "concurrency": "8",
+   "cpu": "1",
+   "liveness_path": "/health",
+   "max_instances": "1",
+   "memory": "1Gi",
+   "timeout_seconds": "300"
+  },
+  "url": "https://csci599-a1-ulvog5uoha-uw.a.run.app"
+ },
+ "schema_version": 1,
+ "timestamp_utc": "2026-10-05T08:06:00.739024+00:00",
+ "usage": {
+  "gcp": "One Cloud Build build (~101 s, default pool), 143.5 MB in Artifact Registry, 253 KB build source in Cloud Storage, Cloud Run requests, Cloud Logging metadata.",
+  "live_input_tokens": 21493,
+  "live_model_calls": 22,
+  "live_output_tokens": 721,
+  "tool_calls": {
+   "filesystem_read_text_file": 2,
+   "tavily_search": 2,
+   "weather_geocode_location": 2,
+   "weather_get_forecast": 2
+  }
+ }
+}

@@ -308,6 +308,16 @@ a command argument or summary.
     stdio MCP integration has failed; an unavailable Tavily is reported as
     `degraded` with HTTP 200, because a restart cannot repair it (ADR 0023);
   - rely on the `K_SERVICE` defaults for `0.0.0.0` binding and stdout metadata logs.
+- Deploy only with `deploy.sh` (ADR 0025):
+  - Cloud Build builds the M5C image, which goes to Artifact Registry `us-west2/csci599`
+    (`us-west2` is Los Angeles; the handout's `us-west1` is Oregon);
+  - service `csci599-a1` is deployed by digest with the ADR 0025 settings and runs
+    as a runtime account that holds no project roles.
+  - Credentials follow the owner's choice of the handout method: values from the
+    sourced `.env` are passed with `--set-env-vars`.
+  - Never print, log, or record those values. Read deployed facts only with field
+    formats that exclude environment values.
+  - Verify the live service with `scripts/verify_m5.py --live URL`.
 - An empty setting, whether from the environment or `.env`, means its default
   (ADR 0023), so an exported `.env` or a container env file starts the same service.
 - Quotation checks in the production contract and the M4 grader ignore only Markdown

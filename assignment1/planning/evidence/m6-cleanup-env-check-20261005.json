@@ -1,0 +1,36 @@
+{
+  "agent_action": {
+    "command": "gcloud artifacts repositories delete csci599 --location us-west1 --project csci599-agenticai-510708 --quiet",
+    "deleted": "Artifact Registry repository csci599 in us-west1, which held one image (tag 1aae87920af0, sha256:9e40e19b30f0b1e8c6b168db6392cf747c0531d1bdbfbc875dc3d460684417a4) from the stopped redeploy build 27909cc7; no service referenced it."
+  },
+  "env_check": {
+    "GCP_PROJECT_ID": "empty; deploy.sh requires it on the command line, as the README shows",
+    "GCP_REGION": "us-west2 (updated by the owner)",
+    "OPENAI_MODEL": "gpt-5.6-sol",
+    "credentials": {
+      "OPENAI_API_KEY": "set, compatible with --set-env-vars",
+      "TAVILY_API_KEY": "set, compatible with --set-env-vars"
+    },
+    "file_mode": "0600",
+    "method": "Non-secret deployment lines read directly; credentials checked only for presence and deploy.sh character set; nothing printed or recorded.",
+    "settings_load": "load_settings succeeds: production defaults (no output limit, 120/180 s timeouts, 1800 s idle expiry); HOST and PORT are local-only values"
+  },
+  "kind": "m6_cleanup_and_configuration_check",
+  "owner_action": "The owner deleted the us-west1 Cloud Run service csci599-a1 (revision csci599-a1-00001-vdd); gcloud lists no us-west1 service.",
+  "project": "csci599-agenticai-510708",
+  "prompt": "planning/prompts/2026-10-05T210657Z-clean-us-west1-check-env-push-pr.md",
+  "result": "passed",
+  "schema_version": 1,
+  "state_after": {
+    "artifact_registry": {
+      "us-west1": [],
+      "us-west2": [
+        "csci599 with the release image sha256:3c5199d5654a8ae545c16d2716a2158278161f48d30daf15ba191cde75234a63 (tag a8b23ca7fc8a)"
+      ]
+    },
+    "cloud_run_services": [
+      "csci599-a1 in us-west2: https://csci599-a1-ir4mkrsy5a-wl.a.run.app (health 200)"
+    ]
+  },
+  "timestamp_utc": "2026-10-05T21:08:14.617071+00:00"
+}
