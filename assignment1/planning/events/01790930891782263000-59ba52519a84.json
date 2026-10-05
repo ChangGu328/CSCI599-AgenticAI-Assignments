@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5c-container-online-arm64-20261002.json",
+      "sha256": "1742ffa548b77e3bf33cf8bcefb927fe3ae1172ab0e8d50421f586972f0bac4b"
+    }
+  ],
+  "git_commit": "cd17e4b49d48a8fb26396f54d7c83643db5f1633",
+  "id": "01790930891782263000-59ba52519a84",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5C contract and arm64 smoke passed; the first full container run failed before any paid request: the port was not published and the evaluation request deadline (90 s) was below the default model timeout. Report preserved.",
+  "timestamp_utc": "2026-10-02T08:48:11.782278+00:00"
+}

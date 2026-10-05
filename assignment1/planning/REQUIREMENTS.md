@@ -307,3 +307,18 @@ cap, and that failure is preserved. A second fresh suite passed 4/4, and
 [M5 native acceptance](evidence/m5-native-online-pre-m5c-20261002.json) passed 22/22.
 Container and Cloud Run evidence remain M5C and M6 work. See the
 [verification report](evidence/pre-m5c-verification-20261002.json).
+
+## M5C container acceptance (ADR 0024)
+
+DEPLOY-02 and DEPLOY-03 are verified locally:
+- injected `PORT` with `0.0.0.0` binding;
+- a digest-pinned multi-stage image with numeric non-root user 10001;
+- an exec-form command under `tini`.
+
+OWNER-11 is met: the container came only after native acceptance. The
+[full container run](evidence/m5c-container-online-arm64-final-20261002.json) passed 29
+checks and repeated API-01, MEM-02/03/04, AGENT-01/02/03, and MCP-01/02 behavior through
+the image. ERR-01 and SEC-01 image checks passed in the arm64 and amd64 smoke runs.
+DEPLOY-01, DEPLOY-04, and LIVE-01 remain M6 Cloud Run acceptance. See the
+[M5C completion report](evidence/m5c-completion-20261002.json).
+

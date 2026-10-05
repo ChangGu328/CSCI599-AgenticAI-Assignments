@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5c-container-decision-20261002.json",
+      "sha256": "73176eecd2f1a122de1c3f0dab01e1926e3f7edaf0fb017b07c331bccb28d5e9"
+    }
+  ],
+  "git_commit": "1496bab11719f06f0e964398f085c083051c4cb2",
+  "id": "01790930698149570000-08288303c39f",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Add the M5C Dockerfile and container acceptance modes (contract, smoke, full) in verify_m5 with unit tests; refactor readiness and log reading for reuse.",
+  "timestamp_utc": "2026-10-02T08:44:58.149586+00:00"
+}

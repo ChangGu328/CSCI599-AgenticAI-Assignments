@@ -247,6 +247,14 @@ a command argument or summary.
   Run `python -m scripts.verify_m5 --offline --output <fresh-evidence-path>` in
   the locked environment for CI; live acceptance requires explicit `--online`
   invocation and a fresh evidence path. Keep failed reports unchanged.
+- Build the image from the assignment `Dockerfile` (ADR 0024) and verify it with the
+  same tool:
+  - `--container-contract` needs no Docker and runs in CI;
+  - `--container-smoke IMAGE` makes no paid call;
+  - `--container IMAGE` runs the native case plan against a hardened container.
+
+  Pass credentials to `docker run` only as named variables (`-e NAME`), never through
+  `--env-file .env` or the image.
 
 ## Security and operational constraints
 

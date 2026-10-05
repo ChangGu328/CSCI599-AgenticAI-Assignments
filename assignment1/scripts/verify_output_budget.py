@@ -399,7 +399,8 @@ def run_scenario(
                 base_url=f"http://127.0.0.1:{port}", trust_env=False, follow_redirects=False
             ) as client:
                 state.instance_id = ""
-                readiness(client, process, state)
+                running = process
+                readiness(client, lambda: running.poll() is None, state)
                 session = "budget-" + uuid4().hex
                 for chat in scenario.chats:
                     if state.model_requests_started >= MAX_CHAT_REQUESTS:

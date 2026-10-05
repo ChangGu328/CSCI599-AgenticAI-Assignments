@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5c-init-decision-20261002.json",
+      "sha256": "17f322cdf9c9c2da448a2f96ad682f5d8f4b21c50248942feae5b73956e2b75e"
+    }
+  ],
+  "git_commit": "0a78e5255dd413bf9655dcd227f8de473cea819b",
+  "id": "01790931064309644000-27eb107315a4",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0024 revision: tini as PID 1 from a separate init stage (python as PID 1 ignored an early SIGTERM), early-SIGTERM smoke check, and transport-tolerant readiness.",
+  "timestamp_utc": "2026-10-02T08:51:04.309662+00:00"
+}

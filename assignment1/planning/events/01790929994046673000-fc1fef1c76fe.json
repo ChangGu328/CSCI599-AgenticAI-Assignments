@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-02T083258Z-start-m5c.md",
+      "sha256": "d3d01e6de650540fa542a736332847f4b5970094c2e48b90c8fcce6b7c70c432"
+    }
+  ],
+  "git_commit": "bfea37a60a55b503588de8f111a3de1c66d6782e",
+  "id": "01790929994046673000-fc1fef1c76fe",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instructed: Go into M5C. Authorizes local containerization and image verification; no GCP, registry, push, or PR.",
+  "timestamp_utc": "2026-10-02T08:33:14.046690+00:00"
+}

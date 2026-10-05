@@ -1,7 +1,8 @@
 # CSCI 599 Assignment 1: Tool-Using Agent with MCP
 
-**Status: M5 local acceptance complete, followed by cross-audit repairs (ADR 0018-0023).
-M5C containerization, M6 GCP deployment, and M7 final submission are pending.**
+**Status: M5 local acceptance and cross-audit repairs (ADR 0018-0023) are complete, and
+M5C local container acceptance passed (ADR 0024). M6 GCP deployment and M7 final
+submission are pending.**
 The native FastAPI service uses LangGraph session memory, OpenAI, and three real
 MCP integrations. At M4 completion, four natural development questions passed through
 the real application and providers, including a dependent weather task. Four independently
@@ -394,7 +395,7 @@ after it is tested.
 ```mermaid
 flowchart LR
     ENV[Local .env] --> NATIVE[Native local development M2-M5]
-    NATIVE -->|Native acceptance passed| LOCAL[Local container verification M5C]
+    NATIVE -->|Native acceptance passed| LOCAL[Local container: docker build and run, verified in M5C]
     ENV --> LOCAL
     NATIVE <--> LLM[OpenAI cloud model]
     LOCAL <--> LLM
@@ -409,10 +410,58 @@ flowchart LR
     SECRET[Secret Manager: proposed] -->|Runtime secret environment variables| SERVICE
 ```
 
+## Local container
+
+The [Dockerfile](Dockerfile) builds a multi-stage, non-root image
+([ADR 0024](planning/decisions/0024-m5c-container-image-and-acceptance.md)):
+- All base images are pinned by digest.
+- Python packages come from `uv.lock`, without development tools.
+- The MCP servers come from `package-lock.json`.
+- The runtime is `python:3.13.15-slim` plus the official Node v24.21.0 binary and
+  `tini` as PID 1.
+- It has no npm or `npx`, so startup never downloads packages.
+- It runs as user `10001`, logs metadata to stdout, and binds `0.0.0.0` on `PORT`
+  (default 8080).
+
+From this directory:
+
+```sh
+docker build -t csci599-a1 .
+set -a; . ./.env; set +a
+docker run --rm -p 127.0.0.1:8080:8080 -e OPENAI_API_KEY -e TAVILY_API_KEY csci599-a1
+```
+
+Pass credentials only as named variables (`-e NAME`, value taken from your shell).
+Do not use `--env-file .env`: its `HOST=127.0.0.1` would bind loopback inside the
+container. The image contains no credentials, `.env`, tests, planning records, or
+scripts.
+
+Container acceptance reuses the native M5 checks:
+
+```sh
+uv run --frozen python -m scripts.verify_m5 --container-contract --output planning/evidence/m5c-container-contract-<label>-YYYYMMDD.json
+uv run --frozen python -m scripts.verify_m5 --container-smoke csci599-a1 --output planning/evidence/m5c-container-smoke-<label>-YYYYMMDD.json
+uv run --frozen python -m scripts.verify_m5 --container csci599-a1 --output planning/evidence/m5c-container-online-<label>-YYYYMMDD.json
+```
+
+- **Contract mode** needs no Docker and also runs in CI.
+- **Smoke mode** makes no paid call. It checks:
+  - identity and file contents;
+  - an exported-filesystem secret scan;
+  - startup with `--network none`;
+  - Tavily-outage health;
+  - an early `SIGTERM`.
+- **Full mode** adds the native 22-check plan, run against a hardened container:
+  read-only root filesystem, no capabilities, 1 GiB, one CPU, and `PORT=9090`.
+
+The [M5C completion report](planning/evidence/m5c-completion-20261002.json) records
+the passing runs and the three preserved failed attempts.
+
 ## Runtime setup, run, and deployment
 
 Native setup and launch are documented above and in the
-[integration guide](planning/M3_MCP_INTEGRATIONS.md). Deployment remains unimplemented.
+[integration guide](planning/M3_MCP_INTEGRATIONS.md). The local container is described
+above; Cloud Run deployment remains M6 work.
 M1 locks Python 3.13.15, Node 24.21.0, and dependencies. M3 verifies
 the three real servers with the Open-Meteo replacement. M4 development behavior
 and held-out behavior have passed and were renewed after the M5 safety changes.
@@ -440,8 +489,9 @@ Planned deployment requirements include:
   container, and Cloud Run reserves `PORT`.
 - Metadata logs go to stdout on Cloud Run (`A1_LOG_DESTINATION`), where Cloud
   Logging collects them.
-- Build a slim multi-stage image and run as a non-root user.
-- Install MCP dependencies during image construction instead of at cold start.
+- Build the release image for linux/amd64 from the M5C Dockerfile. It is verified on
+  linux/arm64 and smoke-tested as linux/amd64 under emulation, runs as non-root, and
+  installs MCP dependencies at build time (ADR 0024).
 - Use a cloud-accessible model, not a deployed local Ollama server.
 - Start with one application worker, minimum zero instances, and maximum one
   instance; verify and document the limits of instance-lifetime memory.
@@ -652,6 +702,12 @@ made 12 model calls (11,543 input and 360 output tokens) across seven chats. The
 docstring-only F1 correction then needed a new freeze: a development run and a fresh
 held-out run, 16 model calls with 16,297 input and 539 output tokens, both 4/4. See
 the [F1/F2 report](planning/evidence/final-audit-docs-verification-20261002.json).
+M5C container acceptance ran four full container runs. The first two failed before any
+paid request. The last two each made 14 model calls: 28 calls in total, with 25,894
+input and 878 output tokens, and two Filesystem reads, two Tavily searches, two geocodes,
+and two forecasts. The smoke runs used only synthetic credentials and made no paid call;
+their outage check sends a deliberately invalid key to Tavily. Image builds used local
+Docker only; no Cloud Build or registry was used.
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured

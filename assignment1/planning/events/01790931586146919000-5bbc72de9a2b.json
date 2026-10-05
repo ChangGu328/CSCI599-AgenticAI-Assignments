@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M5C",
+    "previous_status": "pending",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m5c-completion-20261002.json",
+      "sha256": "97bec50d8de2c241611b543ecbca73495ec688fb6cbc0bcf17dd4b9927c25ee0"
+    }
+  ],
+  "git_commit": "ab35d75f90a2b77af4081b39de80ae6a706fb28b",
+  "id": "01790931586146919000-5bbc72de9a2b",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "Local container acceptance passed: digest-pinned multi-stage non-root image with tini; contract, arm64 and amd64 smoke, and a 29-check hardened container run on PORT 9090 with three MCP servers, memory, behavior, and safety; three failed attempts preserved.",
+  "timestamp_utc": "2026-10-02T08:59:46.146950+00:00"
+}

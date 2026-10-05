@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-05T071847Z-push-pr-and-merge-m5c.md",
+      "sha256": "0daffe246a0c3a1aa43f7420d6710b60bafb5873552925cc5a26ff8444c0a19e"
+    }
+  ],
+  "git_commit": "93875324bb262a0cfbc8d5d7122d8acabc2d7a60",
+  "id": "01791184745226037000-b83f62bd32ab",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner authorized pushing a1/m5c-containerization, opening a PR to main, and merging after exact-head CI passes (English translation).",
+  "timestamp_utc": "2026-10-05T07:19:05.226058+00:00"
+}

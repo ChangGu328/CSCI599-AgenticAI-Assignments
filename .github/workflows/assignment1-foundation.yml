@@ -92,6 +92,9 @@ jobs:
       - name: Validate M5 native acceptance controls without provider calls
         working-directory: assignment1
         run: python3 scripts/workflow.py run --label ci-m5-native-contract -- uv run --frozen python -m scripts.verify_m5 --offline --output planning/evidence/m5-native-ci-20260930.json
+      - name: Check the M5C Dockerfile and ignore contract without Docker
+        working-directory: assignment1
+        run: python3 scripts/workflow.py run --label ci-m5c-container-contract -- uv run --frozen python -m scripts.verify_m5 --container-contract --output planning/evidence/m5c-container-contract-ci-20261002.json
       - name: Audit locked dependency environment
         working-directory: assignment1
         run: |
