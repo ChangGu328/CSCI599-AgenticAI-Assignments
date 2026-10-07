@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-redeploy-travel-20261007.json",
+      "sha256": "5c3e0eb229c1310bd447e6989729e47310711bea4d79002df574ce11ae269c33"
+    }
+  ],
+  "git_commit": "17920f37bb3ce8009896fef8c8f74811f87e169a",
+  "id": "01791334490119076000-ede675fcdc0a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Redeployed with deploy.sh: Cloud Build 7510ac7a (102.8 s), revision csci599-a1-00002-g5r, image sha256:3642a6cd; the deploy log held neither credential value.",
+  "timestamp_utc": "2026-10-07T00:54:50.119088+00:00"
+}

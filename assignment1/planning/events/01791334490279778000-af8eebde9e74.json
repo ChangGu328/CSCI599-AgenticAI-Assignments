@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/la-travel-notes-completion-20261007.json",
+      "sha256": "00d1b5e6f4fd13e6aa6c8ca3afc08b124fcd3090be8e236527e9e48bd62aaca0"
+    }
+  ],
+  "git_commit": "17920f37bb3ce8009896fef8c8f74811f87e169a",
+  "id": "01791334490279778000-af8eebde9e74",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0026 accepted: local gates, development, regression, held-out, native M5, M5C container, redeployment, and live acceptance all passed; 90 model calls in total.",
+  "timestamp_utc": "2026-10-07T00:54:50.279792+00:00"
+}

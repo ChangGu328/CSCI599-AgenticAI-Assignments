@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-live-travel-20261007.json",
+      "sha256": "7b6d34053d6c307939fd6bbf0c514b7085f8026c5497d7b31ac3adea60917540"
+    }
+  ],
+  "git_commit": "17920f37bb3ce8009896fef8c8f74811f87e169a",
+  "id": "01791334490159860000-51d9b3fa5ba4",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Live acceptance on the public URL passed 24/24 with Cloud Logging correlation, including the new note, geocode, and forecast trip chain.",
+  "timestamp_utc": "2026-10-07T00:54:50.159871+00:00"
+}

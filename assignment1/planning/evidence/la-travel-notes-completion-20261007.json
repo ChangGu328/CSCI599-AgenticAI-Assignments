@@ -1,0 +1,198 @@
+{
+  "acceptance": [
+    {
+      "basis": "563 tests and 189 subtests, ruff check, ruff format --check, and mypy pass; offline M1, M3, M4 (development, regression, held-out), M5, M5C contract, and output-budget checks pass.",
+      "criterion": "Local quality gates",
+      "evidence": [
+        {
+          "path": "planning/evidence/m1-offline-travel-20261007.json",
+          "sha256": "e1bb4cda17bb7d76167214ea0ad9f2270046e4987e66bc6c46fdf7daaae8dfe6"
+        },
+        {
+          "path": "planning/evidence/m3-open-meteo-offline-travel-20261007.json",
+          "sha256": "f00da464c6e5281dabee16de89d11e0cdd3703fc321e7378a69b4c275e56ec56"
+        },
+        {
+          "path": "planning/evidence/m4-behavior-travel-development-offline-20261007.json",
+          "sha256": "c93e2e0639888499df97438d734a7eede05f80e22fb56f25d693fd641792fa19"
+        },
+        {
+          "path": "planning/evidence/m4-behavior-travel-regression-offline-20261007.json",
+          "sha256": "beac702fcd793e720294ff60f757075c691ec2a9553bc29b89eedfe9df18017c"
+        },
+        {
+          "path": "planning/evidence/m4-behavior-travel-heldout-offline-20261007.json",
+          "sha256": "c33417247668fc441207710d5ac3fa4b957c038fd2c30980662ef2970eb4fb4c"
+        },
+        {
+          "path": "planning/evidence/m5-native-offline-travel-20261007.json",
+          "sha256": "617513e1f0947ac0f80b7c627e03a193cd7429f68fbcb5c717f0e60d250d9616"
+        },
+        {
+          "path": "planning/evidence/m5c-container-contract-travel-20261007.json",
+          "sha256": "5cd1a99038d74c9b06aca99654005cfb516d010d28d089226b6f82d090fd1ff3"
+        },
+        {
+          "path": "planning/evidence/output-budget-offline-travel-20261007.json",
+          "sha256": "ee4f328563fa1287b94f9c33807a068bee5f0f0597c58459b9d965dcec555a42"
+        }
+      ],
+      "status": "met"
+    },
+    {
+      "basis": "Development 4/4 and regression 4/4 on their first live runs; runtime frozen; an independent subagent authored the held-out suite, which passed 4/4 on its single execution.",
+      "criterion": "ADR 0013 cycle",
+      "evidence": [
+        {
+          "path": "planning/evidence/m4-behavior-travel-development-20261007.json",
+          "sha256": "3dccc6c58c3915f68fb382ab442ab6717b15b20fd9830ef7c5fd3d6fe8e533d8"
+        },
+        {
+          "path": "planning/evidence/m4-behavior-travel-regression-20261007.json",
+          "sha256": "cf90a0cf855f5cd26a22766349c968f8a26390c13cd253941d471d8cdc66f5be"
+        },
+        {
+          "path": "planning/evidence/m4-runtime-freeze-travel-20261007.json",
+          "sha256": "27b53f63941bd6c4a97788ef26398a3aa9f2d056436276a1f5854c7e92443270"
+        },
+        {
+          "path": "planning/evidence/travel-heldout-authoring-20261007.json",
+          "sha256": "60d2756be969db02f059381dc760acdef9220e084dee6338c5a46770adcb2e28"
+        },
+        {
+          "path": "planning/evidence/m4-behavior-travel-heldout-20261007.json",
+          "sha256": "d0be6fb4b55efd1aa69ee854cfc0254545fa3c7fc2df6d6187e9d802f4d9f343"
+        }
+      ],
+      "status": "met"
+    },
+    {
+      "basis": "22/22 checks over 17 requests with all three MCP servers.",
+      "criterion": "Native M5 acceptance",
+      "evidence": [
+        {
+          "path": "planning/evidence/m5-native-online-travel-20261007.json",
+          "sha256": "33ec169073d16d46d03ba5eabbe511ffd19c86732c2e728f28fcfc5d4cab753d"
+        }
+      ],
+      "status": "met"
+    },
+    {
+      "basis": "7/7 checks; the revised note-then-search chain read the open-questions note and searched.",
+      "criterion": "Unbudgeted production behavior (ADR 0018/0020 verifier)",
+      "evidence": [
+        {
+          "path": "planning/evidence/output-budget-online-travel-20261007.json",
+          "sha256": "362e8dee6ca22b277205d819a98eb018d1ac3767a9270959bd0928cc3cdb5e55"
+        }
+      ],
+      "status": "met"
+    },
+    {
+      "basis": "Image csci599-a1:travel-2ab7171 (arm64, sha256:ff26d8ae30881598332e75569c3f99836663d608b072fe594bae1378d4bdd0af) passed 7/7 smoke and 29/29 full checks.",
+      "criterion": "M5C container acceptance",
+      "evidence": [
+        {
+          "path": "planning/evidence/m5c-container-smoke-travel-20261007.json",
+          "sha256": "4e3893fe336e0ae20f17dc5c39ecdbdfa1c82d11df6757b092a46fd876f0630a"
+        },
+        {
+          "path": "planning/evidence/m5c-container-travel-20261007.json",
+          "sha256": "0aa0529d1b98e180637d1a40e3ba1a760472ecf2a13c7bfcdbec4d4c4b318f44"
+        }
+      ],
+      "status": "met"
+    },
+    {
+      "basis": "Revision csci599-a1-00002-g5r serves 100 percent of traffic; the live run passed 24/24 with Cloud Logging correlation, including the new trip-weather chain (note read, geocode, forecast).",
+      "criterion": "Cloud Run redeployment and live acceptance",
+      "evidence": [
+        {
+          "path": "planning/evidence/m6-redeploy-travel-20261007.json",
+          "sha256": "5c3e0eb229c1310bd447e6989729e47310711bea4d79002df574ce11ae269c33"
+        },
+        {
+          "path": "planning/evidence/m6-live-travel-20261007.json",
+          "sha256": "7b6d34053d6c307939fd6bbf0c514b7085f8026c5497d7b31ac3adea60917540"
+        }
+      ],
+      "status": "met"
+    }
+  ],
+  "acting_agent": "Claude Code with Claude Opus 5.5 (claude-opus-5-5)",
+  "base": "origin/main at 6a846abf50682155fb8268f9d47053a2b5ad54fb",
+  "branch": "feat/a1-la-travel-notes",
+  "decision": "planning/decisions/0026-la-travel-demonstration-notes.md",
+  "decision_snapshot": {
+    "path": "planning/evidence/la-travel-notes-decision-20261007.json",
+    "sha256": "4dfd8fdd2dcc4789046cce7a642f56b36d306922c4bd75edc8bac33054f45a2a"
+  },
+  "kind": "change_acceptance",
+  "limitations": [
+    "The evaluator grades a single exact quotation for the file category; cross-server trip chains are verified by the live unfamiliar question and the output-budget chain, not by the four-category evaluator.",
+    "Billed amounts are not available from the CLI; the owner should confirm them in the Billing console.",
+    "Cold start was not measured."
+  ],
+  "not_authorized": "No push, pull request, or merge.",
+  "prompts": [
+    "planning/prompts/2026-10-07T003234Z-filesystem-notes-recommendation.md",
+    "planning/prompts/2026-10-07T003234Z-adopt-la-travel-notes.md"
+  ],
+  "release": {
+    "image_built_from_commit": "17920f37bb3c",
+    "image_digest": "sha256:3642a6cd8333a021c68a3a86373126d8888b1a3b60e10e19290b10e2f6a026c5",
+    "revision": "csci599-a1-00002-g5r",
+    "url": "https://csci599-a1-ir4mkrsy5a-wl.a.run.app"
+  },
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-07T00:54:35.360618+00:00",
+  "usage": {
+    "m4_development": {
+      "input_tokens": 9694,
+      "model_calls": 8,
+      "output_tokens": 292
+    },
+    "m4_heldout": {
+      "input_tokens": 9328,
+      "model_calls": 8,
+      "output_tokens": 274
+    },
+    "m4_regression": {
+      "input_tokens": 9496,
+      "model_calls": 8,
+      "output_tokens": 264
+    },
+    "m5_native": {
+      "input_tokens": 15258,
+      "model_calls": 14,
+      "output_tokens": 447
+    },
+    "m5c_container": {
+      "input_tokens": 15243,
+      "model_calls": 14,
+      "output_tokens": 432
+    },
+    "m6_live": {
+      "input_tokens": 27854,
+      "model_calls": 24,
+      "output_tokens": 843
+    },
+    "output_budget": {
+      "input_tokens_known": 63442,
+      "model_calls": 14,
+      "note": "One deadline-cut chat reports unknown usage.",
+      "output_tokens_known": 3985
+    },
+    "total": {
+      "input_tokens_at_least": 150315,
+      "model_calls": 90,
+      "output_tokens_at_least": 6537,
+      "tool_calls": {
+        "filesystem_read_text_file": 8,
+        "tavily_search": 10,
+        "weather_geocode_location": 10,
+        "weather_get_forecast": 10
+      }
+    }
+  }
+}

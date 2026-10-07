@@ -1,0 +1,26 @@
+{
+  "allowlist_scope": "Exact field, exact digest, and these twelve explicitly named report paths; default rules stay active for every other path.",
+  "allowlisted_reports": [
+    "planning/evidence/m3-open-meteo-offline-travel-20261007.json",
+    "planning/evidence/m4-behavior-travel-development-20261007.json",
+    "planning/evidence/m4-behavior-travel-development-offline-20261007.json",
+    "planning/evidence/m4-behavior-travel-regression-20261007.json",
+    "planning/evidence/m4-behavior-travel-regression-offline-20261007.json",
+    "planning/evidence/m4-behavior-travel-heldout-20261007.json",
+    "planning/evidence/m4-behavior-travel-heldout-offline-20261007.json",
+    "planning/evidence/m4-runtime-freeze-travel-20261007.json",
+    "planning/evidence/m5-native-offline-travel-20261007.json",
+    "planning/evidence/m5-native-online-travel-20261007.json",
+    "planning/evidence/output-budget-offline-travel-20261007.json",
+    "planning/evidence/output-budget-online-travel-20261007.json"
+  ],
+  "credential_values_present": false,
+  "digest": "2a0ea753ee20a07103f29d86aebc27c16fd304c678c1bdf9ab5ab66a75ac8c0b",
+  "digest_basis": "Recomputed from the unchanged app/api.py; ADR 0026 does not modify the HTTP module. The same digest is already allowlisted for workflow events and the ADR 0023, M5C, and M6 reports.",
+  "finding": "The field 'app/api.py' followed by its public SHA-256 matches the generic-api-key pattern.",
+  "kind": "scanner_review",
+  "local_check": "A session-local emulation of the rule over all 105 files changed since 6a846ab reports no remaining finding except one unchanged test line from commit 9166147, which the pinned CI scanner has accepted before. CI's pinned Gitleaks remains authoritative.",
+  "rule": "generic-api-key",
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-07T00:54:50.079951+00:00"
+}
