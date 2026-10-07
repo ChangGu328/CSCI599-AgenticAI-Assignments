@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-behavior-sdk-development-20261007.json",
+      "sha256": "baa1c705f2326b3f0b703068082cce46852fc0b3920b8f9476100bb653c0d863"
+    }
+  ],
+  "git_commit": "adc79073f7a9bc8ff85e83c84ee4fb88c8ec79e6",
+  "id": "01791335833272656000-2414617f3956",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0027 development and regression suites each passed 4/4 on their first live runs (16 model calls, 18522 input and 550 output tokens).",
+  "timestamp_utc": "2026-10-07T01:17:13.272671+00:00"
+}
