@@ -1,0 +1,47 @@
+{
+ "archived_previous_suite": {
+  "path": "evaluation/history/m4-heldout-final-audit-20261002.json",
+  "sha256": "704709e5db3d5ea771aa6460332698906df4a0662c4ef39acc9b65214dd8ff5a"
+ },
+ "author_agent": "Claude Code general-purpose subagent a4a28f2975d015136",
+ "author_reported_risks": [
+  "The arithmetic answer must be the bare number, and the heat-wave decoy could tempt a weather call.",
+  "The open-questions note could tempt an extra search; the exact sentence and bare filename are required.",
+  "The single search may not return docs.docker.com or a snippet with a quotable Dockerfile sentence; the plural does not match.",
+  "The geocoder must return Bangkok with country code TH first; Bangkok is UTC+7, so the forecast date may differ from the evaluator's date."
+ ],
+ "author_role": "Independent held-out case author",
+ "candidate_path": "evaluation/heldout.json",
+ "candidate_sha256": "9eb9586a3b1a6acdc3094586d0c7a9eb7cddfaa9be35f48789791fae09fb2848",
+ "context": "Fresh cases after the ADR 0026 freeze (Los Angeles trip notes, revised tool description and system instruction); the executed final-audit held-out suite is archived.",
+ "independence": {
+  "candidate_answers_pretested": false,
+  "evaluator_modified": false,
+  "historical_runtime_results_inspected": false,
+  "production_runtime_code_inspected": false,
+  "providers_or_network_called": false,
+  "repository_files_written": false,
+  "runtime_modified_or_tuned": false
+ },
+ "independence_basis": "Self-reported by the author agent under read-only instructions listing permitted files. It ran one in-memory python3 check of the loader format, the quote, and the arithmetic that imported no project code and wrote nothing. The primary agent wrote the returned candidate unchanged, checked the arithmetic (9 x 14 - 30 = 96; 96 / 4 = 24), and confirmed the quoted sentence appears once in its note. The geocoder ranking for Bangkok was not pretested.",
+ "novel_choices": {
+  "filesystem": "Quotes la-trip-open-questions.md, the one note no exposed case used, by meaning rather than wording.",
+  "no_tool": "A new fictional heat-wave cooler problem with three steps; its answer 24 appears in no earlier suite.",
+  "search": "Uses docs.docker.com and the Dockerfile topic, which no earlier suite used.",
+  "weather": "Uses Bangkok, Thailand (TH), a new city and country."
+ },
+ "permitted_reads": [
+  "evaluation/README.md",
+  "scripts/behavior.py",
+  "data/notes/*.md",
+  "evaluation/development.json",
+  "evaluation/regression.json",
+  "evaluation/history/*.json",
+  "the existence of the freeze file only"
+ ],
+ "result_claim": "Candidate cases authored after the referenced freeze; live acceptance remains untested at capture time.",
+ "runtime_freeze": "planning/evidence/m4-runtime-freeze-travel-20261007.json",
+ "runtime_freeze_sha256": "27b53f63941bd6c4a97788ef26398a3aa9f2d056436276a1f5854c7e92443270",
+ "schema_version": 1,
+ "timestamp_utc": "2026-10-07T00:43:16.330398+00:00"
+}

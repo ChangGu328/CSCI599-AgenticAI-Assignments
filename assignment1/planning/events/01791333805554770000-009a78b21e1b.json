@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/travel-heldout-authoring-20261007.json",
+      "sha256": "60d2756be969db02f059381dc760acdef9220e084dee6338c5a46770adcb2e28"
+    }
+  ],
+  "git_commit": "0664046a72685ed7f2da23cec52588cf250b4698",
+  "id": "01791333805554770000-009a78b21e1b",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "An independent subagent authored the ADR 0026 held-out suite after the freeze; it passes the offline contract and freeze check. Live execution is pending.",
+  "timestamp_utc": "2026-10-07T00:43:25.554782+00:00"
+}
