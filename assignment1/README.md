@@ -551,9 +551,11 @@ See the [redeployment record](planning/evidence/m6-redeploy-sdk-20261007.json) a
 [live acceptance](planning/evidence/m6-live-sdk-20261007.json).
 
 Earlier the same day, revision `csci599-a1-00002-g5r` (image `sha256:3642a6cd8333...` from
-commit `17920f3`, Cloud Build `7510ac7a`) carried the trip notes with SDK 1.30.1. It is
-retained with no traffic ([record](planning/evidence/m6-redeploy-travel-20261007.json),
-[live acceptance](planning/evidence/m6-live-travel-20261007.json)).
+commit `17920f3`, Cloud Build `7510ac7a`) carried the trip notes with SDK 1.30.1
+([record](planning/evidence/m6-redeploy-travel-20261007.json),
+[live acceptance](planning/evidence/m6-live-travel-20261007.json)). At the owner's request it
+and its image were deleted
+([cleanup record](planning/evidence/m6-old-revision-cleanup-sdk-20261007.json)).
 
 The first Los Angeles deployment on 2026-10-05 used Cloud Build `08358be1` (108
 seconds), image `sha256:3c5199d5654a...` from commit `a8b23ca`, and revision
@@ -914,7 +916,7 @@ diagnostic: at least 82 model calls with 93,520 input and 2,695 output tokens. T
 diagnostic chat's usage was not captured; it was bounded at four model calls. Tool use was
 eight Filesystem reads, nine Tavily searches, eight geocodes, and eight forecasts. GCP
 added one Cloud Build build of about 90 seconds, one image, and revision
-`csci599-a1-00003-zrg`. See the
+`csci599-a1-00003-zrg`; the superseded revision and its image were then deleted. See the
 [ADR 0027 completion record](planning/evidence/sdk-advisory-completion-20261007.json).
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,

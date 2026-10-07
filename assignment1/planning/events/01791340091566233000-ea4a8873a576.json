@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-07T022749Z-delete-old-revision-merge-pr18.md",
+      "sha256": "a852cc84a929c91cb06d39885710cf2b6b36df2c2353eee0318ed7310ab29498"
+    }
+  ],
+  "git_commit": "d3ccf04acd8baf64b3a6210f8aac9710831ec4be",
+  "id": "01791340091566233000-ea4a8873a576",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner authorized deleting the no-traffic revision csci599-a1-00002-g5r and its image, and merging PR 18 after CI passes on the exact head.",
+  "timestamp_utc": "2026-10-07T02:28:11.566256+00:00"
+}

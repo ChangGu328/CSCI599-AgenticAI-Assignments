@@ -828,3 +828,8 @@ The rerun then passed every gate:
 
 See the [completion record](planning/evidence/sdk-advisory-completion-20261007.json).
 
+After CI passed on the pushed head, the owner asked for the superseded revision to be
+deleted and the PR merged after CI. Claude Code deleted revision `csci599-a1-00002-g5r` and
+its image after confirming they served no traffic
+([cleanup record](planning/evidence/m6-old-revision-cleanup-sdk-20261007.json)).
+
