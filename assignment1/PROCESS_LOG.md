@@ -29,9 +29,9 @@ test, deployment, or learning outcome as completed.
   - 2026-10-02: the final pre-M5C audit and its documentation fixes (PR #15);
   - 2026-10-02 to 2026-10-05: M5C containerization (ADR 0024) and the M6 Cloud Run
     deployment and live acceptance (ADR 0025);
-  - 2026-10-07: the Los Angeles trip notes (ADR 0026), their renewed verification with
-    a delegated independent held-out author, the container rebuild, and the
-    redeployment.
+  - 2026-10-07: the Los Angeles trip notes (ADR 0026) and the MCP SDK advisory patch
+    (ADR 0027), each with renewed verification, delegated independent held-out authors,
+    a container rebuild, and a redeployment.
 - Other AI tools: none recorded yet. Add every additional tool actually used.
 
 GPT-5.6 Sol is the configured M2 runtime model, verified through six local HTTP
@@ -799,4 +799,32 @@ The owner then authorized a push and a pull request and asked for the old revisi
 deleted. Claude Code deleted revision `csci599-a1-00001-lb6` and its image, after
 confirming they served no traffic
 ([cleanup record](planning/evidence/m6-old-revision-cleanup-20261007.json)).
+
+## MCP SDK Advisory Patch (ADR 0027)
+
+These are factual notes recorded by Claude Code, not the owner's narrative.
+
+CI on PR #18 failed only at the dependency audit: a high-severity advisory for the MCP
+TypeScript SDK, GHSA-6qxp-vccf-f47h, was published on 2026-10-06, after PR #17 merged.
+Claude Code found that both Node servers use the SDK only as stdio servers, so the
+deployment was not exposed. It then offered four options. The owner chose the
+recommended one: pin the first patched version, 1.31.0, and rerun the full chain
+([ADR 0027](planning/decisions/0027-mcp-sdk-advisory-upgrade.md)).
+
+The lockfile change touched only the SDK. Development and regression passed 4/4.
+
+The first independently authored held-out suite failed its pandas search case:
+- the answer's quote was a near copy of an official result, not verbatim;
+- a diagnostic replay measured a similarity of 0.947;
+- two earlier invocations of the diagnostic script stopped on setup errors before any
+  model call.
+
+Nothing was tuned. A second independent suite against the same freeze passed 4/4.
+
+The rerun then passed every gate:
+- native M5, 22/22;
+- the container, 29/29;
+- the redeployed revision `csci599-a1-00003-zrg`, 24/24 live.
+
+See the [completion record](planning/evidence/sdk-advisory-completion-20261007.json).
 

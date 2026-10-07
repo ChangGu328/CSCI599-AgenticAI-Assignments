@@ -379,3 +379,27 @@ The regression suite's file case now quotes a current note, because its exposed 
 note was removed; its other three cases still replay the exposed suite. The
 four-category evaluator does not grade cross-server trip chains; the live trip
 question checks only tool use and success.
+
+## MCP SDK advisory patch (ADR 0027)
+
+CI's dependency audit failed on advisory GHSA-6qxp-vccf-f47h for the transitive
+`@modelcontextprotocol/sdk` 1.30.1.
+[ADR 0027](decisions/0027-mcp-sdk-advisory-upgrade.md) pins the patched 1.31.0. Because
+the lockfile is a frozen input, the same requirements were renewed again, against
+revision `csci599-a1-00003-zrg`:
+- SEC-01 and QUALITY-01: npm audit and pip-audit report no known vulnerabilities, and
+  the local gates pass.
+- AGENT-01 to AGENT-03:
+  - [development](evidence/m4-behavior-sdk-development-20261007.json) and
+    [regression](evidence/m4-behavior-sdk-regression-20261007.json) passed 4/4;
+  - the [first held-out suite](evidence/m4-behavior-sdk-heldout-20261007.json) failed
+    its search case and is preserved with a
+    [diagnostic](evidence/sdk-heldout-search-diagnostic-20261007.json);
+  - a [second fresh suite](evidence/m4-behavior-sdk-heldout-second-20261007.json)
+    passed 4/4.
+- MCP-01/02, EXTRA-01, and MEM-02/03/04:
+  [native M5](evidence/m5-native-online-sdk-20261007.json) passed 22/22 and the
+  [container](evidence/m5c-container-sdk-20261007.json) 29/29.
+- DEPLOY-01 and LIVE-01: [live](evidence/m6-live-sdk-20261007.json) passed 24/24.
+
+The [completion record](evidence/sdk-advisory-completion-20261007.json) links every report.

@@ -3,7 +3,9 @@
 **Status: M5 local acceptance and cross-audit repairs (ADR 0018-0023) are complete. M5C
 local container acceptance (ADR 0024) and M6 Cloud Run deployment and live acceptance
 (ADR 0025) passed. The bundled notes are now a fictional Los Angeles trip plan (ADR 0026),
-renewed through every acceptance level and redeployed. M7 final submission is pending.**
+renewed through every acceptance level and redeployed. The MCP TypeScript SDK is pinned to
+the patched 1.31.0 (ADR 0027) and the release was renewed again. M7 final submission is
+pending.**
 
 **Live service: <https://csci599-a1-ir4mkrsy5a-wl.a.run.app>** (`POST /chat`, `GET /health`;
 no authentication).
@@ -539,13 +541,19 @@ The region is `us-west2`, which gcloud lists as Los Angeles. The handout pairs
 `us-west2`. A `.env` copied from an older `.env.example` may still set
 `GCP_REGION=us-west1`, so pass `GCP_REGION=us-west2` or update the file.
 
-The current deployment on 2026-10-07 carries the trip notes (ADR 0026):
-- Cloud Build `7510ac7a` ran for 103 seconds;
-- it built image `csci599-a1@sha256:3642a6cd8333...` from commit `17920f3`;
-- revision `csci599-a1-00002-g5r` in `us-west2` serves 100 percent of traffic.
+The current deployment on 2026-10-07 carries the trip notes (ADR 0026) and the patched
+MCP TypeScript SDK 1.31.0 (ADR 0027):
+- Cloud Build `b577da49` ran for 90 seconds;
+- it built image `csci599-a1@sha256:b6db1ab9c4a1...` from commit `39eca92`;
+- revision `csci599-a1-00003-zrg` in `us-west2` serves 100 percent of traffic.
 
-See the [redeployment record](planning/evidence/m6-redeploy-travel-20261007.json) and
-[live acceptance](planning/evidence/m6-live-travel-20261007.json).
+See the [redeployment record](planning/evidence/m6-redeploy-sdk-20261007.json) and
+[live acceptance](planning/evidence/m6-live-sdk-20261007.json).
+
+Earlier the same day, revision `csci599-a1-00002-g5r` (image `sha256:3642a6cd8333...` from
+commit `17920f3`, Cloud Build `7510ac7a`) carried the trip notes with SDK 1.30.1. It is
+retained with no traffic ([record](planning/evidence/m6-redeploy-travel-20261007.json),
+[live acceptance](planning/evidence/m6-live-travel-20261007.json)).
 
 The first Los Angeles deployment on 2026-10-05 used Cloud Build `08358be1` (108
 seconds), image `sha256:3c5199d5654a...` from commit `a8b23ca`, and revision
@@ -595,7 +603,9 @@ reports are kept. The follow-up passed all 24 checks without authentication:
 
 After ADR 0026 the live run passed all 24 checks again on revision
 `csci599-a1-00002-g5r`. Its unfamiliar note question became a trip chain: the model read
-the itinerary, geocoded Santa Monica, and fetched its forecast.
+the itinerary, geocoded Santa Monica, and fetched its forecast. After ADR 0027, revision
+`csci599-a1-00003-zrg` passed all 24 checks again
+([report](planning/evidence/m6-live-sdk-20261007.json)).
 
 Troubleshooting:
 - `/health` reports `degraded` when an integration is unavailable. It returns 503,
@@ -723,6 +733,25 @@ output-budget checks pass. Live results, each on its first run:
 The [completion record](planning/evidence/la-travel-notes-completion-20261007.json) links
 every report. The regression suite's file case now quotes a current note, because its
 exposed source note was removed; its other three cases are unchanged.
+
+CI's `npm audit` then failed on advisory GHSA-6qxp-vccf-f47h, published on 2026-10-06, for
+the transitive `@modelcontextprotocol/sdk` 1.30.1. Our Node servers use it only as stdio
+servers, so the deployment was not exposed. Still,
+[ADR 0027](planning/decisions/0027-mcp-sdk-advisory-upgrade.md) pins the patched 1.31.0
+with an npm override, and the frozen-input chain was rerun:
+- [development](planning/evidence/m4-behavior-sdk-development-20261007.json) and
+  [regression](planning/evidence/m4-behavior-sdk-regression-20261007.json) passed 4/4;
+- the [first independently authored held-out suite](planning/evidence/m4-behavior-sdk-heldout-20261007.json)
+  failed its pandas search case. The answer's quote was a near copy, not verbatim; the
+  [diagnostic](planning/evidence/sdk-heldout-search-diagnostic-20261007.json) found
+  similarity 0.947. Nothing was tuned;
+- a [second fresh suite](planning/evidence/m4-behavior-sdk-heldout-second-20261007.json),
+  against the same freeze, passed 4/4 on its single run;
+- [native M5](planning/evidence/m5-native-online-sdk-20261007.json) passed 22/22;
+- the rebuilt image passed [29/29 container checks](planning/evidence/m5c-container-sdk-20261007.json);
+- the redeployed revision passed [24/24 live checks](planning/evidence/m6-live-sdk-20261007.json).
+
+See the [ADR 0027 completion record](planning/evidence/sdk-advisory-completion-20261007.json).
 
 Run the contract-only check without credentials or network access:
 
@@ -879,6 +908,14 @@ In GCP it added one Cloud Build build of about 103 seconds, one more image in th
 `us-west2` repository, and revision `csci599-a1-00002-g5r`. The earlier revision and
 its image were then deleted. See the
 [completion record](planning/evidence/la-travel-notes-completion-20261007.json).
+
+The ADR 0027 SDK patch made eight more live runs, including the failed held-out run and one
+diagnostic: at least 82 model calls with 93,520 input and 2,695 output tokens. The
+diagnostic chat's usage was not captured; it was bounded at four model calls. Tool use was
+eight Filesystem reads, nine Tavily searches, eight geocodes, and eight forecasts. GCP
+added one Cloud Build build of about 90 seconds, one image, and revision
+`csci599-a1-00003-zrg`. See the
+[ADR 0027 completion record](planning/evidence/sdk-advisory-completion-20261007.json).
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured

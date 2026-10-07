@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/sdk-advisory-completion-20261007.json",
+      "sha256": "ea876fe64aea9b2f5ef7453ffc5ee325f31ff61c29049cd1c48f55f6bb7794bf"
+    }
+  ],
+  "git_commit": "39eca928247e4c719f6d1f2ac9645bf1b20bf849",
+  "id": "01791336896809377000-b90902bd8eb0",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0027 accepted: audit clean, development, regression, second held-out, native M5, container, redeployment, and live all passed; the first held-out failure is preserved.",
+  "timestamp_utc": "2026-10-07T01:34:56.809391+00:00"
+}

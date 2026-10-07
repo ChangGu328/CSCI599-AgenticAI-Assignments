@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/sdk-scanner-review-20261007.json",
+      "sha256": "dcecead76f8916ab5593110daa7311cf91deb28f0dd68f0f2439372e6d8fef93"
+    }
+  ],
+  "git_commit": "39eca928247e4c719f6d1f2ac9645bf1b20bf849",
+  "id": "01791336896766771000-b3f088658a16",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Allowlist the unchanged public API digest in twelve named ADR 0027 reports for the generic-api-key rule.",
+  "timestamp_utc": "2026-10-07T01:34:56.766784+00:00"
+}
