@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-old-revision-cleanup-20261007.json",
+      "sha256": "c92e39889bfc59d74183433ea6d6f25a340a5ae5449dac97942d959c8e31617b"
+    }
+  ],
+  "git_commit": "93a320d308ff5a8734cf9beb1ccdb242d1e536e2",
+  "id": "01791335370269973000-196080bd7a14",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Deleted the no-traffic revision csci599-a1-00001-lb6 and its image sha256:3c5199d5 at the owner's request; the serving revision 00002-g5r answers health with 200.",
+  "timestamp_utc": "2026-10-07T01:09:30.269984+00:00"
+}

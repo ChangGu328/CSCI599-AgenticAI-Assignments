@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-07T010835Z-push-pr-delete-old-revision.md",
+      "sha256": "ee4a41fbb22e2a4f3ea8a813e5f847e905a2ddf99aa140a43eee90643b016c8e"
+    }
+  ],
+  "git_commit": "93a320d308ff5a8734cf9beb1ccdb242d1e536e2",
+  "id": "01791335325129338000-9f103fc239f8",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner authorized pushing the branch, opening a PR without merge, and deleting the retained revision csci599-a1-00001-lb6 and its image.",
+  "timestamp_utc": "2026-10-07T01:08:45.129360+00:00"
+}

@@ -549,7 +549,9 @@ See the [redeployment record](planning/evidence/m6-redeploy-travel-20261007.json
 
 The first Los Angeles deployment on 2026-10-05 used Cloud Build `08358be1` (108
 seconds), image `sha256:3c5199d5654a...` from commit `a8b23ca`, and revision
-`csci599-a1-00001-lb6`. That revision is retained with no traffic. See its
+`csci599-a1-00001-lb6`. At the owner's request, that revision and its image were deleted
+on 2026-10-07 ([cleanup record](planning/evidence/m6-old-revision-cleanup-20261007.json)).
+See its
 [preflight](planning/evidence/m6-preflight-new-project-20261005.json),
 [region decision](planning/evidence/m6-region-decision-20261005.json), and
 [live acceptance](planning/evidence/m6-live-acceptance-los-angeles-followup-20261005.json).
@@ -875,7 +877,7 @@ reads, ten Tavily searches, ten geocodes, and ten forecasts. Per run:
 
 In GCP it added one Cloud Build build of about 103 seconds, one more image in the
 `us-west2` repository, and revision `csci599-a1-00002-g5r`. The earlier revision and
-image remain, with no traffic. See the
+its image were then deleted. See the
 [completion record](planning/evidence/la-travel-notes-completion-20261007.json).
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,

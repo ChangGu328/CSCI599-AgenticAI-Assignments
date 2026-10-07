@@ -795,3 +795,8 @@ Two shell mistakes occurred and are recorded:
 The [completion record](planning/evidence/la-travel-notes-completion-20261007.json) lists
 every report and the usage: 90 model calls in total.
 
+The owner then authorized a push and a pull request and asked for the old revision to be
+deleted. Claude Code deleted revision `csci599-a1-00001-lb6` and its image, after
+confirming they served no traffic
+([cleanup record](planning/evidence/m6-old-revision-cleanup-20261007.json)).
+
