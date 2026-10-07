@@ -927,7 +927,7 @@ async def test_tavily_startup_failure_starts_the_local_servers_degraded(monkeypa
         assert "tavily_search" in {tool.name for tool in gateway.tools}
         search = await gateway.invoke("tavily_search", {"query": "public question"})
         assert search.error_code == "integration_unavailable"
-        note = await gateway.invoke("filesystem_read_text_file", {"path": "session-memory.md"})
+        note = await gateway.invoke("filesystem_read_text_file", {"path": "la-trip-itinerary.md"})
         assert note.success
 
 

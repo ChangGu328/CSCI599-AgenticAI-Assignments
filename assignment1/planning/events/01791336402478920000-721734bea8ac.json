@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/sdk-heldout-authoring-second-20261007.json",
+      "sha256": "1d877581879f357a1a076af663dd6527544c5e0871b26991f9e567f306c09ca0"
+    }
+  ],
+  "git_commit": "dff02f343e988abb3b6e16f5bb2ccbe4c0e8d314",
+  "id": "01791336402478920000-721734bea8ac",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "A second independent subagent authored fresh ADR 0027 held-out cases against the same freeze; they pass the offline contract and freeze check. Live execution is pending.",
+  "timestamp_utc": "2026-10-07T01:26:42.478937+00:00"
+}

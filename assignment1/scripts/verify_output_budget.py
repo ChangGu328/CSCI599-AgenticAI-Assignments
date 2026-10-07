@@ -82,8 +82,8 @@ CITY_QUERY = "Compare today's forecast high temperatures in San Francisco and Se
 CONTINUE_QUERY = "Continue your previous answer from where it stopped, in a few sentences."
 # A multi-server chain outside the four fixed evaluation templates.
 CHAIN_QUERY = (
-    "Read the bundled note about MCP tool contracts, then search the web for the latest MCP "
-    "specification version, and tell me how the two relate."
+    "Read the bundled trip note with open questions, then search the web for the current "
+    "opening hours of the first place it lists, and answer that question."
 )
 
 

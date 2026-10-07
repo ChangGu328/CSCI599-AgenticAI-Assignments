@@ -1,0 +1,15 @@
+{
+  "base": "main at 6a846abf50682155fb8268f9d47053a2b5ad54fb",
+  "cleanup": "planning/evidence/m6-old-revision-cleanup-20261007.json",
+  "first_pushed_head": "b93b5b809cd6e52e30ccbbe14e3d2be1eefbe382",
+  "head_branch": "feat/a1-la-travel-notes",
+  "kind": "pull_request_checkpoint",
+  "merge_rule": "The owner authorized push and PR only. Merge only on a later owner instruction, through GitHub, after CI succeeds for the exact head; never push to main.",
+  "milestone": "ADR 0026 change before M7",
+  "owner_authorization": "planning/prompts/2026-10-07T010835Z-push-pr-delete-old-revision.md",
+  "pull_request": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/18",
+  "scanner_review": "planning/evidence/travel-scanner-review-20261007.json",
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-07T01:10:26.559404+00:00",
+  "verification": "planning/evidence/la-travel-notes-completion-20261007.json"
+}

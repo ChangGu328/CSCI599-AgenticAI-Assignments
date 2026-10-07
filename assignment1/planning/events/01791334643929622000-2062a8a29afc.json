@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/la-travel-notes-completion-20261007.json",
+      "sha256": "00d1b5e6f4fd13e6aa6c8ca3afc08b124fcd3090be8e236527e9e48bd62aaca0"
+    }
+  ],
+  "git_commit": "8f60ccc92cd2f2fddd0706fff8362b93624625e1",
+  "id": "01791334643929622000-2062a8a29afc",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Document ADR 0026: README scope, example trip questions, diagram label, current deployment, verification, and cost; process log tools and facts; requirements, test plan, and M3/M4 guides.",
+  "timestamp_utc": "2026-10-07T00:57:23.929635+00:00"
+}

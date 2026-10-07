@@ -1,0 +1,48 @@
+{
+ "archived_previous_suite": {
+  "path": "evaluation/history/m4-heldout-travel-20261007.json",
+  "sha256": "9eb9586a3b1a6acdc3094586d0c7a9eb7cddfaa9be35f48789791fae09fb2848"
+ },
+ "author_agent": "Claude Code general-purpose subagent aa59515673eff6934",
+ "author_reported_risks": [
+  "The arithmetic answer must be the bare number; the hailstorm decoy could tempt a weather call.",
+  "The model could quote the neighboring itinerary sentence or a Day bullet, or change punctuation.",
+  "The single search may not return pandas.pydata.org, or the snippet may lack a 6-25 word span with the singular DataFrame.",
+  "The geocoder must return Kathmandu with NP first; temples could tempt a venue lookup."
+ ],
+ "author_role": "Independent held-out case author",
+ "candidate_path": "evaluation/heldout.json",
+ "candidate_sha256": "0cb49424004b4a80bc2b7aa33cf508cdb9fedad6da686108fe624c68fe057a76",
+ "context": "Fresh cases after the ADR 0027 freeze (MCP SDK 1.31.0 override); the executed ADR 0026 travel held-out suite is archived.",
+ "independence": {
+  "candidate_answers_pretested": false,
+  "evaluator_modified": false,
+  "historical_runtime_results_inspected": false,
+  "production_runtime_code_inspected": false,
+  "providers_or_network_called": false,
+  "repository_files_written": false,
+  "runtime_modified_or_tuned": false
+ },
+ "independence_basis": "Self-reported by the author agent under read-only instructions. It ran two in-memory python3 checks that imported only the standard library: one collected exposed facts and checked the arithmetic and quote, the other re-implemented the loader rules. The harness also showed it assignment1/AGENTS.md automatically, which it reports did not shape the cases. The primary agent wrote the candidate unchanged, checked the arithmetic (6 x 25 - 38 = 112; 112 / 8 = 14), and confirmed the quote appears once in its note. The Kathmandu geocoder ranking and the pandas search result were not pretested.",
+ "novel_choices": {
+  "filesystem": "Quotes la-trip-itinerary.md, which no exposed suite quoted, by meaning.",
+  "no_tool": "A hailstorm-decoy notebook problem; its answer 14 appears in no exposed suite.",
+  "search": "Uses pandas.pydata.org and the DataFrame topic, which no exposed suite used.",
+  "weather": "Uses Kathmandu, Nepal (NP), a new city and country."
+ },
+ "permitted_reads": [
+  "evaluation/README.md",
+  "scripts/behavior.py",
+  "data/notes/*.md",
+  "evaluation/development.json",
+  "evaluation/regression.json",
+  "evaluation/heldout.json",
+  "evaluation/history/*.json",
+  "the existence of the freeze file only"
+ ],
+ "result_claim": "Candidate cases authored after the referenced freeze; live acceptance remains untested at capture time.",
+ "runtime_freeze": "planning/evidence/m4-runtime-freeze-sdk-20261007.json",
+ "runtime_freeze_sha256": "7772b58cba0ae04c62033b9e555b8f962f361a0c212d7792a69cf42ccd7678c6",
+ "schema_version": 1,
+ "timestamp_utc": "2026-10-07T01:21:10.914199+00:00"
+}

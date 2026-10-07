@@ -1,0 +1,49 @@
+{
+  "checkpoint": "planning/evidence/pr17-checkpoint-20261005.json",
+  "ci_runs_on_verified_head": [
+    {
+      "conclusion": "success",
+      "event": "push",
+      "run_id": 37381044769
+    },
+    {
+      "conclusion": "success",
+      "event": "pull_request",
+      "run_id": 37381047720
+    }
+  ],
+  "deleted_branches": [
+    {
+      "name": "a1/m6-gcp-deployment",
+      "scope": [
+        "local",
+        "origin"
+      ],
+      "tip": "4315d21a1f3d7f6d39bf7053e3d6b2949286093a"
+    },
+    {
+      "name": "a1/m5c-containerization",
+      "scope": [
+        "local",
+        "origin"
+      ],
+      "tip": "a9d2df73577b56504bd7faa32d63ce7cc7056279"
+    }
+  ],
+  "head_branch": "a1/m6-gcp-deployment",
+  "kind": "pull_request_merge_outcome",
+  "local_main": "Fetched and fast-forwarded to 6a846ab; tree identical to the verified head.",
+  "merge_commit": "6a846abf50682155fb8268f9d47053a2b5ad54fb",
+  "merge_method": "GitHub merge commit pinned with --match-head-commit to the verified head",
+  "merged_at_utc": "2026-10-05T22:16:48Z",
+  "milestone": "M6",
+  "note": "Both tips were contained in origin/main before deletion. This record links the outcome in the next work unit, as the branch policy requires; it was not pushed to main.",
+  "owner_authorization": "planning/prompts/2026-10-05T221159Z-merge-pr17-and-clean-branches.md",
+  "pull_request": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/17",
+  "remaining_remote_branches_at_capture": [
+    "main"
+  ],
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-07T00:33:05.406865+00:00",
+  "verified_head": "4315d21a1f3d7f6d39bf7053e3d6b2949286093a"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/travel-scanner-review-20261007.json",
+      "sha256": "7e6eb5947ac02b3514e66b180ae80c89ac8cecba9f2343f4eddb2f1d622c0f0a"
+    }
+  ],
+  "git_commit": "17920f37bb3ce8009896fef8c8f74811f87e169a",
+  "id": "01791334490240504000-d2cc049af9cf",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Allowlist the unchanged public API digest in twelve named ADR 0026 reports for the generic-api-key rule.",
+  "timestamp_utc": "2026-10-07T00:54:50.240516+00:00"
+}

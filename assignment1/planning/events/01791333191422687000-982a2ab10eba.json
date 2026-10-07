@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pr17-merge-outcome-20261007.json",
+      "sha256": "5bbc2e819f24ea5d3a42ba2128e8082809f79947f8aec5dee98bf31ca13441bd"
+    }
+  ],
+  "git_commit": "6a846abf50682155fb8268f9d47053a2b5ad54fb",
+  "id": "01791333191422687000-982a2ab10eba",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Link the PR 17 merge outcome at 6a846ab and the deletion of the two merged M5C and M6 branches.",
+  "timestamp_utc": "2026-10-07T00:33:11.422699+00:00"
+}

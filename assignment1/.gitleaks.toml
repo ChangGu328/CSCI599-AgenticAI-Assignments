@@ -142,6 +142,12 @@ paths = [
   # Unchanged API digest in the M5C freeze-validation reports.
   '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m4-behavior-m5c-heldout-offline(?:-final)?-20261002\.json$''',
   '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/m4-behavior-m6-heldout-offline-20261005\.json$''',
+  # Unchanged API digest in the ADR 0026 travel-notes cycle's named reports; see
+  # planning/evidence/travel-scanner-review-20261007.json.
+  '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/(?:m3-open-meteo-offline-travel-20261007|m4-behavior-travel-(?:development|development-offline|regression|regression-offline|heldout|heldout-offline)-20261007|m4-runtime-freeze-travel-20261007|m5-native-(?:offline|online)-travel-20261007|output-budget-(?:offline|online)-travel-20261007)\.json$''',
+  # Unchanged API digest in the ADR 0027 SDK-patch cycle's named reports; see
+  # planning/evidence/sdk-scanner-review-20261007.json.
+  '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/(?:m3-open-meteo-offline-sdk-20261007|m4-behavior-sdk-(?:development|development-offline|regression|regression-offline|heldout|heldout-offline|heldout-second|heldout-second-offline)-20261007|m4-runtime-freeze-sdk-20261007|m5-native-(?:offline|online)-sdk-20261007)\.json$''',
   # Unchanged API digest in the F1 docstring cycle's named reports (final audit).
   '''(^|/)(assignment1/)?(planning/evidence|\.artifacts/ci-evidence/evidence|evidence)/(?:m4-behavior-final-audit-(?:development|development-offline|heldout|heldout-offline)-20261002|m4-runtime-freeze-final-audit-20261002)\.json$''',
   '''(^|/)(assignment1/)?(planning/events|\.artifacts/ci-evidence/events|events)/[0-9]{20}-[0-9a-f]{12}\.json$''',

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-native-online-travel-20261007.json",
+      "sha256": "33ec169073d16d46d03ba5eabbe511ffd19c86732c2e728f28fcfc5d4cab753d"
+    }
+  ],
+  "git_commit": "b56e69f19437a9e79a00d16b84f748f4ad9bea69",
+  "id": "01791333876337929000-08635b9c5035",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0026 native M5 acceptance passed 22/22 checks over 17 requests with all three MCP servers (14 model calls, 15258 input and 447 output tokens) and verified cleanup.",
+  "timestamp_utc": "2026-10-07T00:44:36.337953+00:00"
+}

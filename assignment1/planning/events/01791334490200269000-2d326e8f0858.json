@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/output-budget-online-travel-20261007.json",
+      "sha256": "362e8dee6ca22b277205d819a98eb018d1ac3767a9270959bd0928cc3cdb5e55"
+    }
+  ],
+  "git_commit": "17920f37bb3ce8009896fef8c8f74811f87e169a",
+  "id": "01791334490200269000-2d326e8f0858",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Output-budget verifier passed 7/7 under production defaults; its revised chain read the open-questions note and searched.",
+  "timestamp_utc": "2026-10-07T00:54:50.200285+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-07T003234Z-m7-facts-and-packaging-read-only.md",
+      "sha256": "f346afc2d39d765d73207031f2518f83741fda8e759cd892093e76da7a71162e"
+    }
+  ],
+  "git_commit": "6a846abf50682155fb8268f9d47053a2b5ad54fb",
+  "id": "01791333191461470000-424dc7eb058f",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner asked to enter M7 read-only: report factual materials and the packaging process without changes.",
+  "timestamp_utc": "2026-10-07T00:33:11.461481+00:00"
+}

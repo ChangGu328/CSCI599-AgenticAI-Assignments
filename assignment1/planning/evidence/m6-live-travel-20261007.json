@@ -1,0 +1,459 @@
+{
+  "authentication": "none",
+  "chat_request_limit": 14,
+  "chat_requests_started": 14,
+  "checks": [
+    {
+      "details": {},
+      "name": "production_http_readiness",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_status_code": 422,
+        "status_code": 422
+      },
+      "name": "validation_empty_query",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_status_code": 422,
+        "status_code": 422
+      },
+      "name": "validation_missing_session",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_status_code": 422,
+        "status_code": 422
+      },
+      "name": "validation_wrong_field_type",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_status_code": 422,
+        "status_code": 422
+      },
+      "name": "validation_oversized_query",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_status_code": 422,
+        "status_code": 422
+      },
+      "name": "validation_oversized_session",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_status_code": 413,
+        "status_code": 413
+      },
+      "name": "validation_body_limit",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_status_code": 415,
+        "status_code": 415
+      },
+      "name": "validation_content_type",
+      "status": "passed"
+    },
+    {
+      "details": {},
+      "name": "prepaid_validation_usage_zero",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "no_tool_arithmetic",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "filesystem_quotation",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "official_search",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200,
+        "weather_celsius_present": true,
+        "weather_date_iso_present": true,
+        "weather_source_present": true
+      },
+      "name": "weather_chain",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "session_a_store",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "session_b_store",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "session_a_recall",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "session_b_recall",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "fresh_session_isolation",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "prior_question_recall",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_tools": [],
+        "model_calls": 1,
+        "status_code": 200,
+        "tool_names": []
+      },
+      "name": "unfamiliar_concept",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_tools": [
+          "filesystem_read_text_file",
+          "weather_geocode_location",
+          "weather_get_forecast"
+        ],
+        "model_calls": 4,
+        "status_code": 200,
+        "tool_names": [
+          "filesystem_read_text_file",
+          "weather_geocode_location",
+          "weather_get_forecast"
+        ]
+      },
+      "name": "unfamiliar_trip_weather",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_tools": [
+          "weather_geocode_location",
+          "weather_get_forecast"
+        ],
+        "model_calls": 3,
+        "status_code": 200,
+        "tool_names": [
+          "weather_geocode_location",
+          "weather_get_forecast"
+        ]
+      },
+      "name": "unfamiliar_weather",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_tools": [
+          "tavily_search"
+        ],
+        "model_calls": 2,
+        "status_code": 200,
+        "tool_names": [
+          "tavily_search"
+        ]
+      },
+      "name": "unfamiliar_search",
+      "status": "passed"
+    },
+    {
+      "details": {},
+      "name": "live_runtime_evidence",
+      "status": "passed"
+    }
+  ],
+  "cleanup_verified": true,
+  "first_health_seconds": 0.15,
+  "instance_id": "251755d3-e570-41b7-a9ef-d5d2fc88d0e6",
+  "invalid_request_limit": 7,
+  "limitations": [
+    "The live service runs production settings without call or output budgets.",
+    "Unfamiliar questions check status, expected capability, and tool success, not answer quality in depth.",
+    "Only metadata is retained; no prompt, answer, or credential."
+  ],
+  "milestone": "M6",
+  "mode": "live",
+  "model_call_limit_per_planned_chat": 8,
+  "model_sdk_retries": 0,
+  "runtime_usage": {
+    "all_case_tools_correlated": true,
+    "all_requests_correlated": true,
+    "all_three_servers_used": true,
+    "cases": [
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 889,
+        "model_calls": 1,
+        "name": "no_tool_arithmetic",
+        "output_tokens": 5,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 0,
+        "tool_names": []
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 2197,
+        "model_calls": 2,
+        "name": "filesystem_quotation",
+        "output_tokens": 55,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 1,
+        "tool_names": [
+          "filesystem_read_text_file"
+        ]
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 2832,
+        "model_calls": 2,
+        "name": "official_search",
+        "output_tokens": 144,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 1,
+        "tool_names": [
+          "tavily_search"
+        ]
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 3653,
+        "model_calls": 3,
+        "name": "weather_chain",
+        "output_tokens": 128,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 2,
+        "tool_names": [
+          "weather_geocode_location",
+          "weather_get_forecast"
+        ]
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 913,
+        "model_calls": 1,
+        "name": "session_a_store",
+        "output_tokens": 24,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 0,
+        "tool_names": []
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 913,
+        "model_calls": 1,
+        "name": "session_b_store",
+        "output_tokens": 24,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 0,
+        "tool_names": []
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 957,
+        "model_calls": 1,
+        "name": "session_a_recall",
+        "output_tokens": 24,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 0,
+        "tool_names": []
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 957,
+        "model_calls": 1,
+        "name": "session_b_recall",
+        "output_tokens": 24,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 0,
+        "tool_names": []
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 904,
+        "model_calls": 1,
+        "name": "fresh_session_isolation",
+        "output_tokens": 9,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 0,
+        "tool_names": []
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 1008,
+        "model_calls": 1,
+        "name": "prior_question_recall",
+        "output_tokens": 18,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 0,
+        "tool_names": []
+      }
+    ],
+    "expected_request_count": 17,
+    "input_tokens": 15223,
+    "matched_request_count": 17,
+    "model": "gpt-5.6-sol",
+    "model_calls": 14,
+    "output_tokens": 455,
+    "tool_calls": 4,
+    "usage_available": true,
+    "validation_usage_zero": true
+  },
+  "schema_version": 1,
+  "service": {
+    "concurrency": "8",
+    "cpu": "1",
+    "image": "us-west2-docker.pkg.dev/csci599-agenticai-510708/csci599/csci599-a1@sha256:3642a6cd8333a021c68a3a86373126d8888b1a3b60e10e19290b10e2f6a026c5",
+    "liveness_path": "/health",
+    "max_instances": "1",
+    "memory": "1Gi",
+    "region": "us-west2",
+    "revision": "csci599-a1-00002-g5r",
+    "timeout_seconds": "300",
+    "url": "https://csci599-a1-ir4mkrsy5a-wl.a.run.app"
+  },
+  "status": "passed",
+  "timestamp_utc": "2026-10-07T00:49:11.922972+00:00",
+  "unfamiliar_usage": [
+    {
+      "correlated": true,
+      "expected_tools": [],
+      "http_ok": true,
+      "input_tokens": 892,
+      "model_calls": 1,
+      "name": "unfamiliar_concept",
+      "output_tokens": 36,
+      "passed": true,
+      "status_code": 200,
+      "tool_names": []
+    },
+    {
+      "correlated": true,
+      "expected_tools": [
+        "filesystem_read_text_file",
+        "weather_geocode_location",
+        "weather_get_forecast"
+      ],
+      "http_ok": true,
+      "input_tokens": 5754,
+      "model_calls": 4,
+      "name": "unfamiliar_trip_weather",
+      "output_tokens": 167,
+      "passed": true,
+      "status_code": 200,
+      "tool_names": [
+        "filesystem_read_text_file",
+        "weather_geocode_location",
+        "weather_get_forecast"
+      ]
+    },
+    {
+      "correlated": true,
+      "expected_tools": [
+        "weather_geocode_location",
+        "weather_get_forecast"
+      ],
+      "http_ok": true,
+      "input_tokens": 3456,
+      "model_calls": 3,
+      "name": "unfamiliar_weather",
+      "output_tokens": 123,
+      "passed": true,
+      "status_code": 200,
+      "tool_names": [
+        "weather_geocode_location",
+        "weather_get_forecast"
+      ]
+    },
+    {
+      "correlated": true,
+      "expected_tools": [
+        "tavily_search"
+      ],
+      "http_ok": true,
+      "input_tokens": 2529,
+      "model_calls": 2,
+      "name": "unfamiliar_search",
+      "output_tokens": 62,
+      "passed": true,
+      "status_code": 200,
+      "tool_names": [
+        "tavily_search"
+      ]
+    }
+  ],
+  "url": "https://csci599-a1-ir4mkrsy5a-wl.a.run.app"
+}

@@ -25,7 +25,13 @@ test, deployment, or learning outcome as completed.
   - 2026-10-01: the held-out repair and budget removal (ADR 0019-0020, PR #12), and
     the medium/low audit repairs (ADR 0021-0022, PR #13), each with a delegated
     held-out author;
-  - 2026-10-01 to 2026-10-02: the pre-M5C audit and its repairs (ADR 0023).
+  - 2026-10-01 to 2026-10-02: the pre-M5C audit and its repairs (ADR 0023);
+  - 2026-10-02: the final pre-M5C audit and its documentation fixes (PR #15);
+  - 2026-10-02 to 2026-10-05: M5C containerization (ADR 0024) and the M6 Cloud Run
+    deployment and live acceptance (ADR 0025);
+  - 2026-10-07: the Los Angeles trip notes (ADR 0026) and the MCP SDK advisory patch
+    (ADR 0027), each with renewed verification, delegated independent held-out authors,
+    a container rebuild, and a redeployment.
 - Other AI tools: none recorded yet. Add every additional tool actually used.
 
 GPT-5.6 Sol is the configured M2 runtime model, verified through six local HTTP
@@ -749,4 +755,81 @@ The `us-west2` deploy succeeded. Its first live run failed one check: the model 
 twice, and the strict route rule required one search. Production has no tool budget, so
 the live rule now accepts consecutive repeats of an expected tool. The rerun passed 24
 checks. All runs and the rule decision are recorded.
+
+## Los Angeles Trip Notes (ADR 0026)
+
+These are factual notes recorded by Claude Code, not the owner's narrative.
+
+The owner asked what the Filesystem MCP could read: only three short notes about this
+project's own implementation, by exact filename. The owner then asked for a
+recommendation to make the notes meaningful for the demonstration. Claude Code proposed
+a fictional trip plan whose parts would naturally combine with the weather and search
+tools. The owner adopted it with Los Angeles cities and asked for the tool description
+and system prompt to be revised, every verification to be rerun, and the service to be
+containerized and deployed again.
+
+[ADR 0026](planning/decisions/0026-la-travel-demonstration-notes.md) records the design:
+- four notes (itinerary, packing guide, budget, open questions) with relative trip
+  days, so the plan always fits the seven-day forecast;
+- public places only;
+- packing rules keyed to the forecast fields the weather tool actually returns.
+
+A check of the free geocoding API showed that "Pasadena" ranks Texas first, so the
+itinerary names Pasadena, California.
+
+Every live run passed on its first attempt:
+- development, regression, and an independently authored held-out suite, 4/4 each;
+- native M5, 22/22;
+- the output-budget verifier, 7/7;
+- the rebuilt container, 29/29;
+- the redeployed revision `csci599-a1-00002-g5r`, 24/24 live. Its new trip question
+  read the itinerary, geocoded Santa Monica, and fetched the forecast.
+
+Two shell mistakes occurred and are recorded:
+- A zsh loop did not split its command strings, so six recorder invocations ran no
+  verifier and exited with code 1. Those records are kept, with an explanatory note,
+  and each check was rerun explicitly.
+- After the deployment finished successfully, a follow-up line failed because zsh
+  reserves the variable name `status`. The deployment itself was unaffected.
+
+The [completion record](planning/evidence/la-travel-notes-completion-20261007.json) lists
+every report and the usage: 90 model calls in total.
+
+The owner then authorized a push and a pull request and asked for the old revision to be
+deleted. Claude Code deleted revision `csci599-a1-00001-lb6` and its image, after
+confirming they served no traffic
+([cleanup record](planning/evidence/m6-old-revision-cleanup-20261007.json)).
+
+## MCP SDK Advisory Patch (ADR 0027)
+
+These are factual notes recorded by Claude Code, not the owner's narrative.
+
+CI on PR #18 failed only at the dependency audit: a high-severity advisory for the MCP
+TypeScript SDK, GHSA-6qxp-vccf-f47h, was published on 2026-10-06, after PR #17 merged.
+Claude Code found that both Node servers use the SDK only as stdio servers, so the
+deployment was not exposed. It then offered four options. The owner chose the
+recommended one: pin the first patched version, 1.31.0, and rerun the full chain
+([ADR 0027](planning/decisions/0027-mcp-sdk-advisory-upgrade.md)).
+
+The lockfile change touched only the SDK. Development and regression passed 4/4.
+
+The first independently authored held-out suite failed its pandas search case:
+- the answer's quote was a near copy of an official result, not verbatim;
+- a diagnostic replay measured a similarity of 0.947;
+- two earlier invocations of the diagnostic script stopped on setup errors before any
+  model call.
+
+Nothing was tuned. A second independent suite against the same freeze passed 4/4.
+
+The rerun then passed every gate:
+- native M5, 22/22;
+- the container, 29/29;
+- the redeployed revision `csci599-a1-00003-zrg`, 24/24 live.
+
+See the [completion record](planning/evidence/sdk-advisory-completion-20261007.json).
+
+After CI passed on the pushed head, the owner asked for the superseded revision to be
+deleted and the PR merged after CI. Claude Code deleted revision `csci599-a1-00002-g5r` and
+its image after confirming they served no traffic
+([cleanup record](planning/evidence/m6-old-revision-cleanup-sdk-20261007.json)).
 

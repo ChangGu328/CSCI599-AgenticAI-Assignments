@@ -1,0 +1,90 @@
+{
+  "chat_request_limit": 0,
+  "chat_requests_started": 0,
+  "checks": [
+    {
+      "details": {},
+      "name": "scenario_plan_and_controls",
+      "status": "passed"
+    }
+  ],
+  "cleanup_verified": true,
+  "decisions": [
+    "planning/decisions/0018-output-budget-and-labeled-truncation.md",
+    "planning/decisions/0020-remove-output-and-call-budgets.md"
+  ],
+  "identities": {
+    "dependency_sha256": {
+      "package-lock.json": "52710ac199bc96df0433b23edeed6a9203b36004287260aed1a2f6041cd77525",
+      "pyproject.toml": "43006ef82a7a96e8bc21708fb752444012dee0396c4a384bd929ddcc291a282b",
+      "uv.lock": "d064fb213b12dd4d11c3c3a5a49d2c9b284d59eeb00b3be8a6024dc76775931f"
+    },
+    "entry_point": "main.py",
+    "query_sha256": {
+      "deadline_labeled_partial_answer": "c323cd42a03aa89e0ee4effe2f285d490bde184b1a30ce840682d77321ad764c",
+      "forced_labeled_truncation": "c323cd42a03aa89e0ee4effe2f285d490bde184b1a30ce840682d77321ad764c",
+      "forced_same_session_continuation": "b0fe8ae84cb94959e79f3d9901c4f75f6fb5fdce28e7561104443a96ff68b713",
+      "unbudgeted_long_answer": "c323cd42a03aa89e0ee4effe2f285d490bde184b1a30ce840682d77321ad764c",
+      "unbudgeted_note_then_search_chain": "9c57d322f4a82612a5515830a74096fed83f0f2184c1431dc2e7ebe84aa2b9c3",
+      "unbudgeted_two_city_weather": "76bb57c6025107bc586b8389493548e63da0e625d7d02b084bd1668c21797b5b"
+    },
+    "source_sha256": {
+      "app/__init__.py": "749a610eac8710796a7fd0c07d84f0b7267930b5b3c9b5b36da94fb1d32b1cf8",
+      "app/agent.py": "cbb383d09cf172159279d6014f6728b151516833132598eabdecaedee52b2146",
+      "app/answer_contracts.py": "be139a5a7af5ab058a6602733e65d29d8ee8c64b1b1ef97446a789cfdce0ebbf",
+      "app/api.py": "2a0ea753ee20a07103f29d86aebc27c16fd304c678c1bdf9ab5ab66a75ac8c0b",
+      "app/checkpoints.py": "3a7a419522bb8b2375bc62c985ef589595f239e7242189f71d52e1456a29c7af",
+      "app/errors.py": "0660b8471f731eeb812cd1d26a690ec11ef89346137035990fe664e88fe7f285",
+      "app/mcp_gateway.py": "77d13d6e99cf07082fd00b03498035e7c481c8b7cfd5cb990928bd01ac88815a",
+      "app/provider.py": "68a9b51bdeee9a19c8cfb28c0ee79c54ded1ba1f44a66d2b6b1b1ebb7767cc1d",
+      "app/run_metrics.py": "2a1201bd8830973c012b84f80d0fb9068ccd7735d96fc34f79d9f9911fde5d63",
+      "app/settings.py": "7e8bcb53f5e91e10bb73778dda4c67deeda26693346d8696982f8e3436005c3d",
+      "app/telemetry.py": "8a96312306e304ced5076c2eb048a2ec491b02f1ec616b1c17474ce2ac858bac",
+      "data/notes/la-trip-budget.md": "11b67f86cc7c39d636f100ec5e1c7d94ed6a02bdf474db06d2857792e4370b40",
+      "data/notes/la-trip-itinerary.md": "e98378f8f49d4268baddbbfe59ddbd494cabac2fa6970075dfb2c64b422e014d",
+      "data/notes/la-trip-open-questions.md": "12ca4e2e9884e58ad37e5e62a14972774a4e4880741ace2755acb5d7bd8c464a",
+      "data/notes/la-trip-packing-guide.md": "a41cacd5ca77c9f3b5561262767f704d2e49a04578d12a0aab1e918b626b8db0",
+      "main.py": "f4125617e06d9cada907300a6176018c6f482c136445374c7a5ea5b441925add",
+      "scripts/verify_m2.py": "587fed5abf2198fab0c93ad84a05ec9aacbfc35ff739d81100e17c749b98b4d6",
+      "scripts/verify_m3.py": "fa9242430d8754492ef5e468e0df3e840136f9a5081e2ed55548104eff51bb69",
+      "scripts/verify_m5.py": "c212a77ce5b263fa9dec354ea40b58ad9ab34001f286050ab8bcd26e533aa313",
+      "scripts/verify_output_budget.py": "b5730afed8286c9446d78df45a5142f9a1b98ca6ebdedfc7d7060140dc5229da"
+    },
+    "transport": "Production main.py HTTP over IPv4 loopback; A1_MCP_MODE=all.",
+    "versions": {
+      "@modelcontextprotocol/sdk": "1.30.1",
+      "@modelcontextprotocol/server-filesystem": "2026.8.31",
+      "fastapi": "0.141.1",
+      "fastmcp": "4.0.9",
+      "httpx": "0.28.1",
+      "httpx2": "2.13.1",
+      "jsonschema": "4.26.0",
+      "langchain": "1.4.2",
+      "langchain-core": "1.6.5",
+      "langchain-openai": "1.6.6",
+      "langgraph": "1.2.12",
+      "langgraph-checkpoint": "4.2.0",
+      "mcp": "2.2.0",
+      "node": "v24.21.0",
+      "open-meteo-mcp-server": "2.5.0",
+      "openai": "3.19.2",
+      "psutil": "7.2.2",
+      "pydantic": "2.13.5",
+      "python": "3.13.15",
+      "uvicorn": "0.53.0"
+    }
+  },
+  "kind": "output_budget",
+  "limitations": [
+    "Six bounded chats test answer handling, not general answer quality.",
+    "Without production budgets, cost per chat is bounded only by the turn deadline.",
+    "Offline validates the plan and child controls without starting the service.",
+    "No container or cloud path is tested. Only metadata is retained. No retries."
+  ],
+  "mode": "offline",
+  "model_sdk_retries": 0,
+  "scenarios": [],
+  "schema_version": 1,
+  "status": "passed",
+  "timestamp_utc": "2026-10-07T00:50:37.744670+00:00"
+}

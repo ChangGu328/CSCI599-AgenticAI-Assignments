@@ -1,0 +1,57 @@
+{
+  "adr": "planning/decisions/0027-mcp-sdk-advisory-upgrade.md",
+  "adr_sha256_at_snapshot": "9f1d35271e0c664e19828090d8cc73d4bae50b8ce37c72a92af05a5cddb07903",
+  "advisory": {
+    "first_patched": "1.31.0",
+    "id": "GHSA-6qxp-vccf-f47h",
+    "package": "@modelcontextprotocol/sdk",
+    "published_utc": "2026-10-06T15:35:44Z",
+    "severity": "high",
+    "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+    "vulnerable": ">= 1.12.0, < 1.31.0"
+  },
+  "authority": "Owner selected 'Upgrade + full rerun (Recommended)'.",
+  "decision": "Override @modelcontextprotocol/sdk to 1.31.0 and regenerate package-lock.json with npm 11.19.0; rerun the ADR 0013 cycle, native M5, M5C, deploy.sh, and live acceptance.",
+  "dependency_sha256": {
+    "package-lock.json": "b62e89f78dcf72a3fe7789b6bbc340ff96460d347c5d7c246c6500383bdd6ffd",
+    "package.json": "3fb9a3e70bdddd4445656fdd51180e85dc8f7ba99d05475afa0d488d3f8dfd55"
+  },
+  "exposure": "Both Node packages use the SDK only as stdio MCP servers; their entry points contain no OAuth client use.",
+  "failed_ci_runs": [
+    {
+      "event": "push",
+      "head": "b93b5b8",
+      "run_id": 37555722328
+    },
+    {
+      "event": "pull_request",
+      "head": "b93b5b8",
+      "run_id": 37555747803
+    },
+    {
+      "event": "push",
+      "head": "4250a18",
+      "run_id": 37555767414
+    },
+    {
+      "event": "pull_request",
+      "head": "4250a18",
+      "run_id": 37555770826
+    }
+  ],
+  "failed_step": "Audit locked dependency environment (pip-audit clean; npm audit --omit=dev exit 1)",
+  "lockfile_change": {
+    "node_modules/@modelcontextprotocol/sdk": "1.30.1 -> 1.31.0",
+    "other_packages_changed": 0
+  },
+  "post_change_audit": "npm audit --omit=dev: found 0 vulnerabilities; npm ci --ignore-scripts reproduces the tree.",
+  "prompt": "planning/prompts/2026-10-07T011446Z-ci-advisory-upgrade-and-rerun.md",
+  "rejected": [
+    "Latest 1.32.1",
+    "Upgrade without the paid rerun",
+    "A CI exception for the advisory"
+  ],
+  "schema_version": 1,
+  "status": "accepted",
+  "timestamp_utc": "2026-10-07T01:15:41.584115+00:00"
+}

@@ -1,0 +1,205 @@
+{
+  "acceptance": [
+    {
+      "basis": "npm audit --omit=dev and pip-audit report no known vulnerabilities; 563 tests, ruff, and mypy pass; offline M1, M3, M4, M5, and M5C-contract checks pass.",
+      "criterion": "Dependency audit and local gates",
+      "evidence": [
+        {
+          "path": "planning/evidence/m1-offline-sdk-20261007.json",
+          "sha256": "659b935c0ce334b0f84ee6d9b2918ceee6e96057657eb59a23eeeb82c0115ce6"
+        },
+        {
+          "path": "planning/evidence/m3-open-meteo-offline-sdk-20261007.json",
+          "sha256": "abc3197718f38690da5b2179b7cd31ab3a0f9ead7fe7c84c2d1ef9b192e8e1d2"
+        },
+        {
+          "path": "planning/evidence/m4-behavior-sdk-development-offline-20261007.json",
+          "sha256": "54163b3710ed9d4d0c7e6ca4bbfa5be6dd130c586d7658a27bac0b366d38edb9"
+        },
+        {
+          "path": "planning/evidence/m4-behavior-sdk-regression-offline-20261007.json",
+          "sha256": "fb5048a5cd33fb20848b1035d63ae9b01f06cea699a9591fe61c890b3120dc1c"
+        },
+        {
+          "path": "planning/evidence/m4-behavior-sdk-heldout-offline-20261007.json",
+          "sha256": "8f08ae78d28cb073d314b040249f186703c96289e961a1fe5f54cf62cf341b1a"
+        },
+        {
+          "path": "planning/evidence/m4-behavior-sdk-heldout-second-offline-20261007.json",
+          "sha256": "f1666e8a3326f1afc2fc105e42d90fd9b7e75fef871e6335d88c2fabe7d74b21"
+        },
+        {
+          "path": "planning/evidence/m5-native-offline-sdk-20261007.json",
+          "sha256": "d7dedb757fa4b93e8c27a71294a9780f25b8d4d75c8a2e3ccc028c678c9be182"
+        },
+        {
+          "path": "planning/evidence/m5c-container-contract-sdk-20261007.json",
+          "sha256": "4970fca8866dc539297ce04ba02c61598152c56b483cb6dd35083068e5930302"
+        }
+      ],
+      "status": "met"
+    },
+    {
+      "basis": "Development and regression 4/4. The first independently authored held-out suite failed its search case (a near-verbatim quote) and is preserved with a diagnostic; nothing was tuned. A second independently authored suite against the same freeze passed 4/4 on its single run.",
+      "criterion": "ADR 0013 cycle",
+      "evidence": [
+        {
+          "path": "planning/evidence/m4-behavior-sdk-development-20261007.json",
+          "sha256": "baa1c705f2326b3f0b703068082cce46852fc0b3920b8f9476100bb653c0d863"
+        },
+        {
+          "path": "planning/evidence/m4-behavior-sdk-regression-20261007.json",
+          "sha256": "a8153203829137e23e3b85c248701b72e83904f080ead758828d5eff8b99a623"
+        },
+        {
+          "path": "planning/evidence/m4-runtime-freeze-sdk-20261007.json",
+          "sha256": "7772b58cba0ae04c62033b9e555b8f962f361a0c212d7792a69cf42ccd7678c6"
+        },
+        {
+          "path": "planning/evidence/sdk-heldout-authoring-20261007.json",
+          "sha256": "55150f24c71d33a23a1cf0cde6356acfa1413a4951b80ac4b503013977df0a5f"
+        },
+        {
+          "path": "planning/evidence/m4-behavior-sdk-heldout-20261007.json",
+          "sha256": "38fda0efd0a9433615e22264f17c9c79ba5836127bf00222a024cbd7773ee11c"
+        },
+        {
+          "path": "planning/evidence/sdk-heldout-search-diagnostic-20261007.json",
+          "sha256": "fdab08c396d483efae17f1af2c2d1accc309fddd7a7377bf5bbb13cd519cdcfe"
+        },
+        {
+          "path": "planning/evidence/sdk-heldout-authoring-second-20261007.json",
+          "sha256": "1d877581879f357a1a076af663dd6527544c5e0871b26991f9e567f306c09ca0"
+        },
+        {
+          "path": "planning/evidence/m4-behavior-sdk-heldout-second-20261007.json",
+          "sha256": "11ab50bfd3803c572d48033d243087b00c17b9bde233334059e18ab1e11faaa3"
+        }
+      ],
+      "status": "met"
+    },
+    {
+      "basis": "22/22 checks over 17 requests with all three MCP servers.",
+      "criterion": "Native M5 acceptance",
+      "evidence": [
+        {
+          "path": "planning/evidence/m5-native-online-sdk-20261007.json",
+          "sha256": "d7c84d30061033b77b9773c9628f68c5ba7874000cd33c4ebce25084f21dcc43"
+        }
+      ],
+      "status": "met"
+    },
+    {
+      "basis": "Image csci599-a1:sdk-2530c67 (arm64, sha256:0a7ad0f03ddca160c246ea3c7cc0adc09e191af2c20fbdc81882d7a0ee0f5fed, SDK 1.31.0 inside) passed 7/7 smoke and 29/29 full checks.",
+      "criterion": "M5C container acceptance",
+      "evidence": [
+        {
+          "path": "planning/evidence/m5c-container-smoke-sdk-20261007.json",
+          "sha256": "3e5727c3e8198089fd57ca29fcac45c8d7fe906fbe3336faad2a67b34375671d"
+        },
+        {
+          "path": "planning/evidence/m5c-container-sdk-20261007.json",
+          "sha256": "94fce5136995279475d78812fbf52db1d3a3d6bae3c5841259ad018c327eb775"
+        }
+      ],
+      "status": "met"
+    },
+    {
+      "basis": "Revision csci599-a1-00003-zrg serves 100 percent of traffic; live 24/24 with Cloud Logging correlation, including the trip-weather chain.",
+      "criterion": "Cloud Run redeployment and live acceptance",
+      "evidence": [
+        {
+          "path": "planning/evidence/m6-redeploy-sdk-20261007.json",
+          "sha256": "2ba6a5c505a256aa259aa695cce0d38a19af677333b0197931f5a101fba0336e"
+        },
+        {
+          "path": "planning/evidence/m6-live-sdk-20261007.json",
+          "sha256": "25fa871186e7a6017bb5b2ae8cb6c840a51e90ad3587ddcdc9d35e52dd2c6495"
+        }
+      ],
+      "status": "met"
+    }
+  ],
+  "acting_agent": "Claude Code with Claude Opus 5.5 (claude-opus-5-5)",
+  "branch": "feat/a1-la-travel-notes",
+  "decision": "planning/decisions/0027-mcp-sdk-advisory-upgrade.md",
+  "decision_snapshot": {
+    "path": "planning/evidence/sdk-advisory-decision-20261007.json",
+    "sha256": "2c9a04200ffd7510305213ec610472c4854b90f01203891f881ad87f0fb24c20"
+  },
+  "kind": "change_acceptance",
+  "limitations": [
+    "Billed amounts are not available from the CLI.",
+    "Cold start was not measured.",
+    "Revision csci599-a1-00002-g5r remains with no traffic pending an owner decision."
+  ],
+  "not_rerun": "The output-budget verifier was not part of the owner-selected chain; its ADR 0026 report remains the latest.",
+  "prompt": "planning/prompts/2026-10-07T011446Z-ci-advisory-upgrade-and-rerun.md",
+  "release": {
+    "image_built_from_commit": "39eca928247e",
+    "image_digest": "sha256:b6db1ab9c4a1c69bae45b58f2f2484d556bdd20ec783c0e17cc20c2bac5b64e8",
+    "revision": "csci599-a1-00003-zrg",
+    "url": "https://csci599-a1-ir4mkrsy5a-wl.a.run.app"
+  },
+  "schema_version": 1,
+  "supersedes_as_release_evidence": {
+    "path": "planning/evidence/la-travel-notes-completion-20261007.json",
+    "sha256": "00d1b5e6f4fd13e6aa6c8ca3afc08b124fcd3090be8e236527e9e48bd62aaca0"
+  },
+  "timestamp_utc": "2026-10-07T01:33:22.742240+00:00",
+  "usage": {
+    "m4_development": {
+      "input_tokens": 9635,
+      "model_calls": 8,
+      "output_tokens": 285
+    },
+    "m4_heldout_first_failed": {
+      "input_tokens": 8094,
+      "model_calls": 6,
+      "output_tokens": 181
+    },
+    "m4_heldout_second": {
+      "input_tokens": 9372,
+      "model_calls": 8,
+      "output_tokens": 263
+    },
+    "m4_regression": {
+      "input_tokens": 8887,
+      "model_calls": 8,
+      "output_tokens": 265
+    },
+    "m5_native": {
+      "input_tokens": 15097,
+      "model_calls": 14,
+      "output_tokens": 434
+    },
+    "m5c_container": {
+      "input_tokens": 15264,
+      "model_calls": 14,
+      "output_tokens": 444
+    },
+    "m6_live": {
+      "input_tokens": 27171,
+      "model_calls": 24,
+      "output_tokens": 823
+    },
+    "search_diagnostic": {
+      "input_tokens": null,
+      "model_calls": null,
+      "note": "One chat under a four-model-call bound; the diagnostic script did not capture usage. One Tavily search.",
+      "output_tokens": null
+    },
+    "total": {
+      "known_input_tokens": 93520,
+      "known_model_calls": 82,
+      "known_output_tokens": 2695,
+      "tool_calls": {
+        "filesystem_read_text_file": 8,
+        "tavily_search": 9,
+        "weather_geocode_location": 8,
+        "weather_get_forecast": 8
+      },
+      "unrecorded": "the diagnostic chat (at most four model calls)"
+    }
+  }
+}

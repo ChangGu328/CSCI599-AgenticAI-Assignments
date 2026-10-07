@@ -1,0 +1,35 @@
+{
+  "deleted": [
+    {
+      "name": "csci599-a1-00002-g5r",
+      "result": "Deleted revision",
+      "type": "cloud_run_revision"
+    },
+    {
+      "name": "us-west2-docker.pkg.dev/csci599-agenticai-510708/csci599/csci599-a1@sha256:3642a6cd8333a021c68a3a86373126d8888b1a3b60e10e19290b10e2f6a026c5",
+      "result": "Delete operation 8cd8ebaf-10c7-4007-9786-7c720d239865 done",
+      "tag_removed": "17920f37bb3c",
+      "type": "artifact_registry_image"
+    }
+  ],
+  "kind": "cloud_cleanup",
+  "not_deleted": "Cloud Build source archives and Cloud Logging records were not in scope.",
+  "owner_authorization": "planning/prompts/2026-10-07T022749Z-delete-old-revision-merge-pr18.md",
+  "post_check": "GET /health on https://csci599-a1-ir4mkrsy5a-wl.a.run.app returned 200 after the deletions.",
+  "precheck": "Service csci599-a1 routed 100 percent of traffic to csci599-a1-00003-zrg; csci599-a1-00002-g5r served none.",
+  "project": "csci599-agenticai-510708",
+  "region": "us-west2",
+  "remaining": {
+    "images": [
+      {
+        "digest": "sha256:b6db1ab9c4a1c69bae45b58f2f2484d556bdd20ec783c0e17cc20c2bac5b64e8",
+        "tag": "39eca928247e"
+      }
+    ],
+    "revisions": [
+      "csci599-a1-00003-zrg"
+    ]
+  },
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-07T02:28:56.559184+00:00"
+}

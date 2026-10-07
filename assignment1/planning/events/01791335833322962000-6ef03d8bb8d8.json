@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-runtime-freeze-sdk-20261007.json",
+      "sha256": "7772b58cba0ae04c62033b9e555b8f962f361a0c212d7792a69cf42ccd7678c6"
+    }
+  ],
+  "git_commit": "adc79073f7a9bc8ff85e83c84ee4fb88c8ec79e6",
+  "id": "01791335833322962000-6ef03d8bb8d8",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Froze the ADR 0027 runtime and dependencies against the accepted development report; archived the executed ADR 0026 held-out suite byte-for-byte.",
+  "timestamp_utc": "2026-10-07T01:17:13.322976+00:00"
+}

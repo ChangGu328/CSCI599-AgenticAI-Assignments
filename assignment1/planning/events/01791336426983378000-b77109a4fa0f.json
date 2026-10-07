@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-behavior-sdk-heldout-second-20261007.json",
+      "sha256": "11ab50bfd3803c572d48033d243087b00c17b9bde233334059e18ab1e11faaa3"
+    }
+  ],
+  "git_commit": "31b04a443e6548034c0549f740553cdd332c309d",
+  "id": "01791336426983378000-b77109a4fa0f",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "The second ADR 0027 held-out suite passed 4/4 on its single live execution (8 model calls, 9372 input and 263 output tokens).",
+  "timestamp_utc": "2026-10-07T01:27:06.983394+00:00"
+}

@@ -357,3 +357,49 @@ which passed 24 checks without authentication. An earlier run failed one strict-
 check, and its report is preserved. The first section's project and URL are now
 historical. See the [superseding completion report](evidence/m6-completion-los-angeles-20261005.json).
 
+
+## Los Angeles trip notes (ADR 0026)
+
+At the owner's request, the bundled notes became a fictional four-day Los Angeles trip
+plan, and the Filesystem tool description and the tool-enabled system instruction
+describe it ([ADR 0026](decisions/0026-la-travel-demonstration-notes.md)). Every level
+of acceptance was renewed on 2026-10-07, and each live run passed on its first attempt.
+The [completion record](evidence/la-travel-notes-completion-20261007.json) links them.
+
+| Requirement | Renewed evidence |
+| --- | --- |
+| MCP-01, MCP-02, EXTRA-01 | [Native M5](evidence/m5-native-online-travel-20261007.json) 22/22 and [live](evidence/m6-live-travel-20261007.json) 24/24, both with all three servers used and correlated |
+| AGENT-01, AGENT-02 | [Development](evidence/m4-behavior-travel-development-20261007.json) and [regression](evidence/m4-behavior-travel-regression-20261007.json) 4/4; an [independently authored held-out suite](evidence/m4-behavior-travel-heldout-20261007.json) 4/4 on its single run after the [freeze](evidence/m4-runtime-freeze-travel-20261007.json) |
+| AGENT-03 | The weather chain in every suite. The live trip question chained a note read, a geocode, and a forecast. The [output-budget run](evidence/output-budget-online-travel-20261007.json) chained the open-questions note and searches. |
+| MEM-02, MEM-03, MEM-04 | Recall and isolation checks in native, [container](evidence/m5c-container-travel-20261007.json) 29/29, and live runs |
+| DEPLOY-01, LIVE-01 | Revision `csci599-a1-00002-g5r` ([redeployment record](evidence/m6-redeploy-travel-20261007.json)) passed the live run without authentication |
+| DOC-01, EXTRA-02 | The README describes the trip notes, example questions, and their tool paths |
+
+The regression suite's file case now quotes a current note, because its exposed source
+note was removed; its other three cases still replay the exposed suite. The
+four-category evaluator does not grade cross-server trip chains; the live trip
+question checks only tool use and success.
+
+## MCP SDK advisory patch (ADR 0027)
+
+CI's dependency audit failed on advisory GHSA-6qxp-vccf-f47h for the transitive
+`@modelcontextprotocol/sdk` 1.30.1.
+[ADR 0027](decisions/0027-mcp-sdk-advisory-upgrade.md) pins the patched 1.31.0. Because
+the lockfile is a frozen input, the same requirements were renewed again, against
+revision `csci599-a1-00003-zrg`:
+- SEC-01 and QUALITY-01: npm audit and pip-audit report no known vulnerabilities, and
+  the local gates pass.
+- AGENT-01 to AGENT-03:
+  - [development](evidence/m4-behavior-sdk-development-20261007.json) and
+    [regression](evidence/m4-behavior-sdk-regression-20261007.json) passed 4/4;
+  - the [first held-out suite](evidence/m4-behavior-sdk-heldout-20261007.json) failed
+    its search case and is preserved with a
+    [diagnostic](evidence/sdk-heldout-search-diagnostic-20261007.json);
+  - a [second fresh suite](evidence/m4-behavior-sdk-heldout-second-20261007.json)
+    passed 4/4.
+- MCP-01/02, EXTRA-01, and MEM-02/03/04:
+  [native M5](evidence/m5-native-online-sdk-20261007.json) passed 22/22 and the
+  [container](evidence/m5c-container-sdk-20261007.json) 29/29.
+- DEPLOY-01 and LIVE-01: [live](evidence/m6-live-sdk-20261007.json) passed 24/24.
+
+The [completion record](evidence/sdk-advisory-completion-20261007.json) links every report.

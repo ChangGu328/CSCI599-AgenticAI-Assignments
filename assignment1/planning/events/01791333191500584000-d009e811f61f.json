@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-07T003234Z-filesystem-notes-recommendation.md",
+      "sha256": "b1c05b7a9ceeae08c3fd502918e3b067ad6d961e14ff5c5fe197fde8e2278575"
+    }
+  ],
+  "git_commit": "6a846abf50682155fb8268f9d47053a2b5ad54fb",
+  "id": "01791333191500584000-d009e811f61f",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner asked what the Filesystem MCP can read and requested a recommendation for more meaningful notes; the agent proposed a fictional trip-planning kit.",
+  "timestamp_utc": "2026-10-07T00:33:11.500596+00:00"
+}

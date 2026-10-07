@@ -25,6 +25,7 @@ from scripts.behavior import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+NOTE_NAMES = sorted(path.name for path in (ROOT / "data" / "notes").glob("*.md"))
 
 
 def outcome(name: str, payload: object, *, success: bool = True) -> ToolOutcome:
@@ -93,8 +94,9 @@ def write_suite(tmp_path: Path, document: dict[str, Any], name: str = "developme
     (tmp_path / "evaluation").mkdir(exist_ok=True)
     (tmp_path / "evaluation" / f"{name}.json").write_text(json.dumps(document))
     (tmp_path / "data" / "notes").mkdir(parents=True, exist_ok=True)
-    source = ROOT / "data" / "notes" / "http-validation.md"
-    (tmp_path / "data" / "notes" / source.name).write_text(source.read_text())
+    for name in NOTE_NAMES:
+        source = ROOT / "data" / "notes" / name
+        (tmp_path / "data" / "notes" / name).write_text(source.read_text())
 
 
 @pytest.mark.parametrize(
@@ -190,13 +192,15 @@ def test_note_requires_target_read_real_quote_and_citation() -> None:
     case = cases()["filesystem"]
     expected = case.expectation["expected_quote"]
     name = "filesystem_read_text_file"
-    note = (ROOT / "data" / "notes" / "http-validation.md").read_text()
-    call = ToolCall(name, {"path": "http-validation.md"}, outcome(name, note), 1)
+    path = case.expectation["note_path"]
+    note = (ROOT / "data" / "notes" / path).read_text()
+    call = ToolCall(name, {"path": path}, outcome(name, note), 1)
     observed = Observation(calls=[call], model_round=2)
-    answer = f'"{expected}" (http-validation.md)'
+    answer = f'"{expected}" ({path})'
     assert grade_case(case, answer, observed)["passed"]
-    assert not grade_case(case, "Unrelated response. http-validation.md", observed)["passed"]
-    observed.calls = [ToolCall(name, {"path": "session-memory.md"}, outcome(name, expected), 1)]
+    assert not grade_case(case, f"Unrelated response. {path}", observed)["passed"]
+    other = next(note_name for note_name in NOTE_NAMES if note_name != path)
+    observed.calls = [ToolCall(name, {"path": other}, outcome(name, expected), 1)]
     assert not grade_case(case, answer, observed)["passed"]
     observed.calls = [ToolCall(name, call.args, outcome(name, "An unrelated note."), 1)]
     assert not grade_case(case, answer, observed)["passed"]
@@ -656,10 +660,16 @@ def test_exposed_cases_are_preserved_as_regression_not_heldout() -> None:
         (ROOT / "evaluation/history/m4-heldout-output-budget-20261001.json").read_text()
     )
     suite = load_suite(ROOT, "regression")
-    assert [case.query for case in suite] == [case["query"] for case in original["cases"]]
-    assert [case.expectation for case in suite] == [
-        case["expectation"] for case in original["cases"]
-    ]
+    assert len(suite) == len(original["cases"])
+    for case, exposed in zip(suite, original["cases"], strict=True):
+        assert case.category == exposed["category"]
+        if case.category == "filesystem":
+            # ADR 0026 removed the exposed case's source note, so it cannot be replayed;
+            # its replacement quotes a current note, which the loader already verified.
+            assert not (ROOT / "data/notes" / exposed["expectation"]["note_path"]).exists()
+            assert case.expectation["note_path"] in NOTE_NAMES
+        else:
+            assert (case.query, case.expectation) == (exposed["query"], exposed["expectation"])
     assert load_freeze_reference(ROOT, "regression") is None
 
 

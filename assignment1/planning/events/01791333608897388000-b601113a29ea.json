@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-behavior-travel-regression-20261007.json",
+      "sha256": "cf90a0cf855f5cd26a22766349c968f8a26390c13cd253941d471d8cdc66f5be"
+    }
+  ],
+  "git_commit": "3b9ae1b27e7ec5c4ae7917f66e3084dfe1a07c3d",
+  "id": "01791333608897388000-b601113a29ea",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0026 regression suite passed 4/4 live (8 model calls, 9496 input and 264 output tokens); its file case quotes a current note because the exposed note was removed.",
+  "timestamp_utc": "2026-10-07T00:40:08.897401+00:00"
+}

@@ -1,0 +1,49 @@
+{
+ "archived_previous_suite": {
+  "path": "evaluation/history/m4-heldout-sdk-20261007.json",
+  "sha256": "0cb49424004b4a80bc2b7aa33cf508cdb9fedad6da686108fe624c68fe057a76"
+ },
+ "author_agent": "Claude Code general-purpose subagent a32a9ba2f7deba19a",
+ "author_reported_risks": [
+  "The arithmetic answer must be the bare number; the fog decoy could tempt a weather call.",
+  "The reserve sentence begins with 'that limit'; a shortened or paraphrased quote fails.",
+  "The single search may not return numpy.org content containing the quoted sentence, or may use a different host.",
+  "The geocoder must return Quito with EC first; date, rounding, Celsius, and attribution rules apply."
+ ],
+ "author_role": "Independent held-out case author (second suite against the same freeze)",
+ "candidate_path": "evaluation/heldout.json",
+ "candidate_sha256": "557d1f9acf8d3c8f00627120091d39c7adc59c65f8fdf49eb74ce5588ab4f6cd",
+ "context": "Fresh cases after the first ADR 0027 held-out suite failed its search case and was archived; the runtime and evaluator are unchanged since the freeze.",
+ "failed_previous_run": "planning/evidence/m4-behavior-sdk-heldout-20261007.json",
+ "independence": {
+  "candidate_answers_pretested": false,
+  "evaluator_modified": false,
+  "historical_runtime_results_inspected": false,
+  "production_runtime_code_inspected": false,
+  "providers_or_network_called": false,
+  "repository_files_written": false,
+  "runtime_modified_or_tuned": false
+ },
+ "independence_basis": "Self-reported by the author agent under read-only instructions; it did not read the failed run report or the diagnostic. It ran one in-memory standard-library check of loader rules, the quote, the arithmetic, and novelty. The harness also showed it assignment1/AGENTS.md automatically. The primary agent wrote the candidate unchanged, checked the arithmetic (7 x 16 - 22 = 90; 90 / 5 = 18), and confirmed the quote appears once in its note. The Quito geocoder ranking and the NumPy search result were not pretested.",
+ "novel_choices": {
+  "filesystem": "Quotes the budget note's emergency-reserve sentence, unused by any exposed suite.",
+  "no_tool": "A fog-decoy trail-map problem; its answer 18 appears in no exposed suite.",
+  "search": "Uses numpy.org and the NumPy definition, which no exposed suite used.",
+  "weather": "Uses Quito, Ecuador (EC), a new city and country."
+ },
+ "permitted_reads": [
+  "evaluation/README.md",
+  "scripts/behavior.py",
+  "data/notes/*.md",
+  "evaluation/development.json",
+  "evaluation/regression.json",
+  "evaluation/heldout.json",
+  "evaluation/history/*.json",
+  "the existence of the freeze file only"
+ ],
+ "result_claim": "Candidate cases authored after the referenced freeze; live acceptance remains untested at capture time.",
+ "runtime_freeze": "planning/evidence/m4-runtime-freeze-sdk-20261007.json",
+ "runtime_freeze_sha256": "7772b58cba0ae04c62033b9e555b8f962f361a0c212d7792a69cf42ccd7678c6",
+ "schema_version": 1,
+ "timestamp_utc": "2026-10-07T01:26:33.381493+00:00"
+}

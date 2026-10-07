@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-07T003234Z-adopt-la-travel-notes.md",
+      "sha256": "ff23ef363d24cb121b68b5a3d06ea59662f97078fd4d0851181d5e4cbe0d9476"
+    }
+  ],
+  "git_commit": "6a846abf50682155fb8268f9d47053a2b5ad54fb",
+  "id": "01791333191539816000-c155910489cc",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner adopted the Los Angeles travel notes, revised tool description and system prompt, and authorized the evaluation cycle, container rebuild, and redeployment; no push.",
+  "timestamp_utc": "2026-10-07T00:33:11.539827+00:00"
+}

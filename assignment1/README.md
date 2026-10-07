@@ -2,7 +2,10 @@
 
 **Status: M5 local acceptance and cross-audit repairs (ADR 0018-0023) are complete. M5C
 local container acceptance (ADR 0024) and M6 Cloud Run deployment and live acceptance
-(ADR 0025) passed. M7 final submission is pending.**
+(ADR 0025) passed. The bundled notes are now a fictional Los Angeles trip plan (ADR 0026),
+renewed through every acceptance level and redeployed. The MCP TypeScript SDK is pinned to
+the patched 1.31.0 (ADR 0027) and the release was renewed again. M7 final submission is
+pending.**
 
 **Live service: <https://csci599-a1-ir4mkrsy5a-wl.a.run.app>** (`POST /chat`, `GET /health`;
 no authentication).
@@ -167,9 +170,10 @@ for limits, error codes, testing, logs, and recovery.
 
 ## Application scope
 
-The native application helps a user read local educational notes, obtain a
-structured public weather forecast, and search current web information. It also
-answers general questions without tools when a tool is unnecessary.
+The native application helps a user plan a fictional four-day Los Angeles trip from
+bundled notes, obtain a structured public weather forecast, and search current web
+information. It also answers general questions without tools when a tool is
+unnecessary.
 
 The implemented HTTP contract is:
 
@@ -196,6 +200,37 @@ The server manifest is the `specifications` list and Tavily block in `open_gatew
 in [app/mcp_gateway.py](app/mcp_gateway.py). It defines each server's transport,
 pinned entry point or endpoint, exposed tool mapping, and restrictive schema.
 `A1_MCP_MODE` selects all servers or the local pair.
+
+### Bundled trip notes and example questions
+
+The Filesystem server reads four fictional notes that form one Los Angeles trip plan
+([data/README.md](data/README.md),
+[ADR 0026](planning/decisions/0026-la-travel-demonstration-notes.md)):
+
+- `la-trip-itinerary.md`: Day 1 Santa Monica, Day 2 Los Angeles, Day 3 Pasadena
+  (California, not Texas), and Day 4 Long Beach, each with an outdoor plan and an
+  indoor backup;
+- `la-trip-packing-guide.md`: packing rules keyed to the forecast fields the weather
+  tool returns;
+- `la-trip-budget.md`: planned spending per day, a 1000-dollar limit, and a 50-dollar
+  reserve;
+- `la-trip-open-questions.md`: opening hours, tickets, transit lines, and events that
+  need current information.
+
+The trip has no fixed dates, so "Day 1 is today" always falls within the seven-day
+forecast. The notes give the model a reason to combine tools. Example questions:
+
+| Question | Typical tool path |
+| --- | --- |
+| "I start my bundled Los Angeles trip today. Which city is Day 1, and what is today's forecast high there?" | Read the itinerary, geocode Santa Monica, get the forecast |
+| "Based on tomorrow's forecast for Day 2, what should I pack according to my packing guide?" | Read the itinerary and packing guide, geocode Los Angeles, get the forecast |
+| "Is my planned trip within its budget once the reserve is kept?" | Read the budget, then answer by arithmetic |
+| "Answer the first open question in my trip notes with a current source." | Read the open questions, then search |
+| "Which city is Day 3?" followed by "And what is its weather today?" | Read the itinerary, then use session memory for the follow-up |
+
+The model chooses tools from the question's meaning; these paths describe typical
+behavior, not fixed routing. The live acceptance run exercises the first question
+([report](planning/evidence/m6-live-travel-20261007.json)).
 
 Production sets no output-token, answer-length, tool-call, model-call, or per-turn
 weather count budget ([ADR 0020](planning/decisions/0020-remove-output-and-call-budgets.md)).
@@ -342,7 +377,7 @@ flowchart LR
         GRAPH <--> GATEWAY[MCP gateway: schema validation, MCPAdapter, integration health]
     end
     GRAPH <-->|Streamed Responses API| MODEL[OpenAI GPT-5.6 Sol]
-    GATEWAY <-->|stdio| FS[Filesystem MCP: public note snapshot]
+    GATEWAY <-->|stdio| FS[Filesystem MCP: read-only snapshot of the LA trip-plan notes]
     GATEWAY <-->|stdio| WEATHER[Open-Meteo MCP: geocoding and forecast]
     GATEWAY <-->|Streamable HTTP| TAVILY[Tavily hosted MCP; an outage is reported, not fatal]
     CONFIG[Local .env or environment] --> API
@@ -506,12 +541,28 @@ The region is `us-west2`, which gcloud lists as Los Angeles. The handout pairs
 `us-west2`. A `.env` copied from an older `.env.example` may still set
 `GCP_REGION=us-west1`, so pass `GCP_REGION=us-west2` or update the file.
 
-The current deployment on 2026-10-05:
-- Cloud Build `08358be1` ran for 108 seconds;
-- it built image `csci599-a1@sha256:3c5199d5654a...` (143.5 MB) from commit `a8b23ca`;
-- revision `csci599-a1-00001-lb6` in `us-west2` serves 100 percent of traffic.
+The current deployment on 2026-10-07 carries the trip notes (ADR 0026) and the patched
+MCP TypeScript SDK 1.31.0 (ADR 0027):
+- Cloud Build `b577da49` ran for 90 seconds;
+- it built image `csci599-a1@sha256:b6db1ab9c4a1...` from commit `39eca92`;
+- revision `csci599-a1-00003-zrg` in `us-west2` serves 100 percent of traffic.
 
-See the [preflight](planning/evidence/m6-preflight-new-project-20261005.json),
+See the [redeployment record](planning/evidence/m6-redeploy-sdk-20261007.json) and
+[live acceptance](planning/evidence/m6-live-sdk-20261007.json).
+
+Earlier the same day, revision `csci599-a1-00002-g5r` (image `sha256:3642a6cd8333...` from
+commit `17920f3`, Cloud Build `7510ac7a`) carried the trip notes with SDK 1.30.1
+([record](planning/evidence/m6-redeploy-travel-20261007.json),
+[live acceptance](planning/evidence/m6-live-travel-20261007.json)). At the owner's request it
+and its image were deleted
+([cleanup record](planning/evidence/m6-old-revision-cleanup-sdk-20261007.json)).
+
+The first Los Angeles deployment on 2026-10-05 used Cloud Build `08358be1` (108
+seconds), image `sha256:3c5199d5654a...` from commit `a8b23ca`, and revision
+`csci599-a1-00001-lb6`. At the owner's request, that revision and its image were deleted
+on 2026-10-07 ([cleanup record](planning/evidence/m6-old-revision-cleanup-20261007.json)).
+See its
+[preflight](planning/evidence/m6-preflight-new-project-20261005.json),
 [region decision](planning/evidence/m6-region-decision-20261005.json), and
 [live acceptance](planning/evidence/m6-live-acceptance-los-angeles-followup-20261005.json).
 
@@ -551,6 +602,12 @@ reports are kept. The follow-up passed all 24 checks without authentication:
   prior-question recall;
 - four unfamiliar questions that used the expected capability with successful tools;
 - all 21 requests correlated with the service's own Cloud Logging records.
+
+After ADR 0026 the live run passed all 24 checks again on revision
+`csci599-a1-00002-g5r`. Its unfamiliar note question became a trip chain: the model read
+the itinerary, geocoded Santa Monica, and fetched its forecast. After ADR 0027, revision
+`csci599-a1-00003-zrg` passed all 24 checks again
+([report](planning/evidence/m6-live-sdk-20261007.json)).
 
 Troubleshooting:
 - `/health` reports `degraded` when an integration is unavailable. It returns 503,
@@ -656,6 +713,47 @@ installed dependencies, or inherited provider credentials. The
 [initial attempt](planning/evidence/m5-standalone-20260930.json) stopped at Python
 installation and remains preserved. The [completion report](planning/evidence/m5-completion-20260930.json)
 links local acceptance; exact-head CI and GitHub PR delivery are subsequent checks.
+
+ADR 0026 replaced the notes and revised the tool description and system instruction,
+so every acceptance level was renewed on 2026-10-07. The suite passes 563 tests and 189
+subtests with lint, formatting, and typing; offline M1, M3, M4, M5, M5C-contract, and
+output-budget checks pass. Live results, each on its first run:
+- the [development](planning/evidence/m4-behavior-travel-development-20261007.json) and
+  [regression](planning/evidence/m4-behavior-travel-regression-20261007.json) suites
+  passed 4/4;
+- after the [freeze](planning/evidence/m4-runtime-freeze-travel-20261007.json), an
+  [independently authored](planning/evidence/travel-heldout-authoring-20261007.json)
+  [held-out suite](planning/evidence/m4-behavior-travel-heldout-20261007.json) passed
+  4/4 on its single execution: arithmetic, the open-questions note, Docker
+  documentation, and Bangkok weather;
+- [native M5](planning/evidence/m5-native-online-travel-20261007.json) passed 22/22 and
+  the [output-budget verifier](planning/evidence/output-budget-online-travel-20261007.json)
+  7/7;
+- the rebuilt image passed [29/29 container checks](planning/evidence/m5c-container-travel-20261007.json);
+- the redeployed service passed [24/24 live checks](planning/evidence/m6-live-travel-20261007.json).
+
+The [completion record](planning/evidence/la-travel-notes-completion-20261007.json) links
+every report. The regression suite's file case now quotes a current note, because its
+exposed source note was removed; its other three cases are unchanged.
+
+CI's `npm audit` then failed on advisory GHSA-6qxp-vccf-f47h, published on 2026-10-06, for
+the transitive `@modelcontextprotocol/sdk` 1.30.1. Our Node servers use it only as stdio
+servers, so the deployment was not exposed. Still,
+[ADR 0027](planning/decisions/0027-mcp-sdk-advisory-upgrade.md) pins the patched 1.31.0
+with an npm override, and the frozen-input chain was rerun:
+- [development](planning/evidence/m4-behavior-sdk-development-20261007.json) and
+  [regression](planning/evidence/m4-behavior-sdk-regression-20261007.json) passed 4/4;
+- the [first independently authored held-out suite](planning/evidence/m4-behavior-sdk-heldout-20261007.json)
+  failed its pandas search case. The answer's quote was a near copy, not verbatim; the
+  [diagnostic](planning/evidence/sdk-heldout-search-diagnostic-20261007.json) found
+  similarity 0.947. Nothing was tuned;
+- a [second fresh suite](planning/evidence/m4-behavior-sdk-heldout-second-20261007.json),
+  against the same freeze, passed 4/4 on its single run;
+- [native M5](planning/evidence/m5-native-online-sdk-20261007.json) passed 22/22;
+- the rebuilt image passed [29/29 container checks](planning/evidence/m5c-container-sdk-20261007.json);
+- the redeployed revision passed [24/24 live checks](planning/evidence/m6-live-sdk-20261007.json).
+
+See the [ADR 0027 completion record](planning/evidence/sdk-advisory-completion-20261007.json).
 
 Run the contract-only check without credentials or network access:
 
@@ -794,6 +892,32 @@ input and 878 output tokens, and two Filesystem reads, two Tavily searches, two 
 and two forecasts. The smoke runs used only synthetic credentials and made no paid call;
 their outage check sends a deliberately invalid key to Tavily. Image builds used local
 Docker only; no Cloud Build or registry was used.
+
+The ADR 0026 trip-notes renewal on 2026-10-07 made seven live runs, all passing on
+their first attempt: 90 model calls with at least 150,315 input and 6,537 output tokens
+(one deadline-cut stream in the output-budget run has unknown usage), eight Filesystem
+reads, ten Tavily searches, ten geocodes, and ten forecasts. Per run:
+
+| Run | Model calls | Input tokens | Output tokens |
+| --- | --- | --- | --- |
+| Development, regression, held-out suites | 24 | 28,518 | 830 |
+| Native M5 | 14 | 15,258 | 447 |
+| Output-budget verifier | 14 | 63,442 known | 3,985 known |
+| Local container (Docker only) | 14 | 15,243 | 432 |
+| Live acceptance on Cloud Run | 24 | 27,854 | 843 |
+
+In GCP it added one Cloud Build build of about 103 seconds, one more image in the
+`us-west2` repository, and revision `csci599-a1-00002-g5r`. The earlier revision and
+its image were then deleted. See the
+[completion record](planning/evidence/la-travel-notes-completion-20261007.json).
+
+The ADR 0027 SDK patch made eight more live runs, including the failed held-out run and one
+diagnostic: at least 82 model calls with 93,520 input and 2,695 output tokens. The
+diagnostic chat's usage was not captured; it was bounded at four model calls. Tool use was
+eight Filesystem reads, nine Tavily searches, eight geocodes, and eight forecasts. GCP
+added one Cloud Build build of about 90 seconds, one image, and revision
+`csci599-a1-00003-zrg`; the superseded revision and its image were then deleted. See the
+[ADR 0027 completion record](planning/evidence/sdk-advisory-completion-20261007.json).
 
 Before release, record the model and usage basis, Tavily usage, Cloud Run resources,
 Cloud Build, Artifact Registry, and relevant logging/storage costs. Separate measured

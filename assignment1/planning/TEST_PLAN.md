@@ -444,3 +444,32 @@ The service now runs in `us-west2` (Los Angeles), in project `csci599-agenticai-
   passed all 24 checks for T-LIVE-01 and DEPLOY-01, against revision
   `csci599-a1-00001-lb6`.
 
+
+## ADR 0026 trip-notes renewal
+
+[ADR 0026](decisions/0026-la-travel-demonstration-notes.md) changed frozen inputs (the
+notes, the Filesystem tool description, and the system instruction), so the full
+ADR 0013 cycle and the native, container, and live gates were rerun on 2026-10-07.
+
+| Test | Result |
+| --- | --- |
+| T-QUALITY-01 | Passed: 563 tests and 189 subtests, ruff check and format, mypy. The behavior tests now take note names from the suite instead of hard-coding them. |
+| T-AGENT-01..04 | Passed. [Development](evidence/m4-behavior-travel-development-20261007.json) and [regression](evidence/m4-behavior-travel-regression-20261007.json) 4/4. After the [freeze](evidence/m4-runtime-freeze-travel-20261007.json), an [independently authored](evidence/travel-heldout-authoring-20261007.json) [held-out suite](evidence/m4-behavior-travel-heldout-20261007.json) passed 4/4 on its single run. |
+| T-MCP-01..04, T-MEM-01..02 | Passed: [native M5](evidence/m5-native-online-travel-20261007.json) 22/22 over 17 requests. |
+| T-CONTAINER-01..03 | Passed: image `csci599-a1:travel-2ab7171` [smoke](evidence/m5c-container-smoke-travel-20261007.json) 7/7 and [full](evidence/m5c-container-travel-20261007.json) 29/29. |
+| T-LIVE-01, T-MEM-03 | Passed: revision `csci599-a1-00002-g5r` [live](evidence/m6-live-travel-20261007.json) 24/24. The unfamiliar trip question read the itinerary, geocoded Santa Monica, and got its forecast. |
+| ADR 0018/0020 behavior | Passed: [output-budget verifier](evidence/output-budget-online-travel-20261007.json) 7/7, with the chain now reading the open-questions note before searching. |
+
+## ADR 0027 SDK advisory renewal
+
+[ADR 0027](decisions/0027-mcp-sdk-advisory-upgrade.md) changed `package.json` and
+`package-lock.json`, which are frozen inputs. The chain was therefore rerun on
+2026-10-07, except the output-budget verifier, which the owner's chosen option left out.
+
+| Test | Result |
+| --- | --- |
+| T-SEC-01 and dependency audit | `npm audit --omit=dev` reports 0 vulnerabilities and pip-audit none; the image contains SDK 1.31.0. |
+| T-AGENT-01..04 | [Development](evidence/m4-behavior-sdk-development-20261007.json) and [regression](evidence/m4-behavior-sdk-regression-20261007.json) passed 4/4. The [first held-out suite](evidence/m4-behavior-sdk-heldout-20261007.json) failed: its pandas quote was not verbatim (similarity 0.947 in the [diagnostic](evidence/sdk-heldout-search-diagnostic-20261007.json)), and its weather case did not run. Nothing was tuned. A [second suite](evidence/m4-behavior-sdk-heldout-second-20261007.json), against the same freeze, passed 4/4 on its single run. |
+| T-MCP-01..04, T-MEM-01..02 | Passed: [native M5](evidence/m5-native-online-sdk-20261007.json) 22/22. |
+| T-CONTAINER-01..03 | Passed: image `csci599-a1:sdk-2530c67`, [smoke](evidence/m5c-container-smoke-sdk-20261007.json) 7/7 and [full](evidence/m5c-container-sdk-20261007.json) 29/29. |
+| T-LIVE-01, T-MEM-03 | Passed: revision `csci599-a1-00003-zrg`, [live](evidence/m6-live-sdk-20261007.json) 24/24, including the trip-weather chain. |

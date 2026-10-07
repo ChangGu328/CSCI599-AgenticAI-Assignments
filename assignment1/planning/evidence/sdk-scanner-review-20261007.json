@@ -1,0 +1,25 @@
+{
+  "allowlist_scope": "Exact field, exact digest, and these twelve explicitly named report paths; default rules stay active for every other path.",
+  "allowlisted_reports": [
+    "planning/evidence/m3-open-meteo-offline-sdk-20261007.json",
+    "planning/evidence/m4-behavior-sdk-development-20261007.json",
+    "planning/evidence/m4-behavior-sdk-development-offline-20261007.json",
+    "planning/evidence/m4-behavior-sdk-regression-20261007.json",
+    "planning/evidence/m4-behavior-sdk-regression-offline-20261007.json",
+    "planning/evidence/m4-behavior-sdk-heldout-20261007.json",
+    "planning/evidence/m4-behavior-sdk-heldout-offline-20261007.json",
+    "planning/evidence/m4-behavior-sdk-heldout-second-20261007.json",
+    "planning/evidence/m4-behavior-sdk-heldout-second-offline-20261007.json",
+    "planning/evidence/m4-runtime-freeze-sdk-20261007.json",
+    "planning/evidence/m5-native-offline-sdk-20261007.json",
+    "planning/evidence/m5-native-online-sdk-20261007.json"
+  ],
+  "credential_values_present": false,
+  "digest": "2a0ea753ee20a07103f29d86aebc27c16fd304c678c1bdf9ab5ab66a75ac8c0b",
+  "digest_basis": "Recomputed from the unchanged app/api.py; ADR 0027 changes only the Node lockfile and package.json override.",
+  "finding": "The field 'app/api.py' followed by its public SHA-256 matches the generic-api-key pattern.",
+  "kind": "scanner_review",
+  "rule": "generic-api-key",
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-07T01:33:40.122781+00:00"
+}

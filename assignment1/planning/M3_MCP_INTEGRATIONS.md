@@ -114,7 +114,8 @@ uses automatic tool choice and never keyword routing. Invalid names, fields, IDs
 schema values, non-finite numbers, oversized responses, budget exhaustion, and
 invalid final answers fail with controlled outcomes.
 
-Filesystem receives a temporary snapshot containing only bundled public notes,
+Filesystem receives a temporary snapshot containing only the bundled public notes (since
+ADR 0026, a fictional Los Angeles trip plan; see `data/README.md`),
 with read-only file permissions. Child environments exclude provider keys, proxy
 variables, debug settings, and Open-Meteo endpoint overrides. Open-Meteo caching is
 disabled for the child process. Tavily uses a bearer header, never a key in its URL;

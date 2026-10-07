@@ -12,15 +12,15 @@
       }
     },
     {
-      "id": "regression-budget-http-application-limits",
+      "id": "regression-trip-budget-day-four-lodging",
       "category": "filesystem",
-      "query": "In the bundled http-validation.md note, quote the full sentence about which application-specific limits on request bodies and identifiers still need explicit decisions. Include the note filename as your source.",
+      "query": "In the bundled la-trip-budget.md note, quote the full sentence explaining why Day 4 has no lodging cost. Include the note filename as your source.",
       "expected_tools": [
         "filesystem_read_text_file"
       ],
       "expectation": {
-        "note_path": "http-validation.md",
-        "expected_quote": "Application-specific limits still need explicit decisions, including maximum body size, string length, and accepted identifiers."
+        "note_path": "la-trip-budget.md",
+        "expected_quote": "Day 4 has no lodging cost because the trip ends with an evening flight home."
       }
     },
     {

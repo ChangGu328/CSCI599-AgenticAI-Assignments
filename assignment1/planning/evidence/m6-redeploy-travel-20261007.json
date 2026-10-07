@@ -1,0 +1,39 @@
+{
+  "adr": "planning/decisions/0026-la-travel-demonstration-notes.md",
+  "branch": "feat/a1-la-travel-notes",
+  "cloud_build": {
+    "finish_utc": "2026-10-07T00:48:19.861911Z",
+    "id": "7510ac7a-da7e-43fe-b76e-d40d7125c3f6",
+    "region": "us-west2",
+    "seconds": 102.8,
+    "start_utc": "2026-10-07T00:46:37.042755Z",
+    "status": "SUCCESS",
+    "tag": "us-west2-docker.pkg.dev/csci599-agenticai-510708/csci599/csci599-a1:17920f37bb3c"
+  },
+  "command": "deploy.sh with the private .env sourced and GCP_PROJECT_ID and GCP_REGION passed explicitly",
+  "kind": "cloud_run_redeployment",
+  "log_review": "The deploy output was written to a session scratch file outside the repository; a check found neither credential value in it. The log is not retained.",
+  "note": "After the recorder finished with exit code 0, a follow-up shell line failed because zsh reserves the variable name status; the deployment itself was unaffected.",
+  "previous_release": {
+    "image_digest": "sha256:3c5199d5654a8ae545c16d2716a2158278161f48d30daf15ba191cde75234a63",
+    "revision": "csci599-a1-00001-lb6",
+    "state": "Retained by Cloud Run with no traffic; its image remains in Artifact Registry. Nothing was deleted."
+  },
+  "prompt": "planning/prompts/2026-10-07T003234Z-adopt-la-travel-notes.md",
+  "recorder_duration_seconds": 144.036,
+  "recorder_exit_code": 0,
+  "release": {
+    "alternate_url": "https://csci599-a1-654583127899.us-west2.run.app",
+    "credential_delivery": "--set-env-vars from the sourced .env (owner decision, ADR 0025); values never recorded.",
+    "image": "us-west2-docker.pkg.dev/csci599-agenticai-510708/csci599/csci599-a1@sha256:3642a6cd8333a021c68a3a86373126d8888b1a3b60e10e19290b10e2f6a026c5",
+    "project": "csci599-agenticai-510708",
+    "region": "us-west2 (Los Angeles)",
+    "revision": "csci599-a1-00002-g5r",
+    "service": "csci599-a1",
+    "traffic": "100 percent to csci599-a1-00002-g5r",
+    "url": "https://csci599-a1-ir4mkrsy5a-wl.a.run.app"
+  },
+  "schema_version": 1,
+  "source_commit": "17920f37bb3c",
+  "timestamp_utc": "2026-10-07T00:54:12.774492+00:00"
+}

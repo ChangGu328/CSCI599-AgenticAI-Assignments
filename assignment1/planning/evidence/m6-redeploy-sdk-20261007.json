@@ -1,0 +1,38 @@
+{
+  "adr": "planning/decisions/0027-mcp-sdk-advisory-upgrade.md",
+  "branch": "feat/a1-la-travel-notes",
+  "cloud_build": {
+    "finish_utc": "2026-10-07T01:30:48.926431Z",
+    "id": "b577da49-50ba-41c8-83cb-67e02d02c576",
+    "region": "us-west2",
+    "seconds": 89.6,
+    "start_utc": "2026-10-07T01:29:19.366338Z",
+    "status": "SUCCESS",
+    "tag": "us-west2-docker.pkg.dev/csci599-agenticai-510708/csci599/csci599-a1:39eca928247e"
+  },
+  "command": "deploy.sh with the private .env sourced and GCP_PROJECT_ID and GCP_REGION passed explicitly",
+  "kind": "cloud_run_redeployment",
+  "log_review": "The deploy output went to a session scratch file outside the repository; a check found neither credential value in it. The log is not retained.",
+  "previous_release": {
+    "image_digest": "sha256:3642a6cd8333a021c68a3a86373126d8888b1a3b60e10e19290b10e2f6a026c5",
+    "revision": "csci599-a1-00002-g5r",
+    "state": "Retained by Cloud Run with no traffic; its image remains in Artifact Registry. Deletion was not requested for it."
+  },
+  "prompt": "planning/prompts/2026-10-07T011446Z-ci-advisory-upgrade-and-rerun.md",
+  "recorder_exit_code": 0,
+  "release": {
+    "alternate_url": "https://csci599-a1-654583127899.us-west2.run.app",
+    "credential_delivery": "--set-env-vars from the sourced .env (owner decision, ADR 0025); values never recorded.",
+    "image": "us-west2-docker.pkg.dev/csci599-agenticai-510708/csci599/csci599-a1@sha256:b6db1ab9c4a1c69bae45b58f2f2484d556bdd20ec783c0e17cc20c2bac5b64e8",
+    "mcp_typescript_sdk": "1.31.0",
+    "project": "csci599-agenticai-510708",
+    "region": "us-west2 (Los Angeles)",
+    "revision": "csci599-a1-00003-zrg",
+    "service": "csci599-a1",
+    "traffic": "100 percent to csci599-a1-00003-zrg",
+    "url": "https://csci599-a1-ir4mkrsy5a-wl.a.run.app"
+  },
+  "schema_version": 1,
+  "source_commit": "39eca928247e",
+  "timestamp_utc": "2026-10-07T01:33:22.742240+00:00"
+}
