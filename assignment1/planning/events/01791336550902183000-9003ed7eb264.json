@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5c-container-sdk-20261007.json",
+      "sha256": "94fce5136995279475d78812fbf52db1d3a3d6bae3c5841259ad018c327eb775"
+    }
+  ],
+  "git_commit": "2530c674a858cacab610855ae828dded90bdfb78",
+  "id": "01791336550902183000-9003ed7eb264",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0027 M5C: image csci599-a1:sdk-2530c67 (arm64, sha256:0a7ad0f0, SDK 1.31.0 inside) passed 7/7 smoke and 29/29 full container checks (14 model calls, 15264 input and 444 output tokens).",
+  "timestamp_utc": "2026-10-07T01:29:10.902200+00:00"
+}

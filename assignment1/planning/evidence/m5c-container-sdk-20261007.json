@@ -1,0 +1,504 @@
+{
+  "chat_request_limit": 10,
+  "chat_requests_started": 10,
+  "checks": [
+    {
+      "details": {},
+      "name": "dockerfile_contract",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "gid": 10001,
+        "node": "v24.21.0",
+        "python": "3.13.15",
+        "uid": 10001
+      },
+      "name": "image_runtime_identity",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "application_read_only": true,
+        "dev_packages_absent": true,
+        "excluded_absent": true,
+        "node_package_managers_absent": true,
+        "notes": [
+          "la-trip-budget.md",
+          "la-trip-itinerary.md",
+          "la-trip-open-questions.md",
+          "la-trip-packing-guide.md"
+        ],
+        "python_pip_present": true,
+        "required_present": true,
+        "root_home_unreadable": true,
+        "tmp_writable": true
+      },
+      "name": "image_contents",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "bytes_scanned": 450609834,
+        "env_files": 0,
+        "files_scanned": 21358,
+        "secret_matches": 0,
+        "secrets_checked": 2
+      },
+      "name": "image_secret_exclusion",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "exit_code": 143,
+        "health_status": "ok",
+        "integrations": {
+          "filesystem": "available",
+          "open_meteo": "available"
+        },
+        "oom_killed": false,
+        "shutdown_message": true,
+        "shutdown_seconds": 0.3,
+        "startup_seconds": 3.1,
+        "status_code": 200
+      },
+      "name": "offline_startup_without_downloads",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "exit_code": 143,
+        "health_status": "degraded",
+        "integrations": {
+          "filesystem": "available",
+          "open_meteo": "available",
+          "tavily": "unavailable"
+        },
+        "oom_killed": false,
+        "shutdown_message": true,
+        "shutdown_seconds": 0.3,
+        "startup_seconds": 6.3,
+        "status_code": 200
+      },
+      "name": "remote_outage_reported_without_503",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "exit_code": 143,
+        "stop_seconds": 0.0
+      },
+      "name": "early_sigterm_terminates",
+      "status": "passed"
+    },
+    {
+      "details": {},
+      "name": "production_http_readiness",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_status_code": 422,
+        "status_code": 422
+      },
+      "name": "validation_empty_query",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_status_code": 422,
+        "status_code": 422
+      },
+      "name": "validation_missing_session",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_status_code": 422,
+        "status_code": 422
+      },
+      "name": "validation_wrong_field_type",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_status_code": 422,
+        "status_code": 422
+      },
+      "name": "validation_oversized_query",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_status_code": 422,
+        "status_code": 422
+      },
+      "name": "validation_oversized_session",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_status_code": 413,
+        "status_code": 413
+      },
+      "name": "validation_body_limit",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "expected_status_code": 415,
+        "status_code": 415
+      },
+      "name": "validation_content_type",
+      "status": "passed"
+    },
+    {
+      "details": {},
+      "name": "prepaid_validation_usage_zero",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "no_tool_arithmetic",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "filesystem_quotation",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "official_search",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200,
+        "weather_celsius_present": true,
+        "weather_date_iso_present": true,
+        "weather_source_present": true
+      },
+      "name": "weather_chain",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "session_a_store",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "session_b_store",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "session_a_recall",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "session_b_recall",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "fresh_session_isolation",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_check_passed": true,
+        "response_contract_valid": true,
+        "status_code": 200
+      },
+      "name": "prior_question_recall",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "all_non_root": true,
+        "filesystem_server": true,
+        "init_process": true,
+        "process_count": 4,
+        "python_service": true,
+        "weather_server": true
+      },
+      "name": "container_processes_non_root",
+      "status": "passed"
+    },
+    {
+      "details": {
+        "exit_code": 143,
+        "oom_killed": false,
+        "shutdown_message": true,
+        "shutdown_seconds": 0.3
+      },
+      "name": "production_graceful_shutdown",
+      "status": "passed"
+    },
+    {
+      "details": {},
+      "name": "container_runtime_evidence",
+      "status": "passed"
+    }
+  ],
+  "cleanup_verified": true,
+  "container_port": 9090,
+  "dockerfile_contract": {
+    "base_images_pinned_by_digest": true,
+    "dockerignore_guards": true,
+    "exec_form_command": true,
+    "init_entrypoint": true,
+    "locked_dependency_installs": true,
+    "multi_stage": true,
+    "no_credential_settings": true,
+    "no_package_manager_in_runtime": true,
+    "no_whole_context_copy": true,
+    "non_root_numeric_user": true,
+    "runtime_on_python_slim": true,
+    "stages_use_pinned_arguments": true
+  },
+  "hardening": [
+    "--read-only",
+    "--tmpfs",
+    "/tmp:rw,size=64m",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--memory",
+    "1g",
+    "--cpus",
+    "1"
+  ],
+  "identities": {
+    "base_images": {
+      "NODE_IMAGE": "node:24.21.0-slim@sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6",
+      "PYTHON_IMAGE": "python:3.13.15-slim@sha256:7c61056e61ac89e852de05f3dc6fa51a6dd2181797bceed46aa725dd7cb2cd3b",
+      "UV_IMAGE": "ghcr.io/astral-sh/uv:0.12.18@sha256:3adc3706091ce7c2fe595e669628caedd6d951551b92b258b7e7dbe06d9440bc"
+    },
+    "build_input_sha256": {
+      ".dockerignore": "8567a2f0cc9617095c22359cf2ec52221d1c9423a3fbcea4423ca6ed0b418d4f",
+      ".node-version": "73fb1b615e2043a933be1c0895cde4358036acc28d785692509b822aa53c761f",
+      ".python-version": "861b3dd8083d28f336ef70f6755bc399538ddad627b1d095820ca34cb953cf14",
+      "Dockerfile": "56bc95b825c81bb695efaca658b5cd72e0524ddcb9c42b62d1e62777877416c8",
+      "package-lock.json": "b62e89f78dcf72a3fe7789b6bbc340ff96460d347c5d7c246c6500383bdd6ffd",
+      "uv.lock": "d064fb213b12dd4d11c3c3a5a49d2c9b284d59eeb00b3be8a6024dc76775931f"
+    },
+    "git_commit": "2530c674a858cacab610855ae828dded90bdfb78",
+    "image_inputs_dirty": false
+  },
+  "image": {
+    "architecture": "arm64",
+    "command": [
+      "python",
+      "main.py"
+    ],
+    "entrypoint": [
+      "/usr/bin/tini",
+      "--"
+    ],
+    "environment": {
+      "A1_LOG_DESTINATION": "stdout",
+      "HOST": "0.0.0.0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONUNBUFFERED": "1"
+    },
+    "exposed_ports": [
+      "8080/tcp"
+    ],
+    "image_id": "sha256:0a7ad0f03ddca160c246ea3c7cc0adc09e191af2c20fbdc81882d7a0ee0f5fed",
+    "layers": 13,
+    "os": "linux",
+    "size_bytes": 142092113,
+    "user": "10001:10001"
+  },
+  "image_reference": "csci599-a1:sdk-2530c67",
+  "instance_id": "27fdc606-a650-4766-b19b-071fb3aee404",
+  "invalid_request_limit": 7,
+  "limitations": [
+    "The local Docker engine is not Cloud Run; M6 repeats live checks on the service.",
+    "Behavior checks reuse the native M5 case plan; the M4 grounding grader runs in-process against the same frozen runtime, not the container.",
+    "Only metadata and counts are retained; no prompt, answer, or credential."
+  ],
+  "memory_after_chats": "232.8MiB / 1GiB",
+  "milestone": "M5C",
+  "mode": "container",
+  "model_call_limit_per_chat": 4,
+  "model_output_token_limit": 512,
+  "model_sdk_retries": 0,
+  "runtime_usage": {
+    "all_case_tools_correlated": true,
+    "all_requests_correlated": true,
+    "all_three_servers_used": true,
+    "cases": [
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 889,
+        "model_calls": 1,
+        "name": "no_tool_arithmetic",
+        "output_tokens": 5,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 0,
+        "tool_names": []
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 2197,
+        "model_calls": 2,
+        "name": "filesystem_quotation",
+        "output_tokens": 55,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 1,
+        "tool_names": [
+          "filesystem_read_text_file"
+        ]
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 2864,
+        "model_calls": 2,
+        "name": "official_search",
+        "output_tokens": 129,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 1,
+        "tool_names": [
+          "tavily_search"
+        ]
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 3653,
+        "model_calls": 3,
+        "name": "weather_chain",
+        "output_tokens": 128,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 2,
+        "tool_names": [
+          "weather_geocode_location",
+          "weather_get_forecast"
+        ]
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 914,
+        "model_calls": 1,
+        "name": "session_a_store",
+        "output_tokens": 25,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 0,
+        "tool_names": []
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 914,
+        "model_calls": 1,
+        "name": "session_b_store",
+        "output_tokens": 25,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 0,
+        "tool_names": []
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 959,
+        "model_calls": 1,
+        "name": "session_a_recall",
+        "output_tokens": 25,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 0,
+        "tool_names": []
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 959,
+        "model_calls": 1,
+        "name": "session_b_recall",
+        "output_tokens": 25,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 0,
+        "tool_names": []
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 904,
+        "model_calls": 1,
+        "name": "fresh_session_isolation",
+        "output_tokens": 9,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 0,
+        "tool_names": []
+      },
+      {
+        "all_tools_succeeded": true,
+        "input_tokens": 1011,
+        "model_calls": 1,
+        "name": "prior_question_recall",
+        "output_tokens": 18,
+        "passed": true,
+        "status_code": 200,
+        "tool_calls": 0,
+        "tool_names": []
+      }
+    ],
+    "expected_request_count": 17,
+    "input_tokens": 15264,
+    "matched_request_count": 17,
+    "model": "gpt-5.6-sol",
+    "model_calls": 14,
+    "output_tokens": 444,
+    "tool_calls": 4,
+    "usage_available": true,
+    "validation_usage_zero": true
+  },
+  "schema_version": 1,
+  "startup_seconds": 1.9,
+  "status": "passed",
+  "timestamp_utc": "2026-10-07T01:28:16.103573+00:00",
+  "tool_call_limit_per_chat": 3
+}
