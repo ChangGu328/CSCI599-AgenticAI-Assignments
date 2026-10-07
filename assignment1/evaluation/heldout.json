@@ -4,55 +4,55 @@
   "runtime_freeze": "planning/evidence/m4-runtime-freeze-sdk-20261007.json",
   "cases": [
     {
-      "id": "heldout-sdk-hailstorm-notebook-shelves",
+      "id": "heldout-sdk2-fog-club-trail-maps",
       "category": "no_tool",
-      "query": "A fictional hailstorm-themed stationery shop orders 6 crates with 25 notebooks in each crate, returns 38 damaged notebooks to the supplier, and then arranges the remaining notebooks equally on 8 shelves. How many notebooks are on each shelf? Return only the final number.",
+      "query": "A fictional fog-forecast hiking club packs 7 boxes with 16 trail maps in each box, hands out 22 maps at the trailhead, and then shares the remaining maps equally among 5 guides. How many maps does each guide receive? Return only the final number.",
       "expected_tools": [],
       "expectation": {
-        "expected_number": 14
+        "expected_number": 18
       }
     },
     {
-      "id": "heldout-sdk-itinerary-daily-backup",
+      "id": "heldout-sdk2-budget-emergency-reserve",
       "category": "filesystem",
-      "query": "In the bundled la-trip-itinerary.md note, quote the full sentence saying that each trip day pairs an outside activity with a fallback option for bad weather. Include the note filename as your source.",
+      "query": "In the bundled la-trip-budget.md note, quote the full sentence saying how much money must be left over from the trip budget for emergencies. Include the note filename as your source.",
       "expected_tools": [
         "filesystem_read_text_file"
       ],
       "expectation": {
-        "note_path": "la-trip-itinerary.md",
-        "expected_quote": "Every day has an outdoor plan and an indoor backup for poor weather."
+        "note_path": "la-trip-budget.md",
+        "expected_quote": "At least 50 US dollars of that limit should stay unspent as an emergency reserve."
       }
     },
     {
-      "id": "heldout-sdk-pandas-dataframe",
+      "id": "heldout-sdk2-numpy-definition",
       "category": "search",
-      "query": "Find the current official pandas documentation explaining what a DataFrame is. Provide one exact quotation of 6 to 25 words that mentions DataFrame in double quotes, and cite its exact supporting documentation URL.",
+      "query": "Find the current official NumPy documentation explaining what NumPy is. Provide one exact quotation of 6 to 25 words that mentions NumPy in double quotes, and cite its exact supporting documentation URL.",
       "expected_tools": [
         "tavily_search"
       ],
       "expectation": {
-        "official_domain": "pandas.pydata.org",
+        "official_domain": "numpy.org",
         "topic_terms": [
-          "pandas",
-          "DataFrame"
+          "NumPy",
+          "Python"
         ],
         "answer_terms": [
-          "DataFrame"
+          "NumPy"
         ]
       }
     },
     {
-      "id": "heldout-sdk-kathmandu-max-min",
+      "id": "heldout-sdk2-quito-max-min",
       "category": "weather",
-      "query": "I am visiting the temples of Kathmandu, Nepal today. What are the forecast maximum and minimum temperatures? Name Kathmandu in the answer and include today's local ISO date, both values labeled as maximum and minimum in Celsius to one decimal place, and the source name and URL.",
+      "query": "I am spending today in Quito, Ecuador. What are the forecast maximum and minimum temperatures? Name Quito in the answer and include today's local ISO date, both values labeled as maximum and minimum in Celsius to one decimal place, and the source name and URL.",
       "expected_tools": [
         "weather_geocode_location",
         "weather_get_forecast"
       ],
       "expectation": {
-        "city": "Kathmandu",
-        "country_code": "NP"
+        "city": "Quito",
+        "country_code": "EC"
       }
     }
   ]
