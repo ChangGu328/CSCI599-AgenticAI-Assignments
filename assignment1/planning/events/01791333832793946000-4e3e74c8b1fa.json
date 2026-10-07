@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-behavior-travel-heldout-20261007.json",
+      "sha256": "d0be6fb4b55efd1aa69ee854cfc0254545fa3c7fc2df6d6187e9d802f4d9f343"
+    }
+  ],
+  "git_commit": "b56e69f19437a9e79a00d16b84f748f4ad9bea69",
+  "id": "01791333832793946000-4e3e74c8b1fa",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "The ADR 0026 held-out suite passed 4/4 on its single live execution (8 model calls, 9328 input and 274 output tokens).",
+  "timestamp_utc": "2026-10-07T00:43:52.793961+00:00"
+}
