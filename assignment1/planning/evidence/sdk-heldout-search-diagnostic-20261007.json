@@ -1,0 +1,51 @@
+{
+ "conclusion": "The replay reproduced the failure mode. One search returned three pandas.pydata.org results, each containing the singular term. The answer's one 7-word quote contained the term but was not verbatim in any official result; its best window similarity was 0.947, so it was a near copy with a small textual deviation. The exact deviation was not retained. The cause is the model's quotation fidelity on this source, not the ADR 0027 change: Tavily runs through the Python client and does not use the Node SDK. Nothing was tuned; the exposed suite is archived, and fresh cases are required against the same freeze.",
+ "failed_case": "heldout-sdk-pandas-dataframe",
+ "failed_criterion": "answer_grounded_in_source (quote_match_any_official_count 0 with one eligible quote and three topic-matching official results)",
+ "failed_report": {
+  "path": "planning/evidence/m4-behavior-sdk-heldout-20261007.json",
+  "sha256": "38fda0efd0a9433615e22264f17c9c79ba5836127bf00222a024cbd7773ee11c"
+ },
+ "kind": "diagnostic",
+ "method": {
+  "attempts": "Two earlier invocations of the script stopped before any model or search call: one on the model-timeout setting check and one on the symlinked temporary log directory. The script was corrected each time.",
+  "query": "The exact query of the failed held-out case.",
+  "retention": "Answer and source text were compared in memory only; the report keeps structure and similarity scores.",
+  "runner": "Agent-authored scratchpad script outside the repository: in-process production FastAPI app and lifespan, real provider, all three real MCP servers, the evaluator's bounded settings (4 model calls, 3 tool calls, 512 output tokens, 45 s model and 90 s request timeouts) without its one-call-per-capability cap, and a transparent in-memory tool recorder.",
+  "script_sha256": "2fb5b69335d22ff161dff40eb1f662869142fdc5b30f14558598457bad869075"
+ },
+ "observed": {
+  "answer_quote_count": 1,
+  "official_content_mentions_singular_term_count": 3,
+  "quotes": [
+   {
+    "best_official_window_similarity": 0.947,
+    "contains_ellipsis": false,
+    "has_answer_term": true,
+    "verbatim_in_official_content": false,
+    "words": 7
+   }
+  ],
+  "status_code": 200,
+  "tool_calls": [
+   {
+    "hosts": [
+     "pandas.pydata.org",
+     "pandas.pydata.org",
+     "pandas.pydata.org"
+    ],
+    "name": "tavily_search",
+    "official_content_has_answer_term": [
+     true,
+     true,
+     true
+    ],
+    "success": true
+   }
+  ]
+ },
+ "purpose": "Diagnose the failed search case of planning/evidence/m4-behavior-sdk-heldout-20261007.json; diagnostic only, not acceptance evidence.",
+ "runtime_revision": "1e76e43 (ADR 0027 runtime; unchanged since the freeze)",
+ "schema_version": 1,
+ "timestamp_utc": "2026-10-07T01:23:48.268376+00:00"
+}

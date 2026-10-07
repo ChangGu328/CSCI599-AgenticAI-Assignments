@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-behavior-sdk-heldout-20261007.json",
+      "sha256": "38fda0efd0a9433615e22264f17c9c79ba5836127bf00222a024cbd7773ee11c"
+    }
+  ],
+  "git_commit": "1e76e43da8cf0e7e2bfa3b8c854af2054eaf9ec1",
+  "id": "01791336228308605000-8663500088e1",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "The ADR 0027 held-out suite failed its single run: arithmetic and the itinerary quote passed, the pandas search quote was not verbatim, and the weather case did not run. Preserved unchanged and archived.",
+  "timestamp_utc": "2026-10-07T01:23:48.308620+00:00"
+}

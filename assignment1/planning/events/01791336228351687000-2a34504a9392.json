@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/sdk-heldout-search-diagnostic-20261007.json",
+      "sha256": "fdab08c396d483efae17f1af2c2d1accc309fddd7a7377bf5bbb13cd519cdcfe"
+    }
+  ],
+  "git_commit": "1e76e43da8cf0e7e2bfa3b8c854af2054eaf9ec1",
+  "id": "01791336228351687000-2a34504a9392",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Diagnostic replay of the failed pandas search case: three official results, one 7-word near-verbatim quote (similarity 0.947); a model quotation-fidelity miss unrelated to the SDK change. Not acceptance evidence.",
+  "timestamp_utc": "2026-10-07T01:23:48.351705+00:00"
+}
