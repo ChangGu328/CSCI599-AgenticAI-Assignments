@@ -240,3 +240,21 @@ exposed suite now forms `evaluation/regression.json`, and the previous regressio
 suite is archived. Renewed development and regression passed 4/4. After a new freeze,
 [fresh independently authored held-out cases](evidence/m4-behavior-unbounded-heldout-20261001.json)
 passed 4/4 on their first execution.
+
+## Trip-notes renewal (ADR 0026)
+
+[ADR 0026](decisions/0026-la-travel-demonstration-notes.md) replaced the bundled notes
+with a fictional Los Angeles trip plan and revised the tool description and system
+instruction. The evaluator was not changed.
+- The development and regression file cases now quote the packing guide and the budget
+  note. The regression suite's other three cases remain the exposed ADR 0018 held-out
+  cases.
+- [Development](evidence/m4-behavior-travel-development-20261007.json) and
+  [regression](evidence/m4-behavior-travel-regression-20261007.json) each passed 4/4 on
+  the first run.
+- After the [freeze](evidence/m4-runtime-freeze-travel-20261007.json), the executed
+  final-audit held-out suite was archived. A read-only subagent then
+  [authored](evidence/travel-heldout-authoring-20261007.json) new cases: arithmetic,
+  the open-questions note, Docker documentation, and Bangkok weather.
+- The [held-out run](evidence/m4-behavior-travel-heldout-20261007.json) passed 4/4 on
+  its single execution.
