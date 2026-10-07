@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-native-online-sdk-20261007.json",
+      "sha256": "d7c84d30061033b77b9773c9628f68c5ba7874000cd33c4ebce25084f21dcc43"
+    }
+  ],
+  "git_commit": "31b04a443e6548034c0549f740553cdd332c309d",
+  "id": "01791336464601078000-77325e30c136",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0027 native M5 acceptance passed 22/22 checks over 17 requests with all three MCP servers (14 model calls, 15097 input and 434 output tokens).",
+  "timestamp_utc": "2026-10-07T01:27:44.601097+00:00"
+}
