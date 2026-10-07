@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pr18-checkpoint-20261007.json",
+      "sha256": "0de602b983a10a74a06b577977cddba30b60c0cb50d4e1499654f5b497e76b8b"
+    }
+  ],
+  "git_commit": "b93b5b809cd6e52e30ccbbe14e3d2be1eefbe382",
+  "id": "01791335426602333000-cc215208d524",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Pushed feat/a1-la-travel-notes with an explicit refspec and opened PR 18 to main; merge is not authorized.",
+  "timestamp_utc": "2026-10-07T01:10:26.602352+00:00"
+}
