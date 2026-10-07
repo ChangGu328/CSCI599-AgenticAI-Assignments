@@ -1,0 +1,41 @@
+{
+  "adr": "planning/decisions/0026-la-travel-demonstration-notes.md",
+  "adr_sha256_at_snapshot": "c5875487b928c791651125ad7887e61eebb771007c2bfd36b1016f48e4f3ca90",
+  "authority": "Owner adopted the agent-proposed fictional Los Angeles trip-planning notes and asked for revised tool description and system prompt, renewed verification, a container rebuild, and redeployment.",
+  "consequences": "ADR 0013 cycle (development, freeze, independent held-out, single run), renewed native M5, M5C container rebuild and acceptance, deploy.sh redeployment, and a fresh live acceptance.",
+  "decision": [
+    "Replace the three implementation notes with four fictional Los Angeles trip-planning notes: itinerary, packing guide, budget, and open questions.",
+    "Use relative trip days, public cities and venues only, ASCII English, and forecast-field-based packing rules.",
+    "Describe the trip-plan notes in the Filesystem tool description.",
+    "Add a trip-planner role and read-the-note-first and geocode-the-city guidance to the tool-enabled system instruction; leave the no-tool instruction unchanged.",
+    "Rewrite the development, regression, and verify_m5 file cases to quote current notes; turn the live unfamiliar note question into a note-geocode-forecast chain."
+  ],
+  "geocoder_check": {
+    "first_candidates": {
+      "Long Beach": "California",
+      "Los Angeles": "California",
+      "Pasadena": "Texas (California second)",
+      "Santa Monica": "California"
+    },
+    "source": "Open-Meteo geocoding API, countryCode=US, count=3, queried 2026-10-07"
+  },
+  "notes_sha256": {
+    "data/notes/la-trip-budget.md": "11b67f86cc7c39d636f100ec5e1c7d94ed6a02bdf474db06d2857792e4370b40",
+    "data/notes/la-trip-itinerary.md": "e98378f8f49d4268baddbbfe59ddbd494cabac2fa6970075dfb2c64b422e014d",
+    "data/notes/la-trip-open-questions.md": "12ca4e2e9884e58ad37e5e62a14972774a4e4880741ace2755acb5d7bd8c464a",
+    "data/notes/la-trip-packing-guide.md": "a41cacd5ca77c9f3b5561262767f704d2e49a04578d12a0aab1e918b626b8db0"
+  },
+  "prompts": [
+    "planning/prompts/2026-10-07T003234Z-filesystem-notes-recommendation.md",
+    "planning/prompts/2026-10-07T003234Z-adopt-la-travel-notes.md"
+  ],
+  "rejected": [
+    "Keep the implementation notes.",
+    "Original course study notes with a reading list.",
+    "Fixed trip dates, which would leave the seven-day forecast range before grading.",
+    "A prompt-injection note in production data."
+  ],
+  "schema_version": 1,
+  "status": "accepted",
+  "timestamp_utc": "2026-10-07T00:37:50.354293+00:00"
+}

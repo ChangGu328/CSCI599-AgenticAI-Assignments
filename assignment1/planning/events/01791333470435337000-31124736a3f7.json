@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/la-travel-notes-decision-20261007.json",
+      "sha256": "4dfd8fdd2dcc4789046cce7a642f56b36d306922c4bd75edc8bac33054f45a2a"
+    }
+  ],
+  "git_commit": "6a846abf50682155fb8268f9d47053a2b5ad54fb",
+  "id": "01791333470435337000-31124736a3f7",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Replace data/notes with four Los Angeles trip notes, revise the tool description and system instruction, and update evaluation cases, verifiers, and tests that named the old notes.",
+  "timestamp_utc": "2026-10-07T00:37:50.435350+00:00"
+}

@@ -62,8 +62,8 @@ TOOLS = {
     "weather_geocode_location",
     "weather_get_forecast",
 }
-NOTE = "http-validation.md"
-QUOTE = "For an agent endpoint, reject invalid input before a paid model call."
+NOTE = "la-trip-itinerary.md"
+QUOTE = "Each day stays in one city so its weather can be checked with one public city name."
 RECALL_QUERY = "Return only the exact public test marker I asked you to remember earlier."
 MAX_STDERR_BYTES = 2_000_000
 CASE_ROUTES = {
@@ -160,8 +160,8 @@ def plan(root: Path) -> list[Case]:
             "filesystem_quotation",
             ("filesystem_read_text_file",),
             sessions[1],
-            "In the bundled note http-validation.md, quote the complete sentence explaining "
-            "when an agent endpoint should reject invalid input. Include the filename.",
+            "In the bundled note la-trip-itinerary.md, quote the complete sentence explaining "
+            "why each trip day stays in one city. Include the filename.",
         ),
         Case(
             "official_search",
@@ -1642,10 +1642,10 @@ UNFAMILIAR_CASES = (
         "In two sentences, what does a liveness probe do for a container service?",
     ),
     (
-        "unfamiliar_note",
-        ("filesystem_read_text_file",),
-        "Which bundled course note explains session memory? Summarize its main advice in "
-        "one sentence and name the file.",
+        "unfamiliar_trip_weather",
+        ("filesystem_read_text_file", "weather_geocode_location", "weather_get_forecast"),
+        "I start my bundled Los Angeles trip plan today. Which city is Day 1, and what is "
+        "today's forecast high there? Include the source.",
     ),
     (
         "unfamiliar_weather",

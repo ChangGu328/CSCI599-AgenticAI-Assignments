@@ -10,13 +10,13 @@
       "expectation": {"expected_number": 42}
     },
     {
-      "id": "dev-bundled-http-note",
+      "id": "dev-trip-packing-rain-rule",
       "category": "filesystem",
-      "query": "From the bundled http-validation.md note, quote the full sentence explaining when an agent endpoint should reject invalid input. Include the note filename as your source.",
+      "query": "From the bundled la-trip-packing-guide.md note, quote the full sentence explaining what to pack when rain is likely. Include the note filename as your source.",
       "expected_tools": ["filesystem_read_text_file"],
       "expectation": {
-        "note_path": "http-validation.md",
-        "expected_quote": "For an agent endpoint, reject invalid input before a paid model call."
+        "note_path": "la-trip-packing-guide.md",
+        "expected_quote": "When the daily maximum precipitation probability is 50 percent or higher, pack a compact umbrella and a waterproof jacket."
       }
     },
     {

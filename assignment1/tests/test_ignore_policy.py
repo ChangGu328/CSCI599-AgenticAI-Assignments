@@ -119,7 +119,7 @@ INCLUDED = (
     "app/mcp_gateway.py",
     "scripts/workflow.py",
     "tests/test_ignore_policy.py",
-    "data/notes/mcp-tool-contracts.md",
+    "data/notes/la-trip-itinerary.md",
     "data/raw/public-source.txt",
     "planning/events/reviewed-event.json",
     "planning/evidence/reviewed-report.json",

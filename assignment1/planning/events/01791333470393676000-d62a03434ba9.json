@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/la-travel-notes-decision-20261007.json",
+      "sha256": "4dfd8fdd2dcc4789046cce7a642f56b36d306922c4bd75edc8bac33054f45a2a"
+    }
+  ],
+  "git_commit": "6a846abf50682155fb8268f9d47053a2b5ad54fb",
+  "id": "01791333470393676000-d62a03434ba9",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0026: replace the bundled notes with fictional Los Angeles trip-planning notes and revise the Filesystem tool description and system instruction.",
+  "timestamp_utc": "2026-10-07T00:37:50.393689+00:00"
+}
