@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-07T025047Z-concise-grader-readme.md",
+      "sha256": "93a5dd8c2ae4229bbed73c019f5834cae3b2c53540e309433a9404c19c3f8f15"
+    }
+  ],
+  "git_commit": "029b926cb253f3c9b1092086c1edc0a7963e5ba8",
+  "id": "01791341484586792000-597ca11b1e70",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner asked for a concise grader-facing README with the listed sections, no stage history, and handout-compliant diagrams.",
+  "timestamp_utc": "2026-10-07T02:51:24.586805+00:00"
+}

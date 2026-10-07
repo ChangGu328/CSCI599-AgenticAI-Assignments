@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pr18-merge-outcome-20261007.json",
+      "sha256": "cbe7b5de0d8650f2bf4e673a4951a66cf476f734fdd1999496b86cdec86e45b8"
+    }
+  ],
+  "git_commit": "029b926cb253f3c9b1092086c1edc0a7963e5ba8",
+  "id": "01791341484483482000-b1301e1b6ab4",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Link the PR 18 merge outcome at 029b926 and the owner's deletion of the merged branch.",
+  "timestamp_utc": "2026-10-07T02:51:24.483500+00:00"
+}

@@ -1,0 +1,35 @@
+{
+  "branch_cleanup": "The owner reported deleting the merged branch locally and on origin; at capture only main exists locally and on origin.",
+  "checkpoint": "planning/evidence/pr18-checkpoint-20261007.json",
+  "ci_runs_on_verified_head": [
+    {
+      "conclusion": "success",
+      "event": "push",
+      "run_id": 37562203205,
+      "steps": "26/26 succeeded"
+    },
+    {
+      "conclusion": "success",
+      "event": "pull_request",
+      "run_id": 37562206207,
+      "steps": "26/26 succeeded"
+    }
+  ],
+  "head_branch": "feat/a1-la-travel-notes",
+  "kind": "pull_request_merge_outcome",
+  "local_main": "Fetched and fast-forwarded to 029b926; tree identical to the verified head; 563 tests pass; npm audit clean; live health 200.",
+  "merge_commit": "029b926cb253f3c9b1092086c1edc0a7963e5ba8",
+  "merge_method": "GitHub merge commit pinned with --match-head-commit to the verified head",
+  "merged_at_utc": "2026-10-07T02:32:12Z",
+  "milestone": "ADR 0026 and ADR 0027 changes before M7",
+  "owner_authorization": "planning/prompts/2026-10-07T022749Z-delete-old-revision-merge-pr18.md",
+  "pull_request": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/18",
+  "release_at_merge": {
+    "image_digest": "sha256:b6db1ab9c4a1c69bae45b58f2f2484d556bdd20ec783c0e17cc20c2bac5b64e8",
+    "revision": "csci599-a1-00003-zrg",
+    "url": "https://csci599-a1-ir4mkrsy5a-wl.a.run.app"
+  },
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-07T02:51:24.409351+00:00",
+  "verified_head": "e2d9700ca1626f142fcade1b7d82ffe004f30736"
+}

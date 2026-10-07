@@ -163,7 +163,7 @@ preserve the weather content failure without claiming its exact cause. The
 [initial standalone bootstrap failure](evidence/m5-standalone-20260930.json) is
 also retained. Measured M5 usage includes all four live attempts: 38 model calls,
 35,167 input tokens, 1,279 output tokens, and 16 tool calls. The
-[README usage table](../README.md#cost-disclosure) links each original report.
+[cost ledger](COST_LEDGER.md) links each original report.
 
 Forecast provenance resets on every turn and cannot be borrowed from another
 session or from stored conversation history. The boundary does not hardcode query

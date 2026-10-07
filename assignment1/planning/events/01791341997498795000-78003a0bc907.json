@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-07T025047Z-concise-grader-readme.md",
+      "sha256": "93a5dd8c2ae4229bbed73c019f5834cae3b2c53540e309433a9404c19c3f8f15"
+    }
+  ],
+  "git_commit": "029b926cb253f3c9b1092086c1edc0a7963e5ba8",
+  "id": "01791341997498795000-78003a0bc907",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "README condensed for graders per the owner's section list; per-run cost details moved unchanged to planning/COST_LEDGER.md (plus the previously omitted ADR 0015 runs) so every usage figure keeps its report link.",
+  "timestamp_utc": "2026-10-07T02:59:57.498814+00:00"
+}
