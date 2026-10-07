@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-07T011446Z-ci-advisory-upgrade-and-rerun.md",
+      "sha256": "7f08038ffa536be761a4d473f03091b349c804abf8c7dac1e4ce74f969bdee07"
+    }
+  ],
+  "git_commit": "4250a18196f100017e4add663c0df709994b6612",
+  "id": "01791335758697131000-71c40c86dc90",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner reported the CI failure and chose a lockfile-only MCP SDK upgrade to 1.31.0 with a full verification rerun and redeployment.",
+  "timestamp_utc": "2026-10-07T01:15:58.697150+00:00"
+}

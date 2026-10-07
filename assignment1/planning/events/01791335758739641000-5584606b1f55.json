@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/sdk-advisory-decision-20261007.json",
+      "sha256": "2c9a04200ffd7510305213ec610472c4854b90f01203891f881ad87f0fb24c20"
+    }
+  ],
+  "git_commit": "4250a18196f100017e4add663c0df709994b6612",
+  "id": "01791335758739641000-5584606b1f55",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0027: override @modelcontextprotocol/sdk to the patched 1.31.0 for advisory GHSA-6qxp-vccf-f47h and rerun the frozen-input acceptance chain.",
+  "timestamp_utc": "2026-10-07T01:15:58.739653+00:00"
+}
