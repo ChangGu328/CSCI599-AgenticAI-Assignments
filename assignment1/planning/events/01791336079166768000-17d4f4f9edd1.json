@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/sdk-heldout-authoring-20261007.json",
+      "sha256": "55150f24c71d33a23a1cf0cde6356acfa1413a4951b80ac4b503013977df0a5f"
+    }
+  ],
+  "git_commit": "75ffa221f923677540ab7cc6e62bdf753bf5b7c0",
+  "id": "01791336079166768000-17d4f4f9edd1",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "An independent subagent authored the ADR 0027 held-out suite after the freeze; it passes the offline contract and freeze check. Live execution is pending.",
+  "timestamp_utc": "2026-10-07T01:21:19.166782+00:00"
+}
