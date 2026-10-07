@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5c-container-travel-20261007.json",
+      "sha256": "0aa0529d1b98e180637d1a40e3ba1a760472ecf2a13c7bfcdbec4d4c4b318f44"
+    }
+  ],
+  "git_commit": "2ab71715942d5fd87bee4f85f566c4ca85a8c527",
+  "id": "01791333975033217000-2fc8a6ed898c",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0026 M5C: image csci599-a1:travel-2ab7171 (arm64, sha256:ff26d8ae) passed 7/7 no-cost smoke checks and 29/29 full container checks (14 model calls, 15243 input and 432 output tokens).",
+  "timestamp_utc": "2026-10-07T00:46:15.033235+00:00"
+}
