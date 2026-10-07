@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-behavior-travel-development-20261007.json",
+      "sha256": "3dccc6c58c3915f68fb382ab442ab6717b15b20fd9830ef7c5fd3d6fe8e533d8"
+    }
+  ],
+  "git_commit": "3b9ae1b27e7ec5c4ae7917f66e3084dfe1a07c3d",
+  "id": "01791333608856097000-04aa36af124a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0026 development suite passed 4/4 on its first live run (8 model calls, 9694 input and 292 output tokens).",
+  "timestamp_utc": "2026-10-07T00:40:08.856112+00:00"
+}

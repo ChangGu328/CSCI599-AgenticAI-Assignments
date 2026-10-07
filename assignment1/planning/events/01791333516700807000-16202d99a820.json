@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "3b9ae1b27e7ec5c4ae7917f66e3084dfe1a07c3d",
+  "id": "01791333516700807000-16202d99a820",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Six command records at 00:38Z with whole command lines as labels were malformed invocations: a zsh loop did not word-split, so no verifier ran and each exited 1 before any check. The checks are rerun explicitly.",
+  "timestamp_utc": "2026-10-07T00:38:36.700823+00:00"
+}

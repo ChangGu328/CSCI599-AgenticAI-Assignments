@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-runtime-freeze-travel-20261007.json",
+      "sha256": "27b53f63941bd6c4a97788ef26398a3aa9f2d056436276a1f5854c7e92443270"
+    }
+  ],
+  "git_commit": "3b9ae1b27e7ec5c4ae7917f66e3084dfe1a07c3d",
+  "id": "01791333608937830000-e0ecbbf5dcac",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Froze the ADR 0026 runtime, notes, dependencies, and evaluator against the accepted development report; archived the executed final-audit held-out suite byte-for-byte.",
+  "timestamp_utc": "2026-10-07T00:40:08.937841+00:00"
+}
