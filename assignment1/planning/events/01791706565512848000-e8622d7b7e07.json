@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-11T081527Z-draft-process-log-for-review.md",
+      "sha256": "5b12708c22413575709b25da8ccb681fbe8540d10ab2c0efbccb5c750a1e2e73"
+    }
+  ],
+  "git_commit": "65cff98a36b7f507a89b6772bcb49bf29ebcb2e3",
+  "id": "01791706565512848000-e8622d7b7e07",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner asked for an agent-written, records-based PROCESS_LOG draft to review; section 4 stays owner-written and the owner's working copy is backed up.",
+  "timestamp_utc": "2026-10-11T08:16:05.512873+00:00"
+}

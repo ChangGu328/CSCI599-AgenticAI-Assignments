@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-11T081527Z-draft-process-log-for-review.md",
+      "sha256": "5b12708c22413575709b25da8ccb681fbe8540d10ab2c0efbccb5c750a1e2e73"
+    }
+  ],
+  "git_commit": "65cff98a36b7f507a89b6772bcb49bf29ebcb2e3",
+  "id": "01791706672294092000-0e05496bf40e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Drafted PROCESS_LOG.md for owner review from project records: section 1 from the owner's text with factual and ASCII corrections, sections 2-3 from records, section 4 left to the owner.",
+  "timestamp_utc": "2026-10-11T08:17:52.294108+00:00"
+}
