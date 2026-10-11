@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-11T094926Z-section4-direction.md",
+      "sha256": "ad0feedaa651db4be42843edfd08cc3558719dd900ad8ee224a40511741aa461"
+    }
+  ],
+  "git_commit": "4d8f9777e08ef07c2953e35ec10f0c647f9615b7",
+  "id": "01791712238340370000-ebd572dba550",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner set the section 4 direction: AI did the main development, but its output had to be audited; combine candidates 1, 2, and 4.",
+  "timestamp_utc": "2026-10-11T09:50:38.340385+00:00"
+}

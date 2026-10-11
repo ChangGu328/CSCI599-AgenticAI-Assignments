@@ -79,15 +79,11 @@ I did not accept a milestone on a single successful run.
 
 ## 4. What I Learned
 
-<!--
-Owner-only section: 2-3 sentences in your own words on what the AI tools could not do
-that you had to figure out yourself. The agent does not draft it, because it would
-invent your learning. Decisions the records show you made, as candidate material:
-- the build order: run everything locally first, then Docker, then GCP;
-- replacing the SQLite server with Open-Meteo;
-- removing the output and tool budgets instead of raising them;
-- the P3 and P4 designs: report Tavily outages without 503, and expire idle sessions;
-- choosing the handout's --set-env-vars credential method, and the Los Angeles region;
-- turning the notes into a trip plan so the three servers work together;
-- requiring independent held-out tests and keeping their failures.
--->
+Most of the development and code in this project was produced by AI agents, but I
+learned that their output still had to be audited rather than trusted. Codex reported
+M5 as complete, yet a cross-audit with Claude Code showed that the output and
+tool-call budgets the AI had added for safety were breaking detailed answers and
+multi-city weather questions, so I decided to remove them and let the turn deadline
+bound each request. The audits could also list risks, such as a Tavily outage
+triggering a restart loop on Cloud Run, but choosing the behavior, reporting it as
+degraded instead of failing, was a design decision the tools left to me.
