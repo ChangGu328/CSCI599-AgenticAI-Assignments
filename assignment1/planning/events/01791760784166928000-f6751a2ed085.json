@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-11T231932Z-push-pr-merge-m7-docs.md",
+      "sha256": "b58fe26e50b0d80c259c2bef9e0b35be2b0a065dc3ae52af83b92dbcbdfd236a"
+    }
+  ],
+  "git_commit": "d404c7932f8190a8929d14800f8f85510209023b",
+  "id": "01791760784166928000-f6751a2ed085",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner authorized pushing a1/m7-final-submission, opening a PR, and merging after CI on the exact head.",
+  "timestamp_utc": "2026-10-11T23:19:44.166947+00:00"
+}

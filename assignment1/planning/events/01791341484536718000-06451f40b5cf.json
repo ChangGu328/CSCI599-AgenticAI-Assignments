@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-07T025047Z-start-m7-explain.md",
+      "sha256": "6298ba536d4f8a71d6726214e8818dcb77a0498f10d8cb751510a2c8fe78e3d3"
+    }
+  ],
+  "git_commit": "029b926cb253f3c9b1092086c1edc0a7963e5ba8",
+  "id": "01791341484536718000-06451f40b5cf",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner started M7 after deleting merged branches and asked for an explanation of the M7 steps.",
+  "timestamp_utc": "2026-10-07T02:51:24.536740+00:00"
+}

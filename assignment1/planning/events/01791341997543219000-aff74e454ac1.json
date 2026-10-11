@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-07T025047Z-concise-grader-readme.md",
+      "sha256": "93a5dd8c2ae4229bbed73c019f5834cae3b2c53540e309433a9404c19c3f8f15"
+    }
+  ],
+  "git_commit": "029b926cb253f3c9b1092086c1edc0a7963e5ba8",
+  "id": "01791341997543219000-aff74e454ac1",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Rewrote README as a concise grader-facing document with three handout-compliant Mermaid diagrams, all parsed and rendered with Mermaid 11; added planning/COST_LEDGER.md and fixed the REQUIREMENTS cost link.",
+  "timestamp_utc": "2026-10-07T02:59:57.543230+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-07T235711Z-process-log-owner-voice.md",
+      "sha256": "531b13d64351a00f086ac4fcf32448b9f0e306fbc0026ab5f19f457b0714d96d"
+    }
+  ],
+  "git_commit": "088a04c7b09ac92477e5ed7dd765719f3bff8e21",
+  "id": "01791417431477849000-bfd216234344",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner asked for help completing PROCESS_LOG without generative-AI content, per handout section 6.1; the agent moves its notes out and supplies facts while the owner writes.",
+  "timestamp_utc": "2026-10-07T23:57:11.477870+00:00"
+}

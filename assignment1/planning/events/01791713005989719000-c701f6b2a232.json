@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-documentation-review-20261011.json",
+      "sha256": "59a535eb3811cabc8f0dcd1185f90ed1f1a75b24c70cf1db31399397dac904b9"
+    }
+  ],
+  "git_commit": "9af92b27baeee2f71ee0cec68c746f6054bb7056",
+  "id": "01791713005989719000-c701f6b2a232",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M7 documentation review: README sections, links, and cost (USD 3.03 OpenAI, owner-reported) verified; diagrams mapped to code; README attribution corrected for the one adapted preflight line; PROCESS_LOG section 4 and citation pending owner.",
+  "timestamp_utc": "2026-10-11T10:03:25.989734+00:00"
+}

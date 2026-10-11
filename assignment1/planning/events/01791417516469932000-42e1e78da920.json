@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-07T235711Z-process-log-owner-voice.md",
+      "sha256": "531b13d64351a00f086ac4fcf32448b9f0e306fbc0026ab5f19f457b0714d96d"
+    }
+  ],
+  "git_commit": "088a04c7b09ac92477e5ed7dd765719f3bff8e21",
+  "id": "01791417516469932000-42e1e78da920",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Moved the agent-written notes from PROCESS_LOG.md unchanged to planning/AGENT_DEVELOPMENT_NOTES.md and left PROCESS_LOG.md as an empty four-section skeleton for the owner to write.",
+  "timestamp_utc": "2026-10-07T23:58:36.469945+00:00"
+}

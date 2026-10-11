@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-11T094926Z-section4-direction.md",
+      "sha256": "ad0feedaa651db4be42843edfd08cc3558719dd900ad8ee224a40511741aa461"
+    }
+  ],
+  "git_commit": "4d8f9777e08ef07c2953e35ec10f0c647f9615b7",
+  "id": "01791712238385340000-b2116de8b3ce",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Drafted PROCESS_LOG section 4 (three sentences) from the owner's stated direction and chosen examples. Commit 4d8f977 had also included the owner's own uncommitted edits: draft header removed, bold labels reformatted.",
+  "timestamp_utc": "2026-10-11T09:50:38.385356+00:00"
+}

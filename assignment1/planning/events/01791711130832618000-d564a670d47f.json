@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-11T093210Z-section4-candidate-sentences.md",
+      "sha256": "d7eae1b462dc8888323dcae19a9ad7bfacbaab75af92b2482df639ab83d51b64"
+    }
+  ],
+  "git_commit": "27638765dbb743f52476cd10322d44168e8c23da",
+  "id": "01791711130832618000-d564a670d47f",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner asked for reference candidate sentences for PROCESS_LOG section 4; supplied in chat only, tied to recorded decisions, for the owner to select and rewrite.",
+  "timestamp_utc": "2026-10-11T09:32:10.832634+00:00"
+}
