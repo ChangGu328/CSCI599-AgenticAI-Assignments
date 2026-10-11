@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-completion-clarification-20261011.json",
+      "sha256": "dae30fa76577129433755b2d1ea0ffb8c5a571a99b22a29455b245866e01b4cc"
+    }
+  ],
+  "git_commit": "96087b503e1717d03c3c924775b1a919736e23a7",
+  "id": "01791762337055818000-7b85ef8cb537",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Clarify the M7 completion: the process narrative item is met as owner-reviewed, edited, and finalized text with agent-drafted sections 2-4, not wholly human-written; an owner-accepted deviation.",
+  "timestamp_utc": "2026-10-11T23:45:37.055833+00:00"
+}

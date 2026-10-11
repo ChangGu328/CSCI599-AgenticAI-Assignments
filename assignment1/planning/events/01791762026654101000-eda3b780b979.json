@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-11T234007Z-mark-m7-and-package.md",
+      "sha256": "cb447be21f5805ae149aa624a4ee117acbd1e2b342a555141db30c4470e907ff"
+    }
+  ],
+  "git_commit": "aa790e5890ed91a92f02c14756e0704c64406c6a",
+  "id": "01791762026654101000-eda3b780b979",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner declared PROCESS_LOG final and asked to mark M7 complete, record SUB-01/02 and T-PACKAGE-01, and build the ZIP; candidate-then-final packaging order.",
+  "timestamp_utc": "2026-10-11T23:40:26.654113+00:00"
+}

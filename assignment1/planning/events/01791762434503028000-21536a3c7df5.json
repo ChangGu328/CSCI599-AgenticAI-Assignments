@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-release-manifest-20261011.json",
+      "sha256": "98abbc23b827fab9befff7390dc9734979a2b0e1aac7edbbf214cf43e03cb8a9"
+    }
+  ],
+  "git_commit": "21d1dca0fc9d7f5b9f2f74b54ae9604577bc6f4f",
+  "id": "01791762434503028000-21536a3c7df5",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Release manifest: final ZIP csci599-assignment1-21d1dca.zip (sha256 2b1f22f6, 1576 files) built from the M7 completion commit, differing from the candidate only in planning records, and re-verified from an empty directory.",
+  "timestamp_utc": "2026-10-11T23:47:14.503042+00:00"
+}

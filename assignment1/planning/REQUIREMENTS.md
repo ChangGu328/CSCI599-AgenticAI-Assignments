@@ -418,10 +418,10 @@ and authorship.
 | DOC-01 | README covers setup, local run, container, Cloud Run deployment, verification, limitations, and cost. The cost section gives usage by phase and the owner-reported OpenAI charge of USD 3.03. | Met |
 | DOC-02 | Three Mermaid diagrams. Each parses and renders with Mermaid 11, and each element is mapped to the code in the documentation review. | Met |
 | EXTRA-02, ATTR-02 | README explains why Open-Meteo is the third server and cites the three external MCP servers with versions | Met |
-| ATTR-01 | `scripts/preflight.py` cites its one adapted line (the Tavily keyless header) in a source comment, and the README names it | Pending: `PROCESS_LOG.md` must also cite it |
-| DOC-03 | `PROCESS_LOG.md` has the four required sections. The narrative is 281 words. | Pending owner confirmation; section 4 has five sentences after the owner's edit, against the 2-3 required |
-| INTEGRITY-01 | The documentation review records the process log's authorship | Pending: the owner confirms the final process log |
-| SUB-01, SUB-02 | Standalone ZIP with canonical names and no secrets | Pending: packaging |
+| ATTR-01 | `scripts/preflight.py` cites its one adapted line (the Tavily keyless header) in a source comment, and the README names it | Partly met: the owner declared `PROCESS_LOG.md` final without this citation, an owner-accepted deviation |
+| DOC-03 | `PROCESS_LOG.md` has the four required sections. The narrative is 282 words. | Met, with an owner-accepted deviation: section 4 has four sentences by terminal punctuation, against the 2-3 the handout asks for |
+| INTEGRITY-01 | The documentation review records the process log's authorship, and the owner declared the log final ([record](prompts/2026-10-11T234007Z-mark-m7-and-package.md)) | Met by owner confirmation |
+| SUB-01, SUB-02 | A candidate ZIP of the tracked assignment files has the canonical names at its root and no `.env`, dependencies, virtual environments, Git metadata, or credential values. It was reproduced from an empty directory ([reproduction](evidence/m7-package-reproduction-20261011.json)). | Met; the final ZIP is built from the M7 completion commit |
 | SUB-03 | Service available until grades are posted | Ongoing obligation |
 
 ### Final release status by graded criterion

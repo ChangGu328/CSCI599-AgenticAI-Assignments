@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-package-reproduction-20261011.json",
+      "sha256": "b9bb6602e9fe4258d29e9dd030933d82c5f2befc1d15420fc8944efee2bb1b9e"
+    }
+  ],
+  "git_commit": "96087b503e1717d03c3c924775b1a919736e23a7",
+  "id": "01791762319479904000-8f720f324abe",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M7 package: candidate ZIP from 96087b5 (1568 files) reviewed and reproduced from an empty directory; checks, offline verifiers, container build and smoke, and native health passed; two setup failures recorded.",
+  "timestamp_utc": "2026-10-11T23:45:19.479918+00:00"
+}

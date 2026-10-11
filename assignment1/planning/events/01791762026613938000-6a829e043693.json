@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/pr19-merge-outcome-20261011.json",
+      "sha256": "64238aa9e27c4ec8472d25e606719162c6f6e967ca007f5e273fd043a89ada00"
+    }
+  ],
+  "git_commit": "aa790e5890ed91a92f02c14756e0704c64406c6a",
+  "id": "01791762026613938000-6a829e043693",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Link the PR 19 merge outcome at aa790e5 and the deletion of the merged M7 documentation branch.",
+  "timestamp_utc": "2026-10-11T23:40:26.613958+00:00"
+}

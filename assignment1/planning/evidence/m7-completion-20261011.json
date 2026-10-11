@@ -1,0 +1,81 @@
+{
+  "acceptance": [
+    {
+      "criterion": "Accurate README and three diagrams",
+      "evidence": [
+        {
+          "path": "planning/evidence/m7-documentation-review-20261011.json",
+          "sha256": "59a535eb3811cabc8f0dcd1185f90ed1f1a75b24c70cf1db31399397dac904b9"
+        }
+      ],
+      "status": "met"
+    },
+    {
+      "basis": "The owner declared PROCESS_LOG.md final. Section 4 has four sentences against the 2-3 the handout asks for, and the log does not cite the adapted line in scripts/preflight.py, which its source comment and the README cite.",
+      "criterion": "Owner process narrative",
+      "evidence": [
+        {
+          "path": "planning/prompts/2026-10-11T234007Z-mark-m7-and-package.md",
+          "sha256": "cb447be21f5805ae149aa624a4ee117acbd1e2b342a555141db30c4470e907ff"
+        },
+        {
+          "path": "planning/evidence/m7-documentation-review-20261011.json",
+          "sha256": "59a535eb3811cabc8f0dcd1185f90ed1f1a75b24c70cf1db31399397dac904b9"
+        }
+      ],
+      "status": "met with owner-accepted deviations"
+    },
+    {
+      "basis": "The candidate ZIP from commit 96087b5 was reviewed and reproduced from an empty directory; see the reproduction report for the steps and the two setup failures.",
+      "criterion": "Standalone ZIP, empty-directory reproduction, English and secret review",
+      "evidence": [
+        {
+          "path": "planning/evidence/m7-package-reproduction-20261011.json",
+          "sha256": "b9bb6602e9fe4258d29e9dd030933d82c5f2befc1d15420fc8944efee2bb1b9e"
+        }
+      ],
+      "status": "met"
+    },
+    {
+      "basis": "Live revision csci599-a1-00003-zrg, image sha256:b6db1ab9c4a1c69bae45b58f2f2484d556bdd20ec783c0e17cc20c2bac5b64e8, built from 39eca92; runtime files are unchanged since.",
+      "criterion": "Release identity",
+      "evidence": [
+        {
+          "path": "planning/evidence/sdk-advisory-completion-20261007.json",
+          "sha256": "ea876fe64aea9b2f5ef7453ffc5ee325f31ff61c29049cd1c48f55f6bb7794bf"
+        }
+      ],
+      "status": "met"
+    }
+  ],
+  "acting_agent": "Claude Code with Claude Opus 5.5 (claude-opus-5-5)",
+  "branch": "a1/m7-release-package",
+  "final_package": "The final ZIP is built from the commit that contains this record and is compared with the candidate; its checksum is recorded afterwards, because an archive cannot contain its own checksum.",
+  "kind": "milestone_completion",
+  "milestone": "M7",
+  "not_verified": [
+    "Cold-start latency was not measured.",
+    "Tavily and Google Cloud billed amounts were not confirmed; the owner-reported OpenAI charge is USD 3.03."
+  ],
+  "ongoing_obligations": [
+    "Keep the Cloud Run service and both API keys valid until grades are posted (SUB-03).",
+    "Keep the repository private."
+  ],
+  "prompts": [
+    "planning/prompts/2026-10-07T025047Z-start-m7-explain.md",
+    "planning/prompts/2026-10-07T025047Z-concise-grader-readme.md",
+    "planning/prompts/2026-10-07T235711Z-process-log-owner-voice.md",
+    "planning/prompts/2026-10-11T081527Z-draft-process-log-for-review.md",
+    "planning/prompts/2026-10-11T100044Z-openai-charge-and-m7-records.md",
+    "planning/prompts/2026-10-11T234007Z-mark-m7-and-package.md"
+  ],
+  "schema_version": 1,
+  "submission_items": {
+    "live_url": "https://csci599-a1-ir4mkrsy5a-wl.a.run.app",
+    "process_log": "PROCESS_LOG.md",
+    "readme": "README.md",
+    "source_zip": "built from the M7 completion commit",
+    "uploaded_by": "the owner, through Brightspace; not done by the agent"
+  },
+  "timestamp_utc": "2026-10-11T23:45:19.440782+00:00"
+}
