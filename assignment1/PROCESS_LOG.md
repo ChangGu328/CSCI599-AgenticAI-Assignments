@@ -84,6 +84,6 @@ learned that their output still had to be audited rather than trusted. Codex rep
 M5 as complete, yet a cross-audit with Claude Code showed that the output and
 tool-call budgets the AI had added for safety were breaking detailed answers and
 multi-city weather questions, so I decided to remove them and let the turn deadline
-bound each request. The audits could also list risks, such as a Tavily outage
-triggering a restart loop on Cloud Run, but choosing the behavior, reporting it as
-degraded instead of failing, was a design decision the tools left to me.
+bound each request. The audits could also list risk. For example, a Tavily outage 
+triggering a restart loop on Cloud Run. But choosing the behavior and reporting it as
+degraded instead of failing was a design decision that I made.
