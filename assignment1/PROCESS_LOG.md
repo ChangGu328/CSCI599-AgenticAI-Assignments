@@ -1,14 +1,5 @@
 # Process Log
 
-<!--
-DRAFT FOR OWNER REVIEW. Sections 2 and 3 were drafted by Claude Code from the project
-records (planning/prompts/, planning/decisions/, planning/evidence/, and
-planning/AGENT_DEVELOPMENT_NOTES.md). Section 1 is the owner's text with factual
-corrections. Revise everything into your own voice and confirm every statement
-before submission. Section 4 must be written by the owner. Delete this comment when
-you finish.
--->
-
 ## 1. AI Tools Used
 
 Utilized OpenAI Codex (GPT-6 Astra) and Claude Code (Claude Opus 5.5) for task planning,
@@ -58,24 +49,24 @@ advisory failed CI.
 
 I did not accept a milestone on a single successful run.
 
-- **Tests.** 563 offline tests (189 subtests) cover HTTP validation, memory, the tool
+- **Tests:** 563 offline tests (189 subtests) cover HTTP validation, memory, the tool
   loop, gateway schemas, and failure handling, along with ruff and strict mypy. GitHub
   CI reruns them on every pull request and also scans the Git history for secrets and
   audits the Python and npm dependencies.
-- **Making MCP servers fail.** A real stdio fault server injects transport failures,
+- **Making MCP servers fail:** A real stdio fault server injects transport failures,
   server tool errors, and malformed responses through the production HTTP app. I
   started the service with an invalid Tavily key: `/health` reported `degraded`, and
   search returned `integration_unavailable`. The container was also started with no
   network.
-- **Inspecting tool execution.** Each request logs its tool names, success, and token
+- **Inspecting tool execution:** Each request logs its tool names, success, and token
   counts, never prompts. The live check matches every request against Cloud Logging.
-- **Reference documentation.**
+- **Reference documentation:**
   - Search cases require an exact quote from the official page actually returned
     (FastAPI, React, Docker, NumPy).
   - Weather answers must match the returned Open-Meteo values.
   - In M1, dependencies were checked against official documentation; the archived
     `langchain-mcp-adapters` package was rejected in favor of `langchain.mcp`.
-- **Held-out evaluation.** After the code was frozen, an independent agent wrote new
+- **Held-out evaluation:** After the code was frozen, an independent agent wrote new
   questions that ran once. Four such runs failed:
   - a weather answer omitted the city name;
   - a quote dropped Markdown backticks;
@@ -83,7 +74,7 @@ I did not accept a milestone on a single successful run.
   - a quote was near-verbatim rather than exact.
 
   They were kept, not tuned away.
-- **End to end.** The native service passed 22/22 checks, a hardened container 29/29,
+- **End to end:** The native service passed 22/22 checks, a hardened container 29/29,
   and the public Cloud Run URL 24/24, including memory recall and session isolation.
 
 ## 4. What I Learned
