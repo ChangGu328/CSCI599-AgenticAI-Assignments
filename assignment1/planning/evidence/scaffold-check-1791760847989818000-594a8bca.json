@@ -1,0 +1,8 @@
+{
+  "issues": [
+    "Planning state or evidence ledger is invalid."
+  ],
+  "limitations": "Not a natural-language proof, exhaustive security scan, or agent test.",
+  "passed": false,
+  "scope": "Foundation structure, ASCII guard, known-secret patterns, ledger integrity"
+}
