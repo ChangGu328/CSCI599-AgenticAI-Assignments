@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M7",
+    "previous_status": "pending",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-completion-20261011.json",
+      "sha256": "e574bd8a3b3856ed70258ab0fd1aafbc46773536eeec92641bc4723e419277d0"
+    }
+  ],
+  "git_commit": "96087b503e1717d03c3c924775b1a919736e23a7",
+  "id": "01791762319734396000-5a3380fc8c09",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M7 complete: grader README and diagrams verified, process log declared final by the owner with two accepted deviations, standalone ZIP reviewed and reproduced from an empty directory.",
+  "timestamp_utc": "2026-10-11T23:45:19.734424+00:00"
+}

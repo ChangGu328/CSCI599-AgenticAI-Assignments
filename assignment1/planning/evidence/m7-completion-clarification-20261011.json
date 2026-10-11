@@ -1,0 +1,24 @@
+{
+  "clarifies": {
+    "path": "planning/evidence/m7-completion-20261011.json",
+    "sha256": "e574bd8a3b3856ed70258ab0fd1aafbc46773536eeec92641bc4723e419277d0"
+  },
+  "conclusion": "The completion record labels this item 'Owner process narrative'. Against the milestone definition, it is met only as owner-reviewed, edited, and finalized text, not as wholly human-written text. This is an owner-accepted deviation, recorded here so the completion does not overstate authorship.",
+  "facts": [
+    "Section 1 of PROCESS_LOG.md is the owner's own text, with agent corrections the owner kept.",
+    "Sections 2 and 3 were drafted by Claude Code from the project records at the owner's explicit request on 2026-10-11, then edited by the owner.",
+    "Section 4 was drafted by Claude Code from the owner's stated position and chosen examples, then edited by the owner in commits 9af92b2 and d865c16.",
+    "The owner declared the process log final on 2026-10-11."
+  ],
+  "kind": "milestone_completion_clarification",
+  "milestone": "M7",
+  "milestone_definition_item": "Human-written process narrative and reflection",
+  "schema_version": 1,
+  "sources": [
+    "planning/prompts/2026-10-11T081527Z-draft-process-log-for-review.md",
+    "planning/prompts/2026-10-11T094926Z-section4-direction.md",
+    "planning/prompts/2026-10-11T234007Z-mark-m7-and-package.md",
+    "planning/evidence/m7-documentation-review-20261011.json"
+  ],
+  "timestamp_utc": "2026-10-11T23:45:37.016416+00:00"
+}

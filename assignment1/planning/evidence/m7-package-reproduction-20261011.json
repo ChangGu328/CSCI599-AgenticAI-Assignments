@@ -1,0 +1,184 @@
+{
+  "candidate": {
+    "bytes": 2898324,
+    "command": "git archive --format=zip HEAD:assignment1 (only tracked files of the assignment directory, rooted at the ZIP root)",
+    "files": 1568,
+    "root_entries": [
+      ".dockerignore",
+      ".env.example",
+      ".gcloudignore",
+      ".gitignore",
+      ".gitleaks.toml",
+      ".node-version",
+      ".python-version",
+      "AGENTS.md",
+      "Dockerfile",
+      "PROCESS_LOG.md",
+      "README.md",
+      "app",
+      "data",
+      "deploy.sh",
+      "docs",
+      "evaluation",
+      "main.py",
+      "package-lock.json",
+      "package.json",
+      "planning",
+      "pyproject.toml",
+      "scripts",
+      "tests",
+      "uv.lock"
+    ],
+    "sha256": "9686923d3b0fe055a9d9d2812f99ced8ec91bf3f183075f1c2ebe2cbe08a6ef7",
+    "source_commit": "96087b503e17",
+    "uncompressed_bytes": 6119690
+  },
+  "kind": "package_reproduction",
+  "milestone": "M7",
+  "package_review": {
+    "canonical_root_files_present": [
+      "README.md",
+      "PROCESS_LOG.md",
+      "main.py",
+      "deploy.sh",
+      "Dockerfile",
+      "pyproject.toml",
+      "uv.lock",
+      "package.json",
+      "package-lock.json",
+      ".env.example",
+      "AGENTS.md"
+    ],
+    "configured_credential_values_found": 0,
+    "english_ascii": "workflow.py check in the extracted copy reported no issues; it rejects non-ASCII text in every file.",
+    "forbidden_paths_found": [],
+    "forbidden_patterns": ".env (other than .env.example), .git, node_modules, .venv, __pycache__, .DS_Store, .artifacts, dist, secrets, credentials, key/certificate files, service-account JSON",
+    "secret_scan": "A local emulation of the Gitleaks generic-api-key rule over all 1568 files flagged 12 matches, all reviewed as false positives: 7 code identifiers (for example metrics.input_tokens, settings.openai_key), 4 fixed fake test values, and 1 prose phrase in an audit report. Every one of these files already passed CI's pinned Gitleaks history scan."
+  },
+  "prompt": "planning/prompts/2026-10-11T234007Z-mark-m7-and-package.md",
+  "reproduction": {
+    "failed_attempts": [
+      "docker_build and container_smoke first failed because Docker Desktop was not running; after starting it, docker_build_retry passed.",
+      "container_smoke_retry failed with invalid_response because the smoke check reads the configured keys to scan the image for them, and the empty copy had neither .env nor exported keys. With the keys exported as environment variables only, container_smoke_with_keys passed 7/7."
+    ],
+    "image": {
+      "architecture": "arm64",
+      "id": "sha256:a8f86b82b076ea62a4321a0c1928bfc974a268d44daebc85576b80f38bc0f925",
+      "tag": "csci599-a1:m7-candidate"
+    },
+    "location": "An empty directory in the session scratchpad, outside the repository; no parent files, Git metadata, or .env.",
+    "native_launch": "main.py started from the copy on 127.0.0.1:18080 with the keys from the environment; GET /health returned 200 ok with filesystem, open_meteo, and tavily available; the process stopped on SIGTERM and the port was released. No chat request or paid model call was made.",
+    "pytest": "562 passed, 1 skipped, 1 warning, 189 subtests passed in 10.38s (the single skip is the expected parent-repository mirror check, which needs a Git checkout)",
+    "steps": [
+      {
+        "exit_code": 0,
+        "seconds": 0,
+        "step": "node_version"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 1,
+        "step": "uv_sync"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 1,
+        "step": "npm_ci"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 1,
+        "step": "workflow_check"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 13,
+        "step": "pytest"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 0,
+        "step": "ruff_check"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 0,
+        "step": "ruff_format"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 9,
+        "step": "mypy"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 2,
+        "step": "m1_offline"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 2,
+        "step": "m3_offline"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 3,
+        "step": "m4_development_offline"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 4,
+        "step": "m4_regression_offline"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 3,
+        "step": "m4_heldout_offline"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 1,
+        "step": "m5_offline"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 0,
+        "step": "m5c_contract"
+      },
+      {
+        "exit_code": 1,
+        "seconds": 0,
+        "step": "docker_build"
+      },
+      {
+        "exit_code": 1,
+        "seconds": 1,
+        "step": "container_smoke"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 4,
+        "step": "docker_build_retry"
+      },
+      {
+        "exit_code": 1,
+        "seconds": 1,
+        "step": "container_smoke_retry"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 16,
+        "step": "container_smoke_with_keys"
+      },
+      {
+        "exit_code": 0,
+        "seconds": 5,
+        "step": "native_launch_health"
+      }
+    ],
+    "tooling": "uv 0.12.18, Node v24.21.0 and npm 11.19.0 on PATH, and Python 3.13.15 from an existing uv install directory outside the copy; dependencies installed with uv sync --locked --dev and npm ci --ignore-scripts."
+  },
+  "result": "passed",
+  "schema_version": 1,
+  "timestamp_utc": "2026-10-11T23:44:37.722759+00:00"
+}
