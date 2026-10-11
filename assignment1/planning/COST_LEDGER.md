@@ -5,6 +5,12 @@ This ledger keeps the per-run usage details and report links. The README's
 below was moved from the README when it was condensed in M7; the figures are
 unchanged, and every figure comes from the linked run reports.
 
+Billed amount: the owner read an OpenAI API charge of USD 3.03 from the OpenAI billing
+page on 2026-10-11
+([record](prompts/2026-10-11T100044Z-openai-charge-and-m7-records.md)). It covers the
+gpt-5.6-sol usage below and excludes Tavily and Google Cloud, whose billed amounts were
+not confirmed.
+
 M1 probes keep online usage bounded and record executed modes and model token
 counts when available. The configured follow-up used five model calls across one
 failed attempt and one successful integration run, totaling 1,126 reported input

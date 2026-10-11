@@ -377,9 +377,11 @@ Google Cloud usage, billed to the owner's education billing account:
 
 An earlier project used for the first deployment was deleted by the owner.
 
-Billed dollar amounts are not available from the command line and are not stated here.
-Check them in the GCP Billing reports page and the OpenAI usage dashboard. This
-disclosure does not claim that usage stayed within free tiers.
+**Billed amount:** the OpenAI API charge for this usage was **USD 3.03**, as read by the
+owner from the OpenAI billing page on 2026-10-11. That figure excludes Tavily and Google
+Cloud, whose billed amounts were not confirmed here; check them in the Tavily dashboard
+and the GCP Billing reports page. This disclosure does not claim that any usage stayed
+within free tiers.
 
 How costs are bounded:
 - at most one instance, with eight concurrent requests and a 180-second turn deadline;
@@ -445,5 +447,8 @@ Frameworks and documentation:
   [OpenAI model documentation](https://developers.openai.com/api/docs/models);
 - [Cloud Run documentation](https://cloud.google.com/run/docs).
 
-No external source code was copied or substantially adapted into this project. AI tool
-use is recorded in [PROCESS_LOG.md](PROCESS_LOG.md).
+One line was adapted: the keyless Tavily request header in
+[scripts/preflight.py](scripts/preflight.py), an M1 probe, follows the
+[Tavily keyless documentation](https://docs.tavily.com/documentation/keyless) and is cited
+in a source comment. No other external source code was copied or adapted. AI tool use is
+recorded in [PROCESS_LOG.md](PROCESS_LOG.md).

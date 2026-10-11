@@ -1,0 +1,93 @@
+{
+  "attribution": {
+    "adapted_from_comments_in_code": 1,
+    "comment": "# Adapted from https://docs.tavily.com/documentation/keyless - official keyless header.",
+    "location": "scripts/preflight.py: probe_tavily, the keyless request header",
+    "origin": "Added with the M1 probes in commit 96b990f (2026-09-24).",
+    "process_log": "Not yet cited; ATTR-01 requires the owner to add a citation to PROCESS_LOG.md.",
+    "readme": "Corrected during this review to name the one-line adaptation; it had said no external code was adapted."
+  },
+  "branch": "a1/m7-final-submission",
+  "diagrams": {
+    "code_mapping": {
+      "diagram_1": {
+        "checkpointer": "app/checkpoints.py: PruningInMemorySaver(InMemorySaver)",
+        "http_endpoint": "app/api.py: POST /chat and GET /health",
+        "llm_backend": "app/provider.py: ChatOpenAI with use_responses_api=True, streamed",
+        "mcp_client_wrapper": "app/mcp_gateway.py: MCPGateway over langchain.mcp MCPAdapter and fastmcp transports",
+        "mcp_servers": "Filesystem and Open-Meteo over StdioTransport; Tavily over StreamableHttpTransport",
+        "state_graph": "app/agent.py: StateGraph with START -> answer -> END"
+      },
+      "diagram_2": "app/agent.py _complete: model call, tool-call validation, gateway.invoke, ToolMessage appended, loop until a text answer, quotation contract, checkpoint commit",
+      "diagram_3": "deploy.sh (Cloud Build, Artifact Registry us-west2/csci599, gcloud run deploy by digest, --set-env-vars), Dockerfile, .env.example"
+    },
+    "count": 3,
+    "mermaid_block_sha256": [
+      "bcdc19e544d7e1c4365f9d04a701e9f42139bdfadccc436aa0e9379f92485c47",
+      "f07e9948c4a6bb5d8ca826ba8e11ec85d5408f0d251815b9c19ac01c71d6891a",
+      "3bee83aaa111883fa2b66b58cc77bce8f5f007e3833da2fc2340a14de9538ba5"
+    ],
+    "render_check": "On 2026-10-07 each block was parsed with mermaid.parse and rendered with mermaid.run (Mermaid 11 from cdn.jsdelivr.net) in the desktop browser pane; all three parsed without error, and diagrams 1 and 3 were changed to top-to-bottom layout for legibility before commit 088a04c.",
+    "unchanged_since_render_check": true
+  },
+  "kind": "documentation_review",
+  "milestone": "M7",
+  "process_log": {
+    "ascii": true,
+    "authorship": [
+      "Section 1: the owner's own English text, with agent corrections of non-ASCII dashes and four factual details that the owner then kept.",
+      "Sections 2 and 3: drafted by Claude Code from the project records at the owner's explicit request on 2026-10-11; the owner edited the formatting and removed the draft notice.",
+      "Section 4: drafted by Claude Code from the owner's stated position and chosen examples, then edited by the owner in commit 9af92b2."
+    ],
+    "html_comments_remaining": 0,
+    "owner_confirmation": "pending",
+    "section_2_words": 281,
+    "section_4_note": "After the owner's edit, section 4 has five terminal punctuation marks, and one is a fragment ('For example, a Tavily outage triggering a restart loop on Cloud Run.'). The handout asks for 2-3 sentences; the owner must decide.",
+    "section_4_sentences": 5,
+    "sections": [
+      "1. AI Tools Used",
+      "2. Development Narrative",
+      "3. Verification Narrative",
+      "4. What I Learned"
+    ],
+    "sha256": "33de4973834d9923d4c9ef12dca40a81de8ad92891848de08e404ac72ee42355"
+  },
+  "prompts": [
+    "planning/prompts/2026-10-07T025047Z-concise-grader-readme.md",
+    "planning/prompts/2026-10-11T081527Z-draft-process-log-for-review.md",
+    "planning/prompts/2026-10-11T100044Z-openai-charge-and-m7-records.md"
+  ],
+  "readme": {
+    "ascii": true,
+    "billed_openai_charge_usd": "3.03 (owner-reported from the OpenAI billing page on 2026-10-11)",
+    "covers": {
+      "cost_disclosure": "Cost disclosure",
+      "deploy": "Cloud Run deployment",
+      "external_mcp_citations": "References and attribution",
+      "run": "Setup and local run",
+      "setup": "Setup and local run",
+      "third_server_rationale": "MCP servers"
+    },
+    "lines": 454,
+    "local_links_resolve": true,
+    "sections": [
+      "Overview",
+      "Live URL",
+      "MCP servers",
+      "Architecture diagrams",
+      "Setup and local run",
+      "Container",
+      "Cloud Run deployment",
+      "Verification summary",
+      "Cost disclosure",
+      "Limitations",
+      "Repository layout",
+      "References and attribution"
+    ],
+    "sha256": "99f45f9e0fe81c10a5d57e687f9ad45de042d34a8bf8baaefacf571efe87b2b1"
+  },
+  "record_correction": "planning/prompts/2026-10-11T100044Z-openai-charge-and-m7-records.md names the branch head as 2c1f75e; the head was the owner's commit 9af92b2. The prompt record is hashed in its event, so this note corrects it.",
+  "schema_version": 1,
+  "tests_at_review": "563 passed, 189 subtests passed",
+  "timestamp_utc": "2026-10-11T10:01:42.822819+00:00"
+}

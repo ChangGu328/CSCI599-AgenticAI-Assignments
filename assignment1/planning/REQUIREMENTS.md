@@ -403,3 +403,40 @@ revision `csci599-a1-00003-zrg`:
 - DEPLOY-01 and LIVE-01: [live](evidence/m6-live-sdk-20261007.json) passed 24/24.
 
 The [completion record](evidence/sdk-advisory-completion-20261007.json) links every report.
+
+## M7 final documentation and release status
+
+M7 condensed the README for graders, moved the agent-written notes out of
+`PROCESS_LOG.md` into [AGENT_DEVELOPMENT_NOTES.md](AGENT_DEVELOPMENT_NOTES.md), and
+recorded the owner-reported OpenAI charge. The
+[documentation review](evidence/m7-documentation-review-20261011.json) checks the README
+sections and links, maps each diagram to the code, and records the process log's counts
+and authorship.
+
+| Requirement | Evidence | Status |
+| --- | --- | --- |
+| DOC-01 | README covers setup, local run, container, Cloud Run deployment, verification, limitations, and cost. The cost section gives usage by phase and the owner-reported OpenAI charge of USD 3.03. | Met |
+| DOC-02 | Three Mermaid diagrams. Each parses and renders with Mermaid 11, and each element is mapped to the code in the documentation review. | Met |
+| EXTRA-02, ATTR-02 | README explains why Open-Meteo is the third server and cites the three external MCP servers with versions | Met |
+| ATTR-01 | `scripts/preflight.py` cites its one adapted line (the Tavily keyless header) in a source comment, and the README names it | Pending: `PROCESS_LOG.md` must also cite it |
+| DOC-03 | `PROCESS_LOG.md` has the four required sections. The narrative is 281 words. | Pending owner confirmation; section 4 has five sentences after the owner's edit, against the 2-3 required |
+| INTEGRITY-01 | The documentation review records the process log's authorship | Pending: the owner confirms the final process log |
+| SUB-01, SUB-02 | Standalone ZIP with canonical names and no secrets | Pending: packaging |
+| SUB-03 | Service available until grades are posted | Ongoing obligation |
+
+### Final release status by graded criterion
+
+The release is revision `csci599-a1-00003-zrg`, image
+`sha256:b6db1ab9c4a1c69bae45b58f2f2484d556bdd20ec783c0e17cc20c2bac5b64e8`, built from
+commit `39eca92` ([ADR 0027 completion](evidence/sdk-advisory-completion-20261007.json)).
+
+| Criterion | Current evidence |
+| --- | --- |
+| MCP-01, MCP-02, EXTRA-01 | Three servers are discovered and called on every run: [native](evidence/m5-native-online-sdk-20261007.json) 22/22 and [live](evidence/m6-live-sdk-20261007.json) 24/24, with all three used and correlated |
+| MCP-03 | Every call is validated against its wrapper schema ([gateway tests](../tests/test_mcp_gateway.py), [offline M3](evidence/m3-open-meteo-offline-sdk-20261007.json)) |
+| ERR-01, ERR-02, ERR-03 | A real stdio fault server ([fault tests](../tests/test_m5_faults.py)); a [start with an invalid Tavily key](evidence/tavily-degraded-start-online-20261002.json); container [smoke](evidence/m5c-container-smoke-sdk-20261007.json) runs with no network and with a Tavily outage |
+| AGENT-01, AGENT-02, AGENT-03 | [Development](evidence/m4-behavior-sdk-development-20261007.json), [regression](evidence/m4-behavior-sdk-regression-20261007.json), and [held-out](evidence/m4-behavior-sdk-heldout-second-20261007.json) suites at 4/4; live unfamiliar questions, including a note-to-geocode-to-forecast chain |
+| MEM-01 to MEM-04 | Native `PruningInMemorySaver` keyed by `thread_id`; recall and isolation checks in the native, [container](evidence/m5c-container-sdk-20261007.json), and live runs |
+| LIVE-01 | The public URL passed 24/24 without authentication |
+| QUALITY-01 | 563 tests and 189 subtests, ruff, strict mypy, and CI on every pull request |
+| DOC-01, DOC-02, DOC-03, EXTRA-02 | See the M7 table above |

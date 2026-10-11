@@ -473,3 +473,14 @@ ADR 0013 cycle and the native, container, and live gates were rerun on 2026-10-0
 | T-MCP-01..04, T-MEM-01..02 | Passed: [native M5](evidence/m5-native-online-sdk-20261007.json) 22/22. |
 | T-CONTAINER-01..03 | Passed: image `csci599-a1:sdk-2530c67`, [smoke](evidence/m5c-container-smoke-sdk-20261007.json) 7/7 and [full](evidence/m5c-container-sdk-20261007.json) 29/29. |
 | T-LIVE-01, T-MEM-03 | Passed: revision `csci599-a1-00003-zrg`, [live](evidence/m6-live-sdk-20261007.json) 24/24, including the trip-weather chain. |
+
+## M7 documentation and release checks
+
+| Test | Result |
+| --- | --- |
+| T-DOC-01 | Passed. All README sections are present and every local link resolves. The cost disclosure gives usage by phase and the owner-reported OpenAI charge of USD 3.03, and states that Tavily and Google Cloud amounts are unconfirmed. The README attribution was corrected to name the one adapted line. |
+| T-DOC-02 | Passed. Three Mermaid diagrams parse and render with Mermaid 11. The required elements, including the named servers, the loop-back, and the environment-variable flow, are mapped to the code in the [documentation review](evidence/m7-documentation-review-20261011.json). |
+| T-DOC-03 | Pending owner confirmation. The four sections are present and the narrative is 281 words. Section 4 has five sentences after the owner's edit; 2-3 are required. The adapted line in `scripts/preflight.py` is not yet cited in the process log. |
+| T-QUALITY-01 | Passed locally at review: 563 tests and 189 subtests. CI runs again on the M7 pull request. |
+| T-SEC-01 (ZIP) | Pending: scan the packaged archive. |
+| T-PACKAGE-01 | Pending: extract the ZIP into an empty directory and reproduce. |

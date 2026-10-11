@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-11T100044Z-openai-charge-and-m7-records.md",
+      "sha256": "622032f60bc728ac541dd60b4b05ff6ee4beb92735dc13f91e3ca7cabc0c6f4e"
+    }
+  ],
+  "git_commit": "9af92b27baeee2f71ee0cec68c746f6054bb7056",
+  "id": "01791712858081378000-1a9670615079",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner reported a USD 3.03 OpenAI API charge and chose to update the M7 documentation records now and the packaging records after the ZIP.",
+  "timestamp_utc": "2026-10-11T10:00:58.081395+00:00"
+}
