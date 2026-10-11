@@ -1,0 +1,47 @@
+{
+  "archive": {
+    "bytes": 2906406,
+    "command": "git archive --format=zip 21d1dca:assignment1",
+    "file_name": "csci599-assignment1-21d1dca.zip",
+    "files": 1576,
+    "local_path": "assignment1/dist/ (git-ignored; the owner uploads it)",
+    "root": "the assignment directory's contents; README.md, PROCESS_LOG.md, main.py, and deploy.sh at the ZIP root",
+    "sha256": "2b1f22f6929cc44d271c921fea999d58c922acc94bfe8c81e95f4a8007ad8424",
+    "source_commit": "21d1dca"
+  },
+  "brightspace_items": [
+    "live Cloud Run URL",
+    "source ZIP (this archive)",
+    "PROCESS_LOG.md",
+    "README.md"
+  ],
+  "candidate_comparison": {
+    "candidate": "candidate-96087b503e17.zip, sha256 9686923d3b0fe055a9d9d2812f99ced8ec91bf3f183075f1c2ebe2cbe08a6ef7",
+    "differences": "8 added planning records (events and the M7 completion, clarification, reproduction, and check evidence) and 3 updated planning documents (REQUIREMENTS.md, TEST_PLAN.md, STATUS.md); no difference outside planning/."
+  },
+  "completion": [
+    "planning/evidence/m7-completion-20261011.json",
+    "planning/evidence/m7-completion-clarification-20261011.json"
+  ],
+  "final_archive_verification": "Extracted into a fresh empty directory: no .env, .git, or node_modules; no configured credential value; uv sync --locked and npm ci succeeded; workflow check reported no issues; 562 tests passed with one expected Git-mirror skip and 189 subtests; the offline held-out and M5 checks passed; STATUS shows M7 complete.",
+  "kind": "release_manifest",
+  "lockfile_sha256": {
+    "package-lock.json": "b62e89f78dcf72a3fe7789b6bbc340ff96460d347c5d7c246c6500383bdd6ffd",
+    "uv.lock": "d064fb213b12dd4d11c3c3a5a49d2c9b284d59eeb00b3be8a6024dc76775931f"
+  },
+  "milestone": "M7",
+  "note": "This manifest is committed after the archive and is therefore not inside it.",
+  "release": {
+    "image": "us-west2-docker.pkg.dev/csci599-agenticai-510708/csci599/csci599-a1@sha256:b6db1ab9c4a1c69bae45b58f2f2484d556bdd20ec783c0e17cc20c2bac5b64e8",
+    "image_built_from_commit": "39eca92",
+    "live_acceptance": "planning/evidence/m6-live-sdk-20261007.json",
+    "project_region": "csci599-agenticai-510708 / us-west2",
+    "revision": "csci599-a1-00003-zrg",
+    "runtime_unchanged_since_image": true,
+    "url": "https://csci599-a1-ir4mkrsy5a-wl.a.run.app"
+  },
+  "reproduction_evidence": "planning/evidence/m7-package-reproduction-20261011.json",
+  "schema_version": 1,
+  "submitted_by": "the owner; the agent does not upload",
+  "timestamp_utc": "2026-10-11T23:47:14.396643+00:00"
+}
