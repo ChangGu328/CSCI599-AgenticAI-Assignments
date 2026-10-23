@@ -5,13 +5,13 @@ on:
     paths:
       - "assignment1/**"
       - ".gitignore"
-      - "AGENTS.md"
+      - "../../CLAUDE.md"
       - ".github/workflows/assignment1-foundation.yml"
   pull_request:
     paths:
       - "assignment1/**"
       - ".gitignore"
-      - "AGENTS.md"
+      - "../../CLAUDE.md"
       - ".github/workflows/assignment1-foundation.yml"
   workflow_dispatch:
 

@@ -57,7 +57,7 @@ Factual starting point on 2026-09-24:
 - The owner reported creating an empty local project directory and an empty private
   GitHub repository for all four semester assignments.
 - The owner requested a self-contained Assignment 1 directory, English-only
-  deliverables, an assignment-local `AGENTS.md`, and automatic workflow evidence.
+  deliverables, an assignment-local `../../CLAUDE.md`, and automatic workflow evidence.
 - The initial work established the foundation; subsequent M2 work implemented the
   native HTTP runtime. The evidence below preserves that chronology.
 
@@ -557,7 +557,7 @@ from a scratchpad copy. The
 offline checks passed. The live test returned HTTP 502 for a detailed explanation
 (H1) and for a two-city weather comparison (H2).
 
-The owner then authorized repairs under `AGENTS.md`, starting with H1. On branch
+The owner then authorized repairs under `../../CLAUDE.md`, starting with H1. On branch
 `fix/a1-output-budget`, [ADR 0018](decisions/0018-output-budget-and-labeled-truncation.md)
 raised the default output budget from 512 to 2048 tokens. A text answer that stops
 only at that budget is now returned with a truncation notice instead of a 502. An
@@ -601,7 +601,7 @@ budgets. Two consequences were agent choices for the owner to review. First,
 deadlines rose to 120 seconds per model call and 180 seconds per turn, so the turn
 deadline now bounds looping and cost. Second, weather provenance accumulates every
 earlier geocode, so multi-city forecasts work. Explicit budgets remain optional for
-evaluation runners. The owner's change also replaced an `AGENTS.md` rule that had
+evaluation runners. The owner's change also replaced an `../../CLAUDE.md` rule that had
 required a production tool-call count bound.
 
 The exposed held-out suite became the regression suite. After a new freeze, a separate

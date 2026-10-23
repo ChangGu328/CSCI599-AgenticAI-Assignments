@@ -198,7 +198,7 @@ claims about the grading rubric.
 | OWNER-01 | One private semester repository | Assignments remain separate in `CSCI599-AgenticAI-Assignments` |
 | OWNER-02 | Self-contained Assignment 1 | Empty-directory reproduction works with only this directory |
 | OWNER-03 | English-only deliverables | Submitted source, prose, data, prompts, and evidence are English |
-| OWNER-04 | Assignment-local agent instructions | `AGENTS.md` is usable without reading the parent directory |
+| OWNER-04 | Assignment-local agent instructions | `../../CLAUDE.md` is usable without reading the parent directory |
 | OWNER-05 | Traceable development | Requirements, decisions, work records, tests, and releases are linked |
 | OWNER-06 | Automatic key process records | Commands routed through the workflow retain outcomes, including failures |
 | OWNER-07 | Incremental delivery and code safety | Milestones advance only on verified acceptance evidence |

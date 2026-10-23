@@ -18,7 +18,7 @@ files in the parent repository directory. All submitted assignment content must 
 English, although you may communicate with me in Chinese. Ensure that submitted
 content contains English only.
 
-First create the project framework and write `AGENTS.md`. Include `AGENTS.md` inside
+First create the project framework and write `../../../CLAUDE.md`. Include `../../../CLAUDE.md` inside
 Assignment 1. Preserve milestones, plans, and the important decisions from the
 earlier discussion automatically in a dedicated folder under the assignment so
 they can be inspected and checked later. You may begin creating the local project

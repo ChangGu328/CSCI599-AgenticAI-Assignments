@@ -27,7 +27,7 @@ Fix all of the medium-priority and low-priority problems.
 - M1 (exact Node pin) and M4 (memory headroom) concern the container image and
   Cloud Run settings. Containerization is milestone M5C, which the owner has not
   started. They are addressed by clearer startup diagnostics and binding
-  deployment requirements in `AGENTS.md` and the README, not by a Dockerfile.
+  deployment requirements in `../../../CLAUDE.md` and the README, not by a Dockerfile.
 - The owner's removal of output and call budgets (ADR 0020) stands. Fixes may use
   the turn deadline but must not reintroduce output-token or call-count limits.
 - Verification follows ADR 0013 for runtime changes, with offline checks and a

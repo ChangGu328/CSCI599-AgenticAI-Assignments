@@ -39,7 +39,7 @@ student's own voice.
 
 The agent's reading of the instruction, which the owner has not confirmed in words:
 - The agent does not write the narrative, the verification account, or the reflection
-  in the owner's voice. This is consistent with `AGENTS.md`, which requires the owner
+  in the owner's voice. This is consistent with `../../../CLAUDE.md`, which requires the owner
   to write the narrative and reflection, and with the handout's own-voice rule.
 - The agent-written notes now in `PROCESS_LOG.md` move unchanged, apart from link
   paths, to `planning/AGENT_DEVELOPMENT_NOTES.md`, so the factual record is kept.

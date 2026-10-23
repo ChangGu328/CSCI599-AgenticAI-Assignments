@@ -27,6 +27,6 @@ the agent without further reminders. It does not claim passive capture of every
 conversation. Preserve history with linked superseding records rather than edits
 to hashed snapshots, and retain no credentials or raw private conversations.
 
-The editable instructions remain in the root and assignment-local `AGENTS.md`.
+The editable instructions remain in the root and assignment-local `../../../CLAUDE.md`.
 A separate immutable snapshot under `planning/evidence/` records this decision
 and the instruction revisions without preventing later policy updates.

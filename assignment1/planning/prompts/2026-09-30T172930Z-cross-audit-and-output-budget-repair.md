@@ -29,7 +29,7 @@ The audit results are preserved separately in
 ## Current owner instruction (translation)
 
 You are now granted permission to modify the project. Fix the reported problems,
-but you must still follow every rule in the project `AGENTS.md`. Automatically
+but you must still follow every rule in the project `../../../CLAUDE.md`. Automatically
 keep traceable records and verification during development so that code quality
 and the development process are verifiable and traceable. Start by resolving H1.
 

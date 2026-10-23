@@ -69,6 +69,6 @@ call. The final-answer character limit was derived from the output budget.
   turns also enlarge in-memory session history and later-turn input tokens.
 - Explicit settings in a local `.env` or deployment environment still take
   precedence. The owner's local `.env` currently pins `A1_MAX_OUTPUT_TOKENS`.
-- The `AGENTS.md` requirement to bound total tool-call count is replaced by the
+- The `../../../CLAUDE.md` requirement to bound total tool-call count is replaced by the
   deadline bound, with the owner's authorization. Evaluation runners keep their own
   explicit caps, which are not production limits.

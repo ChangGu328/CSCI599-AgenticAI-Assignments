@@ -18,7 +18,7 @@ Push and open a PR; merge it after CI passes.
 The agent had reported that the fix branch contains the audit record commit, so
 pushing it also publishes that commit. The owner authorizes pushing this branch,
 opening one pull request to `main`, and merging it through GitHub once CI passes.
-The separate `audit/a1-pre-m5c` branch itself stays local. Per `AGENTS.md`:
+The separate `audit/a1-pre-m5c` branch itself stays local. Per `../../../CLAUDE.md`:
 - push only the named fix branch with an explicit refspec, never to `main`;
 - record the PR checkpoint;
 - review the diff and pass local checks;

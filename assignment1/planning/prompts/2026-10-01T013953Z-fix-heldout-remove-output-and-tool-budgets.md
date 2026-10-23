@@ -20,7 +20,7 @@ and also remove the tool budget. After fixing, run one complete test and record 
   ADR 0018 freeze; remove the production output-token cap and the production tool
   budget; run complete verification; preserve records.
 - This supersedes ADR 0018's 2048-token production default and the shared
-  tool/model call budgets of ADR 0015. It also changes the `AGENTS.md` rule that
+  tool/model call budgets of ADR 0015. It also changes the `../../../CLAUDE.md` rule that
   production must bound total tool-call count. The owner may change that rule.
 - Agent interpretation, not owner wording:
   - The tool budget includes the shared per-request tool and model call counts and

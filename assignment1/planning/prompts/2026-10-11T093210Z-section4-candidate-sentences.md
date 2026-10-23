@@ -17,4 +17,4 @@ Write candidate sentences for section 4 for my reference.
 - Each candidate is tied to a recorded owner decision or event.
 - The agent tells the owner to keep only statements that match the owner's actual
   experience, and to write the final 2-3 sentences in the owner's own words, as
-  `AGENTS.md` and handout section 6.1 require.
+  `../../../CLAUDE.md` and handout section 6.1 require.

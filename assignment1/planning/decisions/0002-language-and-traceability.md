@@ -15,7 +15,7 @@ a personal narrative and reflection, not merely machine output.
 
 ## Decision
 
-1. Keep `AGENTS.md`, plans, decisions, prompts, workflow scripts, tests, and evidence
+1. Keep `../../../CLAUDE.md`, plans, decisions, prompts, workflow scripts, tests, and evidence
    inside Assignment 1. No essential instruction or command depends on a parent.
 2. Use English for submitted code, comments, prose, data, messages, and evidence.
    Prefer ASCII source text for an easy first automated guard, then manually review

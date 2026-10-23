@@ -15,7 +15,7 @@ Push and open a PR; merge it after CI passes.
 ## Effect
 
 The owner authorizes pushing this branch, opening one pull request to `main`, and
-merging it through GitHub once CI passes. Per `AGENTS.md`:
+merging it through GitHub once CI passes. Per `../../../CLAUDE.md`:
 - push only the named branch with an explicit refspec, never to `main`;
 - record the PR checkpoint;
 - review the diff and pass local checks;

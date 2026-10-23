@@ -20,7 +20,7 @@ code implementation and testing, containerization, and CI deployment.
 
 I started on September 24 with an empty private repository. My first prompt to Codex
 (translated from Chinese) was: "First create the project framework and write
-`AGENTS.md`," with English-only, self-contained deliverables and automatic records
+`CLAUDE.md`," with English-only, self-contained deliverables and automatic records
 of my prompts and decisions. Codex drafted the milestone plan, and I reordered it
 so that Docker came only after the local service worked and GCP came last.
 

@@ -44,7 +44,7 @@ The audit found deployment risks that do not need a container to fix:
    broken instance. Milestone labels are removed. Health still makes no provider
    or remote call.
 6. The Node check now reports the required and found versions, and says that a
-   distribution package is not a substitute. `AGENTS.md` and the README require the
+   distribution package is not a substitute. `../../../CLAUDE.md` and the README require the
    image to install the exact official release (checksum-verified, or copied from a
    matching official Node image stage). They also require at least 1 GiB of memory,
    a liveness probe on `/health`, and a request timeout covering the turn deadline.

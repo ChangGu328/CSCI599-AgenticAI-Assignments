@@ -18,7 +18,7 @@ Keep it concise; it does not need to be long.
 
 - This reverses the agent's earlier approach of leaving the prose to the owner. The
   owner requests an agent draft that the owner will review.
-- The agent keeps the following boundaries, from `AGENTS.md` and handout section 6.1:
+- The agent keeps the following boundaries, from `../../../CLAUDE.md` and handout section 6.1:
   - the file is marked as a records-based draft that the owner must review and revise
     in the owner's own voice;
   - section 4, What I Learned, is personal learning that the agent cannot know, so it

@@ -2,7 +2,7 @@
 
 - Keep this individual coursework repository private. Do not share source with other students.
 - Write all repository content, code comments, commit messages, and deliverables in English. Chinese conversation with the owner is permitted.
-- Work within the relevant assignment directory. Read its local `AGENTS.md` before editing it.
+- Work within the relevant assignment directory. Read its local `CLAUDE.md` before editing it.
 - Every assignment must be independently runnable and deliverable. Never require a parent file, parent virtual environment, root-level import, or Git checkout for normal assignment commands.
 - Assignment 1 has complete local instructions in `assignment1/AGENTS.md`; preserve that independence.
 - Protect existing files. Do not add credentials, private keys, raw sensitive logs, virtual environments, or dependency directories to Git.
