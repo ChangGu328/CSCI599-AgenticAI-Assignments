@@ -4,7 +4,7 @@ Private semester repository for four individual assignments.
 
 | Assignment | Directory | Current state |
 | --- | --- | --- |
-| Assignment 1 | [assignment1](assignment1/README.md) | M5 local acceptance and cross-audit repairs complete; containerization (M5C), GCP deployment (M6), and submission (M7) next |
+| Assignment 1 | [assignment1](assignment1/README.md) | completed and submitted  |
 | Assignment 2 | [assignment2](assignment2/README.md) | Requirements not received |
 | Assignment 3 | [assignment3](assignment3/README.md) | Requirements not received |
 | Assignment 4 | [assignment4](assignment4/README.md) | Requirements not received |
