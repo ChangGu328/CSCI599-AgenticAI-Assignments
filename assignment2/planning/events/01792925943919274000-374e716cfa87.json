@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-25T105838Z-own-firestore-saver.md",
+      "sha256": "f29ede7160c3c1ef6fa2a2e215f8b1017d6d63a54b7eccf9aa8143529b90089d"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792925943919274000-374e716cfa87",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instruction (exact English): skip the community package, write our own Firestore saver on the official async client, and verify it with the conformance suite on the emulator.",
+  "timestamp_utc": "2026-10-25T10:59:03.919292+00:00"
+}

@@ -1,0 +1,36 @@
+{
+  "captured_at_utc": "2026-10-25T11:11:18.275609+00:00",
+  "method": "Read-only gcloud queries (describe, list) by the owner's gcloud account; no resource was created, changed, or enabled.",
+  "project": {
+    "id": "csci599-agenticai-510708",
+    "lifecycle_state": "ACTIVE",
+    "billing_enabled": true,
+    "shared_with": "Assignment 1 (owner decision, ADR 0010)"
+  },
+  "enabled_relevant_apis": [
+    "artifactregistry.googleapis.com",
+    "cloudbuild.googleapis.com",
+    "datastore.googleapis.com",
+    "iam.googleapis.com",
+    "iamcredentials.googleapis.com",
+    "logging.googleapis.com",
+    "run.googleapis.com"
+  ],
+  "not_enabled_but_needed_by_assignment2": [
+    "firestore.googleapis.com (durable state, ADR 0003/0009)",
+    "secretmanager.googleapis.com (credential delivery, D6)"
+  ],
+  "existing_assignment1_resources": {
+    "cloud_run_services": [{"name": "csci599-a1", "region": "us-west2"}],
+    "artifact_registry_repositories": [{"name": "csci599", "format": "DOCKER", "location": "us-west2"}],
+    "service_accounts": ["csci599-a1-runtime", "default compute service account"]
+  },
+  "firestore_databases": "Unknown. Listing needs the Firestore API, which is not enabled. The listing command waited on an interactive prompt and was stopped without an answer.",
+  "assignment2_env_values_checked": {
+    "GCP_PROJECT_ID": "csci599-agenticai-510708",
+    "GCP_REGION": "us-west2",
+    "CLOUD_RUN_SERVICE": "csci599-a2",
+    "FIRESTORE_PROJECT_ID": "empty; falls back to GCP_PROJECT_ID",
+    "credentials": "OpenAI, Anthropic, Google, and Tavily keys set; values not inspected"
+  }
+}

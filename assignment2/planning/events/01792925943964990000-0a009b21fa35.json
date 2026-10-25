@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0009-snapshot-20261025.md",
+      "sha256": "e11942227b7a0a5b6c234b9fd98028e75100da8d7201cf377b13648c3e2d326f"
+    },
+    {
+      "path": "planning/prompts/2026-10-25T105838Z-own-firestore-saver.md",
+      "sha256": "f29ede7160c3c1ef6fa2a2e215f8b1017d6d63a54b7eccf9aa8143529b90089d"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792925943964990000-0a009b21fa35",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0009 accepted by owner instruction: own LangGraph saver on google-cloud-firestore AsyncClient, gated by the official conformance suite (all base capabilities) on the local emulator; index-free subcollection layout; settles ADR 0008 with option B.",
+  "timestamp_utc": "2026-10-25T10:59:03.965005+00:00"
+}

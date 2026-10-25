@@ -1,0 +1,34 @@
+{
+  "details": {
+    "capture_policy": "Arguments, environment, stdout, and stderr are not persisted.",
+    "executable": "uv",
+    "git_dirty": true,
+    "label": "m1-online-ragas-retry",
+    "run_id": "1f19c85a42454da9b042d66266deb639",
+    "source_sha256": {
+      "scripts/compatibility.py": "d07af8a07b57bf186e26bf9793df6748168abb93920b2e679dfa318e13f03e09",
+      "scripts/dependency_audit.py": "9b31211a2d9661057d936997383cbb0246768374907d6450752cc3e4047b4372",
+      "scripts/verify_firestore_saver.py": "beb05ce19fa03dbd6993efb3612c902e55336955b3b3cfa81a07f0efbf3018c6",
+      "scripts/workflow.py": "3cf6216b9823b009cb10f559fe9a4e72f1bfe2f702a289f0426a810c950c8894",
+      "src/__init__.py": "3ccf5cba4274106bb905b363942974af705657c1a75e89a39544b2945c769ef0",
+      "src/config.py": "399518c9e84801adda14fde635493f6c24a0c9724a4634237727623d0aab2900",
+      "src/state/__init__.py": "07616046059090917a3ffd1feb9d8a3c249cd62bf395547daa61cd765597455b",
+      "src/state/firestore_saver.py": "742b1c2a0ca6f34665367ce5b50326bffc27a8f99ba48de5a86a65732842ee27",
+      "tests/app/test_dependency_audit.py": "8f2cee626b5d194928b5917b25baf989bb6424f5f49613b8968d57b3fbae9161",
+      "tests/app/test_dependency_guards.py": "7972c66e63422d823665851c8abe7d36f17c2854b728a8756115fe7f5122f161",
+      "tests/app/test_firestore_saver_unit.py": "497f838e57b09902f7ae5fa8456464b59788792c56b2f09505c8263bb5c477bf",
+      "tests/app/test_requirements_pins.py": "83e0b06fc683f7cf3a0fba6efff42a33c404a098e608d6938c52293b8b549ed3",
+      "tests/app/test_settings.py": "7c20b7db26441cd0317fec886f92f778ed685ed800658c859890674832e49c7b",
+      "tests/test_ignore_policy.py": "b8d6f796dd22cba1906bcb8899df755c524c4322b29eaaf06329b9652ec48faf",
+      "tests/test_traceability.py": "04f15787b3e0eea5183d09b14da5d1223b7535b89d9062be82152642301037b1",
+      "tests/test_workflow.py": "d49dbc75039f7bbaeff530bb8a797c813c3e4712d397dcfc72dec1a1429c9063"
+    }
+  },
+  "evidence": [],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792926810725811000-f86093c2b4a6",
+  "kind": "command_started",
+  "schema_version": 1,
+  "summary": "Started command: m1-online-ragas-retry.",
+  "timestamp_utc": "2026-10-25T11:13:30.725832+00:00"
+}

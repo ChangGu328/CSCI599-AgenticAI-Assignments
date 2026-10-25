@@ -1,0 +1,48 @@
+{
+  "captured_at_utc": "2026-10-25T11:14:10.994937+00:00",
+  "milestone": "M1",
+  "branch": "a2/m1-compatibility",
+  "base_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "acceptance": [
+    {
+      "criterion": "Exact deployable model IDs verified with one bounded live call per chosen provider",
+      "result": "pass",
+      "evidence": "m1-online-probes-20261025.json: the model catalog confirms gpt-6-sol, claude-sonnet-5-5 (Claude Sonnet 5.5, 1,000,000 input tokens), and models/gemini-3.8-flash; one streamed call per provider reported the same model name."
+    },
+    {
+      "criterion": "LangGraph, LangChain, the vector store, RAGAS, the MCP adapter, and FastAPI pinned and compatible on Python 3.13",
+      "result": "pass",
+      "evidence": "m1-offline-probes-20261025.json (10/10), m1-online-ragas-retry-20261025.json (RAGAS four metrics scored), m1-dependency-audit-20261025.json; ADR 0007 records the version constraints found."
+    },
+    {
+      "criterion": "Tavily Remote MCP discovery and one tool call over Streamable HTTP with the key in the query parameter",
+      "result": "pass",
+      "evidence": "m1-online-probes-20261025.json: tools discovered; tavily_search called with max_results 1; key passed as the tavilyApiKey query parameter; only the query-free endpoint recorded."
+    },
+    {
+      "criterion": "Durable-state option and SSE streaming verified in bounded probes; requirements.txt has exact pins",
+      "result": "pass",
+      "evidence": "m1-firestore-saver-emulator-20261025.json (official conformance 58/58 base tests and a cross-process conversation); m1-offline-probes-20261025.json fastapi_sse (incremental frames over real HTTP); tests/app/test_requirements_pins.py."
+    }
+  ],
+  "exit_checks": {
+    "T-ROUTE-01": "pass: three provider companies (OpenAI, Anthropic, Google) answered live calls.",
+    "T-ROUTE-06": "pass: .env.example and src/config.py defaults equal the live-verified IDs; tests/app/test_model_ids_verified.py enforces it.",
+    "T-MCP-03": "pass: Streamable HTTP, key in the query parameter, no local MCP process; live tools/list and one call.",
+    "T-PKG-01": "pass: 156 requirements pinned with == and hashes, consistent with uv.lock and pyproject.toml."
+  },
+  "first_attempt_failures": [
+    "ragas_online failed in m1-online-probes-20261025.json because RAGAS sets temperature 0.01 and gpt-6-sol accepts only its default. Fixed with the documented RAGAS option bypass_temperature=True; the retry passed. The failed record is kept unchanged."
+  ],
+  "observations_for_later_milestones": [
+    "Structured output with method json_schema worked on all three providers, and each routed the sample question to the data agent (M3, M4).",
+    "Streamed first-text latency for a one-word answer: Anthropic 0.71 s, Gemini 2.50 s, OpenAI 2.57 s. Gemini reported 93 output tokens for a one-word answer, which suggests internal thinking tokens; cost estimates must use reported usage (M3, M9).",
+    "The RAGAS judge runs at the model's default temperature, so scores can vary between runs; M9 must account for that.",
+    "The Tavily search tool name is tavily_search; its arguments include query, max_results, search_depth, topic, include_domains, and exclude_domains (M4)."
+  ],
+  "not_done_in_m1": [
+    "D8 Cloud Run SSE spike: optional; not run. It needs owner reconfirmation of the first cloud action.",
+    "Firestore and Secret Manager APIs are not enabled in the shared project (ADR 0010); M6 and M8 need owner approval for them."
+  ],
+  "cost": "About 15 small live calls across the four services, with a few hundred tokens each; not separately billed or measured here."
+}

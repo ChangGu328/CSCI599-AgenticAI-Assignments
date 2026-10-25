@@ -1,0 +1,61 @@
+{
+  "reviewed_at_utc": "2026-10-25T10:24:53Z",
+  "reviewer": "agent review recorded in ADR 0007; owner informed in the M1 work unit",
+  "policy": "pip-audit may report only the advisories listed here, each for the exact package and version, with no fixed version available and no reachable code path in this project. Any other advisory, any listed advisory that gains a fix, and any listed advisory that no longer appears all fail scripts/dependency_audit.py.",
+  "accepted": [
+    {
+      "id": "PYSEC-2026-311",
+      "aliases": ["CVE-2026-45829", "GHSA-f4j7-r4q5-qw2c"],
+      "package": "chromadb",
+      "version": "1.5.9",
+      "reachable": false,
+      "rationale": "Pre-authentication code injection through the ChromaDB HTTP server collections endpoint. This project uses chromadb only as an embedded PersistentClient inside the FastAPI process; no Chroma HTTP server is started or exposed, and collections are created only by project code.",
+      "guard": "tests/test_dependency_guards.py forbids HttpClient, chroma server entry points, and trust_remote_code in project code."
+    },
+    {
+      "id": "PYSEC-2026-3813",
+      "aliases": ["CVE-2026-45830", "GHSA-2wm9-hf6c-p5cr"],
+      "package": "chromadb",
+      "version": "1.5.9",
+      "reachable": false,
+      "rationale": "Missing tenant authorization for authenticated users of the ChromaDB server. The embedded client has no server, users, or tenants exposed to the network.",
+      "guard": "tests/test_dependency_guards.py forbids HttpClient and chroma server entry points in project code."
+    },
+    {
+      "id": "PYSEC-2026-3814",
+      "aliases": ["CVE-2026-45833", "GHSA-36p7-vc44-83pf"],
+      "package": "chromadb",
+      "version": "1.5.9",
+      "reachable": false,
+      "rationale": "Authenticated code injection through the ChromaDB server collection update endpoint with trust_remote_code. No server endpoint is exposed and project code never enables trust_remote_code.",
+      "guard": "tests/test_dependency_guards.py forbids trust_remote_code and chroma server entry points in project code."
+    },
+    {
+      "id": "PYSEC-2026-3815",
+      "aliases": ["CVE-2026-45831", "GHSA-xph7-9rjv-w5fr"],
+      "package": "chromadb",
+      "version": "1.5.9",
+      "reachable": false,
+      "rationale": "SimpleRBACAuthorizationProvider ignores the resource scope of a permission. The embedded client uses no Chroma authorization provider and exposes no server.",
+      "guard": "tests/test_dependency_guards.py forbids chroma server entry points in project code."
+    },
+    {
+      "id": "PYSEC-2026-2447",
+      "aliases": ["CVE-2025-69872", "GHSA-w8v5-vhqr-4h9v"],
+      "package": "diskcache",
+      "version": "5.6.3",
+      "reachable": false,
+      "rationale": "Unsafe pickle deserialization requires an attacker who can already write to the cache directory. diskcache is a transitive dependency of ragas, which runs only in the offline evaluation runner on the owner's machine, never in a request path.",
+      "guard": "tests/test_dependency_guards.py forbids importing ragas outside src/eval."
+    },
+    {
+      "id": "PYSEC-2026-3046",
+      "aliases": ["CVE-2026-6587", "GHSA-95ww-475f-pr4f"],
+      "package": "ragas",
+      "version": "0.4.3",
+      "reachable": false,
+      "rationale": "SSRF in the multi-modal faithfulness collections module through retrieved_contexts. The project uses only the text metrics (faithfulness, answer relevance, context precision, context recall) over its own fixed question set, offline, never on user input in the service.",
+      "guard": "tests/test_dependency_guards.py forbids importing ragas outside src/eval and forbids the multi-modal metrics."
+    }
+  ]
+}

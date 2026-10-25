@@ -1,0 +1,33 @@
+{
+  "captured_at_utc": "2026-10-25T11:13:42.419902+00:00",
+  "credentials_configured": {
+    "anthropic": true,
+    "google": true,
+    "openai": true,
+    "tavily": true
+  },
+  "env_file_present": true,
+  "limitations": "Test doubles are labeled in offline results. Model output text, tool output, secrets, and credentialed URLs are not recorded.",
+  "modes": [
+    "online"
+  ],
+  "passed": true,
+  "results": [
+    {
+      "details": {
+        "judge_model": "gpt-6-sol",
+        "samples": 1,
+        "scores": {
+          "answer_relevancy": 0.8278,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "llm_context_precision_with_reference": 1.0
+        }
+      },
+      "name": "ragas_online",
+      "seconds": 11.463,
+      "status": "passed"
+    }
+  ],
+  "scope": "Assignment 2 M1 compatibility probes"
+}

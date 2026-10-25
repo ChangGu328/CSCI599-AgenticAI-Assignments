@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-25T111118Z-env-ready-shared-gcp-project.md",
+      "sha256": "edb93651091f22e26a671ad4385b5cd5a1d310abfa8b78aa793845ad94508bd0"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792926736001749000-4cb30d995664",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner placed assignment2/.env in the main checkout, set GCP_PROJECT_ID to the Assignment 1 project, and asked the agent to check that choice. Recorded as a labeled English translation.",
+  "timestamp_utc": "2026-10-25T11:12:16.001766+00:00"
+}

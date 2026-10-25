@@ -1,0 +1,37 @@
+{
+  "captured_at_utc": "2026-10-25T10:51:58.104664+00:00",
+  "package": "langgraph-checkpoint-firestore",
+  "version": "0.4.0",
+  "artifacts_sha256": {
+    "langgraph_checkpoint_firestore-0.4.0-py3-none-any.whl": "0e541214761ffefa099c648f089a5dfbe3c44f6578149598134c04548e96e98a",
+    "langgraph_checkpoint_firestore-0.4.0.tar.gz": "a0b487a18b9e4baba43eea0d79649cdda72a8282c50e209795a3f832d8b5357f"
+  },
+  "license": {
+    "pypi_license_field": null,
+    "pypi_license_expression": null,
+    "pypi_classifier": "License :: OSI Approved :: MIT License",
+    "license_file_in_wheel": "langgraph_checkpoint_firestore/LICENSE",
+    "license_file_in_sdist": "src/langgraph_checkpoint_firestore/LICENSE",
+    "license_text": "MIT permission grant; its copyright line is the PyPA sample-project template (Copyright (c) 2018 The Python Packaging Authority), not the author's name.",
+    "github_repository_license_detection": "none, because the LICENSE file is not at the repository root"
+  },
+  "earlier_claim_corrected": "ADR 0007 item 6 said the package metadata declares no license. Only the license and license_expression fields were checked; the classifier and the packaged LICENSE file were missed. The package is MIT licensed.",
+  "maintenance": {
+    "repository": "github.com/skamalj/langgraph_checkpoint_firestore",
+    "maintainers": 1,
+    "stars": 17,
+    "open_issues": 3,
+    "last_push_utc": "2026-09-21T12:26:22Z",
+    "archived": false,
+    "releases_seen": ["0.1.7", "0.2.0", "0.2.1", "0.2.2", "0.3.0", "0.3.1", "0.3.2", "0.4.0"]
+  },
+  "code_review_summary": {
+    "modules": ["__init__.py", "_nudge.py", "firestoreSaver.py", "firestoreSerializer.py"],
+    "lines": 642,
+    "client": "synchronous google.cloud.firestore.Client; async methods run the synchronous calls with run_in_executor, so the event loop is not blocked",
+    "capabilities_implemented": ["put", "put_writes", "get_tuple", "list", "delete_thread", "copy_thread", "delete_for_runs", "prune"],
+    "network_calls_outside_firestore": "none found; _nudge.py only logs a one-time INFO hint",
+    "dependencies": ["google-cloud-firestore", "langchain-core", "langgraph", "langgraph-checkpoint>=4.1.1"]
+  },
+  "not_yet_verified": "Behavior against the official langgraph-checkpoint-conformance suite, which needs the Firestore emulator or a project database."
+}

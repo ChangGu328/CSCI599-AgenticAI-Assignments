@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-offline-probes-20261025.json",
+      "sha256": "905609974b308b82e8ef851f5d7084d412c6885853f9dff688f14da434ab45a9"
+    },
+    {
+      "path": "planning/evidence/m1-dependency-audit-20261025.json",
+      "sha256": "ab2a4f6d607e5603292fdd961296e6ff10bb48b2608f47ec89ce45c958f02ad2"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792924927086312000-87f35199bfa1",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M1 offline probes passed 10/10 (pinned versions, embedded Chroma persistence, LangGraph custom and token streaming, thread memory, checkpoint conformance harness 58/58 base, incremental SSE over real HTTP, RAGAS import, Firestore client API, secret redaction, Anthropic payload without sampling parameters); dependency audit passed with 6 reviewed unreachable advisories.",
+  "timestamp_utc": "2026-10-25T10:42:07.086323+00:00"
+}

@@ -31,7 +31,9 @@ class WorkflowTests(unittest.TestCase):
                 continue
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text("Standalone fixture.\n", encoding="utf-8")
+            # Required JSON files must stay valid JSON for the scaffold check.
+            fixture = "{}\n" if name.endswith(".json") else "Standalone fixture.\n"
+            path.write_text(fixture, encoding="utf-8")
         # Assignment 2 adds main.py in a later milestone; source-hash tests need one.
         (self.root / "main.py").write_text("# Entry point fixture.\n", encoding="utf-8")
         definitions = [

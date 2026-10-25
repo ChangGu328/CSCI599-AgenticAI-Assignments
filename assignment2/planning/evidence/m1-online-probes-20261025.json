@@ -1,0 +1,167 @@
+{
+  "captured_at_utc": "2026-10-25T11:12:42.589087+00:00",
+  "credentials_configured": {
+    "anthropic": true,
+    "google": true,
+    "openai": true,
+    "tavily": true
+  },
+  "env_file_present": true,
+  "limitations": "Test doubles are labeled in offline results. Model output text, tool output, secrets, and credentialed URLs are not recorded.",
+  "modes": [
+    "online"
+  ],
+  "passed": false,
+  "results": [
+    {
+      "details": {
+        "anthropic": {
+          "display_name": "Claude Sonnet 5.5",
+          "id": "claude-sonnet-5-5",
+          "max_input_tokens": 1000000
+        },
+        "google": {
+          "input_token_limit": 1048576,
+          "name": "models/gemini-3.8-flash",
+          "output_token_limit": 65536
+        },
+        "openai": {
+          "id": "gpt-6-sol",
+          "owned_by": "system"
+        }
+      },
+      "name": "model_catalog",
+      "seconds": 3.73,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "answer_chars": 5,
+        "answer_matches_prompt": true,
+        "first_text_seconds": 2.569,
+        "input_tokens": 13,
+        "output_tokens": 4,
+        "reported_model": "gpt-6-sol",
+        "requested_model": "gpt-6-sol",
+        "stream_chunks": 5,
+        "total_seconds": 2.572
+      },
+      "name": "chat_stream_openai",
+      "seconds": 3.308,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "answer_chars": 5,
+        "answer_matches_prompt": true,
+        "first_text_seconds": 0.709,
+        "input_tokens": 18,
+        "output_tokens": 4,
+        "reported_model": "claude-sonnet-5-5",
+        "requested_model": "claude-sonnet-5-5",
+        "stream_chunks": 3,
+        "total_seconds": 0.717
+      },
+      "name": "chat_stream_anthropic",
+      "seconds": 0.752,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "answer_chars": 5,
+        "answer_matches_prompt": true,
+        "first_text_seconds": 2.499,
+        "input_tokens": 8,
+        "output_tokens": 93,
+        "reported_model": "gemini-3.8-flash",
+        "requested_model": "gemini-3.8-flash",
+        "stream_chunks": 3,
+        "total_seconds": 2.507
+      },
+      "name": "chat_stream_google",
+      "seconds": 2.559,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "method": "json_schema",
+        "next_agent": "data"
+      },
+      "name": "structured_output_openai",
+      "seconds": 2.329,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "method": "json_schema",
+        "next_agent": "data"
+      },
+      "name": "structured_output_anthropic",
+      "seconds": 2.021,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "method": "json_schema",
+        "next_agent": "data"
+      },
+      "name": "structured_output_google",
+      "seconds": 3.866,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "dimensions": 1536,
+        "model": "text-embedding-3-small"
+      },
+      "name": "openai_embeddings",
+      "seconds": 2.065,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "endpoint": "https://mcp.tavily.com/mcp/",
+        "key_location": "tavilyApiKey query parameter",
+        "result_items": 1,
+        "result_type": "list",
+        "search_tool": "tavily_search",
+        "search_tool_arguments": [
+          "country",
+          "end_date",
+          "exact_match",
+          "exclude_domains",
+          "include_domains",
+          "include_favicon",
+          "include_image_descriptions",
+          "include_images",
+          "include_raw_content",
+          "max_results",
+          "query",
+          "search_depth",
+          "start_date",
+          "time_range",
+          "topic"
+        ],
+        "tools": [
+          "tavily_crawl",
+          "tavily_extract",
+          "tavily_map",
+          "tavily_research",
+          "tavily_search"
+        ],
+        "transport": "streamable_http"
+      },
+      "name": "tavily_remote_mcp",
+      "seconds": 2.307,
+      "status": "passed"
+    },
+    {
+      "details": {},
+      "error": "OpenAIInvalidRequestError: Error code: 400 - {'error': {'message': \"Unsupported value: 'temperature' does not support 0.01 with this model. Only the default (1) value is supported.\", 'type': 'invalid_request_error', 'param': 'temperature', 'code': 'unsupported_value'}}",
+      "name": "ragas_online",
+      "seconds": 2.97,
+      "status": "failed"
+    }
+  ],
+  "scope": "Assignment 2 M1 compatibility probes"
+}

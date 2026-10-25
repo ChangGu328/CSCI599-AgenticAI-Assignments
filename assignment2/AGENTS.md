@@ -221,16 +221,41 @@ snapshots before the plan edit. Moving a requirement never counts as passing it.
   vanilla HTML/CSS/JS served by FastAPI: no framework, no build step, and no
   `node_modules` in the image.
 - This build claims multi-turn memory (ADR 0003). That state lives in Firestore
-  and is verified across instance replacement. In-process or local
+  through our own `AsyncFirestoreSaver` (ADR 0009) and is verified across
+  instance replacement. Any change to the saver must pass the official
+  conformance suite on the emulator (`scripts/verify_firestore_saver.py`) before
+  merge. In-process or local
   checkpointers are for development only and are never described as durable.
 - Every framework is pinned with `==` in `requirements.txt`, consistent with the
   lockfile.
 
 ## Tests and implementation quality
 
-- Use Python 3.13 (the handout's `python:3.13-slim`). M1 pins the package manager,
-  lockfile, and tool versions. Run tests, `ruff check`, `ruff format --check`, and
-  strict `mypy` on the application, entry point, and verification scripts.
+- Use Python 3.13.15 (the handout's `python:3.13-slim`) and uv 0.12.18 (ADR 0007).
+  From this directory:
+
+  ```sh
+  python3 -m unittest discover -s tests -p "test_*.py"   # stdlib foundation tests
+  uv sync --locked --dev
+  uv run --frozen pytest -q
+  uv run --frozen ruff check . && uv run --frozen ruff format --check . && uv run --frozen mypy
+  uv run --frozen python scripts/dependency_audit.py
+  uv run --frozen python scripts/compatibility.py --offline
+  uv run --frozen python scripts/verify_firestore_saver.py   # needs the gcloud Firestore emulator
+  ```
+
+- Foundation tests in `tests/` use only the standard library. Application tests
+  live in `tests/app/` and use pytest.
+- After any dependency change:
+  1. run `uv lock`;
+  2. re-export with `uv export --frozen --no-dev --format requirements.txt
+     --output-file requirements.txt`;
+  3. rerun the audit;
+  4. review every new advisory in `security/dependency-advisories.json`.
+  Never allowlist a fixable or reachable advisory.
+- Never send `temperature`, `top_p`, or `top_k` to Anthropic, and request
+  structured output with `method="json_schema"`, not forced tool choice
+  (ADR 0007).
 - Ordinary tests and CI never call paid providers or the network. Test doubles are
   clearly labeled and separate from real protocol or provider evidence. Live probes
   and evaluations need explicit `--online` or `--live URL` invocation, bounded
@@ -271,6 +296,14 @@ snapshots before the plan edit. Moving a requirement never counts as passing it.
   with per-dependency status when degraded. Deploy only with `deploy.sh`, and pass
   credentials through the owner-approved mechanism without printing them. Read
   deployed configuration only with formats that exclude values.
+- The GCP project is shared with Assignment 1 (ADR 0010). Never modify, redeploy,
+  or delete Assignment 1 resources (`csci599-a1`, its images, or
+  `csci599-a1-runtime`). Give every Assignment 2 resource its own `csci599-a2`
+  name and the label `app=csci599-a2`. Enabling an API or creating the Firestore
+  database needs the owner's approval when that step is reached.
+- Run automated read-only gcloud queries with `--quiet`, so no interactive prompt
+  can wait or be answered implicitly. Commands that change resources pass every
+  choice explicitly.
 - Keep the repository private unless the owner explicitly changes that decision.
 
 ## Documentation, integrity, and final delivery

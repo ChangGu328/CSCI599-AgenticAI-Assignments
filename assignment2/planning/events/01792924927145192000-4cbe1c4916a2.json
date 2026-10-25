@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M1",
+    "previous_status": "in_progress",
+    "status": "blocked"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-offline-probes-20261025.json",
+      "sha256": "905609974b308b82e8ef851f5d7084d412c6885853f9dff688f14da434ab45a9"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792924927145192000-4cbe1c4916a2",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M1 blocked on owner inputs: assignment2/.env with the OpenAI, Anthropic, Google, and Tavily keys does not exist, so live model-ID, provider, structured-output, embedding, Tavily MCP, and RAGAS probes cannot run; a Firestore target (local emulator install or a project database) is needed for the durable-state probe. Offline M1 work passed.",
+  "timestamp_utc": "2026-10-25T10:42:07.145206+00:00"
+}

@@ -1,0 +1,235 @@
+{
+  "captured_at_utc": "2026-10-25T10:41:04.428856+00:00",
+  "credentials_configured": {
+    "anthropic": false,
+    "google": false,
+    "openai": false,
+    "tavily": false
+  },
+  "env_file_present": false,
+  "limitations": "Test doubles are labeled in offline results. Model output text, tool output, secrets, and credentialed URLs are not recorded.",
+  "modes": [
+    "offline"
+  ],
+  "passed": true,
+  "results": [
+    {
+      "details": {
+        "packages": {
+          "anthropic": "1.17.0",
+          "chromadb": "1.5.9",
+          "fastapi": "0.162.0",
+          "google-cloud-firestore": "2.34.1",
+          "google-genai": "2.33.0",
+          "httpx": "0.28.1",
+          "langchain": "1.4.7",
+          "langchain-anthropic": "1.7.6",
+          "langchain-chroma": "1.1.0",
+          "langchain-community": "0.4.1",
+          "langchain-core": "1.7.0",
+          "langchain-google-genai": "4.4.2",
+          "langchain-mcp-adapters": "0.3.2",
+          "langchain-openai": "1.7.2",
+          "langchain-text-splitters": "1.1.3",
+          "langgraph": "1.2.17",
+          "langgraph-checkpoint": "4.3.0",
+          "langgraph-checkpoint-conformance": "0.0.2",
+          "mcp": "1.30.0",
+          "mypy": "2.4.0",
+          "openai": "3.3.0",
+          "pip-audit": "2.10.1",
+          "pydantic": "2.14.1",
+          "pydantic-settings": "2.16.1",
+          "pytest": "9.1.1",
+          "pytest-asyncio": "1.4.0",
+          "ragas": "0.4.3",
+          "ruff": "0.17.2",
+          "uvicorn": "0.54.0"
+        },
+        "python": "3.13.15"
+      },
+      "name": "pinned_versions",
+      "seconds": 0.013,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "mode": "embedded PersistentClient, no Chroma server",
+        "reopened_in_new_process": {
+          "count": 3,
+          "space": "cosine",
+          "top": [
+            "doc-b",
+            "doc-a"
+          ]
+        },
+        "telemetry_disabled": true,
+        "test_double": "fixed 4-dimensional vectors"
+      },
+      "name": "chroma_embedded",
+      "seconds": 1.438,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "custom_token_events": 7,
+        "message_chunks": 7,
+        "node_order": [
+          "plan",
+          "answer"
+        ],
+        "stream_modes_seen": [
+          "custom",
+          "messages",
+          "updates"
+        ],
+        "test_double": "GenericFakeChatModel"
+      },
+      "name": "langgraph_streaming",
+      "seconds": 0.684,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "other_thread": "turns=1",
+        "same_thread": [
+          "turns=1",
+          "turns=2"
+        ],
+        "saver": "InMemorySaver"
+      },
+      "name": "checkpointer_threads",
+      "seconds": 0.004,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "capabilities": {
+          "copy_thread": {
+            "passed": null,
+            "tests_failed": 0,
+            "tests_passed": 0
+          },
+          "delete_for_runs": {
+            "passed": null,
+            "tests_failed": 0,
+            "tests_passed": 0
+          },
+          "delete_thread": {
+            "passed": true,
+            "tests_failed": 0,
+            "tests_passed": 5
+          },
+          "get_tuple": {
+            "passed": true,
+            "tests_failed": 0,
+            "tests_passed": 10
+          },
+          "list": {
+            "passed": true,
+            "tests_failed": 0,
+            "tests_passed": 16
+          },
+          "prune": {
+            "passed": null,
+            "tests_failed": 0,
+            "tests_passed": 0
+          },
+          "put": {
+            "passed": true,
+            "tests_failed": 0,
+            "tests_passed": 17
+          },
+          "put_writes": {
+            "passed": true,
+            "tests_failed": 0,
+            "tests_passed": 10
+          }
+        },
+        "conformance_level": "FULL",
+        "purpose": "Proves the official conformance suite runs on these pins; M6 runs it against the Firestore saver."
+      },
+      "name": "checkpoint_conformance_harness",
+      "seconds": 0.013,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "content_type": "text/event-stream; charset=utf-8",
+        "done_seconds": 1.85,
+        "first_token_seconds": 0.088,
+        "frames": [
+          "trace",
+          "trace",
+          "token",
+          "token",
+          "token",
+          "token",
+          "token",
+          "token",
+          "token",
+          "done"
+        ],
+        "transport": "real HTTP to a local uvicorn server"
+      },
+      "name": "fastapi_sse",
+      "seconds": 2.179,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "dataset_rows": 1,
+        "metrics": [
+          "faithfulness",
+          "answer_relevancy",
+          "llm_context_precision_with_reference",
+          "context_recall"
+        ],
+        "note": "Scores need a judge model; see the online ragas probe.",
+        "ragas_version": "0.4.3"
+      },
+      "name": "ragas_offline",
+      "seconds": 2.347,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "google_cloud_firestore": "2.34.1",
+        "note": "A live write/read needs the Firestore emulator or a project; see --firestore-*.",
+        "saver_methods_to_implement": [
+          "aget_tuple",
+          "alist",
+          "aput",
+          "aput_writes",
+          "adelete_thread"
+        ]
+      },
+      "name": "firestore_client_offline",
+      "seconds": 0.213,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "public_endpoint": "https://mcp.tavily.com/mcp/",
+        "scrubbed_example": "ConnectError: failed to reach https://mcp.tavily.com/mcp/?[REDACTED]"
+      },
+      "name": "secret_redaction",
+      "seconds": 0.001,
+      "status": "passed"
+    },
+    {
+      "details": {
+        "payload_keys": [
+          "max_tokens",
+          "messages",
+          "model"
+        ],
+        "sampling_params_sent": []
+      },
+      "name": "anthropic_payload_has_no_sampling_params",
+      "seconds": 1.292,
+      "status": "passed"
+    }
+  ],
+  "scope": "Assignment 2 M1 compatibility probes"
+}

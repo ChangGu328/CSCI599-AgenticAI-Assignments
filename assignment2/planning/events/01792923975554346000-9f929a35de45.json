@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-25T102453Z-pr24-merge-exception.md",
+      "sha256": "142b3f67b9b3d175103341e2eaea7e5e47176ee68a95fa66f3daec2e61b1662a"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792923975554346000-9f929a35de45",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instructions on PR #24, recorded in this next work unit as instructed: merge only if CI passed on the exact head, then merge as a recorded exception because the failure is the unrelated A1 dependency audit.",
+  "timestamp_utc": "2026-10-25T10:26:15.554366+00:00"
+}

@@ -1,0 +1,130 @@
+"""Typed runtime settings for Assignment 2.
+
+Every credential is optional so the service can always start and report which
+dependencies are unavailable (a missing key degrades a feature; it never stops
+startup). An empty value in the environment or in `.env` means "use the default".
+Secret values are held as `SecretStr` and are never logged or returned.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+from urllib.parse import urlencode, urlsplit, urlunsplit
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ASSIGNMENT_ROOT = Path(__file__).resolve().parents[1]
+
+# Candidate model IDs from the handout and the provider catalogs. The M1 online
+# compatibility probe must verify each one with a live call. Change them only
+# together with `.env.example` and a fresh verification record.
+DEFAULT_OPENAI_MODEL = "gpt-6-sol"
+DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-5-5"
+DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+DEFAULT_OPENAI_EMBEDDING_MODEL = "text-embedding-3-small"
+DEFAULT_TAVILY_MCP_URL = "https://mcp.tavily.com/mcp/"
+
+Provider = Literal["openai", "anthropic", "google"]
+
+
+class Settings(BaseSettings):
+    """Settings read from the environment, then from `assignment2/.env` if present."""
+
+    model_config = SettingsConfigDict(
+        env_file=ASSIGNMENT_ROOT / ".env",
+        env_file_encoding="utf-8",
+        env_ignore_empty=True,
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    # LLM providers (handout Section 3.6 names).
+    openai_api_key: SecretStr | None = None
+    openai_model: str = DEFAULT_OPENAI_MODEL
+    anthropic_api_key: SecretStr | None = None
+    anthropic_model: str = DEFAULT_ANTHROPIC_MODEL
+    google_api_key: SecretStr | None = None
+    gemini_model: str = DEFAULT_GEMINI_MODEL
+
+    # Embeddings and the vector store.
+    openai_embedding_model: str = DEFAULT_OPENAI_EMBEDDING_MODEL
+    chroma_persist_dir: Path = Path("chroma_index")
+
+    # Real-time knowledge through Tavily Remote MCP (Streamable HTTP).
+    tavily_api_key: SecretStr | None = None
+    tavily_mcp_url: str = DEFAULT_TAVILY_MCP_URL
+
+    # Durable conversation state.
+    state_backend: Literal["memory", "firestore"] = "memory"
+    firestore_project_id: str | None = None
+    firestore_database: str = "(default)"
+
+    # Cloud Run deployment metadata (used by deploy.sh and health output only).
+    gcp_project_id: str | None = None
+    gcp_region: str = "us-west2"
+    cloud_run_service: str = Field(default="csci599-a2")
+
+    def resolved_firestore_project(self) -> str | None:
+        """Use FIRESTORE_PROJECT_ID when set, otherwise the deployment project."""
+        return self.firestore_project_id or self.gcp_project_id
+
+    def resolved_chroma_dir(self) -> Path:
+        """Resolve a relative persist directory against the assignment root."""
+        path = self.chroma_persist_dir
+        return path if path.is_absolute() else ASSIGNMENT_ROOT / path
+
+    def provider_key(self, provider: Provider) -> SecretStr | None:
+        return {
+            "openai": self.openai_api_key,
+            "anthropic": self.anthropic_api_key,
+            "google": self.google_api_key,
+        }[provider]
+
+    def provider_model(self, provider: Provider) -> str:
+        return {
+            "openai": self.openai_model,
+            "anthropic": self.anthropic_model,
+            "google": self.gemini_model,
+        }[provider]
+
+    def credential_status(self) -> dict[str, bool]:
+        """Report which credentials are configured, never their values."""
+        return {
+            "openai": self.openai_api_key is not None,
+            "anthropic": self.anthropic_api_key is not None,
+            "google": self.google_api_key is not None,
+            "tavily": self.tavily_api_key is not None,
+        }
+
+    def tavily_endpoint(self) -> str:
+        """Return the Remote MCP URL with the key as the `tavilyApiKey` query parameter.
+
+        The result contains a credential. Pass it only to the MCP client; log and
+        trace `public_tavily_endpoint()` instead.
+        """
+        if self.tavily_api_key is None:
+            raise ValueError("TAVILY_API_KEY is not configured.")
+        parts = urlsplit(self.tavily_mcp_url)
+        query = urlencode({"tavilyApiKey": self.tavily_api_key.get_secret_value()})
+        return urlunsplit((parts.scheme, parts.netloc, parts.path, query, ""))
+
+    def public_tavily_endpoint(self) -> str:
+        """Return the Remote MCP URL without any query string or fragment."""
+        return redact_url(self.tavily_mcp_url)
+
+
+def redact_url(url: str) -> str:
+    """Drop the query string, fragment, and any user info from a URL."""
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    netloc = f"{host}:{parts.port}" if parts.port else host
+    return urlunsplit((parts.scheme, netloc, parts.path, "", ""))
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Return the process-wide settings, read once."""
+    return Settings()
