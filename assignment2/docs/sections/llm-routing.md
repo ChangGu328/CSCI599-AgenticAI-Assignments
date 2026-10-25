@@ -286,3 +286,22 @@ provider's official pricing page on 2026-10-25. The quoted rows are recorded in
 - The complexity patterns are a transparent heuristic over English wording. A
   question that is complex without those words goes to the fast tier, and the
   decision's reason says so.
+
+## 10. Verification (M3)
+
+- Offline: `planning/evidence/m3-offline-router-20261025T115812Z.json` records
+  the decision matrix (three companies selected with no failure injected), the
+  degraded-condition decisions, and the table comparison with this document.
+  The router tests are `tests/app/test_router_*.py` and `tests/app/test_llm_*.py`.
+- Live: `planning/evidence/m3-live-router-20261025T115831Z.json` records eight
+  bounded scenarios through `LLMExecutor` on 2026-10-25, with an estimated total
+  cost of $0.005. Gemini answered the supervisor and the direct question, OpenAI
+  the comparison and the SQL repair, and Anthropic the summary. The three
+  fallback demonstrations used real failures: a model ID that does not exist
+  (`not_found`), a 10 ms client timeout (`timeout`), and an open circuit. Each
+  fell back to OpenAI with the `fallback` dimension.
+- Observed in those calls: Gemini 3.8 Flash reported most of its output as
+  thinking (78 of 102 and 251 of 266 output tokens), and its time to first text
+  was 6.7 s on the streamed question. OpenAI's was 1.7 s and Anthropic's 1.8 s.
+  The fast tier is chosen for cost; its latency at the default thinking level is
+  a known trade-off to measure in M9.

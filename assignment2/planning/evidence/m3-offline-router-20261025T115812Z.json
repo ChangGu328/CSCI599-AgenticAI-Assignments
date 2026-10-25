@@ -1,0 +1,678 @@
+{
+  "captured_at_utc": "2026-10-25T11:58:13.521596+00:00",
+  "checks": {
+    "T-DOC-04": {
+      "description": "Routing document tables compared with the code",
+      "differences": [],
+      "document": "docs/sections/llm-routing.md",
+      "passed": true,
+      "rows_compared": 23,
+      "tables": [
+        "routing-tiers",
+        "routing-rules",
+        "routing-thresholds",
+        "routing-prices"
+      ]
+    },
+    "T-ROUTE-01-configuration": {
+      "companies": [
+        "Anthropic",
+        "Google",
+        "OpenAI"
+      ],
+      "description": "Providers wired into the router, checked by company",
+      "passed": true,
+      "providers": [
+        "openai",
+        "anthropic",
+        "google"
+      ]
+    },
+    "T-ROUTE-03": {
+      "companies_selected": [
+        "Anthropic",
+        "Google",
+        "OpenAI"
+      ],
+      "decisions": [
+        {
+          "call_site": "supervisor",
+          "candidates": [
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "first eligible provider in the fixed order",
+              "provider": "google",
+              "status": "selected"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "eligible fallback",
+              "provider": "openai",
+              "status": "standby"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            }
+          ],
+          "company": "Google",
+          "dimension": "cost",
+          "matched_rule_id": "supervisor.fast",
+          "model": "gemini-3.8-flash",
+          "provider": "google",
+          "reason": "Supervisor routing: The supervisor emits a short structured routing choice. Rule supervisor.fast selects the fast tier, whose primary is Google Gemini gemini-3.8-flash. A short structured routing choice needs speed and low cost, not depth. Price per 1M tokens: $0.75 input / $3.75 output, versus OpenAI $2/$10 and Anthropic $2/$10 (verified 2026-10-25).",
+          "rule_id": "supervisor.fast",
+          "scenario": "supervisor routing",
+          "signals": {
+            "input_tokens": 0,
+            "token_estimate": "chars/4"
+          },
+          "tier": "fast"
+        },
+        {
+          "call_site": "data_sql",
+          "candidates": [
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "first eligible provider in the fixed order",
+              "provider": "google",
+              "status": "selected"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "eligible fallback",
+              "provider": "openai",
+              "status": "standby"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            }
+          ],
+          "company": "Google",
+          "dimension": "cost",
+          "matched_rule_id": "data_sql.fast",
+          "model": "gemini-3.8-flash",
+          "provider": "google",
+          "reason": "Data Agent SQL: First SQL attempt over a schema of about 6 tokens; the cheap tier tries first and escalates only after a validation error. Rule data_sql.fast selects the fast tier, whose primary is Google Gemini gemini-3.8-flash. Text-to-SQL over a small, known schema is cheap first; escalate on error. Price per 1M tokens: $0.75 input / $3.75 output, versus OpenAI $2/$10 and Anthropic $2/$10 (verified 2026-10-25).",
+          "rule_id": "data_sql.fast",
+          "scenario": "first SQL attempt",
+          "signals": {
+            "context_tokens": 6,
+            "input_tokens": 0,
+            "sql_error_count": 0,
+            "token_estimate": "chars/4"
+          },
+          "tier": "fast"
+        },
+        {
+          "call_site": "data_sql",
+          "candidates": [
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "first eligible provider in the fixed order",
+              "provider": "openai",
+              "status": "selected"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            },
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "eligible fallback",
+              "provider": "google",
+              "status": "standby"
+            }
+          ],
+          "company": "OpenAI",
+          "dimension": "capability",
+          "matched_rule_id": "data_sql.escalate",
+          "model": "gpt-6-sol",
+          "provider": "openai",
+          "reason": "Data Agent SQL: 1 earlier SQL attempt(s) failed validation, so the call escalates to the reasoning tier. Rule data_sql.escalate selects the reasoning tier, whose primary is OpenAI gpt-6-sol. A previous SQL attempt failed validation, so a stronger model repairs it.",
+          "rule_id": "data_sql.escalate",
+          "scenario": "SQL repair after one error",
+          "signals": {
+            "context_tokens": 5,
+            "input_tokens": 0,
+            "sql_error_count": 1,
+            "token_estimate": "chars/4"
+          },
+          "tier": "reasoning"
+        },
+        {
+          "call_site": "research_synthesis",
+          "candidates": [
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "first eligible provider in the fixed order",
+              "provider": "google",
+              "status": "selected"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "eligible fallback",
+              "provider": "openai",
+              "status": "standby"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            }
+          ],
+          "company": "Google",
+          "dimension": "cost",
+          "matched_rule_id": "research.simple",
+          "model": "gemini-3.8-flash",
+          "provider": "google",
+          "reason": "Research synthesis: A single direct question over about 6,000 context tokens (threshold 12,000). Rule research.simple selects the fast tier, whose primary is Google Gemini gemini-3.8-flash. A direct lookup over modest context is answered well by the cheap tier. Price per 1M tokens: $0.75 input / $3.75 output, versus OpenAI $2/$10 and Anthropic $2/$10 (verified 2026-10-25).",
+          "rule_id": "research.simple",
+          "scenario": "direct corpus question, 5 chunks",
+          "signals": {
+            "comparison": false,
+            "context_tokens": 6000,
+            "input_tokens": 0,
+            "multi_step": false,
+            "part_count": 1,
+            "token_estimate": "chars/4"
+          },
+          "tier": "fast"
+        },
+        {
+          "call_site": "research_synthesis",
+          "candidates": [
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "first eligible provider in the fixed order",
+              "provider": "openai",
+              "status": "selected"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            },
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "eligible fallback",
+              "provider": "google",
+              "status": "standby"
+            }
+          ],
+          "company": "OpenAI",
+          "dimension": "capability",
+          "matched_rule_id": "research.complex",
+          "model": "gpt-6-sol",
+          "provider": "openai",
+          "reason": "Research synthesis: The question has comparison wording over about 6,000 context tokens, which needs multi-source reasoning. Rule research.complex selects the reasoning tier, whose primary is OpenAI gpt-6-sol. Multi-part, comparative, or analytic questions need stronger reasoning.",
+          "rule_id": "research.complex",
+          "scenario": "comparison question, 5 chunks",
+          "signals": {
+            "comparison": true,
+            "context_tokens": 6000,
+            "input_tokens": 0,
+            "multi_step": false,
+            "part_count": 1,
+            "token_estimate": "chars/4"
+          },
+          "tier": "reasoning"
+        },
+        {
+          "call_site": "research_synthesis",
+          "candidates": [
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "first eligible provider in the fixed order",
+              "provider": "openai",
+              "status": "selected"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            },
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "eligible fallback",
+              "provider": "google",
+              "status": "standby"
+            }
+          ],
+          "company": "OpenAI",
+          "dimension": "capability",
+          "matched_rule_id": "research.complex",
+          "model": "gpt-6-sol",
+          "provider": "openai",
+          "reason": "Research synthesis: The question has 2 question parts over about 2,400 context tokens, which needs multi-source reasoning. Rule research.complex selects the reasoning tier, whose primary is OpenAI gpt-6-sol. Multi-part, comparative, or analytic questions need stronger reasoning.",
+          "rule_id": "research.complex",
+          "scenario": "two-part question",
+          "signals": {
+            "comparison": false,
+            "context_tokens": 2400,
+            "input_tokens": 0,
+            "multi_step": false,
+            "part_count": 2,
+            "token_estimate": "chars/4"
+          },
+          "tier": "reasoning"
+        },
+        {
+          "call_site": "research_synthesis",
+          "candidates": [
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "first eligible provider in the fixed order",
+              "provider": "anthropic",
+              "status": "selected"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "eligible fallback",
+              "provider": "openai",
+              "status": "standby"
+            },
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "eligible fallback",
+              "provider": "google",
+              "status": "standby"
+            }
+          ],
+          "company": "Anthropic",
+          "dimension": "capability",
+          "matched_rule_id": "research.long_context",
+          "model": "claude-sonnet-5-5",
+          "provider": "anthropic",
+          "reason": "Research synthesis: Research context of about 14,400 tokens exceeds the 12,000-token long-context threshold. Rule research.long_context selects the long-context tier, whose primary is Anthropic claude-sonnet-5-5. Large retrieved or extracted context needs long-context synthesis.",
+          "rule_id": "research.long_context",
+          "scenario": "research with extracted web pages, 12 chunks",
+          "signals": {
+            "comparison": false,
+            "context_tokens": 14400,
+            "input_tokens": 0,
+            "multi_step": false,
+            "part_count": 1,
+            "token_estimate": "chars/4"
+          },
+          "tier": "long_context"
+        },
+        {
+          "call_site": "summary",
+          "candidates": [
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "first eligible provider in the fixed order",
+              "provider": "anthropic",
+              "status": "selected"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "eligible fallback",
+              "provider": "openai",
+              "status": "standby"
+            },
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "eligible fallback",
+              "provider": "google",
+              "status": "standby"
+            }
+          ],
+          "company": "Anthropic",
+          "dimension": "capability",
+          "matched_rule_id": "summary.long_context",
+          "model": "claude-sonnet-5-5",
+          "provider": "anthropic",
+          "reason": "Summary: Summarizing a document of about 15,000 tokens is long-context synthesis. Rule summary.long_context selects the long-context tier, whose primary is Anthropic claude-sonnet-5-5. Whole-document summaries are long-context synthesis.",
+          "rule_id": "summary.long_context",
+          "scenario": "whole-document summary",
+          "signals": {
+            "document_tokens": 15000,
+            "input_tokens": 0,
+            "token_estimate": "chars/4"
+          },
+          "tier": "long_context"
+        },
+        {
+          "call_site": "finalize",
+          "candidates": [
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "first eligible provider in the fixed order",
+              "provider": "google",
+              "status": "selected"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "eligible fallback",
+              "provider": "openai",
+              "status": "standby"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            }
+          ],
+          "company": "Google",
+          "dimension": "hybrid",
+          "matched_rule_id": "finalize.single",
+          "model": "gemini-3.8-flash",
+          "provider": "google",
+          "reason": "Finalize: Presenting 1 short agent result(s) of about 3 tokens. Rule finalize.single selects the fast tier, whose primary is Google Gemini gemini-3.8-flash. Presenting one short result is cheap; integration would escalate.",
+          "rule_id": "finalize.single",
+          "scenario": "finalize one short result",
+          "signals": {
+            "agent_result_count": 1,
+            "context_tokens": 3,
+            "input_tokens": 0,
+            "token_estimate": "chars/4"
+          },
+          "tier": "fast"
+        },
+        {
+          "call_site": "finalize",
+          "candidates": [
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "first eligible provider in the fixed order",
+              "provider": "google",
+              "status": "selected"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "eligible fallback",
+              "provider": "openai",
+              "status": "standby"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            }
+          ],
+          "company": "Google",
+          "dimension": "hybrid",
+          "matched_rule_id": "finalize.single",
+          "model": "gemini-3.8-flash",
+          "provider": "google",
+          "reason": "Finalize: Presenting 0 short agent result(s) of about 0 tokens. Rule finalize.single selects the fast tier, whose primary is Google Gemini gemini-3.8-flash. Presenting one short result is cheap; integration would escalate.",
+          "rule_id": "finalize.single",
+          "scenario": "finalize small talk, no result",
+          "signals": {
+            "agent_result_count": 0,
+            "context_tokens": 0,
+            "input_tokens": 0,
+            "token_estimate": "chars/4"
+          },
+          "tier": "fast"
+        },
+        {
+          "call_site": "finalize",
+          "candidates": [
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "first eligible provider in the fixed order",
+              "provider": "openai",
+              "status": "selected"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            },
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "eligible fallback",
+              "provider": "google",
+              "status": "standby"
+            }
+          ],
+          "company": "OpenAI",
+          "dimension": "hybrid",
+          "matched_rule_id": "finalize.integrate",
+          "model": "gpt-6-sol",
+          "provider": "openai",
+          "reason": "Finalize: Integrating 2 agent result(s) of about 4 tokens into one answer needs the reasoning tier. Rule finalize.integrate selects the reasoning tier, whose primary is OpenAI gpt-6-sol. Integrating several results, or one long result, needs stronger reasoning.",
+          "rule_id": "finalize.integrate",
+          "scenario": "finalize two results",
+          "signals": {
+            "agent_result_count": 2,
+            "context_tokens": 4,
+            "input_tokens": 0,
+            "token_estimate": "chars/4"
+          },
+          "tier": "reasoning"
+        },
+        {
+          "call_site": "finalize",
+          "candidates": [
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "first eligible provider in the fixed order",
+              "provider": "anthropic",
+              "status": "selected"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "eligible fallback",
+              "provider": "openai",
+              "status": "standby"
+            },
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "eligible fallback",
+              "provider": "google",
+              "status": "standby"
+            }
+          ],
+          "company": "Anthropic",
+          "dimension": "hybrid",
+          "matched_rule_id": "finalize.long_context",
+          "model": "claude-sonnet-5-5",
+          "provider": "anthropic",
+          "reason": "Finalize: 12 agent result(s) total about 14,400 tokens, over the 12,000-token long-context threshold. Rule finalize.long_context selects the long-context tier, whose primary is Anthropic claude-sonnet-5-5. Integrating very large agent output needs the long-context tier.",
+          "rule_id": "finalize.long_context",
+          "scenario": "finalize very large results",
+          "signals": {
+            "agent_result_count": 12,
+            "context_tokens": 14400,
+            "input_tokens": 0,
+            "token_estimate": "chars/4"
+          },
+          "tier": "long_context"
+        }
+      ],
+      "description": "Decision matrix over signal combinations with no failures injected",
+      "fallback_dimension_used": false,
+      "passed": true,
+      "providers_selected": [
+        "anthropic",
+        "google",
+        "openai"
+      ]
+    },
+    "T-ROUTE-05-routing": {
+      "decisions": [
+        {
+          "call_site": "supervisor",
+          "candidates": [
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "circuit open (3 consecutive failures; retry allowed in 30 s)",
+              "provider": "google",
+              "status": "skipped"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "first eligible provider in the fixed order",
+              "provider": "openai",
+              "status": "selected"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            }
+          ],
+          "company": "OpenAI",
+          "dimension": "fallback",
+          "matched_rule_id": "supervisor.fast",
+          "model": "gpt-6-sol",
+          "provider": "openai",
+          "reason": "Supervisor routing: rule supervisor.fast selects the fast tier, but the primary Google Gemini gemini-3.8-flash was skipped: circuit open (3 consecutive failures; retry allowed in 30 s). Rule fallback.next_healthy picks OpenAI gpt-6-sol, the next healthy provider in the tier's fixed order.",
+          "rule_id": "fallback.next_healthy",
+          "scenario": "Gemini circuit open",
+          "signals": {
+            "input_tokens": 0,
+            "token_estimate": "chars/4"
+          },
+          "tier": "fast"
+        },
+        {
+          "call_site": "research_synthesis",
+          "candidates": [
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "not configured (no API key)",
+              "provider": "openai",
+              "status": "skipped"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "first eligible provider in the fixed order",
+              "provider": "anthropic",
+              "status": "selected"
+            },
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "eligible fallback",
+              "provider": "google",
+              "status": "standby"
+            }
+          ],
+          "company": "Anthropic",
+          "dimension": "fallback",
+          "matched_rule_id": "research.complex",
+          "model": "claude-sonnet-5-5",
+          "provider": "anthropic",
+          "reason": "Research synthesis: rule research.complex selects the reasoning tier, but the primary OpenAI gpt-6-sol was skipped: not configured (no API key). Rule fallback.next_healthy picks Anthropic claude-sonnet-5-5, the next healthy provider in the tier's fixed order.",
+          "rule_id": "fallback.next_healthy",
+          "scenario": "OpenAI key missing",
+          "signals": {
+            "comparison": true,
+            "context_tokens": 1200,
+            "input_tokens": 0,
+            "multi_step": false,
+            "part_count": 1,
+            "token_estimate": "chars/4"
+          },
+          "tier": "reasoning"
+        },
+        {
+          "call_site": "summary",
+          "candidates": [
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "circuit open",
+              "provider": "anthropic",
+              "status": "skipped"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "first eligible provider in the fixed order",
+              "provider": "openai",
+              "status": "selected"
+            },
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "eligible fallback",
+              "provider": "google",
+              "status": "standby"
+            }
+          ],
+          "company": "OpenAI",
+          "dimension": "fallback",
+          "matched_rule_id": "summary.long_context",
+          "model": "gpt-6-sol",
+          "provider": "openai",
+          "reason": "Summary: rule summary.long_context selects the long-context tier, but the primary Anthropic claude-sonnet-5-5 was skipped: circuit open. Rule fallback.next_healthy picks OpenAI gpt-6-sol, the next healthy provider in the tier's fixed order.",
+          "rule_id": "fallback.next_healthy",
+          "scenario": "Anthropic circuit open",
+          "signals": {
+            "document_tokens": 1000,
+            "input_tokens": 0,
+            "token_estimate": "chars/4"
+          },
+          "tier": "long_context"
+        }
+      ],
+      "description": "Router decisions when a primary is unavailable (no model call)",
+      "passed": true
+    }
+  },
+  "limitations": "Pure router decisions and a document comparison; no model is called. Token counts in signals are characters / 4 estimates.",
+  "mode": "offline",
+  "passed": true,
+  "scope": "Assignment 2 M3 router offline evidence"
+}
