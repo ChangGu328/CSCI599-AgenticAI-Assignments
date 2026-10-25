@@ -1,0 +1,37 @@
+{
+  "captured_at_utc": "2026-10-25T08:16:24.117940+00:00",
+  "purpose": "Identify the exact instructor inputs that the M0 plan was derived from, so a later handout revision can be detected.",
+  "policy": "External instructor files are read-only references. They are not copied into the repository or the submission.",
+  "handout": {
+    "name": "Assignment_2_Description.pdf",
+    "title": "CSCI 599 Assignment 2 - Multi-Agent System with RAG and Orchestration",
+    "pages": 16,
+    "bytes": 178439,
+    "sha256": "5f36457c2fb2037016f79da7ff7c4103f97d7f8755052f07bc8074095a4bfeca",
+    "read_scope": "All 16 pages, Sections 1-7 including the rubric in Section 7."
+  },
+  "instructor_docs": [
+    {"name": "docs/alternative_a2a_pattern.md", "sha256": "7a31c6c702730d79e603c17ee95d668973bcb7408147c6c6ac1fbec44774d62b"},
+    {"name": "docs/alternative_deepeval_pattern.md", "sha256": "bd69a08485363c356cee66ecf97d68c88a697aee123493a056da20915ccb1c18"},
+    {"name": "docs/alternative_gcs_persistence.md", "sha256": "2dc331eb12a2dee9e066a91494bab470e24a37e725115629202b9d020820312e"},
+    {"name": "docs/alternative_pinecone_pattern.md", "sha256": "3197d69f293fe3921cf3ff1898493614a1ba49db1be7938221f21e81df203a31"},
+    {"name": "docs/alternative_vertex_ai_search.md", "sha256": "ef0fa33808430d1f266839df319aec88ae246e15c9d569a58feb56f88711451d"},
+    {"name": "docs/cost_analysis.md", "sha256": "12e6800eb52e8f31d978e4da464c28b26c808c74aa0fd0bd71c4452d828651e6"},
+    {"name": "docs/frontend_vibecode_prompt.md", "sha256": "d25db1af61b1ace8bb20ccef730197c4c3938ca4a99f0435c38191ee079fa7e8"}
+  ],
+  "rubric_weights": {
+    "multi_agent_orchestration_correctness": 25,
+    "rag_implementation_quality": 20,
+    "llm_routing_logic": 15,
+    "frontend_usability": 15,
+    "deployment_and_scalability": 15,
+    "a2a_or_mcp_tool_sharing": 10
+  },
+  "notable_instructor_doc_facts": [
+    "cost_analysis.md defines a per-query measurement method and asks for a date-stamped estimate; its reference roles are Supervisor, Research, Summary, Data, RAGAS judge, and Embedding.",
+    "frontend_vibecode_prompt.md specifies POST /api/chat with {query, session_id}, fetch plus ReadableStream, and SSE frames token, trace, citation, error, done, with trace badges agent_route, llm_route, rag_retrieval, mcp_tool_call.",
+    "alternative_deepeval_pattern.md says RAGAS stays required and names the canonical path src/eval/ragas_eval.py.",
+    "alternative_pinecone_pattern.md names the reference swap surface src/rag/ingest.py and src/rag/retriever.py.",
+    "alternative_a2a_pattern.md says the reference implementation demonstrates MCP sharing through Tavily."
+  ]
+}

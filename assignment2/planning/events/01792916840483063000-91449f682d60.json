@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0001-snapshot-20261025.md",
+      "sha256": "c4ec40ed6a486aa6730205763c27c039f1f09ba349dbe59fda4fe88c118593c2"
+    },
+    {
+      "path": "planning/prompts/2026-10-25T081624Z-start-a2-planning.md",
+      "sha256": "9fd87e96d050e6b63704b0a727c8bd06e0be5ab2dbbfb18ff334e652bd9edc56"
+    }
+  ],
+  "git_commit": "56a5e3661437f71b1118c6ccfc9d25644b3fa3b5",
+  "id": "01792916840483063000-91449f682d60",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0001 accepted by owner instruction: reuse the Assignment 1 workflow with tooling copied into assignment2, rubric-first traceability enforced by a test, commits limited to assignment2, instructor files kept read-only outside the repository.",
+  "timestamp_utc": "2026-10-25T08:27:20.483080+00:00"
+}

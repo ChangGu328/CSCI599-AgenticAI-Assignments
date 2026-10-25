@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-plan-baseline-20261025.json",
+      "sha256": "ab2b6930c70ac3870b3610903c3bac874d97d3dd3ad24fe0a5400ad4987c79e1"
+    }
+  ],
+  "git_commit": "56a5e3661437f71b1118c6ccfc9d25644b3fa3b5",
+  "id": "01792916857700384000-87608f2a4679",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Added the Assignment 2 M0 planning package: AGENTS.md, implementation plan, milestones M0-M10, 76 requirements mapped to 71 checks and 15 grader tasks, ADR 0001 and proposed ADR 0002, the copied workflow utility, assignment-local ignore rules, and a traceability test.",
+  "timestamp_utc": "2026-10-25T08:27:37.700397+00:00"
+}
