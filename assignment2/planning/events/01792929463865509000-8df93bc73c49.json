@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "id": "01792929463865509000-8df93bc73c49",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Added src/llm (catalog, signals, rules, router, health, failures, providers, executor, pricing, usage, docs_check, probe), LLM timeout and circuit settings in config and .env.example, docs/sections/llm-routing.md, and router tests with labeled test doubles.",
+  "timestamp_utc": "2026-10-25T11:57:43.865520+00:00"
+}

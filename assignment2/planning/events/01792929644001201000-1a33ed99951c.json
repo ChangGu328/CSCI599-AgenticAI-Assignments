@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-live-router-20261025T115831Z.json",
+      "sha256": "bcec51f1286282baf3b0ebf94ef22bf43364a1d12cc3931b35df3e27c9cccb25"
+    }
+  ],
+  "git_commit": "d54b038af3ffd6235b17c4e53d9c28c040c39507",
+  "id": "01792929644001201000-1a33ed99951c",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M3 live router evidence at d54b038: eight bounded scenarios through LLMExecutor passed; Google, OpenAI, and Anthropic each answered normal calls (T-ROUTE-01); every attempt was preceded by its route decision; a missing model, a 10 ms timeout, and an open circuit fell back to OpenAI; estimated cost 0.005 USD.",
+  "timestamp_utc": "2026-10-25T12:00:44.001211+00:00"
+}

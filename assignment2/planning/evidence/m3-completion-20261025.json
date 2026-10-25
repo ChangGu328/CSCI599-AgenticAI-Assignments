@@ -1,0 +1,67 @@
+{
+  "captured_at_utc": "2026-10-25T12:00:45.057073+00:00",
+  "milestone": "M3",
+  "branch": "a2/m3-llm-router",
+  "base_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "implementation_commit": "d54b038",
+  "acceptance": [
+    {
+      "criterion": "At least two different providers wired with streaming and token-usage capture",
+      "result": "pass",
+      "evidence": "m3-live-router-20261025T115831Z.json: Google gemini-3.8-flash, OpenAI gpt-6-sol, and Anthropic claude-sonnet-5-5 answered streamed and structured calls through LLMExecutor; each attempt records input, output, and reasoning tokens and an estimated cost."
+    },
+    {
+      "criterion": "Rule-based hybrid router emits a route decision with provider, model, dimension, signals, and reason for every LLM call",
+      "result": "pass",
+      "evidence": "tests/app/test_router_trace.py (ordered log: each route decision precedes its model call, including fallback attempts); m3-live-router-20261025T115831Z.json (route payloads for every live attempt; route_events_before_calls true in all eight scenarios). M4 emits the payload into the graph trace."
+    },
+    {
+      "criterion": "Different providers are selected under normal conditions, and provider failure falls back with a recorded reason",
+      "result": "pass",
+      "evidence": "m3-offline-router-20261025T115812Z.json and tests/app/test_router_rules.py (12-scenario matrix selects three companies with no failure injected); tests/app/test_router_fallback.py and the live fallback scenarios (dimension fallback, rule fallback.next_healthy, previous_failure named in the reason)."
+    }
+  ],
+  "exit_checks": {
+    "T-ROUTE-01": "pass: offline, three distinct companies wired (tests/app/test_llm_providers.py, offline report); live, Google, OpenAI, and Anthropic each answered a normal call through the router (m3-live-router-20261025T115831Z.json).",
+    "T-ROUTE-02": "pass: offline trace contract tests (tests/app/test_router_trace.py); live, every attempt preceded by its route decision with provider, exact model, dimension, rule, signals, candidates, and reason.",
+    "T-ROUTE-03": "pass: decision matrix over signal combinations selects gemini-3.8-flash, gpt-6-sol, and claude-sonnet-5-5 with no failure injected, matching the routing table (tests/app/test_router_rules.py; m3-offline-router-20261025T115812Z.json).",
+    "T-ROUTE-05": "pass: injected provider error, first-output timeout, call timeout, client timeout, Anthropic refusal (including after partial streamed text), OpenAI refusal, Gemini safety block, invalid and empty output all fall back with dimension fallback and the reason (tests/app/test_router_fallback.py); live, a real not_found error and a real 10 ms timeout fell back to OpenAI.",
+    "T-DOC-04": "pass: docs/sections/llm-routing.md tiers, rules, thresholds, and prices match the code cell by cell (tests/app/test_llm_routing_doc.py; m3-offline-router-20261025T115812Z.json, 24 rows compared)."
+  },
+  "recorded_runs": {
+    "note": "Each run was executed through workflow.py run; the command_finished events hold exit codes and source hashes. git_dirty was true after the first run only because the runs added new event and evidence files. All ten runs recorded one identical set of Python source hashes, equal to commit d54b038. After the live run, only docs/sections/llm-routing.md Section 10 (prose outside the drift-checked tables) changed; m3-pytest-all, which includes the T-DOC-04 test, ran after that change.",
+    "runs": [
+      {"label": "m3-router-offline-tests", "event": "01792929492834521000-ff423f32c4a3", "exit_code": 0, "result": "131 passed"},
+      {"label": "m3-offline-router-evidence", "event": "01792929493556704000-0fe7a14f89a2", "exit_code": 0},
+      {"label": "m3-live-router-evidence", "event": "01792929531085609000-57e75c2e2b92", "exit_code": 0},
+      {"label": "m3-foundation-unittest", "event": "01792929585498525000-0e8d5efe5065", "exit_code": 0, "result": "39 tests OK"},
+      {"label": "m3-pytest-all", "event": "01792929591363704000-5cf11f368896", "exit_code": 0, "result": "191 passed, 207 subtests passed"},
+      {"label": "m3-ruff-check", "event": "01792929591482781000-f07565130286", "exit_code": 0},
+      {"label": "m3-ruff-format", "event": "01792929591576250000-50cb155c8ba6", "exit_code": 0, "result": "82 files formatted"},
+      {"label": "m3-mypy", "event": "01792929592603542000-207ce3e07fbf", "exit_code": 0, "result": "strict, 20 source files, no issues"},
+      {"label": "m3-dependency-audit", "event": "01792929604177746000-4fe91922c5e7", "exit_code": 0, "result": "no unreviewed, fixable, reachable, or stale advisories"},
+      {"label": "m3-compatibility-offline", "event": "01792929619860102000-03a1925d90b9", "exit_code": 0, "result": "10/10 M1 offline probes passed"}
+    ],
+    "gitleaks": "Gitleaks 8.30.1: staged content before commit d54b038, assignment2 history to HEAD with the assignment2 configuration, and full history with the assignment1 configuration: no leaks."
+  },
+  "first_attempt_failures": "No recorded run failed. Unrecorded development iterations hit one test-double self-test failure and several lint and type errors, all fixed before the recorded runs.",
+  "live_observations": [
+    "Gemini 3.8 Flash reported most output as thinking: 78 of 102 output tokens (structured routing) and 251 of 266 (streamed answer). Its time to first text on the streamed answer was 6.70 s, against 1.68 s for gpt-6-sol and 1.81 s for claude-sonnet-5-5.",
+    "gpt-6-sol and claude-sonnet-5-5 reported 0 reasoning or thinking tokens on these short prompts.",
+    "A request for a nonexistent Gemini model ID failed in 0.17 s as not_found; a 10 ms Gemini client timeout failed in 0.02 s as timeout; both fell back to OpenAI.",
+    "Estimated cost of the live run: 0.0050095 USD from reported usage and the dated price table."
+  ],
+  "risks_for_owner": [
+    "Grading risk ROUTE-04: a simple single-agent turn (supervisor, research.simple, finalize.single) runs entirely on Gemini by the ADR 0003 cost rule. Other request types use OpenAI or Anthropic. Recommendation: keep the rule and include comparison and summary queries in the README examples and live suites; alternative: route research.simple to the reasoning tier.",
+    "Technical risk: the fast tier is the cheapest but, at the default thinking level, it had the slowest time to first text in these calls. Lowering Gemini's thinking level could cut latency; that changes request shape and needs a live check, so it is left for an owner decision or M9 measurement.",
+    "OpenAI's pricing table also lists gpt-6.1-sol. The pinned model stays gpt-6-sol (handout ID, verified in M1)."
+  ],
+  "not_done_in_m3": [
+    "Emitting llm_route events into the LangGraph trace and capturing LLMCallFailed in state (M4).",
+    "Showing routing decisions in the UI (M5, T-UI-02).",
+    "The routing table in docs/architecture.md (M10, ROUTE-03); docs/sections/llm-routing.md is its drift-tested source.",
+    "Live provider distribution across evaluation and held-out runs (M9, T-ROUTE-04).",
+    "The turn deadline value and timeout tuning against long answers (M6)."
+  ],
+  "cost": "Live calls in M3: one run of eight scenarios, estimated 0.005 USD. Pricing pages and docs were read without cost."
+}

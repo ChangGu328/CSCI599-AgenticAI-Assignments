@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0020-snapshot-20261025.md",
+      "sha256": "b3a903266e3fd4d58079179d64513c362f3c1d9fdfd792dc93c9f6fae6a2c6f8"
+    }
+  ],
+  "git_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "id": "01792927772637530000-15529ef1e816",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0020: M3 scope, exit checks, and the file ownership split with the parallel M2 work unit.",
+  "timestamp_utc": "2026-10-25T11:29:32.637545+00:00"
+}

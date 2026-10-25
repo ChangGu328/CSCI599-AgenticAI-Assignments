@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M3",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-25T112851Z-start-m3-llm-router.md",
+      "sha256": "2018d8fab510d46a976c107dbef016875e6cebc4f187ae6acb50383d99a446e9"
+    }
+  ],
+  "git_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "id": "01792927772697733000-c145c5aa6613",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M3 started on a2/m3-llm-router from origin/main 9902b09, in parallel with M2 under ADR 0020.",
+  "timestamp_utc": "2026-10-25T11:29:32.697756+00:00"
+}

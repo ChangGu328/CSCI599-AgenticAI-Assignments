@@ -49,6 +49,13 @@ class Settings(BaseSettings):
     google_api_key: SecretStr | None = None
     gemini_model: str = DEFAULT_GEMINI_MODEL
 
+    # LLM call bounds and fallback (docs/sections/llm-routing.md). These are
+    # per-attempt timeouts, not output or call budgets.
+    llm_first_output_timeout_seconds: float = Field(default=60.0, gt=0)
+    llm_call_timeout_seconds: float = Field(default=180.0, gt=0)
+    llm_circuit_failure_threshold: int = Field(default=3, ge=1)
+    llm_circuit_cooldown_seconds: float = Field(default=30.0, gt=0)
+
     # Embeddings and the vector store.
     openai_embedding_model: str = DEFAULT_OPENAI_EMBEDDING_MODEL
     chroma_persist_dir: Path = Path("chroma_index")

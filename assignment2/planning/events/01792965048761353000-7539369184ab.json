@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0022-outcome-snapshot-20261025.md",
+      "sha256": "40605a966185e58b8f8dbd097c1890867b5f130cc5d3f38625c0318e3dffdbbf"
+    }
+  ],
+  "git_commit": "ce7a0cf8d96153aa4e0380117d410a592324f843",
+  "id": "01792965048761353000-7539369184ab",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0022 outcome: the pre-registered rule selected Gemini thinking_level low, now pinned as GEMINI_THINKING_LEVEL in src/llm/providers.py.",
+  "timestamp_utc": "2026-10-25T21:50:48.761365+00:00"
+}

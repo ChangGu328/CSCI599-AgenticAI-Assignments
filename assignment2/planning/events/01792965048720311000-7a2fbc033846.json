@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-gemini-thinking-20261025T214924Z.json",
+      "sha256": "714209d1c63366d70d75d7ff925ad97998cb94a785ba0713d8c16a7944002f4d"
+    }
+  ],
+  "git_commit": "ce7a0cf8d96153aa4e0380117d410a592324f843",
+  "id": "01792965048720311000-7a2fbc033846",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Gemini thinking comparison at ce7a0cf: default (medium) and low both passed 14 of 14 quality checks; median streamed time to first text 3.00 s versus 1.72 s; reasoning tokens 1925 versus 293; about 0.013 USD.",
+  "timestamp_utc": "2026-10-25T21:50:48.720323+00:00"
+}

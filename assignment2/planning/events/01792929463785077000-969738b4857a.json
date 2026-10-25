@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0021-snapshot-20261025.md",
+      "sha256": "f32a91683e890216ea4ae71880eb52890e1c31c41a02384777cb6339bcfb6655"
+    }
+  ],
+  "git_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "id": "01792929463785077000-969738b4857a",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0021: hybrid rule table with thresholds 12000/4000 tokens, pure router plus executor, fallback on error, timeout, or refusal, a 3-failure 30-second circuit breaker, 60/180-second attempt timeouts, and a dated price table.",
+  "timestamp_utc": "2026-10-25T11:57:43.785089+00:00"
+}
