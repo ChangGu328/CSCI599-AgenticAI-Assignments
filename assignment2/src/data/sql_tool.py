@@ -7,6 +7,8 @@ Layers of protection (SEC-02):
 2. `PRAGMA query_only` is set, then an authorizer allows only SELECT, column
    reads, function calls, and recursive CTEs. Writes, DDL, ATTACH, PRAGMA,
    transactions, and everything else are denied when the statement is prepared.
+   The one exception is the read form of `PRAGMA data_version`, a read-only
+   counter that SQLite's FTS5 full-text index queries internally.
 3. Exactly one statement is accepted.
 4. A progress handler stops a query that runs past the time limit, and SQLite
    limits bound statement length and the size of any single value.
@@ -75,6 +77,10 @@ class SqlResult:
 def _authorizer(
     action: int, arg1: str | None, arg2: str | None, db: str | None, src: str | None
 ) -> int:
+    if action == sqlite3.SQLITE_PRAGMA:
+        # FTS5 reads `PRAGMA data_version` (a read-only change counter) during a
+        # MATCH query. Only that pragma, only in its read form, is allowed.
+        return sqlite3.SQLITE_OK if arg1 == "data_version" and arg2 is None else sqlite3.SQLITE_DENY
     if action not in _ALLOWED_ACTIONS:
         return sqlite3.SQLITE_DENY
     if action == sqlite3.SQLITE_FUNCTION and (arg2 or "").lower() in _DENIED_FUNCTIONS:

@@ -47,6 +47,7 @@ from src.rag.parameters import (
     MIN_CORPUS_CHUNKS,
     MIN_CORPUS_DOCUMENTS,
     PEP_FILE_MAX_BYTES,
+    SUPERSEDED_MANIFEST_PATHS,
     resolve,
 )
 from src.rag.pep import ADMITTED_LICENSES, PepDocument, parse_pep
@@ -194,6 +195,7 @@ def build_manifest(
         "commit": CORPUS_COMMIT,
         "commit_date_utc": CORPUS_COMMIT_DATE_UTC,
         "archive_url": CORPUS_ARCHIVE_URL,
+        "supersedes": [path.as_posix() for path in SUPERSEDED_MANIFEST_PATHS],
         "archive_sha256_observed": archive_sha256,
         "archive_note": "GitHub regenerates archives, so the archive digest may change; "
         "the per-file digests below are the verified contract.",
@@ -336,6 +338,10 @@ def _pin(args: argparse.Namespace) -> int:
         print("The admitted corpus is below the size threshold; manifest not written.")
         return 1
     target = resolve(CORPUS_MANIFEST_PATH)
+    if target.exists():
+        # Evidence cites manifests by digest; a new plan needs a new versioned file.
+        print("The tracked manifest already exists and is never overwritten.")
+        return 1
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(dump_manifest(manifest), encoding="utf-8")
     print(

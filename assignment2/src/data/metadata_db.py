@@ -103,6 +103,8 @@ COLUMN_NOTES = {
     "pep_relations.relation": "requires, replaces, or superseded_by",
     "sections.path": "heading path joined with ' > '",
     "chunks.chunk_id": "the citation ID used by retrieval, for example pep-0008#s04-c02",
+    "chunk_fts": "FTS5 full-text index of chunk title, section_path, and body; query with "
+    "WHERE chunk_fts MATCH '<terms>' ORDER BY rank (shadow tables chunk_fts_* are internal)",
 }
 
 
@@ -208,7 +210,14 @@ def build_metadata_db(
                 for c in chunks
             ],
         )
-        connection.executemany("INSERT INTO corpus_info VALUES (?, ?)", sorted(info.items()))
+        from src.rag.lexical import FTS_TABLE, create_fts, fts5_available
+
+        lexical = "fts5" if fts5_available() else "unavailable: SQLite was built without FTS5"
+        if lexical == "fts5":
+            create_fts(connection, chunks)
+        rows = dict(info)
+        rows["lexical_index"] = lexical
+        connection.executemany("INSERT INTO corpus_info VALUES (?, ?)", sorted(rows.items()))
         connection.commit()
         counts = {
             table: int(connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
@@ -223,6 +232,10 @@ def build_metadata_db(
                 "corpus_info",
             )
         }
+        if lexical == "fts5":
+            counts[FTS_TABLE] = int(
+                connection.execute(f"SELECT COUNT(*) FROM {FTS_TABLE}").fetchone()[0]
+            )
     except BaseException:
         connection.close()
         temporary.unlink(missing_ok=True)

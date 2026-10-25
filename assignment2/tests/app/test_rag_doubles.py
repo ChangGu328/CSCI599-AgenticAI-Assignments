@@ -182,6 +182,18 @@ def build_sample_index(path: Path, chunk_size: int = 1200, chunk_overlap: int = 
     return chunks
 
 
+def build_sample_db(path: Path, chunks: list[Any], digest: str | None = None) -> Path:
+    """Metadata DB with the FTS5 lexical index for the sample corpus."""
+    from src.data.metadata_db import build_metadata_db
+    from src.rag.chunking import ids_digest
+    from src.rag.pep import parse_pep
+
+    documents = [parse_pep(text) for text in sample_peps().values()]
+    info = {"chunk_ids_sha256": digest or ids_digest(chunks), "corpus_commit": "test-fixture"}
+    build_metadata_db(path, documents, chunks, info)
+    return path
+
+
 def test_keyword_embeddings_are_deterministic_unit_vectors() -> None:
     double = KeywordEmbeddings()
     first, second = double.embed_documents(["four spaces", "four spaces"])

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-25T214014Z-t-rag-06-option-a.md",
+      "sha256": "d84b0adb40a0e6b3c8158d9820d8a3f687ed14b80eeb0d04786bc2595ff13fa4"
+    }
+  ],
+  "git_commit": "5e07b623fc3bdc2ac4295c77c6354a9e242081e3",
+  "id": "01792964449949424000-5cd3576838a4",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner chose T-RAG-06 option A: adopt 1600/200 chunking, keep both thresholds, and run an independently authored multi-PEP question set once as the acceptance run; relayed in English translation.",
+  "timestamp_utc": "2026-10-25T21:40:49.949443+00:00"
+}

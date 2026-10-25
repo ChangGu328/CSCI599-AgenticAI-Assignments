@@ -19,7 +19,7 @@ from src.rag.chunking import (
 from src.rag.parameters import CHUNK_OVERLAP, CHUNK_SIZE
 from src.rag.pep import parse_pep, split_sections
 
-LONG_PARAGRAPH = " ".join(f"word{n:04d}" for n in range(600))  # about 5,400 characters
+LONG_PARAGRAPH = " ".join(f"word{n:04d}" for n in range(1500))  # about 13,500 characters
 
 NESTED = f"""PEP: 42
 Title: Nested Sections

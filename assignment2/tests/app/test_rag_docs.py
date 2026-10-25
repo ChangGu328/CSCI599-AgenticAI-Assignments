@@ -9,6 +9,7 @@ from src.config import DEFAULT_OPENAI_EMBEDDING_MODEL
 from src.data.sql_tool import DEFAULT_MAX_ROWS, DEFAULT_TIME_LIMIT_SECONDS
 from src.rag import parameters as p
 from src.rag.citations import NOT_IN_SOURCES
+from src.rag.lexical import FTS_TABLE, FTS_TOKENIZER
 from src.rag.pep import ADMITTED_LICENSES
 
 DOC = Path(__file__).resolve().parents[2] / "docs" / "sections" / "rag-pipeline.md"
@@ -27,6 +28,14 @@ EXPECTED = {
     "Vector store collection": p.COLLECTION_NAME,
     "Distance": p.DISTANCE_SPACE,
     "Top-k": str(p.TOP_K),
+    "Retrieval mode": p.RETRIEVAL_MODE,
+    "Fusion method": "weighted reciprocal rank fusion",
+    "Candidates per method (N)": str(p.FUSION_CANDIDATES),
+    "RRF constant (K)": str(p.RRF_K),
+    "Vector weight": str(p.VECTOR_WEIGHT),
+    "Lexical weight": str(p.LEXICAL_WEIGHT),
+    "Lexical index": f"SQLite FTS5 {FTS_TABLE}, bm25()",
+    "FTS5 tokenizer": FTS_TOKENIZER,
     "Minimum admitted documents": str(p.MIN_CORPUS_DOCUMENTS),
     "Minimum chunks": str(p.MIN_CORPUS_CHUNKS),
     "Minimum section hit rate at k": str(p.MIN_SECTION_HIT_RATE),
@@ -51,3 +60,11 @@ def test_document_states_the_citation_rule_and_example_id() -> None:
     assert NOT_IN_SOURCES in text
     assert "pep-0008#s04-c02" in text
     assert DOC.read_text(encoding="utf-8").isascii()
+
+
+def test_fusion_defaults_match_the_retriever() -> None:
+    from src.rag.retriever import FusionSettings
+
+    settings = FusionSettings()
+    assert (settings.candidates, settings.rrf_k) == (p.FUSION_CANDIDATES, p.RRF_K)
+    assert (settings.vector_weight, settings.lexical_weight) == (p.VECTOR_WEIGHT, p.LEXICAL_WEIGHT)

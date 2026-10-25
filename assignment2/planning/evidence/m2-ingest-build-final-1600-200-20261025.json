@@ -1,0 +1,52 @@
+{
+  "action": "build",
+  "built_at_utc": "2026-10-25T21:45:06.576938+00:00",
+  "captured_at_utc": "2026-10-25T21:42:18.582923+00:00",
+  "chroma_dir": "chroma_index",
+  "chunk_body_chars_max": 1600,
+  "chunk_count": 16591,
+  "chunk_ids_sha256": "829a6222179196b1ed4afe35247402f876b0e2b5ad157819f5d4f215b5fb5107",
+  "chunk_overlap": 200,
+  "chunk_plan_matches_tracked_manifest": true,
+  "chunk_size": 1600,
+  "chunk_texts_sha256": "508c51cf9f4885319d5b4a81d75d8d962cc31440d771821b95d0be27a4028554",
+  "collection": "peps",
+  "corpus_commit": "018ddd7eb73daef5b31ccc557cafdda97bf387ba",
+  "credentials_configured": {
+    "openai": true
+  },
+  "distance_space": "cosine",
+  "documents_admitted": 711,
+  "documents_excluded": 34,
+  "embedded_chars": 14913118,
+  "embedding_cost_usd": 0.0694,
+  "embedding_dimension": 1536,
+  "embedding_model": "text-embedding-3-small",
+  "embedding_requests": 65,
+  "embedding_tokens_billed": 3471132,
+  "env_file_present": true,
+  "estimate_method": "tiktoken cl100k_base",
+  "estimated_cost_usd": 0.0694,
+  "estimated_tokens": 3471132,
+  "files_sha256": "d747a797d09a5f8429b023673c31a8b075fe49276ecff13f2822da0d0f47ce54",
+  "files_verified": 745,
+  "index_manifest": "data/generated/index_manifest.json",
+  "metadata_db": "data/generated/peps.sqlite",
+  "metadata_db_rows": {
+    "chunks": 16591,
+    "corpus_info": 13,
+    "pep_authors": 1166,
+    "pep_python_versions": 549,
+    "pep_relations": 114,
+    "pep_topics": 206,
+    "peps": 745,
+    "sections": 14180
+  },
+  "passed": true,
+  "price_usd_per_million_tokens": 0.02,
+  "timings_seconds": {
+    "embedding": 166.97,
+    "store": 12.24,
+    "total": 180.35
+  }
+}

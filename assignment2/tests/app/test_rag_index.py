@@ -10,11 +10,9 @@ import json
 from pathlib import Path
 
 import pytest
-from test_rag_doubles import DIMENSIONS, KeywordEmbeddings, build_sample_index, sample_peps
+from test_rag_doubles import DIMENSIONS, KeywordEmbeddings, build_sample_db, build_sample_index
 
-from src.data.metadata_db import build_metadata_db
 from src.rag.chunking import ids_digest, texts_digest
-from src.rag.pep import parse_pep
 from src.rag.store import IndexUnavailable, build_index, collection_facts, open_collection
 from src.rag.verify_index import verify
 
@@ -49,10 +47,7 @@ def write_manifests(tmp_path: Path, chunks: list, digest: str | None = None) -> 
 
 
 def build_db(tmp_path: Path, chunks: list) -> Path:  # type: ignore[type-arg]
-    path = tmp_path / "peps.sqlite"
-    documents = [parse_pep(text) for text in sample_peps().values()]
-    build_metadata_db(path, documents, chunks, {"corpus_commit": "test-fixture"})
-    return path
+    return build_sample_db(tmp_path / "peps.sqlite", chunks)
 
 
 def test_stored_index_matches_chunks(tmp_path: Path) -> None:
@@ -75,6 +70,8 @@ def test_verifier_passes_and_detects_mismatches(tmp_path: Path) -> None:
     assert good["passed"], good["issues"]
     assert good["facts"]["metadata_db_peps"] == 4
     assert good["facts"]["metadata_db_peps_in_text_corpus"] == 3
+    assert good["facts"]["lexical_index_rows"] == len(chunks)
+    assert good["checks"]["lexical_index_built_for_this_vector_index"]
 
     wrong_model = verify(tmp_path / "chroma_index", db, built, "another-model", tracked)
     assert not wrong_model["passed"]

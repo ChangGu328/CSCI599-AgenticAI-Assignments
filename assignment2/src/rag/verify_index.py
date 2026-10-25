@@ -6,7 +6,9 @@ Checks: the collection opens; its chunk count and sorted-ID digest equal the
 tracked corpus manifest, the generated index manifest, and the collection
 metadata; IDs are unique; the stored vector size equals the recorded embedding
 dimension; the distance space is cosine; the configured query embedding model
-equals the index model (RAG-09); and the metadata database lists the same chunks.
+equals the index model (RAG-09); the metadata database lists the same chunks;
+and its FTS5 lexical index (hybrid retrieval, ADR 0015) holds exactly those
+chunks and was built for this vector index.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from typing import Any
 from src.config import ASSIGNMENT_ROOT, Settings
 from src.data.sql_tool import SqlToolError, run_query
 from src.rag.corpus import CorpusError, load_manifest
+from src.rag.lexical import FTS_TABLE, LexicalIndex
 from src.rag.parameters import (
     CORPUS_MANIFEST_PATH,
     DISTANCE_SPACE,
@@ -93,6 +96,22 @@ def verify(
     except SqlToolError as error:
         checks["metadata_db_chunks_match_index"] = False
         issues.append(f"Metadata database: {error}")
+    # Hybrid retrieval (ADR 0015): the lexical index must hold exactly these chunks.
+    lexical_status = LexicalIndex(db_path).status(str(meta.get("chunk_ids_sha256") or ""))
+    checks["lexical_index_built_for_this_vector_index"] = lexical_status == "ok"
+    facts["lexical_index_status"] = lexical_status
+    try:
+        fts_ids = [
+            row[0]
+            for row in run_query(db_path, f"SELECT chunk_id FROM {FTS_TABLE}", max_rows=10**6).rows
+        ]
+        checks["lexical_index_rows_match_index"] = _digest(fts_ids) == digest and len(
+            fts_ids
+        ) == len(ids)
+        facts["lexical_index_rows"] = len(fts_ids)
+    except SqlToolError as error:
+        checks["lexical_index_rows_match_index"] = False
+        issues.append(f"Lexical index: {error}")
     facts.update(
         {
             "chunk_count": stored["count"],

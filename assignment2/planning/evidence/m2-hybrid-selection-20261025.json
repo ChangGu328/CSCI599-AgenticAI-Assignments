@@ -1,0 +1,40 @@
+{
+  "best_hybrid_1200_150": {
+    "candidates": 20,
+    "document_hit_rate_at_k": 0.8235,
+    "lexical_weight": 1.0,
+    "section_hit_rate_at_k": 0.7353,
+    "section_mrr_at_k": 0.55
+  },
+  "best_hybrid_1600_200": {
+    "candidates": 20,
+    "document_hit_rate_at_k": 0.8235,
+    "lexical_weight": 1.0,
+    "section_hit_rate_at_k": 0.7059,
+    "section_mrr_at_k": 0.5201
+  },
+  "captured_at_utc": "2026-10-25T22:05:03.150528+00:00",
+  "check": "ADR 0015 step 6 selection applied to the development tuning grid",
+  "inputs": [
+    "planning/evidence/m2-hybrid-fusion-tuning-dev-20261025.json",
+    "planning/evidence/m2-dryrun-retrieval-compare-20261025.json"
+  ],
+  "observations_agent": [
+    "On the 34 unfiltered development questions at 1600/200, hybrid scores 0.7059 section and 0.8235 document hit@5 against vector-only 0.7647 and 0.8235; hybrid MRR is higher (0.5201 vs 0.4882). Hybrid fixes R14 and R23 and loses R04, R08, R13, R28.",
+    "On the five development dry-run questions (retrieval only), hybrid at 1600/200 hits all five reference sections; vector-only hits four (misses D04, PEP 517 mandatory hooks).",
+    "Over all 39 development questions at 1600/200 the two modes are within one section hit of each other (vector 30, hybrid 29). The development labels name a single PEP each, so these differences are within the measurement's known bias.",
+    "N=50 was worse than N=20 at both sizes."
+  ],
+  "reason": "Per the pre-registered rule: the best 1600/200 hybrid setting is N=20, w_l=1.0 (section and document ties broken by MRR); 1200/150 leads by one question (0.0294), below the two-question margin, so 1600/200 stays. These equal the ADR 0015 defaults.",
+  "required_margin_to_switch_size": 0.0588,
+  "section_margin_1200_over_1600": 0.0294,
+  "selected": {
+    "candidates": 20,
+    "chunk_overlap": 200,
+    "chunk_size": 1600,
+    "lexical_weight": 1.0,
+    "rrf_k": 60,
+    "vector_weight": 1.0
+  },
+  "vector_only_results_unchanged": "The 800/1200/1600 pure-vector tuning evidence from ADR 0012 is untouched."
+}

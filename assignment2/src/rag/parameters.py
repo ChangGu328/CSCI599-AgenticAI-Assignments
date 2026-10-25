@@ -21,8 +21,10 @@ CORPUS_ARCHIVE_URL = f"https://codeload.github.com/python/peps/tar.gz/{CORPUS_CO
 PEP_URL_TEMPLATE = "https://peps.python.org/pep-{number:04d}/"
 
 # Chunking (section-aware, then recursive character splitting inside a section).
-CHUNK_SIZE = 1200
-CHUNK_OVERLAP = 150
+# 1,600 / 200 was the best of the three measured candidates (ADR 0012) and was
+# adopted by the owner's option A decision (ADR 0014).
+CHUNK_SIZE = 1600
+CHUNK_OVERLAP = 200
 # Boilerplate sections that are read (the license gate uses Copyright) but never
 # embedded, because every PEP repeats them and they would crowd out real content.
 EXCLUDED_SECTION_TITLES = ("Copyright",)
@@ -31,8 +33,17 @@ EXCLUDED_SECTION_TITLES = ("Copyright",)
 TOP_K = 5
 COLLECTION_NAME = "peps"
 DISTANCE_SPACE = "cosine"
+# Hybrid retrieval (ADR 0015): weighted reciprocal rank fusion of the vector and
+# BM25 candidate lists. The vector search always runs; BM25 adds candidates and
+# re-ranks. Values are the ADR 0015 defaults until the dev tuning record says
+# otherwise.
+RETRIEVAL_MODE = "hybrid"
+FUSION_CANDIDATES = 20
+RRF_K = 60
+VECTOR_WEIGHT = 1.0
+LEXICAL_WEIGHT = 1.0
 
-# Embedding requests: inputs per request. 256 chunks of at most ~1,300
+# Embedding requests: inputs per request. 256 chunks of at most ~1,700
 # characters stay far below the per-request token limit.
 EMBEDDING_BATCH_SIZE = 256
 EMBEDDING_TIMEOUT_SECONDS = 60.0
@@ -54,7 +65,11 @@ MIN_SECTION_HIT_RATE = 0.80
 MIN_DOCUMENT_HIT_RATE = 0.90
 
 # Tracked and generated paths, relative to the assignment root.
-CORPUS_MANIFEST_PATH = Path("data/corpus/manifest.json")
+# The current tracked manifest. Manifests are immutable once written; a new chunk
+# plan gets a new versioned file (ADR 0014). manifest.json is the pin-time
+# version (same source files, 1,200 / 150 plan) and is kept unchanged.
+CORPUS_MANIFEST_PATH = Path("data/corpus/manifest-v2.json")
+SUPERSEDED_MANIFEST_PATHS = (Path("data/corpus/manifest.json"),)
 GENERATED_DIR = Path("data/generated")
 ARCHIVE_CACHE_DIR = GENERATED_DIR / "cache"
 METADATA_DB_PATH = GENERATED_DIR / "peps.sqlite"

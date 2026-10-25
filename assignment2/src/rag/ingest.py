@@ -2,6 +2,7 @@
 
     uv run --frozen python -m src.rag.ingest estimate
     uv run --frozen python -m src.rag.ingest build --report <fresh evidence path>
+    uv run --frozen python -m src.rag.ingest build-db   # metadata DB + lexical index only
 
 `estimate` makes no paid call: it verifies the pinned source, chunks it, and
 prints the token count and cost estimate. `build` also embeds every chunk with
@@ -51,7 +52,7 @@ from src.rag.parameters import (
     MIN_CORPUS_DOCUMENTS,
     resolve,
 )
-from src.rag.store import build_index
+from src.rag.store import IndexUnavailable, build_index, open_collection
 
 
 class IngestionError(RuntimeError):
@@ -116,6 +117,65 @@ def embed_all(embedder: OpenAIEmbedder, chunks: list[Chunk]) -> list[list[float]
     return vectors
 
 
+def corpus_info(
+    index_metadata: dict[str, Any], corpus: VerifiedCorpus, summary: dict[str, Any]
+) -> dict[str, str]:
+    """Rows for the metadata database's corpus_info table."""
+    info = {key: str(value) for key, value in index_metadata.items()}
+    info.update(
+        {
+            "documents_in_db": str(len(corpus.documents)),
+            "documents_in_text_corpus": str(summary["documents_admitted"]),
+            "license_policy": corpus.manifest["license"]["policy"],
+        }
+    )
+    return info
+
+
+def write_index_manifest(path: Path, manifest: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def build_db(args: argparse.Namespace) -> dict[str, Any]:
+    """Rebuild only the metadata database and its lexical index (no paid call).
+
+    The chunk plan must equal the one the existing vector index was built from,
+    so the lexical and vector indexes always describe the same chunks.
+    """
+    corpus, chunks, summary = plan(args.chunk_size, args.chunk_overlap, args.refresh)
+    settings = Settings(_env_file=args.env_file)  # type: ignore[call-arg]
+    chroma_dir = (
+        resolve(Path(args.chroma_dir)) if args.chroma_dir else settings.resolved_chroma_dir()
+    )
+    try:
+        metadata = dict(open_collection(chroma_dir).metadata or {})
+    except IndexUnavailable as error:
+        raise IngestionError(f"No vector index to match: {error}") from None
+    if metadata.get("chunk_ids_sha256") != summary["chunk_ids_sha256"]:
+        raise IngestionError(
+            "The chunk plan differs from the vector index; run `build` to rebuild both."
+        )
+    db_path = resolve(Path(args.db_path))
+    db_counts = build_metadata_db(
+        db_path, corpus.documents.values(), chunks, corpus_info(metadata, corpus, summary)
+    )
+    manifest_path = resolve(Path(args.index_manifest))
+    if manifest_path.is_file():
+        index_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        index_manifest["metadata_db_rows"] = db_counts
+        write_index_manifest(manifest_path, index_manifest)
+    return {
+        **summary,
+        "paid_calls": 0,
+        "vector_index_chunk_ids_sha256": metadata.get("chunk_ids_sha256"),
+        "metadata_db": display_path(db_path),
+        "metadata_db_rows": db_counts,
+    }
+
+
 def build(args: argparse.Namespace) -> dict[str, Any]:
     started = time.perf_counter()
     corpus, chunks, summary = plan(args.chunk_size, args.chunk_overlap, args.refresh)
@@ -154,14 +214,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
     store_started = time.perf_counter()
     build_index(chroma_dir, chunks, vectors, index_metadata)
     store_seconds = time.perf_counter() - store_started
-    info = {key: str(value) for key, value in index_metadata.items()}
-    info.update(
-        {
-            "documents_in_db": str(len(corpus.documents)),
-            "documents_in_text_corpus": str(summary["documents_admitted"]),
-            "license_policy": corpus.manifest["license"]["policy"],
-        }
-    )
+    info = corpus_info(index_metadata, corpus, summary)
     db_counts = build_metadata_db(db_path, corpus.documents.values(), chunks, info)
     index_manifest = {
         **summary,
@@ -175,12 +228,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
         "embedding_cost_usd": round(cost_usd(embedder.prompt_tokens), 4),
     }
     manifest_path = resolve(Path(args.index_manifest))
-    manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = manifest_path.with_suffix(".tmp")
-    temporary.write_text(
-        json.dumps(index_manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    temporary.replace(manifest_path)
+    write_index_manifest(manifest_path, index_manifest)
     return {
         **index_manifest,
         "index_manifest": display_path(manifest_path),
@@ -209,24 +257,27 @@ def main(argv: list[str] | None = None) -> int:
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )
     sub = parser.add_subparsers(dest="action", required=True)
-    for name in ("estimate", "build"):
+    for name in ("estimate", "build", "build-db"):
         command = sub.add_parser(name)
         command.add_argument("--chunk-size", type=int, default=CHUNK_SIZE)
         command.add_argument("--chunk-overlap", type=int, default=CHUNK_OVERLAP)
         command.add_argument("--refresh", action="store_true", help="Download a fresh archive.")
         command.add_argument("--report", help="Fresh evidence path to write.")
-    build_command = sub.choices["build"]
-    build_command.add_argument("--env-file", default=str(ASSIGNMENT_ROOT / ".env"))
-    build_command.add_argument("--chroma-dir", help="Default: CHROMA_PERSIST_DIR from settings.")
-    build_command.add_argument("--db-path", default=str(METADATA_DB_PATH))
-    build_command.add_argument("--index-manifest", default=str(INDEX_MANIFEST_PATH))
-    build_command.add_argument("--max-cost-usd", type=float, default=INGESTION_MAX_COST_USD)
+    for name in ("build", "build-db"):
+        command = sub.choices[name]
+        command.add_argument("--env-file", default=str(ASSIGNMENT_ROOT / ".env"))
+        command.add_argument("--chroma-dir", help="Default: CHROMA_PERSIST_DIR from settings.")
+        command.add_argument("--db-path", default=str(METADATA_DB_PATH))
+        command.add_argument("--index-manifest", default=str(INDEX_MANIFEST_PATH))
+    sub.choices["build"].add_argument("--max-cost-usd", type=float, default=INGESTION_MAX_COST_USD)
     args = parser.parse_args(argv)
     captured = datetime.now(UTC).isoformat()
     try:
         if args.action == "estimate":
             _, _, summary = plan(args.chunk_size, args.chunk_overlap, args.refresh)
             report = {"captured_at_utc": captured, "action": "estimate", "paid_calls": 0, **summary}
+        elif args.action == "build-db":
+            report = {"captured_at_utc": captured, "action": "build-db", **build_db(args)}
         else:
             report = {"captured_at_utc": captured, "action": "build", **build(args)}
         report["passed"] = True

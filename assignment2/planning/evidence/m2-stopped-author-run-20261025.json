@@ -1,0 +1,11 @@
+{
+  "captured_at_utc": "2026-10-25T21:51:48.942223+00:00",
+  "event": "An independent T-RAG-06 author subagent, started under ADR 0014, was stopped before it produced any output.",
+  "started_approx_utc": "2026-10-25T21:45Z",
+  "stopped_utc": "2026-10-25T21:51:09Z",
+  "reason": "The coordinator's hold and the owner's later decision (option A plus hybrid retrieval) arrived after the start; the owner requires the acceptance set to be written after the retriever is final.",
+  "output_file_written": false,
+  "folder_contents_at_stop": ["TASK.md", "corpus_manifest.json", "peps/", "_tools/"],
+  "handling": "The author folder was renamed to a quarantine name in the session scratchpad and was not opened. Nothing from it enters the repository or informs hybrid tuning. A new author starts in a fresh folder after the retriever freeze.",
+  "inputs_given_to_the_stopped_author": "A handout-level task description, a public subset of the corpus manifest (no chunking block), and the 711 admitted PEP files. It was given no code, no earlier questions, and no scores."
+}

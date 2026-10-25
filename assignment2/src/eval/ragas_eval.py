@@ -45,7 +45,7 @@ from pydantic import SecretStr
 from src.config import ASSIGNMENT_ROOT, Settings
 from src.rag.chain import build_rag_chain
 from src.rag.embeddings import OpenAIEmbedder, cost_usd
-from src.rag.parameters import TOP_K, resolve
+from src.rag.parameters import METADATA_DB_PATH, TOP_K, resolve
 from src.rag.retriever import open_retriever
 
 # RAGAS posts usage analytics to a third-party endpoint unless this is set. It
@@ -247,7 +247,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     chroma_dir = (
         resolve(Path(args.chroma_dir)) if args.chroma_dir else settings.resolved_chroma_dir()
     )
-    retriever = open_retriever(chroma_dir, embedder, k=args.k)
+    lexical_db = None if args.lexical_db == "none" else resolve(Path(args.lexical_db))
+    retriever = open_retriever(chroma_dir, embedder, k=args.k, lexical_db=lexical_db)
     chain = build_rag_chain(retriever, generator)
     judge = LangchainLLMWrapper(
         ChatOpenAI(
@@ -347,6 +348,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "questions_sha256": hashlib.sha256(questions_path.read_bytes()).hexdigest(),
         "set_type": data.get("set_type"),
         "k": args.k,
+        "retriever": {
+            "mode": retriever.mode,
+            "lexical_status": retriever.lexical_status,
+            "fusion": retriever.fusion.as_dict(),
+        },
         "index": {
             key: retriever.collection.metadata.get(key)
             for key in (
@@ -404,6 +410,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--questions", required=True)
     parser.add_argument("--env-file", default=str(ASSIGNMENT_ROOT / ".env"))
     parser.add_argument("--chroma-dir")
+    parser.add_argument(
+        "--lexical-db",
+        default=str(METADATA_DB_PATH),
+        help="Metadata database with the FTS5 index; 'none' for vector-only.",
+    )
     parser.add_argument("--generator", choices=["google", "openai"], default="google")
     parser.add_argument("--k", type=int, default=TOP_K)
     parser.add_argument("--limit", type=int, default=5)

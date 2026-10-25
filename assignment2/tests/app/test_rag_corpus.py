@@ -194,3 +194,15 @@ def test_tracked_manifest_has_checksums_and_meets_size_threshold(tracked: dict) 
     assert (chunking["chunk_size"], chunking["chunk_overlap"]) == (CHUNK_SIZE, CHUNK_OVERLAP)
     assert re.fullmatch(r"[0-9a-f]{64}", chunking["chunk_ids_sha256"])
     assert resolve(CORPUS_MANIFEST_PATH).read_text(encoding="utf-8").isascii()
+
+
+def test_superseded_manifest_pins_the_same_sources(tracked: dict) -> None:  # type: ignore[type-arg]
+    from src.rag.parameters import SUPERSEDED_MANIFEST_PATHS
+
+    assert tracked["supersedes"] == [p.as_posix() for p in SUPERSEDED_MANIFEST_PATHS]
+    for path in SUPERSEDED_MANIFEST_PATHS:
+        old = load_manifest(path)
+        assert old["commit"] == tracked["commit"]
+        assert old["files"] == tracked["files"]
+        assert old["license"] == tracked["license"]
+        assert old["chunking"]["chunk_ids_sha256"] != tracked["chunking"]["chunk_ids_sha256"]

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0014-snapshot-20261025.md",
+      "sha256": "e08a80bf868fe1e967f94412b9421e8c1296694da439e87a1ca03c52553621ab"
+    }
+  ],
+  "git_commit": "5e07b623fc3bdc2ac4295c77c6354a9e242081e3",
+  "id": "01792964450088487000-efb0420a9364",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0014: final chunking 1600/200 with manifest-v2; ADR 0012 thresholds kept; multi-PEP scoring rule pre-registered; independent authoring, label validation, freeze, single acceptance run, stop on failure.",
+  "timestamp_utc": "2026-10-25T21:40:50.088507+00:00"
+}

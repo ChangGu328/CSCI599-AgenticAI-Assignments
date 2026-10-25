@@ -38,7 +38,7 @@ something that must not happen.
 | RAG-05 | "RAGAS metrics reported over a fixed test question set with concrete numbers"; Section 2.4 | Faithfulness, answer relevance, context precision, and context recall over a frozen question set, in `docs/evaluation.md`. | T-EVAL-01 | M9 |
 | RAG-06 | trap: "augmentation prompt doesn't preserve citations" | The template numbers sources and requires citations. Tests reject an answer that drops them. | T-RAG-04, T-RAG-05 | M2 |
 | RAG-07 | trap: "Corpus is a five-file toy without genuine retrieval structure"; Section 2.4 | A real corpus (course readings, papers, technical docs, or public org docs) with enough documents and sections that retrieval matters. | T-RAG-01 | M2 |
-| RAG-08 | no-credit: "Keyword search dressed as RAG (no embeddings, no vector similarity)" | Retrieval embeds the query and ranks by vector similarity. | T-RAG-06 | M2 |
+| RAG-08 | no-credit: "Keyword search dressed as RAG (no embeddings, no vector similarity)" | Retrieval embeds the query and ranks by vector similarity on every query. Hybrid BM25 fusion (ADR 0015) may add candidates and re-rank, but never replaces the vector path, and each result reports its cosine similarity. | T-RAG-06 | M2 |
 | RAG-09 | Section 3.3 embedding model | The embedding model is recorded in the index manifest. Query embeddings use the same model. | T-RAG-02 | M2 |
 
 ## 3. LLM routing logic (15%, Sections 2.3, 3.2, 7.2)

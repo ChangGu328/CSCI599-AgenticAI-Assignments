@@ -76,6 +76,8 @@ def test_select_queries_work_with_joins_aggregates_and_ctes(db: Path) -> None:
         "PRAGMA table_info(peps)",
         "PRAGMA writable_schema = ON",
         "PRAGMA query_only = OFF",
+        "PRAGMA data_version = 5",
+        "PRAGMA main.journal_mode",
         "SELECT * FROM pragma_table_info('peps')",
         "BEGIN",
         "COMMIT",
@@ -150,3 +152,25 @@ def test_schema_description_and_async_wrapper(db: Path) -> None:
     assert "chunk_id" in schema
     result = asyncio.run(arun_query(db, "SELECT COUNT(*) FROM chunks"))
     assert result.rows[0][0] > 0
+
+
+def test_only_the_read_form_of_data_version_pragma_is_allowed(db: Path) -> None:
+    before = digest(db)
+    assert run_query(db, "PRAGMA data_version").rows[0][0] >= 1
+    assert digest(db) == before
+
+
+def test_full_text_index_is_queryable_read_only(db: Path) -> None:
+    hits = run_query(
+        db, "SELECT chunk_id FROM chunk_fts WHERE chunk_fts MATCH 'coroutine' ORDER BY rank"
+    )
+    assert hits.rows and all(row[0].startswith("pep-0002#") for row in hits.rows)
+    before = digest(db)
+    for statement in (
+        "INSERT INTO chunk_fts(chunk_fts) VALUES ('optimize')",
+        "DELETE FROM chunk_fts",
+        "UPDATE chunk_fts SET body = 'x'",
+    ):
+        with pytest.raises(SqlToolError, match=READ_ONLY_MESSAGE):
+            run_query(db, statement)
+    assert digest(db) == before

@@ -75,3 +75,21 @@ def test_invalid_queries_are_rejected(retriever: Retriever) -> None:
 def test_pep_numbers_are_detected_in_text() -> None:
     assert pep_numbers_in("Compare PEP 8, pep-0257 and PEP8 with pep_484.") == (8, 257, 484)
     assert pep_numbers_in("no numbers here, peppers 12") == ()
+
+
+def test_label_validation_reads_metadata_only(tmp_path: Path) -> None:
+    from src.rag.retrieval_check import validate_labels
+
+    build_sample_index(tmp_path / "chroma_index")
+    collection = open_collection(tmp_path / "chroma_index")
+    good = [
+        {"id": "Q1", "targets": [{"pep": 1, "section": "indentation"}, {"pep": 2, "section": ""}]}
+    ]
+    assert validate_labels(collection, good) == []
+    bad = [
+        {"id": "Q2", "targets": [{"pep": 1, "section": "No Such Heading"}]},
+        {"id": "Q3", "targets": [{"pep": 4, "section": ""}]},  # license-excluded PEP
+        {"id": "Q4", "targets": [{"pep": 1, "section": ""}], "pep_filter": [99]},
+    ]
+    problems = validate_labels(collection, bad)
+    assert [problem.split(":")[0] for problem in problems] == ["Q2", "Q3", "Q4"]

@@ -14,14 +14,22 @@ with the code, so the two cannot drift apart silently.
 | Pinned commit | `018ddd7eb73daef5b31ccc557cafdda97bf387ba` |
 | Files read | `peps/pep-NNNN.rst` |
 | Admitted license classes | `cc0, public-domain, public-domain-or-cc0` |
-| Chunk size (characters, body only) | `1200` |
-| Chunk overlap (characters) | `150` |
+| Chunk size (characters, body only) | `1600` |
+| Chunk overlap (characters) | `200` |
 | Sections not embedded | `Copyright` |
 | Chunk ID format | `pep-NNNN#sSS-cCC` |
 | Embedding model | `text-embedding-3-small` |
 | Vector store collection | `peps` |
 | Distance | `cosine` |
 | Top-k | `5` |
+| Retrieval mode | `hybrid` |
+| Fusion method | `weighted reciprocal rank fusion` |
+| Candidates per method (N) | `20` |
+| RRF constant (K) | `60` |
+| Vector weight | `1.0` |
+| Lexical weight | `1.0` |
+| Lexical index | `SQLite FTS5 chunk_fts, bm25()` |
+| FTS5 tokenizer | `porter unicode61 remove_diacritics 2` |
 | Minimum admitted documents | `300` |
 | Minimum chunks | `5000` |
 | Minimum section hit rate at k | `0.8` |
@@ -34,15 +42,18 @@ with the code, so the two cannot drift apart silently.
 ```text
 fetch + verify (corpus.py) -> parse + license gate (pep.py) -> chunk (chunking.py)
   -> embed (embeddings.py) -> store (store.py, embedded Chroma)
-  -> retrieve top-k (retriever.py) -> augment + generate (chain.py, LCEL)
+  -> retrieve top-k: vector search, required (retriever.py)
+       + BM25 over SQLite FTS5 (lexical.py), fused by RRF
+  -> augment + generate (chain.py, LCEL)
   -> citation post-check (citations.py)
-the same parse -> metadata SQLite (src/data/metadata_db.py) -> read-only SQL tool
+the same parse -> metadata SQLite + FTS5 chunk index (src/data/metadata_db.py)
+  -> read-only SQL tool, and the lexical half of hybrid retrieval
 ```
 
 1. **Ingestion.** `python -m src.rag.ingest build` downloads the GitHub archive
    of `python/peps` at the pinned commit. It reads only the top-level
    `peps/pep-NNNN.rst` files, in memory, and checks every file against the
-   SHA-256 digest in the tracked manifest `data/corpus/manifest.json`. If any
+   SHA-256 digest in the tracked manifest `data/corpus/manifest-v2.json`. If any
    file differs, ingestion stops. RFC 822 header fields (PEP, Title, Author,
    Status, Type, Created, Topic, Python-Version, Requires, Replaces,
    Superseded-By, and others) become metadata. Author e-mail addresses are
@@ -79,14 +90,33 @@ the same parse -> metadata SQLite (src/data/metadata_db.py) -> read-only SQL too
      commit, chunk parameters, and the chunk-ID digest.
    - The index directory (`CHROMA_PERSIST_DIR`, default `chroma_index/`) is
      generated, ignored by Git, and swapped in only after a complete build.
-6. **Retrieval.**
-   - The query is embedded with the index's own model. The retriever refuses
-     to run if the configured model differs (RAG-09).
-   - Chroma returns the top-k chunks by cosine distance. An optional metadata
-     filter restricts results to named PEP numbers. `pep_numbers_in()` finds
-     names such as "PEP 8" in text for callers that want the filter.
-   - Results are plain data: rank, chunk ID, PEP number, title, section path,
-     URL, text, distance, and embed/search timings in milliseconds.
+6. **Retrieval (hybrid; ADR 0015).**
+   - **Vector path (required).** Every query is embedded with the index's own
+     model. The retriever refuses to run if the configured model differs
+     (RAG-09). Chroma returns the top N chunks by cosine distance. If this
+     path fails, retrieval fails. Keyword results never stand alone, so this
+     is never keyword search dressed as RAG (RAG-08).
+   - **Lexical path.** The same query, reduced to quoted literal terms with
+     stopwords removed, is matched against the FTS5 table `chunk_fts` and
+     ranked by `bm25()`. The table holds exactly the indexed chunks.
+   - **Fusion.** Weighted reciprocal rank fusion,
+     `score = w_v / (K + vector_rank) + w_l / (K + lexical_rank)`, over both
+     top-N lists. Ties are broken by vector rank, then chunk ID. The top k are
+     returned.
+   - **What each result carries:** its cosine similarity to the query
+     (computed from the stored embedding when only BM25 found it), plus its
+     vector rank, lexical rank, and fused score. The trace can show why it was
+     chosen.
+   - **Fallback.** If the lexical index is missing, was built for a
+     different vector index, or fails, results are vector-only, and
+     `notice` and `lexical_status` say so. Startup never depends on it.
+   - **PEP filter.** An optional metadata filter restricts both paths to
+     named PEP numbers. `pep_numbers_in()` finds names such as "PEP 8" in
+     text for callers that want the filter.
+   - **Result shape.** Results are plain data: rank, chunk ID, PEP number,
+     title, section path, URL, text, distance, the ranks above, mode, and
+     timings in milliseconds (embed, vector search, lexical search, fusion,
+     total).
 7. **Augmentation (LCEL).** `build_rag_chain(retriever, model)` composes
    `RunnablePassthrough.assign(retrieval=...) | augment | prompt | model |
    StrOutputParser | post-check`. Sources are rendered as
@@ -113,6 +143,40 @@ the same parse -> metadata SQLite (src/data/metadata_db.py) -> read-only SQL too
    - `CitationStreamFilter` applies the same rules to a token stream. It holds
      back a partial marker such as `[S1, S` until it completes.
 
+## Why 1,600 / 200
+
+Three section-aware candidates were measured on a development question set
+before any value was fixed (ADR 0012): 800/100, 1,200/150 (the plan's starting
+point), and 1,600/200. Larger chunks retrieved better on both measures. At
+k = 5, the section hit rates were 0.65, 0.71, and 0.76, and the document hit
+rates were 0.76, 0.79, and 0.82. The owner adopted 1,600/200 (ADR 0014).
+Acceptance against the unchanged thresholds (section at least 0.80, document
+at least 0.90) uses a new, independently written question set that accepts
+every PEP able to answer a question. ADR 0014 records that protocol and
+`planning/evidence/` holds the results.
+
+## Why hybrid, with N = 20 and equal weights
+
+Dense retrieval missed exact-term questions in development: "walrus operator"
+at 1,200/150, and PEP 517's "mandatory hooks" at 1,600/200. The owner
+therefore added BM25 keyword ranking before acceptance (ADR 0015). The fusion
+grid was fixed in advance: N in {20, 50}, lexical weight in {0.5, 1.0},
+K = 60, and both chunk sizes.
+
+The pre-registered rule picked 1,600/200 with N = 20 and equal weights, which
+are the defaults. At 1,600/200 on the 34 development questions:
+
+| Mode | Section hit@5 | Document hit@5 | MRR |
+| --- | ---: | ---: | ---: |
+| Vector-only | 0.76 | 0.82 | 0.49 |
+| Hybrid | 0.71 | 0.82 | 0.52 |
+
+On the five dry-run questions, hybrid hit all five reference sections and
+vector-only hit four. N = 50 was worse at both sizes. The development labels
+name one PEP per question, so differences of one or two questions are within
+that set's known bias. `planning/evidence/m2-hybrid-selection-20261025.json`
+has the full grid.
+
 ## Metadata database and SQL tool
 
 The same ingestion run writes `data/generated/peps.sqlite` (generated, ignored
@@ -125,7 +189,11 @@ by Git). It contains these tables:
 - `pep_topics`, `pep_python_versions`, and `pep_relations` (`requires`,
   `replaces`, `superseded_by`).
 - `sections` and `chunks`, so SQL results and citations share chunk IDs.
-- `corpus_info`.
+- `chunk_fts`: the FTS5 full-text index of the same chunks (title, section
+  path, body). The Data Agent may query it with `MATCH`, and hybrid
+  retrieval reads it for BM25 ranking.
+- `corpus_info`: build facts, including the chunk-ID digest that ties
+  `chunk_fts` to the vector index.
 
 The Data Agent's tool (`src/data/sql_tool.py`) runs one statement at a time.
 Its protections:
@@ -134,7 +202,8 @@ Its protections:
 - A sqlite3 authorizer allows only SELECT, column reads, functions, and
   recursive CTEs. Writes, DDL, ATTACH, PRAGMA (including `pragma_*()` table
   functions), transactions, VACUUM, ANALYZE, and `load_extension` are denied
-  when the statement is prepared.
+  when the statement is prepared. The one allowed pragma is the read form of
+  `data_version`, a read-only counter that FTS5 queries internally.
 - A progress handler stops a query at the time limit.
 - SQLite limits cap statement length and the size of any single value.
 - At most the row cap is returned; a notice says when more rows matched.
@@ -152,5 +221,6 @@ uv run --frozen python -m src.rag.corpus pin              # write the tracked ma
 uv run --frozen python -m src.rag.corpus verify --refresh # re-fetch and compare (T-RAG-07, free)
 uv run --frozen python -m src.rag.ingest estimate         # token and cost estimate (free)
 uv run --frozen python -m src.rag.ingest build            # embeddings (paid, refuses above USD 1)
+uv run --frozen python -m src.rag.ingest build-db         # metadata DB + FTS5 index only (free)
 uv run --frozen python -m src.rag.verify_index            # index vs manifests (T-RAG-02, free)
 ```
