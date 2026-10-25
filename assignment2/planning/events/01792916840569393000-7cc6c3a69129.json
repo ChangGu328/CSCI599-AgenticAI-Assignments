@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M0",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-plan-baseline-20261025.json",
+      "sha256": "ab2b6930c70ac3870b3610903c3bac874d97d3dd3ad24fe0a5400ad4987c79e1"
+    }
+  ],
+  "git_commit": "56a5e3661437f71b1118c6ccfc9d25644b3fa3b5",
+  "id": "01792916840569393000-7cc6c3a69129",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M0 started on branch a2/m0-planning: planning package, AGENTS.md, workflow utility, and traceability test drafted; owner review pending.",
+  "timestamp_utc": "2026-10-25T08:27:20.569408+00:00"
+}

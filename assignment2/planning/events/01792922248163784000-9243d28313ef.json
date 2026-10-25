@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0003-snapshot-20261025.md",
+      "sha256": "9fc9cd7ecb0d3e3eeb8a5d0566d015283e5495d5f5c40c1d79908b7734c541a8"
+    },
+    {
+      "path": "planning/prompts/2026-10-25T095507Z-owner-decisions-and-deadline.md",
+      "sha256": "a161addbc1271eac3893ce4b32b1ce88405335dccdafc08523c084680dcc0d68"
+    }
+  ],
+  "git_commit": "1f70cc3b89480a0ed1e5deaa71de083774ad19f6",
+  "id": "01792922248163784000-9243d28313ef",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0003 accepted: PEP corpus, three provider tiers (Gemini fast, OpenAI reasoning, Anthropic long context), Firestore multi-turn memory, deadline schedule; D4-D6, D8, D10, D11 accepted by non-objection with cloud items reconfirmed later; root CI (D7), D12 walking-skeleton deploy, D13 process compression, and D14 grace days remain open.",
+  "timestamp_utc": "2026-10-25T09:57:28.163797+00:00"
+}

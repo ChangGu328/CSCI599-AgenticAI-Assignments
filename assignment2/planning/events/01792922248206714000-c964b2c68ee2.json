@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0003-snapshot-20261025.md",
+      "sha256": "9fc9cd7ecb0d3e3eeb8a5d0566d015283e5495d5f5c40c1d79908b7734c541a8"
+    }
+  ],
+  "git_commit": "1f70cc3b89480a0ed1e5deaa71de083774ad19f6",
+  "id": "01792922248206714000-c964b2c68ee2",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Updated the implementation plan (decision status table, provider tiers, Section 7 deadline schedule, schedule risk) and AGENTS.md (deadline, ADR 0003 decisions, three providers, Firestore). Root README and root AGENTS.md were edited for Assignment 2 pointers; those root files are committed on a separate branch per ADR 0001.",
+  "timestamp_utc": "2026-10-25T09:57:28.206727+00:00"
+}

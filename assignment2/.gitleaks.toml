@@ -1,0 +1,7 @@
+# Assignment-local Gitleaks configuration (Gitleaks 8.30.1).
+# Keep every default rule. Add an allowlist entry only for an exact, reviewed
+# public value (field, digest, and path together), with a scanner-review report
+# under planning/evidence/. Never allowlist whole directories.
+title = "Assignment 2 secret scan"
+[extend]
+useDefault = true

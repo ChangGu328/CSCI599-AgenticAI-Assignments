@@ -1,0 +1,22 @@
+{
+  "details": {
+    "capture_policy": "Arguments, environment, stdout, and stderr are not persisted.",
+    "duration_seconds": 0.042,
+    "executable": "python3",
+    "exit_code": 0,
+    "git_dirty": true,
+    "label": "all-tests",
+    "run_id": "924e38777438483c9ad4a96c65d20fc6",
+    "source_sha256": {
+      "scripts/workflow.py": "fc31980c45538ea76f527833f4d5fc35489efdc97d88782467f2123b268c6a67",
+      "tests/test_traceability.py": "04f15787b3e0eea5183d09b14da5d1223b7535b89d9062be82152642301037b1"
+    }
+  },
+  "evidence": [],
+  "git_commit": "1f70cc3b89480a0ed1e5deaa71de083774ad19f6",
+  "id": "01792922248320567000-b0bdb4adb477",
+  "kind": "command_finished",
+  "schema_version": 1,
+  "summary": "Finished command: all-tests; exit code 0.",
+  "timestamp_utc": "2026-10-25T09:57:28.320592+00:00"
+}

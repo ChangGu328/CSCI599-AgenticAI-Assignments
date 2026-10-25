@@ -1,0 +1,20 @@
+{
+  "details": {
+    "capture_policy": "Arguments, environment, stdout, and stderr are not persisted.",
+    "executable": "python3",
+    "git_dirty": true,
+    "label": "traceability-tests",
+    "run_id": "4e0af90c892b4d56a307c4c307263286",
+    "source_sha256": {
+      "scripts/workflow.py": "fc31980c45538ea76f527833f4d5fc35489efdc97d88782467f2123b268c6a67",
+      "tests/test_traceability.py": "04f15787b3e0eea5183d09b14da5d1223b7535b89d9062be82152642301037b1"
+    }
+  },
+  "evidence": [],
+  "git_commit": "56a5e3661437f71b1118c6ccfc9d25644b3fa3b5",
+  "id": "01792916840631132000-43adc086042e",
+  "kind": "command_started",
+  "schema_version": 1,
+  "summary": "Started command: traceability-tests.",
+  "timestamp_utc": "2026-10-25T08:27:20.631154+00:00"
+}

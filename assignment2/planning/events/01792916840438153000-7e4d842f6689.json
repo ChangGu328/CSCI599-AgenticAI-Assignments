@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-25T081624Z-start-a2-planning.md",
+      "sha256": "9fd87e96d050e6b63704b0a727c8bd06e0be5ab2dbbfb18ff334e652bd9edc56"
+    },
+    {
+      "path": "planning/evidence/a2-source-inputs-20261025.json",
+      "sha256": "1aa2959dc412d56bf6eca644d3d6a91c6092cca0a26fa50ba85bfbc820073d2a"
+    }
+  ],
+  "git_commit": "56a5e3661437f71b1118c6ccfc9d25644b3fa3b5",
+  "id": "01792916840438153000-7e4d842f6689",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner asked to start Assignment 2: a detailed rubric-mapped implementation plan, milestones with a check for every scoring point, an AGENTS.md, an Assignment 1 style workflow, self-contained code under assignment2, and commits limited to assignment2. Recorded as a labeled English translation.",
+  "timestamp_utc": "2026-10-25T08:27:20.438166+00:00"
+}

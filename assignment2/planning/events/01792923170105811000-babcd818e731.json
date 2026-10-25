@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0005-snapshot-20261025.md",
+      "sha256": "e5de41314e4c6d24f340ed0f6616f99361173a6ea77251f5401f54fc607c9112"
+    }
+  ],
+  "git_commit": "1f70cc3b89480a0ed1e5deaa71de083774ad19f6",
+  "id": "01792923170105811000-babcd818e731",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Closed M0 gaps: ported the Assignment 1 workflow and ignore-policy tests (34 tests), added an assignment-local Gitleaks configuration with default rules, fixed the generated-data ignore rule to match at every depth after the ported test found it anchored, and stated the no-CI merge rule in AGENTS.md.",
+  "timestamp_utc": "2026-10-25T10:12:50.105825+00:00"
+}

@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0005-snapshot-20261025.md",
+      "sha256": "e5de41314e4c6d24f340ed0f6616f99361173a6ea77251f5401f54fc607c9112"
+    },
+    {
+      "path": "planning/prompts/2026-10-25T101032Z-m0-close-and-merge-without-ci.md",
+      "sha256": "bfb0214f9085ba588278bb45e422f12470a2a8c39ed40a55c2458bf8fa917871"
+    }
+  ],
+  "git_commit": "1f70cc3b89480a0ed1e5deaa71de083774ad19f6",
+  "id": "01792923170060181000-f6b0a572b80c",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0005 accepted: no root CI for Assignment 2; PRs merge after local exact-head checks (tests, workflow check, standalone export, Gitleaks staged, Assignment 2 history, and full history) posted as a PR comment; root PRs touching Assignment 1 workflow paths still wait for that workflow.",
+  "timestamp_utc": "2026-10-25T10:12:50.060191+00:00"
+}

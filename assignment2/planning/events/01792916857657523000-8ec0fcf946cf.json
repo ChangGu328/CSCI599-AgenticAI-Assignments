@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-plan-baseline-20261025.json",
+      "sha256": "ab2b6930c70ac3870b3610903c3bac874d97d3dd3ad24fe0a5400ad4987c79e1"
+    }
+  ],
+  "git_commit": "56a5e3661437f71b1118c6ccfc9d25644b3fa3b5",
+  "id": "01792916857657523000-8ec0fcf946cf",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Standalone check: assignment2 copied alone into an empty scratch directory without Git metadata; workflow check passed and the traceability tests passed 5/5 there. Gitleaks is not installed locally, so the T-SEC-01 scan has not run.",
+  "timestamp_utc": "2026-10-25T08:27:37.657539+00:00"
+}
