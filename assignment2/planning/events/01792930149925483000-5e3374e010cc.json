@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-25T120845Z-approve-m2-out-of-ownership-paths.md",
+      "sha256": "8d558238a08b0f96f5210ded0ac1bcf69ef46fc0e1ffb7459890a72e266fa55f"
+    }
+  ],
+  "git_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "id": "01792930149925483000-5e3374e010cc",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved the three M2 out-of-ownership paths (workflow.py generated-dir skip with a test, src/eval/ragas_eval.py, evaluation/m2 dev sets) on condition the sets are labeled development-only and never reused by M9 or held-out suites; relayed in English translation.",
+  "timestamp_utc": "2026-10-25T12:09:09.925492+00:00"
+}

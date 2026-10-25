@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-25T112825Z-start-m2-and-m3-in-parallel.md",
+      "sha256": "ef75aeaa115b0300e790f8e5880a2f4539df09685048c6eea915199d66f9f403"
+    }
+  ],
+  "git_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "id": "01792927866317353000-39e6e0b0c020",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instructed starting M2 (RAG pipeline) and M3 (LLM router) on fresh branches in parallel with separate file ownership; relayed verbatim by the coordinating session with a delegated M2 brief.",
+  "timestamp_utc": "2026-10-25T11:31:06.317369+00:00"
+}

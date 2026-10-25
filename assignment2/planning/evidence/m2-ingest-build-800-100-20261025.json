@@ -1,0 +1,52 @@
+{
+  "action": "build",
+  "built_at_utc": "2026-10-25T12:01:47.421769+00:00",
+  "captured_at_utc": "2026-10-25T11:58:47.053129+00:00",
+  "chroma_dir": ".artifacts/m2-tuning/c800/chroma_index",
+  "chunk_body_chars_max": 800,
+  "chunk_count": 26133,
+  "chunk_ids_sha256": "cd0d85bd5a534609ca5dd9e5b087324e0d38bd62a0d7f0bbe3b2b5ff9c270138",
+  "chunk_overlap": 100,
+  "chunk_plan_matches_tracked_manifest": false,
+  "chunk_size": 800,
+  "chunk_texts_sha256": "1b688132965ea623b12a6e4b00551bf7226ff9a2e75c3dfd03134e1ee4723d6b",
+  "collection": "peps",
+  "corpus_commit": "018ddd7eb73daef5b31ccc557cafdda97bf387ba",
+  "credentials_configured": {
+    "openai": true
+  },
+  "distance_space": "cosine",
+  "documents_admitted": 711,
+  "documents_excluded": 34,
+  "embedded_chars": 15809331,
+  "embedding_cost_usd": 0.0737,
+  "embedding_dimension": 1536,
+  "embedding_model": "text-embedding-3-small",
+  "embedding_requests": 103,
+  "embedding_tokens_billed": 3686843,
+  "env_file_present": true,
+  "estimate_method": "tiktoken cl100k_base",
+  "estimated_cost_usd": 0.0737,
+  "estimated_tokens": 3686843,
+  "files_sha256": "d747a797d09a5f8429b023673c31a8b075fe49276ecff13f2822da0d0f47ce54",
+  "files_verified": 745,
+  "index_manifest": ".artifacts/m2-tuning/c800/index_manifest.json",
+  "metadata_db": ".artifacts/m2-tuning/c800/peps.sqlite",
+  "metadata_db_rows": {
+    "chunks": 26133,
+    "corpus_info": 13,
+    "pep_authors": 1166,
+    "pep_python_versions": 549,
+    "pep_relations": 114,
+    "pep_topics": 206,
+    "peps": 745,
+    "sections": 14180
+  },
+  "passed": true,
+  "price_usd_per_million_tokens": 0.02,
+  "timings_seconds": {
+    "embedding": 179.32,
+    "store": 14.7,
+    "total": 195.16
+  }
+}

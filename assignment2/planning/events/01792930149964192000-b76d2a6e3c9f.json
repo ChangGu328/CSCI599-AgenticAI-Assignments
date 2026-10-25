@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0013-snapshot-20261025.md",
+      "sha256": "e08242f4f2982b0e050d9916c848ad6b25de222e4ca517f68f59e160fda996d7"
+    }
+  ],
+  "git_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "id": "01792930149964192000-b76d2a6e3c9f",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0013: M2 ownership extended to scripts/workflow.py and tests/test_workflow.py (exact-path generated-dir skip), src/eval/ragas_eval.py, and evaluation/m2 development sets.",
+  "timestamp_utc": "2026-10-25T12:09:09.964204+00:00"
+}

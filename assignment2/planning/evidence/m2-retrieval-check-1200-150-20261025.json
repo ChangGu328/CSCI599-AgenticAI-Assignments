@@ -1,0 +1,1166 @@
+{
+  "captured_at_utc": "2026-10-25T11:57:49.010555+00:00",
+  "check": "T-RAG-06 vector similarity retrieval (live query embeddings)",
+  "document_hit_rate_at_k": 0.7941,
+  "embedding_cost_usd": 1.2e-05,
+  "embedding_tokens_billed": 604,
+  "env_file_present": true,
+  "filter_respected": true,
+  "filtered_questions": 4,
+  "filtered_section_hit_rate_at_k": 1.0,
+  "index": {
+    "chunk_count": 19460,
+    "chunk_ids_sha256": "5b6bda34869ce87c332474665d7076004bf8c4f0a047660223f944b0299a9726",
+    "chunk_overlap": 150,
+    "chunk_size": 1200,
+    "corpus_commit": "018ddd7eb73daef5b31ccc557cafdda97bf387ba",
+    "embedding_dimension": 1536,
+    "embedding_model": "text-embedding-3-small"
+  },
+  "k": 5,
+  "label": "tuning candidate 1200/150 (default paths)",
+  "latency_ms": {
+    "max_total": 1281.37,
+    "median_total": 193.43
+  },
+  "passed": false,
+  "questions": 38,
+  "questions_file": "retrieval_questions.json",
+  "questions_sha256": "be3f9f59c10b77d97181b6ae0c07bffcc14fd01e6129f1999c1796fa7df1dd92",
+  "results": [
+    {
+      "document_hit": true,
+      "first_document_rank": 2,
+      "first_section_rank": 3,
+      "id": "R01",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 1228.07,
+        "search": 53.24,
+        "total": 1281.37
+      },
+      "retrieved": [
+        "pep-0423#s24-c01",
+        "pep-0008#s05-c01",
+        "pep-0008#s04-c01",
+        "pep-0007#s04-c01",
+        "pep-0423#s20-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 8,
+          "section": "Indentation"
+        }
+      ],
+      "top_similarity": 0.5348
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "R02",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 250.27,
+        "search": 2.53,
+        "total": 252.82
+      },
+      "retrieved": [
+        "pep-0008#s07-c01",
+        "pep-0008#s07-c02",
+        "pep-0008#s04-c04",
+        "pep-3125#s09-c01",
+        "pep-0007#s04-c03"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 8,
+          "section": "Binary Operator"
+        }
+      ],
+      "top_similarity": 0.5884
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "R03",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 136.71,
+        "search": 2.57,
+        "total": 139.3
+      },
+      "retrieved": [
+        "pep-0008#s06-c01",
+        "pep-0611#s04-c01",
+        "pep-0611#s05-c02",
+        "pep-0611#s05-c01",
+        "pep-0611#s12-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 8,
+          "section": "Maximum Line Length"
+        }
+      ],
+      "top_similarity": 0.5313
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 5,
+      "first_section_rank": 5,
+      "id": "R04",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 174.09,
+        "search": 6.17,
+        "total": 180.29
+      },
+      "retrieved": [
+        "pep-0395#s23-c01",
+        "pep-3130#s06-c01",
+        "pep-0635#s16-c02",
+        "pep-0635#s16-c03",
+        "pep-0008#s35-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 8,
+          "section": "Constants"
+        }
+      ],
+      "top_similarity": 0.4702
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 2,
+      "id": "R05",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 225.41,
+        "search": 4.75,
+        "total": 230.23
+      },
+      "retrieved": [
+        "pep-0257#s06-c01",
+        "pep-0257#s05-c01",
+        "pep-0257#s07-c03",
+        "pep-0257#s06-c02",
+        "pep-0007#s06-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 257,
+          "section": "One-line Docstrings"
+        }
+      ],
+      "top_similarity": 0.5265
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 2,
+      "id": "R06",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 154.99,
+        "search": 7.59,
+        "total": 162.65
+      },
+      "retrieved": [
+        "pep-0020#s01-c01",
+        "pep-0020#s02-c01",
+        "pep-0642#s03-c04",
+        "pep-0661#s18-c01",
+        "pep-0642#s22-c02"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 20,
+          "section": "The Zen of Python"
+        }
+      ],
+      "top_similarity": 0.536
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "R07",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 183.35,
+        "search": 4.69,
+        "total": 188.11
+      },
+      "retrieved": [
+        "pep-0572#s02-c01",
+        "pep-0572#s19-c01",
+        "pep-0577#s11-c02",
+        "pep-0572#s04-c01",
+        "pep-0572#s01-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 572,
+          "section": ""
+        }
+      ],
+      "top_similarity": 0.5414
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 4,
+      "first_section_rank": null,
+      "id": "R08",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 191.26,
+        "search": 5.01,
+        "total": 196.34
+      },
+      "retrieved": [
+        "pep-0622#s15-c02",
+        "pep-0635#s15-c02",
+        "pep-0622#s16-c01",
+        "pep-0634#s12-c01",
+        "pep-0653#s13-c01"
+      ],
+      "section_hit": false,
+      "targets": [
+        {
+          "pep": 634,
+          "section": "Wildcard Pattern"
+        },
+        {
+          "pep": 636,
+          "section": "Adding a wildcard"
+        }
+      ],
+      "top_similarity": 0.6029
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 5,
+      "first_section_rank": 5,
+      "id": "R09",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 193.8,
+        "search": 4.89,
+        "total": 198.76
+      },
+      "retrieved": [
+        "pep-0444#s07-c01",
+        "pep-0333#s06-c01",
+        "pep-0333#s11-c01",
+        "pep-0333#s11-c03",
+        "pep-3333#s12-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 3333,
+          "section": "start_response"
+        },
+        {
+          "pep": 3333,
+          "section": "The Application/Framework Side"
+        }
+      ],
+      "top_similarity": 0.4846
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 3,
+      "id": "R10",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 175.63,
+        "search": 4.8,
+        "total": 180.49
+      },
+      "retrieved": [
+        "pep-0517#s05-c01",
+        "pep-0517#s14-c03",
+        "pep-0517#s08-c02",
+        "pep-0517#s07-c02",
+        "pep-0777#s07-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 517,
+          "section": "build_wheel"
+        },
+        {
+          "pep": 517,
+          "section": "Mandatory hooks"
+        }
+      ],
+      "top_similarity": 0.5534
+    },
+    {
+      "document_hit": false,
+      "first_document_rank": null,
+      "first_section_rank": null,
+      "id": "R11",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 636.0,
+        "search": 3.54,
+        "total": 639.6
+      },
+      "retrieved": [
+        "pep-0633#s02-c01",
+        "pep-0633#s10-c06",
+        "pep-0633#s17-c01",
+        "pep-0725#s26-c01",
+        "pep-0633#s11-c03"
+      ],
+      "section_hit": false,
+      "targets": [
+        {
+          "pep": 621,
+          "section": "Table name"
+        },
+        {
+          "pep": 621,
+          "section": "Specification"
+        }
+      ],
+      "top_similarity": 0.6913
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "R12",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 195.73,
+        "search": 6.18,
+        "total": 201.98
+      },
+      "retrieved": [
+        "pep-0703#s05-c01",
+        "pep-0703#s05-c02",
+        "pep-0703#s05-c03",
+        "pep-0703#s07-c01",
+        "pep-0703#s06-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 703,
+          "section": "GPU-Heavy Workloads"
+        },
+        {
+          "pep": 703,
+          "section": "AI Models"
+        }
+      ],
+      "top_similarity": 0.6315
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 2,
+      "first_section_rank": 2,
+      "id": "R13",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 138.93,
+        "search": 4.4,
+        "total": 143.39
+      },
+      "retrieved": [
+        "pep-0439#s08-c01",
+        "pep-0668#s07-c01",
+        "pep-0668#s13-c01",
+        "pep-0453#s25-c01",
+        "pep-0668#s05-c05"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 668,
+          "section": "Marking an interpreter"
+        },
+        {
+          "pep": 668,
+          "section": "Mark the installation as externally managed"
+        }
+      ],
+      "top_similarity": 0.5605
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "R14",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 185.27,
+        "search": 5.17,
+        "total": 190.51
+      },
+      "retrieved": [
+        "pep-0427#s09-c02",
+        "pep-0425#s05-c01",
+        "pep-0425#s10-c03",
+        "pep-0425#s13-c01",
+        "pep-0425#s01-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 427,
+          "section": "File name convention"
+        }
+      ],
+      "top_similarity": 0.6489
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "R15",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 260.34,
+        "search": 3.86,
+        "total": 264.24
+      },
+      "retrieved": [
+        "pep-0440#s07-c01",
+        "pep-0440#s27-c02",
+        "pep-0440#s15-c01",
+        "pep-0440#s04-c01",
+        "pep-0440#s09-c02"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 440,
+          "section": "Pre-releases"
+        },
+        {
+          "pep": 440,
+          "section": "Pre-release"
+        }
+      ],
+      "top_similarity": 0.6619
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "R16",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 220.12,
+        "search": 5.28,
+        "total": 225.47
+      },
+      "retrieved": [
+        "pep-0557#s11-c01",
+        "pep-0557#s04-c07",
+        "pep-0557#s24-c01",
+        "pep-0681#s27-c01",
+        "pep-0557#s12-c02"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 557,
+          "section": "Default factory functions"
+        },
+        {
+          "pep": 557,
+          "section": "Mutable default values"
+        }
+      ],
+      "top_similarity": 0.5106
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": null,
+      "id": "R17",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 231.21,
+        "search": 3.81,
+        "total": 235.08
+      },
+      "retrieved": [
+        "pep-0498#s08-c01",
+        "pep-0498#s04-c02",
+        "pep-0498#s12-c01",
+        "pep-0498#s04-c04",
+        "pep-0502#s12-c01"
+      ],
+      "section_hit": false,
+      "targets": [
+        {
+          "pep": 498,
+          "section": "Expression evaluation"
+        },
+        {
+          "pep": 498,
+          "section": "Code equivalence"
+        }
+      ],
+      "top_similarity": 0.6107
+    },
+    {
+      "document_hit": false,
+      "first_document_rank": null,
+      "first_section_rank": null,
+      "id": "R18",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 131.96,
+        "search": 5.05,
+        "total": 137.07
+      },
+      "retrieved": [
+        "pep-0340#s01-c01",
+        "pep-0340#s03-c01",
+        "pep-0340#s04-c01",
+        "pep-0340#s09-c02",
+        "pep-0340#s10-c01"
+      ],
+      "section_hit": false,
+      "targets": [
+        {
+          "pep": 343,
+          "section": "Specification"
+        },
+        {
+          "pep": 343,
+          "section": "Standard Terminology"
+        }
+      ],
+      "top_similarity": 0.452
+    },
+    {
+      "document_hit": false,
+      "first_document_rank": null,
+      "first_section_rank": null,
+      "id": "R19",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 228.17,
+        "search": 4.15,
+        "total": 232.39
+      },
+      "retrieved": [
+        "pep-3153#s08-c01",
+        "pep-3156#s10-c01",
+        "pep-3153#s11-c02",
+        "pep-3153#s11-c01",
+        "pep-3156#s14-c01"
+      ],
+      "section_hit": false,
+      "targets": [
+        {
+          "pep": 492,
+          "section": "async for"
+        }
+      ],
+      "top_similarity": 0.4708
+    },
+    {
+      "document_hit": false,
+      "first_document_rank": null,
+      "first_section_rank": null,
+      "id": "R20",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 169.09,
+        "search": 5.84,
+        "total": 174.99
+      },
+      "retrieved": [
+        "pep-0817#s46-c02",
+        "pep-0582#s02-c01",
+        "pep-0817#s25-c02",
+        "pep-0804#s39-c02",
+        "pep-0752#s16-c01"
+      ],
+      "section_hit": false,
+      "targets": [
+        {
+          "pep": 405,
+          "section": "Isolation from system site-packages"
+        }
+      ],
+      "top_similarity": 0.5533
+    },
+    {
+      "document_hit": false,
+      "first_document_rank": null,
+      "first_section_rank": null,
+      "id": "R21",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 150.99,
+        "search": 4.09,
+        "total": 155.14
+      },
+      "retrieved": [
+        "pep-0773#s05-c01",
+        "pep-0773#s08-c01",
+        "pep-0773#s08-c02",
+        "pep-0773#s07-c01",
+        "pep-0650#s01-c02"
+      ],
+      "section_hit": false,
+      "targets": [
+        {
+          "pep": 453,
+          "section": "Explicit bootstrapping mechanism"
+        },
+        {
+          "pep": 453,
+          "section": "Proposal Overview"
+        }
+      ],
+      "top_similarity": 0.6493
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "R22",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 184.5,
+        "search": 4.81,
+        "total": 189.38
+      },
+      "retrieved": [
+        "pep-0013#s05-c01",
+        "pep-0013#s16-c01",
+        "pep-0545#s18-c01",
+        "pep-0729#s10-c02",
+        "pep-8010#s07-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 13,
+          "section": "Composition"
+        },
+        {
+          "pep": 13,
+          "section": "Electing the council"
+        },
+        {
+          "pep": 8016,
+          "section": "Composition"
+        },
+        {
+          "pep": 8016,
+          "section": "Electing the council"
+        }
+      ],
+      "top_similarity": 0.4993
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": null,
+      "id": "R23",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 173.22,
+        "search": 4.15,
+        "total": 177.44
+      },
+      "retrieved": [
+        "pep-0584#s40-c01",
+        "pep-0584#s31-c01",
+        "pep-0584#s37-c01",
+        "pep-0584#s26-c01",
+        "pep-0584#s25-c01"
+      ],
+      "section_hit": false,
+      "targets": [
+        {
+          "pep": 584,
+          "section": "Specification"
+        },
+        {
+          "pep": 584,
+          "section": "Not Commutative"
+        }
+      ],
+      "top_similarity": 0.5039
+    },
+    {
+      "document_hit": false,
+      "first_document_rank": null,
+      "first_section_rank": null,
+      "id": "R24",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 144.99,
+        "search": 5.18,
+        "total": 150.24
+      },
+      "retrieved": [
+        "pep-0201#s03-c01",
+        "pep-0201#s03-c02",
+        "pep-0201#s04-c01",
+        "pep-0201#s06-c01",
+        "pep-0212#s05-c01"
+      ],
+      "section_hit": false,
+      "targets": [
+        {
+          "pep": 618,
+          "section": "Specification"
+        },
+        {
+          "pep": 618,
+          "section": "Motivation"
+        }
+      ],
+      "top_similarity": 0.5256
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "R25",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 170.22,
+        "search": 4.25,
+        "total": 174.54
+      },
+      "retrieved": [
+        "pep-0695#s04-c01",
+        "pep-0646#s14-c01",
+        "pep-0484#s12-c02",
+        "pep-0646#s42-c01",
+        "pep-0695#s06-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 695,
+          "section": "Type Parameter Declarations"
+        },
+        {
+          "pep": 695,
+          "section": "Summary Examples"
+        }
+      ],
+      "top_similarity": 0.5764
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 2,
+      "id": "R26",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 179.36,
+        "search": 4.09,
+        "total": 183.51
+      },
+      "retrieved": [
+        "pep-0701#s01-c01",
+        "pep-0701#s02-c03",
+        "pep-0701#s09-c01",
+        "pep-0701#s02-c01",
+        "pep-0701#s16-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 701,
+          "section": "Motivation"
+        },
+        {
+          "pep": 701,
+          "section": "Rationale"
+        }
+      ],
+      "top_similarity": 0.6536
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 3,
+      "id": "R27",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 201.0,
+        "search": 4.34,
+        "total": 205.39
+      },
+      "retrieved": [
+        "pep-3107#s01-c01",
+        "pep-0593#s01-c01",
+        "pep-3107#s05-c01",
+        "pep-0808#s04-c01",
+        "pep-3107#s06-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 3107,
+          "section": "Fundamentals of Function Annotations"
+        },
+        {
+          "pep": 3107,
+          "section": "Syntax"
+        }
+      ],
+      "top_similarity": 0.5703
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 3,
+      "id": "R28",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 251.59,
+        "search": 4.07,
+        "total": 255.73
+      },
+      "retrieved": [
+        "pep-0238#s03-c01",
+        "pep-0238#s03-c02",
+        "pep-0238#s08-c01",
+        "pep-0238#s02-c05",
+        "pep-0238#s02-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 238,
+          "section": "Floor Division"
+        },
+        {
+          "pep": 238,
+          "section": "True Division"
+        }
+      ],
+      "top_similarity": 0.5313
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "R29",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 198.79,
+        "search": 4.13,
+        "total": 202.98
+      },
+      "retrieved": [
+        "pep-0263#s04-c01",
+        "pep-0263#s04-c02",
+        "pep-0263#s03-c01",
+        "pep-0263#s06-c01",
+        "pep-0263#s01-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 263,
+          "section": "Defining the Encoding"
+        },
+        {
+          "pep": 263,
+          "section": "Proposed Solution"
+        }
+      ],
+      "top_similarity": 0.5804
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "R30",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 141.21,
+        "search": 4.44,
+        "total": 145.71
+      },
+      "retrieved": [
+        "pep-0506#s04-c01",
+        "pep-0506#s03-c02",
+        "pep-0506#s05-c01",
+        "pep-0506#s06-c01",
+        "pep-0506#s12-c02"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 506,
+          "section": ""
+        }
+      ],
+      "top_similarity": 0.5466
+    },
+    {
+      "document_hit": false,
+      "first_document_rank": null,
+      "first_section_rank": null,
+      "id": "R31",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 183.3,
+        "search": 3.9,
+        "total": 187.27
+      },
+      "retrieved": [
+        "pep-0722#s06-c01",
+        "pep-0722#s03-c02",
+        "pep-0722#s13-c01",
+        "pep-0722#s05-c01",
+        "pep-0722#s03-c01"
+      ],
+      "section_hit": false,
+      "targets": [
+        {
+          "pep": 723,
+          "section": "Specification"
+        }
+      ],
+      "top_similarity": 0.7243
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "R32",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 160.08,
+        "search": 4.07,
+        "total": 164.21
+      },
+      "retrieved": [
+        "pep-0735#s04-c01",
+        "pep-0771#s49-c02",
+        "pep-0735#s04-c02",
+        "pep-0426#s27-c02",
+        "pep-0735#s08-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 735,
+          "section": ""
+        }
+      ],
+      "top_similarity": 0.5277
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "R33",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 166.58,
+        "search": 3.65,
+        "total": 170.3
+      },
+      "retrieved": [
+        "pep-0709#s07-c01",
+        "pep-0558#s04-c03",
+        "pep-0709#s06-c01",
+        "pep-0558#s12-c01",
+        "pep-0558#s12-c02"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 709,
+          "section": "Backwards Compatibility"
+        }
+      ],
+      "top_similarity": 0.6268
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 4,
+      "first_section_rank": 4,
+      "id": "R34",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 210.77,
+        "search": 5.04,
+        "total": 215.88
+      },
+      "retrieved": [
+        "pep-0695#s20-c03",
+        "pep-0849#s06-c02",
+        "pep-0810#s25-c01",
+        "pep-0563#s13-c01",
+        "pep-0695#s20-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 563,
+          "section": ""
+        },
+        {
+          "pep": 649,
+          "section": ""
+        }
+      ],
+      "top_similarity": 0.6172
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "F01",
+      "pep_filter": [
+        8
+      ],
+      "retrieval_ms": {
+        "embed": 212.9,
+        "search": 61.42,
+        "total": 274.37
+      },
+      "retrieved": [
+        "pep-0008#s05-c01",
+        "pep-0008#s40-c02",
+        "pep-0008#s40-c01",
+        "pep-0008#s15-c03",
+        "pep-0008#s39-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 8,
+          "section": "Tabs or Spaces"
+        }
+      ],
+      "top_similarity": 0.4693
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "F02",
+      "pep_filter": [
+        634
+      ],
+      "retrieval_ms": {
+        "embed": 191.79,
+        "search": 56.87,
+        "total": 248.69
+      },
+      "retrieved": [
+        "pep-0634#s06-c01",
+        "pep-0634#s19-c01",
+        "pep-0634#s05-c02",
+        "pep-0634#s05-c01",
+        "pep-0634#s07-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 634,
+          "section": "Guards"
+        }
+      ],
+      "top_similarity": 0.453
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 4,
+      "id": "F03",
+      "pep_filter": [
+        517
+      ],
+      "retrieval_ms": {
+        "embed": 146.39,
+        "search": 57.75,
+        "total": 204.19
+      },
+      "retrieved": [
+        "pep-0517#s05-c01",
+        "pep-0517#s13-c02",
+        "pep-0517#s14-c03",
+        "pep-0517#s12-c01",
+        "pep-0517#s08-c02"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 517,
+          "section": "Optional hooks"
+        }
+      ],
+      "top_similarity": 0.4154
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "F04",
+      "pep_filter": [
+        13,
+        8016
+      ],
+      "retrieval_ms": {
+        "embed": 190.02,
+        "search": 57.61,
+        "total": 247.66
+      },
+      "retrieved": [
+        "pep-8016#s12-c01",
+        "pep-0013#s10-c01",
+        "pep-8016#s10-c01",
+        "pep-0013#s08-c01",
+        "pep-8016#s15-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 13,
+          "section": "Vacancies"
+        },
+        {
+          "pep": 8016,
+          "section": "Vacancies"
+        }
+      ],
+      "top_similarity": 0.4282
+    }
+  ],
+  "section_hit_rate_at_k": 0.7059,
+  "section_mrr_at_k": 0.4995,
+  "thresholds": {
+    "document_hit_rate": 0.9,
+    "section_hit_rate": 0.8
+  },
+  "unfiltered_questions": 34
+}

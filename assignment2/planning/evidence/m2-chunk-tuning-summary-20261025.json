@@ -1,0 +1,97 @@
+{
+  "candidates": {
+    "1200/150": {
+      "build_report": "planning/evidence/m2-ingest-build-1200-150-20261025.json",
+      "chunk_count": 19460,
+      "document_hit_rate_at_5": 0.7941,
+      "embedding_cost_usd": 0.0707,
+      "filter_respected": true,
+      "filtered_section_hit_rate_at_5": 1.0,
+      "qualifies": false,
+      "retrieval_report": "planning/evidence/m2-retrieval-check-1200-150-20261025.json",
+      "section_hit_rate_at_5": 0.7059,
+      "section_misses": [
+        "R08",
+        "R11",
+        "R17",
+        "R18",
+        "R19",
+        "R20",
+        "R21",
+        "R23",
+        "R24",
+        "R31"
+      ],
+      "section_mrr_at_5": 0.4995
+    },
+    "1600/200": {
+      "build_report": "planning/evidence/m2-ingest-build-1600-200-20261025.json",
+      "chunk_count": 16591,
+      "document_hit_rate_at_5": 0.8235,
+      "embedding_cost_usd": 0.0694,
+      "filter_respected": true,
+      "filtered_section_hit_rate_at_5": 1.0,
+      "qualifies": false,
+      "retrieval_report": "planning/evidence/m2-retrieval-check-1600-200-20261025.json",
+      "section_hit_rate_at_5": 0.7647,
+      "section_misses": [
+        "R11",
+        "R14",
+        "R18",
+        "R19",
+        "R21",
+        "R23",
+        "R24",
+        "R31"
+      ],
+      "section_mrr_at_5": 0.4868
+    },
+    "800/100": {
+      "build_report": "planning/evidence/m2-ingest-build-800-100-20261025.json",
+      "chunk_count": 26133,
+      "document_hit_rate_at_5": 0.7647,
+      "embedding_cost_usd": 0.0737,
+      "filter_respected": true,
+      "filtered_section_hit_rate_at_5": 1.0,
+      "qualifies": false,
+      "retrieval_report": "planning/evidence/m2-retrieval-check-800-100-20261025.json",
+      "section_hit_rate_at_5": 0.6471,
+      "section_misses": [
+        "R04",
+        "R08",
+        "R11",
+        "R13",
+        "R17",
+        "R18",
+        "R19",
+        "R20",
+        "R21",
+        "R23",
+        "R24",
+        "R31"
+      ],
+      "section_mrr_at_5": 0.4642
+    }
+  },
+  "captured_at_utc": "2026-10-25T12:07:48.568291+00:00",
+  "check": "T-RAG-06 chunk tuning per the ADR 0012 protocol (fixed before measuring)",
+  "diagnostic": {
+    "finding": "Exploratory, same development set, not acceptance evidence: capping chunks per PEP raises document hits (up to 0.9118) but lowers section hits; no cap setting meets both thresholds.",
+    "report": "planning/evidence/m2-retrieval-diversity-diagnostic-20261025.json"
+  },
+  "index_state": "chroma_index/ and data/generated/ hold the 1200/150 build (T-RAG-02 passed on it); 800/100 and 1600/200 builds are under .artifacts/m2-tuning/ (ignored).",
+  "miss_analysis_agent": [
+    "Six questions miss for every candidate: R18, R19, R21, R23, R24, R31.",
+    "R18, R19, R24, and R31 retrieve a sibling PEP on the same subject that the labels did not accept: PEP 340 for R18 (the with-statement predecessor), PEPs 3153 and 3156 for R19 (asyncio), PEP 201 for R24 (the original lockstep zip), and PEP 722 for R31 (the competing single-file script metadata proposal).",
+    "R21 and R23 retrieve other material: PEPs 773 and 650 for R21, and PEP 584's objections and responses instead of its specification for R23.",
+    "The labels named only one PEP where several legitimately answer; this is an authoring flaw in the development set, recorded rather than corrected after the fact.",
+    "Larger chunks improved both rates monotonically across the three candidates."
+  ],
+  "outcome": "No candidate qualifies. Per ADR 0012 the thresholds are not lowered and the next step goes to the owner. Best measured: 1600/200 (section 0.7647, document 0.8235).",
+  "questions_sha256": "be3f9f59c10b77d97181b6ae0c07bffcc14fd01e6129f1999c1796fa7df1dd92",
+  "thresholds": {
+    "document_hit_rate_at_5": 0.9,
+    "section_hit_rate_at_5": 0.8
+  },
+  "total_paid_cost_usd_so_far": 0.2138
+}

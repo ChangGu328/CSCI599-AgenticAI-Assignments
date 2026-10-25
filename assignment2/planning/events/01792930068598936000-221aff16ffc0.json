@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-chunk-tuning-summary-20261025.json",
+      "sha256": "4620fbf9c48645b9dec4916fb2e3ce19c1176d1d13a8be76bc0e5345da2f092f"
+    },
+    {
+      "path": "planning/evidence/m2-retrieval-diversity-diagnostic-20261025.json",
+      "sha256": "61585120ed47b3d13cfb89227bab08740aa35446c44923ee6a8ddc0402c3d66f"
+    }
+  ],
+  "git_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "id": "01792930068598936000-221aff16ffc0",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-RAG-06 chunk tuning: no candidate met the pre-registered thresholds (best 1600/200: section 0.7647, document 0.8235 at k=5); recorded unchanged and escalated to the owner per ADR 0012.",
+  "timestamp_utc": "2026-10-25T12:07:48.598947+00:00"
+}

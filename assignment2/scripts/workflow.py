@@ -104,6 +104,11 @@ IGNORED_CHILD_FILES = {
     ".claude": (".credentials.json", "settings.local.json", "history.jsonl"),
 }
 STATES = {"pending", "in_progress", "complete", "blocked"}
+# Generated retrieval artifacts (ADR 0013): binary, Git-ignored, and rebuilt by
+# `python -m src.rag.ingest`. The working-copy scan skips them only at these exact
+# assignment-root paths; the Git index inspection still checks any file that is
+# tracked or staged from them.
+GENERATED_DIRECTORIES = ("chroma_index", "data/generated")
 # Files required at the current stage. Later milestones extend this list when the
 # files they introduce exist (see planning/MILESTONES.md).
 REQUIRED = [
@@ -143,6 +148,15 @@ def ignored_directory(path: Path) -> bool:
         or path.name.endswith(".egg-info")
         or path.name in IGNORED_CHILDREN.get(path.parent.name, set())
     )
+
+
+def generated_directory(root: Path, path: Path) -> bool:
+    """True only for the generated index directories at their exact root paths."""
+    try:
+        relative = path.relative_to(root).as_posix()
+    except ValueError:
+        return False
+    return relative in GENERATED_DIRECTORIES
 
 
 def ignored_local_file(path: Path) -> bool:
@@ -503,6 +517,7 @@ def inspect_scaffold(root: Path) -> list[str]:
             name
             for name in folders
             if not ignored_directory(Path(directory) / name)
+            and not generated_directory(root, Path(directory) / name)
             and not (Path(directory) / name).is_symlink()
         ]
         for filename in files:

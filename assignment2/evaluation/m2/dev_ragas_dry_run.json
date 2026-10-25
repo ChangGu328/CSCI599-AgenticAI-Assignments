@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "set_type": "development",
+  "purpose": "M2 RAGAS dry run: five questions that prove the evaluation path works end to end (retrieval, LCEL generation, four RAGAS metrics). The scores are not the M9 results.",
+  "reuse_policy": "Development set only (ADR 0013). M9's final frozen RAGAS set and every held-out suite must be authored independently and must not reuse these questions or references.",
+  "authorship": "Written by the M2 implementing agent. Each reference answer was checked against the named PEP section text at the pinned commit before any run.",
+  "questions": [
+    {
+      "id": "D01",
+      "question": "How deep should each indentation level be according to the Python style guide, and are tabs or spaces preferred?",
+      "reference": "PEP 8 says to use 4 spaces per indentation level. Spaces are the preferred indentation method; tabs should be used only to stay consistent with code that is already indented with tabs, and Python disallows mixing tabs and spaces for indentation.",
+      "reference_sections": ["PEP 8: Code Lay-out > Indentation", "PEP 8: Code Lay-out > Tabs or Spaces?"]
+    },
+    {
+      "id": "D02",
+      "question": "What does the walrus operator do, and what is its formal name?",
+      "reference": "PEP 572 adds assignment expressions with the notation NAME := expr. The value of the named expression is the value of expr, and as a side effect the target name is assigned that value, so a value can be bound inside a larger expression, for example in an if or while condition or a comprehension. The formal name is Assignment Expressions; they are also called named expressions, and walrus operator is the informal name.",
+      "reference_sections": ["PEP 572: Abstract", "PEP 572: Syntax and semantics"]
+    },
+    {
+      "id": "D03",
+      "question": "What happens when zip is called with strict=True and the inputs have different lengths?",
+      "reference": "PEP 618 adds the keyword-only argument strict to the built-in zip. With strict=True the resulting iterator raises ValueError if the arguments are exhausted at differing lengths, at the point where iteration would normally stop.",
+      "reference_sections": ["PEP 618: Specification"]
+    },
+    {
+      "id": "D04",
+      "question": "Which hooks must every PEP 517 build backend implement?",
+      "reference": "The mandatory hooks of a PEP 517 build backend are build_wheel and build_sdist. Other hooks, such as get_requires_for_build_wheel, prepare_metadata_for_build_wheel, and get_requires_for_build_sdist, are optional.",
+      "reference_sections": ["PEP 517: Build backend interface > Mandatory hooks", "PEP 517: Build backend interface > Optional hooks"]
+    },
+    {
+      "id": "D05",
+      "question": "What conventions apply to a one-line docstring?",
+      "reference": "PEP 257 says one-line docstrings are for really obvious cases and should fit on one line. Triple quotes are used even though it fits on one line, the closing quotes are on the same line as the opening quotes, and there is no blank line before or after the docstring. The docstring is a phrase ending in a period that prescribes the effect as a command (Do this, Return that) rather than a description, and it should not be a signature that repeats the parameters.",
+      "reference_sections": ["PEP 257: Specification > One-line Docstrings"]
+    }
+  ]
+}
