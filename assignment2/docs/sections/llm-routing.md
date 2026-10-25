@@ -300,19 +300,31 @@ provider's official pricing page on 2026-10-25. The quoted rows are recorded in
 
 ## 10. Verification (M3)
 
-- Offline: `planning/evidence/m3-offline-router-20261025T115812Z.json` records
+Current rules (after ADR 0022), commit `ba9dbfa`:
+
+- Offline: `planning/evidence/m3-offline-router-20261025T215135Z.json` records
   the decision matrix (three companies selected with no failure injected), the
-  degraded-condition decisions, and the table comparison with this document.
-  The router tests are `tests/app/test_router_*.py` and `tests/app/test_llm_*.py`.
-- Live: `planning/evidence/m3-live-router-20261025T115831Z.json` records eight
-  bounded scenarios through `LLMExecutor` on 2026-10-25, with an estimated total
-  cost of $0.005. Gemini answered the supervisor and the direct question, OpenAI
-  the comparison and the SQL repair, and Anthropic the summary. The three
-  fallback demonstrations used real failures: a model ID that does not exist
-  (`not_found`), a 10 ms client timeout (`timeout`), and an open circuit. Each
-  fell back to OpenAI with the `fallback` dimension.
-- Observed in those calls: Gemini 3.8 Flash reported most of its output as
-  thinking (78 of 102 and 251 of 266 output tokens), and its time to first text
-  was 6.7 s on the streamed question. OpenAI's was 1.7 s and Anthropic's 1.8 s.
-  The fast tier is chosen for cost; its latency at the default thinking level is
-  a known trade-off to measure in M9.
+  typical turns (every knowledge turn involves at least two companies), the
+  degraded-condition decisions, and the table comparison with this document. The
+  router tests are `tests/app/test_router_*.py` and `tests/app/test_llm_*.py`.
+- Live: `planning/evidence/m3-live-router-20261025T215144Z.json` records ten
+  bounded scenarios through `LLMExecutor`, at an estimated cost of $0.0045.
+  - Gemini, at `thinking_level="low"`, answered supervisor routing, the first SQL
+    attempt, and a greeting.
+  - OpenAI answered the grounded research answer, the SQL repair, and the
+    integrating final answer.
+  - Anthropic answered the summary.
+  - The three fallback demonstrations used real failures: a model ID that does
+    not exist (`not_found`), a 10 ms client timeout (`timeout`), and an open
+    circuit. Each fell back to OpenAI with the `fallback` dimension.
+- Gemini thinking: `planning/evidence/m3-gemini-thinking-20261025T214924Z.json`
+  (Section 8).
+
+Earlier run (rules before ADR 0022), commit `d54b038`, kept unchanged:
+`planning/evidence/m3-offline-router-20261025T115812Z.json` and
+`planning/evidence/m3-live-router-20261025T115831Z.json`.
+
+- In that run, Gemini at its default thinking level reported most of its output
+  as thinking (251 of 266 tokens on a streamed answer), with a time to first text
+  of 6.70 s.
+- That result, together with the single-provider simple turns, led to ADR 0022.
