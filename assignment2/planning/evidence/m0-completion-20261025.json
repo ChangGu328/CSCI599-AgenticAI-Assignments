@@ -1,0 +1,38 @@
+{
+  "acceptance": [
+    {
+      "criterion": "Self-contained assignment2 scaffold with AGENTS.md, planning records, and the workflow utility",
+      "evidence": "AGENTS.md, planning package, scripts/workflow.py, .gitignore, .gitleaks.toml, and tests exist under assignment2; nothing imports from outside assignment2.",
+      "result": "pass"
+    },
+    {
+      "criterion": "Every rubric clause and handout must-have maps to a requirement ID, at least one check ID, and a milestone",
+      "evidence": "tests/test_traceability.py passes: 77 requirements, 71 checks, 15 grader tasks, every check scheduled in its planned milestones. Its first run found 8 gaps, which were fixed.",
+      "result": "pass"
+    },
+    {
+      "criterion": "Owner confirms or amends the open architecture decisions in ADR 0002",
+      "evidence": "ADR 0003 (D1, D2, D3, D9, D7 root docs), ADR 0004 (D12 and D13 rejected, D14 withdrawn, D8 restored), ADR 0005 (D7 no root CI). D4, D5, D6, D8, D10, D11 are accepted by non-objection; D6, D8, and D11 are reconfirmed before the first cloud action.",
+      "result": "pass with noted limits"
+    },
+    {
+      "criterion": "Foundation check and ported foundation tests pass from assignment2 alone",
+      "evidence": "39 tests pass in the repository; in a standalone copy without Git metadata or parent files, 38 pass and 1 skips by design (semester ignore-policy mirror absent); workflow check passes in both.",
+      "result": "pass"
+    }
+  ],
+  "base_commit": "56a5e3661437f71b1118c6ccfc9d25644b3fa3b5",
+  "branch": "a2/m0-planning",
+  "captured_at_utc": "2026-10-25T10:13:09.355112+00:00",
+  "checked_tree": "Working tree of a2/m0-planning on top of 1f70cc3, before the M0 completion commit. Exact-head results for the merge are posted on the PR (ADR 0005).",
+  "defects_found_and_fixed": [
+    "Traceability test: 7 checks not scheduled in all planned milestones and T-AUDIT-01 unreferenced.",
+    "Ignore policy: data/generated/ was anchored to the top level; now **/data/generated/."
+  ],
+  "exit_checks": {
+    "T-FND-01": "pass: workflow check, 39 unittest tests, standalone copy run.",
+    "T-SEC-01": "pass for M0 scope: Gitleaks 8.30.1 found no leaks in the assignment2 working tree, the root README and AGENTS.md, the assignment2 history (assignment2 config), and the full repository history (assignment1 config, as the Assignment 1 workflow runs it); ignore-policy tests pass. The .env.example review does not apply until M1 creates that file; T-SEC-01 runs again in M10."
+  },
+  "limitations": "No hosted CI by owner decision (ADR 0005). Planning documents are proposals for later milestones, not implementation evidence.",
+  "milestone": "M0"
+}

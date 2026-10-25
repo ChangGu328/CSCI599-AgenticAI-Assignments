@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M0",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-completion-20261025.json",
+      "sha256": "8d196d6487c5db652a5e757426053a4e9c117a436423bd74c958a2fb38f4ae1d"
+    }
+  ],
+  "git_commit": "1f70cc3b89480a0ed1e5deaa71de083774ad19f6",
+  "id": "01792923189426544000-2d5ef43fe68d",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M0 complete: self-contained scaffold, rubric traceability (77 requirements, 71 checks, 15 grader tasks), owner decisions recorded in ADR 0003-0005, 39 foundation and traceability tests and the workflow check passing in the repository and a standalone copy, Gitleaks clean.",
+  "timestamp_utc": "2026-10-25T10:13:09.426563+00:00"
+}

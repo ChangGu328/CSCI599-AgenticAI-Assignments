@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-25T095507Z-owner-decisions-and-deadline.md",
+      "sha256": "a161addbc1271eac3893ce4b32b1ce88405335dccdafc08523c084680dcc0d68"
+    }
+  ],
+  "git_commit": "1f70cc3b89480a0ed1e5deaa71de083774ad19f6",
+  "id": "01792922248120829000-13df90226e50",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decided D1 PEP corpus, D2 OpenAI plus Anthropic plus Gemini, D3 multi-turn memory, due date 2026-10-27 23:59 (Pacific assumed), and approved updates to the root README and root AGENTS.md. Recorded as a labeled English translation.",
+  "timestamp_utc": "2026-10-25T09:57:28.120848+00:00"
+}

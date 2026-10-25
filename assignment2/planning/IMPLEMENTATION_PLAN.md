@@ -1,11 +1,15 @@
 # Assignment 2 Implementation Plan
 
 - Stage: M0 planning. Nothing below is implemented or verified yet.
+- Due: 2026-10-27 23:59, assumed US Pacific (2026-10-28T06:59Z). Per ADR 0004
+  the date is recorded only; full marks take priority and the date never drives
+  scope or process (Section 7).
 - Inputs: the 16-page handout and seven instructor reference docs, identified by
   SHA-256 in `evidence/a2-source-inputs-20261025.json`. They are read-only and
   stay outside the repository.
-- Authority: the handout and its rubric (Section 7) win over this plan. Items marked
-  **Owner decision** are proposals until the owner confirms them (ADR 0002).
+- Authority: the handout and its rubric (Section 7) win over this plan. ADR 0002
+  proposed the architecture. ADR 0003 records the owner's decisions; Section 4
+  shows the status of each one.
 - Companion files: [MILESTONES.md](MILESTONES.md) (gates),
   [REQUIREMENTS.md](REQUIREMENTS.md) (rubric clause -> requirement -> check),
   [TEST_PLAN.md](TEST_PLAN.md) (every check, grader tasks, held-out protocol).
@@ -57,7 +61,7 @@ Additional literal readings to design for:
 - "Responds to arbitrary reasonable queries" means off-topic, greeting, ambiguous,
   multi-part, and follow-up queries must all produce a sensible streamed answer.
 
-## 3. Proposed architecture (ADR 0002, pending owner confirmation)
+## 3. Architecture (proposed in ADR 0002, decisions settled in ADR 0003)
 
 ### 3.1 Shape
 
@@ -78,7 +82,7 @@ flowchart TB
   RA -- "tavily_search / tavily_extract" --> TV["Tavily Remote MCP"]
   SA -- "tavily_search" --> TV
   DA -- "run_sql (read-only)" --> DB[("SQLite metadata")]
-  G -. "every LLM call" .-> R["Router: OpenAI / Gemini / (Anthropic)"]
+  G -. "every LLM call" .-> R["Router: Gemini / OpenAI / Anthropic"]
   G -. "checkpoint per turn" .-> FS[("Firestore")]
 ```
 
@@ -154,9 +158,10 @@ It is not an output or call budget.
 | Finalize | number of agent results, total context | one short result: cheap tier; integration of two or more results: capable tier | hybrid |
 | Any call | provider error, timeout, or open circuit | next healthy provider in a fixed order | fallback |
 
-Proposed tiers (**Owner decision D2**): cheap tier Google Gemini Flash, capable
-tier OpenAI GPT, optional long-context tier Anthropic Claude Sonnet. Every LLM
-call emits an `llm_route` trace event with call site, provider, exact model ID,
+Tiers (D2, ADR 0003): the cheap tier is Google Gemini Flash, the capable
+(reasoning) tier is OpenAI GPT, and the long-context tier is Anthropic Claude
+Sonnet. Each tier has a fixed fallback order across the other two providers.
+Every LLM call emits an `llm_route` trace event with call site, provider, exact model ID,
 dimension, rule ID, signals, candidate list, and a one-line reason. The UI shows
 it per turn. A normal multi-agent turn uses at least two providers, so the router
 cannot look hard-coded. Thresholds are tuned in M3 and written into the routing
@@ -221,7 +226,7 @@ agents work over one coherent domain.
 
 ### 3.8 State and persistence
 
-- **Owner decision D3**: claim multi-turn memory, backed by Firestore, the
+- Decided (D3, ADR 0003): claim multi-turn memory, backed by Firestore, the
   reference's canonical path. Graders using a chat UI will naturally ask
   follow-up questions.
 - Implementation choice is made in M1: a maintained LangGraph Firestore
@@ -264,24 +269,31 @@ agents work over one coherent domain.
   override, which is never exposed in production, comparing quality, latency,
   and cost.
 
-## 4. Owner decisions needed
+## 4. Decisions
 
-Each decision lists the recommendation first, then the main grading and technical
-risk.
+Status values:
 
-| ID | Decision | Recommendation | Risk if chosen differently |
-| --- | --- | --- | --- |
-| D1 | Corpus | Python Enhancement Proposals (PEPs) at a pinned revision. They are public domain or CC0 (to verify), number several hundred structured documents, and have header metadata that feeds the Data Agent. Alternatives: LangChain/LangGraph docs (MIT), or the NIST AI publications (public domain, PDF parsing). | A small or unstructured corpus loses RAG credit ("five-file toy"). A license-unclear corpus is an integrity risk. |
-| D2 | Providers | OpenAI plus Google Gemini at minimum; add Anthropic if you have a key, for a three-way comparison. Which API keys do you hold? | One provider, or two models from one provider, earns no routing credit. |
-| D3 | Multi-turn state | Claim it, with Firestore | Stateless is allowed but looks broken on natural follow-ups. Claiming it without durable storage is a named partial-credit trap. |
-| D4 | Vector store | Embedded Chroma baked into the image | Pinecone adds an external dependency and key, and a new startup failure mode, for the same grade. |
-| D5 | Criterion 6 path | MCP tool sharing through Tavily (the reference path) | A2A needs Agent Card discovery, task lifecycle, and streaming, for the same 10 points. |
-| D6 | Credential delivery | Secret Manager | `--set-env-vars` worked in Assignment 1 but stores values in the service configuration. |
-| D7 | Root-level changes | Approve a root GitHub workflow for Assignment 2 CI, and root README/AGENTS.md updates, in a separate small PR | Without CI, the PR-only workflow loses its exact-head check. These files are outside `assignment2/`. |
-| D8 | Early Cloud Run SSE spike in M1 | Yes: a throwaway hello-world SSE service, deleted afterwards | Finding a streaming or buffering problem only in M8 is costly. |
-| D9 | Due date | Please give the Brightspace due date so milestones can be scheduled | Unknown deadline. |
-| D10 | Fourth agent | No by default. Revisit after M4 if two agents look too similar | More scope and more failure surface. |
-| D11 | Region | `us-west2` (Los Angeles), as in Assignment 1 | The handout example uses `us-west1` (Oregon); both are valid. |
+- **owner**: explicitly decided by the owner (ADR 0003).
+- **non-objection**: the owner was told that the default would apply and did not
+  object. Cloud-affecting items are reconfirmed before the first cloud action.
+- **open**: still needs the owner.
+
+| ID | Decision | Outcome or recommendation | Status | Risk |
+| --- | --- | --- | --- | --- |
+| D1 | Corpus | Python Enhancement Proposals (PEPs) at a pinned revision; license to verify in M2 | owner | An unverified license is an integrity risk; M2 records it before ingestion. |
+| D2 | Providers | OpenAI, Anthropic, and Gemini, tiered as in ADR 0003 | owner | Three verifications and three sets of rate limits; any two still meet the floor. |
+| D3 | Multi-turn state | Claimed, persisted in Firestore | owner | Largest new implementation item; M1 picks the approach first. |
+| D4 | Vector store | Embedded Chroma baked into the image | non-objection | Image size grows with the index; measured in M2. |
+| D5 | Criterion 6 path | MCP tool sharing through `tavily_search` | non-objection | Both agents must call it in the live system (T-LIVE-08). |
+| D6 | Credential delivery | Secret Manager | non-objection; reconfirm before M8 | One more API and IAM grant to document for a fresh project. |
+| D7 | Root-level changes | Root README and AGENTS.md: approved, merged through their own PR. Root CI for Assignment 2: not added; PRs merge after local exact-head checks (ADR 0005) | owner | No hosted clean-environment check; a standalone-copy run and local Gitleaks scans replace it. |
+| D8 | Early Cloud Run SSE spike in M1 | A throwaway hello-world SSE service, deleted afterwards | non-objection; reconfirm before the cloud action | Without it, a streaming or buffering problem may surface only in M8. |
+| D9 | Due date | 2026-10-27 23:59, assumed US Pacific | owner (time zone assumed) | Recorded only; never drives scope or process (ADR 0004). |
+| D10 | Fourth agent | None for now | non-objection | Revisit only if T-ORCH-03 shows weak distinctness. |
+| D11 | Region | `us-west2` (Los Angeles) | non-objection; reconfirm before M8 | Differs from the handout example `us-west1`; both are valid. |
+| D12 | Walking-skeleton deploy (deadline-driven proposal) | Not adopted | rejected by owner (ADR 0004) | The final local -> container -> cloud order stands. |
+| D13 | Process compression (deadline-driven proposal) | Not adopted | rejected by owner (ADR 0004) | Milestone definitions and exit checks stay as defined in M0. |
+| D14 | Grace days (deadline-driven proposal) | Not considered | withdrawn (ADR 0004) | none |
 
 ## 5. Milestone path
 
@@ -291,7 +303,8 @@ M5 API and UI -> M6 state, resilience, and held-out acceptance -> M7 container -
 M8 Cloud Run -> M9 evaluation -> M10 documentation and submission. Gates are in
 [MILESTONES.md](MILESTONES.md). As in Assignment 1, native local acceptance comes
 before the container, and the container before cloud deployment. The optional M1
-SSE spike (D8) is the only earlier cloud action, and it needs owner approval.
+SSE spike (D8) is the only earlier cloud action, and it needs the owner's
+reconfirmation.
 
 ## 6. Risk register
 
@@ -306,3 +319,13 @@ SSE spike (D8) is the only earlier cloud action, and it needs owner approval.
 | Text-to-SQL abuse in the Data Agent | Data damage or denial of service | Read-only connection, SQLite authorizer allowing reads only, statement time limit, row cap with a notice |
 | Grader asks something outside the corpus | Looks like a failure | Router to the Research Agent with Tavily; arbitrary-query held-out suite |
 | Spend runaway | Cost | Max instances 3, provider-side spend limits set by the owner, bounded evaluation runs |
+
+## 7. Deadline handling
+
+The due time 2026-10-27 23:59 (assumed US Pacific) is recorded in ADR 0003. Per
+the owner's instruction in ADR 0004, full marks take priority. The date never
+justifies narrowing scope, skipping or weakening a check, merging milestones, or
+lightening the evidence process. A milestone starts only after the milestones it
+depends on pass their full exit gates. Progress is reported against milestones
+and checks, and any unfinished check is stated plainly. When and how to submit is
+the owner's decision.

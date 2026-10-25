@@ -1,0 +1,12 @@
+{
+  "captured_at_utc": "2026-10-25T10:13:27.145915+00:00",
+  "correct_values": {
+    "checks": 71,
+    "grader_tasks": 15,
+    "requirements": 76
+  },
+  "corrects": "planning/evidence/m0-completion-20261025.json and the M0 complete milestone event summary",
+  "effect_on_m0": "None. The acceptance criterion is that every rubric clause maps to a requirement, a check, and a milestone, and the traceability test passes. The completion status stands.",
+  "error": "Both state 77 requirements. The traceability parser counts 76 requirement rows, including SUB-13 added during the first traceability fix. The agent miscounted when writing the report.",
+  "method": "tests/test_traceability.py requirements(), defined_checks(), and grader_task_checks() run on the working tree."
+}

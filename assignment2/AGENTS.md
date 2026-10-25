@@ -16,11 +16,18 @@ copied out of the semester repository into an otherwise empty directory.
   is a summary, not evidence.
 - Milestones run M0 to M10. M2 (RAG) and M3 (router) may run in parallel. Native
   local acceptance (M6) comes before the container (M7), and the container before
-  Cloud Run (M8). The only earlier cloud action is the optional M1 SSE spike, and
-  it needs owner approval.
-- The current stage is M0. ADR 0002 is a proposal. Do not write application code,
-  call paid providers, create cloud resources, or change billing until the owner
-  confirms the relevant decisions and the milestone that needs them has started.
+  Cloud Run (M8). The only earlier cloud action is the M1 SSE spike (D8), and it
+  needs the owner's reconfirmation.
+- Full marks take priority over the due date (ADR 0004). Never narrow scope,
+  skip or weaken a check, merge milestones, or lighten the evidence process to
+  save time. Report unfinished checks plainly; the owner decides when to submit.
+- The current stage is M0. ADR 0003 records the owner's decisions:
+  - the PEP corpus;
+  - OpenAI, Anthropic, and Gemini as providers;
+  - multi-turn memory in Firestore.
+  Decisions marked open in the plan still need the owner. Do not call paid
+  providers, create cloud resources, or change billing until the milestone that
+  needs them has started with the owner's go-ahead.
 - Work only within the user's authorized scope. Continue authorized reversible
   work without inventing extra permission gates. Never run a deployment, enable
   billing, publish private material, or make a destructive change merely because a
@@ -100,10 +107,18 @@ prevent either deduction.
   covers `HEAD:main`, a local merge followed by a push, implicit push targets, and
   `--all` or `--mirror`. Never force-push or rewrite published history. Push only
   the explicitly named working branch, and only when the owner asks.
-- Remote main changes only through a GitHub PR merge, after review, the local
-  checks, and successful CI on the exact current PR head. A new commit invalidates
-  the earlier head's verification. After a merge, refresh local main by fetch and
-  fast-forward only.
+- Remote main changes only through a GitHub PR merge, after review and passing
+  checks on the exact current PR head. Assignment 2 has no CI by owner decision
+  (ADR 0005), so the exact-head checks are local:
+  - all tests;
+  - `workflow.py check`;
+  - a standalone copy exported from that commit;
+  - Gitleaks on staged content, on the Assignment 2 history, and on the full
+    history.
+  Post the results as a PR comment before merging. A PR touching root files that
+  trigger the Assignment 1 workflow also waits for that workflow to pass. A new
+  commit invalidates the earlier head's verification. After a merge, refresh
+  local main by fetch and fast-forward only.
 - Record the branch, starting revision, prompt or decision, PR URL, and checked
   revision in assignment-local evidence. Link each merge outcome in the next work
   unit's evidence. Post-merge edits need a new branch and PR.
@@ -196,15 +211,17 @@ snapshots before the plan edit. Moving a requirement never counts as passing it.
   as the `tavilyApiKey` query parameter. There is no local MCP process and no OAuth.
   At least two agents invoke the same Tavily tool in different contexts.
 - At least two different provider companies are wired in and exercised under
-  normal conditions. Every LLM call emits an `llm_route` trace event with provider,
+  normal conditions. This build uses three: Gemini for the fast tier, OpenAI for
+  the reasoning tier, and Anthropic for the long-context tier (ADR 0003). Every
+  LLM call emits an `llm_route` trace event with provider,
   exact model ID, dimension, rule, signals, and reason. Exact model IDs are verified
   by bounded live calls and pinned in configuration and `.env.example`.
 - `POST /api/chat` streams `token`, `trace`, `citation`, `error`, and `done` SSE
   frames as they are produced. `done` is always last. The frontend is static
   vanilla HTML/CSS/JS served by FastAPI: no framework, no build step, and no
   `node_modules` in the image.
-- Durable multi-turn state, if claimed, lives in an external store (Firestore is
-  proposed) and is verified across instance replacement. In-process or local
+- This build claims multi-turn memory (ADR 0003). That state lives in Firestore
+  and is verified across instance replacement. In-process or local
   checkpointers are for development only and are never described as durable.
 - Every framework is pinned with `==` in `requirements.txt`, consistent with the
   lockfile.

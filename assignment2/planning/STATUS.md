@@ -5,7 +5,7 @@ Run `python3 scripts/workflow.py status` to refresh. Do not edit this view by ha
 
 | ID | Milestone | Status |
 | --- | --- | --- |
-| M0 | Foundation, rubric-mapped plan, and traceability | in_progress |
+| M0 | Foundation, rubric-mapped plan, and traceability | complete |
 | M1 | Compatibility baseline and locked dependencies | pending |
 | M2 | RAG pipeline with chunk-level citations | pending |
 | M3 | Multi-provider LLM layer and inspectable router | pending |

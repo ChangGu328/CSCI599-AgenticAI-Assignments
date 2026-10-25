@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-25T100655Z-full-marks-over-deadline.md",
+      "sha256": "33739100964c04583bb36a8c7cf1441f7f72a1eec420236a809e1c6f0b28cd3d"
+    }
+  ],
+  "git_commit": "1f70cc3b89480a0ed1e5deaa71de083774ad19f6",
+  "id": "01792922874622117000-96670b66612f",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instructed: ignore the deadline, ensure 100 percent full marks, and do not adopt the deadline-driven simplifications or process changes. Recorded as a labeled English translation.",
+  "timestamp_utc": "2026-10-25T10:07:54.622138+00:00"
+}

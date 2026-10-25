@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-completion-correction-20261025.json",
+      "sha256": "a0b5102d6ddd247a06a8e85761b9757861d746d112e15399f71c8336e6d6cb7c"
+    },
+    {
+      "path": "planning/evidence/m0-completion-20261025.json",
+      "sha256": "8d196d6487c5db652a5e757426053a4e9c117a436423bd74c958a2fb38f4ae1d"
+    }
+  ],
+  "git_commit": "1f70cc3b89480a0ed1e5deaa71de083774ad19f6",
+  "id": "01792923207195082000-8fc5b87c1926",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Correction: the M0 completion report and milestone event say 77 requirements; the correct count is 76 (71 checks, 15 grader tasks). The original records are kept unchanged; M0 completion is unaffected.",
+  "timestamp_utc": "2026-10-25T10:13:27.195099+00:00"
+}

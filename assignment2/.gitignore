@@ -102,4 +102,4 @@ raw_traces/
 # Generated retrieval artifacts. The ingestion script rebuilds them; they ship in
 # the container build context but never in Git or the source ZIP.
 chroma_index/
-data/generated/
+**/data/generated/
