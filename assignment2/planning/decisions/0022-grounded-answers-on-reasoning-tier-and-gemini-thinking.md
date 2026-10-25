@@ -108,4 +108,19 @@ slowest time to first text (6.70 s), because most of its output was thinking.
 
 ## Outcome
 
-Pending the live test.
+The live comparison ran at commit `ce7a0cf`
+(`../evidence/m3-gemini-thinking-20261025T214924Z.json`): 28 Gemini calls in two
+interleaved rounds, at an estimated cost of 0.013 USD.
+
+| Level | Quality checks passed | Median streamed first text | Median structured call | Reasoning tokens |
+| --- | --- | --- | --- | --- |
+| default (medium) | 14 of 14 | 3.00 s | 2.40 s | 1,925 |
+| low | 14 of 14 | 1.72 s | 1.78 s | 293 |
+
+- Both pre-registered conditions held, so `GEMINI_THINKING_LEVEL` is pinned to
+  `low` in `src/llm/providers.py`.
+- The default's median time to first text in this run (3.00 s) was lower than
+  the single 6.70 s reading from the first M3 live run. Network and server
+  variance are large relative to a two-round sample.
+- At `low`, one streamed grounded answer (round 1) still used 183 reasoning
+  tokens, so the model can still think when it judges it necessary.

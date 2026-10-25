@@ -273,7 +273,18 @@ provider's official pricing page on 2026-10-25. The quoted rows are recorded in
   temperature.
 - Structured output uses `method="json_schema"` on every provider; forced tool
   choice is rejected by Claude Sonnet 5.5.
-- Reasoning and thinking run at each provider's default effort.
+- OpenAI and Anthropic reason or think at their default effort. Gemini runs at
+  `thinking_level="low"` (the documented alias of `reasoning_effort` in
+  `langchain-google-genai` 4.4.2). `gemini-3.8-flash` supports low, medium (its
+  default), and high; `minimal` is not supported for this model.
+  - The level was chosen by a pre-registered live comparison (ADR 0022):
+    `planning/evidence/m3-gemini-thinking-20261025T214924Z.json`.
+  - At `low`, all 14 known-answer quality checks passed, as they did at the
+    default.
+  - Median streamed time to first text fell from 3.00 s to 1.72 s, and reasoning
+    tokens from 1,925 to 293.
+  - The level applies to every Gemini call, including Gemini as the last
+    fallback for the other tiers.
 - No hidden output cap: OpenAI and Gemini use the model's maximum output, and
   Anthropic, which requires `max_tokens`, gets its published maximum (128,000).
 - Each SDK retries a transient error once; the router's fallback handles the

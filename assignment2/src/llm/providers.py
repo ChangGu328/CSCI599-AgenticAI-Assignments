@@ -36,9 +36,11 @@ FORBIDDEN_ANTHROPIC_PARAMS: Final = ("temperature", "top_p", "top_k")
 STRUCTURED_OUTPUT_METHOD: Final = "json_schema"
 
 GeminiThinkingLevel = Literal["low", "medium", "high"]
-# None sends no thinking level, so the model uses its default (medium). ADR 0022
-# sets this from a pre-registered live comparison.
-GEMINI_THINKING_LEVEL: Final[GeminiThinkingLevel | None] = None
+# ADR 0022: "low" won the pre-registered live comparison against the model default
+# (medium): all quality checks passed and the median streamed time to first text
+# fell from 3.00 s to 1.72 s (planning/evidence/m3-gemini-thinking-20261025T214924Z.json).
+# None would send no thinking level, so the model would use its default.
+GEMINI_THINKING_LEVEL: Final[GeminiThinkingLevel | None] = "low"
 
 
 def _key(settings: Settings, provider: Provider) -> SecretStr:
