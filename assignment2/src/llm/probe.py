@@ -2,6 +2,7 @@
 
     uv run --frozen python -m src.llm.probe --offline --output <fresh evidence path>
     uv run --frozen python -m src.llm.probe --online --env-file <.env> --output <fresh path>
+    uv run --frozen python -m src.llm.probe --gemini-thinking --env-file <.env> --output <path>
 
 Offline mode makes no call. It records the decision matrix of the pure router
 under normal and degraded conditions (T-ROUTE-03) and compares the routing
@@ -15,6 +16,9 @@ It stops before any scenario once the estimated spend reaches `--max-usd`
 (default 0.75, never above 1.00). It records decisions, attempts, timings, token
 usage, and estimated cost. It never records model output text, secrets, or raw
 provider error messages.
+
+Gemini-thinking mode runs the pre-registered thinking-level comparison in
+`src.llm.thinking_probe` (ADR 0022), under the same spending cap.
 """
 
 from __future__ import annotations
@@ -45,7 +49,7 @@ from src.llm.executor import (
     TokenEvent,
 )
 from src.llm.health import ProviderHealth, all_healthy
-from src.llm.providers import build_chat_model
+from src.llm.providers import GEMINI_THINKING_LEVEL, build_chat_model
 from src.llm.router import NoProviderAvailable, RouteDecision, route
 from src.llm.signals import (
     CallSite,
@@ -70,32 +74,170 @@ OFFLINE_SCENARIOS: list[tuple[str, CallSite, RouteSignals]] = [
     ("supervisor routing", CallSite.SUPERVISOR, supervisor_signals()),
     ("first SQL attempt", CallSite.DATA_SQL, data_sql_signals("CREATE TABLE peps (...)", 0)),
     ("SQL repair after one error", CallSite.DATA_SQL, data_sql_signals("CREATE TABLE peps", 1)),
-    (
-        "direct corpus question, 5 chunks",
-        CallSite.RESEARCH,
-        research_signals("What does PEP 8 recommend for indentation?", [CHUNK] * 5),
-    ),
-    (
-        "comparison question, 5 chunks",
-        CallSite.RESEARCH,
-        research_signals("Compare PEP 484 and PEP 526.", [CHUNK] * 5),
-    ),
-    (
-        "two-part question",
-        CallSite.RESEARCH,
-        research_signals("What is PEP 20? Who wrote it?", [CHUNK] * 2),
-    ),
+    ("grounded answer over 5 corpus chunks", CallSite.RESEARCH, research_signals([CHUNK] * 5)),
+    ("grounded answer over 2 web results", CallSite.RESEARCH, research_signals([CHUNK] * 2)),
+    ("research with no context retrieved", CallSite.RESEARCH, research_signals([])),
     (
         "research with extracted web pages, 12 chunks",
         CallSite.RESEARCH,
-        research_signals("What does PEP 8 recommend for indentation?", [CHUNK] * 12),
+        research_signals([CHUNK] * 12),
     ),
     ("whole-document summary", CallSite.SUMMARY, summary_signals("y" * 60_000)),
-    ("finalize one short result", CallSite.FINALIZE, finalize_signals(["short answer"])),
-    ("finalize small talk, no result", CallSite.FINALIZE, finalize_signals([])),
-    ("finalize two results", CallSite.FINALIZE, finalize_signals(["research", "summary"])),
-    ("finalize very large results", CallSite.FINALIZE, finalize_signals([CHUNK] * 12)),
+    (
+        "finalize one agent result",
+        CallSite.FINALIZE,
+        finalize_signals("What does PEP 8 say about tabs?", ["short answer"]),
+    ),
+    (
+        "finalize two agent results",
+        CallSite.FINALIZE,
+        finalize_signals("Summarize PEP 8 and compare it with PEP 257.", ["research", "summary"]),
+    ),
+    (
+        "finalize a greeting, no agent result",
+        CallSite.FINALIZE,
+        finalize_signals("Hello!", []),
+    ),
+    (
+        "finalize a comparison with no agent result",
+        CallSite.FINALIZE,
+        finalize_signals("Compare PEP 484 and PEP 526.", []),
+    ),
+    (
+        "finalize very large results",
+        CallSite.FINALIZE,
+        finalize_signals("Summarize these PEPs.", [CHUNK] * 12),
+    ),
 ]
+
+TurnStep = tuple[CallSite, RouteSignals]
+
+# Typical turns as call sequences of the planned M4 graph: the supervisor routes,
+# a worker answers, the supervisor decides to finish, and finalize streams the
+# answer. "knowledge" turns must involve at least two companies (ADR 0022);
+# "trivial" turns (a greeting) may stay on the fast tier.
+TYPICAL_TURNS: list[tuple[str, Literal["knowledge", "trivial"], list[TurnStep]]] = [
+    (
+        "corpus question",
+        "knowledge",
+        [
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.RESEARCH, research_signals([CHUNK] * 5)),
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.FINALIZE, finalize_signals("What does PEP 8 say about tabs?", ["a"])),
+        ],
+    ),
+    (
+        "current-events question with web results",
+        "knowledge",
+        [
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.RESEARCH, research_signals([CHUNK] * 2)),
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.FINALIZE, finalize_signals("What is new in Python this month?", ["a"])),
+        ],
+    ),
+    (
+        "comparison question",
+        "knowledge",
+        [
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.RESEARCH, research_signals([CHUNK] * 5)),
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.FINALIZE, finalize_signals("Compare PEP 484 and PEP 526.", ["a"])),
+        ],
+    ),
+    (
+        "research over extracted web pages",
+        "knowledge",
+        [
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.RESEARCH, research_signals([CHUNK] * 12)),
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.FINALIZE, finalize_signals("What changed in PEP 8?", ["a"])),
+        ],
+    ),
+    (
+        "document summary",
+        "knowledge",
+        [
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.SUMMARY, summary_signals("y" * 60_000)),
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.FINALIZE, finalize_signals("Summarize PEP 8.", ["a"])),
+        ],
+    ),
+    (
+        "counting question",
+        "knowledge",
+        [
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.DATA_SQL, data_sql_signals("CREATE TABLE peps (...)", 0)),
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.FINALIZE, finalize_signals("How many PEPs are Final?", ["a"])),
+        ],
+    ),
+    (
+        "counting question with one SQL repair",
+        "knowledge",
+        [
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.DATA_SQL, data_sql_signals("CREATE TABLE peps (...)", 0)),
+            (CallSite.DATA_SQL, data_sql_signals("CREATE TABLE peps (...)", 1)),
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.FINALIZE, finalize_signals("How many PEPs are Final?", ["a"])),
+        ],
+    ),
+    (
+        "research plus summary",
+        "knowledge",
+        [
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.RESEARCH, research_signals([CHUNK] * 5)),
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.SUMMARY, summary_signals("y" * 40_000)),
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.FINALIZE, finalize_signals("Explain and summarize PEP 8.", ["a", "b"])),
+        ],
+    ),
+    (
+        "comparison answered directly, no agent",
+        "knowledge",
+        [
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.FINALIZE, finalize_signals("Compare PEP 484 and PEP 526.", [])),
+        ],
+    ),
+    (
+        "greeting",
+        "trivial",
+        [
+            (CallSite.SUPERVISOR, supervisor_signals()),
+            (CallSite.FINALIZE, finalize_signals("Hello!", [])),
+        ],
+    ),
+]
+
+
+def typical_turn_rows() -> list[dict[str, Any]]:
+    """Route each step of each typical turn and report the companies involved."""
+    rows = []
+    for name, kind, steps in TYPICAL_TURNS:
+        decisions = [route(site, signals, all_healthy()) for site, signals in steps]
+        companies = sorted({d.company for d in decisions})
+        rows.append(
+            {
+                "turn": name,
+                "kind": kind,
+                "steps": [
+                    {"call_site": d.call_site.value, "rule_id": d.rule_id, "provider": d.provider}
+                    for d in decisions
+                ],
+                "companies": companies,
+                "meets_two_provider_rule": kind == "trivial" or len(companies) >= 2,
+            }
+        )
+    return rows
 
 
 def _decision_row(name: str, decision: RouteDecision) -> dict[str, Any]:
@@ -135,7 +277,7 @@ def offline_report() -> dict[str, Any]:
         (
             "OpenAI key missing",
             CallSite.RESEARCH,
-            research_signals("Compare PEP 484 and PEP 526.", [CHUNK]),
+            research_signals([CHUNK]),
             all_healthy({"openai": False, "anthropic": True, "google": True}),
         )
     )
@@ -151,16 +293,25 @@ def offline_report() -> dict[str, Any]:
         _decision_row(name, route(site, signals, health))
         for name, site, signals, health in degraded_cases
     ]
+    turns = typical_turn_rows()
     drift = routing_doc_drift()
     rows_compared = sum(len(rows) for rows in expected_tables().values())
     checks = {
         "T-ROUTE-03": {
-            "description": "Decision matrix over signal combinations with no failures injected",
+            "description": "Decision matrix over signal combinations with no failures injected, "
+            "and typical turns: every knowledge turn involves at least two companies",
             "decisions": normal,
             "providers_selected": providers,
             "companies_selected": companies,
             "fallback_dimension_used": any(r["dimension"] == "fallback" for r in normal),
-            "passed": len(companies) >= 2 and not any(r["dimension"] == "fallback" for r in normal),
+            "typical_turns": turns,
+            "knowledge_turns_with_two_or_more_companies": sum(
+                1 for r in turns if r["kind"] == "knowledge" and len(r["companies"]) >= 2
+            ),
+            "knowledge_turns": sum(1 for r in turns if r["kind"] == "knowledge"),
+            "passed": len(companies) >= 2
+            and not any(r["dimension"] == "fallback" for r in normal)
+            and all(r["meets_two_provider_rule"] for r in turns),
         },
         "T-ROUTE-05-routing": {
             "description": "Router decisions when a primary is unavailable (no model call)",
@@ -216,12 +367,6 @@ PEP8_CONTEXT = (
     "preferred indentation method; tabs should be used solely to remain consistent "
     "with code that is already indented with tabs."
 )
-TYPING_CONTEXT = [
-    "[S1] pep-0484#s01-c01: PEP 484 introduces a standard syntax for type hints on "
-    "function parameters and return values, checked by external tools.",
-    "[S2] pep-0526#s01-c01: PEP 526 adds syntax for annotating variables, including "
-    "class and instance variables, instead of type comments.",
-]
 SUMMARY_DOCUMENT = (
     "PEP 1 describes the purpose of Python Enhancement Proposals and how they are "
     "written and reviewed. A PEP is a design document that gives information to the "
@@ -252,15 +397,26 @@ class Scenario:
     executor_options: str = "default"
 
 
+ROUTE_SYSTEM = (
+    "Route the request to one agent: research (corpus or web questions), summary "
+    "(summarize a document), data (counts and filters over PEP metadata), or finish "
+    "(no agent needed, for example a greeting). Give a one-sentence reason."
+)
+SQL_SYSTEM = "Write one read-only SQLite SELECT statement for the question."
+SQL_QUESTION = "How many PEPs have the status Final?"
+GREETING = "Hello! What can you help me with?"
+PEP8_QUESTION = (
+    f"Sources:\n{PEP8_CONTEXT}\n\nQuestion: What indentation does PEP 8 recommend? "
+    "Answer in one sentence and cite [S1]."
+)
+AGENT_RESULTS = [
+    "Research Agent: PEP 8 recommends 4 spaces per indentation level [S1].",
+    "Summary Agent: PEP 1 defines what a PEP is, its three kinds, and its statuses.",
+]
+
+
 def online_scenarios() -> list[Scenario]:
-    route_prompt = [
-        SystemMessage(
-            content="Route the request to one agent: research (corpus or web questions), "
-            "summary (summarize a document), data (counts and filters over PEP metadata), "
-            "or finish. Give a one-sentence reason."
-        ),
-        HumanMessage(content="How many PEPs have the status Final?"),
-    ]
+    route_prompt = [SystemMessage(content=ROUTE_SYSTEM), HumanMessage(content=SQL_QUESTION)]
     return [
         Scenario(
             name="supervisor-structured",
@@ -274,38 +430,38 @@ def online_scenarios() -> list[Scenario]:
             expected_rule="supervisor.fast",
         ),
         Scenario(
-            name="research-simple-stream",
-            purpose="Fast tier for a direct question over small context, streamed",
-            call_site=CallSite.RESEARCH,
-            signals=research_signals("What indentation does PEP 8 recommend?", [PEP8_CONTEXT]),
+            name="data-sql-first-structured",
+            purpose="First SQL attempt on the fast tier, json_schema output",
+            call_site=CallSite.DATA_SQL,
+            signals=data_sql_signals(SCHEMA, 0),
             messages=[
-                SYSTEM,
-                HumanMessage(
-                    content=f"Sources:\n{PEP8_CONTEXT}\n\nQuestion: What indentation does "
-                    "PEP 8 recommend? Answer in one sentence and cite [S1]."
-                ),
+                SystemMessage(content=SQL_SYSTEM),
+                HumanMessage(content=f"Schema: {SCHEMA}\nQuestion: {SQL_QUESTION}"),
             ],
-            mode="stream",
+            mode="structured",
+            schema=SqlQuery,
             expected_providers=("google",),
-            expected_rule="research.simple",
+            expected_rule="data_sql.fast",
         ),
         Scenario(
-            name="research-complex-stream",
-            purpose="Reasoning tier for a comparison question, streamed",
+            name="finalize-direct-stream",
+            purpose="A trivial greeting with no agent result stays on the fast tier, streamed",
+            call_site=CallSite.FINALIZE,
+            signals=finalize_signals(GREETING, []),
+            messages=[SYSTEM, HumanMessage(content=GREETING)],
+            mode="stream",
+            expected_providers=("google",),
+            expected_rule="finalize.direct",
+        ),
+        Scenario(
+            name="research-grounded-stream",
+            purpose="A grounded answer over retrieved context uses the reasoning tier, streamed",
             call_site=CallSite.RESEARCH,
-            signals=research_signals("Compare PEP 484 and PEP 526.", TYPING_CONTEXT),
-            messages=[
-                SYSTEM,
-                HumanMessage(
-                    content="Sources:\n"
-                    + "\n".join(TYPING_CONTEXT)
-                    + "\n\nQuestion: Compare PEP 484 and PEP 526 in two sentences, citing "
-                    "[S1] and [S2]."
-                ),
-            ],
+            signals=research_signals([PEP8_CONTEXT]),
+            messages=[SYSTEM, HumanMessage(content=PEP8_QUESTION)],
             mode="stream",
             expected_providers=("openai",),
-            expected_rule="research.complex",
+            expected_rule="research.grounded",
         ),
         Scenario(
             name="data-sql-escalate-structured",
@@ -313,18 +469,37 @@ def online_scenarios() -> list[Scenario]:
             call_site=CallSite.DATA_SQL,
             signals=data_sql_signals(SCHEMA, 1),
             messages=[
-                SystemMessage(
-                    content="Write one read-only SQLite SELECT statement for the question."
-                ),
+                SystemMessage(content=SQL_SYSTEM),
                 HumanMessage(
                     content=f"Schema: {SCHEMA}\nPrevious attempt failed: no such column: "
-                    "state\nQuestion: How many PEPs have the status Final?"
+                    f"state\nQuestion: {SQL_QUESTION}"
                 ),
             ],
             mode="structured",
             schema=SqlQuery,
             expected_providers=("openai",),
             expected_rule="data_sql.escalate",
+        ),
+        Scenario(
+            name="finalize-integrate-stream",
+            purpose="The final answer integrating two agent results uses the reasoning tier",
+            call_site=CallSite.FINALIZE,
+            signals=finalize_signals(
+                "What indentation does PEP 8 recommend, and what does PEP 1 cover?",
+                AGENT_RESULTS,
+            ),
+            messages=[
+                SYSTEM,
+                HumanMessage(
+                    content="Agent results:\n"
+                    + "\n".join(AGENT_RESULTS)
+                    + "\n\nQuestion: What indentation does PEP 8 recommend, and what does "
+                    "PEP 1 cover? Answer in two sentences, keeping the citation."
+                ),
+            ],
+            mode="stream",
+            expected_providers=("openai",),
+            expected_rule="finalize.integrate",
         ),
         Scenario(
             name="summary-stream",
@@ -549,6 +724,7 @@ async def online_report(settings: Settings, max_usd: float) -> dict[str, Any]:
         "mode": "online",
         "credentials_configured": settings.credential_status(),
         "models": {p: settings.provider_model(p) for p in PROVIDERS},
+        "gemini_thinking_level": GEMINI_THINKING_LEVEL or "model default (medium)",
         "max_usd": max_usd,
         "estimated_total_cost_usd": round(spent, 8),
         "scenarios": results,
@@ -576,6 +752,9 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--offline", action="store_true", help="Router matrix and doc check.")
     mode.add_argument("--online", action="store_true", help="Bounded live calls (paid).")
+    mode.add_argument(
+        "--gemini-thinking", action="store_true", help="Gemini thinking-level comparison (paid)."
+    )
     parser.add_argument("--env-file", default=str(ASSIGNMENT_ROOT / ".env"))
     parser.add_argument("--output", required=True, help="Fresh evidence path to write.")
     parser.add_argument("--max-usd", type=float, default=DEFAULT_LIMIT_USD)
@@ -589,7 +768,12 @@ def main(argv: list[str] | None = None) -> int:
         if not 0 < args.max_usd <= HARD_LIMIT_USD:
             raise SystemExit(f"--max-usd must be above 0 and at most {HARD_LIMIT_USD}.")
         settings = Settings(_env_file=Path(args.env_file))  # type: ignore[call-arg]
-        report = asyncio.run(online_report(settings, args.max_usd))
+        if args.gemini_thinking:
+            from src.llm.thinking_probe import thinking_report
+
+            report = asyncio.run(thinking_report(settings, args.max_usd))
+        else:
+            report = asyncio.run(online_report(settings, args.max_usd))
         report["env_file_present"] = Path(args.env_file).is_file()
     write_report(report, output)
     return 0 if report["passed"] else 1

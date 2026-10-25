@@ -1,6 +1,8 @@
 """T-ROUTE-03: the router varies under normal conditions and matches the rule table.
 
 These tests call the pure router only; no model, network, or clock is involved.
+Since ADR 0022 they also prove that every typical knowledge turn involves at least
+two companies.
 """
 
 from __future__ import annotations
@@ -28,7 +30,6 @@ from src.llm import (
 )
 from src.llm.health import ProviderHealth
 from src.llm.rules import (
-    FINALIZE_SHORT_TOKENS,
     LONG_CONTEXT_TOKENS,
     match_rule,
     rules_for,
@@ -57,41 +58,33 @@ MATRIX: list[tuple[str, CallSite, RouteSignals, Provider, str, str]] = [
         "capability",
     ),
     (
-        "direct corpus question",
+        "grounded corpus question",
         CallSite.RESEARCH,
-        research_signals("What does PEP 8 say about tabs?", [CHUNK] * 3),
-        "google",
-        "research.simple",
-        "cost",
-    ),
-    (
-        "comparison question",
-        CallSite.RESEARCH,
-        research_signals("Compare PEP 484 and PEP 526.", [CHUNK] * 3),
+        research_signals([CHUNK] * 3),
         "openai",
-        "research.complex",
+        "research.grounded",
         "capability",
     ),
     (
-        "two-part question",
+        "grounded answer over one web result",
         CallSite.RESEARCH,
-        research_signals("What is PEP 20? Who wrote it?", [CHUNK]),
+        research_signals([CHUNK]),
         "openai",
-        "research.complex",
+        "research.grounded",
         "capability",
     ),
     (
-        "multi-step question",
+        "research with nothing retrieved",
         CallSite.RESEARCH,
-        research_signals("Walk me through the history of PEP 572.", [CHUNK]),
+        research_signals([]),
         "openai",
-        "research.complex",
+        "research.grounded",
         "capability",
     ),
     (
         "large research context",
         CallSite.RESEARCH,
-        research_signals("What does PEP 8 say about tabs?", [CHUNK] * 11),
+        research_signals([CHUNK] * 11),
         "anthropic",
         "research.long_context",
         "capability",
@@ -105,33 +98,49 @@ MATRIX: list[tuple[str, CallSite, RouteSignals, Provider, str, str]] = [
         "capability",
     ),
     (
-        "single short result",
+        "one agent result",
         CallSite.FINALIZE,
-        finalize_signals(["one short answer"]),
-        "google",
-        "finalize.single",
-        "hybrid",
-    ),
-    (
-        "no agent result (small talk)",
-        CallSite.FINALIZE,
-        finalize_signals([]),
-        "google",
-        "finalize.single",
-        "hybrid",
-    ),
-    (
-        "two results to integrate",
-        CallSite.FINALIZE,
-        finalize_signals(["research answer", "summary answer"]),
+        finalize_signals("What does PEP 8 say about tabs?", ["one short answer"]),
         "openai",
         "finalize.integrate",
         "hybrid",
     ),
     (
+        "two results to integrate",
+        CallSite.FINALIZE,
+        finalize_signals("Explain PEP 8 and summarize it.", ["research", "summary"]),
+        "openai",
+        "finalize.integrate",
+        "hybrid",
+    ),
+    (
+        "greeting with no agent result",
+        CallSite.FINALIZE,
+        finalize_signals("Hello!", []),
+        "google",
+        "finalize.direct",
+        "hybrid",
+    ),
+    (
+        "comparison answered with no agent result",
+        CallSite.FINALIZE,
+        finalize_signals("Compare PEP 484 and PEP 526.", []),
+        "openai",
+        "finalize.complex_direct",
+        "hybrid",
+    ),
+    (
+        "two-part question answered with no agent result",
+        CallSite.FINALIZE,
+        finalize_signals("What is PEP 20? Who wrote it?", []),
+        "openai",
+        "finalize.complex_direct",
+        "hybrid",
+    ),
+    (
         "very large results",
         CallSite.FINALIZE,
-        finalize_signals([CHUNK] * 11),
+        finalize_signals("Summarize these.", [CHUNK] * 11),
         "anthropic",
         "finalize.long_context",
         "hybrid",
@@ -220,7 +229,10 @@ def test_tiers_follow_adr_0003() -> None:
 
 @pytest.mark.parametrize(
     ("tokens", "expected"),
-    [(LONG_CONTEXT_TOKENS, "research.simple"), (LONG_CONTEXT_TOKENS + 1, "research.long_context")],
+    [
+        (LONG_CONTEXT_TOKENS, "research.grounded"),
+        (LONG_CONTEXT_TOKENS + 1, "research.long_context"),
+    ],
 )
 def test_long_context_threshold_boundary(tokens: int, expected: str) -> None:
     signals = RouteSignals(context_tokens=tokens)
@@ -228,16 +240,89 @@ def test_long_context_threshold_boundary(tokens: int, expected: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("tokens", "expected"),
-    [(FINALIZE_SHORT_TOKENS, "finalize.single"), (FINALIZE_SHORT_TOKENS + 1, "finalize.integrate")],
+    ("signals", "expected"),
+    [
+        (RouteSignals(agent_result_count=0), "finalize.direct"),
+        (RouteSignals(agent_result_count=1, context_tokens=10), "finalize.integrate"),
+        (RouteSignals(agent_result_count=0, part_count=2), "finalize.complex_direct"),
+        (RouteSignals(agent_result_count=0, comparison=True), "finalize.complex_direct"),
+        (RouteSignals(agent_result_count=0, multi_step=True), "finalize.complex_direct"),
+        (
+            RouteSignals(agent_result_count=1, context_tokens=LONG_CONTEXT_TOKENS + 1),
+            "finalize.long_context",
+        ),
+    ],
 )
-def test_finalize_short_threshold_boundary(tokens: int, expected: str) -> None:
-    signals = RouteSignals(context_tokens=tokens, agent_result_count=1)
+def test_finalize_rules(signals: RouteSignals, expected: str) -> None:
     assert route(CallSite.FINALIZE, signals, all_healthy(), today=TODAY).rule_id == expected
 
 
+def test_only_trivial_replies_and_dispatch_stay_on_the_fast_tier() -> None:
+    fast_rules = {rule.rule_id for rule in RULES if rule.tier.value == "fast"}
+    assert fast_rules == {"supervisor.fast", "data_sql.fast", "finalize.direct"}
+
+
+def _turn_companies(steps: list[tuple[CallSite, RouteSignals]]) -> set[str]:
+    return {route(site, signals, all_healthy(), today=TODAY).company for site, signals in steps}
+
+
+KNOWLEDGE_TURNS: dict[str, list[tuple[CallSite, RouteSignals]]] = {
+    "corpus question": [
+        (CallSite.SUPERVISOR, supervisor_signals()),
+        (CallSite.RESEARCH, research_signals([CHUNK] * 5)),
+        (CallSite.SUPERVISOR, supervisor_signals()),
+        (CallSite.FINALIZE, finalize_signals("What does PEP 8 say about tabs?", ["answer"])),
+    ],
+    "web question": [
+        (CallSite.SUPERVISOR, supervisor_signals()),
+        (CallSite.RESEARCH, research_signals([CHUNK])),
+        (CallSite.SUPERVISOR, supervisor_signals()),
+        (CallSite.FINALIZE, finalize_signals("What is new in Python?", ["answer"])),
+    ],
+    "summary": [
+        (CallSite.SUPERVISOR, supervisor_signals()),
+        (CallSite.SUMMARY, summary_signals("y" * 30_000)),
+        (CallSite.SUPERVISOR, supervisor_signals()),
+        (CallSite.FINALIZE, finalize_signals("Summarize PEP 8.", ["summary"])),
+    ],
+    "counting": [
+        (CallSite.SUPERVISOR, supervisor_signals()),
+        (CallSite.DATA_SQL, data_sql_signals("CREATE TABLE peps (number INTEGER)", 0)),
+        (CallSite.SUPERVISOR, supervisor_signals()),
+        (CallSite.FINALIZE, finalize_signals("How many PEPs are Final?", ["42"])),
+    ],
+    "direct comparison, no agent": [
+        (CallSite.SUPERVISOR, supervisor_signals()),
+        (CallSite.FINALIZE, finalize_signals("Compare PEP 484 and PEP 526.", [])),
+    ],
+}
+
+
+@pytest.mark.parametrize("turn", sorted(KNOWLEDGE_TURNS))
+def test_every_typical_knowledge_turn_uses_at_least_two_companies(turn: str) -> None:
+    assert len(_turn_companies(KNOWLEDGE_TURNS[turn])) >= 2
+
+
+def test_a_greeting_may_stay_on_the_fast_tier_with_its_reason() -> None:
+    steps = [
+        (CallSite.SUPERVISOR, supervisor_signals()),
+        (CallSite.FINALIZE, finalize_signals("Hello!", [])),
+    ]
+    assert _turn_companies(steps) == {"Google"}
+    decision = route(CallSite.FINALIZE, steps[1][1], all_healthy(), today=TODAY)
+    assert "trivial direct reply" in decision.reason
+
+
+def test_the_evidence_tool_turns_all_meet_the_two_provider_rule() -> None:
+    from src.llm.probe import typical_turn_rows
+
+    rows = typical_turn_rows()
+    assert all(row["meets_two_provider_rule"] for row in rows)
+    assert sum(1 for row in rows if row["kind"] == "knowledge") >= 8
+
+
 def test_route_is_deterministic() -> None:
-    signals = research_signals("Compare PEP 8 and PEP 257.", [CHUNK])
+    signals = research_signals([CHUNK])
     first = route(CallSite.RESEARCH, signals, all_healthy(), today=TODAY)
     second = route(CallSite.RESEARCH, signals, all_healthy(), today=TODAY)
     assert first == second
@@ -316,9 +401,11 @@ def test_query_shape(query: str, parts: int, comparison: bool, multi_step: bool)
 
 
 def test_signal_builders_estimate_tokens_as_characters_over_four() -> None:
-    assert research_signals("q", ["a" * 400, "b" * 401]).context_tokens == 100 + 101
+    assert research_signals(["a" * 400, "b" * 401]).context_tokens == 100 + 101
     assert summary_signals("c" * 4_000).document_tokens == 1_000
-    assert finalize_signals(["d" * 8, "e" * 8]).agent_result_count == 2
+    shaped = finalize_signals("Compare A and B? And why?", ["d" * 8, "e" * 8])
+    assert (shaped.agent_result_count, shaped.context_tokens) == (2, 4)
+    assert (shaped.part_count, shaped.comparison) == (2, True)
     assert data_sql_signals("f" * 40, 2).sql_error_count == 2
     assert route(CallSite.SUMMARY, summary_signals("x"), all_healthy(), today=TODAY).signals[
         "token_estimate"

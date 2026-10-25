@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M3",
+    "previous_status": "complete",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-25T214048Z-m3-routing-and-latency-decisions.md",
+      "sha256": "fc82308dc9dfa2695c39f916d829fde0fa83c4798569899d82a5c0253ea44847"
+    }
+  ],
+  "git_commit": "6b7843cc909982cd3f93124899629bf1a74e46c4",
+  "id": "01792964555786619000-5de3c0f02fbb",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M3 reopened for the owner-directed routing and Gemini latency changes in ADR 0022; earlier M3 evidence stays unchanged.",
+  "timestamp_utc": "2026-10-25T21:42:35.786639+00:00"
+}

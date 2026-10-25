@@ -11,18 +11,20 @@ or price changes in the code and not here, that test fails.
 The router is **hybrid**. Each LLM call site has an ordered list of rules over
 signals read from graph state. The first matching rule picks a tier:
 
-- **cost-based** rules send short, structured, or direct work to the cheapest
-  fast model;
-- **capability-based** rules send multi-part, comparative, analytic, repaired, or
-  long-context work to a stronger model;
-- **hybrid** rules (the final answer) start cheap and escalate when the answer has
-  to integrate several results or a lot of text;
+- **cost-based** rules send short structured work (supervisor routing, the first
+  SQL attempt) to the cheapest fast model;
+- **capability-based** rules send grounded research answers, SQL repairs,
+  summaries, and long-context work to a stronger model;
+- **hybrid** rules (the final answer) use the reasoning tier whenever the answer
+  integrates agent results or the question is multi-part or analytic, and keep
+  only a trivial direct reply, such as a greeting, on the fast tier;
 - the **fallback** rule moves to the next healthy provider when the chosen one is
   unavailable or fails.
 
 Three companies are wired in: OpenAI, Anthropic, and Google. Under normal
-conditions different signals select different companies (Section 3), so the
-router does not always pick the same provider. Every call produces a
+conditions different signals select different companies (Section 3), and every
+typical knowledge turn involves at least two of them (ADR 0022), so the router
+does not always pick the same provider. Every call produces a
 `RouteDecision` with the provider, exact model ID, dimension, rule, signals,
 candidates, and a plain-language reason (Section 6). M4 emits it as an
 `llm_route` trace event before the call, and the UI shows it per turn (M5).
@@ -43,11 +45,12 @@ Why each provider holds its tier:
 
 - **Fast: Gemini 3.8 Flash.** It costs $0.75 input and $3.75 output per million
   tokens, against $2 and $10 for the other two (Section 7), and serves the
-  handout's "fast, cost-sensitive generation" role. It is used where the output is
-  short or the task is direct.
+  handout's "fast, cost-sensitive generation" role. It handles short structured
+  work (supervisor routing, the first SQL attempt) and trivial direct replies,
+  at a lowered thinking level (Section 8).
 - **Reasoning: OpenAI gpt-6-sol.** It is the "frontier reasoning and synthesis
-  baseline" role: multi-part and comparative research, repairing failed SQL, and
-  integrating several agent results.
+  baseline" role: grounded research answers with citations, the final answer that
+  integrates agent results, and repairing failed SQL.
 - **Long context: Anthropic Claude Sonnet 5.5.** Its full 1M-token context is
   billed at the standard rate, while gpt-6-sol charges more above 272K input
   tokens. It had the fastest time to first text in M1 (0.71 s, against 2.50 s
@@ -70,30 +73,31 @@ the last rule of each call site always matches.
 | `data_sql.escalate` | Data Agent SQL | sql_error_count >= 1 | reasoning | OpenAI | Anthropic, then Google Gemini | capability |
 | `data_sql.fast` | Data Agent SQL | Otherwise (first SQL attempt) | fast | Google Gemini | OpenAI, then Anthropic | cost |
 | `research.long_context` | Research synthesis | context_tokens > 12000 | long_context | Anthropic | OpenAI, then Google Gemini | capability |
-| `research.complex` | Research synthesis | part_count >= 2, or comparison wording, or multi-step wording | reasoning | OpenAI | Anthropic, then Google Gemini | capability |
-| `research.simple` | Research synthesis | Otherwise (single direct question, context at or under the threshold) | fast | Google Gemini | OpenAI, then Anthropic | cost |
+| `research.grounded` | Research synthesis | Otherwise (grounded synthesis at or under the long-context threshold) | reasoning | OpenAI | Anthropic, then Google Gemini | capability |
 | `summary.long_context` | Summary | Always (whole-document summaries) | long_context | Anthropic | OpenAI, then Google Gemini | capability |
 | `finalize.long_context` | Finalize | context_tokens > 12000 | long_context | Anthropic | OpenAI, then Google Gemini | hybrid |
-| `finalize.integrate` | Finalize | agent_result_count >= 2, or context_tokens > 4000 | reasoning | OpenAI | Anthropic, then Google Gemini | hybrid |
-| `finalize.single` | Finalize | Otherwise (at most one result of up to 4000 tokens) | fast | Google Gemini | OpenAI, then Anthropic | hybrid |
+| `finalize.integrate` | Finalize | agent_result_count >= 1 | reasoning | OpenAI | Anthropic, then Google Gemini | hybrid |
+| `finalize.complex_direct` | Finalize | No agent result, but part_count >= 2, or comparison wording, or multi-step wording | reasoning | OpenAI | Anthropic, then Google Gemini | hybrid |
+| `finalize.direct` | Finalize | Otherwise (no agent result and a single simple query, such as a greeting) | fast | Google Gemini | OpenAI, then Anthropic | hybrid |
 | `fallback.next_healthy` | Any call | Primary not configured, circuit open, or context window too small; or the attempt failed (provider error, timeout, refusal, empty or invalid output) | same tier | - | Next healthy provider in the tier's fixed order | fallback |
 <!-- routing-rules:end -->
 
 What this means for typical turns in the planned M4 graph, with no failures (the
-graph itself is built in M4):
+graph itself is built in M4). T-ROUTE-03 checks these sequences.
 
-| Turn | Calls and providers |
-| --- | --- |
-| A direct corpus question | supervisor (Gemini), research.simple (Gemini), finalize.single (Gemini) |
-| A comparison question | supervisor (Gemini), research.complex (OpenAI), finalize.single (Gemini) |
-| "Summarize PEP 8" | supervisor (Gemini), summary.long_context (Anthropic), finalize.single (Gemini) |
-| A counting question with one SQL repair | supervisor (Gemini), data_sql.fast (Gemini), data_sql.escalate (OpenAI), finalize.single (Gemini) |
-| A research-plus-summary question | supervisor (Gemini), research (Gemini or OpenAI), summary (Anthropic), finalize.integrate (OpenAI) |
+| Turn | Calls and providers | Companies |
+| --- | --- | --- |
+| A corpus question | supervisor.fast (Gemini), research.grounded (OpenAI), finalize.integrate (OpenAI) | 2 |
+| A current-events question with web results | supervisor.fast (Gemini), research.grounded (OpenAI), finalize.integrate (OpenAI) | 2 |
+| Research over extracted full web pages | supervisor.fast (Gemini), research.long_context (Anthropic), finalize.integrate (OpenAI) | 3 |
+| "Summarize PEP 8" | supervisor.fast (Gemini), summary.long_context (Anthropic), finalize.integrate (OpenAI) | 3 |
+| A counting question | supervisor.fast (Gemini), data_sql.fast (Gemini), finalize.integrate (OpenAI) | 2 |
+| A counting question with one SQL repair | supervisor.fast (Gemini), data_sql.fast (Gemini), data_sql.escalate (OpenAI), finalize.integrate (OpenAI) | 2 |
+| A research-plus-summary question | supervisor.fast (Gemini), research.grounded (OpenAI), summary.long_context (Anthropic), finalize.integrate (OpenAI) | 3 |
+| A greeting | supervisor.fast (Gemini), finalize.direct (Gemini) | 1 (trivial reply) |
 
-A simple single-agent turn can run entirely on the fast tier. That is the cost
-rule working, not a fixed choice: each decision's reason states the rule and the
-signal values, and the next comparative, multi-part, or summary request moves to
-another company.
+Every knowledge turn involves at least two companies. Only a trivial reply, such
+as a greeting, stays on the fast tier alone, and its reason says so.
 
 ## 4. Signals
 
@@ -107,9 +111,9 @@ tokenizer download.
 | `input_tokens` | Estimated prompt size of the call | Characters / 4 over the actual messages (the executor fills it) |
 | `context_tokens` | Retrieved context, the SQL schema, or the agent results to integrate | Characters / 4 |
 | `document_tokens` | Size of the document to summarize | Characters / 4 |
-| `part_count` | Question parts in the query | The largest of: question marks, list items, and 1 + questions joined by "and", "also", "then", a comma, or a semicolon before a question word |
-| `comparison` | Comparison wording | compare, comparison, contrast, versus, vs, difference(s) between, differ(s) from, trade-off(s), pros and cons, similarity, better than, worse than |
-| `multi_step` | Multi-step or analytic wording | step by step, walk (me) through, in detail, implication(s), analyze, analysis, evaluate, evolution, evolved, history of, over time, timeline, reason about, justify, derive |
+| `part_count` | Question parts in the query (finalize only) | The largest of: question marks, list items, and 1 + questions joined by "and", "also", "then", a comma, or a semicolon before a question word |
+| `comparison` | Comparison wording (finalize only) | compare, comparison, contrast, versus, vs, difference(s) between, differ(s) from, trade-off(s), pros and cons, similarity, better than, worse than |
+| `multi_step` | Multi-step or analytic wording (finalize only) | step by step, walk (me) through, in detail, implication(s), analyze, analysis, evaluate, evolution, evolved, history of, over time, timeline, reason about, justify, derive |
 | `sql_error_count` | Earlier SQL attempts that failed validation | Counted by the Data Agent |
 | `agent_result_count` | Agent results the final answer integrates | Length of the agent results list |
 
@@ -122,7 +126,6 @@ decision. Billing and cost use the provider-reported usage instead (Section 7).
 | Threshold | Value (estimated tokens or count) |
 | --- | --- |
 | `LONG_CONTEXT_TOKENS` | 12,000 |
-| `FINALIZE_SHORT_TOKENS` | 4,000 |
 | `COMPLEX_PART_COUNT` | 2 |
 | `SQL_ESCALATE_AFTER_ERRORS` | 1 |
 | `OUTPUT_RESERVE_TOKENS` | 8,192 |
@@ -133,16 +136,16 @@ decision. Billing and cost use the provider-reported usage instead (Section 7).
   to 4,000 tokens. Context only exceeds it when the research step pulls full web
   pages or many documents, which is when long-context synthesis pays off. A
   whole PEP can exceed it on its own.
-- `FINALIZE_SHORT_TOKENS` separates presenting one short result from rewriting a
-  long one faithfully.
-- `COMPLEX_PART_COUNT` of 2 means any second question part counts as complex.
+- `COMPLEX_PART_COUNT` of 2 means any second question part makes a direct reply
+  non-trivial, so it uses the reasoning tier.
 - One failed SQL validation is enough to escalate. Retrying the same cheap model
   on the same error rarely helps.
 - `OUTPUT_RESERVE_TOKENS` keeps room for the answer when checking a model's
   context window. It is not an output cap: no call limits its output below the
   model's own maximum.
 
-ADR 0021 records these values and the alternatives considered.
+ADR 0021 records these values and the alternatives considered; ADR 0022 removed
+`FINALIZE_SHORT_TOKENS` when grounded answers moved to the reasoning tier.
 
 ## 6. Fallback, circuit breaker, and timeouts
 
@@ -202,7 +205,7 @@ ADR 0021 records these values and the alternatives considered.
 ### The `llm_route` payload
 
 `RouteDecision.to_trace_payload()` returns the event body. An example for a
-comparison question, produced by the router with no failures:
+grounded research answer, produced by the router with no failures:
 
 ```json
 {
@@ -214,14 +217,11 @@ comparison question, produced by the router with no failures:
   "model": "gpt-6-sol",
   "tier": "reasoning",
   "dimension": "capability",
-  "rule_id": "research.complex",
-  "matched_rule_id": "research.complex",
+  "rule_id": "research.grounded",
+  "matched_rule_id": "research.grounded",
   "signals": {
     "input_tokens": 3100,
     "context_tokens": 2400,
-    "part_count": 1,
-    "comparison": true,
-    "multi_step": false,
     "token_estimate": "chars/4"
   },
   "candidates": [
@@ -229,7 +229,7 @@ comparison question, produced by the router with no failures:
     {"provider": "anthropic", "company": "Anthropic", "model": "claude-sonnet-5-5", "status": "standby", "note": "eligible fallback"},
     {"provider": "google", "company": "Google", "model": "gemini-3.8-flash", "status": "standby", "note": "eligible fallback"}
   ],
-  "reason": "Research synthesis: The question has comparison wording over about 2,400 context tokens, which needs multi-source reasoning. Rule research.complex selects the reasoning tier, whose primary is OpenAI gpt-6-sol. Multi-part, comparative, or analytic questions need stronger reasoning.",
+  "reason": "Research synthesis: Grounded research synthesis over about 2,400 retrieved or web context tokens (long-context threshold 12,000). Rule research.grounded selects the reasoning tier, whose primary is OpenAI gpt-6-sol. A grounded answer that cites retrieved or web sources is the user-facing synthesis, so it uses the reasoning tier (ADR 0022).",
   "fallback_from": null,
   "previous_failure": null
 }

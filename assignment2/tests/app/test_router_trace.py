@@ -115,7 +115,7 @@ async def test_async_listener_is_awaited() -> None:
         seen.append(decision.rule_id)
 
     await make_executor(logged_fakes([])).ainvoke(
-        CallSite.FINALIZE, finalize_signals(["a", "b"]), PROMPT, on_route=listener
+        CallSite.FINALIZE, finalize_signals("question", ["a", "b"]), PROMPT, on_route=listener
     )
     assert seen == ["finalize.integrate"]
 
@@ -124,9 +124,7 @@ def sample_decisions() -> list[RouteDecision]:
     healthy = all_healthy()
     return [
         route(CallSite.SUPERVISOR, RouteSignals(), healthy),
-        route(
-            CallSite.RESEARCH, research_signals("Compare PEP 8 and PEP 257", ["x" * 400]), healthy
-        ),
+        route(CallSite.RESEARCH, research_signals(["x" * 400]), healthy),
         route(CallSite.SUMMARY, summary_signals("y" * 400), healthy),
     ]
 

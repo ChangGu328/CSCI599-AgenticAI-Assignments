@@ -163,3 +163,26 @@ def test_refusal_markers_for_each_provider() -> None:
         )
         is None
     )
+
+
+def test_gemini_thinking_level_reaches_the_request() -> None:
+    from src.llm.providers import GEMINI_THINKING_LEVEL
+
+    settings = keyed_settings()
+    assert build_chat_model(settings, "google").thinking_level == GEMINI_THINKING_LEVEL  # type: ignore[attr-defined]
+    low = build_chat_model(settings, "google", gemini_thinking_level="low")
+    request = low._prepare_request([HumanMessage(content="hi")])  # type: ignore[attr-defined]
+    assert request["config"].thinking_config.thinking_level.value == "LOW"
+    plain = build_chat_model(settings, "google", gemini_thinking_level=None)
+    request = plain._prepare_request([HumanMessage(content="hi")])  # type: ignore[attr-defined]
+    assert request["config"].thinking_config is None
+
+
+def test_thinking_level_never_reaches_other_providers() -> None:
+    settings = keyed_settings()
+    openai = build_chat_model(settings, "openai", gemini_thinking_level="low")
+    payload = openai._get_request_payload([HumanMessage(content="hi")])  # type: ignore[attr-defined]
+    assert "reasoning_effort" not in payload and "thinking_level" not in payload
+    anthropic = build_chat_model(settings, "anthropic", gemini_thinking_level="low")
+    payload = anthropic._get_request_payload([HumanMessage(content="hi")])  # type: ignore[attr-defined]
+    assert "thinking" not in payload and forbidden_sampling_params(payload) == []

@@ -43,15 +43,16 @@ CALL_SITE_LABEL: Final[dict[CallSite, str]] = {
 RELEVANT_SIGNALS: Final[dict[CallSite, tuple[str, ...]]] = {
     CallSite.SUPERVISOR: ("input_tokens",),
     CallSite.DATA_SQL: ("input_tokens", "context_tokens", "sql_error_count"),
-    CallSite.RESEARCH: (
+    CallSite.RESEARCH: ("input_tokens", "context_tokens"),
+    CallSite.SUMMARY: ("input_tokens", "document_tokens"),
+    CallSite.FINALIZE: (
         "input_tokens",
         "context_tokens",
+        "agent_result_count",
         "part_count",
         "comparison",
         "multi_step",
     ),
-    CallSite.SUMMARY: ("input_tokens", "document_tokens"),
-    CallSite.FINALIZE: ("input_tokens", "context_tokens", "agent_result_count"),
 }
 
 COMPARISON_PATTERN: Final = re.compile(
@@ -169,21 +170,22 @@ def data_sql_signals(schema: str, sql_error_count: int) -> RouteSignals:
     return RouteSignals(context_tokens=estimate_tokens(schema), sql_error_count=sql_error_count)
 
 
-def research_signals(query: str, context: Sequence[str]) -> RouteSignals:
-    shape = analyze_query(query)
-    return RouteSignals(
-        context_tokens=estimate_total(context),
-        part_count=shape.part_count,
-        comparison=shape.comparison,
-        multi_step=shape.multi_step,
-    )
+def research_signals(context: Sequence[str]) -> RouteSignals:
+    """Signals for research synthesis over retrieved and web context."""
+    return RouteSignals(context_tokens=estimate_total(context))
 
 
 def summary_signals(document: str) -> RouteSignals:
     return RouteSignals(document_tokens=estimate_tokens(document))
 
 
-def finalize_signals(agent_results: Sequence[str]) -> RouteSignals:
+def finalize_signals(query: str, agent_results: Sequence[str]) -> RouteSignals:
+    """Signals for the final answer: agent results, their size, and the query shape."""
+    shape = analyze_query(query)
     return RouteSignals(
-        context_tokens=estimate_total(agent_results), agent_result_count=len(agent_results)
+        context_tokens=estimate_total(agent_results),
+        agent_result_count=len(agent_results),
+        part_count=shape.part_count,
+        comparison=shape.comparison,
+        multi_step=shape.multi_step,
     )

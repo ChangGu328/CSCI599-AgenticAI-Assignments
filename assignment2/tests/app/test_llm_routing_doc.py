@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from src.llm.docs_check import ROUTING_DOC, TABLES, marked_table, routing_doc_drift
-from src.llm.rules import RULES
+from src.llm.rules import RULES, rule_table_rows
 
 
 def test_routing_document_matches_the_code() -> None:
@@ -24,7 +24,8 @@ def test_drift_is_detected_when_a_rule_changes_in_the_document() -> None:
     )
     assert changed != text
     problems = routing_doc_drift(changed)
-    assert len(problems) == 1 and "routing-rules row 7" in problems[0]
+    row = [r[0] for r in rule_table_rows()].index("`summary.long_context`") + 1
+    assert len(problems) == 1 and f"routing-rules row {row}" in problems[0]
 
 
 def test_drift_is_detected_when_a_threshold_or_price_changes() -> None:

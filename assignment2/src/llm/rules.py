@@ -18,9 +18,8 @@ from src.llm.signals import CALL_SITE_LABEL, CallSite, RouteSignals
 
 Dimension = Literal["cost", "capability", "hybrid", "fallback"]
 
-# Thresholds (estimated tokens, characters / 4). See ADR 0021 for the rationale.
+# Thresholds (estimated tokens, characters / 4). See ADRs 0021 and 0022.
 LONG_CONTEXT_TOKENS: Final = 12_000
-FINALIZE_SHORT_TOKENS: Final = 4_000
 COMPLEX_PART_COUNT: Final = 2
 SQL_ESCALATE_AFTER_ERRORS: Final = 1
 # A candidate is skipped when the estimated prompt plus this reserve exceeds its
@@ -118,31 +117,19 @@ RULES: Final[tuple[Rule, ...]] = (
         ),
     ),
     Rule(
-        rule_id="research.complex",
+        rule_id="research.grounded",
         call_site=CallSite.RESEARCH,
-        condition=(
-            f"part_count >= {COMPLEX_PART_COUNT}, or comparison wording, or multi-step wording"
-        ),
+        condition="Otherwise (grounded synthesis at or under the long-context threshold)",
         tier=Tier.REASONING,
         dimension="capability",
-        rationale="Multi-part, comparative, or analytic questions need stronger reasoning.",
-        matches=_complex,
-        explain=lambda s: (
-            f"The question has {_complexity_text(s)} over about {s.context_tokens:,} context "
-            "tokens, which needs multi-source reasoning"
+        rationale=(
+            "A grounded answer that cites retrieved or web sources is the user-facing "
+            "synthesis, so it uses the reasoning tier (ADR 0022)."
         ),
-    ),
-    Rule(
-        rule_id="research.simple",
-        call_site=CallSite.RESEARCH,
-        condition="Otherwise (single direct question, context at or under the threshold)",
-        tier=Tier.FAST,
-        dimension="cost",
-        rationale="A direct lookup over modest context is answered well by the cheap tier.",
         matches=_always,
         explain=lambda s: (
-            f"A single direct question over about {s.context_tokens:,} context tokens "
-            f"(threshold {LONG_CONTEXT_TOKENS:,})"
+            f"Grounded research synthesis over about {s.context_tokens:,} retrieved or web "
+            f"context tokens (long-context threshold {LONG_CONTEXT_TOKENS:,})"
         ),
     ),
     Rule(
@@ -174,27 +161,45 @@ RULES: Final[tuple[Rule, ...]] = (
     Rule(
         rule_id="finalize.integrate",
         call_site=CallSite.FINALIZE,
-        condition=f"agent_result_count >= 2, or context_tokens > {FINALIZE_SHORT_TOKENS}",
+        condition="agent_result_count >= 1",
         tier=Tier.REASONING,
         dimension="hybrid",
-        rationale="Integrating several results, or one long result, needs stronger reasoning.",
-        matches=lambda s: s.agent_result_count >= 2 or s.context_tokens > FINALIZE_SHORT_TOKENS,
+        rationale=(
+            "The final answer integrates agent results and their citations, so it uses the "
+            "reasoning tier (ADR 0022)."
+        ),
+        matches=lambda s: s.agent_result_count >= 1,
         explain=lambda s: (
             f"Integrating {s.agent_result_count} agent result(s) of about {s.context_tokens:,} "
-            "tokens into one answer needs the reasoning tier"
+            "tokens into the final answer"
         ),
     ),
     Rule(
-        rule_id="finalize.single",
+        rule_id="finalize.complex_direct",
         call_site=CallSite.FINALIZE,
-        condition=f"Otherwise (at most one result of up to {FINALIZE_SHORT_TOKENS} tokens)",
+        condition=(
+            f"No agent result, but part_count >= {COMPLEX_PART_COUNT}, or comparison "
+            "wording, or multi-step wording"
+        ),
+        tier=Tier.REASONING,
+        dimension="hybrid",
+        rationale="A direct answer to a multi-part or analytic question is not a trivial reply.",
+        matches=_complex,
+        explain=lambda s: (
+            f"A direct reply with no agent result to a question with {_complexity_text(s)}"
+        ),
+    ),
+    Rule(
+        rule_id="finalize.direct",
+        call_site=CallSite.FINALIZE,
+        condition="Otherwise (no agent result and a single simple query, such as a greeting)",
         tier=Tier.FAST,
         dimension="hybrid",
-        rationale="Presenting one short result is cheap; integration would escalate.",
+        rationale="A trivial reply with no retrieval, such as a greeting, stays on the cheap tier.",
         matches=_always,
         explain=lambda s: (
-            f"Presenting {s.agent_result_count} short agent result(s) of about "
-            f"{s.context_tokens:,} tokens"
+            "A trivial direct reply with no agent result and no multi-part, comparison, or "
+            "multi-step wording"
         ),
     ),
 )
@@ -266,7 +271,6 @@ def tier_table_rows(models: Mapping[Provider, str]) -> list[tuple[str, ...]]:
 def threshold_rows() -> list[tuple[str, ...]]:
     return [
         ("`LONG_CONTEXT_TOKENS`", f"{LONG_CONTEXT_TOKENS:,}"),
-        ("`FINALIZE_SHORT_TOKENS`", f"{FINALIZE_SHORT_TOKENS:,}"),
         ("`COMPLEX_PART_COUNT`", str(COMPLEX_PART_COUNT)),
         ("`SQL_ESCALATE_AFTER_ERRORS`", str(SQL_ESCALATE_AFTER_ERRORS)),
         ("`OUTPUT_RESERVE_TOKENS`", f"{OUTPUT_RESERVE_TOKENS:,}"),

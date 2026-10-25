@@ -5,6 +5,9 @@
   and call-site shapes come from owner-accepted ADR 0003 and the M0 plan
   (IMPLEMENTATION_PLAN.md Section 3.4); the thresholds, failure handling, and
   timeouts below are new and may be amended by the owner.
+- Partly superseded by [ADR 0022](0022-grounded-answers-on-reasoning-tier-and-gemini-thinking.md):
+  the research and finalize rules, `FINALIZE_SHORT_TOKENS`, and the ROUTE-04 risk
+  below. The rest stands.
 - Relevant milestone: M3; requirements ROUTE-01 to ROUTE-06, ROUTE-09.
 - Source: [start M3](../prompts/2026-10-25T112851Z-start-m3-llm-router.md).
 - Evidence: `../evidence/m3-pricing-verification-20261025.json`.

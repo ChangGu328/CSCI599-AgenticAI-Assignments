@@ -32,11 +32,20 @@ def test_online_scenarios_cover_every_provider_and_three_fallbacks() -> None:
         "open_circuit",
     }
     assert {s.mode for s in normal} == {"stream", "structured"}
+    expected = {s.expected_rule for s in normal}
+    assert {"research.grounded", "finalize.integrate", "finalize.direct"} <= expected
 
 
-def test_live_run_refuses_a_budget_above_one_dollar(tmp_path: Path) -> None:
-    with pytest.raises(SystemExit):
-        probe.main(["--online", "--max-usd", "1.5", "--output", str(tmp_path / "x.json")])
+def test_offline_report_includes_the_typical_turns() -> None:
+    check = probe.offline_report()["checks"]["T-ROUTE-03"]
+    assert check["knowledge_turns"] == check["knowledge_turns_with_two_or_more_companies"]
+    assert check["knowledge_turns"] >= 8
+
+
+def test_live_runs_refuse_a_budget_above_one_dollar(tmp_path: Path) -> None:
+    for mode in ("--online", "--gemini-thinking"):
+        with pytest.raises(SystemExit):
+            probe.main([mode, "--max-usd", "1.5", "--output", str(tmp_path / "x.json")])
 
 
 def test_evidence_is_never_overwritten(tmp_path: Path) -> None:

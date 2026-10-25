@@ -10,12 +10,15 @@ Request-shape rules (ADR 0007, verified live in M1):
 - No hidden output cap. OpenAI and Gemini use the model's own maximum. Anthropic
   requires `max_tokens`, so it is set to the model's published maximum output.
 - Streaming reports token usage (`stream_usage=True` where the SDK needs it).
+- Gemini's thinking depth is set with `thinking_level`, the documented alias of
+  `reasoning_effort` in `langchain-google-genai` 4.4.2. `gemini-3.8-flash`
+  supports low, medium (its default), and high (ADR 0022).
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Final
+from typing import Any, Final, Literal
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from pydantic import SecretStr
@@ -31,6 +34,11 @@ SDK_MAX_RETRIES: Final = 1
 ANTHROPIC_UNKNOWN_MODEL_MAX_TOKENS: Final = 32_000
 FORBIDDEN_ANTHROPIC_PARAMS: Final = ("temperature", "top_p", "top_k")
 STRUCTURED_OUTPUT_METHOD: Final = "json_schema"
+
+GeminiThinkingLevel = Literal["low", "medium", "high"]
+# None sends no thinking level, so the model uses its default (medium). ADR 0022
+# sets this from a pre-registered live comparison.
+GEMINI_THINKING_LEVEL: Final[GeminiThinkingLevel | None] = None
 
 
 def _key(settings: Settings, provider: Provider) -> SecretStr:
@@ -52,8 +60,12 @@ def build_chat_model(
     model: str | None = None,
     timeout_seconds: float | None = None,
     max_retries: int = SDK_MAX_RETRIES,
+    gemini_thinking_level: GeminiThinkingLevel | None = GEMINI_THINKING_LEVEL,
 ) -> BaseChatModel:
-    """Build the chat model for a provider. Raises ProviderNotConfigured without a key."""
+    """Build the chat model for a provider. Raises ProviderNotConfigured without a key.
+
+    `gemini_thinking_level` applies only to Gemini; None keeps the model's default.
+    """
     key = _key(settings, provider)
     model_id = model or settings.provider_model(provider)
     timeout = timeout_seconds if timeout_seconds is not None else settings.llm_call_timeout_seconds
@@ -82,12 +94,15 @@ def build_chat_model(
         return ChatAnthropic(**params)
     from langchain_google_genai import ChatGoogleGenerativeAI
 
-    return ChatGoogleGenerativeAI(
-        model=model_id,
-        api_key=key.get_secret_value(),
-        timeout=timeout,
-        max_retries=max_retries,
-    )
+    google: dict[str, Any] = {
+        "model": model_id,
+        "api_key": key.get_secret_value(),
+        "timeout": timeout,
+        "max_retries": max_retries,
+    }
+    if gemini_thinking_level is not None:
+        google["thinking_level"] = gemini_thinking_level
+    return ChatGoogleGenerativeAI(**google)
 
 
 def forbidden_sampling_params(payload: Mapping[str, Any]) -> list[str]:

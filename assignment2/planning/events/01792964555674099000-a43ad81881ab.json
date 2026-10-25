@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-25T214048Z-m3-routing-and-latency-decisions.md",
+      "sha256": "fc82308dc9dfa2695c39f916d829fde0fa83c4798569899d82a5c0253ea44847"
+    }
+  ],
+  "git_commit": "6b7843cc909982cd3f93124899629bf1a74e46c4",
+  "id": "01792964555674099000-a43ad81881ab",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner chose the three recommended options: route grounded final answers to the OpenAI reasoning tier, lower Gemini thinking and verify live, fix on the M3 branch then push, open a PR, and merge.",
+  "timestamp_utc": "2026-10-25T21:42:35.674111+00:00"
+}
