@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-25T112851Z-start-m3-llm-router.md",
+      "sha256": "2018d8fab510d46a976c107dbef016875e6cebc4f187ae6acb50383d99a446e9"
+    }
+  ],
+  "git_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "id": "01792927772544048000-985c4161d321",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instructed starting M2 and M3 in parallel on fresh branches with separate file ownership; M3 work unit captured the instruction and the coordinating brief.",
+  "timestamp_utc": "2026-10-25T11:29:32.544070+00:00"
+}

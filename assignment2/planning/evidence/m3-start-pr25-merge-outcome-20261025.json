@@ -1,0 +1,22 @@
+{
+  "captured_at_utc": "2026-10-25T11:28:51.905279+00:00",
+  "purpose": "Link the PR #25 (M1) merge outcome in the first evidence record of the M3 work unit, as ADR 0005 requires.",
+  "work_unit": {
+    "milestone": "M3",
+    "branch": "a2/m3-llm-router",
+    "base_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67"
+  },
+  "pr_25": {
+    "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/25",
+    "head_branch": "a2/m1-compatibility",
+    "verified_head": "6b963eeb78b607a9a372e7f94f99312a9260561b",
+    "ci": "None by owner decision (ADR 0005).",
+    "exact_head_checks_comment": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/25#issuecomment-6396983222",
+    "exact_head_checks_comment_created_at_utc": "2026-10-25T11:20:28Z",
+    "state": "MERGED",
+    "merged_at_utc": "2026-10-25T11:20:38Z",
+    "merge_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67"
+  },
+  "verification_method": "Read with gh pr view 25 (state, mergedAt, mergeCommit, headRefOid) and gh api for the issue comment; the comment's head line equals the PR head OID.",
+  "related": "The parallel M2 work unit records the same outcome in its own evidence file on its own branch."
+}

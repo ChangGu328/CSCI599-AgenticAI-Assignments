@@ -116,3 +116,24 @@ def test_firestore_project_falls_back_to_the_deployment_project(tmp_path: Path) 
     )
     explicit = make(tmp_path, "GCP_PROJECT_ID=demo-project\nFIRESTORE_PROJECT_ID=other\n")
     assert explicit.resolved_firestore_project() == "other"
+
+
+def test_llm_call_bounds_have_documented_defaults(tmp_path: Path) -> None:
+    settings = make(tmp_path)
+    assert settings.llm_first_output_timeout_seconds == 60.0
+    assert settings.llm_call_timeout_seconds == 180.0
+    assert settings.llm_circuit_failure_threshold == 3
+    assert settings.llm_circuit_cooldown_seconds == 30.0
+    values = env_example()
+    assert values["LLM_FIRST_OUTPUT_TIMEOUT_SECONDS"] == "60"
+    assert values["LLM_CALL_TIMEOUT_SECONDS"] == "180"
+    assert values["LLM_CIRCUIT_FAILURE_THRESHOLD"] == "3"
+    assert values["LLM_CIRCUIT_COOLDOWN_SECONDS"] == "30"
+
+
+def test_llm_call_bounds_reject_non_positive_values(tmp_path: Path) -> None:
+    from pydantic import ValidationError
+
+    for text in ("LLM_CALL_TIMEOUT_SECONDS=0\n", "LLM_CIRCUIT_FAILURE_THRESHOLD=0\n"):
+        with pytest.raises(ValidationError):
+            make(tmp_path, text)

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-start-pr25-merge-outcome-20261025.json",
+      "sha256": "258b6be27c229707d3115ee9670bdf69794c90245b265081087cc7e10266cad0"
+    }
+  ],
+  "git_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "id": "01792927772592235000-90b76923bc59",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Linked the PR #25 outcome: head 6b963ee verified by the exact-head checks comment, merged at 9902b09 on 2026-10-25T11:20:38Z.",
+  "timestamp_utc": "2026-10-25T11:29:32.592249+00:00"
+}
