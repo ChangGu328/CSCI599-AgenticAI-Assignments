@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-25T111807Z-ship-m1.md",
+      "sha256": "fd4fcf1fa59754a1072f02966f70bdac183074490ca69330fa74df045f506149"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792927098567372000-0427e8d0f2e7",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner authorized shipping M1: commit on a2/m1-compatibility, push, open a PR, post the exact-head checks, and merge per ADR 0005.",
+  "timestamp_utc": "2026-10-25T11:18:18.567422+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-firestore-saver-emulator-20261025.json",
+      "sha256": "a81bc73325875938926005bdaa34f40799215ac28fa7b447f989442071cb0297"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792926301177943000-dbfd333a53b1",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Firestore saver verified on the local emulator: official conformance suite passed all 5 base capabilities (58/58 tests; extended capabilities not implemented), and a conversation continued in a separate process (turns 1,2 then 3), with thread isolation and delete confirmed. The raw Firestore write/read/transaction probe also passed. The first unrecorded run passed the same way.",
+  "timestamp_utc": "2026-10-25T11:05:01.177997+00:00"
+}

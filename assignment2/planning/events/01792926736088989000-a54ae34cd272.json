@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0010-snapshot-20261025.md",
+      "sha256": "bdbdcb4cc71f548e98889282ca554671d563a4c71c66f88bdb78a139c4ef3d64"
+    },
+    {
+      "path": "planning/evidence/gcp-project-check-20261025.json",
+      "sha256": "b842f6643856df1fc9cde7e115fec156c9555099819f11e57be8a01dd01d1844"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792926736088989000-a54ae34cd272",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0010 accepted: share the Assignment 1 GCP project in us-west2 with strict isolation (never touch csci599-a1 resources, csci599-a2 names and labels, least-privilege runtime account, idempotent fresh-project deploy steps, owner approval for API enablement and the permanent Firestore location, quiet read-only gcloud queries).",
+  "timestamp_utc": "2026-10-25T11:12:16.089002+00:00"
+}

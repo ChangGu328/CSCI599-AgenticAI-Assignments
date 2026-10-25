@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M1",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-merge-outcomes-20261025.json",
+      "sha256": "86b8f8a95a27e23f1398581dc7abbebd1b1fb07029b489f673f71f9377660f40"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792923975749136000-4ef17d77befb",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M1 started on a2/m1-compatibility from 3adaa7e after recording the M0 merge outcomes and the PR #24 exception.",
+  "timestamp_utc": "2026-10-25T10:26:15.749156+00:00"
+}

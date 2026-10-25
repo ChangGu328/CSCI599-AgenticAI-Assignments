@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-merge-outcomes-20261025.json",
+      "sha256": "86b8f8a95a27e23f1398581dc7abbebd1b1fb07029b489f673f71f9377660f40"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792923975647261000-b54ed4c7bd94",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M0 merge outcomes linked: PR #23 merged at 6bd191d after local exact-head checks posted as a PR comment (ADR 0005); PR #24 merged at 3adaa7e under the ADR 0006 exception; local main fast-forwarded to 3adaa7e with trees identical to the verified heads.",
+  "timestamp_utc": "2026-10-25T10:26:15.647286+00:00"
+}

@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0006-snapshot-20261025.md",
+      "sha256": "145b64409b20d57c008d84e6d321c9e090037a8179d7e9df0625de8bd5518bb4"
+    },
+    {
+      "path": "planning/evidence/m0-merge-outcomes-20261025.json",
+      "sha256": "86b8f8a95a27e23f1398581dc7abbebd1b1fb07029b489f673f71f9377660f40"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792923975600663000-0c7554e2f87f",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0006: PR #24 merged at 3adaa7e as an owner-approved exception with a failing Assignment 1 workflow (dependency audit only: 7 advisories in certifi, fastmcp, filelock, opentelemetry-api). Exception covers PR #24 only.",
+  "timestamp_utc": "2026-10-25T10:26:15.600678+00:00"
+}

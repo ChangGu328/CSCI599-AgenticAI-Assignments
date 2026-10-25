@@ -1,0 +1,51 @@
+{
+  "captured_at_utc": "2026-10-25T10:24:53.366120+00:00",
+  "purpose": "Record the M0 merge outcomes that ADR 0005 and the owner require the next work unit to link.",
+  "pr_23": {
+    "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/23",
+    "head_branch": "a2/m0-planning",
+    "verified_head": "1041381a4341a3385917d56874b3a3b339be4487",
+    "ci": "None by owner decision (ADR 0005).",
+    "exact_head_checks_comment": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/23#issuecomment-6396376865",
+    "exact_head_checks": [
+      "git archive export of assignment2 into an empty directory: unittest OK, 38 passed and 1 skipped by design (semester ignore-policy mirror absent)",
+      "export: workflow.py check passed with no issues; status showed M0 complete",
+      "repository working copy: 39 tests OK",
+      "Gitleaks 8.30.1: staged content, assignment2 history to the head, and full history with the assignment1 configuration: no leaks"
+    ],
+    "merged_with": "gh pr merge --merge --match-head-commit 1041381a4341a3385917d56874b3a3b339be4487",
+    "merged_at_utc": "2026-10-25T10:14:37Z",
+    "merge_commit": "6bd191dd57247941c8fc60252d0e56f9f68c0d52",
+    "post_merge": "The merged assignment2 tree was identical to the verified head. Local main was fast-forwarded to 6bd191d."
+  },
+  "pr_24": {
+    "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/24",
+    "head_branch": "docs/root-a2-pointers",
+    "head": "39779b415ccacb4e053182003e5438816d27e409",
+    "changed_files": ["AGENTS.md", "README.md"],
+    "workflow": "Assignment 1 verification",
+    "runs": [
+      {"id": 40184008003, "event": "push", "conclusion": "failure", "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/actions/runs/40184008003"},
+      {"id": 40184019218, "event": "pull_request", "conclusion": "failure", "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/actions/runs/40184019218"}
+    ],
+    "failing_step": "17 Audit locked dependency environment",
+    "skipped_steps": ["18 Validate M4 suites without provider calls", "19 Verify without semester root files or Git metadata"],
+    "other_steps": "All other executed steps passed, including the history secret scan, foundation check, tests, lint and types, and the offline verifiers.",
+    "advisories_in_assignment1_lock": [
+      {"package": "certifi", "version": "2026.7.22", "ids": ["PYSEC-2026-4320"], "fix_versions": ["2026.10.19"]},
+      {"package": "fastmcp", "version": "4.0.9", "ids": ["GHSA-7xgj-8392-5q4r", "GHSA-vqqp-x5qm-5qp4"], "fix_versions": ["3.4.10", "4.1.2"]},
+      {"package": "filelock", "version": "4.0.3", "ids": ["CVE-2026-112940", "CVE-2026-112913", "CVE-2026-112907"], "fix_versions": ["4.2.1"]},
+      {"package": "opentelemetry-api", "version": "1.44.0", "ids": ["CVE-2026-114603"], "fix_versions": ["1.45.1"]}
+    ],
+    "local_reproduction": "uv run --frozen --no-sync pip-audit --local in the main checkout's assignment1 environment reported the same 7 advisories (exit 1).",
+    "decision": "Owner-approved red-CI exception (ADR 0006).",
+    "merged_with": "gh pr merge --merge --match-head-commit 39779b415ccacb4e053182003e5438816d27e409, with the exception stated in the merge commit body",
+    "merged_at_utc": "2026-10-25T10:21:11Z",
+    "merge_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+    "post_merge": "The main tree was identical to head 39779b4. Local main was fast-forwarded to 3adaa7e."
+  },
+  "open_items": [
+    "The Assignment 1 workflow stays red on main until the four Assignment 1 dependencies are upgraded; a separate task was proposed.",
+    "Branches a2/m0-planning and docs/root-a2-pointers still exist locally and on origin; deletion was not requested."
+  ]
+}

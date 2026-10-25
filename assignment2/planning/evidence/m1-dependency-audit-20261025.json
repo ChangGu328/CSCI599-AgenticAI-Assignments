@@ -1,0 +1,17 @@
+{
+  "accepted": [
+    "chromadb==1.5.9 PYSEC-2026-311",
+    "chromadb==1.5.9 PYSEC-2026-3813",
+    "chromadb==1.5.9 PYSEC-2026-3814",
+    "chromadb==1.5.9 PYSEC-2026-3815",
+    "diskcache==5.6.3 PYSEC-2026-2447",
+    "ragas==0.4.3 PYSEC-2026-3046"
+  ],
+  "allowlist": "security/dependency-advisories.json",
+  "audited_packages": 184,
+  "fix_available": [],
+  "passed": true,
+  "reachable_entries": [],
+  "stale_entries": [],
+  "unreviewed": []
+}

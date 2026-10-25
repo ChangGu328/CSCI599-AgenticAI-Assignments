@@ -229,10 +229,13 @@ agents work over one coherent domain.
 - Decided (D3, ADR 0003): claim multi-turn memory, backed by Firestore, the
   reference's canonical path. Graders using a chat UI will naturally ask
   follow-up questions.
-- Implementation choice is made in M1: a maintained LangGraph Firestore
-  checkpointer if one is compatible, otherwise a small Firestore session
-  transcript store that feeds the last turns into state. Either way the design
-  is documented and verified behaviorally.
+- Implementation (ADR 0009): our own LangGraph checkpoint saver,
+  `src/state/firestore_saver.py`, built on the official Firestore `AsyncClient`.
+  The layout needs no composite index. On the local emulator it passes the
+  official conformance suite (58/58 base tests), and a conversation continues
+  across separate processes (`scripts/verify_firestore_saver.py`). M6 adds the
+  degrade path and bounds stored history; M8 repeats the durability check on the
+  real database.
 - Local development uses an in-memory or SQLite checkpointer and never claims
   durability.
 - If Firestore is unavailable, the turn still runs without memory, the trace shows

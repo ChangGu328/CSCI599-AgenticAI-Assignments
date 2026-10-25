@@ -1,0 +1,30 @@
+{
+  "details": {
+    "capture_policy": "Arguments, environment, stdout, and stderr are not persisted.",
+    "executable": "sh",
+    "git_dirty": true,
+    "label": "m1-ruff-mypy",
+    "run_id": "2cbc1239ae844b999d27fad63c7c9bc1",
+    "source_sha256": {
+      "scripts/compatibility.py": "bf6e9dec30ec6f71938cf1a32fac1f5d3a16dc12f1f77df0c5a07a221b32968a",
+      "scripts/dependency_audit.py": "9b31211a2d9661057d936997383cbb0246768374907d6450752cc3e4047b4372",
+      "scripts/workflow.py": "3cf6216b9823b009cb10f559fe9a4e72f1bfe2f702a289f0426a810c950c8894",
+      "src/__init__.py": "3ccf5cba4274106bb905b363942974af705657c1a75e89a39544b2945c769ef0",
+      "src/config.py": "6e32437171ecf45c76d9d23016d7b88bf38a1e1ee55b411c7642f061bdd88040",
+      "tests/app/test_dependency_audit.py": "8f2cee626b5d194928b5917b25baf989bb6424f5f49613b8968d57b3fbae9161",
+      "tests/app/test_dependency_guards.py": "7972c66e63422d823665851c8abe7d36f17c2854b728a8756115fe7f5122f161",
+      "tests/app/test_requirements_pins.py": "83e0b06fc683f7cf3a0fba6efff42a33c404a098e608d6938c52293b8b549ed3",
+      "tests/app/test_settings.py": "1f2ee7382bfe21a6cb3c800ef0c4223cd4d3589ac0ab72a22368e3858425ed4c",
+      "tests/test_ignore_policy.py": "b8d6f796dd22cba1906bcb8899df755c524c4322b29eaaf06329b9652ec48faf",
+      "tests/test_traceability.py": "04f15787b3e0eea5183d09b14da5d1223b7535b89d9062be82152642301037b1",
+      "tests/test_workflow.py": "d49dbc75039f7bbaeff530bb8a797c813c3e4712d397dcfc72dec1a1429c9063"
+    }
+  },
+  "evidence": [],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792924868689313000-ba25e73997f1",
+  "kind": "command_started",
+  "schema_version": 1,
+  "summary": "Started command: m1-ruff-mypy.",
+  "timestamp_utc": "2026-10-25T10:41:08.689357+00:00"
+}

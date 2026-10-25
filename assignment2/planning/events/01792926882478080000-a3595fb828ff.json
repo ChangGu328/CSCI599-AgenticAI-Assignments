@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-online-ragas-retry-20261025.json",
+      "sha256": "32519b10608238f238cb5ede043e1502feb319f7cb426ea80444eaed90c41851"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792926882478080000-a3595fb828ff",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "RAGAS online retry passed with bypass_temperature: faithfulness 1.0, answer relevancy 0.8278, context precision 1.0, context recall 1.0 on one probe sample.",
+  "timestamp_utc": "2026-10-25T11:14:42.478095+00:00"
+}

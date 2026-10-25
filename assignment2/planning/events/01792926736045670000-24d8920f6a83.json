@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/gcp-project-check-20261025.json",
+      "sha256": "b842f6643856df1fc9cde7e115fec156c9555099819f11e57be8a01dd01d1844"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792926736045670000-24d8920f6a83",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Read-only project check: csci599-agenticai-510708 is active with billing; run, cloudbuild, artifactregistry, datastore, iam, logging enabled; firestore and secretmanager APIs not enabled; Assignment 1 service csci599-a1, repository csci599, and runtime account exist. A firestore listing prompt was stopped unanswered; nothing changed.",
+  "timestamp_utc": "2026-10-25T11:12:16.045682+00:00"
+}

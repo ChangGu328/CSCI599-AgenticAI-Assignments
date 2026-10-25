@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0009-snapshot-20261025.md",
+      "sha256": "e11942227b7a0a5b6c234b9fd98028e75100da8d7201cf377b13648c3e2d326f"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792926301135057000-268ac752c8c0",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Implemented src/state/firestore_saver.py (AsyncFirestoreSaver on the official Firestore AsyncClient, index-free subcollection layout), scripts/verify_firestore_saver.py (emulator lifecycle, official conformance suite, cross-process LangGraph conversation), offline saver unit tests, and plan and AGENTS updates. Installed the gcloud cloud-firestore-emulator 1.22.0 component locally as authorized.",
+  "timestamp_utc": "2026-10-25T11:05:01.135075+00:00"
+}

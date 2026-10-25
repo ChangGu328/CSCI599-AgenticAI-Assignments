@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0007-snapshot-20261025.md",
+      "sha256": "ab697ac0d593deb647b92aa4741bfce40dec624d15df445f1be1edc1e0cc06a6"
+    },
+    {
+      "path": "planning/prompts/2026-10-25T102453Z-start-m1.md",
+      "sha256": "20d03fe303807386d93346ec34bd10b0b030318f2e38fd3d4c0caddb5f7428a5"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792924927004485000-d5b8ec1c88cd",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0007 (agent decisions within M1 scope): uv plus exact pins and a hashed requirements.txt that includes RAGAS; openai 3.3.0, anthropic 1.17.0, mcp 1.30.0, langchain-community 0.4.1 forced by resolution and import probes; no Anthropic sampling parameters; embedded Chroma; own Firestore checkpointer verified by the official conformance suite; reviewed advisory allowlist.",
+  "timestamp_utc": "2026-10-25T10:42:07.004497+00:00"
+}

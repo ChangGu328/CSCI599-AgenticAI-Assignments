@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0010-snapshot-20261025.md",
+      "sha256": "bdbdcb4cc71f548e98889282ca554671d563a4c71c66f88bdb78a139c4ef3d64"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792926736133923000-939edd7cf372",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Added Settings.resolved_firestore_project (FIRESTORE_PROJECT_ID falls back to GCP_PROJECT_ID) with a test, and the shared-project isolation and quiet-gcloud rules to AGENTS.md.",
+  "timestamp_utc": "2026-10-25T11:12:16.133936+00:00"
+}

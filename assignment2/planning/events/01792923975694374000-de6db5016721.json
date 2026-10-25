@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-25T102453Z-start-m1.md",
+      "sha256": "20d03fe303807386d93346ec34bd10b0b030318f2e38fd3d4c0caddb5f7428a5"
+    }
+  ],
+  "git_commit": "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+  "id": "01792923975694374000-de6db5016721",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner started M1 and asked to record the PR #23 and PR #24 outcomes and the exception first. At capture time no assignment2/.env existed in the worktree or main checkout.",
+  "timestamp_utc": "2026-10-25T10:26:15.694390+00:00"
+}
