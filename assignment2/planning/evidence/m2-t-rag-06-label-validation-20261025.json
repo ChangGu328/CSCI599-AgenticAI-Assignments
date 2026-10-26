@@ -1,0 +1,10 @@
+{
+  "captured_at_utc": "2026-10-26T00:15:52.643957+00:00",
+  "check": "T-RAG-06 label validation (metadata only; no retrieval)",
+  "env_file_present": true,
+  "label": "T-RAG-06 acceptance set label validation",
+  "label_problems": [],
+  "passed": true,
+  "questions_file": "evaluation/m2/acceptance_retrieval_questions.json",
+  "questions_sha256": "25dab943e75474218738e433e7d2cca2588e6ef4894e3297f3c0bd829063e208"
+}

@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-t-rag-06-acceptance-20261025.json",
+      "sha256": "5b55625c099dd4ec5bfedadcd6c49701239b64bffebb54f0e04cb5c3cdddb287"
+    },
+    {
+      "path": "planning/evidence/m2-t-rag-06-acceptance-freeze-20261025.json",
+      "sha256": "4c151d1afb3af155ce34c4ed310bc723568e92fdab403e1b192c19de1274f560"
+    }
+  ],
+  "git_commit": "55d93367ce775d8aae840e5c1d5645c8fd8efc53",
+  "id": "01792973849374198000-9e0114ce4797",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-RAG-06 passed in its single acceptance run at commit 55d9336: hybrid section hit@5 0.8529 and document hit@5 0.9706 on 34 independently authored questions (thresholds 0.80/0.90), 4/4 filtered questions; vector-only information rates 0.7941 and 0.9412.",
+  "timestamp_utc": "2026-10-26T00:17:29.374212+00:00"
+}

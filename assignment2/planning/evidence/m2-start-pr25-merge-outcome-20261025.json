@@ -1,0 +1,37 @@
+{
+  "captured_at_utc": "2026-10-25T11:28:25.512321+00:00",
+  "purpose": "Link the PR #25 (M1) merge outcome, as ADR 0005 requires of the next work unit.",
+  "pr_25": {
+    "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/25",
+    "title": "Assignment 2 M1: compatibility baseline, locked dependencies, Firestore saver",
+    "head_branch": "a2/m1-compatibility",
+    "verified_head": "6b963eeb78b607a9a372e7f94f99312a9260561b",
+    "ci": "None by owner decision (ADR 0005).",
+    "exact_head_checks_comment": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/25#issuecomment-6396983222",
+    "exact_head_checks_comment_created_at_utc": "2026-10-25T11:20:28Z",
+    "exact_head_checks_summary": [
+      "Run on a git archive export of assignment2 at the head, in an empty directory with no .git and no .env",
+      "uv sync --locked --dev: ok",
+      "Foundation unittest: OK, 1 skipped by design (semester ignore-policy mirror absent)",
+      "pytest: 70 passed, 1 skipped, 207 subtests passed",
+      "ruff check and ruff format --check: clean; mypy strict: no issues",
+      "workflow.py check: passed",
+      "dependency_audit.py: passed; compatibility.py --offline: 10/10",
+      "verify_firestore_saver.py on the emulator: conformance base 58/58 and a cross-process conversation",
+      "Gitleaks 8.30.1 on staged content, assignment2 history, full history, and the exported tree: no leaks"
+    ],
+    "merged_at_utc": "2026-10-25T11:20:38Z",
+    "merge_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+    "merge_commit_parents": [
+      "3adaa7e24c89b1d333fcf62757b0f9112292f1d9",
+      "6b963eeb78b607a9a372e7f94f99312a9260561b"
+    ],
+    "post_merge_check": "git rev-parse shows the assignment2 tree at 9902b09 equals the tree at the verified head 6b963ee (437bf27393cc6cad00c3575188ab1e76b395a91a).",
+    "sources_checked": "gh pr view 25 (state, mergedAt, mergeCommit, headRefOid) and the GitHub API for the check comment, read on 2026-10-25."
+  },
+  "next_work_unit": {
+    "milestone": "M2",
+    "branch": "a2/m2-rag-pipeline",
+    "created_from": "origin/main at 9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67, no upstream"
+  }
+}

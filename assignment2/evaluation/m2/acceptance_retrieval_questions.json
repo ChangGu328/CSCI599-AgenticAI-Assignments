@@ -1,0 +1,962 @@
+{
+  "schema_version": 1,
+  "set_type": "m2-acceptance",
+  "purpose": "T-RAG-06 acceptance run for M2 retrieval; run once.",
+  "authorship": "Independent author with access only to the PEP texts and corpus manifest; no access to the system's code, earlier questions, or scores.",
+  "reuse_policy": "Never reuse in M9's frozen RAGAS set or in any held-out suite.",
+  "matching": "Document hit: any top-5 passage from a labeled PEP. Section hit: such a passage whose section path contains that PEP's labeled section text (case-insensitive); an empty section accepts any section of that PEP.",
+  "questions": [
+    {
+      "id": "A01",
+      "question": "Is there a way to assign a value to a variable in the middle of an expression, for example to keep the result of a call made inside a while-loop condition so it is not computed twice?",
+      "targets": [
+        {
+          "pep": 572,
+          "section": "Abstract"
+        },
+        {
+          "pep": 572,
+          "section": "Rationale"
+        },
+        {
+          "pep": 572,
+          "section": "Syntax and semantics"
+        },
+        {
+          "pep": 572,
+          "section": "Capturing condition values"
+        },
+        {
+          "pep": 379,
+          "section": "Abstract"
+        },
+        {
+          "pep": 379,
+          "section": "Motivation and Summary"
+        },
+        {
+          "pep": 379,
+          "section": "Specification"
+        },
+        {
+          "pep": 577,
+          "section": "Adding an inline assignment operator"
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "question": "With structural pattern matching, when I write a class pattern with positional sub-patterns such as Point(1, 2), how does Python decide which attributes those positions refer to?",
+      "targets": [
+        {
+          "pep": 634,
+          "section": "Class Patterns"
+        },
+        {
+          "pep": 634,
+          "section": "The Standard Library"
+        },
+        {
+          "pep": 622,
+          "section": "The Match Protocol"
+        },
+        {
+          "pep": 622,
+          "section": "Special attribute ``__match_args__``"
+        },
+        {
+          "pep": 622,
+          "section": "Class Patterns"
+        },
+        {
+          "pep": 635,
+          "section": "Class Patterns"
+        },
+        {
+          "pep": 636,
+          "section": "Matching positional attributes"
+        },
+        {
+          "pep": 642,
+          "section": "Class defined constraints"
+        },
+        {
+          "pep": 653,
+          "section": "Additions to the object model"
+        },
+        {
+          "pep": 653,
+          "section": "Class Patterns"
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "question": "What syntax can I use in a def statement to force some parameters to be passed only by position, so that callers cannot supply them by name as keyword arguments?",
+      "targets": [
+        {
+          "pep": 570,
+          "section": "Abstract"
+        },
+        {
+          "pep": 570,
+          "section": "Syntax and Semantics"
+        },
+        {
+          "pep": 570,
+          "section": "Positional-Only Parameters"
+        },
+        {
+          "pep": 457,
+          "section": "Syntax And Semantics"
+        },
+        {
+          "pep": 457,
+          "section": "Overview"
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "question": "How can I raise several unrelated errors together, for example failures collected from concurrent tasks, and then handle each kind of error separately in its own handler?",
+      "targets": [
+        {
+          "pep": 654,
+          "section": "Abstract"
+        },
+        {
+          "pep": 654,
+          "section": "ExceptionGroup and BaseExceptionGroup"
+        },
+        {
+          "pep": 654,
+          "section": "Handling Exception Groups"
+        },
+        {
+          "pep": 654,
+          "section": "except*"
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "question": "When I catch one exception and raise a different one, the printed traceback shows both of them. How can I keep the original exception from being displayed?",
+      "targets": [
+        {
+          "pep": 409,
+          "section": "Abstract"
+        },
+        {
+          "pep": 409,
+          "section": "Proposal"
+        },
+        {
+          "pep": 409,
+          "section": "Language Details"
+        },
+        {
+          "pep": 415,
+          "section": "Abstract"
+        },
+        {
+          "pep": 415,
+          "section": "Proposal"
+        }
+      ]
+    },
+    {
+      "id": "A06",
+      "question": "Why can dividing two integers with a single slash give a float in Python 3, and which operator gives the old rounded-down whole-number result?",
+      "targets": [
+        {
+          "pep": 238,
+          "section": "Abstract"
+        },
+        {
+          "pep": 238,
+          "section": "Motivation"
+        },
+        {
+          "pep": 238,
+          "section": "Semantics of Floor Division"
+        },
+        {
+          "pep": 238,
+          "section": "Semantics of True Division"
+        }
+      ]
+    },
+    {
+      "id": "A07",
+      "question": "Can I postpone actually loading a module until the first time one of its names is used, so that my program starts up faster?",
+      "targets": [
+        {
+          "pep": 810,
+          "section": "Abstract"
+        },
+        {
+          "pep": 810,
+          "section": "Motivation"
+        },
+        {
+          "pep": 810,
+          "section": "Specification"
+        },
+        {
+          "pep": 810,
+          "section": "How to Teach This"
+        },
+        {
+          "pep": 690,
+          "section": "Abstract"
+        },
+        {
+          "pep": 690,
+          "section": "Rationale"
+        },
+        {
+          "pep": 690,
+          "section": "Specification"
+        }
+      ]
+    },
+    {
+      "id": "A08",
+      "question": "How can I tell a static type checker that any class with the right methods is acceptable as an argument, without making those classes inherit from a shared base class?",
+      "targets": [
+        {
+          "pep": 544,
+          "section": "Abstract"
+        },
+        {
+          "pep": 544,
+          "section": "Nominal vs structural subtyping"
+        },
+        {
+          "pep": 544,
+          "section": "Defining a protocol"
+        },
+        {
+          "pep": 544,
+          "section": "Specification"
+        }
+      ]
+    },
+    {
+      "id": "A09",
+      "question": "In a TypedDict, how can I declare that some keys must always be present while other keys are allowed to be left out?",
+      "targets": [
+        {
+          "pep": 655,
+          "section": "Abstract"
+        },
+        {
+          "pep": 655,
+          "section": "Specification"
+        },
+        {
+          "pep": 655,
+          "section": "How to Teach This"
+        },
+        {
+          "pep": 589,
+          "section": "Totality"
+        },
+        {
+          "pep": 692,
+          "section": "Required and non-required keys"
+        }
+      ]
+    },
+    {
+      "id": "A10",
+      "question": "How do I annotate a decorator so that the function it returns keeps exactly the same parameter types as the function it wraps?",
+      "targets": [
+        {
+          "pep": 612,
+          "section": "Abstract"
+        },
+        {
+          "pep": 612,
+          "section": "Motivation"
+        },
+        {
+          "pep": 612,
+          "section": "``ParamSpec`` Variables"
+        },
+        {
+          "pep": 677,
+          "section": "Compact Syntax for ``ParamSpec``"
+        }
+      ]
+    },
+    {
+      "id": "A11",
+      "question": "Is there a newer way to declare a generic class or function by listing its type variables in square brackets right after the name, instead of creating TypeVar objects beforehand?",
+      "targets": [
+        {
+          "pep": 695,
+          "section": "Abstract"
+        },
+        {
+          "pep": 695,
+          "section": "Summary Examples"
+        },
+        {
+          "pep": 695,
+          "section": "Type Parameter Declarations"
+        }
+      ]
+    },
+    {
+      "id": "A12",
+      "question": "How can I write my own checking function, such as is_str_list(x), so that a type checker treats the argument as the narrower type inside the branch where the function returned True?",
+      "targets": [
+        {
+          "pep": 647,
+          "section": "Abstract"
+        },
+        {
+          "pep": 647,
+          "section": "TypeGuard Type"
+        },
+        {
+          "pep": 742,
+          "section": "Abstract"
+        },
+        {
+          "pep": 742,
+          "section": "Specification"
+        },
+        {
+          "pep": 742,
+          "section": "When to use ``TypeIs``"
+        },
+        {
+          "pep": 742,
+          "section": "``TypeIs`` and ``TypeGuard``"
+        },
+        {
+          "pep": 724,
+          "section": "Abstract"
+        },
+        {
+          "pep": 724,
+          "section": "Specification"
+        }
+      ]
+    },
+    {
+      "id": "A13",
+      "question": "How can a type annotation refer to a class that has not been defined yet, for example a method parameter whose type is the very class being defined?",
+      "targets": [
+        {
+          "pep": 484,
+          "section": "Forward references"
+        },
+        {
+          "pep": 484,
+          "section": "The problem of forward declarations"
+        },
+        {
+          "pep": 563,
+          "section": "Abstract"
+        },
+        {
+          "pep": 563,
+          "section": "Forward References"
+        },
+        {
+          "pep": 649,
+          "section": "Abstract"
+        },
+        {
+          "pep": 649,
+          "section": "Overview"
+        },
+        {
+          "pep": 749,
+          "section": "The future of ``from __future__ import annotations``"
+        },
+        {
+          "pep": 749,
+          "section": "How to Teach This"
+        }
+      ]
+    },
+    {
+      "id": "A14",
+      "question": "What does a packaging build backend have to provide so that a frontend such as pip can ask it to turn a project's source tree into a wheel?",
+      "targets": [
+        {
+          "pep": 517,
+          "section": "Abstract"
+        },
+        {
+          "pep": 517,
+          "section": "Build backend interface"
+        },
+        {
+          "pep": 517,
+          "section": "Mandatory hooks"
+        },
+        {
+          "pep": 517,
+          "section": "build_wheel"
+        },
+        {
+          "pep": 516,
+          "section": "Process interface"
+        },
+        {
+          "pep": 516,
+          "section": "Subcommands"
+        }
+      ]
+    },
+    {
+      "id": "A15",
+      "question": "Where does a project declare the packages that must be installed just to build it, such as a particular setuptools version, before any of its own build code runs?",
+      "targets": [
+        {
+          "pep": 518,
+          "section": "Abstract"
+        },
+        {
+          "pep": 518,
+          "section": "Rationale"
+        },
+        {
+          "pep": 518,
+          "section": "build-system table"
+        },
+        {
+          "pep": 517,
+          "section": "Source trees"
+        },
+        {
+          "pep": 516,
+          "section": "pypa.json"
+        }
+      ]
+    },
+    {
+      "id": "A16",
+      "question": "In a dependency requirement such as 'foo ~= 2.2', what range of versions does the tilde-equals operator accept?",
+      "targets": [
+        {
+          "pep": 440,
+          "section": "Compatible release"
+        },
+        {
+          "pep": 440,
+          "section": "Examples"
+        }
+      ]
+    },
+    {
+      "id": "A17",
+      "question": "What does a manylinux tag on a Linux binary wheel promise, and which system libraries is the compiled extension allowed to depend on?",
+      "targets": [
+        {
+          "pep": 513,
+          "section": "Abstract"
+        },
+        {
+          "pep": 513,
+          "section": "Rationale"
+        },
+        {
+          "pep": 513,
+          "section": "The ``manylinux1`` policy"
+        },
+        {
+          "pep": 571,
+          "section": "Abstract"
+        },
+        {
+          "pep": 571,
+          "section": "The ``manylinux2010`` policy"
+        },
+        {
+          "pep": 599,
+          "section": "Abstract"
+        },
+        {
+          "pep": 599,
+          "section": "The ``manylinux2014`` policy"
+        }
+      ]
+    },
+    {
+      "id": "A18",
+      "question": "How can a standalone Python script declare the third-party packages it needs, so that a runner tool can set up an environment and execute it?",
+      "targets": [
+        {
+          "pep": 723,
+          "section": "Abstract"
+        },
+        {
+          "pep": 723,
+          "section": "Specification"
+        },
+        {
+          "pep": 723,
+          "section": "Example"
+        },
+        {
+          "pep": 722,
+          "section": "Abstract"
+        },
+        {
+          "pep": 722,
+          "section": "Specification"
+        },
+        {
+          "pep": 722,
+          "section": "Example"
+        }
+      ]
+    },
+    {
+      "id": "A19",
+      "question": "Why does pip refuse to install packages into my Linux distribution's system Python, and what tells it that the interpreter is managed by the operating system's package manager?",
+      "targets": [
+        {
+          "pep": 668,
+          "section": "Abstract"
+        },
+        {
+          "pep": 668,
+          "section": "Motivation"
+        },
+        {
+          "pep": 668,
+          "section": "Marking an interpreter as using an external package manager"
+        }
+      ]
+    },
+    {
+      "id": "A20",
+      "question": "Which standard library function checks whether two floating-point numbers are close enough to count as equal, and how do its relative and absolute tolerances behave?",
+      "targets": [
+        {
+          "pep": 485,
+          "section": "Abstract"
+        },
+        {
+          "pep": 485,
+          "section": "Proposed Implementation"
+        },
+        {
+          "pep": 485,
+          "section": "Behavior near zero"
+        },
+        {
+          "pep": 485,
+          "section": "Defaults"
+        }
+      ]
+    },
+    {
+      "id": "A21",
+      "question": "Can I get named time zones such as 'America/New_York' from the standard library without installing a third-party package like pytz?",
+      "targets": [
+        {
+          "pep": 615,
+          "section": "Abstract"
+        },
+        {
+          "pep": 615,
+          "section": "The ``zoneinfo.ZoneInfo`` class"
+        },
+        {
+          "pep": 615,
+          "section": "Sources for time zone data"
+        },
+        {
+          "pep": 431,
+          "section": "Concrete time zone support"
+        },
+        {
+          "pep": 431,
+          "section": "The zoneinfo database"
+        },
+        {
+          "pep": 431,
+          "section": "New function ``zoneinfo(name=None, db_path=None)``"
+        }
+      ]
+    },
+    {
+      "id": "A22",
+      "question": "Why shouldn't I use the random module to generate password reset tokens, and what should I use for that instead?",
+      "targets": [
+        {
+          "pep": 506,
+          "section": "Abstract"
+        },
+        {
+          "pep": 506,
+          "section": "Rationale"
+        },
+        {
+          "pep": 506,
+          "section": "Proposal"
+        },
+        {
+          "pep": 506,
+          "section": "API and Implementation"
+        },
+        {
+          "pep": 504,
+          "section": "Abstract"
+        },
+        {
+          "pep": 504,
+          "section": "PEP Withdrawal"
+        }
+      ]
+    },
+    {
+      "id": "A23",
+      "question": "What are the advantages of representing filesystem paths as objects of a dedicated class rather than as plain strings passed to os.path functions?",
+      "targets": [
+        {
+          "pep": 428,
+          "section": "Abstract"
+        },
+        {
+          "pep": 428,
+          "section": "Why an object-oriented API"
+        },
+        {
+          "pep": 355,
+          "section": "Motivation"
+        }
+      ]
+    },
+    {
+      "id": "A24",
+      "question": "In the free-threaded CPython build without the GIL, how are reference counts kept correct across threads without turning every increment into an expensive atomic operation?",
+      "targets": [
+        {
+          "pep": 703,
+          "section": "Reference Counting"
+        },
+        {
+          "pep": 703,
+          "section": "Biased Reference Counting"
+        }
+      ]
+    },
+    {
+      "id": "A25",
+      "question": "Can separate interpreters inside one process each hold their own global interpreter lock, so that they run Python code on several cores at the same time?",
+      "targets": [
+        {
+          "pep": 684,
+          "section": "Abstract"
+        },
+        {
+          "pep": 684,
+          "section": "High-Level Summary"
+        },
+        {
+          "pep": 684,
+          "section": "PyInterpreterConfig.own_gil"
+        },
+        {
+          "pep": 703,
+          "section": "Per-Interpreter GIL"
+        }
+      ]
+    },
+    {
+      "id": "A26",
+      "question": "How does CPython 3.11 speed up execution by rewriting bytecode instructions while the program runs into versions tailored to the types it actually encounters?",
+      "targets": [
+        {
+          "pep": 659,
+          "section": "Abstract"
+        },
+        {
+          "pep": 659,
+          "section": "Overview"
+        },
+        {
+          "pep": 659,
+          "section": "Quickening"
+        },
+        {
+          "pep": 659,
+          "section": "Adaptive instructions"
+        },
+        {
+          "pep": 659,
+          "section": "Specialization"
+        },
+        {
+          "pep": 703,
+          "section": "Improved Specialization"
+        },
+        {
+          "pep": 744,
+          "section": "Motivation"
+        }
+      ]
+    },
+    {
+      "id": "A27",
+      "question": "How does CPython store str objects internally so that pure ASCII text takes one byte per character while strings containing emoji still work?",
+      "targets": [
+        {
+          "pep": 393,
+          "section": "Abstract"
+        },
+        {
+          "pep": 393,
+          "section": "Rationale"
+        },
+        {
+          "pep": 393,
+          "section": "Specification"
+        },
+        {
+          "pep": 756,
+          "section": "PEP 393"
+        }
+      ]
+    },
+    {
+      "id": "A28",
+      "question": "Where does Python 3 write its cached .pyc bytecode files, and how does the file name show which interpreter version compiled them?",
+      "targets": [
+        {
+          "pep": 3147,
+          "section": "Abstract"
+        },
+        {
+          "pep": 3147,
+          "section": "Proposal"
+        },
+        {
+          "pep": 488,
+          "section": "Proposal"
+        }
+      ]
+    },
+    {
+      "id": "A29",
+      "question": "What kinds of objects am I allowed to put after the await keyword?",
+      "targets": [
+        {
+          "pep": 492,
+          "section": "Await Expression"
+        },
+        {
+          "pep": 492,
+          "section": "Glossary"
+        }
+      ]
+    },
+    {
+      "id": "A30",
+      "question": "Can an async def function contain yield, and how do I loop over the values such a function produces?",
+      "targets": [
+        {
+          "pep": 525,
+          "section": "Abstract"
+        },
+        {
+          "pep": 525,
+          "section": "Asynchronous Generators"
+        },
+        {
+          "pep": 525,
+          "section": "Support for Asynchronous Iteration Protocol"
+        },
+        {
+          "pep": 525,
+          "section": "Example"
+        }
+      ]
+    },
+    {
+      "id": "A31",
+      "question": "Thread-local storage does not keep state separate between asyncio tasks running concurrently. What should I use to hold per-task values such as a request ID?",
+      "targets": [
+        {
+          "pep": 567,
+          "section": "Abstract"
+        },
+        {
+          "pep": 567,
+          "section": "Rationale"
+        },
+        {
+          "pep": 567,
+          "section": "contextvars.ContextVar"
+        },
+        {
+          "pep": 567,
+          "section": "asyncio"
+        },
+        {
+          "pep": 567,
+          "section": "Converting code that uses threading.local()"
+        },
+        {
+          "pep": 550,
+          "section": "Rationale"
+        },
+        {
+          "pep": 550,
+          "section": "Coroutines and Asynchronous Tasks"
+        },
+        {
+          "pep": 550,
+          "section": "asyncio"
+        },
+        {
+          "pep": 555,
+          "section": "Abstract"
+        },
+        {
+          "pep": 555,
+          "section": "Rationale"
+        },
+        {
+          "pep": 568,
+          "section": "Abstract"
+        }
+      ]
+    },
+    {
+      "id": "A32",
+      "question": "How should I lay out a docstring that spans several lines, including where the summary goes and where the closing triple quotes belong?",
+      "targets": [
+        {
+          "pep": 257,
+          "section": "Multi-line Docstrings"
+        },
+        {
+          "pep": 8,
+          "section": "Documentation Strings"
+        }
+      ]
+    },
+    {
+      "id": "A33",
+      "question": "If a member of the Python steering council steps down partway through a term, how is the seat filled, and can the core developers remove the whole council early?",
+      "targets": [
+        {
+          "pep": 13,
+          "section": "Vacancies"
+        },
+        {
+          "pep": 13,
+          "section": "Vote of no confidence"
+        },
+        {
+          "pep": 8016,
+          "section": "Vacancies"
+        },
+        {
+          "pep": 8016,
+          "section": "Vote of no confidence"
+        }
+      ]
+    },
+    {
+      "id": "A34",
+      "question": "Why did CPython move to shipping a new feature version every 12 months instead of roughly every 18 months?",
+      "targets": [
+        {
+          "pep": 602,
+          "section": "Abstract"
+        },
+        {
+          "pep": 602,
+          "section": "Annual release cadence"
+        },
+        {
+          "pep": 602,
+          "section": "Rationale and Goals"
+        },
+        {
+          "pep": 602,
+          "section": "Keep the current 18 month release cadence"
+        },
+        {
+          "pep": 607,
+          "section": "Abstract"
+        },
+        {
+          "pep": 607,
+          "section": "Rationale for change"
+        }
+      ]
+    },
+    {
+      "id": "F01",
+      "question": "In PEP 8, when is a trailing comma recommended, and why should it not sit on the same line as the closing bracket?",
+      "pep_filter": [
+        8
+      ],
+      "targets": [
+        {
+          "pep": 8,
+          "section": "When to Use Trailing Commas"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "question": "According to PEP 1, what is a PEP sponsor, when does a PEP need one, and what does the sponsor do?",
+      "pep_filter": [
+        1
+      ],
+      "targets": [
+        {
+          "pep": 1,
+          "section": "Submitting a PEP"
+        },
+        {
+          "pep": 1,
+          "section": "PEP Header Preamble"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "question": "In PEP 3333, what two arguments does a WSGI application object receive, and what must it hand back to the server?",
+      "pep_filter": [
+        3333
+      ],
+      "targets": [
+        {
+          "pep": 3333,
+          "section": "Specification Details"
+        },
+        {
+          "pep": 3333,
+          "section": "The Application/Framework Side"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "question": "What does PEP 11 require of a platform in the second support tier, and how quickly must changes that break it be fixed?",
+      "pep_filter": [
+        11
+      ],
+      "targets": [
+        {
+          "pep": 11,
+          "section": "Tier 2"
+        }
+      ]
+    }
+  ]
+}

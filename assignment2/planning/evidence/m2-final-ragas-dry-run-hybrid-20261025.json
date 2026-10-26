@@ -1,0 +1,286 @@
+{
+  "answers_saved_locally": "yes, under .artifacts/ (Git-ignored); not part of this report",
+  "captured_at_utc": "2026-10-26T00:18:38.828899+00:00",
+  "check": "M2 RAGAS dry run: the evaluation path works end to end (not M9 results)",
+  "env_file_present": true,
+  "generator": {
+    "max_output_tokens": 4096,
+    "model": "gemini-3.8-flash",
+    "provider": "google"
+  },
+  "index": {
+    "chunk_count": 16591,
+    "chunk_ids_sha256": "829a6222179196b1ed4afe35247402f876b0e2b5ad157819f5d4f215b5fb5107",
+    "chunk_overlap": 200,
+    "chunk_size": 1600,
+    "corpus_commit": "018ddd7eb73daef5b31ccc557cafdda97bf387ba",
+    "embedding_model": "text-embedding-3-small"
+  },
+  "judge": {
+    "bypass_temperature": true,
+    "model": "gpt-6-sol",
+    "provider": "openai",
+    "temperature_sent": false
+  },
+  "judge_embeddings": "text-embedding-3-small",
+  "k": 5,
+  "max_cost_usd": 1.0,
+  "mean_scores": {
+    "answer_relevancy": 0.6312,
+    "context_recall": 0.7333,
+    "faithfulness": 1.0,
+    "llm_context_precision_with_reference": 0.8067
+  },
+  "metrics": [
+    "faithfulness",
+    "answer_relevancy",
+    "llm_context_precision_with_reference",
+    "context_recall"
+  ],
+  "passed": true,
+  "prices_usd_per_million_tokens": {
+    "gemini-3.8-flash": {
+      "cached_input": null,
+      "input": 0.75,
+      "note": "Standard paid tier through 2026-12-31; output includes thinking tokens.",
+      "output": 3.75,
+      "read_on": "2026-10-25",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    "gpt-6-sol": {
+      "cached_input": 0.2,
+      "input": 2.0,
+      "note": "",
+      "output": 10.0,
+      "read_on": "2026-10-25",
+      "source": "https://developers.openai.com/api/docs/models/gpt-6-sol"
+    }
+  },
+  "questions_file": "evaluation/m2/dev_ragas_dry_run.json",
+  "questions_sha256": "94594eaa38421cd3098d443082410f95faffc51479e06ae8c9b5a163c4772371",
+  "ragas_usage_tracking_disabled": true,
+  "results": [
+    {
+      "answer_chars": 225,
+      "citation_status": "cited",
+      "citations": [
+        "pep-0008#s04-c01",
+        "pep-0008#s05-c01"
+      ],
+      "cost_usd": 0.034621,
+      "embedding_tokens": 65,
+      "id": "D01",
+      "invalid_markers": [],
+      "retrieved": [
+        "pep-0008#s05-c01",
+        "pep-3100#s04-c01",
+        "pep-0008#s04-c01",
+        "pep-0666#s01-c01",
+        "pep-0008#s40-c01"
+      ],
+      "scores": {
+        "answer_relevancy": 0.8184,
+        "context_recall": 1.0,
+        "faithfulness": 1.0,
+        "llm_context_precision_with_reference": 1.0
+      },
+      "seconds": {
+        "rag_chain": 6.0,
+        "ragas": 10.04
+      },
+      "status": "scored",
+      "usage": {
+        "gemini-3.8-flash": {
+          "input_tokens": 1650,
+          "output_tokens": 312,
+          "reasoning_tokens": 265
+        },
+        "gpt-6-sol": {
+          "input_tokens": 10916,
+          "output_tokens": 1038,
+          "reasoning_tokens": 312
+        }
+      }
+    },
+    {
+      "answer_chars": 408,
+      "citation_status": "cited",
+      "citations": [
+        "pep-0572#s01-c01",
+        "pep-0622#s23-c01"
+      ],
+      "cost_usd": 0.041161,
+      "embedding_tokens": 53,
+      "id": "D02",
+      "invalid_markers": [],
+      "retrieved": [
+        "pep-0622#s23-c01",
+        "pep-0572#s01-c01",
+        "pep-0642#s23-c03",
+        "pep-0635#s11-c02",
+        "pep-0531#s08-c03"
+      ],
+      "scores": {
+        "answer_relevancy": 0.7107,
+        "context_recall": 0.6667,
+        "faithfulness": 1.0,
+        "llm_context_precision_with_reference": 1.0
+      },
+      "seconds": {
+        "rag_chain": 4.01,
+        "ragas": 10.08
+      },
+      "status": "scored",
+      "usage": {
+        "gemini-3.8-flash": {
+          "input_tokens": 1436,
+          "output_tokens": 436,
+          "reasoning_tokens": 337
+        },
+        "gpt-6-sol": {
+          "input_tokens": 10614,
+          "output_tokens": 1722,
+          "reasoning_tokens": 584
+        }
+      }
+    },
+    {
+      "answer_chars": 248,
+      "citation_status": "cited",
+      "citations": [
+        "pep-0618#s04-c01",
+        "pep-0618#s01-c01"
+      ],
+      "cost_usd": 0.030478,
+      "embedding_tokens": 61,
+      "id": "D03",
+      "invalid_markers": [],
+      "retrieved": [
+        "pep-0618#s04-c01",
+        "pep-0618#s09-c01",
+        "pep-0618#s01-c01",
+        "pep-0618#s05-c01",
+        "pep-0618#s06-c01"
+      ],
+      "scores": {
+        "answer_relevancy": 0.807,
+        "context_recall": 1.0,
+        "faithfulness": 1.0,
+        "llm_context_precision_with_reference": 0.95
+      },
+      "seconds": {
+        "rag_chain": 2.97,
+        "ragas": 8.64
+      },
+      "status": "scored",
+      "usage": {
+        "gemini-3.8-flash": {
+          "input_tokens": 1129,
+          "output_tokens": 201,
+          "reasoning_tokens": 143
+        },
+        "gpt-6-sol": {
+          "input_tokens": 9313,
+          "output_tokens": 1025,
+          "reasoning_tokens": 396
+        }
+      }
+    },
+    {
+      "answer_chars": 54,
+      "citation_status": "not_in_sources",
+      "citations": [],
+      "cost_usd": 0.037982,
+      "embedding_tokens": 39,
+      "id": "D04",
+      "invalid_markers": [],
+      "retrieved": [
+        "pep-0517#s13-c02",
+        "pep-0517#s12-c01",
+        "pep-0517#s21-c01",
+        "pep-0650#s17-c01",
+        "pep-0517#s05-c01"
+      ],
+      "scores": {
+        "answer_relevancy": 0.0,
+        "context_recall": 0.0,
+        "faithfulness": 1.0,
+        "llm_context_precision_with_reference": 0.5
+      },
+      "seconds": {
+        "rag_chain": 4.58,
+        "ragas": 11.32
+      },
+      "status": "scored",
+      "usage": {
+        "gemini-3.8-flash": {
+          "input_tokens": 1656,
+          "output_tokens": 450,
+          "reasoning_tokens": 440
+        },
+        "gpt-6-sol": {
+          "input_tokens": 10761,
+          "output_tokens": 1353,
+          "reasoning_tokens": 759
+        }
+      }
+    },
+    {
+      "answer_chars": 1070,
+      "citation_status": "cited",
+      "citations": [
+        "pep-0257#s05-c01",
+        "pep-0257#s06-c01"
+      ],
+      "cost_usd": 0.047222,
+      "embedding_tokens": 37,
+      "id": "D05",
+      "invalid_markers": [],
+      "retrieved": [
+        "pep-0257#s06-c01",
+        "pep-0257#s05-c01",
+        "pep-0257#s06-c03",
+        "pep-0257#s07-c02",
+        "pep-0257#s01-c01"
+      ],
+      "scores": {
+        "answer_relevancy": 0.8197,
+        "context_recall": 1.0,
+        "faithfulness": 1.0,
+        "llm_context_precision_with_reference": 0.5833
+      },
+      "seconds": {
+        "rag_chain": 6.0,
+        "ragas": 10.42
+      },
+      "status": "scored",
+      "usage": {
+        "gemini-3.8-flash": {
+          "input_tokens": 1578,
+          "output_tokens": 586,
+          "reasoning_tokens": 330
+        },
+        "gpt-6-sol": {
+          "input_tokens": 11745,
+          "output_tokens": 2035,
+          "reasoning_tokens": 513
+        }
+      }
+    }
+  ],
+  "retriever": {
+    "fusion": {
+      "candidates": 20,
+      "lexical_weight": 1.0,
+      "rrf_k": 60,
+      "vector_weight": 1.0
+    },
+    "lexical_status": "ok",
+    "mode": "hybrid"
+  },
+  "samples_requested": 5,
+  "samples_scored": 5,
+  "set_type": "development",
+  "stopped_early": null,
+  "total_cost_usd": 0.191464
+}

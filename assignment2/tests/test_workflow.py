@@ -386,6 +386,32 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("Git index English/credential/text validation failed: staged.json", issues)
         self.assertNotIn(secret, json.dumps(issues))
 
+    def test_generated_index_directories_are_skipped_only_at_exact_root_paths(self) -> None:
+        binary = bytes(range(256))
+        for name in ("chroma_index/chroma.sqlite3", "data/generated/peps.sqlite"):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(binary)
+        self.assertEqual(workflow.inspect_scaffold(self.root), [])
+        for name in ("docs/chroma_index/stray.bin", "data/generated_extra/stray.bin"):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(binary)
+            self.assertIn(
+                f"English/credential/text validation failed: {name}",
+                workflow.inspect_scaffold(self.root),
+            )
+            path.unlink()
+        self.git("init", "--quiet")
+        (self.root / ".gitignore").write_text("chroma_index/\n**/data/generated/\n")
+        self.git("add", "--force", "chroma_index/chroma.sqlite3")
+        issues = workflow.inspect_scaffold(self.root)
+        self.assertIn("Git tracks an ignored path: chroma_index/chroma.sqlite3", issues)
+        self.assertIn(
+            "Git index English/credential/text validation failed: chroma_index/chroma.sqlite3",
+            issues,
+        )
+
     def test_git_index_checks_json_decoded_content(self) -> None:
         self.git("init", "--quiet")
         encoded = self.root / "encoded.json"

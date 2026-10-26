@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-26T023647Z-ship-m2-and-fix-ragas-analytics.md",
+      "sha256": "51b45c9dc323cdf56e81c2c6cffa5c39b26eed1e6639d049dcace21fe7070efc"
+    }
+  ],
+  "git_commit": "fd30b86c44e0357926f8cbf99d2be83d0f494ab2",
+  "id": "01792982236166712000-79b20ca5d03b",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions: fix the RAGAS analytics opt-out in scripts/compatibility.py within M2 before merging, then push a2/m2-rag-pipeline, open a PR with exact-head checks, merge with the head pinned, and fast-forward local main.",
+  "timestamp_utc": "2026-10-26T02:37:16.166730+00:00"
+}

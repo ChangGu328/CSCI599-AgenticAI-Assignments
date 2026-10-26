@@ -1,0 +1,23 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-t-rag-06-author-report-20261025.json",
+      "sha256": "8b4f84191624bcaf90a74ee93b2e05e259689eebc440c0f78e00a26b877ad341"
+    },
+    {
+      "path": "planning/evidence/m2-t-rag-06-label-validation-20261025.json",
+      "sha256": "e78607d8bacc771679f3a079761de960ee4465849e9a45c414b0ddf80e7764f1"
+    },
+    {
+      "path": "evaluation/m2/acceptance_retrieval_questions.json",
+      "sha256": "25dab943e75474218738e433e7d2cca2588e6ef4894e3297f3c0bd829063e208"
+    }
+  ],
+  "git_commit": "b8f2e8c1f6450385e0e708e85719cd398d776fea",
+  "id": "01792973773933538000-27bdee410d24",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Independent T-RAG-06 acceptance set (author v3) accepted unchanged: 38 questions with 178 targets; the author reported all self-checks passed and only in-folder access; all 178 labels validated against the frozen index without retrieval.",
+  "timestamp_utc": "2026-10-26T00:16:13.933551+00:00"
+}

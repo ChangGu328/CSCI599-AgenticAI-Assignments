@@ -1,0 +1,31 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-hybrid-fusion-tuning-dev-20261025.json",
+      "sha256": "b5ed471eb644ed8cb245a69cd52c6aabe725bc82fd15770d686c69eddc1a7b56"
+    },
+    {
+      "path": "planning/evidence/m2-dryrun-retrieval-compare-20261025.json",
+      "sha256": "7901308a3ab3ef87141f60a41c7e1eac3f2195c2478a1c9318a89ea9406c3e89"
+    },
+    {
+      "path": "planning/evidence/m2-hybrid-selection-20261025.json",
+      "sha256": "1bbd0172811b8bd1f93dce90637f54df3962445d5814c054877c8aaad99c4ebf"
+    },
+    {
+      "path": "planning/evidence/m2-verify-index-final-hybrid-20261025.json",
+      "sha256": "1dbcdb3c84d761a8b0d40e7c8674f4c29319c5b6358af97f3703090785bb339f"
+    },
+    {
+      "path": "planning/evidence/m2-ingest-build-db-fts-1600-200-20261025.json",
+      "sha256": "701e87dc0084815ee463bed98e051c1e892fc094c4e58de5837c7020a15d6511"
+    }
+  ],
+  "git_commit": "5e07b623fc3bdc2ac4295c77c6354a9e242081e3",
+  "id": "01792965903180449000-8253915e6b69",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0015 dev tuning applied: selected 1600/200 hybrid with N=20, K=60, weights 1.0 (the defaults); at 1600/200 hybrid ties vector-only on document hits, trails by two section hits on the 34-question dev set, and leads on MRR and on the five dry-run questions.",
+  "timestamp_utc": "2026-10-25T22:05:03.180459+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-25T215148Z-hold-then-a-plus-hybrid-retrieval.md",
+      "sha256": "457f71727a640fef7c2d67a118d74354917f2ac58630ddc5d6ae40a34321a74c"
+    }
+  ],
+  "git_commit": "5e07b623fc3bdc2ac4295c77c6354a9e242081e3",
+  "id": "01792965180176461000-8516a0ce79af",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator hold on T-RAG-06 acceptance, then owner decision: option A plus hybrid retrieval (SQLite FTS5 BM25 fused with vector results, no new dependency), with the independent acceptance set written after the retriever is final.",
+  "timestamp_utc": "2026-10-25T21:53:00.176473+00:00"
+}

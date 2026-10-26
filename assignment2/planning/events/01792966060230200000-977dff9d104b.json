@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-t-rag-06-author-inputs-20261025.json",
+      "sha256": "617bdaa4a9177c6e9168733d15bbf50a1c8b3ade12d9afab1113e5daa4ebc3af"
+    }
+  ],
+  "git_commit": "b8f2e8c1f6450385e0e708e85719cd398d776fea",
+  "id": "01792966060230200000-977dff9d104b",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Started a fresh independent T-RAG-06 author (v2) in a new folder after the retriever freeze; inputs are the task brief, the public corpus manifest subset, and the 711 admitted PEP files.",
+  "timestamp_utc": "2026-10-25T22:07:40.230210+00:00"
+}

@@ -45,7 +45,7 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 | T-RAG-03 | Chunking strategy | Unit tests on sample documents | Section boundaries respected; size and overlap within configuration; stable IDs | offline | M2 |
 | T-RAG-04 | LCEL augmentation | Chain test with labeled fake embeddings and model | Prompt contains numbered sources with chunk IDs and the citation rule | offline | M2 |
 | T-RAG-05 | Citation validity | Feed answers with valid, invalid, and missing markers | Valid markers map to retrieved chunks; invalid ones removed and traced | offline | M2 |
-| T-RAG-06 | Vector similarity retrieval | Paraphrased questions with labeled target chunks | Retrieval uses query embeddings; hit rate at k meets the ADR threshold | live | M2 |
+| T-RAG-06 | Vector similarity retrieval | Paraphrased questions with labeled target chunks (ADR 0014: independently authored, every answering PEP labeled, run once) | Retrieval uses query embeddings on every query (hybrid fusion allowed, ADR 0015); hit rate at k meets the ADR threshold | live | M2 |
 | T-RAG-07 | Reproducible ingestion | Rebuild from the pinned source | Same chunk IDs and manifest digest | offline | M2 |
 
 ## 4. Routing

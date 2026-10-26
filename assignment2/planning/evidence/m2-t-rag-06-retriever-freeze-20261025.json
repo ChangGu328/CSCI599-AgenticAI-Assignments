@@ -1,0 +1,75 @@
+{
+  "acceptance": {
+    "fusion": {
+      "candidates": 20,
+      "lexical_weight": 1.0,
+      "rrf_k": 60,
+      "vector_weight": 1.0
+    },
+    "k": 5,
+    "lexical_db_sha256": "1b2086b486780a87ee75444382f0d0240f0ab26cdaf3602cc8cc3c497698204c",
+    "min_document_hit_rate": 0.9,
+    "min_section_hit_rate": 0.8,
+    "retrieval_code_sha256": {
+      "src/rag/lexical.py": "f1b7782b4716be57becc84d090e59a27185729ce7f933bdb3d598d09aa2f8f40",
+      "src/rag/parameters.py": "e82dee402d52e82be751612f01f6d4237e6fff2c8b6794006a36013a5ee7b371",
+      "src/rag/retriever.py": "dc26508470f8e19bef90fe6a0a3b0e0e044ed9da4ffe45c48be41c4ce7233111"
+    },
+    "scoring_code": "src/rag/retrieval_check.py score() and evaluate()",
+    "scoring_code_sha256": "7e54fcc86737c91c837dd4e86621e9eab3db7c7ca183447e94ace4b8e3d34eff"
+  },
+  "captured_at_utc": "2026-10-25T22:06:49.800987+00:00",
+  "frozen_paths_clean": true,
+  "generated_index_manifest_sha256": "aa605f18526c36fb6c014f8fb1f2232da649fc35e7644e12e1d8efd852f04dc3",
+  "git_commit": "b8f2e8c1f6450385e0e708e85719cd398d776fea",
+  "index": {
+    "chunk_count": 16591,
+    "chunk_ids_sha256": "829a6222179196b1ed4afe35247402f876b0e2b5ad157819f5d4f215b5fb5107",
+    "dimension": 1536,
+    "metadata": {
+      "built_at_utc": "2026-10-25T21:45:06.576938+00:00",
+      "chunk_count": 16591,
+      "chunk_ids_sha256": "829a6222179196b1ed4afe35247402f876b0e2b5ad157819f5d4f215b5fb5107",
+      "chunk_overlap": 200,
+      "chunk_size": 1600,
+      "chunk_texts_sha256": "508c51cf9f4885319d5b4a81d75d8d962cc31440d771821b95d0be27a4028554",
+      "corpus_commit": "018ddd7eb73daef5b31ccc557cafdda97bf387ba",
+      "distance_space": "cosine",
+      "embedding_dimension": 1536,
+      "embedding_model": "text-embedding-3-small"
+    },
+    "space": "cosine"
+  },
+  "purpose": "ADR 0014 step 7 freeze before the single T-RAG-06 acceptance run.",
+  "questions_file": "evaluation/m2/acceptance_retrieval_questions.json",
+  "questions_sha256": null,
+  "src_python_sha256": {
+    "src/__init__.py": "3ccf5cba4274106bb905b363942974af705657c1a75e89a39544b2945c769ef0",
+    "src/config.py": "399518c9e84801adda14fde635493f6c24a0c9724a4634237727623d0aab2900",
+    "src/data/__init__.py": "f850f847c195e3705fc85a9716cec443882112762079e2d943abddee35c026df",
+    "src/data/metadata_db.py": "9a8bfefa5208149927bdae16410ed624791e449aadb6f8e36780636833cad7fc",
+    "src/data/sql_tool.py": "47eb7eba4aa30554f58b21b08f3eade6a05ff60f3fb212ff07473a5bb1e0a979",
+    "src/eval/__init__.py": "45735ebe9d0eab96c3db5a1652c1c28acb0179143d77f43232242c05e4cb6c0f",
+    "src/eval/ragas_eval.py": "17477e0bf7fb07be5c719f97676ebf76e91a619a1d0f070d24c29f06e54e8ef7",
+    "src/rag/__init__.py": "bb14ea536d3225b3593c384ea292319a260838d1a62b1724488aae308faf7fdf",
+    "src/rag/chain.py": "15f9f219b0983bed2ef2270d184daf239474508fe259b6b382ef57c51f8bfb86",
+    "src/rag/chunking.py": "6c1ddd59b0d3f7dcab0ed2470e9c0a582fa2e9c5cab925460468192c153e766e",
+    "src/rag/citations.py": "e25032f4f307d9b9d345819e99ed221dd136950d3706229307eed23fecc8a59c",
+    "src/rag/corpus.py": "b851cb4a0b66edaccd4e0f0b6ae4e8911c4281a8d73f08030446e0a03bc155af",
+    "src/rag/embeddings.py": "da061dbf5900224073202ccedfdaf4e83a96a5ccd493673a9b892b9ec5e1b5c0",
+    "src/rag/ingest.py": "ec69a0f1dd4df265cea4834b34849d66e2e07e3eec053bd05daf802f65d5597d",
+    "src/rag/lexical.py": "f1b7782b4716be57becc84d090e59a27185729ce7f933bdb3d598d09aa2f8f40",
+    "src/rag/parameters.py": "e82dee402d52e82be751612f01f6d4237e6fff2c8b6794006a36013a5ee7b371",
+    "src/rag/pep.py": "af045e605b784225e491eb06783b1d4070a5902049ba1a99c128cc1cf2a0f5ae",
+    "src/rag/retrieval_check.py": "7e54fcc86737c91c837dd4e86621e9eab3db7c7ca183447e94ace4b8e3d34eff",
+    "src/rag/retriever.py": "dc26508470f8e19bef90fe6a0a3b0e0e044ed9da4ffe45c48be41c4ce7233111",
+    "src/rag/store.py": "000864b273d0e250a6ad0be856622598e086b13af9246f17cc6c5fe1d6110949",
+    "src/rag/verify_index.py": "bc654a26604797e0f839f9e9ef6b93d05dde49aaf9a6c9120a22e2a3800a84a4",
+    "src/state/__init__.py": "07616046059090917a3ffd1feb9d8a3c249cd62bf395547daa61cd765597455b",
+    "src/state/firestore_saver.py": "742b1c2a0ca6f34665367ce5b50326bffc27a8f99ba48de5a86a65732842ee27"
+  },
+  "stage": "retriever freeze before the independent author starts (ADR 0015 step 7)",
+  "tracked_manifest": {
+    "data/corpus/manifest-v2.json": "ab69ad59cf0f6cdd2636433a86ee18b8aba7d8bf4662e9aac2cc39f74bd49895"
+  }
+}

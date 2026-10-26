@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-ragas-dry-run-20261025.json",
+      "sha256": "4493eeddf96af83fc1645a432fdfcbd7b076256e79c7c3bc0ea2f0e672b2b966"
+    }
+  ],
+  "git_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "id": "01792930635788632000-be1ec35c7ff4",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M2 RAGAS dry run passed as a path check: 5/5 samples scored on four metrics (gemini-3.8-flash generator, gpt-6-sol judge with bypass_temperature, analytics off), USD 0.173 metered; D02 and D04 abstained after retrieval misses, and the judge returned 1 of 3 requested generations for answer relevancy.",
+  "timestamp_utc": "2026-10-25T12:17:15.788645+00:00"
+}

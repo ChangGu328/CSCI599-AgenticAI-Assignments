@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0011-snapshot-20261025.md",
+      "sha256": "df5d3316b7b54bf537b9a116e92e61687c2a57ab053892686cacaae73ab06096"
+    }
+  ],
+  "git_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "id": "01792929085763189000-6954677e6389",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0011: M2 scope and file ownership while M3 runs in parallel; three out-of-ownership needs raised with the owner and pending.",
+  "timestamp_utc": "2026-10-25T11:51:25.763204+00:00"
+}

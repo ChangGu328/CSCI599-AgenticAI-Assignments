@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0015-snapshot-20261025.md",
+      "sha256": "2f1d2dcf9973c8ed51c29613dcac0dc27b71365f44c4000b18108548512ee287"
+    }
+  ],
+  "git_commit": "5e07b623fc3bdc2ac4295c77c6354a9e242081e3",
+  "id": "01792965180260573000-788792178b1e",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0015: hybrid retrieval with FTS5 bm25 in the metadata DB and weighted reciprocal rank fusion (K=60, N=20, weights 1.0); vector search required on every query; vector-only fallback with a notice; dev-only tuning rule fixed before measuring.",
+  "timestamp_utc": "2026-10-25T21:53:00.260586+00:00"
+}

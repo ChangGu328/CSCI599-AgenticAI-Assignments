@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M2",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0011-snapshot-20261025.md",
+      "sha256": "df5d3316b7b54bf537b9a116e92e61687c2a57ab053892686cacaae73ab06096"
+    }
+  ],
+  "git_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "id": "01792929085825009000-c6ef77d596b6",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M2 started on a2/m2-rag-pipeline from 9902b09 after the PR #25 outcome was linked and ADR 0011 recorded.",
+  "timestamp_utc": "2026-10-25T11:51:25.825024+00:00"
+}

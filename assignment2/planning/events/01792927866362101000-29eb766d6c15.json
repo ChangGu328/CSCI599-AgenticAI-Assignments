@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-start-pr25-merge-outcome-20261025.json",
+      "sha256": "d3999ac46943887542cfff6ecd3983c45ba6f07abb2723af23772fac3edf0256"
+    }
+  ],
+  "git_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "id": "01792927866362101000-29eb766d6c15",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Linked the PR #25 (M1) outcome: merged at 9902b09 on 2026-10-25T11:20:38Z from verified head 6b963ee; exact-head checks in the PR comment; merged assignment2 tree equals the verified head tree.",
+  "timestamp_utc": "2026-10-25T11:31:06.362118+00:00"
+}

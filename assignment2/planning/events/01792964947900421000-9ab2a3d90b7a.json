@@ -1,0 +1,31 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "data/corpus/manifest-v2.json",
+      "sha256": "ab69ad59cf0f6cdd2636433a86ee18b8aba7d8bf4662e9aac2cc39f74bd49895"
+    },
+    {
+      "path": "planning/evidence/m2-ingest-build-final-1600-200-20261025.json",
+      "sha256": "1a9ada1589dd391936c73ff52034db436f89ac4855470215975262403413ab4e"
+    },
+    {
+      "path": "planning/evidence/m2-verify-index-final-1600-200-20261025.json",
+      "sha256": "48b737bebbade3d809c01af380bbfc47d20590c2936964203a8d9d3d399c8cd4"
+    },
+    {
+      "path": "planning/evidence/m2-t-rag-07-reproducible-20261025.json",
+      "sha256": "99da6b28675745158f9108349407458c464038246a7fd0abf6ee9629c1dc051a"
+    },
+    {
+      "path": "planning/evidence/m2-ragas-dry-run-final-1600-200-20261025.json",
+      "sha256": "567cdf283b21814b694bc5bb2cd2782543e759bb99923016301332e0143d809b"
+    }
+  ],
+  "git_commit": "5e07b623fc3bdc2ac4295c77c6354a9e242081e3",
+  "id": "01792964947900421000-9ab2a3d90b7a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Final index at 1600/200 (manifest-v2): build USD 0.0694 with 16,591 chunks; T-RAG-02 index integrity passed; T-RAG-07 fresh-download rebuild reproduced the chunk ID and text digests; RAGAS dry run on the final index passed 5/5 for USD 0.200.",
+  "timestamp_utc": "2026-10-25T21:49:07.900436+00:00"
+}

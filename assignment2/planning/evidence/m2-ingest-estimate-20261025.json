@@ -1,0 +1,23 @@
+{
+  "action": "estimate",
+  "captured_at_utc": "2026-10-25T11:53:14.967593+00:00",
+  "chunk_body_chars_max": 1200,
+  "chunk_count": 19460,
+  "chunk_ids_sha256": "5b6bda34869ce87c332474665d7076004bf8c4f0a047660223f944b0299a9726",
+  "chunk_overlap": 150,
+  "chunk_plan_matches_tracked_manifest": true,
+  "chunk_size": 1200,
+  "chunk_texts_sha256": "3680263e6ba292f4cf0a66bcfa416cd5ad8dce1391b0f9463cade435eeb43acb",
+  "corpus_commit": "018ddd7eb73daef5b31ccc557cafdda97bf387ba",
+  "documents_admitted": 711,
+  "documents_excluded": 34,
+  "embedded_chars": 15186737,
+  "estimate_method": "tiktoken cl100k_base",
+  "estimated_cost_usd": 0.0707,
+  "estimated_tokens": 3537246,
+  "files_sha256": "d747a797d09a5f8429b023673c31a8b075fe49276ecff13f2822da0d0f47ce54",
+  "files_verified": 745,
+  "paid_calls": 0,
+  "passed": true,
+  "price_usd_per_million_tokens": 0.02
+}

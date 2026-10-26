@@ -1,0 +1,40 @@
+{
+  "captured_at_utc": "2026-10-25T21:57:59.077910+00:00",
+  "check": "T-RAG-02 index integrity (no network or paid calls)",
+  "checks": {
+    "chunk_params_match_tracked_manifest": true,
+    "count_matches_index_manifest": true,
+    "count_matches_tracked_manifest": true,
+    "distance_space_cosine": true,
+    "embedding_model_recorded": true,
+    "ids_digest_matches_collection_metadata": true,
+    "ids_digest_matches_index_manifest": true,
+    "ids_digest_matches_tracked_manifest": true,
+    "ids_unique": true,
+    "lexical_index_built_for_this_vector_index": true,
+    "lexical_index_rows_match_index": true,
+    "metadata_db_chunks_match_index": true,
+    "query_model_equals_index_model": true,
+    "texts_digest_recorded_consistently": true,
+    "vector_size_equals_recorded_dimension": true
+  },
+  "facts": {
+    "built_at_utc": "2026-10-25T21:45:06.576938+00:00",
+    "chunk_count": 16591,
+    "chunk_ids_sha256": "829a6222179196b1ed4afe35247402f876b0e2b5ad157819f5d4f215b5fb5107",
+    "chunk_overlap": 200,
+    "chunk_size": 1600,
+    "configured_query_model": "text-embedding-3-small",
+    "corpus_commit": "018ddd7eb73daef5b31ccc557cafdda97bf387ba",
+    "distance_space": "cosine",
+    "embedding_dimension": 1536,
+    "embedding_model": "text-embedding-3-small",
+    "lexical_index_rows": 16591,
+    "lexical_index_status": "ok",
+    "metadata_db_peps": 745,
+    "metadata_db_peps_in_text_corpus": 711,
+    "stored_vector_size": 1536
+  },
+  "issues": [],
+  "passed": true
+}

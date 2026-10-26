@@ -1,0 +1,2298 @@
+{
+  "captured_at_utc": "2026-10-26T00:16:43.010621+00:00",
+  "check": "T-RAG-06 vector similarity retrieval (live query embeddings)",
+  "document_hit_rate_at_k": 0.9706,
+  "embedding_cost_usd": 4.3e-05,
+  "embedding_tokens_billed": 2170,
+  "env_file_present": true,
+  "filter_respected": true,
+  "filtered_questions": 4,
+  "filtered_section_hit_rate_at_k": 1.0,
+  "index": {
+    "chunk_count": 16591,
+    "chunk_ids_sha256": "829a6222179196b1ed4afe35247402f876b0e2b5ad157819f5d4f215b5fb5107",
+    "chunk_overlap": 200,
+    "chunk_size": 1600,
+    "corpus_commit": "018ddd7eb73daef5b31ccc557cafdda97bf387ba",
+    "embedding_dimension": 1536,
+    "embedding_model": "text-embedding-3-small"
+  },
+  "k": 5,
+  "label": "T-RAG-06 acceptance run (single, ADR 0014/0015)",
+  "latency_ms": {
+    "max_total": 2405.07,
+    "median_total": 236.82
+  },
+  "passed": true,
+  "questions": 38,
+  "questions_file": "evaluation/m2/acceptance_retrieval_questions.json",
+  "questions_sha256": "25dab943e75474218738e433e7d2cca2588e6ef4894e3297f3c0bd829063e208",
+  "results": [
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A01",
+      "lexical_ranks": [
+        1,
+        8,
+        14,
+        20,
+        null
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 2312.81,
+        "fuse": 0.07,
+        "lexical": 14.7,
+        "search": 77.34,
+        "total": 2405.07
+      },
+      "retrieved": [
+        "pep-0572#s19-c01",
+        "pep-0379#s06-c01",
+        "pep-0572#s04-c01",
+        "pep-0572#s18-c01",
+        "pep-0572#s02-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 572,
+          "section": "Abstract"
+        },
+        {
+          "pep": 572,
+          "section": "Rationale"
+        },
+        {
+          "pep": 572,
+          "section": "Syntax and semantics"
+        },
+        {
+          "pep": 572,
+          "section": "Capturing condition values"
+        },
+        {
+          "pep": 379,
+          "section": "Abstract"
+        },
+        {
+          "pep": 379,
+          "section": "Motivation and Summary"
+        },
+        {
+          "pep": 379,
+          "section": "Specification"
+        },
+        {
+          "pep": 577,
+          "section": "Adding an inline assignment operator"
+        }
+      ],
+      "top_similarity": 0.5483,
+      "vector_ranks": [
+        1,
+        4,
+        13,
+        18,
+        2
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A02",
+      "lexical_ranks": [
+        2,
+        8,
+        7,
+        11,
+        1
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 422.4,
+        "fuse": 0.08,
+        "lexical": 29.9,
+        "search": 10.83,
+        "total": 463.45
+      },
+      "retrieved": [
+        "pep-0622#s20-c02",
+        "pep-0636#s17-c02",
+        "pep-0635#s20-c03",
+        "pep-0636#s13-c01",
+        "pep-0622#s25-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 634,
+          "section": "Class Patterns"
+        },
+        {
+          "pep": 634,
+          "section": "The Standard Library"
+        },
+        {
+          "pep": 622,
+          "section": "The Match Protocol"
+        },
+        {
+          "pep": 622,
+          "section": "Special attribute ``__match_args__``"
+        },
+        {
+          "pep": 622,
+          "section": "Class Patterns"
+        },
+        {
+          "pep": 635,
+          "section": "Class Patterns"
+        },
+        {
+          "pep": 636,
+          "section": "Matching positional attributes"
+        },
+        {
+          "pep": 642,
+          "section": "Class defined constraints"
+        },
+        {
+          "pep": 653,
+          "section": "Additions to the object model"
+        },
+        {
+          "pep": 653,
+          "section": "Class Patterns"
+        }
+      ],
+      "top_similarity": 0.6535,
+      "vector_ranks": [
+        5,
+        2,
+        3,
+        1,
+        11
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 2,
+      "first_section_rank": 2,
+      "id": "A03",
+      "lexical_ranks": [
+        9,
+        8,
+        3,
+        15,
+        11
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 203.78,
+        "fuse": 0.07,
+        "lexical": 30.84,
+        "search": 9.36,
+        "total": 244.3
+      },
+      "retrieved": [
+        "pep-0484#s29-c01",
+        "pep-0570#s18-c01",
+        "pep-0570#s05-c01",
+        "pep-0570#s22-c01",
+        "pep-0457#s06-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 570,
+          "section": "Abstract"
+        },
+        {
+          "pep": 570,
+          "section": "Syntax and Semantics"
+        },
+        {
+          "pep": 570,
+          "section": "Positional-Only Parameters"
+        },
+        {
+          "pep": 457,
+          "section": "Syntax And Semantics"
+        },
+        {
+          "pep": 457,
+          "section": "Overview"
+        }
+      ],
+      "top_similarity": 0.576,
+      "vector_ranks": [
+        1,
+        7,
+        13,
+        2,
+        6
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 2,
+      "id": "A04",
+      "lexical_ranks": [
+        1,
+        7,
+        null,
+        null,
+        2
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 659.03,
+        "fuse": 1.58,
+        "lexical": 21.13,
+        "search": 10.86,
+        "total": 692.81
+      },
+      "retrieved": [
+        "pep-0654#s02-c01",
+        "pep-0654#s01-c01",
+        "pep-0785#s14-c02",
+        "pep-0654#s02-c02",
+        "pep-0293#s02-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 654,
+          "section": "Abstract"
+        },
+        {
+          "pep": 654,
+          "section": "ExceptionGroup and BaseExceptionGroup"
+        },
+        {
+          "pep": 654,
+          "section": "Handling Exception Groups"
+        },
+        {
+          "pep": 654,
+          "section": "except*"
+        }
+      ],
+      "top_similarity": 0.4597,
+      "vector_ranks": [
+        3,
+        5,
+        1,
+        2,
+        null
+      ]
+    },
+    {
+      "document_hit": false,
+      "first_document_rank": null,
+      "first_section_rank": null,
+      "id": "A05",
+      "lexical_ranks": [
+        2,
+        1,
+        10,
+        3,
+        17
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 151.51,
+        "fuse": 0.07,
+        "lexical": 31.52,
+        "search": 8.08,
+        "total": 191.42
+      },
+      "retrieved": [
+        "pep-3134#s05-c02",
+        "pep-0344#s05-c02",
+        "pep-0657#s06-c01",
+        "pep-0344#s09-c01",
+        "pep-0344#s14-c01"
+      ],
+      "section_hit": false,
+      "targets": [
+        {
+          "pep": 409,
+          "section": "Abstract"
+        },
+        {
+          "pep": 409,
+          "section": "Proposal"
+        },
+        {
+          "pep": 409,
+          "section": "Language Details"
+        },
+        {
+          "pep": 415,
+          "section": "Abstract"
+        },
+        {
+          "pep": 415,
+          "section": "Proposal"
+        }
+      ],
+      "top_similarity": 0.5129,
+      "vector_ranks": [
+        3,
+        5,
+        7,
+        16,
+        11
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A06",
+      "lexical_ranks": [
+        2,
+        3,
+        1,
+        null,
+        null
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 539.65,
+        "fuse": 0.1,
+        "lexical": 28.99,
+        "search": 9.62,
+        "total": 578.61
+      },
+      "retrieved": [
+        "pep-0238#s02-c01",
+        "pep-0238#s16-c01",
+        "pep-0240#s03-c01",
+        "pep-0238#s08-c01",
+        "pep-0238#s14-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 238,
+          "section": "Abstract"
+        },
+        {
+          "pep": 238,
+          "section": "Motivation"
+        },
+        {
+          "pep": 238,
+          "section": "Semantics of Floor Division"
+        },
+        {
+          "pep": 238,
+          "section": "Semantics of True Division"
+        }
+      ],
+      "top_similarity": 0.5746,
+      "vector_ranks": [
+        6,
+        5,
+        17,
+        1,
+        2
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A07",
+      "lexical_ranks": [
+        2,
+        16,
+        null,
+        1,
+        null
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 754.01,
+        "fuse": 1.36,
+        "lexical": 31.95,
+        "search": 10.01,
+        "total": 797.58
+      },
+      "retrieved": [
+        "pep-0690#s01-c01",
+        "pep-0810#s24-c01",
+        "pep-0810#s32-c01",
+        "pep-0810#s08-c01",
+        "pep-0630#s12-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 810,
+          "section": "Abstract"
+        },
+        {
+          "pep": 810,
+          "section": "Motivation"
+        },
+        {
+          "pep": 810,
+          "section": "Specification"
+        },
+        {
+          "pep": 810,
+          "section": "How to Teach This"
+        },
+        {
+          "pep": 690,
+          "section": "Abstract"
+        },
+        {
+          "pep": 690,
+          "section": "Rationale"
+        },
+        {
+          "pep": 690,
+          "section": "Specification"
+        }
+      ],
+      "top_similarity": 0.5008,
+      "vector_ranks": [
+        4,
+        2,
+        1,
+        null,
+        3
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 3,
+      "first_section_rank": null,
+      "id": "A08",
+      "lexical_ranks": [
+        2,
+        8,
+        null,
+        1,
+        null
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 313.61,
+        "fuse": 1.58,
+        "lexical": 27.55,
+        "search": 10.39,
+        "total": 353.36
+      },
+      "retrieved": [
+        "pep-0698#s01-c01",
+        "pep-0252#s06-c02",
+        "pep-0544#s40-c02",
+        "pep-0591#s06-c01",
+        "pep-0698#s02-c01"
+      ],
+      "section_hit": false,
+      "targets": [
+        {
+          "pep": 544,
+          "section": "Abstract"
+        },
+        {
+          "pep": 544,
+          "section": "Nominal vs structural subtyping"
+        },
+        {
+          "pep": 544,
+          "section": "Defining a protocol"
+        },
+        {
+          "pep": 544,
+          "section": "Specification"
+        }
+      ],
+      "top_similarity": 0.4746,
+      "vector_ranks": [
+        7,
+        14,
+        1,
+        null,
+        2
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 2,
+      "first_section_rank": 2,
+      "id": "A09",
+      "lexical_ranks": [
+        2,
+        5,
+        7,
+        4,
+        15
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 206.92,
+        "fuse": 0.11,
+        "lexical": 24.28,
+        "search": 9.4,
+        "total": 240.94
+      },
+      "retrieved": [
+        "pep-0705#s26-c01",
+        "pep-0655#s01-c01",
+        "pep-0705#s26-c02",
+        "pep-0589#s14-c02",
+        "pep-0589#s07-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 655,
+          "section": "Abstract"
+        },
+        {
+          "pep": 655,
+          "section": "Specification"
+        },
+        {
+          "pep": 655,
+          "section": "How to Teach This"
+        },
+        {
+          "pep": 589,
+          "section": "Totality"
+        },
+        {
+          "pep": 692,
+          "section": "Required and non-required keys"
+        }
+      ],
+      "top_similarity": 0.6703,
+      "vector_ranks": [
+        2,
+        13,
+        14,
+        20,
+        9
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A10",
+      "lexical_ranks": [
+        2,
+        15,
+        3,
+        13,
+        1
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 195.07,
+        "fuse": 1.59,
+        "lexical": 23.21,
+        "search": 11.13,
+        "total": 231.23
+      },
+      "retrieved": [
+        "pep-0612#s02-c01",
+        "pep-0362#s12-c01",
+        "pep-3107#s06-c01",
+        "pep-0835#s23-c01",
+        "pep-0718#s15-c03"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 612,
+          "section": "Abstract"
+        },
+        {
+          "pep": 612,
+          "section": "Motivation"
+        },
+        {
+          "pep": 612,
+          "section": "``ParamSpec`` Variables"
+        },
+        {
+          "pep": 677,
+          "section": "Compact Syntax for ``ParamSpec``"
+        }
+      ],
+      "top_similarity": 0.528,
+      "vector_ranks": [
+        2,
+        1,
+        13,
+        6,
+        null
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A11",
+      "lexical_ranks": [
+        1,
+        4,
+        7,
+        18,
+        null
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 511.95,
+        "fuse": 0.07,
+        "lexical": 28.31,
+        "search": 10.0,
+        "total": 550.54
+      },
+      "retrieved": [
+        "pep-0695#s06-c01",
+        "pep-0695#s34-c01",
+        "pep-0484#s12-c02",
+        "pep-0484#s12-c01",
+        "pep-0646#s07-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 695,
+          "section": "Abstract"
+        },
+        {
+          "pep": 695,
+          "section": "Summary Examples"
+        },
+        {
+          "pep": 695,
+          "section": "Type Parameter Declarations"
+        }
+      ],
+      "top_similarity": 0.5763,
+      "vector_ranks": [
+        5,
+        9,
+        14,
+        16,
+        1
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 3,
+      "id": "A12",
+      "lexical_ranks": [
+        1,
+        5,
+        3,
+        8,
+        13
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 197.08,
+        "fuse": 0.06,
+        "lexical": 15.94,
+        "search": 6.48,
+        "total": 219.68
+      },
+      "retrieved": [
+        "pep-0742#s12-c01",
+        "pep-0586#s20-c01",
+        "pep-0742#s11-c01",
+        "pep-0724#s03-c01",
+        "pep-0742#s05-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 647,
+          "section": "Abstract"
+        },
+        {
+          "pep": 647,
+          "section": "TypeGuard Type"
+        },
+        {
+          "pep": 742,
+          "section": "Abstract"
+        },
+        {
+          "pep": 742,
+          "section": "Specification"
+        },
+        {
+          "pep": 742,
+          "section": "When to use ``TypeIs``"
+        },
+        {
+          "pep": 742,
+          "section": "``TypeIs`` and ``TypeGuard``"
+        },
+        {
+          "pep": 724,
+          "section": "Abstract"
+        },
+        {
+          "pep": 724,
+          "section": "Specification"
+        }
+      ],
+      "top_similarity": 0.5017,
+      "vector_ranks": [
+        4,
+        5,
+        9,
+        6,
+        2
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 2,
+      "id": "A13",
+      "lexical_ranks": [
+        null,
+        1,
+        null,
+        2,
+        null
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 337.42,
+        "fuse": 2.28,
+        "lexical": 34.29,
+        "search": 10.48,
+        "total": 384.76
+      },
+      "retrieved": [
+        "pep-0484#s25-c01",
+        "pep-0484#s45-c01",
+        "pep-0695#s07-c01",
+        "pep-0695#s12-c05",
+        "pep-0484#s24-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 484,
+          "section": "Forward references"
+        },
+        {
+          "pep": 484,
+          "section": "The problem of forward declarations"
+        },
+        {
+          "pep": 563,
+          "section": "Abstract"
+        },
+        {
+          "pep": 563,
+          "section": "Forward References"
+        },
+        {
+          "pep": 649,
+          "section": "Abstract"
+        },
+        {
+          "pep": 649,
+          "section": "Overview"
+        },
+        {
+          "pep": 749,
+          "section": "The future of ``from __future__ import annotations``"
+        },
+        {
+          "pep": 749,
+          "section": "How to Teach This"
+        }
+      ],
+      "top_similarity": 0.5913,
+      "vector_ranks": [
+        1,
+        null,
+        2,
+        null,
+        3
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 3,
+      "id": "A14",
+      "lexical_ranks": [
+        1,
+        11,
+        9,
+        8,
+        17
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 186.56,
+        "fuse": 0.11,
+        "lexical": 20.88,
+        "search": 9.52,
+        "total": 217.31
+      },
+      "retrieved": [
+        "pep-0517#s02-c01",
+        "pep-0517#s02-c02",
+        "pep-0517#s14-c02",
+        "pep-0662#s04-c01",
+        "pep-0517#s07-c02"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 517,
+          "section": "Abstract"
+        },
+        {
+          "pep": 517,
+          "section": "Build backend interface"
+        },
+        {
+          "pep": 517,
+          "section": "Mandatory hooks"
+        },
+        {
+          "pep": 517,
+          "section": "build_wheel"
+        },
+        {
+          "pep": 516,
+          "section": "Process interface"
+        },
+        {
+          "pep": 516,
+          "section": "Subcommands"
+        }
+      ],
+      "top_similarity": 0.6102,
+      "vector_ranks": [
+        2,
+        1,
+        15,
+        17,
+        9
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A15",
+      "lexical_ranks": [
+        8,
+        17,
+        15,
+        null,
+        1
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 195.36,
+        "fuse": 0.98,
+        "lexical": 22.59,
+        "search": 9.0,
+        "total": 228.08
+      },
+      "retrieved": [
+        "pep-0518#s02-c01",
+        "pep-0518#s02-c04",
+        "pep-0516#s11-c01",
+        "pep-0518#s02-c03",
+        "pep-0516#s18-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 518,
+          "section": "Abstract"
+        },
+        {
+          "pep": 518,
+          "section": "Rationale"
+        },
+        {
+          "pep": 518,
+          "section": "build-system table"
+        },
+        {
+          "pep": 517,
+          "section": "Source trees"
+        },
+        {
+          "pep": 516,
+          "section": "pypa.json"
+        }
+      ],
+      "top_similarity": 0.5875,
+      "vector_ranks": [
+        4,
+        9,
+        15,
+        1,
+        null
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": null,
+      "id": "A16",
+      "lexical_ranks": [
+        3,
+        9,
+        6,
+        14,
+        12
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 157.45,
+        "fuse": 0.1,
+        "lexical": 23.38,
+        "search": 10.47,
+        "total": 191.67
+      },
+      "retrieved": [
+        "pep-0440#s39-c01",
+        "pep-0440#s36-c01",
+        "pep-0440#s54-c01",
+        "pep-0440#s35-c03",
+        "pep-0440#s35-c01"
+      ],
+      "section_hit": false,
+      "targets": [
+        {
+          "pep": 440,
+          "section": "Compatible release"
+        },
+        {
+          "pep": 440,
+          "section": "Examples"
+        }
+      ],
+      "top_similarity": 0.5689,
+      "vector_ranks": [
+        2,
+        7,
+        12,
+        5,
+        9
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 3,
+      "id": "A17",
+      "lexical_ranks": [
+        14,
+        9,
+        10,
+        19,
+        12
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 179.99,
+        "fuse": 0.11,
+        "lexical": 21.65,
+        "search": 6.45,
+        "total": 208.44
+      },
+      "retrieved": [
+        "pep-0571#s02-c01",
+        "pep-0513#s14-c01",
+        "pep-0513#s02-c02",
+        "pep-0513#s06-c01",
+        "pep-0513#s12-c02"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 513,
+          "section": "Abstract"
+        },
+        {
+          "pep": 513,
+          "section": "Rationale"
+        },
+        {
+          "pep": 513,
+          "section": "The ``manylinux1`` policy"
+        },
+        {
+          "pep": 571,
+          "section": "Abstract"
+        },
+        {
+          "pep": 571,
+          "section": "The ``manylinux2010`` policy"
+        },
+        {
+          "pep": 599,
+          "section": "Abstract"
+        },
+        {
+          "pep": 599,
+          "section": "The ``manylinux2014`` policy"
+        }
+      ],
+      "top_similarity": 0.6807,
+      "vector_ranks": [
+        4,
+        11,
+        10,
+        3,
+        18
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 2,
+      "first_section_rank": null,
+      "id": "A18",
+      "lexical_ranks": [
+        3,
+        7,
+        1,
+        2,
+        null
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 667.12,
+        "fuse": 1.91,
+        "lexical": 29.39,
+        "search": 9.83,
+        "total": 708.51
+      },
+      "retrieved": [
+        "pep-0582#s02-c02",
+        "pep-0722#s02-c01",
+        "pep-0722#s12-c01",
+        "pep-0565#s09-c02",
+        "pep-0773#s03-c01"
+      ],
+      "section_hit": false,
+      "targets": [
+        {
+          "pep": 723,
+          "section": "Abstract"
+        },
+        {
+          "pep": 723,
+          "section": "Specification"
+        },
+        {
+          "pep": 723,
+          "section": "Example"
+        },
+        {
+          "pep": 722,
+          "section": "Abstract"
+        },
+        {
+          "pep": 722,
+          "section": "Specification"
+        },
+        {
+          "pep": 722,
+          "section": "Example"
+        }
+      ],
+      "top_similarity": 0.5488,
+      "vector_ranks": [
+        2,
+        1,
+        null,
+        null,
+        3
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 2,
+      "first_section_rank": 2,
+      "id": "A19",
+      "lexical_ranks": [
+        3,
+        15,
+        1,
+        6,
+        14
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 186.62,
+        "fuse": 0.06,
+        "lexical": 23.25,
+        "search": 8.81,
+        "total": 218.9
+      },
+      "retrieved": [
+        "pep-0453#s04-c01",
+        "pep-0668#s07-c01",
+        "pep-0453#s04-c02",
+        "pep-0668#s01-c01",
+        "pep-0668#s20-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 668,
+          "section": "Abstract"
+        },
+        {
+          "pep": 668,
+          "section": "Motivation"
+        },
+        {
+          "pep": 668,
+          "section": "Marking an interpreter as using an external package manager"
+        }
+      ],
+      "top_similarity": 0.5481,
+      "vector_ranks": [
+        3,
+        1,
+        15,
+        12,
+        6
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 3,
+      "id": "A20",
+      "lexical_ranks": [
+        1,
+        2,
+        7,
+        11,
+        3
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 177.69,
+        "fuse": 0.09,
+        "lexical": 26.95,
+        "search": 6.05,
+        "total": 211.03
+      },
+      "retrieved": [
+        "pep-0485#s09-c01",
+        "pep-0485#s10-c02",
+        "pep-0485#s15-c01",
+        "pep-0485#s02-c01",
+        "pep-0485#s07-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 485,
+          "section": "Abstract"
+        },
+        {
+          "pep": 485,
+          "section": "Proposed Implementation"
+        },
+        {
+          "pep": 485,
+          "section": "Behavior near zero"
+        },
+        {
+          "pep": 485,
+          "section": "Defaults"
+        }
+      ],
+      "top_similarity": 0.7011,
+      "vector_ranks": [
+        1,
+        5,
+        3,
+        2,
+        10
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A21",
+      "lexical_ranks": [
+        1,
+        3,
+        5,
+        6,
+        4
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 193.72,
+        "fuse": 0.08,
+        "lexical": 29.42,
+        "search": 8.81,
+        "total": 232.27
+      },
+      "retrieved": [
+        "pep-0615#s11-c01",
+        "pep-0431#s04-c01",
+        "pep-0615#s32-c01",
+        "pep-0615#s12-c01",
+        "pep-0431#s04-c02"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 615,
+          "section": "Abstract"
+        },
+        {
+          "pep": 615,
+          "section": "The ``zoneinfo.ZoneInfo`` class"
+        },
+        {
+          "pep": 615,
+          "section": "Sources for time zone data"
+        },
+        {
+          "pep": 431,
+          "section": "Concrete time zone support"
+        },
+        {
+          "pep": 431,
+          "section": "The zoneinfo database"
+        },
+        {
+          "pep": 431,
+          "section": "New function ``zoneinfo(name=None, db_path=None)``"
+        }
+      ],
+      "top_similarity": 0.6112,
+      "vector_ranks": [
+        1,
+        3,
+        2,
+        16,
+        19
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A22",
+      "lexical_ranks": [
+        3,
+        1,
+        6,
+        10,
+        8
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 178.45,
+        "fuse": 0.08,
+        "lexical": 26.85,
+        "search": 7.65,
+        "total": 213.28
+      },
+      "retrieved": [
+        "pep-0506#s03-c02",
+        "pep-0506#s04-c01",
+        "pep-0504#s02-c01",
+        "pep-0506#s03-c01",
+        "pep-0506#s05-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 506,
+          "section": "Abstract"
+        },
+        {
+          "pep": 506,
+          "section": "Rationale"
+        },
+        {
+          "pep": 506,
+          "section": "Proposal"
+        },
+        {
+          "pep": 506,
+          "section": "API and Implementation"
+        },
+        {
+          "pep": 504,
+          "section": "Abstract"
+        },
+        {
+          "pep": 504,
+          "section": "PEP Withdrawal"
+        }
+      ],
+      "top_similarity": 0.5079,
+      "vector_ranks": [
+        3,
+        6,
+        2,
+        1,
+        7
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A23",
+      "lexical_ranks": [
+        2,
+        6,
+        5,
+        7,
+        3
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 209.43,
+        "fuse": 0.07,
+        "lexical": 25.82,
+        "search": 8.2,
+        "total": 243.76
+      },
+      "retrieved": [
+        "pep-0428#s04-c01",
+        "pep-0355#s04-c01",
+        "pep-0355#s04-c02",
+        "pep-0355#s10-c02",
+        "pep-0428#s09-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 428,
+          "section": "Abstract"
+        },
+        {
+          "pep": 428,
+          "section": "Why an object-oriented API"
+        },
+        {
+          "pep": 355,
+          "section": "Motivation"
+        }
+      ],
+      "top_similarity": 0.6791,
+      "vector_ranks": [
+        1,
+        2,
+        4,
+        5,
+        11
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A24",
+      "lexical_ranks": [
+        2,
+        3,
+        1,
+        20,
+        17
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 202.3,
+        "fuse": 0.08,
+        "lexical": 18.59,
+        "search": 11.57,
+        "total": 232.7
+      },
+      "retrieved": [
+        "pep-0703#s11-c01",
+        "pep-0703#s57-c01",
+        "pep-0836#s10-c02",
+        "pep-0703#s21-c02",
+        "pep-0703#s21-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 703,
+          "section": "Reference Counting"
+        },
+        {
+          "pep": 703,
+          "section": "Biased Reference Counting"
+        }
+      ],
+      "top_similarity": 0.653,
+      "vector_ranks": [
+        1,
+        5,
+        10,
+        2,
+        7
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A25",
+      "lexical_ranks": [
+        2,
+        4,
+        11,
+        1,
+        null
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 464.61,
+        "fuse": 1.13,
+        "lexical": 35.68,
+        "search": 9.08,
+        "total": 510.75
+      },
+      "retrieved": [
+        "pep-0703#s53-c01",
+        "pep-0684#s01-c01",
+        "pep-0734#s07-c01",
+        "pep-0703#s01-c01",
+        "pep-0554#s27-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 684,
+          "section": "Abstract"
+        },
+        {
+          "pep": 684,
+          "section": "High-Level Summary"
+        },
+        {
+          "pep": 684,
+          "section": "PyInterpreterConfig.own_gil"
+        },
+        {
+          "pep": 703,
+          "section": "Per-Interpreter GIL"
+        }
+      ],
+      "top_similarity": 0.6642,
+      "vector_ranks": [
+        1,
+        2,
+        4,
+        null,
+        3
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A26",
+      "lexical_ranks": [
+        1,
+        4,
+        6,
+        2,
+        10
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 175.83,
+        "fuse": 0.08,
+        "lexical": 26.06,
+        "search": 10.73,
+        "total": 212.96
+      },
+      "retrieved": [
+        "pep-0744#s02-c01",
+        "pep-0659#s17-c01",
+        "pep-0669#s03-c01",
+        "pep-0703#s65-c01",
+        "pep-0831#s20-c02"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 659,
+          "section": "Abstract"
+        },
+        {
+          "pep": 659,
+          "section": "Overview"
+        },
+        {
+          "pep": 659,
+          "section": "Quickening"
+        },
+        {
+          "pep": 659,
+          "section": "Adaptive instructions"
+        },
+        {
+          "pep": 659,
+          "section": "Specialization"
+        },
+        {
+          "pep": 703,
+          "section": "Improved Specialization"
+        },
+        {
+          "pep": 744,
+          "section": "Motivation"
+        }
+      ],
+      "top_similarity": 0.6386,
+      "vector_ranks": [
+        1,
+        4,
+        8,
+        18,
+        14
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A27",
+      "lexical_ranks": [
+        1,
+        8,
+        6,
+        14,
+        7
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 151.18,
+        "fuse": 0.09,
+        "lexical": 30.59,
+        "search": 10.55,
+        "total": 192.66
+      },
+      "retrieved": [
+        "pep-0393#s02-c01",
+        "pep-0332#s03-c01",
+        "pep-3137#s14-c01",
+        "pep-0623#s03-c01",
+        "pep-0358#s03-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 393,
+          "section": "Abstract"
+        },
+        {
+          "pep": 393,
+          "section": "Rationale"
+        },
+        {
+          "pep": 393,
+          "section": "Specification"
+        },
+        {
+          "pep": 756,
+          "section": "PEP 393"
+        }
+      ],
+      "top_similarity": 0.5094,
+      "vector_ranks": [
+        10,
+        3,
+        5,
+        2,
+        16
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A28",
+      "lexical_ranks": [
+        2,
+        4,
+        10,
+        8,
+        6
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 231.4,
+        "fuse": 0.07,
+        "lexical": 27.69,
+        "search": 9.14,
+        "total": 268.53
+      },
+      "retrieved": [
+        "pep-3147#s04-c01",
+        "pep-3147#s01-c01",
+        "pep-3147#s02-c01",
+        "pep-0488#s07-c01",
+        "pep-0488#s02-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 3147,
+          "section": "Abstract"
+        },
+        {
+          "pep": 3147,
+          "section": "Proposal"
+        },
+        {
+          "pep": 488,
+          "section": "Proposal"
+        }
+      ],
+      "top_similarity": 0.5677,
+      "vector_ranks": [
+        6,
+        5,
+        1,
+        4,
+        17
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A29",
+      "lexical_ranks": [
+        3,
+        2,
+        16,
+        6,
+        null
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 215.68,
+        "fuse": 0.08,
+        "lexical": 19.75,
+        "search": 8.65,
+        "total": 244.4
+      },
+      "retrieved": [
+        "pep-0492#s08-c01",
+        "pep-0492#s07-c02",
+        "pep-0492#s39-c01",
+        "pep-0492#s33-c01",
+        "pep-0492#s09-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 492,
+          "section": "Await Expression"
+        },
+        {
+          "pep": 492,
+          "section": "Glossary"
+        }
+      ],
+      "top_similarity": 0.485,
+      "vector_ranks": [
+        5,
+        8,
+        2,
+        20,
+        1
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": null,
+      "id": "A30",
+      "lexical_ranks": [
+        5,
+        9,
+        11,
+        17,
+        1
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 158.85,
+        "fuse": 1.66,
+        "lexical": 21.2,
+        "search": 8.37,
+        "total": 190.29
+      },
+      "retrieved": [
+        "pep-0525#s19-c01",
+        "pep-0828#s22-c02",
+        "pep-0828#s01-c01",
+        "pep-0828#s02-c01",
+        "pep-0798#s24-c01"
+      ],
+      "section_hit": false,
+      "targets": [
+        {
+          "pep": 525,
+          "section": "Abstract"
+        },
+        {
+          "pep": 525,
+          "section": "Asynchronous Generators"
+        },
+        {
+          "pep": 525,
+          "section": "Support for Asynchronous Iteration Protocol"
+        },
+        {
+          "pep": 525,
+          "section": "Example"
+        }
+      ],
+      "top_similarity": 0.5268,
+      "vector_ranks": [
+        4,
+        6,
+        5,
+        1,
+        null
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A31",
+      "lexical_ranks": [
+        1,
+        5,
+        3,
+        8,
+        14
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 170.37,
+        "fuse": 0.09,
+        "lexical": 33.22,
+        "search": 8.48,
+        "total": 212.41
+      },
+      "retrieved": [
+        "pep-0555#s02-c02",
+        "pep-0567#s03-c01",
+        "pep-0521#s07-c03",
+        "pep-0521#s07-c01",
+        "pep-0550#s01-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 567,
+          "section": "Abstract"
+        },
+        {
+          "pep": 567,
+          "section": "Rationale"
+        },
+        {
+          "pep": 567,
+          "section": "contextvars.ContextVar"
+        },
+        {
+          "pep": 567,
+          "section": "asyncio"
+        },
+        {
+          "pep": 567,
+          "section": "Converting code that uses threading.local()"
+        },
+        {
+          "pep": 550,
+          "section": "Rationale"
+        },
+        {
+          "pep": 550,
+          "section": "Coroutines and Asynchronous Tasks"
+        },
+        {
+          "pep": 550,
+          "section": "asyncio"
+        },
+        {
+          "pep": 555,
+          "section": "Abstract"
+        },
+        {
+          "pep": 555,
+          "section": "Rationale"
+        },
+        {
+          "pep": 568,
+          "section": "Abstract"
+        }
+      ],
+      "top_similarity": 0.5166,
+      "vector_ranks": [
+        2,
+        1,
+        5,
+        9,
+        4
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A32",
+      "lexical_ranks": [
+        1,
+        4,
+        10,
+        2,
+        18
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 162.19,
+        "fuse": 0.08,
+        "lexical": 12.45,
+        "search": 8.26,
+        "total": 183.1
+      },
+      "retrieved": [
+        "pep-0257#s06-c01",
+        "pep-0257#s04-c01",
+        "pep-0257#s06-c03",
+        "pep-0257#s05-c01",
+        "pep-0257#s06-c02"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 257,
+          "section": "Multi-line Docstrings"
+        },
+        {
+          "pep": 8,
+          "section": "Documentation Strings"
+        }
+      ],
+      "top_similarity": 0.6406,
+      "vector_ranks": [
+        1,
+        2,
+        5,
+        15,
+        7
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "A33",
+      "lexical_ranks": [
+        4,
+        3,
+        16,
+        12,
+        17
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 184.39,
+        "fuse": 0.09,
+        "lexical": 27.44,
+        "search": 7.1,
+        "total": 219.27
+      },
+      "retrieved": [
+        "pep-0013#s13-c01",
+        "pep-8015#s11-c01",
+        "pep-0013#s12-c01",
+        "pep-8016#s13-c01",
+        "pep-0013#s11-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 13,
+          "section": "Vacancies"
+        },
+        {
+          "pep": 13,
+          "section": "Vote of no confidence"
+        },
+        {
+          "pep": 8016,
+          "section": "Vacancies"
+        },
+        {
+          "pep": 8016,
+          "section": "Vote of no confidence"
+        }
+      ],
+      "top_similarity": 0.6678,
+      "vector_ranks": [
+        8,
+        12,
+        2,
+        5,
+        7
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 4,
+      "first_section_rank": 4,
+      "id": "A34",
+      "lexical_ranks": [
+        1,
+        2,
+        12,
+        9,
+        14
+      ],
+      "mode": "hybrid",
+      "pep_filter": [],
+      "retrieval_ms": {
+        "embed": 242.86,
+        "fuse": 0.09,
+        "lexical": 24.55,
+        "search": 9.51,
+        "total": 277.27
+      },
+      "retrieved": [
+        "pep-0598#s01-c01",
+        "pep-0605#s43-c02",
+        "pep-0605#s16-c01",
+        "pep-0607#s01-c01",
+        "pep-0607#s05-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 602,
+          "section": "Abstract"
+        },
+        {
+          "pep": 602,
+          "section": "Annual release cadence"
+        },
+        {
+          "pep": 602,
+          "section": "Rationale and Goals"
+        },
+        {
+          "pep": 602,
+          "section": "Keep the current 18 month release cadence"
+        },
+        {
+          "pep": 607,
+          "section": "Abstract"
+        },
+        {
+          "pep": 607,
+          "section": "Rationale for change"
+        }
+      ],
+      "top_similarity": 0.6321,
+      "vector_ranks": [
+        6,
+        9,
+        1,
+        5,
+        3
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "F01",
+      "lexical_ranks": [
+        1,
+        3,
+        2,
+        4,
+        7
+      ],
+      "mode": "hybrid",
+      "pep_filter": [
+        8
+      ],
+      "retrieval_ms": {
+        "embed": 191.9,
+        "fuse": 0.05,
+        "lexical": 9.67,
+        "search": 56.83,
+        "total": 258.57
+      },
+      "retrieved": [
+        "pep-0008#s16-c01",
+        "pep-0008#s04-c03",
+        "pep-0008#s14-c01",
+        "pep-0008#s40-c01",
+        "pep-0008#s15-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 8,
+          "section": "When to Use Trailing Commas"
+        }
+      ],
+      "top_similarity": 0.7566,
+      "vector_ranks": [
+        1,
+        2,
+        3,
+        5,
+        4
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "F02",
+      "lexical_ranks": [
+        1,
+        2,
+        3,
+        5,
+        4
+      ],
+      "mode": "hybrid",
+      "pep_filter": [
+        1
+      ],
+      "retrieval_ms": {
+        "embed": 196.21,
+        "fuse": 0.05,
+        "lexical": 9.48,
+        "search": 54.91,
+        "total": 260.78
+      },
+      "retrieved": [
+        "pep-0001#s10-c01",
+        "pep-0001#s20-c01",
+        "pep-0001#s16-c02",
+        "pep-0001#s11-c01",
+        "pep-0001#s16-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 1,
+          "section": "Submitting a PEP"
+        },
+        {
+          "pep": 1,
+          "section": "PEP Header Preamble"
+        }
+      ],
+      "top_similarity": 0.69,
+      "vector_ranks": [
+        1,
+        2,
+        3,
+        6,
+        10
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "F03",
+      "lexical_ranks": [
+        2,
+        4,
+        9,
+        3,
+        11
+      ],
+      "mode": "hybrid",
+      "pep_filter": [
+        3333
+      ],
+      "retrieval_ms": {
+        "embed": 127.87,
+        "fuse": 0.05,
+        "lexical": 8.56,
+        "search": 52.19,
+        "total": 188.78
+      },
+      "retrieved": [
+        "pep-3333#s09-c01",
+        "pep-3333#s07-c01",
+        "pep-3333#s20-c01",
+        "pep-3333#s06-c01",
+        "pep-3333#s04-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 3333,
+          "section": "Specification Details"
+        },
+        {
+          "pep": 3333,
+          "section": "The Application/Framework Side"
+        }
+      ],
+      "top_similarity": 0.7061,
+      "vector_ranks": [
+        1,
+        5,
+        3,
+        9,
+        2
+      ]
+    },
+    {
+      "document_hit": true,
+      "first_document_rank": 1,
+      "first_section_rank": 1,
+      "id": "F04",
+      "lexical_ranks": [
+        1,
+        4,
+        2,
+        3,
+        6
+      ],
+      "mode": "hybrid",
+      "pep_filter": [
+        11
+      ],
+      "retrieval_ms": {
+        "embed": 183.47,
+        "fuse": 0.04,
+        "lexical": 10.04,
+        "search": 53.24,
+        "total": 246.92
+      },
+      "retrieved": [
+        "pep-0011#s05-c01",
+        "pep-0011#s03-c01",
+        "pep-0011#s04-c01",
+        "pep-0011#s15-c01",
+        "pep-0011#s13-c01"
+      ],
+      "section_hit": true,
+      "targets": [
+        {
+          "pep": 11,
+          "section": "Tier 2"
+        }
+      ],
+      "top_similarity": 0.6635,
+      "vector_ranks": [
+        2,
+        1,
+        3,
+        6,
+        5
+      ]
+    }
+  ],
+  "retrieval_modes_used": [
+    "hybrid"
+  ],
+  "retriever": {
+    "fusion": {
+      "candidates": 20,
+      "lexical_weight": 1.0,
+      "rrf_k": 60,
+      "vector_weight": 1.0
+    },
+    "lexical_status": "ok",
+    "mode": "hybrid"
+  },
+  "section_hit_rate_at_k": 0.8529,
+  "section_mrr_at_k": 0.6789,
+  "thresholds": {
+    "document_hit_rate": 0.9,
+    "section_hit_rate": 0.8
+  },
+  "unfiltered_questions": 34,
+  "vector_only_information": {
+    "document_hit_rate_at_k": 0.9412,
+    "filter_respected": true,
+    "section_hit_rate_at_k": 0.7941,
+    "section_mrr_at_k": 0.6333
+  }
+}

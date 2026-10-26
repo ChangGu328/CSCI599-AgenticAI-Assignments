@@ -1,0 +1,87 @@
+{
+  "captured_at_utc": "2026-10-26T02:31:31.350283+00:00",
+  "milestone": "M2",
+  "title": "RAG pipeline with chunk-level citations",
+  "branch": "a2/m2-rag-pipeline",
+  "base_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "verified_commit": "55d93367ce775d8aae840e5c1d5645c8fd8efc53",
+  "verified_commit_note": "All final checks ran at this commit; the only later changes are evidence and event files and this report.",
+  "decisions": [
+    "ADR 0011 scope and file ownership",
+    "ADR 0012 corpus pin, license gate, tuning protocol",
+    "ADR 0013 ownership extension (workflow skip, src/eval, evaluation/m2)",
+    "ADR 0014 option A: 1600/200 and the independent acceptance protocol",
+    "ADR 0015 hybrid retrieval: FTS5 bm25 with reciprocal rank fusion"
+  ],
+  "acceptance": [
+    {
+      "criterion": "Licensed corpus with genuine retrieval structure and a reproducible manifest",
+      "result": "pass",
+      "evidence": "data/corpus/manifest-v2.json (745 files with SHA-256 digests at python/peps 018ddd7; 711 admitted as public domain or CC0, 34 excluded with reasons); ADR 0012 lists the license sources checked; m2-final-t-rag-07-reproducible-20261025.json"
+    },
+    {
+      "criterion": "Ingestion, chunking, embedding, and vector-store storage with a documented chunking strategy",
+      "result": "pass",
+      "evidence": "m2-ingest-build-final-1600-200-20261025.json (16,591 chunks, text-embedding-3-small, embedded Chroma, cosine); docs/sections/rag-pipeline.md; tests/app/test_rag_docs.py"
+    },
+    {
+      "criterion": "Top-k vector retrieval, LCEL augmentation, and generation whose citations map to retrieved chunk IDs",
+      "result": "pass",
+      "evidence": "m2-t-rag-06-acceptance-20261025.json (hybrid, with the vector path required); tests/app/test_rag_chain.py, test_rag_citations.py, test_rag_hybrid.py; m2-final-ragas-dry-run-hybrid-20261025.json (answers cite chunk IDs)"
+    },
+    {
+      "criterion": "Structured metadata store for the Data Agent built from the same corpus",
+      "result": "pass",
+      "evidence": "data/generated/peps.sqlite built by the same ingestion (745 PEP rows, chunks, sections, relations, and the FTS5 index); m2-final-verify-index-20261025.json; tests/app/test_data_*.py"
+    }
+  ],
+  "exit_checks": {
+    "T-RAG-01": "pass: tests/app/test_rag_corpus.py (17 tests, including the tracked-manifest pin, license, checksum, and size-threshold checks) in the recorded run m2-final-T-RAG-01-corpus-tests; size threshold 300 documents and 5,000 chunks (ADR 0012), actual 711 and 16,591.",
+    "T-RAG-02": "pass: m2-final-verify-index-20261025.json (count, unique IDs, and ID digests match the tracked manifest, the index manifest, and the collection metadata; text-embedding-3-small, 1536 dimensions, cosine; metadata DB and lexical index hold the same chunks); offline tests test_rag_index.py.",
+    "T-RAG-03": "pass: tests/app/test_rag_chunking.py (section boundaries, size and overlap limits, stable IDs) in the recorded run m2-final-T-RAG-03-chunking-tests.",
+    "T-RAG-04": "pass: tests/app/test_rag_chain.py (LCEL RunnableSequence; numbered [S#] sources carrying chunk IDs; citation rule in the system prompt) with labeled test doubles.",
+    "T-RAG-05": "pass: tests/app/test_rag_citations.py (valid markers mapped, invalid removed and recorded, grouped markers normalized, missing markers flagged, streaming filter).",
+    "T-RAG-06": "pass: m2-t-rag-06-acceptance-20261025.json, the single run on an independently authored set (38 questions, 178 targets) at frozen commit 55d9336. Hybrid section hit@5 0.8529 >= 0.80; document hit@5 0.9706 >= 0.90; 4/4 PEP-filtered questions with the filter respected. Vector-only information rates in the same run: 0.7941 and 0.9412. Query embeddings were used on every query.",
+    "T-RAG-07": "pass: m2-final-t-rag-07-reproducible-20261025.json (fresh download; 745 files verified; chunk ID and text digests equal manifest-v2); offline test_rag_reproducible.py.",
+    "T-SEC-04": "pass: tests/app/test_data_sql_tool.py and test_data_metadata_db.py (38 tests). Writes, DDL, ATTACH, PRAGMA, transactions, VACUUM, ANALYZE, load_extension, and multiple statements are rejected; slow queries stop at the time limit; rows are capped with a notice; values are bounded; the database is byte-identical after every rejection. Only the read form of PRAGMA data_version is allowed (FTS5 needs it).",
+    "T-DOC-03": "pass: tests/app/test_rag_docs.py compares every value in docs/sections/rag-pipeline.md with the code, including the hybrid parameters.",
+    "RAGAS dry run (5 questions)": "pass: m2-final-ragas-dry-run-hybrid-20261025.json (5/5 scored on four metrics through the hybrid retriever; faithfulness 1.0, answer relevancy 0.63, context precision 0.81, context recall 0.73; USD 0.191). These numbers are development-set results, not the M9 results."
+  },
+  "regression_checks": "Recorded at the final state: foundation unittest OK; pytest 188 passed with 207 subtests; ruff check and format clean; mypy strict clean (26 files); dependency_audit passed; compatibility --offline passed; workflow check passed (scaffold-check-1792981881657550000-f2f5d4aa.json); Gitleaks 8.30.1 on staged content found no leaks before each commit.",
+  "paid_calls_usd": {
+    "embedding_builds": {
+      "1200/150 initial": 0.0707,
+      "800/100 tuning": 0.0737,
+      "1600/200 tuning": 0.0694,
+      "1600/200 final": 0.0694,
+      "1200/150 rebuild for hybrid tuning": 0.0707
+    },
+    "ragas_dry_runs": {
+      "1200/150 vector": 0.1733,
+      "1600/200 vector": 0.2,
+      "1600/200 hybrid final": 0.1915
+    },
+    "query_embeddings_all_checks": "under 0.001",
+    "total_approx": 0.92,
+    "largest_single_run": 0.2,
+    "bound": "USD 1 per run; never approached"
+  },
+  "deviations_and_failures_kept": [
+    "T-RAG-06 first failed under the ADR 0012 protocol for every chunk size (best 1600/200: section 0.7647, document 0.8235). The development labels named one PEP where sibling PEPs also answer. The result is kept unchanged, and the owner chose option A and then A plus hybrid.",
+    "Record ordering: ADR 0011 and the M2 in-progress marker were written after code drafting had begun; the prompt record and the PR #25 outcome came first.",
+    "Shell word-splitting mistakes twice produced malformed commands: tuning builds exited at argument parsing, and one batch of checks did not start. No paid call ran in either case. The failed attempts stay in the event ledger.",
+    "The first independent author was stopped on the coordinator's hold before writing output, and the second was interrupted by a usage limit. Both folders were set aside unread, and a third author (v3) produced the accepted set from byte-identical inputs.",
+    "At 1600/200 on the single-label development set, hybrid trailed vector-only by two section hits; on the independent acceptance set it beat vector-only (0.8529 vs 0.7941).",
+    "D04 (PEP 517 mandatory hooks) still answers not-in-sources in the dry run. Retrieval finds the right PEP, and the model abstains rather than guessing."
+  ],
+  "follow_ups": [
+    "M2 must sync with main, where M3 merged as PR #26, and regenerate STATUS.md with workflow.py status before its PR.",
+    "M4: when a user asks about one of the 34 license-excluded PEPs, the Research Agent should say it is not in the licensed text corpus; header facts remain in the metadata DB.",
+    "M9: set RAGAS bypass_n so answer relevancy gets its three generations (the judge ignores n), and plan for the RAGAS wrapper and metric import deprecations.",
+    "scripts/compatibility.py (M1) runs RAGAS without RAGAS_DO_NOT_TRACK, so its probe likely sent RAGAS usage analytics; src/eval/ragas_eval.py disables it. Fixing the M1 probe needs its own owner approval."
+  ],
+  "not_done_in_m2": [
+    "No push, PR, or merge: these wait for the owner's approval (ADR 0005).",
+    "Binding the SQL tool to the Data Agent (T-SEC-04 as bound) and trace events are M4."
+  ]
+}

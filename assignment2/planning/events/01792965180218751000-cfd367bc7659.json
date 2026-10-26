@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-stopped-author-run-20261025.json",
+      "sha256": "ebb09fc998a28cb92f80d85358224ffe079da49d6a281a177142c3430e28cbe9"
+    }
+  ],
+  "git_commit": "5e07b623fc3bdc2ac4295c77c6354a9e242081e3",
+  "id": "01792965180218751000-cfd367bc7659",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "The independent author subagent started under ADR 0014 was stopped at 21:51Z before writing any output; its folder was quarantined unread.",
+  "timestamp_utc": "2026-10-25T21:53:00.218768+00:00"
+}

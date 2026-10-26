@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "b8f2e8c1f6450385e0e708e85719cd398d776fea",
+  "id": "01792967041808781000-b6cc36aab173",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "The independent T-RAG-06 author (v2) stopped mid-task on an account session usage limit (HTTP 429, resets 2026-10-26T02:30Z); its work is saved and it will be resumed, not replaced; the acceptance run waits.",
+  "timestamp_utc": "2026-10-25T22:24:01.808797+00:00"
+}

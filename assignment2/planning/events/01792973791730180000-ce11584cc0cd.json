@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-t-rag-06-acceptance-freeze-20261025.json",
+      "sha256": "4c151d1afb3af155ce34c4ed310bc723568e92fdab403e1b192c19de1274f560"
+    }
+  ],
+  "git_commit": "55d93367ce775d8aae840e5c1d5645c8fd8efc53",
+  "id": "01792973791730180000-ce11584cc0cd",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-RAG-06 acceptance freeze at commit 55d9336: source, index, tracked manifest, lexical DB, and scoring code identical to the retriever freeze at b8f2e8c; question set SHA-256 25dab943 recorded before the single run.",
+  "timestamp_utc": "2026-10-26T00:16:31.730195+00:00"
+}

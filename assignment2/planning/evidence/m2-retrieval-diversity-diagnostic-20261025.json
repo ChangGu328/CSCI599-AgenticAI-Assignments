@@ -1,0 +1,221 @@
+{
+  "captured_at_utc": "2026-10-25T12:07:11.376021+00:00",
+  "embedding_cost_usd": 1.1e-05,
+  "embedding_tokens_billed": 573,
+  "kind": "exploratory diagnostic on the same development question set; NOT acceptance evidence",
+  "method": "query top 25 by cosine distance, then keep at most `cap` chunks per PEP in rank order until k=5",
+  "questions_sha256": "be3f9f59c10b77d97181b6ae0c07bffcc14fd01e6129f1999c1796fa7df1dd92",
+  "results": {
+    "1200/150 cap=1": {
+      "document_hit_rate_at_5": 0.8824,
+      "section_hit_rate_at_5": 0.5294,
+      "section_misses": [
+        "R01",
+        "R05",
+        "R06",
+        "R08",
+        "R10",
+        "R17",
+        "R18",
+        "R19",
+        "R20",
+        "R21",
+        "R23",
+        "R24",
+        "R26",
+        "R27",
+        "R28",
+        "R31"
+      ]
+    },
+    "1200/150 cap=2": {
+      "document_hit_rate_at_5": 0.8529,
+      "section_hit_rate_at_5": 0.6765,
+      "section_misses": [
+        "R08",
+        "R10",
+        "R17",
+        "R18",
+        "R19",
+        "R20",
+        "R21",
+        "R23",
+        "R24",
+        "R28",
+        "R31"
+      ]
+    },
+    "1200/150 cap=3": {
+      "document_hit_rate_at_5": 0.8529,
+      "section_hit_rate_at_5": 0.7353,
+      "section_misses": [
+        "R08",
+        "R17",
+        "R18",
+        "R19",
+        "R20",
+        "R21",
+        "R23",
+        "R24",
+        "R31"
+      ]
+    },
+    "1200/150 cap=None": {
+      "document_hit_rate_at_5": 0.7941,
+      "section_hit_rate_at_5": 0.7059,
+      "section_misses": [
+        "R08",
+        "R11",
+        "R17",
+        "R18",
+        "R19",
+        "R20",
+        "R21",
+        "R23",
+        "R24",
+        "R31"
+      ]
+    },
+    "1600/200 cap=1": {
+      "document_hit_rate_at_5": 0.9118,
+      "section_hit_rate_at_5": 0.5588,
+      "section_misses": [
+        "R01",
+        "R05",
+        "R06",
+        "R08",
+        "R10",
+        "R17",
+        "R18",
+        "R19",
+        "R21",
+        "R23",
+        "R24",
+        "R26",
+        "R27",
+        "R28",
+        "R31"
+      ]
+    },
+    "1600/200 cap=2": {
+      "document_hit_rate_at_5": 0.9118,
+      "section_hit_rate_at_5": 0.7353,
+      "section_misses": [
+        "R10",
+        "R17",
+        "R18",
+        "R19",
+        "R21",
+        "R23",
+        "R24",
+        "R26",
+        "R31"
+      ]
+    },
+    "1600/200 cap=3": {
+      "document_hit_rate_at_5": 0.8824,
+      "section_hit_rate_at_5": 0.7647,
+      "section_misses": [
+        "R11",
+        "R17",
+        "R18",
+        "R19",
+        "R21",
+        "R23",
+        "R24",
+        "R31"
+      ]
+    },
+    "1600/200 cap=None": {
+      "document_hit_rate_at_5": 0.8235,
+      "section_hit_rate_at_5": 0.7647,
+      "section_misses": [
+        "R11",
+        "R14",
+        "R18",
+        "R19",
+        "R21",
+        "R23",
+        "R24",
+        "R31"
+      ]
+    },
+    "800/100 cap=1": {
+      "document_hit_rate_at_5": 0.9118,
+      "section_hit_rate_at_5": 0.5588,
+      "section_misses": [
+        "R01",
+        "R05",
+        "R08",
+        "R10",
+        "R13",
+        "R17",
+        "R18",
+        "R19",
+        "R20",
+        "R21",
+        "R23",
+        "R26",
+        "R27",
+        "R28",
+        "R31"
+      ]
+    },
+    "800/100 cap=2": {
+      "document_hit_rate_at_5": 0.8529,
+      "section_hit_rate_at_5": 0.5882,
+      "section_misses": [
+        "R04",
+        "R05",
+        "R08",
+        "R10",
+        "R13",
+        "R17",
+        "R18",
+        "R19",
+        "R20",
+        "R21",
+        "R23",
+        "R24",
+        "R28",
+        "R31"
+      ]
+    },
+    "800/100 cap=3": {
+      "document_hit_rate_at_5": 0.8235,
+      "section_hit_rate_at_5": 0.6471,
+      "section_misses": [
+        "R04",
+        "R08",
+        "R10",
+        "R13",
+        "R17",
+        "R18",
+        "R19",
+        "R20",
+        "R21",
+        "R23",
+        "R24",
+        "R31"
+      ]
+    },
+    "800/100 cap=None": {
+      "document_hit_rate_at_5": 0.7647,
+      "section_hit_rate_at_5": 0.6471,
+      "section_misses": [
+        "R04",
+        "R08",
+        "R11",
+        "R13",
+        "R17",
+        "R18",
+        "R19",
+        "R20",
+        "R21",
+        "R23",
+        "R24",
+        "R31"
+      ]
+    }
+  }
+}
