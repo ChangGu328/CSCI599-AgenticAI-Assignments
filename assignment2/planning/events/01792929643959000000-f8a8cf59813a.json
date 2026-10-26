@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-offline-router-20261025T115812Z.json",
+      "sha256": "a0007b615119eef5a967967d070cd8900bd714d4e509e21aadbef465b55da49e"
+    }
+  ],
+  "git_commit": "d54b038af3ffd6235b17c4e53d9c28c040c39507",
+  "id": "01792929643959000000-f8a8cf59813a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M3 offline router evidence at d54b038: decision matrix selects Google, OpenAI, and Anthropic with no failure injected (T-ROUTE-03), degraded decisions use the fallback rule, and the routing document matches the code (T-DOC-04).",
+  "timestamp_utc": "2026-10-25T12:00:43.959015+00:00"
+}

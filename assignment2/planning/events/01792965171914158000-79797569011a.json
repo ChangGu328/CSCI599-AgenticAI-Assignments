@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-live-router-20261025T215144Z.json",
+      "sha256": "b2df244988426a9b65df422b50665fcb073eeca8868900f22e547cf15e6e6b10"
+    }
+  ],
+  "git_commit": "ba9dbfa24ff769401042112d8b04fc68a0815110",
+  "id": "01792965171914158000-79797569011a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M3 rerun live router evidence at ba9dbfa: ten bounded scenarios passed; Gemini answered dispatch, first SQL, and a greeting at thinking_level low; OpenAI the grounded answer, SQL repair, and integration; Anthropic the summary; three real fallbacks succeeded; about 0.0045 USD.",
+  "timestamp_utc": "2026-10-25T21:52:51.914171+00:00"
+}

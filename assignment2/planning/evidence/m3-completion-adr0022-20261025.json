@@ -1,0 +1,89 @@
+{
+  "captured_at_utc": "2026-10-25T21:52:37.019425+00:00",
+  "milestone": "M3",
+  "context": "M3 was completed at 6b7843c (m3-completion-20261025.json, unchanged), then reopened for the owner's decisions in planning/prompts/2026-10-25T214048Z-m3-routing-and-latency-decisions.md (ADR 0022). This report covers the reopened milestone.",
+  "branch": "a2/m3-llm-router",
+  "base_commit": "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+  "commits": {
+    "routing_change": "ce7a0cf",
+    "gemini_thinking_pin": "ba9dbfa",
+    "checked_revision_for_reruns": "ba9dbfa"
+  },
+  "owner_decisions_implemented": [
+    {
+      "decision": "Route the final grounded answer to the OpenAI reasoning tier; keep supervisor dispatch and SQL on Gemini",
+      "result": "done",
+      "evidence": "src/llm/rules.py: research.grounded (reasoning) and finalize.integrate, finalize.complex_direct (reasoning); supervisor.fast, data_sql.fast, and finalize.direct (fast); summary.long_context unchanged; fallback orders unchanged. m3-offline-router-20261025T215135Z.json: all ten typical knowledge turns involve at least two companies; only the greeting stays on Gemini alone, with its reason."
+    },
+    {
+      "decision": "Lower Gemini's thinking level and verify with a live test",
+      "result": "done",
+      "evidence": "m3-gemini-thinking-20261025T214924Z.json at ce7a0cf: default (medium) and low both passed 14 of 14 quality checks; median streamed first text 3.00 s versus 1.72 s; reasoning tokens 1925 versus 293. The pre-registered rule selected low, pinned as GEMINI_THINKING_LEVEL. The parameter thinking_level was confirmed in the installed langchain-google-genai 4.4.2, and the supported levels (low, medium default, high; no minimal) were confirmed in Google's thinking documentation."
+    },
+    {
+      "decision": "Fix first, then merge",
+      "result": "fixes done and every check rerun; push, PR, and merge follow ADR 0005 after the exact-head checks on the final head"
+    }
+  ],
+  "acceptance": [
+    {
+      "criterion": "At least two different providers wired with streaming and token-usage capture",
+      "result": "pass",
+      "evidence": "m3-live-router-20261025T215144Z.json: Google, OpenAI, and Anthropic answered streamed and structured calls through LLMExecutor, with input, output, and reasoning tokens and estimated cost per attempt."
+    },
+    {
+      "criterion": "Rule-based hybrid router emits a route decision with provider, model, dimension, signals, and reason for every LLM call",
+      "result": "pass",
+      "evidence": "tests/app/test_router_trace.py; m3-live-router-20261025T215144Z.json (route_events_before_calls true in all ten scenarios)."
+    },
+    {
+      "criterion": "Different providers are selected under normal conditions, and provider failure falls back with a recorded reason",
+      "result": "pass",
+      "evidence": "tests/app/test_router_rules.py and m3-offline-router-20261025T215135Z.json (matrix and typical turns); tests/app/test_router_fallback.py and the three live fallback scenarios."
+    }
+  ],
+  "exit_checks": {
+    "T-ROUTE-01": "pass: three companies wired (offline) and each answered normal calls through the router live (m3-live-router-20261025T215144Z.json).",
+    "T-ROUTE-02": "pass: offline trace-contract tests and live route events before every attempt.",
+    "T-ROUTE-03": "pass, with the extended criterion in TEST_PLAN.md: the matrix selects three companies with no failure injected, and every typical knowledge turn involves at least two companies (tests/app/test_router_rules.py; m3-offline-router-20261025T215135Z.json).",
+    "T-ROUTE-05": "pass: injected errors, timeouts, refusals, and invalid or empty output fall back offline; a real not_found error, a real 10 ms timeout, and an open circuit fell back live.",
+    "T-DOC-04": "pass: the routing document's tiers, rules, thresholds, and prices match the code (tests/app/test_llm_routing_doc.py; the offline report)."
+  },
+  "recorded_runs": {
+    "note": "All reruns used workflow.py run at ba9dbfa and recorded one identical set of Python source hashes. git_dirty was true only because the runs added new event and evidence files. After the reruns, only docs/sections/llm-routing.md Section 10 (prose outside the drift-checked tables) changed; the exact-head checks rerun every test on the final head.",
+    "runs": [
+      {"label": "m3-gemini-thinking-comparison", "event": "01792965031717869000-ccafd5395024", "exit_code": 0, "commit": "ce7a0cf"},
+      {"label": "m3-rerun-router-offline-tests", "event": "01792965094999613000-b573535ed10e", "exit_code": 0, "result": "152 passed"},
+      {"label": "m3-rerun-offline-router-evidence", "event": "01792965095750088000-bfb6bf599403", "exit_code": 0},
+      {"label": "m3-rerun-live-router-evidence", "event": "01792965122748852000-e438e1e3cd83", "exit_code": 0},
+      {"label": "m3-rerun-foundation-unittest", "event": "01792965132779118000-ec2b360d255f", "exit_code": 0, "result": "39 tests OK"},
+      {"label": "m3-rerun-pytest-all", "event": "01792965139443909000-7ac2a05ecde2", "exit_code": 0, "result": "212 passed, 207 subtests passed"},
+      {"label": "m3-rerun-ruff-check", "event": "01792965139566512000-143d5fab757a", "exit_code": 0},
+      {"label": "m3-rerun-ruff-format", "event": "01792965139660563000-df20efbc85d1", "exit_code": 0, "result": "88 files formatted"},
+      {"label": "m3-rerun-mypy", "event": "01792965140775390000-ca3d21d5fc71", "exit_code": 0, "result": "strict, 21 source files, no issues"},
+      {"label": "m3-rerun-dependency-audit", "event": "01792965141862166000-effe928b39bf", "exit_code": 0, "result": "no unreviewed, fixable, reachable, or stale advisories"},
+      {"label": "m3-rerun-compatibility-offline", "event": "01792965150260060000-9d94f7358fe7", "exit_code": 0, "result": "10/10 M1 offline probes passed"}
+    ],
+    "gitleaks": "Gitleaks 8.30.1 on staged content before commits ce7a0cf and ba9dbfa: no leaks."
+  },
+  "first_attempt_failures": "No recorded run failed. While the document was being updated, the routing-document drift tests failed as designed until the tables matched the new rules, and one mutation test hard-coded a row number that changed; it now derives the row from the rule table. Neither was a recorded run.",
+  "live_observations": [
+    "Gemini at thinking_level low reported 0 reasoning tokens on all three router scenarios (routing, first SQL attempt, greeting), and 293 reasoning tokens in total across the 14 comparison calls at low.",
+    "Time to first text in the rerun: Gemini greeting 2.41 s, OpenAI grounded answer 1.93 s, OpenAI integrating answer 0.92 s, Anthropic summary 1.83 s.",
+    "The comparison's default-level median (3.00 s) was lower than the single 6.70 s reading from the first M3 run; latency varies by run."
+  ],
+  "risks_for_owner": [
+    "Cost: grounded and integrating answers now cost OpenAI rates ($2 input, $10 output per 1M tokens) instead of Gemini's ($0.75, $3.75), still cents per query.",
+    "Load: OpenAI carries more of each turn. Its rate limits or outages fall back to Anthropic, then Gemini, as before.",
+    "Quality: Gemini at low thinking passed every known-answer check in a small sample. Wrong routing or SQL would surface in M4 and M6 tests; SQL validation errors still escalate to OpenAI.",
+    "A greeting or other trivial reply still runs only on Gemini, by the owner's decision; its reason states that it is trivial."
+  ],
+  "not_done_in_m3": [
+    "Emitting llm_route events into the LangGraph trace and capturing LLMCallFailed in state (M4).",
+    "Showing routing decisions in the UI (M5, T-UI-02).",
+    "The routing table in docs/architecture.md (M10, ROUTE-03).",
+    "Live provider distribution across evaluation and held-out runs (M9, T-ROUTE-04).",
+    "The turn deadline value and timeout tuning against long answers (M6)."
+  ],
+  "cost": "Live calls in the reopened M3: the Gemini comparison (about 0.013 USD) and one router run (about 0.0045 USD). The first M3 run cost about 0.005 USD."
+}

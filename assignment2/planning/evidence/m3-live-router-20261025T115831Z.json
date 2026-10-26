@@ -1,0 +1,890 @@
+{
+  "captured_at_utc": "2026-10-25T11:58:50.771849+00:00",
+  "checks": {
+    "T-ROUTE-01": {
+      "companies_answered": [
+        "Anthropic",
+        "Google",
+        "OpenAI"
+      ],
+      "description": "Live calls through the router; each company answered a normal call",
+      "passed": true,
+      "providers_answered": [
+        "anthropic",
+        "google",
+        "openai"
+      ]
+    },
+    "T-ROUTE-02-live": {
+      "description": "Every live attempt was preceded by its route decision",
+      "passed": true
+    },
+    "T-ROUTE-05-live": {
+      "description": "Real provider error, real timeout, and open circuit fell back",
+      "passed": true
+    },
+    "scenarios_passed": {
+      "description": "Every scenario routed and completed as expected",
+      "passed": true
+    }
+  },
+  "credentials_configured": {
+    "anthropic": true,
+    "google": true,
+    "openai": true,
+    "tavily": true
+  },
+  "env_file_present": true,
+  "estimated_total_cost_usd": 0.0050095,
+  "limitations": "Bounded live calls with short prompts. Model output text, secrets, and raw provider errors are not recorded. Costs are estimates from reported usage and the dated price table, not bills.",
+  "max_usd": 0.75,
+  "mode": "online",
+  "models": {
+    "anthropic": "claude-sonnet-5-5",
+    "google": "gemini-3.8-flash",
+    "openai": "gpt-6-sol"
+  },
+  "passed": true,
+  "scenarios": [
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "cost_usd": 0.00042,
+          "error_type": null,
+          "failure": null,
+          "failure_kind": null,
+          "first_output_seconds": null,
+          "first_text_seconds": null,
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "price_entry_id": "google-gemini-3-8-flash-standard-2026",
+          "provider": "google",
+          "seconds": 3.249,
+          "status_code": null,
+          "usage": {
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 0,
+            "input_tokens": 50,
+            "output_tokens": 102,
+            "reasoning_tokens": 78,
+            "reported": true
+          }
+        }
+      ],
+      "call_site": "supervisor",
+      "cost_usd": 0.00042,
+      "expected_providers": [
+        "google"
+      ],
+      "expected_rule": "supervisor.fast",
+      "mode": "structured",
+      "name": "supervisor-structured",
+      "next_agent": "data",
+      "purpose": "Fast tier, cost rule, json_schema structured output",
+      "route_events_before_calls": true,
+      "routes": [
+        {
+          "attempt": 1,
+          "call_site": "supervisor",
+          "candidates": [
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "first eligible provider in the fixed order",
+              "provider": "google",
+              "status": "selected"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "eligible fallback",
+              "provider": "openai",
+              "status": "standby"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            }
+          ],
+          "company": "Google",
+          "dimension": "cost",
+          "fallback_from": null,
+          "matched_rule_id": "supervisor.fast",
+          "model": "gemini-3.8-flash",
+          "previous_failure": null,
+          "provider": "google",
+          "reason": "Supervisor routing: The supervisor emits a short structured routing choice. Rule supervisor.fast selects the fast tier, whose primary is Google Gemini gemini-3.8-flash. A short structured routing choice needs speed and low cost, not depth. Price per 1M tokens: $0.75 input / $3.75 output, versus OpenAI $2/$10 and Anthropic $2/$10 (verified 2026-10-25).",
+          "rule_id": "supervisor.fast",
+          "signals": {
+            "input_tokens": 55,
+            "token_estimate": "chars/4"
+          },
+          "tier": "fast",
+          "type": "llm_route"
+        }
+      ],
+      "status": "passed",
+      "structured_valid": true
+    },
+    {
+      "answer_chars": 59,
+      "attempts": [
+        {
+          "attempt": 1,
+          "cost_usd": 0.0010635,
+          "error_type": null,
+          "failure": null,
+          "failure_kind": null,
+          "first_output_seconds": 6.703,
+          "first_text_seconds": 6.703,
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "price_entry_id": "google-gemini-3-8-flash-standard-2026",
+          "provider": "google",
+          "seconds": 6.843,
+          "status_code": null,
+          "usage": {
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 0,
+            "input_tokens": 88,
+            "output_tokens": 266,
+            "reasoning_tokens": 251,
+            "reported": true
+          }
+        }
+      ],
+      "call_site": "research_synthesis",
+      "cost_usd": 0.0010635,
+      "expected_providers": [
+        "google"
+      ],
+      "expected_rule": "research.simple",
+      "mode": "stream",
+      "name": "research-simple-stream",
+      "purpose": "Fast tier for a direct question over small context, streamed",
+      "route_events_before_calls": true,
+      "routes": [
+        {
+          "attempt": 1,
+          "call_site": "research_synthesis",
+          "candidates": [
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "first eligible provider in the fixed order",
+              "provider": "google",
+              "status": "selected"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "eligible fallback",
+              "provider": "openai",
+              "status": "standby"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            }
+          ],
+          "company": "Google",
+          "dimension": "cost",
+          "fallback_from": null,
+          "matched_rule_id": "research.simple",
+          "model": "gemini-3.8-flash",
+          "previous_failure": null,
+          "provider": "google",
+          "reason": "Research synthesis: A single direct question over about 50 context tokens (threshold 12,000). Rule research.simple selects the fast tier, whose primary is Google Gemini gemini-3.8-flash. A direct lookup over modest context is answered well by the cheap tier. Price per 1M tokens: $0.75 input / $3.75 output, versus OpenAI $2/$10 and Anthropic $2/$10 (verified 2026-10-25).",
+          "rule_id": "research.simple",
+          "signals": {
+            "comparison": false,
+            "context_tokens": 50,
+            "input_tokens": 94,
+            "multi_step": false,
+            "part_count": 1,
+            "token_estimate": "chars/4"
+          },
+          "tier": "fast",
+          "type": "llm_route"
+        }
+      ],
+      "status": "passed",
+      "stream_events": {
+        "reset": 0,
+        "route": 1,
+        "token": 2
+      }
+    },
+    {
+      "answer_chars": 240,
+      "attempts": [
+        {
+          "attempt": 1,
+          "cost_usd": 0.000774,
+          "error_type": null,
+          "failure": null,
+          "failure_kind": null,
+          "first_output_seconds": 1.682,
+          "first_text_seconds": 1.682,
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "price_entry_id": "openai-gpt-6-sol-standard",
+          "provider": "openai",
+          "seconds": 2.027,
+          "status_code": null,
+          "usage": {
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 0,
+            "input_tokens": 122,
+            "output_tokens": 53,
+            "reasoning_tokens": 0,
+            "reported": true
+          }
+        }
+      ],
+      "call_site": "research_synthesis",
+      "cost_usd": 0.000774,
+      "expected_providers": [
+        "openai"
+      ],
+      "expected_rule": "research.complex",
+      "mode": "stream",
+      "name": "research-complex-stream",
+      "purpose": "Reasoning tier for a comparison question, streamed",
+      "route_events_before_calls": true,
+      "routes": [
+        {
+          "attempt": 1,
+          "call_site": "research_synthesis",
+          "candidates": [
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "first eligible provider in the fixed order",
+              "provider": "openai",
+              "status": "selected"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            },
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "eligible fallback",
+              "provider": "google",
+              "status": "standby"
+            }
+          ],
+          "company": "OpenAI",
+          "dimension": "capability",
+          "fallback_from": null,
+          "matched_rule_id": "research.complex",
+          "model": "gpt-6-sol",
+          "previous_failure": null,
+          "provider": "openai",
+          "reason": "Research synthesis: The question has comparison wording over about 70 context tokens, which needs multi-source reasoning. Rule research.complex selects the reasoning tier, whose primary is OpenAI gpt-6-sol. Multi-part, comparative, or analytic questions need stronger reasoning.",
+          "rule_id": "research.complex",
+          "signals": {
+            "comparison": true,
+            "context_tokens": 70,
+            "input_tokens": 112,
+            "multi_step": false,
+            "part_count": 1,
+            "token_estimate": "chars/4"
+          },
+          "tier": "reasoning",
+          "type": "llm_route"
+        }
+      ],
+      "status": "passed",
+      "stream_events": {
+        "reset": 0,
+        "route": 1,
+        "token": 50
+      }
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "cost_usd": 0.000428,
+          "error_type": null,
+          "failure": null,
+          "failure_kind": null,
+          "first_output_seconds": null,
+          "first_text_seconds": null,
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "price_entry_id": "openai-gpt-6-sol-standard",
+          "provider": "openai",
+          "seconds": 1.347,
+          "status_code": null,
+          "usage": {
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 0,
+            "input_tokens": 99,
+            "output_tokens": 23,
+            "reasoning_tokens": 0,
+            "reported": true
+          }
+        }
+      ],
+      "call_site": "data_sql",
+      "cost_usd": 0.000428,
+      "expected_providers": [
+        "openai"
+      ],
+      "expected_rule": "data_sql.escalate",
+      "mode": "structured",
+      "name": "data-sql-escalate-structured",
+      "purpose": "SQL repair escalates to the reasoning tier, json_schema output",
+      "route_events_before_calls": true,
+      "routes": [
+        {
+          "attempt": 1,
+          "call_site": "data_sql",
+          "candidates": [
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "first eligible provider in the fixed order",
+              "provider": "openai",
+              "status": "selected"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            },
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "eligible fallback",
+              "provider": "google",
+              "status": "standby"
+            }
+          ],
+          "company": "OpenAI",
+          "dimension": "capability",
+          "fallback_from": null,
+          "matched_rule_id": "data_sql.escalate",
+          "model": "gpt-6-sol",
+          "previous_failure": null,
+          "provider": "openai",
+          "reason": "Data Agent SQL: 1 earlier SQL attempt(s) failed validation, so the call escalates to the reasoning tier. Rule data_sql.escalate selects the reasoning tier, whose primary is OpenAI gpt-6-sol. A previous SQL attempt failed validation, so a stronger model repairs it.",
+          "rule_id": "data_sql.escalate",
+          "signals": {
+            "context_tokens": 21,
+            "input_tokens": 63,
+            "sql_error_count": 1,
+            "token_estimate": "chars/4"
+          },
+          "tier": "reasoning",
+          "type": "llm_route"
+        }
+      ],
+      "sql_is_select": true,
+      "status": "passed",
+      "structured_valid": true
+    },
+    {
+      "answer_chars": 449,
+      "attempts": [
+        {
+          "attempt": 1,
+          "cost_usd": 0.002024,
+          "error_type": null,
+          "failure": null,
+          "failure_kind": null,
+          "first_output_seconds": 1.81,
+          "first_text_seconds": 1.81,
+          "model": "claude-sonnet-5-5",
+          "outcome": "success",
+          "price_entry_id": "anthropic-claude-sonnet-5-5-standard",
+          "provider": "anthropic",
+          "seconds": 2.625,
+          "status_code": null,
+          "usage": {
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 0,
+            "input_tokens": 297,
+            "output_tokens": 143,
+            "reasoning_tokens": 0,
+            "reported": true
+          }
+        }
+      ],
+      "call_site": "summary",
+      "cost_usd": 0.002024,
+      "expected_providers": [
+        "anthropic"
+      ],
+      "expected_rule": "summary.long_context",
+      "mode": "stream",
+      "name": "summary-stream",
+      "purpose": "Long-context tier for a whole-document summary, streamed",
+      "route_events_before_calls": true,
+      "routes": [
+        {
+          "attempt": 1,
+          "call_site": "summary",
+          "candidates": [
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "first eligible provider in the fixed order",
+              "provider": "anthropic",
+              "status": "selected"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "eligible fallback",
+              "provider": "openai",
+              "status": "standby"
+            },
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "eligible fallback",
+              "provider": "google",
+              "status": "standby"
+            }
+          ],
+          "company": "Anthropic",
+          "dimension": "capability",
+          "fallback_from": null,
+          "matched_rule_id": "summary.long_context",
+          "model": "claude-sonnet-5-5",
+          "previous_failure": null,
+          "provider": "anthropic",
+          "reason": "Summary: Summarizing a document of about 196 tokens is long-context synthesis. Rule summary.long_context selects the long-context tier, whose primary is Anthropic claude-sonnet-5-5. Whole-document summaries are long-context synthesis.",
+          "rule_id": "summary.long_context",
+          "signals": {
+            "document_tokens": 196,
+            "input_tokens": 226,
+            "token_estimate": "chars/4"
+          },
+          "tier": "long_context",
+          "type": "llm_route"
+        }
+      ],
+      "status": "passed",
+      "stream_events": {
+        "reset": 0,
+        "route": 1,
+        "token": 25
+      }
+    },
+    {
+      "answer_chars": 5,
+      "attempts": [
+        {
+          "attempt": 1,
+          "cost_usd": null,
+          "error_type": "GoogleModelNotFoundError",
+          "failure": "did not find the model",
+          "failure_kind": "not_found",
+          "first_output_seconds": null,
+          "first_text_seconds": null,
+          "model": "gemini-3.8-flash-m3-probe-no-such-model",
+          "outcome": "failed",
+          "price_entry_id": null,
+          "provider": "google",
+          "seconds": 0.167,
+          "status_code": null,
+          "usage": {
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "reasoning_tokens": 0,
+            "reported": false
+          }
+        },
+        {
+          "attempt": 2,
+          "cost_usd": 0.0001,
+          "error_type": null,
+          "failure": null,
+          "failure_kind": null,
+          "first_output_seconds": 0.728,
+          "first_text_seconds": 0.728,
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "price_entry_id": "openai-gpt-6-sol-standard",
+          "provider": "openai",
+          "seconds": 0.73,
+          "status_code": null,
+          "usage": {
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 0,
+            "input_tokens": 30,
+            "output_tokens": 4,
+            "reasoning_tokens": 0,
+            "reported": true
+          }
+        }
+      ],
+      "call_site": "supervisor",
+      "cost_usd": 0.0001,
+      "expected_providers": [
+        "google",
+        "openai"
+      ],
+      "expected_rule": "supervisor.fast",
+      "mode": "stream",
+      "name": "fallback-provider-error",
+      "purpose": "Real provider error: the fast-tier primary is asked for a model ID that does not exist, so the call falls back",
+      "route_events_before_calls": true,
+      "routes": [
+        {
+          "attempt": 1,
+          "call_site": "supervisor",
+          "candidates": [
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash-m3-probe-no-such-model",
+              "note": "first eligible provider in the fixed order",
+              "provider": "google",
+              "status": "selected"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "eligible fallback",
+              "provider": "openai",
+              "status": "standby"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            }
+          ],
+          "company": "Google",
+          "dimension": "cost",
+          "fallback_from": null,
+          "matched_rule_id": "supervisor.fast",
+          "model": "gemini-3.8-flash-m3-probe-no-such-model",
+          "previous_failure": null,
+          "provider": "google",
+          "reason": "Supervisor routing: The supervisor emits a short structured routing choice. Rule supervisor.fast selects the fast tier, whose primary is Google Gemini gemini-3.8-flash-m3-probe-no-such-model. A short structured routing choice needs speed and low cost, not depth.",
+          "rule_id": "supervisor.fast",
+          "signals": {
+            "input_tokens": 29,
+            "token_estimate": "chars/4"
+          },
+          "tier": "fast",
+          "type": "llm_route"
+        },
+        {
+          "attempt": 2,
+          "call_site": "supervisor",
+          "candidates": [
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash-m3-probe-no-such-model",
+              "note": "attempt failed: did not find the model",
+              "provider": "google",
+              "status": "failed"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "first eligible provider in the fixed order",
+              "provider": "openai",
+              "status": "selected"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            }
+          ],
+          "company": "OpenAI",
+          "dimension": "fallback",
+          "fallback_from": "google",
+          "matched_rule_id": "supervisor.fast",
+          "model": "gpt-6-sol",
+          "previous_failure": "not_found",
+          "provider": "openai",
+          "reason": "Supervisor routing: rule supervisor.fast selects the fast tier, but attempt 1 on Google Gemini gemini-3.8-flash-m3-probe-no-such-model did not find the model. Rule fallback.next_healthy picks OpenAI gpt-6-sol, the next healthy provider in the tier's fixed order.",
+          "rule_id": "fallback.next_healthy",
+          "signals": {
+            "input_tokens": 29,
+            "token_estimate": "chars/4"
+          },
+          "tier": "fast",
+          "type": "llm_route"
+        }
+      ],
+      "status": "passed",
+      "stream_events": {
+        "reset": 0,
+        "route": 2,
+        "token": 1
+      }
+    },
+    {
+      "answer_chars": 5,
+      "attempts": [
+        {
+          "attempt": 1,
+          "cost_usd": 0.0,
+          "error_type": "TimeoutError",
+          "failure": "timed out (provider client timeout)",
+          "failure_kind": "timeout",
+          "first_output_seconds": null,
+          "first_text_seconds": null,
+          "model": "gemini-3.8-flash",
+          "outcome": "failed",
+          "price_entry_id": "google-gemini-3-8-flash-standard-2026",
+          "provider": "google",
+          "seconds": 0.022,
+          "status_code": null,
+          "usage": {
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "reasoning_tokens": 0,
+            "reported": false
+          }
+        },
+        {
+          "attempt": 2,
+          "cost_usd": 0.0001,
+          "error_type": null,
+          "failure": null,
+          "failure_kind": null,
+          "first_output_seconds": 0.789,
+          "first_text_seconds": 0.789,
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "price_entry_id": "openai-gpt-6-sol-standard",
+          "provider": "openai",
+          "seconds": 0.79,
+          "status_code": null,
+          "usage": {
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 0,
+            "input_tokens": 30,
+            "output_tokens": 4,
+            "reasoning_tokens": 0,
+            "reported": true
+          }
+        }
+      ],
+      "call_site": "supervisor",
+      "cost_usd": 0.0001,
+      "expected_providers": [
+        "google",
+        "openai"
+      ],
+      "expected_rule": "supervisor.fast",
+      "mode": "stream",
+      "name": "fallback-timeout",
+      "purpose": "Real timeout: the fast-tier primary's client timeout is 10 ms, so the call falls back",
+      "route_events_before_calls": true,
+      "routes": [
+        {
+          "attempt": 1,
+          "call_site": "supervisor",
+          "candidates": [
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "first eligible provider in the fixed order",
+              "provider": "google",
+              "status": "selected"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "eligible fallback",
+              "provider": "openai",
+              "status": "standby"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            }
+          ],
+          "company": "Google",
+          "dimension": "cost",
+          "fallback_from": null,
+          "matched_rule_id": "supervisor.fast",
+          "model": "gemini-3.8-flash",
+          "previous_failure": null,
+          "provider": "google",
+          "reason": "Supervisor routing: The supervisor emits a short structured routing choice. Rule supervisor.fast selects the fast tier, whose primary is Google Gemini gemini-3.8-flash. A short structured routing choice needs speed and low cost, not depth. Price per 1M tokens: $0.75 input / $3.75 output, versus OpenAI $2/$10 and Anthropic $2/$10 (verified 2026-10-25).",
+          "rule_id": "supervisor.fast",
+          "signals": {
+            "input_tokens": 29,
+            "token_estimate": "chars/4"
+          },
+          "tier": "fast",
+          "type": "llm_route"
+        },
+        {
+          "attempt": 2,
+          "call_site": "supervisor",
+          "candidates": [
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "attempt failed: timed out (provider client timeout)",
+              "provider": "google",
+              "status": "failed"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "first eligible provider in the fixed order",
+              "provider": "openai",
+              "status": "selected"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            }
+          ],
+          "company": "OpenAI",
+          "dimension": "fallback",
+          "fallback_from": "google",
+          "matched_rule_id": "supervisor.fast",
+          "model": "gpt-6-sol",
+          "previous_failure": "timeout",
+          "provider": "openai",
+          "reason": "Supervisor routing: rule supervisor.fast selects the fast tier, but attempt 1 on Google Gemini gemini-3.8-flash timed out (provider client timeout). Rule fallback.next_healthy picks OpenAI gpt-6-sol, the next healthy provider in the tier's fixed order.",
+          "rule_id": "fallback.next_healthy",
+          "signals": {
+            "input_tokens": 29,
+            "token_estimate": "chars/4"
+          },
+          "tier": "fast",
+          "type": "llm_route"
+        }
+      ],
+      "status": "passed",
+      "stream_events": {
+        "reset": 0,
+        "route": 2,
+        "token": 1
+      }
+    },
+    {
+      "answer_chars": 5,
+      "attempts": [
+        {
+          "attempt": 1,
+          "cost_usd": 0.0001,
+          "error_type": null,
+          "failure": null,
+          "failure_kind": null,
+          "first_output_seconds": 0.952,
+          "first_text_seconds": 0.952,
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "price_entry_id": "openai-gpt-6-sol-standard",
+          "provider": "openai",
+          "seconds": 0.955,
+          "status_code": null,
+          "usage": {
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 0,
+            "input_tokens": 30,
+            "output_tokens": 4,
+            "reasoning_tokens": 0,
+            "reported": true
+          }
+        }
+      ],
+      "call_site": "supervisor",
+      "cost_usd": 0.0001,
+      "expected_providers": [
+        "openai"
+      ],
+      "expected_rule": "supervisor.fast",
+      "mode": "stream",
+      "name": "fallback-open-circuit",
+      "purpose": "The fast-tier primary's circuit is already open, so the router skips it",
+      "route_events_before_calls": true,
+      "routes": [
+        {
+          "attempt": 1,
+          "call_site": "supervisor",
+          "candidates": [
+            {
+              "company": "Google",
+              "model": "gemini-3.8-flash",
+              "note": "circuit open (3 consecutive failures; retry allowed in 30 s)",
+              "provider": "google",
+              "status": "skipped"
+            },
+            {
+              "company": "OpenAI",
+              "model": "gpt-6-sol",
+              "note": "first eligible provider in the fixed order",
+              "provider": "openai",
+              "status": "selected"
+            },
+            {
+              "company": "Anthropic",
+              "model": "claude-sonnet-5-5",
+              "note": "eligible fallback",
+              "provider": "anthropic",
+              "status": "standby"
+            }
+          ],
+          "company": "OpenAI",
+          "dimension": "fallback",
+          "fallback_from": null,
+          "matched_rule_id": "supervisor.fast",
+          "model": "gpt-6-sol",
+          "previous_failure": null,
+          "provider": "openai",
+          "reason": "Supervisor routing: rule supervisor.fast selects the fast tier, but the primary Google Gemini gemini-3.8-flash was skipped: circuit open (3 consecutive failures; retry allowed in 30 s). Rule fallback.next_healthy picks OpenAI gpt-6-sol, the next healthy provider in the tier's fixed order.",
+          "rule_id": "fallback.next_healthy",
+          "signals": {
+            "input_tokens": 29,
+            "token_estimate": "chars/4"
+          },
+          "tier": "fast",
+          "type": "llm_route"
+        }
+      ],
+      "status": "passed",
+      "stream_events": {
+        "reset": 0,
+        "route": 1,
+        "token": 1
+      }
+    }
+  ],
+  "scope": "Assignment 2 M3 router live evidence"
+}

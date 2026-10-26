@@ -54,7 +54,7 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 | --- | --- | --- | --- | --- | --- |
 | T-ROUTE-01 | Two or more different providers | Configuration test plus one bounded live call per provider | At least two distinct provider companies succeed | offline, live | M1, M3 |
 | T-ROUTE-02 | Every LLM call is explained | Trace contract test | Each LLM call has a preceding `llm_route` event with provider, model, dimension, rule, signals, and reason | offline, live | M3 |
-| T-ROUTE-03 | Router varies under normal conditions | Decision matrix over signal combinations | At least two providers selected with no failures injected; matches the routing table | offline | M3 |
+| T-ROUTE-03 | Router varies under normal conditions | Decision matrix over signal combinations and typical turn sequences | At least two providers selected with no failures injected; every typical knowledge turn uses at least two providers; matches the routing table | offline | M3 |
 | T-ROUTE-04 | Live provider distribution | Aggregate route events from evaluation and held-out runs | Each configured provider handles a nonzero share of normal calls | live | M9 |
 | T-ROUTE-05 | Fallback | Inject a provider error and a timeout | Alternate provider used; dimension `fallback` with the reason | offline | M3 |
 | T-ROUTE-06 | Exact model IDs | Compare `.env.example` and configuration defaults with M1 evidence | No placeholders; IDs match verified evidence | offline, review | M1, M10 |

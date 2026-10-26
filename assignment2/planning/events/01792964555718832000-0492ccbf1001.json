@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0022-preregistered-snapshot-20261025.md",
+      "sha256": "b9454770a1b0464612442b34007487447b0801818b067a5a8e8811a482ad5e92"
+    }
+  ],
+  "git_commit": "6b7843cc909982cd3f93124899629bf1a74e46c4",
+  "id": "01792964555718832000-0492ccbf1001",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0022: research synthesis and result-integrating finalize move to the reasoning tier, trivial direct replies stay fast; Gemini thinking_level low is pre-registered for a live before-and-after test.",
+  "timestamp_utc": "2026-10-25T21:42:35.718845+00:00"
+}

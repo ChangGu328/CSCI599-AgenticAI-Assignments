@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M3",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-completion-20261025.json",
+      "sha256": "f8b735ce935046c24d4711ac03b9b93eb37e4225a9e376db6c0452759a53bd3f"
+    }
+  ],
+  "git_commit": "d54b038af3ffd6235b17c4e53d9c28c040c39507",
+  "id": "01792929706798782000-29eaded0265c",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M3 complete: T-ROUTE-01, T-ROUTE-02, T-ROUTE-03, T-ROUTE-05, and T-DOC-04 passed; three companies answered live calls through the router, fallback verified offline and live, routing document drift-tested, all regression checks passed.",
+  "timestamp_utc": "2026-10-25T12:01:46.798794+00:00"
+}

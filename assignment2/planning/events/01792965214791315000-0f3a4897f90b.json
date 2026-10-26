@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M3",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-completion-adr0022-20261025.json",
+      "sha256": "9665b83a001365959ac7ac6fd891e63572b2fe95234827e79eb82fcf9fa55e06"
+    }
+  ],
+  "git_commit": "ba9dbfa24ff769401042112d8b04fc68a0815110",
+  "id": "01792965214791315000-0f3a4897f90b",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M3 complete after ADR 0022: grounded answers on the reasoning tier, Gemini thinking_level low pinned by a pre-registered live comparison, and T-ROUTE-01, T-ROUTE-02, T-ROUTE-03 (extended), T-ROUTE-05, and T-DOC-04 rerun and passed with every regression check.",
+  "timestamp_utc": "2026-10-25T21:53:34.791342+00:00"
+}

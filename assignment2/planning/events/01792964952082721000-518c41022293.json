@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "6b7843cc909982cd3f93124899629bf1a74e46c4",
+  "id": "01792964952082721000-518c41022293",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "ADR 0022 routing: research synthesis uses research.grounded on the reasoning tier, finalize uses finalize.integrate or finalize.complex_direct on the reasoning tier and finalize.direct for trivial replies; FINALIZE_SHORT_TOKENS removed; typical-turn checks extend T-ROUTE-03; a Gemini thinking_level adapter parameter and comparison tool added, still at the model default.",
+  "timestamp_utc": "2026-10-25T21:49:12.082734+00:00"
+}
