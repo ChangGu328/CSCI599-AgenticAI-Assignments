@@ -1,0 +1,23 @@
+{
+  "details": {
+    "milestone_id": "M2",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-completion-20261025.json",
+      "sha256": "9f33873e4c8778101f9cab60d3d29f6445d3c1203221872e5414dec6dc21b007"
+    },
+    {
+      "path": "planning/evidence/m2-t-rag-06-acceptance-20261025.json",
+      "sha256": "5b55625c099dd4ec5bfedadcd6c49701239b64bffebb54f0e04cb5c3cdddb287"
+    }
+  ],
+  "git_commit": "55d93367ce775d8aae840e5c1d5645c8fd8efc53",
+  "id": "01792981927635332000-c053ba3bf0a6",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M2 complete: T-RAG-01 to T-RAG-07, T-SEC-04, T-DOC-03, and the 5-question RAGAS dry run passed with linked evidence; T-RAG-06 passed in a single independent acceptance run (hybrid section 0.8529, document 0.9706).",
+  "timestamp_utc": "2026-10-26T02:32:07.635356+00:00"
+}

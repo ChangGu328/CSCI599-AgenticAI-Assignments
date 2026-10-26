@@ -7,7 +7,7 @@ Run `python3 scripts/workflow.py status` to refresh. Do not edit this view by ha
 | --- | --- | --- |
 | M0 | Foundation, rubric-mapped plan, and traceability | complete |
 | M1 | Compatibility baseline and locked dependencies | complete |
-| M2 | RAG pipeline with chunk-level citations | in_progress |
+| M2 | RAG pipeline with chunk-level citations | complete |
 | M3 | Multi-provider LLM layer and inspectable router | pending |
 | M4 | Supervisor graph, specialized agents, and shared MCP tools | pending |
 | M5 | FastAPI SSE API and vanilla frontend | pending |

@@ -1,0 +1,23 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-final-ragas-dry-run-hybrid-20261025.json",
+      "sha256": "884fd61bd9e756e839ce7dfe75a06f64861e85b8150df466200f112462afba1e"
+    },
+    {
+      "path": "planning/evidence/m2-final-t-rag-07-reproducible-20261025.json",
+      "sha256": "f38310ffd425c161bba270eae08cdfdca1ee57f6c1fcbefffe9f5ec68ec1004c"
+    },
+    {
+      "path": "planning/evidence/m2-final-verify-index-20261025.json",
+      "sha256": "eefbe100782708d7f8efddc101e2242115fbdc9eb55bc9591a85445c52f42688"
+    }
+  ],
+  "git_commit": "55d93367ce775d8aae840e5c1d5645c8fd8efc53",
+  "id": "01792981877994944000-310cfbb747c3",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Final-state M2 checks at commit 55d9336: RAGAS dry run through the hybrid retriever passed 5/5 for USD 0.191 (faithfulness 1.0); T-RAG-07 fresh-download rebuild reproduced chunk digests; T-RAG-02 passed with lexical checks; per-check test runs, full suites, audit, and offline probes passed.",
+  "timestamp_utc": "2026-10-26T02:31:17.994965+00:00"
+}
