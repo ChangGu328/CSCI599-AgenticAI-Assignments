@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-t-rag-06-retriever-freeze-20261025.json",
+      "sha256": "196b499612f9341de82506a8116f927ec7312657b24bcb2a14d8e5569ad4ce28"
+    }
+  ],
+  "git_commit": "b8f2e8c1f6450385e0e708e85719cd398d776fea",
+  "id": "01792966009930401000-d77e3d42d476",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-RAG-06 retriever freeze recorded at commit b8f2e8c before the independent author starts: source, manifest, index, lexical DB, scoring code, and fusion hashes.",
+  "timestamp_utc": "2026-10-25T22:06:49.930410+00:00"
+}

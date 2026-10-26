@@ -1,0 +1,27 @@
+{
+  "author_self_checks_reported": [
+    "valid JSON and pure ASCII with the required top-level keys",
+    "IDs exactly A01-A34 then F01-F04; only F questions have pep_filter, and their targets lie inside the filter",
+    "every labeled PEP exists in peps/; every non-empty section label is part of a heading line of that PEP",
+    "no Copyright label and no duplicate targets",
+    "no PEP is the main subject of more than one question (limit was 3)",
+    "author's extra check: no question copies a labeled heading verbatim"
+  ],
+  "captured_at_utc": "2026-10-26T00:16:13.884340+00:00",
+  "files_read_reported": "Only inside its folder: TASK.md, corpus_manifest.json, and peps/ (listed and grepped across all 711 files, with heading lists and excerpts from about 80 PEPs), plus helper files it created there (search scripts, a titles index, the builder, and its self-check).",
+  "harness_note": "The author reports that one long tool output was auto-saved by the harness under its own tool-results directory outside the folder; the author states it did not open that copy.",
+  "isolation_reported": "The author states it accessed nothing outside its folder: no repository, working directory, home directory, sibling or QUARANTINE folder, and no web.",
+  "label_validation": "planning/evidence/m2-t-rag-06-label-validation-20261025.json: all 178 labels match indexed chunks (metadata only, no retrieval).",
+  "not_reviewed_by_this_session": "Question wording and label choices were not edited; this session did not run any retrieval with this set before the single acceptance run.",
+  "output": {
+    "copied_byte_identical": true,
+    "distinct_peps_labeled": 71,
+    "file": "evaluation/m2/acceptance_retrieval_questions.json",
+    "open_questions": 34,
+    "pep_filtered_questions": 4,
+    "questions": 38,
+    "sha256": "25dab943e75474218738e433e7d2cca2588e6ef4894e3297f3c0bd829063e208",
+    "targets": 178
+  },
+  "purpose": "The independent T-RAG-06 author's (v3) own completion report, summarized in English with paths shortened; recorded before the acceptance run."
+}

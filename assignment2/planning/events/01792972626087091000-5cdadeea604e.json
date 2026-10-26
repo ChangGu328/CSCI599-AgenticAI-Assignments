@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-t-rag-06-author-inputs-20261025.json",
+      "sha256": "617bdaa4a9177c6e9168733d15bbf50a1c8b3ade12d9afab1113e5daa4ebc3af"
+    }
+  ],
+  "git_commit": "b8f2e8c1f6450385e0e708e85719cd398d776fea",
+  "id": "01792972626087091000-5cdadeea604e",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Resumed after the usage limit: the interrupted author v2 left no question file and no completion report, so its folder was moved aside unread (it held only helper files); a fresh author v3 starts from byte-identical frozen inputs recorded in m2-t-rag-06-author-inputs-20261025.json.",
+  "timestamp_utc": "2026-10-25T23:57:06.087105+00:00"
+}
