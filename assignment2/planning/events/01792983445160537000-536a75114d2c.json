@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/codex-handoff-snapshot-20261026.md",
+      "sha256": "2fbfdf164023c0c43778f46e62ff71f2e2b23716a22f3fa827dfc19613adb0c0"
+    }
+  ],
+  "git_commit": "9836f7c79cb28546fd3ce9184b29cfa31582e947",
+  "id": "01792983445160537000-536a75114d2c",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Added planning/CODEX_HANDOFF.md (verified state, rules, environment, integration surface, open items per milestone, audit criteria, and a ready-to-paste Codex kickoff prompt), ADR 0023, the main audit report, and immutable snapshots.",
+  "timestamp_utc": "2026-10-26T02:57:25.160549+00:00"
+}

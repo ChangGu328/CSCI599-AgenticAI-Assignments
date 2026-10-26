@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-26T044251Z-ship-codex-handoff.md",
+      "sha256": "db3da601ebb4036e7212959a7f36579a9dab6a7b9fa2fac3b422e7c99bdf95ec"
+    }
+  ],
+  "git_commit": "9836f7c79cb28546fd3ce9184b29cfa31582e947",
+  "id": "01792989783333130000-51830485efbd",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner authorized shipping the Codex handoff: commit on a2/codex-handoff, push, open a PR, post the exact-head checks, and merge per ADR 0005.",
+  "timestamp_utc": "2026-10-26T04:43:03.333152+00:00"
+}

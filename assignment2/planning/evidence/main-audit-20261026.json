@@ -1,0 +1,40 @@
+{
+  "captured_at_utc": "2026-10-26T02:54:27.760297+00:00",
+  "purpose": "Audit of main before the development handoff to Codex (ADR 0023).",
+  "audited_commit": "9836f7c79cb28546fd3ce9184b29cfa31582e947",
+  "method": "git archive export of assignment2 at the audited commit into an empty directory (no .git, no .env); uv sync --locked --dev; every check run there. Gitleaks also ran on the full repository history.",
+  "milestones": {"M0": "complete", "M1": "complete", "M2": "complete", "M3": "complete", "M4-M10": "pending"},
+  "merged_prs": [
+    {"number": 23, "scope": "M0 plan and workflow", "merge_commit": "6bd191d"},
+    {"number": 24, "scope": "root README and AGENTS pointers (ADR 0006 red-CI exception)", "merge_commit": "3adaa7e"},
+    {"number": 25, "scope": "M1 compatibility baseline and Firestore saver", "merge_commit": "9902b09"},
+    {"number": 26, "scope": "M3 multi-provider router", "merge_commit": "42fdf94", "verified_head": "3b83b63"},
+    {"number": 27, "scope": "M2 RAG pipeline with hybrid retrieval", "merge_commit": "9836f7c", "verified_head": "a38ce65"}
+  ],
+  "checks": [
+    {"check": "foundation unittest (stdlib, system python3 -I)", "result": "OK, 1 skipped by design (semester ignore-policy mirror absent in a standalone copy)"},
+    {"check": "uv run --frozen pytest -q", "result": "334 passed, 1 skipped (same mirror test), 207 subtests passed"},
+    {"check": "ruff check and ruff format --check", "result": "clean, 141 files"},
+    {"check": "mypy strict", "result": "no issues in 40 source files"},
+    {"check": "workflow.py check", "result": "passed"},
+    {"check": "workflow.py status", "result": "M0-M3 complete"},
+    {"check": "scripts/dependency_audit.py", "result": "passed (6 reviewed, unfixed, unreachable advisories; nothing new)"},
+    {"check": "scripts/compatibility.py --offline", "result": "10/10 probes passed"},
+    {"check": "scripts/verify_firestore_saver.py (local emulator)", "result": "passed (official conformance base suite and cross-process conversation)"},
+    {"check": "tests/test_traceability.py", "result": "5 passed, 172 subtests"},
+    {"check": "Gitleaks 8.30.1 on the exported tree (assignment2 config)", "result": "no leaks"},
+    {"check": "Gitleaks 8.30.1 on full history, all refs (assignment1 config)", "result": "no leaks"}
+  ],
+  "not_checked_here": [
+    "Live provider, Tavily, and RAGAS probes (paid; recorded earlier in M1-M3 evidence).",
+    "The retrieval index check (src.rag.verify_index): the generated index is not in Git, and the main checkout has no built index. A built index exists in the M2 session worktree."
+  ],
+  "open_items_found": [
+    "PR #26 and PR #27 merge outcomes are not yet recorded in the ledger; the next work unit records them.",
+    "docs/sections/rag-pipeline.md and docs/sections/llm-routing.md are not yet assembled into docs/architecture.md (M10).",
+    "README.md and AGENTS.md do not yet list the M2 and M3 entry points; workflow.py REQUIRED does not yet include the new tracked inputs.",
+    "The root README still says M0 complete, M1 next; changing it needs a separate root PR approved by the owner.",
+    "Main's Assignment 1 workflow fails its dependency audit (ADR 0006); this is outside Assignment 2.",
+    "The Firestore and Secret Manager APIs are not enabled in the shared project (ADR 0010); enabling them needs owner approval."
+  ]
+}

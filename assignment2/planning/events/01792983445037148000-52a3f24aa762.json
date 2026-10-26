@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-26T025427Z-handoff-to-codex.md",
+      "sha256": "55206ca35c02d3adc8993dfba5519a0751538d6dc314cf22bb7cb170f6f1628f"
+    }
+  ],
+  "git_commit": "9836f7c79cb28546fd3ce9184b29cfa31582e947",
+  "id": "01792983445037148000-52a3f24aa762",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner asked to hand development over to Codex: check the completed work, prepare a handoff document and a ready-to-paste Codex prompt; Claude Code will audit Codex's work afterwards. Recorded as a labeled English translation.",
+  "timestamp_utc": "2026-10-26T02:57:25.037164+00:00"
+}

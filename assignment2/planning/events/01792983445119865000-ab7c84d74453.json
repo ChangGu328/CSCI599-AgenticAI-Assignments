@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0023-snapshot-20261026.md",
+      "sha256": "143af9016661918adf7397b57b03ca19675e33cf1cb8357fe80bf98764cb5f88"
+    },
+    {
+      "path": "planning/prompts/2026-10-26T025427Z-handoff-to-codex.md",
+      "sha256": "55206ca35c02d3adc8993dfba5519a0751538d6dc314cf22bb7cb170f6f1628f"
+    }
+  ],
+  "git_commit": "9836f7c79cb28546fd3ce9184b29cfa31582e947",
+  "id": "01792983445119865000-ab7c84d74453",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0023 accepted by owner instruction: Codex continues M4-M10 under the unchanged AGENTS.md and the new CODEX_HANDOFF.md; owner approval gates unchanged; ADR numbers continue from 0024; Claude Code audits afterwards.",
+  "timestamp_utc": "2026-10-26T02:57:25.119878+00:00"
+}

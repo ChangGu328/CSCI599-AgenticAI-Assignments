@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/main-audit-20261026.json",
+      "sha256": "3fb051062bafcbcf4715b3d0209c57fdb4574b6d066d60ceacae99ac8541701e"
+    }
+  ],
+  "git_commit": "9836f7c79cb28546fd3ce9184b29cfa31582e947",
+  "id": "01792983445079432000-727f55d2bde3",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Audit of main 9836f7c on a clean export: foundation unittest OK, pytest 334 passed and 1 skipped by design, ruff and format clean, strict mypy clean on 40 files, workflow check passed, dependency audit passed, offline probes 10/10, Firestore saver passed on the emulator, traceability passed, Gitleaks clean on the export and full history.",
+  "timestamp_utc": "2026-10-26T02:57:25.079444+00:00"
+}
