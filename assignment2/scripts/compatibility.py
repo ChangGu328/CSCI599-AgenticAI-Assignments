@@ -44,6 +44,10 @@ from pydantic import SecretStr  # noqa: E402
 from src.config import Settings, redact_url  # noqa: E402
 
 warnings.filterwarnings("ignore")
+# RAGAS posts usage analytics to a third party unless this opt-out is set
+# (ragas/_analytics.py in ragas 0.4.3, cached on first use). Set it before any
+# RAGAS import, keeping an explicit user choice (ADR 0016).
+os.environ.setdefault("RAGAS_DO_NOT_TRACK", "true")
 ProbeResult = dict[str, Any]
 Probe = Callable[[], Awaitable[dict[str, Any]]]
 URL_QUERY = re.compile(r"(https?://[^\s?#'\"]+)\?[^\s'\"]*")

@@ -48,9 +48,10 @@ from src.rag.embeddings import OpenAIEmbedder, cost_usd
 from src.rag.parameters import METADATA_DB_PATH, TOP_K, resolve
 from src.rag.retriever import open_retriever
 
-# RAGAS posts usage analytics to a third-party endpoint unless this is set. It
-# must be set before the first RAGAS import (RAGAS caches the check).
-os.environ["RAGAS_DO_NOT_TRACK"] = "true"
+# RAGAS posts usage analytics to a third party unless this opt-out is set
+# (ragas/_analytics.py in ragas 0.4.3, cached on first use). Set it before any
+# RAGAS import, keeping an explicit user choice (ADR 0016).
+os.environ.setdefault("RAGAS_DO_NOT_TRACK", "true")
 
 METRIC_NAMES = (
     "faithfulness",

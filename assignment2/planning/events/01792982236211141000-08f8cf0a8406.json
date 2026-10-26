@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0016-snapshot-20261026.md",
+      "sha256": "13e6a6c57ded4fbcf504cc213b39371c6a81851c40e7962846fada4250c7af96"
+    }
+  ],
+  "git_commit": "fd30b86c44e0357926f8cbf99d2be83d0f494ab2",
+  "id": "01792982236211141000-08f8cf0a8406",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0016: RAGAS_DO_NOT_TRACK set with setdefault before any RAGAS import in scripts/compatibility.py and src/eval/ragas_eval.py, with a regression test; M2 ownership extended to compatibility.py for this change only.",
+  "timestamp_utc": "2026-10-26T02:37:16.211154+00:00"
+}

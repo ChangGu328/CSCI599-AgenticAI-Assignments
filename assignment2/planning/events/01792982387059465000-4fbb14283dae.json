@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "fd30b86c44e0357926f8cbf99d2be83d0f494ab2",
+  "id": "01792982387059465000-4fbb14283dae",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "RAGAS analytics opt-out (ADR 0016): os.environ.setdefault RAGAS_DO_NOT_TRACK true before any RAGAS import in scripts/compatibility.py and src/eval/ragas_eval.py; regression test tests/app/test_rag_analytics_opt_out.py fails when the opt-out is removed.",
+  "timestamp_utc": "2026-10-26T02:39:47.059479+00:00"
+}
