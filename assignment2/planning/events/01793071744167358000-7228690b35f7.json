@@ -1,0 +1,27 @@
+{
+  "details": {
+    "milestone_id": "M4",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-completion-20261027.json",
+      "sha256": "e784b6bdf4d4571df39cbcda8fcc6c1ac8029b9cf0687ebfb12294e2be2081e2"
+    },
+    {
+      "path": "planning/evidence/m4-live-verdict-20261027.json",
+      "sha256": "4883d7ace15c9c94ea10c3f023bf72988f72c93ca2c566b9e42a23a228d02456"
+    },
+    {
+      "path": "planning/evidence/m4-offline-checks-v4-20261027.json",
+      "sha256": "913d684c66a0a945d1b77761a24eb17a88256ffab36e5f2165004dc3c8616e3e"
+    }
+  ],
+  "git_commit": "9cc3711e82e104bef68c7d1a6d435b71839b62f7",
+  "id": "01793071744167358000-7228690b35f7",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M4 complete: T-ORCH-01 to T-ORCH-07, T-MCP-01 to T-MCP-04, T-SEC-03 (logs, traces, stream items; SSE in M5), T-SEC-04 through the bound tool, T-DOC-02, and T-RAG-08 passed with linked evidence; the live verdict combines the full v3 run at fc91ec9 and the greeting run at 404fdc9 with an unchanged production src.",
+  "timestamp_utc": "2026-10-27T03:29:04.167380+00:00"
+}

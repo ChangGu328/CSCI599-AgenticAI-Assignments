@@ -1,0 +1,91 @@
+{
+  "captured_at_utc": "2026-10-27T03:28:23.631246+00:00",
+  "milestone": "M4",
+  "title": "Supervisor graph, specialized agents, and shared MCP tools",
+  "branch": "a2/m4-supervisor-agents",
+  "base_commit": "9836f7c79cb28546fd3ce9184b29cfa31582e947",
+  "checked_revision": "9cc3711",
+  "key_commits": {
+    "implementation": "bd2e2f9",
+    "docs_adr_0023_live_tool": "873a964",
+    "rag10_t_rag_08_adr_0024": "648f8b3",
+    "review_fixes_adr_0026": "fc968ac",
+    "notice_rewording_and_query_set_v3_adr_0027": "1f021f5",
+    "spend_guard_and_live_modes_adr_0028": "76277d9"
+  },
+  "decisions": [
+    "ADR 0023: M4 design (agent decisions)",
+    "ADR 0024: live budget and RAG-10 / T-RAG-08 (owner)",
+    "ADR 0025: visible loop guards, non-streaming stall fix, T-SEC-03 also in M5, live rerun (owner)",
+    "ADR 0026: fixes for live failures F1, F2 and review findings R1 to R12, C1 (agent, implementing owner-approved fixes)",
+    "ADR 0027: query set v3 and web reading of license-excluded PEPs (owner)",
+    "ADR 0028: per-turn spend guard and live evidence split across two runs (owner)"
+  ],
+  "requirements": [
+    "ORCH-01", "ORCH-02", "ORCH-03", "ORCH-04", "ORCH-05", "ORCH-06", "ORCH-07", "ORCH-08", "ORCH-09",
+    "MCP-01", "MCP-02", "MCP-06", "MCP-07", "REL-01", "SEC-03", "RAG-10"
+  ],
+  "exit_checks": {
+    "T-ORCH-01": "pass: compiled graph has supervisor, three workers, finalize; workers return only to the supervisor; no worker-to-worker edge (tests/app/test_graph_topology.py; m4-offline-checks-v4-20261027.json).",
+    "T-ORCH-02": "pass: turns reach END with an answer for the research, summary, data, multi-agent, and direct routes (tests/app/test_graph_e2e.py, including the R10 END assertions).",
+    "T-ORCH-03": "pass: pairwise-distinct tool sets, each with a tool of its own; prompts differ in role, output contract, and refusal rule; each model is bound to exactly its tools (tests/app/test_agents_distinct.py).",
+    "T-ORCH-04": "pass: the conditional edge reads only next_agent; different queries take different routes offline (tests/app/test_graph_routing.py) and live (routes_differ_across_classes in m4-live-verdict-20261027.json).",
+    "T-ORCH-05": "pass: provider error, MCP error, retrieval error, timeout, malformed output, an exception in each worker, a failed finalize, a stalled or crashing tool, and the cold-start Chroma race are captured, traced, and disclosed (tests/app/test_graph_failures.py, test_m4_review_fixes.py, test_shared_collection.py). M6 repeats it in the fault matrix.",
+    "T-ORCH-06": "pass: a supervisor that never finishes stops at the hop limit with a notice and no recursion error (tests/app/test_graph_hop_limit.py).",
+    "T-ORCH-07": "pass: all eight development queries (query set v3) passed with real models, each expected agent using its own tools with grounded answers; seven in the full run at fc91ec9 and the greeting at 404fdc9, combined in m4-live-verdict-20261027.json with a src diff showing only src/graph/live_check.py changed.",
+    "T-MCP-01": "pass: tavily_search is bound to the Research and Summary agents (tests/app/test_mcp_sharing.py).",
+    "T-MCP-02": "pass offline: both agents call tavily_search with their own arguments through a labeled in-process MCP server over Streamable HTTP (tests/app/test_mcp_sharing.py); also observed live (tavily_search_by_research_and_summary in the verdict).",
+    "T-MCP-03": "pass: offline transport and endpoint tests (tests/app/test_mcp_transport.py); live tools/list, one tavily_search with URLs, and one tavily_extract (m4-live-20261027T031628Z.json).",
+    "T-MCP-04": "pass: offline bad key, unreachable host, server error, 429, hang, isError, and 401 inside a successful result, with degraded health and no repeated requests within the delay (tests/app/test_mcp_unavailable.py); live invalid key failing mid-request, unreachable host, and a degraded-web turn that answers with a notice (m4-live-20261027T031628Z.json).",
+    "T-SEC-03": "pass for logs, trace events, state, health, and stream items with a sentinel key, including call-time failure paths (tests/app/test_sec_redaction.py); the SSE clause is an M5 exit check (ADR 0025).",
+    "T-SEC-04": "pass: writes, DDL, ATTACH, PRAGMA, multiple statements, transactions, and slow queries are rejected or bounded through the Data Agent's bound run_sql, and the database file is unchanged (tests/app/test_data_agent_sql_safety.py).",
+    "T-DOC-02": "pass: the documented state fields and their base types match AgentState (tests/app/test_orchestration_doc.py).",
+    "T-RAG-08": "pass: valid, invalid, grouped, ranged, case-variant, and partial markers in streaming and final checks; invalid markers removed and traced; a final answer that drops every marker is repaired with a Sources line (tests/app/test_agent_sources.py, test_m4_review_fixes.py)."
+  },
+  "evidence": {
+    "offline_final": {"path": "planning/evidence/m4-offline-checks-v4-20261027.json", "sha256": "913d684c66a0a945d1b77761a24eb17a88256ffab36e5f2165004dc3c8616e3e", "commit": "76277d9"},
+    "live_verdict": {"path": "planning/evidence/m4-live-verdict-20261027.json", "sha256": "4883d7ace15c9c94ea10c3f023bf72988f72c93ca2c566b9e42a23a228d02456"},
+    "live_full_run": {"path": "planning/evidence/m4-live-20261027T031628Z.json", "sha256": "60f346b294e46962dc533f764ee17461434000ffa1db87cc0b847042eec7993a", "commit": "fc91ec9"},
+    "live_greeting_run": {"path": "planning/evidence/m4-live-greeting-20261027T032732Z.json", "sha256": "9869f1f3a2162be7eb1e82e23cab2d46beca9cdf2d7119158c1098de21d8fe9e", "commit": "404fdc9"}
+  },
+  "earlier_live_runs_disclosed": [
+    {"path": "planning/evidence/m4-live-20261027T021252Z.json", "sha256": "68fc8fbd4ced35acafb461ef88405bf674ee688d6fc32b2550f14f0024cf4d5c", "commit": "648f8b3", "query_set": "v1", "result": "failed: Tavily 401 returned inside a successful tool result was parsed as zero results (invalid-key check and degraded turn), and the Data Agent answered PEP 701 content from model knowledge so the supervisor finished early (multi-agent)", "spend_usd": 0.25549},
+    {"path": "planning/evidence/m4-live-20261027T030320Z.json", "sha256": "a254f4c2ddfbf84d8b7a29c40b16ae5e364a8edc33e6a544775fdc650651fd49", "commit": "2ad760f", "query_set": "v2", "result": "failed one scorer rule: required_tools_any counted only status ok, but the correct filtered search for license-excluded PEP 3 returns empty with the notice", "spend_usd": 0.390097},
+    {"path": "planning/evidence/m4-live-20261027T031628Z.json", "commit": "fc91ec9", "query_set": "v3", "result": "every check that ran passed; the spend pre-check skipped the greeting query (fixed in ADR 0028)", "spend_usd": 0.405225}
+  ],
+  "superseded_evidence": [
+    "planning/evidence/m4-offline-checks-20261027.json (873a964)",
+    "planning/evidence/m4-offline-checks-final-20261027.json (fc968ac)",
+    "planning/evidence/m4-offline-checks-v3-20261027.json (1f021f5)"
+  ],
+  "spend": {
+    "estimated_usd_all_m4_live_runs": 1.052128,
+    "runs": {"648f8b3": 0.25549, "2ad760f": 0.390097, "fc91ec9": 0.405225, "404fdc9_greeting": 0.001316},
+    "tavily_calls": {"648f8b3": 12, "2ad760f": 18, "fc91ec9": 20, "404fdc9_greeting": 0},
+    "extra": "One no-credit Tavily call with an invalid key for the bad-key diagnosis (m4-live-badkey-diagnosis-20261027.json).",
+    "price_source": "src/llm/pricing.py, verified 2026-10-25; provider-reported usage"
+  },
+  "tests": {
+    "worktree_pytest": "504 passed, 209 subtests passed at 76277d9 (the ignore-policy mirror test runs because the semester mirror file exists in the worktree)",
+    "export_note": "A git archive export lacks the semester ignore-policy mirror, so the same suite shows one more skipped test there; the exact split is reported in the exact-head PR comment.",
+    "m4_exit_check_tests": "190 passed at 76277d9",
+    "m3_change": "One M3 test assertion changed from timeout to deadline for an attempt cut short by the turn deadline (ADR 0026, R6); every other M3 test is unchanged and passes."
+  },
+  "m6_inputs": {
+    "time_to_first_token_seconds": {"greeting": 4.666, "metadata-count": 10.805, "corpus-research": 12.118, "license-excluded": 19.675, "web-summary": 25.239, "web-research": 26.455, "document-summary": 27.244, "multi-agent": 39.638},
+    "median_seconds": 22.457,
+    "max_seconds": 39.638,
+    "degraded_web_turn_seconds": 23.167,
+    "note": "Owner decision 2 (ADR 0025): overall latency tuning is M6 work."
+  },
+  "not_done_or_not_verified": [
+    "The AGENTS.md loop-guard sentence (ADR 0025) is not applied: it awaits the owner's direct confirmation in this session.",
+    "T-SEC-03's SSE clause is an M5 exit check.",
+    "Development queries were written by the implementing agent; held-out suites run in M6 and M8.",
+    "One live run per query; model output varies between runs.",
+    "The Firestore saver (src/state) is unchanged in M4; its emulator check is part of the final exact-head checks.",
+    "M9 must state which RAG path RAGAS evaluates (the Research Agent's round chain or build_rag_chain; ADR 0023).",
+    "Push, PR, and merge await the owner's approval."
+  ],
+  "passed": true
+}
