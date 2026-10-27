@@ -49,6 +49,7 @@ from pydantic import ValidationError
 from src.config import Settings
 from src.graph import AgentState, GraphDeps, TurnContext, build_graph
 from src.state.guard import GuardedSaver
+from src.telemetry.redaction import Redactor, secrets_from
 
 # Fields checked together by the settings model validator (turn bounds).
 TURN_BOUND_FIELDS: Final = (
@@ -195,7 +196,9 @@ def build_saver(settings: Settings) -> tuple[GuardedSaver, BoundedMemorySaver | 
     """The graph's checkpointer: Firestore or in-process memory, behind the guard.
 
     Nothing here contacts a store or resolves credentials; the Firestore client is
-    created on first use, inside the guard's bound."""
+    created on first use, inside the guard's bound. Every stored value is scrubbed of
+    the configured credentials first (ADR 0040 P15)."""
+    scrub = Redactor(secrets_from(settings)).deep_scrub
     if settings.state_backend == "firestore":
         project = settings.resolved_firestore_project()
         database = settings.firestore_database
@@ -209,12 +212,16 @@ def build_saver(settings: Settings) -> tuple[GuardedSaver, BoundedMemorySaver | 
             return AsyncFirestoreSaver(client, ttl=timedelta(days=STATE_TTL_DAYS))
 
         guard = GuardedSaver(
-            firestore, backend="firestore", durable=True, name="AsyncFirestoreSaver"
+            firestore,
+            backend="firestore",
+            durable=True,
+            name="AsyncFirestoreSaver",
+            scrub=scrub,
         )
         return guard, None
     memory = BoundedMemorySaver()
     return GuardedSaver(
-        lambda: memory, backend="memory", durable=False, name="BoundedMemorySaver"
+        lambda: memory, backend="memory", durable=False, name="BoundedMemorySaver", scrub=scrub
     ), memory
 
 

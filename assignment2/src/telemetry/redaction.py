@@ -154,6 +154,26 @@ class Redactor:
         value = self.replace_secrets(_URL.sub(_scrub_url, value))
         return _CREDENTIAL_ASSIGNMENT.sub(lambda m: f"{m.group(1)}={REDACTED}", value)
 
+    def deep_scrub(self, value: Any) -> Any:
+        """A copy of `value` with every string scrubbed (no length cap), through dicts,
+        lists, tuples, and message contents; other objects are returned unchanged.
+
+        Used on conversation state before it is stored, so a credential that reached
+        an answer, an agent result, or a tool output is never checkpointed (ADR 0040
+        P15)."""
+        if isinstance(value, str):
+            return self.scrub(value)
+        if isinstance(value, Mapping):
+            return {k: self.deep_scrub(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [self.deep_scrub(item) for item in value]
+        if isinstance(value, tuple):
+            return tuple(self.deep_scrub(item) for item in value)
+        content = getattr(value, "content", None)
+        if isinstance(content, str | list) and callable(getattr(value, "model_copy", None)):
+            return value.model_copy(update={"content": self.deep_scrub(content)})
+        return value
+
     def text(self, value: str) -> str:
         value = self.scrub(value)
         if len(value) > MAX_STRING_CHARS:

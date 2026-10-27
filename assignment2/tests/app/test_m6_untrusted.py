@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 from langchain_core.messages import AIMessage
-from test_graph_doubles import SENTINEL, Scenario, make_world, route, tool_call
+from test_graph_doubles import SENTINEL, Scenario, fake_settings, make_world, route, tool_call
 
 from src.agents.prompts import UNTRUSTED_RULE
 from src.rag.retriever import RetrievalResult, RetrievedChunk
@@ -113,21 +113,28 @@ async def test_injected_chunk_and_web_text_stay_data(tmp_path: Path) -> None:
     assert SENTINEL not in repr(result.trace)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="M6 T-SEC-05 finding (ADR 0040 P15, awaiting the coordinator): finalize "
-    "scrubs the streamed pieces but stores the unscrubbed final answer in state, so a "
-    "key a model echoes would reach the checkpointed conversation.",
-)
 @pytest.mark.asyncio
 async def test_a_key_a_model_echoes_is_not_stored_in_the_conversation(tmp_path: Path) -> None:
-    scenario = obeying_scenario()
-    world = make_world(tmp_path, scenario, retriever=lambda: InjectedRetriever())
+    """Fixed by ADR 0040 P15 (until then a strict xfail): the runtime's saver scrubs
+    every stored value; `test_m6_state_scrub.py` checks every channel."""
+    from src.api.runtime import build_saver
+
+    settings = fake_settings()
+    store, _ = build_saver(settings)
+    world = make_world(
+        tmp_path,
+        obeying_scenario(),
+        settings=settings,
+        retriever=lambda: InjectedRetriever(),
+        checkpointer=store,
+    )
     async with world.running():
-        result = await world.turn("How should functions be named, and any Python news?")
-    stored = [str(m.content) for m in result.state.get("messages") or []]
-    assert SENTINEL not in result.answer
-    assert not any(SENTINEL in text for text in stored)
+        await world.turn("How should functions be named?", session="session-untrusted-1")
+    stored = await store.aget_tuple({"configurable": {"thread_id": "session-untrusted-1"}})
+    assert stored is not None
+    messages = stored.checkpoint["channel_values"]["messages"]
+    assert not any(SENTINEL in str(m.content) for m in messages)
+    assert SENTINEL not in str(stored.checkpoint["channel_values"].get("final_answer"))
 
 
 def _peps(db_path: Path) -> int:

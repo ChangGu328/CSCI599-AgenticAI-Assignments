@@ -23,6 +23,8 @@ lets the store stop the app or hang a turn (REL-01, REL-02, DEP-05; ADR 0040):
   that task inherits the scope, so the check sees the cancellation.
 - `status()` reports the latest outcome of each kind of call for `/health`; it never
   contacts the store.
+- With `scrub`, every channel value and pending write passes through it before it is
+  stored, so no configured credential is checkpointed (ADR 0040 P15).
 
 Version strings use the same scheme as the wrapped savers (LangGraph's reference
 `InMemorySaver`), so `get_next_version` needs no store call.
@@ -152,6 +154,7 @@ class GuardedSaver(BaseCheckpointSaver[str]):
         backend: str,
         durable: bool,
         name: str | None = None,
+        scrub: Callable[[Any], Any] | None = None,
         read_seconds: float = READ_SECONDS,
         write_seconds: float = WRITE_SECONDS,
         prune_seconds: float = PRUNE_SECONDS,
@@ -163,6 +166,8 @@ class GuardedSaver(BaseCheckpointSaver[str]):
         self.durable = durable
         # The wrapped saver's class name, reported in state trace events.
         self.name = name or backend
+        # Applied to every stored channel value and pending write (ADR 0040 P15).
+        self._scrub = scrub
         self.read_seconds = read_seconds
         self.write_seconds = write_seconds
         self.prune_seconds = prune_seconds
@@ -277,7 +282,10 @@ class GuardedSaver(BaseCheckpointSaver[str]):
         metadata: CheckpointMetadata,
         new_versions: ChannelVersions,
     ) -> RunnableConfig:
-        await self._write(lambda s: s.aput(config, checkpoint, metadata, new_versions))
+        stored = checkpoint
+        if self._scrub is not None:
+            stored = {**checkpoint, "channel_values": self._scrub(checkpoint["channel_values"])}
+        await self._write(lambda s: s.aput(config, stored, metadata, new_versions))
         # The config LangGraph would get back from the saver, saved or not.
         return {
             "configurable": {
@@ -294,6 +302,8 @@ class GuardedSaver(BaseCheckpointSaver[str]):
         task_id: str,
         task_path: str = "",
     ) -> None:
+        if self._scrub is not None:
+            writes = [(channel, self._scrub(value)) for channel, value in writes]
         await self._write(lambda s: s.aput_writes(config, writes, task_id, task_path))
 
     async def adelete_thread(self, thread_id: str) -> None:
