@@ -33,7 +33,9 @@ class Node_ {
   replaceChildren() { this.children = []; }
   addEventListener() {}
   setAttribute(k, v) { this.attrs[k] = String(v); }
-  set textContent(v) { this.children = []; this._text = String(v); }
+  set textContent(v) {
+    this.children = []; this._text = String(v); this.sets = (this.sets || 0) + 1;
+  }
   get textContent() { return this._text + this.children.map((c) => c.textContent).join(""); }
   set href(v) { this.attrs.href = v; } get href() { return this.attrs.href; }
   set start(v) { this.attrs.start = String(v); }
@@ -48,6 +50,10 @@ const document = { createElement: (t) => new Node_(t), createTextNode: (t) => ne
 const window = { location: { href: "http://app.local/" } };
 function selectTurn() {}
 const els = {};
+function codeSets(n) {
+  const own = n.tag === "code" ? [n.sets || 0] : [];
+  return own.concat(...(n.children || []).map(codeSets));
+}
 function show(n) {
   if (n.tag === "#text") return n.text.replace(/</g, "&lt;");
   const attrs = Object.entries(n.attrs).map(([k, v]) => ` ${k}="${v}"`).join("");
@@ -63,7 +69,7 @@ const turn = { id: "t1" };
 for (const [name, text] of Object.entries(input.render)) {
   const box = new Node_("div");
   renderAnswer(box, text, turn);
-  out[name] = { html: show(box), text: box.textContent };
+  out[name] = { html: show(box), text: box.textContent, codeSets: codeSets(box) };
 }
 out.urls = input.urls.map((u) => safeUrl(u));
 out.counts = input.counts.map((s) => charCount(s));
@@ -518,3 +524,36 @@ def test_the_url_bound_is_judged_by_where_the_url_would_end() -> None:
         assert "<a " not in out[name]["html"], name
     assert moore in out["over_apostrophe"]["text"]
     assert out["over_group_bare"]["text"] == f"See {exact}(b)c now."
+
+
+def test_fences_under_tab_indented_and_blank_separated_items() -> None:
+    """F6: a tab-indented fence deeper than a sub-list marker stays in the sub-item
+    (indents compare in columns, as at d528e58 and in CommonMark). F8: a blank line
+    before a list item's fence does not end the list at the next indented line."""
+    tabs = (
+        "1. Install the tools:\n\t- on Linux\n\t\t```\n\t\tpip install example\n\t\t```\n2. Run it"
+    )
+    minimal = "- a\n  - b\n\t```\n\tcode\n\t```"
+    outer_tab = "1. a\n\t- b\n\t```\n\tcode\n\t```\n2. c"
+    blank = "1. Install:\n\n   ```bash\n   pip install x\n   ```\n   Then run it.\n2. Next"
+    out = run({"tabs": tabs, "minimal": minimal, "outer_tab": outer_tab, "blank": blank})
+    code = '<pre class="code-block"><code>{}\n</code></pre>'
+    assert f"<li>on Linux{code.format('pip install example')}</li>" in out["tabs"]["html"]
+    assert out["tabs"]["html"].count("<ol>") == 1
+    assert f"<li>b{code.format('code')}</li>" in out["minimal"]["html"]
+    assert f"<ul><li>b</li></ul>{code.format('code')}</li>" in out["outer_tab"]["html"]
+    assert out["blank"]["html"] == (
+        f"<div><ol><li>Install:{code.format('pip install x')}<br></br>Then run it.</li>"
+        "<li>Next</li></ol></div>"
+    )
+
+
+def test_a_code_block_text_is_set_once() -> None:
+    """F17: appending to a code element's text per line is quadratic in a real browser;
+    the lines are collected and the text set once, also for a fence still open while
+    the answer streams."""
+    body = "".join(f"line {n}\n" for n in range(300))
+    out = run({"closed": f"```\n{body}```\nAfter.", "open": f"```py\n{body.rstrip()}"})
+    for name in ("closed", "open"):
+        assert out[name]["codeSets"] == [1], name
+        assert f"<code>{body}</code>" in out[name]["html"], name

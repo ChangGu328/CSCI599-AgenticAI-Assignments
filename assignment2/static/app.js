@@ -363,14 +363,22 @@
       paragraph = null;
     };
     let fenceIndent = 0;
+    // A code block's lines are collected and its text set once, when the fence closes
+    // or the answer ends: appending to textContent per line is quadratic (F17).
+    let codeLines = [];
+    const closeCode = () => {
+      code.textContent = codeLines.join("");
+      code = null;
+      codeLines = [];
+    };
     for (const raw of lines) {
       const line = raw.trimEnd(); // linear time (finding 16)
       if (code) {
-        if (line.trimStart().startsWith("```")) code = null;
+        if (line.trimStart().startsWith("```")) closeCode();
         else {
           // Strip the fence's own indentation, so code in a list item keeps its shape.
           const lead = raw.length - raw.trimStart().length;
-          code.textContent += `${raw.slice(Math.min(lead, fenceIndent))}\n`;
+          codeLines.push(`${raw.slice(Math.min(lead, fenceIndent))}\n`);
         }
         continue;
       }
@@ -382,10 +390,13 @@
         // An indented fence under an open list belongs to its last item and keeps the
         // list open (finding D7); any other fence ends the lists. Sub-lists whose
         // markers are not left of the fence end first, so a fence at an outer item's
-        // indentation joins that item, not its last sub-item (R15).
-        while (fenceIndent > 0 && lists.length > 1 && lists[lists.length - 1].indent >= fenceIndent) lists.pop();
+        // indentation joins that item, not its last sub-item (R15). Indents compare in
+        // columns, a tab counting as four, as list indents do (F6).
+        const fenceColumns = indentOf(line.slice(0, fenceIndent));
+        while (fenceIndent > 0 && lists.length > 1 && lists[lists.length - 1].indent >= fenceColumns) lists.pop();
         if (lists.length && fenceIndent > 0 && lists[lists.length - 1].item) {
           lists[lists.length - 1].item.appendChild(pre);
+          blank = false; // the item goes on after a blank line before its fence (F8)
         } else {
           flush();
           target().appendChild(pre);
@@ -455,6 +466,7 @@
       }
       renderInline(paragraph, line, turn);
     }
+    if (code) closeCode(); // a fence still open while the answer streams
   }
 
   // Re-render at most every RENDER_MS while tokens arrive. A timer, not
