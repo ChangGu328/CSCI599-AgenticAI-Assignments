@@ -571,6 +571,16 @@
     return `Conversation memory after the turn holds ${plural(event.messages || 0, "message")}${event.checkpoint_id ? ` (checkpoint ...${event.checkpoint_id})` : ""} (${kind}).`;
   }
 
+  // The routing box's words for the after-turn read-back, as the "Memory save" trace
+  // row says them: what memory holds, not what this turn saved (R29).
+  function memoryAfterTurn(event) {
+    if (event.status === "ok") return `memory now holds ${plural(event.messages || 0, "message")}`;
+    if (event.status === "empty" || event.status === "unchanged") return "nothing new held after this turn";
+    if (event.status === "unavailable") return `memory could not be read after the turn (${event.error_kind || "error"})`;
+    if (event.status === "none") return "this turn is not saved";
+    return `after the turn: ${event.status}`;
+  }
+
   function activityText(event) {
     switch (event.type) {
       case "state_load":
@@ -860,7 +870,7 @@
       line.appendChild(el("span", "field", "Conversation memory: "));
       const parts = [];
       if (load) parts.push(load.status === "ok" && load.messages ? `loaded ${plural(load.messages, "earlier message")}` : `load: ${load.status === "empty" ? "new conversation" : load.status}`);
-      if (save) parts.push(save.status === "ok" ? `saved ${plural(save.messages || 0, "message")}` : `save: ${save.status}`);
+      if (save) parts.push(memoryAfterTurn(save));
       parts.push(memoryKind(load || save));
       line.appendChild(document.createTextNode(parts.join("; ")));
       box.appendChild(line);

@@ -640,3 +640,59 @@ def test_every_health_component_has_a_plain_language_name() -> None:
     assert shots["health"]["healthBadge"] == "Degraded: Dependency checks"
     assert shots["missing"]["health"][0]["detail"] == " - missing: app.js"
     assert shots["missing"]["healthBadge"] == "Degraded: Chat page files"
+
+
+# ------------------------------------------------------------------ R29
+
+FIRST, SECOND = "a4afbd13e70e", "c3ba03e2672d"
+
+
+def test_the_routing_memory_line_says_what_memory_holds() -> None:
+    """R29: the after-turn read-back is what memory holds, as the "Memory save" trace
+    row says, not what this turn saved."""
+
+    def turn(load: list[Any], save: list[Any]) -> list[list[Any]]:
+        return [
+            trace("turn_start", query_chars=5),
+            load,
+            ["token", {"text": "Answer."}],
+            save,
+            turn_end(),
+            done(),
+        ]
+
+    saves = [
+        (memory("state_load", "empty"), memory("state_save", "ok", 2, checkpoint_id=FIRST)),
+        (memory("state_load", "ok", 2), memory("state_save", "ok", 4, checkpoint_id=SECOND)),
+        (memory("state_load", "ok", 4), memory("state_save", "unchanged", 4)),
+        (
+            memory("state_load", "ok", 4),
+            memory("state_save", "unavailable", error_kind="TimeoutError"),
+        ),
+    ]
+    steps: list[dict[str, Any]] = []
+    for index, (load, save) in enumerate(saves):
+        steps += [
+            {"do": "respond", "frames": turn(load, save)},
+            {"do": "send", "query": f"question {index + 1}"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": f"turn{index + 1}"},
+        ]
+    shots = run(steps)["snapshots"]
+    shot = shots["turn4"]
+    lines = [t["memory"] for t in shot["turns"]]
+    kind = "in-process memory, not durable"
+    assert lines == [
+        f"Conversation memory: load: new conversation; memory now holds 2 messages; {kind}",
+        f"Conversation memory: loaded 2 earlier messages; memory now holds 4 messages; {kind}",
+        f"Conversation memory: loaded 4 earlier messages; nothing new held after this turn; {kind}",
+        "Conversation memory: loaded 4 earlier messages; memory could not be read after the "
+        f"turn (TimeoutError); {kind}",
+    ]
+    for line in lines:
+        assert "saved" not in line
+    # The trace panel shows the selected (latest) turn; its row says the same number.
+    assert (
+        "Conversation memory after the turn holds 4 messages (checkpoint ...c3ba03e2672d) "
+        f"({kind})." in shots["turn2"]["trace"]
+    )
