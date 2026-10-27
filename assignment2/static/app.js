@@ -211,15 +211,19 @@
   // is parsed as HTML. Each alternative is bounded and none overlaps another, so
   // matching stays linear on any input (ADR 0039). URLs may hold one level of
   // balanced parentheses (Wikipedia links). A closing ** or *** never follows
-  // whitespace, as in CommonMark, so a bare **kwargs cannot close a bold (R13).
+  // whitespace, as in CommonMark, so a bare **kwargs cannot close a bold (R13). A
+  // Markdown link's URL ends only at whitespace or an unbalanced parenthesis, so it
+  // may hold quotes, apostrophes, and brackets (R14); a bare URL stops before them.
   const URL_CHARS = "[^\\s<>()\\[\\]\"']";
   const URL_BODY = `(?:${URL_CHARS}|\\(${URL_CHARS}{0,200}\\)){1,2048}`;
+  const LINK_URL_CHARS = "[^\\s()]";
+  const LINK_URL_BODY = `(?:${LINK_URL_CHARS}|\\(${LINK_URL_CHARS}{0,200}\\)){1,2048}`;
   const INLINE = new RegExp(
     [
       "\\*\\*\\*(?![\\s*])([^*\\n]{1,1000}?)(?<!\\s)\\*\\*\\*", // 1 bold italic
       "\\*\\*(?![\\s*])((?:`[^`\\n]{1,500}`|[^*`\\n]|\\*(?!\\*)){1,2000}?)(?<!\\s)\\*\\*", // 2 bold
       "`([^`\\n]{1,1000})`", // 3 code
-      `\\[([^\\[\\]\\n]{1,500})\\]\\((https?:\\/\\/${URL_BODY})\\)`, // 4, 5 link text, URL
+      `\\[([^\\[\\]\\n]{1,500})\\]\\((https?:\\/\\/${LINK_URL_BODY})\\)`, // 4, 5 link text, URL
       "\\[((?:S|W)\\d{1,4})\\]", // 6 citation marker
       "(?<![*\\w])\\*(?![\\s*])([^*\\n]{1,1000}?)(?<!\\s)\\*(?![*\\w])", // 7 italic with *
       "(?<![_\\w])_(?![\\s_])([^_\\n]{1,1000}?)(?<!\\s)_(?![_\\w])", // 8 italic with _
@@ -227,6 +231,7 @@
     ].join("|"),
     "g",
   );
+  const URL_CHAR = new RegExp(URL_CHARS);
   const URL_TRAILING_CHARS = ".,;:!?";
 
   function trailingPunctuation(url) {
@@ -271,10 +276,13 @@
         renderInline(em, match[7] !== undefined ? match[7] : match[8], turn, noLinks);
         parent.appendChild(em);
       } else {
-        // A bare URL keeps sentence punctuation outside the link (finding 21).
+        // A bare URL keeps sentence punctuation outside the link (finding 21). A URL
+        // that the length bound cut short stays text, so no link points at a
+        // shortened address (R14).
         const cut = trailingPunctuation(match[9]);
         const url = match[9].slice(0, match[9].length - cut);
-        parent.appendChild(noLinks ? document.createTextNode(url) : link(url, url, "inline-link"));
+        const truncated = URL_CHAR.test(text.charAt(match.index + match[0].length));
+        parent.appendChild(noLinks || truncated ? document.createTextNode(url) : link(url, url, "inline-link"));
         consumed -= cut;
       }
       last = match.index + consumed;

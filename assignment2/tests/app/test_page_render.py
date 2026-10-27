@@ -316,3 +316,66 @@ def test_a_bold_closer_never_follows_whitespace() -> None:
     assert "<strong>Keyword-only arguments</strong>" in out["still_bold"]["html"]
     assert "<strong>PEP 3102</strong>" in out["still_bold"]["html"]
     assert "<strong>a * b is bold</strong>" in out["d9"]["html"]
+
+
+def test_markdown_link_urls_may_hold_quotes_apostrophes_and_brackets() -> None:
+    """R14: a Markdown link's URL ends only at whitespace or an unbalanced parenthesis,
+    as before 1e604de; a bare URL still stops before quotes and brackets, and no link
+    ever points at an address the length bound cut short."""
+    moore = "https://en.wikipedia.org/wiki/Moore's_law"
+    long_url = "https://example.com/" + "a" * 3000
+    out = run(
+        {
+            "apostrophe": f"[Moore's law]({moore}) is not a PEP.",
+            "quote": '[x](https://example.com/a"b) here',
+            "angle": "[x](https://example.com/<b>) here",
+            "brackets": "[search](https://example.com/?tags[]=python&tags[]=pep) [W1]",
+            "wiki": "[Python](https://en.wikipedia.org/wiki/Python_(programming_language)).",
+            "marker_after": "[PEP 8](https://peps.python.org/pep-0008/)[S1]",
+            "bare_quote": 'Open "https://example.com/a" now.',
+            "bare_marker": "See https://peps.python.org/pep-0008/[S1].",
+            "too_long": f"[long]({long_url})",
+            "too_long_bare": f"See {long_url} now.",
+            "unsafe": "[x](javascript:alert('1'))",
+        }
+    )
+    assert f'href="{moore}"' in out["apostrophe"]["html"]
+    assert out["apostrophe"]["text"] == "Moore's law is not a PEP."
+    assert 'href="https://example.com/a%22b"' in out["quote"]["html"]
+    assert out["quote"]["text"] == "x here"
+    assert 'href="https://example.com/%3Cb%3E"' in out["angle"]["html"]
+    assert 'href="https://example.com/?tags[]=python&tags[]=pep"' in out["brackets"]["html"]
+    assert out["brackets"]["text"] == "search W1"
+    assert (
+        'href="https://en.wikipedia.org/wiki/Python_(programming_language)"'
+        in (out["wiki"]["html"])
+    )
+    assert out["marker_after"]["html"].count("<a ") == 1
+    assert '<button class="marker marker-s">S1</button>' in out["marker_after"]["html"]
+    assert 'href="https://example.com/a"' in out["bare_quote"]["html"]
+    assert 'href="https://peps.python.org/pep-0008/"' in out["bare_marker"]["html"]
+    assert '<button class="marker marker-s">S1</button>' in out["bare_marker"]["html"]
+    for name in ("too_long", "too_long_bare"):
+        assert "<a " not in out[name]["html"], name
+        assert long_url in out[name]["text"], name
+    assert "href" not in out["unsafe"]["html"]
+
+
+def test_link_urls_and_closers_stay_linear_on_hostile_lines() -> None:
+    """R13 and R14 widen two patterns (a closer lookbehind; brackets, quotes, and
+    angle brackets in link URLs); hostile lines aimed at them must stay fast."""
+    import time
+
+    lines = {
+        "closing_brackets": "[a](https://" + "]" * 40_000,
+        "opening_brackets": "[a](https://x[" * 3_000,
+        "nested_links": "[a](https://x[b](https://c)" * 1_500,
+        "quotes": "[a](https://" + "'" * 40_000,
+        "angles": "[a](https://" + "<" * 40_000,
+        "bound": ("[a](https://" + "[" * 2_049 + " ") * 20,
+        "spaced_closers": "**a **" * 7_000,
+        "spaced_bold_italic": "***a ***" * 5_000,
+    }
+    started = time.monotonic()
+    run({f"{name}{n}": text for name, text in lines.items() for n in range(5)})
+    assert time.monotonic() - started < 3.0
