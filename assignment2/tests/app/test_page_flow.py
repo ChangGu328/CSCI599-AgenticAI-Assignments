@@ -591,6 +591,42 @@ def test_the_routing_box_after_a_graph_crash_counts_what_the_trace_shows() -> No
     assert late["meta"].startswith("0.6 s | 1 hop | 3 routed LLM calls |")
 
 
+def test_routing_counts_never_fall_below_the_servers_summary() -> None:
+    """R26: the counts are the larger of the server's summary and the trace. When the
+    server could not encode a trace frame it sends a `frame_failed` error instead
+    (src/api/chat.py), so a completed turn's trace can be one `llm_route` short."""
+    lost = [
+        "error",
+        {"code": "frame_failed", "message": "A trace frame could not be sent (ValueError)."},
+    ]
+    frames = [
+        trace("turn_start", query_chars=5),
+        trace("node_start", node="supervisor"),
+        route("supervisor"),
+        trace("agent_route", hop=1, next_agent="research", routing_reason="corpus", source="llm"),
+        trace("node_start", node="research", agent="research", subtask="find it"),
+        route("research_synthesis", "openai"),
+        trace("node_start", node="supervisor"),
+        route("supervisor"),
+        trace("agent_route", hop=1, next_agent="finish", routing_reason="done", source="llm"),
+        trace("node_start", node="finalize"),
+        lost,  # the finalize step's llm_route frame
+        ["token", {"text": "An answer."}],
+        turn_end(hops=1, agents=["research"], llm_calls_routed=4, citations=0),
+        done(hops=1, llm_calls_routed=4, citations=0, turn_ms=600.0),
+    ]
+    steps = [
+        {"do": "respond", "frames": frames},
+        {"do": "send", "query": "a turn with a lost frame"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "lost"},
+    ]
+    box = run(steps)["snapshots"]["lost"]["turns"][0]
+    assert box["meta"].startswith("0.6 s | 1 hop | 4 routed LLM calls |")
+    assert box["errors"] == ["Error: A trace frame could not be sent (ValueError)."]
+    assert box["agents"] == "Agents invoked: Research Agent"
+
+
 # ------------------------------------------------------------------ R28
 
 

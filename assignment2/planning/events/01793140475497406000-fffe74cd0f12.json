@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0048-snapshot-v3-20261027.md",
+      "sha256": "31f77ffa72c0fdb37976849d19924249f2040616bed031de0717be089371319a"
+    }
+  ],
+  "git_commit": "c2b0c0fe1a548eb375bafcc799b6139173058c3a",
+  "id": "01793140475497406000-fffe74cd0f12",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0048 revised (snapshot v3): decision 6 takes the larger of the trace and server counts for hops and routed LLM calls, after the a2-m6 hand-off's R26 control case exposed the frame_failed edge.",
+  "timestamp_utc": "2026-10-27T22:34:35.497428+00:00"
+}

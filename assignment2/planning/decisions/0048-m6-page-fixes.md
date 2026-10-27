@@ -71,7 +71,12 @@ check.
    events. On a normal turn these equal the server's `hops` and `llm_calls_routed`,
    because every `llm_route` event has a matching state entry and SSE frames are
    never dropped (an unbounded queue). After a failure inside the supervisor step,
-   they agree with the hops and calls the box lists. An agent (or the finish step)
+   they agree with the hops and calls the box lists. The meta line shows the larger of
+   each trace count and the server's summary count, so it never reports fewer than
+   the server either: a trace frame the server could not encode is replaced by a
+   `frame_failed` error frame, which leaves a completed turn's trace one event short
+   (revision after the a2-m6 hand-off comparison, whose control case exposed it; the
+   first version used the trace counts alone). An agent (or the finish step)
    that the supervisor routed to but that never started (no `node_start` for it
    followed) is shown as "routed to ... (did not start)" once the turn has ended. No
    server change is needed, so none is proposed. The trace row for `turn_end` keeps

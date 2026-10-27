@@ -878,11 +878,15 @@
     }
     if (turn.summary) {
       const s = turn.summary;
+      // Never below the server's own count either: a trace frame that could not be
+      // sent (a frame_failed error) leaves the trace one short (R26).
+      const hops = Math.max(Number(s.hops) || 0, facts.hops);
+      const routedCalls = Math.max(Number(s.llm_calls_routed) || 0, facts.routedCalls);
       box.appendChild(
         el(
           "p",
           "routing-meta",
-          `${seconds(s.turn_ms)} | ${plural(facts.hops, "hop")} | ${plural(facts.routedCalls, "routed LLM call")} | ${plural(s.citations || 0, "citation")} | answer: ${s.answer_status || "n/a"}${s.agent_errors ? ` | ${plural(s.agent_errors, "captured error")}` : ""}`,
+          `${seconds(s.turn_ms)} | ${plural(hops, "hop")} | ${plural(routedCalls, "routed LLM call")} | ${plural(s.citations || 0, "citation")} | answer: ${s.answer_status || "n/a"}${s.agent_errors ? ` | ${plural(s.agent_errors, "captured error")}` : ""}`,
         ),
       );
     }

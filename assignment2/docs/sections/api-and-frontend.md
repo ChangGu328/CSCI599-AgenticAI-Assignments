@@ -153,8 +153,9 @@ and JavaScript, with no framework, no build step, and no external asset.
   hop with its routing reason, and a table of every LLM call with its call site,
   provider, exact model, rule, dimension, and the router's reason, plus the
   providers that answered, the turn time, and the time to first words. The hop and
-  routed-call counts are counted from the turn's trace events, so they agree with
-  the hops and calls listed even after a graph failure; an agent the supervisor
+  routed-call counts are the larger of the turn's trace events and the server's
+  summary, so they agree with the hops and calls listed even after a graph failure
+  and never fall below the server's own count; an agent the supervisor
   routed to that never started is shown as "routed to ... (did not start)". The
   memory line says how many messages memory holds after the turn, as the "Memory
   save" trace row does.
