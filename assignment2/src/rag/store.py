@@ -16,6 +16,8 @@ runtime user, because the copy costs disk (memory on Cloud Run) and start time.
 
 from __future__ import annotations
 
+import atexit
+import errno
 import os
 import shutil
 import tempfile
@@ -31,6 +33,8 @@ from src.rag.parameters import COLLECTION_NAME, DISTANCE_SPACE
 INDEX_MARKER = "chroma.sqlite3"
 # Index directory -> the writable copy opened instead, for read-only indexes.
 _READ_ONLY_COPIES: dict[Path, Path] = {}
+# Index directory -> why its copy failed, so a failed copy is not retried.
+_COPY_FAILURES: dict[Path, str] = {}
 _COPY_LOCK = threading.Lock()
 
 
@@ -70,16 +74,29 @@ def read_only_copy(path: Path) -> Path | None:
     return _READ_ONLY_COPIES.get(path.resolve())
 
 
+def _remove_copy(holder: Path) -> None:
+    shutil.rmtree(holder, ignore_errors=True)
+
+
 def _writable_copy(path: Path) -> Path:
+    """Copy a read-only index once per process into a private temporary directory.
+
+    A failed copy is removed at once and its failure is remembered, so later opens
+    report it without copying again; a successful copy is removed at process exit
+    (and by `remove_read_only_copies`, which the app calls at shutdown). On Cloud Run
+    /tmp is memory, so the copy costs about the index size in memory (ADR 0039)."""
     key = path.resolve()
     with _COPY_LOCK:
         existing = _READ_ONLY_COPIES.get(key)
         if existing is not None:
             return existing
+        failed = _COPY_FAILURES.get(key)
+        if failed is not None:
+            raise IndexUnavailable(failed)
+        holder = Path(tempfile.mkdtemp(prefix="a2-index-"))
+        target = holder / path.name
         try:
-            holder = Path(tempfile.mkdtemp(prefix="a2-index-"))
-            target = holder / path.name
-            shutil.copytree(path, target)
+            shutil.copytree(path, target, copy_function=shutil.copy)
             os.chmod(target, 0o700)
             for root, dirs, files in os.walk(target):
                 for name in dirs:
@@ -87,12 +104,24 @@ def _writable_copy(path: Path) -> Path:
                 for name in files:
                     os.chmod(os.path.join(root, name), 0o600)
         except OSError as error:
-            raise IndexUnavailable(
+            _remove_copy(holder)
+            cause = errno.errorcode.get(error.errno or 0, type(error).__name__)
+            _COPY_FAILURES[key] = (
                 "The index directory is read-only and could not be copied to a temporary "
-                f"directory: {type(error).__name__}"
-            ) from None
+                f"directory: {cause}"
+            )
+            raise IndexUnavailable(_COPY_FAILURES[key]) from None
         _READ_ONLY_COPIES[key] = target
+        atexit.register(_remove_copy, holder)
         return target
+
+
+def remove_read_only_copies() -> None:
+    """Delete every temporary index copy of this process (best effort)."""
+    with _COPY_LOCK:
+        for target in _READ_ONLY_COPIES.values():
+            _remove_copy(target.parent)
+        _READ_ONLY_COPIES.clear()
 
 
 def open_collection(path: Path, name: str = COLLECTION_NAME) -> Any:

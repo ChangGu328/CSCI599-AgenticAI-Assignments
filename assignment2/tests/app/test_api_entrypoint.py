@@ -20,7 +20,6 @@ from typing import Any
 import httpx
 from test_api_doubles import (
     free_port,
-    no_network,  # noqa: F401 - autouse guard
 )
 from test_graph_doubles import SENTINEL
 

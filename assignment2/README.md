@@ -47,9 +47,20 @@ create it.
 ## Run the app locally
 
 The chat page and API need the generated corpus index (`chroma_index/` and
-`data/generated/`, built in M2) and provider keys in `assignment2/.env` for full
+`data/generated/`, not in Git) and provider keys in `assignment2/.env` for full
 answers. Without them the app still starts, `/health` names what is missing, and
-answers degrade with a notice. From this directory:
+answers degrade with a notice. To build the index from the pinned PEP corpus (the
+full sequence and its checks are in
+[docs/sections/rag-pipeline.md](docs/sections/rag-pipeline.md), Section
+"Commands"):
+
+```sh
+uv run --frozen python -m src.rag.ingest estimate   # token and cost estimate (free)
+uv run --frozen python -m src.rag.ingest build      # embeddings: paid (OpenAI, about USD 0.07), refuses above USD 1
+uv run --frozen python -m src.rag.verify_index      # check the index (free)
+```
+
+Then, from this directory:
 
 ```sh
 uv sync --locked --dev

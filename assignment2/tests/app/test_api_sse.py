@@ -21,7 +21,6 @@ from test_api_doubles import (
     api_world,
     corpus_scenario,
     live_server,
-    no_network,  # noqa: F401 - autouse guard
     post_chat,
     slow_executor,
 )

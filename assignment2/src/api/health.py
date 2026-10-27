@@ -45,26 +45,28 @@ def _apply_warmup(components: dict[str, Any], warmup: dict[str, Any]) -> None:
 
 
 def _configuration(loaded: LoadedSettings) -> dict[str, Any]:
+    """Every configuration problem is reported together (ADR 0039)."""
+    part: dict[str, Any] = {"status": "ok"}
+    notes: list[str] = []
     if loaded.defaults_only:
-        return {
-            "status": "degraded",
-            "detail": "The settings could not be read; every setting uses its default "
-            "and no credential is configured.",
-            "rejected": loaded.rejected,
-        }
-    if loaded.rejected:
-        return {
-            "status": "degraded",
-            "detail": "Some configured values were invalid and replaced by defaults.",
-            "rejected": loaded.rejected,
-        }
+        notes.append(
+            "The settings could not be read; every setting uses its default and no "
+            "credential is configured."
+        )
+    elif loaded.rejected:
+        notes.append("Some configured values were invalid and replaced by defaults.")
     if loaded.env_file_unreadable:
-        return {
-            "status": "degraded",
-            "detail": "The .env file could not be read; only environment variables apply.",
-            "credentials": loaded.settings.credential_status(),
-        }
-    return {"status": "ok", "credentials": loaded.settings.credential_status()}
+        notes.append("The .env file could not be read; only environment variables apply.")
+    if loaded.rejected:
+        part["rejected"] = loaded.rejected
+    if loaded.env_file_unreadable:
+        part["env_file_unreadable"] = True
+    if notes:
+        part["status"] = "degraded"
+        part["detail"] = " ".join(notes)
+    if not loaded.defaults_only:
+        part["credentials"] = loaded.settings.credential_status()
+    return part
 
 
 def health_payload(

@@ -1,0 +1,60 @@
+"""Shared pytest setup for the application tests: no test may reach the network.
+
+An autouse guard refuses DNS lookups of any host that is not a loopback address or
+`localhost`, and refuses socket connections to any non-loopback IP address, so an
+ordinary test can never contact a provider, Tavily, or any other host (AGENTS.md;
+coordinator audits of M5, findings 27 and D34; ADR 0039). In-process transports
+(httpx ASGI, the fake MCP server) and servers on 127.0.0.1 are unaffected. A test
+may still replace `socket.socket.connect` itself (monkeypatch restores both).
+"""
+
+from __future__ import annotations
+
+import ipaddress
+import socket
+from typing import Any
+
+import pytest
+
+LOOPBACK_NAMES = ("localhost",)
+
+
+def is_loopback(host: Any) -> bool:
+    name = host.decode() if isinstance(host, bytes) else str(host)
+    if name in LOOPBACK_NAMES:
+        return True
+    try:
+        return ipaddress.ip_address(name.split("%", 1)[0]).is_loopback
+    except ValueError:
+        return False
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
+    real_lookup = socket.getaddrinfo
+    real_connect = socket.socket.connect
+    real_connect_ex = socket.socket.connect_ex
+
+    def lookup(host: Any, *args: Any, **kwargs: Any) -> Any:
+        if host is not None and not is_loopback(host):
+            raise OSError(f"network access is blocked in tests (lookup of {host})")
+        return real_lookup(host, *args, **kwargs)
+
+    def allowed(sock: socket.socket, address: Any) -> bool:
+        if sock.family not in (socket.AF_INET, socket.AF_INET6):
+            return True  # Unix sockets and socket pairs stay local
+        return isinstance(address, tuple) and is_loopback(address[0])
+
+    def connect(sock: socket.socket, address: Any) -> Any:
+        if not allowed(sock, address):
+            raise OSError(f"network access is blocked in tests (connect to {address!r})")
+        return real_connect(sock, address)
+
+    def connect_ex(sock: socket.socket, address: Any) -> Any:
+        if not allowed(sock, address):
+            raise OSError(f"network access is blocked in tests (connect to {address!r})")
+        return real_connect_ex(sock, address)
+
+    monkeypatch.setattr(socket, "getaddrinfo", lookup)
+    monkeypatch.setattr(socket.socket, "connect", connect)
+    monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)

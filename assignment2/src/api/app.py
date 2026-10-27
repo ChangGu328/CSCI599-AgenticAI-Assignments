@@ -64,6 +64,7 @@ from src.config import ASSIGNMENT_ROOT
 from src.data.sql_tool import connect_readonly
 from src.rag.parameters import INDEX_MANIFEST_PATH
 from src.rag.shared_collection import SharedCollection
+from src.rag.store import remove_read_only_copies
 from src.telemetry.redaction import Redactor, quiet_http_loggers, secrets_from
 
 logger = logging.getLogger("a2.api")
@@ -106,9 +107,14 @@ class _RedactServerLogs(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         if isinstance(record.args, tuple) and record.args:
             # Keep the arguments as a tuple: uvicorn's AccessFormatter reads them
-            # positionally (coordinator audit, finding 14).
+            # positionally (coordinator audit, finding 14). Numbers stay numbers (it
+            # formats the status with %d); every other argument becomes redacted text,
+            # so a dict, bytes, or exception argument is scrubbed too (ADR 0039).
             record.args = tuple(
-                self.redactor.text(arg) if isinstance(arg, str) else arg for arg in record.args
+                arg
+                if isinstance(arg, int | float) and not isinstance(arg, bool)
+                else self.redactor.text(str(arg))
+                for arg in record.args
             )
             if isinstance(record.msg, str):
                 record.msg = self.redactor.text(record.msg)
@@ -174,7 +180,8 @@ class _StaticFiles(StaticFiles):
     """
 
     async def get_response(self, path: str, scope: Scope) -> Response:
-        if path.strip("/") == "index.html":
+        # Case-insensitive, for case-insensitive file systems (ADR 0039).
+        if path.strip("/").lower() == "index.html":
             return RedirectResponse(url="../", status_code=307)
         return await super().get_response(path, scope)
 
@@ -186,22 +193,30 @@ class _StaticFiles(StaticFiles):
 
 
 class SessionGate:
-    """One streaming turn per session at a time; a stale entry expires."""
+    """One streaming turn per session at a time; a stale entry expires.
+
+    `enter` returns a token for the request that holds the session, and `leave`
+    releases the entry only while it still holds that token, so a late release by
+    an earlier request can never free a newer request's entry (ADR 0039).
+    """
 
     def __init__(self, stale_after_seconds: float) -> None:
         self.stale_after = stale_after_seconds
-        self._active: dict[str, float] = {}
+        self._active: dict[str, tuple[float, str]] = {}
 
-    def enter(self, session_id: str) -> bool:
+    def enter(self, session_id: str) -> str | None:
         now = time.monotonic()
-        started = self._active.get(session_id)
-        if started is not None and now - started < self.stale_after:
-            return False
-        self._active[session_id] = now
-        return True
+        held = self._active.get(session_id)
+        if held is not None and now - held[0] < self.stale_after:
+            return None
+        token = uuid4().hex
+        self._active[session_id] = (now, token)
+        return token
 
-    def leave(self, session_id: str) -> None:
-        self._active.pop(session_id, None)
+    def leave(self, session_id: str, token: str) -> None:
+        held = self._active.get(session_id)
+        if held is not None and held[1] == token:
+            del self._active[session_id]
 
     def __contains__(self, session_id: str) -> bool:
         return session_id in self._active
@@ -242,17 +257,30 @@ def _validation_message(item: dict[str, Any], json_body: bool = True) -> str:
 
 
 def _index_count_check(index: SharedCollection | None, manifest: Path) -> str:
-    """Compare the opened collection's chunk count with the build manifest."""
+    """Compare the opened collection's chunk count with the build manifest, then run
+    one nearest-neighbour query with a stored vector: a truncated or corrupt HNSW
+    file passes the count check but fails the query (ADR 0039)."""
     if index is None:
         return "not checked (no index handle)"
-    count = int(index.get().count())
+    collection = index.get()
+    count = int(collection.count())
+    if not count:
+        return "failed (empty)"
     try:
-        expected = int(json.loads(manifest.read_text(encoding="utf-8"))["chunk_count"])
+        expected: int | None = int(json.loads(manifest.read_text(encoding="utf-8"))["chunk_count"])
     except (OSError, ValueError, KeyError, TypeError):
-        return f"ok ({count} chunks; no build manifest to compare)" if count else "failed (empty)"
-    if count != expected:
+        expected = None
+    if expected is not None and count != expected:
         return f"failed ({count} chunks, manifest says {expected})"
-    return f"ok ({count} chunks)"
+    sample = collection.get(limit=1, include=["embeddings"])
+    vectors = sample.get("embeddings")
+    if vectors is None or not len(vectors):
+        return "failed (no stored vector to probe)"
+    found = collection.query(query_embeddings=[list(vectors[0])], n_results=min(5, count))
+    if not (found.get("ids") or [[]])[0]:
+        return "failed (probe query returned nothing)"
+    compared = "" if expected is not None else "; no build manifest to compare"
+    return f"ok ({count} chunks; probe query ok{compared})"
 
 
 def _metadata_check(db_path: Path) -> str:
@@ -334,6 +362,7 @@ def create_app(
             for task in list(tasks):
                 with contextlib.suppress(BaseException):
                     await task
+            remove_read_only_copies()
         except Exception as error:  # noqa: BLE001 - shutdown must not raise either
             logger.warning("shutdown step failed: %s", type(error).__name__)
 
@@ -421,7 +450,8 @@ def create_app(
     async def chat(body: ChatRequest) -> Response:
         session_id = body.session_id or new_session_id()
         turn_id = uuid4().hex[:12]
-        if not gate.enter(session_id):
+        token = gate.enter(session_id)
+        if token is None:
             return JSONResponse(
                 {
                     "error": "session_busy",
@@ -445,14 +475,14 @@ def create_app(
                 session_id=session_id,
                 keepalive_seconds=keepalive_seconds,
                 limit_seconds=limit_seconds,
-                on_close=lambda: gate.leave(session_id),
+                on_close=lambda: gate.leave(session_id, token),
             )
             headers = {**STREAM_HEADERS, "X-Session-Id": session_id, "X-Turn-Id": turn_id}
             return EventStreamResponse(
-                stream, headers=headers, on_finish=lambda: gate.leave(session_id)
+                stream, headers=headers, on_finish=lambda: gate.leave(session_id, token)
             )
         except BaseException:
-            gate.leave(session_id)
+            gate.leave(session_id, token)
             raise
 
     @app.get("/api/chunks/{chunk_id}")

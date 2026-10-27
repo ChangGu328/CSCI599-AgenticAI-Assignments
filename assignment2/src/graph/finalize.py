@@ -175,7 +175,9 @@ def token_pieces(text: str, limit: int = TOKEN_PIECE_CHARS) -> list[str]:
 
 
 def _stream_text(tracer: Tracer, text: str, provider: str | None) -> None:
-    for piece in token_pieces(text):
+    # Scrub the whole text first, so a secret can never be split across two pieces
+    # and slip past the per-piece redaction (ADR 0039).
+    for piece in token_pieces(tracer.redactor.scrub(text)):
         tracer.stream("token", text=piece, provider=provider)
 
 

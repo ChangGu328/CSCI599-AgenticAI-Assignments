@@ -3,7 +3,8 @@
 This section documents the FastAPI app in `main.py` and `src/api/`, and the static
 chat page in `static/`. It is the source for the API and frontend parts of the
 README and `docs/architecture.md` (M10). ADR 0034 records the design decisions, and
-ADR 0036 the fixes from the coordinator's audit of `92fb7f5`.
+ADR 0036 the fixes from the coordinator's audit of `92fb7f5`, and ADR 0039 those from
+the delta review of `1e604de`.
 
 ## 1. Run it
 
@@ -56,7 +57,7 @@ no-cache, no-store, no-transform`, `X-Accel-Buffering: no`, `X-Session-Id`, and
 | `trace` | Each orchestration step, as it happens | The M4 trace event: `type`, `seq`, `turn_id`, `at`, `elapsed_ms`, and its fields (`docs/sections/orchestration.md` Section 7) |
 | `token` | Each piece of the final answer, as the model streams it | `text`, `provider`; or `reset: true` with `reason` when a provider fallback discards the text streamed so far |
 | `citation` | After the answer, one per cited source | `marker` (`S#` or `W#`), `source_kind`, `title`, `url`, `agent`, `tool`; for chunks also `chunk_id`, `pep_number`, `section_path` |
-| `error` | A failure the turn could not absorb | `code` (`turn_failed`, `stream_failed`, `turn_timeout`, `frame_failed`, `service_unavailable`, `providers_unavailable`), `message` (fixed text plus an exception class, never exception details) |
+| `error` | A failure the turn could not absorb | `code` (`turn_failed`, `stream_failed`, `turn_timeout`, `frame_failed`, `service_unavailable`, `providers_unavailable`, `no_agent_result`), `message` (fixed text plus an exception class, never exception details) |
 | `done` | Always, and always last | `status` (`completed` or `error`), `session_id`, `answer_status`, `answer_chars`, `elapsed_ms`, `summary` (hops, agents, providers, companies, citations) |
 <!-- sse-frames:end -->
 
@@ -70,16 +71,20 @@ Guarantees:
   (`turn_start`) leaves within milliseconds, and the answer streams token by token.
 - While nothing else is sent, a `: keep-alive` comment goes out every 10 seconds.
   SSE parsers ignore comments.
-- When the client disconnects (Stop, Reset, a closed tab), the turn is cancelled
-  once, including the model call in flight, and the session is released only after
-  the turn has stopped (at most 5 seconds later), so a new request for the same
-  session never overlaps the old one.
-- If no language model answered any call of the turn, an `error` frame
-  (`providers_unavailable`) precedes `done`, whose status is then `error`; the
-  streamed fallback notice is still shown.
+- When the client disconnects (Stop, Reset, a closed tab), the turn is cancelled,
+  including the model call in flight, and given up to 5 seconds to stop (usually
+  milliseconds). The session is released when it has stopped, or after those 5
+  seconds even if a call has not stopped; a new request for the same session sent
+  meanwhile gets 409, and the page retries it briefly after its own Stop. Each
+  request releases only its own hold on the session.
+- If the final-answer model failed and no agent produced a result, an `error` frame
+  precedes `done`, whose status is then `error`: `providers_unavailable` when no
+  model answered any call of the turn, `no_agent_result` when some call (such as
+  the supervisor's) did. The streamed fallback notice is still shown.
 - Every payload passes through the redactor: no configured credential, and no
   credential query parameter of any URL, reaches a frame. Text over 4,000 characters
-  is streamed as several `token` frames, never cut. Non-finite numbers are sent as
+  is scrubbed whole, then streamed as several `token` frames, never cut, so a
+  credential can never be split across two frames. Non-finite numbers are sent as
   `null`.
 
 ## 4. `GET /health`
@@ -117,10 +122,15 @@ credential value, and answers 200 even if a value cannot be serialized.
 - Conversation memory in this milestone is LangGraph's in-process `InMemorySaver`,
   bounded to 500 conversations (least recently used dropped first): a conversation
   lasts while the process runs. It is not durable; `/health` and the trace's
-  `state_load` and `state_save` events say `durable: false`. The Firestore saver and
-  its degrade path are M6.
-- `python main.py` reads `PORT` and `HOST`; with `PORT` set it binds `0.0.0.0`, and an
-  empty or invalid `PORT` falls back to 8080 with a warning.
+  `state_load` and `state_save` events say `durable: false`. Both events are
+  read-backs of what the checkpointer holds (bounded to 2 seconds each), not write
+  reports; `state_save` says `unchanged` when the checkpoint did not change. If the
+  store cannot be read, the event says so and the turn fails (LangGraph reads the
+  checkpoint too). The Firestore saver and its degrade path are M6.
+- `python main.py` reads `PORT` and `HOST`. It binds `HOST` if set, otherwise
+  `0.0.0.0` on Cloud Run (`K_SERVICE` set) and `127.0.0.1` elsewhere, and prints a
+  notice when it binds `0.0.0.0`. An empty `PORT` counts as unset (8080); an invalid
+  one falls back to 8080 with a warning.
 
 ## 6. The chat page
 
@@ -130,8 +140,10 @@ and JavaScript, with no framework, no build step, and no external asset.
 - **Streaming.** The page POSTs `{query, session_id}` to `api/chat` and reads the
   body with `fetch()` and a `ReadableStream` reader (not `EventSource`, which cannot
   POST); LF, CRLF, and CR line ends are accepted, also when split across chunks. The
-  answer renders as tokens arrive, as text with Markdown emphasis, links, code,
-  headings, and nested bullet and numbered lists; a `token` reset clears it.
+  answer renders as tokens arrive, as text with Markdown emphasis, links (also with
+  balanced parentheses), code, code blocks (also inside list items), headings, and
+  nested bullet and numbered lists; every pattern is bounded and runs in linear
+  time; a `token` reset clears it.
 - **Routing per turn.** Under each answer: the agents the supervisor invoked, each
   hop with its routing reason, and a table of every LLM call with its call site,
   provider, exact model, rule, dimension, and the router's reason, plus the
@@ -140,15 +152,16 @@ and JavaScript, with no framework, no build step, and no external asset.
   plain-language sentence, a colored badge per type (`agent_route`, `llm_route`,
   `rag_retrieval`, and `mcp_tool_call` most distinct), the time since the turn
   started, and the raw JSON in an expandable detail. Conversation memory appears as
-  "Memory load" and "Memory save" rows. A filter shows routing, tools, problems, or
-  memory only.
+  "Memory load" and "Memory save" rows that state what memory holds before and after
+  the turn. A filter shows routing, tools, problems, or memory only.
 - **Citations.** Each cited source with its marker; for a corpus chunk, its chunk
   ID, the PEP with a link to its page, the section, and "Show chunk text", which
   loads the exact chunk from `/api/chunks/`. Web sources link to their page.
   Markers in the answer are buttons that jump to their citation.
 - **Usability.** Empty or oversized input gets a message before anything is sent
-  (a counter shows the 8,000-character limit); Send is disabled while an answer
-  streams; Stop ends the current answer; Reset aborts any answer, starts a new
+  (a counter shows the 8,000-character limit, counted in characters as the server
+  counts them); Send is disabled while an answer streams; Stop ends the current
+  answer; Reset aborts any answer, starts a new
   session, and clears the page; server, stream, and network errors are shown in
   the turn; a notice explains a slow first byte (a cold start) after 4 seconds;
   the status line names the current step and its elapsed time; a health badge

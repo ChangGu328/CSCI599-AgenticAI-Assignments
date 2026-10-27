@@ -23,7 +23,6 @@ from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage
 from test_api_doubles import (
     api_world,
-    no_network,  # noqa: F401 - autouse guard
 )
 from test_graph_doubles import FAKE_MCP_URL, SENTINEL, Scenario, route, tool_call
 

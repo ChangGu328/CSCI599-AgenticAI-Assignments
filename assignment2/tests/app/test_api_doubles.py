@@ -11,9 +11,7 @@ MCP, or deployment evidence.
 - `SlowStreamModel`: a scripted chat model that streams one word per `word_delay`,
   optionally after `first_delay` seconds of silence, and logs whether it finished
   or was cancelled (`MODEL_LOG`).
-- `no_network`: an autouse fixture that refuses DNS lookups of any host but the
-  loopback, so an M5 test can never reach the network (coordinator audit of
-  92fb7f5, finding 27). Test modules import it to enable it.
+- The network guard lives in `tests/app/conftest.py` and applies to every test.
 
 The tests at the bottom check the helpers themselves.
 """
@@ -136,22 +134,6 @@ async def live_server(app: Any) -> AsyncIterator[str]:
             await asyncio.wait_for(task, timeout=10)
 
 
-LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
-
-
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    real = socket.getaddrinfo
-
-    def loopback_only(host: Any, *args: Any, **kwargs: Any) -> Any:
-        name = host.decode() if isinstance(host, bytes) else str(host)
-        if host is not None and name not in LOOPBACK_HOSTS and not name.startswith("127."):
-            raise OSError(f"network access is blocked in M5 tests (lookup of {name})")
-        return real(host, *args, **kwargs)
-
-    monkeypatch.setattr(socket, "getaddrinfo", loopback_only)
-
-
 # (event, role, seconds since the model call started), appended by SlowStreamModel.
 MODEL_LOG: list[tuple[str, str, float]] = []
 
@@ -161,6 +143,10 @@ class SlowStreamModel(ScenarioChatModel):
 
     word_delay: float = 0.05
     first_delay: dict[str, float] = {}
+    # Seconds of cleanup after a cancellation, and a callable run after it (both for
+    # checking that the session stays held until a cancelled call has stopped).
+    cancel_cleanup: float = 0.0
+    cancel_hook: Any = None
 
     async def _astream(
         self,
@@ -182,6 +168,10 @@ class SlowStreamModel(ScenarioChatModel):
                 await asyncio.sleep(self.word_delay)
         except (asyncio.CancelledError, GeneratorExit):
             MODEL_LOG.append(("cancelled", role, time.monotonic() - started))
+            if self.cancel_cleanup:
+                await asyncio.sleep(self.cancel_cleanup)
+            if self.cancel_hook is not None:
+                self.cancel_hook()
             raise
         MODEL_LOG.append(("finished", role, time.monotonic() - started))
         yield ChatGenerationChunk(message=AIMessageChunk(content="", usage_metadata=USAGE))  # type: ignore[arg-type]
@@ -192,10 +182,15 @@ def slow_executor(
     settings: Any,
     word_delay: float,
     first_delay: dict[str, float] | None = None,
+    **model_fields: Any,
 ) -> LLMExecutor:
     models = {
         p: SlowStreamModel(
-            provider=p, scenario=scenario, word_delay=word_delay, first_delay=first_delay or {}
+            provider=p,
+            scenario=scenario,
+            word_delay=word_delay,
+            first_delay=first_delay or {},
+            **model_fields,
         )
         for p in ("openai", "anthropic", "google")
     }
@@ -220,9 +215,14 @@ async def test_post_chat_runs_the_production_app_over_the_doubles(tmp_path: Path
     assert "research" in api.scenario.roles()
 
 
-def test_the_network_guard_blocks_non_loopback_lookups() -> None:
+def test_the_network_guard_blocks_non_loopback_lookups_and_connects() -> None:
     with pytest.raises(OSError, match="blocked"):
         socket.getaddrinfo("fake-tavily.test", 80)
+    with pytest.raises(OSError, match="blocked"):
+        socket.getaddrinfo("127.0.0.1.example", 80)
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        with pytest.raises(OSError, match="blocked"):
+            sock.connect(("192.0.2.1", 80))
     assert socket.getaddrinfo("127.0.0.1", 80)
 
 

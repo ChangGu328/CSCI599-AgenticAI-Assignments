@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlencode, urlsplit, urlunsplit
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ASSIGNMENT_ROOT = Path(__file__).resolve().parents[1]
@@ -93,6 +93,19 @@ class Settings(BaseSettings):
     gcp_region: str = "us-west2"
     cloud_run_service: str = Field(default="csci599-a2")
 
+    @field_validator("tavily_mcp_url")
+    @classmethod
+    def _tavily_url_parses(cls, value: str) -> str:
+        """An http(s) URL that urlsplit accepts, with a valid port (ADR 0039)."""
+        try:
+            parts = urlsplit(value)
+            _ = parts.port
+        except ValueError as error:
+            raise ValueError("TAVILY_MCP_URL is not a valid URL.") from error
+        if parts.scheme not in ("http", "https") or not parts.hostname:
+            raise ValueError("TAVILY_MCP_URL must be an http(s) URL with a host.")
+        return value
+
     @model_validator(mode="after")
     def _bounds_fit_the_turn(self) -> Settings:
         """Every provider of a tier must fit into the agents' share of the turn."""
@@ -160,8 +173,11 @@ def redact_url(url: str) -> str:
 
     A malformed port is kept as written instead of raising, so one bad setting
     cannot break every status report that shows the URL (ADR 0036)."""
-    parts = urlsplit(url)
-    host = parts.hostname or ""
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname or ""
+    except ValueError:
+        return "(invalid URL)"
     try:
         port = parts.port
     except ValueError:

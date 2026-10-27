@@ -13,11 +13,13 @@ Two layers:
    contract whatever happens inside: `done` is the last frame, and any failure, a
    source that ends without `done`, or the outer time limit yields `error` then
    `done`. Only a cancelled request (the client left) ends without them, because
-   nobody is reading. When the client leaves, the producer gets exactly one
-   cancellation, inside a shielded and bounded scope: anyio's level-triggered
-   cancel would otherwise keep re-cancelling it and stop LangGraph from cancelling
-   its running node tasks (coordinator audit of 92fb7f5, findings 2, 5, 6). The
-   session is released only after the producer has stopped.
+   nobody is reading. When the client leaves, the producer is cancelled once,
+   inside a shielded scope: anyio's level-triggered cancel would otherwise keep
+   re-cancelling it and stop LangGraph from cancelling its running node tasks
+   (coordinator audit of 92fb7f5, findings 2, 5, 6). The stream then waits up to
+   `CANCEL_WAIT_SECONDS` for the producer to stop (usually milliseconds) and
+   releases the session; if a call has not stopped by then, the session is released
+   anyway (ADR 0039).
 """
 
 from __future__ import annotations
@@ -91,6 +93,7 @@ async def turn_frames(
     summary: dict[str, Any] = {}
     answer_status: str | None = None
     answer_chars = 0
+    agent_answered = False
     try:
         async for item in stream_turn(
             runtime.graph, runtime.deps, query, session_id, turn_id=turn_id
@@ -139,18 +142,28 @@ async def turn_frames(
                 state = item.get("state") or {}
                 answer_status = state.get("answer_status") or None
                 answer_chars = len(str(state.get("final_answer") or ""))
-        if status == "completed" and answer_status == "fallback" and not summary.get("providers"):
-            # No model answered any call of the turn: the streamed text is only the
-            # fallback notice, so the turn is reported as failed, not as answered.
+                agent_answered = any(
+                    str(result.get("answer") or "").strip()
+                    for result in state.get("agent_results") or []
+                )
+        if status == "completed" and answer_status == "fallback" and not agent_answered:
+            # The final-answer model failed and no agent produced a result, so the
+            # streamed text is only the fallback notice: the turn is reported as
+            # failed, not as answered (ADR 0036 H, ADR 0039).
             status = "error"
+            no_provider = not summary.get("providers")
             yield (
                 "error",
                 {
                     "turn_id": turn_id,
-                    "code": "providers_unavailable",
-                    "message": "No language model provider answered in this turn, so only "
-                    "a fallback notice could be shown. /health shows which providers are "
-                    "degraded; please try again shortly.",
+                    "code": "providers_unavailable" if no_provider else "no_agent_result",
+                    "message": (
+                        "No language model provider answered in this turn"
+                        if no_provider
+                        else "No agent produced a result and the final answer step failed"
+                    )
+                    + ", so only a fallback notice could be shown. /health shows which "
+                    "providers are degraded; please try again shortly.",
                 },
             )
     except Exception as error:  # noqa: BLE001 - the stream must end with error then done
@@ -274,7 +287,11 @@ async def event_stream(
         with anyio.CancelScope(shield=True):
             if not producer.done():
                 producer.cancel()
-            with anyio.move_on_after(CANCEL_WAIT_SECONDS), contextlib.suppress(BaseException):
-                await producer
+            # asyncio.wait neither forwards nor repeats a cancellation, and its timeout
+            # is a hard bound.
+            await asyncio.wait({producer}, timeout=CANCEL_WAIT_SECONDS)
+            if producer.done() and not producer.cancelled():
+                with contextlib.suppress(BaseException):
+                    producer.result()
         if on_close is not None:
             on_close()

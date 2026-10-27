@@ -1,7 +1,7 @@
 """Regression tests for the coordinator's audit of M5 head 92fb7f5 (ADR 0036).
 
 Each test names the audit finding it covers. The graph runs over M4's LABELED TEST
-DOUBLES; nothing here reaches the network (the `no_network` guard is on).
+DOUBLES; nothing here reaches the network (the guard in conftest.py is on).
 """
 
 from __future__ import annotations
@@ -26,7 +26,6 @@ from test_api_doubles import (
     api_world,
     corpus_scenario,
     live_server,
-    no_network,  # noqa: F401 - autouse guard
     post_chat,
     slow_executor,
 )
@@ -154,9 +153,13 @@ async def test_state_events_report_memory_before_and_after_each_turn(tmp_path: P
 
 
 @pytest.mark.asyncio
-async def test_a_failing_checkpoint_read_is_reported_and_never_fails_the_turn(
+async def test_a_failing_checkpoint_read_is_reported_and_the_turn_ends_with_error(
     tmp_path: Path,
 ) -> None:
+    """ADR 0039 (finding D11): a store whose reads fail is reported in state_load, and
+    the turn then fails (LangGraph reads the checkpoint too) with error then done. A
+    real degrade path (answer without memory) is M6."""
+
     class BrokenReads(BoundedMemorySaver):
         async def aget_tuple(self, config: Any) -> Any:
             raise RuntimeError("store down")
@@ -175,7 +178,9 @@ async def test_a_failing_checkpoint_read_is_reported_and_never_fails_the_turn(
     _, frames = await post_chat(app, {"query": "Hello there"})
     load = next(d for e, d in frames if e == "trace" and d["type"] == "state_load")
     assert load["status"] == "unavailable" and load["error_kind"] == "RuntimeError"
-    assert frames[-1][0] == "done"
+    errors = [d for e, d in frames if e == "error"]
+    assert errors and errors[0]["code"] == "turn_failed"
+    assert frames[-1][0] == "done" and frames[-1][1]["status"] == "error"
 
 
 # ------------------------------------------------------------------ D: finding 3
@@ -437,11 +442,15 @@ def test_the_warm_up_checks_the_index_count_and_the_metadata_database(tmp_path: 
 # ------------------------------------------------------------------ 10, 11: entry point, settings
 
 
-def test_main_binds_safely_for_any_port_value() -> None:
+def test_main_binds_safely_for_any_port_value(capsys: pytest.CaptureFixture[str]) -> None:
+    """ADR 0039 (finding D40): 0.0.0.0 only on Cloud Run (K_SERVICE) or by HOST."""
     assert server_address({}) == ("127.0.0.1", 8080)
-    assert server_address({"PORT": "9000"}) == ("0.0.0.0", 9000)
+    assert server_address({"PORT": "9000"}) == ("127.0.0.1", 9000)
     assert server_address({"PORT": ""}) == ("127.0.0.1", 8080)
-    assert server_address({"PORT": "abc"}) == ("0.0.0.0", 8080)
+    assert server_address({"PORT": "abc"}) == ("127.0.0.1", 8080)
+    assert "not a valid port" in capsys.readouterr().err
+    assert server_address({"PORT": "8080", "K_SERVICE": "csci599-a2"}) == ("0.0.0.0", 8080)
+    assert "Binding 0.0.0.0" in capsys.readouterr().err
     assert server_address({"PORT": "70000", "HOST": "127.0.0.1"}) == ("127.0.0.1", 8080)
 
 

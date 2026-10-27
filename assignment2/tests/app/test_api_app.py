@@ -17,7 +17,6 @@ from pydantic import SecretStr
 from test_api_doubles import (
     api_world,
     corpus_scenario,
-    no_network,  # noqa: F401 - autouse guard
     post_chat,
 )
 from test_graph_doubles import SENTINEL, fake_settings, route, unreachable_factory

@@ -8,10 +8,12 @@ Local run, from this directory:
 
     uv run --frozen uvicorn main:app --host 127.0.0.1 --port 8080
 
-`python main.py` does the same. It reads `PORT` (Cloud Run sets it) and `HOST`. When
-`PORT` is set and `HOST` is not, it binds `0.0.0.0`, as a container must; without
-`PORT` it binds `127.0.0.1:8080`. An empty or invalid `PORT` falls back to 8080 with
-a warning instead of stopping the app.
+`python main.py` does the same. It reads `PORT` (Cloud Run sets it) and `HOST`. It
+binds `HOST` when that is set; otherwise `0.0.0.0` on Cloud Run (where `K_SERVICE`
+is set), as a container must, and `127.0.0.1` everywhere else, so a shell that
+happens to export `PORT` never opens the API to the network. Binding `0.0.0.0` prints
+a notice. An empty `PORT` counts as unset (8080); an invalid one falls back to 8080
+with a warning instead of stopping the app.
 """
 
 from __future__ import annotations
@@ -38,7 +40,11 @@ def server_address(environ: Mapping[str, str]) -> tuple[str, int]:
         if not 0 < port < 65536:
             print(f"PORT is not a valid port number; using {DEFAULT_PORT}.", file=sys.stderr)
             port = DEFAULT_PORT
-    host = (environ.get("HOST") or "").strip() or ("0.0.0.0" if raw else "127.0.0.1")
+    host = (environ.get("HOST") or "").strip()
+    if not host:
+        host = "0.0.0.0" if (environ.get("K_SERVICE") or "").strip() else "127.0.0.1"
+    if host == "0.0.0.0":
+        print("Binding 0.0.0.0: the app is reachable from other hosts.", file=sys.stderr)
     return host, port
 
 
