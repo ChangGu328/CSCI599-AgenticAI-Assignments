@@ -203,6 +203,204 @@ async def run_cross_process(host: str) -> dict[str, Any]:
     }
 
 
+def _counting_graph(checkpointer: Any) -> Any:
+    from langchain_core.messages import AIMessage, HumanMessage
+    from langgraph.graph import END, START, MessagesState, StateGraph
+
+    def count_turns(state: MessagesState) -> dict[str, Any]:
+        seen = [m.content for m in state["messages"] if isinstance(m, HumanMessage)]
+        return {"messages": [AIMessage(content=f"turns={len(seen)} last={seen[-1]}")]}
+
+    graph = StateGraph(MessagesState)
+    graph.add_node("count", count_turns)
+    graph.add_edge(START, "count")
+    graph.add_edge("count", END)
+    return graph.compile(checkpointer=checkpointer)
+
+
+async def _turn(app: Any, thread_id: str, text: str, durability: str = "exit") -> str:
+    from langchain_core.messages import HumanMessage
+
+    result = await app.ainvoke(
+        {"messages": [HumanMessage(content=text)]},
+        {"configurable": {"thread_id": thread_id}},
+        durability=durability,
+    )
+    return str(result["messages"][-1].content)
+
+
+async def _documents(saver: Any, thread_id: str) -> dict[str, list[dict[str, Any]]]:
+    from google.cloud.firestore_v1 import FieldFilter
+
+    found: dict[str, list[dict[str, Any]]] = {"thread": [], "checkpoints": [], "blobs": []}
+    found["writes"] = []
+    query = saver.root.where(filter=FieldFilter("thread_id", "==", thread_id))
+    async for thread in query.stream():
+        found["thread"].append(thread.to_dict() or {})
+        for name in ("checkpoints", "blobs", "writes"):
+            async for snapshot in thread.reference.collection(name).stream():
+                found[name].append(snapshot.to_dict() or {})
+    return found
+
+
+def _signal_group(process: subprocess.Popen[bytes], sig: signal.Signals) -> None:
+    try:
+        os.killpg(process.pid, sig)
+    except ProcessLookupError:
+        pass
+
+
+async def run_state_checks(emulator: subprocess.Popen[bytes]) -> dict[str, Any]:
+    """T-STATE-01 on the emulator (ADR 0040): per-session write and read, isolation,
+    the stored-history bound (pruning), the TTL field, and the guard's degrade path
+    against a paused store (reads and writes hang) and a stopped store. Runs last:
+    it stops the emulator."""
+    from datetime import timedelta
+
+    from google.cloud.firestore_v1.async_client import AsyncClient
+
+    from src.state.firestore_saver import AsyncFirestoreSaver
+    from src.state.guard import GuardedSaver, StateStoreError, turn_scope
+
+    collection = f"state_{uuid.uuid4().hex}"
+    ttl = timedelta(days=30)
+
+    def factory() -> AsyncFirestoreSaver:
+        return AsyncFirestoreSaver(
+            AsyncClient(project=PROJECT), root_collection=collection, ttl=ttl
+        )
+
+    guard = GuardedSaver(
+        factory, backend="firestore", durable=True, read_seconds=2.0, write_seconds=2.0
+    )
+    app = _counting_graph(guard)
+    alice, bob = f"alice-{uuid.uuid4().hex}", f"bob-{uuid.uuid4().hex}"
+    # Write probes use their own thread: a timed-out write may still commit later.
+    probe = f"probe-{uuid.uuid4().hex}"
+    results: dict[str, Any] = {}
+
+    # Write and read per session, and isolation between sessions.
+    answers_alice = [await _turn(app, alice, "a1"), await _turn(app, alice, "a2")]
+    answers_bob = [await _turn(app, bob, "b1")]
+    state_alice = await app.aget_state({"configurable": {"thread_id": alice}})
+    texts_alice = [m.content for m in state_alice.values["messages"]]
+    results["write_and_read"] = {
+        "alice_answers": answers_alice,
+        "bob_answers": answers_bob,
+        "alice_messages": len(texts_alice),
+        "passed": answers_alice == ["turns=1 last=a1", "turns=2 last=a2"]
+        and answers_bob == ["turns=1 last=b1"]
+        and not any("b1" in str(text) for text in texts_alice),
+    }
+
+    # Pruning: an "async" turn writes several checkpoints; aprune keeps the latest.
+    await _turn(app, alice, "a3", durability="async")
+    before = await _documents(guard.inner, alice)
+    pruned = await guard.aprune_thread(alice)
+    after = await _documents(guard.inner, alice)
+    continued = await _turn(app, alice, "a4")
+    results["prune"] = {
+        "checkpoints_before": len(before["checkpoints"]),
+        "checkpoints_after": len(after["checkpoints"]),
+        "blobs_before": len(before["blobs"]),
+        "blobs_after": len(after["blobs"]),
+        "writes_after": len(after["writes"]),
+        "next_turn_answer": continued,
+        "passed": pruned
+        and len(before["checkpoints"]) > 1
+        and len(after["checkpoints"]) == 1
+        and continued == "turns=4 last=a4",
+    }
+
+    # TTL: every document written carries expire_at, about now + ttl.
+    documents = await _documents(guard.inner, alice)
+    stamps = [doc.get("expire_at") for docs in documents.values() for doc in docs]
+    now = datetime.now(UTC)
+    in_range = [
+        stamp is not None and ttl - timedelta(hours=1) < stamp - now <= ttl for stamp in stamps
+    ]
+    results["ttl_field"] = {
+        "documents": len(stamps),
+        "with_expire_at_near_now_plus_ttl": sum(in_range),
+        "passed": bool(stamps) and all(in_range),
+    }
+
+    # A paused store: reads and writes hang; the guard bounds both and degrades.
+    _signal_group(emulator, signal.SIGSTOP)
+    try:
+        started = time.monotonic()
+        try:
+            await guard.aget_tuple({"configurable": {"thread_id": alice}})
+            read_kind = "no error"
+        except StateStoreError as error:
+            read_kind = error.kind
+        read_seconds = time.monotonic() - started
+        started = time.monotonic()
+        with turn_scope() as writes:
+            await _turn_writes_only(guard, probe)
+        write_seconds = time.monotonic() - started
+    finally:
+        _signal_group(emulator, signal.SIGCONT)
+    results["paused_store"] = {
+        "read_error_kind": read_kind,
+        "read_seconds": round(read_seconds, 2),
+        "write_status": writes.status,
+        "write_error_kind": writes.error_kind,
+        "write_seconds": round(write_seconds, 2),
+        "health_status": guard.status()["status"],
+        "passed": read_kind == "TimeoutError"
+        and read_seconds < 3.5
+        and writes.status == "failed"
+        and write_seconds < 3.5
+        and guard.status()["status"] == "degraded",
+    }
+
+    # The store answers again after it resumes, and the conversation continues.
+    resumed = await _turn(app, alice, "a5")
+    results["recovered"] = {
+        "next_turn_answer": resumed,
+        "health_status": guard.status()["status"],
+        "passed": resumed == "turns=5 last=a5" and guard.status()["status"] == "ok",
+    }
+
+    # A stopped store: the read fails within the bound, the write is recorded.
+    stop_emulator(emulator)
+    started = time.monotonic()
+    try:
+        await guard.aget_tuple({"configurable": {"thread_id": alice}})
+        stopped_kind = "no error"
+    except StateStoreError as error:
+        stopped_kind = error.kind
+    stopped_seconds = time.monotonic() - started
+    with turn_scope() as writes:
+        await _turn_writes_only(guard, probe)
+    results["stopped_store"] = {
+        "read_error_kind": stopped_kind,
+        "read_seconds": round(stopped_seconds, 2),
+        "write_status": writes.status,
+        "health": {key: guard.status()[key] for key in ("status", "failing")},
+        "passed": stopped_kind != "no error"
+        and stopped_seconds < 3.5
+        and writes.status == "failed"
+        and guard.status()["status"] == "degraded",
+    }
+    results["passed"] = all(part["passed"] for part in results.values())
+    return results
+
+
+async def _turn_writes_only(guard: Any, thread_id: str) -> None:
+    """One checkpoint write as LangGraph makes it at the end of a turn."""
+    from langgraph.checkpoint.base import empty_checkpoint
+
+    checkpoint = empty_checkpoint()
+    await guard.aput(
+        {"configurable": {"thread_id": thread_id, "checkpoint_ns": ""}},
+        checkpoint,
+        {"source": "loop", "step": 1, "parents": {}},
+        {},
+    )
+
+
 async def main_async(args: argparse.Namespace) -> int:
     port = free_port()
     host = f"127.0.0.1:{port}"
@@ -212,18 +410,24 @@ async def main_async(args: argparse.Namespace) -> int:
     try:
         conformance = await run_conformance()
         cross_process = await run_cross_process(host)
+        state = await run_state_checks(emulator)
     finally:
         stop_emulator(emulator)
     report = {
         "captured_at_utc": datetime.now(UTC).isoformat(),
-        "scope": "AsyncFirestoreSaver against the local Firestore emulator (ADR 0009)",
+        "scope": "AsyncFirestoreSaver against the local Firestore emulator (ADR 0009); "
+        "T-STATE-01 checks of the saver and its guard (ADR 0040)",
         "emulator": "gcloud cloud-firestore-emulator on 127.0.0.1, project " + PROJECT,
         "conformance": conformance,
         "cross_process_durability": cross_process,
+        "state_checks": state,
         "seconds": round(time.perf_counter() - started, 1),
-        "passed": bool(conformance["passed_all_base"] and cross_process["passed"]),
-        "limitations": "The emulator does not enforce indexes, IAM, or quotas. The design "
-        "avoids composite indexes; M8 repeats durability against the real database.",
+        "passed": bool(
+            conformance["passed_all_base"] and cross_process["passed"] and state["passed"]
+        ),
+        "limitations": "The emulator does not enforce indexes, IAM, quotas, or TTL "
+        "deletion (only the expire_at field is checked). The design avoids composite "
+        "indexes; M8 repeats durability against the real database.",
     }
     text = json.dumps(report, indent=2, sort_keys=True)
     if args.output:

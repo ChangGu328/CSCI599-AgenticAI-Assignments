@@ -17,6 +17,15 @@ documents, and ordering or range on `checkpoint_id` inside one subcollection.
 Document IDs are SHA-256 digests, so any thread ID, namespace, channel, or task
 ID is a safe document ID.
 
+Retention (ADR 0040): when the saver is given a `ttl`, every document it writes
+carries an `expire_at` timestamp (write time plus `ttl`), so a Firestore TTL policy
+on the field `expire_at` of the collection groups `langgraph_threads`,
+`checkpoints`, `blobs`, and `writes` deletes an idle conversation as a whole. Every
+turn writes a new version of every state channel, so the documents a conversation
+still uses are refreshed on each turn. `aprune` keeps only the latest checkpoint
+of a thread, with the blobs it references and its pending writes; the graph's
+state has no `DeltaChannel`, so no older checkpoint is needed to rebuild it.
+
 Semantics follow LangGraph's reference `InMemorySaver`:
 
 - channel values are stored per channel and version, and only for the channels
@@ -36,6 +45,7 @@ from __future__ import annotations
 import hashlib
 import random
 from collections.abc import AsyncIterator, Sequence
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from google.cloud.firestore_v1 import FieldFilter
@@ -81,10 +91,16 @@ class AsyncFirestoreSaver(BaseCheckpointSaver[str]):
         *,
         root_collection: str = DEFAULT_ROOT_COLLECTION,
         serde: SerializerProtocol | None = None,
+        ttl: timedelta | None = None,
     ) -> None:
         super().__init__(serde=serde)
         self.client = client
         self.root = client.collection(root_collection)
+        self.ttl = ttl
+
+    def _expiry(self) -> dict[str, datetime]:
+        """The `expire_at` field for a document written now (empty without a TTL)."""
+        return {"expire_at": datetime.now(UTC) + self.ttl} if self.ttl else {}
 
     # ------------------------------------------------------------ references
 
@@ -287,6 +303,7 @@ class AsyncFirestoreSaver(BaseCheckpointSaver[str]):
                         "version": str(version),
                         "value_type": value_type,
                         "value": value,
+                        **self._expiry(),
                     },
                 )
             )
@@ -303,7 +320,9 @@ class AsyncFirestoreSaver(BaseCheckpointSaver[str]):
             get_checkpoint_metadata(config, metadata)
         )
         batch = self.client.batch()
-        batch.set(thread, {"thread_id": thread_id, "checkpoint_ns": checkpoint_ns})
+        batch.set(
+            thread, {"thread_id": thread_id, "checkpoint_ns": checkpoint_ns, **self._expiry()}
+        )
         batch.set(
             self._checkpoint_ref(thread, checkpoint["id"]),
             {
@@ -313,6 +332,7 @@ class AsyncFirestoreSaver(BaseCheckpointSaver[str]):
                 "checkpoint": checkpoint_bytes,
                 "metadata_type": metadata_type,
                 "metadata": metadata_bytes,
+                **self._expiry(),
             },
         )
         await batch.commit()
@@ -365,6 +385,7 @@ class AsyncFirestoreSaver(BaseCheckpointSaver[str]):
                         "channel": channel,
                         "value_type": value_type,
                         "value": value_bytes,
+                        **self._expiry(),
                     },
                 )
             await batch.commit()
@@ -384,6 +405,64 @@ class AsyncFirestoreSaver(BaseCheckpointSaver[str]):
                 for reference in references[start : start + BATCH_LIMIT]:
                     batch.delete(reference)
                 await batch.commit()
+
+    async def _delete(self, references: Sequence[Any]) -> None:
+        for start in range(0, len(references), BATCH_LIMIT):
+            batch = self.client.batch()
+            for reference in references[start : start + BATCH_LIMIT]:
+                batch.delete(reference)
+            await batch.commit()
+
+    async def aprune(self, thread_ids: Sequence[str], *, strategy: str = "keep_latest") -> None:
+        """Keep only the latest checkpoint per namespace (`keep_latest`), with the
+        blobs it references and its pending writes, or delete the threads (`delete`).
+
+        The latest checkpoint is committed after its blobs (`aput`), so every blob it
+        references exists; blobs and writes of older checkpoints are deleted."""
+        if strategy == "delete":
+            for thread_id in thread_ids:
+                await self.adelete_thread(thread_id)
+            return
+        if strategy != "keep_latest":
+            raise ValueError(f"Unknown prune strategy: {strategy}")
+        for thread_id in thread_ids:
+            query = self.root.where(filter=FieldFilter("thread_id", "==", thread_id))
+            threads = [snapshot.reference async for snapshot in query.stream()]
+            for thread in threads:
+                latest = [
+                    item
+                    async for item in thread.collection("checkpoints")
+                    .order_by("checkpoint_id", direction="DESCENDING")
+                    .limit(1)
+                    .stream()
+                ]
+                if not latest:
+                    continue
+                data = latest[0].to_dict() or {}
+                keep_id: str = data["checkpoint_id"]
+                stored: Checkpoint = self.serde.loads_typed(
+                    (data["checkpoint_type"], data["checkpoint"])
+                )
+                keep_blobs = {
+                    _digest(channel, str(version))
+                    for channel, version in stored["channel_versions"].items()
+                }
+                stale: list[Any] = [
+                    snapshot.reference
+                    async for snapshot in thread.collection("checkpoints").stream()
+                    if snapshot.id != latest[0].id
+                ]
+                stale += [
+                    snapshot.reference
+                    async for snapshot in thread.collection("blobs").stream()
+                    if snapshot.id not in keep_blobs
+                ]
+                stale += [
+                    snapshot.reference
+                    async for snapshot in thread.collection("writes").stream()
+                    if (snapshot.to_dict() or {}).get("checkpoint_id") != keep_id
+                ]
+                await self._delete(stale)
 
     # Adapted from https://github.com/langchain-ai/langgraph/blob/main/libs/checkpoint/langgraph/checkpoint/memory/__init__.py - same monotonic string versions as the reference saver.  # noqa: E501
     def get_next_version(self, current: str | None, channel: None) -> str:

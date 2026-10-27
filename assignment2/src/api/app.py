@@ -3,7 +3,8 @@
 Routes:
 
 - `GET /` (and `HEAD /`) serves `static/index.html`; `/static/*` serves its CSS and
-  JS, and `/static/index.html` redirects to `/`, where the page's relative URLs work.
+  JS, and `/index.html` and `/static/index.html` redirect to `/`, where the page's
+  relative URLs work.
 - `POST /api/chat` takes `{query, session_id}` and streams SSE frames (`src.api.chat`).
 - `GET /health` (and `HEAD /health`) answers HTTP 200 with per-dependency status
   (`src.api.health`).
@@ -45,6 +46,7 @@ from fastapi.responses import (
     Response,
 )
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import StreamingResponse
 from starlette.types import Receive, Scope, Send
 
@@ -527,6 +529,14 @@ def create_app(
         @app.api_route("/static/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
         async def no_assets(path: str) -> PlainTextResponse:
             return PlainTextResponse("The page assets are missing from this build.", 404)
+
+    # Registered last, so it never shadows a route above: `/index.html`, in any letter
+    # case, opens the page (ADR 0040, R27); any other single-segment path stays 404.
+    @app.api_route("/{name}", methods=["GET", "HEAD"], include_in_schema=False)
+    async def index_alias(name: str) -> Response:
+        if name.lower() != "index.html":
+            raise StarletteHTTPException(status_code=404)
+        return RedirectResponse(url="./", status_code=307)
 
     return app
 
