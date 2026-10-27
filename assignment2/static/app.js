@@ -237,7 +237,11 @@
     ].join("|"),
     "g",
   );
-  const URL_CHAR = new RegExp(URL_CHARS);
+  // Where a URL would end without the bound: one unbounded pass over the same units,
+  // started where the bounded match stopped. It stops at the first unit that cannot
+  // continue, so it reads each character once (F4, F5, C24; ADR 0049).
+  const URL_TAIL = new RegExp(`(?:${URL_CHARS}|\\(${URL_CHARS}{0,200}\\))*`, "y");
+  const LINK_URL_TAIL = new RegExp(`(?:${LINK_URL_CHARS}|\\(${LINK_URL_CHARS}{0,200}\\))*`, "y");
   const URL_TRAILING_CHARS = ".,;:!?";
 
   function trailingPunctuation(url) {
@@ -283,13 +287,24 @@
         parent.appendChild(em);
       } else {
         // A bare URL keeps sentence punctuation outside the link (finding 21). A URL
-        // that the length bound cut short stays text, so no link points at a
-        // shortened address (R14).
-        const cut = trailingPunctuation(match[9]);
-        const url = match[9].slice(0, match[9].length - cut);
-        const truncated = URL_CHAR.test(text.charAt(match.index + match[0].length));
-        parent.appendChild(noLinks || truncated ? document.createTextNode(url) : link(url, url, "inline-link"));
-        consumed -= cut;
+        // that the 2,048-unit bound cut short, judged by where it would naturally end
+        // (inside a failed Markdown link, by the link's wider class), stays text with
+        // its rest, so no link points at a shortened address (R14, F4, F5, C24).
+        const start = match.index + match[0].length;
+        const inLink = match.index >= 2 && text.slice(match.index - 2, match.index) === "](";
+        const tail = inLink ? LINK_URL_TAIL : URL_TAIL;
+        tail.lastIndex = start;
+        const whole = match[9] + tail.exec(text)[0];
+        const wholeEnd = whole.length - trailingPunctuation(whole);
+        if (wholeEnd > match[9].length) {
+          parent.appendChild(document.createTextNode(whole.slice(0, wholeEnd)));
+          consumed = wholeEnd;
+        } else {
+          const cut = trailingPunctuation(match[9]);
+          const url = match[9].slice(0, match[9].length - cut);
+          parent.appendChild(noLinks ? document.createTextNode(url) : link(url, url, "inline-link"));
+          consumed -= cut;
+        }
       }
       last = match.index + consumed;
       pattern.lastIndex = last;

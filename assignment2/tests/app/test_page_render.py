@@ -478,3 +478,43 @@ def test_only_commonmark_whitespace_blocks_a_bold_closer() -> None:
     assert out["triple"]["html"].startswith("<div><p><strong><em>a")
     for name in ("space", "nbsp"):
         assert "<strong>" not in out[name]["html"], name
+
+
+def test_the_url_bound_is_judged_by_where_the_url_would_end() -> None:
+    """F4/F21, F5/F20, C24: a URL whose body is exactly at the 2,048-unit bound and is
+    followed by sentence punctuation is still linked; a URL that goes on past the
+    bound, also inside a Markdown link with an apostrophe, quote, or brackets, or with
+    a parenthesized group at the cut, is shown as text, never as a link to a
+    shortened address."""
+    exact = "https://example.com/" + "a" * 2036  # body after https:// is 2,048 units
+    near = "https://example.com/" + "a" * 2035
+    moore = "https://en.wikipedia.org/wiki/Moore's_law?ref=" + "x" * 2100
+    out = run(
+        {
+            "exact_period": f"The signed link is {exact}. Use it today.",
+            "near_ellipsis": f"See {near}... then go on.",
+            "exact_space": f"See {exact} now.",
+            "over_apostrophe": f"See [Moore's law]({moore}) today.",
+            "over_quote": '[x](https://example.com/a"' + "b" * 2100 + ")",
+            "over_brackets": "[s](https://example.com/?tags[]=" + "c" * 2100 + ")",
+            "over_group_link": f"See [the page]({exact}(b)c) for details.",
+            "over_group_bare": f"See {exact}(b)c now.",
+            "over_plain": "See https://example.com/" + "d" * 3000 + " now.",
+        }
+    )
+    assert f'href="{exact}"' in out["exact_period"]["html"]
+    assert out["exact_period"]["html"].count("<a ") == 1
+    assert "</a>. Use it today." in out["exact_period"]["html"]
+    assert f'href="{near}"' in out["near_ellipsis"]["html"]
+    assert f'href="{exact}"' in out["exact_space"]["html"]
+    for name in (
+        "over_apostrophe",
+        "over_quote",
+        "over_brackets",
+        "over_group_link",
+        "over_group_bare",
+        "over_plain",
+    ):
+        assert "<a " not in out[name]["html"], name
+    assert moore in out["over_apostrophe"]["text"]
+    assert out["over_group_bare"]["text"] == f"See {exact}(b)c now."
