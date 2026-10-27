@@ -292,8 +292,16 @@
   }
 
   function markerChip(marker, turn) {
-    const chip = el("button", `marker marker-${marker[0].toLowerCase()}`, marker);
+    // In a finished turn whose source for this marker never arrived (a stopped or
+    // failed answer), the chip is inert and says so (R25).
+    const unsent = turn.streaming === false && !(turn.citations || []).some((c) => c.marker === marker);
+    const chip = el("button", `marker marker-${marker[0].toLowerCase()}${unsent ? " marker-unsent" : ""}`, marker);
     chip.type = "button";
+    if (unsent) {
+      chip.disabled = true;
+      chip.title = turn.done ? "No source was sent for this marker." : "No source was sent for this marker: the answer did not finish.";
+      return chip;
+    }
     chip.title = marker.startsWith("S") ? "Corpus chunk: show it in Citations" : "Web page: show it in Citations";
     chip.addEventListener("click", () => {
       selectTurn(turn);
@@ -711,9 +719,20 @@
     els.citationsTurn.textContent = `Turn ${turn.index}: ${plural(turn.citations.length, "source")}`;
     for (const citation of turn.citations) els.citationList.appendChild(citationItem(turn, citation));
     els.citationsEmpty.hidden = turn.citations.length > 0;
-    els.citationsEmpty.textContent = turn.done
-      ? "This answer cites no sources."
-      : "Sources cited in this answer appear here when it finishes.";
+    els.citationsEmpty.textContent = noCitationsText(turn);
+  }
+
+  // Sources arrive only at the end of a turn, so a stopped or failed turn never gets
+  // them; the panel says so instead of promising them (R25).
+  function noCitationsText(turn) {
+    if (turn.done) {
+      return turn.doneInfo && turn.doneInfo.status === "error"
+        ? "The turn ended with an error, so no sources were sent."
+        : "This answer cites no sources.";
+    }
+    if (turn.streaming) return "Sources cited in this answer appear here when it finishes.";
+    if (turn.outcome === "stopped") return "This answer was stopped before its sources were sent.";
+    return "This answer did not finish, so its sources were not sent.";
   }
 
   function selectTurn(turn) {
@@ -931,6 +950,7 @@
 
   function finishStatus(turn, outcome) {
     turn.streaming = false;
+    turn.outcome = outcome;
     const elapsed = ((performance.now() - turn.started) / 1000).toFixed(1);
     const info = turn.doneInfo || {};
     let text;

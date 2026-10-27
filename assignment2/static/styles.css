@@ -222,6 +222,15 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visi
   .marker-s { color: #5fcf8f; border-color: #5fcf8f; }
   .marker-w { color: #ffad5c; border-color: #ffad5c; }
 }
+/* A marker whose source never arrived (a stopped or failed answer): inert (R25). */
+.marker.marker-unsent,
+.marker.marker-unsent:hover {
+  color: var(--muted);
+  border-color: var(--muted);
+  border-style: dashed;
+  background: transparent;
+  cursor: default;
+}
 
 .error-box {
   margin: 0.5rem 0;

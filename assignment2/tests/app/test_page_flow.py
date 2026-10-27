@@ -414,3 +414,87 @@ def test_a_slow_first_byte_still_shows_the_cold_start_notice() -> None:
     assert shown and min(shown) >= 4000 and max(shown) < 5000
     assert all(s["notice"]["kind"] == "wake" for s in watched if not s["notice"]["hidden"])
     assert "cold start" in next(s for s in watched if not s["notice"]["hidden"])["notice"]["text"]
+
+
+# ------------------------------------------------------------------ R25
+
+
+def test_the_citations_panel_says_why_a_turn_has_no_sources() -> None:
+    """R25: sources arrive only at the end of a turn. A stopped or failed turn must not
+    promise them; chips in such an answer are inert and say why."""
+    partial = [trace("turn_start", query_chars=5), ["token", {"text": "PEP 8 says [S1] so"}]]
+    citation = {
+        "marker": "S1",
+        "source_kind": "chunk",
+        "chunk_id": "pep-0008-0001",
+        "pep_number": 8,
+        "title": "Style Guide for Python Code",
+        "url": "https://peps.python.org/pep-0008/",
+        "section_path": "Introduction",
+        "agent": "research",
+        "tool": "search_corpus",
+    }
+    cited = [
+        trace("turn_start", query_chars=5),
+        ["token", {"text": "PEP 8 sets the style [S1]."}],
+        ["citation", citation],
+        turn_end(citations=1),
+        done(citations=1),
+    ]
+    crashed = [
+        trace("turn_start", query_chars=5),
+        ["error", {"message": "The turn failed unexpectedly (RuntimeError)."}],
+        turn_end(status="error"),
+        done(status="error"),
+    ]
+    steps = [
+        {"do": "respond", "frames": partial, "after": "hold"},
+        {"do": "send", "query": "stop me"},
+        {"do": "advance", "ms": 500},
+        {"do": "snapshot", "name": "streaming"},
+        {"do": "stop"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "stopped"},
+        {"do": "respond", "frames": partial, "after": "drop"},
+        {"do": "send", "query": "drop me"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "dropped"},
+        {"do": "respond", "frames": partial},
+        {"do": "send", "query": "close without done"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "closed"},
+        {"do": "respond", "frames": answered("No sources here.")},
+        {"do": "send", "query": "no sources"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "none"},
+        {"do": "respond", "frames": cited},
+        {"do": "send", "query": "with a source"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "cited"},
+        {"do": "respond", "frames": crashed},
+        {"do": "send", "query": "crash"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "crashed"},
+    ]
+    shots = run(steps)["snapshots"]
+    empty = {name: shot["citationsEmpty"] for name, shot in shots.items()}
+    assert empty["streaming"]["text"] == (
+        "Sources cited in this answer appear here when it finishes."
+    )
+    assert empty["stopped"]["text"] == "This answer was stopped before its sources were sent."
+    assert empty["dropped"]["text"] == "This answer did not finish, so its sources were not sent."
+    assert empty["closed"]["text"] == "This answer did not finish, so its sources were not sent."
+    assert empty["none"]["text"] == "This answer cites no sources."
+    assert empty["crashed"]["text"] == "The turn ended with an error, so no sources were sent."
+    for name in ("streaming", "stopped", "dropped", "closed", "none", "crashed"):
+        assert not empty[name]["hidden"], name
+    assert empty["cited"]["hidden"] and shots["cited"]["citations"] == 1
+
+    live_chip = shots["streaming"]["turns"][0]["chips"][0]
+    assert live_chip["className"] == "marker marker-s" and not live_chip["disabled"]
+    stopped_chip = shots["stopped"]["turns"][0]["chips"][0]
+    assert "marker-unsent" in stopped_chip["className"] and stopped_chip["disabled"]
+    assert stopped_chip["title"] == "No source was sent for this marker: the answer did not finish."
+    assert "marker-unsent" in shots["dropped"]["turns"][1]["chips"][0]["className"]
+    cited_chip = shots["cited"]["turns"][4]["chips"][0]
+    assert cited_chip["className"] == "marker marker-s" and not cited_chip["disabled"]
