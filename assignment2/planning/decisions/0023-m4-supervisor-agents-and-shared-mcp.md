@@ -5,6 +5,8 @@
 - Status: agent decisions within the authorized M4 scope. The owner or the
   coordinator may amend them. Section 9 lists one proposal that needs the
   coordinator's approval before it changes any plan file.
+- Partly superseded by [ADR 0024](0024-m4-live-run-and-final-answer-citation-requirement.md):
+  the owner adopted the Section 9 proposal as RAG-10 and T-RAG-08 under M4.
 - Relevant milestone: M4. Requirements ORCH-01 to ORCH-09, MCP-01, MCP-02,
   MCP-06, MCP-07, REL-01, SEC-03; supporting RAG-04, ROUTE-02.
 - Source: [start M4](../prompts/2026-10-27T011749Z-start-m4.md).

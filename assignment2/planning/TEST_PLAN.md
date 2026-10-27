@@ -47,6 +47,7 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 | T-RAG-05 | Citation validity | Feed answers with valid, invalid, and missing markers | Valid markers map to retrieved chunks; invalid ones removed and traced | offline | M2 |
 | T-RAG-06 | Vector similarity retrieval | Paraphrased questions with labeled target chunks (ADR 0014: independently authored, every answering PEP labeled, run once) | Retrieval uses query embeddings on every query (hybrid fusion allowed, ADR 0015); hit rate at k meets the ADR threshold | live | M2 |
 | T-RAG-07 | Reproducible ingestion | Rebuild from the pinned source | Same chunk IDs and manifest digest | offline | M2 |
+| T-RAG-08 | Final-answer marker mapping (ADR 0024) | Feed the streaming and final checks valid, invalid, grouped, and partial `[S#]` and `[W#]` markers; run a graph turn whose final answer contains invalid markers | Every kept marker maps to a source read in the turn; every invalid marker is absent from the streamed and stored answer and listed in a `citation_check` trace event | offline | M4 |
 
 ## 4. Routing
 

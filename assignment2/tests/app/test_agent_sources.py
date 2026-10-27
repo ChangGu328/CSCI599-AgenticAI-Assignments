@@ -1,7 +1,9 @@
-"""Turn-wide source markers and the citation check for `[S#]` and `[W#]` (RAG-04, RAG-06).
+"""T-RAG-08 (RAG-10, ADR 0024): turn-wide source markers and the citation check for
+`[S#]` and `[W#]`, also supporting RAG-04 and RAG-06.
 
-Includes the trace check that completes RAG-04's "removed and traced" clause: an invalid
-marker is removed from the streamed answer and listed in a `citation_check` event."""
+Every kept marker maps to a source read in the turn. An invalid marker is removed from
+the streamed and stored answer and listed in a `citation_check` trace event, which also
+completes RAG-04's "removed and traced" clause in the running system."""
 
 from __future__ import annotations
 

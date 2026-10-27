@@ -73,12 +73,13 @@ everything.
 
 - Branch: `a2/m4-supervisor-agents`.
 - Requirements: ORCH-01 to ORCH-09, MCP-01, MCP-02, MCP-06, MCP-07, REL-01,
-  SEC-03.
+  SEC-03, RAG-10 (added by owner decision, ADR 0024).
 - Deliverables: state schema, supervisor node with structured routing output,
   three workers with their own tools and prompts, the finalize step, the Tavily
   MCP client, failure capture, the hop limit, and trace events.
 - Exit checks: T-ORCH-01 to T-ORCH-07, T-MCP-01, T-MCP-02, T-MCP-03, T-MCP-04,
-  T-SEC-03, T-SEC-04 (the SQL tool as bound to the Data Agent), T-DOC-02.
+  T-SEC-03, T-SEC-04 (the SQL tool as bound to the Data Agent), T-DOC-02,
+  T-RAG-08 (ADR 0024).
 
 ## M5 FastAPI SSE API and vanilla frontend
 
