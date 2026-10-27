@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 import re
+import unicodedata
 from collections.abc import Iterable, Mapping
 from typing import Any, Final
 from urllib.parse import parse_qsl, urlsplit
@@ -47,9 +48,15 @@ CREDENTIAL_PARAMS: Final = frozenset(
         "signature",
     }
 )
+# A value that starts with "[" is skipped: it is a marker this redactor wrote, or a
+# piece of one cut by streaming, so re-redacting a piece never splits a marker
+# (final-review R2, ADR 0040).
 _CREDENTIAL_ASSIGNMENT = re.compile(
-    r"((?:tavily)?api[-_]?key|access[-_]?token|secret)=([^&\s'\"]+)", re.IGNORECASE
+    r"((?:tavily)?api[-_]?key|access[-_]?token|secret)=(?!\[)([^&\s'\"]+)", re.IGNORECASE
 )
+# Characters that end a URL's authority; a non-ASCII character whose NFKC form holds one
+# makes urlsplit reject the URL (ADR 0039).
+_AUTHORITY_DELIMITERS: Final = frozenset("/?#@:")
 MAX_STRING_CHARS: Final = 20_000
 
 
@@ -65,7 +72,10 @@ def secrets_from(settings: Settings) -> list[str]:
 
 
 def _scrub_url(match: re.Match[str]) -> str:
-    url = match.group(0)
+    return _scrub_url_text(match.group(0))
+
+
+def _scrub_url_text(url: str) -> str:
     try:
         query = urlsplit(url).query
         if query and any(
@@ -75,12 +85,30 @@ def _scrub_url(match: re.Match[str]) -> str:
             return redact_url(url)
         return url
     except ValueError:
-        # A URL that urlsplit rejects (for example fullwidth punctuation in the host,
-        # ADR 0039) keeps only its scheme and host text, never its query or user info.
-        head = url.split("?", 1)[0].split("#", 1)[0]
-        scheme, _, rest = head.partition("://")
-        host = rest.split("/", 1)[0].rpartition("@")[2]
-        return f"{scheme}://{host}/[redacted]" if host else REDACTED
+        return _unsplittable(url)
+
+
+def _unsplittable(url: str) -> str:
+    """A URL that urlsplit rejects (ADR 0039; final-review R1, ADR 0040).
+
+    Usually a fullwidth character such as U+FF1F or U+FF1A follows the host directly,
+    as in Chinese or Japanese text. The URL then ends at that character: the part
+    before it is checked as a URL, and the rest of the text is given back and scanned
+    for further URLs, so ordinary text is never removed and a second pass changes
+    nothing. For any other cause only the scheme and host text are kept, never the
+    query or user info, and a marker shows that something was removed."""
+    scheme, _, rest = url.partition("://")
+    for index, char in enumerate(rest):
+        if char in "/?#":
+            break
+        if not char.isascii() and _AUTHORITY_DELIMITERS & set(unicodedata.normalize("NFKC", char)):
+            head = f"{scheme}://{rest[:index]}"
+            return _scrub_url_text(head) + _URL.sub(_scrub_url, rest[index:])
+    host = rest.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0].rpartition("@")[2]
+    kept = f"{scheme}://{host}"
+    if kept == url:
+        return url
+    return f"{kept}/{REDACTED}" if host else REDACTED
 
 
 class Redactor:
