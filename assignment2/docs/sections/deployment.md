@@ -4,8 +4,10 @@ This section covers the container image (M7). The Cloud Run deployment
 (`deploy.sh`, M8) is added when M8 delivers it. Design decisions: ADR 0051.
 Status: provisional (ADR 0050). The image builds and passes its contents, secret,
 in-image test, and run checks on the code before the M6 merge
-(`planning/evidence/m7-provisional-checks-20261027.json`). The run with real
-credentials and the post-M6 gate have not run. Nothing is deployed.
+(`planning/evidence/m7-provisional-checks-20261027.json`). Started with real
+credentials (passed to `docker run --env-file` only), it reports every component
+`ok` (`planning/evidence/m7-run-keys-a-v1-20261027.json`). Chat turns with real
+providers in the container and the post-M6 gate have not run. Nothing is deployed.
 
 ## The image
 
