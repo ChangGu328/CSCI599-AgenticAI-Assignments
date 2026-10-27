@@ -679,11 +679,11 @@
       case "notice":
         return { label: "Notice", text: event.text || "" };
       case "turn_end":
-        // After a graph failure the server's counts cover only the steps saved before
-        // it; the routing box counts the routes the trace shows (R26).
+        // After a graph failure the server's hop and agent counts cover only the steps
+        // saved before it, while providers lists every call that answered (R26, F14).
         return {
           label: "Turn",
-          text: `Turn ${event.status}: ${seconds(event.turn_ms)}, ${plural(event.hops || 0, "hop")}, agents: ${(event.agents || []).map(agentName).join(", ") || "none"}; providers: ${(event.providers || []).map(providerName).join(", ") || "none"}.${event.status === "error" ? " These counts cover only the steps saved before the failure." : ""}`,
+          text: `Turn ${event.status}: ${seconds(event.turn_ms)}, ${plural(event.hops || 0, "hop")}, agents: ${(event.agents || []).map(agentName).join(", ") || "none"}; providers: ${(event.providers || []).map(providerName).join(", ") || "none"}.${event.status === "error" ? " The hop and agent counts cover only the steps saved before the failure; providers lists every call that answered." : ""}`,
         };
       case "token_reset":
         return { label: "Answer restarted", text: `The streamed answer was discarded and restarted (${event.reason || "fallback"}).` };
@@ -929,6 +929,10 @@
     return { routes, hops, routedCalls };
   }
 
+  function endedBefore(turn) {
+    return turn.outcome === "stopped" ? "stopped before" : "the turn ended before";
+  }
+
   function renderRouting(turn) {
     const box = turn.view.routing;
     box.replaceChildren();
@@ -946,8 +950,16 @@
     let invoked = "deciding...";
     if (agents.length) invoked = agents.join(" -> ");
     else if (skipped.length) invoked = "none";
-    else if (routes.length) invoked = "none (answered directly)";
-    else if (!turn.streaming) invoked = "none (the turn did not run)";
+    else if (routes.length) {
+      // Only finish was chosen: "answered directly" once the final answer step started
+      // (or while it may still start), otherwise say where the turn stopped (F9/C23).
+      const finishRan = facts.routes.some((r) => !notStarted(r));
+      invoked = finishRan ? "none (answered directly)" : `none (${endedBefore(turn)} the final answer step)`;
+    } else if (!turn.streaming) {
+      // No route at all: "did not run" only if the supervisor never started (F13).
+      const supervisorWorked = turn.events.some((e) => e.type === "node_start" || e.type === "llm_route");
+      invoked = supervisorWorked ? `none (${endedBefore(turn)} the supervisor chose an agent)` : "none (the turn did not run)";
+    }
     summary.appendChild(document.createTextNode(invoked));
     if (skipped.length) {
       summary.appendChild(document.createTextNode("; "));
@@ -1030,11 +1042,17 @@
       // sent (a frame_failed error) leaves the trace one short (R26).
       const hops = Math.max(Number(s.hops) || 0, facts.hops);
       const routedCalls = Math.max(Number(s.llm_calls_routed) || 0, facts.routedCalls);
+      // A failure after the final answer step (a checkpoint write) leaves the summary
+      // without its citations and answer status; the frames received still have them
+      // (F12).
+      const citations = Math.max(Number(s.citations) || 0, turn.citations.length);
+      const finalEnd = turn.events.filter((e) => e.type === "node_end" && e.node === "finalize").pop();
+      const answerStatus = s.answer_status || (finalEnd && finalEnd.status) || "n/a";
       box.appendChild(
         el(
           "p",
           "routing-meta",
-          `${seconds(s.turn_ms)} | ${plural(hops, "hop")} | ${plural(routedCalls, "routed LLM call")} | ${plural(s.citations || 0, "citation")} | answer: ${s.answer_status || "n/a"}${s.agent_errors ? ` | ${plural(s.agent_errors, "captured error")}` : ""}`,
+          `${seconds(s.turn_ms)} | ${plural(hops, "hop")} | ${plural(routedCalls, "routed LLM call")} | ${plural(citations, "citation")} | answer: ${answerStatus}${s.agent_errors ? ` | ${plural(s.agent_errors, "captured error")}` : ""}`,
         ),
       );
     }
