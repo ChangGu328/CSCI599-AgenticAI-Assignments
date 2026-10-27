@@ -1,0 +1,17 @@
+{
+  "captured_at_utc": "2026-10-27T18:00:52.022250+00:00",
+  "milestone": "M5",
+  "record": "addendum to m5-completion-20261027.json (that file is not edited)",
+  "changes": [
+    "The ADR 0005 full-history Gitleaks check now runs with the Assignment 1 configuration, --redact=100, and the reviewed baseline security/gitleaks-a1-config-baseline-20261027.json (ADR 0038, owner decision 17:57:28Z); with it, the full history is clean (m5-gitleaks-baseline-proof-20261027.json). This replaces the completion record's first not-done item.",
+    "No root or assignment1/ change was made (owner decision)."
+  ],
+  "open_items_for_m10_final_audit": [
+    "Assignment 1 workflow: its full-history scan (gitleaks git . --config assignment1/.gitleaks.toml --log-opts=--all, no baseline) reports the 246 reviewed public test-file digests the next time it runs, which happens only on an Assignment 1 or root change. Deferred fix: the same eleven exact field and digest pairs, limited to assignment2/planning/events/, in assignment1/.gitleaks.toml at the next Assignment 1 change cycle (ADR 0038).",
+    "Merge rule: Assignment 2 PRs keep their commits (merge commits only), or the baseline must be regenerated and reviewed again."
+  ],
+  "still_open_from_the_completion_record": [
+    "The coordinator's delta review of 92fb7f5..1e604de.",
+    "The AGENTS.md loop-guard sentence (ADR 0025) awaits the owner's direct confirmation."
+  ]
+}

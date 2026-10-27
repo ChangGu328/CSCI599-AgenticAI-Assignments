@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0038-snapshot-20261027.md",
+      "sha256": "f417d3ab13b25257b2592e43d40ff6a130f69b2204e32ce2eef806db5d44243f"
+    }
+  ],
+  "git_commit": "8feeb3e57aaf254a42a3ccfabe59ff0e1b48ed41",
+  "id": "01793124052069980000-35d0d66163c2",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0038 (owner decision 17:57:28Z): leave Assignment 1 alone; the ADR 0005 full-history Gitleaks check uses the A1 configuration with --redact=100 and a committed baseline of the 246 reviewed findings; merges keep commits; the A1 workflow risk and the deferred A1 fix are an M10 audit item.",
+  "timestamp_utc": "2026-10-27T18:00:52.069993+00:00"
+}
