@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0054-snapshot-v2-20261027.md",
+      "sha256": "bd8076590013c0ec44a470a94b3eafcf497edb6716dc8b77bbe52ea5b1c39f88"
+    }
+  ],
+  "git_commit": "3e5f7ecddbb97c9c6296cc1c44a335eb2d406d3d",
+  "id": "01793142408281744000-a759b4403109",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0054 addendum (section 6): Chroma opens every index file O_RDWR, so the in-place index is copied up into the writable layer (266 MB measured locally); on Cloud Run that layer is memory, so expect about 490 MiB at idle; COPY --chown stays for start time and robustness, not memory; M8 confirms or raises --memory 1Gi after measuring real turns.",
+  "timestamp_utc": "2026-10-27T23:06:48.281757+00:00"
+}

@@ -88,3 +88,26 @@ check rejects unanchored rules.
   after uvicorn's 4 s graceful timeout cancelled the stream, and the lifespan
   shutdown completed.
 - These are trial runs; the evidence runs are recorded separately.
+
+## 6. Addendum (2026-10-27, after the evidence runs): the in-place index is copied up
+
+- After the warm-up opened the index in place (sentinel OpenAI key aimed at a
+  closed local port), `/proc/1/fdinfo` showed `chroma.sqlite3` and all four HNSW
+  `.bin` files open `O_RDWR`. The container's writable layer was 266 MB
+  (`docker ps -s`), the whole index, although `docker diff` lists only
+  `chroma.sqlite3` as changed. Opening a file for writing copies it up into the
+  writable layer.
+- On Cloud Run the writable layer is in memory (container contract). So the
+  in-place index is expected to cost about the same memory as the read-only copy,
+  about 254 MiB, not nothing. This corrects the assumption, from ADR 0039 and
+  carried into ADR 0051 decision 3, that owning the index saves that memory.
+  Locally the copy-up goes to disk, which is why `docker stats` shows 222 to 232 MiB
+  in place against 470 MiB with the tmpfs copy.
+- `COPY --chown` stays: it avoids the startup copy, its time, and its failure modes
+  (for example a too-small or missing `/tmp`). Avoiding the memory too would need
+  Chroma to open the index without write access, an application change (M6 owns
+  `src/`). Not proposed now: the expected total fits the plan's 1 GiB.
+- Input for M8: expected Cloud Run memory at idle is about 230 MiB plus about
+  254 MiB of index, roughly 490 MiB, before a turn's own use. Memory during a real
+  turn is measured only by the paid run (T-CON-02 with named credentials) and again
+  on Cloud Run in M8, which then confirms or raises `--memory 1Gi`.

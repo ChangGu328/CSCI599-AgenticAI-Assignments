@@ -1,0 +1,154 @@
+{
+  "captured_at_utc": "2026-10-27T23:03:40.181572+00:00",
+  "chat": [
+    {
+      "cache_control": "no-cache, no-store, no-transform",
+      "content_type": "text/event-stream; charset=utf-8",
+      "done_status": "error",
+      "error_codes": [
+        "providers_unavailable"
+      ],
+      "first_frame_seconds": 0.006,
+      "frame_counts": {
+        "done": 1,
+        "error": 1,
+        "token": 3,
+        "trace": 23
+      },
+      "http_status": 200,
+      "last_frame": "done",
+      "seconds": 0.011,
+      "trace_types": [
+        "agent_error",
+        "agent_route",
+        "citation_check",
+        "llm_call",
+        "node_end",
+        "node_start",
+        "state_load",
+        "state_save",
+        "turn_end",
+        "turn_start"
+      ],
+      "x_accel_buffering": "no"
+    }
+  ],
+  "check": "T-CON-02 container run",
+  "checks": {
+    "/static/app.js": 200,
+    "/static/styles.css": 200,
+    "chunk": {
+      "matches": true,
+      "status": 200
+    },
+    "head_health": 200,
+    "page": {
+      "content_type": "text/html; charset=utf-8",
+      "csp": true,
+      "status": 200
+    }
+  },
+  "cold_start_to_health_seconds": 0.993,
+  "cold_start_to_warm_seconds": 0.994,
+  "dirty": true,
+  "docker_args": [],
+  "env_file_passed": false,
+  "env_names": [
+    "TAVILY_API_KEY",
+    "TAVILY_MCP_URL"
+  ],
+  "git_commit": "3e5f7ecddbb97c9c6296cc1c44a335eb2d406d3d",
+  "health": {
+    "components": {
+      "configuration": "ok",
+      "conversation_memory": "ok",
+      "frontend": "ok",
+      "graph": "ok",
+      "metadata_db": "ok",
+      "providers": "degraded",
+      "tavily_mcp": "degraded",
+      "vector_index": "degraded"
+    },
+    "credentials_configured": {
+      "anthropic": false,
+      "google": false,
+      "openai": false,
+      "tavily": true
+    },
+    "status": "degraded",
+    "tavily_mcp": {
+      "state": "unavailable",
+      "status": "degraded"
+    },
+    "vector_index": {
+      "read_only_copy": false,
+      "status": "degraded",
+      "warmup_check": "failed (RetrievalUnavailable)"
+    },
+    "warmup": {
+      "metadata_db": "ok (745 PEPs)",
+      "state": "finished",
+      "tavily_mcp": "failed (TavilyUnavailable)",
+      "vector_index": "failed (RetrievalUnavailable)"
+    }
+  },
+  "health_after_checks": {
+    "components": {
+      "configuration": "ok",
+      "conversation_memory": "ok",
+      "frontend": "ok",
+      "graph": "ok",
+      "metadata_db": "ok",
+      "providers": "degraded",
+      "tavily_mcp": "degraded",
+      "vector_index": "degraded"
+    },
+    "credentials_configured": {
+      "anthropic": false,
+      "google": false,
+      "openai": false,
+      "tavily": true
+    },
+    "status": "degraded",
+    "tavily_mcp": {
+      "state": "unavailable",
+      "status": "degraded"
+    },
+    "vector_index": {
+      "read_only_copy": false,
+      "status": "degraded",
+      "warmup_check": "failed (RetrievalUnavailable)"
+    },
+    "warmup": {
+      "metadata_db": "ok (745 PEPs)",
+      "state": "finished",
+      "tavily_mcp": "failed (TavilyUnavailable)",
+      "vector_index": "failed (RetrievalUnavailable)"
+    }
+  },
+  "image": "csci599-a2:m7-3e5f7ec",
+  "issues": [],
+  "label": "provisional",
+  "limits": {
+    "cpus": "1",
+    "memory": "1g"
+  },
+  "logs": {
+    "gitleaks_findings": 0,
+    "graceful_timeout_cancelled": false,
+    "lines": 17,
+    "shutdown_complete": true,
+    "tracebacks": 0
+  },
+  "memory_idle_mib": 91.0,
+  "memory_turn_peak_mib": 229.9,
+  "passed": true,
+  "purpose": "A Tavily key (sentinel) with an unreachable MCP endpoint (closed local port).",
+  "scenario": "tavily-unreachable",
+  "sentinel_seen": false,
+  "shutdown": {
+    "exit_code": 0,
+    "oom_killed": false,
+    "seconds": 0.446
+  }
+}

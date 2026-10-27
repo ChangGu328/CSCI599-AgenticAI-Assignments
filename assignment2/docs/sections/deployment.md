@@ -2,9 +2,10 @@
 
 This section covers the container image (M7). The Cloud Run deployment
 (`deploy.sh`, M8) is added when M8 delivers it. Design decisions: ADR 0051.
-Status: the image design is written and its static contract passes; image builds
-and container runs are recorded as evidence files under `planning/evidence/`
-once they have run. Nothing is deployed.
+Status: provisional (ADR 0050). The image builds and passes its contents, secret,
+in-image test, and run checks on the code before the M6 merge
+(`planning/evidence/m7-provisional-checks-20261027.json`). The run with real
+credentials and the post-M6 gate have not run. Nothing is deployed.
 
 ## The image
 
@@ -87,6 +88,25 @@ Cloud Run sends SIGTERM, then SIGKILL 10 seconds later. uvicorn runs as PID 1 an
 gives open requests 4 seconds, then cancels them and runs the app's lifespan
 cleanup. A cancelled chat stream's own cleanup is bounded at 5 seconds, so
 shutdown ends before the SIGKILL.
+
+## Size, memory, and start time (local, provisional)
+
+Measured on this Mac with the native linux/arm64 image under `--memory 1g --cpus 1`
+(ADR 0054). Cloud Run runs linux/amd64 and is measured again in M8.
+
+| Measure | Value |
+| --- | --- |
+| Image, compressed layers (what a registry stores) | about 542 MB (516 MiB); linux/amd64 about 550 MB |
+| Files in `/app` | 298 MB, of which the index is 267 MB; `/opt/venv` 1.1 GB uncompressed |
+| Cold start to the first `/health` 200 (from `docker run`) | 0.9 to 2.0 s; warm-up done by 3.2 s |
+| Idle memory, index loaded in place | 222 to 232 MiB |
+| Idle memory, read-only index copied to a tmpfs `/tmp` | 470 MiB |
+| Peak during a turn with no reachable provider (not a real turn) | 230 to 268 MiB |
+
+Chroma opens every index file for writing, so the first open copies the whole
+index (about 254 MiB) into the container's writable layer. On Cloud Run that layer
+is in memory, so expect about 490 MiB at idle there. Memory during a real turn
+with real providers has not been measured yet.
 
 ## Container checks
 
