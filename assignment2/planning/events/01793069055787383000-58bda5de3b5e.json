@@ -1,0 +1,27 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-requirements-after-adr0025-20261027.md",
+      "sha256": "8e01c29ebfbacd0745657ff3c977abc5081e0e6aa2c0699152dcef88807b17ac"
+    },
+    {
+      "path": "planning/evidence/m4-test-plan-after-adr0025-20261027.md",
+      "sha256": "367b80636c2a9cf947dd7f7a4db9953b38c4898c0a68f8267bcafd38f7f35395"
+    },
+    {
+      "path": "planning/evidence/m4-milestones-after-adr0025-20261027.md",
+      "sha256": "b1cd9b8d7aa53cc8bb4e0f518776a2bce732ac05fc0b298ee8a33b2c506999d3"
+    },
+    {
+      "path": "planning/evidence/m4-milestones-json-after-adr0025-20261027.json",
+      "sha256": "b519375f8ad7a9c8fb2fd73ff7651bfd283281f4b832ee69bc5bb0cb10c42188"
+    }
+  ],
+  "git_commit": "cefc6e142de03b7ce31ed60a195ad1d655984836",
+  "id": "01793069055787383000-58bda5de3b5e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Per ADR 0025: REL-03 and T-REL-03 list loop guards as documented bounds; T-SEC-03 is scheduled in M4 and M5; MILESTONES.md and milestones.json add the SSE clause to M5. Traceability test passes.",
+  "timestamp_utc": "2026-10-27T02:44:15.787395+00:00"
+}

@@ -123,7 +123,7 @@ something that must not happen.
 | --- | --- | --- | --- |
 | REL-01 | Startup succeeds when any external dependency is down. Health reports degraded with HTTP 200. | T-REL-01, T-MCP-04 | M4, M6 |
 | REL-02 | A request-time dependency failure yields a streamed answer or a clear `error` frame followed by `done`, never a dropped stream. | T-REL-01, T-UI-05 | M5, M6 |
-| REL-03 | Input size, per-call timeouts, and the turn deadline are bounded and documented. None of them becomes a hidden output cap. | T-REL-03 | M6 |
+| REL-03 | Input size, per-call timeouts, the turn deadline, and loop guards (the hop limit and the agent tool-round and calls-per-round limits; ADR 0025) are bounded and documented. A loop guard always ends in an answer and is visible in the trace and the answer's Notes. None of them becomes a hidden output cap. | T-REL-03 | M6 |
 | REL-04 | Ten concurrent streams on one instance complete. | T-REL-02 | M6, M8 |
 | SEC-01 | Secrets never reach Git, images, logs, traces, SSE frames, or evidence. | T-SEC-01, T-SEC-02, T-SEC-03 | All |
 | SEC-02 | The Data Agent SQL tool is read-only, time-bounded, and row-bounded, with a notice when results are truncated. | T-SEC-04 | M2, M4 |

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T024308Z-m4-live-follow-ups-and-review-fixes.md",
+      "sha256": "5da8f05f1ef1f5b4beb7d0ba0e0f167d1102b23523891d1080fb16f2c5b8a599"
+    }
+  ],
+  "git_commit": "cefc6e142de03b7ce31ed60a195ad1d655984836",
+  "id": "01793069032667453000-24d47bb373c5",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions relayed by the coordinator with its review of 74307a0: keep the tool-loop guards but make them visible; fix only the non-streaming stall in M4 and tune latency in M6; add T-SEC-03 to M5 for the SSE clause; pre-approve one live rerun capped at USD 0.50; fix F1, F2, and review findings R1 to R12, C1, and the lower-priority items.",
+  "timestamp_utc": "2026-10-27T02:43:52.667469+00:00"
+}

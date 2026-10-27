@@ -88,7 +88,8 @@ everything.
 - Deliverables: `main.py`, `POST /api/chat`, `GET /health`, and the static
   `index.html`, `app.js`, and `styles.css`. Built from the instructor's frontend
   prompt, then reviewed and tested.
-- Exit checks: T-UI-01 to T-UI-07 (browser checks in the built-in browser).
+- Exit checks: T-UI-01 to T-UI-07 (browser checks in the built-in browser), and
+  T-SEC-03 for SSE frames (ADR 0025; M4 covers logs, trace events, and stream items).
 
 ## M6 Durable state, resilience, and behavior acceptance
 

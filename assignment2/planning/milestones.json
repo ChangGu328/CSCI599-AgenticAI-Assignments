@@ -60,7 +60,8 @@
     "acceptance": [
       "POST /api/chat streams token, trace, citation, error, and done SSE frames incrementally",
       "Single vanilla HTML/CSS/JS page served by FastAPI with no framework, build step, or node_modules",
-      "Per-turn routing summary, inspectable trace timeline, and citations linked to source identifiers are visible in a browser"
+      "Per-turn routing summary, inspectable trace timeline, and citations linked to source identifiers are visible in a browser",
+      "A sentinel Tavily key never appears in SSE frames, and the Tavily URL is shown without its query string (T-SEC-03, ADR 0025)"
     ]
   },
   {

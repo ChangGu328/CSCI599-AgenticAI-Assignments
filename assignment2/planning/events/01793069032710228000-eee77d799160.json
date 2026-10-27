@@ -1,0 +1,31 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0025-snapshot-20261027.md",
+      "sha256": "ca1ac0fa554e6dc1cd16c85258b8a9746c815f75d082098f2a50ccff26ea0594"
+    },
+    {
+      "path": "planning/evidence/m4-requirements-before-adr0025-20261027.md",
+      "sha256": "04a8fde4b58652a50035e5f5dc59ecafac0192ca554361b8ec06c71fc2376798"
+    },
+    {
+      "path": "planning/evidence/m4-test-plan-before-adr0025-20261027.md",
+      "sha256": "d1e8b77cb688006d6bfdf2e3f41af43d8243666705c96bcbfb6d6ad4048854d8"
+    },
+    {
+      "path": "planning/evidence/m4-milestones-before-adr0025-20261027.md",
+      "sha256": "3dd80f00508eb1f1f6ea39196020ff843086158e454d3a6ca4b1d61a03a9e162"
+    },
+    {
+      "path": "planning/evidence/m4-milestones-json-before-adr0025-20261027.json",
+      "sha256": "1aee83c2fde6da98557a6fc2b48d3bdd69cd2fc962016ee5fb9708bf07cda63a"
+    }
+  ],
+  "git_commit": "cefc6e142de03b7ce31ed60a195ad1d655984836",
+  "id": "01793069032710228000-eee77d799160",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0025: visible loop guards (not_run trace events, notice and Notes line) and REL-03/T-REL-03 amended; per-attempt bound LLM_ATTEMPT_TIMEOUT_SECONDS for non-streaming attempts in the M3 executor; T-SEC-03 also scheduled in M5; one live rerun pre-approved at USD 0.50. The AGENTS.md wording awaits the owner's direct confirmation.",
+  "timestamp_utc": "2026-10-27T02:43:52.710237+00:00"
+}
