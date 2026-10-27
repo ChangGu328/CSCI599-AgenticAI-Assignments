@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M5",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-completion-20261027.json",
+      "sha256": "02135e916ce3c9077ed5ee2064726da94d21f61c1d42895b18bf30eb2ec5f7df"
+    }
+  ],
+  "git_commit": "4b31d6751d06783d11e1fa5240052a140ed43bb7",
+  "id": "01793123559863351000-cadaf9c155af",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M5 exit checks passed: T-UI-01 to T-UI-07 (browser checks over labeled doubles and a live 8-turn run with real providers), T-SEC-03 for SSE frames, and T-MCP-04 (M5 part); open: the Assignment 1 Gitleaks configuration entries (owner approval) and the coordinator's delta review.",
+  "timestamp_utc": "2026-10-27T17:52:39.863372+00:00"
+}
