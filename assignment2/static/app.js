@@ -210,15 +210,21 @@
   // italics, and bare URLs. Every piece becomes a text node or an element; nothing
   // is parsed as HTML. Each alternative is bounded and none overlaps another, so
   // matching stays linear on any input (ADR 0039). URLs may hold one level of
-  // balanced parentheses (Wikipedia links).
+  // balanced parentheses (Wikipedia links). A bare URL stops at quotes and angle
+  // brackets; a Markdown link's URL ends at its closing parenthesis, so it may hold
+  // them (Moore's_law), and only whitespace, brackets, and parentheses end it
+  // (finding R14). A bold closer never follows whitespace, as in CommonMark, so
+  // bare *args and **kwargs stay text (finding R13).
   const URL_CHARS = "[^\\s<>()\\[\\]\"']";
   const URL_BODY = `(?:${URL_CHARS}|\\(${URL_CHARS}{0,200}\\)){1,2048}`;
+  const LINK_URL_CHARS = "[^\\s()\\[\\]]";
+  const LINK_URL_BODY = `(?:${LINK_URL_CHARS}|\\(${LINK_URL_CHARS}{0,200}\\)){1,2048}`;
   const INLINE = new RegExp(
     [
       "\\*\\*\\*(?![\\s*])([^*\\n]{1,1000}?)\\*\\*\\*", // 1 bold italic
-      "\\*\\*(?![\\s*])((?:`[^`\\n]{1,500}`|[^*`\\n]|\\*(?!\\*)){1,2000}?)\\*\\*", // 2 bold
+      "\\*\\*(?![\\s*])((?:`[^`\\n]{1,500}`|[^*`\\n]|\\*(?!\\*)){1,2000}?)(?<!\\s)\\*\\*", // 2 bold
       "`([^`\\n]{1,1000})`", // 3 code
-      `\\[([^\\[\\]\\n]{1,500})\\]\\((https?:\\/\\/${URL_BODY})\\)`, // 4, 5 link text, URL
+      `\\[([^\\[\\]\\n]{1,500})\\]\\((https?:\\/\\/${LINK_URL_BODY})\\)`, // 4, 5 link text, URL
       "\\[((?:S|W)\\d{1,4})\\]", // 6 citation marker
       "(?<![*\\w])\\*(?![\\s*])([^*\\n]{1,1000}?)(?<!\\s)\\*(?![*\\w])", // 7 italic with *
       "(?<![_\\w])_(?![\\s_])([^_\\n]{1,1000}?)(?<!\\s)_(?![_\\w])", // 8 italic with _
@@ -342,7 +348,12 @@
         pre.appendChild(code);
         fenceIndent = line.length - line.trimStart().length;
         // An indented fence under an open list belongs to its last item and keeps the
-        // list open (finding D7); any other fence ends the lists.
+        // list open (finding D7); any other fence ends the lists. Sub-lists whose
+        // markers are not left of the fence end first, so a fence at the outer item's
+        // indentation belongs to that item, not to its last sub-item (finding R15).
+        if (fenceIndent > 0) {
+          while (lists.length > 1 && lists[lists.length - 1].indent >= fenceIndent) lists.pop();
+        }
         if (lists.length && fenceIndent > 0 && lists[lists.length - 1].item) {
           lists[lists.length - 1].item.appendChild(pre);
         } else {
@@ -699,9 +710,20 @@
     els.citationsTurn.textContent = `Turn ${turn.index}: ${plural(turn.citations.length, "source")}`;
     for (const citation of turn.citations) els.citationList.appendChild(citationItem(turn, citation));
     els.citationsEmpty.hidden = turn.citations.length > 0;
-    els.citationsEmpty.textContent = turn.done
-      ? "This answer cites no sources."
-      : "Sources cited in this answer appear here when it finishes.";
+    els.citationsEmpty.textContent = citationsEmptyText(turn);
+  }
+
+  // Sources arrive before the done frame, so a turn that ended without one will not
+  // get them; the panel says why instead of promising them (finding R25).
+  function citationsEmptyText(turn) {
+    if (turn.done) return "This answer cites no sources.";
+    if (turn.outcome === "stopped") return "This answer was stopped before its sources were sent.";
+    if (turn.outcome === "failed") {
+      return turn.connected
+        ? "The connection closed before the sources were sent."
+        : "The request failed before any sources were sent.";
+    }
+    return "Sources cited in this answer appear here when it finishes.";
   }
 
   function selectTurn(turn) {
@@ -714,29 +736,57 @@
 
   // ------------------------------------------------------------------ routing summary
 
+  // Routes to a worker agent, each marked started once that agent's node_start
+  // followed it. Once the turn has ended, a route without one names an agent that
+  // was chosen but never ran, for example after a graph error (finding R26).
+  function workerRoutes(turn) {
+    const routes = [];
+    for (const event of turn.events) {
+      if (event.type === "agent_route" && event.next_agent !== "finish") {
+        routes.push({ route: event, started: false });
+      } else if (event.type === "node_start" && routes.length) {
+        const last = routes[routes.length - 1];
+        if (event.node === last.route.next_agent) last.started = true;
+      }
+    }
+    for (const r of routes) r.notStarted = !turn.streaming && !r.started;
+    return routes;
+  }
+
   function renderRouting(turn) {
     const box = turn.view.routing;
     box.replaceChildren();
     box.appendChild(el("p", "routing-title", "Routing for this turn"));
     const routes = turn.events.filter((e) => e.type === "agent_route");
-    const agents = routes.filter((e) => e.next_agent !== "finish").map((e) => agentName(e.next_agent));
+    const workers = workerRoutes(turn);
+    const agents = workers.filter((w) => !w.notStarted).map((w) => agentName(w.route.next_agent));
+    const unstarted = workers.filter((w) => w.notStarted).map((w) => agentName(w.route.next_agent));
     const summary = el("p", "routing-agents");
     summary.appendChild(el("span", "field", "Agents invoked: "));
     let invoked = "deciding...";
     if (agents.length) invoked = agents.join(" -> ");
+    else if (unstarted.length) invoked = "none";
     else if (routes.length) invoked = "none (answered directly)";
     else if (!turn.streaming) invoked = "none (the turn did not run)";
     summary.appendChild(document.createTextNode(invoked));
     box.appendChild(summary);
+    if (unstarted.length) {
+      const line = el("p", "routing-agents");
+      line.appendChild(el("span", "field", "Routed to but not started: "));
+      line.appendChild(document.createTextNode(unstarted.join(", ")));
+      box.appendChild(line);
+    }
 
     if (routes.length) {
       const list = el("ol", "routing-hops");
       for (const r of routes) {
         const item = el("li");
         const finish = r.next_agent === "finish";
+        const worker = workers.find((w) => w.route === r);
         item.appendChild(el("strong", null, finish ? "Finish: write the final answer" : `Hop ${r.hop}: ${agentName(r.next_agent)}`));
         item.appendChild(document.createTextNode(` - ${r.routing_reason || "no reason given"}`));
         if (r.source && r.source !== "llm") item.appendChild(el("span", "tag", r.source));
+        if (worker && worker.notStarted) item.appendChild(el("span", "tag", "not started"));
         list.appendChild(item);
       }
       box.appendChild(list);
@@ -785,13 +835,20 @@
       line.appendChild(el("span", "field", "Conversation memory: "));
       const parts = [];
       if (load) parts.push(load.status === "ok" && load.messages ? `loaded ${plural(load.messages, "earlier message")}` : `load: ${load.status === "empty" ? "new conversation" : load.status}`);
-      if (save) parts.push(save.status === "ok" ? `saved ${plural(save.messages || 0, "message")}` : `save: ${save.status}`);
+      // What memory holds after the turn, in the trace row's words (finding R29).
+      if (save) parts.push(save.status === "ok" ? `now holds ${plural(save.messages || 0, "message")}` : `save: ${save.status}`);
       parts.push(memoryKind(load || save));
       line.appendChild(document.createTextNode(parts.join("; ")));
       box.appendChild(line);
     }
     if (turn.summary) {
-      const s = turn.summary;
+      const s = { ...turn.summary };
+      // After a graph error the server's summary misses the step that failed, so the
+      // counts come from this turn's trace, as the hop list above does (finding R26).
+      if (s.status === "error" || (turn.doneInfo && turn.doneInfo.status === "error")) {
+        s.hops = Math.max(Number(s.hops) || 0, workers.length);
+        s.llm_calls_routed = Math.max(Number(s.llm_calls_routed) || 0, llm.length);
+      }
       box.appendChild(
         el(
           "p",
@@ -819,6 +876,8 @@
       citations: [],
       done: false,
       streaming: true,
+      connected: false, // the event stream was opened
+      outcome: null, // "answered", "failed", or "stopped" once the turn ends
       started: performance.now(),
       firstByteAt: null,
       firstTokenAt: null,
@@ -919,6 +978,7 @@
 
   function finishStatus(turn, outcome) {
     turn.streaming = false;
+    turn.outcome = outcome;
     const elapsed = ((performance.now() - turn.started) / 1000).toFixed(1);
     const info = turn.doneInfo || {};
     let text;
@@ -1007,7 +1067,16 @@
           signal: controller.signal,
           cache: "no-store",
         });
+      const firstByte = () => {
+        if (turn.firstByteAt === null) {
+          turn.firstByteAt = performance.now();
+          if (els.notice.dataset.kind === "wake") showNotice("");
+        }
+      };
       let response = await post();
+      // Any answer, a busy 409 included, shows that the server is awake, so the
+      // cold-start notice never appears during the retries below (finding R16).
+      firstByte();
       // Right after this page's own Stop, the stopped turn may still be unwinding on
       // the server (up to 5 s); retry a busy answer briefly instead of showing an
       // error (finding D3).
@@ -1017,13 +1086,6 @@
         await new Promise((resolve) => window.setTimeout(resolve, 400));
         response = await post();
       }
-      const firstByte = () => {
-        if (turn.firstByteAt === null) {
-          turn.firstByteAt = performance.now();
-          if (els.notice.dataset.kind === "wake") showNotice("");
-        }
-      };
-      firstByte();
       if (!response.ok) {
         outcome = "failed";
         turnError(turn, await readError(response));
@@ -1035,6 +1097,7 @@
         return;
       }
       setActivity(turn, "Connected; the supervisor is starting...");
+      turn.connected = true;
       await readEventStream(response, (frame) => handleFrame(turn, frame), firstByte);
       if (!turn.done) {
         outcome = "failed";
@@ -1106,7 +1169,9 @@
 
   const HEALTH_NAMES = {
     configuration: "Configuration",
+    frontend: "Chat page files",
     graph: "Agent graph",
+    dependencies: "Dependency status check",
     providers: "LLM providers",
     vector_index: "Corpus vector index",
     metadata_db: "PEP metadata database",
@@ -1120,6 +1185,7 @@
         .map(([p, v]) => `${providerName(p)}: ${v.configured ? "configured" : "no key"}, circuit ${v.circuit}`)
         .join("; ");
     }
+    if (name === "frontend" && Array.isArray(part.missing) && part.missing.length) return `missing: ${part.missing.join(", ")}`;
     if (name === "tavily_mcp") return part.detail || part.state || "";
     if (name === "vector_index") return `index ${part.present ? "present" : "missing"}, opened: ${part.opened}${part.detail ? ` (${part.detail})` : ""}`;
     if (name === "conversation_memory") return part.detail || "";
