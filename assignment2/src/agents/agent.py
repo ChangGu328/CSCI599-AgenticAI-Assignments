@@ -44,7 +44,7 @@ from pydantic import ValidationError
 from src.agents.prompts import AGENT_ROUND_TEMPLATE, DATA_PROMPT, RESEARCH_PROMPT, SUMMARY_PROMPT
 from src.agents.routed_model import RoutedChatModel
 from src.agents.sources import SourceEntry, SourceRegistry, check_markers
-from src.agents.tools import TOOLS, AgentTool, ToolDeps, ToolOutput
+from src.agents.tools import TOOLS, AgentTool, ToolDeps, ToolOutput, encodable_output
 from src.llm.executor import LLMCallFailed, LLMExecutor, LLMResult
 from src.llm.router import RouteDecision
 from src.llm.signals import (
@@ -325,7 +325,7 @@ class AgentLoop:
         TOOL_CALL_DEADLINE.set(time.monotonic() + seconds)
         try:
             async with asyncio.timeout(seconds):
-                return await tool.run(args, self.deps, self.spec.name)
+                return encodable_output(await tool.run(args, self.deps, self.spec.name))
         except asyncio.CancelledError:
             raise
         except TimeoutError:

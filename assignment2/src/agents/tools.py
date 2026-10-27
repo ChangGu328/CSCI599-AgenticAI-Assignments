@@ -21,6 +21,7 @@ model, and (for infrastructure failures) an `agent_errors` entry.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import json
 import threading
 from collections import deque
@@ -141,6 +142,46 @@ class ToolOutput:
 
 
 ToolRunner = Callable[[Any, "ToolDeps", str], Awaitable[ToolOutput]]
+
+REPLACEMENT_CHARACTER: Final = "\ufffd"
+
+
+def _encodable_text(text: str) -> str:
+    """`text` with every lone UTF-16 surrogate replaced by U+FFFD."""
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return "".join(REPLACEMENT_CHARACTER if 0xD800 <= ord(c) <= 0xDFFF else c for c in text)
+    return text
+
+
+def _encodable(value: Any) -> Any:
+    if isinstance(value, str):
+        return _encodable_text(value)
+    if isinstance(value, dict):
+        return {_encodable(k): _encodable(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return type(value)(_encodable(item) for item in value)
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        changes = {
+            f.name: _encodable(getattr(value, f.name))
+            for f in dataclasses.fields(value)
+            if isinstance(getattr(value, f.name), str | dict | list | tuple)
+        }
+        return dataclasses.replace(value, **changes)
+    return value
+
+
+def encodable_output(output: ToolOutput) -> ToolOutput:
+    """A copy of `output` in which every text a model may read can be encoded.
+
+    Tool output is untrusted text from the web, the database, or MCP; a lone
+    surrogate in it (for example a JSON escape such as \\udc80) would make the provider
+    SDK fail to encode the next request, and that failure would count against the
+    provider's circuit for every user (ADR 0039; ADR 0040 P10). Such characters
+    become U+FFFD."""
+    result: ToolOutput = _encodable(output)
+    return result
 
 
 @dataclass(frozen=True)
