@@ -6,6 +6,10 @@
 - Source: [owner decision](../prompts/2026-10-27T032315Z-m4-spend-guard-fix-and-greeting-run.md).
 - Supersedes, in part: [ADR 0026](0026-m4-review-fixes.md) row R9 (the pre-check
   rule). The mid-turn stop stays.
+- Partly superseded by
+  [ADR 0029](0029-m4-audit-fixes-t-mcp-04-split-and-replacement-live-run.md),
+  consequences: M4's live evidence is one full run at the final head, and the
+  two-run verdict is kept but superseded.
 
 ## Context
 

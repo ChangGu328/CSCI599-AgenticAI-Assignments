@@ -1,0 +1,27 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0026-after-adr0031-snapshot-20261027.md",
+      "sha256": "fc76ef2fa8e5840ec59ee8d25bd05770146229fab8b9654dbb97e328ceb92e2a"
+    },
+    {
+      "path": "planning/evidence/adr-0028-after-adr0031-snapshot-20261027.md",
+      "sha256": "7cd8f11dfd742cb829925a2a5e7420d6cfa16b4aeb329f29f3927ffe0708f20c"
+    },
+    {
+      "path": "planning/evidence/adr-0029-after-adr0031-snapshot-20261027.md",
+      "sha256": "bf70debbd541be5fe9b9f9d4150c50df044a2de9353219d0da6d2dd9978ad7fe"
+    },
+    {
+      "path": "planning/evidence/m4-eval-readme-after-adr0031-20261027.md",
+      "sha256": "a2c3a896fc8f4867257d36aac3656ad35552d5b527b132ffcfb65dc13863e7ba"
+    }
+  ],
+  "git_commit": "26544aa8de1a7ca453197e171786b45fea47cd73",
+  "id": "01793084106019233000-95a5c7e40ad0",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "ADR back-references: ADR 0026 is partly superseded by ADR 0028 (R9), ADR 0030 (429 retry), and ADR 0031 (C1 patterns in linear form); ADR 0028 by ADR 0029 (single full run as live evidence); ADR 0029 by ADR 0030 (decision 2) and ADR 0031 (decision 3). evaluation/m4/README.md lists all four v3 live runs and their outcomes.",
+  "timestamp_utc": "2026-10-27T06:55:06.019246+00:00"
+}

@@ -14,6 +14,13 @@
     kept and superseded.
   - [ADR 0023](0023-m4-supervisor-agents-and-shared-mcp.md) Section 6, as far as it
     implies that M4 proves T-MCP-04 in full.
+- Partly superseded by:
+  - [ADR 0030](0030-m4-bounded-tavily-429-retry.md), decision 2: M4's live
+    evidence is the full run after the 429 retry (`ed6bc15`), not the `4035e3f`
+    run;
+  - [ADR 0031](0031-m4-linear-marker-regex-and-delta-audit-fixes.md), decision 3:
+    a group left open at the end must follow the group grammar, the stream holds
+    trailing whitespace and group prefixes, and the patterns are linear.
 
 ## Context
 

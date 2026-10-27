@@ -12,6 +12,14 @@
 - Supersedes, in part: [ADR 0023](0023-m4-supervisor-agents-and-shared-mcp.md)
   Section 6 items 2 and 3 (the Tavily failure model) and Section 3 item 2 (tool
   execution). The rest of ADR 0023 stands.
+- Partly superseded by:
+  - [ADR 0028](0028-m4-spend-guard-and-split-live-evidence.md), row R9: the spend
+    pre-check uses each turn's own estimate;
+  - [ADR 0030](0030-m4-bounded-tavily-429-retry.md), the Tavily failure model: an
+    HTTP 429 is retried once before it counts as a failure;
+  - [ADR 0031](0031-m4-linear-marker-regex-and-delta-audit-fixes.md), finding C1:
+    the marker patterns are rewritten in linear form and match what they matched
+    before.
 
 ## Fixes
 

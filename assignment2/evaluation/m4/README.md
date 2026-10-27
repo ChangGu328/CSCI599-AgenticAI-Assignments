@@ -9,7 +9,7 @@ production routing. Earlier versions and their results stay unchanged.
 | --- | --- | --- |
 | `dev_live_queries.json` (v1) | live run at `648f8b3` | 7 of 8 queries passed; the multi-agent query failed (`m4-live-20261027T021252Z.json`) |
 | `dev_live_queries_v2.json` | live run at `2ad760f` | stricter criteria (ADR 0026, review finding R8); every check passed except one scorer rule for the license-excluded query (`m4-live-20261027T030320Z.json`) |
-| `dev_live_queries_v3.json` | the full live run at `fc91ec9` (greeting skipped by the spend guard), the greeting-only run at `404fdc9`, and the replacement full run on the final M4 head (ADR 0029) | v2 with one rule changed: a required tool counts if it finished without error, and the license query must produce the metadata-only notice (ADR 0027) |
+| `dev_live_queries_v3.json` | four live runs: the full run at `fc91ec9` (`m4-live-20261027T031628Z.json`; `passed: false`, because the spend pre-check skipped the greeting); the greeting-only run at `404fdc9` (`m4-live-greeting-20261027T032732Z.json`; passed), combined with the first in `m4-live-verdict-20261027.json` (passed, later superseded); the full run at `4035e3f` (`m4-live-20261027T052455Z.json`; failed one criterion, Tavily HTTP 429 in web-research); and the full run at `ed6bc15` after the ADR 0030 429 retry (`m4-live-20261027T054021Z.json`; passed every criterion, M4's live evidence) | v2 with one rule changed: a required tool counts if it finished without error, and the license query must produce the metadata-only notice (ADR 0027) |
 
 **Reuse rule:** held-out suites (TEST_PLAN Section 11) and M9's frozen sets are
 authored independently and must not reuse these queries or criteria.
