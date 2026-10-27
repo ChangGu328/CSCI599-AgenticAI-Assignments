@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-correction-adr0038-open-item-20261027.json",
+      "sha256": "7f56f8bc340123bf4dd31ff4c5a1418c84729c54c8250879504050998edda0a1"
+    }
+  ],
+  "git_commit": "30d965308929561e0db91f80793c00d338d56278",
+  "id": "01793143610179806000-d5ccfe9d203e",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Fixed R22 by a superseding correction record: the Assignment 1 workflow runs on push and pull_request touching assignment1/**, .gitignore, AGENTS.md, or the workflow file, and on workflow_dispatch at any time; not every root change triggers it; whenever it runs, its unbaselined full-history scan reports the 246 reviewed digests. ADR 0038 is not edited.",
+  "timestamp_utc": "2026-10-27T23:26:50.179824+00:00"
+}
