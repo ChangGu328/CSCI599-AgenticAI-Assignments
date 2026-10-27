@@ -44,5 +44,30 @@ uv run --frozen python scripts/compatibility.py --offline
 The live probes (`--online`) need `assignment2/.env`; copy `.env.example` to
 create it.
 
-Setup, local run, deployment, provider requirements, and cost information will be
-added as the milestones deliver them.
+## Run the app locally
+
+The chat page and API need the generated corpus index (`chroma_index/` and
+`data/generated/`, built in M2) and provider keys in `assignment2/.env` for full
+answers. Without them the app still starts, `/health` names what is missing, and
+answers degrade with a notice. From this directory:
+
+```sh
+uv sync --locked --dev
+uv run --frozen uvicorn main:app --host 127.0.0.1 --port 8080
+```
+
+Then open <http://127.0.0.1:8080/>. `POST /api/chat` streams the answer as
+Server-Sent Events; `GET /health` reports each dependency. The page, the frame
+contract, and the health fields are described in
+[docs/sections/api-and-frontend.md](docs/sections/api-and-frontend.md).
+Conversation memory is in-process in this build (not durable; M6 adds Firestore).
+
+To try the page without credentials, a labeled test-double server runs the same
+app over scripted models and a fake Tavily server (not real answers):
+
+```sh
+uv run --frozen python tests/app/serve_ui_doubles.py --port 8765
+```
+
+Deployment, provider requirements, and cost information will be added as the
+milestones deliver them.
