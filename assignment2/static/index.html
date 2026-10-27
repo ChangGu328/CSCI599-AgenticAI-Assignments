@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PEP Multi-Agent Assistant</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="static/styles.css">
+  <script src="static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>PEP Multi-Agent Assistant</h1>
+      <p class="subtitle">A LangGraph supervisor with Research, Summary, and Data agents over the
+        Python Enhancement Proposals, live web search through Tavily MCP, and routing across
+        Google Gemini, OpenAI, and Anthropic.</p>
+    </div>
+    <div class="top-actions">
+      <button id="health-badge" class="health-badge" type="button" aria-expanded="false"
+              aria-controls="health-panel" data-state="checking">Checking service...</button>
+      <span class="session-label">Session <code id="session-id">-</code></span>
+      <button id="reset" class="secondary" type="button"
+              title="Stop any answer, clear the page, and start a new conversation">Reset</button>
+    </div>
+  </header>
+
+  <section id="health-panel" class="health-panel" hidden aria-label="Service health">
+    <div class="health-head">
+      <strong>Service health</strong>
+      <button id="health-refresh" class="link-button" type="button">Refresh</button>
+    </div>
+    <ul id="health-list" class="health-list"></ul>
+    <details class="raw">
+      <summary>Raw /health JSON</summary>
+      <pre id="health-raw"></pre>
+    </details>
+  </section>
+
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+  <main class="layout">
+    <section class="chat" aria-label="Conversation">
+      <div id="transcript" class="transcript">
+        <div id="empty-state" class="empty-state">
+          <h2>Ask a question</h2>
+          <p>Answers stream as they are written. Under each answer you can see which agents the
+            supervisor chose, which LLM provider handled each call, and why. The trace panel shows
+            every step, and the citations panel links each [S#] marker to its corpus chunk and each
+            [W#] marker to its web page.</p>
+          <p class="examples-label">Try one:</p>
+          <div class="examples">
+            <button type="button" class="example">What does PEP 8 recommend for naming functions and variables?</button>
+            <button type="button" class="example">How many PEPs have the status Final?</button>
+            <button type="button" class="example">Summarize PEP 572.</button>
+            <button type="button" class="example">What is new in the latest Python release?</button>
+            <button type="button" class="example">Which PEPs introduced pattern matching, and what does the current Python documentation say about it?</button>
+          </div>
+        </div>
+      </div>
+
+      <form id="chat-form" class="composer" novalidate>
+        <label for="query" class="visually-hidden">Your question</label>
+        <textarea id="query" name="query" rows="3" autocomplete="off"
+                  placeholder="Ask about Python PEPs, PEP statistics, or current Python news. Enter sends; Shift+Enter adds a line."></textarea>
+        <div class="composer-row">
+          <span id="counter" class="counter" aria-live="polite">0 / 8,000</span>
+          <span id="form-error" class="form-error" role="alert"></span>
+          <span id="activity" class="activity" aria-live="polite"></span>
+          <button id="stop" class="secondary" type="button" hidden>Stop</button>
+          <button id="send" type="submit">Send</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="side">
+      <section class="panel trace-panel" aria-labelledby="trace-title">
+        <div class="panel-head">
+          <h2 id="trace-title">Trace</h2>
+          <span id="trace-turn" class="panel-sub">No turn yet</span>
+          <label class="filter">Show
+            <select id="trace-filter">
+              <option value="all">all events</option>
+              <option value="routing">routing (agents and LLMs)</option>
+              <option value="tools">tools, retrieval, and web</option>
+              <option value="problems">errors and notices</option>
+            </select>
+          </label>
+        </div>
+        <ol id="trace-list" class="timeline" aria-live="off"></ol>
+        <p id="trace-empty" class="panel-empty">Orchestration steps appear here as they happen.</p>
+      </section>
+
+      <section class="panel citations-panel" aria-labelledby="citations-title">
+        <div class="panel-head">
+          <h2 id="citations-title">Citations</h2>
+          <span id="citations-turn" class="panel-sub"></span>
+        </div>
+        <ol id="citation-list" class="citations"></ol>
+        <p id="citations-empty" class="panel-empty">Sources cited in the selected answer appear here.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    CSCI 599 Assignment 2. Vanilla HTML, CSS, and JavaScript served by FastAPI; the answer streams
+    from <code>POST /api/chat</code> as Server-Sent Events. Service status: <a href="health">/health</a>.
+  </footer>
+</body>
+</html>

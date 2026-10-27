@@ -1,0 +1,1010 @@
+// Chat page for the Assignment 2 multi-agent assistant. Vanilla JavaScript, no
+// framework, no build step. POST /api/chat answers with a text/event-stream body;
+// because the request is a POST, the stream is read with fetch() and a
+// ReadableStream reader instead of EventSource. Frames: token, trace, citation,
+// error, done. Every model, web, or corpus text is rendered with textContent or
+// text nodes, never as HTML, and only http(s) URLs become links.
+"use strict";
+
+(() => {
+  const MAX_QUERY_CHARS = 8000;
+  const WAKE_NOTICE_MS = 4000;
+  const QUIET_HINT_MS = 20000;
+  const CHAT_URL = "api/chat";
+  const HEALTH_URL = "health";
+  const CHUNK_URL = "api/chunks/";
+
+  const AGENTS = {
+    research: "Research Agent",
+    summary: "Summary Agent",
+    data: "Data Agent",
+    supervisor: "Supervisor",
+    finalize: "Final answer step",
+    finish: "finish (write the final answer)",
+  };
+  const COMPANIES = { google: "Google", openai: "OpenAI", anthropic: "Anthropic" };
+  const PROVIDERS = { google: "Google Gemini", openai: "OpenAI", anthropic: "Anthropic Claude" };
+  const CALL_SITES = {
+    supervisor: "supervisor routing",
+    research_synthesis: "Research Agent",
+    summary: "Summary Agent",
+    data_sql: "Data Agent SQL",
+    finalize: "final answer",
+    rag_chain: "RAG chain",
+  };
+  const FILTERS = {
+    all: null,
+    routing: new Set(["agent_route", "llm_route", "llm_call", "node_start", "node_end", "turn_start", "turn_end"]),
+    tools: new Set(["rag_retrieval", "mcp_tool_call", "mcp_discovery", "tool_call", "citation_check"]),
+    problems: new Set(["agent_error", "notice", "client_error", "token_reset"]),
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    form: $("chat-form"),
+    query: $("query"),
+    send: $("send"),
+    stop: $("stop"),
+    reset: $("reset"),
+    counter: $("counter"),
+    formError: $("form-error"),
+    activity: $("activity"),
+    transcript: $("transcript"),
+    emptyState: $("empty-state"),
+    notice: $("notice"),
+    sessionId: $("session-id"),
+    healthBadge: $("health-badge"),
+    healthPanel: $("health-panel"),
+    healthList: $("health-list"),
+    healthRaw: $("health-raw"),
+    healthRefresh: $("health-refresh"),
+    traceList: $("trace-list"),
+    traceTurn: $("trace-turn"),
+    traceEmpty: $("trace-empty"),
+    traceFilter: $("trace-filter"),
+    citationList: $("citation-list"),
+    citationsTurn: $("citations-turn"),
+    citationsEmpty: $("citations-empty"),
+  };
+
+  const state = {
+    sessionId: "",
+    turns: [],
+    selected: null,
+    streaming: null, // { turn, controller }
+    generation: 0, // bumps on Reset so late callbacks of an old conversation are ignored
+  };
+
+  // ------------------------------------------------------------------ helpers
+
+  function newSessionId() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function safeUrl(value) {
+    try {
+      const url = new URL(String(value), window.location.href);
+      return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function link(href, text, className) {
+    const url = safeUrl(href);
+    if (!url) return el("span", className, text);
+    const a = el("a", className, text);
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
+  }
+
+  function agentName(value) {
+    return AGENTS[value] || String(value || "unknown");
+  }
+
+  function providerName(value) {
+    return PROVIDERS[value] || String(value || "unknown provider");
+  }
+
+  function seconds(ms) {
+    const value = Number(ms);
+    return Number.isFinite(value) ? `${(value / 1000).toFixed(1)} s` : "";
+  }
+
+  function plural(count, one, many) {
+    return `${count} ${count === 1 ? one : many || `${one}s`}`;
+  }
+
+  function shorten(text, limit) {
+    const value = String(text || "");
+    return value.length > limit ? `${value.slice(0, limit - 3)}...` : value;
+  }
+
+  function showNotice(text, kind) {
+    els.notice.textContent = text;
+    els.notice.dataset.kind = kind || "info";
+    els.notice.hidden = !text;
+  }
+
+  // ------------------------------------------------------------------ SSE reading
+
+  function parseBlock(block) {
+    let event = "message";
+    const data = [];
+    for (const line of block.split("\n")) {
+      if (!line || line.startsWith(":")) continue; // comments are keep-alives
+      const colon = line.indexOf(":");
+      const field = colon === -1 ? line : line.slice(0, colon);
+      let value = colon === -1 ? "" : line.slice(colon + 1);
+      if (value.startsWith(" ")) value = value.slice(1);
+      if (field === "event") event = value;
+      else if (field === "data") data.push(value);
+    }
+    if (!data.length) return null;
+    try {
+      return { event, data: JSON.parse(data.join("\n")) };
+    } catch (_) {
+      return { event: "client_error", data: { message: "A frame from the server could not be read." } };
+    }
+  }
+
+  async function readEventStream(response, onFrame, onBytes) {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buffer = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      onBytes();
+      buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
+      let end = buffer.indexOf("\n\n");
+      while (end !== -1) {
+        const frame = parseBlock(buffer.slice(0, end));
+        buffer = buffer.slice(end + 2);
+        if (frame) onFrame(frame);
+        end = buffer.indexOf("\n\n");
+      }
+    }
+    buffer += decoder.decode();
+    if (buffer.trim()) {
+      const frame = parseBlock(buffer);
+      if (frame) onFrame(frame);
+    }
+  }
+
+  // ------------------------------------------------------------------ answer rendering
+
+  const INLINE = /(\*\*[^*\n]+\*\*)|(`[^`\n]+`)|(\[(?:S|W)\d+\])|(https?:\/\/[^\s<>()\[\]"']+)/g;
+
+  function renderInline(parent, text, turn) {
+    let last = 0;
+    INLINE.lastIndex = 0;
+    let match;
+    while ((match = INLINE.exec(text)) !== null) {
+      if (match.index > last) parent.appendChild(document.createTextNode(text.slice(last, match.index)));
+      const token = match[0];
+      if (match[1]) parent.appendChild(el("strong", null, token.slice(2, -2)));
+      else if (match[2]) parent.appendChild(el("code", null, token.slice(1, -1)));
+      else if (match[3]) parent.appendChild(markerChip(token.slice(1, -1), turn));
+      else parent.appendChild(link(token, token, "inline-link"));
+      last = match.index + token.length;
+    }
+    if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+  }
+
+  function markerChip(marker, turn) {
+    const chip = el("button", `marker marker-${marker[0].toLowerCase()}`, marker);
+    chip.type = "button";
+    chip.title = marker.startsWith("S") ? "Corpus chunk: show it in Citations" : "Web page: show it in Citations";
+    chip.addEventListener("click", () => {
+      selectTurn(turn);
+      const target = document.getElementById(`cite-${turn.id}-${marker}`);
+      if (target) {
+        target.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        target.classList.remove("flash");
+        void target.offsetWidth;
+        target.classList.add("flash");
+      }
+    });
+    return chip;
+  }
+
+  function renderAnswer(container, text, turn) {
+    container.replaceChildren();
+    const lines = String(text).split("\n");
+    let list = null;
+    let paragraph = null;
+    let code = null;
+    let notes = null;
+    const target = () => notes || container;
+    const flush = () => {
+      list = null;
+      paragraph = null;
+    };
+    for (const raw of lines) {
+      const line = raw.replace(/\s+$/, "");
+      if (code) {
+        if (line.startsWith("```")) {
+          code = null;
+        } else {
+          code.textContent += `${raw}\n`;
+        }
+        continue;
+      }
+      if (line.startsWith("```")) {
+        flush();
+        const pre = el("pre", "code-block");
+        code = el("code");
+        pre.appendChild(code);
+        target().appendChild(pre);
+        continue;
+      }
+      if (!line.trim()) {
+        flush();
+        continue;
+      }
+      if (/^Notes:\s*$/.test(line)) {
+        flush();
+        notes = el("div", "answer-notes");
+        notes.appendChild(el("p", "notes-title", "Notes"));
+        container.appendChild(notes);
+        continue;
+      }
+      const heading = /^(#{1,4})\s+(.*)$/.exec(line);
+      if (heading) {
+        flush();
+        const h = el("p", "answer-heading");
+        renderInline(h, heading[2], turn);
+        target().appendChild(h);
+        continue;
+      }
+      const bullet = /^\s*(?:[-*•]|(\d+)[.)])\s+(.*)$/.exec(line);
+      if (bullet) {
+        const ordered = Boolean(bullet[1]);
+        if (!list || list.ordered !== ordered) {
+          list = { ordered, node: el(ordered ? "ol" : "ul") };
+          target().appendChild(list.node);
+        }
+        paragraph = null;
+        const item = el("li");
+        renderInline(item, bullet[2], turn);
+        list.node.appendChild(item);
+        continue;
+      }
+      list = null;
+      if (!paragraph) {
+        paragraph = el("p");
+        target().appendChild(paragraph);
+      } else {
+        paragraph.appendChild(document.createElement("br"));
+      }
+      renderInline(paragraph, line, turn);
+    }
+  }
+
+  // Re-render at most every RENDER_MS while tokens arrive. A timer, not
+  // requestAnimationFrame, so a tab in the background still shows the answer.
+  const RENDER_MS = 40;
+
+  function scheduleAnswer(turn) {
+    if (turn.renderPending) return;
+    turn.renderPending = true;
+    window.setTimeout(() => {
+      turn.renderPending = false;
+      renderAnswer(turn.view.answer, turn.answer, turn);
+      if (turn.streaming) turn.view.answer.appendChild(el("span", "cursor", ""));
+    }, RENDER_MS);
+  }
+
+  // ------------------------------------------------------------------ trace labels
+
+  function describe(event) {
+    const t = event.type;
+    const agent = agentName(event.agent || event.node);
+    switch (t) {
+      case "turn_start":
+        return { label: "Turn", text: `Turn started: the question (${event.query_chars} characters) goes to the supervisor.` };
+      case "node_start":
+        if (event.node === "supervisor") return { label: "Step", text: "Supervisor is deciding which agent to use next." };
+        if (event.node === "finalize") return { label: "Step", text: "Final answer step started: writing the answer from the agents' results." };
+        return { label: "Step", text: `${agent} started${event.subtask ? `: "${shorten(event.subtask, 160)}"` : "."}` };
+      case "node_end":
+        if (event.node === "supervisor") return { label: "Step", text: `Supervisor finished: next is ${agentName(event.next_agent)}.` };
+        if (event.node === "finalize") return { label: "Step", text: `Final answer step finished (${event.status}, ${plural(event.citations || 0, "citation")}).` };
+        return {
+          label: "Step",
+          text: `${agent} finished (${event.status})${(event.tools_used || []).length ? `, tools used: ${event.tools_used.join(", ")}` : ", no tools used"}${event.agent_ms ? `, ${seconds(event.agent_ms)}` : ""}.`,
+        };
+      case "agent_route":
+        return {
+          label: "Agent route",
+          text: `${event.next_agent === "finish" ? "Supervisor chose to finish and write the final answer" : `Hop ${event.hop}: supervisor routed to ${agentName(event.next_agent)}`}. Why:${event.routing_reason || "no reason given"}${event.source && event.source !== "llm" ? ` (decided by: ${event.source})` : ""}`,
+        };
+      case "llm_route":
+        return {
+          label: "LLM route",
+          text: `${CALL_SITES[event.call_site] || event.call_site}${event.attempt > 1 ? ` (attempt ${event.attempt})` : ""} -> ${providerName(event.provider)} ${event.model} [${event.dimension}; rule ${event.rule_id}]. ${event.reason || ""}`,
+        };
+      case "llm_call": {
+        const attempts = event.attempts || [];
+        const last = attempts[attempts.length - 1] || {};
+        const usage = last.usage || {};
+        const tokens = usage.input_tokens || usage.output_tokens ? `, ${usage.input_tokens || 0} in / ${usage.output_tokens || 0} out tokens` : "";
+        const time = attempts.reduce((sum, a) => sum + (Number(a.seconds) || 0), 0);
+        return {
+          label: "LLM call",
+          text: `${CALL_SITES[event.call_site] || event.call_site}: ${event.outcome === "success" ? "answered by" : "failed on"} ${providerName(event.provider)} ${event.model || ""} (${time.toFixed(1)} s${tokens}${attempts.length > 1 ? `, ${attempts.length} attempts` : ""}).`,
+        };
+      }
+      case "rag_retrieval": {
+        const chunks = event.chunks || [];
+        const ids = chunks.slice(0, 3).map((c) => `${c.marker} ${c.chunk_id}`).join(", ");
+        return {
+          label: "RAG retrieval",
+          text: `${agent} searched the PEP corpus for "${shorten(event.query, 120)}": ${plural(chunks.length, "chunk")} (${event.retrieval_mode || "vector"})${ids ? `, top: ${ids}` : ""}${event.status && event.status !== "ok" ? `, status ${event.status}` : ""}.`,
+        };
+      }
+      case "mcp_discovery":
+        return {
+          label: "MCP discovery",
+          text: `Tavily MCP tool discovery ${event.status === "ok" ? `succeeded: ${(event.tools || []).join(", ")}` : `failed (${event.error_kind || "error"})`}.`,
+        };
+      case "mcp_tool_call": {
+        const query = event.arguments && (event.arguments.query || event.arguments.urls);
+        return {
+          label: "MCP tool call",
+          text: `${agent} called ${event.tool} on Tavily MCP${query ? ` for "${shorten(query, 120)}"` : ""}: ${event.status}${event.result_count !== undefined && event.result_count !== null ? `, ${plural(event.result_count, "result")}` : ""}${event.latency_ms ? `, ${seconds(event.latency_ms)}` : ""}${event.error_kind ? ` (${event.error_kind})` : ""}.`,
+        };
+      }
+      case "tool_call":
+        return {
+          label: "Tool call",
+          text: `${agent} ran ${event.tool}: ${event.status}${event.detail ? ` (${shorten(event.detail, 160)})` : ""}.`,
+        };
+      case "agent_error":
+        return { label: "Error captured", text: `${agent}${event.tool ? ` / ${event.tool}` : ""}: ${event.detail || event.error_kind}. The turn continues.` };
+      case "citation_check": {
+        const invalid = event.invalid_markers || [];
+        return {
+          label: "Citation check",
+          text: `${event.stage === "final" ? "Final answer" : agent} citations: ${plural((event.markers || []).length, "valid marker")}${invalid.length ? `, removed invalid ${invalid.join(", ")}` : ""}${event.repaired ? ", sources line added" : ""}.`,
+        };
+      }
+      case "notice":
+        return { label: "Notice", text: event.text || "" };
+      case "turn_end":
+        return {
+          label: "Turn",
+          text: `Turn ${event.status}: ${seconds(event.turn_ms)}, ${plural(event.hops || 0, "hop")}, agents: ${(event.agents || []).map(agentName).join(", ") || "none"}; providers: ${(event.providers || []).map(providerName).join(", ") || "none"}.`,
+        };
+      case "token_reset":
+        return { label: "Answer restarted", text: `The streamed answer was discarded and restarted (${event.reason || "fallback"}).` };
+      case "client_error":
+        return { label: "Error", text: event.message || "Error" };
+      default:
+        return { label: t || "event", text: "" };
+    }
+  }
+
+  function activityText(event) {
+    switch (event.type) {
+      case "node_start":
+        if (event.node === "supervisor") return "Supervisor is choosing an agent...";
+        if (event.node === "finalize") return "Writing the final answer...";
+        return `${agentName(event.agent || event.node)} is working...`;
+      case "llm_route":
+        return `Waiting for ${providerName(event.provider)} (${CALL_SITES[event.call_site] || event.call_site})...`;
+      case "rag_retrieval":
+        return "Read corpus chunks; continuing...";
+      case "mcp_tool_call":
+        return "Read web results; continuing...";
+      default:
+        return null;
+    }
+  }
+
+  // ------------------------------------------------------------------ trace panel
+
+  function traceRow(turn, event) {
+    const info = describe(event);
+    const row = el("li", "trace-row");
+    row.dataset.type = event.type;
+    const head = el("div", "trace-head");
+    head.appendChild(el("span", `badge badge-${event.type}`, info.label));
+    if (event.elapsed_ms !== undefined) head.appendChild(el("span", "trace-time", `+${seconds(event.elapsed_ms)}`));
+    if (event.seq !== undefined) head.appendChild(el("span", "trace-seq", `#${event.seq}`));
+    row.appendChild(head);
+    row.appendChild(el("p", "trace-text", info.text));
+    const details = el("details", "raw");
+    details.appendChild(el("summary", null, "Details (raw JSON)"));
+    const pre = el("pre");
+    details.addEventListener("toggle", () => {
+      if (details.open && !pre.textContent) pre.textContent = JSON.stringify(event, null, 2);
+    });
+    details.appendChild(pre);
+    row.appendChild(details);
+    const filter = FILTERS[els.traceFilter.value];
+    row.hidden = Boolean(filter && !filter.has(event.type));
+    return row;
+  }
+
+  function renderTrace(turn) {
+    els.traceList.replaceChildren();
+    if (!turn) {
+      els.traceTurn.textContent = "No turn yet";
+      els.traceEmpty.hidden = false;
+      return;
+    }
+    els.traceTurn.textContent = `Turn ${turn.index}: "${shorten(turn.query, 60)}"`;
+    for (const event of turn.events) els.traceList.appendChild(traceRow(turn, event));
+    els.traceEmpty.hidden = turn.events.length > 0;
+  }
+
+  function addTraceEvent(turn, event) {
+    turn.events.push(event);
+    if (state.selected === turn) {
+      els.traceEmpty.hidden = true;
+      const atBottom = els.traceList.scrollHeight - els.traceList.scrollTop - els.traceList.clientHeight < 40;
+      els.traceList.appendChild(traceRow(turn, event));
+      if (atBottom) els.traceList.scrollTop = els.traceList.scrollHeight;
+    }
+  }
+
+  function applyFilter() {
+    const filter = FILTERS[els.traceFilter.value];
+    for (const row of els.traceList.children) row.hidden = Boolean(filter && !filter.has(row.dataset.type));
+  }
+
+  // ------------------------------------------------------------------ citations panel
+
+  function citationItem(turn, citation) {
+    const item = el("li", `citation citation-${citation.source_kind}`);
+    item.id = `cite-${turn.id}-${citation.marker}`;
+    const head = el("div", "citation-head");
+    head.appendChild(el("span", `marker marker-${String(citation.marker)[0].toLowerCase()}`, citation.marker));
+    head.appendChild(el("span", "citation-kind", citation.source_kind === "chunk" ? "Corpus chunk" : "Web page"));
+    item.appendChild(head);
+    if (citation.source_kind === "chunk") {
+      const id = el("p", "citation-id");
+      id.appendChild(el("span", "field", "Chunk ID "));
+      id.appendChild(el("code", null, citation.chunk_id));
+      item.appendChild(id);
+      const doc = el("p", "citation-doc");
+      doc.appendChild(el("span", "field", "Document "));
+      doc.appendChild(link(citation.url, `PEP ${citation.pep_number}: ${citation.title}`, "source-link"));
+      item.appendChild(doc);
+      if (citation.section_path) {
+        const section = el("p", "citation-section");
+        section.appendChild(el("span", "field", "Section "));
+        section.appendChild(document.createTextNode(citation.section_path));
+        item.appendChild(section);
+      }
+      const actions = el("div", "citation-actions");
+      actions.appendChild(link(citation.url, "Open the PEP", "source-link"));
+      const show = el("button", "link-button", "Show chunk text");
+      show.type = "button";
+      const text = el("pre", "chunk-text");
+      text.hidden = true;
+      show.addEventListener("click", () => toggleChunk(citation.chunk_id, show, text));
+      actions.appendChild(show);
+      item.appendChild(actions);
+      item.appendChild(text);
+    } else {
+      const doc = el("p", "citation-doc");
+      doc.appendChild(link(citation.url, citation.title || citation.url, "source-link"));
+      item.appendChild(doc);
+      const url = safeUrl(citation.url);
+      if (url) item.appendChild(el("p", "citation-url", new URL(url).host));
+    }
+    item.appendChild(el("p", "citation-meta", `Found by ${agentName(citation.agent)} with ${citation.tool}`));
+    return item;
+  }
+
+  async function toggleChunk(chunkId, button, target) {
+    if (!target.hidden) {
+      target.hidden = true;
+      button.textContent = "Show chunk text";
+      return;
+    }
+    target.hidden = false;
+    button.textContent = "Hide chunk text";
+    if (target.dataset.loaded) return;
+    target.textContent = "Loading the chunk...";
+    try {
+      const response = await fetch(CHUNK_URL + encodeURIComponent(chunkId), { cache: "no-store" });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        target.textContent = body.message || `The chunk could not be loaded (HTTP ${response.status}).`;
+        return;
+      }
+      target.textContent = body.text || "(empty chunk)";
+      target.dataset.loaded = "1";
+    } catch (error) {
+      target.textContent = `The chunk could not be loaded: ${error.message}.`;
+    }
+  }
+
+  function renderCitations(turn) {
+    els.citationList.replaceChildren();
+    if (!turn) {
+      els.citationsTurn.textContent = "";
+      els.citationsEmpty.hidden = false;
+      return;
+    }
+    els.citationsTurn.textContent = `Turn ${turn.index}: ${plural(turn.citations.length, "source")}`;
+    for (const citation of turn.citations) els.citationList.appendChild(citationItem(turn, citation));
+    els.citationsEmpty.hidden = turn.citations.length > 0;
+    els.citationsEmpty.textContent = turn.done
+      ? "This answer cites no sources."
+      : "Sources cited in this answer appear here when it finishes.";
+  }
+
+  function selectTurn(turn) {
+    if (state.selected === turn) return;
+    state.selected = turn;
+    for (const t of state.turns) t.view.root.classList.toggle("selected", t === turn);
+    renderTrace(turn);
+    renderCitations(turn);
+  }
+
+  // ------------------------------------------------------------------ routing summary
+
+  function renderRouting(turn) {
+    const box = turn.view.routing;
+    box.replaceChildren();
+    box.appendChild(el("p", "routing-title", "Routing for this turn"));
+    const routes = turn.events.filter((e) => e.type === "agent_route");
+    const agents = routes.filter((e) => e.next_agent !== "finish").map((e) => agentName(e.next_agent));
+    const summary = el("p", "routing-agents");
+    summary.appendChild(el("span", "field", "Agents invoked: "));
+    let invoked = "deciding...";
+    if (agents.length) invoked = agents.join(" -> ");
+    else if (routes.length) invoked = "none (answered directly)";
+    else if (!turn.streaming) invoked = "none (the turn did not run)";
+    summary.appendChild(document.createTextNode(invoked));
+    box.appendChild(summary);
+
+    if (routes.length) {
+      const list = el("ol", "routing-hops");
+      for (const r of routes) {
+        const item = el("li");
+        const finish = r.next_agent === "finish";
+        item.appendChild(el("strong", null, finish ? "Finish: write the final answer" : `Hop ${r.hop}: ${agentName(r.next_agent)}`));
+        item.appendChild(document.createTextNode(` - ${r.routing_reason || "no reason given"}`));
+        if (r.source && r.source !== "llm") item.appendChild(el("span", "tag", r.source));
+        list.appendChild(item);
+      }
+      box.appendChild(list);
+    }
+
+    const llm = turn.events.filter((e) => e.type === "llm_route");
+    if (llm.length) {
+      const calls = turn.events.filter((e) => e.type === "llm_call");
+      const table = el("table", "routing-table");
+      const head = el("tr");
+      for (const name of ["LLM call", "Provider and model", "Rule", "Why"]) head.appendChild(el("th", null, name));
+      table.appendChild(el("thead")).appendChild(head);
+      const body = el("tbody");
+      llm.forEach((r, index) => {
+        const row = el("tr");
+        row.appendChild(el("td", null, `${CALL_SITES[r.call_site] || r.call_site}${r.attempt > 1 ? ` (attempt ${r.attempt})` : ""}`));
+        const provider = el("td");
+        provider.appendChild(el("span", `provider provider-${r.provider}`, providerName(r.provider)));
+        provider.appendChild(document.createTextNode(` ${r.model}`));
+        row.appendChild(provider);
+        row.appendChild(el("td", null, `${r.rule_id} (${r.dimension})`));
+        const why = el("td", "why");
+        why.appendChild(document.createTextNode(shorten(r.reason, 260)));
+        if (r.reason && r.reason.length > 260) why.title = r.reason;
+        row.appendChild(why);
+        row.dataset.index = String(index);
+        body.appendChild(row);
+      });
+      table.appendChild(body);
+      const wrap = el("div", "table-wrap");
+      wrap.appendChild(table);
+      box.appendChild(wrap);
+      const answered = new Set();
+      for (const call of calls) for (const a of call.attempts || []) if (a.outcome === "success") answered.add(a.provider);
+      if (answered.size) {
+        const line = el("p", "routing-providers");
+        line.appendChild(el("span", "field", "Providers that answered: "));
+        line.appendChild(document.createTextNode([...answered].map((p) => `${providerName(p)} (${COMPANIES[p] || p})`).join(", ")));
+        box.appendChild(line);
+      }
+    }
+    if (turn.summary) {
+      const s = turn.summary;
+      box.appendChild(
+        el(
+          "p",
+          "routing-meta",
+          `${seconds(s.turn_ms)} | ${plural(s.hops || 0, "hop")} | ${plural(s.llm_calls_routed || 0, "routed LLM call")} | ${plural(s.citations || 0, "citation")} | answer: ${s.answer_status || "n/a"}${s.agent_errors ? ` | ${plural(s.agent_errors, "captured error")}` : ""}`,
+        ),
+      );
+    }
+    const show = el("button", "link-button", "Show this turn in the trace and citations panels");
+    show.type = "button";
+    show.addEventListener("click", () => selectTurn(turn));
+    box.appendChild(show);
+  }
+
+  // ------------------------------------------------------------------ turns
+
+  function createTurn(query) {
+    els.emptyState.hidden = true;
+    const turn = {
+      id: `t${state.turns.length + 1}-${Math.random().toString(36).slice(2, 8)}`,
+      index: state.turns.length + 1,
+      query,
+      answer: "",
+      events: [],
+      citations: [],
+      done: false,
+      streaming: true,
+      started: performance.now(),
+      firstByteAt: null,
+      lastFrameAt: performance.now(),
+      summary: null,
+      renderPending: false,
+      view: {},
+    };
+    const root = el("article", "turn");
+    const user = el("div", "bubble user");
+    user.appendChild(el("p", "who", "You"));
+    user.appendChild(el("p", "user-text", query));
+    root.appendChild(user);
+    const bot = el("div", "bubble assistant");
+    bot.appendChild(el("p", "who", "Assistant"));
+    const status = el("p", "turn-status", "Sending...");
+    bot.appendChild(status);
+    const answer = el("div", "answer");
+    bot.appendChild(answer);
+    const errors = el("div", "turn-errors");
+    bot.appendChild(errors);
+    const routing = el("div", "routing");
+    bot.appendChild(routing);
+    root.appendChild(bot);
+    els.transcript.appendChild(root);
+    turn.view = { root, status, answer, errors, routing };
+    state.turns.push(turn);
+    selectTurn(turn);
+    renderRouting(turn);
+    root.scrollIntoView({ block: "end", behavior: "smooth" });
+    return turn;
+  }
+
+  function turnError(turn, message) {
+    const box = el("div", "error-box");
+    box.setAttribute("role", "alert");
+    box.appendChild(el("strong", null, "Error: "));
+    box.appendChild(document.createTextNode(message));
+    turn.view.errors.appendChild(box);
+    addTraceEvent(turn, { type: "client_error", message, elapsed_ms: performance.now() - turn.started });
+  }
+
+  function handleFrame(turn, frame) {
+    const data = frame.data || {};
+    turn.lastFrameAt = performance.now();
+    switch (frame.event) {
+      case "trace": {
+        addTraceEvent(turn, data);
+        const activity = activityText(data);
+        if (activity) setActivity(turn, activity);
+        if (data.type === "turn_end") turn.summary = data;
+        if (["agent_route", "llm_route", "llm_call", "turn_end"].includes(data.type)) renderRouting(turn);
+        break;
+      }
+      case "token":
+        if (data.reset) {
+          turn.answer = "";
+          addTraceEvent(turn, { type: "token_reset", reason: data.reason, provider: data.provider });
+        } else {
+          if (!turn.answer) setActivity(turn, "Streaming the answer...");
+          turn.answer += data.text || "";
+        }
+        scheduleAnswer(turn);
+        break;
+      case "citation":
+        turn.citations.push(data);
+        if (state.selected === turn) renderCitations(turn);
+        break;
+      case "error":
+        turnError(turn, data.message || "The server reported an error.");
+        break;
+      case "done":
+        turn.done = true;
+        turn.doneInfo = data;
+        if (data.summary && Object.keys(data.summary).length) turn.summary = { ...turn.summary, ...data.summary };
+        renderRouting(turn);
+        break;
+      default:
+        if (frame.event === "client_error") turnError(turn, data.message);
+    }
+  }
+
+  function setActivity(turn, text) {
+    turn.activity = text;
+    updateStatus(turn);
+  }
+
+  function updateStatus(turn) {
+    const elapsed = ((performance.now() - turn.started) / 1000).toFixed(0);
+    if (turn.streaming) {
+      const quiet = performance.now() - turn.lastFrameAt > QUIET_HINT_MS;
+      const hint = quiet ? " Still working; one model call can take up to a minute." : "";
+      turn.view.status.textContent = `${turn.activity || "Waiting for the server..."} (${elapsed} s)${hint}`;
+      els.activity.textContent = turn.activity || "Waiting...";
+    }
+  }
+
+  function finishStatus(turn, outcome) {
+    turn.streaming = false;
+    const elapsed = ((performance.now() - turn.started) / 1000).toFixed(1);
+    const info = turn.doneInfo || {};
+    let text;
+    if (outcome === "stopped") text = `Stopped after ${elapsed} s.`;
+    else if (outcome === "failed" || info.status === "error") text = `Finished with an error after ${elapsed} s.`;
+    else if (info.answer_status === "partial") text = `Answered in ${elapsed} s, with notes about partial failures (see Notes below).`;
+    else if (info.answer_status === "fallback") text = `Answered in ${elapsed} s from the agents' results (the final-answer model was unavailable).`;
+    else text = `Answered in ${elapsed} s.`;
+    turn.view.status.textContent = text;
+    turn.view.status.dataset.outcome = outcome;
+    renderRouting(turn);
+    scheduleAnswer(turn);
+    if (state.selected === turn) renderCitations(turn);
+  }
+
+  // ------------------------------------------------------------------ sending
+
+  function validate(text) {
+    const trimmed = text.trim();
+    if (!trimmed) return "Please enter a question first.";
+    if (trimmed.length > MAX_QUERY_CHARS) {
+      return `Your message has ${trimmed.length.toLocaleString("en-US")} characters; the limit is ${MAX_QUERY_CHARS.toLocaleString("en-US")}. Please shorten it.`;
+    }
+    return "";
+  }
+
+  function setStreaming(active) {
+    els.send.disabled = active;
+    els.send.textContent = active ? "Streaming..." : "Send";
+    els.stop.hidden = !active;
+    els.form.classList.toggle("busy", active);
+    if (!active) els.activity.textContent = "";
+  }
+
+  async function readError(response) {
+    const fallback = `The server answered HTTP ${response.status}.`;
+    try {
+      const body = await response.json();
+      return body.message || (typeof body.detail === "string" ? body.detail : fallback);
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  async function send(query) {
+    if (state.streaming) return; // one stream at a time; the button is disabled too
+    const problem = validate(query);
+    if (problem) {
+      els.formError.textContent = problem;
+      els.query.focus();
+      return;
+    }
+    els.formError.textContent = "";
+    const generation = state.generation;
+    const turn = createTurn(query.trim());
+    const controller = new AbortController();
+    state.streaming = { turn, controller };
+    setStreaming(true);
+    els.query.value = "";
+    updateCounter();
+    const ticker = window.setInterval(() => updateStatus(turn), 1000);
+    const wake = window.setTimeout(() => {
+      if (turn.firstByteAt === null && state.generation === generation) {
+        showNotice(
+          "Waiting for the server. If the service was idle, Cloud Run may be starting a new instance (a cold start); the first answer can take up to a minute.",
+          "wake",
+        );
+      }
+    }, WAKE_NOTICE_MS);
+    let outcome = "answered";
+    try {
+      const response = await fetch(CHAT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+        body: JSON.stringify({ query: turn.query, session_id: state.sessionId }),
+        signal: controller.signal,
+        cache: "no-store",
+      });
+      const firstByte = () => {
+        if (turn.firstByteAt === null) {
+          turn.firstByteAt = performance.now();
+          if (els.notice.dataset.kind === "wake") showNotice("");
+        }
+      };
+      firstByte();
+      if (!response.ok) {
+        outcome = "failed";
+        turnError(turn, await readError(response));
+        return;
+      }
+      if (!response.body || typeof response.body.getReader !== "function") {
+        outcome = "failed";
+        turnError(turn, "This browser cannot read a streamed response.");
+        return;
+      }
+      setActivity(turn, "Connected; the supervisor is starting...");
+      await readEventStream(response, (frame) => handleFrame(turn, frame), firstByte);
+      if (!turn.done) {
+        outcome = "failed";
+        turnError(turn, "The connection closed before the answer finished. Please try again.");
+      } else if (turn.doneInfo && turn.doneInfo.status === "error") {
+        outcome = "failed";
+      }
+    } catch (error) {
+      if (error && error.name === "AbortError") {
+        outcome = "stopped";
+        if (state.generation === generation) addTraceEvent(turn, { type: "notice", text: "Stopped by the user before the answer finished." });
+      } else {
+        outcome = "failed";
+        turnError(turn, `Network error: the server could not be reached or the connection dropped (${error && error.message ? error.message : "unknown error"}). Check the connection and try again.`);
+      }
+    } finally {
+      window.clearInterval(ticker);
+      window.clearTimeout(wake);
+      if (els.notice.dataset.kind === "wake") showNotice("");
+      if (state.generation === generation) {
+        finishStatus(turn, outcome);
+        state.streaming = null;
+        setStreaming(false);
+        refreshHealth();
+        els.query.focus();
+      }
+    }
+  }
+
+  function stop() {
+    if (state.streaming) state.streaming.controller.abort();
+  }
+
+  function reset() {
+    state.generation += 1;
+    if (state.streaming) state.streaming.controller.abort();
+    state.streaming = null;
+    setStreaming(false);
+    state.sessionId = newSessionId();
+    els.sessionId.textContent = state.sessionId.slice(0, 8);
+    els.sessionId.title = state.sessionId;
+    state.turns = [];
+    state.selected = null;
+    for (const node of [...els.transcript.children]) if (node !== els.emptyState) node.remove();
+    els.emptyState.hidden = false;
+    renderTrace(null);
+    renderCitations(null);
+    showNotice("New conversation started. Earlier messages are not used.", "info");
+    window.setTimeout(() => {
+      if (els.notice.dataset.kind === "info") showNotice("");
+    }, 4000);
+    els.formError.textContent = "";
+    els.query.value = "";
+    updateCounter();
+    els.query.focus();
+  }
+
+  function updateCounter() {
+    const length = els.query.value.trim().length;
+    els.counter.textContent = `${length.toLocaleString("en-US")} / ${MAX_QUERY_CHARS.toLocaleString("en-US")}`;
+    els.counter.classList.toggle("over", length > MAX_QUERY_CHARS);
+    if (els.formError.textContent && !validate(els.query.value)) els.formError.textContent = "";
+  }
+
+  // ------------------------------------------------------------------ health
+
+  const HEALTH_NAMES = {
+    configuration: "Configuration",
+    graph: "Agent graph",
+    providers: "LLM providers",
+    vector_index: "Corpus vector index",
+    metadata_db: "PEP metadata database",
+    tavily_mcp: "Tavily MCP (live web search)",
+    conversation_memory: "Conversation memory",
+  };
+
+  function componentDetail(name, part) {
+    if (name === "providers" && part.detail) {
+      return Object.entries(part.detail)
+        .map(([p, v]) => `${providerName(p)}: ${v.configured ? "configured" : "no key"}, circuit ${v.circuit}`)
+        .join("; ");
+    }
+    if (name === "tavily_mcp") return part.detail || part.state || "";
+    if (name === "vector_index") return `index ${part.present ? "present" : "missing"}, opened: ${part.opened}${part.detail ? ` (${part.detail})` : ""}`;
+    if (name === "conversation_memory") return part.detail || "";
+    return part.detail || "";
+  }
+
+  async function refreshHealth() {
+    const slow = window.setTimeout(() => {
+      els.healthBadge.textContent = "Waking the server...";
+      els.healthBadge.dataset.state = "checking";
+    }, 3000);
+    try {
+      const response = await fetch(HEALTH_URL, { cache: "no-store" });
+      const body = await response.json();
+      const components = body.components || {};
+      const degraded = Object.entries(components).filter(([, part]) => part && part.status === "degraded");
+      els.healthBadge.dataset.state = body.status === "ok" ? "ok" : "degraded";
+      els.healthBadge.textContent =
+        body.status === "ok"
+          ? "Service OK"
+          : `Degraded: ${degraded.map(([name]) => HEALTH_NAMES[name] || name).join(", ") || "see details"}`;
+      els.healthList.replaceChildren();
+      for (const [name, part] of Object.entries(components)) {
+        const item = el("li", `health-item health-${part.status}`);
+        item.appendChild(el("span", "health-status", part.status));
+        item.appendChild(el("strong", null, HEALTH_NAMES[name] || name));
+        const detail = componentDetail(name, part);
+        if (detail) item.appendChild(el("span", "health-detail", ` - ${detail}`));
+        els.healthList.appendChild(item);
+      }
+      els.healthRaw.textContent = JSON.stringify(body, null, 2);
+    } catch (error) {
+      els.healthBadge.dataset.state = "down";
+      els.healthBadge.textContent = "Server unreachable";
+      els.healthRaw.textContent = String(error && error.message);
+    } finally {
+      window.clearTimeout(slow);
+    }
+  }
+
+  // ------------------------------------------------------------------ wiring
+
+  els.form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    send(els.query.value);
+  });
+  els.query.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      if (!els.send.disabled) send(els.query.value);
+    }
+  });
+  els.query.addEventListener("input", updateCounter);
+  els.stop.addEventListener("click", stop);
+  els.reset.addEventListener("click", reset);
+  els.traceFilter.addEventListener("change", applyFilter);
+  els.healthRefresh.addEventListener("click", refreshHealth);
+  els.healthBadge.addEventListener("click", () => {
+    const open = els.healthPanel.hidden;
+    els.healthPanel.hidden = !open;
+    els.healthBadge.setAttribute("aria-expanded", String(open));
+  });
+  for (const button of document.querySelectorAll(".example")) {
+    button.addEventListener("click", () => {
+      els.query.value = button.textContent;
+      updateCounter();
+      els.query.focus();
+    });
+  }
+
+  state.sessionId = newSessionId();
+  els.sessionId.textContent = state.sessionId.slice(0, 8);
+  els.sessionId.title = state.sessionId;
+  updateCounter();
+  refreshHealth();
+})();
