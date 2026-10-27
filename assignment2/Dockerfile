@@ -38,8 +38,8 @@ ENV PATH=/opt/venv/bin:$PATH \
 # to chroma.sqlite3 even when it only reads. With the index writable, the
 # read-only fallback (a temporary copy, which costs about 254 MiB of memory on
 # Cloud Run) is not used (ADR 0036, ADR 0039).
-RUN groupadd --system --gid 10001 app \
- && useradd --system --uid 10001 --gid 10001 --create-home --home-dir /home/app \
+RUN groupadd --gid 10001 app \
+ && useradd --uid 10001 --gid 10001 --create-home --home-dir /home/app \
       --shell /usr/sbin/nologin app
 
 WORKDIR /app

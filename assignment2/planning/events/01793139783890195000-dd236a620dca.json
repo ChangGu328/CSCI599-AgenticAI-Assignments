@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "921e91ddbae7e37590a56da6c7615cac409cf0de",
+  "id": "01793139783890195000-dd236a620dca",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Dockerfile: create the app user and group without --system, so useradd no longer warns that uid 10001 is above SYS_UID_MAX; same uid, gid, home, and shell.",
+  "timestamp_utc": "2026-10-27T22:23:03.890220+00:00"
+}
