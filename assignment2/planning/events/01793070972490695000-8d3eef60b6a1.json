@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-offline-checks-v3-20261027.json",
+      "sha256": "40b32bf74709469b60c674abe63773f30f04228da152052fba37197526222f8b"
+    }
+  ],
+  "git_commit": "1f021f52a7d103641d920f50af6c4d6f25ea8e68",
+  "id": "01793070972490695000-8d3eef60b6a1",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 offline exit checks at 1f021f5 (ADR 0027 notice rewording and query set v3): 185 M4 tests passed; full pytest 499 passed; foundation, ruff, format, mypy, dependency audit, offline probes, and verify_index passed. Supersedes m4-offline-checks-final-20261027.json.",
+  "timestamp_utc": "2026-10-27T03:16:12.490706+00:00"
+}
