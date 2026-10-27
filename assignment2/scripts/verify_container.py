@@ -48,6 +48,7 @@ import os
 import re
 import secrets
 import shutil
+import string
 import subprocess
 import tarfile
 import tempfile
@@ -915,7 +916,15 @@ def image_check(image: str, root: Path = ROOT, scratch_root: Path | None = None)
     }
     if str(config.get("User", "")).split(":")[0] in {"", "0", "root"}:
         issues.append("config: the image runs as root")
-    secret_env = [name for name in env_names if SECRET_NAME.search(name)]
+    # A variable set identically by the pinned base image (the official image sets
+    # GPG_KEY, the public fingerprint that verified the Python source) is the
+    # base's, not this build's; entries are compared, never printed or stored.
+    base_env = set(base_config(root).get("Env") or [])
+    inherited = sorted(
+        str(item).split("=", 1)[0] for item in config.get("Env") or [] if item in base_env
+    )
+    result["config"]["env_inherited_from_base"] = inherited
+    secret_env = [name for name in env_names if SECRET_NAME.search(name) and name not in inherited]
     if secret_env:
         issues.append(f"config: credential-like variables in the image: {', '.join(secret_env)}")
     history = run(["docker", "history", "--no-trunc", "--format", "{{.CreatedBy}}", image])
@@ -977,11 +986,121 @@ def image_check(image: str, root: Path = ROOT, scratch_root: Path | None = None)
         if app_findings:
             issues.append(f"gitleaks /app: {len(app_findings)} findings")
         records = read_records(rootfs / VENV_SITE)
+        result["venv_integrity"] = venv_integrity(rootfs / VENV_SITE)
+        if not result["venv_integrity"]["intact"]:
+            issues.append("venv: installed files differ from their wheel RECORD hashes")
         shutil.rmtree(rootfs, ignore_errors=True)
         result["layers"] = layer_scan(image, info, records, config_path, holder, issues)
     finally:
         shutil.rmtree(holder, ignore_errors=True)
     return {"passed": not issues, "issues": issues, **result}
+
+
+def regular_files(root: Path) -> list[str]:
+    return sorted(
+        path.relative_to(root).as_posix()
+        for path in root.rglob("*")
+        if path.is_file() and not path.is_symlink()
+    )
+
+
+def skipped_by_scanner(paths: Sequence[str], config: Path, holder: Path) -> set[str]:
+    """Paths Gitleaks does not scan. Its default configuration skips some paths
+    (for example anything under site-packages) and file types (for example .bin)
+    by name; content is always scanned. Each path gets a probe file at the same
+    relative path holding one random fake token (never stored or printed); a path
+    whose probe is not reported is a path Gitleaks skips."""
+    root = holder / f"probe-{secrets.token_hex(4)}"
+    alphabet = string.ascii_letters + string.digits
+    token = "ghp_" + "".join(secrets.choice(alphabet) for _ in range(36))
+    for path in paths:
+        target = root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(f'token = "{token}"\n', encoding="utf-8")
+    del token
+    findings, status = gitleaks_dir(root, config, holder)
+    shutil.rmtree(root, ignore_errors=True)
+    if status != "ok":
+        raise RuntimeError(f"coverage probe: {status}")
+    return set(paths) - {finding["path"] for finding in findings}
+
+
+def scan_with_full_coverage(
+    target: Path, config: Path, holder: Path
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Gitleaks over a directory, then again over every file it skipped by name,
+    moved to neutral names, so no file escapes the rules."""
+    paths = regular_files(target)
+    skipped = sorted(skipped_by_scanner(paths, config, holder))
+    rescan = holder / f"rescan-{secrets.token_hex(4)}"
+    names: dict[str, str] = {}
+    for number, path in enumerate(skipped):
+        neutral = f"f{number:06d}.txt"
+        destination = rescan / neutral
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(target / path), destination)
+        names[neutral] = path
+    findings, status = gitleaks_dir(target, config, holder)
+    extra: list[dict[str, Any]] = []
+    rescan_status = "ok"
+    if names:
+        extra, rescan_status = gitleaks_dir(rescan, config, holder)
+        for finding in extra:
+            finding["path"] = names.get(finding["path"], finding["path"])
+            finding["found_on_rescan"] = True
+        for neutral, path in names.items():  # Put the files back for the RECORD check.
+            (target / path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(rescan / neutral), target / path)
+    shutil.rmtree(rescan, ignore_errors=True)
+    by_top: dict[str, int] = {}
+    for path in skipped:
+        top = "/".join(path.split("/")[:3])
+        by_top[top] = by_top.get(top, 0) + 1
+    coverage = {
+        "files": len(paths),
+        "skipped_by_default_rules": len(skipped),
+        "skipped_by_area": dict(sorted(by_top.items())),
+        "rescanned": len(names),
+        "status": status if status != "ok" else rescan_status,
+    }
+    return findings + extra, coverage
+
+
+def venv_integrity(site: Path) -> dict[str, Any]:
+    """Every installed file listed with a hash in a wheel RECORD has those bytes,
+    and every other site-packages file is a compiled .pyc."""
+    venv = site.parents[2]
+    hashes: dict[Path, str] = {}
+    for record in site.glob("*.dist-info/RECORD"):
+        for line in record.read_text(encoding="utf-8", errors="replace").splitlines():
+            parts = line.rsplit(",", 2)
+            if len(parts) == 3 and parts[1].startswith("sha256="):
+                hashes[(site / parts[0]).resolve()] = parts[1]
+    missing: list[str] = []
+    different: list[str] = []
+    for path, expected in hashes.items():
+        if not path.is_relative_to(venv.resolve()):
+            different.append(str(path.name))
+        elif not path.is_file():
+            missing.append(path.relative_to(venv.resolve()).as_posix())
+        elif record_hash(path) != expected:
+            different.append(path.relative_to(venv.resolve()).as_posix())
+    unlisted = [
+        path.relative_to(site).as_posix()
+        for path in site.rglob("*")
+        if path.is_file()
+        and path.resolve() not in hashes
+        and not path.name.endswith(".pyc")
+        and path.name != "RECORD"
+    ]
+    return {
+        "files_with_record_hash": len(hashes),
+        "missing": missing[:20],
+        "different": different[:20],
+        "unlisted_not_pyc": sorted(unlisted)[:50],
+        "unlisted_not_pyc_count": len(unlisted),
+        "intact": not missing and not different and not unlisted,
+    }
 
 
 def layer_scan(
@@ -992,9 +1111,10 @@ def layer_scan(
     holder: Path,
     issues: list[str],
 ) -> dict[str, Any]:
-    """Gitleaks over every layer, so a file hidden by a later layer is scanned too.
-    Each finding must be in a base-image layer, or in an installed file whose bytes
-    equal its wheel's RECORD hash (unmodified upstream package content)."""
+    """Gitleaks over every layer, so a file hidden by a later layer is scanned too,
+    with every file the default rules skip by name scanned again. Each finding must
+    be in a base-image layer, or in an installed file whose bytes equal its wheel's
+    RECORD hash (unmodified upstream package content)."""
     saved = save_layers(image, holder)
     if saved is None:
         issues.append("layers: docker save failed")
@@ -1013,11 +1133,15 @@ def layer_scan(
         except (tarfile.TarError, OSError) as error:
             issues.append(f"layers: layer {index} could not be read ({type(error).__name__})")
             continue
-        findings, status = gitleaks_dir(target, config, holder)
-        if status != "ok":
-            issues.append(f"layers: gitleaks on layer {index}: {status}")
+        try:
+            findings, coverage = scan_with_full_coverage(target, config, holder)
+        except RuntimeError as error:
+            issues.append(f"layers: layer {index}: {error}")
+            continue
+        if coverage["status"] != "ok":
+            issues.append(f"layers: gitleaks on layer {index}: {coverage['status']}")
         origin = "base image" if index < base_layers else "this build"
-        per_layer.append({"index": index, "origin": origin, "findings": len(findings)})
+        per_layer.append({"index": index, "origin": origin, "findings": len(findings), **coverage})
         for finding in findings:
             entry = {**finding, "layer": index, "origin": origin}
             if origin == "base image":
@@ -1056,14 +1180,21 @@ def layer_scan(
     }
 
 
-def base_layer_count(image: str, diff_ids: list[str]) -> int:
-    """How many leading layers come from the pinned base image."""
-    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+def base_inspect(root: Path = ROOT) -> dict[str, Any]:
+    """`docker image inspect` of the runtime stage's pinned base image."""
+    dockerfile = (root / "Dockerfile").read_text(encoding="utf-8")
     bases = [s.value.split()[0] for s in parse_dockerfile(dockerfile) if s.keyword == "FROM"]
     base = docker_json(["docker", "image", "inspect", bases[-1]]) if bases else None
-    if not base:
-        return 0
-    base_ids = list((base[0].get("RootFS") or {}).get("Layers") or [])
+    return dict(base[0]) if base else {}
+
+
+def base_config(root: Path = ROOT) -> dict[str, Any]:
+    return dict(base_inspect(root).get("Config") or {})
+
+
+def base_layer_count(image: str, diff_ids: list[str]) -> int:
+    """How many leading layers come from the pinned base image."""
+    base_ids = list((base_inspect().get("RootFS") or {}).get("Layers") or [])
     count = 0
     for mine, theirs in zip(diff_ids, base_ids, strict=False):
         if mine != theirs:
@@ -1087,10 +1218,19 @@ class Scenario:
     open_stream_at_stop: bool = False
     needs_env_file: bool = False
 
+    @property
+    def expect_probe(self) -> bool:
+        """With an OpenAI key the warm-up builds the retriever, opens the index, and
+        runs one nearest-neighbour query with a stored vector (no network call)."""
+        return "OPENAI_API_KEY" in self.env or self.needs_env_file
+
 
 def scenarios(sentinel: str) -> dict[str, Scenario]:
     """The A1-lesson cases (ADR 0051): each must start and answer /health 200."""
     tmpfs = "/tmp:rw,size=1g,mode=1777"
+    # A sentinel OpenAI key aimed at a closed local port: the warm-up opens the
+    # index and runs its probe query, and no request reaches a real provider.
+    offline_openai = {"OPENAI_API_KEY": sentinel, "OPENAI_BASE_URL": "http://127.0.0.1:9/v1"}
     return {
         "no-keys": Scenario(
             "no-keys",
@@ -1100,15 +1240,19 @@ def scenarios(sentinel: str) -> dict[str, Scenario]:
         "read-only": Scenario(
             "read-only",
             "Read-only root filesystem (index read-only too) with a tmpfs /tmp: the index "
-            "is opened through a temporary copy.",
+            "is opened, and its probe query runs, through a temporary copy. The OpenAI key "
+            "is a sentinel aimed at a closed local port.",
             docker_args=["--read-only", "--tmpfs", tmpfs],
+            env=dict(offline_openai),
             expect_index="copy",
         ),
         "read-only-no-tmp": Scenario(
             "read-only-no-tmp",
             "Read-only root filesystem and no writable /tmp: the index degrades; the app "
-            "still starts and answers.",
+            "still starts and answers. The OpenAI key is a sentinel aimed at a closed "
+            "local port, so the warm-up tries to open the index.",
             docker_args=["--read-only"],
+            env=dict(offline_openai),
             expect_index="degraded",
         ),
         "tavily-unreachable": Scenario(
@@ -1491,7 +1635,6 @@ def run_scenario(
         result["memory_idle_mib"] = memory_mib(name)
         if (payload.get("warmup") or {}).get("state") != "finished":
             issues.append("warm-up did not finish")
-        issues += expectation_issues(scenario, health)
 
         checks: dict[str, Any] = {}
         status, headers, body = http.get("/")
@@ -1520,6 +1663,13 @@ def run_scenario(
         if scenario.expect_index == "degraded" and chunk_status == 200:
             issues.append("the chunk viewer answered although the index should be degraded")
         result["checks"] = checks
+        # Judged after the chunk request: without an OpenAI key the warm-up does
+        # not open the index, and the chunk viewer is then its first user.
+        after_status, _, after_body = http.get("/health")
+        after = json.loads(after_body or b"{}") if after_status == 200 else {}
+        texts.append(json.dumps(after))
+        result["health_after_checks"] = summarize_health(after)
+        issues += expectation_issues(scenario, health, result["health_after_checks"])
 
         if scenario.network and not scenario.open_stream_at_stop:
             turns = paid_turns if scenario.name == "keys" else 1
@@ -1569,17 +1719,21 @@ def run_scenario(
     return {**result, "passed": not issues, "issues": issues}
 
 
-def expectation_issues(scenario: Scenario, health: dict[str, Any]) -> list[str]:
+def expectation_issues(
+    scenario: Scenario, health: dict[str, Any], after: dict[str, Any] | None = None
+) -> list[str]:
+    """`health` is read when the warm-up finished; `after`, after the chunk request."""
     issues: list[str] = []
-    index = health.get("vector_index") or {}
-    check = str(index.get("warmup_check") or "")
-    if scenario.expect_index == "writable":
-        if index.get("read_only_copy") or not check.startswith("ok"):
-            issues.append("the index was not opened in place")
-    elif scenario.expect_index == "copy":
-        if not index.get("read_only_copy") or not check.startswith("ok"):
-            issues.append("the read-only index was not opened through a copy")
-    elif index.get("status") != "degraded":
+    later = after if after is not None else health
+    index = later.get("vector_index") or {}
+    check = str((health.get("vector_index") or {}).get("warmup_check") or "")
+    if scenario.expect_probe and scenario.expect_index != "degraded" and not check.startswith("ok"):
+        issues.append("the warm-up's index probe query did not pass")
+    if scenario.expect_index == "writable" and index.get("read_only_copy"):
+        issues.append("the index was not opened in place")
+    elif scenario.expect_index == "copy" and not index.get("read_only_copy"):
+        issues.append("the read-only index was not opened through a copy")
+    elif scenario.expect_index == "degraded" and index.get("status") != "degraded":
         issues.append("the index should be degraded")
     if not str((health.get("warmup") or {}).get("metadata_db", "")).startswith("ok"):
         issues.append("the metadata database check did not pass")

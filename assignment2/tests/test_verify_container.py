@@ -11,6 +11,9 @@ import base64
 import hashlib
 import importlib.util
 import json
+import secrets
+import shutil
+import string
 import sys
 import tempfile
 import unittest
@@ -249,6 +252,58 @@ class ImageContentTests(unittest.TestCase):
             kept = vc.summarize_findings(raw, prefix)
         self.assertEqual([{"rule": "generic-api-key", "path": "app/x.py", "line": 3}], kept)
 
+    def test_venv_integrity_detects_changed_and_unlisted_files(self) -> None:
+        with tempfile.TemporaryDirectory() as holder:
+            site = Path(holder) / "venv" / "lib" / "python3.13" / "site-packages"
+            (site / "pkg").mkdir(parents=True)
+            (site / "pkg" / "m.py").write_bytes(b"x = 1\n")
+            (site / "pkg" / "m.cpython-313.pyc").write_bytes(b"compiled")
+            info = site / "pkg-1.0.dist-info"
+            info.mkdir()
+            line = f"pkg/m.py,{vc.record_hash(site / 'pkg' / 'm.py')},6\n"
+            (info / "RECORD").write_text(line + "pkg-1.0.dist-info/RECORD,,\n")
+            self.assertTrue(vc.venv_integrity(site)["intact"])
+            (site / "pkg" / "m.py").write_bytes(b"x = 2\n")
+            (site / "pkg" / "added.py").write_bytes(b"planted\n")
+            result = vc.venv_integrity(site)
+            self.assertFalse(result["intact"])
+            self.assertEqual(["lib/python3.13/site-packages/pkg/m.py"], result["different"])
+            self.assertEqual(["pkg/added.py"], result["unlisted_not_pyc"])
+
+
+@unittest.skipIf(shutil.which("gitleaks") is None, "gitleaks is not installed")
+class ScannerCoverageTests(unittest.TestCase):
+    """Gitleaks' default rules skip some paths by name; the verifier rescans them."""
+
+    def setUp(self) -> None:
+        self.holder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.holder.cleanup)
+        self.root = Path(self.holder.name)
+        self.target = self.root / "layer"
+        alphabet = string.ascii_letters + string.digits
+        self.line = 'token = "ghp_' + "".join(secrets.choice(alphabet) for _ in range(36)) + '"\n'
+        for path in ("app/src/m.py", "opt/venv/lib/site-packages/p/m.py", "app/idx/d.bin"):
+            (self.target / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.target / path).write_text(self.line, encoding="utf-8")
+
+    def test_default_rules_skip_site_packages_and_bin_files(self) -> None:
+        skipped = vc.skipped_by_scanner(
+            vc.regular_files(self.target), ROOT / ".gitleaks.toml", self.root
+        )
+        self.assertEqual({"opt/venv/lib/site-packages/p/m.py", "app/idx/d.bin"}, skipped)
+
+    def test_full_coverage_finds_a_token_in_a_skipped_path(self) -> None:
+        findings, coverage = vc.scan_with_full_coverage(
+            self.target, ROOT / ".gitleaks.toml", self.root
+        )
+        self.assertEqual(
+            ["app/idx/d.bin", "app/src/m.py", "opt/venv/lib/site-packages/p/m.py"],
+            sorted(finding["path"] for finding in findings),
+        )
+        self.assertEqual(2, coverage["rescanned"])
+        self.assertEqual(self.line, (self.target / "app/idx/d.bin").read_text())
+        self.assertNotIn(self.line.strip(), json.dumps(findings))
+
 
 class RunHelperTests(unittest.TestCase):
     def test_parse_sse(self) -> None:
@@ -329,6 +384,14 @@ class RunHelperTests(unittest.TestCase):
         in_place = {**health, "vector_index": {**health["vector_index"], "read_only_copy": False}}
         self.assertTrue(vc.expectation_issues(scenario, in_place))
         self.assertTrue(vc.expectation_issues(vc.scenarios("s")["no-keys"], health))
+        # Without an OpenAI key the warm-up cannot open the index; the state after
+        # the chunk request decides, and no probe query is expected.
+        no_keys = vc.scenarios("s")["no-keys"]
+        self.assertFalse(no_keys.expect_probe)
+        before = {**in_place, "vector_index": {"status": "degraded", "warmup_check": "failed"}}
+        self.assertEqual([], vc.expectation_issues(no_keys, before, in_place))
+        failed_probe = {**health, "vector_index": {**health["vector_index"], "warmup_check": "x"}}
+        self.assertTrue(vc.expectation_issues(scenario, failed_probe))
 
 
 class ScenarioSafetyTests(unittest.TestCase):
@@ -339,6 +402,9 @@ class ScenarioSafetyTests(unittest.TestCase):
                 for key, value in scenario.env.items():
                     if vc.SECRET_NAME.search(key):
                         self.assertEqual(sentinel, value)
+                    if key.endswith("_BASE_URL") or key.endswith("_MCP_URL"):
+                        # Fake keys only ever go to a local or in-network endpoint.
+                        self.assertRegex(value, r"^http://(127\.0\.0\.1|a2-m7-tarpit)")
                 self.assertEqual(name == "keys", scenario.needs_env_file)
                 self.assertNotIn("--env-file", scenario.docker_args)
 
