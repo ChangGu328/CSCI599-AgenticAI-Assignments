@@ -15,7 +15,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from test_api_doubles import api_world, corpus_scenario, post_chat
-from test_graph_doubles import SENTINEL, fake_settings, unreachable_factory
+from test_graph_doubles import SENTINEL, fake_settings, route, unreachable_factory
 
 from src.api.app import STATIC_DIR, create_app
 from src.api.runtime import LoadedSettings, Runtime, RuntimeHolder, load_settings
@@ -327,3 +327,26 @@ def test_a_build_without_the_page_still_serves_the_api(tmp_path: Path) -> None:
     with TestClient(app) as client:
         assert client.get("/").status_code == 503
         assert client.get("/health").status_code == 200
+
+
+# ------------------------------------------------------------------ sessions (GT-13)
+
+
+@pytest.mark.asyncio
+async def test_a_new_session_after_reset_sees_none_of_the_old_conversation(
+    tmp_path: Path,
+) -> None:
+    """The page's Reset sends a new session_id; the server keeps sessions apart, and the
+    same session continues its own conversation."""
+    scenario = corpus_scenario()
+    scenario.scripts["supervisor"] = [route("finish", reason="direct reply")]
+    scenario.scripts["finalize"] = ["Noted."]
+    api = api_world(tmp_path, scenario)
+    old, new = "session-before-reset", "session-after-reset"
+    await post_chat(api.app, {"query": "My project codename is BLUEHERON.", "session_id": old})
+    await post_chat(api.app, {"query": "What is my project codename?", "session_id": old})
+    await post_chat(api.app, {"query": "What is my project codename?", "session_id": new})
+    prompts = ["\n".join(str(m.content) for m in call) for call in scenario.seen["finalize"]]
+    assert "BLUEHERON" in prompts[1]  # the same session remembers its first turn
+    assert "BLUEHERON" not in prompts[2]  # the new session does not
+    assert "Earlier conversation:\n(none)" in prompts[2]

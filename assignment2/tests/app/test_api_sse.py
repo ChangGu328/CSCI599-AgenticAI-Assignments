@@ -216,7 +216,7 @@ def test_on_close_runs_when_the_stream_ends() -> None:
 
 
 def test_frames_are_one_ascii_data_line_of_json() -> None:
-    frame = encode("token", {"text": "line one\nline two é \ud800"}, Redactor())
+    frame = encode("token", {"text": "line one\nline two \u00e9 \ud800"}, Redactor())
     text = frame.decode("ascii")
     assert text.startswith("event: token\ndata: ") and text.endswith("\n\n")
     assert text.count("\n") == 3
@@ -314,3 +314,21 @@ async def test_a_second_stream_for_a_busy_session_gets_409(tmp_path: Path) -> No
                     "/api/chat", json={"query": "hi", "session_id": "session-other-1"}
                 )
                 assert other.status_code == 200
+
+
+def test_the_documented_frame_table_matches_the_code() -> None:
+    """Drift check for `docs/sections/api-and-frontend.md` (frames and stated bounds)."""
+    from src.api.chat import KEEPALIVE_SECONDS, STREAM_GRACE_SECONDS
+    from src.api.schemas import MAX_QUERY_CHARS
+    from src.config import ASSIGNMENT_ROOT
+
+    doc = (ASSIGNMENT_ROOT / "docs/sections/api-and-frontend.md").read_text(encoding="utf-8")
+    table = doc.split("<!-- sse-frames:begin -->")[1].split("<!-- sse-frames:end -->")[0]
+    documented = [line.split("|")[1].strip().strip("`") for line in table.strip().splitlines()[2:]]
+    assert sorted(documented) == sorted(FRAME_EVENTS) and len(documented) == 5
+    assert (
+        f"every {KEEPALIVE_SECONDS:g}\n  seconds" in doc
+        or f"every {KEEPALIVE_SECONDS:g} seconds" in doc
+    )
+    assert f"plus {STREAM_GRACE_SECONDS:g} seconds" in doc
+    assert f"1 to {MAX_QUERY_CHARS:,} characters" in doc

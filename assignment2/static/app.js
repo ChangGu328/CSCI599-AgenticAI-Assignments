@@ -272,7 +272,7 @@
         target().appendChild(h);
         continue;
       }
-      const bullet = /^\s*(?:[-*•]|(\d+)[.)])\s+(.*)$/.exec(line);
+      const bullet = /^\s*(?:[-*\u2022]|(\d+)[.)])\s+(.*)$/.exec(line);
       if (bullet) {
         const ordered = Boolean(bullet[1]);
         if (!list || list.ordered !== ordered) {
