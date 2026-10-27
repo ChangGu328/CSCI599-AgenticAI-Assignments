@@ -77,6 +77,10 @@ RATE_LIMIT_STATUS: Final = 429
 RATE_LIMIT_BACKOFF_SECONDS: Final = 1.5
 MIN_RETRY_SECONDS: Final = 2.0
 DEADLINE_MARGIN_SECONDS: Final = 0.5
+# Bound on the closing DELETE of a stateful MCP session: it only releases the
+# server's session, so a slow answer must not hold a finished or cancelled call open
+# (M4 input; ADR 0040 P6).
+CLOSE_SECONDS: Final = 2.0
 UNREADABLE_RESULT: Final = "The Tavily result could not be read."
 
 # The `time.monotonic()` time by which the current tool call must end. The agent loop
@@ -200,6 +204,16 @@ def retry_after_seconds(value: Any) -> float | None:
     if when.tzinfo is None:
         return None
     return max(0.0, (when - datetime.now(UTC)).total_seconds())
+
+
+async def _bound_close(request: Any) -> None:
+    """httpx request hook: the closing DELETE gets a short timeout of its own."""
+    if str(request.method) == "DELETE":
+        timeout = dict(request.extensions.get("timeout") or {})
+        for name in ("connect", "read", "write", "pool"):
+            current = timeout.get(name)
+            timeout[name] = CLOSE_SECONDS if current is None else min(current, CLOSE_SECONDS)
+        request.extensions["timeout"] = timeout
 
 
 async def _note_response(response: Any) -> None:
@@ -502,6 +516,7 @@ class TavilyMCP:
 
             client = create_mcp_http_client(*args, **kwargs)
         hooks = client.event_hooks
+        hooks["request"] = [*hooks.get("request", []), _bound_close]
         hooks["response"] = [*hooks.get("response", []), _note_response]
         client.event_hooks = hooks
         return client
