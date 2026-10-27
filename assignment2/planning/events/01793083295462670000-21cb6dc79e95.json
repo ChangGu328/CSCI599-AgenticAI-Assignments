@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0031-snapshot-20261027.md",
+      "sha256": "a8397fcbff95998cd7bcd5446be385ca739e0622fd6b007c1e98a3e2266cee10"
+    }
+  ],
+  "git_commit": "35ad7fafd91c11d8f65fab3e878d1ee415d24028",
+  "id": "01793083295462670000-21cb6dc79e95",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0031: linear marker patterns (item (?:[SW]\\s*)?\\d+, spaced groups start only at a whitespace-run start, tokens never start at whitespace) with a differential equivalence test; an open tail is a marker only if it matches the group grammar without the closing bracket; the stream holds trailing whitespace and group prefixes; malformed-JSON tool calls are not-run agent errors; 429s seen by an httpx response hook are classified and retried; state rechecked after the wait; robust parsing; wait capped at run time; worker builds its update before node_end. No live rerun.",
+  "timestamp_utc": "2026-10-27T06:41:35.462686+00:00"
+}
