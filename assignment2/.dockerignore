@@ -1,0 +1,26 @@
+# The Docker build context is an allowlist (ADR 0051): everything is excluded,
+# then only what the Dockerfile copies is let back in. .env, tests, planning
+# records, scripts, local environments, and caches never reach the builder.
+*
+!main.py
+!requirements.txt
+!src
+!static
+!chroma_index
+!data/corpus/manifest-v2.json
+!data/generated/index_manifest.json
+!data/generated/peps.sqlite
+
+# Never, even inside an allowed directory.
+**/__pycache__
+**/*.py[cod]
+**/.DS_Store
+**/._*
+**/.env
+**/.env.*
+**/node_modules
+**/*.pem
+**/*.key
+**/*-journal
+**/*-wal
+**/*-shm

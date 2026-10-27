@@ -1,0 +1,390 @@
+"""T-CON-01 and the container verifier's own logic (standard library, no Docker).
+
+The contract test reads the real Dockerfile and ignore files. The other tests feed
+the verifier's pure functions small synthetic inputs, including mutated
+Dockerfiles that each break one rule of the handout shape or ADR 0051.
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import importlib.util
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "verify_container.py"
+SPEC = importlib.util.spec_from_file_location("verify_container", SCRIPT)
+assert SPEC is not None and SPEC.loader is not None
+vc = importlib.util.module_from_spec(SPEC)
+# Dataclasses resolve their annotations through sys.modules.
+sys.modules[SPEC.name] = vc
+SPEC.loader.exec_module(vc)
+
+DOCKERFILE = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+CANCEL_WAIT = vc.cancel_wait_seconds((ROOT / "src/api/chat.py").read_text(encoding="utf-8"))
+
+
+def issues_for(text: str) -> list[str]:
+    return list(vc.dockerfile_issues(text, CANCEL_WAIT)[1])
+
+
+class ContractTests(unittest.TestCase):
+    """T-CON-01: the static Dockerfile contract on the committed files."""
+
+    def test_the_committed_files_meet_the_contract(self) -> None:
+        result = vc.contract(ROOT)
+        self.assertEqual([], result["issues"])
+        facts = result["facts"]["dockerfile"]
+        self.assertGreaterEqual(facts["stages"], 2)
+        self.assertNotIn(facts["user"].split(":")[0], {"", "0", "root"})
+        self.assertEqual(facts["index_owner"].split(":")[0], facts["user"].split(":")[0])
+        self.assertLess(
+            facts["graceful_shutdown_seconds"] + facts["stream_cancel_wait_seconds"],
+            vc.CLOUD_RUN_SIGTERM_GRACE_SECONDS,
+        )
+
+    def test_the_cancel_wait_constant_is_found(self) -> None:
+        self.assertIsNotNone(CANCEL_WAIT)
+
+    def test_each_rule_catches_its_mutation(self) -> None:
+        build_from = DOCKERFILE.split("FROM ")[1].split()[0]
+        cases = {
+            "multi-stage": DOCKERFILE.split("\nFROM ", 2)[0]
+            + "\n"
+            + DOCKERFILE.split("\nFROM ", 2)[2].split("\n", 1)[1],
+            "is not python:3.13-slim": DOCKERFILE.replace(build_from, "python:3.12-slim", 1),
+            "not pinned by digest": DOCKERFILE.replace("@" + build_from.split("@")[1], "", 1),
+            "runs as root": DOCKERFILE.replace("USER 10001:10001", "USER root"),
+            "sets no USER": DOCKERFILE.replace("USER 10001:10001\n", ""),
+            "does not read the PORT": DOCKERFILE.replace('\\"${PORT:-8080}\\"', "8080"),
+            "does not bind 0.0.0.0": DOCKERFILE.replace("--host 0.0.0.0", "--host 127.0.0.1"),
+            "without --require-hashes": DOCKERFILE.replace("--require-hashes ", ""),
+            "build from source": DOCKERFILE.replace("--only-binary=:all: ", ""),
+            "copies the whole context": DOCKERFILE.replace("COPY main.py ./", "COPY . ."),
+            "copies an env file": DOCKERFILE.replace("COPY main.py ./", "COPY main.py .env ./"),
+            "before Cloud Run's SIGKILL": DOCKERFILE.replace(
+                "--timeout-graceful-shutdown 4", "--timeout-graceful-shutdown 6"
+            ),
+            "no --timeout-graceful-shutdown": DOCKERFILE.replace(
+                " --timeout-graceful-shutdown 4", ""
+            ),
+            "not in exec": DOCKERFILE.replace(
+                'CMD ["sh", "-c", "exec uvicorn main:app --host 0.0.0.0 --port '
+                '\\"${PORT:-8080}\\" --timeout-graceful-shutdown 4"]',
+                "CMD exec uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080} "
+                "--timeout-graceful-shutdown 4",
+            ),
+            "would not be PID 1": DOCKERFILE.replace('"exec uvicorn', '"uvicorn'),
+            "not copied --chown": DOCKERFILE.replace(
+                "--chown=10001:10001 chroma_index", "chroma_index"
+            ),
+            "sets OPENAI_API_KEY": DOCKERFILE.replace(
+                "PYTHONUNBUFFERED=1 \\", "PYTHONUNBUFFERED=1 OPENAI_API_KEY=x \\"
+            ),
+            "runs a Node tool": DOCKERFILE.replace(
+                "RUN python -m compileall", "RUN npm install && python -m compileall"
+            ),
+            "does not copy chroma_index": DOCKERFILE.replace(
+                "COPY --chown=10001:10001 chroma_index ./chroma_index\n", ""
+            ),
+            "does not EXPOSE 8080": DOCKERFILE.replace("EXPOSE 8080\n", ""),
+            "copies nothing from a build stage": DOCKERFILE.replace(
+                "COPY --from=build /opt/venv /opt/venv\n", ""
+            ),
+        }
+        for expected, mutated in cases.items():
+            with self.subTest(rule=expected):
+                self.assertNotEqual(DOCKERFILE, mutated, "the mutation did not apply")
+                found = issues_for(mutated)
+                self.assertTrue(
+                    any(expected in issue for issue in found), f"{expected!r} not in {found}"
+                )
+
+    def test_parser_joins_continuations_and_skips_comments(self) -> None:
+        text = "# c\nFROM a AS b\nRUN one \\\n  # inside\n  two\n\nFROM c\nUSER 5\n"
+        steps = vc.parse_dockerfile(text)
+        self.assertEqual(["FROM", "RUN", "FROM", "USER"], [s.keyword for s in steps])
+        self.assertEqual("one two", steps[1].value)
+        self.assertEqual([0, 0, 1, 1], [s.stage for s in steps])
+        self.assertEqual(3, steps[1].line)
+
+
+class IgnoreFileTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.docker = (ROOT / ".dockerignore").read_text(encoding="utf-8")
+        self.gcloud = (ROOT / ".gcloudignore").read_text(encoding="utf-8")
+
+    def check_docker(self, text: str) -> list[str]:
+        return list(vc.allowlist_issues("d", text, vc.DOCKER_ALLOW, vc.DOCKER_NEVER, True))
+
+    def test_committed_ignore_files_are_allowlists(self) -> None:
+        self.assertEqual([], self.check_docker(self.docker))
+        self.assertEqual(
+            [],
+            vc.allowlist_issues("g", self.gcloud, vc.GCLOUD_ALLOW, vc.GCLOUD_NEVER, False),
+        )
+
+    def test_mutations_are_caught(self) -> None:
+        cases = {
+            "first rule is not": self.docker.replace("\n*\n", "\n", 1),
+            "allows more": self.docker.replace("!main.py", "!main.py\n!tests"),
+            "not allowed back in": self.docker.replace("!chroma_index\n", ""),
+            "missing the rule **/.env": self.docker.replace("**/.env\n", ""),
+            "includes another": self.docker + "#!include:.gitignore\n",
+            "may be undone": self.docker.replace("**/.env\n", "").replace(
+                "!main.py", "**/.env\n!main.py"
+            ),
+        }
+        for expected, mutated in cases.items():
+            with self.subTest(rule=expected):
+                found = self.check_docker(mutated)
+                self.assertTrue(any(expected in issue for issue in found), found)
+
+    def test_gcloud_upload_keeps_the_generated_index(self) -> None:
+        lines = vc.ignore_lines(self.gcloud)
+        for needed in ("!chroma_index/**", "!data/generated/peps.sqlite", "!Dockerfile"):
+            self.assertIn(needed, lines)
+        self.assertNotIn("#!include:.gitignore", self.gcloud)
+
+
+class RequirementsTests(unittest.TestCase):
+    def test_unpinned_or_unhashed_lines_are_reported(self) -> None:
+        text = "a==1 \\\n    --hash=sha256:00\nb>=2\n"
+        facts, issues = vc.requirements_issues(text)
+        self.assertEqual(2, facts["pinned_packages"])
+        self.assertTrue(any("not pinned" in issue for issue in issues))
+        self.assertTrue(any("fewer hashes" in issue for issue in issues))
+
+    def test_header_is_ignored_when_comparing_exports(self) -> None:
+        self.assertEqual(
+            vc.strip_header("# one\n# two\na==1\n"), vc.strip_header("# other\na==1\n")
+        )
+
+
+class ImageContentTests(unittest.TestCase):
+    def member(self, path: str, uid: int = 0, mode: int = 0o644, kind: str = "file") -> object:
+        return vc.Member(path, kind, uid, uid, mode, 1)
+
+    def test_forbidden_paths(self) -> None:
+        members = [
+            self.member("app/main.py"),
+            self.member("app/.env"),
+            self.member("usr/lib/x/.env.local"),
+            self.member("app/tests/test_x.py"),
+            self.member("app/planning/STATUS.md"),
+            self.member("opt/venv/lib/node_modules/x/index.js"),
+            self.member("app/data/generated/cache/a.tar.gz"),
+            self.member("app/keys/id_ed25519"),
+            self.member("app/src/environment.py"),
+        ]
+        self.assertEqual(
+            [
+                "app/.env",
+                "app/data/generated/cache/a.tar.gz",
+                "app/keys/id_ed25519",
+                "app/planning/STATUS.md",
+                "app/tests/test_x.py",
+                "opt/venv/lib/node_modules/x/index.js",
+                "usr/lib/x/.env.local",
+            ],
+            vc.forbidden_paths(members),
+        )
+
+    def test_ownership_rules(self) -> None:
+        members = [
+            self.member("app/chroma_index", vc.RUNTIME_UID, kind="dir"),
+            self.member("app/chroma_index/chroma.sqlite3", vc.RUNTIME_UID),
+            self.member("app/chroma_index/x/header.bin", 0),
+            self.member("app/src/api/app.py", vc.RUNTIME_UID),
+            self.member("app/main.py", 0, 0o666),
+            self.member("app/static/app.js", 0),
+        ]
+        found = vc.ownership_issues(members)
+        self.assertEqual(3, len(found))
+        self.assertTrue(any("header.bin is not owned" in issue for issue in found))
+        self.assertTrue(any("app.py is owned by the runtime user" in issue for issue in found))
+        self.assertTrue(any("main.py is world-writable" in issue for issue in found))
+
+    def test_record_hash_matches_the_wheel_record_format(self) -> None:
+        with tempfile.TemporaryDirectory() as holder:
+            site = Path(holder)
+            (site / "pkg").mkdir()
+            (site / "pkg" / "m.py").write_bytes(b"print(1)\n")
+            digest = base64.urlsafe_b64encode(hashlib.sha256(b"print(1)\n").digest())
+            expected = "sha256=" + digest.rstrip(b"=").decode()
+            info = site / "pkg-1.0.dist-info"
+            info.mkdir()
+            (info / "RECORD").write_text(f"pkg/m.py,{expected},9\npkg-1.0.dist-info/RECORD,,\n")
+            self.assertEqual({"pkg/m.py": expected}, vc.read_records(site))
+            self.assertEqual(expected, vc.record_hash(site / "pkg" / "m.py"))
+
+    def test_findings_keep_no_matched_text(self) -> None:
+        with tempfile.TemporaryDirectory() as holder:
+            prefix = Path(holder)
+            raw = [
+                {
+                    "RuleID": "generic-api-key",
+                    "File": str(prefix / "app" / "x.py"),
+                    "StartLine": 3,
+                    "Match": "REDACTED",
+                    "Secret": "REDACTED",
+                    "Fingerprint": "f",
+                }
+            ]
+            kept = vc.summarize_findings(raw, prefix)
+        self.assertEqual([{"rule": "generic-api-key", "path": "app/x.py", "line": 3}], kept)
+
+
+class RunHelperTests(unittest.TestCase):
+    def test_parse_sse(self) -> None:
+        lines = [
+            ": keep-alive",
+            "event: token",
+            'data: {"text": "a"}',
+            "",
+            "event: done",
+            'data: {"status": "error"}',
+            "data: more",
+            "",
+        ]
+        self.assertEqual(
+            [("token", '{"text": "a"}'), ("done", '{"status": "error"}\nmore')],
+            vc.parse_sse(lines),
+        )
+
+    def test_summarize_stream(self) -> None:
+        frames = [
+            ("trace", json.dumps({"type": "turn_start"})),
+            ("error", json.dumps({"code": "providers_unavailable", "message": "m"})),
+            ("done", json.dumps({"status": "error"})),
+        ]
+        summary = vc.summarize_stream(
+            {
+                "status": 200,
+                "headers": {"content-type": "text/event-stream", "x-accel-buffering": "no"},
+                "frames": frames,
+            }
+        )
+        self.assertEqual("done", summary["last_frame"])
+        self.assertEqual(["providers_unavailable"], summary["error_codes"])
+        self.assertEqual("error", summary["done_status"])
+        self.assertEqual([], vc.stream_issues(summary, expect_error=True))
+        broken = {**summary, "last_frame": "token", "x_accel_buffering": None}
+        self.assertEqual(2, len(vc.stream_issues(broken, expect_error=True)))
+
+    def test_summarize_health_keeps_statuses_only(self) -> None:
+        payload = {
+            "status": "degraded",
+            "warmup": {"state": "finished", "vector_index": "ok (16591 chunks)"},
+            "components": {
+                "configuration": {
+                    "status": "ok",
+                    "credentials": {"openai": False, "tavily": True},
+                },
+                "vector_index": {
+                    "status": "ok",
+                    "warmup_check": "ok (16591 chunks)",
+                    "read_only_copy": True,
+                    "path": "/app/chroma_index",
+                },
+                "tavily_mcp": {"status": "unavailable", "state": "failed", "detail": "x"},
+            },
+        }
+        summary = vc.summarize_health(payload)
+        self.assertEqual("degraded", summary["status"])
+        self.assertTrue(summary["vector_index"]["read_only_copy"])
+        self.assertEqual({"openai": False, "tavily": True}, summary["credentials_configured"])
+        self.assertNotIn("detail", json.dumps(summary))
+        self.assertNotIn("/app/chroma_index", json.dumps(summary))
+
+    def test_parse_memory(self) -> None:
+        self.assertEqual(512.3, vc.parse_memory("512.3MiB / 1GiB"))
+        self.assertEqual(1228.8, vc.parse_memory("1.2GiB / 2GiB"))
+        self.assertEqual(0.5, vc.parse_memory("512KiB / 1GiB"))
+        self.assertIsNone(vc.parse_memory("--"))
+
+    def test_expectations(self) -> None:
+        scenario = vc.scenarios("s")["read-only"]
+        health = {
+            "vector_index": {"status": "ok", "read_only_copy": True, "warmup_check": "ok (1)"},
+            "warmup": {"metadata_db": "ok (745 PEPs)"},
+            "tavily_mcp": {},
+        }
+        self.assertEqual([], vc.expectation_issues(scenario, health))
+        in_place = {**health, "vector_index": {**health["vector_index"], "read_only_copy": False}}
+        self.assertTrue(vc.expectation_issues(scenario, in_place))
+        self.assertTrue(vc.expectation_issues(vc.scenarios("s")["no-keys"], health))
+
+
+class ScenarioSafetyTests(unittest.TestCase):
+    def test_fake_keys_are_the_sentinel_and_only_keys_uses_an_env_file(self) -> None:
+        sentinel = "sentinel-value"
+        for name, scenario in vc.scenarios(sentinel).items():
+            with self.subTest(scenario=name):
+                for key, value in scenario.env.items():
+                    if vc.SECRET_NAME.search(key):
+                        self.assertEqual(sentinel, value)
+                self.assertEqual(name == "keys", scenario.needs_env_file)
+                self.assertNotIn("--env-file", scenario.docker_args)
+
+    def test_guards_return_before_any_docker_call(self) -> None:
+        scenarios = vc.scenarios("s")
+        refused = vc.run_scenario("img", scenarios["keys"], "s")
+        self.assertFalse(refused["passed"])
+        self.assertIn("this scenario needs --env-file", refused["issues"])
+        paid = vc.run_scenario("img", scenarios["no-keys"], "s", paid_turns=1)
+        self.assertIn("--paid-turns applies only to keys", paid["issues"])
+
+    def test_synthetic_context_never_copies_file_content(self) -> None:
+        with tempfile.TemporaryDirectory() as holder:
+            root = Path(holder) / "a2"
+            for name in ("Dockerfile", ".dockerignore", ".gcloudignore"):
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text("*\n", encoding="utf-8")
+            (root / "src" / "__pycache__").mkdir(parents=True)
+            (root / "src" / "a.py").write_text("real code\n", encoding="utf-8")
+            (root / "src" / "__pycache__" / "a.pyc").write_bytes(b"x")
+            (root / ".env").write_text("REAL=1\n", encoding="utf-8")
+            (root / "main.py").write_text("real\n", encoding="utf-8")
+            target = Path(holder) / "copy"
+            expected = vc.synthetic_tree(root, target)
+            self.assertEqual(["main.py", "src/a.py"], expected)
+            self.assertEqual("", (target / "src" / "a.py").read_text(encoding="utf-8"))
+            self.assertEqual("probe\n", (target / ".env").read_text(encoding="utf-8"))
+
+    def test_suite_extras_leave_out_runtime_files_and_env_files(self) -> None:
+        with tempfile.TemporaryDirectory() as holder:
+            root = Path(holder) / "a2"
+            for name in (
+                "main.py",
+                "src/x.py",
+                "static/app.js",
+                "chroma_index/c.sqlite3",
+                "data/generated/peps.sqlite",
+                "data/corpus/manifest-v2.json",
+                "requirements.txt",
+                ".env",
+                ".env.local",
+                "tests/app/test_x.py",
+                "docs/sections/a.md",
+                "pyproject.toml",
+            ):
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text("x\n", encoding="utf-8")
+            target = Path(holder) / "repo"
+            self.assertEqual(3, vc.copy_repo_extras(root, target))
+            copied = sorted(
+                p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()
+            )
+            self.assertEqual(
+                ["docs/sections/a.md", "pyproject.toml", "tests/app/test_x.py"], copied
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,41 @@
+# `gcloud builds submit` uploads this directory as the build source. Without this
+# file gcloud would fall back to .gitignore and leave out the generated index and
+# metadata database, which the image must contain (D4). Like .dockerignore, it is
+# an allowlist (ADR 0051): only the Dockerfile, .dockerignore, and what the
+# Dockerfile copies are uploaded; .env and everything else stay local.
+*
+!Dockerfile
+!.dockerignore
+!main.py
+!requirements.txt
+!src/
+!src/**
+!static/
+!static/**
+!chroma_index/
+!chroma_index/**
+# gcloud keeps a directory's whole content once the directory is re-included, so
+# each data directory is re-included and then emptied again before its files.
+!data/
+data/*
+!data/corpus/
+data/corpus/*
+!data/corpus/manifest-v2.json
+!data/generated/
+data/generated/*
+!data/generated/index_manifest.json
+!data/generated/peps.sqlite
+
+# Never, even inside an allowed directory.
+**/__pycache__/
+**/*.py[cod]
+**/.DS_Store
+**/._*
+**/.env
+**/.env.*
+**/node_modules/
+**/*.pem
+**/*.key
+**/*-journal
+**/*-wal
+**/*-shm
