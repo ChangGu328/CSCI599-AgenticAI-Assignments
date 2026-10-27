@@ -380,6 +380,17 @@ class AgentLoop:
         self.run.notice(notice)
         self.run.tracer.emit("notice", node=self.spec.name, agent=self.spec.name, text=notice)
 
+    @staticmethod
+    def _stop_if_cancelled() -> None:
+        """Re-raise a cancellation that a child absorbed (final-review R7, ADR 0040 P5).
+
+        A tool call's cleanup, such as a stateful MCP session's closing DELETE, can
+        finish normally after the turn was cancelled; the loop then must not start
+        more work, such as another model call that nobody reads."""
+        task = asyncio.current_task()
+        if task is not None and task.cancelling():
+            raise asyncio.CancelledError
+
     async def _execute(
         self,
         round_no: int,
@@ -421,6 +432,7 @@ class AgentLoop:
                     self._not_run(round_no, name, problem, model_error=index < self.max_calls)
                     continue
                 output = await tasks[index]
+                self._stop_if_cancelled()
                 self._record(round_no, name, args.model_dump(exclude_none=True), output)
         finally:
             for task in tasks.values():
@@ -500,6 +512,7 @@ class AgentLoop:
                     "notice", node=self.spec.name, agent=self.spec.name, text=notice
                 )
             message = await self._call_model(round_no, allow_tools, extra)
+            self._stop_if_cancelled()
             self.run.rounds = round_no
             calls = list(message.tool_calls) if allow_tools else []
             malformed = list(message.invalid_tool_calls) if allow_tools else []
@@ -507,6 +520,7 @@ class AgentLoop:
                 text = str(message.text)
                 break
             await self._execute(round_no, calls, malformed)
+            self._stop_if_cancelled()
         checked = check_markers(text, self.run.registry)
         self.run.tracer.emit(
             "citation_check",
