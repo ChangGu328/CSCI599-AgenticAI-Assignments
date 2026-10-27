@@ -597,9 +597,20 @@
     turn.renderPending = true;
     window.setTimeout(() => {
       turn.renderPending = false;
-      renderAnswer(turn.view.answer, turn.answer, turn);
+      // Until the first answer token, a working turn shows its progress lines; the
+      // answer replaces them, and an ended turn without an answer clears them (R24).
+      if (turn.streaming && !turn.answer && turn.progress.length) renderProgress(turn.view.answer, turn.progress);
+      else renderAnswer(turn.view.answer, turn.answer, turn);
       if (turn.streaming) turn.view.answer.appendChild(el("span", "cursor", ""));
     }, RENDER_MS);
+  }
+
+  function renderProgress(container, lines) {
+    container.replaceChildren();
+    const list = el("ul", "progress-lines");
+    list.setAttribute("aria-label", "Progress while the agents work");
+    for (const text of lines) list.appendChild(el("li", "progress-line", text));
+    container.appendChild(list);
   }
 
   // ------------------------------------------------------------------ trace labels
@@ -731,6 +742,45 @@
     if (event.status === "unavailable") return `memory could not be read after the turn (${event.error_kind || "error"})`;
     if (event.status === "none") return "this turn is not saved";
     return `after the turn: ${event.status}`;
+  }
+
+  const TOOL_STEPS = {
+    run_sql: "ran a read-only SQL query on the PEP metadata",
+    get_document: "read a PEP document",
+    list_documents: "listed PEP documents",
+  };
+
+  // One plain-language progress line for a trace event, or null (R24, owner option B;
+  // ADR 0049). The text goes into a text node, so a query that looks like markup stays
+  // text; model and web texts are shortened.
+  function progressLine(event) {
+    const agent = agentName(event.agent || event.node);
+    switch (event.type) {
+      case "agent_route":
+        if (event.next_agent === "finish") return "The supervisor chose to write the final answer.";
+        return `The supervisor chose the ${agentName(event.next_agent)}${event.routing_reason ? `: ${shorten(event.routing_reason, 140)}` : "."}`;
+      case "node_start":
+        if (event.node === "supervisor") return "The supervisor is choosing the next step...";
+        if (event.node === "finalize") return "Writing the final answer...";
+        return `${agent} started${event.subtask ? `: ${shorten(event.subtask, 140)}` : "."}`;
+      case "rag_retrieval": {
+        const found = plural((event.chunks || []).length, "chunk");
+        return `${agent} searched the PEP corpus${event.query ? ` for "${shorten(event.query, 100)}"` : ""}: ${found} found.`;
+      }
+      case "mcp_tool_call": {
+        const args = event.arguments || {};
+        const urls = Array.isArray(args.urls) ? args.urls.length : 0;
+        const what = args.query ? `searched the web for "${shorten(args.query, 100)}"` : urls ? `read ${plural(urls, "web page")}` : "used the web search";
+        if (event.status !== "ok") return `${agent} ${what}, but it failed${event.error_kind ? ` (${event.error_kind})` : ""}.`;
+        return `${agent} ${what}${event.result_count !== undefined && event.result_count !== null ? `: ${plural(event.result_count, "result")}` : ""}.`;
+      }
+      case "tool_call":
+        return `${agent} ${TOOL_STEPS[event.tool] || `ran ${event.tool}`}${event.status && event.status !== "ok" ? ` (${event.status})` : ""}.`;
+      case "agent_error":
+        return `${agent} hit an error; the turn continues.`;
+      default:
+        return null;
+    }
   }
 
   function activityText(event) {
@@ -1085,6 +1135,7 @@
       lastFrameAt: performance.now(),
       summary: null,
       renderPending: false,
+      progress: [], // progress lines until the first answer token (R24)
       view: {},
     };
     const root = el("article", "turn");
@@ -1129,6 +1180,11 @@
         addTraceEvent(turn, data);
         const activity = activityText(data);
         if (activity) setActivity(turn, activity);
+        const progress = progressLine(data);
+        if (progress) {
+          turn.progress.push(progress);
+          if (!turn.answer) scheduleAnswer(turn);
+        }
         if (data.type === "turn_end") turn.summary = data;
         if (["agent_route", "llm_route", "llm_call", "state_load", "state_save", "turn_end"].includes(data.type)) renderRouting(turn);
         break;

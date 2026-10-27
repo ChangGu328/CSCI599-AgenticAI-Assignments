@@ -210,6 +210,10 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visi
   color: var(--muted);
 }
 .answer-rule { border: 0; border-top: 1px solid var(--border); margin: 0.6rem 0; }
+/* Progress lines while the agents work, until the first answer token (R24). */
+.progress-lines { list-style: none; margin: 0.2rem 0; padding: 0; color: var(--muted); font-size: 0.92rem; }
+.progress-line { margin: 0.15rem 0; padding-left: 1rem; text-indent: -1rem; }
+.progress-line::before { content: "\2192\00a0"; }
 .answer-notes {
   margin-top: 0.6rem;
   padding: 0.4rem 0.7rem;

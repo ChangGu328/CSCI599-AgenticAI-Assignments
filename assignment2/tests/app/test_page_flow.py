@@ -259,6 +259,8 @@ function snapshot() {
     })),
     turns: turns.map((t) => ({
       status: texts(byClass(t, "turn-status")).join(""),
+      answer: texts(byClass(t, "answer")).join(""),
+      progress: texts(byClass(t, "progress-line")),
       errors: texts(byClass(t, "error-box")),
       chips: byClass(t, "marker").map((c) => ({
         text: c.textContent, className: c.className, disabled: c.disabled, title: c.title,
@@ -416,6 +418,92 @@ def test_a_slow_first_byte_still_shows_the_cold_start_notice() -> None:
     assert shown and min(shown) >= 4000 and max(shown) < 5000
     assert all(s["notice"]["kind"] == "wake" for s in watched if not s["notice"]["hidden"])
     assert "cold start" in next(s for s in watched if not s["notice"]["hidden"])["notice"]["text"]
+
+
+# ------------------------------------------------------------------ R24 (owner option B)
+
+
+def test_progress_lines_show_while_agents_work_and_give_way_to_the_answer() -> None:
+    """R24: until the first answer token the answer bubble lists what the agents are
+    doing, from the trace frames the page already gets; the first token replaces the
+    lines; web query text stays text."""
+    working = [
+        trace("turn_start", query_chars=5),
+        trace("node_start", node="supervisor"),
+        route("supervisor"),
+        trace("agent_route", hop=1, next_agent="research", routing_reason="corpus question"),
+        trace("node_start", node="research", agent="research", subtask="find the line limit"),
+        trace(
+            "rag_retrieval",
+            agent="research",
+            query="line length",
+            chunks=[{"marker": "S1", "chunk_id": "a"}, {"marker": "S2", "chunk_id": "b"}],
+        ),
+        trace(
+            "mcp_tool_call",
+            agent="research",
+            tool="tavily_search",
+            arguments={"query": "<b>PEP 8</b> news"},
+            status="ok",
+            result_count=5,
+        ),
+        trace("node_start", node="data", agent="data"),
+        trace("tool_call", agent="data", tool="run_sql", status="ok"),
+        trace("node_start", node="supervisor"),
+        trace("agent_route", hop=2, next_agent="finish", routing_reason="enough"),
+        trace("node_start", node="finalize"),
+    ]
+    steps = [
+        {"do": "respond", "frames": working, "after": "hold"},
+        {"do": "send", "query": "progress please"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "working"},
+        {"do": "stop"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "stopped"},
+        {
+            "do": "respond",
+            "frames": [*working, ["token", {"text": "PEP 8 caps lines."}]],
+            "after": "hold",
+        },
+        {"do": "send", "query": "answer please"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "answering"},
+        {"do": "stop"},
+        {"do": "advance", "ms": 50},
+        {
+            "do": "respond",
+            "frames": [
+                *working[:6],
+                ["error", {"message": "The turn failed unexpectedly (RuntimeError)."}],
+                turn_end(status="error"),
+                done(status="error"),
+            ],
+        },
+        {"do": "send", "query": "fail please"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "failed"},
+    ]
+    shots = run(steps)["snapshots"]
+    assert shots["working"]["turns"][0]["progress"] == [
+        "The supervisor is choosing the next step...",
+        "The supervisor chose the Research Agent: corpus question",
+        "Research Agent started: find the line limit",
+        'Research Agent searched the PEP corpus for "line length": 2 chunks found.',
+        'Research Agent searched the web for "<b>PEP 8</b> news": 5 results.',
+        "Data Agent started.",
+        "Data Agent ran a read-only SQL query on the PEP metadata.",
+        "The supervisor is choosing the next step...",
+        "The supervisor chose to write the final answer.",
+        "Writing the final answer...",
+    ]
+    stopped = shots["stopped"]["turns"][0]
+    assert stopped["progress"] == [] and stopped["answer"] == ""
+    answering = shots["answering"]["turns"][1]
+    assert answering["progress"] == []
+    assert answering["answer"] == "PEP 8 caps lines."
+    failed = shots["failed"]["turns"][2]
+    assert failed["progress"] == [] and failed["answer"] == ""
 
 
 # ------------------------------------------------------------------ R25
