@@ -13,7 +13,11 @@ Two layers:
    contract whatever happens inside: `done` is the last frame, and any failure, a
    source that ends without `done`, or the outer time limit yields `error` then
    `done`. Only a cancelled request (the client left) ends without them, because
-   nobody is reading.
+   nobody is reading. When the client leaves, the producer gets exactly one
+   cancellation, inside a shielded and bounded scope: anyio's level-triggered
+   cancel would otherwise keep re-cancelling it and stop LangGraph from cancelling
+   its running node tasks (coordinator audit of 92fb7f5, findings 2, 5, 6). The
+   session is released only after the producer has stopped.
 """
 
 from __future__ import annotations
@@ -24,6 +28,8 @@ import logging
 import time
 from collections.abc import AsyncIterator, Callable
 from typing import Any, Final, cast
+
+import anyio
 
 from src.api.runtime import Runtime
 from src.api.sse import KEEPALIVE, FrameEvent, encode
@@ -38,6 +44,8 @@ KEEPALIVE_SECONDS: Final = 10.0
 # The outer limit is the turn deadline plus this grace; the graph ends its own turn
 # at the deadline, so this only stops a stream that something kept from ending.
 STREAM_GRACE_SECONDS: Final = 20.0
+# Longest wait for a cancelled turn to stop before its session is released anyway.
+CANCEL_WAIT_SECONDS: Final = 5.0
 _END: Final = object()
 
 SUMMARY_FIELDS: Final = (
@@ -131,6 +139,20 @@ async def turn_frames(
                 state = item.get("state") or {}
                 answer_status = state.get("answer_status") or None
                 answer_chars = len(str(state.get("final_answer") or ""))
+        if status == "completed" and answer_status == "fallback" and not summary.get("providers"):
+            # No model answered any call of the turn: the streamed text is only the
+            # fallback notice, so the turn is reported as failed, not as answered.
+            status = "error"
+            yield (
+                "error",
+                {
+                    "turn_id": turn_id,
+                    "code": "providers_unavailable",
+                    "message": "No language model provider answered in this turn, so only "
+                    "a fallback notice could be shown. /health shows which providers are "
+                    "degraded; please try again shortly.",
+                },
+            )
     except Exception as error:  # noqa: BLE001 - the stream must end with error then done
         status = "error"
         logger.warning("chat turn %s failed: %s", turn_id, type(error).__name__)
@@ -246,9 +268,13 @@ async def event_stream(
                 "done", {"turn_id": turn_id, "session_id": session_id, "status": "error"}, redactor
             )
     finally:
-        if not producer.done():
-            producer.cancel()
-        with contextlib.suppress(BaseException):
-            await producer
+        # One cancellation, shielded from the request's own (level-triggered) cancel
+        # scope, so LangGraph can cancel its node tasks; bounded, so a stuck turn
+        # cannot hold the response open.
+        with anyio.CancelScope(shield=True):
+            if not producer.done():
+                producer.cancel()
+            with anyio.move_on_after(CANCEL_WAIT_SECONDS), contextlib.suppress(BaseException):
+                await producer
         if on_close is not None:
             on_close()

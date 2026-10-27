@@ -21,6 +21,7 @@ from test_api_doubles import (
     api_world,
     corpus_scenario,
     live_server,
+    no_network,  # noqa: F401 - autouse guard
     post_chat,
     slow_executor,
 )
@@ -82,7 +83,13 @@ async def test_a_turn_streams_the_five_frame_types_in_contract_order(tmp_path: P
     seqs = [d["seq"] for e, d in frames if e == "trace"]
     assert seqs == sorted(seqs) and len(seqs) == len(set(seqs))
     # The final state (sources, messages) is never sent.
-    assert all("state" not in data and "messages" not in data for _, data in frames)
+    # (state events report a message count, never the messages).
+    for _, data in frames:
+        assert "state" not in data and "sources" not in data
+        assert not isinstance(data.get("messages"), list)
+    state = [d for e, d in frames if e == "trace" and d["type"] in ("state_load", "state_save")]
+    assert [d["type"] for d in state] == ["state_load", "state_save"]
+    assert state[0]["messages"] == 0 and state[1]["messages"] == 2
 
 
 @pytest.mark.asyncio
@@ -104,7 +111,10 @@ async def test_a_graph_failure_becomes_an_error_frame_then_done(tmp_path: Path) 
 
     api = api_world(tmp_path, corpus_scenario(), graph=Exploding())
     response, frames = await post_chat(api.app, {"query": "Anything"})
-    assert events(frames) == ["trace", "trace", "error", "trace", "done"]
+    assert events(frames) == ["trace", "trace", "trace", "error", "trace", "trace", "done"]
+    traces = [d["type"] for e, d in frames if e == "trace"]
+    assert traces == ["turn_start", "state_load", "node_start", "state_save", "turn_end"]
+    assert frames[1][1]["status"] == "none"  # this graph double has no checkpointer
     error = next(d for e, d in frames if e == "error")
     assert "RuntimeError" in error["message"] and "graph broke" not in error["message"]
     assert frames[-1][1]["status"] == "error"
@@ -292,7 +302,8 @@ async def test_a_client_that_leaves_cancels_the_turn_and_frees_its_session(
             )
             assert second.status_code == 200
             assert parse(second.text)[-1][0] == "done"
-    # The abandoned answer stopped streaming: one more finalize call ran, not more.
+    # The second turn ran one finalize call. That the abandoned call was cancelled
+    # (not run to its end) is checked in test_api_audit_fixes.py (audit finding 6).
     assert api.scenario.roles().count("finalize") == finalize_calls + 1
 
 

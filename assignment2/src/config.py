@@ -156,10 +156,18 @@ class Settings(BaseSettings):
 
 
 def redact_url(url: str) -> str:
-    """Drop the query string, fragment, and any user info from a URL."""
+    """Drop the query string, fragment, and any user info from a URL.
+
+    A malformed port is kept as written instead of raising, so one bad setting
+    cannot break every status report that shows the URL (ADR 0036)."""
     parts = urlsplit(url)
     host = parts.hostname or ""
-    netloc = f"{host}:{parts.port}" if parts.port else host
+    try:
+        port = parts.port
+    except ValueError:
+        netloc = parts.netloc.rpartition("@")[2]
+    else:
+        netloc = f"{host}:{port}" if port else host
     return urlunsplit((parts.scheme, netloc, parts.path, "", ""))
 
 

@@ -246,6 +246,7 @@ citations (`citation`) are separate stream items, not trace events.
 | Type | Emitted when | Main fields |
 | --- | --- | --- |
 | `turn_start` | a turn begins | query length, hop limit, turn deadline |
+| `state_load` | right after `turn_start` | what the checkpointer holds before the turn: status (`ok`, `empty`, `none`, `unavailable`), earlier messages, checkpoint, checkpointer, durable |
 | `node_start` | a node starts | node, agent, subtask |
 | `node_end` | a node ends | node, status, tools used, next agent |
 | `agent_route` | the supervisor decides | hop, next agent, routing reason, subtask, source |
@@ -258,6 +259,7 @@ citations (`citation`) are separate stream items, not trace events.
 | `agent_error` | a failure is captured | agent, tool, error kind, safe detail, hop |
 | `citation_check` | an agent answer or the final answer is checked | stage, status, valid markers, invalid markers (all removed from the answer, also before a repair), invalid markers of discarded attempts (final stage), whether a Sources line was added |
 | `notice` | a degradation is announced | text |
+| `state_save` | right before `turn_end` | what the checkpointer holds after the turn: status, messages, latest checkpoint, checkpointer, durable |
 | `turn_end` | a turn ends | status, turn time, hops, agents, providers, companies, answer status |
 <!-- trace-events:end -->
 

@@ -15,6 +15,7 @@ though the graph already redacts its trace events and stream items: errors and t
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Mapping
 from typing import Any, Final, Literal
 
@@ -35,12 +36,26 @@ STREAM_HEADERS: Final[dict[str, str]] = {
 MEDIA_TYPE: Final = "text/event-stream"
 
 
+def finite(value: Any) -> Any:
+    """`value` with every NaN or infinite float replaced by None, so it is valid JSON
+    for any client (`JSON.parse` rejects NaN and Infinity)."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, Mapping):
+        return {key: finite(item) for key, item in value.items()}
+    if isinstance(value, list | tuple):
+        return [finite(item) for item in value]
+    return value
+
+
 def encode(event: FrameEvent, data: Mapping[str, Any], redactor: Redactor) -> bytes:
     """One SSE frame with a redacted JSON payload."""
     if event not in FRAME_EVENTS:
         raise ValueError(f"Unknown SSE frame event: {event}")
-    payload = redactor.value(dict(data))
-    text = json.dumps(payload, ensure_ascii=True, separators=(",", ":"), default=str)
+    payload = finite(redactor.value(dict(data)))
+    text = json.dumps(
+        payload, ensure_ascii=True, separators=(",", ":"), default=str, allow_nan=False
+    )
     return f"event: {event}\ndata: {text}\n\n".encode("ascii")
 
 

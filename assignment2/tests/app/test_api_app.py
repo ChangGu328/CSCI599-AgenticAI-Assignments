@@ -14,7 +14,12 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
-from test_api_doubles import api_world, corpus_scenario, post_chat
+from test_api_doubles import (
+    api_world,
+    corpus_scenario,
+    no_network,  # noqa: F401 - autouse guard
+    post_chat,
+)
 from test_graph_doubles import SENTINEL, fake_settings, route, unreachable_factory
 
 from src.api.app import STATIC_DIR, create_app
@@ -323,7 +328,9 @@ def test_fastapi_serves_the_page_and_its_assets(tmp_path: Path) -> None:
 
 
 def test_a_build_without_the_page_still_serves_the_api(tmp_path: Path) -> None:
-    app = create_app(loaded=LoadedSettings(fake_settings()), static_dir=tmp_path / "none")
+    app = create_app(
+        loaded=LoadedSettings(fake_settings()), static_dir=tmp_path / "none", warm_up=False
+    )
     with TestClient(app) as client:
         assert client.get("/").status_code == 503
         assert client.get("/health").status_code == 200

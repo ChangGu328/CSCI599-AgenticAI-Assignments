@@ -8,7 +8,12 @@ MCP, or deployment evidence.
   the whole body (good for frame contracts, not for timing).
 - `live_server`: the same app under a real uvicorn server on 127.0.0.1 in the test's
   event loop, for timing and disconnect tests over a real socket.
-- `SlowStreamModel`: a scripted chat model that streams one word per `word_delay`.
+- `SlowStreamModel`: a scripted chat model that streams one word per `word_delay`,
+  optionally after `first_delay` seconds of silence, and logs whether it finished
+  or was cancelled (`MODEL_LOG`).
+- `no_network`: an autouse fixture that refuses DNS lookups of any host but the
+  loopback, so an M5 test can never reach the network (coordinator audit of
+  92fb7f5, finding 27). Test modules import it to enable it.
 
 The tests at the bottom check the helpers themselves.
 """
@@ -35,6 +40,7 @@ from test_graph_doubles import (
     ScenarioChatModel,
     World,
     make_world,
+    role_of,
     route,
     tool_call,
 )
@@ -130,10 +136,31 @@ async def live_server(app: Any) -> AsyncIterator[str]:
             await asyncio.wait_for(task, timeout=10)
 
 
+LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
+    real = socket.getaddrinfo
+
+    def loopback_only(host: Any, *args: Any, **kwargs: Any) -> Any:
+        name = host.decode() if isinstance(host, bytes) else str(host)
+        if host is not None and name not in LOOPBACK_HOSTS and not name.startswith("127."):
+            raise OSError(f"network access is blocked in M5 tests (lookup of {name})")
+        return real(host, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "getaddrinfo", loopback_only)
+
+
+# (event, role, seconds since the model call started), appended by SlowStreamModel.
+MODEL_LOG: list[tuple[str, str, float]] = []
+
+
 class SlowStreamModel(ScenarioChatModel):
     """LABELED TEST DOUBLE: streams its scripted answer one word per `word_delay`."""
 
     word_delay: float = 0.05
+    first_delay: dict[str, float] = {}
 
     async def _astream(
         self,
@@ -142,25 +169,41 @@ class SlowStreamModel(ScenarioChatModel):
         run_manager: Any = None,
         **kwargs: Any,
     ) -> AsyncIterator[ChatGenerationChunk]:
+        role = role_of(messages)
         message = self.scenario.next(self.provider, messages)
-        words = str(message.content).split(" ")
-        for index, word in enumerate(words):
-            piece = word if index == len(words) - 1 else f"{word} "
-            yield ChatGenerationChunk(message=AIMessageChunk(content=piece))
-            await asyncio.sleep(self.word_delay)
+        started = time.monotonic()
+        MODEL_LOG.append(("start", role, 0.0))
+        try:
+            await asyncio.sleep(self.first_delay.get(role, 0.0))
+            words = str(message.content).split(" ")
+            for index, word in enumerate(words):
+                piece = word if index == len(words) - 1 else f"{word} "
+                yield ChatGenerationChunk(message=AIMessageChunk(content=piece))
+                await asyncio.sleep(self.word_delay)
+        except (asyncio.CancelledError, GeneratorExit):
+            MODEL_LOG.append(("cancelled", role, time.monotonic() - started))
+            raise
+        MODEL_LOG.append(("finished", role, time.monotonic() - started))
         yield ChatGenerationChunk(message=AIMessageChunk(content="", usage_metadata=USAGE))  # type: ignore[arg-type]
 
 
-def slow_executor(scenario: Scenario, settings: Any, word_delay: float) -> LLMExecutor:
+def slow_executor(
+    scenario: Scenario,
+    settings: Any,
+    word_delay: float,
+    first_delay: dict[str, float] | None = None,
+) -> LLMExecutor:
     models = {
-        p: SlowStreamModel(provider=p, scenario=scenario, word_delay=word_delay)
+        p: SlowStreamModel(
+            provider=p, scenario=scenario, word_delay=word_delay, first_delay=first_delay or {}
+        )
         for p in ("openai", "anthropic", "google")
     }
     return LLMExecutor(
         settings,
         model_factory=lambda provider: models[provider],
         configured={"openai": True, "anthropic": True, "google": True},
-        timeouts=Timeouts(first_output_seconds=10.0, call_seconds=30.0),
+        timeouts=Timeouts(first_output_seconds=30.0, call_seconds=60.0),
     )
 
 
@@ -175,6 +218,12 @@ async def test_post_chat_runs_the_production_app_over_the_doubles(tmp_path: Path
     assert response.status_code == 200
     assert frames[-1][0] == "done"
     assert "research" in api.scenario.roles()
+
+
+def test_the_network_guard_blocks_non_loopback_lookups() -> None:
+    with pytest.raises(OSError, match="blocked"):
+        socket.getaddrinfo("fake-tavily.test", 80)
+    assert socket.getaddrinfo("127.0.0.1", 80)
 
 
 @pytest.mark.asyncio

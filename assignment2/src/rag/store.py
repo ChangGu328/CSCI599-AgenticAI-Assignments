@@ -4,11 +4,22 @@ Only the embedded `PersistentClient` is used: no Chroma server, telemetry off,
 cosine distance, and no Chroma embedding function (the project supplies its own
 vectors). A rebuild writes a new directory and swaps it in at the end, so a
 failed ingestion never leaves a half-written index in place.
+
+Chroma 1.5.9's `PersistentClient` writes to `chroma.sqlite3` even when it only
+reads. If the index directory or any of its files is not writable (a read-only
+mount, or an image whose index belongs to another user), `open_collection` copies
+the index once into a private temporary directory and opens the copy, so retrieval
+keeps working; `read_only_copy()` reports it for `/health` (ADR 0036; coordinator
+audit of M5 head 92fb7f5, finding 3). M7 should still make the index writable by the
+runtime user, because the copy costs disk (memory on Cloud Run) and start time.
 """
 
 from __future__ import annotations
 
+import os
 import shutil
+import tempfile
+import threading
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -18,6 +29,9 @@ from src.rag.chunking import Chunk
 from src.rag.parameters import COLLECTION_NAME, DISTANCE_SPACE
 
 INDEX_MARKER = "chroma.sqlite3"
+# Index directory -> the writable copy opened instead, for read-only indexes.
+_READ_ONLY_COPIES: dict[Path, Path] = {}
+_COPY_LOCK = threading.Lock()
 
 
 class IndexUnavailable(RuntimeError):
@@ -41,14 +55,71 @@ def _release(client: Any) -> None:
         pass
 
 
+def index_is_writable(path: Path) -> bool:
+    """True when the index directory, its subdirectories, and its files are writable."""
+    for root, _, files in os.walk(path):
+        if not os.access(root, os.W_OK):
+            return False
+        if any(not os.access(os.path.join(root, name), os.W_OK) for name in files):
+            return False
+    return True
+
+
+def read_only_copy(path: Path) -> Path | None:
+    """The temporary copy opened for a read-only index directory, if any."""
+    return _READ_ONLY_COPIES.get(path.resolve())
+
+
+def _writable_copy(path: Path) -> Path:
+    key = path.resolve()
+    with _COPY_LOCK:
+        existing = _READ_ONLY_COPIES.get(key)
+        if existing is not None:
+            return existing
+        try:
+            holder = Path(tempfile.mkdtemp(prefix="a2-index-"))
+            target = holder / path.name
+            shutil.copytree(path, target)
+            os.chmod(target, 0o700)
+            for root, dirs, files in os.walk(target):
+                for name in dirs:
+                    os.chmod(os.path.join(root, name), 0o700)
+                for name in files:
+                    os.chmod(os.path.join(root, name), 0o600)
+        except OSError as error:
+            raise IndexUnavailable(
+                "The index directory is read-only and could not be copied to a temporary "
+                f"directory: {type(error).__name__}"
+            ) from None
+        _READ_ONLY_COPIES[key] = target
+        return target
+
+
 def open_collection(path: Path, name: str = COLLECTION_NAME) -> Any:
-    """Open an existing collection for reading. Never creates a new index."""
+    """Open an existing collection for reading. Never creates a new index.
+
+    A read-only index directory is opened through a temporary writable copy."""
     if not (path / INDEX_MARKER).is_file():
         raise IndexUnavailable(f"No index at the configured path ({path.name}).")
+    source = read_only_copy(path) or path
+    if source == path and not index_is_writable(path):
+        source = _writable_copy(path)
     try:
-        return _client(path).get_collection(name, embedding_function=None)
+        return _client(source).get_collection(name, embedding_function=None)
     except Exception as error:  # noqa: BLE001 - any store failure degrades the same way
-        raise IndexUnavailable(f"The index could not be opened: {type(error).__name__}") from None
+        readonly = "readonly" in str(error).lower() or "read-only" in str(error).lower()
+        if readonly and source == path:
+            # The check above can miss a read-only mount that reports W_OK.
+            try:
+                return _client(_writable_copy(path)).get_collection(name, embedding_function=None)
+            except IndexUnavailable:
+                raise
+            except Exception as retry:  # noqa: BLE001 - degrade the same way
+                error = retry
+        cause = " (the index directory is read-only)" if readonly else ""
+        raise IndexUnavailable(
+            f"The index could not be opened: {type(error).__name__}{cause}"
+        ) from None
 
 
 def build_index(

@@ -2,24 +2,28 @@
 
 Routes:
 
-- `GET /` serves `static/index.html`; `/static/*` serves its CSS and JS.
+- `GET /` (and `HEAD /`) serves `static/index.html`; `/static/*` serves its CSS and
+  JS, and `/static/index.html` redirects to `/`, where the page's relative URLs work.
 - `POST /api/chat` takes `{query, session_id}` and streams SSE frames (`src.api.chat`).
-- `GET /health` answers HTTP 200 with per-dependency status (`src.api.health`).
+- `GET /health` (and `HEAD /health`) answers HTTP 200 with per-dependency status
+  (`src.api.health`).
 - `GET /api/chunks/{chunk_id}` returns one corpus chunk, so a citation's chunk ID
   opens the exact text the answer cited.
 
 Startup never depends on a network call and never raises (REL-01): settings fall
 back to defaults, the graph is built from local facts only, and any failure is
 reported by `/health` instead of stopping the app. After startup, a background
-warm-up opens the corpus index and runs Tavily tool discovery once, so `/health`
-soon reports their real state and the first question does not wait for them; the
-warm-up's failures only degrade, and nothing waits for it.
+warm-up opens the corpus index (checking its chunk count against the build
+manifest), reads the metadata database once, and runs Tavily tool discovery once,
+so `/health` soon reports their real state and the first question does not wait
+for them; the warm-up's failures only degrade, and nothing waits for it.
 """
 
 from __future__ import annotations
 
 import asyncio
 import contextlib
+import json
 import logging
 import re
 import time
@@ -33,7 +37,13 @@ from uuid import uuid4
 import anyio
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.responses import (
+    FileResponse,
+    JSONResponse,
+    PlainTextResponse,
+    RedirectResponse,
+    Response,
+)
 from fastapi.staticfiles import StaticFiles
 from starlette.responses import StreamingResponse
 from starlette.types import Receive, Scope, Send
@@ -49,15 +59,18 @@ from src.api.chat import (
 from src.api.health import health_payload
 from src.api.runtime import LoadedSettings, Runtime, RuntimeHolder, build_runtime, load_settings
 from src.api.schemas import MAX_QUERY_CHARS, ChatRequest, new_session_id
-from src.api.sse import MEDIA_TYPE, STREAM_HEADERS
+from src.api.sse import FRAME_EVENTS, MEDIA_TYPE, STREAM_HEADERS, finite
 from src.config import ASSIGNMENT_ROOT
+from src.data.sql_tool import connect_readonly
+from src.rag.parameters import INDEX_MANIFEST_PATH
 from src.rag.shared_collection import SharedCollection
 from src.telemetry.redaction import Redactor, quiet_http_loggers, secrets_from
 
 logger = logging.getLogger("a2.api")
 
 STATIC_DIR: Final = ASSIGNMENT_ROOT / "static"
-CHUNK_ID: Final = re.compile(r"^pep-\d{4}#s\d{2,4}-c\d{2,4}$")
+# Matched with fullmatch and ASCII digits only (coordinator audit, finding 13).
+CHUNK_ID: Final = re.compile(r"pep-[0-9]{4}#s[0-9]{2,4}-c[0-9]{2,4}")
 # Loggers whose handlers get the redaction filter (uvicorn's own handlers are not
 # root handlers, so M4's root-handler filter does not reach them).
 SERVER_LOGGERS: Final = ("uvicorn", "uvicorn.error", "uvicorn.access", "a2.api")
@@ -70,6 +83,19 @@ PAGE_HEADERS: Final[dict[str, str]] = {
     "Cache-Control": "no-cache",
 }
 NO_STORE: Final[dict[str, str]] = {"Cache-Control": "no-store"}
+# OpenAPI description of the chat route: an event stream, not JSON (finding 38).
+CHAT_RESPONSES: Final[dict[int | str, dict[str, Any]]] = {
+    200: {
+        "description": "Server-Sent Events: "
+        + ", ".join(FRAME_EVENTS)
+        + " frames; done is always last (docs/sections/api-and-frontend.md).",
+        "content": {MEDIA_TYPE: {"schema": {"type": "string"}}},
+    },
+    409: {"description": "A reply is still streaming for this session (session_busy)."},
+    422: {
+        "description": "Invalid body: {error: invalid_request, message, errors, max_query_chars}.",
+    },
+}
 
 
 class _RedactServerLogs(logging.Filter):
@@ -78,10 +104,19 @@ class _RedactServerLogs(logging.Filter):
         self.redactor = redactor
 
     def filter(self, record: logging.LogRecord) -> bool:
-        message = record.getMessage()
-        cleaned = self.redactor.text(message)
-        if cleaned != message:
-            record.msg, record.args = cleaned, None
+        if isinstance(record.args, tuple) and record.args:
+            # Keep the arguments as a tuple: uvicorn's AccessFormatter reads them
+            # positionally (coordinator audit, finding 14).
+            record.args = tuple(
+                self.redactor.text(arg) if isinstance(arg, str) else arg for arg in record.args
+            )
+            if isinstance(record.msg, str):
+                record.msg = self.redactor.text(record.msg)
+        else:
+            message = record.getMessage()
+            cleaned = self.redactor.text(message)
+            if cleaned != message:
+                record.msg, record.args = cleaned, None
         if record.exc_info:
             # Tracebacks can carry request URLs; keep only the exception class.
             exc_type = record.exc_info[0]
@@ -102,8 +137,10 @@ class EventStreamResponse(StreamingResponse):
     """A streaming response that always closes its body and runs `on_finish`.
 
     Starlette stops iterating the body when the client disconnects but leaves the
-    generator to be collected later; closing it here (shielded from the
-    cancellation) cancels the turn at once and releases the session.
+    generator to be collected later. Closing it here, shielded from the request's
+    cancellation, runs `event_stream`'s cleanup if it has not run yet; that cleanup
+    cancels the turn once and waits (bounded) for it to stop. `on_finish` releases
+    the session even if the body never started.
     """
 
     def __init__(
@@ -129,7 +166,17 @@ class EventStreamResponse(StreamingResponse):
 
 
 class _StaticFiles(StaticFiles):
-    """Static assets revalidated on every load, so a new build is never stale."""
+    """Static assets revalidated on every load, so a new build is never stale.
+
+    `index.html` is served only at `/`, with its security headers: at
+    `/static/index.html` its relative URLs would break (coordinator audit, finding
+    22), so that path redirects to the page.
+    """
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        if path.strip("/") == "index.html":
+            return RedirectResponse(url="../", status_code=307)
+        return await super().get_response(path, scope)
 
     def file_response(self, *args: Any, **kwargs: Any) -> Response:
         response = super().file_response(*args, **kwargs)
@@ -180,8 +227,10 @@ def _field(location: Iterable[Any]) -> str:
     return ".".join(parts) or "body"
 
 
-def _validation_message(item: dict[str, Any]) -> str:
+def _validation_message(item: dict[str, Any], json_body: bool = True) -> str:
     kind = str(item.get("type", ""))
+    if not json_body and tuple(item.get("loc", ())) == ("body",):
+        return "Send the body as JSON with the header Content-Type: application/json."
     if kind == "json_invalid":
         return "The request body is not valid JSON."
     if kind == "missing":
@@ -192,15 +241,47 @@ def _validation_message(item: dict[str, Any]) -> str:
     return message.removeprefix("Value error, ")
 
 
+def _index_count_check(index: SharedCollection | None, manifest: Path) -> str:
+    """Compare the opened collection's chunk count with the build manifest."""
+    if index is None:
+        return "not checked (no index handle)"
+    count = int(index.get().count())
+    try:
+        expected = int(json.loads(manifest.read_text(encoding="utf-8"))["chunk_count"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return f"ok ({count} chunks; no build manifest to compare)" if count else "failed (empty)"
+    if count != expected:
+        return f"failed ({count} chunks, manifest says {expected})"
+    return f"ok ({count} chunks)"
+
+
+def _metadata_check(db_path: Path) -> str:
+    connection = connect_readonly(db_path)
+    try:
+        rows = connection.execute("SELECT COUNT(*) FROM peps").fetchone()
+    finally:
+        connection.close()
+    return f"ok ({int(rows[0])} PEPs)"
+
+
 async def _warm_up(runtime: Runtime, status: dict[str, Any]) -> None:
-    """Open the index and discover Tavily's tools once; failures only degrade."""
+    """Open the index and check it, read the metadata database, and discover
+    Tavily's tools once; failures only degrade and are reported by /health."""
     status["state"] = "running"
     tools = runtime.deps.tools
+    # The build manifest sits beside the metadata database it was built with.
+    manifest = tools.db_path.parent / INDEX_MANIFEST_PATH.name
     try:
         await tools.aretriever()
-        status["vector_index"] = "ok"
+        status["vector_index"] = await asyncio.to_thread(
+            _index_count_check, runtime.deps.index, manifest
+        )
     except Exception as error:  # noqa: BLE001 - reported by /health
         status["vector_index"] = f"failed ({type(error).__name__})"
+    try:
+        status["metadata_db"] = await asyncio.to_thread(_metadata_check, tools.db_path)
+    except Exception as error:  # noqa: BLE001 - reported by /health
+        status["metadata_db"] = f"failed ({type(error).__name__})"
     try:
         await tools.tavily.discover()
         status["tavily_mcp"] = "ok"
@@ -266,10 +347,14 @@ def create_app(
     app.state.warmup = warmup
 
     @app.exception_handler(RequestValidationError)
-    async def invalid_request(_: Request, error: RequestValidationError) -> JSONResponse:
+    async def invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
         items = [dict(item) for item in error.errors()]
+        json_body = "json" in request.headers.get("content-type", "").lower()
         errors = [
-            {"field": _field(item.get("loc", ())), "message": _validation_message(item)}
+            {
+                "field": _field(item.get("loc", ())),
+                "message": _validation_message(item, json_body),
+            }
             for item in items
         ]
         message = errors[0]["message"] if errors else "Invalid request."
@@ -293,6 +378,7 @@ def create_app(
             headers=NO_STORE,
         )
 
+    @app.head("/", include_in_schema=False)
     @app.get("/", include_in_schema=False)
     async def page() -> Response:
         index = static_dir / "index.html"
@@ -303,6 +389,7 @@ def create_app(
             )
         return FileResponse(index, media_type="text/html", headers=PAGE_HEADERS)
 
+    @app.head("/health", include_in_schema=False)
     @app.get("/health")
     async def health() -> JSONResponse:
         try:
@@ -312,16 +399,25 @@ def create_app(
                 started_at=started_at,
                 warmup=dict(warmup),
                 redactor=redactor(),
+                static_dir=static_dir,
             )
+            # Serialize here, so a value JSON cannot hold becomes the fallback below
+            # instead of an HTTP 500 (coordinator audit, finding 8).
+            return JSONResponse(finite(payload), status_code=200, headers=NO_STORE)
         except Exception as error:  # noqa: BLE001 - health answers 200 even when it fails
-            payload = {
+            fallback = {
                 "status": "degraded",
                 "service": "csci599-a2",
                 "detail": f"Health could not be computed ({type(error).__name__}).",
             }
-        return JSONResponse(payload, status_code=200, headers=NO_STORE)
+            return JSONResponse(fallback, status_code=200, headers=NO_STORE)
 
-    @app.post("/api/chat", response_model=None)
+    @app.post(
+        "/api/chat",
+        response_model=None,
+        response_class=StreamingResponse,
+        responses=CHAT_RESPONSES,
+    )
     async def chat(body: ChatRequest) -> Response:
         session_id = body.session_id or new_session_id()
         turn_id = uuid4().hex[:12]
@@ -361,7 +457,7 @@ def create_app(
 
     @app.get("/api/chunks/{chunk_id}")
     async def chunk(chunk_id: str) -> JSONResponse:
-        if not CHUNK_ID.match(chunk_id):
+        if not CHUNK_ID.fullmatch(chunk_id):
             return JSONResponse(
                 {"error": "not_found", "message": "That is not a corpus chunk ID."},
                 status_code=404,
@@ -394,7 +490,14 @@ def create_app(
             )
         return JSONResponse(redactor().value(record), headers=NO_STORE)
 
-    app.mount("/static", _StaticFiles(directory=static_dir, check_dir=False), name="static")
+    if static_dir.is_dir():
+        app.mount("/static", _StaticFiles(directory=static_dir), name="static")
+    else:
+        # A build without the page still answers /static/* cleanly (finding 32).
+        @app.api_route("/static/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
+        async def no_assets(path: str) -> PlainTextResponse:
+            return PlainTextResponse("The page assets are missing from this build.", 404)
+
     return app
 
 
