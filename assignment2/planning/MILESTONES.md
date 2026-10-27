@@ -95,14 +95,20 @@ everything.
 ## M6 Durable state, resilience, and behavior acceptance
 
 - Branch: `a2/m6-state-acceptance`.
-- Requirements: DEP-05, DEP-06, DEP-07, ORCH-05, REL-01 to REL-04, SEC-03.
+- Requirements: DEP-05, DEP-06, DEP-07, ORCH-05, REL-01 to REL-04, SEC-03, and
+  for the M5 page findings (ADR 0040) UI-02, UI-03, UI-04, UI-06, UI-08, UI-09.
 - Deliverables: the durable state store and its degrade path, the fault matrix,
-  the freeze record, and the independently authored held-out suite.
+  the freeze record, and the independently authored held-out suite; the fixes of
+  the M5 page findings (R13 to R16, R25 to R29, ADR 0040); and a recorded
+  disposition for every carried M4 and M5 input (ADR 0040).
 - Exit checks: T-STATE-01, T-ORCH-05 and T-MCP-04 (repeated inside the full fault
   matrix; for T-MCP-04 this includes a live failure during `tools/call` after a
   successful discovery and an unreachable host in a full graph turn with a
   `dependency_status` reading, ADR 0029), T-REL-01, T-REL-02, T-REL-03, T-SEC-05, T-LIVE-03 (local run of the
-  held-out suite), and the obvious grader tasks GT-01 to GT-15 run locally.
+  held-out suite), and the obvious grader tasks GT-01 to GT-15 run locally. After the
+  page fixes (ADR 0040): T-UI-01 (the `/index.html` route) and T-UI-02, T-UI-03,
+  T-UI-04, T-UI-07, rerun in the built-in browser over labeled doubles and in the
+  page part of the live run.
 
 ## M7 Containerization and local image verification
 

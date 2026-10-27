@@ -61,14 +61,14 @@ something that must not happen.
 | ID | Source clause | Requirement | Checks | Milestone |
 | --- | --- | --- | --- | --- |
 | UI-01 | "FastAPI backend serving SSE/token streams to a vanilla HTML/JS ... chat interface" | Query input and a streaming response area consume `POST /api/chat` through `fetch()` streaming. | T-UI-05, T-UI-06 | M5 |
-| UI-02 | "Visible routing decisions per turn" | Each turn shows the agents invoked, the providers routed to, and the reasons. | T-UI-02 | M5 |
-| UI-03 | "Inspectable trace log showing orchestration transitions" | An ordered timeline of node, route, retrieval, MCP, and state events with readable labels and expandable details. | T-UI-03 | M5 |
-| UI-04 | "Citations for RAG-retrieved content linked to source identifiers" | A citations panel lists each chunk ID and document, with a link to the source. | T-UI-04 | M5 |
+| UI-02 | "Visible routing decisions per turn" | Each turn shows the agents invoked, the providers routed to, and the reasons. | T-UI-02 | M5, M6 |
+| UI-03 | "Inspectable trace log showing orchestration transitions" | An ordered timeline of node, route, retrieval, MCP, and state events with readable labels and expandable details. | T-UI-03 | M5, M6 |
+| UI-04 | "Citations for RAG-retrieved content linked to source identifiers" | A citations panel lists each chunk ID and document, with a link to the source. | T-UI-04 | M5, M6 |
 | UI-05 | trap: "Response is delivered only after generation completes rather than streaming" | Several token frames arrive before `done`, and the first one arrives well before generation ends. | T-UI-06 | M5, M8 |
-| UI-06 | trap: "Trace log exists but is inscrutable" | Trace entries use plain-language labels, with raw JSON only as a detail. | T-UI-03 | M5 |
+| UI-06 | trap: "Trace log exists but is inscrutable" | Trace entries use plain-language labels, with raw JSON only as a detail. | T-UI-03 | M5, M6 |
 | UI-07 | no-credit: "Frontend that does not connect to the deployed backend"; "API-only" | The page is served by the same Cloud Run service and uses relative URLs. | T-LIVE-02 | M8 |
-| UI-08 | Section 2.6 single HTML page, vanilla JS, no framework, no build step, no `node_modules` in the image | Static files are served by FastAPI, with no framework imports and no build step. | T-UI-01, T-CON-01 | M5, M7 |
-| UI-09 | Usability under the grader's natural use | Validation messages, submit disabled while streaming, Reset, visible errors, and a wake-up notice. | T-UI-07 | M5 |
+| UI-08 | Section 2.6 single HTML page, vanilla JS, no framework, no build step, no `node_modules` in the image | Static files are served by FastAPI, with no framework imports and no build step. | T-UI-01, T-CON-01 | M5, M6, M7 |
+| UI-09 | Usability under the grader's natural use | Validation messages, submit disabled while streaming, Reset, visible errors, and a wake-up notice. | T-UI-07 | M5, M6 |
 
 ## 5. Deployment and scalability (15%, Sections 2.7, 4, 7.2)
 
