@@ -66,6 +66,7 @@ for (const [name, text] of Object.entries(input.render)) {
   out[name] = { html: show(box), text: box.textContent };
 }
 out.urls = input.urls.map((u) => safeUrl(u));
+out.counts = input.counts.map((s) => charCount(s));
 (async () => {
   out.streams = {};
   for (const [name, chunks] of Object.entries(input.streams)) {
@@ -88,12 +89,21 @@ def page_functions() -> str:
     source = APP_JS.read_text(encoding="utf-8")
     start = source.index("  function el(tag, className, text) {")
     end = source.index("  // Re-render at most every RENDER_MS")
-    return source[start:end]
+    count = source.index("  function charCount(text) {")
+    count_end = source.index("\n  }\n", count) + 4
+    return source[start:end] + source[count:count_end]
 
 
-def run(render: dict[str, str], urls: list[str] | None = None, streams: Any = None) -> Any:
+def run(
+    render: dict[str, str],
+    urls: list[str] | None = None,
+    streams: Any = None,
+    counts: list[str] | None = None,
+) -> Any:
     script = SHIM + page_functions() + RUNNER
-    payload = json.dumps({"render": render, "urls": urls or [], "streams": streams or {}})
+    payload = json.dumps(
+        {"render": render, "urls": urls or [], "streams": streams or {}, "counts": counts or []}
+    )
     assert NODE is not None
     result = subprocess.run(
         [NODE, "-e", script], input=payload, capture_output=True, text=True, timeout=60
@@ -207,3 +217,66 @@ def test_stored_live_answers_leave_no_markdown_markers_visible() -> None:
         assert "**" not in visible, name
         assert not re.search(r"(?<![\w*])\*[^\s*][^*\n]*\*(?![\w*])", visible), name
         assert not re.search(r"\]\(https?://", visible), name
+
+
+# ------------------------------------------------------------------ delta review (ADR 0039)
+
+
+def test_hostile_lines_render_in_linear_time() -> None:
+    """Findings D5 and D6: bracket runs, unclosed links, and punctuation runs inside
+    a URL must not make a re-render slow (it runs every 40 ms while streaming)."""
+    import time
+
+    lines = {
+        "brackets": "[" * 40_000,
+        "links": "[a](https://a" * 4_000,
+        "url_dots": "https://x/" + "." * 30_000 + "a",
+        "stars": "**a*" * 5_000,
+        "ticks": "`" * 40_000,
+        "underscores": "_a " * 10_000,
+    }
+    started = time.monotonic()
+    run({f"{name}{n}": text for name, text in lines.items() for n in range(5)})
+    assert time.monotonic() - started < 3.0
+
+
+def test_python_style_bold_code_and_emphasis_render_cleanly() -> None:
+    out = run(
+        {
+            "args": "Use **`*args`** and **`**kwargs`** here.",
+            "triple": "It is ***both*** at once.",
+            "code_stars": "Write `a ** b` for powers.",
+        }
+    )
+    assert "<strong><code>*args</code></strong>" in out["args"]["html"]
+    assert "<strong><code>**kwargs</code></strong>" in out["args"]["html"]
+    assert out["args"]["text"] == "Use *args and **kwargs here."
+    assert "<strong><em>both</em></strong>" in out["triple"]["html"]
+    assert "<code>a ** b</code>" in out["code_stars"]["html"]
+
+
+def test_urls_with_balanced_parentheses_keep_their_whole_href() -> None:
+    wiki = "https://en.wikipedia.org/wiki/Python_(programming_language)"
+    out = run({"link": f"See [Python]({wiki}) now.", "bare": f"See {wiki}."})
+    assert f'href="{wiki}"' in out["link"]["html"] and out["link"]["text"] == "See Python now."
+    assert f'href="{wiki}"' in out["bare"]["html"]
+    assert out["bare"]["html"].endswith("</a>.</p></div>")
+
+
+def test_a_code_fence_inside_a_list_item_keeps_the_list() -> None:
+    text = "1. Install:\n   ```sh\n   pip install x\n   ```\n2. Run it\n3. Done"
+    html = run({"fence": text})["fence"]["html"]
+    assert html.count("<ol>") == 1 and html.count("<li>") == 3
+    assert '<li>Install:<pre class="code-block"><code>pip install x\n</code></pre></li>' in html
+
+
+def test_link_text_never_holds_another_link_and_lists_may_start_at_zero() -> None:
+    out = run({"nested": "[https://a.example](https://b.example)", "zero": "0. zero\n1. one"})
+    assert out["nested"]["html"].count("<a ") == 1
+    assert 'href="https://b.example/"' in out["nested"]["html"]
+    assert '<ol start="0">' in out["zero"]["html"]
+
+
+def test_the_page_counts_characters_as_the_server_does() -> None:
+    emoji = "\U0001f600" * 5000  # 5,000 code points, 10,000 UTF-16 units
+    assert run({}, counts=[emoji, "abc"])["counts"] == [5000, 3]

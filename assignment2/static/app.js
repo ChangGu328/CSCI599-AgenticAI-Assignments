@@ -10,6 +10,7 @@
   const MAX_QUERY_CHARS = 8000;
   const WAKE_NOTICE_MS = 4000;
   const QUIET_HINT_MS = 20000;
+  const STOP_RETRY_MS = 6000;
   const CHAT_URL = "api/chat";
   const HEALTH_URL = "health";
   const CHUNK_URL = "api/chunks/";
@@ -74,6 +75,7 @@
     selected: null,
     streaming: null, // { turn, controller }
     generation: 0, // bumps on Reset so late callbacks of an old conversation are ignored
+    stoppedAt: -Infinity, // when this page last stopped an answer (performance.now())
   };
 
   // ------------------------------------------------------------------ helpers
@@ -203,24 +205,37 @@
 
   // ------------------------------------------------------------------ answer rendering
 
-  // Inline Markdown: bold (whose content is rendered recursively, so markers inside
-  // it stay chips), code, links, citation markers, italics, and bare URLs. Every
-  // piece becomes a text node or an element; nothing is parsed as HTML.
+  // Inline Markdown: bold and bold-italic (content rendered recursively, so code,
+  // markers, and italics inside stay elements), code, links, citation markers,
+  // italics, and bare URLs. Every piece becomes a text node or an element; nothing
+  // is parsed as HTML. Each alternative is bounded and none overlaps another, so
+  // matching stays linear on any input (ADR 0039). URLs may hold one level of
+  // balanced parentheses (Wikipedia links).
+  const URL_CHARS = "[^\\s<>()\\[\\]\"']";
+  const URL_BODY = `(?:${URL_CHARS}|\\(${URL_CHARS}{0,200}\\)){1,2048}`;
   const INLINE = new RegExp(
     [
-      "\\*\\*(?!\\s)([^*\\n]+?)\\*\\*", // 1 bold
-      "`([^`\\n]+)`", // 2 code
-      "\\[([^\\]\\n]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)", // 3, 4 link text, URL
-      "\\[((?:S|W)\\d+)\\]", // 5 citation marker
-      "(?<![*\\w])\\*(?![\\s*])([^*\\n]+?)(?<!\\s)\\*(?![*\\w])", // 6 italic with *
-      "(?<![_\\w])_(?![\\s_])([^_\\n]+?)(?<!\\s)_(?![_\\w])", // 7 italic with _
-      "(https?:\\/\\/[^\\s<>()\\[\\]\"']+)", // 8 bare URL
+      "\\*\\*\\*(?![\\s*])([^*\\n]{1,1000}?)\\*\\*\\*", // 1 bold italic
+      "\\*\\*(?![\\s*])((?:`[^`\\n]{1,500}`|[^*`\\n]|\\*(?!\\*)){1,2000}?)\\*\\*", // 2 bold
+      "`([^`\\n]{1,1000})`", // 3 code
+      `\\[([^\\[\\]\\n]{1,500})\\]\\((https?:\\/\\/${URL_BODY})\\)`, // 4, 5 link text, URL
+      "\\[((?:S|W)\\d{1,4})\\]", // 6 citation marker
+      "(?<![*\\w])\\*(?![\\s*])([^*\\n]{1,1000}?)(?<!\\s)\\*(?![*\\w])", // 7 italic with *
+      "(?<![_\\w])_(?![\\s_])([^_\\n]{1,1000}?)(?<!\\s)_(?![_\\w])", // 8 italic with _
+      `(https?:\\/\\/${URL_BODY})`, // 9 bare URL
     ].join("|"),
     "g",
   );
-  const URL_TRAILING = /[.,;:!?]+$/;
+  const URL_TRAILING_CHARS = ".,;:!?";
 
-  function renderInline(parent, text, turn) {
+  function trailingPunctuation(url) {
+    // A backward scan, linear in the URL's length (ADR 0039).
+    let end = url.length;
+    while (end > 0 && URL_TRAILING_CHARS.includes(url[end - 1])) end -= 1;
+    return url.length - end;
+  }
+
+  function renderInline(parent, text, turn, noLinks) {
     const pattern = new RegExp(INLINE.source, "g");
     let last = 0;
     let match;
@@ -229,26 +244,37 @@
       let consumed = match[0].length;
       if (match[1] !== undefined) {
         const strong = el("strong");
-        renderInline(strong, match[1], turn);
+        const em = el("em");
+        renderInline(em, match[1], turn, noLinks);
+        strong.appendChild(em);
         parent.appendChild(strong);
       } else if (match[2] !== undefined) {
-        parent.appendChild(el("code", null, match[2]));
+        const strong = el("strong");
+        renderInline(strong, match[2], turn, noLinks);
+        parent.appendChild(strong);
       } else if (match[3] !== undefined) {
-        const anchor = link(match[4], "", "inline-link");
-        renderInline(anchor, match[3], turn);
-        parent.appendChild(anchor);
-      } else if (match[5] !== undefined) {
-        parent.appendChild(markerChip(match[5], turn));
-      } else if (match[6] !== undefined || match[7] !== undefined) {
+        parent.appendChild(el("code", null, match[3]));
+      } else if (match[4] !== undefined) {
+        if (noLinks) {
+          renderInline(parent, match[4], turn, true);
+        } else {
+          // Link text never holds another link (finding D32).
+          const anchor = link(match[5], "", "inline-link");
+          renderInline(anchor, match[4], turn, true);
+          parent.appendChild(anchor);
+        }
+      } else if (match[6] !== undefined) {
+        parent.appendChild(markerChip(match[6], turn));
+      } else if (match[7] !== undefined || match[8] !== undefined) {
         const em = el("em");
-        renderInline(em, match[6] !== undefined ? match[6] : match[7], turn);
+        renderInline(em, match[7] !== undefined ? match[7] : match[8], turn, noLinks);
         parent.appendChild(em);
       } else {
         // A bare URL keeps sentence punctuation outside the link (finding 21).
-        const trailing = (URL_TRAILING.exec(match[8]) || [""])[0];
-        const url = match[8].slice(0, match[8].length - trailing.length);
-        parent.appendChild(link(url, url, "inline-link"));
-        consumed -= trailing.length;
+        const cut = trailingPunctuation(match[9]);
+        const url = match[9].slice(0, match[9].length - cut);
+        parent.appendChild(noLinks ? document.createTextNode(url) : link(url, url, "inline-link"));
+        consumed -= cut;
       }
       last = match.index + consumed;
       pattern.lastIndex = last;
@@ -273,7 +299,7 @@
     return chip;
   }
 
-  const BULLET = /^(\s*)(?:[-*\u2022]|(\d+)[.)])\s+(.*)$/;
+  const BULLET = /^(\s*)(?:[-*\u2022]|(\d{1,9})[.)])\s+(.*)$/;
 
   function indentOf(spaces) {
     return spaces.replace(/\t/g, "    ").length;
@@ -298,19 +324,32 @@
       closeLists();
       paragraph = null;
     };
+    let fenceIndent = 0;
     for (const raw of lines) {
       const line = raw.trimEnd(); // linear time (finding 16)
       if (code) {
         if (line.trimStart().startsWith("```")) code = null;
-        else code.textContent += `${raw}\n`;
+        else {
+          // Strip the fence's own indentation, so code in a list item keeps its shape.
+          const lead = raw.length - raw.trimStart().length;
+          code.textContent += `${raw.slice(Math.min(lead, fenceIndent))}\n`;
+        }
         continue;
       }
       if (line.trimStart().startsWith("```")) {
-        flush();
         const pre = el("pre", "code-block");
         code = el("code");
         pre.appendChild(code);
-        (lists.length ? lists[lists.length - 1].item : target()).appendChild(pre);
+        fenceIndent = line.length - line.trimStart().length;
+        // An indented fence under an open list belongs to its last item and keeps the
+        // list open (finding D7); any other fence ends the lists.
+        if (lists.length && fenceIndent > 0 && lists[lists.length - 1].item) {
+          lists[lists.length - 1].item.appendChild(pre);
+        } else {
+          flush();
+          target().appendChild(pre);
+        }
+        paragraph = null;
         continue;
       }
       if (!line.trim()) {
@@ -347,7 +386,7 @@
         }
         if (!top || top.indent < indent) {
           const node = el(ordered ? "ol" : "ul");
-          if (ordered && Number(bullet[2]) > 1) node.start = Number(bullet[2]);
+          if (ordered && Number(bullet[2]) !== 1) node.start = Number(bullet[2]);
           (top ? top.item : target()).appendChild(node);
           top = { indent, ordered, node, item: null };
           lists.push(top);
@@ -493,15 +532,21 @@
     const kind = memoryKind(event);
     const load = event.type === "state_load";
     if (event.status === "none") return "No conversation memory is configured; this turn is not saved.";
+    // Plain statements of what was read; no claim about what happens next, and a
+    // read-back after the turn is reported as what memory holds, not as a save
+    // (ADR 0039, findings D11 and D12).
     if (event.status === "unavailable") {
-      return `Conversation memory could not be ${load ? "read" : "checked"} (${event.error_kind || "error"}); the turn continues${load ? " without earlier messages" : ""}.`;
+      return `Conversation memory could not be read (${event.error_kind || "error"}).`;
     }
     if (load) {
       return event.status === "empty" || !event.messages
         ? `New conversation: no earlier messages (${kind}).`
         : `Conversation memory loaded: ${plural(event.messages, "earlier message")} (${kind}).`;
     }
-    return `Conversation memory saved: ${plural(event.messages || 0, "message")}${event.checkpoint_id ? `, checkpoint ...${event.checkpoint_id}` : ""} (${kind}).`;
+    if (event.status === "empty" || event.status === "unchanged") {
+      return `Nothing new is held in conversation memory after this turn (${kind}).`;
+    }
+    return `Conversation memory after the turn holds ${plural(event.messages || 0, "message")}${event.checkpoint_id ? ` (checkpoint ...${event.checkpoint_id})` : ""} (${kind}).`;
   }
 
   function activityText(event) {
@@ -894,11 +939,17 @@
 
   // ------------------------------------------------------------------ sending
 
+  // Characters are counted as code points, as the server counts them (finding D18).
+  function charCount(text) {
+    return Array.from(text).length;
+  }
+
   function validate(text) {
     const trimmed = text.trim();
     if (!trimmed) return "Please enter a question first.";
-    if (trimmed.length > MAX_QUERY_CHARS) {
-      return `Your message has ${trimmed.length.toLocaleString("en-US")} characters; the limit is ${MAX_QUERY_CHARS.toLocaleString("en-US")}. Please shorten it.`;
+    const count = charCount(trimmed);
+    if (count > MAX_QUERY_CHARS) {
+      return `Your message has ${count.toLocaleString("en-US")} characters; the limit is ${MAX_QUERY_CHARS.toLocaleString("en-US")}. Please shorten it.`;
     }
     return "";
   }
@@ -948,13 +999,24 @@
     }, WAKE_NOTICE_MS);
     let outcome = "answered";
     try {
-      const response = await fetch(CHAT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-        body: JSON.stringify({ query: turn.query, session_id: state.sessionId }),
-        signal: controller.signal,
-        cache: "no-store",
-      });
+      const post = () =>
+        fetch(CHAT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+          body: JSON.stringify({ query: turn.query, session_id: state.sessionId }),
+          signal: controller.signal,
+          cache: "no-store",
+        });
+      let response = await post();
+      // Right after this page's own Stop, the stopped turn may still be unwinding on
+      // the server (up to 5 s); retry a busy answer briefly instead of showing an
+      // error (finding D3).
+      const deadline = performance.now() + STOP_RETRY_MS;
+      while (response.status === 409 && performance.now() - state.stoppedAt < STOP_RETRY_MS && performance.now() < deadline) {
+        setActivity(turn, "The previous answer is still stopping; retrying...");
+        await new Promise((resolve) => window.setTimeout(resolve, 400));
+        response = await post();
+      }
       const firstByte = () => {
         if (turn.firstByteAt === null) {
           turn.firstByteAt = performance.now();
@@ -1003,7 +1065,10 @@
   }
 
   function stop() {
-    if (state.streaming) state.streaming.controller.abort();
+    if (state.streaming) {
+      state.stoppedAt = performance.now();
+      state.streaming.controller.abort();
+    }
   }
 
   function reset() {
@@ -1031,7 +1096,7 @@
   }
 
   function updateCounter() {
-    const length = els.query.value.trim().length;
+    const length = charCount(els.query.value.trim());
     els.counter.textContent = `${length.toLocaleString("en-US")} / ${MAX_QUERY_CHARS.toLocaleString("en-US")}`;
     els.counter.classList.toggle("over", length > MAX_QUERY_CHARS);
     if (els.formError.textContent && !validate(els.query.value)) els.formError.textContent = "";
