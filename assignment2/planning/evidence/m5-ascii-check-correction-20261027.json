@@ -1,0 +1,40 @@
+{
+  "captured_at_utc": "2026-10-27T10:45:19.425884+00:00",
+  "kind": "correction",
+  "milestone": "M5",
+  "found_by": "The coordinating session's independent check of a fresh git archive export at 92fb7f5 (relayed 2026-10-27). This session had fixed the characters at 215d045 without recording that earlier heads fail the check.",
+  "failure": {
+    "check": "python3 scripts/workflow.py check (T-FND-01: the English/ASCII text guard, safe_text)",
+    "issues_at_failing_heads": [
+      "English/credential/text validation failed: static/app.js",
+      "English/credential/text validation failed: tests/app/test_api_sse.py"
+    ],
+    "causes": [
+      "static/app.js line 275: a literal U+2022 bullet in the list-item regular expression (written as an escape, stored as the character)",
+      "tests/app/test_api_sse.py line 219: a literal U+00E9 in a test string"
+    ],
+    "fix": "215d045 replaced both with ASCII escapes (\\u2022 in the JavaScript regex, \\u00e9 in the Python string); behavior is unchanged."
+  },
+  "reproduction": {
+    "method": "git archive <commit> assignment2 into an empty directory, then python3 scripts/workflow.py check there, on 2026-10-27 UTC",
+    "results": {
+      "f94fae0": "passed",
+      "a51df3a": "passed",
+      "ef9214c": "failed (static/app.js)",
+      "6f48810": "failed (static/app.js, tests/app/test_api_sse.py)",
+      "92fb7f5": "failed (static/app.js, tests/app/test_api_sse.py)",
+      "1ca4719": "failed (static/app.js, tests/app/test_api_sse.py)",
+      "215d045": "passed",
+      "345d60e": "passed"
+    }
+  },
+  "what_the_records_and_reports_omitted": [
+    "workflow.py check was not run between f94fae0 and 345d60e; it was not part of this session's pre-commit routine.",
+    "m5-browser-doubles-20261027.json was recorded at 1ca4719, a head that fails workflow.py check. It mentions the 215d045 regex change but not that 1ca4719 fails the foundation check. Its browser results are unaffected: 215d045 changes only that escape in app.js and the test literal.",
+    "m5-offline-checks-v1-20261027.json (checked code ff15789, which includes the fix) does not list workflow.py check among its results; the check passed when run just before commit 345d60e (its scaffold-check evidence and event are in that commit), but that report does not say so.",
+    "The budget message to the coordinator called 92fb7f5 'offline M5 done' and the end-of-turn status report listed the passing checks without saying that workflow.py check fails at 92fb7f5 and 1ca4719."
+  ],
+  "earlier_files_unchanged": "No earlier evidence file is edited; this record supersedes their silence on the point.",
+  "routine_from_now_on": "Before every commit on this branch: python3 scripts/workflow.py check, and a non-ASCII scan of the staged files, in addition to the staged Gitleaks scan.",
+  "status_after_fix": "workflow.py check passes at 215d045 and later (see the m5-offline-checks-v2 runs recorded next)."
+}

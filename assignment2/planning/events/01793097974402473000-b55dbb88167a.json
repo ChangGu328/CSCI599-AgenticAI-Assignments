@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T104450Z-m5-live-run-approval-and-extra-mcp-turn.md",
+      "sha256": "7a626347ecea40a9178d6c97b7736dcd9f9e01460dc789acc3a3fbd14df56c63"
+    }
+  ],
+  "git_commit": "345d60e014936962e40f1d7522bceedf499ae2e4",
+  "id": "01793097974402473000-b55dbb88167a",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions relayed by the coordinator (about 10:37Z): approve one M5 live browser run with a USD 0.60 cap after the non-ASCII fix, reviewed in parallel; pre-approve one identical rerun on the final head if production code changes; add a turn in which the Summary Agent calls tavily_search.",
+  "timestamp_utc": "2026-10-27T10:46:14.402486+00:00"
+}
