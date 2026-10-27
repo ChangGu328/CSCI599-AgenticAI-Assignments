@@ -658,6 +658,7 @@
       streaming: true,
       started: performance.now(),
       firstByteAt: null,
+      firstTokenAt: null,
       lastFrameAt: performance.now(),
       summary: null,
       renderPending: false,
@@ -715,6 +716,7 @@
           addTraceEvent(turn, { type: "token_reset", reason: data.reason, provider: data.provider });
         } else {
           if (!turn.answer) setActivity(turn, "Streaming the answer...");
+          if (turn.firstTokenAt === null && data.text) turn.firstTokenAt = performance.now();
           turn.answer += data.text || "";
         }
         scheduleAnswer(turn);
@@ -762,6 +764,9 @@
     else if (info.answer_status === "partial") text = `Answered in ${elapsed} s, with notes about partial failures (see Notes below).`;
     else if (info.answer_status === "fallback") text = `Answered in ${elapsed} s from the agents' results (the final-answer model was unavailable).`;
     else text = `Answered in ${elapsed} s.`;
+    if (turn.firstTokenAt !== null && outcome !== "failed") {
+      text += ` First words after ${((turn.firstTokenAt - turn.started) / 1000).toFixed(1)} s.`;
+    }
     turn.view.status.textContent = text;
     turn.view.status.dataset.outcome = outcome;
     renderRouting(turn);
