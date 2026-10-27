@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-live-20261027T052455Z.json",
+      "sha256": "3a986f04556001399a7da01b368cd88f5051854d455f2a1e94f171cc407fd57d"
+    }
+  ],
+  "git_commit": "4035e3f6b0b44705274b283d7f995c682e2abfe0",
+  "id": "01793078957712993000-f46c38c96342",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 replacement full live run at 4035e3f (code 048f99d; pre-approved cap USD 0.50, query set v3, ADR 0029): FAILED one criterion. Estimated spend USD 0.3795, 18 Tavily calls; started and ended on a clean tree. All MCP checks, the degraded-web turn, 7 of 8 development queries, and every other suite check passed. The web-research turn failed no_agent_errors: two of its three tavily_search calls returned Tavily HTTP 429 (rate limit or plan quota), recorded as mcp_error agent errors; the turn completed, answered with two web citations, and disclosed the failure in Notes. Later Tavily calls in the run succeeded. No invalid markers and no not_run calls. Stopped before any further spend, per the owner's decision.",
+  "timestamp_utc": "2026-10-27T05:29:17.713010+00:00"
+}
