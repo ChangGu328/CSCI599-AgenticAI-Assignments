@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-live-20261027T074910Z.json",
+      "sha256": "79ed4d92e9a48626923eac3bb0994568fbabf6bc6906e952d6e7cce36fe8ddb4"
+    }
+  ],
+  "git_commit": "cf0193251815d74f714abd9a22117550cd72df8d",
+  "id": "01793087603763398000-6d0becbfa0d4",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 full live run at cf01932 (code f12c108, ADR 0032; pre-approved cap USD 0.50, query set v3): FAILED one criterion. Estimated spend USD 0.3122, 14 Tavily calls; clean tree at start and end. All MCP checks, the degraded-web turn, 7 of 8 development queries, and every other suite check passed. The web-research turn failed no_agent_errors: its first tavily_search call returned Tavily HTTP 429 (rate limit or plan quota) and was recorded as an mcp_error agent error; its latency (4.5 s) fits one bounded retry after the 1.5 s backoff that was also refused (the live tool does not record attempts). The turn completed, answered with one web citation, and disclosed the failure in Notes; its second tavily_search call succeeded. No invalid markers and no not-run calls. Stopped before any further spend, per the owner's decision.",
+  "timestamp_utc": "2026-10-27T07:53:23.763416+00:00"
+}
