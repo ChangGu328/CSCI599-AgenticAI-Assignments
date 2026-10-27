@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-correction-m5-records-20261027.json",
+      "sha256": "a077c7449cdb62a3eb9264fabf4708e4b95e630aff7ce159f22b9f354f3069c1"
+    }
+  ],
+  "git_commit": "ee3ae6fe5dc8f30ff5dd389fb7efddee9486efe4",
+  "id": "01793137945547887000-b956df967b13",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Superseding corrections to two hashed M5 records (final-review R17, R18): the helper-made recorder-run commits start at 28832e7, not 2c02813 (10 findings introduced by each, Gitleaks default rules); the one skip in the 793c8e3 intermediate run was the ignore-policy mirror test, not an index-dependent test.",
+  "timestamp_utc": "2026-10-27T21:52:25.547899+00:00"
+}

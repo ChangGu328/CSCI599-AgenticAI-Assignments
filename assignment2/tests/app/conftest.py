@@ -1,11 +1,13 @@
 """Shared pytest setup for the application tests: no test may reach the network.
 
 An autouse guard refuses DNS lookups of any host that is not a loopback address or
-`localhost`, and refuses socket connections to any non-loopback IP address, so an
-ordinary test can never contact a provider, Tavily, or any other host (AGENTS.md;
-coordinator audits of M5, findings 27 and D34; ADR 0039). In-process transports
-(httpx ASGI, the fake MCP server) and servers on 127.0.0.1 are unaffected. A test
-may still replace `socket.socket.connect` itself (monkeypatch restores both).
+`localhost` (`getaddrinfo`, `gethostbyname`, `gethostbyname_ex`), and refuses socket
+connections and datagrams (`connect`, `connect_ex`, `sendto`, `sendmsg`) to any
+non-loopback IP address, so an ordinary test can never contact a provider, Tavily,
+or any other host (AGENTS.md; coordinator audits of M5, findings 27, D34, and C2;
+ADR 0039, ADR 0040). In-process transports (httpx ASGI, the fake MCP server) and
+servers on 127.0.0.1 are unaffected. A test may still replace
+`socket.socket.connect` itself (monkeypatch restores both).
 """
 
 from __future__ import annotations
@@ -55,6 +57,38 @@ def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
             raise OSError(f"network access is blocked in tests (connect to {address!r})")
         return real_connect_ex(sock, address)
 
+    real_by_name = socket.gethostbyname
+    real_by_name_ex = socket.gethostbyname_ex
+    real_sendto = socket.socket.sendto
+    real_sendmsg = socket.socket.sendmsg
+
+    def by_name(host: Any) -> Any:
+        if not is_loopback(host):
+            raise OSError(f"network access is blocked in tests (lookup of {host})")
+        return real_by_name(host)
+
+    def by_name_ex(host: Any) -> Any:
+        if not is_loopback(host):
+            raise OSError(f"network access is blocked in tests (lookup of {host})")
+        return real_by_name_ex(host)
+
+    def sendto(sock: socket.socket, data: Any, *args: Any) -> Any:
+        # sendto(data, address) or sendto(data, flags, address)
+        if not allowed(sock, args[-1]):
+            raise OSError(f"network access is blocked in tests (sendto {args[-1]!r})")
+        return real_sendto(sock, data, *args)
+
+    def sendmsg(sock: socket.socket, buffers: Any, *args: Any) -> Any:
+        # sendmsg(buffers[, ancdata[, flags[, address]]]); without an address the
+        # socket must already be connected, which connect() has checked.
+        if len(args) >= 3 and args[2] is not None and not allowed(sock, args[2]):
+            raise OSError(f"network access is blocked in tests (sendmsg {args[2]!r})")
+        return real_sendmsg(sock, buffers, *args)
+
     monkeypatch.setattr(socket, "getaddrinfo", lookup)
+    monkeypatch.setattr(socket, "gethostbyname", by_name)
+    monkeypatch.setattr(socket, "gethostbyname_ex", by_name_ex)
     monkeypatch.setattr(socket.socket, "connect", connect)
     monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)
+    monkeypatch.setattr(socket.socket, "sendto", sendto)
+    monkeypatch.setattr(socket.socket, "sendmsg", sendmsg)
