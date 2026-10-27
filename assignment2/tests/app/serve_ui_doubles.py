@@ -21,6 +21,9 @@ Scripted behavior, chosen from words in the user's message:
 - "simulate slow stop": a long answer whose stream, when cancelled, takes
   `--slow-stop-seconds` (default `SLOW_STOP_SECONDS`) to unwind (the page's retry
   after its own Stop; above 4 seconds it also exercises the wake notice, R16);
+- "simulate m6 markdown": the final answer holds the Markdown cases of the M6 page
+  fixes (R13 bare `**kwargs` beside a real bold, R14 link URLs with an apostrophe and
+  brackets, R15 a fence at an outer item's indentation after a sub-list);
 - anything else: the Research Agent searches the corpus.
 
 `--chat-delay N` holds every chat response for N seconds before its headers (to
@@ -82,6 +85,18 @@ MARKDOWN_ANSWER = (
     "   ```\n"
     "2. A link whose text holds a URL: "
     "[see https://peps.python.org/pep-0008/](https://peps.python.org/pep-0008/) [S3]."
+)
+M6_MARKDOWN_ANSWER = (
+    "Use **kwargs and *args; see **PEP 3102** [S1]. Write f(**kw, *a) or f(*a, **kw).\n\n"
+    "Read [Moore's law](https://en.wikipedia.org/wiki/Moore's_law) and "
+    "[the tagged search](https://example.com/search?tags[]=python&tags[]=pep) [S3].\n\n"
+    "1. Install the tools:\n"
+    "   - on Linux\n"
+    "   - on macOS\n"
+    "   ```sh\n"
+    "   pip install example\n"
+    "   ```\n"
+    "2. Run it [S1]."
 )
 LONG_ANSWER = " ".join(
     ["PEP 1 recommends limiting lines to 79 characters [S1]."] * 3
@@ -157,6 +172,8 @@ def finalize(messages: list[BaseMessage]) -> str:
         return "Hello! Ask me about Python Enhancement Proposals, PEP statistics, or Python news."
     if "simulate markdown" in query:
         return MARKDOWN_ANSWER
+    if "simulate m6 markdown" in query:
+        return M6_MARKDOWN_ANSWER
     if "simulate slow stop" in query:
         return LONG_ANSWER
     if any(word in query for word in WEB_WORDS):

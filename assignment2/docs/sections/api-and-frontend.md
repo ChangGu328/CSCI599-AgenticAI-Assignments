@@ -143,11 +143,20 @@ and JavaScript, with no framework, no build step, and no external asset.
   answer renders as tokens arrive, as text with Markdown emphasis, links (also with
   balanced parentheses), code, code blocks (also inside list items), headings, and
   nested bullet and numbered lists; every pattern is bounded and runs in linear
-  time; a `token` reset clears it.
+  time; a `token` reset clears it. As in CommonMark, a closing `**` never follows a
+  space, so bare `*args` and `**kwargs` stay text beside a real bold; a Markdown
+  link's URL may hold quotes, apostrophes, and brackets; a code fence at an outer
+  item's indentation belongs to that item, after its sub-list. A URL longer than the
+  2,048-character bound is shown as text, never as a link to a shortened address.
 - **Routing per turn.** Under each answer: the agents the supervisor invoked, each
   hop with its routing reason, and a table of every LLM call with its call site,
   provider, exact model, rule, dimension, and the router's reason, plus the
-  providers that answered, the turn time, and the time to first words.
+  providers that answered, the turn time, and the time to first words. The hop and
+  routed-call counts are counted from the turn's trace events, so they agree with
+  the hops and calls listed even after a graph failure; an agent the supervisor
+  routed to that never started is shown as "routed to ... (did not start)". The
+  memory line says how many messages memory holds after the turn, as the "Memory
+  save" trace row does.
 - **Trace timeline.** Every trace event of the selected turn, in order, with a
   plain-language sentence, a colored badge per type (`agent_route`, `llm_route`,
   `rag_retrieval`, and `mcp_tool_call` most distinct), the time since the turn
@@ -157,15 +166,19 @@ and JavaScript, with no framework, no build step, and no external asset.
 - **Citations.** Each cited source with its marker; for a corpus chunk, its chunk
   ID, the PEP with a link to its page, the section, and "Show chunk text", which
   loads the exact chunk from `/api/chunks/`. Web sources link to their page.
-  Markers in the answer are buttons that jump to their citation.
+  Markers in the answer are buttons that jump to their citation. Sources arrive at
+  the end of a turn: while it runs the panel says so; for a stopped or failed turn
+  it says the sources were not sent, and the answer's markers become inert.
 - **Usability.** Empty or oversized input gets a message before anything is sent
   (a counter shows the 8,000-character limit, counted in characters as the server
   counts them); Send is disabled while an answer streams; Stop ends the current
   answer; Reset aborts any answer, starts a new
   session, and clears the page; server, stream, and network errors are shown in
-  the turn; a notice explains a slow first byte (a cold start) after 4 seconds;
-  the status line names the current step and its elapsed time; a health badge
-  opens the `/health` details.
+  the turn; a notice explains a slow first byte (a cold start) after 4 seconds, but
+  not once the server has answered, so not while the page retries a busy reply after
+  its own Stop; the status line names the current step and its elapsed time; a
+  health badge opens the `/health` details, with each component named in plain
+  words (including the page files).
 - **Safety.** Model, web, and corpus text is inserted as text, never as HTML; only
   `http` and `https` URLs become links, which open with `noopener noreferrer`. The
   page is served with a Content Security Policy that allows only same-origin
@@ -176,7 +189,7 @@ and JavaScript, with no framework, no build step, and no external asset.
 | Check | Where |
 | --- | --- |
 | T-UI-01 vanilla static page served by FastAPI | `tests/app/test_api_app.py` |
-| Page renderer and SSE reader (Node, skipped without `node`) | `tests/app/test_page_render.py` |
+| Page renderer, SSE reader, and turn flow (Node, skipped without `node`) | `tests/app/test_page_render.py`, `tests/app/test_page_flow.py` |
 | Audit fixes (ADR 0036) | `tests/app/test_api_audit_fixes.py` |
 | T-UI-05 frame contract, `error` then `done` | `tests/app/test_api_sse.py` |
 | T-UI-06 incremental streaming (local) | `tests/app/test_api_sse.py` (frame arrival times over a real socket) |
