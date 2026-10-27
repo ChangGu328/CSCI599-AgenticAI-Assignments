@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T053150Z-m4-tavily-429-retry-and-rerun.md",
+      "sha256": "6d90dc9cb317e5a56043db9bf43f815636636a2e5590e7829a905d551a1c07d8"
+    }
+  ],
+  "git_commit": "440953b7c60911c75309d9a6e5df1cc50fee07c6",
+  "id": "01793079221599090000-ea2835a7abe0",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decision relayed by the coordinator: add one bounded retry for Tavily HTTP 429 (Retry-After honored within the call time limit and the turn deadline, otherwise a short backoff; one breaker failure per call; traced; settings TAVILY_RATE_LIMIT_RETRIES and TAVILY_RATE_LIMIT_MAX_WAIT_SECONDS; offline tests), then one pre-approved full live run on the final head with a USD 0.50 cap, after a short wait.",
+  "timestamp_utc": "2026-10-27T05:33:41.599113+00:00"
+}
