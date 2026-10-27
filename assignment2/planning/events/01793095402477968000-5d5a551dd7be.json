@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T100211Z-start-m5.md",
+      "sha256": "b529698fd59227b8158d57c3f7eff49f845b1557e9819b248c158d94501c8592"
+    }
+  ],
+  "git_commit": "280abb8048675a7cb173449090ac8a2b7d073278",
+  "id": "01793095402477968000-5d5a551dd7be",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instruction relayed by the coordinator: start M5 in a dedicated session on a2/m5-sse-frontend from origin/main, record the PR #29 merge outcome and the owner's approvals first, implement the SSE API and vanilla frontend clean-room from the plan and the handout, and report a budget before any paid live run.",
+  "timestamp_utc": "2026-10-27T10:03:22.477987+00:00"
+}

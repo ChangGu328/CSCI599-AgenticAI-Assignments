@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T070234Z-m4-push-6441032-approval-relay-record.md",
+      "sha256": "6483d77d4d803fc8dd9f7aa61caeb8810a1f1cb14d54a74fda69b16d3f426337"
+    }
+  ],
+  "git_commit": "280abb8048675a7cb173449090ac8a2b7d073278",
+  "id": "01793095402604616000-e18ed43f6d17",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Committed unchanged the relayed owner approval to push 6441032 and post its exact-head comment on PR #29 (no merge); the M4 session kept it outside the repository so the verified head would not change.",
+  "timestamp_utc": "2026-10-27T10:03:22.604631+00:00"
+}

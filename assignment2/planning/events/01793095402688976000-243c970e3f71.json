@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-start-verify-index-20261027.json",
+      "sha256": "bc9dd7c3db889d3763fb800fdd03d7ea96d8e9dc55d0043e700287feecf1dca1"
+    }
+  ],
+  "git_commit": "280abb8048675a7cb173449090ac8a2b7d073278",
+  "id": "01793095402688976000-243c970e3f71",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 start: copied the generated index and metadata DB into the worktree (per-file SHA-256 identical, 9 files) and ran src.rag.verify_index offline: passed, 16,591 chunks.",
+  "timestamp_utc": "2026-10-27T10:03:22.688990+00:00"
+}

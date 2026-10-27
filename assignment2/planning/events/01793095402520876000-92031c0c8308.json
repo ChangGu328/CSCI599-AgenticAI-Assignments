@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T100211Z-m4-delivery-messages-to-coordinator.md",
+      "sha256": "fcbb60d06b1074319d37fccbee35cc8fbc5cc1cd830f139aadbb1e0f1e39db6e"
+    }
+  ],
+  "git_commit": "280abb8048675a7cb173449090ac8a2b7d073278",
+  "id": "01793095402520876000-92031c0c8308",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner messages to the coordinator on 2026-10-27 (coordinator's translations): check whether M4 can be delivered and merged; merge PR #29 if the checks are clean; record the merge outcome and approvals at the start of M5 instead of a separate record branch.",
+  "timestamp_utc": "2026-10-27T10:03:22.520889+00:00"
+}
