@@ -420,3 +420,61 @@ def test_a_fence_at_an_outer_items_indent_joins_that_item() -> None:
         f"<div><ul><li>Outer<ul><li>inner</li></ul>{code}</li><li>Next</li></ul></div>"
     )
     assert f"</ul>{code}</li><li>Next</li></ol>" in out["blank"]["html"]
+
+
+# ------------------------------------------------------------------ f1816c4 review (ADR 0049)
+
+
+# Built with chr() so this file stays ASCII (the formatter would turn \u escapes into the
+# characters themselves).
+FEFF, NBSP, LS, PS = chr(0xFEFF), chr(0xA0), chr(0x2028), chr(0x2029)
+CJK_NOTE = "".join(map(chr, (0x6CE8, 0x610F, 0xFF1A)))  # "note:" with a fullwidth colon
+CJK_HERE = "".join(map(chr, (0x8FD9, 0x91CC)))  # "here"
+
+
+def test_a_bold_closer_never_follows_an_opening_bracket_or_quote() -> None:
+    """F1/C22: a `**` right after an opening bracket or quote, with a word after it,
+    opens nothing it could close, so call and dict idioms with bare **kwargs stay text;
+    a real bold beside them still renders, and punctuation before a closer that ends a
+    word (`**Note:**text`, CJK punctuation) still closes."""
+    out = run(
+        {
+            "forward": "Forward **kwargs via g(**kwargs); see **PEP 692** [S1].",
+            "calls": "def f(*args, **kwargs) calls g(**kwargs) [S1].",
+            "def": "def f(**kwargs): return g(**kwargs)",
+            "pep448": "PEP 448 lets you write f(**a, **b) and dict(**a, **b) [S1].",
+            "dict": "Use dict(**a) or {**b} to copy a mapping.",
+            "quoted": 'The "**kwargs" parameter and "**opts" here.',
+            "note": "**Note:**text after it.",
+            "cjk": f"**{CJK_NOTE}**{CJK_HERE}",
+        }
+    )
+    assert out["forward"]["html"].count("<strong>") == 1
+    assert "<strong>PEP 692</strong>" in out["forward"]["html"]
+    assert out["forward"]["text"] == "Forward **kwargs via g(**kwargs); see PEP 692 S1."
+    for name in ("calls", "def", "pep448", "dict", "quoted"):
+        assert "<strong>" not in out[name]["html"], name
+    assert out["def"]["text"] == "def f(**kwargs): return g(**kwargs)"
+    assert "<strong>Note:</strong>text" in out["note"]["html"]
+    assert f"<strong>{CJK_NOTE}</strong>" in out["cjk"]["html"]
+
+
+def test_only_commonmark_whitespace_blocks_a_bold_closer() -> None:
+    """F3: U+FEFF, U+2028, U+2029 and vertical tab are not CommonMark whitespace, so a
+    closer after them still closes (as at d528e58); a real space still blocks it."""
+    out = run(
+        {
+            "feff": f"**a{FEFF}** b",
+            "ls": f"**a{LS}** b",
+            "ps": f"**a{PS}** b",
+            "vt": "**a\x0b** b",
+            "triple": f"***a{FEFF}*** b",
+            "space": "**a ** b",
+            "nbsp": f"**a{NBSP}** b",
+        }
+    )
+    for name in ("feff", "ls", "ps", "vt"):
+        assert out[name]["html"].startswith("<div><p><strong>a"), name
+    assert out["triple"]["html"].startswith("<div><p><strong><em>a")
+    for name in ("space", "nbsp"):
+        assert "<strong>" not in out[name]["html"], name

@@ -219,10 +219,15 @@
   const URL_BODY = `(?:${URL_CHARS}|\\(${URL_CHARS}{0,200}\\)){1,2048}`;
   const LINK_URL_CHARS = "(?:[^\\s()\\[]|\\[(?![SW]\\d{1,4}\\]))";
   const LINK_URL_BODY = `(?:${LINK_URL_CHARS}|\\(${LINK_URL_CHARS}{0,200}\\)){1,2048}`;
+  // A closer follows no CommonMark whitespace (JS \s also holds U+FEFF, U+2028, U+2029
+  // and \v, which CommonMark does not count), and no opening bracket or quote when a
+  // word comes next, so g(**kwargs) and {**b} never close a bold (F1, F3; ADR 0049).
+  const CM_SPACE = "[ \\t\\n\\f\\r\\u00a0\\u1680\\u2000-\\u200a\\u202f\\u205f\\u3000]";
+  const closer = (stars) => `(?<!${CM_SPACE})(?!(?<=[(\\[{"'])\\*{${stars}}\\w)\\*{${stars}}`;
   const INLINE = new RegExp(
     [
-      "\\*\\*\\*(?![\\s*])([^*\\n]{1,1000}?)(?<!\\s)\\*\\*\\*", // 1 bold italic
-      "\\*\\*(?![\\s*])((?:`[^`\\n]{1,500}`|[^*`\\n]|\\*(?!\\*)){1,2000}?)(?<!\\s)\\*\\*", // 2 bold
+      `\\*\\*\\*(?![\\s*])([^*\\n]{1,1000}?)${closer(3)}`, // 1 bold italic
+      `\\*\\*(?![\\s*])((?:\`[^\`\\n]{1,500}\`|[^*\`\\n]|\\*(?!\\*)){1,2000}?)${closer(2)}`, // 2 bold
       "`([^`\\n]{1,1000})`", // 3 code
       `\\[([^\\[\\]\\n]{1,500})\\]\\((https?:\\/\\/${LINK_URL_BODY})\\)`, // 4, 5 link text, URL
       "\\[((?:S|W)\\d{1,4})\\]", // 6 citation marker
