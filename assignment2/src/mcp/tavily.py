@@ -335,6 +335,8 @@ class TavilyMCP:
         self._consecutive_failures = 0
         self.discovery_count = 0
         self.call_count = 0
+        # The outcome of the latest discovery attempt, for the `mcp_discovery` event.
+        self.last_discovery: dict[str, Any] | None = None
 
     @property
     def public_endpoint(self) -> str:
@@ -395,6 +397,7 @@ class TavilyMCP:
             if self._state == "unavailable" and self._clock() < self._retry_at:
                 raise TavilyUnavailable(self._kind or "unknown", self._detail)
             self.discovery_count += 1
+            started = self._clock()
             try:
                 async with asyncio.timeout(self.settings.tavily_discovery_timeout_seconds):
                     tools = await self._load()
@@ -405,15 +408,27 @@ class TavilyMCP:
                     raise
                 kind, detail = classify_mcp_error(error)
                 self._mark_unavailable(kind, f"Tool discovery failed: {detail}")
+                self._discovered(started, "failed", [], kind)
                 raise TavilyUnavailable(kind, self._detail) from None
             by_name = {tool.name: tool for tool in tools}
             if SEARCH_TOOL not in by_name:
                 self._mark_unavailable("protocol_error", "The server lists no tavily_search tool.")
+                self._discovered(started, "failed", sorted(by_name), "protocol_error")
                 raise TavilyUnavailable("protocol_error", self._detail)
             self._tools = by_name
+            self._discovered(started, "ok", sorted(by_name), None)
             if self._state in ("not_checked", "unavailable"):
                 self._state, self._kind, self._detail = "available", None, ""
             return by_name
+
+    def _discovered(self, started: float, outcome: str, tools: list[str], kind: str | None) -> None:
+        self.last_discovery = {
+            "outcome": outcome,
+            "tools": tools,
+            "error_kind": kind,
+            "detail": self._detail if outcome == "failed" else "",
+            "latency_ms": round((self._clock() - started) * 1000, 1),
+        }
 
     def _mark_unavailable(self, kind: str, detail: str, *, rediscover: bool = True) -> None:
         if rediscover:

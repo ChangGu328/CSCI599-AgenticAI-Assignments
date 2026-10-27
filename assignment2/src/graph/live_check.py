@@ -1,4 +1,4 @@
-"""M4 live checks: T-ORCH-07, T-MCP-03 (live part), and T-MCP-04 (live part).
+"""M4 live checks: T-ORCH-07, T-MCP-03 (live part), and T-MCP-04 (M4 part).
 
     uv run --frozen python -m src.graph.live_check --plan
     uv run --frozen python -m src.graph.live_check --online --env-file <.env> \
@@ -18,32 +18,39 @@ planned runs with call and cost estimates.
 1. Tavily MCP (T-MCP-03): `tools/list` through discovery, one `tavily_search`, and
    one `tavily_extract` of a returned page; the parser must find URLs in the real
    result format.
-2. Tavily failures (T-MCP-04): discovery with a deliberately invalid key and with
-   an unreachable host (no credits used), then one full graph turn whose web
-   search fails because of the invalid key: the turn must still answer, with a
-   notice, and health must report Tavily degraded.
+2. Tavily failures (T-MCP-04, M4 part; ADR 0029): a deliberately invalid key, for
+   which discovery succeeds and the call then returns a 401 inside a successful
+   tool result, and an unreachable host (no credits used); then one full graph
+   turn whose web search fails because of the invalid key: the turn must still
+   answer, with a notice, and `dependency_status` must report Tavily degraded.
+   A transport or 5xx failure during `tools/call` after discovery, app start,
+   and `/health` are checked in M5 and M6, not here.
 3. The development suite (T-ORCH-07): every query in
-   `evaluation/m4/dev_live_queries.json` runs through the real graph with the
+   `evaluation/m4/dev_live_queries_v3.json` runs through the real graph with the
    real providers, retriever, and Tavily, and is scored against the criteria
    fixed in that file.
 
 Spending: before each graph turn the estimated spend so far (provider-reported
 usage times the dated prices in `src.llm.pricing`, plus query embeddings) plus that
-turn's own upper estimate is compared with `--max-usd` (never above 1.00); a turn
+turn's own pre-check estimate is compared with `--max-usd` (never above 1.00); a turn
 that would not fit is skipped and listed, and a running turn stops once its cost
-passes the remaining budget (ADR 0028).
+passes the remaining budget (ADR 0028). The estimates come from the first live run
+and two of them were exceeded at `fc91ec9`, so the mid-turn stop is the real bound.
+Tavily credits are counted separately and are not in the USD figures.
 
 `--only <id>` runs just the named queries (no MCP checks, no degraded turn).
 `--combine` writes one verdict over a full-suite report and selected-query reports:
-each query's result comes from the run that ran it, the suite checks are recomputed
-over the union, and `git diff` must show that `src/` changed only in this tool
-between the runs' commits. The report keeps route decisions, tool calls, citations,
-timings, usage, cost, and a short answer excerpt. It never keeps secrets: every
-value passes through the redactor before it is written. Evidence must be ASCII
-English text, so model-written text is transliterated (typographic quotes and
-dashes become ASCII; any other non-ASCII character becomes a visible `\\uXXXX`
-escape). `--normalize` applies the same transformation to a report written before
-this rule existed and records the raw file's SHA-256.
+each query must come from exactly one report, the suite checks are recomputed over
+the union, and `git diff` must show that `src/` changed only in this tool between
+the runs' commits. A report records the commit and dirty flag at the start of the
+run and at its end. It keeps route decisions, tool calls, citations, timings,
+usage, cost, the full answer, and the content keys found in it with their
+positions. It never keeps secrets: every value passes through the redactor before
+it is written. Evidence must be ASCII English text, so model-written text is
+transliterated (typographic quotes and dashes become ASCII; any other non-ASCII
+character becomes a visible `\\uXXXX` escape). `--normalize` applies the same
+transformation to a report written before this rule existed and records the raw
+file's SHA-256.
 """
 
 from __future__ import annotations
@@ -84,11 +91,12 @@ INVALID_TAVILY_KEY: Final = "tvly-invalid-m4"
 UNREACHABLE_MCP_URL: Final = "https://127.0.0.1:9/mcp/"
 MCP_PROBE_QUERY: Final = "Python 3.14 release"
 DEGRADED_QUERY: Final = "What is the newest stable Python release as of this week?"
-ANSWER_EXCERPT_CHARS: Final = 600
-# Upper estimates per turn, USD: the first live run's measured cost per turn
+# Per-turn pre-check estimates, USD: the first live run's measured cost per turn
 # (m4-live-20261027T021252Z.json) times about 1.5 to 2, priced with the table verified
 # on 2026-10-25 (src/llm/pricing.py). Before each turn the run checks that the spend
-# so far plus this estimate stays within --max-usd (review finding R9).
+# so far plus this estimate stays within --max-usd (review finding R9, ADR 0028). The
+# fc91ec9 run exceeded two of them (web-research, multi-agent); the mid-turn stop in
+# run_one bounds any overshoot to the call in flight.
 TURN_ESTIMATE_USD: Final[dict[str, float]] = {
     "corpus-research": 0.035,
     "web-research": 0.05,
@@ -206,7 +214,8 @@ def plan(queries: dict[str, Any]) -> dict[str, Any]:
         "mcp_checks": [
             "tools/list plus tavily_search (1 Tavily credit)",
             "tavily_extract of one returned page (1 Tavily credit)",
-            "invalid key: discovery succeeds, the call fails mid-request (no credit)",
+            "invalid key: discovery succeeds, then a 401 inside a successful tool result "
+            "(no credit)",
             "unreachable host (no credit, no network beyond localhost)",
         ],
         "graph_turns": turns,
@@ -269,10 +278,14 @@ async def mcp_checks(settings: Settings) -> list[dict[str, Any]]:
         )
     for label, update in (
         (
-            "T-MCP-04 invalid key (discovery succeeds, the call fails mid-request)",
+            "T-MCP-04 (M4 part) invalid key: discovery succeeds, then a 401 inside a "
+            "successful tool result",
             {"tavily_api_key": SecretStr(INVALID_TAVILY_KEY)},
         ),
-        ("T-MCP-04 unreachable host", {"tavily_mcp_url": UNREACHABLE_MCP_URL}),
+        (
+            "T-MCP-04 (M4 part) unreachable host: discovery fails",
+            {"tavily_mcp_url": UNREACHABLE_MCP_URL},
+        ),
     ):
         broken = TavilyMCP(settings.model_copy(update=update))
         outcome = await broken.call("tavily_search", {"query": MCP_PROBE_QUERY})
@@ -357,7 +370,7 @@ def _turn_record(
     seconds: float,
 ) -> dict[str, Any]:
     trace = [i for i in items if i.get("kind") == "trace"]
-    answer = str(state.get("final_answer", ""))
+    answer = str(state.get("final_answer") or "")
     # Only providers that answered count (review finding R12), not attempted routes.
     providers = sorted(
         {
@@ -450,7 +463,19 @@ def _turn_record(
             if e["type"] in ("tool_call", "rag_retrieval", "mcp_tool_call", "mcp_discovery")
         ],
         "citation_checks": [
-            {k: e.get(k) for k in ("stage", "agent", "status", "markers", "invalid_markers")}
+            {
+                k: e.get(k)
+                for k in (
+                    "stage",
+                    "agent",
+                    "status",
+                    "markers",
+                    "invalid_markers",
+                    "discarded_invalid_markers",
+                    "repaired",
+                )
+                if k in e
+            }
             for e in trace
             if e["type"] == "citation_check"
         ],
@@ -462,7 +487,7 @@ def _turn_record(
         "notices": state.get("notices") or [],
         "answer_status": state.get("answer_status"),
         "answer_chars": len(answer),
-        "answer_excerpt": answer[:ANSWER_EXCERPT_CHARS],
+        "answer": answer,
         "providers": providers,
         "companies": sorted({COMPANY[p] for p in providers if p in COMPANY}),
         "graph_error": any(i.get("kind") == "error" for i in items),
@@ -479,12 +504,22 @@ def _contains_number(text: str, number: int) -> bool:
     )
 
 
+def content_key_matches(spec: dict[str, Any], answer: str) -> list[dict[str, Any]]:
+    """Each content key of the spec found in the answer, with its first position."""
+    lower = answer.lower()
+    return [
+        {"key": key, "index": lower.index(key.lower())}
+        for key in spec.get("content_keys_any") or []
+        if key.lower() in lower
+    ]
+
+
 def score(spec: dict[str, Any], record: dict[str, Any], truth: int | None) -> dict[str, bool]:
-    """Score one turn against the pre-registered v2 criteria."""
+    """Score one turn against the pre-registered v3 criteria (query set v3)."""
     agents = set(record["agents"])
     tools = record["tools_by_agent"]
     successful = record.get("finished_tools", tools)
-    text = str(record.get("_answer") or record["answer_excerpt"])
+    text = str(record.get("answer") or "")
     lower = text.lower()
     corpus = [
         str(c.get("chunk_id") or "") for c in record["citations"] if c.get("source_kind") == "chunk"
@@ -514,8 +549,7 @@ def score(spec: dict[str, Any], record: dict[str, Any], truth: int | None) -> di
             any(cid.startswith(prefix) for cid in corpus)
             for prefix in spec.get("must_cite_prefixes", [])
         ),
-        "content_keys": not spec.get("content_keys_any")
-        or any(key.lower() in lower for key in spec["content_keys_any"]),
+        "content_keys": not spec.get("content_keys_any") or bool(content_key_matches(spec, text)),
         "answer_must_not_contain": not any(
             phrase.lower() in lower for phrase in spec["answer_must_not_contain"]
         ),
@@ -543,7 +577,7 @@ async def degraded_turn(settings: Settings, budget: float | None = None) -> dict
         build_graph(deps), deps, DEGRADED_QUERY, "m4-live-degraded", budget
     )
     record = _turn_record("degraded-web", DEGRADED_QUERY, state, items, first, seconds)
-    answer = str(state.get("final_answer", ""))
+    answer = str(state.get("final_answer") or "")
     health = dependency_status(deps)["components"]["tavily_mcp"]
     mcp = [e for e in record["tool_events"] if e["type"] == "mcp_tool_call"]
     record["health_tavily"] = {k: health.get(k) for k in ("status", "state", "error_kind")}
@@ -603,6 +637,11 @@ async def online_report(
     degraded turn; ADR 0028). Suite checks are computed only for a full run."""
     redactor = Redactor(secrets_from(settings))
     install_log_redaction(redactor)
+    started_at = {
+        "at_utc": datetime.now(UTC).isoformat(),
+        "git_commit": _git_head(),
+        "worktree_dirty": _git_dirty(),
+    }
     db_path = resolve(METADATA_DB_PATH)
     spent = 0.0
     skipped: list[str] = []
@@ -627,12 +666,11 @@ async def online_report(
             graph, deps, spec["query"], f"m4-{spec['id']}", budget=max_usd - spent
         )
         record = _turn_record(spec["id"], spec["query"], state, items, first, seconds)
-        record["_answer"] = str(state.get("final_answer", ""))
         truth = _truth(spec, db_path)
         record["truth"] = truth
+        record["content_key_matches"] = content_key_matches(spec, record["answer"])
         record["checks"] = score(spec, record, truth)
         record["passed"] = all(record["checks"].values())
-        del record["_answer"]
         used = _embedding_tokens(deps)
         record["embedding_cost_usd"] = round(embedding_cost_usd(used - embedding_tokens), 8)
         embedding_tokens = used
@@ -653,11 +691,13 @@ async def online_report(
         )
     report = {
         "captured_at_utc": datetime.now(UTC).isoformat(),
-        "check": "M4 live: T-ORCH-07, T-MCP-03 (live), T-MCP-04 (live)",
+        "check": "M4 live: T-ORCH-07, T-MCP-03 (live), T-MCP-04 (M4 part; ADR 0029)",
         "mode": "selected queries" if only else "full suite",
         "only": list(only or []),
-        "git_commit": _git_head(),
-        "worktree_dirty": _git_dirty(),
+        "started": started_at,
+        "git_commit": started_at["git_commit"],
+        "worktree_dirty": started_at["worktree_dirty"],
+        "ended": {"git_commit": _git_head(), "worktree_dirty": _git_dirty()},
         "queries_file": QUERIES_PATH.as_posix(),
         "queries_sha256": _sha256(resolve(QUERIES_PATH)),
         "models": dict(deps.executor.models),
@@ -683,6 +723,7 @@ async def online_report(
             "Development queries written by the implementing agent; not a held-out suite.",
             "One run per query; model output varies between runs.",
             "Costs are estimates from provider-reported usage and dated prices.",
+            "Tavily credits are counted in tavily_calls and are not in the USD figures.",
         ],
     }
     cleaned: dict[str, Any] = ascii_value(redactor.value(report))
@@ -709,8 +750,8 @@ ALLOWED_SRC_CHANGES: Final = frozenset({"assignment2/src/graph/live_check.py"})
 def combine_reports(paths: Sequence[Path]) -> dict[str, Any]:
     """One verdict over several live reports (ADR 0028).
 
-    Each query's result comes from the latest report that ran it; the MCP checks and
-    the degraded turn come from the full-suite report. The suite checks are recomputed
+    Each query must come from exactly one report (ADR 0029); the MCP checks and the
+    degraded turn come from the full-suite report. The suite checks are recomputed
     over the union, and production code (`src/` apart from this tool) must be the same
     at every report's commit.
     """
@@ -723,6 +764,11 @@ def combine_reports(paths: Sequence[Path]) -> dict[str, Any]:
     origin: dict[str, str] = {}
     for path, report in zip(paths, reports, strict=True):
         for turn in report["turns"]:
+            if turn["id"] in turns:
+                raise SystemExit(
+                    f"Query {turn['id']} ran in more than one report "
+                    f"({origin[turn['id']]} and {path.as_posix()}); combine disjoint runs."
+                )
             turns[turn["id"]] = turn
             origin[turn["id"]] = path.as_posix()
     ids = [q["id"] for q in load_queries(resolve(QUERIES_PATH))["queries"]]
@@ -754,7 +800,9 @@ def combine_reports(paths: Sequence[Path]) -> dict[str, Any]:
     )
     combined = {
         "captured_at_utc": datetime.now(UTC).isoformat(),
-        "check": "M4 live verdict over several runs: T-ORCH-07, T-MCP-03 (live), T-MCP-04 (live)",
+        "check": "M4 live verdict over several runs: T-ORCH-07, T-MCP-03 (live), "
+        "T-MCP-04 (M4 part)",
+        "combined_at": {"git_commit": _git_head(), "worktree_dirty": _git_dirty()},
         "reports": [
             {
                 "path": path.as_posix(),

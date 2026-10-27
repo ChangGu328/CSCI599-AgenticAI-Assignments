@@ -70,8 +70,7 @@ def record(**overrides: Any) -> dict[str, Any]:
         "agent_errors": [],
         "companies": ["Google", "OpenAI"],
         "answer_chars": 30,
-        "answer_excerpt": "There are 375 Final PEPs.",
-        "_answer": "There are 375 Final PEPs.",
+        "answer": "There are 375 Final PEPs.",
     }
     base.update(overrides)
     return base
@@ -94,16 +93,16 @@ def test_scoring_is_exact_and_strict() -> None:
         agents=["summary"],
         tools_by_agent={"summary": ["get_document"]},
         citations=[chunk("pep-0572#s01-c01"), chunk("pep-0572#s03-c02")],
-        _answer="PEP 572 adds := (the walrus operator) [S1][S2].",
+        answer="PEP 572 adds := (the walrus operator) [S1][S2].",
     )
     assert all(live_check.score(summary, good, None).values())
     wrong_pep = dict(good, citations=[chunk("pep-0572#s01-c01"), chunk("pep-0008#s01-c01")])
     assert live_check.score(summary, wrong_pep, None)["cited_pep_scope"] is False
-    off_topic = dict(good, _answer="A summary [S1][S2].")
+    off_topic = dict(good, answer="A summary [S1][S2].")
     assert live_check.score(summary, off_topic, None)["content_keys"] is False
 
     multi = spec("multi-agent")
-    data_only = record(_answer="There are 9 Accepted. PEP 701 formalizes f-strings.", citations=[])
+    data_only = record(answer="There are 9 Accepted. PEP 701 formalizes f-strings.", citations=[])
     checks = live_check.score(multi, data_only, 9)
     assert checks["exact_agent_set"] is False and checks["must_cite"] is False
 
@@ -116,14 +115,14 @@ def test_scoring_is_exact_and_strict() -> None:
             "PEP 3 (x) is in the metadata database, but its text is not in the local "
             "licensed corpus (license class: missing)."
         ],
-        _answer="PEP 3 is withdrawn; its text is not in the local licensed corpus [W1].",
+        answer="PEP 3 is withdrawn; its text is not in the local licensed corpus [W1].",
         citations=[{"source_kind": "web", "url": "https://peps.python.org/pep-0003/"}],
     )
     assert all(live_check.score(license_spec, license_turn, None).values())
     no_notice = dict(license_turn, notices=[])
     assert live_check.score(license_spec, no_notice, None)["required_notice"] is False
 
-    greeting = live_check.score(spec("greeting"), record(agents=[], _answer="Hi!"), None)
+    greeting = live_check.score(spec("greeting"), record(agents=[], answer="Hi!"), None)
     assert greeting["exact_agent_set"] is True and "two_companies" not in greeting
 
 

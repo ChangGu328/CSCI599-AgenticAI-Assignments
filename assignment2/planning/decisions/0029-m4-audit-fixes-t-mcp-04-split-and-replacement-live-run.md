@@ -69,8 +69,7 @@ T-MCP-04 as passed at the graph and dependency-status level only.
 - D2, discarded attempts: when a provider fallback discards a streamed attempt
   (`token_reset`), or the final call fails after streaming part of an answer, the
   invalid markers removed from that attempt are listed in the final
-  `citation_check` as `discarded_invalid_markers`. The fallback answer keeps the
-  invalid markers found in the agents' results.
+  `citation_check` as `discarded_invalid_markers`.
 - These rules also close the "removed and traced" clause of M2's T-RAG-05 and
   RAG-04 for the graph's answers. M2's own records are not edited.
 

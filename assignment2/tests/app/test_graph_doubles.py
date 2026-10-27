@@ -83,6 +83,9 @@ class Scenario:
     failures: dict[tuple[str, str], Exception] = field(default_factory=dict)
     # Seconds to wait before answering, per role (to exercise timeouts).
     delays: dict[str, float] = field(default_factory=dict)
+    # (provider, role) pairs whose stream raises after this many pieces (mid-stream
+    # failure, to exercise `token_reset`).
+    stream_failures: dict[tuple[str, str], int] = field(default_factory=dict)
     calls: list[tuple[str, str]] = field(default_factory=list)
     seen: dict[str, list[list[BaseMessage]]] = field(default_factory=dict)
     bound: dict[str, list[list[str]]] = field(default_factory=dict)
@@ -157,7 +160,10 @@ class ScenarioChatModel(BaseChatModel):
     ) -> AsyncIterator[ChatGenerationChunk]:
         message = self.scenario.next(self.provider, messages)
         words = str(message.content).split(" ")
+        fail_after = self.scenario.stream_failures.get((self.provider, role_of(messages)))
         for index, word in enumerate(words):
+            if fail_after is not None and index == fail_after:
+                raise RuntimeError("scripted mid-stream failure")
             piece = word if index == len(words) - 1 else f"{word} "
             yield ChatGenerationChunk(message=AIMessageChunk(content=piece))
             await asyncio.sleep(0)

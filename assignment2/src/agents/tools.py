@@ -294,19 +294,21 @@ async def _tavily(tool: str, arguments: dict[str, Any], deps: ToolDeps, agent: s
     discoveries = deps.tavily.discovery_count
     outcome = await deps.tavily.call(tool, arguments)
     extra: list[tuple[TraceType, dict[str, Any]]] = []
-    if deps.tavily.discovery_count > discoveries:
-        status = deps.tavily.status()
+    discovery = deps.tavily.last_discovery
+    if deps.tavily.discovery_count > discoveries and discovery is not None:
+        # The discovery attempt itself, not the client state after this call (ADR 0029).
         extra.append(
             (
                 "mcp_discovery",
                 {
-                    "server": status["server"],
-                    "endpoint": status["endpoint"],
-                    "transport": status["transport"],
-                    "status": status["state"],
-                    "tools": status["tools"],
-                    "error_kind": status["error_kind"],
-                    "detail": status["detail"],
+                    "server": "tavily",
+                    "endpoint": deps.tavily.public_endpoint,
+                    "transport": "streamable_http",
+                    "status": discovery["outcome"],
+                    "tools": discovery["tools"],
+                    "error_kind": discovery["error_kind"],
+                    "detail": discovery["detail"],
+                    "latency_ms": discovery["latency_ms"],
                 },
             )
         )

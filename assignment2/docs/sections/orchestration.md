@@ -56,7 +56,7 @@ bypasses their append reducers.
 | `routing_reason` | string | supervisor | Why the supervisor chose `next_agent` |
 | `subtask` | string | supervisor | The self-contained instruction given to the next agent |
 | `hop_count` | integer | supervisor | Agent delegations so far in this turn; the hop limit ends the turn |
-| `route_history` | list, append reducer | supervisor | Every routing decision of the turn, with its source (`llm`, `default`, `hop_limit`, `deadline`) |
+| `route_history` | list, append reducer | supervisor | Every routing decision of the turn, with its source (`llm`, `default`, `hop_limit`, `deadline`, `duplicate_guard`) |
 | `agent_results` | list, append reducer | workers | One entry per agent run: status, answer, markers, tools used, notices, error, providers |
 | `agent_errors` | list, append reducer | workers, supervisor, finalize | Captured failures: agent, tool, error kind, safe detail, hop |
 | `sources` | list, append reducer | workers | The turn's sources with turn-wide markers: `S#` chunks (chunk ID) and `W#` web pages (URL) |
@@ -90,12 +90,14 @@ bypasses their append reducers.
   and are recorded in call order as soon as they and every earlier call finish, so
   finished work survives a later timeout. A tool that times out or raises becomes a
   tool error; the agent keeps working.
-- **Loop guards (ADR 0025).** At most `AGENT_MAX_TOOL_CALLS_PER_ROUND` calls run
-  per round; every call that is not run (over that limit, not bound to the agent,
-  or with invalid arguments) emits a `tool_call` event with status `not_run` and the
-  reason. After `AGENT_MAX_TOOL_ROUNDS` rounds with tool calls, a last round runs
-  without tools, so the agent always answers from what it has; that adds a notice
-  and a line in the answer's Notes.
+- **Loop guards (ADR 0025, ADR 0029).** At most `AGENT_MAX_TOOL_CALLS_PER_ROUND`
+  calls run per round. Every call that is not run emits a `tool_call` event with
+  status `not_run` and the reason, and gets a line in the answer's Notes: calls over
+  that limit add one notice per round naming them, and a call to a tool the agent
+  does not have, or with invalid arguments, adds an `agent_errors` entry
+  (`tool_not_run`). After `AGENT_MAX_TOOL_ROUNDS` rounds with tool calls, a last
+  round runs without tools, so the agent always answers from what it has; that adds
+  a notice and a line in the answer's Notes.
 - **History.** Earlier turns reach the prompts without their `[S#]`/`[W#]` markers
   and without their Notes sections, because markers are numbered per turn and Notes
   describe that turn's failures (review finding R4).
@@ -103,6 +105,14 @@ bypasses their append reducers.
   plus BM25, fused by RRF). Chunks are rendered with the M2 `<source>` format and
   cited by `[S#]`; the answer passes the citation check. The M2 chain
   (`build_rag_chain`) also runs through the router with `RoutedChatModel`.
+- **Citation check (RAG-04, RAG-10).** A marker is kept only if it names a source
+  of the turn; any other marker is removed and listed in a `citation_check` event.
+  Groups (`[S1, W2]`, ranges, case variants) are normalized to `[S1][W2]`. While
+  the final answer streams, a group that has begun (`[`, a source letter, a
+  number) is held until it closes or the answer ends, however long it is; a group
+  still open at the end (`[W2`) is checked like a closed one. The invalid markers
+  stay listed after a citation repair and after a provider fallback discards a
+  streamed attempt (ADR 0029).
 - **License disclosure (ADR 0012, ADR 0027).** When `search_corpus` is filtered
   to, or `get_document` is asked for, one of the 34 PEPs whose text is excluded by
   the license gate, the tool reports that the PEP exists but that its text is not
@@ -181,13 +191,13 @@ companies (ADR 0022).
 | A tool stalls or raises | agent tool loop | Tool error after the tool limit; the other calls' results are kept |
 | Every provider fails for an agent call | worker node | Agent result `failed`, `agent_errors` entry, `agent_error` event; the supervisor continues |
 | Tool failure (retrieval, MCP, database) | agent tool loop | Tool reports a status to the model; `agent_errors` entry; agent continues |
-| Any other exception in an agent | worker node | Agent result `failed` with the exception class only |
+| Any other exception in an agent, including reading state or assembling the result | worker node | Agent result `failed` with the exception class only |
 | Supervisor model fails or returns an unknown route | supervisor node | Default route: Research Agent on the first hop, otherwise finish |
 | Supervisor never finishes | supervisor node | Finishes at the hop limit with a notice; LangGraph's recursion limit is set above the longest legal turn |
 | Supervisor repeats a delegation | supervisor node | The same agent with the same subtask in one turn finishes the turn (`source: duplicate_guard`) with a notice |
 | Final answer drops every citation the agents gave | finalize node | A `Sources:` line lists the agents' cited markers, the status is `partial`, and a Note says so |
 | Turn deadline near | supervisor and worker nodes | Workers stop at the deadline minus the finalize reserve; the supervisor finishes |
-| Finalize model fails on every provider | finalize node | The agents' checked results are shown directly with a notice |
+| Finalize model fails on every provider, or finalize raises | finalize node | The agents' checked results are shown directly with a notice; invalid markers of the discarded text stay traced |
 
 Every recorded failure and degradation is listed in a fixed **Notes** section at
 the end of the answer, so a partial answer always says so.
@@ -210,10 +220,10 @@ citations (`citation`) are separate stream items, not trace events.
 | `llm_call` | an LLM call ends | call site, provider, model, outcome, attempts with timing, usage, and cost |
 | `tool_call` | a non-MCP tool ends, or a call is not run | agent, tool, round, arguments, status (`ok`, `empty`, `error`, or `not_run` with the reason), markers, details |
 | `rag_retrieval` | `search_corpus` ends | query, k, PEP filter, retrieval mode, lexical status, notice, timings; per chunk: marker, chunk ID, cosine similarity, vector rank, lexical rank, fused score |
-| `mcp_discovery` | a Tavily tool call triggered discovery (`tools/list`) | agent, server, endpoint, transport, status, tools, error kind |
+| `mcp_discovery` | a Tavily tool call triggered discovery (`tools/list`) | agent, server, endpoint, transport, status (the discovery outcome: `ok` or `failed`), tools, error kind, latency |
 | `mcp_tool_call` | a Tavily tool call ends | agent, server, endpoint, transport, tool, arguments, status, latency, result count, error kind |
 | `agent_error` | a failure is captured | agent, tool, error kind, safe detail, hop |
-| `citation_check` | an agent answer or the final answer is checked | stage, status, valid markers, invalid markers, whether a Sources line was added |
+| `citation_check` | an agent answer or the final answer is checked | stage, status, valid markers, invalid markers (all removed from the answer, also before a repair), invalid markers of discarded attempts (final stage), whether a Sources line was added |
 | `notice` | a degradation is announced | text |
 | `turn_end` | a turn ends | status, turn time, hops, agents, providers, companies, answer status |
 <!-- trace-events:end -->
@@ -229,7 +239,7 @@ These bound waiting and loops. None of them caps the length of an answer.
 | `TURN_DEADLINE_SECONDS` | 240 | Wall-clock bound for one turn (Cloud Run timeout is 300 s) |
 | `FINALIZE_RESERVE_SECONDS` | 60 | Time kept for the final answer; agents stop this long before the deadline |
 | `AGENT_MAX_TOOL_ROUNDS` | 3 | Tool-call rounds per agent invocation; then one round without tools |
-| `AGENT_MAX_TOOL_CALLS_PER_ROUND` | 4 | Tool calls run per round; extra calls are reported to the model, not run |
+| `AGENT_MAX_TOOL_CALLS_PER_ROUND` | 4 | Tool calls run per round; extra calls are reported to the model and in the answer's Notes, not run |
 | `TAVILY_DISCOVERY_TIMEOUT_SECONDS` | 15 | Bound on Tavily tool discovery |
 | `TAVILY_CALL_TIMEOUT_SECONDS` | 30 | Bound on one Tavily tool call |
 | `TAVILY_RETRY_AFTER_SECONDS` | 60 | Earliest retry after a failed discovery, an auth failure, or an open breaker |

@@ -104,6 +104,9 @@ async def test_summary_route(tmp_path: Path) -> None:
     assert {r["rule_id"] for r in routes} == {"summary.long_context"}
     assert {r["provider"] for r in routes} == {"anthropic"}
     assert_route_contract(result)
+    end = result.of_type("turn_end")[0]
+    assert end["status"] == "completed" and end["agents"] == ["summary"]
+    assert result.answer.strip() and result.tokens == result.answer
 
 
 @pytest.mark.asyncio
@@ -185,6 +188,9 @@ async def test_multi_agent_route_runs_two_agents_in_one_turn(tmp_path: Path) -> 
     assert finalize_route["signals"]["agent_result_count"] == 2
     companies = {COMPANY[r["provider"]] for r in result.state["llm_routes"]}
     assert companies == {"Google", "Anthropic", "OpenAI"}
+    end = result.of_type("turn_end")[0]
+    assert end["status"] == "completed" and end["agents"] == ["data", "summary"]
+    assert result.answer.strip() and result.tokens == result.answer
 
 
 @pytest.mark.asyncio

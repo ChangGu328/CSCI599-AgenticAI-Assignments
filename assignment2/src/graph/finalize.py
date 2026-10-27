@@ -6,15 +6,18 @@ agent ran, replies directly (`finalize.direct` on the fast tier for a trivial
 message, `finalize.complex_direct` otherwise). Tokens go to the custom stream as
 they arrive, through `MarkerStreamFilter`, so a marker that names no source of
 this turn never reaches the user; the removed markers are traced in a
-`citation_check` event. A provider fallback mid-stream emits `token_reset`.
+`citation_check` event, including those removed before a citation repair and those
+from attempts that a provider fallback discarded (`token_reset`; ADR 0029).
 
 Every failure recorded in the turn is disclosed in a fixed "Notes" section, so the
 answer always says when it is partial (ORCH-05). If the finalize call itself fails
-on every provider, the agents' checked results are shown directly with a notice.
+on every provider, or stops with any other error, the agents' checked results are
+shown directly with a notice.
 """
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable, Callable
 from typing import Any, Final
 
@@ -22,7 +25,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.runtime import Runtime
 
 from src.agents.agent import failed_call_record, llm_call_record
-from src.agents.sources import MarkerStreamFilter, SourceRegistry, check_markers
+from src.agents.sources import CitationResult, MarkerStreamFilter, SourceRegistry, check_markers
 from src.graph.context import GraphDeps, TurnContext
 from src.graph.state import AgentState, history_text
 from src.llm.executor import (
@@ -105,15 +108,21 @@ def agent_markers(state: AgentState, registry: SourceRegistry) -> list[str]:
 def disclosure_notes(state: AgentState) -> list[str]:
     """Fixed-text notes for every failure and degradation recorded in this turn."""
     notes: list[str] = []
-    labels = {r.get("agent"): r.get("label") for r in state.get("agent_results") or []}
+    labels = {
+        "supervisor": "The supervisor",
+        "finalize": "The final answer step",
+        **{r.get("agent"): r.get("label") for r in state.get("agent_results") or []},
+    }
     for error in state.get("agent_errors") or []:
         agent = error.get("agent")
-        label = labels.get(agent) or ("The supervisor" if agent == "supervisor" else agent)
+        label = labels.get(agent) or agent
         detail = error.get("detail") or "an error occurred"
         if error.get("error_kind") == "mcp_error":
             note = f"Live web search ({error.get('tool')}) failed for the {label}: {detail}"
         elif agent == "finalize" and error.get("error_kind") == "citations_dropped":
             note = detail
+        elif error.get("error_kind") == "tool_not_run":
+            note = f"The {label} did not run a {error.get('tool')} call: {detail}"
         elif error.get("tool"):
             note = f"The {label}'s {error.get('tool')} tool failed: {detail}"
         else:
@@ -126,14 +135,20 @@ def disclosure_notes(state: AgentState) -> list[str]:
     return notes
 
 
-def _fallback_answer(state: AgentState, registry: SourceRegistry) -> str:
+def _fallback_answer(state: AgentState, registry: SourceRegistry) -> CitationResult:
     parts = ["The final answer step was unavailable, so the agents' results follow directly."]
     for result in state.get("agent_results") or []:
         if result.get("answer"):
             parts.append(f"{result.get('label')}:\n{result.get('answer')}")
     if len(parts) == 1:
         parts.append("No agent produced a result in this turn. Please try again shortly.")
-    return check_markers("\n\n".join(parts), registry).answer
+    return check_markers("\n\n".join(parts), registry)
+
+
+def _discarded(stream_filter: MarkerStreamFilter) -> list[str]:
+    """Invalid markers of an attempt whose text is discarded; its held text is not shown."""
+    stream_filter.flush()
+    return list(stream_filter.invalid_markers)
 
 
 FinalizeNode = Callable[[AgentState, Runtime[TurnContext]], Awaitable[dict[str, Any]]]
@@ -174,6 +189,8 @@ def make_finalize(deps: GraphDeps) -> FinalizeNode:
             state["query"], [str(r.get("answer") or r.get("status")) for r in results]
         )
         stream_filter = MarkerStreamFilter(registry)
+        # Invalid markers removed from attempts whose text was discarded (ADR 0029).
+        discarded_invalid: list[str] = []
         status = "answered"
         provider: str | None = None
         try:
@@ -191,6 +208,7 @@ def make_finalize(deps: GraphDeps) -> FinalizeNode:
                         failure=event.failure.kind,
                         discarded_chars=event.discarded_chars,
                     )
+                    discarded_invalid += _discarded(stream_filter)
                     stream_filter = MarkerStreamFilter(registry)
                 elif isinstance(event, CompletedEvent):
                     tracer.emit(
@@ -198,31 +216,46 @@ def make_finalize(deps: GraphDeps) -> FinalizeNode:
                     )
             _stream_text(tracer, stream_filter.flush(), provider)
             checked = stream_filter.result()
-            answer = checked.answer
-        except LLMCallFailed as failure:
-            tracer.emit("llm_call", node="finalize", **failed_call_record(failure, "finalize"))
-            error = {
-                "agent": "finalize",
-                "error_kind": "llm_error",
-                "detail": f"The final answer model call failed ({failure.cause}).",
-                "retryable": True,
-            }
+        except asyncio.CancelledError:
+            raise
+        except Exception as failure:  # noqa: BLE001 - a failed finalize never crashes the graph
+            if isinstance(failure, LLMCallFailed):
+                tracer.emit("llm_call", node="finalize", **failed_call_record(failure, "finalize"))
+                error = {
+                    "agent": "finalize",
+                    "error_kind": "llm_error",
+                    "detail": f"The final answer model call failed ({failure.cause}).",
+                    "retryable": True,
+                }
+            else:
+                error = {
+                    "agent": "finalize",
+                    "error_kind": "finalize_exception",
+                    "detail": "The final answer step stopped with an internal error "
+                    f"({type(failure).__name__}).",
+                    "retryable": True,
+                }
             errors.append(error)
             tracer.emit("agent_error", node="finalize", **error)
             status = "fallback"
-            tracer.stream("token_reset", provider=provider, attempt=0, failure="llm_error")
-            answer = _fallback_answer(state, registry)
-            checked = check_markers(answer, registry)
-            _stream_text(tracer, answer, None)
+            discarded_invalid += _discarded(stream_filter)
+            tracer.stream("token_reset", provider=provider, attempt=0, failure=error["error_kind"])
+            checked = _fallback_answer(state, registry)
+            _stream_text(tracer, checked.answer, None)
+        answer = checked.answer
+        invalid = list(checked.invalid_markers)
         repaired = False
         cited_by_agents = agent_markers(state, registry)
         if cited_by_agents and not checked.markers:
             # The final step dropped every citation the agents gave (review finding C1):
             # list the agents' sources so the answer stays traceable to chunks and pages.
+            # The repair adds valid markers only, so the invalid ones found above stay
+            # listed (ADR 0029, D1).
             line = "\n\nSources: " + "".join(f"[{marker}]" for marker in cited_by_agents)
             _stream_text(tracer, line, None)
             checked = check_markers(checked.answer + line, registry)
             answer = checked.answer
+            invalid += checked.invalid_markers
             repaired = True
             errors.append(
                 {
@@ -239,7 +272,8 @@ def make_finalize(deps: GraphDeps) -> FinalizeNode:
             stage="final",
             status=checked.status,
             markers=checked.markers,
-            invalid_markers=checked.invalid_markers,
+            invalid_markers=invalid,
+            discarded_invalid_markers=discarded_invalid,
             repaired=repaired,
         )
         notes = disclosure_notes(

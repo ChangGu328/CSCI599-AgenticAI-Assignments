@@ -14,8 +14,11 @@ registry order matches its `S1..Sn` numbering.
 
 The check keeps a marker only if it names a source in the registry; anything
 else is removed and reported in `invalid_markers` (RAG-04). Grouped markers such
-as `[S1, W2]` are normalized to `[S1][W2]`. `MarkerStreamFilter` applies the same
-rule to a token stream, holding back a partial marker until it completes.
+as `[S1, W2]` are normalized to `[S1][W2]`. A group still open where the answer
+ends (`[W2`) is checked the same way; an unclosed `[` elsewhere is plain text.
+`MarkerStreamFilter` applies the same rules to a token stream: a group that has
+begun (`[`, a source letter, and a number) is held until it closes or the stream
+ends, however long it is, so no marker reaches the user unchecked (ADR 0029).
 """
 
 from __future__ import annotations
@@ -45,6 +48,9 @@ _TOKEN: Final = re.compile(
 _RANGE_SEPARATORS: Final = frozenset({"-", "\u2013", "\u2014", "to"})
 # A possible marker still being streamed: "[" followed only by marker characters.
 _PARTIAL: Final = re.compile(r"\[[\sSsWw\d,;&\-\u2013\u2014AaNnDdTtOo]*$")
+# A marker group that has begun; it is held until it closes or the stream ends.
+_OPENED: Final = re.compile(r"\[\s*[SW]\s*\d", re.IGNORECASE)
+# Hold limit for text that only might start a marker ("[", "[ ", "[S").
 _MAX_PARTIAL: Final = 48
 # Longest range expanded marker by marker; a longer one is invalid as a whole.
 MAX_MARKER_RANGE: Final = 50
@@ -261,45 +267,68 @@ class CitationResult:
         return [known[marker].citation() for marker in self.markers if marker in known]
 
 
+def _rewrite_group(whole: str, valid: set[str], seen: list[str], invalid: list[str]) -> str:
+    """One marker group (closed, or open at the end of the text) as `[S1][W2]`, or ""."""
+    kept: list[str] = []
+
+    def consider(marker: str) -> None:
+        if marker in valid:
+            if marker not in kept:
+                kept.append(marker)
+            if marker not in seen:
+                seen.append(marker)
+        else:
+            invalid.append(marker)
+
+    body = whole[whole.index("[") + 1 :]
+    body = body[:-1] if body.endswith("]") else body
+    letter = "S"
+    previous: tuple[str, int] | None = None
+    for token in _TOKEN.finditer(body):
+        separator = (token.group("sep") or "").lower()
+        letter = (token.group("letter") or letter).upper()
+        number = int(token.group("number"))
+        if separator in _RANGE_SEPARATORS and previous and previous[0] == letter:
+            start = previous[1] + 1
+            if number < start or number - start >= MAX_MARKER_RANGE:
+                invalid.append(f"{letter}{previous[1]}-{letter}{number}")
+            else:
+                for value in range(start, number + 1):
+                    consider(f"{letter}{value}")
+        else:
+            consider(f"{letter}{number}")
+        previous = (letter, number)
+    if not kept:
+        return ""
+    lead = whole[: len(whole) - len(whole.lstrip(" \t"))]
+    return lead + "".join(f"[{m}]" for m in kept)
+
+
 def _rewrite(
     text: str, valid: set[str], seen: list[str], invalid: list[str], pattern: re.Pattern[str]
 ) -> str:
-    def replace(match: re.Match[str]) -> str:
-        kept: list[str] = []
+    return pattern.sub(lambda match: _rewrite_group(match.group(0), valid, seen, invalid), text)
 
-        def consider(marker: str) -> None:
-            if marker in valid:
-                if marker not in kept:
-                    kept.append(marker)
-                if marker not in seen:
-                    seen.append(marker)
-            else:
-                invalid.append(marker)
 
-        body = match.group(0)[match.group(0).index("[") + 1 : -1]
-        letter = "S"
-        previous: tuple[str, int] | None = None
-        for token in _TOKEN.finditer(body):
-            separator = (token.group("sep") or "").lower()
-            letter = (token.group("letter") or letter).upper()
-            number = int(token.group("number"))
-            if separator in _RANGE_SEPARATORS and previous and previous[0] == letter:
-                start = previous[1] + 1
-                if number < start or number - start >= MAX_MARKER_RANGE:
-                    invalid.append(f"{letter}{previous[1]}-{letter}{number}")
-                else:
-                    for value in range(start, number + 1):
-                        consider(f"{letter}{value}")
-            else:
-                consider(f"{letter}{number}")
-            previous = (letter, number)
-        if not kept:
-            return ""
-        whole = match.group(0)
-        lead = whole[: len(whole) - len(whole.lstrip(" \t"))]
-        return lead + "".join(f"[{m}]" for m in kept)
+def _open_tail(text: str) -> int | None:
+    """Where a marker group still open at the end of `text` starts (its `[`), if any."""
+    start = text.rfind("[")
+    if start == -1:
+        return None
+    tail = text[start:]
+    if _OPENED.match(tail) and _PARTIAL.fullmatch(tail):
+        return start
+    return None
 
-    return pattern.sub(replace, text)
+
+def _rewrite_end(text: str, valid: set[str], seen: list[str], invalid: list[str]) -> str:
+    """Check a marker group left open at the very end of the text, like a closed one."""
+    start = _open_tail(text)
+    if start is None:
+        return text
+    head = text[:start]
+    lead = len(head) - len(head.rstrip(" \t"))
+    return head[: len(head) - lead] + _rewrite_group(text[start - lead :], valid, seen, invalid)
 
 
 def _status(answer: str, markers: Sequence[str]) -> CitationStatus:
@@ -315,7 +344,8 @@ def check_markers(answer: str, registry: SourceRegistry) -> CitationResult:
     valid = set(registry.by_marker())
     seen: list[str] = []
     invalid: list[str] = []
-    cleaned = _rewrite(answer, valid, seen, invalid, _SPACED_GROUP).strip()
+    cleaned = _rewrite(answer, valid, seen, invalid, _SPACED_GROUP).rstrip()
+    cleaned = _rewrite_end(cleaned, valid, seen, invalid).strip()
     return CitationResult(cleaned, seen, invalid, _status(cleaned, seen))
 
 
@@ -334,12 +364,14 @@ class MarkerStreamFilter:
         if start == -1:
             return len(self._buffer)
         tail = self._buffer[start:]
-        if len(tail) <= _MAX_PARTIAL and _PARTIAL.fullmatch(tail):
+        if _PARTIAL.fullmatch(tail) and (len(tail) <= _MAX_PARTIAL or _OPENED.match(tail)):
             return start
         return len(self._buffer)
 
-    def _release(self, ready: str) -> str:
+    def _release(self, ready: str, *, final: bool = False) -> str:
         out = _rewrite(ready, self.valid, self.seen, self.invalid_markers, _GROUP)
+        if final:
+            out = _rewrite_end(out, self.valid, self.seen, self.invalid_markers)
         self.text += out
         return out
 
@@ -350,8 +382,9 @@ class MarkerStreamFilter:
         return self._release(ready)
 
     def flush(self) -> str:
+        """Release the held text at the end of the stream; an open group is checked."""
         ready, self._buffer = self._buffer, ""
-        return self._release(ready)
+        return self._release(ready, final=True)
 
     def result(self) -> CitationResult:
         return CitationResult(

@@ -54,7 +54,8 @@ def assert_degraded_answer(world: Any, result: Any, kind: str) -> None:
     event = result.of_type("mcp_tool_call")[0]
     assert event["status"] in ("unavailable", "error") and event["error_kind"] == kind
     health = dependency_status(world.deps)
-    assert health["status"] == "degraded"
+    # The default test settings have no embedding key, so the overall status is degraded
+    # anyway; test_m4_audit_fixes.py shows that Tavily alone makes it degraded.
     assert health["components"]["tavily_mcp"]["status"] == "degraded"
     assert health["components"]["tavily_mcp"]["state"] == "unavailable"
 

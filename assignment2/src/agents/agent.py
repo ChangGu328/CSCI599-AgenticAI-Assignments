@@ -19,6 +19,10 @@ sources in call order, and starts the next round. The model may also answer at
 once without a tool. After `AGENT_MAX_TOOL_ROUNDS` rounds with tool calls, one
 last round runs without tools, so the agent always answers from what it has. This
 loop guard bounds tool rounds; it never limits the length of an answer.
+
+A call that is not run gets a `not_run` trace event and a Notes line (ADR 0025,
+ADR 0029): calls beyond `AGENT_MAX_TOOL_CALLS_PER_ROUND` add a notice, and a call
+to a tool the agent does not have, or with invalid arguments, adds an agent error.
 """
 
 from __future__ import annotations
@@ -335,9 +339,10 @@ class AgentLoop:
             },
         )
 
-    def _not_run(self, round_no: int, name: str, reason: str) -> None:
-        self.run.tool_log.append(f"{len(self.run.tool_log) + 1}. {name} was not run: {reason}")
-        self.run.tracer.emit(
+    def _not_run(self, round_no: int, name: str, reason: str, *, model_error: bool) -> None:
+        run = self.run
+        run.tool_log.append(f"{len(run.tool_log) + 1}. {name} was not run: {reason}")
+        run.tracer.emit(
             "tool_call",
             node=self.spec.name,
             agent=self.spec.name,
@@ -346,6 +351,26 @@ class AgentLoop:
             status="not_run",
             detail=reason,
         )
+        if model_error:
+            error = {
+                "agent": self.spec.name,
+                "tool": name,
+                "error_kind": "tool_not_run",
+                "detail": reason,
+                "hop": run.hop,
+                "retryable": False,
+            }
+            run.errors.append(error)
+            run.tracer.emit("agent_error", node=self.spec.name, **error)
+
+    def _over_limit_notice(self, round_no: int, names: Sequence[str]) -> None:
+        notice = (
+            f"The {self.spec.label} asked for {self.max_calls + len(names)} tool calls in "
+            f"round {round_no}; {len(names)} beyond the limit of {self.max_calls} per round "
+            f"(AGENT_MAX_TOOL_CALLS_PER_ROUND) were not run: {', '.join(names)}."
+        )
+        self.run.notice(notice)
+        self.run.tracer.emit("notice", node=self.spec.name, agent=self.spec.name, text=notice)
 
     async def _execute(self, round_no: int, calls: Sequence[Mapping[str, Any]]) -> None:
         """Run a round's tool calls concurrently; record each in call order as soon as it
@@ -380,7 +405,7 @@ class AgentLoop:
         try:
             for index, (name, _, args, problem) in enumerate(planned):
                 if problem is not None:
-                    self._not_run(round_no, name, problem)
+                    self._not_run(round_no, name, problem, model_error=index < self.max_calls)
                     continue
                 output = await tasks[index]
                 self._record(round_no, name, args.model_dump(exclude_none=True), output)
@@ -388,6 +413,9 @@ class AgentLoop:
             for task in tasks.values():
                 if not task.done():
                     task.cancel()
+        dropped = [name for name, *_ in planned[self.max_calls :]]
+        if dropped:
+            self._over_limit_notice(round_no, dropped)
 
     def _record(self, round_no: int, name: str, arguments: dict[str, Any], out: ToolOutput) -> None:
         run = self.run
