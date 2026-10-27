@@ -270,10 +270,22 @@ class AgentLoop:
         self._lc_tools = [tool.as_langchain_tool() for tool in spec.tools]
 
     def _round_note(self, round_no: int, allow_tools: bool) -> str:
+        """The round's place in the tool loop, so the agent stops searching in time
+        (ADR 0040 P11; the limits themselves are ADR 0025's)."""
+        if allow_tools and round_no < self.max_rounds:
+            left = self.max_rounds - round_no
+            return (
+                f"Round {round_no} of at most {self.max_rounds} tool rounds ({left} more "
+                f"after this one), with at most {self.max_calls} tool calls per round. Call "
+                "tools only for evidence you still need; when the sources and tool results "
+                "above can answer the task, answer now."
+            )
         if allow_tools:
             return (
-                f"Round {round_no} of at most {self.max_rounds} tool rounds. Call tools if "
-                "you need more evidence; otherwise answer now."
+                f"Round {round_no} of {self.max_rounds}: this is your last tool round, with "
+                f"at most {self.max_calls} tool calls. Make only the calls you still need; "
+                "after this round you must answer from the evidence gathered, so if it "
+                "already answers the task, answer now."
             )
         return (
             "Tool calls are no longer available in this turn. Answer now from the sources "
