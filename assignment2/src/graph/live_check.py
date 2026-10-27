@@ -60,7 +60,7 @@ from src.telemetry.redaction import Redactor, install_log_redaction, secrets_fro
 
 HARD_LIMIT_USD: Final = 1.00
 QUERIES_PATH: Final = Path("evaluation/m4/dev_live_queries.json")
-INVALID_TAVILY_KEY: Final = "tvly-invalid-m4-live-check-0000"
+INVALID_TAVILY_KEY: Final = "tvly-invalid-m4"
 UNREACHABLE_MCP_URL: Final = "https://127.0.0.1:9/mcp/"
 MCP_PROBE_QUERY: Final = "Python 3.14 release"
 DEGRADED_QUERY: Final = "What is the newest stable Python release as of this week?"

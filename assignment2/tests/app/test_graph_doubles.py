@@ -40,7 +40,7 @@ from src.llm import LLMExecutor, Timeouts
 from src.mcp import TavilyMCP
 from src.rag.retriever import open_retriever
 
-SENTINEL = "tvly-SENTINEL-7f3a9c2e1b"
+SENTINEL = "sentinel-tavily-credential-7f3a9c2e1b"
 FAKE_MCP_URL = "http://fake-tavily.test/mcp/"
 USAGE = {"input_tokens": 50, "output_tokens": 20, "total_tokens": 70}
 
