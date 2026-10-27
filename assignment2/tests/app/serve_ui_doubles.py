@@ -177,6 +177,10 @@ class CrashingGraph:
     def __init__(self, graph: Any) -> None:
         self.graph = graph
 
+    def __getattr__(self, name: str) -> Any:
+        # Everything else (checkpointer, aget_state) is the real graph's.
+        return getattr(self.graph, name)
+
     async def astream(self, payload: dict[str, Any], *args: Any, **kwargs: Any) -> Any:
         crash = "simulate crash" in str(payload.get("query", "")).lower()
         count = 0
