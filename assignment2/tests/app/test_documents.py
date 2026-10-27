@@ -27,7 +27,9 @@ def test_excluded_and_missing_peps(tmp_path: Path) -> None:
     excluded = world.deps.tools.documents.get_document(4)
     assert excluded.chunks == ()
     notice = excluded.info.excluded_notice()
-    assert notice and "not in the licensed text corpus" in notice and "PEP 4" in notice
+    assert notice and "not in the local licensed corpus" in notice and "PEP 4" in notice
+    # ADR 0027: the notice limits only the local corpus; web reading stays allowed.
+    assert "cannot be quoted" not in notice and "web source" in notice
     with pytest.raises(DocumentError, match="does not exist"):
         world.deps.tools.documents.get_document(77)
 
@@ -50,16 +52,16 @@ def test_list_documents_filters_with_bound_parameters(tmp_path: Path) -> None:
 async def test_tools_report_metadata_only_peps(tmp_path: Path) -> None:
     deps = make_world(tmp_path, Scenario()).deps.tools
     out = await TOOLS["get_document"].run(GetDocumentArgs(pep_number=4), deps, "summary")
-    assert out.status == "empty" and "not in the licensed text corpus" in out.summary
+    assert out.status == "empty" and "not in the local licensed corpus" in out.summary
     assert out.chunks == []
     out = await TOOLS["search_corpus"].run(
         SearchCorpusArgs(query="restricted", pep_numbers=[4]), deps, "research"
     )
-    assert any("not in the licensed text corpus" in n for n in out.notices)
+    assert any("not in the local licensed corpus" in n for n in out.notices)
     assert out.chunks == []
     out = await TOOLS["list_documents"].run(ListDocumentsArgs(), deps, "summary")
     assert "PEP 4: Restricted Document" in out.summary
-    assert "text not in the licensed corpus" in out.summary
+    assert "text not in the local licensed corpus" in out.summary
 
 
 @pytest.mark.asyncio
@@ -74,13 +76,13 @@ async def test_research_turn_discloses_a_metadata_only_pep(tmp_path: Path) -> No
                 ),
                 "PEP 4 exists, but only its header facts are available.",
             ],
-            "finalize": ["PEP 4 exists, but its text is not in the licensed corpus."],
+            "finalize": ["PEP 4 exists, but its text is not in the local licensed corpus."],
         }
     )
     world = make_world(tmp_path, scenario)
     result = await world.turn("What does PEP 4 say?")
-    assert "not in the licensed text corpus" in result.answer  # the Notes section
+    assert "not in the local licensed corpus" in result.answer  # the Notes section
     notices = result.state["agent_results"][0]["notices"]
     assert any("PEP 4" in n for n in notices)
     research_prompt = str(scenario.seen["research"][1][1].content)
-    assert "not in the licensed text corpus" in research_prompt
+    assert "not in the local licensed corpus" in research_prompt

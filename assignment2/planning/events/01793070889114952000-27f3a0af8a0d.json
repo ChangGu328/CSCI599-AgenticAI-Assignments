@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "3711958a088b0cc7013c41a89b0d9c315927705f",
+  "id": "01793070889114952000-27f3a0af8a0d",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Per ADR 0027: the metadata-only notice for license-excluded PEPs names the local corpus and allows citing a live web page; prompts, list_documents output, the orchestration document, and tests updated; live query set v3 counts a required tool when it finished without error and requires the metadata-only notice for the license query.",
+  "timestamp_utc": "2026-10-27T03:14:49.114966+00:00"
+}

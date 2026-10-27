@@ -55,8 +55,9 @@ class DocumentInfo:
             return None
         return (
             f"PEP {self.number} ({self.title}) is in the metadata database, but its text "
-            f"is not in the licensed text corpus (license class: {self.license}), so it "
-            "cannot be quoted or cited. Only its header facts are available."
+            f"is not in the local licensed corpus (license class: {self.license}), so the "
+            "corpus has no chunks of it to cite. Its header facts are available locally; a "
+            "public web page about it can still be read and cited as a web source."
         )
 
     def as_dict(self) -> dict[str, Any]:

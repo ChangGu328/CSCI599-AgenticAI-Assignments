@@ -438,7 +438,7 @@ async def _list_documents(args: ListDocumentsArgs, deps: ToolDeps, agent: str) -
         )
     lines = [
         f"PEP {r.number}: {r.title} | {r.status} | {r.type} | created {r.created}"
-        + ("" if r.in_text_corpus else " | text not in the licensed corpus")
+        + ("" if r.in_text_corpus else " | text not in the local licensed corpus")
         for r in rows
     ]
     shown = _fit_lines(lines)

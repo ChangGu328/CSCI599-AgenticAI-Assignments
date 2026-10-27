@@ -65,7 +65,9 @@ from src.rag.parameters import METADATA_DB_PATH, resolve
 from src.telemetry.redaction import Redactor, install_log_redaction, secrets_from
 
 HARD_LIMIT_USD: Final = 1.00
-QUERIES_PATH: Final = Path("evaluation/m4/dev_live_queries_v2.json")
+QUERIES_PATH: Final = Path("evaluation/m4/dev_live_queries_v3.json")
+# A tool "finished without error" when its result status is one of these (ADR 0027).
+FINISHED_STATUSES: Final = frozenset({"ok", "empty"})
 INVALID_TAVILY_KEY: Final = "tvly-invalid-m4"
 UNREACHABLE_MCP_URL: Final = "https://127.0.0.1:9/mcp/"
 MCP_PROBE_QUERY: Final = "Python 3.14 release"
@@ -137,8 +139,8 @@ def normalize_report(raw_path: Path) -> dict[str, Any]:
 
 def load_queries(path: Path) -> dict[str, Any]:
     data = json.loads(path.read_text(encoding="utf-8"))
-    if data.get("set_type") != "m4-development" or data.get("version") != 2:
-        raise SystemExit("The query file is not version 2 of the M4 development set.")
+    if data.get("set_type") != "m4-development" or data.get("version") != 3:
+        raise SystemExit("The query file is not version 3 of the M4 development set.")
     ids = [q["id"] for q in data["queries"]]
     if len(ids) != len(set(ids)):
         raise SystemExit("Query IDs must be unique.")
@@ -358,10 +360,13 @@ def _turn_record(
     for result in state.get("agent_results") or []:
         merged = tools_by_agent.setdefault(result["agent"], [])
         merged.extend(t for t in result["tools_used"] if t not in merged)
-    successful_tools: dict[str, list[str]] = {}
+    finished_tools: dict[str, list[str]] = {}
     for e in trace:
-        if e["type"] in ("tool_call", "rag_retrieval", "mcp_tool_call") and e.get("status") == "ok":
-            good = successful_tools.setdefault(str(e.get("agent")), [])
+        if (
+            e["type"] in ("tool_call", "rag_retrieval", "mcp_tool_call")
+            and e.get("status") in FINISHED_STATUSES
+        ):
+            good = finished_tools.setdefault(str(e.get("agent")), [])
             if e.get("tool") not in good:
                 good.append(str(e.get("tool")))
     return {
@@ -375,7 +380,7 @@ def _turn_record(
         "agents": [r["agent"] for r in state.get("agent_results") or []],
         "agent_status": {r["agent"]: r["status"] for r in state.get("agent_results") or []},
         "tools_by_agent": tools_by_agent,
-        "successful_tools": successful_tools,
+        "finished_tools": finished_tools,
         "llm_calls": [
             {
                 "agent": e.get("agent"),
@@ -466,7 +471,7 @@ def score(spec: dict[str, Any], record: dict[str, Any], truth: int | None) -> di
     """Score one turn against the pre-registered v2 criteria."""
     agents = set(record["agents"])
     tools = record["tools_by_agent"]
-    successful = record.get("successful_tools", tools)
+    successful = record.get("finished_tools", tools)
     text = str(record.get("_answer") or record["answer_excerpt"])
     lower = text.lower()
     corpus = [
@@ -503,6 +508,9 @@ def score(spec: dict[str, Any], record: dict[str, Any], truth: int | None) -> di
             phrase.lower() in lower for phrase in spec["answer_must_not_contain"]
         ),
     }
+    if spec.get("required_notice"):
+        wanted = str(spec["required_notice"]).lower()
+        checks["required_notice"] = any(wanted in str(n).lower() for n in record["notices"])
     if any(group for group in spec["agent_sets"]):
         checks["two_companies"] = len(record["companies"]) >= 2
     if truth is not None:

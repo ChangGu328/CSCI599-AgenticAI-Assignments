@@ -103,10 +103,14 @@ bypasses their append reducers.
   plus BM25, fused by RRF). Chunks are rendered with the M2 `<source>` format and
   cited by `[S#]`; the answer passes the citation check. The M2 chain
   (`build_rag_chain`) also runs through the router with `RoutedChatModel`.
-- **License disclosure (ADR 0012).** When `search_corpus` is filtered to, or
-  `get_document` is asked for, one of the 34 PEPs whose text is excluded by the
-  license gate, the tool reports that the PEP exists but only its header facts are
-  available; the agent prompts require saying so.
+- **License disclosure (ADR 0012, ADR 0027).** When `search_corpus` is filtered
+  to, or `get_document` is asked for, one of the 34 PEPs whose text is excluded by
+  the license gate, the tool reports that the PEP exists but that its text is not
+  in the local licensed corpus, so only its header facts are available locally.
+  The agent prompts require saying so and never claiming the PEP does not exist.
+  Ordinary live web research stays allowed: an agent may read a public page about
+  the PEP and cite it as a `[W#]` web source. The excluded text is never chunked,
+  embedded, or stored.
 - **Data Agent SQL.** `run_sql` is the M2 read-only SQL tool (`mode=ro`
   connection, authorizer, one statement, 3-second limit, 200-row cap with a
   notice). Any SELECT over the schema is allowed. A rejected query increments

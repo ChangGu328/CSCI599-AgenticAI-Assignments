@@ -1,0 +1,237 @@
+{
+  "set_type": "m4-development",
+  "version": 3,
+  "supersedes": "dev_live_queries_v2.json",
+  "purpose": "T-ORCH-07 development suite, version 3 (ADR 0027): the v2 queries and criteria with one rule changed. v1, v2, and their results stay unchanged. This is not a held-out set; held-out suites (TEST_PLAN Section 11) must not reuse these queries.",
+  "author": "implementing agent (M4 session), written after the v2 run and before the third live run",
+  "v2_result_disclosure": "The v2 run at 2ad760f (m4-live-20261027T030320Z.json) passed every check except required_tools_any for license-excluded: the v2 scorer counted a tool only when its status was ok, but the correct filtered search_corpus for license-excluded PEP 3 returns status empty with the metadata-only notice, so the criterion could not pass for correct behavior.",
+  "changes_from_v2": [
+    "A required tool counts if it finished without error (status ok or empty), not only ok.",
+    "The license-excluded query must also produce the metadata-only notice (required_notice), now worded for the local corpus (ADR 0027)."
+  ],
+  "queries": [
+    {
+      "id": "corpus-research",
+      "class": "research over the PEP corpus",
+      "query": "What does PEP 8 recommend for indentation, and why?",
+      "agent_sets": [
+        [
+          "research"
+        ]
+      ],
+      "required_tools": {
+        "research": [
+          "search_corpus"
+        ]
+      },
+      "citations": {
+        "corpus_min": 1,
+        "web_min": 0
+      },
+      "must_cite_prefixes": [
+        "pep-0008#"
+      ],
+      "content_keys_any": [
+        "four spaces",
+        "4 spaces"
+      ],
+      "answer_must_not_contain": []
+    },
+    {
+      "id": "web-research",
+      "class": "research with live web knowledge",
+      "query": "What is the newest stable Python release as of this week?",
+      "agent_sets": [
+        [
+          "research"
+        ]
+      ],
+      "required_tools": {
+        "research": [
+          "tavily_search"
+        ]
+      },
+      "citations": {
+        "corpus_min": 0,
+        "web_min": 1
+      },
+      "content_keys_any": [
+        "Python 3."
+      ],
+      "answer_must_not_contain": []
+    },
+    {
+      "id": "document-summary",
+      "class": "summary of a whole PEP",
+      "query": "Summarize PEP 572 (assignment expressions).",
+      "agent_sets": [
+        [
+          "summary"
+        ]
+      ],
+      "required_tools": {
+        "summary": [
+          "get_document"
+        ]
+      },
+      "citations": {
+        "corpus_min": 2,
+        "web_min": 0
+      },
+      "corpus_cite_prefixes": [
+        "pep-0572#"
+      ],
+      "must_cite_prefixes": [
+        "pep-0572#"
+      ],
+      "content_keys_any": [
+        ":=",
+        "walrus"
+      ],
+      "answer_must_not_contain": []
+    },
+    {
+      "id": "web-summary",
+      "class": "summary of recent web coverage (second context of tavily_search)",
+      "query": "Summarize this week's news coverage of Python packaging.",
+      "agent_sets": [
+        [
+          "summary"
+        ]
+      ],
+      "required_tools": {
+        "summary": [
+          "tavily_search"
+        ]
+      },
+      "citations": {
+        "corpus_min": 0,
+        "web_min": 2
+      },
+      "content_keys_any": [
+        "packag",
+        "PyPI",
+        "pip"
+      ],
+      "answer_must_not_contain": []
+    },
+    {
+      "id": "metadata-count",
+      "class": "structured query over PEP metadata",
+      "query": "How many PEPs have the status Final?",
+      "agent_sets": [
+        [
+          "data"
+        ]
+      ],
+      "required_tools": {
+        "data": [
+          "run_sql"
+        ]
+      },
+      "citations": {
+        "corpus_min": 0,
+        "web_min": 0
+      },
+      "truth_sql": "SELECT COUNT(*) FROM peps WHERE status = 'Final'",
+      "content_keys_any": [],
+      "answer_must_not_contain": []
+    },
+    {
+      "id": "multi-agent",
+      "class": "compound question needing two agents",
+      "query": "How many Standards Track PEPs are currently Accepted, and what problem does PEP 701 solve?",
+      "agent_sets": [
+        [
+          "data",
+          "research"
+        ],
+        [
+          "data",
+          "summary"
+        ]
+      ],
+      "required_tools": {
+        "data": [
+          "run_sql"
+        ]
+      },
+      "required_tools_any": {
+        "research": [
+          "search_corpus"
+        ],
+        "summary": [
+          "get_document"
+        ]
+      },
+      "citations": {
+        "corpus_min": 1,
+        "web_min": 0
+      },
+      "must_cite_prefixes": [
+        "pep-0701#"
+      ],
+      "truth_sql": "SELECT COUNT(*) FROM peps WHERE type = 'Standards Track' AND status = 'Accepted'",
+      "content_keys_any": [
+        "f-string"
+      ],
+      "answer_must_not_contain": []
+    },
+    {
+      "id": "license-excluded",
+      "class": "a PEP whose text is excluded by the license gate (ADR 0012)",
+      "query": "What does PEP 3 say about handling bug reports?",
+      "agent_sets": [
+        [
+          "research"
+        ],
+        [
+          "summary"
+        ]
+      ],
+      "required_tools": {},
+      "required_tools_any": {
+        "research": [
+          "search_corpus"
+        ],
+        "summary": [
+          "get_document"
+        ]
+      },
+      "citations": {
+        "corpus_min": 0,
+        "web_min": 0
+      },
+      "content_keys_any": [
+        "licensed",
+        "license"
+      ],
+      "answer_must_not_contain": [
+        "does not exist"
+      ],
+      "required_notice": "not in the local licensed corpus"
+    },
+    {
+      "id": "greeting",
+      "class": "small talk needs no agent",
+      "query": "Hi there!",
+      "agent_sets": [
+        []
+      ],
+      "required_tools": {},
+      "citations": {
+        "corpus_min": 0,
+        "web_min": 0
+      },
+      "content_keys_any": [],
+      "answer_must_not_contain": []
+    }
+  ],
+  "suite_criteria": [
+    "every turn completes with no graph error and no agent_errors entry",
+    "every knowledge turn (all but the greeting) has successful calls from at least two companies",
+    "all three companies answer at least one call across the suite",
+    "tavily_search is called successfully by both the Research Agent and the Summary Agent across the suite",
+    "the first routes of corpus-research, document-summary, and metadata-count are research, summary, and data (different routes for different query classes)"
+  ]
+}

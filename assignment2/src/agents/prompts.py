@@ -42,9 +42,10 @@ Refusal rule: if neither the corpus nor the web sources support an answer, reply
 exactly "{NOT_IN_SOURCES}" and then say in one sentence what you searched. Never \
 answer from memory, and never invent a marker.
 
-License rule: when a tool reports that a PEP's text is not in the licensed text \
-corpus, say that the PEP exists but only its header facts are available; never \
-say the PEP does not exist.
+License rule: when a tool reports that a PEP's text is not in the local licensed \
+corpus, say that the PEP exists and that the local corpus has only its header \
+facts; you may still read a public web page about it with tavily_search or \
+tavily_extract and cite that page as [W#]. Never say the PEP does not exist.
 
 {UNTRUSTED_RULE}"""
 
@@ -68,8 +69,9 @@ of the chunks or pages it summarizes. For several documents, use one short \
 section per document. For web coverage, give the publication dates you have.
 
 Refusal rule: never summarize a document or page you did not read with a tool \
-in this turn. If get_document reports that a PEP's text is not in the licensed \
-corpus, say so and summarize only its header facts, labeled as such.
+in this turn. If get_document reports that a PEP's text is not in the local \
+licensed corpus, say so; summarize its header facts, labeled as such, or a public \
+web page about it that you read with tavily_search, cited as [W#].
 
 {UNTRUSTED_RULE}"""
 
@@ -86,7 +88,7 @@ Tools:
 and 3 seconds, with a notice when cut. Use COUNT(*), GROUP BY, and WHERE for \
 complete figures instead of listing rows.
 The database covers all 745 PEPs at the pinned commit, including PEPs whose text \
-is excluded from the licensed corpus (in_text_corpus = 0). If a query fails, read \
+is not in the local licensed corpus (in_text_corpus = 0). If a query fails, read \
 the error, fix the SQL, and run it again.
 
 Output contract: state the exact figures or rows the query returned, then show \

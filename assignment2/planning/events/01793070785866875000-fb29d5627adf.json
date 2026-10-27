@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T031230Z-m4-v3-scorer-full-rerun-and-web-reading.md",
+      "sha256": "6b2b0b6c75e8d9c21dfc0d3021235c58b48a48636425fa72794002ed77915e0d"
+    }
+  ],
+  "git_commit": "3711958a088b0cc7013c41a89b0d9c315927705f",
+  "id": "01793070785866875000-fb29d5627adf",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions relayed by the coordinator: fix the live scorer as query set v3 and rerun the full live suite once on the final head with a USD 0.50 cap; allow web reading of license-excluded PEPs and reword the metadata-only notice to the local corpus; apply the AGENTS.md sentence only on the owner's direct confirmation.",
+  "timestamp_utc": "2026-10-27T03:13:05.866888+00:00"
+}

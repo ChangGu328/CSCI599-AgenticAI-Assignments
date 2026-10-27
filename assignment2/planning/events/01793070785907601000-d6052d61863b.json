@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0027-snapshot-20261027.md",
+      "sha256": "c68b255bf53bb740b73e9030e2363a4657e7dc78d22f6114bcf5d5ea29f76a0b"
+    }
+  ],
+  "git_commit": "3711958a088b0cc7013c41a89b0d9c315927705f",
+  "id": "01793070785907601000-d6052d61863b",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0027: scorer v3 counts a required tool when it finished without error and requires the metadata-only notice for the license query; one full live rerun pre-approved at USD 0.50; license-excluded PEPs may be read from the live web, and the notice applies only to the local corpus.",
+  "timestamp_utc": "2026-10-27T03:13:05.907611+00:00"
+}

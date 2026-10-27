@@ -26,15 +26,30 @@ def spec(query_id: str) -> dict[str, Any]:
     return next(q for q in queries()["queries"] if q["id"] == query_id)
 
 
-def test_query_set_is_version_2_of_the_development_set() -> None:
+def test_query_set_is_version_3_of_the_development_set() -> None:
     data = queries()
-    assert data["set_type"] == "m4-development" and data["version"] == 2
-    assert data["supersedes"] == "dev_live_queries.json"
+    assert data["set_type"] == "m4-development" and data["version"] == 3
+    assert data["supersedes"] == "dev_live_queries_v2.json"
+    assert "required_tools_any" in data["v2_result_disclosure"]
     ids = [q["id"] for q in data["queries"]]
     assert set(ids) == set(live_check.TURN_ESTIMATE_USD) - {"degraded-web"}
-    assert resolve(Path("evaluation/m4/dev_live_queries.json")).is_file()  # v1 kept
-    with pytest.raises(SystemExit):
-        live_check.load_queries(resolve(Path("evaluation/m4/dev_live_queries.json")))
+    for old in ("dev_live_queries.json", "dev_live_queries_v2.json"):
+        assert resolve(Path("evaluation/m4") / old).is_file()  # earlier versions kept
+        with pytest.raises(SystemExit):
+            live_check.load_queries(resolve(Path("evaluation/m4") / old))
+
+
+def test_v3_only_changes_the_tool_rule_and_the_license_notice() -> None:
+    v2 = json.loads(resolve(Path("evaluation/m4/dev_live_queries_v2.json")).read_text())
+    v3 = queries()
+    for old, new in zip(v2["queries"], v3["queries"], strict=True):
+        extra = {k: v for k, v in new.items() if k not in old}
+        assert {k: new[k] for k in old} == old, old["id"]
+        assert extra == (
+            {"required_notice": "not in the local licensed corpus"}
+            if old["id"] == "license-excluded"
+            else {}
+        )
 
 
 def test_plan_fits_the_pre_approved_cap() -> None:
@@ -47,7 +62,8 @@ def record(**overrides: Any) -> dict[str, Any]:
     base: dict[str, Any] = {
         "agents": ["data"],
         "tools_by_agent": {"data": ["run_sql"]},
-        "successful_tools": {"data": ["run_sql"]},
+        "finished_tools": {"data": ["run_sql"]},
+        "notices": [],
         "citations": [],
         "turn_status": "completed",
         "graph_error": False,
@@ -90,6 +106,22 @@ def test_scoring_is_exact_and_strict() -> None:
     data_only = record(_answer="There are 9 Accepted. PEP 701 formalizes f-strings.", citations=[])
     checks = live_check.score(multi, data_only, 9)
     assert checks["exact_agent_set"] is False and checks["must_cite"] is False
+
+    license_spec = spec("license-excluded")
+    license_turn = record(
+        agents=["research"],
+        tools_by_agent={"research": ["search_corpus", "tavily_search"]},
+        finished_tools={"research": ["search_corpus", "tavily_search"]},
+        notices=[
+            "PEP 3 (x) is in the metadata database, but its text is not in the local "
+            "licensed corpus (license class: missing)."
+        ],
+        _answer="PEP 3 is withdrawn; its text is not in the local licensed corpus [W1].",
+        citations=[{"source_kind": "web", "url": "https://peps.python.org/pep-0003/"}],
+    )
+    assert all(live_check.score(license_spec, license_turn, None).values())
+    no_notice = dict(license_turn, notices=[])
+    assert live_check.score(license_spec, no_notice, None)["required_notice"] is False
 
     greeting = live_check.score(spec("greeting"), record(agents=[], _answer="Hi!"), None)
     assert greeting["exact_agent_set"] is True and "two_companies" not in greeting
