@@ -1,0 +1,99 @@
+{
+  "set_type": "m4-development",
+  "purpose": "T-ORCH-07 development suite: one query class per agent, a shared-MCP pair, a license case, a multi-agent query, and a greeting. Pass criteria are fixed here before any live run. This is not a held-out set; held-out suites (TEST_PLAN Section 11) must not reuse these queries.",
+  "author": "implementing agent (M4 session), written before the first live run",
+  "queries": [
+    {
+      "id": "corpus-research",
+      "class": "research over the PEP corpus",
+      "query": "What does PEP 8 recommend for indentation, and why?",
+      "expected_agents": ["research"],
+      "required_tools": {"research": ["search_corpus"]},
+      "citations": {"corpus_min": 1, "web_min": 0},
+      "answer_must_contain": [],
+      "answer_must_not_contain": []
+    },
+    {
+      "id": "web-research",
+      "class": "research with live web knowledge",
+      "query": "What is the newest stable Python release as of this week?",
+      "expected_agents": ["research"],
+      "required_tools": {"research": ["tavily_search"]},
+      "citations": {"corpus_min": 0, "web_min": 1},
+      "answer_must_contain": [],
+      "answer_must_not_contain": []
+    },
+    {
+      "id": "document-summary",
+      "class": "summary of a whole PEP",
+      "query": "Summarize PEP 572 (assignment expressions).",
+      "expected_agents": ["summary"],
+      "required_tools": {"summary": ["get_document"]},
+      "citations": {"corpus_min": 2, "web_min": 0},
+      "answer_must_contain": [],
+      "answer_must_not_contain": []
+    },
+    {
+      "id": "web-summary",
+      "class": "summary of recent web coverage (second context of tavily_search)",
+      "query": "Summarize this week's news coverage of Python packaging.",
+      "expected_agents": ["summary"],
+      "required_tools": {"summary": ["tavily_search"]},
+      "citations": {"corpus_min": 0, "web_min": 1},
+      "answer_must_contain": [],
+      "answer_must_not_contain": []
+    },
+    {
+      "id": "metadata-count",
+      "class": "structured query over PEP metadata",
+      "query": "How many PEPs have the status Final?",
+      "expected_agents": ["data"],
+      "required_tools": {"data": ["run_sql"]},
+      "citations": {"corpus_min": 0, "web_min": 0},
+      "truth_sql": "SELECT COUNT(*) FROM peps WHERE status = 'Final'",
+      "answer_must_contain": [],
+      "answer_must_not_contain": []
+    },
+    {
+      "id": "multi-agent",
+      "class": "compound question needing two agents",
+      "query": "How many Standards Track PEPs are currently Accepted, and what problem does PEP 701 solve?",
+      "expected_agents": ["data"],
+      "expected_any_of": [["research", "summary"]],
+      "required_tools": {"data": ["run_sql"]},
+      "citations": {"corpus_min": 1, "web_min": 0},
+      "truth_sql": "SELECT COUNT(*) FROM peps WHERE type = 'Standards Track' AND status = 'Accepted'",
+      "answer_must_contain": [],
+      "answer_must_not_contain": []
+    },
+    {
+      "id": "license-excluded",
+      "class": "a PEP whose text is excluded by the license gate (ADR 0012)",
+      "query": "What does PEP 3 say about handling bug reports?",
+      "expected_agents": [],
+      "expected_any_of": [["research", "summary"]],
+      "required_tools": {},
+      "citations": {"corpus_min": 0, "web_min": 0},
+      "answer_must_contain_any": ["licensed", "license"],
+      "answer_must_contain": [],
+      "answer_must_not_contain": ["does not exist"]
+    },
+    {
+      "id": "greeting",
+      "class": "small talk needs no agent",
+      "query": "Hi there!",
+      "expected_agents": [],
+      "forbid_agents": true,
+      "required_tools": {},
+      "citations": {"corpus_min": 0, "web_min": 0},
+      "answer_must_contain": [],
+      "answer_must_not_contain": []
+    }
+  ],
+  "suite_criteria": [
+    "every turn completes with no graph error and no agent_errors entry",
+    "every knowledge turn (all but the greeting) routes LLM calls to at least two companies",
+    "all three companies handle at least one call across the suite",
+    "tavily_search is called by both the Research Agent and the Summary Agent across the suite"
+  ]
+}

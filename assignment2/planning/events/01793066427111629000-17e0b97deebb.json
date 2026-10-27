@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0023-snapshot-20261027.md",
+      "sha256": "05efd3fb6f98c3ed7d923bbe234f00b0cc7156c52fbee3a4e0367b8f01bb14c5"
+    }
+  ],
+  "git_commit": "bd2e2f91440fdbfd52d8c1430c80cf95a0ab0e08",
+  "id": "01793066427111629000-17e0b97deebb",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0023 (agent decisions within M4 scope): per-hop structured supervisor routing on next_agent with default route, hop limit, and turn deadline; three agents with distinct tools and prompts running stateless LCEL tool rounds through RoutedChatModel; turn-wide S#/W# citation check with traced invalid markers; shared Tavily MCP client with lazy discovery and degrade-and-report; trace events and redaction; additive bounds settings. Proposes a marker-mapping requirement for coordinator approval.",
+  "timestamp_utc": "2026-10-27T02:00:27.111654+00:00"
+}

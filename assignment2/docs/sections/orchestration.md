@@ -1,0 +1,215 @@
+# Orchestration: Supervisor Graph, Agents, and Shared MCP Tools
+
+This section documents the LangGraph supervisor graph in `src/graph/`, the three
+specialized agents in `src/agents/`, and the shared Tavily MCP client in
+`src/mcp/`. It is the source for the orchestration parts of
+`docs/architecture.md` (M10). The tables between `<!-- ...:begin -->` and
+`<!-- ...:end -->` markers are compared with the code by
+`tests/app/test_orchestration_doc.py` (T-DOC-02 and drift checks), so they cannot
+drift apart silently. ADR 0023 records the design decisions.
+
+## 1. Graph
+
+```mermaid
+flowchart TB
+  START((START)) --> SUP["supervisor<br/>writes next_agent, routing_reason, subtask"]
+  SUP -- "next_agent = research" --> RA["research<br/>Research Agent"]
+  SUP -- "next_agent = summary" --> SA["summary<br/>Summary Agent"]
+  SUP -- "next_agent = data" --> DA["data<br/>Data Agent"]
+  SUP -- "next_agent = finish (or unknown)" --> FIN["finalize<br/>streams the answer"]
+  RA --> SUP
+  SA --> SUP
+  DA --> SUP
+  FIN --> END((END))
+  RA -. "search_corpus" .-> IDX[("Chroma index + FTS5")]
+  RA -. "tavily_search, tavily_extract" .-> TV["Tavily Remote MCP"]
+  SA -. "tavily_search" .-> TV
+  SA -. "get_document, list_documents" .-> IDX
+  DA -. "describe_schema, run_sql (read-only)" .-> DB[("PEP metadata SQLite")]
+```
+
+- **Pattern: supervisor.** Workers return only to the supervisor; there is no
+  worker-to-worker edge. The conditional edge `route_from_state` reads only
+  `state["next_agent"]` and sends any unknown value to `finalize`.
+- **State-driven routing.** At every hop the supervisor makes one structured LLM
+  call (call site `supervisor`, fast tier) that sees the conversation, the user
+  message, and every agent result of the turn, and returns `next_agent`,
+  `subtask`, and `routing_reason`. Which agents run, in what order, and how often
+  is decided per turn; nothing is a fixed sequence.
+- **The supervisor and finalize steps are orchestration.** They do not count
+  toward the three specialized agents.
+
+## 2. State schema
+
+`messages` carries the conversation across turns and is checkpointed per session.
+Every other field describes the current turn. At the start of a turn,
+`turn_input()` resets the per-turn lists with LangGraph's `Overwrite`, which
+bypasses their append reducers.
+
+<!-- state-schema:begin -->
+| Field | Type | Written by | Purpose |
+| --- | --- | --- | --- |
+| `messages` | list of messages, `add_messages` reducer | turn input, finalize | The conversation: each user message and each final answer |
+| `turn_id` | string | turn input | Identifies the turn in state, trace events, and message IDs |
+| `query` | string | turn input | The current user message |
+| `next_agent` | `research`, `summary`, `data`, or `finish` | supervisor | The only field the conditional edge reads |
+| `routing_reason` | string | supervisor | Why the supervisor chose `next_agent` |
+| `subtask` | string | supervisor | The self-contained instruction given to the next agent |
+| `hop_count` | integer | supervisor | Agent delegations so far in this turn; the hop limit ends the turn |
+| `route_history` | list, append reducer | supervisor | Every routing decision of the turn, with its source (`llm`, `default`, `hop_limit`, `deadline`) |
+| `agent_results` | list, append reducer | workers | One entry per agent run: status, answer, markers, tools used, notices, error, providers |
+| `agent_errors` | list, append reducer | workers, supervisor, finalize | Captured failures: agent, tool, error kind, safe detail, hop |
+| `sources` | list, append reducer | workers | The turn's sources with turn-wide markers: `S#` chunks (chunk ID) and `W#` web pages (URL) |
+| `llm_routes` | list, append reducer | supervisor, workers, finalize | Every `llm_route` decision of the turn, one per LLM call attempt |
+| `notices` | list, append reducer | supervisor, workers | Degradations to disclose (web search failed, metadata-only PEP, hop limit) |
+| `citations` | list | finalize | Resolved citations of the final answer (marker, chunk ID or URL, title) |
+| `final_answer` | string | finalize | The answer as streamed, plus the Notes section |
+| `answer_status` | string | finalize | `answered`, `partial` (failures disclosed), or `fallback` (finalize model unavailable) |
+<!-- state-schema:end -->
+
+## 3. Agents and tools
+
+<!-- agents:begin -->
+| Agent | Call site | Tools | Responsibility |
+| --- | --- | --- | --- |
+| Research Agent | `research_synthesis` | `search_corpus`, `tavily_search`, `tavily_extract` | Grounded answers that combine the PEP corpus with live web results, citing [S#] chunks and [W#] pages. |
+| Summary Agent | `summary` | `list_documents`, `get_document`, `tavily_search` | Summaries of whole PEPs or of recent web coverage, with every point cited. |
+| Data Agent | `data_sql` | `describe_schema`, `run_sql` | Counts, filters, lists, and timelines over PEP metadata with read-only SQL. |
+<!-- agents:end -->
+
+- Each agent has its own system prompt (`src/agents/prompts.py`) with a distinct
+  role, output contract, and refusal rule, and its own tool set. Each tool set
+  contains a tool no other agent has. An agent's model is bound to exactly its
+  tools; a call to any other tool is rejected and never run.
+- **Tool loop.** An agent invocation runs rounds of the LCEL chain
+  `augment | prompt | routed model`: the turn's numbered sources and the tool log
+  are rendered into the prompt, and `RoutedChatModel` routes the call through
+  `LLMExecutor` with the agent's tools bound. The model may answer at once (a
+  no-tool answer is allowed) or call tools; calls in one round run concurrently,
+  and their sources are registered in call order. After `AGENT_MAX_TOOL_ROUNDS`
+  rounds with tool calls, a last round runs without tools, so the agent always
+  answers from what it has.
+- **RAG path.** `search_corpus` runs the M2 hybrid retriever (vector similarity
+  plus BM25, fused by RRF). Chunks are rendered with the M2 `<source>` format and
+  cited by `[S#]`; the answer passes the citation check. The M2 chain
+  (`build_rag_chain`) also runs through the router with `RoutedChatModel`.
+- **License disclosure (ADR 0012).** When `search_corpus` is filtered to, or
+  `get_document` is asked for, one of the 34 PEPs whose text is excluded by the
+  license gate, the tool reports that the PEP exists but only its header facts are
+  available; the agent prompts require saying so.
+- **Data Agent SQL.** `run_sql` is the M2 read-only SQL tool (`mode=ro`
+  connection, authorizer, one statement, 3-second limit, 200-row cap with a
+  notice). Any SELECT over the schema is allowed. A rejected query increments
+  `sql_error_count`, which moves the next Data Agent call to the reasoning tier
+  (`data_sql.escalate`).
+
+## 4. MCP tool sharing
+
+- **Server and transport.** Tavily Remote MCP at `https://mcp.tavily.com/mcp/`,
+  Streamable HTTP through `langchain-mcp-adapters`, with the key only in the
+  `tavilyApiKey` query parameter. There is no local MCP process and no OAuth.
+- **Shared tool.** `tavily_search` is bound to two agents and called in
+  different contexts:
+  - the Research Agent calls it to ground a factual answer (current events,
+    releases, facts outside the PEPs);
+  - the Summary Agent calls it to collect recent coverage of a topic to summarize
+    (typically `topic: "news"` with a `time_range`).
+  Both use one `TavilyMCP` client: one discovery, one tool name, one trace format.
+  Every call emits an `mcp_tool_call` trace event naming the agent, server,
+  endpoint (without its query string), tool, arguments, latency, status, and
+  result count.
+- **Why share one tool.** Live web search is one capability with one cost and
+  one failure mode. Sharing the MCP tool keeps a single credential, a single
+  discovery, and one degradation path, while each agent applies it to its own
+  task. The Research Agent also has `tavily_extract` for reading whole pages.
+- **Availability.** Discovery is lazy (first use), bounded by
+  `TAVILY_DISCOVERY_TIMEOUT_SECONDS`, and cached. A failure marks Tavily
+  unavailable with a reason (`/health` shows it) and is retried no sooner than
+  `TAVILY_RETRY_AFTER_SECONDS` later. A failed call returns a status instead of
+  raising: the agent answers from the corpus, the failure is recorded in
+  `agent_errors`, and the final answer's Notes say web search failed.
+- **Secrets.** The key reaches only the MCP client. Traces, state, health, and
+  errors show the URL without its query string; failure details are fixed text
+  plus an exception class and HTTP status; the `httpx`, `httpcore`, and `mcp`
+  loggers are turned off, because they print request URLs.
+
+## 5. LLM calls and routing
+
+Every LLM call goes through `LLMExecutor` (`src/llm/`) with an `on_route` listener,
+so each attempt is preceded by an `llm_route` trace event and stored in
+`llm_routes`. The routing table is in `docs/sections/llm-routing.md`.
+
+| Step | Call site | Typical rule |
+| --- | --- | --- |
+| Supervisor (each hop) | `supervisor` | `supervisor.fast` (Gemini) |
+| Research Agent rounds | `research_synthesis` | `research.grounded` (OpenAI); `research.long_context` (Anthropic) over 12,000 context tokens |
+| Summary Agent rounds | `summary` | `summary.long_context` (Anthropic) |
+| Data Agent rounds | `data_sql` | `data_sql.fast` (Gemini); `data_sql.escalate` (OpenAI) after a rejected query |
+| Finalize (every turn) | `finalize` | `finalize.integrate` (OpenAI) with agent results; `finalize.direct` (Gemini) for a trivial reply |
+
+A finalize call runs on every turn, so every knowledge turn involves at least two
+companies (ADR 0022).
+
+## 6. Failure handling
+
+| Failure | Where it is caught | Result |
+| --- | --- | --- |
+| Provider error, timeout, refusal, invalid output | `LLMExecutor` | Falls back to the next provider in the tier (`fallback` dimension) |
+| Every provider fails for an agent call | worker node | Agent result `failed`, `agent_errors` entry, `agent_error` event; the supervisor continues |
+| Tool failure (retrieval, MCP, database) | agent tool loop | Tool reports a status to the model; `agent_errors` entry; agent continues |
+| Any other exception in an agent | worker node | Agent result `failed` with the exception class only |
+| Supervisor model fails or returns an unknown route | supervisor node | Default route: Research Agent on the first hop, otherwise finish |
+| Supervisor never finishes | supervisor node | Finishes at the hop limit with a notice; LangGraph's recursion limit is set above the longest legal turn |
+| Turn deadline near | supervisor and worker nodes | Workers stop at the deadline minus the finalize reserve; the supervisor finishes |
+| Finalize model fails on every provider | finalize node | The agents' checked results are shown directly with a notice |
+
+Every recorded failure and degradation is listed in a fixed **Notes** section at
+the end of the answer, so a partial answer always says so.
+
+## 7. Trace events
+
+Each event carries `kind: "trace"`, `type`, `seq`, `turn_id`, `at` (UTC), and
+`elapsed_ms` (since the turn started), plus the fields below. Payloads pass
+through the redactor. Answer tokens (`token`, `token_reset`) and resolved
+citations (`citation`) are separate stream items, not trace events.
+
+<!-- trace-events:begin -->
+| Type | Emitted when | Main fields |
+| --- | --- | --- |
+| `turn_start` | a turn begins | query length, hop limit, turn deadline |
+| `node_start` | a node starts | node, agent, subtask |
+| `node_end` | a node ends | node, status, tools used, next agent |
+| `agent_route` | the supervisor decides | hop, next agent, routing reason, subtask, source |
+| `llm_route` | before every LLM call attempt | call site, provider, company, model, tier, dimension, rule, signals, candidates, reason |
+| `llm_call` | an LLM call ends | call site, provider, model, outcome, attempts with timing, usage, and cost |
+| `tool_call` | a non-MCP tool ends | agent, tool, round, arguments, status, markers, details |
+| `rag_retrieval` | `search_corpus` ends | query, k, PEP filter, retrieval mode, lexical status, notice, timings; per chunk: marker, chunk ID, cosine similarity, vector rank, lexical rank, fused score |
+| `mcp_discovery` | a Tavily tool call triggered discovery (`tools/list`) | agent, server, endpoint, transport, status, tools, error kind |
+| `mcp_tool_call` | a Tavily tool call ends | agent, server, endpoint, transport, tool, arguments, status, latency, result count, error kind |
+| `agent_error` | a failure is captured | agent, tool, error kind, safe detail, hop |
+| `citation_check` | an agent answer or the final answer is checked | stage, status, valid markers, invalid markers |
+| `notice` | a degradation is announced | text |
+| `turn_end` | a turn ends | status, turn time, hops, agents, providers, companies, answer status |
+<!-- trace-events:end -->
+
+## 8. Bounds
+
+These bound waiting and loops. None of them caps the length of an answer.
+
+<!-- bounds:begin -->
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `GRAPH_HOP_LIMIT` | 6 | Agent delegations per turn; then the turn finishes with a notice |
+| `TURN_DEADLINE_SECONDS` | 240 | Wall-clock bound for one turn (Cloud Run timeout is 300 s) |
+| `FINALIZE_RESERVE_SECONDS` | 60 | Time kept for the final answer; agents stop this long before the deadline |
+| `AGENT_MAX_TOOL_ROUNDS` | 3 | Tool-call rounds per agent invocation; then one round without tools |
+| `AGENT_MAX_TOOL_CALLS_PER_ROUND` | 4 | Tool calls run per round; extra calls are reported to the model, not run |
+| `TAVILY_DISCOVERY_TIMEOUT_SECONDS` | 15 | Bound on Tavily tool discovery |
+| `TAVILY_CALL_TIMEOUT_SECONDS` | 30 | Bound on one Tavily tool call |
+| `TAVILY_RETRY_AFTER_SECONDS` | 60 | Earliest retry after a failed discovery |
+<!-- bounds:end -->
+
+Input-size bounds for text placed into prompts: 6 earlier messages of up to 2,000
+characters each, 1,500 characters per agent result shown to the supervisor, 6,000
+characters per tool-log entry, 4,000 characters per web search result, and 30,000
+characters per extracted page, each cut with a visible marker.

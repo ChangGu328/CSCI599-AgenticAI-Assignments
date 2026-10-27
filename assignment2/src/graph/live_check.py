@@ -1,0 +1,535 @@
+"""M4 live checks: T-ORCH-07, T-MCP-03 (live part), and T-MCP-04 (live part).
+
+    uv run --frozen python -m src.graph.live_check --plan
+    uv run --frozen python -m src.graph.live_check --online --env-file <.env> \
+        --max-usd 1.00 --report <fresh evidence path>
+
+`--plan` makes no call: it validates the development query set and prints the
+planned runs with call and cost estimates.
+
+`--online` makes bounded real calls, in this order:
+
+1. Tavily MCP (T-MCP-03): `tools/list` through discovery, one `tavily_search`, and
+   one `tavily_extract` of a returned page; the parser must find URLs in the real
+   result format.
+2. Tavily failures (T-MCP-04): discovery with a deliberately invalid key and with
+   an unreachable host (no credits used), then one full graph turn whose web
+   search fails because of the invalid key: the turn must still answer, with a
+   notice, and health must report Tavily degraded.
+3. The development suite (T-ORCH-07): every query in
+   `evaluation/m4/dev_live_queries.json` runs through the real graph with the
+   real providers, retriever, and Tavily, and is scored against the criteria
+   fixed in that file.
+
+Spending: before each graph turn the estimated spend so far (provider-reported
+usage times the dated prices in `src.llm.pricing`, plus query embeddings) is
+compared with `--max-usd` (never above 1.00); at the cap the run stops and says
+which turns did not run. The report keeps route decisions, tool calls, citations,
+timings, usage, cost, and a short answer excerpt. It never keeps secrets: every
+value passes through the redactor before it is written.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, Final
+
+from pydantic import SecretStr
+
+from src.config import ASSIGNMENT_ROOT, Settings
+from src.data.sql_tool import run_query
+from src.graph.builder import build_graph
+from src.graph.context import GraphDeps
+from src.graph.health import dependency_status
+from src.graph.runner import stream_turn
+from src.llm.catalog import COMPANY
+from src.llm.pricing import PRICES_VERIFIED_ON
+from src.mcp.tavily import TavilyMCP
+from src.rag.embeddings import cost_usd as embedding_cost_usd
+from src.rag.parameters import METADATA_DB_PATH, resolve
+from src.telemetry.redaction import Redactor, install_log_redaction, secrets_from
+
+HARD_LIMIT_USD: Final = 1.00
+QUERIES_PATH: Final = Path("evaluation/m4/dev_live_queries.json")
+INVALID_TAVILY_KEY: Final = "tvly-invalid-m4-live-check-0000"
+UNREACHABLE_MCP_URL: Final = "https://127.0.0.1:9/mcp/"
+MCP_PROBE_QUERY: Final = "Python 3.14 release"
+DEGRADED_QUERY: Final = "What is the newest stable Python release as of this week?"
+ANSWER_EXCERPT_CHARS: Final = 600
+# Planning estimates per turn kind, USD, from the prompt sizes in ADR 0023 and the
+# prices verified on 2026-10-25 (src/llm/pricing.py). The run measures real cost.
+TURN_ESTIMATE_USD: Final[dict[str, float]] = {
+    "corpus-research": 0.06,
+    "web-research": 0.11,
+    "document-summary": 0.07,
+    "web-summary": 0.05,
+    "metadata-count": 0.045,
+    "multi-agent": 0.09,
+    "license-excluded": 0.05,
+    "greeting": 0.004,
+    "degraded-web": 0.05,
+}
+
+
+def load_queries(path: Path) -> dict[str, Any]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("set_type") != "m4-development":
+        raise SystemExit("The query file is not the M4 development set.")
+    ids = [q["id"] for q in data["queries"]]
+    if len(ids) != len(set(ids)):
+        raise SystemExit("Query IDs must be unique.")
+    return dict(data)
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _git_head() -> str:
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=ASSIGNMENT_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def _git_dirty() -> bool | None:
+    try:
+        out = subprocess.run(
+            ["git", "status", "--porcelain", "--", "."],
+            cwd=ASSIGNMENT_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return bool(out.strip())
+
+
+def plan(queries: dict[str, Any]) -> dict[str, Any]:
+    turns = [
+        {"id": q["id"], "class": q["class"], "estimate_usd": TURN_ESTIMATE_USD[q["id"]]}
+        for q in queries["queries"]
+    ]
+    turns.append({"id": "degraded-web", "class": "T-MCP-04 turn", "estimate_usd": 0.05})
+    return {
+        "mcp_checks": [
+            "tools/list plus tavily_search (1 Tavily credit)",
+            "tavily_extract of one returned page (1 Tavily credit)",
+            "discovery with an invalid key (no credit)",
+            "discovery with an unreachable host (no credit, no network beyond localhost)",
+        ],
+        "graph_turns": turns,
+        "estimated_total_usd": round(sum(t["estimate_usd"] for t in turns), 3),
+        "hard_limit_usd": HARD_LIMIT_USD,
+        "prices_verified_on": PRICES_VERIFIED_ON.isoformat(),
+    }
+
+
+# ------------------------------------------------------------------ MCP checks
+
+
+async def mcp_checks(settings: Settings) -> list[dict[str, Any]]:
+    results: list[dict[str, Any]] = []
+    client = TavilyMCP(settings)
+    started = time.monotonic()
+    try:
+        tools = await client.discover()
+        listed: dict[str, Any] = {
+            "check": "T-MCP-03 tools/list",
+            "status": "ok",
+            "seconds": round(time.monotonic() - started, 3),
+            "tools": sorted(tools),
+            "argument_names": {
+                name: sorted(tools[name].args)
+                for name in ("tavily_search", "tavily_extract")
+                if name in tools
+            },
+        }
+    except Exception as error:  # noqa: BLE001 - recorded as a failed check
+        listed = {"check": "T-MCP-03 tools/list", "status": "failed", "error": type(error).__name__}
+    results.append({**listed, "status_after": client.status()})
+    search = await client.call("tavily_search", {"query": MCP_PROBE_QUERY, "max_results": 3})
+    urls = [r.url for r in search.results if r.url]
+    results.append(
+        {
+            "check": "T-MCP-03 tavily_search call",
+            "status": search.status,
+            "latency_ms": search.latency_ms,
+            "result_count": len(search.results),
+            "results_with_urls": len(urls),
+            "urls": urls,
+            "titles": [r.title for r in search.results],
+            "error_kind": search.error_kind,
+            "passed": search.status == "ok" and bool(urls),
+        }
+    )
+    if urls:
+        extract = await client.call("tavily_extract", {"urls": urls[:1]})
+        results.append(
+            {
+                "check": "T-MCP-03 tavily_extract call",
+                "status": extract.status,
+                "latency_ms": extract.latency_ms,
+                "result_count": len(extract.results),
+                "content_chars": [len(r.content) for r in extract.results],
+                "error_kind": extract.error_kind,
+                "passed": extract.status == "ok" and any(r.content for r in extract.results),
+            }
+        )
+    for label, update in (
+        ("T-MCP-04 invalid key", {"tavily_api_key": SecretStr(INVALID_TAVILY_KEY)}),
+        ("T-MCP-04 unreachable host", {"tavily_mcp_url": UNREACHABLE_MCP_URL}),
+    ):
+        broken = TavilyMCP(settings.model_copy(update=update))
+        outcome = await broken.call("tavily_search", {"query": MCP_PROBE_QUERY})
+        status = broken.status()
+        results.append(
+            {
+                "check": label,
+                "status": outcome.status,
+                "error_kind": outcome.error_kind,
+                "detail": outcome.detail,
+                "latency_ms": outcome.latency_ms,
+                "health_state": status["state"],
+                "passed": outcome.status == "unavailable" and status["state"] == "unavailable",
+            }
+        )
+    return results
+
+
+# ------------------------------------------------------------------ graph turns
+
+
+def _cost(items: list[dict[str, Any]]) -> float:
+    return round(
+        sum(
+            float(e.get("total_cost_usd") or 0.0)
+            for e in items
+            if e.get("kind") == "trace" and e.get("type") == "llm_call"
+        ),
+        6,
+    )
+
+
+async def run_one(
+    graph: Any, deps: GraphDeps, query: str, session: str
+) -> tuple[dict[str, Any], list[dict[str, Any]], float | None, float]:
+    items: list[dict[str, Any]] = []
+    state: dict[str, Any] = {}
+    started = time.monotonic()
+    first_token: float | None = None
+    async for item in stream_turn(graph, deps, query, session):
+        if item.get("kind") == "result":
+            state = dict(item["state"])
+            continue
+        if item.get("kind") == "token" and first_token is None and item.get("text"):
+            first_token = time.monotonic() - started
+        items.append(item)
+    return state, items, first_token, time.monotonic() - started
+
+
+def _turn_record(
+    turn_id: str,
+    query: str,
+    state: dict[str, Any],
+    items: list[dict[str, Any]],
+    first_token: float | None,
+    seconds: float,
+) -> dict[str, Any]:
+    trace = [i for i in items if i.get("kind") == "trace"]
+    answer = str(state.get("final_answer", ""))
+    providers = sorted({r["provider"] for r in state.get("llm_routes") or []})
+    return {
+        "id": turn_id,
+        "query": query,
+        "routes": [
+            {k: e.get(k) for k in ("hop", "next_agent", "routing_reason", "source")}
+            for e in trace
+            if e["type"] == "agent_route"
+        ],
+        "agents": [r["agent"] for r in state.get("agent_results") or []],
+        "agent_status": {r["agent"]: r["status"] for r in state.get("agent_results") or []},
+        "tools_by_agent": {r["agent"]: r["tools_used"] for r in state.get("agent_results") or []},
+        "llm_calls": [
+            {
+                "agent": e.get("agent"),
+                "call_site": e.get("call_site"),
+                "provider": e.get("provider"),
+                "model": e.get("model"),
+                "outcome": e.get("outcome"),
+                "attempts": [
+                    {
+                        k: a.get(k)
+                        for k in (
+                            "provider",
+                            "outcome",
+                            "failure_kind",
+                            "seconds",
+                            "first_text_seconds",
+                            "usage",
+                            "cost_usd",
+                        )
+                    }
+                    for a in e.get("attempts") or []
+                ],
+                "total_cost_usd": e.get("total_cost_usd"),
+            }
+            for e in trace
+            if e["type"] == "llm_call"
+        ],
+        "llm_route_rules": [
+            {k: e.get(k) for k in ("agent", "call_site", "provider", "rule_id", "dimension")}
+            for e in trace
+            if e["type"] == "llm_route"
+        ],
+        "tool_events": [
+            {
+                k: e.get(k)
+                for k in (
+                    "type",
+                    "agent",
+                    "tool",
+                    "status",
+                    "error_kind",
+                    "arguments",
+                    "query",
+                    "pep_filter",
+                    "retrieval_mode",
+                    "lexical_status",
+                    "markers",
+                    "row_count",
+                    "result_count",
+                    "latency_ms",
+                )
+                if k in e
+            }
+            for e in trace
+            if e["type"] in ("tool_call", "rag_retrieval", "mcp_tool_call", "mcp_discovery")
+        ],
+        "citation_checks": [
+            {k: e.get(k) for k in ("stage", "agent", "status", "markers", "invalid_markers")}
+            for e in trace
+            if e["type"] == "citation_check"
+        ],
+        "citations": [
+            {k: c.get(k) for k in ("marker", "source_kind", "chunk_id", "url", "title")}
+            for c in state.get("citations") or []
+        ],
+        "agent_errors": state.get("agent_errors") or [],
+        "notices": state.get("notices") or [],
+        "answer_status": state.get("answer_status"),
+        "answer_chars": len(answer),
+        "answer_excerpt": answer[:ANSWER_EXCERPT_CHARS],
+        "providers": providers,
+        "companies": sorted({COMPANY[p] for p in providers if p in COMPANY}),
+        "graph_error": any(i.get("kind") == "error" for i in items),
+        "turn_status": next((e.get("status") for e in trace if e["type"] == "turn_end"), None),
+        "first_token_seconds": round(first_token, 3) if first_token is not None else None,
+        "turn_seconds": round(seconds, 3),
+        "cost_usd": _cost(items),
+    }
+
+
+def _contains_number(text: str, number: int) -> bool:
+    return (
+        re.search(rf"(?<![\d,.]){number:,}(?![\d,])|(?<![\d,.]){number}(?![\d,])", text) is not None
+    )
+
+
+def score(spec: dict[str, Any], record: dict[str, Any], truth: int | None) -> dict[str, bool]:
+    agents = record["agents"]
+    tools = record["tools_by_agent"]
+    text = str(record.get("_answer") or record["answer_excerpt"])
+    lower = text.lower()
+    corpus = sum(1 for c in record["citations"] if c.get("source_kind") == "chunk")
+    web = sum(1 for c in record["citations"] if c.get("source_kind") == "web")
+    checks = {
+        "turn_completed": record["turn_status"] == "completed" and not record["graph_error"],
+        "no_agent_errors": not record["agent_errors"],
+        "expected_agents": set(spec["expected_agents"]) <= set(agents),
+        "expected_any_of": all(
+            any(a in agents for a in group) for group in spec.get("expected_any_of", [])
+        ),
+        "required_tools": all(
+            tool in tools.get(agent, [])
+            for agent, needed in spec["required_tools"].items()
+            for tool in needed
+        ),
+        "corpus_citations": corpus >= spec["citations"]["corpus_min"],
+        "web_citations": web >= spec["citations"]["web_min"],
+        "answer_must_contain": all(s.lower() in lower for s in spec["answer_must_contain"]),
+        "answer_must_contain_any": not spec.get("answer_must_contain_any")
+        or any(s.lower() in lower for s in spec["answer_must_contain_any"]),
+        "answer_must_not_contain": not any(
+            s.lower() in lower for s in spec["answer_must_not_contain"]
+        ),
+    }
+    if spec.get("forbid_agents"):
+        checks["no_agents"] = agents == []
+    else:
+        checks["two_companies"] = len(record["companies"]) >= 2
+    if truth is not None:
+        checks["truth_in_answer"] = _contains_number(text, truth)
+    return checks
+
+
+def _truth(spec: dict[str, Any], db_path: Path) -> int | None:
+    if not spec.get("truth_sql"):
+        return None
+    return int(run_query(db_path, spec["truth_sql"]).rows[0][0])
+
+
+async def degraded_turn(settings: Settings) -> dict[str, Any]:
+    broken = settings.model_copy(update={"tavily_api_key": SecretStr(INVALID_TAVILY_KEY)})
+    deps = GraphDeps.from_settings(broken)
+    state, items, first, seconds = await run_one(
+        build_graph(deps), deps, DEGRADED_QUERY, "m4-live-degraded"
+    )
+    record = _turn_record("degraded-web", DEGRADED_QUERY, state, items, first, seconds)
+    answer = str(state.get("final_answer", ""))
+    health = dependency_status(deps)["components"]["tavily_mcp"]
+    mcp = [e for e in record["tool_events"] if e["type"] == "mcp_tool_call"]
+    record["health_tavily"] = {k: health.get(k) for k in ("status", "state", "error_kind")}
+    record["checks"] = {
+        "turn_completed": record["turn_status"] == "completed" and not record["graph_error"],
+        "web_call_failed": bool(mcp) and all(e["status"] != "ok" for e in mcp),
+        "answer_present": bool(answer.strip()),
+        "notice_in_answer": "Live web search" in answer,
+        "health_degraded": health["status"] == "degraded" and health["state"] == "unavailable",
+    }
+    record["passed"] = all(record["checks"].values())
+    return record
+
+
+async def online_report(
+    settings: Settings, queries: dict[str, Any], max_usd: float
+) -> dict[str, Any]:
+    redactor = Redactor(secrets_from(settings))
+    install_log_redaction(redactor)
+    db_path = resolve(METADATA_DB_PATH)
+    spent = 0.0
+    skipped: list[str] = []
+    mcp = await mcp_checks(settings)
+    degraded = await degraded_turn(settings)
+    spent += degraded["cost_usd"]
+    deps = GraphDeps.from_settings(settings)
+    graph = build_graph(deps)
+    turns: list[dict[str, Any]] = []
+    for spec in queries["queries"]:
+        if spent >= max_usd:
+            skipped.append(spec["id"])
+            continue
+        state, items, first, seconds = await run_one(graph, deps, spec["query"], f"m4-{spec['id']}")
+        record = _turn_record(spec["id"], spec["query"], state, items, first, seconds)
+        record["_answer"] = str(state.get("final_answer", ""))
+        truth = _truth(spec, db_path)
+        record["truth"] = truth
+        record["checks"] = score(spec, record, truth)
+        record["passed"] = all(record["checks"].values())
+        del record["_answer"]
+        spent += record["cost_usd"]
+        turns.append(record)
+    embedder = getattr(deps.tools.retriever(), "embedder", None) if turns else None
+    embedding_tokens = int(getattr(embedder, "prompt_tokens", 0) or 0)
+    spent += embedding_cost_usd(embedding_tokens)
+    knowledge = [t for t in turns if t["id"] != "greeting"]
+    all_companies = sorted({c for t in turns for c in t["companies"]})
+    tavily_agents = sorted(
+        {
+            e["agent"]
+            for t in turns
+            for e in t["tool_events"]
+            if e["type"] == "mcp_tool_call" and e.get("tool") == "tavily_search"
+        }
+    )
+    suite = {
+        "all_turns_ran": not skipped,
+        "all_turns_passed": all(t["passed"] for t in turns) and not skipped,
+        "knowledge_turns_use_two_companies": all(len(t["companies"]) >= 2 for t in knowledge),
+        "three_companies_used": all_companies == ["Anthropic", "Google", "OpenAI"],
+        "tavily_search_by_research_and_summary": {"research", "summary"} <= set(tavily_agents),
+    }
+    report = {
+        "captured_at_utc": datetime.now(UTC).isoformat(),
+        "check": "M4 live: T-ORCH-07, T-MCP-03 (live), T-MCP-04 (live)",
+        "git_commit": _git_head(),
+        "worktree_dirty": _git_dirty(),
+        "queries_file": QUERIES_PATH.as_posix(),
+        "queries_sha256": _sha256(resolve(QUERIES_PATH)),
+        "models": dict(deps.executor.models),
+        "prices_verified_on": PRICES_VERIFIED_ON.isoformat(),
+        "max_usd": max_usd,
+        "estimated_spend_usd": round(spent, 6),
+        "embedding_query_tokens": embedding_tokens,
+        "tavily_calls": sum(
+            1 for t in [*turns, degraded] for e in t["tool_events"] if e["type"] == "mcp_tool_call"
+        )
+        + sum(1 for c in mcp if "call" in c["check"]),
+        "mcp_checks": mcp,
+        "degraded_turn": degraded,
+        "turns": turns,
+        "skipped_turns": skipped,
+        "suite_checks": suite,
+        "tavily_search_agents": tavily_agents,
+        "passed": all(c.get("passed", c["status"] == "ok") for c in mcp)
+        and degraded["passed"]
+        and all(suite.values()),
+        "limitations": [
+            "Development queries written by the implementing agent; not a held-out suite.",
+            "One run per query; model output varies between runs.",
+            "Costs are estimates from provider-reported usage and dated prices.",
+        ],
+    }
+    cleaned: dict[str, Any] = redactor.value(report)
+    return cleaned
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--plan", action="store_true", help="Validate and estimate; no calls.")
+    mode.add_argument("--online", action="store_true", help="Run the bounded live checks.")
+    parser.add_argument("--env-file", help="The .env file with the provider and Tavily keys.")
+    parser.add_argument("--max-usd", type=float, default=HARD_LIMIT_USD)
+    parser.add_argument("--report", help="A fresh evidence path (never overwritten).")
+    args = parser.parse_args(argv)
+    queries = load_queries(resolve(QUERIES_PATH))
+    if args.plan:
+        print(json.dumps(plan(queries), indent=2))
+        return 0
+    if not args.env_file or not args.report:
+        raise SystemExit("--online needs --env-file and --report.")
+    if not 0 < args.max_usd <= HARD_LIMIT_USD:
+        raise SystemExit(f"--max-usd must be above 0 and at most {HARD_LIMIT_USD}.")
+    report_path = Path(args.report)
+    if report_path.exists():
+        raise SystemExit("The report path already exists; choose a fresh path.")
+    settings = Settings(_env_file=Path(args.env_file))  # type: ignore[call-arg]
+    missing = [name for name, ok in settings.credential_status().items() if not ok]
+    if missing:
+        raise SystemExit(f"Missing credentials: {', '.join(missing)}.")
+    report = asyncio.run(online_report(settings, queries, args.max_usd))
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps({"passed": report["passed"], "spend_usd": report["estimated_spend_usd"]}))
+    return 0 if report["passed"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
