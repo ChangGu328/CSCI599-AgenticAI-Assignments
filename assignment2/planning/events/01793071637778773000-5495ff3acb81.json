@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-offline-checks-v4-20261027.json",
+      "sha256": "913d684c66a0a945d1b77761a24eb17a88256ffab36e5f2165004dc3c8616e3e"
+    }
+  ],
+  "git_commit": "76277d9c89b19f8fb86e9db7fdaba1559dfa1d41",
+  "id": "01793071637778773000-5495ff3acb81",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 offline exit checks at 76277d9 (ADR 0028 spend guard and live-check modes): 190 M4 tests passed; full pytest 504 passed; foundation, ruff, format, mypy, dependency audit, offline probes, and verify_index passed. Supersedes m4-offline-checks-v3-20261027.json.",
+  "timestamp_utc": "2026-10-27T03:27:17.778783+00:00"
+}
