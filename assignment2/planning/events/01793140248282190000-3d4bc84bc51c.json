@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-test-plan-before-adr0042-20261027.md",
+      "sha256": "f998fcd86b3d404dc67891b2b072e2a4818fe7a1e6e788092cab1a4dcd5403c0"
+    }
+  ],
+  "git_commit": "333b2c438902373d437a5048139bed6c47210f70",
+  "id": "01793140248282190000-3d4bc84bc51c",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Before-snapshot of TEST_PLAN.md for ADR 0042 (Section 11 order).",
+  "timestamp_utc": "2026-10-27T22:30:48.282203+00:00"
+}

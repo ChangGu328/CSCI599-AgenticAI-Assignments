@@ -159,15 +159,20 @@ held-out suite.
 | GT-14 | Two browser tabs at once | Both stream correctly | T-REL-02 |
 | GT-15 | Read the architecture and evaluation docs, then compare with the trace | Docs match observed behavior | T-DOC-01, T-DOC-02, T-DOC-04 |
 
-## 11. Held-out acceptance protocol (Assignment 1 method)
+## 11. Held-out acceptance protocol (Assignment 1 method; order amended by ADR 0042)
 
-1. After development tuning, freeze the hashes of the application sources,
-   dependency files, prompts, router rules, and the evaluator in an evidence file.
-2. A separate agent instance that has seen only the public README and handout
-   authors the held-out queries and pass criteria. It does not see the development
-   suites, prompts, or code.
-3. Run the suite once against the frozen build (local in M6, live in M8). Record
-   the result unchanged, pass or fail.
+1. Before the freeze, a separate agent instance that has seen only the public
+   README and the handout authors each held-out suite (queries and pass criteria).
+   It does not see the development suites, prompts, or code. The coordinating
+   session keeps the suites sealed; the implementing session never sees a suite
+   before its freeze and commits the suites' SHA-256 commitments before freezing.
+2. After development tuning, freeze the hashes of the application sources,
+   dependency files, prompts, router rules, and the evaluator (including how
+   content criteria are judged) in an evidence file.
+3. After the freeze record is committed, the suite is handed over, its SHA-256 is
+   checked against the commitment, and it is committed. Run it once against the
+   frozen build (local in M6, live in M8). Record the result unchanged, pass or
+   fail.
 4. A failure that leads to a fix turns that suite into regression evidence. A
    fresh, independently authored suite is then required. Never tune against an
    exposed held-out suite or rerun it as acceptance.
