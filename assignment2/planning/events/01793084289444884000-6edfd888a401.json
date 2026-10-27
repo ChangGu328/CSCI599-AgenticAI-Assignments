@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-completion-addendum-20261027.json",
+      "sha256": "ba4e77672dbcc5e08773560913999599360e98a43400f8f46be01d943d4257dd"
+    }
+  ],
+  "git_commit": "329e2c8eb690d86f74dc2cd2cb1c0d6db5333c60",
+  "id": "01793084289444884000-6edfd888a401",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 completion addendum (ADR 0031): records the B1 marker-pattern fix and the L1 to L3, M1, Tavily, and worker-guard fixes with offline checks v7; corrects the v2 completion record (fc91ec9 citation, T-ORCH-01 evidence version, v6 per-file source, SEC-03 scope, round-limit count including the degraded turn, the ADR 0029 sentence removal, the T-MCP-04 M4-part coverage); and shows from the ed6bc15 live report that the changed paths did not fire, so that live evidence stays valid without a rerun. Adds M6 inputs including the M2 citations.py pattern.",
+  "timestamp_utc": "2026-10-27T06:58:09.444899+00:00"
+}
