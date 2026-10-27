@@ -139,6 +139,7 @@ for (const [id, tag] of Object.entries(IDS)) {
 byId.transcript.appendChild(byId["empty-state"]);
 byId["trace-filter"].value = "all";
 byId.notice.hidden = true; byId.stop.hidden = true; byId["health-panel"].hidden = true;
+byId["citations-empty"].textContent = "Sources cited in the selected answer appear here.";
 function walk(node, visit) {
   if (!(node instanceof Element_)) return;
   visit(node);
@@ -281,6 +282,7 @@ function snapshot() {
       byId["chat-form"].dispatch("submit");
       await settle();
     } else if (step.do === "stop") { byId.stop.dispatch("click"); await settle(); }
+    else if (step.do === "reset") { byId.reset.dispatch("click"); await settle(); }
     else if (step.do === "refresh") { byId["health-refresh"].dispatch("click"); await settle(); }
     else if (step.do === "advance") await advance(step.ms);
     else if (step.do === "watch") {
@@ -498,6 +500,36 @@ def test_the_citations_panel_says_why_a_turn_has_no_sources() -> None:
     assert "marker-unsent" in shots["dropped"]["turns"][1]["chips"][0]["className"]
     cited_chip = shots["cited"]["turns"][4]["chips"][0]
     assert cited_chip["className"] == "marker marker-s" and not cited_chip["disabled"]
+
+
+def test_reset_restores_the_citations_panel_text() -> None:
+    """F10: after Reset there is no turn, so the Citations panel shows the page's own
+    text again, not the last turn's promise or reason."""
+    partial = [trace("turn_start", query_chars=5), ["token", {"text": "PEP 8 says [S1]"}]]
+    steps = [
+        {"do": "respond", "frames": partial, "after": "hold"},
+        {"do": "send", "query": "reset me"},
+        {"do": "advance", "ms": 500},
+        {"do": "snapshot", "name": "streaming"},
+        {"do": "reset"},
+        {"do": "advance", "ms": 5000},
+        {"do": "snapshot", "name": "after_reset"},
+        {"do": "respond", "frames": partial, "after": "hold"},
+        {"do": "send", "query": "stop then reset"},
+        {"do": "advance", "ms": 500},
+        {"do": "stop"},
+        {"do": "advance", "ms": 100},
+        {"do": "reset"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "after_stop_reset"},
+    ]
+    shots = run(steps)["snapshots"]
+    placeholder = "Sources cited in the selected answer appear here."
+    assert shots["streaming"]["citationsEmpty"]["text"] != placeholder
+    for name in ("after_reset", "after_stop_reset"):
+        assert shots[name]["turns"] == [], name
+        assert shots[name]["citationsTurn"] == "", name
+        assert shots[name]["citationsEmpty"] == {"hidden": False, "text": placeholder}, name
 
 
 # ------------------------------------------------------------------ R26

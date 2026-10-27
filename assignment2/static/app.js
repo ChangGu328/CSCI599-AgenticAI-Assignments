@@ -69,6 +69,9 @@
     citationsEmpty: $("citations-empty"),
   };
 
+  // The Citations panel's text with no turn selected, as the page was served (F10).
+  const NO_TURN_CITATIONS = els.citationsEmpty.textContent;
+
   const state = {
     sessionId: "",
     turns: [],
@@ -875,6 +878,7 @@
     if (!turn) {
       els.citationsTurn.textContent = "";
       els.citationsEmpty.hidden = false;
+      els.citationsEmpty.textContent = NO_TURN_CITATIONS;
       return;
     }
     els.citationsTurn.textContent = `Turn ${turn.index}: ${plural(turn.citations.length, "source")}`;
