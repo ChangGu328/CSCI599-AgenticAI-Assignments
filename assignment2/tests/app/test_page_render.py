@@ -280,3 +280,39 @@ def test_link_text_never_holds_another_link_and_lists_may_start_at_zero() -> Non
 def test_the_page_counts_characters_as_the_server_does() -> None:
     emoji = "\U0001f600" * 5000  # 5,000 code points, 10,000 UTF-16 units
     assert run({}, counts=[emoji, "abc"])["counts"] == [5000, 3]
+
+
+# ------------------------------------------------------------------ M6 page fixes (ADR 0048)
+
+
+def test_a_bold_closer_never_follows_whitespace() -> None:
+    """R13: bare *args/**kwargs on a line must not open a bold that a later ** closes,
+    and a real bold on the same line keeps its markup (CommonMark right-flanking)."""
+    out = run(
+        {
+            "then_bold": "Use **kwargs and *args; see **PEP 3102** [S1].",
+            "signature": "def f(*args, **kwargs): pass and *args and **kwargs together",
+            "unpack": "Write f(**kw, *a) or f(*a, **kw); both unpack.",
+            "twice": "Pass **kwargs to g, and g forwards **kwargs on.",
+            "glob": "Match *.py and **/*.txt files with **globbing**.",
+            "dicts": "Merge with {**d1, **d2} in one expression.",
+            "bold_italic": "A ***real*** one and ***not ***here.",
+            "still_bold": "**Keyword-only arguments** follow *args, as in **PEP 3102**.",
+            "d9": "**a * b is bold**",
+        }
+    )
+    then_bold = out["then_bold"]["html"]
+    assert "<strong>PEP 3102</strong>" in then_bold
+    assert out["then_bold"]["text"] == "Use **kwargs and *args; see PEP 3102 S1."
+    for name in ("signature", "unpack", "twice", "dicts"):
+        assert "<strong>" not in out[name]["html"], name
+    assert out["signature"]["text"] == (
+        "def f(*args, **kwargs): pass and *args and **kwargs together"
+    )
+    assert "<strong>globbing</strong>" in out["glob"]["html"]
+    assert out["glob"]["text"] == "Match *.py and **/*.txt files with globbing."
+    assert out["bold_italic"]["html"].count("<strong>") == 1
+    assert "<strong><em>real</em></strong>" in out["bold_italic"]["html"]
+    assert "<strong>Keyword-only arguments</strong>" in out["still_bold"]["html"]
+    assert "<strong>PEP 3102</strong>" in out["still_bold"]["html"]
+    assert "<strong>a * b is bold</strong>" in out["d9"]["html"]

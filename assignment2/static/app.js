@@ -210,13 +210,14 @@
   // italics, and bare URLs. Every piece becomes a text node or an element; nothing
   // is parsed as HTML. Each alternative is bounded and none overlaps another, so
   // matching stays linear on any input (ADR 0039). URLs may hold one level of
-  // balanced parentheses (Wikipedia links).
+  // balanced parentheses (Wikipedia links). A closing ** or *** never follows
+  // whitespace, as in CommonMark, so a bare **kwargs cannot close a bold (R13).
   const URL_CHARS = "[^\\s<>()\\[\\]\"']";
   const URL_BODY = `(?:${URL_CHARS}|\\(${URL_CHARS}{0,200}\\)){1,2048}`;
   const INLINE = new RegExp(
     [
-      "\\*\\*\\*(?![\\s*])([^*\\n]{1,1000}?)\\*\\*\\*", // 1 bold italic
-      "\\*\\*(?![\\s*])((?:`[^`\\n]{1,500}`|[^*`\\n]|\\*(?!\\*)){1,2000}?)\\*\\*", // 2 bold
+      "\\*\\*\\*(?![\\s*])([^*\\n]{1,1000}?)(?<!\\s)\\*\\*\\*", // 1 bold italic
+      "\\*\\*(?![\\s*])((?:`[^`\\n]{1,500}`|[^*`\\n]|\\*(?!\\*)){1,2000}?)(?<!\\s)\\*\\*", // 2 bold
       "`([^`\\n]{1,1000})`", // 3 code
       `\\[([^\\[\\]\\n]{1,500})\\]\\((https?:\\/\\/${URL_BODY})\\)`, // 4, 5 link text, URL
       "\\[((?:S|W)\\d{1,4})\\]", // 6 citation marker
