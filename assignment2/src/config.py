@@ -56,6 +56,14 @@ class Settings(BaseSettings):
     llm_circuit_failure_threshold: int = Field(default=3, ge=1)
     llm_circuit_cooldown_seconds: float = Field(default=30.0, gt=0)
 
+    # Orchestration bounds (docs/sections/orchestration.md, ADR 0023). They end
+    # loops and bound waiting; none of them caps an answer's length.
+    graph_hop_limit: int = Field(default=6, ge=1)
+    turn_deadline_seconds: float = Field(default=240.0, gt=0)
+    finalize_reserve_seconds: float = Field(default=60.0, gt=0)
+    agent_max_tool_rounds: int = Field(default=3, ge=1)
+    agent_max_tool_calls_per_round: int = Field(default=4, ge=1)
+
     # Embeddings and the vector store.
     openai_embedding_model: str = DEFAULT_OPENAI_EMBEDDING_MODEL
     chroma_persist_dir: Path = Path("chroma_index")
@@ -63,6 +71,9 @@ class Settings(BaseSettings):
     # Real-time knowledge through Tavily Remote MCP (Streamable HTTP).
     tavily_api_key: SecretStr | None = None
     tavily_mcp_url: str = DEFAULT_TAVILY_MCP_URL
+    tavily_discovery_timeout_seconds: float = Field(default=15.0, gt=0)
+    tavily_call_timeout_seconds: float = Field(default=30.0, gt=0)
+    tavily_retry_after_seconds: float = Field(default=60.0, gt=0)
 
     # Durable conversation state.
     state_backend: Literal["memory", "firestore"] = "memory"

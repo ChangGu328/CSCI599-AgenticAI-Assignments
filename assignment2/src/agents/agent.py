@@ -1,0 +1,461 @@
+"""The three specialized agents and the tool loop they share.
+
+| Agent | Call site (router) | Tools | Cites |
+| --- | --- | --- | --- |
+| Research | `research_synthesis` | search_corpus, tavily_search, tavily_extract | [S#], [W#] |
+| Summary | `summary` | list_documents, get_document, tavily_search | [S#], [W#] |
+| Data | `data_sql` | describe_schema, run_sql | PEP numbers, SQL |
+
+Each agent has its own system prompt and tool set (ORCH-03). One invocation runs
+rounds of an LCEL chain, `augment | prompt | routed model`:
+
+1. augment: render the turn's sources (`[S#]`, `[W#]`) and the tool log;
+2. prompt: the agent's system prompt plus the round template;
+3. routed model: `RoutedChatModel` for the agent's call site, with the agent's
+   tools bound, so the router picks the provider and every call emits `llm_route`.
+
+If the model calls tools, the loop runs them (concurrently), registers their
+sources in call order, and starts the next round. The model may also answer at
+once without a tool. After `AGENT_MAX_TOOL_ROUNDS` rounds with tool calls, one
+last round runs without tools, so the agent always answers from what it has. This
+loop guard bounds tool rounds; it never limits the length of an answer.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import time
+from collections.abc import Awaitable, Callable, Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any, Final, Literal
+
+from langchain_core.messages import AIMessage
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableLambda, RunnablePassthrough
+from pydantic import ValidationError
+
+from src.agents.prompts import AGENT_ROUND_TEMPLATE, DATA_PROMPT, RESEARCH_PROMPT, SUMMARY_PROMPT
+from src.agents.routed_model import RoutedChatModel
+from src.agents.sources import SourceEntry, SourceRegistry, check_markers
+from src.agents.tools import TOOLS, AgentTool, ToolDeps, ToolOutput
+from src.llm.executor import LLMCallFailed, LLMExecutor, LLMResult
+from src.llm.router import RouteDecision
+from src.llm.signals import (
+    CallSite,
+    RouteSignals,
+    data_sql_signals,
+    research_signals,
+    summary_signals,
+)
+from src.telemetry.trace import Tracer
+
+AgentName = Literal["research", "summary", "data"]
+AGENT_NAMES: Final[tuple[AgentName, ...]] = ("research", "summary", "data")
+# Input-size bound for one tool-log entry shown back to the model.
+MAX_LOG_ENTRY_CHARS: Final = 6_000
+
+ROUND_PROMPT: Final = ChatPromptTemplate.from_messages(
+    [("system", "{system}"), ("human", AGENT_ROUND_TEMPLATE)]
+)
+
+
+@dataclass
+class AgentRun:
+    """Everything one agent invocation accumulates; the worker node stores it in state."""
+
+    agent: AgentName
+    hop: int
+    subtask: str
+    query: str
+    history: str
+    registry: SourceRegistry
+    tracer: Tracer
+    tool_log: list[str] = field(default_factory=list)
+    tools_used: list[str] = field(default_factory=list)
+    errors: list[dict[str, Any]] = field(default_factory=list)
+    notices: list[str] = field(default_factory=list)
+    llm_routes: list[dict[str, Any]] = field(default_factory=list)
+    llm_calls: list[dict[str, Any]] = field(default_factory=list)
+    document_texts: list[str] = field(default_factory=list)
+    sql_error_count: int = 0
+    rounds: int = 0
+    schema: str = ""
+
+    def notice(self, text: str) -> None:
+        if text and text not in self.notices:
+            self.notices.append(text)
+
+    def on_route(self, decision: RouteDecision) -> None:
+        payload = decision.to_trace_payload()
+        payload.pop("type", None)
+        payload["agent"] = self.agent
+        self.llm_routes.append({"type": "llm_route", **payload})
+        self.tracer.emit("llm_route", node=self.agent, **payload)
+
+    def on_result(self, result: LLMResult) -> None:
+        record = llm_call_record(result, self.agent)
+        self.llm_calls.append(record)
+        self.tracer.emit("llm_call", node=self.agent, **record)
+
+
+def llm_call_record(result: LLMResult, agent: str, outcome: str = "success") -> dict[str, Any]:
+    """A text-free record of one routed call: provider, attempts, timing, usage, cost."""
+    summary = result.summary()
+    return {
+        "agent": agent,
+        "outcome": outcome,
+        "call_site": summary["call_site"],
+        "provider": summary["provider"],
+        "model": summary["model"],
+        "attempts": summary["attempts"],
+        "total_cost_usd": summary["total_cost_usd"],
+    }
+
+
+def failed_call_record(error: LLMCallFailed, agent: str) -> dict[str, Any]:
+    return {
+        "agent": agent,
+        "outcome": "failed",
+        "call_site": error.call_site.value,
+        "provider": error.attempts[-1].provider if error.attempts else None,
+        "model": error.attempts[-1].model if error.attempts else None,
+        "attempts": [a.model_dump(mode="json") for a in error.attempts],
+        "cause": error.cause,
+        "total_cost_usd": round(sum(a.cost_usd or 0.0 for a in error.attempts), 8),
+    }
+
+
+def _research_signals(run: AgentRun) -> RouteSignals:
+    return research_signals([entry.text for entry in run.registry.entries])
+
+
+def _summary_signals(run: AgentRun) -> RouteSignals:
+    web = [entry.text for entry in run.registry.web_entries]
+    return summary_signals("\n\n".join([*run.document_texts, *web]))
+
+
+def _data_signals(run: AgentRun) -> RouteSignals:
+    return data_sql_signals(run.schema + "\n".join(run.tool_log), run.sql_error_count)
+
+
+async def _no_extra(run: AgentRun, deps: ToolDeps) -> str:
+    return ""
+
+
+async def _data_extra(run: AgentRun, deps: ToolDeps) -> str:
+    try:
+        run.schema = await deps.schema()
+    except Exception as error:  # noqa: BLE001 - the agent can still call describe_schema
+        run.notice(f"The database schema could not be loaded ({type(error).__name__}).")
+        return "\nDatabase schema: unavailable; call describe_schema.\n"
+    return f"\nDatabase schema:\n{run.schema}\n"
+
+
+@dataclass(frozen=True)
+class AgentSpec:
+    name: AgentName
+    label: str
+    call_site: CallSite
+    system_prompt: str
+    tool_names: tuple[str, ...]
+    signals: Callable[[AgentRun], RouteSignals]
+    extra: Callable[[AgentRun, ToolDeps], Awaitable[str]]
+    cites_sources: bool
+    responsibility: str
+
+    @property
+    def tools(self) -> list[AgentTool]:
+        return [TOOLS[name] for name in self.tool_names]
+
+
+AGENTS: Final[dict[AgentName, AgentSpec]] = {
+    "research": AgentSpec(
+        name="research",
+        label="Research Agent",
+        call_site=CallSite.RESEARCH,
+        system_prompt=RESEARCH_PROMPT,
+        tool_names=("search_corpus", "tavily_search", "tavily_extract"),
+        signals=_research_signals,
+        extra=_no_extra,
+        cites_sources=True,
+        responsibility=(
+            "Grounded answers that combine the PEP corpus with live web results, "
+            "citing [S#] chunks and [W#] pages."
+        ),
+    ),
+    "summary": AgentSpec(
+        name="summary",
+        label="Summary Agent",
+        call_site=CallSite.SUMMARY,
+        system_prompt=SUMMARY_PROMPT,
+        tool_names=("list_documents", "get_document", "tavily_search"),
+        signals=_summary_signals,
+        extra=_no_extra,
+        cites_sources=True,
+        responsibility=(
+            "Summaries of whole PEPs or of recent web coverage, with every point cited."
+        ),
+    ),
+    "data": AgentSpec(
+        name="data",
+        label="Data Agent",
+        call_site=CallSite.DATA_SQL,
+        system_prompt=DATA_PROMPT,
+        tool_names=("describe_schema", "run_sql"),
+        signals=_data_signals,
+        extra=_data_extra,
+        cites_sources=False,
+        responsibility=(
+            "Counts, filters, lists, and timelines over PEP metadata with read-only SQL."
+        ),
+    ),
+}
+
+
+def _arguments_text(arguments: dict[str, Any]) -> str:
+    return json.dumps(arguments, ensure_ascii=True, default=str)
+
+
+def _source_line(entry: SourceEntry) -> str:
+    if entry.kind == "chunk":
+        return f"{entry.marker} ({entry.chunk_id}: PEP {entry.pep_number} > {entry.section_path})"
+    return f"{entry.marker} ({entry.title} - {entry.url})"
+
+
+def _clip(text: str, limit: int = MAX_LOG_ENTRY_CHARS) -> str:
+    return text if len(text) <= limit else text[:limit] + f" [... {len(text) - limit} chars cut]"
+
+
+@dataclass
+class AgentOutcome:
+    answer: str
+    citation_status: str
+    markers: list[str]
+    invalid_markers: list[str]
+
+
+class AgentLoop:
+    """Run one agent invocation: LCEL rounds with tool calls, then a checked answer."""
+
+    def __init__(
+        self,
+        spec: AgentSpec,
+        run: AgentRun,
+        deps: ToolDeps,
+        executor: LLMExecutor,
+        *,
+        max_rounds: int,
+        max_calls_per_round: int,
+        deadline: float | None = None,
+    ) -> None:
+        self.spec = spec
+        self.run = run
+        self.deps = deps
+        self.executor = executor
+        self.max_rounds = max_rounds
+        self.max_calls = max_calls_per_round
+        self.deadline = deadline
+        self._lc_tools = [tool.as_langchain_tool() for tool in spec.tools]
+
+    def _round_note(self, round_no: int, allow_tools: bool) -> str:
+        if allow_tools:
+            return (
+                f"Round {round_no} of at most {self.max_rounds} tool rounds. Call tools if "
+                "you need more evidence; otherwise answer now."
+            )
+        return (
+            "Tool calls are no longer available in this turn. Answer now from the sources "
+            "and tool results above, and say what could not be checked."
+        )
+
+    async def _call_model(self, round_no: int, allow_tools: bool, extra: str) -> AIMessage:
+        model = RoutedChatModel(
+            executor=self.executor,
+            call_site=self.spec.call_site,
+            signals=self.spec.signals(self.run),
+            on_route=self.run.on_route,
+            on_result=self.run.on_result,
+            deadline=self.deadline,
+        )
+        bound = model.bind_tools(self._lc_tools) if allow_tools else model
+        registry = self.run.registry
+        chain = (
+            RunnablePassthrough.assign(sources=RunnableLambda(lambda _: registry.render()))
+            | ROUND_PROMPT
+            | bound
+        ).with_config(run_name=f"{self.spec.name}_round_{round_no}")
+        message = await chain.ainvoke(
+            {
+                "system": self.spec.system_prompt,
+                "subtask": self.run.subtask or self.run.query,
+                "query": self.run.query,
+                "history": self.run.history or "(none)",
+                "extra": extra,
+                "tool_log": "\n".join(self.run.tool_log) or "(none yet)",
+                "round_note": self._round_note(round_no, allow_tools),
+            }
+        )
+        if not isinstance(message, AIMessage):
+            raise TypeError("The routed model did not return an AI message.")
+        return message
+
+    async def _execute(self, round_no: int, calls: Sequence[Mapping[str, Any]]) -> None:
+        allowed = {tool.name: tool for tool in self.spec.tools}
+        planned: list[tuple[Mapping[str, Any], AgentTool | None, Any, str | None]] = []
+        for call in calls[: self.max_calls]:
+            tool = allowed.get(str(call.get("name")))
+            if tool is None:
+                planned.append((call, None, None, "This tool is not available to this agent."))
+                continue
+            try:
+                args = tool.args_model.model_validate(call.get("args") or {})
+            except ValidationError as error:
+                fields = sorted({".".join(str(p) for p in e["loc"]) for e in error.errors()})
+                planned.append((call, tool, None, f"Invalid arguments: {', '.join(fields)}."))
+                continue
+            planned.append((call, tool, args, None))
+        for call in calls[self.max_calls :]:
+            self.run.tool_log.append(
+                f"{len(self.run.tool_log) + 1}. {call.get('name')} was not run: at most "
+                f"{self.max_calls} tool calls run per round."
+            )
+
+        async def run_one(tool: AgentTool, args: Any) -> ToolOutput:
+            return await tool.run(args, self.deps, self.spec.name)
+
+        tasks = [run_one(tool, args) for _, tool, args, problem in planned if tool and not problem]
+        outputs = iter(await asyncio.gather(*tasks))
+        for call, tool, args, problem in planned:
+            name = str(call.get("name"))
+            arguments = args.model_dump(exclude_none=True) if args is not None else {}
+            if problem is not None or tool is None:
+                self.run.tool_log.append(
+                    f"{len(self.run.tool_log) + 1}. {name}(...) -> not run: {problem}"
+                )
+                self.run.tracer.emit(
+                    "tool_call",
+                    node=self.spec.name,
+                    agent=self.spec.name,
+                    tool=name,
+                    round=round_no,
+                    status="rejected",
+                    detail=problem,
+                )
+                continue
+            self._record(round_no, name, arguments, next(outputs))
+
+    def _record(self, round_no: int, name: str, arguments: dict[str, Any], out: ToolOutput) -> None:
+        run = self.run
+        entries = [
+            run.registry.add_chunk(chunk, agent=run.agent, tool=out.tool, retrieval=meta)
+            for chunk, meta in out.chunks
+        ] + [run.registry.add_web(result, agent=run.agent, tool=out.tool) for result in out.web]
+        if name not in run.tools_used:
+            run.tools_used.append(name)
+        for event_type, event in out.extra_events:
+            run.tracer.emit(event_type, node=run.agent, agent=run.agent, **event)
+        payload: dict[str, Any] = {
+            "node": run.agent,
+            "agent": run.agent,
+            "tool": name,
+            "round": round_no,
+            "markers": [entry.marker for entry in entries],
+            **out.trace,
+        }
+        if out.trace_type == "rag_retrieval":
+            payload["chunks"] = [
+                {
+                    "marker": entry.marker,
+                    "chunk_id": entry.chunk_id,
+                    "pep_number": entry.pep_number,
+                    "section_path": entry.section_path,
+                    **meta,
+                }
+                for entry, (_, meta) in zip(entries, out.chunks, strict=False)
+            ]
+        elif out.trace_type == "tool_call":
+            payload.setdefault("arguments", arguments)
+        run.tracer.emit(out.trace_type, **payload)
+        if out.error is not None:
+            error = {**out.error, "hop": run.hop, "retryable": True}
+            run.errors.append(error)
+            run.tracer.emit("agent_error", node=run.agent, **error)
+        for text in out.notices:
+            run.notice(text)
+        if out.sql_error:
+            run.sql_error_count += 1
+        if out.document_text:
+            run.document_texts.append(out.document_text)
+        sources = ", ".join(_source_line(entry) for entry in entries)
+        line = f"{len(run.tool_log) + 1}. {name}({_arguments_text(arguments)}) -> {out.summary}"
+        if sources:
+            line += f" New sources: {sources}."
+        if out.notices:
+            line += " Notices: " + " ".join(out.notices)
+        run.tool_log.append(_clip(line))
+
+    async def answer(self) -> AgentOutcome:
+        extra = await self.spec.extra(self.run, self.deps)
+        text = ""
+        for round_no in range(1, self.max_rounds + 2):
+            allow_tools = round_no <= self.max_rounds
+            message = await self._call_model(round_no, allow_tools, extra)
+            self.run.rounds = round_no
+            calls = list(message.tool_calls) if allow_tools else []
+            if not calls:
+                text = str(message.text)
+                break
+            await self._execute(round_no, calls)
+        checked = check_markers(text, self.run.registry)
+        self.run.tracer.emit(
+            "citation_check",
+            node=self.spec.name,
+            stage="agent",
+            agent=self.spec.name,
+            status=checked.status,
+            markers=checked.markers,
+            invalid_markers=checked.invalid_markers,
+        )
+        return AgentOutcome(
+            answer=checked.answer,
+            citation_status=checked.status,
+            markers=checked.markers,
+            invalid_markers=checked.invalid_markers,
+        )
+
+
+def agent_result(
+    run: AgentRun,
+    outcome: AgentOutcome | None,
+    *,
+    spec: AgentSpec,
+    started: float,
+    error: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """The `agent_results` entry stored in graph state (plain JSON values)."""
+    if outcome is None:
+        status = "failed"
+    elif run.errors or (spec.cites_sources and outcome.citation_status == "uncited"):
+        status = "partial"
+    else:
+        status = "ok"
+    providers = sorted({call["provider"] for call in run.llm_calls if call.get("provider")})
+    return {
+        "agent": run.agent,
+        "label": spec.label,
+        "hop": run.hop,
+        "subtask": run.subtask,
+        "status": status,
+        "answer": outcome.answer if outcome else "",
+        "citation_status": outcome.citation_status if outcome else None,
+        "markers": outcome.markers if outcome else [],
+        "invalid_markers": outcome.invalid_markers if outcome else [],
+        "tools_used": list(run.tools_used),
+        "notices": list(run.notices),
+        "error": error,
+        "rounds": run.rounds,
+        "llm_calls": len(run.llm_calls),
+        "providers": providers,
+        "agent_ms": round((time.monotonic() - started) * 1000, 1),
+    }

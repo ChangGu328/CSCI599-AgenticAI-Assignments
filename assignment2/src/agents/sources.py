@@ -1,0 +1,311 @@
+"""The turn's source registry and the citation check for `[S#]` and `[W#]` markers.
+
+Every source any agent reads in a turn gets one turn-wide marker:
+
+- `S1, S2, ...` for corpus chunks (from `search_corpus` or `get_document`),
+  each tied to its chunk ID;
+- `W1, W2, ...` for web results (from `tavily_search` or `tavily_extract`), each
+  tied to its URL.
+
+A source keeps its marker for the whole turn, so agent answers and the final
+answer cite the same sources with the same markers. Corpus sources are rendered
+with the M2 augmentation format (`src.rag.chain.format_sources`), and the
+registry order matches its `S1..Sn` numbering.
+
+The check keeps a marker only if it names a source in the registry; anything
+else is removed and reported in `invalid_markers` (RAG-04). Grouped markers such
+as `[S1, W2]` are normalized to `[S1][W2]`. `MarkerStreamFilter` applies the same
+rule to a token stream, holding back a partial marker until it completes.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import asdict, dataclass, field
+from typing import Any, Final, Literal
+
+from src.mcp.tavily import WebResult
+from src.rag.chain import format_sources
+from src.rag.citations import NOT_IN_SOURCES
+from src.rag.retriever import RetrievedChunk
+
+SourceKind = Literal["chunk", "web"]
+CitationStatus = Literal["cited", "uncited", "not_in_sources"]
+
+_GROUP: Final = re.compile(r"\[\s*([SW])\s*(\d+)((?:\s*[,;]\s*[SW]?\s*\d+)*)\s*\]")
+_SPACED_GROUP: Final = re.compile(r"[ \t]*" + _GROUP.pattern)
+_ITEM: Final = re.compile(r"([SW])?\s*(\d+)")
+_PARTIAL: Final = re.compile(r"\[\s*(?:[SW]\s*\d*(?:\s*[,;]\s*[SW]?\s*\d*)*)?\s*$")
+_MAX_PARTIAL: Final = 48
+
+
+@dataclass
+class SourceEntry:
+    """One source of the turn, as stored in graph state (plain JSON values)."""
+
+    marker: str
+    kind: SourceKind
+    agent: str
+    tool: str
+    url: str
+    title: str
+    text: str
+    chunk_id: str | None = None
+    pep_number: int | None = None
+    section_path: str | None = None
+    published_date: str | None = None
+    retrieval: dict[str, Any] = field(default_factory=dict)
+
+    def as_state(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_state(cls, value: Mapping[str, Any]) -> SourceEntry:
+        return cls(**{k: value[k] for k in cls.__dataclass_fields__ if k in value})
+
+    def citation(self) -> dict[str, Any]:
+        """The citation record shown to the user (no source text)."""
+        record: dict[str, Any] = {
+            "marker": self.marker,
+            "source_kind": self.kind,
+            "title": self.title,
+            "url": self.url,
+            "agent": self.agent,
+            "tool": self.tool,
+        }
+        if self.kind == "chunk":
+            record.update(
+                chunk_id=self.chunk_id, pep_number=self.pep_number, section_path=self.section_path
+            )
+        return record
+
+
+def _web_attribute(value: str) -> str:
+    return value.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
+
+
+class SourceRegistry:
+    """All sources of one turn, numbered in the order they were first read."""
+
+    def __init__(self, entries: Iterable[Mapping[str, Any]] = ()) -> None:
+        self.entries: list[SourceEntry] = [SourceEntry.from_state(e) for e in entries]
+        self._loaded = len(self.entries)
+
+    def _of(self, kind: SourceKind) -> list[SourceEntry]:
+        return [entry for entry in self.entries if entry.kind == kind]
+
+    @property
+    def chunk_entries(self) -> list[SourceEntry]:
+        return self._of("chunk")
+
+    @property
+    def web_entries(self) -> list[SourceEntry]:
+        return self._of("web")
+
+    def new_entries(self) -> list[SourceEntry]:
+        return self.entries[self._loaded :]
+
+    def by_marker(self) -> dict[str, SourceEntry]:
+        return {entry.marker: entry for entry in self.entries}
+
+    def add_chunk(
+        self,
+        chunk: RetrievedChunk,
+        *,
+        agent: str,
+        tool: str,
+        retrieval: Mapping[str, Any] | None = None,
+    ) -> SourceEntry:
+        for entry in self.chunk_entries:
+            if entry.chunk_id == chunk.chunk_id:
+                return entry
+        entry = SourceEntry(
+            marker=f"S{len(self.chunk_entries) + 1}",
+            kind="chunk",
+            agent=agent,
+            tool=tool,
+            url=chunk.url,
+            title=chunk.title,
+            text=chunk.text,
+            chunk_id=chunk.chunk_id,
+            pep_number=chunk.pep_number,
+            section_path=chunk.section_path,
+            retrieval=dict(retrieval or {}),
+        )
+        self.entries.append(entry)
+        return entry
+
+    def add_web(self, result: WebResult, *, agent: str, tool: str) -> SourceEntry:
+        for entry in self.web_entries:
+            if result.url and entry.url == result.url:
+                if len(result.content) > len(entry.text):
+                    entry.text = result.content  # an extracted page replaces a snippet
+                return entry
+        entry = SourceEntry(
+            marker=f"W{len(self.web_entries) + 1}",
+            kind="web",
+            agent=agent,
+            tool=tool,
+            url=result.url,
+            title=result.title,
+            text=result.content,
+            published_date=result.published_date,
+        )
+        self.entries.append(entry)
+        return entry
+
+    def chunks(self) -> list[RetrievedChunk]:
+        """Corpus sources as retrieval chunks, in `S1..Sn` order."""
+        return [
+            RetrievedChunk(
+                rank=index,
+                chunk_id=entry.chunk_id or "",
+                pep_number=entry.pep_number or 0,
+                title=entry.title,
+                section_path=entry.section_path or "",
+                url=entry.url,
+                text=entry.text,
+                distance=0.0,
+            )
+            for index, entry in enumerate(self.chunk_entries, start=1)
+        ]
+
+    def render(self, entries: Sequence[SourceEntry] | None = None) -> str:
+        """Numbered sources for a prompt: M2 `<source>` blocks, then `<web>` blocks."""
+        chosen = list(entries) if entries is not None else self.entries
+        if not chosen:
+            return "(No sources yet.)"
+        blocks: list[str] = []
+        chunk_blocks = [e for e in chosen if e.kind == "chunk"]
+        if chunk_blocks:
+            # format_sources numbers from S1, so render each block with its own marker.
+            for entry in chunk_blocks:
+                block = format_sources(self._as_chunks([entry]))
+                blocks.append(block.replace('id="S1"', f'id="{entry.marker}"', 1))
+        for entry in (e for e in chosen if e.kind == "web"):
+            body = entry.text.replace("</web>", "</ web>")
+            date = (
+                f' published="{_web_attribute(entry.published_date)}"'
+                if entry.published_date
+                else ""
+            )
+            blocks.append(
+                f'<web id="{entry.marker}" url="{_web_attribute(entry.url)}" '
+                f'title="{_web_attribute(entry.title)}"{date}>\n{body}\n</web>'
+            )
+        return "\n\n".join(blocks)
+
+    @staticmethod
+    def _as_chunks(entries: Sequence[SourceEntry]) -> list[RetrievedChunk]:
+        return [
+            RetrievedChunk(
+                rank=1,
+                chunk_id=e.chunk_id or "",
+                pep_number=e.pep_number or 0,
+                title=e.title,
+                section_path=e.section_path or "",
+                url=e.url,
+                text=e.text,
+                distance=0.0,
+            )
+            for e in entries
+        ]
+
+
+@dataclass
+class CitationResult:
+    answer: str
+    markers: list[str]
+    invalid_markers: list[str]
+    status: CitationStatus
+
+    def citations(self, registry: SourceRegistry) -> list[dict[str, Any]]:
+        known = registry.by_marker()
+        return [known[marker].citation() for marker in self.markers if marker in known]
+
+
+def _rewrite(
+    text: str, valid: set[str], seen: list[str], invalid: list[str], pattern: re.Pattern[str]
+) -> str:
+    def replace(match: re.Match[str]) -> str:
+        kept: list[str] = []
+        letter = match.group(1)
+        body = match.group(0)[match.group(0).index("[") + 1 : -1]
+        for item in _ITEM.finditer(body):
+            letter = item.group(1) or letter
+            marker = f"{letter}{int(item.group(2))}"
+            if marker in valid:
+                if marker not in kept:
+                    kept.append(marker)
+                if marker not in seen:
+                    seen.append(marker)
+            else:
+                invalid.append(marker)
+        if not kept:
+            return ""
+        whole = match.group(0)
+        lead = whole[: len(whole) - len(whole.lstrip(" \t"))]
+        return lead + "".join(f"[{m}]" for m in kept)
+
+    return pattern.sub(replace, text)
+
+
+def _status(answer: str, markers: Sequence[str]) -> CitationStatus:
+    if markers:
+        return "cited"
+    if NOT_IN_SOURCES.lower().rstrip(".") in " ".join(answer.lower().split()):
+        return "not_in_sources"
+    return "uncited"
+
+
+def check_markers(answer: str, registry: SourceRegistry) -> CitationResult:
+    """Keep only markers that name a source of this turn; report the rest."""
+    valid = set(registry.by_marker())
+    seen: list[str] = []
+    invalid: list[str] = []
+    cleaned = _rewrite(answer, valid, seen, invalid, _SPACED_GROUP).strip()
+    return CitationResult(cleaned, seen, invalid, _status(cleaned, seen))
+
+
+class MarkerStreamFilter:
+    """The same marker rule for a token stream. Call `flush()` at the end."""
+
+    def __init__(self, registry: SourceRegistry) -> None:
+        self.valid = set(registry.by_marker())
+        self.seen: list[str] = []
+        self.invalid_markers: list[str] = []
+        self.text = ""
+        self._buffer = ""
+
+    def _hold_from(self) -> int:
+        start = self._buffer.rfind("[")
+        if start == -1:
+            return len(self._buffer)
+        tail = self._buffer[start:]
+        if len(tail) <= _MAX_PARTIAL and _PARTIAL.fullmatch(tail):
+            return start
+        return len(self._buffer)
+
+    def _release(self, ready: str) -> str:
+        out = _rewrite(ready, self.valid, self.seen, self.invalid_markers, _GROUP)
+        self.text += out
+        return out
+
+    def feed(self, delta: str) -> str:
+        self._buffer += delta
+        cut = self._hold_from()
+        ready, self._buffer = self._buffer[:cut], self._buffer[cut:]
+        return self._release(ready)
+
+    def flush(self) -> str:
+        ready, self._buffer = self._buffer, ""
+        return self._release(ready)
+
+    def result(self) -> CitationResult:
+        return CitationResult(
+            self.text.strip(),
+            list(self.seen),
+            list(self.invalid_markers),
+            _status(self.text, self.seen),
+        )
