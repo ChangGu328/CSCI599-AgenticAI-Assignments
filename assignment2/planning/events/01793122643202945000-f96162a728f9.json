@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T173702Z-m5-final-run-lid-closed-displays-on.md",
+      "sha256": "efd78a6a925802518494bdc8b781d9cdc88a8c6128ef8bdce0639bf941a3a225"
+    }
+  ],
+  "git_commit": "1e604de17cfa1df5b8a33a89dc983d8659dbb004",
+  "id": "01793122643202945000-f96162a728f9",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions relayed by the coordinator (17:35:08Z): run the final 8-turn live run now with the lid closed and display sleep blocked (caffeinate -dimsu, displays checked before every turn), in parallel with the coordinator's review; one more identical run pre-approved if production code changes; fix the Gitleaks digest false positives before any push.",
+  "timestamp_utc": "2026-10-27T17:37:23.202959+00:00"
+}
