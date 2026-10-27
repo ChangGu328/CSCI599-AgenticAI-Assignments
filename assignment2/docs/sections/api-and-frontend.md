@@ -145,7 +145,8 @@ and JavaScript, with no framework, no build step, and no external asset.
   nested bullet and numbered lists; every pattern is bounded and runs in linear
   time; a `token` reset clears it. As in CommonMark, a closing `**` never follows a
   space, so bare `*args` and `**kwargs` stay text beside a real bold; a Markdown
-  link's URL may hold quotes, apostrophes, and brackets; a code fence at an outer
+  link's URL may hold quotes, apostrophes, and brackets, but a citation marker such
+  as `[S1]` stays a marker, never part of the address; a code fence at an outer
   item's indentation belongs to that item, after its sub-list. A URL longer than the
   2,048-character bound is shown as text, never as a link to a shortened address.
 - **Routing per turn.** Under each answer: the agents the supervisor invoked, each

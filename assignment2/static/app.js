@@ -213,10 +213,11 @@
   // balanced parentheses (Wikipedia links). A closing ** or *** never follows
   // whitespace, as in CommonMark, so a bare **kwargs cannot close a bold (R13). A
   // Markdown link's URL ends only at whitespace or an unbalanced parenthesis, so it
-  // may hold quotes, apostrophes, and brackets (R14); a bare URL stops before them.
+  // may hold quotes, apostrophes, and brackets (R14), but never a citation marker; a
+  // bare URL stops before all of them.
   const URL_CHARS = "[^\\s<>()\\[\\]\"']";
   const URL_BODY = `(?:${URL_CHARS}|\\(${URL_CHARS}{0,200}\\)){1,2048}`;
-  const LINK_URL_CHARS = "[^\\s()]";
+  const LINK_URL_CHARS = "(?:[^\\s()\\[]|\\[(?![SW]\\d{1,4}\\]))";
   const LINK_URL_BODY = `(?:${LINK_URL_CHARS}|\\(${LINK_URL_CHARS}{0,200}\\)){1,2048}`;
   const INLINE = new RegExp(
     [

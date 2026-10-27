@@ -29,16 +29,25 @@ check.
    italic must not follow whitespace (`(?<!\s)`), as CommonMark's right-flanking rule
    requires. The review suggested it for the bold only; the bold italic gets the same
    rule so the two stay consistent. A bare `**kwargs` can then no longer close a bold
-   that a later `**` opened.
-2. **R14, link URLs.** A Markdown link's URL gets its own class, `[^\s()]`, with the
-   same balanced-parenthesis group and the same `{1,2048}` bound. It allows quotes,
-   apostrophes, angle brackets, and also square brackets: the review's suggested class
-   kept brackets out, but the finding lists them, they worked at `1e604de`, and
-   CommonMark allows them. A bare URL keeps the narrower class, so `[S1]` and closing
-   quotes still end it. The bound stays (coordinator's instruction); a URL that the
-   bound cuts short is shown as text instead of as a link to a shortened address,
-   which was the wrong-page symptom of the over-length case. `safeUrl` still filters
-   every `href`.
+   that a later `**` opened. Known edge (the reviewers' `regress2_probe`, "bold with
+   space before closer"): `**bold ** and ** not bold**` now stays text; CommonMark
+   bolds the wider span `bold ** and ** not bold`, which the bounded pattern (no `**`
+   inside a bold) cannot express, and `d528e58` bolded `bold ` with its space.
+2. **R14, link URLs.** A Markdown link's URL gets its own class with the same
+   balanced-parenthesis group and the same `{1,2048}` bound: any character except
+   whitespace and parentheses, where a `[` may not start a citation marker
+   (`(?:[^\s()\[]|\[(?![SW]\d{1,4}\]))`). It allows quotes, apostrophes, angle
+   brackets, and square brackets: the review's suggested class kept brackets out, but
+   the finding lists them, they worked at `1e604de`, and CommonMark allows them. A
+   citation marker inside the parentheses (`[PEP 8](https://.../[S1])`) is never
+   taken into the address: the first version of this fix did that (found by the
+   reviewers' `regress2_probe` rerun, "marker in link url"), which hid the `[S1]`
+   chip; CommonMark would also take it, but a marker's citation matters more here, so
+   such a line renders as it did at `d528e58`. A bare URL keeps the narrower class, so
+   `[S1]` and closing quotes still end it. The bound stays (coordinator's
+   instruction); a URL that the bound cuts short is shown as text instead of as a link
+   to a shortened address, which was the wrong-page symptom of the over-length case.
+   `safeUrl` still filters every `href`.
 3. **R15, fence after a sub-list.** Before an indented fence attaches to the last
    open item, sub-lists whose marker indent is not left of the fence are closed (the
    outermost list is never closed this way), as the review suggested. The D7 case

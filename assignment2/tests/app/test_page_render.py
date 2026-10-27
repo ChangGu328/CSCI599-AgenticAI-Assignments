@@ -361,6 +361,25 @@ def test_markdown_link_urls_may_hold_quotes_apostrophes_and_brackets() -> None:
     assert "href" not in out["unsafe"]["html"]
 
 
+def test_a_link_url_never_swallows_a_citation_marker() -> None:
+    """R14: brackets may appear in a link's URL, but a citation marker inside the
+    parentheses stays a marker chip, never part of an address."""
+    out = run(
+        {
+            "inside": "[PEP 8](https://peps.python.org/pep-0008/[S1]) text",
+            "web": "[the post](https://blog.python.org/[W2]) text",
+            "index": "[item](https://example.com/list[0]) text",
+            "letters": "[x](https://example.com/[Section]) text",
+        }
+    )
+    for name in ("inside", "web"):
+        assert "[S1]" not in out[name]["html"] and "[W2]" not in out[name]["html"], name
+        assert '<button class="marker' in out[name]["html"], name
+    assert 'href="https://example.com/list[0]"' in out["index"]["html"]
+    assert out["index"]["text"] == "item text"
+    assert 'href="https://example.com/[Section]"' in out["letters"]["html"]
+
+
 def test_link_urls_and_closers_stay_linear_on_hostile_lines() -> None:
     """R13 and R14 widen two patterns (a closer lookbehind; brackets, quotes, and
     angle brackets in link URLs); hostile lines aimed at them must stay fast."""
