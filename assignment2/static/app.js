@@ -332,7 +332,7 @@
       case "agent_route":
         return {
           label: "Agent route",
-          text: `${event.next_agent === "finish" ? "Supervisor chose to finish and write the final answer" : `Hop ${event.hop}: supervisor routed to ${agentName(event.next_agent)}`}. Why:${event.routing_reason || "no reason given"}${event.source && event.source !== "llm" ? ` (decided by: ${event.source})` : ""}`,
+          text: `${event.next_agent === "finish" ? "Supervisor chose to finish and write the final answer" : `Hop ${event.hop}: supervisor routed to ${agentName(event.next_agent)}`}. Why: ${event.routing_reason || "no reason given"}${event.source && event.source !== "llm" ? ` (decided by: ${event.source})` : ""}`,
         };
       case "llm_route":
         return {
