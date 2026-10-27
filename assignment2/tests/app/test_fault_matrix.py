@@ -40,9 +40,9 @@ Rows (fault; components degraded at startup / after one request):
 
 | Row | Fault | Startup | After a request |
 | --- | --- | --- | --- |
-| provider-openai-down | every OpenAI call raises a connection error | none | none (circuit open) |
-| provider-anthropic-down | every Anthropic call raises | none | none (circuit open) |
-| provider-google-down | every Gemini call raises | none | none (circuit open) |
+| provider-openai-down | every OpenAI call raises a connection error | none | providers |
+| provider-anthropic-down | every Anthropic call raises | none | providers |
+| provider-google-down | every Gemini call raises | none | providers |
 | provider-all-down | every call to all three raises | none | providers |
 | provider-all-keys-missing | no provider key is configured | providers | providers |
 | tavily-unreachable | every connection is refused | tavily_mcp | tavily_mcp |
@@ -65,8 +65,8 @@ Rows (fault; components degraded at startup / after one request):
 | state-store-hang | store reads and writes never answer | none | conversation_memory |
 | state-store-unbuildable | the store client cannot be created | none | conversation_memory |
 
-With one provider down, `providers` stays `ok` because two providers remain usable
-(`src/graph/health.py`); the provider's own entry reports its open circuit.
+With one provider down, `providers` is degraded and names it in `degraded_providers`
+(ADR 0040 P14); the answer still streams from the other providers.
 The conversation-store rows (ADR 0040 P1) put the production `GuardedSaver`, with
 short bounds, around labeled failing savers; the store is first used by a turn, so
 startup reports nothing for them. A failed or slow read makes the turn answer
@@ -219,9 +219,9 @@ class Row:
 
 
 SPECS: Final[dict[str, Row]] = {
-    "provider-openai-down": Row("tiers", (), (), "answer"),
-    "provider-anthropic-down": Row("tiers", (), (), "answer"),
-    "provider-google-down": Row("tiers", (), (), "answer"),
+    "provider-openai-down": Row("tiers", (), ("providers",), "answer"),
+    "provider-anthropic-down": Row("tiers", (), ("providers",), "answer"),
+    "provider-google-down": Row("tiers", (), ("providers",), "answer"),
     "provider-all-down": Row("tiers", (), ("providers",), "error", "providers_unavailable"),
     "provider-all-keys-missing": Row(
         "tiers", ("providers",), ("providers",), "error", "providers_unavailable"
@@ -884,6 +884,9 @@ def check_details(row: str, phase: str, body: dict[str, Any], parts: dict[str, A
         for provider in PROVIDERS:
             open_now = phase == "request" and provider in down_providers(row)
             assert providers[provider]["circuit"] == ("open" if open_now else "closed"), providers
+            assert providers[provider]["status"] == ("degraded" if open_now else "ok"), providers
+        expected = sorted(down_providers(row)) if phase == "request" else []
+        assert parts["providers"]["degraded_providers"] == expected, parts["providers"]
     elif row == "provider-all-keys-missing":
         assert all(not providers[p]["configured"] for p in PROVIDERS), providers
     elif row in TAVILY:

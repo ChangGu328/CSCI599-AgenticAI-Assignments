@@ -98,7 +98,9 @@ Always HTTP 200 while the process serves requests. `status` is `degraded` when a
 component is degraded, otherwise `ok`. Components: `configuration` (rejected
 settings, which credentials are configured), `graph` (whether the runtime was
 built), `frontend` (the three page files), `providers`, `vector_index`,
-`metadata_db`, `tavily_mcp` (from M4's `dependency_status`), and
+`metadata_db`, `tavily_mcp` (from M4's `dependency_status`; `providers` is degraded
+while any provider has no key or a circuit that is not closed, and
+`degraded_providers` names them, though the others still answer; ADR 0040 P14), and
 `conversation_memory` (backend, whether it is durable, the store's latest call
 outcomes under `store`, and for in-process memory the sessions held, the bound, and
 evictions). `warmup` reports the background warm-up: the index's chunk count

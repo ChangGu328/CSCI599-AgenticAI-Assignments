@@ -9,6 +9,11 @@ index, or calls a provider.
 Component status values: `ok`; `unchecked` (configured, not used yet in this
 process, so not known to work); `degraded` (missing, misconfigured, or failing).
 The overall status is `degraded` if any component is degraded, otherwise `ok`.
+
+`providers` is degraded while any provider has no key or a circuit that is not
+closed (open, or half-open after opening), and `degraded_providers` names them: the
+router then falls back to the others, which still answer (ADR 0040 P14). Each
+provider's entry also has its own `status`.
 """
 
 from __future__ import annotations
@@ -44,13 +49,14 @@ def dependency_status(deps: GraphDeps) -> dict[str, Any]:
     settings = deps.settings
     providers = {
         provider: {
+            "status": "ok" if health.configured and health.circuit == "closed" else "degraded",
             "configured": health.configured,
             "circuit": health.circuit,
             "model": deps.executor.models[provider],
         }
         for provider, health in deps.executor.health().items()
     }
-    usable = [p for p, v in providers.items() if v["configured"] and v["circuit"] != "open"]
+    degraded_providers = sorted(p for p, v in providers.items() if v["status"] == "degraded")
     index_present, index_unreadable = _file_present(settings.resolved_chroma_dir() / INDEX_MARKER)
     database_present, database_unreadable = _file_present(deps.tools.db_path)
     tavily = deps.tools.tavily.status()
@@ -64,7 +70,11 @@ def dependency_status(deps: GraphDeps) -> dict[str, Any]:
     else:
         index_status = "unchecked"
     components: dict[str, dict[str, Any]] = {
-        "providers": {"status": "ok" if len(usable) >= 2 else "degraded", "detail": providers},
+        "providers": {
+            "status": "degraded" if degraded_providers else "ok",
+            "degraded_providers": degraded_providers,
+            "detail": providers,
+        },
         "vector_index": {
             "status": index_status,
             "present": index_present,
