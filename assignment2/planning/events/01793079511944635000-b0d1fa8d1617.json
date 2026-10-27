@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0030-snapshot-20261027.md",
+      "sha256": "82ab86122394889ad0f6ce5adfef0080b326e247542381aa62fe2b1581dca10e"
+    }
+  ],
+  "git_commit": "63e56bce7d97cd8a2fd3aaec25a554bbafb57d72",
+  "id": "01793079511944635000-b0d1fa8d1617",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "ADR 0030: the Tavily client retries a tools/call that got HTTP 429 (HTTP status or a 429 inside a successful result) once, after Retry-After or a 1.5 s backoff, at most TAVILY_RATE_LIMIT_MAX_WAIT_SECONDS, and only if at least 2 s remain inside TAVILY_CALL_TIMEOUT_SECONDS and the tool call's deadline (set by the agent loop from the turn deadline); a call counts once toward the breaker; mcp_tool_call traces attempts and waited_seconds; new settings TAVILY_RATE_LIMIT_RETRIES=1 and TAVILY_RATE_LIMIT_MAX_WAIT_SECONDS=10 (validated below the call timeout) in config and .env.example; docs updated. 17 new tests in tests/app/test_tavily_rate_limit.py (6 fail with the retry off); 548 tests pass.",
+  "timestamp_utc": "2026-10-27T05:38:31.944650+00:00"
+}

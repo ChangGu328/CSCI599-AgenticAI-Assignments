@@ -78,6 +78,9 @@ class Settings(BaseSettings):
     tavily_discovery_timeout_seconds: float = Field(default=15.0, gt=0)
     tavily_call_timeout_seconds: float = Field(default=30.0, gt=0)
     tavily_retry_after_seconds: float = Field(default=60.0, gt=0)
+    # One bounded retry for HTTP 429 inside the call time limit (ADR 0030).
+    tavily_rate_limit_retries: int = Field(default=1, ge=0, le=1)
+    tavily_rate_limit_max_wait_seconds: float = Field(default=10.0, ge=0)
 
     # Durable conversation state.
     state_backend: Literal["memory", "firestore"] = "memory"
@@ -99,6 +102,10 @@ class Settings(BaseSettings):
             raise ValueError(
                 "LLM_ATTEMPT_TIMEOUT_SECONDS times the three providers must fit into "
                 "TURN_DEADLINE_SECONDS minus FINALIZE_RESERVE_SECONDS."
+            )
+        if self.tavily_rate_limit_max_wait_seconds >= self.tavily_call_timeout_seconds:
+            raise ValueError(
+                "TAVILY_RATE_LIMIT_MAX_WAIT_SECONDS must be below TAVILY_CALL_TIMEOUT_SECONDS."
             )
         return self
 

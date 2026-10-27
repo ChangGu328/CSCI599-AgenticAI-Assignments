@@ -215,6 +215,14 @@ class FakeTavilyServer:
         self.calls: list[tuple[str, dict[str, Any]]] = []
         self.request_urls: list[str] = []
         self.hang_seconds = 5.0
+        # Scripted rate limits (ADR 0030): the next N HTTP requests get 429 (with an
+        # optional Retry-After header), and the next N tool results carry an error
+        # object with `payload_status` (429 by default) and an optional retry_after.
+        self.http_429_left = 0
+        self.retry_after_header: str | None = None
+        self.payload_errors_left = 0
+        self.payload_status = 429
+        self.payload_retry_after: Any = None
         server = FastMCP(
             "fake-tavily",
             stateless_http=True,
@@ -246,6 +254,12 @@ class FakeTavilyServer:
 
     async def _answer(self, tool: str, args: dict[str, Any]) -> str:
         self.calls.append((tool, args))
+        if self.payload_errors_left > 0:
+            self.payload_errors_left -= 1
+            body: dict[str, Any] = {"error": "Rate limited", "status": self.payload_status}
+            if self.payload_retry_after is not None:
+                body["retry_after"] = self.payload_retry_after
+            return json.dumps(body)
         if self.mode == "tool_error":
             raise ValueError("scripted tool failure")
         if self.mode == "payload_401":
@@ -276,6 +290,14 @@ class FakeTavilyServer:
         if scope["type"] == "http":
             query = scope.get("query_string", b"").decode()
             self.request_urls.append(f"{scope.get('path')}?{query}")
+            if self.http_429_left > 0:
+                self.http_429_left -= 1
+                headers = []
+                if self.retry_after_header is not None:
+                    headers.append((b"retry-after", self.retry_after_header.encode()))
+                await send({"type": "http.response.start", "status": 429, "headers": headers})
+                await send({"type": "http.response.body", "body": b"rate limited"})
+                return
             if self.mode == "auth":
                 await send({"type": "http.response.start", "status": 401, "headers": []})
                 await send({"type": "http.response.body", "body": b"unauthorized"})

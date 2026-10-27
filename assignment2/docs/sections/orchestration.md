@@ -160,6 +160,15 @@ bypasses their append reducers.
   error, a tool error) makes it degraded; three in a row open a breaker for the
   retry delay. A success clears the state. Health shows `unchecked` before first
   use, `ok` when available, and `degraded` otherwise.
+- **HTTP 429 (ADR 0030).** A `tools/call` that gets HTTP 429, as an HTTP status or
+  inside a successful result, is retried once (`TAVILY_RATE_LIMIT_RETRIES`). The
+  client waits for Retry-After when the server sends it, or 1.5 seconds otherwise,
+  never longer than `TAVILY_RATE_LIMIT_MAX_WAIT_SECONDS`. It retries only when at
+  least 2 seconds remain inside `TAVILY_CALL_TIMEOUT_SECONDS` and the tool call's
+  deadline, which the agent loop derives from the turn deadline, so it never waits
+  past either. A call counts once toward the breaker, however many attempts it
+  makes. No other status is retried, including the plan-limit codes 432 and 433,
+  and discovery is not retried.
 - **Secrets.** The key reaches only the MCP client. Traces, state, health, and
   errors show the URL without its query string; failure details are fixed text
   plus an exception class and HTTP status; the `httpx`, `httpcore`, and `mcp`
@@ -221,7 +230,7 @@ citations (`citation`) are separate stream items, not trace events.
 | `tool_call` | a non-MCP tool ends, or a call is not run | agent, tool, round, arguments, status (`ok`, `empty`, `error`, or `not_run` with the reason), markers, details |
 | `rag_retrieval` | `search_corpus` ends | query, k, PEP filter, retrieval mode, lexical status, notice, timings; per chunk: marker, chunk ID, cosine similarity, vector rank, lexical rank, fused score |
 | `mcp_discovery` | a Tavily tool call triggered discovery (`tools/list`) | agent, server, endpoint, transport, status (the discovery outcome: `ok` or `failed`), tools, error kind, latency |
-| `mcp_tool_call` | a Tavily tool call ends | agent, server, endpoint, transport, tool, arguments, status, latency, result count, error kind |
+| `mcp_tool_call` | a Tavily tool call ends | agent, server, endpoint, transport, tool, arguments, status, latency, result count, error kind, attempts (requests sent), seconds waited before a 429 retry |
 | `agent_error` | a failure is captured | agent, tool, error kind, safe detail, hop |
 | `citation_check` | an agent answer or the final answer is checked | stage, status, valid markers, invalid markers (all removed from the answer, also before a repair), invalid markers of discarded attempts (final stage), whether a Sources line was added |
 | `notice` | a degradation is announced | text |
@@ -243,6 +252,8 @@ These bound waiting and loops. None of them caps the length of an answer.
 | `TAVILY_DISCOVERY_TIMEOUT_SECONDS` | 15 | Bound on Tavily tool discovery |
 | `TAVILY_CALL_TIMEOUT_SECONDS` | 30 | Bound on one Tavily tool call |
 | `TAVILY_RETRY_AFTER_SECONDS` | 60 | Earliest retry after a failed discovery, an auth failure, or an open breaker |
+| `TAVILY_RATE_LIMIT_RETRIES` | 1 | Retries of a Tavily call that got HTTP 429 (0 turns it off) |
+| `TAVILY_RATE_LIMIT_MAX_WAIT_SECONDS` | 10 | Longest wait before a 429 retry; the retry also fits in the call timeout and the turn deadline |
 | `LLM_ATTEMPT_TIMEOUT_SECONDS` | 45 | One non-streaming model attempt; three must fit into the deadline minus the reserve |
 <!-- bounds:end -->
 

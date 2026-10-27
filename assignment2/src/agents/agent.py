@@ -52,6 +52,7 @@ from src.llm.signals import (
     research_signals,
     summary_signals,
 )
+from src.mcp.tavily import TOOL_CALL_DEADLINE
 from src.telemetry.trace import Tracer
 
 AgentName = Literal["research", "summary", "data"]
@@ -315,8 +316,12 @@ class AgentLoop:
 
     async def _bounded(self, tool: AgentTool, args: Any) -> ToolOutput:
         """Run one tool. A timeout or an unexpected exception becomes a tool error."""
+        seconds = self._tool_seconds()
+        # Each call runs in its own task, so this deadline is local to this tool call;
+        # the Tavily client keeps a 429 retry inside it (ADR 0030).
+        TOOL_CALL_DEADLINE.set(time.monotonic() + seconds)
         try:
-            async with asyncio.timeout(self._tool_seconds()):
+            async with asyncio.timeout(seconds):
                 return await tool.run(args, self.deps, self.spec.name)
         except asyncio.CancelledError:
             raise

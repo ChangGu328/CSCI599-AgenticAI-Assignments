@@ -22,6 +22,12 @@ Availability (MCP-07, REL-01):
   errors) mark it degraded; `TRANSIENT_FAILURE_THRESHOLD` of them in a row open a
   breaker for the retry delay, during which calls return at once without
   reaching the server. A success clears the state.
+- HTTP 429 (ADR 0030): a `tools/call` that gets 429, as an HTTP status or inside a
+  successful result, is retried `TAVILY_RATE_LIMIT_RETRIES` times (default once)
+  after Retry-After or a short backoff, never longer than
+  `TAVILY_RATE_LIMIT_MAX_WAIT_SECONDS`, and only when the retry still fits in
+  `TAVILY_CALL_TIMEOUT_SECONDS` and the tool call's deadline. One call counts once
+  toward the breaker, however many attempts it makes. No other status is retried.
 
 Secrets (SEC-01, T-SEC-03): the endpoint URL carries the key. It is passed only
 to the MCP client. Status, traces, and errors use the URL without its query
@@ -36,7 +42,10 @@ import json
 import re
 import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
+from contextvars import ContextVar
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from typing import Any, Final, Literal
 from uuid import uuid4
 
@@ -55,6 +64,16 @@ MAX_RESULT_CONTENT_CHARS: Final = 4_000
 MAX_EXTRACT_CHARS: Final = 30_000
 
 TRANSIENT_FAILURE_THRESHOLD: Final = 3
+# HTTP 429 retry (ADR 0030): the wait without Retry-After, the least time left for a
+# retry, and the margin kept before the tool call's deadline.
+RATE_LIMIT_STATUS: Final = 429
+RATE_LIMIT_BACKOFF_SECONDS: Final = 1.5
+MIN_RETRY_SECONDS: Final = 2.0
+DEADLINE_MARGIN_SECONDS: Final = 0.5
+
+# The `time.monotonic()` time by which the current tool call must end. The agent loop
+# sets it for each tool call from the turn deadline; None outside an agent turn.
+TOOL_CALL_DEADLINE: ContextVar[float | None] = ContextVar("tavily_tool_call_deadline", default=None)
 
 TavilyState = Literal["not_configured", "not_checked", "available", "degraded", "unavailable"]
 CallStatus = Literal["ok", "error", "timeout", "unavailable"]
@@ -93,6 +112,20 @@ class McpCallOutcome:
     error_kind: str | None = None
     detail: str | None = None
     arguments: dict[str, Any] = field(default_factory=dict)
+    # Requests sent for this call (0 when it never reached the server), and the
+    # seconds waited before a 429 retry (ADR 0030).
+    attempts: int = 1
+    waited_seconds: float = 0.0
+
+
+@dataclass(frozen=True)
+class _Failure:
+    """Why one attempt failed: safe kind and detail, the HTTP status, and Retry-After."""
+
+    kind: str
+    detail: str
+    status: int | None = None
+    retry_after: float | None = None
 
 
 def _walk(error: BaseException) -> list[BaseException]:
@@ -122,6 +155,40 @@ def classify_status(code: int) -> tuple[str, str]:
     if code >= 500:
         return "server_error", f"Tavily server error (HTTP {code})."
     return "http_error", f"Tavily returned HTTP {code}."
+
+
+def retry_after_seconds(value: Any) -> float | None:
+    """Seconds from a Retry-After value (delta-seconds or an HTTP date), if it is one."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int | float):
+        return max(0.0, float(value))
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    try:
+        return max(0.0, float(text))
+    except ValueError:
+        pass
+    try:
+        when = parsedate_to_datetime(text)
+    except (TypeError, ValueError, IndexError):
+        return None
+    if when.tzinfo is None:
+        return None
+    return max(0.0, (when - datetime.now(UTC)).total_seconds())
+
+
+def _error_failure(error: BaseException) -> _Failure:
+    import httpx
+
+    for item in _walk(error):
+        if isinstance(item, httpx.HTTPStatusError):
+            code = item.response.status_code
+            kind, detail = classify_status(code)
+            wait = retry_after_seconds(item.response.headers.get("retry-after"))
+            return _Failure(kind, detail, code, wait)
+    return _Failure(*classify_mcp_error(error))
 
 
 def classify_mcp_error(error: BaseException) -> tuple[str, str]:
@@ -250,12 +317,26 @@ def _json_candidates(message: ToolMessage) -> list[Any]:
     return found
 
 
+def _payload_retry_after(value: Mapping[str, Any]) -> float | None:
+    for source in (value, value.get("detail")):
+        if isinstance(source, Mapping):
+            for key, item in source.items():
+                if str(key).lower().replace("-", "_") == "retry_after":
+                    return retry_after_seconds(item)
+    return None
+
+
 def payload_error(message: ToolMessage) -> tuple[str, str] | None:
     """A JSON error object inside a successful tool result, as (kind, safe detail).
 
     Tavily returns, for example, `{"error": "...", "status": 401, ...}` for a bad
     key. Only the status is used; the server's message text is never kept.
     """
+    failure = _payload_failure(message)
+    return (failure.kind, failure.detail) if failure else None
+
+
+def _payload_failure(message: ToolMessage) -> _Failure | None:
     for value in _json_candidates(message):
         if isinstance(value, Mapping) and "result" in value and isinstance(value["result"], str):
             try:
@@ -268,8 +349,9 @@ def payload_error(message: ToolMessage) -> tuple[str, str] | None:
         if isinstance(status, str) and status.isdigit():
             status = int(status)
         if isinstance(status, int) and status >= 400:
-            return classify_status(status)
-        return "tool_error", "The Tavily tool reported an error for this request."
+            kind, detail = classify_status(status)
+            return _Failure(kind, detail, status, _payload_retry_after(value))
+        return _Failure("tool_error", "The Tavily tool reported an error for this request.")
     return None
 
 
@@ -318,12 +400,14 @@ class TavilyMCP:
         tools_loader: ToolsLoader | None = None,
         http_client_factory: HttpxFactory | None = None,
         clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
         quiet_http_loggers()
         self.settings = settings
         self._loader = tools_loader
         self._http_client_factory = http_client_factory
         self._clock = clock
+        self._sleep = sleep
         self._tools: dict[str, BaseTool] | None = None
         self._state: TavilyState = (
             "not_configured" if settings.tavily_api_key is None else "not_checked"
@@ -460,17 +544,61 @@ class TavilyMCP:
         self._state, self._kind, self._detail = "available", None, ""
 
     def _failed(
-        self, tool: str, kind: str, detail: str, latency_ms: float, args: dict[str, Any]
+        self,
+        tool: str,
+        failure: _Failure,
+        latency_ms: float,
+        args: dict[str, Any],
+        attempts: int,
+        waited: float,
     ) -> McpCallOutcome:
-        self._record_failure(kind, detail)
+        self._record_failure(failure.kind, failure.detail)
         return McpCallOutcome(
             tool=tool,
-            status="timeout" if kind == "timeout" else "error",
+            status="timeout" if failure.kind == "timeout" else "error",
             latency_ms=latency_ms,
-            error_kind=kind,
-            detail=detail,
+            error_kind=failure.kind,
+            detail=failure.detail,
             arguments=args,
+            attempts=attempts,
+            waited_seconds=round(waited, 3),
         )
+
+    async def _attempt(
+        self, tool: BaseTool, tool_name: str, args: dict[str, Any], timeout: float
+    ) -> tuple[_Failure | None, ToolMessage | None]:
+        """Send one `tools/call`; return why it failed, or the tool message."""
+        call = {"type": "tool_call", "name": tool_name, "args": args, "id": uuid4().hex}
+        self.call_count += 1
+        try:
+            async with asyncio.timeout(timeout):
+                message = await tool.ainvoke(call)
+        except asyncio.CancelledError:
+            raise
+        except BaseException as error:  # noqa: BLE001 - every failure degrades
+            if isinstance(error, KeyboardInterrupt | SystemExit):
+                raise
+            return _error_failure(error), None
+        if not isinstance(message, ToolMessage):
+            message = ToolMessage(content=str(message), tool_call_id=call["id"])
+        if message.status == "error":
+            detail = "The Tavily tool reported an error for this request."
+            return _Failure("tool_error", detail), None
+        embedded = _payload_failure(message)
+        if embedded is not None:
+            return embedded, None
+        return None, message
+
+    def _retry_wait(self, failure: _Failure, retries_left: int, budget_end: float) -> float | None:
+        """Seconds to wait before retrying a 429, or None when there is no retry."""
+        if failure.status != RATE_LIMIT_STATUS or retries_left <= 0:
+            return None
+        wait = RATE_LIMIT_BACKOFF_SECONDS if failure.retry_after is None else failure.retry_after
+        if wait > self.settings.tavily_rate_limit_max_wait_seconds:
+            return None
+        if self._clock() + wait + MIN_RETRY_SECONDS > budget_end:
+            return None  # never wait past the call limit or the tool call's deadline
+        return wait
 
     async def call(self, tool_name: str, arguments: Mapping[str, Any]) -> McpCallOutcome:
         """Call one Tavily tool. Never raises for a Tavily failure; the status says why."""
@@ -489,6 +617,7 @@ class TavilyMCP:
                 error_kind=error.kind,
                 detail=error.detail,
                 arguments=dict(arguments),
+                attempts=0,
             )
         tool = tools.get(tool_name)
         if tool is None:
@@ -499,28 +628,32 @@ class TavilyMCP:
                 error_kind="missing_tool",
                 detail=f"The Tavily server does not offer {tool_name}.",
                 arguments=dict(arguments),
+                attempts=0,
             )
         args = _allowed_arguments(tool, arguments)
-        call = {"type": "tool_call", "name": tool_name, "args": args, "id": uuid4().hex}
-        self.call_count += 1
-        try:
-            async with asyncio.timeout(self.settings.tavily_call_timeout_seconds):
-                message = await tool.ainvoke(call)
-        except asyncio.CancelledError:
-            raise
-        except BaseException as error:  # noqa: BLE001 - every failure degrades
-            if isinstance(error, KeyboardInterrupt | SystemExit):
-                raise
-            kind, detail = classify_mcp_error(error)
-            return self._failed(tool_name, kind, detail, elapsed(), args)
-        if not isinstance(message, ToolMessage):
-            message = ToolMessage(content=str(message), tool_call_id=call["id"])
-        if message.status == "error":
-            detail = "The Tavily tool reported an error for this request."
-            return self._failed(tool_name, "tool_error", detail, elapsed(), args)
-        embedded = payload_error(message)
-        if embedded is not None:
-            return self._failed(tool_name, embedded[0], embedded[1], elapsed(), args)
+        # The whole call, a 429 retry included, ends by the call limit and, inside an
+        # agent turn, a little before the tool call's deadline (ADR 0030).
+        budget_end = started + self.settings.tavily_call_timeout_seconds
+        deadline = TOOL_CALL_DEADLINE.get()
+        if deadline is not None:
+            left = deadline - time.monotonic() - DEADLINE_MARGIN_SECONDS
+            budget_end = min(budget_end, self._clock() + left)
+        retries_left = self.settings.tavily_rate_limit_retries
+        attempts, waited = 0, 0.0
+        timeout = self.settings.tavily_call_timeout_seconds
+        while True:
+            attempts += 1
+            failure, message = await self._attempt(tool, tool_name, args, timeout)
+            if failure is None:
+                break
+            wait = self._retry_wait(failure, retries_left, budget_end)
+            if wait is None:
+                return self._failed(tool_name, failure, elapsed(), args, attempts, waited)
+            await self._sleep(wait)
+            waited += wait
+            retries_left -= 1
+            timeout = max(0.0, budget_end - self._clock())
+        assert message is not None
         self._record_success()
         limit = MAX_EXTRACT_CHARS if tool_name == EXTRACT_TOOL else MAX_RESULT_CONTENT_CHARS
         return McpCallOutcome(
@@ -529,4 +662,6 @@ class TavilyMCP:
             results=parse_results(message, limit),
             latency_ms=elapsed(),
             arguments=args,
+            attempts=attempts,
+            waited_seconds=round(waited, 3),
         )

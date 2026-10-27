@@ -323,6 +323,8 @@ async def _tavily(tool: str, arguments: dict[str, Any], deps: ToolDeps, agent: s
         "result_count": len(outcome.results),
         "error_kind": outcome.error_kind,
         "detail": outcome.detail,
+        "attempts": outcome.attempts,
+        "waited_seconds": outcome.waited_seconds,
     }
     if outcome.status != "ok":
         detail = outcome.detail or "Live web search failed."
