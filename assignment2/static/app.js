@@ -1387,7 +1387,14 @@
     return words ? words[0].toUpperCase() + words.slice(1) : "Unnamed component";
   }
 
+  // A degraded component says why: a failed warm-up check, and for the vector index
+  // a missing query-embedding key or the last failed search (F15).
   function componentDetail(name, part) {
+    const warmup = typeof part.warmup_check === "string" && part.warmup_check.startsWith("failed");
+    return [baseDetail(name, part), warmup ? `warm-up check ${part.warmup_check}` : ""].filter(Boolean).join("; ");
+  }
+
+  function baseDetail(name, part) {
     if (name === "frontend") {
       if (part.missing && part.missing.length) return `missing: ${part.missing.join(", ")}`;
       return part.files ? `served: ${part.files.join(", ")}` : "";
@@ -1398,7 +1405,12 @@
         .join("; ");
     }
     if (name === "tavily_mcp") return part.detail || part.state || "";
-    if (name === "vector_index") return `index ${part.present ? "present" : "missing"}, opened: ${part.opened}${part.detail ? ` (${part.detail})` : ""}`;
+    if (name === "vector_index") {
+      const facts = [`index ${part.present ? "present" : "missing"}`, `opened: ${part.opened}`];
+      if (part.query_embeddings_configured === false) facts.push("no query-embedding key");
+      if (part.last_query_error) facts.push(`last search failed (${part.last_query_error})`);
+      return `${facts.join(", ")}${part.detail ? ` (${part.detail})` : ""}`;
+    }
     if (name === "conversation_memory") return part.detail || "";
     return part.detail || "";
   }

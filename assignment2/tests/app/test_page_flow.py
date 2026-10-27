@@ -819,6 +819,39 @@ def test_every_health_component_has_a_plain_language_name() -> None:
     assert shots["missing"]["healthBadge"] == "Degraded: Chat page files"
 
 
+def test_a_degraded_component_says_why() -> None:
+    """F15: a degraded vector index names a missing query-embedding key and the last
+    failed search; any component with a failed warm-up check shows it."""
+    body = {
+        "status": "degraded",
+        "components": {
+            "vector_index": {
+                "status": "degraded",
+                "present": True,
+                "opened": "ok",
+                "query_embeddings_configured": False,
+                "last_query_error": "ValueError",
+                "detail": "",
+                "warmup_check": "probe query ok",
+            },
+            "metadata_db": {"status": "degraded", "warmup_check": "failed (OperationalError)"},
+            "tavily_mcp": {"status": "ok", "state": "available", "warmup_check": "tools listed"},
+        },
+    }
+    steps = [
+        {"do": "health", "body": body},
+        {"do": "refresh"},
+        {"do": "advance", "ms": 10},
+        {"do": "snapshot", "name": "health"},
+    ]
+    rows = run(steps)["snapshots"]["health"]["health"]
+    assert [row["detail"] for row in rows] == [
+        " - index present, opened: ok, no query-embedding key, last search failed (ValueError)",
+        " - warm-up check failed (OperationalError)",
+        " - available",
+    ]
+
+
 # ------------------------------------------------------------------ R29
 
 FIRST, SECOND = "a4afbd13e70e", "c3ba03e2672d"
