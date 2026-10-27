@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T170152Z-m5-fix-audit-then-full-rerun.md",
+      "sha256": "2f264bd9f5b41a056b54565a6c61e00fc7786c1bcd0f6030b61bdfed1ac435d7"
+    }
+  ],
+  "git_commit": "08b9078f73ffb5c322a9fb389ea13716312cce0f",
+  "id": "01793120530846283000-0f6ca134c3ed",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decision relayed by the coordinator (16:58:35Z): no more spend now; fix the coordinator's audit findings on 92fb7f5 first, then run the pre-approved full 8-turn live browser run on the final head (cap USD 0.60, same stop rules), with the lid open and caffeinate running.",
+  "timestamp_utc": "2026-10-27T17:02:10.846304+00:00"
+}
