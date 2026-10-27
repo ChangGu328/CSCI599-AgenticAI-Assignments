@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "74b3a3edf4f341ad054df921a050a57eff5cba01",
+  "id": "01793143689999601000-9b116d40c29c",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "T-REL-03 offline (REL-03): tests/app/test_m6_bounds.py through the production API over labeled doubles: oversized input gets a clear 422; the turn deadline, the hop limit, the tool-round limit, and the calls-per-round limit each end in a completed answer with a trace event and a Notes line; a 50,000-character answer streams whole (no hidden output cap). Slow dependencies are covered by the fault matrix and the router fallback tests.",
+  "timestamp_utc": "2026-10-27T23:28:09.999620+00:00"
+}
