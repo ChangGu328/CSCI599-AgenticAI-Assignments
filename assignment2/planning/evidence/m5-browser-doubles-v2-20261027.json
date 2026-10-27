@@ -1,0 +1,79 @@
+{
+  "captured_at_utc": "2026-10-27T19:23:43.305727+00:00",
+  "check": "M5 browser recheck after the ADR 0039 delta-review fixes, in the Claude desktop app's built-in browser over LABELED TEST DOUBLES (T-UI-02, T-UI-03, T-UI-04, T-UI-07 page behavior; T-UI-01 served page); delta-review finding D29",
+  "mode": "browser (offline: no provider, Tavily, or embedding call)",
+  "git_commit": "0c05d79e16ceb094737b29cb85e0c4b78fd8554a",
+  "worktree_dirty": false,
+  "supersedes_claim": "The v2 offline report's statement that page rendering was rechecked in the browser after the ADR 0036 fixes has no evidence record (finding D29); this record is the documented recheck, at a later head.",
+  "harness": {
+    "server": "tests/app/serve_ui_doubles.py at 0c05d79: the production create_app, graph, SSE layer, and static page over scripted chat models and the in-process fake Tavily MCP server (test_graph_doubles). 0c05d79 adds two scripted triggers: 'simulate markdown' (a final answer with the delta review's Markdown cases) and 'simulate slow stop' (a long answer whose stream takes 2 s to unwind when cancelled). Port 8765 normal; port 8766 with --chat-delay 6 (headers held 6 s) for the wake-up notice.",
+    "browser": "Claude desktop app built-in browser pane, tab at http://127.0.0.1:8765/ and :8766/, desktop size and the 375x812 mobile preset",
+    "driving": "Queries were set in the page's textarea and submitted through the page's own form (requestSubmit); results were read from the DOM with JavaScript. A fetch wrapper recorded each chat request's session_id and HTTP status without changing it. One check replaced window.fetch for api/chat with a scripted HTTP 409 response, more than 6 s after any Stop, to see the page's HTTP-error display; it was restored right after.",
+    "limitation": "Test doubles only: providers, models, routing reasons, web results, and timings come from scripted models and the fake MCP server. This is UI evidence, never provider or MCP evidence. The no_agent_result error (D17) has no doubles trigger; automated tests cover it."
+  },
+  "results": {
+    "page_load": {
+      "passed": true,
+      "observed": "Title 'PEP Multi-Agent Assistant'; Trace and Citations panels; 5 example questions; session ID shown; health badge 'Degraded: Corpus vector index' (the double settings have no OpenAI embedding key)."
+    },
+    "T-UI-02_routing_per_turn": {
+      "passed": true,
+      "observed": [
+        "Corpus question: 'Agents invoked: Research Agent'; 5 routed LLM calls; 'Providers that answered: Google Gemini (Google), OpenAI (OpenAI)'; '5.5 s | 1 hop | 5 routed LLM calls | 2 citations | answer: answered'.",
+        "Data question: Data Agent; 'Data Agent SQL | Google Gemini gemini-3.8-flash | data_sql.fast (cost)'.",
+        "Summary question: Summary Agent; 'Summary Agent | Anthropic Claude claude-sonnet-5-5 | summary.long_context (capability)'; three companies answered.",
+        "Web question: Research Agent; 'MCP tool call ... Research Agent called tavily_search on Tavily MCP for \"latest Python release\": ok, 2 results'.",
+        "Multi-agent question: 'Agents invoked: Data Agent -> Summary Agent', 8 routed LLM calls, three companies.",
+        "Greeting: 'Agents invoked: none (answered directly)', finalize.direct on Gemini.",
+        "Captured provider failure: 'Research Agent (attempt 2) | Anthropic Claude claude-sonnet-5-5 | fallback.next_healthy (fallback)' and '(attempt 3) | Google Gemini gemini-3.8-flash'."
+      ]
+    },
+    "T-UI-03_trace_readable": {
+      "passed": true,
+      "observed": {
+        "rows": "27 rows for a corpus turn with strictly increasing #seq, each with a badge, '+elapsed s', and a sentence; 'Details (raw JSON)' opened to the event JSON (e.g. type state_load, seq 2, status ok).",
+        "memory_rows_first_turn": "'Memory load ... New conversation: no earlier messages (in-process memory, not durable).' and 'Memory save ... Conversation memory after the turn holds 2 messages (checkpoint ...53e9000a813f) (in-process memory, not durable).'",
+        "memory_rows_second_turn": "'Memory load ... Conversation memory loaded: 2 earlier messages (in-process memory, not durable).' and 'Memory save ... holds 4 messages ...'; routing line 'Conversation memory: loaded 2 earlier messages; saved 4 messages; in-process memory, not durable'.",
+        "badges": "Computed colors agent_route rgb(124, 58, 237), llm_route rgb(37, 99, 235), rag_retrieval rgb(21, 128, 61), state_load rgb(14, 116, 144), mcp_tool_call rgb(194, 65, 12).",
+        "filters": "'conversation memory' left only Memory load and Memory save rows; 'tools, retrieval, and web' left only RAG retrieval and Citation check rows; 'all events' restored every type."
+      }
+    },
+    "T-UI-04_citations_linked": {
+      "passed": true,
+      "observed": "Corpus citation S1: 'Corpus chunk', chunk ID pep-0001#s02-c01, document 'PEP 1: Indentation Guide', section 'Line Length', link https://peps.python.org/pep-0001/#line-length (target _blank, rel noopener noreferrer); 'Show chunk text' loaded the chunk text; clicking the answer's S1 marker flashed its citation. Web citations W1 and W2 linked to https://news.example.org/1 and https://blog.example.org/post (target _blank)."
+    },
+    "markdown_delta_fixes": {
+      "passed": true,
+      "observed": {
+        "bold_with_code": "strong held 'Use <code>*args</code> and <code>**kwargs</code> together.' (D9)",
+        "bold_italic": "***bold italic*** became <strong><em>bold italic</em></strong>",
+        "parentheses_in_urls": "link href https://en.wikipedia.org/wiki/Python_(programming_language) and bare URL https://en.wikipedia.org/wiki/Guido_van_Rossum_(computer_scientist), both whole, no stray ')' (D8)",
+        "fence_in_list_item": "one <ol start=\"0\"> with 3 items; the second item holds the <pre> block 'def f(*args, **kwargs):\\n    return args\\n'; the list continued after it (D7, D33)",
+        "no_nested_links": "link text 'see https://peps.python.org/pep-0008/' was one <a> with no <a> inside (D32)",
+        "visible_asterisks": "6, all inside code spans and the code block"
+      }
+    },
+    "T-UI-07_usability": {
+      "passed": true,
+      "observed": {
+        "empty_input": "'Please enter a question first.'; no request sent",
+        "oversized_input_code_points": "8,001 emoji (16,002 UTF-16 units): counter '8,001 / 8,000' with class 'counter over', 'Your message has 8,001 characters; the limit is 8,000. Please shorten it.', no request sent (D18)",
+        "at_limit_code_points": "8,000 emoji (16,000 UTF-16 units): counter '8,000 / 8,000', sent, HTTP 200, 'Answered in 5.5 s.' (D18)",
+        "submit_disabled_while_streaming": "Send disabled and labeled 'Streaming...', Stop shown; a second submit and an Enter key press sent no request",
+        "stop": "'Stopped after 2.0 s.'; Send enabled, Stop hidden",
+        "stop_then_ask_same_session": "Stop at 3.5 s into a 'simulate slow stop' answer, then a new question in the same session at once: 5 HTTP 409 responses about 0.4 s apart while the stopped stream unwound, then HTTP 200; activity 'The previous answer is still stopping; retrying...'; no error box; 'Answered in 7.5 s.' (D3)",
+        "reset": "pressed while streaming: transcript, trace, and citations cleared, session ID changed, notice 'New conversation started. Earlier messages are not used.'; the next request carried the new session ID and its Memory load row read 'New conversation: no earlier messages'",
+        "graph_error": "'simulate crash': 'Error: The turn failed unexpectedly (RuntimeError).' and 'Finished with an error after 0.6 s.'",
+        "captured_agent_failure": "Notes 'Research Agent could not finish its work: Every provider failed for the research_synthesis call ...' and 'Answered in 3.9 s, with notes about partial failures'",
+        "http_error": "scripted 409 more than 6 s after any Stop: 'Error: A reply is still streaming for this conversation.'; 'Finished with an error after 0.0 s.'",
+        "connection_dropped_mid_stream": "server killed (SIGKILL) about 3 s into a turn: 'Error: Network error: the server could not be reached or the connection dropped (network error). ...'; 'Finished with an error after 3.2 s.'; Send enabled",
+        "server_down": "'Error: Network error: ... (Failed to fetch). ...'; health badge 'Server unreachable'",
+        "wake_up_notice": "with headers held 6 s: notice hidden at 2.5 s, shown at 5 s ('Waiting for the server. If the service was idle, Cloud Run may be starting a new instance (a cold start); the first answer can take up to a minute.'), hidden after the stream started; 'Answered in 7.6 s. First words after 6.6 s.'",
+        "mobile_width": "375x812: one grid column, no horizontal scroll (scrollWidth 375); the code block scrolls inside itself (overflow-x auto)"
+      }
+    },
+    "server_logs": "Port 8765: request lines (200, 304, 404 for /favicon.ico, and the five 409s of the Stop check) and one WARNING 'chat turn ... ended with a graph error' for the scripted 'simulate crash' turn; no traceback; the log ends at the SIGKILL. Port 8766: request lines, then 'Shutting down' and a KeyboardInterrupt traceback through the harness's asyncio.run and the fake MCP server's context manager, caused by stopping the harness with SIGINT; no app error."
+  },
+  "screenshots": "Kept outside Git (Claude session tool-results folder); they show only test-double content.",
+  "passed": true
+}
