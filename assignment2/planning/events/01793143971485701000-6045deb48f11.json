@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "b8c1d0891bad98b7515bf3e784edfaae6329fa7d",
+  "id": "01793143971485701000-6045deb48f11",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Held-out evaluator (T-LIVE-03; ADR 0042): src/eval/heldout.py validates a suite against the coordinator's schema behind a SHA-256 gate (nothing runs on a mismatch), plans with no call, and online serves the production app on 127.0.0.1, runs every case once in its own session with a per-turn spend guard, records each turn (frames and timings, done, errors, answer, routing, tool, state and citation events, /health after the turn, cost, contract facts), then judges every criterion with one fixed structured call per case (Anthropic, fixed prompt; a missing or failed verdict counts as not passed), all redacted and ASCII. tests/app/test_m6_heldout_runner.py covers it offline with a synthetic fixture, labeled doubles, and a labeled fake judge (5 tests). The evaluator is part of the freeze.",
+  "timestamp_utc": "2026-10-27T23:32:51.485716+00:00"
+}
