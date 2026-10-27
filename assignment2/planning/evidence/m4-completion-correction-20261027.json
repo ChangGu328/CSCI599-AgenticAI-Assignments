@@ -1,0 +1,48 @@
+{
+  "captured_at_utc": "2026-10-27T07:45:13.518845+00:00",
+  "milestone": "M4",
+  "record": "Correction to the M4 completion addendum (ADR 0032)",
+  "corrects": [
+    {
+      "path": "planning/evidence/m4-completion-addendum-20261027.json",
+      "sha256": "ba4e77672dbcc5e08773560913999599360e98a43400f8f46be01d943d4257dd",
+      "items": [
+        "fixes.M1",
+        "corrections.h"
+      ]
+    },
+    {
+      "event": "planning/events/01793084289444884000-6edfd888a401.json",
+      "note": "its summary says the addendum 'shows from the ed6bc15 live report that the changed paths did not fire'; that holds for B1 only, as below"
+    },
+    {
+      "path": "planning/decisions/0031-m4-linear-marker-regex-and-delta-audit-fixes.md",
+      "note": "Alternatives, 'Rerun the live suite': amended in place with a pointer to this record (snapshot in the ADR 0032 change event)"
+    },
+    {
+      "path": "planning/evidence/m4-offline-checks-v7-20261027.json",
+      "sha256": "a4d9c3e780777f2d81ad97ae9e0480c66a7c41c40d0a23ffb5c4e8952cfb2f48",
+      "items": [
+        "exit_check_status.T-MCP-03",
+        "exit_check_status.T-MCP-04"
+      ],
+      "note": "stale status text; the v8 report states the current statuses"
+    }
+  ],
+  "what_the_ed6bc15_report_can_show": {
+    "B1": "The new marker patterns match exactly what the old ones matched (old-versus-new equivalence test over 30,000 generated inputs in tests/app/test_marker_patterns.py) and differ only in running time. B1's validity rests on that test, not on the stored answers.",
+    "L1": "Not observable. The stored final answers are the output of the old stream filter, which closed an open tail at the end ('Done [S39 and' became 'Done [S39]') and wrote every group as single markers (a stored '[S6][S7][S8]' or '[W11][W14][W6][W8]' is exactly what a multi-marker group produces). So 'no open tail' and 'one marker per group' cannot be inferred from them.",
+    "history_path": "The history path was not exercised because live_check.py runs each query in its own session ('m4-<query id>', and 'm4-live-degraded' for the degraded turn), so history_text had no earlier message. That fact comes from live_check.py, not from the report.",
+    "M1": {
+      "observable": false,
+      "reason": "The report does not record invalid_tool_calls.",
+      "cases": [
+        "A malformed call together with valid calls: the old code skipped it silently; the new code adds a not_run event and a tool_not_run agent error, which would fail no_agent_errors.",
+        "A message with answer text and only malformed calls: the old code took the text as the agent's answer and ignored the calls; the new code adds a not_run event and a tool_not_run agent error and runs another round.",
+        "A message with no text and only malformed calls: the M3 executor treats it as an empty response and falls back to the next provider, in both the old and the new code. The addendum's M1 sentence is true only for this case."
+      ]
+    },
+    "conclusion": "Because L1 and M1 were not observable, and because ADR 0032 changes the Tavily client and the citation handling again, the owner chose one full live rerun on the final head (ADR 0032 decision 1). That run, not ed6bc15, is M4's live evidence once it passes."
+  },
+  "v7_status_text": "The v7 report's T-MCP-03 entry ('the live part reruns in the replacement full run') and T-MCP-04 entry (which omits the ADR 0031 failure kinds) are stale. The current statuses are in the v8 report."
+}

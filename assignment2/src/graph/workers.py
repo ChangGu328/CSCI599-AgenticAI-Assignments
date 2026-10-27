@@ -167,14 +167,17 @@ def make_worker(spec: AgentSpec, deps: GraphDeps) -> WorkerNode:
             failed = failed_update(spec, state, tracer, started, failure)
             failed["agent_errors"] = [*run.errors, *failed["agent_errors"]]
             return failed
-        tracer.emit(
-            "node_end",
-            node=spec.name,
-            agent=spec.name,
-            status=result["status"],
-            tools_used=result["tools_used"],
-            agent_ms=result["agent_ms"],
-        )
+        try:
+            tracer.emit(
+                "node_end",
+                node=spec.name,
+                agent=spec.name,
+                status=result["status"],
+                tools_used=result["tools_used"],
+                agent_ms=result["agent_ms"],
+            )
+        except Exception:  # noqa: BLE001, S110 - the update below still records the work
+            pass  # a failed trace emit never discards the agent's result (ADR 0032)
         return update
 
     return worker

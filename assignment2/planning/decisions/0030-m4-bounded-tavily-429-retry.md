@@ -12,6 +12,12 @@
   - [ADR 0029](0029-m4-audit-fixes-t-mcp-04-split-and-replacement-live-run.md)
     decision 2. M4's live evidence is the run that follows this change, not the
     `4035e3f` run.
+- Partly superseded by:
+  - [ADR 0031](0031-m4-linear-marker-regex-and-delta-audit-fixes.md): a 429 is
+    also detected through an httpx response hook, the state is rechecked after the
+    wait, and the wait is capped at run time instead of by a settings validator;
+  - [ADR 0032](0032-m4-post-only-429-recovery-and-full-rerun.md): only a POST
+    answered with 429 counts.
 
 ## Context
 
@@ -58,7 +64,10 @@ report before any further spend.
   `waited_seconds`. The status detail stays fixed text with the HTTP status.
   There is no URL, header value, or key.
 - **Settings.** The two settings are additive and documented in
-  `.env.example`. Validation requires the maximum wait to be shorter than the
+  `.env.example`. (Superseded by ADR 0031: the validator below was removed,
+  because it rejected configurations that were valid before; the wait is capped
+  at run time at the call timeout minus 2 seconds.) Validation requires the
+  maximum wait to be shorter than the
   call timeout.
 
 ## Alternatives considered

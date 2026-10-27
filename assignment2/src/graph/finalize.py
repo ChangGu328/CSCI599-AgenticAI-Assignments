@@ -252,8 +252,15 @@ def make_finalize(deps: GraphDeps) -> FinalizeNode:
             # The repair adds valid markers only, so the invalid ones found above stay
             # listed (ADR 0029, D1).
             line = "\n\nSources: " + "".join(f"[{marker}]" for marker in cited_by_agents)
-            _stream_text(tracer, line, None)
-            checked = check_markers(checked.answer + line, registry)
+            before = checked.answer
+            checked = check_markers(before + line, registry)
+            # Stream exactly what the stored answer gained, also when the streamed answer
+            # was empty and the stored one starts with "Sources:" (ADR 0032).
+            if checked.answer.startswith(before):
+                _stream_text(tracer, checked.answer[len(before) :], None)
+            else:
+                tracer.stream("token_reset", provider=None, attempt=0, failure="citation_repair")
+                _stream_text(tracer, checked.answer, None)
             answer = checked.answer
             invalid += checked.invalid_markers
             repaired = True

@@ -30,8 +30,10 @@ Availability (MCP-07, REL-01):
   toward the breaker, however many attempts it makes. No other status is retried.
   The MCP client can lose the status of a failed request (a 429 on
   `notifications/initialized` surfaces as `ClosedResourceError`), so an httpx
-  response hook records each response's status and Retry-After value, and nothing
-  else, during an attempt (ADR 0031).
+  response hook records each response's request method, status, and Retry-After
+  value, and nothing else, during an attempt (ADR 0031). Only a POST answered with
+  429 fills in a lost status: the client's GET stream and closing DELETE are side
+  requests a server may answer with 405 or 429 without failing the call (ADR 0032).
 
 Secrets (SEC-01, T-SEC-03): the endpoint URL carries the key. It is passed only
 to the MCP client. Status, traces, and errors use the URL without its query
@@ -80,11 +82,10 @@ UNREADABLE_RESULT: Final = "The Tavily result could not be read."
 # The `time.monotonic()` time by which the current tool call must end. The agent loop
 # sets it for each tool call from the turn deadline; None outside an agent turn.
 TOOL_CALL_DEADLINE: ContextVar[float | None] = ContextVar("tavily_tool_call_deadline", default=None)
-# The (status, Retry-After seconds) of each HTTP response during the current attempt or
-# discovery; never a URL or any other header (ADR 0031).
-_RESPONSES: ContextVar[list[tuple[int, float | None]] | None] = ContextVar(
-    "tavily_responses", default=None
-)
+# The (request method, status, Retry-After seconds) of each HTTP response during the
+# current attempt or discovery; never a URL or any other header (ADR 0031, ADR 0032).
+Seen = list[tuple[str, int, float | None]]
+_RESPONSES: ContextVar[Seen | None] = ContextVar("tavily_responses", default=None)
 HTTP_STATUS_RANGE: Final = range(100, 600)
 
 TavilyState = Literal["not_configured", "not_checked", "available", "degraded", "unavailable"]
@@ -202,32 +203,38 @@ def retry_after_seconds(value: Any) -> float | None:
 
 
 async def _note_response(response: Any) -> None:
-    """httpx response hook: keep the status and Retry-After of the current attempt."""
+    """httpx response hook: keep the method, status, and Retry-After of the attempt."""
     seen = _RESPONSES.get()
     if seen is not None:
-        seen.append(
-            (response.status_code, retry_after_seconds(response.headers.get("retry-after")))
-        )
+        wait = retry_after_seconds(response.headers.get("retry-after"))
+        seen.append((str(response.request.method), response.status_code, wait))
 
 
-def _lost_status(failure: _Failure, seen: Sequence[tuple[int, float | None]]) -> _Failure:
-    """A failure whose HTTP status the MCP client lost becomes that status (ADR 0031)."""
+def _lost_status(failure: _Failure, seen: Sequence[tuple[str, int, float | None]]) -> _Failure:
+    """A failure whose status the MCP client lost becomes a 429, but only if a POST of
+    this attempt was answered with 429 (ADR 0032). Any other recorded status, such as a
+    405 on the client's GET stream or closing DELETE, never replaces the failure."""
     if failure.status is not None:
         return failure
-    for code, wait in reversed(seen):
-        if code == RATE_LIMIT_STATUS:
-            return _Failure(*classify_status(code), code, wait)
-    for code, wait in reversed(seen):
-        if code >= 400:
+    for method, code, wait in reversed(seen):
+        if method == "POST" and code == RATE_LIMIT_STATUS:
             return _Failure(*classify_status(code), code, wait)
     return failure
+
+
+def _posted(error: Any) -> bool:
+    """Whether an httpx status error answers a POST (the MCP request itself)."""
+    try:
+        return str(error.request.method) == "POST"
+    except (AttributeError, RuntimeError):
+        return True
 
 
 def _error_failure(error: BaseException) -> _Failure:
     import httpx
 
     for item in _walk(error):
-        if isinstance(item, httpx.HTTPStatusError):
+        if isinstance(item, httpx.HTTPStatusError) and _posted(item):
             code = item.response.status_code
             kind, detail = classify_status(code)
             wait = retry_after_seconds(item.response.headers.get("retry-after"))
@@ -242,7 +249,7 @@ def classify_mcp_error(error: BaseException) -> tuple[str, str]:
 
     chain = _walk(error)
     for item in chain:
-        if isinstance(item, httpx.HTTPStatusError):
+        if isinstance(item, httpx.HTTPStatusError) and _posted(item):
             return classify_status(item.response.status_code)
     for item in chain:
         if isinstance(item, TimeoutError | httpx.TimeoutException):
@@ -542,7 +549,7 @@ class TavilyMCP:
                 raise TavilyUnavailable(self._kind or "unknown", self._detail)
             self.discovery_count += 1
             started = self._clock()
-            seen: list[tuple[int, float | None]] = []
+            seen: Seen = []
             token = _RESPONSES.set(seen)
             try:
                 async with asyncio.timeout(self.settings.tavily_discovery_timeout_seconds):
@@ -635,7 +642,7 @@ class TavilyMCP:
         """Send one `tools/call`; return why it failed, or the tool message."""
         call = {"type": "tool_call", "name": tool_name, "args": args, "id": uuid4().hex}
         self.call_count += 1
-        seen: list[tuple[int, float | None]] = []
+        seen: Seen = []
         token = _RESPONSES.set(seen)
         try:
             async with asyncio.timeout(timeout):

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "6441032cf5d1ed610be2ff16f76d394dd989db15",
+  "id": "01793087216339720000-91b5adb4f961",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "ADR 0032 fixes: the Tavily response hook records the request method and only a POST answered with 429 fills in a lost status (non-POST status errors ignored), so side-request 405s and GET 429s no longer mislabel hangs, connection drops, or discovery timeouts; an open group at the end may end in one dangling separator or letter; marker patterns are ASCII-only; check_markers finds the open tail before removing closed groups; the citation repair streams exactly what the stored answer gained; the stream filter classifies held tails incrementally (90k-char held group 0.06 s, was 2.5 s); a node_end emit failure keeps the worker's result. New tests: test_tavily_side_requests.py (stateful MCP double), more cases in test_marker_patterns.py and test_m4_delta_fixes.py; 597 tests pass; docs updated.",
+  "timestamp_utc": "2026-10-27T07:46:56.339744+00:00"
+}

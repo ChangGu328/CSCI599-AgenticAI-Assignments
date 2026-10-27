@@ -13,6 +13,13 @@
   - [ADR 0030](0030-m4-bounded-tavily-429-retry.md), for how a 429 is detected,
     the wait cap (now applied at run time, with no settings validator), and the
     state check after the wait.
+- Partly superseded by
+  [ADR 0032](0032-m4-post-only-429-recovery-and-full-rerun.md):
+  - decision 1 (the owner now chose a full live rerun);
+  - decision 3 (a dangling separator or letter at the end, ASCII-only marker
+    characters, open tails found before closed groups are removed, an
+    incremental hold check);
+  - decision 4 (only a POST answered with 429 fills in a lost status).
 
 ## Context
 
@@ -113,6 +120,9 @@ addendum record explains why the live evidence at `ed6bc15` stays valid.
   change states the grammar's intent directly, and its equivalence is tested.
 - **Rerun the live suite.** The owner chose offline checks only; the addendum
   shows from the `ed6bc15` report that the changed paths did not fire.
+  (Corrected by ADR 0032 and `m4-completion-correction-20261027.json`: the
+  report shows that for B1, together with the equivalence test, but not for L1
+  or M1. The owner then chose a full rerun.)
 
 ## Consequences
 

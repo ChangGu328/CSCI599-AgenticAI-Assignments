@@ -62,6 +62,14 @@ ADVERSARIAL = {
     "spaces_after_items": "See [S1" + " ,  2 " * 50 + "x",
     "long_whitespace_run": "a" + " " * 20000 + "b [S1]",
     "long_tab_run": "a" + "\t \t" * 5000 + "b",
+    # The open-group grammar with a dangling separator or letter (ADR 0032).
+    "open_end_dangling_letter": "See [S1" + ", 1" * 2000 + ", S",
+    "open_end_dangling_word": "See [S1" + ", 1" * 2000 + " to",
+    "open_end_wide_then_text": "See [S1" + ", 1" * 2000 + " to" + " " * 5000 + "x",
+    "open_end_prefix_spaces": "See [S1" + " " * 20000,
+    # Long held tails fed 3 characters at a time are classified incrementally.
+    "held_group_90k": "[S1" + ", 1" * 30000,
+    "held_prefix_30k": "[" + " " * 30000,
 }
 
 
@@ -198,8 +206,8 @@ def streamed(text: str, size: int = 3) -> tuple[str, MarkerStreamFilter]:
     [
         "Use four spaces [S1 and S2 too",
         "Released [W1 on 2023-10-02",
-        "Open [S1,",
         "Mixed [S1 S2 x",
+        "Wide [S1 an",
     ],
 )
 def test_an_open_tail_that_is_not_a_marker_group_stays_text(text: str) -> None:
@@ -216,6 +224,15 @@ def test_an_open_tail_that_is_not_a_marker_group_stays_text(text: str) -> None:
         ("Answer [W7", "Answer", ["W7"]),
         ("Answer  \t[W7", "Answer", ["W7"]),
         ("Answer [W1", "Answer [W1]", []),
+        # A dangling separator or letter cut off by the end (ADR 0032).
+        ("Open [S1,", "Open [S1]", []),
+        ("Answer [S9, S", "Answer", ["S9"]),
+        ("Answer [S9 to", "Answer", ["S9"]),
+        ("Answer [S1, S9,", "Answer [S1]", ["S9"]),
+        ("Answer [S9-", "Answer", ["S9"]),
+        ("Answer [S9 W", "Answer", ["S9"]),
+        # An open group exposed by removing a trailing group stays text (ADR 0032).
+        ("Answer [S1 [S9]", "Answer [S1", ["S9"]),
         ("Answer [S9]  ", "Answer", ["S9"]),
         ("  Leading text [S1]\n", "Leading text [S1]", []),
     ],
@@ -223,10 +240,24 @@ def test_an_open_tail_that_is_not_a_marker_group_stays_text(text: str) -> None:
 def test_the_streamed_text_equals_the_stored_answer(
     text: str, answer: str, invalid: list[str]
 ) -> None:
+    checked = check_markers(text, registry())
+    assert checked.answer == answer and checked.invalid_markers == invalid
     for size in (1, 3, 8):
         out, stream = streamed(text, size)
         assert out == stream.result().answer == answer, (size, out)
         assert stream.invalid_markers == invalid
+
+
+@pytest.mark.parametrize(
+    "text", ["Long s [\u017f9] here", "Kelvin [\u212a1] here", "Digit [S\u0661] x"]
+)
+def test_only_ascii_letters_digits_and_spaces_make_a_marker(text: str) -> None:
+    for size in (1, 3, len(text)):
+        out, stream = streamed(text, size)
+        assert out == text and stream.invalid_markers == [] and stream.seen == []
+    checked = check_markers(text, registry())
+    assert checked.answer == text and checked.invalid_markers == []
+    assert check_markers("Lower [s1] and [w1].", registry()).markers == ["S1", "W1"]
 
 
 def test_a_group_prefix_with_much_whitespace_is_still_held() -> None:
@@ -239,7 +270,23 @@ def test_a_group_prefix_with_much_whitespace_is_still_held() -> None:
 
 
 @pytest.mark.asyncio
-async def test_a_graph_turn_streams_exactly_the_stored_answer(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("final_text", "answer", "invalid", "repaired"),
+    [
+        (
+            "Use four spaces [S1]. Tabs are discouraged [W7",
+            "Use four spaces [S1]. Tabs are discouraged",
+            ["W7"],
+            False,
+        ),
+        # The streamed answer is empty, so the repair's Sources line starts the answer.
+        ("[S9]", "Sources: [S1]", ["S9"], True),
+        ("   ", "Sources: [S1]", [], True),
+    ],
+)
+async def test_a_graph_turn_streams_exactly_the_stored_answer(
+    tmp_path: Path, final_text: str, answer: str, invalid: list[str], repaired: bool
+) -> None:
     scenario = Scenario(
         scripts={
             "supervisor": [route("research", "indentation"), route("finish")],
@@ -247,12 +294,13 @@ async def test_a_graph_turn_streams_exactly_the_stored_answer(tmp_path: Path) ->
                 AIMessage(content="", tool_calls=[tool_call("search_corpus", query="indentation")]),
                 "Use four spaces [S1].",
             ],
-            "finalize": ["Use four spaces [S1]. Tabs are discouraged [W7"],
+            "finalize": [final_text],
         }
     )
     world = make_world(tmp_path, scenario)
     result = await world.turn("How do I indent?")
     final = next(e for e in result.of_type("citation_check") if e["stage"] == "final")
-    assert final["invalid_markers"] == ["W7"] and final["markers"] == ["S1"]
-    assert result.answer == "Use four spaces [S1]. Tabs are discouraged"
+    assert final["invalid_markers"] == invalid and final["markers"] == ["S1"]
+    assert final["repaired"] is repaired
+    assert result.answer.split("\n\nNotes:")[0] == answer
     assert result.tokens == result.answer

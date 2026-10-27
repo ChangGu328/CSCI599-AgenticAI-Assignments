@@ -358,3 +358,36 @@ async def test_a_failure_while_assembling_the_result_keeps_recorded_errors(
     ends = [e for e in result.of_type("node_end") if e["node"] == "research"]
     assert [e["status"] for e in ends] == ["failed"]
     assert result.of_type("turn_end")[0]["status"] == "completed"
+
+
+@pytest.mark.asyncio
+async def test_a_failed_node_end_emit_keeps_the_agent_result(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from src.telemetry.trace import Tracer
+
+    original = Tracer.emit
+
+    def emit(self: Tracer, event_type: str, **payload: Any) -> Any:
+        if event_type == "node_end" and payload.get("node") == "research":
+            raise RuntimeError("scripted trace failure")
+        return original(self, event_type, **payload)
+
+    monkeypatch.setattr(Tracer, "emit", emit)
+    scenario = Scenario(
+        scripts={
+            "supervisor": [route("research", "indentation"), route("finish")],
+            "research": [
+                AIMessage(content="", tool_calls=[tool_call("run_sql", "x", sql="SELECT 1")]),
+                "Use four spaces.",
+            ],
+            "finalize": ["Use four spaces."],
+        }
+    )
+    world = make_world(tmp_path, scenario)
+    result = await world.turn("How do I indent?")
+    record = result.state["agent_results"][0]
+    assert record["status"] == "partial" and record["answer"] == "Use four spaces."
+    kinds = [e["error_kind"] for e in result.state["agent_errors"] if e["agent"] == "research"]
+    assert kinds == ["tool_not_run"]
+    assert result.of_type("turn_end")[0]["status"] == "completed"

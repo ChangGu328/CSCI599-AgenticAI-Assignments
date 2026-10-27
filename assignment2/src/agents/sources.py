@@ -25,6 +25,9 @@ text equals the stored answer.
 
 Every pattern here runs in linear time: a group item cannot start with whitespace,
 so a run of whitespace between items has one parse (ADR 0031, review finding B1).
+Markers are ASCII: the letters S and W in either case, ASCII digits, and ASCII
+whitespace, the same in every pattern (ADR 0032). The stream filter classifies a
+held tail incrementally, so its cost is linear in the length of the answer.
 """
 
 from __future__ import annotations
@@ -45,25 +48,34 @@ CitationStatus = Literal["cited", "uncited", "not_in_sources"]
 # Marker groups, case-insensitive (review finding C1): [S1], [s1], [S1, W2], [S1; S3],
 # [S1 S3], [S1 and S3], and ranges [S1-S4], [S1-4], [S1\u2013S4], [S1 to S4]. An item
 # never starts with whitespace, so the patterns cannot backtrack exponentially (B1).
+# re.ASCII keeps \s, \d, and case folding ASCII in every pattern, so no character is a
+# marker character in one pattern and not in another (ADR 0032).
+_FLAGS: Final = re.IGNORECASE | re.ASCII
 _SEPARATOR: Final = r"(?:\s*(?:[,;&]|and|to|-|\u2013|\u2014)\s*|\s+)"
 _ITEM: Final = r"(?:[SW]\s*)?\d+"
-# A group without its closing bracket; `_OPEN_GROUP` matches a group left open at the end.
-_GROUP_BODY: Final = rf"\[\s*[SW]\s*\d+(?:{_SEPARATOR}{_ITEM})*\s*"
-_GROUP: Final = re.compile(_GROUP_BODY + r"\]", re.IGNORECASE)
-_OPEN_GROUP: Final = re.compile(_GROUP_BODY, re.IGNORECASE)
+_GROUP_ITEMS: Final = rf"\[\s*[SW]\s*\d+(?:{_SEPARATOR}{_ITEM})*"
+_GROUP: Final = re.compile(_GROUP_ITEMS + r"\s*\]", _FLAGS)
+# A group left open at the end: complete items, then at most one dangling separator
+# and/or letter cut off by the end of the answer ("[S9, S", "[S9 to", "[S1, S9,").
+_DANGLING: Final = r"(?:\s*(?:[,;&]|and|to|-|\u2013|\u2014)(?:\s*[SW])?|\s+[SW])"
+_OPEN_GROUP: Final = re.compile(_GROUP_ITEMS + rf"(?:{_DANGLING})?\s*", _FLAGS)
 # Leading spaces or tabs go with a removed group; a match starts only where a run starts.
-_SPACED_GROUP: Final = re.compile(r"(?<![ \t])[ \t]*+" + _GROUP.pattern, re.IGNORECASE)
+_SPACED_GROUP: Final = re.compile(r"(?<![ \t])[ \t]*+" + _GROUP.pattern, _FLAGS)
 _TOKEN: Final = re.compile(
     r"(?:(?P<sep>[,;&]|and|to|-|\u2013|\u2014)\s*)?(?:(?P<letter>[SW])\s*)?(?P<number>\d+)",
-    re.IGNORECASE,
+    _FLAGS,
 )
 _RANGE_SEPARATORS: Final = frozenset({"-", "\u2013", "\u2014", "to"})
-# A possible marker still being streamed: "[" followed only by marker characters.
-_PARTIAL: Final = re.compile(r"\[[\sSsWw\d,;&\-\u2013\u2014AaNnDdTtOo]*$")
+# Characters that can follow "[" in a marker still being streamed.
+_SPACE: Final = frozenset(" \t\n\r\f\v")
+_DIGITS: Final = frozenset("0123456789")
+_LETTERS: Final = frozenset("SsWw")
+_HOLD_CHARS: Final = _SPACE | _DIGITS | _LETTERS | frozenset(",;&-\u2013\u2014AaNnDdTtOo")
+_PARTIAL: Final = re.compile(r"\[[ \t\n\r\f\v0-9SsWw,;&\-\u2013\u2014AaNnDdTtOo]*", re.ASCII)
 # A marker group that has begun, or a prefix of one ("[", "[ ", "[S", "[S "); both are
 # held until the group closes or the stream ends, however much whitespace they hold.
-_OPENED: Final = re.compile(r"\[\s*[SW]\s*\d", re.IGNORECASE)
-_GROUP_PREFIX: Final = re.compile(r"\[\s*(?:[SW]\s*)?", re.IGNORECASE)
+_OPENED: Final = re.compile(r"\[\s*[SW]\s*\d", _FLAGS)
+_GROUP_PREFIX: Final = re.compile(r"\[\s*(?:[SW]\s*)?", _FLAGS)
 # Hold limit for other text after "[" that could still be part of a marker.
 _MAX_PARTIAL: Final = 48
 # Longest range expanded marker by marker; a longer one is invalid as a whole.
@@ -354,12 +366,23 @@ def _status(answer: str, markers: Sequence[str]) -> CitationStatus:
 
 
 def check_markers(answer: str, registry: SourceRegistry) -> CitationResult:
-    """Keep only markers that name a source of this turn; report the rest."""
+    """Keep only markers that name a source of this turn; report the rest.
+
+    A group left open at the end is found in the answer as written, before any closed
+    group is removed, as the stream filter does (ADR 0032)."""
     valid = set(registry.by_marker())
     seen: list[str] = []
     invalid: list[str] = []
-    cleaned = _rewrite(answer, valid, seen, invalid, _SPACED_GROUP).rstrip()
-    cleaned = _rewrite_end(cleaned, valid, seen, invalid).strip()
+    text = answer.rstrip()
+    start = _open_tail(text)
+    head, tail = (text, "") if start is None else (text[:start], text[start:])
+    cleaned = _rewrite(head, valid, seen, invalid, _SPACED_GROUP)
+    if tail:
+        lead = len(cleaned) - len(cleaned.rstrip(" \t"))
+        cleaned = cleaned[: len(cleaned) - lead] + _rewrite_group(
+            cleaned[len(cleaned) - lead :] + tail, valid, seen, invalid
+        )
+    cleaned = cleaned.strip()
     return CitationResult(cleaned, seen, invalid, _status(cleaned, seen))
 
 
@@ -375,17 +398,55 @@ class MarkerStreamFilter:
         # Released whitespace not streamed yet: it waits for the next kept text, so a
         # marker removed at the very end leaves no trailing space (ADR 0031, L2).
         self._pending = ""
+        # How the held tail (then the whole buffer) was classified, so a long held
+        # group is never rescanned: "opened", "prefix", "short", or None (ADR 0032).
+        self._held: str | None = None
+        self._prefix_letter = False
 
-    def _hold_from(self) -> int:
-        start = self._buffer.rfind("[")
-        if start == -1:
-            return len(self._buffer)
-        tail = self._buffer[start:]
-        if _PARTIAL.fullmatch(tail) and (
-            len(tail) <= _MAX_PARTIAL or _OPENED.match(tail) or _GROUP_PREFIX.fullmatch(tail)
-        ):
-            return start
-        return len(self._buffer)
+    @staticmethod
+    def _classify(tail: str) -> str | None:
+        """Whether a tail that starts with "[" may still be a marker, and how."""
+        if _PARTIAL.fullmatch(tail) is None:
+            return None
+        if _OPENED.match(tail):
+            return "opened"
+        if _GROUP_PREFIX.fullmatch(tail):
+            return "prefix"
+        return "short" if len(tail) <= _MAX_PARTIAL else None
+
+    def _extend(self, delta: str) -> str | None:
+        """Classify the held "opened" or "prefix" tail plus `delta` (with no "[")."""
+        if any(ch not in _HOLD_CHARS for ch in delta):
+            return None
+        if self._held == "opened":
+            return "opened"
+        for ch in delta:
+            if ch in _SPACE:
+                continue
+            if ch in _LETTERS and not self._prefix_letter:
+                self._prefix_letter = True
+                continue
+            if ch in _DIGITS and self._prefix_letter:
+                return "opened"
+            return None
+        return "prefix"
+
+    def _hold_from(self, delta: str) -> int:
+        buffer = self._buffer
+        if self._held in ("opened", "prefix") and "[" not in delta:
+            # The buffer is the held tail plus delta: only delta is scanned.
+            kind = self._extend(delta)
+            if kind is None and len(buffer) <= _MAX_PARTIAL:
+                kind = self._classify(buffer)
+            start = 0
+        else:
+            # The tail starts in delta or within the last _MAX_PARTIAL characters.
+            start = buffer.rfind("[")
+            kind = None if start == -1 else self._classify(buffer[start:])
+            if kind == "prefix":
+                self._prefix_letter = any(ch in _LETTERS for ch in buffer[start:])
+        self._held = kind
+        return len(buffer) if kind is None else start
 
     def _release(self, ready: str, *, final: bool = False) -> str:
         out = _rewrite(ready, self.valid, self.seen, self.invalid_markers, _GROUP)
@@ -401,13 +462,14 @@ class MarkerStreamFilter:
 
     def feed(self, delta: str) -> str:
         self._buffer += delta
-        cut = self._hold_from()
+        cut = self._hold_from(delta)
         ready, self._buffer = self._buffer[:cut], self._buffer[cut:]
         return self._release(ready)
 
     def flush(self) -> str:
         """Release the held text at the end of the stream; an open group is checked."""
         ready, self._buffer = self._buffer, ""
+        self._held = None
         return self._release(ready, final=True)
 
     def result(self) -> CitationResult:

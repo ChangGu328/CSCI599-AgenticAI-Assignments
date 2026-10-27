@@ -113,15 +113,22 @@ bypasses their append reducers.
   Groups (`[S1, W2]`, ranges, case variants) are normalized to `[S1][W2]`. While
   the final answer streams, a group that has begun (`[`, a source letter, a
   number), or a prefix of one with any amount of whitespace, is held until it
-  closes or the answer ends, however long it is. A group still open at the end is
-  checked like a closed one only if it follows the group grammar exactly without
-  its closing bracket (`[W2`, `[S1, S9`); any other unclosed `[` stays text. The
-  filter also holds trailing whitespace, so the streamed text equals the stored
-  answer. The invalid markers stay listed after a citation repair and after a
-  provider fallback discards a streamed attempt (ADR 0029, ADR 0031). Every
-  marker pattern runs in linear time: a group item never starts with whitespace,
-  and a committed test shows the patterns match exactly what the earlier ones did
-  (ADR 0031).
+  closes or the answer ends, however long it is.
+  - A group still open at the end is checked like a closed one if it follows the
+    group grammar without its closing bracket. It may end in one dangling
+    separator or letter cut off by the end (`[W2`, `[S1, S9`, `[S9, S`,
+    `[S9 to`). Any other unclosed `[` stays text, and the open tail is found
+    before closed groups are removed (ADR 0032).
+  - Marker characters are ASCII in every pattern: S and W in either case, ASCII
+    digits, and ASCII whitespace.
+  - The filter holds trailing whitespace, so the streamed text equals the stored
+    answer, also when a citation repair starts an empty answer.
+  - The invalid markers stay listed after a citation repair and after a provider
+    fallback discards a streamed attempt (ADR 0029, ADR 0031).
+  - Every marker pattern runs in linear time, and the filter classifies a held
+    tail incrementally. A group item never starts with whitespace, and a
+    committed test shows the patterns match exactly what the earlier ones did
+    (ADR 0031, ADR 0032).
 - **License disclosure (ADR 0012, ADR 0027).** When `search_corpus` is filtered
   to, or `get_document` is asked for, one of the 34 PEPs whose text is excluded by
   the license gate, the tool reports that the PEP exists but that its text is not
@@ -179,10 +186,13 @@ bypasses their append reducers.
   makes. No other status is retried, including the plan-limit codes 432 and 433,
   and discovery is not retried. Because the MCP client can lose a failed request's
   status (a 429 on `notifications/initialized` surfaces as `ClosedResourceError`),
-  an httpx response hook records each response's status and Retry-After value,
-  and nothing else, for the current attempt. If Tavily becomes unavailable while
-  a retry waits, the retry is not sent. A result that cannot be read is a tool
-  error, never an exception (ADR 0031).
+  an httpx response hook records each response's request method, status, and
+  Retry-After value, and nothing else, for the current attempt. Only a POST
+  answered with 429 fills in a lost status. The client's GET event stream and its
+  closing DELETE are side requests that a server may answer with 405 or 429
+  without failing the call, so they never change how a call failed (ADR 0032). If
+  Tavily becomes unavailable while a retry waits, the retry is not sent. A result
+  that cannot be read is a tool error, never an exception (ADR 0031).
 - **Secrets.** The key reaches only the MCP client. Traces, state, health, and
   errors show the URL without its query string; failure details are fixed text
   plus an exception class and HTTP status; the `httpx`, `httpcore`, and `mcp`

@@ -205,7 +205,7 @@ def scenario_executor(scenario: Scenario, settings: Settings) -> LLMExecutor:
 class FakeTavilyServer:
     """LABELED TEST DOUBLE: an in-process MCP server with fake Tavily tools."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, stateful: bool = False) -> None:
         from mcp.server.fastmcp import FastMCP
         from mcp.server.transport_security import TransportSecuritySettings
 
@@ -222,12 +222,20 @@ class FakeTavilyServer:
         self.retry_after_header: str | None = None
         # 429 for the next N POSTs of one JSON-RPC method, e.g. "notifications/initialized".
         self.http_429_methods: dict[str, int] = {}
+        # Stateful mode (session IDs) makes the client open a GET stream and send a
+        # DELETE at close; these statuses answer them (ADR 0032), e.g. 405 or 429.
+        self.get_status: int | None = None
+        self.delete_status: int | None = None
+        # POSTs of these JSON-RPC methods wait `hang_seconds` before they are served.
+        self.hang_methods: set[str] = set()
+        # POSTs of these JSON-RPC methods fail with httpx.ReadError in the client.
+        self.read_error_methods: set[str] = set()
         self.payload_errors_left = 0
         self.payload_status = 429
         self.payload_retry_after: Any = None
         server = FastMCP(
             "fake-tavily",
-            stateless_http=True,
+            stateless_http=not stateful,
             json_response=True,
             streamable_http_path="/mcp/",
             transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
@@ -292,12 +300,20 @@ class FakeTavilyServer:
         if scope["type"] == "http":
             query = scope.get("query_string", b"").decode()
             self.request_urls.append(f"{scope.get('path')}?{query}")
-            if self.http_429_methods and scope.get("method") == "POST":
+            if scope.get("method") == "GET" and self.get_status is not None:
+                await self._send_status(send, self.get_status)
+                return
+            if scope.get("method") == "DELETE" and self.delete_status is not None:
+                await self._send_status(send, self.delete_status)
+                return
+            if (self.http_429_methods or self.hang_methods) and scope.get("method") == "POST":
                 receive, method = await self._peek_method(receive)
                 if self.http_429_methods.get(method or "", 0) > 0:
                     self.http_429_methods[method or ""] -= 1
                     await self._send_429(send)
                     return
+                if method in self.hang_methods:
+                    await asyncio.sleep(self.hang_seconds)
             if self.http_429_left > 0:
                 self.http_429_left -= 1
                 await self._send_429(send)
@@ -314,11 +330,14 @@ class FakeTavilyServer:
         await self.app(scope, receive, send)
 
     async def _send_429(self, send: Any) -> None:
+        await self._send_status(send, 429)
+
+    async def _send_status(self, send: Any, status: int) -> None:
         headers = []
-        if self.retry_after_header is not None:
+        if status == 429 and self.retry_after_header is not None:
             headers.append((b"retry-after", self.retry_after_header.encode()))
-        await send({"type": "http.response.start", "status": 429, "headers": headers})
-        await send({"type": "http.response.body", "body": b"rate limited"})
+        await send({"type": "http.response.start", "status": status, "headers": headers})
+        await send({"type": "http.response.body", "body": b"scripted status"})
 
     async def _peek_method(self, receive: Any) -> tuple[Any, str | None]:
         """Read the request body for its JSON-RPC method, then replay it to the app."""
@@ -347,7 +366,7 @@ class FakeTavilyServer:
         self, headers: Any = None, timeout: Any = None, auth: Any = None
     ) -> httpx.AsyncClient:
         return httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=self.asgi),
+            transport=_DropTransport(self, httpx.ASGITransport(app=self.asgi)),
             headers=headers,
             timeout=timeout,
             auth=auth,
@@ -357,6 +376,25 @@ class FakeTavilyServer:
     async def running(self) -> AsyncIterator[FakeTavilyServer]:
         async with self.server.session_manager.run():
             yield self
+
+
+class _DropTransport(httpx.AsyncBaseTransport):
+    """LABELED TEST DOUBLE: raises httpx.ReadError for POSTs of chosen JSON-RPC methods."""
+
+    def __init__(self, server: FakeTavilyServer, inner: httpx.AsyncBaseTransport) -> None:
+        self.server = server
+        self.inner = inner
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        if self.server.read_error_methods and request.method == "POST":
+            body = await request.aread()
+            try:
+                method = json.loads(body).get("method")
+            except (ValueError, AttributeError):
+                method = None
+            if method in self.server.read_error_methods:
+                raise httpx.ReadError("scripted connection drop", request=request)
+        return await self.inner.handle_async_request(request)
 
 
 def unreachable_factory(
