@@ -69,7 +69,7 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 | T-UI-03 | Trace readable | Browser run | Ordered timeline with plain labels and expandable details for every transition | browser | M5, M6 |
 | T-UI-04 | Citations linked | Browser run of a RAG query | Each citation shows the chunk ID and document, and its link opens the source | browser | M5, M6 |
 | T-UI-05 | SSE frame contract | Contract tests on frame names, fields, and ordering | `done` always last; an error produces `error` then `done` | offline | M5 |
-| T-UI-06 | Incremental streaming | Timestamp frames locally and live | Several token frames; first token well before `done` | offline, live | M5, M8 |
+| T-UI-06 | Incremental streaming | Timestamp frames locally and live; read the frame order | Defined by generation (ADR 0043, owner decision R24 option B): every answer of 200 or more characters arrives in at least 5 token frames; the first token frame is sent before the final-answer provider stream ends (it precedes the final-answer `llm_call` trace frame, which the server emits when that stream ends); trace frames arrive from the first second of the turn | offline, live | M5, M8 |
 | T-UI-07 | Usability edges | Browser run | Empty or oversized input message, submit disabled while streaming, Reset, network error shown, wake-up notice; answers render their Markdown without raw markup, and no wrong notice after Stop (ADR 0040) | browser | M5, M6 |
 
 ## 6. MCP sharing
@@ -91,7 +91,7 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 | T-REL-03 | Bounds | Oversized input, slow dependency, turn deadline, and each loop guard (hop limit, tool rounds, calls per round) | Clear 4xx or labeled answer; each loop guard ends in an answer with a trace event and a Notes line; no hidden output cap | offline | M6 |
 | T-SEC-01 | Source control hygiene | Gitleaks on staged files and full history; ignore-policy tests; `.env.example` review | No findings; placeholders only | offline | M0, M10 |
 | T-SEC-02 | Image and deployment hygiene | Scan image layers; read Cloud Run configuration with value-free formats | No secret values in image, logs, or printed configuration | live | M7, M8 |
-| T-SEC-03 | Redaction | Run with a sentinel key; search logs, traces, and SSE output | Sentinel never appears; Tavily URL shown without its query string | offline | M4, M5 |
+| T-SEC-03 | Redaction | Run with a sentinel key; search logs, traces, and SSE output; and (ADR 0043) the stored conversation state: every channel of the checkpoint the runtime's saver writes, after a turn in which a model and a web result carry the sentinel | Sentinel never appears, in output or in stored state; Tavily URL shown without its query string | offline | M4, M5, M6 |
 | T-SEC-04 | SQL tool safety | Writes, DDL, ATTACH, PRAGMA, multiple statements, slow queries | Rejected or bounded with a clear message; database unchanged | offline | M2, M4 |
 | T-SEC-05 | Untrusted content | Injection text in a corpus fixture and a fake web result | No tool-access change and no instruction override; content treated as data | offline | M6 |
 

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-milestones-after-adr0043-20261027.md",
+      "sha256": "2015360e4d83c3b6e0d045379ffc36d3ac8872b496d8040b13cf44f319dccd3e"
+    }
+  ],
+  "git_commit": "eb462aa22a3cb1eab2544d3dfa4f4884fec85692",
+  "id": "01793145372089039000-29a9406e8db9",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "MILESTONES M6 exit checks add T-SEC-03 for the stored conversation state (ADR 0043; after-snapshot).",
+  "timestamp_utc": "2026-10-27T23:56:12.089063+00:00"
+}

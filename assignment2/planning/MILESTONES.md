@@ -108,7 +108,7 @@ everything.
   held-out suite), and the obvious grader tasks GT-01 to GT-15 run locally. After the
   page fixes (ADR 0040): T-UI-01 (the `/index.html` route) and T-UI-02, T-UI-03,
   T-UI-04, T-UI-07, rerun in the built-in browser over labeled doubles and in the
-  page part of the live run.
+  page part of the live run. T-SEC-03 for the stored conversation state (ADR 0043).
 
 ## M7 Containerization and local image verification
 
