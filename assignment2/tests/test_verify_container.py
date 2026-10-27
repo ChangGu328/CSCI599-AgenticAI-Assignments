@@ -450,6 +450,15 @@ class ScenarioSafetyTests(unittest.TestCase):
         paid = vc.run_scenario("img", scenarios["no-keys"], "s", paid_turns=1)
         self.assertIn("--paid-turns applies only to keys", paid["issues"])
 
+    def test_a_report_with_a_finding_keeps_only_why(self) -> None:
+        report = {"scenario": "keys", "image": "i", "passed": True, "issues": [], "health": {}}
+        self.assertEqual(0, vc.guard_report(report, 0)["report_gitleaks_findings"])
+        self.assertTrue(vc.guard_report(report, 0)["passed"])
+        flagged = vc.guard_report(report, 1)
+        self.assertEqual({"scenario", "image", "passed", "issues"}, set(flagged))
+        self.assertFalse(flagged["passed"])
+        self.assertFalse(vc.guard_report(report, None)["passed"])
+
     def test_synthetic_context_never_copies_file_content(self) -> None:
         with tempfile.TemporaryDirectory() as holder:
             root = Path(holder) / "a2"

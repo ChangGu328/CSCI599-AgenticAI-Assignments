@@ -1590,6 +1590,33 @@ def wait_health(http: Http, deadline: float) -> tuple[float | None, int]:
     return None, last
 
 
+def image_id(image: str) -> str | None:
+    result = run(["docker", "image", "inspect", "--format", "{{.Id}}", image], timeout=60)
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip() or None
+
+
+def guard_report(report: dict[str, Any], findings: int | None) -> dict[str, Any]:
+    """Attach the report's own Gitleaks count; a report with a finding keeps only
+    the fields that say why, so a value it may hold is never written."""
+    report = {**report, "report_gitleaks_findings": findings}
+    if findings is None:
+        report["issues"] = [*report["issues"], "the report could not be scanned"]
+        report["passed"] = False
+    elif findings:
+        report["issues"] = [*report["issues"], "gitleaks found a secret pattern in this report"]
+        report["passed"] = False
+        report = {key: report[key] for key in ("scenario", "image", "passed", "issues")}
+    return report
+
+
+def image_env_names(image: str) -> list[str]:
+    """Names (never values) of the variables baked into the image."""
+    env = docker_json(["docker", "image", "inspect", "--format", "{{json .Config.Env}}", image])
+    return sorted(str(item).split("=", 1)[0] for item in env or [])
+
+
 def run_scenario(
     image: str,
     scenario: Scenario,
@@ -1617,6 +1644,8 @@ def run_scenario(
         return {**result, "passed": False, "issues": ["this scenario needs --env-file"]}
     if paid_turns and scenario.name != "keys":
         return {**result, "passed": False, "issues": ["--paid-turns applies only to keys"]}
+    result["image_id"] = image_id(image)
+    result["image_env_names"] = image_env_names(image)
     command = [
         "docker",
         "run",
@@ -1775,7 +1804,17 @@ def run_scenario(
         if scenario.open_stream_at_stop:
             run(["docker", "rm", "-f", tarpit])
             run(["docker", "network", "rm", network])
-    return {**result, "passed": not issues, "issues": issues}
+    # The container (and with it Docker's copy of its run-time environment) is gone,
+    # and the image is unchanged by the run.
+    left = run(["docker", "ps", "-a", "-q", "--filter", f"name=^{name}$"]).stdout.strip()
+    result["container_removed"] = not left
+    if left:
+        issues.append("the container was not removed")
+    result["image_id_unchanged"] = image_id(image) == result.get("image_id")
+    if not result["image_id_unchanged"]:
+        issues.append("the image changed during the run")
+    report = {**result, "passed": not issues, "issues": issues}
+    return guard_report(report, scan_text(json.dumps(report), root / ".gitleaks.toml"))
 
 
 def expectation_issues(
@@ -1848,8 +1887,10 @@ def stop_container(name: str, issues: list[str]) -> dict[str, Any]:
     started = time.monotonic()
     run(["docker", "stop", "-t", str(CLOUD_RUN_SIGTERM_GRACE_SECONDS), name], timeout=60)
     seconds = round(time.monotonic() - started, 3)
-    state = docker_json(["docker", "inspect", name])
-    detail = (state[0].get("State") or {}) if state else {}
+    # Only .State: the container's configuration holds the run-time environment,
+    # which for the keys scenario includes real keys; it is never read here.
+    state = docker_json(["docker", "inspect", "--format", "{{json .State}}", name])
+    detail = state if isinstance(state, dict) else {}
     outcome = {
         "seconds": seconds,
         "exit_code": detail.get("ExitCode"),
