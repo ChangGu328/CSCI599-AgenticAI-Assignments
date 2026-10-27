@@ -14,28 +14,41 @@ local paths only (`GraphDeps.from_settings`): no network call, no index opened, 
 MCP discovery. If building fails anyway, the failure is recorded for `/health` and
 the next request tries again; the app keeps serving the page and `/health`.
 
-Conversation memory uses LangGraph's in-process `InMemorySaver` in this milestone,
-bounded to `MAX_MEMORY_SESSIONS` conversations (the least recently used one is
-dropped first; finding 25). It is not durable and is never described as durable;
-the Firestore saver and its degrade path are M6.
+Conversation memory (ADR 0040). With `STATE_BACKEND=firestore`, the graph's
+checkpointer is the Firestore saver (ADR 0009) behind `GuardedSaver`, which builds
+the Firestore client on first use (never at startup), bounds every store call, and
+reports failures instead of raising them into the turn; documents carry an
+`expire_at` field `STATE_TTL_DAYS` after their last write. Otherwise (the default,
+for local development) it is LangGraph's in-process `InMemorySaver`, bounded to
+`MAX_MEMORY_SESSIONS` conversations (the least recently used one is dropped first;
+finding 25), behind the same guard. In-process memory is never described as
+durable. The runtime also keeps the same graph without a checkpointer, which a turn
+uses when the store cannot be read (`src.graph.runner`).
 """
 
 from __future__ import annotations
 
 import threading
 from collections import OrderedDict
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from datetime import timedelta
 from typing import Any, Final
 
 from langchain_core.runnables import RunnableConfig
-from langgraph.checkpoint.base import ChannelVersions, Checkpoint, CheckpointMetadata
+from langgraph.checkpoint.base import (
+    BaseCheckpointSaver,
+    ChannelVersions,
+    Checkpoint,
+    CheckpointMetadata,
+)
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph.state import CompiledStateGraph
 from pydantic import ValidationError
 
 from src.config import Settings
 from src.graph import AgentState, GraphDeps, TurnContext, build_graph
+from src.state.guard import GuardedSaver
 
 # Fields checked together by the settings model validator (turn bounds).
 TURN_BOUND_FIELDS: Final = (
@@ -44,6 +57,10 @@ TURN_BOUND_FIELDS: Final = (
     "llm_attempt_timeout_seconds",
 )
 MAX_MEMORY_SESSIONS: Final = 500
+# Firestore documents expire this long after their last write (a TTL policy on
+# `expire_at` deletes them; M8 enables the policy). Every turn rewrites the
+# documents a conversation still uses.
+STATE_TTL_DAYS: Final = 30
 
 
 @dataclass
@@ -134,6 +151,30 @@ class BoundedMemorySaver(InMemorySaver):
             self.evicted += 1
         return saved
 
+    def prune(self, thread_ids: Sequence[str], *, strategy: str = "keep_latest") -> None:
+        """Keep only the latest checkpoint per namespace, with the blobs it references
+        and its pending writes (the graph's state has no `DeltaChannel`)."""
+        if strategy == "delete":
+            for thread_id in thread_ids:
+                self.delete_thread(thread_id)
+            return
+        for thread_id in thread_ids:
+            for namespace, saved in list(self.storage.get(thread_id, {}).items()):
+                if not saved:
+                    continue
+                keep = max(saved)
+                stored = self.serde.loads_typed(saved[keep][0])
+                versions = {(ch, str(v)) for ch, v in stored["channel_versions"].items()}
+                for checkpoint_id in [c for c in saved if c != keep]:
+                    del saved[checkpoint_id]
+                    self.writes.pop((thread_id, namespace, checkpoint_id), None)
+                for key in [k for k in self.blobs if k[0] == thread_id and k[1] == namespace]:
+                    if (key[2], str(key[3])) not in versions:
+                        del self.blobs[key]
+
+    async def aprune(self, thread_ids: Sequence[str], *, strategy: str = "keep_latest") -> None:
+        self.prune(thread_ids, strategy=strategy)
+
 
 Graph = CompiledStateGraph[AgentState, TurnContext, Any, Any]
 
@@ -146,36 +187,76 @@ class Runtime:
     graph: Graph
     memory: dict[str, Any]
     saver: BoundedMemorySaver | None = None
+    # The checkpointer the graph uses (None in tests that pass their own graph).
+    store: GuardedSaver | None = None
+
+
+def build_saver(settings: Settings) -> tuple[GuardedSaver, BoundedMemorySaver | None]:
+    """The graph's checkpointer: Firestore or in-process memory, behind the guard.
+
+    Nothing here contacts a store or resolves credentials; the Firestore client is
+    created on first use, inside the guard's bound."""
+    if settings.state_backend == "firestore":
+        project = settings.resolved_firestore_project()
+        database = settings.firestore_database
+
+        def firestore() -> BaseCheckpointSaver[Any]:
+            from google.cloud.firestore_v1.async_client import AsyncClient
+
+            from src.state.firestore_saver import AsyncFirestoreSaver
+
+            client = AsyncClient(project=project, database=database)
+            return AsyncFirestoreSaver(client, ttl=timedelta(days=STATE_TTL_DAYS))
+
+        guard = GuardedSaver(
+            firestore, backend="firestore", durable=True, name="AsyncFirestoreSaver"
+        )
+        return guard, None
+    memory = BoundedMemorySaver()
+    return GuardedSaver(
+        lambda: memory, backend="memory", durable=False, name="BoundedMemorySaver"
+    ), memory
 
 
 def memory_status(settings: Settings) -> dict[str, Any]:
-    """Conversation-memory facts for `/health` (no store is contacted)."""
-    status: dict[str, Any] = {
+    """Configured conversation-memory facts for `/health` (no store is contacted);
+    `/health` adds the guard's latest outcomes."""
+    if settings.state_backend == "firestore":
+        return {
+            "status": "ok",
+            "backend": "firestore",
+            "durable": True,
+            "database": settings.firestore_database,
+            "project_configured": settings.resolved_firestore_project() is not None,
+            "ttl_days": STATE_TTL_DAYS,
+            "detail": "Firestore (durable): conversations survive instance replacement "
+            f"and expire {STATE_TTL_DAYS} days after their last turn. If the store "
+            "cannot be read, a turn answers without earlier turns and says so.",
+        }
+    return {
         "status": "ok",
         "backend": "memory",
         "durable": False,
         "session_limit": MAX_MEMORY_SESSIONS,
-        "detail": "In-process memory: a conversation lasts while this process runs; "
-        f"at most {MAX_MEMORY_SESSIONS} conversations are kept, the least recently "
-        "used dropped first.",
+        "detail": "In-process memory (not durable): a conversation lasts while this "
+        f"process runs; at most {MAX_MEMORY_SESSIONS} conversations are kept, the "
+        "least recently used dropped first.",
     }
-    if settings.state_backend != "memory":
-        status.update(
-            status="degraded",
-            configured_backend=settings.state_backend,
-            detail="The configured durable store is not wired in this build; "
-            "conversation memory is in-process only.",
-        )
-    return status
 
 
 def build_runtime(loaded: LoadedSettings | None = None) -> Runtime:
-    """The production runtime: real providers, Tavily, index, and in-process memory."""
+    """The production runtime: real providers, Tavily, index, and conversation memory."""
     loaded = loaded or load_settings()
     deps = GraphDeps.from_settings(loaded.settings)
-    saver = BoundedMemorySaver()
-    graph = build_graph(deps, checkpointer=saver)
-    return Runtime(deps=deps, graph=graph, memory=memory_status(loaded.settings), saver=saver)
+    store, memory = build_saver(loaded.settings)
+    graph = build_graph(deps, checkpointer=store)
+    return Runtime(
+        deps=deps,
+        graph=graph,
+        memory=memory_status(loaded.settings),
+        saver=memory,
+        store=store,
+    )
 
 
 class RuntimeHolder:

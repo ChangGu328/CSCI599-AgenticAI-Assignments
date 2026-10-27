@@ -201,7 +201,9 @@ async def test_a_stalled_state_read_back_never_turns_an_answer_into_a_timeout(
     _, frames = await post_chat(app, {"query": "Hello there"})
     assert time.monotonic() - started < 10
     save = next(d for e, d in frames if e == "trace" and d["type"] == "state_save")
-    assert save["status"] == "unavailable" and save["error_kind"] == "TimeoutError"
+    # ADR 0040 (R5): a read-back that times out after a confirmed write is
+    # "not_checked", not "unavailable" (until ADR 0040: "unavailable").
+    assert save["status"] == "not_checked" and save["error_kind"] == "TimeoutError"
     assert frames[-1][1]["status"] == "completed"
 
 

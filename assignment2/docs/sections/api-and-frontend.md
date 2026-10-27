@@ -119,14 +119,19 @@ credential value, and answers 200 even if a value cannot be serialized.
   `unavailable`, index `failed`). An answer that needs Tavily later retries
   discovery under M4's retry delay.
 - Shutdown cancels the warm-up and never raises.
-- Conversation memory in this milestone is LangGraph's in-process `InMemorySaver`,
-  bounded to 500 conversations (least recently used dropped first): a conversation
-  lasts while the process runs. It is not durable; `/health` and the trace's
-  `state_load` and `state_save` events say `durable: false`. Both events are
-  read-backs of what the checkpointer holds (bounded to 2 seconds each), not write
-  reports; `state_save` says `unchanged` when the checkpoint did not change. If the
-  store cannot be read, the event says so and the turn fails (LangGraph reads the
-  checkpoint too). The Firestore saver and its degrade path are M6.
+- Conversation memory (ADR 0040): with `STATE_BACKEND=firestore` it is the
+  Firestore saver (durable; documents carry `expire_at`, 30 days after their last
+  write, for a TTL policy); otherwise LangGraph's in-process `InMemorySaver`, bounded
+  to 500 conversations (least recently used dropped first), which is not durable
+  and says `durable: false`. Either sits behind `GuardedSaver`, which creates the
+  Firestore client on first use (never at startup) and bounds every store call
+  (reads 8 s, writes 10 s). A turn is saved once, at its end, and older checkpoints
+  of the session are then pruned. If the store cannot be read, the turn answers
+  without earlier turns, saves nothing, and its Notes say so (`state_load`
+  `unavailable`, `state_save` `not_used`); a failed write is reported
+  (`state_save` `failed`) and never fails the answered turn; a stopped turn saves
+  nothing (`skipped`). `/health` reports the latest outcome of each kind of store
+  call under `conversation_memory.store`.
 - `python main.py` reads `PORT` and `HOST`. It binds `HOST` if set, otherwise
   `0.0.0.0` on Cloud Run (`K_SERVICE` set) and `127.0.0.1` elsewhere, and prints a
   notice when it binds `0.0.0.0`. An empty `PORT` counts as unset (8080); an invalid

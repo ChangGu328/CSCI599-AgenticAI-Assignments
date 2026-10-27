@@ -114,6 +114,18 @@ def health_payload(
         if runtime.saver is not None:
             memory["sessions"] = runtime.saver.sessions
             memory["evicted"] = runtime.saver.evicted
+        if runtime.store is not None:
+            # The latest outcome of each kind of store call (no store is contacted).
+            store = runtime.store.status()
+            memory["store"] = store
+            if store["status"] == "degraded":
+                memory["status"] = "degraded"
+                memory["note"] = (
+                    "The latest conversation-store call failed ("
+                    + ", ".join(store["failing"])
+                    + "); turns answer without earlier turns while the store cannot be "
+                    "read, and say so."
+                )
         components["conversation_memory"] = memory
     degraded = any(part.get("status") == "degraded" for part in components.values())
     payload = {

@@ -49,7 +49,7 @@ bypasses their append reducers.
 <!-- state-schema:begin -->
 | Field | Type | Written by | Purpose |
 | --- | --- | --- | --- |
-| `messages` | list of messages, `add_messages` reducer | turn input, finalize | The conversation: each user message and each final answer |
+| `messages` | list of messages, `bounded_messages` reducer (`add_messages`, then the newest 40 messages and at most 400,000 characters; ADR 0040) | turn input, finalize | The conversation: each user message and each final answer |
 | `turn_id` | string | turn input | Identifies the turn in state, trace events, and message IDs |
 | `query` | string | turn input | The current user message |
 | `next_agent` | string: `research`, `summary`, `data`, `finish`, or empty before the first route | supervisor | The only field the conditional edge reads; any other value goes to finalize |
@@ -246,7 +246,7 @@ citations (`citation`) are separate stream items, not trace events.
 | Type | Emitted when | Main fields |
 | --- | --- | --- |
 | `turn_start` | a turn begins | query length, hop limit, turn deadline |
-| `state_load` | right after `turn_start` | what the checkpointer holds before the turn: status (`ok`, `empty`, `none`, `unavailable`), earlier messages, checkpoint, checkpointer, durable |
+| `state_load` | right after `turn_start` | what the checkpointer holds before the turn: status (`ok`, `empty`, `none`, or `unavailable` with the error kind, after which the turn answers without memory and saves nothing), earlier messages, checkpoint, checkpointer, durable |
 | `node_start` | a node starts | node, agent, subtask |
 | `node_end` | a node ends | node, status, tools used, next agent |
 | `agent_route` | the supervisor decides | hop, next agent, routing reason, subtask, source |
@@ -259,7 +259,7 @@ citations (`citation`) are separate stream items, not trace events.
 | `agent_error` | a failure is captured | agent, tool, error kind, safe detail, hop |
 | `citation_check` | an agent answer or the final answer is checked | stage, status, valid markers, invalid markers (all removed from the answer, also before a repair), invalid markers of discarded attempts (final stage), whether a Sources line was added |
 | `notice` | a degradation is announced | text |
-| `state_save` | right before `turn_end` | what the checkpointer holds after the turn (a read-back, bounded to 2 s): status (`ok`, `unchanged`, `empty`, `none`, `unavailable`), messages, latest checkpoint, checkpointer, durable |
+| `state_save` | right before `turn_end` | the turn's own write outcome and what memory then holds: status (`ok`, `unchanged`, `empty`, `none`; `not_used` after an unreadable store; `failed` with the error kind, the store keeping the conversation as before the turn; `skipped` for a stopped turn; `not_checked` when the read-back after a confirmed write timed out), write, messages, latest checkpoint, checkpointer, durable |
 | `turn_end` | a turn ends | status, turn time, hops, agents, providers, companies, answer status |
 <!-- trace-events:end -->
 

@@ -16,9 +16,11 @@ lets the store stop the app or hang a turn (REL-01, REL-02, DEP-05; ADR 0040):
   A timed-out write may still complete later on the server, so it is reported as
   not confirmed.
 - A turn can be scoped with `turn_scope()`. Its `TurnWrites` collects the outcome of
-  that turn's writes, and once the turn is marked `abandoned` (stopped by the user),
-  its remaining writes are skipped, so a stopped turn never replaces a newer turn's
-  checkpoint.
+  that turn's writes. Once the turn is marked `abandoned`, or the task that opened
+  the scope is being cancelled (the user pressed Stop or left), its remaining writes
+  are skipped, so a stopped turn never replaces a newer turn's checkpoint. LangGraph
+  makes the end-of-turn write from its own task while it unwinds a cancelled run;
+  that task inherits the scope, so the check sees the cancellation.
 - `status()` reports the latest outcome of each kind of call for `/health`; it never
   contacts the store.
 
@@ -74,10 +76,16 @@ class TurnWrites:
     """The writes of one turn: their outcome, and whether the turn was abandoned."""
 
     abandoned: bool = False
+    # The task that opened the scope; its pending cancellation abandons the turn.
+    owner: asyncio.Task[Any] | None = None
     attempted: int = 0
     failed: int = 0
     skipped: int = 0
     error_kind: str | None = None
+
+    @property
+    def stopped(self) -> bool:
+        return self.abandoned or bool(self.owner is not None and self.owner.cancelling())
 
     @property
     def status(self) -> WriteStatus | None:
@@ -94,7 +102,7 @@ _TURN: ContextVar[TurnWrites | None] = ContextVar("a2_state_turn", default=None)
 @contextlib.contextmanager
 def turn_scope() -> Iterator[TurnWrites]:
     """Collect the writes made in this context (tasks started inside inherit it)."""
-    writes = TurnWrites()
+    writes = TurnWrites(owner=asyncio.current_task())
     token = _TURN.set(writes)
     try:
         yield writes
@@ -143,6 +151,7 @@ class GuardedSaver(BaseCheckpointSaver[str]):
         *,
         backend: str,
         durable: bool,
+        name: str | None = None,
         read_seconds: float = READ_SECONDS,
         write_seconds: float = WRITE_SECONDS,
         prune_seconds: float = PRUNE_SECONDS,
@@ -152,6 +161,8 @@ class GuardedSaver(BaseCheckpointSaver[str]):
         self._factory = factory
         self.backend = backend
         self.durable = durable
+        # The wrapped saver's class name, reported in state trace events.
+        self.name = name or backend
         self.read_seconds = read_seconds
         self.write_seconds = write_seconds
         self.prune_seconds = prune_seconds
@@ -207,7 +218,7 @@ class GuardedSaver(BaseCheckpointSaver[str]):
     async def _write(self, call: Callable[[BaseCheckpointSaver[Any]], Any]) -> bool:
         """Run one write; True when it was confirmed. Never raises an `Exception`."""
         turn = _TURN.get()
-        if turn is not None and turn.abandoned:
+        if turn is not None and turn.stopped:
             turn.skipped += 1
             return False
         if turn is not None:

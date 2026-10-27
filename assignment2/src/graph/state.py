@@ -4,9 +4,13 @@
 `tests/app/test_orchestration_doc.py` (T-DOC-02) fails if the documented field set
 differs from `AgentState`.
 
-`messages` carries the conversation across turns (checkpointed per session).
-Every other field describes the current turn: `turn_input()` resets the per-turn
-lists with `Overwrite`, which bypasses their append reducers.
+`messages` carries the conversation across turns (checkpointed per session). Its
+reducer keeps at most `STORED_MESSAGES` messages and `STORED_MESSAGE_CHARS`
+characters of text, newest first, so the stored history stays bounded and one
+stored channel value stays far below Firestore's 1 MiB document limit (ADR 0009,
+ADR 0040); models only ever see the last `HISTORY_MESSAGES`. Every other field
+describes the current turn: `turn_input()` resets the per-turn lists with
+`Overwrite`, which bypasses their append reducers.
 """
 
 from __future__ import annotations
@@ -26,12 +30,38 @@ NEXT_AGENT_VALUES: Final[tuple[str, ...]] = ("research", "summary", "data", "fin
 # Input-size bounds for earlier conversation shown to a model (not output caps).
 HISTORY_MESSAGES: Final = 6
 HISTORY_MESSAGE_CHARS: Final = 2_000
+# Storage bounds for the checkpointed conversation (not input or output caps: the
+# newest messages are always kept whole, and the models see fewer).
+STORED_MESSAGES: Final = 40
+STORED_MESSAGE_CHARS: Final = 400_000
+
+
+def _length(message: AnyMessage) -> int:
+    content = message.content
+    return len(content) if isinstance(content, str) else len(str(content))
+
+
+def bounded_messages(
+    left: Sequence[AnyMessage] | AnyMessage, right: Sequence[AnyMessage] | AnyMessage
+) -> list[AnyMessage]:
+    """`add_messages`, then keep the newest messages within the storage bounds; the
+    newest message is always kept."""
+    merged: list[AnyMessage] = list(add_messages(left, right))  # type: ignore[arg-type]
+    kept: list[AnyMessage] = []
+    total = 0
+    for message in reversed(merged):
+        total += _length(message)
+        if kept and (len(kept) >= STORED_MESSAGES or total > STORED_MESSAGE_CHARS):
+            break
+        kept.append(message)
+    kept.reverse()
+    return kept
 
 
 class AgentState(TypedDict):
     """State shared by the supervisor, the three agents, and the finalize step."""
 
-    messages: Annotated[list[AnyMessage], add_messages]
+    messages: Annotated[list[AnyMessage], bounded_messages]
     turn_id: str
     query: str
     next_agent: str
