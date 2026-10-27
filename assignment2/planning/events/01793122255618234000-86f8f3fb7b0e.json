@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-offline-checks-v2-correction-20261027.json",
+      "sha256": "d50083a1647322183f4b7c20ecf727a49cafa5205ddf9adf53262f9aafa9b822"
+    }
+  ],
+  "git_commit": "f56d249fc229e77efe38696ddf97f4770f19600e",
+  "id": "01793122255618234000-86f8f3fb7b0e",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Correction to the M5 offline checks v2 report: all six Node renderer tests (not five) fail against the 92fb7f5 page code, rechecked at f56d249.",
+  "timestamp_utc": "2026-10-27T17:30:55.618250+00:00"
+}
