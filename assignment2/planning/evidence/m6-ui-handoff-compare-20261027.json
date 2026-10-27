@@ -1,0 +1,51 @@
+{
+  "captured_at_utc": "2026-10-27T22:40:28.044989+00:00",
+  "kind": "handoff-comparison",
+  "instruction": "planning/prompts/2026-10-27T223102Z-m6-page-handoff-compare.md (coordinator; compare only, fix real defects with own tests, record what was adopted)",
+  "branch": "a2/m6-ui-fixes",
+  "compared_head": "f1816c4b29da2b31b855452233bd2584793bdfae",
+  "new_code_head": "052e236",
+  "inputs": {
+    "folder": "side-session notes subfolder handoff-m6-page-wip/ (read-only; no other subfolder read)",
+    "files_sha256": {
+      "README.txt": "423919162c1650eb62477327e83ee893f8a00f6df2908ab4cce84128adb0b36d",
+      "static.patch": "12d7c07874b7ada618aa7333cda703eb404664a88ae5dbcb2d458db3409d2a12",
+      "test_page_render.patch": "593f47c073df813d60c427a94baf41d448ebadac52a156941c857ead4d3bb01b",
+      "test_page_m6_fixes.py": "48d80c10acee8fede7bb12c559ca096ed496ccf6ce63e6975cd81f89a2ec89dd"
+    },
+    "hash_check": "The three hashes the README lists match the files."
+  },
+  "runs": {
+    "method": "The hand-off module test_page_m6_fixes.py (22 tests) ran from a scratch copy of this branch's assignment2 tree with its static/app.js set to each page; nothing of it is committed. The adapted copy changes only 9 assertions to this branch's wording and line layout (adaptation.diff); every scenario and every other assertion is unchanged.",
+    "original_module_on_f1816c4": "14 passed, 8 failed (original-module-on-f1816c4.out): all R13, R14, R15, R16 cases and their controls pass; the failures are R25 wording (3), R26 line layout (2), the R26 control (1), R28 wording (1), R29 wording (1).",
+    "adapted_module_on_f1816c4": "21 passed, 1 failed: test_r26_control_a_completed_turn_keeps_the_server_summary (the routing meta showed 3 routed LLM calls where the server's summary said 4).",
+    "adapted_module_on_052e236": "22 passed (adapted-module-on-052e236.out).",
+    "original_module_on_052e236": "15 passed, 7 failed, all on wording or line layout (original-module-on-052e236.out).",
+    "adapted_module_on_d528e58": "15 failed, 7 passed (the 7 controls), the same regression power the hand-off reports for its own page (adapted-module-on-d528e58.out)."
+  },
+  "adopted": {
+    "R26_count_floor": "Adopted in commit 052e236 with this branch's own regression test (test_routing_counts_never_fall_below_the_servers_summary, which fails on f1816c4). The hand-off kept the server's summary on completed turns and took the larger value only on error turns; this branch now shows the larger of the trace count and the server's summary count on every turn. A real turn can have fewer llm_route trace events than llm_calls_routed when a trace frame cannot be encoded: src/api/chat.py replaces it with a frame_failed error frame. ADR 0048 decision 6 revised (snapshot v3); docs Section 6 sentence updated."
+  },
+  "not_adopted": {
+    "R13": "Equivalent or better here: the hand-off adds the not-after-whitespace closer to the bold only; this branch also applies it to the bold italic.",
+    "R14": "Better here: the hand-off's link class keeps square brackets out (its README marks R14 partial); this branch allows brackets except a citation marker, and all of the hand-off's R14 cases pass here.",
+    "R15": "Same logic.",
+    "R16": "Same logic.",
+    "R25": "Equivalent: the hand-off says 'The connection closed before the sources were sent.' or 'The request failed before any sources were sent.' (it tracks whether the stream opened); this branch says 'This answer did not finish, so its sources were not sent.' for both, which is accurate, and also covers a done frame with error status and makes unsent marker chips inert. A wording choice, not a defect.",
+    "R26_layout": "Equivalent: the hand-off puts 'Routed to but not started' on its own line and tags the hop 'not started'; this branch writes 'routed to but did not start' on the agents line and 'routed to ... (did not start)' in the hop, and also handles a finish step that never started.",
+    "R28": "Equivalent or better here: 'Dependency status check' there, 'Dependency checks' here; this branch also spells out unknown keys and lists the served files.",
+    "R29": "Equivalent or better here: 'now holds N messages' there, 'memory now holds N messages' here, with plain wording for the other read-back statuses.",
+    "test_page_render.patch": "Not adopted: its A2_APP_JS switch lets the module run against another page; this branch measures regression power from a scratch copy instead, so the tests need no environment switch."
+  },
+  "checks_at_052e236": {
+    "pytest": "723 passed, 209 subtests passed (recorder run m6-ui-full-pytest-v3, exit 0, git_dirty false)",
+    "unittest": "OK (m6-ui-foundation-unittest-v3)",
+    "ruff": "exit 0 (m6-ui-ruff-v3)",
+    "ruff_format": "298 files already formatted (m6-ui-ruff-format-v3)",
+    "mypy": "no issues in 71 source files (m6-ui-mypy-v3)",
+    "recorder_dirty_flag": "Runs after the first report git_dirty true only because the earlier runs' own event files were untracked; no source file differed from 052e236.",
+    "page_tests": "test_page_render.py and test_page_flow.py: 24 passed"
+  },
+  "merge_note_from_the_handoff": "The hand-off README says ADR 0040 P1 is now agreed and adds state_save statuses not_used, failed, skipped, and not_checked. On this branch the routing memory line shows an unknown status as 'after the turn: <status>', but the Memory save trace row (memoryText in static/app.js) falls through to 'Conversation memory after the turn holds N messages' for any status it does not name, so a failed or skipped save would read as held messages. Both need plain wording for the P1 statuses when the branches meet; not changed here because P1's contract is not on this branch.",
+  "passed": true
+}
