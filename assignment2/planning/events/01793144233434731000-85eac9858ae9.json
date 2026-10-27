@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T233650Z-m6-p13-p15-approval-and-sequencing.md",
+      "sha256": "3df9bbbd2244fd27b48ebf49b298cbe9d675c030b906c3a36a873632c11ac15f"
+    }
+  ],
+  "git_commit": "f8a18a990d1f79a9a77866dde924dbf530b5780d",
+  "id": "01793144233434731000-85eac9858ae9",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Coordinator decisions: ADR 0040 P13 to P15 approved under the P1 to P12 conditions (P13 tested with an unreadable index directory and a read-only root; P14 no static/ edit; P15 also audits every stored channel and adds a state-store clause to T-SEC-03); the freeze follows the merge of a2/m6-ui-fixes; the live Firestore check waits for the ADC confirmation; the T-UI-06 definition and the state status list are this session's; the M4 offline checks v3 wording nits are named.",
+  "timestamp_utc": "2026-10-27T23:37:13.434741+00:00"
+}
