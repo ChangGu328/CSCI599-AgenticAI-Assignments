@@ -5,3 +5,28 @@
 title = "Assignment 2 secret scan"
 [extend]
 useDefault = true
+
+# ADR 0037: exact public source-file digests that M5 recorder events (written before
+# the source_files format) keep in a `source_sha256` map. Gitleaks' generic-api-key
+# rule reads a key such as test_api_app.py next to a 64-hex value as an API key.
+# Each entry pairs the exact field (file name) with its exact reviewed digests, and
+# only in recorder event files; every one of the 246 findings is listed with its
+# SHA-256 verification in planning/evidence/m5-scanner-review-20261027.json. No
+# other value, digest, file, or directory is exempt.
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+description = "Eleven exact public M5 test-file digests in pre-ADR-0037 recorder events."
+condition = "AND"
+regexTarget = "match"
+regexes = [
+  '''^test_api_app\.py": "(?:0343f6d4f26fb30587077c32c0a4f9ce3b9d9ebe487c561c3676e58aacde66d4|45cbd882b4eb5460bda2f4edb96fc8a3ff0cc666c74f27d9e11ef62d1ac85f0a)"$''',
+  '''^test_api_audit_fixes\.py": "(?:59f0f4599e3011750e55f71ced591c0fe97c1173fe588c6116f5d5651f0c8d9e)"$''',
+  '''^test_api_doubles\.py": "(?:918205078c8f9b65d66300f68d8597ad3ff6e9ec5a7503569261e24187feb114|c19bd17f935790a9789097134b16e867055eedfd319b03c9547c729d1879d62a)"$''',
+  '''^test_api_entrypoint\.py": "(?:41ff2be24946786727fe8a1c8909b843453c403935b79e1c4bb6a5c353200636|4f4745682d1b2c0deb3b31af32baf85ad308e277e9dbbf225a4239c875c49203)"$''',
+  '''^test_api_redaction\.py": "(?:9210085b0420cfa2e7af9d22013e21fdd7362d95097dd19e23686f0612983f73|e4eec2821ebbf2f4f86d6f1a9777e7247dddf0c1e10f86ad196909cc547a9596)"$''',
+  '''^test_api_sse\.py": "(?:63ed69328196a136f3d3a2f577d6df85bc068a8df7f12cbb42f518c8db63e57e|d4cd4eee16f710f7ecad3981a91e2e66de10a8d8cc79782e41ed47fb5ace9fe1)"$''',
+]
+paths = [
+  '''(^|/)(assignment2/)?planning/events/[0-9]{20}-[0-9a-f]{12}\.json$''',
+]

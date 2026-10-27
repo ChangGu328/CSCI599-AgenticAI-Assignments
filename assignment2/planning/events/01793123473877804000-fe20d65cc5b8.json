@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-scanner-review-20261027.json",
+      "sha256": "d9f8cbedf88447b4137d5c2780cd65cd5623fece9e018e44ff511529c0be8453"
+    }
+  ],
+  "git_commit": "01b3cf3b57dced01278f11e5448b61002cf5918b",
+  "id": "01793123473877804000-fe20d65cc5b8",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Scanner review: all 246 Gitleaks generic-api-key findings in M5 recorder events are public SHA-256 digests of tests/app/test_api_*.py at each event's recorded commit (verified one by one); eleven distinct field and digest pairs; no secret.",
+  "timestamp_utc": "2026-10-27T17:51:13.877818+00:00"
+}
