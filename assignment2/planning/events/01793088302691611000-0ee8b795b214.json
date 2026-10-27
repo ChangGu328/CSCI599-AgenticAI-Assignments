@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M4",
+    "previous_status": "complete",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-completion-v3-20261027.json",
+      "sha256": "71d94087ca5bdd44689f243a4c893dab6c5f7d078d3501bf22b1a270825643eb"
+    }
+  ],
+  "git_commit": "972078445d4ccfc6b3dda2e6974b72032d9c45d2",
+  "id": "01793088302691611000-0ee8b795b214",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M4 complete (superseding record v3, ADR 0029 to ADR 0033): every M4 exit check passes with linked evidence; offline checks v8 at f12c108 (597 tests, clean recorder runs); one full live run at 3c63b46 with the owner's higher-limit Tavily key passed every criterion (USD 0.2981); T-MCP-04 at the graph and dependency-status level, with M5 and M6 parts; supersedes v2, its addendum, and the correction record. The coordinator verifies, pushes, comments, and merges.",
+  "timestamp_utc": "2026-10-27T08:05:02.691641+00:00"
+}

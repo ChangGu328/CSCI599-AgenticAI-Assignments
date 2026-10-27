@@ -1,0 +1,300 @@
+{
+  "captured_at_utc": "2026-10-27T08:04:52.466293+00:00",
+  "milestone": "M4",
+  "title": "Supervisor graph, specialized agents, and shared MCP tools",
+  "record": "Superseding completion record v3 (ADR 0029 to ADR 0033)",
+  "supersedes": {
+    "paths": [
+      {
+        "path": "planning/evidence/m4-completion-20261027.json",
+        "sha256": "e784b6bdf4d4571df39cbcda8fcc6c1ac8029b9cf0687ebfb12294e2be2081e2"
+      },
+      {
+        "path": "planning/evidence/m4-completion-v2-20261027.json",
+        "sha256": "9d37abfe465578efba0ad9099295d426d2e4998248deefc5a455f4102693fa4b"
+      },
+      {
+        "path": "planning/evidence/m4-completion-addendum-20261027.json",
+        "sha256": "ba4e77672dbcc5e08773560913999599360e98a43400f8f46be01d943d4257dd"
+      },
+      {
+        "path": "planning/evidence/m4-completion-correction-20261027.json",
+        "sha256": "96853ae71520a8a1af8b12581126843420c8a59219bce65210afa7755b24fda3"
+      }
+    ],
+    "path": "planning/evidence/m4-completion-v2-20261027.json",
+    "sha256": "9d37abfe465578efba0ad9099295d426d2e4998248deefc5a455f4102693fa4b",
+    "why": "The coordinator's completion audit of ebb1b5c found four partial results; the owner decided to split T-MCP-04, fix the defects, and replace the live evidence with one full run on the final head (ADR 0029). That run at 4035e3f failed one criterion on Tavily HTTP 429, so the owner added a bounded 429 retry and one more full run (ADR 0030). Two delta audits of PR #29 then found a catastrophic-backtracking marker regex (ADR 0031) and a side-request misclassification (ADR 0032); the owner chose one more full live run on the final head. That run at cf01932 failed on a Tavily HTTP 429; the owner replaced the Tavily key with a higher-limit key and chose one more full run with no code changes (ADR 0033). Every earlier record is kept unchanged."
+  },
+  "branch": "a2/m4-supervisor-agents",
+  "base_commit": "9836f7c79cb28546fd3ce9184b29cfa31582e947",
+  "code_commit": "f12c108",
+  "live_run_commit": "3c63b462f29f213043f0e0f7f5a6b1e79e3340ee",
+  "checked_revision": "9720784",
+  "key_commits": {
+    "implementation": "bd2e2f9",
+    "docs_adr_0023_live_tool": "873a964",
+    "rag10_t_rag_08_adr_0024": "648f8b3",
+    "review_fixes_adr_0026": "fc968ac",
+    "notice_rewording_and_query_set_v3_adr_0027": "1f021f5",
+    "spend_guard_and_live_modes_adr_0028": "76277d9",
+    "audit_decisions_and_t_mcp_04_split_adr_0029": "c583324",
+    "audit_fixes_adr_0029": "048f99d",
+    "offline_checks_v5": "4035e3f",
+    "failed_replacement_run_recorded": "440953b",
+    "tavily_429_retry_decision_adr_0030": "63e56bc",
+    "tavily_429_retry_adr_0030": "d7d812e",
+    "offline_checks_v6": "ed6bc15",
+    "linear_marker_regex_decision_adr_0031": "1f37d6f",
+    "delta_audit_fixes_adr_0031": "26544aa",
+    "completion_addendum": "6441032",
+    "post_only_429_and_marker_rules_adr_0032": "f12c108",
+    "offline_checks_v8": "95ddd71",
+    "failed_run_head_adr_0032": "cf01932",
+    "failed_run_recorded": "c4926ac",
+    "higher_limit_key_decision_adr_0033": "3c63b46"
+  },
+  "decisions": [
+    "ADR 0023: M4 design (agent decisions)",
+    "ADR 0024: live budget and RAG-10 / T-RAG-08 (owner)",
+    "ADR 0025: visible loop guards, non-streaming stall fix, T-SEC-03 also in M5, live rerun (owner)",
+    "ADR 0026: fixes for live failures F1, F2 and review findings R1 to R12, C1 (agent, implementing owner-approved fixes)",
+    "ADR 0027: query set v3 and web reading of license-excluded PEPs (owner)",
+    "ADR 0028: per-turn spend guard and live evidence split across two runs (owner; its evidence split is superseded by ADR 0029)",
+    "ADR 0029: T-MCP-04 split across M4, M5, and M6; audit fixes D1 to D3 and cleanup; one replacement full live run (owner decisions 1, 2, 5; agent design 3, 4)",
+    "ADR 0030: a bounded Tavily HTTP 429 retry and one more full live run (owner; design by this session)",
+    "ADR 0031: linear marker patterns (B1) and the first delta-audit fixes (owner: fix, offline only; design by this session)",
+    "ADR 0032: POST-only 429 recovery, marker-rule fixes, and one more full live run (owner: full rerun, push pre-approved as relayed; design by this session)",
+    "ADR 0033: one more full live run with the owner's higher-limit Tavily key and no code changes; the coordinator pushes, comments, and merges (owner)"
+  ],
+  "requirements": [
+    "ORCH-01",
+    "ORCH-02",
+    "ORCH-03",
+    "ORCH-04",
+    "ORCH-05",
+    "ORCH-06",
+    "ORCH-07",
+    "ORCH-08",
+    "ORCH-09",
+    "MCP-01",
+    "MCP-02",
+    "MCP-06",
+    "MCP-07 (M4 part)",
+    "REL-01 (M4 part)",
+    "SEC-03 (M4 part: a call to a tool the agent does not have is rejected; T-SEC-05 is M6)",
+    "RAG-10"
+  ],
+  "exit_checks": {
+    "T-ORCH-01": "pass: compiled graph has supervisor, three workers, finalize; workers return only to the supervisor; no worker-to-worker edge (tests/app/test_graph_topology.py; m4-offline-checks-v8-20261027.json).",
+    "T-ORCH-02": "pass: turns reach END with an answer for the research, summary, data, multi-agent, and direct routes; the summary and multi-agent tests now also assert turn_end completed and a non-empty answer (tests/app/test_graph_e2e.py).",
+    "T-ORCH-03": "pass: pairwise-distinct tool sets, each with a tool of its own; prompts differ in role, output contract, and refusal rule; each model is bound to exactly its tools (tests/app/test_agents_distinct.py).",
+    "T-ORCH-04": "pass: the conditional edge reads only next_agent; different queries take different routes offline (tests/app/test_graph_routing.py) and live (routes_differ_across_classes in the replacement run).",
+    "T-ORCH-05": "pass: provider error, MCP error, retrieval error, timeout, malformed output, an exception in each worker, a failure while a worker reads state or assembles its result, a failed finalize, a non-provider exception in finalize, a failed node_end trace emit, a stalled or crashing tool, and the cold-start Chroma race are captured, traced, and disclosed (tests/app/test_graph_failures.py, test_m4_review_fixes.py, test_m4_audit_fixes.py, test_m4_delta_fixes.py, test_shared_collection.py). M6 repeats it in the fault matrix.",
+    "T-ORCH-06": "pass: a supervisor that never finishes stops at the hop limit with a notice and no recursion error (tests/app/test_graph_hop_limit.py).",
+    "T-ORCH-07": "pass: all eight development queries (query set v3) passed in one full live run at 3c63b46 with real models, each expected agent using its own tools with grounded answers (planning/evidence/m4-live-20261027T080108Z.json).",
+    "T-MCP-01": "pass: tavily_search is bound to the Research and Summary agents (tests/app/test_mcp_sharing.py).",
+    "T-MCP-02": "pass offline: both agents call tavily_search with their own arguments through a labeled in-process MCP server over Streamable HTTP (tests/app/test_mcp_sharing.py); also observed live (tavily_search_by_research_and_summary in the replacement run).",
+    "T-MCP-03": "pass: offline transport and endpoint tests (tests/app/test_mcp_transport.py); live tools/list, one tavily_search with URLs, and one tavily_extract in the replacement run.",
+    "T-MCP-04": "pass at the graph and dependency-status level only (M4 part, ADR 0029). Offline: bad key, unreachable host, server error, 429, hang, isError, a 401 inside a successful result, a transport drop after discovery with rediscovery after the delay, the bounded HTTP 429 retry (ADR 0030: one retry inside the call limit and the tool call's deadline, one breaker failure per call), a 429 whose status the MCP client lost (ADR 0031), side requests that never change a failure (ADR 0032: only a POST answered with 429 fills in a lost status), and full graph turns under a persistent 429 and a transport drop; each is captured, a full graph turn answers with a notice, and dependency_status reports Tavily degraded (Tavily alone makes the overall status degraded) (tests/app/test_mcp_unavailable.py, test_graph_health.py, test_m4_audit_fixes.py, test_tavily_rate_limit.py, test_m4_delta_fixes.py, test_tavily_side_requests.py). Live: an invalid key, for which discovery succeeds and the call then returns a 401 inside a successful tool result; an unreachable host, for which discovery fails; and a full graph turn with the invalid key that answers with a notice while dependency_status reports Tavily degraded. App start and GET /health move to M5, and a genuine live mid-request failure (transport or 5xx during tools/call after discovery) and an unreachable-host graph turn with a dependency_status reading move to the M6 fault matrix.",
+    "T-SEC-03": "pass for logs, trace events, state, health, and stream items with a sentinel key, including call-time failure paths (tests/app/test_sec_redaction.py); the SSE clause is an M5 exit check (ADR 0025).",
+    "T-SEC-04": "pass: writes, DDL, ATTACH, PRAGMA, multiple statements, transactions, and slow queries are rejected or bounded through the Data Agent's bound run_sql, and the database file is unchanged (tests/app/test_data_agent_sql_safety.py).",
+    "T-DOC-02": "pass: the documented state fields and their base types match AgentState (tests/app/test_orchestration_doc.py).",
+    "T-RAG-08": "pass: valid, invalid, grouped, ranged, case-variant, and partial markers in streaming and final checks; invalid markers removed and traced; the final citation_check keeps them across a Sources-line repair (D1); a marker group of any length is held until it closes, a group left open at the end is checked, and invalid markers of attempts discarded by token_reset or a failed finalize are traced (D2); the patterns are linear and match what the earlier ones matched (B1, equivalence and time-bound tests); an open tail is a marker only if it follows the group grammar, possibly ending in one dangling separator or letter (L1, ADR 0032); the streamed text equals the stored answer, also after a repair of an empty answer (L2); group prefixes are held (L3); marker characters are ASCII in every pattern; the hold check is incremental (tests/app/test_agent_sources.py, test_m4_review_fixes.py, test_m4_audit_fixes.py, test_marker_patterns.py)."
+  },
+  "loop_guards": "Every call that is not run gets a not_run event and a Notes line: calls over AGENT_MAX_TOOL_CALLS_PER_ROUND add a notice naming them (D3), and invalid or unbound calls add a tool_not_run agent error; a forced final round adds a notice (tests/app/test_m4_audit_fixes.py, test_m4_review_fixes.py). Traceable to the owner's choice through ADR 0029 and the ADR 0025 header.",
+  "m2_clause_closed": "M2's T-RAG-05 and RAG-04 clause that invalid markers are removed and traced is closed in M4 for the graph's answers: every removed marker is listed in a citation_check trace event, including before a repair and in discarded attempts. M2's own records are not edited.",
+  "evidence": {
+    "offline_final": {
+      "path": "planning/evidence/m4-offline-checks-v8-20261027.json",
+      "sha256": "bfe1b736bcd65211fc44b0a9990f10a346e6d9e74c1cded1b9e7656e738a4a64",
+      "code_commit": "f12c108",
+      "recorder_runs_git_dirty": false
+    },
+    "live_final": {
+      "path": "planning/evidence/m4-live-20261027T080108Z.json",
+      "sha256": "24daa56d5896b33875f130595d26271aa6a8ebaabdfba2ac9b62ec17ebaada66",
+      "commit": "3c63b462f29f213043f0e0f7f5a6b1e79e3340ee",
+      "started_dirty": false,
+      "ended": {
+        "git_commit": "3c63b462f29f213043f0e0f7f5a6b1e79e3340ee",
+        "worktree_dirty": false
+      },
+      "passed": true
+    }
+  },
+  "earlier_live_runs_disclosed": [
+    {
+      "path": "planning/evidence/m4-live-20261027T021252Z.json",
+      "sha256": "68fc8fbd4ced35acafb461ef88405bf674ee688d6fc32b2550f14f0024cf4d5c",
+      "commit": "648f8b3",
+      "query_set": "v1",
+      "passed": false,
+      "result": "failed: Tavily 401 returned inside a successful tool result was parsed as zero results (invalid-key check and degraded turn), and the Data Agent answered PEP 701 content from model knowledge so the supervisor finished early (multi-agent)",
+      "spend_usd": 0.25549
+    },
+    {
+      "path": "planning/evidence/m4-live-20261027T030320Z.json",
+      "sha256": "a254f4c2ddfbf84d8b7a29c40b16ae5e364a8edc33e6a544775fdc650651fd49",
+      "commit": "2ad760f",
+      "query_set": "v2",
+      "passed": false,
+      "result": "failed one scorer rule: required_tools_any counted only status ok, but the correct filtered search for license-excluded PEP 3 returns empty with the notice",
+      "spend_usd": 0.390097
+    },
+    {
+      "path": "planning/evidence/m4-live-20261027T031628Z.json",
+      "sha256": "60f346b294e46962dc533f764ee17461434000ffa1db87cc0b847042eec7993a",
+      "commit": "fc91ec9",
+      "query_set": "v3",
+      "passed": false,
+      "result": "the report's own result is passed: false, because the spend pre-check skipped the greeting query (fixed in ADR 0028); every check that ran passed",
+      "spend_usd": 0.405225
+    },
+    {
+      "path": "planning/evidence/m4-live-greeting-20261027T032732Z.json",
+      "sha256": "9869f1f3a2162be7eb1e82e23cab2d46beca9cdf2d7119158c1098de21d8fe9e",
+      "commit": "404fdc9",
+      "query_set": "v3",
+      "passed": true,
+      "result": "greeting only (--only greeting); passed",
+      "spend_usd": 0.001316
+    },
+    {
+      "path": "planning/evidence/m4-live-20261027T052455Z.json",
+      "sha256": "3a986f04556001399a7da01b368cd88f5051854d455f2a1e94f171cc407fd57d",
+      "commit": "4035e3f",
+      "query_set": "v3",
+      "passed": false,
+      "result": "the ADR 0029 replacement run; failed one criterion: in web-research, Tavily returned HTTP 429 for two of three tavily_search calls (no_agent_errors); every other check passed; led to ADR 0030",
+      "spend_usd": 0.379506
+    },
+    {
+      "path": "planning/evidence/m4-live-20261027T054021Z.json",
+      "sha256": "974034bb39d682c56619b64a3f2bba9db7e1200f135e971ffc6b2d873eafd099",
+      "commit": "ed6bc15",
+      "query_set": "v3",
+      "passed": true,
+      "result": "passed every criterion after the ADR 0030 retry; superseded as M4's live evidence by the run after ADR 0032 (owner decision: its report could not show the L1 and M1 paths, and ADR 0031 and ADR 0032 changed the Tavily client and the citation handling)",
+      "spend_usd": 0.359113
+    },
+    {
+      "path": "planning/evidence/m4-live-20261027T074910Z.json",
+      "sha256": "79ed4d92e9a48626923eac3bb0994568fbabf6bc6906e952d6e7cce36fe8ddb4",
+      "commit": "cf01932",
+      "query_set": "v3",
+      "passed": false,
+      "result": "the ADR 0032 run; failed one criterion: web-research's first tavily_search returned HTTP 429, and its latency fits one retry that was also refused; every other check passed; led to ADR 0033",
+      "spend_usd": 0.312175
+    }
+  ],
+  "superseded_evidence": [
+    "planning/evidence/m4-offline-checks-20261027.json (873a964)",
+    "planning/evidence/m4-offline-checks-final-20261027.json (fc968ac)",
+    "planning/evidence/m4-offline-checks-v3-20261027.json (1f021f5)",
+    "planning/evidence/m4-offline-checks-v4-20261027.json (76277d9)",
+    "planning/evidence/m4-offline-checks-v5-20261027.json (048f99d, before the ADR 0030 retry)",
+    "planning/evidence/m4-live-20261027T052455Z.json (4035e3f; failed one criterion; superseded by the run after ADR 0030)",
+    "planning/evidence/m4-live-20261027T054021Z.json (ed6bc15; passed; superseded by the run after ADR 0032)",
+    "planning/evidence/m4-live-20261027T074910Z.json (cf01932; failed one criterion; superseded by the run after ADR 0033)",
+    "planning/evidence/m4-offline-checks-v5-20261027.json (048f99d)",
+    "planning/evidence/m4-offline-checks-v6-20261027.json (d7d812e; per-file source text wrong, see the addendum)",
+    "planning/evidence/m4-offline-checks-v7-20261027.json (3039cc9; T-MCP-03 and T-MCP-04 status text stale, see the correction record)",
+    "planning/evidence/m4-completion-v2-20261027.json, its addendum, and the correction record (superseded by this record)",
+    "planning/evidence/m4-live-verdict-20261027.json (combined verdict over fc91ec9 and 404fdc9, sha256 4883d7ace15c9c94ea10c3f023bf72988f72c93ca2c566b9e42a23a228d02456; passed, superseded by the replacement run per ADR 0029)",
+    "planning/evidence/m4-completion-20261027.json (superseded by this record)"
+  ],
+  "corrections": [
+    "T-MCP-04: the earlier record claimed a live invalid key 'failing mid-request'. That case was the invalid-key 401, which Tavily returns inside a successful tool result after a successful discovery; it was relabeled, not a transport or 5xx failure during tools/call. M4 passes T-MCP-04 at the graph and dependency-status level only; the rest moves to M5 and M6 (ADR 0029).",
+    "Export note: the standalone git archive export at facb9c4 failed one test (a stubbed live-check test read the locally built metadata database). It was fixed at ebb1b5c, test-only. The earlier record described only one more skipped test in an export.",
+    "The fc91ec9 run's own overall result is passed: false (the greeting was skipped). It was cited only through the combined verdict, which is now superseded.",
+    "Two foundation checks failed during M4: at 479bf31 (scaffold-check-1793066598484462000-7350bbd8.json: fake key values in src/graph/live_check.py and tests/app/test_graph_doubles.py matched the recorder's secret patterns; fixed in a4047b2, which passed) and at e2a2199 (scaffold-check-1793067597807102000-e2aba63a.json: typographic characters in tests/app/test_live_check.py; fixed in 65b595c, which passed). Both failed reports are kept unchanged.",
+    "The v4 offline recorder runs at 76277d9 show git_dirty true for every run after the first (m4-full-regression-v4, m4-ruff-v4, m4-ruff-format-v4, m4-mypy-v4, m4-dependency-audit-v4, m4-compatibility-offline-v4, m4-foundation-v4, m4-verify-index-v4): each earlier run's own event files were not yet committed. The v5 runs commit each run's events before the next, so all eight start clean.",
+    "All USD totals exclude Tavily credits, which are counted separately as calls.",
+    "From the addendum (m4-completion-addendum-20261027.json): (a) the v2 record wrongly said fc91ec9 was cited only through the verdict; (b) T-ORCH-01's evidence version; (c) the v6 report's per-file source text; (d) SEC-03's M4 scope; (e) the degraded-web turn also reached AGENT_MAX_TOOL_ROUNDS; (f) why ADR 0029 decision 3 lost a sentence; (g) the T-MCP-04 M4 coverage.",
+    "From the correction record (m4-completion-correction-20261027.json): the addendum's item (h) was unsupported for L1 and for one marker per group, because the stored ed6bc15 answers are the old filter's output; B1 rests on the equivalence test; L1 and M1 were not observable, which is why the owner chose a full rerun; the history path's isolation comes from live_check.py; the three M1 cases.",
+    "Event 8c10bfc12ebe (offline v8) says 287 M4 tests; the report records 283 (note event 59e97658a822).",
+    "Change event 19e8b488425c linked an ADR 0031 snapshot taken before a failed scripted edit; event 80217afc6a00 links the amended snapshot.",
+    "A failed workflow check during the ADR 0031 work had its uncommitted report deleted by mistake; note event 7d177651cfc6 records it.",
+    "ADR 0032 and its events were written after the fixes were made in the working tree and before they were committed; the prompt record was saved first.",
+    "The 429 failures at 4035e3f and cf01932 happened with the earlier Tavily key; no record shows whether the key's limit caused them."
+  ],
+  "spend": {
+    "estimated_usd_all_m4_live_runs": 2.400974,
+    "runs": {
+      "648f8b3": 0.25549,
+      "2ad760f": 0.390097,
+      "fc91ec9": 0.405225,
+      "404fdc9_greeting": 0.001316,
+      "4035e3f": 0.379506,
+      "ed6bc15": 0.359113,
+      "cf01932": 0.312175,
+      "3c63b46_final": 0.298052
+    },
+    "tavily_calls": {
+      "648f8b3": 12,
+      "2ad760f": 18,
+      "fc91ec9": 20,
+      "404fdc9_greeting": 0,
+      "4035e3f": 18,
+      "ed6bc15": 16,
+      "cf01932": 14,
+      "3c63b46_final": 13
+    },
+    "extra": "One no-credit Tavily call with an invalid key for the bad-key diagnosis (m4-live-badkey-diagnosis-20261027.json).",
+    "excludes": "Tavily credits (counted as calls above, not priced in USD).",
+    "preflight": "One tavily_search through the production client before the final run (ADR 0033): one Tavily credit, no LLM call; it succeeded on the first attempt.",
+    "tavily_key": "Recorded as a fact only (ADR 0033): before the final run, the owner replaced the Tavily credential in the assignment's .env file with a key on a higher limit. Nothing about the key is recorded, printed, or compared. Runs before the final one used the earlier key.",
+    "price_source": "src/llm/pricing.py, verified 2026-10-25; provider-reported usage"
+  },
+  "tests": {
+    "worktree_pytest": "597 passed, 209 subtests passed at f12c108 (m4-full-regression-v8)",
+    "m4_exit_check_tests": "283 passed at f12c108",
+    "new_tests": "27 in tests/app/test_m4_audit_fixes.py (23 fail on the code before ADR 0029); 17 in tests/app/test_tavily_rate_limit.py (6 fail with the retry turned off); tests/app/test_marker_patterns.py and test_m4_delta_fixes.py (ADR 0031; the marker behaviour and time-bound tests fail on 35ad7fa) extended in ADR 0032 (12 fail on 6441032); tests/app/test_tavily_side_requests.py (ADR 0032; 4 fail on 6441032)",
+    "export_note": "A git archive export lacks the semester ignore-policy mirror, so one test skips there by design; the exact split at the final head is in the exact-head PR comment (ADR 0005). At facb9c4 an export also failed one test, fixed at ebb1b5c.",
+    "m3_change": "One M3 test assertion changed from timeout to deadline for an attempt cut short by the turn deadline (ADR 0026, R6); every other M3 test is unchanged and passes."
+  },
+  "m6_inputs": {
+    "time_to_first_token_seconds": {
+      "corpus-research": 13.232,
+      "web-research": 17.626,
+      "document-summary": 27.257,
+      "web-summary": 23.926,
+      "metadata-count": 9.223,
+      "multi-agent": 27.875,
+      "license-excluded": 22.512,
+      "greeting": 4.086
+    },
+    "median_seconds": 20.069,
+    "max_seconds": 27.875,
+    "degraded_web_turn_seconds": 22.052,
+    "research_round_limit_turns_this_run": [
+      "license-excluded",
+      "degraded-web"
+    ],
+    "round_limit_note": "counts every graph turn that ran an agent, including the degraded-web turn",
+    "calls_per_round_limit_turns_this_run": [],
+    "research_round_limit_at_fc91ec9": "The Research Agent reached AGENT_MAX_TOOL_ROUNDS in 3 of 7 knowledge turns (web-research, multi-agent, license-excluded) and answered with a partial notice; in the multi-agent turn it re-verified the Data Agent's SQL count on the web (coordinator's audit).",
+    "invalid_markers_this_run": {},
+    "tavily_rate_limits": "Tavily returned HTTP 429 during a normal-volume live run (4035e3f, web-research turn). M8 should check the account's plan and rate limits before deployment.",
+    "m2_citations_pattern": "src/rag/citations.py (M2) has the same marker-pattern shape as B1; it is unchanged in M4; check and fix it under T-REL-03 and T-SEC-05.",
+    "retries_this_run": "not visible in the live report: the live tool copies a fixed list of tool-event fields that does not include attempts or waited_seconds, so a live 429 retry shows only as a successful call; the production trace carries both fields. Not-run calls (including malformed ones) do show, as tool events with status not_run and as agent errors.",
+    "not_run_calls_this_run": [],
+    "note": "Owner decision 2 (ADR 0025): overall latency tuning is M6 work."
+  },
+  "not_done_or_not_verified": [
+    "The AGENTS.md loop-guard sentence (ADR 0025) is not applied: it awaits the owner's direct confirmation in this session; otherwise it carries to M5.",
+    "The push that updates PR #29, the exact-head comment, and the merge are the coordinator's after independent verification (owner decision, ADR 0033); this session does not push.",
+    "The M5 work unit records the owner's PR approvals, the PR comment links, and the merge outcome first (ADR 0005).",
+    "T-SEC-03's SSE clause is an M5 exit check.",
+    "T-MCP-04: app start and GET /health are M5 exit checks; a live mid-request failure and an unreachable-host graph turn with a dependency_status reading are in the M6 fault matrix (ADR 0029).",
+    "The live report tool does not copy the mcp_tool_call attempts and waited_seconds fields, so the final live report cannot show whether a 429 retry happened; follow-up for the live tool (M6 fault matrix or M8).",
+    "M2's CitationStreamFilter (src/rag/citations.py) keeps its 48-character hold limit; the graph does not use it, and M2 code is unchanged in M4.",
+    "Development queries were written by the implementing agent; held-out suites run in M6 and M8.",
+    "One live run per query; model output varies between runs.",
+    "The Firestore saver (src/state) is unchanged in M4; its emulator check is part of the final exact-head checks.",
+    "M9 must state which RAG path RAGAS evaluates (the Research Agent's round chain or build_rag_chain; ADR 0023).",
+    "Merge is the coordinator's, after independent verification."
+  ],
+  "passed": true
+}
