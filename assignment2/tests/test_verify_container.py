@@ -236,6 +236,40 @@ class ImageContentTests(unittest.TestCase):
             self.assertEqual({"pkg/m.py": expected}, vc.read_records(site))
             self.assertEqual(expected, vc.record_hash(site / "pkg" / "m.py"))
 
+    def test_pyc_source(self) -> None:
+        self.assertEqual(
+            "opt/x/pkg/name.py", vc.pyc_source("opt/x/pkg/__pycache__/name.cpython-313.pyc")
+        )
+        self.assertIsNone(vc.pyc_source("opt/x/pkg/name.cpython-313.pyc"))
+        self.assertIsNone(vc.pyc_source("opt/x/pkg/__pycache__/name.py"))
+
+    def test_recompile_snippet_matches_python_bytecode(self) -> None:
+        # The in-image check, run here on a file compiled the way pip compiles.
+        import py_compile
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as holder:
+            source = Path(holder) / "pkg" / "mod.py"
+            source.parent.mkdir()
+            source.write_text("VALUE = 'x' * 3\n", encoding="utf-8")
+            pyc = Path(py_compile.compile(str(source), doraise=True))
+            name = str(pyc).lstrip("/")
+            done = subprocess.run(
+                [sys.executable, "-c", vc.RECOMPILE, name],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertEqual({name: True}, json.loads(done.stdout))
+            pyc.write_bytes(pyc.read_bytes() + b"planted")
+            done = subprocess.run(
+                [sys.executable, "-c", vc.RECOMPILE, name],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertEqual({name: False}, json.loads(done.stdout))
+
     def test_findings_keep_no_matched_text(self) -> None:
         with tempfile.TemporaryDirectory() as holder:
             prefix = Path(holder)
@@ -433,7 +467,7 @@ class ScenarioSafetyTests(unittest.TestCase):
             self.assertEqual("", (target / "src" / "a.py").read_text(encoding="utf-8"))
             self.assertEqual("probe\n", (target / ".env").read_text(encoding="utf-8"))
 
-    def test_suite_extras_leave_out_runtime_files_and_env_files(self) -> None:
+    def test_suite_extras_leave_out_runtime_files_and_real_env_files(self) -> None:
         with tempfile.TemporaryDirectory() as holder:
             root = Path(holder) / "a2"
             for name in (
@@ -446,6 +480,7 @@ class ScenarioSafetyTests(unittest.TestCase):
                 "requirements.txt",
                 ".env",
                 ".env.local",
+                ".env.example",
                 "tests/app/test_x.py",
                 "docs/sections/a.md",
                 "pyproject.toml",
@@ -453,12 +488,19 @@ class ScenarioSafetyTests(unittest.TestCase):
                 (root / name).parent.mkdir(parents=True, exist_ok=True)
                 (root / name).write_text("x\n", encoding="utf-8")
             target = Path(holder) / "repo"
-            self.assertEqual(3, vc.copy_repo_extras(root, target))
+            self.assertEqual(5, vc.copy_repo_extras(root, target))
             copied = sorted(
                 p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()
             )
             self.assertEqual(
-                ["docs/sections/a.md", "pyproject.toml", "tests/app/test_x.py"], copied
+                [
+                    ".env.example",
+                    "docs/sections/a.md",
+                    "pyproject.toml",
+                    "requirements.txt",
+                    "tests/app/test_x.py",
+                ],
+                copied,
             )
 
 

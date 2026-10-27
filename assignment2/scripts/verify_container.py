@@ -1125,6 +1125,7 @@ def layer_scan(
     per_layer: list[dict[str, Any]] = []
     reviewed: list[dict[str, Any]] = []
     unexplained: list[dict[str, Any]] = []
+    pending: list[dict[str, Any]] = []
     for index, layer in enumerate(layer_files):
         target = holder / f"layer-{index:02d}"
         try:
@@ -1151,6 +1152,8 @@ def layer_scan(
             relative = finding["path"].removeprefix(VENV_SITE + "/")
             local = target / finding["path"]
             expected = records.get(relative)
+            source = pyc_source(finding["path"])
+            source_hash = records.get(source.removeprefix(VENV_SITE + "/")) if source else None
             if (
                 finding["path"].startswith(VENV_SITE + "/")
                 and expected
@@ -1159,10 +1162,28 @@ def layer_scan(
             ):
                 entry["review"] = "installed wheel file, identical to its RECORD hash"
                 reviewed.append(entry)
+            elif (
+                source
+                and source_hash
+                and (target / source).is_file()
+                and record_hash(target / source) == source_hash
+            ):
+                entry["source"] = source
+                pending.append(entry)  # Recompiled inside the image below.
             else:
                 unexplained.append(entry)
         shutil.rmtree(target, ignore_errors=True)
         layer.unlink(missing_ok=True)
+    same = recompiled_in_image(image, sorted({entry["path"] for entry in pending}))
+    for entry in pending:
+        if same.get(entry["path"]):
+            entry["review"] = (
+                "compiled bytecode, byte-identical to compiling its RECORD-verified source "
+                "in this image"
+            )
+            reviewed.append(entry)
+        else:
+            unexplained.append(entry)
     if unexplained:
         issues.append(f"layers: {len(unexplained)} findings outside reviewed upstream content")
     by_rule: dict[str, int] = {}
@@ -1178,6 +1199,44 @@ def layer_scan(
         "reviewed_paths": sorted({entry["path"] for entry in reviewed}),
         "unexplained_findings": unexplained,
     }
+
+
+def pyc_source(path: str) -> str | None:
+    """`pkg/__pycache__/name.cpython-313.pyc` -> `pkg/name.py`."""
+    pure = PurePosixPath(path)
+    if pure.suffix != ".pyc" or pure.parent.name != "__pycache__":
+        return None
+    return str(pure.parent.parent / (pure.name.split(".", 1)[0] + ".py"))
+
+
+RECOMPILE = """
+import json, marshal, pathlib, sys
+same = {}
+for name in sys.argv[1:]:
+    pyc = pathlib.Path("/" + name)
+    source = pyc.parent.parent / (pyc.name.split(".", 1)[0] + ".py")
+    try:
+        code = compile(source.read_bytes(), str(source), "exec", dont_inherit=True)
+        same[name] = pyc.read_bytes()[16:] == marshal.dumps(code)
+    except Exception:
+        same[name] = False
+print(json.dumps(same))
+"""
+
+
+def recompiled_in_image(image: str, paths: Sequence[str]) -> dict[str, bool]:
+    """For each .pyc, whether its code (after the 16-byte header) equals compiling
+    its source with the image's own interpreter, at the same path."""
+    if not paths:
+        return {}
+    result = run(
+        ["docker", "run", "--rm", "--network", "none", image, "python", "-c", RECOMPILE, *paths],
+        timeout=300,
+    )
+    if result.returncode != 0:
+        return {}
+    data = json.loads(result.stdout.strip().splitlines()[-1])
+    return {str(key): bool(value) for key, value in data.items()}
 
 
 def base_inspect(root: Path = ROOT) -> dict[str, Any]:
@@ -1857,7 +1916,14 @@ SUITE_SKIP = {
 }
 
 
+# Tracked files the tests read that the runtime image does not hold: the
+# placeholder template (no values) and requirements.txt (used by the build stage).
+SUITE_KEEP = {".env.example"}
+
+
 def copy_repo_extras(root: Path, target: Path) -> int:
+    """Copy the tracked non-runtime files (tests, docs, planning, lockfiles) that
+    the test suite reads; never an env file other than the placeholder template."""
     count = 0
     for current, dirs, files in os.walk(root):
         relative_dir = Path(current).relative_to(root)
@@ -1868,10 +1934,12 @@ def copy_repo_extras(root: Path, target: Path) -> int:
         ]
         for name in files:
             relative = relative_dir / name
-            if name in SUITE_SKIP or ENV_FILE_NAME.match(name) or name.endswith(".pyc"):
+            if name in SUITE_SKIP or name.endswith(".pyc"):
                 continue
-            if relative.as_posix() in {"data/corpus/manifest-v2.json", "requirements.txt"}:
+            if ENV_FILE_NAME.match(name) and name not in SUITE_KEEP:
                 continue
+            if relative.as_posix() == "data/corpus/manifest-v2.json":
+                continue  # In the image already; the copy under test stays the image's.
             destination = target / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(root / relative, destination)
@@ -1948,6 +2016,7 @@ def suite_check(image: str, root: Path = ROOT) -> dict[str, Any]:
                 "-m",
                 "pytest",
                 "-q",
+                "-rfs",
                 "-p",
                 "no:cacheprovider",
                 "tests/app",
@@ -1961,6 +2030,12 @@ def suite_check(image: str, root: Path = ROOT) -> dict[str, Any]:
         "exit_code": tests.returncode,
         "summary": tail[0],
         "failed_tests": re.findall(r"^FAILED (\S+)", tests.stdout, re.MULTILINE),
+        # Short summary lines: test IDs and reasons (no keys exist in the image).
+        "short_summary": [
+            line[:300]
+            for line in tests.stdout.splitlines()
+            if line.startswith(("FAILED ", "SKIPPED ", "ERROR "))
+        ],
         "network": "none",
         "user": f"{RUNTIME_UID}:{RUNTIME_UID}",
     }
