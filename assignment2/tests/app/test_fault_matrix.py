@@ -59,10 +59,18 @@ Rows (fault; components degraded at startup / after one request):
 | metadata-db-missing | the metadata database file is deleted | metadata_db | metadata_db |
 | config-invalid-setting | two environment values fail validation | configuration | configuration |
 | config-unreadable-env-file | the .env file is not valid UTF-8 | configuration | configuration |
+| state-read-error | every conversation-store read raises | none | conversation_memory |
+| state-write-error | every conversation-store write raises | none | conversation_memory |
+| state-store-hang | store reads and writes never answer | none | conversation_memory |
+| state-store-unbuildable | the store client cannot be created | none | conversation_memory |
 
 With one provider down, `providers` stays `ok` because two providers remain usable
 (`src/graph/health.py`); the provider's own entry reports its open circuit.
-The conversation state store row is not here yet (see the placeholder in `ROWS`).
+The conversation-store rows (ADR 0040 P1) put the production `GuardedSaver`, with
+short bounds, around labeled failing savers; the store is first used by a turn, so
+startup reports nothing for them. A failed or slow read makes the turn answer
+without memory and say so in its Notes; a failed write leaves an ordinary answer and
+is reported in `state_save` and `/health`.
 Known defects are strict xfails listed in `KNOWN_DEFECTS`.
 """
 
@@ -105,6 +113,7 @@ from src.api.runtime import LoadedSettings, Runtime, load_settings, memory_statu
 from src.api.sse import FRAME_EVENTS, parse
 from src.config import Settings
 from src.llm import LLMExecutor, Timeouts
+from src.state.guard import GuardedSaver
 
 Frames = list[tuple[str, dict[str, Any]]]
 
@@ -165,9 +174,14 @@ ROWS: Final = (
     "metadata-db-missing",
     "config-invalid-setting",
     "config-unreadable-env-file",
-    # PLACEHOLDER (state store row): the conversation state store (Firestore) row is
-    # added by the M6 state-store work, not here; no test for it in this module yet.
+    "state-read-error",
+    "state-write-error",
+    "state-store-hang",
+    "state-store-unbuildable",
 )
+STATE_ROWS: Final = frozenset(r for r in ROWS if r.startswith("state-"))
+STATE_NOTE: Final = "Conversation memory could not be read"
+STATE_BOUND_SECONDS: Final = 0.3
 # Rows that need file permissions to bite (root ignores mode 000).
 PERMISSION_ROWS: Final = frozenset({"index-unreadable-dir", "index-unreadable-file"})
 
@@ -226,6 +240,18 @@ SPECS: Final[dict[str, Row]] = {
     "metadata-db-missing": Row("data", ("metadata_db",), ("metadata_db",), "notes", DATA_NOTE),
     "config-invalid-setting": Row("corpus", ("configuration",), ("configuration",), "answer"),
     "config-unreadable-env-file": Row("corpus", ("configuration",), ("configuration",), "answer"),
+    "state-read-error": Row("corpus", (), ("conversation_memory",), "notes", STATE_NOTE),
+    "state-write-error": Row("corpus", (), ("conversation_memory",), "answer"),
+    "state-store-hang": Row("corpus", (), ("conversation_memory",), "notes", STATE_NOTE),
+    "state-store-unbuildable": Row("corpus", (), ("conversation_memory",), "notes", STATE_NOTE),
+}
+# State rows: (state_load status and error kind, state_save status, the failing call
+# kinds /health names after the request).
+STATE: Final[dict[str, tuple[str, str, str, list[str]]]] = {
+    "state-read-error": ("unavailable", "ConnectionError", "not_used", ["read"]),
+    "state-write-error": ("empty", "", "failed", ["write"]),
+    "state-store-hang": ("unavailable", "TimeoutError", "not_used", ["read"]),
+    "state-store-unbuildable": ("unavailable", "PermissionError", "not_used", ["connect"]),
 }
 
 # Tavily rows: (state and error kind at startup, the mcp_tool_call status and error
@@ -297,6 +323,50 @@ class SlowReadSaver(InMemorySaver):
     async def aget_tuple(self, config: Any) -> Any:
         await asyncio.sleep(OPEN_STREAM_READ_SECONDS)
         return await super().aget_tuple(config)
+
+
+class FailingStore(InMemorySaver):
+    """LABELED TEST DOUBLE: a conversation store whose reads or writes fail, or never
+    answer, each after `OPEN_STREAM_READ_SECONDS` (so a shutdown cell's stream is
+    still open when the server stops)."""
+
+    def __init__(self, row: str) -> None:
+        super().__init__()
+        self.row = row
+
+    async def aget_tuple(self, config: Any) -> Any:
+        await asyncio.sleep(OPEN_STREAM_READ_SECONDS)
+        if self.row == "state-read-error":
+            raise ConnectionError("scripted store outage")
+        if self.row == "state-store-hang":
+            await asyncio.sleep(3600)
+        return await super().aget_tuple(config)
+
+    async def aput(self, *args: Any, **kwargs: Any) -> Any:
+        if self.row == "state-write-error":
+            raise ConnectionError("scripted store outage")
+        if self.row == "state-store-hang":
+            await asyncio.sleep(3600)
+        return await super().aput(*args, **kwargs)
+
+
+def state_store(row: str) -> GuardedSaver:
+    """The production guard, with short bounds, around the row's failing store."""
+
+    def factory() -> InMemorySaver:
+        if row == "state-store-unbuildable":
+            time.sleep(OPEN_STREAM_READ_SECONDS)
+            raise PermissionError("scripted: no credentials for the store")
+        return FailingStore(row)
+
+    return GuardedSaver(
+        factory,
+        backend="firestore",
+        durable=True,
+        name="AsyncFirestoreSaver",
+        read_seconds=STATE_BOUND_SECONDS * 2,
+        write_seconds=STATE_BOUND_SECONDS,
+    )
 
 
 def unconfigured_executor(scenario: Scenario, settings: Settings) -> LLMExecutor:
@@ -485,13 +555,16 @@ def build(
         env_file = tmp_path / ".env"
         env_file.write_bytes(b"# not UTF-8: caf\xe9\nGRAPH_HOP_LIMIT=4\n")
         loaded = loaded_from_environment(monkeypatch, values, environ={}, env_file=env_file)
+    if row in STATE_ROWS:
+        values["state_backend"] = "firestore"  # /health then describes the durable store
     settings = loaded.settings if loaded is not None else fake_settings(**values)
+    store = state_store(row) if row in STATE_ROWS else None
     world = make_world(
         tmp_path,
         scenario,
         settings=settings,
         http_factory=http_factory,
-        checkpointer=SlowReadSaver() if slow_reads else InMemorySaver(),
+        checkpointer=store or (SlowReadSaver() if slow_reads else InMemorySaver()),
         retriever=retriever,
     )
     server = world.server
@@ -520,7 +593,7 @@ def build(
         cleanup.append(lambda: os.chmod(marker, 0o600))
     elif row == "metadata-db-missing":
         world.db_path.unlink()
-    runtime = Runtime(world.deps, world.graph, memory_status(world.settings))
+    runtime = Runtime(world.deps, world.graph, memory_status(world.settings), store=store)
     app = create_app(
         loaded=loaded or LoadedSettings(settings),
         runtime_factory=lambda _: runtime,
@@ -730,6 +803,15 @@ def check_trace(row: str, frames: Frames) -> None:
         assert [(e.get("tool"), e.get("error_kind")) for e in errors] == [
             ("search_corpus", "retrieval_error")
         ], errors
+    elif row in STATE_ROWS:
+        load_status, load_kind, save_status, _ = STATE[row]
+        [load] = traces(frames, "state_load")
+        [save] = traces(frames, "state_save")
+        assert (load["status"], load.get("error_kind", "")) == (load_status, load_kind), load
+        assert save["status"] == save_status, save
+        assert load["durable"] is True and save["durable"] is True
+        if save_status == "failed":
+            assert save["error_kind"] == "ConnectionError" and "messages" not in save, save
     elif row == "metadata-db-missing":
         sql = [c for c in traces(frames, "tool_call") if c.get("tool") == "run_sql"]
         assert sql and sql[0]["status"] == "error", sql
@@ -796,6 +878,14 @@ def check_details(row: str, phase: str, body: dict[str, Any], parts: dict[str, A
     elif row == "config-invalid-setting":
         assert parts["configuration"]["rejected"] == ["graph_hop_limit", "turn_deadline_seconds"]
         assert "not-a-number" not in str(body)
+    elif row in STATE_ROWS:
+        memory = parts["conversation_memory"]
+        assert memory["backend"] == "firestore" and memory["durable"] is True, memory
+        store = memory["store"]
+        if phase == "startup":
+            assert store["status"] == "not_used_yet", store  # no store call at startup
+        else:
+            assert store["failing"] == STATE[row][3], store
     elif row == "config-unreadable-env-file":
         configuration = parts["configuration"]
         assert configuration["env_file_unreadable"] is True, configuration
