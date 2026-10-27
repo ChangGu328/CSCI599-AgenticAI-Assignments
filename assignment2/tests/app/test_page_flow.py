@@ -589,3 +589,54 @@ def test_the_routing_box_after_a_graph_crash_counts_what_the_trace_shows() -> No
     assert late["agents"] == "Agents invoked: Research Agent"
     assert late["hops"][-1] == "Finish chosen (the final answer step did not start) - done"
     assert late["meta"].startswith("0.6 s | 1 hop | 3 routed LLM calls |")
+
+
+# ------------------------------------------------------------------ R28
+
+
+def test_every_health_component_has_a_plain_language_name() -> None:
+    """R28: the health panel names `frontend`, the `dependencies` fallback, and any key
+    the page does not know in words, never as the raw key."""
+    body = {
+        "status": "degraded",
+        "components": {
+            "configuration": {"status": "ok"},
+            "frontend": {"status": "ok", "files": ["index.html", "app.js", "styles.css"]},
+            "graph": {"status": "ok"},
+            "dependencies": {
+                "status": "degraded",
+                "detail": "Dependency status could not be read (RuntimeError).",
+            },
+            "conversation_memory": {"status": "ok"},
+            "future_part": {"status": "ok"},
+        },
+    }
+    missing = {
+        "status": "degraded",
+        "components": {"frontend": {"status": "degraded", "missing": ["app.js"]}},
+    }
+    steps = [
+        {"do": "health", "body": body},
+        {"do": "refresh"},
+        {"do": "advance", "ms": 10},
+        {"do": "snapshot", "name": "health"},
+        {"do": "health", "body": missing},
+        {"do": "refresh"},
+        {"do": "advance", "ms": 10},
+        {"do": "snapshot", "name": "missing"},
+    ]
+    shots = run(steps)["snapshots"]
+    names = [row["name"] for row in shots["health"]["health"]]
+    assert names == [
+        "Configuration",
+        "Chat page files",
+        "Agent graph",
+        "Dependency checks",
+        "Conversation memory",
+        "Future part",
+    ]
+    rows = {row["name"]: row for row in shots["health"]["health"]}
+    assert rows["Chat page files"]["detail"] == " - served: index.html, app.js, styles.css"
+    assert shots["health"]["healthBadge"] == "Degraded: Dependency checks"
+    assert shots["missing"]["health"][0]["detail"] == " - missing: app.js"
+    assert shots["missing"]["healthBadge"] == "Degraded: Chat page files"

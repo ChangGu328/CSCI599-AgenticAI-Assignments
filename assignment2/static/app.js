@@ -1184,7 +1184,9 @@
 
   const HEALTH_NAMES = {
     configuration: "Configuration",
+    frontend: "Chat page files",
     graph: "Agent graph",
+    dependencies: "Dependency checks",
     providers: "LLM providers",
     vector_index: "Corpus vector index",
     metadata_db: "PEP metadata database",
@@ -1192,7 +1194,19 @@
     conversation_memory: "Conversation memory",
   };
 
+  // Every component gets a plain-language name; a key this page does not know yet is
+  // spelled out as words, never shown raw (R28).
+  function healthName(name) {
+    if (HEALTH_NAMES[name]) return HEALTH_NAMES[name];
+    const words = String(name).replace(/_/g, " ").trim();
+    return words ? words[0].toUpperCase() + words.slice(1) : "Unnamed component";
+  }
+
   function componentDetail(name, part) {
+    if (name === "frontend") {
+      if (part.missing && part.missing.length) return `missing: ${part.missing.join(", ")}`;
+      return part.files ? `served: ${part.files.join(", ")}` : "";
+    }
     if (name === "providers" && part.detail) {
       return Object.entries(part.detail)
         .map(([p, v]) => `${providerName(p)}: ${v.configured ? "configured" : "no key"}, circuit ${v.circuit}`)
@@ -1218,12 +1232,12 @@
       els.healthBadge.textContent =
         body.status === "ok"
           ? "Service OK"
-          : `Degraded: ${degraded.map(([name]) => HEALTH_NAMES[name] || name).join(", ") || "see details"}`;
+          : `Degraded: ${degraded.map(([name]) => healthName(name)).join(", ") || "see details"}`;
       els.healthList.replaceChildren();
       for (const [name, part] of Object.entries(components)) {
         const item = el("li", `health-item health-${part.status}`);
         item.appendChild(el("span", "health-status", part.status));
-        item.appendChild(el("strong", null, HEALTH_NAMES[name] || name));
+        item.appendChild(el("strong", null, healthName(name)));
         const detail = componentDetail(name, part);
         if (detail) item.appendChild(el("span", "health-detail", ` - ${detail}`));
         els.healthList.appendChild(item);
