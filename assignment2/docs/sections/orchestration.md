@@ -95,7 +95,10 @@ bypasses their append reducers.
   status `not_run` and the reason, and gets a line in the answer's Notes: calls over
   that limit add one notice per round naming them, and a call to a tool the agent
   does not have, or with invalid arguments, adds an `agent_errors` entry
-  (`tool_not_run`). After `AGENT_MAX_TOOL_ROUNDS` rounds with tool calls, a last
+  (`tool_not_run`). A call whose arguments are not valid JSON is one of these, and
+  its round counts as a tool round (ADR 0031). A message whose only calls are
+  malformed has no text and no valid call, so the executor treats it as an empty
+  response and falls back to the next provider. After `AGENT_MAX_TOOL_ROUNDS` rounds with tool calls, a last
   round runs without tools, so the agent always answers from what it has; that adds
   a notice and a line in the answer's Notes.
 - **History.** Earlier turns reach the prompts without their `[S#]`/`[W#]` markers
@@ -109,10 +112,16 @@ bypasses their append reducers.
   of the turn; any other marker is removed and listed in a `citation_check` event.
   Groups (`[S1, W2]`, ranges, case variants) are normalized to `[S1][W2]`. While
   the final answer streams, a group that has begun (`[`, a source letter, a
-  number) is held until it closes or the answer ends, however long it is; a group
-  still open at the end (`[W2`) is checked like a closed one. The invalid markers
-  stay listed after a citation repair and after a provider fallback discards a
-  streamed attempt (ADR 0029).
+  number), or a prefix of one with any amount of whitespace, is held until it
+  closes or the answer ends, however long it is. A group still open at the end is
+  checked like a closed one only if it follows the group grammar exactly without
+  its closing bracket (`[W2`, `[S1, S9`); any other unclosed `[` stays text. The
+  filter also holds trailing whitespace, so the streamed text equals the stored
+  answer. The invalid markers stay listed after a citation repair and after a
+  provider fallback discards a streamed attempt (ADR 0029, ADR 0031). Every
+  marker pattern runs in linear time: a group item never starts with whitespace,
+  and a committed test shows the patterns match exactly what the earlier ones did
+  (ADR 0031).
 - **License disclosure (ADR 0012, ADR 0027).** When `search_corpus` is filtered
   to, or `get_document` is asked for, one of the 34 PEPs whose text is excluded by
   the license gate, the tool reports that the PEP exists but that its text is not
@@ -168,7 +177,12 @@ bypasses their append reducers.
   deadline, which the agent loop derives from the turn deadline, so it never waits
   past either. A call counts once toward the breaker, however many attempts it
   makes. No other status is retried, including the plan-limit codes 432 and 433,
-  and discovery is not retried.
+  and discovery is not retried. Because the MCP client can lose a failed request's
+  status (a 429 on `notifications/initialized` surfaces as `ClosedResourceError`),
+  an httpx response hook records each response's status and Retry-After value,
+  and nothing else, for the current attempt. If Tavily becomes unavailable while
+  a retry waits, the retry is not sent. A result that cannot be read is a tool
+  error, never an exception (ADR 0031).
 - **Secrets.** The key reaches only the MCP client. Traces, state, health, and
   errors show the URL without its query string; failure details are fixed text
   plus an exception class and HTTP status; the `httpx`, `httpcore`, and `mcp`
@@ -253,7 +267,7 @@ These bound waiting and loops. None of them caps the length of an answer.
 | `TAVILY_CALL_TIMEOUT_SECONDS` | 30 | Bound on one Tavily tool call |
 | `TAVILY_RETRY_AFTER_SECONDS` | 60 | Earliest retry after a failed discovery, an auth failure, or an open breaker |
 | `TAVILY_RATE_LIMIT_RETRIES` | 1 | Retries of a Tavily call that got HTTP 429 (0 turns it off) |
-| `TAVILY_RATE_LIMIT_MAX_WAIT_SECONDS` | 10 | Longest wait before a 429 retry; the retry also fits in the call timeout and the turn deadline |
+| `TAVILY_RATE_LIMIT_MAX_WAIT_SECONDS` | 10 | Longest wait before a 429 retry, capped at run time to the call timeout minus 2 s; the retry also fits in the turn deadline |
 | `LLM_ATTEMPT_TIMEOUT_SECONDS` | 45 | One non-streaming model attempt; three must fit into the deadline minus the reserve |
 <!-- bounds:end -->
 

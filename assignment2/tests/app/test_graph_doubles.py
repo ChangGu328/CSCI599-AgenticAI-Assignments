@@ -220,6 +220,8 @@ class FakeTavilyServer:
         # object with `payload_status` (429 by default) and an optional retry_after.
         self.http_429_left = 0
         self.retry_after_header: str | None = None
+        # 429 for the next N POSTs of one JSON-RPC method, e.g. "notifications/initialized".
+        self.http_429_methods: dict[str, int] = {}
         self.payload_errors_left = 0
         self.payload_status = 429
         self.payload_retry_after: Any = None
@@ -290,13 +292,15 @@ class FakeTavilyServer:
         if scope["type"] == "http":
             query = scope.get("query_string", b"").decode()
             self.request_urls.append(f"{scope.get('path')}?{query}")
+            if self.http_429_methods and scope.get("method") == "POST":
+                receive, method = await self._peek_method(receive)
+                if self.http_429_methods.get(method or "", 0) > 0:
+                    self.http_429_methods[method or ""] -= 1
+                    await self._send_429(send)
+                    return
             if self.http_429_left > 0:
                 self.http_429_left -= 1
-                headers = []
-                if self.retry_after_header is not None:
-                    headers.append((b"retry-after", self.retry_after_header.encode()))
-                await send({"type": "http.response.start", "status": 429, "headers": headers})
-                await send({"type": "http.response.body", "body": b"rate limited"})
+                await self._send_429(send)
                 return
             if self.mode == "auth":
                 await send({"type": "http.response.start", "status": 401, "headers": []})
@@ -308,6 +312,36 @@ class FakeTavilyServer:
                 await send({"type": "http.response.body", "body": b"down"})
                 return
         await self.app(scope, receive, send)
+
+    async def _send_429(self, send: Any) -> None:
+        headers = []
+        if self.retry_after_header is not None:
+            headers.append((b"retry-after", self.retry_after_header.encode()))
+        await send({"type": "http.response.start", "status": 429, "headers": headers})
+        await send({"type": "http.response.body", "body": b"rate limited"})
+
+    async def _peek_method(self, receive: Any) -> tuple[Any, str | None]:
+        """Read the request body for its JSON-RPC method, then replay it to the app."""
+        body = b""
+        while True:
+            message = await receive()
+            body += message.get("body", b"")
+            if not message.get("more_body"):
+                break
+        try:
+            method = json.loads(body).get("method")
+        except (ValueError, AttributeError):
+            method = None
+        replayed = False
+
+        async def replay() -> Any:
+            nonlocal replayed
+            if not replayed:
+                replayed = True
+                return {"type": "http.request", "body": body, "more_body": False}
+            return await receive()
+
+        return replay, method
 
     def client_factory(
         self, headers: Any = None, timeout: Any = None, auth: Any = None

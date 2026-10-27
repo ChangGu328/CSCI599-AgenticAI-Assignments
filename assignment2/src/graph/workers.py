@@ -152,7 +152,21 @@ def make_worker(spec: AgentSpec, deps: GraphDeps) -> WorkerNode:
             record = {"agent": spec.name, **error, "hop": run.hop, "retryable": True}
             run.errors.append(record)
             tracer.emit("agent_error", node=spec.name, **record)
-        result = agent_result(run, outcome, spec=spec, started=started, error=error)
+        # The update is built before node_end, so a failure here reports once and keeps
+        # every error the agent already recorded (ADR 0031).
+        try:
+            result = agent_result(run, outcome, spec=spec, started=started, error=error)
+            update = {
+                "agent_results": [result],
+                "agent_errors": run.errors,
+                "sources": [entry.as_state() for entry in registry.new_entries()],
+                "llm_routes": run.llm_routes,
+                "notices": run.notices,
+            }
+        except Exception as failure:  # noqa: BLE001 - a worker failure never crashes the graph
+            failed = failed_update(spec, state, tracer, started, failure)
+            failed["agent_errors"] = [*run.errors, *failed["agent_errors"]]
+            return failed
         tracer.emit(
             "node_end",
             node=spec.name,
@@ -161,12 +175,6 @@ def make_worker(spec: AgentSpec, deps: GraphDeps) -> WorkerNode:
             tools_used=result["tools_used"],
             agent_ms=result["agent_ms"],
         )
-        return {
-            "agent_results": [result],
-            "agent_errors": run.errors,
-            "sources": [entry.as_state() for entry in registry.new_entries()],
-            "llm_routes": run.llm_routes,
-            "notices": run.notices,
-        }
+        return update
 
     return worker

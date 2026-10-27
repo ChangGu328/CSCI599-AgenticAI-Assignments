@@ -102,8 +102,9 @@ def test_stream_filter_holds_partial_markers_and_drops_invalid_ones() -> None:
     pieces = ["Four spaces [", "S1", ", W", "1] and [S", "9] done [W", "2"]
     out = "".join(stream.feed(piece) for piece in pieces) + stream.flush()
     # A group still open at the end ("[W2") is checked like a closed one (ADR 0029):
-    # W2 names no source, so it is removed and listed.
-    assert out == "Four spaces [S1][W1] and  done "
+    # W2 names no source, so it is removed and listed, and the space before it is not
+    # streamed either (ADR 0031, L2).
+    assert out == "Four spaces [S1][W1] and  done"
     assert stream.invalid_markers == ["S9", "W2"]
     assert stream.result().markers == ["S1", "W1"]
 

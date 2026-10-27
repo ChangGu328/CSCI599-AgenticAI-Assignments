@@ -23,6 +23,8 @@ loop guard bounds tool rounds; it never limits the length of an answer.
 A call that is not run gets a `not_run` trace event and a Notes line (ADR 0025,
 ADR 0029): calls beyond `AGENT_MAX_TOOL_CALLS_PER_ROUND` add a notice, and a call
 to a tool the agent does not have, or with invalid arguments, adds an agent error.
+A call whose arguments are not valid JSON (`invalid_tool_calls`) is such a call too,
+and its round counts as a tool round (ADR 0031).
 """
 
 from __future__ import annotations
@@ -62,6 +64,7 @@ MAX_LOG_ENTRY_CHARS: Final = 6_000
 MAX_LOG_ARGUMENT_CHARS: Final = 600
 # Bound on waiting for one tool call (tools also have their own limits).
 TOOL_TIMEOUT_SECONDS: Final = 60.0
+NOT_JSON: Final = "invalid arguments: not valid JSON."
 
 ROUND_PROMPT: Final = ChatPromptTemplate.from_messages(
     [("system", "{system}"), ("human", AGENT_ROUND_TEMPLATE)]
@@ -377,7 +380,12 @@ class AgentLoop:
         self.run.notice(notice)
         self.run.tracer.emit("notice", node=self.spec.name, agent=self.spec.name, text=notice)
 
-    async def _execute(self, round_no: int, calls: Sequence[Mapping[str, Any]]) -> None:
+    async def _execute(
+        self,
+        round_no: int,
+        calls: Sequence[Mapping[str, Any]],
+        malformed: Sequence[Mapping[str, Any]] = (),
+    ) -> None:
         """Run a round's tool calls concurrently; record each in call order as soon as it
         and every earlier call are done, so finished work survives a later deadline."""
         allowed = {tool.name: tool for tool in self.spec.tools}
@@ -421,6 +429,10 @@ class AgentLoop:
         dropped = [name for name, *_ in planned[self.max_calls :]]
         if dropped:
             self._over_limit_notice(round_no, dropped)
+        for call in malformed:
+            self._not_run(
+                round_no, str(call.get("name") or "unnamed tool"), NOT_JSON, model_error=True
+            )
 
     def _record(self, round_no: int, name: str, arguments: dict[str, Any], out: ToolOutput) -> None:
         run = self.run
@@ -490,10 +502,11 @@ class AgentLoop:
             message = await self._call_model(round_no, allow_tools, extra)
             self.run.rounds = round_no
             calls = list(message.tool_calls) if allow_tools else []
-            if not calls:
+            malformed = list(message.invalid_tool_calls) if allow_tools else []
+            if not calls and not malformed:
                 text = str(message.text)
                 break
-            await self._execute(round_no, calls)
+            await self._execute(round_no, calls, malformed)
         checked = check_markers(text, self.run.registry)
         self.run.tracer.emit(
             "citation_check",

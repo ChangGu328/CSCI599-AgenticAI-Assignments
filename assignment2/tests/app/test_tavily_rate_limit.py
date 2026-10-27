@@ -37,6 +37,7 @@ from src.config import Settings
 from src.graph import dependency_status
 from src.mcp import TavilyMCP
 from src.mcp.tavily import (
+    MIN_RETRY_SECONDS,
     RATE_LIMIT_BACKOFF_SECONDS,
     TOOL_CALL_DEADLINE,
     TRANSIENT_FAILURE_THRESHOLD,
@@ -209,10 +210,12 @@ def test_settings_bound_the_retry() -> None:
     assert defaults.tavily_rate_limit_max_wait_seconds < defaults.tavily_call_timeout_seconds
     with pytest.raises(ValidationError):
         Settings(_env_file=None, tavily_rate_limit_retries=2)  # type: ignore[call-arg]
-    with pytest.raises(ValidationError, match="TAVILY_RATE_LIMIT_MAX_WAIT_SECONDS"):
-        Settings(  # type: ignore[call-arg]
-            _env_file=None, tavily_call_timeout_seconds=5, tavily_rate_limit_max_wait_seconds=5
-        )
+    # A configuration that was valid before ADR 0030 stays valid; the wait is capped at
+    # run time instead, so the retry still fits in the call timeout (ADR 0031).
+    settings = Settings(  # type: ignore[call-arg]
+        _env_file=None, tavily_call_timeout_seconds=5, tavily_rate_limit_max_wait_seconds=10
+    )
+    assert TavilyMCP(settings)._max_wait() == 5 - MIN_RETRY_SECONDS
 
 
 @pytest.mark.asyncio

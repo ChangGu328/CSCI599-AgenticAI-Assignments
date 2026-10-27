@@ -15,10 +15,16 @@ registry order matches its `S1..Sn` numbering.
 The check keeps a marker only if it names a source in the registry; anything
 else is removed and reported in `invalid_markers` (RAG-04). Grouped markers such
 as `[S1, W2]` are normalized to `[S1][W2]`. A group still open where the answer
-ends (`[W2`) is checked the same way; an unclosed `[` elsewhere is plain text.
+ends (`[W2`) is checked the same way if it follows the group grammar exactly
+without its closing bracket; any other unclosed `[` is plain text (ADR 0031).
 `MarkerStreamFilter` applies the same rules to a token stream: a group that has
-begun (`[`, a source letter, and a number) is held until it closes or the stream
-ends, however long it is, so no marker reaches the user unchecked (ADR 0029).
+begun (`[`, a source letter, and a number), or a prefix of one, is held until it
+closes or the stream ends, however long it is, so no marker reaches the user
+unchecked (ADR 0029). The filter also holds trailing whitespace, so the streamed
+text equals the stored answer.
+
+Every pattern here runs in linear time: a group item cannot start with whitespace,
+so a run of whitespace between items has one parse (ADR 0031, review finding B1).
 """
 
 from __future__ import annotations
@@ -37,20 +43,28 @@ SourceKind = Literal["chunk", "web"]
 CitationStatus = Literal["cited", "uncited", "not_in_sources"]
 
 # Marker groups, case-insensitive (review finding C1): [S1], [s1], [S1, W2], [S1; S3],
-# [S1 S3], [S1 and S3], and ranges [S1-S4], [S1-4], [S1\u2013S4], [S1 to S4].
+# [S1 S3], [S1 and S3], and ranges [S1-S4], [S1-4], [S1\u2013S4], [S1 to S4]. An item
+# never starts with whitespace, so the patterns cannot backtrack exponentially (B1).
 _SEPARATOR: Final = r"(?:\s*(?:[,;&]|and|to|-|\u2013|\u2014)\s*|\s+)"
-_GROUP: Final = re.compile(rf"\[\s*[SW]\s*\d+(?:{_SEPARATOR}[SW]?\s*\d+)*\s*\]", re.IGNORECASE)
-_SPACED_GROUP: Final = re.compile(r"[ \t]*" + _GROUP.pattern, re.IGNORECASE)
+_ITEM: Final = r"(?:[SW]\s*)?\d+"
+# A group without its closing bracket; `_OPEN_GROUP` matches a group left open at the end.
+_GROUP_BODY: Final = rf"\[\s*[SW]\s*\d+(?:{_SEPARATOR}{_ITEM})*\s*"
+_GROUP: Final = re.compile(_GROUP_BODY + r"\]", re.IGNORECASE)
+_OPEN_GROUP: Final = re.compile(_GROUP_BODY, re.IGNORECASE)
+# Leading spaces or tabs go with a removed group; a match starts only where a run starts.
+_SPACED_GROUP: Final = re.compile(r"(?<![ \t])[ \t]*+" + _GROUP.pattern, re.IGNORECASE)
 _TOKEN: Final = re.compile(
-    r"(?P<sep>[,;&]|and|to|-|\u2013|\u2014)?\s*(?P<letter>[SW])?\s*(?P<number>\d+)",
+    r"(?:(?P<sep>[,;&]|and|to|-|\u2013|\u2014)\s*)?(?:(?P<letter>[SW])\s*)?(?P<number>\d+)",
     re.IGNORECASE,
 )
 _RANGE_SEPARATORS: Final = frozenset({"-", "\u2013", "\u2014", "to"})
 # A possible marker still being streamed: "[" followed only by marker characters.
 _PARTIAL: Final = re.compile(r"\[[\sSsWw\d,;&\-\u2013\u2014AaNnDdTtOo]*$")
-# A marker group that has begun; it is held until it closes or the stream ends.
+# A marker group that has begun, or a prefix of one ("[", "[ ", "[S", "[S "); both are
+# held until the group closes or the stream ends, however much whitespace they hold.
 _OPENED: Final = re.compile(r"\[\s*[SW]\s*\d", re.IGNORECASE)
-# Hold limit for text that only might start a marker ("[", "[ ", "[S").
+_GROUP_PREFIX: Final = re.compile(r"\[\s*(?:[SW]\s*)?", re.IGNORECASE)
+# Hold limit for other text after "[" that could still be part of a marker.
 _MAX_PARTIAL: Final = 48
 # Longest range expanded marker by marker; a longer one is invalid as a whole.
 MAX_MARKER_RANGE: Final = 50
@@ -311,14 +325,14 @@ def _rewrite(
 
 
 def _open_tail(text: str) -> int | None:
-    """Where a marker group still open at the end of `text` starts (its `[`), if any."""
+    """Where a marker group still open at the end of `text` starts (its `[`), if any.
+
+    The tail must follow the group grammar exactly, without its closing bracket
+    (`[W2`, `[S1, S9`), so ordinary words after a `[` stay text (ADR 0031, L1)."""
     start = text.rfind("[")
-    if start == -1:
+    if start == -1 or _OPEN_GROUP.fullmatch(text, start) is None:
         return None
-    tail = text[start:]
-    if _OPENED.match(tail) and _PARTIAL.fullmatch(tail):
-        return start
-    return None
+    return start
 
 
 def _rewrite_end(text: str, valid: set[str], seen: list[str], invalid: list[str]) -> str:
@@ -358,13 +372,18 @@ class MarkerStreamFilter:
         self.invalid_markers: list[str] = []
         self.text = ""
         self._buffer = ""
+        # Released whitespace not streamed yet: it waits for the next kept text, so a
+        # marker removed at the very end leaves no trailing space (ADR 0031, L2).
+        self._pending = ""
 
     def _hold_from(self) -> int:
         start = self._buffer.rfind("[")
         if start == -1:
             return len(self._buffer)
         tail = self._buffer[start:]
-        if _PARTIAL.fullmatch(tail) and (len(tail) <= _MAX_PARTIAL or _OPENED.match(tail)):
+        if _PARTIAL.fullmatch(tail) and (
+            len(tail) <= _MAX_PARTIAL or _OPENED.match(tail) or _GROUP_PREFIX.fullmatch(tail)
+        ):
             return start
         return len(self._buffer)
 
@@ -372,8 +391,13 @@ class MarkerStreamFilter:
         out = _rewrite(ready, self.valid, self.seen, self.invalid_markers, _GROUP)
         if final:
             out = _rewrite_end(out, self.valid, self.seen, self.invalid_markers)
-        self.text += out
-        return out
+        out = self._pending + out
+        if not self.text:
+            out = out.lstrip()
+        kept = out.rstrip()
+        self._pending = "" if final else out[len(kept) :]
+        self.text += kept
+        return kept
 
     def feed(self, delta: str) -> str:
         self._buffer += delta
@@ -388,7 +412,7 @@ class MarkerStreamFilter:
 
     def result(self) -> CitationResult:
         return CitationResult(
-            self.text.strip(),
+            self.text,
             list(self.seen),
             list(self.invalid_markers),
             _status(self.text, self.seen),
