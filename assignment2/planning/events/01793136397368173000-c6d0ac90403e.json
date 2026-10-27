@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T212524Z-start-m6.md",
+      "sha256": "6f53976af63217ab898dbcdd2d794994e829bc547c75f469b581a08bf829a04d"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793136397368173000-c6d0ac90403e",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instruction relayed by the coordinator: start M6 in a dedicated session on a2/m6-state-acceptance from origin/main d528e58, record the PR #30 merge outcome, the owner's merge decision and the carried-over findings first, take over the M5 page findings through a plan change, and report the budget before any paid live run.",
+  "timestamp_utc": "2026-10-27T21:26:37.368188+00:00"
+}
