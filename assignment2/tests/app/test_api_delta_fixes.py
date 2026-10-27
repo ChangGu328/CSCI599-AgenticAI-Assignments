@@ -239,19 +239,22 @@ def test_a_failed_copy_is_removed_and_not_retried(
     calls: list[Path] = []
 
     def full_disk(source: Any, target: Any, **kwargs: Any) -> Any:
+        # The copy writes file by file since ADR 0040 (R8): fail on the first file.
         calls.append(Path(target))
-        Path(target).mkdir(parents=True)
-        (Path(target) / "partial.bin").write_bytes(b"x" * 1024)
+        Path(target).write_bytes(b"x" * 1024)
         raise OSError(errno.ENOSPC, "No space left on device")
 
-    monkeypatch.setattr(shutil, "copytree", full_disk)
+    monkeypatch.setattr(shutil, "copyfile", full_disk)
     _make_read_only(index)
     try:
         for _ in range(2):
             with pytest.raises(store.IndexUnavailable, match="ENOSPC"):
                 store.open_collection(index)
         assert len(calls) == 1  # the failure is remembered, not retried
-        assert not calls[0].parent.exists()  # the partial copy is gone
+        holder = calls[0]
+        while not holder.name.startswith("a2-index-"):
+            holder = holder.parent
+        assert not holder.exists()  # the partial copy is gone
     finally:
         _make_writable(index)
         store._COPY_FAILURES.pop(index.resolve(), None)
