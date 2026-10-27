@@ -103,10 +103,13 @@ def test_online_mode_guards(tmp_path: Path) -> None:
 def test_reports_are_ascii_with_visible_escapes(tmp_path: Path) -> None:
     import json
 
-    assert live_check.ascii_text("I couldn’t — “ok” …") == 'I couldn\'t - "ok" ...'
-    assert live_check.ascii_text("café") == "caf\\u00e9"
+    assert (
+        live_check.ascii_text("I couldn\u2019t \u2014 \u201cok\u201d \u2026")
+        == 'I couldn\'t - "ok" ...'
+    )
+    assert live_check.ascii_text("caf\u00e9") == "caf\\u00e9"
     raw = tmp_path / "raw.json"
-    raw.write_text(json.dumps({"a": ["x–y"], "b": 3}), encoding="utf-8")
+    raw.write_text(json.dumps({"a": ["x\u2013y"], "b": 3}), encoding="utf-8")
     out = live_check.normalize_report(raw)
     assert out["a"] == ["x-y"] and out["b"] == 3
     assert len(out["ascii_normalization"]["raw_report_sha256"]) == 64
