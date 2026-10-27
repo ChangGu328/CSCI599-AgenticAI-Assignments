@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-live-verdict-20261027.json",
+      "sha256": "4883d7ace15c9c94ea10c3f023bf72988f72c93ca2c566b9e42a23a228d02456"
+    }
+  ],
+  "git_commit": "30554de82a3f1f7039e49ffa8f81a80e6471dd4a",
+  "id": "01793071695211693000-0354905edea6",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 combined live verdict (ADR 0028) over the full rerun at fc91ec9 and the greeting run at 404fdc9: passed. All 8 development queries passed (7 from fc91ec9, greeting from 404fdc9); T-MCP-03 and T-MCP-04 live checks and the degraded-web turn passed; suite checks over the union all hold (two companies per knowledge turn, three companies, shared tavily_search, different routes per class); git diff shows src changed only in src/graph/live_check.py between the runs. Spend across the two runs USD 0.4065.",
+  "timestamp_utc": "2026-10-27T03:28:15.211706+00:00"
+}

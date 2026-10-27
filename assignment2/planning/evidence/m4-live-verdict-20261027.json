@@ -1,0 +1,109 @@
+{
+  "captured_at_utc": "2026-10-27T03:27:54.641990+00:00",
+  "check": "M4 live verdict over several runs: T-ORCH-07, T-MCP-03 (live), T-MCP-04 (live)",
+  "degraded_turn_passed": true,
+  "first_token_seconds": {
+    "corpus-research": 12.118,
+    "document-summary": 27.244,
+    "greeting": 4.666,
+    "license-excluded": 19.675,
+    "metadata-count": 10.805,
+    "multi-agent": 39.638,
+    "web-research": 26.455,
+    "web-summary": 25.239
+  },
+  "mcp_checks_from": "planning/evidence/m4-live-20261027T031628Z.json",
+  "mcp_checks_passed": true,
+  "missing_queries": [],
+  "passed": true,
+  "production_code_diffs": [
+    {
+      "changed_src_files": [
+        "assignment2/src/graph/live_check.py"
+      ],
+      "from": "fc91ec935a3f776e9fe6aa3edce5b1e375b01033",
+      "only_the_live_check_tool_changed": true,
+      "stat": "assignment2/src/graph/live_check.py | 197 +++++++++++++++++++++++++++++++-----\n 1 file changed, 170 insertions(+), 27 deletions(-)",
+      "to": "404fdc989a99a007660a1bd4aaeb653b5ba08ad7"
+    }
+  ],
+  "queries_file": "evaluation/m4/dev_live_queries_v3.json",
+  "query_results": [
+    {
+      "failed_checks": [],
+      "from": "planning/evidence/m4-live-20261027T031628Z.json",
+      "id": "corpus-research",
+      "passed": true
+    },
+    {
+      "failed_checks": [],
+      "from": "planning/evidence/m4-live-20261027T031628Z.json",
+      "id": "web-research",
+      "passed": true
+    },
+    {
+      "failed_checks": [],
+      "from": "planning/evidence/m4-live-20261027T031628Z.json",
+      "id": "document-summary",
+      "passed": true
+    },
+    {
+      "failed_checks": [],
+      "from": "planning/evidence/m4-live-20261027T031628Z.json",
+      "id": "web-summary",
+      "passed": true
+    },
+    {
+      "failed_checks": [],
+      "from": "planning/evidence/m4-live-20261027T031628Z.json",
+      "id": "metadata-count",
+      "passed": true
+    },
+    {
+      "failed_checks": [],
+      "from": "planning/evidence/m4-live-20261027T031628Z.json",
+      "id": "multi-agent",
+      "passed": true
+    },
+    {
+      "failed_checks": [],
+      "from": "planning/evidence/m4-live-20261027T031628Z.json",
+      "id": "license-excluded",
+      "passed": true
+    },
+    {
+      "failed_checks": [],
+      "from": "planning/evidence/m4-live-greeting-20261027T032732Z.json",
+      "id": "greeting",
+      "passed": true
+    }
+  ],
+  "reports": [
+    {
+      "estimated_spend_usd": 0.405225,
+      "git_commit": "fc91ec935a3f776e9fe6aa3edce5b1e375b01033",
+      "mode": "full suite",
+      "passed": false,
+      "path": "planning/evidence/m4-live-20261027T031628Z.json",
+      "sha256": "60f346b294e46962dc533f764ee17461434000ffa1db87cc0b847042eec7993a"
+    },
+    {
+      "estimated_spend_usd": 0.001316,
+      "git_commit": "404fdc989a99a007660a1bd4aaeb653b5ba08ad7",
+      "mode": "selected queries",
+      "passed": true,
+      "path": "planning/evidence/m4-live-greeting-20261027T032732Z.json",
+      "sha256": "9869f1f3a2162be7eb1e82e23cab2d46beca9cdf2d7119158c1098de21d8fe9e"
+    }
+  ],
+  "same_query_set": true,
+  "suite_checks_over_union": {
+    "all_turns_passed": true,
+    "all_turns_ran": true,
+    "knowledge_turns_use_two_companies": true,
+    "routes_differ_across_classes": true,
+    "tavily_search_by_research_and_summary": true,
+    "three_companies_used": true
+  },
+  "total_estimated_spend_usd": 0.406541
+}
