@@ -1,0 +1,30 @@
+{
+  "captured_at_utc": "2026-10-27T22:18:22.986425+00:00",
+  "check": "Regression power of the M6 fixes committed so far (ADR 0040 regression discipline): each new test module run against a git archive of d528e58 (the M6 base) with only the new test file copied in, and against the M6 head.",
+  "head": "2e38696",
+  "base_export": "git archive d528e58 assignment2, uv sync --locked --dev (scratch directory outside the repository)",
+  "results": [
+    {
+      "items": "R27 (/index.html route) and C2 (test network guard)",
+      "tests": "tests/app/test_m6_routes.py (2), tests/app/test_m6_network_guard.py (3)",
+      "on_base": "4 failed, 1 passed",
+      "on_head": "5 passed",
+      "note": "The one test that passes on the base is a control: other single-segment paths stay 404 and earlier routes still answer. The guard tests check that the guard functions are installed before any call, so the base run sent no network traffic."
+    },
+    {
+      "items": "Checkpointer guard (T-STATE-01 offline part)",
+      "tests": "tests/app/test_state_guard.py (10)",
+      "on_base": "collection error: src.state.guard does not exist at d528e58",
+      "on_head": "10 passed",
+      "note": "A new module, so its power is the absence of the behavior at the base. The Firestore emulator checks (scripts/verify_firestore_saver.py) ran once on the working tree before commit ee3ae6f (conformance FULL, cross-process durability, and every T-STATE-01 part passed); the recorded run follows at a clean head."
+    },
+    {
+      "items": "Page findings R13, R14, R15, R16, R25, R26, R28, R29",
+      "tests": "tests/app/test_page_m6_fixes.py (22)",
+      "on_base": "15 failed, 7 passed",
+      "on_head": "22 passed",
+      "note": "The 7 that pass on the base are controls (unchanged behavior). The same counts were obtained with A2_APP_JS pointing the module at git show d528e58:assignment2/static/app.js. tests/app/test_page_render.py (12 tests) passes on both files. Reviewer probes rerun by the page agent on the new page (labeled doubles only): R13 matches the reviewers' patched output on 9 cases; R14 apostrophe, quote and angle-bracket links render; R15 three cases fixed, two controls unchanged; R16 no wake notice during the retries (the base shows it); R25 stop and drop texts; R26 '1 hop | 1 routed LLM call' after a crash; redos_all at 100k worst 16.2 ms; redos_fuzz seeds 1, 7, 42 no superlinear case; xss_fuzz 30,000 rounds 0 problems; the CommonMark comparison 0 regressions on 59 cases."
+    }
+  ],
+  "limits": "R14 is partly fixed: link URLs with square brackets, or longer than 2,048 units, still fall back to raw text. All page tests run in Node with a DOM shim; the browser recheck over labeled doubles and the live page run are separate M6 exit checks, not yet run."
+}
