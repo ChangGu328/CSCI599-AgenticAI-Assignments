@@ -557,3 +557,68 @@ def test_a_code_block_text_is_set_once() -> None:
     for name in ("closed", "open"):
         assert out[name]["codeSets"] == [1], name
         assert f"<code>{body}</code>" in out[name]["html"], name
+
+
+def test_tables_quotes_rules_and_deep_headings_render_as_elements() -> None:
+    """F7: GFM pipe tables, blockquotes, thematic breaks, and headings of levels 1 to 6
+    (ATX and setext) render as elements, not raw Markdown."""
+    table = "| PEP | Topic |\n| --- | :---: |\n| 8 | Style guide [S1] |\n| 20 | **Zen** |\n\nAfter."
+    out = run(
+        {
+            "table": table,
+            "escaped": "| a \\| b | c |\n|---|---|\n| 1 |\n| 2 | 3 | 4 |",
+            "no_delimiter": "a | b\nno delimiter here",
+            "mismatch": "| a | b |\n| --- |\n| 1 | 2 |",
+            "quote": "> Beautiful is better than ugly.\n> Explicit is better than implicit.\n>\n"
+            "> Simple is better.\n\nAfter.",
+            "rules": "Before.\n\n---\n\n* * *\n\n_ _ _\n- - -",
+            "setext": "Title\n===\nSubtitle\n---\nText",
+            "deep": "##### Five\n###### Six\n####### seven",
+            "equals": "===",
+        }
+    )
+    t = out["table"]["html"]
+    assert '<div class="table-wrap"><table class="answer-table"><thead><tr>' in t
+    assert '<th>PEP</th><th class="align-center">Topic</th>' in t
+    assert '<td>8</td><td class="align-center">Style guide <button class="marker marker-s">' in t
+    assert '<td>20</td><td class="align-center"><strong>Zen</strong></td>' in t
+    assert t.endswith("</tbody></table></div><p>After.</p></div>")
+    e = out["escaped"]["html"]
+    assert "<th>a | b</th><th>c</th>" in e
+    assert "<tr><td>1</td><td></td></tr><tr><td>2</td><td>3</td></tr>" in e
+    for name in ("no_delimiter", "mismatch"):
+        assert "<table" not in out[name]["html"], name
+    q = out["quote"]["html"]
+    assert q.startswith('<div><blockquote class="answer-quote"><p>Beautiful is better')
+    assert "<br></br>Explicit is better than implicit.</p><p>Simple is better.</p>" in q
+    assert q.endswith("</blockquote><p>After.</p></div>")
+    assert out["rules"]["html"].count('<hr class="answer-rule">') == 4
+    assert "---" not in out["rules"]["text"] and "* *" not in out["rules"]["text"]
+    s = out["setext"]["html"]
+    assert '<p class="answer-heading">Title</p><p class="answer-heading">Subtitle</p>' in s
+    d = out["deep"]["html"]
+    assert '<p class="answer-heading">Five</p><p class="answer-heading">Six</p>' in d
+    assert "<p>####### seven</p>" in d
+    assert out["equals"]["html"] == "<div><p>===</p></div>"
+
+
+def test_new_block_rules_stay_linear_on_hostile_lines() -> None:
+    """F7: the table, quote, rule, and heading rules read each line a fixed number of
+    times; hostile inputs must stay fast."""
+    import time
+
+    lines = {
+        "pipes": "|" * 40_000,
+        "rows": "| a | b |\n" * 4_000,
+        "fake_tables": "| a | b |\n| - |\n" * 2_000,
+        "wide": "|".join(["a"] * 10_000) + "\n" + "|".join(["-"] * 10_000),
+        "quotes": "> a\n" * 8_000,
+        "rules": "- - - - - - x\n" * 3_000,
+        "dashes": "-" * 40_000,
+        "hashes": "#" * 40_000 + " x",
+        "setext": "a\n---\n" * 5_000,
+        "escapes": "\\|" * 20_000,
+    }
+    started = time.monotonic()
+    run({f"{name}{n}": text for name, text in lines.items() for n in range(2)})
+    assert time.monotonic() - started < 3.0

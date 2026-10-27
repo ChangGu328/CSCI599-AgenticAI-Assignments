@@ -343,9 +343,80 @@
     return spaces.replace(/\t/g, "    ").length;
   }
 
-  // Block Markdown: paragraphs, headings, fenced code, a Notes section, and bullet
-  // or numbered lists that nest by indentation and keep their numbering across
-  // blank lines and sub-items (finding 19).
+  // Block patterns added for F7 (ADR 0049); each is anchored and bounded, so a line is
+  // read a fixed number of times. A table row is split in one pass.
+  const HEADING = /^(#{1,6})\s+(.*)$/;
+  const RULE = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
+  const SETEXT = /^ {0,3}(?:=+|-+)[ \t]*$/;
+  const QUOTE = /^ {0,3}> ?/;
+  const DELIMITER_CELL = /^:?-+:?$/;
+
+  // Cells of a pipe-table row: an unescaped "|" separates cells, and "\|" is a pipe in
+  // a cell; one outer pipe on either side is optional, as in GFM.
+  function tableCells(line) {
+    let text = line.trim();
+    if (text.startsWith("|")) text = text.slice(1);
+    if (text.endsWith("|") && !text.endsWith("\\|")) text = text.slice(0, -1);
+    const cells = [];
+    let cell = [];
+    for (let k = 0; k < text.length; k += 1) {
+      if (text[k] === "\\" && text[k + 1] === "|") {
+        cell.push("|");
+        k += 1;
+      } else if (text[k] === "|") {
+        cells.push(cell.join("").trim());
+        cell = [];
+      } else {
+        cell.push(text[k]);
+      }
+    }
+    cells.push(cell.join("").trim());
+    return cells;
+  }
+
+  function cellAlignment(delimiter) {
+    if (delimiter.startsWith(":") && delimiter.endsWith(":")) return "align-center";
+    if (delimiter.endsWith(":")) return "align-right";
+    return delimiter.startsWith(":") ? "align-left" : null;
+  }
+
+  // A GFM pipe table starting at lines[start], or null: a header row with a pipe, then
+  // a delimiter row with as many cells, then the body rows (non-blank lines with a pipe).
+  function readTable(lines, start, turn) {
+    const header = lines[start];
+    const delimiter = lines[start + 1];
+    if (!header.includes("|") || delimiter === undefined || !delimiter.includes("-")) return null;
+    const heads = tableCells(header);
+    const aligns = tableCells(delimiter);
+    if (heads.length !== aligns.length || !aligns.every((c) => DELIMITER_CELL.test(c))) return null;
+    const classes = aligns.map(cellAlignment);
+    const row = (cells, tag) => {
+      const tr = el("tr");
+      classes.forEach((align, index) => {
+        const cell = el(tag, align);
+        renderInline(cell, cells[index] || "", turn);
+        tr.appendChild(cell);
+      });
+      return tr;
+    };
+    const table = el("table", "answer-table");
+    table.appendChild(el("thead")).appendChild(row(heads, "th"));
+    const body = el("tbody");
+    let end = start + 2;
+    while (end < lines.length && lines[end].trim() && lines[end].includes("|")) {
+      body.appendChild(row(tableCells(lines[end]), "td"));
+      end += 1;
+    }
+    table.appendChild(body);
+    const wrap = el("div", "table-wrap");
+    wrap.appendChild(table);
+    return { node: wrap, end };
+  }
+
+  // Block Markdown: paragraphs, headings (ATX levels 1 to 6 and setext), fenced code,
+  // blockquotes, thematic breaks, pipe tables, a Notes section, and bullet or numbered
+  // lists that nest by indentation and keep their numbering across blank lines and
+  // sub-items (finding 19).
   function renderAnswer(container, text, turn) {
     container.replaceChildren();
     const lines = String(text).split("\n");
@@ -353,6 +424,8 @@
     let paragraph = null;
     let code = null;
     let notes = null;
+    let quote = null; // the open blockquote and its current paragraph
+    let quoteParagraph = null;
     let blank = false;
     const target = () => notes || container;
     const closeLists = () => {
@@ -371,7 +444,8 @@
       code = null;
       codeLines = [];
     };
-    for (const raw of lines) {
+    for (let index = 0; index < lines.length; index += 1) {
+      const raw = lines[index];
       const line = raw.trimEnd(); // linear time (finding 16)
       if (code) {
         if (line.trimStart().startsWith("```")) closeCode();
@@ -402,13 +476,37 @@
           target().appendChild(pre);
         }
         paragraph = null;
+        quote = null;
         continue;
       }
       if (!line.trim()) {
         blank = true;
         paragraph = null;
+        quote = null; // a blank line ends a blockquote
         continue;
       }
+      const quoted = QUOTE.exec(line);
+      if (quoted) {
+        // A run of ">" lines is one blockquote whose lines render inline; a blank ">"
+        // line starts a new paragraph in it (F7).
+        flush();
+        blank = false;
+        if (!quote) {
+          quote = el("blockquote", "answer-quote");
+          target().appendChild(quote);
+          quoteParagraph = null;
+        }
+        const content = line.slice(quoted[0].length);
+        if (!content.trim()) {
+          quoteParagraph = null;
+        } else {
+          if (quoteParagraph) quoteParagraph.appendChild(document.createElement("br"));
+          else quoteParagraph = quote.appendChild(el("p"));
+          renderInline(quoteParagraph, content, turn);
+        }
+        continue;
+      }
+      quote = null;
       const bullet = BULLET.exec(line);
       if (blank && !bullet) closeLists();
       blank = false;
@@ -419,12 +517,30 @@
         container.appendChild(notes);
         continue;
       }
-      const heading = /^(#{1,4})\s+(.*)$/.exec(line);
+      if (paragraph && SETEXT.test(line)) {
+        // "===" or "---" right under a paragraph makes it a heading (setext, F7).
+        paragraph.className = "answer-heading";
+        paragraph = null;
+        continue;
+      }
+      if (RULE.test(line)) {
+        flush();
+        target().appendChild(el("hr", "answer-rule"));
+        continue;
+      }
+      const heading = HEADING.exec(line);
       if (heading) {
         flush();
         const h = el("p", "answer-heading");
         renderInline(h, heading[2], turn);
         target().appendChild(h);
+        continue;
+      }
+      const table = !bullet && line.includes("|") ? readTable(lines, index, turn) : null;
+      if (table) {
+        flush();
+        target().appendChild(table.node);
+        index = table.end - 1;
         continue;
       }
       if (bullet) {

@@ -192,6 +192,24 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visi
 .answer p { margin: 0.35rem 0; }
 .answer ul, .answer ol { margin: 0.35rem 0; padding-left: 1.4rem; }
 .answer-heading { font-weight: 650; }
+/* Tables, blockquotes, and thematic breaks in an answer (F7, ADR 0049). */
+.answer-table { border-collapse: collapse; margin: 0.4rem 0; }
+.answer-table th, .answer-table td {
+  border: 1px solid var(--border);
+  padding: 0.25rem 0.5rem;
+  vertical-align: top;
+  text-align: left;
+}
+.answer-table th { background: var(--surface-2); font-weight: 600; }
+.answer-table .align-center { text-align: center; }
+.answer-table .align-right { text-align: right; }
+.answer-quote {
+  margin: 0.4rem 0;
+  padding: 0.1rem 0.75rem;
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+}
+.answer-rule { border: 0; border-top: 1px solid var(--border); margin: 0.6rem 0; }
 .answer-notes {
   margin-top: 0.6rem;
   padding: 0.4rem 0.7rem;
