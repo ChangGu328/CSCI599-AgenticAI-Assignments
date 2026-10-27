@@ -1019,7 +1019,16 @@
           signal: controller.signal,
           cache: "no-store",
         });
+      // Any response, a busy 409 included, shows the server is awake, so the
+      // cold-start notice never appears after it (R16).
+      const firstByte = () => {
+        if (turn.firstByteAt === null) {
+          turn.firstByteAt = performance.now();
+          if (els.notice.dataset.kind === "wake") showNotice("");
+        }
+      };
       let response = await post();
+      firstByte();
       // Right after this page's own Stop, the stopped turn may still be unwinding on
       // the server (up to 5 s); retry a busy answer briefly instead of showing an
       // error (finding D3).
@@ -1029,13 +1038,6 @@
         await new Promise((resolve) => window.setTimeout(resolve, 400));
         response = await post();
       }
-      const firstByte = () => {
-        if (turn.firstByteAt === null) {
-          turn.firstByteAt = performance.now();
-          if (els.notice.dataset.kind === "wake") showNotice("");
-        }
-      };
-      firstByte();
       if (!response.ok) {
         outcome = "failed";
         turnError(turn, await readError(response));

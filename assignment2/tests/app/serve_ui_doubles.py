@@ -19,7 +19,8 @@ Scripted behavior, chosen from words in the user's message:
   (bold around `*args`, `***x***`, URLs with parentheses, a fenced block inside a list
   item, a list that starts at 0, a URL inside link text);
 - "simulate slow stop": a long answer whose stream, when cancelled, takes
-  `SLOW_STOP_SECONDS` to unwind (the page's retry after its own Stop);
+  `--slow-stop-seconds` (default `SLOW_STOP_SECONDS`) to unwind (the page's retry
+  after its own Stop; above 4 seconds it also exercises the wake notice, R16);
 - anything else: the Research Agent searches the corpus.
 
 `--chat-delay N` holds every chat response for N seconds before its headers (to
@@ -182,6 +183,7 @@ class SlowModel(ScenarioChatModel):
     """LABELED TEST DOUBLE: streams the scripted answer one word at a time, slowly."""
 
     word_delay: float = 0.08
+    stop_seconds: float = SLOW_STOP_SECONDS
 
     async def _astream(
         self,
@@ -199,7 +201,7 @@ class SlowModel(ScenarioChatModel):
                 await asyncio.sleep(self.word_delay)
         except asyncio.CancelledError:
             if "simulate slow stop" in _user(messages):
-                await asyncio.sleep(SLOW_STOP_SECONDS)  # a call that is slow to unwind
+                await asyncio.sleep(self.stop_seconds)  # a call that is slow to unwind
             raise
         yield ChatGenerationChunk(message=AIMessageChunk(content="", usage_metadata=USAGE))  # type: ignore[arg-type]
 
@@ -246,7 +248,7 @@ class FailingResearch(SlowModel):
         return await super()._agenerate(messages, *args, **kwargs)
 
 
-def build(word_delay: float) -> tuple[Any, Any]:
+def build(word_delay: float, stop_seconds: float = SLOW_STOP_SECONDS) -> tuple[Any, Any]:
     scenario = Scenario(
         scripts={
             "supervisor": [supervisor],
@@ -263,7 +265,9 @@ def build(word_delay: float) -> tuple[Any, Any]:
     settings = fake_settings()
     server = FakeTavilyServer()
     models = {
-        p: FailingResearch(provider=p, scenario=scenario, word_delay=word_delay)
+        p: FailingResearch(
+            provider=p, scenario=scenario, word_delay=word_delay, stop_seconds=stop_seconds
+        )
         for p in ("openai", "anthropic", "google")
     }
     executor = LLMExecutor(
@@ -295,8 +299,9 @@ async def main() -> None:
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--chat-delay", type=float, default=0.0)
     parser.add_argument("--word-delay", type=float, default=0.08)
+    parser.add_argument("--slow-stop-seconds", type=float, default=SLOW_STOP_SECONDS)
     args = parser.parse_args()
-    app, server = build(args.word_delay)
+    app, server = build(args.word_delay, args.slow_stop_seconds)
     config = uvicorn.Config(
         DelayChat(app, args.chat_delay), host="127.0.0.1", port=args.port, log_level="info"
     )

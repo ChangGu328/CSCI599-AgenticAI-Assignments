@@ -1,0 +1,416 @@
+"""The chat page's turn flow, run in Node against a DOM shim (ADR 0048).
+
+The whole of `static/app.js` runs in a `vm` context with a minimal DOM, a virtual
+clock (timers and `performance.now()`), and a scripted `fetch` for `api/chat` and
+`health`. A test drives it only through the page's own wiring (form submit, the Stop
+and Reset buttons) and reads what the page shows. Chat responses are labeled test
+doubles: lists of SSE frames written here, not server or provider output. When
+`node` is not installed the tests are skipped, as in `test_page_render.py`.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+from typing import Any
+
+import pytest
+
+from src.config import ASSIGNMENT_ROOT
+
+APP_JS = ASSIGNMENT_ROOT / "static" / "app.js"
+NODE = shutil.which("node")
+pytestmark = pytest.mark.skipif(NODE is None, reason="node is not installed")
+
+DRIVER = r"""
+const fs = require("fs");
+const vm = require("vm");
+const input = JSON.parse(fs.readFileSync(0, "utf8"));
+
+// ---------------------------------------------------------------- virtual clock
+let now = 0;
+let nextId = 0;
+let timers = [];
+const clock = {
+  setTimeout(fn, ms) {
+    const id = ++nextId;
+    timers.push({ id, at: now + Math.max(0, Number(ms) || 0), fn, every: 0 });
+    return id;
+  },
+  setInterval(fn, ms) {
+    const id = ++nextId;
+    const every = Math.max(1, Number(ms) || 1);
+    timers.push({ id, at: now + every, fn, every });
+    return id;
+  },
+  clear(id) { timers = timers.filter((t) => t.id !== id); },
+};
+const settle = async () => {
+  for (let i = 0; i < 25; i++) await new Promise((r) => setImmediate(r));
+};
+async function advance(ms) {
+  const end = now + ms;
+  await settle();
+  for (;;) {
+    timers.sort((a, b) => a.at - b.at || a.id - b.id);
+    const next = timers[0];
+    if (!next || next.at > end) break;
+    now = next.at;
+    if (next.every) next.at += next.every;
+    else timers.shift();
+    next.fn();
+    await settle();
+  }
+  now = end;
+  await settle();
+}
+
+// ---------------------------------------------------------------- DOM shim
+class Text_ {
+  constructor(t) { this.data = String(t); this.parentNode = null; }
+  get textContent() { return this.data; }
+  set textContent(v) { this.data = String(v); }
+}
+class Element_ {
+  constructor(tag) {
+    this.tagName = tag.toUpperCase(); this.childNodes = []; this.parentNode = null;
+    this.className = ""; this.dataset = {}; this.attrs = {}; this.listeners = {};
+    this.hidden = false; this.disabled = false; this.value = ""; this.id = ""; this.title = "";
+    this.scrollTop = 0; this.scrollHeight = 0; this.clientHeight = 0; this.offsetWidth = 0;
+    const self = this;
+    this.classList = {
+      _set() { return new Set(self.className.split(/\s+/).filter(Boolean)); },
+      add(c) { const s = this._set(); s.add(c); self.className = [...s].join(" "); },
+      remove(c) { const s = this._set(); s.delete(c); self.className = [...s].join(" "); },
+      contains(c) { return this._set().has(c); },
+      toggle(c, force) {
+        const s = this._set(); const on = force === undefined ? !s.has(c) : Boolean(force);
+        if (on) s.add(c); else s.delete(c); self.className = [...s].join(" "); return on;
+      },
+    };
+  }
+  get children() { return this.childNodes.filter((n) => n instanceof Element_); }
+  appendChild(child) {
+    if (child.parentNode) child.parentNode.removeChild(child);
+    child.parentNode = this; this.childNodes.push(child); return child;
+  }
+  removeChild(child) {
+    this.childNodes = this.childNodes.filter((n) => n !== child); child.parentNode = null;
+  }
+  replaceChildren(...nodes) {
+    for (const c of this.childNodes) c.parentNode = null;
+    this.childNodes = []; for (const n of nodes) this.appendChild(n);
+  }
+  remove() {
+    if (this.parentNode) this.parentNode.removeChild(this);
+  }
+  get textContent() { return this.childNodes.map((n) => n.textContent).join(""); }
+  set textContent(v) {
+    this.replaceChildren();
+    if (String(v) !== "") this.appendChild(new Text_(v));
+  }
+  setAttribute(k, v) { this.attrs[k] = String(v); }
+  getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
+  addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }
+  dispatch(type, extra) {
+    const event = {
+      type, target: this, defaultPrevented: false,
+      preventDefault() { this.defaultPrevented = true; },
+      ...extra,
+    };
+    for (const fn of this.listeners[type] || []) fn(event);
+  }
+  scrollIntoView() {}
+  focus() {}
+}
+const IDS = {
+  "health-badge": "button", "session-id": "code", reset: "button", "health-panel": "section",
+  "health-refresh": "button", "health-list": "ul", "health-raw": "pre", notice: "div",
+  transcript: "div", "empty-state": "div", "chat-form": "form", query: "textarea",
+  counter: "span", "form-error": "span", activity: "span", stop: "button", send: "button",
+  "trace-turn": "span", "trace-filter": "select", "trace-list": "ol", "trace-empty": "p",
+  "citations-turn": "span", "citation-list": "ol", "citations-empty": "p",
+};
+const byId = {};
+for (const [id, tag] of Object.entries(IDS)) {
+  const e = new Element_(tag); e.id = id; byId[id] = e;
+}
+byId.transcript.appendChild(byId["empty-state"]);
+byId["trace-filter"].value = "all";
+byId.notice.hidden = true; byId.stop.hidden = true; byId["health-panel"].hidden = true;
+function walk(node, visit) {
+  if (!(node instanceof Element_)) return;
+  visit(node);
+  for (const c of node.childNodes) walk(c, visit);
+}
+function findById(id) {
+  if (byId[id]) return byId[id];
+  let found = null;
+  for (const root of Object.values(byId)) {
+    walk(root, (n) => { if (!found && n.id === id) found = n; });
+  }
+  return found;
+}
+function byClass(root, cls) {
+  const out = [];
+  walk(root, (n) => { if (n.className.split(/\s+/).includes(cls)) out.push(n); });
+  return out;
+}
+const document = {
+  getElementById: findById,
+  createElement: (t) => new Element_(t),
+  createTextNode: (t) => new Text_(t),
+  querySelectorAll: () => [],
+};
+
+// ---------------------------------------------------------------- fetch double
+let health = { status: "ok", components: {} };
+const chatQueue = [];
+const requests = [];
+function abortError() {
+  return new DOMException("The operation was aborted.", "AbortError");
+}
+function sseBody(frames, after, signal) {
+  const encoder = new TextEncoder();
+  const chunks = frames.map(
+    ([event, data]) => encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`),
+  );
+  let pending = null;
+  const onAbort = () => { if (pending) { pending(abortError()); pending = null; } };
+  if (signal) signal.addEventListener("abort", onAbort);
+  return {
+    getReader: () => ({
+      read() {
+        if (signal && signal.aborted) return Promise.reject(abortError());
+        if (chunks.length) return Promise.resolve({ value: chunks.shift(), done: false });
+        if (after === "hold") return new Promise((_, reject) => { pending = reject; });
+        if (after === "drop") return Promise.reject(new TypeError("network error"));
+        return Promise.resolve({ value: undefined, done: true });
+      },
+    }),
+  };
+}
+function response(spec, signal) {
+  const status = spec.status || 200;
+  return {
+    status,
+    ok: status >= 200 && status < 300,
+    body: sseBody(spec.frames || [], spec.after || "close", signal),
+    json: async () => spec.json || {},
+  };
+}
+function fetchDouble(url, options) {
+  const signal = options && options.signal;
+  if (url === "health") return Promise.resolve({ status: 200, ok: true, json: async () => health });
+  if (url !== "api/chat") {
+    return Promise.resolve({ status: 404, ok: false, json: async () => ({}) });
+  }
+  requests.push({ at: now, body: JSON.parse(options.body) });
+  let spec = chatQueue[0];
+  if (!spec) return Promise.reject(new TypeError("no scripted response"));
+  if (!(spec.repeatUntil !== undefined && now < spec.repeatUntil)) chatQueue.shift();
+  return new Promise((resolve, reject) => {
+    const deliver = () => {
+      if (signal && signal.aborted) reject(abortError());
+      else resolve(response(spec, signal));
+    };
+    if (spec.delayMs) clock.setTimeout(deliver, spec.delayMs);
+    else deliver();
+  });
+}
+
+// ---------------------------------------------------------------- page
+const window = {
+  location: { href: "http://127.0.0.1:8765/" },
+  crypto: globalThis.crypto,
+  setTimeout: clock.setTimeout, clearTimeout: clock.clear,
+  setInterval: clock.setInterval, clearInterval: clock.clear,
+};
+const context = vm.createContext({
+  window, document, fetch: fetchDouble, performance: { now: () => now },
+  URL, TextDecoder, TextEncoder, AbortController, console,
+});
+vm.runInContext(fs.readFileSync(input.app, "utf8"), context, { filename: "app.js" });
+
+function texts(nodes) { return nodes.map((n) => n.textContent); }
+function snapshot() {
+  const turns = byId.transcript.children.filter((n) => n.className.split(/\s+/).includes("turn"));
+  return {
+    at: now,
+    notice: {
+      hidden: byId.notice.hidden,
+      kind: byId.notice.dataset.kind || "",
+      text: byId.notice.textContent,
+    },
+    citationsTurn: byId["citations-turn"].textContent,
+    citationsEmpty: {
+      hidden: byId["citations-empty"].hidden,
+      text: byId["citations-empty"].textContent,
+    },
+    citations: byId["citation-list"].children.length,
+    trace: texts(byClass(byId["trace-list"], "trace-text")),
+    healthBadge: byId["health-badge"].textContent,
+    health: byId["health-list"].children.map((li) => ({
+      status: texts(byClass(li, "health-status")).join(""),
+      name: li.children.filter((c) => c.tagName === "STRONG").map((c) => c.textContent).join(""),
+      detail: texts(byClass(li, "health-detail")).join(""),
+    })),
+    turns: turns.map((t) => ({
+      status: texts(byClass(t, "turn-status")).join(""),
+      errors: texts(byClass(t, "error-box")),
+      chips: byClass(t, "marker").map((c) => ({
+        text: c.textContent, className: c.className, disabled: c.disabled, title: c.title,
+      })),
+      agents: texts(byClass(t, "routing-agents")).join(""),
+      hops: byClass(t, "routing-hops").flatMap((ol) => texts(ol.children)),
+      memory: texts(byClass(t, "routing-memory")).join(""),
+      meta: texts(byClass(t, "routing-meta")).join(""),
+    })),
+  };
+}
+
+(async () => {
+  const out = { snapshots: {} };
+  await advance(0);
+  for (const step of input.steps) {
+    if (step.do === "health") health = step.body;
+    else if (step.do === "respond") chatQueue.push(step);
+    else if (step.do === "send") {
+      byId.query.value = step.query;
+      byId["chat-form"].dispatch("submit");
+      await settle();
+    } else if (step.do === "stop") { byId.stop.dispatch("click"); await settle(); }
+    else if (step.do === "refresh") { byId["health-refresh"].dispatch("click"); await settle(); }
+    else if (step.do === "advance") await advance(step.ms);
+    else if (step.do === "watch") {
+      // Advance in steps and keep every snapshot (the notice can come and go).
+      const list = [];
+      for (let t = 0; t < step.ms; t += step.every) {
+        await advance(step.every);
+        list.push(snapshot());
+      }
+      out.snapshots[step.name] = list;
+    } else if (step.do === "snapshot") out.snapshots[step.name] = snapshot();
+    else throw new Error(`unknown step ${step.do}`);
+  }
+  out.requests = requests;
+  process.stdout.write(JSON.stringify(out));
+})().catch((error) => { console.error(error && error.stack || error); process.exit(1); });
+"""
+
+
+def run(steps: list[dict[str, Any]]) -> Any:
+    assert NODE is not None
+    payload = json.dumps({"app": str(APP_JS), "steps": steps})
+    result = subprocess.run(
+        [NODE, "-e", DRIVER], input=payload, capture_output=True, text=True, timeout=60
+    )
+    assert result.returncode == 0, result.stderr
+    return json.loads(result.stdout)
+
+
+# ------------------------------------------------------------------ labeled frames
+
+
+def trace(event_type: str, **fields: Any) -> list[Any]:
+    return ["trace", {"type": event_type, **fields}]
+
+
+def route(call_site: str, provider: str = "google", attempt: int = 1) -> list[Any]:
+    return trace(
+        "llm_route",
+        call_site=call_site,
+        provider=provider,
+        model=f"{provider}-test-model",
+        dimension="cost",
+        rule_id=f"{call_site}.rule",
+        reason="labeled test double",
+        attempt=attempt,
+    )
+
+
+def call(call_site: str, provider: str = "google") -> list[Any]:
+    return trace(
+        "llm_call",
+        call_site=call_site,
+        provider=provider,
+        model=f"{provider}-test-model",
+        outcome="success",
+        attempts=[{"provider": provider, "outcome": "success", "seconds": 0.4}],
+    )
+
+
+def done(status: str = "completed", **summary: Any) -> list[Any]:
+    return ["done", {"status": status, "answer_status": "complete", "summary": summary}]
+
+
+def turn_end(status: str = "completed", **summary: Any) -> list[Any]:
+    return trace("turn_end", status=status, turn_ms=600.0, **summary)
+
+
+def memory(event_type: str, status: str, messages: int = 0, **extra: Any) -> list[Any]:
+    return trace(
+        event_type,
+        status=status,
+        messages=messages,
+        checkpointer="InMemorySaver",
+        durable=False,
+        **extra,
+    )
+
+
+def answered(text: str, *extra: list[Any], citations: int = 0) -> list[list[Any]]:
+    return [
+        trace("turn_start", query_chars=10),
+        ["token", {"text": text}],
+        *extra,
+        turn_end(hops=0, llm_calls_routed=0, citations=citations),
+        done(hops=0, llm_calls_routed=0, citations=citations),
+    ]
+
+
+# ------------------------------------------------------------------ R16
+
+
+def test_no_cold_start_notice_while_the_page_retries_after_its_own_stop() -> None:
+    """R16: after Stop, the next question may get 409 while the stopped turn unwinds
+    (up to 5 s). The page retries; a 409 shows the server is awake, so the cold-start
+    notice must not appear, even past its 4 s timer."""
+    first = [trace("turn_start", query_chars=5), ["token", {"text": "PEP 8 says"}]]
+    steps = [
+        {"do": "respond", "frames": first, "after": "hold"},
+        {"do": "send", "query": "first question"},
+        {"do": "advance", "ms": 1000},
+        {"do": "stop"},
+        {"do": "advance", "ms": 20},
+        # Busy until 4.8 s after the Stop (the server's cancel bound is 5 s).
+        {"do": "respond", "status": 409, "json": {"message": "busy"}, "repeatUntil": 5800},
+        {"do": "respond", "frames": answered("Second answer.")},
+        {"do": "send", "query": "second question"},
+        {"do": "watch", "name": "retry", "ms": 6000, "every": 100},
+    ]
+    out = run(steps)
+    watched = out["snapshots"]["retry"]
+    assert not [s["at"] for s in watched if not s["notice"]["hidden"]]
+    statuses = [s["turns"][1]["status"] for s in watched]
+    assert any("still stopping; retrying" in status for status in statuses)
+    assert watched[-1]["turns"][1]["status"].startswith("Answered in")
+    assert watched[-1]["turns"][0]["status"].startswith("Stopped after")
+    assert len(out["requests"]) > 10  # it really retried past the 4 s notice timer
+    assert max(r["at"] for r in out["requests"]) >= 5800
+
+
+def test_a_slow_first_byte_still_shows_the_cold_start_notice() -> None:
+    """Control for R16: with no Stop and no response for 5 s, the notice appears after
+    4 s and goes once the server answers."""
+    steps = [
+        {"do": "respond", "frames": answered("Late answer."), "delayMs": 5000},
+        {"do": "send", "query": "a question"},
+        {"do": "watch", "name": "slow", "ms": 6000, "every": 250},
+    ]
+    watched = run(steps)["snapshots"]["slow"]
+    shown = [s["at"] for s in watched if not s["notice"]["hidden"]]
+    assert shown and min(shown) >= 4000 and max(shown) < 5000
+    assert all(s["notice"]["kind"] == "wake" for s in watched if not s["notice"]["hidden"])
+    assert "cold start" in next(s for s in watched if not s["notice"]["hidden"])["notice"]["text"]
