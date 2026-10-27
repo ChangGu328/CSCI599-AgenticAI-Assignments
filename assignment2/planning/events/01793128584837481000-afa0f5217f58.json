@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0039-snapshot-20261027.md",
+      "sha256": "03d46d74c6df8dfa8f328477a5b183d19b954a1409d439f60f1451f7525464f6"
+    }
+  ],
+  "git_commit": "b8033629dae189cbc7dd10c30417c28b1a24b907",
+  "id": "01793128584837481000-afa0f5217f58",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0039: fixes for the coordinator's delta review of M5 head 1e604de (D2 to D41), with small changes to M4 (redaction, finalize, runner, tools, graph health), M2 (read-only copy), and M1 (Tavily URL); corrections to ADR 0036; the record-name map; the owner's 16:58Z and 17:35Z run preconditions; M6, M7, and M8 inputs.",
+  "timestamp_utc": "2026-10-27T19:16:24.837500+00:00"
+}
