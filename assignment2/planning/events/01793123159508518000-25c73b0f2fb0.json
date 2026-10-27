@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-live-browser-run2-20261027.json",
+      "sha256": "36cb32f3c3f6f0f2f4c6ab9f3119cd18f363262d31bde7a5b6353061efe01764"
+    }
+  ],
+  "git_commit": "8af976fc067de3645d11f5c875eead69cd2e2c65",
+  "id": "01793123159508518000-25c73b0f2fb0",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 live browser run 2 at 8af976f (code 1e604de) passed every pre-registered criterion in all 8 turns, including the Summary Agent's tavily_search (shared MCP tool) and Reset with no leakage; LLM spend USD 0.324 under the USD 0.60 cap; 1 Tavily discovery plus 10 Tavily calls; lid closed with displays on and caffeinate, no sleep during the run.",
+  "timestamp_utc": "2026-10-27T17:45:59.508533+00:00"
+}

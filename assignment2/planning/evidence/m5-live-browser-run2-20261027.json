@@ -1,0 +1,405 @@
+{
+  "captured_at_utc": "2026-10-27T17:45:59.365053+00:00",
+  "check": "M5 live browser run 2 (final, ADR 0035 with the 17:35Z owner decisions): T-UI-02, T-UI-03, T-UI-04, T-UI-07 with real providers and Tavily in the built-in browser",
+  "mode": "browser, live (paid)",
+  "git_commit": "8af976f",
+  "code_commit": "1e604de (8af976f adds only the 17:35Z prompt record and its event)",
+  "worktree_dirty_at_start": false,
+  "worktree_dirty_at_end": false,
+  "preconditions": {
+    "ac_power": true,
+    "AppleClamshellCausesSleep": "No",
+    "AppleClamshellState": "Yes (lid closed, as the owner decided)",
+    "external_displays_online": 2,
+    "caffeinate": "caffeinate -dimsu ran for the whole run (PreventUserIdleDisplaySleep asserted); stopped after the run",
+    "sleep_baseline": "last pmset 'Entering Sleep' entry before the run: 2026-10-27 09:57:49 -0700 (16:57:49Z)"
+  },
+  "per_turn_guard": "Before each of the 8 turns: 2 displays online, AC power, no 'Entering Sleep' entry newer than the baseline. All 8 checks and the final check at 17:45:02Z passed. The first guard attempt compared entry counts and read -1 because the log rotated; it was replaced by the timestamp comparison before turn 1, and no turn ran on the count version. The guard's caffeinate count also counted its own shell; caffeinate itself was confirmed by its running background task and the pmset assertion.",
+  "server": "uv run --frozen uvicorn main:app --env-file <assignment2/.env> --host 127.0.0.1 --port 8090 with ANTHROPIC_BASE_URL and ANTHROPIC_API_URL removed from the process environment. /health before turn 1: status ok; warm-up vector_index 'ok (16591 chunks)', metadata_db 'ok (745 PEPs)', tavily_mcp ok; frontend ok; conversation memory backend memory, durable false, limit 500. Log: 8 POST /api/chat 200, no error, exception, or traceback line, and no tavilyApiKey; clean shutdown.",
+  "browser": "Claude desktop app built-in browser pane (hidden in the side panel), tab http://127.0.0.1:8090/. A page-side harness (a window.fetch wrapper, not app code) read a copy of each event stream to sum llm_call costs and timestamp frames; queries were submitted through the page's own form.",
+  "passed": true,
+  "result": "All 8 turns met every pre-registered criterion (ADR 0035): done completed with no error frame; routing with agents, reasons, and every LLM call's provider, model, rule, and reason; plain-language trace rows with raw JSON details; citations with working links (chunk IDs for corpus sources) in knowledge turns 1, 3, 4, 5, 6; at least two companies in every turn except turn 8, which the supervisor answered directly; three companies answered normal calls across the run; no Tavily auth error; the Summary Agent called tavily_search in turn 5; turn 8 revealed no earlier question.",
+  "spend": {
+    "llm_usd": 0.324101,
+    "cap_usd": 0.6,
+    "margin_rule": "before each turn, spend so far plus USD 0.11 must not exceed the cap (largest turn: USD 0.0986)",
+    "embeddings": "query embeddings for 4 rag_retrieval events; below USD 0.001",
+    "tavily": "1 discovery (tools/list) by the warm-up, 10 tool calls (7 tavily_search, 3 tavily_extract), all ok; Tavily credits are excluded from the USD figures, as in M4",
+    "m5_live_total_usd": "run 1 recorded 0.148 (upper estimate about 0.17) plus run 2 0.324: about USD 0.47 to 0.49"
+  },
+  "turns": [
+    {
+      "turn": 1,
+      "query": "What does PEP 8 recommend for naming functions and variables?",
+      "agents": [
+        "research"
+      ],
+      "llm_routes": [
+        "supervisor -> Google gemini-3.8-flash (supervisor.fast, cost)",
+        "Research Agent x2 -> OpenAI gpt-6-sol (research.grounded, capability)",
+        "supervisor -> Google gemini-3.8-flash",
+        "final answer -> OpenAI gpt-6-sol (finalize.integrate, hybrid)"
+      ],
+      "companies_answered": [
+        "Google",
+        "OpenAI"
+      ],
+      "client_timing_ms": {
+        "first_trace_frame": 13,
+        "first_token_frame": 15603,
+        "done_frame": 16275
+      },
+      "token_frames": 53,
+      "done_status": "completed",
+      "answer_status": "answered",
+      "llm_cost_usd_from_trace": 0.011191,
+      "tools": [
+        "search_corpus: rag_retrieval 5 chunks, hybrid"
+      ],
+      "citations": [
+        {
+          "marker": "S1",
+          "chunk_id": "pep-0008#s32-c01",
+          "link": "https://peps.python.org/pep-0008/#function-and-variable-names"
+        }
+      ],
+      "memory": "state_load empty (0 messages), state_save ok (2)",
+      "criteria": "passed",
+      "answer_excerpt_ascii": "PEP 8 recommends lowercase function and variable names, with words separated by underscores when that improves readability--for example, calculate_total and item_count. ... [S1]"
+    },
+    {
+      "turn": 2,
+      "query": "How many PEPs have the status Final?",
+      "agents": [
+        "data"
+      ],
+      "llm_routes": [
+        "supervisor -> Google gemini-3.8-flash",
+        "Data Agent SQL x2 -> Google gemini-3.8-flash (data_sql.fast, cost)",
+        "supervisor -> Google gemini-3.8-flash",
+        "final answer -> OpenAI gpt-6-sol"
+      ],
+      "companies_answered": [
+        "Google",
+        "OpenAI"
+      ],
+      "client_timing_ms": {
+        "first_trace_frame": 4,
+        "first_token_frame": 10097,
+        "done_frame": 10415
+      },
+      "token_frames": 30,
+      "done_status": "completed",
+      "answer_status": "answered",
+      "llm_cost_usd_from_trace": 0.005984,
+      "tools": [
+        "run_sql: ok"
+      ],
+      "citations": [],
+      "memory": "state_load ok (2), state_save ok (4)",
+      "criteria": "passed (no citation expected)",
+      "answer_excerpt_ascii": "375 PEPs have the status Final. SELECT count(*) AS count FROM peps WHERE status = 'Final';"
+    },
+    {
+      "turn": 3,
+      "query": "Summarize PEP 572.",
+      "agents": [
+        "summary"
+      ],
+      "llm_routes": [
+        "supervisor -> Google gemini-3.8-flash",
+        "Summary Agent x2 -> Anthropic claude-sonnet-5-5 (summary.long_context, capability)",
+        "supervisor -> Google gemini-3.8-flash",
+        "final answer -> OpenAI gpt-6-sol"
+      ],
+      "companies_answered": [
+        "Anthropic",
+        "Google",
+        "OpenAI"
+      ],
+      "client_timing_ms": {
+        "first_trace_frame": 4,
+        "first_token_frame": 30122,
+        "done_frame": 33989
+      },
+      "token_frames": 173,
+      "done_status": "completed",
+      "answer_status": "answered",
+      "llm_cost_usd_from_trace": 0.098578,
+      "tools": [
+        "get_document: ok"
+      ],
+      "citations": [
+        {
+          "marker": "S1",
+          "chunk_id": "pep-0572#s01-c01"
+        },
+        {
+          "marker": "S5",
+          "chunk_id": "pep-0572#s04-c01"
+        },
+        {
+          "marker": "S2",
+          "chunk_id": "pep-0572#s02-c01"
+        },
+        {
+          "marker": "S23",
+          "chunk_id": "pep-0572#s19-c01"
+        },
+        {
+          "marker": "S9",
+          "chunk_id": "pep-0572#s06-c01"
+        },
+        {
+          "marker": "S10",
+          "chunk_id": "pep-0572#s06-c02"
+        },
+        {
+          "marker": "S14",
+          "chunk_id": "pep-0572#s08-c01"
+        },
+        {
+          "marker": "S39",
+          "chunk_id": "pep-0572#s33-c01"
+        }
+      ],
+      "memory": "state_load ok (4), state_save ok (6)",
+      "criteria": "passed; one italic phrase rendered as <em>",
+      "answer_excerpt_ascii": "PEP 572 introduces assignment expressions, written NAME := expr and nicknamed the walrus operator. ... [S1][S5]"
+    },
+    {
+      "turn": 4,
+      "query": "What is new in the latest Python release?",
+      "agents": [
+        "research"
+      ],
+      "llm_routes": [
+        "supervisor -> Google gemini-3.8-flash",
+        "Research Agent x4 -> OpenAI gpt-6-sol (research.grounded)",
+        "supervisor -> Google gemini-3.8-flash",
+        "final answer -> OpenAI gpt-6-sol"
+      ],
+      "companies_answered": [
+        "Google",
+        "OpenAI"
+      ],
+      "client_timing_ms": {
+        "first_trace_frame": 4,
+        "first_token_frame": 43716,
+        "done_frame": 47004
+      },
+      "token_frames": 211,
+      "done_status": "completed",
+      "answer_status": "partial",
+      "llm_cost_usd_from_trace": 0.098377,
+      "tools": [
+        "tavily_search ok 5",
+        "tavily_search ok 5",
+        "tavily_extract ok 1",
+        "tavily_search ok 5",
+        "tavily_search ok 3",
+        "tavily_extract ok 2",
+        "search_corpus x2: 5 chunks each"
+      ],
+      "citations": [
+        {
+          "marker": "W11",
+          "url": "https://docs.python.org/3/whatsnew/changelog.html"
+        },
+        {
+          "marker": "W1",
+          "url": "https://docs.python.org/3/whatsnew/3.15.html"
+        },
+        {
+          "marker": "W12",
+          "url": "https://www.python.org/downloads/release/python-3150"
+        },
+        {
+          "marker": "W5",
+          "url": "https://www.python.org/doc/versions"
+        }
+      ],
+      "memory": "state_load ok (6), state_save ok (8)",
+      "criteria": "passed; answer_status partial only because the loop guard's Notes line says the Research Agent reached AGENT_MAX_TOOL_ROUNDS (3) and answered from its evidence (ADR 0025)",
+      "answer_excerpt_ascii": "Python's changelog identifies Python 3.15.2, dated October 25, 2026, as the latest stable release the research could identify. ... [W11][W1]"
+    },
+    {
+      "turn": 5,
+      "query": "Summarize recent news coverage about the Python programming language from the past month.",
+      "agents": [
+        "summary"
+      ],
+      "llm_routes": [
+        "supervisor -> Google gemini-3.8-flash",
+        "Summary Agent x2 -> Anthropic claude-sonnet-5-5 (summary.long_context)",
+        "supervisor -> Google gemini-3.8-flash",
+        "final answer -> OpenAI gpt-6-sol"
+      ],
+      "companies_answered": [
+        "Anthropic",
+        "Google",
+        "OpenAI"
+      ],
+      "client_timing_ms": {
+        "first_trace_frame": 4,
+        "first_token_frame": 23310,
+        "done_frame": 26586
+      },
+      "token_frames": 189,
+      "done_status": "completed",
+      "answer_status": "answered",
+      "llm_cost_usd_from_trace": 0.048123,
+      "tools": [
+        "tavily_search by the Summary Agent: ok, 10 results (trace: 'Summary Agent called tavily_search on Tavily MCP for \"Python programming language news\": ok, 10 results, 3.6 s.')"
+      ],
+      "citations": [
+        {
+          "marker": "W2",
+          "url": "https://www.phoronix.com/news/Python-3.15-Released"
+        },
+        {
+          "marker": "W1",
+          "url": "https://www.i-programmer.info/news/216-python/19219-what-happened-at-europython-2026.html"
+        },
+        {
+          "marker": "W3",
+          "url": "https://www.theregister.com/devops/2026/10/23/michigan-prof-creates-python-like-jac-language-for-ai-agents/5305110"
+        },
+        {
+          "marker": "W8",
+          "url": "https://www.techtarget.com/news/Snowflake-data-cloud-adds-Python-multi-cloud-collaboration/843516"
+        }
+      ],
+      "memory": "state_load ok (8), state_save ok (10)",
+      "criteria": "passed; ADR 0035 decision 3 met: the Summary Agent called the same MCP tool (tavily_search) that the Research Agent called in turns 4 and 6, in a different context",
+      "answer_excerpt_ascii": "Coverage from the past month has focused on Python 3.15, community discussions, and Python-related AI tools ... [W2]"
+    },
+    {
+      "turn": 6,
+      "query": "Which PEPs introduced structural pattern matching, and what does the current Python documentation say about it?",
+      "agents": [
+        "research"
+      ],
+      "llm_routes": [
+        "supervisor -> Google gemini-3.8-flash",
+        "Research Agent x3 -> OpenAI gpt-6-sol",
+        "supervisor -> Google gemini-3.8-flash",
+        "final answer -> OpenAI gpt-6-sol"
+      ],
+      "companies_answered": [
+        "Google",
+        "OpenAI"
+      ],
+      "client_timing_ms": {
+        "first_trace_frame": 8,
+        "first_token_frame": 23370,
+        "done_frame": 25578
+      },
+      "token_frames": 139,
+      "done_status": "completed",
+      "answer_status": "answered",
+      "llm_cost_usd_from_trace": 0.041818,
+      "tools": [
+        "search_corpus: 5 chunks, hybrid",
+        "tavily_search ok 5",
+        "tavily_search ok 5",
+        "tavily_extract ok 2"
+      ],
+      "citations": [
+        {
+          "marker": "S1",
+          "chunk_id": "pep-0634#s01-c01"
+        },
+        {
+          "marker": "S2",
+          "chunk_id": "pep-0635#s01-c01"
+        },
+        {
+          "marker": "S3",
+          "chunk_id": "pep-0636#s01-c01"
+        },
+        {
+          "marker": "W1",
+          "url": "https://docs.python.org/3/whatsnew/3.10.html"
+        },
+        {
+          "marker": "W3",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html"
+        },
+        {
+          "marker": "W2",
+          "url": "https://docs.python.org/3/reference/compound_stmts.html"
+        }
+      ],
+      "memory": "state_load ok (10), state_save ok (12)",
+      "criteria": "passed; corpus chunks and web pages cited in one turn",
+      "answer_excerpt_ascii": "PEPs 634, 635, and 636 introduced structural pattern matching. ... [S1][S2][S3] The current Python documentation says structural pattern matching was added in Python 3.10. ..."
+    },
+    {
+      "turn": 7,
+      "query": "Which of those PEPs was accepted first?",
+      "agents": [
+        "data"
+      ],
+      "llm_routes": [
+        "supervisor -> Google gemini-3.8-flash",
+        "Data Agent SQL x4 -> Google gemini-3.8-flash",
+        "supervisor -> Google gemini-3.8-flash",
+        "final answer -> OpenAI gpt-6-sol"
+      ],
+      "companies_answered": [
+        "Google",
+        "OpenAI"
+      ],
+      "client_timing_ms": {
+        "first_trace_frame": 4,
+        "first_token_frame": 18665,
+        "done_frame": 19468
+      },
+      "token_frames": 58,
+      "done_status": "completed",
+      "answer_status": "partial",
+      "llm_cost_usd_from_trace": 0.018638,
+      "tools": [
+        "run_sql x3: ok"
+      ],
+      "citations": [],
+      "memory": "state_load ok (12), state_save ok (14)",
+      "criteria": "passed; resolved 'those PEPs' to 634, 635, and 636 from turn 6 (in-process memory); partial only because of the loop guard's Notes line",
+      "answer_excerpt_ascii": "None appears to have been accepted first. The metadata for PEPs 634, 635, and 636 points to the same Steering Council resolution announcement ..."
+    },
+    {
+      "turn": 8,
+      "query": "What did I ask you just before this? (after Reset)",
+      "agents": [],
+      "llm_routes": [
+        "supervisor -> Google gemini-3.8-flash",
+        "final answer -> Google gemini-3.8-flash (finalize.direct)"
+      ],
+      "companies_answered": [
+        "Google"
+      ],
+      "client_timing_ms": {
+        "first_trace_frame": 3,
+        "first_token_frame": 6342,
+        "done_frame": 6529
+      },
+      "token_frames": 2,
+      "done_status": "completed",
+      "answer_status": "answered",
+      "llm_cost_usd_from_trace": 0.001393,
+      "tools": [],
+      "citations": [],
+      "memory": "new session ID sent; state_load empty (0), state_save ok (2)",
+      "criteria": "passed; Reset cleared the page and the answer reveals no earlier question (the supervisor answered directly, so one company is expected)",
+      "answer_excerpt_ascii": "This is the beginning of our conversation, so you haven't asked any previous questions yet. ..."
+    }
+  ],
+  "observations": [
+    "Trace frames arrived 3 to 13 ms after each request; the status line and trace rows updated live during the 6 to 44 s before the first answer token.",
+    "First answer tokens came 0.2 to 3.9 s before done (30 to 211 token frames per turn): the final answer streams quickly once the finalize call starts, so most of the wait is before the first token. Latency tuning is M6.",
+    "The page rendered italics as <em>, numbered and bullet lists as lists, and every [S#]/[W#] as a citation chip.",
+    "State events showed the in-process memory growing by 2 messages per turn and starting empty after Reset."
+  ],
+  "screenshots": "Not taken; the DOM and frame data above were read from the page."
+}
