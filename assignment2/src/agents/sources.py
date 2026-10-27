@@ -348,10 +348,15 @@ def _open_tail(text: str) -> int | None:
 
 
 def _rewrite_end(text: str, valid: set[str], seen: list[str], invalid: list[str]) -> str:
-    """Check a marker group left open at the very end of the text, like a closed one."""
-    start = _open_tail(text)
+    """Check a marker group left open at the very end of the text, like a closed one.
+
+    Trailing whitespace of any kind (a no-break space too) is ignored first, as
+    `check_markers` does, so the streamed and the stored answer agree (M4 input,
+    ADR 0040 P4)."""
+    start = _open_tail(text.rstrip())
     if start is None:
         return text
+    text = text.rstrip()
     head = text[:start]
     lead = len(head) - len(head.rstrip(" \t"))
     return head[: len(head) - lead] + _rewrite_group(text[start - lead :], valid, seen, invalid)
@@ -393,11 +398,12 @@ class MarkerStreamFilter:
         self.valid = set(registry.by_marker())
         self.seen: list[str] = []
         self.invalid_markers: list[str] = []
-        self.text = ""
+        self._parts: list[str] = []
         self._buffer = ""
         # Released whitespace not streamed yet: it waits for the next kept text, so a
-        # marker removed at the very end leaves no trailing space (ADR 0031, L2).
-        self._pending = ""
+        # marker removed at the very end leaves no trailing space (ADR 0031, L2). Kept
+        # as a list, so a long whitespace run costs linear time (M4 input, ADR 0040 P4).
+        self._pending: list[str] = []
         # How the held tail (then the whole buffer) was classified, so a long held
         # group is never rescanned: "opened", "prefix", "short", or None (ADR 0032).
         self._held: str | None = None
@@ -405,7 +411,14 @@ class MarkerStreamFilter:
 
     @staticmethod
     def _classify(tail: str) -> str | None:
-        """Whether a tail that starts with "[" may still be a marker, and how."""
+        """Whether a tail that starts with "[" may still be a marker, and how.
+
+        Trailing whitespace of any kind is held like ASCII spaces, so a group left
+        open before a no-break space at the end is checked as `check_markers` does
+        (M4 input, ADR 0040 P4)."""
+        stripped = tail.rstrip()
+        if stripped != tail and stripped:
+            tail = stripped
         if _PARTIAL.fullmatch(tail) is None:
             return None
         if _OPENED.match(tail):
@@ -416,12 +429,12 @@ class MarkerStreamFilter:
 
     def _extend(self, delta: str) -> str | None:
         """Classify the held "opened" or "prefix" tail plus `delta` (with no "[")."""
-        if any(ch not in _HOLD_CHARS for ch in delta):
+        if any(ch not in _HOLD_CHARS and not ch.isspace() for ch in delta):
             return None
         if self._held == "opened":
             return "opened"
         for ch in delta:
-            if ch in _SPACE:
+            if ch in _SPACE or ch.isspace():
                 continue
             if ch in _LETTERS and not self._prefix_letter:
                 self._prefix_letter = True
@@ -448,16 +461,29 @@ class MarkerStreamFilter:
         self._held = kind
         return len(buffer) if kind is None else start
 
+    @property
+    def text(self) -> str:
+        """The text released so far."""
+        return "".join(self._parts)
+
     def _release(self, ready: str, *, final: bool = False) -> str:
         out = _rewrite(ready, self.valid, self.seen, self.invalid_markers, _GROUP)
         if final:
             out = _rewrite_end(out, self.valid, self.seen, self.invalid_markers)
-        out = self._pending + out
-        if not self.text:
-            out = out.lstrip()
-        kept = out.rstrip()
-        self._pending = "" if final else out[len(kept) :]
-        self.text += kept
+        body = out.rstrip()
+        if not body:
+            # Whitespace only: it waits for the next kept text (never rescanned).
+            if final:
+                self._pending.clear()
+            elif out:
+                self._pending.append(out)
+            return ""
+        kept = "".join(self._pending) + body
+        self._pending = [] if final else [out[len(body) :]]
+        if not self._parts:
+            kept = kept.lstrip()
+        if kept:
+            self._parts.append(kept)
         return kept
 
     def feed(self, delta: str) -> str:
