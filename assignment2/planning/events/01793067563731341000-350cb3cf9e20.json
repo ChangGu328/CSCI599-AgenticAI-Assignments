@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-live-badkey-diagnosis-20261027.json",
+      "sha256": "2fc5fff3225496a6dfa896392d8fc26a26d3711d9f3708a3e53abe990036002f"
+    }
+  ],
+  "git_commit": "648f8b36b809ac845f7d03cdd56164772039aef1",
+  "id": "01793067563731341000-350cb3cf9e20",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Diagnosis of the failed T-MCP-04 invalid-key check: Tavily Remote MCP lists tools without a valid key and returns HTTP 401 as a JSON error object inside a successful tool result; one no-credit call with the invalid key confirmed the shape. Fix proposed, not yet applied.",
+  "timestamp_utc": "2026-10-27T02:19:23.731355+00:00"
+}

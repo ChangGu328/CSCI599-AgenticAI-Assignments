@@ -1,0 +1,24 @@
+{
+  "captured_at_utc": "2026-10-27T02:17:53.302552+00:00",
+  "purpose": "Diagnose why the T-MCP-04 invalid-key check in m4-live-20261027T021252Z.json did not fail.",
+  "git_commit": "648f8b36b809ac845f7d03cdd56164772039aef1",
+  "method": "One discovery and one tavily_search call to the real Tavily Remote MCP endpoint with the deliberately invalid key tvly-invalid-m4 (no Tavily credits). The raw tool message was printed through the redactor to a scratch terminal and summarized here; no real key was used.",
+  "observed": {
+    "discovery_with_invalid_key": "succeeded: tools/list returned the five Tavily tools",
+    "tool_message_status": "success (the MCP result was not flagged as an error)",
+    "text_content": "a JSON object with keys error, status, detail, documentation",
+    "json_fields": {
+      "error": "Search failed",
+      "status": 401,
+      "detail.error": "Unauthorized: missing or invalid API key.",
+      "documentation": "https://docs.tavily.com/documentation/api-reference/endpoint/search"
+    },
+    "structured_content": "the same JSON object"
+  },
+  "effect_on_m4": [
+    "TavilyMCP.call returned status ok with zero results instead of an auth failure.",
+    "The invalid-key check and the degraded-web turn therefore failed their pre-registered criteria: no failed web call, no notice in the answer, health still available.",
+    "In the degraded turn the Research Agent retried web search five times across four rounds because each call looked like an empty result."
+  ],
+  "proposed_fix": "Treat a Tavily result whose JSON (text or structured content) carries an error and an HTTP status of 400 or above as a failed call: 401 or 403 is auth (mark Tavily unavailable), 429 and Tavily's plan-limit statuses are rate_limit, 5xx is server_error, others http_error; keep fixed text only, never the server's message. Add an offline test that replays this exact payload shape."
+}

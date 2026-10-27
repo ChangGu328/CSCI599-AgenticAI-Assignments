@@ -3,6 +3,8 @@
     uv run --frozen python -m src.graph.live_check --plan
     uv run --frozen python -m src.graph.live_check --online --env-file <.env> \
         --max-usd 1.00 --report <fresh evidence path>
+    uv run --frozen python -m src.graph.live_check --normalize <raw report> \
+        --report <fresh evidence path>
 
 `--plan` makes no call: it validates the development query set and prints the
 planned runs with call and cost estimates.
@@ -26,7 +28,11 @@ usage times the dated prices in `src.llm.pricing`, plus query embeddings) is
 compared with `--max-usd` (never above 1.00); at the cap the run stops and says
 which turns did not run. The report keeps route decisions, tool calls, citations,
 timings, usage, cost, and a short answer excerpt. It never keeps secrets: every
-value passes through the redactor before it is written.
+value passes through the redactor before it is written. Evidence must be ASCII
+English text, so model-written text is transliterated (typographic quotes and
+dashes become ASCII; any other non-ASCII character becomes a visible `\\uXXXX`
+escape). `--normalize` applies the same transformation to a report written before
+this rule existed and records the raw file's SHA-256.
 """
 
 from __future__ import annotations
@@ -78,6 +84,47 @@ TURN_ESTIMATE_USD: Final[dict[str, float]] = {
     "greeting": 0.004,
     "degraded-web": 0.05,
 }
+
+
+_ASCII_MAP: Final[dict[str, str]] = {
+    "\u2018": "'",
+    "\u2019": "'",
+    "\u201c": '"',
+    "\u201d": '"',
+    "\u2013": "-",
+    "\u2014": "-",
+    "\u2026": "...",
+    "\u00a0": " ",
+    "\u2022": "*",
+    "\u2192": "->",
+}
+
+
+def ascii_text(value: str) -> str:
+    """Transliterate common typography; show any other non-ASCII character as an escape."""
+    return "".join(ch if ch.isascii() else _ASCII_MAP.get(ch, f"\\u{ord(ch):04x}") for ch in value)
+
+
+def ascii_value(value: Any) -> Any:
+    if isinstance(value, str):
+        return ascii_text(value)
+    if isinstance(value, dict):
+        return {ascii_text(str(k)): ascii_value(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [ascii_value(item) for item in value]
+    return value
+
+
+def normalize_report(raw_path: Path) -> dict[str, Any]:
+    """An ASCII copy of a raw report, with the raw file's SHA-256 recorded."""
+    raw = json.loads(raw_path.read_text(encoding="utf-8"))
+    normalized: dict[str, Any] = ascii_value(raw)
+    normalized["ascii_normalization"] = {
+        "raw_report_sha256": _sha256(raw_path),
+        "rule": "typographic quotes, dashes, ellipsis, bullet, arrow, and no-break space "
+        "mapped to ASCII; any other non-ASCII character written as a \\uXXXX escape",
+    }
+    return normalized
 
 
 def load_queries(path: Path) -> dict[str, Any]:
@@ -496,7 +543,7 @@ async def online_report(
             "Costs are estimates from provider-reported usage and dated prices.",
         ],
     }
-    cleaned: dict[str, Any] = redactor.value(report)
+    cleaned: dict[str, Any] = ascii_value(redactor.value(report))
     return cleaned
 
 
@@ -505,6 +552,7 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--plan", action="store_true", help="Validate and estimate; no calls.")
     mode.add_argument("--online", action="store_true", help="Run the bounded live checks.")
+    mode.add_argument("--normalize", help="Write an ASCII copy of an existing raw report.")
     parser.add_argument("--env-file", help="The .env file with the provider and Tavily keys.")
     parser.add_argument("--max-usd", type=float, default=HARD_LIMIT_USD)
     parser.add_argument("--report", help="A fresh evidence path (never overwritten).")
@@ -512,6 +560,14 @@ def main(argv: list[str] | None = None) -> int:
     queries = load_queries(resolve(QUERIES_PATH))
     if args.plan:
         print(json.dumps(plan(queries), indent=2))
+        return 0
+    if args.normalize:
+        if not args.report or Path(args.report).exists():
+            raise SystemExit("--normalize needs a fresh --report path.")
+        normalized = normalize_report(Path(args.normalize))
+        Path(args.report).write_text(
+            json.dumps(normalized, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
         return 0
     if not args.env_file or not args.report:
         raise SystemExit("--online needs --env-file and --report.")
