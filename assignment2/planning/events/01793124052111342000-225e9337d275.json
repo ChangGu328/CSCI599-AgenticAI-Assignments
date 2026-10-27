@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-gitleaks-baseline-proof-20261027.json",
+      "sha256": "5bda521defa8a241846052c12b0ac357466c269b81cbe05be2e505ee5d3338d7"
+    }
+  ],
+  "git_commit": "8feeb3e57aaf254a42a3ccfabe59ff0e1b48ed41",
+  "id": "01793124052111342000-225e9337d275",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Gitleaks baseline proofs: the full history with the A1 configuration, --redact=100, and the 246-entry reviewed baseline is clean; a planted new digest finding in an event is still reported; the baseline file triggers no rule under either configuration.",
+  "timestamp_utc": "2026-10-27T18:00:52.111353+00:00"
+}

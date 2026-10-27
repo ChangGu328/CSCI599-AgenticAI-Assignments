@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0034-snapshot-20261027.md",
+      "sha256": "e74f7aae88b9522c90b1c92ffbca2ef9a75840ae36826a5c432af6d5370edd38"
+    }
+  ],
+  "git_commit": "1ca4719a6afd18d5181328ef4d6a2c52e46c2e25",
+  "id": "01793097480646093000-312230acf5cf",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0034 (agent decisions within the authorized M5 scope): own SSE framing with error-then-done and done-last guarantees, the frame mapping, input and session bounds, health composition, startup that never stops, a background warm-up that opens the index and runs Tavily discovery once after startup (flagged for the coordinator), a chunk viewer route, in-process memory until M6, and the chat page design.",
+  "timestamp_utc": "2026-10-27T10:38:00.646113+00:00"
+}

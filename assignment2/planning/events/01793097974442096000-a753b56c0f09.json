@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0035-snapshot-20261027.md",
+      "sha256": "6d4222fb89b339fdd0da0bbccec00d2d50c73ded1e90c528fb77fb87724ab497"
+    }
+  ],
+  "git_commit": "345d60e014936962e40f1d7522bceedf499ae2e4",
+  "id": "01793097974442096000-a753b56c0f09",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0035: the owner's three live-run decisions, and this session's pre-registered run design: 8 turns, pass criteria, page-side cost cap, and ANTHROPIC_BASE_URL removed from the server environment.",
+  "timestamp_utc": "2026-10-27T10:46:14.442108+00:00"
+}

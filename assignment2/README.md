@@ -1,8 +1,11 @@
 # Assignment 2: Multi-Agent System with RAG and Orchestration
 
-Status: M0 and M1 complete (dependencies locked, providers and Tavily verified,
-Firestore saver verified on the emulator). The agents, API, and UI are not built
-yet, and nothing is deployed.
+Status: M0 to M5 complete (see [planning/STATUS.md](planning/STATUS.md)):
+dependencies locked, the RAG pipeline with chunk-level citations, the
+multi-provider router, the supervisor graph with three agents and the shared
+Tavily MCP tool, and the FastAPI SSE API with the vanilla chat page, which runs
+locally. Durable state (M6), the container (M7), and the Cloud Run deployment (M8)
+are not built yet, and nothing is deployed.
 
 The goal is a LangGraph supervisor with three specialized agents, RAG over a real
 corpus, Tavily Remote MCP for live knowledge, and routing across at least two LLM
@@ -41,5 +44,41 @@ uv run --frozen python scripts/compatibility.py --offline
 The live probes (`--online`) need `assignment2/.env`; copy `.env.example` to
 create it.
 
-Setup, local run, deployment, provider requirements, and cost information will be
-added as the milestones deliver them.
+## Run the app locally
+
+The chat page and API need the generated corpus index (`chroma_index/` and
+`data/generated/`, not in Git) and provider keys in `assignment2/.env` for full
+answers. Without them the app still starts, `/health` names what is missing, and
+answers degrade with a notice. To build the index from the pinned PEP corpus (the
+full sequence and its checks are in
+[docs/sections/rag-pipeline.md](docs/sections/rag-pipeline.md), Section
+"Commands"):
+
+```sh
+uv run --frozen python -m src.rag.ingest estimate   # token and cost estimate (free)
+uv run --frozen python -m src.rag.ingest build      # embeddings: paid (OpenAI, about USD 0.07), refuses above USD 1
+uv run --frozen python -m src.rag.verify_index      # check the index (free)
+```
+
+Then, from this directory:
+
+```sh
+uv sync --locked --dev
+uv run --frozen uvicorn main:app --host 127.0.0.1 --port 8080
+```
+
+Then open <http://127.0.0.1:8080/>. `POST /api/chat` streams the answer as
+Server-Sent Events; `GET /health` reports each dependency. The page, the frame
+contract, and the health fields are described in
+[docs/sections/api-and-frontend.md](docs/sections/api-and-frontend.md).
+Conversation memory is in-process in this build (not durable; M6 adds Firestore).
+
+To try the page without credentials, a labeled test-double server runs the same
+app over scripted models and a fake Tavily server (not real answers):
+
+```sh
+uv run --frozen python tests/app/serve_ui_doubles.py --port 8765
+```
+
+Deployment, provider requirements, and cost information will be added as the
+milestones deliver them.

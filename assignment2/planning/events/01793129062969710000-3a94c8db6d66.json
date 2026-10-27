@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-browser-doubles-v2-20261027.json",
+      "sha256": "0fb41d5c463fa764f21f73ca96f2875bce8f1dd5f8b79d32ceb7af854e8fcb4f"
+    }
+  ],
+  "git_commit": "0c05d79e16ceb094737b29cb85e0c4b78fd8554a",
+  "id": "01793129062969710000-3a94c8db6d66",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 browser recheck over labeled doubles at 0c05d79 after the ADR 0039 fixes (finding D29): page load, routing for seven question types, trace rows with memory load and save read-backs, filters, citations, the delta-review Markdown cases, code-point limit, Stop then same-session retry over HTTP 409, reset, errors, wake-up notice, and mobile width all passed.",
+  "timestamp_utc": "2026-10-27T19:24:22.969725+00:00"
+}

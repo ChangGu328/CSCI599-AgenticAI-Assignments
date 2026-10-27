@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-completion-addendum-20261027.json",
+      "sha256": "7b7287939a4dbcdcbce3a7ff3ad0a3feaf0dd57870f391bde7f4c333e84a79db"
+    }
+  ],
+  "git_commit": "8feeb3e57aaf254a42a3ccfabe59ff0e1b48ed41",
+  "id": "01793124052151994000-bc1978387154",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 completion addendum: the full-history Gitleaks check passes with the ADR 0038 baseline; open items for the M10 final audit (the Assignment 1 workflow's unbaselined scan and the merge-commit rule).",
+  "timestamp_utc": "2026-10-27T18:00:52.152006+00:00"
+}

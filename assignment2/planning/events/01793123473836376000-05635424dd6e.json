@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0037-snapshot-20261027.md",
+      "sha256": "c4db6c1ea8a0676c5176b7ff1a0025c17f620964a7012f3a7324a6b964e48b18"
+    }
+  ],
+  "git_commit": "01b3cf3b57dced01278f11e5448b61002cf5918b",
+  "id": "01793123473836376000-05635424dd6e",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0037: recorder events list source digests as path and sha256 objects; exact eleven-pair Gitleaks allowlist for the 246 verified public test-file digests in pre-ADR-0037 events; every commit through the pre-commit routine; the same entries in assignment1/.gitleaks.toml need the owner's approval (root change).",
+  "timestamp_utc": "2026-10-27T17:51:13.836387+00:00"
+}

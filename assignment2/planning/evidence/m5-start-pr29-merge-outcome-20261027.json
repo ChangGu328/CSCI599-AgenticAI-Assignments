@@ -1,0 +1,65 @@
+{
+  "captured_at_utc": "2026-10-27T10:03:04.641195+00:00",
+  "purpose": "Link the PR #29 (M4) merge outcome and the owner's push and merge approvals as M5's first evidence, as ADR 0005 and the owner's choice (2026-10-27T06:14Z, recorded in planning/prompts/2026-10-27T100211Z-m4-delivery-messages-to-coordinator.md) require.",
+  "pr_29": {
+    "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/29",
+    "title": "A2 M4: supervisor graph, specialized agents, shared MCP tools",
+    "milestone": "M4",
+    "base_branch": "main",
+    "head_branch": "a2/m4-supervisor-agents",
+    "verified_head": "41e558c7177641204516b02c2da0927accb700cb",
+    "ci": "None by owner decision (ADR 0005).",
+    "push": {
+      "by": "the coordinating session, under ADR 0033 decision 2 (owner)",
+      "ref": "refs/heads/a2/m4-supervisor-agents only",
+      "from": "35ad7fafd91c11d8f65fab3e878d1ee415d24028",
+      "to": "41e558c7177641204516b02c2da0927accb700cb",
+      "checked": "git ls-remote shows refs/heads/a2/m4-supervisor-agents at 41e558c; 35ad7fa is an ancestor of 41e558c (28 commits between them, including 6441032); the PR issue events show no head_ref_force_pushed event."
+    },
+    "exact_head_checks_comment": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/29#issuecomment-6437136885",
+    "exact_head_checks_comment_created_at_utc": "2026-10-27T08:26:52Z",
+    "exact_head_checks_comment_heading": "Exact-head local checks at 41e558c (ADR 0005)",
+    "coordinator_verification_comment": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/29#issuecomment-6437137176",
+    "coordinator_verification_comment_created_at_utc": "2026-10-27T08:26:53Z",
+    "coordinator_verification_comment_heading": "Coordinator verification at 41e558c",
+    "merged_at_utc": "2026-10-27T08:27:09Z",
+    "merged_by": "ChangGu328 (the owner's account, used by the coordinating session)",
+    "merge_commit": "280abb8048675a7cb173449090ac8a2b7d073278",
+    "merge_commit_parents": [
+      "9836f7c79cb28546fd3ce9184b29cfa31582e947",
+      "41e558c7177641204516b02c2da0927accb700cb"
+    ],
+    "merge_guard": "The coordinator reports that it merged with --match-head-commit 41e558c7177641204516b02c2da0927accb700cb. This session cannot observe the flag; it checked that the PR's headRefOid at merge is 41e558c and that the merge commit's second parent is 41e558c.",
+    "post_merge_check": "git rev-parse shows the assignment2 tree at 280abb8 equals the tree at the verified head 41e558c (ac5f92fd6f4d84733ddf442a5253c5786c0691f1); the whole repository tree is also equal (6425bdea026df7ae4af45c6e03fbd281c3e11591).",
+    "remote_main_after_merge": "280abb8048675a7cb173449090ac8a2b7d073278 (git ls-remote, read at M5 start)"
+  },
+  "owner_approvals": [
+    {
+      "record": "planning/prompts/2026-10-27T055912Z-m4-push-approval-record.md",
+      "sha256": "b3e9144c4df9ee0fd0d5ec620d4f8e5d06eaa634bbabcd8df0f7e2b92e43b2f9",
+      "what": "Owner approval, quoted: push a2/m4-supervisor-agents only, open the PR, post the exact-head checks for 35ad7fa; no merge.",
+      "copied_from": "the M4 session's note outside the repository, byte-identical (same SHA-256)"
+    },
+    {
+      "record": "planning/prompts/2026-10-27T070234Z-m4-push-6441032-approval-relay-record.md",
+      "sha256": "6483d77d4d803fc8dd9f7aa61caeb8810a1f1cb14d54a74fda69b16d3f426337",
+      "what": "Relayed owner approval: push 6441032 and post its exact-head comment; no merge.",
+      "copied_from": "the M4 session's note outside the repository, byte-identical (same SHA-256)"
+    },
+    {
+      "record": "planning/prompts/2026-10-27T100211Z-m4-delivery-messages-to-coordinator.md",
+      "what": "The owner's 06:02, 06:11, and 06:14 messages to the coordinator: check and merge PR #29, and record M4's delivery at the start of M5."
+    },
+    {
+      "record": "planning/decisions/0033-m4-higher-limit-tavily-key-and-coordinator-push.md",
+      "what": "Owner decision that the coordinator pushes, comments, and merges PR #29 (already committed in M4)."
+    }
+  ],
+  "sources_checked": "gh pr view 29 (state, mergedAt, mergeCommit, headRefOid, baseRefName, mergedBy), gh api for comments 6437136885 and 6437137176, the PR's issue events and timeline, git ls-remote, and git rev-parse and merge-base on the fetched commits, read on 2026-10-27 UTC.",
+  "next_work_unit": {
+    "milestone": "M5",
+    "branch": "a2/m5-sse-frontend",
+    "created_from": "origin/main at 280abb8048675a7cb173449090ac8a2b7d073278, no upstream",
+    "generated_data": "chroma_index/ and data/generated/ copied (not linked) from the main checkout; per-file SHA-256 identical to the source (9 files); verify_index passed (m5-start-verify-index-20261027.json)."
+  }
+}

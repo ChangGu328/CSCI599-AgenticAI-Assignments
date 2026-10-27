@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-live-browser-run3-20261027.json",
+      "sha256": "a7ef085e757734c62e7b378a6a8cabb720f7632365167eba484d2aafcf31ff87"
+    }
+  ],
+  "git_commit": "2f5c250658c9510cf166c90966b97f6446e66250",
+  "id": "01793129988307652000-38a2b7dae759",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 live browser run 3 at 2f5c250 (pre-approved identical rerun after ADR 0039): all 8 ADR 0035 turns passed with real providers and Tavily; USD 0.3247 of the 0.60 cap; 11 Tavily calls, all ok; per-turn AC, clamshell, display, caffeinate, and sleep-log guards passed; clean tree at start and end.",
+  "timestamp_utc": "2026-10-27T19:39:48.307669+00:00"
+}

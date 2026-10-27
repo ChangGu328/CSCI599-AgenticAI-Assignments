@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "1ca4719a6afd18d5181328ef4d6a2c52e46c2e25",
+  "id": "01793097480690560000-cb7619330651",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M5 implementation: main.py, src/api (SSE chat stream, health, chunk viewer, startup fallbacks, warm-up), the static chat page, API tests, a labeled test-double UI server, docs/sections/api-and-frontend.md, and README local run steps.",
+  "timestamp_utc": "2026-10-27T10:38:00.690578+00:00"
+}

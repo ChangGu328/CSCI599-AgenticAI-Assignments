@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "b8033629dae189cbc7dd10c30417c28b1a24b907",
+  "id": "01793128584884749000-7363fbf61f9e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M5 delta-review fixes: redaction before token cuts, all log arguments redacted, unparsable URLs degrade; per-request session gate token and a hard cancel wait; bounded state read-backs and an unchanged status; no_agent_result; read-only copy made once and cleaned up; warm-up probe query and query-failure health; Tavily URL validation; linear page Markdown with code spans, parentheses, fenced list items, honest memory rows, code-point counting, and a Stop retry; one network guard for all application tests.",
+  "timestamp_utc": "2026-10-27T19:16:24.884764+00:00"
+}

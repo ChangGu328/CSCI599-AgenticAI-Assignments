@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-start-pr29-merge-outcome-20261027.json",
+      "sha256": "0a03db81119c3960b1e2bf350c3ca82baaa1c7bdd7c94a3d8e6a5c74bf4cc884"
+    }
+  ],
+  "git_commit": "280abb8048675a7cb173449090ac8a2b7d073278",
+  "id": "01793095402646485000-7e0f94c02dba",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Linked the PR #29 (M4) merge outcome: merge 280abb8 at 2026-10-27T08:27:09Z from verified head 41e558c after a push of only a2/m4-supervisor-agents from 35ad7fa; the assignment2 tree at 280abb8 equals the tree at 41e558c.",
+  "timestamp_utc": "2026-10-27T10:03:22.646496+00:00"
+}

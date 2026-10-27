@@ -298,6 +298,17 @@ def source_hashes(root: Path) -> dict[str, str]:
     return hashes
 
 
+def source_digests(root: Path) -> list[dict[str, str]]:
+    """Source hashes as a list of {"path", "sha256"} objects, one field per line.
+
+    Events written before ADR 0037 keep a `source_sha256` map of path to digest. A
+    map key such as `test_api_app.py` next to a 64-hex value matches Gitleaks'
+    generic-api-key rule, so new events never put a path and a digest in one
+    key-value pair.
+    """
+    return [{"path": name, "sha256": digest} for name, digest in source_hashes(root).items()]
+
+
 def inspect_git_index(root: Path) -> list[str]:
     """Inspect staged assignment files, including force-added ignored paths."""
     try:
@@ -627,7 +638,7 @@ def run_command(root: Path, label: str, command: list[str]) -> int:
         "executable": executable,
         "capture_policy": "Arguments, environment, stdout, and stderr are not persisted.",
         "git_dirty": git_dirty(root),
-        "source_sha256": source_hashes(root),
+        "source_files": source_digests(root),
     }
     record(root, "command_started", f"Started command: {label}.", details=details)
     started = time.monotonic()

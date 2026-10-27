@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-offline-checks-v3-20261027.json",
+      "sha256": "0b4374c2f1f678bdd7546515ab6c397817d8e85052c7161512bbd293c9f6092f"
+    }
+  ],
+  "git_commit": "764d05b8978a6b773c6d428fab056f17979e80c1",
+  "id": "01793129444896682000-3c4f73217f2d",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 offline checks v3 after the ADR 0039 fixes: the m5-*-v4 recorder runs on clean heads (d227d9a to 764d05b) and a standalone export of 764d05b pass every assignment-local check, including verify_index and the Firestore emulator; Gitleaks is clean on staged content, the A2 history, the export, and the full history with the ADR 0038 baseline; the new tests fail on the 1e604de code.",
+  "timestamp_utc": "2026-10-27T19:30:44.896692+00:00"
+}

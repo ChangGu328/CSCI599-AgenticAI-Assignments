@@ -1,0 +1,97 @@
+{
+  "captured_at_utc": "2026-10-27T17:52:39.666383+00:00",
+  "milestone": "M5",
+  "title": "FastAPI SSE API and vanilla frontend",
+  "record": "M5 completion record",
+  "branch": "a2/m5-sse-frontend",
+  "base_commit": "280abb8048675a7cb173449090ac8a2b7d073278 (origin/main, PR #29 merge)",
+  "code_commit": "01b3cf3 (recorder digest format, ADR 0037); application code last changed at 1ce5efe and a471e16 (ADR 0036)",
+  "live_run_commit": "8af976f (application code identical to 1e604de and to this record's head)",
+  "checked_revision": "the head that contains this record; the exact-head set runs on it before the PR comment",
+  "key_commits": {
+    "f94fae0": "M5 start records: PR #29 merge outcome, owner approvals",
+    "a51df3a": "FastAPI app, SSE chat stream, health, chunk viewer, main.py",
+    "ef9214c": "vanilla chat page",
+    "6f48810": "API tests and the labeled test-double UI server",
+    "6617c7f": "docs section, ADR 0034, README local run",
+    "215d045": "ASCII escapes (workflow.py check failed at ef9214c..1ca4719; see the correction record)",
+    "e5dfea5": "ADR 0035 live-run decisions and the ASCII correction",
+    "08b9078": "live run 1 (stopped at turn 4 by a system sleep)",
+    "1ce5efe": "audit fixes in the API and the graph runner (ADR 0036)",
+    "a471e16": "audit fixes in the page (ADR 0036)",
+    "1308ea7": "ADR 0036 and the updated docs section",
+    "ed5aa05": "live run 2 (passed 8 of 8)",
+    "01b3cf3": "recorder digest format (ADR 0037)",
+    "4b31d67": "exact Gitleaks allowlist and scanner review (ADR 0037)"
+  },
+  "decisions": [
+    "ADR 0034",
+    "ADR 0035",
+    "ADR 0036",
+    "ADR 0037"
+  ],
+  "requirements": {
+    "UI-01": "met: POST /api/chat streams SSE consumed by the page through fetch() and a ReadableStream (T-UI-05, T-UI-06 local; live run 2)",
+    "UI-02": "met: each turn shows agents with the supervisor's reasons and every LLM call's provider, model, rule, and reason (live run 2, all 8 turns)",
+    "UI-03": "met: ordered plain-language trace with distinct badges, raw JSON details, a filter, and state_load/state_save memory events (live run 2; doubles run)",
+    "UI-04": "met: citations with chunk ID, PEP link, section, and the chunk text from /api/chunks; web citations linked (live run 2 turns 1, 3, 4, 5, 6)",
+    "UI-05": "met locally: many token frames, first token before done, trace frames within milliseconds (T-UI-06 local); the live part is M8",
+    "UI-06": "met: plain labels with raw JSON only as a detail",
+    "UI-07": "M8 (deployed UI); the page uses relative URLs",
+    "UI-08": "met for M5 (static vanilla files, no framework or build output); the image part is M7",
+    "UI-09": "met: validation, disabled submit, Stop, Reset, visible errors, wake-up notice (T-UI-07)",
+    "REL-02": "met for the API layer: every failure path yields error then done (T-UI-05); the full fault matrix is M6"
+  },
+  "exit_checks": {
+    "T-UI-01": "pass: m5-offline-checks-v2-20261027.json (static page contract; frontend component in /health)",
+    "T-UI-02": "pass: m5-live-browser-run2-20261027.json (real providers, 8 turns) and m5-browser-doubles-20261027.json",
+    "T-UI-03": "pass: m5-live-browser-run2-20261027.json (trace rows, badges, raw JSON, memory rows)",
+    "T-UI-04": "pass: m5-live-browser-run2-20261027.json (chunk IDs and links; chunk text loaded in run 1 turn 1 and the doubles run)",
+    "T-UI-05": "pass: m5-offline-checks-v2-20261027.json (frame contract and error-then-done guarantees, including the audit regressions)",
+    "T-UI-06": "local part pass: m5-offline-checks-v2-20261027.json (real-socket timing) and live run 2 client timings; the live part is M8",
+    "T-UI-07": "pass: m5-browser-doubles-20261027.json (every usability edge in the browser) and m5-offline-checks-v2-20261027.json (server side, disconnect cancellation, Reset isolation); live run 2 turn 8 (Reset, no leakage)",
+    "T-SEC-03 (SSE part, ADR 0025)": "pass: m5-offline-checks-v2-20261027.json (sentinel key absent from frames, headers, health, chunk route, done frame, access logs, and the uvicorn main:app output)",
+    "T-MCP-04 (M5 part, ADR 0029)": "pass: m5-offline-checks-v2-20261027.json (uvicorn main:app starts with Tavily unreachable; /health 200 degraded)"
+  },
+  "evidence": [
+    "m5-start-pr29-merge-outcome-20261027.json",
+    "m5-start-verify-index-20261027.json",
+    "m5-browser-doubles-20261027.json",
+    "m5-offline-checks-v1-20261027.json",
+    "m5-ascii-check-correction-20261027.json",
+    "m5-live-browser-run1-20261027.json",
+    "m5-offline-checks-v2-20261027.json",
+    "m5-offline-checks-v2-correction-20261027.json",
+    "m5-live-browser-run2-20261027.json",
+    "m5-scanner-review-20261027.json"
+  ],
+  "corrections": [
+    "workflow.py check failed at ef9214c through 1ca4719 (two literal non-ASCII characters); earlier evidence and the status report did not say so (m5-ascii-check-correction-20261027.json).",
+    "The offline checks v2 report said five of six renderer tests fail on the old code; all six do (m5-offline-checks-v2-correction-20261027.json).",
+    "246 Gitleaks generic-api-key findings (public test-file digests) entered through recorder-run commits that skipped the pre-commit routine (ADR 0037, m5-scanner-review-20261027.json)."
+  ],
+  "spend": {
+    "live_run_1_usd": "0.148 recorded, upper estimate about 0.17 (stopped at turn 4)",
+    "live_run_2_usd": 0.324101,
+    "m5_total_usd": "about 0.47 to 0.49; Tavily credits excluded (run 1: 1 discovery and 4 calls; run 2: 1 discovery and 10 calls)"
+  },
+  "tests": "pytest 686 passed with 209 subtests in the worktree (685 plus 1 by-design skip in a standalone export); unittest foundation 40 OK, plus the ADR 0037 recorder test",
+  "m6_inputs": [
+    "in-flight streams at SIGTERM end without done (uvicorn graceful shutdown; Cloud Run allows 10 s)",
+    "per-conversation checkpoint history grows each turn (bounded only by the 500-conversation cap)",
+    "M3 handling of unencodable text that reaches a provider from tool output",
+    "time to first token: 6 to 44 s in live run 2; the page shows each step meanwhile",
+    "ANTHROPIC_BASE_URL in the agent shell: the Anthropic adapter follows it; the live runs removed it from the server environment"
+  ],
+  "m7_inputs": [
+    "make the index directory writable by the runtime user (COPY --chown) so the read-only copy is a fallback only",
+    "set uvicorn --timeout-graceful-shutdown"
+  ],
+  "not_done_or_not_verified": [
+    "The full-history Gitleaks scan with assignment1/.gitleaks.toml (ADR 0005) reports the 246 reviewed digests until the same exact entries are added there; that root change needs the owner's approval (ADR 0037 decision 4).",
+    "The coordinator's delta review of 92fb7f5..1e604de was still running when this record was written; a production code change from it would need the pre-approved rerun.",
+    "The AGENTS.md loop-guard sentence (ADR 0025) still awaits the owner's direct confirmation.",
+    "No deployment: UI-07 and the live part of T-UI-06 are M8."
+  ],
+  "passed": true
+}

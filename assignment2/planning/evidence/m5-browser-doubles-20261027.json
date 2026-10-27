@@ -1,0 +1,60 @@
+{
+  "captured_at_utc": "2026-10-27T10:38:58.020702+00:00",
+  "check": "M5 browser checks in the Claude desktop app's built-in browser over LABELED TEST DOUBLES (T-UI-02, T-UI-03, T-UI-04, T-UI-07 page behavior; T-UI-01 served page)",
+  "mode": "browser (offline: no provider, Tavily, or embedding call)",
+  "git_commit": "1ca4719a6afd18d5181328ef4d6a2c52e46c2e25",
+  "worktree_dirty": false,
+  "later_change_to_the_page": "215d045 replaced the bullet character in one JavaScript regex with its ASCII escape (\\u2022); the regex is the same. node --check and the static-page tests pass at 215d045.",
+  "harness": {
+    "server": "tests/app/serve_ui_doubles.py at 1ca4719: the production create_app, graph, SSE layer, and static page over scripted chat models and the in-process fake Tavily MCP server (test_graph_doubles). Port 8765 normal; port 8766 with --chat-delay 6 (headers held 6 s) for the wake-up notice.",
+    "browser": "Claude desktop app built-in browser pane, tab at http://127.0.0.1:8765/ and :8766/, desktop size and the 375x812 mobile preset",
+    "driving": "Queries were typed or set in the page's textarea and submitted through the page's own form (requestSubmit); results were read from the DOM with JavaScript. A fetch wrapper recorded only request bodies' session_id values. One check replaced window.fetch for api/chat with a scripted HTTP 409 response to see the page's HTTP-error display; it was restored right after.",
+    "limitation": "Test doubles only: providers, models, routing reasons, web results, and timings come from scripted models and the fake MCP server. This is UI evidence, never provider or MCP evidence. Real-provider browser evidence is a separate live run that needs the owner's budget approval."
+  },
+  "results": {
+    "page_load": {
+      "passed": true,
+      "observed": "Title and header shown; Trace and Citations panels present; 5 example questions; session ID shown; health badge read /health ('Degraded: Corpus vector index', because the double settings have no OpenAI embedding key)."
+    },
+    "T-UI-02_routing_per_turn": {
+      "passed": true,
+      "observed": [
+        "Corpus question: 'Agents invoked: Research Agent'; hops 'Hop 1: Research Agent - a question about PEP content' and 'Finish: write the final answer - ...'; a table of 5 LLM calls with call site, provider, exact model, rule, and dimension, e.g. 'supervisor routing | Google Gemini gemini-3.8-flash | supervisor.fast (cost)', 'Research Agent | OpenAI gpt-6-sol | research.grounded (capability)', 'final answer | OpenAI gpt-6-sol | finalize.integrate (hybrid)', each with the router's reason text; 'Providers that answered: Google Gemini (Google), OpenAI (OpenAI)'.",
+        "Data question: Data Agent; 'Data Agent SQL | Google Gemini gemini-3.8-flash | data_sql.fast (cost)'.",
+        "Summary question: Summary Agent; 'Summary Agent | Anthropic Claude claude-sonnet-5-5 | summary.long_context (capability)'; three companies answered.",
+        "Web question: Research Agent with a tavily_search MCP call.",
+        "Multi-agent question: 'Agents invoked: Data Agent -> Summary Agent', 2 hops with reasons, 8 routed LLM calls, three companies.",
+        "Greeting: 'none (answered directly)', finalize.direct on Gemini.",
+        "Captured provider failure: fallback attempts shown as 'Research Agent (attempt 2) | Anthropic Claude ... | fallback.next_healthy (fallback)' and '(attempt 3) | Google Gemini ...'."
+      ]
+    },
+    "T-UI-03_trace_readable": {
+      "passed": true,
+      "observed": "25 ordered rows for the corpus turn, each with a badge, '+elapsed s', '#seq', and a plain sentence, e.g. 'Agent route: Hop 1: supervisor routed to Research Agent. Why: a question about PEP content', 'RAG retrieval: Research Agent searched the PEP corpus for \"line length indentation\": 5 chunks (hybrid), top: S1 pep-0001#s02-c01, ...', 'Citation check: Final answer citations: 2 valid markers, removed invalid S9.', 'Turn: Turn completed: 5.4 s, 1 hop, agents: Research Agent; providers: Google Gemini, OpenAI.' Opening a row's 'Details (raw JSON)' showed the event JSON. Computed badge colors in the corpus turn were distinct per type, including agent_route (rgb 124,58,237), llm_route (37,99,235), and rag_retrieval (21,128,61); the web turn showed mcp_tool_call rows with their own badge (styles.css #c2410c; its computed color was not read); the filter 'tools, retrieval, and web' left only rag_retrieval and citation_check rows. Trace rows appeared while the turn ran (seen in screenshots during streaming)."
+    },
+    "T-UI-04_citations_linked": {
+      "passed": true,
+      "observed": "Corpus citations listed marker, 'Corpus chunk', chunk ID (pep-0001#s02-c01), document 'PEP 1: Indentation Guide' linking to https://peps.python.org/pep-0001/#line-length (target _blank, rel noopener noreferrer), and section; 'Show chunk text' loaded the chunk text from /api/chunks/; clicking the S1 marker in the answer highlighted its citation. Web citations linked to their page URLs."
+    },
+    "T-UI-07_usability": {
+      "passed": true,
+      "observed": {
+        "empty_input": "'Please enter a question first.'; no request sent",
+        "oversized_input": "8,001 characters: 'Your message has 8,001 characters; the limit is 8,000. Please shorten it.'; counter '8,001 / 8,000' marked; no request sent",
+        "submit_disabled_while_streaming": "Send disabled and labeled 'Streaming...', Stop shown; a second submit and an Enter key press during the stream sent no request (7 requests before and after)",
+        "stop": "'Stopped after 1.0 s.'; Send enabled, Stop hidden",
+        "reset": "pressed while streaming: the stream was aborted, the session ID changed, transcript, trace, and citations cleared, the notice 'New conversation started. Earlier messages are not used.' shown; the next request carried the new session ID and answered directly",
+        "graph_error": "'simulate crash': 'Error: The turn failed unexpectedly (RuntimeError).' and 'Finished with an error after 0.6 s.' (error frame, then done)",
+        "captured_agent_failure": "Answer with a Notes block 'Research Agent could not finish its work: ...' and 'Answered in 3.8 s, with notes about partial failures'",
+        "http_error": "scripted 409 for api/chat: 'Error: A reply is still streaming for this conversation.'",
+        "connection_dropped_mid_stream": "server killed 2 s into a turn: 'Error: Network error: the server could not be reached or the connection dropped (network error) ...'; Send enabled",
+        "server_down": "'Error: Network error: ... (Failed to fetch) ...'; health badge 'Server unreachable'",
+        "wake_up_notice": "with headers held 6 s: notice hidden at 2.5 s, shown at 5 s ('Waiting for the server. If the service was idle, Cloud Run may be starting a new instance (a cold start); the first answer can take up to a minute.'), hidden after the stream started; status 'Answered in 11.5 s. First words after 8.9 s.'",
+        "mobile_width": "375x812: one column, no horizontal scroll (scrollWidth 375)"
+      }
+    },
+    "server_logs": "No error, warning, or traceback lines in either double server's log; the killed server's log ends at the kill."
+  },
+  "screenshots": "Kept outside Git (Claude session tool-results folder); they show only test-double content.",
+  "passed": true
+}

@@ -35,6 +35,7 @@ def test_build_with_nothing_configured_makes_no_network_call(
         "query_embeddings_configured": False,
         "opened": "not_opened",
         "detail": "",
+        "last_query_error": None,
     }
     assert components["metadata_db"]["status"] == "degraded"
     assert components["tavily_mcp"]["state"] == "not_configured"

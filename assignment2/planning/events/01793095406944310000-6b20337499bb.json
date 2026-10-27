@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M5",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T100211Z-start-m5.md",
+      "sha256": "b529698fd59227b8158d57c3f7eff49f845b1557e9819b248c158d94501c8592"
+    }
+  ],
+  "git_commit": "280abb8048675a7cb173449090ac8a2b7d073278",
+  "id": "01793095406944310000-6b20337499bb",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M5 started on a2/m5-sse-frontend from 280abb8 after the PR #29 merge outcome and the owner's approvals were linked.",
+  "timestamp_utc": "2026-10-27T10:03:26.944336+00:00"
+}

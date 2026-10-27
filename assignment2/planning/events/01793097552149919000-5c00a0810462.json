@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-browser-doubles-20261027.json",
+      "sha256": "3326d77263fdd073b7061e16742224d7c198baeb7f565d208a94927c0c3c8828"
+    }
+  ],
+  "git_commit": "6617c7f89a6659bb16566da0c7e9571cc001c076",
+  "id": "01793097552149919000-5c00a0810462",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 browser checks over labeled test doubles at 1ca4719 in the built-in browser: routing per turn, readable trace, linked citations with chunk text, and every usability edge (validation, disabled submit, Stop, Reset, errors, wake-up notice, mobile width) passed. UI evidence only; real-provider browser evidence is pending the owner's budget approval.",
+  "timestamp_utc": "2026-10-27T10:39:12.149943+00:00"
+}

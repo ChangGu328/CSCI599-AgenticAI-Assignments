@@ -533,7 +533,11 @@ class WorkflowTests(unittest.TestCase):
         )
         first = self.events()[0]["details"]
         self.assertIsNone(first["git_dirty"])
-        self.assertEqual(first["source_sha256"], {"main.py": hashlib.sha256(original).hexdigest()})
+        self.assertNotIn("source_sha256", first)
+        self.assertEqual(
+            first["source_files"],
+            [{"path": "main.py", "sha256": hashlib.sha256(original).hexdigest()}],
+        )
         source.write_text("# A changed source file.\n")
         self.git("init", "--quiet")
         custom = self.root / "scratch.py"
@@ -547,8 +551,16 @@ class WorkflowTests(unittest.TestCase):
         )
         latest = self.events()[-1]["details"]
         self.assertTrue(latest["git_dirty"])
-        self.assertEqual(set(latest["source_sha256"]), {"main.py"})
-        self.assertNotEqual(first["source_sha256"]["main.py"], latest["source_sha256"]["main.py"])
+        self.assertEqual([item["path"] for item in latest["source_files"]], ["main.py"])
+        self.assertNotEqual(first["source_files"][0]["sha256"], latest["source_files"][0]["sha256"])
+
+    def test_source_digests_never_pair_a_path_key_with_a_digest(self) -> None:
+        # ADR 0037: Gitleaks' generic-api-key rule matches 'test_api_x.py": "<hex>"'.
+        (self.root / "test_api_app.py").write_text("# A source whose name contains api.\n")
+        digests = workflow.source_digests(self.root)
+        self.assertTrue(all(set(item) == {"path", "sha256"} for item in digests))
+        text = json.dumps({"source_files": digests}, indent=2, sort_keys=True)
+        self.assertNotRegex(text, r'\.py":\s*"[0-9a-f]{64}"')
 
 
 if __name__ == "__main__":

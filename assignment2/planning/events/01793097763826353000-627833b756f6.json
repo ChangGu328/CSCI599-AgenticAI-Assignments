@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-offline-checks-v1-20261027.json",
+      "sha256": "fad33abb3218f473c4fbcf71fffa03fc845ee5f3fe6d3517cd9f696db43aeadb"
+    }
+  ],
+  "git_commit": "534f2dfe671e67a23e04c4c1e06e07dc6a7672cb",
+  "id": "01793097763826353000-627833b756f6",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 offline exit checks at ff15789 (clean recorder runs): unittest 40 OK, pytest 649 passed with 209 subtests, ruff, format, mypy, dependency audit, and offline compatibility passed; T-UI-01, T-UI-05, T-UI-06 (local), T-UI-07 (server side), T-SEC-03 (SSE part), and T-MCP-04 (M5 part) passed offline.",
+  "timestamp_utc": "2026-10-27T10:42:43.826370+00:00"
+}

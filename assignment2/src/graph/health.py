@@ -43,7 +43,8 @@ def dependency_status(deps: GraphDeps) -> dict[str, Any]:
     tavily = deps.tools.tavily.status()
     embedding_ready = settings.openai_api_key is not None
     retriever_state = deps.tools.retriever_state
-    if not (index_present and embedding_ready) or retriever_state == "failed":
+    query_error = getattr(deps.tools, "last_query_error", None)
+    if not (index_present and embedding_ready) or retriever_state == "failed" or query_error:
         index_status = "degraded"
     elif retriever_state == "ok":
         index_status = "ok"
@@ -57,6 +58,7 @@ def dependency_status(deps: GraphDeps) -> dict[str, Any]:
             "query_embeddings_configured": embedding_ready,
             "opened": retriever_state,
             "detail": deps.tools.retriever_detail,
+            "last_query_error": query_error,
         },
         "metadata_db": {"status": "ok" if database_present else "degraded"},
         "tavily_mcp": {"status": _tavily_status(tavily["state"]), **tavily},

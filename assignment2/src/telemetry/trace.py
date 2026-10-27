@@ -20,6 +20,7 @@ from src.telemetry.redaction import Redactor
 
 TraceType = Literal[
     "turn_start",
+    "state_load",
     "node_start",
     "node_end",
     "agent_route",
@@ -32,6 +33,7 @@ TraceType = Literal[
     "agent_error",
     "citation_check",
     "notice",
+    "state_save",
     "turn_end",
 ]
 TRACE_TYPES: Final[tuple[str, ...]] = TraceType.__args__  # type: ignore[attr-defined]

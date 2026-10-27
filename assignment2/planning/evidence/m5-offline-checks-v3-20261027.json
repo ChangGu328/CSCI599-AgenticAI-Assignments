@@ -1,0 +1,63 @@
+{
+  "captured_at_utc": "2026-10-27T19:30:08.888578+00:00",
+  "milestone": "M5",
+  "supersedes": "m5-offline-checks-v2-20261027.json (checked code 4ed3fc7), for the code after the ADR 0039 delta-review fixes",
+  "scope": "Offline M5 exit checks and the assignment-local check set after the delta-review fixes, through the workflow recorder on clean heads, plus a standalone git archive export and the Gitleaks scans under ADR 0037 and ADR 0038. No provider, Tavily, or embedding call.",
+  "record_names": "This report covers the recorder labels m5-*-v4 (ADR 0039 maps the earlier names: report v1 covers labels v1, report v2 covers labels v3, labels v2 have events only).",
+  "checked_code_commit": "d227d9a",
+  "code_note": "Production code last changed at 793c8e3 (page) and b803362 (API, runner, finalize, redaction, tools, graph health, store, config, main.py); ac69605 added ADR 0039; 0c05d79 changed only the labeled doubles server; d227d9a added the browser recheck record. The recorder runs d227d9a to 764d05b differ only in planning/events and planning/evidence, and each of their commits went through the pre-commit routine (branch, workflow check, staged non-ASCII scan, staged Gitleaks, path scope).",
+  "branch": "a2/m5-sse-frontend",
+  "recorder_labels": ["m5-workflow-check-v4", "m5-unittest-v4", "m5-pytest-v4", "m5-ruff-v4", "m5-ruff-format-v4", "m5-mypy-v4", "m5-dependency-audit-v4", "m5-compatibility-offline-v4"],
+  "recorder_runs_git_dirty": false,
+  "results_worktree": {
+    "workflow_check": "passed",
+    "unittest_foundation": "OK, 41 tests",
+    "pytest": "711 passed, 209 subtests passed",
+    "ruff_check": "All checks passed",
+    "ruff_format_check": "291 files already formatted",
+    "mypy_strict": "no issues in 71 source files",
+    "dependency_audit": "passed",
+    "compatibility_offline": "passed, 10 of 10"
+  },
+  "results_standalone_export": {
+    "export": "git archive 764d05b assignment2 into an empty directory (no .git, no .env, no generated index)",
+    "uv_sync_locked_dev": "ok",
+    "unittest_foundation": "OK, 41 tests (1 skipped by design: no semester ignore-policy mirror)",
+    "pytest": "710 passed, 1 skipped (the same ignore-policy mirror test), 209 subtests passed",
+    "ruff_check": "All checks passed",
+    "ruff_format_check": "291 files already formatted",
+    "mypy_strict": "no issues in 71 source files",
+    "workflow_check": "passed",
+    "dependency_audit": "passed",
+    "compatibility_offline": "passed, 10 of 10",
+    "verify_index": "passed against the worktree's built index (16,591 chunks; every integrity check true; no network or paid call)",
+    "firestore_emulator": "passed: conformance FULL, 58 capability tests, cross-process durability passed"
+  },
+  "gitleaks_at_764d05b": {
+    "staged_a2_config": "no leaks found",
+    "a2_history_a2_config": "no leaks found (157 commits)",
+    "full_history_a1_config_redact_100_with_baseline": "no leaks found (298 commits; baseline security/gitleaks-a1-config-baseline-20261027.json, ADR 0038)",
+    "full_history_a1_config_without_baseline": "246 findings, the same reviewed recorder digests the baseline lists; the open M10 audit item of ADR 0038 (the Assignment 1 workflow's unbaselined scan)",
+    "export_tree_a2_config": "no leaks found",
+    "scope": "0 of 236 changed paths since 280abb8 are outside assignment2; 63 commits"
+  },
+  "intermediate_commit_check": "793c8e3 (the page fixes alone, with the old backend) was exported and its full suite run with the worktree's environment: 692 passed, 1 skipped (index-dependent, no index in the export), 209 subtests passed.",
+  "node_tests": "tests/app/test_page_render.py ran in both (node v26.8.1 present); it is skipped where node is absent.",
+  "delta_regression_power": {
+    "backend": "Run against a git archive of 1e604de with the new test modules copied in, 17 of the 18 tests in tests/app/test_api_delta_fixes.py fail (checked on 2026-10-27). The one that passes, the session-held-until-cleanup test, was added for finding D4 (no test caught an early-release mutant); 1e604de did not have that defect, and the test fails on a mutant of the current code whose cancel path releases without waiting.",
+    "page": "Run against the 1e604de static/app.js (with a scratch fallback for the missing charCount function), exactly the six new test_page_render.py tests fail and the six earlier ones pass."
+  },
+  "exit_check_status": {
+    "T-UI-01": "passed offline (static page contract; frontend component in /health; any letter case of /static/index.html redirects)",
+    "T-UI-05": "passed offline, including providers_unavailable and no_agent_result error then done",
+    "T-UI-06": "local part passed offline (frame arrival over a real socket); whole texts are scrubbed before they are cut into token pieces",
+    "T-UI-07": "server side passed offline (422 cases; 409; Reset isolation; the session gate releases only its own request; the cancel wait is bounded at 5 s); the page's retry after its own Stop passed over doubles in the browser (m5-browser-doubles-v2-20261027.json)",
+    "T-UI-02, T-UI-03, T-UI-04": "page rendering passed over labeled doubles in the built-in browser at 0c05d79 (m5-browser-doubles-v2-20261027.json); real-provider browser evidence is the pre-approved live run 3",
+    "T-SEC-03 (SSE part)": "passed offline, now including a configured key placed across a token cut, every non-numeric log argument type, and URLs that urlsplit rejects",
+    "T-MCP-04 (M5 part)": "passed offline (uvicorn main:app with Tavily unreachable: /health 200 degraded; a malformed TAVILY_MCP_URL is rejected and reported)"
+  },
+  "not_run_here": [
+    "Live provider and Tavily calls (the pre-approved 8-turn run 3 comes next)"
+  ],
+  "passed": true
+}

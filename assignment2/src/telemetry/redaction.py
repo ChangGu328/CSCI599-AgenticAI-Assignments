@@ -66,12 +66,21 @@ def secrets_from(settings: Settings) -> list[str]:
 
 def _scrub_url(match: re.Match[str]) -> str:
     url = match.group(0)
-    query = urlsplit(url).query
-    if query and any(
-        name.lower() in CREDENTIAL_PARAMS for name, _ in parse_qsl(query, keep_blank_values=True)
-    ):
-        return redact_url(url)
-    return url
+    try:
+        query = urlsplit(url).query
+        if query and any(
+            name.lower() in CREDENTIAL_PARAMS
+            for name, _ in parse_qsl(query, keep_blank_values=True)
+        ):
+            return redact_url(url)
+        return url
+    except ValueError:
+        # A URL that urlsplit rejects (for example fullwidth punctuation in the host,
+        # ADR 0039) keeps only its scheme and host text, never its query or user info.
+        head = url.split("?", 1)[0].split("#", 1)[0]
+        scheme, _, rest = head.partition("://")
+        host = rest.split("/", 1)[0].rpartition("@")[2]
+        return f"{scheme}://{host}/[redacted]" if host else REDACTED
 
 
 class Redactor:
@@ -81,13 +90,20 @@ class Redactor:
         # Longest first, so a secret that contains another is replaced whole.
         self._secrets = sorted({s for s in secrets if len(s) >= 4}, key=len, reverse=True)
 
-    def text(self, value: str) -> str:
+    def scrub(self, value: str) -> str:
+        """Remove secrets and credential URL parameters, without the length cap.
+
+        Used on whole texts before they are cut into pieces, so a secret can never
+        be split across two pieces (ADR 0039)."""
         # URLs first, so a credential query is dropped whole rather than masked.
         value = _URL.sub(_scrub_url, value)
         for secret in self._secrets:
             if secret in value:
                 value = value.replace(secret, REDACTED)
-        value = _CREDENTIAL_ASSIGNMENT.sub(lambda m: f"{m.group(1)}={REDACTED}", value)
+        return _CREDENTIAL_ASSIGNMENT.sub(lambda m: f"{m.group(1)}={REDACTED}", value)
+
+    def text(self, value: str) -> str:
+        value = self.scrub(value)
         if len(value) > MAX_STRING_CHARS:
             value = value[:MAX_STRING_CHARS] + f"... [{len(value) - MAX_STRING_CHARS} chars cut]"
         return value

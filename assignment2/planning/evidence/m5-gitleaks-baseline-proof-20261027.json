@@ -1,0 +1,25 @@
+{
+  "captured_at_utc": "2026-10-27T18:00:52.022250+00:00",
+  "kind": "scanner-review",
+  "decision": "ADR 0038",
+  "scanner": "Gitleaks 8.30.1",
+  "baseline": {
+    "path": "security/gitleaks-a1-config-baseline-20261027.json",
+    "sha256": "8839a3a6a4110059d91369cf0993558481b89cdc26dd3ce03a10dbf50045ae71",
+    "generated_with": "gitleaks git . --config assignment1/.gitleaks.toml --redact=100 --log-opts=--all --report-format json (repository head 8feeb3e)",
+    "entries": 246,
+    "same_set_as_scanner_review": "yes: the (commit, file, line) set equals m5-scanner-review-20261027.json",
+    "rule": "generic-api-key only; every entry in assignment2/planning/events/",
+    "redacted": "Secret is REDACTED and Match carries REDACTED in every entry",
+    "ascii": true,
+    "metadata_note": "entries repeat commit metadata (author, email, date, message) already in the repository history"
+  },
+  "proofs": {
+    "full_history_with_baseline": "gitleaks git . --config assignment1/.gitleaks.toml --redact=100 --log-opts=--all --baseline-path <baseline>: no leaks found",
+    "redact_required": "the same scan without --redact reports 246: Gitleaks compares the matched text when not redacting, and the baseline holds redacted text",
+    "planted_finding_still_reported": "in a scratch clone of the branch, a new event file planning/events/01799999999999999999-0123456789ab.json with a test_api_planted.py digest, committed: the scan with the baseline reports exactly that file (1 finding)",
+    "baseline_file_triggers_no_rule": "gitleaks dir on the baseline file alone: no leaks found with assignment1/.gitleaks.toml and with assignment2/.gitleaks.toml"
+  },
+  "merge_rule": "Baseline entries name commits; PRs are merged with merge commits, never squashed or rebased (AGENTS.md, ADR 0038).",
+  "open_item": "The Assignment 1 workflow's own full-history scan (no baseline) reports these 246 on its next run, which happens only on an Assignment 1 or root change; the fix (the eleven exact pairs in assignment1/.gitleaks.toml) is deferred to the next Assignment 1 change cycle and is an M10 final-audit item."
+}

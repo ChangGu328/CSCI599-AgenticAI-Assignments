@@ -114,7 +114,11 @@ prevent either deduction.
   - `workflow.py check`;
   - a standalone copy exported from that commit;
   - Gitleaks on staged content, on the Assignment 2 history, and on the full
-    history.
+    history. The full-history scan uses the Assignment 1 configuration with
+    `--redact=100` and the reviewed baseline
+    `security/gitleaks-a1-config-baseline-20261027.json` (ADR 0038); merge PRs
+    with a merge commit, never squash or rebase, because the baseline names
+    commits.
   Post the results as a PR comment before merging. A PR touching root files that
   trigger the Assignment 1 workflow also waits for that workflow to pass. A new
   commit invalidates the earlier head's verification. After a merge, refresh

@@ -1,0 +1,55 @@
+{
+  "captured_at_utc": "2026-10-27T10:42:43.782131+00:00",
+  "milestone": "M5",
+  "scope": "Offline M5 exit checks and the assignment-local check set, run through the workflow recorder on a clean tree. No provider, Tavily, or embedding call.",
+  "checked_code_commit": "ff15789",
+  "git_commit_note": "Every recorder run ran on a clean tree; each run's events were committed before the next run, so the run commits ff15789 to cf95a1c differ only in planning/events. The code last changed at 215d045 (page ASCII escape and two tests) and 6617c7f (docs, ADR 0034).",
+  "branch": "a2/m5-sse-frontend",
+  "python": "3.13.15 (uv-managed venv)",
+  "packages": {
+    "fastapi": "0.162.0",
+    "starlette": "1.10.0",
+    "uvicorn": "0.54.0"
+  },
+  "recorder_labels": [
+    "m5-unittest-v1",
+    "m5-pytest-v1",
+    "m5-ruff-v1",
+    "m5-ruff-format-v1",
+    "m5-mypy-v1",
+    "m5-dependency-audit-v1",
+    "m5-compatibility-offline-v1"
+  ],
+  "recorder_runs_git_dirty": false,
+  "results": {
+    "unittest_foundation": "OK, 40 tests",
+    "pytest": "649 passed, 209 subtests passed (M4 baseline at 41e558c: 597 passed in the worktree)",
+    "ruff_check": "All checks passed",
+    "ruff_format_check": "273 files already formatted",
+    "mypy_strict": "no issues in 71 source files (main.py now included)",
+    "dependency_audit": "passed: 184 packages audited, 6 reviewed advisories accepted, 0 unreviewed, 0 fix available, 0 reachable, 0 stale",
+    "compatibility_offline": "passed, 10/10 probes (including fastapi_sse and secret_redaction)"
+  },
+  "m5_test_files": {
+    "tests/app/test_api_sse.py": 17,
+    "tests/app/test_api_app.py": 25,
+    "tests/app/test_api_redaction.py": 7,
+    "tests/app/test_api_entrypoint.py": 1,
+    "tests/app/test_api_doubles.py": 2
+  },
+  "exit_check_status": {
+    "T-UI-01": "passed offline: three static files, no framework, no external asset, no build output or node_modules, served by FastAPI with a CSP (test_api_app.py). The image part (T-CON-01) is M7.",
+    "T-UI-05": "passed offline: frame names, fields, and order; done last and exactly once; error then done for a graph failure, a runner failure, a source that ends early, a source that raises, a frame that cannot be encoded, and the outer time limit; token reset; keep-alive comments (test_api_sse.py).",
+    "T-UI-06": "local part passed offline: over a real uvicorn socket, the first trace frame arrived under 0.3 s while the supervisor took 0.4 s, at least 20 token frames arrived, the first token came at least 0.8 s before done, and tokens were spread over at least 0.8 s (test_api_sse.py). The live part is M8.",
+    "T-UI-07": "server side passed offline (422 messages for empty, whitespace, oversized, missing, wrongly typed, and malformed input; 409 for a busy session; a new session sees none of the old conversation; a disconnect frees the session); page side passed in the browser over labeled doubles (m5-browser-doubles-20261027.json).",
+    "T-UI-02, T-UI-03, T-UI-04": "page rendering passed in the browser over labeled doubles (m5-browser-doubles-20261027.json); real-provider browser evidence is pending the owner's budget approval.",
+    "T-SEC-03 (SSE part, ADR 0025)": "passed offline: a sentinel Tavily key never appeared in SSE frames, response headers, /health, the chunk route, or captured logs, for Tavily ok, auth failure, a 401 inside a result, and a server error, nor when the API layer was fed the key inside an exception message, trace payloads, tokens, citations, and errors; the fake server confirmed the key was sent; the endpoint appeared without its query string (test_api_redaction.py). The uvicorn main:app process output held no sentinel (test_api_entrypoint.py).",
+    "T-MCP-04 (M5 part, ADR 0029)": "passed offline: uvicorn main:app started with Tavily pointed at a closed local port; /health answered 200 at once and, after the warm-up's failed discovery, reported tavily_mcp degraded (state unavailable) with overall status degraded; the page loaded; SIGTERM shut down cleanly (test_api_entrypoint.py). In process: the same with an unreachable transport (test_api_app.py), and startup with no configuration at all."
+  },
+  "not_run_here": [
+    "Live provider and Tavily calls (pending the owner's budget approval)",
+    "Firestore emulator verification (src/state unchanged in M5)",
+    "verify_index rerun (run at M5 start: m5-start-verify-index-20261027.json; the index files are unchanged)",
+    "The standalone git archive export and Gitleaks history scans (part of the final exact-head set)"
+  ]
+}

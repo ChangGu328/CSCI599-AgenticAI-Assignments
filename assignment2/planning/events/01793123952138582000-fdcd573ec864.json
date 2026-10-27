@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T175853Z-leave-a1-alone-baseline-full-history-scan.md",
+      "sha256": "39faf451d6d75bef6d87948543c2b2848208a73495876d173bf3bea0064540fa"
+    }
+  ],
+  "git_commit": "47feb594c043debc755aaadaaff7150c21fed05e",
+  "id": "01793123952138582000-fdcd573ec864",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decision relayed by the coordinator (17:57:28Z): leave Assignment 1 alone; the ADR 0005 full-history Gitleaks check uses the A1 configuration with a committed, reviewed baseline of the 246 findings; the A1 workflow will report them on its next run (an A1 or root change only); the fix is deferred to the next A1 change cycle and is an M10 audit item. A second answer (who does a root change) is moot.",
+  "timestamp_utc": "2026-10-27T17:59:12.138595+00:00"
+}

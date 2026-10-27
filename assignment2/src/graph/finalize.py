@@ -154,9 +154,31 @@ def _discarded(stream_filter: MarkerStreamFilter) -> list[str]:
 FinalizeNode = Callable[[AgentState, Runtime[TurnContext]], Awaitable[dict[str, Any]]]
 
 
-def _stream_text(tracer: Tracer, text: str, provider: str | None) -> None:
+# Longest text in one token item. The redactor cuts strings over 20,000 characters,
+# so a long fallback answer or Notes section is streamed in pieces instead (ADR 0036;
+# coordinator audit of M5 head 92fb7f5, finding 17).
+TOKEN_PIECE_CHARS: Final = 4_000
+
+
+def token_pieces(text: str, limit: int = TOKEN_PIECE_CHARS) -> list[str]:
+    """Split `text` into pieces of at most `limit` characters, at whitespace where
+    possible, so no word (and no credential-like string) is cut in two."""
+    pieces: list[str] = []
+    while len(text) > limit:
+        cut = max(text.rfind(" ", 0, limit), text.rfind("\n", 0, limit))
+        cut = cut + 1 if cut > 0 else limit
+        pieces.append(text[:cut])
+        text = text[cut:]
     if text:
-        tracer.stream("token", text=text, provider=provider)
+        pieces.append(text)
+    return pieces
+
+
+def _stream_text(tracer: Tracer, text: str, provider: str | None) -> None:
+    # Scrub the whole text first, so a secret can never be split across two pieces
+    # and slip past the per-piece redaction (ADR 0039).
+    for piece in token_pieces(tracer.redactor.scrub(text)):
+        tracer.stream("token", text=piece, provider=provider)
 
 
 def make_finalize(deps: GraphDeps) -> FinalizeNode:

@@ -1,0 +1,8 @@
+{
+  "captured_at_utc": "2026-10-27T17:30:55.571252+00:00",
+  "kind": "correction",
+  "corrects": "planning/evidence/m5-offline-checks-v2-20261027.json, field audit_regression_power",
+  "wrong_statement": "five of the six test_page_render.py tests fail against the 92fb7f5 static/app.js; the sixth (CRLF) is covered by the reader test",
+  "correct_statement": "All six test_page_render.py tests fail against the 92fb7f5 static/app.js, rechecked on 2026-10-27 at f56d249: inline Markdown, nested and numbered lists, long-whitespace render time (after the test was tightened to 10 renders under 2 s; the old regex trim takes about 0.36 s per render), absolute-URL links, stored live answers, and the SSE reader with CRLF and CR line ends. The first check, before the timing test was tightened, had five failures.",
+  "unchanged": "Every other field of the v2 report stands; the earlier file is not edited."
+}

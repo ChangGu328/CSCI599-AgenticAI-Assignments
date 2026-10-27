@@ -11,15 +11,21 @@
   node-level failure capture is designed to prevent;
 - a final `{"kind": "result", "state": ...}` with the turn's final state.
 
-`turn_start` and `turn_end` trace events open and close every turn.
+`turn_start` and `turn_end` trace events open and close every turn. Right after
+`turn_start`, a `state_load` event reports what the checkpointer holds for the
+session before the turn (earlier messages); right before `turn_end`, a
+`state_save` event reports what it holds after the turn (messages and the latest
+checkpoint). Both name the checkpointer and whether it is durable, and neither can
+fail a turn (ADR 0036; plan Section 3.7 and UI-03 "state events").
 """
 
 from __future__ import annotations
 
+import asyncio
 import time
 from collections.abc import AsyncGenerator
 from dataclasses import dataclass, field
-from typing import Any, cast
+from typing import Any, Final, Literal, cast
 from uuid import uuid4
 
 from langchain_core.runnables import RunnableConfig
@@ -34,6 +40,49 @@ from src.telemetry.trace import Tracer
 
 # A list, not a tuple: LangGraph labels each part with its mode only for a list.
 STREAM_MODES: list[StreamMode] = ["custom", "values"]
+# Checkpointers that store state outside the process.
+DURABLE_CHECKPOINTERS: Final = frozenset({"AsyncFirestoreSaver"})
+# Bound on each state read-back, so a stalled store cannot hold an answered turn
+# open (ADR 0039).
+STATE_READ_SECONDS: Final = 2.0
+
+
+async def _state_event(
+    graph: CompiledStateGraph[AgentState, TurnContext, Any, Any],
+    config: RunnableConfig,
+    tracer: Tracer,
+    event_type: Literal["state_load", "state_save"],
+    before: str | None = None,
+) -> dict[str, Any]:
+    """What the checkpointer holds for this session; never raises.
+
+    This is a read-back, not a write report. For `state_save`, `before` is the
+    checkpoint `state_load` saw: when the checkpoint has not changed, the status is
+    `unchanged` (nothing new is held for this turn)."""
+    checkpointer = getattr(graph, "checkpointer", None)
+    name = type(checkpointer).__name__ if checkpointer else None
+    facts: dict[str, Any] = {"checkpointer": name, "durable": name in DURABLE_CHECKPOINTERS}
+    if not checkpointer:
+        return tracer.emit(event_type, status="none", messages=0, **facts)
+    try:
+        snapshot = await asyncio.wait_for(graph.aget_state(config), STATE_READ_SECONDS)
+        values = snapshot.values if isinstance(snapshot.values, dict) else {}
+        checkpoint = (snapshot.config or {}).get("configurable", {}).get("checkpoint_id")
+        messages = len(values.get("messages") or [])
+    except Exception as error:  # noqa: BLE001 - a state read never fails the turn
+        return tracer.emit(
+            event_type, status="unavailable", error_kind=type(error).__name__, **facts
+        )
+    status = "ok" if checkpoint else "empty"
+    if event_type == "state_save" and checkpoint and str(checkpoint)[-12:] == before:
+        status = "unchanged"
+    return tracer.emit(
+        event_type,
+        status=status,
+        messages=messages,
+        checkpoint_id=str(checkpoint)[-12:] if checkpoint else None,
+        **facts,
+    )
 
 
 def _summary(state: dict[str, Any], tracer: Tracer) -> dict[str, Any]:
@@ -81,6 +130,8 @@ async def stream_turn(
         hop_limit=deps.settings.graph_hop_limit,
         turn_deadline_seconds=deps.settings.turn_deadline_seconds,
     )
+    loaded = await _state_event(graph, config, tracer, "state_load")
+    yield loaded
     final: dict[str, Any] = {}
     status = "completed"
     try:
@@ -102,6 +153,9 @@ async def stream_turn(
             "turn_id": turn,
             "message": f"The turn failed unexpectedly ({type(error).__name__}).",
         }
+    yield await _state_event(
+        graph, config, tracer, "state_save", before=loaded.get("checkpoint_id")
+    )
     yield tracer.emit(
         "turn_end",
         status=status,

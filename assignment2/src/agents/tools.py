@@ -60,6 +60,9 @@ class ToolDeps:
         self._retriever_lock = threading.Lock()
         self.retriever_state = "not_opened"
         self.retriever_detail = ""
+        # The exception class of the latest failed corpus search, cleared by the next
+        # successful one, so /health shows a query-time index failure (ADR 0039).
+        self.last_query_error: str | None = None
         self.documents = documents
         self.db_path = db_path
         self.tavily = tavily
@@ -203,6 +206,7 @@ async def _search_corpus(args: SearchCorpusArgs, deps: ToolDeps, agent: str) -> 
         retriever = await deps.aretriever()
         result: RetrievalResult = await retriever.aretrieve(args.query, None, pep_filter)
     except Exception as error:  # noqa: BLE001 - retrieval failure degrades and reports
+        deps.last_query_error = type(error).__name__
         detail = f"Corpus search is unavailable ({type(error).__name__})."
         return ToolOutput(
             tool="search_corpus",
@@ -213,6 +217,7 @@ async def _search_corpus(args: SearchCorpusArgs, deps: ToolDeps, agent: str) -> 
             error=_error("retrieval_error", "search_corpus", detail, agent),
             notices=notices,
         )
+    deps.last_query_error = None
     if result.notice:
         notices.append(result.notice)
     chunks = [

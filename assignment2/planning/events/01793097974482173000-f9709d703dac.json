@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-ascii-check-correction-20261027.json",
+      "sha256": "761d47cdb496fed9d7c046be60ddf95c078ef15ebd76573f5e1605f80b57226c"
+    }
+  ],
+  "git_commit": "345d60e014936962e40f1d7522bceedf499ae2e4",
+  "id": "01793097974482173000-f9709d703dac",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Correction: workflow.py check fails at ef9214c through 1ca4719 (literal non-ASCII characters in static/app.js and tests/app/test_api_sse.py), found by the coordinator at 92fb7f5 and reproduced on exports; fixed at 215d045. Earlier M5 evidence and status reports did not say so. workflow.py check is now run before every commit.",
+  "timestamp_utc": "2026-10-27T10:46:14.482185+00:00"
+}

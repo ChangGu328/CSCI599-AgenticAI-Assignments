@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-completion-addendum-2-20261027.json",
+      "sha256": "a12458995afd60471bee980bd146c9e67dec0df0354efe056fb527522102c02c"
+    }
+  ],
+  "git_commit": "a16526d0091c1a3cfa88e9a80b74235ee95e77f1",
+  "id": "01793130040467521000-367a45ca5a92",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 completion addendum 2: the delta review is resolved by ADR 0039 (D1 by ADR 0037 and 0038, D42 refuted); the browser recheck over doubles, offline checks v3, and live run 3 (8 of 8 turns, USD 0.3247) pass; M6, M7, and M8 inputs added; the loop-guard sentence and the M10 audit items stay open.",
+  "timestamp_utc": "2026-10-27T19:40:40.467536+00:00"
+}

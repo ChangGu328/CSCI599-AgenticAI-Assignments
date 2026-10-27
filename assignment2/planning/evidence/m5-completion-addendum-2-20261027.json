@@ -1,0 +1,50 @@
+{
+  "captured_at_utc": "2026-10-27T19:40:16.867592+00:00",
+  "milestone": "M5",
+  "record": "second addendum to m5-completion-20261027.json, after m5-completion-addendum-20261027.json (neither file is edited)",
+  "delta_review": "The coordinator's delta review of 92fb7f5..1e604de (findings D1 to D42) is resolved: D1 by ADR 0037 and ADR 0038; D2 to D41 by ADR 0039 (D40 and D41 adopted though disputed); D42 refuted, no change. This closes the first item of the earlier addendum's still-open list.",
+  "code_commits": {
+    "793c8e3": "page: linear Markdown patterns, code spans in bold, ***x***, URLs with parentheses, fences in list items, lists from 0, no nested links, honest memory rows, code-point counting, Stop retry",
+    "b803362": "API, M4 graph runner, finalize, redaction, tools and graph health, M2 store, M1 configuration, main.py; one network guard for all application tests; 18 regression tests",
+    "ac69605": "ADR 0039 and its records",
+    "0c05d79": "labeled doubles server triggers for the browser recheck"
+  },
+  "new_evidence": [
+    "m5-browser-doubles-v2-20261027.json (finding D29: the documented browser recheck over doubles at 0c05d79)",
+    "m5-offline-checks-v3-20261027.json (recorder runs m5-*-v4, standalone export of 764d05b, Gitleaks, regression power on the 1e604de code)",
+    "m5-live-browser-run3-20261027.json (pre-approved identical rerun at 2f5c250: 8 of 8 turns passed)"
+  ],
+  "exit_checks_now": {
+    "T-UI-01": "pass: m5-offline-checks-v3-20261027.json",
+    "T-UI-02": "pass: m5-live-browser-run3-20261027.json (real providers, 8 turns) and m5-browser-doubles-v2-20261027.json",
+    "T-UI-03": "pass: m5-live-browser-run3-20261027.json (trace rows with raw JSON details, memory read-back rows) and m5-browser-doubles-v2-20261027.json (badges, filters)",
+    "T-UI-04": "pass: m5-live-browser-run3-20261027.json (chunk IDs and links) and m5-browser-doubles-v2-20261027.json (chunk text, marker highlight)",
+    "T-UI-05": "pass: m5-offline-checks-v3-20261027.json",
+    "T-UI-06": "local part pass: m5-offline-checks-v3-20261027.json; the Cloud Run part is M8",
+    "T-UI-07": "pass: m5-offline-checks-v3-20261027.json (server side), m5-browser-doubles-v2-20261027.json (page, including the retry after Stop), m5-live-browser-run3-20261027.json (Reset isolation with real providers)",
+    "T-SEC-03 (SSE part)": "pass: m5-offline-checks-v3-20261027.json (a key across a token cut, every log argument type, unparsable URLs)",
+    "T-MCP-04 (M5 part)": "pass: m5-offline-checks-v3-20261027.json"
+  },
+  "tests": "pytest 711 passed with 209 subtests in the worktree (710 plus 1 by-design skip in a standalone export); unittest foundation 41 OK",
+  "spend": {
+    "live_run_3_usd": 0.324699,
+    "m5_total_usd": "about 0.80 to 0.82 over three runs (run 1 0.148 recorded, upper estimate about 0.17; run 2 0.324; run 3 0.325); Tavily credits excluded (run 3: 11 calls plus the warm-up's discovery)"
+  },
+  "inputs_added_by_adr_0039": {
+    "m6": [
+      "a real degrade path when the checkpoint store cannot be read (answer without memory); today the turn fails with turn_failed",
+      "a cancelled call that takes more than 5 seconds to stop can overlap a new same-session turn",
+      "the Research Agent's 3-round tool limit was reached on the 'latest Python release' turn in runs 2 and 3 (44.9 s, 7 Tavily calls in run 3); latency and tool budgets"
+    ],
+    "m7_m8": [
+      "on Cloud Run /tmp is memory: a read-only index copy costs about 254 MiB of instance memory; COPY --chown so the copy is a fallback only",
+      "a uvicorn graceful-shutdown timeout below Cloud Run's SIGTERM grace period, so the lifespan cleanup that removes the copy can run"
+    ]
+  },
+  "still_open": [
+    "The AGENTS.md loop-guard sentence (ADR 0025) awaits the owner's direct confirmation.",
+    "M10 audit items from the earlier addendum: the Assignment 1 workflow's unbaselined full-history scan (246 reviewed digests, deferred A1 fix) and the merge-commit rule.",
+    "No push, PR, comment, or merge has been made; nothing is deployed."
+  ],
+  "passed": true
+}
