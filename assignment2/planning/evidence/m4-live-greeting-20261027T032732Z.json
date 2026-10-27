@@ -1,0 +1,175 @@
+{
+  "captured_at_utc": "2026-10-27T03:27:38.167993+00:00",
+  "check": "M4 live: T-ORCH-07, T-MCP-03 (live), T-MCP-04 (live)",
+  "degraded_turn": null,
+  "embedding_query_tokens": 0,
+  "estimated_spend_usd": 0.001316,
+  "git_commit": "404fdc989a99a007660a1bd4aaeb653b5ba08ad7",
+  "limitations": [
+    "Development queries written by the implementing agent; not a held-out suite.",
+    "One run per query; model output varies between runs.",
+    "Costs are estimates from provider-reported usage and dated prices."
+  ],
+  "max_usd": 0.01,
+  "mcp_checks": [],
+  "mode": "selected queries",
+  "models": {
+    "anthropic": "claude-sonnet-5-5",
+    "google": "gemini-3.8-flash",
+    "openai": "gpt-6-sol"
+  },
+  "only": [
+    "greeting"
+  ],
+  "passed": true,
+  "prices_verified_on": "2026-10-25",
+  "queries_file": "evaluation/m4/dev_live_queries_v3.json",
+  "queries_sha256": "3f0fd5566346d58f08ae82ad21c95997fac240e2179079416ac84c0e787c7e2e",
+  "skipped_turns": [],
+  "suite_checks": {},
+  "tavily_calls": 0,
+  "turn_estimates_usd": {
+    "corpus-research": 0.035,
+    "degraded-web": 0.04,
+    "document-summary": 0.13,
+    "greeting": 0.005,
+    "license-excluded": 0.04,
+    "metadata-count": 0.02,
+    "multi-agent": 0.06,
+    "web-research": 0.05,
+    "web-summary": 0.1
+  },
+  "turns": [
+    {
+      "agent_errors": [],
+      "agent_status": {},
+      "agents": [],
+      "answer_chars": 206,
+      "answer_excerpt": "Hello! How can I help you today? \n\nI can assist with searching PEP texts, summarizing PEPs, querying PEP metadata, and finding information about the Python ecosystem. Let me know what you'd like to explore!",
+      "answer_status": "answered",
+      "checks": {
+        "answer_must_not_contain": true,
+        "cited_pep_scope": true,
+        "content_keys": true,
+        "corpus_citations": true,
+        "exact_agent_set": true,
+        "must_cite": true,
+        "no_agent_errors": true,
+        "required_tools": true,
+        "required_tools_any": true,
+        "turn_completed": true,
+        "web_citations": true
+      },
+      "citation_checks": [
+        {
+          "agent": null,
+          "invalid_markers": [],
+          "markers": [],
+          "stage": "final",
+          "status": "uncited"
+        }
+      ],
+      "citations": [],
+      "companies": [
+        "Google"
+      ],
+      "cost_usd": 0.001316,
+      "embedding_cost_usd": 0.0,
+      "finished_tools": {},
+      "first_token_seconds": 4.666,
+      "graph_error": false,
+      "id": "greeting",
+      "llm_calls": [
+        {
+          "agent": "supervisor",
+          "attempts": [
+            {
+              "cost_usd": 0.00088725,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 3.28,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 563,
+                "output_tokens": 124,
+                "reasoning_tokens": 95,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "supervisor",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.00088725
+        },
+        {
+          "agent": "finalize",
+          "attempts": [
+            {
+              "cost_usd": 0.000429,
+              "failure_kind": null,
+              "first_text_seconds": 1.381,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 1.629,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 342,
+                "output_tokens": 46,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "finalize",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.000429
+        }
+      ],
+      "llm_route_rules": [
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "supervisor.fast"
+        },
+        {
+          "agent": "finalize",
+          "call_site": "finalize",
+          "dimension": "hybrid",
+          "provider": "google",
+          "rule_id": "finalize.direct"
+        }
+      ],
+      "notices": [],
+      "passed": true,
+      "providers": [
+        "google"
+      ],
+      "query": "Hi there!",
+      "routes": [
+        {
+          "hop": 0,
+          "next_agent": "finish",
+          "routing_reason": "The user is offering a greeting, which requires no specialized agent action.",
+          "source": "llm"
+        }
+      ],
+      "stopped_at_cap": false,
+      "tool_events": [],
+      "tools_by_agent": {},
+      "truth": null,
+      "turn_seconds": 4.915,
+      "turn_status": "completed"
+    }
+  ],
+  "worktree_dirty": false
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-live-greeting-20261027T032732Z.json",
+      "sha256": "9869f1f3a2162be7eb1e82e23cab2d46beca9cdf2d7119158c1098de21d8fe9e"
+    }
+  ],
+  "git_commit": "404fdc989a99a007660a1bd4aaeb653b5ba08ad7",
+  "id": "01793071667450954000-40eae9c47ce9",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 live greeting query at 404fdc9 (pre-approved cap USD 0.01, --only greeting, query set v3): passed every criterion; no agent ran; supervisor.fast and finalize.direct on Google; estimated spend USD 0.0013; first token 4.7 s.",
+  "timestamp_utc": "2026-10-27T03:27:47.450966+00:00"
+}
