@@ -1,0 +1,297 @@
+--- [same-as-ref] args_kwargs_sig_and_prose
+  input: 'def f(*args, **kwargs): pass and *args and **kwargs together'
+  ref:   <p>def f(*args, **kwargs): pass and *args and **kwargs together</p>
+  old:   <p>def f(*args, **kwargs): pass and *args and **kwargs together</p>
+  new:   <p>def f(*args, **kwargs): pass and *args and **kwargs together</p>
+--- [same-as-ref] kwargs_twice
+  input: 'Pass **kwargs to g, and g forwards **kwargs on.'
+  ref:   <p>Pass **kwargs to g, and g forwards **kwargs on.</p>
+  old:   <p>Pass <strong>kwargs to g, and g forwards </strong>kwargs on.</p>
+  new:   <p>Pass **kwargs to g, and g forwards **kwargs on.</p>
+--- [same-as-ref] kwargs_star_kwargs
+  input: 'Write f(**kw, *a) or f(*a, **kw); both unpack.'
+  ref:   <p>Write f(**kw, *a) or f(*a, **kw); both unpack.</p>
+  old:   <p>Write f(**kw, *a) or f(*a, **kw); both unpack.</p>
+  new:   <p>Write f(**kw, *a) or f(*a, **kw); both unpack.</p>
+--- [same-as-ref] pep448_prose
+  input: 'PEP 448 allows f(*a, *b) and f(**c, **d) in one call [S1].'
+  ref:   <p>PEP 448 allows f(*a, *b) and f(**c, **d) in one call [S1].</p>
+  old:   <p>PEP 448 allows f(*a, *b) and f(<strong>c, </strong>d) in one call [S1].</p>
+  new:   <p>PEP 448 allows f(*a, *b) and f(**c, **d) in one call [S1].</p>
+--- [unchanged-diff] args_kwargs_list
+  input: '- *args collects positional arguments\n- **kwargs collects keyword arguments'
+  ref:   <ul> <li>*args collects positional arguments</li> <li>**kwargs collects keyword arguments</li> </ul>
+  old:   <ul><li>*args collects positional arguments</li><li>**kwargs collects keyword arguments</li></ul>
+  new:   <ul><li>*args collects positional arguments</li><li>**kwargs collects keyword arguments</li></ul>
+--- [unchanged-diff] args_kwargs_one_line_list
+  input: '- *args and **kwargs: f(*args, **kwargs) [S1]'
+  ref:   <ul> <li>*args and **kwargs: f(*args, **kwargs) [S1]</li> </ul>
+  old:   <ul><li>*args and **kwargs: f(*args, **kwargs) [S1]</li></ul>
+  new:   <ul><li>*args and **kwargs: f(*args, **kwargs) [S1]</li></ul>
+--- [same-as-ref] bold_then_kwargs
+  input: '**Note:** use *args and **kwargs carefully.'
+  ref:   <p><strong>Note:</strong> use *args and **kwargs carefully.</p>
+  old:   <p><strong>Note:</strong> use *args and **kwargs carefully.</p>
+  new:   <p><strong>Note:</strong> use *args and **kwargs carefully.</p>
+--- [same-as-ref] kwargs_then_bold
+  input: 'Use **kwargs and *args; see **PEP 3102** [S1].'
+  ref:   <p>Use **kwargs and *args; see <strong>PEP 3102</strong> [S1].</p>
+  old:   <p>Use **kwargs and *args; see <strong>PEP 3102</strong> [S1].</p>
+  new:   <p>Use **kwargs and *args; see <strong>PEP 3102</strong> [S1].</p>
+--- [same-as-ref] star_import_then_bold
+  input: 'from x import * then **bold** text'
+  ref:   <p>from x import * then <strong>bold</strong> text</p>
+  old:   <p>from x import * then <strong>bold</strong> text</p>
+  new:   <p>from x import * then <strong>bold</strong> text</p>
+--- [changed] power_bold
+  input: '2**10 is **big** and x**2 too'
+  ref:   <p>2<strong>10 is <strong>big</strong> and x</strong>2 too</p>
+  old:   <p>2<strong>10 is </strong>big** and x**2 too</p>
+  new:   <p>2**10 is <strong>big</strong> and x**2 too</p>
+--- [unchanged-diff] glob_bold
+  input: 'Match *.py and **/*.txt files with **globbing**.'
+  ref:   <p>Match <em>.py and **/</em>.txt files with <strong>globbing</strong>.</p>
+  old:   <p>Match *.py and **/*.txt files with <strong>globbing</strong>.</p>
+  new:   <p>Match *.py and **/*.txt files with <strong>globbing</strong>.</p>
+--- [same-as-ref] pow_in_code_and_bold
+  input: '**Use `a ** b`** for powers and `**` for unpacking.'
+  ref:   <p><strong>Use <code>a ** b</code></strong> for powers and <code>**</code> for unpacking.</p>
+  old:   <p><strong>Use `a </strong> b<code>** for powers and </code>**` for unpacking.</p>
+  new:   <p><strong>Use <code>a ** b</code></strong> for powers and <code>**</code> for unpacking.</p>
+--- [changed] bold_code_backtick_inside
+  input: '**`` ` ``** is a backtick'
+  ref:   <p><strong><code>`</code></strong> is a backtick</p>
+  old:   <p><strong>`<code> </code> ``</strong> is a backtick</p>
+  new:   <p>**`<code> </code> ``** is a backtick</p>
+--- [same-as-ref] bold_link_inside
+  input: '**See [PEP 8](https://peps.python.org/pep-0008/) [S1]**'
+  ref:   <p><strong>See <a href="https://peps.python.org/pep-0008/">PEP 8</a> [S1]</strong></p>
+  old:   <p><strong>See <a href="https://peps.python.org/pep-0008/">PEP 8</a> [S1]</strong></p>
+  new:   <p><strong>See <a href="https://peps.python.org/pep-0008/">PEP 8</a> [S1]</strong></p>
+--- [same-as-ref] link_bold_inside
+  input: '[**PEP 8**](https://peps.python.org/pep-0008/) is the style guide.'
+  ref:   <p><a href="https://peps.python.org/pep-0008/"><strong>PEP 8</strong></a> is the style guide.</p>
+  old:   <p><a href="https://peps.python.org/pep-0008/"><strong>PEP 8</strong></a> is the style guide.</p>
+  new:   <p><a href="https://peps.python.org/pep-0008/"><strong>PEP 8</strong></a> is the style guide.</p>
+--- [unchanged-diff] bi_mixed1
+  input: '***a** b*'
+  ref:   <p><em><strong>a</strong> b</em></p>
+  old:   <p>*<strong>a</strong> b*</p>
+  new:   <p>*<strong>a</strong> b*</p>
+--- [changed] bi_mixed2
+  input: '***a* b**'
+  ref:   <p><strong><em>a</em> b</strong></p>
+  old:   <p>***a* b**</p>
+  new:   <p>*<strong>a* b</strong></p>
+--- [changed] bi_mixed3
+  input: '**a *b***'
+  ref:   <p><strong>a <em>b</em></strong></p>
+  old:   <p>**a *b***</p>
+  new:   <p><strong>a *b</strong>*</p>
+--- [changed] bi_then_text
+  input: '***a***b and ***c***'
+  ref:   <p><em><strong>a</strong></em>b and <em><strong>c</strong></em></p>
+  old:   <p>*<strong>a</strong>*b and *<strong>c</strong>*</p>
+  new:   <p><strong><em>a</em></strong>b and <strong><em>c</em></strong></p>
+--- [same-as-ref] bi_spaces
+  input: '*** a *** and ***'
+  ref:   <p>*** a *** and ***</p>
+  old:   <p>*** a *** and ***</p>
+  new:   <p>*** a *** and ***</p>
+--- [same-as-ref] bold_single_star_inside
+  input: '**a * b** and **x*y**'
+  ref:   <p><strong>a * b</strong> and <strong>x*y</strong></p>
+  old:   <p>**a * b** and **x*y**</p>
+  new:   <p><strong>a * b</strong> and <strong>x*y</strong></p>
+--- [same-as-ref] bold_with_italic_us
+  input: '**PEP 8 says _use_ spaces** [S1]'
+  ref:   <p><strong>PEP 8 says <em>use</em> spaces</strong> [S1]</p>
+  old:   <p><strong>PEP 8 says <em>use</em> spaces</strong> [S1]</p>
+  new:   <p><strong>PEP 8 says <em>use</em> spaces</strong> [S1]</p>
+--- [unchanged-diff] italic_with_bold
+  input: '*PEP 572 adds **assignment expressions** [S1]*'
+  ref:   <p><em>PEP 572 adds <strong>assignment expressions</strong> [S1]</em></p>
+  old:   <p>*PEP 572 adds <strong>assignment expressions</strong> [S1]*</p>
+  new:   <p>*PEP 572 adds <strong>assignment expressions</strong> [S1]*</p>
+--- [unchanged-diff] dunder_bold
+  input: '**__init__** and **__name__** and **my_var**'
+  ref:   <p><strong><strong>init</strong></strong> and <strong><strong>name</strong></strong> and <strong>my_var</strong></p>
+  old:   <p><strong>__init__</strong> and <strong>__name__</strong> and <strong>my_var</strong></p>
+  new:   <p><strong>__init__</strong> and <strong>__name__</strong> and <strong>my_var</strong></p>
+--- [unchanged-diff] dunder_plain
+  input: "Call __init__, __name__ == '__main__', _private, class_, __slots__ and my_function_name()."
+  ref:   <p>Call <strong>init</strong>, <strong>name</strong> == '<strong>main</strong>', <em>private, class</em>, <strong>slots</strong> and my_function_name().</p>
+  old:   <p>Call __init__, __name__ == '__main__', <em>private, class</em>, __slots__ and my_function_name().</p>
+  new:   <p>Call __init__, __name__ == '__main__', <em>private, class</em>, __slots__ and my_function_name().</p>
+--- [unchanged-diff] dunder_in_italic
+  input: '_see __init__ here_'
+  ref:   <p><em>see <strong>init</strong> here</em></p>
+  old:   <p>_see __init__ here_</p>
+  new:   <p>_see __init__ here_</p>
+--- [changed] snake_in_bold_italic
+  input: '***snake_case_name*** is preferred [S1]'
+  ref:   <p><em><strong>snake_case_name</strong></em> is preferred [S1]</p>
+  old:   <p>*<strong>snake_case_name</strong>* is preferred [S1]</p>
+  new:   <p><strong><em>snake_case_name</em></strong> is preferred [S1]</p>
+--- [same-as-ref] wiki_link
+  input: '[Python](https://en.wikipedia.org/wiki/Python_(programming_language)) is a language.'
+  ref:   <p><a href="https://en.wikipedia.org/wiki/Python_(programming_language)">Python</a> is a language.</p>
+  old:   <p><a href="https://en.wikipedia.org/wiki/Python_(programming_language">Python</a>) is a language.</p>
+  new:   <p><a href="https://en.wikipedia.org/wiki/Python_(programming_language)">Python</a> is a language.</p>
+--- [changed] wiki_bare
+  input: 'See https://en.wikipedia.org/wiki/Python_(programming_language).'
+  ref:   <p>See https://en.wikipedia.org/wiki/Python_(programming_language).</p>
+  old:   <p>See <a href="https://en.wikipedia.org/wiki/Python_">https://en.wikipedia.org/wiki/Python_</a>(programming_language).</p>
+  new:   <p>See <a href="https://en.wikipedia.org/wiki/Python_(programming_language)">https://en.wikipedia.org/wiki/Python_(programming_language)</a>.</p>
+--- [changed] wiki_bare_in_parens
+  input: '(see https://en.wikipedia.org/wiki/Python_(programming_language))'
+  ref:   <p>(see https://en.wikipedia.org/wiki/Python_(programming_language))</p>
+  old:   <p>(see <a href="https://en.wikipedia.org/wiki/Python_">https://en.wikipedia.org/wiki/Python_</a>(programming_language))</p>
+  new:   <p>(see <a href="https://en.wikipedia.org/wiki/Python_(programming_language)">https://en.wikipedia.org/wiki/Python_(programming_language)</a>)</p>
+--- [changed] wiki_bare_paren_dot
+  input: 'Python (https://en.wikipedia.org/wiki/Python_(programming_language)).'
+  ref:   <p>Python (https://en.wikipedia.org/wiki/Python_(programming_language)).</p>
+  old:   <p>Python (<a href="https://en.wikipedia.org/wiki/Python_">https://en.wikipedia.org/wiki/Python_</a>(programming_language)).</p>
+  new:   <p>Python (<a href="https://en.wikipedia.org/wiki/Python_(programming_language)">https://en.wikipedia.org/wiki/Python_(programming_language)</a>).</p>
+--- [changed] wiki_two_levels
+  input: '[x](https://en.wikipedia.org/wiki/A_(b_(c)))'
+  ref:   <p><a href="https://en.wikipedia.org/wiki/A_(b_(c))">x</a></p>
+  old:   <p><a href="https://en.wikipedia.org/wiki/A_(b_(c">x</a>))</p>
+  new:   <p>[x](<a href="https://en.wikipedia.org/wiki/A_">https://en.wikipedia.org/wiki/A_</a>(b_(c)))</p>
+--- [changed] url_query_parens
+  input: 'https://example.com/search?q=(a)&r=1, then more'
+  ref:   <p>https://example.com/search?q=(a)&r=1, then more</p>
+  old:   <p><a href="https://example.com/search?q=">https://example.com/search?q=</a>(a)&r=1, then more</p>
+  new:   <p><a href="https://example.com/search?q=(a)&r=1">https://example.com/search?q=(a)&r=1</a>, then more</p>
+--- [unchanged-diff] url_paren_only_end
+  input: 'Visit https://example.com/a) now'
+  ref:   <p>Visit https://example.com/a) now</p>
+  old:   <p>Visit <a href="https://example.com/a">https://example.com/a</a>) now</p>
+  new:   <p>Visit <a href="https://example.com/a">https://example.com/a</a>) now</p>
+--- [unchanged-diff] url_in_parens_simple
+  input: '(https://peps.python.org/pep-0008/)'
+  ref:   <p>(https://peps.python.org/pep-0008/)</p>
+  old:   <p>(<a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a>)</p>
+  new:   <p>(<a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a>)</p>
+--- [unchanged-diff] url_trailing_punct
+  input: 'See https://peps.python.org/pep-0008/... or https://peps.python.org/pep-0008/?!'
+  ref:   <p>See https://peps.python.org/pep-0008/... or https://peps.python.org/pep-0008/?!</p>
+  old:   <p>See <a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a>... or <a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a>?!</p>
+  new:   <p>See <a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a>... or <a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a>?!</p>
+--- [same-as-ref] link_trailing_paren_text
+  input: '[PEP 8](https://peps.python.org/pep-0008/)) extra'
+  ref:   <p><a href="https://peps.python.org/pep-0008/">PEP 8</a>) extra</p>
+  old:   <p><a href="https://peps.python.org/pep-0008/">PEP 8</a>) extra</p>
+  new:   <p><a href="https://peps.python.org/pep-0008/">PEP 8</a>) extra</p>
+--- [same-as-ref] link_url_with_marker_after
+  input: '[PEP 8](https://peps.python.org/pep-0008/)[S1]'
+  ref:   <p><a href="https://peps.python.org/pep-0008/">PEP 8</a>[S1]</p>
+  old:   <p><a href="https://peps.python.org/pep-0008/">PEP 8</a>[S1]</p>
+  new:   <p><a href="https://peps.python.org/pep-0008/">PEP 8</a>[S1]</p>
+--- [unchanged-diff] url_then_marker
+  input: 'https://peps.python.org/pep-0008/ [S1]'
+  ref:   <p>https://peps.python.org/pep-0008/ [S1]</p>
+  old:   <p><a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a> [S1]</p>
+  new:   <p><a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a> [S1]</p>
+--- [changed] fence_in_bullet
+  input: '- Install:\n  ```bash\n  pip install x\n  ```\n- Run it [S1]'
+  ref:   <ul> <li>Install:<pre><code>pip install x</code></pre> </li> <li>Run it [S1]</li> </ul>
+  old:   <ul><li>Install:</li></ul><pre><code> pip install x</code></pre><ul><li>Run it [S1]</li></ul>
+  new:   <ul><li>Install:<pre><code>pip install x</code></pre></li><li>Run it [S1]</li></ul>
+--- [changed] fence_in_ol_sub
+  input: '1. Set up:\n   1. Create a venv\n   2. Install:\n      ```bash\n      pip install x\n      ```\n   3. Activate it\n2. Run the app [S1]'
+  ref:   <ol> <li>Set up: <ol> <li>Create a venv</li> <li>Install:<pre><code>pip install x</code></pre> </li> <li>Activate it</li> </ol> </li> <li>Run the app [S1]</li> </ol>
+  old:   <ol><li>Set up:<ol><li>Create a venv</li><li>Install:</li></ol></li></ol><pre><code> pip install x</code></pre><ol start="3"><li>Activate it</li></ol><ol start="2"><li>Run the app [S1]</li></ol>
+  new:   <ol><li>Set up:<ol><li>Create a venv</li><li>Install:<pre><code>pip install x</code></pre></li><li>Activate it</li></ol></li><li>Run the app [S1]</li></ol>
+--- [changed] fence_in_ol_blank
+  input: '1. Install:\n\n   ```bash\n   pip install x\n   ```\n\n2. Run it'
+  ref:   <ol> <li> <p>Install:</p> <pre><code>pip install x</code></pre> </li> <li> <p>Run it</p> </li> </ol>
+  old:   <ol><li>Install:</li></ol><pre><code> pip install x</code></pre><ol start="2"><li>Run it</li></ol>
+  new:   <ol><li>Install:<pre><code>pip install x</code></pre></li><li>Run it</li></ol>
+--- [changed] fence_in_ol_blank_then_text
+  input: '1. Install:\n\n   ```bash\n   pip install x\n   ```\n   Then check it.\n2. Run it'
+  ref:   <ol> <li> <p>Install:</p> <pre><code>pip install x</code></pre> <p>Then check it.</p> </li> <li> <p>Run it</p> </li> </ol>
+  old:   <ol><li>Install:</li></ol><pre><code> pip install x</code></pre><p> Then check it.</p><ol start="2"><li>Run it</li></ol>
+  new:   <ol><li>Install:<pre><code>pip install x</code></pre></li></ol><p> Then check it.</p><ol start="2"><li>Run it</li></ol>
+--- [changed] fence_under_outer_after_sub
+  input: '1. Outer\n   - inner a\n   - inner b\n   ```\n   code\n   ```\n2. Next'
+  ref:   <ol> <li>Outer <ul> <li>inner a</li> <li>inner b</li> </ul> <pre><code>code</code></pre> </li> <li>Next</li> </ol>
+  old:   <ol><li>Outer<ul><li>inner a</li><li>inner b</li></ul></li></ol><pre><code> code</code></pre><ol start="2"><li>Next</li></ol>
+  new:   <ol><li>Outer<ul><li>inner a</li><li>inner b</li></ul><pre><code>code</code></pre></li><li>Next</li></ol>
+--- [unchanged-diff] fence_toplevel_in_list
+  input: '1. Install:\n```bash\npip install x\n```\n2. Run'
+  ref:   <ol> <li>Install:</li> </ol> <pre><code>pip install x</code></pre> <ol start="2"> <li>Run</li> </ol>
+  old:   <ol><li>Install:</li></ol><pre><code>pip install x</code></pre><ol start="2"><li>Run</li></ol>
+  new:   <ol><li>Install:</li></ol><pre><code>pip install x</code></pre><ol start="2"><li>Run</li></ol>
+--- [changed] fence_indented_no_list
+  input: 'Text\n    ```\n    code\n    ```\nafter'
+  ref:   <p>Text <code> code </code> after</p>
+  old:   <p>Text</p><pre><code> code</code></pre><p>after</p>
+  new:   <p>Text</p><pre><code>code</code></pre><p>after</p>
+--- [changed] fence_in_list_then_para
+  input: '- a\n  ```\n  x\n  ```\nParagraph'
+  ref:   <ul> <li>a<pre><code>x</code></pre> </li> </ul> <p>Paragraph</p>
+  old:   <ul><li>a</li></ul><pre><code> x</code></pre><p>Paragraph</p>
+  new:   <ul><li>a<pre><code>x</code></pre></li></ul><p>Paragraph</p>
+--- [changed] fence_less_indented_body
+  input: '1. Step:\n   ```python\n def f():\n   return 1\n   ```\n2. Next'
+  ref:   <ol> <li>Step:<pre><code></code></pre> </li> </ol> <p>def f(): return 1</p> <pre><code>2. Next</code></pre>
+  old:   <ol><li>Step:</li></ol><pre><code> def f(): return 1</code></pre><ol start="2"><li>Next</li></ol>
+  new:   <ol><li>Step:<pre><code>def f(): return 1</code></pre></li><li>Next</li></ol>
+--- [unchanged-diff] fence_tilde_in_list
+  input: '1. Step:\n   ~~~\n   code\n   ~~~\n2. Next'
+  ref:   <ol> <li>Step:<pre><code>code</code></pre> </li> <li>Next</li> </ol>
+  old:   <ol><li>Step: ~~~ code ~~~</li><li>Next</li></ol>
+  new:   <ol><li>Step: ~~~ code ~~~</li><li>Next</li></ol>
+--- [changed] fence_in_notes_list
+  input: 'Answer [S1].\n\nNotes:\n- Run:\n  ```\n  x\n  ```\n- Done'
+  ref:   <p>Answer [S1].</p> <p>Notes:</p> <ul> <li>Run:<pre><code>x</code></pre> </li> <li>Done</li> </ul>
+  old:   <p>Answer [S1].</p><p>Notes</p><ul><li>Run:</li></ul><pre><code> x</code></pre><ul><li>Done</li></ul>
+  new:   <p>Answer [S1].</p><p>Notes</p><ul><li>Run:<pre><code>x</code></pre></li><li>Done</li></ul>
+--- [same-as-ref] chips_adjacent
+  input: '[S1][S2] and [W1], [S12]. ([S3])'
+  ref:   <p>[S1][S2] and [W1], [S12]. ([S3])</p>
+  old:   <p>[S1][S2] and [W1], [S12]. ([S3])</p>
+  new:   <p>[S1][S2] and [W1], [S12]. ([S3])</p>
+--- [changed] chip_in_bold_italic
+  input: '***see [S1]*** and **[W2]** and *[S3]*'
+  ref:   <p><em><strong>see [S1]</strong></em> and <strong>[W2]</strong> and <em>[S3]</em></p>
+  old:   <p>*<strong>see [S1]</strong>* and <strong>[W2]</strong> and <em>[S3]</em></p>
+  new:   <p><strong><em>see [S1]</em></strong> and <strong>[W2]</strong> and <em>[S3]</em></p>
+--- [unchanged-diff] chip_in_link_text
+  input: '[see [S1]](https://x.example/)'
+  ref:   <p><a href="https://x.example/">see [S1]</a></p>
+  old:   <p>[see [S1]](<a href="https://x.example/">https://x.example/</a>)</p>
+  new:   <p>[see [S1]](<a href="https://x.example/">https://x.example/</a>)</p>
+--- [same-as-ref] chip_as_link_text
+  input: '[S1](https://x.example/)'
+  ref:   <p><a href="https://x.example/">S1</a></p>
+  old:   <p><a href="https://x.example/">S1</a></p>
+  new:   <p><a href="https://x.example/">S1</a></p>
+--- [same-as-ref] chip_big_number
+  input: '[S10000] and [S9999]'
+  ref:   <p>[S10000] and [S9999]</p>
+  old:   <p>[S10000] and [S9999]</p>
+  new:   <p>[S10000] and [S9999]</p>
+--- [same-as-ref] chip_after_code
+  input: '`x`[S1] and **b**[S2]'
+  ref:   <p><code>x</code>[S1] and <strong>b</strong>[S2]</p>
+  old:   <p><code>x</code>[S1] and <strong>b</strong>[S2]</p>
+  new:   <p><code>x</code>[S1] and <strong>b</strong>[S2]</p>
+--- [changed] ol_zero
+  input: '0. zero\n1. one'
+  ref:   <ol start="0"> <li>zero</li> <li>one</li> </ol>
+  old:   <ol><li>zero</li><li>one</li></ol>
+  new:   <ol start="0"><li>zero</li><li>one</li></ol>
+--- [unchanged-diff] ol_09
+  input: '09. nine\n10. ten'
+  ref:   <ol start="9"> <li>nine</li> <li>ten</li> </ol>
+  old:   <ol start="9"><li>nine</li><li>ten</li></ol>
+  new:   <ol start="9"><li>nine</li><li>ten</li></ol>
+--- [changed] ol_nine_digits
+  input: '123456789. x\n1234567890. y'
+  ref:   <ol start="123456789"> <li>x 1234567890. y</li> </ol>
+  old:   <ol start="123456789"><li>x</li><li>y</li></ol>
+  new:   <ol start="123456789"><li>x</li></ol><p>1234567890. y</p>
+
+summary: {'changed': 23, 'same-as-ref': 20, 'unchanged-diff': 16}

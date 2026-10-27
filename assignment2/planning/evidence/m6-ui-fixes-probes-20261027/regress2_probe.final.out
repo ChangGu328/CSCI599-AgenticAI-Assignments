@@ -1,0 +1,36 @@
+--- fence inside a numbered sub-list
+"1. Set up:\n   1. Create a venv\n   2. Install:\n      ```bash\n      pip install x\n      ```\n   3. Activate it\n2. Run the app [S1]"
+=> <div><ol><li>Set up:<ol><li>Create a venv</li><li>Install:<pre class="code-block"><code>pip install x
+</code></pre></li><li>Activate it</li></ol></li><li>Run the app <button class="marker marker-s">S1</button></li></ol></div>
+
+--- fence inside a bullet list
+"- Install:\n  ```bash\n  pip install x\n  ```\n- Run it [S1]"
+=> <div><ul><li>Install:<pre class="code-block"><code>pip install x
+</code></pre></li><li>Run it <button class="marker marker-s">S1</button></li></ul></div>
+
+--- top-level fences between numbers
+"1. Install:\n```bash\npip install x\n```\n2. Run:\n```bash\npython x\n```\n3. Done"
+=> <div><ol><li>Install:</li></ol><pre class="code-block"><code>pip install x
+</code></pre><ol start="2"><li>Run:</li></ol><pre class="code-block"><code>python x
+</code></pre><ol start="3"><li>Done</li></ol></div>
+
+--- bare wikipedia url
+"See https://en.wikipedia.org/wiki/Python_(programming_language) for history."
+=> <div><p>See <a class="inline-link" href="https://en.wikipedia.org/wiki/Python_(programming_language)">https://en.wikipedia.org/wiki/Python_(programming_language)</a> for history.</p></div>
+
+--- bold with space before closer
+"**bold ** and ** not bold**"
+=> <div><p>**bold ** and ** not bold**</p></div>
+
+--- hr separators
+"Intro\n\n---\n\n* * *\n\nOutro"
+=> <div><p>Intro</p><p>---</p><ul><li>* *</li></ul><p>Outro</p></div>
+
+--- marker in link url
+"[PEP 8](https://peps.python.org/pep-0008/[S1]) text"
+=> <div><p>[PEP 8](<a class="inline-link" href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a><button class="marker marker-s">S1</button>) text</p></div>
+
+--- huge ordered number
+"12345678901234567890. item"
+=> <div><p>12345678901234567890. item</p></div>
+
