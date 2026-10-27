@@ -99,11 +99,18 @@ component is degraded, otherwise `ok`. Components: `configuration` (rejected
 settings, which credentials are configured), `graph` (whether the runtime was
 built), `frontend` (the three page files), `providers`, `vector_index`,
 `metadata_db`, `tavily_mcp` (from M4's `dependency_status`), and
-`conversation_memory` (backend, durable false, sessions held, the bound, and
+`conversation_memory` (backend, whether it is durable, the store's latest call
+outcomes under `store`, and for in-process memory the sessions held, the bound, and
 evictions). `warmup` reports the background warm-up: the index's chunk count
-against the build manifest, one read of the metadata database, and Tavily discovery;
-a failed check marks its component degraded. A read-only index directory shows
-`read_only_copy` and a note. Health makes no network call, never reports a
+against the build manifest, then nearest-neighbour probe queries with the first and
+the last stored vectors (`warmup_check` reads `probe query ok` when both answer; a
+cut-short HNSW data file fails the last one), one read of the metadata database,
+and Tavily discovery; a failed check marks its component degraded. At query time,
+`vector_index` shows `last_query_error` (the exception class of the latest failed
+corpus search) and stays degraded until 10 searches in a row succeed
+(`recent_search_failures` of `recent_searches`); a blank search query is the model's
+mistake and is not counted (final-review R9, R11, R12). A read-only index directory
+shows `read_only_copy` and a note. Health makes no network call, never reports a
 credential value, and answers 200 even if a value cannot be serialized.
 
 ## 5. Startup, warm-up, and shutdown
@@ -115,7 +122,13 @@ credential value, and answers 200 even if a value cannot be serialized.
   environment variables still apply; if nothing can be read, the app runs on
   defaults with no credentials.
 - If the index directory is not writable (Chroma writes on open), a one-time copy in
-  a private temporary directory is opened instead, so retrieval keeps working.
+  a private temporary directory is opened instead, so retrieval keeps working. The
+  copy takes file contents only, so it is private and removable. A copy that fails
+  (no usable temp dir, a full disk, a file-size limit) is removed at once, and its
+  cause (with the errno name, such as `ENOENT` or `EFBIG`) is remembered and
+  reported until restart, so it is not retried on every request. A successful copy
+  is removed at lifespan shutdown and at a normal exit, but not after SIGKILL
+  (final-review R8, R10, R12).
 - The graph is built from settings and local paths only. If building fails anyway,
   `/health` reports `graph` degraded, chat requests get `error` then `done`, and the
   next request tries again.
