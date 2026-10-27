@@ -351,7 +351,10 @@
         pre.appendChild(code);
         fenceIndent = line.length - line.trimStart().length;
         // An indented fence under an open list belongs to its last item and keeps the
-        // list open (finding D7); any other fence ends the lists.
+        // list open (finding D7); any other fence ends the lists. Sub-lists whose
+        // markers are not left of the fence end first, so a fence at an outer item's
+        // indentation joins that item, not its last sub-item (R15).
+        while (fenceIndent > 0 && lists.length > 1 && lists[lists.length - 1].indent >= fenceIndent) lists.pop();
         if (lists.length && fenceIndent > 0 && lists[lists.length - 1].item) {
           lists[lists.length - 1].item.appendChild(pre);
         } else {

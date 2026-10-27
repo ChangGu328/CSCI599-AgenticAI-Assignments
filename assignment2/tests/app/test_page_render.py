@@ -379,3 +379,25 @@ def test_link_urls_and_closers_stay_linear_on_hostile_lines() -> None:
     started = time.monotonic()
     run({f"{name}{n}": text for name, text in lines.items() for n in range(5)})
     assert time.monotonic() - started < 3.0
+
+
+def test_a_fence_at_an_outer_items_indent_joins_that_item() -> None:
+    """R15: a fence after a sub-list, at the outer item's indentation, belongs to the
+    outer item after the sub-list; a deeper fence still joins the last sub-item (D7)."""
+    outer = "1. Outer\n   - inner a\n   - inner b\n   ```\n   code\n   ```\n2. Next"
+    deeper = "1. Outer\n   - inner a\n      ```\n      code\n      ```\n2. Next"
+    bullets = "- Outer\n  - inner\n  ```\n  code\n  ```\n- Next"
+    blank = "1. Outer\n   - inner a\n\n   ```\n   code\n   ```\n2. Next"
+    out = run({"outer": outer, "deeper": deeper, "bullets": bullets, "blank": blank})
+    code = '<pre class="code-block"><code>code\n</code></pre>'
+    assert out["outer"]["html"] == (
+        f"<div><ol><li>Outer<ul><li>inner a</li><li>inner b</li></ul>{code}</li>"
+        "<li>Next</li></ol></div>"
+    )
+    assert out["deeper"]["html"] == (
+        f"<div><ol><li>Outer<ul><li>inner a{code}</li></ul></li><li>Next</li></ol></div>"
+    )
+    assert out["bullets"]["html"] == (
+        f"<div><ul><li>Outer<ul><li>inner</li></ul>{code}</li><li>Next</li></ul></div>"
+    )
+    assert f"</ul>{code}</li><li>Next</li></ol>" in out["blank"]["html"]
