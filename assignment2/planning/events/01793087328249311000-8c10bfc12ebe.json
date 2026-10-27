@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-offline-checks-v8-20261027.json",
+      "sha256": "bfe1b736bcd65211fc44b0a9990f10a346e6d9e74c1cded1b9e7656e738a4a64"
+    }
+  ],
+  "git_commit": "454aabda638ff9b13e77e472a9592dd696102052",
+  "id": "01793087328249311000-8c10bfc12ebe",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 offline exit checks v8 at f12c108 (ADR 0032 fixes): 287 M4 exit-check tests and 597 full pytest tests pass with 209 subtests; foundation unittest, ruff, format, mypy, dependency audit, compatibility --offline (10/10), and verify_index pass; every recorder run started on a clean tree; every exit-check status is current. Supersedes the v7 report.",
+  "timestamp_utc": "2026-10-27T07:48:48.249323+00:00"
+}
