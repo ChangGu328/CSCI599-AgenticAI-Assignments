@@ -9,6 +9,10 @@
 - Supersedes, in part: [ADR 0023](0023-m4-supervisor-agents-and-shared-mcp.md)
   Section 3 item 4 (loop guards: now visible in trace and Notes) and the
   "Latency" risk (split between M4 and M6). The rest of ADR 0023 stands.
+- Partly superseded by [ADR 0029](0029-m4-audit-fixes-t-mcp-04-split-and-replacement-live-run.md):
+  according to the coordinator, the option the owner chose for decision 1 also
+  said that dropped calls get an explanation in the answer's Notes. Every call
+  that is not run now gets a Notes line as well as its `not_run` event.
 
 ## Decision 1: loop guards stay, and are visible
 

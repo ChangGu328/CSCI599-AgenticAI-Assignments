@@ -79,7 +79,7 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 | T-MCP-01 | Tool bound to two agents | Inspect agent tool bindings | `tavily_search` bound to Research and Summary | offline | M4 |
 | T-MCP-02 | Same tool, different agents, different contexts | Graph run with a labeled fake MCP transport | Trace shows `tavily_search` called by both agents with their own arguments | offline | M4 |
 | T-MCP-03 | Transport and endpoint | Configuration test; live `tools/list` and one call | Streamable HTTP; key in the query parameter; no local process | offline, live | M1, M4 |
-| T-MCP-04 | Tavily unavailable | Bad key, unreachable host, and mid-request failure | App starts; health degraded with HTTP 200; answer with a notice | offline, live | M4, M6 |
+| T-MCP-04 | Tavily unavailable | Bad key, unreachable host, and mid-request failure. M4: the failure is captured in a graph turn and in `dependency_status` (offline doubles and the live invalid-key turn). M5: app start and `/health`. M6 fault matrix: a live failure during `tools/call` after a successful discovery, and an unreachable host in a full graph turn with a `dependency_status` reading (ADR 0029) | App starts; health degraded with HTTP 200; answer with a notice | offline, live | M4, M5, M6 |
 
 ## 7. State, reliability, and security
 

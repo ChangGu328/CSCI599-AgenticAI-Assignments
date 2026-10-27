@@ -1,0 +1,31 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0029-snapshot-20261027.md",
+      "sha256": "ac30aec312b7d46b6ee53946194eb9382c8564d5da072fcabbb63c39487441cb"
+    },
+    {
+      "path": "planning/evidence/m4-requirements-before-adr0029-20261027.md",
+      "sha256": "8e01c29ebfbacd0745657ff3c977abc5081e0e6aa2c0699152dcef88807b17ac"
+    },
+    {
+      "path": "planning/evidence/m4-test-plan-before-adr0029-20261027.md",
+      "sha256": "367b80636c2a9cf947dd7f7a4db9953b38c4898c0a68f8267bcafd38f7f35395"
+    },
+    {
+      "path": "planning/evidence/m4-milestones-before-adr0029-20261027.md",
+      "sha256": "b1cd9b8d7aa53cc8bb4e0f518776a2bce732ac05fc0b298ee8a33b2c506999d3"
+    },
+    {
+      "path": "planning/evidence/m4-milestones-json-before-adr0029-20261027.json",
+      "sha256": "b519375f8ad7a9c8fb2fd73ff7651bfd283281f4b832ee69bc5bb0cb10c42188"
+    }
+  ],
+  "git_commit": "ebb1b5ce91e97a99afaa04102cecd8c7f7cac802",
+  "id": "01793077737704881000-9b5e4d5426ed",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0029: T-MCP-04 split across M4, M5, and M6; citation-trace fixes (invalid markers kept across repair, open marker groups held until closed, unterminated trailing markers checked, discarded attempts traced); dropped and invalid tool calls disclosed in Notes; one replacement full live run at USD 0.50; corrections in a superseding completion record. Plan files snapshotted before the edit.",
+  "timestamp_utc": "2026-10-27T05:08:57.704895+00:00"
+}

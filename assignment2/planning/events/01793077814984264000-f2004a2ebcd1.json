@@ -1,0 +1,35 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-requirements-after-adr0029-20261027.md",
+      "sha256": "53cea363c6262256d5244c822053dffb1f9ab7df9f47d98accd68a10393f6faa"
+    },
+    {
+      "path": "planning/evidence/m4-test-plan-after-adr0029-20261027.md",
+      "sha256": "f1e3ed974383be9de427fa078440eabf4fc3a4f2b8a8b03ebd3e3a374c17192f"
+    },
+    {
+      "path": "planning/evidence/m4-milestones-after-adr0029-20261027.md",
+      "sha256": "b571fdca3351ce22d0998f52079bc768a65c17854b77aa887e2e3e0931db241e"
+    },
+    {
+      "path": "planning/evidence/m4-milestones-json-after-adr0029-20261027.json",
+      "sha256": "1000202dacafcb7ad64fc61a8b366822511baae6e95cb9a11ce165cc11e24bc4"
+    },
+    {
+      "path": "planning/evidence/adr-0025-after-adr0029-snapshot-20261027.md",
+      "sha256": "cd0a7a7928575048aba2b6ccf34284f7b0a43421db682678aa5571d9b6ac0867"
+    },
+    {
+      "path": "planning/evidence/adr-0023-after-adr0029-snapshot-20261027.md",
+      "sha256": "88e0ab47476197d5123806abf92fa8014e37bb43d09ac51586e32c94f38b8d48"
+    }
+  ],
+  "git_commit": "ebb1b5ce91e97a99afaa04102cecd8c7f7cac802",
+  "id": "01793077814984264000-f2004a2ebcd1",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Split T-MCP-04 per ADR 0029: TEST_PLAN.md lists it under M4 (graph and dependency-status level), M5 (app start and /health), and M6 (live failure during tools/call after discovery; unreachable host in a full graph turn with a dependency_status reading); MILESTONES.md, milestones.json, and REQUIREMENTS.md (MCP-07, REL-01) follow. ADR 0023 and ADR 0025 headers note their partial supersession; ADR 0023 Section 9 heading corrected.",
+  "timestamp_utc": "2026-10-27T05:10:14.984278+00:00"
+}

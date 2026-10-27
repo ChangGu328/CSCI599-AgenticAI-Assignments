@@ -77,9 +77,9 @@ everything.
 - Deliverables: state schema, supervisor node with structured routing output,
   three workers with their own tools and prompts, the finalize step, the Tavily
   MCP client, failure capture, the hop limit, and trace events.
-- Exit checks: T-ORCH-01 to T-ORCH-07, T-MCP-01, T-MCP-02, T-MCP-03, T-MCP-04,
-  T-SEC-03, T-SEC-04 (the SQL tool as bound to the Data Agent), T-DOC-02,
-  T-RAG-08 (ADR 0024).
+- Exit checks: T-ORCH-01 to T-ORCH-07, T-MCP-01, T-MCP-02, T-MCP-03, T-MCP-04
+  (graph and dependency-status level; ADR 0029), T-SEC-03, T-SEC-04 (the SQL tool
+  as bound to the Data Agent), T-DOC-02, T-RAG-08 (ADR 0024).
 
 ## M5 FastAPI SSE API and vanilla frontend
 
@@ -88,8 +88,9 @@ everything.
 - Deliverables: `main.py`, `POST /api/chat`, `GET /health`, and the static
   `index.html`, `app.js`, and `styles.css`. Built from the instructor's frontend
   prompt, then reviewed and tested.
-- Exit checks: T-UI-01 to T-UI-07 (browser checks in the built-in browser), and
-  T-SEC-03 for SSE frames (ADR 0025; M4 covers logs, trace events, and stream items).
+- Exit checks: T-UI-01 to T-UI-07 (browser checks in the built-in browser),
+  T-SEC-03 for SSE frames (ADR 0025; M4 covers logs, trace events, and stream items),
+  and T-MCP-04 for app start and `/health` with Tavily unavailable (ADR 0029).
 
 ## M6 Durable state, resilience, and behavior acceptance
 
@@ -98,7 +99,9 @@ everything.
 - Deliverables: the durable state store and its degrade path, the fault matrix,
   the freeze record, and the independently authored held-out suite.
 - Exit checks: T-STATE-01, T-ORCH-05 and T-MCP-04 (repeated inside the full fault
-  matrix), T-REL-01, T-REL-02, T-REL-03, T-SEC-05, T-LIVE-03 (local run of the
+  matrix; for T-MCP-04 this includes a live failure during `tools/call` after a
+  successful discovery and an unreachable host in a full graph turn with a
+  `dependency_status` reading, ADR 0029), T-REL-01, T-REL-02, T-REL-03, T-SEC-05, T-LIVE-03 (local run of the
   held-out suite), and the obvious grader tasks GT-01 to GT-15 run locally.
 
 ## M7 Containerization and local image verification

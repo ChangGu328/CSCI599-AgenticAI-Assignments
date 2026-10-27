@@ -7,6 +7,11 @@
   coordinator's approval before it changes any plan file.
 - Partly superseded by [ADR 0024](0024-m4-live-run-and-final-answer-citation-requirement.md):
   the owner adopted the Section 9 proposal as RAG-10 and T-RAG-08 under M4.
+- Partly superseded by [ADR 0025](0025-m4-loop-guards-latency-sse-and-rerun.md)
+  (Section 3 item 4, loop guards, and the latency risk), by
+  [ADR 0026](0026-m4-review-fixes.md) (Section 6 items 2 and 3, and Section 3
+  item 2), and by [ADR 0029](0029-m4-audit-fixes-t-mcp-04-split-and-replacement-live-run.md)
+  (Section 6, as far as it implies that M4 proves T-MCP-04 in full).
 - Relevant milestone: M4. Requirements ORCH-01 to ORCH-09, MCP-01, MCP-02,
   MCP-06, MCP-07, REL-01, SEC-03; supporting RAG-04, ROUTE-02.
 - Source: [start M4](../prompts/2026-10-27T011749Z-start-m4.md).
@@ -141,7 +146,7 @@ Types: `turn_start`, `node_start`, `node_end`, `agent_route`, `llm_route`,
 `agent_error`, `citation_check`, `notice`, `turn_end`. Answer tokens,
 `token_reset`, and resolved citations are separate stream items for M5.
 
-## 9. Proposal for the coordinator (not adopted in any plan file)
+## 9. Proposal for the coordinator (adopted by ADR 0024 as RAG-10 and T-RAG-08)
 
 Add a requirement and a check:
 

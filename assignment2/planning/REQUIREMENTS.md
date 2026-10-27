@@ -97,7 +97,7 @@ something that must not happen.
 | MCP-04 | trap: "One agent uses A2A or MCP; second agent does not participate" | Both agents' calls appear in live traces. | T-LIVE-08 | M8 |
 | MCP-05 | trap: "Integration exists but is not exercised by the deployed system" | The live suite includes queries that trigger each sharing path. | T-LIVE-08 | M8 |
 | MCP-06 | Sections 2.5 and 3.4 transport | Remote MCP over Streamable HTTP, key as a query parameter, no local server or OAuth. | T-MCP-03 | M1, M4 |
-| MCP-07 | Assignment 1 lesson: an unavailable MCP server must not crash the app | Startup and request paths degrade and report when Tavily fails. | T-MCP-04, T-REL-01 | M4, M6 |
+| MCP-07 | Assignment 1 lesson: an unavailable MCP server must not crash the app | Startup and request paths degrade and report when Tavily fails. | T-MCP-04, T-REL-01 | M4, M5, M6 |
 
 ## 7. Submission and handout must-haves (Sections 3, 5, 6)
 
@@ -121,7 +121,7 @@ something that must not happen.
 
 | ID | Requirement | Checks | Milestone |
 | --- | --- | --- | --- |
-| REL-01 | Startup succeeds when any external dependency is down. Health reports degraded with HTTP 200. | T-REL-01, T-MCP-04 | M4, M6 |
+| REL-01 | Startup succeeds when any external dependency is down. Health reports degraded with HTTP 200. | T-REL-01, T-MCP-04 | M4, M5, M6 |
 | REL-02 | A request-time dependency failure yields a streamed answer or a clear `error` frame followed by `done`, never a dropped stream. | T-REL-01, T-UI-05 | M5, M6 |
 | REL-03 | Input size, per-call timeouts, the turn deadline, and loop guards (the hop limit and the agent tool-round and calls-per-round limits; ADR 0025) are bounded and documented. A loop guard always ends in an answer and is visible in the trace and the answer's Notes. None of them becomes a hidden output cap. | T-REL-03 | M6 |
 | REL-04 | Ten concurrent streams on one instance complete. | T-REL-02 | M6, M8 |
