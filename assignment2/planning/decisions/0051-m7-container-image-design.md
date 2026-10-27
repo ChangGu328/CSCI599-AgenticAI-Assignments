@@ -70,7 +70,7 @@
    `gcloud meta list-files-for-upload` (local, no cloud call): once gcloud
    re-includes a directory it keeps that directory's whole content, so each data
    directory is re-included and then emptied again before its files.
-   - **Correction (2026-10-27T22:3xZ, after the first image build).** The first
+   - **Correction (recorded 2026-10-27T22:25:56Z, after the first image build).** The first
      version re-emptied the data directories with unanchored rules (`data/*`),
      which gitignore syntax also matches at `src/data/`. Its upload was 80 files
      and silently lacked `src/data/` (the metadata database builder and the SQL
