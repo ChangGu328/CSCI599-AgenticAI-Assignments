@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "a471e1636cb877681139c7ff337dab4db3bc9873",
+  "id": "01793121826118571000-4a0dbc4a564e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M5 audit fixes: disconnect cancels the turn once and frees the session after it stops; state_load and state_save events; Markdown, list, URL, and reader fixes in the page; read-only index copy; validation, HEAD, health, logging, memory bound, and entry-point fixes; regression tests including Node renderer tests and a network guard.",
+  "timestamp_utc": "2026-10-27T17:23:46.118586+00:00"
+}

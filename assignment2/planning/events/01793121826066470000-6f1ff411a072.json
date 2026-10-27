@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0036-snapshot-20261027.md",
+      "sha256": "9066e25cf62df4ec637a6b5c18a358188c719f71356d8a52c917912d13f62522"
+    }
+  ],
+  "git_commit": "a471e1636cb877681139c7ff337dab4db3bc9873",
+  "id": "01793121826066470000-6f1ff411a072",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0036: fixes for the coordinator's audit of M5 head 92fb7f5 (A to I and the minor findings), with small changes to M4 (runner state events, trace types, finalize token pieces), M2 (read-only index copy), and M1 (redact_url), and decisions on the disputed items.",
+  "timestamp_utc": "2026-10-27T17:23:46.066493+00:00"
+}

@@ -2,7 +2,8 @@
 
 This section documents the FastAPI app in `main.py` and `src/api/`, and the static
 chat page in `static/`. It is the source for the API and frontend parts of the
-README and `docs/architecture.md` (M10). ADR 0034 records the design decisions.
+README and `docs/architecture.md` (M10). ADR 0034 records the design decisions, and
+ADR 0036 the fixes from the coordinator's audit of `92fb7f5`.
 
 ## 1. Run it
 
@@ -21,10 +22,10 @@ names what is missing, and answers degrade with a notice.
 
 | Route | Purpose |
 | --- | --- |
-| `GET /` | The chat page (`static/index.html`) |
-| `GET /static/{app.js,styles.css}` | The page's script and styles |
+| `GET /`, `HEAD /` | The chat page (`static/index.html`) |
+| `GET /static/{app.js,styles.css}` | The page's script and styles; `/static/index.html` redirects to `/` |
 | `POST /api/chat` | One chat turn, streamed as Server-Sent Events |
-| `GET /health` | Per-dependency status; HTTP 200 also when degraded |
+| `GET /health`, `HEAD /health` | Per-dependency status; HTTP 200 also when degraded |
 | `GET /api/chunks/{chunk_id}` | The text of one corpus chunk, so a citation opens what it cites |
 
 All URLs in the page are relative, so the same files work behind any host.
@@ -35,12 +36,14 @@ Request body (JSON), as in the instructor's frontend prompt:
 
 | Field | Rule |
 | --- | --- |
-| `query` | Required. 1 to 8,000 characters after trimming (an input-size bound) |
-| `session_id` | Optional. 8 to 64 letters, digits, `-` or `_`. Without it, a new conversation starts and its ID is returned |
+| `query` | Required. 1 to 8,000 characters after trimming (an input-size bound); text that cannot be encoded as UTF-8 (a lone surrogate) is rejected |
+| `session_id` | Optional. 8 to 64 ASCII letters, digits, `-` or `_`, matched whole. Without it, a new conversation starts and its ID is returned |
 
-An invalid body gets HTTP 422 with `{"error": "invalid_request", "message": ...}`
-and a plain message (for example "Please enter a question; the message is
-empty."); the rejected input is never echoed. A second request for a session whose
+The body is JSON, sent with `Content-Type: application/json`. An invalid body gets
+HTTP 422 with `{"error": "invalid_request", "message": ...}` and a plain message
+(for example "Please enter a question; the message is empty.", or, for a form-encoded
+body, "Send the body as JSON with the header Content-Type: application/json."); the
+rejected input is never echoed. A second request for a session whose
 answer is still streaming gets HTTP 409 with a message that suggests Reset.
 
 A valid request gets `200 text/event-stream` with these headers: `Cache-Control:
@@ -53,7 +56,7 @@ no-cache, no-store, no-transform`, `X-Accel-Buffering: no`, `X-Session-Id`, and
 | `trace` | Each orchestration step, as it happens | The M4 trace event: `type`, `seq`, `turn_id`, `at`, `elapsed_ms`, and its fields (`docs/sections/orchestration.md` Section 7) |
 | `token` | Each piece of the final answer, as the model streams it | `text`, `provider`; or `reset: true` with `reason` when a provider fallback discards the text streamed so far |
 | `citation` | After the answer, one per cited source | `marker` (`S#` or `W#`), `source_kind`, `title`, `url`, `agent`, `tool`; for chunks also `chunk_id`, `pep_number`, `section_path` |
-| `error` | A failure the turn could not absorb | `code`, `message` (fixed text plus an exception class, never exception details) |
+| `error` | A failure the turn could not absorb | `code` (`turn_failed`, `stream_failed`, `turn_timeout`, `frame_failed`, `service_unavailable`, `providers_unavailable`), `message` (fixed text plus an exception class, never exception details) |
 | `done` | Always, and always last | `status` (`completed` or `error`), `session_id`, `answer_status`, `answer_chars`, `elapsed_ms`, `summary` (hops, agents, providers, companies, citations) |
 <!-- sse-frames:end -->
 
@@ -68,26 +71,41 @@ Guarantees:
 - While nothing else is sent, a `: keep-alive` comment goes out every 10 seconds.
   SSE parsers ignore comments.
 - When the client disconnects (Stop, Reset, a closed tab), the turn is cancelled
-  and the session is released.
+  once, including the model call in flight, and the session is released only after
+  the turn has stopped (at most 5 seconds later), so a new request for the same
+  session never overlaps the old one.
+- If no language model answered any call of the turn, an `error` frame
+  (`providers_unavailable`) precedes `done`, whose status is then `error`; the
+  streamed fallback notice is still shown.
 - Every payload passes through the redactor: no configured credential, and no
-  credential query parameter of any URL, reaches a frame.
+  credential query parameter of any URL, reaches a frame. Text over 4,000 characters
+  is streamed as several `token` frames, never cut. Non-finite numbers are sent as
+  `null`.
 
 ## 4. `GET /health`
 
 Always HTTP 200 while the process serves requests. `status` is `degraded` when any
 component is degraded, otherwise `ok`. Components: `configuration` (rejected
 settings, which credentials are configured), `graph` (whether the runtime was
-built), `providers`, `vector_index`, `metadata_db`, `tavily_mcp` (from M4's
-`dependency_status`), and `conversation_memory`. `warmup` reports the background
-warm-up. Health makes no network call and never reports a credential value.
+built), `frontend` (the three page files), `providers`, `vector_index`,
+`metadata_db`, `tavily_mcp` (from M4's `dependency_status`), and
+`conversation_memory` (backend, durable false, sessions held, the bound, and
+evictions). `warmup` reports the background warm-up: the index's chunk count
+against the build manifest, one read of the metadata database, and Tavily discovery;
+a failed check marks its component degraded. A read-only index directory shows
+`read_only_copy` and a note. Health makes no network call, never reports a
+credential value, and answers 200 even if a value cannot be serialized.
 
 ## 5. Startup, warm-up, and shutdown
 
 - Settings are read once and never stop startup. A value that fails validation
   falls back to its default (the bound fields of a failed turn-bound check fall back
   together), `/health` lists the rejected names, and the other settings, including
-  every credential, are kept. If the environment cannot be read at all, the app
-  runs on defaults with no credentials.
+  every credential, are kept. If the `.env` file cannot be read, it is skipped and
+  environment variables still apply; if nothing can be read, the app runs on
+  defaults with no credentials.
+- If the index directory is not writable (Chroma writes on open), a one-time copy in
+  a private temporary directory is opened instead, so retrieval keeps working.
 - The graph is built from settings and local paths only. If building fails anyway,
   `/health` reports `graph` degraded, chat requests get `error` then `done`, and the
   next request tries again.
@@ -96,9 +114,13 @@ warm-up. Health makes no network call and never reports a credential value.
   `unavailable`, index `failed`). An answer that needs Tavily later retries
   discovery under M4's retry delay.
 - Shutdown cancels the warm-up and never raises.
-- Conversation memory in this milestone is LangGraph's in-process `InMemorySaver`:
-  a conversation lasts while the process runs. It is not durable; `/health` says
-  `durable: false`. The Firestore saver and its degrade path are M6.
+- Conversation memory in this milestone is LangGraph's in-process `InMemorySaver`,
+  bounded to 500 conversations (least recently used dropped first): a conversation
+  lasts while the process runs. It is not durable; `/health` and the trace's
+  `state_load` and `state_save` events say `durable: false`. The Firestore saver and
+  its degrade path are M6.
+- `python main.py` reads `PORT` and `HOST`; with `PORT` set it binds `0.0.0.0`, and an
+  empty or invalid `PORT` falls back to 8080 with a warning.
 
 ## 6. The chat page
 
@@ -107,7 +129,9 @@ and JavaScript, with no framework, no build step, and no external asset.
 
 - **Streaming.** The page POSTs `{query, session_id}` to `api/chat` and reads the
   body with `fetch()` and a `ReadableStream` reader (not `EventSource`, which cannot
-  POST). The answer renders as tokens arrive; a `token` reset clears it.
+  POST); LF, CRLF, and CR line ends are accepted, also when split across chunks. The
+  answer renders as tokens arrive, as text with Markdown emphasis, links, code,
+  headings, and nested bullet and numbered lists; a `token` reset clears it.
 - **Routing per turn.** Under each answer: the agents the supervisor invoked, each
   hop with its routing reason, and a table of every LLM call with its call site,
   provider, exact model, rule, dimension, and the router's reason, plus the
@@ -115,8 +139,9 @@ and JavaScript, with no framework, no build step, and no external asset.
 - **Trace timeline.** Every trace event of the selected turn, in order, with a
   plain-language sentence, a colored badge per type (`agent_route`, `llm_route`,
   `rag_retrieval`, and `mcp_tool_call` most distinct), the time since the turn
-  started, and the raw JSON in an expandable detail. A filter shows routing, tools,
-  or problems only.
+  started, and the raw JSON in an expandable detail. Conversation memory appears as
+  "Memory load" and "Memory save" rows. A filter shows routing, tools, problems, or
+  memory only.
 - **Citations.** Each cited source with its marker; for a corpus chunk, its chunk
   ID, the PEP with a link to its page, the section, and "Show chunk text", which
   loads the exact chunk from `/api/chunks/`. Web sources link to their page.
@@ -138,6 +163,8 @@ and JavaScript, with no framework, no build step, and no external asset.
 | Check | Where |
 | --- | --- |
 | T-UI-01 vanilla static page served by FastAPI | `tests/app/test_api_app.py` |
+| Page renderer and SSE reader (Node, skipped without `node`) | `tests/app/test_page_render.py` |
+| Audit fixes (ADR 0036) | `tests/app/test_api_audit_fixes.py` |
 | T-UI-05 frame contract, `error` then `done` | `tests/app/test_api_sse.py` |
 | T-UI-06 incremental streaming (local) | `tests/app/test_api_sse.py` (frame arrival times over a real socket) |
 | T-UI-07 validation, session gate, Reset isolation | `tests/app/test_api_app.py`, `tests/app/test_api_sse.py`, browser runs |
