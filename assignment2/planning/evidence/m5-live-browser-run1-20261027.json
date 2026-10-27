@@ -1,0 +1,204 @@
+{
+  "captured_at_utc": "2026-10-27T11:09:01.356144+00:00",
+  "check": "M5 live browser run 1 with real providers and Tavily (ADR 0035): T-UI-02, T-UI-03, T-UI-04, T-UI-07 in the built-in browser",
+  "mode": "browser, live (paid)",
+  "git_commit": "589ffed",
+  "worktree_dirty_at_start": false,
+  "worktree_dirty_at_end": false,
+  "server": "uv run --frozen uvicorn main:app --env-file <assignment2/.env> --host 127.0.0.1 --port 8090, with ANTHROPIC_BASE_URL and ANTHROPIC_API_URL removed from the process environment. /health before the first turn: status ok; every component ok; warm-up: vector_index ok, tavily_mcp ok (tools tavily_crawl, tavily_extract, tavily_map, tavily_research, tavily_search); providers openai gpt-6-sol, anthropic claude-sonnet-5-5, google gemini-3.8-flash configured, circuits closed; conversation memory in-process, durable false.",
+  "browser": "Claude desktop app built-in browser pane (hidden in the side panel during the run), tab http://127.0.0.1:8090/. A page-side harness (a window.fetch wrapper, not app code) read a copy of each event stream to sum llm_call costs and timestamp frames.",
+  "passed": false,
+  "result": "Stopped at turn 4 of 8. Turns 1 to 3 met every pre-registered criterion. Turn 4's stream was cut by the client after 20.0 s with net::ERR_NETWORK_IO_SUSPENDED (Chrome's error when the system suspends network I/O); no done frame arrived, which fails the per-turn criterion, so the run stopped as ADR 0035 requires.",
+  "cause_of_stop": "macOS entered 'Clamshell Sleep' at 2026-10-27 03:51:21 -0700 (10:51:21Z), per pmset -g log, which matches the drop; the system then cycled through DarkWake and Maintenance Sleep. The server logged no error, kept serving (/health ok afterwards), and shut down cleanly. The page showed 'Error: Network error: the server could not be reached or the connection dropped (network error)...' and re-enabled Send, as designed. This is a client-machine condition, not an app failure, but the criterion failed and is reported as failed.",
+  "spend": {
+    "llm_usd_recorded": 0.148348,
+    "llm_usd_note": "Sum of total_cost_usd of the llm_call events the page received. Turn 4's fourth Research Agent call (routed at +18.2 s) had not reported when the stream was cut; it was cancelled or finished server-side, at most about USD 0.02 (about 6,100 input tokens on gpt-6-sol). Upper estimate: about USD 0.17.",
+    "embeddings": "one query embedding (turn 1 had the run's only rag_retrieval event); below USD 0.001",
+    "tavily_calls": "1 discovery (tools/list) by the warm-up; turn 4: 3 tavily_search and 1 tavily_extract, all ok. Tavily credits are excluded from the USD figures, as in M4.",
+    "cap_usd": 0.6,
+    "margin_rule": "Before each turn: spend so far plus the margin must not exceed the cap. The margin was USD 0.10 for turns 1 to 3 and was raised to USD 0.11 before turn 4, because turn 3 cost USD 0.1045 (above the 0.10 assumed from M4's largest turn)."
+  },
+  "turns": [
+    {
+      "turn": 1,
+      "query": "What does PEP 8 recommend for naming functions and variables?",
+      "agents": [
+        "research"
+      ],
+      "llm_routes": [
+        "supervisor -> Google gemini-3.8-flash (supervisor.fast, cost)",
+        "Research Agent x2 -> OpenAI gpt-6-sol (research.grounded, capability)",
+        "supervisor -> Google gemini-3.8-flash",
+        "final answer -> OpenAI gpt-6-sol (finalize.integrate, hybrid)"
+      ],
+      "providers_answered": [
+        "Google",
+        "OpenAI"
+      ],
+      "client_timing_ms": {
+        "first_trace_frame": 19,
+        "first_token_frame": 14613,
+        "done_frame": 15182
+      },
+      "token_frames": 52,
+      "done_status": "completed",
+      "llm_cost_usd_from_trace": 0.011593,
+      "tools": [
+        "search_corpus: rag_retrieval 5 chunks, hybrid"
+      ],
+      "citations": [
+        {
+          "marker": "S1",
+          "chunk_id": "pep-0008#s32-c01",
+          "document": "PEP 8: Style Guide for Python Code",
+          "link": "https://peps.python.org/pep-0008/#function-and-variable-names",
+          "show_chunk_text": "loaded: 'PEP 8: Style Guide for Python Code / Section: Naming Conventions > Prescriptive: Naming Conventions > Function and Variable Names / Function names should be lowerc...'"
+        }
+      ],
+      "criteria": "passed: done completed; routing summary with both hops' reasons and all 5 LLM calls with provider, model, rule, and reason; 25 trace rows; a chunk citation with a working PEP link and chunk text; two companies",
+      "answer_excerpt_ascii": "PEP 8 recommends lowercase function and variable names, with words separated by underscores when that improves readability--for example, calculate_total and item_count. It allows mixedCase when that is already the prevailing style, for backward compatibility. [S1]"
+    },
+    {
+      "turn": 2,
+      "query": "How many PEPs have the status Final?",
+      "agents": [
+        "data"
+      ],
+      "llm_routes": [
+        "supervisor -> Google gemini-3.8-flash",
+        "Data Agent SQL x2 -> Google gemini-3.8-flash (data_sql.fast, cost)",
+        "supervisor -> Google gemini-3.8-flash",
+        "final answer -> OpenAI gpt-6-sol (finalize.integrate)"
+      ],
+      "providers_answered": [
+        "Google",
+        "OpenAI"
+      ],
+      "client_timing_ms": {
+        "first_trace_frame": 9,
+        "first_token_frame": 10166,
+        "done_frame": 10439
+      },
+      "token_frames": 33,
+      "done_status": "completed",
+      "llm_cost_usd_from_trace": 0.005818,
+      "tools": [
+        "run_sql: ok"
+      ],
+      "citations": [],
+      "criteria": "passed: done completed; routing and reasons shown; run_sql ok; two companies (no citation expected for a metadata count)",
+      "answer_excerpt_ascii": "375 PEPs have the status Final. SELECT COUNT(*) AS final_pep_count FROM peps WHERE status = 'Final';"
+    },
+    {
+      "turn": 3,
+      "query": "Summarize PEP 572.",
+      "agents": [
+        "summary"
+      ],
+      "llm_routes": [
+        "supervisor -> Google gemini-3.8-flash",
+        "Summary Agent x2 -> Anthropic claude-sonnet-5-5 (summary.long_context, capability; about 12,534 document tokens)",
+        "supervisor -> Google gemini-3.8-flash",
+        "final answer -> OpenAI gpt-6-sol (finalize.integrate)"
+      ],
+      "providers_answered": [
+        "Anthropic",
+        "Google",
+        "OpenAI"
+      ],
+      "client_timing_ms": {
+        "first_trace_frame": 10,
+        "first_token_frame": 30165,
+        "done_frame": 32895
+      },
+      "token_frames": 177,
+      "done_status": "completed",
+      "llm_cost_usd_from_trace": 0.104494,
+      "tools": [
+        "get_document: ok"
+      ],
+      "citations": [
+        {
+          "marker": "S1",
+          "chunk_id": "pep-0572#s01-c01",
+          "link": "https://peps.python.org/pep-0572/#abstract"
+        },
+        {
+          "marker": "S2",
+          "chunk_id": "pep-0572#s02-c01"
+        },
+        {
+          "marker": "S5",
+          "chunk_id": "pep-0572#s04-c01"
+        },
+        {
+          "marker": "S6",
+          "chunk_id": "pep-0572#s05-c01"
+        },
+        {
+          "marker": "S7",
+          "chunk_id": "pep-0572#s05-c02"
+        },
+        {
+          "marker": "S9",
+          "chunk_id": "pep-0572#s06-c01"
+        },
+        {
+          "marker": "S14",
+          "chunk_id": "pep-0572#s08-c01"
+        },
+        {
+          "marker": "S15",
+          "chunk_id": "pep-0572#s09-c01"
+        },
+        {
+          "marker": "S39",
+          "chunk_id": "pep-0572#s33-c01"
+        }
+      ],
+      "criteria": "passed: done completed; 9 chunk citations of PEP 572 with section links; three companies",
+      "answer_excerpt_ascii": "PEP 572, \"Assignment Expressions,\" introduces := (the \"walrus operator\"), which assigns a value to a name while also returning that value as part of an expression. [S1][S2] ... For example, while chunk := file.read(8192): reads a chunk and tests it in the same loop condition. [S5]"
+    },
+    {
+      "turn": 4,
+      "query": "What is new in the latest Python release?",
+      "agents": [
+        "research (in progress)"
+      ],
+      "llm_routes": [
+        "supervisor -> Google gemini-3.8-flash",
+        "Research Agent x3 -> OpenAI gpt-6-sol (research.grounded; about 4,669 and 6,140 web context tokens in rounds 2 and 3)"
+      ],
+      "providers_answered": [
+        "Google",
+        "OpenAI"
+      ],
+      "client_timing_ms": {
+        "first_trace_frame": 17,
+        "first_token_frame": null,
+        "done_frame": null
+      },
+      "token_frames": 0,
+      "done_status": "none (stream cut at +20.0 s)",
+      "llm_cost_usd_from_trace": 0.026444,
+      "tools": [
+        "tavily_search ok 5 results",
+        "tavily_search ok 5 results",
+        "tavily_extract ok 1 result",
+        "tavily_search ok 5 results"
+      ],
+      "citations": [],
+      "criteria": "failed: no done frame (client network I/O suspended by system sleep); the trace up to the cut showed the agent route with its reason, every LLM route, and each mcp_tool_call with its query, status, result count, and latency",
+      "answer_excerpt_ascii": ""
+    }
+  ],
+  "not_run": [
+    "Turns 5 to 8 (the Summary Agent tavily_search turn, the multi-agent turn, the follow-up, and Reset with the no-leakage question)"
+  ],
+  "observations": [
+    "Trace frames arrived within 9 to 19 ms of each request; the page showed each step live (status line and trace rows) during the 10 to 30 s before the first answer token.",
+    "First answer tokens came 0.27 to 2.7 s before done in turns 1 to 3 (33 to 177 token frames): the final answer streams quickly once the finalize call starts, so most of the wait is before the first token. Latency tuning is M6.",
+    "Model answers contain non-ASCII punctuation (dashes, curly quotes); the excerpts here are transliterated to ASCII. The page renders them as received."
+  ],
+  "screenshots": "Kept outside Git (Claude session tool-results folder)."
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-live-browser-run1-20261027.json",
+      "sha256": "c43502ee701f8f13e847fdaae61b202bc08666345a584058d0e01b669aa7a829"
+    }
+  ],
+  "git_commit": "589ffed4adc1b78c8222de0763ad071f24c3440b",
+  "id": "01793099363636232000-0877e03b173b",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 live browser run 1 at 589ffed stopped at turn 4 of 8 (passed: false): turns 1 to 3 met every criterion; turn 4's stream was cut by the client (net::ERR_NETWORK_IO_SUSPENDED after macOS Clamshell Sleep at 10:51:21Z), so no done frame arrived. LLM spend USD 0.148 recorded (upper estimate about 0.17), 1 Tavily discovery plus 4 Tavily calls.",
+  "timestamp_utc": "2026-10-27T11:09:23.636246+00:00"
+}
