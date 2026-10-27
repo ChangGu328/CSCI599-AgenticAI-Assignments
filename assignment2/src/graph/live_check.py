@@ -3,6 +3,10 @@
     uv run --frozen python -m src.graph.live_check --plan
     uv run --frozen python -m src.graph.live_check --online --env-file <.env> \
         --max-usd 1.00 --report <fresh evidence path>
+    uv run --frozen python -m src.graph.live_check --online --only greeting \
+        --env-file <.env> --max-usd 0.01 --report <fresh evidence path>
+    uv run --frozen python -m src.graph.live_check --combine <full report> \
+        <selected-query report> --report <fresh evidence path>
     uv run --frozen python -m src.graph.live_check --normalize <raw report> \
         --report <fresh evidence path>
 
@@ -24,9 +28,16 @@ planned runs with call and cost estimates.
    fixed in that file.
 
 Spending: before each graph turn the estimated spend so far (provider-reported
-usage times the dated prices in `src.llm.pricing`, plus query embeddings) is
-compared with `--max-usd` (never above 1.00); at the cap the run stops and says
-which turns did not run. The report keeps route decisions, tool calls, citations,
+usage times the dated prices in `src.llm.pricing`, plus query embeddings) plus that
+turn's own upper estimate is compared with `--max-usd` (never above 1.00); a turn
+that would not fit is skipped and listed, and a running turn stops once its cost
+passes the remaining budget (ADR 0028).
+
+`--only <id>` runs just the named queries (no MCP checks, no degraded turn).
+`--combine` writes one verdict over a full-suite report and selected-query reports:
+each query's result comes from the run that ran it, the suite checks are recomputed
+over the union, and `git diff` must show that `src/` changed only in this tool
+between the runs' commits. The report keeps route decisions, tool calls, citations,
 timings, usage, cost, and a short answer excerpt. It never keeps secrets: every
 value passes through the redactor before it is written. Evidence must be ASCII
 English text, so model-written text is transliterated (typographic quotes and
@@ -45,6 +56,7 @@ import re
 import subprocess
 import sys
 import time
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Final
@@ -550,12 +562,11 @@ def _embedding_tokens(deps: GraphDeps) -> int:
     return deps.tools.query_embedding_tokens
 
 
-def fits(spent: float, turn_id: str, max_usd: float, largest_turn: float = 0.0) -> bool:
-    """True when the spend so far plus this turn's expected cost stays within the cap.
-    The expected cost is the larger of the turn's upper estimate and the costliest turn
-    already run, so a run whose turns cost more than estimated stops sooner."""
-    expected = max(TURN_ESTIMATE_USD[turn_id], largest_turn)
-    return spent + expected <= max_usd + 1e-9
+def fits(spent: float, turn_id: str, max_usd: float) -> bool:
+    """True when the spend so far plus this turn's own upper estimate stays within the
+    cap (ADR 0028). A turn whose running cost would pass the remaining budget is still
+    stopped mid-turn by `run_one`, so at most the call in flight passes the cap."""
+    return spent + TURN_ESTIMATE_USD[turn_id] <= max_usd + 1e-9
 
 
 def suite_checks(turns: list[dict[str, Any]], skipped: list[str]) -> dict[str, bool]:
@@ -583,28 +594,33 @@ def suite_checks(turns: list[dict[str, Any]], skipped: list[str]) -> dict[str, b
 
 
 async def online_report(
-    settings: Settings, queries: dict[str, Any], max_usd: float
+    settings: Settings,
+    queries: dict[str, Any],
+    max_usd: float,
+    only: Sequence[str] | None = None,
 ) -> dict[str, Any]:
+    """The full live run, or with `only` just the named queries (no MCP checks and no
+    degraded turn; ADR 0028). Suite checks are computed only for a full run."""
     redactor = Redactor(secrets_from(settings))
     install_log_redaction(redactor)
     db_path = resolve(METADATA_DB_PATH)
     spent = 0.0
     skipped: list[str] = []
-    mcp = await mcp_checks(settings)
+    selected = [q for q in queries["queries"] if not only or q["id"] in only]
+    mcp: list[dict[str, Any]] = [] if only else await mcp_checks(settings)
     degraded: dict[str, Any] | None = None
-    largest = 0.0
-    if fits(spent, "degraded-web", max_usd):
-        degraded = await degraded_turn(settings, budget=max_usd - spent)
-        spent += degraded["cost_usd"]
-        largest = degraded["cost_usd"]
-    else:
-        skipped.append("degraded-web")
+    if not only:
+        if fits(spent, "degraded-web", max_usd):
+            degraded = await degraded_turn(settings, budget=max_usd - spent)
+            spent += degraded["cost_usd"]
+        else:
+            skipped.append("degraded-web")
     deps = GraphDeps.from_settings(settings)
     graph = build_graph(deps)
     turns: list[dict[str, Any]] = []
     embedding_tokens = 0
-    for spec in queries["queries"]:
-        if not fits(spent, spec["id"], max_usd, largest):
+    for spec in selected:
+        if not fits(spent, spec["id"], max_usd):
             skipped.append(spec["id"])
             continue
         state, items, first, seconds = await run_one(
@@ -621,15 +637,25 @@ async def online_report(
         record["embedding_cost_usd"] = round(embedding_cost_usd(used - embedding_tokens), 8)
         embedding_tokens = used
         spent += record["cost_usd"] + record["embedding_cost_usd"]
-        largest = max(largest, record["cost_usd"])
         record["stopped_at_cap"] = any(i.get("kind") == "stopped_at_cap" for i in items)
         if record["stopped_at_cap"]:
             record["passed"] = False
         turns.append(record)
-    suite = suite_checks(turns, skipped)
+    suite = suite_checks(turns, skipped) if not only else {}
+    if only:
+        passed = len(turns) == len(selected) and all(t["passed"] for t in turns)
+    else:
+        passed = (
+            all(c.get("passed", c["status"] == "ok") for c in mcp)
+            and degraded is not None
+            and degraded["passed"]
+            and all(suite.values())
+        )
     report = {
         "captured_at_utc": datetime.now(UTC).isoformat(),
         "check": "M4 live: T-ORCH-07, T-MCP-03 (live), T-MCP-04 (live)",
+        "mode": "selected queries" if only else "full suite",
+        "only": list(only or []),
         "git_commit": _git_head(),
         "worktree_dirty": _git_dirty(),
         "queries_file": QUERIES_PATH.as_posix(),
@@ -652,10 +678,7 @@ async def online_report(
         "turns": turns,
         "skipped_turns": skipped,
         "suite_checks": suite,
-        "passed": all(c.get("passed", c["status"] == "ok") for c in mcp)
-        and degraded is not None
-        and degraded["passed"]
-        and all(suite.values()),
+        "passed": passed,
         "limitations": [
             "Development queries written by the implementing agent; not a held-out suite.",
             "One run per query; model output varies between runs.",
@@ -666,12 +689,118 @@ async def online_report(
     return cleaned
 
 
+def _src_diff(old: str, new: str) -> tuple[list[str], str]:
+    """Files under `src/` that differ between two commits, and the `--stat` text."""
+
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", *args], cwd=ASSIGNMENT_ROOT, capture_output=True, text=True, check=True
+        ).stdout
+
+    names = [
+        line for line in git("diff", "--name-only", old, new, "--", "src").splitlines() if line
+    ]
+    return names, git("diff", "--stat", old, new, "--", "src").strip()
+
+
+ALLOWED_SRC_CHANGES: Final = frozenset({"assignment2/src/graph/live_check.py"})
+
+
+def combine_reports(paths: Sequence[Path]) -> dict[str, Any]:
+    """One verdict over several live reports (ADR 0028).
+
+    Each query's result comes from the latest report that ran it; the MCP checks and
+    the degraded turn come from the full-suite report. The suite checks are recomputed
+    over the union, and production code (`src/` apart from this tool) must be the same
+    at every report's commit.
+    """
+    reports = [json.loads(path.read_text(encoding="utf-8")) for path in paths]
+    full = [r for r in reports if r.get("mode", "full suite") == "full suite"]
+    if len(full) != 1:
+        raise SystemExit("Combine exactly one full-suite report with selected-query reports.")
+    base = full[0]
+    turns: dict[str, dict[str, Any]] = {}
+    origin: dict[str, str] = {}
+    for path, report in zip(paths, reports, strict=True):
+        for turn in report["turns"]:
+            turns[turn["id"]] = turn
+            origin[turn["id"]] = path.as_posix()
+    ids = [q["id"] for q in load_queries(resolve(QUERIES_PATH))["queries"]]
+    ordered = [turns[i] for i in ids if i in turns]
+    missing = [i for i in ids if i not in turns]
+    suite = suite_checks(ordered, missing)
+    diffs = []
+    for report in reports:
+        if report["git_commit"] == base["git_commit"]:
+            continue
+        names, stat = _src_diff(base["git_commit"], report["git_commit"])
+        diffs.append(
+            {
+                "from": base["git_commit"],
+                "to": report["git_commit"],
+                "changed_src_files": names,
+                "stat": stat,
+                "only_the_live_check_tool_changed": set(names) <= ALLOWED_SRC_CHANGES,
+            }
+        )
+    same_queries = len({r["queries_sha256"] for r in reports}) == 1
+    passed = (
+        all(c.get("passed", c["status"] == "ok") for c in base["mcp_checks"])
+        and bool(base["degraded_turn"])
+        and base["degraded_turn"]["passed"]
+        and all(suite.values())
+        and all(d["only_the_live_check_tool_changed"] for d in diffs)
+        and same_queries
+    )
+    combined = {
+        "captured_at_utc": datetime.now(UTC).isoformat(),
+        "check": "M4 live verdict over several runs: T-ORCH-07, T-MCP-03 (live), T-MCP-04 (live)",
+        "reports": [
+            {
+                "path": path.as_posix(),
+                "sha256": _sha256(path),
+                "git_commit": r["git_commit"],
+                "mode": r.get("mode", "full suite"),
+                "passed": r["passed"],
+                "estimated_spend_usd": r["estimated_spend_usd"],
+            }
+            for path, r in zip(paths, reports, strict=True)
+        ],
+        "queries_file": base["queries_file"],
+        "same_query_set": same_queries,
+        "query_results": [
+            {
+                "id": t["id"],
+                "passed": t["passed"],
+                "from": origin[t["id"]],
+                "failed_checks": [k for k, v in t["checks"].items() if not v],
+            }
+            for t in ordered
+        ],
+        "missing_queries": missing,
+        "mcp_checks_from": paths[reports.index(base)].as_posix(),
+        "mcp_checks_passed": all(c.get("passed", c["status"] == "ok") for c in base["mcp_checks"]),
+        "degraded_turn_passed": bool(base["degraded_turn"]) and base["degraded_turn"]["passed"],
+        "suite_checks_over_union": suite,
+        "production_code_diffs": diffs,
+        "total_estimated_spend_usd": round(sum(r["estimated_spend_usd"] for r in reports), 6),
+        "first_token_seconds": {t["id"]: t["first_token_seconds"] for t in ordered},
+        "passed": passed,
+    }
+    cleaned: dict[str, Any] = ascii_value(combined)
+    return cleaned
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--plan", action="store_true", help="Validate and estimate; no calls.")
     mode.add_argument("--online", action="store_true", help="Run the bounded live checks.")
     mode.add_argument("--normalize", help="Write an ASCII copy of an existing raw report.")
+    mode.add_argument("--combine", nargs="+", help="Combine live reports into one verdict.")
+    parser.add_argument(
+        "--only", action="append", help="With --online: run only this query ID (repeatable)."
+    )
     parser.add_argument("--env-file", help="The .env file with the provider and Tavily keys.")
     parser.add_argument("--max-usd", type=float, default=HARD_LIMIT_USD)
     parser.add_argument("--report", help="A fresh evidence path (never overwritten).")
@@ -688,6 +817,20 @@ def main(argv: list[str] | None = None) -> int:
             json.dumps(normalized, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
         return 0
+    if args.combine:
+        if not args.report or Path(args.report).exists():
+            raise SystemExit("--combine needs a fresh --report path.")
+        verdict = combine_reports([Path(p) for p in args.combine])
+        Path(args.report).write_text(
+            json.dumps(verdict, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        print(json.dumps({"passed": verdict["passed"]}))
+        return 0 if verdict["passed"] else 1
+    if args.only:
+        known = {q["id"] for q in queries["queries"]}
+        unknown = sorted(set(args.only) - known)
+        if unknown:
+            raise SystemExit(f"Unknown query IDs: {', '.join(unknown)}.")
     if not args.env_file or not args.report:
         raise SystemExit("--online needs --env-file and --report.")
     if not 0 < args.max_usd <= HARD_LIMIT_USD:
@@ -699,7 +842,7 @@ def main(argv: list[str] | None = None) -> int:
     missing = [name for name, ok in settings.credential_status().items() if not ok]
     if missing:
         raise SystemExit(f"Missing credentials: {', '.join(missing)}.")
-    report = asyncio.run(online_report(settings, queries, args.max_usd))
+    report = asyncio.run(online_report(settings, queries, args.max_usd, args.only))
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({"passed": report["passed"], "spend_usd": report["estimated_spend_usd"]}))

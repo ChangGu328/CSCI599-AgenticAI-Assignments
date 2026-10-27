@@ -164,9 +164,13 @@ def test_spend_guard_includes_the_next_turn_estimate() -> None:
     estimate = live_check.TURN_ESTIMATE_USD["document-summary"]
     assert live_check.fits(0.50 - estimate, "document-summary", 0.50)
     assert not live_check.fits(0.50 - estimate + 0.001, "document-summary", 0.50)
-    # A costlier turn already seen raises the expected cost of cheaper turns.
-    assert live_check.fits(0.45, "greeting", 0.50)
-    assert not live_check.fits(0.45, "greeting", 0.50, largest_turn=0.09)
+
+
+def test_spend_guard_uses_each_turn_s_own_estimate() -> None:
+    """ADR 0028: the fc91ec9 run skipped the greeting (spent 0.405, costliest earlier
+    turn 0.099, greeting estimate 0.005, cap 0.50). With its own estimate it runs."""
+    assert live_check.TURN_ESTIMATE_USD["greeting"] == 0.005
+    assert live_check.fits(0.405, "greeting", 0.50)
 
 
 @pytest.mark.asyncio
@@ -182,17 +186,29 @@ async def test_stubbed_run_skips_over_budget_turns_and_keeps_secrets_out(
     async def fake_degraded(settings: Settings, budget: float | None = None) -> dict[str, Any]:
         return {"id": "degraded-web", "passed": True, "cost_usd": 0.04, "tool_events": []}
 
+    call_cost = 0.045
+
     async def fake_run(
         graph: Any, deps: Any, query: str, session: str, budget: float | None = None
     ) -> Any:
-        item = {
-            "kind": "trace",
-            "type": "llm_call",
-            "total_cost_usd": 0.09,
-            "attempts": [{"provider": "openai", "outcome": "success", "detail": SENTINEL}],
-        }
+        """Two calls per turn, stopping like run_one once the turn passes its budget."""
+        items: list[dict[str, Any]] = []
+        cost = 0.0
+        for _ in range(2):
+            cost += call_cost
+            items.append(
+                {
+                    "kind": "trace",
+                    "type": "llm_call",
+                    "total_cost_usd": call_cost,
+                    "attempts": [{"provider": "openai", "outcome": "success", "detail": SENTINEL}],
+                }
+            )
+            if budget is not None and cost > budget:
+                items.append({"kind": "stopped_at_cap", "cost_usd": cost})
+                break
         state = {"final_answer": f"answer {SENTINEL} {url}", "agent_results": []}
-        return state, [item], 1.0, 2.0
+        return state, items, 1.0, 2.0
 
     monkeypatch.setattr(live_check, "mcp_checks", fake_mcp)
     monkeypatch.setattr(live_check, "degraded_turn", fake_degraded)
@@ -204,7 +220,10 @@ async def test_stubbed_run_skips_over_budget_turns_and_keeps_secrets_out(
     assert dumped.isascii()
     ran = [t["id"] for t in report["turns"]]
     assert report["skipped_turns"] and set(ran).isdisjoint(report["skipped_turns"])
-    assert report["estimated_spend_usd"] <= 0.30
+    # The pre-check plus the mid-turn stop: at most the call in flight passes the cap.
+    assert report["estimated_spend_usd"] <= 0.30 + call_cost
+    stopped = [t for t in report["turns"] if t["stopped_at_cap"]]
+    assert all(not t["passed"] for t in stopped)
     assert report["passed"] is False
 
 
@@ -232,3 +251,125 @@ def test_reports_are_ascii_with_visible_escapes(tmp_path: Path) -> None:
     assert out["a"] == ["x-y"] and out["b"] == 3
     assert len(out["ascii_normalization"]["raw_report_sha256"]) == 64
     assert json.dumps(out, ensure_ascii=False).isascii()
+
+
+def full_turn(turn_id: str, first: str, passed: bool = True) -> dict[str, Any]:
+    return {
+        "id": turn_id,
+        "passed": passed,
+        "checks": {"turn_completed": passed},
+        "companies": ["Anthropic", "Google", "OpenAI"] if turn_id != "greeting" else ["Google"],
+        "routes": [{"next_agent": first}] if first else [{"next_agent": "finish"}],
+        "first_token_seconds": 1.0,
+        "tool_events": [
+            {"type": "mcp_tool_call", "tool": "tavily_search", "agent": a, "status": "ok"}
+            for a in ("research", "summary")
+        ],
+    }
+
+
+FIRSTS = {
+    "corpus-research": "research",
+    "web-research": "research",
+    "document-summary": "summary",
+    "web-summary": "summary",
+    "metadata-count": "data",
+    "multi-agent": "data",
+    "license-excluded": "research",
+}
+
+
+def write_reports(tmp_path: Path) -> tuple[Path, Path]:
+    sha = live_check._sha256(resolve(live_check.QUERIES_PATH))
+    full = {
+        "mode": "full suite",
+        "git_commit": "aaa",
+        "passed": False,
+        "estimated_spend_usd": 0.4,
+        "queries_file": live_check.QUERIES_PATH.as_posix(),
+        "queries_sha256": sha,
+        "mcp_checks": [{"check": "x", "status": "ok", "passed": True}],
+        "degraded_turn": {"passed": True},
+        "turns": [full_turn(i, f) for i, f in FIRSTS.items()],
+    }
+    only = {
+        "mode": "selected queries",
+        "git_commit": "bbb",
+        "passed": True,
+        "estimated_spend_usd": 0.002,
+        "queries_file": live_check.QUERIES_PATH.as_posix(),
+        "queries_sha256": sha,
+        "mcp_checks": [],
+        "degraded_turn": None,
+        "turns": [full_turn("greeting", "")],
+    }
+    a, b = tmp_path / "full.json", tmp_path / "greeting.json"
+    a.write_text(json.dumps(full))
+    b.write_text(json.dumps(only))
+    return a, b
+
+
+def test_combined_verdict_uses_the_union_and_checks_the_src_diff(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    a, b = write_reports(tmp_path)
+    monkeypatch.setattr(
+        live_check,
+        "_src_diff",
+        lambda old, new: (["assignment2/src/graph/live_check.py"], "1 file"),
+    )
+    verdict = live_check.combine_reports([a, b])
+    assert verdict["passed"] is True
+    assert verdict["missing_queries"] == []
+    assert all(verdict["suite_checks_over_union"].values())
+    assert [r["id"] for r in verdict["query_results"]][-1] == "greeting"
+    assert verdict["production_code_diffs"][0]["only_the_live_check_tool_changed"] is True
+    assert len(verdict["reports"]) == 2 and len(verdict["reports"][0]["sha256"]) == 64
+
+    monkeypatch.setattr(
+        live_check, "_src_diff", lambda old, new: (["assignment2/src/agents/agent.py"], "1 file")
+    )
+    assert live_check.combine_reports([a, b])["passed"] is False
+
+
+def test_combined_verdict_fails_when_a_query_is_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    a, _ = write_reports(tmp_path)
+    monkeypatch.setattr(live_check, "_src_diff", lambda old, new: ([], ""))
+    verdict = live_check.combine_reports([a])
+    assert verdict["missing_queries"] == ["greeting"] and verdict["passed"] is False
+
+
+@pytest.mark.asyncio
+async def test_only_mode_runs_just_the_named_queries(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def forbidden(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("not part of a selected-query run")
+
+    async def fake_run(
+        graph: Any, deps: Any, query: str, session: str, budget: float | None = None
+    ) -> Any:
+        item = {
+            "kind": "trace",
+            "type": "llm_call",
+            "total_cost_usd": 0.001,
+            "attempts": [{"provider": "google", "outcome": "success"}],
+        }
+        turn_end = {"kind": "trace", "type": "turn_end", "status": "completed"}
+        return {"final_answer": "Hello!", "agent_results": []}, [item, turn_end], 1.0, 1.0
+
+    monkeypatch.setattr(live_check, "mcp_checks", forbidden)
+    monkeypatch.setattr(live_check, "degraded_turn", forbidden)
+    monkeypatch.setattr(live_check, "run_one", fake_run)
+    report = await live_check.online_report(
+        Settings.model_construct(), queries(), 0.01, only=["greeting"]
+    )
+    assert report["mode"] == "selected queries" and report["only"] == ["greeting"]
+    assert [t["id"] for t in report["turns"]] == ["greeting"]
+    assert report["suite_checks"] == {} and report["skipped_turns"] == []
+    assert report["turns"][0]["checks"]["exact_agent_set"] is True
+
+
+def test_only_rejects_unknown_query_ids() -> None:
+    with pytest.raises(SystemExit, match="Unknown query IDs"):
+        live_check.main(["--online", "--only", "nope", "--env-file", "x", "--report", "y"])

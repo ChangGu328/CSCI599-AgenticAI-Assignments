@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "f8f883ede32886c9008f37353edc005924ae89d4",
+  "id": "01793071554383327000-dedcdc76eb11",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Per ADR 0028: the live spend pre-check uses each turn's own estimate (the mid-turn stop stays); live_check gains --only for selected queries and --combine for a verdict over several runs with recomputed suite checks and a src diff; tests cover the exact skipped-greeting case, both modes, and the stop bound.",
+  "timestamp_utc": "2026-10-27T03:25:54.383340+00:00"
+}
