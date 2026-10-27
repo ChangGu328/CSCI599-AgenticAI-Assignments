@@ -260,8 +260,8 @@ def _validation_message(item: dict[str, Any], json_body: bool = True) -> str:
 
 def _index_count_check(index: SharedCollection | None, manifest: Path) -> str:
     """Compare the opened collection's chunk count with the build manifest, then run
-    one nearest-neighbour query with a stored vector: a truncated or corrupt HNSW
-    file passes the count check but fails the query (ADR 0039)."""
+    nearest-neighbour queries with the first and last stored vectors: a truncated or
+    corrupt HNSW file passes the count check but fails a read (ADR 0039, ADR 0040)."""
     if index is None:
         return "not checked (no index handle)"
     collection = index.get()
@@ -274,15 +274,18 @@ def _index_count_check(index: SharedCollection | None, manifest: Path) -> str:
         expected = None
     if expected is not None and count != expected:
         return f"failed ({count} chunks, manifest says {expected})"
-    sample = collection.get(limit=1, include=["embeddings"])
-    vectors = sample.get("embeddings")
-    if vectors is None or not len(vectors):
-        return "failed (no stored vector to probe)"
-    found = collection.query(query_embeddings=[list(vectors[0])], n_results=min(5, count))
-    if not (found.get("ids") or [[]])[0]:
-        return "failed (probe query returned nothing)"
+    # The first and the last stored vectors: a cut-short HNSW data file still holds
+    # the first one (final-review R9, ADR 0040).
+    for offset in sorted({0, count - 1}):
+        sample = collection.get(offset=offset, limit=1, include=["embeddings"])
+        vectors = sample.get("embeddings")
+        if vectors is None or not len(vectors):
+            return "failed (no stored vector to probe)"
+        found = collection.query(query_embeddings=[list(vectors[0])], n_results=min(5, count))
+        if not (found.get("ids") or [[]])[0]:
+            return "failed (probe query returned nothing)"
     compared = "" if expected is not None else "; no build manifest to compare"
-    return f"ok ({count} chunks; probe query ok{compared})"
+    return f"ok ({count} chunks; probe query ok, first and last vectors{compared})"
 
 
 def _metadata_check(db_path: Path) -> str:

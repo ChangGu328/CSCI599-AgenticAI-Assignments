@@ -59,6 +59,8 @@ def dependency_status(deps: GraphDeps) -> dict[str, Any]:
             "opened": retriever_state,
             "detail": deps.tools.retriever_detail,
             "last_query_error": query_error,
+            "recent_search_failures": getattr(deps.tools, "recent_search_failures", 0),
+            "recent_searches": len(getattr(deps.tools, "recent_searches", ())),
         },
         "metadata_db": {"status": "ok" if database_present else "degraded"},
         "tavily_mcp": {"status": _tavily_status(tavily["state"]), **tavily},
