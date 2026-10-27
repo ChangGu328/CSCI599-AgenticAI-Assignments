@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/gcp-prep-d8-spike-20261027.json",
+      "sha256": "2b4f1fc5c19d1ee91a4db9f32c3b7facd9df9afc43eabd2bc341ab7cb3556d7a"
+    }
+  ],
+  "git_commit": "0b60ce022c8fe74256713c4da786d51422f4e22a",
+  "id": "01793138943183247000-e5b573a439a9",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "D8 Cloud Run SSE spike and GCP preparation, run by the coordinator 21:46-21:51Z and committed unchanged: Firestore and Secret Manager APIs enabled, Firestore (default) created in us-west2 (Native), Artifact Registry csci599-a2 created, a throwaway SSE service built, measured, and deleted; every SSE frame arrived as produced over HTTP/2 and HTTP/1.1 for GET and POST, and the no-buffer headers passed through. csci599-a1 untouched.",
+  "timestamp_utc": "2026-10-27T22:09:03.183263+00:00"
+}

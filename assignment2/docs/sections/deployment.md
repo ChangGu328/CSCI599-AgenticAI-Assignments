@@ -63,6 +63,24 @@ Then open <http://127.0.0.1:8080/>. Without credentials the app still starts and
 `/health` reports what is missing. To pass credentials, keep them in `.env` (never
 in the image) and add `--env-file .env` to `docker run`.
 
+## Streaming through Cloud Run
+
+The D8 spike (ADR 0052, evidence `planning/evidence/gcp-prep-d8-spike-20261027.json`)
+ran a throwaway FastAPI 0.162.0 and uvicorn 0.54.0 service on Cloud Run in
+`us-west2`. It used the app's stream headers and keep-alive comment, and the same
+`exec uvicorn ... --port ${PORT:-8080}` command shape as this image. Results:
+
+- Every SSE frame arrived as it was produced, over HTTP/2 and HTTP/1.1, for GET and
+  for POST with a JSON body. Arrival gaps matched the server's intervals with a
+  constant delay.
+- A stream that was silent for 25 seconds, with a keep-alive comment every 10
+  seconds, stayed open.
+- `Cache-Control: no-cache, no-store, no-transform` and `X-Accel-Buffering: no`
+  reached the client unchanged.
+
+So the app needs no extra configuration against response buffering. M8 repeats the
+check with the real app (T-UI-06 live).
+
 ## Shutdown on Cloud Run
 
 Cloud Run sends SIGTERM, then SIGKILL 10 seconds later. uvicorn runs as PID 1 and

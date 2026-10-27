@@ -7,7 +7,11 @@
 - Relevant milestone: M7 (with M6 in progress). Requirements DEP-03, DEP-10, UI-08,
   SEC-01; checks T-CON-01, T-CON-02, T-SEC-02 (image part).
 - Source: [owner decision](../prompts/2026-10-27T214516Z-prepare-m7-container-in-parallel.md)
-  (2026-10-27T21:37:53Z, coordinator's translation).
+  (2026-10-27T21:37:53Z, coordinator's translation in this session's brief), and
+  Question 1 of the coordinator's fuller English rendering of the same answer,
+  [committed unchanged](../prompts/2026-10-27T213753Z-parallel-work-gcp-prep-d8-sealed-held-out-audit.md)
+  (added 2026-10-27T22:09Z; the decision is unchanged). Question 2 of that record
+  (D6, D8, D11) is [ADR 0052](0052-d6-d8-d11-reconfirmed-gcp-preparation.md).
 - Amends, in part: the milestone path of `IMPLEMENTATION_PLAN.md` Section 5 and
   `MILESTONES.md` ("M7 depends on M6") for preparation work only. The dependency of
   M7's exit gate on M6 is unchanged. `milestones.json`, `MILESTONES.md`, and the
@@ -52,6 +56,8 @@ when M6 lands.
 
 ## Risks (as the owner was told them, and as this session sees them)
 
+- Docker Desktop must be started (stated in Question 1 of the record). It was not
+  running when M7 began, so the static parts came first.
 - If M6 changes dependencies or how the app starts, the container work needs
   rework (the owner's option text). Mitigation: the container reads the same entry
   point (`uvicorn main:app`) and the same exported `requirements.txt`, and the
