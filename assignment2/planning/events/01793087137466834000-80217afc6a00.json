@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0031-after-adr0032-amended-snapshot-20261027.md",
+      "sha256": "525aaf8fe4776ffe64f2f60db3f2e0a317b5723157ba3c12d27f6410536d8ffd"
+    }
+  ],
+  "git_commit": "6441032cf5d1ed610be2ff16f76d394dd989db15",
+  "id": "01793087137466834000-80217afc6a00",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Correction to change event 19e8b488425c: its ADR 0031 snapshot (adr-0031-after-adr0032-snapshot-20261027.md) was taken before the ADR 0031 amendment applied (the scripted edit failed on a header mismatch), so it does not show the back-reference. ADR 0031 now has the 'partly superseded by ADR 0032' header and the corrected rerun alternative; this event links the amended snapshot. The earlier event and snapshot stay unchanged.",
+  "timestamp_utc": "2026-10-27T07:45:37.466853+00:00"
+}

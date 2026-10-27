@@ -1,0 +1,27 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0024-snapshot-20261027.md",
+      "sha256": "d6f598a89a1a6e1af46755152f065c537185c501c1bfd2183d841cc7c2687ed0"
+    },
+    {
+      "path": "planning/evidence/m4-requirements-before-rag10-20261027.md",
+      "sha256": "bac97d4af1d6633312814dd4e78375e526e30c47fc9b91ab5e0bc0f0721e0af4"
+    },
+    {
+      "path": "planning/evidence/m4-test-plan-before-t-rag-08-20261027.md",
+      "sha256": "4ef9c118b6b7b3a20d156169140a8c8d1146bc57986f690bda93ec87e1267ca9"
+    },
+    {
+      "path": "planning/evidence/m4-milestones-before-rag10-20261027.md",
+      "sha256": "222be84ee7b245f50d37da4cef5202ee5f4f5581a845b31bdf4b721a30d8dd61"
+    }
+  ],
+  "git_commit": "74307a0974decbe3b5dcab319d172b79ba6324c5",
+  "id": "01793067085825614000-e167eb192d4a",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0024: approve the M4 live-run budget (cap USD 0.85, hard limit USD 1.00) and add requirement RAG-10 with offline check T-RAG-08 under M4, superseding ADR 0023 Section 9; plan files snapshotted before the edit.",
+  "timestamp_utc": "2026-10-27T02:11:25.825629+00:00"
+}

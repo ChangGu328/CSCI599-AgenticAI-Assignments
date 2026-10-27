@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T050739Z-m4-audit-partials-t-mcp-04-split-and-defect-fixes.md",
+      "sha256": "8129f459f7390c227ea6bdd8b5dafb59932a43b790688a66f1ec15d35d4eb777"
+    }
+  ],
+  "git_commit": "ebb1b5ce91e97a99afaa04102cecd8c7f7cac802",
+  "id": "01793077737660323000-0747f2f807cb",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions relayed by the coordinator after the M4 completion audit of ebb1b5c: split T-MCP-04 (app start and /health to M5; live mid-request and unreachable-host graph turn to the M6 fault matrix; M4 passes it at graph and dependency-status level only), fix defects D1 to D3 and the cleanup items, then one pre-approved full live rerun on the final head with a USD 0.50 cap that replaces the two-run verdict.",
+  "timestamp_utc": "2026-10-27T05:08:57.660338+00:00"
+}

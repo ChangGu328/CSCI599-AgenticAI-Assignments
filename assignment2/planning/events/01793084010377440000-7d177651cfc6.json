@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "1f37d6f0a61b76145a022d2fa86879b73c50f53d",
+  "id": "01793084010377440000-7d177651cfc6",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Disclosure: a workflow.py check run on the uncommitted ADR 0031 work (based on 1f37d6f) failed with one issue: English/credential/text validation failed for tests/app/test_marker_patterns.py, which held literal en and em dash characters instead of escape sequences. The agent then deleted that run's uncommitted report and event by mistake instead of keeping them; this note replaces them. The fix escapes the characters as \\u2013 and \\u2014, with the same meaning in the patterns and strings.",
+  "timestamp_utc": "2026-10-27T06:53:30.377468+00:00"
+}

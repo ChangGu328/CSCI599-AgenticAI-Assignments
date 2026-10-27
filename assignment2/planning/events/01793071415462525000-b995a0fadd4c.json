@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T032315Z-m4-spend-guard-fix-and-greeting-run.md",
+      "sha256": "f5ec1c034a408fe18bc4939a1fce85f7d2d1545b977a8acf1e559bf17134bd16"
+    }
+  ],
+  "git_commit": "f8f883ede32886c9008f37353edc005924ae89d4",
+  "id": "01793071415462525000-b995a0fadd4c",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decision relayed by the coordinator: fix the spend guard to use each query's own estimate, then run only the greeting query live with a USD 0.01 cap (pre-approved), and combine its result with the fc91ec9 run in one verdict backed by a git diff of src.",
+  "timestamp_utc": "2026-10-27T03:23:35.462539+00:00"
+}

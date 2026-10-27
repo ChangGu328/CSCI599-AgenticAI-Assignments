@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-live-20261027T030320Z.json",
+      "sha256": "a254f4c2ddfbf84d8b7a29c40b16ae5e364a8edc33e6a544775fdc650651fd49"
+    }
+  ],
+  "git_commit": "2ad760fd1876e8432fb513c10529a12014393e27",
+  "id": "01793070471498210000-480e0989ebc0",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 live rerun at 2ad760f (pre-approved cap USD 0.50, query set v2): FAILED overall on one criterion, estimated spend USD 0.3901, 18 Tavily calls, no turn skipped. Passed: T-MCP-03 live; T-MCP-04 live (invalid key fails mid-request as auth with no repeat request, unreachable host, degraded-web turn with notice and degraded health); 7 of 8 development queries including the multi-agent query; every suite check except all-turns-passed. Failed: license-excluded required_tools_any, because the v2 scorer counts only status ok and the correct filtered search for excluded PEP 3 returns status empty with the metadata-only notice.",
+  "timestamp_utc": "2026-10-27T03:07:51.498221+00:00"
+}

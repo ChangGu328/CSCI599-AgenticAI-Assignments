@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-completion-correction-20261027.json",
+      "sha256": "96853ae71520a8a1af8b12581126843420c8a59219bce65210afa7755b24fda3"
+    }
+  ],
+  "git_commit": "6441032cf5d1ed610be2ff16f76d394dd989db15",
+  "id": "01793087113710682000-6fdc5b445914",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Correction record for the M4 completion addendum (ADR 0032): B1 rests on the old-versus-new equivalence test; L1 and M1 were not observable in the ed6bc15 report (stored answers are the old filter's output; invalid_tool_calls are not recorded), which is why the owner chose a full rerun; the history path's isolation comes from live_check.py; the three M1 cases; event 6edfd888a401 and ADR 0031 overstated the claim; the v7 T-MCP-03 and T-MCP-04 status text is stale.",
+  "timestamp_utc": "2026-10-27T07:45:13.710694+00:00"
+}

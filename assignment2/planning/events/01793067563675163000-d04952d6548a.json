@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-live-20261027T021252Z.json",
+      "sha256": "68fc8fbd4ced35acafb461ef88405bf674ee688d6fc32b2550f14f0024cf4d5c"
+    }
+  ],
+  "git_commit": "648f8b36b809ac845f7d03cdd56164772039aef1",
+  "id": "01793067563675163000-d04952d6548a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 live check at 648f8b3 (approved cap USD 0.85): FAILED overall, estimated spend USD 0.2555, 12 Tavily calls. Passed: T-MCP-03 live (tools/list, search with URLs, extract), unreachable-host degrade, 7 of 8 development queries, and every suite criterion except all-turns-passed. Failed: the invalid-key check and the degraded-web turn (Tavily returns the 401 inside a successful tool result, parsed as zero results) and the multi-agent query (the supervisor finished after the Data Agent, which also answered the PEP 701 part without sources). Evidence is the ASCII-normalized copy; the raw report SHA-256 is recorded in it.",
+  "timestamp_utc": "2026-10-27T02:19:23.675194+00:00"
+}

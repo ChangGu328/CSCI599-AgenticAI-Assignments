@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T073609Z-m4-second-delta-audit-full-rerun.md",
+      "sha256": "e7e639acccc53499fdc85ea19759c92b8001eefd2a61242392c71f317d1dc083"
+    }
+  ],
+  "git_commit": "6441032cf5d1ed610be2ff16f76d394dd989db15",
+  "id": "01793087113624799000-2cbed0e6880b",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions relayed by the coordinator after its audit of 6441032: fix the two blocking issues (lost-status recovery from any side-request status; addendum (h) unsupported for L1 and one-marker-per-group) and the listed smaller items; run one full live rerun on the final head (pre-approved, cap USD 0.50), superseding ADR 0031's offline-only decision; push and the exact-head comment pre-approved after the live run and checks pass (relayed; this session asks the owner directly before pushing).",
+  "timestamp_utc": "2026-10-27T07:45:13.624819+00:00"
+}

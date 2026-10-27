@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-offline-checks-20261027.json",
+      "sha256": "861d91a36e072a8446002042eac9530338f29e2e7dccb2127243a695d10e3d61"
+    }
+  ],
+  "git_commit": "873a964ef5bb7a722bb13c2e1b3590f4a01eaf25",
+  "id": "01793066585603997000-978435590bbb",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 offline exit checks at 873a964: 118 M4 tests passed (T-ORCH-01 to T-ORCH-06, T-MCP-01, T-MCP-02, offline parts of T-MCP-03 and T-MCP-04, T-SEC-03, T-SEC-04 through the bound tool, T-DOC-02); full pytest 453 passed; ruff, format, mypy, dependency audit, offline probes, foundation tests passed. Live T-ORCH-07, T-MCP-03, and T-MCP-04 parts not run.",
+  "timestamp_utc": "2026-10-27T02:03:05.604012+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-requirements-after-rag10-20261027.md",
+      "sha256": "04a8fde4b58652a50035e5f5dc59ecafac0192ca554361b8ec06c71fc2376798"
+    },
+    {
+      "path": "planning/evidence/m4-test-plan-after-t-rag-08-20261027.md",
+      "sha256": "d1e8b77cb688006d6bfdf2e3f41af43d8243666705c96bcbfb6d6ad4048854d8"
+    },
+    {
+      "path": "planning/evidence/m4-milestones-after-rag10-20261027.md",
+      "sha256": "3dd80f00508eb1f1f6ea39196020ff843086158e454d3a6ca4b1d61a03a9e162"
+    }
+  ],
+  "git_commit": "74307a0974decbe3b5dcab319d172b79ba6324c5",
+  "id": "01793067112921612000-3c9f4f8e0ccd",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Added RAG-10 to REQUIREMENTS.md, T-RAG-08 to TEST_PLAN.md, and both to the M4 section of MILESTONES.md per ADR 0024; tests/app/test_agent_sources.py is labeled as T-RAG-08. Traceability test passes.",
+  "timestamp_utc": "2026-10-27T02:11:52.921627+00:00"
+}

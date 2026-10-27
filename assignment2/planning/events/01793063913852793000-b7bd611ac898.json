@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T011749Z-start-m4.md",
+      "sha256": "4eb2c7eb16422cf5c9dd07c36cf308349e651e71ca7257486a12a190a8d07383"
+    }
+  ],
+  "git_commit": "9836f7c79cb28546fd3ce9184b29cfa31582e947",
+  "id": "01793063913852793000-b7bd611ac898",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instruction relayed by the coordinator: start M4 in a dedicated session on a2/m4-supervisor-agents from origin/main, record the PR #26 and #27 merge outcomes first, implement clean-room from the plan, and report a budget before any paid live verification.",
+  "timestamp_utc": "2026-10-27T01:18:33.852816+00:00"
+}

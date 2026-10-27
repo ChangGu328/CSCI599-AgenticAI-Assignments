@@ -40,6 +40,7 @@ something that must not happen.
 | RAG-07 | trap: "Corpus is a five-file toy without genuine retrieval structure"; Section 2.4 | A real corpus (course readings, papers, technical docs, or public org docs) with enough documents and sections that retrieval matters. | T-RAG-01 | M2 |
 | RAG-08 | no-credit: "Keyword search dressed as RAG (no embeddings, no vector similarity)" | Retrieval embeds the query and ranks by vector similarity on every query. Hybrid BM25 fusion (ADR 0015) may add candidates and re-rank, but never replaces the vector path, and each result reports its cosine similarity. | T-RAG-06 | M2 |
 | RAG-09 | Section 3.3 embedding model | The embedding model is recorded in the index manifest. Query embeddings use the same model. | T-RAG-02 | M2 |
+| RAG-10 | "Citations link generated answers back to source chunks", applied to the final answer (owner decision, ADR 0024) | Every `[S#]` and `[W#]` marker in a finalized answer maps to a corpus chunk or web result read in that turn. Any other marker is removed before the user sees it and listed in the trace. | T-RAG-08 | M4 |
 
 ## 3. LLM routing logic (15%, Sections 2.3, 3.2, 7.2)
 
@@ -96,7 +97,7 @@ something that must not happen.
 | MCP-04 | trap: "One agent uses A2A or MCP; second agent does not participate" | Both agents' calls appear in live traces. | T-LIVE-08 | M8 |
 | MCP-05 | trap: "Integration exists but is not exercised by the deployed system" | The live suite includes queries that trigger each sharing path. | T-LIVE-08 | M8 |
 | MCP-06 | Sections 2.5 and 3.4 transport | Remote MCP over Streamable HTTP, key as a query parameter, no local server or OAuth. | T-MCP-03 | M1, M4 |
-| MCP-07 | Assignment 1 lesson: an unavailable MCP server must not crash the app | Startup and request paths degrade and report when Tavily fails. | T-MCP-04, T-REL-01 | M4, M6 |
+| MCP-07 | Assignment 1 lesson: an unavailable MCP server must not crash the app | Startup and request paths degrade and report when Tavily fails. | T-MCP-04, T-REL-01 | M4, M5, M6 |
 
 ## 7. Submission and handout must-haves (Sections 3, 5, 6)
 
@@ -120,9 +121,9 @@ something that must not happen.
 
 | ID | Requirement | Checks | Milestone |
 | --- | --- | --- | --- |
-| REL-01 | Startup succeeds when any external dependency is down. Health reports degraded with HTTP 200. | T-REL-01, T-MCP-04 | M4, M6 |
+| REL-01 | Startup succeeds when any external dependency is down. Health reports degraded with HTTP 200. | T-REL-01, T-MCP-04 | M4, M5, M6 |
 | REL-02 | A request-time dependency failure yields a streamed answer or a clear `error` frame followed by `done`, never a dropped stream. | T-REL-01, T-UI-05 | M5, M6 |
-| REL-03 | Input size, per-call timeouts, and the turn deadline are bounded and documented. None of them becomes a hidden output cap. | T-REL-03 | M6 |
+| REL-03 | Input size, per-call timeouts, the turn deadline, and loop guards (the hop limit and the agent tool-round and calls-per-round limits; ADR 0025) are bounded and documented. A loop guard always ends in an answer and is visible in the trace and the answer's Notes. None of them becomes a hidden output cap. | T-REL-03 | M6 |
 | REL-04 | Ten concurrent streams on one instance complete. | T-REL-02 | M6, M8 |
 | SEC-01 | Secrets never reach Git, images, logs, traces, SSE frames, or evidence. | T-SEC-01, T-SEC-02, T-SEC-03 | All |
 | SEC-02 | The Data Agent SQL tool is read-only, time-bounded, and row-bounded, with a notice when results are truncated. | T-SEC-04 | M2, M4 |

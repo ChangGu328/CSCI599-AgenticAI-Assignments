@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-offline-checks-final-20261027.json",
+      "sha256": "cf0f1ed6bc7fbe40d01d92d1db3aded27b7e063e0a97e629078ac3e55fa23275"
+    }
+  ],
+  "git_commit": "fc968acc5a2c998fda51de8e1d67d76ad8fb25dc",
+  "id": "01793070181569639000-2d793f3e9031",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 offline exit checks at fc968ac after the ADR 0025 and 0026 fixes: 184 M4 tests passed (T-ORCH-01 to T-ORCH-06, T-MCP-01, T-MCP-02, offline T-MCP-03 and T-MCP-04 including call-level failures, T-SEC-03 for logs, traces, and stream items, T-SEC-04 bound, T-DOC-02, T-RAG-08); full pytest 498 passed; foundation, ruff, format, mypy, dependency audit, offline probes, and verify_index passed. Supersedes m4-offline-checks-20261027.json.",
+  "timestamp_utc": "2026-10-27T03:03:01.569648+00:00"
+}

@@ -1,0 +1,11 @@
+{
+  "issues": [
+    "English/credential/text validation failed: src/graph/live_check.py",
+    "English/credential/text validation failed: tests/app/test_graph_doubles.py",
+    "Git index English/credential/text validation failed: src/graph/live_check.py",
+    "Git index English/credential/text validation failed: tests/app/test_graph_doubles.py"
+  ],
+  "limitations": "Not a natural-language proof, exhaustive security scan, or agent test.",
+  "passed": false,
+  "scope": "Foundation structure, ASCII guard, known-secret patterns, ledger integrity"
+}

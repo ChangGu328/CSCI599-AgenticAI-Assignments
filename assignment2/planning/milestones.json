@@ -60,7 +60,9 @@
     "acceptance": [
       "POST /api/chat streams token, trace, citation, error, and done SSE frames incrementally",
       "Single vanilla HTML/CSS/JS page served by FastAPI with no framework, build step, or node_modules",
-      "Per-turn routing summary, inspectable trace timeline, and citations linked to source identifiers are visible in a browser"
+      "Per-turn routing summary, inspectable trace timeline, and citations linked to source identifiers are visible in a browser",
+      "A sentinel Tavily key never appears in SSE frames, and the Tavily URL is shown without its query string (T-SEC-03, ADR 0025)",
+      "With Tavily unavailable, the app starts and GET /health reports degraded with HTTP 200 (T-MCP-04, ADR 0029)"
     ]
   },
   {
@@ -70,7 +72,8 @@
     "acceptance": [
       "Claimed multi-turn state persists in the chosen external store and degrades safely when the store fails",
       "Fault matrix passes for every dependency in startup, request, and shutdown phases",
-      "Frozen build passes an independently authored held-out suite of arbitrary reasonable queries and the obvious grader tasks"
+      "Frozen build passes an independently authored held-out suite of arbitrary reasonable queries and the obvious grader tasks",
+      "The fault matrix includes a live Tavily failure during tools/call after a successful discovery, and an unreachable Tavily host in a full graph turn with a dependency-status reading (T-MCP-04, ADR 0029)"
     ]
   },
   {

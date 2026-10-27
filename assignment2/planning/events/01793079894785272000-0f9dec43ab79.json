@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M4",
+    "previous_status": "complete",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-completion-v2-20261027.json",
+      "sha256": "9d37abfe465578efba0ad9099295d426d2e4998248deefc5a455f4102693fa4b"
+    }
+  ],
+  "git_commit": "8d52230ba31178dc9bdfd8eb6543846d7c4eb507",
+  "id": "01793079894785272000-0f9dec43ab79",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M4 complete (superseding record, ADR 0029 and ADR 0030): every M4 exit check passes with linked evidence; T-MCP-04 passes at the graph and dependency-status level, with app start and /health in M5 and a live mid-request failure and an unreachable-host graph turn in M6; offline checks v6 at d7d812e (548 tests, clean recorder runs); one full live run at ed6bc15 passed every criterion (USD 0.3591). Supersedes the completion record of 2026-10-27T03:28Z.",
+  "timestamp_utc": "2026-10-27T05:44:54.785294+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0029-after-fixes-snapshot-20261027.md",
+      "sha256": "5d125cb3730ddfeb2054db7b16873896c5f17f4e6c751b40ed125a5b2fd0db19"
+    }
+  ],
+  "git_commit": "c583324205c5b039e44948313f433c337119884f",
+  "id": "01793078479593101000-5a5588110a2a",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "ADR 0029 fixes: the final citation_check keeps invalid markers across a citation repair (D1); the stream filter holds an opened marker group until it closes, checks a group left open at the end, and finalize traces invalid markers of attempts discarded by token_reset or a failed finalize (D2); calls over the per-round limit add a notice and a Notes line, and invalid or unbound calls add a tool_not_run agent error (D3); worker setup and result assembly and any finalize exception are captured; mcp_discovery reports the discovery outcome; live_check refuses duplicate query IDs in --combine, records the commit at the start, keeps full answers and content-key positions, and labels the invalid-key check as a 401 inside a successful result. 27 new tests (23 fail on the previous code).",
+  "timestamp_utc": "2026-10-27T05:21:19.593115+00:00"
+}

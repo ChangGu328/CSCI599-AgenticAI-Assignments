@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0033-snapshot-20261027.md",
+      "sha256": "a8b38f4a713a4ac8c15d77bccb5255bb1ad0880db23c42117c908b42ee9fcaef"
+    }
+  ],
+  "git_commit": "c4926acb6f5e95ea37fdbba453b3403319700d82",
+  "id": "01793087967738316000-c646cd3ff992",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0033: one more full live run with the owner's higher-limit Tavily key and no code or tool changes (cap USD 0.50); a pre-flight tavily_search through the production client (one Tavily credit, no LLM call) gates the run on auth; this session does not push or comment; the coordinator verifies, pushes, comments, and merges.",
+  "timestamp_utc": "2026-10-27T07:59:27.738327+00:00"
+}

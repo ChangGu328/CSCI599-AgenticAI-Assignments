@@ -1,0 +1,649 @@
+{
+  "captured_at_utc": "2026-10-27T07:48:48.180520+00:00",
+  "milestone": "M4",
+  "scope": "Offline M4 exit checks, run with labeled test doubles only (no provider, Tavily, or network call). Test doubles are not provider or protocol evidence; live parts are separate.",
+  "checked_code_commit": "f12c108",
+  "git_commit": "454aabda638ff9b13e77e472a9592dd696102052",
+  "git_commit_note": "Each recorder run started on a clean tree; its events were committed before the next run, so the commits between checked_code_commit and git_commit add only recorder events (no source change).",
+  "branch": "a2/m4-supervisor-agents",
+  "python": "3.13.15",
+  "packages": {
+    "langgraph": "1.2.17",
+    "langchain-core": "1.7.0",
+    "langchain-mcp-adapters": "0.3.2",
+    "mcp": "1.30.0",
+    "httpx": "0.28.1",
+    "chromadb": "1.5.9"
+  },
+  "recorder_labels": [
+    "m4-full-regression-v8",
+    "m4-foundation-v8",
+    "m4-ruff-v8",
+    "m4-ruff-format-v8",
+    "m4-mypy-v8",
+    "m4-dependency-audit-v8",
+    "m4-compatibility-offline-v8",
+    "m4-verify-index-v8"
+  ],
+  "recorder_runs_git_dirty": {
+    "m4-full-regression-v8": false,
+    "m4-foundation-v8": false,
+    "m4-ruff-v8": false,
+    "m4-ruff-format-v8": false,
+    "m4-mypy-v8": false,
+    "m4-dependency-audit-v8": false,
+    "m4-compatibility-offline-v8": false,
+    "m4-verify-index-v8": false
+  },
+  "supersedes": "planning/evidence/m4-offline-checks-v7-20261027.json (offline checks at 3039cc9, before the ADR 0032 fixes; its T-MCP-03 and T-MCP-04 status text was stale, see m4-completion-correction-20261027.json)",
+  "m4_test_files": {
+    "test_agent_sources.py": {
+      "checks": [
+        "T-RAG-08",
+        "RAG-04 removed-and-traced clause (supporting)"
+      ],
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_markers_are_turn_wide_and_deduplicated",
+        "test_render_uses_m2_source_blocks_and_web_blocks",
+        "test_check_keeps_valid_and_removes_invalid_markers",
+        "test_statuses",
+        "test_corpus_markers_agree_with_the_m2_post_check",
+        "test_stream_filter_holds_partial_markers_and_drops_invalid_ones",
+        "test_invalid_markers_are_removed_and_traced"
+      ]
+    },
+    "test_agents_distinct.py": {
+      "checks": [
+        "T-ORCH-03"
+      ],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_at_least_three_specialized_agents",
+        "test_tool_sets_are_pairwise_different",
+        "test_prompts_differ_in_role_output_contract_and_refusal_rule",
+        "test_each_prompt_names_only_its_own_tools",
+        "test_each_agent_model_is_bound_to_exactly_its_tools",
+        "test_a_tool_of_another_agent_is_never_executed"
+      ]
+    },
+    "test_data_agent_sql_safety.py": {
+      "checks": [
+        "T-SEC-04 (SQL tool as bound to the Data Agent)"
+      ],
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_bound_run_sql_rejects_writes_and_side_effects[attach]",
+        "test_bound_run_sql_rejects_writes_and_side_effects[create]",
+        "test_bound_run_sql_rejects_writes_and_side_effects[delete]",
+        "test_bound_run_sql_rejects_writes_and_side_effects[drop]",
+        "test_bound_run_sql_rejects_writes_and_side_effects[insert]",
+        "test_bound_run_sql_rejects_writes_and_side_effects[multiple]",
+        "test_bound_run_sql_rejects_writes_and_side_effects[pragma]",
+        "test_bound_run_sql_rejects_writes_and_side_effects[pragma_function]",
+        "test_bound_run_sql_rejects_writes_and_side_effects[transaction]",
+        "test_bound_run_sql_rejects_writes_and_side_effects[update]",
+        "test_bound_run_sql_rejects_writes_and_side_effects[vacuum]",
+        "test_bound_run_sql_stops_a_slow_query",
+        "test_bound_run_sql_caps_rows_with_a_notice",
+        "test_bound_run_sql_allows_any_select_and_fts",
+        "test_attack_through_a_full_graph_turn_leaves_the_database_unchanged"
+      ]
+    },
+    "test_documents.py": {
+      "checks": [
+        "ADR 0012 license disclosure (supporting)"
+      ],
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_get_document_returns_every_chunk_in_order",
+        "test_excluded_and_missing_peps",
+        "test_list_documents_filters_with_bound_parameters",
+        "test_tools_report_metadata_only_peps",
+        "test_research_turn_discloses_a_metadata_only_pep"
+      ]
+    },
+    "test_graph_doubles.py": {
+      "checks": [
+        "Labeled test doubles (self-tests)"
+      ],
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_role_detection_matches_every_production_prompt",
+        "test_scenario_plays_scripts_in_order_per_role",
+        "test_fake_tavily_server_speaks_streamable_http_mcp"
+      ]
+    },
+    "test_graph_e2e.py": {
+      "checks": [
+        "T-ORCH-02",
+        "T-ROUTE-02 (inside the graph)"
+      ],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_research_route_reaches_end_with_cited_answer",
+        "test_summary_route",
+        "test_data_route_with_sql_repair_escalates",
+        "test_multi_agent_route_runs_two_agents_in_one_turn",
+        "test_greeting_finishes_without_an_agent",
+        "test_follow_up_turn_sees_the_earlier_turn"
+      ]
+    },
+    "test_graph_failures.py": {
+      "checks": [
+        "T-ORCH-05"
+      ],
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_provider_error_on_every_provider",
+        "test_mcp_error_degrades_to_corpus_and_discloses",
+        "test_retrieval_error_degrades_and_discloses",
+        "test_timeout_is_captured_and_the_turn_still_answers",
+        "test_malformed_supervisor_output_takes_the_default_route",
+        "test_malformed_tool_arguments_are_rejected_not_run",
+        "test_exception_in_each_worker_is_captured[research]",
+        "test_exception_in_each_worker_is_captured[summary]",
+        "test_exception_in_each_worker_is_captured[data]",
+        "test_failed_finalize_falls_back_to_agent_results"
+      ]
+    },
+    "test_graph_health.py": {
+      "checks": [
+        "T-MCP-04 (M4 part, dependency status)",
+        "REL-01 (M4 part)"
+      ],
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_build_with_nothing_configured_makes_no_network_call",
+        "test_a_turn_with_nothing_configured_still_answers",
+        "test_vector_index_is_unchecked_until_used_and_degraded_after_a_failed_open"
+      ]
+    },
+    "test_graph_hop_limit.py": {
+      "checks": [
+        "T-ORCH-06"
+      ],
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_hop_limit_finishes_gracefully[1]",
+        "test_hop_limit_finishes_gracefully[3]",
+        "test_hop_limit_finishes_gracefully[6]",
+        "test_default_hop_limit_is_documented_value"
+      ]
+    },
+    "test_graph_routing.py": {
+      "checks": [
+        "T-ORCH-04 (offline part)"
+      ],
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_conditional_edge_reads_only_next_agent",
+        "test_unknown_route_falls_back_to_finalize",
+        "test_different_queries_take_different_routes[What is in a wheel archive?-plan0]",
+        "test_different_queries_take_different_routes[Summarize PEP 3-plan1]",
+        "test_different_queries_take_different_routes[How many PEPs exist?-plan2]",
+        "test_different_queries_take_different_routes[Count PEPs, then summarize PEP 3-plan3]",
+        "test_different_queries_take_different_routes[Summarize PEP 3 and research wheels-plan4]",
+        "test_different_queries_take_different_routes[hello-plan5]",
+        "test_supervisor_sees_earlier_results_before_deciding"
+      ]
+    },
+    "test_graph_topology.py": {
+      "checks": [
+        "T-ORCH-01"
+      ],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_graph_has_supervisor_three_workers_and_finalize",
+        "test_workers_return_only_to_the_supervisor",
+        "test_no_worker_to_worker_edge",
+        "test_supervisor_routes_conditionally_to_workers_or_finalize",
+        "test_entry_and_exit",
+        "test_recursion_limit_exceeds_the_longest_legal_turn"
+      ]
+    },
+    "test_live_check.py": {
+      "checks": [
+        "Live-check tool guards (supporting)"
+      ],
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_query_set_is_version_3_of_the_development_set",
+        "test_v3_only_changes_the_tool_rule_and_the_license_notice",
+        "test_plan_fits_the_pre_approved_cap",
+        "test_scoring_is_exact_and_strict",
+        "test_suite_requires_different_routes_for_different_classes",
+        "test_numbers_match_with_or_without_separators",
+        "test_spend_guard_includes_the_next_turn_estimate",
+        "test_spend_guard_uses_each_turn_s_own_estimate",
+        "test_stubbed_run_skips_over_budget_turns_and_keeps_secrets_out",
+        "test_online_mode_guards",
+        "test_reports_are_ascii_with_visible_escapes",
+        "test_combined_verdict_uses_the_union_and_checks_the_src_diff",
+        "test_combined_verdict_fails_when_a_query_is_missing",
+        "test_only_mode_runs_just_the_named_queries",
+        "test_only_rejects_unknown_query_ids"
+      ]
+    },
+    "test_m4_audit_fixes.py": {
+      "checks": [
+        "T-RAG-08 (D1, D2)",
+        "Loop-guard Notes (D3; ADR 0025, ADR 0029)",
+        "T-ORCH-05 (worker and finalize guards)",
+        "T-MCP-04 (M4 part: discovery outcome, 401 graph turn, transport drop and rediscovery, overall health)",
+        "Live-check tool fixes (ADR 0029)"
+      ],
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_repair_keeps_the_invalid_markers_of_the_final_answer",
+        "test_a_long_marker_group_is_held_until_it_closes[1]",
+        "test_a_long_marker_group_is_held_until_it_closes[3]",
+        "test_a_long_marker_group_is_held_until_it_closes[7]",
+        "test_a_long_group_of_invalid_markers_never_reaches_the_stream",
+        "test_text_that_cannot_be_a_marker_group_keeps_the_hold_limit",
+        "test_a_marker_left_open_at_the_end_is_checked[[W1- [W1]-invalid0]",
+        "test_a_marker_left_open_at_the_end_is_checked[[W7--invalid1]",
+        "test_a_marker_left_open_at_the_end_is_checked[[S1, S9- [S1]-invalid2]",
+        "test_a_marker_left_open_at_the_end_is_checked[[s2 - [S2]-invalid3]",
+        "test_a_marker_left_open_at_the_end_is_checked[[S1-S3- [S1][S2][S3]-invalid4]",
+        "test_an_unclosed_bracket_in_the_text_is_not_a_marker[Bracket [S3 bucket] text.]",
+        "test_an_unclosed_bracket_in_the_text_is_not_a_marker[See [W3C] specs.]",
+        "test_an_unclosed_bracket_in_the_text_is_not_a_marker[A [S1 b c]",
+        "test_invalid_markers_of_a_discarded_attempt_are_traced",
+        "test_a_failed_finalize_keeps_the_discarded_invalid_markers",
+        "test_calls_over_the_per_round_limit_get_a_notes_line",
+        "test_invalid_and_unbound_tool_calls_are_errors_with_notes",
+        "test_a_worker_failure_outside_the_agent_loop_is_captured[history_text]",
+        "test_a_worker_failure_outside_the_agent_loop_is_captured[agent_result]",
+        "test_an_exception_in_finalize_falls_back_to_the_agent_results",
+        "test_a_401_inside_a_result_degrades_a_full_turn_with_a_notice",
+        "test_a_failed_discovery_is_reported_as_failed",
+        "test_a_transport_drop_after_discovery_rediscovers_after_the_delay",
+        "test_combine_refuses_a_query_that_ran_in_two_reports",
+        "test_content_keys_are_recorded_with_their_position",
+        "test_a_report_records_the_commit_at_the_start_and_the_full_answer"
+      ]
+    },
+    "test_m4_delta_fixes.py": {
+      "checks": [
+        "Loop-guard Notes for malformed tool calls (M1, ADR 0031)",
+        "T-MCP-04 (M4 part: lost-status 429, state after the wait, robust parsing, run-time wait cap, persistent-429 and transport-drop graph turns)",
+        "T-ORCH-05 (worker guard)"
+      ],
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_a_tool_call_that_is_not_valid_json_is_a_not_run_error",
+        "test_a_round_of_only_malformed_calls_is_still_a_tool_round",
+        "test_a_429_on_the_initialized_notification_is_detected_and_retried",
+        "test_a_429_lost_during_discovery_is_classified_as_a_rate_limit",
+        "test_a_waiting_retry_is_not_sent_once_tavily_is_unavailable",
+        "test_unparseable_payload_values_never_raise[body0-rate_limit]",
+        "test_unparseable_payload_values_never_raise[body1-ok-after-retry]",
+        "test_unparseable_payload_values_never_raise[body2-tool_error]",
+        "test_unparseable_payload_values_never_raise[body3-tool_error]",
+        "test_unparseable_payload_values_never_raise[body4-tool_error]",
+        "test_an_unreadable_result_is_a_tool_error",
+        "test_the_wait_is_capped_at_run_time",
+        "test_a_persistent_429_degrades_a_full_turn",
+        "test_a_transport_drop_after_discovery_degrades_a_full_turn",
+        "test_a_failure_while_assembling_the_result_keeps_recorded_errors",
+        "test_a_failed_node_end_emit_keeps_the_agent_result"
+      ]
+    },
+    "test_m4_review_fixes.py": {
+      "checks": [
+        "T-ORCH-05",
+        "T-RAG-08",
+        "T-ORCH-09 (duplicate guard)",
+        "Loop guards (ADR 0025)",
+        "Review fixes (ADR 0026)"
+      ],
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_data_agent_and_supervisor_rules_keep_pep_content_off_the_data_agent",
+        "test_compound_request_reaches_the_content_agent",
+        "test_dropped_calls_and_the_forced_last_round_are_visible",
+        "test_a_stalled_or_crashing_tool_does_not_lose_other_results",
+        "test_sql_truncation_notice_reaches_the_next_round",
+        "test_tool_text_fits_inside_the_log_entry_limit",
+        "test_earlier_markers_and_notes_never_reach_a_later_turn",
+        "test_final_answer_that_drops_every_marker_is_repaired",
+        "test_marker_variants_are_checked[A [S1-S3].-A [S1][S2][S3].-valid0-invalid0]",
+        "test_marker_variants_are_checked[A [S1-S9].-A [S1][S2][S3].-valid1-invalid1]",
+        "test_marker_variants_are_checked[A [S1\\u2013S9].-A [S1][S2][S3].-valid2-invalid2]",
+        "test_marker_variants_are_checked[A [S1 S9].-A [S1].-valid3-invalid3]",
+        "test_marker_variants_are_checked[A [S1 and S9].-A [S1].-valid4-invalid4]",
+        "test_marker_variants_are_checked[A [s9].-A.-valid5-invalid5]",
+        "test_marker_variants_are_checked[A [S1-3].-A [S1][S2][S3].-valid6-invalid6]",
+        "test_marker_variants_are_checked[A [w1, S2].-A [W1][S2].-valid7-invalid7]",
+        "test_marker_variants_are_checked[A [S1-S500].-A [S1].-valid8-invalid8]",
+        "test_stream_filter_handles_variants_split_across_tokens",
+        "test_a_repeated_delegation_finishes_the_turn",
+        "test_only_http_and_https_web_urls_become_citations",
+        "test_missing_pep_and_missing_database_are_disclosed"
+      ]
+    },
+    "test_marker_patterns.py": {
+      "checks": [
+        "T-RAG-08 (ADR 0031: linear patterns with time bounds on three paths, old-versus-new equivalence, L1 to L3)",
+        "REL-03 (supporting)"
+      ],
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_every_adversarial_input_finishes_quickly_on_every_path",
+        "test_unclosed_and_broken_groups_stay_plain_text",
+        "test_new_patterns_match_exactly_what_the_old_patterns_matched",
+        "test_an_open_tail_that_is_not_a_marker_group_stays_text[Use four spaces [S1 and S2 too]",
+        "test_an_open_tail_that_is_not_a_marker_group_stays_text[Released [W1 on 2023-10-02]",
+        "test_an_open_tail_that_is_not_a_marker_group_stays_text[Mixed [S1 S2 x]",
+        "test_an_open_tail_that_is_not_a_marker_group_stays_text[Wide [S1 an]",
+        "test_the_streamed_text_equals_the_stored_answer[Answer [W7-Answer-invalid0]",
+        "test_the_streamed_text_equals_the_stored_answer[Answer  \\t[W7-Answer-invalid1]",
+        "test_the_streamed_text_equals_the_stored_answer[Answer [W1-Answer [W1]-invalid2]",
+        "test_the_streamed_text_equals_the_stored_answer[Open [S1,-Open [S1]-invalid3]",
+        "test_the_streamed_text_equals_the_stored_answer[Answer [S9, S-Answer-invalid4]",
+        "test_the_streamed_text_equals_the_stored_answer[Answer [S9 to-Answer-invalid5]",
+        "test_the_streamed_text_equals_the_stored_answer[Answer [S1, S9,-Answer [S1]-invalid6]",
+        "test_the_streamed_text_equals_the_stored_answer[Answer [S9--Answer-invalid7]",
+        "test_the_streamed_text_equals_the_stored_answer[Answer [S9 W-Answer-invalid8]",
+        "test_the_streamed_text_equals_the_stored_answer[Answer [S1 [S9]-Answer [S1-invalid9]",
+        "test_the_streamed_text_equals_the_stored_answer[Answer [S9]  -Answer-invalid10]",
+        "test_the_streamed_text_equals_the_stored_answer[  Leading text [S1]\\n-Leading text [S1]-invalid11]",
+        "test_only_ascii_letters_digits_and_spaces_make_a_marker[Long s [\\u017f9] here]",
+        "test_only_ascii_letters_digits_and_spaces_make_a_marker[Kelvin [\\u212a1] here]",
+        "test_only_ascii_letters_digits_and_spaces_make_a_marker[Digit [S\\u0661] x]",
+        "test_a_group_prefix_with_much_whitespace_is_still_held",
+        "test_a_graph_turn_streams_exactly_the_stored_answer[Use four spaces [S1]. Tabs are discouraged [W7-Use four spaces [S1]. Tabs are discouraged-invalid0-False]",
+        "test_a_graph_turn_streams_exactly_the_stored_answer[[S9]-Sources: [S1]-invalid1-True]",
+        "test_a_graph_turn_streams_exactly_the_stored_answer[   -Sources: [S1]-invalid2-True]"
+      ]
+    },
+    "test_mcp_parsing.py": {
+      "checks": [
+        "MCP result parsing and failure classification (supporting)"
+      ],
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_text_layout",
+        "test_json_and_structured_content",
+        "test_unstructured_text_becomes_one_result",
+        "test_classification_uses_only_type_and_status"
+      ]
+    },
+    "test_mcp_sharing.py": {
+      "checks": [
+        "T-MCP-01",
+        "T-MCP-02"
+      ],
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_tavily_search_is_bound_to_research_and_summary",
+        "test_both_agents_call_tavily_search_in_different_contexts"
+      ]
+    },
+    "test_mcp_transport.py": {
+      "checks": [
+        "T-MCP-03 (offline part)"
+      ],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_connection_is_remote_streamable_http_with_key_in_query",
+        "test_status_never_contains_the_key",
+        "test_mcp_module_starts_no_local_server_process",
+        "test_key_reaches_the_server_only_as_the_query_parameter",
+        "test_discovery_is_lazy_and_cached",
+        "test_unknown_arguments_are_dropped_against_the_discovered_schema"
+      ]
+    },
+    "test_mcp_unavailable.py": {
+      "checks": [
+        "T-MCP-04 (M4 part, including call-level failures after discovery)"
+      ],
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_graph_and_health_build_without_network",
+        "test_bad_key",
+        "test_unreachable_host",
+        "test_server_error",
+        "test_tool_error_result_after_discovery",
+        "test_call_level_failures_after_a_successful_discovery[server_error-server_error-degraded]",
+        "test_call_level_failures_after_a_successful_discovery[rate_limit-rate_limit-degraded]",
+        "test_call_level_failures_after_a_successful_discovery[tool_error-tool_error-degraded]",
+        "test_call_level_failures_after_a_successful_discovery[payload_401-auth-unavailable]",
+        "test_a_success_clears_the_degraded_state",
+        "test_hang_after_discovery_times_out_and_degrades",
+        "test_health_reports_unchecked_before_first_use",
+        "test_hanging_call_times_out",
+        "test_missing_key_is_reported_not_configured",
+        "test_failed_discovery_is_not_retried_before_the_delay"
+      ]
+    },
+    "test_orchestration_doc.py": {
+      "checks": [
+        "T-DOC-02"
+      ],
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_state_schema_fields_match_the_state_type",
+        "test_documented_types_match_the_annotations",
+        "test_agent_table_matches_the_agent_specs",
+        "test_trace_event_table_matches_the_trace_types",
+        "test_bounds_table_matches_settings_defaults"
+      ]
+    },
+    "test_routed_model.py": {
+      "checks": [
+        "Router integration of the M2 chain (supporting)"
+      ],
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_m2_rag_chain_runs_through_the_router",
+        "test_m2_rag_chain_sync_invoke_also_routes",
+        "test_routed_model_falls_back_and_reports_each_route",
+        "test_routed_model_passes_bound_tools_to_the_provider",
+        "test_routed_model_raises_llm_call_failed_when_every_provider_fails",
+        "test_routed_model_is_a_langchain_chat_model"
+      ]
+    },
+    "test_router_fallback.py": {
+      "checks": [
+        "T-ROUTE-05 (M3) incl. R5 stall and R6 deadline (ADR 0025, 0026)"
+      ],
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_provider_error_falls_back_to_the_next_provider_in_tier_order",
+        "test_timeout_before_first_output_falls_back_while_streaming",
+        "test_call_timeout_falls_back_without_streaming",
+        "test_provider_client_timeout_error_is_a_timeout",
+        "test_anthropic_refusal_after_partial_text_resets_and_falls_back",
+        "test_anthropic_refusal_without_streaming_falls_back",
+        "test_openai_structured_refusal_falls_back",
+        "test_gemini_safety_block_falls_back",
+        "test_invalid_structured_output_falls_back_and_uses_json_schema",
+        "test_empty_response_falls_back",
+        "test_mid_stream_error_resets_partial_text",
+        "test_circuit_opens_after_three_failures_and_the_router_skips_the_provider",
+        "test_half_open_trial_success_closes_the_circuit",
+        "test_half_open_trial_failure_reopens_at_once",
+        "test_request_specific_failures_do_not_open_the_circuit",
+        "test_missing_credential_is_skipped_and_reported",
+        "test_every_provider_failing_raises_with_all_attempts",
+        "test_no_configured_provider_fails_cleanly",
+        "test_turn_deadline_stops_new_attempts",
+        "test_provider_error_text_never_reaches_records",
+        "test_turn_deadline_shortens_the_attempt_and_blocks_further_fallback",
+        "test_stalled_non_streaming_attempt_falls_back_within_its_bound",
+        "test_attempt_bounds_must_fit_the_turn"
+      ]
+    },
+    "test_sec_redaction.py": {
+      "checks": [
+        "T-SEC-03"
+      ],
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_sentinel_key_never_leaks[ok]",
+        "test_sentinel_key_never_leaks[auth]",
+        "test_sentinel_key_never_leaks[server_error]",
+        "test_sentinel_key_never_leaks[tool_error]",
+        "test_sentinel_key_never_leaks[unreachable]",
+        "test_http_client_logging_would_leak_without_quieting",
+        "test_tracer_redacts_payloads_and_stream_items",
+        "test_tracer_rejects_payload_keys_that_would_hide_the_envelope",
+        "test_sentinel_never_leaks_on_call_time_failures[payload_401]",
+        "test_sentinel_never_leaks_on_call_time_failures[server_error]",
+        "test_sentinel_never_leaks_on_call_time_failures[rate_limit]",
+        "test_sentinel_never_leaks_on_call_time_failures[hang]",
+        "test_redactor_keeps_ordinary_query_parameters",
+        "test_redactor_removes_secrets_and_credential_queries",
+        "test_tavily_url_without_a_known_secret_is_still_stripped",
+        "test_log_redaction_filter_scrubs_records"
+      ]
+    },
+    "test_shared_collection.py": {
+      "checks": [
+        "T-ORCH-05 (cold-start Chroma race, review R1)"
+      ],
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_concurrent_reads_in_a_fresh_process",
+        "test_one_collection_object_per_index_directory",
+        "test_a_failed_open_is_retried_and_reported"
+      ]
+    },
+    "test_tavily_rate_limit.py": {
+      "checks": [
+        "T-MCP-04 (M4 part: bounded HTTP 429 retry, ADR 0030)",
+        "T-SEC-03 (retry path)"
+      ],
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_an_http_429_then_success_is_retried_once[1-1.0]",
+        "test_an_http_429_then_success_is_retried_once[None-1.5]",
+        "test_a_429_inside_a_successful_result_is_retried",
+        "test_two_429s_are_one_failure_toward_the_breaker",
+        "test_no_wait_past_the_tool_call_deadline",
+        "test_a_retry_after_that_does_not_fit_is_not_waited[4-settings0]",
+        "test_a_retry_after_that_does_not_fit_is_not_waited[12-settings1]",
+        "test_a_retry_after_that_does_not_fit_is_not_waited[Tue, 27 Oct 2026 07:52:08 GMT-settings2]",
+        "test_no_other_status_is_retried[script0]",
+        "test_no_other_status_is_retried[script1]",
+        "test_no_other_status_is_retried[script2]",
+        "test_no_other_status_is_retried[script3]",
+        "test_retries_can_be_turned_off",
+        "test_an_open_breaker_reports_no_attempt",
+        "test_retry_after_values",
+        "test_settings_bound_the_retry",
+        "test_a_graph_turn_retries_a_429_and_never_shows_the_key"
+      ]
+    },
+    "test_tavily_side_requests.py": {
+      "checks": [
+        "T-MCP-04 (M4 part: side requests never change a failure; POST-only 429 recovery, ADR 0032)"
+      ],
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "test_a_hang_stays_a_timeout[405]",
+        "test_a_hang_stays_a_timeout[429]",
+        "test_a_dropped_connection_stays_a_connection_failure_and_clears_the_tools",
+        "test_a_discovery_timeout_stays_a_timeout",
+        "test_a_429_on_the_get_stream_never_causes_a_retry[ok-ok-None]",
+        "test_a_429_on_the_get_stream_never_causes_a_retry[tool_error-error-tool_error]",
+        "test_a_429_on_a_post_is_still_retried_on_a_stateful_server"
+      ]
+    }
+  },
+  "m4_test_files_source": "the m4-full-regression-v8 junit report, filtered to the files above",
+  "m4_totals": {
+    "passed": 283,
+    "failed": 0,
+    "skipped": 0
+  },
+  "full_pytest_totals": {
+    "passed": 597,
+    "failed": 0,
+    "skipped": 0
+  },
+  "other_checks": {
+    "foundation unittest (python3 -m unittest discover -s tests)": "OK, 40 tests",
+    "ruff check": "All checks passed",
+    "ruff format --check": "249 files already formatted",
+    "mypy (strict)": "no issues in 63 source files",
+    "src.rag.verify_index": "passed (15 of 15 integrity checks)",
+    "scripts/dependency_audit.py": "passed: 184 packages, 6 reviewed unreachable advisories, 0 unreviewed, 0 fixable, 0 reachable, 0 stale",
+    "scripts/compatibility.py --offline": "passed: 10 of 10 probes",
+    "gitleaks 8.30.1 on the commits after ebb1b5c (assignment2 config) and on the working tree": "no leaks",
+    "workflow.py check before the f12c108 commit": "passed"
+  },
+  "exit_check_status": {
+    "T-ORCH-01": "pass (offline)",
+    "T-ORCH-02": "pass (offline)",
+    "T-ORCH-03": "pass (offline)",
+    "T-ORCH-04": "offline part pass; live route differences are part of T-ORCH-07; T-LIVE-04 is M8",
+    "T-ORCH-05": "pass (offline), including worker setup, result assembly, node_end emit, and finalize failures; repeated in the M6 fault matrix",
+    "T-ORCH-06": "pass (offline)",
+    "T-ORCH-07": "live; the full run at ed6bc15 passed, and ADR 0032 requires one more full run on the final head, which follows this report",
+    "T-MCP-01": "pass (offline)",
+    "T-MCP-02": "pass (offline, labeled in-process MCP server over Streamable HTTP); also observed live at ed6bc15",
+    "T-MCP-03": "offline part pass; live part passed at ed6bc15 and reruns in the ADR 0032 full run",
+    "T-MCP-04": "M4 part (graph turn and dependency status) pass offline: bad key, unreachable host, 5xx, 429, hang, isError, 401 inside a result, transport drop with rediscovery, the bounded 429 retry (ADR 0030), a 429 whose status the MCP client lost (ADR 0031), side requests that never change a failure (ADR 0032), and full graph turns under a persistent 429 and a transport drop; app start and /health are M5; a live mid-request failure and an unreachable-host graph turn are M6",
+    "T-SEC-03": "pass for logs, trace events, state, health, and stream items (offline), including the 429 retry path; the SSE clause is M5 (ADR 0025)",
+    "T-RAG-08": "pass (offline), including ADR 0029 D1 and D2, ADR 0031 B1 and L1 to L3, and ADR 0032 (dangling open tails, ASCII-only markers, open tail before group removal, repair streaming, linear hold)",
+    "T-SEC-04": "pass (offline, through the Data Agent's bound run_sql)",
+    "T-DOC-02": "pass (offline)"
+  }
+}

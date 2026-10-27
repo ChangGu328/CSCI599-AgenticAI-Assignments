@@ -1,0 +1,70 @@
+{
+  "captured_at_utc": "2026-10-27T01:17:49.909067+00:00",
+  "purpose": "Link the PR #26 (M3) and PR #27 (M2) merge outcomes, as ADR 0005 requires of the next work unit.",
+  "pr_26": {
+    "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/26",
+    "title": "A2 M3: multi-provider LLM layer and inspectable router",
+    "milestone": "M3",
+    "head_branch": "a2/m3-llm-router",
+    "verified_head": "3b83b6376deeb3d543c23d6dd492fc208efa86b8",
+    "ci": "None by owner decision (ADR 0005).",
+    "exact_head_checks_comment": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/26#issuecomment-6403871092",
+    "exact_head_checks_comment_created_at_utc": "2026-10-25T21:55:49Z",
+    "exact_head_checks_summary": [
+      "Run on a git archive export of assignment2 at the head, in an empty directory with no .git and no .env",
+      "Foundation unittest: OK, 1 skipped by design (semester ignore-policy mirror absent)",
+      "uv sync --locked --dev: ok",
+      "pytest: 211 passed, 1 skipped, 207 subtests passed",
+      "ruff check and ruff format --check: clean, 88 files; mypy strict: no issues in 21 source files",
+      "workflow.py check: passed; dependency_audit.py: passed; compatibility.py --offline: 10/10",
+      "Gitleaks 8.30.1 on staged content, assignment2 history, full history, and the exported tree: no leaks",
+      "Not rerun: Firestore emulator verification (src/state unchanged) and live provider runs (recorded earlier at ba9dbfa)"
+    ],
+    "merged_at_utc": "2026-10-25T21:55:57Z",
+    "merge_commit": "42fdf94fb6125a83672fda4dc0417ef748e50a08",
+    "merge_commit_parents": [
+      "9902b09564f0fcd71e2edbd1ce76d5ab8d0c5d67",
+      "3b83b6376deeb3d543c23d6dd492fc208efa86b8"
+    ],
+    "post_merge_check": "git rev-parse shows the assignment2 tree at 42fdf94 equals the tree at the verified head 3b83b63 (7787aec69259bb170a078f44282e1f11666db819)."
+  },
+  "pr_27": {
+    "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/27",
+    "title": "Assignment 2 M2: RAG pipeline with chunk-level citations (hybrid retrieval)",
+    "milestone": "M2",
+    "head_branch": "a2/m2-rag-pipeline",
+    "verified_head": "a38ce65dba5a93e618f6daa308f88fb5c5b4cbc9",
+    "ci": "None by owner decision (ADR 0005).",
+    "exact_head_checks_comment": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/27#issuecomment-6407045439",
+    "exact_head_checks_comment_created_at_utc": "2026-10-26T02:43:04Z",
+    "exact_head_checks_summary": [
+      "Run on a git archive export of assignment2 at the head, in an empty directory with no .git, no .env, and no generated index",
+      "uv sync --locked --dev: ok",
+      "Foundation unittest: OK, 40 tests, 1 skipped by design (semester ignore-policy mirror absent)",
+      "pytest: 334 passed, 1 skipped, 207 subtests passed",
+      "ruff check and ruff format --check: clean, 141 files; mypy strict: no issues in 40 source files",
+      "workflow.py check: passed; dependency_audit.py: passed; compatibility.py --offline: 10/10",
+      "verify_firestore_saver.py on the local emulator: conformance base 58/58 and a cross-process conversation",
+      "src.rag.verify_index on the exported code against the built index: passed, 16,591 chunks",
+      "Gitleaks 8.30.1 on staged content, assignment2 history, full history of 155 commits, and the exported tree: no leaks",
+      "All 270 changed paths under assignment2/"
+    ],
+    "correction_comment": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/27#issuecomment-6407049443",
+    "correction_comment_created_at_utc": "2026-10-26T02:43:27Z",
+    "correction_summary": "The first comment said the code was unchanged since the acceptance commit 55d9336 except for the ADR 0016 opt-out. The branch had also merged origin/main (M3, PR #26). src/rag and src/data are byte-identical to 55d9336; T-RAG-02 and the full test suite passed again after the merge.",
+    "merged_at_utc": "2026-10-26T02:43:36Z",
+    "merge_commit": "9836f7c79cb28546fd3ce9184b29cfa31582e947",
+    "merge_commit_parents": [
+      "42fdf94fb6125a83672fda4dc0417ef748e50a08",
+      "a38ce65dba5a93e618f6daa308f88fb5c5b4cbc9"
+    ],
+    "post_merge_check": "git rev-parse shows the assignment2 tree at 9836f7c equals the tree at the verified head a38ce65 (4c8ee4c2a17d20227400d9f0a1ea15616f9d90a4)."
+  },
+  "sources_checked": "gh pr view 26 and gh pr view 27 (state, mergedAt, mergeCommit, headRefOid, comments) and git rev-parse on the fetched commits, read on 2026-10-27 UTC.",
+  "next_work_unit": {
+    "milestone": "M4",
+    "branch": "a2/m4-supervisor-agents",
+    "created_from": "origin/main at 9836f7c79cb28546fd3ce9184b29cfa31582e947, no upstream",
+    "generated_data": "chroma_index/ and data/generated/ copied (not linked) from the main checkout; per-file SHA-256 identical to the source; verify_index passed (m4-start-verify-index-20261027.json)."
+  }
+}

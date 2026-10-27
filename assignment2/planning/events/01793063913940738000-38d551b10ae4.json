@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-start-verify-index-20261027.json",
+      "sha256": "c288f32d71a5bf70c7c229f70ae79f6505622f0bd60ed8dbb58febbfca0cf875"
+    }
+  ],
+  "git_commit": "9836f7c79cb28546fd3ce9184b29cfa31582e947",
+  "id": "01793063913940738000-38d551b10ae4",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 start: copied the generated index and metadata DB into the worktree (per-file SHA-256 identical) and ran src.rag.verify_index offline: passed, 16,591 chunks, digests and FTS5 index consistent.",
+  "timestamp_utc": "2026-10-27T01:18:33.940754+00:00"
+}

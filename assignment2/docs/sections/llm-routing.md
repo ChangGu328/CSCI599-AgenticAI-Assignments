@@ -178,6 +178,7 @@ ADR 0021 records these values and the alternatives considered; ADR 0022 removed
 | `refusal` | Anthropic `stop_reason: refusal`, an OpenAI refusal, a Gemini safety block | yes | no |
 | `invalid_output` | Structured output missing or not matching the schema | yes | no |
 | `empty_response` | No text and no tool calls | yes | no |
+| `deadline` | The turn deadline cut the attempt short (ADR 0025) | no time left, so no | no |
 
 - **Refusals.** Anthropic returns a refusal as a successful response with
   `stop_reason: "refusal"`. The executor treats it as a failed attempt and falls
@@ -191,12 +192,17 @@ ADR 0021 records these values and the alternatives considered; ADR 0022 removed
   refuse the call. State is per process.
 - **Missing credentials.** A provider without an API key is skipped with the note
   "not configured", and its tier falls back. Startup never depends on a provider.
-- **Timeouts.** Each attempt has a first-output limit of 60 seconds
+- **Timeouts.** A streamed attempt has a first-output limit of 60 seconds
   (`LLM_FIRST_OUTPUT_TIMEOUT_SECONDS`) and an overall limit of 180 seconds
   (`LLM_CALL_TIMEOUT_SECONDS`). Any streamed content counts as output, including
-  thinking blocks and tool-call chunks. A caller may pass the turn deadline;
-  each attempt then gets at most the remaining time, and no new attempt starts
-  after the deadline. These limits bound waiting; they never cap output.
+  thinking blocks and tool-call chunks. A non-streaming attempt (structured
+  routing, an agent round) has no separate first-output signal, so it is bounded
+  as a whole by `LLM_ATTEMPT_TIMEOUT_SECONDS` (45 seconds); a stalled provider
+  then falls back while the turn still has time (ADR 0025). Settings validation
+  requires three such attempts to fit into `TURN_DEADLINE_SECONDS` minus
+  `FINALIZE_RESERVE_SECONDS`. A caller may pass the turn deadline; each attempt
+  then gets at most the remaining time, and no new attempt starts after the
+  deadline. These limits bound waiting; they never cap output.
 - **Streaming fallback.** If a streamed attempt fails after it has emitted text
   (for example a refusal that arrives at the end), the stream yields a
   `ResetEvent`, and the caller must discard that partial text before the

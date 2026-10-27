@@ -1,0 +1,89 @@
+{
+  "captured_at_utc": "2026-10-27T06:58:09.405140+00:00",
+  "milestone": "M4",
+  "record": "Addendum to the superseding completion record (ADR 0031)",
+  "amends": {
+    "path": "planning/evidence/m4-completion-v2-20261027.json",
+    "sha256": "9d37abfe465578efba0ad9099295d426d2e4998248deefc5a455f4102693fa4b",
+    "note": "The amended record stays unchanged; this addendum corrects and extends it."
+  },
+  "branch": "a2/m4-supervisor-agents",
+  "pr": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/29 (open at 35ad7fa; not merged)",
+  "decision": "ADR 0031 (owner decision 'Fix, offline checks only'; planning/prompts/2026-10-27T063920Z-m4-redos-fix-offline-only.md)",
+  "key_commits": {
+    "decision_adr_0031": "1f37d6f",
+    "fixes_adr_0031": "26544aa",
+    "adr_back_references_and_readme": "3039cc9",
+    "offline_checks_v7": "329e2c8"
+  },
+  "fixes": {
+    "B1": "The marker-group pattern in src/agents/sources.py backtracked exponentially on an unclosed or broken group of bare numbers (reachable from the finalize stream, check_markers, and history_text). A group item can no longer start with whitespace, spaced groups start only where a run of spaces or tabs starts, and tokens never start at whitespace. tests/app/test_marker_patterns.py compares the old and new patterns on 30,000 bounded generated inputs (identical spans and tokens) and bounds the time of 40- to 2,000-item adversarial inputs on all three paths in a child process with a hard timeout; on the old code that test hits its 60-second timeout.",
+    "L1": "A group left open at the end is a marker only if it follows the group grammar without its closing bracket; other text is kept.",
+    "L2": "The stream filter holds trailing whitespace and drops it at the end, so the streamed text equals the stored answer.",
+    "L3": "Group prefixes are held however much whitespace they contain.",
+    "M1": "Tool calls with arguments that are not valid JSON are not-run calls with an agent error and a Notes line, and their round counts as a tool round. A message whose only calls are malformed is still treated by the M3 executor as an empty response and falls back to the next provider (unchanged).",
+    "tavily": "An httpx response hook records each response's status and Retry-After value (nothing else) during an attempt or discovery, so a 429 that the MCP client loses (on notifications/initialized it surfaces only as ClosedResourceError) is detected and retried; a waiting retry is not sent once Tavily is unavailable and counts no second failure; huge or non-finite values and unreadable results never raise out of call(); the wait is capped at run time (call timeout minus 2 s) and the ADR 0030 settings validator is removed.",
+    "worker_guard": "A worker builds its state update before node_end; a failure while assembling it reports once and keeps the errors the agent already recorded.",
+    "tests": "29 new tests: tests/app/test_marker_patterns.py (14) and tests/app/test_m4_delta_fixes.py (15). The new marker-pattern behaviour tests and the time bound fail on the 35ad7fa code."
+  },
+  "corrections": {
+    "a": "m4-completion-v2-20261027.json says the fc91ec9 run was 'cited only through the combined verdict'. That is wrong: the first completion record (m4-completion-20261027.json) also cited m4-live-20261027T031628Z.json directly as evidence.live_full_run and in its T-MCP-03 and T-MCP-04 entries.",
+    "b": "T-ORCH-01's evidence in m4-completion-v2-20261027.json names m4-offline-checks-v5-20261027.json; the current offline evidence for that record was m4-offline-checks-v6-20261027.json. It is now m4-offline-checks-v7-20261027.json.",
+    "c": "m4-offline-checks-v6-20261027.json says its per-file results come from 'the m4-full-regression-v5 junit report'. They come from the m4-full-regression-v6 recorder run at d7d812e; the generator copied the v5 text unchanged. The v7 report derives that field from its own label.",
+    "d": "SEC-03 is listed among M4's requirements without its scope. M4's part is that a tool call to a tool the agent does not have is rejected (not run, with an agent error and a Notes line; tests/app/test_agents_distinct.py, test_m4_audit_fixes.py). T-SEC-05, untrusted content that tries to change instructions or tool access, is an M6 check.",
+    "e": "The m6_inputs of m4-completion-v2-20261027.json list the Research Agent's tool-round limit in 2 of 7 knowledge turns at ed6bc15 (multi-agent, license-excluded). The degraded-web turn also reached AGENT_MAX_TOOL_ROUNDS, so it is 3 of the 8 graph turns that ran an agent.",
+    "f": "ADR 0029 decision 3 lost one sentence after its first snapshot (adr-0029-snapshot-20261027.md): 'The fallback answer keeps the invalid markers found in the agents' results.' It was removed before the fixes commit 048f99d because it was inaccurate: the fallback answer is built from the agents' already checked answers, which hold no invalid markers, so there is nothing to keep. The change event of 048f99d links the later snapshot (adr-0029-after-fixes-snapshot-20261027.md), but its summary did not mention the removal.",
+    "g": "The T-MCP-04 M4-part claim covers the tested failure kinds only: bad key, unreachable host, server error, 429, hang, isError, a 401 inside a successful result, a transport drop after discovery with rediscovery, the bounded 429 retry, and, added in ADR 0031, a 429 whose status the MCP client loses and full graph turns under a persistent 429 and under a transport drop after discovery. A genuine live mid-request failure and an unreachable-host graph turn with a dependency_status reading remain M6; app start and /health remain M5.",
+    "h": {
+      "statement": "The live evidence at ed6bc15 (m4-live-20261027T054021Z.json) stays valid for M4 after ADR 0031. The owner decided not to rerun live.",
+      "report": {
+        "path": "planning/evidence/m4-live-20261027T054021Z.json",
+        "sha256": "974034bb39d682c56619b64a3f2bba9db7e1200f135e971ffc6b2d873eafd099"
+      },
+      "observed_in_that_report": {
+        "graph_turns": 9,
+        "largest_marker_group_in_any_final_answer": "1 marker, 0 bare numbers (every group was a single [S#] or [W#])",
+        "unclosed_marker_groups_in_final_answers": 0,
+        "final_answers_ending_in_an_open_group": 0,
+        "groups_with_48_or_more_whitespace_characters": 0,
+        "invalid_or_discarded_markers_at_any_stage": 0,
+        "not_run_tool_calls": 0,
+        "query_turn_tavily_calls_not_ok": 0,
+        "tavily_failures": "only the deliberate invalid-key checks (401 inside a successful result) and the unreachable host; no 429 and no failure of kind unknown",
+        "history_path": "every turn ran in its own session, so history_text had no earlier message to process",
+        "longest_turn_seconds": 37.3
+      },
+      "why_the_outputs_are_unchanged": "B1: the new patterns match exactly what the old ones matched (tests/app/test_marker_patterns.py, 30,000 generated inputs) and differ only in time, and no input in that run had more than one marker per group. L1, L2, L3: no final answer had an open tail, an invalid marker at the end, or a wide group; L2 changes only whitespace that the stored answer never had. Tavily changes: no 429 occurred, and the hook only records statuses. Worker guard: no worker failed.",
+      "not_observable": "The report does not record invalid_tool_calls. On the old code, a malformed call that came with valid calls was skipped silently, so the report cannot show whether that happened; every agent still produced a checked answer and every pre-registered criterion passed. Agent-stage answers are not stored in the report, only their citation checks, which list no invalid markers."
+    }
+  },
+  "disclosures": [
+    "A workflow.py check during the ADR 0031 work failed (literal en and em dashes in tests/app/test_marker_patterns.py). Its uncommitted report and event were deleted by mistake; note event 01793084010377440000-7d177651cfc6 records it, and the characters are now escape sequences."
+  ],
+  "evidence": {
+    "offline_final": {
+      "path": "planning/evidence/m4-offline-checks-v7-20261027.json",
+      "sha256": "a4d9c3e780777f2d81ad97ae9e0480c66a7c41c40d0a23ffb5c4e8952cfb2f48",
+      "recorder_runs_at": "3039cc9",
+      "code_commit": "26544aa",
+      "recorder_runs_git_dirty": false
+    },
+    "live_final": {
+      "path": "planning/evidence/m4-live-20261027T054021Z.json",
+      "sha256": "974034bb39d682c56619b64a3f2bba9db7e1200f135e971ffc6b2d873eafd099",
+      "commit": "ed6bc15",
+      "passed": true
+    }
+  },
+  "m6_inputs": [
+    "src/rag/citations.py (M2) has the same marker-pattern shape as B1 (its item allows leading whitespace after a separator ending in whitespace). It is unchanged in M4; check and fix it under T-REL-03 and T-SEC-05.",
+    "Persistent Tavily 429s and transport drops in the fault matrix, beyond the offline graph tests added in M4; Tavily returned 429s during a normal-volume live run (4035e3f).",
+    "The live report tool does not copy the mcp_tool_call attempts and waited_seconds fields or invalid tool calls.",
+    "The Research Agent reached AGENT_MAX_TOOL_ROUNDS in 3 of 8 graph turns with an agent at ed6bc15."
+  ],
+  "not_done": [
+    "The AGENTS.md loop-guard sentence (ADR 0025) still awaits the owner's direct confirmation; it carries to M5 otherwise.",
+    "The push that updates PR #29 awaits the owner's approval in this session.",
+    "The M5 work unit records the owner's PR approvals, the PR comment links, and the merge outcome first (ADR 0005)."
+  ]
+}

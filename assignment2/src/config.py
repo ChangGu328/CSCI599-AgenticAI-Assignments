@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlencode, urlsplit, urlunsplit
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ASSIGNMENT_ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +28,7 @@ DEFAULT_OPENAI_EMBEDDING_MODEL = "text-embedding-3-small"
 DEFAULT_TAVILY_MCP_URL = "https://mcp.tavily.com/mcp/"
 
 Provider = Literal["openai", "anthropic", "google"]
+PROVIDER_COUNT = 3
 
 
 class Settings(BaseSettings):
@@ -55,6 +56,17 @@ class Settings(BaseSettings):
     llm_call_timeout_seconds: float = Field(default=180.0, gt=0)
     llm_circuit_failure_threshold: int = Field(default=3, ge=1)
     llm_circuit_cooldown_seconds: float = Field(default=30.0, gt=0)
+    # Bound on one non-streaming attempt (structured routing, agent rounds), so a
+    # stalled provider falls back in time (ADR 0025).
+    llm_attempt_timeout_seconds: float = Field(default=45.0, gt=0)
+
+    # Orchestration bounds (docs/sections/orchestration.md, ADR 0023). They end
+    # loops and bound waiting; none of them caps an answer's length.
+    graph_hop_limit: int = Field(default=6, ge=1)
+    turn_deadline_seconds: float = Field(default=240.0, gt=0)
+    finalize_reserve_seconds: float = Field(default=60.0, gt=0)
+    agent_max_tool_rounds: int = Field(default=3, ge=1)
+    agent_max_tool_calls_per_round: int = Field(default=4, ge=1)
 
     # Embeddings and the vector store.
     openai_embedding_model: str = DEFAULT_OPENAI_EMBEDDING_MODEL
@@ -63,6 +75,13 @@ class Settings(BaseSettings):
     # Real-time knowledge through Tavily Remote MCP (Streamable HTTP).
     tavily_api_key: SecretStr | None = None
     tavily_mcp_url: str = DEFAULT_TAVILY_MCP_URL
+    tavily_discovery_timeout_seconds: float = Field(default=15.0, gt=0)
+    tavily_call_timeout_seconds: float = Field(default=30.0, gt=0)
+    tavily_retry_after_seconds: float = Field(default=60.0, gt=0)
+    # One bounded retry for HTTP 429 inside the call time limit (ADR 0030). The wait is
+    # capped at run time so the retry fits in the call timeout (ADR 0031).
+    tavily_rate_limit_retries: int = Field(default=1, ge=0, le=1)
+    tavily_rate_limit_max_wait_seconds: float = Field(default=10.0, ge=0)
 
     # Durable conversation state.
     state_backend: Literal["memory", "firestore"] = "memory"
@@ -73,6 +92,19 @@ class Settings(BaseSettings):
     gcp_project_id: str | None = None
     gcp_region: str = "us-west2"
     cloud_run_service: str = Field(default="csci599-a2")
+
+    @model_validator(mode="after")
+    def _bounds_fit_the_turn(self) -> Settings:
+        """Every provider of a tier must fit into the agents' share of the turn."""
+        window = self.turn_deadline_seconds - self.finalize_reserve_seconds
+        if window <= 0:
+            raise ValueError("FINALIZE_RESERVE_SECONDS must be below TURN_DEADLINE_SECONDS.")
+        if PROVIDER_COUNT * self.llm_attempt_timeout_seconds > window:
+            raise ValueError(
+                "LLM_ATTEMPT_TIMEOUT_SECONDS times the three providers must fit into "
+                "TURN_DEADLINE_SECONDS minus FINALIZE_RESERVE_SECONDS."
+            )
+        return self
 
     def resolved_firestore_project(self) -> str | None:
         """Use FIRESTORE_PROJECT_ID when set, otherwise the deployment project."""

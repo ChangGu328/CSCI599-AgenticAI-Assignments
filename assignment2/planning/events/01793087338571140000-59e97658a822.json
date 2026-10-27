@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "95ddd719c140122167e874959da02c5f4e004940",
+  "id": "01793087338571140000-59e97658a822",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Correction to verification event 8c10bfc12ebe (offline checks v8): its summary says 287 M4 exit-check tests; the linked report m4-offline-checks-v8-20261027.json records 283 (and 597 full pytest tests, which is correct). The report is authoritative; the event stays unchanged.",
+  "timestamp_utc": "2026-10-27T07:48:58.571157+00:00"
+}

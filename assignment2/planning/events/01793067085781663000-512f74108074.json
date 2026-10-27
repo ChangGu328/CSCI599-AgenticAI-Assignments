@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T021053Z-m4-live-run-and-citation-requirement.md",
+      "sha256": "3cecc24b787420ede90e46968fc38a31ea880c6b9fcf32f866d74685c15ce546"
+    }
+  ],
+  "git_commit": "74307a0974decbe3b5dcab319d172b79ba6324c5",
+  "id": "01793067085781663000-512f74108074",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions relayed by the coordinator: run the paid M4 live check now with --max-usd 0.85 and a fresh report path (estimate about USD 0.53, worst case about USD 1.00, 6 to 10 Tavily credits); approve adding the final-answer citation requirement under M4.",
+  "timestamp_utc": "2026-10-27T02:11:25.781684+00:00"
+}

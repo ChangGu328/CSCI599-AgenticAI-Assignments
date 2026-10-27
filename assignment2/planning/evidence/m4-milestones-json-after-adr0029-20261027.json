@@ -1,0 +1,121 @@
+[
+  {
+    "id": "M0",
+    "title": "Foundation, rubric-mapped plan, and traceability",
+    "depends_on": [],
+    "acceptance": [
+      "Self-contained assignment2 scaffold with AGENTS.md, planning records, and the workflow utility",
+      "Every rubric clause and handout must-have maps to a requirement ID, at least one check ID, and a milestone",
+      "Owner confirms or amends the open architecture decisions in ADR 0002",
+      "Foundation check and ported foundation tests pass from assignment2 alone"
+    ]
+  },
+  {
+    "id": "M1",
+    "title": "Compatibility baseline and locked dependencies",
+    "depends_on": ["M0"],
+    "acceptance": [
+      "Exact deployable model IDs verified with one bounded live call per chosen provider",
+      "LangGraph, LangChain, the vector store, RAGAS, the MCP adapter, and FastAPI pinned and compatible on Python 3.13",
+      "Tavily Remote MCP discovery and one tool call over Streamable HTTP with the key in the query parameter",
+      "Durable-state option and SSE streaming verified in bounded probes; requirements.txt has exact pins"
+    ]
+  },
+  {
+    "id": "M2",
+    "title": "RAG pipeline with chunk-level citations",
+    "depends_on": ["M1"],
+    "acceptance": [
+      "Licensed corpus with genuine retrieval structure and a reproducible manifest",
+      "Ingestion, chunking, embedding, and vector-store storage with a documented chunking strategy",
+      "Top-k vector retrieval, LCEL augmentation, and generation whose citations map to retrieved chunk IDs",
+      "Structured metadata store for the Data Agent built from the same corpus"
+    ]
+  },
+  {
+    "id": "M3",
+    "title": "Multi-provider LLM layer and inspectable router",
+    "depends_on": ["M1"],
+    "acceptance": [
+      "At least two different providers wired with streaming and token-usage capture",
+      "Rule-based hybrid router emits a route decision with provider, model, dimension, signals, and reason for every LLM call",
+      "Different providers are selected under normal conditions, and provider failure falls back with a recorded reason"
+    ]
+  },
+  {
+    "id": "M4",
+    "title": "Supervisor graph, specialized agents, and shared MCP tools",
+    "depends_on": ["M2", "M3"],
+    "acceptance": [
+      "LangGraph supervisor graph compiles and runs end to end with routing driven by inspectable state fields",
+      "Three specialized workers with distinct tool sets and distinct system prompts",
+      "The same Tavily MCP tool is invoked by at least two agents in different contexts",
+      "Worker, provider, MCP, retrieval, and loop failures are captured in state without crashing the graph"
+    ]
+  },
+  {
+    "id": "M5",
+    "title": "FastAPI SSE API and vanilla frontend",
+    "depends_on": ["M4"],
+    "acceptance": [
+      "POST /api/chat streams token, trace, citation, error, and done SSE frames incrementally",
+      "Single vanilla HTML/CSS/JS page served by FastAPI with no framework, build step, or node_modules",
+      "Per-turn routing summary, inspectable trace timeline, and citations linked to source identifiers are visible in a browser",
+      "A sentinel Tavily key never appears in SSE frames, and the Tavily URL is shown without its query string (T-SEC-03, ADR 0025)",
+      "With Tavily unavailable, the app starts and GET /health reports degraded with HTTP 200 (T-MCP-04, ADR 0029)"
+    ]
+  },
+  {
+    "id": "M6",
+    "title": "Durable state, resilience, and behavior acceptance",
+    "depends_on": ["M5"],
+    "acceptance": [
+      "Claimed multi-turn state persists in the chosen external store and degrades safely when the store fails",
+      "Fault matrix passes for every dependency in startup, request, and shutdown phases",
+      "Frozen build passes an independently authored held-out suite of arbitrary reasonable queries and the obvious grader tasks",
+      "The fault matrix includes a live Tavily failure during tools/call after a successful discovery, and an unreachable Tavily host in a full graph turn with a dependency-status reading (T-MCP-04, ADR 0029)"
+    ]
+  },
+  {
+    "id": "M7",
+    "title": "Containerization and local image verification",
+    "depends_on": ["M6"],
+    "acceptance": [
+      "Multi-stage python:3.13-slim image with a non-root user that binds the injected PORT",
+      "Generated index and metadata are present in the image while secrets and .env are absent",
+      "Native acceptance checks repeated against the local container"
+    ]
+  },
+  {
+    "id": "M8",
+    "title": "Cloud Run deployment and live verification",
+    "depends_on": ["M7"],
+    "acceptance": [
+      "Public Cloud Run URL deployed only through deploy.sh with credentials outside source control",
+      "Cold start and warm requests succeed without request failure",
+      "Live held-out and grader-task suites pass, including shared MCP use, both providers, and state surviving instance replacement",
+      "README deploy commands reviewed against a fresh-project checklist"
+    ]
+  },
+  {
+    "id": "M9",
+    "title": "Evaluation report",
+    "depends_on": ["M8"],
+    "acceptance": [
+      "RAGAS faithfulness, answer relevance, context precision, and context recall over a fixed test set with concrete numbers",
+      "Live latency breakdown by retrieval, LLM, and total, with TTFT and cold versus warm figures",
+      "Cost per query from token counts and dated prices, and a comparison across the routed providers"
+    ]
+  },
+  {
+    "id": "M10",
+    "title": "Documentation, rubric audit, and final submission",
+    "depends_on": ["M9"],
+    "acceptance": [
+      "docs/architecture.md and README.md cover every required item and match the tested implementation",
+      "Owner-written PROCESS_LOG.md with four sections in 200-300 words",
+      "Every rubric check passes with linked evidence in a final rubric audit",
+      "Secret-free source ZIP verified by clean-directory reproduction and recorded in a release manifest"
+    ]
+  }
+]

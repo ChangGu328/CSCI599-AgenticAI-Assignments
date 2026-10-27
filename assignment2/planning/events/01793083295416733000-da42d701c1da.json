@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T063920Z-m4-redos-fix-offline-only.md",
+      "sha256": "fd75b9478200e829946d5759e9e3b8e7d483eeeaa72ec5be932ab6d6e6e82fbb"
+    }
+  ],
+  "git_commit": "35ad7fafd91c11d8f65fab3e878d1ee415d24028",
+  "id": "01793083295416733000-da42d701c1da",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decision relayed by the coordinator after the PR #29 delta audit: PR #29 is not merged; fix the catastrophic-backtracking marker regex (B1) and the related defects (L1 to L3, M1, Tavily items, worker guard) on a2/m4-supervisor-agents with offline checks only (no live run, no spend), add time-bound regression and old-versus-new equivalence tests, record why the live evidence stays valid, then exact-head checks on the new head.",
+  "timestamp_utc": "2026-10-27T06:41:35.416752+00:00"
+}

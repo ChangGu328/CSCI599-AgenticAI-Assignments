@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-live-20261027T031628Z.json",
+      "sha256": "60f346b294e46962dc533f764ee17461434000ffa1db87cc0b847042eec7993a"
+    }
+  ],
+  "git_commit": "fc91ec935a3f776e9fe6aa3edce5b1e375b01033",
+  "id": "01793071223826459000-e52c1ddf1416",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 full live rerun at fc91ec9 (pre-approved cap USD 0.50, query set v3): FAILED overall because the greeting query was not run; estimated spend USD 0.4052, 20 Tavily calls. Every check that ran passed: T-MCP-03 live, T-MCP-04 live (invalid key mid-request, unreachable host, degraded turn), all 7 development queries that ran including multi-agent and license-excluded, and the suite checks for two companies per knowledge turn, three companies, shared tavily_search, and different routes per class. The spend pre-check used the costliest turn so far (USD 0.099) as the greeting's expected cost and skipped it (0.405 + 0.099 > 0.50); its own estimate is USD 0.005.",
+  "timestamp_utc": "2026-10-27T03:20:23.826475+00:00"
+}

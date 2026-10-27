@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "a98102a5b19f8112381ab54a4f9b9664adf5f6ad",
+  "id": "01793070067922862000-542b2eea246f",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Implemented ADR 0026: Tavily call-level failure model with error payload detection and breaker; shared lock-guarded Chroma collection; per-attempt bound and deadline classification in LLMExecutor; marker variants and final citation repair; history without markers or Notes; SQL and listing counts first; bounded tool calls kept in order; not_run trace events and forced-round notice; duplicate guard; safer web fields and redaction names; health states; live-check v2 scoring and hardened spend guard; new and updated offline tests (498 pass).",
+  "timestamp_utc": "2026-10-27T03:01:07.922871+00:00"
+}

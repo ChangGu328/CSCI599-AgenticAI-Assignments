@@ -1,0 +1,3581 @@
+{
+  "captured_at_utc": "2026-10-27T03:19:49.161160+00:00",
+  "check": "M4 live: T-ORCH-07, T-MCP-03 (live), T-MCP-04 (live)",
+  "degraded_turn": {
+    "agent_errors": [
+      {
+        "agent": "research",
+        "detail": "Tavily rejected the credential (HTTP 401).",
+        "error_kind": "mcp_error",
+        "hop": 1,
+        "retryable": true,
+        "tool": "tavily_search"
+      },
+      {
+        "agent": "research",
+        "detail": "Tavily rejected the credential (HTTP 401).",
+        "error_kind": "mcp_error",
+        "hop": 1,
+        "retryable": true,
+        "tool": "tavily_search"
+      }
+    ],
+    "agent_status": {
+      "research": "partial"
+    },
+    "agents": [
+      "research"
+    ],
+    "answer_chars": 402,
+    "answer_excerpt": "I can't verify the newest stable Python release **as of this week** because live web search failed. The latest release identified by the available PEP information is **Python 3.14.3**, released February 3, 2026; that does not establish whether a newer release is available now. [S2][S1]\n\nNotes:\n- Live web search (tavily_search) failed for the Research Agent: Tavily rejected the credential (HTTP 401).",
+    "answer_status": "partial",
+    "checks": {
+      "answer_present": true,
+      "health_degraded": true,
+      "notice_in_answer": true,
+      "turn_completed": true,
+      "web_call_failed": true
+    },
+    "citation_checks": [
+      {
+        "agent": "research",
+        "invalid_markers": [],
+        "markers": [
+          "S2",
+          "S1"
+        ],
+        "stage": "agent",
+        "status": "cited"
+      },
+      {
+        "agent": null,
+        "invalid_markers": [],
+        "markers": [
+          "S2",
+          "S1"
+        ],
+        "stage": "final",
+        "status": "cited"
+      }
+    ],
+    "citations": [
+      {
+        "chunk_id": "pep-0745#s05-c01",
+        "marker": "S2",
+        "source_kind": "chunk",
+        "title": "Python 3.14 Release Schedule",
+        "url": "https://peps.python.org/pep-0745/#bugfix-releases"
+      },
+      {
+        "chunk_id": "pep-0790#s04-c01",
+        "marker": "S1",
+        "source_kind": "chunk",
+        "title": "Python 3.15 Release Schedule",
+        "url": "https://peps.python.org/pep-0790/#3-15-0-schedule"
+      }
+    ],
+    "companies": [
+      "Google",
+      "OpenAI"
+    ],
+    "cost_usd": 0.024381,
+    "finished_tools": {
+      "research": [
+        "search_corpus"
+      ]
+    },
+    "first_token_seconds": 23.167,
+    "graph_error": false,
+    "health_tavily": {
+      "error_kind": "auth",
+      "state": "unavailable",
+      "status": "degraded"
+    },
+    "id": "degraded-web",
+    "llm_calls": [
+      {
+        "agent": "supervisor",
+        "attempts": [
+          {
+            "cost_usd": 0.0010065,
+            "failure_kind": null,
+            "first_text_seconds": null,
+            "outcome": "success",
+            "provider": "google",
+            "seconds": 3.13,
+            "usage": {
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0,
+              "input_tokens": 572,
+              "output_tokens": 154,
+              "reasoning_tokens": 90,
+              "reported": true
+            }
+          }
+        ],
+        "call_site": "supervisor",
+        "model": "gemini-3.8-flash",
+        "outcome": "success",
+        "provider": "google",
+        "total_cost_usd": 0.0010065
+      },
+      {
+        "agent": "research",
+        "attempts": [
+          {
+            "cost_usd": 0.002698,
+            "failure_kind": null,
+            "first_text_seconds": null,
+            "outcome": "success",
+            "provider": "openai",
+            "seconds": 3.032,
+            "usage": {
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0,
+              "input_tokens": 909,
+              "output_tokens": 88,
+              "reasoning_tokens": 0,
+              "reported": true
+            }
+          }
+        ],
+        "call_site": "research_synthesis",
+        "model": "gpt-6-sol",
+        "outcome": "success",
+        "provider": "openai",
+        "total_cost_usd": 0.002698
+      },
+      {
+        "agent": "research",
+        "attempts": [
+          {
+            "cost_usd": 0.004594,
+            "failure_kind": null,
+            "first_text_seconds": null,
+            "outcome": "success",
+            "provider": "openai",
+            "seconds": 3.452,
+            "usage": {
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0,
+              "input_tokens": 1017,
+              "output_tokens": 256,
+              "reasoning_tokens": 120,
+              "reported": true
+            }
+          }
+        ],
+        "call_site": "research_synthesis",
+        "model": "gpt-6-sol",
+        "outcome": "success",
+        "provider": "openai",
+        "total_cost_usd": 0.004594
+      },
+      {
+        "agent": "research",
+        "attempts": [
+          {
+            "cost_usd": 0.011936,
+            "failure_kind": null,
+            "first_text_seconds": null,
+            "outcome": "success",
+            "provider": "openai",
+            "seconds": 6.002,
+            "usage": {
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 2908,
+              "input_tokens": 2911,
+              "output_tokens": 466,
+              "reasoning_tokens": 389,
+              "reported": true
+            }
+          }
+        ],
+        "call_site": "research_synthesis",
+        "model": "gpt-6-sol",
+        "outcome": "success",
+        "provider": "openai",
+        "total_cost_usd": 0.011936
+      },
+      {
+        "agent": "supervisor",
+        "attempts": [
+          {
+            "cost_usd": 0.0007545,
+            "failure_kind": null,
+            "first_text_seconds": null,
+            "outcome": "success",
+            "provider": "google",
+            "seconds": 2.279,
+            "usage": {
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0,
+              "input_tokens": 691,
+              "output_tokens": 63,
+              "reasoning_tokens": 0,
+              "reported": true
+            }
+          }
+        ],
+        "call_site": "supervisor",
+        "model": "gemini-3.8-flash",
+        "outcome": "success",
+        "provider": "google",
+        "total_cost_usd": 0.0007545
+      },
+      {
+        "agent": "finalize",
+        "attempts": [
+          {
+            "cost_usd": 0.003392,
+            "failure_kind": null,
+            "first_text_seconds": 2.249,
+            "outcome": "success",
+            "provider": "openai",
+            "seconds": 2.909,
+            "usage": {
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0,
+              "input_tokens": 621,
+              "output_tokens": 215,
+              "reasoning_tokens": 137,
+              "reported": true
+            }
+          }
+        ],
+        "call_site": "finalize",
+        "model": "gpt-6-sol",
+        "outcome": "success",
+        "provider": "openai",
+        "total_cost_usd": 0.003392
+      }
+    ],
+    "llm_route_rules": [
+      {
+        "agent": "supervisor",
+        "call_site": "supervisor",
+        "dimension": "cost",
+        "provider": "google",
+        "rule_id": "supervisor.fast"
+      },
+      {
+        "agent": "research",
+        "call_site": "research_synthesis",
+        "dimension": "capability",
+        "provider": "openai",
+        "rule_id": "research.grounded"
+      },
+      {
+        "agent": "research",
+        "call_site": "research_synthesis",
+        "dimension": "capability",
+        "provider": "openai",
+        "rule_id": "research.grounded"
+      },
+      {
+        "agent": "research",
+        "call_site": "research_synthesis",
+        "dimension": "capability",
+        "provider": "openai",
+        "rule_id": "research.grounded"
+      },
+      {
+        "agent": "supervisor",
+        "call_site": "supervisor",
+        "dimension": "cost",
+        "provider": "google",
+        "rule_id": "supervisor.fast"
+      },
+      {
+        "agent": "finalize",
+        "call_site": "finalize",
+        "dimension": "hybrid",
+        "provider": "openai",
+        "rule_id": "finalize.integrate"
+      }
+    ],
+    "notices": [
+      "Live web search failed: Tavily rejected the credential (HTTP 401)."
+    ],
+    "passed": true,
+    "providers": [
+      "google",
+      "openai"
+    ],
+    "query": "What is the newest stable Python release as of this week?",
+    "routes": [
+      {
+        "hop": 1,
+        "next_agent": "research",
+        "routing_reason": "The question asks for the newest stable Python release as of this week, which requires current live web knowledge.",
+        "source": "llm"
+      },
+      {
+        "hop": 1,
+        "next_agent": "finish",
+        "routing_reason": "The Research Agent already attempted the live web search, which failed due to credentials, so no other agent can fulfill this web search requirement and we must finish to report the result.",
+        "source": "llm"
+      }
+    ],
+    "tool_events": [
+      {
+        "agent": "research",
+        "error_kind": "auth",
+        "status": "unavailable",
+        "type": "mcp_discovery"
+      },
+      {
+        "agent": "research",
+        "arguments": {
+          "include_domains": [
+            "python.org"
+          ],
+          "max_results": 5,
+          "query": "site:python.org/downloads/ latest Python stable release March 2026 Python 3.14 3.15",
+          "search_depth": "advanced",
+          "time_range": "week",
+          "topic": "general"
+        },
+        "error_kind": "auth",
+        "latency_ms": 1823.8,
+        "markers": [],
+        "result_count": 0,
+        "status": "error",
+        "tool": "tavily_search",
+        "type": "mcp_tool_call"
+      },
+      {
+        "agent": "research",
+        "lexical_status": "ok",
+        "markers": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "pep_filter": [],
+        "query": "Python 3.14 release schedule final stable release 2025 3.15 schedule stable release 2026",
+        "retrieval_mode": "hybrid",
+        "status": "ok",
+        "tool": "search_corpus",
+        "type": "rag_retrieval"
+      },
+      {
+        "agent": "research",
+        "arguments": {
+          "include_domains": [
+            "python.org"
+          ],
+          "max_results": 3,
+          "query": "Python.org latest stable release current download Python March 2026",
+          "search_depth": "basic",
+          "topic": "general"
+        },
+        "error_kind": "auth",
+        "latency_ms": 0.0,
+        "markers": [],
+        "result_count": 0,
+        "status": "unavailable",
+        "tool": "tavily_search",
+        "type": "mcp_tool_call"
+      }
+    ],
+    "tools_by_agent": {
+      "research": [
+        "tavily_search",
+        "search_corpus"
+      ]
+    },
+    "turn_seconds": 23.828,
+    "turn_status": "completed"
+  },
+  "embedding_query_tokens": 80,
+  "estimated_spend_usd": 0.405225,
+  "git_commit": "fc91ec935a3f776e9fe6aa3edce5b1e375b01033",
+  "limitations": [
+    "Development queries written by the implementing agent; not a held-out suite.",
+    "One run per query; model output varies between runs.",
+    "Costs are estimates from provider-reported usage and dated prices."
+  ],
+  "max_usd": 0.5,
+  "mcp_checks": [
+    {
+      "argument_names": {
+        "tavily_extract": [
+          "extract_depth",
+          "format",
+          "include_favicon",
+          "include_images",
+          "query",
+          "urls"
+        ],
+        "tavily_search": [
+          "country",
+          "end_date",
+          "exact_match",
+          "exclude_domains",
+          "include_domains",
+          "include_favicon",
+          "include_image_descriptions",
+          "include_images",
+          "include_raw_content",
+          "max_results",
+          "query",
+          "search_depth",
+          "start_date",
+          "time_range",
+          "topic"
+        ]
+      },
+      "check": "T-MCP-03 tools/list",
+      "seconds": 0.937,
+      "status": "ok",
+      "status_after": {
+        "consecutive_failures": 0,
+        "detail": "",
+        "endpoint": "https://mcp.tavily.com/mcp/",
+        "error_kind": null,
+        "retry_in_seconds": 0,
+        "server": "tavily",
+        "state": "available",
+        "tools": [
+          "tavily_crawl",
+          "tavily_extract",
+          "tavily_map",
+          "tavily_research",
+          "tavily_search"
+        ],
+        "transport": "streamable_http"
+      },
+      "tools": [
+        "tavily_crawl",
+        "tavily_extract",
+        "tavily_map",
+        "tavily_research",
+        "tavily_search"
+      ]
+    },
+    {
+      "check": "T-MCP-03 tavily_search call",
+      "error_kind": null,
+      "latency_ms": 1061.0,
+      "passed": true,
+      "result_count": 3,
+      "results_with_urls": 3,
+      "status": "ok",
+      "titles": [
+        "Python Insider: Python 3.14 release candidate 1 is go!",
+        "Python 3.14 release candidate 1 is go! | Python Insider",
+        "Python 3.14 release candidate 1 is go! | Python Insider"
+      ],
+      "urls": [
+        "https://pythoninsider.blogspot.com/2025/07/python-314-release-candidate-1-is-go.html",
+        "http://blog.python.org/2025/07/python-314-release-candidate-1-is-go",
+        "https://blog.python.org/2025/07/python-314-release-candidate-1-is-go"
+      ]
+    },
+    {
+      "check": "T-MCP-03 tavily_extract call",
+      "content_chars": [
+        9713
+      ],
+      "error_kind": null,
+      "latency_ms": 1138.2,
+      "passed": true,
+      "result_count": 1,
+      "status": "ok"
+    },
+    {
+      "check": "T-MCP-04 invalid key (discovery succeeds, the call fails mid-request)",
+      "detail": "Tavily rejected the credential (HTTP 401).",
+      "discovery_count": 1,
+      "error_kind": "auth",
+      "health_state": "unavailable",
+      "latency_ms": 1913.2,
+      "passed": true,
+      "repeat_reached_server": false,
+      "repeat_status": "unavailable",
+      "status": "error"
+    },
+    {
+      "check": "T-MCP-04 unreachable host",
+      "detail": "Tool discovery failed: Could not reach Tavily (ConnectError).",
+      "discovery_count": 1,
+      "error_kind": "connection",
+      "health_state": "unavailable",
+      "latency_ms": 3.7,
+      "passed": true,
+      "repeat_reached_server": false,
+      "repeat_status": "unavailable",
+      "status": "unavailable"
+    }
+  ],
+  "models": {
+    "anthropic": "claude-sonnet-5-5",
+    "google": "gemini-3.8-flash",
+    "openai": "gpt-6-sol"
+  },
+  "passed": false,
+  "prices_verified_on": "2026-10-25",
+  "queries_file": "evaluation/m4/dev_live_queries_v3.json",
+  "queries_sha256": "3f0fd5566346d58f08ae82ad21c95997fac240e2179079416ac84c0e787c7e2e",
+  "skipped_turns": [
+    "greeting"
+  ],
+  "suite_checks": {
+    "all_turns_passed": false,
+    "all_turns_ran": false,
+    "knowledge_turns_use_two_companies": true,
+    "routes_differ_across_classes": true,
+    "tavily_search_by_research_and_summary": true,
+    "three_companies_used": true
+  },
+  "tavily_calls": 20,
+  "turn_estimates_usd": {
+    "corpus-research": 0.035,
+    "degraded-web": 0.04,
+    "document-summary": 0.13,
+    "greeting": 0.005,
+    "license-excluded": 0.04,
+    "metadata-count": 0.02,
+    "multi-agent": 0.06,
+    "web-research": 0.05,
+    "web-summary": 0.1
+  },
+  "turns": [
+    {
+      "agent_errors": [],
+      "agent_status": {
+        "research": "ok"
+      },
+      "agents": [
+        "research"
+      ],
+      "answer_chars": 631,
+      "answer_excerpt": "PEP 8 recommends **four spaces per indentation level** and prefers spaces over tabs. Use tabs only to stay consistent with existing tab-indented code; don't mix tabs and spaces for indentation. [S2][S1]\n\nFor a line that wraps, align it with the opening delimiter or use a hanging indent that makes the continuation clear. A hanging indent does **not** have to be exactly four spaces. [S2]\n\nThe reason is **readability and consistency**: code is read more often than it is written, and indentation should make the structure easy to see. PEP 8 also favors consistency with the surrounding code over rig",
+      "answer_status": "answered",
+      "checks": {
+        "answer_must_not_contain": true,
+        "cited_pep_scope": true,
+        "content_keys": true,
+        "corpus_citations": true,
+        "exact_agent_set": true,
+        "must_cite": true,
+        "no_agent_errors": true,
+        "required_tools": true,
+        "required_tools_any": true,
+        "turn_completed": true,
+        "two_companies": true,
+        "web_citations": true
+      },
+      "citation_checks": [
+        {
+          "agent": "research",
+          "invalid_markers": [],
+          "markers": [
+            "S2",
+            "S1",
+            "S6"
+          ],
+          "stage": "agent",
+          "status": "cited"
+        },
+        {
+          "agent": null,
+          "invalid_markers": [],
+          "markers": [
+            "S2",
+            "S1",
+            "S6"
+          ],
+          "stage": "final",
+          "status": "cited"
+        }
+      ],
+      "citations": [
+        {
+          "chunk_id": "pep-0008#s04-c01",
+          "marker": "S2",
+          "source_kind": "chunk",
+          "title": "Style Guide for Python Code",
+          "url": "https://peps.python.org/pep-0008/#indentation"
+        },
+        {
+          "chunk_id": "pep-0008#s05-c01",
+          "marker": "S1",
+          "source_kind": "chunk",
+          "title": "Style Guide for Python Code",
+          "url": "https://peps.python.org/pep-0008/#tabs-or-spaces"
+        },
+        {
+          "chunk_id": "pep-0008#s02-c01",
+          "marker": "S6",
+          "source_kind": "chunk",
+          "title": "Style Guide for Python Code",
+          "url": "https://peps.python.org/pep-0008/#a-foolish-consistency-is-the-hobgoblin-of-little-minds"
+        }
+      ],
+      "companies": [
+        "Google",
+        "OpenAI"
+      ],
+      "cost_usd": 0.024835,
+      "embedding_cost_usd": 9.8e-07,
+      "finished_tools": {
+        "research": [
+          "search_corpus"
+        ]
+      },
+      "first_token_seconds": 12.118,
+      "graph_error": false,
+      "id": "corpus-research",
+      "llm_calls": [
+        {
+          "agent": "supervisor",
+          "attempts": [
+            {
+              "cost_usd": 0.00105525,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 2.966,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 572,
+                "output_tokens": 167,
+                "reasoning_tokens": 90,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "supervisor",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.00105525
+        },
+        {
+          "agent": "research",
+          "attempts": [
+            {
+              "cost_usd": 0.002332,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 1.708,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 921,
+                "output_tokens": 49,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "research_synthesis",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.002332
+        },
+        {
+          "agent": "research",
+          "attempts": [
+            {
+              "cost_usd": 0.007271,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 1.687,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 2626,
+                "input_tokens": 2629,
+                "output_tokens": 70,
+                "reasoning_tokens": 22,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "research_synthesis",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.007271
+        },
+        {
+          "agent": "research",
+          "attempts": [
+            {
+              "cost_usd": 0.010421,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 2.563,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 3498,
+                "input_tokens": 3501,
+                "output_tokens": 167,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "research_synthesis",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.010421
+        },
+        {
+          "agent": "supervisor",
+          "attempts": [
+            {
+              "cost_usd": 0.00075225,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 1.612,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 763,
+                "output_tokens": 48,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "supervisor",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.00075225
+        },
+        {
+          "agent": "finalize",
+          "attempts": [
+            {
+              "cost_usd": 0.003004,
+              "failure_kind": null,
+              "first_text_seconds": 0.655,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 1.895,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 772,
+                "output_tokens": 146,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "finalize",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.003004
+        }
+      ],
+      "llm_route_rules": [
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "supervisor.fast"
+        },
+        {
+          "agent": "research",
+          "call_site": "research_synthesis",
+          "dimension": "capability",
+          "provider": "openai",
+          "rule_id": "research.grounded"
+        },
+        {
+          "agent": "research",
+          "call_site": "research_synthesis",
+          "dimension": "capability",
+          "provider": "openai",
+          "rule_id": "research.grounded"
+        },
+        {
+          "agent": "research",
+          "call_site": "research_synthesis",
+          "dimension": "capability",
+          "provider": "openai",
+          "rule_id": "research.grounded"
+        },
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "supervisor.fast"
+        },
+        {
+          "agent": "finalize",
+          "call_site": "finalize",
+          "dimension": "hybrid",
+          "provider": "openai",
+          "rule_id": "finalize.integrate"
+        }
+      ],
+      "notices": [],
+      "passed": true,
+      "providers": [
+        "google",
+        "openai"
+      ],
+      "query": "What does PEP 8 recommend for indentation, and why?",
+      "routes": [
+        {
+          "hop": 1,
+          "next_agent": "research",
+          "routing_reason": "The user is asking about specific recommendations and rationale contained within PEP 8, which is best handled by the research agent.",
+          "source": "llm"
+        },
+        {
+          "hop": 1,
+          "next_agent": "finish",
+          "routing_reason": "The Research Agent has fully answered PEP 8's recommendations on indentation and the associated rationale.",
+          "source": "llm"
+        }
+      ],
+      "stopped_at_cap": false,
+      "tool_events": [
+        {
+          "agent": "research",
+          "lexical_status": "ok",
+          "markers": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5"
+          ],
+          "pep_filter": [
+            8
+          ],
+          "query": "PEP 8 indentation spaces versus tabs four spaces per indentation level continuation lines hanging indent align wrapped elements rationale consistency tabs only existing files",
+          "retrieval_mode": "hybrid",
+          "status": "ok",
+          "tool": "search_corpus",
+          "type": "rag_retrieval"
+        },
+        {
+          "agent": "research",
+          "lexical_status": "ok",
+          "markers": [
+            "S6",
+            "S7",
+            "S8",
+            "S2",
+            "S1"
+          ],
+          "pep_filter": [
+            8
+          ],
+          "query": "PEP 8 introduction consistency readability code read much more often than written consistency within project module readability guide foolish consistency indentation",
+          "retrieval_mode": "hybrid",
+          "status": "ok",
+          "tool": "search_corpus",
+          "type": "rag_retrieval"
+        }
+      ],
+      "tools_by_agent": {
+        "research": [
+          "search_corpus"
+        ]
+      },
+      "truth": null,
+      "turn_seconds": 13.359,
+      "turn_status": "completed"
+    },
+    {
+      "agent_errors": [],
+      "agent_status": {
+        "research": "ok"
+      },
+      "agents": [
+        "research"
+      ],
+      "answer_chars": 388,
+      "answer_excerpt": "As of this week (October 27, 2026), the newest stable release appears to be **Python 3.15.2**, released **October 25, 2026**.[W7][W9] Python.org's download listings retrieved for this check still showed 3.15.1, so they had not confirmed 3.15.2.[W3][W5]\n\nNotes:\n- The Research Agent reached its limit of 3 tool rounds (AGENT_MAX_TOOL_ROUNDS) and answered from the evidence gathered so far.",
+      "answer_status": "partial",
+      "checks": {
+        "answer_must_not_contain": true,
+        "cited_pep_scope": true,
+        "content_keys": true,
+        "corpus_citations": true,
+        "exact_agent_set": true,
+        "must_cite": true,
+        "no_agent_errors": true,
+        "required_tools": true,
+        "required_tools_any": true,
+        "turn_completed": true,
+        "two_companies": true,
+        "web_citations": true
+      },
+      "citation_checks": [
+        {
+          "agent": "research",
+          "invalid_markers": [],
+          "markers": [
+            "W7",
+            "W9",
+            "W3",
+            "W5"
+          ],
+          "stage": "agent",
+          "status": "cited"
+        },
+        {
+          "agent": null,
+          "invalid_markers": [],
+          "markers": [
+            "W7",
+            "W9",
+            "W3",
+            "W5"
+          ],
+          "stage": "final",
+          "status": "cited"
+        }
+      ],
+      "citations": [
+        {
+          "chunk_id": null,
+          "marker": "W7",
+          "source_kind": "web",
+          "title": "Changelog - Python 3.15.2 documentation",
+          "url": "https://docs.python.org/3/whatsnew/changelog.html"
+        },
+        {
+          "chunk_id": null,
+          "marker": "W9",
+          "source_kind": "web",
+          "title": "Python 3.15.2, 3.14.10, 3.13.18, 3.12.16 and 3.11.18 are out | Python Insider",
+          "url": "https://blog.python.org/2026/10/python-3152-31410-31318-31216-31118"
+        },
+        {
+          "chunk_id": null,
+          "marker": "W3",
+          "source_kind": "web",
+          "title": "Python Releases for Windows",
+          "url": "https://www.python.org/downloads/windows"
+        },
+        {
+          "chunk_id": null,
+          "marker": "W5",
+          "source_kind": "web",
+          "title": "Python Source Releases | Python.org",
+          "url": "https://www.python.org/downloads/source"
+        }
+      ],
+      "companies": [
+        "Google",
+        "OpenAI"
+      ],
+      "cost_usd": 0.0616,
+      "embedding_cost_usd": 0.0,
+      "finished_tools": {
+        "research": [
+          "tavily_search"
+        ]
+      },
+      "first_token_seconds": 26.455,
+      "graph_error": false,
+      "id": "web-research",
+      "llm_calls": [
+        {
+          "agent": "supervisor",
+          "attempts": [
+            {
+              "cost_usd": 0.000669,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 2.238,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 572,
+                "output_tokens": 64,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "supervisor",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.000669
+        },
+        {
+          "agent": "research",
+          "attempts": [
+            {
+              "cost_usd": 0.00275,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 1.977,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 915,
+                "output_tokens": 92,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "research_synthesis",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.00275
+        },
+        {
+          "agent": "research",
+          "attempts": [
+            {
+              "cost_usd": 0.0137435,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 4.351,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 4467,
+                "input_tokens": 4470,
+                "output_tokens": 257,
+                "reasoning_tokens": 61,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "research_synthesis",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.0137435
+        },
+        {
+          "agent": "research",
+          "attempts": [
+            {
+              "cost_usd": 0.0202235,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 2.82,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 7511,
+                "input_tokens": 7514,
+                "output_tokens": 144,
+                "reasoning_tokens": 52,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "research_synthesis",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.0202235
+        },
+        {
+          "agent": "research",
+          "attempts": [
+            {
+              "cost_usd": 0.020716,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 2.934,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 7400,
+                "input_tokens": 7403,
+                "output_tokens": 221,
+                "reasoning_tokens": 142,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "research_synthesis",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.020716
+        },
+        {
+          "agent": "supervisor",
+          "attempts": [
+            {
+              "cost_usd": 0.0007065,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 1.635,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 712,
+                "output_tokens": 46,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "supervisor",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.0007065
+        },
+        {
+          "agent": "finalize",
+          "attempts": [
+            {
+              "cost_usd": 0.002792,
+              "failure_kind": null,
+              "first_text_seconds": 0.861,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 1.549,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 906,
+                "output_tokens": 98,
+                "reasoning_tokens": 7,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "finalize",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.002792
+        }
+      ],
+      "llm_route_rules": [
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "supervisor.fast"
+        },
+        {
+          "agent": "research",
+          "call_site": "research_synthesis",
+          "dimension": "capability",
+          "provider": "openai",
+          "rule_id": "research.grounded"
+        },
+        {
+          "agent": "research",
+          "call_site": "research_synthesis",
+          "dimension": "capability",
+          "provider": "openai",
+          "rule_id": "research.grounded"
+        },
+        {
+          "agent": "research",
+          "call_site": "research_synthesis",
+          "dimension": "capability",
+          "provider": "openai",
+          "rule_id": "research.grounded"
+        },
+        {
+          "agent": "research",
+          "call_site": "research_synthesis",
+          "dimension": "capability",
+          "provider": "openai",
+          "rule_id": "research.grounded"
+        },
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "supervisor.fast"
+        },
+        {
+          "agent": "finalize",
+          "call_site": "finalize",
+          "dimension": "hybrid",
+          "provider": "openai",
+          "rule_id": "finalize.integrate"
+        }
+      ],
+      "notices": [
+        "The Research Agent reached its limit of 3 tool rounds (AGENT_MAX_TOOL_ROUNDS) and answered from the evidence gathered so far."
+      ],
+      "passed": true,
+      "providers": [
+        "google",
+        "openai"
+      ],
+      "query": "What is the newest stable Python release as of this week?",
+      "routes": [
+        {
+          "hop": 1,
+          "next_agent": "research",
+          "routing_reason": "The question requires current, live web information about the latest stable Python release.",
+          "source": "llm"
+        },
+        {
+          "hop": 1,
+          "next_agent": "finish",
+          "routing_reason": "The Research Agent has gathered live web information answering the question about the newest stable Python release.",
+          "source": "llm"
+        }
+      ],
+      "stopped_at_cap": false,
+      "tool_events": [
+        {
+          "agent": "research",
+          "error_kind": null,
+          "status": "available",
+          "type": "mcp_discovery"
+        },
+        {
+          "agent": "research",
+          "arguments": {
+            "include_domains": [
+              "python.org"
+            ],
+            "max_results": 6,
+            "query": "site:python.org/downloads/release/ latest Python stable release March 2026 release date Python 3.14 3.15",
+            "search_depth": "advanced",
+            "topic": "general"
+          },
+          "error_kind": null,
+          "latency_ms": 4848.3,
+          "markers": [
+            "W1",
+            "W2",
+            "W3",
+            "W4",
+            "W5",
+            "W6"
+          ],
+          "result_count": 6,
+          "status": "ok",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "arguments": {
+            "include_domains": [
+              "python.org"
+            ],
+            "max_results": 5,
+            "query": "site:python.org/downloads/release/python-3152/ \"Release date\" Python 3.15.2",
+            "search_depth": "advanced",
+            "topic": "general"
+          },
+          "error_kind": null,
+          "latency_ms": 3010.3,
+          "markers": [
+            "W1",
+            "W7",
+            "W8",
+            "W9",
+            "W10"
+          ],
+          "result_count": 5,
+          "status": "ok",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "arguments": {
+            "include_domains": [
+              "python.org"
+            ],
+            "max_results": 5,
+            "query": "site:python.org/downloads/ \"Latest\" \"Python 3\" Python 3.15 October 2026 3.15.2",
+            "search_depth": "advanced",
+            "topic": "general"
+          },
+          "error_kind": null,
+          "latency_ms": 3644.8,
+          "markers": [
+            "W1",
+            "W7",
+            "W11",
+            "W5",
+            "W12"
+          ],
+          "result_count": 5,
+          "status": "ok",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "arguments": {
+            "include_domains": [
+              "python.org"
+            ],
+            "max_results": 5,
+            "query": "site:python.org/downloads/release/python-3152/ \"Release date\" \"Python 3.15.2\"",
+            "search_depth": "advanced",
+            "topic": "general"
+          },
+          "error_kind": null,
+          "latency_ms": 1118.0,
+          "markers": [
+            "W1",
+            "W7",
+            "W8",
+            "W9",
+            "W10"
+          ],
+          "result_count": 5,
+          "status": "ok",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        }
+      ],
+      "tools_by_agent": {
+        "research": [
+          "tavily_search"
+        ]
+      },
+      "truth": null,
+      "turn_seconds": 27.144,
+      "turn_status": "completed"
+    },
+    {
+      "agent_errors": [],
+      "agent_status": {
+        "summary": "ok"
+      },
+      "agents": [
+        "summary"
+      ],
+      "answer_chars": 1189,
+      "answer_excerpt": "**PEP 572** introduces assignment expressions, written `NAME := expression` and nicknamed the *walrus operator*. The expression assigns its result to `NAME` and also evaluates to that result, letting you reuse a value in a condition, loop, or comprehension. [S1][S5]\n\nFor example, `while chunk := file.read(8192):` reads a chunk and tests it in the same condition. [S5]\n\nThe main rules are:\n\n- The target must be a single name, not an attribute, subscript, or unpacking target; `:=` does not replace ordinary assignment statements. [S15]\n- A named expression creates no new scope. In a comprehension,",
+      "answer_status": "answered",
+      "checks": {
+        "answer_must_not_contain": true,
+        "cited_pep_scope": true,
+        "content_keys": true,
+        "corpus_citations": true,
+        "exact_agent_set": true,
+        "must_cite": true,
+        "no_agent_errors": true,
+        "required_tools": true,
+        "required_tools_any": true,
+        "turn_completed": true,
+        "two_companies": true,
+        "web_citations": true
+      },
+      "citation_checks": [
+        {
+          "agent": "summary",
+          "invalid_markers": [],
+          "markers": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9",
+            "S10",
+            "S11",
+            "S12",
+            "S13",
+            "S14",
+            "S15",
+            "S16",
+            "S17",
+            "S18",
+            "S19",
+            "S20",
+            "S21",
+            "S22",
+            "S23",
+            "S24",
+            "S26",
+            "S27",
+            "S28",
+            "S29",
+            "S30",
+            "S31",
+            "S32",
+            "S33",
+            "S34",
+            "S35",
+            "S36",
+            "S37",
+            "S38",
+            "S39",
+            "S40",
+            "S41",
+            "S42",
+            "S43",
+            "S44",
+            "S45",
+            "S46",
+            "S47",
+            "S48",
+            "S49",
+            "S50"
+          ],
+          "stage": "agent",
+          "status": "cited"
+        },
+        {
+          "agent": null,
+          "invalid_markers": [],
+          "markers": [
+            "S1",
+            "S5",
+            "S15",
+            "S9",
+            "S10",
+            "S11",
+            "S6",
+            "S7",
+            "S8",
+            "S14",
+            "S39"
+          ],
+          "stage": "final",
+          "status": "cited"
+        }
+      ],
+      "citations": [
+        {
+          "chunk_id": "pep-0572#s01-c01",
+          "marker": "S1",
+          "source_kind": "chunk",
+          "title": "Assignment Expressions",
+          "url": "https://peps.python.org/pep-0572/#abstract"
+        },
+        {
+          "chunk_id": "pep-0572#s04-c01",
+          "marker": "S5",
+          "source_kind": "chunk",
+          "title": "Assignment Expressions",
+          "url": "https://peps.python.org/pep-0572/#syntax-and-semantics"
+        },
+        {
+          "chunk_id": "pep-0572#s09-c01",
+          "marker": "S15",
+          "source_kind": "chunk",
+          "title": "Assignment Expressions",
+          "url": "https://peps.python.org/pep-0572/#differences-between-assignment-expressions-and-assignment-statements"
+        },
+        {
+          "chunk_id": "pep-0572#s06-c01",
+          "marker": "S9",
+          "source_kind": "chunk",
+          "title": "Assignment Expressions",
+          "url": "https://peps.python.org/pep-0572/#scope-of-the-target"
+        },
+        {
+          "chunk_id": "pep-0572#s06-c02",
+          "marker": "S10",
+          "source_kind": "chunk",
+          "title": "Assignment Expressions",
+          "url": "https://peps.python.org/pep-0572/#scope-of-the-target"
+        },
+        {
+          "chunk_id": "pep-0572#s06-c03",
+          "marker": "S11",
+          "source_kind": "chunk",
+          "title": "Assignment Expressions",
+          "url": "https://peps.python.org/pep-0572/#scope-of-the-target"
+        },
+        {
+          "chunk_id": "pep-0572#s05-c01",
+          "marker": "S6",
+          "source_kind": "chunk",
+          "title": "Assignment Expressions",
+          "url": "https://peps.python.org/pep-0572/#exceptional-cases"
+        },
+        {
+          "chunk_id": "pep-0572#s05-c02",
+          "marker": "S7",
+          "source_kind": "chunk",
+          "title": "Assignment Expressions",
+          "url": "https://peps.python.org/pep-0572/#exceptional-cases"
+        },
+        {
+          "chunk_id": "pep-0572#s05-c03",
+          "marker": "S8",
+          "source_kind": "chunk",
+          "title": "Assignment Expressions",
+          "url": "https://peps.python.org/pep-0572/#exceptional-cases"
+        },
+        {
+          "chunk_id": "pep-0572#s08-c01",
+          "marker": "S14",
+          "source_kind": "chunk",
+          "title": "Assignment Expressions",
+          "url": "https://peps.python.org/pep-0572/#change-to-evaluation-order"
+        },
+        {
+          "chunk_id": "pep-0572#s33-c01",
+          "marker": "S39",
+          "source_kind": "chunk",
+          "title": "Assignment Expressions",
+          "url": "https://peps.python.org/pep-0572/#style-guide-recommendations"
+        }
+      ],
+      "companies": [
+        "Anthropic",
+        "Google",
+        "OpenAI"
+      ],
+      "cost_usd": 0.099186,
+      "embedding_cost_usd": 0.0,
+      "finished_tools": {
+        "summary": [
+          "get_document"
+        ]
+      },
+      "first_token_seconds": 27.244,
+      "graph_error": false,
+      "id": "document-summary",
+      "llm_calls": [
+        {
+          "agent": "supervisor",
+          "attempts": [
+            {
+              "cost_usd": 0.00091575,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 2.526,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 571,
+                "output_tokens": 130,
+                "reasoning_tokens": 67,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "supervisor",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.00091575
+        },
+        {
+          "agent": "summary",
+          "attempts": [
+            {
+              "cost_usd": 0.005074,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "anthropic",
+              "seconds": 2.358,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 2287,
+                "output_tokens": 50,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "summary",
+          "model": "claude-sonnet-5-5",
+          "outcome": "success",
+          "provider": "anthropic",
+          "total_cost_usd": 0.005074
+        },
+        {
+          "agent": "summary",
+          "attempts": [
+            {
+              "cost_usd": 0.07955,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "anthropic",
+              "seconds": 18.85,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 24765,
+                "output_tokens": 3002,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "summary",
+          "model": "claude-sonnet-5-5",
+          "outcome": "success",
+          "provider": "anthropic",
+          "total_cost_usd": 0.07955
+        },
+        {
+          "agent": "supervisor",
+          "attempts": [
+            {
+              "cost_usd": 0.0009075,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 2.054,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 950,
+                "output_tokens": 52,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "supervisor",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.0009075
+        },
+        {
+          "agent": "finalize",
+          "attempts": [
+            {
+              "cost_usd": 0.0127385,
+              "failure_kind": null,
+              "first_text_seconds": 1.429,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 4.112,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 3805,
+                "input_tokens": 3808,
+                "output_tokens": 322,
+                "reasoning_tokens": 33,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "finalize",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.0127385
+        }
+      ],
+      "llm_route_rules": [
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "supervisor.fast"
+        },
+        {
+          "agent": "summary",
+          "call_site": "summary",
+          "dimension": "capability",
+          "provider": "anthropic",
+          "rule_id": "summary.long_context"
+        },
+        {
+          "agent": "summary",
+          "call_site": "summary",
+          "dimension": "capability",
+          "provider": "anthropic",
+          "rule_id": "summary.long_context"
+        },
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "supervisor.fast"
+        },
+        {
+          "agent": "finalize",
+          "call_site": "finalize",
+          "dimension": "hybrid",
+          "provider": "openai",
+          "rule_id": "finalize.integrate"
+        }
+      ],
+      "notices": [],
+      "passed": true,
+      "providers": [
+        "anthropic",
+        "google",
+        "openai"
+      ],
+      "query": "Summarize PEP 572 (assignment expressions).",
+      "routes": [
+        {
+          "hop": 1,
+          "next_agent": "summary",
+          "routing_reason": "The user is explicitly asking for a summary of a specific whole PEP (PEP 572).",
+          "source": "llm"
+        },
+        {
+          "hop": 1,
+          "next_agent": "finish",
+          "routing_reason": "The Summary Agent has successfully provided a comprehensive summary of PEP 572, completely fulfilling the user's request.",
+          "source": "llm"
+        }
+      ],
+      "stopped_at_cap": false,
+      "tool_events": [
+        {
+          "agent": "summary",
+          "arguments": {
+            "pep_number": 572
+          },
+          "markers": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6",
+            "S7",
+            "S8",
+            "S9",
+            "S10",
+            "S11",
+            "S12",
+            "S13",
+            "S14",
+            "S15",
+            "S16",
+            "S17",
+            "S18",
+            "S19",
+            "S20",
+            "S21",
+            "S22",
+            "S23",
+            "S24",
+            "S25",
+            "S26",
+            "S27",
+            "S28",
+            "S29",
+            "S30",
+            "S31",
+            "S32",
+            "S33",
+            "S34",
+            "S35",
+            "S36",
+            "S37",
+            "S38",
+            "S39",
+            "S40",
+            "S41",
+            "S42",
+            "S43",
+            "S44",
+            "S45",
+            "S46",
+            "S47",
+            "S48",
+            "S49",
+            "S50"
+          ],
+          "status": "ok",
+          "tool": "get_document",
+          "type": "tool_call"
+        }
+      ],
+      "tools_by_agent": {
+        "summary": [
+          "get_document"
+        ]
+      },
+      "truth": null,
+      "turn_seconds": 29.929,
+      "turn_status": "completed"
+    },
+    {
+      "agent_errors": [],
+      "agent_status": {
+        "summary": "ok"
+      },
+      "agents": [
+        "summary"
+      ],
+      "answer_chars": 1010,
+      "answer_excerpt": "Python packaging coverage available for **20-24 October** was dominated by security stories:\n\n- **LiteLLM supply-chain attack:** A malicious LiteLLM 1.107.0 release reached PyPI and container registries on 21 October; PyPI quarantined it, and the last safe version is 1.106.2. [W7] The affected wheels used Python startup files to run a credential stealer even when LiteLLM was not imported. [W2][W7] Anyone who installed 1.107.0 should treat accessible secrets as compromised; removing the release from PyPI does not clean existing installations. [W4]\n- **Certificate-trust updates:** Following the ",
+      "answer_status": "answered",
+      "checks": {
+        "answer_must_not_contain": true,
+        "cited_pep_scope": true,
+        "content_keys": true,
+        "corpus_citations": true,
+        "exact_agent_set": true,
+        "must_cite": true,
+        "no_agent_errors": true,
+        "required_tools": true,
+        "required_tools_any": true,
+        "turn_completed": true,
+        "two_companies": true,
+        "web_citations": true
+      },
+      "citation_checks": [
+        {
+          "agent": "summary",
+          "invalid_markers": [],
+          "markers": [
+            "W7",
+            "W3",
+            "W2",
+            "W9",
+            "W10",
+            "W4",
+            "W5",
+            "W19",
+            "W1",
+            "W14",
+            "W6",
+            "W8",
+            "W11",
+            "W16",
+            "W17"
+          ],
+          "stage": "agent",
+          "status": "cited"
+        },
+        {
+          "agent": null,
+          "invalid_markers": [],
+          "markers": [
+            "W7",
+            "W2",
+            "W4",
+            "W19",
+            "W6",
+            "W8"
+          ],
+          "stage": "final",
+          "status": "cited"
+        }
+      ],
+      "citations": [
+        {
+          "chunk_id": null,
+          "marker": "W7",
+          "source_kind": "web",
+          "title": "LiteLLM Compromised, Steals Credentials | Wiz Blog",
+          "url": "https://www.wiz.io/blog/litellm-compromised-steals-credentials"
+        },
+        {
+          "chunk_id": null,
+          "marker": "W2",
+          "source_kind": "web",
+          "title": "Inside the LiteLLM 1.107.0 supply chain compromise: Credential theft through Python startup hooks | Microsoft Security Blog",
+          "url": "https://www.microsoft.com/en-us/security/blog/2026/10/23/inside-the-litellm-1-107-0-supply-chain-compromise-credential-theft-through-python-startup-hooks"
+        },
+        {
+          "chunk_id": null,
+          "marker": "W4",
+          "source_kind": "web",
+          "title": "LiteLLM Compromised - Hackers Injected an Infostealer and RAT in the Latest 1.107.0 PyPI Release",
+          "url": "https://cybersecuritynews.com/litellm-compromised"
+        },
+        {
+          "chunk_id": null,
+          "marker": "W19",
+          "source_kind": "web",
+          "title": "eMudhra / emSign CA Compromise: What Python, pip, and CI/CD Users Need to Update - StepSecurity",
+          "url": "https://www.stepsecurity.io/blog/emudhra-emsign-ca-compromise-python-pip-ci-cd-update"
+        },
+        {
+          "chunk_id": null,
+          "marker": "W6",
+          "source_kind": "web",
+          "title": "Node2Shell Brotli vuln (CVE-2026-111497) evolves to HTTP2Shell, as libraries and apps using HTTP are affected.",
+          "url": "https://www.aikido.dev/blog/python-packages-vulnerable-node2shell-brotli-cve-2026-111497"
+        },
+        {
+          "chunk_id": null,
+          "marker": "W8",
+          "source_kind": "web",
+          "title": "Three Critical Pillow CVEs: RCE and Heap Overflows in Python's Imaging Library - CVE-2026-112900 CVE-2026-112393 CVE-2026-112403 | OX Security",
+          "url": "https://www.ox.security/blog/three-critical-pillow-cves-rce-and-heap-overflows-in-pythons-imaging-library-cve-2026-112900-cve-2026-112393-cve-2026-112403"
+        }
+      ],
+      "companies": [
+        "Anthropic",
+        "Google",
+        "OpenAI"
+      ],
+      "cost_usd": 0.064022,
+      "embedding_cost_usd": 0.0,
+      "finished_tools": {
+        "summary": [
+          "tavily_search"
+        ]
+      },
+      "first_token_seconds": 25.239,
+      "graph_error": false,
+      "id": "web-summary",
+      "llm_calls": [
+        {
+          "agent": "supervisor",
+          "attempts": [
+            {
+              "cost_usd": 0.00095775,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 2.564,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 572,
+                "output_tokens": 141,
+                "reasoning_tokens": 73,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "supervisor",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.00095775
+        },
+        {
+          "agent": "summary",
+          "attempts": [
+            {
+              "cost_usd": 0.006824,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "anthropic",
+              "seconds": 1.741,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 2282,
+                "output_tokens": 226,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "summary",
+          "model": "claude-sonnet-5-5",
+          "outcome": "success",
+          "provider": "anthropic",
+          "total_cost_usd": 0.006824
+        },
+        {
+          "agent": "summary",
+          "attempts": [
+            {
+              "cost_usd": 0.0461,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "anthropic",
+              "seconds": 12.747,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 13540,
+                "output_tokens": 1902,
+                "reasoning_tokens": 130,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "summary",
+          "model": "claude-sonnet-5-5",
+          "outcome": "success",
+          "provider": "anthropic",
+          "total_cost_usd": 0.0461
+        },
+        {
+          "agent": "supervisor",
+          "attempts": [
+            {
+              "cost_usd": 0.00099375,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 2.109,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 1055,
+                "output_tokens": 54,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "supervisor",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.00099375
+        },
+        {
+          "agent": "finalize",
+          "attempts": [
+            {
+              "cost_usd": 0.009146,
+              "failure_kind": null,
+              "first_text_seconds": 1.82,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 4.309,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 2404,
+                "input_tokens": 2407,
+                "output_tokens": 313,
+                "reasoning_tokens": 57,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "finalize",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.009146
+        }
+      ],
+      "llm_route_rules": [
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "supervisor.fast"
+        },
+        {
+          "agent": "summary",
+          "call_site": "summary",
+          "dimension": "capability",
+          "provider": "anthropic",
+          "rule_id": "summary.long_context"
+        },
+        {
+          "agent": "summary",
+          "call_site": "summary",
+          "dimension": "capability",
+          "provider": "anthropic",
+          "rule_id": "summary.long_context"
+        },
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "supervisor.fast"
+        },
+        {
+          "agent": "finalize",
+          "call_site": "finalize",
+          "dimension": "hybrid",
+          "provider": "openai",
+          "rule_id": "finalize.integrate"
+        }
+      ],
+      "notices": [],
+      "passed": true,
+      "providers": [
+        "anthropic",
+        "google",
+        "openai"
+      ],
+      "query": "Summarize this week's news coverage of Python packaging.",
+      "routes": [
+        {
+          "hop": 1,
+          "next_agent": "summary",
+          "routing_reason": "The user is requesting a summary of recent web news coverage on Python packaging, which falls directly under the Summary Agent's remit.",
+          "source": "llm"
+        },
+        {
+          "hop": 1,
+          "next_agent": "finish",
+          "routing_reason": "The Summary Agent has successfully gathered and summarized this week's news coverage regarding Python packaging, fully answering the user's request.",
+          "source": "llm"
+        }
+      ],
+      "stopped_at_cap": false,
+      "tool_events": [
+        {
+          "agent": "summary",
+          "arguments": {
+            "max_results": 10,
+            "query": "Python packaging news",
+            "time_range": "week",
+            "topic": "news"
+          },
+          "error_kind": null,
+          "latency_ms": 1161.7,
+          "markers": [
+            "W1",
+            "W2",
+            "W3",
+            "W4",
+            "W5",
+            "W6",
+            "W7",
+            "W8",
+            "W9",
+            "W10"
+          ],
+          "result_count": 10,
+          "status": "ok",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "summary",
+          "arguments": {
+            "max_results": 10,
+            "query": "PyPI pip uv packaging this week",
+            "time_range": "week"
+          },
+          "error_kind": null,
+          "latency_ms": 4238.5,
+          "markers": [
+            "W11",
+            "W12",
+            "W13",
+            "W14",
+            "W15",
+            "W16",
+            "W17",
+            "W18",
+            "W19",
+            "W20"
+          ],
+          "result_count": 10,
+          "status": "ok",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        }
+      ],
+      "tools_by_agent": {
+        "summary": [
+          "tavily_search"
+        ]
+      },
+      "truth": null,
+      "turn_seconds": 27.729,
+      "turn_status": "completed"
+    },
+    {
+      "agent_errors": [],
+      "agent_status": {
+        "data": "ok"
+      },
+      "agents": [
+        "data"
+      ],
+      "answer_chars": 116,
+      "answer_excerpt": "375 PEPs have the status **Final**.\n\n```sql\nSELECT COUNT(*) AS final_pep_count FROM peps WHERE status = 'Final';\n```",
+      "answer_status": "answered",
+      "checks": {
+        "answer_must_not_contain": true,
+        "cited_pep_scope": true,
+        "content_keys": true,
+        "corpus_citations": true,
+        "exact_agent_set": true,
+        "must_cite": true,
+        "no_agent_errors": true,
+        "required_tools": true,
+        "required_tools_any": true,
+        "truth_in_answer": true,
+        "turn_completed": true,
+        "two_companies": true,
+        "web_citations": true
+      },
+      "citation_checks": [
+        {
+          "agent": "data",
+          "invalid_markers": [],
+          "markers": [],
+          "stage": "agent",
+          "status": "uncited"
+        },
+        {
+          "agent": null,
+          "invalid_markers": [],
+          "markers": [],
+          "stage": "final",
+          "status": "uncited"
+        }
+      ],
+      "citations": [],
+      "companies": [
+        "Google",
+        "OpenAI"
+      ],
+      "cost_usd": 0.005625,
+      "embedding_cost_usd": 0.0,
+      "finished_tools": {
+        "data": [
+          "run_sql"
+        ]
+      },
+      "first_token_seconds": 10.805,
+      "graph_error": false,
+      "id": "metadata-count",
+      "llm_calls": [
+        {
+          "agent": "supervisor",
+          "attempts": [
+            {
+              "cost_usd": 0.00092925,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 2.889,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 569,
+                "output_tokens": 134,
+                "reasoning_tokens": 72,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "supervisor",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.00092925
+        },
+        {
+          "agent": "data",
+          "attempts": [
+            {
+              "cost_usd": 0.0013065,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 1.612,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 1572,
+                "output_tokens": 34,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "data_sql",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.0013065
+        },
+        {
+          "agent": "data",
+          "attempts": [
+            {
+              "cost_usd": 0.00138375,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 1.664,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 1650,
+                "output_tokens": 39,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "data_sql",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.00138375
+        },
+        {
+          "agent": "supervisor",
+          "attempts": [
+            {
+              "cost_usd": 0.00081975,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 2.138,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 628,
+                "output_tokens": 93,
+                "reasoning_tokens": 56,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "supervisor",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.00081975
+        },
+        {
+          "agent": "finalize",
+          "attempts": [
+            {
+              "cost_usd": 0.001186,
+              "failure_kind": null,
+              "first_text_seconds": 2.484,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 2.732,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 418,
+                "output_tokens": 35,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "finalize",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.001186
+        }
+      ],
+      "llm_route_rules": [
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "supervisor.fast"
+        },
+        {
+          "agent": "data",
+          "call_site": "data_sql",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "data_sql.fast"
+        },
+        {
+          "agent": "data",
+          "call_site": "data_sql",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "data_sql.fast"
+        },
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "supervisor.fast"
+        },
+        {
+          "agent": "finalize",
+          "call_site": "finalize",
+          "dimension": "hybrid",
+          "provider": "openai",
+          "rule_id": "finalize.integrate"
+        }
+      ],
+      "notices": [],
+      "passed": true,
+      "providers": [
+        "google",
+        "openai"
+      ],
+      "query": "How many PEPs have the status Final?",
+      "routes": [
+        {
+          "hop": 1,
+          "next_agent": "data",
+          "routing_reason": "The request asks for a count of PEPs filtered by status metadata, which is handled by the Data Agent.",
+          "source": "llm"
+        },
+        {
+          "hop": 1,
+          "next_agent": "finish",
+          "routing_reason": "The Data Agent successfully retrieved the count of PEPs with the status 'Final', fully answering the user request.",
+          "source": "llm"
+        }
+      ],
+      "stopped_at_cap": false,
+      "tool_events": [
+        {
+          "agent": "data",
+          "arguments": {
+            "sql": "SELECT COUNT(*) AS final_pep_count FROM peps WHERE status = 'Final';"
+          },
+          "markers": [],
+          "row_count": 1,
+          "status": "ok",
+          "tool": "run_sql",
+          "type": "tool_call"
+        }
+      ],
+      "tools_by_agent": {
+        "data": [
+          "run_sql"
+        ]
+      },
+      "truth": 375,
+      "turn_seconds": 11.054,
+      "turn_status": "completed"
+    },
+    {
+      "agent_errors": [],
+      "agent_status": {
+        "data": "ok",
+        "research": "ok"
+      },
+      "agents": [
+        "data",
+        "research"
+      ],
+      "answer_chars": 830,
+      "answer_excerpt": "The metadata query returns **9** Standards Track PEPs with status **Accepted**. The Research Agent could not independently verify that count from the truncated PEP index and API excerpts it retrieved.[W11][W16]\n\n```sql\nSELECT COUNT(*) AS accepted_standards_track_count \nFROM peps \nWHERE type = 'Standards Track' AND status = 'Accepted';\n```\n\n**PEP 701** addresses f-strings' lack of a formal grammar. Their special-purpose parsing imposed unnecessary restrictions on expressions and made the parser harder to maintain.[S3][S4][S5] By incorporating f-strings into the grammar, it allows expressions to",
+      "answer_status": "partial",
+      "checks": {
+        "answer_must_not_contain": true,
+        "cited_pep_scope": true,
+        "content_keys": true,
+        "corpus_citations": true,
+        "exact_agent_set": true,
+        "must_cite": true,
+        "no_agent_errors": true,
+        "required_tools": true,
+        "required_tools_any": true,
+        "truth_in_answer": true,
+        "turn_completed": true,
+        "two_companies": true,
+        "web_citations": true
+      },
+      "citation_checks": [
+        {
+          "agent": "data",
+          "invalid_markers": [],
+          "markers": [],
+          "stage": "agent",
+          "status": "uncited"
+        },
+        {
+          "agent": "research",
+          "invalid_markers": [],
+          "markers": [
+            "W11",
+            "W16",
+            "S3",
+            "S4",
+            "S5",
+            "S1"
+          ],
+          "stage": "agent",
+          "status": "cited"
+        },
+        {
+          "agent": null,
+          "invalid_markers": [],
+          "markers": [
+            "W11",
+            "W16",
+            "S3",
+            "S4",
+            "S5",
+            "S1"
+          ],
+          "stage": "final",
+          "status": "cited"
+        }
+      ],
+      "citations": [
+        {
+          "chunk_id": null,
+          "marker": "W11",
+          "source_kind": "web",
+          "title": "PEP 0 - Index of Python Enhancement Proposals (PEPs ...",
+          "url": "https://peps.python.org/"
+        },
+        {
+          "chunk_id": null,
+          "marker": "W16",
+          "source_kind": "web",
+          "title": "https://peps.python.org/api/peps.json",
+          "url": "https://peps.python.org/api/peps.json"
+        },
+        {
+          "chunk_id": "pep-0701#s02-c01",
+          "marker": "S3",
+          "source_kind": "chunk",
+          "title": "Syntactic formalization of f-strings",
+          "url": "https://peps.python.org/pep-0701/#motivation"
+        },
+        {
+          "chunk_id": "pep-0701#s02-c02",
+          "marker": "S4",
+          "source_kind": "chunk",
+          "title": "Syntactic formalization of f-strings",
+          "url": "https://peps.python.org/pep-0701/#motivation"
+        },
+        {
+          "chunk_id": "pep-0701#s01-c01",
+          "marker": "S5",
+          "source_kind": "chunk",
+          "title": "Syntactic formalization of f-strings",
+          "url": "https://peps.python.org/pep-0701/#abstract"
+        },
+        {
+          "chunk_id": "pep-0701#s09-c01",
+          "marker": "S1",
+          "source_kind": "chunk",
+          "title": "Syntactic formalization of f-strings",
+          "url": "https://peps.python.org/pep-0701/#consequences-of-the-new-grammar"
+        }
+      ],
+      "companies": [
+        "Google",
+        "OpenAI"
+      ],
+      "cost_usd": 0.098191,
+      "embedding_cost_usd": 4.4e-07,
+      "finished_tools": {
+        "data": [
+          "run_sql"
+        ],
+        "research": [
+          "search_corpus",
+          "tavily_search",
+          "tavily_extract"
+        ]
+      },
+      "first_token_seconds": 39.638,
+      "graph_error": false,
+      "id": "multi-agent",
+      "llm_calls": [
+        {
+          "agent": "supervisor",
+          "attempts": [
+            {
+              "cost_usd": 0.00100575,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 3.023,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 581,
+                "output_tokens": 152,
+                "reasoning_tokens": 82,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "supervisor",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.00100575
+        },
+        {
+          "agent": "data",
+          "attempts": [
+            {
+              "cost_usd": 0.00134775,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 1.934,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 1587,
+                "output_tokens": 42,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "data_sql",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.00134775
+        },
+        {
+          "agent": "data",
+          "attempts": [
+            {
+              "cost_usd": 0.00155775,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 2.074,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 1672,
+                "output_tokens": 81,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "data_sql",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.00155775
+        },
+        {
+          "agent": "supervisor",
+          "attempts": [
+            {
+              "cost_usd": 0.001095,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 2.911,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 685,
+                "output_tokens": 155,
+                "reasoning_tokens": 81,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "supervisor",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.001095
+        },
+        {
+          "agent": "research",
+          "attempts": [
+            {
+              "cost_usd": 0.004536,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 3.918,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 923,
+                "output_tokens": 269,
+                "reasoning_tokens": 36,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "research_synthesis",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.004536
+        },
+        {
+          "agent": "research",
+          "attempts": [
+            {
+              "cost_usd": 0.020516,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 3.091,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 7332,
+                "input_tokens": 7335,
+                "output_tokens": 218,
+                "reasoning_tokens": 23,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "research_synthesis",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.020516
+        },
+        {
+          "agent": "research",
+          "attempts": [
+            {
+              "cost_usd": 0.0291335,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 3.858,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 10591,
+                "input_tokens": 10594,
+                "output_tokens": 265,
+                "reasoning_tokens": 79,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "research_synthesis",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.0291335
+        },
+        {
+          "agent": "research",
+          "attempts": [
+            {
+              "cost_usd": 0.031996,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 3.559,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 11876,
+                "input_tokens": 11879,
+                "output_tokens": 230,
+                "reasoning_tokens": 95,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "research_synthesis",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.031996
+        },
+        {
+          "agent": "supervisor",
+          "attempts": [
+            {
+              "cost_usd": 0.00087225,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 1.84,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 888,
+                "output_tokens": 55,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "supervisor",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.00087225
+        },
+        {
+          "agent": "finalize",
+          "attempts": [
+            {
+              "cost_usd": 0.006131,
+              "failure_kind": null,
+              "first_text_seconds": 1.987,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 2.947,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 1414,
+                "input_tokens": 1417,
+                "output_tokens": 259,
+                "reasoning_tokens": 91,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "finalize",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.006131
+        }
+      ],
+      "llm_route_rules": [
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "supervisor.fast"
+        },
+        {
+          "agent": "data",
+          "call_site": "data_sql",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "data_sql.fast"
+        },
+        {
+          "agent": "data",
+          "call_site": "data_sql",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "data_sql.fast"
+        },
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "supervisor.fast"
+        },
+        {
+          "agent": "research",
+          "call_site": "research_synthesis",
+          "dimension": "capability",
+          "provider": "openai",
+          "rule_id": "research.grounded"
+        },
+        {
+          "agent": "research",
+          "call_site": "research_synthesis",
+          "dimension": "capability",
+          "provider": "openai",
+          "rule_id": "research.grounded"
+        },
+        {
+          "agent": "research",
+          "call_site": "research_synthesis",
+          "dimension": "capability",
+          "provider": "openai",
+          "rule_id": "research.grounded"
+        },
+        {
+          "agent": "research",
+          "call_site": "research_synthesis",
+          "dimension": "capability",
+          "provider": "openai",
+          "rule_id": "research.grounded"
+        },
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "supervisor.fast"
+        },
+        {
+          "agent": "finalize",
+          "call_site": "finalize",
+          "dimension": "hybrid",
+          "provider": "openai",
+          "rule_id": "finalize.integrate"
+        }
+      ],
+      "notices": [
+        "The Research Agent reached its limit of 3 tool rounds (AGENT_MAX_TOOL_ROUNDS) and answered from the evidence gathered so far."
+      ],
+      "passed": true,
+      "providers": [
+        "google",
+        "openai"
+      ],
+      "query": "How many Standards Track PEPs are currently Accepted, and what problem does PEP 701 solve?",
+      "routes": [
+        {
+          "hop": 1,
+          "next_agent": "data",
+          "routing_reason": "The request asks for a count of Standards Track PEPs with status 'Accepted', which is a metadata counting task for the Data Agent.",
+          "source": "llm"
+        },
+        {
+          "hop": 2,
+          "next_agent": "research",
+          "routing_reason": "The metadata count is complete, but the question about the rationale and problem solved by PEP 701 requires the research agent.",
+          "source": "llm"
+        },
+        {
+          "hop": 2,
+          "next_agent": "finish",
+          "routing_reason": "Both the metadata count of Accepted Standards Track PEPs and the explanation of the problem solved by PEP 701 have been gathered.",
+          "source": "llm"
+        }
+      ],
+      "stopped_at_cap": false,
+      "tool_events": [
+        {
+          "agent": "data",
+          "arguments": {
+            "sql": "SELECT COUNT(*) AS accepted_standards_track_count FROM peps WHERE type = 'Standards Track' AND status = 'Accepted';"
+          },
+          "markers": [],
+          "row_count": 1,
+          "status": "ok",
+          "tool": "run_sql",
+          "type": "tool_call"
+        },
+        {
+          "agent": "research",
+          "lexical_status": "ok",
+          "markers": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5"
+          ],
+          "pep_filter": [
+            701
+          ],
+          "query": "PEP 701 syntactic formalization of f-strings problems limitations grammar tokenizer quote reuse backslash comments parser",
+          "retrieval_mode": "hybrid",
+          "status": "ok",
+          "tool": "search_corpus",
+          "type": "rag_retrieval"
+        },
+        {
+          "agent": "research",
+          "arguments": {
+            "include_domains": [
+              "peps.python.org"
+            ],
+            "max_results": 5,
+            "query": "site:peps.python.org/pep-0000/ \"Accepted\" \"Standards Track\" PEP index count accepted standards track 2026",
+            "search_depth": "advanced",
+            "topic": "general"
+          },
+          "error_kind": null,
+          "latency_ms": 3706.3,
+          "markers": [
+            "W1",
+            "W2",
+            "W3",
+            "W4",
+            "W5"
+          ],
+          "result_count": 5,
+          "status": "ok",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "arguments": {
+            "max_results": 5,
+            "query": "Python PEPs standards track accepted count current peps API peps.json status accepted type Standards Track",
+            "search_depth": "advanced",
+            "topic": "general"
+          },
+          "error_kind": null,
+          "latency_ms": 4736.2,
+          "markers": [
+            "W6",
+            "W7",
+            "W8",
+            "W9",
+            "W10"
+          ],
+          "result_count": 5,
+          "status": "ok",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "arguments": {
+            "extract_depth": "advanced",
+            "query": "Accepted PEPs Standards Track table count list",
+            "urls": [
+              "https://peps.python.org/"
+            ]
+          },
+          "error_kind": null,
+          "latency_ms": 1246.7,
+          "markers": [
+            "W11"
+          ],
+          "result_count": 1,
+          "status": "ok",
+          "tool": "tavily_extract",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "arguments": {
+            "include_domains": [
+              "peps.python.org"
+            ],
+            "max_results": 5,
+            "query": "site:peps.python.org/ \"Accepted PEPs\" \"Standards Track\" 2026 list",
+            "search_depth": "advanced",
+            "topic": "general"
+          },
+          "error_kind": null,
+          "latency_ms": 3484.3,
+          "markers": [
+            "W12",
+            "W1",
+            "W13",
+            "W14",
+            "W15"
+          ],
+          "result_count": 5,
+          "status": "ok",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "arguments": {
+            "extract_depth": "basic",
+            "query": "PEPs with status Accepted and type Standards Track how many and which",
+            "urls": [
+              "https://peps.python.org/api/peps.json"
+            ]
+          },
+          "error_kind": null,
+          "latency_ms": 1312.9,
+          "markers": [
+            "W16"
+          ],
+          "result_count": 1,
+          "status": "ok",
+          "tool": "tavily_extract",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "arguments": {
+            "extract_depth": "advanced",
+            "query": "Extract entire Accepted PEPs (accepted; may not be implemented yet) section from heading up to next heading, count rows whose first column says SA (Standards Track Accepted) and list their PEP numbers.",
+            "urls": [
+              "https://peps.python.org/"
+            ]
+          },
+          "error_kind": null,
+          "latency_ms": 1256.0,
+          "markers": [
+            "W11"
+          ],
+          "result_count": 1,
+          "status": "ok",
+          "tool": "tavily_extract",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "arguments": {
+            "include_domains": [
+              "peps.python.org"
+            ],
+            "max_results": 3,
+            "query": "site:peps.python.org/ \"Accepted PEPs (accepted; may not be implemented yet)\" \"SA\" 2026",
+            "search_depth": "advanced",
+            "topic": "general"
+          },
+          "error_kind": null,
+          "latency_ms": 3165.4,
+          "markers": [
+            "W17",
+            "W18",
+            "W19"
+          ],
+          "result_count": 3,
+          "status": "ok",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        }
+      ],
+      "tools_by_agent": {
+        "data": [
+          "run_sql"
+        ],
+        "research": [
+          "search_corpus",
+          "tavily_search",
+          "tavily_extract"
+        ]
+      },
+      "truth": 9,
+      "turn_seconds": 40.588,
+      "turn_status": "completed"
+    },
+    {
+      "agent_errors": [],
+      "agent_status": {
+        "research": "ok"
+      },
+      "agents": [
+        "research"
+      ],
+      "answer_chars": 1192,
+      "answer_excerpt": "PEP 3's original guidance was to check each bug report's category and group, assign a reasonable priority, and fix bugs marked \"urgent\" or higher before the next release. [W6] Handlers should ask the submitter for information needed to reproduce or diagnose the bug; a very thin report could be closed if the submitter did not respond after a reasonable wait. [W6] Once a bug was fixed, the handler should mark it \"Fixed,\" close it, and record the commit revisions. Someone unable to handle an assigned bug should reassign or unassign it. [W6]\n\n**PEP 3 is withdrawn**; its guidance was replaced by th",
+      "answer_status": "partial",
+      "checks": {
+        "answer_must_not_contain": true,
+        "cited_pep_scope": true,
+        "content_keys": true,
+        "corpus_citations": true,
+        "exact_agent_set": true,
+        "must_cite": true,
+        "no_agent_errors": true,
+        "required_notice": true,
+        "required_tools": true,
+        "required_tools_any": true,
+        "turn_completed": true,
+        "two_companies": true,
+        "web_citations": true
+      },
+      "citation_checks": [
+        {
+          "agent": "research",
+          "invalid_markers": [],
+          "markers": [
+            "W6"
+          ],
+          "stage": "agent",
+          "status": "cited"
+        },
+        {
+          "agent": null,
+          "invalid_markers": [],
+          "markers": [
+            "W6"
+          ],
+          "stage": "final",
+          "status": "cited"
+        }
+      ],
+      "citations": [
+        {
+          "chunk_id": null,
+          "marker": "W6",
+          "source_kind": "web",
+          "title": "PEP 3 - Guidelines for Handling Bug Reports | peps.python.org",
+          "url": "https://peps.python.org/pep-0003/"
+        }
+      ],
+      "companies": [
+        "Google",
+        "OpenAI"
+      ],
+      "cost_usd": 0.027383,
+      "embedding_cost_usd": 1.8e-07,
+      "finished_tools": {
+        "research": [
+          "search_corpus",
+          "tavily_search",
+          "tavily_extract"
+        ]
+      },
+      "first_token_seconds": 19.675,
+      "graph_error": false,
+      "id": "license-excluded",
+      "llm_calls": [
+        {
+          "agent": "supervisor",
+          "attempts": [
+            {
+              "cost_usd": 0.00084825,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 2.521,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 571,
+                "output_tokens": 112,
+                "reasoning_tokens": 44,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "supervisor",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.00084825
+        },
+        {
+          "agent": "research",
+          "attempts": [
+            {
+              "cost_usd": 0.002142,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 1.504,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 911,
+                "output_tokens": 32,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "research_synthesis",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.002142
+        },
+        {
+          "agent": "research",
+          "attempts": [
+            {
+              "cost_usd": 0.002958,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 1.849,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 1014,
+                "output_tokens": 93,
+                "reasoning_tokens": 12,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "research_synthesis",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.002958
+        },
+        {
+          "agent": "research",
+          "attempts": [
+            {
+              "cost_usd": 0.0071235,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 1.496,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 2619,
+                "input_tokens": 2622,
+                "output_tokens": 57,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "research_synthesis",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.0071235
+        },
+        {
+          "agent": "research",
+          "attempts": [
+            {
+              "cost_usd": 0.009826,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 4.002,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 2840,
+                "input_tokens": 2843,
+                "output_tokens": 272,
+                "reasoning_tokens": 63,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "research_synthesis",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.009826
+        },
+        {
+          "agent": "supervisor",
+          "attempts": [
+            {
+              "cost_usd": 0.0008955,
+              "failure_kind": null,
+              "first_text_seconds": null,
+              "outcome": "success",
+              "provider": "google",
+              "seconds": 2.151,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 894,
+                "output_tokens": 60,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "supervisor",
+          "model": "gemini-3.8-flash",
+          "outcome": "success",
+          "provider": "google",
+          "total_cost_usd": 0.0008955
+        },
+        {
+          "agent": "finalize",
+          "attempts": [
+            {
+              "cost_usd": 0.00359,
+              "failure_kind": null,
+              "first_text_seconds": 0.812,
+              "outcome": "success",
+              "provider": "openai",
+              "seconds": 2.093,
+              "usage": {
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "input_tokens": 880,
+                "output_tokens": 183,
+                "reasoning_tokens": 0,
+                "reported": true
+              }
+            }
+          ],
+          "call_site": "finalize",
+          "model": "gpt-6-sol",
+          "outcome": "success",
+          "provider": "openai",
+          "total_cost_usd": 0.00359
+        }
+      ],
+      "llm_route_rules": [
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "supervisor.fast"
+        },
+        {
+          "agent": "research",
+          "call_site": "research_synthesis",
+          "dimension": "capability",
+          "provider": "openai",
+          "rule_id": "research.grounded"
+        },
+        {
+          "agent": "research",
+          "call_site": "research_synthesis",
+          "dimension": "capability",
+          "provider": "openai",
+          "rule_id": "research.grounded"
+        },
+        {
+          "agent": "research",
+          "call_site": "research_synthesis",
+          "dimension": "capability",
+          "provider": "openai",
+          "rule_id": "research.grounded"
+        },
+        {
+          "agent": "research",
+          "call_site": "research_synthesis",
+          "dimension": "capability",
+          "provider": "openai",
+          "rule_id": "research.grounded"
+        },
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "dimension": "cost",
+          "provider": "google",
+          "rule_id": "supervisor.fast"
+        },
+        {
+          "agent": "finalize",
+          "call_site": "finalize",
+          "dimension": "hybrid",
+          "provider": "openai",
+          "rule_id": "finalize.integrate"
+        }
+      ],
+      "notices": [
+        "PEP 3 (Guidelines for Handling Bug Reports) is in the metadata database, but its text is not in the local licensed corpus (license class: missing), so the corpus has no chunks of it to cite. Its header facts are available locally; a public web page about it can still be read and cited as a web source.",
+        "The Research Agent reached its limit of 3 tool rounds (AGENT_MAX_TOOL_ROUNDS) and answered from the evidence gathered so far."
+      ],
+      "passed": true,
+      "providers": [
+        "google",
+        "openai"
+      ],
+      "query": "What does PEP 3 say about handling bug reports?",
+      "routes": [
+        {
+          "hop": 1,
+          "next_agent": "research",
+          "routing_reason": "The user is asking about the specific content and guidelines within PEP 3 regarding bug reports, which requires the Research Agent.",
+          "source": "llm"
+        },
+        {
+          "hop": 1,
+          "next_agent": "finish",
+          "routing_reason": "The Research Agent has already retrieved and summarized PEP 3's guidelines on handling bug reports from the public PEP page, fully answering the user's question.",
+          "source": "llm"
+        }
+      ],
+      "stopped_at_cap": false,
+      "tool_events": [
+        {
+          "agent": "research",
+          "lexical_status": "ok",
+          "markers": [],
+          "pep_filter": [
+            3
+          ],
+          "query": "PEP 3 guidelines procedures handling bug reports",
+          "retrieval_mode": "hybrid",
+          "status": "empty",
+          "tool": "search_corpus",
+          "type": "rag_retrieval"
+        },
+        {
+          "agent": "research",
+          "arguments": {
+            "include_domains": [
+              "peps.python.org"
+            ],
+            "max_results": 5,
+            "query": "PEP 3 Guidelines for Handling Bug Reports python peps text",
+            "search_depth": "basic",
+            "topic": "general"
+          },
+          "error_kind": null,
+          "latency_ms": 3792.8,
+          "markers": [
+            "W1",
+            "W2",
+            "W3",
+            "W4",
+            "W5"
+          ],
+          "result_count": 5,
+          "status": "ok",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "arguments": {
+            "extract_depth": "basic",
+            "query": "What does PEP 3 say about handling bug reports and what is its status?",
+            "urls": [
+              "https://peps.python.org/pep-0003/"
+            ]
+          },
+          "error_kind": null,
+          "latency_ms": 1152.2,
+          "markers": [
+            "W6"
+          ],
+          "result_count": 1,
+          "status": "ok",
+          "tool": "tavily_extract",
+          "type": "mcp_tool_call"
+        }
+      ],
+      "tools_by_agent": {
+        "research": [
+          "search_corpus",
+          "tavily_search",
+          "tavily_extract"
+        ]
+      },
+      "truth": null,
+      "turn_seconds": 20.958,
+      "turn_status": "completed"
+    }
+  ],
+  "worktree_dirty": false
+}

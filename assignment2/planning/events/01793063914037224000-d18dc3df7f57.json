@@ -1,0 +1,23 @@
+{
+  "details": {
+    "milestone_id": "M4",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T011749Z-start-m4.md",
+      "sha256": "4eb2c7eb16422cf5c9dd07c36cf308349e651e71ca7257486a12a190a8d07383"
+    },
+    {
+      "path": "planning/evidence/m4-start-pr26-pr27-merge-outcomes-20261027.json",
+      "sha256": "abb4602a15d0f17828879c2ca6234c75321664b024b8bce560737c328ecd8aa3"
+    }
+  ],
+  "git_commit": "9836f7c79cb28546fd3ce9184b29cfa31582e947",
+  "id": "01793063914037224000-d18dc3df7f57",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M4 started on a2/m4-supervisor-agents from 9836f7c after the PR #26 and #27 merge outcomes were linked.",
+  "timestamp_utc": "2026-10-27T01:18:34.037245+00:00"
+}

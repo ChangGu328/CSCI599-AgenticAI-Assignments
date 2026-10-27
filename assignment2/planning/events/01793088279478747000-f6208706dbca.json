@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-live-20261027T080108Z.json",
+      "sha256": "24daa56d5896b33875f130595d26271aa6a8ebaabdfba2ac9b62ec17ebaada66"
+    }
+  ],
+  "git_commit": "3c63b462f29f213043f0e0f7f5a6b1e79e3340ee",
+  "id": "01793088279478747000-f6208706dbca",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 full live run at 3c63b46 (code as at cf01932 and f12c108, ADR 0032 fixes; the owner's higher-limit Tavily key per ADR 0033; pre-approved cap USD 0.50, query set v3): PASSED. Estimated spend USD 0.2981, 13 Tavily calls, plus one pre-flight tavily_search; clean tree at start and end. T-MCP-03 live (tools/list, tavily_search with URLs, tavily_extract), the T-MCP-04 M4-part checks (invalid key: discovery succeeds, then a 401 inside a successful result; unreachable host: discovery fails; a degraded-web turn that answers with a notice while dependency_status reports Tavily degraded), all 8 development queries, and every suite check passed; no Tavily error in the query turns, no invalid markers, no not-run calls. Supersedes ed6bc15 as M4's live evidence (ADR 0032, ADR 0033).",
+  "timestamp_utc": "2026-10-27T08:04:39.478764+00:00"
+}

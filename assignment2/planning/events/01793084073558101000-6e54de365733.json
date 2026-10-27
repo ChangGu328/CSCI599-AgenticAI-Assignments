@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "1f37d6f0a61b76145a022d2fa86879b73c50f53d",
+  "id": "01793084073558101000-6e54de365733",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "ADR 0031 fixes: linear marker patterns (group item (?:[SW]\\s*)?\\d+; spaced groups start only at a whitespace-run start; tokens never start at whitespace); an open tail is a marker only if it follows the group grammar without the closing bracket (L1); the stream filter holds trailing whitespace and drops it at the end so streamed text equals the stored answer (L2) and holds group prefixes with any whitespace (L3); malformed-JSON tool calls become not_run agent errors with Notes and count as a tool round (M1); Tavily records response statuses through an httpx hook so a 429 lost by the MCP client is detected and retried, rechecks availability after the wait, never raises on unreadable results or huge values, and caps the wait at run time (validator removed); a worker builds its update before node_end. 29 new tests (test_marker_patterns.py with time bounds in a child process and an old-versus-new equivalence test; test_m4_delta_fixes.py incl. full-graph persistent-429 and transport-drop turns); 577 tests pass.",
+  "timestamp_utc": "2026-10-27T06:54:33.558117+00:00"
+}

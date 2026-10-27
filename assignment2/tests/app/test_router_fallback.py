@@ -316,6 +316,50 @@ async def test_turn_deadline_shortens_the_attempt_and_blocks_further_fallback() 
     deadline = time.monotonic() + 0.1
     with pytest.raises(LLMCallFailed, match="turn deadline") as caught:
         await executor.ainvoke(CallSite.SUPERVISOR, RouteSignals(), PROMPT, deadline=deadline)
-    assert [a.failure_kind for a in caught.value.attempts] == ["timeout"]
+    # ADR 0025 (review finding R6): an attempt cut short by the turn deadline is a
+    # "deadline" failure, which never counts toward the provider's circuit.
+    assert [a.failure_kind for a in caught.value.attempts] == ["deadline"]
     assert caught.value.attempts[0].seconds < 1.0
     assert models["openai"].calls == 0
+    assert executor.breaker.consecutive_failures("google") == 0
+
+
+@pytest.mark.asyncio
+async def test_stalled_non_streaming_attempt_falls_back_within_its_bound() -> None:
+    """ADR 0025 (review finding R5): a provider that never answers a structured or
+    tool-calling call is abandoned after the attempt bound, so a fallback still has
+    time inside the turn."""
+    import time
+
+    for call in ("structured", "invoke"):
+        models = fakes(google=Script(first_delay=5.0), openai=Script(text='{"answer": "ok"}'))
+        executor = make_executor(
+            models,
+            timeouts=Timeouts(first_output_seconds=60.0, call_seconds=180.0, attempt_seconds=0.2),
+        )
+        started = time.monotonic()
+        deadline = started + 3.0
+        if call == "structured":
+            result = await executor.astructured(
+                CallSite.SUPERVISOR, RouteSignals(), PROMPT, Answer, deadline=deadline
+            )
+        else:
+            result = await executor.ainvoke(
+                CallSite.DATA_SQL, RouteSignals(), PROMPT, deadline=deadline
+            )
+        assert time.monotonic() - started < 1.5
+        assert [a.provider for a in result.attempts] == ["google", "openai"]
+        assert result.attempts[0].failure_kind == "timeout"
+        assert result.routes[1].dimension == "fallback"
+
+
+def test_attempt_bounds_must_fit_the_turn() -> None:
+    from pydantic import ValidationError
+
+    from src.config import Settings
+
+    Settings(_env_file=None, llm_attempt_timeout_seconds=60, turn_deadline_seconds=240)  # type: ignore[call-arg]
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, llm_attempt_timeout_seconds=61, turn_deadline_seconds=240)  # type: ignore[call-arg]
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, finalize_reserve_seconds=300, turn_deadline_seconds=240)  # type: ignore[call-arg]

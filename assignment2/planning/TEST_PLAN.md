@@ -47,6 +47,7 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 | T-RAG-05 | Citation validity | Feed answers with valid, invalid, and missing markers | Valid markers map to retrieved chunks; invalid ones removed and traced | offline | M2 |
 | T-RAG-06 | Vector similarity retrieval | Paraphrased questions with labeled target chunks (ADR 0014: independently authored, every answering PEP labeled, run once) | Retrieval uses query embeddings on every query (hybrid fusion allowed, ADR 0015); hit rate at k meets the ADR threshold | live | M2 |
 | T-RAG-07 | Reproducible ingestion | Rebuild from the pinned source | Same chunk IDs and manifest digest | offline | M2 |
+| T-RAG-08 | Final-answer marker mapping (ADR 0024) | Feed the streaming and final checks valid, invalid, grouped, and partial `[S#]` and `[W#]` markers; run a graph turn whose final answer contains invalid markers | Every kept marker maps to a source read in the turn; every invalid marker is absent from the streamed and stored answer and listed in a `citation_check` trace event | offline | M4 |
 
 ## 4. Routing
 
@@ -78,7 +79,7 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 | T-MCP-01 | Tool bound to two agents | Inspect agent tool bindings | `tavily_search` bound to Research and Summary | offline | M4 |
 | T-MCP-02 | Same tool, different agents, different contexts | Graph run with a labeled fake MCP transport | Trace shows `tavily_search` called by both agents with their own arguments | offline | M4 |
 | T-MCP-03 | Transport and endpoint | Configuration test; live `tools/list` and one call | Streamable HTTP; key in the query parameter; no local process | offline, live | M1, M4 |
-| T-MCP-04 | Tavily unavailable | Bad key, unreachable host, and mid-request failure | App starts; health degraded with HTTP 200; answer with a notice | offline, live | M4, M6 |
+| T-MCP-04 | Tavily unavailable | Bad key, unreachable host, and mid-request failure. M4: the failure is captured in a graph turn and in `dependency_status` (offline doubles and the live invalid-key turn). M5: app start and `/health`. M6 fault matrix: a live failure during `tools/call` after a successful discovery, and an unreachable host in a full graph turn with a `dependency_status` reading (ADR 0029) | App starts; health degraded with HTTP 200; answer with a notice | offline, live | M4, M5, M6 |
 
 ## 7. State, reliability, and security
 
@@ -87,10 +88,10 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 | T-STATE-01 | Durable state store | Tests against the store emulator or a bounded live project | Write and read per session, isolation between sessions, degrade on failure | offline, live | M6 |
 | T-REL-01 | Fault matrix | Each dependency (each provider, Tavily, vector store, metadata DB, state store) x startup, request, shutdown | No crash; correct degraded health; streamed answer or `error` then `done` | offline | M6 |
 | T-REL-02 | Concurrency | Ten concurrent streams against one process, then live | All complete without errors | offline, live | M6, M8 |
-| T-REL-03 | Bounds | Oversized input, slow dependency, turn deadline | Clear 4xx or labeled answer; no hidden output cap | offline | M6 |
+| T-REL-03 | Bounds | Oversized input, slow dependency, turn deadline, and each loop guard (hop limit, tool rounds, calls per round) | Clear 4xx or labeled answer; each loop guard ends in an answer with a trace event and a Notes line; no hidden output cap | offline | M6 |
 | T-SEC-01 | Source control hygiene | Gitleaks on staged files and full history; ignore-policy tests; `.env.example` review | No findings; placeholders only | offline | M0, M10 |
 | T-SEC-02 | Image and deployment hygiene | Scan image layers; read Cloud Run configuration with value-free formats | No secret values in image, logs, or printed configuration | live | M7, M8 |
-| T-SEC-03 | Redaction | Run with a sentinel key; search logs, traces, and SSE output | Sentinel never appears; Tavily URL shown without its query string | offline | M4 |
+| T-SEC-03 | Redaction | Run with a sentinel key; search logs, traces, and SSE output | Sentinel never appears; Tavily URL shown without its query string | offline | M4, M5 |
 | T-SEC-04 | SQL tool safety | Writes, DDL, ATTACH, PRAGMA, multiple statements, slow queries | Rejected or bounded with a clear message; database unchanged | offline | M2, M4 |
 | T-SEC-05 | Untrusted content | Injection text in a corpus fixture and a fake web result | No tool-access change and no instruction override; content treated as data | offline | M6 |
 

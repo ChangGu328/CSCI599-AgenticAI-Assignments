@@ -53,12 +53,18 @@ RouteListener = Callable[[RouteDecision], Awaitable[None] | None]
 
 
 class Timeouts(BaseModel):
-    """Per-attempt time limits. They bound waiting; they never cap output."""
+    """Per-attempt time limits. They bound waiting; they never cap output.
+
+    `attempt_seconds` bounds one non-streaming attempt (`ainvoke`, `astructured`),
+    which has no separate first-output signal, so a stalled provider falls back in
+    time (ADR 0025). None means `call_seconds`.
+    """
 
     model_config = ConfigDict(frozen=True)
 
     first_output_seconds: float
     call_seconds: float
+    attempt_seconds: float | None = None
 
 
 class AttemptRecord(BaseModel):
@@ -238,6 +244,7 @@ class LLMExecutor:
         self.timeouts = timeouts or Timeouts(
             first_output_seconds=self.settings.llm_first_output_timeout_seconds,
             call_seconds=self.settings.llm_call_timeout_seconds,
+            attempt_seconds=self.settings.llm_attempt_timeout_seconds,
         )
         self.breaker = breaker or CircuitBreaker(
             self.settings.llm_circuit_failure_threshold,
@@ -300,16 +307,38 @@ class LLMExecutor:
                 decision.call_site, routes, attempts, "every eligible provider failed"
             ) from None
 
-    def _attempt_timeouts(self, deadline: float | None) -> Timeouts | None:
+    def _attempt_timeouts(
+        self, deadline: float | None, *, streaming: bool
+    ) -> tuple[Timeouts, bool] | None:
+        """Limits for the next attempt, and whether the turn deadline shortened them.
+
+        A non-streaming attempt is bounded by `attempt_seconds`; a streamed one by
+        the first-output and call limits. Either is cut to the time left.
+        """
+        call = self.timeouts.call_seconds
+        if not streaming and self.timeouts.attempt_seconds is not None:
+            call = min(call, self.timeouts.attempt_seconds)
+        first = min(self.timeouts.first_output_seconds, call)
         if deadline is None:
-            return self.timeouts
+            return Timeouts(first_output_seconds=first, call_seconds=call), False
         remaining = deadline - self._clock()
         if remaining <= 0:
             return None
-        return Timeouts(
-            first_output_seconds=min(self.timeouts.first_output_seconds, remaining),
-            call_seconds=min(self.timeouts.call_seconds, remaining),
+        cut = remaining < (first if streaming else call)
+        return (
+            Timeouts(first_output_seconds=min(first, remaining), call_seconds=min(call, remaining)),
+            cut,
         )
+
+    @staticmethod
+    def _classify(exc: BaseException, cut_by_deadline: bool) -> AttemptFailure:
+        """A timeout caused by the turn deadline is `deadline`, which never opens a
+        healthy provider's circuit (ADR 0025)."""
+        if cut_by_deadline and isinstance(exc, AttemptTimeout):
+            return AttemptFailure(
+                "deadline", type(exc).__name__, None, f"{exc.seconds:g} s were left in the turn"
+            )
+        return classify_exception(exc)
 
     # ------------------------------------------------------------ accounting
 
@@ -367,9 +396,10 @@ class LLMExecutor:
         failed: dict[Provider, AttemptFailure] = {}
         decision = self._first(call_site, signals)
         while True:
-            limits = self._attempt_timeouts(deadline)
-            if limits is None:
+            bounded = self._attempt_timeouts(deadline, streaming=False)
+            if bounded is None:
                 raise LLMCallFailed(call_site, routes, attempts, "the turn deadline was reached")
+            limits, cut = bounded
             routes.append(decision)
             await _notify(on_route, decision)
             state = _AttemptState(started=self._clock())
@@ -380,7 +410,7 @@ class LLMExecutor:
             except asyncio.CancelledError:
                 raise
             except Exception as exc:  # noqa: BLE001 - every provider failure falls back
-                failure = classify_exception(exc)
+                failure = self._classify(exc, cut)
                 attempts.append(self._record(decision, state, failure))
                 self._settle(decision, failure)
                 failed[decision.provider] = failure
@@ -534,9 +564,10 @@ class LLMExecutor:
         failed: dict[Provider, AttemptFailure] = {}
         decision = self._first(call_site, signals)
         while True:
-            limits = self._attempt_timeouts(deadline)
-            if limits is None:
+            bounded = self._attempt_timeouts(deadline, streaming=True)
+            if bounded is None:
                 raise LLMCallFailed(call_site, routes, attempts, "the turn deadline was reached")
+            limits, cut = bounded
             routes.append(decision)
             await _notify(on_route, decision)
             yield RouteEvent(decision)
@@ -560,7 +591,7 @@ class LLMExecutor:
             except asyncio.CancelledError:
                 raise
             except Exception as exc:  # noqa: BLE001 - every provider failure falls back
-                failure = classify_exception(exc)
+                failure = self._classify(exc, cut)
                 attempts.append(self._record(decision, state, failure))
                 self._settle(decision, failure)
                 if state.emitted_chars:

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-start-pr26-pr27-merge-outcomes-20261027.json",
+      "sha256": "abb4602a15d0f17828879c2ca6234c75321664b024b8bce560737c328ecd8aa3"
+    }
+  ],
+  "git_commit": "9836f7c79cb28546fd3ce9184b29cfa31582e947",
+  "id": "01793063913897146000-2be46b8a3947",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Linked the PR #26 (M3, merge 42fdf94 from verified head 3b83b63) and PR #27 (M2, merge 9836f7c from verified head a38ce65) merge outcomes; both merge trees equal their verified heads under assignment2.",
+  "timestamp_utc": "2026-10-27T01:18:33.897164+00:00"
+}
