@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "facb9c4241d5566fffdfa0441ad29a2447ed5473",
+  "id": "01793071872080728000-6f1590e4fdb0",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Test isolation fix found by the standalone-export check at facb9c4: the stubbed spend-guard test in tests/app/test_live_check.py no longer reads the generated metadata database, which an export does not contain; production code unchanged.",
+  "timestamp_utc": "2026-10-27T03:31:12.080739+00:00"
+}

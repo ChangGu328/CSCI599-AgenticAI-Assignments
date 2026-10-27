@@ -213,6 +213,11 @@ async def test_stubbed_run_skips_over_budget_turns_and_keeps_secrets_out(
     monkeypatch.setattr(live_check, "mcp_checks", fake_mcp)
     monkeypatch.setattr(live_check, "degraded_turn", fake_degraded)
     monkeypatch.setattr(live_check, "run_one", fake_run)
+    # The truth queries read the generated metadata database, which a standalone
+    # export does not contain; the spend guard does not depend on them.
+    monkeypatch.setattr(
+        live_check, "_truth", lambda spec, db: 375 if spec.get("truth_sql") else None
+    )
     settings = Settings.model_construct(tavily_api_key=SecretStr(SENTINEL))
     report = await live_check.online_report(settings, queries(), 0.30)
     dumped = json.dumps(report)
