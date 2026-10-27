@@ -1,0 +1,131 @@
+{
+  "captured_at_utc": "2026-10-27T23:33:26.347592+00:00",
+  "check": "Regression power of the M6 fixes since v1 (ADR 0040 regression discipline, ADR 0041 conditions): each new test module run against a git archive of d528e58 with only that test file copied in (a module that cannot import there is reported as such), plus mutation checks and reruns of the reviewers' probes where one exists.",
+  "head": "524877a",
+  "supersedes_in_part": "m6-regression-power-v1-20261027.json: its page row describes code withdrawn at 333b2c4 (the page items moved to session a2-m6-ui, ADR 0041); its R27, C2, and guard rows stand.",
+  "base_export": "git archive d528e58 assignment2, uv sync --locked --dev, in a scratch directory outside the repository",
+  "fixes": [
+    {
+      "commit": "e00bad4",
+      "items": "R8, R10 (P7)",
+      "tests": "tests/app/test_m6_store_copy.py (3; real failures in a child process: RLIMIT_FSIZE, a missing temp dir with tempfile.tempdir pinned)",
+      "on_base": "2 failed, 1 passed (the passing one is the successful-copy control)",
+      "on_head": "3 passed",
+      "changed_test": "tests/app/test_api_delta_fixes.py: the fake-copytree failure now fails through copyfile (R8 asked to replace the fake)"
+    },
+    {
+      "commit": "dbfad38",
+      "items": "R9, R11 (P8)",
+      "tests": "tests/app/test_m6_index_health.py (5)",
+      "on_base": "4 failed, 1 passed (control)",
+      "on_head": "5 passed",
+      "probe": "The reviewers' trunc_alt_probe on a copy of the real index with data_level0.bin cut to 52,128,922 bytes: reading the last stored vector raises 'Error getting embedding'; the new warm-up check reports 'failed (InternalError)' on the cut copy and 'ok (16591 chunks; probe query ok, first and last vectors ...)' on an intact copy. The reviewers recorded the old first-vector probe passing on the same cut.",
+      "changed_test": "tests/app/test_graph_health.py: the exact vector_index dict gains recent_search_failures and recent_searches (added keys, no assertion removed)"
+    },
+    {
+      "commit": "744f058",
+      "items": "R7 (P5)",
+      "tests": "tests/app/test_m6_cancel.py, stop during a hung stateful tools/call",
+      "on_base": "failed: the cancelled turn went on to make two more Research Agent model calls (roles: supervisor, research, research, research)",
+      "on_head": "passed: no model call after the cancel",
+      "probe": "The reviewers' p_web.py trace (stateful mode) showed a research model call starting 4.0 s after the client left; the new test reproduces that path at the graph level."
+    },
+    {
+      "commit": "d293613",
+      "items": "Closing DELETE of a stateful MCP session not bounded (M4 input, P6)",
+      "tests": "tests/app/test_m6_cancel.py, the labeled fake MCP server on a real loopback socket with its DELETE answer delayed 8 s",
+      "on_base": "failed: even discovery timed out (TavilyUnavailable)",
+      "mutation": "with the request hook removed the same failure appears; with it, the call ends within CLOSE_SECONDS + 1.5 s",
+      "on_head": "both cancel tests pass"
+    },
+    {
+      "commit": "dffec86",
+      "items": "M6 degrade path and history bound (P1, P2), fixing R4, R5, R6",
+      "tests": "tests/app/test_m6_state_degrade.py (10)",
+      "on_base": "collection error: the guard, build_saver, and bounded_messages do not exist at d528e58",
+      "mutation": "with the guard's cancellation check removed, the stopped-turn test fails (the stopped turn's checkpoint is written)",
+      "probe": "The reviewers' gate-state probe p_state.py, run with its savers behind GuardedSaver as the runtime now wires them: hang_write completes with state_save failed (TimeoutError) at 10.0 s (the reviewers recorded turn_timeout at deadline + 20 s on fe48b81); slow_read 2.5 s loads and saves memory (ok); hang_read_first and hang_read_all answer in 0.3 s with state_load unavailable (TimeoutError), state_save not_used, and a Notes line (a first draft spent the probe's whole 3 s deadline on the read; the read is now bounded to a tenth of the deadline); hang_read_after_graph reports not_checked (TimeoutError) after 8 s.",
+      "changed_tests": "tests/app/test_api_audit_fixes.py (the ADR 0039 interim 'turn fails' becomes 'answers without memory') and tests/app/test_api_delta_fixes.py (a timed-out read-back after a confirmed write is not_checked, not unavailable)"
+    },
+    {
+      "commit": "16e98de",
+      "items": "P1 condition: the fault matrix's conversation-store rows",
+      "tests": "tests/app/test_fault_matrix.py, four store faults x startup, request, shutdown",
+      "on_head": "12 cells pass (the matrix: 69 cells, 67 pass, 2 strict xfails for P13)"
+    },
+    {
+      "commit": "4a05379",
+      "items": "R1, R2 (P3)",
+      "tests": "tests/app/test_m6_redaction.py (20)",
+      "on_base": "17 failed, 3 passed (credential controls)",
+      "on_head": "20 passed",
+      "probe": "The reviewers' verify-sec-redaction-0 unit_probe on the new code: every case idempotent; no ordinary text changed (both URLs of the Chinese sentence kept); the credential URL still stripped; the three-pass token chain and the SSE frame text equal one pass."
+    },
+    {
+      "commit": "8ae3fca",
+      "items": "Quadratic marker stream filter on long whitespace; Unicode whitespace after an unclosed final marker (M4 inputs, P4)",
+      "tests": "tests/app/test_m6_marker_stream.py (15)",
+      "on_base": "9 failed, 6 passed (controls)",
+      "on_head": "15 passed",
+      "timing": "base: 20,000 spaces 0.106 s, 40,000 0.391 s, 80,000 1.572 s; head: 200,000 spaces 0.066 s"
+    },
+    {
+      "commit": "0a3d102",
+      "items": "C1, R3 (P4)",
+      "tests": "tests/app/test_m6_secret_tail.py (8)",
+      "on_base": "8 failed (the 5 graph turns: a configured key split inside itself by a five-character stream reached the token frames)",
+      "on_head": "8 passed",
+      "found_while_testing": "A first draft masked long key starts inside the hold, which released the key's remainder; the hold now masks complete secrets only and long starts are masked on emission.",
+      "hold_back_measurement": "Four synthetic keys of production lengths, the live run 3 answer excerpts and sample text in 3-, 4-, and 6-character chunks: 1,627 chunks; no first frame and no chunk held entirely; 189 chunks (11.6 percent) held a 1 to 2 character tail until the next chunk; at most 6 microseconds per chunk. The first token frame is not delayed in ordinary text."
+    },
+    {
+      "commit": "c52eb71",
+      "items": "src/rag/citations.py pattern shape (M4 input, P9)",
+      "tests": "tests/app/test_m6_citation_patterns.py (5; child processes with a time limit)",
+      "on_base": "3 failed, 2 passed (controls); base timings: _PARTIAL 3.1 s at 36 characters and over 10 s at 44; _SPACE_GROUP over 10 s with 3,000 leading spaces",
+      "on_head": "5 passed; each pattern under 1 ms on the same inputs",
+      "equivalence": "60,000 random marker-like strings: matches, substitutions, and full matches identical to the old patterns"
+    },
+    {
+      "commit": "9aeb3a4",
+      "items": "Unencodable text from tool output (ADR 0039 input, P10)",
+      "tests": "tests/app/test_m6_encodable_tools.py (2)",
+      "on_base": "2 failed (the Research Agent's next model call received the lone surrogate)",
+      "on_head": "2 passed"
+    },
+    {
+      "commit": "560f292",
+      "items": "Research Agent round limit (M4 input, P11; a prompt change)",
+      "tests": "tests/app/test_m6_round_note.py (1)",
+      "on_base": "1 failed",
+      "on_head": "1 passed",
+      "note": "Changes live behavior: the freeze record must say so."
+    },
+    {
+      "commit": "cae6e8b",
+      "items": "Live report lacks attempts and waited_seconds (M4 completion record, P12)",
+      "tests": "tests/app/test_m6_live_report.py (1)",
+      "on_base": "1 failed",
+      "on_head": "1 passed"
+    },
+    {
+      "commit": "30d9653",
+      "items": "R21",
+      "evidence": "m6-gitleaks-r21-review-20261027.json: negative checks (another directory's planning/events/ flagged now) and clean scans"
+    },
+    {
+      "commit": "9959845, 74b3a3e",
+      "items": "R12 (docs), R22 (correction record)",
+      "evidence": "docs/sections/api-and-frontend.md; m6-correction-adr0038-open-item-20261027.json"
+    }
+  ],
+  "acceptance_checks_added": {
+    "T-REL-02 offline": "tests/app/test_m6_concurrency.py (1909850): ten concurrent streams on one process",
+    "T-SEC-05 offline": "tests/app/test_m6_untrusted.py (1f9b10d): 1 passed, 1 strict xfail for P15",
+    "T-REL-03 offline": "tests/app/test_m6_bounds.py (b8c1d08): 6 passed",
+    "T-STATE-01 offline": "the emulator checks in scripts/verify_firestore_saver.py (ee3ae6f) and tests/app/test_state_guard.py; a recorded emulator run at a clean head follows",
+    "held-out evaluator": "tests/app/test_m6_heldout_runner.py (524877a): 5 passed"
+  },
+  "suite_at_head": "uv run --frozen pytest -q at 0a3d102 (the last full run before this record): 858 passed, 3 strict xfails, 209 subtests; later commits ran their own modules and the neighbouring suites. The full exact-head set runs at the final head.",
+  "open": "P13, P14, P15 await the coordinator; the page items are session a2-m6-ui's and are measured after the merge."
+}
