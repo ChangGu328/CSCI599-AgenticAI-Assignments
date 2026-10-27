@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-offline-checks-v2-20261027.json",
+      "sha256": "961be927c43db1f3aed95f8e574c795942e0939fb132713c1e5f6e4410b2d492"
+    }
+  ],
+  "git_commit": "706a6a9e0deff152e5955100f98ddcc2c14c733c",
+  "id": "01793122218222063000-45923bc2e749",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 offline checks v2 after the ADR 0036 audit fixes (code 4ed3fc7): worktree and a standalone export of 706a6a9 pass workflow check, unittest, pytest (686 and 685 plus 1 by-design skip, 209 subtests), ruff, format, mypy, audit, and offline compatibility; the regression tests fail on the 92fb7f5 code.",
+  "timestamp_utc": "2026-10-27T17:30:18.222084+00:00"
+}

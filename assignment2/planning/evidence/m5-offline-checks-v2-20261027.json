@@ -1,0 +1,57 @@
+{
+  "captured_at_utc": "2026-10-27T17:30:18.177591+00:00",
+  "milestone": "M5",
+  "supersedes": "m5-offline-checks-v1-20261027.json (checked code ff15789), for the code after the ADR 0036 audit fixes",
+  "scope": "Offline M5 exit checks and the assignment-local check set after the audit fixes, through the workflow recorder on clean heads, plus a standalone git archive export. No provider, Tavily, or embedding call.",
+  "checked_code_commit": "4ed3fc7",
+  "code_note": "Production code last changed at 1ce5efe (API, runner, finalize, store, config) and a471e16 (page); 1308ea7 added ADR 0036 and the docs section; 4ed3fc7 changed only the labeled double server. The recorder runs 4ed3fc7 to 706a6a9 differ only in planning/events and planning/evidence.",
+  "branch": "a2/m5-sse-frontend",
+  "recorder_labels": [
+    "m5-workflow-check-v3",
+    "m5-unittest-v3",
+    "m5-pytest-v3",
+    "m5-ruff-v3",
+    "m5-ruff-format-v3",
+    "m5-mypy-v3",
+    "m5-dependency-audit-v3",
+    "m5-compatibility-offline-v3"
+  ],
+  "recorder_runs_git_dirty": false,
+  "results_worktree": {
+    "workflow_check": "passed",
+    "unittest_foundation": "OK, 40 tests",
+    "pytest": "686 passed, 209 subtests passed",
+    "ruff_check": "All checks passed",
+    "ruff_format_check": "281 files already formatted",
+    "mypy_strict": "no issues in 71 source files",
+    "dependency_audit": "passed",
+    "compatibility_offline": "passed"
+  },
+  "results_standalone_export": {
+    "export": "git archive 706a6a9 assignment2 into an empty directory (no .git, no .env, no generated index)",
+    "uv_sync_locked_dev": "ok",
+    "unittest_foundation": "OK (1 skipped by design: no semester ignore-policy mirror)",
+    "pytest": "685 passed, 1 skipped (the same ignore-policy mirror test), 209 subtests passed",
+    "ruff_check": "All checks passed",
+    "ruff_format_check": "281 files already formatted",
+    "mypy_strict": "no issues in 71 source files",
+    "workflow_check": "passed",
+    "compatibility_offline": "passed"
+  },
+  "node_tests": "tests/app/test_page_render.py ran in both (node v26.8.1 present); it is skipped where node is absent.",
+  "audit_regression_power": "test_api_audit_fixes.py's two disconnect tests, and five of the six test_page_render.py tests, fail when run against the 92fb7f5 versions of src/api/chat.py and static/app.js (checked on 2026-10-27); the sixth (CRLF) is covered by the reader test, which also fails on the old code.",
+  "exit_check_status": {
+    "T-UI-01": "passed offline (static page contract; frontend component in /health)",
+    "T-UI-05": "passed offline, including providers_unavailable error then done, a frame that cannot be encoded, and non-finite numbers",
+    "T-UI-06": "local part passed offline (frame arrival over a real socket); long text now streams as several token frames",
+    "T-UI-07": "server side passed offline (422 for empty, oversized, unencodable, or newline-terminated input; 409; Reset isolation; disconnect cancels the turn before the session frees)",
+    "T-UI-02, T-UI-03, T-UI-04": "page rendering passed over labeled doubles in the built-in browser (Markdown, nested lists, links, memory rows rechecked after the fixes); real-provider browser evidence is the pending live run",
+    "T-SEC-03 (SSE part)": "passed offline, now including the done frame built from leaky summary fields and the access-log filter on uvicorn's formatter",
+    "T-MCP-04 (M5 part)": "passed offline (uvicorn main:app with Tavily unreachable: /health 200 degraded)"
+  },
+  "not_run_here": [
+    "Live provider and Tavily calls (the pre-approved 8-turn run comes next)",
+    "Firestore emulator verification (src/state unchanged)",
+    "Gitleaks history scans (final exact-head set)"
+  ]
+}
