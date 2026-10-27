@@ -498,3 +498,94 @@ def test_the_citations_panel_says_why_a_turn_has_no_sources() -> None:
     assert "marker-unsent" in shots["dropped"]["turns"][1]["chips"][0]["className"]
     cited_chip = shots["cited"]["turns"][4]["chips"][0]
     assert cited_chip["className"] == "marker marker-s" and not cited_chip["disabled"]
+
+
+# ------------------------------------------------------------------ R26
+
+
+def test_the_routing_box_after_a_graph_crash_counts_what_the_trace_shows() -> None:
+    """R26: when the graph raises inside the supervisor step, the routed call and the
+    hop reach the page but the server's summary counts neither. The box must not
+    contradict itself, and an agent that never started is "routed to", not invoked."""
+    crash = [
+        trace("turn_start", query_chars=5),
+        memory("state_load", "empty"),
+        trace("node_start", node="supervisor"),
+        route("supervisor"),
+        call("supervisor"),
+        trace(
+            "agent_route",
+            hop=1,
+            next_agent="research",
+            routing_reason="a question about PEP content",
+            source="llm",
+        ),
+        trace("node_end", node="supervisor", next_agent="research"),
+        ["error", {"message": "The turn failed unexpectedly (RuntimeError)."}],
+        memory("state_save", "empty"),
+        turn_end(status="error", hops=0, agents=[], llm_calls_routed=0, providers=["google"]),
+        done(status="error", hops=0, llm_calls_routed=0, providers=["google"], turn_ms=600.0),
+    ]
+    normal = [
+        trace("turn_start", query_chars=5),
+        trace("node_start", node="supervisor"),
+        route("supervisor"),
+        call("supervisor"),
+        trace("agent_route", hop=1, next_agent="research", routing_reason="corpus", source="llm"),
+        trace("node_start", node="research", agent="research", subtask="find it"),
+        route("research_synthesis", "openai"),
+        call("research_synthesis", "openai"),
+        trace("node_end", node="research", agent="research", status="ok"),
+        trace("node_start", node="supervisor"),
+        route("supervisor"),
+        call("supervisor"),
+        trace("agent_route", hop=1, next_agent="finish", routing_reason="done", source="llm"),
+        trace("node_start", node="finalize"),
+        route("finalize", "anthropic"),
+        call("finalize", "anthropic"),
+        ["token", {"text": "An answer."}],
+        turn_end(hops=1, agents=["research"], llm_calls_routed=4, citations=0),
+        done(hops=1, llm_calls_routed=4, citations=0, turn_ms=600.0),
+    ]
+    finish_crash = [
+        *normal[:13],
+        ["error", {"message": "The turn failed unexpectedly (RuntimeError)."}],
+        turn_end(status="error", hops=1, agents=["research"], llm_calls_routed=3),
+        done(status="error", hops=1, llm_calls_routed=3, turn_ms=600.0),
+    ]
+    steps = [
+        {"do": "respond", "frames": crash},
+        {"do": "send", "query": "simulate crash"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "crash"},
+        {"do": "respond", "frames": normal},
+        {"do": "send", "query": "a normal turn"},
+        {"do": "advance", "ms": 100},
+        {"do": "respond", "frames": finish_crash},
+        {"do": "send", "query": "crash after finish"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "after"},
+    ]
+    shots = run(steps)["snapshots"]
+    box = shots["crash"]["turns"][0]
+    assert box["agents"] == "Agents invoked: none; routed to but did not start: Research Agent"
+    assert box["hops"] == [
+        "Hop 1: routed to Research Agent (did not start) - a question about PEP content"
+    ]
+    assert box["meta"].startswith("0.6 s | 1 hop | 1 routed LLM call | 0 citations")
+    turn_row = shots["crash"]["trace"][-1]
+    assert turn_row.startswith("Turn error: 0.6 s, 0 hops")
+    assert turn_row.endswith("These counts cover only the steps saved before the failure.")
+
+    normal_box = shots["after"]["turns"][1]
+    assert normal_box["agents"] == "Agents invoked: Research Agent"
+    assert normal_box["hops"] == [
+        "Hop 1: Research Agent - corpus",
+        "Finish: write the final answer - done",
+    ]
+    assert normal_box["meta"].startswith("0.6 s | 1 hop | 4 routed LLM calls |")
+
+    late = shots["after"]["turns"][2]
+    assert late["agents"] == "Agents invoked: Research Agent"
+    assert late["hops"][-1] == "Finish chosen (the final answer step did not start) - done"
+    assert late["meta"].startswith("0.6 s | 1 hop | 3 routed LLM calls |")

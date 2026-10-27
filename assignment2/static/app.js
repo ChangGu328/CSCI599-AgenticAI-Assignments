@@ -530,9 +530,11 @@
       case "notice":
         return { label: "Notice", text: event.text || "" };
       case "turn_end":
+        // After a graph failure the server's counts cover only the steps saved before
+        // it; the routing box counts the routes the trace shows (R26).
         return {
           label: "Turn",
-          text: `Turn ${event.status}: ${seconds(event.turn_ms)}, ${plural(event.hops || 0, "hop")}, agents: ${(event.agents || []).map(agentName).join(", ") || "none"}; providers: ${(event.providers || []).map(providerName).join(", ") || "none"}.`,
+          text: `Turn ${event.status}: ${seconds(event.turn_ms)}, ${plural(event.hops || 0, "hop")}, agents: ${(event.agents || []).map(agentName).join(", ") || "none"}; providers: ${(event.providers || []).map(providerName).join(", ") || "none"}.${event.status === "error" ? " These counts cover only the steps saved before the failure." : ""}`,
         };
       case "token_reset":
         return { label: "Answer restarted", text: `The streamed answer was discarded and restarted (${event.reason || "fallback"}).` };
@@ -745,27 +747,69 @@
 
   // ------------------------------------------------------------------ routing summary
 
+  // What the trace shows of the supervisor's routing: each agent_route with whether
+  // its agent started (a node_start for it followed), the hop count, and the number
+  // of routed LLM calls. These match the server's summary on a normal turn and stay
+  // consistent with the hops and calls listed here after a graph failure (R26).
+  function routeFacts(turn) {
+    const routes = [];
+    let hops = 0;
+    let routedCalls = 0;
+    for (const e of turn.events) {
+      if (e.type === "agent_route") {
+        routes.push({ route: e, started: false });
+        hops = Math.max(hops, Number(e.hop) || 0);
+      } else if (e.type === "llm_route") {
+        routedCalls += 1;
+      } else if (e.type === "node_start" && routes.length) {
+        const last = routes[routes.length - 1];
+        const node = last.route.next_agent === "finish" ? "finalize" : last.route.next_agent;
+        if (node === e.node) last.started = true;
+      }
+    }
+    return { routes, hops, routedCalls };
+  }
+
   function renderRouting(turn) {
     const box = turn.view.routing;
     box.replaceChildren();
     box.appendChild(el("p", "routing-title", "Routing for this turn"));
-    const routes = turn.events.filter((e) => e.type === "agent_route");
-    const agents = routes.filter((e) => e.next_agent !== "finish").map((e) => agentName(e.next_agent));
+    const facts = routeFacts(turn);
+    const routes = facts.routes.map((r) => r.route);
+    const workers = facts.routes.filter((r) => r.route.next_agent !== "finish");
+    // While the turn runs, a routed agent is about to start; afterwards one that never
+    // started is "routed to", not invoked.
+    const notStarted = (r) => !r.started && !turn.streaming;
+    const agents = workers.filter((r) => !notStarted(r)).map((r) => agentName(r.route.next_agent));
+    const skipped = workers.filter(notStarted).map((r) => agentName(r.route.next_agent));
     const summary = el("p", "routing-agents");
     summary.appendChild(el("span", "field", "Agents invoked: "));
     let invoked = "deciding...";
     if (agents.length) invoked = agents.join(" -> ");
+    else if (skipped.length) invoked = "none";
     else if (routes.length) invoked = "none (answered directly)";
     else if (!turn.streaming) invoked = "none (the turn did not run)";
     summary.appendChild(document.createTextNode(invoked));
+    if (skipped.length) {
+      summary.appendChild(document.createTextNode("; "));
+      summary.appendChild(el("span", "field", "routed to but did not start: "));
+      summary.appendChild(document.createTextNode(skipped.join(", ")));
+    }
     box.appendChild(summary);
 
     if (routes.length) {
       const list = el("ol", "routing-hops");
-      for (const r of routes) {
+      for (const fact of facts.routes) {
+        const r = fact.route;
         const item = el("li");
         const finish = r.next_agent === "finish";
-        item.appendChild(el("strong", null, finish ? "Finish: write the final answer" : `Hop ${r.hop}: ${agentName(r.next_agent)}`));
+        let label = finish ? "Finish: write the final answer" : `Hop ${r.hop}: ${agentName(r.next_agent)}`;
+        if (notStarted(fact)) {
+          label = finish
+            ? "Finish chosen (the final answer step did not start)"
+            : `Hop ${r.hop}: routed to ${agentName(r.next_agent)} (did not start)`;
+        }
+        item.appendChild(el("strong", null, label));
         item.appendChild(document.createTextNode(` - ${r.routing_reason || "no reason given"}`));
         if (r.source && r.source !== "llm") item.appendChild(el("span", "tag", r.source));
         list.appendChild(item);
@@ -827,7 +871,7 @@
         el(
           "p",
           "routing-meta",
-          `${seconds(s.turn_ms)} | ${plural(s.hops || 0, "hop")} | ${plural(s.llm_calls_routed || 0, "routed LLM call")} | ${plural(s.citations || 0, "citation")} | answer: ${s.answer_status || "n/a"}${s.agent_errors ? ` | ${plural(s.agent_errors, "captured error")}` : ""}`,
+          `${seconds(s.turn_ms)} | ${plural(facts.hops, "hop")} | ${plural(facts.routedCalls, "routed LLM call")} | ${plural(s.citations || 0, "citation")} | answer: ${s.answer_status || "n/a"}${s.agent_errors ? ` | ${plural(s.agent_errors, "captured error")}` : ""}`,
         ),
       );
     }
