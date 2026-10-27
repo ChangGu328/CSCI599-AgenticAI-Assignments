@@ -69,9 +69,17 @@
    index. The file is an allowlist like `.dockerignore`. Observed with
    `gcloud meta list-files-for-upload` (local, no cloud call): once gcloud
    re-includes a directory it keeps that directory's whole content, so each data
-   directory is re-included and then emptied again before its files. The upload
-   is then exactly 80 files: the Dockerfile, `.dockerignore`, and what the
-   Dockerfile copies.
+   directory is re-included and then emptied again before its files.
+   - **Correction (2026-10-27T22:3xZ, after the first image build).** The first
+     version re-emptied the data directories with unanchored rules (`data/*`),
+     which gitignore syntax also matches at `src/data/`. Its upload was 80 files
+     and silently lacked `src/data/` (the metadata database builder and the SQL
+     tool), so a Cloud Build image would have failed to import the Data Agent's
+     tool. `verify_container.py context` found it by comparing the upload with the
+     build context. Every allow rule is now anchored (`!/...`), the data rules too
+     (`/data/*`), and the contract check rejects an allow rule without `!/` and an
+     exclusion that is neither `/...` nor `**/...`. The upload is now exactly 83
+     files: the Dockerfile, `.dockerignore`, and the 81 files of the build context.
 6. **Entry point.** `CMD ["sh", "-c", "exec uvicorn main:app --host 0.0.0.0
    --port \"${PORT:-8080}\" --timeout-graceful-shutdown 4"]`.
    - `exec` makes uvicorn PID 1, so it receives SIGTERM itself.

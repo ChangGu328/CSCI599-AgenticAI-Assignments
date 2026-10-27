@@ -124,10 +124,20 @@ class IgnoreFileTests(unittest.TestCase):
 
     def test_committed_ignore_files_are_allowlists(self) -> None:
         self.assertEqual([], self.check_docker(self.docker))
-        self.assertEqual(
-            [],
-            vc.allowlist_issues("g", self.gcloud, vc.GCLOUD_ALLOW, vc.GCLOUD_NEVER, False),
+        self.assertEqual([], self.check_gcloud(self.gcloud))
+
+    def check_gcloud(self, text: str) -> list[str]:
+        return list(
+            vc.allowlist_issues("g", text, vc.GCLOUD_ALLOW, vc.GCLOUD_NEVER, False, anchored=True)
         )
+
+    def test_an_unanchored_gcloud_rule_is_caught(self) -> None:
+        # "data/*" without "/" also matched src/data/ and dropped the SQL tool from
+        # the upload (found by the context check on the first build).
+        mutated = self.gcloud.replace("\n/data/*\n", "\ndata/*\n")
+        self.assertNotEqual(self.gcloud, mutated)
+        found = self.check_gcloud(mutated)
+        self.assertTrue(any("not anchored" in issue and "data/*" in issue for issue in found))
 
     def test_mutations_are_caught(self) -> None:
         cases = {
@@ -147,7 +157,7 @@ class IgnoreFileTests(unittest.TestCase):
 
     def test_gcloud_upload_keeps_the_generated_index(self) -> None:
         lines = vc.ignore_lines(self.gcloud)
-        for needed in ("!chroma_index/**", "!data/generated/peps.sqlite", "!Dockerfile"):
+        for needed in ("!/chroma_index/**", "!/data/generated/peps.sqlite", "!/Dockerfile"):
             self.assertIn(needed, lines)
         self.assertNotIn("#!include:.gitignore", self.gcloud)
 

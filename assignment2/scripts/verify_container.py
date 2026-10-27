@@ -90,17 +90,18 @@ DOCKER_ALLOW = (
     "data/generated/peps.sqlite",
 )
 DOCKER_NEVER = ("**/__pycache__", "**/*.py[cod]", "**/.env", "**/.env.*", "**/node_modules")
+# Anchored with "/": an unanchored rule such as "data/*" also matches src/data/.
 GCLOUD_ALLOW = (
-    "Dockerfile",
-    ".dockerignore",
-    "main.py",
-    "requirements.txt",
-    "src/**",
-    "static/**",
-    "chroma_index/**",
-    "data/corpus/manifest-v2.json",
-    "data/generated/index_manifest.json",
-    "data/generated/peps.sqlite",
+    "/Dockerfile",
+    "/.dockerignore",
+    "/main.py",
+    "/requirements.txt",
+    "/src/**",
+    "/static/**",
+    "/chroma_index/**",
+    "/data/corpus/manifest-v2.json",
+    "/data/generated/index_manifest.json",
+    "/data/generated/peps.sqlite",
 )
 GCLOUD_NEVER = ("**/__pycache__/", "**/*.py[cod]", "**/.env", "**/.env.*", "**/node_modules/")
 # Directories whose files all belong in the image (minus caches).
@@ -444,14 +445,29 @@ def ignore_lines(text: str) -> list[str]:
 
 
 def allowlist_issues(
-    name: str, text: str, allow: Sequence[str], never: Sequence[str], exact: bool
+    name: str,
+    text: str,
+    allow: Sequence[str],
+    never: Sequence[str],
+    exact: bool,
+    anchored: bool = False,
 ) -> list[str]:
     """An ignore file that excludes everything, lets the allowlist back in, then
-    excludes the never-list again (later lines win)."""
+    excludes the never-list again (later lines win). With `anchored` (gitignore
+    syntax), each allow rule starts at the top level ("!/"), and each exclusion
+    either does too ("/") or says explicitly that it matches at any depth ("**/")."""
     issues: list[str] = []
     lines = ignore_lines(text)
     if not lines or lines[0] != "*":
         issues.append(f"{name}: the first rule is not '*' (exclude everything)")
+    if anchored:
+        loose = [
+            line
+            for line in lines[1:]
+            if not line.startswith(("!/", "/", "**/")) or line.startswith("!**/")
+        ]
+        if loose:
+            issues.append(f"{name}: rules not anchored with '/': {', '.join(loose)}")
     if any(line.startswith("#!include") for line in text.splitlines()):
         issues.append(f"{name}: includes another ignore file")
     allowed = [line[1:] for line in lines if line.startswith("!")]
@@ -535,7 +551,9 @@ def contract(root: Path = ROOT) -> dict[str, Any]:
     facts["dockerfile"] = docker_facts
     issues += docker_issues
     issues += allowlist_issues(".dockerignore", dockerignore, DOCKER_ALLOW, DOCKER_NEVER, True)
-    issues += allowlist_issues(".gcloudignore", gcloudignore, GCLOUD_ALLOW, GCLOUD_NEVER, False)
+    issues += allowlist_issues(
+        ".gcloudignore", gcloudignore, GCLOUD_ALLOW, GCLOUD_NEVER, False, anchored=True
+    )
     req_facts, req_issues = requirements_issues(requirements)
     facts["requirements"] = req_facts
     issues += req_issues
