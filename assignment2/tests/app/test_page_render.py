@@ -1,0 +1,209 @@
+"""The chat page's Markdown renderer and SSE reader, run in Node against a minimal DOM
+shim (coordinator audit of 92fb7f5, findings 4, 16, 19, 20, 21, 33).
+
+The test takes the real functions out of `static/app.js` (from `function el(` to
+the render scheduler) and runs them in `node`. The shim implements only what those
+functions use. When `node` is not installed the test is skipped: the page itself
+needs no Node, only these checks do. The stored M4 live answers are rendered too, to
+show that no Markdown marker is left as visible text.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+from typing import Any
+
+import pytest
+
+from src.config import ASSIGNMENT_ROOT
+
+APP_JS = ASSIGNMENT_ROOT / "static" / "app.js"
+NODE = shutil.which("node")
+pytestmark = pytest.mark.skipif(NODE is None, reason="node is not installed")
+
+SHIM = r"""
+class Node_ {
+  constructor(tag) {
+    this.tag = tag; this.children = []; this.attrs = {}; this.className = ""; this._text = "";
+  }
+  appendChild(child) { this.children.push(child); return child; }
+  replaceChildren() { this.children = []; }
+  addEventListener() {}
+  setAttribute(k, v) { this.attrs[k] = String(v); }
+  set textContent(v) { this.children = []; this._text = String(v); }
+  get textContent() { return this._text + this.children.map((c) => c.textContent).join(""); }
+  set href(v) { this.attrs.href = v; } get href() { return this.attrs.href; }
+  set start(v) { this.attrs.start = String(v); }
+  set target(v) { this.attrs.target = v; } set rel(v) { this.attrs.rel = v; }
+  set type(v) {} set title(v) {}
+}
+class Text_ {
+  constructor(t) { this.tag = "#text"; this.text = t; }
+  get textContent() { return this.text; }
+}
+const document = { createElement: (t) => new Node_(t), createTextNode: (t) => new Text_(t) };
+const window = { location: { href: "http://app.local/" } };
+function selectTurn() {}
+const els = {};
+function show(n) {
+  if (n.tag === "#text") return n.text.replace(/</g, "&lt;");
+  const attrs = Object.entries(n.attrs).map(([k, v]) => ` ${k}="${v}"`).join("");
+  const cls = n.className ? ` class="${n.className}"` : "";
+  return `<${n.tag}${cls}${attrs}>${n._text}${n.children.map(show).join("")}</${n.tag}>`;
+}
+"""
+
+RUNNER = r"""
+const input = JSON.parse(require("fs").readFileSync(0, "utf8"));
+const out = {};
+const turn = { id: "t1" };
+for (const [name, text] of Object.entries(input.render)) {
+  const box = new Node_("div");
+  renderAnswer(box, text, turn);
+  out[name] = { html: show(box), text: box.textContent };
+}
+out.urls = input.urls.map((u) => safeUrl(u));
+(async () => {
+  out.streams = {};
+  for (const [name, chunks] of Object.entries(input.streams)) {
+    const frames = [];
+    const encoder = new TextEncoder();
+    let i = 0;
+    const read = async () => (i < chunks.length
+      ? { value: encoder.encode(chunks[i++]), done: false }
+      : { done: true });
+    const response = { body: { getReader: () => ({ read }) } };
+    await readEventStream(response, (f) => frames.push(f), () => {});
+    out.streams[name] = frames;
+  }
+  process.stdout.write(JSON.stringify(out));
+})();
+"""
+
+
+def page_functions() -> str:
+    source = APP_JS.read_text(encoding="utf-8")
+    start = source.index("  function el(tag, className, text) {")
+    end = source.index("  // Re-render at most every RENDER_MS")
+    return source[start:end]
+
+
+def run(render: dict[str, str], urls: list[str] | None = None, streams: Any = None) -> Any:
+    script = SHIM + page_functions() + RUNNER
+    payload = json.dumps({"render": render, "urls": urls or [], "streams": streams or {}})
+    assert NODE is not None
+    result = subprocess.run(
+        [NODE, "-e", script], input=payload, capture_output=True, text=True, timeout=60
+    )
+    assert result.returncode == 0, result.stderr
+    return json.loads(result.stdout)
+
+
+def test_inline_markdown_renders_as_elements_not_raw_text() -> None:
+    out = run(
+        {
+            "italic": "It is the *walrus operator* and _containing scope_ [S1].",
+            "link": "Read [the downloads page](https://www.python.org/downloads/) now.",
+            "bold_marker": "**Python 3.14 is out [W1].** More text.",
+            "url_punct": "See https://peps.python.org/pep-0008/, then continue.",
+            "not_italic": "Use a*b*c and snake_case_names and 2 * 3 * 4.",
+            "unsafe_link": "Click [here](javascript:alert(1)) please.",
+        }
+    )
+    assert "<em>walrus operator</em>" in out["italic"]["html"]
+    assert "<em>containing scope</em>" in out["italic"]["html"]
+    assert "*" not in out["italic"]["text"] and "_containing" not in out["italic"]["text"]
+    assert '<a class="inline-link" href="https://www.python.org/downloads/"' in out["link"]["html"]
+    assert out["link"]["text"] == "Read the downloads page now."
+    assert '<button class="marker marker-w">W1</button>' in out["bold_marker"]["html"]
+    assert out["bold_marker"]["html"].startswith("<div><p><strong>")
+    assert 'href="https://peps.python.org/pep-0008/"' in out["url_punct"]["html"]
+    assert "</a>, then continue." in out["url_punct"]["html"]
+    assert "<em>" not in out["not_italic"]["html"]
+    assert "javascript:" not in out["unsafe_link"]["html"].split("href=")[-1][:20]
+    assert 'href="javascript' not in out["unsafe_link"]["html"]
+
+
+def test_lists_nest_and_keep_their_numbering() -> None:
+    text = (
+        "Steps:\n\n1. First step\n   - detail a\n   - detail b\n2. Second step\n\n"
+        "3. Third step after a blank line\n\n- plain bullet\n  continued line\n\nAfter."
+    )
+    html = run({"lists": text})["lists"]["html"]
+    assert html.count("<ol>") == 1  # one numbered list across the blank line
+    assert re.search(r"<li>First step<ul><li>detail a</li><li>detail b</li></ul></li>", html)
+    assert "<li>Third step after a blank line</li></ol>" in html
+    assert "<ul><li>plain bullet<br></br>continued line</li></ul><p>After.</p>" in html
+    started = run({"start": "4. Fourth\n5. Fifth"})["start"]["html"]
+    assert '<ol start="4">' in started
+
+
+def test_long_whitespace_lines_render_quickly() -> None:
+    """The page re-renders every 40 ms while streaming; one render of a line with
+    30,000 spaces took about 0.36 s with the old regex trim and must stay fast."""
+    import time
+
+    line = "x" + " " * 30_000 + "y"
+    started = time.monotonic()
+    run({f"r{n}": line for n in range(10)})
+    assert time.monotonic() - started < 2.0
+
+
+def test_only_absolute_http_urls_become_links() -> None:
+    urls = [
+        "",
+        "   ",
+        "/relative/path",
+        "javascript:alert(1)",
+        "https://example.org/a",
+        "HTTP://X.Y",
+    ]
+    assert run({}, urls=urls)["urls"] == [
+        None,
+        None,
+        None,
+        None,
+        "https://example.org/a",
+        "http://x.y/",
+    ]
+
+
+def test_the_sse_reader_handles_split_and_cr_line_ends() -> None:
+    streams = {
+        "crlf_split": [
+            'event: token\r\ndata: {"text":"a"}\r',
+            "\n\r\nevent: done\r\ndata: {}\r\n\r\n",
+        ],
+        "cr_only": ['event: token\rdata: {"text":"b"}\r\revent: done\rdata: {}\r\r'],
+        "lf_bytes": [
+            c for c in 'event: token\ndata: {"text":"\\u00e9"}\n\nevent: done\ndata: {}\n\n'
+        ],
+        "comment": [": keep-alive\n\n", 'event: done\ndata: {"status":"completed"}\n\n'],
+    }
+    out = run({}, streams=streams)["streams"]
+    for name in ("crlf_split", "cr_only", "lf_bytes"):
+        assert [f["event"] for f in out[name]] == ["token", "done"], name
+    assert out["crlf_split"][0]["data"] == {"text": "a"}
+    assert out["lf_bytes"][0]["data"]["text"] == "\u00e9"
+    assert out["comment"] == [{"event": "done", "data": {"status": "completed"}}]
+
+
+def test_stored_live_answers_leave_no_markdown_markers_visible() -> None:
+    answers: dict[str, str] = {}
+    for path in sorted((ASSIGNMENT_ROOT / "planning" / "evidence").glob("m4-live-2026*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        turns = list(data.get("turns") or []) + [data.get("degraded_turn") or {}]
+        for index, turn in enumerate(turns):
+            answer = turn.get("answer") if isinstance(turn, dict) else None
+            if isinstance(answer, str) and answer:
+                answers[f"{path.name}#{index}"] = answer
+    assert len(answers) >= 8
+    out = run(answers)
+    for name in answers:
+        visible = out[name]["text"]
+        assert "**" not in visible, name
+        assert not re.search(r"(?<![\w*])\*[^\s*][^*\n]*\*(?![\w*])", visible), name
+        assert not re.search(r"\]\(https?://", visible), name

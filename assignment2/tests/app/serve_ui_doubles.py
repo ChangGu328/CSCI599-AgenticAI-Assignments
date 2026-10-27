@@ -132,9 +132,10 @@ def finalize(messages: list[BaseMessage]) -> str:
         return "Hello! Ask me about Python Enhancement Proposals, PEP statistics, or Python news."
     if any(word in query for word in WEB_WORDS):
         return (
-            "**Latest release.** Python 3.14 is the newest release [W1].\n\n"
-            "- It was announced on the Python blog [W2].\n"
-            "- Details are on the release page [W1]."
+            "**Latest release.** Python 3.14 is the *newest* release [W1].\n\n"
+            "1. It was announced on the Python blog [W2].\n"
+            "   - with a _short_ summary\n\n"
+            "2. Details are on [the release page](https://www.python.org/downloads/) [W1]."
         )
     if _counting(query) and "summar" in query:
         return "There are **3** PEPs in the sample database. PEP 1 covers line length [S1]."

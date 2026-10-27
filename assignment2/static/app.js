@@ -37,6 +37,7 @@
     routing: new Set(["agent_route", "llm_route", "llm_call", "node_start", "node_end", "turn_start", "turn_end"]),
     tools: new Set(["rag_retrieval", "mcp_tool_call", "mcp_discovery", "tool_call", "citation_check"]),
     problems: new Set(["agent_error", "notice", "client_error", "token_reset"]),
+    memory: new Set(["state_load", "state_save"]),
   };
 
   const $ = (id) => document.getElementById(id);
@@ -93,9 +94,13 @@
     return node;
   }
 
+  // Only absolute http(s) URLs become links; an empty or relative value never
+  // resolves to this page (coordinator audit of 92fb7f5, finding 20).
   function safeUrl(value) {
+    const text = String(value || "").trim();
+    if (!/^https?:\/\//i.test(text)) return null;
     try {
-      const url = new URL(String(value), window.location.href);
+      const url = new URL(text);
       return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
     } catch (_) {
       return null;
@@ -166,11 +171,7 @@
     const reader = response.body.getReader();
     const decoder = new TextDecoder("utf-8");
     let buffer = "";
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      onBytes();
-      buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
+    const drain = () => {
       let end = buffer.indexOf("\n\n");
       while (end !== -1) {
         const frame = parseBlock(buffer.slice(0, end));
@@ -178,8 +179,22 @@
         if (frame) onFrame(frame);
         end = buffer.indexOf("\n\n");
       }
+    };
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      onBytes();
+      buffer += decoder.decode(value, { stream: true });
+      // Normalize CRLF and CR line ends; a CR at the very end waits for the next
+      // chunk, which may start with its LF (finding 33).
+      const heldCr = buffer.endsWith("\r");
+      if (heldCr) buffer = buffer.slice(0, -1);
+      buffer = buffer.replace(/\r\n?/g, "\n");
+      drain();
+      if (heldCr) buffer += "\r";
     }
-    buffer += decoder.decode();
+    buffer = (buffer + decoder.decode()).replace(/\r\n?/g, "\n");
+    drain();
     if (buffer.trim()) {
       const frame = parseBlock(buffer);
       if (frame) onFrame(frame);
@@ -188,20 +203,55 @@
 
   // ------------------------------------------------------------------ answer rendering
 
-  const INLINE = /(\*\*[^*\n]+\*\*)|(`[^`\n]+`)|(\[(?:S|W)\d+\])|(https?:\/\/[^\s<>()\[\]"']+)/g;
+  // Inline Markdown: bold (whose content is rendered recursively, so markers inside
+  // it stay chips), code, links, citation markers, italics, and bare URLs. Every
+  // piece becomes a text node or an element; nothing is parsed as HTML.
+  const INLINE = new RegExp(
+    [
+      "\\*\\*(?!\\s)([^*\\n]+?)\\*\\*", // 1 bold
+      "`([^`\\n]+)`", // 2 code
+      "\\[([^\\]\\n]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)", // 3, 4 link text, URL
+      "\\[((?:S|W)\\d+)\\]", // 5 citation marker
+      "(?<![*\\w])\\*(?![\\s*])([^*\\n]+?)(?<!\\s)\\*(?![*\\w])", // 6 italic with *
+      "(?<![_\\w])_(?![\\s_])([^_\\n]+?)(?<!\\s)_(?![_\\w])", // 7 italic with _
+      "(https?:\\/\\/[^\\s<>()\\[\\]\"']+)", // 8 bare URL
+    ].join("|"),
+    "g",
+  );
+  const URL_TRAILING = /[.,;:!?]+$/;
 
   function renderInline(parent, text, turn) {
+    const pattern = new RegExp(INLINE.source, "g");
     let last = 0;
-    INLINE.lastIndex = 0;
     let match;
-    while ((match = INLINE.exec(text)) !== null) {
+    while ((match = pattern.exec(text)) !== null) {
       if (match.index > last) parent.appendChild(document.createTextNode(text.slice(last, match.index)));
-      const token = match[0];
-      if (match[1]) parent.appendChild(el("strong", null, token.slice(2, -2)));
-      else if (match[2]) parent.appendChild(el("code", null, token.slice(1, -1)));
-      else if (match[3]) parent.appendChild(markerChip(token.slice(1, -1), turn));
-      else parent.appendChild(link(token, token, "inline-link"));
-      last = match.index + token.length;
+      let consumed = match[0].length;
+      if (match[1] !== undefined) {
+        const strong = el("strong");
+        renderInline(strong, match[1], turn);
+        parent.appendChild(strong);
+      } else if (match[2] !== undefined) {
+        parent.appendChild(el("code", null, match[2]));
+      } else if (match[3] !== undefined) {
+        const anchor = link(match[4], "", "inline-link");
+        renderInline(anchor, match[3], turn);
+        parent.appendChild(anchor);
+      } else if (match[5] !== undefined) {
+        parent.appendChild(markerChip(match[5], turn));
+      } else if (match[6] !== undefined || match[7] !== undefined) {
+        const em = el("em");
+        renderInline(em, match[6] !== undefined ? match[6] : match[7], turn);
+        parent.appendChild(em);
+      } else {
+        // A bare URL keeps sentence punctuation outside the link (finding 21).
+        const trailing = (URL_TRAILING.exec(match[8]) || [""])[0];
+        const url = match[8].slice(0, match[8].length - trailing.length);
+        parent.appendChild(link(url, url, "inline-link"));
+        consumed -= trailing.length;
+      }
+      last = match.index + consumed;
+      pattern.lastIndex = last;
     }
     if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
   }
@@ -223,40 +273,54 @@
     return chip;
   }
 
+  const BULLET = /^(\s*)(?:[-*\u2022]|(\d+)[.)])\s+(.*)$/;
+
+  function indentOf(spaces) {
+    return spaces.replace(/\t/g, "    ").length;
+  }
+
+  // Block Markdown: paragraphs, headings, fenced code, a Notes section, and bullet
+  // or numbered lists that nest by indentation and keep their numbering across
+  // blank lines and sub-items (finding 19).
   function renderAnswer(container, text, turn) {
     container.replaceChildren();
     const lines = String(text).split("\n");
-    let list = null;
+    let lists = []; // open lists, outermost first: { indent, ordered, node, item }
     let paragraph = null;
     let code = null;
     let notes = null;
+    let blank = false;
     const target = () => notes || container;
+    const closeLists = () => {
+      lists = [];
+    };
     const flush = () => {
-      list = null;
+      closeLists();
       paragraph = null;
     };
     for (const raw of lines) {
-      const line = raw.replace(/\s+$/, "");
+      const line = raw.trimEnd(); // linear time (finding 16)
       if (code) {
-        if (line.startsWith("```")) {
-          code = null;
-        } else {
-          code.textContent += `${raw}\n`;
-        }
+        if (line.trimStart().startsWith("```")) code = null;
+        else code.textContent += `${raw}\n`;
         continue;
       }
-      if (line.startsWith("```")) {
+      if (line.trimStart().startsWith("```")) {
         flush();
         const pre = el("pre", "code-block");
         code = el("code");
         pre.appendChild(code);
-        target().appendChild(pre);
+        (lists.length ? lists[lists.length - 1].item : target()).appendChild(pre);
         continue;
       }
       if (!line.trim()) {
-        flush();
+        blank = true;
+        paragraph = null;
         continue;
       }
+      const bullet = BULLET.exec(line);
+      if (blank && !bullet) closeLists();
+      blank = false;
       if (/^Notes:\s*$/.test(line)) {
         flush();
         notes = el("div", "answer-notes");
@@ -272,20 +336,37 @@
         target().appendChild(h);
         continue;
       }
-      const bullet = /^\s*(?:[-*\u2022]|(\d+)[.)])\s+(.*)$/.exec(line);
       if (bullet) {
-        const ordered = Boolean(bullet[1]);
-        if (!list || list.ordered !== ordered) {
-          list = { ordered, node: el(ordered ? "ol" : "ul") };
-          target().appendChild(list.node);
+        const indent = indentOf(bullet[1]);
+        const ordered = bullet[2] !== undefined;
+        while (lists.length && lists[lists.length - 1].indent > indent) lists.pop();
+        let top = lists[lists.length - 1];
+        if (top && top.indent === indent && top.ordered !== ordered) {
+          lists.pop();
+          top = lists[lists.length - 1];
         }
-        paragraph = null;
+        if (!top || top.indent < indent) {
+          const node = el(ordered ? "ol" : "ul");
+          if (ordered && Number(bullet[2]) > 1) node.start = Number(bullet[2]);
+          (top ? top.item : target()).appendChild(node);
+          top = { indent, ordered, node, item: null };
+          lists.push(top);
+        }
         const item = el("li");
-        renderInline(item, bullet[2], turn);
-        list.node.appendChild(item);
+        renderInline(item, bullet[3], turn);
+        top.node.appendChild(item);
+        top.item = item;
+        paragraph = null;
         continue;
       }
-      list = null;
+      if (lists.length && /^\s+/.test(line)) {
+        // An indented line continues the open list item.
+        const item = lists[lists.length - 1].item;
+        item.appendChild(document.createElement("br"));
+        renderInline(item, line.trim(), turn);
+        continue;
+      }
+      closeLists();
       if (!paragraph) {
         paragraph = el("p");
         target().appendChild(paragraph);
@@ -318,6 +399,9 @@
     switch (t) {
       case "turn_start":
         return { label: "Turn", text: `Turn started: the question (${event.query_chars} characters) goes to the supervisor.` };
+      case "state_load":
+      case "state_save":
+        return { label: event.type === "state_load" ? "Memory load" : "Memory save", text: memoryText(event) };
       case "node_start":
         if (event.node === "supervisor") return { label: "Step", text: "Supervisor is deciding which agent to use next." };
         if (event.node === "finalize") return { label: "Step", text: "Final answer step started: writing the answer from the agents' results." };
@@ -400,8 +484,30 @@
     }
   }
 
+  function memoryKind(event) {
+    if (!event.checkpointer) return "no checkpointer";
+    return event.durable ? "durable store" : "in-process memory, not durable";
+  }
+
+  function memoryText(event) {
+    const kind = memoryKind(event);
+    const load = event.type === "state_load";
+    if (event.status === "none") return "No conversation memory is configured; this turn is not saved.";
+    if (event.status === "unavailable") {
+      return `Conversation memory could not be ${load ? "read" : "checked"} (${event.error_kind || "error"}); the turn continues${load ? " without earlier messages" : ""}.`;
+    }
+    if (load) {
+      return event.status === "empty" || !event.messages
+        ? `New conversation: no earlier messages (${kind}).`
+        : `Conversation memory loaded: ${plural(event.messages, "earlier message")} (${kind}).`;
+    }
+    return `Conversation memory saved: ${plural(event.messages || 0, "message")}${event.checkpoint_id ? `, checkpoint ...${event.checkpoint_id}` : ""} (${kind}).`;
+  }
+
   function activityText(event) {
     switch (event.type) {
+      case "state_load":
+        return "Loading the conversation memory...";
       case "node_start":
         if (event.node === "supervisor") return "Supervisor is choosing an agent...";
         if (event.node === "finalize") return "Writing the final answer...";
@@ -505,10 +611,10 @@
       item.appendChild(text);
     } else {
       const doc = el("p", "citation-doc");
-      doc.appendChild(link(citation.url, citation.title || citation.url, "source-link"));
-      item.appendChild(doc);
       const url = safeUrl(citation.url);
-      if (url) item.appendChild(el("p", "citation-url", new URL(url).host));
+      doc.appendChild(link(url, citation.title || url || "Untitled web page", "source-link"));
+      item.appendChild(doc);
+      item.appendChild(el("p", "citation-url", url ? new URL(url).host : "(URL unavailable)"));
     }
     item.appendChild(el("p", "citation-meta", `Found by ${agentName(citation.agent)} with ${citation.tool}`));
     return item;
@@ -627,6 +733,18 @@
         box.appendChild(line);
       }
     }
+    const load = turn.events.find((e) => e.type === "state_load");
+    const save = turn.events.find((e) => e.type === "state_save");
+    if (load || save) {
+      const line = el("p", "routing-memory");
+      line.appendChild(el("span", "field", "Conversation memory: "));
+      const parts = [];
+      if (load) parts.push(load.status === "ok" && load.messages ? `loaded ${plural(load.messages, "earlier message")}` : `load: ${load.status === "empty" ? "new conversation" : load.status}`);
+      if (save) parts.push(save.status === "ok" ? `saved ${plural(save.messages || 0, "message")}` : `save: ${save.status}`);
+      parts.push(memoryKind(load || save));
+      line.appendChild(document.createTextNode(parts.join("; ")));
+      box.appendChild(line);
+    }
     if (turn.summary) {
       const s = turn.summary;
       box.appendChild(
@@ -707,7 +825,7 @@
         const activity = activityText(data);
         if (activity) setActivity(turn, activity);
         if (data.type === "turn_end") turn.summary = data;
-        if (["agent_route", "llm_route", "llm_call", "turn_end"].includes(data.type)) renderRouting(turn);
+        if (["agent_route", "llm_route", "llm_call", "state_load", "state_save", "turn_end"].includes(data.type)) renderRouting(turn);
         break;
       }
       case "token":

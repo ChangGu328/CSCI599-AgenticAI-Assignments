@@ -359,6 +359,7 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visi
 .badge-agent_error, .badge-client_error { background: #b91c1c; }
 .badge-notice, .badge-token_reset { background: #d97706; color: #1f1300; }
 .badge-turn_start, .badge-turn_end { background: #1f2937; }
+.badge-state_load, .badge-state_save { background: #0e7490; }
 .badge-node_start, .badge-node_end { background: #94a3b8; color: #0f172a; }
 
 .citation { padding: 0.45rem 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
