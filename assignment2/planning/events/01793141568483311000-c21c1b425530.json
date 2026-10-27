@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "44a021ec35cfc8b79e0f481b6b33d5cc0e039bca",
+  "id": "01793141568483311000-c21c1b425530",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "tests/app/test_marker_patterns.py: the time-bound child process reads its code from stdin instead of python -c, because the inlined inputs exceed Linux's 128 KiB argument limit; inputs, limits, and assertions unchanged (ADR 0054).",
+  "timestamp_utc": "2026-10-27T22:52:48.483333+00:00"
+}
