@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "7d1faab951cfa9cb88d0bf44cd036fe4c0b2776c",
+  "id": "01793144568894761000-ce5f50867b48",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Fixed ADR 0040 P13: dependency_status checks the index and metadata files without raising (an unreadable path reads not present, with its errno name under unreadable), the page-files check likewise, and the retriever's failure detail keeps IndexUnavailable's own safe text, so /health keeps every component and its cause both with an unreadable index directory and with a read-only root (read-only index and DB, no usable temp dir). tests/app/test_m6_health_complete.py: 3 of 3 fail on d528e58. Fault matrix: the two strict xfails pass and are removed, and an index-read-only-root row is added (72 cells, all pass).",
+  "timestamp_utc": "2026-10-27T23:42:48.894796+00:00"
+}

@@ -26,8 +26,15 @@ PAGE_FILES: Final = ("index.html", "app.js", "styles.css")
 WARMUP_CHECKS: Final = ("vector_index", "metadata_db")
 
 
+def _present(path: Path) -> bool:
+    try:
+        return path.is_file()
+    except OSError:  # an unreadable directory (ADR 0040 P13)
+        return False
+
+
 def _frontend(static_dir: Path) -> dict[str, Any]:
-    missing = [name for name in PAGE_FILES if not (static_dir / name).is_file()]
+    missing = [name for name in PAGE_FILES if not _present(static_dir / name)]
     if missing:
         return {"status": "degraded", "missing": missing}
     return {"status": "ok", "files": list(PAGE_FILES)}

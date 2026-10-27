@@ -37,6 +37,7 @@ from src.data.sql_tool import SqlToolError, arun_query, describe_schema
 from src.mcp.tavily import EXTRACT_TOOL, SEARCH_TOOL, TavilyMCP, WebResult
 from src.rag.documents import DocumentError, DocumentInfo, DocumentStore
 from src.rag.retriever import RetrievalResult, RetrievedChunk, Retriever
+from src.rag.store import IndexUnavailable
 from src.telemetry.trace import TraceType
 
 ToolStatus = Literal["ok", "empty", "error", "unavailable"]
@@ -99,7 +100,12 @@ class ToolDeps:
                     self._retriever = self._retriever_factory()
                 except Exception as error:
                     self.retriever_state = "failed"
-                    self.retriever_detail = type(error).__name__
+                    # IndexUnavailable carries safe text of our own (why the index or its
+                    # read-only copy cannot be opened); others keep only the type, as
+                    # the shared index handle does (ADR 0040 P13).
+                    safe = str(error) if isinstance(error, IndexUnavailable) else ""
+                    name = type(error).__name__
+                    self.retriever_detail = f"{name}: {safe}" if safe else name
                     raise
                 self.retriever_state, self.retriever_detail = "ok", ""
             return self._retriever

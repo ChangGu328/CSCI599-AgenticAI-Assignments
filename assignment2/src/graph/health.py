@@ -13,10 +13,23 @@ The overall status is `degraded` if any component is degraded, otherwise `ok`.
 
 from __future__ import annotations
 
+import errno
+from pathlib import Path
 from typing import Any
 
 from src.graph.context import GraphDeps
 from src.rag.store import INDEX_MARKER
+
+
+def _file_present(path: Path) -> tuple[bool, str | None]:
+    """Whether `path` is a file, and why it could not be checked; never raises.
+
+    An unreadable directory makes `Path.is_file()` raise on Python 3.13, which would
+    cost `/health` its whole per-component report (ADR 0040 P13)."""
+    try:
+        return path.is_file(), None
+    except OSError as error:
+        return False, errno.errorcode.get(error.errno or 0, type(error).__name__)
 
 
 def _tavily_status(state: str) -> str:
@@ -38,8 +51,8 @@ def dependency_status(deps: GraphDeps) -> dict[str, Any]:
         for provider, health in deps.executor.health().items()
     }
     usable = [p for p, v in providers.items() if v["configured"] and v["circuit"] != "open"]
-    index_present = (settings.resolved_chroma_dir() / INDEX_MARKER).is_file()
-    database_present = deps.tools.db_path.is_file()
+    index_present, index_unreadable = _file_present(settings.resolved_chroma_dir() / INDEX_MARKER)
+    database_present, database_unreadable = _file_present(deps.tools.db_path)
     tavily = deps.tools.tavily.status()
     embedding_ready = settings.openai_api_key is not None
     retriever_state = deps.tools.retriever_state
@@ -65,5 +78,9 @@ def dependency_status(deps: GraphDeps) -> dict[str, Any]:
         "metadata_db": {"status": "ok" if database_present else "degraded"},
         "tavily_mcp": {"status": _tavily_status(tavily["state"]), **tavily},
     }
+    if index_unreadable:
+        components["vector_index"]["unreadable"] = index_unreadable
+    if database_unreadable:
+        components["metadata_db"]["unreadable"] = database_unreadable
     degraded = any(c["status"] == "degraded" for c in components.values())
     return {"status": "degraded" if degraded else "ok", "components": components}

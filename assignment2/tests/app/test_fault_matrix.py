@@ -55,6 +55,7 @@ Rows (fault; components degraded at startup / after one request):
 | index-missing | the index directory is deleted | vector_index | vector_index |
 | index-unreadable-dir | the index directory has mode 000 | vector_index | vector_index |
 | index-unreadable-file | the index's chroma.sqlite3 has mode 000 | vector_index | vector_index |
+| index-read-only-root | read-only index and DB, no usable temp dir | vector_index | vector_index |
 | index-query-error | the index opens, every query raises | none | vector_index |
 | metadata-db-missing | the metadata database file is deleted | metadata_db | metadata_db |
 | config-invalid-setting | two environment values fail validation | configuration | configuration |
@@ -71,7 +72,8 @@ short bounds, around labeled failing savers; the store is first used by a turn, 
 startup reports nothing for them. A failed or slow read makes the turn answer
 without memory and say so in its Notes; a failed write leaves an ordinary answer and
 is reported in `state_save` and `/health`.
-Known defects are strict xfails listed in `KNOWN_DEFECTS`.
+Known defects are strict xfails listed in `KNOWN_DEFECTS` (none since ADR 0040 P13
+fixed the unreadable-index-directory report).
 """
 
 from __future__ import annotations
@@ -170,6 +172,7 @@ ROWS: Final = (
     "index-missing",
     "index-unreadable-dir",
     "index-unreadable-file",
+    "index-read-only-root",
     "index-query-error",
     "metadata-db-missing",
     "config-invalid-setting",
@@ -183,7 +186,9 @@ STATE_ROWS: Final = frozenset(r for r in ROWS if r.startswith("state-"))
 STATE_NOTE: Final = "Conversation memory could not be read"
 STATE_BOUND_SECONDS: Final = 0.3
 # Rows that need file permissions to bite (root ignores mode 000).
-PERMISSION_ROWS: Final = frozenset({"index-unreadable-dir", "index-unreadable-file"})
+PERMISSION_ROWS: Final = frozenset(
+    {"index-unreadable-dir", "index-unreadable-file", "index-read-only-root"}
+)
 
 
 class MissingComponent(Exception):
@@ -196,10 +201,9 @@ UNREADABLE_DIR_DEFECT: Final = (
     "(src/graph/health.py:41, index_present); src/api/health.py:94-100 then replaces "
     "providers, vector_index, metadata_db, and tavily_mcp with one 'dependencies' entry"
 )
-KNOWN_DEFECTS: Final[dict[tuple[str, str], tuple[str, type[BaseException]]]] = {
-    ("index-unreadable-dir", "startup"): (UNREADABLE_DIR_DEFECT, MissingComponent),
-    ("index-unreadable-dir", "request"): (UNREADABLE_DIR_DEFECT, MissingComponent),
-}
+# The unreadable-directory cells were strict xfails for UNREADABLE_DIR_DEFECT until
+# ADR 0040 P13 fixed it; they now pass.
+KNOWN_DEFECTS: Final[dict[tuple[str, str], tuple[str, type[BaseException]]]] = {}
 
 
 @dataclass(frozen=True)
@@ -234,6 +238,9 @@ SPECS: Final[dict[str, Row]] = {
         "corpus", ("vector_index",), ("vector_index",), "notes", CORPUS_NOTE
     ),
     "index-unreadable-file": Row(
+        "corpus", ("vector_index",), ("vector_index",), "notes", CORPUS_NOTE
+    ),
+    "index-read-only-root": Row(
         "corpus", ("vector_index",), ("vector_index",), "notes", CORPUS_NOTE
     ),
     "index-query-error": Row("corpus", (), ("vector_index",), "notes", CORPUS_NOTE),
@@ -456,6 +463,25 @@ SCENARIOS: Final[dict[str, Callable[[], Scenario]]] = {
 # ------------------------------------------------------------------ building one cell
 
 
+def read_only_tree(root: Path, cleanup: list[Callable[[], None]]) -> None:
+    for folder, dirs, files in os.walk(root):
+        for name in files:
+            os.chmod(os.path.join(folder, name), 0o444)
+        for name in dirs:
+            os.chmod(os.path.join(folder, name), 0o555)
+    os.chmod(root, 0o555)
+
+    def restore() -> None:
+        os.chmod(root, 0o755)
+        for folder, dirs, files in os.walk(root):
+            for name in dirs:
+                os.chmod(os.path.join(folder, name), 0o755)
+            for name in files:
+                os.chmod(os.path.join(folder, name), 0o644)
+
+    cleanup.append(restore)
+
+
 @pytest.fixture(autouse=True)
 def private_tempdir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # Read-only index copies stay inside pytest's temporary tree.
@@ -591,6 +617,14 @@ def build(
         marker = world.index_dir / "chroma.sqlite3"
         os.chmod(marker, 0)
         cleanup.append(lambda: os.chmod(marker, 0o600))
+    elif row == "index-read-only-root":
+        # A read-only root file system (the Assignment 1 deduction case): the index
+        # and the metadata database can be read but not written, and no temp dir can
+        # hold a copy of the index.
+        read_only_tree(world.index_dir, cleanup)
+        os.chmod(world.db_path, 0o444)
+        cleanup.append(lambda: os.chmod(world.db_path, 0o644))
+        monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "no-usable-tempdir"))
     elif row == "metadata-db-missing":
         world.db_path.unlink()
     runtime = Runtime(world.deps, world.graph, memory_status(world.settings), store=store)
@@ -872,6 +906,14 @@ def check_details(row: str, phase: str, body: dict[str, Any], parts: dict[str, A
         else:
             assert warmup["vector_index"].startswith("failed"), warmup
             assert index["opened"] == "failed", index
+        if row == "index-unreadable-dir":
+            # P13: the full report survives and names why the index cannot be read.
+            assert index["present"] is False and index["unreadable"] == "EACCES", index
+        if row == "index-read-only-root":
+            # The copy the read-only index needs cannot be made: reported, not raised.
+            detail = str(index.get("detail") or "") + str(index.get("open_detail") or "")
+            assert "read-only" in detail and "ENOENT" in detail, index
+            assert parts["metadata_db"]["status"] == "ok", parts["metadata_db"]
     elif row == "metadata-db-missing":
         assert warmup["metadata_db"].startswith("failed"), warmup
         assert parts["metadata_db"]["warmup_check"].startswith("failed"), parts["metadata_db"]
