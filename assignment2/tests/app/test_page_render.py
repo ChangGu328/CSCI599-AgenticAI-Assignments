@@ -5,25 +5,22 @@ The test takes the real functions out of `static/app.js` (from `function el(` to
 the render scheduler) and runs them in `node`. The shim implements only what those
 functions use. When `node` is not installed the test is skipped: the page itself
 needs no Node, only these checks do. The stored M4 live answers are rendered too, to
-show that no Markdown marker is left as visible text. `A2_APP_JS` (tests only) points
-the module at another copy of the page script, for example an earlier revision.
+show that no Markdown marker is left as visible text.
 """
 
 from __future__ import annotations
 
 import json
-import os
 import re
 import shutil
 import subprocess
-from pathlib import Path
 from typing import Any
 
 import pytest
 
 from src.config import ASSIGNMENT_ROOT
 
-APP_JS = Path(os.environ.get("A2_APP_JS") or ASSIGNMENT_ROOT / "static" / "app.js")
+APP_JS = ASSIGNMENT_ROOT / "static" / "app.js"
 NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(NODE is None, reason="node is not installed")
 
