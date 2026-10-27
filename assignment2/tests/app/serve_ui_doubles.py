@@ -15,6 +15,11 @@ Scripted behavior, chosen from words in the user's message:
 - "latest", "news", or "current": the Research Agent searches the web;
 - "simulate agent failure": the Research Agent's model fails (a captured error);
 - "simulate crash": the graph itself raises (an `error` frame, then `done`);
+- "simulate markdown": the final answer holds the Markdown cases of the delta review
+  (bold around `*args`, `***x***`, URLs with parentheses, a fenced block inside a list
+  item, a list that starts at 0, a URL inside link text);
+- "simulate slow stop": a long answer whose stream, when cancelled, takes
+  `SLOW_STOP_SECONDS` to unwind (the page's retry after its own Stop);
 - anything else: the Research Agent searches the corpus.
 
 `--chat-delay N` holds every chat response for N seconds before its headers (to
@@ -62,6 +67,25 @@ FIRST_HOP = "(no agent has run yet in this turn)"
 FIRST_ROUND = "Tool calls so far:\n(none yet)"
 _QUERY = re.compile(r"(?:Current user message|User question|User message): (.*)")
 WEB_WORDS = ("latest", "news", "current")
+SLOW_STOP_SECONDS = 2.0
+MARKDOWN_ANSWER = (
+    "**Use `*args` and `**kwargs` together.** A ***bold italic*** note [S1].\n\n"
+    "See [Python (programming language)]"
+    "(https://en.wikipedia.org/wiki/Python_(programming_language)) and "
+    "https://en.wikipedia.org/wiki/Guido_van_Rossum_(computer_scientist).\n\n"
+    "0. Start counting at zero.\n"
+    "1. Then a code block in the item:\n"
+    "   ```python\n"
+    "   def f(*args, **kwargs):\n"
+    "       return args\n"
+    "   ```\n"
+    "2. A link whose text holds a URL: "
+    "[see https://peps.python.org/pep-0008/](https://peps.python.org/pep-0008/) [S3]."
+)
+LONG_ANSWER = " ".join(
+    ["PEP 1 recommends limiting lines to 79 characters [S1]."] * 3
+    + ["It also says to use four spaces per indentation level [S3]."] * 6
+)
 
 
 def _text(messages: list[BaseMessage]) -> str:
@@ -130,6 +154,10 @@ def finalize(messages: list[BaseMessage]) -> str:
     query = _user(messages)
     if "Agent results for this turn" not in text:
         return "Hello! Ask me about Python Enhancement Proposals, PEP statistics, or Python news."
+    if "simulate markdown" in query:
+        return MARKDOWN_ANSWER
+    if "simulate slow stop" in query:
+        return LONG_ANSWER
     if any(word in query for word in WEB_WORDS):
         return (
             "**Latest release.** Python 3.14 is the *newest* release [W1].\n\n"
@@ -164,10 +192,15 @@ class SlowModel(ScenarioChatModel):
     ) -> AsyncIterator[ChatGenerationChunk]:
         message = self.scenario.next(self.provider, messages)
         words = str(message.content).split(" ")
-        for index, word in enumerate(words):
-            piece = word if index == len(words) - 1 else f"{word} "
-            yield ChatGenerationChunk(message=AIMessageChunk(content=piece))
-            await asyncio.sleep(self.word_delay)
+        try:
+            for index, word in enumerate(words):
+                piece = word if index == len(words) - 1 else f"{word} "
+                yield ChatGenerationChunk(message=AIMessageChunk(content=piece))
+                await asyncio.sleep(self.word_delay)
+        except asyncio.CancelledError:
+            if "simulate slow stop" in _user(messages):
+                await asyncio.sleep(SLOW_STOP_SECONDS)  # a call that is slow to unwind
+            raise
         yield ChatGenerationChunk(message=AIMessageChunk(content="", usage_metadata=USAGE))  # type: ignore[arg-type]
 
 
