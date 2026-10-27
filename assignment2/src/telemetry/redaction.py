@@ -58,6 +58,10 @@ _CREDENTIAL_ASSIGNMENT = re.compile(
 # makes urlsplit reject the URL (ADR 0039).
 _AUTHORITY_DELIMITERS: Final = frozenset("/?#@:")
 MAX_STRING_CHARS: Final = 20_000
+# A run of at least this many characters that matches the start of a configured secret
+# is masked too, so a key that a model's output cut short never shows (final-review C1,
+# ADR 0040). No ordinary text matches 12 characters of a key.
+PARTIAL_SECRET_CHARS: Final = 12
 
 
 def secrets_from(settings: Settings) -> list[str]:
@@ -118,16 +122,36 @@ class Redactor:
         # Longest first, so a secret that contains another is replaced whole.
         self._secrets = sorted({s for s in secrets if len(s) >= 4}, key=len, reverse=True)
 
+    @property
+    def secrets(self) -> tuple[str, ...]:
+        """The configured secret values (never logged or traced)."""
+        return tuple(self._secrets)
+
+    def replace_secrets(self, value: str, *, partial: bool = True) -> str:
+        """Mask every configured secret, and (unless `partial` is False) every long
+        start of one (C1)."""
+        for secret in self._secrets:
+            if secret in value:
+                value = value.replace(secret, REDACTED)
+        if not partial:
+            return value
+        for secret in self._secrets:
+            if len(secret) <= PARTIAL_SECRET_CHARS:
+                continue
+            if secret[:PARTIAL_SECRET_CHARS] not in value:
+                continue
+            for size in range(len(secret) - 1, PARTIAL_SECRET_CHARS - 1, -1):
+                if secret[:size] in value:
+                    value = value.replace(secret[:size], REDACTED)
+        return value
+
     def scrub(self, value: str) -> str:
         """Remove secrets and credential URL parameters, without the length cap.
 
         Used on whole texts before they are cut into pieces, so a secret can never
         be split across two pieces (ADR 0039)."""
         # URLs first, so a credential query is dropped whole rather than masked.
-        value = _URL.sub(_scrub_url, value)
-        for secret in self._secrets:
-            if secret in value:
-                value = value.replace(secret, REDACTED)
+        value = self.replace_secrets(_URL.sub(_scrub_url, value))
         return _CREDENTIAL_ASSIGNMENT.sub(lambda m: f"{m.group(1)}={REDACTED}", value)
 
     def text(self, value: str) -> str:

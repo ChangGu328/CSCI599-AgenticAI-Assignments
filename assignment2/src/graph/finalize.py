@@ -36,6 +36,7 @@ from src.llm.executor import (
 )
 from src.llm.router import RouteDecision
 from src.llm.signals import CallSite, finalize_signals
+from src.telemetry.redaction import Redactor
 from src.telemetry.trace import Tracer
 
 FINALIZE_PROMPT: Final = """\
@@ -162,7 +163,8 @@ TOKEN_PIECE_CHARS: Final = 4_000
 
 def token_pieces(text: str, limit: int = TOKEN_PIECE_CHARS) -> list[str]:
     """Split `text` into pieces of at most `limit` characters, at whitespace where
-    possible, so no word (and no credential-like string) is cut in two."""
+    possible. A hard cut can still split any token, a credential included, so callers
+    scrub the whole text before cutting it, as `_stream_text` does (final-review R3)."""
     pieces: list[str] = []
     while len(text) > limit:
         cut = max(text.rfind(" ", 0, limit), text.rfind("\n", 0, limit))
@@ -172,6 +174,44 @@ def token_pieces(text: str, limit: int = TOKEN_PIECE_CHARS) -> list[str]:
     if text:
         pieces.append(text)
     return pieces
+
+
+class SecretTail:
+    """Hold back the end of the streamed answer while it could be the start of a
+    configured secret, so a secret a model streams across chunks is scrubbed whole
+    (final-review C1, ADR 0040 P4).
+
+    Complete secrets are masked before the tail is chosen, the tail is never longer
+    than the longest secret less one character, nothing is held unless the text ends
+    with the start of a secret, and `flush` releases the rest at the end of the
+    answer (where a long start of a secret is masked by the redactor)."""
+
+    def __init__(self, redactor: Redactor) -> None:
+        self._redactor = redactor
+        self._secrets = [s for s in redactor.secrets if len(s) >= 2]
+        self._held = ""
+
+    def _open_start(self, text: str) -> int:
+        """Length of the longest end of `text` that begins a secret (0 if none)."""
+        best = 0
+        for secret in self._secrets:
+            for size in range(min(len(secret) - 1, len(text)), best, -1):
+                if text.endswith(secret[:size]):
+                    best = size
+                    break
+        return best
+
+    def feed(self, text: str) -> str:
+        # Complete secrets only: a held start of a secret must stay whole until it
+        # completes or diverges (long starts are masked when the text is streamed).
+        text = self._redactor.replace_secrets(self._held + text, partial=False)
+        keep = self._open_start(text)
+        self._held = text[len(text) - keep :] if keep else ""
+        return text[: len(text) - keep]
+
+    def flush(self) -> str:
+        held, self._held = self._held, ""
+        return held
 
 
 def _stream_text(tracer: Tracer, text: str, provider: str | None) -> None:
@@ -211,6 +251,7 @@ def make_finalize(deps: GraphDeps) -> FinalizeNode:
             state["query"], [str(r.get("answer") or r.get("status")) for r in results]
         )
         stream_filter = MarkerStreamFilter(registry)
+        tail = SecretTail(tracer.redactor)
         # Invalid markers removed from attempts whose text was discarded (ADR 0029).
         discarded_invalid: list[str] = []
         status = "answered"
@@ -221,7 +262,7 @@ def make_finalize(deps: GraphDeps) -> FinalizeNode:
             ):
                 if isinstance(event, TokenEvent):
                     provider = event.provider
-                    _stream_text(tracer, stream_filter.feed(event.text), provider)
+                    _stream_text(tracer, tail.feed(stream_filter.feed(event.text)), provider)
                 elif isinstance(event, ResetEvent):
                     tracer.stream(
                         "token_reset",
@@ -232,11 +273,12 @@ def make_finalize(deps: GraphDeps) -> FinalizeNode:
                     )
                     discarded_invalid += _discarded(stream_filter)
                     stream_filter = MarkerStreamFilter(registry)
+                    tail = SecretTail(tracer.redactor)
                 elif isinstance(event, CompletedEvent):
                     tracer.emit(
                         "llm_call", node="finalize", **llm_call_record(event.result, "finalize")
                     )
-            _stream_text(tracer, stream_filter.flush(), provider)
+            _stream_text(tracer, tail.feed(stream_filter.flush()) + tail.flush(), provider)
             checked = stream_filter.result()
         except asyncio.CancelledError:
             raise

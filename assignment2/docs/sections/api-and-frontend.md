@@ -82,10 +82,15 @@ Guarantees:
   model answered any call of the turn, `no_agent_result` when some call (such as
   the supervisor's) did. The streamed fallback notice is still shown.
 - Every payload passes through the redactor: no configured credential, and no
-  credential query parameter of any URL, reaches a frame. Text over 4,000 characters
-  is scrubbed whole, then streamed as several `token` frames, never cut, so a
-  credential can never be split across two frames. Non-finite numbers are sent as
-  `null`.
+  credential query parameter of any URL, reaches a frame. Text the app cuts itself
+  (over 4,000 characters) is scrubbed whole before it is cut into several `token`
+  frames. A model's own stream chunks are scrubbed after a hold-back: while the
+  streamed text ends with the start of a configured credential, that end (never
+  longer than the longest credential less one character) waits for the next chunk,
+  so a credential a model streams across chunks is masked whole; in ordinary text
+  this holds at most a character for one chunk. A run of 12 or more characters that
+  matches the start of a configured credential is masked too, so a key cut short
+  never shows (final-review C1, ADR 0040). Non-finite numbers are sent as `null`.
 
 ## 4. `GET /health`
 
