@@ -4,8 +4,8 @@
 - Status: agent decisions within the owner's M7 instruction
   ([prompt](../prompts/2026-10-27T214516Z-prepare-m7-container-in-parallel.md),
   [ADR 0050](0050-m7-prepared-in-parallel-gate-after-m6.md)). Decision 1 (the base
-  image's patch release) is a recommendation that still needs the owner's choice;
-  the build uses it provisionally.
+  image's patch release) was a recommendation; the owner confirmed it on
+  2026-10-27 ([ADR 0053](0053-m7-base-image-confirmed-agents-runtime-sentence.md)).
 - Relevant milestone: M7. Requirements DEP-03, DEP-10, UI-08, SEC-01; checks
   T-CON-01, T-CON-02, T-SEC-02 (image part).
 - Inputs: handout Section 4 (Sections 4.2, 4.3, 4.5); ADR 0036 and ADR 0039 (the
