@@ -19,6 +19,8 @@ from langchain_core.messages import AIMessage, AnyMessage, HumanMessage
 from langgraph.graph.message import add_messages
 from langgraph.types import Overwrite
 
+from src.agents.sources import strip_markers, without_notes
+
 NextAgent = Literal["research", "summary", "data", "finish"]
 NEXT_AGENT_VALUES: Final[tuple[str, ...]] = ("research", "summary", "data", "finish")
 # Input-size bounds for earlier conversation shown to a model (not output caps).
@@ -78,6 +80,11 @@ def turn_input(query: str, turn_id: str) -> dict[str, Any]:
 
 def _text(message: AnyMessage) -> str:
     text = message.text if isinstance(message.content, list) else str(message.content)
+    if isinstance(message, AIMessage):
+        # The Notes describe that turn's failures only (review finding R4).
+        text = without_notes(str(text))
+    # Markers name the sources of their own turn only; they never carry over.
+    text = strip_markers(str(text))
     text = str(text).strip()
     if len(text) > HISTORY_MESSAGE_CHARS:
         text = text[:HISTORY_MESSAGE_CHARS] + " [...]"

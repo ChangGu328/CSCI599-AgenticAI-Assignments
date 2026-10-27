@@ -26,7 +26,27 @@ REDACTED: Final = "[redacted]"
 # Loggers that would print request URLs or connection details.
 HTTP_LOGGERS: Final = ("httpx", "httpcore", "mcp")
 _URL = re.compile(r"https?://[^\s'\"<>()\[\]{}]+")
-_CREDENTIAL_PARAM = re.compile(r"(api[-_]?key|key|token|secret|password|auth)", re.IGNORECASE)
+# Query parameter names that carry credentials, matched exactly (case-insensitive), so
+# ordinary parameters such as author= or keyword= are kept (review finding).
+CREDENTIAL_PARAMS: Final = frozenset(
+    {
+        "tavilyapikey",
+        "apikey",
+        "api_key",
+        "api-key",
+        "key",
+        "token",
+        "access_token",
+        "accesstoken",
+        "auth",
+        "authorization",
+        "secret",
+        "client_secret",
+        "password",
+        "sig",
+        "signature",
+    }
+)
 _CREDENTIAL_ASSIGNMENT = re.compile(
     r"((?:tavily)?api[-_]?key|access[-_]?token|secret)=([^&\s'\"]+)", re.IGNORECASE
 )
@@ -48,7 +68,7 @@ def _scrub_url(match: re.Match[str]) -> str:
     url = match.group(0)
     query = urlsplit(url).query
     if query and any(
-        _CREDENTIAL_PARAM.search(name) for name, _ in parse_qsl(query, keep_blank_values=True)
+        name.lower() in CREDENTIAL_PARAMS for name, _ in parse_qsl(query, keep_blank_values=True)
     ):
         return redact_url(url)
     return url

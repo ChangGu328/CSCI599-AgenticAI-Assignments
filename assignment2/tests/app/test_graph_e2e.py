@@ -141,6 +141,14 @@ async def test_data_route_with_sql_repair_escalates(tmp_path: Path) -> None:
     assert sql_events[1]["row_count"] == 1
     assert result.state["agent_results"][0]["status"] == "ok"
     assert result.state["agent_errors"] == []
+    # Review finding R10: the data route reaches END with a streamed final answer.
+    assert result.of_type("turn_end")[0]["status"] == "completed"
+    assert result.answer == "There are 3 Final PEPs."
+    assert result.tokens == result.answer
+    assert result.state["answer_status"] == "answered"
+    finalize = [r for r in result.state["llm_routes"] if r["agent"] == "finalize"]
+    assert [r["rule_id"] for r in finalize] == ["finalize.integrate"]
+    assert [e["node"] for e in result.of_type("node_end")][-1] == "finalize"
 
 
 @pytest.mark.asyncio

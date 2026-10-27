@@ -203,7 +203,9 @@ class FakeTavilyServer:
         from mcp.server.fastmcp import FastMCP
         from mcp.server.transport_security import TransportSecuritySettings
 
-        self.mode = "ok"  # ok | auth | server_error | tool_error | hang
+        # ok | auth | server_error | rate_limit (HTTP level, every request) |
+        # tool_error | hang | payload_401 (inside a successful tools/call result)
+        self.mode = "ok"
         self.calls: list[tuple[str, dict[str, Any]]] = []
         self.request_urls: list[str] = []
         self.hang_seconds = 5.0
@@ -240,6 +242,15 @@ class FakeTavilyServer:
         self.calls.append((tool, args))
         if self.mode == "tool_error":
             raise ValueError("scripted tool failure")
+        if self.mode == "payload_401":
+            # The shape Tavily's remote server returns for a bad key (live diagnosis).
+            return json.dumps(
+                {
+                    "error": "Search failed",
+                    "status": 401,
+                    "detail": {"error": "Unauthorized: missing or invalid API key."},
+                }
+            )
         if self.mode == "hang":
             await asyncio.sleep(self.hang_seconds)
         if tool == "tavily_extract":
@@ -263,8 +274,9 @@ class FakeTavilyServer:
                 await send({"type": "http.response.start", "status": 401, "headers": []})
                 await send({"type": "http.response.body", "body": b"unauthorized"})
                 return
-            if self.mode == "server_error":
-                await send({"type": "http.response.start", "status": 503, "headers": []})
+            if self.mode in ("server_error", "rate_limit"):
+                status = 503 if self.mode == "server_error" else 429
+                await send({"type": "http.response.start", "status": status, "headers": []})
                 await send({"type": "http.response.body", "body": b"down"})
                 return
         await self.app(scope, receive, send)

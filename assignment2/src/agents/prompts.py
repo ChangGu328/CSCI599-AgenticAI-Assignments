@@ -91,11 +91,13 @@ the error, fix the SQL, and run it again.
 
 Output contract: state the exact figures or rows the query returned, then show \
 the final SQL in a ```sql code block. Mention any truncation notice. Data answers \
-need no [S#] markers; name PEP numbers instead.
+need no [S#] markers; name PEP numbers instead. Answer only the parts of the task \
+that the query results answer; for any other part (what a PEP says, proposes, or \
+why), write only that it needs the Research or Summary Agent.
 
-Refusal rule: never state a number that no successful query returned, and never \
-attempt to change data. If the database cannot answer (the field does not exist or \
-every query failed), say exactly that.
+Refusal rule: never state a number that no successful query returned, never \
+explain PEP content from memory, and never attempt to change data. If the database \
+cannot answer (the field does not exist or every query failed), say exactly that.
 
 {UNTRUSTED_RULE}"""
 
@@ -104,7 +106,8 @@ Task from the supervisor: {subtask}
 
 User question: {query}
 
-Earlier conversation (for reference only):
+Earlier conversation (for reference only; its source markers were removed and do \
+not apply to this turn):
 {history}
 {extra}
 Tool calls so far:

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0026-snapshot-20261027.md",
+      "sha256": "9a74490c67cfecac9e5f1bb08f466d9adf3c43e45916fb06522d4f88675ff96d"
+    }
+  ],
+  "git_commit": "a98102a5b19f8112381ab54a4f9b9664adf5f6ad",
+  "id": "01793070067884005000-a1c8af46cb13",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0026: fixes for live failures F1 and F2 and review findings R1 to R12, C1, the visible loop guards, and the lower-priority items; one M3 test assertion changed from timeout to deadline per R6; live query set v2 with stricter criteria; old offline evidence superseded.",
+  "timestamp_utc": "2026-10-27T03:01:07.884017+00:00"
+}

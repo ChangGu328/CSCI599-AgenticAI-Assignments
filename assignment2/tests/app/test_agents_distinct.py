@@ -106,7 +106,7 @@ async def test_a_tool_of_another_agent_is_never_executed(tmp_path: Path) -> None
     )
     world = make_world(tmp_path, scenario)
     result = await world.turn("count")
-    rejected = [e for e in result.of_type("tool_call") if e["status"] == "rejected"]
+    rejected = [e for e in result.of_type("tool_call") if e["status"] == "not_run"]
     assert rejected and rejected[0]["tool"] == "tavily_search"
     assert world.server.calls == []
     assert not result.of_type("mcp_tool_call")

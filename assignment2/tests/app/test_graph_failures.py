@@ -133,8 +133,8 @@ async def test_malformed_tool_arguments_are_rejected_not_run(tmp_path: Path) -> 
     scenario.scripts["research"][1] = "The retrieved PEP sources do not answer this question."
     world = make_world(tmp_path, scenario)
     result = await world.turn("indentation?")
-    rejected = [e for e in result.of_type("tool_call") if e["status"] == "rejected"]
-    assert rejected and "Invalid arguments" in rejected[0]["detail"]
+    rejected = [e for e in result.of_type("tool_call") if e["status"] == "not_run"]
+    assert rejected and "invalid arguments" in rejected[0]["detail"]
     assert result.state["agent_results"][0]["citation_status"] == "not_in_sources"
     assert result.of_type("turn_end")[0]["status"] == "completed"
 

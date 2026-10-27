@@ -26,7 +26,16 @@ MAX_LIST_LIMIT: Final = 100
 
 
 class DocumentError(Exception):
-    """A document request could not be served. The message is safe to show."""
+    """A document request could not be served. The message is safe to show.
+
+    `infrastructure` is true when the index or the metadata database itself is
+    unavailable (a failure to disclose), false for a request-specific answer such
+    as a PEP number that does not exist.
+    """
+
+    def __init__(self, message: str, *, infrastructure: bool = False) -> None:
+        super().__init__(message)
+        self.infrastructure = infrastructure
 
 
 @dataclass(frozen=True)
@@ -106,11 +115,13 @@ class DocumentStore:
         try:
             connection = connect_readonly(self.db_path)
         except SqlToolError as error:
-            raise DocumentError(str(error)) from None
+            raise DocumentError(str(error), infrastructure=True) from None
         try:
             return list(connection.execute(sql, params).fetchall())
         except sqlite3.Error as error:
-            raise DocumentError(f"The metadata query failed ({type(error).__name__}).") from None
+            raise DocumentError(
+                f"The metadata query failed ({type(error).__name__}).", infrastructure=True
+            ) from None
         finally:
             connection.close()
 
@@ -141,7 +152,9 @@ class DocumentStore:
             raise
         except Exception as error:  # noqa: BLE001 - any store failure degrades the same way
             name = type(error).__name__
-            raise DocumentError(f"The text index is unavailable ({name}).") from None
+            raise DocumentError(
+                f"The text index is unavailable ({name}).", infrastructure=True
+            ) from None
         rows = sorted(
             zip(raw["ids"], raw["documents"], raw["metadatas"], strict=True),
             key=lambda item: (

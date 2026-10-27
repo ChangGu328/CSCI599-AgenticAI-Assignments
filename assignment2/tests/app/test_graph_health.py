@@ -33,6 +33,8 @@ def test_build_with_nothing_configured_makes_no_network_call(
         "status": "degraded",
         "present": False,
         "query_embeddings_configured": False,
+        "opened": "not_opened",
+        "detail": "",
     }
     assert components["metadata_db"]["status"] == "degraded"
     assert components["tavily_mcp"]["state"] == "not_configured"
@@ -49,3 +51,29 @@ async def test_a_turn_with_nothing_configured_still_answers(tmp_path: Path) -> N
     assert result.state["answer_status"] == "fallback"
     assert "Notes:" in result.answer
     assert result.of_type("turn_end")[0]["status"] == "completed"
+
+
+def test_vector_index_is_unchecked_until_used_and_degraded_after_a_failed_open(
+    tmp_path: Path,
+) -> None:
+    from pydantic import SecretStr
+
+    from src.rag.store import INDEX_MARKER
+
+    index = tmp_path / "index"
+    index.mkdir()
+    (index / INDEX_MARKER).write_bytes(b"")
+    settings = Settings.model_construct(
+        chroma_persist_dir=index, openai_api_key=SecretStr("placeholder")
+    )
+
+    def broken() -> Any:
+        raise RuntimeError("cannot open")
+
+    deps = GraphDeps.from_settings(settings, retriever=broken, db_path=tmp_path / "x.sqlite")
+    assert dependency_status(deps)["components"]["vector_index"]["status"] == "unchecked"
+    with pytest.raises(RuntimeError):
+        deps.tools.retriever()
+    component = dependency_status(deps)["components"]["vector_index"]
+    assert component["status"] == "degraded" and component["opened"] == "failed"
+    assert component["detail"] == "RuntimeError"

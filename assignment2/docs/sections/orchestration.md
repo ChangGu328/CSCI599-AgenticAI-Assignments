@@ -52,7 +52,7 @@ bypasses their append reducers.
 | `messages` | list of messages, `add_messages` reducer | turn input, finalize | The conversation: each user message and each final answer |
 | `turn_id` | string | turn input | Identifies the turn in state, trace events, and message IDs |
 | `query` | string | turn input | The current user message |
-| `next_agent` | `research`, `summary`, `data`, or `finish` | supervisor | The only field the conditional edge reads |
+| `next_agent` | string: `research`, `summary`, `data`, `finish`, or empty before the first route | supervisor | The only field the conditional edge reads; any other value goes to finalize |
 | `routing_reason` | string | supervisor | Why the supervisor chose `next_agent` |
 | `subtask` | string | supervisor | The self-contained instruction given to the next agent |
 | `hop_count` | integer | supervisor | Agent delegations so far in this turn; the hop limit ends the turn |
@@ -86,9 +86,19 @@ bypasses their append reducers.
   are rendered into the prompt, and `RoutedChatModel` routes the call through
   `LLMExecutor` with the agent's tools bound. The model may answer at once (a
   no-tool answer is allowed) or call tools; calls in one round run concurrently,
-  and their sources are registered in call order. After `AGENT_MAX_TOOL_ROUNDS`
-  rounds with tool calls, a last round runs without tools, so the agent always
-  answers from what it has.
+  each bounded by a 60-second tool limit (less when the agent's deadline is near),
+  and are recorded in call order as soon as they and every earlier call finish, so
+  finished work survives a later timeout. A tool that times out or raises becomes a
+  tool error; the agent keeps working.
+- **Loop guards (ADR 0025).** At most `AGENT_MAX_TOOL_CALLS_PER_ROUND` calls run
+  per round; every call that is not run (over that limit, not bound to the agent,
+  or with invalid arguments) emits a `tool_call` event with status `not_run` and the
+  reason. After `AGENT_MAX_TOOL_ROUNDS` rounds with tool calls, a last round runs
+  without tools, so the agent always answers from what it has; that adds a notice
+  and a line in the answer's Notes.
+- **History.** Earlier turns reach the prompts without their `[S#]`/`[W#]` markers
+  and without their Notes sections, because markers are numbered per turn and Notes
+  describe that turn's failures (review finding R4).
 - **RAG path.** `search_corpus` runs the M2 hybrid retriever (vector similarity
   plus BM25, fused by RRF). Chunks are rendered with the M2 `<source>` format and
   cited by `[S#]`; the answer passes the citation check. The M2 chain
@@ -128,6 +138,14 @@ bypasses their append reducers.
   `TAVILY_RETRY_AFTER_SECONDS` later. A failed call returns a status instead of
   raising: the agent answers from the corpus, the failure is recorded in
   `agent_errors`, and the final answer's Notes say web search failed.
+- **Call-level failures (ADR 0026).** Tavily's remote server lists its tools even
+  with a bad key and returns HTTP errors such as 401 as a JSON error object inside a
+  successful tool result; such payloads count as failures. An auth failure (401,
+  403) makes Tavily unavailable at once, so no further request is sent within the
+  retry delay. A transient failure (5xx, 429, a timeout, a connection or session
+  error, a tool error) makes it degraded; three in a row open a breaker for the
+  retry delay. A success clears the state. Health shows `unchecked` before first
+  use, `ok` when available, and `degraded` otherwise.
 - **Secrets.** The key reaches only the MCP client. Traces, state, health, and
   errors show the URL without its query string; failure details are fixed text
   plus an exception class and HTTP status; the `httpx`, `httpcore`, and `mcp`
@@ -155,11 +173,15 @@ companies (ADR 0022).
 | Failure | Where it is caught | Result |
 | --- | --- | --- |
 | Provider error, timeout, refusal, invalid output | `LLMExecutor` | Falls back to the next provider in the tier (`fallback` dimension) |
+| A provider stalls on a non-streaming call | `LLMExecutor` | The attempt ends at `LLM_ATTEMPT_TIMEOUT_SECONDS` (45 s) and falls back; a cut caused by the turn deadline is `deadline`, which never opens a healthy provider's circuit |
+| A tool stalls or raises | agent tool loop | Tool error after the tool limit; the other calls' results are kept |
 | Every provider fails for an agent call | worker node | Agent result `failed`, `agent_errors` entry, `agent_error` event; the supervisor continues |
 | Tool failure (retrieval, MCP, database) | agent tool loop | Tool reports a status to the model; `agent_errors` entry; agent continues |
 | Any other exception in an agent | worker node | Agent result `failed` with the exception class only |
 | Supervisor model fails or returns an unknown route | supervisor node | Default route: Research Agent on the first hop, otherwise finish |
 | Supervisor never finishes | supervisor node | Finishes at the hop limit with a notice; LangGraph's recursion limit is set above the longest legal turn |
+| Supervisor repeats a delegation | supervisor node | The same agent with the same subtask in one turn finishes the turn (`source: duplicate_guard`) with a notice |
+| Final answer drops every citation the agents gave | finalize node | A `Sources:` line lists the agents' cited markers, the status is `partial`, and a Note says so |
 | Turn deadline near | supervisor and worker nodes | Workers stop at the deadline minus the finalize reserve; the supervisor finishes |
 | Finalize model fails on every provider | finalize node | The agents' checked results are shown directly with a notice |
 
@@ -182,12 +204,12 @@ citations (`citation`) are separate stream items, not trace events.
 | `agent_route` | the supervisor decides | hop, next agent, routing reason, subtask, source |
 | `llm_route` | before every LLM call attempt | call site, provider, company, model, tier, dimension, rule, signals, candidates, reason |
 | `llm_call` | an LLM call ends | call site, provider, model, outcome, attempts with timing, usage, and cost |
-| `tool_call` | a non-MCP tool ends | agent, tool, round, arguments, status, markers, details |
+| `tool_call` | a non-MCP tool ends, or a call is not run | agent, tool, round, arguments, status (`ok`, `empty`, `error`, or `not_run` with the reason), markers, details |
 | `rag_retrieval` | `search_corpus` ends | query, k, PEP filter, retrieval mode, lexical status, notice, timings; per chunk: marker, chunk ID, cosine similarity, vector rank, lexical rank, fused score |
 | `mcp_discovery` | a Tavily tool call triggered discovery (`tools/list`) | agent, server, endpoint, transport, status, tools, error kind |
 | `mcp_tool_call` | a Tavily tool call ends | agent, server, endpoint, transport, tool, arguments, status, latency, result count, error kind |
 | `agent_error` | a failure is captured | agent, tool, error kind, safe detail, hop |
-| `citation_check` | an agent answer or the final answer is checked | stage, status, valid markers, invalid markers |
+| `citation_check` | an agent answer or the final answer is checked | stage, status, valid markers, invalid markers, whether a Sources line was added |
 | `notice` | a degradation is announced | text |
 | `turn_end` | a turn ends | status, turn time, hops, agents, providers, companies, answer status |
 <!-- trace-events:end -->
@@ -206,10 +228,15 @@ These bound waiting and loops. None of them caps the length of an answer.
 | `AGENT_MAX_TOOL_CALLS_PER_ROUND` | 4 | Tool calls run per round; extra calls are reported to the model, not run |
 | `TAVILY_DISCOVERY_TIMEOUT_SECONDS` | 15 | Bound on Tavily tool discovery |
 | `TAVILY_CALL_TIMEOUT_SECONDS` | 30 | Bound on one Tavily tool call |
-| `TAVILY_RETRY_AFTER_SECONDS` | 60 | Earliest retry after a failed discovery |
+| `TAVILY_RETRY_AFTER_SECONDS` | 60 | Earliest retry after a failed discovery, an auth failure, or an open breaker |
+| `LLM_ATTEMPT_TIMEOUT_SECONDS` | 45 | One non-streaming model attempt; three must fit into the deadline minus the reserve |
 <!-- bounds:end -->
 
 Input-size bounds for text placed into prompts: 6 earlier messages of up to 2,000
 characters each, 1,500 characters per agent result shown to the supervisor, 6,000
-characters per tool-log entry, 4,000 characters per web search result, and 30,000
-characters per extracted page, each cut with a visible marker.
+characters per tool-log entry (with tool arguments cut at 600), 4,500 characters of
+rows or lines per SQL or listing result (the counts and any truncation notice come
+first, then "N of M rows shown"), 4,000 characters per web search result, and
+30,000 characters per extracted page, each cut with a visible marker. Each tool
+call is also bounded at 60 seconds. Web URLs other than http and https are dropped
+before they can become citations.

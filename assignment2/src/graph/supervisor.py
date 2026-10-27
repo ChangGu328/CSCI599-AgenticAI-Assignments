@@ -86,11 +86,15 @@ coverage of a topic.
 metadata (status, type, authors, dates, topics, Python versions, relations).
 4. finish: when the results gathered in this turn already answer every part of the \
 user message, or when no agent is needed (greetings, thanks, small talk, questions \
-about this assistant, or a request so unclear that a clarifying question is best).
+about this assistant, or a request so unclear that a clarifying question is best). \
+A part counts as answered only by the agent responsible for it: a Data Agent result \
+covers counts and metadata, never what a PEP says or proposes, even if its text \
+mentions it; such a part still needs the Research or Summary Agent.
 5. A compound request needs several agents: choose one per step, in a sensible \
 order, and finish once every part is covered.
-6. Write each subtask so the agent can act on it alone: resolve pronouns and \
-follow-up references from the conversation, and name the PEP numbers involved.
+6. Write each subtask so the agent can act on it alone, and give each agent only \
+its own part of a compound request: resolve pronouns and follow-up references from \
+the conversation, and name the PEP numbers involved.
 7. Never send the same agent the same subtask twice. If an agent failed, try a \
 different agent only if it can cover the same need; otherwise finish so the answer \
 can report the failure.
@@ -116,6 +120,19 @@ def _results_text(state: AgentState) -> str:
             + f"\n  Result: {answer or '(none)'}"
         )
     return "\n".join(lines)
+
+
+def _normalized(text: str) -> str:
+    return " ".join(text.lower().split())
+
+
+def _repeats(state: AgentState, agent: str, subtask: str) -> bool:
+    """True when this turn already sent the same subtask to the same agent."""
+    wanted = _normalized(subtask)
+    return any(
+        route.get("next_agent") == agent and _normalized(str(route.get("subtask") or "")) == wanted
+        for route in state.get("route_history") or []
+    )
 
 
 def route_from_state(state: AgentState) -> str:
@@ -220,6 +237,16 @@ def make_supervisor(deps: GraphDeps) -> SupervisorNode:
                 else:
                     next_agent, subtask = DEFAULT_AGENT, state["query"]
                     reason = f"{detail} The default route sends the question to the Research Agent."
+        if next_agent in WORKER_ROUTES and _repeats(state, next_agent, subtask):
+            notices.append(
+                "The supervisor tried to repeat a delegation it had already made in this "
+                "turn, so the turn finished with the results gathered so far."
+            )
+            reason = (
+                f"The supervisor chose the {next_agent} agent again with the same subtask; "
+                "a repeated delegation adds nothing, so the turn finishes."
+            )
+            next_agent, subtask, source = "finish", "", "duplicate_guard"
         if next_agent in WORKER_ROUTES:
             hop += 1
         decision = {

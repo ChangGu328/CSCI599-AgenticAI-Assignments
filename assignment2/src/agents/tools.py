@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import threading
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -37,8 +38,10 @@ from src.rag.retriever import RetrievalResult, RetrievedChunk, Retriever
 from src.telemetry.trace import TraceType
 
 ToolStatus = Literal["ok", "empty", "error", "unavailable"]
-# Input-size bound for one tool result shown back to the model (not an output cap).
-MAX_TOOL_TEXT_CHARS: Final = 12_000
+# Input-size bound for the rows or lines of one tool result shown back to the model
+# (not an output cap). It stays below the agent's tool-log entry limit, so the counts
+# and notices placed before the rows are always seen (review finding R3).
+MAX_TOOL_TEXT_CHARS: Final = 4_500
 
 
 class ToolDeps:
@@ -54,16 +57,41 @@ class ToolDeps:
     ) -> None:
         self._retriever_factory = retriever
         self._retriever: Retriever | None = None
+        self._retriever_lock = threading.Lock()
+        self.retriever_state = "not_opened"
+        self.retriever_detail = ""
         self.documents = documents
         self.db_path = db_path
         self.tavily = tavily
         self._schema: str | None = None
 
     def retriever(self) -> Retriever:
-        """Open the index on first use; a failure is raised to the calling tool."""
-        if self._retriever is None:
-            self._retriever = self._retriever_factory()
-        return self._retriever
+        """Open the index on first use (thread-safe); a failure is raised to the tool
+        and kept for health, and the next use tries again."""
+        if self._retriever is not None:
+            return self._retriever
+        with self._retriever_lock:
+            if self._retriever is None:
+                try:
+                    self._retriever = self._retriever_factory()
+                except Exception as error:
+                    self.retriever_state = "failed"
+                    self.retriever_detail = type(error).__name__
+                    raise
+                self.retriever_state, self.retriever_detail = "ok", ""
+            return self._retriever
+
+    @property
+    def query_embedding_tokens(self) -> int:
+        """Billed query-embedding tokens so far (0 before the index is opened)."""
+        embedder = getattr(self._retriever, "embedder", None)
+        return int(getattr(embedder, "prompt_tokens", 0) or 0)
+
+    async def aretriever(self) -> Retriever:
+        """Open the index off the event loop; opening Chroma takes about half a second."""
+        if self._retriever is not None:
+            return self._retriever
+        return await asyncio.to_thread(self.retriever)
 
     async def schema(self) -> str:
         if self._schema is None:
@@ -114,8 +142,30 @@ class AgentTool:
         )
 
 
-def _clip(text: str, limit: int = MAX_TOOL_TEXT_CHARS) -> str:
-    return text if len(text) <= limit else text[:limit] + f"\n[... {len(text) - limit} chars cut]"
+def _fit_lines(lines: list[str], limit: int = MAX_TOOL_TEXT_CHARS) -> list[str]:
+    """The leading lines that fit into `limit` characters."""
+    shown: list[str] = []
+    used = 0
+    for line in lines:
+        used += len(line) + 1
+        if used > limit:
+            break
+        shown.append(line)
+    return shown
+
+
+def _fit_rows(
+    columns: list[str], rows: list[list[Any]], limit: int = MAX_TOOL_TEXT_CHARS
+) -> list[list[Any]]:
+    """The leading rows whose JSON fits into `limit` characters."""
+    shown: list[list[Any]] = []
+    used = len(json.dumps({"columns": columns, "rows": []}, default=str))
+    for row in rows:
+        used += len(json.dumps(row, default=str)) + 2
+        if used > limit:
+            break
+        shown.append(row)
+    return shown
 
 
 def _error(kind: str, tool: str, detail: str, agent: str) -> dict[str, Any]:
@@ -144,12 +194,13 @@ async def _search_corpus(args: SearchCorpusArgs, deps: ToolDeps, agent: str) -> 
         try:
             infos = await asyncio.to_thread(deps.documents.info, pep_filter)
         except DocumentError:
-            infos = {}
-        notices.extend(_excluded_notices(infos))
-        missing = [n for n in pep_filter if infos and n not in infos]
-        notices.extend(f"PEP {n} does not exist at the pinned corpus commit." for n in missing)
+            infos = None  # the metadata lookup failed; existence is unknown
+        if infos is not None:
+            notices.extend(_excluded_notices(infos))
+            missing = [n for n in pep_filter if n not in infos]
+            notices.extend(f"PEP {n} does not exist at the pinned corpus commit." for n in missing)
     try:
-        retriever = deps.retriever()
+        retriever = await deps.aretriever()
         result: RetrievalResult = await retriever.aretrieve(args.query, None, pep_filter)
     except Exception as error:  # noqa: BLE001 - retrieval failure degrades and reports
         detail = f"Corpus search is unavailable ({type(error).__name__})."
@@ -332,13 +383,14 @@ async def _get_document(args: GetDocumentArgs, deps: ToolDeps, agent: str) -> To
         document = await asyncio.to_thread(deps.documents.get_document, args.pep_number)
     except DocumentError as error:
         detail = str(error)
-        unavailable = "unavailable" in detail
         return ToolOutput(
             tool="get_document",
             status="error",
             summary=f"get_document failed: {detail}",
             trace={"status": "error", "pep_number": args.pep_number, "detail": detail},
-            error=_error("retrieval_error", "get_document", detail, agent) if unavailable else None,
+            error=_error("retrieval_error", "get_document", detail, agent)
+            if error.infrastructure
+            else None,
         )
     info = document.info
     notice = info.excluded_notice()
@@ -389,16 +441,15 @@ async def _list_documents(args: ListDocumentsArgs, deps: ToolDeps, agent: str) -
         + ("" if r.in_text_corpus else " | text not in the licensed corpus")
         for r in rows
     ]
-    more = (
-        f" Showing the first {len(rows)}; narrow the filters to see others."
-        if total > len(rows)
-        else ""
-    )
+    shown = _fit_lines(lines)
+    header = f"list_documents matched {total} PEP(s); {len(shown)} of them are listed here."
+    if len(shown) < total:
+        header += " Narrow the filters or use a smaller limit to see the others."
     return ToolOutput(
         tool="list_documents",
         status="ok" if rows else "empty",
-        summary=f"list_documents matched {total} PEP(s).{more}\n" + "\n".join(lines),
-        trace={"status": "ok", "filters": filters, "total": total, "listed": len(rows)},
+        summary=header + "\n" + "\n".join(shown),
+        trace={"status": "ok", "filters": filters, "total": total, "listed": len(shown)},
     )
 
 
@@ -457,13 +508,18 @@ async def _run_sql(args: RunSqlArgs, deps: ToolDeps, agent: str) -> ToolOutput:
             error=_error("data_error", "run_sql", detail, agent) if unavailable else None,
             sql_error=not unavailable,
         )
-    table = json.dumps({"columns": result.columns, "rows": result.rows}, default=str)
-    notice = f"\nNotice: {result.notice}" if result.notice else ""
+    rows = _fit_rows(result.columns, result.rows)
+    header = f"run_sql returned {result.row_count} row(s) in {result.elapsed_ms} ms"
+    if result.truncated:
+        header += f" (the cap; more rows matched). Notice: {result.notice}"
+    header += f". {len(rows)} of {result.row_count} returned row(s) are shown"
+    if len(rows) < result.row_count:
+        header += "; use COUNT(*), GROUP BY, or a narrower query for complete figures"
+    table = json.dumps({"columns": result.columns, "rows": rows}, default=str)
     return ToolOutput(
         tool="run_sql",
         status="ok",
-        summary=f"run_sql returned {result.row_count} row(s) in {result.elapsed_ms} ms: "
-        f"{_clip(table)}{notice}",
+        summary=f"{header}:\n{table}",
         trace={
             "status": "ok",
             "sql": args.sql,

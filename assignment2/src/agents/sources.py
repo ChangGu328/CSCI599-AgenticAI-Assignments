@@ -33,11 +33,21 @@ from src.rag.retriever import RetrievedChunk
 SourceKind = Literal["chunk", "web"]
 CitationStatus = Literal["cited", "uncited", "not_in_sources"]
 
-_GROUP: Final = re.compile(r"\[\s*([SW])\s*(\d+)((?:\s*[,;]\s*[SW]?\s*\d+)*)\s*\]")
-_SPACED_GROUP: Final = re.compile(r"[ \t]*" + _GROUP.pattern)
-_ITEM: Final = re.compile(r"([SW])?\s*(\d+)")
-_PARTIAL: Final = re.compile(r"\[\s*(?:[SW]\s*\d*(?:\s*[,;]\s*[SW]?\s*\d*)*)?\s*$")
+# Marker groups, case-insensitive (review finding C1): [S1], [s1], [S1, W2], [S1; S3],
+# [S1 S3], [S1 and S3], and ranges [S1-S4], [S1-4], [S1\u2013S4], [S1 to S4].
+_SEPARATOR: Final = r"(?:\s*(?:[,;&]|and|to|-|\u2013|\u2014)\s*|\s+)"
+_GROUP: Final = re.compile(rf"\[\s*[SW]\s*\d+(?:{_SEPARATOR}[SW]?\s*\d+)*\s*\]", re.IGNORECASE)
+_SPACED_GROUP: Final = re.compile(r"[ \t]*" + _GROUP.pattern, re.IGNORECASE)
+_TOKEN: Final = re.compile(
+    r"(?P<sep>[,;&]|and|to|-|\u2013|\u2014)?\s*(?P<letter>[SW])?\s*(?P<number>\d+)",
+    re.IGNORECASE,
+)
+_RANGE_SEPARATORS: Final = frozenset({"-", "\u2013", "\u2014", "to"})
+# A possible marker still being streamed: "[" followed only by marker characters.
+_PARTIAL: Final = re.compile(r"\[[\sSsWw\d,;&\-\u2013\u2014AaNnDdTtOo]*$")
 _MAX_PARTIAL: Final = 48
+# Longest range expanded marker by marker; a longer one is invalid as a whole.
+MAX_MARKER_RANGE: Final = 50
 
 
 @dataclass
@@ -83,6 +93,31 @@ class SourceEntry:
 
 def _web_attribute(value: str) -> str:
     return value.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
+
+
+_CLOSING_WEB: Final = re.compile(r"</\s*web\s*>", re.IGNORECASE)
+NOTES_HEADING: Final = "\n\nNotes:\n"
+
+
+def safe_web_url(url: str) -> str:
+    """Keep only http and https URLs; anything else (javascript:, data:) is dropped."""
+    from urllib.parse import urlsplit
+
+    try:
+        scheme = urlsplit(url.strip()).scheme.lower()
+    except ValueError:
+        return ""
+    return url.strip() if scheme in ("http", "https") else ""
+
+
+def strip_markers(text: str) -> str:
+    """Remove every [S#] and [W#] marker group; markers are only valid in their turn."""
+    return _SPACED_GROUP.sub("", text)
+
+
+def without_notes(text: str) -> str:
+    """The answer without the Notes section the finalize step appends."""
+    return text.split(NOTES_HEADING, 1)[0]
 
 
 class SourceRegistry:
@@ -137,8 +172,9 @@ class SourceRegistry:
         return entry
 
     def add_web(self, result: WebResult, *, agent: str, tool: str) -> SourceEntry:
+        url = safe_web_url(result.url)
         for entry in self.web_entries:
-            if result.url and entry.url == result.url:
+            if url and entry.url == url:
                 if len(result.content) > len(entry.text):
                     entry.text = result.content  # an extracted page replaces a snippet
                 return entry
@@ -147,7 +183,7 @@ class SourceRegistry:
             kind="web",
             agent=agent,
             tool=tool,
-            url=result.url,
+            url=url,
             title=result.title,
             text=result.content,
             published_date=result.published_date,
@@ -184,7 +220,7 @@ class SourceRegistry:
                 block = format_sources(self._as_chunks([entry]))
                 blocks.append(block.replace('id="S1"', f'id="{entry.marker}"', 1))
         for entry in (e for e in chosen if e.kind == "web"):
-            body = entry.text.replace("</web>", "</ web>")
+            body = _CLOSING_WEB.sub("</ web>", entry.text)
             date = (
                 f' published="{_web_attribute(entry.published_date)}"'
                 if entry.published_date
@@ -230,11 +266,8 @@ def _rewrite(
 ) -> str:
     def replace(match: re.Match[str]) -> str:
         kept: list[str] = []
-        letter = match.group(1)
-        body = match.group(0)[match.group(0).index("[") + 1 : -1]
-        for item in _ITEM.finditer(body):
-            letter = item.group(1) or letter
-            marker = f"{letter}{int(item.group(2))}"
+
+        def consider(marker: str) -> None:
             if marker in valid:
                 if marker not in kept:
                     kept.append(marker)
@@ -242,6 +275,24 @@ def _rewrite(
                     seen.append(marker)
             else:
                 invalid.append(marker)
+
+        body = match.group(0)[match.group(0).index("[") + 1 : -1]
+        letter = "S"
+        previous: tuple[str, int] | None = None
+        for token in _TOKEN.finditer(body):
+            separator = (token.group("sep") or "").lower()
+            letter = (token.group("letter") or letter).upper()
+            number = int(token.group("number"))
+            if separator in _RANGE_SEPARATORS and previous and previous[0] == letter:
+                start = previous[1] + 1
+                if number < start or number - start >= MAX_MARKER_RANGE:
+                    invalid.append(f"{letter}{previous[1]}-{letter}{number}")
+                else:
+                    for value in range(start, number + 1):
+                        consider(f"{letter}{value}")
+            else:
+                consider(f"{letter}{number}")
+            previous = (letter, number)
         if not kept:
             return ""
         whole = match.group(0)

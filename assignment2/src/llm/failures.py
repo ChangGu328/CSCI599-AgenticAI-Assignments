@@ -74,7 +74,7 @@ FAILURE_TEXT: Final[dict[str, str]] = {
     "refusal": "refused the request",
     "invalid_output": "returned output that did not match the schema",
     "empty_response": "returned an empty response",
-    "deadline": "was not tried because the turn deadline was reached",
+    "deadline": "stopped at the turn deadline",
     "unknown": "failed with an unexpected error",
 }
 

@@ -17,7 +17,7 @@
 from __future__ import annotations
 
 import time
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from dataclasses import dataclass, field
 from typing import Any, cast
 from uuid import uuid4
@@ -36,9 +36,17 @@ from src.telemetry.trace import Tracer
 STREAM_MODES: list[StreamMode] = ["custom", "values"]
 
 
-def _summary(state: dict[str, Any]) -> dict[str, Any]:
+def _summary(state: dict[str, Any], tracer: Tracer) -> dict[str, Any]:
     routes = state.get("llm_routes") or []
-    providers = sorted({r["provider"] for r in routes if r.get("provider")})
+    # Providers that answered, not every provider attempted (review finding R12).
+    providers = sorted(
+        {
+            attempt["provider"]
+            for event in tracer.of_type("llm_call")
+            for attempt in event.get("attempts") or []
+            if attempt.get("outcome") == "success"
+        }
+    )
     return {
         "hops": state.get("hop_count", 0),
         "agents": [r.get("agent") for r in state.get("agent_results") or []],
@@ -58,7 +66,7 @@ async def stream_turn(
     session_id: str,
     *,
     turn_id: str | None = None,
-) -> AsyncIterator[dict[str, Any]]:
+) -> AsyncGenerator[dict[str, Any]]:
     turn = turn_id or uuid4().hex[:12]
     tracer = Tracer(turn, deps.redactor)
     started = time.monotonic()
@@ -98,7 +106,7 @@ async def stream_turn(
         "turn_end",
         status=status,
         turn_ms=round((time.monotonic() - started) * 1000, 1),
-        **_summary(final),
+        **_summary(final, tracer),
     )
     yield {"kind": "result", "turn_id": turn, "state": final}
 

@@ -54,6 +54,9 @@ AgentName = Literal["research", "summary", "data"]
 AGENT_NAMES: Final[tuple[AgentName, ...]] = ("research", "summary", "data")
 # Input-size bound for one tool-log entry shown back to the model.
 MAX_LOG_ENTRY_CHARS: Final = 6_000
+MAX_LOG_ARGUMENT_CHARS: Final = 600
+# Bound on waiting for one tool call (tools also have their own limits).
+TOOL_TIMEOUT_SECONDS: Final = 60.0
 
 ROUND_PROMPT: Final = ChatPromptTemplate.from_messages(
     [("system", "{system}"), ("human", AGENT_ROUND_TEMPLATE)]
@@ -300,50 +303,91 @@ class AgentLoop:
             raise TypeError("The routed model did not return an AI message.")
         return message
 
+    def _tool_seconds(self) -> float:
+        """Bound on one tool call: the tool limit, or less when the agent's deadline is near."""
+        if self.deadline is None:
+            return TOOL_TIMEOUT_SECONDS
+        return max(0.5, min(TOOL_TIMEOUT_SECONDS, self.deadline - time.monotonic() - 1.0))
+
+    async def _bounded(self, tool: AgentTool, args: Any) -> ToolOutput:
+        """Run one tool. A timeout or an unexpected exception becomes a tool error."""
+        try:
+            async with asyncio.timeout(self._tool_seconds()):
+                return await tool.run(args, self.deps, self.spec.name)
+        except asyncio.CancelledError:
+            raise
+        except TimeoutError:
+            detail = f"{tool.name} did not finish in time."
+            kind = "tool_timeout"
+        except Exception as error:  # noqa: BLE001 - a tool failure never ends the agent
+            detail = f"{tool.name} failed with an internal error ({type(error).__name__})."
+            kind = "tool_exception"
+        return ToolOutput(
+            tool=tool.name,
+            status="error",
+            summary=f"{detail} Use other evidence or say this part could not be checked.",
+            trace={"status": "error", "error_kind": kind, "detail": detail},
+            error={
+                "agent": self.spec.name,
+                "tool": tool.name,
+                "error_kind": kind,
+                "detail": detail,
+            },
+        )
+
+    def _not_run(self, round_no: int, name: str, reason: str) -> None:
+        self.run.tool_log.append(f"{len(self.run.tool_log) + 1}. {name} was not run: {reason}")
+        self.run.tracer.emit(
+            "tool_call",
+            node=self.spec.name,
+            agent=self.spec.name,
+            tool=name,
+            round=round_no,
+            status="not_run",
+            detail=reason,
+        )
+
     async def _execute(self, round_no: int, calls: Sequence[Mapping[str, Any]]) -> None:
+        """Run a round's tool calls concurrently; record each in call order as soon as it
+        and every earlier call are done, so finished work survives a later deadline."""
         allowed = {tool.name: tool for tool in self.spec.tools}
-        planned: list[tuple[Mapping[str, Any], AgentTool | None, Any, str | None]] = []
-        for call in calls[: self.max_calls]:
-            tool = allowed.get(str(call.get("name")))
+        planned: list[tuple[str, AgentTool | None, Any, str | None]] = []
+        for index, call in enumerate(calls):
+            name = str(call.get("name"))
+            if index >= self.max_calls:
+                reason = (
+                    f"at most {self.max_calls} tool calls run per round "
+                    "(AGENT_MAX_TOOL_CALLS_PER_ROUND)."
+                )
+                planned.append((name, None, None, reason))
+                continue
+            tool = allowed.get(name)
             if tool is None:
-                planned.append((call, None, None, "This tool is not available to this agent."))
+                planned.append((name, None, None, "this tool is not available to this agent."))
                 continue
             try:
                 args = tool.args_model.model_validate(call.get("args") or {})
             except ValidationError as error:
                 fields = sorted({".".join(str(p) for p in e["loc"]) for e in error.errors()})
-                planned.append((call, tool, None, f"Invalid arguments: {', '.join(fields)}."))
+                planned.append((name, tool, None, f"invalid arguments: {', '.join(fields)}."))
                 continue
-            planned.append((call, tool, args, None))
-        for call in calls[self.max_calls :]:
-            self.run.tool_log.append(
-                f"{len(self.run.tool_log) + 1}. {call.get('name')} was not run: at most "
-                f"{self.max_calls} tool calls run per round."
-            )
-
-        async def run_one(tool: AgentTool, args: Any) -> ToolOutput:
-            return await tool.run(args, self.deps, self.spec.name)
-
-        tasks = [run_one(tool, args) for _, tool, args, problem in planned if tool and not problem]
-        outputs = iter(await asyncio.gather(*tasks))
-        for call, tool, args, problem in planned:
-            name = str(call.get("name"))
-            arguments = args.model_dump(exclude_none=True) if args is not None else {}
-            if problem is not None or tool is None:
-                self.run.tool_log.append(
-                    f"{len(self.run.tool_log) + 1}. {name}(...) -> not run: {problem}"
-                )
-                self.run.tracer.emit(
-                    "tool_call",
-                    node=self.spec.name,
-                    agent=self.spec.name,
-                    tool=name,
-                    round=round_no,
-                    status="rejected",
-                    detail=problem,
-                )
-                continue
-            self._record(round_no, name, arguments, next(outputs))
+            planned.append((name, tool, args, None))
+        tasks = {
+            index: asyncio.create_task(self._bounded(tool, args))
+            for index, (_, tool, args, problem) in enumerate(planned)
+            if tool is not None and problem is None
+        }
+        try:
+            for index, (name, _, args, problem) in enumerate(planned):
+                if problem is not None:
+                    self._not_run(round_no, name, problem)
+                    continue
+                output = await tasks[index]
+                self._record(round_no, name, args.model_dump(exclude_none=True), output)
+        finally:
+            for task in tasks.values():
+                if not task.done():
+                    task.cancel()
 
     def _record(self, round_no: int, name: str, arguments: dict[str, Any], out: ToolOutput) -> None:
         run = self.run
@@ -388,7 +432,8 @@ class AgentLoop:
         if out.document_text:
             run.document_texts.append(out.document_text)
         sources = ", ".join(_source_line(entry) for entry in entries)
-        line = f"{len(run.tool_log) + 1}. {name}({_arguments_text(arguments)}) -> {out.summary}"
+        shown = _clip(_arguments_text(arguments), MAX_LOG_ARGUMENT_CHARS)
+        line = f"{len(run.tool_log) + 1}. {name}({shown}) -> {out.summary}"
         if sources:
             line += f" New sources: {sources}."
         if out.notices:
@@ -400,6 +445,15 @@ class AgentLoop:
         text = ""
         for round_no in range(1, self.max_rounds + 2):
             allow_tools = round_no <= self.max_rounds
+            if not allow_tools:
+                notice = (
+                    f"The {self.spec.label} reached its limit of {self.max_rounds} tool rounds "
+                    "(AGENT_MAX_TOOL_ROUNDS) and answered from the evidence gathered so far."
+                )
+                self.run.notice(notice)
+                self.run.tracer.emit(
+                    "notice", node=self.spec.name, agent=self.spec.name, text=notice
+                )
             message = await self._call_model(round_no, allow_tools, extra)
             self.run.rounds = round_no
             calls = list(message.tool_calls) if allow_tools else []

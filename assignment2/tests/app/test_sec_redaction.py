@@ -16,6 +16,7 @@ from test_graph_doubles import (
     FAKE_MCP_URL,
     SENTINEL,
     Scenario,
+    fake_settings,
     make_world,
     route,
     tool_call,
@@ -87,25 +88,79 @@ async def test_sentinel_key_never_leaks(
 
 
 @pytest.mark.asyncio
-async def test_http_client_logging_would_leak_without_quieting(
-    caplog: pytest.LogCaptureFixture,
-) -> None:
-    """Shows the guard matters: httpx logs request URLs at INFO when its logger is on."""
-    caplog.set_level(logging.DEBUG)
+async def test_http_client_logging_would_leak_without_quieting() -> None:
+    """Shows the guard matters: httpx logs request URLs at INFO when its logger is on.
+    A private handler without the redaction filter stands in for an unguarded setup."""
+    import io
+
+    stream = io.StringIO()
+    handler = logging.StreamHandler(stream)
+    logger = logging.getLogger("httpx")
+    logger.addHandler(handler)
     transport = httpx.MockTransport(lambda request: httpx.Response(200))
     url = f"{FAKE_MCP_URL}?tavilyApiKey={SENTINEL}"
-    logger = logging.getLogger("httpx")
-    logger.setLevel(logging.INFO)
     try:
+        logger.setLevel(logging.INFO)
         async with httpx.AsyncClient(transport=transport) as client:
             await client.get(url)
-        assert SENTINEL in caplog.text
-    finally:
+        assert SENTINEL in stream.getvalue()
         quiet_http_loggers()
-    caplog.clear()
-    async with httpx.AsyncClient(transport=transport) as client:
-        await client.get(url)
-    assert SENTINEL not in caplog.text
+        stream.truncate(0)
+        async with httpx.AsyncClient(transport=transport) as client:
+            await client.get(url)
+        assert SENTINEL not in stream.getvalue()
+    finally:
+        logger.removeHandler(handler)
+        quiet_http_loggers()
+
+
+def test_tracer_redacts_payloads_and_stream_items() -> None:
+    """Review finding R11: secrets and key-bearing URLs never leave a real Tracer."""
+    from src.telemetry import Tracer
+
+    sent: list[dict[str, Any]] = []
+    tracer = Tracer("t", Redactor([SENTINEL]), sink=sent.append)
+    url = f"https://mcp.tavily.com/mcp/?tavilyApiKey={SENTINEL}"
+    tracer.emit("notice", text=f"key {SENTINEL}", endpoint=url, nested={"a": [url]})
+    tracer.stream("token", text=f"oops {SENTINEL}")
+    tracer.stream("citation", url=url, title="t")
+    dumped = json.dumps(sent) + json.dumps(tracer.events)
+    assert SENTINEL not in dumped and "tavilyApiKey" not in dumped
+    assert sent[0]["endpoint"] == "https://mcp.tavily.com/mcp/"
+
+
+def test_tracer_rejects_payload_keys_that_would_hide_the_envelope() -> None:
+    from src.telemetry import Tracer
+
+    tracer = Tracer("t", sink=lambda item: None)
+    with pytest.raises(ValueError, match="reserved"):
+        tracer.emit("notice", kind="x")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["payload_401", "server_error", "rate_limit", "hang"])
+async def test_sentinel_never_leaks_on_call_time_failures(
+    tmp_path: Path, mode: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Discovery succeeds, then the call fails (auth inside the result, 5xx, 429, hang)."""
+    caplog.set_level(logging.DEBUG)
+    settings = fake_settings(tavily_call_timeout_seconds=0.3)
+    world = make_world(tmp_path, web_scenario(), settings=settings)
+    async with world.running():
+        await world.deps.tools.tavily.discover()
+        world.server.mode, world.server.hang_seconds = mode, 2.0
+        result = await world.turn("python news?")
+    text = everything(result, world, caplog)
+    assert SENTINEL not in text and "tavilyApiKey=" not in text
+    assert result.of_type("mcp_tool_call")[0]["status"] != "ok"
+    assert all(SENTINEL in url for url in world.server.request_urls)
+
+
+def test_redactor_keeps_ordinary_query_parameters() -> None:
+    redactor = Redactor()
+    kept = "https://peps.python.org/search?author=guido&keyword=pep&tokenize=1"
+    assert redactor.text(kept) == kept
+    assert redactor.text("https://x.org/?Token=1&q=2") == "https://x.org/"
 
 
 def test_redactor_removes_secrets_and_credential_queries() -> None:

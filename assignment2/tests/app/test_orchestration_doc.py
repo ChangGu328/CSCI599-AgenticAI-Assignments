@@ -32,6 +32,24 @@ def test_state_schema_fields_match_the_state_type() -> None:
     assert documented == list(AgentState.__annotations__)
 
 
+TYPE_WORDS = {"str": "string", "int": "integer", "list": "list"}
+
+
+def test_documented_types_match_the_annotations() -> None:
+    """The Type column starts with the annotation's base type (review: keep T-DOC-02 exact)."""
+    import typing
+
+    hints = typing.get_type_hints(AgentState, include_extras=True)
+    for row in table("state-schema"):
+        name = code(row[0])[0]
+        hint = hints[name]
+        base = typing.get_origin(hint) or hint
+        if base is typing.Annotated:
+            base = typing.get_origin(typing.get_args(hint)[0]) or typing.get_args(hint)[0]
+        word = TYPE_WORDS[getattr(base, "__name__", str(base))]
+        assert row[1].startswith(word) or row[1].startswith(f"{word} of"), (name, row[1])
+
+
 def test_agent_table_matches_the_agent_specs() -> None:
     rows = table("agents")
     assert len(rows) == len(AGENTS)

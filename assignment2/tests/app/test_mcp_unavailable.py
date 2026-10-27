@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage
 from test_graph_doubles import (
+    FakeTavilyServer,
     Scenario,
     fake_settings,
     make_world,
@@ -19,6 +20,7 @@ from test_graph_doubles import (
 )
 
 from src.graph import dependency_status
+from src.mcp import TavilyMCP
 
 
 def web_turn() -> Scenario:
@@ -62,6 +64,7 @@ async def test_graph_and_health_build_without_network(tmp_path: Path) -> None:
     world = make_world(tmp_path, web_turn(), http_factory=unreachable_factory)
     status = dependency_status(world.deps)
     assert status["components"]["tavily_mcp"]["state"] == "not_checked"
+    assert status["components"]["tavily_mcp"]["status"] == "unchecked"
     assert world.deps.tools.tavily.discovery_count == 0
 
 
@@ -89,7 +92,7 @@ async def test_server_error(tmp_path: Path) -> None:
 
 
 @pytest.mark.asyncio
-async def test_failure_in_the_middle_of_a_request(tmp_path: Path) -> None:
+async def test_tool_error_result_after_discovery(tmp_path: Path) -> None:
     world = make_world(tmp_path, web_turn())
     world.server.mode = "tool_error"
     result = await run(world)
@@ -97,6 +100,89 @@ async def test_failure_in_the_middle_of_a_request(tmp_path: Path) -> None:
     assert event["status"] == "error" and event["error_kind"] == "tool_error"
     assert world.deps.tools.tavily.discovery_count == 1  # discovery itself succeeded
     assert "Live web search (tavily_search) failed" in result.answer
+    assert dependency_status(world.deps)["components"]["tavily_mcp"]["state"] == "degraded"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("mode", "kind", "state"),
+    [
+        ("server_error", "server_error", "degraded"),
+        ("rate_limit", "rate_limit", "degraded"),
+        ("tool_error", "tool_error", "degraded"),
+        ("payload_401", "auth", "unavailable"),
+    ],
+)
+async def test_call_level_failures_after_a_successful_discovery(
+    mode: str, kind: str, state: str
+) -> None:
+    """Review finding R2 and live failure F1: discovery succeeds, then tools/call fails."""
+    server = FakeTavilyServer()
+    async with server.running():
+        client = TavilyMCP(fake_settings(), http_client_factory=server.client_factory)
+        await client.discover()
+        assert client.status()["state"] == "available"
+        server.mode = mode
+        first = await client.call("tavily_search", {"query": "a"})
+        assert first.status == "error" and first.error_kind == kind
+        assert client.status()["state"] == state
+        hits = len(server.request_urls)
+        second = await client.call("tavily_search", {"query": "b"})
+        if kind == "auth":
+            # Auth failures open at once: no further request within the retry delay.
+            assert second.status == "unavailable"
+            assert len(server.request_urls) == hits
+        else:
+            # One transient blip does not disable web search; the breaker opens after
+            # TRANSIENT_FAILURE_THRESHOLD failures in a row.
+            assert second.status == "error"
+            third = await client.call("tavily_search", {"query": "c"})
+            assert third.status == "error" and client.status()["state"] == "unavailable"
+            hits = len(server.request_urls)
+            fourth = await client.call("tavily_search", {"query": "d"})
+            assert fourth.status == "unavailable" and len(server.request_urls) == hits
+        assert dependency_status_for(client) == "degraded"
+
+
+@pytest.mark.asyncio
+async def test_a_success_clears_the_degraded_state() -> None:
+    server = FakeTavilyServer()
+    async with server.running():
+        client = TavilyMCP(fake_settings(), http_client_factory=server.client_factory)
+        server.mode = "ok"
+        await client.discover()
+        server.mode = "server_error"
+        await client.call("tavily_search", {"query": "a"})
+        assert client.status()["state"] == "degraded"
+        server.mode = "ok"
+        outcome = await client.call("tavily_search", {"query": "b"})
+        assert outcome.status == "ok"
+        assert client.status()["state"] == "available"
+        assert client.status()["consecutive_failures"] == 0
+
+
+@pytest.mark.asyncio
+async def test_hang_after_discovery_times_out_and_degrades() -> None:
+    server = FakeTavilyServer()
+    settings = fake_settings(tavily_call_timeout_seconds=0.3)
+    async with server.running():
+        client = TavilyMCP(settings, http_client_factory=server.client_factory)
+        await client.discover()
+        server.mode, server.hang_seconds = "hang", 2.0
+        outcome = await client.call("tavily_search", {"query": "a"})
+    assert outcome.status == "timeout" and outcome.error_kind == "timeout"
+    assert client.status()["state"] == "degraded"
+
+
+def dependency_status_for(client: TavilyMCP) -> str:
+    from src.graph.health import _tavily_status
+
+    return _tavily_status(client.status()["state"])
+
+
+def test_health_reports_unchecked_before_first_use() -> None:
+    client = TavilyMCP(fake_settings())
+    assert dependency_status_for(client) == "unchecked"
 
 
 @pytest.mark.asyncio
