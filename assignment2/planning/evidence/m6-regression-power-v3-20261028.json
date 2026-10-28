@@ -1,0 +1,40 @@
+{
+  "captured_at_utc": "2026-10-28T00:04:35.339234+00:00",
+  "check": "Regression power of ADR 0040 P13 to P15 (approved by the coordinator with conditions, ADR 0043) and of the T-UI-06 offline check, measured as in v2 against a git archive of d528e58 with only the new test file copied in.",
+  "head": "1903c89",
+  "fixes": [
+    {
+      "commit": "61eb3c0",
+      "items": "P13 (an unreadable index directory; a read-only root)",
+      "tests": "tests/app/test_m6_health_complete.py (3)",
+      "on_base": "3 failed: dependency_status raised PermissionError, /health replaced every dependency with one 'dependencies' entry, and the read-only root's cause was missing",
+      "on_head": "3 passed",
+      "fault_matrix": "the two strict xfails for the unreadable index directory now pass and were removed; a new index-read-only-root row (index and metadata DB read-only, no usable temp dir) passes in all three phases; 72 cells, all pass"
+    },
+    {
+      "commit": "2fa0893",
+      "items": "P14 (one provider down shows in /health)",
+      "tests": "tests/app/test_m6_provider_health.py (6)",
+      "on_base": "5 failed, 1 passed (the all-healthy control)",
+      "on_head": "6 passed",
+      "fault_matrix": "the three single-provider rows now expect providers degraded and the named provider in degraded_providers after the request",
+      "page": "The page's health panel reads each provider's configured and circuit fields and the component status, so it needs no static/ change."
+    },
+    {
+      "commit": "eb462aa",
+      "items": "P15 (no configured credential is checkpointed)",
+      "tests": "tests/app/test_m6_state_scrub.py (1), and the T-SEC-05 stored-state check in tests/app/test_m6_untrusted.py",
+      "on_base": "failed; the stored checkpoint held the sentinel in messages[1].content, final_answer, route_history[0].routing_reason, route_history[0].subtask, agent_results[0].subtask, agent_results[0].answer, sources[0].text",
+      "on_head": "passed; no stored channel or pending write holds it",
+      "changed_test": "the T-SEC-05 strict xfail (stored final answer not scrubbed) is now a passing check of the stored state"
+    },
+    {
+      "commit": "6861e46",
+      "items": "T-UI-06 offline as defined by ADR 0043 (an acceptance check, not a fix)",
+      "tests": "tests/app/test_m6_t_ui_06.py (1)",
+      "on_head": "passed"
+    }
+  ],
+  "suite_at_69ef5b2": "uv run --frozen pytest -q: 895 passed, 209 subtests, no xfail; unittest OK; ruff, format, and mypy (73 source files) pass. 1903c89 adds only the live Firestore mode of scripts/verify_firestore_saver.py, whose emulator mode passed again (conformance FULL, every state check).",
+  "not_yet": "The page items (session a2-m6-ui) are measured after the merge; the freeze follows it."
+}
