@@ -164,6 +164,18 @@ def model_table(summary: Mapping[str, Any]) -> list[str]:
     )
 
 
+def tavily_line(summary: Mapping[str, Any]) -> str:
+    calls = summary.get("tavily_calls") or {}
+    if not calls:
+        return "Tavily calls: none."
+    listed = ", ".join(f"`{tool}` {n}" for tool, n in calls.items())
+    return (
+        f"Tavily calls in {summary['completed']} turns: {listed}. They are not in the token "
+        "cost: a search costs 1 credit (basic) or 2 (advanced) and an extract 1 or 2 per five "
+        "URLs, within the free 1,000 credits a month, then USD 0.008 per credit."
+    )
+
+
 def routing_lines(summaries: Sequence[Mapping[str, Any]]) -> list[str]:
     rules: Counter[str] = Counter()
     answered: Counter[str] = Counter()
@@ -227,11 +239,15 @@ def render(
         "",
         *model_table(summary),
         "",
+        tavily_line(summary),
+        "",
         "Mixed live turns kept by M8:",
         "",
         *cost_table(records["sequential"]),
         "",
         *role_table(records["sequential"]),
+        "",
+        tavily_line(records["sequential"]),
         "",
         "#### Routing in these live turns",
         "",
