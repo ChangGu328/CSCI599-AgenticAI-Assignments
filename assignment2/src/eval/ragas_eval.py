@@ -47,8 +47,10 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
+import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -142,6 +144,73 @@ JUDGE_PASSES_PER_PROVIDER: Final = 2
 # ------------------------------------------------------------------ budget
 
 
+BatteryReading = tuple[int, str] | None
+
+
+def read_battery() -> BatteryReading:
+    """(percent, power source) from macOS `pmset -g batt`, or None if unreadable."""
+    try:
+        out = subprocess.run(
+            ["pmset", "-g", "batt"], capture_output=True, text=True, timeout=10, check=True
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    percent = re.search(r"(\d+)%", out)
+    source = re.search(r"'([^']+)'", out)
+    if percent is None:
+        return None
+    return int(percent.group(1)), source.group(1) if source else "unknown"
+
+
+class BatteryFloor:
+    """No new turn or judge pass starts below the owner's battery floor (ADR 0066).
+
+    The reading is refreshed at most every `interval` seconds. If the battery cannot
+    be read, the floor cannot be enforced, so new work is refused."""
+
+    def __init__(
+        self,
+        floor_percent: int,
+        reader: Callable[[], BatteryReading] = read_battery,
+        interval: float = 30.0,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self.floor = floor_percent
+        self.reader = reader
+        self.interval = interval
+        self.clock = clock
+        self.readings: list[dict[str, Any]] = []
+        self._last: tuple[float, BatteryReading] | None = None
+
+    def reading(self) -> BatteryReading:
+        now = self.clock()
+        if self._last is None or now - self._last[0] >= self.interval:
+            value = self.reader()
+            self._last = (now, value)
+            self.readings.append(
+                {
+                    "at_utc": datetime.now(UTC).isoformat(),
+                    "percent": value[0] if value else None,
+                    "source": value[1] if value else None,
+                }
+            )
+        return self._last[1]
+
+    def refusal(self) -> str | None:
+        value = self.reading()
+        if value is None:
+            return (
+                "Refused new work: the battery level could not be read, so the floor "
+                "cannot be enforced."
+            )
+        if value[0] < self.floor:
+            return (
+                f"Refused new work: battery at {value[0]} percent, below the "
+                f"{self.floor} percent floor."
+            )
+        return None
+
+
 class Budget:
     """A hard cap (ADR 0065). Work is admitted against `limit`, the cap minus a safety
     margin; each piece reserves its projection first; and a live guard sees each piece's
@@ -149,8 +218,14 @@ class Budget:
     larger of reservation and running cost of everything in flight) passes the limit.
     Only calls already in flight can pass the limit, and the margin covers them."""
 
-    def __init__(self, cap_usd: float, margin_usd: float | None = None) -> None:
+    def __init__(
+        self,
+        cap_usd: float,
+        margin_usd: float | None = None,
+        battery: BatteryFloor | None = None,
+    ) -> None:
         self.cap = cap_usd
+        self.battery = battery
         self.margin = (
             margin_usd
             if margin_usd is not None
@@ -176,6 +251,10 @@ class Budget:
 
     def reserve(self, amount: float, what: str) -> int | None:
         if self.halted:
+            return None
+        refusal = self.battery.refusal() if self.battery else None
+        if refusal:
+            self.halt(f"{refusal} ({what})")
             return None
         if self.exposure() + amount > self.limit:
             self.halt(
@@ -399,8 +478,15 @@ async def run_configuration(
     budget: Budget,
     gates: Mapping[str, asyncio.Semaphore],
     history: History,
+    progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> list[dict[str, Any]]:
     graph, deps = runtime(configuration)
+    entries: list[dict[str, Any]] = []
+
+    def keep(entry: dict[str, Any]) -> None:
+        entries.append(entry)
+        if progress is not None:
+            progress(entry)
 
     async def judged(judge: Scorer, sample: GraphSample, kind: str) -> Any:
         """One judge pass: reserve inside the gate, run under the guard, settle."""
@@ -426,7 +512,6 @@ async def run_configuration(
             history.add_pass(judge.judge, kind, len(sample.contexts), result.cost_usd)
             return result
 
-    entries: list[dict[str, Any]] = []
     for item in questions:
         kind = item["question_type"]
         what = f"{configuration} {item['id']} turn"
@@ -434,7 +519,7 @@ async def run_configuration(
         projection = history.turn_projection(configuration, kind)
         token = budget.reserve(projection, what)
         if token is None:
-            entries.append(entry | _entry(item, None, _not_run(budget)))
+            keep(entry | _entry(item, None, _not_run(budget)))
             continue
         try:
             sample = await run_question(
@@ -442,7 +527,7 @@ async def run_configuration(
             )
         except Exception as error:  # noqa: BLE001 - a failed turn is recorded, never hidden
             budget.settle(token, projection, what)
-            entries.append(entry | _entry(item, None, f"runner error {type(error).__name__}"))
+            keep(entry | _entry(item, None, f"runner error {type(error).__name__}"))
             budget.halt(f"Stopped after {what}: the runner raised.")
             continue
         budget.settle(token, sample.cost_usd, what)
@@ -480,7 +565,7 @@ async def run_configuration(
                         f"Stopped after {configuration} {item['id']}: {judge.judge} judge "
                         f"infrastructure failure {result.infrastructure_failures}."
                     )
-        entries.append(entry)
+        keep(entry)
     return entries
 
 
@@ -492,6 +577,7 @@ async def run_all(
     budget: Budget,
     *,
     parallel: bool,
+    progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> RunResult:
     gates: dict[str, asyncio.Semaphore] = {
         j.judge: asyncio.Semaphore(JUDGE_PASSES_PER_PROVIDER) for j in judges
@@ -500,13 +586,13 @@ async def run_all(
     if parallel:
         groups = await asyncio.gather(
             *(
-                run_configuration(c, questions, runtime, judges, budget, gates, history)
+                run_configuration(c, questions, runtime, judges, budget, gates, history, progress)
                 for c in configurations
             )
         )
     else:
         groups = [
-            await run_configuration(c, questions, runtime, judges, budget, gates, history)
+            await run_configuration(c, questions, runtime, judges, budget, gates, history, progress)
             for c in configurations
         ]
     return RunResult([entry for group in groups for entry in group], budget)
@@ -585,6 +671,7 @@ def online(
     runtime: RuntimeFactory | None = None,
     judges: Sequence[Scorer] | None = None,
     settings: Settings | None = None,
+    battery: BatteryFloor | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """The paid run. Returns (report, samples); tests pass labeled doubles."""
     settings = settings or Settings(_env_file=args.env_file)  # type: ignore[call-arg]
@@ -599,8 +686,22 @@ def online(
     redactor = Redactor(secrets_from(settings))
     started = provenance()
     digests = source_digests()
-    budget = Budget(args.max_usd)
+    floor = getattr(args, "battery_floor", None)
+    if battery is None and floor is not None:
+        battery = BatteryFloor(int(floor))
+    budget = Budget(args.max_usd, battery=battery)
     judge_list = list(judges) if judges is not None else build_judges_for(settings)
+    # Each finished sample is appended here at once, so a hard stop (lid, power, kill)
+    # still leaves a record of the paid work; a normal finish removes it, because the
+    # samples file then holds everything (ADR 0066).
+    progress_path = progress_file(args)
+
+    def progress(entry: dict[str, Any]) -> None:
+        if progress_path is not None:
+            line = json.dumps(ascii_value(redactor.value(entry)), sort_keys=True)
+            with progress_path.open("a", encoding="ascii") as handle:
+                handle.write(line + "\n")
+
     result = asyncio.run(
         run_all(
             questions,
@@ -609,6 +710,7 @@ def online(
             judge_list,
             budget,
             parallel=args.parallel,
+            progress=progress,
         )
     )
     summary = summarize(questions, configurations, result, [j.judge for j in judge_list])
@@ -629,6 +731,8 @@ def online(
         "prices_verified_on": PRICES_VERIFIED_ON.isoformat(),
         "ragas_usage_tracking_disabled": os.environ.get("RAGAS_DO_NOT_TRACK") == "true",
         "parallel_configurations": bool(args.parallel),
+        "battery_floor_percent": battery.floor if battery else None,
+        "battery_readings": battery.readings if battery else [],
     }
     report = {
         "captured_at_utc": datetime.now(UTC).isoformat(),
@@ -650,6 +754,16 @@ def online(
     }
     samples = {"captured_at_utc": report["captured_at_utc"], **header, "samples": result.entries}
     return ascii_value(redactor.value(report)), ascii_value(redactor.value(samples))
+
+
+def progress_file(args: argparse.Namespace) -> Path | None:
+    """`<samples>.progress.jsonl` beside the samples file (refused if it exists)."""
+    if not getattr(args, "samples", None):
+        return None
+    path = Path(args.samples).with_suffix(".progress.jsonl")
+    if path.exists():
+        raise FileExistsError("A progress file of an earlier run exists; choose a fresh path.")
+    return path
 
 
 def build_judges_for(settings: Settings) -> list[Scorer]:
@@ -679,6 +793,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-usd", type=float)
     parser.add_argument("--configurations", nargs="+", choices=CONFIGURATIONS)
     parser.add_argument("--parallel", action="store_true", help="Run configurations at once.")
+    parser.add_argument(
+        "--battery-floor",
+        type=int,
+        help="No new turn or judge pass below this battery percent (macOS pmset).",
+    )
     parser.add_argument("--report", help="Fresh evidence path to write.")
     parser.add_argument("--samples", help="Fresh path for the per-sample record (--online).")
     args = parser.parse_args(argv)
@@ -708,6 +827,9 @@ def main(argv: list[str] | None = None) -> int:
                 parser.error("--online needs --freeze-record, --max-usd, --report, and --samples")
             report, samples = online(args)
             _write(args.samples, samples)
+            leftover = Path(args.samples).with_suffix(".progress.jsonl")
+            if leftover.exists():
+                leftover.unlink()  # the samples file now holds every entry
             result, ok = report, bool(report["passed"])
     except FrozenSetError as error:
         print(f"Frozen set problem: {error}", file=sys.stderr)

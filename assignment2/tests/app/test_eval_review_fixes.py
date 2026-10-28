@@ -307,3 +307,57 @@ def test_concurrent_passes_count_their_own_embedding_tokens() -> None:
     first, second = asyncio.run(two())
     assert single > 0 and first.embedding_tokens == second.embedding_tokens == single
     assert not math.isnan(first.cost_usd)
+
+
+# ------------------------------------------------------------------ battery floor (ADR 0066)
+
+
+def test_battery_floor_refuses_new_work_below_the_floor_or_when_unreadable() -> None:
+    from src.eval.ragas_eval import BatteryFloor
+
+    readings = iter([(25, "Battery Power"), (19, "Battery Power"), None])
+    now = {"t": 0.0}
+    floor = BatteryFloor(20, reader=lambda: next(readings), interval=30.0, clock=lambda: now["t"])
+    assert floor.refusal() is None
+    assert floor.refusal() is None  # cached within the interval: no new reading
+    now["t"] = 31.0
+    assert "below the 20 percent floor" in str(floor.refusal())
+    now["t"] = 62.0
+    assert "could not be read" in str(floor.refusal())
+    assert [r["percent"] for r in floor.readings] == [25, 19, None]
+
+
+def test_a_run_below_the_battery_floor_starts_nothing(tmp_path: Path) -> None:
+    from src.eval.ragas_eval import BatteryFloor
+
+    set_path, record = frozen_set(tmp_path, [question("R01")])
+    report, samples = ragas_eval.online(
+        _args(tmp_path, set_path, record),
+        runtime=graph_runtime(tmp_path, corpus_scenario()),
+        judges=[FixedScorer("anthropic", ALL_GOOD), FixedScorer("openai", ALL_GOOD)],
+        settings=eval_settings(),
+        battery=BatteryFloor(20, reader=lambda: (12, "Battery Power")),
+    )
+    assert samples["samples"][0]["failure"] == "not run: the run was stopped"
+    assert report["passed"] is False and "below the 20 percent floor" in report["cap_stops"][0]
+    assert report["battery_floor_percent"] == 20 and report["battery_readings"][0]["percent"] == 12
+    assert report["spent_usd"] == 0.0
+
+
+def test_every_finished_sample_is_written_to_the_progress_file_at_once(tmp_path: Path) -> None:
+    import json
+
+    set_path, record = frozen_set(tmp_path, [question("R01"), question("R02")])
+    args = _args(tmp_path, set_path, record)
+    _, samples = ragas_eval.online(
+        args,
+        runtime=graph_runtime(tmp_path, corpus_scenario()),
+        judges=[FixedScorer("anthropic", ALL_GOOD), FixedScorer("openai", ALL_GOOD)],
+        settings=eval_settings(),
+    )
+    progress = Path(args.samples).with_suffix(".progress.jsonl")
+    lines = progress.read_text(encoding="ascii").splitlines()
+    assert [json.loads(line)["question_id"] for line in lines] == ["R01", "R02"]
+    assert len(lines) == len(samples["samples"])
+    with pytest.raises(FileExistsError):
+        ragas_eval.progress_file(args)  # an earlier run's progress file is never reused
