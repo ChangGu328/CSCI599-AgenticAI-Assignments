@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 import re
 import time
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
@@ -277,13 +278,96 @@ def static_text(name: str) -> str:
     return (STATIC_DIR / name).read_text(encoding="utf-8")
 
 
+# T-UI-01's intent, "nothing from another origin", checked precisely (option A, approved by
+# the coordinator on 2026-10-28; ADR 0049 section 7). It replaced a blanket "no http(s)
+# text anywhere in index.html", which the Summary-URL example's label (G70) cannot meet.
+# The only http(s) text index.html may hold is in this list, as an example button's label.
+EXAMPLE_URLS = ["https://docs.python.org/3/tutorial/venv.html"]
+URL_ATTRIBUTES = {"src", "href", "action", "formaction", "srcset", "poster", "data"}
+OTHER_ORIGIN = re.compile(r"(?:^|[\s,])(?:[a-z][a-z0-9+.-]*:)?//", re.IGNORECASE)
+HTTP_TEXT = re.compile(r"https?://[^\s<>\"']*", re.IGNORECASE)
+CSS_OTHER_ORIGIN = re.compile(r"@import|url\(\s*[\"']?\s*(?:[a-z][a-z0-9+.-]*:)?//", re.IGNORECASE)
+
+
+class PageScan(HTMLParser):
+    """Every way index.html could load or link something from another origin, and the
+    http(s) texts that are example-button labels."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.problems: list[str] = []
+        self.example_urls: list[str] = []
+        self.example_depth = 0
+        self.in_style = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = {name: value or "" for name, value in attrs}
+        if tag == "base":
+            self.problems.append("a <base> element")
+        if tag == "meta" and values.get("http-equiv", "").lower() == "refresh":
+            self.problems.append("a <meta http-equiv=refresh>")
+        for name, value in values.items():
+            if name in URL_ATTRIBUTES and OTHER_ORIGIN.search(value.strip()):
+                self.problems.append(f"<{tag} {name}> to another origin")
+            elif name == "style" and "url(" in value.lower():
+                self.problems.append(f"<{tag} style> with url()")
+            elif HTTP_TEXT.search(value):
+                self.problems.append(f"an http(s) URL in <{tag} {name}>")
+        if tag == "style":
+            self.in_style = True
+        classes = values.get("class", "").split()
+        if tag == "button" and "example" in classes:
+            self.example_depth += 1
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "style":
+            self.in_style = False
+        if tag == "button" and self.example_depth:
+            self.example_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if self.in_style and CSS_OTHER_ORIGIN.search(data):
+            self.problems.append("an inline <style> that imports or loads from another origin")
+        for url in HTTP_TEXT.findall(data):
+            if self.example_depth:
+                self.example_urls.append(url)
+            else:
+                self.problems.append(f"an http(s) URL outside an example label: {url}")
+
+    def handle_comment(self, data: str) -> None:
+        if HTTP_TEXT.search(data):
+            self.problems.append("an http(s) URL in a comment")
+
+
+def page_code() -> str:
+    """app.js without its comment lines."""
+    script = static_text("app.js")
+    return "\n".join(line for line in script.splitlines() if not line.lstrip().startswith("//"))
+
+
+def other_origin_problems(html: str, css: str, code: str) -> list[str]:
+    """Why the page could reach another origin, or [] when it cannot."""
+    scan = PageScan()
+    scan.feed(html)
+    scan.close()
+    problems = list(scan.problems)
+    if scan.example_urls != EXAMPLE_URLS:
+        problems.append(f"example-label URLs {scan.example_urls} are not {EXAMPLE_URLS}")
+    if len(HTTP_TEXT.findall(html)) != len(scan.example_urls):
+        problems.append("an http(s) URL the scan did not place in an example label")
+    if CSS_OTHER_ORIGIN.search(css):
+        problems.append("styles.css imports or loads from another origin")
+    if "http://" in code or "https://" in code:
+        problems.append("app.js code names an http(s) URL")
+    return problems
+
+
 def test_the_page_is_three_vanilla_static_files_with_no_build_output() -> None:
     assert sorted(p.name for p in STATIC_DIR.iterdir()) == ["app.js", "index.html", "styles.css"]
     for forbidden in ("node_modules", "package.json", "package-lock.json", "dist", "build"):
         assert not (ASSIGNMENT_ROOT / forbidden).exists()
         assert not (STATIC_DIR / forbidden).exists()
-    script = static_text("app.js")
-    code = "\n".join(line for line in script.splitlines() if not line.lstrip().startswith("//"))
+    code = page_code()
     for pattern in FRAMEWORK_PATTERNS:
         assert not re.search(pattern, code, re.IGNORECASE), pattern
     html = static_text("index.html")
@@ -292,8 +376,56 @@ def test_the_page_is_three_vanilla_static_files_with_no_build_output() -> None:
     assert re.findall(r'<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"', html) == [
         "static/styles.css"
     ]
-    assert "http://" not in html and "https://" not in html
-    assert "http://" not in code and "https://" not in code
+    # Nothing from another origin: no loading or linking attribute, <base>, refresh,
+    # style url() or @import reaches one, app.js code names no http(s) URL, and the only
+    # http(s) text is the label of an example button (EXAMPLE_URLS).
+    assert other_origin_problems(html, static_text("styles.css"), code) == []
+
+
+ORIGIN_MUTATIONS = {
+    # The four the coordinator named (a to d), then the other ways in.
+    "a_script_src": ("html", '<script src="https://example.com/x.js"></script>'),
+    "b_link_stylesheet": ("html", '<link rel="stylesheet" href="https://example.com/x.css">'),
+    "c_img_src": ("html", '<img src="http://example.com/x.png" alt="">'),
+    "d_url_in_other_element": ("html", "<p>See https://example.com/ for more.</p>"),
+    "protocol_relative_script": ("html", '<script src="//cdn.example.com/x.js"></script>'),
+    "base": ("html", '<base href="https://example.com/">'),
+    "meta_refresh": ("html", '<meta http-equiv="refresh" content="0; url=https://example.com/">'),
+    "form_action": ("html", '<form action="https://example.com/post"></form>'),
+    "button_formaction": ("html", '<button formaction="https://example.com/">Go</button>'),
+    "img_srcset": ("html", '<img srcset="a.png 1x, https://example.com/b.png 2x" alt="">'),
+    "video_poster": ("html", '<video poster="https://example.com/p.png"></video>'),
+    "object_data": ("html", '<object data="https://example.com/x.svg"></object>'),
+    "style_attribute_url": ("html", '<div style="background: url(/x.png)"></div>'),
+    "inline_style_import": ("html", '<style>@import url("https://example.com/x.css");</style>'),
+    "url_in_comment": ("html", "<!-- https://example.com/ -->"),
+    "url_in_data_attribute": ("html", '<span data-src="https://example.com/x"></span>'),
+    "second_example_url": (
+        "html",
+        '<button type="button" class="example">Summarize https://example.com/</button>',
+    ),
+    "css_import": ("css", "@import url('https://example.com/x.css');"),
+    "css_url": ("css", ".x { background: url(https://example.com/x.png); }"),
+    "css_protocol_relative_url": ("css", ".x { background: url(//cdn.example.com/x.png); }"),
+    "app_js_fetch": ("code", 'fetch("https://example.com/x");'),
+}
+
+
+@pytest.mark.parametrize("name", list(ORIGIN_MUTATIONS))
+def test_the_other_origin_check_fails_on_each_way_to_another_origin(name: str) -> None:
+    """Mutation proof for the refined T-UI-01 check: each change that would load, link, or
+    show a URL from another origin, added to today's page, makes the check fail."""
+    where, snippet = ORIGIN_MUTATIONS[name]
+    html, css, code = static_text("index.html"), static_text("styles.css"), page_code()
+    assert other_origin_problems(html, css, code) == []  # today's page passes
+    if where == "html":
+        assert html.count("</body>") == 1
+        html = html.replace("</body>", f"{snippet}\n</body>")
+    elif where == "css":
+        css += f"\n{snippet}\n"
+    else:
+        code += f"\n{snippet}\n"
+    assert other_origin_problems(html, css, code) != []
 
 
 def test_the_script_reads_the_post_stream_with_fetch_and_relative_urls() -> None:
