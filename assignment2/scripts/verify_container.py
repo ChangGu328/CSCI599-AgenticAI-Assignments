@@ -3161,59 +3161,101 @@ RUN pip install --no-cache-dir --require-hashes --only-binary=:all: -r /tmp/requ
 COPY repo/ /app/
 USER {uid}:{uid}
 """
-# Non-runtime files the tests read; the runtime files under test stay the image's.
-SUITE_SKIP = {
-    ".git",
-    ".venv",
-    "chroma_index",
+# The verification image gets only tracked files the tests read (K16/K19): `git
+# ls-files` when Git is there, else this allowlist (a standalone copy). The runtime
+# files under test stay the image's, and no credential-like name is ever copied.
+SUITE_DIRS = ("tests", "docs", "planning", "evaluation", "security", "scripts", "data/corpus")
+SUITE_FILES = (
+    ".dockerignore",
+    ".env.example",
+    ".gcloudignore",
+    ".gitignore",
+    ".gitleaks.toml",
+    ".python-version",
+    "AGENTS.md",
+    "Dockerfile",
+    "README.md",
+    "pyproject.toml",
+    "requirements.txt",
+    "uv.lock",
+)
+SUITE_RUNTIME = (
     "main.py",
-    "src",
-    "static",
-    "__pycache__",
-    ".pytest_cache",
-    ".mypy_cache",
-    ".ruff_cache",
-    ".DS_Store",
-}
+    "src/",
+    "static/",
+    "chroma_index/",
+    "data/generated/",
+    "data/corpus/manifest-v2.json",
+)
 
 
-# Tracked files the tests read that the runtime image does not hold: the
-# placeholder template (no values) and requirements.txt (used by the build stage).
-SUITE_KEEP = {".env.example"}
+def suite_files(root: Path) -> tuple[list[str], str]:
+    """The files to copy and where the list came from."""
+    listed = (
+        subprocess.run(
+            ["git", "ls-files", "-z", "--", "."], cwd=root, capture_output=True, check=False
+        )
+        if shutil.which("git")
+        else None
+    )
+    if listed is not None and listed.returncode == 0 and listed.stdout:
+        names = [name for name in listed.stdout.decode("utf-8").split("\0") if name]
+        source = "git ls-files"
+    else:
+        names = [name for name in SUITE_FILES if (root / name).is_file()]
+        for directory in SUITE_DIRS:
+            for path in sorted((root / directory).rglob("*")):
+                if path.is_file():
+                    names.append(path.relative_to(root).as_posix())
+        source = "allowlist"
+    kept = []
+    for name in names:
+        pure = PurePosixPath(name)
+        if name in SUITE_RUNTIME or name.startswith(
+            tuple(path for path in SUITE_RUNTIME if path.endswith("/"))
+        ):
+            continue
+        if any(part in SKIP_NAMES for part in pure.parts) or pure.suffix in {".pyc", ".pyo"}:
+            continue
+        if pure.name != ".env.example" and is_credential_name(pure):
+            continue
+        if (root / name).is_file():
+            kept.append(name)
+    return sorted(set(kept)), source
 
 
-def copy_repo_extras(root: Path, target: Path) -> int:
-    """Copy the tracked non-runtime files (tests, docs, planning, lockfiles) that
-    the test suite reads; never an env file other than the placeholder template."""
-    count = 0
-    for current, dirs, files in os.walk(root):
-        relative_dir = Path(current).relative_to(root)
-        dirs[:] = [
-            d
-            for d in dirs
-            if d not in SUITE_SKIP and (relative_dir / d).as_posix() != "data/generated"
-        ]
-        for name in files:
-            relative = relative_dir / name
-            if name in SUITE_SKIP or name.endswith(".pyc"):
-                continue
-            if ENV_FILE_NAME.match(name) and name not in SUITE_KEEP:
-                continue
-            if relative.as_posix() == "data/corpus/manifest-v2.json":
-                continue  # In the image already; the copy under test stays the image's.
-            destination = target / relative
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(root / relative, destination)
-            count += 1
-    return count
+def copy_repo_extras(root: Path, target: Path) -> tuple[int, str]:
+    """Copy the tracked non-runtime files the test suite reads (K16/K19)."""
+    names, source = suite_files(root)
+    for name in names:
+        destination = target / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(root / name, destination)
+    return len(names), source
 
 
 def suite_check(image: str, root: Path = ROOT) -> dict[str, Any]:
     issues: list[str] = []
-    result: dict[str, Any] = {"image": image}
+    platform = image_platform(image)
+    result: dict[str, Any] = {"image": image, "platform": platform}
+    # The image's own platform for every build and run (K37): an amd64 image is
+    # verified as amd64 (emulated on this Mac).
+    platform_args = ["--platform", platform] if platform else []
     verify = run(
-        ["docker", "run", "--rm", "--memory", "2g", image, "python", "-m", "src.rag.verify_index"],
-        timeout=600,
+        [
+            "docker",
+            "run",
+            "--rm",
+            *platform_args,
+            "--memory",
+            "2g",
+            "--entrypoint",
+            "python",
+            image,
+            "-m",
+            "src.rag.verify_index",
+        ],
+        timeout=1800,
     )
     try:
         verified = json.loads(verify.stdout)
@@ -3251,11 +3293,15 @@ def suite_check(image: str, root: Path = ROOT) -> dict[str, Any]:
         if exported.returncode != 0:
             return {"passed": False, "issues": [*issues, "uv export (dev) failed"], **result}
         (context / "requirements-dev.txt").write_text(exported.stdout, encoding="utf-8")
-        result["repo_files_added"] = copy_repo_extras(root, context / "repo")
+        added, source = copy_repo_extras(root, context / "repo")
+        result["repo_files_added"] = added
+        result["repo_files_source"] = source
         (context / "Dockerfile").write_text(
             VERIFY_DOCKERFILE.format(image=image, uid=RUNTIME_UID), encoding="utf-8"
         )
-        built = run(["docker", "build", "-q", "-t", tag, str(context)], timeout=1800)
+        built = run(
+            ["docker", "build", "-q", *platform_args, "-t", tag, str(context)], timeout=3600
+        )
     if built.returncode != 0:
         return {
             "passed": False,
@@ -3268,12 +3314,14 @@ def suite_check(image: str, root: Path = ROOT) -> dict[str, Any]:
                 "docker",
                 "run",
                 "--rm",
+                *platform_args,
                 "--memory",
                 "4g",
                 "--network",
                 "none",
-                tag,
+                "--entrypoint",
                 "python",
+                tag,
                 "-m",
                 "pytest",
                 "-q",
@@ -3282,7 +3330,7 @@ def suite_check(image: str, root: Path = ROOT) -> dict[str, Any]:
                 "no:cacheprovider",
                 "tests/app",
             ],
-            timeout=1800,
+            timeout=7200,
         )
     finally:
         run(["docker", "image", "rm", "-f", tag])

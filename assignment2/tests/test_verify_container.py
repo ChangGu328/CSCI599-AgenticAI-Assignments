@@ -919,41 +919,78 @@ class ScenarioSafetyTests(unittest.TestCase):
             self.assertEqual("", (target / "src" / "a.py").read_text(encoding="utf-8"))
             self.assertEqual("probe\n", (target / ".env").read_text(encoding="utf-8"))
 
-    def test_suite_extras_leave_out_runtime_files_and_real_env_files(self) -> None:
+    def plant(self, root: Path, names: tuple[str, ...]) -> None:
+        for name in names:
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text("x\n", encoding="utf-8")
+
+    RUNTIME = (
+        "main.py",
+        "src/x.py",
+        "static/app.js",
+        "chroma_index/c.sqlite3",
+        "data/generated/peps.sqlite",
+        "data/corpus/manifest-v2.json",
+    )
+    WANTED = (
+        ".env.example",
+        "docs/sections/a.md",
+        "pyproject.toml",
+        "requirements.txt",
+        "tests/app/test_x.py",
+    )
+    # Git-ignored local files that must never reach a build context (K16/K19).
+    PRIVATE = (
+        ".env",
+        ".env.local",
+        ".envrc",
+        ".artifacts/m9/answers.json",
+        ".private/raw.jsonl",
+        "logs/server.log",
+        "secrets/sa-key.json",
+        "credentials.json",
+        "deploy-key.pem",
+        "tests/.envrc",
+        "docs/notes.log",
+        ".claude/settings.local.json",
+        "my-service-account.json",
+    )
+
+    def test_suite_extras_without_git_use_the_allowlist(self) -> None:
         with tempfile.TemporaryDirectory() as holder:
             root = Path(holder) / "a2"
-            for name in (
-                "main.py",
-                "src/x.py",
-                "static/app.js",
-                "chroma_index/c.sqlite3",
-                "data/generated/peps.sqlite",
-                "data/corpus/manifest-v2.json",
-                "requirements.txt",
-                ".env",
-                ".env.local",
-                ".env.example",
-                "tests/app/test_x.py",
-                "docs/sections/a.md",
-                "pyproject.toml",
-            ):
-                (root / name).parent.mkdir(parents=True, exist_ok=True)
-                (root / name).write_text("x\n", encoding="utf-8")
+            self.plant(root, self.RUNTIME + self.WANTED + self.PRIVATE)
             target = Path(holder) / "repo"
-            self.assertEqual(5, vc.copy_repo_extras(root, target))
+            count, source = vc.copy_repo_extras(root, target)
             copied = sorted(
                 p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()
             )
-            self.assertEqual(
-                [
-                    ".env.example",
-                    "docs/sections/a.md",
-                    "pyproject.toml",
-                    "requirements.txt",
-                    "tests/app/test_x.py",
-                ],
-                copied,
+            self.assertEqual("allowlist", source)
+            self.assertEqual(sorted(self.WANTED), copied)
+            self.assertEqual(len(self.WANTED), count)
+
+    @unittest.skipIf(shutil.which("git") is None, "git is not installed")
+    def test_suite_extras_with_git_copy_tracked_files_only(self) -> None:
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as holder:
+            root = Path(holder) / "a2"
+            self.plant(root, self.RUNTIME + self.WANTED)
+            env = {
+                "GIT_CONFIG_NOSYSTEM": "1",
+                "GIT_CONFIG_GLOBAL": "/dev/null",
+                "PATH": "/usr/bin:/bin:/opt/homebrew/bin",
+            }
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True, env=env)
+            subprocess.run(["git", "add", "-A"], cwd=root, check=True, env=env)
+            self.plant(root, self.PRIVATE)  # Present but untracked, as if ignored.
+            target = Path(holder) / "repo"
+            _, source = vc.copy_repo_extras(root, target)
+            copied = sorted(
+                p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()
             )
+            self.assertEqual("git ls-files", source)
+            self.assertEqual(sorted(self.WANTED), copied)
 
 
 if __name__ == "__main__":
