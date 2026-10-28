@@ -245,6 +245,9 @@
   // continue, so it reads each character once (F4, F5, C24; ADR 0049).
   const URL_TAIL = new RegExp(`(?:${URL_CHARS}|\\(${URL_CHARS}{0,200}\\))*`, "y");
   const LINK_URL_TAIL = new RegExp(`(?:${LINK_URL_CHARS}|\\(${LINK_URL_CHARS}{0,200}\\))*`, "y");
+  // A Markdown link's URL of more than 2,048 units: only then did the bound make the
+  // link fail; any other failed link keeps the bare-URL handling (and its markup).
+  const LINK_URL_OVER = new RegExp(`https?:\\/\\/(?:${LINK_URL_CHARS}|\\(${LINK_URL_CHARS}{0,200}\\)){2049}`, "y");
   const URL_TRAILING_CHARS = ".,;:!?";
 
   function trailingPunctuation(url) {
@@ -295,7 +298,8 @@
         // its rest, so no link points at a shortened address (R14, F4, F5, C24).
         const start = match.index + match[0].length;
         const inLink = match.index >= 2 && text.slice(match.index - 2, match.index) === "](";
-        const tail = inLink ? LINK_URL_TAIL : URL_TAIL;
+        LINK_URL_OVER.lastIndex = match.index;
+        const tail = inLink && LINK_URL_OVER.test(text) ? LINK_URL_TAIL : URL_TAIL;
         tail.lastIndex = start;
         const whole = match[9] + tail.exec(text)[0];
         const wholeEnd = whole.length - trailingPunctuation(whole);

@@ -622,3 +622,18 @@ def test_new_block_rules_stay_linear_on_hostile_lines() -> None:
     started = time.monotonic()
     run({f"{name}{n}": text for name, text in lines.items() for n in range(2)})
     assert time.monotonic() - started < 3.0
+
+
+def test_a_malformed_link_under_the_bound_keeps_the_markup_after_it() -> None:
+    """ADR 0049: only a Markdown link whose URL is over the bound is shown whole as
+    text; any other malformed link keeps the bare-URL handling, so emphasis after its
+    URL still renders (found by the reviewers' link fuzz)."""
+    out = run(
+        {
+            "quote_then_em": "[t](https://e.x/'*a* [t](https://e.x/))[S1]",
+            "no_close": "[t](https://example.com/page'*really* good",
+        }
+    )
+    assert "<em>a</em>" in out["quote_then_em"]["html"]
+    assert "<em>really</em>" in out["no_close"]["html"]
+    assert 'href="https://example.com/page"' in out["no_close"]["html"]
