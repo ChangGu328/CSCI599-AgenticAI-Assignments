@@ -28,7 +28,7 @@ APPLICATION = ("main.py", "src", "static")
 DEPENDENCIES = ("pyproject.toml", "uv.lock", "requirements.txt", ".env.example")
 # Named apart so a reader sees them; they are inside src/ and hashed there as well.
 PROMPTS_AND_RULES = ("src/agents/prompts.py", "src/llm/rules.py", "src/llm/signals.py")
-EVALUATORS = ("src/eval/heldout.py", "scripts/freeze_record.py")
+EVALUATORS = ("src/eval/heldout.py", "src/eval/mcp_faults.py", "scripts/freeze_record.py")
 
 
 def _git(*args: str) -> str:
