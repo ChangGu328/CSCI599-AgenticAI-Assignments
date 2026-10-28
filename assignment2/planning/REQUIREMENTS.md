@@ -104,7 +104,7 @@ something that must not happen.
 | ID | Source clause | Requirement | Checks | Milestone |
 | --- | --- | --- | --- | --- |
 | SUB-01 | Section 5.1 live deployment URL | The URL is in the README and the submission note. | T-LIVE-01, T-DOC-07 | M8, M10 |
-| SUB-02 | Section 5.2 source ZIP excludes `.env`, generated index artifacts, and secrets | The packaging tool enforces exclusions, and the ZIP is scanned. | T-PKG-02 | M10 |
+| SUB-02 | Section 5.2 source ZIP excludes `.env`, generated index artifacts, and secrets | The packaging tool enforces exclusions, and the ZIP is scanned. The README and the release manifest disclose the reviewed default-rule findings that the ZIP keeps (ADR 0072). | T-PKG-02, T-PKG-05 | M10 |
 | SUB-03 | Section 3.1 and 5.2 `requirements.txt` with exact pins | Every requirement line uses `==` and is consistent with the lockfile. | T-PKG-01 | M1, M10 |
 | SUB-04 | Section 3.6 and 5.2 `.env.example` with placeholders; never commit `.env` | Placeholder-only template that lists every variable the code reads. | T-SEC-01, T-PKG-01 | M1, M10 |
 | SUB-05 | Section 5.3 `docs/architecture.md` items | Diagram, agent responsibilities and tool access, routing table, RAG shape (corpus source, chunking, k, augmentation template), and durable-state design. | T-DOC-01 | M10 |

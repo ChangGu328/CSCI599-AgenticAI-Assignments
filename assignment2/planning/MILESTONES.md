@@ -147,6 +147,6 @@ everything.
   the final rubric audit, the source ZIP, and the release manifest that ties the ZIP
   and the deployed revision to the accepted commit (ADR 0071).
 - Exit checks: T-DOC-01 to T-DOC-08, T-DEP-01 (final README commands),
-  T-ROUTE-06 (final model IDs), T-PKG-01, T-PKG-02, T-PKG-03, T-PKG-04, T-SEC-01,
-  T-FND-01, T-AUDIT-01, and a final live health check (T-LIVE-01) on the day of
+  T-ROUTE-06 (final model IDs), T-PKG-01, T-PKG-02, T-PKG-03, T-PKG-04, T-PKG-05,
+  T-SEC-01, T-FND-01, T-AUDIT-01, and a final live health check (T-LIVE-01) on the day of
   submission.
