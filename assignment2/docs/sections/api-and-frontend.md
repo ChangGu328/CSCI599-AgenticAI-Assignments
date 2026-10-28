@@ -215,7 +215,9 @@ and JavaScript, with no framework, no build step, and no external asset.
   words (including the page files) and a degraded component's cause (a failed
   warm-up check; for the vector index, a missing query-embedding key or the last
   failed search); conversation memory names its backend and whether it is durable,
-  and usage limits show today's spend against the daily ceiling. The example
+  and usage limits say in words how close today's spend is to the daily ceiling
+  (within the limits, near it, or reached), then the spend, the per-address turn
+  rate, the reset time, and the turns refused per limit. The example
   questions include a two-agent turn (Data, then Research) and a Summary Agent web
   search, which uses the same MCP tool as the Research Agent's web example.
 - **Safety.** Model, web, and corpus text is inserted as text, never as HTML; only

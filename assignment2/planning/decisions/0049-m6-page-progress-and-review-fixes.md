@@ -8,7 +8,10 @@
   Item H in Section 7 was revised after the coordinator's instruction to build it
   generically
   ([prompt record](../prompts/2026-10-28T010825Z-m6-h-generic-sources-and-tools.md);
-  revision v4).
+  revision v4). Item F's health row was revised after a2-m6 amended the usage-limits
+  health component
+  ([prompt record](../prompts/2026-10-28T012840Z-m6-usage-limits-health-amendment.md);
+  revision v5).
 - Relevant milestone: M6 (page). Findings R24 and the coordinator's review of `f1816c4`
   (F1 to F21, C22 to C25, in `review.json` file order). Checks T-UI-02, T-UI-03, T-UI-04,
   T-UI-06, T-UI-07.
@@ -193,8 +196,15 @@ statements supersede them.
 - **F, usage limits (G84).** A 429 `rate_limited` or `spend_limit_reached` shows its
   `message` like other refusals, puts the question back in the box, and re-enables
   Send; the first response already ends the wake notice. The health panel names
-  `usage_limits` "Usage limits" with today's spend, the ceiling, the per-client rate,
-  and the reset time.
+  `usage_limits` "Usage limits". Under a2-m6's amended contract (sha256 19c8a736) its
+  `status` is `ok` or `degraded` like every component and drives the badge the same
+  way, so the earlier special case for a `limit_reached` status is gone; its `state`
+  reads first in plain words ("within the limits", "near the daily spending limit",
+  "daily spending limit reached: new questions are refused until it resets"; an
+  unknown state in plain words), then today's spend against the ceiling, the
+  per-client rate (a limit of 0 reads as no limit), the reset time, the scope, the
+  turns refused per limit, and the server's detail. The doubles harness serves a
+  labeled double of the component in each state (`--usage-limits`).
 - **G, loop guard (G1).** No page change; the status line for a `partial` answer
   already points at the Notes.
 - **H, Summary URLs and pasted text (G70).** Generic until a2-m6 relays its exact
