@@ -11,6 +11,7 @@
   const WAKE_NOTICE_MS = 4000;
   const QUIET_HINT_MS = 20000;
   const STOP_RETRY_MS = 6000;
+  const SHUTDOWN_RETRY_MAX_MS = 30000; // the longest Retry-After the page waits out once (K8)
   const CHAT_URL = "api/chat";
   const HEALTH_URL = "health";
   const CHUNK_URL = "api/chunks/";
@@ -1192,6 +1193,7 @@
   // Sources arrive only at the end of a turn, so a stopped or failed turn never gets
   // them; the panel says so instead of promising them (R25).
   function noCitationsText(turn) {
+    if (turn.stoppedByServer) return "A server restart stopped this answer before its sources were sent.";
     if (turn.done) {
       return turn.doneInfo && turn.doneInfo.status === "error"
         ? "The turn ended with an error, so no sources were sent."
@@ -1398,6 +1400,7 @@
       citations: [],
       done: false,
       streaming: true,
+      stoppedByServer: false, // a server shutdown stopped it (K8)
       started: performance.now(),
       firstByteAt: null,
       firstTokenAt: null,
@@ -1432,10 +1435,10 @@
     return turn;
   }
 
-  function turnError(turn, message) {
+  function turnError(turn, message, label = "Error: ") {
     const box = el("div", "error-box");
     box.setAttribute("role", "alert");
-    box.appendChild(el("strong", null, "Error: "));
+    box.appendChild(el("strong", null, label));
     box.appendChild(document.createTextNode(message));
     turn.view.errors.appendChild(box);
     addTraceEvent(turn, { type: "client_error", message, elapsed_ms: performance.now() - turn.started });
@@ -1474,7 +1477,8 @@
         if (state.selected === turn) renderCitations(turn);
         break;
       case "error":
-        turnError(turn, data.message || "The server reported an error.");
+        if (data.code === "server_shutting_down") turn.stoppedByServer = true;
+        turnError(turn, data.message || "The server reported an error.", turn.stoppedByServer ? "Stopped: " : "Error: ");
         break;
       case "done":
         turn.done = true;
@@ -1511,7 +1515,7 @@
     const elapsed = ((performance.now() - turn.started) / 1000).toFixed(1);
     const info = turn.doneInfo || {};
     let text;
-    if (outcome === "stopped") text = `Stopped after ${elapsed} s.`;
+    if (outcome === "stopped") text = turn.stoppedByServer ? `Stopped by a server restart after ${elapsed} s.` : `Stopped after ${elapsed} s.`;
     else if (outcome === "failed" || info.status === "error") text = `Finished with an error after ${elapsed} s.`;
     else if (info.answer_status === "partial") text = `Answered in ${elapsed} s, with notes about partial failures (see Notes below).`;
     else if (info.answer_status === "fallback") text = `Answered in ${elapsed} s from the agents' results (the final-answer model was unavailable).`;
@@ -1552,12 +1556,55 @@
   }
 
   async function readError(response) {
+    return (await readRefusal(response)).message;
+  }
+
+  // A refused request's error code and message (the body is read once).
+  async function readRefusal(response) {
     const fallback = `The server answered HTTP ${response.status}.`;
     try {
       const body = await response.json();
-      return body.message || (typeof body.detail === "string" ? body.detail : fallback);
+      return {
+        error: typeof body.error === "string" ? body.error : "",
+        message: body.message || (typeof body.detail === "string" ? body.detail : fallback),
+      };
     } catch (_) {
-      return fallback;
+      return { error: "", message: fallback };
+    }
+  }
+
+  // While the server shuts down it refuses new turns with 503 server_shutting_down and
+  // Retry-After (K8, ADR 0046 on a2-m6): the page waits that long, up to
+  // SHUTDOWN_RETRY_MAX_MS, and tries once more; a missing value means 5 s.
+  function retryAfterMs(response) {
+    const header = response.headers && typeof response.headers.get === "function" ? response.headers.get("Retry-After") : null;
+    const seconds = header === null || header === "" ? 5 : Number(header);
+    if (!Number.isFinite(seconds) || seconds < 0) return 5000;
+    const ms = Math.max(1000, Math.round(seconds * 1000));
+    return ms <= SHUTDOWN_RETRY_MAX_MS ? ms : null;
+  }
+
+  // A wait that Stop or Reset ends at once.
+  function pause(ms, signal) {
+    return new Promise((resolve, reject) => {
+      const aborted = () => {
+        const error = new Error("Aborted");
+        error.name = "AbortError";
+        reject(error);
+      };
+      if (signal.aborted) return aborted();
+      const timer = window.setTimeout(resolve, ms);
+      signal.addEventListener("abort", () => {
+        window.clearTimeout(timer);
+        aborted();
+      }, { once: true });
+    });
+  }
+
+  function restoreQuestion(turn) {
+    if (!els.query.value.trim()) {
+      els.query.value = turn.query;
+      updateCounter();
     }
   }
 
@@ -1616,15 +1663,32 @@
         await new Promise((resolve) => window.setTimeout(resolve, 400));
         response = await post();
       }
+      // A server that is shutting down refuses the turn before it starts; the page says
+      // so and tries once more after Retry-After, when another instance takes it (K8).
+      // The refusal is a response, so the cold-start notice stays away (R16).
+      let refusal = null;
+      if (response.status === 503) {
+        refusal = await readRefusal(response);
+        const wait = refusal.error === "server_shutting_down" ? retryAfterMs(response) : null;
+        if (wait !== null) {
+          setActivity(turn, `${refusal.message} Trying again in ${Math.round(wait / 1000)} s...`);
+          addTraceEvent(turn, {
+            type: "notice",
+            text: `${refusal.message} The page tries once more after ${Math.round(wait / 1000)} s.`,
+            elapsed_ms: performance.now() - turn.started,
+          });
+          await pause(wait, controller.signal);
+          response = await post();
+          refusal = null;
+        }
+      }
       if (!response.ok) {
         outcome = "failed";
-        turnError(turn, await readError(response));
-        // The server refused before any turn ran (busy, invalid, or a rate or spend limit,
-        // G84): the question goes back in the box so it can be sent again.
-        if (!els.query.value.trim()) {
-          els.query.value = turn.query;
-          updateCounter();
-        }
+        turnError(turn, refusal ? refusal.message : await readError(response));
+        // The server refused before any turn ran (busy, invalid, a rate or spend limit
+        // (G84), or a shutdown (K8)): the question goes back in the box so it can be sent
+        // again.
+        restoreQuestion(turn);
         return;
       }
       if (!response.body || typeof response.body.getReader !== "function") {
@@ -1634,7 +1698,13 @@
       }
       setActivity(turn, "Connected; the supervisor is starting...");
       await readEventStream(response, (frame) => handleFrame(turn, frame), firstByte);
-      if (!turn.done) {
+      if (turn.stoppedByServer) {
+        // A server shutdown stopped the turn (K8): it counts as stopped, and the question
+        // goes back in the box for a resend.
+        outcome = "stopped";
+        addTraceEvent(turn, { type: "notice", text: "Stopped by a server restart before the answer finished." });
+        restoreQuestion(turn);
+      } else if (!turn.done) {
         outcome = "failed";
         turnError(turn, "The connection closed before the answer finished. Please try again.");
       } else if (turn.doneInfo && turn.doneInfo.status === "error") {

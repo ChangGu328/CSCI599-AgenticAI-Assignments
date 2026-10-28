@@ -199,6 +199,7 @@ function response(spec, signal) {
     ok: status >= 200 && status < 300,
     body: sseBody(spec.frames || [], spec.after || "close", signal),
     json: async () => spec.json || {},
+    headers: { get: (name) => (spec.headers || {})[name.toLowerCase()] ?? null },
   };
 }
 const historyRequests = [];
@@ -1995,3 +1996,177 @@ def test_a_pasted_text_summary_has_no_marker_and_the_panel_says_where_its_points
         "hidden": False,
         "text": f"This answer cites no sources. {note}",
     }
+
+
+# ------------------------------------------------------------------ K8: server shutdown
+
+SHUTDOWN = "The server is restarting, so this answer was stopped. Please ask again in a moment."
+SHUTDOWN_REFUSAL = {"error": "server_shutting_down", "message": SHUTDOWN}
+
+
+@pytest.mark.parametrize("with_done", [True, False], ids=["done_error", "closed"])
+def test_a_server_shutdown_mid_stream_stops_the_turn_and_keeps_the_question(
+    with_done: bool,
+) -> None:
+    """K8 (a2-m6 ADR 0046, 67446e7): after a server SIGTERM the stream ends with an error
+    frame (code server_shutting_down) and done(error). The page shows the message, counts
+    the turn as stopped (no 'sources appear' text, progress lines gone, the marker
+    inert, the session's turn count unchanged), and puts the question back in the box;
+    a stream cut right after the error frame reads the same, with no extra error."""
+    query = "What does PEP 8 say about line length?"
+    frames = [
+        trace("turn_start", query_chars=len(query)),
+        trace("agent_route", hop=1, next_agent="research", routing_reason="a corpus question"),
+        trace("node_start", node="research", agent="research"),
+        trace(
+            "rag_retrieval",
+            agent="research",
+            query="line length",
+            chunks=[{"marker": "S1", "chunk_id": "pep-0008#s03-c01"}],
+        ),
+        ["token", {"text": "PEP 8 limits lines to 79 characters [S1]"}],
+        ["error", {"turn_id": "t1", "code": "server_shutting_down", "message": SHUTDOWN}],
+    ]
+    if with_done:
+        frames.append(["done", {"turn_id": "t1", "status": "error", "summary": {}}])
+    steps = [
+        {"do": "respond", "frames": frames},
+        {"do": "send", "query": query},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "s"},
+    ]
+    shot = run(steps, storage={TURNS: "0"})["snapshots"]["s"]
+    turn = shot["turns"][0]
+    assert turn["status"].startswith("Stopped by a server restart after")
+    assert turn["errors"] == [f"Stopped: {SHUTDOWN}"]
+    assert turn["progress"] == []
+    assert [(c["text"], c["disabled"]) for c in turn["chips"]] == [("S1", True)]
+    assert "marker-unsent" in turn["chips"][0]["className"]
+    assert shot["citationsEmpty"] == {
+        "hidden": False,
+        "text": "A server restart stopped this answer before its sources were sent.",
+    }
+    assert "Stopped by a server restart before the answer finished." in shot["trace"]
+    assert not any("connection closed" in t for t in shot["trace"])
+    assert shot["query"] == query and not shot["sendDisabled"]
+    assert shot["storage"][TURNS] == "0"
+
+
+def test_a_shutdown_refusal_is_retried_once_after_retry_after_without_the_wake_notice() -> None:
+    """K8: a new turn sent while the server shuts down gets 503 server_shutting_down with
+    Retry-After 5. The page shows the message in the turn's status, never the cold-start
+    notice, waits 5 s, and sends once more; when that one is answered, no error remains."""
+    steps = [
+        {"do": "respond", "status": 503, "json": SHUTDOWN_REFUSAL, "headers": {"retry-after": "5"}},
+        {"do": "respond", "frames": answered("PEP 8 limits lines to 79 characters.")},
+        {"do": "send", "query": "What does PEP 8 say about line length?"},
+        {"do": "watch", "name": "w", "ms": 5400, "every": 100},
+    ]
+    out = run(steps)
+    watched = out["snapshots"]["w"]
+    waiting = [s for s in watched if s["at"] < 5000]
+    assert all(f"{SHUTDOWN} Trying again in 5 s..." in s["turns"][0]["status"] for s in waiting)
+    assert not any(s["notice"]["kind"] == "wake" and not s["notice"]["hidden"] for s in watched)
+    assert [r["at"] for r in out["requests"]] == [0, 5000]
+    last = watched[-1]
+    assert last["turns"][0]["status"].startswith("Answered in")
+    assert last["turns"][0]["errors"] == []
+    assert last["turns"][0]["answer"] == "PEP 8 limits lines to 79 characters."
+    assert f"{SHUTDOWN} The page tries once more after 5 s." in last["trace"]
+
+
+@pytest.mark.parametrize(
+    ("second", "retry_after", "requests"),
+    [
+        pytest.param(
+            {"status": 503, "json": SHUTDOWN_REFUSAL, "headers": {"retry-after": "5"}},
+            "5",
+            [0, 5000],
+            id="refused_twice",
+        ),
+        pytest.param(None, "60", [0], id="retry_after_too_long"),
+    ],
+)
+def test_a_shutdown_refusal_that_persists_shows_its_message_and_keeps_the_question(
+    second: dict[str, Any] | None, retry_after: str, requests: list[int]
+) -> None:
+    """K8: when the retry is refused too, or Retry-After is longer than the page waits
+    (30 s), the message shows like other refusals, the question goes back in the box,
+    Send is enabled again, and the cold-start notice never shows."""
+    first = {"status": 503, "json": SHUTDOWN_REFUSAL, "headers": {"retry-after": retry_after}}
+    steps = [{"do": "respond", **first}]
+    if second:
+        steps.append({"do": "respond", **second})
+    steps += [
+        {"do": "send", "query": "What does PEP 8 say about line length?"},
+        {"do": "watch", "name": "w", "ms": 5400, "every": 100},
+    ]
+    out = run(steps)
+    last = out["snapshots"]["w"][-1]
+    assert [r["at"] for r in out["requests"]] == requests
+    assert last["turns"][0]["errors"] == [f"Error: {SHUTDOWN}"]
+    assert last["turns"][0]["status"].startswith("Finished with an error")
+    assert last["query"] == "What does PEP 8 say about line length?" and not last["sendDisabled"]
+    assert not any(
+        s["notice"]["kind"] == "wake" and not s["notice"]["hidden"] for s in out["snapshots"]["w"]
+    )
+
+
+def test_stop_during_the_shutdown_wait_ends_the_turn_at_once() -> None:
+    """K8: Stop while the page waits out Retry-After ends the turn right away, and no
+    second request is sent."""
+    steps = [
+        {"do": "respond", "status": 503, "json": SHUTDOWN_REFUSAL, "headers": {"retry-after": "5"}},
+        {"do": "respond", "frames": answered("never sent")},
+        {"do": "send", "query": "What does PEP 8 say about line length?"},
+        {"do": "advance", "ms": 1000},
+        {"do": "stop"},
+        {"do": "advance", "ms": 10},
+        {"do": "snapshot", "name": "stopped"},
+        {"do": "advance", "ms": 6000},
+        {"do": "snapshot", "name": "later"},
+    ]
+    out = run(steps)
+    assert out["snapshots"]["stopped"]["turns"][0]["status"].startswith("Stopped after 1.0 s")
+    assert not out["snapshots"]["stopped"]["sendDisabled"]
+    assert [r["at"] for r in out["requests"]] == [0]
+    assert out["snapshots"]["later"]["turns"][0]["status"].startswith("Stopped after")
+
+
+def test_a_server_shutdown_before_any_answer_clears_the_progress_lines() -> None:
+    """K8: a shutdown before the first answer token removes the progress lines the bubble
+    showed while the agents worked, and leaves the stop message and an empty answer."""
+    query = "What does PEP 8 say about line length?"
+    working = [
+        trace("turn_start", query_chars=len(query)),
+        trace("agent_route", hop=1, next_agent="research", routing_reason="a corpus question"),
+        trace("node_start", node="research", agent="research"),
+    ]
+    steps = [
+        {"do": "respond", "frames": working, "after": "hold"},
+        {"do": "send", "query": query},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "working"},
+        {"do": "stop"},
+        {"do": "advance", "ms": 50},
+        {
+            "do": "respond",
+            "frames": [
+                *working,
+                ["error", {"turn_id": "t2", "code": "server_shutting_down", "message": SHUTDOWN}],
+                ["done", {"turn_id": "t2", "status": "error", "summary": {}}],
+            ],
+        },
+        {"do": "send", "query": query},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "s"},
+    ]
+    shots = run(steps)["snapshots"]
+    assert shots["working"]["turns"][0]["progress"] == [
+        "The supervisor chose the Research Agent: a corpus question",
+        "Research Agent started.",
+    ]
+    turn = shots["s"]["turns"][1]
+    assert turn["progress"] == [] and turn["answer"] == ""
+    assert turn["status"].startswith("Stopped by a server restart after")
+    assert turn["errors"] == [f"Stopped: {SHUTDOWN}"]
