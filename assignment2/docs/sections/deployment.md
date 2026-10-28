@@ -108,6 +108,19 @@ each secret's newest enabled version number and passes `NAME=secret:version`
 references. The runtime account can read only these four secrets. Configuration is
 always read with value-free output formats.
 
+Without the script, one secret at a time (the key is pasted at a hidden prompt, so it
+is never on screen or part of a command line, and so never in the shell history):
+
+```sh
+gcloud secrets create csci599-a2-openai-api-key --project <project-id> \
+  --replication-policy=user-managed --locations=us-west2 --labels=app=csci599-a2
+read -rs KEY && printf '%s' "$KEY" | gcloud secrets versions add csci599-a2-openai-api-key \
+  --project <project-id> --data-file=- && unset KEY
+```
+
+The same for `anthropic`, `google`, and `tavily`. Never use `echo`, which adds a
+newline to the stored value.
+
 ## Live verification (`scripts/verify_live.py`)
 
 Each run sends bounded HTTP requests to the URL, needs `--max-usd` (at most 5.00) and a

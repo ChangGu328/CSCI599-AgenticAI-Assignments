@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0082-snapshot-20261028.md",
+      "sha256": "8d897c45e5abd1fefd1f64df3f19401167a068691a22081ad3b55f418ad57f37"
+    }
+  ],
+  "git_commit": "0fcfe3d2b4c156cbbac85e69b42dc35a3b82b8c3",
+  "id": "01793166127296812000-b1d33c177429",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0082 (owner decision 04:54:42Z): keep the order and deploy as soon as M7 merges, no early deploy (D12 stands); the owner's secrets and the setup batch (one API, staging bucket, service accounts, IAM, labels) may run before the M7 merge with approval; build, deploy, and live checks follow the merge; stated risk: no live URL at the recorded due time.",
+  "timestamp_utc": "2026-10-28T05:42:07.296824+00:00"
+}
