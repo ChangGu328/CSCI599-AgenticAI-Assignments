@@ -74,9 +74,26 @@ class StateStoreError(RuntimeError):
         self.kind = kind
 
 
+ReadKey = tuple[str, str, str | None]
+
+
+def _read_key(config: RunnableConfig) -> ReadKey:
+    configurable = config.get("configurable") or {}
+    checkpoint_id = configurable.get("checkpoint_id")
+    return (
+        str(configurable.get("thread_id")),
+        str(configurable.get("checkpoint_ns") or ""),
+        str(checkpoint_id) if checkpoint_id else None,
+    )
+
+
 @dataclass
 class TurnWrites:
-    """The writes of one turn: their outcome, and whether the turn was abandoned."""
+    """The writes of one turn: their outcome, and whether the turn was abandoned.
+
+    `reads` holds the turn's pre-turn read until LangGraph's own read at the start of
+    the run takes it, so that second read makes no store call and cannot fail a turn
+    whose memory was already read (review finding B2)."""
 
     abandoned: bool = False
     # The task that opened the scope; its pending cancellation abandons the turn.
@@ -85,6 +102,7 @@ class TurnWrites:
     failed: int = 0
     skipped: int = 0
     error_kind: str | None = None
+    reads: dict[ReadKey, CheckpointTuple | None] = field(default_factory=dict)
 
     @property
     def stopped(self) -> bool:
@@ -229,6 +247,7 @@ class GuardedSaver(BaseCheckpointSaver[str]):
             return False
         if turn is not None:
             turn.attempted += 1
+            turn.reads.clear()  # a held read is older than this write
         started = time.monotonic()
         try:
             saver = await self._saver()
@@ -247,7 +266,15 @@ class GuardedSaver(BaseCheckpointSaver[str]):
     # -------------------------------------------------------------- async API
 
     async def aget_tuple(self, config: RunnableConfig) -> CheckpointTuple | None:
+        turn = _TURN.get()
+        key = _read_key(config)
+        if turn is not None and key in turn.reads:
+            # LangGraph's read at the start of the run: served once from the turn's
+            # pre-turn read instead of a second store call (B2).
+            return turn.reads.pop(key)
         result: CheckpointTuple | None = await self._read(lambda s: s.aget_tuple(config))
+        if turn is not None:
+            turn.reads[key] = result
         return result
 
     async def alist(

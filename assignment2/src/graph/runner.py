@@ -210,19 +210,22 @@ async def stream_turn(
         hop_limit=deps.settings.graph_hop_limit,
         turn_deadline_seconds=deps.settings.turn_deadline_seconds,
     )
-    loaded, memory_used = await _state_load(
-        graph, config, tracer, READ_SHARE_OF_DEADLINE * deps.settings.turn_deadline_seconds
-    )
-    yield loaded
-    run_graph = graph
-    values = turn_input(query, turn)
-    if getattr(graph, "checkpointer", None) and not memory_used:
-        # The degrade path: the same graph without a checkpointer (ADR 0040).
-        run_graph = graph.copy(update={"checkpointer": None})
-        values["notices"] = Overwrite([MEMORY_NOT_USED.format(kind=loaded.get("error_kind"))])
     final: dict[str, Any] = {}
     status = "completed"
+    # The scope covers the pre-turn read too: a guarded store holds that read for
+    # LangGraph's own read at the start of the run, so a read that already succeeded
+    # is not made again and cannot fail the turn (review finding B2).
     with turn_scope() as writes:
+        loaded, memory_used = await _state_load(
+            graph, config, tracer, READ_SHARE_OF_DEADLINE * deps.settings.turn_deadline_seconds
+        )
+        yield loaded
+        run_graph = graph
+        values = turn_input(query, turn)
+        if getattr(graph, "checkpointer", None) and not memory_used:
+            # The degrade path: the same graph without a checkpointer (ADR 0040).
+            run_graph = graph.copy(update={"checkpointer": None})
+            values["notices"] = Overwrite([MEMORY_NOT_USED.format(kind=loaded.get("error_kind"))])
         try:
             async for part in run_graph.astream(
                 values,
