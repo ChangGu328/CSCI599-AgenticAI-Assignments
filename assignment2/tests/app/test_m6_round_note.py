@@ -33,10 +33,12 @@ async def test_every_round_states_the_rounds_left_and_the_last_round_says_so(
     world = make_world(tmp_path, scenario)
     await world.turn("How are functions named?")
     prompts = round_prompts(scenario)
-    assert len(prompts) == 4  # three tool rounds, then the answer without tools
+    assert len(prompts) == 4  # three tool rounds, then the answer round
     assert "Round 1 of at most 3 tool rounds (2 more after this one)" in prompts[0]
     assert "at most 4 tool calls per round" in prompts[0]
     assert "Round 2 of at most 3 tool rounds (1 more after this one)" in prompts[1]
     assert "Round 3 of 3: this is your last tool round" in prompts[2]
     assert "after this round you must answer" in prompts[2]
-    assert "Tool calls are no longer available" in prompts[3]
+    # The answer round keeps the tools bound, but says nothing more will run (ADR 0044).
+    assert "The 3 tool rounds are used" in prompts[3]
+    assert "a tool call made now will not run" in prompts[3]

@@ -98,9 +98,13 @@ bypasses their append reducers.
   (`tool_not_run`). A call whose arguments are not valid JSON is one of these, and
   its round counts as a tool round (ADR 0031). A message whose only calls are
   malformed has no text and no valid call, so the executor treats it as an empty
-  response and falls back to the next provider. After `AGENT_MAX_TOOL_ROUNDS` rounds with tool calls, a last
-  round runs without tools, so the agent always answers from what it has; that adds
-  a notice and a line in the answer's Notes.
+  response and falls back to the next provider. After `AGENT_MAX_TOOL_ROUNDS` rounds with tool calls, an
+  answer round follows with the tools still bound, but nothing it asks for runs, so
+  the agent always answers from what it has. An agent that simply answers there
+  gives an ordinary answer: using every round is not a failure (rubric audit
+  G1/G68, ADR 0044). Only if it still asks for tools are those calls traced
+  `not_run`, with a notice and a line in the answer's Notes (ADR 0025); if that
+  message has no text, one last call without tools writes the answer.
 - **History.** Earlier turns reach the prompts without their `[S#]`/`[W#]` markers
   and without their Notes sections, because markers are numbered per turn and Notes
   describe that turn's failures (review finding R4).
@@ -277,7 +281,7 @@ These bound waiting and loops. None of them caps the length of an answer.
 | `GRAPH_HOP_LIMIT` | 6 | Agent delegations per turn; then the turn finishes with a notice |
 | `TURN_DEADLINE_SECONDS` | 240 | Wall-clock bound for one turn (Cloud Run timeout is 300 s) |
 | `FINALIZE_RESERVE_SECONDS` | 60 | Time kept for the final answer; agents stop this long before the deadline |
-| `AGENT_MAX_TOOL_ROUNDS` | 3 | Tool-call rounds per agent invocation; then one round without tools |
+| `AGENT_MAX_TOOL_ROUNDS` | 3 | Tool-call rounds per agent invocation; then an answer round whose tool calls do not run (disclosed only if it makes one) |
 | `AGENT_MAX_TOOL_CALLS_PER_ROUND` | 4 | Tool calls run per round; extra calls are reported to the model and in the answer's Notes, not run |
 | `TAVILY_DISCOVERY_TIMEOUT_SECONDS` | 15 | Bound on Tavily tool discovery |
 | `TAVILY_CALL_TIMEOUT_SECONDS` | 30 | Bound on one Tavily tool call |

@@ -87,11 +87,14 @@ async def test_the_hop_limit_ends_in_an_answer_with_a_notice(tmp_path: Path) -> 
 
 @pytest.mark.asyncio
 async def test_the_tool_round_limit_ends_in_an_answer_with_a_notice(tmp_path: Path) -> None:
+    # The model still asks for a tool in the answer round, so the guard really cuts a
+    # request: it is disclosed (ADR 0025). Using all rounds and then answering is not
+    # disclosed (ADR 0044, test_m6_loop_guard.py).
     search = AIMessage(content="", tool_calls=[tool_call("search_corpus", "c", query="naming")])
     scenario = Scenario(
         scripts={
             "supervisor": [route("research", "naming"), route("finish")],
-            "research": [search, search, search, "Use snake_case [S1]."],
+            "research": [search, search, search, search, "Use snake_case [S1]."],
             "finalize": ["Use snake_case [S1]."],
         }
     )
@@ -103,6 +106,8 @@ async def test_the_tool_round_limit_ends_in_an_answer_with_a_notice(tmp_path: Pa
     assert "Notes:" in answer(frames) and notice in answer(frames)
     rounds = {d.get("round") for d in traces(frames, "rag_retrieval")}
     assert rounds == {1, 2, 3}
+    cut = [d for d in traces(frames, "tool_call") if d.get("status") == "not_run"]
+    assert [(d["tool"], d["round"]) for d in cut] == [("search_corpus", 4)]
 
 
 @pytest.mark.asyncio

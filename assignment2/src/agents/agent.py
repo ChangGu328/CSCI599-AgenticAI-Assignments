@@ -16,9 +16,15 @@ rounds of an LCEL chain, `augment | prompt | routed model`:
 
 If the model calls tools, the loop runs them (concurrently), registers their
 sources in call order, and starts the next round. The model may also answer at
-once without a tool. After `AGENT_MAX_TOOL_ROUNDS` rounds with tool calls, one
-last round runs without tools, so the agent always answers from what it has. This
-loop guard bounds tool rounds; it never limits the length of an answer.
+once without a tool. After `AGENT_MAX_TOOL_ROUNDS` rounds with tool calls, an answer
+round follows with the tools still bound, so the model sees the same request shape,
+but nothing it asks for there runs. If it answers, the turn is an ordinary answer:
+using every tool round is not a failure (rubric audit G1/G68, owner decision of
+2026-10-27T23:45:48Z, ADR 0044). Only if it still asks for tools are those calls
+traced as `not_run` with a notice and a Notes line (the guard stays visible when it
+really cuts a request, ADR 0025), and, if that message has no text, one last call
+without tools writes the answer. This loop guard bounds tool rounds; it never
+limits the length of an answer.
 
 A call that is not run gets a `not_run` trace event and a Notes line (ADR 0025,
 ADR 0029): calls beyond `AGENT_MAX_TOOL_CALLS_PER_ROUND` add a notice, and a call
@@ -284,12 +290,18 @@ class AgentLoop:
                 "tools only for evidence you still need; when the sources and tool results "
                 "above can answer the task, answer now."
             )
-        if allow_tools:
+        if allow_tools and round_no == self.max_rounds:
             return (
                 f"Round {round_no} of {self.max_rounds}: this is your last tool round, with "
                 f"at most {self.max_calls} tool calls. Make only the calls you still need; "
                 "after this round you must answer from the evidence gathered, so if it "
                 "already answers the task, answer now."
+            )
+        if allow_tools:
+            return (
+                f"The {self.max_rounds} tool rounds are used. Answer now from the sources and "
+                "tool results above; a tool call made now will not run. Say what could not "
+                "be checked."
             )
         return (
             "Tool calls are no longer available in this turn. Answer now from the sources "
@@ -550,30 +562,48 @@ class AgentLoop:
             line += " Notices: " + " ".join(out.notices)
         run.tool_log.append(_clip(line))
 
+    def _round_limit_cut(
+        self, round_no: int, calls: Sequence[Mapping[str, Any]], malformed: Sequence[Any]
+    ) -> None:
+        """The answer round still asked for tools: none of them runs, and the guard is
+        disclosed (ADR 0025)."""
+        reason = (
+            f"the agent's limit of {self.max_rounds} tool rounds (AGENT_MAX_TOOL_ROUNDS) "
+            "was reached"
+        )
+        for call in [*calls, *malformed]:
+            self._not_run(round_no, str(call.get("name")), reason, model_error=False)
+        notice = (
+            f"The {self.spec.label} reached its limit of {self.max_rounds} tool rounds "
+            "(AGENT_MAX_TOOL_ROUNDS) and asked for more tool calls, which were not run; it "
+            "answered from the evidence gathered so far."
+        )
+        self.run.notice(notice)
+        self.run.tracer.emit("notice", node=self.spec.name, agent=self.spec.name, text=notice)
+
     async def answer(self) -> AgentOutcome:
         extra = await self.spec.extra(self.run, self.deps)
         text = ""
         for round_no in range(1, self.max_rounds + 2):
-            allow_tools = round_no <= self.max_rounds
-            if not allow_tools:
-                notice = (
-                    f"The {self.spec.label} reached its limit of {self.max_rounds} tool rounds "
-                    "(AGENT_MAX_TOOL_ROUNDS) and answered from the evidence gathered so far."
-                )
-                self.run.notice(notice)
-                self.run.tracer.emit(
-                    "notice", node=self.spec.name, agent=self.spec.name, text=notice
-                )
-            message = await self._call_model(round_no, allow_tools, extra)
+            # The answer round (max_rounds + 1) keeps the tools bound, but runs none.
+            message = await self._call_model(round_no, True, extra)
             self._stop_if_cancelled()
             self.run.rounds = round_no
-            calls = list(message.tool_calls) if allow_tools else []
-            malformed = list(message.invalid_tool_calls) if allow_tools else []
+            calls = list(message.tool_calls)
+            malformed = list(message.invalid_tool_calls)
             if not calls and not malformed:
                 text = str(message.text)
                 break
-            await self._execute(round_no, calls, malformed)
-            self._stop_if_cancelled()
+            if round_no <= self.max_rounds:
+                await self._execute(round_no, calls, malformed)
+                self._stop_if_cancelled()
+                continue
+            self._round_limit_cut(round_no, calls, malformed)
+            text = str(message.text).strip()
+            if not text:
+                message = await self._call_model(round_no + 1, False, extra)
+                self._stop_if_cancelled()
+                text = str(message.text)
         checked = check_markers(text, self.run.registry)
         self.run.tracer.emit(
             "citation_check",
