@@ -1426,6 +1426,12 @@
       if (!response.ok) {
         outcome = "failed";
         turnError(turn, await readError(response));
+        // The server refused before any turn ran (busy, invalid, or a rate or spend limit,
+        // G84): the question goes back in the box so it can be sent again.
+        if (!els.query.value.trim()) {
+          els.query.value = turn.query;
+          updateCounter();
+        }
         return;
       }
       if (!response.body || typeof response.body.getReader !== "function") {
@@ -1513,6 +1519,7 @@
     metadata_db: "PEP metadata database",
     tavily_mcp: "Tavily MCP (live web search)",
     conversation_memory: "Conversation memory",
+    usage_limits: "Usage limits",
   };
 
   // Every component gets a plain-language name; a key this page does not know yet is
@@ -1547,6 +1554,17 @@
       if (part.last_query_error) facts.push(`last search failed (${part.last_query_error})`);
       return `${facts.join(", ")}${part.detail ? ` (${part.detail})` : ""}`;
     }
+    if (name === "usage_limits") {
+      // Today's model spend against the daily ceiling, and the per-client turn rate (G84).
+      const facts = [];
+      const money = (value) => (Number.isFinite(Number(value)) ? `USD ${Number(value).toFixed(2)}` : null);
+      if (money(part.spent_today_usd) && money(part.daily_spend_limit_usd)) facts.push(`${money(part.spent_today_usd)} of ${money(part.daily_spend_limit_usd)} spent today`);
+      if (part.turns_per_hour_per_client) facts.push(`${part.turns_per_hour_per_client} turns per hour per address`);
+      if (part.resets_at_utc) facts.push(`resets ${part.resets_at_utc}`);
+      if (part.scope) facts.push(part.scope);
+      if (part.detail) facts.push(part.detail);
+      return facts.join("; ");
+    }
     if (name === "conversation_memory") {
       // Backend and durability first, then the store's state and any note (D).
       const backend = { firestore: "Firestore", memory: "In-process memory" }[part.backend] || part.backend || "";
@@ -1574,7 +1592,8 @@
       const response = await fetch(HEALTH_URL, { cache: "no-store" });
       const body = await response.json();
       const components = body.components || {};
-      const degraded = Object.entries(components).filter(([, part]) => part && part.status === "degraded");
+      // A reached usage limit counts as degraded in the badge, as it does overall (G84).
+      const degraded = Object.entries(components).filter(([, part]) => part && (part.status === "degraded" || part.status === "limit_reached"));
       els.healthBadge.dataset.state = body.status === "ok" ? "ok" : "degraded";
       els.healthBadge.textContent =
         body.status === "ok"
@@ -1583,7 +1602,7 @@
       els.healthList.replaceChildren();
       for (const [name, part] of Object.entries(components)) {
         const item = el("li", `health-item health-${part.status}`);
-        item.appendChild(el("span", "health-status", part.status));
+        item.appendChild(el("span", "health-status", String(part.status || "").replace(/_/g, " ")));
         item.appendChild(el("strong", null, healthName(name)));
         const detail = componentDetail(name, part);
         if (detail) item.appendChild(el("span", "health-detail", ` - ${detail}`));

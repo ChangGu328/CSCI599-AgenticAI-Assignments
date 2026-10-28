@@ -252,6 +252,8 @@ function snapshot() {
     citations: byId["citation-list"].children.length,
     trace: texts(byClass(byId["trace-list"], "trace-text")),
     healthBadge: byId["health-badge"].textContent,
+    query: byId.query.value,
+    sendDisabled: byId.send.disabled,
     health: byId["health-list"].children.map((li) => ({
       status: texts(byClass(li, "health-status")).join(""),
       name: li.children.filter((c) => c.tagName === "STRONG").map((c) => c.textContent).join(""),
@@ -1220,3 +1222,66 @@ def test_the_health_panel_names_the_memory_backend_and_its_state() -> None:
         "In-process memory on Cloud Run is lost when the instance is replaced."
     )
     assert all(row["name"] == "Conversation memory" for row in rows.values())
+
+
+# ------------------------------------------------------------------ F: usage limits (G84)
+
+RATE_LIMITED = {
+    "error": "rate_limited",
+    "message": "This address has started 60 conversation turns in the last hour, the limit of "
+    "this public demo. Please try again in about 12 minutes.",
+    "retry_after_seconds": 720,
+}
+SPEND_LIMIT = {
+    "error": "spend_limit_reached",
+    "message": "This demo has reached its daily model spending limit (USD 5.00). It resets at "
+    "00:00 UTC, in about 3 hours.",
+    "retry_after_seconds": 10800,
+}
+
+
+@pytest.mark.parametrize("body", [RATE_LIMITED, SPEND_LIMIT], ids=["rate", "spend"])
+def test_a_limit_refusal_shows_its_message_and_keeps_the_question(body: dict[str, Any]) -> None:
+    """F (G84): a 429 shows the server's message (no raw JSON), puts the question back in
+    the box, re-enables Send, and shows no cold-start notice."""
+    steps = [
+        {"do": "respond", "status": 429, "json": body},
+        {"do": "send", "query": "What does PEP 8 say?"},
+        {"do": "watch", "name": "w", "ms": 5000, "every": 250},
+    ]
+    watched = run(steps)["snapshots"]["w"]
+    end = watched[-1]
+    assert end["turns"][0]["errors"] == [f"Error: {body['message']}"]
+    assert end["query"] == "What does PEP 8 say?"
+    assert end["sendDisabled"] is False
+    assert end["turns"][0]["status"].startswith("Finished with an error")
+    assert "{" not in end["turns"][0]["errors"][0]
+    assert not [s["at"] for s in watched if not s["notice"]["hidden"]]
+
+
+def test_the_health_panel_names_the_usage_limits() -> None:
+    """F (G84): usage_limits gets a plain name and its spend, rate, and reset facts; a
+    reached limit counts as degraded in the badge and the status shows as words."""
+    part = {
+        "status": "limit_reached",
+        "turns_per_hour_per_client": 60,
+        "daily_spend_limit_usd": 5.0,
+        "spent_today_usd": 5.0123,
+        "resets_at_utc": "2026-10-29T00:00:00Z",
+        "scope": "this instance",
+    }
+    steps = [
+        {"do": "health", "body": {"status": "degraded", "components": {"usage_limits": part}}},
+        {"do": "refresh"},
+        {"do": "advance", "ms": 10},
+        {"do": "snapshot", "name": "h"},
+    ]
+    shot = run(steps)["snapshots"]["h"]
+    row = shot["health"][0]
+    assert row["name"] == "Usage limits"
+    assert row["status"] == "limit reached"
+    assert row["detail"] == (
+        " - USD 5.01 of USD 5.00 spent today; 60 turns per hour per address; resets "
+        "2026-10-29T00:00:00Z; this instance"
+    )
+    assert shot["healthBadge"] == "Degraded: Usage limits"
