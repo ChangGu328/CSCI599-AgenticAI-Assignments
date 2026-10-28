@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-run3-mcp-faults-20261028.json",
+      "sha256": "8a98c58f81e580da09be2c02d1ad01b73980a9396faafe8759583a4b3d665e33"
+    }
+  ],
+  "git_commit": "ff037d57992269dd7a537eed635d2530f2f01e4b",
+  "id": "01793166022163404000-2309538c98e7",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Run 3, T-MCP-04 live part (frozen build; recorder label m6-run3-mcp-faults; report planning/evidence/m6-run3-mcp-faults-20261028.json): PASS, all three cases. call_502 (discovery ok, then server_error, then unavailable), call_dropped (timeouts after the response headers, 3 forwarded calls), unreachable (discovery failed, connection); each turn completed with Notes naming the failed web search, and dependency_status reports Tavily degraded. Spend USD 0.060559 of the cap 0.40.",
+  "timestamp_utc": "2026-10-28T05:40:22.163419+00:00"
+}
