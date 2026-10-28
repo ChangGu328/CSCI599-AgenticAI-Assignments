@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "8d6a71a9dcb636c9d0851daa7d1bf8e631f2bbd0",
+  "id": "01793161447649679000-6e42518ad02a",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "E25 (README part), E29, E30, E31, E32, E33 (README part) in README.md: per-turn calls count the finishing supervisor call (five calls for a one-hop corpus question); the dependency audit is marked as needing network; the install check names uv on Python 3.13.15 and pip on 3.13.7 with a PyPI download; .env.example covers every setting in src/config.py, and PORT, HOST, and K_SERVICE are named; Secret Manager, Cloud Run sizes, and the GCP services are marked planned for M8; the deploy draft states the probe and deploy by digest as the plan M8 confirms, matching docs/architecture.md Section 11.",
+  "timestamp_utc": "2026-10-28T04:24:07.649692+00:00"
+}

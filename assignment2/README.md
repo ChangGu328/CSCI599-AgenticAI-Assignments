@@ -46,8 +46,10 @@ ecosystem, built as a LangGraph multi-agent system:
 | `TAVILY_API_KEY` | live web search through Tavily Remote MCP | answers come from the corpus, with a notice that web search failed |
 
 - Copy `.env.example` to `.env` (never commit `.env`) and fill in the keys. Every
-  variable the code reads is listed there with its default; the exact model IDs are
-  pinned there and in `src/config.py`.
+  setting in `src/config.py` is listed there with its default (a test checks this), and
+  the exact model IDs are pinned there. `python main.py` also reads `PORT` and `HOST`,
+  and Cloud Run sets `PORT` and `K_SERVICE` ([docs/architecture.md](docs/architecture.md),
+  Section 8.3).
 - Every credential is optional for startup: without one, the app still starts,
   `/health` names what is missing, and answers degrade with a notice.
 - Durable conversation memory uses Cloud Firestore (`STATE_BACKEND=firestore`,
@@ -76,7 +78,8 @@ python3.13 -m venv .venv
 `requirements.txt` is exported from `uv.lock` (`uv export --frozen --no-dev --format
 requirements.txt`), so both paths install the same versions. The test tools (pytest,
 ruff, mypy) are in the uv `dev` group only. Both paths were checked from an extracted
-source ZIP on macOS with Python 3.13.7: each installed and started the app
+source ZIP on macOS: uv with Python 3.13.15 (from `.python-version`), pip with Python
+3.13.7. Each installed and started the app; the pip install downloaded from PyPI
 (`planning/evidence/m10-prep-t-pkg-03-uv-pip-9c119e4-20261028.json`).
 
 ## Build the corpus index
@@ -138,7 +141,7 @@ python3 -m unittest discover -s tests -p "test_*.py"     # foundation tests, sta
 python3 scripts/workflow.py check                         # foundation and ledger check (writes a record)
 uv run --frozen pytest -q                                 # application tests, offline, no paid call
 uv run --frozen ruff check . && uv run --frozen ruff format --check . && uv run --frozen mypy
-uv run --frozen python scripts/dependency_audit.py        # dependency advisories
+uv run --frozen python scripts/dependency_audit.py        # needs network: queries the PyPI advisory API
 uv run --frozen python scripts/compatibility.py --offline
 uv run --frozen python scripts/verify_firestore_saver.py  # needs the gcloud Firestore emulator
 ```
@@ -170,7 +173,7 @@ ran on the same application files (ADR 0073).
 ## Secret scanning
 
 No credential is in the source or the ZIP: keys live only in `.env` (never committed,
-never packaged) or in Secret Manager. To scan an extracted source ZIP with Gitleaks
+never packaged), and, once deployed (planned for M8), in Secret Manager. To scan an extracted source ZIP with Gitleaks
 and the shipped configuration, run this from the extracted `assignment2/` folder:
 
 ```sh
@@ -257,10 +260,10 @@ URL=$(gcloud run services describe "$SERVICE" --region "$GCP_REGION" --format='v
 curl -fsS "$URL/health"
 ```
 
-Open questions that M8 settles on the real project, so they are not guessed here: the
-roles the Cloud Build service account needs on a fresh project, the memory size from
-the measured index (at least 1 GiB), the startup probe, and whether `deploy.sh`
-deploys by image digest. The service is public (`--allow-unauthenticated`), as the
+M8 confirms these on the real project, so they are not guessed here: the roles the
+Cloud Build service account needs on a fresh project, the memory size from the measured
+index (at least 1 GiB), and the plan's startup probe on `/health` and deploy by image
+digest ([docs/architecture.md](docs/architecture.md), Section 11). The service is public (`--allow-unauthenticated`), as the
 handout's live URL requires.
 
 ## Cost and access
@@ -276,16 +279,17 @@ As of 2026-10-28:
   The full table, with cached-input rates and sources, is in
   [docs/architecture.md](docs/architecture.md), Section 5.7.
 - **Index build.** USD 0.0694 of OpenAI embeddings for the whole corpus (2026-10-25).
-- **Per turn.** A turn makes one supervisor call on Gemini per routing hop, one call
-  per agent round (an agent that searches and then answers uses two), and one
-  final-answer call, usually on OpenAI, plus its Tavily searches and query
-  embeddings. In the M5 live browser run of 2026-10-27 (8 turns with real providers,
+- **Per turn.** A turn makes one supervisor call on Gemini per routing hop plus one
+  that decides to finish, one call per agent round (an agent that searches and then
+  answers uses two), and one final-answer call, usually on OpenAI, plus its Tavily
+  searches and query embeddings: a one-hop corpus question makes five LLM calls. In the M5 live browser run of 2026-10-27 (8 turns with real providers,
   `planning/evidence/m5-live-browser-run3-20261027.json`), the LLM calls cost USD
   0.325 in total, from USD 0.0014 to USD 0.114 per turn (USD 0.041 on average); Tavily
   credits are not included. The evaluation's cost and latency per query:
   Pending (M9), in `docs/evaluation.md`.
-- **Cloud Run.** Minimum 0 instances, so an idle service runs no instance; maximum 3
-  instances caps scale-out. Firestore and Secret Manager are billed per use.
+- **Cloud Run (planned for M8).** Minimum 0 instances, so an idle service would run no
+  instance; maximum 3 instances caps scale-out. Firestore and Secret Manager would be
+  billed per use.
 
 ## External projects and data
 
@@ -299,8 +303,8 @@ As of 2026-10-28:
   and uvicorn (API and SSE), RAGAS (evaluation), the OpenAI, Anthropic, and Google
   Gen AI SDKs, and `google-cloud-firestore`.
 - Services: OpenAI, Anthropic, and Google Gemini APIs; Tavily Remote MCP
-  (`https://mcp.tavily.com/mcp/`); Google Cloud Run, Cloud Build, Artifact Registry,
-  Firestore, and Secret Manager.
+  (`https://mcp.tavily.com/mcp/`); planned for the deployment (M8): Google Cloud Run,
+  Cloud Build, Artifact Registry, Firestore, and Secret Manager.
 - Adapted code is marked in place with `# Adapted from <source URL> - <rationale>`
   (for example the checkpoint version scheme in `src/state/firestore_saver.py`, from
   LangGraph's reference in-memory saver).
