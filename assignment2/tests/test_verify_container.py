@@ -892,6 +892,20 @@ class BasePlatformTests(unittest.TestCase):
         self.assertNotEqual(amd64["RootFS"]["Layers"], arm64["RootFS"]["Layers"])
 
 
+class Pid1Tests(unittest.TestCase):
+    def test_top_pid1_strips_the_rosetta_wrapper(self) -> None:
+        # Seen on linux/amd64 under Docker Desktop's Rosetta emulation.
+        emulated = (
+            "PID                 COMMAND\n"
+            "2278  /run/rosetta/rosetta /opt/venv/bin/python /opt/venv/bin/python x\n"
+            "2263  /run/rosetta/rosetta /usr/bin/tini /usr/bin/tini -e 143 -- sh -c u\n"
+        )
+        self.assertEqual("/usr/bin/tini -e 143 -- sh -c u", vc.top_pid1(emulated))
+        native = "PID  COMMAND\n91   /usr/bin/tini -e 143 -- sh -c u\n95   python x\n"
+        self.assertEqual("/usr/bin/tini -e 143 -- sh -c u", vc.top_pid1(native))
+        self.assertEqual("", vc.top_pid1("PID COMMAND\n"))
+
+
 class BatteryRuleTests(unittest.TestCase):
     """Owner decision 2026-10-28T03:00:29Z: battery allowed, 20 percent floor, and an
     up-front estimate that the battery lasts the run."""

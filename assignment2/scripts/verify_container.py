@@ -2989,7 +2989,7 @@ def run_scenario(
             )
         # Read once the app answers: right after `docker run`, an emulated container
         # can show an empty /proc/1/cmdline (seen once on linux/amd64).
-        result["pid1"] = pid1_command(name)
+        result["pid1"], result["pid1_read_by"] = pid1_command(name)
         if not result["pid1"].startswith("/usr/bin/tini"):
             issues.append("PID 1 is not tini")
         warm_started = time.monotonic()
@@ -3181,14 +3181,37 @@ def scrub_inherited(text: str, entries: Sequence[str]) -> str:
     return text
 
 
-def pid1_command(name: str, attempts: int = 5) -> str:
-    """PID 1's command line in the container (retried while it reads empty)."""
+def top_pid1(top_output: str) -> str:
+    """PID 1's command line from `docker top NAME -o pid,args` (the lowest PID), with
+    the Rosetta wrapper of an emulated amd64 process removed."""
+    rows = []
+    for line in top_output.splitlines()[1:]:
+        parts = line.split(None, 1)
+        if len(parts) == 2 and parts[0].isdigit():
+            rows.append((int(parts[0]), parts[1].strip()))
+    if not rows:
+        return ""
+    args = min(rows)[1]
+    if args.startswith("/run/rosetta/rosetta "):
+        # Rosetta runs "/run/rosetta/rosetta PATH ARGV0 ARGS...": drop the wrapper and
+        # the duplicated path.
+        args = args.removeprefix("/run/rosetta/rosetta ").split(" ", 1)[1]
+    return args
+
+
+def pid1_command(name: str, attempts: int = 5) -> tuple[str, str]:
+    """PID 1's command line and where it was read. `docker exec` first; when it cannot
+    start a process (Rosetta needs a writable /tmp under --read-only), the host's
+    `docker top`."""
     for _ in range(attempts):
         text = run(["docker", "exec", name, "cat", "/proc/1/cmdline"]).stdout
         if text.strip("\x00").strip():
-            return text.replace("\x00", " ").strip()
+            return text.replace("\x00", " ").strip(), "docker exec"
+        top = top_pid1(run(["docker", "top", name, "-o", "pid,args"]).stdout)
+        if top:
+            return top, "docker top"
         time.sleep(1)
-    return ""
+    return "", "unavailable"
 
 
 def port_closed_inside(name: str, port: int) -> bool:
