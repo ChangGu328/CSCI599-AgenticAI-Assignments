@@ -7,6 +7,12 @@
   (ADR 0004); on 2026-10-27T23:45:48Z the owner chose to decide the timing closer to
   the due time ([decision record](prompts/2026-10-27T234548Z-rubric-audit-decisions.md),
   question 3). No agent uploads anything.
+- Submission timing (decided): on 2026-10-28T05:23:47Z the owner chose to use a grace
+  day and submit after everything is complete, including M10's packaging and release
+  manifest; there is no snapshot submission at the recorded due time
+  ([decision record](prompts/2026-10-28T052347Z-submission-timing-grace-day.md)). The
+  owner does the Brightspace submission and the grace-day use personally, and confirms
+  that a grace day is available. The decision changes no scope or check (ADR 0004).
 - Recorded due time: 2026-10-27 23:59, assumed US Pacific (2026-10-28T06:59Z; ADR
   0003, D9). It is recorded only and changes no scope or check.
 
@@ -62,11 +68,12 @@
 
 The release-linkage rule (G61) is decided: ADR 0071, approved by the coordinating
 session. The ZIP's handling of the reviewed recorder digests (G35) is decided: the owner
-kept `planning/events/` in the ZIP with a README note (ADR 0072).
+kept `planning/events/` in the ZIP with a README note (ADR 0072). Submission timing (Q3)
+is decided: a grace day, with submission after everything is complete
+([decision record](prompts/2026-10-28T052347Z-submission-timing-grace-day.md)).
 
 | Item | Question | Why it matters |
 | --- | --- | --- |
-| Q3 | When and how to submit | Decided by the owner closer to the due time |
 | G34, G52, G56 | How long the URL must keep answering after submission, and how that is watched | The URL is graded live after the due time |
 
 ## 5. Re-sync after each merge (M6, M7, M8, M9)
