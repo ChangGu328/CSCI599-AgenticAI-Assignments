@@ -359,6 +359,26 @@ class ImageContentTests(unittest.TestCase):
             vc.forbidden_paths(members),
         )
 
+    def test_installed_packages_must_equal_the_pins(self) -> None:
+        # K22: an extra, missing, or different package fails; pip comes with the venv.
+        same = {"expected": {"a": "1"}, "installed": {"a": "1", "pip": "25"}}
+        self.assertTrue(vc.compare_installed(same)["matches"])
+        extra = {"expected": {"a": "1"}, "installed": {"a": "1", "requests": "2"}}
+        self.assertEqual(["requests"], vc.compare_installed(extra)["not_in_requirements"])
+        missing = {"expected": {"a": "1", "b": "2"}, "installed": {"a": "1"}}
+        self.assertEqual(["b"], vc.compare_installed(missing)["missing"])
+        other = {"expected": {"a": "1"}, "installed": {"a": "2"}}
+        self.assertFalse(vc.compare_installed(other)["matches"])
+
+    def test_whiteouts_and_per_layer_paths(self) -> None:
+        # K17: a layer that deletes app/.env still shipped it in an earlier layer, and
+        # its whiteout names the path it hides.
+        earlier = [self.member("app/.env")]
+        later = [self.member("app/.wh..env"), self.member("app/.wh..wh..opq")]
+        self.assertEqual(["app/.env"], vc.forbidden_paths(earlier))
+        self.assertEqual(["app/.env"], [m.path for m in vc.whiteout_targets(later)])
+        self.assertEqual(["app/.env"], vc.forbidden_paths(vc.whiteout_targets(later)))
+
     def test_member_names_keep_the_dot_of_root_entries(self) -> None:
         # K23: docker export names root entries ".env", not "./.env".
         self.assertEqual(".env", vc.member_name(".env"))

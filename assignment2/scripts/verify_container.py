@@ -1320,6 +1320,86 @@ def identity(root: Path, extracted: Path) -> dict[str, Any]:
     }
 
 
+# Run inside the image: the requirements pins whose markers hold on its platform,
+# against every installed distribution (K22).
+DEPS_CHECK = """
+import importlib.metadata as metadata, json, sys
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
+expected, unparsed = {}, []
+for raw in sys.stdin.read().splitlines():
+    line = raw.strip().rstrip("\\\\").strip()
+    if not line or line.startswith(("#", "--")):
+        continue
+    try:
+        requirement = Requirement(line)
+    except Exception:
+        unparsed.append(line[:60])
+        continue
+    if requirement.marker is not None and not requirement.marker.evaluate():
+        continue
+    expected[canonicalize_name(requirement.name)] = str(requirement.specifier).removeprefix("==")
+installed = {canonicalize_name(d.metadata["Name"]): d.version for d in metadata.distributions()}
+print(json.dumps({"expected": expected, "installed": installed, "unparsed": unparsed}))
+"""
+# Installed by `python -m venv` itself, not by requirements.txt.
+VENV_TOOLS = {"pip"}
+
+
+def installed_against_requirements(image: str, root: Path = ROOT) -> dict[str, Any]:
+    result = run(
+        [
+            "docker",
+            "run",
+            "--rm",
+            "-i",
+            "--network",
+            "none",
+            "--entrypoint",
+            "python",
+            image,
+            "-c",
+            DEPS_CHECK,
+        ],
+        input_text=(root / "requirements.txt").read_text(encoding="utf-8"),
+        timeout=600,
+    )
+    try:
+        data = json.loads(result.stdout.strip().splitlines()[-1])
+    except (IndexError, json.JSONDecodeError):
+        return {"matches": False, "error": f"exit {result.returncode}"}
+    return compare_installed(data)
+
+
+def compare_installed(data: dict[str, Any]) -> dict[str, Any]:
+    expected: dict[str, str] = data["expected"]
+    installed: dict[str, str] = data["installed"]
+    missing = sorted(name for name in expected if name not in installed)
+    different = sorted(
+        name for name in expected if name in installed and installed[name] != expected[name]
+    )
+    extra = sorted(name for name in installed if name not in expected and name not in VENV_TOOLS)
+    return {
+        "expected": len(expected),
+        "installed": len(installed),
+        "missing": missing,
+        "different_version": different,
+        "not_in_requirements": extra,
+        "unparsed_lines": data.get("unparsed") or [],
+        "matches": not (missing or different or extra or data.get("unparsed")),
+    }
+
+
+def whiteout_targets(members: Iterable[Member]) -> list[Member]:
+    """The paths that a layer's whiteout files (".wh.NAME") delete."""
+    hidden: list[Member] = []
+    for member in members:
+        path = PurePosixPath(member.path)
+        if path.name.startswith(".wh.") and path.name != ".wh..wh..opq":
+            hidden.append(Member(str(path.parent / path.name[4:]), "file", 0, 0, 0, 0))
+    return hidden
+
+
 def save_layers(image: str, scratch: Path) -> tuple[list[Path], list[int]] | None:
     """`docker save` the image; return each layer archive and its stored size."""
     archive = scratch / "image.tar"
@@ -1355,10 +1435,21 @@ def image_check(image: str, root: Path = ROOT, scratch_root: Path | None = None)
         "exposed_ports": sorted((config.get("ExposedPorts") or {}).keys()),
         "working_dir": config.get("WorkingDir"),
         "env_names": env_names,
+        "label_names": sorted((config.get("Labels") or {}).keys()),
+        "platform": f"{info.get('Os')}/{info.get('Architecture')}",
         "layers": len((info.get("RootFS") or {}).get("Layers") or []),
     }
     if str(config.get("User", "")).split(":")[0] in {"", "0", "root"}:
         issues.append("config: the image runs as root")
+    # K17: label names are checked like variable names, and label values are scanned.
+    labels = config.get("Labels") or {}
+    secret_labels = [name for name in labels if SECRET_NAME.search(str(name))]
+    if secret_labels:
+        issues.append(f"config: credential-like labels: {', '.join(sorted(secret_labels))}")
+    if labels:
+        label_findings = scan_text(json.dumps(labels), root / ".gitleaks.toml")
+        if label_findings is None or label_findings:
+            issues.append("config: the label values could not be scanned or hold a secret")
     # A variable set identically by the pinned base image (the official image sets
     # GPG_KEY, the public fingerprint that verified the Python source) is the
     # base's, not this build's; entries are compared, never printed or stored.
@@ -1454,6 +1545,9 @@ def image_check(image: str, root: Path = ROOT, scratch_root: Path | None = None)
             issues.append(f"gitleaks /app: {app_coverage['status']}")
         if app_unexplained:
             issues.append(f"gitleaks /app: {len(app_unexplained)} unreviewed findings")
+        result["installed_packages"] = installed_against_requirements(image, root)
+        if not result["installed_packages"].get("matches"):
+            issues.append("venv: the installed packages differ from requirements.txt")
         records = read_records(rootfs / VENV_SITE)
         result["venv_integrity"] = venv_integrity(rootfs / VENV_SITE)
         if not result["venv_integrity"]["intact"]:
@@ -1710,10 +1804,18 @@ def layer_scan(
         target = holder / f"layer-{index:02d}"
         try:
             with tarfile.open(layer) as archive:
-                safe_extract(archive, target)
+                members = safe_extract(archive, target)
         except (tarfile.TarError, OSError) as error:
             issues.append(f"layers: layer {index} could not be read ({type(error).__name__})")
             continue
+        # K17: a file a later layer deletes still ships in this layer, so the path
+        # rules run on every layer, and a whiteout may not hide a forbidden path.
+        layer_forbidden = forbidden_paths(members)
+        hidden_forbidden = forbidden_paths(whiteout_targets(members))
+        if layer_forbidden:
+            issues.append(f"layers: layer {index} holds forbidden paths: {layer_forbidden[:5]}")
+        if hidden_forbidden:
+            issues.append(f"layers: layer {index} hides forbidden paths: {hidden_forbidden[:5]}")
         try:
             findings, coverage = scan_with_full_coverage(target, config, holder)
         except RuntimeError as error:
