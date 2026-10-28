@@ -1,0 +1,5 @@
+fuzz_main: summary: {'FIXED': 264, 'same-as-ref': 14246, 'unchanged-diff': 5490} | final further from CommonMark: 0 | f1816c4 further: 40
+fuzz_code: summary: {'FIXED': 276, 'same-as-ref': 9136, 'unchanged-diff': 10588} | final further from CommonMark: 0 | f1816c4 further: 63
+fuzz_link: summary: {'FIXED': 101, 'changed': 25, 'same-as-ref': 9355, 'unchanged-diff': 10519} | final further from CommonMark: 0 | f1816c4 further: 38
+fuzz_paren: summary: {'FIXED': 67, 'changed': 10, 'same-as-ref': 17185, 'unchanged-diff': 2738} | final further from CommonMark: 0 | f1816c4 further: 45
+fuzz_space: summary: {'FIXED': 286, 'same-as-ref': 11954, 'unchanged-diff': 7760} | final further from CommonMark: 0 | f1816c4 further: 128

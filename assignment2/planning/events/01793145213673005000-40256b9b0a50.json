@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "5762e05873461b23599fb486715f22570da1c86a",
+  "id": "01793145213673005000-40256b9b0a50",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "F9/C23, F12, F13, F14: the agents line says the turn stopped or ended before the supervisor chose an agent or before the final answer step instead of 'did not run' or 'answered directly'; the meta line takes citations and answer status from the frames when a late failure leaves the summary without them; the turn_end note scopes itself to hop and agent counts; tests fail on 5762e05.",
+  "timestamp_utc": "2026-10-27T23:53:33.673105+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-browser-doubles-r24-20261027.json",
+      "sha256": "d4404cda842672bd83f7591b1579dd59d9382ac29034e08837e4523528af944a"
+    }
+  ],
+  "git_commit": "49f210a6bb5f97e1883d81366ec0d2b6ab43ea87",
+  "id": "01793146554151484000-7b8ec05d0bb1",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0049 items A to C in the built-in browser over labeled doubles: R24 progress lines appear until the first token and clear on Stop; F7 blocks render (mobile table fixed in 49f210a); F10, F13, F15 confirmed; F17 real-DOM code blocks linear (1.5 ms at 820k characters vs 732 ms for the old loop).",
+  "timestamp_utc": "2026-10-28T00:15:54.151571+00:00"
+}

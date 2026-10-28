@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "41d991f433d868d5d006d58d50ecadbac613b253",
+  "id": "01793150154894138000-843d4058bb54",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G1/G68 (owner decision 2026-10-27T23:45:48Z, ADR 0044): after AGENT_MAX_TOOL_ROUNDS tool rounds, the answer round keeps the agent's tools bound but runs nothing it asks for. An agent that answers there gives an ordinary answer (answer_status answered, no loop-guard notice or Notes); only if it still asks for tools are those calls traced not_run with the AGENT_MAX_TOOL_ROUNDS notice and Notes line (ADR 0025 kept visible for a real cut), and if that message has no text one last call without tools writes the answer, so the routine case adds no call. Acceptance check tests/app/test_m6_loop_guard.py (doubles that use all 3 rounds, then answer): the page's real-time example and ordinary corpus, summary, and data queries end answered; 5 of 5 fail on d528e58. Changed tests: test_m6_bounds' tool-round guard now asks for a tool in the answer round; test_m4_review_fixes no longer expects a round-limit notice when the answer round just answers; test_m6_round_note checks the answer-round wording. docs/sections/orchestration.md updated. This is a prompt-visible change (the answer round's note) made before the freeze.",
+  "timestamp_utc": "2026-10-28T01:15:54.894155+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "affe7d037d1ba1f576045c770d03caeac2141d2c",
+  "id": "01793156112895297000-037026bfc0cd",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Owner decision of 2026-10-28T02:54:06Z committed unchanged at planning/prompts/2026-10-28T025406Z-m6-run2-cap-approval.md (sha256 20d259a60e954aac730a7699593a50f56f238ac32c118bac28af9afc8e969edf, verified after the copy): M6 run 2 (the grader tasks in the built-in browser, 15 turns) gets a cap of USD 1.20; run 1 (held-out, 1.60) and run 3 (fault cases, 0.40) are unchanged; the M6 total cap is USD 3.20; the rules are unchanged (stop before any turn that could cross a cap; stop and report on any failure). It amends question 2 of the 2026-10-27T23:33:27Z record.",
+  "timestamp_utc": "2026-10-28T02:55:12.895308+00:00"
+}

@@ -1,0 +1,9 @@
+none: index.html sha256 aa95e41cc1dc833d, pytest exit 0, 1 passed in 1.05s
+a_script_src: index.html sha256 8d0241f86d4db73c, pytest exit 1, 1 failed in 1.16s
+E       AssertionError: assert ['static/app....ple.com/x.js'] == ['static/app.js']
+b_link_stylesheet: index.html sha256 b80a939528c81a57, pytest exit 1, 1 failed in 0.83s
+E       AssertionError: assert ['static/styl...le.com/x.css'] == ['static/styles.css']
+c_img_src: index.html sha256 20b7db692593a986, pytest exit 1, 1 failed in 0.81s
+E       AssertionError: assert ['<img src> t...xample label'] == []
+d_url_in_other_element: index.html sha256 9e220dfe136e8ffc, pytest exit 1, 1 failed in 0.85s
+E       AssertionError: assert ['an http(s) ...xample label'] == []

@@ -1,0 +1,34 @@
+{
+  "captured_at_utc": "2026-10-28T01:34:04.551747+00:00",
+  "check": "Browser recheck of the amended usage-limits health row (G84, contract sha256 19c8a736) in the Claude desktop app's built-in browser over LABELED TEST DOUBLES",
+  "mode": "browser (offline: no provider, Tavily, or embedding call)",
+  "git_commit": "f0617f1 (page at 35aade7, harness at f0617f1; cd3418c later changed only the ADR and docs)",
+  "worktree_dirty": false,
+  "served_app_js_sha256_prefix": "397c28fac93f70af (equal to the committed static/app.js)",
+  "harness": {
+    "server": "tests/app/serve_ui_doubles.py on 127.0.0.1:8771, started once with --usage-limits limit_reached and once with --usage-limits near_limit: the app's own /health plus a labeled double of a2-m6's usage_limits component in the amended shape.",
+    "browser": "built-in browser pane at 1024x768, then reset to desktop",
+    "driving": "Page loads (navigations); the health badge was clicked to open the panel; JavaScript read the badge and the health rows."
+  },
+  "results": {
+    "limit_reached": {
+      "passed": true,
+      "observed": [
+        "/health: overall 'degraded', usage_limits status 'degraded', state 'limit_reached'.",
+        "Badge 'Degraded: Usage limits' (state 'degraded').",
+        "Row 'degraded' / 'Usage limits' / 'daily spending limit reached: new questions are refused until it resets; USD 5.01 of USD 5.00 spent today; 60 turns per hour per address; resets 2026-10-29T00:00:00Z; this instance; turns refused: 1 over the hourly turn limit, 4 over the daily spending limit; The daily spending limit is reached (labeled double).' (screenshot: the row wraps inside the panel; no horizontal page scroll)."
+      ]
+    },
+    "near_limit": {
+      "passed": true,
+      "observed": [
+        "/health: overall 'ok', usage_limits status 'ok', state 'near_limit'.",
+        "Badge 'Service OK'.",
+        "Row 'ok' / 'Usage limits' / 'near the daily spending limit; USD 4.10 of USD 5.00 spent today; 60 turns per hour per address; resets 2026-10-29T00:00:00Z; this instance; turns refused: 1 over the hourly turn limit; 80% of the daily spending limit is used (labeled double).'"
+      ]
+    }
+  },
+  "not_checked": "a2-m6's real component on its runner (41d991f); the 'ok' state and disabled limits are covered by the page-flow test. Server logs: 2 page loads and 6 /health requests, all 200.",
+  "screenshots": "Kept outside Git (Claude session tool-results folder); they show only test-double content.",
+  "passed": true
+}

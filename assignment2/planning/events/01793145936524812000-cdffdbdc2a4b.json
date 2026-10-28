@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0049-snapshot-v2-20261027.md",
+      "sha256": "998ac7dc476c8fff19c0e7b45b87791b585a0f12d16b5e9714146a32e96b5d34"
+    }
+  ],
+  "git_commit": "89a11e278f2b66f9f1f7c1e76dd07652e7c13a30",
+  "id": "01793145936524812000-cdffdbdc2a4b",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0049 revised (snapshot v2): the link-URL tail scan applies only to a failed Markdown link whose URL exceeds 2,048 units (sticky 2,049-unit check); other malformed links keep the bare-URL handling.",
+  "timestamp_utc": "2026-10-28T00:05:36.524859+00:00"
+}

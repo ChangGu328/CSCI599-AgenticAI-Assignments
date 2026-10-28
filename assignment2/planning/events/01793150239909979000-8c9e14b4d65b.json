@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "49e5a6f124de76e4ee6ed65c51cb733956a4890f",
+  "id": "01793150239909979000-8c9e14b4d65b",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "H (G70), generic: source kinds and marker letters the page does not know read as plain text and are never guessed (SOURCE_KINDS and MARKER_KINDS tables, a neutral marker-other class, no source value as a class name, a missing marker, kind, agent, or tool never breaks the list; a chip's title names its source's kind); an MCP tool the page does not know, or a known one with other arguments, reads by its name, its arguments in plain words (credential-like names left out, values shortened), and its result count in the trace row and progress line (MCP_TOOLS table for tavily_search and tavily_extract). The marker regexes for S and W are byte-identical. On f91cf3e an empty marker crashed citationItem.",
+  "timestamp_utc": "2026-10-28T01:17:19.909995+00:00"
+}

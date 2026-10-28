@@ -1,0 +1,39 @@
+{
+  "captured_at_utc": "2026-10-28T03:02:57.800462+00:00",
+  "kind": "completion-addendum",
+  "supersedes": "planning/evidence/m6-ui-fixes-completion-addendum-v4-20261028.json in full, and addendum v3 for the head and the exact-head checks. Addendum v4 was an unfinished draft: the pre-commit routine staged planning/evidence wholesale, so f76f052 committed it with its 'CAPTURED_AT' and 'CHECKS' placeholders unfilled, together with the H browser record and the H regression folder before their verification events. History is not rewritten; this addendum states v4's content as checked, the routine now stages only named paths, recorder events, and scaffold files, and the missing verification events are recorded with this addendum. Read together, the addenda of 2026-10-28 (first, v2, v3, v5) cover the delta from f1816c4.",
+  "head_checked": "783e971 (code, tests, harness, docs); the check, browser, regression, and mutation records follow in the next commit",
+  "records": [
+    "planning/prompts/2026-10-28T014437Z-m6-h-g70-shapes-and-url-example.md (contract sha256 396e4db6...)",
+    "planning/prompts/2026-10-28T020253Z-m6-k8-shutdown-and-t-ui-01-option-a.md (K8 relay and the coordinator's option A decision with its conditions)",
+    "planning/decisions/0049-m6-page-progress-and-review-fixes.md revisions v6 and v7 (snapshots planning/evidence/adr-0049-snapshot-v6-20261028.md and -v7-20261028.md)"
+  ],
+  "commits": {
+    "be3c1fc": "prompt record of the G70 shapes",
+    "f059ec0": "H page: tavily_extract pages read, unreadable page, failed MCP calls in words, 'Read by' citations, the '(your text)' note",
+    "1e57303": "H: the 'Summarize this page: https://docs.python.org/3/tutorial/venv.html' example and a2-m6-shaped doubles",
+    "8a7644e": "ADR 0049 v6 and page docs for H",
+    "0c88d99": "prompt record of K8 and option A (it also carries the v8 check events, whose pytest run failed on the old T-UI-01 assertion)",
+    "f76f052": "K8 page: mid-stream server_shutting_down as a stopped turn; 503 shutdown refusal retried once after Retry-After without the wake notice (it also carries the H evidence and the draft addendum v4, see 'supersedes')",
+    "6e34c7f": "K8 doubles: simulate server restart, simulate shutting down, simulate brief shutdown",
+    "7ca2dfe": "T-UI-01 option A: 'nothing from another origin' checked precisely, the only http(s) text pinned to example labels, a 21-case mutation test",
+    "e4a19f0": "T-UI-01: the URL example only fills the box and sends its text (page-flow driver with example buttons and a fetch log)",
+    "783e971": "ADR 0049 v7 (section 8) and page docs for K8 and T-UI-01"
+  },
+  "H_G70_G78": "As addendum v4 states it: page reads say how many pages were read or that the page could not be read; failed MCP calls name the contract's error kinds in words; a page read's [W#] citation reads 'Read by Summary Agent with tavily_extract'; '(your text)' points render as written with a Citations-panel note (also when restored); the URL example is the seventh example; the generic layer stays for values a2-m6 does not send. Regression: planning/evidence/m6-ui-h-g70-shapes-20261028/ (6 of 6 page tests fail on app.js at be3c1fc; 3 of 3 harness and example tests fail with the harness and index.html at f059ec0). Browser: planning/evidence/m6-ui-browser-doubles-h-g70-shapes-20261028.json.",
+  "K8": [
+    "Mid-stream server_shutting_down: 'Stopped: <message>', status 'Stopped by a server restart after N s.', progress lines cleared, markers inert, Citations 'A server restart stopped this answer before its sources were sent.', a trace notice, the tab's turn count unchanged, the question back in the box; a stream cut right after the error frame reads the same.",
+    "503 server_shutting_down: the message in the turn's status with 'Trying again in 5 s...', no wake notice, one retry after Retry-After (default 5 s; above 30 s no retry) in a wait Stop or Reset ends at once; a second refusal shows the message and keeps the question.",
+    "Regression: planning/evidence/m6-ui-k8-t-ui-01-20261028/before-K8.out (6 of 7 page tests fail on app.js at 0c88d99; the seventh, Retry-After above 30 s, is a guard whose behavior matches the old code by design) and before-K8-doubles.out (the harness test fails with the harness at f76f052)."
+  ],
+  "T_UI_01_option_A": [
+    "Approved by the coordinator as an M5 test change; ADR 0049 section 8 records it and cites the test's stated intent, 'nothing from another origin'.",
+    "Mutation proof: t-ui-01-mutation-test.out (all 21 in-memory mutations, the coordinator's a to d first, fail the check; today's page passes) and t-ui-01-file-mutations.out (a to d added to the real static/index.html each make the T-UI-01 test fail; unmutated it passes).",
+    "The example click: a page-flow test shows it only fills the box (fetches only health and, once sent, api/chat; the location is unchanged); example-click-mutations.out shows the test fails when the click fetches the URL or navigates to it. The browser recheck confirms it (no request to docs.python.org)."
+  ],
+  "checks_at_783e971": "Recorded with workflow.py run: m6-ui-full-pytest-v9 exit 0 (806 passed, 209 subtests passed), m6-ui-foundation-unittest-v9 exit 0, m6-ui-ruff-v9 exit 0, m6-ui-ruff-format-v9 exit 0 (313 files already formatted), m6-ui-mypy-v9 exit 0 (71 source files), m6-ui-compatibility-offline-v9 exit 0.",
+  "earlier_check_runs": "v8 at 8a7644e: 1 failed (the old T-UI-01 assertion against the URL example), 775 passed; unittest, ruff, format, mypy, compatibility exit 0. That failure led to option A.",
+  "browser": "planning/evidence/m6-ui-browser-doubles-k8-t-ui-01-20261028.json (the example click, the mid-stream shutdown, a 503 answered on the retry, a 503 twice); H in planning/evidence/m6-ui-browser-doubles-h-g70-shapes-20261028.json.",
+  "not_done_here": "No push, PR, or merge; no paid call. The real Summary-URL routing (GT-16, GT-17) and a2-m6's real shutdown path are checked in M6 live run 2 and the combined run.",
+  "passed": true
+}

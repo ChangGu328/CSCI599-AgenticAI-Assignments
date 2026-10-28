@@ -1,0 +1,580 @@
+app.js at f1816c4: 2cdd7b4978c411f2
+.................FFFFFF....F.FFFFF.F.                                    [100%]
+=================================== FAILURES ===================================
+_________ test_a_bold_closer_never_follows_an_opening_bracket_or_quote _________
+
+    def test_a_bold_closer_never_follows_an_opening_bracket_or_quote() -> None:
+        """F1/C22: a `**` right after an opening bracket or quote, with a word after it,
+        opens nothing it could close, so call and dict idioms with bare **kwargs stay text;
+        a real bold beside them still renders, and punctuation before a closer that ends a
+        word (`**Note:**text`, CJK punctuation) still closes."""
+        out = run(
+            {
+                "forward": "Forward **kwargs via g(**kwargs); see **PEP 692** [S1].",
+                "calls": "def f(*args, **kwargs) calls g(**kwargs) [S1].",
+                "def": "def f(**kwargs): return g(**kwargs)",
+                "pep448": "PEP 448 lets you write f(**a, **b) and dict(**a, **b) [S1].",
+                "dict": "Use dict(**a) or {**b} to copy a mapping.",
+                "quoted": 'The "**kwargs" parameter and "**opts" here.',
+                "note": "**Note:**text after it.",
+                "cjk": f"**{CJK_NOTE}**{CJK_HERE}",
+            }
+        )
+>       assert out["forward"]["html"].count("<strong>") == 1
+E       assert 2 == 1
+E        +  where 2 = <built-in method count of str object at 0x10d153e50>('<strong>')
+E        +    where <built-in method count of str object at 0x10d153e50> = '<div><p>Forward <strong>kwargs via g(</strong>kwargs); see <strong>PEP 692</strong> <button class="marker marker-s">S1</button>.</p></div>'.count
+
+tests/app/test_page_render.py:458: AssertionError
+_____________ test_only_commonmark_whitespace_blocks_a_bold_closer _____________
+
+    def test_only_commonmark_whitespace_blocks_a_bold_closer() -> None:
+        """F3: U+FEFF, U+2028, U+2029 and vertical tab are not CommonMark whitespace, so a
+        closer after them still closes (as at d528e58); a real space still blocks it."""
+        out = run(
+            {
+                "feff": f"**a{FEFF}** b",
+                "ls": f"**a{LS}** b",
+                "ps": f"**a{PS}** b",
+                "vt": "**a\x0b** b",
+                "triple": f"***a{FEFF}*** b",
+                "space": "**a ** b",
+                "nbsp": f"**a{NBSP}** b",
+            }
+        )
+        for name in ("feff", "ls", "ps", "vt"):
+>           assert out[name]["html"].startswith("<div><p><strong>a"), name
+E           AssertionError: feff
+E           assert False
+E            +  where False = <built-in method startswith of str object at 0x10d590ff0>('<div><p><strong>a')
+E            +    where <built-in method startswith of str object at 0x10d590ff0> = '<div><p>**a\ufeff** b</p></div>'.startswith
+
+tests/app/test_page_render.py:483: AssertionError
+___________ test_the_url_bound_is_judged_by_where_the_url_would_end ____________
+
+    def test_the_url_bound_is_judged_by_where_the_url_would_end() -> None:
+        """F4/F21, F5/F20, C24: a URL whose body is exactly at the 2,048-unit bound and is
+        followed by sentence punctuation is still linked; a URL that goes on past the
+        bound, also inside a Markdown link with an apostrophe, quote, or brackets, or with
+        a parenthesized group at the cut, is shown as text, never as a link to a
+        shortened address."""
+        exact = "https://example.com/" + "a" * 2036  # body after https:// is 2,048 units
+        near = "https://example.com/" + "a" * 2035
+        moore = "https://en.wikipedia.org/wiki/Moore's_law?ref=" + "x" * 2100
+        out = run(
+            {
+                "exact_period": f"The signed link is {exact}. Use it today.",
+                "near_ellipsis": f"See {near}... then go on.",
+                "exact_space": f"See {exact} now.",
+                "over_apostrophe": f"See [Moore's law]({moore}) today.",
+                "over_quote": '[x](https://example.com/a"' + "b" * 2100 + ")",
+                "over_brackets": "[s](https://example.com/?tags[]=" + "c" * 2100 + ")",
+                "over_group_link": f"See [the page]({exact}(b)c) for details.",
+                "over_group_bare": f"See {exact}(b)c now.",
+                "over_plain": "See https://example.com/" + "d" * 3000 + " now.",
+            }
+        )
+>       assert f'href="{exact}"' in out["exact_period"]["html"]
+E       assert 'href="https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"' in '<div><p>The signed link is https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa. Use it today.</p></div>'
+
+tests/app/test_page_render.py:511: AssertionError
+___________ test_fences_under_tab_indented_and_blank_separated_items ___________
+
+    def test_fences_under_tab_indented_and_blank_separated_items() -> None:
+        """F6: a tab-indented fence deeper than a sub-list marker stays in the sub-item
+        (indents compare in columns, as at d528e58 and in CommonMark). F8: a blank line
+        before a list item's fence does not end the list at the next indented line."""
+        tabs = (
+            "1. Install the tools:\n\t- on Linux\n\t\t```\n\t\tpip install example\n\t\t```\n2. Run it"
+        )
+        minimal = "- a\n  - b\n\t```\n\tcode\n\t```"
+        outer_tab = "1. a\n\t- b\n\t```\n\tcode\n\t```\n2. c"
+        blank = "1. Install:\n\n   ```bash\n   pip install x\n   ```\n   Then run it.\n2. Next"
+        out = run({"tabs": tabs, "minimal": minimal, "outer_tab": outer_tab, "blank": blank})
+        code = '<pre class="code-block"><code>{}\n</code></pre>'
+>       assert f"<li>on Linux{code.format('pip install example')}</li>" in out["tabs"]["html"]
+E       assert '<li>on Linux<pre class="code-block"><code>pip install example\n</code></pre></li>' in '<div><ol><li>Install the tools:<ul><li>on Linux</li></ul><pre class="code-block"><code>pip install example\n</code></pre></li><li>Run it</li></ol></div>'
+
+tests/app/test_page_render.py:541: AssertionError
+______________________ test_a_code_block_text_is_set_once ______________________
+
+    def test_a_code_block_text_is_set_once() -> None:
+        """F17: appending to a code element's text per line is quadratic in a real browser;
+        the lines are collected and the text set once, also for a fence still open while
+        the answer streams."""
+        body = "".join(f"line {n}\n" for n in range(300))
+        out = run({"closed": f"```\n{body}```\nAfter.", "open": f"```py\n{body.rstrip()}"})
+        for name in ("closed", "open"):
+>           assert out[name]["codeSets"] == [1], name
+E           AssertionError: closed
+E           assert [300] == [1]
+E             
+E             At index 0 diff: 300 != 1
+E             Use -v to get more diff
+
+tests/app/test_page_render.py:558: AssertionError
+________ test_tables_quotes_rules_and_deep_headings_render_as_elements _________
+
+    def test_tables_quotes_rules_and_deep_headings_render_as_elements() -> None:
+        """F7: GFM pipe tables, blockquotes, thematic breaks, and headings of levels 1 to 6
+        (ATX and setext) render as elements, not raw Markdown."""
+        table = "| PEP | Topic |\n| --- | :---: |\n| 8 | Style guide [S1] |\n| 20 | **Zen** |\n\nAfter."
+        out = run(
+            {
+                "table": table,
+                "escaped": "| a \\| b | c |\n|---|---|\n| 1 |\n| 2 | 3 | 4 |",
+                "no_delimiter": "a | b\nno delimiter here",
+                "mismatch": "| a | b |\n| --- |\n| 1 | 2 |",
+                "quote": "> Beautiful is better than ugly.\n> Explicit is better than implicit.\n>\n"
+                "> Simple is better.\n\nAfter.",
+                "rules": "Before.\n\n---\n\n* * *\n\n_ _ _\n- - -",
+                "setext": "Title\n===\nSubtitle\n---\nText",
+                "deep": "##### Five\n###### Six\n####### seven",
+                "equals": "===",
+            }
+        )
+        t = out["table"]["html"]
+>       assert '<div class="table-wrap"><table class="answer-table"><thead><tr>' in t
+E       assert '<div class="table-wrap"><table class="answer-table"><thead><tr>' in '<div><p>| PEP | Topic |<br></br>| --- | :---: |<br></br>| 8 | Style guide <button class="marker marker-s">S1</button> |<br></br>| 20 | <strong>Zen</strong> |</p><p>After.</p></div>'
+
+tests/app/test_page_render.py:581: AssertionError
+____ test_progress_lines_show_while_agents_work_and_give_way_to_the_answer _____
+
+    def test_progress_lines_show_while_agents_work_and_give_way_to_the_answer() -> None:
+        """R24: until the first answer token the answer bubble lists what the agents are
+        doing, from the trace frames the page already gets; the first token replaces the
+        lines; web query text stays text."""
+        working = [
+            trace("turn_start", query_chars=5),
+            trace("node_start", node="supervisor"),
+            route("supervisor"),
+            trace("agent_route", hop=1, next_agent="research", routing_reason="corpus question"),
+            trace("node_start", node="research", agent="research", subtask="find the line limit"),
+            trace(
+                "rag_retrieval",
+                agent="research",
+                query="line length",
+                chunks=[{"marker": "S1", "chunk_id": "a"}, {"marker": "S2", "chunk_id": "b"}],
+            ),
+            trace(
+                "mcp_tool_call",
+                agent="research",
+                tool="tavily_search",
+                arguments={"query": "<b>PEP 8</b> news"},
+                status="ok",
+                result_count=5,
+            ),
+            trace("node_start", node="data", agent="data"),
+            trace("tool_call", agent="data", tool="run_sql", status="ok"),
+            trace("node_start", node="supervisor"),
+            trace("agent_route", hop=2, next_agent="finish", routing_reason="enough"),
+            trace("node_start", node="finalize"),
+        ]
+        steps = [
+            {"do": "respond", "frames": working, "after": "hold"},
+            {"do": "send", "query": "progress please"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "working"},
+            {"do": "stop"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "stopped"},
+            {
+                "do": "respond",
+                "frames": [*working, ["token", {"text": "PEP 8 caps lines."}]],
+                "after": "hold",
+            },
+            {"do": "send", "query": "answer please"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "answering"},
+            {"do": "stop"},
+            {"do": "advance", "ms": 50},
+            {
+                "do": "respond",
+                "frames": [
+                    *working[:6],
+                    ["error", {"message": "The turn failed unexpectedly (RuntimeError)."}],
+                    turn_end(status="error"),
+                    done(status="error"),
+                ],
+            },
+            {"do": "send", "query": "fail please"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "failed"},
+        ]
+        shots = run(steps)["snapshots"]
+>       assert shots["working"]["turns"][0]["progress"] == [
+            "The supervisor is choosing the next step...",
+            "The supervisor chose the Research Agent: corpus question",
+            "Research Agent started: find the line limit",
+            'Research Agent searched the PEP corpus for "line length": 2 chunks found.',
+            'Research Agent searched the web for "<b>PEP 8</b> news": 5 results.',
+            "Data Agent started.",
+            "Data Agent ran a read-only SQL query on the PEP metadata.",
+            "The supervisor is choosing the next step...",
+            "The supervisor chose to write the final answer.",
+            "Writing the final answer...",
+        ]
+E       AssertionError: assert [] == ['The supervi...tarted.', ...]
+E         
+E         Right contains 10 more items, first extra item: 'The supervisor is choosing the next step...'
+E         Use -v to get more diff
+
+tests/app/test_page_flow.py:488: AssertionError
+_________________ test_reset_restores_the_citations_panel_text _________________
+
+    def test_reset_restores_the_citations_panel_text() -> None:
+        """F10: after Reset there is no turn, so the Citations panel shows the page's own
+        text again, not the last turn's promise or reason."""
+        partial = [trace("turn_start", query_chars=5), ["token", {"text": "PEP 8 says [S1]"}]]
+        steps = [
+            {"do": "respond", "frames": partial, "after": "hold"},
+            {"do": "send", "query": "reset me"},
+            {"do": "advance", "ms": 500},
+            {"do": "snapshot", "name": "streaming"},
+            {"do": "reset"},
+            {"do": "advance", "ms": 5000},
+            {"do": "snapshot", "name": "after_reset"},
+            {"do": "respond", "frames": partial, "after": "hold"},
+            {"do": "send", "query": "stop then reset"},
+            {"do": "advance", "ms": 500},
+            {"do": "stop"},
+            {"do": "advance", "ms": 100},
+            {"do": "reset"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "after_stop_reset"},
+        ]
+        shots = run(steps)["snapshots"]
+        placeholder = "Sources cited in the selected answer appear here."
+        assert shots["streaming"]["citationsEmpty"]["text"] != placeholder
+        for name in ("after_reset", "after_stop_reset"):
+            assert shots[name]["turns"] == [], name
+            assert shots[name]["citationsTurn"] == "", name
+>           assert shots[name]["citationsEmpty"] == {"hidden": False, "text": placeholder}, name
+E           AssertionError: after_reset
+E           assert {'hidden': Fa...it finishes.'} == {'hidden': Fa...appear here.'}
+E             
+E             Omitting 1 identical items, use -vv to show
+E             Differing items:
+E             {'text': 'Sources cited in this answer appear here when it finishes.'} != {'text': 'Sources cited in the selected answer appear here.'}
+E             Use -v to get more diff
+
+tests/app/test_page_flow.py:620: AssertionError
+_____ test_the_routing_box_after_a_graph_crash_counts_what_the_trace_shows _____
+
+    def test_the_routing_box_after_a_graph_crash_counts_what_the_trace_shows() -> None:
+        """R26: when the graph raises inside the supervisor step, the routed call and the
+        hop reach the page but the server's summary counts neither. The box must not
+        contradict itself, and an agent that never started is "routed to", not invoked."""
+        crash = [
+            trace("turn_start", query_chars=5),
+            memory("state_load", "empty"),
+            trace("node_start", node="supervisor"),
+            route("supervisor"),
+            call("supervisor"),
+            trace(
+                "agent_route",
+                hop=1,
+                next_agent="research",
+                routing_reason="a question about PEP content",
+                source="llm",
+            ),
+            trace("node_end", node="supervisor", next_agent="research"),
+            ["error", {"message": "The turn failed unexpectedly (RuntimeError)."}],
+            memory("state_save", "empty"),
+            turn_end(status="error", hops=0, agents=[], llm_calls_routed=0, providers=["google"]),
+            done(status="error", hops=0, llm_calls_routed=0, providers=["google"], turn_ms=600.0),
+        ]
+        normal = [
+            trace("turn_start", query_chars=5),
+            trace("node_start", node="supervisor"),
+            route("supervisor"),
+            call("supervisor"),
+            trace("agent_route", hop=1, next_agent="research", routing_reason="corpus", source="llm"),
+            trace("node_start", node="research", agent="research", subtask="find it"),
+            route("research_synthesis", "openai"),
+            call("research_synthesis", "openai"),
+            trace("node_end", node="research", agent="research", status="ok"),
+            trace("node_start", node="supervisor"),
+            route("supervisor"),
+            call("supervisor"),
+            trace("agent_route", hop=1, next_agent="finish", routing_reason="done", source="llm"),
+            trace("node_start", node="finalize"),
+            route("finalize", "anthropic"),
+            call("finalize", "anthropic"),
+            ["token", {"text": "An answer."}],
+            turn_end(hops=1, agents=["research"], llm_calls_routed=4, citations=0),
+            done(hops=1, llm_calls_routed=4, citations=0, turn_ms=600.0),
+        ]
+        finish_crash = [
+            *normal[:13],
+            ["error", {"message": "The turn failed unexpectedly (RuntimeError)."}],
+            turn_end(status="error", hops=1, agents=["research"], llm_calls_routed=3),
+            done(status="error", hops=1, llm_calls_routed=3, turn_ms=600.0),
+        ]
+        steps = [
+            {"do": "respond", "frames": crash},
+            {"do": "send", "query": "simulate crash"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "crash"},
+            {"do": "respond", "frames": normal},
+            {"do": "send", "query": "a normal turn"},
+            {"do": "advance", "ms": 100},
+            {"do": "respond", "frames": finish_crash},
+            {"do": "send", "query": "crash after finish"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "after"},
+        ]
+        shots = run(steps)["snapshots"]
+        box = shots["crash"]["turns"][0]
+        assert box["agents"] == "Agents invoked: none; routed to but did not start: Research Agent"
+        assert box["hops"] == [
+            "Hop 1: routed to Research Agent (did not start) - a question about PEP content"
+        ]
+        assert box["meta"].startswith("0.6 s | 1 hop | 1 routed LLM call | 0 citations")
+        turn_row = shots["crash"]["trace"][-1]
+        assert turn_row.startswith("Turn error: 0.6 s, 0 hops")
+>       assert turn_row.endswith(
+            "The hop and agent counts cover only the steps saved before the failure; "
+            "providers lists every call that answered."
+        )
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0x10d1f6ce0>('The hop and agent counts cover only the steps saved before the failure; providers lists every call that answered.')
+E        +    where <built-in method endswith of str object at 0x10d1f6ce0> = 'Turn error: 0.6 s, 0 hops, agents: none; providers: Google Gemini. These counts cover only the steps saved before the failure.'.endswith
+
+tests/app/test_page_flow.py:698: AssertionError
+___________ test_routing_counts_never_fall_below_the_servers_summary ___________
+
+    def test_routing_counts_never_fall_below_the_servers_summary() -> None:
+        """R26: the counts are the larger of the server's summary and the trace. When the
+        server could not encode a trace frame it sends a `frame_failed` error instead
+        (src/api/chat.py), so a completed turn's trace can be one `llm_route` short."""
+        lost = [
+            "error",
+            {"code": "frame_failed", "message": "A trace frame could not be sent (ValueError)."},
+        ]
+        frames = [
+            trace("turn_start", query_chars=5),
+            trace("node_start", node="supervisor"),
+            route("supervisor"),
+            trace("agent_route", hop=1, next_agent="research", routing_reason="corpus", source="llm"),
+            trace("node_start", node="research", agent="research", subtask="find it"),
+            route("research_synthesis", "openai"),
+            trace("node_start", node="supervisor"),
+            route("supervisor"),
+            trace("agent_route", hop=1, next_agent="finish", routing_reason="done", source="llm"),
+            trace("node_start", node="finalize"),
+            lost,  # the finalize step's llm_route frame
+            ["token", {"text": "An answer."}],
+            turn_end(hops=1, agents=["research"], llm_calls_routed=4, citations=0),
+            done(hops=1, llm_calls_routed=4, citations=0, turn_ms=600.0),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames},
+            {"do": "send", "query": "a turn with a lost frame"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "lost"},
+        ]
+        box = run(steps)["snapshots"]["lost"]["turns"][0]
+>       assert box["meta"].startswith("0.6 s | 1 hop | 4 routed LLM calls |")
+E       AssertionError: assert False
+E        +  where False = <built-in method startswith of str object at 0x10d575f40>('0.6 s | 1 hop | 4 routed LLM calls |')
+E        +    where <built-in method startswith of str object at 0x10d575f40> = '0.6 s | 1 hop | 3 routed LLM calls | 0 citations | answer: n/a'.startswith
+
+tests/app/test_page_flow.py:748: AssertionError
+_______ test_the_agents_line_says_where_a_turn_without_an_agent_stopped ________
+
+    def test_the_agents_line_says_where_a_turn_without_an_agent_stopped() -> None:
+        """F13: "did not run" only when the supervisor never started; F9/C23: "answered
+        directly" only when the final answer step started."""
+        supervisor_busy = [
+            trace("turn_start", query_chars=5),
+            trace("node_start", node="supervisor"),
+            route("supervisor"),
+        ]
+        finish_then_crash = [
+            *supervisor_busy,
+            call("supervisor"),
+            trace("agent_route", hop=0, next_agent="finish", routing_reason="a greeting", source="llm"),
+            trace("node_end", node="supervisor", next_agent="finish"),
+            ["error", {"message": "The turn failed unexpectedly (RuntimeError)."}],
+            turn_end(status="error"),
+            done(status="error"),
+        ]
+        greeting = [
+            *supervisor_busy,
+            trace("agent_route", hop=0, next_agent="finish", routing_reason="a greeting", source="llm"),
+            trace("node_start", node="finalize"),
+            ["token", {"text": "Hello!"}],
+            turn_end(),
+            done(),
+        ]
+        crash_early = [
+            *supervisor_busy,
+            ["error", {"message": "The turn failed unexpectedly (RuntimeError)."}],
+            turn_end(status="error"),
+            done(status="error"),
+        ]
+        steps = [
+            {"do": "respond", "frames": supervisor_busy, "after": "hold"},
+            {"do": "send", "query": "stop during routing"},
+            {"do": "advance", "ms": 300},
+            {"do": "stop"},
+            {"do": "advance", "ms": 50},
+            {"do": "respond", "frames": crash_early},
+            {"do": "send", "query": "crash during routing"},
+            {"do": "advance", "ms": 50},
+            {"do": "respond", "status": 503, "json": {"message": "The service is starting."}},
+            {"do": "send", "query": "refused"},
+            {"do": "advance", "ms": 50},
+            {"do": "respond", "frames": finish_then_crash},
+            {"do": "send", "query": "hi"},
+            {"do": "advance", "ms": 50},
+            {"do": "respond", "frames": greeting},
+            {"do": "send", "query": "hello"},
+            {"do": "advance", "ms": 50},
+            {"do": "snapshot", "name": "end"},
+        ]
+        turns = run(steps)["snapshots"]["end"]["turns"]
+        agents = [t["agents"] for t in turns]
+>       assert agents == [
+            "Agents invoked: none (stopped before the supervisor chose an agent)",
+            "Agents invoked: none (the turn ended before the supervisor chose an agent)",
+            "Agents invoked: none (the turn did not run)",
+            "Agents invoked: none (the turn ended before the final answer step)",
+            "Agents invoked: none (answered directly)",
+        ]
+E       AssertionError: assert ['Agents invo...ed directly)'] == ['Agents invo...ed directly)']
+E         
+E         At index 0 diff: 'Agents invoked: none (the turn did not run)' != 'Agents invoked: none (stopped before the supervisor chose an agent)'
+E         Use -v to get more diff
+
+tests/app/test_page_flow.py:806: AssertionError
+_____ test_a_failure_after_the_answer_keeps_its_citations_in_the_meta_line _____
+
+    def test_a_failure_after_the_answer_keeps_its_citations_in_the_meta_line() -> None:
+        """F12: a checkpoint write that fails after the final answer step leaves the
+        server's summary without citations or an answer status; the meta line takes them
+        from the citation frames and the final answer step's node_end instead."""
+        citation = {
+            "marker": "S1",
+            "source_kind": "chunk",
+            "chunk_id": "pep-0008-0001",
+            "pep_number": 8,
+            "title": "Style Guide",
+            "url": "https://peps.python.org/pep-0008/",
+            "agent": "research",
+            "tool": "search_corpus",
+        }
+        frames = [
+            trace("turn_start", query_chars=5),
+            trace("node_start", node="supervisor"),
+            route("supervisor"),
+            trace("agent_route", hop=0, next_agent="finish", routing_reason="direct", source="llm"),
+            trace("node_start", node="finalize"),
+            route("finalize", "anthropic"),
+            ["token", {"text": "PEP 8 sets the style [S1]."}],
+            ["citation", citation],
+            ["citation", {**citation, "marker": "S2", "chunk_id": "pep-0008-0002"}],
+            trace("node_end", node="finalize", status="answered", citations=2),
+            ["error", {"message": "The turn failed unexpectedly (OSError)."}],
+            turn_end(status="error", hops=0, llm_calls_routed=1, citations=0, answer_status=""),
+            done(status="error", hops=0, llm_calls_routed=1, citations=0, turn_ms=600.0),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames},
+            {"do": "send", "query": "a late failure"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "late"},
+        ]
+        shot = run(steps)["snapshots"]["late"]
+>       assert shot["turns"][0]["meta"] == (
+            "0.6 s | 0 hops | 2 routed LLM calls | 2 citations | answer: answered"
+        )
+E       AssertionError: assert '0.6 s | 0 ho...| answer: n/a' == '0.6 s | 0 ho...wer: answered'
+E         
+E         - 0.6 s | 0 hops | 2 routed LLM calls | 2 citations | answer: answered
+E         ?                                       ^                      -------
+E         + 0.6 s | 0 hops | 2 routed LLM calls | 0 citations | answer: n/a
+E         ?                                       ^                     ++
+
+tests/app/test_page_flow.py:853: AssertionError
+______________________ test_a_degraded_component_says_why ______________________
+
+    def test_a_degraded_component_says_why() -> None:
+        """F15: a degraded vector index names a missing query-embedding key and the last
+        failed search; any component with a failed warm-up check shows it."""
+        body = {
+            "status": "degraded",
+            "components": {
+                "vector_index": {
+                    "status": "degraded",
+                    "present": True,
+                    "opened": "ok",
+                    "query_embeddings_configured": False,
+                    "last_query_error": "ValueError",
+                    "detail": "",
+                    "warmup_check": "probe query ok",
+                },
+                "metadata_db": {"status": "degraded", "warmup_check": "failed (OperationalError)"},
+                "tavily_mcp": {"status": "ok", "state": "available", "warmup_check": "tools listed"},
+            },
+        }
+        steps = [
+            {"do": "health", "body": body},
+            {"do": "refresh"},
+            {"do": "advance", "ms": 10},
+            {"do": "snapshot", "name": "health"},
+        ]
+        rows = run(steps)["snapshots"]["health"]["health"]
+>       assert [row["detail"] for row in rows] == [
+            " - index present, opened: ok, no query-embedding key, last search failed (ValueError)",
+            " - warm-up check failed (OperationalError)",
+            " - available",
+        ]
+E       AssertionError: assert [' - index pr... - available'] == [' - index pr... - available']
+E         
+E         At index 0 diff: ' - index present, opened: ok' != ' - index present, opened: ok, no query-embedding key, last search failed (ValueError)'
+E         Use -v to get more diff
+
+tests/app/test_page_flow.py:936: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/app/test_page_render.py::test_inline_markdown_renders_as_elements_not_raw_text
+PASSED tests/app/test_page_render.py::test_lists_nest_and_keep_their_numbering
+PASSED tests/app/test_page_render.py::test_long_whitespace_lines_render_quickly
+PASSED tests/app/test_page_render.py::test_only_absolute_http_urls_become_links
+PASSED tests/app/test_page_render.py::test_the_sse_reader_handles_split_and_cr_line_ends
+PASSED tests/app/test_page_render.py::test_stored_live_answers_leave_no_markdown_markers_visible
+PASSED tests/app/test_page_render.py::test_hostile_lines_render_in_linear_time
+PASSED tests/app/test_page_render.py::test_python_style_bold_code_and_emphasis_render_cleanly
+PASSED tests/app/test_page_render.py::test_urls_with_balanced_parentheses_keep_their_whole_href
+PASSED tests/app/test_page_render.py::test_a_code_fence_inside_a_list_item_keeps_the_list
+PASSED tests/app/test_page_render.py::test_link_text_never_holds_another_link_and_lists_may_start_at_zero
+PASSED tests/app/test_page_render.py::test_the_page_counts_characters_as_the_server_does
+PASSED tests/app/test_page_render.py::test_a_bold_closer_never_follows_whitespace
+PASSED tests/app/test_page_render.py::test_markdown_link_urls_may_hold_quotes_apostrophes_and_brackets
+PASSED tests/app/test_page_render.py::test_a_link_url_never_swallows_a_citation_marker
+PASSED tests/app/test_page_render.py::test_link_urls_and_closers_stay_linear_on_hostile_lines
+PASSED tests/app/test_page_render.py::test_a_fence_at_an_outer_items_indent_joins_that_item
+PASSED tests/app/test_page_render.py::test_new_block_rules_stay_linear_on_hostile_lines
+PASSED tests/app/test_page_render.py::test_a_malformed_link_under_the_bound_keeps_the_markup_after_it
+PASSED tests/app/test_page_flow.py::test_no_cold_start_notice_while_the_page_retries_after_its_own_stop
+PASSED tests/app/test_page_flow.py::test_a_slow_first_byte_still_shows_the_cold_start_notice
+PASSED tests/app/test_page_flow.py::test_the_citations_panel_says_why_a_turn_has_no_sources
+PASSED tests/app/test_page_flow.py::test_every_health_component_has_a_plain_language_name
+PASSED tests/app/test_page_flow.py::test_the_routing_memory_line_says_what_memory_holds
+FAILED tests/app/test_page_render.py::test_a_bold_closer_never_follows_an_opening_bracket_or_quote
+FAILED tests/app/test_page_render.py::test_only_commonmark_whitespace_blocks_a_bold_closer
+FAILED tests/app/test_page_render.py::test_the_url_bound_is_judged_by_where_the_url_would_end
+FAILED tests/app/test_page_render.py::test_fences_under_tab_indented_and_blank_separated_items
+FAILED tests/app/test_page_render.py::test_a_code_block_text_is_set_once - As...
+FAILED tests/app/test_page_render.py::test_tables_quotes_rules_and_deep_headings_render_as_elements
+FAILED tests/app/test_page_flow.py::test_progress_lines_show_while_agents_work_and_give_way_to_the_answer
+FAILED tests/app/test_page_flow.py::test_reset_restores_the_citations_panel_text
+FAILED tests/app/test_page_flow.py::test_the_routing_box_after_a_graph_crash_counts_what_the_trace_shows
+FAILED tests/app/test_page_flow.py::test_routing_counts_never_fall_below_the_servers_summary
+FAILED tests/app/test_page_flow.py::test_the_agents_line_says_where_a_turn_without_an_agent_stopped
+FAILED tests/app/test_page_flow.py::test_a_failure_after_the_answer_keeps_its_citations_in_the_meta_line
+FAILED tests/app/test_page_flow.py::test_a_degraded_component_says_why - Asse...
+13 failed, 24 passed in 2.52s
+pytest exit: 1

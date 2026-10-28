@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "f76f05230d59f700dcf6cad048bdc9258d708a8f",
+  "id": "01793153311396652000-637af022229c",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "K8 doubles: the labeled UI doubles harness serves 'simulate server restart' (part of an answer, then an error frame with code server_shutting_down and done(error), nothing recorded for the history), 'simulate shutting down' (HTTP 503 server_shutting_down with Retry-After 5 every time), and 'simulate brief shutdown' (that 503 once per question, then the normal answer, so the page's one retry is answered); scripted error frames get a turn_id like done frames.",
+  "timestamp_utc": "2026-10-28T02:08:31.396662+00:00"
+}

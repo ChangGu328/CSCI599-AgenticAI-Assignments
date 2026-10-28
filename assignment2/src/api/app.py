@@ -3,12 +3,16 @@
 Routes:
 
 - `GET /` (and `HEAD /`) serves `static/index.html`; `/static/*` serves its CSS and
-  JS, and `/static/index.html` redirects to `/`, where the page's relative URLs work.
-- `POST /api/chat` takes `{query, session_id}` and streams SSE frames (`src.api.chat`).
+  JS, and `/index.html` and `/static/index.html` redirect to `/`, where the page's
+  relative URLs work.
+- `POST /api/chat` takes `{query, session_id}` and streams SSE frames (`src.api.chat`);
+  a request over a usage limit gets HTTP 429 before any stream (`src.api.limits`).
 - `GET /health` (and `HEAD /health`) answers HTTP 200 with per-dependency status
   (`src.api.health`).
 - `GET /api/chunks/{chunk_id}` returns one corpus chunk, so a citation's chunk ID
   opens the exact text the answer cited.
+- `GET /api/sessions/{session_id}/messages` returns a session's stored conversation,
+  so a reloaded page continues it (`src.api.history`, ADR 0044).
 
 Startup never depends on a network call and never raises (REL-01): settings fall
 back to defaults, the graph is built from local facts only, and any failure is
@@ -25,6 +29,7 @@ import asyncio
 import contextlib
 import json
 import logging
+import os
 import re
 import time
 from collections.abc import AsyncIterator, Callable, Iterable
@@ -45,6 +50,7 @@ from fastapi.responses import (
     Response,
 )
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import StreamingResponse
 from starlette.types import Receive, Scope, Send
 
@@ -57,8 +63,22 @@ from src.api.chat import (
     unavailable_frames,
 )
 from src.api.health import health_payload
+from src.api.history import MEMORY_UNAVAILABLE, MemoryUnavailable, session_history
+from src.api.limits import UsageLimits, client_address
 from src.api.runtime import LoadedSettings, Runtime, RuntimeHolder, build_runtime, load_settings
-from src.api.schemas import MAX_QUERY_CHARS, ChatRequest, new_session_id
+from src.api.schemas import (
+    MAX_QUERY_CHARS,
+    SESSION_ID,
+    SESSION_ID_MESSAGE,
+    ChatRequest,
+    new_session_id,
+)
+from src.api.shutdown import (
+    SHUTDOWN_CODE,
+    SHUTDOWN_MESSAGE,
+    SHUTDOWN_RETRY_AFTER_SECONDS,
+    ShutdownNotice,
+)
 from src.api.sse import FRAME_EVENTS, MEDIA_TYPE, STREAM_HEADERS, finite
 from src.config import ASSIGNMENT_ROOT
 from src.data.sql_tool import connect_readonly
@@ -93,6 +113,11 @@ CHAT_RESPONSES: Final[dict[int | str, dict[str, Any]]] = {
         "content": {MEDIA_TYPE: {"schema": {"type": "string"}}},
     },
     409: {"description": "A reply is still streaming for this session (session_busy)."},
+    429: {
+        "description": "A usage limit is reached (rate_limited or spend_limit_reached): "
+        "{error, message, retry_after_seconds}, with a Retry-After header.",
+    },
+    503: {"description": "The server is shutting down (server_shutting_down)."},
     422: {
         "description": "Invalid body: {error: invalid_request, message, errors, max_query_chars}.",
     },
@@ -258,8 +283,8 @@ def _validation_message(item: dict[str, Any], json_body: bool = True) -> str:
 
 def _index_count_check(index: SharedCollection | None, manifest: Path) -> str:
     """Compare the opened collection's chunk count with the build manifest, then run
-    one nearest-neighbour query with a stored vector: a truncated or corrupt HNSW
-    file passes the count check but fails the query (ADR 0039)."""
+    nearest-neighbour queries with the first and last stored vectors: a truncated or
+    corrupt HNSW file passes the count check but fails a read (ADR 0039, ADR 0040)."""
     if index is None:
         return "not checked (no index handle)"
     collection = index.get()
@@ -272,15 +297,18 @@ def _index_count_check(index: SharedCollection | None, manifest: Path) -> str:
         expected = None
     if expected is not None and count != expected:
         return f"failed ({count} chunks, manifest says {expected})"
-    sample = collection.get(limit=1, include=["embeddings"])
-    vectors = sample.get("embeddings")
-    if vectors is None or not len(vectors):
-        return "failed (no stored vector to probe)"
-    found = collection.query(query_embeddings=[list(vectors[0])], n_results=min(5, count))
-    if not (found.get("ids") or [[]])[0]:
-        return "failed (probe query returned nothing)"
+    # The first and the last stored vectors: a cut-short HNSW data file still holds
+    # the first one (final-review R9, ADR 0040).
+    for offset in sorted({0, count - 1}):
+        sample = collection.get(offset=offset, limit=1, include=["embeddings"])
+        vectors = sample.get("embeddings")
+        if vectors is None or not len(vectors):
+            return "failed (no stored vector to probe)"
+        found = collection.query(query_embeddings=[list(vectors[0])], n_results=min(5, count))
+        if not (found.get("ids") or [[]])[0]:
+            return "failed (probe query returned nothing)"
     compared = "" if expected is not None else "; no build manifest to compare"
-    return f"ok ({count} chunks; probe query ok{compared})"
+    return f"ok ({count} chunks; probe query ok, first and last vectors{compared})"
 
 
 def _metadata_check(db_path: Path) -> str:
@@ -311,7 +339,7 @@ async def _warm_up(runtime: Runtime, status: dict[str, Any]) -> None:
     except Exception as error:  # noqa: BLE001 - reported by /health
         status["metadata_db"] = f"failed ({type(error).__name__})"
     try:
-        await tools.tavily.discover()
+        await tools.tavily.discover(background=True)
         status["tavily_mcp"] = "ok"
     except Exception as error:  # noqa: BLE001 - TavilyUnavailable or anything else degrades
         status["tavily_mcp"] = f"failed ({type(error).__name__})"
@@ -334,7 +362,14 @@ def create_app(
     base_redactor = Redactor(secrets_from(settings_info.settings))
     limit_seconds = settings_info.settings.turn_deadline_seconds + STREAM_GRACE_SECONDS
     gate = SessionGate(stale_after_seconds=limit_seconds + STREAM_GRACE_SECONDS)
+    limits = UsageLimits(
+        settings_info.settings.rate_limit_turns_per_hour,
+        settings_info.settings.daily_spend_limit_usd,
+    )
     warmup: dict[str, Any] = {"state": "not_started" if warm_up else "disabled"}
+    # Set on SIGTERM or SIGINT (chained in front of the server's handler) and at the
+    # lifespan shutdown, so open streams end with error then done (K8, ADR 0046).
+    shutdown = ShutdownNotice(settings_info.settings.shutdown_cancel_seconds)
     started_at = datetime.now(UTC).isoformat(timespec="seconds")
     tasks: set[asyncio.Task[None]] = set()
 
@@ -344,6 +379,12 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        restore_signals: Callable[[], None] = lambda: None  # noqa: E731
+        try:
+            shutdown.bind(asyncio.get_running_loop())
+            restore_signals = shutdown.install()
+        except Exception as error:  # noqa: BLE001 - startup must not stop the app
+            logger.warning("shutdown notice not installed: %s", type(error).__name__)
         try:
             install_server_log_redaction(base_redactor)
             runtime = holder.get()
@@ -356,7 +397,9 @@ def create_app(
         except Exception as error:  # noqa: BLE001 - startup must not stop the app
             logger.warning("startup step failed: %s", type(error).__name__)
         yield
+        shutdown.begin("lifespan shutdown")
         try:
+            restore_signals()
             for task in list(tasks):
                 task.cancel()
             for task in list(tasks):
@@ -373,6 +416,8 @@ def create_app(
     )
     app.state.holder = holder
     app.state.gate = gate
+    app.state.limits = limits
+    app.state.shutdown = shutdown
     app.state.warmup = warmup
 
     @app.exception_handler(RequestValidationError)
@@ -429,6 +474,7 @@ def create_app(
                 warmup=dict(warmup),
                 redactor=redactor(),
                 static_dir=static_dir,
+                limits=limits,
             )
             # Serialize here, so a value JSON cannot hold becomes the fallback below
             # instead of an HTTP 500 (coordinator audit, finding 8).
@@ -447,9 +493,26 @@ def create_app(
         response_class=StreamingResponse,
         responses=CHAT_RESPONSES,
     )
-    async def chat(body: ChatRequest) -> Response:
+    async def chat(body: ChatRequest, request: Request) -> Response:
         session_id = body.session_id or new_session_id()
         turn_id = uuid4().hex[:12]
+        peer = request.client.host if request.client else None
+        client = client_address(
+            request.headers, peer, os.environ, settings_info.settings.rate_limit_client_hop
+        )
+        if shutdown.is_set:
+            return JSONResponse(
+                {"error": SHUTDOWN_CODE, "message": SHUTDOWN_MESSAGE},
+                status_code=503,
+                headers={**NO_STORE, "Retry-After": str(SHUTDOWN_RETRY_AFTER_SECONDS)},
+            )
+        refusal = limits.check(client)
+        if refusal is not None:
+            return JSONResponse(
+                refusal.body(),
+                status_code=429,
+                headers={**NO_STORE, "Retry-After": str(refusal.retry_after_seconds)},
+            )
         token = gate.enter(session_id)
         if token is None:
             return JSONResponse(
@@ -462,12 +525,15 @@ def create_app(
                 headers=NO_STORE,
             )
         try:
+            limits.record_turn(client)
             runtime = holder.get()
             source: AsyncIterator[Frame]
             if runtime is None:
                 source = _frames(unavailable_frames(turn_id, session_id, holder.error or "unknown"))
             else:
-                source = turn_frames(runtime, body.query, session_id, turn_id)
+                source = turn_frames(
+                    runtime, body.query, session_id, turn_id, on_cost=limits.add_cost
+                )
             stream = event_stream(
                 source,
                 redactor(),
@@ -476,6 +542,7 @@ def create_app(
                 keepalive_seconds=keepalive_seconds,
                 limit_seconds=limit_seconds,
                 on_close=lambda: gate.leave(session_id, token),
+                shutdown=shutdown,
             )
             headers = {**STREAM_HEADERS, "X-Session-Id": session_id, "X-Turn-Id": turn_id}
             return EventStreamResponse(
@@ -484,6 +551,42 @@ def create_app(
         except BaseException:
             gate.leave(session_id, token)
             raise
+
+    @app.get("/api/sessions/{session_id}/messages")
+    async def session_messages(session_id: str) -> JSONResponse:
+        """The stored conversation of one session (G60, ADR 0044; src.api.history)."""
+        if not SESSION_ID.fullmatch(session_id):
+            return JSONResponse(
+                {"error": "invalid_request", "message": SESSION_ID_MESSAGE},
+                status_code=422,
+                headers=NO_STORE,
+            )
+        runtime = holder.get()
+        if runtime is None:
+            return JSONResponse(
+                {
+                    "error": "service_unavailable",
+                    "message": "The assistant could not start its components "
+                    f"({holder.error or 'unknown'}). /health shows which dependency is "
+                    "affected.",
+                },
+                status_code=503,
+                headers=NO_STORE,
+            )
+        try:
+            payload = await session_history(
+                runtime, session_id, busy=session_id in gate, redactor=redactor()
+            )
+        except MemoryUnavailable as error:
+            return JSONResponse(
+                {
+                    "error": "memory_unavailable",
+                    "message": MEMORY_UNAVAILABLE.format(kind=error.kind),
+                },
+                status_code=503,
+                headers=NO_STORE,
+            )
+        return JSONResponse(finite(payload), headers=NO_STORE)
 
     @app.get("/api/chunks/{chunk_id}")
     async def chunk(chunk_id: str) -> JSONResponse:
@@ -527,6 +630,14 @@ def create_app(
         @app.api_route("/static/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
         async def no_assets(path: str) -> PlainTextResponse:
             return PlainTextResponse("The page assets are missing from this build.", 404)
+
+    # Registered last, so it never shadows a route above: `/index.html`, in any letter
+    # case, opens the page (ADR 0040, R27); any other single-segment path stays 404.
+    @app.api_route("/{name}", methods=["GET", "HEAD"], include_in_schema=False)
+    async def index_alias(name: str) -> Response:
+        if name.lower() != "index.html":
+            raise StarletteHTTPException(status_code=404)
+        return RedirectResponse(url="./", status_code=307)
 
     return app
 

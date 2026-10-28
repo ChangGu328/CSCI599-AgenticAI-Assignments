@@ -77,7 +77,9 @@ def test_uvicorn_main_app_starts_and_health_is_degraded_with_200_when_tavily_is_
         assert body["status"] == "degraded"
         tavily = body["components"]["tavily_mcp"]
         assert tavily["status"] == "degraded"
-        assert tavily["state"] == "unavailable"
+        # A failed warm-up discovery degrades Tavily without a retry window (G40,
+        # ADR 0044), so the first request discovers again.
+        assert tavily["state"] == "degraded" and tavily["retry_in_seconds"] == 0
         assert tavily["endpoint"] == f"http://127.0.0.1:{closed}/mcp/"
         assert body["warmup"]["tavily_mcp"].startswith("failed")
         page = httpx.get(f"{base}/", timeout=5)

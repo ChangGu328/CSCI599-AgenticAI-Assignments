@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T045604Z-m6-quick-delivery-freeze-after-table-fix.md",
+      "sha256": "91618dae36a4f48499c57dc1e4c60488fd4f22f5071fa08811362203bb2ab632"
+    }
+  ],
+  "git_commit": "e9899d230ed6692cdd6fdd339ebbec81341ae5ed",
+  "id": "01793163386505220000-399c31bdb34a",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Owner decision relayed (2026-10-28T04:54:42Z, record sha256 4cc5f989...): prioritize quick delivery; M6 freezes once the major table fix (review finding 1) and the harness test fix are in; findings 2 to 8 follow after the freeze in new commits, as a separate follow-up PR before M8 deploys. Also recorded: the 04:26Z light-load instruction (it arrived after the full v11 suite ran) and the 04:51Z AC-power confirmation.",
+  "timestamp_utc": "2026-10-28T04:56:26.505245+00:00"
+}

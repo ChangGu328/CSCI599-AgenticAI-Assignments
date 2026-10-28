@@ -66,6 +66,35 @@ def _complexity_text(signals: RouteSignals) -> str:
     return ", ".join(features) or "a single direct question"
 
 
+def _research_text(signals: RouteSignals) -> str:
+    # Before any tool result, the size is not known: say so instead of "about 0 tokens"
+    # (rubric audit G16, ADR 0044).
+    if not signals.context_tokens:
+        return (
+            "No source has been read yet in this research step; it plans its searches and "
+            "then writes the grounded answer on one tier (long-context threshold "
+            f"{LONG_CONTEXT_TOKENS:,} tokens)"
+        )
+    return (
+        f"Grounded research synthesis over about {signals.context_tokens:,} retrieved or web "
+        f"context tokens (long-context threshold {LONG_CONTEXT_TOKENS:,})"
+    )
+
+
+def _summary_text(signals: RouteSignals) -> str:
+    # The rule does not depend on the size, so the size is reported, never offered as
+    # the reason (rubric audit G16, ADR 0044).
+    if not signals.document_tokens:
+        return (
+            "No document has been read yet in this summary; its size is known only after "
+            "a document or page is read"
+        )
+    return (
+        "The documents and pages read so far in this summary total about "
+        f"{signals.document_tokens:,} tokens"
+    )
+
+
 RULES: Final[tuple[Rule, ...]] = (
     Rule(
         rule_id="supervisor.fast",
@@ -99,8 +128,13 @@ RULES: Final[tuple[Rule, ...]] = (
         rationale="Text-to-SQL over a small, known schema is cheap first; escalate on error.",
         matches=_always,
         explain=lambda s: (
-            f"First SQL attempt over a schema of about {s.context_tokens:,} tokens; the cheap "
-            "tier tries first and escalates only after a validation error"
+            (
+                f"First SQL attempt over a schema of about {s.context_tokens:,} tokens"
+                if s.context_tokens
+                else "First SQL attempt; the schema is not loaded yet (the agent can call "
+                "describe_schema)"
+            )
+            + "; the cheap tier tries first and escalates only after a validation error"
         ),
     ),
     Rule(
@@ -127,10 +161,7 @@ RULES: Final[tuple[Rule, ...]] = (
             "synthesis, so it uses the reasoning tier (ADR 0022)."
         ),
         matches=_always,
-        explain=lambda s: (
-            f"Grounded research synthesis over about {s.context_tokens:,} retrieved or web "
-            f"context tokens (long-context threshold {LONG_CONTEXT_TOKENS:,})"
-        ),
+        explain=lambda s: _research_text(s),
     ),
     Rule(
         rule_id="summary.long_context",
@@ -138,12 +169,12 @@ RULES: Final[tuple[Rule, ...]] = (
         condition="Always (whole-document summaries)",
         tier=Tier.LONG_CONTEXT,
         dimension="capability",
-        rationale="Whole-document summaries are long-context synthesis.",
-        matches=_always,
-        explain=lambda s: (
-            f"Summarizing a document of about {s.document_tokens:,} tokens is "
-            "long-context synthesis"
+        rationale=(
+            "A summary reads whole documents, often longer than any retrieved context, so "
+            "every round of one summary stays on the long-context tier and one model."
         ),
+        matches=_always,
+        explain=lambda s: _summary_text(s),
     ),
     Rule(
         rule_id="finalize.long_context",

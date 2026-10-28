@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "0c88d99ea358e10bbdfd5a57d34aa106f4f0b127",
+  "id": "01793153222885433000-fe053572b584",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "K8 (a2-m6 ADR 0046, 67446e7) on the page: an error frame with code server_shutting_down marks the turn stopped by the server: its message shows as 'Stopped: ...', the status reads 'Stopped by a server restart after N s.', progress lines go, markers are inert, the Citations panel says a server restart stopped the answer before its sources were sent, the trace notes it, the session's turn count is unchanged, and the question goes back in the box (also when the stream is cut right after the error frame). A 503 server_shutting_down refusal shows its message in the turn's status, never the cold-start notice, waits Retry-After (5 s; at most 30 s, otherwise no retry) in a wait that Stop or Reset ends at once, and sends once more; a second refusal shows the message and keeps the question. The page-flow fetch double gains response headers.",
+  "timestamp_utc": "2026-10-28T02:07:02.885446+00:00"
+}

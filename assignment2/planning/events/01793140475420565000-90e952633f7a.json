@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "c2b0c0fe1a548eb375bafcc799b6139173058c3a",
+  "id": "01793140475420565000-90e952633f7a",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "R26 follow-up from the a2-m6 hand-off comparison: the routing meta line shows the larger of the trace counts and the server's summary counts, so a completed turn whose llm_route frame was replaced by a frame_failed error still shows the server's routed-call count; new test fails on f1816c4.",
+  "timestamp_utc": "2026-10-27T22:34:35.420578+00:00"
+}

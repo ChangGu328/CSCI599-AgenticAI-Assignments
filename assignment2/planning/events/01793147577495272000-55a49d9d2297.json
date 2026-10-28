@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "3e0ac62a9e2b8737f1ed91bfbbcb4921ae554e91",
+  "id": "01793147577495272000-55a49d9d2297",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G27: when a done frame reports an error after a turn_end that said completed (every provider down), the turn_end trace row is redrawn as 'Turn ended with an error'; the backend events keep their own meaning, so no backend change; test fails on 3e0ac62.",
+  "timestamp_utc": "2026-10-28T00:32:57.495310+00:00"
+}

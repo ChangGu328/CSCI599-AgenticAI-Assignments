@@ -1,8 +1,9 @@
 # Assignment 2: Multi-Agent System with RAG and Orchestration
 
-Status: M0 to M5 complete; M6 to M9 are not complete, and nothing is deployed yet.
-M10 (documentation and packaging) is in progress. See
-[planning/STATUS.md](planning/STATUS.md).
+Status: M0 to M5 complete. M6 (durable state, resilience, and behaviour acceptance) is
+merged, and its acceptance records are still to be completed. M7 to M9 are not
+complete, and nothing is deployed yet. M10 (documentation and packaging) is in
+progress. See [planning/STATUS.md](planning/STATUS.md).
 
 Live URL: not deployed yet (Cloud Run deployment is milestone M8).
 

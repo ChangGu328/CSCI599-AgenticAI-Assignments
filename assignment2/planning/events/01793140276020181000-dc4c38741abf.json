@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T223102Z-m6-page-handoff-compare.md",
+      "sha256": "bead1eabcae2e0ee568615d36cdcf82bba57f76b7e5e036dda1058d3e7643354"
+    }
+  ],
+  "git_commit": "f1816c4b29da2b31b855452233bd2584793bdfae",
+  "id": "01793140276020181000-dc4c38741abf",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator instruction (about 22:2xZ): read the a2-m6 page work-in-progress hand-off (side-session notes subfolder handoff-m6-page-wip/, read-only, no other subfolder) and compare it with the finished fixes on a2/m6-ui-fixes at f1816c4; fix only real defects with own regression tests in small R-named commits, record what was adopted, do not rewrite history.",
+  "timestamp_utc": "2026-10-27T22:31:16.020223+00:00"
+}

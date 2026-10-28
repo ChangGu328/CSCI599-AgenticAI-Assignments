@@ -16,9 +16,15 @@ rounds of an LCEL chain, `augment | prompt | routed model`:
 
 If the model calls tools, the loop runs them (concurrently), registers their
 sources in call order, and starts the next round. The model may also answer at
-once without a tool. After `AGENT_MAX_TOOL_ROUNDS` rounds with tool calls, one
-last round runs without tools, so the agent always answers from what it has. This
-loop guard bounds tool rounds; it never limits the length of an answer.
+once without a tool. After `AGENT_MAX_TOOL_ROUNDS` rounds with tool calls, an answer
+round follows with the tools still bound, so the model sees the same request shape,
+but nothing it asks for there runs. If it answers, the turn is an ordinary answer:
+using every tool round is not a failure (rubric audit G1/G68, owner decision of
+2026-10-27T23:45:48Z, ADR 0044). Only if it still asks for tools are those calls
+traced as `not_run` with a notice and a Notes line (the guard stays visible when it
+really cuts a request, ADR 0025), and, if that message has no text, one last call
+without tools writes the answer. This loop guard bounds tool rounds; it never
+limits the length of an answer.
 
 A call that is not run gets a `not_run` trace event and a Notes line (ADR 0025,
 ADR 0029): calls beyond `AGENT_MAX_TOOL_CALLS_PER_ROUND` add a notice, and a call
@@ -41,10 +47,16 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda, RunnablePassthrough
 from pydantic import ValidationError
 
-from src.agents.prompts import AGENT_ROUND_TEMPLATE, DATA_PROMPT, RESEARCH_PROMPT, SUMMARY_PROMPT
+from src.agents.prompts import (
+    AGENT_ROUND_TEMPLATE,
+    DATA_PROMPT,
+    RESEARCH_PROMPT,
+    SUMMARY_PROMPT,
+    USER_TEXT_ATTRIBUTION,
+)
 from src.agents.routed_model import RoutedChatModel
 from src.agents.sources import SourceEntry, SourceRegistry, check_markers
-from src.agents.tools import TOOLS, AgentTool, ToolDeps, ToolOutput
+from src.agents.tools import TOOLS, AgentTool, ToolDeps, ToolOutput, encodable_output
 from src.llm.executor import LLMCallFailed, LLMExecutor, LLMResult
 from src.llm.router import RouteDecision
 from src.llm.signals import (
@@ -54,7 +66,7 @@ from src.llm.signals import (
     research_signals,
     summary_signals,
 )
-from src.mcp.tavily import TOOL_CALL_DEADLINE
+from src.mcp.tavily import EXTRACT_TOOL, SEARCH_TOOL, TOOL_CALL_DEADLINE
 from src.telemetry.trace import Tracer
 
 AgentName = Literal["research", "summary", "data"]
@@ -200,12 +212,13 @@ AGENTS: Final[dict[AgentName, AgentSpec]] = {
         label="Summary Agent",
         call_site=CallSite.SUMMARY,
         system_prompt=SUMMARY_PROMPT,
-        tool_names=("list_documents", "get_document", "tavily_search"),
+        tool_names=("list_documents", "get_document", "tavily_search", "tavily_extract"),
         signals=_summary_signals,
         extra=_no_extra,
         cites_sources=True,
         responsibility=(
-            "Summaries of whole PEPs or of recent web coverage, with every point cited."
+            "Summaries of whole PEPs, of a web page the user gives, of text the user "
+            "pastes, or of recent web coverage, with every point cited."
         ),
     ),
     "data": AgentSpec(
@@ -236,6 +249,10 @@ def _source_line(entry: SourceEntry) -> str:
 
 def _clip(text: str, limit: int = MAX_LOG_ENTRY_CHARS) -> str:
     return text if len(text) <= limit else text[:limit] + f" [... {len(text) - limit} chars cut]"
+
+
+# Tools served by the Tavily MCP server (their trace event is `mcp_tool_call`).
+MCP_TOOLS: Final = frozenset({SEARCH_TOOL, EXTRACT_TOOL})
 
 
 @dataclass
@@ -270,10 +287,28 @@ class AgentLoop:
         self._lc_tools = [tool.as_langchain_tool() for tool in spec.tools]
 
     def _round_note(self, round_no: int, allow_tools: bool) -> str:
+        """The round's place in the tool loop, so the agent stops searching in time
+        (ADR 0040 P11; the limits themselves are ADR 0025's)."""
+        if allow_tools and round_no < self.max_rounds:
+            left = self.max_rounds - round_no
+            return (
+                f"Round {round_no} of at most {self.max_rounds} tool rounds ({left} more "
+                f"after this one), with at most {self.max_calls} tool calls per round. Call "
+                "tools only for evidence you still need; when the sources and tool results "
+                "above can answer the task, answer now."
+            )
+        if allow_tools and round_no == self.max_rounds:
+            return (
+                f"Round {round_no} of {self.max_rounds}: this is your last tool round, with "
+                f"at most {self.max_calls} tool calls. Make only the calls you still need; "
+                "after this round you must answer from the evidence gathered, so if it "
+                "already answers the task, answer now."
+            )
         if allow_tools:
             return (
-                f"Round {round_no} of at most {self.max_rounds} tool rounds. Call tools if "
-                "you need more evidence; otherwise answer now."
+                f"The {self.max_rounds} tool rounds are used. Answer now from the sources and "
+                "tool results above; a tool call made now will not run. Say what could not "
+                "be checked."
             )
         return (
             "Tool calls are no longer available in this turn. Answer now from the sources "
@@ -325,12 +360,14 @@ class AgentLoop:
         TOOL_CALL_DEADLINE.set(time.monotonic() + seconds)
         try:
             async with asyncio.timeout(seconds):
-                return await tool.run(args, self.deps, self.spec.name)
+                return encodable_output(await tool.run(args, self.deps, self.spec.name))
         except asyncio.CancelledError:
             raise
         except TimeoutError:
             detail = f"{tool.name} did not finish in time."
             kind = "tool_timeout"
+            if tool.name in MCP_TOOLS:
+                return self._mcp_timeout(tool.name, args, detail, seconds)
         except Exception as error:  # noqa: BLE001 - a tool failure never ends the agent
             detail = f"{tool.name} failed with an internal error ({type(error).__name__})."
             kind = "tool_exception"
@@ -345,6 +382,41 @@ class AgentLoop:
                 "error_kind": kind,
                 "detail": detail,
             },
+        )
+
+    def _mcp_timeout(self, name: str, args: Any, detail: str, seconds: float) -> ToolOutput:
+        """A Tavily call cut off by the agent's tool time limit is still an MCP call:
+        its trace event is `mcp_tool_call` with the server and endpoint, and the Notes
+        name the failed web search (rubric audit G44, ADR 0044). It is not counted
+        against Tavily's own failure state, since the agent's deadline cut it off."""
+        tavily = self.deps.tavily
+        arguments = args.model_dump(exclude_none=True) if hasattr(args, "model_dump") else {}
+        return ToolOutput(
+            tool=name,
+            status="error",
+            summary=f"{name} failed: {detail} Answer from other sources and say web search failed.",
+            trace_type="mcp_tool_call",
+            trace={
+                "server": "tavily",
+                "endpoint": tavily.public_endpoint,
+                "transport": "streamable_http",
+                "tool": name,
+                "arguments": arguments,
+                "status": "timeout",
+                "latency_ms": round(seconds * 1000, 1),
+                "result_count": 0,
+                "error_kind": "tool_timeout",
+                "detail": f"{detail} The agent's tool time limit ({seconds:.1f} s) ended it.",
+                "attempts": 1,
+                "waited_seconds": 0.0,
+            },
+            error={
+                "agent": self.spec.name,
+                "tool": name,
+                "error_kind": "mcp_error",
+                "detail": detail,
+            },
+            notices=[f"Live web search failed: {detail}"],
         )
 
     def _not_run(self, round_no: int, name: str, reason: str, *, model_error: bool) -> None:
@@ -379,6 +451,17 @@ class AgentLoop:
         )
         self.run.notice(notice)
         self.run.tracer.emit("notice", node=self.spec.name, agent=self.spec.name, text=notice)
+
+    @staticmethod
+    def _stop_if_cancelled() -> None:
+        """Re-raise a cancellation that a child absorbed (final-review R7, ADR 0040 P5).
+
+        A tool call's cleanup, such as a stateful MCP session's closing DELETE, can
+        finish normally after the turn was cancelled; the loop then must not start
+        more work, such as another model call that nobody reads."""
+        task = asyncio.current_task()
+        if task is not None and task.cancelling():
+            raise asyncio.CancelledError
 
     async def _execute(
         self,
@@ -421,6 +504,7 @@ class AgentLoop:
                     self._not_run(round_no, name, problem, model_error=index < self.max_calls)
                     continue
                 output = await tasks[index]
+                self._stop_if_cancelled()
                 self._record(round_no, name, args.model_dump(exclude_none=True), output)
         finally:
             for task in tasks.values():
@@ -485,28 +569,48 @@ class AgentLoop:
             line += " Notices: " + " ".join(out.notices)
         run.tool_log.append(_clip(line))
 
+    def _round_limit_cut(
+        self, round_no: int, calls: Sequence[Mapping[str, Any]], malformed: Sequence[Any]
+    ) -> None:
+        """The answer round still asked for tools: none of them runs, and the guard is
+        disclosed (ADR 0025)."""
+        reason = (
+            f"the agent's limit of {self.max_rounds} tool rounds (AGENT_MAX_TOOL_ROUNDS) "
+            "was reached"
+        )
+        for call in [*calls, *malformed]:
+            self._not_run(round_no, str(call.get("name")), reason, model_error=False)
+        notice = (
+            f"The {self.spec.label} reached its limit of {self.max_rounds} tool rounds "
+            "(AGENT_MAX_TOOL_ROUNDS) and asked for more tool calls, which were not run; it "
+            "answered from the evidence gathered so far."
+        )
+        self.run.notice(notice)
+        self.run.tracer.emit("notice", node=self.spec.name, agent=self.spec.name, text=notice)
+
     async def answer(self) -> AgentOutcome:
         extra = await self.spec.extra(self.run, self.deps)
         text = ""
         for round_no in range(1, self.max_rounds + 2):
-            allow_tools = round_no <= self.max_rounds
-            if not allow_tools:
-                notice = (
-                    f"The {self.spec.label} reached its limit of {self.max_rounds} tool rounds "
-                    "(AGENT_MAX_TOOL_ROUNDS) and answered from the evidence gathered so far."
-                )
-                self.run.notice(notice)
-                self.run.tracer.emit(
-                    "notice", node=self.spec.name, agent=self.spec.name, text=notice
-                )
-            message = await self._call_model(round_no, allow_tools, extra)
+            # The answer round (max_rounds + 1) keeps the tools bound, but runs none.
+            message = await self._call_model(round_no, True, extra)
+            self._stop_if_cancelled()
             self.run.rounds = round_no
-            calls = list(message.tool_calls) if allow_tools else []
-            malformed = list(message.invalid_tool_calls) if allow_tools else []
+            calls = list(message.tool_calls)
+            malformed = list(message.invalid_tool_calls)
             if not calls and not malformed:
                 text = str(message.text)
                 break
-            await self._execute(round_no, calls, malformed)
+            if round_no <= self.max_rounds:
+                await self._execute(round_no, calls, malformed)
+                self._stop_if_cancelled()
+                continue
+            self._round_limit_cut(round_no, calls, malformed)
+            text = str(message.text).strip()
+            if not text:
+                message = await self._call_model(round_no + 1, False, extra)
+                self._stop_if_cancelled()
+                text = str(message.text)
         checked = check_markers(text, self.run.registry)
         self.run.tracer.emit(
             "citation_check",
@@ -536,7 +640,12 @@ def agent_result(
     """The `agent_results` entry stored in graph state (plain JSON values)."""
     if outcome is None:
         status = "failed"
-    elif run.errors or (spec.cites_sources and outcome.citation_status == "uncited"):
+    elif run.errors or (
+        spec.cites_sources
+        and outcome.citation_status == "uncited"
+        # A summary of text the user pasted is attributed to the user, not a marker.
+        and USER_TEXT_ATTRIBUTION not in outcome.answer
+    ):
         status = "partial"
     else:
         status = "ok"

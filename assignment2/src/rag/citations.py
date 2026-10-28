@@ -21,9 +21,13 @@ from dataclasses import dataclass, field
 from src.rag.retriever import RetrievedChunk
 
 NOT_IN_SOURCES = "The retrieved PEP sources do not answer this question."
-_GROUP = re.compile(r"\[\s*S\s*(\d+)((?:\s*[,;]\s*S?\s*\d+)*)\s*\]")
-_SPACE_GROUP = re.compile(r"[ \t]*" + _GROUP.pattern)
-_PARTIAL = re.compile(r"\[\s*(?:S\s*\d*(?:\s*[,;]\s*S?\s*\d*)*)?\s*$")
+# An item after a separator never starts with whitespace (an optional "S" with its
+# own spaces, then digits), and a spaced match starts only where a run of spaces or
+# tabs starts, so no two whitespace runs compete and the patterns stay linear on any
+# input (the ADR 0031 shape; M4 input, ADR 0040 P9).
+_GROUP = re.compile(r"\[\s*S\s*(\d+)((?:\s*[,;]\s*(?:S\s*)?\d+)*)\s*\]")
+_SPACE_GROUP = re.compile(r"(?<![ \t])[ \t]*+" + _GROUP.pattern)
+_PARTIAL = re.compile(r"\[\s*(?:S\s*(?:\d+\s*)?(?:[,;]\s*(?:S\s*)?(?:\d+\s*)?)*)?")
 _MAX_PARTIAL = 48
 
 STATUS_CITED = "cited"

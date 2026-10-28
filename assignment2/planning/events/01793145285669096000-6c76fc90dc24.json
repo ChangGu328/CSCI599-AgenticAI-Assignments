@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "2fa0893a28f9ae50ee1fdfe5c788bb18537082b5",
+  "id": "01793145285669096000-6c76fc90dc24",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Fixed ADR 0040 P15: the runtime's saver scrubs every stored channel value and pending write with the configured-credential redactor (Redactor.deep_scrub through dicts, lists, tuples, and message contents; no length cap) before it reaches the store, memory or Firestore. Audit at d528e58 with a scripted model leaking the sentinel key everywhere it can reach: the stored checkpoint held it in messages (the assistant turn), final_answer, route_history (routing_reason, subtask), agent_results (subtask, answer), and sources (web result text); now none. tests/app/test_m6_state_scrub.py fails on d528e58; the T-SEC-05 strict xfail becomes a passing stored-state check.",
+  "timestamp_utc": "2026-10-27T23:54:45.669144+00:00"
+}

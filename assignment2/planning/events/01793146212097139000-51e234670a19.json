@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "292ac8ca2171abcd09092df4b87d8f0458f7be27",
+  "id": "01793146212097139000-51e234670a19",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "evaluation/m6/grader_tasks.json fixes the run-2 plan before the freeze: GT-01 to GT-15 with exact query texts, expected behavior, the T-UI checks each observes (the page part of the live run), 13 paid turns (cap USD 1.00), the server command, and the per-turn guard; GT-15 compares the docs/sections files because docs/architecture.md is M10's. Development-authored and public, never held-out. Added to the freeze's evaluator list.",
+  "timestamp_utc": "2026-10-28T00:10:12.097152+00:00"
+}

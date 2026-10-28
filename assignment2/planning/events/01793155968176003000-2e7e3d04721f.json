@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "359dfe1ad1681af59977abfd51c417e0ec5e350c",
+  "id": "01793155968176003000-2e7e3d04721f",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator at 2026-10-28T02:52Z: the account usage limit that stopped this session's previous turn has reset; resume, reread the earlier coordinator messages (ADC go-ahead, K8 graceful-timeout note, freeze scope), finish the pre-freeze list, then merge a2/m6-ui-fixes once verified and freeze; send a short status of what is still open before the freeze. Deadline context (about 4 h to the recorded due time) is recorded only and does not drive scope.",
+  "timestamp_utc": "2026-10-28T02:52:48.176016+00:00"
+}

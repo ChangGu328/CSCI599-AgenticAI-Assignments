@@ -1,0 +1,107 @@
+app.js at 5ca6e26: 084faca7aa1e88d9
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_pipe_tables_render_in_linear_size_and_time ________________
+
+    def test_pipe_tables_render_in_linear_size_and_time() -> None:
+        """Finding 1 of the review of 416dca7: padding every row to the header's width made a
+        wide header over many short rows quadratic (millions of elements for a 19 KB
+        answer). Over 100,000-character answers with wide, over-wide, ragged, and full
+        tables, the page creates at most one element per character (a linear bound on the
+        rendered size), and doubling the answer at most about doubles the render time, which
+        stays far under the seconds the quadratic padding took."""
+>       out = run(
+            {},
+            measure={
+                **{f"{k}@50k": v for k, v in table_answers(50_000).items()},
+                **{f"{k}@100k": v for k, v in table_answers(100_000).items()},
+            },
+        )
+
+tests/app/test_page_render.py:694: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+render = {}, urls = None, streams = None, counts = None
+measure = {'wide_header_short_rows@50k': '|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h...z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|z|', ...}
+
+    def run(
+        render: dict[str, str],
+        urls: list[str] | None = None,
+        streams: Any = None,
+        counts: list[str] | None = None,
+        measure: dict[str, str] | None = None,
+    ) -> Any:
+        script = SHIM + page_functions() + RUNNER
+        payload = json.dumps(
+            {
+                "render": render,
+                "urls": urls or [],
+                "streams": streams or {},
+                "counts": counts or [],
+                "measure": measure or {},
+            }
+        )
+        assert NODE is not None
+        result = subprocess.run(
+            [NODE, "-e", script], input=payload, capture_output=True, text=True, timeout=60
+        )
+>       assert result.returncode == 0, result.stderr
+E       AssertionError: 
+E         <--- Last few GCs --->
+E         
+E         [10147:0x7bba80c000]    75418 ms: Scavenge (during sweeping) 4085.4 (4091.4) -> 4084.7 (4093.4) MB, pooled: 0.0 MB, 33.15 / 0.00 ms (average mu = 0.302, current mu = 0.228) allocation failure; 
+E         [10147:0x7bba80c000]    77929 ms: Incremental Mark-Compact (reduce) 4084.7 (4093.4) -> 4084.7 (4087.9) MB, pooled: 0.0 MB, 2099.94 / 0.00 ms (+ 0.6 ms in 1 steps since start of marking, biggest step 0.6 ms, walltime since start of marking 2109 ms) (averag
+E         FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+E         ----- Native stack trace -----
+E         
+E          1: 0x106f82c70 node::(anonymous namespace)::DefaultAbortHandler(char const*, char const*) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E          2: 0x106f84500 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E          3: 0x106227154 v8::internal::V8::FatalProcessOutOfMemory(v8::internal::Isolate*, char const*, v8::OOMDetails const&) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E          4: 0x1063d9450 v8::internal::Heap::StartIncrementalMarking(v8::base::Flags<v8::internal::GCFlag, unsigned char, unsigned char>, v8::internal::GarbageCollectionReason, v8::GCCallbackFlags, v8::internal::GarbageCollector, char const*) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E          5: 0x1063d91fc v8::internal::Heap::CompleteArrayBufferSweeping() [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E          6: 0x1063d830c v8::internal::Heap::CollectGarbage(v8::internal::AllocationSpace, v8::internal::GarbageCollectionReason, v8::GCCallbackFlags, v8::internal::PerformHeapLimitCheck, v8::internal::PerformIneffectiveMarkCompactCheck) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E          7: 0x106379d0c v8::internal::StackGuard::HandleInterrupts(v8::internal::StackGuard::InterruptLevel) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E          8: 0x106690334 v8::internal::Runtime_StackGuardWithGap(int, unsigned long*, v8::internal::Isolate*) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E          9: 0x105e10cac Builtins_CEntry_Return1_ArgvOnStack_NoBuiltinExit [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         10: 0x1173464dc 
+E         11: 0x117351c28 
+E         12: 0x105d6d424 Builtins_InterpreterEntryTrampoline [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         13: 0x105d6d424 Builtins_InterpreterEntryTrampoline [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         14: 0x105d6a788 Builtins_JSEntryTrampoline [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         15: 0x105d6a478 Builtins_JSEntry [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         16: 0x10634f9c0 v8::internal::(anonymous namespace)::Invoke(v8::internal::Isolate*, v8::internal::(anonymous namespace)::InvokeParams const&) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         17: 0x106350054 v8::internal::Execution::CallScript(v8::internal::Isolate*, v8::internal::DirectHandle<v8::internal::JSFunction>, v8::internal::DirectHandle<v8::internal::Object>, v8::internal::DirectHandle<v8::internal::Object>) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         18: 0x10622ca48 v8::Script::Run(v8::Local<v8::Context>, v8::Local<v8::Data>) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         19: 0x10602578c node::contextify::ContextifyScript::EvalMachine(v8::Local<v8::Context>, node::Environment*, long long, bool, bool, bool, v8::MicrotaskQueue*, v8::FunctionCallbackInfo<v8::Value> const&) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         20: 0x106025448 node::contextify::ContextifyScript::RunInContext(v8::FunctionCallbackInfo<v8::Value> const&) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         21: 0x105d6f20c Builtins_CallApiCallbackGeneric [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         22: 0x105d6d424 Builtins_InterpreterEntryTrampoline [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         23: 0x105d6d424 Builtins_InterpreterEntryTrampoline [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         24: 0x105d6d424 Builtins_InterpreterEntryTrampoline [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         25: 0x105d6d424 Builtins_InterpreterEntryTrampoline [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         26: 0x105d6d424 Builtins_InterpreterEntryTrampoline [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         27: 0x105d6d424 Builtins_InterpreterEntryTrampoline [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         28: 0x105d6d424 Builtins_InterpreterEntryTrampoline [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         29: 0x105d6a788 Builtins_JSEntryTrampoline [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         30: 0x105d6a478 Builtins_JSEntry [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         31: 0x10634f9c0 v8::internal::(anonymous namespace)::Invoke(v8::internal::Isolate*, v8::internal::(anonymous namespace)::InvokeParams const&) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         32: 0x10634f33c v8::internal::Execution::Call(v8::internal::Isolate*, v8::internal::DirectHandle<v8::internal::Object>, v8::internal::DirectHandle<v8::internal::Object>, v8::base::Vector<v8::internal::DirectHandle<v8::internal::Object> const>) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         33: 0x10623b83c v8::Function::Call(v8::Isolate*, v8::Local<v8::Context>, v8::Local<v8::Value>, int, v8::Local<v8::Value>*) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         34: 0x1060107cc node::builtins::BuiltinLoader::CompileAndCall(v8::Local<v8::Context>, char const*, node::Realm*) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         35: 0x1060b79f0 node::Realm::ExecuteBootstrapper(char const*) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         36: 0x105ff0338 node::StartExecution(node::Environment*, char const*) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         37: 0x105ff02c0 node::StartExecution(node::Environment*, std::__1::function<v8::MaybeLocal<v8::Value> (node::StartExecutionCallbackInfoWithModule const&)>) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         38: 0x105f58b08 node::LoadEnvironment(node::Environment*, std::__1::function<v8::MaybeLocal<v8::Value> (node::StartExecutionCallbackInfoWithModule const&)>, std::__1::function<void (node::Environment*, v8::Local<v8::Value>, v8::Local<v8::Value>)>) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         39: 0x106081634 node::NodeMainInstance::Run(node::ExitCode*, node::Environment*) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         40: 0x1060813b8 node::NodeMainInstance::Run() [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         41: 0x105ff3f30 node::Start(int, char**) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]
+E         42: 0x182bc7e80 start [/usr/lib/dyld]
+E         
+E       assert -6 == 0
+E        +  where -6 = CompletedProcess(args=['/opt/homebrew/bin/node', '-e', '\nclass Node_ {\n  constructor(tag) {\n    this.tag = tag; thi...:Start(int, char**) [/opt/homebrew/Cellar/node/26.8.1/lib/libnode.147.dylib]\n42: 0x182bc7e80 start [/usr/lib/dyld]\n').returncode
+
+tests/app/test_page_render.py:137: AssertionError
+=========================== short test summary info ============================
+FAILED tests/app/test_page_render.py::test_pipe_tables_render_in_linear_size_and_time
+1 failed in 44.80s
+pytest exit: 1

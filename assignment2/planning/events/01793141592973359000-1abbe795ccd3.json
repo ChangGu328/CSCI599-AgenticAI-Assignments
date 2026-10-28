@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "dffec86f290f49368902ec0ea3b1fcc3fc7c3e79",
+  "id": "01793141592973359000-1abbe795ccd3",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Fault matrix gains the conversation-store rows (the coordinator's P1 condition): a failing read, a failing write, a hanging store, and a store client that cannot be created, each through the production GuardedSaver x startup, request, shutdown: 12 cells, all pass (startup reports nothing for the store; the request answers without memory with a Notes line, or with an ordinary answer after a failed write; /health then names the failing call kind; an open stream at shutdown ends with done).",
+  "timestamp_utc": "2026-10-27T22:53:12.973392+00:00"
+}

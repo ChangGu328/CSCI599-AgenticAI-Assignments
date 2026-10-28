@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "4a0537911d5b8cd41c3154c3318665f59e009e61",
+  "id": "01793142314712342000-a7e8bae7336d",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Fixed two M4 inputs in the marker stream filter (ADR 0040 P4, src/agents/sources.py): released whitespace is kept as a list and never rescanned, so a long whitespace run streams in linear time (200,000 spaces in under 0.1 s; d528e58 took 1.6 s for 80,000 and grew quadratically); trailing whitespace of any kind after a marker group left open at the end is held and checked as check_markers does, so the streamed answer equals the stored one (d528e58 streamed an unchecked [W2 before a no-break space). tests/app/test_m6_marker_stream.py: 9 of 15 fail on d528e58 (6 controls).",
+  "timestamp_utc": "2026-10-27T23:05:14.712363+00:00"
+}

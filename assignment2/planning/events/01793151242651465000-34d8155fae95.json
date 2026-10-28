@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "43bdb24b3e8001a379220e670c8d05e853014602",
+  "id": "01793151242651465000-34d8155fae95",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Freeze scope (coordinator 2026-10-28T01:27:34Z): scripts/freeze_record.py freezes the application group without src/eval/, and the evaluators group adds src/eval/__init__.py to heldout.py, mcp_faults.py, freeze_record.py, and evaluation/m6; every other src/eval file (now ragas_eval.py; a2-m9's render.py, report.py, and similar files on its branch) is listed by name under 'excluded' with the reason, and the tool refuses to freeze if importing src.api.app, src.eval.heldout, or src.eval.mcp_faults in a fresh process loads any of them. tests/app/test_m6_freeze_scope.py (3 tests) checks the groups, that no frozen entry module imports the excluded code, and that such an import would be detected. a2-m9's files are not edited.",
+  "timestamp_utc": "2026-10-28T01:34:02.651479+00:00"
+}

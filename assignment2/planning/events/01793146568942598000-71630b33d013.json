@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "de5a0a73d812a7bd4a0663c831f5095eae80de60",
+  "id": "01793146568942598000-71630b33d013",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "The coordinator's rubric gap audit of main d528e58 committed unchanged as evidence at planning/evidence/rubric-gap-audit-d528e58-20261027.md (sha256 286fd1526ccc0854361be74c3676594aa16d3f416dece2d0c0b7beaf25d95c4f, verified after the copy; ASCII only). It is the coordinator's read-only analysis; its items are inputs, not verified results of this session.",
+  "timestamp_utc": "2026-10-28T00:16:08.942644+00:00"
+}

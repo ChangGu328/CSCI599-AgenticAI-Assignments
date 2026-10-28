@@ -36,6 +36,9 @@ def test_build_with_nothing_configured_makes_no_network_call(
         "opened": "not_opened",
         "detail": "",
         "last_query_error": None,
+        # ADR 0040 (R9): recent-search counts (added keys, no assertion removed).
+        "recent_search_failures": 0,
+        "recent_searches": 0,
     }
     assert components["metadata_db"]["status"] == "degraded"
     assert components["tavily_mcp"]["state"] == "not_configured"

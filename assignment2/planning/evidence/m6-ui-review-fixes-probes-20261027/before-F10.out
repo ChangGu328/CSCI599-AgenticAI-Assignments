@@ -1,0 +1,46 @@
+app.js at ea56c55: d9bbdf59c8107929
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_reset_restores_the_citations_panel_text _________________
+
+    def test_reset_restores_the_citations_panel_text() -> None:
+        """F10: after Reset there is no turn, so the Citations panel shows the page's own
+        text again, not the last turn's promise or reason."""
+        partial = [trace("turn_start", query_chars=5), ["token", {"text": "PEP 8 says [S1]"}]]
+        steps = [
+            {"do": "respond", "frames": partial, "after": "hold"},
+            {"do": "send", "query": "reset me"},
+            {"do": "advance", "ms": 500},
+            {"do": "snapshot", "name": "streaming"},
+            {"do": "reset"},
+            {"do": "advance", "ms": 5000},
+            {"do": "snapshot", "name": "after_reset"},
+            {"do": "respond", "frames": partial, "after": "hold"},
+            {"do": "send", "query": "stop then reset"},
+            {"do": "advance", "ms": 500},
+            {"do": "stop"},
+            {"do": "advance", "ms": 100},
+            {"do": "reset"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "after_stop_reset"},
+        ]
+        shots = run(steps)["snapshots"]
+        placeholder = "Sources cited in the selected answer appear here."
+        assert shots["streaming"]["citationsEmpty"]["text"] != placeholder
+        for name in ("after_reset", "after_stop_reset"):
+            assert shots[name]["turns"] == [], name
+            assert shots[name]["citationsTurn"] == "", name
+>           assert shots[name]["citationsEmpty"] == {"hidden": False, "text": placeholder}, name
+E           AssertionError: after_reset
+E           assert {'hidden': Fa...it finishes.'} == {'hidden': Fa...appear here.'}
+E             
+E             Omitting 1 identical items, use -vv to show
+E             Differing items:
+E             {'text': 'Sources cited in this answer appear here when it finishes.'} != {'text': 'Sources cited in the selected answer appear here.'}
+E             Use -v to get more diff
+
+tests/app/test_page_flow.py:532: AssertionError
+=========================== short test summary info ============================
+FAILED tests/app/test_page_flow.py::test_reset_restores_the_citations_panel_text
+1 failed in 0.28s
+pytest exit: 1

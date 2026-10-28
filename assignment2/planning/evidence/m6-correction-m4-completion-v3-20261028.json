@@ -1,0 +1,22 @@
+{
+  "captured_at_utc": "2026-10-28T00:00:29.955018+00:00",
+  "kind": "correction",
+  "purpose": "Superseding corrections to two wordings in the M4 completion record v3, from the coordinator's M4 review (the M4 input 'record-wording nits'; planning/prompts/2026-10-27T233650Z-m6-p13-p15-approval-and-sequencing.md). The hashed record is not edited.",
+  "corrected_record": "planning/evidence/m4-completion-v3-20261027.json",
+  "name_note": "The M6 start brief called this the 'M4 offline checks v3' record; the coordinator's list names wordings that appear in the M4 completion record v3 and its v2, not in m4-offline-checks-v3-20261027.json (searched: neither wording occurs there).",
+  "corrections": [
+    {
+      "fields": "exit_checks.T-ORCH-04, exit_checks.T-MCP-02, exit_checks.T-MCP-03",
+      "recorded": "the live part of each check is attributed to 'the replacement run' (routes_differ_across_classes, tavily_search_by_research_and_summary, and live tools/list, tavily_search, tavily_extract)",
+      "corrected": "The live part of each comes from M4's final live run at 3c63b46 (planning/evidence/m4-live-20261027T080108Z.json, sha256 24daa56d5896b33875f130595d26271aa6a8ebaabdfba2ac9b62ec17ebaada66, passed), the record's own evidence.live_final. 'The replacement run' is, by the same record's earlier_live_runs_disclosed, the ADR 0029 run at 4035e3f (m4-live-20261027T052455Z.json), which failed one criterion and was superseded.",
+      "checked": "m4-live-20261027T080108Z.json: suite_checks.routes_differ_across_classes true, suite_checks.tavily_search_by_research_and_summary true, and mcp_checks include T-MCP-03 tools/list with status ok."
+    },
+    {
+      "field": "tests.new_tests",
+      "recorded": "test_marker_patterns.py and test_m4_delta_fixes.py ... extended in ADR 0032 (12 fail on 6441032)",
+      "corrected": "13 of their tests fail on 6441032 (29 pass).",
+      "checked": "git archive 6441032 assignment2, with the two test files as of f12c108 (the ADR 0032 commit, the only commit that changed them after 6441032 up to 41e558c), uv sync --locked --dev, uv run --frozen pytest on the two files: 13 failed, 29 passed (2026-10-28)."
+    }
+  ],
+  "unchanged": "Every other field of m4-completion-v3-20261027.json, and M4's completion, stand."
+}

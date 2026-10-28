@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T222734Z-firestore-ready-and-heldout-sealed.md",
+      "sha256": "36c3a6cb3922f1d76d247a149c1380de10efca0ec98bd2ab602fe4827d365313"
+    }
+  ],
+  "git_commit": "1f9b10d4d900fef485e21450a74a33d5826c3f03",
+  "id": "01793140091730511000-7c247139077f",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator notice: the Firestore (default) database exists in us-west2 (Native, empty; recorded by a2-m7); both held-out suites are authored and sealed, with hash commitments to commit before the freeze; a live T-STATE-01 check needs a proposal and the owner's approval.",
+  "timestamp_utc": "2026-10-27T22:28:11.730527+00:00"
+}

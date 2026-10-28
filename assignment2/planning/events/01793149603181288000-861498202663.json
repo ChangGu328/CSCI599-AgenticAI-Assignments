@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-browser-doubles-audit-items-20261028.json",
+      "sha256": "5a765073772d03a01ddb00fe6f0e059740e8ac0bd645d1ccf55bc58a63751aa4"
+    }
+  ],
+  "git_commit": "b95dea65b9cb82483a0bc2d21653c5776f3b6cd6",
+  "id": "01793149603181288000-861498202663",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Audit page items and items E and F in the built-in browser over labeled doubles at b95dea6: G73 badge 'Service OK'; the two cited examples route Data -> Research and Summary tavily_search; G19/G26 routing table not clipped at 1024 (410 = 410) or 768 (630 = 630) with full reasons and other providers; E restore after reload, Reset then reload, 503 memory_unavailable keeps the ID, 422 mints a new one; F rate-limit refusal shows its message and keeps the question. D, G27, the usage_limits row, and H are covered by page-flow tests and wait for the combined run.",
+  "timestamp_utc": "2026-10-28T01:06:43.181307+00:00"
+}

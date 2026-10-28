@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-test-plan-before-adr0043-20261027.md",
+      "sha256": "f8823ef571cc06297fa1f399492c9f706571ada18a6df4dd2fdde5a3b6d6047a"
+    }
+  ],
+  "git_commit": "eb462aa22a3cb1eab2544d3dfa4f4884fec85692",
+  "id": "01793145371798237000-a27645759231",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Before-snapshot of TEST_PLAN.md for ADR 0043.",
+  "timestamp_utc": "2026-10-27T23:56:11.798255+00:00"
+}

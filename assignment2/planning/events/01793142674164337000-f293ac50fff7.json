@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "8ae3fca85aab03a7e0ce92cc22b6361f36687355",
+  "id": "01793142674164337000-f293ac50fff7",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Fixed C1 and R3 (ADR 0040 P4): finalize holds back the end of the streamed answer while it is the start of a configured secret (complete secrets masked first; at most the longest secret less one character; flushed at the end of the answer; dropped with a discarded attempt), and the redactor also masks any run of 12 or more characters that starts a configured secret, so a key a model streams across chunks or cuts short never reaches a frame; the token_pieces docstring now says callers scrub before cutting (R3); the api-and-frontend doc sentence says what the code does. tests/app/test_m6_secret_tail.py: all 8 fail on d528e58 (5 graph turns with a key split inside itself by a five-character stream). Measured with four synthetic keys of production lengths on the live run 3 answers and sample text in 3 to 6 character chunks (1,627 chunks): no first frame and no chunk was held entirely; 11.6 percent of chunks held a 1 to 2 character tail until the next chunk; at most 6 microseconds per chunk.",
+  "timestamp_utc": "2026-10-27T23:11:14.164378+00:00"
+}

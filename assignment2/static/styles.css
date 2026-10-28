@@ -192,6 +192,30 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visi
 .answer p { margin: 0.35rem 0; }
 .answer ul, .answer ol { margin: 0.35rem 0; padding-left: 1.4rem; }
 .answer-heading { font-weight: 650; }
+/* Tables, blockquotes, and thematic breaks in an answer (F7, ADR 0049). */
+.answer-table { border-collapse: collapse; margin: 0.4rem 0; }
+.answer-table th, .answer-table td {
+  border: 1px solid var(--border);
+  padding: 0.25rem 0.5rem;
+  vertical-align: top;
+  text-align: left;
+  /* Whole words in cells; a table wider than the screen scrolls in its wrapper. */
+  overflow-wrap: break-word;
+}
+.answer-table th { background: var(--surface-2); font-weight: 600; }
+.answer-table .align-center { text-align: center; }
+.answer-table .align-right { text-align: right; }
+.answer-quote {
+  margin: 0.4rem 0;
+  padding: 0.1rem 0.75rem;
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+}
+.answer-rule { border: 0; border-top: 1px solid var(--border); margin: 0.6rem 0; }
+/* Progress lines while the agents work, until the first answer token (R24). */
+.progress-lines { list-style: none; margin: 0.2rem 0; padding: 0; color: var(--muted); font-size: 0.92rem; }
+.progress-line { margin: 0.15rem 0; padding-left: 1rem; text-indent: -1rem; }
+.progress-line::before { content: "\2192\00a0"; }
 .answer-notes {
   margin-top: 0.6rem;
   padding: 0.4rem 0.7rem;
@@ -221,6 +245,17 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visi
 @media (prefers-color-scheme: dark) {
   .marker-s { color: #5fcf8f; border-color: #5fcf8f; }
   .marker-w { color: #ffad5c; border-color: #ffad5c; }
+}
+/* A marker whose letter the page does not know yet, shown as a label only (G70). */
+.marker-other { color: var(--muted); border-color: var(--muted); cursor: default; }
+/* A marker whose source never arrived (a stopped or failed answer): inert (R25). */
+.marker.marker-unsent,
+.marker.marker-unsent:hover {
+  color: var(--muted);
+  border-color: var(--muted);
+  border-style: dashed;
+  background: transparent;
+  cursor: default;
 }
 
 .error-box {
@@ -261,7 +296,10 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visi
   border-bottom: 1px solid var(--border);
 }
 .routing-table th { color: var(--muted); font-weight: 600; }
-.routing-table td.why { color: var(--muted); min-width: 14rem; }
+.routing-table td { overflow-wrap: anywhere; }
+.routing-table tr.call-row td { border-bottom: 0; }
+.routing-table tr.why-row td { color: var(--muted); padding-top: 0; }
+.routing-table .other-candidates { display: block; margin-top: 0.15rem; }
 .provider { font-weight: 600; }
 .provider-google { color: #1a73e8; }
 .provider-openai { color: #10a37f; }

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-merged-verify-index-20261026.json",
+      "sha256": "3b2088239b2ee0357537ddba6ba64f31942a53fa95fad0c17fa957950188d949"
+    }
+  ],
+  "git_commit": "71f2445bb20bef6860a4cabdcb712aa0892131bd",
+  "id": "01793148308484645000-835206135a42",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Links the previously unlinked evidence file planning/evidence/m2-merged-verify-index-20261026.json: the offline T-RAG-02 index-integrity report of 2026-10-26T02:33:56Z (15 of 15 checks true, 16,591 chunk IDs, corpus commit 018ddd7), found unlinked by rubric audit G65.",
+  "timestamp_utc": "2026-10-28T00:45:08.484678+00:00"
+}

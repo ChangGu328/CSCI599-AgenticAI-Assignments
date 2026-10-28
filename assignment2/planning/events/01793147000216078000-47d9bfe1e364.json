@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T002252Z-m6-page-audit-items-memory-statuses-history-limits.md",
+      "sha256": "3227b67c5998977c189d8fb42c1713a679d61e1e546e9393232ab3b21e3833fa"
+    }
+  ],
+  "git_commit": "a04344b53f2ba1c64ae741885d3e56f62c063081",
+  "id": "01793147000216078000-47d9bfe1e364",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions 23:45:48Z (cited record sha256 8ab562f4: loop guard, Summary URL and pasted text, reload continues the session, rate and spend limits) and coordinator relays: audit page items G19, G26, G27, G73, G2/G55/G76/G41; item D P1 memory statuses (a2-m6 dffec86); items E (session history, contract sha256 fb4344c3), F (429 limits), G (loop guard check), H (tavily_extract and user-text citations).",
+  "timestamp_utc": "2026-10-28T00:23:20.216103+00:00"
+}

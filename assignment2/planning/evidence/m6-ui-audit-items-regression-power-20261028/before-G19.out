@@ -1,0 +1,59 @@
+app.js at af29c5e: dd85a6b73781285b
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_the_routing_table_shows_every_full_reason_and_the_other_candidates ____
+
+    def test_the_routing_table_shows_every_full_reason_and_the_other_candidates() -> None:
+        """G19, G26: no route reason is cut (the cost comparison sits past 260 characters),
+        and each call lists the providers the router did not choose, in a full-width row."""
+        reason = (
+            "Supervisor routing: the supervisor emits a short structured routing choice, so "
+            "rule supervisor.fast selects the fast tier, whose primary is Google Gemini "
+            "gemini-3.8-flash: speed and low cost matter most for a structured routing "
+            "choice. Price per 1M tokens: $0.30 in / $2.50 out, versus OpenAI $2/$10 and "
+            "Anthropic $2/$10, which stay as fallbacks in that order."
+        )
+        assert len(reason) > 300
+        frames = [
+            trace("turn_start", query_chars=5),
+            trace("node_start", node="supervisor"),
+            trace(
+                "llm_route",
+                call_site="supervisor",
+                provider="google",
+                model="gemini-3.8-flash",
+                dimension="cost",
+                rule_id="supervisor.fast",
+                reason=reason,
+                attempt=1,
+                candidates=[
+                    {"provider": "google", "status": "selected", "note": "tier primary"},
+                    {"provider": "openai", "status": "standby", "note": "eligible fallback"},
+                    {"provider": "anthropic", "status": "skipped", "note": "circuit open"},
+                ],
+            ),
+            turn_end(),
+            done(),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames},
+            {"do": "send", "query": "why"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "why"},
+        ]
+        why = run(steps)["snapshots"]["why"]["turns"][0]["why"]
+>       assert why == [
+            f"Why: {reason}Other providers: OpenAI: standby (eligible fallback); "
+            "Anthropic Claude: skipped (circuit open)"
+        ]
+E       AssertionError: assert ['Supervisor ... tokens: ...'] == ['Why: Superv...ircuit open)']
+E         
+E         At index 0 diff: 'Supervisor routing: the supervisor emits a short structured routing choice, so rule supervisor.fast selects the fast tier, whose primary is Google Gemini gemini-3.8-flash: speed and low cost matter most for a structured routing choice. Price per 1M tokens: ...' != 'Why: Supervisor routing: the supervisor emits a short structured routing choice, so rule supervisor.fast selects the fast tier, whose primary is Google Gemini gemini-3.8-flash: speed and low cost matter most for a structured routing choice. Price per 1M tokens: $0.30 in / $2.50 out, versus O...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests/app/test_page_flow.py:899: AssertionError
+=========================== short test summary info ============================
+FAILED tests/app/test_page_flow.py::test_the_routing_table_shows_every_full_reason_and_the_other_candidates
+1 failed in 2.21s
+pytest exit: 1

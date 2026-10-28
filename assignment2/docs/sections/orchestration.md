@@ -23,7 +23,7 @@ flowchart TB
   FIN --> END((END))
   RA -. "search_corpus" .-> IDX[("Chroma index + FTS5")]
   RA -. "tavily_search, tavily_extract" .-> TV["Tavily Remote MCP"]
-  SA -. "tavily_search" .-> TV
+  SA -. "tavily_search, tavily_extract" .-> TV
   SA -. "get_document, list_documents" .-> IDX
   DA -. "describe_schema, run_sql (read-only)" .-> DB[("PEP metadata SQLite")]
 ```
@@ -49,7 +49,7 @@ bypasses their append reducers.
 <!-- state-schema:begin -->
 | Field | Type | Written by | Purpose |
 | --- | --- | --- | --- |
-| `messages` | list of messages, `add_messages` reducer | turn input, finalize | The conversation: each user message and each final answer |
+| `messages` | list of messages, `bounded_messages` reducer (`add_messages`, then the newest 40 messages and at most 400,000 bytes of UTF-8 text; ADR 0040, ADR 0044) | turn input, finalize | The conversation: each user message and each final answer |
 | `turn_id` | string | turn input | Identifies the turn in state, trace events, and message IDs |
 | `query` | string | turn input | The current user message |
 | `next_agent` | string: `research`, `summary`, `data`, `finish`, or empty before the first route | supervisor | The only field the conditional edge reads; any other value goes to finalize |
@@ -59,7 +59,7 @@ bypasses their append reducers.
 | `route_history` | list, append reducer | supervisor | Every routing decision of the turn, with its source (`llm`, `default`, `hop_limit`, `deadline`, `duplicate_guard`) |
 | `agent_results` | list, append reducer | workers | One entry per agent run: status, answer, markers, tools used, notices, error, providers |
 | `agent_errors` | list, append reducer | workers, supervisor, finalize | Captured failures: agent, tool, error kind, safe detail, hop |
-| `sources` | list, append reducer | workers | The turn's sources with turn-wide markers: `S#` chunks (chunk ID) and `W#` web pages (URL) |
+| `sources` | list, append reducer | workers; finalize stores them without text | The turn's sources with turn-wide markers: `S#` chunks (chunk ID) and `W#` web pages (URL); the checkpoint keeps every field but the text (ADR 0044) |
 | `llm_routes` | list, append reducer | supervisor, workers, finalize | Every `llm_route` decision of the turn, one per LLM call attempt |
 | `notices` | list, append reducer | supervisor, workers | Degradations to disclose (web search failed, metadata-only PEP, hop limit) |
 | `citations` | list | finalize | Resolved citations of the final answer (marker, chunk ID or URL, title) |
@@ -73,7 +73,7 @@ bypasses their append reducers.
 | Agent | Call site | Tools | Responsibility |
 | --- | --- | --- | --- |
 | Research Agent | `research_synthesis` | `search_corpus`, `tavily_search`, `tavily_extract` | Grounded answers that combine the PEP corpus with live web results, citing [S#] chunks and [W#] pages. |
-| Summary Agent | `summary` | `list_documents`, `get_document`, `tavily_search` | Summaries of whole PEPs or of recent web coverage, with every point cited. |
+| Summary Agent | `summary` | `list_documents`, `get_document`, `tavily_search`, `tavily_extract` | Summaries of whole PEPs, of a web page the user gives, of text the user pastes, or of recent web coverage, with every point cited. |
 | Data Agent | `data_sql` | `describe_schema`, `run_sql` | Counts, filters, lists, and timelines over PEP metadata with read-only SQL. |
 <!-- agents:end -->
 
@@ -98,9 +98,13 @@ bypasses their append reducers.
   (`tool_not_run`). A call whose arguments are not valid JSON is one of these, and
   its round counts as a tool round (ADR 0031). A message whose only calls are
   malformed has no text and no valid call, so the executor treats it as an empty
-  response and falls back to the next provider. After `AGENT_MAX_TOOL_ROUNDS` rounds with tool calls, a last
-  round runs without tools, so the agent always answers from what it has; that adds
-  a notice and a line in the answer's Notes.
+  response and falls back to the next provider. After `AGENT_MAX_TOOL_ROUNDS` rounds with tool calls, an
+  answer round follows with the tools still bound, but nothing it asks for runs, so
+  the agent always answers from what it has. An agent that simply answers there
+  gives an ordinary answer: using every round is not a failure (rubric audit
+  G1/G68, ADR 0044). Only if it still asks for tools are those calls traced
+  `not_run`, with a notice and a line in the answer's Notes (ADR 0025); if that
+  message has no text, one last call without tools writes the answer.
 - **History.** Earlier turns reach the prompts without their `[S#]`/`[W#]` markers
   and without their Notes sections, because markers are numbered per turn and Notes
   describe that turn's failures (review finding R4).
@@ -161,11 +165,17 @@ bypasses their append reducers.
 - **Why share one tool.** Live web search is one capability with one cost and
   one failure mode. Sharing the MCP tool keeps a single credential, a single
   discovery, and one degradation path, while each agent applies it to its own
-  task. The Research Agent also has `tavily_extract` for reading whole pages.
+  task. Both agents also have `tavily_extract` for reading whole pages: the Research
+  Agent when search snippets are not enough, the Summary Agent for a page the user
+  asks it to summarize (rubric audit G70/G78, ADR 0044). The Summary Agent also
+  summarizes text the user pastes into the message, without a tool, and attributes
+  each point to "(your text)" instead of a marker.
 - **Availability.** Discovery is lazy (first use), bounded by
   `TAVILY_DISCOVERY_TIMEOUT_SECONDS`, and cached. A failure marks Tavily
   unavailable with a reason (`/health` shows it) and is retried no sooner than
-  `TAVILY_RETRY_AFTER_SECONDS` later. A failed call returns a status instead of
+  `TAVILY_RETRY_AFTER_SECONDS` later. The app's background warm-up discovery is the
+  exception: its failure marks Tavily degraded without that window, so the first
+  request discovers again (ADR 0044). A failed call returns a status instead of
   raising: the agent answers from the corpus, the failure is recorded in
   `agent_errors`, and the final answer's Notes say web search failed.
 - **Call-level failures (ADR 0026).** Tavily's remote server lists its tools even
@@ -226,11 +236,13 @@ companies (ADR 0022).
 | Tool failure (retrieval, MCP, database) | agent tool loop | Tool reports a status to the model; `agent_errors` entry; agent continues |
 | Any other exception in an agent, including reading state or assembling the result | worker node | Agent result `failed` with the exception class only |
 | Supervisor model fails or returns an unknown route | supervisor node | Default route: Research Agent on the first hop, otherwise finish |
+| Any other exception in the supervisor step (its prompt, the repeat check) | supervisor node | The same default route, with an `agent_errors` entry `supervisor_exception`; finished agent results still reach the answer (ADR 0044) |
 | Supervisor never finishes | supervisor node | Finishes at the hop limit with a notice; LangGraph's recursion limit is set above the longest legal turn |
 | Supervisor repeats a delegation | supervisor node | The same agent with the same subtask in one turn finishes the turn (`source: duplicate_guard`) with a notice |
 | Final answer drops every citation the agents gave | finalize node | A `Sources:` line lists the agents' cited markers, the status is `partial`, and a Note says so |
 | Turn deadline near | supervisor and worker nodes | Workers stop at the deadline minus the finalize reserve; the supervisor finishes |
 | Finalize model fails on every provider, or finalize raises | finalize node | The agents' checked results are shown directly with a notice; invalid markers of the discarded text stay traced |
+| Any other exception in the finalize step (its prompt, the citation repair, the Notes) | finalize node | The same fallback answer after a `token_reset`, stored as the turn's answer, with an `agent_errors` entry `finalize_exception` (ADR 0044) |
 
 Every recorded failure and degradation is listed in a fixed **Notes** section at
 the end of the answer, so a partial answer always says so.
@@ -246,7 +258,7 @@ citations (`citation`) are separate stream items, not trace events.
 | Type | Emitted when | Main fields |
 | --- | --- | --- |
 | `turn_start` | a turn begins | query length, hop limit, turn deadline |
-| `state_load` | right after `turn_start` | what the checkpointer holds before the turn: status (`ok`, `empty`, `none`, `unavailable`), earlier messages, checkpoint, checkpointer, durable |
+| `state_load` | right after `turn_start` | what the checkpointer holds before the turn: status (`ok`, `empty`, `none`, or `unavailable` with the error kind, after which the turn answers without memory and saves nothing), earlier messages, checkpoint, checkpointer, durable |
 | `node_start` | a node starts | node, agent, subtask |
 | `node_end` | a node ends | node, status, tools used, next agent |
 | `agent_route` | the supervisor decides | hop, next agent, routing reason, subtask, source |
@@ -259,7 +271,7 @@ citations (`citation`) are separate stream items, not trace events.
 | `agent_error` | a failure is captured | agent, tool, error kind, safe detail, hop |
 | `citation_check` | an agent answer or the final answer is checked | stage, status, valid markers, invalid markers (all removed from the answer, also before a repair), invalid markers of discarded attempts (final stage), whether a Sources line was added |
 | `notice` | a degradation is announced | text |
-| `state_save` | right before `turn_end` | what the checkpointer holds after the turn (a read-back, bounded to 2 s): status (`ok`, `unchanged`, `empty`, `none`, `unavailable`), messages, latest checkpoint, checkpointer, durable |
+| `state_save` | right before `turn_end` | the turn's own write outcome and what memory then holds: status (`ok`, `unchanged`, `empty`, `none`; `not_used` after an unreadable store; `failed` with the error kind, the store keeping the conversation as before the turn; `skipped` for a stopped turn; `not_checked` when the read-back after a confirmed write timed out), write, messages, latest checkpoint, checkpointer, durable |
 | `turn_end` | a turn ends | status, turn time, hops, agents, providers, companies, answer status |
 <!-- trace-events:end -->
 
@@ -273,7 +285,7 @@ These bound waiting and loops. None of them caps the length of an answer.
 | `GRAPH_HOP_LIMIT` | 6 | Agent delegations per turn; then the turn finishes with a notice |
 | `TURN_DEADLINE_SECONDS` | 240 | Wall-clock bound for one turn (Cloud Run timeout is 300 s) |
 | `FINALIZE_RESERVE_SECONDS` | 60 | Time kept for the final answer; agents stop this long before the deadline |
-| `AGENT_MAX_TOOL_ROUNDS` | 3 | Tool-call rounds per agent invocation; then one round without tools |
+| `AGENT_MAX_TOOL_ROUNDS` | 3 | Tool-call rounds per agent invocation; then an answer round whose tool calls do not run (disclosed only if it makes one) |
 | `AGENT_MAX_TOOL_CALLS_PER_ROUND` | 4 | Tool calls run per round; extra calls are reported to the model and in the answer's Notes, not run |
 | `TAVILY_DISCOVERY_TIMEOUT_SECONDS` | 15 | Bound on Tavily tool discovery |
 | `TAVILY_CALL_TIMEOUT_SECONDS` | 30 | Bound on one Tavily tool call |

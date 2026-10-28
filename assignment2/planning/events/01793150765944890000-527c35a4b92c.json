@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "cb988064297da8f586973069d97b2096bc9f8150",
+  "id": "01793150765944890000-527c35a4b92c",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Local check set at cb98806 (all ADR 0044 items landed): uv run --frozen pytest -q, 975 passed with 369 subtests, no xfail; unittest discover OK; ruff check passes; ruff format --check passes (376 files); mypy src passes (72 source files). The fault matrix is in the run (80 cells including the two orchestration rows and the two usage-limit cells). Not yet: the a2/m6-ui-fixes merge, the freeze, and the paid and live runs.",
+  "timestamp_utc": "2026-10-28T01:26:05.944900+00:00"
+}

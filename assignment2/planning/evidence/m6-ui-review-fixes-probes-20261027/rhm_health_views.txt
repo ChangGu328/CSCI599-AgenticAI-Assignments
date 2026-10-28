@@ -1,0 +1,56 @@
+== doubles HEAD: badge='Degraded: Corpus vector index, Tavily MCP (live web search)'
+   ok        Configuration
+   ok        Chat page files - served: index.html, app.js, styles.css
+   ok        Agent graph
+   ok        LLM providers - OpenAI: configured, circuit closed; Anthropic Claude: configured, circuit closed; Google Gemini: configured, circuit closed
+   degraded  Corpus vector index - index present, opened: ok, no query-embedding key
+   ok        PEP metadata database
+   degraded  Tavily MCP (live web search) - Tool discovery failed: Tavily call failed (ExceptionGroup).
+   ok        Conversation memory - In-process memory: a conversation lasts while this process runs; at most 500 conversations are kept, the least recently used dropped first.
+== doubles BASE: badge='Degraded: Corpus vector index, Tavily MCP (live web search)'
+   ok        Configuration
+   ok        Chat page files - served: index.html, app.js, styles.css
+   ok        Agent graph
+   ok        LLM providers - OpenAI: configured, circuit closed; Anthropic Claude: configured, circuit closed; Google Gemini: configured, circuit closed
+   degraded  Corpus vector index - index present, opened: ok
+   ok        PEP metadata database
+   degraded  Tavily MCP (live web search) - Tool discovery failed: Tavily call failed (ExceptionGroup).
+   ok        Conversation memory - In-process memory: a conversation lasts while this process runs; at most 500 conversations are kept, the least recently used dropped first.
+== doubles_after_chat HEAD: badge='Degraded: Corpus vector index, Tavily MCP (live web search)'
+   ok        Configuration
+   ok        Chat page files - served: index.html, app.js, styles.css
+   ok        Agent graph
+   ok        LLM providers - OpenAI: configured, circuit closed; Anthropic Claude: configured, circuit closed; Google Gemini: configured, circuit closed
+   degraded  Corpus vector index - index present, opened: ok, no query-embedding key
+   ok        PEP metadata database
+   degraded  Tavily MCP (live web search) - Tool discovery failed: Tavily call failed (ExceptionGroup).
+   ok        Conversation memory - In-process memory: a conversation lasts while this process runs; at most 500 conversations are kept, the least recently used dropped first.
+== doubles_after_chat BASE: badge='Degraded: Corpus vector index, Tavily MCP (live web search)'
+   ok        Configuration
+   ok        Chat page files - served: index.html, app.js, styles.css
+   ok        Agent graph
+   ok        LLM providers - OpenAI: configured, circuit closed; Anthropic Claude: configured, circuit closed; Google Gemini: configured, circuit closed
+   degraded  Corpus vector index - index present, opened: ok
+   ok        PEP metadata database
+   degraded  Tavily MCP (live web search) - Tool discovery failed: Tavily call failed (ExceptionGroup).
+   ok        Conversation memory - In-process memory: a conversation lasts while this process runs; at most 500 conversations are kept, the least recently used dropped first.
+== runtime_unavailable HEAD: badge='Degraded: Agent graph'
+   ok        Configuration
+   ok        Chat page files - served: index.html, app.js, styles.css
+   degraded  Agent graph - The graph runtime could not be built (RuntimeError).
+== runtime_unavailable BASE: badge='Degraded: Agent graph'
+   ok        Configuration
+   ok        Chat page files - served: index.html, app.js, styles.css
+   degraded  Agent graph - The graph runtime could not be built (RuntimeError).
+== dependencies_failed HEAD: badge='Degraded: Dependency checks'
+   ok        Configuration
+   ok        Chat page files - served: index.html, app.js, styles.css
+   ok        Agent graph
+   degraded  Dependency checks - Dependency status could not be read (RuntimeError).
+   ok        Conversation memory - In-process memory: a conversation lasts while this process runs; at most 500 conversations are kept, the least recently used dropped first.
+== dependencies_failed BASE: badge='Degraded: Dependency checks'
+   ok        Configuration
+   ok        Chat page files - served: index.html, app.js, styles.css
+   ok        Agent graph
+   degraded  Dependency checks - Dependency status could not be read (RuntimeError).
+   ok        Conversation memory - In-process memory: a conversation lasts while this process runs; at most 500 conversations are kept, the least recently used dropped first.

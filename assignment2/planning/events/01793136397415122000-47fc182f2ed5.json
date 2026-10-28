@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T210828Z-m5-merge-approval-record.md",
+      "sha256": "8d7e6d5cf0ac7cef553fb02861686198d54a281c266f4436866d711bbb123227"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793136397415122000-47fc182f2ed5",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Committed unchanged the owner's 21:08:28Z decision: merge M5 at fe48b81 as-is and carry every final-review finding to M6; the pre-approved M5 rerun was not used and approves no M6 spend. The coordinator kept the record outside the repository so the M5 head stayed unchanged.",
+  "timestamp_utc": "2026-10-27T21:26:37.415136+00:00"
+}

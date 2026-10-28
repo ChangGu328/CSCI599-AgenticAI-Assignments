@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0049-snapshot-v5-20261028.md",
+      "sha256": "bce93a2193a6ee2e7853f330af9a3ddf7b3948997d55a0ca397c7865bb81021b"
+    }
+  ],
+  "git_commit": "f0617f1632a31b4b287b91744f16a47fac45e09e",
+  "id": "01793151211926220000-26bd44437d38",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0049 revised (snapshot v5): item F follows a2-m6's amended usage_limits health component (contract sha256 19c8a736): status ok or degraded drives the badge like every component (the limit_reached special case is gone); state reads first in plain words, then spend against the ceiling, the per-client rate (0 reads as no limit), reset, scope, turns refused per limit, and detail; the doubles serve a labeled component in each state.",
+  "timestamp_utc": "2026-10-28T01:33:31.926233+00:00"
+}
