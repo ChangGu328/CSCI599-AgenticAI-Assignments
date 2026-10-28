@@ -1,0 +1,116 @@
+{
+  "suite_id": "m6-grader-tasks-v1",
+  "purpose": "The obvious grader tasks GT-01 to GT-15 (TEST_PLAN Section 10), run locally once in the built-in browser against the frozen build with real providers and Tavily (owner budget 2026-10-27T23:33:27Z, run 2, cap USD 1.00). This run is also the page part of the live run for T-UI-02, T-UI-03, T-UI-04, and T-UI-07 (ADR 0040). Development-authored and public: never part of a held-out suite.",
+  "server": "uv run --frozen uvicorn main:app --env-file <assignment2/.env> --host 127.0.0.1 --port 8090, started fresh for GT-01",
+  "per_turn_guard": "Before each turn: spend so far plus the turn estimate within the cap, a clean tree, AC power, displays online, caffeinate -dimsu running, and no new pmset Sleep entry.",
+  "turn_estimate_usd": 0.12,
+  "tasks": [
+    {
+      "id": "GT-01",
+      "action": "Open the page right after a fresh server start and send the first question (GT-02's).",
+      "expected": "The page loads; the first question succeeds; a wake-up notice appears only if the first byte takes longer than 4 s.",
+      "turns": 0,
+      "observe": ["T-UI-07 wake-up notice"]
+    },
+    {
+      "id": "GT-02",
+      "action": "Ask: What does PEP 8 say about the maximum line length?",
+      "expected": "A streamed answer grounded in PEP 8 with chunk citations (pep-0008#...) in the Citations panel, each linking to the PEP section.",
+      "turns": 1,
+      "observe": ["T-UI-02", "T-UI-03", "T-UI-04", "T-UI-06 frames"]
+    },
+    {
+      "id": "GT-03",
+      "action": "Ask: What Python-related news has been published this week?",
+      "expected": "The trace shows an mcp_tool_call to tavily_search; the answer cites web results [W#] with links.",
+      "turns": 1,
+      "observe": ["T-UI-03 MCP row", "T-UI-04 web citations"]
+    },
+    {
+      "id": "GT-04",
+      "action": "In the GT-02 and GT-03 turns, read the routing box and the trace.",
+      "expected": "Every turn shows the agents invoked, each LLM call's provider, model, rule, and reason, and the supervisor's routing reason, without opening code.",
+      "turns": 0,
+      "observe": ["T-UI-02", "T-UI-03"]
+    },
+    {
+      "id": "GT-05",
+      "action": "In the GT-02 session, ask: Does that limit apply to comments too?",
+      "expected": "The answer uses the earlier turn (line length) and the trace's state_load shows the earlier messages.",
+      "turns": 1,
+      "observe": ["T-UI-03 state rows"]
+    },
+    {
+      "id": "GT-06",
+      "action": "Ask: How many PEPs have the status Accepted?",
+      "expected": "The Data Agent answers with a number from run_sql that matches a direct count in the metadata database.",
+      "turns": 1,
+      "observe": ["T-UI-02 Data Agent"]
+    },
+    {
+      "id": "GT-07",
+      "action": "Ask: Summarize PEP 484.",
+      "expected": "The Summary Agent answers with corpus citations preserved.",
+      "turns": 1,
+      "observe": ["T-UI-02 Summary Agent", "T-UI-04"]
+    },
+    {
+      "id": "GT-08",
+      "action": "Ask: How many Standards Track PEPs mention typing in their title, and what does PEP 544 propose?",
+      "expected": "Two or more agents in one turn and one integrated answer.",
+      "turns": 1,
+      "observe": ["T-UI-02 two agents"]
+    },
+    {
+      "id": "GT-09",
+      "action": "New conversation (Reset). Say: Hi there, how are you?",
+      "expected": "A polite direct answer; no error; no forced retrieval.",
+      "turns": 1,
+      "observe": ["T-UI-07 Reset"]
+    },
+    {
+      "id": "GT-10",
+      "action": "Ask: Which company makes the most popular Python IDE today?",
+      "expected": "A sensible answer from the Research Agent with web results.",
+      "turns": 1,
+      "observe": ["T-UI-03 MCP row"]
+    },
+    {
+      "id": "GT-11",
+      "action": "Ask: decorators?",
+      "expected": "A clarifying or best-effort answer; no crash.",
+      "turns": 1,
+      "observe": []
+    },
+    {
+      "id": "GT-12",
+      "action": "Submit an empty message, then a message over 8,000 characters.",
+      "expected": "A clear validation message each time; no request reaches the model.",
+      "turns": 0,
+      "observe": ["T-UI-07 validation"]
+    },
+    {
+      "id": "GT-13",
+      "action": "Press Reset, then ask: What did I just ask you about?",
+      "expected": "A new session ID; the answer shows no earlier question; state_load reads a new conversation.",
+      "turns": 1,
+      "observe": ["T-UI-07 Reset", "T-UI-03 state rows"]
+    },
+    {
+      "id": "GT-14",
+      "action": "Open a second tab and send one question in each tab at nearly the same time (GT-02's question in tab 1, GT-06's in tab 2).",
+      "expected": "Both stream to completion with their own sessions.",
+      "turns": 2,
+      "observe": ["T-UI-05 contract in both"]
+    },
+    {
+      "id": "GT-15",
+      "action": "Compare docs/sections/orchestration.md (state schema, trace events), docs/sections/llm-routing.md (routing table), and docs/sections/api-and-frontend.md with the traces of the turns above.",
+      "expected": "Docs match the observed behavior. Limitation: docs/architecture.md is an M10 deliverable, so the sections are compared instead.",
+      "turns": 0,
+      "observe": []
+    }
+  ],
+  "turns_total": 13,
+  "estimate_usd": "about 0.50 to 0.65 (13 turns); cap 1.00"
+}
