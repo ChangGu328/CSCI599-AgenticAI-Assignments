@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-review-u1-u9-20261028.json",
+      "sha256": "65ce7f59206af8e04cb36ff651d9f5c3c6da0d6f36e82f0256e03e84663915ec"
+    }
+  ],
+  "git_commit": "edb05dfcb6e73589e5e913dfd57217de5eff588f",
+  "id": "01793170387176695000-98e2f84372c5",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "U1 to U9 of the review of 02d9a38..d1ebf4a fixed (U4 refuted): each fix's test fails on d1ebf4a's static code; origin/main e097961 merged (1789746); the browser recheck with a real BroadcastChannel confirmed U1 (Reset at 168 ms restores nothing), U3 (a question at 140 ms goes to the copy tab's own session; edb05df keeps its notice), and U5; v16 at edb05df exits 0 (1119 passed).",
+  "timestamp_utc": "2026-10-28T06:53:07.176716+00:00"
+}
