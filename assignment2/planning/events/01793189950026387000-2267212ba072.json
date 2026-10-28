@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T121852Z-coordinator-m8-merged-finish-m9.md",
+      "sha256": "c8bcfc7df268d23b85fe60a194f5c63501af3cdfe0f4938c349929b6991c1b28"
+    }
+  ],
+  "git_commit": "a8d5e995ff563c71a7b47524ec9bf9392e165bab",
+  "id": "01793189950026387000-2267212ba072",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator: M8 merged (PR #36, head fde3050, merge 734b70e at 12:18:22Z); merge origin/main into a2/m9-evaluation with a merge commit, record the PR #36 outcome and PRs #33 to #35 if missing, run the exact-head check set, finalize the PR draft, and report the head; the coordinator merges under the owner's pre-approval; no push from this session.",
+  "timestamp_utc": "2026-10-28T12:19:10.026404+00:00"
+}
