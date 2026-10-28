@@ -6,6 +6,9 @@ Run from the `assignment2` directory with the standard library only:
     python3 scripts/package_source.py verify --zip <zip> --manifest <zip>.manifest.json
     python3 scripts/package_source.py reproduce --zip <zip> --report <fresh path>
     python3 scripts/package_source.py compare --accepted git:<C> --release <zip>
+    python3 scripts/package_source.py release --zip <zip> --manifest <zip>.manifest.json \
+        --accepted <C> --image-digest <sha256:...> --revision <name> --label <value> \
+        --link <name>=<commit>:<set> ... --report <fresh path>
 
 `build` packages the assignment as it is in one Git commit (or, with `--source-dir`, a
 directory without Git). Paths are classified by fixed rules:
@@ -85,6 +88,7 @@ REQUIRED_FILES: Final = (
     "deploy.sh",
     "docs/architecture.md",
     "docs/evaluation.md",
+    "docs/cost_analysis.md",
     "src/eval/ragas_eval.py",
     "static/index.html",
     "static/app.js",
@@ -873,6 +877,80 @@ def compare_sources(
     }
 
 
+def release_manifest(
+    zip_path: Path,
+    manifest_path: Path,
+    *,
+    accepted: str,
+    image_digest: str,
+    revision: str,
+    label: str | None,
+    links: Sequence[tuple[str, str, str]],
+    root: Path = ASSIGNMENT_ROOT,
+) -> dict[str, Any]:
+    """T-PKG-04 (ADR 0071, ADR 0073): tie the ZIP and the revision to the accepted commit.
+
+    Every comparison is recorded exactly as computed; `passed` is true only when all of
+    them pass. `links` are (name, commit, file set) for each evidence file: the ZIP's
+    commit and evidence produced on the deployed build use `production`, evaluation
+    evidence run before deployment uses `application`. `label` is the revision's
+    `source_commit` label as read with a value-free format, or None when not read.
+    """
+    verification = verify_package(zip_path, manifest_path)
+    release = json.loads(manifest_path.read_text(encoding="utf-8"))
+    full_accepted = _git(root, "rev-parse", "--verify", f"{accepted}^{{commit}}").decode().strip()
+    zip_commit = release["source"].get("commit")
+    comparisons = [
+        {"name": "ZIP commit", **compare_sources(f"git:{full_accepted}", str(zip_path), root)}
+    ]
+    for name, commit, file_set in links:
+        result = compare_sources(f"git:{full_accepted}", f"git:{commit}", root, file_set=file_set)
+        comparisons.append({"name": name, **result})
+    label_check: dict[str, Any] = {
+        "expected_form_adr_0071": "commit-sha=<40-hex accepted commit>",
+        "read": label,
+        "names_accepted_commit": bool(label)
+        and re.fullmatch(r"[0-9a-f]{7,40}", label or "") is not None
+        and full_accepted.startswith(label or "-"),
+    }
+    summary = [
+        {
+            "name": c["name"],
+            "file_set": c["file_set"],
+            "release_commit": (c["release"] or {}).get("commit"),
+            "added": c["added"],
+            "removed": c["removed"],
+            "changed": c["changed"],
+            "passed": c["passed"],
+        }
+        for c in comparisons
+    ]
+    return {
+        "check": "T-PKG-04 release linkage (ADR 0071, ADR 0073)",
+        "accepted_commit": full_accepted,
+        "zip": release["zip"],
+        "zip_commit": zip_commit,
+        "zip_verified": verification["passed"],
+        "zip_problems": verification["problems"],
+        "image_digest": image_digest,
+        "revision": revision,
+        "revision_label": label_check,
+        "comparisons": summary,
+        "passed": verification["passed"]
+        and bool(label_check["names_accepted_commit"])
+        and all(c["passed"] for c in comparisons),
+    }
+
+
+def _link(value: str) -> tuple[str, str, str]:
+    """`name=commit:set` for `release --link`."""
+    name, _, rest = value.partition("=")
+    commit, _, file_set = rest.rpartition(":")
+    if not name or not commit or file_set not in FILE_SETS:
+        raise argparse.ArgumentTypeError("use NAME=COMMIT:production or NAME=COMMIT:application")
+    return name, commit, file_set
+
+
 # ---------------------------------------------------------------- reproduction
 
 
@@ -1216,6 +1294,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         "evidence run before deployment; ADR 0073).",
     )
     compare.add_argument("--report", type=Path)
+    rel = sub.add_parser("release", help="Release manifest: T-PKG-04 linkage.")
+    rel.add_argument("--zip", type=Path, required=True)
+    rel.add_argument("--manifest", type=Path, required=True)
+    rel.add_argument("--accepted", required=True, help="The accepted commit C.")
+    rel.add_argument("--image-digest", required=True)
+    rel.add_argument("--revision", required=True)
+    rel.add_argument("--label", help="The revision's source_commit label, as read.")
+    rel.add_argument("--link", type=_link, action="append", default=[])
+    rel.add_argument("--report", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "build":
@@ -1227,6 +1314,17 @@ def main(argv: Sequence[str] | None = None) -> int:
                 final=args.final,
             )
             report = {k: v for k, v in report.items() if k != "files"}
+        elif args.command == "release":
+            report = release_manifest(
+                args.zip,
+                args.manifest,
+                accepted=args.accepted,
+                image_digest=args.image_digest,
+                revision=args.revision,
+                label=args.label,
+                links=args.link,
+            )
+            _write_report(args.report, report)
         elif args.command == "compare":
             report = compare_sources(args.accepted, args.release, file_set=args.file_set)
             if args.report:

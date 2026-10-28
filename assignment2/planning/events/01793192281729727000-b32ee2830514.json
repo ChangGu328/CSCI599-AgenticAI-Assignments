@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "e32aac05c8cc7fbbf8dd6843afacb0ec27c0885d",
+  "id": "01793192281729727000-b32ee2830514",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M10 packaging prepared for the final ZIP (not built): REQUIRED_FILES adds docs/cost_analysis.md (E45 checklist row); package_source.py release writes the T-PKG-04 release manifest from the ZIP, its release manifest, the accepted commit, the image digest, the revision, the read source_commit label, and NAME=COMMIT:SET evidence links, recording every comparison exactly as computed and passing only when all pass; 1 new test. SUBMISSION_CHECKLIST: item states at the final re-sync, the release step with C 8016915 and revision csci599-a2-00004-czm, and the M7, M8, M9 re-sync rows; README packaging text names release.",
+  "timestamp_utc": "2026-10-28T12:58:01.729742+00:00"
+}

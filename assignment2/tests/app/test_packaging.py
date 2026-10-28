@@ -41,6 +41,7 @@ from scripts.package_source import (
     key_content,
     main,
     readme_scan_problems,
+    release_manifest,
     scan_check,
     verify_package,
 )
@@ -894,3 +895,43 @@ def test_the_reproduction_records_each_installers_interpreter(tmp_path: Path) ->
     version = ".".join(str(n) for n in sys.version_info[:3])
     assert _interpreter([sys.executable], tmp_path) == version
     assert _interpreter([sys.executable, "-c", "raise SystemExit(3)"], tmp_path) is None
+
+
+@needs_git
+def test_the_release_manifest_records_every_comparison_as_computed(tmp_path: Path) -> None:
+    """T-PKG-04: a docs-only ZIP commit passes; an evaluation run on other code does not."""
+    repo, assignment = make_repo(tmp_path)
+    evaluated = git(repo, "rev-parse", "HEAD")  # the code an evaluation ran on
+    (assignment / "src/a.py").write_text("VALUE = 2\n", encoding="utf-8")
+    git(repo, "commit", "-qam", "a later fix, then deployed")
+    accepted = git(repo, "rev-parse", "HEAD")
+    (assignment / "README.md").write_text("# final documents\n", encoding="utf-8")
+    git(repo, "commit", "-qam", "docs after deployment")
+    out = tmp_path / "out"
+    manifest = build_package(out, root=assignment, commit="HEAD")
+    zip_path = built_zip(manifest, out)
+    release = zip_path.with_name(zip_path.stem + ".manifest.json")
+    common = {
+        "accepted": accepted,
+        "image_digest": "sha256:" + FAKE_HASH,
+        "revision": "fixture-00001",
+        "root": assignment,
+    }
+    linked = release_manifest(
+        zip_path,
+        release,
+        label=accepted[:12],
+        links=[
+            ("deployed checks", accepted, "production"),
+            ("evaluation", evaluated, "application"),
+        ],
+        **common,
+    )
+    by_name = {c["name"]: c for c in linked["comparisons"]}
+    assert by_name["ZIP commit"]["passed"] and by_name["deployed checks"]["passed"]
+    assert by_name["evaluation"]["changed"] == ["src/a.py"] and not by_name["evaluation"]["passed"]
+    assert linked["revision_label"]["names_accepted_commit"] and not linked["passed"]
+    clean = release_manifest(zip_path, release, label=accepted[:12], links=[], **common)
+    assert clean["passed"]
+    for label in (None, "unknown", evaluated[:12]):
+        assert not release_manifest(zip_path, release, label=label, links=[], **common)["passed"]

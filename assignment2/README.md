@@ -196,6 +196,8 @@ python3 scripts/package_source.py build --commit HEAD --output .artifacts/releas
 python3 scripts/package_source.py verify --zip <zip> --manifest <zip>.manifest.json --gitleaks both
 python3 scripts/package_source.py reproduce --zip <zip> --report <fresh path>
 python3 scripts/package_source.py compare --accepted git:<accepted commit> --release <zip>
+python3 scripts/package_source.py release --zip <zip> --manifest <zip>.manifest.json --accepted <commit> \
+  --image-digest <digest> --revision <revision> --label <source_commit label> --report <fresh path>
 ```
 
 `build` packages the assignment as committed, leaves out `.env`, keys, the generated
@@ -208,7 +210,8 @@ and rescans it; `reproduce` extracts it into an empty directory, installs, rebui
 what it can of the index without paid calls, runs the tests, and starts the app;
 `compare` checks that the ZIP has exactly the production files of the build that was
 deployed and accepted (ADR 0071), or, with `--set application`, that evaluation evidence
-ran on the same application files (ADR 0073).
+ran on the same application files (ADR 0073); `release` writes the release manifest
+that records every such comparison, the image digest, and the revision (T-PKG-04).
 
 ## Secret scanning
 
