@@ -678,10 +678,18 @@
           text: `Tavily MCP tool discovery ${event.status === "ok" ? `succeeded: ${(event.tools || []).join(", ")}` : `failed (${event.error_kind || "error"})`}.`,
         };
       case "mcp_tool_call": {
-        const query = event.arguments && (event.arguments.query || event.arguments.urls);
+        // A page read (tavily_extract, by the Research or the Summary Agent) names its pages
+        // rather than a search query (G70, item H).
+        const args = event.arguments || {};
+        const urls = Array.isArray(args.urls) ? args.urls : args.urls ? [args.urls] : [];
+        const what = args.query
+          ? ` for "${shorten(args.query, 120)}"`
+          : urls.length
+            ? ` to read ${plural(urls.length, "web page")} (${shorten(urls.join(", "), 160)})`
+            : "";
         return {
           label: "MCP tool call",
-          text: `${agent} called ${event.tool} on Tavily MCP${query ? ` for "${shorten(query, 120)}"` : ""}: ${event.status}${event.result_count !== undefined && event.result_count !== null ? `, ${plural(event.result_count, "result")}` : ""}${event.latency_ms ? `, ${seconds(event.latency_ms)}` : ""}${event.error_kind ? ` (${event.error_kind})` : ""}.`,
+          text: `${agent} called ${event.tool} on Tavily MCP${what}: ${event.status}${event.result_count !== undefined && event.result_count !== null ? `, ${plural(event.result_count, "result")}` : ""}${event.latency_ms ? `, ${seconds(event.latency_ms)}` : ""}${event.error_kind ? ` (${event.error_kind})` : ""}.`,
         };
       }
       case "tool_call":
@@ -930,7 +938,7 @@
     item.id = `cite-${turn.id}-${citation.marker}`;
     const head = el("div", "citation-head");
     head.appendChild(el("span", `marker marker-${String(citation.marker)[0].toLowerCase()}`, citation.marker));
-    head.appendChild(el("span", "citation-kind", citation.source_kind === "chunk" ? "Corpus chunk" : "Web page"));
+    head.appendChild(el("span", "citation-kind", citationKind(citation)));
     item.appendChild(head);
     if (citation.source_kind === "chunk") {
       const id = el("p", "citation-id");
@@ -957,15 +965,28 @@
       actions.appendChild(show);
       item.appendChild(actions);
       item.appendChild(text);
-    } else {
+    } else if (citation.source_kind === "web" || safeUrl(citation.url)) {
       const doc = el("p", "citation-doc");
       const url = safeUrl(citation.url);
       doc.appendChild(link(url, citation.title || url || "Untitled web page", "source-link"));
       item.appendChild(doc);
       item.appendChild(el("p", "citation-url", url ? new URL(url).host : "(URL unavailable)"));
+    } else {
+      // A source without a page, such as text the user pasted (G70): its title and a
+      // short excerpt, as text.
+      item.appendChild(el("p", "citation-doc", citation.title || "Untitled source"));
+      const excerpt = citation.excerpt || citation.text || "";
+      if (excerpt) item.appendChild(el("p", "citation-url", shorten(excerpt, 200)));
     }
     item.appendChild(el("p", "citation-meta", `Found by ${agentName(citation.agent)} with ${citation.tool}`));
     return item;
+  }
+
+  function citationKind(citation) {
+    if (citation.source_kind === "chunk") return "Corpus chunk";
+    if (citation.source_kind === "web") return "Web page";
+    if (/user|pasted/.test(String(citation.source_kind || ""))) return "Text you provided";
+    return safeUrl(citation.url) ? "Web page" : "Source";
   }
 
   async function toggleChunk(chunkId, button, target) {

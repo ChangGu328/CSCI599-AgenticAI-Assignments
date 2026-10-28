@@ -263,6 +263,7 @@ function snapshot() {
       text: byId["citations-empty"].textContent,
     },
     citations: byId["citation-list"].children.length,
+    citationItems: byId["citation-list"].children.map((li) => li.textContent),
     trace: texts(byClass(byId["trace-list"], "trace-text")),
     healthBadge: byId["health-badge"].textContent,
     query: byId.query.value,
@@ -1485,3 +1486,65 @@ def test_a_new_tab_starts_a_new_stored_session() -> None:
     shot = out["snapshots"]["s"]
     assert out["historyRequests"] == []
     assert len(shot["storage"][KEY]) >= 32 and shot["session"] == shot["storage"][KEY]
+
+
+# ------------------------------------------------------------------ H: Summary URLs (G70)
+
+
+def test_a_page_read_and_a_pasted_text_source_read_plainly() -> None:
+    """H (G70): a tavily_extract call names the pages it read (trace row and progress
+    line), and a source without a page, such as text the user pasted, is listed as such
+    instead of as a web page with no URL. (The pasted-text kind name here is a stand-in
+    until a2-m6's exact shape is relayed.)"""
+    url = "https://peps.python.org/pep-0008/"
+    working = [
+        trace("turn_start", query_chars=5),
+        trace(
+            "mcp_tool_call",
+            agent="summary",
+            node="summary",
+            tool="tavily_extract",
+            arguments={"urls": [url]},
+            status="ok",
+            result_count=1,
+        ),
+    ]
+    pasted = {
+        "marker": "S1",
+        "source_kind": "user_text",
+        "title": "Text you pasted in this question",
+        "excerpt": "Readability counts.",
+        "agent": "summary",
+        "tool": "user_text",
+    }
+    steps = [
+        {"do": "respond", "frames": working, "after": "hold"},
+        {"do": "send", "query": f"Summarize this page: {url}"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "working"},
+        {"do": "stop"},
+        {"do": "advance", "ms": 50},
+        {
+            "do": "respond",
+            "frames": [
+                ["token", {"text": "The text says readability counts [S1]."}],
+                ["citation", pasted],
+                turn_end(citations=1),
+                done(citations=1),
+            ],
+        },
+        {"do": "send", "query": "Summarize the following text: Readability counts."},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "pasted"},
+    ]
+    shots = run(steps)["snapshots"]
+    working_shot = shots["working"]
+    assert working_shot["turns"][0]["progress"] == ["Summary Agent read 1 web page: 1 result."]
+    assert (
+        f"Summary Agent called tavily_extract on Tavily MCP to read 1 web page ({url}): ok, "
+        "1 result." in working_shot["trace"]
+    )
+    item = shots["pasted"]["citationItems"][0]
+    assert item.startswith("S1Text you provided")
+    assert "Text you pasted in this question" in item and "Readability counts." in item
+    assert "URL unavailable" not in item and "Web page" not in item
