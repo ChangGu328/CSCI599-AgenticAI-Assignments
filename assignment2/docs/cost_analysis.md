@@ -47,20 +47,28 @@ to price every model attempt as it ends; the traces carry that cost.
 ### 1-3. Provider, model, tokens, and price per query
 
 The live traces record every model attempt with its provider, exact model, token
-usage, and priced cost. The tables are in `docs/evaluation.md` Section 5:
+usage, and priced cost. The tables, with tokens by provider and model, are in
+`docs/evaluation.md` Section 4.3:
 
-- **Frozen RAGAS set, live** (25 corpus questions, one turn at a time): pending the
-  M9b live run.
-- **Mixed live turns kept by M8** (15 sequential turns: corpus, web, summary, data,
-  compound, greeting, general knowledge; `planning/evidence/m8-live-smoke-settings-20261028.json`
-  and `planning/evidence/m8-live-full-20261028.json`): mean USD 0.0824 per query,
-  median USD 0.0546, highest USD 0.4194 (a compound web question that ran two
-  agents, eleven Tavily calls, and long Anthropic summaries). By role per query:
-  research USD 0.0380, summary 0.0356, final answer 0.0065, supervisor 0.0019,
-  data 0.0004.
+- **Frozen RAGAS set, live** (25 corpus questions, one turn at a time, M9b run of
+  2026-10-28, `planning/evidence/m9b-live-gap-run-20261028T112531Z.json`): mean
+  USD 0.0263 per query, median USD 0.0215, highest USD 0.0589. By role per query:
+  research USD 0.0209 (OpenAI `gpt-6-sol`), final answer 0.0035 (OpenAI),
+  supervisor 0.0019 (Gemini). Tokens: OpenAI 191,274 input and 14,195 output in 88
+  attempts (USD 0.61); Gemini 37,270 input and 5,080 output in 50 attempts
+  (USD 0.05).
+- **Held-out suite B, live** (12 cases, 16 turns of mixed requests): mean
+  USD 0.0277 per query, median USD 0.0129, highest USD 0.1599.
+- **M8's other live checks** (18 turns: corpus, web, summary, data, compound,
+  greeting, general knowledge, follow-up; summarized in
+  `planning/evidence/m9b-live-records-summary-20261028.json`): mean USD 0.0688 per
+  query, median USD 0.0369, highest USD 0.4194 (a compound web question that ran
+  two agents, eleven Tavily calls, and long Anthropic summaries). By role per
+  query: research USD 0.0317, summary 0.0296, final answer 0.0055, supervisor
+  0.0017, data 0.0003.
 - **Ten concurrent summary turns kept by M8:** mean USD 0.0204 per query.
-- **M9a RAGAS run, local** (`routed`, the same 25 questions): mean USD 0.0209 per
-  question (Section 2 of `docs/evaluation.md`).
+- **M9a RAGAS run, local** (`routed`, the same 25 questions, an earlier build):
+  mean USD 0.0209 per question (Section 2 of `docs/evaluation.md`).
 
 What drives the cost: the Research and Summary agents' calls with long source context
 (Anthropic's long-context tier for summaries, OpenAI's reasoning tier for grounded
@@ -85,8 +93,11 @@ cost.
 ### 6. Cloud Run compute
 
 The service runs with 1 vCPU and 2 GiB, CPU always allocated (instance-based
-billing), at least 0 and at most 3 instances, 10 requests per instance at once
-(read back by M8: `planning/evidence/m8-live-smoke-settings-20261028.json`).
+billing), at most 3 instances, 10 requests per instance at once (read back by M8:
+`planning/evidence/m8-live-smoke-settings-20261028.json`). It was deployed with at
+least 0 instances; since the owner's decision of 2026-10-28T11:09:56Z it keeps one
+instance warm for grading (`planning/evidence/m8-settled-service-20261028.json`),
+and the owner sets the minimum back to 0 after grading.
 Instance-based billing charges the whole life of an instance, from start to
 termination, with a minimum of one minute, and Cloud Run "might keep instances idle"
 up to 15 minutes after their last request
@@ -100,8 +111,11 @@ up to 15 minutes after their last request
   for a 30-second turn, and about USD 0.00003 for each of ten concurrent 11-second
   turns sharing one instance.
 - The free tier is worth USD 5.22 a month (240,000 x 0.000018 + 450,000 x 0.000002
-  at Tier 1 prices), which covers about 55 instance-hours at the us-west2 rate, far
-  more than coursework and grading use.
+  at Tier 1 prices), which covers about 55 instance-hours at the us-west2 rate.
+- Keeping one instance warm is billed for every second it runs: about USD 2.28 a
+  day (86,400 x 0.0000264), so the free tier covers a little over two days of it.
+  This is the largest infrastructure cost while the minimum is 1; per query it
+  depends only on how many queries arrive while the instance is kept.
 
 ### 7. Persistence (Firestore)
 
@@ -118,13 +132,14 @@ USD 0.00001. Storage stays far below the free GiB.
 
 | Component | Typical corpus question | Web or summary question | Basis |
 | --- | --- | --- | --- |
-| Models | pending the M9b live run (local: USD 0.021) | USD 0.02 to 0.15, up to 0.42 | live traces, provider-priced tokens |
+| Models | USD 0.026 mean (0.015 to 0.059) | USD 0.02 to 0.16, up to 0.42 | live traces, provider-priced tokens |
 | Query embedding | under USD 0.00001 | under USD 0.00001 | token estimate |
 | Tavily | usually none | free plan; USD 0.016 to 0.18 if paid | credit rules |
-| Cloud Run | USD 0.0004 to 0.025 | USD 0.0008 to 0.025 | instance time at the us-west2 rate |
+| Cloud Run | USD 0.0004 to 0.025, plus USD 2.28 a day while one instance is kept warm | USD 0.0008 to 0.025, plus the same | instance time at the us-west2 rate |
 | Firestore | under USD 0.0001 | under USD 0.0001 | bound from the saver design |
 
-The models dominate; infrastructure is covered by free tiers at this scale.
+Per query, the models dominate, and infrastructure is covered by free tiers at
+this scale; the one standing cost is the warm instance kept for grading.
 
 ## Release-time action
 

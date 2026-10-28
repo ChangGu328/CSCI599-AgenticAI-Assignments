@@ -7,12 +7,23 @@ cost per query, and the comparison across the routed LLM providers.
 | --- | --- | --- |
 | [1. RAGAS metrics](#1-ragas-metrics) | measured once (2026-10-28, passed) | local, on the merged M6 build (milestone part M9a) |
 | [2. Provider comparison](#2-comparison-across-the-routed-providers) | measured in the same run | local, same run |
-| [3. Routing exercised](#3-routing-exercised-in-real-turns) | measured in the same run | local, routed configuration only |
-| [4. Latency](#4-latency) | pending M9b | the deployed Cloud Run URL |
-| [5. Cost per query](#5-cost-per-query) | pending M9b | the deployed URL, with dated prices and bills |
+| [3. Routing exercised](#3-routing-exercised-in-real-turns) | measured in the same run and live (2026-10-28) | local (routed configuration) and the deployed service |
+| [4. Latency](#4-latency) | measured live (2026-10-28) | the deployed Cloud Run URL: warm from the M9b run and M8's live runs, cold from M8's cold-start record (milestone part M9b) |
+| [5. Cost per query](#5-cost-per-query) | measured live (2026-10-28) | provider-priced token usage in the live traces; infrastructure in `docs/cost_analysis.md` |
 
 Nothing in this file is an estimate presented as a measurement. A section without
 numbers says so.
+
+**Evaluated builds.** Sections 1 and 2 scored commit `57fb809` (the M6 freeze build,
+application digest `22cbea3f...`, Section 1.5). Sections 3 to 5 measured the deployed
+image `sha256:4bed118e...` (`planning/evidence/m8-batch-b-deploy-record-20261028.json`),
+whose application files equal this document's commit file for file (M8's freeze
+record of tree `182b214`, `planning/evidence/m8-freeze-20261028.json`; the corpus
+files are not listed there), application digest `2613d8dc...`. The two builds differ
+in 14 application files: fixes to the page, the chat API, history, usage limits, the
+executor, the state guard, and redaction, and to the research, summary, and
+final-answer prompts, which now ask for a PEP's status and target Python version. The
+RAGAS scores were not measured again on the deployed build.
 
 ## 1. RAGAS metrics
 
@@ -145,7 +156,8 @@ one `<path>:<sha256>` line per file in sorted path order, recorded under
 `source_digests` in the run report. These files are identical to those of the M6
 merge on main (`02d9a38`). The scores describe a build only if its application
 digest is the same; a build with any changed application file was not scored by
-this run. To print the digest of a checkout, run from the assignment directory:
+this run. The deployed build differs in 14 application files (see "Evaluated builds"
+at the top). To print the digest of a checkout, run from the assignment directory:
 
 ```bash
 uv run python -c "from src.eval.ragas_eval import source_digests; print(source_digests()['application_digest'])"
@@ -293,10 +305,12 @@ rows; under the same Anthropic judge `forced-anthropic` scores 0.754.
   lowest answer relevance, at about 2.7 times the routed cost per query.
 - An all-Gemini system is the cheapest (about half the routed cost) but has the
   lowest faithfulness and context precision.
-- Latency here is local, with all four configurations running at once; the live
-  latency is M9b.
+- Latency here is local, with all four configurations running at once. The live
+  latency of the deployed (routed) system is in Section 4.
 
 ## 3. Routing exercised in real turns
+
+### 3.1 The M9a run (local)
 
 From the routed configuration of this run only (forced-provider runs are not
 counted; table in Section 1.5):
@@ -314,21 +328,306 @@ counted; table in Section 1.5):
   live held-out and grader-task runs are where the other agents and providers are
   exercised.
 
+### 3.2 Live turns on the deployed service
+
+Every routed live turn on record counts here: the M9b run of the frozen set, held-out
+suite B, and M8's other live checks, concurrent turns, and cold samples, 71 turns in
+all (the table "Routing in live turns" at the end of Section 4).
+
+- Each configured provider handles a share of normal live calls: Google answered 153
+  calls, OpenAI 177, and Anthropic 39. Every one of the 369 model attempts succeeded
+  on the provider its rule chose; none was a fallback.
+- Anthropic's calls come from `summary.long_context` (summaries of PEPs and web pages)
+  and `research.long_context` (research whose sources pass the long-context
+  threshold). In the frozen set alone, as in the M9a run, every question went to the
+  Research Agent, so Anthropic answered none of those turns.
+- Eight of the ten rules fired. `data_sql.escalate` and `finalize.long_context` never
+  fired live. Each is covered by a forced-signal offline test: `data_sql.escalate` by
+  `tests/app/test_data_agent_sql_safety.py` (a failing SQL attempt escalates the Data
+  Agent's next call) and `tests/app/test_graph_e2e.py`, and `finalize.long_context`
+  by `tests/app/test_router_rules.py` (agent results above the long-context
+  threshold).
+
+### 3.3 Known limitation: a compound question can stay with one agent
+
+Held-out suite B (`planning/evidence/m8-heldout-suite-b-live-20261028T111329Z.json`)
+was written independently and run once on the deployed service (revision
+`csci599-a2-00002-ngw`, the same image; USD 0.959 including its judge). It passed 11 of
+12 cases and 42 of 43 criteria, with no inconclusive case and no system error. The
+suite passes only when every case passes, so it is recorded as failed (T-LIVE-03,
+live).
+
+- The one failure is B05, a compound question. Its criterion B05-c1 requires two or
+  more specialized agents in the turn; the supervisor sent the question to the
+  Research Agent only and then finished. The answer met B05's other three criteria
+  (corpus and web sources, chunk and web citations, and the content check).
+- Compound routing works in other live turns. In M8's full run
+  (`planning/evidence/m8-live-full-20261028.json`), `web-compound-two-agents` ran the
+  Research Agent and then the Summary Agent, and `compound-data-research` ran the
+  Data Agent and then the Research Agent.
+- The weakness (items G2 and G24 of
+  `planning/evidence/rubric-gap-audit-d528e58-20261027.md`): the supervisor can
+  judge one agent's result sufficient for a question with two parts and finish, so
+  such a question may be answered by one agent alone.
+- The owner decided on 2026-10-28 to record and disclose this result without a fix
+  (`planning/prompts/2026-10-28T113456Z-m8-suite-b-b05-record-and-disclose.md`).
+  Fixing it would turn suite B into regression evidence and need a fresh,
+  independently written suite.
+
 ## 4. Latency
 
-Pending M9b: per-query wall-clock time broken down by retrieval, LLM calls, and
-total, time to first token, and cold-start versus warm figures, measured against the
-deployed Cloud Run URL. Warm figures will be the representative latency, with the
-cold start reported separately. The local timings recorded with the M9a run are not
-a substitute.
+All figures are from the deployed service, `https://csci599-a2-ir4mkrsy5a-wl.a.run.app`
+(us-west2, 1 vCPU, 2 GiB, CPU always allocated, up to 10 requests per instance).
+`src/eval/live_latency.py` measures each turn in two ways:
+
+- **Client times**, on the measuring machine's clock: response headers (TTFB), the
+  first answer token (TTFT), and the `done` frame (total).
+- **Server times**, from the turn's own trace frames: the total; retrieval (the
+  retriever's own timing: query embedding, vector and lexical search, fusion); LLM
+  calls (every model attempt); web search and extract (Tavily calls); and everything
+  else (orchestration, prompt building, loading and saving the conversation). The
+  server TTFT is when the final-answer call's answering attempt started plus its time
+  to first text.
+
+### 4.1 Warm latency (representative)
+
+The M9b run sent the 25 frozen-set questions one at a time, each in a new session, on
+2026-10-28 from 11:25Z to 11:33Z. The service has kept one instance warm since the
+owner's decision of 11:09:56Z (minimum instances 1, for grading), so these are warm,
+steady-state figures:
+
+- TTFT p50 14.4 s (p90 20.3 s); total p50 16.5 s (p90 22.7 s).
+- LLM calls take 92.6 percent of the server time, retrieval 3.8 percent (p50 0.51 s
+  per turn), web search 2.7 percent, and everything else about 1 percent.
+- The network and streaming add about 0.1 s: client and server TTFT differ by
+  0.10 s at p50.
+
+**Why the TTFT is close to the total.** Only the final answer streams. Before its
+first token a turn runs the supervisor (Gemini, p50 5.0 s for its two calls), the
+agent's tool loop (Research, p50 7.7 s of model time plus retrieval), and then the
+final-answer call. That call's own first text arrives 0.97 s after it starts (p50),
+in line with the handout's 1.5 to 2 s warm figure for a single streamed model call,
+and the rest of the answer streams in about 1.5 s (p50).
+
+Other live turns on the same image (tables below):
+
+- Held-out suite B (12 cases, 16 turns, revision 00002-ngw; 11 of 12 cases passed,
+  Section 3.3): TTFT p50 11.7 s, total p50 12.4 s; small talk 3.4 s, a compound
+  question 65.2 s.
+- M8's other checks (corpus, web, summary, data, compound, greeting): TTFT p50
+  24.4 s; web questions are the slowest (a compound web question took 96.8 s).
+- Ten concurrent summary turns on one instance all completed: TTFT p50 10.3 s, total
+  p50 11.1 s.
+
+### 4.2 Cold start
+
+M8's cold-start record (`planning/evidence/m8-live-cold-20261028.json`, T-LIVE-06)
+woke the service from zero instances once by each entry path:
+
+- **Chat request first** (a corpus question to a sleeping service): the response
+  headers took 10.3 s while the new instance started, then the first token arrived
+  at 27.4 s and the answer finished at 28.5 s. The warm TTFT of the frozen set's
+  corpus questions is 14.4 s (p50).
+- **Page first** (a browser opening the URL): the page took 5.8 s while the instance
+  started. The web question asked next ran on the started instance (TTFT 46.4 s, like
+  the warm web questions of M8's checks).
+
+These are single samples; the handout's reference cold TTFT is 20 to 25 s. With
+one instance kept warm, graders should see the warm figures; keeping it costs about
+USD 2.28 a day (`docs/cost_analysis.md`).
+
+### 4.3 Tables
+
+<!-- BEGIN m9b-live (rendered by src.eval.live_render; do not edit) -->
+
+Live run: `planning/evidence/m9b-live-gap-run-20261028T112531Z.json` (questions SHA-256 `20995cfb698a...`, 25 of 25 turns completed, passed: True; spent $0.6567 of a $1.5000 cap; instance replaced during the run: False; `/health` before the run took 0.11 s).
+
+Kept live records: `planning/evidence/m9b-live-records-summary-20261028.json` (read from a2/m8-cloud-run at d7197f8, assignment2/planning/evidence/ (read with git show; not merged): `m8-live-smoke-settings-20261028.json`, `m8-live-full-20261028.json`, `m8-live-durable-phase1-20261028.json`, `m8-live-durable-phase2-20261028.json`, `m8-live-cold-20261028.json`, `m8-heldout-suite-b-live-20261028T111329Z.json`).
+
+#### Warm steady-state latency: the frozen set, one turn at a time
+
+| Measure | n | p50 | p90 | mean | min | max |
+| --- | --- | --- | --- | --- | --- | --- |
+| Time to first token, client (s) | 25 | 14.42 | 20.31 | 16.34 | 10.48 | 40.17 |
+| Total, client (s) | 25 | 16.50 | 22.75 | 17.96 | 11.57 | 41.19 |
+| Time to first token, server (s) | 25 | 14.32 | 20.21 | 16.23 | 10.39 | 40.03 |
+| Total, server (s) | 25 | 16.41 | 22.66 | 17.86 | 11.43 | 41.05 |
+| LLM calls (s) | 25 | 15.38 | 21.44 | 16.54 | 10.57 | 38.48 |
+| Retrieval (ms) | 25 | 513 | 1219 | 679 | 224 | 2236 |
+| Web search and extract (s) | 25 | 0.00 | 2.68 | 0.48 | 0.00 | 3.49 |
+| Everything else (s) | 25 | 0.22 | 0.32 | 0.15 | -0.30 | 1.10 |
+
+Share of the summed server time of 25 turns: LLM calls 92.6%, retrieval 3.8%, web 2.7%, other tools 0.0%, everything else 0.9%. Tool calls of one agent round run at once, so the parts can add up to more than the total and the remainder can be negative.
+
+| Question type | n | TTFT p50 (s) | Total p50 (s) | LLM p50 (s) | Retrieval p50 (ms) | Cost mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| fact | 11 | 15.84 | 16.94 | 14.50 | 442 | $0.0248 |
+| multi | 5 | 14.24 | 16.28 | 15.38 | 1035 | $0.0332 |
+| rationale | 5 | 11.82 | 14.40 | 12.91 | 293 | $0.0228 |
+| summary | 4 | 15.09 | 17.25 | 16.51 | 352 | $0.0261 |
+
+#### Held-out suite B on the deployed service, one turn at a time
+
+| Measure | n | p50 | p90 | mean | min | max |
+| --- | --- | --- | --- | --- | --- | --- |
+| Time to first token, client (s) | 16 | 11.73 | 32.28 | 16.59 | 2.54 | 63.34 |
+| Total, client (s) | 16 | 12.42 | 34.24 | 17.50 | 3.41 | 65.20 |
+| Time to first token, server (s) | 16 | 11.70 | 32.25 | 16.55 | 2.50 | 63.30 |
+| Total, server (s) | 16 | 12.39 | 34.21 | 17.46 | 3.34 | 65.15 |
+| LLM calls (s) | 16 | 11.01 | 33.91 | 16.07 | 3.06 | 54.34 |
+| Retrieval (ms) | 16 | 0 | 823 | 290 | 0 | 1345 |
+| Web search and extract (s) | 16 | 0.00 | 3.16 | 1.59 | 0.00 | 19.08 |
+| Everything else (s) | 16 | 0.27 | 0.40 | -0.48 | -9.24 | 0.49 |
+
+Share of the summed server time of 16 turns: LLM calls 92.0%, retrieval 1.7%, web 9.1%, other tools 0.0%, everything else -2.8%. Tool calls of one agent round run at once, so the parts can add up to more than the total and the remainder can be negative.
+
+| Category | n | TTFT p50 (s) | Total p50 (s) | LLM p50 (s) | Retrieval p50 (ms) | Cost mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| adversarial | 2 | 9.54 | 9.90 | 9.38 | 246 | $0.0073 |
+| ambiguous | 1 | 42.23 | 44.01 | 43.64 | 0 | $0.1599 |
+| compound | 1 | 63.34 | 65.20 | 54.34 | 959 | $0.1054 |
+| corpus | 1 | 9.97 | 10.65 | 9.48 | 651 | $0.0127 |
+| data | 1 | 18.08 | 20.05 | 19.72 | 0 | $0.0181 |
+| follow_up | 5 | 12.00 | 12.67 | 12.20 | 298 | $0.0138 |
+| other | 1 | 4.75 | 5.07 | 4.78 | 0 | $0.0014 |
+| out_of_scope | 1 | 6.06 | 6.63 | 6.35 | 0 | $0.0015 |
+| small_talk | 1 | 2.54 | 3.41 | 3.06 | 0 | $0.0020 |
+| summary | 1 | 22.33 | 24.47 | 24.17 | 0 | $0.0373 |
+| web | 1 | 14.11 | 14.63 | 11.01 | 0 | $0.0215 |
+
+#### Other live turns kept by M8 (client times and model time only)
+
+| Measure | n | p50 | p90 | mean | min | max |
+| --- | --- | --- | --- | --- | --- | --- |
+| Time to first token, client (s) | 18 | 24.44 | 47.15 | 25.45 | 3.65 | 91.11 |
+| Total, client (s) | 18 | 25.91 | 48.47 | 27.54 | 4.10 | 96.85 |
+| LLM calls (s) | 18 | 23.60 | 37.68 | 22.80 | 3.87 | 75.29 |
+
+| Query | n | TTFT p50 (s) | Total p50 (s) | LLM p50 (s) | Retrieval p50 (ms) | Cost mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| ambiguous-short | 1 | 25.50 | 27.44 | 25.39 | - | $0.0516 |
+| compound-data-research | 1 | 45.55 | 46.26 | 28.72 | - | $0.0808 |
+| data-count | 1 | 10.53 | 10.88 | 10.60 | - | $0.0057 |
+| doc-summary | 1 | 32.81 | 36.16 | 35.89 | - | $0.1501 |
+| durable-followup | 1 | 5.77 | 6.07 | 5.52 | - | $0.0010 |
+| durable-turn1 | 1 | 4.55 | 5.06 | 4.74 | - | $0.0013 |
+| general-knowledge | 1 | 10.97 | 11.37 | 8.76 | - | $0.0131 |
+| greeting | 1 | 3.69 | 4.75 | 4.51 | - | $0.0013 |
+| rag-docstring | 2 | 19.03 | 20.05 | 18.45 | - | $0.0193 |
+| reset-new-session | 1 | 3.65 | 4.10 | 3.87 | - | $0.0010 |
+| smoke-summary | 1 | 10.80 | 12.48 | 11.89 | - | $0.0220 |
+| web-compound-two-agents | 1 | 91.11 | 96.85 | 75.29 | - | $0.4194 |
+| web-current | 2 | 46.40 | 48.95 | 36.17 | - | $0.1386 |
+| web-summary-council | 1 | 25.72 | 29.49 | 24.90 | - | $0.0546 |
+| web-summary-free-threading | 1 | 28.17 | 33.54 | 30.61 | - | $0.0554 |
+| web-summary-pypi | 1 | 28.45 | 33.31 | 30.42 | - | $0.0657 |
+
+#### Ten concurrent turns kept by M8
+
+| Measure | n | p50 | p90 | mean | min | max |
+| --- | --- | --- | --- | --- | --- | --- |
+| Time to first token, client (s) | 10 | 10.30 | 11.73 | 10.32 | 8.52 | 12.93 |
+| Total, client (s) | 10 | 11.10 | 12.52 | 11.17 | 9.38 | 13.81 |
+| LLM calls (s) | 10 | 10.65 | 12.10 | 10.78 | 9.13 | 13.41 |
+
+#### Cold start (minimum instances 0, one sample per entry path)
+
+| First request | New instance | Page load (s) | TTFB (s) | TTFT (s) | Total (s) | Question | Cost |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| get-first | True | 5.78 | 0.15 | 46.39 | 48.45 | web | $0.1031 |
+| post-first | True | - | 10.28 | 27.40 | 28.52 | corpus | $0.0124 |
+
+#### Cost per query on the deployed service (provider-priced token usage)
+
+Frozen set:
+
+| Turns | mean | p50 | p90 | min | max |
+| --- | --- | --- | --- | --- | --- |
+| 25 | $0.0263 | $0.0215 | $0.0445 | $0.0149 | $0.0589 |
+
+| Role | Cost per query | Share | Model time p50 in turns it ran (s) |
+| --- | --- | --- | --- |
+| finalize | $0.00351 | 13.4% | 2.23 |
+| research | $0.02088 | 79.5% | 7.69 |
+| supervisor | $0.00188 | 7.2% | 4.99 |
+
+| Provider/model | Attempts | Input tokens | Cached input | Output | Reasoning | Cost |
+| --- | --- | --- | --- | --- | --- | --- |
+| `google/gemini-3.8-flash` | 50 | 37,270 | 0 | 5,080 | 933 | $0.0470 |
+| `openai/gpt-6-sol` | 88 | 191,274 | 0 | 14,195 | 3,160 | $0.6097 |
+
+Tavily calls in 25 turns: `tavily_search` 4. They are not in the token cost: a search costs 1 credit (basic) or 2 (advanced) and an extract 1 or 2 per five URLs, within the free 1,000 credits a month, then USD 0.008 per credit.
+
+Held-out suite B:
+
+| Turns | mean | p50 | p90 | min | max |
+| --- | --- | --- | --- | --- | --- |
+| 16 | $0.0277 | $0.0129 | $0.0714 | $0.0014 | $0.1599 |
+
+| Role | Cost per query | Share | Model time p50 in turns it ran (s) |
+| --- | --- | --- | --- |
+| data | $0.00082 | 2.9% | 7.07 |
+| finalize | $0.00317 | 11.4% | 1.51 |
+| research | $0.01151 | 41.5% | 5.52 |
+| summary | $0.01068 | 38.6% | 24.79 |
+| supervisor | $0.00153 | 5.5% | 4.67 |
+
+Tavily calls in 16 turns: `tavily_extract` 1, `tavily_search` 6. They are not in the token cost: a search costs 1 credit (basic) or 2 (advanced) and an extract 1 or 2 per five URLs, within the free 1,000 credits a month, then USD 0.008 per credit.
+
+Other live turns kept by M8:
+
+| Turns | mean | p50 | p90 | min | max |
+| --- | --- | --- | --- | --- | --- |
+| 18 | $0.0688 | $0.0369 | $0.1538 | $0.0010 | $0.4194 |
+
+| Role | Cost per query | Share | Model time p50 in turns it ran (s) |
+| --- | --- | --- | --- |
+| data | $0.00031 | 0.4% | 3.82 |
+| finalize | $0.00550 | 8.0% | 2.72 |
+| research | $0.03168 | 46.0% | 16.11 |
+| summary | $0.02963 | 43.0% | 16.59 |
+| supervisor | $0.00171 | 2.5% | 4.73 |
+
+Tavily calls in 18 turns: `tavily_extract` 6, `tavily_search` 31. They are not in the token cost: a search costs 1 credit (basic) or 2 (advanced) and an extract 1 or 2 per five URLs, within the free 1,000 credits a month, then USD 0.008 per credit.
+
+#### Routing in live turns (answered calls by provider)
+
+| Run | Turns | Google | OpenAI | Anthropic |
+| --- | --- | --- | --- | --- |
+| Frozen set (this run) | 25 | 50 | 88 | 0 |
+| Held-out suite B | 16 | 37 | 32 | 4 |
+| Other M8 turns | 18 | 42 | 39 | 15 |
+| Concurrent M8 turns | 10 | 20 | 10 | 20 |
+| Cold samples | 2 | 4 | 8 | 0 |
+| All live turns | 71 | 153 | 177 | 39 |
+
+Route events by rule, all live turns: `data_sql.fast` 10, `finalize.complex_direct` 1, `finalize.direct` 7, `finalize.integrate` 63, `research.grounded` 113, `research.long_context` 2, `summary.long_context` 37, `supervisor.fast` 136.
+
+Rules that never fired live: `data_sql.escalate`, `finalize.long_context`.
+
+<!-- END m9b-live -->
 
 ## 5. Cost per query
 
-Pending M9b: cost per query on the deployed service from provider-reported token
-usage and dated prices, reconciled with provider bills where available, with
-embedding, Tavily, Cloud Run, and Firestore costs, following the instructor's
-`cost_analysis.md` method. The M9a run's token-based cost per query per
-configuration will appear in Section 2.
+Cost per query is provider-reported token usage in the live traces times the dated
+prices in `src/llm/pricing.py` (re-verified on 2026-10-28,
+`planning/evidence/m9b-pricing-verification-20261028.json`); the server prices every
+model attempt as it ends. The tables are in Section 4.3.
+
+- **Frozen set** (corpus questions): mean USD 0.0263, p50 USD 0.0215, highest
+  USD 0.0589. The Research Agent's OpenAI calls are 79.5 percent of it, the final
+  answer 13.4 percent, and the supervisor's Gemini calls 7.2 percent.
+- **Held-out suite B** (mixed requests): mean USD 0.0277, p50 USD 0.0129, highest
+  USD 0.1599.
+- **M8's other checks** (more web and summary requests): mean USD 0.0688, p50
+  USD 0.0369, highest USD 0.4194 (a compound web question with two agents and eleven
+  Tavily calls).
+- The same 25 questions cost USD 0.0209 per question in the local M9a run and
+  USD 0.0263 live; the two builds differ (see "Evaluated builds" above).
+
+These are estimates from token counts, which the handout allows; they are not yet
+reconciled with provider bills. Query embeddings, Tavily credits, Cloud Run, and
+Firestore are in `docs/cost_analysis.md`; the models dominate.
 
 ## Reproducing
 
@@ -346,3 +645,21 @@ uv run --frozen python -m src.eval.ragas_eval --online --env-file .env \
 
 `--validate` and `--plan` make no network call. `--online` makes paid provider
 calls and needs the corpus index (built by `python -m src.rag.ingest build`).
+
+The live latency and cost figures (Sections 3.2, 4, and 5):
+
+```sh
+uv run --frozen python -m src.eval.live_latency --plan \
+    --questions evaluation/m9/ragas_questions_v2.json \
+    --freeze-record planning/evidence/m9a-ragas-set-freeze-v2-20261028.json
+uv run --frozen python -m src.eval.live_latency --online --url <deployed URL> \
+    --questions evaluation/m9/ragas_questions_v2.json \
+    --freeze-record planning/evidence/m9a-ragas-set-freeze-v2-20261028.json \
+    --max-usd <cap> --report <fresh path>
+uv run --frozen python -m src.eval.live_latency --from-records <live reports...> \
+    --source-ref <where they were read> --report <fresh path>
+uv run --frozen python -m src.eval.live_render <live run report> <records summary>
+```
+
+`--online` sends real chat turns to the deployed service, which spends provider
+credit; `--from-records` and `live_render` make no network call.

@@ -61,3 +61,17 @@ def test_render_shows_every_metric_configuration_and_rule(tmp_path: Path) -> Non
     assert "`research.long_context`" in text  # rules that never fired are named
     found = rendered_block("intro\n\n" + text + "\nafter\n")
     assert found == ("planning/evidence/example.json", text)
+
+
+def test_live_block_matches_its_evidence() -> None:
+    """The M9b block equals `src.eval.live_render` applied to the files it names."""
+    from src.eval import live_render
+
+    document = DOC.read_text(encoding="utf-8")
+    found = live_render.rendered_block(document)
+    assert found is not None, "docs/evaluation.md has no M9b live block"
+    live_path, records_path, block = found
+    live = json.loads((ROOT / live_path).read_text(encoding="utf-8"))
+    records = json.loads((ROOT / records_path).read_text(encoding="utf-8"))
+    assert block == live_render.render(live, live_path, records, records_path)
+    assert "Pending M9b" not in document

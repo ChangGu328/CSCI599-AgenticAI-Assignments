@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0069-snapshot-20261028.md",
+      "sha256": "36ab9fabfaae01dcca890f25fb916d70ff28e0de0c1bd10e59f56ef3e4b20bd7"
+    }
+  ],
+  "git_commit": "d1b591dd891b93a5615859fa3956b9894ae6cb3a",
+  "id": "01793188131148432000-8a0905d01c37",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0069: M9b reuses M8's six live reports (read by git show at d7197f8, summarized with their SHA-256) and adds one owner-approved gap run of the frozen set (passed, USD 0.6567); the runner was restored to the approved 00d9406 before the run; the run's raw report is kept outside the repository and the committed copy ASCII-normalizes 23 characters in 12 answers; warm, cold, server TTFT, and cost definitions; tables rendered from evidence with a drift test.",
+  "timestamp_utc": "2026-10-28T11:48:51.148448+00:00"
+}
