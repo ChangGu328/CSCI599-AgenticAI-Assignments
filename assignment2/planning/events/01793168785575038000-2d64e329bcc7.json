@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "aeb37f87d2df7a026f875bfd5040b77a956acb97",
+  "id": "01793168785575038000-2d64e329bcc7",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Review finding B6: the URL scrub ends a URL's authority at a non-ASCII character whose NFKC form is an authority delimiter inside the regular expression itself, so a run of chained URLs is one linear scan with no recursion; a 5,402-character user message of chained URLs no longer raises RecursionError in traces, stored state, or the turn. tests/app/test_m6_url_chain_scrub.py: 7 of 8 tests fail on 02d9a38.",
+  "timestamp_utc": "2026-10-28T06:26:25.575055+00:00"
+}

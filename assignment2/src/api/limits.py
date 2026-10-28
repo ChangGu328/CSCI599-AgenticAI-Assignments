@@ -12,9 +12,15 @@ blocked:
   an integer N is the N-th hop from the right (1 is the rightmost), for a load
   balancer that appends one more hop. Hops a client sends itself sit to the left and
   are ignored. Elsewhere the address is the socket peer;
-- a daily spend ceiling: once the `llm_call` trace costs of this UTC day (from the
-  dated price table, `src.llm.pricing`) reach `DAILY_SPEND_LIMIT_USD`, new turns are
-  refused until 00:00 UTC. A turn already running always finishes.
+- a daily spend ceiling: once the estimated cost of this UTC day's model attempts
+  (from the dated price table, `src.llm.pricing`) reaches `DAILY_SPEND_LIMIT_USD`,
+  new turns are refused until 00:00 UTC. A turn already running always finishes.
+  Each attempt is charged when it ends (`src.llm.executor.SPEND_METER`), and only
+  when it reached billing: its reported usage, or, for one without usage whose
+  provider answered (a stream the client left or a time limit cut after output
+  began), its estimated prompt and the text it streamed. An attempt the provider
+  rejected or never received is charged nothing, so an outage cannot reach the
+  ceiling (review findings B10 and F3).
 
 A refused request gets HTTP 429 with `Retry-After` and a plain message before any
 stream opens, so no model is called and nothing hangs. 0 turns either limit off.
@@ -74,9 +80,19 @@ def client_address(
 ) -> str:
     """The client's address: on Cloud Run the `X-Forwarded-For` hop at `hop` (counted
     from the right, where the front end appends what it saw), else the socket peer.
-    A header with fewer hops falls back to the peer."""
+    A header with fewer hops falls back to the peer.
+
+    A repeated header is one comma-joined list in order (RFC 9110, Section 5.3), so
+    every field line counts and the rightmost hop is the last value of the last line;
+    a client's own extra line can never become the key (review finding B11)."""
     if environ.get("K_SERVICE"):
-        hops = [h.strip() for h in headers.get("x-forwarded-for", "").split(",") if h.strip()]
+        getlist = getattr(headers, "getlist", None)  # Starlette's Headers keeps every line
+        lines = (
+            getlist("x-forwarded-for")
+            if callable(getlist)
+            else [headers.get("x-forwarded-for", "")]
+        )
+        hops = [h.strip() for h in ",".join(lines).split(",") if h.strip()]
         index = hop_index(hop)
         if len(hops) >= index:
             return hops[-index][:MAX_CLIENT_CHARS]

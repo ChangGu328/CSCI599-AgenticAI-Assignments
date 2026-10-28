@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "b478b2d73c360698751dfd88f905544a38b5f34a",
+  "id": "01793169082743274000-da88a2bf9dae",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Review finding B7: GuardedSaver runs the stored-state scrub inside its guarded write (aput and aput_writes), so a scrub failure is a recorded write failure: the turn completes, state_save reports failed, and /health shows the write failing, instead of a streamed answer ending in a turn error with nothing saved. tests/app/test_m6_scrub_in_write_guard.py: 2 of 2 tests fail on 02d9a38.",
+  "timestamp_utc": "2026-10-28T06:31:22.743300+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T070753Z-m6-owner-confirms-complete-with-t-live-03-failure.md",
+      "sha256": "e818dde079543147cfd83466324472c54cb037d1a640d721a94f13580a889969"
+    }
+  ],
+  "git_commit": "7e197dd5e035ce4948a37951f4b88fee4e0bdc10",
+  "id": "01793171701676661000-dc86cec4d2e7",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Owner confirmation, directly in the M6 session (about 2026-10-28T07:07Z), quoted exactly: \"Mark M6 complete in the ledger, with the T-LIVE-03 failure recorded as it is.\" Already in effect: 47801c7 (on main through PR #32, merged here in 91c545e) marks M6 complete with the exception stated (T-LIVE-03 local FAILED, 9 of 12 cases, 42 of 45 criteria, three causes); no second completion event is added. Record: planning/prompts/2026-10-28T070753Z-m6-owner-confirms-complete-with-t-live-03-failure.md.",
+  "timestamp_utc": "2026-10-28T07:15:01.676677+00:00"
+}

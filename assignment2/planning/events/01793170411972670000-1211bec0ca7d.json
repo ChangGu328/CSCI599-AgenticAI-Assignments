@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "cd3b3c8a3751a2a467f219c354a374cb57df6e79",
+  "id": "01793170411972670000-1211bec0ca7d",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Held-out evaluator fixes of the faf028b review (src/eval/heldout.py, scripts/freeze_record.py; written by a subagent under file ownership, reviewed here): B1/B13/B20 a new_session false case continues the previous case's session (a first case setting it is refused; the plan and the judge show it); B14 a non-stream response keeps its body and Retry-After; B15/B9/B16 records keep every trace event (bounded with explicit markers), subtasks, and source_kind; B17 a transport error is recorded per turn and the report is written incrementally and in a finally block; B18 judge errors are recorded and retried and each case gets passed, failed, or inconclusive, with a re-judge mode; B19 the judge model is a pinned literal recorded in the freeze; B21 the judge prompt marks the records as untrusted data; B22 the freeze record and report hash the generated index and metadata files and record the non-secret settings; B23 contradictory duplicate verdicts count as fail; A01-c4 /health is read before each case's first turn. tests/app/test_m6_heldout_fixes.py: 22 of 22 tests fail on 02d9a38. The faf028b freeze record is now stale for the evaluator group; M8 refreezes before suite B.",
+  "timestamp_utc": "2026-10-28T06:53:31.972690+00:00"
+}

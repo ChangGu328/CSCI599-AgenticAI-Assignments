@@ -244,7 +244,9 @@ async def test_store_work_after_the_answer_ends_soon_after_the_deadline(tmp_path
 
         async def aget_tuple(self, config: Any) -> Any:
             SlowReadBack.reads += 1
-            if SlowReadBack.reads > 2:  # the read-back after the turn
+            # The read-back after the turn is the second store read: LangGraph's own
+            # read at the start of the run uses the pre-turn read (review finding B2).
+            if SlowReadBack.reads > 1:
                 await asyncio.sleep(3600)
             return await super().aget_tuple(config)
 

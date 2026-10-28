@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "0d64765a3386b7641c6d47430b7da4990b7a227b",
+  "id": "01793177881723365000-2fa17ed8fed0",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Held-out evaluator fixes of the 52d0e8f review (src/eval/heldout.py; written by a subagent under file ownership, reviewed here): F7 a failed /health read is retried twice and recorded as an observation, never stopping or unjudging a case, and --rejudge takes a stopped case whose turns all ran; F5 SIGTERM and SIGHUP stop the run with a final report, and the partial log starts with the run header and has a line per finished turn and case; F10 a stream cut after its status line, an unparsable SSE frame, or a /health without valid JSON is a system_error and the case is judged; F11 turn cost is the app meter's change, with the llm_call sum as a floor; F12 the first judge call and each retry are admitted on an estimate and on the failed attempt's cost; F6 a case continuing one that did not run fully is not run, and earlier turns carry their HTTP status and storage; F8 health readings hold the bounded full payload plus a status view; F9 --rejudge sends the exact judge_input the first call sent. tests/app/test_m6_heldout_review_f.py: 22 of 22 fail on 52d0e8f.",
+  "timestamp_utc": "2026-10-28T08:58:01.723382+00:00"
+}

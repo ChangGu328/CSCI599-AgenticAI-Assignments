@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "24dd8ed8df1525c5c905beb2ced41ec73dd022b1",
+  "id": "01793172031670156000-0f140a562790",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Style fix: rewrap one line of the Summary prompt source (src/agents/prompts.py) that c514737 left at 103 characters, over ruff's E501 limit of 100; the exact-head check set at 24dd8ed failed on it and was stopped. The prompt string is byte-identical (same SHA-256 before and after). The commit helper now runs ruff check, ruff format --check, and mypy before each commit.",
+  "timestamp_utc": "2026-10-28T07:20:31.670172+00:00"
+}

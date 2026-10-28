@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T084212Z-m6-fixes-merge-m7-and-records.md",
+      "sha256": "4257dc4fa2d5921bd894a07f5f12c7ed3f9d93e4ae2ce79868e1da206817afba"
+    }
+  ],
+  "git_commit": "d6c6f6ecc99353f0d135b3c4f4a47ad56a658121",
+  "id": "01793176965479629000-15eb4e3f53de",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator routing captured (planning/prompts/2026-10-28T084212Z-m6-fixes-merge-m7-and-records.md): M7 merged as PR #34 (8574668, head bea128e, 2026-10-28T08:40:15Z); after F5 to F12, merge main into a2/m6-fixes with a merge commit, commit the owner's four-PR pre-approval record unchanged, link the PR #33 and #34 outcomes, run the exact-head set, update the PR comment draft, and report the head. No push, PR, or merge here; the 07:43Z order record belongs to M8.",
+  "timestamp_utc": "2026-10-28T08:42:45.479645+00:00"
+}

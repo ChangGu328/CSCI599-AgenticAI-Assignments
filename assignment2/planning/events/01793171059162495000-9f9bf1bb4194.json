@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T070400Z-m6-fixes-merge-main-pr-outcomes-and-flaky-test.md",
+      "sha256": "80e2e44488898fcbb277949f5175e65d82754f879fd84cadf221a5ec9b37fc48"
+    }
+  ],
+  "git_commit": "3aef2e4f14efad2d8c3928462a921a40e9c2b2d4",
+  "id": "01793171059162495000-9f9bf1bb4194",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator routing captured (planning/prompts/2026-10-28T070400Z-m6-fixes-merge-main-pr-outcomes-and-flaky-test.md): merge origin/main (e097961, PR #32) into a2/m6-fixes with a merge commit; record the PR #31 (02d9a38) and PR #32 (e097961) outcomes, confirmed with gh and git; ADR numbers 0090 to 0094 for this branch; prove the Tavily Retry-After test fix (date computed in the test body) with a delayed full-suite run and record it under ADR 0090; nothing more on a2/m6-state-acceptance.",
+  "timestamp_utc": "2026-10-28T07:04:19.162510+00:00"
+}

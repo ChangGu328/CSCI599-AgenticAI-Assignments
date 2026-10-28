@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-fixes-regression-power-v1-20261028.json",
+      "sha256": "d0f85611a7b08e1ea3b1f011b31549ed39e135e9b1b162a0b931d1f6891a2bec"
+    }
+  ],
+  "git_commit": "cb9372ed80357a1918a0efadcd210e2b57fb2e75",
+  "id": "01793170903964618000-0ab5b7ca04f5",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Regression power of the a2/m6-fixes changes against a git archive of main 02d9a38 (planning/evidence/m6-fixes-regression-power-v1-20261028.json): every new test file fails there (B6 7 of 8, B3/B8 2, B7 2, B5 2, B2 3 plus two fault-matrix cells, B11 2, B12 1 of 2, B4 2, B10 1 plus a module that cannot import, the evaluator 22, the header facts 4); the reviewer's probes for B5, B2, B12, B4, B10, and B1 were rerun on the fix. Full pytest on cb9372e: 1144 passed, 369 subtests.",
+  "timestamp_utc": "2026-10-28T07:01:43.964634+00:00"
+}

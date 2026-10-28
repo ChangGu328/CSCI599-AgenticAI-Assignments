@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "1fdea2e23ded2adc288da935fe9e04a79031f1d2",
+  "id": "01793169222655594000-a1136177d5c4",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Review finding B5 (major, a regression from M6): when the G1 answer round still asks for tools, the text sent with those calls is a preamble, not an answer, so it is dropped and one last call without tools writes the agent's answer from the evidence gathered; the cut is still traced as not_run and disclosed. tests/app/test_m6_answer_round_preamble.py: 2 of 2 tests fail on 02d9a38; test_m6_loop_guard.py's cut case now expects the corrected behavior; the reviewer's probes (probe_g1_preamble, probe_summary_preamble) give the real answer.",
+  "timestamp_utc": "2026-10-28T06:33:42.655612+00:00"
+}

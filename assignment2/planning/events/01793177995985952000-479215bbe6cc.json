@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0091-snapshot-20261028.md",
+      "sha256": "31e04ad1aef3133d7c26352bf12c2b3419cec6aeaddc57792724060f861fd520"
+    }
+  ],
+  "git_commit": "fb399f26092b58d0025e46fa6a9accb0d9012918",
+  "id": "01793177995985952000-479215bbe6cc",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0091 (planning/decisions/0091-m6-fixes-review-f1-f12.md, snapshot planning/evidence/adr-0091-snapshot-20261028.md): the fixes of the review of a2/m6-fixes at 52d0e8f, F1 to F12. F3 charges only attempts that reached billing, so an outage cannot reach the spend ceiling; F1, F2, and F4 complete the header-facts, list budget, and history-bound fixes; the evaluator handles SIGTERM and SIGHUP with a final report, retries /health, classifies system-side breaks, counts the app meter, gates judge calls on estimates and real costs, does not run a case continuing a broken one, keeps full /health readings, and re-judges with the exact saved judge input. The faf028b freeze stays stale; M8 refreezes.",
+  "timestamp_utc": "2026-10-28T08:59:55.985964+00:00"
+}

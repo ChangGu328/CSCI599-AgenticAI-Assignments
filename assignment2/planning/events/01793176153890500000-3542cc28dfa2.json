@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "808681aee392b740e3f530e1521ea9ce2d3649d6",
+  "id": "01793176153890500000-3542cc28dfa2",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Review finding F2 (nit): list_documents rows show the Python version as ' | Python X.Y' and the tool has its own 5,200-character budget (still inside the 6,000-character tool-log entry), so wide filters list at least as many PEPs as before the version was added (real database: Typing 49 of 49, against 40 at 52d0e8f). tests/app/test_m6_list_documents_budget.py fails on 52d0e8f; test_m6_pep_header_facts.py checks the shorter suffix.",
+  "timestamp_utc": "2026-10-28T08:29:13.890512+00:00"
+}

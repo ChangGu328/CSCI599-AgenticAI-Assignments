@@ -22,9 +22,10 @@ but nothing it asks for there runs. If it answers, the turn is an ordinary answe
 using every tool round is not a failure (rubric audit G1/G68, owner decision of
 2026-10-27T23:45:48Z, ADR 0044). Only if it still asks for tools are those calls
 traced as `not_run` with a notice and a Notes line (the guard stays visible when it
-really cuts a request, ADR 0025), and, if that message has no text, one last call
-without tools writes the answer. This loop guard bounds tool rounds; it never
-limits the length of an answer.
+really cuts a request, ADR 0025), the text sent with them is dropped (it is a
+preamble such as "Let me check one more source...", not an answer; review finding
+B5), and one last call without tools writes the answer. This loop guard bounds tool
+rounds; it never limits the length of an answer.
 
 A call that is not run gets a `not_run` trace event and a Notes line (ADR 0025,
 ADR 0029): calls beyond `AGENT_MAX_TOOL_CALLS_PER_ROUND` add a notice, and a call
@@ -606,11 +607,12 @@ class AgentLoop:
                 self._stop_if_cancelled()
                 continue
             self._round_limit_cut(round_no, calls, malformed)
-            text = str(message.text).strip()
-            if not text:
-                message = await self._call_model(round_no + 1, False, extra)
-                self._stop_if_cancelled()
-                text = str(message.text)
+            # Text sent with a tool call is a preamble ("Let me check one more
+            # source..."), not an answer, so it is dropped and one last call without
+            # tools writes the answer (review finding B5).
+            message = await self._call_model(round_no + 1, False, extra)
+            self._stop_if_cancelled()
+            text = str(message.text)
         checked = check_markers(text, self.run.registry)
         self.run.tracer.emit(
             "citation_check",

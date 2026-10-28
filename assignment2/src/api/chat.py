@@ -40,6 +40,7 @@ from src.api.runtime import Runtime
 from src.api.shutdown import SHUTDOWN_CODE, SHUTDOWN_MESSAGE, ShutdownNotice
 from src.api.sse import KEEPALIVE, FrameEvent, encode
 from src.graph import stream_turn
+from src.llm.executor import spend_meter
 from src.telemetry.redaction import Redactor
 
 logger = logging.getLogger("a2.api")
@@ -95,8 +96,10 @@ async def turn_frames(
     on_cost: Callable[[float], None] | None = None,
 ) -> AsyncIterator[Frame]:
     """Frames of one graph turn, in order, as they are produced. Never raises an
-    `Exception`; ends with `done`. `on_cost` gets each model call's estimated cost as
-    its `llm_call` event arrives (the daily spend ceiling, ADR 0044)."""
+    `Exception`; ends with `done`. `on_cost` gets the estimated cost of every model
+    attempt of the turn as the attempt ends, including one cut short because the
+    client left or the server stopped (the daily spend ceiling, ADR 0044; review
+    finding B10)."""
     started = time.monotonic()
     status = "completed"
     summary: dict[str, Any] = {}
@@ -104,60 +107,58 @@ async def turn_frames(
     answer_chars = 0
     agent_answered = False
     try:
-        async for item in stream_turn(
-            runtime.graph, runtime.deps, query, session_id, turn_id=turn_id
-        ):
-            kind = item.get("kind")
-            if kind == "trace":
-                if item.get("type") == "llm_call" and on_cost is not None:
-                    with contextlib.suppress(Exception):
-                        on_cost(float(item.get("total_cost_usd") or 0.0))
-                if item.get("type") == "turn_end":
-                    summary = _summary(item)
-                    if item.get("status") == "error":
-                        status = "error"
-                yield "trace", item
-            elif kind == "token":
-                yield (
-                    "token",
-                    {
-                        "turn_id": turn_id,
-                        "text": item.get("text", ""),
-                        "provider": item.get("provider"),
-                    },
-                )
-            elif kind == "token_reset":
-                yield (
-                    "token",
-                    {
-                        "turn_id": turn_id,
-                        "text": "",
-                        "reset": True,
-                        "provider": item.get("provider"),
-                        "reason": item.get("failure"),
-                    },
-                )
-            elif kind == "citation":
-                yield "citation", {key: value for key, value in item.items() if key != "kind"}
-            elif kind == "error":
-                status = "error"
-                logger.warning("chat turn %s ended with a graph error", turn_id)
-                yield (
-                    "error",
-                    {
-                        "turn_id": turn_id,
-                        "code": "turn_failed",
-                        "message": str(item.get("message") or "The turn failed."),
-                    },
-                )
-            elif kind == "result":
-                state = item.get("state") or {}
-                answer_status = state.get("answer_status") or None
-                answer_chars = len(str(state.get("final_answer") or ""))
-                agent_answered = any(
-                    str(result.get("answer") or "").strip()
-                    for result in state.get("agent_results") or []
-                )
+        with spend_meter(on_cost):
+            async for item in stream_turn(
+                runtime.graph, runtime.deps, query, session_id, turn_id=turn_id
+            ):
+                kind = item.get("kind")
+                if kind == "trace":
+                    if item.get("type") == "turn_end":
+                        summary = _summary(item)
+                        if item.get("status") == "error":
+                            status = "error"
+                    yield "trace", item
+                elif kind == "token":
+                    yield (
+                        "token",
+                        {
+                            "turn_id": turn_id,
+                            "text": item.get("text", ""),
+                            "provider": item.get("provider"),
+                        },
+                    )
+                elif kind == "token_reset":
+                    yield (
+                        "token",
+                        {
+                            "turn_id": turn_id,
+                            "text": "",
+                            "reset": True,
+                            "provider": item.get("provider"),
+                            "reason": item.get("failure"),
+                        },
+                    )
+                elif kind == "citation":
+                    yield "citation", {key: value for key, value in item.items() if key != "kind"}
+                elif kind == "error":
+                    status = "error"
+                    logger.warning("chat turn %s ended with a graph error", turn_id)
+                    yield (
+                        "error",
+                        {
+                            "turn_id": turn_id,
+                            "code": "turn_failed",
+                            "message": str(item.get("message") or "The turn failed."),
+                        },
+                    )
+                elif kind == "result":
+                    state = item.get("state") or {}
+                    answer_status = state.get("answer_status") or None
+                    answer_chars = len(str(state.get("final_answer") or ""))
+                    agent_answered = any(
+                        str(result.get("answer") or "").strip()
+                        for result in state.get("agent_results") or []
+                    )
         if status == "completed" and answer_status == "fallback" and not agent_answered:
             # The final-answer model failed and no agent produced a result, so the
             # streamed text is only the fallback notice: the turn is reported as
@@ -285,6 +286,21 @@ async def event_stream(
             elif event == "done":
                 done_sent = True
                 break
+        while stopping and not done_sent:
+            # Frames the turn already produced go out first, so a turn that finished
+            # just before the notice is not reported as stopped (review finding B12).
+            try:
+                item = queue.get_nowait()
+            except asyncio.QueueEmpty:
+                break
+            if item is _END:
+                break
+            event, data = cast(Frame, item)
+            yield _encode(event, data, redactor)
+            if event == "error":
+                error_sent = True
+            elif event == "done":
+                done_sent = True
         if stopping and shutdown is not None and not done_sent:
             # The server is shutting down: stop the turn first (bounded, shielded from
             # the request's own cancellation), then end the stream with error and done.
