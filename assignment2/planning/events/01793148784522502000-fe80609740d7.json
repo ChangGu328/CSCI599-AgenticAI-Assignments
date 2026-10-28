@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-prep-t-pkg-03-uv-c24925e-20261028.json",
+      "sha256": "61fa6812f002ce0ee047a23cb834085a0f8212733e164549460617e06fdc9eb5"
+    }
+  ],
+  "git_commit": "c24925e1cf7038e6e3816a2fa7d642e621e5d36f",
+  "id": "01793148784522502000-fe80609740d7",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-PKG-03 preparation run 1 (uv, offline) from the ZIP of c24925e (sha256 0b30df5e...): extract outside any repository, 41 foundation tests, uv sync, free corpus verification (745 files, 711 admitted, 16,591 chunks, chunk plan matches the tracked manifest), build-db, 779 pytest passed and 2 skipped, and the app start (health 200 degraded without credentials, page 200) passed; verify_index failed because the run copied only chroma_index/ in place of the paid build and not its index_manifest.json. Fault in the reproduction step, fixed in the next commit; the report is kept unchanged.",
+  "timestamp_utc": "2026-10-28T00:53:04.522529+00:00"
+}

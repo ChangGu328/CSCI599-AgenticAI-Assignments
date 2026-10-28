@@ -699,14 +699,21 @@ def reproduce(
             steps.append(step)
             steps.append(_skip("embeddings (ingest build)", "paid OpenAI call; not run here"))
             if index_from is not None:
-                shutil.copytree(index_from, root / "chroma_index")
+                # The paid `ingest build` writes the vector index and its manifest; copy
+                # both from an earlier build. build-db then rebuilds the database for free.
+                shutil.copytree(index_from / "chroma_index", root / "chroma_index")
+                built = root / "data" / "generated" / "index_manifest.json"
+                built.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(index_from / "data" / "generated" / "index_manifest.json", built)
                 for name, module in (
                     ("metadata database rebuild (ingest build-db, free)", "src.rag.ingest"),
                     ("index check (verify_index, free)", "src.rag.verify_index"),
                 ):
                     args = [*run, module] + (["build-db"] if module == "src.rag.ingest" else [])
                     step = _step(name, args, root)
-                    step["index"] = "copied from an existing build in place of the paid step"
+                    step["index"] = (
+                        "index and its manifest copied from an earlier build (the paid step)"
+                    )
                     steps.append(step)
             else:
                 steps.append(_skip("metadata database rebuild", "needs a vector index"))
@@ -806,7 +813,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     repro.add_argument("--installer", choices=("uv", "pip", "both"), default="uv")
     repro.add_argument("--offline", action="store_true", help="uv sync --offline; no download.")
     repro.add_argument("--corpus-archive", type=Path, help="The pinned GitHub archive to reuse.")
-    repro.add_argument("--index-from", type=Path, help="An existing chroma_index to copy in.")
+    repro.add_argument(
+        "--index-from",
+        type=Path,
+        help="An assignment directory whose chroma_index/ and data/generated/"
+        "index_manifest.json (the paid build's outputs) are copied in.",
+    )
     repro.add_argument("--keep", action="store_true", help="Keep the temporary directory.")
     args = parser.parse_args(argv)
     try:
