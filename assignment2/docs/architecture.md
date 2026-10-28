@@ -58,7 +58,7 @@ flowchart TB
   UI -- "status badge" --> HEALTH
   UI -- "Show chunk text" --> CHUNK
   subgraph GRAPH["LangGraph StateGraph over AgentState (src/graph)"]
-    SUP["supervisor<br/>writes next_agent, routing_reason, subtask,<br/>hop_count, route_history"]
+    SUP["supervisor<br/>writes next_agent, routing_reason, subtask,<br/>hop_count, route_history, llm_routes,<br/>agent_errors, notices"]
     RA["Research Agent"]
     SA["Summary Agent"]
     DA["Data Agent"]
@@ -74,7 +74,8 @@ flowchart TB
   DA -- "agent_results, agent_errors, llm_routes, notices" --> SUP
   FIN -- "tokens, trace events, citations (stream items)" --> CHAT
   RA -. "search_corpus" .-> IDX[("Chroma vector index<br/>+ SQLite FTS5 BM25")]
-  SA -. "list_documents, get_document" .-> IDX
+  SA -. "get_document" .-> IDX
+  SA -. "list_documents" .-> DB
   DA -. "describe_schema, run_sql (read-only)" .-> DB[("PEP metadata SQLite")]
   RA -. "tavily_search, tavily_extract" .-> MCPC["TavilyMCP: one shared client"]
   SA -. "tavily_search" .-> MCPC
@@ -151,7 +152,7 @@ per-turn lists with LangGraph's `Overwrite`, which bypasses their append reducer
 | `list_documents` | Summary | Lists PEP numbers by status, type, topic, title, author, or year from the metadata database |
 | `get_document` | Summary | Reads one whole PEP in document order (all its chunks) |
 | `describe_schema` | Data | Shows the metadata database's tables, columns, and value notes |
-| `run_sql` | Data | Runs one read-only SQLite SELECT (Section 7.6) |
+| `run_sql` | Data | Runs one read-only SQLite SELECT (Section 7.8) |
 <!-- tools:end -->
 
 - **Distinct prompts and tools.** Each agent has its own system prompt
@@ -336,10 +337,15 @@ dimension that drives each decision (handout Section 5.3).
 | `fallback.next_healthy` | Any call | Primary not configured, circuit open, or context window too small; or the attempt failed (provider error, timeout, refusal, empty or invalid output) | same tier | - | Next healthy provider in the tier's fixed order | fallback |
 <!-- routing-rules:end -->
 
-Typical turns with no failures. `tests/app/test_router_*.py` (T-ROUTE-03) checks
-these sequences.
+Typical turns with no failures. The middle column lists the rules a turn uses, not
+every call: the supervisor makes one call per routing hop plus the call that decides to
+finish (so a one-agent turn has two `supervisor.fast` calls), and an agent makes one
+call per round (an agent that searches and then answers makes two calls of its rule).
+A one-hop corpus question therefore makes five calls: supervisor, research twice,
+supervisor, finalize. `tests/app/test_router_rules.py` (T-ROUTE-03) checks these turns
+as call sequences, including the finishing supervisor call.
 
-| Turn | Calls and providers | Companies |
+| Turn | Rules used (providers) | Companies |
 | --- | --- | --- |
 | A corpus question | supervisor.fast (Gemini), research.grounded (OpenAI), finalize.integrate (OpenAI) | 2 |
 | A current-events question with web results | supervisor.fast (Gemini), research.grounded (OpenAI), finalize.integrate (OpenAI) | 2 |
@@ -458,7 +464,8 @@ ADR 0021 records these values and the alternatives considered; ADR 0022 removed
   limits bound waiting; they never cap output.
 - **Streaming fallback.** If a streamed attempt fails after it has emitted text, the
   stream yields a reset, and the page discards that partial text before the
-  fallback's tokens arrive.
+  fallback's tokens arrive. The finalize step also resets the stream when it falls back
+  to the agents' results or repairs the citations (Section 8.2).
 
 The `llm_route` payload of a grounded research answer, with no failures:
 
@@ -950,7 +957,7 @@ one `event:` line and one `data:` line of ASCII JSON:
 | Frame | When | Data |
 | --- | --- | --- |
 | `trace` | Each orchestration step, as it happens | The trace event: `type`, `seq`, `turn_id`, `at`, `elapsed_ms`, and its fields (Section 8.4) |
-| `token` | Each piece of the final answer, as the model streams it | `text`, `provider`; or `reset: true` with `reason` when a provider fallback discards the text streamed so far |
+| `token` | Each piece of the final answer, as the model streams it | `text`, `provider`; or `reset: true` with `reason` when the text streamed so far is discarded: a provider failure kind (a fallback to the next provider), a finalize error kind (`llm_error` or `finalize_exception`, when the agents' results are shown instead), or `citation_repair` (the answer is resent with a Sources line) |
 | `citation` | After the answer, one per cited source | `marker` (`S#` or `W#`), `source_kind`, `title`, `url`, `agent`, `tool`; for chunks also `chunk_id`, `pep_number`, `section_path` |
 | `error` | A failure the turn could not absorb | `code` (`turn_failed`, `stream_failed`, `turn_timeout`, `frame_failed`, `service_unavailable`, `providers_unavailable`, `no_agent_result`), `message` (fixed text plus an exception class, never exception details) |
 | `done` | Always, and always last | `status` (`completed` or `error`), `session_id`, `answer_status`, `answer_chars`, `elapsed_ms`, `summary` (hops, agents, providers, companies, citations) |
@@ -1158,15 +1165,18 @@ Handout coverage of this section (DEP-08), and its state now:
   before the image, never in Git or the source ZIP) and no `.env`, keys, or
   `node_modules`.
 - **Service (M8).** Cloud Run, deployed only through `deploy.sh`: Cloud Build to
-  Artifact Registry, then a deploy by image digest, with a request timeout of 300
-  seconds (covering the 240-second turn deadline), concurrency 10, minimum 0 and
-  maximum 3 instances, memory sized from the measured index, and a startup probe on
-  `/health`. Every Assignment 2 resource is named `csci599-a2` and labeled
+  Artifact Registry, with a request timeout of 300 seconds (covering the 240-second
+  turn deadline), concurrency 10, and minimum 0 and maximum 3 instances. The plan
+  (`planning/IMPLEMENTATION_PLAN.md` Section 3.9) also deploys by image digest and adds a
+  startup probe on `/health`; M8 confirms both on the real project, together with the
+  memory size (at least 1 GiB, from the measured index) and the Cloud Build service
+  account's roles, as the README's deploy draft says. Every Assignment 2 resource is named `csci599-a2` and labeled
   `app=csci599-a2`; the project is shared with Assignment 1, whose resources are never
   touched (ADR 0010). Region `us-west2` (plan D11, reconfirmed before M8).
 - **Credentials.** Provider and Tavily keys reach the service from outside the source
   tree (plan D6: Secret Manager references, reconfirmed before M8); values are never
-  printed or committed. `.env.example` lists every variable with placeholders only.
+  printed or committed. `.env.example` lists every setting in `src/config.py`, with
+  placeholders only.
 - **Cold start.** Startup makes no network call that can stop the app; warm-up runs in
   the background; the page shows a wake-up notice for a slow first byte.
 
