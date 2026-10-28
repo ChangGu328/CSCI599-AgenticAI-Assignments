@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "81a56b61fd2ae615d0be23b5142d48a0f37a56aa",
+  "id": "01793164823380953000-712fbf5b3a3e",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Coordinator verdict at about 2026-10-28T05:20Z (planning/prompts/2026-10-28T052000Z-m6-freeze-verdict.md): freeze now on the merge of de3596c (39cb31c and its records); the export check of 1eec57f and the quick review of 416dca7..1eec57f found no blocking or major issue; three minor findings (a harness near-copy double, the 802ff9b label, stale ADR 0049 table wording) go to a2-m6-ui's post-freeze follow-up; the freeze and completion records state that the 802ff9b null-limit wording (finding 7) is in the freeze and findings 2 to 6 and 8 are not; then send the freeze commit SHA, take suite A, and start runs 1 to 3.",
+  "timestamp_utc": "2026-10-28T05:20:23.380974+00:00"
+}
