@@ -285,6 +285,21 @@ async def event_stream(
             elif event == "done":
                 done_sent = True
                 break
+        while stopping and not done_sent:
+            # Frames the turn already produced go out first, so a turn that finished
+            # just before the notice is not reported as stopped (review finding B12).
+            try:
+                item = queue.get_nowait()
+            except asyncio.QueueEmpty:
+                break
+            if item is _END:
+                break
+            event, data = cast(Frame, item)
+            yield _encode(event, data, redactor)
+            if event == "error":
+                error_sent = True
+            elif event == "done":
+                done_sent = True
         if stopping and shutdown is not None and not done_sent:
             # The server is shutting down: stop the turn first (bounded, shielded from
             # the request's own cancellation), then end the stream with error and done.
