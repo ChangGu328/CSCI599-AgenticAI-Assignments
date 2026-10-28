@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0060-snapshot-20261028.md",
+      "sha256": "3339c364cea886dc0d04bac817078815253c559881650288eb04cd84625dd7fc"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793146615246863000-9087ce4e455a",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0060: M9 split into M9a (RAGAS and provider quality, local, after the M6 freeze, not M8) and M9b (live latency, TTFT, cold start, cost after M8); M9 completes only when both pass; MILESTONES, TEST_PLAN, and freeze-list edits proposed, not applied.",
+  "timestamp_utc": "2026-10-28T00:16:55.246900+00:00"
+}

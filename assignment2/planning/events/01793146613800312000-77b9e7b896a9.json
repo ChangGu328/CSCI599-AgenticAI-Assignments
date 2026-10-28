@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T234548Z-rubric-audit-decisions.md",
+      "sha256": "8ab562f4663ac788e17576a769caf3688d4cdbc009126b59153feea9db384607"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793146613800312000-77b9e7b896a9",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions after the coordinator's rubric gap audit of d528e58 (copied unchanged, identical to the a2-m6 and M10-prep copies): all four pre-freeze changes for M6; start both M9a and M10 preparation in parallel; decide submission timing closer to the due time.",
+  "timestamp_utc": "2026-10-28T00:16:53.800349+00:00"
+}
