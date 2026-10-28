@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T040515Z-coordinator-full-review-e1-e45.md",
+      "sha256": "48321943c666c028478cd4c31c63c23d1bd911b00500f669dd1f7deb08604db9"
+    }
+  ],
+  "git_commit": "9b55602ce3c81b0774782db2043f1e888e61dae1",
+  "id": "01793160345812120000-2de8daf9019e",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator instruction after the verified review of a2/m9-evaluation at 41c6ae6: fix E42 first (the M6 freeze stores sources without text, so RAGAS would get empty contexts and still pass; fix in src/eval only, fail closed, test on an uncommitted scratch merge with a2/m6-state-acceptance), then majors E11, E12/E1, E13, E2/E21 and minors; E43 decided: evidence linked on src minus src/eval, static, main.py, uv.lock, requirements.txt, data/corpus.",
+  "timestamp_utc": "2026-10-28T04:05:45.812137+00:00"
+}

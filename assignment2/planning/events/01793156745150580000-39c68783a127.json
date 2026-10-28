@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T030029Z-m9a-m7-battery-approval.md",
+      "sha256": "b0e269a867e821838a2be107fbfc9d061f846377f84714811f3adf6b760d8052"
+    }
+  ],
+  "git_commit": "4687db4a05d161ef650552810df4e5dfedec2752",
+  "id": "01793156745150580000-39c68783a127",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decision relayed by the coordinator (copied unchanged; identical to the a2-m7 copy): the M9a paid run may run on battery with a 20 percent floor (no new turn or judge pass below 20 percent; estimate up front whether the battery lasts the run, else stop and ask); every other precondition unchanged.",
+  "timestamp_utc": "2026-10-28T03:05:45.150595+00:00"
+}

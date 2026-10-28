@@ -1,0 +1,9 @@
+{
+  "issues": [
+    "English/credential/text validation failed: tests/app/test_eval_frozen_set.py",
+    "Git index English/credential/text validation failed: tests/app/test_eval_frozen_set.py"
+  ],
+  "limitations": "Not a natural-language proof, exhaustive security scan, or agent test.",
+  "passed": false,
+  "scope": "Foundation structure, ASCII guard, known-secret patterns, ledger integrity"
+}

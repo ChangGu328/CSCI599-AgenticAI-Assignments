@@ -1,0 +1,165 @@
+{
+  "captured_at_utc": "2026-10-28T04:54:22.627897+00:00",
+  "compared_items": 120,
+  "distinct_main_peps": 24,
+  "heading_problems": [],
+  "index_problems": [],
+  "labels_valid": true,
+  "network_calls": 0,
+  "overlap_flags": [
+    {
+      "compared_id": "R07",
+      "compared_source": "evaluation/m2/dev_retrieval_questions.json",
+      "id": "R01",
+      "jaccard": 0.158,
+      "reasons": [
+        "shared labels PEP 572 'scope of the target'"
+      ]
+    },
+    {
+      "compared_id": "A01",
+      "compared_source": "evaluation/m2/acceptance_retrieval_questions.json",
+      "id": "R01",
+      "jaccard": 0.033,
+      "reasons": [
+        "shared labels PEP 572 'scope of the target'"
+      ]
+    },
+    {
+      "compared_id": "D02",
+      "compared_source": "evaluation/m2/dev_ragas_dry_run.json",
+      "id": "R01",
+      "jaccard": 0.214,
+      "reasons": [
+        "shared labels PEP 572 'scope of the target'"
+      ]
+    },
+    {
+      "compared_id": "document-summary",
+      "compared_source": "evaluation/m4/dev_live_queries.json",
+      "id": "R01",
+      "jaccard": 0.0,
+      "reasons": [
+        "shared labels PEP 572 'scope of the target'"
+      ]
+    },
+    {
+      "compared_id": "document-summary",
+      "compared_source": "evaluation/m4/dev_live_queries_v2.json",
+      "id": "R01",
+      "jaccard": 0.0,
+      "reasons": [
+        "shared labels PEP 572 'scope of the target'"
+      ]
+    },
+    {
+      "compared_id": "document-summary",
+      "compared_source": "evaluation/m4/dev_live_queries_v3.json",
+      "id": "R01",
+      "jaccard": 0.0,
+      "reasons": [
+        "shared labels PEP 572 'scope of the target'"
+      ]
+    },
+    {
+      "compared_id": "A34",
+      "compared_source": "evaluation/m2/acceptance_retrieval_questions.json",
+      "id": "R10",
+      "jaccard": 0.13,
+      "reasons": [
+        "shared labels PEP 602 'annual release cadence'"
+      ]
+    },
+    {
+      "compared_id": "R34",
+      "compared_source": "evaluation/m2/dev_retrieval_questions.json",
+      "id": "R19",
+      "jaccard": 0.091,
+      "reasons": [
+        "shared labels PEP 563 'abstract'; PEP 563 'enabling the future behavior in python 3.7'; PEP 563 'implementation'; PEP 649 'abstract'; PEP 649 'comparison of annotation semantics'; PEP 649 'overview'"
+      ]
+    },
+    {
+      "compared_id": "A13",
+      "compared_source": "evaluation/m2/acceptance_retrieval_questions.json",
+      "id": "R19",
+      "jaccard": 0.04,
+      "reasons": [
+        "shared labels PEP 563 'abstract'; PEP 649 'abstract'; PEP 649 'comparison of annotation semantics'; PEP 649 'overview'"
+      ]
+    },
+    {
+      "compared_id": "A15",
+      "compared_source": "evaluation/m2/acceptance_retrieval_questions.json",
+      "id": "R21",
+      "jaccard": 0.04,
+      "reasons": [
+        "shared labels PEP 517 'source trees'; PEP 518 'build-system table'"
+      ]
+    },
+    {
+      "compared_id": "R20",
+      "compared_source": "evaluation/m2/dev_retrieval_questions.json",
+      "id": "R24",
+      "jaccard": 0.048,
+      "reasons": [
+        "shared labels PEP 405 'isolation from system site-packages'"
+      ]
+    }
+  ],
+  "pep_overlap_information": {
+    "frozen_set_peps": [
+      308,
+      318,
+      380,
+      405,
+      420,
+      440,
+      448,
+      465,
+      475,
+      479,
+      484,
+      517,
+      518,
+      526,
+      563,
+      570,
+      572,
+      601,
+      602,
+      604,
+      616,
+      618,
+      649,
+      678,
+      750,
+      758,
+      765,
+      3129,
+      3134
+    ],
+    "shared_peps": [
+      405,
+      440,
+      484,
+      517,
+      518,
+      563,
+      570,
+      572,
+      602,
+      618,
+      649
+    ]
+  },
+  "questions": 25,
+  "questions_file": "evaluation/m9/ragas_questions_v2.json",
+  "questions_sha256": "20995cfb698a893894ea375bc12b2077b59b1c93b3c27556aca064a4981c8a1b",
+  "type_counts": {
+    "fact": 11,
+    "multi": 5,
+    "rationale": 5,
+    "summary": 4
+  }
+}

@@ -1,0 +1,38 @@
+{
+ "captured_at_utc": "2026-10-28T12:10:39.598241+00:00",
+ "purpose": "The local exact-head check set (ADR 0005) for a2/m9-evaluation at 5fc4d67, after the owner's 11:54Z RAGAS decision was applied and before the main merge that follows M8's PR.",
+ "head": "5fc4d67be40ae63bb73c0f8da51e80cc0d2d37c8",
+ "base": "origin/main b885b6f (merged in 1570ce8); a2/m8-cloud-run not merged",
+ "recorder_runs_clean_tree": {
+  "pytest": 0,
+  "ruff": 0,
+  "ruff_format": 0,
+  "mypy": 0,
+  "foundation_tests": 0,
+  "dependency_audit": 0,
+  "compatibility_offline": 0,
+  "labels": "m9-head-*"
+ },
+ "standalone_copy": {
+  "method": "git archive of assignment2 at the head into an empty scratch folder; no parent files and no Git metadata",
+  "uv_sync_locked_dev": 0,
+  "foundation_tests": "OK (2 skipped)",
+  "workflow_check": "passed",
+  "pytest": "1365 passed, 2 skipped, 539 subtests passed"
+ },
+ "gitleaks_8_30_1": {
+  "assignment2_history": {
+   "command": "gitleaks git . --config assignment2/.gitleaks.toml --redact=100 --log-opts='5fc4d67 -- assignment2'",
+   "result": "no leaks found",
+   "exit": 0
+  },
+  "full_history": {
+   "command": "gitleaks git . --config assignment1/.gitleaks.toml --redact=100 --log-opts=--all --baseline-path assignment2/security/gitleaks-a1-config-baseline-20261027.json",
+   "result": "no leaks found",
+   "exit": 0
+  },
+  "staged": "every commit on this branch went through the staged scan with assignment2/.gitleaks.toml"
+ },
+ "earlier_set": "The same set passed at 9500ecb (recorder events committed in a0bc510).",
+ "note": "Committing these records moves the head; the records commit changes only planning/events and planning/evidence. The set runs again after main is merged."
+}

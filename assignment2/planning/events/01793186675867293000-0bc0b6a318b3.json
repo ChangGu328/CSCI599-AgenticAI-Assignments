@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T112418Z-coordinator-url-free-run-gap-run.md",
+      "sha256": "6b52d4f3e3fabe090e87ead9a4ef0f1ed8a336928e8c0ce28c899250a2a65ad6"
+    }
+  ],
+  "git_commit": "27c0f94e1607f11b84f8b43552e710b6a89133c2",
+  "id": "01793186675867293000-0bc0b6a318b3",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator: URL free, M8 done; run the approved M9b gap run once now (25 turns, sequential, cap USD 1.50) on the settled service (revision csci599-a2-00004-czm, image 4bed118e..., minScale 1 by the owner's 11:09:56Z decision, so the turns are warm steady-state); M8 records at d7197f8 named for reading (cold, durable, redeploy, suite B spent, settled service); record unchanged, report spend; no push, PR, or merge.",
+  "timestamp_utc": "2026-10-28T11:24:35.867317+00:00"
+}

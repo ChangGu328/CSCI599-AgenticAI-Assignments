@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9a-ragas-set-validation-v2-20261028.json",
+      "sha256": "b4458af8cdc78b54c38a004f3ea213fab247ecd748bbf1cff7d0bbbadde90c3b"
+    }
+  ],
+  "git_commit": "c4437e89a6f21fd459cc8e743ce0904651fbad4f",
+  "id": "01793163429160412000-280a82118461",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "RAGAS set v2 validated offline: only R20 changed (PEPs 318 and 3129), labels valid, no overlap flag on R20 with the widened matcher, 11 other flags all judged distinct; this session checked the new R20 reference against its seven cited sections.",
+  "timestamp_utc": "2026-10-28T04:57:09.160433+00:00"
+}

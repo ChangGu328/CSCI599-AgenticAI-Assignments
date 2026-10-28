@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T011433Z-coordinator-answers-on-m9a-proposals.md",
+      "sha256": "e656bdfeeda5270aa172810ffb8a381e8c0a5923afb4795d02047e3da74e9c6d"
+    }
+  ],
+  "git_commit": "1ada4ceb0026e29276c1f1bd4f19025942130dea",
+  "id": "01793150090573786000-0b61e3a9bc39",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator answers on the M9a proposals: MILESTONES M9a/M9b text OK with snapshots; T-EVAL-01, T-EVAL-05, T-ROUTE-04 amendments OK; freeze exclusion only for named M9 files proven off the production import path and not imported by a2-m6's heldout.py, with an import test; recheck live_check coupling after merging main; Claude Code account spend now needs prior budget approval; paid-run options go to the owner.",
+  "timestamp_utc": "2026-10-28T01:14:50.573805+00:00"
+}

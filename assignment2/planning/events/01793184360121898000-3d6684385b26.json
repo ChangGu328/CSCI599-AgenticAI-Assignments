@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "c77bd1797eddac396763ab132c9b3c4bae14d2a3",
+  "id": "01793184360121898000-3d6684385b26",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M9b renderer src/eval/live_render.py: the live latency, cost, and routing tables of docs/evaluation.md rendered from the M9b live run report and the summary of M8's kept live runs, between markers, for a drift test; offline render test added; added to M9_FILES.",
+  "timestamp_utc": "2026-10-28T10:46:00.121915+00:00"
+}

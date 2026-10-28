@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9a-test-plan-after-amendments-20261028.md",
+      "sha256": "8fd4acc9d18f627d6ad30fe6d1df9350816929e6361a98b91fae560e000ee25e"
+    }
+  ],
+  "git_commit": "1ada4ceb0026e29276c1f1bd4f19025942130dea",
+  "id": "01793150267107874000-70958a59c458",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "planning/TEST_PLAN.md T-EVAL-01, T-EVAL-05, and T-ROUTE-04 criteria tightened as approved (deployed graph path, all three providers forced with a cross-provider judge and one price table, routed-only distribution with per-rule counts); traceability test passes; before and after snapshots kept.",
+  "timestamp_utc": "2026-10-28T01:17:47.107899+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T102449Z-owner-start-m9-full-report.md",
+      "sha256": "d2025b312cd2d8f397dbc733fe8902ddbc0835816dcc79c18c64aa48927f5160"
+    }
+  ],
+  "git_commit": "276a67f3b8b783a68bff9ed073c368eccd13a622",
+  "id": "01793183110091143000-a4b95ef4b77a",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner, directly: M8 is live; start completing the full M9 report (M9b live latency, TTFT, cold start, cost, cost analysis); do not rerun finished tests (the M9a RAGAS run is not rerun and is disclosed with its evaluated commit; live measurements M8 already recorded are reused). Spend, push, PR, merge, and cloud changes still need owner approval.",
+  "timestamp_utc": "2026-10-28T10:25:10.091163+00:00"
+}

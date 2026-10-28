@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "41c6ae622c5aadad3c1d00ad2f75093d6c2e11b7",
+  "id": "01793156671620613000-6997431e2ba4",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M9a runner fixes for review findings F1 to F8 in src/eval (Budget, History, JudgeMeter, stream_question, cross-provider report and render, refusal and Notes rules, outage handling, per-pass embedders); regression tests in tests/app/test_eval_review_fixes.py; docs/evaluation.md rules updated.",
+  "timestamp_utc": "2026-10-28T03:04:31.620628+00:00"
+}

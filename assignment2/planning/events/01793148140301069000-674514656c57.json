@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9a-ragas-set-freeze-20261028.json",
+      "sha256": "a0750f76894e036db1ede2764f210451c34b224b8fb48484ef77fa607f990cc5"
+    }
+  ],
+  "git_commit": "ef9bb9b66652ca1cbfd5ca3039cefdffa7759ebb",
+  "id": "01793148140301069000-674514656c57",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "M9a RAGAS set frozen before any scored call: evaluation/m9/ragas_questions.json SHA-256 6daffb7e..., 25 questions (11 fact, 5 rationale, 5 multi, 4 summary); author isolation enforced by the restricted CLI, 101 tool calls all inside its folder, no denials; no edits by this session.",
+  "timestamp_utc": "2026-10-28T00:42:20.301106+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "c69f981f54cf58c21e21521e469adcfca603400a",
+  "id": "01793184509189171000-1388ebe6aa51",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M9b summaries and render include Tavily call totals by tool, with the credit rule and the free monthly credits, because web turns use credits outside the token cost.",
+  "timestamp_utc": "2026-10-28T10:48:29.189195+00:00"
+}

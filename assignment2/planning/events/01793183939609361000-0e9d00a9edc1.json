@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "88c9bc5871acc5bbf921de9dd2e2454dd442c671",
+  "id": "01793183939609361000-0e9d00a9edc1",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M9b live runner src/eval/live_latency.py (offline-tested, no request sent): sequential turns on the deployed URL after a /health wake-up; client TTFB, TTFT, and total; server total, retrieval (timings_ms.total), LLM (attempt seconds), web, other tools, and the rest from the trace; server TTFT from the finalize attempt that produced text; cost by role and model with tokens; cap with a USD 2 hard ceiling and USD 0.25 margin; 429 stops; --from-records reuses kept live turn records (M8) with concurrent turns apart. Added to M9_FILES (import boundary).",
+  "timestamp_utc": "2026-10-28T10:38:59.609383+00:00"
+}

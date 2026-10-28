@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T045644Z-coordinator-ac-power-confirmed.md",
+      "sha256": "76d252894af89600393b0afed01f28f1cf03ab04b8b34b270c213dc0673e83e3"
+    }
+  ],
+  "git_commit": "c4437e89a6f21fd459cc8e743ce0904651fbad4f",
+  "id": "01793163429105067000-c8913cb36c23",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator message: AC power confirmed, normal work including full suites resumes; the paid run is cleared on power but still waits for the M6 merge, and AC is rechecked right before it starts.",
+  "timestamp_utc": "2026-10-28T04:57:09.105086+00:00"
+}

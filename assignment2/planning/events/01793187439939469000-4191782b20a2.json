@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "239c896ed9e13c0a39182f795277fa6c8efbc7af",
+  "id": "01793187439939469000-4191782b20a2",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "src/eval/live_latency.py --from-records reads held-out suite reports (every trace event kept, so the server-side breakdown is complete) and live-check reports, in four groups: sequential, concurrent, cold (groups include cold), and heldout (by category); --source-ref records where the files were read from. Changed after the gap run, which recorded its own runner sha256.",
+  "timestamp_utc": "2026-10-28T11:37:19.939496+00:00"
+}

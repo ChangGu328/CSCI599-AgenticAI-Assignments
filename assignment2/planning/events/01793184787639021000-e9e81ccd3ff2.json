@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "bed2c2bec86a2d0771d2d31b5f1f0aa68ebee3eb",
+  "id": "01793184787639021000-e9e81ccd3ff2",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "src/eval/live_latency.py restored byte for byte to the owner-approved 00d9406 (sha256 6bb46121...), so the approved gap run uses exactly that runner; the Tavily totals added in 8682888 move to src/eval/live_render.py, summed from each completed turn's record.",
+  "timestamp_utc": "2026-10-28T10:53:07.639052+00:00"
+}

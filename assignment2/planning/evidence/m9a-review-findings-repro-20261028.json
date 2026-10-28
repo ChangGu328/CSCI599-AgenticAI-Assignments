@@ -1,0 +1,130 @@
+{
+  "captured_at_utc": "2026-10-28T03:03:20.528171+00:00",
+  "purpose": "This session's own offline reproductions (labeled doubles, no network) of the coordinator's runner review findings at 41c6ae6, before the fixes, and the same script after the fixes (ADR 0065).",
+  "scripts_sha256": {
+    "before": "4e962416a58a64624272702d544ba26455c14f600d052ce24bb174791ca86a78",
+    "after": "5a9bca47f9daacdffa671f8da5c0548d7e85494456bb13f96ab6e064aeaa0fc7"
+  },
+  "after_fixes": {
+    "F1_cap_overshoot": {
+      "cap": 0.3,
+      "spent": 0.02225,
+      "within_cap": true,
+      "over_cap": false,
+      "cap_stops": [
+        "Refused routed R02 anthropic judge: projected 0.3500 USD would pass the 0.27 USD limit (cap 0.30 minus margin)."
+      ],
+      "passed": false
+    },
+    "F2_self_judge": {
+      "writer": [
+        "anthropic"
+      ],
+      "anthropic_self_judged_samples": [
+        "R01"
+      ],
+      "headline_judges": {
+        "openai": 1
+      }
+    },
+    "F3_outage_scored": {
+      "status": "failed",
+      "failure": "no model call succeeded (outage)",
+      "judged": [],
+      "passed": false,
+      "stops": [
+        "Stopped after routed R01 turn: no model call succeeded (outage)."
+      ]
+    },
+    "F4a_refusal_on_partial": false,
+    "F4b_model_notes_truncated": "PEP 678 adds add_note().\n\nNotes:\n- Notes live in __notes__.",
+    "F5_skipped_as_nan": {
+      "judge_skipped": [
+        null
+      ],
+      "nan_ids": [],
+      "not_scored_ids": []
+    },
+    "F6_peak_calls_one_pass": 6,
+    "F8_embedding_tokens": {
+      "pass_a": 21,
+      "pass_b": 21,
+      "single_pass": 21
+    },
+    "F7_pricing": {
+      "70 calls priced each": 1.05,
+      "priced on the sum": 1.995
+    }
+  },
+  "reading": {
+    "F1": "Reproduced: 0.82 USD spent against a 0.30 cap, no stop, passed true. After: the 0.35 USD summary pass is refused before it starts; 0.022 spent; passed false.",
+    "F2": "Reproduced: a routed finalize fallback to Anthropic left the Anthropic judge marked independent. After: the sample's writer is anthropic, the Anthropic judge is listed as self-judged for R01, and the headline uses the OpenAI judge.",
+    "F3": "Reproduced: the canned outage text was scored with 0 contexts and the run passed. After: the sample fails as an outage, is not scored, and the run stops.",
+    "F4a": "Reproduced: a cited answer declining one part was flagged a refusal. After: not a refusal (it is listed as a partial refusal).",
+    "F4b": "Reproduced: a model-written Notes section was cut from the scored response. After: kept; only the system Notes of a partial or fallback answer are removed.",
+    "F5": "Reproduced at cap 0.05: a pass refused at the cap counted as NaN. The after script kept cap 0.0101, where the turn itself is refused; the fix is shown by tests/app/test_eval_review_fixes.py::test_a_pass_refused_at_the_cap_is_not_scored_rather_than_nan (not_scored_ids, not nan_ids).",
+    "F6": "Reproduced: one real pass makes 6 concurrent calls, not the 4 ADR 0064 stated. After: unchanged by design; ADR 0065 corrects the stated load (up to 12 concurrent calls per judge provider) and a test pins 6.",
+    "F7": "Reproduced: pricing a pass on summed usage applied gpt-6-sol's long-context rate (1.995 vs 1.05 USD). The script's lines print that raw comparison both times; the fix (each call priced on its own usage in JudgeMeter) is shown by test_each_judge_call_is_priced_on_its_own_usage.",
+    "F8": "Reproduced: two concurrent passes on one judge each claimed the shared embedder's total. After: each pass has its own embedder and reports only its own tokens."
+  },
+  "before_fixes_at_41c6ae6": {
+    "F1_cap_overshoot": {
+      "cap": 0.3,
+      "spent": 0.82225,
+      "over_cap": true,
+      "cap_stops": [],
+      "passed": true
+    },
+    "F2_self_judge": {
+      "writer": [
+        "anthropic"
+      ],
+      "primary_judge": "anthropic",
+      "anthropic_marked_self": false,
+      "openai_marked_self": true
+    },
+    "F3_outage_scored": {
+      "status": "answered",
+      "answer_status": "fallback",
+      "judged": [
+        "anthropic",
+        "openai"
+      ],
+      "contexts": 0,
+      "passed": true
+    },
+    "F4a_refusal_on_partial": true,
+    "F4b_model_notes_truncated": "PEP 678 adds add_note().",
+    "F5_skipped_as_nan": {
+      "judge_skipped": [
+        null
+      ],
+      "nan_ids": [],
+      "failed_ids": [
+        "R01"
+      ]
+    },
+    "F6_peak_calls_one_pass": 6,
+    "F8_embedding_tokens": {
+      "pass_a": 42,
+      "pass_b": 42,
+      "actual_total": 42
+    },
+    "F7_pricing": {
+      "70 calls priced each": 1.05,
+      "priced on the sum": 1.995
+    },
+    "F5_skipped_as_nan_rerun_cap_0.05": {
+      "judge_skipped": [
+        "the cost cap was reached"
+      ],
+      "status": [
+        "answered"
+      ],
+      "nan_ids": [
+        "R01"
+      ],
+      "failed_ids": []
+    }
+  }
+}

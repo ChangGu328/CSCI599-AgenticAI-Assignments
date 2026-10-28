@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9a-ragas-set-freeze-v2-20261028.json",
+      "sha256": "52f59c66451d1bda68aebb3dea5b32685ac47db8e2236eb9aa9d21f985a423e1"
+    }
+  ],
+  "git_commit": "c4437e89a6f21fd459cc8e743ce0904651fbad4f",
+  "id": "01793163429215962000-5abd281625c9",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "RAGAS set v2 frozen (SHA-256 20995cfb...), superseding v1 (6daffb7e..., refused by the runner); round 3 by the same isolated author, 17 tool calls all inside its folder; Claude Code cost about USD 2.47 for round 3; correction: the CLI cost is cumulative per session, so rounds 1 and 2 cost about USD 4.65 in all, not 7.45.",
+  "timestamp_utc": "2026-10-28T04:57:09.215981+00:00"
+}

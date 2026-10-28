@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0061-snapshot-20261028.md",
+      "sha256": "6177e874f85c65616356b52c1f28650f4b67fd72f04761741f3bb8407b39cb41"
+    }
+  ],
+  "git_commit": "6ef09696d0f349245744479aa8cc535938731b4e",
+  "id": "01793147141807232000-491d1e79e24e",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0061 (pre-registered before the set exists): RAGAS scores graph turns from stream_turn; contexts are every source the turn read; routed plus forced-openai, forced-anthropic, forced-google configurations; gpt-6-sol and claude-sonnet-5-5 judges with bypass_temperature and bypass_n; no truncation, NaN, failure, refusal, run-once, and cost-cap rules; T-EVAL-01, T-EVAL-05, T-ROUTE-04 amendments proposed.",
+  "timestamp_utc": "2026-10-28T00:25:41.807273+00:00"
+}

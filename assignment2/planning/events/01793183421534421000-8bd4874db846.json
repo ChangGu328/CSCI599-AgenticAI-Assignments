@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T102949Z-coordinator-m9b-reuse-m8-records-no-traffic.md",
+      "sha256": "519cafe9adc7604913fa0999db44e9e6e440992d619575b5585365c61efd81cb"
+    }
+  ],
+  "git_commit": "1570ce8326e066a3a22c6d5d49bc593c2e7d72fa",
+  "id": "01793183421534421000-8bd4874db846",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator: M9b reuses M8's records read by git show from the unpushed a2/m8-cloud-run (not merged; cited by path): deploy record, freeze, smoke-settings, live-full turns; T-LIVE-06 cold start, durable, and suite B reports come later (suite B readable only after its committed single run); no live traffic until the coordinator says M8 is done; any paid gap needs a turn list, a USD cap, and owner approval; no push, PR, or merge.",
+  "timestamp_utc": "2026-10-28T10:30:21.534432+00:00"
+}

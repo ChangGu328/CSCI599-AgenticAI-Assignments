@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "d1b591dd891b93a5615859fa3956b9894ae6cb3a",
+  "id": "01793188131199298000-c727786e2e9a",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "docs/evaluation.md: Sections 4 and 5 measured live (warm frozen-set run, held-out suite B, M8's other, concurrent, and cold turns), Section 3.2 live routing (Google 153, OpenAI 177, Anthropic 39 answered calls; 8 of 10 rules; no fallbacks), Section 3.3 discloses suite B's B05 failure and the compound-routing weakness per the owner's 11:34:56Z decision, and an Evaluated builds note (RAGAS on 57fb809, digest 22cbea3f; deployed app digest 2613d8dc; 14 files differ, prompts included). docs/cost_analysis.md filled with the live figures and the warm-instance cost. tests/app/test_eval_doc.py checks the live block against its evidence. Full suite before the commit: 1366 passed, 1 skipped.",
+  "timestamp_utc": "2026-10-28T11:48:51.199315+00:00"
+}

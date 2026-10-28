@@ -1,0 +1,11 @@
+One question in ragas_questions.json is too close to an existing question set and must be replaced: R20.
+
+Replace R20 in place, keeping its ID and its question_type "multi". Every rule in TASK.md still applies. In addition:
+
+- The replacement must be about a different topic from the current R20 and must not ask for the same facts.
+- No PEP cited in the replacement's sources (main subject or supporting PEP) may be any of these PEPs: 1, 3, 8, 11, 13, 20, 238, 257, 263, 308, 343, 355, 379, 380, 393, 405, 409, 415, 420, 427, 428, 431, 440, 448, 453, 457, 465, 475, 479, 484, 485, 488, 492, 498, 504, 506, 513, 516, 517, 518, 525, 526, 544, 550, 555, 557, 563, 567, 568, 570, 571, 572, 577, 584, 589, 599, 601, 602, 604, 607, 612, 615, 616, 618, 621, 622, 634, 635, 636, 642, 647, 649, 653, 654, 655, 659, 668, 677, 678, 684, 690, 692, 695, 701, 703, 709, 722, 723, 724, 735, 742, 744, 749, 750, 756, 758, 765, 810, 3107, 3134, 3147, 3333, 8016.
+- As a "multi" question, it needs sections from at least two PEPs.
+- Read every section you cite before writing the reference, and re-read them to check every claim.
+- Do not change the other 24 questions.
+
+Then re-run the self-checks from TASK.md on the whole file, and append a section "Round 3 replacement" to AUTHOR_REPORT.md listing every file you read in this round and the checks you ran.

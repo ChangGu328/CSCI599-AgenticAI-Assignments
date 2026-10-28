@@ -1,0 +1,26 @@
+{
+  "captured_at_utc": "2026-10-28T00:41:32.478919+00:00",
+  "purpose": "Freeze record of the M9a RAGAS question set (T-EVAL-01). The runner refuses to score a set whose SHA-256 differs from questions_sha256. Written before any scored call.",
+  "questions_file": "evaluation/m9/ragas_questions.json",
+  "questions_sha256": "6daffb7e091c29e5ac723b93519d8cbb1a4f9fdfd9823917636f256622a03476",
+  "set_type": "m9-ragas-frozen",
+  "corpus_commit": "018ddd7eb73daef5b31ccc557cafdda97bf387ba",
+  "questions": 25,
+  "type_counts": {"fact": 11, "rationale": 5, "multi": 5, "summary": 4},
+  "authorship": {
+    "author": "An independent Claude Code CLI 2.1.287 process (model claude-opus-5-5), separate from this session, in a fresh folder holding only the task text, a public manifest subset, and the 711 admitted PEP texts.",
+    "inputs_record": "planning/evidence/m9a-ragas-author-inputs-20261028.json",
+    "task_text": {"path": "evaluation/m9/author_task.md", "sha256": "2248e647b154b04c1162a857fa1f399b8ce3e9fdecdfabcc1376f46e1fe70cc8"},
+    "isolation_enforced_by": "--restricted (file tools confined to the folder; user, project, and local settings ignored), --tools Read,Grep,Glob,Write,Edit (no shell, web, agent, or skill tool), --strict-mcp-config with an empty configuration (no MCP server), --permission-prompts none (anything that would prompt is denied). A probe with the same flags showed reads, searches, and writes outside the folder refused.",
+    "tool_calls": {"path": "evaluation/m9/authoring/author_tool_calls.json", "sha256": "cc0c1510fecb2dceff1e99e568489c9fa0a4bf7db4c9e58b6162aee52e298c10", "round1": 67, "round2": 34, "errors": 0, "permission_denials": 0, "absolute_paths_outside_folder": 0},
+    "author_report": {"path": "evaluation/m9/authoring/AUTHOR_REPORT.md", "sha256": "4a92a5d87463e33a7a7516741a3262bb53cab3c2e69e2d5496d9989fc91acb8e"},
+    "rounds": [
+      {"round": 1, "set_sha256": "51c57155a1a6073556c13713044e69261d40c05d2a9bfbdbe5e418e8dcc1a87b", "copy": "evaluation/m9/authoring/ragas_questions_round1.json", "validation": "planning/evidence/m9a-ragas-set-validation-round1-20261028.json", "review": "planning/evidence/m9a-ragas-overlap-review-round1-20261028.json", "outcome": "labels valid; 14 overlap flags; 8 judged the same information need (R03, R07, R08, R09, R11, R22, R23, R25) and sent back; 6 judged distinct"},
+      {"round": 2, "request": {"path": "evaluation/m9/authoring/round2_request.txt", "sha256": "847d380192e7bd3447fa018ebc6ccb71c052040c08edd36a0e6ba9f90419df0b"}, "set_sha256": "6daffb7e091c29e5ac723b93519d8cbb1a4f9fdfd9823917636f256622a03476", "validation": {"path": "planning/evidence/m9a-ragas-set-validation-round2-20261028.json", "sha256": "685cbcbf37b662506dff6eaa492a2b94d5b6c0986c17f2e12ab8e67cd09b30ff"}, "outcome": "the 8 replaced questions changed and the other 17 are identical to round 1; labels valid (headings and indexed section paths); 5 overlap flags, all pairs already judged distinct in round 1 (R10, R19, R20, R21, R24); no flag on a replacement"}
+    ],
+    "cli_reported_cost_usd": {"round1": 2.8043, "round2": 4.6468, "note": "The CLI's own estimate for the author process, which ran on the owner's Claude Code login. It is not a provider API charge of this project and is not in the RAGAS budget."}
+  },
+  "edits_by_this_session": "None. This session did not change any question, reference, or label; it copied the author's files byte for byte.",
+  "overlap_check_scope": "120 compared items: evaluation/m2 dev retrieval (38), m2 acceptance (38), m2 dry run (5), evaluation/m4 dev live queries v1 to v3 (24), and TEST_PLAN Section 10 GT-01 to GT-15 (15; these rows hold action descriptions, not query texts).",
+  "frozen": "From this record on, the set is not edited. A change means a new file with a new name and a new freeze record."
+}

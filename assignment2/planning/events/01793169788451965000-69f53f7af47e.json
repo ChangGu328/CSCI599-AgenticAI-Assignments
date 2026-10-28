@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "8c3014c2149a1e9e290bd97cc9dd95097d40005b",
+  "id": "01793169788451965000-69f53f7af47e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "docs/evaluation.md results filled from the paid run (method unchanged): rendered tables from the report, the routed headline, the per-configuration comparison, and the routing actually exercised (Anthropic handled no routed call; seven rules never fired), with the judge disagreement on context precision stated.",
+  "timestamp_utc": "2026-10-28T06:43:08.451980+00:00"
+}

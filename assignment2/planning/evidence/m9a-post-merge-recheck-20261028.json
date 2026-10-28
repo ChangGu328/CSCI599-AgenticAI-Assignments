@@ -1,0 +1,15 @@
+{
+  "captured_at_utc": "2026-10-28T06:03:53.303554+00:00",
+  "purpose": "Rechecks on the merged code before the paid M9a run, as the coordinator instructed after M6 merged (PR #31, 02d9a38).",
+  "merge": {"commit": "77f5527", "parents": ["a2/m9-evaluation 69e32fc", "origin/main 02d9a38eb3ddf4fb9c38979cb49d8d2d898fd11f"], "conflicts": "none", "kind": "merge commit, no rebase"},
+  "checked_head": "8e9126e",
+  "coupling": {
+    "live_check._turn_record": "Signature unchanged; M6 (ADR 0040 P12) adds 'attempts' and 'waited_seconds' to the copied tool-event fields, which the runner passes through. run_one is no longer used (ADR 0065).",
+    "graph_services": "src/api/runtime.py build_runtime still builds GraphDeps.from_settings(settings) and build_graph(deps, checkpointer=store); the runner builds the same services with its own executor and RecordingTavily and no checkpointer (ADR 0061 Section 1). GraphDeps.from_settings and stream_turn signatures unchanged."
+  },
+  "e42": "On the merged code the state's sources keep no text (M6 stored_sources); tests/app/test_eval_review_fixes.py::test_graph_turn_contexts_equal_the_stored_chunk_documents and the fail-closed tests pass: every context is recovered from the shared index and equals the stored document.",
+  "import_boundary": "tests/app/test_eval_import_boundary.py passes with src/eval/heldout.py and src/eval/mcp_faults.py present: no M9 file is reachable from main.py, from any other module, or from either held-out evaluator file.",
+  "found_and_fixed": "The parallel-mode tests failed intermittently with IndexUnavailable because the labeled eval double opened the index per call, racing chromadb's per-path client cache; the double now uses the shared locked collection as production does (8e9126e). Production shares one collection per index and was not affected.",
+  "offline_checks_at_8e9126e": {"pytest": 0, "ruff": 0, "ruff_format": 0, "mypy": 0, "foundation_tests": 0, "dependency_audit": 0, "compatibility_offline": 0, "recorder_labels": "m9a-merged-*"},
+  "keys": "The assignment .env provides OpenAI, Anthropic, Google, and Tavily keys (presence checked only; no value printed or recorded). Models: gpt-6-sol, claude-sonnet-5-5, gemini-3.8-flash; embeddings text-embedding-3-small."
+}

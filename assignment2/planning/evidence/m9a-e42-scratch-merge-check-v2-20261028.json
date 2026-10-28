@@ -1,0 +1,18 @@
+{
+  "captured_at_utc": "2026-10-28T04:25:11.420880+00:00",
+  "purpose": "Review item E42: the full suite on an uncommitted scratch merge of the M9a head with a2/m6-state-acceptance, after the ADR 0067 fixes (the coordinator authorized the merge for this check only; it was never committed and the scratch worktree was removed).",
+  "tree": {
+    "m9_commit": "49db0f6",
+    "m6_branch_head": "0dde29aedbf7bdbc085cace2c87350dd14c89c51",
+    "merge": "git merge --no-commit --no-ff in a detached scratch worktree; clean"
+  },
+  "result": {
+    "passed": 1154,
+    "failed": 3,
+    "subtests_passed": 369,
+    "failed_tests": [
+      "tests/app/test_ui_doubles_harness.py::test_the_doubles_serve_the_usage_limits_health_component (ok-ok-ok, near_limit-ok-ok, limit_reached-degraded-degraded)"
+    ],
+    "note": "The same three tests failed on a2/m6-state-acceptance alone at 0dde29a (8 passed, 3 failed in that file); every M9 test passed on the merge. An earlier merge at 7d0b47e failed one M9 test (a stale digest assertion), fixed in 49db0f6."
+  }
+}

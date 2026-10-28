@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T001601Z-start-m9a.md",
+      "sha256": "d7e77b29a0a01c533a9d48b5ea851c1153f502d237426cc0b1cde93a5ebe6061"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793146614817458000-24517f70195d",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner started this M9a session from the coordinator's proposal card; coordinator brief: frozen independently authored RAGAS set, graph-path runner tested offline, one paid scored run and provider comparison on the frozen M6 build after budget approval, RAGAS sections of docs/evaluation.md; no push, PR, or merge.",
+  "timestamp_utc": "2026-10-28T00:16:54.817505+00:00"
+}

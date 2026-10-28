@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9a-e42-scratch-merge-check-20261028.json",
+      "sha256": "4134d6b0f025a3990bb0b57877c5c445e840bdb6c262f5af4db0db58da9cc198"
+    }
+  ],
+  "git_commit": "657279906c72fde48744d30b73cac3574daa9545",
+  "id": "01793161064670442000-d72345d3c527",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "E42 recovery checked on an uncommitted scratch merge of 6572799 with a2/m6-state-acceptance 0dde29a: state texts 0 of 5, recovered 5 of 5; merged suite 1143 passed, 3 failed only in M6's own test_ui_doubles_harness.py (also failing on M6 alone).",
+  "timestamp_utc": "2026-10-28T04:17:44.670457+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9a-review-findings-repro-20261028.json",
+      "sha256": "f5e67cea2e6dceff542c02e6024d298cc6a6b08d91a463148c2da313e0a12253"
+    }
+  ],
+  "git_commit": "41c6ae622c5aadad3c1d00ad2f75093d6c2e11b7",
+  "id": "01793156671522917000-915122472df0",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M9a runner review findings F1 to F8 reproduced offline by this session with labeled doubles before any change (cap overshoot 0.82 vs 0.30 USD with passed true; fixed routed writer; outage text scored; refusal on cited partial answers; model Notes truncated; refused pass counted NaN; 6 calls per pass; summed-usage pricing crossing the long-context threshold; shared embedder double counting), and the fixed behavior shown after the fixes.",
+  "timestamp_utc": "2026-10-28T03:04:31.522932+00:00"
+}

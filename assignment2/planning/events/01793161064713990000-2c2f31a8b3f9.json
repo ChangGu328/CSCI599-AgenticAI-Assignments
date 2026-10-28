@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9a-reference-support-review-20261028.json",
+      "sha256": "08ce970e925ad872b71edcef5355983c36ad859b9cc9e40bb61e9e96e0d42216"
+    }
+  ],
+  "git_commit": "657279906c72fde48744d30b73cac3574daa9545",
+  "id": "01793161064713990000-2c2f31a8b3f9",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "E20: this session checked the six references the author wrote without reading their sections (R02, R04, R06, R12, R18, R19) against the cited sections; all supported, including R19's eval and get_type_hints claim in the cited PEP 649 section.",
+  "timestamp_utc": "2026-10-28T04:17:44.714001+00:00"
+}

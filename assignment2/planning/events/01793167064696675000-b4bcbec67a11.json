@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "77f55276726877634134a8406b3a2f64ed8db4f2",
+  "id": "01793167064696675000-b4bcbec67a11",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Post-merge recheck: the labeled eval double opened the index per call, which on the merged code raced chromadb's per-path client cache in parallel mode (IndexUnavailable); it now builds the retriever from the shared locked collection as production does (src/graph/context.py). Production was not affected: its graph services share one collection.",
+  "timestamp_utc": "2026-10-28T05:57:44.696705+00:00"
+}

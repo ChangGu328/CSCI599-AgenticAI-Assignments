@@ -1,0 +1,57 @@
+{
+  "captured_at_utc": "2026-10-28T12:21:26.040939+00:00",
+  "record": "Merge outcomes of PR #35 (the M6 fixes) and PR #36 (M8), linked by a2/m9-evaluation after merging origin/main 734b70e (PR #33 and #34 are linked in planning/evidence/m6-fixes-pr-33-34-outcomes-20261028.json, now on this branch)",
+  "branch": "a2/m9-evaluation",
+  "confirmed_with": "gh pr view (state, mergedAt, mergeCommit, headRefOid, baseRefName), gh api issues/<n>/comments (created_at, html_url), and git (parents and tree of each merge commit); read-only",
+  "authority": "PR #35: the owner's pre-approval of 2026-10-28T07:10:00Z (planning/prompts/2026-10-28T071000Z-four-pr-preapproval.md); PR #36: the owner's pre-approval of 2026-10-28T11:54:51Z (planning/prompts/2026-10-28T115451Z-m9-ragas-final-m8-m9-pr-preapproval.md)",
+  "prs": [
+    {
+      "number": 35,
+      "title": "A2 M6 follow-up: review fixes B1-B23 and F1-F12, suite-A causes",
+      "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/35",
+      "state": "MERGED",
+      "base": "main",
+      "head_branch": "a2/m6-fixes",
+      "head_commit": "37abe8880d11e996c4e296df4db1a85da8e4b7b6",
+      "merged_at_utc": "2026-10-28T09:15:19Z",
+      "merge_commit": "b885b6f79cca3b7ed955439f989664668e376857",
+      "merge_commit_parents": [
+        "857466872d8ee35922b989ea0e5fe0c7c82f258e",
+        "37abe8880d11e996c4e296df4db1a85da8e4b7b6"
+      ],
+      "tree_equals_head": true,
+      "comments": [
+        {
+          "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/35#issuecomment-6465142556",
+          "created_at_utc": "2026-10-28T09:15:08Z"
+        }
+      ]
+    },
+    {
+      "number": 36,
+      "title": "A2 M8: Cloud Run deployment and live verification",
+      "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/36",
+      "state": "MERGED",
+      "base": "main",
+      "head_branch": "a2/m8-cloud-run",
+      "head_commit": "fde3050405f40f1cc21564e68bb74f6156b9e38e",
+      "merged_at_utc": "2026-10-28T12:18:22Z",
+      "merge_commit": "734b70e26704ff7e731573ec859fe624a5ec0e04",
+      "merge_commit_parents": [
+        "b885b6f79cca3b7ed955439f989664668e376857",
+        "fde3050405f40f1cc21564e68bb74f6156b9e38e"
+      ],
+      "tree_equals_head": true,
+      "comments": [
+        {
+          "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/36#issuecomment-6468773666",
+          "created_at_utc": "2026-10-28T12:18:11Z"
+        },
+        {
+          "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/36#issuecomment-6468774118",
+          "created_at_utc": "2026-10-28T12:18:12Z"
+        }
+      ]
+    }
+  ]
+}

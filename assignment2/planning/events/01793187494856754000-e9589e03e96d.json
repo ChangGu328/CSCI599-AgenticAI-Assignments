@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9b-live-records-summary-20261028.json",
+      "sha256": "aa3f12c6650b800ccf8edd1b9e32e6a2d530a6486486078affda200fb8c2cae0"
+    }
+  ],
+  "git_commit": "82743fa8703eb39cbb219835beb514a034668e60",
+  "id": "01793187494856754000-e9589e03e96d",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Summary of M8's six kept live records (smoke, full, durable phases 1 and 2, cold, held-out suite B; read with git show from a2/m8-cloud-run at d7197f8, each with its sha256) by src/eval/live_latency.py --from-records at 82743fa: 18 sequential, 10 concurrent, 2 cold, and 16 held-out turns, all completed; no request sent.",
+  "timestamp_utc": "2026-10-28T11:38:14.856774+00:00"
+}

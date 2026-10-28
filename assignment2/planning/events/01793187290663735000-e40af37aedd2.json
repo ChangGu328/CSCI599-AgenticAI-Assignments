@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9b-live-gap-run-20261028T112531Z.json",
+      "sha256": "a15f550974dd337254bf8fee872d569b9489fe6cbf3d10b13f74393313a1b826"
+    }
+  ],
+  "git_commit": "b0957b97d28a987e6fe241fe678298ad39c3e5ec",
+  "id": "01793187290663735000-e40af37aedd2",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M9b live gap run, once, as approved at 10:41:38Z (runner sha256 6bb46121... equal to 00d9406; clean tree b0957b9): 25 of 25 frozen-set turns completed on the settled service (revision csci599-a2-00004-czm, one warm instance, not replaced), sequential, 11:25:31Z to 11:33:03Z; passed; spent USD 0.6567 of the USD 1.50 cap (embedding estimate USD 0.00003; 4 Tavily calls). Warm: client TTFT p50 14.4 s, client total p50 16.5 s, retrieval p50 0.51 s, LLM p50 15.4 s. The raw report (sha256 8c25dccc...) is kept unchanged outside the repository; the committed copy replaces 23 typographic characters in 12 answer strings with ASCII, as its normalization note records; no key value found by pattern scan or Gitleaks.",
+  "timestamp_utc": "2026-10-28T11:34:50.663752+00:00"
+}
