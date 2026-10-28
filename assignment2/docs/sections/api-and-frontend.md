@@ -142,9 +142,10 @@ and JavaScript, with no framework, no build step, and no external asset.
   POST); LF, CRLF, and CR line ends are accepted, also when split across chunks. The
   answer renders as tokens arrive, as text with Markdown emphasis, links (also with
   balanced parentheses), code, code blocks (also inside list items), headings
-  (levels 1 to 6, and setext), blockquotes, thematic breaks, GFM pipe tables, and
-  nested bullet and numbered lists; every pattern is bounded and runs in linear
-  time; a `token` reset clears it. A closing `**` never follows whitespace, nor an
+  (levels 1 to 6, and setext), blockquotes, thematic breaks, GFM pipe tables (up to
+  64 columns; a wider header stays text, and a short row's missing cells are one
+  spanning cell), and nested bullet and numbered lists; every pattern is bounded and
+  rendering runs in linear time and size; a `token` reset clears it. A closing `**` never follows whitespace, nor an
   opening bracket or quote with a word after it, so a bare `**kwargs` in prose or in
   a call such as `g(**kwargs)` stays text beside a real bold; a Markdown link's URL
   may hold quotes, apostrophes, and brackets, but a citation marker such as `[S1]`

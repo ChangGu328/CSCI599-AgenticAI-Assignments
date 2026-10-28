@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "c3221ce52fa861f8656ad911813d39642aaac205",
+  "id": "01793163141200372000-2267866ebf04",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Docs for finding 1: Section 6 of api-and-frontend.md says pipe tables have up to 64 columns (a wider header stays text, a short row's missing cells are one spanning cell) and that rendering runs in linear time and size.",
+  "timestamp_utc": "2026-10-28T04:52:21.200388+00:00"
+}
