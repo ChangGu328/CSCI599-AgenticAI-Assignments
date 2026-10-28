@@ -44,7 +44,11 @@ this page:" (the page's example), "simulate unreadable page", "simulate page rea
 or "summarize this text:" gets a scripted Summary turn in the shapes of a2-m6's G70 contract
 (a tavily_extract page read with its [W1] citation, a page that could not be read, a failed
 read with its Notes line, or pasted text whose points end with "(your text)"); this
-branch's graph has no tavily_extract path, so these streams stand in for a2-m6's.
+branch's graph has no tavily_extract path, so these streams stand in for a2-m6's. A server
+shutdown (K8): "simulate server restart" streams part of an answer, then an error frame
+with code server_shutting_down and done(error); "simulate shutting down" gets HTTP 503
+server_shutting_down with Retry-After 5 every time, and "simulate brief shutdown" only the
+first time per question, so the page's one retry is answered.
 `--usage-limits STATE` (ok, near_limit, or limit_reached) adds a labeled double of the M6
 `usage_limits` health component in that state (amended contract: status ok or degraded,
 a separate state); without it, /health is the app's own.
@@ -250,6 +254,46 @@ SUMMARY_TRIGGERS = (PAGE_READ, UNREADABLE_PAGE, PAGE_READ_FAILURE, PASTED_TEXT)
 PAGE_URL = re.compile(r"https?://[^\s]+")
 DEFAULT_PAGE = "https://docs.python.org/3/tutorial/venv.html"
 USER_TEXT_ATTRIBUTION = "(your text)"
+
+
+# A server shutdown (K8, a2-m6 ADR 0046 at 67446e7), served by the labeled doubles on
+# demand: mid-stream, an error frame with code server_shutting_down and done(error); for a
+# new turn, HTTP 503 server_shutting_down with Retry-After 5 (always, or once per
+# question so the page's one retry is answered).
+SERVER_RESTART = "simulate server restart"
+SHUTTING_DOWN = "simulate shutting down"
+BRIEF_SHUTDOWN = "simulate brief shutdown"
+SHUTDOWN_MESSAGE = (
+    "The server is restarting, so this answer was stopped. Please ask again in a moment."
+)
+SHUTDOWN_REFUSAL = {"error": "server_shutting_down", "message": SHUTDOWN_MESSAGE}
+SERVER_RESTART_FRAMES: list[tuple[str, dict[str, Any]]] = [
+    ("trace", {"type": "turn_start", "query_chars": 40}),
+    (
+        "trace",
+        {
+            "type": "agent_route",
+            "hop": 1,
+            "next_agent": "research",
+            "source": "llm",
+            "routing_reason": "labeled double: a corpus question, then a server restart",
+        },
+    ),
+    ("trace", {"type": "node_start", "node": "research", "agent": "research"}),
+    (
+        "trace",
+        {
+            "type": "rag_retrieval",
+            "agent": "research",
+            "query": "line length",
+            "chunks": [{"marker": "S1", "chunk_id": "pep-0008#s03-c01"}],
+        },
+    ),
+    ("pause", {}),
+    ("token", {"text": "PEP 8 limits lines to 79 characters [S1], and"}),
+    ("error", {"code": "server_shutting_down", "message": SHUTDOWN_MESSAGE}),
+    ("done", {"status": "error", "summary": {}}),
+]
 
 
 def summary_turn(query: str) -> list[tuple[str, dict[str, Any]]]:
@@ -548,6 +592,7 @@ class HistoryDouble:
         self.pause_seconds = 1.5  # before the scripted answer, to see its progress lines
         self.usage_limits = usage_limits
         self.scripted_turns = 0
+        self.shutdown_refused: set[str] = set()  # questions refused once (BRIEF_SHUTDOWN)
 
     async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
         if scope["type"] == "http":
@@ -633,6 +678,16 @@ class HistoryDouble:
             request = {}
         session_id = str(request.get("session_id") or "")
         query = str(request.get("query", "")).lower()
+        if SHUTTING_DOWN in query or (
+            BRIEF_SHUTDOWN in query and query not in self.shutdown_refused
+        ):
+            self.shutdown_refused.add(query)
+            headers = {"Retry-After": "5", "Cache-Control": "no-store"}
+            await JSONResponse(SHUTDOWN_REFUSAL, 503, headers)(scope, receive, send)
+            return
+        if SERVER_RESTART in query:
+            await self.scripted(session_id, request, send, SERVER_RESTART_FRAMES)
+            return
         for trigger, refusal in LIMIT_REFUSALS.items():
             if trigger in query:
                 headers = {
@@ -682,7 +737,7 @@ class HistoryDouble:
                 await asyncio.sleep(self.pause_seconds)
                 continue
             payload = {**data, "seq": len(frames)} if event == "trace" else data
-            if event == "done" and "turn_id" not in payload:
+            if event in ("error", "done") and "turn_id" not in payload:
                 payload = {**payload, "turn_id": f"scripted-{self.scripted_turns}"}
             frames.append((event, payload))
             body = f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=True)}\n\n"

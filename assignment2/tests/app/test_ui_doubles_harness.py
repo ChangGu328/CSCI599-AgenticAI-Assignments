@@ -270,3 +270,43 @@ async def test_the_doubles_serve_a2_m6_g70_summary_turns() -> None:
         "pasted": "answered",
     }
     assert all(frames[-1][0] == "done" for frames in results.values())
+
+
+@pytest.mark.asyncio
+async def test_the_doubles_serve_the_server_shutdown_cases() -> None:
+    """K8 (a2-m6 ADR 0046, 67446e7): the labeled doubles serve a mid-stream shutdown (an
+    error frame with code server_shutting_down, then done(error), and nothing recorded
+    for the history), a 503 server_shutting_down with Retry-After 5 on every try, and one
+    that refuses a question once and answers the retry."""
+    app, server = serve_ui_doubles.build(word_delay=0.0)
+    app.pause_seconds = 0.0
+    session = "shutdown-check-01"
+    refusal = {
+        "error": "server_shutting_down",
+        "message": "The server is restarting, so this answer was stopped. Please ask again "
+        "in a moment.",
+    }
+    async with server.running():
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://doubles.test") as client:
+
+            async def chat(query: str) -> httpx.Response:
+                return await client.post("/api/chat", json={"query": query, "session_id": session})
+
+            restart = await chat("simulate server restart: what does PEP 8 say?")
+            history = (await client.get(f"/api/sessions/{session}/messages")).json()
+            down = [await chat("simulate shutting down: what does PEP 8 say?") for _ in range(2)]
+            brief = [await chat("simulate brief shutdown: what does PEP 8 say?") for _ in range(2)]
+    frames = parse(restart.text)
+    errors = [d for e, d in frames if e == "error"]
+    assert [(d["code"], d["message"]) for d in errors] == [
+        ("server_shutting_down", refusal["message"])
+    ]
+    assert errors[0]["turn_id"] and frames[-1][0] == "done"
+    assert frames[-1][1]["status"] == "error" and frames[-1][1]["turn_id"] == errors[0]["turn_id"]
+    assert history["status"] == "empty"
+    for response in [*down, brief[0]]:
+        assert response.status_code == 503 and response.headers["retry-after"] == "5"
+        assert response.json() == refusal
+    assert brief[1].status_code == 200
+    assert parse(brief[1].text)[-1][1]["status"] == "completed"
