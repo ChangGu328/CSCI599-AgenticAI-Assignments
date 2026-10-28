@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T040743Z-m10-coordinator-review-e24-e45.md",
+      "sha256": "6ccf6b4384e2cc407f6734ec9c1f384fdab6948bfb7660722392bd094b1f9d92"
+    }
+  ],
+  "git_commit": "8fa984093b0cc3d2a74e5ae0c8025d2d5c894496",
+  "id": "01793160498934101000-798680e412b8",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator review of a2/m10-submission at 8fa9840 (review.json sha256 ff17454c..., two verifiers per finding and a critic): fix E24 to E41, E43, and E45 with tests or records in small commits naming the E ID, no history rewrite; first E34 (case-insensitive exclusions and a key-content check), E35 (raw blobs, not git archive conversion), E24 (drift test coverage or exact wording), E43 (coordinator decision: T-PKG-04 links M9a evaluation evidence on an application-file set, src/ minus src/eval/, static/, main.py, uv.lock, requirements.txt, data/corpus/; deployed-build evidence keeps the full production set; superseding ADR), E45 (add to the re-sync checklist); then E25 to E33 and E36 to E41.",
+  "timestamp_utc": "2026-10-28T04:08:18.934122+00:00"
+}
