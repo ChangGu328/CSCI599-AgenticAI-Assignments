@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import fnmatch
 import hashlib
 import http.client
 import json
@@ -90,7 +91,55 @@ DOCKER_ALLOW = (
     "data/generated/index_manifest.json",
     "data/generated/peps.sqlite",
 )
-DOCKER_NEVER = ("**/__pycache__", "**/*.py[cod]", "**/.env", "**/.env.*", "**/node_modules")
+# Never-lists: every rule after the allowlist, mirroring the .gitignore credential,
+# local-environment, raw-output, and cache patterns at any depth; env, PEM, and key
+# names case-insensitively (ADR 0055, K4/K15). The contract requires each one.
+DOCKER_NEVER = (
+    "**/__pycache__",
+    "**/*.py[cod]",
+    "**/.DS_Store",
+    "**/._*",
+    "**/.[eE][nN][vV]",
+    "**/.[eE][nN][vV].*",
+    "**/.[eE][nN][vV][rR][cC]",
+    "**/.[eE][nN][vV][rR][cC].*",
+    "**/.netrc",
+    "**/.pypirc",
+    "**/.git-credentials",
+    "**/secrets",
+    "**/.secrets",
+    "**/credentials",
+    "**/.credentials",
+    "**/.ssh",
+    "**/.aws",
+    "**/.azure",
+    "**/.gcloud",
+    "**/.kube",
+    "**/.config",
+    "**/.git",
+    "**/.venv",
+    "**/.codex",
+    "**/.claude",
+    "**/node_modules",
+    "**/*.[pP][eE][mM]",
+    "**/*.[kK][eE][yY]",
+    "**/*.[pP]12",
+    "**/*.[pP][fF][xX]",
+    "**/id_rsa",
+    "**/id_dsa",
+    "**/id_ecdsa",
+    "**/id_ed25519",
+    "**/*service-account*.json",
+    "**/*service_account*.json",
+    "**/credentials*.json",
+    "**/application_default_credentials.json",
+    "**/client_secret*.json",
+    "**/*.log",
+    "**/*.log.*",
+    "**/*-journal",
+    "**/*-wal",
+    "**/*-shm",
+)
 # Anchored with "/": an unanchored rule such as "data/*" also matches src/data/.
 GCLOUD_ALLOW = (
     "/Dockerfile",
@@ -104,7 +153,52 @@ GCLOUD_ALLOW = (
     "/data/generated/index_manifest.json",
     "/data/generated/peps.sqlite",
 )
-GCLOUD_NEVER = ("**/__pycache__/", "**/*.py[cod]", "**/.env", "**/.env.*", "**/node_modules/")
+GCLOUD_NEVER = (
+    "**/__pycache__/",
+    "**/*.py[cod]",
+    "**/.DS_Store",
+    "**/._*",
+    "**/.[eE][nN][vV]",
+    "**/.[eE][nN][vV].*",
+    "**/.[eE][nN][vV][rR][cC]",
+    "**/.[eE][nN][vV][rR][cC].*",
+    "**/.netrc",
+    "**/.pypirc",
+    "**/.git-credentials",
+    "**/secrets/",
+    "**/.secrets/",
+    "**/credentials/",
+    "**/.credentials/",
+    "**/.ssh/",
+    "**/.aws/",
+    "**/.azure/",
+    "**/.gcloud/",
+    "**/.kube/",
+    "**/.config/",
+    "**/.git/",
+    "**/.venv/",
+    "**/.codex/",
+    "**/.claude/",
+    "**/node_modules/",
+    "**/*.[pP][eE][mM]",
+    "**/*.[kK][eE][yY]",
+    "**/*.[pP]12",
+    "**/*.[pP][fF][xX]",
+    "**/id_rsa",
+    "**/id_dsa",
+    "**/id_ecdsa",
+    "**/id_ed25519",
+    "**/*service-account*.json",
+    "**/*service_account*.json",
+    "**/credentials*.json",
+    "**/application_default_credentials.json",
+    "**/client_secret*.json",
+    "**/*.log",
+    "**/*.log.*",
+    "**/*-journal",
+    "**/*-wal",
+    "**/*-shm",
+)
 # Directories whose files all belong in the image (minus caches).
 CONTENT_DIRS = ("src", "static", "chroma_index")
 CONTENT_FILES = (
@@ -129,8 +223,46 @@ PROBES = (
     ".venv/pyvenv.cfg",
     "data/generated/cache/probe.tar.gz",
     "data/corpus/manifest.json",
-    "notes/probe-key.pem",
     "chroma_index/chroma.sqlite3-journal",
+    # Inside allowed directories, where only the never-lists can stop them (K5).
+    "src/.ENV",
+    "src/.Env.local",
+    "src/.envrc",
+    "static/.envrc.local",
+    "src/.netrc",
+    "src/.pypirc",
+    "src/.git-credentials",
+    "src/secrets/token.txt",
+    "static/.secrets/token.txt",
+    "src/credentials/token.txt",
+    "src/.ssh/id_rsa",
+    "src/.aws/credentials",
+    "src/.config/gcloud/application_default_credentials.json",
+    "src/.git/config",
+    "src/.venv/pyvenv.cfg",
+    "src/.codex/auth.json",
+    "src/.claude/settings.local.json",
+    "src/probe-key.pem",
+    "src/priv.PEM",
+    "static/probe.key",
+    "src/tls.KEY",
+    "chroma_index/probe.p12",
+    "static/cert.pfx",
+    "src/id_rsa",
+    "src/id_dsa",
+    "src/id_ecdsa",
+    "src/id_ed25519",
+    "src/state/project-service-account.json",
+    "src/state/project_service_account.json",
+    "chroma_index/credentials.json",
+    "src/application_default_credentials.json",
+    "static/client_secret_1.json",
+    "src/rag/debug.log",
+    "src/rag/debug.log.1",
+    "src/._probe.py",
+    "static/.DS_Store",
+    "chroma_index/chroma.sqlite3-wal",
+    "chroma_index/chroma.sqlite3-shm",
 )
 REQUIRED_IN_IMAGE = (
     "app/main.py",
@@ -161,7 +293,44 @@ FORBIDDEN_APP_PARTS = (
     ".gitleaks.toml",
     "data/generated/cache",
 )
-ENV_FILE_NAME = re.compile(r"^\.env(\..+)?$")
+# Env files (.env, .env.*, .envrc, .envrc.*), any letter case.
+ENV_FILE_NAME = re.compile(r"^\.env(rc)?(\..+)?$", re.IGNORECASE)
+# Credential file names and directories of .gitignore, checked under /app (K4/K15).
+CREDENTIAL_NAMES = {
+    ".netrc",
+    ".pypirc",
+    ".git-credentials",
+    "id_rsa",
+    "id_dsa",
+    "id_ecdsa",
+    "id_ed25519",
+    "application_default_credentials.json",
+}
+CREDENTIAL_SUFFIXES = (".pem", ".key", ".p12", ".pfx")
+CREDENTIAL_GLOBS = (
+    "*service-account*.json",
+    "*service_account*.json",
+    "credentials*.json",
+    "client_secret*.json",
+    "*.log",
+    "*.log.*",
+)
+CREDENTIAL_DIRS = {
+    "secrets",
+    ".secrets",
+    "credentials",
+    ".credentials",
+    ".ssh",
+    ".aws",
+    ".azure",
+    ".gcloud",
+    ".kube",
+    ".config",
+    ".git",
+    ".venv",
+    ".codex",
+    ".claude",
+}
 INDEX_DB = "chroma_index/chroma.sqlite3"
 CHUNK_ID = "pep-0008#s01-c01"
 CHAT_QUERY = "What does PEP 8 recommend for indentation?"
@@ -704,12 +873,25 @@ def member_kind(info: tarfile.TarInfo) -> str:
     return "other"
 
 
+def is_credential_name(path: PurePosixPath) -> bool:
+    """A .gitignore credential or raw-output name (case-insensitive)."""
+    name = path.name.lower()
+    if ENV_FILE_NAME.match(path.name) or name in CREDENTIAL_NAMES:
+        return True
+    if name.endswith(CREDENTIAL_SUFFIXES):
+        return True
+    if any(fnmatch.fnmatchcase(name, pattern) for pattern in CREDENTIAL_GLOBS):
+        return True
+    return any(part.lower() in CREDENTIAL_DIRS for part in path.parts[:-1])
+
+
 def forbidden_paths(members: Iterable[Member]) -> list[str]:
-    """Env files anywhere, Node modules anywhere, and non-runtime parts of /app."""
+    """Env files anywhere (files and links), Node modules anywhere, and under /app the
+    non-runtime parts and every .gitignore credential or raw-output name."""
     hits: list[str] = []
     for member in members:
         path = PurePosixPath(member.path)
-        if member.kind == "file" and ENV_FILE_NAME.match(path.name):
+        if member.kind != "dir" and ENV_FILE_NAME.match(path.name):
             hits.append(member.path)
         if "node_modules" in path.parts:
             hits.append(member.path)
@@ -719,7 +901,7 @@ def forbidden_paths(members: Iterable[Member]) -> list[str]:
                 if relative == part or relative.startswith(part + "/"):
                     hits.append(member.path)
                     break
-            if path.suffix in {".pem", ".key", ".p12"} or path.name.startswith("id_"):
+            if member.kind != "dir" and is_credential_name(path):
                 hits.append(member.path)
     return sorted(set(hits))
 
@@ -802,11 +984,17 @@ def gitleaks_dir(target: Path, config: Path, scratch: Path) -> tuple[list[dict[s
     return summarize_findings(raw, target), "ok"
 
 
+def member_name(raw: str) -> str:
+    """A tar member's path relative to the root. Only a leading "./" and leading
+    slashes go: `lstrip("./")` would also eat the dot of `.env` (K23)."""
+    return raw.removeprefix("./").lstrip("/")
+
+
 def safe_extract(archive: tarfile.TarFile, target: Path) -> list[Member]:
     """Extract regular files and directories (no links, devices, or whiteouts)."""
     members: list[Member] = []
     for info in archive:
-        name = info.name.lstrip("./")
+        name = member_name(info.name)
         if not name:
             continue
         kind = member_kind(info)

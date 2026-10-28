@@ -147,16 +147,90 @@ class IgnoreFileTests(unittest.TestCase):
             "first rule is not": self.docker.replace("\n*\n", "\n", 1),
             "allows more": self.docker.replace("!main.py", "!main.py\n!tests"),
             "not allowed back in": self.docker.replace("!chroma_index\n", ""),
-            "missing the rule **/.env": self.docker.replace("**/.env\n", ""),
+            "missing the rule **/.[eE][nN][vV]": self.docker.replace("**/.[eE][nN][vV]\n", ""),
             "includes another": self.docker + "#!include:.gitignore\n",
-            "may be undone": self.docker.replace("**/.env\n", "").replace(
-                "!main.py", "**/.env\n!main.py"
+            "may be undone": self.docker.replace("**/.[eE][nN][vV]\n", "").replace(
+                "!main.py", "**/.[eE][nN][vV]\n!main.py"
             ),
         }
         for expected, mutated in cases.items():
             with self.subTest(rule=expected):
                 found = self.check_docker(mutated)
                 self.assertTrue(any(expected in issue for issue in found), found)
+
+    def test_removing_any_never_rule_fails_the_contract(self) -> None:
+        # K5: every rule in a file's never section (after its last allow rule) is
+        # required, so dropping any one of them cannot pass unnoticed.
+        for name, text, check in (
+            (".dockerignore", self.docker, self.check_docker),
+            (".gcloudignore", self.gcloud, self.check_gcloud),
+        ):
+            lines = vc.ignore_lines(text)
+            last_allow = max(i for i, line in enumerate(lines) if line.startswith("!"))
+            never = lines[last_allow + 1 :]
+            self.assertGreaterEqual(len(never), 40)
+            for rule in never:
+                with self.subTest(file=name, rule=rule):
+                    mutated = text.replace("\n" + rule + "\n", "\n", 1)
+                    self.assertNotEqual(text, mutated)
+                    self.assertTrue(any(rule in issue for issue in check(mutated)))
+
+    def test_never_lists_mirror_the_gitignore_credential_patterns(self) -> None:
+        # K4/K15: every credential, local-environment, and raw-output name that
+        # .gitignore hides is matched by a never rule (env, PEM, key in any case).
+        import fnmatch
+
+        bodies = [rule.removeprefix("**/").rstrip("/") for rule in vc.DOCKER_NEVER]
+        names = (
+            ".env",
+            ".ENV",
+            ".Env.local",
+            ".envrc",
+            ".envrc.x",
+            ".netrc",
+            ".pypirc",
+            ".git-credentials",
+            "a.p12",
+            "a.P12",
+            "a.pfx",
+            "a.PEM",
+            "a.Key",
+            "id_rsa",
+            "id_dsa",
+            "id_ecdsa",
+            "id_ed25519",
+            "x-service-account-1.json",
+            "x_service_account.json",
+            "credentials-prod.json",
+            "client_secret_9.json",
+            "application_default_credentials.json",
+            "debug.log",
+            "debug.log.1",
+            "secrets",
+            ".secrets",
+            "credentials",
+            ".ssh",
+            ".aws",
+            ".azure",
+            ".gcloud",
+            ".kube",
+            ".config",
+            ".git",
+            ".venv",
+            ".codex",
+            ".claude",
+        )
+        for name in names:
+            with self.subTest(name=name):
+                self.assertTrue(any(fnmatch.fnmatchcase(name, body) for body in bodies))
+        self.assertEqual([rule.rstrip("/") for rule in vc.GCLOUD_NEVER], list(vc.DOCKER_NEVER))
+
+    def test_every_probe_but_the_top_level_ones_sits_in_an_allowed_directory(self) -> None:
+        # K5: a probe only tests a never rule when the allowlist would let it in.
+        inside = [p for p in vc.PROBES if p.split("/")[0] in {"src", "static", "chroma_index"}]
+        self.assertGreaterEqual(len(inside), 40)
+        for suffix in (".pem", ".PEM", ".key", ".KEY", ".p12", ".pfx", "-wal", "-shm", ".log"):
+            self.assertTrue(any(p.endswith(suffix) for p in inside), suffix)
 
     def test_gcloud_upload_keeps_the_generated_index(self) -> None:
         lines = vc.ignore_lines(self.gcloud)
@@ -194,19 +268,54 @@ class ImageContentTests(unittest.TestCase):
             self.member("app/data/generated/cache/a.tar.gz"),
             self.member("app/keys/id_ed25519"),
             self.member("app/src/environment.py"),
+            # K23: a root-level env file and an env file reached through a link.
+            self.member(".env"),
+            self.member("app/link/.env", kind="hardlink"),
+            # K4/K15: case variants and the other .gitignore credential names.
+            self.member("app/src/.ENV"),
+            self.member("app/src/.envrc"),
+            self.member("app/src/.netrc"),
+            self.member("app/src/tls.KEY"),
+            self.member("app/static/cert.pfx"),
+            self.member("app/src/state/project-service-account.json"),
+            self.member("app/static/client_secret_1.json"),
+            self.member("app/src/secrets/token.txt"),
+            self.member("app/src/rag/debug.log"),
+            # Outside /app, certificates are the base image's or a wheel's business.
+            self.member("opt/venv/lib/site-packages/certifi/cacert.pem"),
+            self.member("app/src/id_card.py"),
         ]
         self.assertEqual(
             [
+                ".env",
                 "app/.env",
                 "app/data/generated/cache/a.tar.gz",
                 "app/keys/id_ed25519",
+                "app/link/.env",
                 "app/planning/STATUS.md",
+                "app/src/.ENV",
+                "app/src/.envrc",
+                "app/src/.netrc",
+                "app/src/rag/debug.log",
+                "app/src/secrets/token.txt",
+                "app/src/state/project-service-account.json",
+                "app/src/tls.KEY",
+                "app/static/cert.pfx",
+                "app/static/client_secret_1.json",
                 "app/tests/test_x.py",
                 "opt/venv/lib/node_modules/x/index.js",
                 "usr/lib/x/.env.local",
             ],
             vc.forbidden_paths(members),
         )
+
+    def test_member_names_keep_the_dot_of_root_entries(self) -> None:
+        # K23: docker export names root entries ".env", not "./.env".
+        self.assertEqual(".env", vc.member_name(".env"))
+        self.assertEqual(".env", vc.member_name("./.env"))
+        self.assertEqual(".dockerenv", vc.member_name(".dockerenv"))
+        self.assertEqual("app/main.py", vc.member_name("./app/main.py"))
+        self.assertEqual("etc/passwd", vc.member_name("/etc/passwd"))
 
     def test_ownership_rules(self) -> None:
         members = [
