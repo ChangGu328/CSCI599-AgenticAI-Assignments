@@ -45,6 +45,10 @@ ToolStatus = Literal["ok", "empty", "error", "unavailable"]
 # (not an output cap). It stays below the agent's tool-log entry limit, so the counts
 # and notices placed before the rows are always seen (review finding R3).
 MAX_TOOL_TEXT_CHARS: Final = 4_500
+# list_documents rows carry each PEP's Python version too, so they get a little more
+# room (49 typing PEPs fit, as before the version was added; review finding F2). With
+# the header and the call's arguments it still fits the 6,000-character log entry.
+LIST_DOCUMENTS_TEXT_CHARS: Final = 5_200
 # A corpus-search failure is reported until this many searches in a row succeed.
 RECENT_SEARCHES: Final = 10
 
@@ -546,11 +550,11 @@ async def _list_documents(args: ListDocumentsArgs, deps: ToolDeps, agent: str) -
         )
     lines = [
         f"PEP {r.number}: {r.title} | {r.status} | {r.type} | created {r.created}"
-        + (f" | Python-Version {', '.join(r.python_versions)}" if r.python_versions else "")
+        + (f" | Python {', '.join(r.python_versions)}" if r.python_versions else "")
         + ("" if r.in_text_corpus else " | text not in the local licensed corpus")
         for r in rows
     ]
-    shown = _fit_lines(lines)
+    shown = _fit_lines(lines, LIST_DOCUMENTS_TEXT_CHARS)
     header = f"list_documents matched {total} PEP(s); {len(shown)} of them are listed here."
     if len(shown) < total:
         header += " Narrow the filters or use a smaller limit to see the others."

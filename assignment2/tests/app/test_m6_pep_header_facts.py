@@ -91,7 +91,8 @@ async def test_get_document_and_list_documents_report_the_python_version(tmp_pat
     await world.turn("Summarize PEP 2.")
     seen = prompt_text(scenario, "summary")
     assert "get_document read PEP 2 (Async Await Syntax)" in seen
-    assert seen.count("Python-Version 3.5") >= 2, "both tools report it"
+    assert "Python-Version 3.5" in seen, "get_document reports it"
+    assert "| created" in seen and "| Python 3.5" in seen, "list_documents reports it"
 
 
 def test_the_prompts_ask_for_the_header_facts() -> None:
