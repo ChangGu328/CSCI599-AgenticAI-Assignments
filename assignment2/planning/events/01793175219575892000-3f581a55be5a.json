@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-completion-addendum-2-20261028.json",
+      "sha256": "4181bd2f2988bb0ed7eec1bd95170f2090d139811261ffe898cdea9c35f84e01"
+    }
+  ],
+  "git_commit": "e94c2aea7467d77979b4e64ad05a6f1fd31e0704",
+  "id": "01793175219575892000-3f581a55be5a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M7 completion addendum 2 (planning/evidence/m7-completion-addendum-2-20261028.json): the coordinator's review findings J1 to J12 recorded as follow-ups (none blocking or major); J1 (SQLite free pages; VACUUM INTO before COPY), J9 (provider SDK import blocks the first turn), and J11 (deploy.sh passes --ignore-file=.gcloudignore, correcting the completion record's M8 input) are M8 inputs.",
+  "timestamp_utc": "2026-10-28T08:13:39.575903+00:00"
+}
