@@ -50,3 +50,32 @@ def test_datagrams_to_non_loopback_addresses_are_refused() -> None:
             assert sender.sendmsg([b"ok2"], [], 0, receiver.getsockname()) == 3
             assert receiver.recv(16) == b"ok"
             assert receiver.recv(16) == b"ok2"
+
+
+def test_grpc_channels_to_non_loopback_targets_are_refused() -> None:
+    """ADR 0044: gRPC connects in its own C core, past the socket guard."""
+    import grpc
+    import grpc.aio
+
+    for module in (grpc, grpc.aio):
+        for name in ("secure_channel", "insecure_channel"):
+            assert getattr(getattr(module, name), "__module__", None) == "conftest", name
+    with pytest.raises(OSError, match="blocked"):
+        grpc.insecure_channel("firestore.googleapis.com:443")
+    with pytest.raises(OSError, match="blocked"):
+        grpc.aio.secure_channel(
+            "dns:///firestore.googleapis.com:443", grpc.ssl_channel_credentials()
+        )
+    grpc.insecure_channel("localhost:8080").close()
+    grpc.insecure_channel("127.0.0.1:8080").close()
+    grpc.insecure_channel("[::1]:8080").close()
+
+
+@pytest.mark.asyncio
+async def test_an_offline_firestore_client_cannot_reach_google() -> None:
+    from google.auth.credentials import AnonymousCredentials
+    from google.cloud.firestore_v1.async_client import AsyncClient
+
+    client = AsyncClient(project="demo-offline-test", credentials=AnonymousCredentials())
+    with pytest.raises(OSError, match="blocked"):
+        await client.collection("unit_tests").document("d").get()

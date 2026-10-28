@@ -8,6 +8,12 @@ or any other host (AGENTS.md; coordinator audits of M5, findings 27, D34, and C2
 ADR 0039, ADR 0040). In-process transports (httpx ASGI, the fake MCP server) and
 servers on 127.0.0.1 are unaffected. A test may still replace
 `socket.socket.connect` itself (monkeypatch restores both).
+
+gRPC resolves and connects in its own C core, past every Python socket function, so
+the guard also refuses gRPC channels (`grpc.secure_channel`, `grpc.insecure_channel`,
+and their `grpc.aio` forms) to any target that is not loopback; the Firestore
+emulator on localhost still works (ADR 0044: an offline test once sent one anonymous
+request to Firestore's public endpoint through gRPC).
 """
 
 from __future__ import annotations
@@ -19,6 +25,7 @@ from typing import Any
 import pytest
 
 LOOPBACK_NAMES = ("localhost",)
+GRPC_SCHEMES = ("dns:///", "dns:", "ipv4:", "ipv6:")
 
 
 def is_loopback(host: Any) -> bool:
@@ -31,8 +38,44 @@ def is_loopback(host: Any) -> bool:
         return False
 
 
+def grpc_target_host(target: Any) -> str:
+    """The host of a gRPC target such as `dns:///host:443`, `ipv4:127.0.0.1:8080`, or
+    `[::1]:8080`."""
+    text = str(target)
+    for scheme in GRPC_SCHEMES:
+        if text.startswith(scheme):
+            text = text[len(scheme) :]
+            break
+    text = text.split(",", 1)[0]
+    host = text.rpartition(":")[0] if text.count(":") == 1 or text.startswith("[") else text
+    return host.strip("[]") or text
+
+
+def guard_grpc(monkeypatch: pytest.MonkeyPatch) -> None:
+    try:
+        import grpc
+        import grpc.aio
+    except ImportError:  # pragma: no cover - grpc is installed with the Firestore client
+        return
+
+    def guarded(module: Any, name: str) -> None:
+        real = getattr(module, name)
+
+        def channel(target: Any, *args: Any, **kwargs: Any) -> Any:
+            if not is_loopback(grpc_target_host(target)):
+                raise OSError(f"network access is blocked in tests (gRPC channel to {target})")
+            return real(target, *args, **kwargs)
+
+        monkeypatch.setattr(module, name, channel)
+
+    for module in (grpc, grpc.aio):
+        guarded(module, "secure_channel")
+        guarded(module, "insecure_channel")
+
+
 @pytest.fixture(autouse=True)
 def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
+    guard_grpc(monkeypatch)
     real_lookup = socket.getaddrinfo
     real_connect = socket.socket.connect
     real_connect_ex = socket.socket.connect_ex

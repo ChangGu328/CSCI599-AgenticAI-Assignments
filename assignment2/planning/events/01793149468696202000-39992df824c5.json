@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "fb99fdf98eebcc6691f50fdc91c646d50ab687a8",
+  "id": "01793149468696202000-39992df824c5",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "tests/app/conftest.py: the autouse network guard also refuses gRPC channels (grpc.secure_channel, grpc.insecure_channel, and the grpc.aio forms) to any non-loopback target; the Firestore emulator on localhost still works. tests/app/test_m6_network_guard.py gains a channel test (fails against d528e58's conftest, checked without sending anything) and an offline Firestore client test (refused by the guard; not run against d528e58 because it would send a request). The emulator run is unaffected.",
+  "timestamp_utc": "2026-10-28T01:04:28.696215+00:00"
+}
