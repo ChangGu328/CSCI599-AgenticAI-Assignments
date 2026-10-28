@@ -494,3 +494,110 @@ async def test_graph_turn_contexts_equal_the_stored_chunk_documents(tmp_path: Pa
     ids = [c["chunk_id"] for c in sample.record["contexts"]]
     stored = deps.index.get().get(ids=ids, include=["documents"])["documents"]
     assert sample.contexts == stored
+
+
+# ------------------------------------------------------------------ E11: parallel turns
+
+
+def test_parallel_turns_cannot_together_overrun_the_cap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import test_graph_doubles
+
+    # Every scripted model call reports 200K input and 20K output tokens: about 0.60 USD
+    # on OpenAI and Anthropic, 0.23 USD on Google, so a few turns pass a 2 USD cap.
+    monkeypatch.setattr(
+        test_graph_doubles,
+        "USAGE",
+        {"input_tokens": 200_000, "output_tokens": 20_000, "total_tokens": 220_000},
+    )
+    set_path, record = frozen_set(tmp_path, [question("R01"), question("R02"), question("R03")])
+    report, _ = ragas_eval.online(
+        _args(tmp_path, set_path, record, max_usd=2.0, configurations=None, parallel=True),
+        runtime=graph_runtime(tmp_path, corpus_scenario()),
+        judges=[FixedScorer("anthropic", ALL_GOOD), FixedScorer("openai", ALL_GOOD)],
+        settings=eval_settings(),
+    )
+    assert report["cap_stops"] and report["passed"] is False
+    # Only calls in flight can pass the limit: at most one per configuration.
+    in_flight = 4 * report["max_call_cost_usd"]
+    assert report["spent_usd"] <= report["limit_usd"] + in_flight
+    assert report["passed"] is False or report["spent_usd"] <= report["cap_usd"]
+
+
+# ------------------------------------------------------------------ E13, E18: records and cap
+
+
+def test_a_crash_still_leaves_a_failed_report_naming_the_progress_file(tmp_path: Path) -> None:
+    import json
+
+    set_path, record = frozen_set(tmp_path, [question("R01")])
+    report_path, samples_path = tmp_path / "report.json", tmp_path / "samples.json"
+    samples_path.with_suffix(".progress.jsonl").write_text("{}\n", encoding="ascii")
+    args = _args(tmp_path, set_path, record, samples=str(samples_path))
+    report = ragas_eval.crash_report(args, KeyboardInterrupt())
+    assert report["passed"] is False and report["crashed"] == "KeyboardInterrupt"
+    assert report["progress_file"] and report["progress_file"].endswith(".progress.jsonl")
+    ragas_eval.writable(report_path)  # the probe file is removed again
+    assert not list(tmp_path.glob(".*write-probe"))
+    assert json.dumps(report).isascii()
+
+
+@pytest.mark.parametrize("cap", [float("nan"), float("inf"), 0.0, -1.0])
+def test_a_cap_that_is_not_a_positive_amount_is_refused(tmp_path: Path, cap: float) -> None:
+    set_path, record = frozen_set(tmp_path, [question("R01")])
+    with pytest.raises(ValueError, match="finite"):
+        ragas_eval.online(
+            _args(tmp_path, set_path, record, max_usd=cap),
+            runtime=graph_runtime(tmp_path, corpus_scenario()),
+            judges=[FixedScorer("anthropic", ALL_GOOD)],
+            settings=eval_settings(),
+        )
+
+
+# ------------------------------------------------------------------ E43, E44: linkage and index
+
+
+def test_evidence_is_linked_on_the_application_set() -> None:
+    digests = ragas_eval.source_digests()
+    files = set(digests["application_files"])
+    assert {"main.py", "uv.lock", "requirements.txt"} <= files
+    assert any(name.startswith("data/corpus/") for name in files)
+    assert any(name.startswith("static/") for name in files)
+    assert not any(name.startswith("src/eval/") for name in files)
+    assert not {"Dockerfile", "deploy.sh", ".dockerignore"} & files
+    assert set(digests["evaluator_files"]) >= ragas_eval.M9_FILES
+
+
+def test_a_failing_index_is_refused_before_any_paid_call(tmp_path: Path) -> None:
+    set_path, record = frozen_set(tmp_path, [question("R01")])
+    with pytest.raises(RuntimeError, match="index failed verification"):
+        ragas_eval.online(
+            _args(tmp_path, set_path, record),
+            runtime=graph_runtime(tmp_path, corpus_scenario()),
+            judges=[FixedScorer("anthropic", ALL_GOOD)],
+            settings=eval_settings(),
+            index_checker=lambda settings: {"passed": False, "issues": ["count differs"]},
+        )
+    report, _ = ragas_eval.online(
+        _args(tmp_path, set_path, record, samples=str(tmp_path / "s2.json")),
+        runtime=graph_runtime(tmp_path, corpus_scenario()),
+        judges=[FixedScorer("anthropic", ALL_GOOD), FixedScorer("openai", ALL_GOOD)],
+        settings=eval_settings(),
+        index_checker=lambda settings: {"passed": True, "manifest": {"chunk_count": 7}},
+    )
+    assert report["index"]["manifest"]["chunk_count"] == 7
+
+
+def test_comparison_cells_show_n_and_the_conservative_mean(tmp_path: Path) -> None:
+    from src.eval.render import comparison_table
+
+    set_path, record = frozen_set(tmp_path, [question("R01")])
+    report, _ = ragas_eval.online(
+        _args(tmp_path, set_path, record),
+        runtime=graph_runtime(tmp_path, corpus_scenario()),
+        judges=[FixedScorer("anthropic", ALL_GOOD), FixedScorer("openai", ALL_GOOD)],
+        settings=eval_settings(),
+    )
+    text = "\n".join(comparison_table(report))
+    assert "1.000 (n 1/1; cons. 1.000)" in text

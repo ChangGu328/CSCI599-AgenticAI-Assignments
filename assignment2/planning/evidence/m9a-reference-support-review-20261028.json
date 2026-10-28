@@ -1,0 +1,67 @@
+{
+  "captured_at_utc": "2026-10-28T04:16:12.847236+00:00",
+  "purpose": "Review item E20: this session's own check that each of the six references the author wrote without reading its cited sections (per the author's tool log) is supported by those sections at corpus commit 018ddd7. The frozen set is not edited.",
+  "method": "Each cited section's text was read from the verified cached archive (src.rag.corpus parse); every claim of the reference was compared with it.",
+  "questions": [
+    {
+      "id": "R02",
+      "sections": [
+        "616 Specification"
+      ],
+      "verdict": "supported",
+      "notes": "removeprefix/removesuffix bodies (self[:] when absent; empty suffix guard), str subclasses coerced with a base str result, bytes/bytearray with any bytes-like argument, collections.UserString: all in the section."
+    },
+    {
+      "id": "R04",
+      "sections": [
+        "479 Proposal"
+      ],
+      "verdict": "supported",
+      "notes": "Replacement with RuntimeError where it would bubble out, after except/finally; return-generated StopIteration unaffected; __next__ after the RuntimeError raises StopIteration; from __future__ import generator_stop in the transition: all in the section."
+    },
+    {
+      "id": "R06",
+      "sections": [
+        "440 Version scheme > Local version identifiers"
+      ],
+      "verdict": "supported",
+      "notes": "Public identifier plus '+' and label; API and ABI compatible patched versions by downstream integrators; ASCII letters, digits, periods, start and end alphanumeric; SHOULD NOT be used for upstream projects on a public index and PyPI MUST NOT allow them: all in the section."
+    },
+    {
+      "id": "R12",
+      "sections": [
+        "618 Add itertools.zip_strict",
+        "Precedent",
+        "Usability",
+        "Maintenance Cost"
+      ],
+      "verdict": "supported",
+      "notes": "Closer to zip than zip_longest; keyword simpler than importing a replacement; author disagrees on discoverability; simple implementation without measurable impact versus duplication or refactoring: all in the sections."
+    },
+    {
+      "id": "R18",
+      "sections": [
+        "484 Type comments",
+        "526 Abstract",
+        "526 Rationale",
+        "526 Specification"
+      ],
+      "verdict": "supported",
+      "notes": "No first-class syntax; '# type: List[Employee]'; last line of the statement or after the colon of with and for; 526 syntax with no new semantics and the three equivalent forms; the listed downsides: all in the sections."
+    },
+    {
+      "id": "R19",
+      "sections": [
+        "563 Abstract",
+        "563 Implementation",
+        "563 Enabling the future behavior in Python 3.7",
+        "649 Abstract",
+        "649 Overview",
+        "649 Comparison Of Annotation Semantics"
+      ],
+      "verdict": "supported",
+      "notes": "String form from the AST; from __future__ import annotations in 3.7; __annotate__ and __annotations__ as a caching data descriptor; MyType example; superseding 563. The 'eval or typing.get_type_hints' claim is in the cited 649 'Comparison Of Annotation Semantics' section, so the reviewer's point that the source list is incomplete does not hold."
+    }
+  ],
+  "result": "All six references are supported by their cited sections. The author's report statement that it read every cited section is contradicted by its tool log for these questions (E20); the references came from the author's own knowledge and are nonetheless accurate."
+}

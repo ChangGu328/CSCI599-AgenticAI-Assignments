@@ -193,3 +193,28 @@ def test_routing_distribution_counts_first_attempts_fallbacks_and_silent_rules()
     assert result["successful_calls_by_provider"] == {"anthropic": 1}
     assert "summary.long_context" in result["rules_never_fired"]
     assert "supervisor.fast" not in result["rules_never_fired"]
+
+
+def test_whole_pep_and_ancestor_labels_count_as_shared() -> None:
+    # Review item E19: a whole-PEP compared label covers every section of that PEP, and
+    # a compared label on a parent heading covers its subsections.
+    from src.eval.frozen_set import shared_labels
+
+    mine = frozenset({(649, "comparison of annotation semantics"), (8, "indentation")})
+    ancestors = {(649, "comparison of annotation semantics"): frozenset({"overview"})}
+    assert shared_labels(mine, frozenset({(649, "")})) == [
+        (649, "comparison of annotation semantics")
+    ]
+    assert shared_labels(mine, frozenset({(649, "overview")}), ancestors) == [
+        (649, "comparison of annotation semantics")
+    ]
+    assert shared_labels(mine, frozenset({(649, "overview")})) == []
+    assert shared_labels(mine, frozenset({(8, "tabs or spaces?")})) == []
+
+
+def test_m4_queries_carry_whole_pep_labels_from_text_and_criteria() -> None:
+    items = [i for i in compared_items(ROOT) if i.source.startswith("evaluation/m4/")]
+    multi = [i for i in items if i.item_id == "multi-agent"]
+    assert multi and all((701, "") in i.labels for i in multi)
+    summary = [i for i in items if i.item_id == "document-summary"]
+    assert summary and all((572, "") in i.labels for i in summary)

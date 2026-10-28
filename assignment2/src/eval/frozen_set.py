@@ -183,9 +183,22 @@ def compared_items(root: Path) -> list[ComparedItem]:
     ):
         data = json.loads((root / name).read_text(encoding="utf-8"))
         for q in data["queries"]:
-            items.append(ComparedItem(name, q["id"], q["query"]))
+            items.append(ComparedItem(name, q["id"], q["query"], _pep_labels(q)))
     items.extend(grader_tasks(root / "planning" / "TEST_PLAN.md"))
     return items
+
+
+_PEP_IN_TEXT: Final = re.compile(r"\bPEP\s*(\d+)", re.IGNORECASE)
+_PEP_PREFIX: Final = re.compile(r"pep-(\d+)#")
+
+
+def _pep_labels(query: Mapping[str, Any]) -> frozenset[tuple[int, str]]:
+    """Whole-PEP labels for an m4 query: the PEPs its text names or its criteria must
+    cite (review item E19, ADR 0067). An empty section stands for the whole PEP."""
+    numbers = {int(n) for n in _PEP_IN_TEXT.findall(str(query.get("query") or ""))}
+    for prefix in query.get("must_cite_prefixes") or []:
+        numbers |= {int(n) for n in _PEP_PREFIX.findall(str(prefix))}
+    return frozenset((n, "") for n in numbers)
 
 
 def grader_tasks(test_plan: Path) -> list[ComparedItem]:
@@ -198,12 +211,30 @@ def grader_tasks(test_plan: Path) -> list[ComparedItem]:
     return items
 
 
+def shared_labels(
+    mine: frozenset[tuple[int, str]],
+    theirs: frozenset[tuple[int, str]],
+    ancestors: Mapping[tuple[int, str], frozenset[str]] | None = None,
+) -> list[tuple[int, str]]:
+    """Labels of `mine` that a compared label covers: the same (pep, section), a
+    whole-PEP compared label (empty section), or a compared label on an ancestor
+    heading of that section (review item E19, ADR 0067)."""
+    covered = []
+    for pep, section in sorted(mine):
+        parents = (ancestors or {}).get((pep, section), frozenset())
+        if any(p == pep and (s == section or s == "" or s in parents) for p, s in theirs):
+            covered.append((pep, section))
+    return covered
+
+
 def overlap_flags(
     questions: Sequence[Mapping[str, Any]],
     compared: Sequence[ComparedItem],
     threshold: float = JACCARD_FLAG,
+    ancestors: Mapping[tuple[int, str], frozenset[str]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Pairs flagged for review: equal text, Jaccard >= threshold, or a shared label."""
+    """Pairs flagged for review: equal text, Jaccard >= threshold, or a shared label
+    (exact, whole-PEP, or ancestor heading; see `shared_labels`)."""
     flags = []
     for item in questions:
         words = content_words(item["question"])
@@ -216,7 +247,7 @@ def overlap_flags(
             score = jaccard(words, content_words(other.text))
             if score >= threshold:
                 reasons.append(f"jaccard {score:.2f}")
-            shared = sorted(labels & other.labels)
+            shared = shared_labels(labels, other.labels, ancestors)
             if shared:
                 reasons.append("shared labels " + "; ".join(f"PEP {p} {s!r}" for p, s in shared))
             if reasons:

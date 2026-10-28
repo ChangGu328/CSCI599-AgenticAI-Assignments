@@ -32,12 +32,21 @@ numbers says so.
   tools, so it could not read outside that folder, run a shell, use the web, or load
   an MCP server. All of its 101 tool calls are listed in
   `evaluation/m9/authoring/author_tool_calls.json`; none touched a path outside its
-  folder. It never saw the code, prompts, development sets, or scores.
+  folder. It never saw the code, prompts, development sets, or scores; in its
+  replacement round it was given only a list of PEP numbers to avoid, with no
+  question text.
+- The tool log shows that for six questions the author wrote the reference without
+  reading the cited sections, although its own report says it read them; this
+  session then checked those six references against their sections and found each
+  one supported (`planning/evidence/m9a-reference-support-review-20261028.json`).
 - Checked before the freeze: every label is a heading of its PEP and matches an
   indexed chunk; an overlap check against the development sets
   (`evaluation/m2`, `evaluation/m4`) and the grader tasks led the same author to
   replace 8 questions that asked for the same facts as development or acceptance
-  questions.
+  questions. A wider check before the run (whole-PEP and parent-heading labels, and
+  PEP labels for the `evaluation/m4` queries) found that R20 asks for the same facts
+  as a development query about PEP 701; its disposition is in
+  `planning/evidence/m9a-ragas-overlap-review-round3-20261028.json`.
 
 ### 1.2 What is scored: the deployed path
 
@@ -51,7 +60,7 @@ gets a fresh session.
 | --- | --- |
 | `user_input` | the frozen question |
 | `response` | the final answer, without the system's Notes section and without `[S#]`/`[W#]` markers |
-| `retrieved_contexts` | the text of every source the turn read, in the order read: corpus chunks from `search_corpus` or `get_document`, and any web results |
+| `retrieved_contexts` | the text of every source the turn read, in the order read: corpus chunks from `search_corpus` or `get_document`, and any web results. The graph state keeps each source's identity but not its text, so the evaluator recovers the text: chunks from the same index by chunk ID, web results as the Tavily client returned them, by URL. A source whose text cannot be recovered fails the sample and stops the run. |
 | `reference` | the frozen reference answer |
 
 Contexts are not limited to the cited sources, so context precision also counts the
@@ -105,8 +114,9 @@ passages the agents retrieved but did not use.
 
 Pending the one approved scored run. The tables will give, per metric: the mean,
 `n`, the conservative mean, and the NaN and failed question IDs, under both judges;
-the refusal count; and means per question type. Every per-question answer, context,
-and score will be in the committed sample record.
+the refusal count; and means per question type. Every per-question answer and score,
+and every context, will be in the committed sample record: corpus contexts in full,
+web contexts as URL, title, and SHA-256 of the text.
 
 ## 2. Comparison across the routed providers
 

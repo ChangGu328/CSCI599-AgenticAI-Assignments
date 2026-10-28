@@ -46,6 +46,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -136,15 +137,19 @@ JUDGE_PASS_ESTIMATE_USD: Final[dict[str, float]] = {
 # Judge calls per pass: faithfulness 2, answer relevance 3 (bypass_n), context
 # recall 1, and context precision one per context.
 FIXED_JUDGE_CALLS: Final = 6
-TAVILY_CALLS_PER_TURN_UPPER: Final = 1.0
+# A typical figure, not a bound: an agent may search several times in a turn.
+TAVILY_CALLS_PER_TURN_TYPICAL: Final = 1.0
 # Work is admitted only up to the cap minus this margin, which covers the model calls
 # already in flight when a guard stops a turn or a judge pass: about 30 calls at once
 # (four turns, two judges times two passes times six calls) at under 0.10 USD each.
 SAFETY_MARGIN_USD: Final = 3.0
 SAFETY_MARGIN_SHARE: Final = 0.1
 # At most this many judge passes per judge provider at once, across all
-# configurations: about eight concurrent judge calls per provider (ADR 0064).
-JUDGE_PASSES_PER_PROVIDER: Final = 2
+# configurations. One pass makes up to six concurrent calls (answer relevance sends
+# its three generations at once), so each provider sees at most six judge calls, a
+# sequential run's peak, beside the graph turns (ADR 0065 corrected ADR 0064; ADR 0067
+# lowered this from 2 so judge load cannot rate-limit the forced-provider turns).
+JUDGE_PASSES_PER_PROVIDER: Final = 1
 
 
 # ------------------------------------------------------------------ budget
@@ -329,31 +334,77 @@ def _git(*args: str) -> str | None:
         return None
 
 
+# The application set that evaluation evidence is linked on (coordinator decision on
+# review item E43, ADR 0067): src/ minus src/eval/, static/, main.py, uv.lock,
+# requirements.txt, and data/corpus/. Deployment-only files are excluded. a2-m10's
+# scripts/package_source.py owns this definition; align with it when both merge.
+APPLICATION_GLOBS: Final = (
+    "src/**/*.py",
+    "static/*",
+    "main.py",
+    "uv.lock",
+    "requirements.txt",
+    "data/corpus/*",
+)
+
+
 def source_digests(root: Path = ASSIGNMENT_ROOT) -> dict[str, Any]:
-    """SHA-256 of every source, with the named M9 files apart (ADR 0063): they never
-    run in production and are the only files the held-out freeze may exclude."""
-    files = sorted(
-        [*root.glob("src/**/*.py"), root / "main.py", *root.glob("static/*"), root / "uv.lock"]
-    )
+    """SHA-256 of the application set (E43) and, apart, of the evaluator (src/eval/)."""
     application: dict[str, str] = {}
     evaluator: dict[str, str] = {}
-    for path in files:
-        if not path.is_file():
-            continue
-        relative = path.relative_to(root).as_posix()
-        target = evaluator if relative in M9_FILES else application
-        target[relative] = sha256_of(path)
+    for pattern in APPLICATION_GLOBS:
+        for path in sorted(root.glob(pattern)):
+            if not path.is_file() or "__pycache__" in path.parts:
+                continue
+            relative = path.relative_to(root).as_posix()
+            target = evaluator if relative.startswith("src/eval/") else application
+            target[relative] = sha256_of(path)
 
     def combined(mapping: Mapping[str, str]) -> str:
         text = "".join(f"{name}:{digest}\n" for name, digest in sorted(mapping.items()))
         return hashlib.sha256(text.encode()).hexdigest()
 
     return {
+        "application_set": list(APPLICATION_GLOBS) + ["minus src/eval/"],
         "application_files": application,
         "application_digest": combined(application),
         "evaluator_files": evaluator,
         "evaluator_digest": combined(evaluator),
+        "m9_files": sorted(M9_FILES),
         "digest_formula": "sha256 of '<path>:<sha256>\\n' lines in sorted path order",
+    }
+
+
+def index_check(settings: Settings) -> dict[str, Any]:
+    """The free T-RAG-02 index verification (no network), and the index's manifest
+    fields, recorded with the run; the paid run refuses a failing index (E44)."""
+    from src.rag.parameters import INDEX_MANIFEST_PATH, METADATA_DB_PATH, resolve
+    from src.rag.verify_index import verify
+
+    result = verify(
+        settings.resolved_chroma_dir(),
+        resolve(METADATA_DB_PATH),
+        resolve(INDEX_MANIFEST_PATH),
+        settings.openai_embedding_model,
+    )
+    try:
+        manifest = json.loads(resolve(INDEX_MANIFEST_PATH).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        manifest = {}
+    fields = (
+        "built_at_utc",
+        "corpus_commit",
+        "chunk_count",
+        "chunk_ids_sha256",
+        "chunk_texts_sha256",
+        "embedding_model",
+        "chunk_size",
+        "chunk_overlap",
+    )
+    return {
+        "passed": bool(result.get("passed")),
+        "issues": result.get("issues") or [],
+        "manifest": {key: manifest.get(key) for key in fields},
     }
 
 
@@ -369,15 +420,30 @@ def provenance() -> dict[str, Any]:
 # ------------------------------------------------------------------ validate and plan
 
 
-def corpus_headings() -> dict[int, list[str]]:
-    """Headings of every admitted PEP, read from the verified cached archive (offline)."""
+def _admitted_documents() -> list[Any]:
     from src.rag.corpus import admitted_documents, cached_archive, parse_files, read_pep_files
 
-    documents = admitted_documents(parse_files(read_pep_files(cached_archive())))
+    return admitted_documents(parse_files(read_pep_files(cached_archive())))
+
+
+def corpus_headings(documents: Sequence[Any] | None = None) -> dict[int, list[str]]:
+    """Headings of every admitted PEP, read from the verified cached archive (offline)."""
     return {
         doc.header.number: [section.heading for section in doc.sections if section.heading]
-        for doc in documents
+        for doc in (documents if documents is not None else _admitted_documents())
     }
+
+
+def heading_ancestors(documents: Sequence[Any]) -> dict[tuple[int, str], frozenset[str]]:
+    """(pep, lower-case heading) -> the lower-case headings above it in that PEP."""
+    ancestors: dict[tuple[int, str], frozenset[str]] = {}
+    for doc in documents:
+        for section in doc.sections:
+            if section.heading:
+                above = frozenset(h.lower() for h in section.path[:-1])
+                key = (doc.header.number, section.heading.lower())
+                ancestors[key] = ancestors.get(key, frozenset()) | above
+    return ancestors
 
 
 def validate(questions_path: Path) -> dict[str, Any]:
@@ -388,9 +454,10 @@ def validate(questions_path: Path) -> dict[str, Any]:
     settings = Settings(_env_file=None)  # type: ignore[call-arg]
     collection = open_collection(settings.resolved_chroma_dir())
     compared = compared_items(ASSIGNMENT_ROOT)
-    headings = heading_problems(questions, corpus_headings())
+    documents = _admitted_documents()
+    headings = heading_problems(questions, corpus_headings(documents))
     indexed = index_problems(collection, questions)
-    flags = overlap_flags(questions, compared)
+    flags = overlap_flags(questions, compared, ancestors=heading_ancestors(documents))
     return {
         "questions_file": _relative(questions_path),
         "questions_sha256": sha256_of(questions_path),
@@ -430,11 +497,16 @@ def plan(questions: Sequence[Mapping[str, Any]], configurations: Sequence[str]) 
         "judge_llm_calls_estimate": judge_calls,
         "judge_embedding_requests": passes * 2,
         "query_embedding_requests_estimate": turns * 2,
-        "tavily_calls_upper_estimate": int(turns * TAVILY_CALLS_PER_TURN_UPPER),
+        "tavily_calls_typical_estimate": int(turns * TAVILY_CALLS_PER_TURN_TYPICAL),
+        "tavily_note": "Corpus questions; a typical figure, not a bound. Credits depend "
+        "on each call's search_depth or extract_depth and are counted per call in the "
+        "report.",
         "estimated_answer_usd": round(answer_usd, 2),
         "estimated_judge_usd": round(judge_usd, 2),
         "estimated_total_usd": round(answer_usd + judge_usd, 2),
-        "prices": f"src/llm/pricing.py, verified {PRICES_VERIFIED_ON.isoformat()}",
+        "prices": "hand estimates from the M2 and M4 metered runs at the rates in "
+        f"src/llm/pricing.py (verified {PRICES_VERIFIED_ON.isoformat()}); the run itself "
+        "prices every metered call with src/llm/pricing.py",
     }
 
 
@@ -702,8 +774,11 @@ def online(
     judges: Sequence[Scorer] | None = None,
     settings: Settings | None = None,
     battery: BatteryFloor | None = None,
+    index_checker: Callable[[Settings], dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """The paid run. Returns (report, samples); tests pass labeled doubles."""
+    if not (math.isfinite(args.max_usd) and args.max_usd > 0):
+        raise ValueError("--max-usd must be a finite amount above zero.")
     settings = settings or Settings(_env_file=args.env_file)  # type: ignore[call-arg]
     questions_path = Path(args.questions)
     digest = verify_freeze(questions_path, Path(args.freeze_record))
@@ -714,6 +789,10 @@ def online(
     if missing and runtime is None:
         raise RuntimeError(f"Provider keys are missing: {', '.join(missing)}.")
     redactor = Redactor(secrets_from(settings))
+    checker = index_checker or (index_check if runtime is None else None)
+    index = checker(settings) if checker else {"passed": None, "note": "test runtime"}
+    if index.get("passed") is False:
+        raise RuntimeError(f"The corpus index failed verification: {index.get('issues')}")
     started = provenance()
     digests = source_digests()
     floor = getattr(args, "battery_floor", None)
@@ -752,10 +831,13 @@ def online(
         "started": started,
         "ended": provenance(),
         "source_digests": {
-            k: v for k, v in digests.items() if k in ("application_digest", "evaluator_digest")
+            k: v
+            for k, v in digests.items()
+            if k in ("application_set", "application_digest", "evaluator_digest")
         },
         "models": {p: settings.provider_model(p) for p in ("openai", "anthropic", "google")},
         "judges": {p: settings.provider_model(p) for p in JUDGE_PROVIDERS},
+        "index": index,
         "judge_wrapper": {"bypass_temperature": True, "bypass_n": True},
         "judge_embeddings": settings.openai_embedding_model,
         "prices_verified_on": PRICES_VERIFIED_ON.isoformat(),
@@ -784,6 +866,27 @@ def online(
     }
     samples = {"captured_at_utc": report["captured_at_utc"], **header, "samples": result.entries}
     return ascii_value(redactor.value(report)), ascii_value(redactor.value(samples))
+
+
+def writable(path: Path) -> None:
+    """Fail before any paid call if the output folder cannot take a new file."""
+    probe = path.with_name(f".{path.name}.write-probe")
+    probe.write_text("probe", encoding="ascii")
+    probe.unlink()
+
+
+def crash_report(args: argparse.Namespace, error: BaseException) -> dict[str, Any]:
+    progress = Path(args.samples).with_suffix(".progress.jsonl")
+    return {
+        "captured_at_utc": datetime.now(UTC).isoformat(),
+        "check": CHECK,
+        "passed": False,
+        "crashed": type(error).__name__,
+        "progress_file": _relative(progress) if progress.exists() else None,
+        "note": "The run ended before its report was written; every sample that finished "
+        "is in the progress file, unchanged.",
+        "ended": provenance(),
+    }
 
 
 def progress_file(args: argparse.Namespace) -> Path | None:
@@ -855,7 +958,16 @@ def main(argv: list[str] | None = None) -> int:
         else:
             if not (args.freeze_record and args.max_usd and args.report and args.samples):
                 parser.error("--online needs --freeze-record, --max-usd, --report, and --samples")
-            report, samples = online(args)
+            if not (math.isfinite(args.max_usd) and args.max_usd > 0):
+                parser.error("--max-usd must be a finite amount above zero")
+            for path in (args.report, args.samples):
+                writable(Path(path))  # before any paid call (E13)
+            try:
+                report, samples = online(args)
+            except BaseException as error:
+                # The money may be spent: leave a failed report naming the progress file.
+                _write(args.report, crash_report(args, error))
+                raise
             _write(args.samples, samples)
             leftover = Path(args.samples).with_suffix(".progress.jsonl")
             if leftover.exists():

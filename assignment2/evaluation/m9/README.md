@@ -26,6 +26,14 @@ with `evaluation/m2`, `evaluation/m4`, and the grader tasks in TEST_PLAN Section
 flagged pairs were reviewed, and the questions with the same information need were
 replaced before the freeze.
 
+**Later review (before any scored run).** The author's tool log shows that six
+references (R02, R04, R06, R12, R18, R19) were written without reading their cited
+sections, although `authoring/AUTHOR_REPORT.md` says otherwise; this session checked
+each against its sections and found all six supported
+(`planning/evidence/m9a-reference-support-review-20261028.json`). A wider overlap
+check found that R20 asks for the same facts as a development query on PEP 701
+(`planning/evidence/m9a-ragas-overlap-review-round3-20261028.json`).
+
 **Reuse rule:** this set is never used to tune the system. Held-out suites are
 authored separately. The set is frozen; a change means a new file with a new name
 and a new freeze record.

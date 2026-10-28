@@ -101,9 +101,18 @@ def comparison_table(report: Mapping[str, Any]) -> list[str]:
         summary = report["summary_by_configuration"][configuration]
         for judge in JUDGE_ROWS:
             quality = summary["quality"][judge]
-            means = [_num(quality["metrics"][m]["mean"]) for m in METRICS]
-            rows.append([f"`{configuration}`", _judge_label(summary, judge), *means])
-    return _table(["Configuration", "Judge", *METRICS.values()], rows)
+            cells = [
+                f"{_num(item['mean'])} (n {item['n']}/{summary['questions']}; "
+                f"cons. {_num(item['conservative_mean'])})"
+                for item in (quality["metrics"][m] for m in METRICS)
+            ]
+            rows.append([f"`{configuration}`", _judge_label(summary, judge), *cells])
+    lines = _table(["Configuration", "Judge", *METRICS.values()], rows)
+    return lines + [
+        "",
+        "Each cell: the mean over finite scores (n of the questions), then the "
+        "conservative mean, which counts NaN, failed, and not-scored questions as 0.",
+    ]
 
 
 def cost_latency_table(report: Mapping[str, Any]) -> list[str]:

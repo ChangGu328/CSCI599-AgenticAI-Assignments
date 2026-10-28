@@ -1,0 +1,36 @@
+{
+  "captured_at_utc": "2026-10-28T04:16:12.847236+00:00",
+  "purpose": "Review item E42: the source-text recovery checked on the M6 code, as the coordinator authorized (a local merge of a2/m6-state-acceptance into a scratch worktree, never committed).",
+  "tree": {
+    "m9_commit": "6572799",
+    "m6_branch_head": "0dde29aedbf7bdbc085cace2c87350dd14c89c51",
+    "merge": "git merge --no-commit --no-ff in a detached scratch worktree; clean, no conflicts; discarded afterwards"
+  },
+  "probe": {
+    "tree": "scratch merge of 6572799 with a2/m6-state-acceptance 0dde29a (uncommitted)",
+    "status": "answered",
+    "context_check": {
+      "sources": 5,
+      "state_texts_present": 0,
+      "recovered": 5,
+      "mismatched_markers": [],
+      "empty_markers": []
+    },
+    "context_chars": [
+      100,
+      103,
+      103,
+      108,
+      112
+    ]
+  },
+  "full_suite_on_the_merge": {
+    "passed": 1143,
+    "failed": 3,
+    "subtests_passed": 369,
+    "failed_tests": [
+      "tests/app/test_ui_doubles_harness.py::test_the_doubles_serve_the_usage_limits_health_component (3 parameter sets)"
+    ],
+    "note": "The same three tests fail on a2/m6-state-acceptance alone (8 passed, 3 failed in that file), so they are not caused by M9; every M9 test passed on the merge, including the graph-path sample test, the stored-document equality test, the comparison count, and the import boundary with heldout.py present."
+  }
+}
