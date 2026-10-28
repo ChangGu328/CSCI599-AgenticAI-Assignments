@@ -1,0 +1,45 @@
+{
+  "captured_at_utc": "2026-10-28T00:20:48.518035+00:00",
+  "purpose": "Inputs, isolation, and pre-registered post-checks for the independent author of the M9a frozen RAGAS set (T-EVAL-01). Written before the author starts.",
+  "inputs": {
+    "TASK.md_sha256": "2248e647b154b04c1162a857fa1f399b8ce3e9fdecdfabcc1376f46e1fe70cc8",
+    "TASK.md_copy_in_repository": "evaluation/m9/author_task.md",
+    "corpus_manifest.json_sha256": "fcb2d9953cd6d3c7795d85cf3c8073cdd8b4b41726d007bcd558397c111e6a98",
+    "corpus_manifest.json_derivation": "data/corpus/manifest-v2.json (SHA-256 ab69ad59cf0f6cdd2636433a86ee18b8aba7d8bf4662e9aac2cc39f74bd49895) without its 'chunking' and 'supersedes' keys, as for the M2 author.",
+    "pep_files": 711,
+    "pep_files_source": "The 711 admitted files (license public-domain or public-domain-or-cc0) read from the cached archive data/generated/cache/peps-018ddd7eb73daef5b31ccc557cafdda97bf387ba.tar.gz, each verified against its manifest-v2 SHA-256 before writing.",
+    "pep_files_digest": "7f0f1418deec30f8aff1d7beec03a6f3e5506a3b5689a765cb19418fbfb57cf7",
+    "pep_files_digest_formula": "sha256 of the concatenation, in sorted path order, of '<manifest path>:<file sha256>\\n' for each admitted file"
+  },
+  "not_given": "No code, prompts, configuration, development sets (evaluation/m2, evaluation/m4), held-out suites, grader-task texts (TEST_PLAN Section 10), scores, retrieval results, planning files, or repository path. The task text describes the RAGAS metrics and the output format only.",
+  "author_runtime": {
+    "tool": "Claude Code CLI 2.1.287 in print mode, a fresh process separate from this session",
+    "model": "claude-opus-5-5",
+    "working_directory": "a fresh folder in this session's scratchpad holding only TASK.md, corpus_manifest.json, and peps/",
+    "flags": "--restricted --tools Read,Grep,Glob,Write,Edit --strict-mcp-config with an empty MCP configuration --permission-mode acceptEdits --permission-prompts none --output-format stream-json --verbose",
+    "enforcement": "--restricted confines the file tools to the working directory and ignores user, project, and local settings files; --tools leaves no shell, web, agent, notebook, or skill tool; the empty strict MCP configuration loads no MCP server; --permission-prompts none denies anything that would prompt. A probe run before this record (same flags, model alias haiku) showed: Read inside the folder succeeded; Read of a file in the parent folder, Glob under the home directory, Grep in the parent folder, and Write to the parent folder were each refused as outside the working directory; no shell tool was available; no MCP server loaded.",
+    "tool_call_log": "Every tool call and result is captured from the stream-json output into a log outside the author's folder. A summary listing each tool call (tool name and path argument, with this machine's absolute folder prefix shortened) is committed with the set."
+  },
+  "pre_registered_post_checks": {
+    "format": "Valid JSON, ASCII, IDs R01 to R25, type counts 11 fact, 5 rationale, 5 multi, 4 summary, every question with a reference and at least one source.",
+    "label_validation": "Every (pep, section) pair must (1) appear as a heading line in that PEP file and (2) match at least one indexed chunk of the final index whose section path contains the section text, case-insensitive. Metadata only; no retrieval and no embedding call. An invalid label goes back to the same author session for correction, identified by question ID and label only. This session never edits questions, references, or labels.",
+    "overlap_check": {
+      "compared_sets": [
+        "evaluation/m2/dev_retrieval_questions.json",
+        "evaluation/m2/acceptance_retrieval_questions.json",
+        "evaluation/m2/dev_ragas_dry_run.json",
+        "evaluation/m4/dev_live_queries.json",
+        "evaluation/m4/dev_live_queries_v2.json",
+        "evaluation/m4/dev_live_queries_v3.json",
+        "planning/TEST_PLAN.md Section 10, GT-01 to GT-15 (grader-action and expected-behavior texts)"
+      ],
+      "mechanical_flags": [
+        "normalized question text equal to a compared item",
+        "content-word Jaccard similarity of at least 0.35 with a compared item (lower-case alphanumeric tokens of two or more characters, minus a fixed English stopword list; numbers kept)",
+        "a new question and a compared question share a labeled (pep, section) target"
+      ],
+      "review": "Every flagged pair is reviewed by this session and recorded with a verdict. 'Same information need' sends the question back to the same author session for replacement, identified only by its ID and the reason 'too close to an existing question set' (no compared text is shown). Otherwise the verdict is 'distinct' with a one-line reason. PEP-level overlap is reported as information only.",
+      "replacements": "A replaced question gets the same post-checks. The final set is frozen by SHA-256 before any scored run."
+    }
+  }
+}
