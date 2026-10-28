@@ -199,6 +199,8 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visi
   padding: 0.25rem 0.5rem;
   vertical-align: top;
   text-align: left;
+  /* Whole words in cells; a table wider than the screen scrolls in its wrapper. */
+  overflow-wrap: break-word;
 }
 .answer-table th { background: var(--surface-2); font-weight: 600; }
 .answer-table .align-center { text-align: center; }

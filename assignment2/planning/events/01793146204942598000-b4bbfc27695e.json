@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "c15ee13df2ff3a6bb3b84f416e16c81753c9e561",
+  "id": "01793146204942598000-b4bbfc27695e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "F7 follow-up from the browser recheck: table cells keep whole words (overflow-wrap: break-word instead of the answer's anywhere), so at 375 px the header 'PEP' and 'Lines' no longer break mid-word; a table wider than the screen scrolls in its wrapper; checked in the built-in browser.",
+  "timestamp_utc": "2026-10-28T00:10:04.942614+00:00"
+}
