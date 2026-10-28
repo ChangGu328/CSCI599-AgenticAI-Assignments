@@ -15,10 +15,12 @@ blocked:
 - a daily spend ceiling: once the estimated cost of this UTC day's model attempts
   (from the dated price table, `src.llm.pricing`) reaches `DAILY_SPEND_LIMIT_USD`,
   new turns are refused until 00:00 UTC. A turn already running always finishes.
-  Each attempt is charged when it ends (`src.llm.executor.SPEND_METER`): its reported
-  usage, or for one that ended without usage (the client left, the server stopped,
-  a time limit cut it) its estimated prompt and the text it streamed (review
-  finding B10).
+  Each attempt is charged when it ends (`src.llm.executor.SPEND_METER`), and only
+  when it reached billing: its reported usage, or, for one without usage whose
+  provider answered (a stream the client left or a time limit cut after output
+  began), its estimated prompt and the text it streamed. An attempt the provider
+  rejected or never received is charged nothing, so an outage cannot reach the
+  ceiling (review findings B10 and F3).
 
 A refused request gets HTTP 429 with `Retry-After` and a plain message before any
 stream opens, so no model is called and nothing hangs. 0 turns either limit off.
