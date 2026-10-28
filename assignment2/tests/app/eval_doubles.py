@@ -41,7 +41,9 @@ from src.eval.judges import JudgeResult
 from src.graph import GraphDeps, build_graph
 from src.llm.usage import TokenUsage
 from src.rag.citations import NOT_IN_SOURCES
-from src.rag.retriever import open_retriever
+from src.rag.lexical import LexicalIndex
+from src.rag.retriever import Retriever
+from src.rag.shared_collection import shared_collection
 
 FAKE_KEY = "sentinel-eval-provider-credential-41c9e7"
 JUDGE_USAGE = {"input_tokens": 1000, "output_tokens": 100, "total_tokens": 1100}
@@ -222,7 +224,13 @@ def graph_runtime(tmp_path: Path, scenario: Scenario, settings: Settings | None 
         deps = GraphDeps.from_settings(
             settings,
             executor=make_executor(settings, configuration, model_factory=models.__getitem__),
-            retriever=lambda: open_retriever(index_dir, KeywordEmbeddings(), lexical_db=db_path),
+            # As production does (src/graph/context.py): one shared, locked collection
+            # per index, so parallel configurations never open the index at once.
+            retriever=lambda: Retriever(
+                shared_collection(index_dir).get(),
+                KeywordEmbeddings(),
+                lexical=LexicalIndex(db_path),
+            ),
             tavily=RecordingTavily(settings, http_client_factory=server.client_factory),
             db_path=db_path,
             chroma_dir=index_dir,
