@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "dbfad385e677c23a95d3dc83bb9ffb77504f92a0",
+  "id": "01793140541692229000-d507781a75e3",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Fixed R7 (ADR 0040 P5) in src/agents/agent.py: after awaiting a tool call or a model call, the agent loop re-raises its task's pending cancellation, so a Stop that a child absorbed (a stateful MCP session's cleanup) never starts another model call. tests/app/test_m6_cancel.py cancels a turn during a hung stateful tools/call: on d528e58 the cancelled turn made two more Research Agent model calls (fails); now none (passes). The reviewers' probe p_web.py showed the same: a research model call started 4.0 s after the client left.",
+  "timestamp_utc": "2026-10-27T22:35:41.692269+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T233327Z-m6-m7-budget-r24-firestore-approval.md",
+      "sha256": "64fb3a8842e972c1a53199a997e8e60b219acbcaa11165584425e03c05dd1395"
+    }
+  ],
+  "git_commit": "f8a18a990d1f79a9a77866dde924dbf530b5780d",
+  "id": "01793144233385208000-ab054827f1e2",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Committed unchanged the owner's 23:33:27Z decisions (sha256 64fb3a88...): R24 option B (the T-UI-06 definition plus page progress lines, built by a2-m6-ui); the M6 paid-run budget with the LLM judge (caps 1.60, 1.00, 0.40, total 3.00; all after the freeze, with per-turn spend, sleep, and clean-tree checks); a bounded live Firestore T-STATE-01 check in M6 after the owner's ADC login; the M7 keyed runs.",
+  "timestamp_utc": "2026-10-27T23:37:13.385224+00:00"
+}

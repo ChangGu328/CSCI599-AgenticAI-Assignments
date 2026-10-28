@@ -1,0 +1,209 @@
+app.js at 5762e05: b9c88836af4ba5b8
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_______ test_the_agents_line_says_where_a_turn_without_an_agent_stopped ________
+
+    def test_the_agents_line_says_where_a_turn_without_an_agent_stopped() -> None:
+        """F13: "did not run" only when the supervisor never started; F9/C23: "answered
+        directly" only when the final answer step started."""
+        supervisor_busy = [
+            trace("turn_start", query_chars=5),
+            trace("node_start", node="supervisor"),
+            route("supervisor"),
+        ]
+        finish_then_crash = [
+            *supervisor_busy,
+            call("supervisor"),
+            trace("agent_route", hop=0, next_agent="finish", routing_reason="a greeting", source="llm"),
+            trace("node_end", node="supervisor", next_agent="finish"),
+            ["error", {"message": "The turn failed unexpectedly (RuntimeError)."}],
+            turn_end(status="error"),
+            done(status="error"),
+        ]
+        greeting = [
+            *supervisor_busy,
+            trace("agent_route", hop=0, next_agent="finish", routing_reason="a greeting", source="llm"),
+            trace("node_start", node="finalize"),
+            ["token", {"text": "Hello!"}],
+            turn_end(),
+            done(),
+        ]
+        crash_early = [
+            *supervisor_busy,
+            ["error", {"message": "The turn failed unexpectedly (RuntimeError)."}],
+            turn_end(status="error"),
+            done(status="error"),
+        ]
+        steps = [
+            {"do": "respond", "frames": supervisor_busy, "after": "hold"},
+            {"do": "send", "query": "stop during routing"},
+            {"do": "advance", "ms": 300},
+            {"do": "stop"},
+            {"do": "advance", "ms": 50},
+            {"do": "respond", "frames": crash_early},
+            {"do": "send", "query": "crash during routing"},
+            {"do": "advance", "ms": 50},
+            {"do": "respond", "status": 503, "json": {"message": "The service is starting."}},
+            {"do": "send", "query": "refused"},
+            {"do": "advance", "ms": 50},
+            {"do": "respond", "frames": finish_then_crash},
+            {"do": "send", "query": "hi"},
+            {"do": "advance", "ms": 50},
+            {"do": "respond", "frames": greeting},
+            {"do": "send", "query": "hello"},
+            {"do": "advance", "ms": 50},
+            {"do": "snapshot", "name": "end"},
+        ]
+        turns = run(steps)["snapshots"]["end"]["turns"]
+        agents = [t["agents"] for t in turns]
+>       assert agents == [
+            "Agents invoked: none (stopped before the supervisor chose an agent)",
+            "Agents invoked: none (the turn ended before the supervisor chose an agent)",
+            "Agents invoked: none (the turn did not run)",
+            "Agents invoked: none (the turn ended before the final answer step)",
+            "Agents invoked: none (answered directly)",
+        ]
+E       AssertionError: assert ['Agents invo...ed directly)'] == ['Agents invo...ed directly)']
+E         
+E         At index 0 diff: 'Agents invoked: none (the turn did not run)' != 'Agents invoked: none (stopped before the supervisor chose an agent)'
+E         Use -v to get more diff
+
+tests/app/test_page_flow.py:686: AssertionError
+_____ test_a_failure_after_the_answer_keeps_its_citations_in_the_meta_line _____
+
+    def test_a_failure_after_the_answer_keeps_its_citations_in_the_meta_line() -> None:
+        """F12: a checkpoint write that fails after the final answer step leaves the
+        server's summary without citations or an answer status; the meta line takes them
+        from the citation frames and the final answer step's node_end instead."""
+        citation = {
+            "marker": "S1",
+            "source_kind": "chunk",
+            "chunk_id": "pep-0008-0001",
+            "pep_number": 8,
+            "title": "Style Guide",
+            "url": "https://peps.python.org/pep-0008/",
+            "agent": "research",
+            "tool": "search_corpus",
+        }
+        frames = [
+            trace("turn_start", query_chars=5),
+            trace("node_start", node="supervisor"),
+            route("supervisor"),
+            trace("agent_route", hop=0, next_agent="finish", routing_reason="direct", source="llm"),
+            trace("node_start", node="finalize"),
+            route("finalize", "anthropic"),
+            ["token", {"text": "PEP 8 sets the style [S1]."}],
+            ["citation", citation],
+            ["citation", {**citation, "marker": "S2", "chunk_id": "pep-0008-0002"}],
+            trace("node_end", node="finalize", status="answered", citations=2),
+            ["error", {"message": "The turn failed unexpectedly (OSError)."}],
+            turn_end(status="error", hops=0, llm_calls_routed=1, citations=0, answer_status=""),
+            done(status="error", hops=0, llm_calls_routed=1, citations=0, turn_ms=600.0),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames},
+            {"do": "send", "query": "a late failure"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "late"},
+        ]
+        shot = run(steps)["snapshots"]["late"]
+>       assert shot["turns"][0]["meta"] == (
+            "0.6 s | 0 hops | 2 routed LLM calls | 2 citations | answer: answered"
+        )
+E       AssertionError: assert '0.6 s | 0 ho...| answer: n/a' == '0.6 s | 0 ho...wer: answered'
+E         
+E         - 0.6 s | 0 hops | 2 routed LLM calls | 2 citations | answer: answered
+E         ?                                       ^                      -------
+E         + 0.6 s | 0 hops | 2 routed LLM calls | 0 citations | answer: n/a
+E         ?                                       ^                     ++
+
+tests/app/test_page_flow.py:733: AssertionError
+_____ test_the_routing_box_after_a_graph_crash_counts_what_the_trace_shows _____
+
+    def test_the_routing_box_after_a_graph_crash_counts_what_the_trace_shows() -> None:
+        """R26: when the graph raises inside the supervisor step, the routed call and the
+        hop reach the page but the server's summary counts neither. The box must not
+        contradict itself, and an agent that never started is "routed to", not invoked."""
+        crash = [
+            trace("turn_start", query_chars=5),
+            memory("state_load", "empty"),
+            trace("node_start", node="supervisor"),
+            route("supervisor"),
+            call("supervisor"),
+            trace(
+                "agent_route",
+                hop=1,
+                next_agent="research",
+                routing_reason="a question about PEP content",
+                source="llm",
+            ),
+            trace("node_end", node="supervisor", next_agent="research"),
+            ["error", {"message": "The turn failed unexpectedly (RuntimeError)."}],
+            memory("state_save", "empty"),
+            turn_end(status="error", hops=0, agents=[], llm_calls_routed=0, providers=["google"]),
+            done(status="error", hops=0, llm_calls_routed=0, providers=["google"], turn_ms=600.0),
+        ]
+        normal = [
+            trace("turn_start", query_chars=5),
+            trace("node_start", node="supervisor"),
+            route("supervisor"),
+            call("supervisor"),
+            trace("agent_route", hop=1, next_agent="research", routing_reason="corpus", source="llm"),
+            trace("node_start", node="research", agent="research", subtask="find it"),
+            route("research_synthesis", "openai"),
+            call("research_synthesis", "openai"),
+            trace("node_end", node="research", agent="research", status="ok"),
+            trace("node_start", node="supervisor"),
+            route("supervisor"),
+            call("supervisor"),
+            trace("agent_route", hop=1, next_agent="finish", routing_reason="done", source="llm"),
+            trace("node_start", node="finalize"),
+            route("finalize", "anthropic"),
+            call("finalize", "anthropic"),
+            ["token", {"text": "An answer."}],
+            turn_end(hops=1, agents=["research"], llm_calls_routed=4, citations=0),
+            done(hops=1, llm_calls_routed=4, citations=0, turn_ms=600.0),
+        ]
+        finish_crash = [
+            *normal[:13],
+            ["error", {"message": "The turn failed unexpectedly (RuntimeError)."}],
+            turn_end(status="error", hops=1, agents=["research"], llm_calls_routed=3),
+            done(status="error", hops=1, llm_calls_routed=3, turn_ms=600.0),
+        ]
+        steps = [
+            {"do": "respond", "frames": crash},
+            {"do": "send", "query": "simulate crash"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "crash"},
+            {"do": "respond", "frames": normal},
+            {"do": "send", "query": "a normal turn"},
+            {"do": "advance", "ms": 100},
+            {"do": "respond", "frames": finish_crash},
+            {"do": "send", "query": "crash after finish"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "after"},
+        ]
+        shots = run(steps)["snapshots"]
+        box = shots["crash"]["turns"][0]
+        assert box["agents"] == "Agents invoked: none; routed to but did not start: Research Agent"
+        assert box["hops"] == [
+            "Hop 1: routed to Research Agent (did not start) - a question about PEP content"
+        ]
+        assert box["meta"].startswith("0.6 s | 1 hop | 1 routed LLM call | 0 citations")
+        turn_row = shots["crash"]["trace"][-1]
+        assert turn_row.startswith("Turn error: 0.6 s, 0 hops")
+>       assert turn_row.endswith(
+            "The hop and agent counts cover only the steps saved before the failure; "
+            "providers lists every call that answered."
+        )
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0x108fbf1b0>('The hop and agent counts cover only the steps saved before the failure; providers lists every call that answered.')
+E        +    where <built-in method endswith of str object at 0x108fbf1b0> = 'Turn error: 0.6 s, 0 hops, agents: none; providers: Google Gemini. These counts cover only the steps saved before the failure.'.endswith
+
+tests/app/test_page_flow.py:578: AssertionError
+=========================== short test summary info ============================
+FAILED tests/app/test_page_flow.py::test_the_agents_line_says_where_a_turn_without_an_agent_stopped
+FAILED tests/app/test_page_flow.py::test_a_failure_after_the_answer_keeps_its_citations_in_the_meta_line
+FAILED tests/app/test_page_flow.py::test_the_routing_box_after_a_graph_crash_counts_what_the_trace_shows
+3 failed in 0.56s
+pytest exit: 1

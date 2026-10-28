@@ -1,0 +1,10 @@
+{
+  "captured_at_utc": "2026-10-27T23:26:35.725481+00:00",
+  "kind": "correction",
+  "purpose": "Superseding correction of ADR 0038's open-item wording (final-review R22; owner decision 2026-10-27T21:22:46Z and the coordinator's instruction, ADR 0041). ADR 0038 and its snapshot are not edited.",
+  "corrected_record": "planning/decisions/0038-full-history-gitleaks-baseline.md (Decision 1) and planning/evidence/adr-0038-snapshot-20261027.md",
+  "recorded": "The Assignment 1 workflow ... will report these 246 findings the next time it runs, which happens only on an Assignment 1 or root change.",
+  "corrected": "The Assignment 1 workflow (.github/workflows/assignment1-foundation.yml) runs on push and pull_request events that touch assignment1/**, .gitignore, AGENTS.md, or the workflow file itself, and also on workflow_dispatch, so anyone with write access can start it at any time. Not every root change triggers it. Whenever it runs, its unbaselined full-history scan reports the 246 reviewed recorder digests as leaks found. The open M10 item (T-AUDIT-01) carries this exposure in these words.",
+  "checked": "Read the on: block of .github/workflows/assignment1-foundation.yml in this worktree at 30d9653 (push and pull_request with the four paths above, and workflow_dispatch). The posted PR #30 comment 6453719710 already states the triggers in full.",
+  "unchanged": "ADR 0038 Decision 1 (leave Assignment 1 alone; the fix waits for the next Assignment 1 change cycle) and Decision 2 (the baselined full-history check) stand."
+}

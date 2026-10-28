@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0047-k8-cancel-bound-setting-and-4s-timeout.md",
+      "sha256": "a6699c73ac7b05cdeaab01e1545ba3039fe0ce510caa41aa5ad73876a6056bd7"
+    }
+  ],
+  "git_commit": "d8162a628e9e7c6bd0060f1ea4a9f7694d574776",
+  "id": "01793153297012753000-6618b247938d",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0047 amends ADR 0046: the shutdown cancel bound is the SHUTDOWN_CANCEL_SECONDS setting and a stream ended for shutdown does not wait again; checked to fit a 4 s graceful timeout with a turn that does not stop.",
+  "timestamp_utc": "2026-10-28T02:08:17.012764+00:00"
+}

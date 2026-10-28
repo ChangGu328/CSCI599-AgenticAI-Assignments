@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-firestore-emulator-v1-20261027.json",
+      "sha256": "b8703672cca9ba9770bf5fa4f30cd073930b45200f03a46cd3c53237eacf835a"
+    }
+  ],
+  "git_commit": "41632fc84dad21a24f95982bf9be7945be53402a",
+  "id": "01793144104443528000-24fe43596c28",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-STATE-01 offline at 41632fc through the recorder (label m6-firestore-emulator-v1): the Firestore emulator check passed: official conformance suite FULL, cross-process durability, and the six state checks (per-session write and read with isolation, pruning to one checkpoint, the expire_at field on every document, a paused store bounded at 2 s for reads and writes with health degraded, recovery, a stopped store degraded).",
+  "timestamp_utc": "2026-10-27T23:35:04.443547+00:00"
+}

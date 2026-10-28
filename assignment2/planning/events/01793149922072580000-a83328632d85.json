@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "3bd8c262105590d12ef2d2600c5b75651e49df6c",
+  "id": "01793149922072580000-a83328632d85",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G84 (owner decision 2026-10-27T23:45:48Z, ADR 0044): src/api/limits.py adds lenient usage limits to POST /api/chat, checked after the body (422) and before the session gate (409): RATE_LIMIT_TURNS_PER_HOUR (default 60) turns per sliding hour per client address (the first X-Forwarded-For hop when K_SERVICE is set, else the socket peer; at most 10,000 tracked addresses) and DAILY_SPEND_LIMIT_USD (default 5.00, a proposed value M8 confirms with the owner) from the llm_call trace costs of the UTC day; a refused request gets HTTP 429 with Retry-After and {error rate_limited or spend_limit_reached, message, retry_after_seconds} before any stream or model call; a running turn always finishes; 0 turns a limit off; both counters are per instance. /health gains usage_limits (degraded only while the ceiling is reached; state ok, near_limit at 80%, or limit_reached). Settings and .env.example updated; docs/sections/api-and-frontend.md. tests/app/test_m6_usage_limits.py (T-REL-03 part): 6 of 6 fail on d528e58; the fault matrix gains test_usage_limit for both limits (pass). Known limit: the first X-Forwarded-For hop is client-supplied, so the rate is a courtesy bound.",
+  "timestamp_utc": "2026-10-28T01:12:02.072605+00:00"
+}

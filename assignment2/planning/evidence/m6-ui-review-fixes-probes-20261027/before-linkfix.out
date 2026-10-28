@@ -1,0 +1,23 @@
+app.js at dc534e9: 6421b80c087d834d
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_a_malformed_link_under_the_bound_keeps_the_markup_after_it ________
+
+    def test_a_malformed_link_under_the_bound_keeps_the_markup_after_it() -> None:
+        """ADR 0049: only a Markdown link whose URL is over the bound is shown whole as
+        text; any other malformed link keeps the bare-URL handling, so emphasis after its
+        URL still renders (found by the reviewers' link fuzz)."""
+        out = run(
+            {
+                "quote_then_em": "[t](https://e.x/'*a* [t](https://e.x/))[S1]",
+                "no_close": "[t](https://example.com/page'*really* good",
+            }
+        )
+>       assert "<em>a</em>" in out["quote_then_em"]["html"]
+E       assert '<em>a</em>' in '<div><p>[t](https://e.x/\'*a* <a class="inline-link" href="https://e.x/" target="_blank" rel="noopener noreferrer">t</a>)<button class="marker marker-s">S1</button></p></div>'
+
+tests/app/test_page_render.py:637: AssertionError
+=========================== short test summary info ============================
+FAILED tests/app/test_page_render.py::test_a_malformed_link_under_the_bound_keeps_the_markup_after_it
+1 failed in 0.20s
+pytest exit: 1

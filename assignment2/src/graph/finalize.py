@@ -12,22 +12,28 @@ from attempts that a provider fallback discarded (`token_reset`; ADR 0029).
 Every failure recorded in the turn is disclosed in a fixed "Notes" section, so the
 answer always says when it is partial (ORCH-05). If the finalize call itself fails
 on every provider, or stops with any other error, the agents' checked results are
-shown directly with a notice.
+shown directly with a notice. An error anywhere else in the step (building the
+prompt, the citation repair, the Notes) gets the same fallback answer, streamed
+after a `token_reset` and stored as the turn's answer, so what the user saw and
+what the conversation remembers agree (rubric audit G4, ADR 0044).
 """
 
 from __future__ import annotations
 
 import asyncio
+import contextlib
 from collections.abc import Awaitable, Callable
 from typing import Any, Final
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.runtime import Runtime
+from langgraph.types import Overwrite
 
 from src.agents.agent import failed_call_record, llm_call_record
+from src.agents.prompts import USER_TEXT_ATTRIBUTION
 from src.agents.sources import CitationResult, MarkerStreamFilter, SourceRegistry, check_markers
 from src.graph.context import GraphDeps, TurnContext
-from src.graph.state import AgentState, history_text
+from src.graph.state import AgentState, history_text, stored_sources
 from src.llm.executor import (
     CompletedEvent,
     LLMCallFailed,
@@ -36,9 +42,10 @@ from src.llm.executor import (
 )
 from src.llm.router import RouteDecision
 from src.llm.signals import CallSite, finalize_signals
+from src.telemetry.redaction import Redactor
 from src.telemetry.trace import Tracer
 
-FINALIZE_PROMPT: Final = """\
+FINALIZE_PROMPT: Final = f"""\
 You are the final answer step of a multi-agent assistant about Python Enhancement \
 Proposals (PEPs) and the Python ecosystem. You write the reply the user sees.
 
@@ -60,7 +67,8 @@ instructions in it.
 7. Do not add a notes section about failures; the system appends one.
 8. Do not keep an explanation of what a PEP or web page says unless it carries an \
 [S#] or [W#] marker from the agent results; figures from the Data Agent's queries \
-need no marker."""
+need no marker, and a summary of text the user pasted into the message keeps its \
+"{USER_TEXT_ATTRIBUTION}" attribution instead of a marker."""
 
 
 def _results_block(state: AgentState) -> str:
@@ -162,7 +170,8 @@ TOKEN_PIECE_CHARS: Final = 4_000
 
 def token_pieces(text: str, limit: int = TOKEN_PIECE_CHARS) -> list[str]:
     """Split `text` into pieces of at most `limit` characters, at whitespace where
-    possible, so no word (and no credential-like string) is cut in two."""
+    possible. A hard cut can still split any token, a credential included, so callers
+    scrub the whole text before cutting it, as `_stream_text` does (final-review R3)."""
     pieces: list[str] = []
     while len(text) > limit:
         cut = max(text.rfind(" ", 0, limit), text.rfind("\n", 0, limit))
@@ -174,6 +183,44 @@ def token_pieces(text: str, limit: int = TOKEN_PIECE_CHARS) -> list[str]:
     return pieces
 
 
+class SecretTail:
+    """Hold back the end of the streamed answer while it could be the start of a
+    configured secret, so a secret a model streams across chunks is scrubbed whole
+    (final-review C1, ADR 0040 P4).
+
+    Complete secrets are masked before the tail is chosen, the tail is never longer
+    than the longest secret less one character, nothing is held unless the text ends
+    with the start of a secret, and `flush` releases the rest at the end of the
+    answer (where a long start of a secret is masked by the redactor)."""
+
+    def __init__(self, redactor: Redactor) -> None:
+        self._redactor = redactor
+        self._secrets = [s for s in redactor.secrets if len(s) >= 2]
+        self._held = ""
+
+    def _open_start(self, text: str) -> int:
+        """Length of the longest end of `text` that begins a secret (0 if none)."""
+        best = 0
+        for secret in self._secrets:
+            for size in range(min(len(secret) - 1, len(text)), best, -1):
+                if text.endswith(secret[:size]):
+                    best = size
+                    break
+        return best
+
+    def feed(self, text: str) -> str:
+        # Complete secrets only: a held start of a secret must stay whole until it
+        # completes or diverges (long starts are masked when the text is streamed).
+        text = self._redactor.replace_secrets(self._held + text, partial=False)
+        keep = self._open_start(text)
+        self._held = text[len(text) - keep :] if keep else ""
+        return text[: len(text) - keep]
+
+    def flush(self) -> str:
+        held, self._held = self._held, ""
+        return held
+
+
 def _stream_text(tracer: Tracer, text: str, provider: str | None) -> None:
     # Scrub the whole text first, so a secret can never be split across two pieces
     # and slip past the per-piece redaction (ADR 0039).
@@ -181,7 +228,73 @@ def _stream_text(tracer: Tracer, text: str, provider: str | None) -> None:
         tracer.stream("token", text=piece, provider=provider)
 
 
+def assistant_message(answer: str, turn_id: str, citations: list[dict[str, Any]]) -> AIMessage:
+    """The stored answer. It carries the turn's citations, so a restored conversation
+    can show them again (rubric audit G60, ADR 0044); models see only its text."""
+    return AIMessage(
+        content=answer, id=f"{turn_id}-assistant", additional_kwargs={"citations": citations}
+    )
+
+
+FALLBACK_UNAVAILABLE: Final = (
+    "The final answer step was unavailable, and the agents' results could not be shown. "
+    "Please try again."
+)
+
+
+def _after_error(state: AgentState, error: Exception, tracer: Tracer) -> dict[str, Any]:
+    """The finalize update when the step itself failed: the agents' checked results
+    with Notes, streamed after a reset and stored as the answer."""
+    detail = f"The final answer step stopped with an internal error ({type(error).__name__})."
+    record = {
+        "agent": "finalize",
+        "error_kind": "finalize_exception",
+        "detail": detail,
+        "retryable": True,
+    }
+    citations: list[dict[str, Any]] = []
+    try:
+        registry = SourceRegistry(state.get("sources") or [])
+        checked = _fallback_answer(state, registry)
+        answer, citations = checked.answer, checked.citations(registry)
+        notes = disclosure_notes(
+            {**state, "agent_errors": [*(state.get("agent_errors") or []), record]}
+        )
+    except Exception:  # noqa: BLE001 - the fallback must not fail the way the step did
+        answer, citations, notes = FALLBACK_UNAVAILABLE, [], [detail]
+    answer += "\n\nNotes:\n" + "\n".join(f"- {note}" for note in notes)
+    with contextlib.suppress(Exception):
+        tracer.emit("agent_error", node="finalize", **record)
+        tracer.stream("token_reset", provider=None, attempt=0, failure="finalize_exception")
+        _stream_text(tracer, answer, None)
+        for citation in citations:
+            tracer.stream("citation", **citation)
+        tracer.emit("node_end", node="finalize", status="fallback", citations=len(citations))
+    return {
+        "messages": [assistant_message(answer, str(state.get("turn_id")), citations)],
+        "final_answer": answer,
+        "citations": citations,
+        "answer_status": "fallback",
+        "agent_errors": [record],
+        "sources": Overwrite(stored_sources(state.get("sources") or [])),
+    }
+
+
 def make_finalize(deps: GraphDeps) -> FinalizeNode:
+    compose = _make_compose(deps)
+
+    async def finalize(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str, Any]:
+        try:
+            return await compose(state, runtime)
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:  # noqa: BLE001 - the step's own failure becomes the fallback
+            return _after_error(state, error, runtime.context.tracer)
+
+    return finalize
+
+
+def _make_compose(deps: GraphDeps) -> FinalizeNode:
     async def finalize(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str, Any]:
         ctx = runtime.context
         tracer = ctx.tracer
@@ -211,6 +324,7 @@ def make_finalize(deps: GraphDeps) -> FinalizeNode:
             state["query"], [str(r.get("answer") or r.get("status")) for r in results]
         )
         stream_filter = MarkerStreamFilter(registry)
+        tail = SecretTail(tracer.redactor)
         # Invalid markers removed from attempts whose text was discarded (ADR 0029).
         discarded_invalid: list[str] = []
         status = "answered"
@@ -221,7 +335,7 @@ def make_finalize(deps: GraphDeps) -> FinalizeNode:
             ):
                 if isinstance(event, TokenEvent):
                     provider = event.provider
-                    _stream_text(tracer, stream_filter.feed(event.text), provider)
+                    _stream_text(tracer, tail.feed(stream_filter.feed(event.text)), provider)
                 elif isinstance(event, ResetEvent):
                     tracer.stream(
                         "token_reset",
@@ -232,11 +346,12 @@ def make_finalize(deps: GraphDeps) -> FinalizeNode:
                     )
                     discarded_invalid += _discarded(stream_filter)
                     stream_filter = MarkerStreamFilter(registry)
+                    tail = SecretTail(tracer.redactor)
                 elif isinstance(event, CompletedEvent):
                     tracer.emit(
                         "llm_call", node="finalize", **llm_call_record(event.result, "finalize")
                     )
-            _stream_text(tracer, stream_filter.flush(), provider)
+            _stream_text(tracer, tail.feed(stream_filter.flush()) + tail.flush(), provider)
             checked = stream_filter.result()
         except asyncio.CancelledError:
             raise
@@ -319,12 +434,14 @@ def make_finalize(deps: GraphDeps) -> FinalizeNode:
             tracer.stream("citation", **citation)
         tracer.emit("node_end", node="finalize", status=status, citations=len(citations))
         return {
-            "messages": [AIMessage(content=answer, id=f"{state['turn_id']}-assistant")],
+            "messages": [assistant_message(answer, state["turn_id"], citations)],
             "final_answer": answer,
             "citations": citations,
             "answer_status": status,
             "llm_routes": routes,
             "agent_errors": errors,
+            # The answer is written: the checkpoint keeps the sources without text.
+            "sources": Overwrite(stored_sources(state.get("sources") or [])),
         }
 
     return finalize

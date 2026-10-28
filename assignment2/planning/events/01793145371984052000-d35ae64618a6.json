@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-test-plan-after-adr0043-20261027.md",
+      "sha256": "7566c888b4345fb259ef6ad754270b7f7e4db918bbcead6c831b9e3ac2aedaa7"
+    }
+  ],
+  "git_commit": "eb462aa22a3cb1eab2544d3dfa4f4884fec85692",
+  "id": "01793145371984052000-d35ae64618a6",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "TEST_PLAN T-UI-06 and T-SEC-03 amended by ADR 0043 (after-snapshot).",
+  "timestamp_utc": "2026-10-27T23:56:11.984083+00:00"
+}

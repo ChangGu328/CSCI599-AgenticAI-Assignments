@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T214533Z-m6-split-page-fixes-session.md",
+      "sha256": "68cc0234f554b702b3570ba244ec01e4c06a10cb5d230f0f0cfe1afe4655be47"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793137585813585000-9270f812bd5a",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decision relayed by the coordinator (21:37:53Z): split the M5 page fixes R13-R16, R25, R26, R28 and R29 into a parallel M6 session on a2/m6-ui-fixes, changing only static/ and the page tests; the a2-m6 session merges the branch and tests it together with M6. Builds on the owner's 21:22:46Z M6 decision and ADR 0040.",
+  "timestamp_utc": "2026-10-27T21:46:25.813596+00:00"
+}

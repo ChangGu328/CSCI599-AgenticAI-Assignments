@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "cae6e8bdcd68ae35ca17b267420c84a279bc6335",
+  "id": "01793143455797737000-5c90443f37b1",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Fixed R12 (docs): docs/sections/api-and-frontend.md now describes the warm-up probe queries with the first and last stored vectors and what probe query ok means, last_query_error and the recent-search counts (degraded until 10 searches in a row succeed; blank queries not counted), the store outcomes in conversation_memory, and the read-only copy: contents only, a failed copy removed at once with its errno remembered until restart, a successful copy removed at lifespan shutdown and normal exit but not after SIGKILL.",
+  "timestamp_utc": "2026-10-27T23:24:15.797752+00:00"
+}

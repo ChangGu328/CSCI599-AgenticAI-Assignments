@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-freeze-20261028.json",
+      "sha256": "cbefa108562acd298d95f47787609f202b4adc5509311fde39dbb77f23cd5ede"
+    }
+  ],
+  "git_commit": "faf028bfad0fef29e7e67a386f9a86c6ed912663",
+  "id": "01793164876564060000-f09efd12ff8f",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M6 FREEZE (TEST_PLAN Section 11 step 2, ADR 0042) at faf028bfad0fef29e7e67a386f9a86c6ed912663 on a clean tree, after the merge of a2/m6-ui-fixes at de3596c and the coordinator's verdict of 2026-10-28T05:20Z: planning/evidence/m6-freeze-20261028.json hashes the application (73 files, main.py, src without src/eval, static), dependencies (4), prompts and router rules (3), and evaluators (5: src/eval/__init__.py, heldout.py, mcp_faults.py, scripts/freeze_record.py, evaluation/m6/grader_tasks.json), plus the judge prompt (Anthropic); excluded by name: src/eval/ragas_eval.py. Its notes state the owner's scope (suite A's result applies to this frozen build, before the minor page fixes; M8's sealed suite B is the final acceptance), that the 802ff9b null-limit wording (review finding 7) is included and findings 2 to 6 and 8 are not, and the prompt changes made before the freeze.",
+  "timestamp_utc": "2026-10-28T05:21:16.564092+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0043-snapshot-20261027.md",
+      "sha256": "bdb62146cfc1bb45c96338a534c43557add3b3b227747a61decbae2e97444fdc"
+    }
+  ],
+  "git_commit": "eb462aa22a3cb1eab2544d3dfa4f4884fec85692",
+  "id": "01793145371714998000-b565fd62491c",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0043: T-UI-06 defined by generation (owner R24 option B: at least 5 token frames for answers of 200 or more characters, the first token frame before the final-answer llm_call trace frame, trace frames from the first second); T-SEC-03 gains a stored-conversation-state clause and is scheduled in M6; P13 to P15 recorded with their regression power and the P15 audit of stored channels.",
+  "timestamp_utc": "2026-10-27T23:56:11.715037+00:00"
+}

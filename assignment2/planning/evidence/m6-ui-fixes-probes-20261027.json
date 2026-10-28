@@ -1,0 +1,78 @@
+{
+  "captured_at_utc": "2026-10-27T22:23:55.824948+00:00",
+  "kind": "probe-reruns-and-regression-power",
+  "check": "M6 page fixes R13, R14, R15, R16, R25, R26, R28, R29 (ADR 0048): reruns of the reviewers' render probes of the final M5 review, linear-time probes, and regression power of the new page tests against the d528e58 page",
+  "branch": "a2/m6-ui-fixes",
+  "git_commit_checked": "16564a51573405f448635815d4dee0719f835b51",
+  "code_head": "82bb6da (the last commit that changes static/ or tests/; 16564a5 only adds recorder events)",
+  "pages_compared": {
+    "base_d528e58_app_js_sha256": "351e6af9fa09f3d5c9d4154cd985283cdc667b14f6998aeb5eec3292d8f8a823",
+    "final_app_js_sha256": "2cdd7b4978c411f20cdd2a092481958b0978f1f6e1c0d2f6ffa5ad48cae11d63",
+    "intermediate_fab0249_app_js_sha256": "b7bae09f5212720d41462d29854743048161d30c29bc59a310b8d339c9ffc0a6"
+  },
+  "probe_source": "Copies of the reviewers' render probes (final M5 review of fe48b81, probes/render/: fixB/harness.mjs, redos_all.mjs, redos_fuzz.mjs, retry_probe.mjs, live_wake_probe.mjs, live_slow_stop_probe.mjs, cmp/compare.py with cases.json, cases_links.json, old.json, old_links.json, render_cases.mjs, fixB/regress_probe.mjs, fixB/regress2_probe.mjs and the other fixB probes, xss_fuzz.mjs, chip_probe.mjs, count_probe.mjs), run from this session's scratchpad with APP_JS set to each page. The reviewers' folder was read only. Probes written or adapted here are kept beside the outputs: redos_link.mjs, retime.mjs, scale.mjs, live_slow_stop_notice.mjs (adapted from live_slow_stop_probe.mjs to sample the wake notice), and compare_args.py.txt (compare.py taking its inputs as arguments). They import the reviewers' fixB/harness.mjs, which is not copied into the repository.",
+  "outputs_folder": "planning/evidence/m6-ui-fixes-probes-20261027/",
+  "results": {
+    "commonmark_compare_59_cases": {
+      "reference": "markdown-it-py 4.2.0 CommonMark, the page at 1e604de as 'old'",
+      "d528e58": "REGRESSION 3, changed 24, same-as-ref 15, unchanged-diff 17 (compare_base.out)",
+      "final": "REGRESSION 0, changed 23, same-as-ref 20, unchanged-diff 16 (compare_final.out)",
+      "items": "R13: the 3 regressions (args_kwargs_sig_and_prose, kwargs_star_kwargs, kwargs_then_bold) now match CommonMark. R15: fence_under_outer_after_sub now matches CommonMark (the fence joins 'Outer' after its sub-list); the D7 cases are unchanged."
+    },
+    "commonmark_compare_10_link_cases": {
+      "d528e58": "REGRESSION 5, changed 1, same-as-ref 1, unchanged-diff 3 (compare_links_base.out)",
+      "final": "REGRESSION 1, same-as-ref 5, unchanged-diff 4 (compare_links_final.out)",
+      "items": "R14: the apostrophe (Moore's law, Conway's Game of Life), quote, and angle-bracket links render as links; the bracket query link renders as a link (CommonMark only percent-encodes the brackets). The remaining REGRESSION is link_long_url (a 3,000-character URL): the 2,048 bound is kept by the coordinator's instruction, and the line now shows as text instead of a link to a cut-short address."
+    },
+    "reviewer_render_probes": {
+      "identical_on_d528e58_and_final": [
+        "fixB/render_probe",
+        "fixB/nested_emphasis_probe (no raw asterisks)",
+        "fixB/parser_probe",
+        "fixB/live_render_probe (stored live answers)",
+        "fixB/live_em_probe",
+        "chip_probe"
+      ],
+      "regress_probe": "3 lines differ (regress_probe.base.out vs .final.out): R13 'def f(*args, **kwargs) ...' stays plain; R14 '[xss] quote in url' becomes one link whose href percent-encodes the quotes (no attribute injection: links are built with createElement and safeUrl); '[xss] invalid url in link' shows the link text 'x' as an inert span, as the same probe line already did for '[PEP 8](https://%%/)'.",
+      "regress2_probe": "1 line differs: 'bold with space before closer' ('**bold ** and ** not bold**') now stays text; d528e58 bolded 'bold ' with its space and CommonMark bolds the wider span 'bold ** and ** not bold' (ADR 0048 decision 1, known edge). The first R14 version also changed 'marker in link url' ('[PEP 8](https://.../[S1])' lost its [S1] chip into the URL); 82bb6da fixed that, and the final output for that line equals d528e58.",
+      "xss_fuzz": "20,000 rounds, problems 0 on both pages; anchors 20,934 on both.",
+      "other": "citation_url_probe differs only in random turn IDs; sse_extra_probe and count_probe differ only in timings."
+    },
+    "r16_retry_and_wake": {
+      "retry_probe": "Case B (409 for the whole retry window after Stop): at 4.3 s the d528e58 page shows the cold-start notice; the final page shows none. Cases A, C, D, E, and F are unchanged (retry_base.out vs retry_final.out).",
+      "live_slow_stop_notice": "Over the labeled doubles server (serve_ui_doubles.py --slow-stop-seconds 4.8, real create_app, graph, and SSE layer): Stop at 4.5 s during the answer stream, then a new question at once. Both pages made the same 12 POSTs answered 409 and then a 200 at about 4.85 s, and answered the second question. The d528e58 page showed the wake notice from 4,022 to 4,836 ms after the second send; the fixed page never did (live_slow_stop_base.out, live_slow_stop_fixed.out). These two runs used the intermediate page (fab0249); the later change (82bb6da) touches only the link-URL pattern.",
+      "live_wake_control": "With --chat-delay 5 (no Stop), both pages show the notice at 4.3 s and hide it when the headers arrive (live_wake_base.out, live_wake_fixed.out)."
+    },
+    "linear_time": {
+      "redos_all_100k_worst_ms": {
+        "d528e58": [25.6, 21.9, 21.8],
+        "final": [24.2, 24.4, 22.6],
+        "note": "Three paired runs with the machine at load average about 3.9. Earlier in the session, at a lower load (outputs not kept), base measured 16.7 to 21.7 ms and the first R13+R14 page 19.4 to 22.0 ms; the reviewers measured 18.9 and 18.5 ms on their patched copies. The final page stays in the base page's range."
+      },
+      "redos_fuzz": "Seeds 1, 7, 42, 2,500 rounds each: 0 superlinear flags; worst 2.4 ms at 100k (redos_fuzz_final.out).",
+      "redos_link": "New cases aimed at the R13 closer lookbehind and the R14 link class (bracket, quote, apostrophe, angle-bracket runs, nested links, the 2,048 bound, citation-marker lookahead): worst 11.4 to 15.3 ms at 100k and 2.8 ms at 25k on the final page (redos_link_final.*.out). The worst case renders 25,000 [W1] chips; its regex time is about 2 ms and the d528e58 page has the same cost.",
+      "growth_100k_to_400k": "Median of 7, base and final interleaved: 3.6x to 4.3x for the highest-ratio units (scale.out); quadratic growth would be about 16x.",
+      "under_load_note": "A run at load average about 25 (another session's job using 650% CPU) flagged 6 fuzz units at 28 to 86 ms. Paired median re-timing of every flagged unit at that load showed 0.8 to 5.9 ms at 100k on both pages (retime_loaded.out, scale_loaded.out), so the flags were scheduling pauses, not superlinear matching; the quiet rerun shows 0 flags."
+    }
+  },
+  "regression_power": {
+    "method": "The final tests/app/test_page_render.py and tests/app/test_page_flow.py run in a scratch copy of assignment2 whose static/app.js is the d528e58 file (regression_power_d528e58.out).",
+    "fail_on_d528e58": {
+      "test_a_bold_closer_never_follows_whitespace": "R13",
+      "test_markdown_link_urls_may_hold_quotes_apostrophes_and_brackets": "R14",
+      "test_a_link_url_never_swallows_a_citation_marker": "R14 (fails on d528e58 at the bracket case and on fab0249 at the marker case)",
+      "test_a_fence_at_an_outer_items_indent_joins_that_item": "R15",
+      "test_no_cold_start_notice_while_the_page_retries_after_its_own_stop": "R16 (notice visible from 4.0 s after the send)",
+      "test_the_citations_panel_says_why_a_turn_has_no_sources": "R25",
+      "test_the_routing_box_after_a_graph_crash_counts_what_the_trace_shows": "R26",
+      "test_every_health_component_has_a_plain_language_name": "R28",
+      "test_the_routing_memory_line_says_what_memory_holds": "R29"
+    },
+    "pass_on_d528e58_by_design": {
+      "test_link_urls_and_closers_stay_linear_on_hostile_lines": "linear-time guard for the widened R13/R14 patterns",
+      "test_a_slow_first_byte_still_shows_the_cold_start_notice": "R16 control: the notice still appears when no response has arrived"
+    },
+    "older_page_tests": "All 12 earlier tests in test_page_render.py pass on both pages."
+  },
+  "passed": true
+}

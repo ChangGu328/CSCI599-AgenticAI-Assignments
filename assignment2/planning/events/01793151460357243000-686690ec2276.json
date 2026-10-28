@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-browser-doubles-usage-limits-20261028.json",
+      "sha256": "5d3277a034257cad7a19ee9fdbaca7fab8832b5f10fdc555ba7883ab0a7c2997"
+    }
+  ],
+  "git_commit": "cd3418cba10e3a426bf14da2914072056bd1bf8f",
+  "id": "01793151460357243000-686690ec2276",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Amended usage-limits row (G84, contract sha256 19c8a736) in the built-in browser over the labeled usage_limits double: limit_reached gives overall degraded, badge 'Degraded: Usage limits', and a row stating the reached limit, spend, rate, reset, scope, and refused counts; near_limit gives 'Service OK' and a row starting 'near the daily spending limit'.",
+  "timestamp_utc": "2026-10-28T01:37:40.357264+00:00"
+}

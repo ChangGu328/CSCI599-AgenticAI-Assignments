@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "be15483732008a20f6ed8e4c42323866f80978dd",
+  "id": "01793146960367517000-ad67b8d16d76",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G36 (rubric audit, ADR 0044): every credential setting drops surrounding whitespace, and a whitespace-only key counts as not configured, so a secret stored with a trailing newline no longer breaks every provider and Tavily call. tests/app/test_m6_key_whitespace.py: 17 of 18 fail on d528e58 (the 18th is the field-list control); 18 pass on the head.",
+  "timestamp_utc": "2026-10-28T00:22:40.367548+00:00"
+}

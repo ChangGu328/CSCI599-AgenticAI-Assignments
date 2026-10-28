@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-fixes-completion-20261027.json",
+      "sha256": "c9ea716add5f2769bbeaccaab92177a2488d5db71c23f35218151c890185e5ec"
+    }
+  ],
+  "git_commit": "3e7e23270ccd3df1033c9c04fc57002ee1b6d43c",
+  "id": "01793140075105373000-0b48ee667bc7",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M6 page fixes complete on a2/m6-ui-fixes: R13, R14, R15, R16, R25, R26, R28, R29 fixed with regression tests (9 fail on d528e58), probe reruns, and a browser recheck over labeled doubles; exact-head checks at 16564a5 pass; ready for the coordinator's verification and the a2-m6 merge (no push, PR, or merge here).",
+  "timestamp_utc": "2026-10-27T22:27:55.105422+00:00"
+}

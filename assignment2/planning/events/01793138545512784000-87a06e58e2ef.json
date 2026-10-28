@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "dc988423275aa50c6fa49c9f21f708a77ed2c2fb",
+  "id": "01793138545512784000-87a06e58e2ef",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "R13: a closing ** or *** in an answer never follows whitespace (CommonMark right-flanking), so bare *args/**kwargs no longer open a bold that a later ** closes; regression test in test_page_render.py fails on d528e58.",
+  "timestamp_utc": "2026-10-27T22:02:25.512800+00:00"
+}

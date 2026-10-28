@@ -1,0 +1,8 @@
+"Forward **kwargs with f(**kwargs) as in PEP 448." 
+   -> <div><p>Forward <strong>kwargs with f(</strong>kwargs) as in PEP 448.</p></div>
+"def f(**kwargs): return g(**kwargs)" 
+   -> <div><p>def f(<strong>kwargs): return g(</strong>kwargs)</p></div>
+"Collect extra options in **kwargs and pass them on with g(**kwargs)." 
+   -> <div><p>Collect extra options in <strong>kwargs and pass them on with g(</strong>kwargs).</p></div>
+"Use **kwargs and *args; see **PEP 3102** [S1]." 
+   -> <div><p>Use **kwargs and *args; see <strong>PEP 3102</strong> <button class="marker marker-s">S1</button>.</p></div>

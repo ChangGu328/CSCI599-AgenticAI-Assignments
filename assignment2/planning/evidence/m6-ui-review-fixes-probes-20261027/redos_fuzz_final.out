@@ -1,0 +1,9 @@
+rounds=2500 seed=1
+worst at 100k: 2.5 ms (25k: 0.5 ms) unit="*" prefix=""
+superlinear flags (100k > 25 ms and > 6x the 25k time): 0
+rounds=2500 seed=7
+worst at 100k: 2.3 ms (25k: 0.6 ms) unit="_." prefix="aaaaaaaaaaaaaaaaaaaa"
+superlinear flags (100k > 25 ms and > 6x the 25k time): 0
+rounds=2500 seed=42
+worst at 100k: 3.6 ms (25k: 0.2 ms) unit="a_*" prefix=""
+superlinear flags (100k > 25 ms and > 6x the 25k time): 0

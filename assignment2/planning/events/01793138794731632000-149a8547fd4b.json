@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "c5edd648ee56964d1a62a5e7c0010006e0a8ef1f",
+  "id": "01793138794731632000-149a8547fd4b",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Docs and harness for the M6 page fixes: the page paragraphs of api-and-frontend.md Section 6 describe R13-R16, R25, R26, R28 and R29, the Section 7 page-test row adds test_page_flow.py, and the labeled UI doubles harness gains a 'simulate m6 markdown' answer for the R13-R15 browser recheck.",
+  "timestamp_utc": "2026-10-27T22:06:34.731643+00:00"
+}

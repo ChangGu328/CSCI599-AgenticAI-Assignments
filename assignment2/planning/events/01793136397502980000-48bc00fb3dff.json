@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-start-pr30-merge-outcome-20261027.json",
+      "sha256": "10b3a25c8ab967940d8a1fc822c893225c8ac8ddef4dd645de6550e6dbe49a17"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793136397502980000-48bc00fb3dff",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Linked the PR #30 (M5) merge outcome: merge commit d528e58 at 2026-10-27T21:14:17Z with parents 280abb8 and fe48b81 after a push of only a2/m5-sse-frontend; the exact-head and coordinator verification comments are linked; the d528e58 tree equals the fe48b81 tree.",
+  "timestamp_utc": "2026-10-27T21:26:37.502993+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "892c1c1eaca7c5a9e6b8702a929f07fc093a1b6a",
+  "id": "01793147256420321000-ca5cacc209f2",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G16 (rubric audit, ADR 0044): route reasons never state a size the call does not know yet. Before any source is read, research.grounded says so instead of 'about 0 retrieved or web context tokens'; summary.long_context reports the size read so far and no longer offers it as the cause ('a document of about 0 tokens is long-context synthesis'), and its rationale explains why every summary round stays on the long-context tier; data_sql.fast says when the schema is not loaded. The rules and tiers are unchanged. tests/app/test_m6_route_reasons.py: 6 of 10 fail on d528e58; 10 pass on the head; the T-DOC-04 doc check passes.",
+  "timestamp_utc": "2026-10-28T00:27:36.420372+00:00"
+}

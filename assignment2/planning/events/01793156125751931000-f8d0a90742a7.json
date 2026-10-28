@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "6e34c7f3a029e36b02c4a9c317a4f5cc8e0ad7d6",
+  "id": "01793156125751931000-f8d0a90742a7",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "T-UI-01 option A (coordinator-approved 2026-10-28, an M5 test change): the static-page test's blanket 'no http(s) text anywhere in index.html' becomes its stated intent, nothing from another origin, checked precisely by other_origin_problems(): no loading or linking attribute (src, href, action, formaction, srcset, poster, data; absolute or protocol-relative) to another origin, no style attribute with url(), no <base>, no meta refresh, no inline <style> import or remote url(), no http(s) text in any other attribute, comment, or element, no @import or remote url() in styles.css, app.js code still names no http(s) URL, and the only http(s) text is an example button's label, pinned to EXAMPLE_URLS. A parametrized mutation test adds 21 ways to another origin (the coordinator's a to d first) to today's page and shows each fails the check.",
+  "timestamp_utc": "2026-10-28T02:55:25.751943+00:00"
+}

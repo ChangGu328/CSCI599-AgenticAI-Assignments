@@ -1,0 +1,53 @@
+{
+  "captured_at_utc": "2026-10-28T02:00:32.924369+00:00",
+  "limitations": "No instance replacement (T-LIVE-07 in M8); no TTL policy (M8); the documents counted are those found before cleanup.",
+  "live": {
+    "adc_default_project": "csci599-agenticai-510708",
+    "cleanup": {
+      "delete_errors": [],
+      "documents_found_before_delete": 18,
+      "documents_left": [],
+      "passed": true
+    },
+    "credential_type": "google.oauth2.credentials.Credentials",
+    "cross_process": {
+      "other_session": [
+        "turns=1"
+      ],
+      "passed": true,
+      "process_a": [
+        "turns=1",
+        "turns=2"
+      ],
+      "process_b": [
+        "turns=3"
+      ]
+    },
+    "database_used_by_client": "(default)",
+    "passed": true,
+    "project_requested": "csci599-agenticai-510708",
+    "project_used_by_client": "csci599-agenticai-510708",
+    "prune": {
+      "checkpoints_after": 1,
+      "checkpoints_before": 9,
+      "passed": true
+    },
+    "root_collection": "csci599_a2_m6_live_0cd0b1026f23",
+    "ttl_field": {
+      "documents": 5,
+      "passed": true,
+      "with_expire_at": 5
+    },
+    "write_limit": 120,
+    "writes": {
+      "child_process_sets": 60,
+      "parent_deletes": 50,
+      "parent_sets": 0,
+      "passed": true,
+      "total": 110
+    }
+  },
+  "passed": true,
+  "scope": "T-STATE-01 live part: AsyncFirestoreSaver against the real Firestore database with the caller's ADC (owner decision 2026-10-27T23:33:27Z)",
+  "seconds": 10.0
+}

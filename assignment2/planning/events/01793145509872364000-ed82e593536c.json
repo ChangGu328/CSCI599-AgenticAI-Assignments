@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "3229c9edbecdecd753f5fccd73cc62ac72aa8155",
+  "id": "01793145509872364000-ed82e593536c",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "R24 (owner option B): while agents work and before the first answer token, the answer bubble lists plain-language progress lines built from existing trace frames (supervisor routing, agent start, corpus search with chunk count, web search with its query text as text, tool runs, captured errors, Writing the final answer); the first token replaces them; an ended turn without an answer clears them; test fails on 3229c9e.",
+  "timestamp_utc": "2026-10-27T23:58:29.872403+00:00"
+}

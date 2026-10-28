@@ -1,0 +1,6 @@
+"[W1]"               | base 100k 1.02 ms, 400k 3.72 ms (x3.6) | final 100k 1.02 ms, 400k 3.63 ms (x3.6)
+"**a **"             | base 100k 0.70 ms, 400k 2.71 ms (x3.8) | final 100k 0.70 ms, 400k 2.81 ms (x4.0)
+"***S1"              | base 100k 0.41 ms, 400k 1.48 ms (x3.6) | final 100k 0.43 ms, 400k 1.66 ms (x3.9)
+"**"                 | base 100k 1.54 ms, 400k 6.13 ms (x4.0) | final 100k 0.82 ms, 400k 3.50 ms (x4.3)
+"[a](https://x[S1"   | base 100k 0.35 ms, 400k 1.45 ms (x4.2) | final 100k 0.67 ms, 400k 2.64 ms (x4.0)
+"[S1]"               | base 100k 1.02 ms, 400k 3.84 ms (x3.8) | final 100k 1.03 ms, 400k 3.79 ms (x3.7)

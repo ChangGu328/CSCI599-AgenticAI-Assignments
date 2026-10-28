@@ -1,0 +1,26 @@
+{
+  "captured_at_utc": "CAPTURED_AT",
+  "kind": "completion-addendum",
+  "supersedes": "planning/evidence/m6-ui-fixes-completion-addendum-v3-20261028.json for the head and the exact-head checks, and completes item H; no earlier addendum is edited. Read together, the addenda of 2026-10-28 (first, v2, v3, v4) cover the delta from f1816c4: items A to H, the rubric gap audit page items, and the two contract changes.",
+  "work_unit": "Item H (G70, G78) specialized to a2-m6's shapes and the Summary-URL page example, recorded in planning/prompts/2026-10-28T014437Z-m6-h-g70-shapes-and-url-example.md (contract sha256 396e4db63145f695a6d03e224e387efd38587efebe87dba995254302809d839b)",
+  "head_checked": "8a7644e (code, tests, harness, docs); records follow in later commits",
+  "commits": {
+    "be3c1fc": "prompt record of the contract relay",
+    "f059ec0": "page: tavily_extract pages read against pages asked for, an unreadable page plainly, failed MCP calls' error kinds in words, 'Read by' for a page read's citation, the '(your text)' Citations note",
+    "1e57303": "the 'Summarize this page: https://docs.python.org/3/tutorial/venv.html' example (cited in index.html) and labeled a2-m6-shaped Summary turns in the doubles",
+    "8a7644e": "ADR 0049 revision v6 (snapshot planning/evidence/adr-0049-snapshot-v6-20261028.md) and the Section 6 page paragraphs"
+  },
+  "H_G70_G78": [
+    "Page read: 'Summary Agent read 1 web page.' / 'read 1 of 2 web pages' / 'could not read the page' (status ok, 0 pages); the trace row 'ok, 1 page read' / 'ok, but the page could not be read', and a query argument when the model set one.",
+    "Failed MCP call (page read or web search): 'failed: <cause in words> (<kind>)' for the contract's twelve error kinds, unavailable, and timeout; a failed page read's progress line reads 'tried to read 1 web page, but it failed: ...'.",
+    "The page read's [W#] web citation reads 'Read by Summary Agent with tavily_extract'.",
+    "Pasted text: '(your text)' points render as written with no chip; once the turn ends (also when restored) the Citations panel says those points summarize the text in the question, after 'This answer cites no sources.' or below the sources of a mixed answer; while the answer streams it says nothing about them yet.",
+    "The generic layer stays for values a2-m6 does not send; the S and W marker regexes are byte-identical to f91cf3e (regex_same.out)."
+  ],
+  "example": "'Summarize this page: https://docs.python.org/3/tutorial/venv.html' is the seventh example; index.html cites a2-m6 at da7021b (tests/app/test_m6_summary_inputs.py over its doubles) and the prompt record; M6 live run 2 checks the routing live (GT-16, GT-17). Over this branch's doubles it is a labeled scripted stream in a2-m6's shapes.",
+  "regression_power": "planning/evidence/m6-ui-h-g70-shapes-20261028/: the three new page tests and the three updated generic H tests fail on static/app.js at be3c1fc (6 of 6); the new doubles test and the two example tests fail with the harness and index.html at f059ec0 (3 of 3).",
+  "checks_at_8a7644e": "CHECKS",
+  "browser": "planning/evidence/m6-ui-browser-doubles-h-g70-shapes-20261028.json: the URL example, an unreadable page, a failed read, pasted text, the restore, and the layout at 1024 and 375 px.",
+  "not_done_here": "No push, PR, or merge; no paid call. The real Summary-URL routing is checked in live run 2.",
+  "passed": true
+}

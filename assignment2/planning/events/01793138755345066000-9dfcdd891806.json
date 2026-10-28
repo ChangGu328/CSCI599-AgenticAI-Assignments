@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "d76deeccc7a620c89c096a055db4e47807d7966b",
+  "id": "01793138755345066000-9dfcdd891806",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "R28: the health panel names frontend 'Chat page files' (with the files served or missing), the dependencies fallback 'Dependency checks', and spells out any unknown key in words, in the list and the degraded badge; page-flow test added.",
+  "timestamp_utc": "2026-10-27T22:05:55.345077+00:00"
+}

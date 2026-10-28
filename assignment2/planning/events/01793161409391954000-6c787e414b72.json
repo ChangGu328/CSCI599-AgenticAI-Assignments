@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-merge-fix-20261028.json",
+      "sha256": "2ba53e2880242ca49ac08697a91ee53c027917e9b6fd77eb443f4d3af986db4c"
+    }
+  ],
+  "git_commit": "802ff9b4e2f3b9649df4e247bb73add04734b5dd",
+  "id": "01793161409391954000-6c787e414b72",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Usage-limits harness test fixed for a2-m6's merge: on a scratch merge of this branch with a2/m6-state-acceptance (0dde29a, not committed) the full suite passes (1083 passed at 802ff9b; 1082 at 02d7541); on this branch v10 at 802ff9b exits 0 everywhere (807 passed); the null-limit page case fails on app.js at 02d7541.",
+  "timestamp_utc": "2026-10-28T04:23:29.391969+00:00"
+}

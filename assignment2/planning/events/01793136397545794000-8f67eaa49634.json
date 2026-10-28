@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-start-verify-index-20261027.json",
+      "sha256": "49cd2588f6393e62b42358e87b27f4d1a754d6c2b19b710420fb9f4972123690"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793136397545794000-8f67eaa49634",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M6 start: copied the generated index and metadata DB into the worktree (per-file SHA-256 identical, 9 files) and ran src.rag.verify_index offline: passed, 16591 chunks, no issues.",
+  "timestamp_utc": "2026-10-27T21:26:37.545806+00:00"
+}

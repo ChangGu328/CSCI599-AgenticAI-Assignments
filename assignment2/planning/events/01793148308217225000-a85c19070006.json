@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-correction-g65-traceability-20261028.md",
+      "sha256": "a221a73cb97dec2570393a16351ee01a2ee8118ccd8123de4c57662c14a282bd"
+    }
+  ],
+  "git_commit": "71f2445bb20bef6860a4cabdcb712aa0892131bd",
+  "id": "01793148308217225000-a85c19070006",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G65 (rubric audit, ADR 0044): the traceability test checks row milestones against exit-check scheduling and against the MILESTONES Requirements lists in both directions, requires every milestone's list, and rejects an ID range split across lines; REQUIREMENTS SEC-03 names its M4 part (T-ORCH-03) and M6 part (T-SEC-05); MILESTONES lists corrected (finished milestones M0, M3, M4, M5 corrected without changing what they delivered or checked; open M6 to M10 widened); TEST_PLAN cites Section 11 for T-LIVE-03 and drops the 'runs in CI' wording (ADR 0005). 4 of 9 tests fail on d528e58; 9 pass on the head. Correction record planning/evidence/m6-correction-g65-traceability-20261028.md with before and after snapshots.",
+  "timestamp_utc": "2026-10-28T00:45:08.217288+00:00"
+}

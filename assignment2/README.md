@@ -4,8 +4,9 @@ Status: M0 to M5 complete (see [planning/STATUS.md](planning/STATUS.md)):
 dependencies locked, the RAG pipeline with chunk-level citations, the
 multi-provider router, the supervisor graph with three agents and the shared
 Tavily MCP tool, and the FastAPI SSE API with the vanilla chat page, which runs
-locally. Durable state (M6), the container (M7), and the Cloud Run deployment (M8)
-are not built yet, and nothing is deployed.
+locally. Durable state and behavior acceptance (M6) are in progress. The
+container (M7) and the Cloud Run deployment (M8) are not built yet, and nothing
+is deployed.
 
 The goal is a LangGraph supervisor with three specialized agents, RAG over a real
 corpus, Tavily Remote MCP for live knowledge, and routing across at least two LLM

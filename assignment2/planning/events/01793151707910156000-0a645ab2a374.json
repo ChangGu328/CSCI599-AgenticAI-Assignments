@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "e8f241963e7db9f0c04f7857d66ed72ffc38422d",
+  "id": "01793151707910156000-0a645ab2a374",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Local check set at e8f2419 (after the ADR 0045 client-hop fix and the freeze-scope change): pytest 980 passed with 369 subtests, no xfail; unittest OK; ruff check and ruff format --check (380 files) pass; mypy src passes (72 source files). A freeze dry run to the scratchpad (not the freeze) lists src/eval/ragas_eval.py as the only excluded file. live_check.run_one and _turn_record keep their names and signatures (since d528e58 only two keys, attempts and waited_seconds, were added to the tool records). Contract note for a2-m6-ui: m6-contract-summary-citations-and-extract-20261028.md (sha256 396e4db63145f695a6d03e224e387efd38587efebe87dba995254302809d839b).",
+  "timestamp_utc": "2026-10-28T01:41:47.910170+00:00"
+}

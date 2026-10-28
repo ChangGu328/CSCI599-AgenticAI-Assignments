@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/scaffold-check-1793141971208740000-2682d0ac.json",
+      "sha256": "e1a15316f487b380f0aeaa5f1b8b90c8df7f25cfe53737427ede1a2e2935d7a9"
+    }
+  ],
+  "git_commit": "16e98de2863180cdc2123c642c195ca329ce06eb",
+  "id": "01793141971209491000-8095f55655ce",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Foundation check failed; inspect the linked report.",
+  "timestamp_utc": "2026-10-27T22:59:31.209528+00:00"
+}
