@@ -83,7 +83,12 @@ def share_line(turns: Sequence[Mapping[str, Any]]) -> str:
         f"{label} {100 * sum(float(t.get(field) or 0) for t in done) / total:.1f}%"
         for field, label in SHARE_PARTS
     ]
-    return f"Share of the summed server time of {len(done)} turns: " + ", ".join(parts) + "."
+    return (
+        f"Share of the summed server time of {len(done)} turns: "
+        + ", ".join(parts)
+        + ". Tool calls of one agent round run at once, so the parts can add up to more "
+        "than the total and the remainder can be negative."
+    )
 
 
 def group_table(summary: Mapping[str, Any], label: str) -> list[str]:
@@ -117,7 +122,7 @@ def cost_table(summary: Mapping[str, Any]) -> list[str]:
     s = summary["cost_per_query_usd"]
     return _table(
         ["Turns", "mean", "p50", "p90", "min", "max"],
-        [[str(s["n"]), *(_usd(s[k]) for k in ("mean", "p50", "p90", "min", "max"))]],
+        [[str(s["n"]), *(_usd(s.get(k)) for k in ("mean", "p50", "p90", "min", "max"))]],
     )
 
 
@@ -134,7 +139,7 @@ def role_table(summary: Mapping[str, Any]) -> list[str]:
         ]
         for role, usd in per_query.items()
     ]
-    return _table(["Role", "Cost per query", "Share", "Model time per turn p50 (s)"], rows)
+    return _table(["Role", "Cost per query", "Share", "Model time p50 in turns it ran (s)"], rows)
 
 
 def model_table(summary: Mapping[str, Any]) -> list[str]:
@@ -180,18 +185,71 @@ def tavily_line(turns: Sequence[Mapping[str, Any]]) -> str:
     )
 
 
-def routing_lines(summaries: Sequence[Mapping[str, Any]]) -> list[str]:
-    rules: Counter[str] = Counter()
-    answered: Counter[str] = Counter()
-    for summary in summaries:
-        rules.update(summary["route_rules"])
-        answered.update(summary["answered_by_provider"])
+def cold_table(records: Mapping[str, Any]) -> list[str]:
+    """One row per cold sample: how the instance was woken and what the first turn took."""
+    turns = {t["key"]: t for t in records["turns"] if t.get("group") == "cold"}
+    rows = []
+    for source in records["sources"]:
+        for sample in source.get("cold_samples") or []:
+            turn = turns.get(sample["key"], {})
+            web = sum((turn.get("tavily_calls") or {}).values())
+            rows.append(
+                [
+                    str(sample.get("path")),
+                    str(sample.get("new_instance")),
+                    _num(sample.get("page_seconds"), 1.0),
+                    _num(sample.get("ttfb_s"), 1.0),
+                    _num(sample.get("first_token_s"), 1.0),
+                    _num(sample.get("done_s"), 1.0),
+                    "web" if web else "corpus",
+                    _usd(turn.get("cost_usd")),
+                ]
+            )
+    return _table(
+        [
+            "First request",
+            "New instance",
+            "Page load (s)",
+            "TTFB (s)",
+            "TTFT (s)",
+            "Total (s)",
+            "Question",
+            "Cost",
+        ],
+        rows,
+    )
+
+
+def routing_table(groups: Sequence[tuple[str, Mapping[str, Any]]]) -> list[str]:
+    providers = ("google", "openai", "anthropic")
+    rows = []
+    totals: Counter[str] = Counter()
+    turns = 0
+    for label, summary in groups:
+        answered = summary["answered_by_provider"]
+        totals.update(answered)
+        turns += summary["completed"]
+        rows.append(
+            [label, str(summary["completed"]), *(str(answered.get(p, 0)) for p in providers)]
+        )
+    rows.append(["All live turns", str(turns), *(str(totals.get(p, 0)) for p in providers)])
+    return _table(["Run", "Turns", "Google", "OpenAI", "Anthropic"], rows)
+
+
+def rule_lines(groups: Sequence[Mapping[str, Any]]) -> list[str]:
+    from src.llm.rules import RULES
+
+    fired: Counter[str] = Counter()
+    for summary in groups:
+        fired.update(summary["route_rules"])
+    never = [rule.rule_id for rule in RULES if rule.rule_id not in fired]
     return [
-        "Answered calls by provider: "
-        + ", ".join(f"{p} {n}" for p, n in sorted(answered.items()))
+        "Route events by rule, all live turns: "
+        + ", ".join(f"`{r}` {n}" for r, n in sorted(fired.items()))
         + ".",
-        "Route rules that fired (route events): "
-        + ", ".join(f"`{r}` {n}" for r, n in sorted(rules.items()))
+        "",
+        "Rules that never fired live: "
+        + (", ".join(f"`{r}`" for r in never) if never else "none")
         + ".",
     ]
 
@@ -202,6 +260,9 @@ def render(
     summary = live["summary"]
     spend = live["spend"]
     health = live.get("health_before") or {}
+    heldout = [t for t in records["turns"] if t.get("group") == "heldout"]
+    sequential = [t for t in records["turns"] if t.get("group") == "sequential"]
+    source_ref = (records.get("captured") or {}).get("source_ref")
     out = [
         BEGIN_MARKER,
         "",
@@ -211,11 +272,11 @@ def render(
         f"instance replaced during the run: {live['instance_replaced']}; "
         f"`/health` before the run took {_num(health.get('seconds'), 1.0)} s).",
         "",
-        f"Kept live records: `{records_path}` (from "
+        f"Kept live records: `{records_path}` (read from {source_ref}: "
         + ", ".join(f"`{s['path']}`" for s in records["sources"])
         + ").",
         "",
-        "#### Warm latency, frozen set on the deployed service (one turn at a time)",
+        "#### Warm steady-state latency: the frozen set, one turn at a time",
         "",
         *latency_table(summary),
         "",
@@ -223,7 +284,15 @@ def render(
         "",
         *group_table(summary, "Question type"),
         "",
-        "#### Live turns kept by M8 (mixed query types, one turn at a time)",
+        "#### Held-out suite B on the deployed service, one turn at a time",
+        "",
+        *latency_table(records["heldout"]),
+        "",
+        share_line(heldout),
+        "",
+        *group_table(records["heldout"], "Category"),
+        "",
+        "#### Other live turns kept by M8 (client times and model time only)",
         "",
         *latency_table(records["sequential"]),
         "",
@@ -232,6 +301,10 @@ def render(
         "#### Ten concurrent turns kept by M8",
         "",
         *latency_table(records["concurrent"]),
+        "",
+        "#### Cold start (minimum instances 0, one sample per entry path)",
+        "",
+        *cold_table(records),
         "",
         "#### Cost per query on the deployed service (provider-priced token usage)",
         "",
@@ -245,17 +318,37 @@ def render(
         "",
         tavily_line(live["turns"]),
         "",
-        "Mixed live turns kept by M8:",
+        "Held-out suite B:",
+        "",
+        *cost_table(records["heldout"]),
+        "",
+        *role_table(records["heldout"]),
+        "",
+        tavily_line(heldout),
+        "",
+        "Other live turns kept by M8:",
         "",
         *cost_table(records["sequential"]),
         "",
         *role_table(records["sequential"]),
         "",
-        tavily_line([t for t in records["turns"] if t.get("group") == "sequential"]),
+        tavily_line(sequential),
         "",
-        "#### Routing in these live turns",
+        "#### Routing in live turns (answered calls by provider)",
         "",
-        *routing_lines([summary, records["sequential"], records["concurrent"]]),
+        *routing_table(
+            [
+                ("Frozen set (this run)", summary),
+                ("Held-out suite B", records["heldout"]),
+                ("Other M8 turns", records["sequential"]),
+                ("Concurrent M8 turns", records["concurrent"]),
+                ("Cold samples", records["cold"]),
+            ]
+        ),
+        "",
+        *rule_lines(
+            [summary, *(records[g] for g in ("heldout", "sequential", "concurrent", "cold"))]
+        ),
         "",
         END_MARKER,
     ]

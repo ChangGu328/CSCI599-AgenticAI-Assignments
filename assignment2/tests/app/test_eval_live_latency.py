@@ -356,7 +356,10 @@ async def test_the_rendered_block_names_its_sources_and_every_table(tmp_path: Pa
         "Share of the summed server time of 1 turns",
         "Ten concurrent turns",
         "Cost per query on the deployed service",
-        "Answered calls by provider",
+        "Routing in live turns",
+        "Rules that never fired live: ",
+        "Cold start (minimum instances 0",
+        "Held-out suite B on the deployed service",
         "Tavily calls in 1 turns: none.",
     ):
         assert label in text, label
