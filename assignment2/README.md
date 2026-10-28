@@ -289,17 +289,57 @@ uv run --frozen python scripts/verify_live.py --live <service URL> --checks smok
   `STATE_BACKEND=firestore`, 120 turns per hour per client, USD 5.00 per instance and
   day); an environment variable of the same name overrides one for a run.
 
+Two one-off setup steps follow step 5. They run by hand, not in `deploy.sh`, because
+`deploy.sh` is part of the release linkage (ADR 0071, ADR 0074):
+
+```sh
+# 7. Firestore TTL policy: Firestore deletes conversation documents after their
+#    expire_at (30 days after the last turn), one policy per collection group.
+for group in langgraph_threads checkpoints blobs writes; do
+  gcloud firestore fields ttls update expire_at --collection-group="$group" \
+    --enable-ttl --database='(default)' --project <project-id> --async --quiet
+done
+gcloud firestore fields ttls list --database='(default)' --project <project-id>
+
+# 8. Cloud Monitoring uptime check on /health that requires "status":"ok".
+gcloud monitoring uptime create "csci599-a2 health" --project <project-id> \
+  --resource-type=uptime-url \
+  --resource-labels=host=<service host>,project_id=<project-id> \
+  --protocol=https --path=/health --validate-ssl=true \
+  --matcher-type=matches-json-path --json-path='$.status' \
+  --json-path-matcher-type=exact-match --matcher-content='"ok"'
+```
+
+- Firestore deletes expired documents in the background, typically within 24 hours
+  after `expire_at`. With a named database, pass its name instead of `(default)`.
+- The uptime check uses the `gcloud` defaults: every minute from six regions, about
+  259,200 executions a month, within the free allotment of 1 million per project.
+  `/health` answers HTTP 200 even when degraded, so the check matches its `status`
+  field. Add an email notification channel and an alerting policy on the check in the
+  console.
+- Both exist in this project, created on 2026-10-28
+  (`planning/evidence/m10-ttl-and-uptime-setup-20261028.json`).
+
 ### Grading window
 
 One instance is kept warm through grading (minimum 1, owner decision of
-2026-10-28T11:09:56Z). After grading, the owner runs:
+2026-10-28T11:09:56Z), and the uptime check of step 8 reads `/health` every minute
+(owner decision of 2026-10-28T21:53:05Z). After grading, the owner runs:
 
 ```sh
 MIN_INSTANCES=0 ./deploy.sh --redeploy --yes
 ```
 
 which starts a new revision of the same image with a minimum of 0, so an idle service
-runs no instance.
+runs no instance. Delete the uptime check at the same time:
+
+```sh
+gcloud monitoring uptime delete \
+  projects/csci599-agenticai-510708/uptimeCheckConfigs/csci599-a2-health-hJ93WZgWae0
+```
+
+Its six requests a minute would otherwise keep an instance running, and with CPU
+allocated outside requests that instance costs about as much as the warm one.
 
 ## Known limitations
 
@@ -323,9 +363,10 @@ runs no instance.
   Assignment 1, where the APIs, the repository, and the Firestore database already existed
   (T-DEP-01, ADR 0083), so the run proves those steps are safe to rerun, not that they
   create everything from nothing.
-- **No Firestore TTL policy.** Stored conversations carry an `expire_at` timestamp 30
-  days after their last turn, but `deploy.sh` creates no TTL policy, so they are not
-  deleted automatically ([docs/architecture.md](docs/architecture.md), Section 10).
+- **TTL deletion not observed.** Stored conversations carry an `expire_at` timestamp 30
+  days after their last turn, and the TTL policy of step 7 is active, but no document
+  has expired yet, so the deletion itself has not been seen
+  ([docs/architecture.md](docs/architecture.md), Section 10).
 
 ## Cost and access
 

@@ -1280,10 +1280,14 @@ degraded when it runs on Cloud Run.
   `STATE_BACKEND=firestore` explicitly (audit G74). Live, a follow-up after a forced
   instance replacement (a redeploy between two phases) used the earlier turn (T-LIVE-07,
   GT-05, GT-13; `planning/evidence/m8-live-durable-phase2-20261028.json`).
-- **Not set up: the TTL policy.** No Firestore TTL policy on `expire_at` has been
-  created; `deploy.sh` has no step for it. The documents carry the timestamp, but idle
-  conversations are not deleted until such a policy exists (Section 11, known
-  limitations).
+- **The TTL policy (M10).** A Firestore TTL policy on `expire_at` is active for the
+  four collection groups in the `(default)` database, created on 2026-10-28 under the
+  owner's decision of 21:53:05Z and read back value-free
+  (`planning/evidence/m10-ttl-and-uptime-setup-20261028.json`). It is a one-off setup
+  step outside `deploy.sh` (ADR 0074; the README gives the command). Firestore deletes
+  an expired document in the background, typically within 24 hours after `expire_at`.
+  No document has expired yet, so deletion itself has not been observed (Section 11,
+  known limitations).
 
 Handout coverage of this section (DEP-08), and its state now:
 
@@ -1291,7 +1295,7 @@ Handout coverage of this section (DEP-08), and its state now:
 | --- | --- |
 | Store | Firestore saver behind `GuardedSaver`, selected by `STATE_BACKEND=firestore` |
 | Schema | Documented above (saver layout, `expire_at`) |
-| TTL or retention | `expire_at` 30 days after the last write, and pruning to the latest checkpoint; the TTL policy that would delete expired documents is not created |
+| TTL or retention | `expire_at` 30 days after the last write, and pruning to the latest checkpoint; the TTL policy on `expire_at` is active for the four collection groups (M10) |
 | IAM | `csci599-a2-runtime` holds `roles/datastore.user` (M8) |
 | Failure behavior | Documented above; checked by the fault matrix and the state tests (T-REL-01, T-STATE-01) |
 | Verification | Emulator conformance and guard checks, and the live cross-process check (M6); the instance-replacement check on Cloud Run passed (M8) |
@@ -1344,13 +1348,18 @@ Handout coverage of this section (DEP-08), and its state now:
   per instance and day.
 - **Instances.** 1 to 3 through grading (owner decision of 2026-10-28T11:09:56Z); 0 to
   3 otherwise. After grading, the owner runs `MIN_INSTANCES=0 ./deploy.sh --redeploy
-  --yes`.
+  --yes` and deletes the uptime check (below), whose requests would otherwise keep an
+  instance running.
 - **Credentials.** The four provider and Tavily keys live in Secret Manager; the
   revision references pinned secret versions, and `deploy.sh` never reads a value. The
   owner creates the secrets (`deploy/create_secrets.sh`), stored without a trailing
   newline (audit G36).
 - **Release linkage.** Each revision carries the label `source_commit` (the first 12
   characters of the commit it was built from) and `app=csci599-a2`.
+- **Monitoring.** A Cloud Monitoring uptime check on `/health` requires the top-level
+  `status` to be `ok`, every minute from six regions, within the free allotment (M10,
+  owner decision of 2026-10-28T21:53:05Z). Like the TTL policy, it is a one-off step
+  outside `deploy.sh`. The owner adds the email notification channel.
 
 ### 11.3 Verified live, and known limitations
 
@@ -1382,8 +1391,8 @@ Known limitations:
 - **Fresh-project proof.** T-DEP-01 ran on the shared project (ADR 0083), where the APIs,
   the repository, and the Firestore database already existed; rerunning those steps
   there proves only that they are safe to rerun.
-- **No TTL policy** on `expire_at` (Section 10), so idle conversations are not deleted
-  automatically.
+- **TTL deletion not observed.** The TTL policy on `expire_at` is active (Section 10),
+  but no stored document has expired yet, so the deletion itself has not been seen.
 
 ## 12. Checks that keep this document true
 

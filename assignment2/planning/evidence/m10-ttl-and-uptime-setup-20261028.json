@@ -1,0 +1,179 @@
+{
+  "schema": "a2-m10-ttl-and-uptime-setup/1",
+  "decision": "planning/prompts/2026-10-28T215305Z-m10-release-ttl-monitoring-processlog.md (questions 2 and 3); ADR 0074",
+  "read_at": "2026-10-28T22:21:51+00:00",
+  "project": "csci599-agenticai-510708",
+  "how": "value-free: gcloud firestore databases list, fields ttls list, operations list; gcloud monitoring uptime describe; gcloud logging read (status and revision of the checker requests only); the Monitoring API timeSeries list of uptime_check/check_passed (counts per checker region). No credential value is read; the access token is passed to curl on stdin and never printed.",
+  "firestore": {
+    "database": [
+      {
+        "name": "(default)",
+        "type": "FIRESTORE_NATIVE",
+        "location": "us-west2",
+        "created": "2026-10-27T21:47:11.646212Z"
+      }
+    ],
+    "root_collections_before_creation": [
+      "langgraph_threads"
+    ],
+    "root_collections_how": "google.cloud.firestore Client.collections() with the caller's ADC, collection IDs only, read before the policies were created (the first TTL operation started 2026-10-28T22:04:14Z)",
+    "commands": [
+      "gcloud firestore fields ttls update expire_at --collection-group=<group> --enable-ttl --database='(default)' --project=csci599-agenticai-510708 --async --quiet  (group in langgraph_threads, checkpoints, blobs, writes)"
+    ],
+    "ttl_configs_before": [],
+    "ttl_configs": [
+      {
+        "collection_group": "blobs",
+        "field": "expire_at",
+        "state": "ACTIVE"
+      },
+      {
+        "collection_group": "checkpoints",
+        "field": "expire_at",
+        "state": "ACTIVE"
+      },
+      {
+        "collection_group": "langgraph_threads",
+        "field": "expire_at",
+        "state": "ACTIVE"
+      },
+      {
+        "collection_group": "writes",
+        "field": "expire_at",
+        "state": "ACTIVE"
+      }
+    ],
+    "operations": [
+      {
+        "field": "blobs/fields/expire_at",
+        "change": "ADD",
+        "state": "SUCCESSFUL",
+        "done": true,
+        "started": "2026-10-28T22:04:16.104004Z",
+        "ended": "2026-10-28T22:10:05.792658Z"
+      },
+      {
+        "field": "checkpoints/fields/expire_at",
+        "change": "ADD",
+        "state": "SUCCESSFUL",
+        "done": true,
+        "started": "2026-10-28T22:04:15.559053Z",
+        "ended": "2026-10-28T22:10:05.741634Z"
+      },
+      {
+        "field": "langgraph_threads/fields/expire_at",
+        "change": "ADD",
+        "state": "SUCCESSFUL",
+        "done": true,
+        "started": "2026-10-28T22:04:14.890895Z",
+        "ended": "2026-10-28T22:10:05.678812Z"
+      },
+      {
+        "field": "writes/fields/expire_at",
+        "change": "ADD",
+        "state": "SUCCESSFUL",
+        "done": true,
+        "started": "2026-10-28T22:04:16.668492Z",
+        "ended": "2026-10-28T22:10:05.792867Z"
+      }
+    ]
+  },
+  "uptime_check": {
+    "name": "projects/csci599-agenticai-510708/uptimeCheckConfigs/csci599-a2-health-hJ93WZgWae0",
+    "display_name": "csci599-a2 health",
+    "monitored_resource": {
+      "labels": {
+        "host": "csci599-a2-ir4mkrsy5a-wl.a.run.app",
+        "project_id": "csci599-agenticai-510708"
+      },
+      "type": "uptime_url"
+    },
+    "http_check": {
+      "path": "/health",
+      "port": 443,
+      "requestMethod": "GET",
+      "useSsl": true,
+      "validateSsl": true
+    },
+    "content_matchers": [
+      {
+        "content": "\"ok\"",
+        "jsonPathMatcher": {
+          "jsonMatcher": "EXACT_MATCH",
+          "jsonPath": "$.status"
+        },
+        "matcher": "MATCHES_JSON_PATH"
+      }
+    ],
+    "period": "60s",
+    "timeout": "60s",
+    "checker_type": "STATIC_IP_CHECKERS",
+    "selected_regions": "all (none selected)",
+    "user_labels": "none kept (the create command passed app=csci599-a2)",
+    "alerting_policy_or_channel_created": false,
+    "checker_requests_in_cloud_run_log": {
+      "count": 86,
+      "first": "2026-10-28T22:07:18.543268Z",
+      "last": "2026-10-28T22:21:39.973405Z",
+      "by_status_and_revision": [
+        {
+          "status": 200,
+          "revision": "csci599-a2-00004-czm",
+          "count": 86
+        }
+      ]
+    },
+    "check_passed_by_region": {
+      "metric": "monitoring.googleapis.com/uptime_check/check_passed",
+      "window_minutes": 30,
+      "note": "points are the metric's samples per checker region, not executions; the Cloud Run log count is the execution count",
+      "regions": [
+        {
+          "checker_location": "apac-singapore",
+          "passed": 82,
+          "failed": 0,
+          "first": "2026-10-28T22:07:50Z",
+          "last": "2026-10-28T22:21:20Z"
+        },
+        {
+          "checker_location": "eur-belgium",
+          "passed": 81,
+          "failed": 0,
+          "first": "2026-10-28T22:08:00Z",
+          "last": "2026-10-28T22:21:20Z"
+        },
+        {
+          "checker_location": "sa-brazil-sao_paulo",
+          "passed": 85,
+          "failed": 0,
+          "first": "2026-10-28T22:07:20Z",
+          "last": "2026-10-28T22:21:20Z"
+        },
+        {
+          "checker_location": "usa-iowa",
+          "passed": 81,
+          "failed": 0,
+          "first": "2026-10-28T22:08:00Z",
+          "last": "2026-10-28T22:21:20Z"
+        },
+        {
+          "checker_location": "usa-oregon",
+          "passed": 78,
+          "failed": 0,
+          "first": "2026-10-28T22:08:30Z",
+          "last": "2026-10-28T22:21:20Z"
+        },
+        {
+          "checker_location": "usa-virginia",
+          "passed": 81,
+          "failed": 0,
+          "first": "2026-10-28T22:08:00Z",
+          "last": "2026-10-28T22:21:20Z"
+        }
+      ]
+    },
+    "free_tier": "1 million uptime-check executions per project per month free; each regional execution counts (Google Cloud Observability pricing page, read 2026-10-28). Defaults: 6 regions x 1 per minute = about 259,200 in a 30-day month."
+  },
+  "not_in_deploy_sh": "Both are one-off setup steps 7 and 8 in README.md and docs/sections/deployment.md; deploy.sh is unchanged since the accepted commit 8016915 (ADR 0071, ADR 0074).",
+  "value_free": true
+}
