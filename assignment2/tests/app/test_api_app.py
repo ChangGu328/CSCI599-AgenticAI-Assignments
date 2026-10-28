@@ -214,7 +214,10 @@ async def test_warm_up_with_tavily_unreachable_reports_degraded_with_200(tmp_pat
     body = response.json()
     assert body["warmup"]["tavily_mcp"].startswith("failed")
     tavily = body["components"]["tavily_mcp"]
-    assert tavily["status"] == "degraded" and tavily["state"] == "unavailable"
+    # A failed background discovery degrades Tavily without opening the retry window,
+    # so the first request discovers again (rubric audit G40, ADR 0044).
+    assert tavily["status"] == "degraded" and tavily["state"] == "degraded"
+    assert tavily["retry_in_seconds"] == 0
     assert body["status"] == "degraded"
     assert tavily["endpoint"] == "http://fake-tavily.test/mcp/"
     assert SENTINEL not in response.text
@@ -223,7 +226,7 @@ async def test_warm_up_with_tavily_unreachable_reports_degraded_with_200(tmp_pat
 def test_shutdown_cancels_a_warm_up_that_hangs(tmp_path: Path) -> None:
     api = api_world(tmp_path, corpus_scenario(), warm_up=True)
 
-    async def hang() -> Any:
+    async def hang(*args: Any, **kwargs: Any) -> Any:
         await asyncio.sleep(3600)
 
     api.world.deps.tools.tavily.discover = hang  # type: ignore[method-assign]

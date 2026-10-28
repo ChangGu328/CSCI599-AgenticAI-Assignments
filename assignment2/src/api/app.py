@@ -316,7 +316,7 @@ async def _warm_up(runtime: Runtime, status: dict[str, Any]) -> None:
     except Exception as error:  # noqa: BLE001 - reported by /health
         status["metadata_db"] = f"failed ({type(error).__name__})"
     try:
-        await tools.tavily.discover()
+        await tools.tavily.discover(background=True)
         status["tavily_mcp"] = "ok"
     except Exception as error:  # noqa: BLE001 - TavilyUnavailable or anything else degrades
         status["tavily_mcp"] = f"failed ({type(error).__name__})"

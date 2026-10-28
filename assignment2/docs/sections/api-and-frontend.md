@@ -136,8 +136,9 @@ credential value, and answers 200 even if a value cannot be serialized.
   next request tries again.
 - After startup, a background warm-up opens the corpus index and runs Tavily tool
   discovery once. Nothing waits for it; a failure only shows in `/health` (Tavily
-  `unavailable`, index `failed`). An answer that needs Tavily later retries
-  discovery under M4's retry delay.
+  `degraded`, index `failed`). A failed warm-up discovery opens no retry window, so
+  the first answer that needs Tavily discovers again at once; that request's own
+  failure then waits out M4's retry delay (rubric audit G40, ADR 0044).
 - Shutdown cancels the warm-up and never raises.
 - Conversation memory (ADR 0040): with `STATE_BACKEND=firestore` it is the
   Firestore saver (durable; documents carry `expire_at`, 30 days after their last

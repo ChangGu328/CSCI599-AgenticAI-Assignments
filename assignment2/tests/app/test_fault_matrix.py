@@ -262,18 +262,20 @@ STATE: Final[dict[str, tuple[str, str, str, list[str]]]] = {
 }
 
 # Tavily rows: (state and error kind at startup, the mcp_tool_call status and error
-# kind of the request's call, and the state after it).
+# kind of the request's call, and the state after it). A failed warm-up discovery
+# leaves Tavily degraded with no retry window, so the request discovers again and
+# its own failure opens the window (rubric audit G40, ADR 0044).
 TAVILY: Final[dict[str, tuple[str, str | None, str, str, str]]] = {
-    "tavily-unreachable": ("unavailable", "connection", "unavailable", "connection", "unavailable"),
-    "tavily-auth-401": ("unavailable", "auth", "unavailable", "auth", "unavailable"),
+    "tavily-unreachable": ("degraded", "connection", "unavailable", "connection", "unavailable"),
+    "tavily-auth-401": ("degraded", "auth", "unavailable", "auth", "unavailable"),
     "tavily-server-error-503": (
-        "unavailable",
+        "degraded",
         "server_error",
         "unavailable",
         "server_error",
         "unavailable",
     ),
-    "tavily-hang-discovery": ("unavailable", "timeout", "unavailable", "timeout", "unavailable"),
+    "tavily-hang-discovery": ("degraded", "timeout", "unavailable", "timeout", "unavailable"),
     "tavily-hang-call": ("available", None, "timeout", "timeout", "degraded"),
     "tavily-drop-during-call": ("available", None, "error", "connection", "degraded"),
     "tavily-401-in-result": ("available", None, "error", "auth", "unavailable"),

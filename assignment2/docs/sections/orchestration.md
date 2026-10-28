@@ -165,7 +165,9 @@ bypasses their append reducers.
 - **Availability.** Discovery is lazy (first use), bounded by
   `TAVILY_DISCOVERY_TIMEOUT_SECONDS`, and cached. A failure marks Tavily
   unavailable with a reason (`/health` shows it) and is retried no sooner than
-  `TAVILY_RETRY_AFTER_SECONDS` later. A failed call returns a status instead of
+  `TAVILY_RETRY_AFTER_SECONDS` later. The app's background warm-up discovery is the
+  exception: its failure marks Tavily degraded without that window, so the first
+  request discovers again (ADR 0044). A failed call returns a status instead of
   raising: the agent answers from the corpus, the failure is recorded in
   `agent_errors`, and the final answer's Notes say web search failed.
 - **Call-level failures (ADR 0026).** Tavily's remote server lists its tools even

@@ -547,8 +547,13 @@ class TavilyMCP:
             server_name=SERVER_NAME,
         )
 
-    async def discover(self) -> dict[str, BaseTool]:
-        """Return the cached tools, discovering them on first use. Raises TavilyUnavailable."""
+    async def discover(self, *, background: bool = False) -> dict[str, BaseTool]:
+        """Return the cached tools, discovering them on first use. Raises TavilyUnavailable.
+
+        A `background` discovery (the app's warm-up) that fails leaves Tavily degraded
+        but opens no retry window: on a new Cloud Run instance the warm-up can run out
+        of time while CPU is throttled between requests, and the first request must
+        then discover again at once (rubric audit G40, ADR 0044)."""
         if self.settings.tavily_api_key is None:
             raise TavilyUnavailable("configuration", "TAVILY_API_KEY is not set.")
         if self._state == "unavailable" and self._clock() < self._retry_at:
@@ -576,19 +581,31 @@ class TavilyMCP:
                     raise
                 lost = _lost_status(_error_failure(error), seen)
                 kind, detail = lost.kind, lost.detail
-                self._mark_unavailable(kind, f"Tool discovery failed: {detail}")
+                if background:
+                    self._background_failed(kind, f"Tool discovery failed: {detail}")
+                else:
+                    self._mark_unavailable(kind, f"Tool discovery failed: {detail}")
                 self._discovered(started, "failed", [], kind)
                 raise TavilyUnavailable(kind, self._detail) from None
             finally:
                 _RESPONSES.reset(token)
             by_name = {tool.name: tool for tool in tools}
             if SEARCH_TOOL not in by_name:
-                self._mark_unavailable("protocol_error", "The server lists no tavily_search tool.")
+                if background:
+                    self._background_failed(
+                        "protocol_error", "The server lists no tavily_search tool."
+                    )
+                else:
+                    self._mark_unavailable(
+                        "protocol_error", "The server lists no tavily_search tool."
+                    )
                 self._discovered(started, "failed", sorted(by_name), "protocol_error")
                 raise TavilyUnavailable("protocol_error", self._detail)
             self._tools = by_name
             self._discovered(started, "ok", sorted(by_name), None)
-            if self._state in ("not_checked", "unavailable"):
+            # "degraded" here can only be a failed background discovery (tools are
+            # dropped for nothing else while degraded).
+            if self._state in ("not_checked", "unavailable", "degraded"):
                 self._state, self._kind, self._detail = "available", None, ""
             return by_name
 
@@ -600,6 +617,12 @@ class TavilyMCP:
             "detail": self._detail if outcome == "failed" else "",
             "latency_ms": round((self._clock() - started) * 1000, 1),
         }
+
+    def _background_failed(self, kind: str, detail: str) -> None:
+        """Degraded, with no retry window: the next request discovers again at once."""
+        self._tools = None
+        self._state, self._kind = "degraded", kind
+        self._detail = f"{detail} (background warm-up; the next request discovers again)"
 
     def _mark_unavailable(self, kind: str, detail: str, *, rediscover: bool = True) -> None:
         if rediscover:
