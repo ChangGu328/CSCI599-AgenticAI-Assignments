@@ -498,6 +498,118 @@ class ScannerCoverageTests(unittest.TestCase):
         self.assertNotIn(self.line.strip(), json.dumps(findings))
 
 
+@unittest.skipIf(shutil.which("gitleaks") is None, "gitleaks is not installed")
+class ContentTypeCoverageTests(unittest.TestCase):
+    """K13/K18: Gitleaks skips SQLite and other binaries by content type."""
+
+    def setUp(self) -> None:
+        self.holder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.holder.cleanup)
+        self.root = Path(self.holder.name)
+        alphabet = string.ascii_letters + string.digits
+        self.line = 'token = "ghp_' + "".join(secrets.choice(alphabet) for _ in range(36)) + '"'
+
+    def test_a_token_inside_a_sqlite_file_is_found_and_located(self) -> None:
+        import sqlite3
+
+        target = self.root / "layer"
+        database = target / "app/chroma_index/chroma.sqlite3"
+        database.parent.mkdir(parents=True)
+        connection = sqlite3.connect(database)
+        connection.execute("CREATE TABLE notes (title TEXT, body TEXT)")
+        connection.execute("INSERT INTO notes VALUES (?, ?)", ("public heading", self.line))
+        connection.commit()
+        connection.close()
+        findings, coverage = vc.scan_with_full_coverage(target, ROOT / ".gitleaks.toml", self.root)
+        self.assertEqual(["app/chroma_index/chroma.sqlite3"], [f["path"] for f in findings])
+        self.assertEqual("sqlite values", findings[0]["text_form"])
+        self.assertEqual("notes.body row 1", findings[0]["location"])
+        self.assertEqual(1, coverage["skipped_by_content_type"])
+        self.assertNotIn(self.line, json.dumps(vc.strip_private(findings)))
+
+    def test_tokens_inside_compressed_and_executable_files_are_found(self) -> None:
+        import gzip
+        import io
+        import zipfile
+
+        target = self.root / "layer"
+        (target / "lib").mkdir(parents=True)
+        (target / "lib/a.so").write_bytes(b"\x7fELF\x02\x01\x01" + bytes(57) + self.line.encode())
+        (target / "lib/b.gz").write_bytes(gzip.compress(self.line.encode()))
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as archive:
+            archive.writestr("inner/c.txt", self.line)
+        (target / "lib/c.whl").write_bytes(buffer.getvalue())
+        findings, _ = vc.scan_with_full_coverage(target, ROOT / ".gitleaks.toml", self.root)
+        found = {str(f["path"]).split("!")[0] for f in findings}
+        self.assertEqual({"lib/a.so", "lib/b.gz", "lib/c.whl"}, found)
+
+    def test_the_self_test_passes(self) -> None:
+        self.assertEqual(
+            {"sqlite": True, "elf": True, "gzip": True, "status_ok": True},
+            vc.content_coverage_self_test(ROOT / ".gitleaks.toml", self.root),
+        )
+
+
+class TextFormTests(unittest.TestCase):
+    def test_sqlite_value_dump_puts_each_value_on_its_own_lines(self) -> None:
+        import sqlite3
+
+        with tempfile.TemporaryDirectory() as holder:
+            database = Path(holder) / "d.sqlite"
+            connection = sqlite3.connect(database)
+            connection.execute("CREATE TABLE t (a TEXT, b BLOB, c INTEGER)")
+            connection.execute(
+                "INSERT INTO t VALUES (?, ?, ?)", ("one\ntwo", b"\x00readable\x01", 3)
+            )
+            connection.commit()
+            connection.close()
+            out = Path(holder) / "d.txt"
+            index = vc.sqlite_value_dump(database, out)
+            self.assertIsNotNone(index)
+            assert index is not None
+            lines = out.read_text(encoding="utf-8").splitlines()
+            spans = {location: lines[first - 1 : last] for first, last, location in index}
+            self.assertEqual(["one", "two"], spans["t.a row 1"])
+            self.assertEqual(["readable"], spans["t.b row 1"])
+            self.assertNotIn("t.c row 1", spans)
+
+    def test_binary_text_form_unpacks_gzip_zip_and_tar(self) -> None:
+        import gzip
+        import io
+        import tarfile
+        import zipfile
+
+        payload = b"\x00\x01visible text here\x02"
+        self.assertIn(b"visible text here", vc.binary_text_form(gzip.compress(payload)))
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as archive:
+            archive.writestr("x.bin", payload)
+        self.assertIn(b"visible text here", vc.binary_text_form(buffer.getvalue()))
+        buffer = io.BytesIO()
+        with tarfile.open(fileobj=buffer, mode="w") as archive:
+            info = tarfile.TarInfo("x.bin")
+            info.size = len(payload)
+            archive.addfile(info, io.BytesIO(payload))
+        self.assertIn(b"visible text here", vc.binary_text_form(buffer.getvalue()))
+
+    def test_skip_lines_are_parsed(self) -> None:
+        line = (
+            "6:32PM DBG skipping binary file mime_type=application/vnd.sqlite3 path=/x/app/p.sqlite"
+        )
+        match = vc.SKIP_LINE.search(line)
+        assert match is not None
+        self.assertEqual(("application/vnd.sqlite3", "/x/app/p.sqlite"), match.groups())
+
+    def test_public_value_review(self) -> None:
+        corpus = "PEP 1 heading\nSome body text"
+        self.assertTrue(vc.review_public_value({"_value": "PEP 1 heading"}, corpus))
+        self.assertFalse(vc.review_public_value({"_value": "not there"}, corpus))
+        self.assertFalse(vc.review_public_value({"_value": "PEP 1 heading"}, None))
+        self.assertFalse(vc.review_public_value({}, corpus))
+        self.assertEqual([{"a": 1}], vc.strip_private([{"a": 1, "_value": "x"}]))
+
+
 class RunHelperTests(unittest.TestCase):
     def test_parse_sse(self) -> None:
         lines = [

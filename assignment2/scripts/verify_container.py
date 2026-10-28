@@ -42,14 +42,17 @@ from __future__ import annotations
 import argparse
 import base64
 import fnmatch
+import gzip
 import hashlib
 import http.client
+import io
 import json
 import os
 import re
 import secrets
 import shlex
 import shutil
+import sqlite3
 import string
 import subprocess
 import tarfile
@@ -57,7 +60,9 @@ import tempfile
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+import zipfile
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -1014,7 +1019,19 @@ def summarize_findings(raw: Sequence[dict[str, Any]], prefix: Path) -> list[dict
     return kept
 
 
-def gitleaks_dir(target: Path, config: Path, scratch: Path) -> tuple[list[dict[str, Any]], str]:
+# Gitleaks skips a file by content type (SQLite, ELF, and other application/*
+# types) without saying so unless it logs at debug level (K13/K18).
+SKIP_LINE = re.compile(r"skipping binary file\s+mime_type=(\S+)\s+path=(.+?)\s*$")
+SQLITE_MAGIC = b"SQLite format 3\x00"
+PRINTABLE_RUN = re.compile(rb"[\x20-\x7e\t]{6,}")
+ARCHIVE_DEPTH = "3"
+
+
+def gitleaks_scan(
+    target: Path, config: Path, scratch: Path
+) -> tuple[list[dict[str, Any]], str, list[tuple[str, str]]]:
+    """Gitleaks over a directory, archives included; returns the findings (rule,
+    path, line), a status, and the files it skipped by content type (path, type)."""
     report = scratch / f"gitleaks-{secrets.token_hex(4)}.json"
     result = run(
         [
@@ -1025,8 +1042,11 @@ def gitleaks_dir(target: Path, config: Path, scratch: Path) -> tuple[list[dict[s
             str(config),
             "--redact=100",
             "--no-banner",
+            "--no-color",
             "--log-level",
-            "error",
+            "debug",
+            "--max-archive-depth",
+            ARCHIVE_DEPTH,
             "--report-format",
             "json",
             "--report-path",
@@ -1034,13 +1054,113 @@ def gitleaks_dir(target: Path, config: Path, scratch: Path) -> tuple[list[dict[s
             "--exit-code",
             "0",
         ],
-        timeout=1800,
+        timeout=3600,
     )
     if result.returncode != 0 or not report.is_file():
-        return [], f"gitleaks exit {result.returncode}"
+        return [], f"gitleaks exit {result.returncode}", []
     raw = json.loads(report.read_text(encoding="utf-8") or "[]")
     report.unlink()
-    return summarize_findings(raw, target), "ok"
+    skipped: list[tuple[str, str]] = []
+    for line in (result.stdout + result.stderr).splitlines():
+        match = SKIP_LINE.search(line)
+        if match:
+            try:
+                relative = Path(match.group(2)).resolve().relative_to(target.resolve())
+            except ValueError:
+                continue
+            skipped.append((relative.as_posix(), match.group(1)))
+    return summarize_findings(raw, target), "ok", skipped
+
+
+def gitleaks_dir(target: Path, config: Path, scratch: Path) -> tuple[list[dict[str, Any]], str]:
+    findings, status, _ = gitleaks_scan(target, config, scratch)
+    return findings, status
+
+
+def printable_runs(data: bytes) -> bytes:
+    return b"\n".join(PRINTABLE_RUN.findall(data)) + b"\n"
+
+
+UNPACK_LIMIT = 512 * 1024 * 1024
+
+
+def binary_text_form(data: bytes, depth: int = 0) -> bytes:
+    """The printable text of a binary file, unpacking gzip, zip, and tar first (to
+    a bounded size and depth), so text inside a compressed file is scanned too."""
+    if depth < 3 and data[:2] == b"\x1f\x8b":
+        try:
+            with gzip.GzipFile(fileobj=io.BytesIO(data)) as handle:
+                return binary_text_form(handle.read(UNPACK_LIMIT), depth + 1)
+        except (OSError, EOFError):
+            pass
+    if depth < 3 and data[:4] == b"PK\x03\x04":
+        try:
+            parts: list[bytes] = []
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                for info in archive.infolist()[:10000]:
+                    if not info.is_dir() and info.file_size <= UNPACK_LIMIT:
+                        parts.append(binary_text_form(archive.read(info), depth + 1))
+            return b"".join(parts)
+        except (zipfile.BadZipFile, OSError):
+            pass
+    if depth < 3 and len(data) > 262 and data[257:262] == b"ustar":
+        try:
+            parts = []
+            with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+                for member in archive:
+                    stream = archive.extractfile(member) if member.isreg() else None
+                    if stream is not None:
+                        parts.append(binary_text_form(stream.read(UNPACK_LIMIT), depth + 1))
+            return b"".join(parts)
+        except (tarfile.TarError, OSError):
+            pass
+    return printable_runs(data)
+
+
+def sqlite_value_dump(database: Path, out: Path) -> list[tuple[int, int, str]] | None:
+    """Write every stored text value of a SQLite file on its own lines (BLOBs as
+    their printable runs), so a match cannot span columns; return the line span and
+    location (table, column, row) of each value. None if the file does not open."""
+    uri = "file:" + urllib.parse.quote(str(database.resolve())) + "?mode=ro&immutable=1"
+    try:
+        connection = sqlite3.connect(uri, uri=True)
+    except sqlite3.Error:
+        return None
+    index: list[tuple[int, int, str]] = []
+    line = 1
+    try:
+        tables = [
+            row[0]
+            for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type IN ('table', 'view')"
+            )
+        ]
+        with out.open("w", encoding="utf-8", errors="replace") as handle:
+            for table in ["sqlite_master", *tables]:
+                quoted = '"' + table.replace('"', '""') + '"'
+                try:
+                    cursor = connection.execute(f"SELECT rowid, * FROM {quoted}")
+                    offset = 1
+                except sqlite3.Error:
+                    cursor = connection.execute(f"SELECT * FROM {quoted}")
+                    offset = 0
+                columns = [description[0] for description in cursor.description][offset:]
+                for row in cursor:
+                    rowid = row[0] if offset else None
+                    for column, value in zip(columns, row[offset:], strict=False):
+                        if isinstance(value, bytes):
+                            value = b"\n".join(PRINTABLE_RUN.findall(value)).decode("ascii")
+                        if not isinstance(value, str) or not value.strip():
+                            continue
+                        count = value.count("\n") + 1
+                        handle.write(value + "\n")
+                        index.append((line, line + count - 1, f"{table}.{column} row {rowid}"))
+                        line += count
+    except sqlite3.Error:
+        return None
+    finally:
+        connection.close()
+    return index
 
 
 def member_name(raw: str) -> str:
@@ -1226,12 +1346,36 @@ def image_check(image: str, root: Path = ROOT, scratch_root: Path | None = None)
         if shutil.which("gitleaks") is None:
             issues.append("gitleaks: not installed")
             return {"passed": False, "issues": issues, **result}
-        app_findings, status = gitleaks_dir(rootfs / APP_DIR, config_path, holder)
-        result["gitleaks_app"] = {"status": status, "findings": app_findings}
-        if status != "ok":
-            issues.append(f"gitleaks /app: {status}")
-        if app_findings:
-            issues.append(f"gitleaks /app: {len(app_findings)} findings")
+        # The scan itself is proven first: a fake token inside a SQLite, an ELF, and
+        # a gzip file must be found (K13/K18).
+        self_test = content_coverage_self_test(config_path, holder)
+        result["scanner_self_test"] = self_test
+        if not all(self_test.values()):
+            issues.append("gitleaks self-test: a planted token in a binary file was missed")
+        app_findings, app_coverage = scan_with_full_coverage(rootfs / APP_DIR, config_path, holder)
+        corpus = public_corpus_text(root)
+        app_reviewed: list[dict[str, Any]] = []
+        app_unexplained: list[dict[str, Any]] = []
+        for finding in app_findings:
+            if finding.get("text_form") == "sqlite values" and review_public_value(finding, corpus):
+                finding["review"] = (
+                    "a stored value that is verbatim text of the pinned PEP corpus "
+                    "(every corpus file matches the tracked manifest's SHA-256)"
+                )
+                app_reviewed.append(finding)
+            else:
+                app_unexplained.append(finding)
+        result["gitleaks_app"] = {
+            "status": app_coverage["status"],
+            "coverage": app_coverage,
+            "public_corpus_verified": corpus is not None,
+            "reviewed": strip_private(app_reviewed),
+            "findings": strip_private(app_unexplained),
+        }
+        if app_coverage["status"] != "ok":
+            issues.append(f"gitleaks /app: {app_coverage['status']}")
+        if app_unexplained:
+            issues.append(f"gitleaks /app: {len(app_unexplained)} unreviewed findings")
         records = read_records(rootfs / VENV_SITE)
         result["venv_integrity"] = venv_integrity(rootfs / VENV_SITE)
         if not result["venv_integrity"]["intact"]:
@@ -1275,8 +1419,13 @@ def skipped_by_scanner(paths: Sequence[str], config: Path, holder: Path) -> set[
 def scan_with_full_coverage(
     target: Path, config: Path, holder: Path
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Gitleaks over a directory, then again over every file it skipped by name,
-    moved to neutral names, so no file escapes the rules."""
+    """Gitleaks over a directory with no file left unscanned:
+    - files skipped by name are scanned again under neutral names;
+    - files skipped by content type are scanned as text: a SQLite file as its stored
+      values (each finding located by table, column, and row), anything else as its
+      printable strings; zip and gzip archives are scanned inside by Gitleaks.
+    A SQLite finding carries the value it sits in under "_value", for review in
+    memory only; callers drop it before anything is reported."""
     paths = regular_files(target)
     skipped = sorted(skipped_by_scanner(paths, config, holder))
     rescan = holder / f"rescan-{secrets.token_hex(4)}"
@@ -1287,30 +1436,136 @@ def scan_with_full_coverage(
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(target / path), destination)
         names[neutral] = path
-    findings, status = gitleaks_dir(target, config, holder)
+    findings, status, content_skipped = gitleaks_scan(target, config, holder)
     extra: list[dict[str, Any]] = []
     rescan_status = "ok"
+    by_content: list[tuple[Path, str, str]] = [
+        (target / path, path, kind) for path, kind in content_skipped
+    ]
     if names:
-        extra, rescan_status = gitleaks_dir(rescan, config, holder)
+        extra, rescan_status, skipped_again = gitleaks_scan(rescan, config, holder)
         for finding in extra:
             finding["path"] = names.get(finding["path"], finding["path"])
             finding["found_on_rescan"] = True
-        for neutral, path in names.items():  # Put the files back for the RECORD check.
-            (target / path).parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(rescan / neutral), target / path)
+        by_content += [(rescan / path, names.get(path, path), kind) for path, kind in skipped_again]
+    texts = holder / f"text-{secrets.token_hex(4)}"
+    texts.mkdir(parents=True)
+    forms: dict[str, tuple[str, str, list[tuple[int, int, str]] | None]] = {}
+    for number, (source, original, _kind) in enumerate(by_content):
+        out = texts / f"t{number:06d}.txt"
+        index = None
+        if source.read_bytes()[:16] == SQLITE_MAGIC:
+            index = sqlite_value_dump(source, out)
+        if index is None:
+            out.write_bytes(binary_text_form(source.read_bytes()))
+        forms[out.name] = (original, "sqlite values" if index is not None else "strings", index)
+    text_findings, text_status, uncovered = gitleaks_scan(texts, config, holder)
+    for finding in text_findings:
+        original, form, index = forms.get(finding["path"], (finding["path"], "?", None))
+        if index is not None:
+            spans = [entry for entry in index if entry[0] <= int(finding["line"] or 0) <= entry[1]]
+            if spans:
+                first, last, location = spans[0]
+                lines = (texts / finding["path"]).read_text(encoding="utf-8").splitlines()
+                finding["location"] = location
+                finding["_value"] = "\n".join(lines[first - 1 : last])
+        finding["path"] = original
+        finding["text_form"] = form
+        finding["line"] = None
+    shutil.rmtree(texts, ignore_errors=True)
+    for neutral, path in names.items():  # Put the files back for the RECORD check.
+        (target / path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(rescan / neutral), target / path)
     shutil.rmtree(rescan, ignore_errors=True)
     by_top: dict[str, int] = {}
     for path in skipped:
         top = "/".join(path.split("/")[:3])
         by_top[top] = by_top.get(top, 0) + 1
+    types: dict[str, int] = {}
+    for _, _, kind in by_content:
+        types[kind] = types.get(kind, 0) + 1
+    statuses = [status, rescan_status, text_status]
     coverage = {
         "files": len(paths),
         "skipped_by_default_rules": len(skipped),
         "skipped_by_area": dict(sorted(by_top.items())),
         "rescanned": len(names),
-        "status": status if status != "ok" else rescan_status,
+        "skipped_by_content_type": len(by_content),
+        "content_types": dict(sorted(types.items())),
+        "scanned_as_text": len(forms),
+        "uncovered": sorted(path for path, _ in uncovered),
+        "status": next((s for s in statuses if s != "ok"), "ok"),
     }
-    return findings + extra, coverage
+    if uncovered and coverage["status"] == "ok":
+        coverage["status"] = "text forms were skipped too"
+    return findings + extra + text_findings, coverage
+
+
+def content_coverage_self_test(config: Path, holder: Path) -> dict[str, bool]:
+    """Plant one random fake token in a SQLite file, an ELF file, and a gzip file
+    (types Gitleaks skips or unpacks) and require the scan to find each one."""
+    root = holder / f"selftest-{secrets.token_hex(4)}"
+    alphabet = string.ascii_letters + string.digits
+    line = 'token = "ghp_' + "".join(secrets.choice(alphabet) for _ in range(36)) + '"\n'
+    (root / "app/x").mkdir(parents=True)
+    connection = sqlite3.connect(root / "app/x/data.sqlite")
+    connection.execute("CREATE TABLE notes (body TEXT)")
+    connection.execute("INSERT INTO notes VALUES (?)", (line,))
+    connection.commit()
+    connection.close()
+    (root / "app/x/lib.so").write_bytes(
+        b"\x7fELF\x02\x01\x01" + bytes(57) + line.encode() + bytes(64)
+    )
+    (root / "app/x/notes.gz").write_bytes(gzip.compress(line.encode()))
+    del line
+    findings, coverage = scan_with_full_coverage(root, config, holder)
+    shutil.rmtree(root, ignore_errors=True)
+    found = {str(finding["path"]).split("!")[0] for finding in findings}
+    return {
+        "sqlite": "app/x/data.sqlite" in found,
+        "elf": "app/x/lib.so" in found,
+        "gzip": "app/x/notes.gz" in found,
+        "status_ok": coverage["status"] == "ok",
+    }
+
+
+_CORPUS: dict[Path, str | None] = {}
+
+
+def public_corpus_text(root: Path = ROOT) -> str | None:
+    """The pinned PEP corpus, from the generated cache archive, keeping only files
+    whose bytes match the tracked manifest's per-file SHA-256. None if unavailable."""
+    if root in _CORPUS:
+        return _CORPUS[root]
+    texts: list[str] = []
+    try:
+        manifest = json.loads((root / "data/corpus/manifest-v2.json").read_text(encoding="utf-8"))
+        archive = root / "data/generated/cache" / f"peps-{manifest['commit']}.tar.gz"
+        with tarfile.open(archive, "r:gz") as handle:
+            for member in handle:
+                match = re.match(r"^[^/]+/(peps/pep-\d{4}\.rst)$", member.name)
+                entry = manifest["files"].get(match.group(1)) if match else None
+                if not entry or not member.isreg():
+                    continue
+                data = handle.extractfile(member)
+                content = data.read() if data else b""
+                if hashlib.sha256(content).hexdigest() == entry["sha256"]:
+                    texts.append(content.decode("utf-8"))
+        verified = len(texts) == len(manifest["files"])
+    except (OSError, KeyError, ValueError, tarfile.TarError):
+        verified = False
+    _CORPUS[root] = "\n".join(texts) if verified else None
+    return _CORPUS[root]
+
+
+def review_public_value(finding: dict[str, Any], corpus: str | None) -> bool:
+    """A SQLite finding whose whole value is verbatim text of the verified corpus."""
+    value = finding.get("_value")
+    return bool(corpus and isinstance(value, str) and value.strip() and value in corpus)
+
+
+def strip_private(findings: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [{k: v for k, v in finding.items() if not k.startswith("_")} for finding in findings]
 
 
 def venv_integrity(site: Path) -> dict[str, Any]:
@@ -1396,13 +1651,21 @@ def layer_scan(
                 entry["review"] = "official python:3.13-slim base layer"
                 reviewed.append(entry)
                 continue
-            relative = finding["path"].removeprefix(VENV_SITE + "/")
-            local = target / finding["path"]
+            if finding.get("text_form") == "sqlite values" and review_public_value(
+                finding, public_corpus_text()
+            ):
+                entry["review"] = "a stored value that is verbatim text of the pinned PEP corpus"
+                reviewed.append(entry)
+                continue
+            # A finding inside an archive is named "file!member"; the file is reviewed.
+            file_path = str(finding["path"]).split("!")[0]
+            relative = file_path.removeprefix(VENV_SITE + "/")
+            local = target / file_path
             expected = records.get(relative)
-            source = pyc_source(finding["path"])
+            source = pyc_source(file_path)
             source_hash = records.get(source.removeprefix(VENV_SITE + "/")) if source else None
             if (
-                finding["path"].startswith(VENV_SITE + "/")
+                file_path.startswith(VENV_SITE + "/")
                 and expected
                 and local.is_file()
                 and record_hash(local) == expected
@@ -1444,7 +1707,7 @@ def layer_scan(
         "reviewed_upstream_findings": len(reviewed),
         "reviewed_by_rule": by_rule,
         "reviewed_paths": sorted({entry["path"] for entry in reviewed}),
-        "unexplained_findings": unexplained,
+        "unexplained_findings": strip_private(unexplained),
     }
 
 
