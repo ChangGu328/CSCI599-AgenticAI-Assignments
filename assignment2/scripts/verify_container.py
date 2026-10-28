@@ -41,12 +41,14 @@ from __future__ import annotations
 
 import argparse
 import base64
+import bz2
 import fnmatch
 import gzip
 import hashlib
 import http.client
 import io
 import json
+import lzma
 import os
 import re
 import secrets
@@ -1084,9 +1086,26 @@ def printable_runs(data: bytes) -> bytes:
 UNPACK_LIMIT = 512 * 1024 * 1024
 
 
+# Every text form starts with this line, so a form whose first printable bytes
+# happen to be a magic number (bzip2 "BZh", ar "!<arch>") is not skipped again.
+TEXT_FORM_HEADER = b"# text form for secret scanning\n"
+
+
 def binary_text_form(data: bytes, depth: int = 0) -> bytes:
-    """The printable text of a binary file, unpacking gzip, zip, and tar first (to
-    a bounded size and depth), so text inside a compressed file is scanned too."""
+    """The printable text of a binary file, unpacking gzip, bzip2, xz, zip, and tar
+    first (to a bounded size and depth), so text inside a compressed file is scanned."""
+    if depth < 3 and data[:3] == b"BZh":
+        try:
+            unpacked = bz2.BZ2Decompressor().decompress(data, UNPACK_LIMIT)
+            return binary_text_form(unpacked, depth + 1)
+        except (OSError, ValueError, EOFError):
+            pass
+    if depth < 3 and data[:6] == b"\xfd7zXZ\x00":
+        try:
+            unpacked = lzma.LZMADecompressor().decompress(data, UNPACK_LIMIT)
+            return binary_text_form(unpacked, depth + 1)
+        except (lzma.LZMAError, EOFError):
+            pass
     if depth < 3 and data[:2] == b"\x1f\x8b":
         try:
             with gzip.GzipFile(fileobj=io.BytesIO(data)) as handle:
@@ -1127,7 +1146,7 @@ def sqlite_value_dump(database: Path, out: Path) -> list[tuple[int, int, str]] |
     except sqlite3.Error:
         return None
     index: list[tuple[int, int, str]] = []
-    line = 1
+    line = 2  # Line 1 is the text-form header.
     try:
         tables = [
             row[0]
@@ -1136,6 +1155,7 @@ def sqlite_value_dump(database: Path, out: Path) -> list[tuple[int, int, str]] |
             )
         ]
         with out.open("w", encoding="utf-8", errors="replace") as handle:
+            handle.write(TEXT_FORM_HEADER.decode("ascii"))
             for table in ["sqlite_master", *tables]:
                 quoted = '"' + table.replace('"', '""') + '"'
                 try:
@@ -1287,6 +1307,8 @@ def image_check(image: str, root: Path = ROOT, scratch_root: Path | None = None)
     # GPG_KEY, the public fingerprint that verified the Python source) is the
     # base's, not this build's; entries are compared, never printed or stored.
     base_env = set(base_config(root).get("Env") or [])
+    if not base_env:
+        issues.append("config: the pinned base image could not be inspected")
     inherited = sorted(
         str(item).split("=", 1)[0] for item in config.get("Env") or [] if item in base_env
     )
@@ -1457,7 +1479,7 @@ def scan_with_full_coverage(
         if source.read_bytes()[:16] == SQLITE_MAGIC:
             index = sqlite_value_dump(source, out)
         if index is None:
-            out.write_bytes(binary_text_form(source.read_bytes()))
+            out.write_bytes(TEXT_FORM_HEADER + binary_text_form(source.read_bytes()))
         forms[out.name] = (original, "sqlite values" if index is not None else "strings", index)
     text_findings, text_status, uncovered = gitleaks_scan(texts, config, holder)
     for finding in text_findings:
@@ -1753,8 +1775,12 @@ def base_inspect(root: Path = ROOT) -> dict[str, Any]:
     """`docker image inspect` of the runtime stage's pinned base image."""
     dockerfile = (root / "Dockerfile").read_text(encoding="utf-8")
     bases = [s.value.split()[0] for s in parse_dockerfile(dockerfile) if s.keyword == "FROM"]
-    base = docker_json(["docker", "image", "inspect", bases[-1]]) if bases else None
-    return dict(base[0]) if base else {}
+    for _ in range(3):  # A busy daemon can fail one call.
+        base = docker_json(["docker", "image", "inspect", bases[-1]]) if bases else None
+        if base:
+            return dict(base[0])
+        time.sleep(2)
+    return {}
 
 
 def base_config(root: Path = ROOT) -> dict[str, Any]:
@@ -1786,6 +1812,8 @@ class Scenario:
     network: bool = True
     open_stream_at_stop: bool = False
     needs_env_file: bool = False
+    port: int = CONTAINER_PORT  # the PORT the container is given (K21)
+    sigterm_at_start: float | None = None  # seconds after `docker run` (K1)
 
     @property
     def expect_probe(self) -> bool:
@@ -1844,19 +1872,34 @@ def scenarios(sentinel: str) -> dict[str, Scenario]:
             expect_tavily="failed",
             network=False,
         ),
+        "port-9090": Scenario(
+            "port-9090",
+            "Cloud Run's PORT set to 9090: the app must answer on 9090 and not listen on "
+            "8080 (K21).",
+            env={"PORT": "9090"},
+            port=9090,
+        ),
+        "sigterm-during-startup": Scenario(
+            "sigterm-during-startup",
+            "SIGTERM 0.3 s after start, while uvicorn still imports the app and has no "
+            "handler yet: tini passes it on, so the container must stop at once (K1).",
+            sigterm_at_start=0.3,
+        ),
         "stream-at-sigterm": Scenario(
             "stream-at-sigterm",
             "SIGTERM while a chat stream is open: a provider stand-in (a local socket that "
             "accepts and never answers) holds the turn; shutdown must finish, with the "
-            "lifespan cleanup, before Cloud Run's SIGKILL.",
+            "lifespan cleanup, before Cloud Run's SIGKILL, and the client must get an error "
+            "frame and done (strict: fails until M6's fix for K8 lands).",
             env={"OPENAI_API_KEY": sentinel},
             open_stream_at_stop=True,
         ),
         "keys": Scenario(
             "keys",
             "Named credentials through --env-file (never read by this script). Startup "
-            "runs Tavily tool discovery (tools/list) with the real key; chat turns run "
-            "only with --paid-turns.",
+            "runs Tavily tool discovery (tools/list) with the real key, and every provider, "
+            "Tavily, and credential must be ok (K27); chat turns run only with "
+            "--paid-turns, from the turn set, compared with the native results (K29).",
             needs_env_file=True,
         ),
     }
@@ -1974,12 +2017,18 @@ class Http:
 
 
 def stream_chat(
-    host: str, port: int, session_id: str, on_frame: Callable[[str], None] | None = None
+    host: str,
+    port: int,
+    session_id: str,
+    on_frame: Callable[[str], None] | None = None,
+    *,
+    query: str = CHAT_QUERY,
+    timeout: float = 90,
 ) -> dict[str, Any]:
     """POST /api/chat and read the SSE stream to its end (bounded)."""
     started = time.monotonic()
-    body = json.dumps({"query": CHAT_QUERY, "session_id": session_id})
-    connection = http.client.HTTPConnection(host, port, timeout=90)
+    body = json.dumps({"query": query, "session_id": session_id})
+    connection = http.client.HTTPConnection(host, port, timeout=timeout)
     lines: list[str] = []
     first_frame: float | None = None
     try:
@@ -2009,6 +2058,105 @@ def stream_chat(
         "frames": parse_sse(lines),
         "first_frame_seconds": round(first_frame, 3) if first_frame is not None else None,
         "seconds": round(time.monotonic() - started, 3),
+    }
+
+
+EXEC_CHAT = """
+import http.client, json, sys, time
+request = json.load(sys.stdin)
+started = time.monotonic()
+lines, first, status, headers = [], None, 0, {}
+try:
+    connection = http.client.HTTPConnection(
+        "127.0.0.1", request["port"], timeout=request["timeout"])
+    connection.request("POST", "/api/chat", json.dumps({"query": request["query"],
+        "session_id": request["session_id"]}), {"Content-Type": "application/json"})
+    response = connection.getresponse()
+    status, headers = response.status, {k.lower(): v for k, v in response.getheaders()}
+    while True:
+        raw = response.readline()
+        if not raw:
+            break
+        line = raw.decode("utf-8", "replace").rstrip("\\r\\n")
+        lines.append(line)
+        if line.startswith("event:") and first is None:
+            first = time.monotonic() - started
+except Exception as error:
+    headers["x-client-error"] = type(error).__name__
+print(json.dumps({"status": status, "headers": headers, "lines": lines, "first": first,
+    "seconds": time.monotonic() - started}))
+"""
+
+
+def stream_chat_exec(
+    container: str, port: int, session_id: str, *, query: str = CHAT_QUERY, timeout: float = 90
+) -> dict[str, Any]:
+    """The same turn sent from inside the container (for --network none, K10)."""
+    request = {"port": port, "session_id": session_id, "query": query, "timeout": timeout}
+    result = run(
+        ["docker", "exec", "-i", container, "python", "-c", EXEC_CHAT],
+        input_text=json.dumps(request),
+        timeout=timeout + 30,
+    )
+    try:
+        data = json.loads(result.stdout.strip().splitlines()[-1])
+    except (IndexError, json.JSONDecodeError):
+        return {"status": 0, "error": "exec failed", "raw": ""}
+    lines = [str(line) for line in data.get("lines") or []]
+    first = data.get("first")
+    return {
+        "status": int(data.get("status") or 0),
+        "headers": dict(data.get("headers") or {}),
+        "raw": "\n".join(lines),
+        "frames": parse_sse(lines),
+        "first_frame_seconds": round(first, 3) if isinstance(first, float) else None,
+        "seconds": round(float(data.get("seconds") or 0.0), 3),
+    }
+
+
+def turn_facts(frames: Sequence[tuple[str, str]]) -> dict[str, Any]:
+    """What a turn did, read from its frames: agents, companies, tools, citation
+    kinds, memory read, answer status, and LLM cost from the llm_call events."""
+    tools: list[str] = []
+    citation_kinds: set[str] = set()
+    state_load: int | None = None
+    cost = 0.0
+    summary: dict[str, Any] = {}
+    done: dict[str, Any] = {}
+    tokens = 0
+    for event, data in frames:
+        try:
+            payload = json.loads(data)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(payload, dict):
+            continue
+        if event == "token":
+            tokens += 1
+        elif event == "citation":
+            citation_kinds.add("chunk" if payload.get("chunk_id") else "web")
+        elif event == "trace":
+            kind = payload.get("type")
+            if kind in {"tool_call", "rag_retrieval", "mcp_tool_call"} and payload.get("tool"):
+                tools.append(str(payload["tool"]))
+            elif kind == "llm_call":
+                cost += float(payload.get("total_cost_usd") or 0.0)
+            elif kind == "state_load":
+                count = payload.get("message_count", payload.get("messages"))
+                state_load = int(count) if isinstance(count, int) else state_load
+        elif event == "done":
+            done = payload
+            summary = payload.get("summary") or {}
+    return {
+        "agents": [str(a) for a in summary.get("agents") or []],
+        "companies": sorted(str(c) for c in summary.get("companies") or []),
+        "tools": sorted(set(tools)),
+        "citation_kinds": sorted(citation_kinds),
+        "state_load_messages": state_load,
+        "done_status": done.get("status"),
+        "answer_status": done.get("answer_status"),
+        "token_frames": tokens,
+        "llm_cost_usd": round(cost, 6),
     }
 
 

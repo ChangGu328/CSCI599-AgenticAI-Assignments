@@ -544,6 +544,20 @@ class ContentTypeCoverageTests(unittest.TestCase):
         found = {str(f["path"]).split("!")[0] for f in findings}
         self.assertEqual({"lib/a.so", "lib/b.gz", "lib/c.whl"}, found)
 
+    def test_text_forms_that_start_with_a_magic_number_are_still_scanned(self) -> None:
+        # The first image run left six text forms unscanned: strings of bzip2 and ar
+        # files begin with printable magic bytes ("BZh", "!<arch>").
+        import bz2
+
+        target = self.root / "layer"
+        (target / "lib").mkdir(parents=True)
+        (target / "lib/d.bz2").write_bytes(bz2.compress(self.line.encode()))
+        (target / "lib/e.a").write_bytes(b"!<arch>\n" + bytes(8) + self.line.encode() + bytes(8))
+        findings, coverage = vc.scan_with_full_coverage(target, ROOT / ".gitleaks.toml", self.root)
+        self.assertEqual({"lib/d.bz2", "lib/e.a"}, {str(f["path"]) for f in findings})
+        self.assertEqual([], coverage["uncovered"])
+        self.assertEqual("ok", coverage["status"])
+
     def test_the_self_test_passes(self) -> None:
         self.assertEqual(
             {"sqlite": True, "elf": True, "gzip": True, "status_ok": True},
