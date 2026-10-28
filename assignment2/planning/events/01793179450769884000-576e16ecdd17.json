@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0084-snapshot-20261028.md",
+      "sha256": "1e3f1e6a5f72b6aa5e79d3b251bd43bf04b86b30b9146b9119adfbb01b53af1f"
+    }
+  ],
+  "git_commit": "69ad0a7012213d6aa813ecf737ac83fd69203125",
+  "id": "01793179450769884000-576e16ecdd17",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0084 (agent decisions in the M8 resume scope): J11 ignore file and its local confirmation; J1 SQLite compaction with a row and rowid comparison before replacement; J9 SDK import change proposed to the coordinator, not made; T-LIVE-07 proves a new instance by redeploy and started_at, with no src/ hook for instance or revision IDs.",
+  "timestamp_utc": "2026-10-28T09:24:10.769900+00:00"
+}

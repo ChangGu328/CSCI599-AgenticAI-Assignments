@@ -274,7 +274,8 @@ upload_list_check() {
     return
   fi
   local missing="" required
-  for required in Dockerfile requirements.txt main.py deploy/cloudbuild.yaml \
+  # deploy/cloudbuild.yaml is read locally by gcloud (--config), so it is not uploaded.
+  for required in Dockerfile .dockerignore requirements.txt main.py \
     chroma_index/chroma.sqlite3 data/generated/peps.sqlite data/generated/index_manifest.json; do
     printf '%s\n' "$listing" | grep -Fxq "$required" || missing="$missing $required"
   done
@@ -310,6 +311,26 @@ check_local() {
         "build the index first: uv run --frozen python -m src.rag.ingest build --report <fresh path> (paid embeddings)"
     fi
   done
+  # Free pages in the SQLite files can keep fragments of deleted rows that no scan of
+  # live values sees, and they enlarge the image (M7 J1). A build compacts them first:
+  # VACUUM INTO a copy, verify every row, replace (deploy/compact_sqlite.py).
+  local sqlite_present=0
+  if [ -f chroma_index/chroma.sqlite3 ] && [ -f data/generated/peps.sqlite ]; then sqlite_present=1; fi
+  if [ "$BUILD" = 1 ] && [ "$CHECK" = 0 ] && [ "$DEPLOY" = 1 ] &&
+    { [ "$DRY_RUN" = 1 ] || [ "$sqlite_present" = 1 ]; }; then
+    run python3 deploy/compact_sqlite.py || fail "the SQLite compaction refused a file" \
+      "close anything that has the index open, then rerun"
+  fi
+  if [ "$sqlite_present" = 1 ] && [ "$DRY_RUN" = 0 ]; then
+    if ! command -v python3 >/dev/null 2>&1; then
+      fail "python3 is not installed" "install Python 3 (it compacts and checks the SQLite files)"
+    elif python3 deploy/compact_sqlite.py --check >/dev/null 2>&1; then
+      pass "the generated SQLite files have no free pages"
+    else
+      fail "a generated SQLite file has free pages (they can keep deleted rows; M7 J1)" \
+        "python3 deploy/compact_sqlite.py (a build runs it before the upload)"
+    fi
+  fi
   case "$DIRTY" in
     no) pass "assignment2/ is clean at ${SOURCE_COMMIT:0:12}" ;;
     yes) fail "assignment2/ has uncommitted changes, so an image would not match ${SOURCE_COMMIT:0:12}" \
@@ -547,8 +568,10 @@ build_image() {
   fi
   local tag
   tag="${SOURCE_COMMIT:0:12}-$(date -u +%Y%m%dt%H%M%Sz)"
+  # The allowlist in .gcloudignore keeps the index and drops .env; passing it
+  # explicitly protects the upload even where gcloudignore is turned off (M7 J11).
   run gcloud builds submit . --project "$PROJECT" --region "$GCP_REGION" \
-    --config deploy/cloudbuild.yaml \
+    --ignore-file=.gcloudignore --config deploy/cloudbuild.yaml \
     --substitutions "_IMAGE=$IMAGE_BASE:$tag,_SOURCE_COMMIT=$SOURCE_COMMIT" \
     --service-account "projects/$PROJECT/serviceAccounts/$BUILD_SA" \
     --gcs-source-staging-dir "gs://$STAGING_BUCKET/source"

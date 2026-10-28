@@ -8,9 +8,11 @@ gcloud is never called at all. Credential values are sentinels, never real keys.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import shutil
+import sqlite3
 import stat
 import subprocess
 import sys
@@ -55,8 +57,7 @@ BUILD_INPUTS = (
 CLEAN_UPLOAD = (
     "\n".join(
         [
-            *[p for p in BUILD_INPUTS if p not in (".dockerignore", ".gcloudignore")],
-            "deploy/cloudbuild.yaml",
+            *[p for p in BUILD_INPUTS if p != ".gcloudignore"],
             ".env.example",
         ]
     )
@@ -107,14 +108,37 @@ def tree(tmp: Path, *, with_inputs: bool = True) -> Path:
     root = tmp / "a2"
     (root / "deploy").mkdir(parents=True)
     shutil.copy2(ASSIGNMENT / "deploy.sh", root / "deploy.sh")
-    for name in ("service.env", "cloudbuild.yaml", "create_secrets.sh"):
+    for name in ("service.env", "cloudbuild.yaml", "create_secrets.sh", "compact_sqlite.py"):
         shutil.copy2(ASSIGNMENT / "deploy" / name, root / "deploy" / name)
     if with_inputs:
         for name in BUILD_INPUTS:
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text("placeholder\n", encoding="utf-8")
+            if name.endswith((".sqlite", ".sqlite3")):
+                sqlite_file(path)
+            else:
+                path.write_text("placeholder\n", encoding="utf-8")
     return root
+
+
+def sqlite_file(path: Path, *, free_pages: bool = False) -> None:
+    """A small SQLite database; with free_pages, deleted rows leave free pages behind."""
+    with contextlib.closing(sqlite3.connect(path)) as connection:
+        connection.execute("CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT)")
+        connection.execute("CREATE TABLE plain (body TEXT)")
+        connection.executemany(
+            "INSERT INTO notes (body) VALUES (?)", [("x" * 3000,) for _ in range(200)]
+        )
+        connection.executemany("INSERT INTO plain VALUES (?)", [("row",), ("kept",)])
+        connection.commit()
+        if free_pages:
+            connection.execute("DELETE FROM notes WHERE id % 2 = 0")
+            connection.commit()
+
+
+def freelist(path: Path) -> int:
+    with contextlib.closing(sqlite3.connect(path)) as connection:
+        return int(connection.execute("PRAGMA freelist_count").fetchone()[0])
 
 
 def run(
@@ -156,8 +180,9 @@ def test_dry_run_prints_every_command_and_calls_nothing(fake_gcloud: dict[str, A
         "--role roles/logging.logWriter",
         "+ gcloud firestore databases create '--database=(default)' --location=us-west2 "
         "--type=firestore-native",
+        "+ python3 deploy/compact_sqlite.py",
         "+ gcloud builds submit . --project " + PROJECT,
-        "--config deploy/cloudbuild.yaml",
+        "--ignore-file=.gcloudignore --config deploy/cloudbuild.yaml",
         f"--service-account projects/{PROJECT}/serviceAccounts/csci599-a2-build@",
         "? gcloud secrets versions describe latest --secret csci599-a2-openai-api-key",
     ):
@@ -547,3 +572,80 @@ def test_setup_only_continues_past_the_local_preflight_and_never_builds(
     assert ["services", "enable"] == next(a for a in argv if a[0] == "services")[:2]
     bindings = [a for a in argv if "add-iam-policy-binding" in a]
     assert len(bindings) == 4 + 4 + 2, "project 2, repository 1, bucket 1, actAs 2, secrets 4"
+
+
+# ---------------------------------------------------------- SQLite compaction (M7 J1)
+
+
+def test_compaction_removes_free_pages_and_keeps_every_row(tmp_path: Path) -> None:
+    root = tree(tmp_path)
+    index = root / "chroma_index/chroma.sqlite3"
+    sqlite_file(index.with_suffix(".tmp"), free_pages=True)
+    index.unlink()
+    index.with_suffix(".tmp").rename(index)
+    with contextlib.closing(sqlite3.connect(index)) as connection:
+        before = connection.execute("SELECT rowid, * FROM plain ORDER BY rowid").fetchall()
+        ids = connection.execute("SELECT id FROM notes ORDER BY id").fetchall()
+    assert freelist(index) > 0
+    script = [sys.executable, str(root / "deploy/compact_sqlite.py")]
+    checked = subprocess.run([*script, "--check"], capture_output=True, text=True, check=False)
+    assert checked.returncode == 1
+    done = subprocess.run(script, capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stdout + done.stderr
+    rows = [json.loads(line) for line in done.stdout.splitlines()]
+    assert rows[0]["action"] == "compacted" and rows[0]["after_pages"] < rows[0]["before_pages"]
+    assert rows[1]["action"] == "already compact"
+    assert freelist(index) == 0
+    with contextlib.closing(sqlite3.connect(index)) as connection:
+        assert connection.execute("SELECT rowid, * FROM plain ORDER BY rowid").fetchall() == before
+        assert connection.execute("SELECT id FROM notes ORDER BY id").fetchall() == ids
+    again = subprocess.run([*script, "--check"], capture_output=True, text=True, check=False)
+    assert again.returncode == 0
+
+
+def test_compaction_refuses_a_database_in_use(tmp_path: Path) -> None:
+    root = tree(tmp_path)
+    index = root / "chroma_index/chroma.sqlite3"
+    index.unlink()
+    sqlite_file(index, free_pages=True)
+    Path(str(index) + "-wal").write_bytes(b"")
+    done = subprocess.run(
+        [sys.executable, str(root / "deploy/compact_sqlite.py")], capture_output=True, text=True
+    )
+    assert done.returncode == 1
+    assert json.loads(done.stdout.splitlines()[0])["action"] == "refused"
+    assert freelist(index) > 0, "the file is left as it was"
+
+
+def test_local_check_fails_on_free_pages(fake_gcloud: dict[str, Any]) -> None:
+    root = tree(fake_gcloud["tmp"])
+    index = root / "data/generated/peps.sqlite"
+    index.unlink()
+    sqlite_file(index, free_pages=True)
+    set_rules(
+        fake_gcloud, [{"contains": ["meta", "list-files-for-upload"], "stdout": CLEAN_UPLOAD}]
+    )
+    result = run(
+        root / "deploy.sh", ["--check", "--local-only", "--project", PROJECT], fake_gcloud["env"]
+    )
+    assert result.returncode == 1
+    assert "FAIL a generated SQLite file has free pages" in result.stdout
+
+
+def test_a_build_compacts_before_the_upload_and_passes_the_ignore_file(
+    fake_gcloud: dict[str, Any],
+) -> None:
+    root = tree(fake_gcloud["tmp"])
+    index = root / "chroma_index/chroma.sqlite3"
+    index.unlink()
+    sqlite_file(index, free_pages=True)
+    set_rules(fake_gcloud, deploy_rules())
+    result = run(
+        root / "deploy.sh", ["--yes", "--skip-setup", "--project", PROJECT], fake_gcloud["env"]
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    out = result.stdout
+    assert out.index('"action": "compacted"') < out.index("+ gcloud builds submit")
+    assert freelist(index) == 0
+    submit = next(c["args"] for c in calls(fake_gcloud) if c["args"][:2] == ["builds", "submit"])
+    assert "--ignore-file=.gcloudignore" in submit
