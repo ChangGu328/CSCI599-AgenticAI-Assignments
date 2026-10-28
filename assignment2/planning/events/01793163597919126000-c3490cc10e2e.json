@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "c37e1499b7ea524ec323a6f4ae8b3be277996e95",
+  "id": "01793163597919126000-c3490cc10e2e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Merge of a2/m6-ui-fixes at its freeze head 1eec57f760ae6f187a39db9eb5fc7e24b208b2dc (the table-rendering fix, the harness-test fix, and the null-limit wording, on top of 416dca7) into a2/m6-state-acceptance with a merge commit, as the coordinator instructed at 2026-10-28T04:58:49Z; no conflicts (docs/sections/api-and-frontend.md auto-merged); STATUS.md regenerated. The combined offline set and the table timing probe follow; the freeze waits for the coordinator's verdict.",
+  "timestamp_utc": "2026-10-28T04:59:57.919144+00:00"
+}

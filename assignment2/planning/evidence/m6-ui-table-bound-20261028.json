@@ -1,0 +1,14 @@
+{
+  "captured_at_utc": "2026-10-28T04:55:08.518999+00:00",
+  "kind": "review-fix",
+  "finding": "Review of f1816c4..416dca7, finding 1 (major, relayed unverified; planning/prompts/2026-10-28T042413Z-m6-review-f1816c4-416dca7-early-findings.md)",
+  "head_checked": "566a1b1 (code c3221ce, docs 566a1b1)",
+  "reproduced": "probe_before.out (app.js at 5ca6e26, the page-render DOM shim, node): a 16,003-character answer with a 3,000-column header over 1,000 short rows built 3,004,005 elements in 2,862.8 ms; a 40,003-character one built 24,010,005 elements in 22,433.9 ms. Elements grew as columns times rows.",
+  "fix": "c3221ce: MAX_TABLE_COLUMNS = 64 (a wider header stays text); a short row gets one empty cell spanning its missing columns (colspan when two or more) instead of one per column; cells past the header's count are dropped as in GFM. Detection was already linear: each line is split at most twice (as a header candidate and as a delimiter candidate).",
+  "after": "probe_after.out (c3221ce): the same 16,003 characters build 1,002 elements in 4.0 ms; 40,003 characters 4,002 elements in 5.6 ms.",
+  "test": "tests/app/test_page_render.py::test_pipe_tables_render_in_linear_size_and_time over 50,000- and 100,000-character answers (64-column header over short rows, a 3,000-column header, ragged 300-cell rows, full 64-cell rows, tables back to back): at most one element per character, render time at most about doubles with the size, each under 2 s. before-table.out: on app.js at 5ca6e26 the test runs node out of memory.",
+  "redos_probes": "redos_all_v4.mjs is the earlier redos_all_v3.mjs adapted (the inline block starts at MARKER_KINDS since the generic H work; four table generators added). redos_all_v4_final.out: one run of every case at 100,000 characters on c3221ce; redos_v4_medians.out: render medians over 5 runs at 50k / 100k / 200k for the table and quote cases, each about doubling with the size; worst 100k median 169.6 ms (full 64-cell rows). One single run measured 493.4 ms for '> a lines', a timing outlier: its medians are 32.5 / 73.4 / 142.0 ms, near the recorded 81.3 ms median of 2026-10-27.",
+  "checks_at_566a1b1": "Recorded with workflow.py run: m6-ui-full-pytest-v11 exit 0 (808 passed, 209 subtests passed), m6-ui-foundation-unittest-v11 exit 0, m6-ui-ruff-v11 exit 0, m6-ui-ruff-format-v11 exit 0 (315 files already formatted), m6-ui-mypy-v11 exit 0 (71 source files), m6-ui-compatibility-offline-v11 exit 0.",
+  "not_done_here": "Findings 2 to 9 of the review are not done at this head; no push, PR, or merge; no paid call.",
+  "passed": true
+}

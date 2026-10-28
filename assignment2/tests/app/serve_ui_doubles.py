@@ -32,7 +32,11 @@ Scripted behavior, chosen from words in the user's message:
 - anything else: the Research Agent searches the corpus.
 
 `GET /api/sessions/{id}/messages` is a LABELED DOUBLE of the M6 history endpoint (ADR 0044
-contract): it records each completed turn from the chat stream it passes through. An ID
+contract), not M6's real route: the HistoryDouble wrapper intercepts that route and wraps
+`POST /api/chat`, and it does so even when the app underneath has M6's real history route
+(after a2-m6's merge), so this harness always serves the double's history, recorded from
+the chat streams it passes through. The page's restore against the real route is checked
+in a2-m6's browser recheck of the real app, not here. An ID
 starting with "memoryfail" answers 503 memory_unavailable and one starting with "svcfail"
 answers 503 service_unavailable, so the page's restore can be checked in a browser. A
 question containing "simulate rate limit" or "simulate spend limit" gets the M6 usage-limit
@@ -49,9 +53,10 @@ shutdown (K8): "simulate server restart" streams part of an answer, then an erro
 with code server_shutting_down and done(error); "simulate shutting down" gets HTTP 503
 server_shutting_down with Retry-After 5 every time, and "simulate brief shutdown" only the
 first time per question, so the page's one retry is answered.
-`--usage-limits STATE` (ok, near_limit, or limit_reached) adds a labeled double of the M6
-`usage_limits` health component in that state (amended contract: status ok or degraded,
-a separate state); without it, /health is the app's own.
+`--usage-limits STATE` (ok, near_limit, or limit_reached) puts a labeled double of the M6
+`usage_limits` health component in that state into /health (amended contract: status ok
+or degraded, a separate state), replacing the app's own component when the app has one
+(M6's limits, after a2-m6's merge); without it, /health is the app's own.
 
 `--chat-delay N` holds every chat response for N seconds before its headers (to
 exercise the page's wake-up notice); `--word-delay` slows the answer stream.
@@ -579,11 +584,15 @@ class CrashingGraph:
 
 
 class HistoryDouble:
-    """LABELED TEST DOUBLE of GET /api/sessions/{id}/messages (the M6 contract, ADR 0044).
+    """LABELED TEST DOUBLE of GET /api/sessions/{id}/messages (the M6 contract, ADR 0044),
+    not M6's real route: it intercepts that route and wraps POST /api/chat, so it shadows
+    a real history route in the app underneath.
 
     It records a turn when its chat stream ends with done(completed): the question, the
     answer as streamed (a token reset clears it), and the citation frames. A stopped
-    turn records nothing, as in the real store. Not production behavior."""
+    turn records nothing, as in the real store. With --usage-limits it also replaces the
+    app's own usage_limits health component, if the app has one, with a labeled one.
+    Not production behavior."""
 
     def __init__(self, app: Any, usage_limits: str | None = None) -> None:
         self.app = app

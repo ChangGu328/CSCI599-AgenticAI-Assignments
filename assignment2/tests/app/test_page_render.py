@@ -73,6 +73,19 @@ for (const [name, text] of Object.entries(input.render)) {
 }
 out.urls = input.urls.map((u) => safeUrl(u));
 out.counts = input.counts.map((s) => charCount(s));
+// Elements created and time taken per render, for the linear-size checks.
+out.measured = {};
+let created = 0;
+const createElement = document.createElement;
+document.createElement = (t) => { created += 1; return createElement(t); };
+for (const [name, text] of Object.entries(input.measure || {})) {
+  created = 0;
+  const start = process.hrtime.bigint();
+  renderAnswer(new Node_("div"), text, turn);
+  const ms = Number(process.hrtime.bigint() - start) / 1e6;
+  out.measured[name] = { chars: text.length, elements: created, ms };
+}
+document.createElement = createElement;
 (async () => {
   out.streams = {};
   for (const [name, chunks] of Object.entries(input.streams)) {
@@ -105,10 +118,17 @@ def run(
     urls: list[str] | None = None,
     streams: Any = None,
     counts: list[str] | None = None,
+    measure: dict[str, str] | None = None,
 ) -> Any:
     script = SHIM + page_functions() + RUNNER
     payload = json.dumps(
-        {"render": render, "urls": urls or [], "streams": streams or {}, "counts": counts or []}
+        {
+            "render": render,
+            "urls": urls or [],
+            "streams": streams or {},
+            "counts": counts or [],
+            "measure": measure or {},
+        }
     )
     assert NODE is not None
     result = subprocess.run(
@@ -637,3 +657,60 @@ def test_a_malformed_link_under_the_bound_keeps_the_markup_after_it() -> None:
     assert "<em>a</em>" in out["quote_then_em"]["html"]
     assert "<em>really</em>" in out["no_close"]["html"]
     assert 'href="https://example.com/page"' in out["no_close"]["html"]
+
+
+def table_answers(size: int) -> dict[str, str]:
+    """Answers of about `size` characters that stress pipe tables: a 64-column header over
+    many one-cell rows, a header far over the column bound, ragged rows far wider than
+    their header, full 64-cell rows, and tables back to back."""
+
+    def fill(head: list[str], row: str) -> str:
+        lines = list(head)
+        length = sum(len(line) + 1 for line in lines)
+        while length + len(row) + 1 <= size:
+            lines.append(row)
+            length += len(row) + 1
+        return "\n".join(lines)
+
+    def header(cols: int) -> list[str]:
+        return ["|" + "h|" * cols, "|" + "-|" * cols]
+
+    return {
+        "wide_header_short_rows": fill(header(64), "|x|"),
+        "header_over_the_bound": fill(header(3000), "|x|"),
+        "ragged_rows": fill(header(2), "|" + "y|" * 300),
+        "full_rows": fill(header(64), "|" + "z|" * 64),
+        "tables_back_to_back": fill([], "|a|b|\n|-|-|\n|c|d|\n"),
+    }
+
+
+def test_pipe_tables_render_in_linear_size_and_time() -> None:
+    """Finding 1 of the review of 416dca7: padding every row to the header's width made a
+    wide header over many short rows quadratic (millions of elements for a 19 KB
+    answer). Over 100,000-character answers with wide, over-wide, ragged, and full
+    tables, the page creates at most one element per character (a linear bound on the
+    rendered size), and doubling the answer at most about doubles the render time, which
+    stays far under the seconds the quadratic padding took."""
+    out = run(
+        {},
+        measure={
+            **{f"{k}@50k": v for k, v in table_answers(50_000).items()},
+            **{f"{k}@100k": v for k, v in table_answers(100_000).items()},
+        },
+    )
+    measured = out["measured"]
+    for name in table_answers(100_000):
+        half, full = measured[f"{name}@50k"], measured[f"{name}@100k"]
+        assert full["chars"] > 99_000, name
+        assert full["elements"] <= full["chars"], (name, full)
+        assert full["ms"] <= 3 * half["ms"] + 50, (name, half, full)
+        assert full["ms"] < 2_000, (name, full)
+    # Over the column bound the header stays text; within it, a table renders.
+    texts = run(
+        {
+            "over": "|" + "h|" * 65 + "\n|" + "-|" * 65 + "\n|x|",
+            "at": "|" + "h|" * 64 + "\n|" + "-|" * 64 + "\n|x|",
+        }
+    )
+    assert "<table" not in texts["over"]["html"] and "h|h|h" in texts["over"]["text"]
+    assert '<td>x</td><td colspan="63"></td>' in texts["at"]["html"]

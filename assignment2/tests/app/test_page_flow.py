@@ -1374,6 +1374,25 @@ USAGE_CASES = [
         "Degraded: Tavily MCP (live web search)",
         id="limits_off_other_degraded",
     ),
+    pytest.param(
+        "ok",
+        {
+            "status": "ok",
+            "state": "ok",
+            "turns_per_hour_per_client": None,
+            "daily_spend_limit_usd": None,
+            "spent_today_usd": 0.0,
+            "resets_at_utc": "2026-10-29T00:00:00+00:00",
+            "scope": "this instance",
+            "refused": {},
+        },
+        {},
+        "ok",
+        "within the limits; USD 0.00 spent today; no daily spending limit; no hourly turn "
+        "limit; resets 2026-10-29T00:00:00+00:00; this instance; no turns refused",
+        "Service OK",
+        id="m6_limits_off_as_null",
+    ),
 ]
 
 
