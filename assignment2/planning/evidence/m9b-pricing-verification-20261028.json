@@ -1,0 +1,39 @@
+{
+  "captured_at_utc": "2026-10-28T10:42:31Z",
+  "purpose": "M9b re-verification of every price used in docs/cost_analysis.md and the cost sections of docs/evaluation.md, read from each provider's official pricing page on 2026-10-28 (src/llm/pricing.py requires M9 to re-verify before reporting cost). Values are copied from the page as displayed; nothing here is estimated.",
+  "method": "Model prices: the pages fetched as text (WebFetch). Cloud Run and Firestore: the pages opened in a browser, with the region selector set to Los Angeles (us-west2), because the static page shows only us-central1 rates. Tavily: its credits documentation page.",
+  "llm_tokens": {
+    "unit": "USD per 1,000,000 tokens, standard (non-batch) tier",
+    "matches_src_llm_pricing": true,
+    "entries": [
+      {"provider": "openai", "model": "gpt-6-sol", "url": "https://developers.openai.com/api/docs/pricing", "input": 2.00, "cached_input": 0.20, "output": 10.00, "long_context": "above 272K input tokens: input 4.00, cached input 0.40, output 15.00", "quoted_row": "| gpt-6-sol | $2.00 | $10.00 | $0.20 | $2.50 | $5.00 | $4.00 | $15.00 | $0.40 | $5.00 | $10.00 |"},
+      {"provider": "anthropic", "model": "claude-sonnet-5-5", "url": "https://platform.claude.com/docs/en/about-claude/pricing", "input": 2.00, "cache_write_5m": 2.50, "cache_write_1h": 4.00, "cache_hit": 0.10, "output": 10.00, "quoted_row": "| Claude Sonnet 5.5 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok | $10 / MTok |"},
+      {"provider": "google", "model": "gemini-3.8-flash", "url": "https://ai.google.dev/gemini-api/docs/pricing", "input": 0.75, "cached_input": 0.075, "output": 3.75, "valid": "through December 31, 2026", "announced_change": "starting January 1, 2027: input 1.50, caching 0.15, output 7.50 (already in src/llm/pricing.py as a separate dated entry)"},
+      {"provider": "openai", "model": "text-embedding-3-small", "url": "https://developers.openai.com/api/docs/pricing", "input": 0.02, "quoted_row": "| Embedding | text-embedding-3-small | $0.02 | - | - |"}
+    ]
+  },
+  "cloud_run": {
+    "url": "https://cloud.google.com/run/pricing",
+    "region": "us-west2 (Los Angeles), listed under 'Subject to Tier 2 pricing'",
+    "deployed_billing": "instance-based (run.googleapis.com/cpu-throttling false), 1 vCPU, 2 GiB, min instances 0, max 3, as read back by M8 (planning/evidence/m8-live-smoke-settings-20261028.json on a2/m8-cloud-run)",
+    "instance_based_us_west2": {"cpu_usd_per_vcpu_second": 0.0000216, "memory_usd_per_gib_second": 0.0000024},
+    "instance_based_us_central1_for_reference": {"cpu_usd_per_vcpu_second": 0.000018, "memory_usd_per_gib_second": 0.000002},
+    "free_tier_instance_based": "CPU - First 240,000 vCPU-seconds free per month; RAM - First 450,000 GiB-seconds free per month (based on us-central1 pricing; 'The free tier is applied as a spending based discount using Tier 1 pricing'; aggregated by billing account, resets monthly)",
+    "billable_time_instance_based": "billed for the entire lifetime of any container instance, from start to termination, with a minimum of 1 minute; rounded up to the nearest 100 ms",
+    "requests": "instance-based billing has no per-request charge"
+  },
+  "firestore": {
+    "url": "https://cloud.google.com/firestore/pricing",
+    "database": "(default), Native mode, us-west2 (ADR 0052); the default database receives the free quota",
+    "us_west2_usd_per_100k": {"document_reads": 0.036, "document_writes": 0.108, "document_deletes": 0.012, "ttl_deletes": 0.012},
+    "stored_data": "USD 0.000147945 per GiB in the page's hourly view (1 GiB free)",
+    "free_quota": "Stored data 1 GiB; document reads 50,000 per day; writes 20,000 per day; deletes 20,000 per day; outbound data transfer 10 GiB per month; quotas reset around midnight Pacific time; TTL deletes have no free usage"
+  },
+  "tavily": {
+    "url": "https://docs.tavily.com/documentation/api-credits",
+    "search": "basic: each request costs 1 API credit; advanced: 2 API credits",
+    "extract": "billed per 5 successful URL extractions: basic 1 credit, advanced 2 credits; failed extractions are not charged",
+    "free_plan": "1,000 free API credits every month (Researcher plan)",
+    "pay_as_you_go_usd_per_credit": 0.008
+  }
+}

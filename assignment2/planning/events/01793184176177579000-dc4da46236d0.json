@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9b-pricing-verification-20261028.json",
+      "sha256": "461059fd869bb4f4b5a67c007c5d958c3bc2c678b37a68960f9aab918dd0cce4"
+    }
+  ],
+  "git_commit": "00d9406804e2dbdb2d27bcc9e0060584026ae901",
+  "id": "01793184176177579000-dc4da46236d0",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M9b price re-verification on 2026-10-28 from the official pages: gpt-6-sol, claude-sonnet-5-5, gemini-3.8-flash, and text-embedding-3-small match src/llm/pricing.py; Cloud Run us-west2 (Tier 2) instance-based USD 0.0000216 per vCPU-second and 0.0000024 per GiB-second with the monthly free tier; Firestore us-west2 rates and daily free quota; Tavily credit rules and USD 0.008 per credit.",
+  "timestamp_utc": "2026-10-28T10:42:56.177598+00:00"
+}
