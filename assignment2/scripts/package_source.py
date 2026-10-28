@@ -56,7 +56,6 @@ import shutil
 import socket
 import subprocess
 import sys
-import tarfile
 import tempfile
 import time
 import urllib.request
@@ -306,9 +305,11 @@ def _select(entries: Iterable[SourceFile], *, mode: str, omit: Sequence[str]) ->
     return selection
 
 
-def _git(root: Path, *args: str) -> bytes:
+def _git(root: Path, *args: str, stdin: bytes | None = None) -> bytes:
     try:
-        result = subprocess.run(["git", *args], cwd=root, capture_output=True, check=True)
+        result = subprocess.run(
+            ["git", *args], cwd=root, input=stdin, capture_output=True, check=True
+        )
     except FileNotFoundError as error:
         raise PackagingError("Git is not installed; use --source-dir instead.") from error
     except subprocess.CalledProcessError as error:
@@ -316,28 +317,51 @@ def _git(root: Path, *args: str) -> bytes:
     return result.stdout
 
 
+def _read_blobs(top: Path, objects: Sequence[str]) -> list[bytes]:
+    """Raw blob contents from the object store, in order (`git cat-file --batch`)."""
+    output = _git(top, "cat-file", "--batch", stdin="".join(f"{o}\n" for o in objects).encode())
+    blobs: list[bytes] = []
+    position = 0
+    for expected in objects:
+        header_end = output.index(b"\n", position)
+        oid, kind, size = output[position:header_end].decode().split()
+        if oid != expected or kind != "blob":
+            raise PackagingError(f"Unexpected object from git cat-file: {oid} {kind}")
+        start = header_end + 1
+        blobs.append(output[start : start + int(size)])
+        position = start + int(size) + 1
+    return blobs
+
+
 def git_source(root: Path, commit: str) -> tuple[list[SourceFile], dict[str, Any]]:
-    """The assignment's files exactly as they are in `commit` (no working-tree file)."""
+    """The assignment's files exactly as committed: raw blobs from the object store.
+
+    `git archive` would apply the builder's `core.autocrlf`, `core.eol`, and attributes
+    (`export-ignore`, `eol`), so the same commit could give other bytes or fewer files
+    (E35). `git ls-tree` and `git cat-file --batch` apply no conversion.
+    """
     full = _git(root, "rev-parse", "--verify", f"{commit}^{{commit}}").decode().strip()
     prefix = _git(root, "rev-parse", "--show-prefix").decode().strip()
     treeish = f"{full}:{prefix.rstrip('/')}" if prefix else f"{full}^{{tree}}"
     tree = _git(root, "rev-parse", "--verify", treeish).decode().strip()
-    # From a subdirectory, git archive would scope the tree to that subdirectory again.
+    # From a subdirectory, ls-tree would scope the listing to that subdirectory again.
     top = Path(_git(root, "rev-parse", "--show-toplevel").decode().strip())
-    archive = _git(top, "archive", "--format=tar", tree)
-    if not archive.strip(b"\0"):
+    entries: list[tuple[str, str, str]] = []
+    for record in _git(top, "ls-tree", "-r", "-z", tree).split(b"\0"):
+        if not record:
+            continue
+        meta, path = record.decode("utf-8").split("\t", 1)
+        mode, kind, oid = meta.split()
+        if kind != "blob" or mode not in ("100644", "100755"):
+            raise PackagingError(f"Not a regular file in the commit: {path} ({mode} {kind})")
+        entries.append((mode, oid, path))
+    if not entries:
         raise PackagingError("The commit has no files under the assignment directory.")
-    files: list[SourceFile] = []
-    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as tar:
-        for member in tar.getmembers():
-            if member.isdir() or member.name == "pax_global_header":
-                continue
-            if not member.isfile():
-                raise PackagingError(f"Not a regular file in the commit: {member.name}")
-            handle = tar.extractfile(member)
-            assert handle is not None
-            path = PurePosixPath(member.name).as_posix()
-            files.append(SourceFile(path, handle.read(), bool(member.mode & 0o111)))
+    blobs = _read_blobs(top, [oid for _, oid, _ in entries])
+    files = [
+        SourceFile(path, data, mode == "100755")
+        for (mode, _, path), data in zip(entries, blobs, strict=True)
+    ]
     committed = _git(root, "show", "-s", "--format=%cI", full).decode().strip()
     source = {
         "mode": "git",

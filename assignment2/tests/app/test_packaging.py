@@ -10,6 +10,7 @@ look like secrets are synthetic path probes, never real credentials.
 from __future__ import annotations
 
 import ast
+import hashlib
 import io
 import json
 import shutil
@@ -712,3 +713,39 @@ def test_verify_reports_key_content_and_case_variants_in_a_zip(tmp_path: Path) -
     problems = verify_package(planted)["problems"]
     assert "key-like content in the ZIP: src/a.py" in problems
     assert any(p.startswith("forbidden path in the ZIP") and p.endswith(".ENV") for p in problems)
+
+
+@needs_git
+def test_the_zip_holds_the_committed_blobs_whatever_the_git_config(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """E35: autocrlf, eol, and export-ignore (global or committed) never change the ZIP."""
+    repo, assignment = make_repo(tmp_path)
+    (assignment / ".gitattributes").write_text(
+        "tests/** export-ignore\n*.py text eol=crlf\n", encoding="utf-8"
+    )
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "attributes")
+    plain = build_package(tmp_path / "plain", root=assignment, commit="HEAD")
+    attributes = tmp_path / "attributes"
+    attributes.write_text("src/** export-ignore\n* text eol=crlf\n", encoding="utf-8")
+    for index, (key, value) in enumerate(
+        [("core.autocrlf", "true"), ("core.eol", "crlf"), ("core.attributesFile", str(attributes))]
+    ):
+        monkeypatch.setenv(f"GIT_CONFIG_KEY_{index}", key)
+        monkeypatch.setenv(f"GIT_CONFIG_VALUE_{index}", value)
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "3")
+    hostile = build_package(tmp_path / "hostile", root=assignment, commit="HEAD")
+    assert hostile["zip"] == plain["zip"] and hostile["files"] == plain["files"]
+    names = zip_names(built_zip(hostile, tmp_path / "hostile"))
+    assert "tests/app/test_api_example.py" in names and "src/a.py" in names
+    committed = {
+        line.split("\t", 1)[1]: line.split()[2]
+        for line in git(repo, "ls-tree", "-r", "HEAD:assignment2").splitlines()
+    }
+    files = hostile["files"]
+    assert isinstance(files, list)
+    for entry in files:
+        blob = (assignment / entry["path"]).read_bytes()
+        header = f"blob {len(blob)}\0".encode()
+        assert hashlib.sha1(header + blob).hexdigest() == committed[entry["path"]], entry

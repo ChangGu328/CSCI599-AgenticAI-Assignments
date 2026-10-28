@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "73fdf742ee96110cdfe0a72b89fca91d80f1efb2",
+  "id": "01793160712515502000-08e63e4c46cf",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "E35: package_source.py reads the commit's files as raw blobs (git ls-tree -r -z plus git cat-file --batch) instead of git archive, so core.autocrlf, core.eol, and global or committed attributes (export-ignore, eol) no longer change the bytes or drop files; a symlink or submodule entry stops the build. The ZIP of 8fa9840 is identical with and without a hostile config (1,247 files, sha256 553d02ab...). New test: hostile global config and committed .gitattributes give the same ZIP, and every packaged file hashes to its committed blob.",
+  "timestamp_utc": "2026-10-28T04:11:52.515520+00:00"
+}
