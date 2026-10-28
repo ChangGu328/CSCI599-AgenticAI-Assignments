@@ -1,0 +1,147 @@
+# Evaluation
+
+This report covers the four items of handout Section 5.4: RAGAS metrics, latency,
+cost per query, and the comparison across the routed LLM providers.
+
+| Section | Status | Where it is measured |
+| --- | --- | --- |
+| [1. RAGAS metrics](#1-ragas-metrics) | method fixed; numbers pending the one approved scored run | local, on the frozen build (milestone part M9a) |
+| [2. Provider comparison](#2-comparison-across-the-routed-providers) | method fixed; numbers pending the same run | local, same run |
+| [3. Routing exercised](#3-routing-exercised-in-real-turns) | pending the same run | local, routed configuration only |
+| [4. Latency](#4-latency) | pending M9b | the deployed Cloud Run URL |
+| [5. Cost per query](#5-cost-per-query) | pending M9b | the deployed URL, with dated prices and bills |
+
+Nothing in this file is an estimate presented as a measurement. A section without
+numbers says so.
+
+## 1. RAGAS metrics
+
+### 1.1 Question set
+
+- `evaluation/m9/ragas_questions.json`: 25 questions over the PEP corpus, each with a
+  reference answer and the `(PEP, section)` pairs that support it: 11 fact, 5
+  rationale, 5 multi-PEP, and 4 summary questions, over 24 or more different main
+  PEPs. About half name the PEP number; the rest describe the topic only.
+- Frozen before any scored call by SHA-256
+  `6daffb7e091c29e5ac723b93519d8cbb1a4f9fdfd9823917636f256622a03476`
+  (`planning/evidence/m9a-ragas-set-freeze-20261028.json`). The runner refuses any
+  other file.
+- Written by an independent agent: a separate Claude Code CLI process in a fresh
+  folder holding only the task text (`evaluation/m9/author_task.md`), the corpus
+  manifest, and the 711 PEP texts. It ran with `--restricted` and only the file
+  tools, so it could not read outside that folder, run a shell, use the web, or load
+  an MCP server. All of its 101 tool calls are listed in
+  `evaluation/m9/authoring/author_tool_calls.json`; none touched a path outside its
+  folder. It never saw the code, prompts, development sets, or scores.
+- Checked before the freeze: every label is a heading of its PEP and matches an
+  indexed chunk; an overlap check against the development sets
+  (`evaluation/m2`, `evaluation/m4`) and the grader tasks led the same author to
+  replace 8 questions that asked for the same facts as development or acceptance
+  questions.
+
+### 1.2 What is scored: the deployed path
+
+Each question runs as one turn of the same LangGraph graph the API serves, through
+`stream_turn`, the generator `POST /api/chat` consumes: supervisor, Research,
+Summary, or Data Agent with their real tools, and the routed finalize step, with the
+production prompts, router rules, retrieval parameters, and limits. Each question
+gets a fresh session.
+
+| RAGAS field | Value |
+| --- | --- |
+| `user_input` | the frozen question |
+| `response` | the final answer, without the system's Notes section and without `[S#]`/`[W#]` markers |
+| `retrieved_contexts` | the text of every source the turn read, in the order read: corpus chunks from `search_corpus` or `get_document`, and any web results |
+| `reference` | the frozen reference answer |
+
+Contexts are not limited to the cited sources, so context precision also counts the
+passages the agents retrieved but did not use.
+
+### 1.3 Judges and metrics
+
+- Metrics (RAGAS 0.4.3, defaults): faithfulness (`Faithfulness`), answer relevance
+  (`ResponseRelevancy`, three generated questions), context precision
+  (`LLMContextPrecisionWithReference`), and context recall (`LLMContextRecall`).
+- Two judges score every sample: Anthropic `claude-sonnet-5-5` and OpenAI
+  `gpt-6-sol`, with `bypass_temperature=True` and `bypass_n=True`; answer relevance
+  embeds with OpenAI `text-embedding-3-small`.
+- In the routed system the final answer is written on OpenAI, so the **Anthropic
+  judge is the primary (cross-provider) judge** for the headline numbers. The OpenAI
+  judge's numbers are shown beside them.
+
+### 1.4 Rules fixed before the run (ADR 0061, ADR 0062)
+
+- **No truncation.** All 25 questions run; a missing record fails the run.
+- **NaN rule.** A NaN value stays NaN. Each mean is over finite values with its
+  count `n`; a conservative mean counts NaN and failed samples as 0.
+- **Failure rule.** A turn that errors, stops at the cost cap, or gives an empty
+  answer is listed and not scored.
+- **Refusal rule.** An answer that says the PEP sources do not answer the question
+  is a refusal; faithfulness is also given without refusals.
+- **Run once.** The scored run happens once on the frozen build, and its records
+  are kept unchanged.
+
+### 1.5 Results
+
+Pending the one approved scored run. The tables will give, per metric: the mean,
+`n`, the conservative mean, and the NaN and failed question IDs, under both judges;
+the refusal count; and means per question type. Every per-question answer, context,
+and score will be in the committed sample record.
+
+## 2. Comparison across the routed providers
+
+- **Configurations.** `routed` is the production system. `forced-openai`,
+  `forced-anthropic`, and `forced-google` run the same graph with an
+  evaluation-only executor in which one provider is configured, so every call site
+  uses it. That override exists only in `src/eval/` and is never reachable from the
+  API.
+- **Same set, same judges, one price table.** All four configurations answer the
+  same 25 questions; both judges score every answer; cost is provider-reported token
+  usage times the dated prices in `src/llm/pricing.py` (verified 2026-10-25) plus
+  embeddings.
+- **Judge independence.** Every configuration has at least one judge from a
+  provider that did not write its answers; a judge grading its own provider's
+  answers is marked.
+
+Results pending the same run: quality under both judges, cost per query, local
+latency, and per-call-site cost, for each configuration, and the routed system
+against each single-provider configuration.
+
+## 3. Routing exercised in real turns
+
+Pending the same run: from the routed configuration only, the route decisions per
+provider and per rule, the fallbacks, and the rules that never fired in these turns.
+Forced-provider runs are not counted here.
+
+## 4. Latency
+
+Pending M9b: per-query wall-clock time broken down by retrieval, LLM calls, and
+total, time to first token, and cold-start versus warm figures, measured against the
+deployed Cloud Run URL. Warm figures will be the representative latency, with the
+cold start reported separately. The local timings recorded with the M9a run are not
+a substitute.
+
+## 5. Cost per query
+
+Pending M9b: cost per query on the deployed service from provider-reported token
+usage and dated prices, reconciled with provider bills where available, with
+embedding, Tavily, Cloud Run, and Firestore costs, following the instructor's
+`cost_analysis.md` method. The M9a run's token-based cost per query per
+configuration will appear in Section 2.
+
+## Reproducing
+
+```sh
+uv run --frozen python -m src.eval.ragas_eval --validate \
+    --questions evaluation/m9/ragas_questions.json
+uv run --frozen python -m src.eval.ragas_eval --plan \
+    --questions evaluation/m9/ragas_questions.json \
+    --freeze-record planning/evidence/m9a-ragas-set-freeze-20261028.json
+uv run --frozen python -m src.eval.ragas_eval --online --env-file .env \
+    --questions evaluation/m9/ragas_questions.json \
+    --freeze-record planning/evidence/m9a-ragas-set-freeze-20261028.json \
+    --max-usd <cap> --report <fresh path> --samples <fresh path>
+```
+
+`--validate` and `--plan` make no network call. `--online` makes paid provider
+calls and needs the corpus index (built by `python -m src.rag.ingest build`).
