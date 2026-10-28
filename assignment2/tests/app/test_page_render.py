@@ -770,3 +770,41 @@ def test_long_example_labels_and_routing_reasons_wrap_on_a_narrow_screen() -> No
     example = css[css.index(".example {") : css.index("}", css.index(".example {"))]
     assert "overflow-wrap: anywhere" in example and "max-width: 100%" in example
     assert ".routing p, .routing-hops li { overflow-wrap: anywhere; }" in css
+
+
+def test_loose_lists_keep_indented_tables_and_rules_in_their_item() -> None:
+    """U8 of the review of d1ebf4a: in a loose list (blank lines between blocks), an
+    indented table or thematic break after a blank line stays in its item, as a quote
+    does, so the list and its numbering go on (markdown-it does the same)."""
+    out = run(
+        {
+            "table": "1. Step one\n\n   | k | v |\n   |---|---|\n   | 1 | 2 |\n\n2. Step two",
+            "rule": "- a\n\n  ***\n\n- b",
+            "quote": "1. Step one\n\n   > note\n\n2. Step two",
+        }
+    )
+    table = out["table"]["html"]
+    assert table.count("<ol") == 1 and '<li>Step one<div class="table-wrap">' in table
+    rule = out["rule"]["html"]
+    assert rule.count("<ul>") == 1 and '<li>a<hr class="answer-rule"></hr></li><li>b</li>' in rule
+    assert out["quote"]["html"].count("<ol") == 1
+
+
+def test_under_indented_quotes_and_rules_end_the_list_as_in_commonmark() -> None:
+    """U9 of the review of d1ebf4a: a quote or rule indented less than the item's
+    content column (marker, then its spaces) is not part of the item; it ends the list,
+    as in CommonMark."""
+    out = run(
+        {
+            "quote": "1. one\n  > q\n2. two",
+            "rule": "- one\n ---\n- two",
+            "wide_marker": "-   a\n  > q",
+            "two_digit": "10. a\n   > q",
+        }
+    )
+    quote = out["quote"]["html"]
+    assert "<ol><li>one</li></ol><blockquote" in quote and '<ol start="2">' in quote
+    rule = out["rule"]["html"]
+    assert '<ul><li>one</li></ul><hr class="answer-rule"></hr><ul><li>two</li></ul>' in rule
+    assert "<ul><li>a</li></ul><blockquote" in out["wide_marker"]["html"]
+    assert "</ol><blockquote" in out["two_digit"]["html"]

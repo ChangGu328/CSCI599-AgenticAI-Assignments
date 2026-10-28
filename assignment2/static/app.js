@@ -440,7 +440,8 @@
 
   // A GFM pipe table starting at lines[start], or null: a header row with a pipe, then
   // a delimiter row with as many cells, then the body rows (non-blank lines with a pipe).
-  function readTable(lines, start, turn) {
+  // The header and delimiter cells of a table starting at lines[start], or null.
+  function tableHead(lines, start) {
     const header = lines[start];
     const delimiter = lines[start + 1];
     if (!header.includes("|") || delimiter === undefined || !delimiter.includes("-")) return null;
@@ -448,6 +449,13 @@
     if (heads.length > MAX_TABLE_COLUMNS) return null;
     const aligns = tableCells(delimiter);
     if (heads.length !== aligns.length || !aligns.every((c) => DELIMITER_CELL.test(c))) return null;
+    return { heads, aligns };
+  }
+
+  function readTable(lines, start, turn) {
+    const head = tableHead(lines, start);
+    if (!head) return null;
+    const { heads, aligns } = head;
     const classes = aligns.map(cellAlignment);
     const row = (cells, tag) => {
       const tr = el("tr");
@@ -504,12 +512,15 @@
     // block indented right of an item's marker joins the last such item, and the lists
     // inside it end; otherwise null, and the block ends the lists (review of 416dca7,
     // finding 8).
+    // A block joins an item only when it reaches the item's content column (marker,
+    // then its spaces), as in CommonMark; a less indented one ends the list (U9 of the
+    // review of d1ebf4a).
     const itemFor = (rawLine) => {
       const columns = indentOf(rawLine.slice(0, rawLine.length - rawLine.trimStart().length));
       if (!columns || !lists.length) return null;
-      while (lists.length > 1 && lists[lists.length - 1].indent >= columns) lists.pop();
+      while (lists.length > 1 && lists[lists.length - 1].content > columns) lists.pop();
       const top = lists[lists.length - 1];
-      return top.indent < columns && top.item ? top.item : null;
+      return top.item && top.content <= columns ? top.item : null;
     };
     const place = (node, rawLine) => {
       const owner = itemFor(rawLine);
@@ -593,7 +604,10 @@
       }
       quote = null;
       const bullet = BULLET.exec(line);
-      if (blank && !bullet) closeLists();
+      // In a loose list, an indented rule or table after a blank line stays in its item,
+      // as quotes and fences do (U8 of the review of d1ebf4a).
+      const itemBlock = blank && !bullet && lists.length > 0 && (RULE.test(line) || (line.includes("|") && tableHead(lines, index) !== null)) && itemFor(raw) !== null;
+      if (blank && !bullet && !itemBlock) closeLists();
       blank = false;
       if (/^Notes:\s*$/.test(line)) {
         flush();
@@ -646,6 +660,7 @@
         renderInline(item, bullet[3], turn);
         top.node.appendChild(item);
         top.item = item;
+        top.content = indentOf(line.slice(0, line.length - bullet[3].length));
         paragraph = null;
         continue;
       }
