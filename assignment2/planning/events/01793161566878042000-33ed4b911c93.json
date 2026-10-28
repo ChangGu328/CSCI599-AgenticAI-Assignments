@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T041437Z-m9a-r20-replacement-approval.md",
+      "sha256": "62828dfeb51b5785c2867ecbf9982233fc31fcd25e1d6bc544dd8465f14f48b7"
+    }
+  ],
+  "git_commit": "49db0f62c413302658172e2d809d8fb287a6304f",
+  "id": "01793161566878042000-33ed4b911c93",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decision relayed by the coordinator (copied unchanged): replace RAGAS question R20 with one more isolated author round, cap USD 8 of Claude Code account spend; same restricted setup with every tool call logged; replace only R20 with a PEP avoid-list; revalidate with the widened matcher; freeze a new file with a new freeze record; the runner refuses the old set; distinct-pair reasoning goes into the freeze record.",
+  "timestamp_utc": "2026-10-28T04:26:06.878056+00:00"
+}
