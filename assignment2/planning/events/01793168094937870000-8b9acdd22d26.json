@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T061436Z-m10-pause-until-m7-m8-m9-merge.md",
+      "sha256": "66d1765ab4e91d79c23b782a7d0ff27795e0000dcdc23af8d403872d1e95de04"
+    }
+  ],
+  "git_commit": "6ed048a3ebde2e8f0b9526eb0ff38f455fc1936b",
+  "id": "01793168094937870000-8b9acdd22d26",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instruction relayed by the coordinator (about 06:0xZ): pause M10, leave the tree clean, report the head, and start no new work until resumed after M7, M8, and M9 merge, then do the final re-sync, the release ZIP, and the release manifest together. Coordinator acknowledgement: head 6ed048a noted; the time-dependent Tavily rate-limit test is fixed in a2-m6's a2/m6-fixes PR, not on this branch.",
+  "timestamp_utc": "2026-10-28T06:14:54.937913+00:00"
+}
