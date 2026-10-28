@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "e61d596cdb659dbcd6b96c4f3ec0a124a96e7d7d",
+  "id": "01793227821776756000-01fc29afc1db",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Test fix for the T-PKG-03 failure on the ba41685 ZIP: test_a_finished_process_log_passes_the_document_check now asserts that the repository's PROCESS_LOG.md (the owner-confirmed text since ba41685) passes final_document_problems, instead of asserting it is still the skeleton. Tests only; no production file changes, so the final commit Z moves to this commit with the same production files as C (ADR 0071). Full suite in the repository before the commit: 1625 passed, 1 skipped.",
+  "timestamp_utc": "2026-10-28T22:50:21.776775+00:00"
+}

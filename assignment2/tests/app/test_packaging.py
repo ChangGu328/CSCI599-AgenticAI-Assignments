@@ -857,8 +857,9 @@ def test_final_mode_refuses_unfinished_documents(
 def test_a_finished_process_log_passes_the_document_check() -> None:
     files = [SourceFile("PROCESS_LOG.md", process_log(50).encode())]
     assert final_document_problems(files) == []
+    # The repository's log is the owner-confirmed text (committed in ba41685), so it is final.
     real = (ASSIGNMENT_ROOT / "PROCESS_LOG.md").read_bytes()
-    assert final_document_problems([SourceFile("PROCESS_LOG.md", real)]), "the skeleton"
+    assert final_document_problems([SourceFile("PROCESS_LOG.md", real)]) == []
 
 
 def test_a_directory_with_a_real_virtualenv_and_index_packages(tmp_path: Path) -> None:
