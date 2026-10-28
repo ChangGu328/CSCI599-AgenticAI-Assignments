@@ -619,7 +619,7 @@
 
   // ------------------------------------------------------------------ trace labels
 
-  function describe(event) {
+  function describe(event, turn) {
     const t = event.type;
     const agent = agentName(event.agent || event.node);
     switch (t) {
@@ -699,9 +699,11 @@
       case "turn_end":
         // After a graph failure the server's hop and agent counts cover only the steps
         // saved before it, while providers lists every call that answered (R26, F14).
+        // A turn the graph completed but the chat layer then failed (every provider
+        // down) says so once its done frame arrives (G27).
         return {
           label: "Turn",
-          text: `Turn ${event.status}: ${seconds(event.turn_ms)}, ${plural(event.hops || 0, "hop")}, agents: ${(event.agents || []).map(agentName).join(", ") || "none"}; providers: ${(event.providers || []).map(providerName).join(", ") || "none"}.${event.status === "error" ? " The hop and agent counts cover only the steps saved before the failure; providers lists every call that answered." : ""}`,
+          text: `Turn ${event.status !== "error" && turn && turn.doneInfo && turn.doneInfo.status === "error" ? "ended with an error" : event.status}: ${seconds(event.turn_ms)}, ${plural(event.hops || 0, "hop")}, agents: ${(event.agents || []).map(agentName).join(", ") || "none"}; providers: ${(event.providers || []).map(providerName).join(", ") || "none"}.${event.status === "error" ? " The hop and agent counts cover only the steps saved before the failure; providers lists every call that answered." : ""}`,
         };
       case "token_reset":
         return { label: "Answer restarted", text: `The streamed answer was discarded and restarted (${event.reason || "fallback"}).` };
@@ -809,7 +811,7 @@
   // ------------------------------------------------------------------ trace panel
 
   function traceRow(turn, event) {
-    const info = describe(event);
+    const info = describe(event, turn);
     const row = el("li", "trace-row");
     row.dataset.type = event.type;
     const head = el("div", "trace-head");
@@ -1229,6 +1231,8 @@
         turn.doneInfo = data;
         if (data.summary && Object.keys(data.summary).length) turn.summary = { ...turn.summary, ...data.summary };
         renderRouting(turn);
+        // The turn_end row was drawn before this frame said the turn failed (G27).
+        if (data.status === "error" && state.selected === turn && turn.events.some((e) => e.type === "turn_end" && e.status !== "error")) renderTrace(turn);
         break;
       default:
         if (frame.event === "client_error") turnError(turn, data.message);

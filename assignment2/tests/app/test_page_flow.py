@@ -902,6 +902,31 @@ def test_the_routing_table_shows_every_full_reason_and_the_other_candidates() ->
     ]
 
 
+def test_a_turn_without_a_model_answer_is_not_labeled_completed() -> None:
+    """G27: when every provider is down the graph completes with a fallback answer and
+    the chat layer then sends an error and done(error); the trace row must not say the
+    turn completed."""
+    frames = [
+        trace("turn_start", query_chars=5),
+        trace("node_start", node="supervisor"),
+        ["token", {"text": "No language model is available right now."}],
+        turn_end(status="completed", answer_status="fallback", providers=[]),
+        ["error", {"code": "providers_unavailable", "message": "No provider answered."}],
+        done(status="error"),
+    ]
+    steps = [
+        {"do": "respond", "frames": frames},
+        {"do": "send", "query": "all down"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "down"},
+    ]
+    shot = run(steps)["snapshots"]["down"]
+    rows = [row for row in shot["trace"] if row.startswith("Turn ")]
+    assert rows[-1].startswith("Turn ended with an error: 0.6 s, 0 hops")
+    assert not any(row.startswith("Turn completed") for row in rows)
+    assert shot["turns"][0]["status"].startswith("Finished with an error")
+
+
 # ------------------------------------------------------------------ R28
 
 
