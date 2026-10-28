@@ -20,7 +20,9 @@
   revision v7). Section 9 (corrections after the M6 freeze; superseding the F7 table
   text of Section 2 and the limit wording of item F in Section 7) was added
   ([prompt record](../prompts/2026-10-28T052016Z-m6-post-freeze-followups.md);
-  revision v8).
+  revision v8). Section 10 (findings 2 to 8 of the review of `f1816c4..416dca7`, after
+  the freeze; it supersedes the token-reset sentence of Section 1) was added (same
+  prompt record; revision v9).
 - Relevant milestone: M6 (page). Findings R24 and the coordinator's review of `f1816c4`
   (F1 to F21, C22 to C25, in `review.json` file order). Checks T-UI-02, T-UI-03, T-UI-04,
   T-UI-06, T-UI-07.
@@ -306,6 +308,35 @@ statements supersede them.
   `02d7541` alone; the freeze head therefore holds the table fix, the harness test fix,
   and this one wording fix. Correction record:
   `planning/evidence/m6-ui-freeze-scope-correction-20261028.json`.
+
+## 10. Findings 2 to 8 of the review of f1816c4..416dca7 (after the M6 freeze)
+
+- **Reload retry (2).** A page load with a saved session, and a history answer that says
+  `busy`, count as a Stop: a question sent right after a reload retries a busy 409
+  briefly (`STOP_RETRY_MS`), as after the page's own Stop.
+- **Restore wording (3, 4).** The `busy` sentence says the answer that was running at the
+  reload stops without being saved. `truncated` is worded by its cause: older messages
+  left out (the stored count) or long texts shortened (their " [...]" ends).
+- **Duplicated tabs (5).** A tab with a saved session asks the other open tabs over a
+  `BroadcastChannel` whether that session is open there (250 ms) and starts its own
+  session, with a notice, if one answers; the lower tab ID keeps a session two tabs ask
+  about at once. Without `BroadcastChannel` the page keeps the earlier behavior.
+- **Wrapping (6).** Example labels and routing-box text break long tokens (a URL) at
+  360 px and below.
+- **Nits (7).** A failed history request adds no notice over a turn already started;
+  `not_checked` with an unconfirmed write says it is not known whether the turn was
+  saved; a token reset replaces the progress list with one line saying the answer is
+  being written again (superseding Section 1, which showed the old lines again); the
+  memory health note does not repeat the backend's name. The disabled-limit nit was
+  already settled by `802ff9b` (Section 9).
+- **Block structure (8).** An indented table, blockquote, or thematic break under a list
+  item joins that item (the lists inside it end), so the list and its numbering go on;
+  a table body ends at a line that starts another block (heading, list item, quote,
+  rule, fence, Notes) even when it holds a pipe, as in GFM.
+- Each change has a page-flow or page-render test that fails on `static/` at `e49dd9b`
+  (`planning/evidence/m6-ui-review-2-8-20261028.json`). Finding 9 (pre-existing gaps:
+  blockquote blocks, backslash escapes, fence length and `~~~`, link titles) is not
+  done.
 
 ## Consequences
 
