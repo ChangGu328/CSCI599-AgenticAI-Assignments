@@ -1,0 +1,12 @@
+items with quotes @50000: 26.5 ms
+items with rules @50000: 9.2 ms
+items with tables @50000: 16.0 ms
+nested items then outdented quote @50000: 17.2 ms
+items with quotes @100000: 40.4 ms
+items with rules @100000: 18.5 ms
+items with tables @100000: 40.4 ms
+nested items then outdented quote @100000: 30.1 ms
+items with quotes @200000: 64.5 ms
+items with rules @200000: 32.3 ms
+items with tables @200000: 48.2 ms
+nested items then outdented quote @200000: 65.3 ms
