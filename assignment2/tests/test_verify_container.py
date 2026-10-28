@@ -82,7 +82,7 @@ class ContractTests(unittest.TestCase):
                 "CMD exec uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080} "
                 "--timeout-graceful-shutdown 4",
             ),
-            "would not be PID 1": DOCKERFILE.replace('"exec uvicorn', '"uvicorn'),
+            "the shell, not uvicorn, gets SIGTERM": DOCKERFILE.replace('"exec uvicorn', '"uvicorn'),
             "not copied --chown": DOCKERFILE.replace(
                 "--chown=10001:10001 chroma_index", "chroma_index"
             ),
@@ -99,6 +99,45 @@ class ContractTests(unittest.TestCase):
             "copies nothing from a build stage": DOCKERFILE.replace(
                 "COPY --from=build /opt/venv /opt/venv\n", ""
             ),
+            # K1/K9: tini must be PID 1, installed at a pinned version.
+            "a SIGTERM during startup would be dropped": DOCKERFILE.replace(
+                'ENTRYPOINT ["/usr/bin/tini", "-e", "143", "--"]\n', ""
+            ),
+            "tini is not installed at a pinned version": DOCKERFILE.replace(
+                "tini=0.19.0-3+b8", "tini"
+            ),
+            # K21: Docker does not expand variables in a plain exec form, a second
+            # --port overrides the first, and another ENTRYPOINT replaces tini.
+            "does not expand ${PORT}": DOCKERFILE.replace(
+                'CMD ["sh", "-c", "exec uvicorn main:app --host 0.0.0.0 --port '
+                '\\"${PORT:-8080}\\" --timeout-graceful-shutdown 4"]',
+                'CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "${PORT:-8080}", '
+                '"--timeout-graceful-shutdown", "4"]',
+            ),
+            "--port is given 2 times": DOCKERFILE.replace(
+                '--timeout-graceful-shutdown 4"]', '--timeout-graceful-shutdown 4 --port 8080"]'
+            ),
+            "is not [": DOCKERFILE.replace(
+                'ENTRYPOINT ["/usr/bin/tini", "-e", "143", "--"]',
+                'ENTRYPOINT ["sh", "-c", "exec uvicorn main:app --port 8080", "--"]',
+            ),
+            # K22: a chained, a runtime, and an oddly spaced install are all checked.
+            "installs without --require-hashes": DOCKERFILE.replace(
+                " && /opt/venv/bin/pip check",
+                " && /opt/venv/bin/pip install requests && /opt/venv/bin/pip check",
+            ),
+            "the runtime stage installs packages itself": DOCKERFILE.replace(
+                "RUN python -m compileall", "RUN pip3 install requests\nRUN python -m compileall"
+            ),
+            "does not install -r requirements.txt": DOCKERFILE.replace(
+                "RUN python -m venv /opt/venv\n",
+                "RUN python -m venv /opt/venv\nRUN /opt/venv/bin/python -m pip  install "
+                "--require-hashes --only-binary=:all: requests\n",
+            ),
+            # K17: a credential-like LABEL key.
+            "sets tavily_api_key": DOCKERFILE.replace(
+                "EXPOSE 8080\n", 'EXPOSE 8080\nLABEL tavily_api_key="x"\n'
+            ),
         }
         for expected, mutated in cases.items():
             with self.subTest(rule=expected):
@@ -107,6 +146,17 @@ class ContractTests(unittest.TestCase):
                 self.assertTrue(
                     any(expected in issue for issue in found), f"{expected!r} not in {found}"
                 )
+
+    def test_a_legacy_env_line_reports_the_name_never_the_value(self) -> None:
+        # K25: `ENV NAME value` has no "=", and its value must not reach a report.
+        value = "sk-proj-" + "".join(secrets.choice(string.ascii_letters) for _ in range(24))
+        mutated = DOCKERFILE.replace("EXPOSE 8080\n", f"EXPOSE 8080\nENV OPENAI_API_KEY {value}\n")
+        found = issues_for(mutated)
+        self.assertTrue(any("OPENAI_API_KEY" in issue for issue in found), found)
+        self.assertFalse(any(value in issue for issue in found))
+
+    def test_shell_segments(self) -> None:
+        self.assertEqual(["a", "b", "c", "d", "e"], vc.shell_segments("a && b || c; d | e"))
 
     def test_parser_joins_continuations_and_skips_comments(self) -> None:
         text = "# c\nFROM a AS b\nRUN one \\\n  # inside\n  two\n\nFROM c\nUSER 5\n"

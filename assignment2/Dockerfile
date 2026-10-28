@@ -8,8 +8,10 @@
 # docs/sections/deployment.md. Decisions: ADR 0051.
 #
 # Both stages use the same base, pinned by the digest of its multi-platform index
-# (linux/amd64 for Cloud Run, linux/arm64 for local checks), so the image verified
-# in M7 is the image M8 deploys. The tag names the base; the digest fixes it.
+# (linux/amd64 for Cloud Run, linux/arm64 for local checks). The pin fixes the
+# base only: each platform's build installs its own wheels, and M8's Cloud Build
+# image is another build, so every image is verified for itself (ADR 0055).
+# The tag names the base; the digest fixes it.
 
 FROM python:3.13-slim@sha256:b3575dcf816cdacc5292df77a6e3e59b8941631078373a045efa2ac1e9c5c3b2 AS build
 
@@ -33,11 +35,23 @@ ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 
+# tini runs as PID 1 and passes signals on. The kernel drops a signal sent to a
+# PID 1 that has no handler for it, and uvicorn installs its SIGTERM handler only
+# after importing the app (about 2 s), so without tini a stop during startup is
+# lost until SIGKILL. -e 143 reports uvicorn's re-raised SIGTERM after a graceful
+# shutdown as a clean exit (ADR 0055, K1). The version is pinned: if Debian drops
+# it, the build fails loudly instead of changing the image silently.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends tini=0.19.0-3+b8 \
+ && rm -rf /var/lib/apt/lists/*
+
 # A fixed non-root user. The code stays owned by root, so the app cannot change
-# it; only the vector index belongs to the app user, because Chroma 1.5.9 writes
-# to chroma.sqlite3 even when it only reads. With the index writable, the
-# read-only fallback (a temporary copy, which costs about 254 MiB of memory on
-# Cloud Run) is not used (ADR 0036, ADR 0039).
+# it; only the vector index belongs to the app user, because Chroma 1.5.9 opens
+# every index file for writing even when it only reads. Owning the index lets the
+# app open it in place, with no startup copy and no dependence on a writable /tmp
+# (ADR 0036, ADR 0039). It does not save memory on Cloud Run: opening the files
+# for writing copies them into the in-memory writable layer, about 254 MiB
+# (ADR 0054 section 6).
 RUN groupadd --gid 10001 app \
  && useradd --uid 10001 --gid 10001 --create-home --home-dir /home/app \
       --shell /usr/sbin/nologin app
@@ -57,8 +71,10 @@ RUN python -m compileall -q main.py src
 USER 10001:10001
 EXPOSE 8080
 
-# exec makes uvicorn PID 1, so it receives Cloud Run's SIGTERM directly. Cloud
-# Run sends SIGKILL 10 seconds after SIGTERM; open requests get 4 seconds, then
-# uvicorn cancels them and runs the lifespan cleanup, and a cancelled stream's
-# own cleanup is bounded at 5 seconds, so shutdown ends before the SIGKILL.
+# tini passes Cloud Run's SIGTERM to uvicorn (exec replaces the shell). Before
+# uvicorn's handler exists the signal ends the process at once; after it, open
+# requests get 4 seconds, then uvicorn cancels them and runs the lifespan cleanup,
+# and a cancelled stream's own cleanup is bounded at 5 seconds, so shutdown ends
+# before Cloud Run's SIGKILL 10 seconds after SIGTERM.
+ENTRYPOINT ["/usr/bin/tini", "-e", "143", "--"]
 CMD ["sh", "-c", "exec uvicorn main:app --host 0.0.0.0 --port \"${PORT:-8080}\" --timeout-graceful-shutdown 4"]

@@ -48,6 +48,7 @@ import json
 import os
 import re
 import secrets
+import shlex
 import shutil
 import string
 import subprocess
@@ -79,6 +80,14 @@ SECRET_NAME = re.compile(r"(KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL)", re.IGNORECAS
 CANCEL_WAIT = re.compile(r"^CANCEL_WAIT_SECONDS: Final = ([0-9.]+)$", re.MULTILINE)
 GRACEFUL = re.compile(r"--timeout-graceful-shutdown[ =]+(\d+(?:\.\d+)?)")
 PORT_ARG = re.compile(r"--port[ =]+\"?\$\{PORT(?::-\d+)?\}\"?")
+# Any pip install, however spelled (K22): pip, pip3, pip3.13, python -m pip, uv pip.
+PIP_INSTALL = re.compile(
+    r"(?:^|[\s/])(?:pip3?(?:\.\d+)?|python3?(?:\.\d+)?\s+-m\s+pip|uv\s+pip)\s+install\b"
+)
+# PID 1 is tini, which passes signals on (K1/K9); -e 143 maps uvicorn's re-raised
+# SIGTERM after a graceful shutdown to exit code 0.
+TINI_ENTRYPOINT = ["/usr/bin/tini", "-e", "143", "--"]
+SINGLE_FLAGS = ("--port", "--host", "--timeout-graceful-shutdown")
 
 # The build context and the Cloud Build upload are allowlists (ADR 0051).
 DOCKER_ALLOW = (
@@ -471,6 +480,11 @@ def _flag(value: str, name: str) -> str | None:
     return match.group(1) if match else None
 
 
+def shell_segments(body: str) -> list[str]:
+    """A RUN body split into the commands joined by &&, ||, ;, |, or newlines."""
+    return [part.strip() for part in re.split(r"&&|\|\||;|\||\n", body) if part.strip()]
+
+
 def cancel_wait_seconds(chat_source: str) -> float | None:
     match = CANCEL_WAIT.search(chat_source)
     return float(match.group(1)) if match else None
@@ -509,20 +523,33 @@ def dockerfile_issues(text: str, cancel_wait: float | None) -> tuple[dict[str, A
     copies_requirements = any(
         step.keyword == "COPY" and "requirements.txt" in step.value.split() for step in build
     )
-    installs = [step for step in build if step.keyword == "RUN" and "pip install" in step.value]
-    facts["pip_install_lines"] = [step.line for step in installs]
+    # Every pip install segment of every RUN (split at &&, ||, ;, and |) is checked
+    # on its own, so a second install chained after the hashed one is caught (K22).
+    installs = [
+        (step, segment)
+        for step in build
+        if step.keyword == "RUN"
+        for segment in shell_segments(step.value)
+        if PIP_INSTALL.search(segment)
+    ]
+    facts["pip_install_lines"] = sorted({step.line for step, _ in installs})
     if not copies_requirements:
         issues.append("deps: the build stage does not copy requirements.txt")
     if not installs:
         issues.append("deps: no pip install in a build stage")
-    for step in installs:
-        if "--require-hashes" not in step.value:
+    for step, segment in installs:
+        if "--require-hashes" not in segment:
             issues.append(f"deps: line {step.line} installs without --require-hashes")
-        if "--only-binary=:all:" not in step.value:
+        if "--only-binary=:all:" not in segment:
             issues.append(f"deps: line {step.line} may build from source (no --only-binary=:all:)")
-        if not re.search(r"-r\s+\S*requirements\.txt", step.value):
+        if not re.search(r"-r\s+\S*requirements\.txt", segment):
             issues.append(f"deps: line {step.line} does not install -r requirements.txt")
-    if any(step.keyword == "RUN" and "pip install" in step.value for step in runtime):
+    if any(
+        PIP_INSTALL.search(segment)
+        for step in runtime
+        if step.keyword == "RUN"
+        for segment in shell_segments(step.value)
+    ):
         issues.append("deps: the runtime stage installs packages itself")
     stage_names = {name for name in names[:-1] if name}
     if not any(
@@ -561,8 +588,24 @@ def dockerfile_issues(text: str, cancel_wait: float | None) -> tuple[dict[str, A
     if index_copy and (owner is None or owner.split(":")[0] != uid):
         issues.append("content: chroma_index is not copied --chown to the runtime user")
 
-    # Entry point: uvicorn main:app on 0.0.0.0 at $PORT, PID 1, bounded shutdown.
-    commands = [step for step in runtime if step.keyword in {"CMD", "ENTRYPOINT"}]
+    # PID 1: the pinned tini init, installed at a pinned version (K1/K9, K21).
+    entrypoints = [step for step in runtime if step.keyword == "ENTRYPOINT"]
+    entry = _exec_form(entrypoints[-1].value) if entrypoints else None
+    facts["entrypoint"] = entry
+    if entry != TINI_ENTRYPOINT:
+        issues.append(
+            "init: the runtime ENTRYPOINT is not "
+            + json.dumps(TINI_ENTRYPOINT)
+            + "; a SIGTERM during startup would be dropped"
+        )
+    if not any(
+        step.keyword == "RUN" and re.search(r"apt-get install\b.*\btini=\S+", step.value)
+        for step in runtime
+    ):
+        issues.append("init: tini is not installed at a pinned version")
+
+    # Command: uvicorn main:app on 0.0.0.0 at $PORT, bounded shutdown.
+    commands = [step for step in runtime if step.keyword == "CMD"]
     command = commands[-1] if commands else None
     if command is None:
         issues.append("cmd: the runtime stage has no CMD")
@@ -572,8 +615,19 @@ def dockerfile_issues(text: str, cancel_wait: float | None) -> tuple[dict[str, A
         facts["cmd"] = parts or command.value
         if parts is None:
             issues.append("cmd: CMD is not in exec (JSON array) form")
-        elif parts[:2] == ["sh", "-c"] and not text_form.lstrip().startswith("exec "):
-            issues.append("cmd: sh -c without exec; uvicorn would not be PID 1")
+        elif parts[:2] == ["sh", "-c"]:
+            if not text_form.lstrip().startswith("exec "):
+                issues.append("cmd: sh -c without exec; the shell, not uvicorn, gets SIGTERM")
+        elif any("$" in part for part in parts):
+            issues.append("cmd: a plain exec-form CMD does not expand ${PORT}; use sh -c")
+        try:
+            tokens = shlex.split(text_form)
+        except ValueError:
+            tokens = text_form.split()
+        for flag in SINGLE_FLAGS:
+            count = sum(1 for token in tokens if token == flag or token.startswith(flag + "="))
+            if count > 1:
+                issues.append(f"cmd: {flag} is given {count} times; the last one wins")
         if "uvicorn main:app" not in text_form:
             issues.append("cmd: does not run uvicorn main:app")
         if "--host 0.0.0.0" not in text_form:
@@ -595,12 +649,17 @@ def dockerfile_issues(text: str, cancel_wait: float | None) -> tuple[dict[str, A
     if not any(step.keyword == "EXPOSE" and "8080" in step.value.split() for step in runtime):
         issues.append("expose: the runtime stage does not EXPOSE 8080")
 
-    # No credential names in ENV or ARG, and no Node toolchain.
+    # No credential names in ENV, ARG, or LABEL, and no Node toolchain.
     for step in steps:
-        if step.keyword in {"ENV", "ARG"}:
-            for name in re.findall(r"([A-Za-z_][A-Za-z0-9_]*)=", step.value) or [step.value]:
-                if SECRET_NAME.search(name):
-                    issues.append(f"secrets: line {step.line} sets {name} in the image")
+        if step.keyword in {"ENV", "ARG", "LABEL"}:
+            # Names only: the legacy `ENV NAME value` form has no "=", and its value
+            # must never reach a report (K25); LABEL keys too (K17).
+            declared: list[str] = re.findall(r"([A-Za-z_][A-Za-z0-9_.-]*)=", step.value)
+            if not declared and step.value.split():
+                declared = [step.value.split()[0]]
+            for variable in declared:
+                if SECRET_NAME.search(variable):
+                    issues.append(f"secrets: line {step.line} sets {variable} in the image")
         if step.keyword == "RUN" and re.search(r"\b(npm|node|yarn|pnpm)\b", step.value):
             issues.append(f"frontend: line {step.line} runs a Node tool")
     return facts, issues
