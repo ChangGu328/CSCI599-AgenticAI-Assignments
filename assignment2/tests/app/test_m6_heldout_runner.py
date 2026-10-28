@@ -151,3 +151,56 @@ async def test_the_spend_guard_skips_what_does_not_fit(tmp_path: Path) -> None:
 def test_the_judge_prompt_and_provider_are_fixed() -> None:
     assert heldout.JUDGE_PROVIDER == "anthropic"
     assert "Judge every criterion on the records only" in heldout.JUDGE_PROMPT
+
+
+@pytest.mark.asyncio
+async def test_the_model_judge_parses_verdicts_and_prices_the_call(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The frozen judge's own path, over a LABELED TEST DOUBLE of the judge model: the
+    structured call is made with the fixed prompt and method, its verdicts are kept,
+    and its cost comes from the dated price table (the provider's json_schema
+    structured output passed live in the M1 probes)."""
+    from langchain_core.messages import AIMessage
+    from langchain_core.runnables import RunnableLambda
+    from test_graph_doubles import fake_settings
+
+    from src.llm import providers
+
+    seen: dict[str, Any] = {}
+
+    class JudgeDouble:
+        def with_structured_output(self, schema: Any, **kwargs: Any) -> Any:
+            seen["schema"], seen["kwargs"] = schema, kwargs
+
+            def answer(messages: Any) -> dict[str, Any]:
+                seen["messages"] = messages
+                parsed = schema(
+                    verdicts=[{"criterion_id": "c1-a", "verdict": "pass", "reason": "cited"}]
+                )
+                raw = AIMessage(
+                    content="",
+                    usage_metadata={
+                        "input_tokens": 2_000,
+                        "output_tokens": 300,
+                        "total_tokens": 2_300,
+                    },
+                )
+                return {"parsed": parsed, "raw": raw, "parsing_error": None}
+
+            return RunnableLambda(answer)
+
+    def build(settings: Any, provider: str, **kwargs: Any) -> Any:
+        seen["provider"] = provider
+        return JudgeDouble()
+
+    monkeypatch.setattr(providers, "build_chat_model", build)
+    path_fixture = heldout.Suite.model_validate(FIXTURE)
+    judge = heldout.model_judge(fake_settings())
+    verdicts, cost = await judge(path_fixture.cases[0], [{"turn": 1, "answer": "x"}])
+    assert seen["provider"] == "anthropic"
+    assert seen["kwargs"]["method"] == providers.STRUCTURED_OUTPUT_METHOD == "json_schema"
+    assert seen["kwargs"]["include_raw"] is True
+    assert seen["messages"][0].content == heldout.JUDGE_PROMPT
+    assert verdicts == [{"criterion_id": "c1-a", "verdict": "pass", "reason": "cited"}]
+    assert cost > 0
