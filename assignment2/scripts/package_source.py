@@ -18,6 +18,10 @@ directory without Git). Paths are classified by fixed rules:
   caches, editor state, logs, and build output. They are left out and listed.
 - included: everything else, plus `--omit` prefixes the owner chooses to leave out.
 
+Every rule ignores case. Every file to package is also searched for known key shapes
+(the recorder's patterns: `sk-`, `tvly-`, `AIza`, private-key headers, and others); a
+match stops the build in both modes, and `verify` reports it, without the matched text.
+
 The ZIP is deterministic: sorted entries, a fixed timestamp, and fixed permissions, so
 the same commit always gives the same ZIP digest. It contains `SOURCE_MANIFEST.json`
 (the commit, every file's SHA-256, the exclusions, and the required-file check), and
@@ -43,6 +47,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -214,12 +219,18 @@ def sha256_bytes(data: bytes) -> str:
 
 
 def classify(path: str) -> tuple[str, str]:
-    """Return ("forbidden" | "excluded" | "included", reason) for an assignment path."""
-    posix = PurePosixPath(path)
+    """Return ("forbidden" | "excluded" | "included", reason) for an assignment path.
+
+    Every rule compares lower-cased names, so `.ENV`, `ID_RSA`, or `Secrets/` match as
+    `.env`, `id_rsa`, and `secrets/` do (E34): a case-sensitive checkout does not ignore
+    them, and a case-insensitive file system opens `.ENV` as `.env`. Only the exact
+    name `.env.example` is allowed.
+    """
+    posix = PurePosixPath(path.lower())
     parts = posix.parts
     name = posix.name
     directories = parts[:-1]
-    if name not in ALLOWED_NAMES:
+    if PurePosixPath(path).name not in ALLOWED_NAMES:
         if any(part in FORBIDDEN_DIRECTORIES for part in directories):
             return "forbidden", "credential directory"
         joined = "/".join(parts)
@@ -232,14 +243,44 @@ def classify(path: str) -> tuple[str, str]:
             return "forbidden", "private agent state"
         if name in FORBIDDEN_NAMES or any(fnmatch.fnmatchcase(name, g) for g in FORBIDDEN_GLOBS):
             return "forbidden", "environment, key, or credential file"
-    if any(f"/{prefix}" in f"/{path}" for prefix in GENERATED_PREFIXES):
+    if any(f"/{prefix}" in f"/{posix.as_posix()}" for prefix in GENERATED_PREFIXES):
         return "excluded", "generated index or data"
     for part in directories:
         if part in EXCLUDED_DIRECTORIES or part.endswith(".egg-info"):
             return "excluded", f"local or generated directory {part}/"
-    if any(fnmatch.fnmatchcase(name, g) for g in EXCLUDED_GLOBS):
+    if any(fnmatch.fnmatchcase(name, g.lower()) for g in EXCLUDED_GLOBS):
         return "excluded", "cache, editor, or log file"
     return "included", ""
+
+
+_KEY_PATTERNS: list[re.Pattern[str]] = []
+
+
+def key_patterns() -> list[re.Pattern[str]]:
+    """The recorder's known-key patterns (`scripts/workflow.py` SECRET_PATTERNS): OpenAI and
+    Anthropic `sk-`, Tavily `tvly-` (including `tvly-dev-`), Google `AIza`, GitHub tokens,
+    URLs with a password, and private-key headers. One definition for both tools (E34)."""
+    if not _KEY_PATTERNS:
+        spec = importlib.util.spec_from_file_location(
+            "a2_workflow_patterns", Path(__file__).with_name("workflow.py")
+        )
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _KEY_PATTERNS.extend(module.SECRET_PATTERNS)
+    return _KEY_PATTERNS
+
+
+def key_content(files: Iterable[SourceFile]) -> list[str]:
+    """Paths whose bytes match a known-key pattern; Gitleaks misses some Tavily forms (E34).
+
+    Bytes are read as Latin-1, so binary files are searched too. Only paths are returned,
+    never the matched text.
+    """
+    patterns = key_patterns()
+    return sorted(
+        f.path for f in files if any(p.search(f.data.decode("latin-1")) for p in patterns)
+    )
 
 
 def _select(entries: Iterable[SourceFile], *, mode: str, omit: Sequence[str]) -> Selection:
@@ -403,6 +444,9 @@ def build_package(
     if any(e.path == MANIFEST_NAME for e in entries):
         raise PackagingError(f"The source already contains {MANIFEST_NAME}.")
     selection = _select(entries, mode=mode, omit=omit)
+    keyed = key_content(selection.files)
+    if keyed:
+        raise PackagingError("Key-like content in files to package: " + ", ".join(keyed))
     manifest = source_manifest(selection, source)
     if not manifest["requirements"]["pinned"]:
         raise PackagingError(
@@ -482,6 +526,7 @@ def verify_package(zip_path: Path, manifest_path: Path | None = None) -> dict[st
         if kind != "included":
             problems.append(f"{kind} path in the ZIP ({reason}): {path}")
     files = [SourceFile(p, b) for p, b in contents.items()]
+    problems.extend(f"key-like content in the ZIP: {path}" for path in key_content(files))
     pins = requirements_check(files)
     if not pins["pinned"]:
         problems.append("requirements.txt is missing or has unpinned lines")

@@ -156,7 +156,8 @@ python3 scripts/package_source.py compare --accepted git:<accepted commit> --rel
 ```
 
 `build` packages the assignment as committed, leaves out `.env`, keys, the generated
-index, virtualenvs, and caches, and refuses a commit that contains a secret file. The
+index, virtualenvs, and caches (whatever their letter case), and refuses a commit that
+contains a secret file or key-like content, such as a Tavily, OpenAI, or Google key. The
 ZIP is deterministic for a commit and contains `SOURCE_MANIFEST.json` with the commit
 and every file's SHA-256; the release manifest beside it adds the ZIP's digest and
 both secret-scan results (next section). `verify` checks a ZIP against its manifest

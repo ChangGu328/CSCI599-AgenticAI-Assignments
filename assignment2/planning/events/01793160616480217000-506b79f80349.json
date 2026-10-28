@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "825f2e6443e9dab0a605f6debb4031584749e4a7",
+  "id": "01793160616480217000-506b79f80349",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "E34: package_source.py classify compares lower-cased names, directories, and paths (only the exact .env.example is allowed), so .ENV, ID_RSA, key.PEM, Secrets/, .VENV/, and CHROMA_INDEX/ are refused or left out; build refuses and verify reports any packaged file whose bytes match the recorder's key patterns (sk-, tvly- including tvly-dev-, AIza, private-key headers), naming only the path; 28 new tests with planted case variants and synthetic keys in env, JSON, Python, and URL-query forms, a force-added .ENV commit, and a planted ZIP.",
+  "timestamp_utc": "2026-10-28T04:10:16.480230+00:00"
+}

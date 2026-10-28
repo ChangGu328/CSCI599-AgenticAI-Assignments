@@ -32,6 +32,7 @@ from scripts.package_source import (
     compare_sources,
     gitleaks_scan,
     is_production,
+    key_content,
     main,
     readme_scan_problems,
     scan_check,
@@ -629,3 +630,85 @@ def test_verify_cli_runs_the_secret_scan_check(
     data["secret_scan"]["default"]["findings"] = 6
     release.write_text(json.dumps(data), encoding="utf-8")
     assert main(args) == 1
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        ".ENV",
+        ".Env",
+        "src/.ENV",
+        ".ENV.local",
+        ".ENV.EXAMPLE",
+        ".ENVRC",
+        "ID_RSA",
+        "key.PEM",
+        "deploy/server.KEY",
+        ".NETRC",
+        "Credentials.json",
+        "Service-Account.json",
+        "Secrets/token.txt",
+        ".SSH/config",
+    ],
+)
+def test_forbidden_rules_ignore_case(path: str) -> None:
+    """E34: a case-sensitive checkout does not ignore `.ENV`; the packager still refuses it."""
+    assert classify(path)[0] == "forbidden", path
+
+
+@pytest.mark.parametrize(
+    "path",
+    [".VENV/pyvenv.cfg", "CHROMA_INDEX/chroma.sqlite3", "data/GENERATED/peps.sqlite", "src/x.PYC"],
+)
+def test_exclusion_rules_ignore_case(path: str) -> None:
+    assert classify(path)[0] == "excluded", path
+
+
+def synthetic_keys() -> dict[str, str]:
+    """Key-shaped synthetic values, assembled at run time so no source line holds one."""
+    tavily = "tv" + "ly-" + "dev-" + "Q7" * 16
+    return {
+        "tavily env line": f"TAVILY_API_KEY={tavily}\n",
+        "tavily json": json.dumps({"tavily_api_key": tavily}),
+        "tavily python": f'TAVILY_KEY = "{tavily}"\n',
+        "tavily url query": f"URL = 'https://mcp.tavily.com/mcp/?tavilyApiKey={tavily}'\n",
+        "openai": "OPENAI_API_KEY=" + "s" + "k-proj-" + "A1" * 12 + "\n",
+        "google": "GOOGLE_API_KEY=" + "AI" + "za" + "B2" * 17 + "C" + "\n",
+        "private key": "-----BEGIN " + "PRIVATE KEY-----\nMIIB\n",
+    }
+
+
+@pytest.mark.parametrize("label", list(synthetic_keys()))
+def test_key_content_is_refused_in_any_file(tmp_path: Path, label: str) -> None:
+    """E34: Gitleaks misses some Tavily forms, so the packager checks content itself."""
+    body = synthetic_keys()[label]
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    (source / "src/settings_local.py").write_text(body, encoding="utf-8")
+    with pytest.raises(PackagingError, match="Key-like content.*src/settings_local.py") as caught:
+        build_package(tmp_path / "out", source_dir=source)
+    assert body.strip()[-12:] not in str(caught.value), "the message must not echo the value"
+    assert key_content([]) == []
+
+
+@needs_git
+def test_a_committed_upper_case_env_with_a_key_stops_the_build(tmp_path: Path) -> None:
+    repo, assignment = make_repo(tmp_path)
+    (assignment / ".ENV").write_text(synthetic_keys()["tavily env line"], encoding="utf-8")
+    git(repo, "add", "-f", "assignment2/.ENV")
+    git(repo, "commit", "-q", "-m", "mistake")
+    with pytest.raises(PackagingError, match=r"forbidden paths.*\.ENV"):
+        build_package(tmp_path / "out", root=assignment, commit="HEAD")
+
+
+def test_verify_reports_key_content_and_case_variants_in_a_zip(tmp_path: Path) -> None:
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    out = tmp_path / "out"
+    zip_path = built_zip(build_package(out, source_dir=source), out)
+    planted = tmp_path / "planted.zip"
+    body = synthetic_keys()["tavily url query"].encode("utf-8")
+    rewrite(zip_path, planted, {"assignment2/src/a.py": body, "assignment2/.ENV": b"X=1\n"})
+    problems = verify_package(planted)["problems"]
+    assert "key-like content in the ZIP: src/a.py" in problems
+    assert any(p.startswith("forbidden path in the ZIP") and p.endswith(".ENV") for p in problems)
