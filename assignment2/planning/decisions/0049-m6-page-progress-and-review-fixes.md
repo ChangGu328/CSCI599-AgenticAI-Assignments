@@ -45,8 +45,12 @@
 - **URL bound (F4/F21, F5/F16/F20/C24).** Whether the 2,048-unit bound cut a URL is
   decided by scanning where the URL would naturally end: after the bounded match, an
   unbounded scan of URL units (bare-URL units, or link-URL units when the match sits
-  inside a failed Markdown link, right after `](`) finds the natural end; the URL is
-  cut when that end, after trailing punctuation is removed, lies beyond the match. A
+  inside a failed Markdown link, right after `](`, whose URL has more than 2,048 units,
+  checked with a sticky 2,049-unit match) finds the natural end; the URL is cut when
+  that end, after trailing punctuation is removed, lies beyond the match. A Markdown
+  link that failed for any other reason keeps the bare-URL handling, so markup after
+  its URL still renders (the first version used the link-URL scan for every failed
+  link, which the reviewers' link fuzz showed hid such markup in 74 cases). A
   cut URL, including the rest of it, is shown as text. A URL of exactly 2,048 units
   followed by sentence punctuation is linked again, and an over-bound link whose URL
   holds an apostrophe, quote, bracket, or a parenthesized group at the cut is no
