@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "eb2ce6cd8a2f6eb59ef80f328ee99a0a598e4ffa",
+  "id": "01793152924220707000-10526d0c40de",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator K8 timing note captured (planning/prompts/2026-10-28T020700Z-m6-k8-timing-check.md): a2-m7's image runs uvicorn with a 4 s graceful-shutdown timeout, not 8 s; confirm in a test or record that the 3 s cancel bound plus the final frames fits inside 4 s, and make SHUTDOWN_CANCEL_SECONDS a documented setting.",
+  "timestamp_utc": "2026-10-28T02:02:04.220726+00:00"
+}
