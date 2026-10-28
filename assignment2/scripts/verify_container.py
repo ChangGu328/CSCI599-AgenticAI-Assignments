@@ -412,12 +412,15 @@ def git_facts() -> dict[str, Any]:
 def run(
     command: Sequence[str], *, timeout: float = 600, input_text: str | None = None
 ) -> subprocess.CompletedProcess[str]:
-    """Run a command and capture its output; never raises for a non-zero exit."""
+    """Run a command and capture its output; never raises for a non-zero exit. Output
+    that is not UTF-8 (for example `pmset -g log`) is decoded with replacements."""
     try:
         return subprocess.run(
             list(command),
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             input=input_text,
             check=False,
@@ -1956,7 +1959,9 @@ def base_inspect(root: Path = ROOT, platform: str | None = None) -> dict[str, An
     for _ in range(3):
         for reference in references:
             base = docker_json(["docker", "image", "inspect", *platform_args, reference])
-            if base:
+            # When the requested platform's content is not in the local store, Docker
+            # can return another platform's image instead of failing: never use it.
+            if base and (not platform or platform.split("/")[1] == base[0].get("Architecture")):
                 return dict(base[0])
         time.sleep(2)
     return {}
@@ -3051,12 +3056,18 @@ def run_scenario(
         texts.append(after_body.decode("utf-8", "replace"))
         result["health_after_checks"] = summarize_health(after)
         issues += expectation_issues(scenario, health, result["health_after_checks"])
+        keyed_issues: list[str] = []
         if scenario.needs_env_file:
-            issues += keyed_health_issues(result["health_after_checks"])
+            keyed_issues = keyed_health_issues(result["health_after_checks"])
+            issues += keyed_issues
 
         peak: float | None = None
         if scenario.needs_env_file:
-            if paid_turns and turn_set:
+            if paid_turns and turn_set and keyed_issues:
+                # No paid turn on a container that is not fully up.
+                result["run_b"] = {"started": False, "reason": "the keyed health check failed"}
+                issues.append("run B not started: the keyed health check failed")
+            elif paid_turns and turn_set:
                 result["run_b"] = run_turn_set(
                     name, host_port, turn_set, paid_turns, cap_usd, use_guard, root, issues, texts
                 )

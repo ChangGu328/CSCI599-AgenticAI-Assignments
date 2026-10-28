@@ -892,6 +892,14 @@ class BasePlatformTests(unittest.TestCase):
         self.assertNotEqual(amd64["RootFS"]["Layers"], arm64["RootFS"]["Layers"])
 
 
+class RunHelperDecodingTests(unittest.TestCase):
+    def test_output_that_is_not_utf8_does_not_raise(self) -> None:
+        # `pmset -g log` contains such bytes; the run B guard reads it.
+        done = vc.run([sys.executable, "-c", "import sys; sys.stdout.buffer.write(b'a\\xd5b')"])
+        self.assertEqual(0, done.returncode)
+        self.assertEqual("a" + chr(0xFFFD) + "b", done.stdout)
+
+
 class Pid1Tests(unittest.TestCase):
     def test_top_pid1_strips_the_rosetta_wrapper(self) -> None:
         # Seen on linux/amd64 under Docker Desktop's Rosetta emulation.
