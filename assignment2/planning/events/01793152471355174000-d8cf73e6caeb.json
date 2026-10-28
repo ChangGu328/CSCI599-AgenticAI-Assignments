@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "58f66cb7e1945253f5bd419fdbe2f07c3f1a3894",
+  "id": "01793152471355174000-d8cf73e6caeb",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator: the owner's ADC file exists (authorized_user, quota project set), so the bounded live T-STATE-01 check approved by the owner at 23:33:27Z may run (planning/prompts/2026-10-28T015335Z-m6-live-firestore-go.md): once the state code is final for the freeze; project csci599-agenticai-510708, database (default), own root collection csci599_a2_m6_live_<run id>, under 150 writes; record the project, database, and credential type the client used, never the account identity; delete everything and verify the collection is empty, stop and report leftovers if cleanup fails; never print a token or touch langgraph_threads; USD 0 within the free quota.",
+  "timestamp_utc": "2026-10-28T01:54:31.355186+00:00"
+}
