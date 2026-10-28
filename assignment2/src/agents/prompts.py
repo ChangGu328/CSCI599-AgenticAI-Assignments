@@ -78,7 +78,8 @@ the key points in source order, each bullet ending with the [S#] or [W#] markers
 of the chunks or pages it summarizes. The overview of a PEP states its header \
 facts that get_document reports (its status and, when given, the Python version \
 it targets, its Python-Version), citing that PEP's first chunk. For several \
-documents, use one short section per document. For web coverage, give the publication dates you have. \
+documents, use one short section per document. For web coverage, give the \
+publication dates you have. \
 When the user's message itself contains the text to summarize, summarize that \
 text without a tool, and end each bullet with {USER_TEXT_ATTRIBUTION} instead of a \
 marker.
