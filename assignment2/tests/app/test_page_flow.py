@@ -10,7 +10,9 @@ doubles: lists of SSE frames written here, not server or provider output. When
 
 from __future__ import annotations
 
+import html
 import json
+import re
 import shutil
 import subprocess
 from typing import Any
@@ -20,6 +22,13 @@ import pytest
 from src.config import ASSIGNMENT_ROOT
 
 APP_JS = ASSIGNMENT_ROOT / "static" / "app.js"
+EXAMPLES = [
+    html.unescape(label)
+    for label in re.findall(
+        r'<button type="button" class="example">([^<]*)</button>',
+        (ASSIGNMENT_ROOT / "static" / "index.html").read_text(encoding="utf-8"),
+    )
+]
 NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(NODE is None, reason="node is not installed")
 
@@ -158,11 +167,16 @@ function byClass(root, cls) {
   walk(root, (n) => { if (n.className.split(/\s+/).includes(cls)) out.push(n); });
   return out;
 }
+// The example buttons of static/index.html, by their labels.
+const exampleButtons = (input.examples || []).map((text) => {
+  const button = new Element_("button"); button.className = "example"; button.textContent = text;
+  return button;
+});
 const document = {
   getElementById: findById,
   createElement: (t) => new Element_(t),
   createTextNode: (t) => new Text_(t),
-  querySelectorAll: () => [],
+  querySelectorAll: (selector) => (selector === ".example" ? exampleButtons : []),
 };
 
 // ---------------------------------------------------------------- fetch double
@@ -203,7 +217,9 @@ function response(spec, signal) {
   };
 }
 const historyRequests = [];
+const fetchLog = []; // every URL the page fetched
 function fetchDouble(url, options) {
+  fetchLog.push(url);
   const signal = options && options.signal;
   if (url === "health") return Promise.resolve({ status: 200, ok: true, json: async () => health });
   if (url.startsWith("api/sessions/")) {
@@ -306,7 +322,11 @@ function snapshot() {
       byId.query.value = step.query;
       byId["chat-form"].dispatch("submit");
       await settle();
-    } else if (step.do === "stop") { byId.stop.dispatch("click"); await settle(); }
+    } else if (step.do === "submit") { byId["chat-form"].dispatch("submit"); await settle(); }
+    else if (step.do === "click_example") {
+      exampleButtons[step.index].dispatch("click"); await settle();
+    }
+    else if (step.do === "stop") { byId.stop.dispatch("click"); await settle(); }
     else if (step.do === "reset") { byId.reset.dispatch("click"); await settle(); }
     else if (step.do === "refresh") { byId["health-refresh"].dispatch("click"); await settle(); }
     else if (step.do === "advance") await advance(step.ms);
@@ -323,6 +343,8 @@ function snapshot() {
   }
   out.requests = requests;
   out.historyRequests = historyRequests;
+  out.fetchLog = fetchLog;
+  out.location = window.location.href;
   process.stdout.write(JSON.stringify(out));
 })().catch((error) => { console.error(error && error.stack || error); process.exit(1); });
 """
@@ -335,7 +357,13 @@ def run(
 ) -> Any:
     assert NODE is not None
     payload = json.dumps(
-        {"app": str(APP_JS), "steps": steps, "storage": storage or {}, "history": history}
+        {
+            "app": str(APP_JS),
+            "steps": steps,
+            "storage": storage or {},
+            "history": history,
+            "examples": EXAMPLES,
+        }
     )
     result = subprocess.run(
         [NODE, "-e", DRIVER], input=payload, capture_output=True, text=True, timeout=60
@@ -2170,3 +2198,31 @@ def test_a_server_shutdown_before_any_answer_clears_the_progress_lines() -> None
     assert turn["progress"] == [] and turn["answer"] == ""
     assert turn["status"].startswith("Stopped by a server restart after")
     assert turn["errors"] == [f"Stopped: {SHUTDOWN}"]
+
+
+# ------------------------------------------------------------------ T-UI-01: the URL example
+
+URL_EXAMPLE = "Summarize this page: https://docs.python.org/3/tutorial/venv.html"
+
+
+def test_the_url_example_only_fills_the_box_and_sends_its_text() -> None:
+    """G70 example, T-UI-01 (option A, coordinator-approved): clicking the Summary-URL
+    example only fills the question box. The page navigates nowhere and fetches nothing
+    from that URL; sending posts the text to api/chat like any question."""
+    index = EXAMPLES.index(URL_EXAMPLE)
+    steps = [
+        {"do": "advance", "ms": 10},
+        {"do": "click_example", "index": index},
+        {"do": "snapshot", "name": "filled"},
+        {"do": "respond", "frames": answered("The page explains virtual environments.")},
+        {"do": "submit"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "sent"},
+    ]
+    out = run(steps)
+    assert out["snapshots"]["filled"]["query"] == URL_EXAMPLE
+    assert [r["body"]["query"] for r in out["requests"]] == [URL_EXAMPLE]
+    assert set(out["fetchLog"]) == {"health", "api/chat"}
+    assert not any("docs.python.org" in url or "//" in url for url in out["fetchLog"])
+    assert out["location"] == "http://127.0.0.1:8765/"
+    assert out["snapshots"]["sent"]["turns"][0]["status"].startswith("Answered in")
