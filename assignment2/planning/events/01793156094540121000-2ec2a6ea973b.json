@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0054-snapshot-v3-20261028.md",
+      "sha256": "9cc7c3edf562edaa9c7e2f033d215e51edeee7084f22506cc87bbb45a087760d"
+    }
+  ],
+  "git_commit": "0fd9165ec506b3fd118548f57444666de8658b17",
+  "id": "01793156094540121000-2ec2a6ea973b",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Correction notes pointing to ADR 0055 added to adr-0054 (no decision changed).",
+  "timestamp_utc": "2026-10-28T02:54:54.540135+00:00"
+}

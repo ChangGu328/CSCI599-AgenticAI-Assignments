@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "0fd9165ec506b3fd118548f57444666de8658b17",
+  "id": "01793156106670135000-8a2fd4cd8e5f",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "K8 (check side): stream-at-sigterm now checks M6's relayed contract exactly (error frame code server_shutting_down, then done with status error, and the stream ending inside the 4 s graceful window); ADR 0055 decision 9 keeps --timeout-graceful-shutdown at 4 s (M6's 3 s cancel fits; 4 + 5 s worst case stays inside Cloud Run's 10 s); deployment docs updated for tini, the never-lists, the gcloudignore flag, the D8 server-stack difference, charged memory, the new scenarios, run B, and amd64.",
+  "timestamp_utc": "2026-10-28T02:55:06.670154+00:00"
+}

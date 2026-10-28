@@ -1,13 +1,11 @@
 # Deployment
 
 This section covers the container image (M7). The Cloud Run deployment
-(`deploy.sh`, M8) is added when M8 delivers it. Design decisions: ADR 0051.
-Status: provisional (ADR 0050). The image builds and passes its contents, secret,
-in-image test, and run checks on the code before the M6 merge
-(`planning/evidence/m7-provisional-checks-20261027.json`). Started with real
-credentials (passed to `docker run --env-file` only), it reports every component
-`ok` (`planning/evidence/m7-run-keys-a-v1-20261027.json`). Chat turns with real
-providers in the container and the post-M6 gate have not run. Nothing is deployed.
+(`deploy.sh`, M8) is added when M8 delivers it. Design decisions: ADR 0051, with the
+review fixes and corrections in ADR 0055. Status: provisional (ADR 0050). The
+checks below run on the code before the M6 merge; the post-M6 gate repeats all of
+them, on linux/arm64 and linux/amd64, and then runs keyed run B (chat turns with
+real providers). Nothing is deployed.
 
 ## The image
 
@@ -19,6 +17,7 @@ providers in the container and the post-M6 gate have not run. Nothing is deploye
 | Base | `python:3.13-slim`, pinned by the digest of its multi-platform index (linux/amd64 and linux/arm64) |
 | Dependencies | `requirements.txt` only (the hashed export of `uv.lock`), installed with `--require-hashes --only-binary=:all:`, then `pip check` |
 | User | `app`, uid and gid 10001 (non-root) |
+| PID 1 | `tini` (pinned Debian package), `ENTRYPOINT ["/usr/bin/tini", "-e", "143", "--"]` |
 | Command | `exec uvicorn main:app --host 0.0.0.0 --port "${PORT:-8080}" --timeout-graceful-shutdown 4` |
 | Port | Cloud Run's `PORT` (8080 when unset); `EXPOSE 8080` |
 
@@ -27,7 +26,7 @@ What the image contains under `/app`:
 - `main.py`, `src/`, and `static/` (owned by root, so the app cannot change its
   own code or page);
 - `chroma_index/`, the baked vector index (D4), owned by the runtime user,
-  because Chroma writes to `chroma.sqlite3` even when it only reads;
+  because Chroma opens every index file for writing even when it only reads;
 - `data/generated/peps.sqlite` and `data/generated/index_manifest.json`, the
   metadata database (opened read-only) and the build manifest that the warm-up
   compares with the index;
@@ -41,12 +40,16 @@ run time.
 ## Build context and Cloud Build upload
 
 - `.dockerignore` is an allowlist: it excludes everything, lets back in only what
-  the Dockerfile copies, then excludes caches, env files, `node_modules`, key
-  files, and SQLite sidecar files again.
+  the Dockerfile copies, then excludes again every credential, local-environment,
+  raw-output, and cache pattern of `.gitignore` (env, PEM, and key names in any
+  letter case), at any depth.
 - `.gcloudignore` is an allowlist for `gcloud builds submit`. Without it, gcloud
   would follow `.gitignore` and leave out `chroma_index/` and `data/generated/`,
-  and the image built in Cloud Build would have no index. Check the upload list
-  locally (no cloud call) with:
+  and the image built in Cloud Build would have no index. Its rules start with
+  `/`, because gcloud, unlike git, matches a pattern without one at any depth.
+  The file protects the upload only while gcloudignore is enabled (the default) or
+  `--ignore-file=.gcloudignore` is passed, so M8's `deploy.sh` passes that flag.
+  Check the upload list locally (no cloud call) with:
 
   ```sh
   gcloud meta list-files-for-upload .
@@ -71,7 +74,9 @@ in the image) and add `--env-file .env` to `docker run`.
 The D8 spike (ADR 0052, evidence `planning/evidence/gcp-prep-d8-spike-20261027.json`)
 ran a throwaway FastAPI 0.162.0 and uvicorn 0.54.0 service on Cloud Run in
 `us-west2`. It used the app's stream headers and keep-alive comment, and the same
-`exec uvicorn ... --port ${PORT:-8080}` command shape as this image. Results:
+`exec uvicorn ... --port ${PORT:-8080}` command shape as this image, but served
+with h11 on asyncio, while this image serves with httptools on uvloop (both are
+installed as chromadb dependencies). Results:
 
 - Every SSE frame arrived as it was produced, over HTTP/2 and HTTP/1.1, for GET and
   for POST with a JSON body. Arrival gaps matched the server's intervals with a
@@ -81,15 +86,20 @@ ran a throwaway FastAPI 0.162.0 and uvicorn 0.54.0 service on Cloud Run in
 - `Cache-Control: no-cache, no-store, no-transform` and `X-Accel-Buffering: no`
   reached the client unchanged.
 
-So the app needs no extra configuration against response buffering. M8 repeats the
-check with the real app (T-UI-06 live).
+So no extra configuration against response buffering was needed for the spike's
+server stack. M8's live T-UI-06 check is the proof for this image.
 
 ## Shutdown on Cloud Run
 
-Cloud Run sends SIGTERM, then SIGKILL 10 seconds later. uvicorn runs as PID 1 and
-gives open requests 4 seconds, then cancels them and runs the app's lifespan
-cleanup. A cancelled chat stream's own cleanup is bounded at 5 seconds, so
-shutdown ends before the SIGKILL.
+Cloud Run sends SIGTERM, then SIGKILL 10 seconds later. `tini` is PID 1 and passes
+the signal to uvicorn. During the first seconds after start, before uvicorn has a
+handler, the signal ends the process at once. After that, uvicorn gives open
+requests 4 seconds, then cancels what remains and runs the app's lifespan cleanup.
+A cancelled chat stream's own cleanup is bounded at 5 seconds, so even that case
+ends before the SIGKILL. A stream open at SIGTERM should end with an `error` frame
+(`server_shutting_down`) and `done`; that is M6's fix (K8), checked by the
+`stream-at-sigterm` scenario after the M6 merge. With `tini -e 143`, uvicorn's
+re-raised SIGTERM exits with code 0.
 
 ## Size, memory, and start time (local, provisional)
 
@@ -107,8 +117,12 @@ Measured on this Mac with the native linux/arm64 image under `--memory 1g --cpus
 
 Chroma opens every index file for writing, so the first open copies the whole
 index (about 254 MiB) into the container's writable layer. On Cloud Run that layer
-is in memory, so expect about 490 MiB at idle there. Memory during a real turn
-with real providers has not been measured yet.
+is in memory. The run checks therefore add the writable layer to the measured
+memory and require the total to stay under 1 GiB. Configured provider SDKs add
+about 110 MiB on the first turn, so the charged total is about 600 MiB after one
+turn. Memory during a real turn with real providers is measured by keyed run B.
+The table above is from the first provisional run; the current figures are in the
+latest summary under `planning/evidence/`.
 
 ## Container checks
 
@@ -124,8 +138,24 @@ python3 scripts/verify_container.py suite --image csci599-a2:local # tests insid
 python3 scripts/verify_container.py run --image csci599-a2:local --scenario no-keys
 ```
 
-Scenarios for `run`: `no-keys`, `read-only` (read-only root filesystem with a
-tmpfs `/tmp`), `read-only-no-tmp`, `tavily-unreachable`, `no-network`,
-`stream-at-sigterm`, and `keys`. Each one runs with `--memory 1g --cpus 1`. Only
-`keys` uses real credentials, passed to Docker with `--env-file`. It makes paid
-chat turns only with `--paid-turns N`.
+- `image`: the configuration, history, and labels; the forbidden-path rules on the
+  final filesystem and on every layer; ownership; the code and data identical to
+  this directory; the installed packages equal to the pins of `requirements.txt`;
+  and a Gitleaks scan with no file left out. Files Gitleaks skips by name or by
+  content type (SQLite, executables, archives) are scanned as text, and a
+  self-test proves the scan finds fake keys inside such files.
+- `suite`: `verify_index` and the application test suite inside the image, as the
+  runtime user with no network, on the image's own platform.
+- `run`, scenarios: `no-keys`, `read-only` (read-only root filesystem with a tmpfs
+  `/tmp`), `read-only-no-tmp`, `tavily-unreachable`, `no-network` (its turn is sent
+  from inside the container), `port-9090`, `sigterm-during-startup`,
+  `stream-at-sigterm`, and `keys`. Each one runs with `--memory 1g --cpus 1`. Every
+  captured text is checked for leaks (Gitleaks, a Tavily-key pattern, the sentinel
+  key). For `keys`, the real values of the env file are also compared with the
+  captured text, inside a throwaway container, so they never reach the script.
+- Only `keys` uses real credentials, passed to Docker with `--env-file`. Its paid
+  chat turns (keyed run B) run only with `--paid-turns N`. They come from
+  `evaluation/m7/m5-live-set-v1.json` (the M5 8-turn live set), with a spend cap,
+  a per-turn power and sleep guard, and a comparison with the native results.
+- `--expect-platform linux/amd64` on `image`, `suite`, or `run` asserts the image
+  platform Cloud Run needs.

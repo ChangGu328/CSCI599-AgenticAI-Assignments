@@ -23,7 +23,9 @@ check rejects unanchored rules.
 
 - A probe with a planted fake token showed that Gitleaks 8.30.1's default
   configuration skips some paths and file types by name: everything under
-  `site-packages`, and `.bin` files, among others. File content is always scanned,
+  `site-packages`, and `.bin` files, among others. File content is always scanned
+  (**correction:** not so; Gitleaks also skips SQLite, ELF, and archive types by
+  content, (Corrected by [ADR 0055](0055-m7-review-fixes-and-corrections.md), K13, K18.)),
   binary or not.
 - So the first image scan's "0 findings" did not cover the 41,727 files of
   `/opt/venv` or the four HNSW `.bin` files of the index.
@@ -90,6 +92,9 @@ check rejects unanchored rules.
 - These are trial runs; the evidence runs are recorded separately.
 
 ## 6. Addendum (2026-10-27, after the evidence runs): the in-place index is copied up
+
+**Correction:** configured provider SDKs add about 110 MiB on the first turn, so the
+charged total is about 600 MiB after one turn, not 490. (Corrected by [ADR 0055](0055-m7-review-fixes-and-corrections.md), K11.)
 
 - After the warm-up opened the index in place (sentinel OpenAI key aimed at a
   closed local port), `/proc/1/fdinfo` showed `chroma.sqlite3` and all four HNSW

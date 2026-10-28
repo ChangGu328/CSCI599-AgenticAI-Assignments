@@ -73,6 +73,9 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 CLOUD_RUN_SIGTERM_GRACE_SECONDS = 10
+# The Dockerfile's --timeout-graceful-shutdown (ADR 0055 decision 9; the contract
+# check reads the Dockerfile itself).
+GRACEFUL_SHUTDOWN_SECONDS = 4.0
 CONTAINER_PORT = 8080
 RUNTIME_UID = 10001
 APP_DIR = "app"
@@ -3221,6 +3224,37 @@ def stop_container(name: str, issues: list[str]) -> dict[str, Any]:
     return outcome
 
 
+# M6's shutdown contract for a stream open at SIGTERM (ADR 0046 there, K8 here):
+# the turn is cancelled within SHUTDOWN_CANCEL_SECONDS, then the client gets an
+# error frame with this code and done with status "error".
+SHUTDOWN_ERROR_CODE = "server_shutting_down"
+SHUTDOWN_CANCEL_SECONDS = 3.0
+
+
+def sigterm_stream_issues(
+    frames: Sequence[tuple[str, str]], ended_after: float | None, graceful: float
+) -> list[str]:
+    """The stream open at SIGTERM must end with error (server_shutting_down) then
+    done (status error), inside uvicorn's graceful window (strict; fails until M6's
+    fix for K8 is merged)."""
+    events = [event for event, _ in frames]
+    issues: list[str] = []
+    if events[-2:] != ["error", "done"]:
+        return ["the stream open at SIGTERM ended without an error frame and done (K8)"]
+    try:
+        error = json.loads(frames[-2][1])
+        done = json.loads(frames[-1][1])
+    except json.JSONDecodeError:
+        return ["the final frames at SIGTERM are not JSON"]
+    if error.get("code") != SHUTDOWN_ERROR_CODE:
+        issues.append(f"the error frame at SIGTERM has code {error.get('code')}")
+    if done.get("status") != "error":
+        issues.append(f"done at SIGTERM has status {done.get('status')}")
+    if ended_after is None or ended_after >= graceful:
+        issues.append("the stream did not end inside uvicorn's graceful-shutdown window")
+    return issues
+
+
 def stop_during_stream(name: str, port: int, issues: list[str], texts: list[str]) -> dict[str, Any]:
     """Open a chat stream that a never-answering provider holds, then stop."""
     seen: list[str] = []
@@ -3228,6 +3262,7 @@ def stop_during_stream(name: str, port: int, issues: list[str], texts: list[str]
 
     def client() -> None:
         holder["chat"] = stream_chat("127.0.0.1", port, f"m7-{secrets.token_hex(6)}", seen.append)
+        holder["ended"] = time.monotonic()
 
     thread = threading.Thread(target=client, daemon=True)
     thread.start()
@@ -3236,21 +3271,22 @@ def stop_during_stream(name: str, port: int, issues: list[str], texts: list[str]
         time.sleep(0.1)
     time.sleep(2.0)  # Let the turn reach the provider call.
     open_before_stop = thread.is_alive()
+    sent = time.monotonic()
     outcome = stop_container(name, issues)
     thread.join(timeout=30)
     chat = holder.get("chat") or {}
     texts.append(str(chat.get("raw", "")))
-    events = [event for event, _ in chat.get("frames") or []]
+    frames: list[tuple[str, str]] = chat.get("frames") or []
+    ended = holder.get("ended")
+    ended_after = round(float(ended) - sent, 3) if isinstance(ended, float) else None
     outcome["stream_open_at_sigterm"] = open_before_stop
     outcome["frames_before_stop"] = len(seen)
     outcome["client_saw_end"] = not thread.is_alive()
-    outcome["last_frames"] = events[-2:]
+    outcome["stream_ended_after_sigterm_seconds"] = ended_after
+    outcome["last_frames"] = [event for event, _ in frames][-2:]
     if not open_before_stop:
         issues.append("the stream had already ended before SIGTERM; the case was not exercised")
-    if events[-2:] != ["error", "done"]:
-        # K8: the client must learn that the turn stopped. The app change is M6's;
-        # this assertion stays strict, so the scenario fails until it lands.
-        issues.append("the stream open at SIGTERM ended without an error frame and done (K8)")
+    issues += sigterm_stream_issues(frames, ended_after, GRACEFUL_SHUTDOWN_SECONDS)
     return outcome
 
 

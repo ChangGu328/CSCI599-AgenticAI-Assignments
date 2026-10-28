@@ -67,6 +67,9 @@ when M6 lands.
   hand-merged; shared documents are edited only where M7 must.
 - A provisional pass could be mistaken for a gate pass. Mitigation: every
   provisional evidence file says "provisional" and names its base revision.
+  **Correction:** this held only from `f8891ea` on: earlier per-check reports had
+  no base revision, three had no label, and all recorded `dirty: true`.
+  (Corrected by [ADR 0055](0055-m7-review-fixes-and-corrections.md), K34.)
 
 ## Consequences
 

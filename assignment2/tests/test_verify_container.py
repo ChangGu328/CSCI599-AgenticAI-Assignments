@@ -853,6 +853,31 @@ class KeyedRunTests(unittest.TestCase):
                 vc.load_turn_set(path)
 
 
+class SigtermStreamTests(unittest.TestCase):
+    """K8 as M6 implements it: error (server_shutting_down), then done (error)."""
+
+    def test_the_m6_contract_passes(self) -> None:
+        good = frames(
+            ("trace", {"type": "llm_route"}),
+            ("error", {"turn_id": "t", "code": "server_shutting_down", "message": "m"}),
+            ("done", {"turn_id": "t", "session_id": "s", "status": "error"}),
+        )
+        self.assertEqual([], vc.sigterm_stream_issues(good, 3.2, 4.0))
+        self.assertTrue(vc.sigterm_stream_issues(good, 4.5, 4.0))
+
+    def test_a_dropped_stream_or_another_code_fails(self) -> None:
+        dropped = frames(("trace", {"type": "llm_route"}), ("trace", {"type": "x"}))
+        self.assertTrue(vc.sigterm_stream_issues(dropped, 1.0, 4.0))
+        other = frames(("error", {"code": "stream_failed"}), ("done", {"status": "error"}))
+        self.assertTrue(
+            any("code stream_failed" in i for i in vc.sigterm_stream_issues(other, 1.0, 4.0))
+        )
+
+    def test_the_constant_matches_the_dockerfile(self) -> None:
+        facts, _ = vc.dockerfile_issues(DOCKERFILE, CANCEL_WAIT)
+        self.assertEqual(vc.GRACEFUL_SHUTDOWN_SECONDS, facts["graceful_shutdown_seconds"])
+
+
 class LeakPatternTests(unittest.TestCase):
     def test_tavily_patterns(self) -> None:
         key = "tvly-dev-" + "".join(secrets.choice(string.ascii_letters) for _ in range(32))

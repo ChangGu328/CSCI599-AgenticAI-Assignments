@@ -76,7 +76,9 @@ created.
 
 - No change to the app's streaming headers or keep-alive is needed; the image runs
   the same uvicorn version and command shape as the spike. The deployment docs
-  cite the result.
+  cite the result. **Correction:** the spike served with h11 on asyncio, the image
+  with httptools on uvloop; the D8 result holds for the spike's stack, and M8's live
+  T-UI-06 check is the proof for the image. (Corrected by [ADR 0055](0055-m7-review-fixes-and-corrections.md), K31.)
 - M7 stays local: no push to `csci599-a2`, no Cloud Build, no deploy (ADR 0050).
 
 ## M8 inputs (the record's list, plus this session's notes)

@@ -40,7 +40,9 @@
      handout's python:3.13-slim)"; if the owner keeps 3.13.18, that sentence needs
      an update in this branch.
    - The digest is pinned so the image verified in M7 is the image M8 deploys; it
-     is re-resolved and recorded at the post-M6 gate build.
+     is re-resolved and recorded at the post-M6 gate build. **Correction:** the pin
+     fixes the base only; each platform's image and M8's Cloud Build image are
+     verified for themselves. (Corrected by [ADR 0055](0055-m7-review-fixes-and-corrections.md), K2, K28.)
 2. **Dependencies.** The build stage creates `/opt/venv` and installs only
    `requirements.txt` (the hashed export of `uv.lock`) with `--require-hashes` and
    `--only-binary=:all:`, then runs `pip check`. No compiler is installed or
@@ -54,7 +56,10 @@
    `--chown=10001:10001`, because Chroma 1.5.9 writes to `chroma.sqlite3` even
    when it only reads (ADR 0036). The read-only copy of ADR 0036 stays a
    fallback; on Cloud Run it would cost about 254 MiB of instance memory, since
-   the container filesystem is in memory (container contract).
+   the container filesystem is in memory (container contract). **Correction:**
+   opening the index in place copies it into the same in-memory layer, at about
+   the same cost; owning it saves start time and the `/tmp` dependency only.
+   (Corrected by [ADR 0055](0055-m7-review-fixes-and-corrections.md), K3, K32.)
 4. **Content.** `.dockerignore` is an allowlist: `*`, then only `main.py`,
    `requirements.txt`, `src`, `static`, `chroma_index`, the tracked chunk plan
    `data/corpus/manifest-v2.json` (so `python -m src.rag.verify_index` can check
@@ -72,7 +77,8 @@
    directory is re-included and then emptied again before its files.
    - **Correction (recorded 2026-10-27T22:25:56Z, after the first image build).** The first
      version re-emptied the data directories with unanchored rules (`data/*`),
-     which gitignore syntax also matches at `src/data/`. Its upload was 80 files
+     which gcloud's matcher also matches at `src/data/` (not gitignore syntax:
+     git anchors a pattern with a slash; (Corrected by [ADR 0055](0055-m7-review-fixes-and-corrections.md), K6.)). Its upload was 80 files
      and silently lacked `src/data/` (the metadata database builder and the SQL
      tool), so a Cloud Build image would have failed to import the Data Agent's
      tool. `verify_container.py context` found it by comparing the upload with the
@@ -82,7 +88,9 @@
      files: the Dockerfile, `.dockerignore`, and the 81 files of the build context.
 6. **Entry point.** `CMD ["sh", "-c", "exec uvicorn main:app --host 0.0.0.0
    --port \"${PORT:-8080}\" --timeout-graceful-shutdown 4"]`.
-   - `exec` makes uvicorn PID 1, so it receives SIGTERM itself.
+   - `exec` makes uvicorn PID 1, so it receives SIGTERM itself. **Correction:**
+     only once uvicorn's handler exists (about 2 s after start); tini is now PID 1.
+     (Corrected by [ADR 0055](0055-m7-review-fixes-and-corrections.md), K1, K9.)
    - It uses `uvicorn main:app` as the handout names it, not `python main.py`
      (which binds `127.0.0.1` unless `HOST` or `K_SERVICE` is set).
    - Shutdown budget: Cloud Run sends SIGKILL 10 seconds after SIGTERM. uvicorn
@@ -111,6 +119,9 @@
   serve the page and a chunk, stream one chat turn ending with `done`, stop
   within the SIGTERM grace period with exit code 0 and a completed lifespan
   shutdown, and keep a random sentinel key out of logs, `/health`, and frames.
+  **Correction:** `no-network` streamed no turn until `f8891ea`, and the probes
+  did not test the key rules; the checks are listed in ADR 0055.
+  (Corrected by [ADR 0055](0055-m7-review-fixes-and-corrections.md), K5, K10, K35.)
 - `stream-at-sigterm` holds a chat stream open with a local stand-in for the
   provider (a socket in a sibling container that accepts and never answers, set
   through `OPENAI_BASE_URL`), then sends SIGTERM. It is a fault injection, not a
