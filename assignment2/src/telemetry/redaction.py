@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import logging
 import re
-import unicodedata
 from collections.abc import Iterable, Mapping
 from typing import Any, Final
 from urllib.parse import parse_qsl, urlsplit
@@ -26,7 +25,30 @@ from src.config import Settings, redact_url
 REDACTED: Final = "[redacted]"
 # Loggers that would print request URLs or connection details.
 HTTP_LOGGERS: Final = ("httpx", "httpcore", "mcp")
-_URL = re.compile(r"https?://[^\s'\"<>()\[\]{}]+")
+# Characters that end a URL's authority; a non-ASCII character whose NFKC form holds one
+# makes urlsplit reject the URL (ADR 0039).
+_AUTHORITY_DELIMITERS: Final = frozenset("/?#@:")
+# Every non-ASCII code point whose NFKC form holds an authority delimiter (Unicode
+# 15.1, Python 3.13), such as U+FF1A and U+FF1F; tests/app/test_m6_url_chain_scrub.py
+# recomputes the set. A URL's authority ends at one of them, as in Chinese or Japanese
+# text where a fullwidth colon or question mark follows the host directly.
+_AUTHORITY_STOPS: Final = "".join(
+    map(
+        chr,
+        (
+            0x2047, 0x2048, 0x2049, 0x2100, 0x2101, 0x2105, 0x2106, 0x2A74, 0xFE13, 0xFE16,
+            0xFE55, 0xFE56, 0xFE5F, 0xFE6B, 0xFF03, 0xFF0F, 0xFF1A, 0xFF1F, 0xFF20,
+        ),
+    )
+)  # fmt: skip
+# One linear scan: the authority stops at "/", "?", "#", or one of those characters;
+# only an authority that ended at "/", "?", or "#" continues with a path, query, or
+# fragment. The rest of the text is then scanned for the next URL, so a long run of
+# chained URLs never recurses (review finding B6).
+_URL = re.compile(
+    rf"https?://[^\s'\"<>()\[\]{{}}/?#{re.escape(_AUTHORITY_STOPS)}]*"
+    rf"(?:[/?#][^\s'\"<>()\[\]{{}}]*)?"
+)
 # Query parameter names that carry credentials, matched exactly (case-insensitive), so
 # ordinary parameters such as author= or keyword= are kept (review finding).
 CREDENTIAL_PARAMS: Final = frozenset(
@@ -54,9 +76,6 @@ CREDENTIAL_PARAMS: Final = frozenset(
 _CREDENTIAL_ASSIGNMENT = re.compile(
     r"((?:tavily)?api[-_]?key|access[-_]?token|secret)=(?!\[)([^&\s'\"]+)", re.IGNORECASE
 )
-# Characters that end a URL's authority; a non-ASCII character whose NFKC form holds one
-# makes urlsplit reject the URL (ADR 0039).
-_AUTHORITY_DELIMITERS: Final = frozenset("/?#@:")
 MAX_STRING_CHARS: Final = 20_000
 # A run of at least this many characters that matches the start of a configured secret
 # is masked too, so a key that a model's output cut short never shows (final-review C1,
@@ -95,19 +114,12 @@ def _scrub_url_text(url: str) -> str:
 def _unsplittable(url: str) -> str:
     """A URL that urlsplit rejects (ADR 0039; final-review R1, ADR 0040).
 
-    Usually a fullwidth character such as U+FF1F or U+FF1A follows the host directly,
-    as in Chinese or Japanese text. The URL then ends at that character: the part
-    before it is checked as a URL, and the rest of the text is given back and scanned
-    for further URLs, so ordinary text is never removed and a second pass changes
-    nothing. For any other cause only the scheme and host text are kept, never the
-    query or user info, and a marker shows that something was removed."""
+    A fullwidth character such as U+FF1F or U+FF1A right after the host no longer
+    gets here: `_URL` already ends the URL at it, so ordinary text after it is kept
+    and scanned for further URLs (review finding B6). For any other cause only the
+    scheme and host text are kept, never the query or user info, and a marker shows
+    that something was removed."""
     scheme, _, rest = url.partition("://")
-    for index, char in enumerate(rest):
-        if char in "/?#":
-            break
-        if not char.isascii() and _AUTHORITY_DELIMITERS & set(unicodedata.normalize("NFKC", char)):
-            head = f"{scheme}://{rest[:index]}"
-            return _scrub_url_text(head) + _URL.sub(_scrub_url, rest[index:])
     host = rest.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0].rpartition("@")[2]
     kept = f"{scheme}://{host}"
     if kept == url:
