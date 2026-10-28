@@ -1,6 +1,7 @@
-"""T-PKG-01 and T-PKG-02 for the source ZIP tool, `scripts/package_source.py` (SUB-02,
-SUB-03, SUB-12). The clean reproduction, T-PKG-03, installs packages and runs the whole
-suite, so it runs as `package_source.py reproduce` with a recorded report, not here.
+"""T-PKG-01, T-PKG-02, and the offline part of T-PKG-04 for the source ZIP tool,
+`scripts/package_source.py` (SUB-02, SUB-03, SUB-12, SUB-14). The clean reproduction,
+T-PKG-03, installs packages and runs the whole suite, so it runs as
+`package_source.py reproduce` with a recorded report, not here.
 
 Fixture trees and Git repositories are built in temporary directories; the values that
 look like secrets are synthetic path probes, never real credentials.
@@ -8,6 +9,7 @@ look like secrets are synthetic path probes, never real credentials.
 
 from __future__ import annotations
 
+import ast
 import io
 import json
 import shutil
@@ -27,7 +29,9 @@ from scripts.package_source import (
     _step,
     build_package,
     classify,
+    compare_sources,
     gitleaks_scan,
+    is_production,
     verify_package,
 )
 
@@ -369,3 +373,132 @@ def test_the_head_commit_packages_cleanly(tmp_path: Path) -> None:
         tree = extracted / "assignment2"
         scan = gitleaks_scan(tree, tree / ".gitleaks.toml")
         assert scan["ran"] and scan["findings"] == 0, scan
+
+
+@pytest.mark.parametrize(
+    ("path", "production"),
+    [
+        ("src/graph/supervisor.py", True),
+        ("static/app.js", True),
+        ("data/corpus/manifest-v2.json", True),
+        ("main.py", True),
+        ("requirements.txt", True),
+        ("uv.lock", True),
+        ("Dockerfile", True),
+        (".gcloudignore", True),
+        ("deploy.sh", True),
+        (".env.example", True),
+        ("src/eval/ragas_eval.py", False),
+        ("docs/architecture.md", False),
+        ("README.md", False),
+        ("PROCESS_LOG.md", False),
+        ("planning/STATUS.md", False),
+        ("tests/app/test_packaging.py", False),
+        ("scripts/package_source.py", False),
+    ],
+)
+def test_the_production_file_set(path: str, production: bool) -> None:
+    """ADR 0071: what the service runs or is built from, without the evaluation runner."""
+    assert is_production(path) is production
+
+
+def manifest_of(tmp_path: Path, name: str, source: Path) -> str:
+    manifest = build_package(tmp_path / name, source_dir=source)
+    zip_path = built_zip(manifest, tmp_path / name)
+    return str(zip_path.with_name(zip_path.stem + ".manifest.json"))
+
+
+def test_compare_passes_when_only_documents_and_evaluation_code_change(tmp_path: Path) -> None:
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    accepted = manifest_of(tmp_path, "accepted", source)
+    (source / "README.md").write_text("# finished documentation\n", encoding="utf-8")
+    (source / "src/eval").mkdir()
+    (source / "src/eval/ragas_eval.py").write_text("RUNS = 1\n", encoding="utf-8")
+    report = compare_sources(accepted, manifest_of(tmp_path, "release", source))
+    assert report["passed"] and report["other_files_differing"] == 2
+    # requirements.txt, .env.example, main.py, src/a.py, data/corpus/manifest-v2.json
+    assert report["production_files"] == {"accepted": 5, "release": 5}
+
+
+@pytest.mark.parametrize(
+    ("change", "field", "path"),
+    [
+        ({"src/a.py": "VALUE = 2\n"}, "changed", "src/a.py"),
+        ({"src/b.py": "NEW = 1\n"}, "added", "src/b.py"),
+        ({"main.py": None}, "removed", "main.py"),
+        ({"requirements.txt": PINNED + "httpx==0.28.1\n"}, "changed", "requirements.txt"),
+    ],
+)
+def test_compare_fails_on_any_production_change(
+    tmp_path: Path, change: dict[str, str | None], field: str, path: str
+) -> None:
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    accepted = manifest_of(tmp_path, "accepted", source)
+    for name, body in change.items():
+        if body is None:
+            (source / name).unlink()
+        else:
+            (source / name).write_text(body, encoding="utf-8")
+    report = compare_sources(accepted, manifest_of(tmp_path, "release", source))
+    assert not report["passed"] and report[field] == [path], report
+
+
+def test_compare_reads_a_zip_and_rejects_a_tampered_one(tmp_path: Path) -> None:
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    out = tmp_path / "out"
+    zip_path = built_zip(build_package(out, source_dir=source), out)
+    release = str(zip_path.with_name(zip_path.stem + ".manifest.json"))
+    assert compare_sources(str(zip_path), release)["passed"]
+    tampered = tmp_path / "tampered.zip"
+    rewrite(zip_path, tampered, {"assignment2/src/a.py": b"VALUE = 9\n"})
+    with pytest.raises(PackagingError, match="fails verification"):
+        compare_sources(str(tampered), release)
+
+
+def test_an_empty_production_set_never_passes(tmp_path: Path) -> None:
+    manifest = tmp_path / "docs-only.manifest.json"
+    files = [{"path": "README.md", "sha256": FAKE_HASH, "bytes": 1}]
+    manifest.write_text(json.dumps({"source": {"mode": "directory"}, "files": files}))
+    report = compare_sources(str(manifest), str(manifest))
+    assert report["production_files"] == {"accepted": 0, "release": 0}
+    assert not report["passed"]
+
+
+@needs_git
+def test_compare_between_commits(tmp_path: Path) -> None:
+    repo, assignment = make_repo(tmp_path)
+    accepted = git(repo, "rev-parse", "HEAD")
+    (assignment / "README.md").write_text("# docs after deployment\n", encoding="utf-8")
+    git(repo, "commit", "-qam", "docs")
+    docs = compare_sources(f"git:{accepted}", "git:HEAD", root=assignment)
+    assert docs["passed"] and docs["accepted"]["commit"] == accepted
+    (assignment / "src/a.py").write_text("VALUE = 5\n", encoding="utf-8")
+    git(repo, "commit", "-qam", "late fix")
+    late = compare_sources(f"git:{accepted}", "git:HEAD", root=assignment)
+    assert not late["passed"] and late["changed"] == ["src/a.py"]
+
+
+def imported_modules(path: Path) -> set[str]:
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    names: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            names.add(node.module)
+            names.update(f"{node.module}.{alias.name}" for alias in node.names)
+    return names
+
+
+def test_no_production_module_imports_the_evaluation_runner() -> None:
+    """ADR 0071 leaves src/eval/ out of the production set only while this holds."""
+    sources = [ASSIGNMENT_ROOT / "main.py", *(ASSIGNMENT_ROOT / "src").rglob("*.py")]
+    for path in sources:
+        relative = path.relative_to(ASSIGNMENT_ROOT).as_posix()
+        if not is_production(relative):
+            continue
+        bad = {n for n in imported_modules(path) if n == "src.eval" or n.startswith("src.eval.")}
+        assert not bad, (relative, bad)

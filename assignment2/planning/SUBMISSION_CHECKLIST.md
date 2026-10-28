@@ -15,7 +15,7 @@
 | # | Handout Section 5 item | What goes to Brightspace | Where it comes from | Ready when | State at the preparation head |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Live deployment URL, public, answers arbitrary reasonable queries | The Cloud Run URL, in the submission text | `README.md` "Live URL" line; `deploy.sh` output (M8) | M8 complete: T-DEP-01, T-DEP-02, T-LIVE-01 to T-LIVE-09, GT-01 to GT-15 live, the live held-out suite; T-LIVE-01 again on the day of submission | Not deployed (M8 pending) |
-| 2 | Source code ZIP without `.env`, generated index, or secrets; with pinned `requirements.txt` and placeholder `.env.example` | The ZIP built from the accepted commit | `python3 scripts/package_source.py build --commit <accepted> --final` | T-PKG-01, T-PKG-02 (`verify --gitleaks assignment`), T-PKG-03 (`reproduce`) pass on that exact ZIP; release manifest saved as evidence | Tool and its tests committed; the final ZIP is not built (it must come from the final commit) |
+| 2 | Source code ZIP without `.env`, generated index, or secrets; with pinned `requirements.txt` and placeholder `.env.example` | The ZIP built from the accepted commit | `python3 scripts/package_source.py build --commit <accepted> --final` | T-PKG-01, T-PKG-02 (`verify --gitleaks assignment`), T-PKG-03 (`reproduce`), and T-PKG-04 (`compare` with the accepted commit) pass on that exact ZIP; release manifest saved as evidence | Tool and its tests committed; the final ZIP is not built (it must come from the final commit) |
 | 3 | `docs/architecture.md` (diagram with state schema, agent responsibilities and tools, routing table, RAG shape, durable-state design) | Inside the ZIP; also attached on its own if the form allows files | `docs/architecture.md` | No "Pending" block left; `tests/app/test_architecture_doc.py` passes; T-DOC-01 to T-DOC-05 review against the final build | Assembled draft with Pending blocks for M6 to M9 |
 | 4 | `docs/evaluation.md` (RAGAS four metrics, latency with TTFT and cold versus warm, cost per query, provider comparison) | Inside the ZIP; also on its own if allowed | `docs/evaluation.md` (M9) | T-EVAL-01 to T-EVAL-05 and T-ROUTE-04 pass | Missing (M9 pending) |
 | 5 | `PROCESS_LOG.md`, 200 to 300 words, four sections | Inside the ZIP; also on its own if allowed | `PROCESS_LOG.md`, written by the owner | T-DOC-06: owner-authored, four sections, word count checked, facts block removed | Skeleton only (headings, placeholders, facts block) |
@@ -30,10 +30,13 @@
    run `verify --gitleaks assignment` and `reproduce` on that exact ZIP. Save the build
    output, the verification report, and the reproduction report as new immutable files
    under `planning/evidence/`, and record events for them.
-4. Release linkage (audit G61; the rule is an open owner decision, Section 4): the
-   release manifest names the commit, the ZIP digest, and the internal manifest
-   digest; the deployed image's source commit and digest and the Cloud Run revision are
-   recorded beside them.
+4. Release linkage (T-PKG-04, ADR 0071): run `package_source.py compare --accepted
+   git:<C> --release <zip>` (C is the commit whose image passed the M8 live checks), and
+   the same comparison between C and the commit of every acceptance evidence file; every
+   comparison must show identical production files. Read the deployed revision's
+   `commit-sha` label and image digest with value-free formats. Save the immutable
+   release manifest with C, the ZIP's commit, the ZIP and internal-manifest digests, the
+   image digest, and the revision.
 5. On the day of submission, run the live health and RAG smoke check (T-LIVE-01)
    against the URL that will be submitted.
 
@@ -48,9 +51,11 @@
 
 ## 4. Open decisions for the owner (not decided here)
 
+The release-linkage rule (G61) is decided: ADR 0071, approved by the coordinating
+session.
+
 | Item | Question | Why it matters |
 | --- | --- | --- |
 | G35 | How the ZIP and the README handle the 246 reviewed recorder digests that stock Gitleaks rules report in `planning/events/` | A grader scanning the ZIP with default rules sees "leaks found: 246"; leaving the events out removes the provenance ledger from the ZIP |
-| G61 | Which rule ties the ZIP and the Cloud Run revision to the accepted build, and what happens after a later production change | Evidence covers one build; a later change could make the ZIP or the deployed code differ from what was tested |
 | Q3 | When and how to submit | Decided by the owner closer to the due time |
 | G34, G52, G56 | How long the URL must keep answering after submission, and how that is watched | The URL is graded live after the due time |

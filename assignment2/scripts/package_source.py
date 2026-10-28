@@ -5,6 +5,7 @@ Run from the `assignment2` directory with the standard library only:
     python3 scripts/package_source.py build --commit HEAD --output .artifacts/release
     python3 scripts/package_source.py verify --zip <zip> --manifest <zip>.manifest.json
     python3 scripts/package_source.py reproduce --zip <zip> --report <fresh path>
+    python3 scripts/package_source.py compare --accepted git:<C> --release <zip>
 
 `build` packages the assignment as it is in one Git commit (or, with `--source-dir`, a
 directory without Git). Paths are classified by fixed rules:
@@ -25,8 +26,10 @@ the same commit always gives the same ZIP digest. It contains `SOURCE_MANIFEST.j
 `verify` re-reads a ZIP and checks it against its manifest (T-PKG-02). `reproduce`
 extracts a ZIP into an empty temporary directory outside any repository, installs it,
 rebuilds what it can of the index without paid calls, runs the tests, and starts the
-app (T-PKG-03). Reports record steps, exit codes, and counts, never command output,
-credentials, or local absolute paths.
+app (T-PKG-03). `compare` checks that two sources (a manifest, a ZIP, or `git:<rev>`)
+have identical production files, the release-linkage rule of ADR 0071 (T-PKG-04).
+Reports record steps, exit codes, and counts, never command output, credentials, or
+local absolute paths.
 """
 
 from __future__ import annotations
@@ -121,6 +124,15 @@ ALLOWED_NAMES: Final = frozenset({".env.example"})
 
 # Excluded: generated, reproducible, or local-only.
 GENERATED_PREFIXES: Final = ("chroma_index/", "data/generated/")
+
+# Production files (ADR 0071): what the deployed service runs or is built from. The
+# evaluation runner in src/eval/ is not production, and no production module imports it.
+PRODUCTION_PREFIXES: Final = ("src/", "static/", "data/corpus/")
+NOT_PRODUCTION_PREFIXES: Final = ("src/eval/",)
+PRODUCTION_FILES: Final = frozenset(
+    {"main.py", "requirements.txt", "uv.lock", "pyproject.toml", ".env.example"}
+    | {"Dockerfile", ".dockerignore", ".gcloudignore", "deploy.sh"}
+)
 EXCLUDED_DIRECTORIES: Final = frozenset(
     {".git", ".venv", "venv", "env", "__pycache__", ".pytest_cache", ".ruff_cache"}
     | {".mypy_cache", ".tox", ".nox", ".hypothesis", "node_modules", "dist", "build"}
@@ -508,6 +520,61 @@ def gitleaks_scan(directory: Path, config: Path | None) -> dict[str, Any]:
     }
 
 
+# ------------------------------------------------------------- release linkage
+
+
+def is_production(path: str) -> bool:
+    if path.startswith(NOT_PRODUCTION_PREFIXES):
+        return False
+    return path in PRODUCTION_FILES or path.startswith(PRODUCTION_PREFIXES)
+
+
+def source_digests(spec: str, root: Path = ASSIGNMENT_ROOT) -> tuple[dict[str, str], Any]:
+    """File digests and source facts from `git:<rev>`, a ZIP, or a manifest file."""
+    if spec.startswith("git:"):
+        entries, source = git_source(root, spec[len("git:") :])
+        selection = _select(entries, mode="git", omit=())
+        return {f.path: sha256_bytes(f.data) for f in selection.files}, source
+    path = Path(spec)
+    if path.suffix == ".zip":
+        report = verify_package(path)
+        if not report["passed"]:
+            raise PackagingError(f"{path.name} fails verification: {report['problems']}")
+        with zipfile.ZipFile(path) as zf:
+            (name,) = [n for n in zf.namelist() if n.endswith("/" + MANIFEST_NAME)]
+            manifest = json.loads(zf.read(name))
+    else:
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+    return {f["path"]: f["sha256"] for f in manifest["files"]}, manifest["source"]
+
+
+def compare_sources(accepted: str, release: str, root: Path = ASSIGNMENT_ROOT) -> dict[str, Any]:
+    """T-PKG-04: the release has exactly the accepted build's production files."""
+    base, base_source = source_digests(accepted, root)
+    other, other_source = source_digests(release, root)
+    old = {p: d for p, d in base.items() if is_production(p)}
+    new = {p: d for p, d in other.items() if is_production(p)}
+    added = sorted(new.keys() - old.keys())
+    removed = sorted(old.keys() - new.keys())
+    changed = sorted(p for p in old.keys() & new.keys() if old[p] != new[p])
+    others = [
+        p
+        for p in base.keys() | other.keys()
+        if not is_production(p) and base.get(p) != other.get(p)
+    ]
+    return {
+        "check": "T-PKG-04 production-file equality (ADR 0071)",
+        "accepted": base_source,
+        "release": other_source,
+        "production_files": {"accepted": len(old), "release": len(new)},
+        "added": added,
+        "removed": removed,
+        "changed": changed,
+        "other_files_differing": len(others),
+        "passed": bool(old) and not (added or removed or changed),
+    }
+
+
 # ---------------------------------------------------------------- reproduction
 
 
@@ -820,6 +887,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         "index_manifest.json (the paid build's outputs) are copied in.",
     )
     repro.add_argument("--keep", action="store_true", help="Keep the temporary directory.")
+    compare = sub.add_parser("compare", help="Production-file equality (T-PKG-04).")
+    compare.add_argument("--accepted", required=True, help="git:<rev>, a ZIP, or a manifest.")
+    compare.add_argument("--release", required=True, help="git:<rev>, a ZIP, or a manifest.")
+    compare.add_argument("--report", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == "build":
@@ -831,6 +902,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 final=args.final,
             )
             report = {k: v for k, v in report.items() if k != "files"}
+        elif args.command == "compare":
+            report = compare_sources(args.accepted, args.release)
+            if args.report:
+                _write_report(args.report, report)
         elif args.command == "verify":
             report = verify_package(args.zip, args.manifest)
             if args.gitleaks != "none":

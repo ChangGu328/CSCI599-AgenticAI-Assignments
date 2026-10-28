@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "5c1d129c26c12a596d62213b2df431969c8f2f96",
+  "id": "01793150413206893000-c2dfa7a50007",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "ADR 0071 compare subcommand: scripts/package_source.py compare checks that two sources (git:<rev>, a verified ZIP, or a manifest) have identical production files (src/ except src/eval/, static/, data/corpus/, main.py, requirements.txt, uv.lock, pyproject.toml, .env.example, Dockerfile, .dockerignore, .gcloudignore, deploy.sh) and counts other differences; 26 new tests including a guard that no production module imports src.eval; README and the submission checklist describe T-PKG-04. On real commits d528e58 and 5c1d129 the 76 production files are identical.",
+  "timestamp_utc": "2026-10-28T01:20:13.206955+00:00"
+}

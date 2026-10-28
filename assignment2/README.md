@@ -152,6 +152,7 @@ evaluations need an explicit `--online` or `--live URL` flag and the keys in `.e
 python3 scripts/package_source.py build --commit HEAD --output .artifacts/release
 python3 scripts/package_source.py verify --zip <zip> --manifest <zip>.manifest.json --gitleaks assignment
 python3 scripts/package_source.py reproduce --zip <zip> --report <fresh path>
+python3 scripts/package_source.py compare --accepted git:<accepted commit> --release <zip>
 ```
 
 `build` packages the assignment as committed, leaves out `.env`, keys, the generated
@@ -160,7 +161,8 @@ ZIP is deterministic for a commit and contains `SOURCE_MANIFEST.json` with the c
 and every file's SHA-256; the release manifest beside it adds the ZIP's digest.
 `verify` checks a ZIP against its manifest; `reproduce` extracts it into an empty
 directory, installs, rebuilds what it can of the index without paid calls, runs the
-tests, and starts the app.
+tests, and starts the app; `compare` checks that the ZIP has exactly the production
+files of the build that was deployed and accepted (ADR 0071).
 
 ## Deploy to Cloud Run (fresh Google Cloud project)
 
