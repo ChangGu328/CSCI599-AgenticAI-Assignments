@@ -2222,7 +2222,8 @@
     }
     if (elsewhere) {
       startNewSession();
-      showNotice("This tab is a copy of another open tab, so it starts its own conversation; the other tab keeps the earlier one.", "restore");
+      // Its own kind, so a question that waited for the check does not clear it (U3).
+      showNotice("This tab is a copy of another open tab, so it starts its own conversation; the other tab keeps the earlier one.", "copy");
     } else {
       restoreSession(savedSession, generation);
     }

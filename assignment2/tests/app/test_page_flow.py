@@ -2565,3 +2565,5 @@ def test_a_question_sent_during_the_tab_check_goes_to_this_tabs_own_session() ->
     assert [r["body"]["session_id"] for r in out["requests"]] == [shot["storage"][KEY]]
     assert shot["storage"][KEY] != OLD
     assert shot["turns"][-1]["status"].startswith("Answered in")
+    # The copy notice stays after the waiting question goes out (found in the browser).
+    assert not shot["notice"]["hidden"] and shot["notice"]["text"] == COPY_NOTICE
