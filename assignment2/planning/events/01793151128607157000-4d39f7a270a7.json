@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "35aade75d52c011fd6bffac057b905e972d2dc74",
+  "id": "01793151128607157000-4d39f7a270a7",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "F (G84) doubles: with --usage-limits ok, near_limit, or limit_reached the labeled UI doubles harness adds a double of the M6 usage_limits health component in the amended shape (status ok or degraded, a separate state, spend, rate, reset, scope, refused counts, detail); a reached limit makes the overall status degraded. Without the flag /health is the app's own.",
+  "timestamp_utc": "2026-10-28T01:32:08.607171+00:00"
+}

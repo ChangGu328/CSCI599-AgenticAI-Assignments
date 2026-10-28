@@ -40,6 +40,9 @@ refusal (HTTP 429 with Retry-After, `rate_limited` or `spend_limit_reached`). On
 "simulate unknown shapes" gets a scripted chat stream with an MCP tool, argument shapes,
 source kinds, and a marker letter the page does not know yet (stand-ins until a2-m6's G70
 shapes are relayed), so the page's generic rendering can be checked in a browser.
+`--usage-limits STATE` (ok, near_limit, or limit_reached) adds a labeled double of the M6
+`usage_limits` health component in that state (amended contract: status ok or degraded,
+a separate state); without it, /health is the app's own.
 
 `--chat-delay N` holds every chat response for N seconds before its headers (to
 exercise the page's wake-up notice); `--word-delay` slows the answer stream.
@@ -109,6 +112,39 @@ LIMIT_REFUSALS: dict[str, dict[str, Any]] = {
 # A scripted chat stream with an MCP tool, argument shapes, source kinds, and a marker
 # letter the page does not know yet (G70, item H): stand-ins, not a2-m6's shapes.
 UNKNOWN_SHAPES = "simulate unknown shapes"
+# The M6 usage_limits health component (amended contract, sha256 19c8a736) in each state,
+# served by the labeled doubles on demand.
+USAGE_LIMITS_BASE: dict[str, Any] = {
+    "turns_per_hour_per_client": 60,
+    "daily_spend_limit_usd": 5.0,
+    "resets_at_utc": "2026-10-29T00:00:00Z",
+    "scope": "this instance",
+}
+USAGE_LIMITS: dict[str, dict[str, Any]] = {
+    "ok": {
+        **USAGE_LIMITS_BASE,
+        "status": "ok",
+        "state": "ok",
+        "spent_today_usd": 0.42,
+        "refused": {"rate_limited": 0, "spend_limit_reached": 0},
+    },
+    "near_limit": {
+        **USAGE_LIMITS_BASE,
+        "status": "ok",
+        "state": "near_limit",
+        "spent_today_usd": 4.1,
+        "refused": {"rate_limited": 1, "spend_limit_reached": 0},
+        "detail": "80% of the daily spending limit is used (labeled double).",
+    },
+    "limit_reached": {
+        **USAGE_LIMITS_BASE,
+        "status": "degraded",
+        "state": "limit_reached",
+        "spent_today_usd": 5.0123,
+        "refused": {"rate_limited": 1, "spend_limit_reached": 4},
+        "detail": "The daily spending limit is reached (labeled double).",
+    },
+}
 # The turn's summary as the chat layer copies it from turn_end into done (SUMMARY_FIELDS).
 UNKNOWN_SHAPES_SUMMARY: dict[str, Any] = {
     "hops": 1,
@@ -405,11 +441,12 @@ class HistoryDouble:
     answer as streamed (a token reset clears it), and the citation frames. A stopped
     turn records nothing, as in the real store. Not production behavior."""
 
-    def __init__(self, app: Any) -> None:
+    def __init__(self, app: Any, usage_limits: str | None = None) -> None:
         self.app = app
         self.saved: dict[str, list[dict[str, Any]]] = {}
         self.busy: set[str] = set()
         self.pause_seconds = 1.5  # before the scripted answer, to see its progress lines
+        self.usage_limits = usage_limits
 
     async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
         if scope["type"] == "http":
@@ -420,7 +457,28 @@ class HistoryDouble:
             if scope["path"] == "/api/chat" and scope["method"] == "POST":
                 await self.chat(scope, receive, send)
                 return
+            if scope["path"] == "/health" and self.usage_limits:
+                await self.health(scope, receive, send)
+                return
         await self.app(scope, receive, send)
+
+    async def health(self, scope: Any, receive: Any, send: Any) -> None:
+        # The app's own /health, plus the labeled usage_limits component; a degraded one
+        # makes the overall status degraded, as in the M6 contract.
+        messages: list[Any] = []
+
+        async def keep(message: Any) -> None:
+            messages.append(message)
+
+        await self.app(scope, receive, keep)
+        status = next(m["status"] for m in messages if m["type"] == "http.response.start")
+        raw = b"".join(m.get("body", b"") for m in messages if m["type"] == "http.response.body")
+        body = json.loads(raw)
+        part = USAGE_LIMITS[str(self.usage_limits)]
+        body.setdefault("components", {})["usage_limits"] = part
+        if part["status"] == "degraded":
+            body["status"] = "degraded"
+        await JSONResponse(body, status, {"Cache-Control": "no-store"})(scope, receive, send)
 
     async def history(self, session_id: str, scope: Any, receive: Any, send: Any) -> None:
         headers = {"Cache-Control": "no-store"}
@@ -567,7 +625,9 @@ class FailingResearch(SlowModel):
         return await super()._agenerate(messages, *args, **kwargs)
 
 
-def build(word_delay: float, stop_seconds: float = SLOW_STOP_SECONDS) -> tuple[Any, Any]:
+def build(
+    word_delay: float, stop_seconds: float = SLOW_STOP_SECONDS, usage_limits: str | None = None
+) -> tuple[Any, Any]:
     scenario = Scenario(
         scripts={
             "supervisor": [supervisor],
@@ -615,7 +675,7 @@ def build(word_delay: float, stop_seconds: float = SLOW_STOP_SECONDS) -> tuple[A
     app = create_app(
         loaded=LoadedSettings(settings), runtime_factory=lambda _: runtime, warm_up=True
     )
-    return HistoryDouble(app), server
+    return HistoryDouble(app, usage_limits), server
 
 
 async def main() -> None:
@@ -626,8 +686,9 @@ async def main() -> None:
     parser.add_argument("--chat-delay", type=float, default=0.0)
     parser.add_argument("--word-delay", type=float, default=0.08)
     parser.add_argument("--slow-stop-seconds", type=float, default=SLOW_STOP_SECONDS)
+    parser.add_argument("--usage-limits", choices=sorted(USAGE_LIMITS), default=None)
     args = parser.parse_args()
-    app, server = build(args.word_delay, args.slow_stop_seconds)
+    app, server = build(args.word_delay, args.slow_stop_seconds, args.usage_limits)
     config = uvicorn.Config(
         DelayChat(app, args.chat_delay), host="127.0.0.1", port=args.port, log_level="info"
     )
