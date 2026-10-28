@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "219fdb5f733d5431139d3389a5eab27c8c416065",
+  "id": "01793169780437097000-6919c29f406f",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Docs for U3, U8, U9: Section 6 of api-and-frontend.md says a question asked during the duplicate-tab check waits for it, and a table, quote, or rule indented to a list item's text stays in the item (also after a blank line) while one indented less ends the list as in CommonMark.",
+  "timestamp_utc": "2026-10-28T06:43:00.437138+00:00"
+}

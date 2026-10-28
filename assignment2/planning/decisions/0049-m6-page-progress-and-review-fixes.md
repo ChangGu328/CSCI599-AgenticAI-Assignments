@@ -22,7 +22,11 @@
   ([prompt record](../prompts/2026-10-28T052016Z-m6-post-freeze-followups.md);
   revision v8). Section 10 (findings 2 to 8 of the review of `f1816c4..416dca7`, after
   the freeze; it supersedes the token-reset sentence of Section 1) was added (same
-  prompt record; revision v9).
+  prompt record; revision v9). Section 11 (U1 to U9 of the review of
+  `02d9a38..d1ebf4a`; it refines Section 10's duplicated tabs and block structure) was
+  added
+  ([prompt record](../prompts/2026-10-28T063316Z-m6-review-02d9a38-d1ebf4a-u-findings.md);
+  revision v10).
 - Relevant milestone: M6 (page). Findings R24 and the coordinator's review of `f1816c4`
   (F1 to F21, C22 to C25, in `review.json` file order). Checks T-UI-02, T-UI-03, T-UI-04,
   T-UI-06, T-UI-07.
@@ -337,6 +341,28 @@ statements supersede them.
   (`planning/evidence/m6-ui-review-2-8-20261028.json`). Finding 9 (pre-existing gaps:
   blockquote blocks, backslash escapes, fence length and `~~~`, link titles) is not
   done.
+
+## 11. U1 to U9 of the review of 02d9a38..d1ebf4a (refines Section 10)
+
+- **Tab check and Reset (U1, major).** The page captures its generation before the
+  250 ms tab check; a Reset during the check wins, and nothing of the saved session is
+  restored into the new one. The session tests run with and without
+  `BroadcastChannel`.
+- **Tie-break (U2).** A tab that hears another tab's question while both check one
+  session settles it by tab ID: the lower ID answers and keeps it, the higher gives up
+  its own check and starts a new session, so exactly one keeps it whichever heard the
+  other.
+- **Send during the check (U3).** A question sent before the session is settled waits
+  and goes out right after, in the settled session; Reset clears it.
+- **Restore wording (U5, U6, U7).** An empty but busy history (a reload stopped the
+  first answer) shows the busy sentence; `not_checked` without a confirmed write says
+  no write was confirmed; only texts as long as the route's cut (20,000 characters with
+  their " [...]") count as shortened. U4 was refuted; the busy sentence is unchanged.
+- **List-item blocks (U8, U9).** Each item records its content column (marker, then its
+  spaces); an indented quote, rule, or table joins the item when it reaches that column,
+  also after a blank line in a loose list, and an under-indented one ends the list, as
+  in CommonMark. Fences and sub-lists keep their marker-column rule (Section 2, R15).
+- Each fix has a test that fails on `d1ebf4a` (run with the channel where it applies).
 
 ## Consequences
 
