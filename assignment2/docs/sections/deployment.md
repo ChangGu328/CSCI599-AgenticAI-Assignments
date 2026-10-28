@@ -5,7 +5,10 @@ This section covers the container image (M7). The Cloud Run deployment
 review fixes and corrections in ADR 0055. Status: the M7 gate passed on the code
 merged with M6 (`35da874`), on linux/arm64 and linux/amd64, and keyed run B
 passed all 8 chat turns with real providers
-(`planning/evidence/m7-completion-20261028.json`). Nothing is deployed.
+(`planning/evidence/m7-completion-20261028.json`). After the page fixes reached
+`main`, the checks that depend on the image content passed again on linux/arm64
+at `330c0f7` (`planning/evidence/m7-completion-addendum-20261028.json`). Nothing is
+deployed.
 
 ## The image
 
