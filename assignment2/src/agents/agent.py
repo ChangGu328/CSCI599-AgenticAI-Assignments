@@ -54,7 +54,7 @@ from src.llm.signals import (
     research_signals,
     summary_signals,
 )
-from src.mcp.tavily import TOOL_CALL_DEADLINE
+from src.mcp.tavily import EXTRACT_TOOL, SEARCH_TOOL, TOOL_CALL_DEADLINE
 from src.telemetry.trace import Tracer
 
 AgentName = Literal["research", "summary", "data"]
@@ -238,6 +238,10 @@ def _clip(text: str, limit: int = MAX_LOG_ENTRY_CHARS) -> str:
     return text if len(text) <= limit else text[:limit] + f" [... {len(text) - limit} chars cut]"
 
 
+# Tools served by the Tavily MCP server (their trace event is `mcp_tool_call`).
+MCP_TOOLS: Final = frozenset({SEARCH_TOOL, EXTRACT_TOOL})
+
+
 @dataclass
 class AgentOutcome:
     answer: str
@@ -343,6 +347,8 @@ class AgentLoop:
         except TimeoutError:
             detail = f"{tool.name} did not finish in time."
             kind = "tool_timeout"
+            if tool.name in MCP_TOOLS:
+                return self._mcp_timeout(tool.name, args, detail, seconds)
         except Exception as error:  # noqa: BLE001 - a tool failure never ends the agent
             detail = f"{tool.name} failed with an internal error ({type(error).__name__})."
             kind = "tool_exception"
@@ -357,6 +363,41 @@ class AgentLoop:
                 "error_kind": kind,
                 "detail": detail,
             },
+        )
+
+    def _mcp_timeout(self, name: str, args: Any, detail: str, seconds: float) -> ToolOutput:
+        """A Tavily call cut off by the agent's tool time limit is still an MCP call:
+        its trace event is `mcp_tool_call` with the server and endpoint, and the Notes
+        name the failed web search (rubric audit G44, ADR 0044). It is not counted
+        against Tavily's own failure state, since the agent's deadline cut it off."""
+        tavily = self.deps.tavily
+        arguments = args.model_dump(exclude_none=True) if hasattr(args, "model_dump") else {}
+        return ToolOutput(
+            tool=name,
+            status="error",
+            summary=f"{name} failed: {detail} Answer from other sources and say web search failed.",
+            trace_type="mcp_tool_call",
+            trace={
+                "server": "tavily",
+                "endpoint": tavily.public_endpoint,
+                "transport": "streamable_http",
+                "tool": name,
+                "arguments": arguments,
+                "status": "timeout",
+                "latency_ms": round(seconds * 1000, 1),
+                "result_count": 0,
+                "error_kind": "tool_timeout",
+                "detail": f"{detail} The agent's tool time limit ({seconds:.1f} s) ended it.",
+                "attempts": 1,
+                "waited_seconds": 0.0,
+            },
+            error={
+                "agent": self.spec.name,
+                "tool": name,
+                "error_kind": "mcp_error",
+                "detail": detail,
+            },
+            notices=[f"Live web search failed: {detail}"],
         )
 
     def _not_run(self, round_no: int, name: str, reason: str, *, model_error: bool) -> None:
