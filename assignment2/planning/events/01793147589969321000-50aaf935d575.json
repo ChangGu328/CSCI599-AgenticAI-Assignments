@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "6e1d080f1283d11b2508f4a454b301e09dd513c1",
+  "id": "01793147589969321000-50aaf935d575",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M10 preparation: docs/architecture.md assembled from docs/sections at d528e58 and corrected against the code (production augmentation template and RAG path, build_rag_chain labeled as the standalone evaluation chain, hybrid rationale from the acceptance result, citation anchor collisions, mcp_tool_call scope, proxy schema rationale), with Pending (M6-M9) blocks; new drift tests in tests/app/test_architecture_doc.py read architecture.md (state schema, agents, per-agent models, routing tables, RAG config, trace events, bounds, SSE frames, augmentation template and rules).",
+  "timestamp_utc": "2026-10-28T00:33:09.969366+00:00"
+}
