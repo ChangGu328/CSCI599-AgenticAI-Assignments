@@ -9,14 +9,15 @@ handout Section 5.3 and the documentation clauses of the rubric (Section 7.2).
 
 ## 0. Status of this document
 
-- **Build described.** The code at commit `d528e58` (milestones M0 to M5 complete):
-  the RAG pipeline, the router, the supervisor graph with its agents and the shared
-  MCP tool, and the API with the chat page, all run locally.
-- **Pending parts are marked.** A block that starts with **Pending (M6)**,
-  **Pending (M7)**, **Pending (M8)**, or **Pending (M9)** describes planned
-  behaviour that the build above does not have yet: durable state and resilience
-  (M6), the container (M7), the Cloud Run deployment (M8), and the evaluation (M9).
-  Nothing in such a block is implemented or verified.
+- **Build described.** The code on main after the M6 merge (`02d9a38`, milestones M0
+  to M5 complete and M6 merged): the RAG pipeline, the router, the supervisor graph
+  with its agents and the shared MCP tools, durable conversation memory on Firestore
+  with its degrade path, the usage limits, and the API with the chat page, all run
+  locally.
+- **Pending parts are marked.** A block that starts with **Pending (M7)**,
+  **Pending (M8)**, or **Pending (M9)** describes planned behaviour that the build
+  above does not have yet: the container (M7), the Cloud Run deployment (M8), and the
+  evaluation (M9). Nothing in such a block is implemented or verified.
 - **How it stays accurate.** `tests/app/test_architecture_doc.py` compares these
   parts with the code, so a change on either side fails it:
   - the tables between `<!-- name:begin -->` and `<!-- name:end -->` markers: every
@@ -27,8 +28,10 @@ handout Section 5.3 and the documentation clauses of the rubric (Section 7.2).
     types; the bound names and defaults; the SSE frame names, error codes, and done
     statuses; the augmentation template and the quoted citation rules;
   - the tool edges of the diagram, and the prose numbers this document states for the
-    history, result, tool-log, and web-text bounds, the memory bound, the tool limit,
-    the circuit breaker, the first-output and call limits, and the cancel wait;
+    history, stored-message, result, tool-log, and web-text bounds, the memory bound,
+    the tool limit, the circuit breaker, the first-output and call limits, the cancel
+    wait, the store-call bounds, the retention, and the history-route bounds; the
+    service-limit settings table;
   - that every repository file the document names exists, except files a Pending
     block names.
 
@@ -52,11 +55,13 @@ flowchart TB
     CHAT["POST /api/chat<br/>SSE frames: trace, token, citation, error, done"]
     HEALTH["GET /health"]
     CHUNK["GET /api/chunks/{chunk_id}"]
+    HIST["GET /api/sessions/{session_id}/messages"]
   end
   UI -- "fetch() POST {query, session_id}" --> CHAT
   CHAT -- "frames as they are produced" --> UI
   UI -- "status badge" --> HEALTH
   UI -- "Show chunk text" --> CHUNK
+  UI -- "after a reload" --> HIST
   subgraph GRAPH["LangGraph StateGraph over AgentState (src/graph)"]
     SUP["supervisor<br/>writes next_agent, routing_reason, subtask,<br/>hop_count, route_history, llm_routes,<br/>agent_errors, notices"]
     RA["Research Agent"]
@@ -78,13 +83,14 @@ flowchart TB
   SA -. "list_documents" .-> DB
   DA -. "describe_schema, run_sql (read-only)" .-> DB[("PEP metadata SQLite")]
   RA -. "tavily_search, tavily_extract" .-> MCPC["TavilyMCP: one shared client"]
-  SA -. "tavily_search" .-> MCPC
+  SA -. "tavily_search, tavily_extract" .-> MCPC
   MCPC -- "Streamable HTTP: tools/list, tools/call" --> TV["Tavily Remote MCP<br/>https://mcp.tavily.com/mcp/"]
   GRAPH -. "every LLM call, after an llm_route event" .-> ROUTER["Router and LLMExecutor (src/llm)"]
   ROUTER --> GEM["Google Gemini gemini-3.8-flash: fast tier"]
   ROUTER --> OAI["OpenAI gpt-6-sol: reasoning tier"]
   ROUTER --> ANT["Anthropic claude-sonnet-5-5: long_context tier"]
-  GRAPH -. "checkpoint per session (thread = session_id)" .-> CP[("Checkpointer: in-process BoundedMemorySaver now;<br/>Firestore AsyncFirestoreSaver pending M6")]
+  GRAPH -. "checkpoint per session (thread = session_id)" .-> CP[("GuardedSaver over Firestore AsyncFirestoreSaver<br/>(STATE_BACKEND=firestore) or in-process memory")]
+  HIST -. "one bounded read" .-> CP
 ```
 
 - **Pattern: supervisor** (handout Section 2.2). Workers return only to the
@@ -109,7 +115,7 @@ per-turn lists with LangGraph's `Overwrite`, which bypasses their append reducer
 <!-- state-schema:begin -->
 | Field | Type | Written by | Purpose |
 | --- | --- | --- | --- |
-| `messages` | list of messages, `add_messages` reducer | turn input, finalize | The conversation: each user message and each final answer |
+| `messages` | list of messages, `bounded_messages` reducer (`add_messages`, then the newest 40 messages and at most 400,000 bytes of UTF-8 text; ADR 0040, ADR 0044) | turn input, finalize | The conversation: each user message and each final answer |
 | `turn_id` | string | turn input | Identifies the turn in state, trace events, and message IDs |
 | `query` | string | turn input | The current user message |
 | `next_agent` | string: `research`, `summary`, `data`, `finish`, or empty before the first route | supervisor | The only field the conditional edge reads; any other value goes to finalize |
@@ -119,7 +125,7 @@ per-turn lists with LangGraph's `Overwrite`, which bypasses their append reducer
 | `route_history` | list, append reducer | supervisor | Every routing decision of the turn, with its source (`llm`, `default`, `hop_limit`, `deadline`, `duplicate_guard`) |
 | `agent_results` | list, append reducer | workers | One entry per agent run: status, answer, markers, tools used, notices, error, providers |
 | `agent_errors` | list, append reducer | workers, supervisor, finalize | Captured failures: agent, tool, error kind, safe detail, hop |
-| `sources` | list, append reducer | workers | The turn's sources with turn-wide markers: `S#` chunks (chunk ID) and `W#` web pages (URL) |
+| `sources` | list, append reducer | workers; finalize stores them without text | The turn's sources with turn-wide markers: `S#` chunks (chunk ID) and `W#` web pages (URL); the checkpoint keeps every field but the text (ADR 0044) |
 | `llm_routes` | list, append reducer | supervisor, workers, finalize | Every `llm_route` decision of the turn, one per LLM call attempt |
 | `notices` | list, append reducer | supervisor, workers | Degradations to disclose (web search failed, metadata-only PEP, hop limit) |
 | `citations` | list | finalize | Resolved citations of the final answer (marker, chunk ID or URL, title) |
@@ -131,6 +137,10 @@ per-turn lists with LangGraph's `Overwrite`, which bypasses their append reducer
   earlier messages of up to 2,000 characters each, without their `[S#]`/`[W#]`
   markers and without their Notes sections, because markers are numbered per turn
   and Notes describe that turn's failures.
+- **Stored bounds.** The checkpoint keeps the newest 40 messages and at most 400,000
+  bytes of their text (`bounded_messages`; the newest message is always kept), and the
+  turn's sources without their text, so one heavy turn cannot outgrow a Firestore
+  document (rubric audit G3; Section 10).
 - The durable store for `messages` is described in Section 10.
 
 ## 3. Agents, responsibilities, and tools
@@ -139,7 +149,7 @@ per-turn lists with LangGraph's `Overwrite`, which bypasses their append reducer
 | Agent | Call site | Tools | Responsibility |
 | --- | --- | --- | --- |
 | Research Agent | `research_synthesis` | `search_corpus`, `tavily_search`, `tavily_extract` | Grounded answers that combine the PEP corpus with live web results, citing [S#] chunks and [W#] pages. |
-| Summary Agent | `summary` | `list_documents`, `get_document`, `tavily_search` | Summaries of whole PEPs or of recent web coverage, with every point cited. |
+| Summary Agent | `summary` | `list_documents`, `get_document`, `tavily_search`, `tavily_extract` | Summaries of whole PEPs, of a web page the user gives, of text the user pastes, or of recent web coverage, with every point cited. |
 | Data Agent | `data_sql` | `describe_schema`, `run_sql` | Counts, filters, lists, and timelines over PEP metadata with read-only SQL. |
 <!-- agents:end -->
 
@@ -148,7 +158,7 @@ per-turn lists with LangGraph's `Overwrite`, which bypasses their append reducer
 | --- | --- | --- |
 | `search_corpus` | Research | Hybrid retrieval over the licensed PEP texts (Section 7), with an optional PEP-number filter |
 | `tavily_search` | Research, Summary | Live web search through Tavily Remote MCP (Section 6) |
-| `tavily_extract` | Research | Reads whole web pages through Tavily Remote MCP |
+| `tavily_extract` | Research, Summary | Reads whole web pages through Tavily Remote MCP: for the Research Agent when search snippets are not enough, for the Summary Agent a page the user asks it to summarize |
 | `list_documents` | Summary | Lists PEP numbers by status, type, topic, title, author, or year from the metadata database |
 | `get_document` | Summary | Reads one whole PEP in document order (all its chunks) |
 | `describe_schema` | Data | Shows the metadata database's tables, columns, and value notes |
@@ -178,18 +188,17 @@ per-turn lists with LangGraph's `Overwrite`, which bypasses their append reducer
   its round counts as a tool round (ADR 0031). A message whose only calls are
   malformed has no text and no valid call, so the executor treats it as an empty
   response and falls back to the next provider. After `AGENT_MAX_TOOL_ROUNDS` rounds
-  with tool calls, a last round runs without tools, so the agent always answers from
-  what it has; that adds a notice and a line in the answer's Notes.
-
-  > **Pending (M6).** By the owner's decision of 2026-10-27T23:45:48Z (audit G1),
-  > the notice for the last round is to be added only when the model still asks for
-  > tools in that round, with the calls it asked for recorded as not run. The guard
-  > stays visible (ADR 0025). Until M6 lands, the behaviour is as described above.
-  >
-  > **Pending (M6).** By the same decision (audit G70, G78), the Summary Agent is
-  > to gain `tavily_extract`, so it can summarize a URL the user gives, and may
-  > summarize pasted text, cited as user-provided content. The tables above describe
-  > the build at `d528e58`; they change, with their drift test, when M6 lands.
+  with tool calls, an answer round follows with the tools still bound, but nothing it
+  asks for runs, so the agent always answers from what it has. An agent that simply
+  answers there gives an ordinary answer: using every round is not a failure (owner
+  decision of 2026-10-27T23:45:48Z, rubric audit G1 and G68, ADR 0044). Only if it
+  still asks for tools are those calls traced `not_run`, with a notice and a line in
+  the answer's Notes (ADR 0025); if that message has no text, one last call without
+  tools writes the answer.
+- **Pasted text and pages (rubric audit G70, G78, ADR 0044).** The Summary Agent
+  summarizes a web page the user gives by reading it with `tavily_extract` (cited
+  `[W#]`), and summarizes text the user pastes into the message without a tool,
+  attributing each point to "(your text)" instead of a marker.
 
 - **License disclosure (ADR 0012, ADR 0027).** When `search_corpus` is filtered to,
   or `get_document` is asked for, one of the 34 PEPs whose text is excluded by the
@@ -245,18 +254,26 @@ turn, so every knowledge turn involves at least two companies (ADR 0022).
 | Tool failure (retrieval, MCP, database) | agent tool loop | Tool reports a status to the model; `agent_errors` entry; agent continues |
 | Any other exception in an agent, including reading state or assembling the result | worker node | Agent result `failed` with the exception class only |
 | Supervisor model fails or returns an unknown route | supervisor node | Default route: Research Agent on the first hop, otherwise finish |
+| Any other exception in the supervisor step (its prompt, the repeat check) | supervisor node | The same default route, with an `agent_errors` entry `supervisor_exception`; finished agent results still reach the answer (ADR 0044) |
 | Supervisor never finishes | supervisor node | Finishes at the hop limit with a notice; LangGraph's recursion limit is set above the longest legal turn |
 | Supervisor repeats a delegation | supervisor node | The same agent with the same subtask in one turn finishes the turn (`source: duplicate_guard`) with a notice |
 | Final answer drops every citation the agents gave | finalize node | A `Sources:` line lists the agents' cited markers, the status is `partial`, and a Note says so |
 | Turn deadline near | supervisor and worker nodes | Workers stop at the deadline minus the finalize reserve; the supervisor finishes |
 | Finalize model fails on every provider, or finalize raises | finalize node | The agents' checked results are shown directly with a notice; invalid markers of the discarded text stay traced |
+| Any other exception in the finalize step (its prompt, the citation repair, the Notes) | finalize node | The same fallback answer after a `token_reset`, stored as the turn's answer, with an `agent_errors` entry `finalize_exception` (ADR 0044) |
+| The conversation store cannot be read, or a write fails | turn runner and `GuardedSaver` | The turn answers without earlier turns and saves nothing, or the answered turn stands and the store keeps the conversation as before; both are traced and disclosed (Section 10) |
+| A usage limit is reached | chat route | HTTP 429 before any stream opens, so no model is called (Section 8.2) |
+| SIGTERM while a stream is open | shutdown handler | The turn is cancelled and the stream ends with `error` `server_shutting_down`, then `done` (Section 8.3) |
 
 Every recorded failure and degradation is listed in a fixed **Notes** section at the
 end of the answer, so a partial answer always says so. A worker failure is captured
 in state and never crashes the graph (`tests/app/test_graph_failures.py`).
 
-> **Pending (M6).** The M6 fault matrix (T-REL-01) runs every dependency through
-> startup, request, and shutdown failures and may extend this table.
+The M6 fault matrix (T-REL-01, `tests/app/test_fault_matrix.py`) runs one row per
+fault (each provider and all of them, Tavily in seven ways, the vector index in five,
+the metadata database, invalid settings and an unreadable `.env`, the conversation
+store in four, and supervisor and finalize errors) through the startup, request, and
+shutdown phases, with labeled test doubles.
 
 ## 5. LLM routing
 
@@ -551,25 +568,24 @@ Tavily Remote MCP at `https://mcp.tavily.com/mcp/`, over Streamable HTTP through
 `langchain-mcp-adapters`, with the key only in the `tavilyApiKey` query parameter.
 There is no local MCP process and no OAuth.
 
-### 6.2 The shared tool and its two contexts
+### 6.2 The shared tools and their two contexts
 
-`tavily_search` is bound to two agents and called in different contexts:
+`tavily_search` and `tavily_extract` are both bound to two agents and called in
+different contexts:
 
-- the **Research Agent** calls it to ground a factual answer (current events,
-  releases, facts outside the PEPs), alongside the corpus;
-- the **Summary Agent** calls it to collect recent coverage of a topic to summarize
-  (typically `topic: "news"` with a `time_range`).
+- the **Research Agent** calls `tavily_search` to ground a factual answer (current
+  events, releases, facts outside the PEPs), alongside the corpus, and
+  `tavily_extract` when search snippets are not enough;
+- the **Summary Agent** calls `tavily_search` to collect recent coverage of a topic
+  to summarize (typically `topic: "news"` with a `time_range`), and `tavily_extract`
+  to read a page the user asks it to summarize.
 
-Both use one `TavilyMCP` client (`src/mcp/tavily.py`): one discovery, one tool name,
-one trace format. Every Tavily call that completes or fails inside the client emits
-an `mcp_tool_call` trace event naming the agent, server, endpoint (without its query
-string), tool, arguments, latency, status, and result count, so a grader sees which
-agent called the shared tool in which turn. A call that the agent's own tool time
-limit cuts off before the client returns is recorded as a `tool_call` event with
-error kind `tool_timeout` instead.
-
-> **Pending (M6).** Audit G44 proposes recording such a cut-off call as an
-> `mcp_tool_call` event with its server and a timeout status.
+Both use one `TavilyMCP` client (`src/mcp/tavily.py`): one discovery, one set of tool
+names, one trace format. Every Tavily call emits an `mcp_tool_call` trace event naming
+the agent, server, endpoint (without its query string), tool, arguments, latency,
+status, and result count, so a grader sees which agent called the shared tool in which
+turn. A call that the agent's own tool time limit cuts off is an `mcp_tool_call` too,
+with status `timeout` and error kind `tool_timeout` (rubric audit G44, ADR 0044).
 
 ### 6.3 Why share one tool (rationale)
 
@@ -581,8 +597,11 @@ error kind `tool_timeout` instead.
   with corpus chunks to answer one question, while the Summary Agent reads coverage
   to condense it. Different arguments (`topic`, `time_range`) follow from those
   tasks, not from two different tools.
-- The Research Agent also has `tavily_extract` for reading whole pages, so the
-  sharing is of the search tool itself, not of a whole agent role.
+- Both agents also share `tavily_extract` for reading whole pages, again for
+  different ends: the Research Agent when snippets cannot support an answer, the
+  Summary Agent for a page the user names. The agents still differ in role: only the
+  Research Agent searches the corpus, and only the Summary Agent lists and reads whole
+  PEPs.
 
 ### 6.4 How the agents reach the MCP tools
 
@@ -601,7 +620,10 @@ error kind `tool_timeout` instead.
 - **Discovery** is lazy (first use, or the background warm-up after startup),
   bounded by `TAVILY_DISCOVERY_TIMEOUT_SECONDS`, and cached. A failure marks Tavily
   unavailable with a reason (`/health` shows it) and is retried no sooner than
-  `TAVILY_RETRY_AFTER_SECONDS` later. A failed call returns a status instead of
+  `TAVILY_RETRY_AFTER_SECONDS` later. The background warm-up discovery is the
+  exception: its failure marks Tavily degraded without that window, so the first
+  request discovers again (rubric audit G40, ADR 0044). A failed call returns a status
+  instead of
   raising: the agent answers from the corpus, the failure is recorded in
   `agent_errors`, and the final answer's Notes say web search failed.
 - **Call-level failures (ADR 0026).** Tavily's remote server lists its tools even
@@ -937,6 +959,7 @@ chunk-ID digest differs from the index's.
 | `POST /api/chat` | One chat turn, streamed as Server-Sent Events |
 | `GET /health`, `HEAD /health` | Per-dependency status; HTTP 200 also when degraded |
 | `GET /api/chunks/{chunk_id}` | The text of one corpus chunk, so a citation opens what it cites |
+| `GET /api/sessions/{session_id}/messages` | A session's stored conversation, so a reloaded page continues it (Section 8.6) |
 
 All URLs in the page are relative, so the same files work behind any host.
 
@@ -949,6 +972,20 @@ starts and its ID is returned. An invalid body gets HTTP 422 with a plain messag
 rejected input is never echoed. A second request for a session whose answer is still
 streaming gets HTTP 409 with a message that suggests Reset.
 
+**Usage limits** (owner decision of 2026-10-27T23:45:48Z, rubric audit G84, ADR 0044,
+ADR 0045) are checked after the body and before the session. A client address may
+start `RATE_LIMIT_TURNS_PER_HOUR` turns (60) in any sliding hour; on Cloud Run the
+address is the `X-Forwarded-For` hop at `RATE_LIMIT_CLIENT_HOP`, by default the
+rightmost one, which Google's front end appends and a client cannot choose (hops a
+client sends itself sit to its left), and otherwise the socket peer. Once the day's
+estimated model cost (the `llm_call` trace costs, from the dated price table) reaches
+`DAILY_SPEND_LIMIT_USD` (5.00), new turns are refused until 00:00 UTC; a turn already
+running always finishes. A refused request gets HTTP 429 with `Retry-After` and
+`{"error": "rate_limited" | "spend_limit_reached", "message", "retry_after_seconds"}`
+before any stream opens, so no model is called. 0 turns a limit off. Both counters are
+per instance, so the effective daily ceiling is the maximum instance count times
+`DAILY_SPEND_LIMIT_USD`.
+
 A valid request gets `200 text/event-stream` with `Cache-Control: no-cache, no-store,
 no-transform`, `X-Accel-Buffering: no`, `X-Session-Id`, and `X-Turn-Id`. Each frame is
 one `event:` line and one `data:` line of ASCII JSON:
@@ -959,7 +996,7 @@ one `event:` line and one `data:` line of ASCII JSON:
 | `trace` | Each orchestration step, as it happens | The trace event: `type`, `seq`, `turn_id`, `at`, `elapsed_ms`, and its fields (Section 8.4) |
 | `token` | Each piece of the final answer, as the model streams it | `text`, `provider`; or `reset: true` with `reason` when the text streamed so far is discarded: a provider failure kind (a fallback to the next provider), a finalize error kind (`llm_error` or `finalize_exception`, when the agents' results are shown instead), or `citation_repair` (the answer is resent with a Sources line) |
 | `citation` | After the answer, one per cited source | `marker` (`S#` or `W#`), `source_kind`, `title`, `url`, `agent`, `tool`; for chunks also `chunk_id`, `pep_number`, `section_path` |
-| `error` | A failure the turn could not absorb | `code` (`turn_failed`, `stream_failed`, `turn_timeout`, `frame_failed`, `service_unavailable`, `providers_unavailable`, `no_agent_result`), `message` (fixed text plus an exception class, never exception details) |
+| `error` | A failure the turn could not absorb | `code` (`turn_failed`, `stream_failed`, `turn_timeout`, `frame_failed`, `service_unavailable`, `providers_unavailable`, `no_agent_result`, `server_shutting_down`), `message` (fixed text plus an exception class, never exception details) |
 | `done` | Always, and always last | `status` (`completed` or `error`), `session_id`, `answer_status`, `answer_chars`, `elapsed_ms`, `summary` (hops, agents, providers, companies, citations) |
 <!-- sse-frames:end -->
 
@@ -972,32 +1009,53 @@ one `event:` line and one `data:` line of ASCII JSON:
 - When the client disconnects (Stop, Reset, a closed tab), the turn is cancelled,
   including the model call in flight, and given up to 5 seconds to stop.
 - Every payload passes through the redactor: no configured credential, and no
-  credential query parameter of any URL, reaches a frame.
-
-> **Pending (M6).** By the owner's decision of 2026-10-27T23:45:48Z (audit G84), the
-> public endpoint is to get lenient rate and spend limits (about 60 turns per hour per
-> client address, plus a daily total ceiling computed from trace costs) with a clear
-> message when one is exceeded.
+  credential query parameter of any URL, reaches a frame. Text the app cuts itself
+  (over 4,000 characters) is scrubbed whole before it is cut into several `token`
+  frames. A model's own stream chunks are scrubbed after a hold-back: while the
+  streamed text ends with the start of a configured credential, that end waits for the
+  next chunk, so a credential a model streams across chunks is masked whole, and a run
+  of 12 or more characters that matches the start of a configured credential is
+  masked too (ADR 0040).
 
 ### 8.3 `GET /health`, startup, warm-up, and shutdown
 
 - `/health` always returns HTTP 200 while the process serves requests. `status` is
   `degraded` when any component is degraded, otherwise `ok`. Components:
-  `configuration`, `graph`, `frontend`, `providers`, `vector_index`, `metadata_db`,
-  `tavily_mcp`, and `conversation_memory`; `warmup` reports the background warm-up.
-  Health makes no network call and never reports a credential value.
+  `configuration`, `graph`, `frontend`, `providers` (degraded while any provider has
+  no key or a circuit that is not closed; `degraded_providers` names them, though the
+  others still answer), `vector_index` (with `last_query_error`, degraded until 10
+  searches in a row succeed), `metadata_db`, `tavily_mcp`, `conversation_memory`
+  (backend, whether it is durable, the latest outcome of each kind of store call under
+  `store`, and for in-process memory the sessions held and evictions; degraded when
+  in-process memory runs on Cloud Run), and `usage_limits` (the two limits,
+  `spent_today_usd`, `resets_at_utc`, the refusals counted, and `state` `ok`,
+  `near_limit` at 80 percent of the ceiling, or `limit_reached`). `warmup` reports
+  the background warm-up: the index's chunk count against the build manifest,
+  nearest-neighbour probe queries with the first and the last stored vectors, one read
+  of the metadata database, and Tavily discovery. Health makes no network call and
+  never reports a credential value.
 - Settings are read once and never stop startup. A value that fails validation falls
   back to its default, and `/health` lists the rejected names. If the `.env` file
   cannot be read, environment variables still apply.
 - If the index directory is not writable (Chroma writes on open), a one-time copy in a
-  private temporary directory is opened instead, so retrieval keeps working.
+  private temporary directory is opened instead, so retrieval keeps working. A copy
+  that fails is removed at once and its cause is reported until restart; a successful
+  copy is removed at shutdown.
 - The graph is built from settings and local paths only. If building fails anyway,
   `/health` reports `graph` degraded, chat requests get `error` then `done`, and the
   next request tries again.
 - After startup, a background warm-up opens the corpus index, reads the metadata
   database once, and runs Tavily tool discovery once. Nothing waits for it; a failure
   only shows in `/health`.
-- Shutdown cancels the warm-up and never raises.
+- Shutdown cancels the warm-up and never raises. On SIGTERM (Cloud Run scale-in or a
+  revision rollout) a handler chained in front of uvicorn's own marks the server as
+  shutting down at once: every open chat stream cancels its turn, waits at most
+  `SHUTDOWN_CANCEL_SECONDS` (3), and ends with `error` code `server_shutting_down`
+  ("The server is restarting, so this answer was stopped. Please ask again in a
+  moment.") then `done`, instead of being dropped. A new chat request gets HTTP 503
+  with the same code and `Retry-After: 5` (ADR 0046, ADR 0047). Keep the setting at
+  least 0.5 s below uvicorn's `--timeout-graceful-shutdown`, which must fit Cloud Run's
+  10 s between SIGTERM and SIGKILL.
 - `python main.py` reads `PORT` and `HOST`; it binds `0.0.0.0` on Cloud Run
   (`K_SERVICE` set) and `127.0.0.1` elsewhere unless `HOST` is set. The planned
   container command is `uvicorn main:app` on `0.0.0.0:$PORT` (Section 11).
@@ -1037,31 +1095,66 @@ JavaScript, with no framework, no build step, and no external asset.
 
 - **Streaming.** The page POSTs `{query, session_id}` to `api/chat` and reads the body
   with `fetch()` and a `ReadableStream` reader (not `EventSource`, which cannot POST).
-  The answer renders as tokens arrive; a `token` reset clears it.
+  The answer renders as tokens arrive, as text with Markdown emphasis, links, code,
+  code blocks, headings, blockquotes, GFM pipe tables, and nested lists, every pattern
+  bounded and linear in time; a `token` reset clears it.
+- **Progress while the agents work.** Until the first answer token, the answer bubble
+  lists plain-language progress lines built from the trace frames: the supervisor's
+  choice, each agent starting, a corpus search with its chunk count, a web search with
+  its query, other tool runs, captured errors, and "Writing the final answer...". The
+  first token replaces them.
 - **Routing per turn.** Under each answer: the agents the supervisor invoked, each hop
   with its routing reason, and a table of every LLM call with its call site, provider,
-  exact model, rule, dimension, and the router's reason, plus the providers that
-  answered, the turn time, and the time to first words.
+  exact model, rule, and dimension, each followed by the router's full reason and the
+  other candidate providers with why they were not chosen, plus the providers that
+  answered, the turn time, the time to first words, and a memory line saying what
+  memory holds after the turn or why nothing was saved.
 - **Trace timeline.** Every trace event of the selected turn, in order, with a
   plain-language sentence, a colored badge per type, the time since the turn started,
-  and the raw JSON in an expandable detail. A filter shows routing, tools, problems,
-  or memory only.
+  and the raw JSON in an expandable detail. Conversation memory appears as "Memory
+  load" and "Memory save" rows. A filter shows routing, tools, problems, or memory only.
 - **Citations.** Each cited source with its marker; for a corpus chunk, its chunk ID,
   the PEP with a link to its page, the section, and "Show chunk text". Web sources
-  link to their page. Markers in the answer are buttons that jump to their citation.
+  link to their page. Markers in the answer are buttons that jump to their citation. A
+  page the Summary Agent read by URL is a web source; a summary of pasted text has no
+  marker, its points end with "(your text)", and the panel says so.
 - **Usability.** Empty or oversized input gets a message before anything is sent; Send
   is disabled while an answer streams; Stop ends the current answer; Reset starts a
-  new session and clears the page; errors are shown in the turn; a notice explains a
+  new session and clears the page. The session ID lives in the browser tab
+  (`sessionStorage`), so a reload restores the earlier turns read-only from
+  conversation memory (Section 8.6) and continues the session, while a reload after
+  Reset starts from the new, empty session. A usage-limit refusal shows its message and
+  keeps the question in the box; a server that is restarting stops the running answer
+  with a plain message and refuses a new one with 503, which the page retries once
+  after the server's `Retry-After`. Errors are shown in the turn; a notice explains a
   slow first byte (a cold start) after 4 seconds; a health badge opens the `/health`
-  details.
+  details with each component in plain words. The example questions include a
+  two-agent turn, a Summary Agent web search (the same MCP tool as the Research
+  Agent's web example), and a web page to summarize by URL.
 - **Safety.** Model, web, and corpus text is inserted as text, never as HTML; only
   `http` and `https` URLs become links. The page is served with a Content Security
   Policy that allows only same-origin scripts, styles, and connections.
 
-> **Pending (M6).** By the owner's decision of 2026-10-27T23:45:48Z (audit G60), the
-> session ID is to be kept in `sessionStorage`, so a page reload continues the session
-> and restores the conversation from the durable store; Reset still starts a new
-> session.
+### 8.6 `GET /api/sessions/{session_id}/messages`
+
+A reload continues the conversation (owner decision of 2026-10-27T23:45:48Z, rubric
+audit G60, ADR 0044). The page reads this route after a reload and shows the stored
+turns; the next question continues the same session, so the model sees the earlier
+turns. The route reads the conversation store once (within 5 seconds) and never
+starts a turn.
+
+- 200, `Cache-Control: no-store`: `session_id`, `status` (`ok`, or `empty` when
+  nothing is stored for the ID: never used, expired 30 days after its last turn on
+  Firestore, dropped from in-process memory, or held by another instance when memory
+  is in-process), `memory` (`backend`, `durable`), `busy`, `stored_messages`,
+  `truncated`, and `messages`, oldest first, each with `role`, `turn_id`, `text` (the
+  answer as the user saw it, with its markers and Notes), and for answers `citations`.
+- Bounds: at most 40 messages and 20,000 characters per text (a cut text ends with
+  " [...]"). Every value passes the redactor.
+- 422 `invalid_request` for a malformed ID; 503 `memory_unavailable` when the store
+  cannot be read; 503 `service_unavailable` when the runtime cannot start.
+- A session ID is a bearer value, as for `POST /api/chat`: whoever holds it can
+  continue the conversation. The page mints 128-bit random IDs.
 
 ## 9. Bounds
 
@@ -1073,7 +1166,7 @@ These bound waiting and loops. None of them caps the length of an answer.
 | `GRAPH_HOP_LIMIT` | 6 | Agent delegations per turn; then the turn finishes with a notice |
 | `TURN_DEADLINE_SECONDS` | 240 | Wall-clock bound for one turn (Cloud Run timeout is 300 s) |
 | `FINALIZE_RESERVE_SECONDS` | 60 | Time kept for the final answer; agents stop this long before the deadline |
-| `AGENT_MAX_TOOL_ROUNDS` | 3 | Tool-call rounds per agent invocation; then one round without tools |
+| `AGENT_MAX_TOOL_ROUNDS` | 3 | Tool-call rounds per agent invocation; then an answer round whose tool calls do not run (disclosed only if it makes one) |
 | `AGENT_MAX_TOOL_CALLS_PER_ROUND` | 4 | Tool calls run per round; extra calls are reported to the model and in the answer's Notes, not run |
 | `TAVILY_DISCOVERY_TIMEOUT_SECONDS` | 15 | Bound on Tavily tool discovery |
 | `TAVILY_CALL_TIMEOUT_SECONDS` | 30 | Bound on one Tavily tool call |
@@ -1090,23 +1183,35 @@ rows or lines per SQL or listing result, 4,000 characters per web search result,
 30,000 characters per extracted page, each cut with a visible marker. Web URLs other
 than http and https are dropped before they can become citations.
 
+Service limits and shutdown (ADR 0044 to ADR 0047):
+
+<!-- service-limits:begin -->
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `RATE_LIMIT_TURNS_PER_HOUR` | 60 | Turns one client address may start in any sliding hour (0 turns the limit off) |
+| `RATE_LIMIT_CLIENT_HOP` | `rightmost` | Which `X-Forwarded-For` hop names the client on Cloud Run: `rightmost` or N from the right |
+| `DAILY_SPEND_LIMIT_USD` | 5.0 | Estimated model cost per instance and UTC day after which new turns are refused (0 turns it off) |
+| `SHUTDOWN_CANCEL_SECONDS` | 3.0 | On SIGTERM, how long an open stream waits for its turn to stop before `error` and `done` |
+<!-- service-limits:end -->
+
+Conversation-store bounds (Section 10): reads 8 s, writes 10 s, retention 30 days after
+the last write, at most 1,000,000 bytes per stored value, and the history route reads
+at most 40 messages within 5 seconds.
+
 ## 10. Durable state
 
 The build claims multi-turn memory (ADR 0003): a follow-up question can depend on
 the earlier turns of its session. The checkpointer stores the graph state per
 session; the thread ID is the session ID.
 
-**What the build at `d528e58` runs.** The app's checkpointer is LangGraph's
-in-process `InMemorySaver`, bounded to 500 conversations with the least recently
-used dropped first (`BoundedMemorySaver` in `src/api/runtime.py`). A conversation
-lasts while the process runs. It is not durable: `/health` and the `state_load` and
-`state_save` trace events say `durable: false`. Setting `STATE_BACKEND=firestore`
-in this build only marks `conversation_memory` degraded in `/health` ("not wired in
-this build").
-
-**The durable store that exists and is verified (ADR 0009).**
-`src/state/firestore_saver.py` is a LangGraph checkpoint saver built only on
-Google's official `google.cloud.firestore.AsyncClient`.
+**What runs (ADR 0009, ADR 0040, ADR 0044).** With `STATE_BACKEND=firestore`, the
+graph's checkpointer is `AsyncFirestoreSaver` (`src/state/firestore_saver.py`, built
+only on Google's official `google.cloud.firestore.AsyncClient`) behind `GuardedSaver`
+(`src/state/guard.py`). Otherwise (the default, for local development) it is
+LangGraph's in-process `InMemorySaver`, bounded to 500 conversations with the least
+recently used dropped first, behind the same guard; it is not durable, `/health` and
+the `state_load` and `state_save` events say `durable: false`, and `/health` marks it
+degraded when it runs on Cloud Run.
 
 - **Store.** Cloud Firestore in the Assignment 2 GCP project, database
   `FIRESTORE_DATABASE` (default `(default)`), project `FIRESTORE_PROJECT_ID`.
@@ -1122,36 +1227,67 @@ Google's official `google.cloud.firestore.AsyncClient`.
   Queries use a single field each (equality on `thread_id` across thread documents,
   ordering or range on `checkpoint_id` inside one subcollection), so production
   Firestore needs no composite index. Document IDs are SHA-256 digests of the key
-  parts. Channel values are stored one per document, under Firestore's 1 MiB document
-  limit.
-- **Verification so far.** On the local Firestore emulator the saver passed the
-  official `langgraph-checkpoint-conformance` suite (58 of 58 base tests: put 17,
-  put_writes 10, get_tuple 10, list 16, delete_thread 5), and a conversation
-  continued across two separate processes
-  (`planning/evidence/m1-firestore-saver-emulator-20261025.json`,
-  `scripts/verify_firestore_saver.py`). The emulator does not enforce indexes, IAM,
-  or quotas.
+  parts. Every document also carries `expire_at` (below).
+- **Size.** Channel values are stored one per document. A value over 1,000,000 bytes
+  is refused before anything is written (`StateTooLarge`, naming the channel and the
+  size only), so the store keeps the conversation as before the turn. The state keeps
+  the newest 40 messages and at most 400,000 bytes of their text, and the turn's
+  sources without their text (Section 2), so an ordinary heavy turn stays far below
+  that bound (rubric audit G3).
+- **Retention (TTL) and pruning.** Every document written carries an `expire_at`
+  timestamp 30 days after the write (`STATE_TTL_DAYS`). A Firestore TTL policy on the
+  field `expire_at` of the collection groups `langgraph_threads`, `checkpoints`,
+  `blobs`, and `writes` then deletes an idle conversation as a whole; every turn
+  writes a new version of every channel, so a conversation in use is refreshed. A turn
+  is saved once, at its end, and older checkpoints of the session are then pruned
+  (`aprune`, keep the latest), so a session holds one checkpoint.
+- **Failure behaviour.** `GuardedSaver` builds the Firestore client on first use,
+  never at startup, so startup makes no store call; a failed build is retried after
+  30 seconds. Reads are bounded at 8 seconds and writes at 10 seconds.
+  - If the store cannot be read, the turn answers without earlier turns and saves
+    nothing; `state_load` says `unavailable` with the error kind, `state_save` says
+    `not_used`, and the answer's Notes say so.
+  - A failed or timed-out write is reported (`state_save` `failed`, or `not_checked`
+    when the read-back after a confirmed write timed out) and never fails the answered
+    turn; the store keeps the conversation as it was before the turn.
+  - A turn the user stopped saves nothing (`skipped`), so it never replaces a newer
+    turn's checkpoint.
+  - `/health` reports the latest outcome of each kind of store call under
+    `conversation_memory.store`; it never contacts the store.
+- **Credentials.** Every channel value and pending write passes the redactor's scrub
+  before it is stored, so no configured credential is checkpointed (ADR 0040).
+- **Reading it back.** `GET /api/sessions/{session_id}/messages` (Section 8.6) shows a
+  reloaded page the stored conversation.
+- **IAM.** The service reads and writes Firestore with its runtime service account's
+  credentials (Application Default Credentials).
+- **Verification.**
+  - On the local Firestore emulator (`scripts/verify_firestore_saver.py`) the saver
+    passed the official `langgraph-checkpoint-conformance` suite, 66 tests including
+    the 8 prune tests, and the guard's checks: a conversation continued across two
+    processes, an oversize turn was refused with the store unchanged, and a paused
+    store timed out and degraded health
+    (`planning/evidence/m6-firestore-emulator-v2-20261028.json`). The emulator does
+    not enforce indexes, IAM, quotas, or TTL deletion.
+  - Against the real Firestore database, with the caller's Application Default
+    Credentials (owner decision of 2026-10-27T23:33:27Z), a conversation continued
+    across two processes and the test documents were deleted afterwards
+    (`planning/evidence/m6-firestore-live-v1-20261028.json`).
 
-> **Pending (M6).** Wiring the saver into the app behind `STATE_BACKEND=firestore`,
-> its degrade path (the plan: the turn still runs without memory, the trace says so,
-> and `/health` shows degraded), the bound on stored history (each heavy turn must stay
-> under the 1 MiB document limit), the retention policy (TTL), and the state tests
-> (T-STATE-01). This section is rewritten from the M6 design when it lands.
->
-> **Pending (M8).** The Firestore database creation, the runtime service account's
-> IAM role on it, and the live check that a follow-up after a forced instance
-> replacement uses the earlier turn (T-LIVE-07).
+> **Pending (M8).** The Firestore database and the TTL policy on `expire_at` in the
+> deployment project, the runtime service account's role on Firestore
+> (`roles/datastore.user` in the README's deploy draft), and the live check that a
+> follow-up after a forced instance replacement uses the earlier turn (T-LIVE-07).
 
 Handout coverage of this section (DEP-08), and its state now:
 
-| Item | State at `d528e58` |
+| Item | State after the M6 merge |
 | --- | --- |
-| Store | Firestore saver implemented; not wired into the app |
-| Schema | Documented above (saver layout) |
-| TTL or retention | Pending (M6) |
-| IAM | Pending (M8) |
-| Failure behavior | Pending (M6) |
-| Verification | Emulator conformance and cross-process continuation passed (M1); live replacement check pending (M8) |
+| Store | Firestore saver behind `GuardedSaver`, selected by `STATE_BACKEND=firestore` |
+| Schema | Documented above (saver layout, `expire_at`) |
+| TTL or retention | `expire_at` 30 days after the last write, and pruning to the latest checkpoint; the TTL policy itself is created in M8 |
+| IAM | The runtime service account's role; pending (M8) |
+| Failure behavior | Documented above; checked by the fault matrix and the state tests (T-REL-01, T-STATE-01) |
+| Verification | Emulator conformance and guard checks, and the live cross-process check (M6); the instance-replacement check is pending (M8) |
 
 ## 11. Deployment
 
@@ -1193,3 +1329,7 @@ Handout coverage of this section (DEP-08), and its state now:
 | Worker failure captured (T-ORCH-05), hop limit (T-ORCH-06) | `tests/app/test_graph_failures.py`, `tests/app/test_graph_hop_limit.py` |
 | Shared MCP tool bound to two agents and called by both (T-MCP-01, T-MCP-02) | `tests/app/test_mcp_sharing.py` |
 | Redaction (T-SEC-03) | `tests/app/test_sec_redaction.py`, `tests/app/test_api_redaction.py` |
+| Fault matrix (T-REL-01) | `tests/app/test_fault_matrix.py` |
+| Durable state and its degrade path (T-STATE-01) | `tests/app/test_state_guard.py`, `tests/app/test_m6_state_degrade.py`, `scripts/verify_firestore_saver.py` (emulator) |
+| Usage limits, SIGTERM, history route | `tests/app/test_m6_usage_limits.py`, `tests/app/test_m6_sigterm_stream.py`, `tests/app/test_m6_session_history.py` |
+| Summary Agent pages and pasted text, loop-guard labeling | `tests/app/test_m6_summary_inputs.py`, `tests/app/test_m6_loop_guard.py` |

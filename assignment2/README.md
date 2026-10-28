@@ -53,8 +53,10 @@ ecosystem, built as a LangGraph multi-agent system:
   Section 8.3).
 - Every credential is optional for startup: without one, the app still starts,
   `/health` names what is missing, and answers degrade with a notice.
-- Durable conversation memory uses Cloud Firestore (`STATE_BACKEND=firestore`,
-  `FIRESTORE_PROJECT_ID`). Pending (M6): this build keeps memory in process only.
+- Durable conversation memory uses Cloud Firestore: set `STATE_BACKEND=firestore` and
+  `FIRESTORE_PROJECT_ID`, with Application Default Credentials that may read and write
+  that project's Firestore database. Without it, memory is in process only and not
+  durable ([docs/architecture.md](docs/architecture.md), Section 10).
 - Deployment needs a Google Cloud project with billing enabled (Section "Deploy to
   Cloud Run").
 
@@ -117,11 +119,17 @@ With the pip environment: `.venv/bin/python -m uvicorn main:app --host 127.0.0.1
 - `POST /api/chat` streams the answer as Server-Sent Events (`trace`, `token`,
   `citation`, `error`, `done`); `GET /health` reports each dependency and returns
   HTTP 200 also when degraded; `GET /api/chunks/{chunk_id}` returns one cited chunk.
-- Conversation memory in this build is in process only: a conversation lasts while
-  the process runs (Pending (M6): Firestore).
+- Conversation memory is in process by default: a conversation lasts while the process
+  runs. With `STATE_BACKEND=firestore` it is durable in Firestore. A reloaded page
+  continues its session from memory (`GET /api/sessions/{session_id}/messages`).
+- Usage limits: one client address may start 60 turns per hour, and new turns stop for
+  the day once the estimated model cost reaches USD 5.00 per instance; a refused
+  request gets HTTP 429 with a plain message. `.env.example` sets both, and 0 turns a
+  limit off.
 - Try a corpus question ("What does PEP 8 say about indentation?"), a current-events
   question ("What is new in the latest Python release?"), a summary ("Summarize PEP
-  572"), and a counting question ("How many PEPs are Final?"). The page shows which
+  572"), a page to summarize ("Summarize this page: <URL>"), and a counting question
+  ("How many PEPs are Final?"). The page shows which
   agents ran, which provider and model answered each call and why, the trace, and the
   citations.
 
@@ -132,8 +140,8 @@ over scripted models and a fake Tavily server. Its answers are scripted, not rea
 uv run --frozen python tests/app/serve_ui_doubles.py --port 8765
 ```
 
-Its health badge reads degraded for the corpus vector index, because the harness has
-no OpenAI key for query embeddings; its scripted retrieval still works.
+Its `/health` and health badge describe the harness's labeled doubles, not a real
+deployment.
 
 ## Tests and checks
 
@@ -223,6 +231,10 @@ gcloud artifacts repositories create "$SERVICE" --repository-format=docker \
   --location="$GCP_REGION" --labels=app=csci599-a2
 gcloud firestore databases create --database="(default)" --location="$GCP_REGION" \
   --type=firestore-native
+# Delete idle conversations: a TTL policy on expire_at (written 30 days after a turn)
+for group in langgraph_threads checkpoints blobs writes; do
+  gcloud firestore fields ttls update expire_at --collection-group="$group" --enable-ttl
+done
 
 # 3. Runtime service account and its roles
 gcloud iam service-accounts create "$SERVICE-runtime" --display-name="$SERVICE runtime"
@@ -272,8 +284,9 @@ handout's live URL requires.
 As of 2026-10-28:
 
 - **Access.** Nothing is deployed, so there is no public endpoint yet. The planned
-  service is public and unauthenticated (handout Section 5.1). Pending (M6): lenient
-  per-client rate and daily spend limits on the public endpoint.
+  service is public and unauthenticated (handout Section 5.1), with lenient usage
+  limits: 60 turns per hour per client address, and USD 5.00 of estimated model cost
+  per instance and day (so the daily ceiling is the instance count times that).
 - **Model prices** (USD per million tokens, read 2026-10-25): `gemini-3.8-flash` $0.75
   input and $3.75 output through 2026-12-31 (doubling on 2027-01-01); `gpt-6-sol` $2.00
   and $10.00 (higher above 272,000 input tokens); `claude-sonnet-5-5` $2.00 and $10.00.

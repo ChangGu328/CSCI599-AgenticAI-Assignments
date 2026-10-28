@@ -54,6 +54,7 @@ MARKED = (
     "augmentation-rules",
     "tools",
     "rag-chain-callers",
+    "service-limits",
 )
 
 
@@ -378,8 +379,14 @@ def test_state_values_match_the_code() -> None:
 
 
 def test_sse_error_codes_and_done_statuses_match_the_code() -> None:
+    import src.api.chat as chat
+
     frames = {code(r[0])[0]: r[2] for r in table("sse-frames")}
     codes = literals("src/api/chat.py", r'"code":\s*"(\w+)"(?:\s+if\s+[\w.]+\s+else\s+"(\w+)")?')
+    # A code given by a constant, such as SHUTDOWN_CODE (M6), is resolved too.
+    named = literals("src/api/chat.py", r'"code":\s*([A-Z][A-Z0-9_]+)\b()')
+    codes |= {getattr(chat, name) for name in named}
+    assert "server_shutting_down" in codes
     error = re.search(r"`code` \(([^)]*)\)", frames["error"])
     assert error and set(code(error.group(1))) == codes
     done = re.search(r"`status` \(([^)]*)\)", frames["done"])
@@ -451,7 +458,51 @@ def stated_bounds() -> list[str]:
         f"first-output limit of {s.llm_first_output_timeout_seconds:g} seconds",
         f"overall limit of {s.llm_call_timeout_seconds:g} seconds",
         f"given up to {CANCEL_WAIT_SECONDS:g} seconds to stop",
+        *stated_m6_bounds(),
     ]
+
+
+def stated_m6_bounds() -> list[str]:
+    """The M6 numbers the document states: stored messages, the store, the history route."""
+    from src.api.history import HISTORY_MESSAGES_RETURNED, HISTORY_READ_SECONDS
+    from src.api.runtime import STATE_TTL_DAYS
+    from src.api.shutdown import SHUTDOWN_RETRY_AFTER_SECONDS
+    from src.graph.state import STORED_MESSAGE_BYTES, STORED_MESSAGES
+    from src.state.firestore_saver import MAX_VALUE_BYTES
+    from src.state.guard import READ_SECONDS, RETRY_AFTER_SECONDS, WRITE_SECONDS
+
+    return [
+        f"the newest {STORED_MESSAGES} messages and at most {STORED_MESSAGE_BYTES:,} bytes",
+        f"reads {READ_SECONDS:g} s, writes {WRITE_SECONDS:g} s, retention {STATE_TTL_DAYS}"
+        f" days after the last write, at most {MAX_VALUE_BYTES:,} bytes per stored value,"
+        f" and the history route reads at most {HISTORY_MESSAGES_RETURNED} messages within"
+        f" {HISTORY_READ_SECONDS:g} seconds",
+        f"timestamp {STATE_TTL_DAYS} days after the write",
+        f"Reads are bounded at {READ_SECONDS:g} seconds and writes at {WRITE_SECONDS:g} seconds",
+        f"a failed build is retried after {RETRY_AFTER_SECONDS:g} seconds",
+        f"A value over {MAX_VALUE_BYTES:,} bytes",
+        f"`Retry-After: {SHUTDOWN_RETRY_AFTER_SECONDS}`",
+    ]
+
+
+def test_service_limits_table_matches_settings_defaults() -> None:
+    """M6 re-sync: the usage-limit and shutdown settings and their defaults."""
+    defaults = Settings.model_construct()
+    rows = table("service-limits")
+    assert [code(r[0])[0] for r in rows] == [
+        "RATE_LIMIT_TURNS_PER_HOUR",
+        "RATE_LIMIT_CLIENT_HOP",
+        "DAILY_SPEND_LIMIT_USD",
+        "SHUTDOWN_CANCEL_SECONDS",
+    ]
+    for r in rows:
+        name = code(r[0])[0]
+        value = getattr(defaults, name.lower())
+        documented = code(r[1])[0] if code(r[1]) else r[1]
+        if isinstance(value, str):
+            assert documented == value, name
+        else:
+            assert float(documented) == float(value), name
 
 
 def test_stated_prose_bounds_match_the_constants() -> None:
