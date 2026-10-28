@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-prep-t-pkg-02-verify-9c119e4-20261028.json",
+      "sha256": "0603c4e18559cbf5246e171c7f017ac69f8021667f90b6c00804d49e38120219"
+    }
+  ],
+  "git_commit": "9c119e4a1a3eefdb379314e40ea8c19f514263a7",
+  "id": "01793149238474605000-1b46d46a7376",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-PKG-02 preparation run on the ZIP of 9c119e4: verify passed (digests, no extra or missing file, no forbidden or generated path, pins); Gitleaks 8.30.1 with the shipped .gitleaks.toml found 0, with forced default rules 246 generic-api-key findings, all in planning/events (the reviewed ADR 0037 digests; owner decision G35 open).",
+  "timestamp_utc": "2026-10-28T01:00:38.474630+00:00"
+}

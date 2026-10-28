@@ -1,0 +1,153 @@
+{
+  "check": "T-PKG-03 clean reproduction from the source ZIP",
+  "zip_sha256": "bc075861cd7c2b8ea495cadf3734c20268d83f8036a49c58ef1582980f4afa3d",
+  "source": {
+    "mode": "git",
+    "commit": "9c119e4a1a3eefdb379314e40ea8c19f514263a7",
+    "commit_time": "2026-10-27T17:55:40-07:00",
+    "tree": "ae7609c01b2a87d825805094386fd5b4da0e7867",
+    "path_in_repository": "assignment2"
+  },
+  "verification_problems": [],
+  "workdir": "a fresh temporary directory outside any repository (removed afterwards)",
+  "installers": [
+    "uv",
+    "pip"
+  ],
+  "offline": true,
+  "corpus_archive_supplied": true,
+  "index_supplied": true,
+  "tools": {
+    "python": "3.13.7",
+    "uv": "uv 0.12.18 (Homebrew 2026-09-22 aarch64-apple-darwin)"
+  },
+  "steps": [
+    {
+      "step": "extract",
+      "ran": true,
+      "passed": true,
+      "outside_any_git_repository": true,
+      "env_file_present": false,
+      "generated_index_present": false
+    },
+    {
+      "step": "foundation tests (stdlib unittest)",
+      "ran": true,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 2.4,
+      "unittest_tests_run": 41
+    },
+    {
+      "step": "install with uv (uv sync --locked --dev)",
+      "ran": true,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 0.9
+    },
+    {
+      "step": "corpus verify and chunk plan (ingest estimate, free)",
+      "ran": true,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 4.3,
+      "facts": {
+        "files_verified": 745,
+        "documents_admitted": 711,
+        "chunk_count": 16591,
+        "chunk_plan_matches_tracked_manifest": true,
+        "chunk_ids_sha256": "829a6222179196b1ed4afe35247402f876b0e2b5ad157819f5d4f215b5fb5107",
+        "estimated_cost_usd": 0.0694
+      }
+    },
+    {
+      "step": "embeddings (ingest build)",
+      "ran": false,
+      "passed": null,
+      "reason": "paid OpenAI call; not run here"
+    },
+    {
+      "step": "metadata database rebuild (ingest build-db, free)",
+      "ran": true,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 8.3,
+      "index": "index and its manifest copied from an earlier build (the paid step)"
+    },
+    {
+      "step": "index check (verify_index, free)",
+      "ran": true,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 2.6,
+      "index": "index and its manifest copied from an earlier build (the paid step)"
+    },
+    {
+      "step": "application tests (pytest)",
+      "ran": true,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 110.3,
+      "pytest_summary": "779 passed, 2 skipped, 209 subtests passed in 106.79s (0:01:46)"
+    },
+    {
+      "step": "run with uv (uvicorn main:app)",
+      "ran": true,
+      "passed": true,
+      "health_http_status": 200,
+      "page_http_status": 200,
+      "health": {
+        "status": "degraded",
+        "components": {
+          "configuration": "ok",
+          "frontend": "ok",
+          "graph": "ok",
+          "providers": "degraded",
+          "vector_index": "degraded",
+          "metadata_db": "ok",
+          "tavily_mcp": "degraded",
+          "conversation_memory": "ok"
+        }
+      },
+      "seconds_to_health": 3.2,
+      "credentials": "none (credential variables removed; no .env in the extracted tree)"
+    },
+    {
+      "step": "create venv for pip",
+      "ran": true,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 2.7
+    },
+    {
+      "step": "install with pip (pip install --require-hashes -r requirements.txt)",
+      "ran": true,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 79.7
+    },
+    {
+      "step": "run with pip (uvicorn main:app)",
+      "ran": true,
+      "passed": true,
+      "health_http_status": 200,
+      "page_http_status": 200,
+      "health": {
+        "status": "degraded",
+        "components": {
+          "configuration": "ok",
+          "frontend": "ok",
+          "graph": "ok",
+          "providers": "degraded",
+          "vector_index": "degraded",
+          "metadata_db": "ok",
+          "tavily_mcp": "degraded",
+          "conversation_memory": "ok"
+        }
+      },
+      "seconds_to_health": 2.7,
+      "credentials": "none (credential variables removed; no .env in the extracted tree)"
+    }
+  ],
+  "passed": true
+}

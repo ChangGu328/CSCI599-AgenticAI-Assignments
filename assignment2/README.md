@@ -75,7 +75,9 @@ python3.13 -m venv .venv
 
 `requirements.txt` is exported from `uv.lock` (`uv export --frozen --no-dev --format
 requirements.txt`), so both paths install the same versions. The test tools (pytest,
-ruff, mypy) are in the uv `dev` group only.
+ruff, mypy) are in the uv `dev` group only. Both paths were checked from an extracted
+source ZIP on macOS with Python 3.13.7: each installed and started the app
+(`planning/evidence/m10-prep-t-pkg-03-uv-pip-9c119e4-20261028.json`).
 
 ## Build the corpus index
 

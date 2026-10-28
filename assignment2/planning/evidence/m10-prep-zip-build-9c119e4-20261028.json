@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "kind": "csci599-assignment2-source-manifest",
+  "source": {
+    "mode": "git",
+    "commit": "9c119e4a1a3eefdb379314e40ea8c19f514263a7",
+    "commit_time": "2026-10-27T17:55:40-07:00",
+    "tree": "ae7609c01b2a87d825805094386fd5b4da0e7867",
+    "path_in_repository": "assignment2"
+  },
+  "file_count": 1191,
+  "total_bytes": 8971809,
+  "required_files": {
+    "present": [
+      "README.md",
+      "PROCESS_LOG.md",
+      "requirements.txt",
+      ".env.example",
+      "main.py",
+      "docs/architecture.md",
+      "src/eval/ragas_eval.py",
+      "static/index.html",
+      "static/app.js",
+      "static/styles.css",
+      "pyproject.toml",
+      "uv.lock",
+      ".python-version",
+      "data/corpus/manifest-v2.json"
+    ],
+    "missing": [
+      "Dockerfile",
+      "deploy.sh",
+      "docs/evaluation.md"
+    ],
+    "complete": false
+  },
+  "requirements": {
+    "present": true,
+    "pinned": true,
+    "packages": 160,
+    "unpinned": []
+  },
+  "generated_index_included": false,
+  "excluded": {},
+  "forbidden_left_out": [],
+  "omitted_prefixes": [],
+  "zip": {
+    "name": "csci599-assignment2-source-9c119e4a1a3e.zip",
+    "root": "assignment2",
+    "sha256": "bc075861cd7c2b8ea495cadf3734c20268d83f8036a49c58ef1582980f4afa3d",
+    "bytes": 3612025,
+    "internal_manifest_sha256": "6b580efdbce21e375a806166a7671c907750491ffb4708c2cc8f53e10532443a"
+  },
+  "created_at_utc": "2026-10-28T00:55:52.585772+00:00",
+  "tool": {
+    "script": "scripts/package_source.py",
+    "sha256": "8da56fdd72b5a5742571427c20ca1cca9dd552e119819a1915b7494a3f92699f",
+    "python": "3.13.7"
+  }
+}
