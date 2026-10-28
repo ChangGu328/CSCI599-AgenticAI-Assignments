@@ -29,6 +29,8 @@ DEFAULT_TAVILY_MCP_URL = "https://mcp.tavily.com/mcp/"
 
 Provider = Literal["openai", "anthropic", "google"]
 PROVIDER_COUNT = 3
+# Settings that hold a credential (SecretStr); their surrounding whitespace is dropped.
+CREDENTIAL_FIELDS = ("openai_api_key", "anthropic_api_key", "google_api_key", "tavily_api_key")
 
 
 class Settings(BaseSettings):
@@ -92,6 +94,20 @@ class Settings(BaseSettings):
     gcp_project_id: str | None = None
     gcp_region: str = "us-west2"
     cloud_run_service: str = Field(default="csci599-a2")
+
+    @field_validator(*CREDENTIAL_FIELDS, mode="before")
+    @classmethod
+    def _strip_credential(cls, value: object) -> object:
+        """Surrounding whitespace is never part of a key: a secret stored with a
+        trailing newline (`echo "$KEY" | gcloud secrets create --data-file=-`) would
+        otherwise break every call that sends it (rubric audit G36, ADR 0044). A key
+        of whitespace only counts as not configured."""
+        if isinstance(value, SecretStr):
+            value = value.get_secret_value()
+        if isinstance(value, str):
+            value = value.strip()
+            return value or None
+        return value
 
     @field_validator("tavily_mcp_url")
     @classmethod
