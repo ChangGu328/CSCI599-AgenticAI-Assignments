@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T113456Z-m8-suite-b-b05-record-and-disclose.md",
+      "sha256": "40ac8554932c185cec77c67e22aa301eae0b57bbe50621c6fc847b882d0a69bc"
+    }
+  ],
+  "git_commit": "f01ca66b18c35dcbdbde4d8cd9ebd1169da728a0",
+  "id": "01793187510149788000-05242f988be0",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Committed unchanged the owner's 11:34:56Z decision, relayed by the coordinator: record and disclose suite B's single failure (B05, compound routing to one agent), with no code change, no rerun and no re-acceptance. T-LIVE-03 (live) is recorded as failed by the suite's every-case rule (11 of 12 cases, 42 of 43 criteria); the deployed image stays as accepted.",
+  "timestamp_utc": "2026-10-28T11:38:30.149801+00:00"
+}

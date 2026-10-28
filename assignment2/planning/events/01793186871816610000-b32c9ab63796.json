@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "d7197f853c46671f16187a79865ea12d8186a83e",
+  "id": "01793186871816610000-b32c9ab63796",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "deploy/service.env's MIN_INSTANCES default becomes 1 for the grading window (owner, 11:09:56Z), so a redeploy or the T-DEP-02 settings read agrees with the running service; the docs state that the acceptance and cold-start figures ran at minimum 0, give the owner's command to return to 0 after grading, and add the suite B, spoof-probe, and browser results; tests follow the new default.",
+  "timestamp_utc": "2026-10-28T11:27:51.816626+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "b71781ae943c47b78d4e25d2c95b5c624ad76edb",
+  "id": "01793181236770487000-bcda24b2e9d0",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "deploy.sh --record now covers every mode: a value-free JSON log of each step (resource created or found existing, each change command ok or failed, secret checks), written on exit even after a failure, with the deployer account replaced by a placeholder; refused with --dry-run and --check. The setup gcloud commands are unchanged (diffed against the approved 4274fdc listing).",
+  "timestamp_utc": "2026-10-28T09:53:56.770511+00:00"
+}

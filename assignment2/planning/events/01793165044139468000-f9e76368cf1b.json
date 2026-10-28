@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "cd981cdbc9e4d16107149ecc34a333a8174704a6",
+  "id": "01793165044139468000-f9e76368cf1b",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M8 preparation: deploy.sh (dry-run, read-only check, idempotent setup, Cloud Build as a dedicated build account for linux/amd64, deploy by digest with pinned Secret Manager references, redeploy), deploy/service.env as the single settings source, deploy/cloudbuild.yaml, the owner-run deploy/create_secrets.sh (printf, no echo), and offline tests with a labeled gcloud double; nothing ran against the cloud.",
+  "timestamp_utc": "2026-10-28T05:24:04.139504+00:00"
+}

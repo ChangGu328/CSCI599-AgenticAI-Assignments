@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-batch-a-setup-record-20261028.json",
+      "sha256": "9469c5c4ee65e85849bcd0c45f9f7ee59a4a19ae7140b47231b851433479a2df"
+    },
+    {
+      "path": "planning/evidence/m8-batch-a-summary-20261028.json",
+      "sha256": "6a5ca86df71a16be044f624b96a8924a62fd21e6f508e0cdc5296601d3002efe"
+    }
+  ],
+  "git_commit": "51ed3b7a2a16d999215c33f717b1b739d539bf1e",
+  "id": "01793181505387750000-fc45ed85ee83",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M8 Batch A ran with the owner's approval (exit 0): created the staging bucket and both service accounts, found the csci599-a2 repository and Firestore (default) existing, enabled cloudresourcemanager, and added all ten IAM bindings; no Assignment 1 resource was touched; the post-setup check's bucket-binding FAIL was a check bug (no --filter on gcloud storage), fixed here.",
+  "timestamp_utc": "2026-10-28T09:58:25.387769+00:00"
+}

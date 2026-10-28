@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T061742Z-m8-hold-until-resumed.md",
+      "sha256": "75fe882895c13e127edba6e45ea835ac9b9b5d98b8f489095927f49c829654a3"
+    }
+  ],
+  "git_commit": "4d65a89019b42479d4cf3423bc7947e822992c1f",
+  "id": "01793168280912664000-34d711f3bb64",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instruction relayed by the coordinator (06:0xZ): pause unneeded parallel work; finish and commit the origin/main merge and its checks, report the head, then hold; no Batch A or any cloud command until the coordinator resumes this session after the secrets exist and M7 merges.",
+  "timestamp_utc": "2026-10-28T06:18:00.912701+00:00"
+}

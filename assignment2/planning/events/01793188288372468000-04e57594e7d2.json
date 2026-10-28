@@ -1,0 +1,23 @@
+{
+  "details": {
+    "milestone_id": "M8",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-completion-20261028.json",
+      "sha256": "f368de0719eef6b9a7e46785989a3df38a0b709db7638e13a8a435998c074650"
+    },
+    {
+      "path": "planning/evidence/m8-completion-addendum-20261028.json",
+      "sha256": "1f0859ba93efa03689637f31a1b7da3aca7df8e1bb76c1a7b95bb2c999d4bf7e"
+    }
+  ],
+  "git_commit": "d2830d25c57f58f5fa8362f30f5ba6ae3c5e76e2",
+  "id": "01793188288372468000-04e57594e7d2",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M8 complete with one disclosed exception; not every exit check passed. T-LIVE-03 (live, sealed held-out suite B, run once on revision csci599-a2-00002-ngw) FAILED by the suite's every-case rule: 12 cases ran, 11 passed, 1 failed, 0 inconclusive, 0 system errors, 42 of 43 criteria, USD 0.959 under the 1.60 cap, recorded unchanged. Cause: B05-c1, the supervisor sent a compound question to the Research Agent only. The owner decided at 2026-10-28T11:34:56Z (planning/prompts/2026-10-28T113456Z-m8-suite-b-b05-record-and-disclose.md) to record and disclose it with no fix, no rerun, and no re-acceptance; the deployed build stays accepted. Every other exit check passed (T-DEP-01 with the shared-project limitation; T-LIVE-06 shortened to one sample per entry path under the owner's 09:54:46Z instruction). The service serves image sha256:4bed118e... on revision csci599-a2-00004-czm, minimum 1 instance through grading; the memory peak, 29% of 2 GiB, is an owner-read console value.",
+  "timestamp_utc": "2026-10-28T11:51:28.372497+00:00"
+}

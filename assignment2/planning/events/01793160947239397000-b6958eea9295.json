@@ -1,0 +1,23 @@
+{
+  "details": {
+    "milestone_id": "M8",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T040808Z-delivery-priority-review-depth-m8.md",
+      "sha256": "acccfa2e6542d88f84db24f5a635a95685b554c6216984e8c4bfaaae531734e3"
+    },
+    {
+      "path": "planning/evidence/adr-0080-snapshot-20261028.md",
+      "sha256": "a553c85c6bdceb0971c4acb665a36e81f95592b7af400d25f86690deefcd1e75"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793160947239397000-b6958eea9295",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M8 preparation started on a2/m8-cloud-run from d528e58 under ADR 0080 (offline tooling only; exit checks unchanged and not yet run).",
+  "timestamp_utc": "2026-10-28T04:15:47.239419+00:00"
+}

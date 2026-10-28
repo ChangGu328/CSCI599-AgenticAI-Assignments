@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T041453Z-start-m8-preparation.md",
+      "sha256": "3b2e1f206dd06c759473b66bc17864fc9942f2c868a3ae27fbf22fdd9f4679f1"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793160946911638000-7336f4986cb1",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator brief starting the M8 preparation session on a2/m8-cloud-run from d528e58: write and test deploy.sh, verify_live.py, the owner's secret-creation steps, the deployment ADR and docs offline; no cloud action, paid call, push, PR or merge; src/ and the plan files unchanged without approval.",
+  "timestamp_utc": "2026-10-28T04:15:46.911650+00:00"
+}

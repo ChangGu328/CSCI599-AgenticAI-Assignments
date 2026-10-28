@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-live-browser-t-live-02-20261028.json",
+      "sha256": "6aefd75591176163cb1c1e4a2f51812e23aa36a67ebbc2b2fa44413ccee9ea4d"
+    }
+  ],
+  "git_commit": "a109bdfeb9dc94bf1bed66a298f45aee40f132b4",
+  "id": "01793185645526253000-5ba3ae9b852e",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M8 T-LIVE-02 browser part passed on the deployed page (revision csci599-a2-00002-ngw): one question in the built-in browser streamed an answer with an [S1] marker, the routing table per turn (agents, providers with exact models, rules, reasons), the ordered trace with raw details, a citation linking chunk pep-0008#s32-c01 to its PEP section, and durable Firestore memory, all from the same origin.",
+  "timestamp_utc": "2026-10-28T11:07:25.526271+00:00"
+}

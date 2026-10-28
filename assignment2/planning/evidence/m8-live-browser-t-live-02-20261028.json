@@ -1,0 +1,19 @@
+{
+  "schema": "a2-m8-browser-check/1",
+  "check": "T-LIVE-02 deployed UI, browser part (UI-07)",
+  "recorded_at": "2026-10-28T11:07:25+00:00",
+  "method": "The Claude desktop app's built-in browser opened https://csci599-a2-ir4mkrsy5a-wl.a.run.app/ (revision csci599-a2-00002-ngw), typed one question into the page's input, and pressed Enter; the page's text and accessibility tree were read after the answer finished. Screenshots stay outside Git.",
+  "question": "What does PEP 8 recommend for naming functions and variables?",
+  "observed": {
+    "page": "served by the Cloud Run service at its root URL; the input, Send, example prompts, the trace panel, and the citations panel rendered",
+    "streaming": "the answer appeared while the trace was still growing; the page then reported 'Answered in 13.2 s. First words after 12.2 s.'",
+    "answer": "lowercase names with underscores for functions and variables, mixedCase only where already prevailing, with an [S1] marker",
+    "routing_per_turn": "Agents invoked: Research Agent; a table of five routed LLM calls with provider and exact model (Google Gemini gemini-3.8-flash for supervisor routing, OpenAI gpt-6-sol for the Research Agent and the final answer), the rule (supervisor.fast, research.grounded, finalize.integrate), the dimension, the reason, and the other providers' standby status",
+    "trace": "an ordered timeline from 'Turn started' through memory load, supervisor routing, agent route with its reason, LLM route and LLM call events, and RAG retrieval, each with raw JSON details",
+    "citations": "the citations panel listed chunk ID pep-0008#s32-c01 with links to https://peps.python.org/pep-0008/#function-and-variable-names",
+    "memory": "'Conversation memory: new conversation; memory now holds 2 messages; durable store (Firestore)'",
+    "relative_backend": "the page talked to the same origin (the deployed backend); no other host was contacted for the chat"
+  },
+  "result": "passed",
+  "cost_note": "one turn, priced in the trace (not separately capped; within the approved full-run budget, which had USD 1.27 left)"
+}

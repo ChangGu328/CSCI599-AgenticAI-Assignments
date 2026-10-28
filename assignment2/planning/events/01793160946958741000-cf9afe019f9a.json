@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0080-snapshot-20261028.md",
+      "sha256": "a553c85c6bdceb0971c4acb665a36e81f95592b7af400d25f86690deefcd1e75"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793160946958741000-cf9afe019f9a",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0080 (owner decision 04:08:08Z): M8 tooling is prepared in parallel and offline; the deploy and live checks run only after M6 and M7 merge, on the merged code, with approval per cloud action; nothing is deployed early, so D12 stays rejected; ADR ranges per milestone; M8 file ownership.",
+  "timestamp_utc": "2026-10-28T04:15:46.958753+00:00"
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "a2-m8-deploy-record/2",
+  "mode": "deploy",
+  "started_at": "2026-10-28T10:05:11+00:00",
+  "finished_at": "2026-10-28T10:11:26+00:00",
+  "exit_code": 0,
+  "project": "csci599-agenticai-510708",
+  "region": "us-west2",
+  "service": "csci599-a2",
+  "source_commit": "8016915465f9d1e5f55f4a0b389f4825451a84b0",
+  "source_dirty": "no",
+  "steps": [
+    {
+      "kind": "command",
+      "result": "ok",
+      "step": "+ python3 deploy/compact_sqlite.py"
+    },
+    {
+      "kind": "command",
+      "result": "ok",
+      "step": "+ gcloud builds submit . --project csci599-agenticai-510708 --region us-west2 --ignore-file=.gcloudignore --config deploy/cloudbuild.yaml --substitutions _IMAGE=us-west2-docker.pkg.dev/csci599-agenticai-510708/csci599-a2/csci599-a2:8016915465f9-20261028t100514z,_SOURCE_COMMIT=8016915465f9d1e5f55f4a0b389f4825451a84b0 --service-account projects/csci599-agenticai-510708/serviceAccounts/csci599-a2-build@csci599-agenticai-510708.iam.gserviceaccount.com --gcs-source-staging-dir gs://csci599-agenticai-510708-csci599-a2-build/source"
+    },
+    {
+      "kind": "command",
+      "result": "ok",
+      "step": "+ gcloud run deploy csci599-a2 --project csci599-agenticai-510708 --region us-west2 --platform managed --image us-west2-docker.pkg.dev/csci599-agenticai-510708/csci599-a2/csci599-a2@sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411 --service-account csci599-a2-runtime@csci599-agenticai-510708.iam.gserviceaccount.com --allow-unauthenticated --ingress all --port 8080 --memory 2Gi --cpu 1 --concurrency 10 --timeout 300 --min-instances 0 --max-instances 3 --no-cpu-throttling --cpu-boost --execution-environment gen2 --startup-probe httpGet.path=/health,httpGet.port=8080,initialDelaySeconds=0,periodSeconds=5,timeoutSeconds=5,failureThreshold=24 --set-env-vars 'STATE_BACKEND=firestore,FIRESTORE_DATABASE=(default),FIRESTORE_PROJECT_ID=csci599-agenticai-510708,GCP_PROJECT_ID=csci599-agenticai-510708,GCP_REGION=us-west2,CLOUD_RUN_SERVICE=csci599-a2,SOURCE_COMMIT=8016915465f9d1e5f55f4a0b389f4825451a84b0,RATE_LIMIT_TURNS_PER_HOUR=120,DAILY_SPEND_LIMIT_USD=5.00' --set-secrets OPENAI_API_KEY=csci599-a2-openai-api-key:1,ANTHROPIC_API_KEY=csci599-a2-anthropic-api-key:1,GOOGLE_API_KEY=csci599-a2-google-api-key:1,TAVILY_API_KEY=csci599-a2-tavily-api-key:1 --labels app=csci599-a2,source_commit=8016915465f9"
+    }
+  ],
+  "counts": {
+    "ok": 3
+  },
+  "deploy": {
+    "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+    "revision": "csci599-a2-00001-jbk",
+    "image": "us-west2-docker.pkg.dev/csci599-agenticai-510708/csci599-a2/csci599-a2@sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411"
+  },
+  "value_free": "No credential value is ever read; IAM policies are written with --format none."
+}

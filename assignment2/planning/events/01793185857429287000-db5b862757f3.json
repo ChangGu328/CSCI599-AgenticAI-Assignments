@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T103227Z-m8-spoof-probe-approval.md",
+      "sha256": "1fccd77390c49c171141d401b8d47594f50e900e623daf3c82c80f14f569e869"
+    }
+  ],
+  "git_commit": "697add2637d8740e4fcb6acbbc78d8c744a316a3",
+  "id": "01793185857429287000-db5b862757f3",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Committed unchanged the owner's 10:32:27Z approval, relayed by the coordinator, of the live spoof-probe revision (ADR 0085 decision 3): after suite B's single run is recorded, redeploy with 2 turns per hour, run verify_live --checks spoof, redeploy back to 120, and confirm 120 in /health; stop at once if the restore fails.",
+  "timestamp_utc": "2026-10-28T11:10:57.429303+00:00"
+}

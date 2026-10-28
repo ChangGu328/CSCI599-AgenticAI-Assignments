@@ -1,0 +1,27 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-live-spoof-20261028.json",
+      "sha256": "110d18774ebb0ac2dbfa610b1c48147a139890c0828392da2c1e9b8730581c1e"
+    },
+    {
+      "path": "planning/evidence/m8-probe-redeploy-record-20261028.json",
+      "sha256": "fa09f4ff090b94d794600e5da445102e5b59c000e92985156f582f1db4f92a9a"
+    },
+    {
+      "path": "planning/evidence/m8-restore-redeploy-record-20261028.json",
+      "sha256": "c4d570510e32647b3252a42dd2d29c46cf2ac7ed8c996145d43252d3e77486b5"
+    },
+    {
+      "path": "planning/evidence/m8-settled-service-20261028.json",
+      "sha256": "37d92562ffc3e7d075413ccc9b1f0302f74eb96b506b5cce3ac4dc14287b8391"
+    }
+  ],
+  "git_commit": "6acb13e932a11918740fba6e953faf44fc823e1c",
+  "id": "01793186572519178000-10b6d5da40ff",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M8 live spoof probe (ADR 0045, ADR 0090 B11) passed on probe revision csci599-a2-00003-4jf: two spoofed turns answered, then one spoofed hop, two hops in one line, and two field lines each refused with HTTP 429 rate_limited (USD 0.0025); restored as csci599-a2-00004-czm with 120 turns per hour and minimum 1 for grading, same digest, read back value-free (min 1, max 3, /health 120).",
+  "timestamp_utc": "2026-10-28T11:22:52.519198+00:00"
+}
