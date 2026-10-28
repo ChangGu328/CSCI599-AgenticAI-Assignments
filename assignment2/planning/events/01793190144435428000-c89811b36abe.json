@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M9",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-completion-20261028.json",
+      "sha256": "9429419ea93b0bff02f00205530d684cca9da3294c75748b1f0be61b57b95c0d"
+    }
+  ],
+  "git_commit": "4e966e293ac516796b8fb7e091c6260c41c8e843",
+  "id": "01793190144435428000-c89811b36abe",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M9 complete: all six exit checks pass with linked evidence (T-EVAL-01 RAGAS on the frozen set through stream_turn at 57fb809, final by the owner's 11:54:51Z decision; T-EVAL-02 latency breakdown, T-EVAL-03 warm and cold TTFT, T-EVAL-04 cost per query and role with 2026-10-28 prices, live; T-EVAL-05 provider comparison; T-ROUTE-04 live distribution with every provider exercised and the two never-fired rules covered offline).",
+  "timestamp_utc": "2026-10-28T12:22:24.435455+00:00"
+}
