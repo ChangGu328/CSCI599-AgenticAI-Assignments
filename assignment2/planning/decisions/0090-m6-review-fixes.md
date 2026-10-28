@@ -4,9 +4,9 @@
 - Status: accepted. The coordinator routed the fixes; the authority is the owner's
   decisions of 2026-10-28T05:31:18Z (fix the suite-A causes in a follow-up PR before
   the M8 freeze) and 05:41:24Z (every review finding gets a follow-up fix PR). The
-  number 0090 is the first one outside every assigned range (this session's 0040 to
-  0047 are used; a2-m6-ui 0048 and 0049, M7 0050 to 0059, M9 0060 to 0069, M10 0070
-  to 0079, M8 0080 to 0089), pending the coordinator's confirmation.
+  coordinator assigned this branch ADR numbers 0090 to 0094 (M8 holds 0080 to 0089).
+  Revised once (snapshot v2): the number confirmed, the delayed-suite proof of the
+  test fix, and the merge of main.
 - Relevant milestone: the M6 follow-up fixes, before the M8 freeze.
 - Branch: `a2/m6-fixes`, cut from main 02d9a38 (PR #31, the frozen M6 code).
 - Source: [coordinator routing](../prompts/2026-10-28T062100Z-m6-review-faf028b-fix-routing.md).
@@ -15,7 +15,8 @@
   `2026-10-28T054124Z-m6-merge-frozen-first-approval.md`.
 - Evidence: `m6-fixes-regression-power-v1-20261028.json`,
   `m6-fixes-firestore-emulator-v1-20261028.json`.
-- Snapshot: `adr-0090-snapshot-20261028.md`.
+- Snapshots: `adr-0090-snapshot-20261028.md` (first version) and
+  `adr-0090-snapshot-v2-20261028.md` (this version).
 
 ## Context
 
@@ -119,8 +120,23 @@ The suite-A causes A04-c2 and A08-c1:
 - The Research and Summary prompts ask the agent to state a PEP's header facts in a
   sentence that cites that PEP's chunk. Finalize rule 3 keeps them.
 
-A test fix: the Tavily Retry-After HTTP-date case now writes its date when the test
-runs, not at collection. It failed once in a slow standalone run.
+A test fix: the Tavily Retry-After HTTP-date case
+(`test_a_retry_after_that_does_not_fit_is_not_waited`) now writes its date when the
+test runs, not at collection. The old parameter was "now plus 5 minutes" at
+collection, so any full-suite run that reached the case more than 5 minutes later
+failed. That happened in the 47801c7 standalone export and in a2-m10's merged suite
+(5.6 minutes). The check itself is unchanged.
+
+The proof is `m6-fixes-delayed-suite-20261028.json`. A scratch plugin waits 310 s
+after collection:
+- the old test on 02d9a38 then fails;
+- the full suite on this branch (7e197dd) passes, 1144 tests.
+Every later branch's full suite needs this fix (coordinator, about 06:50Z).
+
+The branch merged origin/main e097961 (PR #32, the M6 records follow-up) in 91c545e
+with a merge commit. It links both PR outcomes in `m6-fixes-pr-31-32-outcomes-20261028.json`.
+The coordinator asked for that record before the fixes; the fixes had already been
+committed, so it follows them.
 
 ## Alternatives
 

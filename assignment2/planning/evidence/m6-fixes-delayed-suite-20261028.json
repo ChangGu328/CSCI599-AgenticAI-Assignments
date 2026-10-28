@@ -1,0 +1,18 @@
+{
+  "captured_at_utc": "2026-10-28T07:16:18.155984+00:00",
+  "check": "Delayed-suite proof of the Tavily Retry-After test fix (cb9372e; ADR 0090): every test runs more than five minutes after collection",
+  "method": "A scratch pytest plugin (outside the repository) sleeps 310 s in pytest_collection_finish, after the parameters are computed and before the first test runs. It changes no test and no code.",
+  "runs": [
+    {
+      "code": "main 02d9a38 (git archive with its own .venv), the old test",
+      "command": "pytest -q -p a2_collection_delay tests/app/test_tavily_rate_limit.py (A2_COLLECTION_DELAY=310)",
+      "result": "1 failed, 16 passed in 312.67 s: test_a_retry_after_that_does_not_fit_is_not_waited[<HTTP date>-settings2] failed (assert 'ok' == 'error': the collection-time date had passed, so the retry fit). The delay reproduces the flake seen in the 47801c7 standalone export and in a2-m10's merged suite."
+    },
+    {
+      "code": "a2/m6-fixes at 7e197dd5e035ce4948a37951f4b88fee4e0bdc10 (the fix computes the date in the test body)",
+      "command": "uv run --frozen pytest -q -p a2_collection_delay (the full suite, A2_COLLECTION_DELAY=310)",
+      "result": "1144 passed, 369 subtests passed in 477.94 s, including test_a_retry_after_that_does_not_fit_is_not_waited[http-date-five-minutes-ahead-settings2]"
+    }
+  ],
+  "conclusion": "The fixed test holds when the suite reaches it after the old five-minute window; the check itself is unchanged (an HTTP date five minutes ahead of the moment of the call is still not waited for)."
+}
