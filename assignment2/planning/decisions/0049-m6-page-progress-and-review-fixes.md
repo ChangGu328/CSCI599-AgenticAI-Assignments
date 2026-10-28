@@ -4,8 +4,7 @@
 - Status: R24 option B is the owner's decision (question 1 of the 23:33:27Z approval
   record); the rest are agent decisions inside the coordinator's work package
   ([prompt record](../prompts/2026-10-27T233540Z-m6-r24-option-b-and-page-review-fixes.md)).
-  Section 4 (P1 memory statuses) is open until the coordinator relays a2-m6's final
-  statuses.
+  Sections 4, 6, and 7 were added after the coordinator's later relays (revision v3).
 - Relevant milestone: M6 (page). Findings R24 and the coordinator's review of `f1816c4`
   (F1 to F21, C22 to C25, in `review.json` file order). Checks T-UI-02, T-UI-03, T-UI-04,
   T-UI-06, T-UI-07.
@@ -95,11 +94,29 @@
   key, the last failed search, or a failed warm-up check; any component with a failed
   warm-up check shows it.
 
-## 4. P1 memory statuses (open)
+## 4. P1 memory statuses (item D)
 
-The "Memory save" trace row and the routing memory line will word every status a2-m6's
-degrade path emits, once the coordinator relays the final list. Until then this branch
-keeps the `d528e58` read-back contract.
+Input: a2-m6's final statuses at `dffec86`, relayed by the coordinator
+([prompt record](../prompts/2026-10-28T002252Z-m6-page-audit-items-memory-statuses-history-limits.md)).
+
+- One plain sentence per status in the "Memory load" and "Memory save" trace rows and
+  a short phrase in the routing memory line: load `ok` (N earlier messages), `empty`
+  (new conversation), `none` (no memory configured), `unavailable` (could not be read,
+  so the answer does not use earlier turns); save `ok` (memory now holds N), `unchanged`,
+  `empty`, `none`, `not_used` (not saved because the read before the turn failed; the
+  stored conversation is as it was), `failed` (the save failed or timed out; the store
+  keeps the conversation as it was before the turn), `skipped` (the turn was stopped,
+  so nothing was saved), `not_checked` (saved; the read-back afterwards timed out).
+  An error kind is named in parentheses after a plain sentence, never alone; an
+  unknown status gets a generic sentence.
+- The memory kind names the store: "durable store (Firestore)" for
+  `AsyncFirestoreSaver`, "in-process memory, not durable" otherwise.
+- The health panel's conversation-memory row names the backend and durability
+  ("Firestore (durable)" or "In-process memory (not durable)"), the store's state, any
+  failing operations, and the note when degraded.
+- The doubles harness on this branch still runs the `d528e58` runner, so it cannot
+  emit the P1-only statuses; each status is tested with labeled frames in the page-flow
+  tests, and a2-m6's combined run checks them over its runner.
 
 ## 5. Corrections to ADR 0048 and the M6 page docs (F2, F5, F11, F14, F16, F18, F19, F20, C24, C25)
 
@@ -127,6 +144,58 @@ statements supersede them.
   R13 to R16 (the render probes); R25, R26, R28, and R29 were covered by page-flow
   tests and the browser recheck, because the reviewers' exit-criteria probes were
   outside this session's inputs then (F19).
+
+## 6. Rubric gap audit items (G19, G26, G27, G73, G2/G55/G76/G41)
+
+- **Why column (G19, G26).** The routing table shows each call's full route reason in
+  its own full-width row under the call, wrapped, followed by a short line of the other
+  candidates the router considered and why they were not chosen (from the `llm_route`
+  candidates). The table keeps three narrow columns (call, provider and model, rule)
+  that wrap, so nothing is clipped at 768 or 1024 px.
+- **Trace label of a failed turn (G27).** When the `done` frame says the turn ended
+  with an error while `turn_end` said completed (every provider down), the turn_end
+  row is relabeled "Turn ended with an error" once `done` arrives. The backend events
+  are consistent with their own meaning (`turn_end` reports the graph run; the chat
+  layer then decides the turn failed), so no backend change is proposed.
+- **Doubles health (G73).** The labeled doubles harness gives its settings a labeled
+  placeholder OpenAI key, so `/health` reports the keyword-embedding double as the
+  configured query embedder. The default OpenAI embedder is built only when no
+  retriever is injected, and the harness injects the keyword double, so no OpenAI call
+  is possible.
+- **Examples (G2, G55, G76, G41).** The compound example is replaced by the M4 live
+  run's two-agent query ("How many Standards Track PEPs are currently Accepted, and
+  what problem does PEP 701 solve?", `m4-live-20261027T080108Z.json` turn
+  `multi-agent`: data with run_sql, then research with search_corpus and
+  tavily_search), and a Summary web example is added ("Summarize recent news coverage
+  about the Python programming language from the past month.", M5 live run 3 turn 5
+  in `m5-live-browser-run3-20261027.json`: the Summary Agent's own tavily_search; also
+  M4 turn `web-summary`). With the Research Agent's web example they show the same
+  MCP tool used by two agents. M6 live run 2 verifies them on the current code.
+
+## 7. Session restore, usage limits, loop guard, Summary URLs (items E to H)
+
+- **E, reload continues the session (G60; contract sha256 fb4344c3, ADR 0044 on the
+  a2-m6 branch).** The session ID lives in `sessionStorage` (per tab) and is minted as
+  128-bit random. On load with a stored ID the page calls
+  `GET /api/sessions/{id}/messages` and renders each saved turn read-only (question,
+  answer with its restored citations, a note that routing and trace are shown only
+  while a turn runs), then continues in that session. `empty` with a remembered
+  earlier turn in this tab shows a plain notice that the earlier conversation is no
+  longer stored; `busy` notes that a reply is still finishing; `truncated` notes that
+  only the latest messages were kept; 422 discards the ID and starts a new session
+  with a notice; 503 keeps the ID and shows the message once. Reset writes a fresh ID
+  to `sessionStorage` before anything else. The doubles harness serves a labeled
+  double of the endpoint that records each turn from the SSE stream it passes through.
+- **F, usage limits (G84).** A 429 `rate_limited` or `spend_limit_reached` shows its
+  `message` like other refusals, puts the question back in the box, and re-enables
+  Send; the first response already ends the wake notice. The health panel names
+  `usage_limits` "Usage limits" with today's spend, the ceiling, the per-client rate,
+  and the reset time.
+- **G, loop guard (G1).** No page change; the status line for a `partial` answer
+  already points at the Notes.
+- **H, Summary URLs and pasted text (G70).** Pending a2-m6's exact shapes: a
+  `tavily_extract` row reads as "read N web pages"; a user-text citation is listed as
+  text the user provided. The URL example waits for a2-m6's confirmation.
 
 ## Consequences
 
