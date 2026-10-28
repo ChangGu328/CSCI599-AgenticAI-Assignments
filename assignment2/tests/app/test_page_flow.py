@@ -226,7 +226,11 @@ function fetchDouble(url, options) {
     historyRequests.push(url);
     const spec = input.history || { status: 200, json: { status: "empty", messages: [] } };
     const reply = { status: spec.status, ok: spec.status === 200, json: async () => spec.json };
-    return Promise.resolve(reply);
+    return new Promise((resolve, reject) => {
+      const deliver = () => (spec.reject ? reject(new TypeError("network error")) : resolve(reply));
+      if (spec.delayMs) clock.setTimeout(deliver, spec.delayMs);
+      else deliver();
+    });
   }
   if (url !== "api/chat") {
     return Promise.resolve({ status: 404, ok: false, json: async () => ({}) });
@@ -258,9 +262,27 @@ const window = {
   setTimeout: clock.setTimeout, clearTimeout: clock.clear,
   setInterval: clock.setInterval, clearInterval: clock.clear,
 };
+// Other open tabs on the page's BroadcastChannel: input.otherTabs lists the sessions
+// another live tab holds, and it answers "mine" for them (only when input.channel).
+const channelPosts = [];
+const channels = [];
+class BroadcastChannelDouble {
+  constructor(name) { this.name = name; this.listeners = []; channels.push(this); }
+  addEventListener(type, fn) { if (type === "message") this.listeners.push(fn); }
+  removeEventListener(type, fn) { this.listeners = this.listeners.filter((f) => f !== fn); }
+  deliver(data) { for (const fn of [...this.listeners]) fn({ data }); }
+  postMessage(data) {
+    channelPosts.push(data);
+    if (data.type === "who" && (input.otherTabs || []).includes(data.session)) {
+      const mine = { type: "mine", session: data.session, tab: "other-tab" };
+      clock.setTimeout(() => this.deliver(mine), 10);
+    }
+  }
+}
 const context = vm.createContext({
   window, document, fetch: fetchDouble, performance: { now: () => now },
   URL, TextDecoder, TextEncoder, AbortController, console,
+  ...(input.channel ? { BroadcastChannel: BroadcastChannelDouble } : {}),
 });
 vm.runInContext(fs.readFileSync(input.app, "utf8"), context, { filename: "app.js" });
 
@@ -326,7 +348,11 @@ function snapshot() {
     else if (step.do === "click_example") {
       exampleButtons[step.index].dispatch("click"); await settle();
     }
-    else if (step.do === "stop") { byId.stop.dispatch("click"); await settle(); }
+    else if (step.do === "who") {
+      const who = { type: "who", session: step.session, tab: step.tab || "new-tab" };
+      for (const c of channels) c.deliver(who);
+      await settle();
+    } else if (step.do === "stop") { byId.stop.dispatch("click"); await settle(); }
     else if (step.do === "reset") { byId.reset.dispatch("click"); await settle(); }
     else if (step.do === "refresh") { byId["health-refresh"].dispatch("click"); await settle(); }
     else if (step.do === "advance") await advance(step.ms);
@@ -344,6 +370,7 @@ function snapshot() {
   out.requests = requests;
   out.historyRequests = historyRequests;
   out.fetchLog = fetchLog;
+  out.channelPosts = channelPosts;
   out.location = window.location.href;
   process.stdout.write(JSON.stringify(out));
 })().catch((error) => { console.error(error && error.stack || error); process.exit(1); });
@@ -354,6 +381,8 @@ def run(
     steps: list[dict[str, Any]],
     storage: dict[str, str] | None = None,
     history: dict[str, Any] | None = None,
+    channel: bool = False,
+    other_tabs: list[str] | None = None,
 ) -> Any:
     assert NODE is not None
     payload = json.dumps(
@@ -363,6 +392,8 @@ def run(
             "storage": storage or {},
             "history": history,
             "examples": EXAMPLES,
+            "channel": channel,
+            "otherTabs": other_tabs or [],
         }
     )
     result = subprocess.run(
@@ -1191,6 +1222,17 @@ MEMORY_CASES = [
         f"TimeoutError); {FS}",
     ),
     (
+        # Finding 7 of the review of 416dca7: an unconfirmed write is not called saved.
+        {"status": "ok", "messages": 4},
+        {"status": "not_checked", "write": None, "error_kind": "TimeoutError"},
+        f"Conversation memory loaded: 4 earlier messages ({FS}).",
+        "This turn was written to conversation memory, but the write was not confirmed and "
+        "reading memory back afterwards did not finish (timed out: TimeoutError), so it is "
+        f"not known whether it was saved ({FS}).",
+        "loaded 4 earlier messages; not known whether saved (the write was not confirmed and "
+        f"the check afterwards did not finish (timed out: TimeoutError)); {FS}",
+    ),
+    (
         {"status": "ok", "messages": 4},
         {"status": "failed", "error_kind": "QuotaExceededWeirdError"},
         f"Conversation memory loaded: 4 earlier messages ({FS}).",
@@ -1546,10 +1588,18 @@ def test_a_reload_restores_the_saved_turns_and_continues_the_session() -> None:
             "busy_truncated",
             {KEY: OLD, TURNS: "5"},
             history(SAVED[:2], busy=True, truncated=True),
-            "Continued this tab's conversation: 1 earlier turn restored from Firestore. A "
-            "reply in this conversation is still finishing; it will be saved when it ends "
-            "and is not shown here yet. Only the most recent messages are kept, so earlier "
-            "ones are not shown.",
+            "Continued this tab's conversation: 1 earlier turn restored from Firestore. The "
+            "answer that was still running when this page reloaded stops without being "
+            "saved, so it is not shown here; ask again if you need it. Only the most recent "
+            "messages are kept, so earlier ones are not shown.",
+            True,
+        ),
+        (
+            "length_truncated",
+            {KEY: OLD, TURNS: "1"},
+            history([SAVED[0], {**SAVED[1], "text": SAVED[1]["text"] + " [...]"}], truncated=True),
+            "Continued this tab's conversation: 1 earlier turn restored from Firestore. Very "
+            'long messages are shortened; their ends are marked "[...]".',
             True,
         ),
     ],
@@ -2245,3 +2295,128 @@ def test_the_url_example_only_fills_the_box_and_sends_its_text() -> None:
     assert not any("docs.python.org" in url or "//" in url for url in out["fetchLog"])
     assert out["location"] == "http://127.0.0.1:8765/"
     assert out["snapshots"]["sent"]["turns"][0]["status"].startswith("Answered in")
+
+
+# ------------------------------------------------------------------ review of 416dca7: 2 to 7
+
+
+def test_a_question_right_after_a_reload_retries_a_busy_reply() -> None:
+    """Finding 2: the answer that ran before a reload may still be stopping on the server
+    (the history says busy), so a question sent right after the reload retries the 409
+    session_busy briefly, as after Stop, and is answered."""
+    steps = [
+        {"do": "advance", "ms": 50},
+        {"do": "respond", "status": 409, "json": {"message": "busy"}, "repeatUntil": 2000},
+        {"do": "respond", "frames": answered("PEP 8 limits lines to 79 characters.")},
+        {"do": "send", "query": "What does PEP 8 say about line length?"},
+        {"do": "advance", "ms": 2500},
+        {"do": "snapshot", "name": "s"},
+    ]
+    out = run(steps, storage={KEY: OLD, TURNS: "1"}, history=history(SAVED[:2], busy=True))
+    turn = out["snapshots"]["s"]["turns"][-1]
+    assert turn["status"].startswith("Answered in") and turn["errors"] == []
+    assert len(out["requests"]) > 2
+
+
+def test_a_duplicated_tab_starts_its_own_session() -> None:
+    """Finding 5: a duplicated tab copies sessionStorage. When another open tab answers
+    that it holds the saved session, this tab starts a new session (stored before
+    anything else), restores nothing of the other tab's conversation, and says why."""
+    steps = [{"do": "advance", "ms": 400}, {"do": "snapshot", "name": "s"}]
+    out = run(
+        steps,
+        storage={KEY: OLD, TURNS: "2"},
+        history=history(SAVED[:2]),
+        channel=True,
+        other_tabs=[OLD],
+    )
+    shot = out["snapshots"]["s"]
+    assert shot["storage"][KEY] != OLD and shot["session"] == shot["storage"][KEY]
+    assert shot["storage"][TURNS] == "0"
+    assert out["historyRequests"] == [] and shot["turns"] == []
+    assert shot["notice"]["text"] == (
+        "This tab is a copy of another open tab, so it starts its own conversation; the "
+        "other tab keeps the earlier one."
+    )
+
+
+def test_the_tab_that_holds_a_session_claims_it_and_keeps_it() -> None:
+    """Finding 5: with no other tab holding it, a reloaded tab keeps and restores its
+    session after the short check, and it answers a later tab that asks about it."""
+    steps = [
+        {"do": "advance", "ms": 400},
+        {"do": "snapshot", "name": "s"},
+        {"do": "who", "session": OLD},
+        {"do": "advance", "ms": 20},
+    ]
+    out = run(steps, storage={KEY: OLD, TURNS: "1"}, history=history(SAVED[:2]), channel=True)
+    shot = out["snapshots"]["s"]
+    assert shot["storage"][KEY] == OLD and out["historyRequests"] == [
+        f"api/sessions/{OLD}/messages"
+    ]
+    assert len(shot["turns"]) == 1
+    claims = [p for p in out["channelPosts"] if p["type"] == "mine"]
+    assert [p["session"] for p in claims] == [OLD]
+
+
+def test_a_failed_history_request_does_not_cover_a_turn_already_started() -> None:
+    """Finding 7: when the history request fails after the user already asked, the page
+    shows no 'could not be loaded' notice over that turn."""
+    steps = [
+        {"do": "advance", "ms": 20},
+        {"do": "respond", "frames": answered("PEP 8 limits lines to 79 characters.")},
+        {"do": "send", "query": "What does PEP 8 say about line length?"},
+        {"do": "advance", "ms": 600},
+        {"do": "snapshot", "name": "s"},
+    ]
+    out = run(
+        steps,
+        storage={KEY: OLD, TURNS: "1"},
+        history={"status": 200, "reject": True, "delayMs": 300, "json": {}},
+    )
+    shot = out["snapshots"]["s"]
+    assert shot["turns"][0]["status"].startswith("Answered in")
+    assert shot["notice"]["hidden"] or "could not be loaded" not in shot["notice"]["text"]
+
+
+def test_a_token_reset_shows_one_fresh_progress_line_not_the_old_list() -> None:
+    """Finding 7: after a token reset with no answer left, the bubble says the answer is
+    being written again instead of showing the progress lines of the discarded answer."""
+    frames = [
+        trace("turn_start", query_chars=5),
+        trace("agent_route", hop=1, next_agent="research", routing_reason="a corpus question"),
+        trace("node_start", node="research", agent="research"),
+        ["token", {"text": "A first answer"}],
+        ["token", {"reset": True, "reason": "fallback", "provider": "openai"}],
+    ]
+    steps = [
+        {"do": "respond", "frames": frames, "after": "hold"},
+        {"do": "send", "query": "What does PEP 8 say?"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "s"},
+    ]
+    turn = run(steps)["snapshots"]["s"]["turns"][0]
+    assert turn["progress"] == ["The answer is being written again (fallback)..."]
+    assert "A first answer" not in turn["answer"]
+
+
+def test_the_memory_note_does_not_repeat_the_backend_label() -> None:
+    """Finding 7: a note that starts with the backend's name reads without repeating it."""
+    part = {
+        "status": "ok",
+        "backend": "memory",
+        "durable": False,
+        "store": {"status": "ok", "failing": []},
+        "note": "In-process memory: a conversation lasts while this process runs.",
+    }
+    steps = [
+        {"do": "health", "body": {"status": "ok", "components": {"conversation_memory": part}}},
+        {"do": "refresh"},
+        {"do": "advance", "ms": 10},
+        {"do": "snapshot", "name": "h"},
+    ]
+    row = run(steps)["snapshots"]["h"]["health"][0]
+    assert row["detail"] == (
+        " - In-process memory (not durable); store ok; a conversation lasts while this "
+        "process runs."
+    )
