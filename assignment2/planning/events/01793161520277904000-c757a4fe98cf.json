@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "ae543a37aeb5422afda9357f56797e5f525bd88d",
+  "id": "01793161520277904000-c757a4fe98cf",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "E36: the T-PKG-05 README count check reads the count only from the fixed phrase 'reports <count> `generic-api-key` findings' and requires every such statement to equal the fresh default-rule count, so '46 event files' or '--redact=100' no longer satisfy it; new tests on the real README with counts 46, 100, 245, 0, 5, and 2460.",
+  "timestamp_utc": "2026-10-28T04:25:20.277924+00:00"
+}

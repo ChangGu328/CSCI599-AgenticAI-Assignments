@@ -139,7 +139,8 @@ def scan_readme(count: int, *, names: bool = True) -> str:
         if names
         else "Reviewed elsewhere."
     )
-    return f"# fixture\n\n## Secret scanning\n\n{named}\nDefault rules: {count} findings.\n"
+    stated = f"Default rules: it reports {count} `generic-api-key` findings in 46 files."
+    return f"# fixture\n\n## Secret scanning\n\n{named}\n{stated}\n"
 
 
 def add_scan_fixture(root: Path, readme_count: int = REVIEWED_EVENT_FINDINGS) -> None:
@@ -554,6 +555,7 @@ def test_the_readme_section_check() -> None:
     assert len(problems) == 4 and all(p.startswith("the section does not name") for p in problems)
     assert readme_scan_problems(scan_readme(245), 246) == [
         "the section does not state the default-rule count 246"
+        " as 'reports <count> `generic-api-key` findings'"
     ]
     assert readme_scan_problems(None, 0) == ["README.md is missing"]
 
@@ -590,7 +592,10 @@ def test_scan_check_fails_on_a_wrong_readme_count_or_a_changed_record(tmp_path: 
     assert isinstance(recorded, dict)
     zip_path = built_zip(manifest, out)
     wrong_readme = scan_check(zip_path, recorded)["problems"]
-    assert wrong_readme == ["the section does not state the default-rule count 5"]
+    assert wrong_readme == [
+        "the section does not state the default-rule count 5"
+        " as 'reports <count> `generic-api-key` findings'"
+    ]
     changed = json.loads(json.dumps(recorded))
     changed["default"]["findings"] = 4
     assert (
@@ -796,3 +801,11 @@ def test_compare_on_the_application_set_ignores_build_and_deploy_files(tmp_path:
     later = manifest_of(tmp_path, "later", source)
     changed = compare_sources(later, evaluated, file_set="application")
     assert not changed["passed"] and changed["changed"] == ["src/a.py"]
+
+
+@pytest.mark.parametrize("count", [46, 100, 245, 0, 5, 2460])
+def test_other_numbers_in_the_readme_section_do_not_count(count: int) -> None:
+    """E36: '46 event files' and '--redact=100' are not the stated finding count."""
+    readme = (ASSIGNMENT_ROOT / "README.md").read_text(encoding="utf-8")
+    assert readme_scan_problems(readme, 246) == []
+    assert readme_scan_problems(readme, count) != []

@@ -187,6 +187,7 @@ README_SCAN_NAMES: Final = (
     "ADR 0038",
     "gitleaks dir . --config .gitleaks.toml",
 )
+README_SCAN_COUNT: Final = re.compile(r"reports (\d[\d,]*) `generic-api-key` findings")
 REQUIREMENT: Final = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)(\[[^\]]*\])?==([^\s;\\]+)")
 CREDENTIAL_ENV: Final = (
     "OPENAI_API_KEY",
@@ -665,8 +666,14 @@ def readme_scan_problems(readme: str | None, default_findings: Any) -> list[str]
     end = next((i for i in range(start, len(lines)) if lines[i].startswith("## ")), len(lines))
     section = " ".join(" ".join(lines[start:end]).split())
     problems = [f"the section does not name {n}" for n in README_SCAN_NAMES if n not in section]
-    if isinstance(default_findings, int) and not re.search(rf"\b{default_findings}\b", section):
-        problems.append(f"the section does not state the default-rule count {default_findings}")
+    if isinstance(default_findings, int):
+        # E36: only the fixed phrase counts, so "46 event files" or "--redact=100" cannot.
+        stated = [int(n.replace(",", "")) for n in README_SCAN_COUNT.findall(section)]
+        if not stated or any(n != default_findings for n in stated):
+            problems.append(
+                f"the section does not state the default-rule count {default_findings}"
+                " as 'reports <count> `generic-api-key` findings'"
+            )
     return problems
 
 
