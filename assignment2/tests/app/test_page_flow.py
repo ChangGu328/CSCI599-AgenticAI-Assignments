@@ -1560,10 +1560,10 @@ def test_a_new_tab_starts_a_new_stored_session() -> None:
 
 def test_a_page_read_and_a_pasted_text_source_read_plainly() -> None:
     """H (G70): a tavily_extract call names the pages it read (trace row and progress
-    line), and a source without a page, such as text the user pasted, shows its title
-    and excerpt instead of a web page with no URL. Until a2-m6's exact shape is relayed,
-    its kind reads by its own name and is not guessed (coordinator, 2026-10-28T01:08Z);
-    the kind name here is a stand-in."""
+    line), and a source without a page shows its title and excerpt instead of a web page
+    with no URL; a kind the page does not know reads by its own name and is not guessed
+    (coordinator, 2026-10-28T01:08Z). a2-m6 sends no citation for pasted text (contract
+    sha256 396e4db6), so 'user_text' here is only a kind the page does not know."""
     url = "https://peps.python.org/pep-0008/"
     working = [
         trace("turn_start", query_chars=5),
@@ -1607,10 +1607,10 @@ def test_a_page_read_and_a_pasted_text_source_read_plainly() -> None:
     ]
     shots = run(steps)["snapshots"]
     working_shot = shots["working"]
-    assert working_shot["turns"][0]["progress"] == ["Summary Agent read 1 web page: 1 result."]
+    assert working_shot["turns"][0]["progress"] == ["Summary Agent read 1 web page."]
     assert (
         f"Summary Agent called tavily_extract on Tavily MCP to read 1 web page ({url}): ok, "
-        "1 result." in working_shot["trace"]
+        "1 page read." in working_shot["trace"]
     )
     item = shots["pasted"]["citationItems"][0]
     assert item.startswith("S1Source (user text)")
@@ -1621,7 +1621,7 @@ def test_a_page_read_and_a_pasted_text_source_read_plainly() -> None:
 
 
 def test_unknown_source_kinds_and_marker_letters_render_as_plain_text() -> None:
-    """H (G70), generic until a2-m6's shapes arrive: a source kind or marker letter the
+    """H (G70), generic for values a2-m6 does not send: a source kind or marker letter the
     page does not know reads as plain text, never guessed; no source value becomes a
     class name; a missing marker, kind, agent, or tool never breaks the list or shows
     'undefined'; and a marker letter the page does not know stays text in the answer."""
@@ -1676,7 +1676,7 @@ def test_unknown_source_kinds_and_marker_letters_render_as_plain_text() -> None:
         items[0] == "U1Source (user text)Text you pastedReadability counts.Found by Summary Agent"
     )
     assert items[1] == (
-        "W1Source (pasted url)Example notesexample.orgFound by Summary Agent with tavily_extract"
+        "W1Source (pasted url)Example notesexample.orgRead by Summary Agent with tavily_extract"
     )
     assert items[2] == "SourceA source without a marker or a kind"
     assert items[3] == "<img src=...Source (b odd kind b)OddFound with some_tool"
@@ -1698,7 +1698,7 @@ def test_unknown_source_kinds_and_marker_letters_render_as_plain_text() -> None:
 
 
 def test_an_unknown_mcp_tool_reads_by_name_arguments_and_result_count() -> None:
-    """H (G70), generic until a2-m6's shapes arrive: an MCP tool the page does not know,
+    """H (G70), generic for values a2-m6 does not send: an MCP tool the page does not know,
     or a known one with other arguments, reads by its name, its arguments in plain words
     (credential-like names left out, long values shortened), and its result count, in
     the trace row and the progress line; a failed call says so."""
@@ -1755,7 +1755,8 @@ def test_an_unknown_mcp_tool_reads_by_name_arguments_and_result_count() -> None:
     assert shot["turns"][0]["progress"] == [
         f"Summary Agent called tavily_crawl with {crawl_args}: 5 results.",
         "Research Agent called tavily_extract with url "
-        f'"https://peps.python.org/pep-0020/", note "{shortened}", but it failed (timeout).',
+        f'"https://peps.python.org/pep-0020/", note "{shortened}", but it failed: timed out '
+        "(timeout).",
         "Research Agent called tavily_map with a 1, b 2, c 3, d 4, 1 more argument: 0 results.",
         "Research Agent called an unnamed tool.",
     ]
@@ -1765,8 +1766,232 @@ def test_an_unknown_mcp_tool_reads_by_name_arguments_and_result_count() -> None:
     )
     assert (
         "Research Agent called tavily_extract on Tavily MCP with url "
-        f'"https://peps.python.org/pep-0020/", note "{shortened}": error (timeout).'
+        f'"https://peps.python.org/pep-0020/", note "{shortened}": failed: timed out (timeout).'
     ) in shot["trace"]
     assert "Research Agent called an unnamed tool on Tavily MCP: ok." in shot["trace"]
     shown = " ".join(shot["trace"] + shot["turns"][0]["progress"])
     assert "SENTINEL" not in shown and "undefined" not in shown
+
+
+# ------------------------------------------------------------------ H: a2-m6's G70 shapes
+
+VENV = "https://docs.python.org/3/tutorial/venv.html"
+PEP20 = "https://peps.python.org/pep-0020/"
+
+
+def extract(urls: list[str], status: str = "ok", count: int | None = None, **extra: Any) -> Any:
+    return trace(
+        "mcp_tool_call",
+        agent="summary",
+        node="summary",
+        tool="tavily_extract",
+        arguments={"urls": urls, **extra.pop("args", {})},
+        status=status,
+        result_count=count,
+        **extra,
+    )
+
+
+def test_page_reads_name_pages_read_unreadable_pages_and_failures() -> None:
+    """H (G70), a2-m6's shapes (contract sha256 396e4db6): a tavily_extract call's
+    result_count is the pages read, so the trace row and progress line say how many of
+    the pages asked for were read, and an unreadable page (status ok, 0 pages) reads
+    'could not read the page'; a failed call names its error kind in words, for page
+    reads and web searches alike."""
+    frames = [
+        trace("turn_start", query_chars=5),
+        extract([VENV], count=1, latency_ms=812.4),
+        extract([VENV, PEP20], count=1),
+        extract([VENV], count=0),
+        extract([VENV, PEP20], count=0),
+        extract([VENV], count=1, args={"query": "virtual environments"}),
+        extract([VENV], status="error", error_kind="tool_timeout"),
+        trace(
+            "mcp_tool_call",
+            agent="research",
+            node="research",
+            tool="tavily_search",
+            arguments={"query": "Python news"},
+            status="unavailable",
+            error_kind="connection",
+        ),
+        trace(
+            "mcp_tool_call",
+            agent="research",
+            node="research",
+            tool="tavily_search",
+            arguments={"query": "Python news"},
+            status="timeout",
+            error_kind="timeout",
+        ),
+    ]
+    steps = [
+        {"do": "respond", "frames": frames, "after": "hold"},
+        {"do": "send", "query": f"Summarize this page: {VENV}"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "s"},
+    ]
+    shot = run(steps)["snapshots"]["s"]
+    assert shot["turns"][0]["progress"] == [
+        "Summary Agent read 1 web page.",
+        "Summary Agent read 1 of 2 web pages.",
+        "Summary Agent could not read the page.",
+        "Summary Agent could not read any of the 2 web pages.",
+        "Summary Agent read 1 web page.",
+        "Summary Agent tried to read 1 web page, but it failed: the agent's time limit for the "
+        "tool ran out (tool_timeout).",
+        'Research Agent searched the web for "Python news", but it failed: Tavily is '
+        "unavailable for now: the connection failed (connection).",
+        'Research Agent searched the web for "Python news", but it failed: timed out (timeout).',
+    ]
+    calls = [t for t in shot["trace"] if "on Tavily MCP" in t]
+    on = "on Tavily MCP to read"
+    assert calls == [
+        f"Summary Agent called tavily_extract {on} 1 web page ({VENV}): ok, 1 page read, 0.8 s.",
+        f"Summary Agent called tavily_extract {on} 2 web pages ({VENV}, {PEP20}): ok, 1 of 2 "
+        "pages read.",
+        f"Summary Agent called tavily_extract {on} 1 web page ({VENV}): ok, but the page could "
+        "not be read.",
+        f"Summary Agent called tavily_extract {on} 2 web pages ({VENV}, {PEP20}): ok, but none "
+        "of the 2 pages could be read.",
+        f'Summary Agent called tavily_extract {on} 1 web page ({VENV}) for "virtual '
+        'environments": ok, 1 page read.',
+        f"Summary Agent called tavily_extract {on} 1 web page ({VENV}): failed: the agent's "
+        "time limit for the tool ran out (tool_timeout).",
+        'Research Agent called tavily_search on Tavily MCP for "Python news": failed: Tavily '
+        "is unavailable for now: the connection failed (connection).",
+        'Research Agent called tavily_search on Tavily MCP for "Python news": failed: timed '
+        "out (timeout).",
+    ]
+
+
+def test_an_extracted_page_is_a_web_citation_read_by_the_summary_agent() -> None:
+    """H (G70), a2-m6's shapes: the page a tavily_extract call read is a [W#] citation
+    with source_kind 'web' and tool 'tavily_extract'; its title is often the URL. The
+    chip names a web page and the Citations panel says the agent read it."""
+    page = {
+        "marker": "W1",
+        "source_kind": "web",
+        "title": VENV,
+        "url": VENV,
+        "agent": "summary",
+        "tool": "tavily_extract",
+    }
+    frames = [
+        trace("turn_start", query_chars=5),
+        extract([VENV], count=1),
+        ["token", {"text": "The page explains how to create a virtual environment [W1]."}],
+        ["citation", page],
+        turn_end(citations=1, answer_status="answered"),
+        done(citations=1, answer_status="answered"),
+    ]
+    steps = [
+        {"do": "respond", "frames": frames},
+        {"do": "send", "query": f"Summarize this page: {VENV}"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "s"},
+    ]
+    shot = run(steps)["snapshots"]["s"]
+    turn = shot["turns"][0]
+    assert turn["status"].startswith("Answered in")
+    assert [(c["text"], c["className"], c["title"]) for c in turn["chips"]] == [
+        ("W1", "marker marker-w", "Web page: show it in Citations")
+    ]
+    assert shot["citationItems"] == [
+        f"W1Web page{VENV}docs.python.orgRead by Summary Agent with tavily_extract"
+    ]
+    assert shot["citationDetails"][0]["className"] == "citation citation-web"
+    assert shot["citationsEmpty"]["hidden"]
+
+
+def test_a_pasted_text_summary_has_no_marker_and_the_panel_says_where_its_points_come_from() -> (
+    None
+):
+    """H (G70, G78), a2-m6's shapes: a summary of pasted text has no citation and no
+    marker; each point ends with the plain text '(your text)'. The answer shows it as
+    written, no chip appears, and once the turn ends the Citations panel says where the
+    marked points come from, also beside the sources of an answer that cites some, and
+    after a reload restores the turn. While the answer streams, the panel says nothing
+    about it yet."""
+    pasted = "- Readability counts (your text)\n- Errors should never pass silently (your text)"
+    page = {
+        "marker": "W1",
+        "source_kind": "web",
+        "title": PEP20,
+        "url": PEP20,
+        "agent": "summary",
+        "tool": "tavily_extract",
+    }
+    note = (
+        'Points marked "(your text)" summarize the text in your question; they have no '
+        "source marker."
+    )
+    steps = [
+        {
+            "do": "respond",
+            "frames": [trace("turn_start", query_chars=5), ["token", {"text": pasted}]],
+            "after": "hold",
+        },
+        {"do": "send", "query": "Summarize: Readability counts. Errors should never pass."},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "streaming"},
+        {"do": "stop"},
+        {"do": "advance", "ms": 50},
+        {
+            "do": "respond",
+            "frames": [
+                trace("turn_start", query_chars=5),
+                ["token", {"text": pasted}],
+                turn_end(citations=0, answer_status="answered"),
+                done(citations=0, answer_status="answered"),
+            ],
+        },
+        {"do": "send", "query": "Summarize: Readability counts. Errors should never pass."},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "pasted"},
+        {
+            "do": "respond",
+            "frames": [
+                trace("turn_start", query_chars=5),
+                ["token", {"text": f"{pasted}\n- The Zen of Python lists 19 aphorisms [W1]."}],
+                ["citation", page],
+                turn_end(citations=1, answer_status="answered"),
+                done(citations=1, answer_status="answered"),
+            ],
+        },
+        {"do": "send", "query": f"Summarize my notes and {PEP20}"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "mixed"},
+    ]
+    shots = run(steps)["snapshots"]
+    assert shots["streaming"]["citationsEmpty"]["text"] == (
+        "Sources cited in this answer appear here when it finishes."
+    )
+    turn = shots["pasted"]["turns"][1]
+    assert turn["status"].startswith("Answered in")
+    assert "Readability counts (your text)" in turn["answer"] and turn["chips"] == []
+    assert shots["pasted"]["citations"] == 0
+    assert shots["pasted"]["citationsEmpty"] == {
+        "hidden": False,
+        "text": f"This answer cites no sources. {note}",
+    }
+    assert shots["mixed"]["citations"] == 1
+    assert shots["mixed"]["citationsEmpty"] == {"hidden": False, "text": note}
+
+    restored = history(
+        [
+            {"role": "user", "turn_id": "t1", "text": "Summarize: Readability counts."},
+            {"role": "assistant", "turn_id": "t1", "text": pasted, "citations": []},
+        ]
+    )
+    out = run(
+        [{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "r"}],
+        storage={KEY: OLD, TURNS: "1"},
+        history=restored,
+    )
+    shot = out["snapshots"]["r"]
+    assert shot["turns"][0]["status"] == "Restored from conversation memory."
+    assert shot["citationsEmpty"] == {
+        "hidden": False,
+        "text": f"This answer cites no sources. {note}",
+    }

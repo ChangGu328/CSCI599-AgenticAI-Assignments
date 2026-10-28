@@ -714,9 +714,12 @@
         const args = known ? "" : mcpArgsText(event);
         const what = known ? ` ${known}` : args ? ` with ${args}` : "";
         const count = mcpResultCount(event);
+        const outcome = event.status === "ok"
+          ? `ok${mcpKnown(event, "traceOutcome") ?? (count === null ? "" : `, ${plural(count, "result")}`)}`
+          : `failed: ${mcpFailure(event)}`;
         return {
           label: "MCP tool call",
-          text: `${agent} called ${mcpToolName(event)} on Tavily MCP${what}: ${event.status}${count === null ? "" : `, ${plural(count, "result")}`}${event.latency_ms ? `, ${seconds(event.latency_ms)}` : ""}${event.error_kind ? ` (${event.error_kind})` : ""}.`,
+          text: `${agent} called ${mcpToolName(event)} on Tavily MCP${what}: ${outcome}${event.latency_ms ? `, ${seconds(event.latency_ms)}` : ""}.`,
         };
       }
       case "tool_call":
@@ -854,26 +857,65 @@
     list_documents: "listed PEP documents",
   };
 
-  // What a known Tavily MCP tool did, from its arguments, for the trace row and the
-  // progress line; null when the arguments are not the expected ones. Any other tool,
-  // or a known one with other arguments, reads by its name and its arguments (G70,
-  // item H): a tool goes here once its arguments are known.
+  // What a known Tavily MCP tool did, from its arguments and result count: `trace` and
+  // `progress` name the call, `attempt` a failed one, and `traceOutcome` and
+  // `progressOutcome` its result; each gives null when the arguments are not the
+  // expected ones. Any other tool, or a known one with other arguments, reads by its
+  // name and its arguments (G70, item H).
   const MCP_TOOLS = {
     tavily_search: {
       trace: (args) => (typeof args.query === "string" && args.query ? `for "${shorten(args.query, 120)}"` : null),
       progress: (args) => (typeof args.query === "string" && args.query ? `searched the web for "${shorten(args.query, 100)}"` : null),
     },
+    // A page read: result_count is the pages read; a page that could not be read is
+    // not counted and is not an error (a2-m6 contract, sha256 396e4db6).
     tavily_extract: {
       trace: (args) => {
         const urls = urlList(args.urls);
-        return urls.length ? `to read ${plural(urls.length, "web page")} (${shorten(urls.join(", "), 160)})` : null;
+        const focus = typeof args.query === "string" && args.query ? ` for "${shorten(args.query, 80)}"` : "";
+        return urls.length ? `to read ${plural(urls.length, "web page")} (${shorten(urls.join(", "), 160)})${focus}` : null;
       },
-      progress: (args) => {
-        const urls = urlList(args.urls);
-        return urls.length ? `read ${plural(urls.length, "web page")}` : null;
-      },
+      progress: (args) => (urlList(args.urls).length ? `read ${plural(urlList(args.urls).length, "web page")}` : null),
+      attempt: (args) => (urlList(args.urls).length ? `tried to read ${plural(urlList(args.urls).length, "web page")}` : null),
+      traceOutcome: (args, count) => pagesRead(urlList(args.urls).length, count, false),
+      progressOutcome: (args, count) => pagesRead(urlList(args.urls).length, count, true),
     },
   };
+
+  function pagesRead(asked, count, progress) {
+    if (!asked || count === null) return null;
+    if (count === 0) {
+      if (asked === 1) return progress ? "could not read the page" : ", but the page could not be read";
+      return progress ? `could not read any of the ${asked} web pages` : `, but none of the ${asked} pages could be read`;
+    }
+    if (count < asked) return progress ? `read ${count} of ${asked} web pages` : `, ${count} of ${asked} pages read`;
+    return progress ? `read ${plural(count, "web page")}` : `, ${plural(count, "page")} read`;
+  }
+
+  // Why an MCP call failed, in words, then its error kind (a2-m6 contract, sha256
+  // 396e4db6); an unknown kind reads in plain words.
+  const MCP_ERRORS = {
+    auth: "the Tavily key was rejected",
+    rate_limit: "Tavily's rate limit was reached",
+    server_error: "a Tavily server error",
+    http_error: "an HTTP error",
+    timeout: "timed out",
+    connection: "the connection failed",
+    protocol_error: "an MCP protocol error",
+    tool_error: "the tool reported an error",
+    configuration: "Tavily is not configured",
+    missing_tool: "the server does not offer this tool",
+    unknown: "an unknown error",
+    tool_timeout: "the agent's time limit for the tool ran out",
+  };
+
+  function mcpFailure(event) {
+    const kind = typeof event.error_kind === "string" ? event.error_kind : "";
+    const cause = Object.hasOwn(MCP_ERRORS, kind) ? MCP_ERRORS[kind] : plainWords(kind, 40);
+    const status = { unavailable: "Tavily is unavailable for now", timeout: "timed out" }[event.status] || "";
+    const words = [status, cause !== status ? cause : ""].filter(Boolean).join(": ") || "an error";
+    return kind ? `${words} (${kind})` : words;
+  }
 
   function urlList(value) {
     if (typeof value === "string") return value ? [value] : [];
@@ -891,7 +933,7 @@
 
   function mcpKnown(event, where) {
     const tool = Object.hasOwn(MCP_TOOLS, event.tool) ? MCP_TOOLS[event.tool] : null;
-    return tool ? tool[where](mcpArgs(event)) : null;
+    return tool && tool[where] ? tool[where](mcpArgs(event), mcpResultCount(event)) : null;
   }
 
   function mcpResultCount(event) {
@@ -942,7 +984,9 @@
         const known = mcpKnown(event, "progress");
         const args = known ? "" : mcpArgsText(event);
         const what = known || `called ${mcpToolName(event)}${args ? ` with ${shorten(args, 160)}` : ""}`;
-        if (event.status !== "ok") return `${agent} ${what}, but it failed${event.error_kind ? ` (${event.error_kind})` : ""}.`;
+        if (event.status !== "ok") return `${agent} ${mcpKnown(event, "attempt") || what}, but it failed: ${mcpFailure(event)}.`;
+        const outcome = mcpKnown(event, "progressOutcome");
+        if (outcome) return `${agent} ${outcome}.`;
         const count = mcpResultCount(event);
         return `${agent} ${what}${count === null ? "" : `: ${plural(count, "result")}`}.`;
       }
@@ -1084,13 +1128,25 @@
     return item;
   }
 
-  // Who found a source and with which tool, leaving out what was not sent.
+  // Who found a source and with which tool, leaving out what was not sent; a page the
+  // agent read with tavily_extract was read, not found (G70).
   function foundBy(citation) {
     const agent = citation.agent ? agentName(citation.agent) : "";
     const tool = typeof citation.tool === "string" ? shorten(citation.tool.trim(), 60) : "";
-    if (agent && tool) return `Found by ${agent} with ${tool}`;
-    if (agent) return `Found by ${agent}`;
-    return tool ? `Found with ${tool}` : "";
+    const verb = tool === "tavily_extract" ? "Read" : "Found";
+    if (agent && tool) return `${verb} by ${agent} with ${tool}`;
+    if (agent) return `${verb} by ${agent}`;
+    return tool ? `${verb} with ${tool}` : "";
+  }
+
+  // A summary of text pasted into the question has no citation: each of its points
+  // ends with this plain text (a2-m6 contract, sha256 396e4db6), and the Citations
+  // panel says where those points come from.
+  const USER_TEXT_ATTRIBUTION = "(your text)";
+  const USER_TEXT_NOTE = `Points marked "${USER_TEXT_ATTRIBUTION}" summarize the text in your question; they have no source marker.`;
+
+  function userTextNote(turn) {
+    return turn.done && !turn.streaming && String(turn.answer || "").includes(USER_TEXT_ATTRIBUTION) ? USER_TEXT_NOTE : "";
   }
 
   async function toggleChunk(chunkId, button, target) {
@@ -1127,8 +1183,10 @@
     }
     els.citationsTurn.textContent = `Turn ${turn.index}: ${plural(turn.citations.length, "source")}`;
     for (const citation of turn.citations) els.citationList.appendChild(citationItem(turn, citation));
-    els.citationsEmpty.hidden = turn.citations.length > 0;
-    els.citationsEmpty.textContent = noCitationsText(turn);
+    // Below the list, or after "cites no sources", where the "(your text)" points come from.
+    const note = userTextNote(turn);
+    els.citationsEmpty.hidden = turn.citations.length > 0 && !note;
+    els.citationsEmpty.textContent = turn.citations.length ? note : [noCitationsText(turn), note].filter(Boolean).join(" ");
   }
 
   // Sources arrive only at the end of a turn, so a stopped or failed turn never gets
