@@ -65,19 +65,35 @@ passages the agents retrieved but did not use.
 - Two judges score every sample: Anthropic `claude-sonnet-5-5` and OpenAI
   `gpt-6-sol`, with `bypass_temperature=True` and `bypass_n=True`; answer relevance
   embeds with OpenAI `text-embedding-3-small`.
-- In the routed system the final answer is written on OpenAI, so the **Anthropic
-  judge is the primary (cross-provider) judge** for the headline numbers. The OpenAI
-  judge's numbers are shown beside them.
+- **Headline: a cross-provider judge for every sample.** Each sample's writer is
+  read from its own trace (the provider of the successful finalize call), and the
+  headline score of that sample comes from a judge of a different provider. In the
+  routed system finalize normally runs on OpenAI, so the Anthropic judge normally
+  scores the headline; if finalize fell back to Anthropic for a sample, the OpenAI
+  judge scores that sample instead. Each judge's own numbers are shown beside the
+  headline, with the samples it graded for its own provider listed.
 
 ### 1.4 Rules fixed before the run (ADR 0061, ADR 0062)
 
 - **No truncation.** All 25 questions run; a missing record fails the run.
 - **NaN rule.** A NaN value stays NaN. Each mean is over finite values with its
-  count `n`; a conservative mean counts NaN and failed samples as 0.
-- **Failure rule.** A turn that errors, stops at the cost cap, or gives an empty
-  answer is listed and not scored.
-- **Refusal rule.** An answer that says the PEP sources do not answer the question
-  is a refusal; faithfulness is also given without refusals.
+  count `n`; a conservative mean counts NaN, failed, and not-scored samples as 0. A
+  not-scored sample (the run stopped before its judge ran) is listed apart from
+  NaN.
+- **Failure rule.** A turn that errors, stops at the cost cap, gives an empty
+  answer, has no successful model call (an outage), or falls back after finalize
+  failed with no agent answer is listed and not scored. Fallback and partial
+  answers that are scored are listed too.
+- **Refusal rule.** An answer that is only the sentence saying the PEP sources do
+  not answer the question (or whose final citation check says so) is a refusal;
+  faithfulness is also given without refusals. A cited answer that declines one
+  part is listed as a partial refusal, not a refusal.
+- **Hard cap.** Every turn and judge pass reserves a typed projection first, and
+  work is admitted only up to the cap minus a safety margin (USD 3 for the USD 45
+  cap). A live guard sees each turn and pass after every model call and stops it
+  once the total exposure passes that limit, so only calls already in flight can
+  go further, and the margin covers them. Each judge call is priced on its own
+  usage. The run passes only if spending stayed within the cap.
 - **Run once.** The scored run happens once on the frozen build, and its records
   are kept unchanged.
 - **Stops.** The run stops and is reported as failed at the cost cap, when a
@@ -103,9 +119,9 @@ and score will be in the committed sample record.
   same 25 questions; both judges score every answer; cost is provider-reported token
   usage times the dated prices in `src/llm/pricing.py` (verified 2026-10-25) plus
   embeddings.
-- **Judge independence.** Every configuration has at least one judge from a
-  provider that did not write its answers; a judge grading its own provider's
-  answers is marked.
+- **Judge independence.** Both judges score every answer, and each sample's
+  headline score comes from a judge whose provider did not write that answer; the
+  samples each judge graded for its own provider are listed.
 
 Results pending the same run: quality under both judges, cost per query, local
 latency, and per-call-site cost, for each configuration, and the routed system

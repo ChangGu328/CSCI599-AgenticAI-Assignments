@@ -19,15 +19,17 @@ never builds it.
 from __future__ import annotations
 
 import hashlib
+import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Final
 
 from langchain_core.language_models.chat_models import BaseChatModel
 
-from src.agents.sources import strip_markers, without_notes
+from src.agents.sources import NOTES_HEADING, strip_markers
 from src.config import Provider, Settings
-from src.graph.live_check import _turn_record, ascii_text, run_one
+from src.graph.live_check import _turn_record, ascii_text
+from src.graph.runner import stream_turn
 from src.llm.catalog import PROVIDERS
 from src.llm.executor import LLMExecutor
 from src.rag.citations import NOT_IN_SOURCES, STATUS_NOT_IN_SOURCES
@@ -62,9 +64,18 @@ def make_executor(
     return LLMExecutor(settings, model_factory=model_factory, configured=configured)
 
 
-def scoring_response(answer: str) -> str:
-    """The answer as RAGAS scores it: no Notes, no markers, no bare 'Sources:' line."""
-    text = strip_markers(without_notes(answer)).rstrip()
+# Answer statuses under which finalize appended its Notes section (src/graph/finalize.py).
+SYSTEM_NOTES_STATUSES: Final = frozenset({"partial", "fallback"})
+
+
+def scoring_response(answer: str, *, system_notes: bool) -> str:
+    """The answer as RAGAS scores it: no system Notes, no markers, no bare 'Sources:'.
+
+    Only the Notes section finalize appended is removed: the last one, and only when
+    the turn's status says finalize appended it. A "Notes:" section the model wrote
+    itself is part of the answer and is scored."""
+    text = answer.rsplit(NOTES_HEADING, 1)[0] if system_notes else answer
+    text = strip_markers(text).rstrip()
     lines = text.splitlines()
     if lines and lines[-1].strip() == "Sources:":
         lines = lines[:-1]
@@ -101,9 +112,72 @@ def context_records(sources: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]
     return records
 
 
+def _words(text: str) -> str:
+    return " ".join(text.lower().split()).rstrip(".")
+
+
 def says_not_in_sources(text: str) -> bool:
     """True when the text contains the fixed not-in-sources sentence (any spacing)."""
-    return NOT_IN_SOURCES.lower().rstrip(".") in " ".join(text.lower().split())
+    return _words(NOT_IN_SOURCES) in _words(text)
+
+
+def is_refusal(response: str, citation_status: str | None) -> bool:
+    """A refusal: the final check says not_in_sources, or the whole scored response is
+    the not-in-sources sentence (a citation repair can add markers to a refusal). A
+    cited answer that refuses only one part is not a refusal (ADR 0065)."""
+    return citation_status == STATUS_NOT_IN_SOURCES or _words(response) == _words(NOT_IN_SOURCES)
+
+
+def answer_writer(record: Mapping[str, Any]) -> str | None:
+    """The provider of the successful finalize attempt; None if finalize never succeeded."""
+    for call in record.get("llm_calls") or []:
+        if call.get("call_site") != "finalize":
+            continue
+        for attempt in call.get("attempts") or []:
+            if attempt.get("outcome") == "success":
+                return str(attempt.get("provider"))
+    return None
+
+
+def any_call_succeeded(record: Mapping[str, Any]) -> bool:
+    return any(
+        attempt.get("outcome") == "success"
+        for call in record.get("llm_calls") or []
+        for attempt in call.get("attempts") or []
+    )
+
+
+TurnGuard = Callable[[float], bool]
+
+
+async def stream_question(
+    graph: Any, deps: Any, query: str, session: str, guard: TurnGuard | None
+) -> tuple[dict[str, Any], list[dict[str, Any]], float | None, float]:
+    """One turn through `stream_turn` (the generator the API consumes). After every
+    routed call the guard sees the turn's cost so far; False stops the turn there, so
+    at most the call in flight passes the budget (the M4 live-check bound)."""
+    items: list[dict[str, Any]] = []
+    state: dict[str, Any] = {}
+    started = time.monotonic()
+    first_token: float | None = None
+    cost = 0.0
+    stream = stream_turn(graph, deps, query, session)
+    try:
+        async for item in stream:
+            if item.get("kind") == "result":
+                state = dict(item["state"])
+                continue
+            if item.get("kind") == "token" and first_token is None and item.get("text"):
+                first_token = time.monotonic() - started
+            items.append(item)
+            if item.get("type") == "llm_call":
+                cost += float(item.get("total_cost_usd") or 0.0)
+                if guard is not None and not guard(cost):
+                    items.append({"kind": "stopped_at_cap", "cost_usd": round(cost, 6)})
+                    break
+    finally:
+        await stream.aclose()
+    return state, items, first_token, time.monotonic() - started
 
 
 def final_citation_status(items: Sequence[Mapping[str, Any]]) -> str | None:
@@ -168,13 +242,13 @@ async def run_question(
     configuration: str,
     item: Mapping[str, Any],
     *,
-    budget: float | None,
+    guard: TurnGuard | None,
 ) -> GraphSample:
     """Run one frozen question through the graph and build its sample."""
     tokens_before = int(deps.tools.query_embedding_tokens)
     session = f"{SESSION_PREFIX}-{configuration}-{item['id']}"
-    state, items, first_token, seconds = await run_one(
-        graph, deps, item["question"], session, budget=budget
+    state, items, first_token, seconds = await stream_question(
+        graph, deps, item["question"], session, guard
     )
     record = _turn_record(item["id"], item["question"], state, items, first_token, seconds)
     record["embedding_cost_usd"] = round(
@@ -202,10 +276,13 @@ async def run_question(
     citation_status = final_citation_status(items)
     record["final_citation_status"] = citation_status
     answer = str(state.get("final_answer") or "")
-    # A citation repair can append agent markers to a refusal, so the sentence counts too.
-    record["refusal"] = citation_status == STATUS_NOT_IN_SOURCES or says_not_in_sources(
-        scoring_response(answer)
+    response = scoring_response(
+        answer, system_notes=state.get("answer_status") in SYSTEM_NOTES_STATUSES
     )
+    record["refusal"] = is_refusal(response, citation_status)
+    record["partial_refusal"] = not record["refusal"] and says_not_in_sources(response)
+    record["answer_writer"] = answer_writer(record)
+    record["any_call_succeeded"] = any_call_succeeded(record)
     record["label_hits"] = label_hits(sources, item["sources"])
     record["contexts"] = context_records(sources)
     sample = GraphSample(
@@ -215,14 +292,19 @@ async def run_question(
         reference=item["reference"],
         status="answered",
         answer=answer,
-        response=scoring_response(answer),
+        response=response,
         contexts=[str(entry.get("text") or "") for entry in sources],
         record=record,
     )
+    agent_answered = any(r.get("answer") for r in state.get("agent_results") or [])
     if record["stopped_at_cap"]:
         sample.status, sample.failure = "failed", "stopped at the cost cap"
     elif record["graph_error"]:
         sample.status, sample.failure = "failed", "the graph raised an error"
+    elif not record["any_call_succeeded"]:
+        sample.status, sample.failure = "failed", "no model call succeeded (outage)"
+    elif state.get("answer_status") == "fallback" and not agent_answered:
+        sample.status, sample.failure = "failed", "finalize failed and no agent answered"
     elif not sample.response:
         sample.status, sample.failure = "failed", "empty answer"
     return sample

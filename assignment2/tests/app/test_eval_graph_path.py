@@ -72,7 +72,7 @@ def args_for(set_path: Path, record: Path, tmp_path: Path, **extra: Any) -> argp
 @pytest.mark.asyncio
 async def test_sample_comes_from_the_graph_turn_state(tmp_path: Path) -> None:
     graph, deps = graph_runtime(tmp_path, corpus_scenario())("routed")
-    sample = await run_question(graph, deps, "routed", question("R01"), budget=None)
+    sample = await run_question(graph, deps, "routed", question("R01"), guard=None)
     record = sample.record
     assert sample.status == "answered"
     assert sample.answer == "Use four spaces per indentation level [S1]."
@@ -101,7 +101,7 @@ async def test_forced_configuration_routes_every_call_to_one_provider(
     tmp_path: Path, configuration: str
 ) -> None:
     graph, deps = graph_runtime(tmp_path, corpus_scenario())(configuration)
-    sample = await run_question(graph, deps, configuration, question("R01"), budget=None)
+    sample = await run_question(graph, deps, configuration, question("R01"), guard=None)
     forced = configuration.removeprefix("forced-")
     answered = {
         a["provider"]
@@ -128,14 +128,24 @@ def test_forced_executor_is_built_only_in_the_evaluator() -> None:
 
 def test_scoring_response_drops_notes_markers_and_a_bare_sources_line() -> None:
     answer = "Four spaces [S1][W2].\n\nSources: [S1]\n\nNotes:\n- The web search failed."
-    assert scoring_response(answer) == "Four spaces."
-    assert scoring_response("Four spaces [S1, S2].") == "Four spaces."
+    assert scoring_response(answer, system_notes=True) == "Four spaces."
+    assert scoring_response("Four spaces [S1, S2].", system_notes=False) == "Four spaces."
+
+
+def test_a_notes_section_the_model_wrote_is_scored() -> None:
+    # Review finding (p3): only the Notes finalize appended may be removed.
+    own = "PEP 678 adds add_note() [S1].\n\nNotes:\n- Notes live in __notes__ [S1]."
+    assert scoring_response(own, system_notes=False) == (
+        "PEP 678 adds add_note().\n\nNotes:\n- Notes live in __notes__."
+    )
+    both = own + "\n\nNotes:\n- The web search failed."
+    assert scoring_response(both, system_notes=True).endswith("Notes live in __notes__.")
 
 
 @pytest.mark.asyncio
 async def test_refusal_is_read_from_the_final_citation_check(tmp_path: Path) -> None:
     graph, deps = graph_runtime(tmp_path, corpus_scenario(refuse=True))("routed")
-    sample = await run_question(graph, deps, "routed", question("R01"), budget=None)
+    sample = await run_question(graph, deps, "routed", question("R01"), guard=None)
     assert sample.record["final_citation_status"] == "not_in_sources"
     assert sample.record["refusal"] is True
     assert sample.status == "answered"  # a refusal is scored, and counted separately
@@ -144,7 +154,7 @@ async def test_refusal_is_read_from_the_final_citation_check(tmp_path: Path) -> 
 @pytest.mark.asyncio
 async def test_a_refusal_with_repaired_markers_still_counts_as_a_refusal(tmp_path: Path) -> None:
     graph, deps = graph_runtime(tmp_path, corpus_scenario(repaired=True))("routed")
-    sample = await run_question(graph, deps, "routed", question("R01"), budget=None)
+    sample = await run_question(graph, deps, "routed", question("R01"), guard=None)
     assert sample.record["final_citation_status"] == "cited"
     assert "Sources: [S1]" in sample.answer
     assert sample.response == "The retrieved PEP sources do not answer this question."
@@ -176,7 +186,11 @@ def test_online_run_covers_every_question_and_configuration(tmp_path: Path) -> N
     assert nan_rule["mean"] is None and nan_rule["n"] == 0
     assert nan_rule["nan_ids"] == ["R01", "R02"] and nan_rule["conservative_mean"] == 0.0
     assert report["summary_by_configuration"]["forced-anthropic"]["primary_judge"] == "openai"
-    assert report["summary_by_configuration"]["forced-openai"]["quality"]["openai"]["self_judged"]
+    forced_openai = report["summary_by_configuration"]["forced-openai"]["quality"]
+    assert forced_openai["openai"]["self_judged_samples"] == ["R01", "R02"]
+    assert forced_openai["anthropic"]["self_judged_samples"] == []
+    assert forced_openai["cross_provider"]["chosen_judges"] == {"anthropic": 2}
+    assert routed["quality"]["cross_provider"]["metrics"]["faithfulness"]["mean"] == 1.0
     distribution = report["routing_distribution_routed_only"]
     # Per turn: two supervisor calls (Google), two research rounds and finalize (OpenAI).
     assert distribution["first_attempt_by_provider"] == {"google": 4, "openai": 6}
@@ -235,9 +249,10 @@ def test_parallel_configurations_share_one_budget(tmp_path: Path) -> None:
 
 def test_unmetered_judge_usage_halts_the_run(tmp_path: Path) -> None:
     class Unmetered(FixedScorer):
-        async def score(self, *args: Any) -> Any:
-            result = await super().score(*args)
+        async def score(self, *args: Any, **kwargs: Any) -> Any:
+            result = await super().score(*args, **kwargs)
             result.usage = TokenUsage()
+            result.unmetered_calls = 1  # a call that reported no usage, as JudgeMeter counts it
             return result
 
     set_path, record = frozen_set(tmp_path, [question("R01"), question("R02")])
@@ -294,7 +309,7 @@ def _fake_judge(fail_on: str | None = None) -> RagasJudge:
 
     chat = FakeJudgeChat(fail_on=fail_on)
     llm = LangchainLLMWrapper(chat, bypass_temperature=True, bypass_n=True)
-    return RagasJudge("openai", "gpt-6-sol", llm, FakeJudgeEmbeddings())  # type: ignore[arg-type]
+    return RagasJudge("openai", "gpt-6-sol", llm, FakeJudgeEmbeddings)
 
 
 def test_real_ragas_judge_path_scores_all_four_metrics_and_meters_usage() -> None:
@@ -348,8 +363,8 @@ class FailingScorer(FixedScorer):
         super().__init__(judge, ALL_GOOD | {"faithfulness": math.nan})
         self.kind = kind
 
-    async def score(self, *args: Any) -> Any:
-        result = await super().score(*args)
+    async def score(self, *args: Any, **kwargs: Any) -> Any:
+        result = await super().score(*args, **kwargs)
         result.errors = {"faithfulness": "SomeError"}
         result.failure_kinds = {"faithfulness": self.kind}
         return result
@@ -389,12 +404,12 @@ def test_judge_passes_are_limited_per_provider_across_configurations(tmp_path: P
         active = 0
         peak = 0
 
-        async def score(self, *args: Any) -> Any:
+        async def score(self, *args: Any, **kwargs: Any) -> Any:
             type(self).active += 1
             type(self).peak = max(type(self).peak, type(self).active)
             await asyncio.sleep(0.05)
             type(self).active -= 1
-            return await super().score(*args)
+            return await super().score(*args, **kwargs)
 
     class CountingAnthropic(Counting):
         pass

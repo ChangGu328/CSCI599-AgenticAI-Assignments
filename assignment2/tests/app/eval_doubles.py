@@ -136,16 +136,25 @@ class FixedScorer:
         self.cost = cost
         self.seen: list[tuple[str, str, list[str], str]] = []
 
+    def cost_for(self, question: str) -> float:
+        return self.cost
+
     async def score(
-        self, question: str, response: str, contexts: Any, reference: str
+        self, question: str, response: str, contexts: Any, reference: str, guard: Any = None
     ) -> JudgeResult:
+        """Spends `cost_for(question)`; a guard that refuses it stops the pass (NaN)."""
         self.seen.append((question, response, list(contexts), reference))
+        cost = self.cost_for(question)
+        stopped = guard is not None and not guard(cost)
         return JudgeResult(
             judge=self.judge,
             model=self.model,
-            scores=dict(self.scores),
+            scores={m: math.nan for m in self.scores} if stopped else dict(self.scores),
+            failure_kinds={m: "budget" for m in self.scores} if stopped else {},
             usage=TokenUsage(input_tokens=10, output_tokens=5, reported=True),
-            cost_usd=self.cost,
+            cost_usd=cost,
+            calls=1,
+            max_call_cost_usd=cost,
         )
 
 

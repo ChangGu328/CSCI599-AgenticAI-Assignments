@@ -24,11 +24,13 @@ import asyncio
 import math
 import os
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Final, Protocol
 
-from langchain_core.callbacks import UsageMetadataCallbackHandler
+from langchain_core.callbacks import BaseCallbackHandler
+from langchain_core.messages import AIMessage
+from langchain_core.outputs import ChatGeneration, LLMResult
 
 from src.config import Provider, Settings
 from src.llm.failures import classify_exception
@@ -47,6 +49,8 @@ JUDGE_PROVIDERS: Final[tuple[Provider, ...]] = ("anthropic", "openai")
 INFRASTRUCTURE_KINDS: Final = frozenset(
     {"rate_limit", "server_error", "connection", "timeout", "auth", "not_found", "configuration"}
 )
+# Failure kind of a metric stopped by the cost guard (not a src.llm.failures kind).
+BUDGET_KIND: Final = "budget"
 # RAGAS metric name -> the handout's name.
 METRICS: Final[dict[str, str]] = {
     "faithfulness": "faithfulness",
@@ -75,10 +79,22 @@ class JudgeResult:
     cost_usd: float = 0.0
     embedding_tokens: int = 0
     seconds: float = 0.0
+    calls: int = 0
+    unmetered_calls: int = 0
+    max_call_cost_usd: float = 0.0
 
     @property
     def infrastructure_failures(self) -> dict[str, str]:
         return {m: k for m, k in self.failure_kinds.items() if k in INFRASTRUCTURE_KINDS}
+
+    @property
+    def stopped_by_budget(self) -> bool:
+        return BUDGET_KIND in self.failure_kinds.values()
+
+    @property
+    def metered(self) -> bool:
+        """Every call reported usage (a pass with no call at all is not metered)."""
+        return self.unmetered_calls == 0 and (self.calls > 0 or self.usage.reported)
 
     def as_record(self) -> dict[str, Any]:
         return {
@@ -95,7 +111,14 @@ class JudgeResult:
             "cost_usd": round(self.cost_usd, 6),
             "embedding_tokens": self.embedding_tokens,
             "seconds": round(self.seconds, 2),
+            "calls": self.calls,
+            "unmetered_calls": self.unmetered_calls,
+            "max_call_cost_usd": round(self.max_call_cost_usd, 6),
         }
+
+
+# Called with the pass's running cost after every judge call; False stops the pass.
+CostGuard = Callable[[float], bool]
 
 
 class Scorer(Protocol):
@@ -105,36 +128,82 @@ class Scorer(Protocol):
     model: str
 
     async def score(
-        self, question: str, response: str, contexts: Sequence[str], reference: str
+        self,
+        question: str,
+        response: str,
+        contexts: Sequence[str],
+        reference: str,
+        guard: CostGuard | None = None,
     ) -> JudgeResult: ...
 
 
-def usage_from(handler: UsageMetadataCallbackHandler) -> TokenUsage:
-    """All usage the handler saw, summed over the model names it was keyed by."""
-    total = TokenUsage()
-    for item in handler.usage_metadata.values():
-        total = total + normalize_usage(dict(item))
-    return total
+class BudgetStop(Exception):
+    """The cost guard refused to let a judge pass continue."""
 
 
 def judge_cost(judge: Provider, model: str, usage: TokenUsage) -> float:
-    """Judge cost from `src/llm/pricing.py`; an unpriced judge cannot run."""
+    """Cost of ONE call from `src/llm/pricing.py`; an unpriced judge cannot run.
+
+    Price each call on its own usage: a summed usage could cross a long-context
+    threshold (gpt-6-sol above 272K input tokens) that no single call reached."""
     estimate = estimate_cost(judge, model, usage)
     if estimate is None:
         raise RuntimeError(f"No dated price for judge model {model!r}.")
     return estimate.usd
 
 
+class JudgeMeter(BaseCallbackHandler):
+    """Prices every judge call as it ends and applies the cost guard.
+
+    It raises `BudgetStop` from `on_llm_end` (`raise_error`), so the metric whose
+    call crossed the guard fails at once, and every other metric of the pass fails
+    at its next call; at most the calls already in flight are spent."""
+
+    raise_error = True
+    run_inline = True
+
+    def __init__(self, judge: Provider, model: str, guard: CostGuard | None) -> None:
+        super().__init__()
+        self.judge = judge
+        self.model = model
+        self.guard = guard
+        self.usage = TokenUsage()
+        self.cost = 0.0
+        self.calls = 0
+        self.unmetered_calls = 0
+        self.max_call_cost = 0.0
+
+    def on_llm_end(self, response: LLMResult, **kwargs: Any) -> None:
+        for generations in response.generations:
+            for generation in generations:
+                self.calls += 1
+                message = generation.message if isinstance(generation, ChatGeneration) else None
+                metadata = message.usage_metadata if isinstance(message, AIMessage) else None
+                if not metadata:
+                    self.unmetered_calls += 1
+                    continue
+                usage = normalize_usage(dict(metadata))
+                cost = judge_cost(self.judge, self.model, usage)
+                self.usage = self.usage + usage
+                self.cost += cost
+                self.max_call_cost = max(self.max_call_cost, cost)
+        if self.guard is not None and not self.guard(self.cost):
+            raise BudgetStop("The cost guard stopped this judge pass.")
+
+
 class RagasJudge:
     """A real RAGAS judge (paid calls). Build with `build_judges`."""
 
-    def __init__(self, judge: Provider, model: str, llm: Any, embedder: OpenAIEmbedder) -> None:
+    def __init__(
+        self, judge: Provider, model: str, llm: Any, embedder_factory: Callable[[], Any]
+    ) -> None:
         self.judge = judge
         self.model = model
         self.llm = llm
-        self.embedder = embedder
+        # A fresh embedder per pass, so concurrent passes never share a token counter.
+        self.embedder_factory = embedder_factory
 
-    def _metrics(self) -> list[Any]:
+    def _metrics(self, embedder: Any) -> list[Any]:
         from ragas.embeddings import LangchainEmbeddingsWrapper
         from ragas.metrics import (
             Faithfulness,
@@ -144,7 +213,7 @@ class RagasJudge:
         )
         from ragas.run_config import RunConfig
 
-        embeddings = LangchainEmbeddingsWrapper(self.embedder)
+        embeddings = LangchainEmbeddingsWrapper(embedder)
         metrics = [
             Faithfulness(llm=self.llm),
             ResponseRelevancy(llm=self.llm, embeddings=embeddings),
@@ -157,7 +226,12 @@ class RagasJudge:
         return metrics
 
     async def score(
-        self, question: str, response: str, contexts: Sequence[str], reference: str
+        self,
+        question: str,
+        response: str,
+        contexts: Sequence[str],
+        reference: str,
+        guard: CostGuard | None = None,
     ) -> JudgeResult:
         from ragas import SingleTurnSample
 
@@ -167,37 +241,47 @@ class RagasJudge:
             response=response,
             reference=reference,
         )
-        handler = UsageMetadataCallbackHandler()
-        tokens_before = self.embedder.prompt_tokens
+        meter = JudgeMeter(self.judge, self.model, guard)
+        embedder = self.embedder_factory()
         started = time.perf_counter()
-        metrics = self._metrics()
+        metrics = self._metrics(embedder)
 
         async def one(metric: Any) -> tuple[str, float, str | None, str | None]:
             try:
                 value = await metric.single_turn_ascore(
-                    sample, callbacks=[handler], timeout=METRIC_TIMEOUT_SECONDS
+                    sample, callbacks=[meter], timeout=METRIC_TIMEOUT_SECONDS
                 )
                 return metric.name, float(value), None, None
             except Exception as error:  # noqa: BLE001 - the NaN rule records every failure
-                kind = classify_exception(error).kind
+                kind = BUDGET_KIND if _caused_by_budget(error) else classify_exception(error).kind
                 return metric.name, math.nan, type(error).__name__, kind
 
         outcomes = await asyncio.gather(*(one(metric) for metric in metrics))
-        usage = usage_from(handler)
-        result = JudgeResult(
+        embedding_tokens = int(getattr(embedder, "prompt_tokens", 0) or 0)
+        return JudgeResult(
             judge=self.judge,
             model=self.model,
             scores={name: value for name, value, _, _ in outcomes},
             errors={name: error for name, _, error, _ in outcomes if error},
             failure_kinds={name: kind for name, _, _, kind in outcomes if kind},
-            usage=usage,
-            embedding_tokens=self.embedder.prompt_tokens - tokens_before,
+            usage=meter.usage,
+            cost_usd=meter.cost + embedding_cost_usd(embedding_tokens),
+            embedding_tokens=embedding_tokens,
             seconds=time.perf_counter() - started,
+            calls=meter.calls,
+            unmetered_calls=meter.unmetered_calls,
+            max_call_cost_usd=meter.max_call_cost,
         )
-        result.cost_usd = judge_cost(self.judge, self.model, usage) + embedding_cost_usd(
-            result.embedding_tokens
-        )
-        return result
+
+
+def _caused_by_budget(error: BaseException) -> bool:
+    """True when `BudgetStop` is the error or anywhere in its cause chain."""
+    seen: BaseException | None = error
+    while seen is not None:
+        if isinstance(seen, BudgetStop):
+            return True
+        seen = seen.__cause__ or seen.__context__
+    return False
 
 
 def build_judges(settings: Settings) -> list[RagasJudge]:
@@ -206,8 +290,14 @@ def build_judges(settings: Settings) -> list[RagasJudge]:
 
     from src.llm.providers import build_chat_model
 
-    if settings.openai_api_key is None:
+    key = settings.openai_api_key
+    if key is None:
         raise RuntimeError("OPENAI_API_KEY is needed for the judges' embeddings.")
+    embedding_model = settings.openai_embedding_model
+
+    def new_embedder() -> OpenAIEmbedder:
+        return OpenAIEmbedder(key, embedding_model)
+
     judges = []
     for provider in JUDGE_PROVIDERS:
         model = settings.provider_model(provider)
@@ -219,14 +309,15 @@ def build_judges(settings: Settings) -> list[RagasJudge]:
             max_retries=JUDGE_SDK_MAX_RETRIES,
         )
         llm = LangchainLLMWrapper(chat, bypass_temperature=True, bypass_n=True)
-        embedder = OpenAIEmbedder(settings.openai_api_key, settings.openai_embedding_model)
-        judges.append(RagasJudge(provider, model, llm, embedder))
+        judges.append(RagasJudge(provider, model, llm, new_embedder))
     return judges
 
 
-# Which provider writes the final answer in each configuration: finalize runs on the
-# reasoning tier (OpenAI) when routed, and on the forced provider otherwise.
-ANSWER_WRITER: Final[Mapping[str, Provider]] = {
+# The provider that normally writes the final answer in each configuration: finalize
+# runs on the reasoning tier (OpenAI) when routed, and on the forced provider
+# otherwise. Each sample's actual writer is read from its trace (ADR 0065); this
+# table only picks the preferred judge when both judges are independent.
+EXPECTED_WRITER: Final[Mapping[str, Provider]] = {
     "routed": "openai",
     "forced-openai": "openai",
     "forced-anthropic": "anthropic",
@@ -235,10 +326,14 @@ ANSWER_WRITER: Final[Mapping[str, Provider]] = {
 
 
 def primary_judge(configuration: str) -> Provider:
-    """The judge whose provider did not write the final answer (ADR 0061 Section 4)."""
-    return "openai" if ANSWER_WRITER[configuration] == "anthropic" else "anthropic"
+    """The preferred judge of a configuration: not its expected writer's provider."""
+    return "openai" if EXPECTED_WRITER[configuration] == "anthropic" else "anthropic"
 
 
-def self_judged(configuration: str, judge: Provider) -> bool:
-    """True when the judge's provider wrote that configuration's final answers."""
-    return ANSWER_WRITER[configuration] == judge
+def cross_provider_judge(configuration: str, writer: str | None) -> Provider:
+    """The judge that scores a sample in the headline: the preferred judge, unless the
+    sample's actual writer is that judge's provider, then the other judge."""
+    preferred = primary_judge(configuration)
+    if writer != preferred:
+        return preferred
+    return next(judge for judge in JUDGE_PROVIDERS if judge != preferred)

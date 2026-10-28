@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0065-snapshot-20261028.md",
+      "sha256": "3f83925296b60bc90451a6ccb816fc5d43aaf015f527418407c1123fcc3bc01b"
+    }
+  ],
+  "git_commit": "41c6ae622c5aadad3c1d00ad2f75093d6c2e11b7",
+  "id": "01793156671571877000-ebb62affb27d",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0065: hard cap via a limit of cap minus USD 3 margin, typed projections, live guards on turns and judge calls (BudgetStop), per-call judge pricing, passed requires spent within the cap; per-sample answer writer with a cross-provider headline judge; outage and empty fallback are failed samples; refusal only for the whole sentence; only system Notes removed; not-scored separate from NaN; corrected judge load (6 per pass, about 12 per provider); per-pass embedders.",
+  "timestamp_utc": "2026-10-28T03:04:31.571892+00:00"
+}

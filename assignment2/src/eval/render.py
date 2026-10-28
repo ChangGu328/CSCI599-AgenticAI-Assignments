@@ -20,7 +20,12 @@ from src.eval.judges import JUDGE_PROVIDERS, METRICS
 
 BEGIN_MARKER: Final = "<!-- BEGIN m9a-results (rendered by src.eval.render; do not edit) -->"
 END_MARKER: Final = "<!-- END m9a-results -->"
-JUDGE_LABEL: Final = {"anthropic": "Anthropic judge", "openai": "OpenAI judge"}
+JUDGE_LABEL: Final = {
+    "cross_provider": "Cross-provider (headline)",
+    "anthropic": "Anthropic judge",
+    "openai": "OpenAI judge",
+}
+JUDGE_ROWS: Final = ("cross_provider", *JUDGE_PROVIDERS)
 
 
 def _num(value: Any, digits: int = 3) -> str:
@@ -45,33 +50,47 @@ def _table(header: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
     return lines
 
 
+def _judge_label(summary: Mapping[str, Any], judge: str) -> str:
+    """The row label, with how many samples that judge graded for its own provider."""
+    own = summary["quality"][judge]["self_judged_samples"]
+    return JUDGE_LABEL[judge] + (f" (self-judged {len(own)})" if own else "")
+
+
 def ragas_table(summary: Mapping[str, Any]) -> list[str]:
-    """Headline RAGAS numbers of one configuration under both judges."""
+    """RAGAS numbers of one configuration: the cross-provider headline, then each judge."""
     rows = []
     for metric, label in METRICS.items():
-        for judge in JUDGE_PROVIDERS:
+        for judge in JUDGE_ROWS:
             item = summary["quality"][judge]["metrics"][metric]
-            primary = " (primary)" if judge == summary["primary_judge"] else ""
             rows.append(
                 [
                     label,
-                    JUDGE_LABEL[judge] + primary,
+                    _judge_label(summary, judge),
                     _num(item["mean"]),
                     str(item["n"]),
                     _num(item["conservative_mean"]),
                     _ids(item["nan_ids"]),
-                    _ids(item["failed_ids"]),
+                    _ids([*item["failed_ids"], *item["not_scored_ids"]]),
                 ]
             )
     return _table(
-        ["Metric", "Judge", "Mean", "n", "Conservative mean", "NaN IDs", "Failed IDs"], rows
+        [
+            "Metric",
+            "Judge",
+            "Mean",
+            "n",
+            "Conservative mean",
+            "NaN IDs",
+            "Failed or not scored IDs",
+        ],
+        rows,
     )
 
 
 def by_type_table(summary: Mapping[str, Any]) -> list[str]:
     rows = [
         [kind, str(values["questions"]), *(_num(values[m]) for m in METRICS)]
-        for kind, values in summary["quality_by_question_type_primary_judge"].items()
+        for kind, values in summary["quality_by_question_type_cross_provider"].items()
     ]
     return _table(["Question type", "Questions", *METRICS.values()], rows)
 
@@ -80,11 +99,10 @@ def comparison_table(report: Mapping[str, Any]) -> list[str]:
     rows = []
     for configuration in report["configurations"]:
         summary = report["summary_by_configuration"][configuration]
-        for judge in JUDGE_PROVIDERS:
+        for judge in JUDGE_ROWS:
             quality = summary["quality"][judge]
             means = [_num(quality["metrics"][m]["mean"]) for m in METRICS]
-            mark = " (self)" if quality["self_judged"] else ""
-            rows.append([f"`{configuration}`", JUDGE_LABEL[judge] + mark, *means])
+            rows.append([f"`{configuration}`", _judge_label(summary, judge), *means])
     return _table(["Configuration", "Judge", *METRICS.values()], rows)
 
 
@@ -167,14 +185,16 @@ def routing_table(report: Mapping[str, Any]) -> list[str]:
 
 def render(report: Mapping[str, Any], report_path: str) -> str:
     routed = report["summary_by_configuration"]["routed"]
-    faith = routed["quality"][routed["primary_judge"]]["faithfulness_without_refusals"]
+    faith = routed["quality"]["cross_provider"]["faithfulness_without_refusals"]
     lines = [
         BEGIN_MARKER,
         "",
         f"Report: `{report_path}` (questions SHA-256 `{report['questions_sha256'][:12]}...`, "
         f"commit `{report['started']['git_commit'][:12]}`, worktree dirty: "
         f"{report['started']['worktree_dirty']}; passed: {report['passed']}; spent "
-        f"{_usd(report['spent_usd'])} of a {_usd(report['cap_usd'])} cap; Tavily calls: "
+        f"{_usd(report['spent_usd'])} of a {_usd(report['cap_usd'])} cap, within cap: "
+        f"{report['within_cap']}, largest single call {_usd(report['max_call_cost_usd'])}; "
+        "Tavily calls: "
         f"{report['tavily_calls']}).",
         "",
         "#### RAGAS, routed configuration (the deployed system)",
@@ -182,10 +202,22 @@ def render(report: Mapping[str, Any], report_path: str) -> str:
         *ragas_table(routed),
         "",
         f"- Refusals: {len(routed['refusals'])} ({_ids(routed['refusals'])}). Faithfulness "
-        f"without refusals, primary judge: {_num(faith['mean'])} (n = {faith['n']}).",
-        f"- Failed samples: {len(routed['failed'])}.",
+        f"without refusals, cross-provider: {_num(faith['mean'])} (n = {faith['n']}).",
+        f"- Partial refusals (a cited answer that declines one part): "
+        f"{_ids(routed['partial_refusals'])}.",
+        f"- Failed samples: {len(routed['failed'])}. Fallback answers: "
+        f"{_ids(routed['fallback_ids'])}. Partial answers (with Notes): "
+        f"{_ids(routed['partial_ids'])}.",
+        "- Final answer written by: "
+        + ", ".join(f"{k} {v}" for k, v in sorted(routed["answer_writers"].items()))
+        + ". Headline judges used: "
+        + ", ".join(
+            f"{k} {v}"
+            for k, v in sorted(routed["quality"]["cross_provider"]["chosen_judges"].items())
+        )
+        + ".",
         "",
-        "#### By question type (routed, primary judge)",
+        "#### By question type (routed, cross-provider)",
         "",
         *by_type_table(routed),
         "",

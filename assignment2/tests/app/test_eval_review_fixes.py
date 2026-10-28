@@ -1,0 +1,309 @@
+"""Regression tests for the coordinator's review findings on the M9a runner (ADR 0065).
+
+Each finding was reproduced with labeled doubles before the fix; these tests fail on
+the reproduced behavior. No provider, embedding, or network call is made.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import math
+from pathlib import Path
+from typing import Any
+
+import pytest
+from eval_doubles import (
+    FakeJudgeChat,
+    FakeJudgeEmbeddings,
+    FixedScorer,
+    corpus_scenario,
+    eval_settings,
+    frozen_set,
+    graph_runtime,
+    question,
+)
+from langchain_core.messages import AIMessage
+from langchain_core.outputs import ChatGeneration, LLMResult
+
+from src.eval import ragas_eval
+from src.eval.graph_samples import is_refusal, says_not_in_sources, scoring_response
+from src.eval.judges import METRICS, JudgeMeter, RagasJudge, cross_provider_judge, judge_cost
+from src.eval.ragas_eval import Budget, History
+from src.llm.usage import TokenUsage
+from src.rag.citations import NOT_IN_SOURCES
+
+ALL_GOOD = {name: 1.0 for name in METRICS}
+
+
+def _args(tmp_path: Path, set_path: Path, record: Path, **extra: Any) -> argparse.Namespace:
+    values: dict[str, Any] = {
+        "questions": str(set_path),
+        "freeze_record": str(record),
+        "env_file": str(tmp_path / "absent.env"),
+        "max_usd": 5.0,
+        "configurations": ["routed"],
+        "parallel": False,
+        "report": None,
+        "samples": str(tmp_path / "samples.json"),
+    }
+    values.update(extra)
+    return argparse.Namespace(**values)
+
+
+class PricedScorer(FixedScorer):
+    """LABELED TEST DOUBLE: a summary pass costs 0.40 USD, any other pass 0.01 USD."""
+
+    def cost_for(self, question: str) -> float:
+        return 0.40 if question.startswith("summary:") else 0.01
+
+
+def _summary_question(qid: str) -> dict[str, Any]:
+    item = question(qid, "summary")
+    item["question"] = "summary: How many spaces per indentation level?"
+    return item
+
+
+# ------------------------------------------------------------------ F1: the hard cap
+
+
+def test_budget_admits_against_the_limit_and_guards_running_work() -> None:
+    budget = Budget(1.0, margin_usd=0.1)
+    assert budget.limit == pytest.approx(0.9)
+    first = budget.reserve(0.5, "a")
+    assert first is not None
+    guard = budget.guard(first, "a")
+    assert guard(0.4) and guard(0.85)  # running past its reservation, still within limit
+    assert not guard(0.95)  # exposure past the limit: stop
+    assert budget.halted and "Stopped a" in budget.stops[0]
+    assert budget.reserve(0.01, "b") is None  # nothing new after a stop
+
+
+def test_budget_refuses_work_whose_projection_would_pass_the_limit() -> None:
+    budget = Budget(1.0, margin_usd=0.1)
+    token = budget.reserve(0.6, "a")
+    assert token is not None
+    assert budget.reserve(0.4, "b") is None and budget.halted
+    budget.settle(token, 0.2, "a")
+    assert budget.spent == pytest.approx(0.2)
+
+
+def test_default_margin_is_three_dollars_or_a_tenth_of_a_small_cap() -> None:
+    assert Budget(45.0).margin == 3.0 and Budget(45.0).limit == 42.0
+    assert Budget(0.5).margin == pytest.approx(0.05)
+
+
+def test_projections_are_typed_and_scale_with_contexts() -> None:
+    history = History()
+    assert (
+        history.pass_projection("openai", "summary", 40)
+        == ragas_eval.JUDGE_PASS_ESTIMATE_USD["summary"]
+    )
+    history.add_pass("openai", "fact", 4, 0.10)  # 0.01 USD per judge call unit
+    assert history.pass_projection("openai", "fact", 4) == pytest.approx(0.10)
+    # A 66-context summary pass is projected from the per-unit rate, not from a fact pass.
+    assert history.pass_projection("openai", "summary", 66) == pytest.approx(0.72)
+    history.add_turn("routed", "fact", 0.5)
+    assert history.turn_projection("routed", "fact") == 0.5
+    assert history.turn_projection("routed", "summary") == ragas_eval.TURN_ESTIMATE_USD["summary"]
+
+
+def test_an_expensive_summary_pass_is_refused_before_it_starts(tmp_path: Path) -> None:
+    # Reproduced: a 0.01 fact pass, then a 0.40 summary pass, cap 0.30 -> 0.82 spent.
+    set_path, record = frozen_set(tmp_path, [question("R01"), _summary_question("R02")])
+    report, samples = ragas_eval.online(
+        _args(tmp_path, set_path, record, max_usd=0.30),
+        runtime=graph_runtime(tmp_path, corpus_scenario()),
+        judges=[PricedScorer("anthropic", ALL_GOOD), PricedScorer("openai", ALL_GOOD)],
+        settings=eval_settings(),
+    )
+    assert report["spent_usd"] <= report["cap_usd"] and report["within_cap"] is True
+    assert report["passed"] is False and report["cap_stops"]
+    assert any("Refused routed R02" in stop for stop in report["cap_stops"])
+    assert set(samples["samples"][1]["judge_skipped"]) == {"anthropic", "openai"}
+
+
+def test_a_pass_that_outruns_its_reservation_is_stopped_and_fails_the_run(
+    tmp_path: Path,
+) -> None:
+    class Expensive(FixedScorer):
+        def cost_for(self, question: str) -> float:
+            return 0.20
+
+    set_path, record = frozen_set(tmp_path, [question("R01")])
+    report, samples = ragas_eval.online(
+        _args(tmp_path, set_path, record, max_usd=0.15),
+        runtime=graph_runtime(tmp_path, corpus_scenario()),
+        judges=[Expensive("anthropic", ALL_GOOD)],
+        settings=eval_settings(),
+    )
+    judged = samples["samples"][0]["judges"]["anthropic"]
+    assert set(judged["failure_kinds"].values()) == {"budget"}
+    assert any("limit was reached" in stop for stop in report["cap_stops"])
+    # The double charges its whole cost although it was stopped, so spending passes
+    # the cap; `passed` must then be false even apart from the stop.
+    assert report["within_cap"] is False and report["passed"] is False
+
+
+def test_judge_meter_stops_a_pass_once_the_guard_refuses() -> None:
+    allowed = {"limit": 0.05}
+    meter = JudgeMeter("openai", "gpt-6-sol", lambda cost: cost <= allowed["limit"])
+    usage = {"input_tokens": 10_000, "output_tokens": 1_000, "total_tokens": 11_000}
+    message = AIMessage(content="{}", usage_metadata=usage)  # type: ignore[arg-type]
+    result = LLMResult(generations=[[ChatGeneration(message=message)]])
+    meter.on_llm_end(result)  # 0.03 USD: allowed
+    with pytest.raises(Exception, match="cost guard"):
+        meter.on_llm_end(result)  # 0.06 USD: refused
+    assert meter.calls == 2 and meter.cost == pytest.approx(0.06)
+
+
+# ------------------------------------------------------------------ F7: per-call pricing
+
+
+def test_each_judge_call_is_priced_on_its_own_usage() -> None:
+    # Reproduced: 70 calls priced on their summed usage crossed the 272K long-context
+    # threshold of gpt-6-sol and cost 1.95 times more than the calls priced one by one.
+    meter = JudgeMeter("openai", "gpt-6-sol", None)
+    usage = {"input_tokens": 6_000, "output_tokens": 300, "total_tokens": 6_300}
+    message = AIMessage(content="{}", usage_metadata=usage)  # type: ignore[arg-type]
+    for _ in range(70):
+        meter.on_llm_end(LLMResult(generations=[[ChatGeneration(message=message)]]))
+    one = judge_cost("openai", "gpt-6-sol", TokenUsage(input_tokens=6_000, output_tokens=300))
+    assert meter.cost == pytest.approx(one * 70)
+    assert meter.usage.input_tokens == 420_000 and meter.max_call_cost == pytest.approx(one)
+
+
+def test_a_call_without_usage_counts_as_unmetered() -> None:
+    meter = JudgeMeter("openai", "gpt-6-sol", None)
+    meter.on_llm_end(LLMResult(generations=[[ChatGeneration(message=AIMessage(content="{}"))]]))
+    assert meter.calls == 1 and meter.unmetered_calls == 1
+
+
+# ------------------------------------------------------------------ F2: per-sample writer
+
+
+def test_a_finalize_fallback_moves_the_headline_to_the_other_judge(tmp_path: Path) -> None:
+    scenario = corpus_scenario()
+    scenario.failures[("openai", "finalize")] = RuntimeError("scripted failure")
+    set_path, record = frozen_set(tmp_path, [question("R01")])
+    report, samples = ragas_eval.online(
+        _args(tmp_path, set_path, record),
+        runtime=graph_runtime(tmp_path, scenario),
+        judges=[FixedScorer("anthropic", ALL_GOOD), FixedScorer("openai", ALL_GOOD)],
+        settings=eval_settings(),
+    )
+    sample = samples["samples"][0]
+    assert sample["record"]["answer_writer"] == "anthropic"
+    assert sample["judges"]["anthropic"]["self_judged"] is True
+    assert sample["judges"]["openai"]["self_judged"] is False
+    routed = report["summary_by_configuration"]["routed"]["quality"]
+    assert routed["anthropic"]["self_judged_samples"] == ["R01"]
+    assert routed["cross_provider"]["chosen_judges"] == {"openai": 1}
+    assert cross_provider_judge("routed", "openai") == "anthropic"
+    assert cross_provider_judge("routed", "anthropic") == "openai"
+    assert cross_provider_judge("forced-google", "google") == "anthropic"
+
+
+# ------------------------------------------------------------------ F3: outage text
+
+
+def test_an_outage_turn_is_failed_not_scored_and_stops_the_run(tmp_path: Path) -> None:
+    scenario = corpus_scenario()
+    for provider in ("openai", "anthropic", "google"):
+        for role in ("supervisor", "research", "finalize"):
+            scenario.failures[(provider, role)] = RuntimeError("outage")
+    set_path, record = frozen_set(tmp_path, [question("R01"), question("R02")])
+    report, samples = ragas_eval.online(
+        _args(tmp_path, set_path, record),
+        runtime=graph_runtime(tmp_path, scenario),
+        judges=[FixedScorer("anthropic", ALL_GOOD), FixedScorer("openai", ALL_GOOD)],
+        settings=eval_settings(),
+    )
+    first = samples["samples"][0]
+    assert first["status"] == "failed" and "outage" in first["failure"]
+    assert not first.get("judges")
+    assert samples["samples"][1]["failure"] == "not run: the run was stopped"
+    assert report["passed"] is False and any("outage" in s for s in report["cap_stops"])
+
+
+# ------------------------------------------------------------------ F4: refusal rule
+
+
+def test_a_cited_answer_that_declines_one_part_is_not_a_refusal() -> None:
+    partial = (
+        "Use four spaces per indentation level. "
+        + NOT_IN_SOURCES.rstrip(".")
+        + " for the tab-width part."
+    )
+    assert says_not_in_sources(partial) and not is_refusal(partial, "cited")
+    assert is_refusal(NOT_IN_SOURCES, "cited")  # a repaired refusal is the sentence alone
+    assert is_refusal("Anything.", "not_in_sources")
+    repaired = scoring_response(NOT_IN_SOURCES + "\n\nSources: [S1]", system_notes=False)
+    assert is_refusal(repaired, "cited")
+
+
+# ------------------------------------------------------------------ F5: not scored != NaN
+
+
+def test_a_pass_refused_at_the_cap_is_not_scored_rather_than_nan(tmp_path: Path) -> None:
+    set_path, record = frozen_set(tmp_path, [question("R01")])
+    report, samples = ragas_eval.online(
+        _args(tmp_path, set_path, record, max_usd=0.05),
+        runtime=graph_runtime(tmp_path, corpus_scenario()),
+        judges=[FixedScorer("anthropic", ALL_GOOD), FixedScorer("openai", ALL_GOOD)],
+        settings=eval_settings(),
+    )
+    assert samples["samples"][0]["judge_skipped"]
+    faith = report["summary_by_configuration"]["routed"]["quality"]["anthropic"]["metrics"][
+        "faithfulness"
+    ]
+    assert faith["nan_ids"] == [] and faith["not_scored_ids"] == ["R01"]
+    assert faith["conservative_mean"] == 0.0 and report["passed"] is False
+
+
+# ------------------------------------------------------------------ F6 and F8: real passes
+
+
+class CountingChat(FakeJudgeChat):
+    """LABELED TEST DOUBLE: counts concurrent calls of one fake judge."""
+
+    active: int = 0
+    peak: int = 0
+
+    async def _agenerate(self, messages: Any, stop: Any = None, **kwargs: Any) -> Any:
+        type(self).active += 1
+        type(self).peak = max(type(self).peak, type(self).active)
+        await asyncio.sleep(0.02)
+        type(self).active -= 1
+        return self._answer(messages)
+
+
+def _counting_judge() -> RagasJudge:
+    from ragas.llms import LangchainLLMWrapper
+
+    llm = LangchainLLMWrapper(CountingChat(), bypass_temperature=True, bypass_n=True)
+    return RagasJudge("openai", "gpt-6-sol", llm, FakeJudgeEmbeddings)
+
+
+def _pass(judge: RagasJudge) -> Any:
+    return judge.score("How many spaces?", "Four spaces.", ["Four spaces."], "Four spaces.")
+
+
+def test_one_real_pass_makes_at_most_six_concurrent_calls() -> None:
+    # The documented load per pass (ADR 0065): answer relevance sends its three
+    # generations at once, beside one call each for the other three metrics.
+    CountingChat.active = CountingChat.peak = 0
+    asyncio.run(_pass(_counting_judge()))
+    assert CountingChat.peak == 6
+
+
+def test_concurrent_passes_count_their_own_embedding_tokens() -> None:
+    judge = _counting_judge()
+    single = asyncio.run(_pass(judge)).embedding_tokens
+
+    async def two() -> Any:
+        return await asyncio.gather(_pass(judge), _pass(judge))
+
+    first, second = asyncio.run(two())
+    assert single > 0 and first.embedding_tokens == second.embedding_tokens == single
+    assert not math.isnan(first.cost_usd)

@@ -57,7 +57,7 @@ def test_render_shows_every_metric_configuration_and_rule(tmp_path: Path) -> Non
         assert label in text
     for configuration in ("routed", "forced-openai", "forced-anthropic", "forced-google"):
         assert f"`{configuration}`" in text
-    assert "Anthropic judge (primary)" in text and "OpenAI judge (self)" in text
+    assert "Cross-provider (headline)" in text and "OpenAI judge (self-judged 2)" in text
     assert "`research.long_context`" in text  # rules that never fired are named
     found = rendered_block("intro\n\n" + text + "\nafter\n")
     assert found == ("planning/evidence/example.json", text)

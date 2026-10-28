@@ -129,6 +129,11 @@ JUDGE_PASS_ESTIMATE_USD: Final[dict[str, float]] = {
 # recall 1, and context precision one per context.
 FIXED_JUDGE_CALLS: Final = 6
 TAVILY_CALLS_PER_TURN_UPPER: Final = 1.0
+# Work is admitted only up to the cap minus this margin, which covers the model calls
+# already in flight when a guard stops a turn or a judge pass: about 30 calls at once
+# (four turns, two judges times two passes times six calls) at under 0.10 USD each.
+SAFETY_MARGIN_USD: Final = 3.0
+SAFETY_MARGIN_SHARE: Final = 0.1
 # At most this many judge passes per judge provider at once, across all
 # configurations: about eight concurrent judge calls per provider (ADR 0064).
 JUDGE_PASSES_PER_PROVIDER: Final = 2
@@ -138,35 +143,93 @@ JUDGE_PASSES_PER_PROVIDER: Final = 2
 
 
 class Budget:
-    """A hard cap with reservations, so concurrent work cannot overshoot together."""
+    """A hard cap (ADR 0065). Work is admitted against `limit`, the cap minus a safety
+    margin; each piece reserves its projection first; and a live guard sees each piece's
+    running cost after every model call and stops it once the exposure (spent, plus the
+    larger of reservation and running cost of everything in flight) passes the limit.
+    Only calls already in flight can pass the limit, and the margin covers them."""
 
-    def __init__(self, cap_usd: float) -> None:
+    def __init__(self, cap_usd: float, margin_usd: float | None = None) -> None:
         self.cap = cap_usd
+        self.margin = (
+            margin_usd
+            if margin_usd is not None
+            else min(SAFETY_MARGIN_USD, cap_usd * SAFETY_MARGIN_SHARE)
+        )
+        self.limit = cap_usd - self.margin
         self.spent = 0.0
-        self.reserved = 0.0
         self.stops: list[str] = []
         self.halted = False
+        self._reserved: dict[int, float] = {}
+        self._running: dict[int, float] = {}
+        self._next = 0
 
-    def remaining(self) -> float:
-        return self.cap - self.spent - self.reserved
+    def exposure(self) -> float:
+        return self.spent + sum(
+            max(amount, self._running.get(token, 0.0)) for token, amount in self._reserved.items()
+        )
 
     def halt(self, reason: str) -> None:
-        """Refuse all further work: the cap can no longer be enforced."""
+        """Refuse all further work; the reason is reported and the run fails."""
         self.halted = True
         self.stops.append(reason)
 
-    def reserve(self, amount: float, what: str) -> bool:
+    def reserve(self, amount: float, what: str) -> int | None:
         if self.halted:
-            return False
-        if self.spent + self.reserved + amount > self.cap:
-            self.stops.append(f"Refused {what}: projected {amount:.4f} USD exceeds the cap.")
-            return False
-        self.reserved += amount
-        return True
+            return None
+        if self.exposure() + amount > self.limit:
+            self.halt(
+                f"Refused {what}: projected {amount:.4f} USD would pass the "
+                f"{self.limit:.2f} USD limit (cap {self.cap:.2f} minus margin)."
+            )
+            return None
+        token = self._next
+        self._next += 1
+        self._reserved[token] = amount
+        return token
 
-    def settle(self, reserved: float, actual: float) -> None:
-        self.reserved = max(self.reserved - reserved, 0.0)
+    def guard(self, token: int, what: str) -> Callable[[float], bool]:
+        def allows(running_cost: float) -> bool:
+            self._running[token] = running_cost
+            if self.exposure() <= self.limit:
+                return True
+            if not self.halted:
+                self.halt(f"Stopped {what} at {running_cost:.4f} USD: the limit was reached.")
+            return False
+
+        return allows
+
+    def settle(self, token: int, actual: float, what: str) -> None:
+        self._reserved.pop(token, None)
+        self._running.pop(token, None)
         self.spent += actual
+        if self.spent > self.limit and not self.halted:
+            self.halt(f"Spending reached {self.spent:.4f} USD after {what}, past the limit.")
+
+
+class History:
+    """Metered costs so far, for typed projections (ADR 0065)."""
+
+    def __init__(self) -> None:
+        self.turns: dict[tuple[str, str], list[float]] = {}
+        self.passes: dict[tuple[str, str], list[float]] = {}
+        self.rates: dict[str, list[float]] = {}
+
+    def turn_projection(self, configuration: str, kind: str) -> float:
+        first = TURN_ESTIMATE_USD[kind] * CONFIGURATION_FACTOR[configuration]
+        return max([first, *self.turns.get((configuration, kind), [])])
+
+    def add_turn(self, configuration: str, kind: str, cost: float) -> None:
+        self.turns.setdefault((configuration, kind), []).append(cost)
+
+    def pass_projection(self, judge: str, kind: str, contexts: int) -> float:
+        units = FIXED_JUDGE_CALLS + contexts
+        scaled = max(self.rates.get(judge, [0.0])) * units
+        return max([JUDGE_PASS_ESTIMATE_USD[kind], scaled, *self.passes.get((judge, kind), [])])
+
+    def add_pass(self, judge: str, kind: str, contexts: int, cost: float) -> None:
+        self.passes.setdefault((judge, kind), []).append(cost)
+        self.rates.setdefault(judge, []).append(cost / (FIXED_JUDGE_CALLS + contexts))
 
 
 # ------------------------------------------------------------------ provenance
@@ -335,40 +398,59 @@ async def run_configuration(
     judges: Sequence[Scorer],
     budget: Budget,
     gates: Mapping[str, asyncio.Semaphore],
+    history: History,
 ) -> list[dict[str, Any]]:
     graph, deps = runtime(configuration)
 
-    async def judged(judge: Scorer, sample: GraphSample) -> Any:
+    async def judged(judge: Scorer, sample: GraphSample, kind: str) -> Any:
+        """One judge pass: reserve inside the gate, run under the guard, settle."""
         async with gates[judge.judge]:
-            return await judge.score(
-                sample.question, sample.response, sample.contexts, sample.reference
-            )
+            what = f"{configuration} {sample.question_id} {judge.judge} judge"
+            projection = history.pass_projection(judge.judge, kind, len(sample.contexts))
+            token = budget.reserve(projection, what)
+            if token is None:
+                return None
+            try:
+                result = await judge.score(
+                    sample.question,
+                    sample.response,
+                    sample.contexts,
+                    sample.reference,
+                    guard=budget.guard(token, what),
+                )
+            except Exception as error:  # noqa: BLE001 - its cost is unknown, so stop
+                budget.settle(token, projection, what)
+                budget.halt(f"Stopped after {what}: the judge raised {type(error).__name__}.")
+                return None
+            budget.settle(token, result.cost_usd, what)
+            history.add_pass(judge.judge, kind, len(sample.contexts), result.cost_usd)
+            return result
 
     entries: list[dict[str, Any]] = []
-    turn_costs: list[float] = []
-    judge_costs: list[float] = []
     for item in questions:
-        projected = max(
-            turn_costs,
-            default=TURN_ESTIMATE_USD[item["question_type"]] * CONFIGURATION_FACTOR[configuration],
-        )
+        kind = item["question_type"]
+        what = f"{configuration} {item['id']} turn"
         entry: dict[str, Any] = {"configuration": configuration}
-        if not budget.reserve(projected, f"{configuration} {item['id']} turn"):
+        projection = history.turn_projection(configuration, kind)
+        token = budget.reserve(projection, what)
+        if token is None:
             entries.append(entry | _entry(item, None, _not_run(budget)))
             continue
         try:
             sample = await run_question(
-                graph, deps, configuration, item, budget=budget.remaining() + projected
+                graph, deps, configuration, item, guard=budget.guard(token, what)
             )
         except Exception as error:  # noqa: BLE001 - a failed turn is recorded, never hidden
-            budget.settle(projected, 0.0)
+            budget.settle(token, projection, what)
             entries.append(entry | _entry(item, None, f"runner error {type(error).__name__}"))
-            budget.halt(f"Stopped after {configuration} {item['id']}: the runner raised.")
+            budget.halt(f"Stopped after {what}: the runner raised.")
             continue
-        budget.settle(projected, sample.cost_usd)
+        budget.settle(token, sample.cost_usd, what)
+        history.add_turn(configuration, kind, sample.cost_usd)
         if sample.record.get("graph_error"):
-            budget.halt(f"Stopped after {configuration} {item['id']}: the graph turn raised.")
-        turn_costs.append(sample.cost_usd)
+            budget.halt(f"Stopped after {what}: the graph turn raised.")
+        elif not sample.record.get("any_call_succeeded"):
+            budget.halt(f"Stopped after {what}: no model call succeeded (outage).")
         entry |= _entry(item, sample, None)
         entry |= {
             "question": sample.question,
@@ -379,27 +461,25 @@ async def run_configuration(
             "judges": {},
         }
         if sample.scorable:
-            first = JUDGE_PASS_ESTIMATE_USD[item["question_type"]]
-            pass_estimate = max(judge_costs, default=first) * len(judges)
-            if budget.reserve(pass_estimate, f"{configuration} {item['id']} judges"):
-                results = await asyncio.gather(*(judged(judge, sample) for judge in judges))
-                actual = sum(r.cost_usd for r in results)
-                budget.settle(pass_estimate, actual)
-                judge_costs.extend(r.cost_usd for r in results)
-                entry["judges"] = {r.judge: r.as_record() for r in results}
-                if not all(r.usage.reported for r in results):
+            results = await asyncio.gather(*(judged(judge, sample, kind) for judge in judges))
+            writer = sample.record.get("answer_writer")
+            for judge, result in zip(judges, results, strict=True):
+                if result is None:
+                    entry.setdefault("judge_skipped", {})[judge.judge] = _not_run(budget)
+                    continue
+                entry["judges"][judge.judge] = result.as_record() | {
+                    "self_judged": writer == judge.judge
+                }
+                if not result.metered:
                     budget.halt(
-                        f"Halted after {configuration} {item['id']}: judge usage was not "
-                        "metered, so the cost cap cannot be enforced."
+                        f"Stopped after {configuration} {item['id']}: {judge.judge} judge "
+                        "usage was not metered, so the cap cannot be enforced."
                     )
-                failures = {r.judge: r.infrastructure_failures for r in results}
-                if any(failures.values()):
+                if result.infrastructure_failures:
                     budget.halt(
-                        f"Stopped after {configuration} {item['id']}: judge infrastructure "
-                        f"failure {failures}."
+                        f"Stopped after {configuration} {item['id']}: {judge.judge} judge "
+                        f"infrastructure failure {result.infrastructure_failures}."
                     )
-            else:
-                entry["judge_skipped"] = _not_run(budget).removeprefix("not run: ")
         entries.append(entry)
     return entries
 
@@ -416,31 +496,48 @@ async def run_all(
     gates: dict[str, asyncio.Semaphore] = {
         j.judge: asyncio.Semaphore(JUDGE_PASSES_PER_PROVIDER) for j in judges
     }
+    history = History()
     if parallel:
         groups = await asyncio.gather(
             *(
-                run_configuration(c, questions, runtime, judges, budget, gates)
+                run_configuration(c, questions, runtime, judges, budget, gates, history)
                 for c in configurations
             )
         )
     else:
         groups = [
-            await run_configuration(c, questions, runtime, judges, budget, gates)
+            await run_configuration(c, questions, runtime, judges, budget, gates, history)
             for c in configurations
         ]
     return RunResult([entry for group in groups for entry in group], budget)
+
+
+def _max_call_cost(entries: Sequence[Mapping[str, Any]]) -> float:
+    """The most expensive single model call of the run, turns and judges alike: the
+    evidence that the safety margin covered the calls in flight."""
+    costs = [0.0]
+    for entry in entries:
+        for call in (entry.get("record") or {}).get("llm_calls") or []:
+            costs += [float(a.get("cost_usd") or 0.0) for a in call.get("attempts") or []]
+        judged = (entry.get("judges") or {}).values()
+        costs += [float(r.get("max_call_cost_usd") or 0.0) for r in judged]
+    return max(costs)
 
 
 def summarize(
     questions: Sequence[Mapping[str, Any]],
     configurations: Sequence[str],
     result: RunResult,
+    judge_names: Sequence[str],
 ) -> dict[str, Any]:
     total = len(questions)
     by_config = {c: [e for e in result.entries if e["configuration"] == c] for c in configurations}
     complete = all(
         len(entries) == total
-        and all(e["status"] == "answered" and e.get("judges") for e in entries)
+        and all(
+            e["status"] == "answered" and set(judge_names) <= set(e.get("judges") or {})
+            for e in entries
+        )
         for entries in by_config.values()
     )
     tavily = sum(
@@ -466,6 +563,10 @@ def summarize(
         "judge_passes": judge_calls_metered,
         "spent_usd": round(result.budget.spent, 6),
         "cap_usd": result.budget.cap,
+        "margin_usd": round(result.budget.margin, 6),
+        "limit_usd": round(result.budget.limit, 6),
+        "within_cap": result.budget.spent <= result.budget.cap,
+        "max_call_cost_usd": round(_max_call_cost(result.entries), 6),
         "cap_stops": result.budget.stops,
         "complete": complete,
     }
@@ -499,17 +600,18 @@ def online(
     started = provenance()
     digests = source_digests()
     budget = Budget(args.max_usd)
+    judge_list = list(judges) if judges is not None else build_judges_for(settings)
     result = asyncio.run(
         run_all(
             questions,
             configurations,
             runtime or production_runtime(settings),
-            judges if judges is not None else build_judges_for(settings),
+            judge_list,
             budget,
             parallel=args.parallel,
         )
     )
-    summary = summarize(questions, configurations, result)
+    summary = summarize(questions, configurations, result, [j.judge for j in judge_list])
     header = {
         "check": CHECK,
         "questions_file": _relative(questions_path),
@@ -535,7 +637,7 @@ def online(
         "evaluator_files": digests["evaluator_files"],
         **summary,
         "samples_file": _relative(Path(args.samples)) if args.samples else None,
-        "passed": summary["complete"] and not budget.stops,
+        "passed": summary["complete"] and not budget.stops and summary["within_cap"],
         "limitations": [
             "One run per configuration; model output varies between runs.",
             "Latency here is local and, with parallel configurations, under concurrent "
