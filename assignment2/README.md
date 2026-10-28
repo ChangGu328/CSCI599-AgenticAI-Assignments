@@ -150,7 +150,7 @@ evaluations need an explicit `--online` or `--live URL` flag and the keys in `.e
 
 ```sh
 python3 scripts/package_source.py build --commit HEAD --output .artifacts/release
-python3 scripts/package_source.py verify --zip <zip> --manifest <zip>.manifest.json --gitleaks assignment
+python3 scripts/package_source.py verify --zip <zip> --manifest <zip>.manifest.json --gitleaks both
 python3 scripts/package_source.py reproduce --zip <zip> --report <fresh path>
 python3 scripts/package_source.py compare --accepted git:<accepted commit> --release <zip>
 ```
@@ -158,11 +158,42 @@ python3 scripts/package_source.py compare --accepted git:<accepted commit> --rel
 `build` packages the assignment as committed, leaves out `.env`, keys, the generated
 index, virtualenvs, and caches, and refuses a commit that contains a secret file. The
 ZIP is deterministic for a commit and contains `SOURCE_MANIFEST.json` with the commit
-and every file's SHA-256; the release manifest beside it adds the ZIP's digest.
-`verify` checks a ZIP against its manifest; `reproduce` extracts it into an empty
-directory, installs, rebuilds what it can of the index without paid calls, runs the
-tests, and starts the app; `compare` checks that the ZIP has exactly the production
-files of the build that was deployed and accepted (ADR 0071).
+and every file's SHA-256; the release manifest beside it adds the ZIP's digest and
+both secret-scan results (next section). `verify` checks a ZIP against its manifest
+and rescans it; `reproduce` extracts it into an empty directory, installs, rebuilds
+what it can of the index without paid calls, runs the tests, and starts the app;
+`compare` checks that the ZIP has exactly the production files of the build that was
+deployed and accepted (ADR 0071).
+
+## Secret scanning
+
+No credential is in the source or the ZIP: keys live only in `.env` (never committed,
+never packaged) or in Secret Manager. To scan an extracted source ZIP with Gitleaks
+and the shipped configuration, run this from the extracted `assignment2/` folder:
+
+```sh
+gitleaks dir . --config .gitleaks.toml --redact=100
+```
+
+It reports no findings. `.gitleaks.toml` keeps every default rule and adds exact
+allowlist entries only.
+
+A scan with Gitleaks' default rules only, or of the folder above this one (where
+Gitleaks does not load `.gitleaks.toml`), reports 246 `generic-api-key` findings, all in
+`planning/events/`. They are not secrets:
+
+- Each is the SHA-256 digest of a public test file in this repository, which the
+  development recorder wrote next to the file's name in 46 event files before
+  ADR 0037 changed its format.
+- All 246 are listed and verified in
+  `planning/evidence/m5-scanner-review-20261027.json`.
+- ADR 0037 records that review and the exact allowlist entries, and ADR 0038 the
+  reviewed baseline for scanning the Git history.
+- The event files are immutable development records, so they stay in the ZIP (owner
+  decision, ADR 0072).
+
+The release manifest beside the ZIP records both results: no findings with the shipped
+configuration, and the 246 default-rule findings with their rule and folder.
 
 ## Deploy to Cloud Run (fresh Google Cloud project)
 
