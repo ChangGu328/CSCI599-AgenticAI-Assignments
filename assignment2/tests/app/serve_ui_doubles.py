@@ -51,6 +51,7 @@ sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 from langchain_core.messages import AIMessage, AIMessageChunk, BaseMessage  # noqa: E402
 from langchain_core.outputs import ChatGenerationChunk  # noqa: E402
 from langgraph.checkpoint.memory import InMemorySaver  # noqa: E402
+from pydantic import SecretStr  # noqa: E402
 from test_graph_doubles import (  # noqa: E402
     USAGE,
     FakeTavilyServer,
@@ -71,6 +72,7 @@ from src.mcp import TavilyMCP  # noqa: E402
 from src.rag.retriever import open_retriever  # noqa: E402
 
 FIRST_HOP = "(no agent has run yet in this turn)"
+DOUBLE_EMBEDDINGS_KEY = "labeled-test-double-keyword-embeddings"
 FIRST_ROUND = "Tool calls so far:\n(none yet)"
 _QUERY = re.compile(r"(?:Current user message|User question|User message): (.*)")
 WEB_WORDS = ("latest", "news", "current")
@@ -293,7 +295,10 @@ def build(word_delay: float, stop_seconds: float = SLOW_STOP_SECONDS) -> tuple[A
     root = Path(tempfile.mkdtemp(prefix="a2-ui-doubles-"))
     index_dir, db_path = root / "index", root / "peps.sqlite"
     build_sample_db(db_path, build_sample_index(index_dir))
-    settings = fake_settings()
+    # A labeled placeholder, not a credential: /health then reports the keyword-embedding
+    # double as the configured query embedder, which it is (G73). The OpenAI embedder is
+    # built only when no retriever is injected, and this harness injects the double.
+    settings = fake_settings(openai_api_key=SecretStr(DOUBLE_EMBEDDINGS_KEY))
     server = FakeTavilyServer()
     models = {
         p: FailingResearch(

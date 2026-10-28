@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "ac701c4ae712505d667a30aa3bf608f39103b9cf",
+  "id": "01793147740811642000-ca85b04ee948",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G73: the labeled UI doubles harness gives its settings a labeled placeholder OpenAI key, so /health reports the keyword-embedding double as the configured query embedder and the no-credential page no longer shows the corpus index as degraded; no OpenAI call is possible because the harness injects its retriever; harness health test fails with the harness at ac701c4.",
+  "timestamp_utc": "2026-10-28T00:35:40.811691+00:00"
+}
