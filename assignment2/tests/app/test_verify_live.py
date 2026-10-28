@@ -240,6 +240,7 @@ def deployed_service(**changes: Any) -> dict[str, Any]:
             "template": {
                 "metadata": {
                     "annotations": {
+                        "autoscaling.knative.dev/minScale": "1",
                         "autoscaling.knative.dev/maxScale": "3",
                         "run.googleapis.com/cpu-throttling": "false",
                         "run.googleapis.com/startup-cpu-boost": "true",

@@ -250,7 +250,7 @@ revision and compares it with the same file (T-DEP-02).
 | --- | --- | --- |
 | Request timeout | 300 s | Covers the longest turn: the 240 s turn deadline, the 20 s stream grace, the 5 s cancel wait, and 30 s for a cold start (295 s). The handout's value. |
 | Concurrency | 10 | The handout's starting point. Turns are I/O-bound (provider and Tavily calls), so one CPU serves ten streams; ten concurrent streams are a check (T-REL-02). One turn per session at a time (per instance). |
-| Instances | 0 to 3 | Scale to zero when idle; at most 3 instances bound the cost of traffic and of abuse. |
+| Instances | 1 to 3 through grading; 0 to 3 otherwise | The acceptance checks, including the cold-start figures, ran at minimum 0 (scale to zero when idle). Through grading one instance stays warm (owner, 2026-10-28T11:09:56Z; about USD 1.90 to 2.70 a day); the owner sets it back to 0 afterwards with `MIN_INSTANCES=0 ./deploy.sh --redeploy --yes`. At most 3 instances bound the cost of traffic and of abuse. |
 | Memory | 2 GiB (approved, ADR 0083) | The writable filesystem is memory on Cloud Run, and Chroma opens every index file for writing, so the index (about 254 MiB) is copied into it (audit G33). M7 measured 489 to 631 MiB charged (process plus that copy) on one stream; 1 GiB would leave little room for ten. The peak is read from the service's memory metric after the live runs. |
 | CPU | 1 | The handout's value. |
 | CPU outside requests | allocated (`--no-cpu-throttling`, approved) | The app's warm-up (index open, Tavily discovery) runs after startup; with request-based CPU it can stall until the first question, which then pays for it (audit G40, G72, G75). |
@@ -326,6 +326,9 @@ for the window.
 
 ## Verified live, and what is not
 
+The service runs revision `csci599-a2-00004-czm` with one instance kept warm through
+grading (`planning/evidence/m8-settled-service-20261028.json`).
+
 Passed on the deployed service (reports in `planning/evidence/m8-live-*`): the settings
 read (T-DEP-02), the smoke and full groups (T-LIVE-01, -04, -05, -08, -09, T-REL-02 with
 ten concurrent streams, T-UI-06, T-SEC-02, and the grader tasks GT-02 to GT-15 except
@@ -342,6 +345,12 @@ Known limitations and open items:
 - The fresh-project proof uses the shared project (option B, ADR 0083): the already
   enabled APIs, the existing repository, and the existing Firestore database prove only
   that rerunning those steps is safe.
-- Still to run: the live spoof probe (it needs a short probe revision, ADR 0085), the
-  browser part of T-LIVE-02, the sealed held-out suite B (T-LIVE-03), and the memory
-  peak reading.
+- The sealed held-out suite B (T-LIVE-03) ran once on the deployed service: 11 of 12
+  cases passed. Case B05 (a compound question) failed: the supervisor sent it to the
+  Research Agent only, where two agents were required
+  (`planning/evidence/m8-suite-b-summary-20261028.json`).
+- The live spoof probe passed: behind Google's front end, spoofed `X-Forwarded-For`
+  headers (one hop, two hops on one line, two field lines) did not escape the
+  per-client limit (`planning/evidence/m8-live-spoof-20261028.json`).
+- The browser part of T-LIVE-02 passed (`planning/evidence/m8-live-browser-t-live-02-20261028.json`).
+- Still to read: the memory peak (the service's Metrics tab in the Cloud Run console).

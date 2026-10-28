@@ -199,7 +199,7 @@ def test_dry_run_prints_every_command_and_calls_nothing(fake_gcloud: dict[str, A
         "--cpu 1",
         "--concurrency 10",
         "--timeout 300",
-        "--min-instances 0",
+        "--min-instances 1",
         "--max-instances 3",
         "--no-cpu-throttling",
         "--cpu-boost",
@@ -217,12 +217,12 @@ def test_dry_run_prints_every_command_and_calls_nothing(fake_gcloud: dict[str, A
 
 
 def test_dry_run_reads_overrides_from_the_environment(fake_gcloud: dict[str, Any]) -> None:
-    env = {**fake_gcloud["env"], "MEMORY": "1Gi", "MIN_INSTANCES": "1", "CPU_THROTTLING": "true"}
+    env = {**fake_gcloud["env"], "MEMORY": "1Gi", "MIN_INSTANCES": "0", "CPU_THROTTLING": "true"}
     result = run(ASSIGNMENT / "deploy.sh", ["--dry-run", "--project", PROJECT], env)
     assert result.returncode == 0, result.stderr
     lines = result.stdout.splitlines()
     deploy = next(line for line in lines if line.startswith("+ gcloud run deploy"))
-    assert "--memory 1Gi" in deploy and "--min-instances 1" in deploy
+    assert "--memory 1Gi" in deploy and "--min-instances 0" in deploy
     assert "--cpu-throttling" in deploy and "--no-cpu-throttling" not in deploy
 
 
