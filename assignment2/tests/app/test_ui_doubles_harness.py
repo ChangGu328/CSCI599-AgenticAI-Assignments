@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import re
 import time
+from typing import Any
 
 import httpx
 import pytest
@@ -45,6 +46,13 @@ EXAMPLES_CITED = {
         {"summary"},
         ("summary", "tavily_search"),
     ),
+    # a2-m6 at da7021b (tests/app/test_m6_summary_inputs.py over its doubles; contract sha256
+    # 396e4db6): the Summary Agent reads the page with tavily_extract. Live run 2 checks the
+    # routing live (GT-16, GT-17); here the labeled doubles script a2-m6's path.
+    "Summarize this page: https://docs.python.org/3/tutorial/venv.html": (
+        {"summary"},
+        ("summary", "tavily_extract"),
+    ),
 }
 
 
@@ -54,9 +62,9 @@ def page_examples() -> list[str]:
 
 
 def test_the_page_examples_include_a_two_agent_turn_and_the_summary_web_search() -> None:
-    """G2, G55, G76, G41: the examples hold queries that recorded live evidence shows
+    """G2, G55, G76, G41, G70: the examples hold queries that recorded live evidence shows
     producing two agents in one turn and the Summary Agent's own tavily_search, and the
-    single-agent 'compound' example is gone."""
+    Summary-URL example a2-m6 confirmed; the single-agent 'compound' example is gone."""
     examples = page_examples()
     for query in EXAMPLES_CITED:
         assert query in examples, query
@@ -66,8 +74,9 @@ def test_the_page_examples_include_a_two_agent_turn_and_the_summary_web_search()
 
 @pytest.mark.asyncio
 async def test_the_doubles_route_the_cited_examples_as_the_live_runs_did() -> None:
-    """The labeled doubles harness routes the two cited examples the way the live runs
-    did, so the browser check over the doubles shows them."""
+    """The labeled doubles harness routes the cited examples the way the live runs did
+    (and the Summary-URL example the way a2-m6's doubles do), so the browser check over
+    the doubles shows them."""
     app, server = serve_ui_doubles.build(word_delay=0.0)
     async with server.running():
         transport = httpx.ASGITransport(app=app)
@@ -191,3 +200,73 @@ def test_the_doubles_serve_the_usage_limits_health_component(
     part = body["components"]["usage_limits"]
     assert (part["status"], part["state"], body["status"]) == (component, state, overall)
     assert {"spent_today_usd", "daily_spend_limit_usd", "refused", "scope"} <= set(part)
+
+
+@pytest.mark.asyncio
+async def test_the_doubles_serve_a2_m6_g70_summary_turns() -> None:
+    """H (G70, G78), a2-m6's shapes (contract sha256 396e4db6): the labeled doubles serve a
+    page read (tavily_extract with its [W1] web citation), a page that could not be read
+    (ok with 0 pages, no citation), a failed read (tool_timeout, Notes, partial), and a
+    pasted-text summary (each point ends with '(your text)', no citation, no MCP call)."""
+    app, server = serve_ui_doubles.build(word_delay=0.0)
+    app.pause_seconds = 0.0
+    url = "https://peps.python.org/pep-0020/"
+    queries = {
+        "read": f"Summarize this page: {url}",
+        "unreadable": f"simulate unreadable page {url}",
+        "failed": f"simulate page read failure {url}",
+        "pasted": "Summarize this text: Readability counts. Errors should never pass silently.",
+    }
+    results: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+    async with server.running():
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://doubles.test") as client:
+            for name, query in queries.items():
+                response = await client.post("/api/chat", json={"query": query})
+                assert response.status_code == 200
+                results[name] = parse(response.text)
+
+    def calls(frames: list[tuple[str, dict[str, Any]]]) -> list[dict[str, Any]]:
+        return [d for e, d in frames if e == "trace" and d["type"] == "mcp_tool_call"]
+
+    def cites(frames: list[tuple[str, dict[str, Any]]]) -> list[dict[str, Any]]:
+        return [d for e, d in frames if e == "citation"]
+
+    def answer(frames: list[tuple[str, dict[str, Any]]]) -> str:
+        return "".join(d["text"] for e, d in frames if e == "token")
+
+    read = calls(results["read"])
+    assert [(c["tool"], c["arguments"], c["status"], c["result_count"]) for c in read] == [
+        ("tavily_extract", {"urls": [url]}, "ok", 1)
+    ]
+    assert cites(results["read"]) == [
+        {
+            "marker": "W1",
+            "source_kind": "web",
+            "title": url,
+            "url": url,
+            "agent": "summary",
+            "tool": "tavily_extract",
+        }
+    ]
+    assert "[W1]" in answer(results["read"])
+    unreadable = calls(results["unreadable"])
+    assert [(c["status"], c["result_count"]) for c in unreadable] == [("ok", 0)]
+    assert cites(results["unreadable"]) == [] and "could not read" in answer(results["unreadable"])
+    failed = calls(results["failed"])
+    assert [(c["status"], c["error_kind"]) for c in failed] == [("error", "tool_timeout")]
+    assert "Notes:" in answer(results["failed"])
+    pasted = answer(results["pasted"]).splitlines()
+    assert pasted == [
+        "- Readability counts (your text)",
+        "- Errors should never pass silently (your text)",
+    ]
+    assert calls(results["pasted"]) == [] and cites(results["pasted"]) == []
+    status = {name: frames[-1][1]["answer_status"] for name, frames in results.items()}
+    assert status == {
+        "read": "answered",
+        "unreadable": "answered",
+        "failed": "partial",
+        "pasted": "answered",
+    }
+    assert all(frames[-1][0] == "done" for frames in results.values())

@@ -38,8 +38,13 @@ answers 503 service_unavailable, so the page's restore can be checked in a brows
 question containing "simulate rate limit" or "simulate spend limit" gets the M6 usage-limit
 refusal (HTTP 429 with Retry-After, `rate_limited` or `spend_limit_reached`). One containing
 "simulate unknown shapes" gets a scripted chat stream with an MCP tool, argument shapes,
-source kinds, and a marker letter the page does not know yet (stand-ins until a2-m6's G70
-shapes are relayed), so the page's generic rendering can be checked in a browser.
+source kinds, and a marker letter the page does not know (values a2-m6 does not send), so
+the page's generic rendering can be checked in a browser. A question containing "summarize
+this page:" (the page's example), "simulate unreadable page", "simulate page read failure",
+or "summarize this text:" gets a scripted Summary turn in the shapes of a2-m6's G70 contract
+(a tavily_extract page read with its [W1] citation, a page that could not be read, a failed
+read with its Notes line, or pasted text whose points end with "(your text)"); this
+branch's graph has no tavily_extract path, so these streams stand in for a2-m6's.
 `--usage-limits STATE` (ok, near_limit, or limit_reached) adds a labeled double of the M6
 `usage_limits` health component in that state (amended contract: status ok or degraded,
 a separate state); without it, /health is the app's own.
@@ -234,6 +239,101 @@ UNKNOWN_SHAPES_FRAMES: list[tuple[str, dict[str, Any]]] = [
         },
     ),
 ]
+# Scripted Summary turns in the shapes of a2-m6's G70 contract (sha256 396e4db6; a2-m6 at
+# da7021b): this branch's graph has no tavily_extract path, so these LABELED streams stand
+# in for a2-m6's, for the page's browser check. Not a2-m6's graph and not evidence of it.
+PAGE_READ = "summarize this page:"
+UNREADABLE_PAGE = "simulate unreadable page"
+PAGE_READ_FAILURE = "simulate page read failure"
+PASTED_TEXT = "summarize this text:"
+SUMMARY_TRIGGERS = (PAGE_READ, UNREADABLE_PAGE, PAGE_READ_FAILURE, PASTED_TEXT)
+PAGE_URL = re.compile(r"https?://[^\s]+")
+DEFAULT_PAGE = "https://docs.python.org/3/tutorial/venv.html"
+USER_TEXT_ATTRIBUTION = "(your text)"
+
+
+def summary_turn(query: str) -> list[tuple[str, dict[str, Any]]]:
+    """The frames of one scripted Summary turn for a question holding a SUMMARY_TRIGGERS
+    phrase: a page read, an unreadable page, a failed page read, or pasted text."""
+    lowered = query.lower()
+    found = PAGE_URL.search(query)
+    url = found.group(0).rstrip(".,;:!?)") if found else DEFAULT_PAGE
+    frames: list[tuple[str, dict[str, Any]]] = [
+        ("trace", {"type": "turn_start", "query_chars": len(query)}),
+        (
+            "trace",
+            {
+                "type": "agent_route",
+                "hop": 1,
+                "next_agent": "summary",
+                "source": "llm",
+                "routing_reason": "labeled double: a web page or pasted text to summarize",
+            },
+        ),
+        ("trace", {"type": "node_start", "node": "summary", "agent": "summary"}),
+    ]
+    call = {
+        "type": "mcp_tool_call",
+        "agent": "summary",
+        "node": "summary",
+        "tool": "tavily_extract",
+        "server": "tavily",
+        "transport": "streamable_http",
+        "arguments": {"urls": [url]},
+        "latency_ms": 812.4,
+        "attempts": 1,
+        "round": 1,
+    }
+    citations: list[dict[str, Any]] = []
+    status = "answered"
+    if PASTED_TEXT in lowered:
+        text = query[lowered.index(PASTED_TEXT) + len(PASTED_TEXT) :]
+        points = [p.strip() for p in re.split(r"(?<=[.!?])\s+", text) if p.strip()][:3]
+        answer = "\n".join(f"- {p.rstrip('.!?')} {USER_TEXT_ATTRIBUTION}" for p in points)
+    elif UNREADABLE_PAGE in lowered:
+        frames.append(("trace", {**call, "status": "ok", "result_count": 0, "error_kind": None}))
+        answer = f"I could not read the page at {url}, so I cannot summarize it."
+    elif PAGE_READ_FAILURE in lowered:
+        frames.append(
+            (
+                "trace",
+                {**call, "status": "error", "result_count": None, "error_kind": "tool_timeout"},
+            )
+        )
+        answer = (
+            f"I could not read the page at {url}.\n\nNotes:\n- Live web search "
+            "(tavily_extract) failed for the Summary Agent: the tool time limit ended "
+            "the call."
+        )
+        status = "partial"
+    else:
+        frames.append(
+            (
+                "trace",
+                {**call, "status": "ok", "result_count": 1, "error_kind": None, "markers": ["W1"]},
+            )
+        )
+        answer = f"The page at {url} is summarized here, as the labeled double scripts it [W1]."
+        citations.append(
+            {
+                "marker": "W1",
+                "source_kind": "web",
+                "title": url,
+                "url": url,
+                "agent": "summary",
+                "tool": "tavily_extract",
+            }
+        )
+    summary = {**UNKNOWN_SHAPES_SUMMARY, "answer_status": status, "citations": len(citations)}
+    frames += [("pause", {}), ("token", {"text": answer})]
+    frames += [("citation", citation) for citation in citations]
+    frames += [
+        ("trace", {"type": "turn_end", "status": "completed", **summary}),
+        ("done", {"status": "completed", "answer_status": status, "summary": summary}),
+    ]
+    return frames
+
+
 FIRST_ROUND = "Tool calls so far:\n(none yet)"
 _QUERY = re.compile(r"(?:Current user message|User question|User message): (.*)")
 WEB_WORDS = ("latest", "news", "current")
@@ -447,6 +547,7 @@ class HistoryDouble:
         self.busy: set[str] = set()
         self.pause_seconds = 1.5  # before the scripted answer, to see its progress lines
         self.usage_limits = usage_limits
+        self.scripted_turns = 0
 
     async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
         if scope["type"] == "http":
@@ -541,7 +642,11 @@ class HistoryDouble:
                 await JSONResponse(refusal, 429, headers)(scope, receive, send)
                 return
         if UNKNOWN_SHAPES in query:
-            await self.unknown_shapes(session_id, request, send)
+            await self.scripted(session_id, request, send, UNKNOWN_SHAPES_FRAMES)
+            return
+        if any(trigger in query for trigger in SUMMARY_TRIGGERS):
+            frames = summary_turn(str(request.get("query", "")))
+            await self.scripted(session_id, request, send, frames)
             return
         streamed: list[bytes] = []
         replayed = False
@@ -565,15 +670,20 @@ class HistoryDouble:
             self.busy.discard(session_id)
         self.record(session_id, request, parse(b"".join(streamed).decode("utf-8", "replace")))
 
-    async def unknown_shapes(self, session_id: str, request: Any, send: Any) -> None:
+    async def scripted(
+        self, session_id: str, request: Any, send: Any, script: list[tuple[str, dict[str, Any]]]
+    ) -> None:
         headers = [(b"content-type", b"text/event-stream"), (b"cache-control", b"no-store")]
         await send({"type": "http.response.start", "status": 200, "headers": headers})
+        self.scripted_turns += 1
         frames: list[tuple[str, dict[str, Any]]] = []
-        for event, data in UNKNOWN_SHAPES_FRAMES:
+        for event, data in script:
             if event == "pause":
                 await asyncio.sleep(self.pause_seconds)
                 continue
             payload = {**data, "seq": len(frames)} if event == "trace" else data
+            if event == "done" and "turn_id" not in payload:
+                payload = {**payload, "turn_id": f"scripted-{self.scripted_turns}"}
             frames.append((event, payload))
             body = f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=True)}\n\n"
             await send(
