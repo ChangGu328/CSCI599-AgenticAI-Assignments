@@ -2,10 +2,10 @@
 
 This section covers the container image (M7). The Cloud Run deployment
 (`deploy.sh`, M8) is added when M8 delivers it. Design decisions: ADR 0051, with the
-review fixes and corrections in ADR 0055. Status: provisional (ADR 0050). The
-checks below run on the code before the M6 merge; the post-M6 gate repeats all of
-them, on linux/arm64 and linux/amd64, and then runs keyed run B (chat turns with
-real providers). Nothing is deployed.
+review fixes and corrections in ADR 0055. Status: the M7 gate passed on the code
+merged with M6 (`35da874`), on linux/arm64 and linux/amd64, and keyed run B
+passed all 8 chat turns with real providers
+(`planning/evidence/m7-completion-20261028.json`). Nothing is deployed.
 
 ## The image
 
@@ -98,31 +98,32 @@ requests 4 seconds, then cancels what remains and runs the app's lifespan cleanu
 A cancelled chat stream's own cleanup is bounded at 5 seconds, so even that case
 ends before the SIGKILL. A stream open at SIGTERM should end with an `error` frame
 (`server_shutting_down`) and `done`; that is M6's fix (K8), checked by the
-`stream-at-sigterm` scenario after the M6 merge. With `tini -e 143`, uvicorn's
-re-raised SIGTERM exits with code 0.
+`stream-at-sigterm` scenario (at the gate the stream ended 0.26 s after SIGTERM on
+linux/arm64). With `tini -e 143`, uvicorn's re-raised SIGTERM exits with code 0.
 
-## Size, memory, and start time (local, provisional)
+## Size, memory, and start time (local, M7 gate)
 
 Measured on this Mac with the native linux/arm64 image under `--memory 1g --cpus 1`
-(`planning/evidence/m7-provisional-checks-v3-20261028.json`). Cloud Run runs
-linux/amd64 and is measured again in M8.
+at the M7 gate (`planning/evidence/m7-gate-*-20261028.json`), while other work ran
+on the same machine. Cloud Run runs linux/amd64 and is measured again in M8; the
+amd64 image runs here under emulation, so its timings are not representative.
 
 | Measure | Value |
 | --- | --- |
-| Image, compressed layers (what a registry stores) | about 542 MB (517 MiB) for linux/arm64; about 550 MB for linux/amd64 |
+| Image, compressed layers (what a registry stores) | about 542 MB (517 MiB) for linux/arm64; about 550 MB (525 MiB) for linux/amd64 |
 | Files in `/app` | 298 MB, of which the index is 267 MB; `/opt/venv` 1.1 GB uncompressed |
-| Cold start to the first `/health` 200 (from `docker run`) | 0.9 to 2.0 s; warm-up done by 3.0 s |
-| Idle memory, index loaded in place | 222 to 235 MiB (79 to 93 MiB with no OpenAI key, when the index is not opened yet) |
-| Idle memory, read-only index copied to a tmpfs `/tmp` | 470 MiB |
-| Peak during a turn with no reachable provider (not a real turn) | 222 to 235 MiB; 360 MiB with all three provider keys configured (their SDKs load) |
-| Charged memory: process plus the writable layer (index copy-up, 254 MiB) | 476 to 613 MiB; 533 MiB in the read-only case (its copy is in tmpfs) |
-| Stop after SIGTERM | 0.08 s during startup; 0.3 to 0.5 s when idle |
+| Cold start to the first `/health` 200 (from `docker run`) | 2.3 to 5.2 s; warm-up done 2.5 to 6.4 s after `docker run` |
+| Idle memory, index loaded in place | 237 to 250 MiB (95 to 109 MiB with no OpenAI key, when the index is not opened yet) |
+| Idle memory, read-only index copied to a tmpfs `/tmp` | 484 MiB |
+| Peak during the 8 real turns of keyed run B | 377 MiB (process only) |
+| Peak during a turn with no reachable provider (not a real turn) | 235 to 248 MiB; 370 MiB with all three provider keys configured (their SDKs load) |
+| Charged memory: process plus the writable layer (index copy-up, 254 MiB) | 489 to 631 MiB (631 MiB in keyed run B); 541 MiB in the read-only case (its copy is in tmpfs) |
+| Stop after SIGTERM | 0.13 s during startup; 0.35 to 0.54 s when idle; 0.59 s with an open stream |
 
 Chroma opens every index file for writing, so the first open copies the whole
 index (about 254 MiB) into the container's writable layer. On Cloud Run that layer
 is in memory, so the run checks add the writable layer to the measured memory and
-require the total to stay under 1 GiB. Memory during a real turn with real
-providers is measured by keyed run B.
+require the total to stay under 1 GiB.
 
 ## Container checks
 
