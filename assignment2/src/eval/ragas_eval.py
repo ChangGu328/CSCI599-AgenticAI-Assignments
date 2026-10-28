@@ -129,6 +129,9 @@ JUDGE_PASS_ESTIMATE_USD: Final[dict[str, float]] = {
 # recall 1, and context precision one per context.
 FIXED_JUDGE_CALLS: Final = 6
 TAVILY_CALLS_PER_TURN_UPPER: Final = 1.0
+# At most this many judge passes per judge provider at once, across all
+# configurations: about eight concurrent judge calls per provider (ADR 0064).
+JUDGE_PASSES_PER_PROVIDER: Final = 2
 
 
 # ------------------------------------------------------------------ budget
@@ -310,6 +313,10 @@ class RunResult:
     budget: Budget
 
 
+def _not_run(budget: Budget) -> str:
+    return "not run: the run was stopped" if budget.halted else "not run: the cost cap was reached"
+
+
 def _entry(
     item: Mapping[str, Any], sample: GraphSample | None, failure: str | None
 ) -> dict[str, Any]:
@@ -327,8 +334,16 @@ async def run_configuration(
     runtime: RuntimeFactory,
     judges: Sequence[Scorer],
     budget: Budget,
+    gates: Mapping[str, asyncio.Semaphore],
 ) -> list[dict[str, Any]]:
     graph, deps = runtime(configuration)
+
+    async def judged(judge: Scorer, sample: GraphSample) -> Any:
+        async with gates[judge.judge]:
+            return await judge.score(
+                sample.question, sample.response, sample.contexts, sample.reference
+            )
+
     entries: list[dict[str, Any]] = []
     turn_costs: list[float] = []
     judge_costs: list[float] = []
@@ -339,7 +354,7 @@ async def run_configuration(
         )
         entry: dict[str, Any] = {"configuration": configuration}
         if not budget.reserve(projected, f"{configuration} {item['id']} turn"):
-            entries.append(entry | _entry(item, None, "not run: the cost cap was reached"))
+            entries.append(entry | _entry(item, None, _not_run(budget)))
             continue
         try:
             sample = await run_question(
@@ -348,8 +363,11 @@ async def run_configuration(
         except Exception as error:  # noqa: BLE001 - a failed turn is recorded, never hidden
             budget.settle(projected, 0.0)
             entries.append(entry | _entry(item, None, f"runner error {type(error).__name__}"))
+            budget.halt(f"Stopped after {configuration} {item['id']}: the runner raised.")
             continue
         budget.settle(projected, sample.cost_usd)
+        if sample.record.get("graph_error"):
+            budget.halt(f"Stopped after {configuration} {item['id']}: the graph turn raised.")
         turn_costs.append(sample.cost_usd)
         entry |= _entry(item, sample, None)
         entry |= {
@@ -364,14 +382,7 @@ async def run_configuration(
             first = JUDGE_PASS_ESTIMATE_USD[item["question_type"]]
             pass_estimate = max(judge_costs, default=first) * len(judges)
             if budget.reserve(pass_estimate, f"{configuration} {item['id']} judges"):
-                results = await asyncio.gather(
-                    *(
-                        judge.score(
-                            sample.question, sample.response, sample.contexts, sample.reference
-                        )
-                        for judge in judges
-                    )
-                )
+                results = await asyncio.gather(*(judged(judge, sample) for judge in judges))
                 actual = sum(r.cost_usd for r in results)
                 budget.settle(pass_estimate, actual)
                 judge_costs.extend(r.cost_usd for r in results)
@@ -381,8 +392,14 @@ async def run_configuration(
                         f"Halted after {configuration} {item['id']}: judge usage was not "
                         "metered, so the cost cap cannot be enforced."
                     )
+                failures = {r.judge: r.infrastructure_failures for r in results}
+                if any(failures.values()):
+                    budget.halt(
+                        f"Stopped after {configuration} {item['id']}: judge infrastructure "
+                        f"failure {failures}."
+                    )
             else:
-                entry["judge_skipped"] = "the cost cap was reached"
+                entry["judge_skipped"] = _not_run(budget).removeprefix("not run: ")
         entries.append(entry)
     return entries
 
@@ -396,13 +413,20 @@ async def run_all(
     *,
     parallel: bool,
 ) -> RunResult:
+    gates: dict[str, asyncio.Semaphore] = {
+        j.judge: asyncio.Semaphore(JUDGE_PASSES_PER_PROVIDER) for j in judges
+    }
     if parallel:
         groups = await asyncio.gather(
-            *(run_configuration(c, questions, runtime, judges, budget) for c in configurations)
+            *(
+                run_configuration(c, questions, runtime, judges, budget, gates)
+                for c in configurations
+            )
         )
     else:
         groups = [
-            await run_configuration(c, questions, runtime, judges, budget) for c in configurations
+            await run_configuration(c, questions, runtime, judges, budget, gates)
+            for c in configurations
         ]
     return RunResult([entry for group in groups for entry in group], budget)
 

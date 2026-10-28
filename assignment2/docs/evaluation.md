@@ -80,6 +80,10 @@ passages the agents retrieved but did not use.
   is a refusal; faithfulness is also given without refusals.
 - **Run once.** The scored run happens once on the frozen build, and its records
   are kept unchanged.
+- **Stops.** The run stops and is reported as failed at the cost cap, when a
+  judge's usage is not metered, when a judge call fails for an infrastructure
+  reason (rate limit, server error, connection, timeout, credentials), or when a
+  graph turn raises. A judge output that cannot be parsed is a NaN, not a stop.
 
 ### 1.5 Results
 

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "da0960264fc63a073540403fd3423fc16e380926",
+  "id": "01793150613907086000-fce7891677c7",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M9a runner: per-provider judge-pass semaphore (2), stop on judge infrastructure failures and raising turns, 'not run: the run was stopped' for refused work, failed provider attempts per configuration in the report and docs table; tests added; docs/evaluation.md lists the stop conditions.",
+  "timestamp_utc": "2026-10-28T01:23:33.907102+00:00"
+}

@@ -37,7 +37,14 @@ from src.eval.graph_samples import (
     run_question,
     scoring_response,
 )
-from src.eval.judges import JUDGE_PROVIDERS, METRICS, RagasJudge, build_judges, primary_judge
+from src.eval.judges import (
+    INFRASTRUCTURE_KINDS,
+    JUDGE_PROVIDERS,
+    METRICS,
+    RagasJudge,
+    build_judges,
+    primary_judge,
+)
 from src.llm.pricing import estimate_cost
 from src.llm.usage import TokenUsage
 
@@ -242,7 +249,7 @@ def test_unmetered_judge_usage_halts_the_run(tmp_path: Path) -> None:
     )
     assert report["passed"] is False
     assert any("not metered" in stop for stop in report["cap_stops"])
-    assert samples["samples"][1]["failure"] == "not run: the cost cap was reached"
+    assert samples["samples"][1]["failure"] == "not run: the run was stopped"
 
 
 def test_plan_counts_calls_and_prices_without_any_call(tmp_path: Path) -> None:
@@ -329,3 +336,75 @@ def test_a_failed_metric_is_nan_and_the_others_still_score() -> None:
     assert math.isfinite(result.scores["faithfulness"])
     assert result.as_record()["scores"]["context_recall"] is None
     assert result.as_record()["nan_metrics"] == ["context_recall"]
+    # A judge output that cannot be parsed is not an infrastructure failure.
+    assert result.failure_kinds["context_recall"] not in INFRASTRUCTURE_KINDS
+    assert not result.infrastructure_failures
+
+
+class FailingScorer(FixedScorer):
+    """LABELED TEST DOUBLE: a judge whose faithfulness metric fails with a given kind."""
+
+    def __init__(self, judge: Any, kind: str) -> None:
+        super().__init__(judge, ALL_GOOD | {"faithfulness": math.nan})
+        self.kind = kind
+
+    async def score(self, *args: Any) -> Any:
+        result = await super().score(*args)
+        result.errors = {"faithfulness": "SomeError"}
+        result.failure_kinds = {"faithfulness": self.kind}
+        return result
+
+
+def test_a_judge_infrastructure_failure_stops_the_run(tmp_path: Path) -> None:
+    set_path, record = frozen_set(tmp_path, [question("R01"), question("R02")])
+    report, samples = ragas_eval.online(
+        args_for(set_path, record, tmp_path, configurations=["routed"]),
+        runtime=graph_runtime(tmp_path, corpus_scenario()),
+        judges=[FailingScorer("anthropic", "rate_limit"), FixedScorer("openai", ALL_GOOD)],
+        settings=eval_settings(),
+    )
+    assert report["passed"] is False
+    assert any("infrastructure failure" in stop for stop in report["cap_stops"])
+    assert samples["samples"][0]["judges"]["anthropic"]["failure_kinds"] == {
+        "faithfulness": "rate_limit"
+    }
+    assert samples["samples"][1]["failure"] == "not run: the run was stopped"
+
+
+def test_a_judge_output_failure_is_nan_and_the_run_goes_on(tmp_path: Path) -> None:
+    set_path, record = frozen_set(tmp_path, [question("R01"), question("R02")])
+    report, _ = ragas_eval.online(
+        args_for(set_path, record, tmp_path, configurations=["routed"]),
+        runtime=graph_runtime(tmp_path, corpus_scenario()),
+        judges=[FailingScorer("anthropic", "invalid_output"), FixedScorer("openai", ALL_GOOD)],
+        settings=eval_settings(),
+    )
+    assert report["passed"] is True and not report["cap_stops"]
+    faith = report["summary_by_configuration"]["routed"]["quality"]["anthropic"]["metrics"]
+    assert faith["faithfulness"]["nan_ids"] == ["R01", "R02"]
+
+
+def test_judge_passes_are_limited_per_provider_across_configurations(tmp_path: Path) -> None:
+    class Counting(FixedScorer):
+        active = 0
+        peak = 0
+
+        async def score(self, *args: Any) -> Any:
+            type(self).active += 1
+            type(self).peak = max(type(self).peak, type(self).active)
+            await asyncio.sleep(0.05)
+            type(self).active -= 1
+            return await super().score(*args)
+
+    class CountingAnthropic(Counting):
+        pass
+
+    set_path, record = frozen_set(tmp_path, [question("R01"), question("R02")])
+    report, _ = ragas_eval.online(
+        args_for(set_path, record, tmp_path, parallel=True),
+        runtime=graph_runtime(tmp_path, corpus_scenario()),
+        judges=[CountingAnthropic("anthropic", ALL_GOOD), Counting("openai", ALL_GOOD)],
+        settings=eval_settings(),
+    )
+    assert report["passed"] is True
+    assert 1 <= CountingAnthropic.peak <= ragas_eval.JUDGE_PASSES_PER_PROVIDER

@@ -106,6 +106,8 @@ def cost_latency_table(report: Mapping[str, Any]) -> list[str]:
                 _num(latency["first_token"]["p50"], 1),
                 _num(s["label_hits"]["section_hit_rate"], 2),
                 _num(s["contexts_per_answer_mean"], 1),
+                ", ".join(f"{k} {v}" for k, v in sorted(s["failed_provider_attempts"].items()))
+                or "none",
             ]
         )
     return _table(
@@ -120,6 +122,7 @@ def cost_latency_table(report: Mapping[str, Any]) -> list[str]:
             "First token s p50",
             "Section hit rate",
             "Contexts per answer",
+            "Failed provider attempts",
         ],
         rows,
     )

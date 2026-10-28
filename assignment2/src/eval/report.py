@@ -169,6 +169,15 @@ def configuration_summary(
                 sum(1 for h in hits if h.get("section_hit")) / len(hits) if hits else None
             ),
         },
+        "failed_provider_attempts": dict(
+            Counter(
+                f"{a.get('provider')}:{a.get('failure_kind')}"
+                for e in entries
+                for call in (e.get("record") or {}).get("llm_calls") or []
+                for a in call.get("attempts") or []
+                if a.get("outcome") == "failed"
+            )
+        ),
         "contexts_per_answer_mean": _round(
             statistics.fmean([len(e["record"].get("contexts") or []) for e in answered])
             if answered

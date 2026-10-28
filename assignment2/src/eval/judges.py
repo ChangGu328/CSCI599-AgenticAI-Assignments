@@ -31,6 +31,7 @@ from typing import Any, Final, Protocol
 from langchain_core.callbacks import UsageMetadataCallbackHandler
 
 from src.config import Provider, Settings
+from src.llm.failures import classify_exception
 from src.llm.pricing import estimate_cost
 from src.llm.usage import TokenUsage, normalize_usage
 from src.rag.embeddings import OpenAIEmbedder
@@ -41,6 +42,11 @@ from src.rag.embeddings import cost_usd as embedding_cost_usd
 os.environ.setdefault("RAGAS_DO_NOT_TRACK", "true")
 
 JUDGE_PROVIDERS: Final[tuple[Provider, ...]] = ("anthropic", "openai")
+# Failure kinds (src.llm.failures) that say nothing about the answer being judged: a
+# metric that fails this way stops the run instead of adding a NaN (ADR 0064).
+INFRASTRUCTURE_KINDS: Final = frozenset(
+    {"rate_limit", "server_error", "connection", "timeout", "auth", "not_found", "configuration"}
+)
 # RAGAS metric name -> the handout's name.
 METRICS: Final[dict[str, str]] = {
     "faithfulness": "faithfulness",
@@ -64,10 +70,15 @@ class JudgeResult:
     model: str
     scores: dict[str, float]
     errors: dict[str, str] = field(default_factory=dict)
+    failure_kinds: dict[str, str] = field(default_factory=dict)
     usage: TokenUsage = field(default_factory=TokenUsage)
     cost_usd: float = 0.0
     embedding_tokens: int = 0
     seconds: float = 0.0
+
+    @property
+    def infrastructure_failures(self) -> dict[str, str]:
+        return {m: k for m, k in self.failure_kinds.items() if k in INFRASTRUCTURE_KINDS}
 
     def as_record(self) -> dict[str, Any]:
         return {
@@ -79,6 +90,7 @@ class JudgeResult:
             },
             "nan_metrics": sorted(n for n, v in self.scores.items() if not math.isfinite(v)),
             "errors": dict(self.errors),
+            "failure_kinds": dict(self.failure_kinds),
             "usage": self.usage.model_dump(),
             "cost_usd": round(self.cost_usd, 6),
             "embedding_tokens": self.embedding_tokens,
@@ -160,22 +172,24 @@ class RagasJudge:
         started = time.perf_counter()
         metrics = self._metrics()
 
-        async def one(metric: Any) -> tuple[str, float, str | None]:
+        async def one(metric: Any) -> tuple[str, float, str | None, str | None]:
             try:
                 value = await metric.single_turn_ascore(
                     sample, callbacks=[handler], timeout=METRIC_TIMEOUT_SECONDS
                 )
-                return metric.name, float(value), None
+                return metric.name, float(value), None, None
             except Exception as error:  # noqa: BLE001 - the NaN rule records every failure
-                return metric.name, math.nan, type(error).__name__
+                kind = classify_exception(error).kind
+                return metric.name, math.nan, type(error).__name__, kind
 
         outcomes = await asyncio.gather(*(one(metric) for metric in metrics))
         usage = usage_from(handler)
         result = JudgeResult(
             judge=self.judge,
             model=self.model,
-            scores={name: value for name, value, _ in outcomes},
-            errors={name: error for name, _, error in outcomes if error},
+            scores={name: value for name, value, _, _ in outcomes},
+            errors={name: error for name, _, error, _ in outcomes if error},
+            failure_kinds={name: kind for name, _, _, kind in outcomes if kind},
             usage=usage,
             embedding_tokens=self.embedder.prompt_tokens - tokens_before,
             seconds=time.perf_counter() - started,
