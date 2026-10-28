@@ -19,7 +19,10 @@ Two layers:
    (coordinator audit of 92fb7f5, findings 2, 5, 6). The stream then waits up to
    `CANCEL_WAIT_SECONDS` for the producer to stop (usually milliseconds) and
    releases the session; if a call has not stopped by then, the session is released
-   anyway (ADR 0039).
+   anyway (ADR 0039). When the server begins to shut down (SIGTERM; see
+   `src.api.shutdown`), an open stream cancels its turn the same way, within
+   `SHUTDOWN_CANCEL_SECONDS`, and ends with `error` (`server_shutting_down`) then
+   `done` instead of being dropped (K8, ADR 0046).
 """
 
 from __future__ import annotations
@@ -34,6 +37,12 @@ from typing import Any, Final, cast
 import anyio
 
 from src.api.runtime import Runtime
+from src.api.shutdown import (
+    SHUTDOWN_CANCEL_SECONDS,
+    SHUTDOWN_CODE,
+    SHUTDOWN_MESSAGE,
+    ShutdownNotice,
+)
 from src.api.sse import KEEPALIVE, FrameEvent, encode
 from src.graph import stream_turn
 from src.telemetry.redaction import Redactor
@@ -228,10 +237,12 @@ async def event_stream(
     keepalive_seconds: float = KEEPALIVE_SECONDS,
     limit_seconds: float | None = None,
     on_close: Callable[[], None] | None = None,
+    shutdown: ShutdownNotice | None = None,
 ) -> AsyncIterator[bytes]:
     """Encoded frames of `source` with keep-alives; `done` always comes last."""
     queue: asyncio.Queue[object] = asyncio.Queue()
     failure: list[str] = []
+    stopper = asyncio.ensure_future(shutdown.wait()) if shutdown is not None else None
 
     async def produce() -> None:
         try:
@@ -247,21 +258,29 @@ async def event_stream(
     producer = asyncio.create_task(produce())
     loop = asyncio.get_running_loop()
     limit_at = loop.time() + limit_seconds if limit_seconds else None
-    error_sent = done_sent = False
+    error_sent = done_sent = stopping = False
     try:
         while True:
+            if stopper is not None and stopper.done():
+                stopping = True
+                break
             wait = keepalive_seconds
             if limit_at is not None:
                 wait = min(wait, limit_at - loop.time())
                 if wait <= 0:
                     failure.append("time_limit")
                     break
-            try:
-                item = await asyncio.wait_for(queue.get(), timeout=wait)
-            except TimeoutError:
+            getter = asyncio.ensure_future(queue.get())
+            waiters = {getter} if stopper is None else {getter, stopper}
+            await asyncio.wait(waiters, timeout=wait, return_when=asyncio.FIRST_COMPLETED)
+            if not getter.done():
+                getter.cancel()  # no item is lost: the get had not completed
+                if stopper is not None and stopper.done():
+                    continue
                 if limit_at is None or loop.time() < limit_at:
                     yield KEEPALIVE
                 continue
+            item = getter.result()
             if item is _END:
                 break
             event, data = cast(Frame, item)
@@ -271,6 +290,22 @@ async def event_stream(
             elif event == "done":
                 done_sent = True
                 break
+        if stopping and not done_sent:
+            # The server is shutting down: stop the turn first (bounded, shielded from
+            # the request's own cancellation), then end the stream with error and done.
+            with anyio.CancelScope(shield=True):
+                if not producer.done():
+                    producer.cancel()
+                await asyncio.wait({producer}, timeout=SHUTDOWN_CANCEL_SECONDS)
+            yield _encode(
+                "error",
+                {"turn_id": turn_id, "code": SHUTDOWN_CODE, "message": SHUTDOWN_MESSAGE},
+                redactor,
+            )
+            yield _encode(
+                "done", {"turn_id": turn_id, "session_id": session_id, "status": "error"}, redactor
+            )
+            done_sent = True
         if not done_sent:
             if failure or not error_sent:
                 timed_out = "time_limit" in failure
@@ -289,6 +324,8 @@ async def event_stream(
                 "done", {"turn_id": turn_id, "session_id": session_id, "status": "error"}, redactor
             )
     finally:
+        if stopper is not None and not stopper.done():
+            stopper.cancel()
         # One cancellation, shielded from the request's own (level-triggered) cancel
         # scope, so LangGraph can cancel its node tasks; bounded, so a stuck turn
         # cannot hold the response open.

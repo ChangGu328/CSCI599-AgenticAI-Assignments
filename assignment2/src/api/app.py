@@ -73,6 +73,12 @@ from src.api.schemas import (
     ChatRequest,
     new_session_id,
 )
+from src.api.shutdown import (
+    SHUTDOWN_CODE,
+    SHUTDOWN_MESSAGE,
+    SHUTDOWN_RETRY_AFTER_SECONDS,
+    ShutdownNotice,
+)
 from src.api.sse import FRAME_EVENTS, MEDIA_TYPE, STREAM_HEADERS, finite
 from src.config import ASSIGNMENT_ROOT
 from src.data.sql_tool import connect_readonly
@@ -111,6 +117,7 @@ CHAT_RESPONSES: Final[dict[int | str, dict[str, Any]]] = {
         "description": "A usage limit is reached (rate_limited or spend_limit_reached): "
         "{error, message, retry_after_seconds}, with a Retry-After header.",
     },
+    503: {"description": "The server is shutting down (server_shutting_down)."},
     422: {
         "description": "Invalid body: {error: invalid_request, message, errors, max_query_chars}.",
     },
@@ -360,6 +367,9 @@ def create_app(
         settings_info.settings.daily_spend_limit_usd,
     )
     warmup: dict[str, Any] = {"state": "not_started" if warm_up else "disabled"}
+    # Set on SIGTERM or SIGINT (chained in front of the server's handler) and at the
+    # lifespan shutdown, so open streams end with error then done (K8, ADR 0046).
+    shutdown = ShutdownNotice()
     started_at = datetime.now(UTC).isoformat(timespec="seconds")
     tasks: set[asyncio.Task[None]] = set()
 
@@ -369,6 +379,12 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        restore_signals: Callable[[], None] = lambda: None  # noqa: E731
+        try:
+            shutdown.bind(asyncio.get_running_loop())
+            restore_signals = shutdown.install()
+        except Exception as error:  # noqa: BLE001 - startup must not stop the app
+            logger.warning("shutdown notice not installed: %s", type(error).__name__)
         try:
             install_server_log_redaction(base_redactor)
             runtime = holder.get()
@@ -381,7 +397,9 @@ def create_app(
         except Exception as error:  # noqa: BLE001 - startup must not stop the app
             logger.warning("startup step failed: %s", type(error).__name__)
         yield
+        shutdown.begin("lifespan shutdown")
         try:
+            restore_signals()
             for task in list(tasks):
                 task.cancel()
             for task in list(tasks):
@@ -399,6 +417,7 @@ def create_app(
     app.state.holder = holder
     app.state.gate = gate
     app.state.limits = limits
+    app.state.shutdown = shutdown
     app.state.warmup = warmup
 
     @app.exception_handler(RequestValidationError)
@@ -481,6 +500,12 @@ def create_app(
         client = client_address(
             request.headers, peer, os.environ, settings_info.settings.rate_limit_client_hop
         )
+        if shutdown.is_set:
+            return JSONResponse(
+                {"error": SHUTDOWN_CODE, "message": SHUTDOWN_MESSAGE},
+                status_code=503,
+                headers={**NO_STORE, "Retry-After": str(SHUTDOWN_RETRY_AFTER_SECONDS)},
+            )
         refusal = limits.check(client)
         if refusal is not None:
             return JSONResponse(
@@ -517,6 +542,7 @@ def create_app(
                 keepalive_seconds=keepalive_seconds,
                 limit_seconds=limit_seconds,
                 on_close=lambda: gate.leave(session_id, token),
+                shutdown=shutdown,
             )
             headers = {**STREAM_HEADERS, "X-Session-Id": session_id, "X-Turn-Id": turn_id}
             return EventStreamResponse(

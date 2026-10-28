@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "08867530ac7ff7855d99eb3f5055d14ab6e96754",
+  "id": "01793152163883634000-0be48d8504b0",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "K8 (coordinator 2026-10-28T01:43:05Z, ADR 0046): a SIGTERM during an open chat stream ends it with error code server_shutting_down then done, instead of a dropped stream. src/api/shutdown.py chains a handler in front of uvicorn's SIGTERM and SIGINT handlers at lifespan startup (main thread, only a callable server handler; the lifespan shutdown sets the notice too and restores the handlers); event_stream waits on the notice, cancels its turn under the shielded bound (SHUTDOWN_CANCEL_SECONDS 3 s), and sends error then done; a chat request during shutdown gets HTTP 503 server_shutting_down with Retry-After 5. tests/app/test_m6_sigterm_stream.py: a real server process gets SIGTERM mid-stream and the client receives error then done within 5 s (on d528e58 the client saw 'peer closed connection without sending complete message body'); 3 of 3 fail on d528e58. The fault matrix gains test_shutdown_sigterm for three rows (pass). docs/sections/api-and-frontend.md updated.",
+  "timestamp_utc": "2026-10-28T01:49:23.883649+00:00"
+}

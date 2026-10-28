@@ -74,6 +74,11 @@ short bounds, around labeled failing savers; the store is first used by a turn, 
 startup reports nothing for them. A failed or slow read makes the turn answer
 without memory and say so in its Notes; a failed write leaves an ordinary answer and
 is reported in `state_save` and `/health`.
+The SIGTERM cells (`test_shutdown_sigterm[<row>]`, K8, ADR 0046) repeat the shutdown
+column with a real SIGTERM raised while the stream is open (uvicorn's own handler is
+installed; the test's base handler is a no-op, so uvicorn's re-raise after shutdown
+is harmless): the stream ends with `error` (`server_shutting_down`) then `done`, and
+uvicorn and the lifespan shut down cleanly.
 The usage-limit cells (`test_usage_limit[<row>]`, rubric audit G84, ADR 0044) run the
 startup and request phases with one limit set low: `limit-rate-exceeded` (one turn
 per hour per client) and `limit-spend-reached` (a ceiling the first turn's estimated
@@ -1122,4 +1127,50 @@ async def test_usage_limit(row: str, tmp_path: Path, caplog: pytest.LogCaptureFi
     assert int(refused.headers["retry-after"]) > 0
     assert len(world.scenario.calls) == calls, "a refused turn calls no model"
     assert after["components"]["usage_limits"]["status"] == after_status
+    assert_no_failure_logs(caplog)
+
+
+# ------------------------------------------------------------------ SIGTERM mid-stream (K8)
+
+SIGTERM_ROWS: Final = ("provider-openai-down", "tavily-hang-call", "state-write-error")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("row", SIGTERM_ROWS)
+async def test_shutdown_sigterm(
+    row: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    cleanup: list[Callable[[], None]],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    import signal
+
+    caplog.set_level(logging.WARNING, logger="a2.api")
+    # uvicorn restores this handler after shutdown and re-raises the captured signal:
+    # a no-op here keeps that re-raise from ending the test process.
+    base = signal.signal(signal.SIGTERM, lambda *_: None)
+    cleanup.append(lambda: signal.signal(signal.SIGTERM, base))
+    cell = build(row, tmp_path, monkeypatch, cleanup, slow_reads=True)
+    recorder = LifespanRecorder(cell.app)
+    raw = ""
+    async with cell.world.running():
+        async with serving(recorder) as live:
+            async with httpx.AsyncClient(base_url=live.base, timeout=30) as http:
+                await settled_health(http)
+                async with http.stream("POST", "/api/chat", json=cell.body()) as response:
+                    assert response.status_code == 200
+                    async for text in response.aiter_text():
+                        raw += text
+                        if not live.server.should_exit and "event: trace" in raw:
+                            handler = signal.getsignal(signal.SIGTERM)
+                            assert callable(handler) and handler is not base, handler
+                            signal.raise_signal(signal.SIGTERM)
+    frames = parse(raw)
+    names = [event for event, _ in frames]
+    assert names[-2:] == ["error", "done"] and names.count("done") == 1, names
+    assert frames[-2][1]["code"] == "server_shutting_down", frames[-2][1]
+    assert frames[-1][1]["status"] == "error"
+    assert live.task.done() and not live.task.cancelled() and live.task.exception() is None
+    assert recorder.sent == LIFECYCLE_OK, recorder.sent
     assert_no_failure_logs(caplog)

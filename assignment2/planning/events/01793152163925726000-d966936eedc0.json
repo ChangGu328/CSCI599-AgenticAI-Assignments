@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0046-k8-sigterm-ends-open-streams.md",
+      "sha256": "5a9cc2d14536a508efb72c0686fd65187cf9160ce06df589e79544f2c327b4de"
+    }
+  ],
+  "git_commit": "08867530ac7ff7855d99eb3f5055d14ab6e96754",
+  "id": "01793152163925726000-d966936eedc0",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0046 records the K8 design: the shutdown notice chained to the server's signal handlers, the 3 s shielded cancel then error (server_shutting_down, 'The server is restarting, so this answer was stopped. Please ask again in a moment.') and done, the 503 for requests during shutdown, the time budget inside an 8 s graceful timeout, and the checks.",
+  "timestamp_utc": "2026-10-28T01:49:23.925738+00:00"
+}
