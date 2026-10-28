@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "fcbfe863c703ad5c2d3713540f2257326e0e536a",
+  "id": "01793169577721320000-c072449d72e7",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "U1 to U3 of the review of 02d9a38..d1ebf4a (session lifecycle with the tab check): U1 (major) startSession captures the generation before the 250 ms tab check and, if Reset ran meanwhile, restores nothing into the new session (restoreSession takes that generation); U2 a tab hearing another tab's question while both check one session settles it by tab ID (the lower keeps it; the higher gives up its own check), so exactly one keeps it; U3 a question sent during the check waits and goes out once the session is settled, never into the other tab's conversation, and Reset clears it. The session tests run with and without BroadcastChannel (Reset at 50 ms, snapshot at 400 ms, then a reload); U2 and U3 have their own tests. The restore constants of U5 and U7 arrive here with restoreSession's new signature and are used in the next commit.",
+  "timestamp_utc": "2026-10-28T06:39:37.721333+00:00"
+}

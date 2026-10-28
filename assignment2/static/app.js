@@ -1659,6 +1659,10 @@
 
   async function send(query) {
     if (state.streaming) return; // one stream at a time; the button is disabled too
+    if (!sessionReady) {
+      waitingQuery = query;
+      return;
+    }
     const problem = validate(query);
     if (problem) {
       els.formError.textContent = problem;
@@ -1840,8 +1844,10 @@
     return turn;
   }
 
-  async function restoreSession(id) {
-    const generation = state.generation;
+  const BUSY_RESTORE = "The answer that was still running when this page reloaded stops without being saved, so it is not shown here; ask again if you need it.";
+  const HISTORY_CUT_CHARS = 20000; // the history route's per-text bound, " [...]" included
+
+  async function restoreSession(id, generation = state.generation) {
     let response;
     let body = {};
     try {
@@ -1910,6 +1916,7 @@
     // new, empty session, never the old one (T-UI-07, G60).
     startNewSession();
     state.generation += 1;
+    waitingQuery = null; // a question waiting on the tab check is cleared with the page
     if (state.streaming) state.streaming.controller.abort();
     state.streaming = null;
     setStreaming(false);
@@ -2115,6 +2122,7 @@
   // open there, and starts a new one if a tab answers (review of 416dca7, finding 5).
   const TAB_ID = newSessionId();
   let checking = null; // the saved session this tab is still asking about
+  let giveUp = null; // ends this tab's own check as "open elsewhere" (U2)
   let tabs = null;
   try {
     tabs = typeof BroadcastChannel === "function" ? new BroadcastChannel("a2.sessions") : null;
@@ -2124,12 +2132,15 @@
   if (tabs) {
     tabs.addEventListener("message", (event) => {
       const message = event.data || {};
+      if (message.type !== "who" || message.tab === TAB_ID || message.session !== state.sessionId) return;
       // Two tabs asking about one session at once (a browser restoring its tabs): the
-      // lower tab ID keeps it, so exactly one of them starts a new session.
-      const claim = checking !== message.session || TAB_ID < String(message.tab);
-      if (message.type === "who" && message.tab !== TAB_ID && message.session === state.sessionId && claim) {
-        tabs.postMessage({ type: "mine", session: message.session, tab: TAB_ID });
+      // lower tab ID keeps it. Whichever tab hears the other's question settles it, so
+      // exactly one tab starts a new session (U2 of the review of d1ebf4a).
+      if (checking === message.session && String(message.tab) < TAB_ID) {
+        if (giveUp) giveUp();
+        return;
       }
+      tabs.postMessage({ type: "mine", session: message.session, tab: TAB_ID });
     });
   }
 
@@ -2144,31 +2155,55 @@
         window.clearTimeout(timer);
         tabs.removeEventListener("message", answer);
         checking = null;
+        giveUp = null;
         resolve(found);
       };
       checking = id;
+      giveUp = () => done(true);
       const timer = window.setTimeout(() => done(false), SESSION_CHECK_MS);
       tabs.addEventListener("message", answer);
       tabs.postMessage({ type: "who", session: id, tab: TAB_ID });
     });
   }
 
+  // Until the saved session is settled, a question waits and goes out right after, so
+  // it never lands in another tab's conversation (U3).
+  let sessionReady = false;
+  let waitingQuery = null;
+
+  function sessionSettled() {
+    sessionReady = true;
+    const query = waitingQuery;
+    waitingQuery = null;
+    if (query !== null) send(query);
+  }
+
   async function startSession() {
     const savedSession = stored(SESSION_KEY);
     if (!savedSession) {
       startNewSession();
+      sessionSettled();
       return;
     }
     // A reload stops the answer that was running; one asked right away retries a busy
     // reply briefly, as after Stop (finding 2).
     state.stoppedAt = performance.now();
     useSession(savedSession);
-    if (await sessionOpenElsewhere(savedSession)) {
-      startNewSession();
-      showNotice("This tab is a copy of another open tab, so it starts its own conversation; the other tab keeps the earlier one.", "restore");
+    const generation = state.generation;
+    const elsewhere = await sessionOpenElsewhere(savedSession);
+    // Reset during the check wins: it already started a new session, so nothing of the
+    // saved one is restored into it (U1 of the review of d1ebf4a).
+    if (state.generation !== generation) {
+      sessionSettled();
       return;
     }
-    restoreSession(savedSession);
+    if (elsewhere) {
+      startNewSession();
+      showNotice("This tab is a copy of another open tab, so it starts its own conversation; the other tab keeps the earlier one.", "restore");
+    } else {
+      restoreSession(savedSession, generation);
+    }
+    sessionSettled();
   }
 
   startSession();

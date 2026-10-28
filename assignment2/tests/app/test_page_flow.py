@@ -1516,18 +1516,20 @@ SAVED = [
 ]
 
 
-def test_a_reload_restores_the_saved_turns_and_continues_the_session() -> None:
+@pytest.mark.parametrize("channel", [False, True], ids=["no_channel", "channel"])
+def test_a_reload_restores_the_saved_turns_and_continues_the_session(channel: bool) -> None:
     """E (G60): with a stored session the page restores the saved turns read-only, with
-    working citation markers, and the next question continues the same session."""
+    working citation markers, and the next question continues the same session (with
+    and without the tab check over BroadcastChannel, U1 of the review of d1ebf4a)."""
     steps = [
-        {"do": "advance", "ms": 50},
+        {"do": "advance", "ms": 300},
         {"do": "snapshot", "name": "restored"},
         {"do": "respond", "frames": [["token", {"text": "Answer."}], turn_end(), done()]},
         {"do": "send", "query": "One more question"},
         {"do": "advance", "ms": 100},
         {"do": "snapshot", "name": "continued"},
     ]
-    out = run(steps, storage={KEY: OLD, TURNS: "2"}, history=history(SAVED))
+    out = run(steps, storage={KEY: OLD, TURNS: "2"}, history=history(SAVED), channel=channel)
     shot = out["snapshots"]["restored"]
     assert out["historyRequests"] == [f"api/sessions/{OLD}/messages"]
     assert [t["status"] for t in shot["turns"]] == ["Restored from conversation memory."] * 2
@@ -1549,6 +1551,7 @@ def test_a_reload_restores_the_saved_turns_and_continues_the_session() -> None:
     assert continued["storage"][TURNS] == "3"
 
 
+@pytest.mark.parametrize("channel", [False, True], ids=["no_channel", "channel"])
 @pytest.mark.parametrize(
     "case, storage, response, notice, keeps_id",
     [
@@ -1605,6 +1608,7 @@ def test_a_reload_restores_the_saved_turns_and_continues_the_session() -> None:
     ],
 )
 def test_the_restore_handles_each_history_answer(
+    channel: bool,
     case: str,
     storage: dict[str, str],
     response: dict[str, Any],
@@ -1614,8 +1618,8 @@ def test_the_restore_handles_each_history_answer(
     """E (G60): an expired or unknown session starts fresh with a plain notice, an
     invalid ID is replaced, a memory outage keeps the ID and says so once, and a busy
     or truncated history says so."""
-    steps = [{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}]
-    shot = run(steps, storage=storage, history=response)["snapshots"]["s"]
+    steps = [{"do": "advance", "ms": 300}, {"do": "snapshot", "name": "s"}]
+    shot = run(steps, storage=storage, history=response, channel=channel)["snapshots"]["s"]
     if notice is None:
         assert shot["notice"]["hidden"], case
     else:
@@ -1624,30 +1628,43 @@ def test_the_restore_handles_each_history_answer(
     assert shot["session"] == shot["storage"][KEY], case
 
 
-def test_reset_stores_a_fresh_session_before_a_reload() -> None:
+@pytest.mark.parametrize("channel", [False, True], ids=["no_channel", "channel"])
+def test_reset_stores_a_fresh_session_before_a_reload(channel: bool) -> None:
     """E (G60, T-UI-07): Reset writes a new session ID first, so a reload after Reset
-    restores the new, empty session and never the old one."""
+    restores the new, empty session and never the old one. With the tab check (U1 of
+    the review of d1ebf4a), a Reset at 50 ms, inside the 250 ms check, wins: nothing of
+    the old session is restored into the new one, and the next reload does not say the
+    conversation expired."""
     first = run(
-        [{"do": "advance", "ms": 50}, {"do": "reset"}, {"do": "snapshot", "name": "s"}],
+        [
+            {"do": "advance", "ms": 50},
+            {"do": "reset"},
+            {"do": "advance", "ms": 350},
+            {"do": "snapshot", "name": "s"},
+        ],
         storage={KEY: OLD, TURNS: "2"},
         history=history(SAVED),
+        channel=channel,
     )["snapshots"]["s"]
     new_id = first["storage"][KEY]
     assert new_id != OLD and first["storage"][TURNS] == "0" and first["turns"] == []
+    assert first["notice"]["text"].startswith("New conversation started.")
     second = run(
-        [{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}],
+        [{"do": "advance", "ms": 300}, {"do": "snapshot", "name": "s"}],
         storage=first["storage"],
         history=history([]),
+        channel=channel,
     )
     assert second["historyRequests"] == [f"api/sessions/{new_id}/messages"]
     assert second["snapshots"]["s"]["turns"] == []
     assert second["snapshots"]["s"]["notice"]["hidden"]
 
 
-def test_a_new_tab_starts_a_new_stored_session() -> None:
+@pytest.mark.parametrize("channel", [False, True], ids=["no_channel", "channel"])
+def test_a_new_tab_starts_a_new_stored_session(channel: bool) -> None:
     """E (G60): without a stored ID the page mints one, keeps it, and asks for no
     history."""
-    out = run([{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}])
+    out = run([{"do": "advance", "ms": 300}, {"do": "snapshot", "name": "s"}], channel=channel)
     shot = out["snapshots"]["s"]
     assert out["historyRequests"] == []
     assert len(shot["storage"][KEY]) >= 32 and shot["session"] == shot["storage"][KEY]
@@ -2300,7 +2317,8 @@ def test_the_url_example_only_fills_the_box_and_sends_its_text() -> None:
 # ------------------------------------------------------------------ review of 416dca7: 2 to 7
 
 
-def test_a_question_right_after_a_reload_retries_a_busy_reply() -> None:
+@pytest.mark.parametrize("channel", [False, True], ids=["no_channel", "channel"])
+def test_a_question_right_after_a_reload_retries_a_busy_reply(channel: bool) -> None:
     """Finding 2: the answer that ran before a reload may still be stopping on the server
     (the history says busy), so a question sent right after the reload retries the 409
     session_busy briefly, as after Stop, and is answered."""
@@ -2309,10 +2327,15 @@ def test_a_question_right_after_a_reload_retries_a_busy_reply() -> None:
         {"do": "respond", "status": 409, "json": {"message": "busy"}, "repeatUntil": 2000},
         {"do": "respond", "frames": answered("PEP 8 limits lines to 79 characters.")},
         {"do": "send", "query": "What does PEP 8 say about line length?"},
-        {"do": "advance", "ms": 2500},
+        {"do": "advance", "ms": 3500},
         {"do": "snapshot", "name": "s"},
     ]
-    out = run(steps, storage={KEY: OLD, TURNS: "1"}, history=history(SAVED[:2], busy=True))
+    out = run(
+        steps,
+        storage={KEY: OLD, TURNS: "1"},
+        history=history(SAVED[:2], busy=True),
+        channel=channel,
+    )
     turn = out["snapshots"]["s"]["turns"][-1]
     assert turn["status"].startswith("Answered in") and turn["errors"] == []
     assert len(out["requests"]) > 2
@@ -2359,7 +2382,8 @@ def test_the_tab_that_holds_a_session_claims_it_and_keeps_it() -> None:
     assert [p["session"] for p in claims] == [OLD]
 
 
-def test_a_failed_history_request_does_not_cover_a_turn_already_started() -> None:
+@pytest.mark.parametrize("channel", [False, True], ids=["no_channel", "channel"])
+def test_a_failed_history_request_does_not_cover_a_turn_already_started(channel: bool) -> None:
     """Finding 7: when the history request fails after the user already asked, the page
     shows no 'could not be loaded' notice over that turn."""
     steps = [
@@ -2373,6 +2397,7 @@ def test_a_failed_history_request_does_not_cover_a_turn_already_started() -> Non
         steps,
         storage={KEY: OLD, TURNS: "1"},
         history={"status": 200, "reject": True, "delayMs": 300, "json": {}},
+        channel=channel,
     )
     shot = out["snapshots"]["s"]
     assert shot["turns"][0]["status"].startswith("Answered in")
@@ -2452,3 +2477,65 @@ def test_the_memory_note_does_not_repeat_the_backend_label(
     ]
     row = run(steps)["snapshots"]["h"]["health"][0]
     assert row["detail"] == detail
+
+
+# ------------------------------------------------------------------ review of d1ebf4a: U2, U3
+
+COPY_NOTICE = (
+    "This tab is a copy of another open tab, so it starts its own conversation; the other "
+    "tab keeps the earlier one."
+)
+
+
+@pytest.mark.parametrize(
+    ("other_tab", "keeps"),
+    [
+        pytest.param("zzzz-higher", True, id="other_higher"),
+        pytest.param("!lower", False, id="other_lower"),
+    ],
+)
+def test_two_tabs_checking_one_session_settle_it_with_one_keeper(
+    other_tab: str, keeps: bool
+) -> None:
+    """U2 of the review of d1ebf4a: while this tab checks its saved session, another tab
+    asks about the same one. The lower tab ID keeps it: this tab answers 'mine' when its
+    ID is lower, and starts a new session itself when the other tab's is lower, so
+    exactly one of the two keeps the session whichever heard the other."""
+    steps = [
+        {"do": "advance", "ms": 10},
+        {"do": "who", "session": OLD, "tab": other_tab},
+        {"do": "advance", "ms": 400},
+        {"do": "snapshot", "name": "s"},
+    ]
+    out = run(steps, storage={KEY: OLD, TURNS: "2"}, history=history(SAVED), channel=True)
+    shot = out["snapshots"]["s"]
+    claims = [p for p in out["channelPosts"] if p["type"] == "mine"]
+    if keeps:
+        assert shot["storage"][KEY] == OLD and [p["session"] for p in claims] == [OLD]
+        assert len(shot["turns"]) == 2
+    else:
+        assert shot["storage"][KEY] != OLD and claims == []
+        assert shot["notice"]["text"] == COPY_NOTICE and shot["turns"] == []
+
+
+def test_a_question_sent_during_the_tab_check_goes_to_this_tabs_own_session() -> None:
+    """U3 of the review of d1ebf4a: a question sent while a duplicated tab still checks
+    its copied session waits for the check and goes out in the new session, never in
+    the other tab's conversation."""
+    steps = [
+        {"do": "respond", "frames": answered("PEP 8 limits lines to 79 characters.")},
+        {"do": "send", "query": "What does PEP 8 say about line length?"},
+        {"do": "advance", "ms": 400},
+        {"do": "snapshot", "name": "s"},
+    ]
+    out = run(
+        steps,
+        storage={KEY: OLD, TURNS: "2"},
+        history=history(SAVED),
+        channel=True,
+        other_tabs=[OLD],
+    )
+    shot = out["snapshots"]["s"]
+    assert [r["body"]["session_id"] for r in out["requests"]] == [shot["storage"][KEY]]
+    assert shot["storage"][KEY] != OLD
+    assert shot["turns"][-1]["status"].startswith("Answered in")
