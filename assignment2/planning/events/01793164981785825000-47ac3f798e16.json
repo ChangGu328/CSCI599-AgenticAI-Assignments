@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/heldout/heldout-m6-local-a.json",
+      "sha256": "f06befb47b99379b33a034ea0d691a5b1f6a40ac2264db31310f5a0ecb86427d"
+    }
+  ],
+  "git_commit": "aa737ed2ed7607ef2f9004dfd3303b76849276bd",
+  "id": "01793164981785825000-47ac3f798e16",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Held-out suite A released by the coordinator at about 2026-10-28T05:22Z, after the freeze record aa737ed (frozen build faf028b), and copied unchanged from the hand-off folder handoff-heldout-m6-20261028 to planning/evidence/heldout/: heldout-m6-local-a.json sha256 f06befb47b99379b33a034ea0d691a5b1f6a40ac2264db31310f5a0ecb86427d and heldout-m6-local-a.isolation.json sha256 06cc1261d8840c00c98a0a9de524e5f1b54d83bc47c65f61ba70f285dd390f69, both matching the commitments in planning/evidence/m6-heldout-hash-commitments-20261027.json (committed before the freeze); checked at 05:22:38Z. The sealed-heldout-20261027 folder (suite B, M8) was not read.",
+  "timestamp_utc": "2026-10-28T05:23:01.785861+00:00"
+}
