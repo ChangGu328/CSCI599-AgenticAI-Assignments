@@ -1757,7 +1757,9 @@ def compare_settings(
     env_view = [
         {
             "name": e.get("name"),
-            "secret": ((e.get("valueFrom") or {}).get("secretKeyRef") or {}).get("name"),
+            # "reference", not "secret": a Secret Manager ID under a "secret" key reads to
+            # Gitleaks' generic-api-key rule as a key value.
+            "reference": ((e.get("valueFrom") or {}).get("secretKeyRef") or {}).get("name"),
             "version": ((e.get("valueFrom") or {}).get("secretKeyRef") or {}).get("key"),
             "literal": "value" in e,
         }
@@ -1868,7 +1870,7 @@ def compare_settings(
         if (
             entry is None
             or entry["literal"]
-            or entry["secret"] != secret_id(expected["SECRET_PREFIX"], name)
+            or entry["reference"] != secret_id(expected["SECRET_PREFIX"], name)
         ):
             wrong.append(name)
     out.append(
