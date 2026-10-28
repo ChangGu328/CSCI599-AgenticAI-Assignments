@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T104138Z-m9b-live-gap-run-approval.md",
+      "sha256": "4c2dd51c8014db79b8d9046d720f6b309040ca991315a258ddf9e3fd5b87aa7d"
+    }
+  ],
+  "git_commit": "91913ae9d00bcf2354cea7b20328433fd21cce38",
+  "id": "01793184729080576000-553451c3e98b",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approval 10:41:38Z (relayed by the coordinator, copied unchanged, sha256 4c2dd51c...): one M9b live gap run with src/eval/live_latency.py at 00d9406 over the 25 questions of ragas_questions_v2.json in order, a new session per turn, one at a time, GET /health before and after, estimate USD 0.53, cap USD 1.50 with the USD 0.25 reserve rule; it starts only when the coordinator says M8 is done and the URL is free; it runs once, stops at the cap or any failure, and is recorded unchanged and value-free.",
+  "timestamp_utc": "2026-10-28T10:52:09.080602+00:00"
+}
