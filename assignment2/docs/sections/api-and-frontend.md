@@ -161,8 +161,10 @@ and JavaScript, with no framework, no build step, and no external asset.
   them. They add no frame and do not make the first token earlier.
 - **Routing per turn.** Under each answer: the agents the supervisor invoked, each
   hop with its routing reason, and a table of every LLM call with its call site,
-  provider, exact model, rule, dimension, and the router's reason, plus the
-  providers that answered, the turn time, and the time to first words. The hop and
+  provider, exact model, rule, and dimension, each followed by the router's full
+  reason and the other candidate providers with why they were not chosen (wrapped,
+  so nothing is cut or clipped at a laptop or phone width), plus the providers that
+  answered, the turn time, and the time to first words. The hop and
   routed-call counts are the larger of the turn's trace events and the server's
   summary, so they agree with the hops and calls listed even after a graph failure
   and never fall below the server's own count; an agent the supervisor
@@ -172,32 +174,45 @@ and JavaScript, with no framework, no build step, and no external asset.
   only once that step started). The citations count and answer status fall back to
   the frames received when a failure after the answer leaves the server's summary
   without them. The memory line says how many messages memory holds after the turn,
-  as the "Memory save" trace row does.
+  as the "Memory save" trace row does, or in plain words why nothing was saved
+  (memory could not be read before the turn, the save failed, or the turn was
+  stopped).
 - **Trace timeline.** Every trace event of the selected turn, in order, with a
   plain-language sentence, a colored badge per type (`agent_route`, `llm_route`,
   `rag_retrieval`, and `mcp_tool_call` most distinct), the time since the turn
   started, and the raw JSON in an expandable detail. Conversation memory appears as
   "Memory load" and "Memory save" rows that state what memory holds before and after
-  the turn. A filter shows routing, tools, problems, or memory only.
+  the turn, or why it could not be read or saved, with the error's plain cause. A
+  turn that ended with an error is labeled so, also when the graph itself completed
+  (every provider down). A filter shows routing, tools, problems, or memory only.
 - **Citations.** Each cited source with its marker; for a corpus chunk, its chunk
   ID, the PEP with a link to its page, the section, and "Show chunk text", which
   loads the exact chunk from `/api/chunks/`. Web sources link to their page.
   Markers in the answer are buttons that jump to their citation. Sources arrive at
   the end of a turn: while it runs the panel says so; for a stopped or failed turn
   whose sources had not arrived, it says they were not sent, and markers without a
-  source become inert. After Reset the panel shows its initial text.
+  source become inert. After Reset the panel shows its initial text. A source without
+  a page, such as text the user pasted, is listed as text the user provided.
 - **Usability.** Empty or oversized input gets a message before anything is sent
   (a counter shows the 8,000-character limit, counted in characters as the server
   counts them); Send is disabled while an answer streams; Stop ends the current
   answer; Reset aborts any answer, starts a new
-  session, and clears the page; server, stream, and network errors are shown in
+  session, and clears the page; the session lives in the browser tab, so a reload
+  restores the earlier turns read-only from conversation memory and continues the
+  session, while a reload after Reset starts from the new, empty session (an expired
+  or unreadable session is explained in a notice); a usage-limit refusal (too many
+  turns from one address, or the daily spending ceiling) shows its message and keeps
+  the question in the box; server, stream, and network errors are shown in
   the turn; a notice explains a slow first byte (a cold start) after 4 seconds, but
   not once the server has answered, so not while the page retries a busy reply after
   its own Stop; the status line names the current step and its elapsed time; a
   health badge opens the `/health` details, with each component named in plain
   words (including the page files) and a degraded component's cause (a failed
   warm-up check; for the vector index, a missing query-embedding key or the last
-  failed search).
+  failed search); conversation memory names its backend and whether it is durable,
+  and usage limits show today's spend against the daily ceiling. The example
+  questions include a two-agent turn (Data, then Research) and a Summary Agent web
+  search, which uses the same MCP tool as the Research Agent's web example.
 - **Safety.** Model, web, and corpus text is inserted as text, never as HTML; only
   `http` and `https` URLs become links, which open with `noopener noreferrer`. The
   page is served with a Content Security Policy that allows only same-origin
@@ -208,7 +223,7 @@ and JavaScript, with no framework, no build step, and no external asset.
 | Check | Where |
 | --- | --- |
 | T-UI-01 vanilla static page served by FastAPI | `tests/app/test_api_app.py` |
-| Page renderer, SSE reader, and turn flow (Node, skipped without `node`) | `tests/app/test_page_render.py`, `tests/app/test_page_flow.py` |
+| Page renderer, SSE reader, and turn flow (Node, skipped without `node`) | `tests/app/test_page_render.py`, `tests/app/test_page_flow.py`; labeled doubles harness: `tests/app/test_ui_doubles_harness.py` |
 | Audit fixes (ADR 0036) | `tests/app/test_api_audit_fixes.py` |
 | T-UI-05 frame contract, `error` then `done` | `tests/app/test_api_sse.py` |
 | T-UI-06 incremental streaming (local) | `tests/app/test_api_sse.py` (frame arrival times over a real socket) |
