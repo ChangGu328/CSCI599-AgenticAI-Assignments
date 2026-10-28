@@ -1,0 +1,63 @@
+{
+  "captured_at_utc": "2026-10-28T07:06:07.116030+00:00",
+  "record": "Merge outcomes of the M6 PRs, linked by the next work unit (AGENTS.md: link each merge outcome in the next work unit's evidence)",
+  "branch": "a2/m6-fixes",
+  "confirmed_with": "gh pr view (state, mergedAt, mergeCommit, headRefOid, baseRefName), gh api issues/comments/<id> (created_at, html_url), and git (parents, commit time, and tree of each merge commit); read-only",
+  "prs": [
+    {
+      "number": 31,
+      "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/31",
+      "state": "MERGED",
+      "base": "main",
+      "head_branch": "a2/m6-state-acceptance",
+      "head_commit": "ff037d57992269dd7a537eed635d2530f2f01e4b",
+      "merged_at_utc": "2026-10-28T05:49:21Z",
+      "merge_commit": "02d9a38eb3ddf4fb9c38979cb49d8d2d898fd11f",
+      "merge_commit_parents": [
+        "d528e580a025375361fb88a87ec05608037ddb22",
+        "ff037d57992269dd7a537eed635d2530f2f01e4b"
+      ],
+      "tree_equals_head": true,
+      "content": "the frozen M6 code faf028b, its freeze record aa737ed, and held-out suite A (ff037d5)",
+      "merged_by": "the session forked from the coordinating session, under the owner's 2026-10-28T05:41:24Z decision (planning/prompts/2026-10-28T054124Z-m6-merge-frozen-first-approval.md)",
+      "comment": {
+        "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/31#issuecomment-6461759303",
+        "created_at_utc": "2026-10-28T05:49:07Z"
+      }
+    },
+    {
+      "number": 32,
+      "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/32",
+      "state": "MERGED",
+      "base": "main",
+      "head_branch": "a2/m6-state-acceptance",
+      "head_commit": "4b2600667c352afb290377015c8eda62c052beb1",
+      "merged_at_utc": "2026-10-28T06:24:43Z",
+      "merge_commit": "e0979618a989d85f6b528fad8d7b74ed87121cd4",
+      "merge_commit_parents": [
+        "02d9a38eb3ddf4fb9c38979cb49d8d2d898fd11f",
+        "4b2600667c352afb290377015c8eda62c052beb1"
+      ],
+      "tree_equals_head": true,
+      "content": "the M6 records-only follow-up: runs 1 to 3, the completion record and its addendum (M6 complete with the T-LIVE-03 exception), the owner's merge records, and the exact-head check records",
+      "merged_by": "the coordinating session, with a merge commit and --match-head-commit 4b26006",
+      "comments": [
+        {
+          "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/32#issuecomment-6462277539",
+          "created_at_utc": "2026-10-28T06:24:19Z",
+          "note": "this session's draft, posted with one correction by the coordinator (the quick security review was done by the coordinator)"
+        },
+        {
+          "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/32#issuecomment-6462277885",
+          "created_at_utc": "2026-10-28T06:24:21Z",
+          "note": "the coordinator's own"
+        }
+      ]
+    }
+  ],
+  "this_branch": {
+    "cut_from": "02d9a38 (PR #31)",
+    "merged_main": "91c545e merges origin/main e097961 (PR #32) with a merge commit; no conflict",
+    "ordering_note": "The review fixes (aeb37f8 to 3aef2e4) were committed before the coordinator asked for this record and the merge to come first; they follow them instead."
+  }
+}
