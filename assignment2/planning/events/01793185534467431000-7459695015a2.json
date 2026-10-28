@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-live-cold-20261028.json",
+      "sha256": "8c1f79a45c88bf8f79dc83274051e2544d533ea2e066e39a087e533b722021ef"
+    }
+  ],
+  "git_commit": "dbf03f1ee2b9d2516c576af0201807e0b5237489",
+  "id": "01793185534467431000-7459695015a2",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M8 live cold start (T-LIVE-06, GT-01) passed on revision csci599-a2-00002-ngw, one sample per entry path after 960 s idle each (shortened from three under the owner's 09:54:46Z instruction): page first, new instance, page 5.8 s, then the page's web example answered (first token 46.4 s, Tavily ok); chat first, new instance, first byte 10.3 s, first token 27.4 s; USD 0.1155 of the 0.75 cap.",
+  "timestamp_utc": "2026-10-28T11:05:34.467449+00:00"
+}
