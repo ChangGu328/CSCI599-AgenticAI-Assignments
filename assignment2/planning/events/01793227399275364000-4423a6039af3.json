@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-final-t-pkg-03-uv-pip-ba41685-20261028.json",
+      "sha256": "6d8fb459ee7164dca2414d0c4a8cb8efba0af72c065662a263cd9b7b408c50d2"
+    }
+  ],
+  "git_commit": "ba4168593e3453e0db075e5996e34937fd91e801",
+  "id": "01793227399275364000-4423a6039af3",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-PKG-03 on the ba41685 ZIP FAILED, recorded as computed: extract, foundation tests, uv sync --offline, free corpus verify, build-db, verify_index, both app starts (uv and pip) passed, paid embeddings not run; pytest 1 failed, 1622 passed, 3 skipped. The failure, found with a --keep uv-only rerun (same summary) and pytest's last-failed cache: tests/app/test_packaging.py::test_a_finished_process_log_passes_the_document_check, whose E37 assertion that the repository's PROCESS_LOG.md is still the skeleton became false when the owner-confirmed text was committed in ba41685 (this session's test defect; it fails in the repository at ba41685 as well).",
+  "timestamp_utc": "2026-10-28T22:43:19.275377+00:00"
+}

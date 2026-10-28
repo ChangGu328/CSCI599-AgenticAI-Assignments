@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-release-revision-read-20261028.json",
+      "sha256": "8a3de5485bd6eda781088388868bfec3d83401348c59a78cce7afa0951d51409"
+    }
+  ],
+  "git_commit": "ba4168593e3453e0db075e5996e34937fd91e801",
+  "id": "01793227399361958000-cd8e0b5b7626",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Release-day value-free read of revision csci599-a2-00004-czm at 22:29:23Z (owner approval of 21:53:05Z, once, after PROCESS_LOG and the final ZIP): labels app=csci599-a2 and source_commit=8016915465f9 (a prefix of C; ADR 0071's commit-sha form recorded beside it), image sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411, Ready true; no environment or secret reference read.",
+  "timestamp_utc": "2026-10-28T22:43:19.361973+00:00"
+}

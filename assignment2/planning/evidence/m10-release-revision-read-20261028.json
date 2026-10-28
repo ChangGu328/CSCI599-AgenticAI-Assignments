@@ -1,0 +1,23 @@
+{
+  "schema": "a2-m10-release-revision-read/1",
+  "read_at": "2026-10-28T22:29:23Z",
+  "decision": "planning/prompts/2026-10-28T215305Z-m10-release-ttl-monitoring-processlog.md (question 1: one value-free read of the serving revision's labels, once, after PROCESS_LOG is committed and the final ZIP is built)",
+  "after": {
+    "process_log_commit": "ba4168593e3453e0db075e5996e34937fd91e801",
+    "final_zip_sha256": "e4374c2fca159833942de4746e1eb800fa833c3c63276aef6b2fbd016ae5e347"
+  },
+  "command": "gcloud run revisions describe csci599-a2-00004-czm --region us-west2 --project csci599-agenticai-510708 --format='json(metadata.name,metadata.labels,status.imageDigest,spec.containers[0].image,status.conditions[0].type,status.conditions[0].status)'",
+  "revision": "csci599-a2-00004-czm",
+  "labels": {
+    "app": "csci599-a2",
+    "source_commit": "8016915465f9"
+  },
+  "platform_labels_omitted": "client.knative.dev/nonce, cloud.googleapis.com/location, run.googleapis.com/startupProbeType, serving.knative.dev/* (Cloud Run's own labels)",
+  "image": "us-west2-docker.pkg.dev/csci599-agenticai-510708/csci599-a2/csci599-a2@sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411",
+  "image_digest": "sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411",
+  "ready": true,
+  "adr_0071_form": "commit-sha=<40-hex accepted commit>",
+  "as_read_form": "source_commit=<first 12 hex of the commit> (set by deploy.sh; ADR 0074 decision 6: recorded as read, no redeploy)",
+  "names_accepted_commit": true,
+  "value_free": "The describe projection holds labels, the image reference, and the ready condition only; no environment variable, secret reference, or credential is read."
+}

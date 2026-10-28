@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-release-manifest-ba41685-20261028.json",
+      "sha256": "16ae04e8151457b5381a0970086ebba8a76c3fe4ffb9588063bbf64cb2a0e36b"
+    }
+  ],
+  "git_commit": "ba4168593e3453e0db075e5996e34937fd91e801",
+  "id": "01793227399317867000-36a341816c2d",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-PKG-04 release manifest for the ba41685 ZIP, every comparison as computed (passed false): against C = 8016915 the ZIP commit and the seven M8 live-evidence commits (107933d, 7730f8b, a333c30, b26d6a8, dbf03f1, 6acb13e, e555cda) have identical production files; the M9b runner commits b0957b9 and 82743fa fail (deploy.sh absent); the M9a RAGAS run 57fb809 fails on the application set (14 files differ); the label read 8016915465f9 names C (ADR 0071 form commit-sha recorded beside it); the separate served-image links (ADR 0074) for both M9b pieces pass: every run window was served by 00001, 00002 or 00004, all on sha256:4bed118e...",
+  "timestamp_utc": "2026-10-28T22:43:19.317883+00:00"
+}
