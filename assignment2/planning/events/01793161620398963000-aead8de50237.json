@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "ef8b05509b798d06470951d26da4a9f45a4af273",
+  "id": "01793161620398963000-aead8de50237",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "E37: package_source.py build --final refuses when PROCESS_LOG.md still has the skeleton markers ([OWNER:, SKELETON ONLY, Facts for the owner), lacks one of the four section headings, or has fewer than 200 or more than 300 words in them (HTML comments not counted), or when docs/architecture.md or README.md still has a 'Pending (' or 'Draft; verified in M8' marker; 9 new tests with a labeled synthetic process-log fixture; the checklist's step 3 names the conditions. The current skeleton and documents are refused, as intended.",
+  "timestamp_utc": "2026-10-28T04:27:00.398975+00:00"
+}

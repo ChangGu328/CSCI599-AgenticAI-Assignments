@@ -24,13 +24,16 @@ import pytest
 from scripts.package_source import (
     ASSIGNMENT_ROOT,
     MANIFEST_NAME,
+    PROCESS_LOG_SECTIONS,
     REQUIRED_FILES,
     PackagingError,
+    SourceFile,
     _clean_env,
     _step,
     build_package,
     classify,
     compare_sources,
+    final_document_problems,
     gitleaks_scan,
     is_application,
     is_production,
@@ -126,10 +129,18 @@ def make_tree(root: Path, *, complete: bool = False) -> None:
     }
     if complete:
         files.update({name: "x\n" for name in REQUIRED_FILES if name not in files})
+        files["PROCESS_LOG.md"] = process_log(64)
     for name, body in files.items():
         target = root / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(body, encoding="utf-8")
+
+
+def process_log(words_per_section: int, extra: str = "") -> str:
+    """A synthetic, labeled process-log fixture with four sections (not the owner's text)."""
+    body = " ".join(["fixture"] * words_per_section)
+    sections = [f"{heading}\n\n{body}\n" for heading in PROCESS_LOG_SECTIONS]
+    return "# Process Log\n\n" + "\n".join(sections) + extra
 
 
 def scan_readme(count: int, *, names: bool = True) -> str:
@@ -809,3 +820,36 @@ def test_other_numbers_in_the_readme_section_do_not_count(count: int) -> None:
     readme = (ASSIGNMENT_ROOT / "README.md").read_text(encoding="utf-8")
     assert readme_scan_problems(readme, 246) == []
     assert readme_scan_problems(readme, count) != []
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        ({"PROCESS_LOG.md": process_log(64, "\n[OWNER: write here]\n")}, "'[OWNER:'"),
+        ({"PROCESS_LOG.md": process_log(64, "\n## Facts for the owner\n")}, "Facts for the owner"),
+        ({"PROCESS_LOG.md": "<!-- SKELETON ONLY -->\n" + process_log(64)}, "SKELETON ONLY"),
+        ({"PROCESS_LOG.md": process_log(40)}, "160 words in its four sections"),
+        ({"PROCESS_LOG.md": process_log(80)}, "320 words in its four sections"),
+        ({"PROCESS_LOG.md": process_log(64).replace("## What I learned", "## Ideas")}, "lacks"),
+        ({"docs/architecture.md": "> **Pending (M8).** Not built.\n"}, "docs/architecture.md"),
+        ({"README.md": "> **Draft; verified in M8.**\n"}, "README.md still has"),
+    ],
+)
+def test_final_mode_refuses_unfinished_documents(
+    tmp_path: Path, change: dict[str, str], expected: str
+) -> None:
+    """E37: the skeleton, a short or long log, and Pending or draft markers stop --final."""
+    source = tmp_path / "assignment2"
+    make_tree(source, complete=True)
+    for name, body in change.items():
+        (source / name).write_text(body, encoding="utf-8")
+    with pytest.raises(PackagingError, match="Documents are not final") as caught:
+        build_package(tmp_path / "out", source_dir=source, final=True)
+    assert expected in str(caught.value)
+
+
+def test_a_finished_process_log_passes_the_document_check() -> None:
+    files = [SourceFile("PROCESS_LOG.md", process_log(50).encode())]
+    assert final_document_problems(files) == []
+    real = (ASSIGNMENT_ROOT / "PROCESS_LOG.md").read_bytes()
+    assert final_document_problems([SourceFile("PROCESS_LOG.md", real)]), "the skeleton"

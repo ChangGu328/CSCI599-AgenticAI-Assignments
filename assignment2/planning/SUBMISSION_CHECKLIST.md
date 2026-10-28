@@ -27,7 +27,9 @@
    (T-AUDIT-01) shows passing evidence for every requirement row.
 2. The accepted commit C is fixed: the one whose image passed the live checks. The
    final commit Z is C or a later commit that changes no production file (ADR 0071).
-3. Build the ZIP from Z with `--final` (every required file present, both secret
+3. Build the ZIP from Z with `--final` (every required file present; the owner's
+   PROCESS_LOG with its four sections in 200 to 300 words and no skeleton text; no
+   "Pending (" or draft marker in `docs/architecture.md` or the README; both secret
    scans recorded), then
    run `verify --manifest <release manifest> --gitleaks both` (T-PKG-02 and T-PKG-05: the
    shipped-config scan is clean, a fresh default-rule scan matches the recorded counts,

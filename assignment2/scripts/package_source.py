@@ -187,6 +187,16 @@ README_SCAN_NAMES: Final = (
     "ADR 0038",
     "gitleaks dir . --config .gitleaks.toml",
 )
+# E37: what `--final` refuses in the graded documents (handout 5.5; SUBMISSION_CHECKLIST).
+PROCESS_LOG_SECTIONS: Final = (
+    "## AI tools used",
+    "## Development narrative",
+    "## Verification narrative",
+    "## What I learned",
+)
+PROCESS_LOG_WORDS: Final = (200, 300)
+PROCESS_LOG_SKELETON_MARKERS: Final = ("[OWNER:", "SKELETON ONLY", "Facts for the owner")
+UNFINISHED_MARKERS: Final = ("Pending (", "Draft; verified in M8")
 README_SCAN_COUNT: Final = re.compile(r"reports (\d[\d,]*) `generic-api-key` findings")
 REQUIREMENT: Final = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)(\[[^\]]*\])?==([^\s;\\]+)")
 CREDENTIAL_ENV: Final = (
@@ -491,6 +501,10 @@ def build_package(
         raise PackagingError(
             "Required files are missing: " + ", ".join(manifest["required_files"]["missing"])
         )
+    if final:
+        unfinished = final_document_problems(selection.files)
+        if unfinished:
+            raise PackagingError("Documents are not final: " + "; ".join(unfinished))
     if final and shutil.which("gitleaks") is None:
         raise PackagingError("--final needs Gitleaks to record the secret scans (ADR 0072).")
     output.mkdir(parents=True, exist_ok=True)
@@ -621,6 +635,43 @@ def gitleaks_scan(directory: Path, config: Path | None) -> dict[str, Any]:
         "rules": rules,
         "folders": folders,
     }
+
+
+def process_log_words(text: str) -> dict[str, int]:
+    """Words under each of the four required headings, without HTML comments."""
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
+    lines = text.splitlines()
+    counts: dict[str, int] = {}
+    for heading in PROCESS_LOG_SECTIONS:
+        if heading not in lines:
+            continue
+        start = lines.index(heading) + 1
+        end = next((i for i in range(start, len(lines)) if lines[i].startswith("#")), len(lines))
+        counts[heading] = len(" ".join(lines[start:end]).split())
+    return counts
+
+
+def final_document_problems(files: Sequence[SourceFile]) -> list[str]:
+    """E37: the owner's process log is written and no document is still marked unfinished."""
+    texts = {f.path: f.data.decode("utf-8", "replace") for f in files}
+    problems: list[str] = []
+    log = texts.get("PROCESS_LOG.md", "")
+    problems += [
+        f"PROCESS_LOG.md still has {m!r}" for m in PROCESS_LOG_SKELETON_MARKERS if m in log
+    ]
+    counts = process_log_words(log)
+    missing = [h for h in PROCESS_LOG_SECTIONS if h not in counts]
+    if missing:
+        problems.append("PROCESS_LOG.md lacks " + ", ".join(repr(h) for h in missing))
+    low, high = PROCESS_LOG_WORDS
+    total = sum(counts.values())
+    if not low <= total <= high:
+        problems.append(f"PROCESS_LOG.md has {total} words in its four sections, not {low}-{high}")
+    for path in ("docs/architecture.md", "README.md"):
+        for marker in UNFINISHED_MARKERS:
+            if marker in texts.get(path, ""):
+                problems.append(f"{path} still has {marker!r}")
+    return problems
 
 
 def _scan_summary(scan: dict[str, Any]) -> dict[str, Any]:
