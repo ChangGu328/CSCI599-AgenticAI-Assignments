@@ -1,0 +1,203 @@
+{
+  "captured_at_utc": "2026-10-28T00:33:05.677445+00:00",
+  "compared_items": 120,
+  "distinct_main_peps": 24,
+  "heading_problems": [],
+  "index_problems": [],
+  "labels_valid": true,
+  "network_calls": 0,
+  "overlap_flags": [
+    {
+      "compared_id": "R23",
+      "compared_source": "evaluation/m2/dev_retrieval_questions.json",
+      "id": "R03",
+      "jaccard": 0.211,
+      "reasons": [
+        "shared labels PEP 584 'specification'"
+      ]
+    },
+    {
+      "compared_id": "A19",
+      "compared_source": "evaluation/m2/acceptance_retrieval_questions.json",
+      "id": "R07",
+      "jaccard": 0.32,
+      "reasons": [
+        "shared labels PEP 668 'marking an interpreter as using an external package manager'"
+      ]
+    },
+    {
+      "compared_id": "R03",
+      "compared_source": "evaluation/m2/dev_retrieval_questions.json",
+      "id": "R08",
+      "jaccard": 0.05,
+      "reasons": [
+        "shared labels PEP 8 'maximum line length'"
+      ]
+    },
+    {
+      "compared_id": "R16",
+      "compared_source": "evaluation/m2/dev_retrieval_questions.json",
+      "id": "R09",
+      "jaccard": 0.294,
+      "reasons": [
+        "shared labels PEP 557 'default factory functions'; PEP 557 'mutable default values'"
+      ]
+    },
+    {
+      "compared_id": "A34",
+      "compared_source": "evaluation/m2/acceptance_retrieval_questions.json",
+      "id": "R10",
+      "jaccard": 0.13,
+      "reasons": [
+        "shared labels PEP 602 'annual release cadence'"
+      ]
+    },
+    {
+      "compared_id": "F03",
+      "compared_source": "evaluation/m2/acceptance_retrieval_questions.json",
+      "id": "R11",
+      "jaccard": 0.389,
+      "reasons": [
+        "jaccard 0.39",
+        "shared labels PEP 3333 'specification details'"
+      ]
+    },
+    {
+      "compared_id": "A13",
+      "compared_source": "evaluation/m2/acceptance_retrieval_questions.json",
+      "id": "R19",
+      "jaccard": 0.04,
+      "reasons": [
+        "shared labels PEP 563 'abstract'; PEP 649 'abstract'; PEP 649 'overview'"
+      ]
+    },
+    {
+      "compared_id": "R26",
+      "compared_source": "evaluation/m2/dev_retrieval_questions.json",
+      "id": "R20",
+      "jaccard": 0.118,
+      "reasons": [
+        "shared labels PEP 701 'motivation'"
+      ]
+    },
+    {
+      "compared_id": "A15",
+      "compared_source": "evaluation/m2/acceptance_retrieval_questions.json",
+      "id": "R21",
+      "jaccard": 0.04,
+      "reasons": [
+        "shared labels PEP 517 'source trees'; PEP 518 'build-system table'"
+      ]
+    },
+    {
+      "compared_id": "R22",
+      "compared_source": "evaluation/m2/dev_retrieval_questions.json",
+      "id": "R22",
+      "jaccard": 0.042,
+      "reasons": [
+        "shared labels PEP 13 'composition'; PEP 13 'electing the council'"
+      ]
+    },
+    {
+      "compared_id": "A04",
+      "compared_source": "evaluation/m2/acceptance_retrieval_questions.json",
+      "id": "R23",
+      "jaccard": 0.0,
+      "reasons": [
+        "shared labels PEP 654 'abstract'; PEP 654 'except*'; PEP 654 'exceptiongroup and baseexceptiongroup'"
+      ]
+    },
+    {
+      "compared_id": "R20",
+      "compared_source": "evaluation/m2/dev_retrieval_questions.json",
+      "id": "R24",
+      "jaccard": 0.048,
+      "reasons": [
+        "shared labels PEP 405 'isolation from system site-packages'"
+      ]
+    },
+    {
+      "compared_id": "R31",
+      "compared_source": "evaluation/m2/dev_retrieval_questions.json",
+      "id": "R25",
+      "jaccard": 0.3,
+      "reasons": [
+        "shared labels PEP 723 'specification'"
+      ]
+    },
+    {
+      "compared_id": "A18",
+      "compared_source": "evaluation/m2/acceptance_retrieval_questions.json",
+      "id": "R25",
+      "jaccard": 0.069,
+      "reasons": [
+        "shared labels PEP 723 'abstract'; PEP 723 'specification'"
+      ]
+    }
+  ],
+  "pep_overlap_information": {
+    "frozen_set_peps": [
+      8,
+      13,
+      308,
+      405,
+      440,
+      465,
+      479,
+      484,
+      498,
+      517,
+      518,
+      526,
+      557,
+      563,
+      570,
+      572,
+      584,
+      601,
+      602,
+      616,
+      618,
+      649,
+      654,
+      668,
+      701,
+      723,
+      758,
+      765,
+      3333
+    ],
+    "shared_peps": [
+      8,
+      13,
+      405,
+      440,
+      484,
+      498,
+      517,
+      518,
+      557,
+      563,
+      570,
+      572,
+      584,
+      602,
+      618,
+      649,
+      654,
+      668,
+      701,
+      723,
+      3333
+    ]
+  },
+  "questions": 25,
+  "questions_file": "evaluation/m9/ragas_questions.json",
+  "questions_sha256": "51c57155a1a6073556c13713044e69261d40c05d2a9bfbdbe5e418e8dcc1a87b",
+  "type_counts": {
+    "fact": 11,
+    "multi": 5,
+    "rationale": 5,
+    "summary": 4
+  }
+}

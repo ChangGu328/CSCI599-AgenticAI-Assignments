@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "set_type": "m9-ragas-frozen",
+  "corpus_commit": "018ddd7eb73daef5b31ccc557cafdda97bf387ba",
+  "questions": [
+    {
+      "id": "R01",
+      "question_type": "fact",
+      "question": "When the walrus operator := is used inside a list comprehension, which scope is the target name bound in, and are there any restrictions on which names it can use?",
+      "reference": "An assignment expression inside a list, set, or dict comprehension or a generator expression binds its target in the containing scope rather than in the comprehension, honoring any nonlocal or global declaration there; for nested comprehensions this is the scope containing the outermost comprehension, and a lambda counts as a containing scope. This special case lets code capture a witness from any() or a counterexample from all(), and update mutable state such as a running total from inside a comprehension. However, the target cannot have the same name as a for-target of any comprehension containing it, so [i := i+1 for i in range(5)] is rejected with a SyntaxError.",
+      "sources": [
+        {"pep": 572, "section": "Scope of the target"}
+      ]
+    },
+    {
+      "id": "R02",
+      "question_type": "fact",
+      "question": "What do the string methods removeprefix() and removesuffix() return when the string does not start or end with the given argument, and what type do they return when called with str subclasses?",
+      "reference": "removeprefix returns self[len(prefix):] when the string starts with the prefix and otherwise returns an unchanged copy, self[:]; removesuffix returns self[:-len(suffix)] only when the suffix is non-empty and the string ends with it, and otherwise also returns self[:]. When the arguments are instances of str subclasses, the methods behave as if the arguments were first coerced to base str, and the return value is always a base str. Methods with the same semantics are added to bytes and bytearray, which accept any bytes-like object as the argument, and to collections.UserString.",
+      "sources": [
+        {"pep": 616, "section": "Specification"}
+      ]
+    },
+    {
+      "id": "R03",
+      "question_type": "fact",
+      "question": "Under PEP 3134, how does the default exception handler display a chain of exceptions, and what message separates tracebacks linked by __cause__ from those linked by __context__?",
+      "reference": "The default handler follows the __cause__ and __context__ attributes, giving __cause__ priority, and shows the chain in chronological order: it begins with the innermost exception and ends with the outermost, most recently raised one. Between tracebacks it prints The above exception was the direct cause of the following exception: when they are linked by __cause__, which is set by raise EXCEPTION from CAUSE, and During handling of the above exception, another exception occurred: when they are linked by the implicit __context__. In the traceback module, format_exception, print_exception, print_exc and print_last gain an optional chain argument, True by default, and passing False shows only the outermost exception.",
+      "sources": [
+        {"pep": 3134, "section": "Enhanced Reporting"},
+        {"pep": 3134, "section": "Explicit Exception Chaining"}
+      ]
+    },
+    {
+      "id": "R04",
+      "question_type": "fact",
+      "question": "If a StopIteration exception is accidentally raised inside a generator function and is about to escape the generator, what happens to it, and how was this behavior enabled during the transition period?",
+      "reference": "The StopIteration is replaced with a RuntimeError at the point where it is about to bubble out of the generator's frame, after any except or finally blocks have been exited, so the next() call that invoked the generator fails with that RuntimeError. The StopIteration produced by simply returning from the generator is not affected, and if the caller calls __next__() again after catching the RuntimeError, it raises StopIteration as it would after any other exception. During the transition phase the new behavior had to be enabled per module with from __future__ import generator_stop.",
+      "sources": [
+        {"pep": 479, "section": "Proposal"}
+      ]
+    },
+    {
+      "id": "R05",
+      "question_type": "fact",
+      "question": "PEP 758 lets you drop the parentheses around multiple exception types in an except clause. Does that also work when you add an as clause, and does it bring back the Python 2 meaning?",
+      "reference": "No. The unparenthesized form, such as except ExceptionA, ExceptionB:, is allowed for except and except* only when there is no as clause; when the exception is captured with as, the types must still be parenthesized, as in except (ExceptionE, ExceptionF) as e:. The change is purely syntactic and does not reintroduce the Python 2 semantics, where the second element was used as the capture variable, so the unparenthesized list behaves identically to the parenthesized version.",
+      "sources": [
+        {"pep": 758, "section": "Specification"},
+        {"pep": 758, "section": "Backwards Compatibility"}
+      ]
+    },
+    {
+      "id": "R06",
+      "question_type": "fact",
+      "question": "In Python package versioning, what is a local version identifier such as 1.0+ubuntu1, what characters may its label contain, and can such versions be published on PyPI?",
+      "reference": "A local version identifier is a public version identifier followed by a plus sign and a local version label, and it denotes a patched version that is fully API (and, if applicable, ABI) compatible with an upstream release, for example a rebuild by a downstream integrator with backported bug fixes. The label may contain only ASCII letters, ASCII digits, and periods, and it must start and end with an ASCII letter or digit. Local version identifiers should not be used when publishing upstream projects to a public index server, and the Python Package Index must not allow them.",
+      "sources": [
+        {"pep": 440, "section": "Local version identifiers"}
+      ]
+    },
+    {
+      "id": "R07",
+      "question_type": "fact",
+      "question": "When writing a union type with the pipe operator, like int | str, is it equal to the typing.Union form, does the order of members matter, and can it be passed to isinstance()?",
+      "reference": "Writing int | str is equivalent to typing.Union[int, str], duplicates collapse (int | int == int), the order of members does not matter for equality ((int | str) == (str | int)), and None | t is equivalent to typing.Optional[t]. The new syntax is accepted in function, variable, and parameter annotations, and it may also be passed to isinstance() and issubclass(), for example isinstance(5, int | str). This works only as long as every member of the union is itself a valid argument to isinstance or issubclass, so isinstance(1, int | list[int]) is invalid because list[int] is a parameterized generic.",
+      "sources": [
+        {"pep": 604, "section": "Proposal"},
+        {"pep": 604, "section": "Specification"},
+        {"pep": 604, "section": "Simplified Syntax"},
+        {"pep": 604, "section": "isinstance and issubclass"}
+      ]
+    },
+    {
+      "id": "R08",
+      "question_type": "fact",
+      "question": "What does BaseException.add_note() do under PEP 678, where are the notes stored, how are they shown in a traceback, and what happens if you pass something other than a string?",
+      "reference": "add_note(note) appends the string to the exception's __notes__ list, creating that attribute if it does not exist yet, and raises TypeError if note is not a string. Libraries can modify or delete the __notes__ list, for example del err.__notes__ to clear all notes. When the interpreter's builtin traceback code displays the exception, its notes appear immediately after the exception message, in the order they were added, each starting on a new line. If __notes__ exists, BaseExceptionGroup.subgroup and split give each new group its own list with the same contents as the original group's notes.",
+      "sources": [
+        {"pep": 678, "section": "Specification"}
+      ]
+    },
+    {
+      "id": "R09",
+      "question_type": "fact",
+      "question": "With the additional unpacking generalizations, how many * and ** unpackings can a single function call contain, what ordering rules still apply, and is unpacking allowed inside list comprehensions?",
+      "reference": "A function call may contain an unbounded number of * and ** unpackings, with no restriction on the order of positional arguments relative to * unpackings or of keyword arguments relative to ** unpackings. Keyword arguments must still follow positional arguments, and ** unpackings must still follow * unpackings, and supplying the same argument twice through multiple ** unpackings, as in f(**{'x': 2}, **{'x': 3}), still raises a TypeError, detected at runtime. Unpacking inside list, set, and dictionary comprehensions, such as [*item for item in ranges], was dropped from the proposal because of readability concerns, and unbracketed forms like f(*x for x in it) raise a SyntaxError.",
+      "sources": [
+        {"pep": 448, "section": "Abstract"},
+        {"pep": 448, "section": "Specification"},
+        {"pep": 448, "section": "Variations"}
+      ]
+    },
+    {
+      "id": "R10",
+      "question_type": "fact",
+      "question": "Under PEP 602's annual release cycle, how are the roughly 17 months of developing a Python 3.X.0 feature release divided into phases?",
+      "reference": "The first five months overlap with the previous version's beta and release candidate stages and are unversioned. The next seven months are spent on versioned alpha releases, where new features are added incrementally along with bug fixes, followed by three months of four beta releases in which no new features may be added but bug fixes are still included. The final two months are spent on two release candidates (or more if necessary), ending with the 3.X.0 final release. Because feature development of the next version starts as soon as 3.X.0 beta 1 is released, feature versions come out twelve months apart.",
+      "sources": [
+        {"pep": 602, "section": "Seventeen months to develop a feature version"},
+        {"pep": 602, "section": "Annual release cadence"}
+      ]
+    },
+    {
+      "id": "R11",
+      "question_type": "fact",
+      "question": "When a standard library system call wrapper such as os.read() or time.sleep() fails with EINTR because a signal arrived, what does Python do, and which calls are handled differently?",
+      "reference": "The Python wrapper calls the signal handler using PyErr_CheckSignals(); if the handler raises an exception, the wrapper fails with that exception, and if it returns successfully, the wrapper retries the system call automatically, recomputing the timeout if the call has one. os.close(), close() methods and os.dup2() are special cases that ignore EINTR instead of retrying, because on Linux the file descriptor may really be closed even when EINTR is returned. socket.socket.connect() is not retried for non-blocking sockets; the connection continues in the background, and the caller must wait until the socket is writable and then check getsockopt(socket.SOL_SOCKET, socket.SO_ERROR).",
+      "sources": [
+        {"pep": 475, "section": "Proposal"},
+        {"pep": 475, "section": "Modified functions"}
+      ]
+    },
+    {
+      "id": "R12",
+      "question_type": "rationale",
+      "question": "Why did the proposal for optional length checking in zip add a strict keyword to the built-in zip rather than a separate itertools.zip_strict function?",
+      "reference": "The PEP argues that the strict variant is conceptually much closer to zip than itertools.zip_longest, which takes on the extra job of filling in missing values, so it is most natural for zip to grow the option in place. It adds that enabling a keyword at a call site is simpler than importing a drop-in replacement, and the author disagrees that a new function buried in the standard library would be more discoverable. Finally, modifying zip is much simpler and has no measurable performance impact on default zip, while a new itertools utility would require duplicating zip's logic or refactoring zip and zip_longest to share an implementation, possibly hurting performance.",
+      "sources": [
+        {"pep": 618, "section": "Add ``itertools.zip_strict``"},
+        {"pep": 618, "section": "Precedent"},
+        {"pep": 618, "section": "Usability"},
+        {"pep": 618, "section": "Maintenance Cost"}
+      ]
+    },
+    {
+      "id": "R13",
+      "question_type": "rationale",
+      "question": "Why did PEP 465 make the @ matrix multiplication operator left-associative with the same precedence as *, instead of making it right-associative?",
+      "reference": "Some argued that expressions like Mat @ Mat @ vec would be faster and more intuitive evaluated right to left, but the authors found no evidence that such expressions dominate real code; in numpy projects people nested dot calls left-associatively slightly more often, and parentheses are easy to add when order matters. Languages focused on linear algebra, including R, Matlab, Julia, IDL, and Gauss, overwhelmingly make their matmul operator left-associative, so following them was safe, whereas right-associativity would be new and uncertain ground. Left-associativity also lets users simply remember that @ acts like *, while right-associativity would force a precedence choice on which intuitions were evenly split. The consensus was that matrix multiplication is not special enough to break the rules, so @ parses like *.",
+      "sources": [
+        {"pep": 465, "section": "Specification"},
+        {"pep": 465, "section": "Precedence and associativity"}
+      ]
+    },
+    {
+      "id": "R14",
+      "question_type": "rationale",
+      "question": "When Python was deciding on a conditional (ternary) expression syntax, why was adding a builtin function like cond(condition, x, y) rejected?",
+      "reference": "A function cannot short-circuit, because both alternative expressions would be evaluated before cond is called. Making cond a keyword would avoid that but has all the disadvantages of a new keyword, and because it looks like a function call, a casual reader would still expect both expressions to be evaluated. The BDFL's position was that short-circuit behavior is essential for an if-then-else construct, since it matters when an expression has side effects, is resource intensive, or is only valid when guarded by the condition.",
+      "sources": [
+        {"pep": 308, "section": "Alternatives"},
+        {"pep": 308, "section": "Short-Circuit Behavior"}
+      ]
+    },
+    {
+      "id": "R15",
+      "question_type": "rationale",
+      "question": "PEP 570 added the / marker for positional-only parameters in Python function definitions. Why did it reject providing this feature through a decorator instead?",
+      "reference": "A decorator would create an asymmetry with how other parameter behavior is declared, and static analyzers and type checkers could not safely identify positional-only parameters without finding the decorator by name or even executing the module, whereas keyword-only parameters are exposed directly in the AST. Errors in the declaration would only be reported at runtime, and in long signatures users would have to count parameters to see which ones the decorator affects. It would also be inconsistent with the / syntax already used for C functions, complicating tools such as Argument Clinic, inspect, and ast, and it would likely impose a runtime performance cost.",
+      "sources": [
+        {"pep": 570, "section": "Decorators"}
+      ]
+    },
+    {
+      "id": "R16",
+      "question_type": "rationale",
+      "question": "Why did PEP 518 choose TOML as the format for pyproject.toml instead of JSON or YAML?",
+      "reference": "TOML was chosen because it is human-usable, flexible enough, based on a standard, and not overly complex, and it provided all the desired features while avoiding the downsides of the alternatives. JSON was quickly rejected because its syntax is more verbose than necessary and does not allow comments, so it is not easy for humans to edit. YAML was rejected because its specification is very large (86 pages), it is not safe by default since it allows arbitrary code execution, and its most popular implementation, PyYAML, is large enough that tools like pip would struggle to vendor it.",
+      "sources": [
+        {"pep": 518, "section": "File Format"},
+        {"pep": 518, "section": "Overview of file formats considered"},
+        {"pep": 518, "section": "JSON"},
+        {"pep": 518, "section": "YAML"}
+      ]
+    },
+    {
+      "id": "R17",
+      "question_type": "multi",
+      "question": "PEP 765 revisits the earlier PEP 601 idea of restricting return, break and continue statements that exit a finally block. What did PEP 601 propose, why was it rejected, and how does PEP 765 differ?",
+      "reference": "PEP 601 proposed forbidding return, break and continue that break out of a finally suite, because they silently cancel any exception being raised: continue would not gain support in Python 3.8, while return and break would be deprecated in 3.9, produce a compilation warning in 3.10, and be forbidden after that. The Steering Council rejected it by a 4/4 vote, with Guido arguing that most languages allow the construct but discourage it through style guides and linters, and supporting adding the advice to PEP 8 instead. PEP 765 is based on new empirical evidence that such code is rare and mostly incorrect, and it specifies only that the compiler may emit a SyntaxWarning or SyntaxError when one of these statements would transfer control out of a finally block. CPython emits a SyntaxWarning in 3.14, generated during AST construction, and leaves open whether and when it becomes a SyntaxError.",
+      "sources": [
+        {"pep": 601, "section": "Rejection Note"},
+        {"pep": 601, "section": "Abstract"},
+        {"pep": 765, "section": "Abstract"},
+        {"pep": 765, "section": "Rationale"},
+        {"pep": 765, "section": "Specification"}
+      ]
+    },
+    {
+      "id": "R18",
+      "question_type": "multi",
+      "question": "Before Python had dedicated syntax for annotating variables, how did the original type hints proposal let you declare a variable's type, and what problems with that approach led to the variable annotation syntax?",
+      "reference": "The original type hints PEP added no first-class syntax for variable types and instead used type comments such as x = []  # type: List[Employee], placed on the last line of the statement or right after the colon of with and for statements. The variable annotations PEP replaced these with syntax such as primes: List[int] = [] or captain: str with no initial value, adding no new semantics, so var = value # type: annotation and var: annotation = value are equivalent. It cited the downsides that editors highlight comments differently, an undefined variable cannot be annotated without initializing it to None, annotations in conditional branches are hard to read, parsing type comments needs a custom parser instead of ast, they are hard to distinguish from normal comments, and they cannot be retrieved at runtime without parsing the source.",
+      "sources": [
+        {"pep": 484, "section": "Type comments"},
+        {"pep": 526, "section": "Abstract"},
+        {"pep": 526, "section": "Rationale"},
+        {"pep": 526, "section": "Specification"}
+      ]
+    },
+    {
+      "id": "R19",
+      "question_type": "multi",
+      "question": "How does PEP 649's deferred evaluation of annotations differ from PEP 563's stringized annotations in what __annotations__ contains and when annotation expressions get evaluated?",
+      "reference": "Under PEP 563, enabled with from __future__ import annotations starting in Python 3.7, annotations are not evaluated at definition time; a string form obtained from the AST is stored in __annotations__, so runtime users must evaluate the strings themselves, for example with eval or typing.get_type_hints. PEP 649 instead has the compiler write the annotation expressions into their own function, stored in a new __annotate__ attribute on the function, class, or module, and redefines __annotations__ as a data descriptor that calls this function once and caches the result. Evaluation is thus delayed until the annotations are examined, so they hold real values, such as a class MyType defined after the annotated function, which solves forward-reference problems without converting annotations to strings. PEP 649 is meant to supersede PEP 563, whose behavior would be deprecated and eventually removed.",
+      "sources": [
+        {"pep": 563, "section": "Abstract"},
+        {"pep": 563, "section": "Implementation"},
+        {"pep": 563, "section": "Enabling the future behavior in Python 3.7"},
+        {"pep": 649, "section": "Abstract"},
+        {"pep": 649, "section": "Overview"},
+        {"pep": 649, "section": "Comparison Of Annotation Semantics"}
+      ]
+    },
+    {
+      "id": "R20",
+      "question_type": "multi",
+      "question": "Which restrictions on the expression parts of f-strings from the original f-string proposal were lifted when f-strings were later given a formal grammar in the parser?",
+      "reference": "The original f-string PEP stated that backslashes may not appear anywhere within expressions and that comments using # are not allowed inside an expression, and users could not reuse the quote character delimiting the f-string inside the expression, so they had to switch to a different kind of quote. The later PEP explains that these restrictions existed so f-strings could be parsed without modifying the existing lexer, and it lifts all of them by giving f-strings a formalized grammar integrated into the parser. Under the new grammar, expression portions may contain strings using the same quote as the enclosing f-string, may contain backslashes (escape sequences in nested strings are expanded when the innermost string is evaluated), may contain new lines within the braces, and may contain # comments, provided the closing brace is on a different line from the comment.",
+      "sources": [
+        {"pep": 498, "section": "Specification"},
+        {"pep": 498, "section": "Escape sequences"},
+        {"pep": 701, "section": "Abstract"},
+        {"pep": 701, "section": "Motivation"},
+        {"pep": 701, "section": "Consequences of the new grammar"}
+      ]
+    },
+    {
+      "id": "R21",
+      "question_type": "multi",
+      "question": "How do PEP 517 and PEP 518 split up the [build-system] table in pyproject.toml, and what should tools do when the build-backend key is missing?",
+      "reference": "PEP 518 defines the [build-system] table, whose mandatory requires key is a list of PEP 508 dependency strings needed to execute the build system; if pyproject.toml or the table is absent, tools should default to requires = [\"setuptools\"]. PEP 517 extends the same table with build-backend, a string in the module:object form of a setuptools entry point that names the Python object used to perform the build, and also defines a backend-path key for in-tree backends. If pyproject.toml is absent or the build-backend key is missing, the source tree is not using PEP 517, and tools should revert to the legacy behavior of running setup.py, either directly or by implicitly invoking the setuptools.build_meta:__legacy__ backend.",
+      "sources": [
+        {"pep": 518, "section": "build-system table"},
+        {"pep": 517, "section": "Source trees"}
+      ]
+    },
+    {
+      "id": "R22",
+      "question_type": "summary",
+      "question": "Give an overview of implicit namespace packages in Python: what problem they solve, how the import system finds and creates them, and how they differ from regular packages.",
+      "reference": "Namespace packages let a single Python package be split across multiple directories on disk, with the import machinery itself building the list of directories instead of packages using pkgutil.extend_path or pkg_resources.declare_namespace in an __init__.py. Dropping the __init__.py requirement also avoids conflicts when vendors install several portions into the same directory, since each portion would otherwise ship the same __init__.py file. While importing foo, the import system scans each directory of the parent path: foo/__init__.py yields a regular package, a foo module file yields a module, and a plain foo directory is recorded while the scan continues; if the scan ends with no module or package but at least one recorded directory, a namespace package is created immediately. Its __path__ is set to the recorded directories and is recomputed when the parent path changes, so portions on newly added sys.path entries can be found. Unlike regular packages, namespace packages have no __init__.py and no __file__ attribute, may draw portions from different directories or loaders, have a read-only iterable __path__, and use a different type of __loader__ object.",
+      "sources": [
+        {"pep": 420, "section": "Abstract"},
+        {"pep": 420, "section": "Rationale"},
+        {"pep": 420, "section": "Specification"},
+        {"pep": 420, "section": "Differences between namespace packages and regular packages"}
+      ]
+    },
+    {
+      "id": "R23",
+      "question_type": "summary",
+      "question": "Can you give me an overview of PEP 380's yield from expression: what problem it solves and how it handles values, send(), throw(), close(), and return values from a subgenerator?",
+      "reference": "PEP 380 adds the expression yield from <expr> so a generator can delegate part of its work to another generator, which lets code containing yield be factored out into a separate function; a plain for v in g: yield v loop handles yielded values but not send(), throw() and close() correctly. The iterator obtained from the expression runs to exhaustion, and its yielded values go directly to the delegating generator's caller, while values sent with send() are passed to the iterator (calling __next__() if the value is None and send() otherwise). Exceptions other than GeneratorExit thrown into the delegating generator are passed to the iterator's throw() method, and if GeneratorExit is thrown in or close() is called, the iterator's close() is called if it has one and GeneratorExit is then raised in the delegating generator. A subgenerator may return a value, since return expr raises StopIteration(expr), and the value of the yield from expression is the first argument of that StopIteration, which also gains a value attribute holding it. The design follows a refactoring principle: factored code should behave like the original unfactored generator in all situations, apart from rare cases such as code that catches GeneratorExit without re-raising it.",
+      "sources": [
+        {"pep": 380, "section": "Abstract"},
+        {"pep": 380, "section": "Motivation"},
+        {"pep": 380, "section": "Proposal"},
+        {"pep": 380, "section": "Enhancements to StopIteration"},
+        {"pep": 380, "section": "The Refactoring Principle"}
+      ]
+    },
+    {
+      "id": "R24",
+      "question_type": "summary",
+      "question": "Summarize the mechanism PEP 405 adds so that the Python interpreter itself recognizes when it is running inside a virtual environment.",
+      "reference": "PEP 405 adds lightweight virtual environments that have their own Python binary and site directories, optionally isolated from the system site directories, while sharing the standard library of the base installation. When the binary starts, it first looks for a pyvenv.cfg file next to the executable or one directory above it, and if that file has a home key, the binary is treated as belonging to a virtual environment, with the home value naming the directory of the Python executable used to create it. sys.base_prefix is then set to the prefix of the base installation, while sys.prefix is set to the directory containing pyvenv.cfg, and sys.base_exec_prefix is handled the same way relative to sys.exec_prefix. The site and sysconfig modules find the standard library and headers relative to the base prefixes but site-packages relative to sys.prefix, so the simplest venv is just a copy or symlink of the binary, a pyvenv.cfg file, and a site-packages directory. By default the environment is isolated from system site-packages unless pyvenv.cfg sets include-system-site-packages to true, in which case system site directories are added to sys.path after the environment's own.",
+      "sources": [
+        {"pep": 405, "section": "Abstract"},
+        {"pep": 405, "section": "Specification"},
+        {"pep": 405, "section": "Isolation from system site-packages"}
+      ]
+    },
+    {
+      "id": "R25",
+      "question_type": "summary",
+      "question": "Can you give an overview of Python's template string literals (t-strings): what they evaluate to, what information the resulting objects expose, and why they were introduced?",
+      "reference": "Template strings generalize f-strings by using a t (or T) prefix, but instead of producing a str they evaluate to a new immutable Template type from the string.templatelib module, so processing code can see the string parts and interpolated values before they are combined. They were introduced because f-strings give no way to intercept and transform interpolated values, which can lead to problems such as SQL injection or cross-site scripting, while t-strings enable uses like a function that escapes HTML content automatically. A Template has a strings tuple with one more item than there are interpolations, an interpolations tuple, a values property, and iteration over its non-empty string parts and interpolations; each Interpolation records the evaluated value, the original expression text, the conversion (r, s, a, or None), and the format_spec. As with f-strings, interpolations are evaluated eagerly from left to right in the enclosing scope, but deciding how to use conversion and format_spec is left to the processing code. Template has no special __str__() because there is no canonical way to turn a template into a string, and t-strings support the full formalized f-string syntax, including nested templates and all quote marks, and may be combined with the r prefix but not with u, b, or f.",
+      "sources": [
+        {"pep": 750, "section": "Abstract"},
+        {"pep": 750, "section": "Motivation"},
+        {"pep": 750, "section": "Template String Literals"},
+        {"pep": 750, "section": "The ``Template`` Type"},
+        {"pep": 750, "section": "The ``Interpolation`` Type"},
+        {"pep": 750, "section": "Interpolation Expression Evaluation"},
+        {"pep": 750, "section": "No ``Template.__str__()`` Implementation"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "captured_at_utc": "2026-10-28T00:34:24.862602+00:00",
+  "purpose": "This session's review of the 14 overlap flags from the round-1 validation of the author's first set (SHA-256 51c57155a1a6073556c13713044e69261d40c05d2a9bfbdbe5e418e8dcc1a87b), under the pre-registered rule in m9a-ragas-author-inputs-20261028.json. No question was edited by this session.",
+  "validation": "planning/evidence/m9a-ragas-set-validation-round1-20261028.json: shape valid, 11/5/5/4 types, every label a heading of its PEP and matching an indexed chunk, 14 overlap flags against 120 compared items.",
+  "criterion": "Fixed by this session before reviewing the pairs and before any scored run: a pair is the same information need when the compared question's expected answer would answer at least one of the new question's explicit asks. A shared PEP or section, or a related but different ask (a reason versus a mechanism, a different part of the same PEP), is distinct.",
+  "verdicts": [
+    {"id": "R03", "compared": "evaluation/m2/dev_retrieval_questions.json R23", "verdict": "same information need", "reason": "Both ask which value wins for a key present in both operands of the PEP 584 mapping merge."},
+    {"id": "R07", "compared": "evaluation/m2/acceptance_retrieval_questions.json A19", "verdict": "same information need", "reason": "Both ask what tells an installer that the interpreter is managed by the operating system (the PEP 668 marker)."},
+    {"id": "R08", "compared": "evaluation/m2/dev_retrieval_questions.json R03", "verdict": "same information need", "reason": "Both ask PEP 8's maximum line length for code."},
+    {"id": "R09", "compared": "evaluation/m2/dev_retrieval_questions.json R16", "verdict": "same information need", "reason": "Both ask how a dataclass field gets a fresh mutable default (default_factory)."},
+    {"id": "R10", "compared": "evaluation/m2/acceptance_retrieval_questions.json A34", "verdict": "distinct", "reason": "The new question asks how the 17-month development period is divided into phases; the compared one asks why the cadence became annual."},
+    {"id": "R11", "compared": "evaluation/m2/acceptance_retrieval_questions.json F03", "verdict": "same information need", "reason": "Both ask what arguments a WSGI application receives and what it must return."},
+    {"id": "R19", "compared": "evaluation/m2/acceptance_retrieval_questions.json A13", "verdict": "distinct", "reason": "The new question compares PEP 649 and PEP 563 semantics; the compared one asks how to write a forward reference."},
+    {"id": "R20", "compared": "evaluation/m2/dev_retrieval_questions.json R26", "verdict": "distinct", "reason": "The new question asks which f-string restrictions were lifted; the compared one asks why the parsing moved into the grammar."},
+    {"id": "R21", "compared": "evaluation/m2/acceptance_retrieval_questions.json A15", "verdict": "distinct", "reason": "The new question asks how PEP 517 and PEP 518 divide the build-system table and what to do without build-backend; the compared one asks only where build requirements are declared, which answers no full ask of the new question."},
+    {"id": "R22", "compared": "evaluation/m2/dev_retrieval_questions.json R22", "verdict": "same information need", "reason": "The compared question's answer (council size and election) answers two of the new question's explicit asks."},
+    {"id": "R23", "compared": "evaluation/m2/acceptance_retrieval_questions.json A04", "verdict": "same information need", "reason": "Both ask for exception groups and except* handling (PEP 654)."},
+    {"id": "R24", "compared": "evaluation/m2/dev_retrieval_questions.json R20", "verdict": "distinct", "reason": "The new question asks how the interpreter detects a virtual environment (pyvenv.cfg); the compared one asks how system site-packages are kept out."},
+    {"id": "R25", "compared": "evaluation/m2/dev_retrieval_questions.json R31 and evaluation/m2/acceptance_retrieval_questions.json A18", "verdict": "same information need", "reason": "Both compared questions ask how a single-file script declares dependencies in an embedded comment block, which is an explicit ask of the new question."}
+  ],
+  "replace": ["R03", "R07", "R08", "R09", "R11", "R22", "R23", "R25"],
+  "replacement_request": "Sent to the same author session (resumed, same restricted flags): replace the listed IDs with new questions of the same type, on different topics, and choose main PEPs outside a given list. The list is the union of the 87 PEP numbers labeled or named in the compared sets and the PEPs the 17 kept questions already cite; it names no question text. The reason given is 'too close to an existing question set'.",
+  "information_given_to_author_note": "The avoid list reveals PEP numbers only: no question, answer, code, prompt, or score."
+}
