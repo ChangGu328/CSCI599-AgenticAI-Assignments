@@ -1,0 +1,396 @@
+{
+  "base_revision": "d528e580a025375361fb88a87ec05608037ddb22",
+  "branch": "a2/m7-container",
+  "build_inputs_unchanged_between": "878c426 and 1b54826 (git diff empty for Dockerfile, .dockerignore, .gcloudignore, main.py, requirements.txt, src, static, data); the verifier changes in between are the platform-aware base lookup, start-time git facts, and run B's battery rule, none of which changes the arm64 scenario checks",
+  "captured_at_utc": "2026-10-28T04:26:38.351958+00:00",
+  "check": "M7 provisional checks after the review fixes (K1 to K38), before the M6 merge",
+  "commits_of_the_reports": {
+    "contract, context, run scenarios, keys A": "878c426",
+    "image v5, suite v4": "1b54826"
+  },
+  "evidence": {
+    "context": {
+      "path": "planning/evidence/m7-context-v3-20261028.json",
+      "sha256": "8a96769e5538b2b4e64254f53885e4666da5f82d2e326dcf454bbfe087f3942b"
+    },
+    "contract": {
+      "path": "planning/evidence/m7-contract-provisional-v2-20261028.json",
+      "sha256": "33e658413af136db2ff099a809caaa0c41300e24f4190f9fb0303b5c1d3ed678"
+    },
+    "image_amd64": {
+      "path": "planning/evidence/m7-image-v5-amd64-20261028.json",
+      "sha256": "bf4bfd8dcc5d6398e41f31dcaad24c29d0e370c40acae70333dc5256265d4af2"
+    },
+    "image_amd64_failed_v4": {
+      "path": "planning/evidence/m7-image-v4-amd64-20261028.json",
+      "sha256": "59423c16eac671fdf6bc42094ac29447b8135c188e9bacc51950c182fc687981"
+    },
+    "image_arm64": {
+      "path": "planning/evidence/m7-image-v5-arm64-20261028.json",
+      "sha256": "5e73e827d75c87858d3ddd9a28578d6519c2267349efd226a7f409b3d27520f1"
+    },
+    "image_arm64_v4": {
+      "path": "planning/evidence/m7-image-v4-arm64-20261028.json",
+      "sha256": "24c353efced136d9ac35544954ca74fb3acc8140df398ae9e8c870f1fe9ee87d"
+    },
+    "keys_a": {
+      "path": "planning/evidence/m7-run-keys-a-v2-20261028.json",
+      "sha256": "deb3e1bcc22c424f8ffc43e9c9b89a8a9b5c6ff37a9f9cca572d6d7430216bd1"
+    },
+    "run_no-keys": {
+      "path": "planning/evidence/m7-run-no-keys-v2-20261028.json",
+      "sha256": "f7ec53462b18d72eb2ff913e17500d13d31b1c4646ee0b5fb99b9ddf9d5be1c0"
+    },
+    "run_no-network": {
+      "path": "planning/evidence/m7-run-no-network-v2-20261028.json",
+      "sha256": "cd74cddfaea4fddca44bc6cc3bd6513e2bad4a258b17beea8266ae53f434f95c"
+    },
+    "run_port-9090": {
+      "path": "planning/evidence/m7-run-port-9090-v2-20261028.json",
+      "sha256": "e2ebdb7a5efa98df5f38c68e578714947dff5862f1bb56f2da8bdbc8d01187ee"
+    },
+    "run_read-only": {
+      "path": "planning/evidence/m7-run-read-only-v2-20261028.json",
+      "sha256": "2293f512b0a2dec3daf94734ff0d4b2ed931784415d2d302c1bc234632525281"
+    },
+    "run_read-only-no-tmp": {
+      "path": "planning/evidence/m7-run-read-only-no-tmp-v2-20261028.json",
+      "sha256": "206d2d168612a8beebc832abfe4b031d00f8856ade587930f7c0171a73e29c3e"
+    },
+    "run_sigterm-during-startup": {
+      "path": "planning/evidence/m7-run-sigterm-during-startup-v2-20261028.json",
+      "sha256": "0f19f0b1eb555f188b21add1937a6a78db146729b374d1761c252056843d384b"
+    },
+    "run_stream-at-sigterm": {
+      "path": "planning/evidence/m7-run-stream-at-sigterm-v2-20261028.json",
+      "sha256": "97792933ef49d8b960e980ccfb4824b5d0c10e3028f11b19a5057a651a02c753"
+    },
+    "run_tavily-unreachable": {
+      "path": "planning/evidence/m7-run-tavily-unreachable-v2-20261028.json",
+      "sha256": "49562102af4f4037e6f39904650e1fb8f56675b0819b0863892ba93472708119"
+    },
+    "suite_amd64": {
+      "path": "planning/evidence/m7-suite-v4-amd64-20261028.json",
+      "sha256": "7a95bfd8b9ba2bc9fb1a81e282b4af01c3857ca893ae0517a1c5b015eaac935b"
+    },
+    "suite_arm64": {
+      "path": "planning/evidence/m7-suite-v4-arm64-20261028.json",
+      "sha256": "b4fc080f53139c472da23ebcf2b4e1c9111223dfda70f0bacb1911ccd1e553df"
+    }
+  },
+  "expected_failure": "stream-at-sigterm fails until M6's K8 fix (error server_shutting_down, then done) is merged; the assertion is strict on purpose.",
+  "head_at_capture": "1b54826972258a2a362cf922447a3f5941e8ebe1",
+  "kept_failures": {
+    "image v4 amd64": "base lookup matched no base layer (fixed in 1b54826)",
+    "image v4 arm64": "passed; dirty flag true only because files were edited while it ran"
+  },
+  "not_done": [
+    "The no-key run scenarios on the linux/amd64 image (emulated): paused at the coordinator's request while the Mac ran on battery (04:25Z).",
+    "Keyed run B (M5 8-turn set, cap USD 0.60): waits for the M6 merge.",
+    "The post-M6 gate: merge origin/main, rebuild with --no-cache on both platforms, rerun every check."
+  ],
+  "provisional": true,
+  "provisional_reason": "ADR 0050: the gate reruns everything after M6 merges, on the merged code; these results never complete M7.",
+  "results": {
+    "T-CON-01": {
+      "commit": "878c426",
+      "passed": true
+    },
+    "T-CON-02_keyed_run_A": {
+      "charged_memory_mib": 487.9,
+      "cold_start_to_health_seconds": 0.986,
+      "cold_start_to_warm_seconds": 2.78,
+      "commit": "878c426",
+      "container_removed": true,
+      "exit_code": 0,
+      "health_status": "ok",
+      "image_unchanged": true,
+      "issues": [],
+      "leaks": {
+        "gitleaks": 0,
+        "real_values_found": {
+          "ANTHROPIC_API_KEY": false,
+          "GOOGLE_API_KEY": false,
+          "OPENAI_API_KEY": false,
+          "TAVILY_API_KEY": false
+        },
+        "sentinel_seen": null,
+        "tavily_pattern": 0
+      },
+      "memory_idle_mib": 234.4,
+      "memory_turn_peak_mib": null,
+      "passed": true,
+      "platform": "linux/arm64",
+      "stop_seconds": 0.353,
+      "writable_layer_mib": 253.5
+    },
+    "T-CON-02_runs_linux_arm64": {
+      "no-keys": {
+        "charged_memory_mib": 488.6,
+        "cold_start_to_health_seconds": 2.042,
+        "cold_start_to_warm_seconds": 2.043,
+        "commit": "878c426",
+        "container_removed": true,
+        "exit_code": 0,
+        "health_status": "degraded",
+        "image_unchanged": true,
+        "issues": [],
+        "leaks": {
+          "gitleaks": 0,
+          "real_values_found": null,
+          "sentinel_seen": null,
+          "tavily_pattern": 0
+        },
+        "memory_idle_mib": 91.2,
+        "memory_turn_peak_mib": 235.1,
+        "passed": true,
+        "platform": "linux/arm64",
+        "stop_seconds": 0.51,
+        "writable_layer_mib": 253.5
+      },
+      "no-network": {
+        "charged_memory_mib": 613.0,
+        "cold_start_to_health_seconds": 1.781,
+        "cold_start_to_warm_seconds": 3.028,
+        "commit": "878c426",
+        "container_removed": true,
+        "exit_code": 0,
+        "health_status": "degraded",
+        "image_unchanged": true,
+        "issues": [],
+        "leaks": {
+          "gitleaks": 0,
+          "real_values_found": null,
+          "sentinel_seen": false,
+          "tavily_pattern": 0
+        },
+        "memory_idle_mib": 232.3,
+        "memory_turn_peak_mib": 359.5,
+        "passed": true,
+        "platform": "linux/arm64",
+        "stop_seconds": 0.349,
+        "writable_layer_mib": 253.5
+      },
+      "port-9090": {
+        "charged_memory_mib": 476.0,
+        "cold_start_to_health_seconds": 1.054,
+        "cold_start_to_warm_seconds": 1.055,
+        "commit": "878c426",
+        "container_removed": true,
+        "exit_code": 0,
+        "health_status": "degraded",
+        "image_unchanged": true,
+        "issues": [],
+        "leaks": {
+          "gitleaks": 0,
+          "real_values_found": null,
+          "sentinel_seen": null,
+          "tavily_pattern": 0
+        },
+        "memory_idle_mib": 79.5,
+        "memory_turn_peak_mib": 222.5,
+        "passed": true,
+        "platform": "linux/arm64",
+        "stop_seconds": 0.316,
+        "writable_layer_mib": 253.5
+      },
+      "read-only": {
+        "charged_memory_mib": 532.6,
+        "cold_start_to_health_seconds": 1.035,
+        "cold_start_to_warm_seconds": 1.9,
+        "commit": "878c426",
+        "container_removed": true,
+        "exit_code": 0,
+        "health_status": "degraded",
+        "image_unchanged": true,
+        "issues": [],
+        "leaks": {
+          "gitleaks": 0,
+          "real_values_found": null,
+          "sentinel_seen": false,
+          "tavily_pattern": 0
+        },
+        "memory_idle_mib": 469.6,
+        "memory_turn_peak_mib": 532.6,
+        "passed": true,
+        "platform": "linux/arm64",
+        "stop_seconds": 0.303,
+        "writable_layer_mib": 0.0
+      },
+      "read-only-no-tmp": {
+        "charged_memory_mib": 134.7,
+        "cold_start_to_health_seconds": 0.886,
+        "cold_start_to_warm_seconds": 0.887,
+        "commit": "878c426",
+        "container_removed": true,
+        "exit_code": 0,
+        "health_status": "degraded",
+        "image_unchanged": true,
+        "issues": [],
+        "leaks": {
+          "gitleaks": 0,
+          "real_values_found": null,
+          "sentinel_seen": false,
+          "tavily_pattern": 0
+        },
+        "memory_idle_mib": 78.8,
+        "memory_turn_peak_mib": 134.7,
+        "passed": true,
+        "platform": "linux/arm64",
+        "stop_seconds": 0.301,
+        "writable_layer_mib": 0.0
+      },
+      "sigterm-during-startup": {
+        "charged_memory_mib": null,
+        "cold_start_to_health_seconds": null,
+        "cold_start_to_warm_seconds": null,
+        "commit": "878c426",
+        "container_removed": true,
+        "exit_code": 0,
+        "health_status": null,
+        "image_unchanged": true,
+        "issues": [],
+        "leaks": {
+          "gitleaks": 0,
+          "real_values_found": null,
+          "sentinel_seen": null,
+          "tavily_pattern": 0
+        },
+        "memory_idle_mib": null,
+        "memory_turn_peak_mib": null,
+        "passed": true,
+        "platform": "linux/arm64",
+        "stop_seconds": 0.075,
+        "writable_layer_mib": null
+      },
+      "stream-at-sigterm": {
+        "charged_memory_mib": 477.1,
+        "cold_start_to_health_seconds": 0.871,
+        "cold_start_to_warm_seconds": 1.623,
+        "commit": "878c426",
+        "container_removed": true,
+        "exit_code": 0,
+        "health_status": "degraded",
+        "image_unchanged": true,
+        "issues": [
+          "the stream open at SIGTERM ended without an error frame and done (K8)"
+        ],
+        "leaks": {
+          "gitleaks": 0,
+          "real_values_found": null,
+          "sentinel_seen": false,
+          "tavily_pattern": 0
+        },
+        "memory_idle_mib": 223.6,
+        "memory_turn_peak_mib": null,
+        "passed": false,
+        "platform": "linux/arm64",
+        "stop_seconds": 4.39,
+        "writable_layer_mib": 253.5
+      },
+      "tavily-unreachable": {
+        "charged_memory_mib": 486.2,
+        "cold_start_to_health_seconds": 1.115,
+        "cold_start_to_warm_seconds": 1.117,
+        "commit": "878c426",
+        "container_removed": true,
+        "exit_code": 0,
+        "health_status": "degraded",
+        "image_unchanged": true,
+        "issues": [],
+        "leaks": {
+          "gitleaks": 0,
+          "real_values_found": null,
+          "sentinel_seen": false,
+          "tavily_pattern": 0
+        },
+        "memory_idle_mib": 92.8,
+        "memory_turn_peak_mib": 232.7,
+        "passed": true,
+        "platform": "linux/arm64",
+        "stop_seconds": 0.385,
+        "writable_layer_mib": 253.5
+      }
+    },
+    "T-CON-02_suites_in_image": {
+      "linux/amd64": {
+        "commit": "1b54826",
+        "passed": true,
+        "platform": "linux/amd64",
+        "pytest": "658 passed, 12 skipped in 96.30s (0:01:36)",
+        "repo_files": "1326 (git ls-files)",
+        "verify_index": true
+      },
+      "linux/arm64": {
+        "commit": "1b54826",
+        "passed": true,
+        "platform": "linux/arm64",
+        "pytest": "658 passed, 12 skipped in 64.92s (0:01:04)",
+        "repo_files": "1326 (git ls-files)",
+        "verify_index": true
+      }
+    },
+    "T-SEC-02_image_part": {
+      "linux/amd64": {
+        "app_databases_scanned_as_values": 2,
+        "app_findings_unreviewed": 0,
+        "base_layers": 4,
+        "code_identical": true,
+        "commit": "1b54826",
+        "compressed_bytes": 550259697,
+        "dirty": false,
+        "forbidden_paths": [],
+        "image_id": "sha256:35db1c6128a1165078f020ac1b452209a1f4c9a328d8bc21c759d5c1279a5dbd",
+        "installed_packages_match": true,
+        "issues": [],
+        "layer_findings_reviewed": 135,
+        "layer_findings_unexplained": 0,
+        "passed": true,
+        "platform": "linux/amd64",
+        "scanner_self_test": {
+          "elf": true,
+          "gzip": true,
+          "sqlite": true,
+          "status_ok": true
+        },
+        "venv_files_matching_record": 22861
+      },
+      "linux/arm64": {
+        "app_databases_scanned_as_values": 2,
+        "app_findings_unreviewed": 0,
+        "base_layers": 4,
+        "code_identical": true,
+        "commit": "1b54826",
+        "compressed_bytes": 541909679,
+        "dirty": false,
+        "forbidden_paths": [],
+        "image_id": "sha256:56e7c49e7c7a88294f5210d8d63a6387243b7660651577cc3a943e1649e61f00",
+        "installed_packages_match": true,
+        "issues": [],
+        "layer_findings_reviewed": 120,
+        "layer_findings_unexplained": 0,
+        "passed": true,
+        "platform": "linux/arm64",
+        "scanner_self_test": {
+          "elf": true,
+          "gzip": true,
+          "sqlite": true,
+          "status_ok": true
+        },
+        "venv_files_matching_record": 22858
+      }
+    },
+    "build_context_and_upload": {
+      "cloud_build_upload_files": 83,
+      "docker_context_files": 81,
+      "passed": true,
+      "probes": 51,
+      "probes_excluded": true
+    }
+  },
+  "spend_usd": 0,
+  "supersedes": {
+    "path": "planning/evidence/m7-provisional-checks-20261027.json",
+    "why": "ADR 0055 corrections (K30 and others)"
+  }
+}

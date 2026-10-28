@@ -104,25 +104,25 @@ re-raised SIGTERM exits with code 0.
 ## Size, memory, and start time (local, provisional)
 
 Measured on this Mac with the native linux/arm64 image under `--memory 1g --cpus 1`
-(ADR 0054). Cloud Run runs linux/amd64 and is measured again in M8.
+(`planning/evidence/m7-provisional-checks-v2-20261028.json`). Cloud Run runs
+linux/amd64 and is measured again in M8.
 
 | Measure | Value |
 | --- | --- |
-| Image, compressed layers (what a registry stores) | about 542 MB (516 MiB); linux/amd64 about 550 MB |
+| Image, compressed layers (what a registry stores) | about 542 MB (517 MiB) for linux/arm64; about 550 MB for linux/amd64 |
 | Files in `/app` | 298 MB, of which the index is 267 MB; `/opt/venv` 1.1 GB uncompressed |
-| Cold start to the first `/health` 200 (from `docker run`) | 0.9 to 2.0 s; warm-up done by 3.2 s |
-| Idle memory, index loaded in place | 222 to 232 MiB |
+| Cold start to the first `/health` 200 (from `docker run`) | 0.9 to 2.0 s; warm-up done by 3.0 s |
+| Idle memory, index loaded in place | 222 to 235 MiB (79 to 93 MiB with no OpenAI key, when the index is not opened yet) |
 | Idle memory, read-only index copied to a tmpfs `/tmp` | 470 MiB |
-| Peak during a turn with no reachable provider (not a real turn) | 230 to 268 MiB |
+| Peak during a turn with no reachable provider (not a real turn) | 222 to 235 MiB; 360 MiB with all three provider keys configured (their SDKs load) |
+| Charged memory: process plus the writable layer (index copy-up, 254 MiB) | 476 to 613 MiB; 533 MiB in the read-only case (its copy is in tmpfs) |
+| Stop after SIGTERM | 0.08 s during startup; 0.3 to 0.5 s when idle |
 
 Chroma opens every index file for writing, so the first open copies the whole
 index (about 254 MiB) into the container's writable layer. On Cloud Run that layer
-is in memory. The run checks therefore add the writable layer to the measured
-memory and require the total to stay under 1 GiB. Configured provider SDKs add
-about 110 MiB on the first turn, so the charged total is about 600 MiB after one
-turn. Memory during a real turn with real providers is measured by keyed run B.
-The table above is from the first provisional run; the current figures are in the
-latest summary under `planning/evidence/`.
+is in memory, so the run checks add the writable layer to the measured memory and
+require the total to stay under 1 GiB. Memory during a real turn with real
+providers is measured by keyed run B.
 
 ## Container checks
 

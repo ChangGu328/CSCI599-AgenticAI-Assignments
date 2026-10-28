@@ -1947,17 +1947,17 @@ def base_inspect(root: Path = ROOT, platform: str | None = None) -> dict[str, An
     bases = [s.value.split()[0] for s in parse_dockerfile(dockerfile) if s.keyword == "FROM"]
     if not bases:
         return {}
-    command = [
-        "docker",
-        "image",
-        "inspect",
-        *(["--platform", platform] if platform else []),
-        bases[-1],
-    ]
+    # "name:tag@digest" stops resolving while another pull moves the tag locally;
+    # "name@digest" names the same pinned content.
+    references = [bases[-1]]
+    if "@" in bases[-1] and ":" in bases[-1].split("@")[0]:
+        references.append(bases[-1].split(":")[0] + "@" + bases[-1].split("@")[1])
+    platform_args = ["--platform", platform] if platform else []
     for _ in range(3):
-        base = docker_json(command)
-        if base:
-            return dict(base[0])
+        for reference in references:
+            base = docker_json(["docker", "image", "inspect", *platform_args, reference])
+            if base:
+                return dict(base[0])
         time.sleep(2)
     return {}
 
