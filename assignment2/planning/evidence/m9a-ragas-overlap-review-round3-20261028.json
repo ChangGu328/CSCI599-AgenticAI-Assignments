@@ -1,0 +1,41 @@
+{
+  "captured_at_utc": "2026-10-28T04:16:12.847236+00:00",
+  "purpose": "Review item E19: the overlap matcher was widened before any scored call (a whole-PEP compared label covers every section of its PEP; a compared label on an ancestor heading covers its subsections; m4 queries carry whole-PEP labels for the PEPs their text names or their criteria must cite) and the frozen set was revalidated. This session reviewed every new pair under the criterion recorded in round 1.",
+  "validation": "planning/evidence/m9a-ragas-set-validation-round3-20261028.json",
+  "questions_sha256": "6daffb7e091c29e5ac723b93519d8cbb1a4f9fdfd9823917636f256622a03476",
+  "flags": 15,
+  "criterion": "Unchanged from round 1: a pair is the same information need when the compared question's expected answer would answer at least one of the new question's explicit asks.",
+  "verdicts": [
+    {
+      "id": "R01",
+      "compared": "dev R07, acceptance A01, dry run D02",
+      "verdict": "distinct",
+      "reason": "They ask what assignment expressions are or how to bind a value inside an expression; R01 asks which scope a target binds in a comprehension and which names it may use."
+    },
+    {
+      "id": "R01",
+      "compared": "m4 document-summary (v1, v2, v3) 'Summarize PEP 572'",
+      "verdict": "distinct",
+      "reason": "A whole-PEP overview, whose expected answer need not state the comprehension scope rule or its name restrictions."
+    },
+    {
+      "id": "R19",
+      "compared": "dev R34",
+      "verdict": "distinct",
+      "reason": "R34 asks how to reference later-defined names without quotes (the forward-reference need, like A13, judged distinct in round 1); R19 asks how the two PEPs differ in what __annotations__ holds and when it is evaluated."
+    },
+    {
+      "id": "R20",
+      "compared": "m4 multi-agent (v1, v2, v3) 'what problem does PEP 701 solve'",
+      "verdict": "same information need",
+      "reason": "PEP 701's Abstract and Motivation answer that question with the list of f-string restrictions, which is exactly R20's ask."
+    },
+    {
+      "id": "R20",
+      "compared": "dev R26 (round 1: distinct)",
+      "verdict": "same information need (revised)",
+      "reason": "The expected answer to 'why were the parsing rules moved into the grammar' is the same Motivation list of restrictions; the round-1 'why versus which' distinction was too lenient. The round-1 record is kept unchanged; this record supersedes its R20 verdict."
+    }
+  ],
+  "outcome": "R20 meets the replacement rule. Replacing it needs one more author round on the owner's Claude Code account, which needs prior budget approval; the request went to the coordinator. Until a decision, the frozen set (SHA-256 6daffb7e...) is unchanged."
+}

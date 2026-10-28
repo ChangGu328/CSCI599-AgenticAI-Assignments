@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "evaluation/m9/ragas_run_20261028T060521Z_samples.json",
+      "sha256": "17930431b73d50c460bd7aa3096c900b4a65dbc6c70e79d59ca18dfdfb599bee"
+    }
+  ],
+  "git_commit": "57fb809d0ac1f184f88876ecaccffad2d50b775c",
+  "id": "01793169643134797000-43b8140fbfbe",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "M9a per-sample record of the paid run (answers, responses as scored, contexts, judge scores, routes, usage, cost), unchanged; corpus contexts in full, web contexts as URL, title, and SHA-256.",
+  "timestamp_utc": "2026-10-28T06:40:43.134811+00:00"
+}

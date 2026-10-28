@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-contract-provisional-v1-20261027.json",
+      "sha256": "43f8b6d3ee70b771ba49d2b436ebafa41a22b7ddc6948c8197e12706b4ef880a"
+    }
+  ],
+  "git_commit": "0ec322e9abf6004f92c94306da30addc84f3b8bd",
+  "id": "01793138796036923000-4e5ca2af9b9a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Provisional T-CON-01 at 0ec322e (d528e58 base, before the M6 merge): the static Dockerfile contract, both ignore allowlists, and requirements.txt against a fresh uv export of uv.lock all pass (no drift). The report's dirty flag is the recorder's own start event.",
+  "timestamp_utc": "2026-10-27T22:06:36.036934+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0062-snapshot-v2-20261028.md",
+      "sha256": "eca6257a034ba5edf5ad2a30149b61da50290d5e5736f2b2f9bcf00c63a42e8d"
+    }
+  ],
+  "git_commit": "5dc26d791918f0b741e17c30b82907c73d81aaaf",
+  "id": "01793149311727215000-6647e2910e03",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0062 addendum (Section 7, before any scored call): type-aware plan and first-pass estimates because get_document makes each summary turn read 20 to 66 contexts (plan now about 3,800 judge calls and USD 29.76); judge-only SDK retries 4 so rate limits do not turn into unrerunnable NaN; graph calls keep production settings.",
+  "timestamp_utc": "2026-10-28T01:01:51.727228+00:00"
+}

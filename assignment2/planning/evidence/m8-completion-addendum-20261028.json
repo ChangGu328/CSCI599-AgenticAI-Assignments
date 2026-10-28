@@ -1,0 +1,41 @@
+{
+  "record": "M8 completion addendum: the ledger status after the owner's B05 decision, and the owner-read memory peak",
+  "milestone": "M8",
+  "amends": "planning/evidence/m8-completion-20261028.json (sha256 f368de0719eef6b9a7e46785989a3df38a0b709db7638e13a8a435998c074650, commit 5e45c13). That record is not edited. It was written before the coordinator's status instruction and says M8 stays in progress; this addendum records the ledger status and fills its pending memory item.",
+  "branch": "a2/m8-cloud-run",
+  "built_commit": "8016915 (Cloud Build 2e7daa65, image sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411)",
+  "exception": {
+    "check": "T-LIVE-03 (live, sealed held-out suite B, run once on revision csci599-a2-00002-ngw)",
+    "result": "FAILED by the suite's every-case rule: 12 cases ran, 11 passed, 1 failed, 0 inconclusive, 0 system errors; 42 of 43 criteria passed; USD 0.959 (turns 0.443301, judge 0.515784) under the USD 1.60 cap. Recorded unchanged.",
+    "report": "planning/evidence/m8-heldout-suite-b-live-20261028T111329Z.json (sha256 5ad4e1f00c1b7db5c6995757c02f6dc9b729e4d249d29ee355616f46bfa0a337), not edited; summary planning/evidence/m8-suite-b-summary-20261028.json (sha256 e9a5a5380205c7c26e9a0a8f14f1a1b9d5917d4ff5c4202f27a17f4fb92cb0e7)",
+    "cause": "B05 (compound), criterion B05-c1: two or more distinct specialized agents in turn 1. The judge found that the supervisor routed to the Research Agent and then finished.",
+    "owner_decision": "2026-10-28T11:34:56Z (planning/prompts/2026-10-28T113456Z-m8-suite-b-b05-record-and-disclose.md, sha256 40ac8554932c185cec77c67e22aa301eae0b57bbe50621c6fc847b882d0a69bc): record and disclose; no code change, no rerun, no re-acceptance; the deployed build stays accepted; M9 and M10 continue. M9's docs/evaluation.md and M10's known limitations disclose the compound-routing weakness (audit G2, G24).",
+    "held_out_protocol": "Suite B is not rerun or rejudged. A routing fix would turn it into regression evidence and need a fresh, independently written suite.",
+    "live_multi_agent_evidence": "m8-live-full-20261028.json T-LIVE-04: web-compound-two-agents (Research, then Summary) and compound-data-research (Data, then Research); m4-live-20261027T080108Z.json (native): the page's compound example (Data, then Research)."
+  },
+  "approvals": [
+    "2026-10-28T09:54:46Z (planning/prompts/2026-10-28T095446Z-owner-approves-batch-a-deploy-asap.md, sha256 ceaa6e4b79496b5335138905d1fea8baf9ae0d06384ddf585d41d48aff54553a): deploy as soon as possible; unimportant checks may be skipped where appropriate. The checks shortened or skipped under it are listed in the completion record.",
+    "2026-10-28T11:09:56Z (planning/prompts/2026-10-28T110956Z-m8-min-instances-grading-approval.md, sha256 71f34f19c4f5e96f69ac2068b79fec54af5ddaa0b7d7c56a7e5fcce5928aa27c): one instance warm through grading.",
+    "2026-10-28T11:12:23Z (planning/prompts/2026-10-28T111223Z-m8-suite-b-cap-2usd-approval.md, sha256 60b594ddabc45dba9898e026fe00b2dcb1a6fb1ffc3a8eb7614a0e18a2b77068): suite B's cap raised to USD 2.00; it arrived after the run had started with 1.60, and the cap never bound.",
+    "2026-10-28T11:34:56Z (planning/prompts/2026-10-28T113456Z-m8-suite-b-b05-record-and-disclose.md): the decision above."
+  ],
+  "memory_peak": {
+    "value": "29% of the 2 GiB limit, about 594 MiB; about 71% headroom, above the 30% minimum of audit G33",
+    "label": "owner-read console value: the owner read the Cloud Run console (service csci599-a2, Metrics tab, Container memory utilization, asked for the maximum over 2026-10-28). The M8 session did not measure it and has no export of the series.",
+    "unspecified": [
+      "the percentile line read (maximum or 99th percentile)",
+      "the exact time window",
+      "the revision"
+    ],
+    "record": "planning/prompts/2026-10-28T114644Z-m8-memory-peak-owner-reading.md (sha256 1fbe6fd192636f772f5fffaff8a1e914f533e2532f326a8826645e0fbdd2cd02)"
+  },
+  "other_exit_checks": "As the completion record lists: T-DEP-01 ran with a stated limitation (shared project, option B, ADR 0083); T-DEP-02, T-LIVE-01, T-LIVE-02 (HTTP and browser parts), T-LIVE-04, T-LIVE-05, T-LIVE-06 (shortened to one sample per entry path), T-LIVE-07, T-LIVE-08, T-LIVE-09, T-REL-02 (live), T-SEC-02, T-UI-06 (live), and GT-01 to GT-15 passed.",
+  "ledger_status": "complete, with the T-LIVE-03 exception above, on the coordinator's instruction to complete M8 the way M6 was completed (planning/prompts/2026-10-28T114856Z-m8-coordinator-complete-status.md, sha256 5420ad74e3b6bfcf906ba94464b2ead3ef6f7d9205e7b6a4d6b601235f960f0a), which applies the owner's 11:34:56Z decision. Not every exit check passed.",
+  "application_changes_after_the_built_commit": "none. Since 8016915 only deploy/service.env (minimum instances 1 for grading), docs/sections/deployment.md, scripts/verify_live.py, tests/app/test_deploy_script.py, tests/app/test_verify_live.py, and planning records changed.",
+  "open_items": [
+    "The M8 PR: the coordinator opens it after the owner approves; no push, PR, or merge from this session.",
+    "Setting minimum instances back to 0 after grading (MIN_INSTANCES=0 ./deploy.sh --redeploy --yes), by the owner.",
+    "The grading-window proposals (daily smoke run, uptime check, budget alert, Tavily credit record): with the owner (ADR 0081, section 7; audit G34).",
+    "Audit G33 also suggests recording the measured basis in the deployment ADR; this addendum and the deployment section record it, and no ADR was edited."
+  ]
+}

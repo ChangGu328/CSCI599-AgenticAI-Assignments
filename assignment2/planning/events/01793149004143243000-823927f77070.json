@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "70348f109b46b0d2bc6c3132001fda9d87a4be63",
+  "id": "01793149004143243000-823927f77070",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M9a evaluator: src/eval/ragas_eval.py (--validate, --plan, --online), frozen_set.py, graph_samples.py, judges.py, report.py, render.py; offline tests with labeled doubles (graph path, forced providers, no truncation, NaN, failure, refusal, cost cap, judge wrapper flags, real RAGAS judge path, doc drift); docs/evaluation.md method sections with results pending the approved run and M9b.",
+  "timestamp_utc": "2026-10-28T00:56:44.143270+00:00"
+}

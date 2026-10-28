@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T095446Z-owner-approves-batch-a-deploy-asap.md",
+      "sha256": "ceaa6e4b79496b5335138905d1fea8baf9ae0d06384ddf585d41d48aff54553a"
+    }
+  ],
+  "git_commit": "b3ec8b371f44fae452ac29490330cc0fefe29f88",
+  "id": "01793181308917792000-c4019cf06eab",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instruction in the M8 session (translation): approve Batch A, go live with the deployment as soon as possible, and skip unimportant checks where appropriate; Batch A runs now, the deploy follows, and only checks that repeat an earlier pass may be skipped or shortened, each listed with its reason.",
+  "timestamp_utc": "2026-10-28T09:55:08.917812+00:00"
+}

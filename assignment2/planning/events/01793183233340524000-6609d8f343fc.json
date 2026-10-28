@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-live-full-20261028.json",
+      "sha256": "657de3d31a636e00a3ab1717ba2675eb3e0b049412fd8027015e7a645d3eabe5"
+    }
+  ],
+  "git_commit": "7730f8b590b10da23868a00fe5301aa99d28ebf5",
+  "id": "01793183233340524000-6609d8f343fc",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M8 live full group on revision csci599-a2-00001-jbk: every check passed (GT-02 to GT-12, GT-14, GT-15, T-LIVE-01, T-LIVE-02 HTTP part, T-LIVE-04, T-LIVE-05, T-LIVE-08, T-LIVE-09, T-REL-02 with ten concurrent streams, T-SEC-02, T-UI-06); 22 turns, USD 1.2324 of the 2.50 cap, 30 Tavily calls, no turn skipped, no rate limit.",
+  "timestamp_utc": "2026-10-28T10:27:13.340544+00:00"
+}

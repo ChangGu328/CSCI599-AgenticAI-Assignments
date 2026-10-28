@@ -12,6 +12,7 @@
   const QUIET_HINT_MS = 20000;
   const STOP_RETRY_MS = 6000;
   const SHUTDOWN_RETRY_MAX_MS = 30000; // the longest Retry-After the page waits out once (K8)
+  const SESSION_CHECK_MS = 250; // how long a new tab waits for another tab to claim its session
   const CHAT_URL = "api/chat";
   const HEALTH_URL = "health";
   const CHUNK_URL = "api/chunks/";
@@ -430,9 +431,17 @@
   // 416dca7, finding 1).
   const MAX_TABLE_COLUMNS = 64;
 
+  // A line that starts another block ends a table body, as in GFM, even when it holds a
+  // pipe (review of 416dca7, finding 8).
+  function startsBlock(line) {
+    const text = line.trimEnd();
+    return HEADING.test(text) || QUOTE.test(text) || RULE.test(text) || BULLET.test(text) || text.trimStart().startsWith("```") || /^Notes:\s*$/.test(text);
+  }
+
   // A GFM pipe table starting at lines[start], or null: a header row with a pipe, then
   // a delimiter row with as many cells, then the body rows (non-blank lines with a pipe).
-  function readTable(lines, start, turn) {
+  // The header and delimiter cells of a table starting at lines[start], or null.
+  function tableHead(lines, start) {
     const header = lines[start];
     const delimiter = lines[start + 1];
     if (!header.includes("|") || delimiter === undefined || !delimiter.includes("-")) return null;
@@ -440,6 +449,13 @@
     if (heads.length > MAX_TABLE_COLUMNS) return null;
     const aligns = tableCells(delimiter);
     if (heads.length !== aligns.length || !aligns.every((c) => DELIMITER_CELL.test(c))) return null;
+    return { heads, aligns };
+  }
+
+  function readTable(lines, start, turn) {
+    const head = tableHead(lines, start);
+    if (!head) return null;
+    const { heads, aligns } = head;
     const classes = aligns.map(cellAlignment);
     const row = (cells, tag) => {
       const tr = el("tr");
@@ -460,7 +476,7 @@
     table.appendChild(el("thead")).appendChild(row(heads, "th"));
     const body = el("tbody");
     let end = start + 2;
-    while (end < lines.length && lines[end].trim() && lines[end].includes("|")) {
+    while (end < lines.length && lines[end].trim() && lines[end].includes("|") && !startsBlock(lines[end])) {
       body.appendChild(row(tableCells(lines[end]), "td"));
       end += 1;
     }
@@ -491,6 +507,30 @@
     const flush = () => {
       closeLists();
       paragraph = null;
+    };
+    // The list item an indented quote, rule, or table belongs to: under an open list, a
+    // block indented right of an item's marker joins the last such item, and the lists
+    // inside it end; otherwise null, and the block ends the lists (review of 416dca7,
+    // finding 8).
+    // A block joins an item only when it reaches the item's content column (marker,
+    // then its spaces), as in CommonMark; a less indented one ends the list (U9 of the
+    // review of d1ebf4a).
+    const itemFor = (rawLine) => {
+      const columns = indentOf(rawLine.slice(0, rawLine.length - rawLine.trimStart().length));
+      if (!columns || !lists.length) return null;
+      while (lists.length > 1 && lists[lists.length - 1].content > columns) lists.pop();
+      const top = lists[lists.length - 1];
+      return top.item && top.content <= columns ? top.item : null;
+    };
+    const place = (node, rawLine) => {
+      const owner = itemFor(rawLine);
+      if (owner) {
+        owner.appendChild(node);
+        paragraph = null;
+      } else {
+        flush();
+        target().appendChild(node);
+      }
     };
     let fenceIndent = 0;
     // A code block's lines are collected and its text set once, when the fence closes
@@ -546,11 +586,10 @@
       if (quoted) {
         // A run of ">" lines is one blockquote whose lines render inline; a blank ">"
         // line starts a new paragraph in it (F7).
-        flush();
         blank = false;
         if (!quote) {
           quote = el("blockquote", "answer-quote");
-          target().appendChild(quote);
+          place(quote, raw);
           quoteParagraph = null;
         }
         const content = line.slice(quoted[0].length);
@@ -565,7 +604,10 @@
       }
       quote = null;
       const bullet = BULLET.exec(line);
-      if (blank && !bullet) closeLists();
+      // In a loose list, an indented rule or table after a blank line stays in its item,
+      // as quotes and fences do (U8 of the review of d1ebf4a).
+      const itemBlock = blank && !bullet && lists.length > 0 && (RULE.test(line) || (line.includes("|") && tableHead(lines, index) !== null)) && itemFor(raw) !== null;
+      if (blank && !bullet && !itemBlock) closeLists();
       blank = false;
       if (/^Notes:\s*$/.test(line)) {
         flush();
@@ -581,8 +623,7 @@
         continue;
       }
       if (RULE.test(line)) {
-        flush();
-        target().appendChild(el("hr", "answer-rule"));
+        place(el("hr", "answer-rule"), raw);
         continue;
       }
       const heading = HEADING.exec(line);
@@ -595,8 +636,7 @@
       }
       const table = !bullet && line.includes("|") ? readTable(lines, index, turn) : null;
       if (table) {
-        flush();
-        target().appendChild(table.node);
+        place(table.node, raw);
         index = table.end - 1;
         continue;
       }
@@ -620,6 +660,7 @@
         renderInline(item, bullet[3], turn);
         top.node.appendChild(item);
         top.item = item;
+        top.content = indentOf(line.slice(0, line.length - bullet[3].length));
         paragraph = null;
         continue;
       }
@@ -823,7 +864,10 @@
       case "skipped":
         return `The turn was stopped, so nothing was saved; conversation memory is as it was before the turn (${kind}).`;
       case "not_checked":
-        return `This turn was saved${event.write === "ok" ? " (the write was confirmed)" : ""}, but reading memory back afterwards did not finish${cause}, so the number of messages held was not checked (${kind}).`;
+        // Only a confirmed write reads as saved (review of 416dca7, finding 7).
+        return event.write === "ok"
+          ? `This turn was saved (the write was confirmed), but reading memory back afterwards did not finish${cause}, so the number of messages held was not checked (${kind}).`
+          : `No write of this turn was confirmed, and reading memory back afterwards did not finish${cause}, so it is not known whether it was saved (${kind}).`;
       case "unavailable":
         return `Conversation memory could not be read after the turn${cause} (${kind}).`;
       default:
@@ -859,7 +903,9 @@
       case "skipped":
         return "the turn was stopped, so nothing was saved";
       case "not_checked":
-        return `saved; the check afterwards did not finish${cause}`;
+        return event.write === "ok"
+          ? `saved; the check afterwards did not finish${cause}`
+          : `not known whether saved (the write was not confirmed and the check afterwards did not finish${cause})`;
       case "unavailable":
         return `memory could not be read after the turn${cause}`;
       default:
@@ -1479,6 +1525,9 @@
       case "token":
         if (data.reset) {
           turn.answer = "";
+          // The earlier progress lines describe the discarded answer; one line says the
+          // answer is being written again (review of 416dca7, finding 7).
+          turn.progress = [`The answer is being written again${data.reason ? ` (${data.reason})` : ""}...`];
           addTraceEvent(turn, { type: "token_reset", reason: data.reason, provider: data.provider });
         } else {
           if (!turn.answer) setActivity(turn, "Streaming the answer...");
@@ -1625,6 +1674,10 @@
 
   async function send(query) {
     if (state.streaming) return; // one stream at a time; the button is disabled too
+    if (!sessionReady) {
+      waitingQuery = query;
+      return;
+    }
     const problem = validate(query);
     if (problem) {
       els.formError.textContent = problem;
@@ -1806,17 +1859,24 @@
     return turn;
   }
 
-  async function restoreSession(id) {
-    const generation = state.generation;
+  const BUSY_RESTORE = "The answer that was still running when this page reloaded stops without being saved, so it is not shown here; ask again if you need it.";
+  const HISTORY_CUT_CHARS = 20000; // the history route's per-text bound, " [...]" included
+
+  async function restoreSession(id, generation = state.generation) {
     let response;
     let body = {};
     try {
       response = await fetch(historyUrl(id), { cache: "no-store" });
       body = await response.json().catch(() => ({}));
     } catch (error) {
-      if (state.generation === generation) showNotice("The earlier turns of this conversation could not be loaded (the server could not be reached). You can keep asking.", "restore");
+      // A question sent meanwhile goes on without the notice (review of 416dca7, 7).
+      if (state.generation === generation && !state.turns.length && !state.streaming) showNotice("The earlier turns of this conversation could not be loaded (the server could not be reached). You can keep asking.", "restore");
       return;
     }
+    // The answer that ran before this page loaded may still be stopping on the server
+    // (busy); a question sent now retries a busy reply briefly, as after Stop (review of
+    // 416dca7, finding 2).
+    if (state.generation === generation && body.busy) state.stoppedAt = performance.now();
     // Reset, or a question sent meanwhile, wins over a late restore.
     if (state.generation !== generation || state.turns.length || state.streaming) return;
     if (response.status === 422) {
@@ -1830,7 +1890,10 @@
     }
     const messages = Array.isArray(body.messages) ? body.messages : [];
     if (body.status === "empty" || !messages.length) {
-      if (Number(stored(SESSION_TURNS_KEY)) > 0) showNotice("The earlier conversation of this tab is no longer stored (it may have expired), so this is a new conversation.", "restore");
+      // The reload stopped this conversation's first answer (busy, nothing saved yet):
+      // say so instead of showing nothing (U5 of the review of d1ebf4a).
+      if (body.busy) showNotice(BUSY_RESTORE, "restore");
+      else if (Number(stored(SESSION_TURNS_KEY)) > 0) showNotice("The earlier conversation of this tab is no longer stored (it may have expired), so this is a new conversation.", "restore");
       store(SESSION_TURNS_KEY, "0");
       return;
     }
@@ -1852,8 +1915,22 @@
     const memory = body.memory || {};
     const where = memory.backend === "firestore" ? "Firestore" : memory.backend === "memory" ? "in-process memory" : "conversation memory";
     const notes = [`Continued this tab's conversation: ${plural(restored, "earlier turn")} restored from ${where}.`];
-    if (body.busy) notes.push("A reply in this conversation is still finishing; it will be saved when it ends and is not shown here yet.");
-    if (body.truncated) notes.push("Only the most recent messages are kept, so earlier ones are not shown.");
+    // A reload stops the answer that was running, and a stopped turn saves nothing
+    // (review of 416dca7, finding 3).
+    if (body.busy) notes.push(BUSY_RESTORE);
+    // The store keeps the latest messages, and each text is cut at a length bound
+    // (marked " [...]"): say which one cut something (finding 4).
+    if (body.truncated) {
+      // A cut text is exactly HISTORY_CUT_CHARS long with its " [...]" end; an answer
+      // that merely ends that way is not one (U7 of the review of d1ebf4a).
+      const lengthCut = messages.some((m) => {
+        const text = String(m.text || "");
+        return text.endsWith(" [...]") && Array.from(text).length >= HISTORY_CUT_CHARS;
+      });
+      const countCut = Number(body.stored_messages) > messages.length;
+      if (countCut || !lengthCut) notes.push("Only the most recent messages are kept, so earlier ones are not shown.");
+      if (lengthCut) notes.push('Very long messages are shortened; their ends are marked "[...]".');
+    }
     showNotice(notes.join(" "), "restore");
   }
 
@@ -1862,6 +1939,7 @@
     // new, empty session, never the old one (T-UI-07, G60).
     startNewSession();
     state.generation += 1;
+    waitingQuery = null; // a question waiting on the tab check is cleared with the page
     if (state.streaming) state.streaming.controller.abort();
     state.streaming = null;
     setStreaming(false);
@@ -1947,8 +2025,13 @@
       else if (store.status === "not_used_yet") facts.push("store not used yet");
       else if (store.status) facts.push(`store ${store.status}`);
       if (part.backend === "memory" && part.sessions !== undefined) facts.push(`${plural(part.sessions, "conversation")} held${part.session_limit ? ` of ${part.session_limit}` : ""}`);
-      if (part.note) facts.push(part.note);
-      else if (part.detail) facts.push(part.detail);
+      // A note that starts with the backend's name, alone or with its durability as
+      // M6's own details do ("In-process memory (not durable): ..."), does not repeat
+      // it (finding 7).
+      const note = String(part.note || part.detail || "");
+      const labels = [durable ? `${backend} (${durable}):` : "", `${backend}:`].filter((l) => backend && l);
+      const repeated = labels.find((l) => note.toLowerCase().startsWith(l.toLowerCase()));
+      if (note) facts.push(repeated ? note.slice(repeated.length).trim() : note);
       return facts.join("; ");
     }
     return part.detail || "";
@@ -2057,13 +2140,97 @@
     });
   }
 
-  const savedSession = stored(SESSION_KEY);
-  if (savedSession) {
-    useSession(savedSession);
-    restoreSession(savedSession);
-  } else {
-    startNewSession();
+  // Two open tabs never share a session: a duplicated tab copies sessionStorage, so on
+  // load the page asks the other tabs (BroadcastChannel) whether its saved session is
+  // open there, and starts a new one if a tab answers (review of 416dca7, finding 5).
+  const TAB_ID = newSessionId();
+  let checking = null; // the saved session this tab is still asking about
+  let giveUp = null; // ends this tab's own check as "open elsewhere" (U2)
+  let tabs = null;
+  try {
+    tabs = typeof BroadcastChannel === "function" ? new BroadcastChannel("a2.sessions") : null;
+  } catch (_) {
+    tabs = null;
   }
+  if (tabs) {
+    tabs.addEventListener("message", (event) => {
+      const message = event.data || {};
+      if (message.type !== "who" || message.tab === TAB_ID || message.session !== state.sessionId) return;
+      // Two tabs asking about one session at once (a browser restoring its tabs): the
+      // lower tab ID keeps it. Whichever tab hears the other's question settles it, so
+      // exactly one tab starts a new session (U2 of the review of d1ebf4a).
+      if (checking === message.session && String(message.tab) < TAB_ID) {
+        if (giveUp) giveUp();
+        return;
+      }
+      tabs.postMessage({ type: "mine", session: message.session, tab: TAB_ID });
+    });
+  }
+
+  function sessionOpenElsewhere(id) {
+    return new Promise((resolve) => {
+      if (!tabs) return resolve(false);
+      const answer = (event) => {
+        const message = event.data || {};
+        if (message.type === "mine" && message.session === id && message.tab !== TAB_ID) done(true);
+      };
+      const done = (found) => {
+        window.clearTimeout(timer);
+        tabs.removeEventListener("message", answer);
+        checking = null;
+        giveUp = null;
+        resolve(found);
+      };
+      checking = id;
+      giveUp = () => done(true);
+      const timer = window.setTimeout(() => done(false), SESSION_CHECK_MS);
+      tabs.addEventListener("message", answer);
+      tabs.postMessage({ type: "who", session: id, tab: TAB_ID });
+    });
+  }
+
+  // Until the saved session is settled, a question waits and goes out right after, so
+  // it never lands in another tab's conversation (U3).
+  let sessionReady = false;
+  let waitingQuery = null;
+
+  function sessionSettled() {
+    sessionReady = true;
+    const query = waitingQuery;
+    waitingQuery = null;
+    if (query !== null) send(query);
+  }
+
+  async function startSession() {
+    const savedSession = stored(SESSION_KEY);
+    if (!savedSession) {
+      startNewSession();
+      sessionSettled();
+      return;
+    }
+    // A reload stops the answer that was running; one asked right away retries a busy
+    // reply briefly, as after Stop (finding 2).
+    state.stoppedAt = performance.now();
+    useSession(savedSession);
+    const generation = state.generation;
+    const elsewhere = await sessionOpenElsewhere(savedSession);
+    // Reset during the check wins: it already started a new session, so nothing of the
+    // saved one is restored into it (U1 of the review of d1ebf4a).
+    if (state.generation !== generation) {
+      sessionSettled();
+      return;
+    }
+    if (elsewhere) {
+      startNewSession();
+      // Its own kind, so a question that waited for the check does not clear it (U3).
+      showNotice("This tab is a copy of another open tab, so it starts its own conversation; the other tab keeps the earlier one.", "copy");
+    } else {
+      restoreSession(savedSession, generation);
+    }
+    sessionSettled();
+  }
+
+  startSession();
   updateCounter();
   refreshHealth();
 })();

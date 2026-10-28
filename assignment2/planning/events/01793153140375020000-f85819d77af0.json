@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "f8891ead0e1cf0b3155740ded348b9eb0685d697",
+  "id": "01793153140375020000-f85819d77af0",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "K16/K19/K37: the in-image suite's verification image gets only tracked files (git ls-files; an explicit allowlist in a standalone copy), never the runtime paths and never a credential-like or raw-output name, tested with planted git-ignored files in a real temporary repository; every build and run of the suite uses the image's own platform, so a linux/amd64 image is verified as amd64.",
+  "timestamp_utc": "2026-10-28T02:05:40.375031+00:00"
+}

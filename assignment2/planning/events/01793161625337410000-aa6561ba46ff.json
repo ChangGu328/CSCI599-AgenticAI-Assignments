@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "1b54826972258a2a362cf922447a3f5941e8ebe1",
+  "id": "01793161625337410000-aa6561ba46ff",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Deployment docs: current local measurements from the summary v2 (sizes for both platforms, idle, turn, and charged memory, stop times).",
+  "timestamp_utc": "2026-10-28T04:27:05.337422+00:00"
+}

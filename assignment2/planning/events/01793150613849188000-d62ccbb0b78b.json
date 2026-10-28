@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0064-snapshot-20261028.md",
+      "sha256": "164278a0b9214074547ec4cf98d919fa307e8a877c1ac1a695ca8348177e22b3"
+    }
+  ],
+  "git_commit": "da0960264fc63a073540403fd3423fc16e380926",
+  "id": "01793150613849188000-d62ccbb0b78b",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0064: owner-approved M9a run (option A, cap USD 45); agent-chosen mode: parallel configurations with at most two judge passes per judge provider at once; stop and fail on the cost cap, unmetered judge usage, judge infrastructure failures (rate limit, server, connection, timeout, credentials, not found, configuration), or a raising graph turn; judge parse failures stay NaN; provider attempt failures counted per configuration.",
+  "timestamp_utc": "2026-10-28T01:23:33.849208+00:00"
+}

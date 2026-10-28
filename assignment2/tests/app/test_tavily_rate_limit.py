@@ -126,6 +126,9 @@ async def test_no_wait_past_the_tool_call_deadline() -> None:
     assert sleeps.waits == []
 
 
+HTTP_DATE_FIVE_MINUTES_AHEAD = "http-date-five-minutes-ahead"
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("header", "settings"),
@@ -134,16 +137,17 @@ async def test_no_wait_past_the_tool_call_deadline() -> None:
         ("4", {}),
         # Longer than TAVILY_RATE_LIMIT_MAX_WAIT_SECONDS.
         ("12", {"tavily_call_timeout_seconds": 30.0}),
-        # An HTTP date further away than the maximum wait.
-        (
-            format_datetime(datetime.now(UTC) + timedelta(minutes=5), usegmt=True),
-            {"tavily_call_timeout_seconds": 30.0},
-        ),
+        # An HTTP date further away than the maximum wait. It is written when the test
+        # runs, not at collection: a slow run once reached this case more than five
+        # minutes after collection, when that date had passed.
+        (HTTP_DATE_FIVE_MINUTES_AHEAD, {"tavily_call_timeout_seconds": 30.0}),
     ],
 )
 async def test_a_retry_after_that_does_not_fit_is_not_waited(
     header: str, settings: dict[str, Any]
 ) -> None:
+    if header == HTTP_DATE_FIVE_MINUTES_AHEAD:
+        header = format_datetime(datetime.now(UTC) + timedelta(minutes=5), usegmt=True)
     server = FakeTavilyServer()
     async with server.running():
         client, sleeps = await ready_client(server, **settings)

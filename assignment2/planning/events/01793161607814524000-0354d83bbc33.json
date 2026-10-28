@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9a-e42-scratch-merge-check-v2-20261028.json",
+      "sha256": "9baba2f4eee537297f13da2acdc2b52335efaef6ff2cadc3fecbda1bc9bdf2b9"
+    }
+  ],
+  "git_commit": "49db0f62c413302658172e2d809d8fb287a6304f",
+  "id": "01793161607814524000-0354d83bbc33",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "E42 full suite on an uncommitted scratch merge of 49db0f6 with a2/m6-state-acceptance 0dde29a: 1154 passed, 3 failed only in M6's own test_ui_doubles_harness.py (failing on M6 alone too); every M9 test passed; scratch worktree removed.",
+  "timestamp_utc": "2026-10-28T04:26:47.814539+00:00"
+}

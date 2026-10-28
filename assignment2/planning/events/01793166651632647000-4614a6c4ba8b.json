@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T055051Z-coordinator-m6-merged-run-m9a.md",
+      "sha256": "e4077958e11a62a3de12ee1e6d3be7a2629d7df62ffb75bd6893e3a8e1990390"
+    }
+  ],
+  "git_commit": "2791609baaf15519aa819a44bb0da96cf2104f33",
+  "id": "01793166651632647000-4614a6c4ba8b",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator: M6 merged to main (PR #31, 02d9a38); merge origin/main with a merge commit, recheck the live_check coupling, E42 capture, import boundary, and the offline checks on the merged code, then run the owner-approved paid run once (option A, cap USD 45, set v2) after power and sleep checks; then results into docs, exact-head checks, draft PR comment.",
+  "timestamp_utc": "2026-10-28T05:50:51.632661+00:00"
+}

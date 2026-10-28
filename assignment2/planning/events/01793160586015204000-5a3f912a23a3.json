@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "9b55602ce3c81b0774782db2043f1e888e61dae1",
+  "id": "01793160586015204000-5a3f912a23a3",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M9a E42 fix in src/eval only: RecordingTavily records web texts by URL; ContextTexts recovers chunk texts from the same index by chunk ID and joins them with the final state's source metadata; a sample with an unrecoverable or mismatched text fails and stops the run; graph rate-limit and corpus-tool failures stop the run; comparison count derived from the pre-registered files instead of pinned.",
+  "timestamp_utc": "2026-10-28T04:09:46.015217+00:00"
+}

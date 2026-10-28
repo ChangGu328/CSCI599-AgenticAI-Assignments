@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "657279906c72fde48744d30b73cac3574daa9545",
+  "id": "01793161064929668000-36948cc69117",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M9a review fixes: E10 comparison cells with n and conservative mean, E13 write probe and crash report, E15 judge gate 1 and rate-limit stop, E16 and E17 labels, E18 cap validation, E19 widened overlap matcher, E43 application-set digests, E44 index check and manifest; regression tests; docs and set README updated.",
+  "timestamp_utc": "2026-10-28T04:17:44.929685+00:00"
+}

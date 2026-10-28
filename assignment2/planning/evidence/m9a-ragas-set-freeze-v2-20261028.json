@@ -1,0 +1,51 @@
+{
+  "captured_at_utc": "2026-10-28T04:55:42.418341+00:00",
+  "purpose": "Freeze record of the M9a RAGAS question set v2 (T-EVAL-01), which supersedes the v1 freeze. The runner refuses v1 and accepts only a set whose SHA-256 equals questions_sha256 below. Written before any scored call.",
+  "questions_file": "evaluation/m9/ragas_questions_v2.json",
+  "questions_sha256": "20995cfb698a893894ea375bc12b2077b59b1c93b3c27556aca064a4981c8a1b",
+  "set_type": "m9-ragas-frozen",
+  "corpus_commit": "018ddd7eb73daef5b31ccc557cafdda97bf387ba",
+  "questions": 25,
+  "type_counts": {"fact": 11, "rationale": 5, "multi": 5, "summary": 4},
+  "supersedes": {
+    "questions_file": "evaluation/m9/ragas_questions.json",
+    "questions_sha256": "6daffb7e091c29e5ac723b93519d8cbb1a4f9fdfd9823917636f256622a03476",
+    "freeze_record": "planning/evidence/m9a-ragas-set-freeze-20261028.json",
+    "reason": "Its R20 asked for the same facts as the evaluation/m4 multi-agent query 'what problem does PEP 701 solve' and dev R26, under the pre-registered criterion (planning/evidence/m9a-ragas-overlap-review-round3-20261028.json). Both v1 files and records stay unchanged."
+  },
+  "change": "Only R20 differs from v1: a multi question on PEPs 318 and 3129 (how class decorators extended function decorator syntax, and why they came later than function decorators). Its sources: 318 Motivation, Background, Current Syntax; 3129 Abstract, Rationale, Semantics, Implementation.",
+  "authorship": {
+    "approval": "planning/prompts/2026-10-28T041437Z-m9a-r20-replacement-approval.md (owner, cap USD 8 of Claude Code account spend)",
+    "author": "The same independent author session as rounds 1 and 2 (session 70e8e40c), resumed in the same folder with the same restricted flags (--restricted, --tools Read,Grep,Glob,Write,Edit, empty strict MCP configuration, --permission-prompts none), plus --max-budget-usd.",
+    "requests": [
+      {"path": "evaluation/m9/authoring/round3_request.txt", "sha256": "b52f9d69ba458ca3ec6da07b5a401e64da8a59f980bec276da47c7656cc43c9b", "note": "Replace R20 only, same type, a different topic, no cited PEP among the 103 PEPs used by the development sets, the grader tasks, the other 24 questions, or the old R20; read every cited section."},
+      {"path": "evaluation/m9/authoring/round3_continuation_request.txt", "sha256": "ae9f70cdad5354b2829e8d517bbc3e35b634240585cfb3d197c8eb1f255d99d5", "note": "The first attempt was stopped at 04:28Z on the coordinator's battery instruction after 6 calls and one edit; the continuation re-checked the new R20 and wrote the report."}
+    ],
+    "tool_calls": {"path": "evaluation/m9/authoring/author_tool_calls_round3.json", "sha256": "797987fdcd252f931bba55449a85895f90449640ac8ef748261322692a01cbec", "stopped_attempt": 6, "continuation": 11, "errors": 0, "permission_denials": 0, "absolute_paths_outside_folder": 0},
+    "author_report": {"path": "evaluation/m9/authoring/AUTHOR_REPORT_round3.md", "sha256": "6ee0eb9b942afef3f4093e9a5bd39074a182d1aabbacc0aa3fbfa9e1f6e3df39"},
+    "cost": {
+      "cli_reported_total_cost_usd_after_round3": 7.1163,
+      "reading": "For a resumed session the CLI's total_cost_usd is cumulative over the whole session: the per-invocation token totals in the session transcript fit 2.80 after round 1, 4.65 after round 2, and 7.12 after round 3. Round 3 (the stopped attempt and the continuation) therefore cost about USD 2.47, within the USD 8 cap.",
+      "correction": "The v1 freeze record and the earlier disclosure gave round 2 as USD 4.65; that figure was the session total. Round 2 alone cost about USD 1.85, so rounds 1 and 2 cost about USD 4.65 in all, not USD 7.45. All three rounds together: about USD 7.12."
+    }
+  },
+  "validation": {"path": "planning/evidence/m9a-ragas-set-validation-v2-20261028.json", "sha256": "b4458af8cdc78b54c38a004f3ea213fab247ecd748bbf1cff7d0bbbadde90c3b", "labels_valid": true, "matcher": "the widened matcher of ADR 0067 (exact, whole-PEP, and ancestor-heading labels; m4 PEP labels)", "flags": 11, "flags_on_r20": 0},
+  "reference_support": "This session checked the new R20 reference against its seven cited sections: the @ syntax and its equivalence without the intermediate assignment, bottom-to-top order, decorator factories (318 Current Syntax); class decorators judged obscure and unnecessary thanks to metaclasses, Guido unconvinced, only function and method decorators in 2.4 (318 Motivation, Background; 3129 Rationale); the same semantics for classes with A = foo(bar(A)) (3129 Semantics); the decorated grammar rule against an ambiguity (3129 Implementation); re-evaluation and the reasons (fragile metaclass emulation, metaclasses inherited, Zope) (3129 Rationale). All supported. The six round-1 references written without reading are covered by planning/evidence/m9a-reference-support-review-20261028.json.",
+  "overlap_verdicts": {
+    "criterion": "Unchanged from round 1: a pair is the same information need when the compared question's expected answer would answer at least one of the new question's explicit asks.",
+    "distinct_pairs_with_reasoning": [
+      {"id": "R01", "compared": "evaluation/m2/dev_retrieval_questions.json R07", "reason": "R07 asks how to bind a value inside an expression (assignment expressions exist); R01 asks which scope a comprehension target binds in and which names it may use. R07's answer does not state either."},
+      {"id": "R01", "compared": "evaluation/m2/acceptance_retrieval_questions.json A01", "reason": "The same as R07: what assignment expressions are for, not their comprehension scope rule or name restrictions."},
+      {"id": "R01", "compared": "evaluation/m2/dev_ragas_dry_run.json D02", "reason": "D02 asks what the walrus operator does and its formal name; neither is an ask of R01."},
+      {"id": "R01", "compared": "evaluation/m4 document-summary v1, v2, v3 'Summarize PEP 572'", "reason": "A whole-PEP overview whose expected answer need not state the comprehension scope rule or its name restrictions; the m4 criteria check only content keys."},
+      {"id": "R19", "compared": "evaluation/m2/dev_retrieval_questions.json R34", "reason": "R34 asks how to reference later-defined names without quotes (the forward-reference need, the same as acceptance A13, judged distinct in round 1); R19 asks how PEP 649 and PEP 563 differ in what __annotations__ holds and when it is evaluated, which R34's answer does not compare."},
+      {"id": "R19", "compared": "acceptance A13", "reason": "Round 1: A13 asks how to write a forward reference; R19 compares the two PEPs' semantics."},
+      {"id": "R10", "compared": "acceptance A34", "reason": "Round 1: A34 asks why the cadence became annual; R10 asks how the 17-month development period is divided."},
+      {"id": "R21", "compared": "acceptance A15", "reason": "Round 1: A15 asks only where build requirements are declared, which answers no full ask of R21."},
+      {"id": "R24", "compared": "dev R20", "reason": "Round 1: dev R20 asks how system site-packages are kept out; R24 asks how the interpreter detects a virtual environment."}
+    ],
+    "same_need_resolved": "R20 (v1) versus the m4 PEP 701 query and dev R26: replaced in v2."
+  },
+  "edits_by_this_session": "None. This session did not change any question, reference, or label; it copied the author's file byte for byte.",
+  "frozen": "From this record on, v2 is not edited. A change means a new file with a new name and a new freeze record."
+}

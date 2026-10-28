@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9a-post-merge-recheck-20261028.json",
+      "sha256": "142bc348105866a44672f40041d120edc5b72e83fd4d8f620b038cb97e83c763"
+    }
+  ],
+  "git_commit": "8e9126e74764f41fc3cca64425bf0cf0eca5d875",
+  "id": "01793167433445161000-4b8766f2b0d6",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Post-merge rechecks at 8e9126e (merge 77f5527 of origin/main 02d9a38): coupling compatible, E42 recovery and fail-closed tests pass on M6 code, import boundary holds with heldout.py present, all seven offline checks exit 0; a test-double index race was fixed.",
+  "timestamp_utc": "2026-10-28T06:03:53.445185+00:00"
+}

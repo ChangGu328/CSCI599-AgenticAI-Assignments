@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-suite-b-release-20261028.json",
+      "sha256": "23d92437a9a586f511351b3d4ad7b13776ef6762c17b28b70cffbf50b2f50672"
+    }
+  ],
+  "git_commit": "d25f5000e11ce14d5c73110e1cbade6ec5709ce5",
+  "id": "01793185779067720000-cc92cc2f4d13",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "M8 suite B release: opened 2026-10-28T11:09:09Z from the coordinator's handoff folder after shasum verified both files against the committed commitment; the full and durable groups had passed within their caps and the freeze was unchanged; serving revision recorded before the run.",
+  "timestamp_utc": "2026-10-28T11:09:39.067737+00:00"
+}

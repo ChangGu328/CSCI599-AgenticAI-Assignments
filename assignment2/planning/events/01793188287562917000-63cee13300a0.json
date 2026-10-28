@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "d2830d25c57f58f5fa8362f30f5ba6ae3c5e76e2",
+  "id": "01793188287562917000-63cee13300a0",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "README.md status paragraph: M0 to M8 complete; the service runs on Cloud Run with durable Firestore memory and the live checks and grader tasks pass there; M8's one disclosed failed check (sealed suite B, 11 of 12; B05 sent a compound question to one agent) is recorded and disclosed without a fix, citing the M8 completion addendum and the deployment section.",
+  "timestamp_utc": "2026-10-28T11:51:27.562932+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "4a6dd85dc91f9a526639ed7b4e190ac48f5fb584",
+  "id": "01793140352234969000-88aa786efd33",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "verify_container.py: full-coverage Gitleaks (a per-path probe with a random fake token finds the files the default rules skip by name; those are rescanned under neutral names and mapped back), a venv integrity check against every wheel RECORD hash, base-image attribution of inherited environment entries, and run expectations judged after the chunk request (the warm-up opens the index only with an OpenAI key); read-only scenarios use a sentinel OpenAI key aimed at a closed local port. Four new unit tests.",
+  "timestamp_utc": "2026-10-27T22:32:32.234984+00:00"
+}

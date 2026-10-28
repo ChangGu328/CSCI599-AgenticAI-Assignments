@@ -1,0 +1,113 @@
+{
+  "captured_at_utc": "2026-10-28T00:40:17.362992+00:00",
+  "compared_items": 120,
+  "distinct_main_peps": 24,
+  "heading_problems": [],
+  "index_problems": [],
+  "labels_valid": true,
+  "network_calls": 0,
+  "overlap_flags": [
+    {
+      "compared_id": "A34",
+      "compared_source": "evaluation/m2/acceptance_retrieval_questions.json",
+      "id": "R10",
+      "jaccard": 0.13,
+      "reasons": [
+        "shared labels PEP 602 'annual release cadence'"
+      ]
+    },
+    {
+      "compared_id": "A13",
+      "compared_source": "evaluation/m2/acceptance_retrieval_questions.json",
+      "id": "R19",
+      "jaccard": 0.04,
+      "reasons": [
+        "shared labels PEP 563 'abstract'; PEP 649 'abstract'; PEP 649 'overview'"
+      ]
+    },
+    {
+      "compared_id": "R26",
+      "compared_source": "evaluation/m2/dev_retrieval_questions.json",
+      "id": "R20",
+      "jaccard": 0.118,
+      "reasons": [
+        "shared labels PEP 701 'motivation'"
+      ]
+    },
+    {
+      "compared_id": "A15",
+      "compared_source": "evaluation/m2/acceptance_retrieval_questions.json",
+      "id": "R21",
+      "jaccard": 0.04,
+      "reasons": [
+        "shared labels PEP 517 'source trees'; PEP 518 'build-system table'"
+      ]
+    },
+    {
+      "compared_id": "R20",
+      "compared_source": "evaluation/m2/dev_retrieval_questions.json",
+      "id": "R24",
+      "jaccard": 0.048,
+      "reasons": [
+        "shared labels PEP 405 'isolation from system site-packages'"
+      ]
+    }
+  ],
+  "pep_overlap_information": {
+    "frozen_set_peps": [
+      308,
+      380,
+      405,
+      420,
+      440,
+      448,
+      465,
+      475,
+      479,
+      484,
+      498,
+      517,
+      518,
+      526,
+      563,
+      570,
+      572,
+      601,
+      602,
+      604,
+      616,
+      618,
+      649,
+      678,
+      701,
+      750,
+      758,
+      765,
+      3134
+    ],
+    "shared_peps": [
+      405,
+      440,
+      484,
+      498,
+      517,
+      518,
+      563,
+      570,
+      572,
+      602,
+      618,
+      649,
+      701
+    ]
+  },
+  "questions": 25,
+  "questions_file": "evaluation/m9/ragas_questions.json",
+  "questions_sha256": "6daffb7e091c29e5ac723b93519d8cbb1a4f9fdfd9823917636f256622a03476",
+  "type_counts": {
+    "fact": 11,
+    "multi": 5,
+    "rationale": 5,
+    "summary": 4
+  }
+}

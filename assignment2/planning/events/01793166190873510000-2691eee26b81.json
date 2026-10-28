@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-completion-20261028.json",
+      "sha256": "66dc290b1ab5272cb2f8887bb673072b83da313eb6a032ac989ce553bc288d7d"
+    }
+  ],
+  "git_commit": "2d9465f82aeb1a66d3fbe2661062deb4769f8900",
+  "id": "01793166190873510000-2691eee26b81",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M6 completion record planning/evidence/m6-completion-20261028.json: every exit check passes except T-LIVE-03 (held-out suite A, 9 of 12 cases, 42 of 45 criteria, recorded unchanged), so the record says passed false; it states the owner's scope (suite A applies to the frozen build faf028b before the minor page fixes; M8's sealed suite B is the final acceptance), that the 802ff9b null-limit wording (finding 7) is in the freeze and findings 2 to 6 and 8 are not, the spend (USD 1.208607 of 3.20), and what is not done. The M6 milestone status is left in_progress until the coordinator or the owner decides how the T-LIVE-03 result counts. README status line updated.",
+  "timestamp_utc": "2026-10-28T05:43:10.873530+00:00"
+}

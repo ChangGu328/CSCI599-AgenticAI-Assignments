@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "c4437e89a6f21fd459cc8e743ce0904651fbad4f",
+  "id": "01793163429324978000-85c2560d452e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "src/eval/frozen_set.py refuses superseded sets (v1); tests, docs, runner usage, and the set README name evaluation/m9/ragas_questions_v2.json and its freeze record.",
+  "timestamp_utc": "2026-10-28T04:57:09.324993+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-exact-head-checks-b7eb62e-20261028.json",
+      "sha256": "72aba75a5000ac0cbe04e7d45958dba141233710791c1be6ad61b3f1780601e8"
+    }
+  ],
+  "git_commit": "b7eb62ecb108c2e7b290b09d22e094c9a3a0f58c",
+  "id": "01793190836303218000-c0722c143774",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Exact-head check set at b7eb62e (M9 complete, origin/main 734b70e merged): recorder runs (pytest, ruff, format, mypy, foundation, dependency audit, compatibility offline) all exit 0; standalone copy (uv sync, foundation, workflow check, pytest 1444 passed, 2 skipped) passes; Gitleaks on the Assignment 2 history and the full history report no leaks.",
+  "timestamp_utc": "2026-10-28T12:33:56.303230+00:00"
+}

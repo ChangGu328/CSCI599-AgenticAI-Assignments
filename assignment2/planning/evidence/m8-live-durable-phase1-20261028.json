@@ -1,0 +1,414 @@
+{
+  "schema": "a2-m8-live/1",
+  "tool": {
+    "path": "scripts/verify_live.py",
+    "sha256": "92481155ce052d4a2bf52079bc6765eb90d8bd32b9e0be5964e47f8e18468c8f"
+  },
+  "suite": {
+    "path": "evaluation/m8/live_checks_v1.json",
+    "sha256": "d7fb80a575ea9d9549f936d86932fc15ab003235c4cac08c2349232a922a7ac9"
+  },
+  "run": {
+    "started_at": "2026-10-28T10:28:10.648+00:00",
+    "finished_at": "2026-10-28T10:28:16.279+00:00",
+    "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+    "groups": [
+      "durable"
+    ],
+    "git_start": {
+      "commit": "a333c3074f3dd545fa1523512f3fe3e49a1ffb09",
+      "dirty": false
+    },
+    "git_end": {
+      "commit": "a333c3074f3dd545fa1523512f3fe3e49a1ffb09",
+      "dirty": false
+    },
+    "max_turns": 50,
+    "turn_timeout_seconds": 330.0,
+    "metadata_db": "data/generated/peps.sqlite",
+    "client_requests": 9
+  },
+  "health_at_start": {
+    "status": "ok",
+    "service": "csci599-a2",
+    "started_at": "2026-10-28T10:11:19+00:00",
+    "checked_at": "2026-10-28T10:28:10+00:00",
+    "identity": {
+      "started_at": "2026-10-28T10:11:19+00:00",
+      "revision": null,
+      "instance_id": null,
+      "source_commit": null
+    },
+    "components": {
+      "configuration": {
+        "status": "ok"
+      },
+      "usage_limits": {
+        "status": "ok",
+        "state": "ok",
+        "turns_per_hour_per_client": 120,
+        "daily_spend_limit_usd": 5.0,
+        "spent_today_usd": 1.444581,
+        "resets_at_utc": "2026-10-29T00:00:00+00:00",
+        "scope": "this instance",
+        "refused": {
+          "rate_limited": 0,
+          "spend_limit_reached": 0
+        }
+      },
+      "frontend": {
+        "status": "ok"
+      },
+      "graph": {
+        "status": "ok"
+      },
+      "providers": {
+        "status": "ok",
+        "detail": {
+          "openai": {
+            "status": "ok",
+            "configured": true,
+            "circuit": "closed",
+            "model": "gpt-6-sol"
+          },
+          "anthropic": {
+            "status": "ok",
+            "configured": true,
+            "circuit": "closed",
+            "model": "claude-sonnet-5-5"
+          },
+          "google": {
+            "status": "ok",
+            "configured": true,
+            "circuit": "closed",
+            "model": "gemini-3.8-flash"
+          }
+        }
+      },
+      "vector_index": {
+        "status": "ok",
+        "detail": ""
+      },
+      "metadata_db": {
+        "status": "ok"
+      },
+      "tavily_mcp": {
+        "status": "ok",
+        "state": "available",
+        "detail": "",
+        "tools": [
+          "tavily_crawl",
+          "tavily_extract",
+          "tavily_map",
+          "tavily_research",
+          "tavily_search"
+        ],
+        "error_kind": null
+      },
+      "conversation_memory": {
+        "status": "ok",
+        "detail": "Firestore (durable): conversations survive instance replacement and expire 30 days after their last turn. If the store cannot be read, a turn answers without earlier turns and says so.",
+        "backend": "firestore",
+        "durable": true,
+        "configured_backend": null
+      }
+    }
+  },
+  "checks": {
+    "GT-05": {
+      "status": "failed",
+      "passed": false,
+      "note": "",
+      "criteria": []
+    },
+    "GT-12": {
+      "status": "passed",
+      "passed": true,
+      "note": "",
+      "criteria": [
+        {
+          "name": "empty_rejected_422",
+          "passed": true,
+          "detail": "http 422, message Please enter a question; the message is empty."
+        },
+        {
+          "name": "oversized_rejected_422",
+          "passed": true,
+          "detail": "http 422, message The message has 8,001 characters; the limit is 8,000. Please shorten it."
+        }
+      ]
+    },
+    "GT-13": {
+      "status": "failed",
+      "passed": false,
+      "note": "",
+      "criteria": []
+    },
+    "T-LIVE-01": {
+      "status": "passed",
+      "passed": true,
+      "note": "",
+      "criteria": [
+        {
+          "name": "health_http_200",
+          "passed": true,
+          "detail": "http 200"
+        },
+        {
+          "name": "health_status_ok",
+          "passed": true,
+          "detail": "degraded []"
+        },
+        {
+          "name": "memory_firestore_durable",
+          "passed": true,
+          "detail": "backend firestore, durable True, status ok"
+        },
+        {
+          "name": "providers_all_configured",
+          "passed": true,
+          "detail": "configured with closed circuits: ['anthropic', 'google', 'openai']"
+        },
+        {
+          "name": "tavily_configured",
+          "passed": true,
+          "detail": "{'openai': True, 'anthropic': True, 'google': True, 'tavily': True}"
+        },
+        {
+          "name": "page_loads",
+          "passed": true,
+          "detail": "http 200, 0.033 s"
+        }
+      ]
+    },
+    "T-LIVE-02": {
+      "status": "passed",
+      "passed": true,
+      "note": "HTTP part only (UI-07); the full chat flow is a separate browser check.",
+      "criteria": [
+        {
+          "name": "page_served",
+          "passed": true,
+          "detail": "http 200, 0.033 s"
+        },
+        {
+          "name": "relative_asset_urls",
+          "passed": true,
+          "detail": "absolute []"
+        },
+        {
+          "name": "asset_app.js",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "relative_api_url",
+          "passed": true,
+          "detail": "app.js posts to the same origin"
+        },
+        {
+          "name": "asset_styles.css",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "T-LIVE-07": {
+      "status": "recorded",
+      "passed": null,
+      "note": "Phase 1 recorded; force new instances (./deploy.sh --redeploy, with approval), then run --durable-phase followup with the same state file.",
+      "criteria": [
+        {
+          "name": "turn1_completed",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "T-SEC-02": {
+      "status": "passed",
+      "passed": true,
+      "note": "",
+      "criteria": [
+        {
+          "name": "no_key_shaped_strings_received",
+          "passed": true,
+          "detail": "0 matches over 9 requests (values never recorded)"
+        }
+      ]
+    }
+  },
+  "passed": false,
+  "not_covered_here": [
+    "T-LIVE-02 browser part (a browser run on the live URL)",
+    "T-LIVE-03 scoring (the sealed suite's own criteria)",
+    "T-SEC-02 image part (M7)",
+    "T-DEP-01 (the README checklist walk)"
+  ],
+  "extra": {
+    "page_examples": [
+      "What does PEP 8 recommend for naming functions and variables?",
+      "How many PEPs have the status Final?",
+      "Summarize PEP 572.",
+      "What is new in the latest Python release?",
+      "How many Standards Track PEPs are currently Accepted, and what problem does PEP 701 solve?",
+      "Summarize recent news coverage about the Python programming language from the past month.",
+      "Summarize this page: https://docs.python.org/3/tutorial/venv.html"
+    ]
+  },
+  "spend": {
+    "server_usd": 0.001301,
+    "client_recomputed_usd": 0.001301,
+    "embedding_usd_estimate": 0.0,
+    "max_usd": 0.15,
+    "prices_verified_on": "2026-10-25",
+    "turns_sent": 1,
+    "turns_skipped": [],
+    "rate_limited": false,
+    "tavily_calls": 0,
+    "tavily_credits_estimate": 0,
+    "note": "USD excludes Tavily credits; server_usd is the trace's priced usage."
+  },
+  "turns": [
+    {
+      "key": "durable-turn1",
+      "query": "Please remember the code word heliotrope-4127 for later in this conversation. Just confirm that you will remember it.",
+      "session_id_suffix": "e3fc66",
+      "started_at": "2026-10-28T10:28:11.185+00:00",
+      "http_status": 200,
+      "transport_error": null,
+      "stream_headers": {
+        "content-type": "text/event-stream; charset=utf-8",
+        "cache-control": "no-cache, no-store, no-transform",
+        "x-accel-buffering": "no"
+      },
+      "body": null,
+      "ttfb_s": 0.036,
+      "first_token_s": 4.549,
+      "done_s": 5.057,
+      "token_frames": 3,
+      "trace_frames": 14,
+      "citation_frames": 0,
+      "error_frames": [],
+      "keepalives": 0,
+      "done_last": true,
+      "done_status": "completed",
+      "answer_status": "answered",
+      "stopped_at_cap": false,
+      "agents": [],
+      "routes": [
+        {
+          "hop": 0,
+          "next_agent": "finish",
+          "routing_reason": "No specialized PEP agent is needed to acknowledge and remember a conversational code word.",
+          "source": "llm"
+        }
+      ],
+      "llm_routes": [
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "attempt": 1,
+          "provider": "google",
+          "model": "gemini-3.8-flash",
+          "tier": "fast",
+          "dimension": "cost",
+          "rule_id": "supervisor.fast",
+          "matched_rule_id": "supervisor.fast",
+          "reason": "Supervisor routing: The supervisor emits a short structured routing choice. Rule supervisor.fast selects the fast tier, whose primary is Google Gemini gemini-3.8-flash. A short structured routing choice needs speed and low cost, not depth. Price per 1M tokens: $0.75 input / $3.75 output, versus OpenAI $2/$10 and Anthropic $2/$10 (verified 2026-10-25)."
+        },
+        {
+          "agent": "finalize",
+          "call_site": "finalize",
+          "attempt": 1,
+          "provider": "google",
+          "model": "gemini-3.8-flash",
+          "tier": "fast",
+          "dimension": "hybrid",
+          "rule_id": "finalize.direct",
+          "matched_rule_id": "finalize.direct",
+          "reason": "Finalize: A trivial direct reply with no agent result and no multi-part, comparison, or multi-step wording. Rule finalize.direct selects the fast tier, whose primary is Google Gemini gemini-3.8-flash. A trivial reply with no retrieval, such as a greeting, stays on the cheap tier."
+        }
+      ],
+      "llm_calls": [
+        {
+          "agent": "supervisor",
+          "call_site": "supervisor",
+          "outcome": "success",
+          "total_cost_usd": 0.00089775,
+          "attempts": [
+            {
+              "provider": "google",
+              "model": "gemini-3.8-flash",
+              "outcome": "success",
+              "failure_kind": null,
+              "seconds": 2.976,
+              "first_text_seconds": null,
+              "usage": {
+                "input_tokens": 622,
+                "output_tokens": 115,
+                "reasoning_tokens": 72,
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "reported": true
+              },
+              "cost_usd": 0.00089775
+            }
+          ]
+        },
+        {
+          "agent": "finalize",
+          "call_site": "finalize",
+          "outcome": "success",
+          "total_cost_usd": 0.00040275,
+          "attempts": [
+            {
+              "provider": "google",
+              "model": "gemini-3.8-flash",
+              "outcome": "success",
+              "failure_kind": null,
+              "seconds": 1.759,
+              "first_text_seconds": 1.505,
+              "usage": {
+                "input_tokens": 417,
+                "output_tokens": 24,
+                "reasoning_tokens": 0,
+                "cache_read_tokens": 0,
+                "cache_write_tokens": 0,
+                "reported": true
+              },
+              "cost_usd": 0.00040275
+            }
+          ]
+        }
+      ],
+      "tool_events": [],
+      "state_events": [
+        {
+          "type": "turn_start"
+        },
+        {
+          "type": "state_load",
+          "status": "empty",
+          "messages": 0,
+          "checkpointer": "AsyncFirestoreSaver",
+          "durable": true
+        },
+        {
+          "type": "state_save",
+          "status": "ok",
+          "messages": 2,
+          "checkpointer": "AsyncFirestoreSaver",
+          "durable": true
+        }
+      ],
+      "citations": [],
+      "answer": "I have noted the code word heliotrope-4127 and will remember it for later in our conversation.",
+      "server_cost_usd": 0.001301,
+      "client_cost_usd": 0.001301,
+      "embedding_cost_usd_estimate": 0.0,
+      "tavily_calls": 0,
+      "received_key_matches": 0
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "6b6cf42a4e4978bfed1fbf0496fabdfdd8adfb7a",
+  "id": "01793151832200390000-89a7b3743381",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "K1/K9, K21, K22, K25, K17 (contract part), K2/K3/K28 (wording): the image runs tini 0.19.0-3+b8 (pinned apt version, same on amd64 and arm64) as PID 1 with -e 143, so a SIGTERM during startup ends the container at once (probe: 0.09 s, exit 0; before: dropped until SIGKILL); the contract requires that ENTRYPOINT and the pinned install, rejects a plain exec-form CMD with ${...}, repeated --port/--host/--timeout-graceful-shutdown, any pip install segment (pip, pip3, python -m pip, uv pip) in the runtime stage or without hashes in the build stage, and reports ENV/ARG/LABEL credential names without values; Dockerfile comments now say the base pin fixes the base only and that owning the index saves start time, not Cloud Run memory. Each new test fails on 07a6479.",
+  "timestamp_utc": "2026-10-28T01:43:52.200409+00:00"
+}

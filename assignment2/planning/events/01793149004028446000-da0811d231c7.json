@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0062-snapshot-20261028.md",
+      "sha256": "c445ea564bc9758bada70af15c3fc019e7c737787097a2381cd2cfc36df45023"
+    }
+  ],
+  "git_commit": "70348f109b46b0d2bc6c3132001fda9d87a4be63",
+  "id": "01793149004028446000-da0811d231c7",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0062: M9a runner built only in src/eval (no hook elsewhere; reuses M4 live-check helpers unchanged); M2 chain runner and its duplicate price table removed; refinements before any scored call: refusal also by the fixed not-in-sources sentence, halt on unmetered judge usage, fixed primary-judge table, per-metric scoring, optional parallel configurations under one reserved budget.",
+  "timestamp_utc": "2026-10-28T00:56:44.028477+00:00"
+}

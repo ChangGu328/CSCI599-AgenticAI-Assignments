@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0083-snapshot-20261028.md",
+      "sha256": "9fc83969587cbc8b853e6fd33142dbb379db5710e420fc08c5ed037aeadda8e8"
+    }
+  ],
+  "git_commit": "4274fdcb41e2ce9a1d89cf682590146efe0f75ad",
+  "id": "01793166532039492000-4ff07525af0d",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0083 (owner decisions 05:45:32Z): setup Batch A approved after the four secrets exist (local preflight failures do not abort a setup-only run; no --allow-dirty); service settings approved as in deploy/service.env; live runs pre-approved with caps smoke 0.30, full 2.50, durable 0.15, cold 0.75, suite B 1.60 (total 5.30); fresh-project proof by option B with its limitation stated in T-DEP-01.",
+  "timestamp_utc": "2026-10-28T05:48:52.039517+00:00"
+}

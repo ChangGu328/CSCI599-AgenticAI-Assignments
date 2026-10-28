@@ -1,0 +1,36 @@
+{
+  "captured_at_utc": "2026-10-28T05:36:41.159082+00:00",
+  "kind": "review-fix-and-follow-up-completion",
+  "work_unit": "Post-freeze follow-ups on a2/m6-ui-fixes after the M6 freeze head de3596c: the three items of the review of 416dca7..1eec57f and findings 2 to 8 of the review of f1816c4..416dca7 (planning/prompts/2026-10-28T052016Z-m6-post-freeze-followups.md and 2026-10-28T042413Z-m6-review-f1816c4-416dca7-early-findings.md)",
+  "head_checked": "4a64d91 (code and tests 40f74fd, docs and ADR 4a64d91); records follow in later commits",
+  "commits": {
+    "cd0207c": "prompt record (also the workflow.py check event of de3596c)",
+    "c201c81": "item 1: the usage-limits harness test's plain-app branch requires the doubles' usage_limits to equal the inner app's own",
+    "e49dd9b": "items 2 and 3: freeze-scope correction (802ff9b is the null-limit page wording, not the harness fix) and ADR 0049 Section 9 (revision v8)",
+    "40f74fd": "findings 2 to 8 on the page, with tests",
+    "4a64d91": "ADR 0049 Section 10 (revision v9) and the page docs"
+  },
+  "item_1_mutation_proof": "mutation_branch.out: the reviewer's mutate2.py (every /health through the double; a near-copy served without --usage-limits) makes the test fail on this branch (3 failed); mutation_merged.out: it fails on a scratch merge with a2/m6-state-acceptance aa737ed too (3 failed); merged_unmutated.out: unmutated, the harness tests pass on that merge (11 passed). The scratch merge was aborted and its worktree removed; nothing was committed. At 1eec57f the mutation passed (the reviewer's mutation_plain_near_copy.out).",
+  "findings_2_to_8": [
+    "2: a page load with a saved session, and a history answer that says busy, count as a Stop, so a question right after a reload retries a busy 409 (STOP_RETRY_MS).",
+    "3: the busy restore sentence says the answer running at the reload stops without being saved.",
+    "4: truncation by count and by length are worded apart (a length cut ends with ' [...]').",
+    "5: a tab with a saved session asks the other open tabs over BroadcastChannel (250 ms) whether that session is open there and starts its own with a notice if one answers; the lower tab ID keeps a session two tabs ask about at once.",
+    "6: example labels and routing-box text wrap long tokens.",
+    "7: no history-failure notice over a turn already started; not_checked with an unconfirmed write is not called saved; a token reset shows one 'being written again' line; the memory note does not repeat the backend's name (the disabled-limit item was 802ff9b).",
+    "8: an indented table, blockquote, or rule under a list item joins that item; a table body ends at a line that starts another block."
+  ],
+  "regression_power": "before-review-2-8.out: with static/app.js and static/styles.css at e49dd9b, the 12 new or changed test cases fail (12 of 12); the 12 cases that pass there are earlier, unchanged cases of the same parametrized tests.",
+  "probes": "redos_all_v4_review2-8.out: every case of the adapted ReDoS probe at 100,000 characters on 40f74fd, worst 57.4 ms; nest_probe.out (make_nest_probe.py.txt): list items holding quotes, rules, or tables, and nested items before an outdented quote, grow linearly from 50,000 to 200,000 characters (at most 65.3 ms).",
+  "browser": {
+    "how": "Built-in browser over the labeled doubles harness at 4a64d91 (127.0.0.1:8771; for the reload case restarted with --slow-stop-seconds 4).",
+    "narrow_screen": "At 360 x 780 the URL example wraps to three lines inside the transcript (right edge 323.8 px), no example overflows, no horizontal page scroll; at 320 x 780 after a turn, no routing-box line, answer, status, trace, or citation text overflows.",
+    "duplicated_tab": "A second tab given the first tab's session ID and turn count in sessionStorage (as a duplicated tab has them) and reloaded: it showed 'This tab is a copy of another open tab, so it starts its own conversation; the other tab keeps the earlier one.', stored a new ID with turn count 0, and restored no turns; the first tab kept its session and its turn.",
+    "reload_retry": "A slow-stop answer was interrupted by a reload and 'Hi' sent right after: the status read 'The previous answer is still stopping; retrying...', the server answered 409 ten times, then the turn was answered ('Answered in 5.6 s. First words after 4.7 s.') with no error. An earlier attempt sent its question after the stopped answer had ended (no 409) and was answered too.",
+    "server_log": "Last server: 3 GET /api/sessions 200, 3 POST /api/chat 200, 10 POST /api/chat 409."
+  },
+  "correction_of_earlier_evidence": "planning/evidence/m6-ui-browser-doubles-k8-t-ui-01-20261028.json observed that the pane's network log marks only the harness's scripted streams 'net::ERR_ABORTED'. In this run a graph-served stream that the page read to the end ('Hi', answered) was marked so too, and a stream cut by a reload was listed as 200 OK, so that observation does not hold; the mark does not track how the page read a stream. The page's own results (statuses, answers, errors) are what the browser records rely on.",
+  "checks_at_4a64d91": "Recorded with workflow.py run: m6-ui-full-pytest-v12 exit 0 (819 passed, 209 subtests passed), m6-ui-foundation-unittest-v12 exit 0, m6-ui-ruff-v12 exit 0, m6-ui-ruff-format-v12 exit 0 (319 files already formatted), m6-ui-mypy-v12 exit 0 (71 source files), m6-ui-compatibility-offline-v12 exit 0.",
+  "not_done": "Finding 9 (pre-existing gaps: blockquote blocks, backslash escapes, fence length and ~~~, link titles) is not done. No push, PR, or merge; no paid call.",
+  "passed": true
+}

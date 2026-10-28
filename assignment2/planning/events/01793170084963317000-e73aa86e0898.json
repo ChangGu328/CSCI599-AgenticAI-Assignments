@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M7",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-completion-20261028.json",
+      "sha256": "ea90c3c960036e23f2e7abb354bb1bb201733233a5200eea77b729c3c9ba89f0"
+    }
+  ],
+  "git_commit": "8469805ff83c38e029458e5697f38f18c579d408",
+  "id": "01793170084963317000-e73aa86e0898",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M7 complete: the gate on the code merged with M6 (35da874, base 02d9a38) passed T-CON-01, T-CON-02, and T-SEC-02 (image part) on linux/arm64 and linux/amd64 with every run scenario, and keyed run B passed 8 of 8 turns against the container for USD 0.356 of the USD 0.60 cap.",
+  "timestamp_utc": "2026-10-28T06:48:04.963357+00:00"
+}

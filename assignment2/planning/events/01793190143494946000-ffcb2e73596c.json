@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-pr-35-36-outcomes-20261028.json",
+      "sha256": "721f1500dff3e29514b02b89c9e5af7315b63943a55081453fdf0e0a6aaef7b0"
+    }
+  ],
+  "git_commit": "4e966e293ac516796b8fb7e091c6260c41c8e843",
+  "id": "01793190143494946000-ffcb2e73596c",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Merge outcomes linked on a2/m9-evaluation: PR #35 (a2/m6-fixes, head 37abe88, merged 2026-10-28T09:15:19Z as b885b6f) and PR #36 (a2/m8-cloud-run, head fde3050, merged 2026-10-28T12:18:22Z as 734b70e); each merge tree equals its head; read-only from gh and git. PR #33 and #34 are linked in m6-fixes-pr-33-34-outcomes-20261028.json, now on this branch.",
+  "timestamp_utc": "2026-10-28T12:22:23.494959+00:00"
+}

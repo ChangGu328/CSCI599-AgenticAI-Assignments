@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "7784b0172d88d91b8b57e92765c358c0ca129a51",
+  "id": "01793169689831315000-a1a246c96385",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Review finding B12: when the shutdown notice ends a chat stream, the frames the turn already queued are sent first; a turn whose own done is among them ends normally, and only an unfinished turn gets the server_shutting_down error and an error done. tests/app/test_m6_shutdown_drain.py: the finished-turn test fails on 02d9a38; the unfinished-turn test passes on both.",
+  "timestamp_utc": "2026-10-28T06:41:29.831340+00:00"
+}

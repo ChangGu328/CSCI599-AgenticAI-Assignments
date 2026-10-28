@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-fixes-pr-31-32-outcomes-20261028.json",
+      "sha256": "67f83a395f738c3a92155945983048b81f50fcb3d4978a9d07adf5fff89cedc1"
+    }
+  ],
+  "git_commit": "91c545e48d3e24781f2a6985f8189e5e29e6e2c8",
+  "id": "01793171167172195000-72b6e8344f16",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Merge outcomes linked (planning/evidence/m6-fixes-pr-31-32-outcomes-20261028.json), confirmed with gh and git: PR #31 merged ff037d5 into main as 02d9a38 at 2026-10-28T05:49:21Z (parents d528e58 and ff037d5, tree equal to ff037d5; comment issuecomment-6461759303); PR #32 merged 4b26006 as e097961 at 06:24:43Z (parents 02d9a38 and 4b26006, tree equal to 4b26006; comments issuecomment-6462277539 and -6462277885). a2/m6-fixes merged origin/main e097961 in 91c545e.",
+  "timestamp_utc": "2026-10-28T07:06:07.172215+00:00"
+}

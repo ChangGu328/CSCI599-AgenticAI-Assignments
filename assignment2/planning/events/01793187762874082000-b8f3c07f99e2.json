@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "b3f59fc896657df9b782b586cb0344800a7794c2",
+  "id": "01793187762874082000-b8f3c07f99e2",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "src/eval/live_render.py renders every live group: the warm frozen-set run, held-out suite B with the server-side split, M8's other sequential and concurrent turns, the cold samples by entry path, cost per query by run with roles, models, and Tavily calls, and routing by run with the rules that never fired live (from src.llm.rules.RULES); parts can overlap, as the share line says.",
+  "timestamp_utc": "2026-10-28T11:42:42.874099+00:00"
+}

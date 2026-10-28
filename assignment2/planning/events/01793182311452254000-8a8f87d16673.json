@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-batch-b-deploy-record-20261028.json",
+      "sha256": "f4eb54ef3512d87b084395d01dd900374f7b68418cbb5e1749b2ad533a60dd6b"
+    }
+  ],
+  "git_commit": "8016915465f9d1e5f55f4a0b389f4825451a84b0",
+  "id": "01793182311452254000-8a8f87d16673",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M8 Batch B ran (exit 0) under the owner's approval: Cloud Build 2e7daa65 built linux/amd64 from 8016915 in 4 min 6 s as the csci599-a2-build account, and gcloud run deploy created the public service csci599-a2, revision csci599-a2-00001-jbk, image digest sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411, with the approved settings; /health answered ok with durable Firestore memory.",
+  "timestamp_utc": "2026-10-28T10:11:51.452270+00:00"
+}

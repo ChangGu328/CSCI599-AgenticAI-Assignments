@@ -1,0 +1,245 @@
+{
+  "base_revision": "d528e580a025375361fb88a87ec05608037ddb22",
+  "branch": "a2/m7-container",
+  "build_inputs_unchanged_since": "a348d2f (Dockerfile, .dockerignore, main.py, requirements.txt, src, static, data: git diff empty)",
+  "captured_at_utc": "2026-10-27T23:06:31.484755+00:00",
+  "check": "M7 provisional checks (T-CON-01, T-CON-02, T-SEC-02 image part) before the M6 merge",
+  "checked_head": "3e5f7ecddbb97c9c6296cc1c44a335eb2d406d3d",
+  "cross_milestone_change": "tests/app/test_marker_patterns.py child process reads its code from stdin (Linux E2BIG; ADR 0054 decision 3); no src change.",
+  "evidence": {
+    "context": {
+      "path": "planning/evidence/m7-context-v2-20261027.json",
+      "sha256": "c0c38921dcf9e007694c98c0e84daf807d7c6d1d8a4495cbec5ecceeacbf8c8e"
+    },
+    "context_failed_v1": {
+      "path": "planning/evidence/m7-context-v1-failed-20261027.json",
+      "sha256": "9e68af55daa8c91f1c0a8d778d6165092bfe263b78058bc34c2ac5bda5504902"
+    },
+    "contract": {
+      "path": "planning/evidence/m7-contract-provisional-v1-20261027.json",
+      "sha256": "43f8b6d3ee70b771ba49d2b436ebafa41a22b7ddc6948c8197e12706b4ef880a"
+    },
+    "image": {
+      "path": "planning/evidence/m7-image-v3-20261027.json",
+      "sha256": "104ac1ce1260b873df5798d79356188c589e323ba7a5308d4790721b6783b8b7"
+    },
+    "image_failed_v1": {
+      "path": "planning/evidence/m7-image-v1-failed-20261027.json",
+      "sha256": "2f43b9e6950f23a2e8b33a82b9f19cc4c0e6f6ae055c0949b97e8a68c8592bb8"
+    },
+    "image_failed_v2": {
+      "path": "planning/evidence/m7-image-v2-20261027.json",
+      "sha256": "1406ca292aedab56b86a5fe57fc146360ffec505390eccdd38232f81789e21cb"
+    },
+    "run_no-keys": {
+      "path": "planning/evidence/m7-run-no-keys-v1-20261027.json",
+      "sha256": "3e3a5b3bda4403ac8ed1265a8ce50aa9f39237a1a2dc8c85ab3f5c8fed9dc22b"
+    },
+    "run_no-keys_amd64_emulated": {
+      "path": "planning/evidence/m7-run-no-keys-amd64-emulated-v1-20261027.json",
+      "sha256": "12f0d49316f8b8f457f460aebf383dceaf9231f31424dd863a1fe6c3c37743fa"
+    },
+    "run_no-network": {
+      "path": "planning/evidence/m7-run-no-network-v1-20261027.json",
+      "sha256": "a2b8a60b9ed603cc3ac817badb5fbd803db584aa2ffa11133395e3e21e21aed2"
+    },
+    "run_read-only": {
+      "path": "planning/evidence/m7-run-read-only-v1-20261027.json",
+      "sha256": "d600fa3a9a09f922ed4202a5fdecb85dc6400c38f26bdc53169fd9cade284dd0"
+    },
+    "run_read-only-no-tmp": {
+      "path": "planning/evidence/m7-run-read-only-no-tmp-v1-20261027.json",
+      "sha256": "4dab49b937dda940d45b6fe69d7cd50697008eb776bf975bee8e5c17874ba709"
+    },
+    "run_stream-at-sigterm": {
+      "path": "planning/evidence/m7-run-stream-at-sigterm-v1-20261027.json",
+      "sha256": "a9c82118b6945b0cc9812b6a122cb1674245ec63b87192ef5da15305399ee073"
+    },
+    "run_tavily-unreachable": {
+      "path": "planning/evidence/m7-run-tavily-unreachable-v1-20261027.json",
+      "sha256": "0f4d7dabfd5647c5326962b38e610de7701f0617998af2d6a2f94c9d623df455"
+    },
+    "suite": {
+      "path": "planning/evidence/m7-suite-v3-20261027.json",
+      "sha256": "5365b542db57599831a74f8effb1676c8fb68e29680c9c5ca4b5f910e7da6e36"
+    },
+    "suite_failed_v1": {
+      "path": "planning/evidence/m7-suite-v1-20261027.json",
+      "sha256": "e1af9f31faa62d5d0d55b929b231b63642221e6f57f3d591292f53218d296d02"
+    },
+    "suite_failed_v2": {
+      "path": "planning/evidence/m7-suite-v2-20261027.json",
+      "sha256": "ae3a4456b48b3ae3c38cb59e33872aac09a0688bbc483453076960c3f429fcd4"
+    }
+  },
+  "images": {
+    "base": "python:3.13-slim@sha256:b3575dcf816cdacc5292df77a6e3e59b8941631078373a045efa2ac1e9c5c3b2 (Python 3.13.18; ADR 0053)",
+    "linux/amd64": {
+      "built": "docker buildx --platform linux/amd64 under emulation at 3e5f7ec; pip check: no broken requirements; about 550 MB compressed",
+      "compressed_bytes": 549832941,
+      "id": "sha256:b9fd43d09bfe47a5d7cd581084978999a5c1aa06d79127802bc1e5d9806a8736",
+      "tag": "csci599-a2:m7-3e5f7ec-amd64"
+    },
+    "linux/arm64": {
+      "built": "cached rebuild at 3e5f7ec of the no-cache build at a348d2f (pip check: no broken requirements)",
+      "compressed_bytes": 541520034,
+      "id": "sha256:68ae5e3064d03d1059dc635ab6c1875ff85ee872eb5cae425f3b12a11cf3465f",
+      "tag": "csci599-a2:m7-3e5f7ec"
+    }
+  },
+  "measurements_for_m8": {
+    "app_bytes": 297583518,
+    "cold_start_to_health_seconds_range": [
+      0.899,
+      2.049
+    ],
+    "copy_up_note": "Chroma opens every index file O_RDWR, so the in-place index is copied up into the writable layer (266 MB locally); on Cloud Run that layer is memory, so expect about 490 MiB at idle (ADR 0054 section 6).",
+    "idle_memory_in_place_mib": [
+      232.1,
+      222.2
+    ],
+    "idle_memory_read_only_copy_mib": 469.8,
+    "image_compressed_mib": 516.4,
+    "index_bytes": 266642592,
+    "measured_on": "this Mac, Docker Desktop 29.7.2, native linux/arm64, --memory 1g --cpus 1",
+    "sigterm_with_open_stream_seconds": 4.825,
+    "venv_bytes": 1105946601
+  },
+  "not_done": [
+    "T-CON-02 with named credentials (keys scenario and real chat turns): paid; waits for the owner's approved plan and cap.",
+    "Memory during a real turn with real providers.",
+    "The post-M6 gate: merge origin/main, rebuild with --no-cache, rerun every check above."
+  ],
+  "provisional": true,
+  "provisional_reason": "ADR 0050: the exit gate is rerun after M6 merges, on the merged code; these results never complete M7.",
+  "results": {
+    "T-CON-01": {
+      "note": "static contract; requirements.txt equals a fresh uv export of uv.lock (no drift)",
+      "passed": true
+    },
+    "T-CON-02_contents_and_suites": {
+      "passed": true,
+      "pytest_in_image": "658 passed, 12 skipped in 95.45s (0:01:35)",
+      "pytest_network": "none",
+      "pytest_user": "10001:10001",
+      "skips": "12 page-render tests: node is not installed (by design; they run natively)",
+      "verify_index_in_image": true
+    },
+    "T-CON-02_runs_without_credentials": {
+      "no-keys": {
+        "cold_start_to_health_seconds": 1.766,
+        "cold_start_to_warm_seconds": 1.768,
+        "health_status": "degraded",
+        "memory_idle_mib": 110.8,
+        "memory_turn_peak_mib": 268.4,
+        "passed": true,
+        "sentinel_seen": false,
+        "stop": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "seconds": 0.564
+        }
+      },
+      "no-network": {
+        "cold_start_to_health_seconds": 2.049,
+        "cold_start_to_warm_seconds": 3.155,
+        "health_status": "degraded",
+        "memory_idle_mib": 232.1,
+        "memory_turn_peak_mib": null,
+        "passed": true,
+        "sentinel_seen": false,
+        "stop": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "seconds": 0.518
+        }
+      },
+      "read-only": {
+        "cold_start_to_health_seconds": 0.899,
+        "cold_start_to_warm_seconds": 1.976,
+        "health_status": "degraded",
+        "memory_idle_mib": 469.8,
+        "memory_turn_peak_mib": 531.5,
+        "passed": true,
+        "sentinel_seen": false,
+        "stop": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "seconds": 0.747
+        }
+      },
+      "read-only-no-tmp": {
+        "cold_start_to_health_seconds": 1.214,
+        "cold_start_to_warm_seconds": 1.216,
+        "health_status": "degraded",
+        "memory_idle_mib": 79.1,
+        "memory_turn_peak_mib": 135.3,
+        "passed": true,
+        "sentinel_seen": false,
+        "stop": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "seconds": 0.656
+        }
+      },
+      "stream-at-sigterm": {
+        "cold_start_to_health_seconds": 1.136,
+        "cold_start_to_warm_seconds": 2.005,
+        "health_status": "degraded",
+        "memory_idle_mib": 222.2,
+        "memory_turn_peak_mib": null,
+        "passed": true,
+        "sentinel_seen": false,
+        "stop": {
+          "client_saw_end": true,
+          "exit_code": 0,
+          "frames_before_stop": 4,
+          "oom_killed": false,
+          "seconds": 4.825,
+          "stream_open_at_sigterm": true
+        }
+      },
+      "tavily-unreachable": {
+        "cold_start_to_health_seconds": 0.993,
+        "cold_start_to_warm_seconds": 0.994,
+        "health_status": "degraded",
+        "memory_idle_mib": 91.0,
+        "memory_turn_peak_mib": 229.9,
+        "passed": true,
+        "sentinel_seen": false,
+        "stop": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "seconds": 0.446
+        }
+      }
+    },
+    "T-SEC-02_image_part": {
+      "app_gitleaks_findings": 0,
+      "code_identical_files": 79,
+      "env_names_flagged": [],
+      "files_rescanned_after_default_skips": 42980,
+      "forbidden_paths": [],
+      "history_steps_flagged": [],
+      "layers": 14,
+      "passed": true,
+      "reviewed_upstream_findings": 85,
+      "unexplained_findings": 0,
+      "user": "10001:10001",
+      "venv_files_matching_record": 22858,
+      "venv_intact": true
+    },
+    "amd64_emulated_smoke": {
+      "cold_start_to_health_seconds": 16.52,
+      "note": "emulated; timings not representative",
+      "passed": true
+    },
+    "build_context_and_upload": {
+      "cloud_build_upload_files": 83,
+      "docker_context_files": 81,
+      "passed": true,
+      "probes_excluded": true
+    }
+  },
+  "spend_usd": 0
+}

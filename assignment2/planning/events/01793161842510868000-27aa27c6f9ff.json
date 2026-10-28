@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T043042Z-coordinator-battery-light-work-only.md",
+      "sha256": "bacc3f58c9a0c2ee6af9868fb66c55102ddab0d3735205437ddfa4ea1cc820d7"
+    }
+  ],
+  "git_commit": "afe6b5f4896da52f4730e24bec238f9e7efcbf0f",
+  "id": "01793161842510868000-27aa27c6f9ff",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator instruction (battery 32 percent): light work only until AC power; the R20 author round, started just before the message arrived, was stopped after 6 tool calls (one edit of the set, no self-check, no report); it resumes in the same session on AC power.",
+  "timestamp_utc": "2026-10-28T04:30:42.510877+00:00"
+}

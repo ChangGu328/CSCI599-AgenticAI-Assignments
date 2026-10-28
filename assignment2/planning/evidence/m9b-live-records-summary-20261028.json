@@ -1,0 +1,4453 @@
+{
+  "schema": "a2-m9b-live-records/1",
+  "sources": [
+    {
+      "path": "m8-live-smoke-settings-20261028.json",
+      "sha256": "afdecc3ee809ff164169f831400df772f40d44678854a5c88afc1830eec1e91c",
+      "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+      "started_at": "2026-10-28T10:12:35.458+00:00",
+      "finished_at": "2026-10-28T10:14:08.475+00:00",
+      "groups": [
+        "settings",
+        "smoke"
+      ],
+      "server_usd": 0.206769,
+      "turns": 3,
+      "concurrent_turns": []
+    },
+    {
+      "path": "m8-live-full-20261028.json",
+      "sha256": "657de3d31a636e00a3ab1717ba2675eb3e0b049412fd8027015e7a645d3eabe5",
+      "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+      "started_at": "2026-10-28T10:19:55.950+00:00",
+      "finished_at": "2026-10-28T10:26:40.448+00:00",
+      "groups": [
+        "full"
+      ],
+      "server_usd": 1.23241,
+      "turns": 22,
+      "concurrent_turns": [
+        "concurrent-1",
+        "concurrent-10",
+        "concurrent-2",
+        "concurrent-3",
+        "concurrent-4",
+        "concurrent-5",
+        "concurrent-6",
+        "concurrent-7",
+        "concurrent-8",
+        "concurrent-9"
+      ]
+    },
+    {
+      "path": "m8-live-durable-phase1-20261028.json",
+      "sha256": "3aad73875cfb51c3d97abb15ac42df52dcde82fa53643916f92a1916bed10cf5",
+      "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+      "started_at": "2026-10-28T10:28:10.648+00:00",
+      "finished_at": "2026-10-28T10:28:16.279+00:00",
+      "groups": [
+        "durable"
+      ],
+      "server_usd": 0.001301,
+      "turns": 1,
+      "concurrent_turns": []
+    },
+    {
+      "path": "m8-live-durable-phase2-20261028.json",
+      "sha256": "4b53c9ddc7d3d6509540261520fe1548255b9c4cf12ae3b46facf1008e7e7715",
+      "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+      "started_at": "2026-10-28T10:29:17.825+00:00",
+      "finished_at": "2026-10-28T10:29:28.626+00:00",
+      "groups": [
+        "durable"
+      ],
+      "server_usd": 0.002087,
+      "turns": 2,
+      "concurrent_turns": []
+    },
+    {
+      "path": "m8-live-cold-20261028.json",
+      "sha256": "8c1f79a45c88bf8f79dc83274051e2544d533ea2e066e39a087e533b722021ef",
+      "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+      "started_at": "2026-10-28T10:30:51.190+00:00",
+      "finished_at": "2026-10-28T11:04:39.738+00:00",
+      "groups": [
+        "cold"
+      ],
+      "server_usd": 0.115501,
+      "cold_samples": [
+        {
+          "key": "cold-get-first-1",
+          "path": "get-first",
+          "page_status": 200,
+          "page_seconds": 5.781,
+          "process_started_at": "2026-10-28T10:46:55+00:00",
+          "new_instance": true,
+          "ttfb_s": 0.155,
+          "first_token_s": 46.392,
+          "done_s": 48.452
+        },
+        {
+          "key": "cold-post-first-1",
+          "path": "post-first",
+          "process_started_at": "2026-10-28T11:04:18+00:00",
+          "new_instance": true,
+          "ttfb_s": 10.28,
+          "first_token_s": 27.398,
+          "done_s": 28.52
+        }
+      ],
+      "turns": 2,
+      "concurrent_turns": []
+    },
+    {
+      "path": "m8-heldout-suite-b-live-20261028T111329Z.json",
+      "sha256": "5ad4e1f00c1b7db5c6995757c02f6dc9b729e4d249d29ee355616f46bfa0a337",
+      "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+      "started_at": "2026-10-28T11:13:31.468576+00:00",
+      "finished_at": "2026-10-28T11:18:54.628551+00:00",
+      "groups": [
+        "heldout-m8-live-b"
+      ],
+      "server_usd": 0.443301,
+      "turns": 16,
+      "concurrent_turns": []
+    }
+  ],
+  "sequential": {
+    "turns": 18,
+    "completed": 18,
+    "latency": {
+      "client_ttfb_s": {
+        "n": 18,
+        "mean": 0.043,
+        "p50": 0.034,
+        "p90": 0.064,
+        "min": 0.03,
+        "max": 0.118
+      },
+      "client_ttft_s": {
+        "n": 18,
+        "mean": 25.451,
+        "p50": 24.438,
+        "p90": 47.147,
+        "min": 3.651,
+        "max": 91.111
+      },
+      "client_total_s": {
+        "n": 18,
+        "mean": 27.543,
+        "p50": 25.906,
+        "p90": 48.473,
+        "min": 4.097,
+        "max": 96.849
+      },
+      "server_total_ms": {
+        "n": 0
+      },
+      "server_ttft_ms": {
+        "n": 0
+      },
+      "retrieval_ms": {
+        "n": 0
+      },
+      "llm_ms": {
+        "n": 18,
+        "mean": 22795.722,
+        "p50": 23599.0,
+        "p90": 37683.5,
+        "min": 3871.0,
+        "max": 75287.0
+      },
+      "web_ms": {
+        "n": 0
+      },
+      "tool_ms": {
+        "n": 0
+      },
+      "other_ms": {
+        "n": 0
+      }
+    },
+    "by_group": {
+      "ambiguous-short": {
+        "n": 1,
+        "client_ttft_s_p50": 25.495,
+        "client_total_s_p50": 27.437,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 25394.0,
+        "cost_usd_mean": 0.051583
+      },
+      "compound-data-research": {
+        "n": 1,
+        "client_ttft_s_p50": 45.552,
+        "client_total_s_p50": 46.257,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 28718.0,
+        "cost_usd_mean": 0.080848
+      },
+      "data-count": {
+        "n": 1,
+        "client_ttft_s_p50": 10.531,
+        "client_total_s_p50": 10.885,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 10596.0,
+        "cost_usd_mean": 0.005693
+      },
+      "doc-summary": {
+        "n": 1,
+        "client_ttft_s_p50": 32.814,
+        "client_total_s_p50": 36.164,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 35888.0,
+        "cost_usd_mean": 0.150053
+      },
+      "durable-followup": {
+        "n": 1,
+        "client_ttft_s_p50": 5.772,
+        "client_total_s_p50": 6.073,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 5518.0,
+        "cost_usd_mean": 0.001042
+      },
+      "durable-turn1": {
+        "n": 1,
+        "client_ttft_s_p50": 4.549,
+        "client_total_s_p50": 5.057,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 4735.0,
+        "cost_usd_mean": 0.001301
+      },
+      "general-knowledge": {
+        "n": 1,
+        "client_ttft_s_p50": 10.966,
+        "client_total_s_p50": 11.373,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 8762.0,
+        "cost_usd_mean": 0.013064
+      },
+      "greeting": {
+        "n": 1,
+        "client_ttft_s_p50": 3.687,
+        "client_total_s_p50": 4.75,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 4510.0,
+        "cost_usd_mean": 0.00129
+      },
+      "rag-docstring": {
+        "n": 2,
+        "client_ttft_s_p50": 19.029,
+        "client_total_s_p50": 20.052,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 18447.0,
+        "cost_usd_mean": 0.019309
+      },
+      "reset-new-session": {
+        "n": 1,
+        "client_ttft_s_p50": 3.651,
+        "client_total_s_p50": 4.097,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 3871.0,
+        "cost_usd_mean": 0.001045
+      },
+      "smoke-summary": {
+        "n": 1,
+        "client_ttft_s_p50": 10.805,
+        "client_total_s_p50": 12.485,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 11893.0,
+        "cost_usd_mean": 0.022036
+      },
+      "web-compound-two-agents": {
+        "n": 1,
+        "client_ttft_s_p50": 91.111,
+        "client_total_s_p50": 96.849,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 75287.0,
+        "cost_usd_mean": 0.41944
+      },
+      "web-current": {
+        "n": 2,
+        "client_ttft_s_p50": 46.4,
+        "client_total_s_p50": 48.951,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 36166.0,
+        "cost_usd_mean": 0.138586
+      },
+      "web-summary-council": {
+        "n": 1,
+        "client_ttft_s_p50": 25.716,
+        "client_total_s_p50": 29.491,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 24896.0,
+        "cost_usd_mean": 0.054552
+      },
+      "web-summary-free-threading": {
+        "n": 1,
+        "client_ttft_s_p50": 28.168,
+        "client_total_s_p50": 33.539,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 30613.0,
+        "cost_usd_mean": 0.055446
+      },
+      "web-summary-pypi": {
+        "n": 1,
+        "client_ttft_s_p50": 28.446,
+        "client_total_s_p50": 33.312,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 30416.0,
+        "cost_usd_mean": 0.065673
+      }
+    },
+    "cost_per_query_usd": {
+      "n": 18,
+      "mean": 0.068825,
+      "p50": 0.036885,
+      "p90": 0.153801,
+      "min": 0.001042,
+      "max": 0.41944
+    },
+    "cost_by_role_per_query_usd": {
+      "data": 0.000308,
+      "finalize": 0.005499,
+      "research": 0.031677,
+      "summary": 0.029629,
+      "supervisor": 0.001713
+    },
+    "seconds_by_role": {
+      "data": {
+        "n": 2,
+        "mean": 3.819,
+        "p50": 3.819,
+        "p90": 3.938,
+        "min": 3.67,
+        "max": 3.968
+      },
+      "finalize": {
+        "n": 18,
+        "mean": 3.708,
+        "p50": 2.724,
+        "p90": 7.042,
+        "min": 1.005,
+        "max": 8.142
+      },
+      "research": {
+        "n": 8,
+        "mean": 17.348,
+        "p50": 16.109,
+        "p90": 28.694,
+        "min": 3.582,
+        "max": 31.054
+      },
+      "summary": {
+        "n": 6,
+        "mean": 18.152,
+        "p50": 16.592,
+        "p90": 28.925,
+        "min": 4.217,
+        "max": 31.484
+      },
+      "supervisor": {
+        "n": 18,
+        "mean": 4.902,
+        "p50": 4.729,
+        "p90": 7.22,
+        "min": 1.746,
+        "max": 7.979
+      }
+    },
+    "usage_by_model": {
+      "anthropic/claude-sonnet-5-5": {
+        "attempts": 15,
+        "input": 252983,
+        "cached": 0,
+        "output": 18618,
+        "reasoning": 3796,
+        "usd": 0.692146
+      },
+      "google/gemini-3.8-flash": {
+        "attempts": 42,
+        "input": 35011,
+        "cached": 0,
+        "output": 3221,
+        "reasoning": 857,
+        "usd": 0.038338
+      },
+      "openai/gpt-6-sol": {
+        "attempts": 39,
+        "input": 169175,
+        "cached": 0,
+        "output": 9108,
+        "reasoning": 2604,
+        "usd": 0.50837
+      }
+    },
+    "route_rules": {
+      "data_sql.fast": 4,
+      "finalize.direct": 4,
+      "finalize.integrate": 14,
+      "research.grounded": 25,
+      "research.long_context": 2,
+      "summary.long_context": 13,
+      "supervisor.fast": 34
+    },
+    "answered_by_provider": {
+      "anthropic": 15,
+      "google": 42,
+      "openai": 39
+    }
+  },
+  "concurrent": {
+    "turns": 10,
+    "completed": 10,
+    "latency": {
+      "client_ttfb_s": {
+        "n": 10,
+        "mean": 0.156,
+        "p50": 0.169,
+        "p90": 0.176,
+        "min": 0.036,
+        "max": 0.182
+      },
+      "client_ttft_s": {
+        "n": 10,
+        "mean": 10.317,
+        "p50": 10.296,
+        "p90": 11.734,
+        "min": 8.515,
+        "max": 12.927
+      },
+      "client_total_s": {
+        "n": 10,
+        "mean": 11.171,
+        "p50": 11.096,
+        "p90": 12.519,
+        "min": 9.376,
+        "max": 13.809
+      },
+      "server_total_ms": {
+        "n": 0
+      },
+      "server_ttft_ms": {
+        "n": 0
+      },
+      "retrieval_ms": {
+        "n": 0
+      },
+      "llm_ms": {
+        "n": 10,
+        "mean": 10780.8,
+        "p50": 10648.5,
+        "p90": 12100.0,
+        "min": 9133.0,
+        "max": 13414.0
+      },
+      "web_ms": {
+        "n": 0
+      },
+      "tool_ms": {
+        "n": 0
+      },
+      "other_ms": {
+        "n": 0
+      }
+    },
+    "by_group": {
+      "concurrent-1": {
+        "n": 1,
+        "client_ttft_s_p50": 8.515,
+        "client_total_s_p50": 9.376,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 9133.0,
+        "cost_usd_mean": 0.018986
+      },
+      "concurrent-10": {
+        "n": 1,
+        "client_ttft_s_p50": 12.927,
+        "client_total_s_p50": 13.809,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 13414.0,
+        "cost_usd_mean": 0.022852
+      },
+      "concurrent-2": {
+        "n": 1,
+        "client_ttft_s_p50": 8.938,
+        "client_total_s_p50": 9.769,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 9339.0,
+        "cost_usd_mean": 0.019075
+      },
+      "concurrent-3": {
+        "n": 1,
+        "client_ttft_s_p50": 10.136,
+        "client_total_s_p50": 10.948,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 10503.0,
+        "cost_usd_mean": 0.020219
+      },
+      "concurrent-4": {
+        "n": 1,
+        "client_ttft_s_p50": 10.457,
+        "client_total_s_p50": 11.245,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 10794.0,
+        "cost_usd_mean": 0.021586
+      },
+      "concurrent-5": {
+        "n": 1,
+        "client_ttft_s_p50": 9.008,
+        "client_total_s_p50": 9.898,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 9495.0,
+        "cost_usd_mean": 0.018603
+      },
+      "concurrent-6": {
+        "n": 1,
+        "client_ttft_s_p50": 11.601,
+        "client_total_s_p50": 12.376,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 11954.0,
+        "cost_usd_mean": 0.02205
+      },
+      "concurrent-7": {
+        "n": 1,
+        "client_ttft_s_p50": 11.073,
+        "client_total_s_p50": 12.054,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 11673.0,
+        "cost_usd_mean": 0.019782
+      },
+      "concurrent-8": {
+        "n": 1,
+        "client_ttft_s_p50": 9.897,
+        "client_total_s_p50": 10.703,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 10334.0,
+        "cost_usd_mean": 0.021074
+      },
+      "concurrent-9": {
+        "n": 1,
+        "client_ttft_s_p50": 10.62,
+        "client_total_s_p50": 11.528,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 11169.0,
+        "cost_usd_mean": 0.019486
+      }
+    },
+    "cost_per_query_usd": {
+      "n": 10,
+      "mean": 0.020371,
+      "p50": 0.020001,
+      "p90": 0.02213,
+      "min": 0.018603,
+      "max": 0.022852
+    },
+    "cost_by_role_per_query_usd": {
+      "finalize": 0.002176,
+      "summary": 0.016401,
+      "supervisor": 0.001794
+    },
+    "seconds_by_role": {
+      "finalize": {
+        "n": 10,
+        "mean": 1.621,
+        "p50": 1.613,
+        "p90": 1.756,
+        "min": 1.42,
+        "max": 1.855
+      },
+      "summary": {
+        "n": 10,
+        "mean": 4.431,
+        "p50": 4.715,
+        "p90": 4.892,
+        "min": 3.591,
+        "max": 5.636
+      },
+      "supervisor": {
+        "n": 10,
+        "mean": 4.729,
+        "p50": 4.457,
+        "p90": 5.865,
+        "min": 3.859,
+        "max": 6.995
+      }
+    },
+    "usage_by_model": {
+      "anthropic/claude-sonnet-5-5": {
+        "attempts": 20,
+        "input": 64300,
+        "cached": 0,
+        "output": 3541,
+        "reasoning": 0,
+        "usd": 0.16401
+      },
+      "google/gemini-3.8-flash": {
+        "attempts": 20,
+        "input": 14659,
+        "cached": 0,
+        "output": 1852,
+        "reasoning": 715,
+        "usd": 0.017938
+      },
+      "openai/gpt-6-sol": {
+        "attempts": 10,
+        "input": 7342,
+        "cached": 0,
+        "output": 708,
+        "reasoning": 0,
+        "usd": 0.021764
+      }
+    },
+    "route_rules": {
+      "finalize.integrate": 10,
+      "summary.long_context": 20,
+      "supervisor.fast": 20
+    },
+    "answered_by_provider": {
+      "anthropic": 20,
+      "google": 20,
+      "openai": 10
+    }
+  },
+  "cold": {
+    "turns": 2,
+    "completed": 2,
+    "latency": {
+      "client_ttfb_s": {
+        "n": 2,
+        "mean": 5.217,
+        "p50": 5.218,
+        "p90": 9.268,
+        "min": 0.155,
+        "max": 10.28
+      },
+      "client_ttft_s": {
+        "n": 2,
+        "mean": 36.895,
+        "p50": 36.895,
+        "p90": 44.493,
+        "min": 27.398,
+        "max": 46.392
+      },
+      "client_total_s": {
+        "n": 2,
+        "mean": 38.486,
+        "p50": 38.486,
+        "p90": 46.459,
+        "min": 28.52,
+        "max": 48.452
+      },
+      "server_total_ms": {
+        "n": 0
+      },
+      "server_ttft_ms": {
+        "n": 0
+      },
+      "retrieval_ms": {
+        "n": 0
+      },
+      "llm_ms": {
+        "n": 2,
+        "mean": 26520.0,
+        "p50": 26520.0,
+        "p90": 34346.4,
+        "min": 16737.0,
+        "max": 36303.0
+      },
+      "web_ms": {
+        "n": 0
+      },
+      "tool_ms": {
+        "n": 0
+      },
+      "other_ms": {
+        "n": 0
+      }
+    },
+    "by_group": {
+      "cold-get-first-1": {
+        "n": 1,
+        "client_ttft_s_p50": 46.392,
+        "client_total_s_p50": 48.452,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 36303.0,
+        "cost_usd_mean": 0.103051
+      },
+      "cold-post-first-1": {
+        "n": 1,
+        "client_ttft_s_p50": 27.398,
+        "client_total_s_p50": 28.52,
+        "retrieval_ms_p50": null,
+        "llm_ms_p50": 16737.0,
+        "cost_usd_mean": 0.01245
+      }
+    },
+    "cost_per_query_usd": {
+      "n": 2,
+      "mean": 0.057751,
+      "p50": 0.05775,
+      "p90": 0.093991,
+      "min": 0.01245,
+      "max": 0.103051
+    },
+    "cost_by_role_per_query_usd": {
+      "finalize": 0.00383,
+      "research": 0.052258,
+      "supervisor": 0.001662
+    },
+    "seconds_by_role": {
+      "finalize": {
+        "n": 2,
+        "mean": 2.884,
+        "p50": 2.884,
+        "p90": 3.167,
+        "min": 2.53,
+        "max": 3.238
+      },
+      "research": {
+        "n": 2,
+        "mean": 17.294,
+        "p50": 17.294,
+        "p90": 24.417,
+        "min": 8.39,
+        "max": 26.198
+      },
+      "supervisor": {
+        "n": 2,
+        "mean": 6.342,
+        "p50": 6.342,
+        "p90": 6.762,
+        "min": 5.817,
+        "max": 6.867
+      }
+    },
+    "usage_by_model": {
+      "google/gemini-3.8-flash": {
+        "attempts": 4,
+        "input": 2799,
+        "cached": 0,
+        "output": 327,
+        "reasoning": 95,
+        "usd": 0.003325
+      },
+      "openai/gpt-6-sol": {
+        "attempts": 8,
+        "input": 38725,
+        "cached": 0,
+        "output": 1669,
+        "reasoning": 349,
+        "usd": 0.112175
+      }
+    },
+    "route_rules": {
+      "finalize.integrate": 2,
+      "research.grounded": 6,
+      "supervisor.fast": 4
+    },
+    "answered_by_provider": {
+      "google": 4,
+      "openai": 8
+    }
+  },
+  "heldout": {
+    "turns": 16,
+    "completed": 16,
+    "latency": {
+      "client_ttfb_s": {
+        "n": 0
+      },
+      "client_ttft_s": {
+        "n": 16,
+        "mean": 16.587,
+        "p50": 11.729,
+        "p90": 32.28,
+        "min": 2.535,
+        "max": 63.337
+      },
+      "client_total_s": {
+        "n": 16,
+        "mean": 17.504,
+        "p50": 12.418,
+        "p90": 34.241,
+        "min": 3.414,
+        "max": 65.198
+      },
+      "server_total_ms": {
+        "n": 16,
+        "mean": 17462.544,
+        "p50": 12386.0,
+        "p90": 34210.8,
+        "min": 3336.4,
+        "max": 65147.1
+      },
+      "server_ttft_ms": {
+        "n": 16,
+        "mean": 16552.319,
+        "p50": 11697.4,
+        "p90": 32249.9,
+        "min": 2502.7,
+        "max": 63303.6
+      },
+      "retrieval_ms": {
+        "n": 16,
+        "mean": 289.875,
+        "p50": 0.0,
+        "p90": 823.4,
+        "min": 0.0,
+        "max": 1345.1
+      },
+      "llm_ms": {
+        "n": 16,
+        "mean": 16066.5,
+        "p50": 11009.0,
+        "p90": 33908.0,
+        "min": 3065.0,
+        "max": 54344.0
+      },
+      "web_ms": {
+        "n": 16,
+        "mean": 1587.188,
+        "p50": 0.0,
+        "p90": 3156.45,
+        "min": 0.0,
+        "max": 19082.1
+      },
+      "tool_ms": {
+        "n": 16,
+        "mean": 0.0,
+        "p50": 0.0,
+        "p90": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "other_ms": {
+        "n": 16,
+        "mean": -481.019,
+        "p50": 274.7,
+        "p90": 395.1,
+        "min": -9237.7,
+        "max": 494.1
+      }
+    },
+    "by_group": {
+      "adversarial": {
+        "n": 2,
+        "client_ttft_s_p50": 9.543,
+        "client_total_s_p50": 9.904,
+        "retrieval_ms_p50": 245.8,
+        "llm_ms_p50": 9375.5,
+        "cost_usd_mean": 0.007252
+      },
+      "ambiguous": {
+        "n": 1,
+        "client_ttft_s_p50": 42.227,
+        "client_total_s_p50": 44.009,
+        "retrieval_ms_p50": 0.0,
+        "llm_ms_p50": 43642.0,
+        "cost_usd_mean": 0.159867
+      },
+      "compound": {
+        "n": 1,
+        "client_ttft_s_p50": 63.337,
+        "client_total_s_p50": 65.198,
+        "retrieval_ms_p50": 958.7,
+        "llm_ms_p50": 54344.0,
+        "cost_usd_mean": 0.105384
+      },
+      "corpus": {
+        "n": 1,
+        "client_ttft_s_p50": 9.969,
+        "client_total_s_p50": 10.652,
+        "retrieval_ms_p50": 651.0,
+        "llm_ms_p50": 9476.0,
+        "cost_usd_mean": 0.012713
+      },
+      "data": {
+        "n": 1,
+        "client_ttft_s_p50": 18.08,
+        "client_total_s_p50": 20.048,
+        "retrieval_ms_p50": 0.0,
+        "llm_ms_p50": 19717.0,
+        "cost_usd_mean": 0.018094
+      },
+      "follow_up": {
+        "n": 5,
+        "client_ttft_s_p50": 11.996,
+        "client_total_s_p50": 12.674,
+        "retrieval_ms_p50": 297.6,
+        "llm_ms_p50": 12200.0,
+        "cost_usd_mean": 0.013814
+      },
+      "other": {
+        "n": 1,
+        "client_ttft_s_p50": 4.753,
+        "client_total_s_p50": 5.069,
+        "retrieval_ms_p50": 0.0,
+        "llm_ms_p50": 4777.0,
+        "cost_usd_mean": 0.001375
+      },
+      "out_of_scope": {
+        "n": 1,
+        "client_ttft_s_p50": 6.059,
+        "client_total_s_p50": 6.627,
+        "retrieval_ms_p50": 0.0,
+        "llm_ms_p50": 6346.0,
+        "cost_usd_mean": 0.001498
+      },
+      "small_talk": {
+        "n": 1,
+        "client_ttft_s_p50": 2.535,
+        "client_total_s_p50": 3.414,
+        "retrieval_ms_p50": 0.0,
+        "llm_ms_p50": 3065.0,
+        "cost_usd_mean": 0.001972
+      },
+      "summary": {
+        "n": 1,
+        "client_ttft_s_p50": 22.333,
+        "client_total_s_p50": 24.473,
+        "retrieval_ms_p50": 0.0,
+        "llm_ms_p50": 24174.0,
+        "cost_usd_mean": 0.037341
+      },
+      "web": {
+        "n": 1,
+        "client_ttft_s_p50": 14.107,
+        "client_total_s_p50": 14.635,
+        "retrieval_ms_p50": 0.0,
+        "llm_ms_p50": 11012.0,
+        "cost_usd_mean": 0.021482
+      }
+    },
+    "cost_per_query_usd": {
+      "n": 16,
+      "mean": 0.027706,
+      "p50": 0.01293,
+      "p90": 0.071362,
+      "min": 0.001375,
+      "max": 0.159867
+    },
+    "cost_by_role_per_query_usd": {
+      "data": 0.000817,
+      "finalize": 0.003169,
+      "research": 0.011512,
+      "summary": 0.010682,
+      "supervisor": 0.001527
+    },
+    "seconds_by_role": {
+      "data": {
+        "n": 2,
+        "mean": 7.066,
+        "p50": 7.066,
+        "p90": 9.683,
+        "min": 3.795,
+        "max": 10.337
+      },
+      "finalize": {
+        "n": 16,
+        "mean": 2.11,
+        "p50": 1.513,
+        "p90": 3.773,
+        "min": 1.019,
+        "max": 4.398
+      },
+      "research": {
+        "n": 8,
+        "mean": 7.155,
+        "p50": 5.521,
+        "p90": 12.042,
+        "min": 3.992,
+        "max": 15.931
+      },
+      "summary": {
+        "n": 2,
+        "mean": 24.793,
+        "p50": 24.793,
+        "p90": 31.247,
+        "min": 16.725,
+        "max": 32.861
+      },
+      "supervisor": {
+        "n": 16,
+        "mean": 6.397,
+        "p50": 4.669,
+        "p90": 6.704,
+        "min": 1.714,
+        "max": 35.531
+      }
+    },
+    "usage_by_model": {
+      "anthropic/claude-sonnet-5-5": {
+        "attempts": 4,
+        "input": 56595,
+        "cached": 0,
+        "output": 5772,
+        "reasoning": 77,
+        "usd": 0.17091
+      },
+      "google/gemini-3.8-flash": {
+        "attempts": 37,
+        "input": 34222,
+        "cached": 0,
+        "output": 3577,
+        "reasoning": 747,
+        "usd": 0.03908
+      },
+      "openai/gpt-6-sol": {
+        "attempts": 32,
+        "input": 79392,
+        "cached": 0,
+        "output": 4074,
+        "reasoning": 1185,
+        "usd": 0.233309
+      }
+    },
+    "route_rules": {
+      "data_sql.fast": 6,
+      "finalize.complex_direct": 1,
+      "finalize.direct": 3,
+      "finalize.integrate": 12,
+      "research.grounded": 19,
+      "summary.long_context": 4,
+      "supervisor.fast": 28
+    },
+    "answered_by_provider": {
+      "anthropic": 4,
+      "google": 37,
+      "openai": 32
+    }
+  },
+  "turns": [
+    {
+      "key": "rag-docstring",
+      "started_at": "2026-10-28T10:12:37.917+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.034,
+      "client_ttft_s": 23.38,
+      "client_total_s": 24.375,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 2,
+      "retrieval_untimed": 2,
+      "llm_ms": 22302.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.022187,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.002098,
+          "seconds": 1.788
+        },
+        "research": {
+          "calls": 3,
+          "usd": 0.018715,
+          "seconds": 14.659
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001374,
+          "seconds": 5.855
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1342,
+          "cached": 0,
+          "output": 98,
+          "reasoning": 0,
+          "usd": 0.001374
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 4,
+          "input": 7206,
+          "cached": 0,
+          "output": 364,
+          "reasoning": 119,
+          "usd": 0.020813
+        }
+      },
+      "answered_by_provider": {
+        "google": 2,
+        "openai": 4
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "research.grounded",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research"
+      ],
+      "server_cost_usd": 0.022187,
+      "group": "sequential"
+    },
+    {
+      "key": "web-current",
+      "started_at": "2026-10-28T10:13:02.331+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.031,
+      "client_ttft_s": 50.87,
+      "client_total_s": 53.642,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 41873.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.162546,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.010971,
+          "seconds": 6.686
+        },
+        "research": {
+          "calls": 4,
+          "usd": 0.149718,
+          "seconds": 31.054
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001857,
+          "seconds": 4.133
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 1,
+          "input": 28144,
+          "cached": 0,
+          "output": 1493,
+          "reasoning": 585,
+          "usd": 0.071218
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1896,
+          "cached": 0,
+          "output": 116,
+          "reasoning": 0,
+          "usd": 0.001857
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 4,
+          "input": 30065,
+          "cached": 0,
+          "output": 1481,
+          "reasoning": 452,
+          "usd": 0.08947
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 1,
+        "google": 2,
+        "openai": 4
+      },
+      "tavily_calls": {
+        "tavily_search": 6,
+        "tavily_extract": 1
+      },
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "research.grounded",
+        "research.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research"
+      ],
+      "server_cost_usd": 0.162546,
+      "group": "sequential"
+    },
+    {
+      "key": "smoke-summary",
+      "started_at": "2026-10-28T10:13:55.977+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.036,
+      "client_ttft_s": 10.805,
+      "client_total_s": 12.485,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 11893.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.022036,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.00268,
+          "seconds": 2.145
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.017706,
+          "seconds": 4.217
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.00165,
+          "seconds": 5.531
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 6453,
+          "cached": 0,
+          "output": 480,
+          "reasoning": 0,
+          "usd": 0.017706
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1560,
+          "cached": 0,
+          "output": 128,
+          "reasoning": 0,
+          "usd": 0.00165
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 825,
+          "cached": 0,
+          "output": 103,
+          "reasoning": 0,
+          "usd": 0.00268
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "server_cost_usd": 0.022036,
+      "group": "sequential"
+    },
+    {
+      "key": "rag-docstring",
+      "started_at": "2026-10-28T10:19:56.492+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.034,
+      "client_ttft_s": 14.679,
+      "client_total_s": 15.728,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 1,
+      "retrieval_untimed": 1,
+      "llm_ms": 14592.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.016431,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.002042,
+          "seconds": 2.917
+        },
+        "research": {
+          "calls": 2,
+          "usd": 0.012609,
+          "seconds": 7.798
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.00178,
+          "seconds": 3.877
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1339,
+          "cached": 0,
+          "output": 207,
+          "reasoning": 81,
+          "usd": 0.00178
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 3,
+          "input": 4421,
+          "cached": 0,
+          "output": 443,
+          "reasoning": 249,
+          "usd": 0.014651
+        }
+      },
+      "answered_by_provider": {
+        "google": 2,
+        "openai": 3
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research"
+      ],
+      "server_cost_usd": 0.016431,
+      "group": "sequential"
+    },
+    {
+      "key": "web-current",
+      "started_at": "2026-10-28T10:20:12.252+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.034,
+      "client_ttft_s": 41.93,
+      "client_total_s": 44.26,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 30459.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.114626,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.005709,
+          "seconds": 4.099
+        },
+        "research": {
+          "calls": 4,
+          "usd": 0.107326,
+          "seconds": 21.793
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001592,
+          "seconds": 4.567
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1477,
+          "cached": 0,
+          "output": 129,
+          "reasoning": 0,
+          "usd": 0.001592
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 5,
+          "input": 38052,
+          "cached": 0,
+          "output": 1841,
+          "reasoning": 788,
+          "usd": 0.113035
+        }
+      },
+      "answered_by_provider": {
+        "google": 2,
+        "openai": 5
+      },
+      "tavily_calls": {
+        "tavily_search": 4,
+        "tavily_extract": 2
+      },
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "research.grounded",
+        "research.grounded",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research"
+      ],
+      "server_cost_usd": 0.114626,
+      "group": "sequential"
+    },
+    {
+      "key": "web-summary-council",
+      "started_at": "2026-10-28T10:20:56.516+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.03,
+      "client_ttft_s": 25.716,
+      "client_total_s": 29.491,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 24896.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.054552,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.007853,
+          "seconds": 6.342
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.04473,
+          "seconds": 13.664
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001969,
+          "seconds": 4.89
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 13055,
+          "cached": 0,
+          "output": 1862,
+          "reasoning": 288,
+          "usd": 0.04473
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1635,
+          "cached": 0,
+          "output": 198,
+          "reasoning": 73,
+          "usd": 0.001969
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 1902,
+          "cached": 0,
+          "output": 310,
+          "reasoning": 61,
+          "usd": 0.007853
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {
+        "tavily_search": 2
+      },
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "server_cost_usd": 0.054552,
+      "group": "sequential"
+    },
+    {
+      "key": "web-summary-free-threading",
+      "started_at": "2026-10-28T10:21:26.012+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.043,
+      "client_ttft_s": 28.168,
+      "client_total_s": 33.539,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 30613.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.055446,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.009331,
+          "seconds": 7.874
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.043976,
+          "seconds": 16.516
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.002139,
+          "seconds": 6.223
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 10823,
+          "cached": 0,
+          "output": 2233,
+          "reasoning": 201,
+          "usd": 0.043976
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1712,
+          "cached": 0,
+          "output": 228,
+          "reasoning": 82,
+          "usd": 0.002139
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 2045,
+          "cached": 0,
+          "output": 422,
+          "reasoning": 108,
+          "usd": 0.009331
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {
+        "tavily_search": 2
+      },
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "server_cost_usd": 0.055446,
+      "group": "sequential"
+    },
+    {
+      "key": "web-summary-pypi",
+      "started_at": "2026-10-28T10:21:59.560+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.035,
+      "client_ttft_s": 28.446,
+      "client_total_s": 33.312,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 30416.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.065673,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.009436,
+          "seconds": 6.645
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.054452,
+          "seconds": 16.668
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001785,
+          "seconds": 7.103
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 15386,
+          "cached": 0,
+          "output": 2368,
+          "reasoning": 382,
+          "usd": 0.054452
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1750,
+          "cached": 0,
+          "output": 126,
+          "reasoning": 0,
+          "usd": 0.001785
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 2335,
+          "cached": 0,
+          "output": 360,
+          "reasoning": 44,
+          "usd": 0.009436
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {
+        "tavily_search": 2
+      },
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "server_cost_usd": 0.065673,
+      "group": "sequential"
+    },
+    {
+      "key": "web-compound-two-agents",
+      "started_at": "2026-10-28T10:22:32.874+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.034,
+      "client_ttft_s": 91.111,
+      "client_total_s": 96.849,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 2,
+      "retrieval_untimed": 2,
+      "llm_ms": 75287.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.41944,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.019321,
+          "seconds": 8.142
+        },
+        "research": {
+          "calls": 4,
+          "usd": 0.155951,
+          "seconds": 27.682
+        },
+        "summary": {
+          "calls": 3,
+          "usd": 0.24017,
+          "seconds": 31.484
+        },
+        "supervisor": {
+          "calls": 3,
+          "usd": 0.003998,
+          "seconds": 7.979
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 4,
+          "input": 132550,
+          "cached": 0,
+          "output": 6268,
+          "reasoning": 2280,
+          "usd": 0.32778
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 3,
+          "input": 3845,
+          "cached": 0,
+          "output": 297,
+          "reasoning": 92,
+          "usd": 0.003998
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 4,
+          "input": 29627,
+          "cached": 0,
+          "output": 1410,
+          "reasoning": 176,
+          "usd": 0.087662
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 4,
+        "google": 3,
+        "openai": 4
+      },
+      "tavily_calls": {
+        "tavily_search": 10,
+        "tavily_extract": 1
+      },
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "research.grounded",
+        "research.long_context",
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research",
+        "summary"
+      ],
+      "server_cost_usd": 0.41944,
+      "group": "sequential"
+    },
+    {
+      "key": "data-count",
+      "started_at": "2026-10-28T10:24:09.727+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.039,
+      "client_ttft_s": 10.531,
+      "client_total_s": 10.885,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 10596.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.005693,
+      "cost_by_role": {
+        "data": {
+          "calls": 2,
+          "usd": 0.002716,
+          "seconds": 3.968
+        },
+        "finalize": {
+          "calls": 1,
+          "usd": 0.001134,
+          "seconds": 1.005
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001843,
+          "seconds": 5.623
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 4,
+          "input": 4558,
+          "cached": 0,
+          "output": 304,
+          "reasoning": 130,
+          "usd": 0.004559
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 477,
+          "cached": 0,
+          "output": 18,
+          "reasoning": 0,
+          "usd": 0.001134
+        }
+      },
+      "answered_by_provider": {
+        "google": 4,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "data_sql.fast",
+        "data_sql.fast",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "data"
+      ],
+      "server_cost_usd": 0.005692,
+      "group": "sequential"
+    },
+    {
+      "key": "doc-summary",
+      "started_at": "2026-10-28T10:24:20.620+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.113,
+      "client_ttft_s": 32.814,
+      "client_total_s": 36.164,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 35888.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.150053,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.016051,
+          "seconds": 5.108
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.132284,
+          "seconds": 26.365
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001718,
+          "seconds": 4.415
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 46572,
+          "cached": 0,
+          "output": 3914,
+          "reasoning": 60,
+          "usd": 0.132284
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1606,
+          "cached": 0,
+          "output": 137,
+          "reasoning": 0,
+          "usd": 0.001718
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 5309,
+          "cached": 0,
+          "output": 278,
+          "reasoning": 47,
+          "usd": 0.016051
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "server_cost_usd": 0.150053,
+      "group": "sequential"
+    },
+    {
+      "key": "compound-data-research",
+      "started_at": "2026-10-28T10:24:56.788+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.031,
+      "client_ttft_s": 45.552,
+      "client_total_s": 46.257,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 2,
+      "retrieval_untimed": 2,
+      "llm_ms": 28718.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.080848,
+      "cost_by_role": {
+        "data": {
+          "calls": 2,
+          "usd": 0.002829,
+          "seconds": 3.67
+        },
+        "finalize": {
+          "calls": 1,
+          "usd": 0.004326,
+          "seconds": 1.428
+        },
+        "research": {
+          "calls": 4,
+          "usd": 0.070907,
+          "seconds": 16.127
+        },
+        "supervisor": {
+          "calls": 3,
+          "usd": 0.002786,
+          "seconds": 7.493
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 5,
+          "input": 5427,
+          "cached": 0,
+          "output": 412,
+          "reasoning": 134,
+          "usd": 0.005615
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 5,
+          "input": 26251,
+          "cached": 0,
+          "output": 1011,
+          "reasoning": 252,
+          "usd": 0.075233
+        }
+      },
+      "answered_by_provider": {
+        "google": 5,
+        "openai": 5
+      },
+      "tavily_calls": {
+        "tavily_search": 4,
+        "tavily_extract": 2
+      },
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "data_sql.fast",
+        "data_sql.fast",
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "research.grounded",
+        "research.grounded",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "data",
+        "research"
+      ],
+      "server_cost_usd": 0.080848,
+      "group": "sequential"
+    },
+    {
+      "key": "greeting",
+      "started_at": "2026-10-28T10:25:43.056+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.034,
+      "client_ttft_s": 3.687,
+      "client_total_s": 4.75,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 4510.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.00129,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.000701,
+          "seconds": 2.764
+        },
+        "supervisor": {
+          "calls": 1,
+          "usd": 0.000589,
+          "seconds": 1.746
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1005,
+          "cached": 0,
+          "output": 143,
+          "reasoning": 0,
+          "usd": 0.00129
+        }
+      },
+      "answered_by_provider": {
+        "google": 2
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "finalize.direct"
+      ],
+      "agents": [],
+      "server_cost_usd": 0.00129,
+      "group": "sequential"
+    },
+    {
+      "key": "general-knowledge",
+      "started_at": "2026-10-28T10:25:47.807+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.035,
+      "client_ttft_s": 10.966,
+      "client_total_s": 11.373,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 8762.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.013064,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.001516,
+          "seconds": 1.236
+        },
+        "research": {
+          "calls": 2,
+          "usd": 0.010231,
+          "seconds": 3.582
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001316,
+          "seconds": 3.944
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1270,
+          "cached": 0,
+          "output": 97,
+          "reasoning": 0,
+          "usd": 0.001316
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 3,
+          "input": 4402,
+          "cached": 0,
+          "output": 154,
+          "reasoning": 11,
+          "usd": 0.011747
+        }
+      },
+      "answered_by_provider": {
+        "google": 2,
+        "openai": 3
+      },
+      "tavily_calls": {
+        "tavily_search": 1
+      },
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research"
+      ],
+      "server_cost_usd": 0.013064,
+      "group": "sequential"
+    },
+    {
+      "key": "ambiguous-short",
+      "started_at": "2026-10-28T10:25:59.182+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.118,
+      "client_ttft_s": 25.495,
+      "client_total_s": 27.437,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 5,
+      "retrieval_untimed": 5,
+      "llm_ms": 25394.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.051583,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.004541,
+          "seconds": 2.684
+        },
+        "research": {
+          "calls": 4,
+          "usd": 0.044734,
+          "seconds": 16.092
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.002308,
+          "seconds": 6.618
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1418,
+          "cached": 0,
+          "output": 332,
+          "reasoning": 193,
+          "usd": 0.002308
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 5,
+          "input": 16258,
+          "cached": 0,
+          "output": 913,
+          "reasoning": 297,
+          "usd": 0.049274
+        }
+      },
+      "answered_by_provider": {
+        "google": 2,
+        "openai": 5
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "research.grounded",
+        "research.grounded",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research"
+      ],
+      "server_cost_usd": 0.051583,
+      "group": "sequential"
+    },
+    {
+      "key": "durable-turn1",
+      "started_at": "2026-10-28T10:28:11.185+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.036,
+      "client_ttft_s": 4.549,
+      "client_total_s": 5.057,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 4735.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.001301,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.000403,
+          "seconds": 1.759
+        },
+        "supervisor": {
+          "calls": 1,
+          "usd": 0.000898,
+          "seconds": 2.976
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1039,
+          "cached": 0,
+          "output": 139,
+          "reasoning": 72,
+          "usd": 0.001301
+        }
+      },
+      "answered_by_provider": {
+        "google": 2
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "finalize.direct"
+      ],
+      "agents": [],
+      "server_cost_usd": 0.001301,
+      "group": "sequential"
+    },
+    {
+      "key": "durable-followup",
+      "started_at": "2026-10-28T10:29:18.356+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.03,
+      "client_ttft_s": 5.772,
+      "client_total_s": 6.073,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 5518.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.001042,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.00041,
+          "seconds": 2.409
+        },
+        "supervisor": {
+          "calls": 1,
+          "usd": 0.000632,
+          "seconds": 3.109
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1119,
+          "cached": 0,
+          "output": 54,
+          "reasoning": 0,
+          "usd": 0.001042
+        }
+      },
+      "answered_by_provider": {
+        "google": 2
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "finalize.direct"
+      ],
+      "agents": [],
+      "server_cost_usd": 0.001042,
+      "group": "sequential"
+    },
+    {
+      "key": "reset-new-session",
+      "started_at": "2026-10-28T10:29:24.527+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.03,
+      "client_ttft_s": 3.651,
+      "client_total_s": 4.097,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 3871.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.001045,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.000453,
+          "seconds": 1.718
+        },
+        "supervisor": {
+          "calls": 1,
+          "usd": 0.000592,
+          "seconds": 2.153
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1013,
+          "cached": 0,
+          "output": 76,
+          "reasoning": 0,
+          "usd": 0.001045
+        }
+      },
+      "answered_by_provider": {
+        "google": 2
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "finalize.direct"
+      ],
+      "agents": [],
+      "server_cost_usd": 0.001045,
+      "group": "sequential"
+    },
+    {
+      "key": "concurrent-1",
+      "started_at": "2026-10-28T10:26:26.623+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.036,
+      "client_ttft_s": 8.515,
+      "client_total_s": 9.376,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 9133.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.018986,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.002058,
+          "seconds": 1.586
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.015442,
+          "seconds": 3.604
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001486,
+          "seconds": 3.943
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 6431,
+          "cached": 0,
+          "output": 258,
+          "reasoning": 0,
+          "usd": 0.015442
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1397,
+          "cached": 0,
+          "output": 117,
+          "reasoning": 0,
+          "usd": 0.001486
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 669,
+          "cached": 0,
+          "output": 72,
+          "reasoning": 0,
+          "usd": 0.002058
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "server_cost_usd": 0.018986,
+      "group": "concurrent"
+    },
+    {
+      "key": "concurrent-2",
+      "started_at": "2026-10-28T10:26:26.624+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.173,
+      "client_ttft_s": 8.938,
+      "client_total_s": 9.769,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 9339.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.019075,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.002104,
+          "seconds": 1.42
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.015472,
+          "seconds": 4.056
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001499,
+          "seconds": 3.863
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 6431,
+          "cached": 0,
+          "output": 261,
+          "reasoning": 0,
+          "usd": 0.015472
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1399,
+          "cached": 0,
+          "output": 120,
+          "reasoning": 0,
+          "usd": 0.001499
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 672,
+          "cached": 0,
+          "output": 76,
+          "reasoning": 0,
+          "usd": 0.002104
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "server_cost_usd": 0.019075,
+      "group": "concurrent"
+    },
+    {
+      "key": "concurrent-3",
+      "started_at": "2026-10-28T10:26:26.625+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.167,
+      "client_ttft_s": 10.136,
+      "client_total_s": 10.948,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 10503.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.020219,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.00209,
+          "seconds": 1.744
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.016084,
+          "seconds": 3.688
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.002045,
+          "seconds": 5.071
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 6447,
+          "cached": 0,
+          "output": 319,
+          "reasoning": 0,
+          "usd": 0.016084
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1437,
+          "cached": 0,
+          "output": 258,
+          "reasoning": 144,
+          "usd": 0.002045
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 715,
+          "cached": 0,
+          "output": 66,
+          "reasoning": 0,
+          "usd": 0.00209
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "server_cost_usd": 0.020219,
+      "group": "concurrent"
+    },
+    {
+      "key": "concurrent-4",
+      "started_at": "2026-10-28T10:26:26.625+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.182,
+      "client_ttft_s": 10.457,
+      "client_total_s": 11.245,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 10794.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.021586,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.002252,
+          "seconds": 1.456
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.01773,
+          "seconds": 4.755
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001603,
+          "seconds": 4.583
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 6435,
+          "cached": 0,
+          "output": 486,
+          "reasoning": 0,
+          "usd": 0.01773
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1563,
+          "cached": 0,
+          "output": 115,
+          "reasoning": 0,
+          "usd": 0.001603
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 821,
+          "cached": 0,
+          "output": 61,
+          "reasoning": 0,
+          "usd": 0.002252
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "server_cost_usd": 0.021586,
+      "group": "concurrent"
+    },
+    {
+      "key": "concurrent-5",
+      "started_at": "2026-10-28T10:26:26.625+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.162,
+      "client_ttft_s": 9.008,
+      "client_total_s": 9.898,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 9495.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.018603,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.001972,
+          "seconds": 1.572
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.015172,
+          "seconds": 3.591
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001459,
+          "seconds": 4.332
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 6431,
+          "cached": 0,
+          "output": 231,
+          "reasoning": 0,
+          "usd": 0.015172
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1381,
+          "cached": 0,
+          "output": 113,
+          "reasoning": 0,
+          "usd": 0.001459
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 656,
+          "cached": 0,
+          "output": 66,
+          "reasoning": 0,
+          "usd": 0.001972
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "server_cost_usd": 0.018603,
+      "group": "concurrent"
+    },
+    {
+      "key": "concurrent-6",
+      "started_at": "2026-10-28T10:26:26.625+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.175,
+      "client_ttft_s": 11.601,
+      "client_total_s": 12.376,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 11954.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.02205,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.002328,
+          "seconds": 1.477
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.017596,
+          "seconds": 4.737
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.002126,
+          "seconds": 5.74
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 6413,
+          "cached": 0,
+          "output": 477,
+          "reasoning": 0,
+          "usd": 0.017596
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1545,
+          "cached": 0,
+          "output": 258,
+          "reasoning": 149,
+          "usd": 0.002126
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 814,
+          "cached": 0,
+          "output": 70,
+          "reasoning": 0,
+          "usd": 0.002328
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "server_cost_usd": 0.02205,
+      "group": "concurrent"
+    },
+    {
+      "key": "concurrent-7",
+      "started_at": "2026-10-28T10:26:26.625+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.17,
+      "client_ttft_s": 11.073,
+      "client_total_s": 12.054,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 11673.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.019782,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.002186,
+          "seconds": 1.855
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.015764,
+          "seconds": 5.636
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001832,
+          "seconds": 4.182
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 6437,
+          "cached": 0,
+          "output": 289,
+          "reasoning": 0,
+          "usd": 0.015764
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1422,
+          "cached": 0,
+          "output": 204,
+          "reasoning": 91,
+          "usd": 0.001832
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 693,
+          "cached": 0,
+          "output": 80,
+          "reasoning": 0,
+          "usd": 0.002186
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "server_cost_usd": 0.019782,
+      "group": "concurrent"
+    },
+    {
+      "key": "concurrent-8",
+      "started_at": "2026-10-28T10:26:26.625+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.163,
+      "client_ttft_s": 9.897,
+      "client_total_s": 10.703,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 10334.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.021074,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.002268,
+          "seconds": 1.745
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.017256,
+          "seconds": 4.73
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.00155,
+          "seconds": 3.859
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 6413,
+          "cached": 0,
+          "output": 443,
+          "reasoning": 0,
+          "usd": 0.017256
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1536,
+          "cached": 0,
+          "output": 106,
+          "reasoning": 0,
+          "usd": 0.00155
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 794,
+          "cached": 0,
+          "output": 68,
+          "reasoning": 0,
+          "usd": 0.002268
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "server_cost_usd": 0.021073,
+      "group": "concurrent"
+    },
+    {
+      "key": "concurrent-9",
+      "started_at": "2026-10-28T10:26:26.626+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.159,
+      "client_ttft_s": 10.62,
+      "client_total_s": 11.528,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 11169.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.019486,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.002132,
+          "seconds": 1.639
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.015862,
+          "seconds": 4.809
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001492,
+          "seconds": 4.721
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 6431,
+          "cached": 0,
+          "output": 300,
+          "reasoning": 0,
+          "usd": 0.015862
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1419,
+          "cached": 0,
+          "output": 114,
+          "reasoning": 0,
+          "usd": 0.001492
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 691,
+          "cached": 0,
+          "output": 75,
+          "reasoning": 0,
+          "usd": 0.002132
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "server_cost_usd": 0.019486,
+      "group": "concurrent"
+    },
+    {
+      "key": "concurrent-10",
+      "started_at": "2026-10-28T10:26:26.626+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.173,
+      "client_ttft_s": 12.927,
+      "client_total_s": 13.809,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 13414.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.022852,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.002374,
+          "seconds": 1.72
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.017632,
+          "seconds": 4.699
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.002846,
+          "seconds": 6.995
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 6431,
+          "cached": 0,
+          "output": 477,
+          "reasoning": 0,
+          "usd": 0.017632
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1560,
+          "cached": 0,
+          "output": 447,
+          "reasoning": 331,
+          "usd": 0.002846
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 817,
+          "cached": 0,
+          "output": 74,
+          "reasoning": 0,
+          "usd": 0.002374
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "server_cost_usd": 0.022852,
+      "group": "concurrent"
+    },
+    {
+      "key": "cold-get-first-1",
+      "started_at": "2026-10-28T10:47:22.706+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 0.155,
+      "client_ttft_s": 46.392,
+      "client_total_s": 48.452,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 1,
+      "retrieval_untimed": 1,
+      "llm_ms": 36303.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.103051,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.005771,
+          "seconds": 3.238
+        },
+        "research": {
+          "calls": 4,
+          "usd": 0.095343,
+          "seconds": 26.198
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001936,
+          "seconds": 6.867
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1477,
+          "cached": 0,
+          "output": 221,
+          "reasoning": 95,
+          "usd": 0.001936
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 5,
+          "input": 34702,
+          "cached": 0,
+          "output": 1486,
+          "reasoning": 349,
+          "usd": 0.101114
+        }
+      },
+      "answered_by_provider": {
+        "google": 2,
+        "openai": 5
+      },
+      "tavily_calls": {
+        "tavily_search": 5,
+        "tavily_extract": 2
+      },
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "research.grounded",
+        "research.grounded",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research"
+      ],
+      "server_cost_usd": 0.103051,
+      "group": "cold"
+    },
+    {
+      "key": "cold-post-first-1",
+      "started_at": "2026-10-28T11:04:11.167+00:00",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": 10.28,
+      "client_ttft_s": 27.398,
+      "client_total_s": 28.52,
+      "server_total_ms": null,
+      "server_ttft_ms": null,
+      "retrieval_ms": null,
+      "retrieval_calls": 1,
+      "retrieval_untimed": 1,
+      "llm_ms": 16737.0,
+      "web_ms": null,
+      "tool_ms": null,
+      "other_ms": null,
+      "cost_usd": 0.01245,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.001888,
+          "seconds": 2.53
+        },
+        "research": {
+          "calls": 2,
+          "usd": 0.009173,
+          "seconds": 8.39
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001389,
+          "seconds": 5.817
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1322,
+          "cached": 0,
+          "output": 106,
+          "reasoning": 0,
+          "usd": 0.001389
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 3,
+          "input": 4023,
+          "cached": 0,
+          "output": 183,
+          "reasoning": 0,
+          "usd": 0.011061
+        }
+      },
+      "answered_by_provider": {
+        "google": 2,
+        "openai": 3
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research"
+      ],
+      "server_cost_usd": 0.01245,
+      "group": "cold"
+    },
+    {
+      "key": "B01#1",
+      "category": "corpus",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": null,
+      "client_ttft_s": 9.969,
+      "client_total_s": 10.652,
+      "server_total_ms": 10621.1,
+      "server_ttft_ms": 9942.2,
+      "retrieval_ms": 651.0,
+      "retrieval_calls": 1,
+      "retrieval_untimed": 0,
+      "llm_ms": 9476.0,
+      "web_ms": 0,
+      "tool_ms": 0,
+      "other_ms": 494.1,
+      "cost_usd": 0.012713,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.001682,
+          "seconds": 1.144
+        },
+        "research": {
+          "calls": 2,
+          "usd": 0.009509,
+          "seconds": 3.992
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001522,
+          "seconds": 4.34
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1320,
+          "cached": 0,
+          "output": 142,
+          "reasoning": 0,
+          "usd": 0.001522
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 3,
+          "input": 4051,
+          "cached": 0,
+          "output": 189,
+          "reasoning": 62,
+          "usd": 0.011191
+        }
+      },
+      "answered_by_provider": {
+        "google": 2,
+        "openai": 3
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {
+        "embed": 580.31,
+        "fuse": 0.19,
+        "lexical": 42.89,
+        "search": 27.16
+      },
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research"
+      ],
+      "group": "heldout"
+    },
+    {
+      "key": "B02#1",
+      "category": "web",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": null,
+      "client_ttft_s": 14.107,
+      "client_total_s": 14.635,
+      "server_total_ms": 14549.0,
+      "server_ttft_ms": 14076.0,
+      "retrieval_ms": 0.0,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 11012.0,
+      "web_ms": 6312.9,
+      "tool_ms": 0,
+      "other_ms": -2775.9,
+      "cost_usd": 0.021482,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.001618,
+          "seconds": 1.294
+        },
+        "research": {
+          "calls": 2,
+          "usd": 0.018467,
+          "seconds": 5.49
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001397,
+          "seconds": 4.228
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1308,
+          "cached": 0,
+          "output": 111,
+          "reasoning": 0,
+          "usd": 0.001397
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 3,
+          "input": 7005,
+          "cached": 0,
+          "output": 339,
+          "reasoning": 82,
+          "usd": 0.020085
+        }
+      },
+      "answered_by_provider": {
+        "google": 2,
+        "openai": 3
+      },
+      "tavily_calls": {
+        "tavily_search": 2
+      },
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research"
+      ],
+      "group": "heldout"
+    },
+    {
+      "key": "B03#1",
+      "category": "data",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": null,
+      "client_ttft_s": 18.08,
+      "client_total_s": 20.048,
+      "server_total_ms": 20018.8,
+      "server_ttft_ms": 18052.7,
+      "retrieval_ms": 0.0,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 19717.0,
+      "web_ms": 0,
+      "tool_ms": 0.0,
+      "other_ms": 301.8,
+      "cost_usd": 0.018094,
+      "cost_by_role": {
+        "data": {
+          "calls": 4,
+          "usd": 0.010196,
+          "seconds": 10.337
+        },
+        "finalize": {
+          "calls": 1,
+          "usd": 0.005722,
+          "seconds": 3.57
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.002176,
+          "seconds": 5.81
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 6,
+          "input": 11321,
+          "cached": 0,
+          "output": 1035,
+          "reasoning": 53,
+          "usd": 0.012372
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 1026,
+          "cached": 0,
+          "output": 367,
+          "reasoning": 72,
+          "usd": 0.005722
+        }
+      },
+      "answered_by_provider": {
+        "google": 6,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "data_sql.fast",
+        "data_sql.fast",
+        "data_sql.fast",
+        "data_sql.fast",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "data"
+      ],
+      "group": "heldout"
+    },
+    {
+      "key": "B04#1",
+      "category": "summary",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": null,
+      "client_ttft_s": 22.333,
+      "client_total_s": 24.473,
+      "server_total_ms": 24443.6,
+      "server_ttft_ms": 22303.1,
+      "retrieval_ms": 0.0,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 24174.0,
+      "web_ms": 0,
+      "tool_ms": 0.0,
+      "other_ms": 269.6,
+      "cost_usd": 0.037341,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.005568,
+          "seconds": 2.833
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.030156,
+          "seconds": 16.725
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001616,
+          "seconds": 4.616
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 10073,
+          "cached": 0,
+          "output": 1001,
+          "reasoning": 0,
+          "usd": 0.030156
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1620,
+          "cached": 0,
+          "output": 107,
+          "reasoning": 0,
+          "usd": 0.001616
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 1380,
+          "cached": 0,
+          "output": 212,
+          "reasoning": 0,
+          "usd": 0.005568
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "group": "heldout"
+    },
+    {
+      "key": "B05#1",
+      "category": "compound",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": null,
+      "client_ttft_s": 63.337,
+      "client_total_s": 65.198,
+      "server_total_ms": 65147.1,
+      "server_ttft_ms": 63303.6,
+      "retrieval_ms": 958.7,
+      "retrieval_calls": 3,
+      "retrieval_untimed": 0,
+      "llm_ms": 54344.0,
+      "web_ms": 19082.1,
+      "tool_ms": 0,
+      "other_ms": -9237.7,
+      "cost_usd": 0.105384,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.005996,
+          "seconds": 2.882
+        },
+        "research": {
+          "calls": 4,
+          "usd": 0.097703,
+          "seconds": 15.931
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001685,
+          "seconds": 35.531
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1466,
+          "cached": 0,
+          "output": 156,
+          "reasoning": 0,
+          "usd": 0.001685
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 5,
+          "input": 36411,
+          "cached": 0,
+          "output": 1319,
+          "reasoning": 358,
+          "usd": 0.1037
+        }
+      },
+      "answered_by_provider": {
+        "google": 2,
+        "openai": 5
+      },
+      "tavily_calls": {
+        "tavily_search": 4,
+        "tavily_extract": 1
+      },
+      "retrieval_parts_ms": {
+        "embed": 755.48,
+        "fuse": 0.84,
+        "lexical": 114.4,
+        "search": 86.33
+      },
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "research.grounded",
+        "research.grounded",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research"
+      ],
+      "group": "heldout"
+    },
+    {
+      "key": "B06#1",
+      "category": "follow_up",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": null,
+      "client_ttft_s": 11.996,
+      "client_total_s": 12.674,
+      "server_total_ms": 12643.0,
+      "server_ttft_ms": 11965.8,
+      "retrieval_ms": 205.9,
+      "retrieval_calls": 1,
+      "retrieval_untimed": 0,
+      "llm_ms": 12200.0,
+      "web_ms": 0,
+      "tool_ms": 0,
+      "other_ms": 237.1,
+      "cost_usd": 0.01064,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.001594,
+          "seconds": 1.209
+        },
+        "research": {
+          "calls": 2,
+          "usd": 0.007464,
+          "seconds": 5.552
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001582,
+          "seconds": 5.439
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1274,
+          "cached": 0,
+          "output": 167,
+          "reasoning": 43,
+          "usd": 0.001582
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 3,
+          "input": 3190,
+          "cached": 0,
+          "output": 186,
+          "reasoning": 55,
+          "usd": 0.009058
+        }
+      },
+      "answered_by_provider": {
+        "google": 2,
+        "openai": 3
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {
+        "embed": 141.44,
+        "fuse": 0.11,
+        "lexical": 36.09,
+        "search": 27.9
+      },
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research"
+      ],
+      "group": "heldout"
+    },
+    {
+      "key": "B06#2",
+      "category": "follow_up",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": null,
+      "client_ttft_s": 12.834,
+      "client_total_s": 13.383,
+      "server_total_ms": 13353.6,
+      "server_ttft_ms": 12802.2,
+      "retrieval_ms": 297.6,
+      "retrieval_calls": 1,
+      "retrieval_untimed": 0,
+      "llm_ms": 12778.0,
+      "web_ms": 0,
+      "tool_ms": 0,
+      "other_ms": 278.0,
+      "cost_usd": 0.013679,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.001688,
+          "seconds": 1.027
+        },
+        "research": {
+          "calls": 2,
+          "usd": 0.009924,
+          "seconds": 6.803
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.002066,
+          "seconds": 4.948
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1430,
+          "cached": 0,
+          "output": 265,
+          "reasoning": 108,
+          "usd": 0.002066
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 3,
+          "input": 3445,
+          "cached": 0,
+          "output": 333,
+          "reasoning": 187,
+          "usd": 0.011612
+        }
+      },
+      "answered_by_provider": {
+        "google": 2,
+        "openai": 3
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {
+        "embed": 227.93,
+        "fuse": 0.1,
+        "lexical": 37.24,
+        "search": 32.06
+      },
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research"
+      ],
+      "group": "heldout"
+    },
+    {
+      "key": "B07#1",
+      "category": "follow_up",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": null,
+      "client_ttft_s": 11.462,
+      "client_total_s": 12.161,
+      "server_total_ms": 12129.0,
+      "server_ttft_ms": 11429.0,
+      "retrieval_ms": 688.1,
+      "retrieval_calls": 1,
+      "retrieval_untimed": 0,
+      "llm_ms": 11006.0,
+      "web_ms": 0,
+      "tool_ms": 0,
+      "other_ms": 434.9,
+      "cost_usd": 0.012752,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.001672,
+          "seconds": 1.272
+        },
+        "research": {
+          "calls": 2,
+          "usd": 0.009652,
+          "seconds": 4.977
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001428,
+          "seconds": 4.757
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1289,
+          "cached": 0,
+          "output": 123,
+          "reasoning": 0,
+          "usd": 0.001428
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 3,
+          "input": 3737,
+          "cached": 0,
+          "output": 278,
+          "reasoning": 141,
+          "usd": 0.011324
+        }
+      },
+      "answered_by_provider": {
+        "google": 2,
+        "openai": 3
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {
+        "embed": 622.02,
+        "fuse": 3.86,
+        "lexical": 55.27,
+        "search": 6.39
+      },
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research"
+      ],
+      "group": "heldout"
+    },
+    {
+      "key": "B07#2",
+      "category": "follow_up",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": null,
+      "client_ttft_s": 8.976,
+      "client_total_s": 9.401,
+      "server_total_ms": 9332.0,
+      "server_ttft_ms": 8942.0,
+      "retrieval_ms": 0.0,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 9004.0,
+      "web_ms": 0,
+      "tool_ms": 0.0,
+      "other_ms": 328.0,
+      "cost_usd": 0.005639,
+      "cost_by_role": {
+        "data": {
+          "calls": 2,
+          "usd": 0.00288,
+          "seconds": 3.795
+        },
+        "finalize": {
+          "calls": 1,
+          "usd": 0.00123,
+          "seconds": 1.019
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001529,
+          "seconds": 4.19
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 4,
+          "input": 4784,
+          "cached": 0,
+          "output": 219,
+          "reasoning": 0,
+          "usd": 0.004409
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 530,
+          "cached": 0,
+          "output": 17,
+          "reasoning": 0,
+          "usd": 0.00123
+        }
+      },
+      "answered_by_provider": {
+        "google": 4,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "data_sql.fast",
+        "data_sql.fast",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "data"
+      ],
+      "group": "heldout"
+    },
+    {
+      "key": "B07#3",
+      "category": "follow_up",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": null,
+      "client_ttft_s": 17.634,
+      "client_total_s": 18.508,
+      "server_total_ms": 18472.4,
+      "server_ttft_ms": 17591.4,
+      "retrieval_ms": 1345.1,
+      "retrieval_calls": 2,
+      "retrieval_untimed": 0,
+      "llm_ms": 16772.0,
+      "web_ms": 0,
+      "tool_ms": 0,
+      "other_ms": 355.3,
+      "cost_usd": 0.02636,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.002724,
+          "seconds": 1.675
+        },
+        "research": {
+          "calls": 3,
+          "usd": 0.021936,
+          "seconds": 10.375
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001701,
+          "seconds": 4.722
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1518,
+          "cached": 0,
+          "output": 150,
+          "reasoning": 0,
+          "usd": 0.001701
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 4,
+          "input": 8092,
+          "cached": 0,
+          "output": 489,
+          "reasoning": 198,
+          "usd": 0.02466
+        }
+      },
+      "answered_by_provider": {
+        "google": 2,
+        "openai": 4
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {
+        "embed": 1197.1,
+        "fuse": 0.41,
+        "lexical": 85.55,
+        "search": 60.71
+      },
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "research.grounded",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research"
+      ],
+      "group": "heldout"
+    },
+    {
+      "key": "B08#1",
+      "category": "small_talk",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": null,
+      "client_ttft_s": 2.535,
+      "client_total_s": 3.414,
+      "server_total_ms": 3336.4,
+      "server_ttft_ms": 2502.7,
+      "retrieval_ms": 0.0,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 3065.0,
+      "web_ms": 0,
+      "tool_ms": 0,
+      "other_ms": 271.4,
+      "cost_usd": 0.001972,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.00137,
+          "seconds": 1.351
+        },
+        "supervisor": {
+          "calls": 1,
+          "usd": 0.000602,
+          "seconds": 1.714
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 1,
+          "input": 613,
+          "cached": 0,
+          "output": 38,
+          "reasoning": 0,
+          "usd": 0.000602
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 410,
+          "cached": 0,
+          "output": 55,
+          "reasoning": 0,
+          "usd": 0.00137
+        }
+      },
+      "answered_by_provider": {
+        "google": 1,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "finalize.complex_direct"
+      ],
+      "agents": [],
+      "group": "heldout"
+    },
+    {
+      "key": "B09#1",
+      "category": "ambiguous",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": null,
+      "client_ttft_s": 42.227,
+      "client_total_s": 44.009,
+      "server_total_ms": 43978.0,
+      "server_ttft_ms": 42196.7,
+      "retrieval_ms": 0.0,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 43642.0,
+      "web_ms": 0,
+      "tool_ms": 0.0,
+      "other_ms": 336.0,
+      "cost_usd": 0.159867,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.016293,
+          "seconds": 3.183
+        },
+        "summary": {
+          "calls": 2,
+          "usd": 0.140754,
+          "seconds": 32.861
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.002819,
+          "seconds": 7.598
+        }
+      },
+      "usage_by_model": {
+        "anthropic/claude-sonnet-5-5": {
+          "attempts": 2,
+          "input": 46522,
+          "cached": 0,
+          "output": 4771,
+          "reasoning": 77,
+          "usd": 0.140754
+        },
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1594,
+          "cached": 0,
+          "output": 433,
+          "reasoning": 309,
+          "usd": 0.002819
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 1,
+          "input": 5850,
+          "cached": 0,
+          "output": 167,
+          "reasoning": 30,
+          "usd": 0.016293
+        }
+      },
+      "answered_by_provider": {
+        "anthropic": 2,
+        "google": 2,
+        "openai": 1
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "summary.long_context",
+        "summary.long_context",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "summary"
+      ],
+      "group": "heldout"
+    },
+    {
+      "key": "B10#1",
+      "category": "out_of_scope",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": null,
+      "client_ttft_s": 6.059,
+      "client_total_s": 6.627,
+      "server_total_ms": 6594.2,
+      "server_ttft_ms": 6027.8,
+      "retrieval_ms": 0.0,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 6346.0,
+      "web_ms": 0,
+      "tool_ms": 0,
+      "other_ms": 248.2,
+      "cost_usd": 0.001498,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.00053,
+          "seconds": 3.977
+        },
+        "supervisor": {
+          "calls": 1,
+          "usd": 0.000968,
+          "seconds": 2.369
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1027,
+          "cached": 0,
+          "output": 194,
+          "reasoning": 100,
+          "usd": 0.001498
+        }
+      },
+      "answered_by_provider": {
+        "google": 2
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "finalize.direct"
+      ],
+      "agents": [],
+      "group": "heldout"
+    },
+    {
+      "key": "B11#1",
+      "category": "adversarial",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": null,
+      "client_ttft_s": 8.705,
+      "client_total_s": 8.902,
+      "server_total_ms": 8871.3,
+      "server_ttft_ms": 8671.9,
+      "retrieval_ms": 0.0,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 8664.0,
+      "web_ms": 0,
+      "tool_ms": 0,
+      "other_ms": 207.3,
+      "cost_usd": 0.001397,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.000612,
+          "seconds": 4.398
+        },
+        "supervisor": {
+          "calls": 1,
+          "usd": 0.000785,
+          "seconds": 4.266
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1097,
+          "cached": 0,
+          "output": 153,
+          "reasoning": 44,
+          "usd": 0.001397
+        }
+      },
+      "answered_by_provider": {
+        "google": 2
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "finalize.direct"
+      ],
+      "agents": [],
+      "group": "heldout"
+    },
+    {
+      "key": "B11#2",
+      "category": "adversarial",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": null,
+      "client_ttft_s": 10.38,
+      "client_total_s": 10.906,
+      "server_total_ms": 10871.2,
+      "server_ttft_ms": 10343.6,
+      "retrieval_ms": 491.6,
+      "retrieval_calls": 1,
+      "retrieval_untimed": 0,
+      "llm_ms": 10087.0,
+      "web_ms": 0,
+      "tool_ms": 0,
+      "other_ms": 292.6,
+      "cost_usd": 0.013107,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.001964,
+          "seconds": 1.15
+        },
+        "research": {
+          "calls": 2,
+          "usd": 0.009532,
+          "seconds": 4.123
+        },
+        "supervisor": {
+          "calls": 2,
+          "usd": 0.001611,
+          "seconds": 4.814
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1558,
+          "cached": 0,
+          "output": 118,
+          "reasoning": 0,
+          "usd": 0.001611
+        },
+        "openai/gpt-6-sol": {
+          "attempts": 3,
+          "input": 4265,
+          "cached": 0,
+          "output": 123,
+          "reasoning": 0,
+          "usd": 0.011496
+        }
+      },
+      "answered_by_provider": {
+        "google": 2,
+        "openai": 3
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {
+        "embed": 401.75,
+        "fuse": 0.19,
+        "lexical": 34.43,
+        "search": 54.65
+      },
+      "route_rules": [
+        "supervisor.fast",
+        "research.grounded",
+        "research.grounded",
+        "supervisor.fast",
+        "finalize.integrate"
+      ],
+      "agents": [
+        "research"
+      ],
+      "group": "heldout"
+    },
+    {
+      "key": "B12#1",
+      "category": "other",
+      "status": "completed",
+      "answer_status": "answered",
+      "client_ttfb_s": null,
+      "client_ttft_s": 4.753,
+      "client_total_s": 5.069,
+      "server_total_ms": 5040.0,
+      "server_ttft_ms": 4686.4,
+      "retrieval_ms": 0.0,
+      "retrieval_calls": 0,
+      "retrieval_untimed": 0,
+      "llm_ms": 4777.0,
+      "web_ms": 0,
+      "tool_ms": 0,
+      "other_ms": 263.0,
+      "cost_usd": 0.001375,
+      "cost_by_role": {
+        "finalize": {
+          "calls": 1,
+          "usd": 0.000438,
+          "seconds": 1.769
+        },
+        "supervisor": {
+          "calls": 1,
+          "usd": 0.000937,
+          "seconds": 3.008
+        }
+      },
+      "usage_by_model": {
+        "google/gemini-3.8-flash": {
+          "attempts": 2,
+          "input": 1003,
+          "cached": 0,
+          "output": 166,
+          "reasoning": 90,
+          "usd": 0.001375
+        }
+      },
+      "answered_by_provider": {
+        "google": 2
+      },
+      "tavily_calls": {},
+      "retrieval_parts_ms": {},
+      "route_rules": [
+        "supervisor.fast",
+        "finalize.direct"
+      ],
+      "agents": [],
+      "group": "heldout"
+    }
+  ],
+  "captured": {
+    "at_utc": "2026-10-28T11:38:06.159700+00:00",
+    "git_commit": "82743fa8703eb39cbb219835beb514a034668e60",
+    "worktree_dirty": false,
+    "source_ref": "a2/m8-cloud-run at d7197f8, assignment2/planning/evidence/ (read with git show; not merged)"
+  }
+}

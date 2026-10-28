@@ -1,9 +1,25 @@
 # Assignment 2: Multi-Agent System with RAG and Orchestration
 
-Status: M0 to M5 complete. M6 (durable state, resilience, and behaviour acceptance) is
-merged, and its acceptance records are still to be completed. M7 to M9 are not
-complete, and nothing is deployed yet. M10 (documentation and packaging) is in
-progress. See [planning/STATUS.md](planning/STATUS.md).
+Status: M0 to M8 complete (see [planning/STATUS.md](planning/STATUS.md)):
+dependencies locked, the RAG pipeline with chunk-level citations, the
+multi-provider router, the supervisor graph with three agents and the shared
+Tavily MCP tool, the FastAPI SSE API with the vanilla chat page, which runs
+locally, and durable state with resilience (M6). M6 has one disclosed failed
+check: the local held-out suite A passed 9 of 12 cases. The owner chose to
+record it unchanged and fix it in a follow-up before M8, whose sealed suite B is
+the final acceptance (planning/evidence/m6-completion-addendum-20261028.json).
+All grader tasks and live fault cases pass. The container image (M7) is built and
+verified locally on linux/arm64 and linux/amd64, including 8 chat turns with real
+providers against the container
+(planning/evidence/m7-completion-20261028.json). The service runs on Cloud Run (M8)
+at <https://csci599-a2-ir4mkrsy5a-wl.a.run.app> with durable Firestore memory, and
+the live checks and grader tasks pass there. M8 has one disclosed failed check: the
+sealed held-out suite B passed 11 of 12 cases on the deployed service. Case B05
+sent a compound question to one agent where two were required. The owner chose to
+record and disclose it without a fix
+(planning/evidence/m8-completion-addendum-20261028.json and
+[docs/sections/deployment.md](docs/sections/deployment.md)).
+M9 (evaluation) is complete; M10 (documentation and packaging) is in progress.
 
 Live URL: not deployed yet (Cloud Run deployment is milestone M8).
 
@@ -142,6 +158,23 @@ uv run --frozen python tests/app/serve_ui_doubles.py --port 8765
 
 Its `/health` and health badge describe the harness's labeled doubles, not a real
 deployment.
+
+## Run the container locally
+
+The `Dockerfile` builds the image Cloud Run will run: `python:3.13-slim` pinned by
+digest, a non-root user, `tini` as PID 1, and uvicorn on the injected `PORT`. The
+build copies the generated index, so build the index first (see above). From this
+directory:
+
+```sh
+docker build -t csci599-a2:local .
+docker run --rm -p 127.0.0.1:8080:8080 --env-file .env csci599-a2:local
+```
+
+Without `--env-file` the container still starts and `/health` names what is
+missing. Keys stay in `.env` and never enter the image. The image design, the
+ignore files, the container checks (`scripts/verify_container.py`), and the
+measurements are in [docs/sections/deployment.md](docs/sections/deployment.md).
 
 ## Tests and checks
 

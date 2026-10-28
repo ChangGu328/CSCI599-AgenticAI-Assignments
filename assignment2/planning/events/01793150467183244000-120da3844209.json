@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T011814Z-m9a-budget-and-g35-approval.md",
+      "sha256": "245e50c79d7733e6ce2d6309e33543b5cdf0d0d3ea5a779451b843846a3656c4"
+    }
+  ],
+  "git_commit": "df55c0c48783b6c85b2d96e871398eb41bd98921",
+  "id": "01793150467183244000-120da3844209",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions relayed by the coordinator (copied unchanged; identical to the M10 copy): M9a paid run option A approved (25 questions, 4 configurations, 2 judges, about USD 29.76, hard cap USD 45, once, after the M6 merge, with sleep checks and stop-and-report on failure), the CLI authoring spend disclosed to the owner; source ZIP keeps planning/events with a README secret-scanning note (M10).",
+  "timestamp_utc": "2026-10-28T01:21:07.183307+00:00"
+}

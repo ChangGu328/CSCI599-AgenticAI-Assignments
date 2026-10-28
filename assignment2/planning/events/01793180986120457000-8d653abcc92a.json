@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-freeze-20261028.json",
+      "sha256": "675f7311228f7e404afe2af38bd6be249e78e0f41e6cab125e47a2fd9407b417"
+    }
+  ],
+  "git_commit": "182b214fc7758cc9ee149764b2da61317a756f46",
+  "id": "01793180986120457000-8d653abcc92a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M8 refreeze (ADR 0090) at 182b214 before sealed suite B: scripts/freeze_record.py hashed the application (73 files), dependencies (4), prompts and rules (3), and evaluators (5) on a clean tree, recorded the judge (anthropic claude-sonnet-5-5) and its prompt digest, the compacted index, the index manifest, and the metadata DB digests, and the deployed non-secret settings.",
+  "timestamp_utc": "2026-10-28T09:49:46.120475+00:00"
+}

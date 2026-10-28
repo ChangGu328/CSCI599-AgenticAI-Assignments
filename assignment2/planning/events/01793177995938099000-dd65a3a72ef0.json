@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-fixes-regression-power-v2-20261028.json",
+      "sha256": "5d69d571689d910d57cc12247607967489bf55c02252296aa73386f100262c4e"
+    }
+  ],
+  "git_commit": "fb399f26092b58d0025e46fa6a9accb0d9012918",
+  "id": "01793177995938099000-dd65a3a72ef0",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Regression power of the 52d0e8f-review fixes against a git archive of 52d0e8f (planning/evidence/m6-fixes-regression-power-v2-20261028.json): F3 4 tests plus 2 updated, F1 1, F2 1, F4 1, and the evaluator's F5 to F12 22 tests fail there and pass on the fix; the reviewer's probes for F3, F1, F2, and F10 were rerun on the fix.",
+  "timestamp_utc": "2026-10-28T08:59:55.938115+00:00"
+}

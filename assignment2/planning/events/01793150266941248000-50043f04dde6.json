@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0063-snapshot-20261028.md",
+      "sha256": "f13edb6f2bd125f6fd5b31d456661ef717149a7db3883578b5846e1e798b2379"
+    }
+  ],
+  "git_commit": "1ada4ceb0026e29276c1f1bd4f19025942130dea",
+  "id": "01793150266941248000-50043f04dde6",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0063: coordinator-approved plan edits applied (MILESTONES M9 parts M9a and M9b; T-EVAL-01, T-EVAL-05, T-ROUTE-04 tightened as in ADR 0061); milestones.json unchanged and consistent; ADR 0060 proposal 3 withdrawn, replaced by six named M9 files excluded from the held-out freeze with an import-boundary test against main.py, all other modules, and a2-m6's heldout.py and mcp_faults.py.",
+  "timestamp_utc": "2026-10-28T01:17:46.941278+00:00"
+}

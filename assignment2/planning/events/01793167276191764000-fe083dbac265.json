@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T060200Z-m6-records-pr-and-complete-status.md",
+      "sha256": "21387a93e656f0b64366c3f9977a4c2f9972f67657020ba416a247d774eaef50"
+    }
+  ],
+  "git_commit": "1e1e17604dedd352645b8484366a2e145ae36fa4",
+  "id": "01793167276191764000-fe083dbac265",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator routing captured (planning/prompts/2026-10-28T060200Z-m6-records-pr-and-complete-status.md): commit the three owner records unchanged; state T-LIVE-03 (local) FAILED with its three causes in the completion record; mark M6 complete in the ledger with that exception stated, citing the 05:27:33Z and 05:31:18Z records; no application change, rebase, history rewrite, or push on this branch; the run and completion records reach main in a records-only follow-up PR; then the exact-head check set, the PR comment draft, and the head.",
+  "timestamp_utc": "2026-10-28T06:01:16.191795+00:00"
+}

@@ -1,0 +1,8 @@
+{
+  "issues": [
+    "Evidence changed after recording: planning/evidence/m8-live-smoke-settings-20261028.json"
+  ],
+  "limitations": "Not a natural-language proof, exhaustive security scan, or agent test.",
+  "passed": false,
+  "scope": "Foundation structure, ASCII guard, known-secret patterns, ledger integrity"
+}

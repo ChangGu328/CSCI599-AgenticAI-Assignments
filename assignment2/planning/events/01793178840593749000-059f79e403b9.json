@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T074303Z-order-m7-m6fixes-m8-then-m9.md",
+      "sha256": "13dece5a6a0fa113e85a2496228b81fe8c9804e61a4e90722b443355fb6f3429"
+    }
+  ],
+  "git_commit": "0dacc2813d85f7d3ca6503f8c130db1902b9ace6",
+  "id": "01793178840593749000-059f79e403b9",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Committed unchanged the owner's 07:43:03Z order relayed by the coordinator: M7, then the M6 fixes, then the M8 deployment and live verification; M9a is not merged until M8 is complete and the M9 report is finished.",
+  "timestamp_utc": "2026-10-28T09:14:00.593767+00:00"
+}

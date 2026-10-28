@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "ff6cc41c0395a5d2ada42476a4663877e6a7cea0",
+  "id": "01793180602388977000-8b9f0c3b49ae",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M8: src/eval/heldout.py gains --live URL (T-LIVE-03 on the deployed service): the same cases, frozen judge, budget, and report as --online with no local app, an https-only target, only the judge's key needed locally, a warm-up wait, and each turn's cost from its llm_call sum (ADR 0091); tests run it end to end against the labeled doubles over loopback.",
+  "timestamp_utc": "2026-10-28T09:43:22.388995+00:00"
+}

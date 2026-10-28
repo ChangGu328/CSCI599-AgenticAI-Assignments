@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T115451Z-m9-ragas-final-m8-m9-pr-preapproval.md",
+      "sha256": "51570d34f2fc009652fe4569506e86f412860c58c6e5962098da957c4df4b5d5"
+    }
+  ],
+  "git_commit": "ac1712f2b088c1564b3b4f61a1521663804b3edc",
+  "id": "01793188689145658000-6530fe984c90",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Committed unchanged the owner's 11:54:51Z record, relayed by the coordinator. Its question 2 is M8's: the owner pre-approved M8's push, PR and merge (option 'Pre-approve + quick check'), merged by the coordinator with a merge commit locked to the head once M8's exact-head checks and the coordinator's export check pass; it stops and asks if anything fails. Questions 1 and 3 (the RAGAS results and M9's PR) are M9's; M8 makes no change for them.",
+  "timestamp_utc": "2026-10-28T11:58:09.145677+00:00"
+}

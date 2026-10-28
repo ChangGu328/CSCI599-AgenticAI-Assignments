@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T090839Z-m6-fixes-merge-without-coordinator-check.md",
+      "sha256": "0381c03ce07286b661e0dd29bae37eb00c24a001ac7ea36921ea9871ab2d8776"
+    }
+  ],
+  "git_commit": "0dacc2813d85f7d3ca6503f8c130db1902b9ace6",
+  "id": "01793178840639394000-2f2b0e2a02ba",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Committed unchanged the owner's 09:08:39Z instruction relayed by the coordinator: merge the M6 fixes once the M6 session completes them, without a coordinator recheck; M8 resumes now with work independent of the fix code (records, main merge, offline checks, Batch A, the live held-out runner); freeze, build, and deploy wait for the M6 fixes merge.",
+  "timestamp_utc": "2026-10-28T09:14:00.639414+00:00"
+}

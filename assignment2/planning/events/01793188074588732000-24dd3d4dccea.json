@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "bcb170adb643c3cead12b592f0288bce62bf2ba1",
+  "id": "01793188074588732000-24dd3d4dccea",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "docs/sections/deployment.md: the Memory row gives the Cloud Run peak as the owner-read console value (29% of 2 GiB, about 594 MiB, about 71% headroom against audit G33's 30% minimum; percentile line, window, and revision unspecified), and the open memory item in the limitations list is replaced by that label.",
+  "timestamp_utc": "2026-10-28T11:47:54.588751+00:00"
+}

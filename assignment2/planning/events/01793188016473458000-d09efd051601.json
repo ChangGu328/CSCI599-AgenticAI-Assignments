@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T113456Z-m8-suite-b-b05-record-and-disclose.md",
+      "sha256": "40ac8554932c185cec77c67e22aa301eae0b57bbe50621c6fc847b882d0a69bc"
+    }
+  ],
+  "git_commit": "2707d5b03863754304f290ea4c79ff8a03ce82aa",
+  "id": "01793188016473458000-d09efd051601",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Owner decision 11:34:56Z (relayed by the coordinator, copied unchanged, sha256 40ac8554...): record and disclose held-out suite B's single failure (B05, compound, criterion B05-c1: the supervisor routed to the Research Agent only), with no fix and no re-acceptance; docs/evaluation.md states 11 of 12 cases and 42 of 43 criteria, the cause, the live multi-agent evidence, and the compound-routing weakness (audit G2/G24) as a known limitation.",
+  "timestamp_utc": "2026-10-28T11:46:56.473472+00:00"
+}

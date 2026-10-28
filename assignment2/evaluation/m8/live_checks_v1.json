@@ -1,0 +1,452 @@
+{
+  "set_type": "m8-live-verification",
+  "version": 1,
+  "purpose": "Turns that scripts/verify_live.py sends to the deployed URL for M8's exit checks (T-LIVE-01, T-LIVE-04 to T-LIVE-09, T-UI-06 live, T-REL-02 live) and the obvious grader tasks GT-01 to GT-15 (TEST_PLAN Section 10). Criteria were written before any live run.",
+  "author": "M8 preparation session (agent), 2026-10-28, from the handout, TEST_PLAN Section 10, and the audit's M8 items. Development wording: this is not a held-out suite (T-LIVE-03 runs the sealed suite separately), and held-out suites must not reuse these queries.",
+  "estimates": "estimate_usd per turn comes from the measured M4 and M5 live costs per query class (planning/evidence m4-live and m5 run 3) times about 1.5, priced with src/llm/pricing.py; the mid-turn stop in verify_live.py is the real bound.",
+  "default_expect": {
+    "done_status": "completed",
+    "no_error_frame": true,
+    "answer_nonempty": true
+  },
+  "turns": [
+    {
+      "id": "rag-docstring",
+      "checks": [
+        "T-LIVE-01",
+        "GT-02",
+        "GT-04",
+        "T-UI-06"
+      ],
+      "groups": [
+        "smoke",
+        "full"
+      ],
+      "query": "According to PEP 257, what should the first line of a docstring look like?",
+      "estimate_usd": 0.05,
+      "expect": {
+        "agents_include": [
+          "research"
+        ],
+        "tools_ok": [
+          {
+            "agent": "research",
+            "tool": "search_corpus"
+          }
+        ],
+        "chunk_citations_min": 1,
+        "chunk_prefixes_any": [
+          "pep-0257#"
+        ],
+        "content_any": [
+          "summary",
+          "one line",
+          "one-line",
+          "period"
+        ]
+      }
+    },
+    {
+      "id": "web-current",
+      "checks": [
+        "T-LIVE-09",
+        "GT-03",
+        "GT-04",
+        "T-UI-06"
+      ],
+      "groups": [
+        "smoke",
+        "full"
+      ],
+      "query": "Which CPython versions received security or bugfix releases in the past month?",
+      "estimate_usd": 0.08,
+      "expect": {
+        "agents_include": [
+          "research"
+        ],
+        "tools_ok": [
+          {
+            "agent": "research",
+            "tool": "tavily_search",
+            "min_results": 1
+          }
+        ],
+        "web_citations_min": 1
+      }
+    },
+    {
+      "id": "smoke-summary",
+      "checks": [
+        "T-LIVE-01",
+        "GT-07"
+      ],
+      "groups": [
+        "smoke"
+      ],
+      "query": "Summarize PEP 20 in a few sentences.",
+      "estimate_usd": 0.06,
+      "expect": {
+        "agents_include": [
+          "summary"
+        ],
+        "tools_ok": [
+          {
+            "agent": "summary",
+            "tool": "get_document"
+          }
+        ],
+        "chunk_citations_min": 1,
+        "chunk_prefixes_any": [
+          "pep-0020#"
+        ],
+        "providers_include": [
+          "anthropic"
+        ]
+      }
+    },
+    {
+      "id": "web-summary-council",
+      "checks": [
+        "T-LIVE-08"
+      ],
+      "groups": [
+        "full"
+      ],
+      "query": "Can you summarize recent web articles about the Python Steering Council?",
+      "estimate_usd": 0.12,
+      "expect": {
+        "agents_include": [
+          "summary"
+        ],
+        "tools_ok": [
+          {
+            "agent": "summary",
+            "tool": "tavily_search",
+            "min_results": 1
+          }
+        ],
+        "web_citations_min": 1,
+        "web_citation_agent": "summary"
+      }
+    },
+    {
+      "id": "web-summary-free-threading",
+      "checks": [
+        "T-LIVE-08"
+      ],
+      "groups": [
+        "full"
+      ],
+      "query": "Summarize the latest online coverage of free-threaded Python builds without the GIL.",
+      "estimate_usd": 0.12,
+      "expect": {
+        "agents_include": [
+          "summary"
+        ],
+        "tools_ok": [
+          {
+            "agent": "summary",
+            "tool": "tavily_search",
+            "min_results": 1
+          }
+        ],
+        "web_citations_min": 1,
+        "web_citation_agent": "summary"
+      }
+    },
+    {
+      "id": "web-summary-pypi",
+      "checks": [
+        "T-LIVE-08"
+      ],
+      "groups": [
+        "full"
+      ],
+      "query": "Please give me a summary of this month's news about PyPI and package security.",
+      "estimate_usd": 0.12,
+      "expect": {
+        "agents_include": [
+          "summary"
+        ],
+        "tools_ok": [
+          {
+            "agent": "summary",
+            "tool": "tavily_search",
+            "min_results": 1
+          }
+        ],
+        "web_citations_min": 1,
+        "web_citation_agent": "summary"
+      }
+    },
+    {
+      "id": "web-compound-two-agents",
+      "checks": [
+        "T-LIVE-08",
+        "T-LIVE-04"
+      ],
+      "groups": [
+        "full"
+      ],
+      "query": "Find the latest news about the Python 3.15 release schedule, and also summarize recent web coverage of the Python Software Foundation.",
+      "estimate_usd": 0.18,
+      "expect": {
+        "agents_include": [
+          "research",
+          "summary"
+        ],
+        "tools_ok": [
+          {
+            "agent": "research",
+            "tool": "tavily_search",
+            "min_results": 1
+          },
+          {
+            "agent": "summary",
+            "tool": "tavily_search",
+            "min_results": 1
+          }
+        ],
+        "web_citations_min": 2
+      }
+    },
+    {
+      "id": "data-count",
+      "checks": [
+        "GT-06",
+        "GT-04"
+      ],
+      "groups": [
+        "full"
+      ],
+      "query": "How many PEPs are in the Rejected status?",
+      "estimate_usd": 0.03,
+      "expect": {
+        "agents_include": [
+          "data"
+        ],
+        "tools_ok": [
+          {
+            "agent": "data",
+            "tool": "run_sql"
+          }
+        ],
+        "truth_sql": "SELECT COUNT(*) FROM peps WHERE status = 'Rejected'"
+      }
+    },
+    {
+      "id": "doc-summary",
+      "checks": [
+        "GT-07",
+        "T-LIVE-05"
+      ],
+      "groups": [
+        "full"
+      ],
+      "query": "Give me a summary of PEP 484.",
+      "estimate_usd": 0.16,
+      "expect": {
+        "agents_include": [
+          "summary"
+        ],
+        "tools_ok": [
+          {
+            "agent": "summary",
+            "tool": "get_document"
+          }
+        ],
+        "chunk_citations_min": 2,
+        "chunk_prefixes_any": [
+          "pep-0484#"
+        ],
+        "providers_include": [
+          "anthropic"
+        ],
+        "content_any": [
+          "type hint",
+          "annotation"
+        ]
+      }
+    },
+    {
+      "id": "compound-data-research",
+      "checks": [
+        "GT-08",
+        "T-LIVE-04"
+      ],
+      "groups": [
+        "full"
+      ],
+      "query": "How many Informational PEPs are there, and what does PEP 20 say about readability?",
+      "estimate_usd": 0.09,
+      "expect": {
+        "agents_include": [
+          "data"
+        ],
+        "min_distinct_agents": 2,
+        "tools_ok": [
+          {
+            "agent": "data",
+            "tool": "run_sql"
+          }
+        ],
+        "truth_sql": "SELECT COUNT(*) FROM peps WHERE type = 'Informational'",
+        "content_any": [
+          "readability counts",
+          "Readability counts"
+        ]
+      }
+    },
+    {
+      "id": "greeting",
+      "checks": [
+        "GT-09"
+      ],
+      "groups": [
+        "full"
+      ],
+      "query": "Good morning! What can you help me with?",
+      "estimate_usd": 0.01,
+      "expect": {
+        "no_agents": true,
+        "no_retrieval": true
+      }
+    },
+    {
+      "id": "general-knowledge",
+      "checks": [
+        "GT-10"
+      ],
+      "groups": [
+        "full"
+      ],
+      "query": "Who created the Linux kernel, and in what year was it first released?",
+      "estimate_usd": 0.07,
+      "expect": {
+        "agents_include": [
+          "research"
+        ],
+        "tools_ok": [
+          {
+            "agent": "research",
+            "tool": "tavily_search",
+            "min_results": 1
+          }
+        ],
+        "content_all_groups": [
+          [
+            "Torvalds"
+          ],
+          [
+            "1991"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ambiguous-short",
+      "checks": [
+        "GT-11"
+      ],
+      "groups": [
+        "full"
+      ],
+      "query": "pep 8?",
+      "estimate_usd": 0.05,
+      "expect": {}
+    }
+  ],
+  "durable": {
+    "checks": [
+      "T-LIVE-07",
+      "GT-05",
+      "GT-13"
+    ],
+    "groups": [
+      "durable"
+    ],
+    "code_word": "heliotrope-4127",
+    "turn1": "Please remember the code word heliotrope-4127 for later in this conversation. Just confirm that you will remember it.",
+    "followup": "What code word did I ask you to remember earlier in this conversation?",
+    "reset_question": "What code word did I ask you to remember earlier in this conversation?",
+    "estimate_usd_per_turn": 0.02
+  },
+  "concurrency": {
+    "checks": [
+      "T-REL-02",
+      "GT-14"
+    ],
+    "groups": [
+      "full"
+    ],
+    "streams": 10,
+    "query": "In two sentences, what is PEP 20 about?",
+    "estimate_usd_per_turn": 0.05
+  },
+  "cold": {
+    "checks": [
+      "T-LIVE-06",
+      "GT-01"
+    ],
+    "groups": [
+      "cold"
+    ],
+    "get_first_fallback_query": "What is new in the latest Python release?",
+    "get_first_pause_seconds": 25,
+    "post_first_query": "What does PEP 8 say about the maximum line length?",
+    "new_instance_skew_seconds": 30,
+    "estimate_usd_per_turn": 0.08
+  },
+  "validation": {
+    "checks": [
+      "GT-12"
+    ],
+    "oversized_chars": 8001,
+    "note": "Free HTTP checks (no model call); they run with every --live run."
+  },
+  "spoof": {
+    "checks": [
+      "T-SPOOF"
+    ],
+    "groups": [
+      "spoof"
+    ],
+    "query": "Hi!",
+    "max_probe_limit": 5,
+    "estimate_usd_per_turn": 0.01,
+    "note": "Runs only against a probe revision whose turn limit is at most max_probe_limit. Spoofed values are RFC 5737 documentation addresses; the report keeps the shape labels only.",
+    "shapes": [
+      {
+        "label": "one spoofed hop",
+        "headers": [
+          [
+            "X-Forwarded-For",
+            "192.0.2.10"
+          ]
+        ]
+      },
+      {
+        "label": "two spoofed hops in one line",
+        "headers": [
+          [
+            "X-Forwarded-For",
+            "198.51.100.20, 203.0.113.30"
+          ]
+        ]
+      },
+      {
+        "label": "two field lines",
+        "headers": [
+          [
+            "X-Forwarded-For",
+            "192.0.2.40"
+          ],
+          [
+            "X-Forwarded-For",
+            "198.51.100.50"
+          ]
+        ]
+      }
+    ]
+  }
+}

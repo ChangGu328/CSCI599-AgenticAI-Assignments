@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T062100Z-m6-review-faf028b-fix-routing.md",
+      "sha256": "dc55314cd4343b402274950f0637a0a919b6a0c27072839fa533de4a98b49692"
+    }
+  ],
+  "git_commit": "02d9a38eb3ddf4fb9c38979cb49d8d2d898fd11f",
+  "id": "01793168459589859000-f67439e7c14b",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator routing captured (planning/prompts/2026-10-28T062100Z-m6-review-faf028b-fix-routing.md): after the records-only head, branch a2/m6-fixes from origin/main 02d9a38 and fix the faf028b review findings B1 to B23 (production: B5, B6, B3/B8, B7, B2, B10, B11, B4, B12; evaluator: B14 to B23 and B1/B13/B20) plus the suite-A causes (PEP header facts such as the Python version in answers and summaries; a /health reading before turn 1). Each fix has a test that fails on 02d9a38, a probe rerun where one exists, and a small commit naming the B ID. Authority: the owner's 05:31:18Z and 05:41:24Z decisions.",
+  "timestamp_utc": "2026-10-28T06:20:59.589895+00:00"
+}

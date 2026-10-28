@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "b6f0b88f95c2b425a4de37b065bf1e722e9507f0",
+  "id": "01793170361607002000-0ceaef9ae0cc",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Review finding B10: the executor charges every model attempt once, when it ends, to the running turn's spend meter (SPEND_METER, set by the chat route): reported usage as reported, and an attempt that ended without usage (cancelled because the client left or the server stopped, cut by a time limit, or rejected before usage came back) by its estimated prompt and streamed text. The daily spend ceiling no longer misses a turn the client left. tests/app/test_m6_spend_meter.py fails on 02d9a38; tests/app/test_m6_spend_meter_attempts.py needs the new meter; the reviewer's spend probe, rerun on the fix, now counts the cut and the rejected attempts. The usage-limit docs also say that every X-Forwarded-For line counts (B11).",
+  "timestamp_utc": "2026-10-28T06:52:41.607023+00:00"
+}

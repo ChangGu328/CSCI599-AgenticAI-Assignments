@@ -1,0 +1,101 @@
+{
+ "schema": "a2-m9-completion/1",
+ "recorded_at": "2026-10-28T12:22:15.570622+00:00",
+ "milestone": "M9 Evaluation report",
+ "branch": "a2/m9-evaluation",
+ "parts": {
+  "M9a": "frozen RAGAS set, graph-path runner, one scored run, provider comparison (ADRs 0060 to 0068)",
+  "M9b": "live latency, TTFT, cold start, cost per query, docs/cost_analysis.md (ADR 0069)"
+ },
+ "requirements": [
+  "RAG-05",
+  "ROUTE-04",
+  "ROUTE-07",
+  "SUB-07",
+  "SUB-11"
+ ],
+ "exit_checks": [
+  {
+   "id": "T-EVAL-01",
+   "result": "passed",
+   "how": "src/eval/ragas_eval.py scored the frozen set v2 (25 questions, SHA-256 20995cfb...) once, through stream_turn (the generator POST /api/chat consumes), at commit 57fb809 on 2026-10-28 06:05Z to 06:40Z, with pinned judges claude-sonnet-5-5 and gpt-6-sol; the routed configuration's cross-provider headline: faithfulness 0.969, answer relevance 0.837, context precision 0.807, context recall 0.888; no NaN, no refusal. docs/evaluation.md Section 1 states the scored path, the judges, and the NaN and refusal counts. The owner decided at 2026-10-28T11:54:51Z that these are the final RAGAS results.",
+   "evidence": [
+    "planning/evidence/m9a-ragas-run-20261028T060521Z.json",
+    "evaluation/m9/ragas_run_20261028T060521Z_samples.json",
+    "planning/evidence/m9a-ragas-set-freeze-v2-20261028.json",
+    "planning/prompts/2026-10-28T115451Z-m9-ragas-final-m8-m9-pr-preapproval.md"
+   ]
+  },
+  {
+   "id": "T-EVAL-02",
+   "result": "passed",
+   "how": "src/eval/live_latency.py read each live turn's trace: retrieval (timings_ms.total), LLM (attempt seconds), and total per query, for the 25 frozen questions on the deployed service (warm: total p50 16.5 s, LLM p50 15.4 s, retrieval p50 0.51 s) and for held-out suite B (16 turns); M8's other kept turns give client total and LLM time. docs/evaluation.md Section 4.",
+   "evidence": [
+    "planning/evidence/m9b-live-gap-run-20261028T112531Z.json",
+    "planning/evidence/m9b-live-records-summary-20261028.json"
+   ]
+  },
+  {
+   "id": "T-EVAL-03",
+   "result": "passed",
+   "how": "Warm: client and server TTFT for every frozen-set turn (client p50 14.4 s, server p50 14.3 s) and suite B turn. Cold: M8's forced cold start at minimum 0 instances (T-LIVE-06), one sample per entry path, client TTFB, TTFT, and total (chat first: TTFT 27.4 s; page first: page 5.8 s). Reported separately in docs/evaluation.md Sections 4.1 and 4.2. The cold samples have no server-side TTFT and are single samples; both are stated.",
+   "evidence": [
+    "planning/evidence/m9b-live-gap-run-20261028T112531Z.json",
+    "planning/evidence/m8-live-cold-20261028.json",
+    "planning/evidence/m9b-live-records-summary-20261028.json"
+   ]
+  },
+  {
+   "id": "T-EVAL-04",
+   "result": "passed",
+   "how": "Per-query and per-role cost from provider-reported token usage times src/llm/pricing.py, re-verified against the official pages on 2026-10-28 (frozen set mean USD 0.0263; suite B 0.0277; M8's other checks 0.0688), with tokens by provider and model; docs/cost_analysis.md follows the instructor's seven-item method with dated prices and sources (embedding, Tavily, Cloud Run us-west2 instance-based, Firestore). Not reconciled with provider bills; stated.",
+   "evidence": [
+    "planning/evidence/m9b-pricing-verification-20261028.json",
+    "planning/evidence/m9b-live-gap-run-20261028T112531Z.json",
+    "planning/evidence/m9b-live-records-summary-20261028.json"
+   ]
+  },
+  {
+   "id": "T-EVAL-05",
+   "result": "passed",
+   "how": "The same frozen set through the graph in four configurations (routed, forced-openai, forced-anthropic, forced-google by the evaluation-only executor), one price table (src/llm/pricing.py), cross-provider judges for every configuration; quality, cost, and local latency compared per configuration and per call site in docs/evaluation.md Section 2 and the Section 1.5 tables.",
+   "evidence": [
+    "planning/evidence/m9a-ragas-run-20261028T060521Z.json"
+   ]
+  },
+  {
+   "id": "T-ROUTE-04",
+   "result": "passed",
+   "how": "Route events aggregated from routed runs only: the M9a routed configuration (local) and 71 live turns (the frozen set, held-out suite B, and M8's other, concurrent, and cold turns). Every configured provider handles normal live calls: Google 153, OpenAI 177, Anthropic 39 answered calls, every attempt on its first provider. Per-rule counts are published; data_sql.escalate and finalize.long_context never fired live and are named, covered by tests/app/test_data_agent_sql_safety.py, tests/app/test_graph_e2e.py, and tests/app/test_router_rules.py. docs/evaluation.md Section 3.",
+   "evidence": [
+    "planning/evidence/m9a-ragas-run-20261028T060521Z.json",
+    "planning/evidence/m9b-live-gap-run-20261028T112531Z.json",
+    "planning/evidence/m9b-live-records-summary-20261028.json"
+   ]
+  }
+ ],
+ "all_exit_checks_passed": true,
+ "known_limitations": [
+  "Cold start: one sample per entry path, client times only (M8's T-LIVE-06 record).",
+  "Model cost is estimated from token counts and not reconciled with provider bills; the Firestore cost is a bound from the saver design.",
+  "Held-out suite B passed 11 of 12 cases (B05, compound routing); disclosed in docs/evaluation.md Section 3.3 by the owner's decision of 2026-10-28T11:34:56Z.",
+  "data_sql.escalate and finalize.long_context are exercised only by forced-signal offline tests."
+ ],
+ "spend_usd": {
+  "m9a_ragas_run": 19.6312,
+  "m9b_live_gap_run": 0.656688,
+  "note": "Provider spend. The M9a author rounds used about USD 7.12 of the owner's Claude Code account (ADR 0068)."
+ },
+ "evidence_sha256": {
+  "docs/cost_analysis.md": "071ecb5383d406b226e1965a0e95dddb88cb225a591340e6c36ac0e24a4ad84b",
+  "docs/evaluation.md": "28b744b88d6429f9a81b83ae1f41d54ae5754318255cc82430d36e410f24ebaf",
+  "evaluation/m9/ragas_run_20261028T060521Z_samples.json": "17930431b73d50c460bd7aa3096c900b4a65dbc6c70e79d59ca18dfdfb599bee",
+  "planning/evidence/m8-live-cold-20261028.json": "8c1f79a45c88bf8f79dc83274051e2544d533ea2e066e39a087e533b722021ef",
+  "planning/evidence/m9a-ragas-run-20261028T060521Z.json": "8201f6e39273336cdb1ab5752caa02e6977542cdb0eb346eaa8213b5f3a002f7",
+  "planning/evidence/m9a-ragas-set-freeze-v2-20261028.json": "52f59c66451d1bda68aebb3dea5b32685ac47db8e2236eb9aa9d21f985a423e1",
+  "planning/evidence/m9b-live-gap-run-20261028T112531Z.json": "a15f550974dd337254bf8fee872d569b9489fe6cbf3d10b13f74393313a1b826",
+  "planning/evidence/m9b-live-records-summary-20261028.json": "aa3f12c6650b800ccf8edd1b9e32e6a2d530a6486486078affda200fb8c2cae0",
+  "planning/evidence/m9b-pricing-verification-20261028.json": "461059fd869bb4f4b5a67c007c5d958c3bc2c678b37a68960f9aab918dd0cce4",
+  "planning/prompts/2026-10-28T115451Z-m9-ragas-final-m8-m9-pr-preapproval.md": "51570d34f2fc009652fe4569506e86f412860c58c6e5962098da957c4df4b5d5"
+ }
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-exit-status-20261028.json",
+      "sha256": "ddcfe6b6507870d695bdc1cf23e880a1cae1a9da170eed8f6f94909cd0a2ffd9"
+    }
+  ],
+  "git_commit": "6865406a1879e474031ec6a846011ca8b3581b21",
+  "id": "01793186934921005000-5a4023bc8407",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "M8 exit-check status: every exit check ran on the deployed service; all passed except T-LIVE-03 (sealed suite B, 11 of 12; B05 compound ran one agent), so M8 stays in_progress for the owner and coordinator to decide; known limitations and the pending memory-peak reading listed; spend about USD 2.56.",
+  "timestamp_utc": "2026-10-28T11:28:54.921020+00:00"
+}

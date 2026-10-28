@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "4687db4a05d161ef650552810df4e5dfedec2752",
+  "id": "01793156861085013000-ff039fc6499b",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M9a runner: BatteryFloor and --battery-floor, battery readings in the report, per-sample progress file removed after a normal finish; tests added.",
+  "timestamp_utc": "2026-10-28T03:07:41.085028+00:00"
+}

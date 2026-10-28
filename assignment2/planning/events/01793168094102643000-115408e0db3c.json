@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "627ddb114f8bb249ad119bef1ef33a6f630c5002",
+  "id": "01793168094102643000-115408e0db3c",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M8 verify_live after the M6 merge: T-DEP-02 also compares the usage limits the app reports in /health with deploy/service.env; the doubles tests now drive the production app under the labeled HistoryDouble, so M6's real history route and real rate limiter answer (stored turns read back; a 429 before any stream stops the run).",
+  "timestamp_utc": "2026-10-28T06:14:54.102677+00:00"
+}

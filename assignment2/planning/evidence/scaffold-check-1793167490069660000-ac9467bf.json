@@ -1,0 +1,6 @@
+{
+  "issues": [],
+  "limitations": "Not a natural-language proof, exhaustive security scan, or agent test.",
+  "passed": true,
+  "scope": "Foundation structure, ASCII guard, known-secret patterns, ledger integrity"
+}

@@ -172,6 +172,8 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visi
   border: 1px solid var(--border);
   text-align: left;
   font-size: 0.88rem;
+  max-width: 100%;
+  overflow-wrap: anywhere; /* a long URL wraps at 360 px and below (review of 416dca7, 6) */
 }
 
 /* ---------------------------------------------------------------- turns */
@@ -278,6 +280,8 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visi
 .routing-title { margin: 0 0 0.2rem; font-weight: 650; }
 .routing p { margin: 0.2rem 0; }
 .routing-hops { margin: 0.2rem 0 0.4rem; padding-left: 1.2rem; }
+/* Reasons and other long tokens in the routing box wrap instead of overflowing (6). */
+.routing p, .routing-hops li { overflow-wrap: anywhere; }
 .field { color: var(--muted); }
 .tag {
   margin-left: 0.4rem;

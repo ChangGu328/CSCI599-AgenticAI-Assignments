@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9a-milestones-after-split-20261028.md",
+      "sha256": "c759398cd7b3f5e326e6e4377d9593139c0916f56c98887283ab0ba8a9ae8d3d"
+    }
+  ],
+  "git_commit": "1ada4ceb0026e29276c1f1bd4f19025942130dea",
+  "id": "01793150267029992000-a45378cbc87f",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "planning/MILESTONES.md M9 section describes parts M9a (after the M6 freeze) and M9b (after M8); exit checks unchanged; before and after snapshots kept.",
+  "timestamp_utc": "2026-10-28T01:17:47.030015+00:00"
+}

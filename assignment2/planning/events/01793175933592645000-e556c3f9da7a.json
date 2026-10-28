@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "5d182d34d1b0447e870a903abda896c9d8f30ad1",
+  "id": "01793175933592645000-e556c3f9da7a",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Review finding F3 (a regression from B10): the spend meter charges an attempt only when it reached billing: reported usage, or, without usage, its estimated prompt and streamed text when the provider answered (output streamed, or a refusal, an empty response, or output that failed the schema). Rejected or unreachable attempts (rate limit, refused connection, auth, server error, bad request) and ones cancelled or timed out before any output are charged nothing, so an outage cannot reach DAILY_SPEND_LIMIT_USD. tests/app/test_m6_spend_outage.py: 4 of 4 fail on 52d0e8f; test_m6_spend_meter_attempts.py follows the new rule.",
+  "timestamp_utc": "2026-10-28T08:25:33.592656+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-fixes-firestore-emulator-v1-20261028.json",
+      "sha256": "e5fa1091bd28bd7ff1922ed5462eb06c26e0a59d2c157feaee3720c79c6ed0ba"
+    }
+  ],
+  "git_commit": "cb9372ed80357a1918a0efadcd210e2b57fb2e75",
+  "id": "01793170903916292000-c67a3b9ba677",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Firestore emulator check on a2/m6-fixes at cb9372e (planning/evidence/m6-fixes-firestore-emulator-v1-20261028.json): the official conformance suite, cross-process durability, and every state check pass with the B2 (held pre-turn read) and B7 (scrub inside the guarded write) guard changes, as AGENTS.md requires for a saver change.",
+  "timestamp_utc": "2026-10-28T07:01:43.916312+00:00"
+}

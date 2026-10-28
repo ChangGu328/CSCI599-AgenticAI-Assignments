@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9a-ragas-run-20261028T060521Z.json",
+      "sha256": "8201f6e39273336cdb1ab5752caa02e6977542cdb0eb346eaa8213b5f3a002f7"
+    }
+  ],
+  "git_commit": "57fb809d0ac1f184f88876ecaccffad2d50b775c",
+  "id": "01793169643076661000-5b76994d31cc",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M9a paid RAGAS run, once, at 57fb809 on set v2 (owner option A): passed; 25 questions x 4 configurations all answered, 200 judge passes, no stop; spent USD 19.63 of the USD 45 cap (largest call USD 0.077); 11 Tavily calls; routed headline (cross-provider judge): faithfulness 0.969, answer relevance 0.837, context precision 0.807, context recall 0.888; recorded unchanged.",
+  "timestamp_utc": "2026-10-28T06:40:43.076677+00:00"
+}

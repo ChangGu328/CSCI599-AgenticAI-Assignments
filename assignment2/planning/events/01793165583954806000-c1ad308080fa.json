@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "40f74fda6ba421bfe92f38d14903185c1ecb3fee",
+  "id": "01793165583954806000-c1ad308080fa",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Docs for findings 2 to 8: Section 6 of api-and-frontend.md says indented tables, quotes, and rules stay in their list item, a table ends at another block's start, a token reset says the answer is being written again, a question right after a reload waits briefly for the stopped answer, and a duplicated tab starts its own session.",
+  "timestamp_utc": "2026-10-28T05:33:03.954830+00:00"
+}

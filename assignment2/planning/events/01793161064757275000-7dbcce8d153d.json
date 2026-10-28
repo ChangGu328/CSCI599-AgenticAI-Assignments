@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9a-ragas-overlap-review-round3-20261028.json",
+      "sha256": "ad7f2cce8bdd6cd20b2fc5fb67c79d1101cc4e6bc0e2f721910bcf04e7ecccb8"
+    }
+  ],
+  "git_commit": "657279906c72fde48744d30b73cac3574daa9545",
+  "id": "01793161064757275000-7dbcce8d153d",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "E19: overlap matcher widened (whole-PEP, ancestor-heading, m4 PEP labels) and the frozen set revalidated (labels valid, 15 flags); new pairs reviewed: R01 and R19 distinct, R20 the same information need as the m4 PEP 701 query and dev R26 (round-1 verdict revised); replacement awaits approval of a Claude Code author round.",
+  "timestamp_utc": "2026-10-28T04:17:44.757285+00:00"
+}

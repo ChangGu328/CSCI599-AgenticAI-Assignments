@@ -17,7 +17,16 @@
   revision v6). Section 8 (K8 server shutdown and the coordinator-approved T-UI-01 test
   change) was added
   ([prompt record](../prompts/2026-10-28T020253Z-m6-k8-shutdown-and-t-ui-01-option-a.md);
-  revision v7).
+  revision v7). Section 9 (corrections after the M6 freeze; superseding the F7 table
+  text of Section 2 and the limit wording of item F in Section 7) was added
+  ([prompt record](../prompts/2026-10-28T052016Z-m6-post-freeze-followups.md);
+  revision v8). Section 10 (findings 2 to 8 of the review of `f1816c4..416dca7`, after
+  the freeze; it supersedes the token-reset sentence of Section 1) was added (same
+  prompt record; revision v9). Section 11 (U1 to U9 of the review of
+  `02d9a38..d1ebf4a`; it refines Section 10's duplicated tabs and block structure) was
+  added
+  ([prompt record](../prompts/2026-10-28T063316Z-m6-review-02d9a38-d1ebf4a-u-findings.md);
+  revision v10).
 - Relevant milestone: M6 (page). Findings R24 and the coordinator's review of `f1816c4`
   (F1 to F21, C22 to C25, in `review.json` file order). Checks T-UI-02, T-UI-03, T-UI-04,
   T-UI-06, T-UI-07.
@@ -284,6 +293,76 @@ statements supersede them.
   shows that clicking the URL example only fills the question box: no navigation and
   no fetch beyond `health` and, once sent, `api/chat`. Mutations that fetch the URL or
   navigate to it on click make that test fail.
+
+## 9. Corrections after the M6 freeze (supersede parts of Sections 2 and 7)
+
+- **F7 tables (Section 2).** The claim that the table rule was bounded and linear did
+  not hold at `416dca7`: padding every row to the header's cell count made a wide
+  header over many short rows quadratic (finding 1 of the coordinator's review of
+  `f1816c4..416dca7`; a 16,003-character answer built 3,004,005 elements). Since
+  `c3221ce`, a header over 64 columns is not a table and stays text, a short row gets
+  one empty cell spanning its missing columns (`colspan` when two or more) instead of
+  one cell per column, and cells past the header's count are dropped; a row so creates
+  at most its own cells plus one. Evidence: `planning/evidence/m6-ui-table-bound-20261028.json`.
+- **Item F limit wording (Section 7).** Besides a limit of 0, a limit that M6's real
+  component reports as `null` (off) reads as no limit since `802ff9b`. Evidence:
+  `planning/evidence/m6-ui-merge-fix-20261028.json`.
+- **Freeze records.** `802ff9b` is that page change (it also settles the finding-7 nit
+  "a disabled limit should read no limit"), not part of the harness-test fix, which is
+  `02d7541` alone; the freeze head therefore holds the table fix, the harness test fix,
+  and this one wording fix. Correction record:
+  `planning/evidence/m6-ui-freeze-scope-correction-20261028.json`.
+
+## 10. Findings 2 to 8 of the review of f1816c4..416dca7 (after the M6 freeze)
+
+- **Reload retry (2).** A page load with a saved session, and a history answer that says
+  `busy`, count as a Stop: a question sent right after a reload retries a busy 409
+  briefly (`STOP_RETRY_MS`), as after the page's own Stop.
+- **Restore wording (3, 4).** The `busy` sentence says the answer that was running at the
+  reload stops without being saved. `truncated` is worded by its cause: older messages
+  left out (the stored count) or long texts shortened (their " [...]" ends).
+- **Duplicated tabs (5).** A tab with a saved session asks the other open tabs over a
+  `BroadcastChannel` whether that session is open there (250 ms) and starts its own
+  session, with a notice, if one answers; the lower tab ID keeps a session two tabs ask
+  about at once. Without `BroadcastChannel` the page keeps the earlier behavior.
+- **Wrapping (6).** Example labels and routing-box text break long tokens (a URL) at
+  360 px and below.
+- **Nits (7).** A failed history request adds no notice over a turn already started;
+  `not_checked` with an unconfirmed write says it is not known whether the turn was
+  saved; a token reset replaces the progress list with one line saying the answer is
+  being written again (superseding Section 1, which showed the old lines again); the
+  memory health note does not repeat the backend's name. The disabled-limit nit was
+  already settled by `802ff9b` (Section 9).
+- **Block structure (8).** An indented table, blockquote, or thematic break under a list
+  item joins that item (the lists inside it end), so the list and its numbering go on;
+  a table body ends at a line that starts another block (heading, list item, quote,
+  rule, fence, Notes) even when it holds a pipe, as in GFM.
+- Each change has a page-flow or page-render test that fails on `static/` at `e49dd9b`
+  (`planning/evidence/m6-ui-review-2-8-20261028.json`). Finding 9 (pre-existing gaps:
+  blockquote blocks, backslash escapes, fence length and `~~~`, link titles) is not
+  done.
+
+## 11. U1 to U9 of the review of 02d9a38..d1ebf4a (refines Section 10)
+
+- **Tab check and Reset (U1, major).** The page captures its generation before the
+  250 ms tab check; a Reset during the check wins, and nothing of the saved session is
+  restored into the new one. The session tests run with and without
+  `BroadcastChannel`.
+- **Tie-break (U2).** A tab that hears another tab's question while both check one
+  session settles it by tab ID: the lower ID answers and keeps it, the higher gives up
+  its own check and starts a new session, so exactly one keeps it whichever heard the
+  other.
+- **Send during the check (U3).** A question sent before the session is settled waits
+  and goes out right after, in the settled session; Reset clears it.
+- **Restore wording (U5, U6, U7).** An empty but busy history (a reload stopped the
+  first answer) shows the busy sentence; `not_checked` without a confirmed write says
+  no write was confirmed; only texts as long as the route's cut (20,000 characters with
+  their " [...]") count as shortened. U4 was refuted; the busy sentence is unchanged.
+- **List-item blocks (U8, U9).** Each item records its content column (marker, then its
+  spaces); an indented quote, rule, or table joins the item when it reaches that column,
+  also after a blank line in a loose list, and an under-indented one ends the list, as
+  in CommonMark. Fences and sub-lists keep their marker-column rule (Section 2, R15).
+- Each fix has a test that fails on `d1ebf4a` (run with the channel where it applies).
 
 ## Consequences
 

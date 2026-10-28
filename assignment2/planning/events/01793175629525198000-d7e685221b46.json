@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T082011Z-m6-fixes-review-52d0e8f-f1-f12.md",
+      "sha256": "10216e1bf20a60a76c21c5b26e6b2a70c65a3f2e81ff067d3fdfa51dd9395a36"
+    }
+  ],
+  "git_commit": "52d0e8ffb6502758155eb1e9137c885021437b91",
+  "id": "01793175629525198000-d7e685221b46",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator routing captured (planning/prompts/2026-10-28T082011Z-m6-fixes-review-52d0e8f-f1-f12.md): its review of a2/m6-fixes at 52d0e8f found nothing blocking or major and lists F1 to F12. On the same branch, with a failing-first test and a commit per F ID: F3 (the spend meter must charge only attempts that reached billing), the evaluator items F5 to F12, F1 (excluded-PEP header facts in search_corpus), and optionally F2 and F4. Then merge origin/main again after M7, run the exact-head set, and report the head. The coordinator cites the owner's 07:10Z pre-approval for this PR (not seen here).",
+  "timestamp_utc": "2026-10-28T08:20:29.525212+00:00"
+}

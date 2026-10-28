@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9a-exact-head-checks-e786306-20261028.json",
+      "sha256": "dbef9061e586e53f721170a88b923ad8a0c2e898bd16eff0b0d6d789f5f83e99"
+    }
+  ],
+  "git_commit": "e78630652aa4cb793aa0a9846869066d430f952a",
+  "id": "01793170184564666000-7e3435427d3f",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Exact-head check set at e786306: recorder runs (pytest, ruff, format, mypy, foundation, dependency audit, compatibility offline) all exit 0; standalone copy passes (1161 passed); Gitleaks Assignment 2 history and full history with the A1 baseline report no leaks.",
+  "timestamp_utc": "2026-10-28T06:49:44.564682+00:00"
+}

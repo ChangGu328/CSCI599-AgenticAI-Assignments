@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0069-snapshot-v2-20261028.md",
+      "sha256": "f6c15309d4d12318b5f41eb88eb068c803e773998a1e61a2bcc3344409592382"
+    }
+  ],
+  "git_commit": "a0bc510f2684f7727541f46007f3bab6f89c7b5d",
+  "id": "01793188883196463000-93964bbfc980",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0069 addendum: the owner's 11:54Z decision applied: the existing RAGAS scores are final; docs/evaluation.md drops the build-comparison disclosure and cost_analysis.md the 'earlier build' note; Sections 1 and 2 describe the routed configuration's code path and keep the run's date, commit, and evidence links; nothing states or implies RAGAS on the deployed build or final commit; evidence and records unchanged.",
+  "timestamp_utc": "2026-10-28T12:01:23.196484+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "a0bc510f2684f7727541f46007f3bab6f89c7b5d",
+  "id": "01793188883240739000-69e6ed19e320",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "docs/evaluation.md: removed the Evaluated builds paragraph, the Section 1.5 comparison sentences and digest command, 'on the merged M6 build', and the Section 5 'two builds differ' clause; 1.2 heading now 'the routed configuration's code path'; 'deployed system' and '(deployed)' in Sections 1 and 2 now 'production routing' (src/eval/render.py label, block re-rendered from the unchanged run report); Section 4 names the deployed image. docs/cost_analysis.md: 'an earlier build' removed. Doc drift tests pass.",
+  "timestamp_utc": "2026-10-28T12:01:23.240751+00:00"
+}

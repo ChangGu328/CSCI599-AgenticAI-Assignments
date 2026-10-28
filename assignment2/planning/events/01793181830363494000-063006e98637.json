@@ -1,0 +1,23 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-container-amd64-20261028/summary.json",
+      "sha256": "1ae7b4743fbf628d01bb68afc5e3e793abed0b52cc79287ff3f3fbfd0d6f6d68"
+    },
+    {
+      "path": "planning/evidence/m8-container-amd64-20261028/image.json",
+      "sha256": "a992407a170b9d86e7dd266e500a11e5b52b2bc703bfb40977c71601bb69b837"
+    },
+    {
+      "path": "planning/evidence/m8-container-amd64-20261028/suite.json",
+      "sha256": "9cfd7b614cd56c4bb699efe29e3b5816c5ae2756d90a072017dc8374dff66304"
+    }
+  ],
+  "git_commit": "a745b486a0097168fed4c1fd8b128609138d4310",
+  "id": "01793181830363494000-063006e98637",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M8 container checks on a local linux/amd64 rebuild at b71781a: contract, context, image (including the layer secret scan), and the eight non-key run scenarios passed; suite ran 1126 passed and 2 failed, both held-out runner report tests failing only because the image has no git binary (a known limitation recorded, not fixed, under the owner's 09:54:46Z instruction); the keys scenario was not run.",
+  "timestamp_utc": "2026-10-28T10:03:50.363515+00:00"
+}

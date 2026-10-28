@@ -1,0 +1,51 @@
+{
+  "captured_at_utc": "2026-10-28T08:59:55.887265+00:00",
+  "check": "Regression power of the fixes of the 52d0e8f review (F1 to F12), measured as in v1: a git archive of 52d0e8f with its own .venv, each new or changed test file copied in under its own name, run once, and removed.",
+  "base": "52d0e8f (a2/m6-fixes before this round)",
+  "head": "fb399f2",
+  "fixes": [
+    {
+      "items": "F3",
+      "commit": "e2e29a9",
+      "tests": "tests/app/test_m6_spend_outage.py (4); tests/app/test_m6_spend_meter_attempts.py (7, updated to the F3 rule)",
+      "on_base": "test_m6_spend_outage.py: 4 failed (rejected rate-limit, connection-refused, and server-error attempts charged; one outage turn makes the next chats 429: statuses [200, 429, 429]); test_m6_spend_meter_attempts.py: its 2 no-output tests fail, 5 pass on both",
+      "on_head": "all pass"
+    },
+    {
+      "items": "F1",
+      "commit": "808681a",
+      "tests": "tests/app/test_m6_excluded_pep_facts.py (1)",
+      "on_base": "1 failed: no header facts for an excluded PEP named in search_corpus",
+      "on_head": "1 passed"
+    },
+    {
+      "items": "F2",
+      "commit": "c583953",
+      "tests": "tests/app/test_m6_list_documents_budget.py (1); test_m6_pep_header_facts.py checks the shorter suffix",
+      "on_base": "1 failed: 41 of 49 typing-like rows listed",
+      "on_head": "1 passed; real peps.sqlite: Typing 49 of 49 (40 at 52d0e8f), Draft 48, Final 50, Standards Track 48, Packaging 49, created 2020 or later 48 (each at least the count before the version suffix)"
+    },
+    {
+      "items": "F4",
+      "commit": "d6c6f6e",
+      "tests": "tests/app/test_m6_history_bound.py cold-store case (1)",
+      "on_base": "1 failed: 503 memory_unavailable after a 1.6 s client build and a 1.6 s read under a 2.0 s guard bound; the two B4 cases pass on both",
+      "on_head": "3 passed"
+    },
+    {
+      "items": "F5, F6, F7, F8, F9, F10, F11, F12",
+      "commit": "fb399f2",
+      "tests": "tests/app/test_m6_heldout_review_f.py (22); test_m6_heldout_fixes.py: 4 tests updated to the F5, F6, F8, and F10 behavior",
+      "on_base": "22 failed in the 52d0e8f export (run here; the SIGTERM test's child ran the 52d0e8f evaluator natively and exited -15 with no final report)",
+      "on_head": "53 passed with test_m6_heldout_runner.py, test_m6_heldout_fixes.py, and test_m6_freeze_scope.py"
+    }
+  ],
+  "probes_rerun_on_the_fix": [
+    "F3: state-api/test_probe_b10_rejected_attempts.py and test_probe_b10_outage_hour.py: 429 and refused attempts cost 0.0; an hour of outage (360 attempts) charged 0.00",
+    "F1: agents/probe_excluded_facts.py on the real peps.sqlite: search_corpus(pep_numbers=[578]) now shows 'PEP 578 (Python Runtime Audit Hooks): status Final, type Standards Track, created 16-Jun-2018, Python-Version 3.8'",
+    "F2: the reviewer's list_documents cases on the real peps.sqlite (above)",
+    "F10: verify-transport-classify/probe_classify.py: the cut stream, malformed SSE, and non-JSON /health cases are now judged (no transport_error); only the refused connection is an inconclusive evaluator-side error",
+    "F5: the subagent's scratch drivers sent real SIGTERM, SIGHUP, and SIGINT mid-turn: exit codes 143, 129, 130, the final report written, and the turn in flight kept"
+  ],
+  "full_suite": "recorded with the exact-head check set of this round"
+}

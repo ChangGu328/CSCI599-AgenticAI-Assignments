@@ -1,0 +1,19 @@
+{
+  "schema": "a2-m8-suite-b-release/1",
+  "opened_at_utc": "2026-10-28T11:09:09.416968+00:00",
+  "opened": "the coordinator's handoff folder handoff-heldout-m8-20261028 (the sealed-heldout-20261027 folder itself was never opened)",
+  "hash_check": "shasum -a 256 -c SHA256SUMS: both OK before reading",
+  "suite_sha256": "79f91a1f163d9991ed569020c12140fab8c1b0afadbe95933b927851e6c35746",
+  "isolation_record_sha256": "1c90984e36268d289a52a7812dfa45b92b5c8876f5b1efaa7223e9633b3959b0",
+  "commitment": "both equal the values in planning/evidence/m6-heldout-hash-commitments-20261027.json",
+  "release_conditions": {
+    "full_group": "passed within its USD 2.50 cap (USD 1.2324; planning/evidence/m8-live-full-20261028.json, a333c30)",
+    "durable_group": "passed within its USD 0.15 cap (USD 0.0034; planning/evidence/m8-live-durable-phase2-20261028.json, b26d6a8)",
+    "freeze": "no frozen file changed since 182b214 (planning/evidence/m8-freeze-20261028.json; rechecked by this session and by the coordinator at b26d6a8)"
+  },
+  "order_note": "The coordinator asked for suite B before the cold run; the cold run (a109bdf) and the browser check (d25f500) had already finished when the release reached this session, and the coordinator's later message accepted that order. Nothing ran against the URL between the browser check and this run.",
+  "serving_revision_before_run": "csci599-a2-00002-ngw",
+  "serving_image_before_run": "us-west2-docker.pkg.dev/csci599-agenticai-510708/csci599-a2/csci599-a2@sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411",
+  "evaluator": "src/eval/heldout.py --live (the frozen evaluator, sha256 in the freeze record)",
+  "cap_usd": 1.6
+}

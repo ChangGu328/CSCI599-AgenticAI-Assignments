@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "8515105bef7a2654da2dae3d5950e617b2e6b377",
+  "id": "01793187696194336000-fe8f90e61cd8",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "docs/sections/deployment.md: the live-verification section now states suite B's result (11 of 12 cases, 42 of 43 criteria, passed false), B05's cause, and the owner's record-and-disclose decision; cites the full run's two live multi-agent turns and M4's native fan-out of the page's compound example; gives the cold-start figures measured at minimum 0 and notes that grading runs at minimum 1; lists J9, the in-image git tests, and each check shortened or skipped under the owner's 09:54:46Z instruction. The grading section records the minimum-1 decision as made.",
+  "timestamp_utc": "2026-10-28T11:41:36.194351+00:00"
+}

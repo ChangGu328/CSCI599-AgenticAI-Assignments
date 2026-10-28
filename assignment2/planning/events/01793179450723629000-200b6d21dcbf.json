@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "69ad0a7012213d6aa813ecf737ac83fd69203125",
+  "id": "01793179450723629000-200b6d21dcbf",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M8 fit to the M7 container: deploy.sh passes --ignore-file=.gcloudignore and no longer requires deploy/cloudbuild.yaml in the upload (J11); deploy/compact_sqlite.py VACUUMs the generated SQLite files into verified copies before a build, and the check fails on free pages (J1); tests cover the flag, the compaction, its refusal for a database in use, and the order before the upload.",
+  "timestamp_utc": "2026-10-28T09:24:10.723650+00:00"
+}

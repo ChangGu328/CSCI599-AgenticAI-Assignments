@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T025339Z-coordinator-review-findings-runner.md",
+      "sha256": "cc001466436b0506447ee3983889d80eb0324d42c2300ad1c83f3d976d43e7bc"
+    }
+  ],
+  "git_commit": "41c6ae622c5aadad3c1d00ad2f75093d6c2e11b7",
+  "id": "01793156035876457000-62a472f007c1",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator instruction: reproduce the unverified runner review findings at 41c6ae6 (cap overshoot from untyped judge projections and no spent<=cap in passed; routed answer writer hard-coded so a finalize fallback could self-judge; outage fallback text scored as an answer; refusal flag on cited partial answers) with own probes, then fix with regression tests and an ADR before the paid run, keeping the cap a hard cap.",
+  "timestamp_utc": "2026-10-28T02:53:55.876478+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9a-ragas-set-validation-round2-20261028.json",
+      "sha256": "685cbcbf37b662506dff6eaa492a2b94d5b6c0986c17f2e12ab8e67cd09b30ff"
+    }
+  ],
+  "git_commit": "ef9bb9b66652ca1cbfd5ca3039cefdffa7759ebb",
+  "id": "01793148140053874000-af3eb7e06b94",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M9a RAGAS set validated offline in two rounds: round 1 labels valid with 8 of 14 overlap flags judged the same information need and replaced by the same isolated author; round 2 labels valid, 5 flags all previously judged distinct, no flag on a replacement; 0 network calls.",
+  "timestamp_utc": "2026-10-28T00:42:20.053902+00:00"
+}

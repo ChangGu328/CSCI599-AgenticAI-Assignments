@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9a-ragas-author-inputs-20261028.json",
+      "sha256": "b94e7968e92c381789b848a02bdc28da1721b84aff0a8f5538f65d3b7d30783b"
+    }
+  ],
+  "git_commit": "6ef09696d0f349245744479aa8cc535938731b4e",
+  "id": "01793147142333419000-4dddc74fc4f8",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Independent M9a RAGAS set author started in a fresh restricted Claude Code CLI process (file tools confined to its folder, no shell, web, or MCP) with only the task text, a public manifest subset, and the 711 admitted PEP texts; label validation and overlap rules pre-registered.",
+  "timestamp_utc": "2026-10-28T00:25:42.333452+00:00"
+}

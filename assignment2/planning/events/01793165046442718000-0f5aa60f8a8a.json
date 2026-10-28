@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0049-snapshot-v8-20261028.md",
+      "sha256": "a805973e66122e7fde224c64390fdccc57fc9a479f2dbf8abb194e4cfa3e7990"
+    }
+  ],
+  "git_commit": "c201c8103e9d42f70212a4b2a426a17d96d1959c",
+  "id": "01793165046442718000-0f5aa60f8a8a",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0049 revised (snapshot v8): Section 9 supersedes the F7 table text (the linearity claim failed at 416dca7; since c3221ce 64-column bound and one spanning cell) and the item F limit wording (null also reads as no limit since 802ff9b), and points to the freeze-scope correction.",
+  "timestamp_utc": "2026-10-28T05:24:06.442739+00:00"
+}

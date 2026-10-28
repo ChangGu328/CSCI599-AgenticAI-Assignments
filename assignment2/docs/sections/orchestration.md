@@ -103,8 +103,10 @@ bypasses their append reducers.
   the agent always answers from what it has. An agent that simply answers there
   gives an ordinary answer: using every round is not a failure (rubric audit
   G1/G68, ADR 0044). Only if it still asks for tools are those calls traced
-  `not_run`, with a notice and a line in the answer's Notes (ADR 0025); if that
-  message has no text, one last call without tools writes the answer.
+  `not_run`, with a notice and a line in the answer's Notes (ADR 0025). The text
+  sent with those calls is a preamble ("Let me check one more source..."), not an
+  answer, so it is dropped, and one last call without tools writes the answer from
+  what the agent gathered (review finding B5).
 - **History.** Earlier turns reach the prompts without their `[S#]`/`[W#]` markers
   and without their Notes sections, because markers are numbered per turn and Notes
   describe that turn's failures (review finding R4).

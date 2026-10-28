@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T073148Z-m7-merge-main-9ee9a38-recheck-image.md",
+      "sha256": "8b58b724d7e7febbdc93693ff5f76802ee6cc8dca64b94d5d4116a9539716d00"
+    }
+  ],
+  "git_commit": "c7c1c8c45082a2c62a3ed791f59fb89514e5dd9a",
+  "id": "01793172724068576000-b771cad0c9f0",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator instruction captured (planning/prompts/2026-10-28T073148Z-m7-merge-main-9ee9a38-recheck-image.md): the owner pre-approved the M7 push, PR, and merge at 07:10:00Z on three conditions (latest main merged, full export check at the exact head, no blocking or major review finding); merge origin/main 9ee9a38 with a merge commit; rerun the image-content checks on linux/arm64 (contract, context, build, image scan, in-image suite, no-keys, read-only, stream-at-sigterm) but not the amd64 runs or keyed run B; exact-head set, completion record update, PR comment draft; push nothing.",
+  "timestamp_utc": "2026-10-28T07:32:04.068600+00:00"
+}

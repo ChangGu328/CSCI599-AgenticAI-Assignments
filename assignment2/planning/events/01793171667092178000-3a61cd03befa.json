@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T071403Z-owner-m9-push-pr-and-complete-question.md",
+      "sha256": "9fca554aea87fb25cbfef2e27dfbddc5fb3f2bdb7af9e5d4a7a18f90eeffd7d8"
+    }
+  ],
+  "git_commit": "53f30790e92d8f0b4895378b5b1fdc582715f20e",
+  "id": "01793171667092178000-3a61cd03befa",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner asked in this session whether M9 can be pushed, opened as a PR, merged, and marked complete; answered that M9 cannot be completed before M9b (T-EVAL-02/03/04 need M8; the recorder refuses) and that M9a is ready for a PR; the owner gave no preference on who pushes, so nothing was pushed.",
+  "timestamp_utc": "2026-10-28T07:14:27.092196+00:00"
+}

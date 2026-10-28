@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "edab222a589a497a6d62190ab5e79d1badc7bee4",
+  "id": "01793169511097320000-041d8b372ed0",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Review finding B2: a guarded store holds the turn's pre-turn read in the turn scope and serves LangGraph's own read at the start of the run from it once, so a store that fails or stalls between the two reads no longer fails a turn whose memory was already read (the runner's turn scope now covers the pre-turn read; a write clears a held read). tests/app/test_m6_in_run_read.py: 3 of 3 tests fail on 02d9a38; new fault-matrix row state-read-in-run-error (request and shutdown cells fail on 02d9a38); test_m6_state_degrade's read-back double now counts one pre-turn store read.",
+  "timestamp_utc": "2026-10-28T06:38:31.097349+00:00"
+}

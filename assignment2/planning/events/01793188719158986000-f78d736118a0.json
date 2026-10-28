@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T115451Z-m9-ragas-final-m8-m9-pr-preapproval.md",
+      "sha256": "51570d34f2fc009652fe4569506e86f412860c58c6e5962098da957c4df4b5d5"
+    }
+  ],
+  "git_commit": "9500ecbe2f938f3592773b1e594aa655ff72eccc",
+  "id": "01793188719158986000-f78d736118a0",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Owner decisions 11:54:51Z and 11:56:44Z (relayed by the coordinator, copied unchanged, sha256 51570d34...): no RAGAS rerun; the existing scores are the final RAGAS results and docs/evaluation.md drops its build-comparison disclosure, within the coordinator's limits (no sentence may state or imply RAGAS was scored on the deployed build or final commit; evidence, records, ledger, and recorded commits and digests unchanged); M8's and M9's push, PR, and merge pre-approved, M9's after M8 merges, main is merged again, and the exact-head checks pass; the coordinator merges. The exact-head check set at 9500ecb passed before this (recorder runs, standalone copy 1365 passed and 2 skipped, Gitleaks on the A2 and full histories).",
+  "timestamp_utc": "2026-10-28T11:58:39.158997+00:00"
+}

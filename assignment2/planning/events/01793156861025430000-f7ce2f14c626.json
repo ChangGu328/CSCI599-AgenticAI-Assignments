@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0066-snapshot-20261028.md",
+      "sha256": "e778bb2e7b2552eb77a80892601734c8130ecc3b183879349bb9305ccaa91c34"
+    }
+  ],
+  "git_commit": "4687db4a05d161ef650552810df4e5dfedec2752",
+  "id": "01793156861025430000-f7ce2f14c626",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0066: the owner's battery permission enforced in the runner: --battery-floor 20 checks pmset before every reservation (unreadable battery refuses), stops and fails the run below the floor, keeps every reading; up-front estimate with a 1.5 times allowance on the 75-minute parallel duration, else stop and ask; per-sample progress file so a hard stop still records the paid work.",
+  "timestamp_utc": "2026-10-28T03:07:41.025445+00:00"
+}

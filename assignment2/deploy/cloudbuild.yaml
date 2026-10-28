@@ -1,0 +1,33 @@
+# Cloud Build configuration used by deploy.sh (ADR 0081).
+#
+# Builds the Assignment 2 image from the uploaded assignment directory for
+# linux/amd64 (the platform Cloud Run runs) and pushes it to Artifact Registry.
+# deploy.sh then deploys the pushed image by its digest, never by tag.
+#
+# The build runs as the dedicated csci599-a2-build service account (passed with
+# `gcloud builds submit --service-account`), so logs go to Cloud Logging only: a
+# user-specified build service account cannot write to the Google-owned log bucket.
+#
+# Substitutions (set by deploy.sh):
+#   _IMAGE          <region>-docker.pkg.dev/<project>/<repository>/<image>:<tag>
+#   _SOURCE_COMMIT  the Git commit of the uploaded tree, or "unknown"
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    env:
+      - DOCKER_BUILDKIT=1
+    args:
+      - build
+      - --platform=linux/amd64
+      - --label=app=csci599-a2
+      - --label=org.opencontainers.image.revision=${_SOURCE_COMMIT}
+      - --tag=${_IMAGE}
+      - .
+images:
+  - ${_IMAGE}
+options:
+  logging: CLOUD_LOGGING_ONLY
+timeout: 1800s
+substitutions:
+  _IMAGE: ""
+  _SOURCE_COMMIT: unknown

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T094751Z-m8-coordinator-freeze-go-and-decisions.md",
+      "sha256": "b6baf41a8d9cb522b08ba4b3613ca8426152f80fbcf3199219bcee8605ac11f3"
+    }
+  ],
+  "git_commit": "63643648958c18e77e64fcfb2c55e4b7121d5263",
+  "id": "01793180909411688000-3ee408ef2a9d",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator messages relayed to M8 (09:40Z to 09:47Z): b885b6f is the M6 fixes merge; the freeze and image build may proceed offline; J9 is skipped as a known limitation (coordinator's decision); attribution by redeploy accepted; the owner will approve Batch A in this session; Batch B and paid live runs need the owner's approval here too.",
+  "timestamp_utc": "2026-10-28T09:48:29.411704+00:00"
+}

@@ -16,7 +16,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-ENTRY_POINTS = ["scripts/compatibility.py", "src/eval/ragas_eval.py"]
+# Modules that import RAGAS. The M9a CLI (src/eval/ragas_eval.py) imports RAGAS only
+# through src/eval/judges.py, and sets the opt-out itself as well.
+ENTRY_POINTS = ["scripts/compatibility.py", "src/eval/judges.py"]
+IMPORTERS = [*ENTRY_POINTS, "src/eval/ragas_eval.py"]
 
 PROBE = """
 import importlib.util, os, sys
@@ -63,7 +66,7 @@ def test_opt_out_is_set_before_every_ragas_import(path: str) -> None:
     ), "RAGAS must not be imported at module level before the opt-out runs"
 
 
-@pytest.mark.parametrize("path", ENTRY_POINTS)
+@pytest.mark.parametrize("path", IMPORTERS)
 @pytest.mark.parametrize(("preset", "expected"), [(None, "true True"), ("false", "false False")])
 def test_import_disables_analytics_without_overriding_a_user_choice(
     path: str, preset: str | None, expected: str
