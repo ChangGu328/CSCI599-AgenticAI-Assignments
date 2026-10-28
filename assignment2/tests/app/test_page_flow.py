@@ -264,6 +264,9 @@ function snapshot() {
     },
     citations: byId["citation-list"].children.length,
     citationItems: byId["citation-list"].children.map((li) => li.textContent),
+    citationDetails: byId["citation-list"].children.map((li) => ({
+      className: li.className, id: li.id, markers: byClass(li, "marker").map((m) => m.className),
+    })),
     trace: texts(byClass(byId["trace-list"], "trace-text")),
     healthBadge: byId["health-badge"].textContent,
     query: byId.query.value,
@@ -1493,9 +1496,10 @@ def test_a_new_tab_starts_a_new_stored_session() -> None:
 
 def test_a_page_read_and_a_pasted_text_source_read_plainly() -> None:
     """H (G70): a tavily_extract call names the pages it read (trace row and progress
-    line), and a source without a page, such as text the user pasted, is listed as such
-    instead of as a web page with no URL. (The pasted-text kind name here is a stand-in
-    until a2-m6's exact shape is relayed.)"""
+    line), and a source without a page, such as text the user pasted, shows its title
+    and excerpt instead of a web page with no URL. Until a2-m6's exact shape is relayed,
+    its kind reads by its own name and is not guessed (coordinator, 2026-10-28T01:08Z);
+    the kind name here is a stand-in."""
     url = "https://peps.python.org/pep-0008/"
     working = [
         trace("turn_start", query_chars=5),
@@ -1545,6 +1549,160 @@ def test_a_page_read_and_a_pasted_text_source_read_plainly() -> None:
         "1 result." in working_shot["trace"]
     )
     item = shots["pasted"]["citationItems"][0]
-    assert item.startswith("S1Text you provided")
+    assert item.startswith("S1Source (user text)")
     assert "Text you pasted in this question" in item and "Readability counts." in item
     assert "URL unavailable" not in item and "Web page" not in item
+    chip = shots["pasted"]["turns"][1]["chips"][0]
+    assert chip["title"] == "Source (user text): show it in Citations"
+
+
+def test_unknown_source_kinds_and_marker_letters_render_as_plain_text() -> None:
+    """H (G70), generic until a2-m6's shapes arrive: a source kind or marker letter the
+    page does not know reads as plain text, never guessed; no source value becomes a
+    class name; a missing marker, kind, agent, or tool never breaks the list or shows
+    'undefined'; and a marker letter the page does not know stays text in the answer."""
+    sources = [
+        {
+            "marker": "U1",
+            "source_kind": "user_text",
+            "title": "Text you pasted",
+            "excerpt": "Readability counts.",
+            "agent": "summary",
+        },
+        {
+            "marker": "W1",
+            "source_kind": "pasted_url",
+            "url": "https://example.org/notes",
+            "title": "Example notes",
+            "agent": "summary",
+            "tool": "tavily_extract",
+        },
+        {"marker": "", "title": "A source without a marker or a kind"},
+        {
+            "marker": '<img src=x onerror="alert(1)">',
+            "source_kind": "<b>odd kind</b>",
+            "title": "Odd",
+            "tool": "some_tool",
+        },
+    ]
+    steps = [
+        {
+            "do": "respond",
+            "frames": [
+                ["token", {"text": "Your text says readability counts [U1], see also [W1]."}],
+                *[["citation", source] for source in sources],
+                turn_end(citations=4),
+                done(citations=4),
+            ],
+        },
+        {"do": "send", "query": "Summarize: Readability counts. Also https://example.org/notes"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "s"},
+    ]
+    shot = run(steps)["snapshots"]["s"]
+    turn = shot["turns"][0]
+    assert turn["status"].startswith("Answered")
+    assert turn["answer"] == "Your text says readability counts [U1], see also W1."
+    assert [(c["text"], c["className"], c["title"]) for c in turn["chips"]] == [
+        ("W1", "marker marker-w", "Source (pasted url): show it in Citations")
+    ]
+    assert shot["citations"] == 4
+    items = shot["citationItems"]
+    assert (
+        items[0] == "U1Source (user text)Text you pastedReadability counts.Found by Summary Agent"
+    )
+    assert items[1] == (
+        "W1Source (pasted url)Example notesexample.orgFound by Summary Agent with tavily_extract"
+    )
+    assert items[2] == "SourceA source without a marker or a kind"
+    assert items[3] == "<img src=...Source (b odd kind b)OddFound with some_tool"
+    assert not any("undefined" in item or "Text you provided" in item for item in items)
+    details = shot["citationDetails"]
+    assert [d["className"] for d in details] == [
+        "citation citation-other",
+        "citation citation-other",
+        "citation citation-other",
+        "citation citation-other",
+    ]
+    assert [d["markers"] for d in details] == [
+        ["marker marker-other"],
+        ["marker marker-w"],
+        [],
+        ["marker marker-other"],
+    ]
+    assert details[2].get("id") in ("", None)
+
+
+def test_an_unknown_mcp_tool_reads_by_name_arguments_and_result_count() -> None:
+    """H (G70), generic until a2-m6's shapes arrive: an MCP tool the page does not know,
+    or a known one with other arguments, reads by its name, its arguments in plain words
+    (credential-like names left out, long values shortened), and its result count, in
+    the trace row and the progress line; a failed call says so."""
+    long_value = "x" * 300
+    frames = [
+        trace("turn_start", query_chars=5),
+        trace(
+            "mcp_tool_call",
+            agent="summary",
+            node="summary",
+            tool="tavily_crawl",
+            arguments={
+                "url": "https://docs.python.org/3/",
+                "max_depth": 2,
+                "api_key": "SENTINEL-VALUE-1",
+                "include_images": False,
+                "select_paths": ["/3/library/*", "/3/tutorial/*"],
+            },
+            status="ok",
+            result_count=5,
+        ),
+        trace(
+            "mcp_tool_call",
+            agent="research",
+            node="research",
+            tool="tavily_extract",
+            arguments={"url": "https://peps.python.org/pep-0020/", "note": long_value},
+            status="error",
+            error_kind="timeout",
+        ),
+        trace(
+            "mcp_tool_call",
+            agent="research",
+            node="research",
+            tool="tavily_map",
+            arguments={"auth_token": "SENTINEL-VALUE-2", "a": 1, "b": 2, "c": 3, "d": 4, "e": 5},
+            status="ok",
+            result_count=0,
+        ),
+        trace("mcp_tool_call", agent="research", node="research", status="ok"),
+    ]
+    steps = [
+        {"do": "respond", "frames": frames, "after": "hold"},
+        {"do": "send", "query": "Crawl the Python docs"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "s"},
+    ]
+    shot = run(steps)["snapshots"]["s"]
+    crawl_args = (
+        'url "https://docs.python.org/3/", max depth 2, include images false, '
+        'select paths "/3/library/*", "/3/tutorial/*"'
+    )
+    shortened = "x" * 77 + "..."
+    assert shot["turns"][0]["progress"] == [
+        f"Summary Agent called tavily_crawl with {crawl_args}: 5 results.",
+        "Research Agent called tavily_extract with url "
+        f'"https://peps.python.org/pep-0020/", note "{shortened}", but it failed (timeout).',
+        "Research Agent called tavily_map with a 1, b 2, c 3, d 4, 1 more argument: 0 results.",
+        "Research Agent called an unnamed tool.",
+    ]
+    assert (
+        f"Summary Agent called tavily_crawl on Tavily MCP with {crawl_args}: ok, 5 results."
+        in (shot["trace"])
+    )
+    assert (
+        "Research Agent called tavily_extract on Tavily MCP with url "
+        f'"https://peps.python.org/pep-0020/", note "{shortened}": error (timeout).'
+    ) in shot["trace"]
+    assert "Research Agent called an unnamed tool on Tavily MCP: ok." in shot["trace"]
+    shown = " ".join(shot["trace"] + shot["turns"][0]["progress"])
+    assert "SENTINEL" not in shown and "undefined" not in shown

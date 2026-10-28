@@ -148,6 +148,13 @@
     return value.length > limit ? `${value.slice(0, limit - 3)}...` : value;
   }
 
+  // A machine name in plain words ("user_text" reads "user text"): every run of
+  // characters other than letters and digits becomes one space (G70, item H).
+  function plainWords(value, limit) {
+    if (typeof value !== "string" && typeof value !== "number") return "";
+    return shorten(String(value).replace(/[^A-Za-z0-9]+/g, " ").trim(), limit);
+  }
+
   function showNotice(text, kind) {
     els.notice.textContent = text;
     els.notice.dataset.kind = kind || "info";
@@ -222,9 +229,15 @@
   // Markdown link's URL ends only at whitespace or an unbalanced parenthesis, so it
   // may hold quotes, apostrophes, and brackets (R14), but never a citation marker; a
   // bare URL stops before all of them.
+  //
+  // Citation markers become chips only for the letters below, each with the kind of
+  // source it cites. A marker with any other letter stays plain text, never guessed
+  // (G70, item H; ADR 0049): a new letter goes here, and its kind into SOURCE_KINDS.
+  const MARKER_KINDS = { S: "Corpus chunk", W: "Web page" };
+  const MARKER_LETTERS = Object.keys(MARKER_KINDS);
   const URL_CHARS = "[^\\s<>()\\[\\]\"']";
   const URL_BODY = `(?:${URL_CHARS}|\\(${URL_CHARS}{0,200}\\)){1,2048}`;
-  const LINK_URL_CHARS = "(?:[^\\s()\\[]|\\[(?![SW]\\d{1,4}\\]))";
+  const LINK_URL_CHARS = `(?:[^\\s()\\[]|\\[(?![${MARKER_LETTERS.join("")}]\\d{1,4}\\]))`;
   const LINK_URL_BODY = `(?:${LINK_URL_CHARS}|\\(${LINK_URL_CHARS}{0,200}\\)){1,2048}`;
   // A closer follows no CommonMark whitespace (JS \s also holds U+FEFF, U+2028, U+2029
   // and \v, which CommonMark does not count), and no opening bracket or quote when a
@@ -237,7 +250,7 @@
       `\\*\\*(?![\\s*])((?:\`[^\`\\n]{1,500}\`|[^*\`\\n]|\\*(?!\\*)){1,2000}?)${closer(2)}`, // 2 bold
       "`([^`\\n]{1,1000})`", // 3 code
       `\\[([^\\[\\]\\n]{1,500})\\]\\((https?:\\/\\/${LINK_URL_BODY})\\)`, // 4, 5 link text, URL
-      "\\[((?:S|W)\\d{1,4})\\]", // 6 citation marker
+      `\\[((?:${MARKER_LETTERS.join("|")})\\d{1,4})\\]`, // 6 citation marker
       "(?<![*\\w])\\*(?![\\s*])([^*\\n]{1,1000}?)(?<!\\s)\\*(?![*\\w])", // 7 italic with *
       "(?<![_\\w])_(?![\\s_])([^_\\n]{1,1000}?)(?<!\\s)_(?![_\\w])", // 8 italic with _
       `(https?:\\/\\/${URL_BODY})`, // 9 bare URL
@@ -323,18 +336,35 @@
     if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
   }
 
+  function markerClass(marker) {
+    return Object.hasOwn(MARKER_KINDS, marker[0]) ? `marker-${marker[0].toLowerCase()}` : "marker-other";
+  }
+
+  // The page's names for the source kinds it knows. Any other kind reads by its own
+  // name in plain words, never guessed (G70, item H): a new kind goes here.
+  const SOURCE_KINDS = { chunk: "Corpus chunk", web: "Web page" };
+
+  function citationKind(citation) {
+    if (Object.hasOwn(SOURCE_KINDS, citation.source_kind)) return SOURCE_KINDS[citation.source_kind];
+    const words = plainWords(citation.source_kind, 40);
+    if (words) return `Source (${words})`;
+    return safeUrl(citation.url) ? "Web page" : "Source";
+  }
+
   function markerChip(marker, turn) {
     // In a finished turn whose source for this marker never arrived (a stopped or
-    // failed answer), the chip is inert and says so (R25).
-    const unsent = turn.streaming === false && !(turn.citations || []).some((c) => c.marker === marker);
-    const chip = el("button", `marker marker-${marker[0].toLowerCase()}${unsent ? " marker-unsent" : ""}`, marker);
+    // failed answer), the chip is inert and says so (R25). A chip names the kind of the
+    // source it was sent with, and its letter's kind until then.
+    const cited = (turn.citations || []).find((c) => c.marker === marker);
+    const unsent = turn.streaming === false && !cited;
+    const chip = el("button", `marker ${markerClass(marker)}${unsent ? " marker-unsent" : ""}`, marker);
     chip.type = "button";
     if (unsent) {
       chip.disabled = true;
       chip.title = turn.done ? "No source was sent for this marker." : "No source was sent for this marker: the answer did not finish.";
       return chip;
     }
-    chip.title = marker.startsWith("S") ? "Corpus chunk: show it in Citations" : "Web page: show it in Citations";
+    chip.title = `${cited ? citationKind(cited) : MARKER_KINDS[marker[0]]}: show it in Citations`;
     chip.addEventListener("click", () => {
       selectTurn(turn);
       const target = document.getElementById(`cite-${turn.id}-${marker}`);
@@ -678,18 +708,15 @@
           text: `Tavily MCP tool discovery ${event.status === "ok" ? `succeeded: ${(event.tools || []).join(", ")}` : `failed (${event.error_kind || "error"})`}.`,
         };
       case "mcp_tool_call": {
-        // A page read (tavily_extract, by the Research or the Summary Agent) names its pages
-        // rather than a search query (G70, item H).
-        const args = event.arguments || {};
-        const urls = Array.isArray(args.urls) ? args.urls : args.urls ? [args.urls] : [];
-        const what = args.query
-          ? ` for "${shorten(args.query, 120)}"`
-          : urls.length
-            ? ` to read ${plural(urls.length, "web page")} (${shorten(urls.join(", "), 160)})`
-            : "";
+        // A search names its query and a page read (tavily_extract) its pages; any other
+        // call, or one with other arguments, names its arguments (G70, item H).
+        const known = mcpKnown(event, "trace");
+        const args = known ? "" : mcpArgsText(event);
+        const what = known ? ` ${known}` : args ? ` with ${args}` : "";
+        const count = mcpResultCount(event);
         return {
           label: "MCP tool call",
-          text: `${agent} called ${event.tool} on Tavily MCP${what}: ${event.status}${event.result_count !== undefined && event.result_count !== null ? `, ${plural(event.result_count, "result")}` : ""}${event.latency_ms ? `, ${seconds(event.latency_ms)}` : ""}${event.error_kind ? ` (${event.error_kind})` : ""}.`,
+          text: `${agent} called ${mcpToolName(event)} on Tavily MCP${what}: ${event.status}${count === null ? "" : `, ${plural(count, "result")}`}${event.latency_ms ? `, ${seconds(event.latency_ms)}` : ""}${event.error_kind ? ` (${event.error_kind})` : ""}.`,
         };
       }
       case "tool_call":
@@ -827,6 +854,73 @@
     list_documents: "listed PEP documents",
   };
 
+  // What a known Tavily MCP tool did, from its arguments, for the trace row and the
+  // progress line; null when the arguments are not the expected ones. Any other tool,
+  // or a known one with other arguments, reads by its name and its arguments (G70,
+  // item H): a tool goes here once its arguments are known.
+  const MCP_TOOLS = {
+    tavily_search: {
+      trace: (args) => (typeof args.query === "string" && args.query ? `for "${shorten(args.query, 120)}"` : null),
+      progress: (args) => (typeof args.query === "string" && args.query ? `searched the web for "${shorten(args.query, 100)}"` : null),
+    },
+    tavily_extract: {
+      trace: (args) => {
+        const urls = urlList(args.urls);
+        return urls.length ? `to read ${plural(urls.length, "web page")} (${shorten(urls.join(", "), 160)})` : null;
+      },
+      progress: (args) => {
+        const urls = urlList(args.urls);
+        return urls.length ? `read ${plural(urls.length, "web page")}` : null;
+      },
+    },
+  };
+
+  function urlList(value) {
+    if (typeof value === "string") return value ? [value] : [];
+    return Array.isArray(value) ? value.filter((url) => typeof url === "string" && url) : [];
+  }
+
+  function mcpArgs(event) {
+    const args = event.arguments;
+    return args && typeof args === "object" && !Array.isArray(args) ? args : {};
+  }
+
+  function mcpToolName(event) {
+    return typeof event.tool === "string" && event.tool.trim() ? shorten(event.tool.trim(), 60) : "an unnamed tool";
+  }
+
+  function mcpKnown(event, where) {
+    const tool = Object.hasOwn(MCP_TOOLS, event.tool) ? MCP_TOOLS[event.tool] : null;
+    return tool ? tool[where](mcpArgs(event)) : null;
+  }
+
+  function mcpResultCount(event) {
+    return typeof event.result_count === "number" && Number.isFinite(event.result_count) ? event.result_count : null;
+  }
+
+  // A tool's arguments in plain text: the first four, names in plain words, values
+  // shortened and nested values flattened. An argument whose name suggests a
+  // credential is left out; the server sends only the tool's own arguments anyway.
+  const CREDENTIAL_NAME = /key|token|secret|passw|auth|cookie|credential/i;
+
+  function mcpArgsText(event) {
+    const entries = Object.entries(mcpArgs(event)).filter(([name]) => !CREDENTIAL_NAME.test(name));
+    const parts = entries.slice(0, 4).map(([name, value]) => `${plainWords(name, 40) || "argument"} ${argValue(value)}`);
+    if (entries.length > 4) parts.push(plural(entries.length - 4, "more argument"));
+    return shorten(parts.join(", "), 240);
+  }
+
+  function argValue(value) {
+    if (typeof value === "string") return `"${shorten(value, 80)}"`;
+    if (typeof value === "number" || typeof value === "boolean") return String(value);
+    if (value === null || value === undefined) return "none";
+    if (Array.isArray(value)) {
+      const shown = value.slice(0, 5).map((item) => (typeof item === "string" ? `"${shorten(item, 80)}"` : shorten(JSON.stringify(item), 40)));
+      return shorten(`${shown.join(", ")}${value.length > 5 ? `, and ${value.length - 5} more` : ""}`, 160);
+    }
+    return shorten(JSON.stringify(value), 80);
+  }
+
   // One plain-language progress line for a trace event, or null (R24, owner option B;
   // ADR 0049). The text goes into a text node, so a query that looks like markup stays
   // text; model and web texts are shortened.
@@ -845,11 +939,12 @@
         return `${agent} searched the PEP corpus${event.query ? ` for "${shorten(event.query, 100)}"` : ""}: ${found} found.`;
       }
       case "mcp_tool_call": {
-        const args = event.arguments || {};
-        const urls = Array.isArray(args.urls) ? args.urls.length : 0;
-        const what = args.query ? `searched the web for "${shorten(args.query, 100)}"` : urls ? `read ${plural(urls, "web page")}` : "used the web search";
+        const known = mcpKnown(event, "progress");
+        const args = known ? "" : mcpArgsText(event);
+        const what = known || `called ${mcpToolName(event)}${args ? ` with ${shorten(args, 160)}` : ""}`;
         if (event.status !== "ok") return `${agent} ${what}, but it failed${event.error_kind ? ` (${event.error_kind})` : ""}.`;
-        return `${agent} ${what}${event.result_count !== undefined && event.result_count !== null ? `: ${plural(event.result_count, "result")}` : ""}.`;
+        const count = mcpResultCount(event);
+        return `${agent} ${what}${count === null ? "" : `: ${plural(count, "result")}`}.`;
       }
       case "tool_call":
         return `${agent} ${TOOL_STEPS[event.tool] || `ran ${event.tool}`}${event.status && event.status !== "ok" ? ` (${event.status})` : ""}.`;
@@ -873,7 +968,7 @@
       case "rag_retrieval":
         return "Read corpus chunks; continuing...";
       case "mcp_tool_call":
-        return "Read web results; continuing...";
+        return Object.hasOwn(MCP_TOOLS, event.tool) ? "Read web results; continuing..." : "A Tavily MCP call finished; continuing...";
       default:
         return null;
     }
@@ -934,10 +1029,16 @@
   // ------------------------------------------------------------------ citations panel
 
   function citationItem(turn, citation) {
-    const item = el("li", `citation citation-${citation.source_kind}`);
-    item.id = `cite-${turn.id}-${citation.marker}`;
+    // An unknown kind or marker letter gets a neutral class, and a missing marker no
+    // label, so no source value becomes a class name or breaks the list (G70, item H).
+    const known = Object.hasOwn(SOURCE_KINDS, citation.source_kind);
+    const item = el("li", `citation citation-${known ? citation.source_kind : "other"}`);
+    const marker = typeof citation.marker === "string" ? citation.marker.trim() : "";
     const head = el("div", "citation-head");
-    head.appendChild(el("span", `marker marker-${String(citation.marker)[0].toLowerCase()}`, citation.marker));
+    if (marker) {
+      item.id = `cite-${turn.id}-${marker}`;
+      head.appendChild(el("span", `marker ${markerClass(marker)}`, shorten(marker, 12)));
+    }
     head.appendChild(el("span", "citation-kind", citationKind(citation)));
     item.appendChild(head);
     if (citation.source_kind === "chunk") {
@@ -978,15 +1079,18 @@
       const excerpt = citation.excerpt || citation.text || "";
       if (excerpt) item.appendChild(el("p", "citation-url", shorten(excerpt, 200)));
     }
-    item.appendChild(el("p", "citation-meta", `Found by ${agentName(citation.agent)} with ${citation.tool}`));
+    const found = foundBy(citation);
+    if (found) item.appendChild(el("p", "citation-meta", found));
     return item;
   }
 
-  function citationKind(citation) {
-    if (citation.source_kind === "chunk") return "Corpus chunk";
-    if (citation.source_kind === "web") return "Web page";
-    if (/user|pasted/.test(String(citation.source_kind || ""))) return "Text you provided";
-    return safeUrl(citation.url) ? "Web page" : "Source";
+  // Who found a source and with which tool, leaving out what was not sent.
+  function foundBy(citation) {
+    const agent = citation.agent ? agentName(citation.agent) : "";
+    const tool = typeof citation.tool === "string" ? shorten(citation.tool.trim(), 60) : "";
+    if (agent && tool) return `Found by ${agent} with ${tool}`;
+    if (agent) return `Found by ${agent}`;
+    return tool ? `Found with ${tool}` : "";
   }
 
   async function toggleChunk(chunkId, button, target) {

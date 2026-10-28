@@ -246,6 +246,8 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visi
   .marker-s { color: #5fcf8f; border-color: #5fcf8f; }
   .marker-w { color: #ffad5c; border-color: #ffad5c; }
 }
+/* A marker whose letter the page does not know yet, shown as a label only (G70). */
+.marker-other { color: var(--muted); border-color: var(--muted); cursor: default; }
 /* A marker whose source never arrived (a stopped or failed answer): inert (R25). */
 .marker.marker-unsent,
 .marker.marker-unsent:hover {
