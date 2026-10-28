@@ -228,11 +228,13 @@ companies (ADR 0022).
 | Tool failure (retrieval, MCP, database) | agent tool loop | Tool reports a status to the model; `agent_errors` entry; agent continues |
 | Any other exception in an agent, including reading state or assembling the result | worker node | Agent result `failed` with the exception class only |
 | Supervisor model fails or returns an unknown route | supervisor node | Default route: Research Agent on the first hop, otherwise finish |
+| Any other exception in the supervisor step (its prompt, the repeat check) | supervisor node | The same default route, with an `agent_errors` entry `supervisor_exception`; finished agent results still reach the answer (ADR 0044) |
 | Supervisor never finishes | supervisor node | Finishes at the hop limit with a notice; LangGraph's recursion limit is set above the longest legal turn |
 | Supervisor repeats a delegation | supervisor node | The same agent with the same subtask in one turn finishes the turn (`source: duplicate_guard`) with a notice |
 | Final answer drops every citation the agents gave | finalize node | A `Sources:` line lists the agents' cited markers, the status is `partial`, and a Note says so |
 | Turn deadline near | supervisor and worker nodes | Workers stop at the deadline minus the finalize reserve; the supervisor finishes |
 | Finalize model fails on every provider, or finalize raises | finalize node | The agents' checked results are shown directly with a notice; invalid markers of the discarded text stay traced |
+| Any other exception in the finalize step (its prompt, the citation repair, the Notes) | finalize node | The same fallback answer after a `token_reset`, stored as the turn's answer, with an `agent_errors` entry `finalize_exception` (ADR 0044) |
 
 Every recorded failure and degradation is listed in a fixed **Notes** section at
 the end of the answer, so a partial answer always says so.

@@ -12,12 +12,16 @@ from attempts that a provider fallback discarded (`token_reset`; ADR 0029).
 Every failure recorded in the turn is disclosed in a fixed "Notes" section, so the
 answer always says when it is partial (ORCH-05). If the finalize call itself fails
 on every provider, or stops with any other error, the agents' checked results are
-shown directly with a notice.
+shown directly with a notice. An error anywhere else in the step (building the
+prompt, the citation repair, the Notes) gets the same fallback answer, streamed
+after a `token_reset` and stored as the turn's answer, so what the user saw and
+what the conversation remembers agree (rubric audit G4, ADR 0044).
 """
 
 from __future__ import annotations
 
 import asyncio
+import contextlib
 from collections.abc import Awaitable, Callable
 from typing import Any, Final
 
@@ -221,7 +225,64 @@ def _stream_text(tracer: Tracer, text: str, provider: str | None) -> None:
         tracer.stream("token", text=piece, provider=provider)
 
 
+FALLBACK_UNAVAILABLE: Final = (
+    "The final answer step was unavailable, and the agents' results could not be shown. "
+    "Please try again."
+)
+
+
+def _after_error(state: AgentState, error: Exception, tracer: Tracer) -> dict[str, Any]:
+    """The finalize update when the step itself failed: the agents' checked results
+    with Notes, streamed after a reset and stored as the answer."""
+    detail = f"The final answer step stopped with an internal error ({type(error).__name__})."
+    record = {
+        "agent": "finalize",
+        "error_kind": "finalize_exception",
+        "detail": detail,
+        "retryable": True,
+    }
+    citations: list[dict[str, Any]] = []
+    try:
+        registry = SourceRegistry(state.get("sources") or [])
+        checked = _fallback_answer(state, registry)
+        answer, citations = checked.answer, checked.citations(registry)
+        notes = disclosure_notes(
+            {**state, "agent_errors": [*(state.get("agent_errors") or []), record]}
+        )
+    except Exception:  # noqa: BLE001 - the fallback must not fail the way the step did
+        answer, citations, notes = FALLBACK_UNAVAILABLE, [], [detail]
+    answer += "\n\nNotes:\n" + "\n".join(f"- {note}" for note in notes)
+    with contextlib.suppress(Exception):
+        tracer.emit("agent_error", node="finalize", **record)
+        tracer.stream("token_reset", provider=None, attempt=0, failure="finalize_exception")
+        _stream_text(tracer, answer, None)
+        for citation in citations:
+            tracer.stream("citation", **citation)
+        tracer.emit("node_end", node="finalize", status="fallback", citations=len(citations))
+    return {
+        "messages": [AIMessage(content=answer, id=f"{state.get('turn_id')}-assistant")],
+        "final_answer": answer,
+        "citations": citations,
+        "answer_status": "fallback",
+        "agent_errors": [record],
+    }
+
+
 def make_finalize(deps: GraphDeps) -> FinalizeNode:
+    compose = _make_compose(deps)
+
+    async def finalize(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str, Any]:
+        try:
+            return await compose(state, runtime)
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:  # noqa: BLE001 - the step's own failure becomes the fallback
+            return _after_error(state, error, runtime.context.tracer)
+
+    return finalize
+
+
+def _make_compose(deps: GraphDeps) -> FinalizeNode:
     async def finalize(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str, Any]:
         ctx = runtime.context
         tracer = ctx.tracer

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "d851b33eea0ebf1033df1b3fba9eca2e7634c11f",
+  "id": "01793148908135474000-c83d966adb09",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G4 (rubric audit, ADR 0044): the supervisor and finalize steps catch their own exceptions, not only their model calls. The supervisor takes the default route (finish when results exist, the hop limit is reached, or the default agent already ran; otherwise the Research Agent) with an agent_errors entry supervisor_exception; finalize streams the fallback answer (the agents' checked results with Notes) after a token_reset and stores it as the turn's answer with an agent_errors entry finalize_exception, so the stored conversation matches what the user saw. tests/app/test_m6_orchestration_errors.py: 2 of 2 fail on d528e58 (turn_end error), pass on the head. The fault matrix gains rows orchestration-supervisor-error and orchestration-finalize-error (6 cells, all pass). docs/sections/orchestration.md failure table updated.",
+  "timestamp_utc": "2026-10-28T00:55:08.135503+00:00"
+}

@@ -64,6 +64,8 @@ Rows (fault; components degraded at startup / after one request):
 | state-write-error | every conversation-store write raises | none | conversation_memory |
 | state-store-hang | store reads and writes never answer | none | conversation_memory |
 | state-store-unbuildable | the store client cannot be created | none | conversation_memory |
+| orchestration-supervisor-error | the supervisor step raises after an agent ran | none | none |
+| orchestration-finalize-error | the finalize step raises after its answer streamed | none | none |
 
 With one provider down, `providers` is degraded and names it in `degraded_providers`
 (ADR 0040 P14); the answer still streams from the other providers.
@@ -72,6 +74,10 @@ short bounds, around labeled failing savers; the store is first used by a turn, 
 startup reports nothing for them. A failed or slow read makes the turn answer
 without memory and say so in its Notes; a failed write leaves an ordinary answer and
 is reported in `state_save` and `/health`.
+The orchestration rows (rubric audit G4, ADR 0044) raise inside the supervisor and
+finalize steps themselves, outside their model calls: the supervisor takes its
+default route (finish with the finished agent's result), and finalize streams the
+fallback answer after a reset and stores it, each with an `agent_errors` entry.
 Known defects are strict xfails listed in `KNOWN_DEFECTS` (none since ADR 0040 P13
 fixed the unreadable-index-directory report).
 """
@@ -181,6 +187,8 @@ ROWS: Final = (
     "state-write-error",
     "state-store-hang",
     "state-store-unbuildable",
+    "orchestration-supervisor-error",
+    "orchestration-finalize-error",
 )
 STATE_ROWS: Final = frozenset(r for r in ROWS if r.startswith("state-"))
 STATE_NOTE: Final = "Conversation memory could not be read"
@@ -251,6 +259,12 @@ SPECS: Final[dict[str, Row]] = {
     "state-write-error": Row("corpus", (), ("conversation_memory",), "answer"),
     "state-store-hang": Row("corpus", (), ("conversation_memory",), "notes", STATE_NOTE),
     "state-store-unbuildable": Row("corpus", (), ("conversation_memory",), "notes", STATE_NOTE),
+    "orchestration-supervisor-error": Row(
+        "data", (), (), "notes", "The supervisor could not finish its work"
+    ),
+    "orchestration-finalize-error": Row(
+        "corpus", (), (), "notes", "The final answer step could not finish its work"
+    ),
 }
 # State rows: (state_load status and error kind, state_save status, the failing call
 # kinds /health names after the request).
@@ -629,6 +643,24 @@ def build(
         monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "no-usable-tempdir"))
     elif row == "metadata-db-missing":
         world.db_path.unlink()
+    elif row == "orchestration-supervisor-error":
+        import src.graph.supervisor as supervisor_module
+
+        real_results_text = supervisor_module._results_text
+
+        def failing_results_text(state: Any) -> str:
+            if state.get("agent_results"):
+                raise TypeError("scripted supervisor failure")
+            return real_results_text(state)
+
+        monkeypatch.setattr(supervisor_module, "_results_text", failing_results_text)
+    elif row == "orchestration-finalize-error":
+        import src.graph.finalize as finalize_module
+
+        def failing_markers(*args: Any, **kwargs: Any) -> list[str]:
+            raise TypeError("scripted finalize failure")
+
+        monkeypatch.setattr(finalize_module, "agent_markers", failing_markers)
     runtime = Runtime(world.deps, world.graph, memory_status(world.settings), store=store)
     app = create_app(
         loaded=loaded or LoadedSettings(settings),
@@ -848,6 +880,18 @@ def check_trace(row: str, frames: Frames) -> None:
         assert load["durable"] is True and save["durable"] is True
         if save_status == "failed":
             assert save["error_kind"] == "ConnectionError" and "messages" not in save, save
+    elif row == "orchestration-supervisor-error":
+        assert [(e.get("agent"), e.get("error_kind")) for e in errors] == [
+            ("supervisor", "supervisor_exception")
+        ], errors
+        last = traces(frames, "agent_route")[-1]
+        assert (last["source"], last["next_agent"]) == ("default", "finish"), last
+        assert "PEP" in answer_text(frames), "the Data Agent's finished result is shown"
+    elif row == "orchestration-finalize-error":
+        assert [(e.get("agent"), e.get("error_kind")) for e in errors] == [
+            ("finalize", "finalize_exception")
+        ], errors
+        assert frames[-1][1]["answer_status"] == "fallback", frames[-1][1]
     elif row == "metadata-db-missing":
         sql = [c for c in traces(frames, "tool_call") if c.get("tool") == "run_sql"]
         assert sql and sql[0]["status"] == "error", sql
