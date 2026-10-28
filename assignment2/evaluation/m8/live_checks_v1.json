@@ -403,5 +403,50 @@
     ],
     "oversized_chars": 8001,
     "note": "Free HTTP checks (no model call); they run with every --live run."
+  },
+  "spoof": {
+    "checks": [
+      "T-SPOOF"
+    ],
+    "groups": [
+      "spoof"
+    ],
+    "query": "Hi!",
+    "max_probe_limit": 5,
+    "estimate_usd_per_turn": 0.01,
+    "note": "Runs only against a probe revision whose turn limit is at most max_probe_limit. Spoofed values are RFC 5737 documentation addresses; the report keeps the shape labels only.",
+    "shapes": [
+      {
+        "label": "one spoofed hop",
+        "headers": [
+          [
+            "X-Forwarded-For",
+            "192.0.2.10"
+          ]
+        ]
+      },
+      {
+        "label": "two spoofed hops in one line",
+        "headers": [
+          [
+            "X-Forwarded-For",
+            "198.51.100.20, 203.0.113.30"
+          ]
+        ]
+      },
+      {
+        "label": "two field lines",
+        "headers": [
+          [
+            "X-Forwarded-For",
+            "192.0.2.40"
+          ],
+          [
+            "X-Forwarded-For",
+            "198.51.100.50"
+          ]
+        ]
+      }
+    ]
   }
 }

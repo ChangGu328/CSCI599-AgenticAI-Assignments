@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0085-snapshot-20261028.md",
+      "sha256": "4b78ea2f1442ddfb2d3985b7374136013b2e88b37f8fe11ab6fddc5d91e61483"
+    }
+  ],
+  "git_commit": "40721be7e1d88bdef19c23fba9395145355ccc60",
+  "id": "01793180653888034000-90b745a04d8e",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0085 (agent design in the M8 resume scope): the held-out runner's --live mode with the llm_call cost basis; the spoof probe; and a proposal, waiting for the owner, of a short-lived probe revision (RATE_LIMIT_TURNS_PER_HOUR=2 by redeploy, then a redeploy back to 120).",
+  "timestamp_utc": "2026-10-28T09:44:13.888049+00:00"
+}

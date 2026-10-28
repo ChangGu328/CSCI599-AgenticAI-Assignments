@@ -299,10 +299,20 @@ scanned for key-shaped strings (only the count is kept).
 | `durable` | T-LIVE-07, GT-05, GT-13: a turn, a new instance (idle wait or a redeploy between two phases), the follow-up, then a reset | 3, about 0.06 |
 | `cold` | T-LIVE-06, GT-01: page first, a pause, then the page's web example; or a chat request first; each after an idle wait | 1 per sample, about 0.08 each |
 | `settings` | T-DEP-02 and the configuration part of T-SEC-02 (read-only `gcloud`) | 0 |
+| `spoof` | The per-client limit follows the real address whatever `X-Forwarded-For` is sent (ADR 0045; two field lines, ADR 0090 B11); runs only against a probe revision with a limit of at most 5 turns per hour | 2, about 0.02 |
 
 The criteria are in `evaluation/m8/live_checks_v1.json`, a development set (not a
-held-out suite). `--heldout PATH` runs the sealed held-out suite once for T-LIVE-03.
-The browser part of T-LIVE-02 is a separate browser run.
+held-out suite). The sealed held-out suite (T-LIVE-03) runs once through the M6 runner
+with its frozen judge, against the deployed URL (ADR 0085):
+
+```sh
+uv run --frozen python -m src.eval.heldout --suite <sealed suite> --expect-sha256 <hex> \
+  --live <service URL> --env-file <.env with the judge's key> --max-usd 1.60 \
+  --report <fresh report path>
+```
+
+A live turn's cost there is its `llm_call` sum, because the `/health` spend meter counts
+one instance. The browser part of T-LIVE-02 is a separate browser run.
 
 ## Keeping the URL answering through grading (proposals)
 

@@ -9,6 +9,7 @@ it proves the verifier's parsing, caps, and verdicts, not the deployed service.
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import json
 import sqlite3
@@ -733,3 +734,83 @@ def test_usage_limits_criterion_reads_the_m6_health_component() -> None:
     payload["components"]["usage_limits"]["turns_per_hour_per_client"] = 60
     assert not vl.usage_limits_criterion(payload, EXPECTED).passed
     assert not vl.usage_limits_criterion(health(), EXPECTED).passed
+
+
+SPOOF_SUITE: dict[str, Any] = {
+    **DOUBLES_SUITE,
+    "spoof": json.loads(vl.SUITE_PATH.read_text(encoding="ascii"))["spoof"],
+}
+
+
+# The address the test client really connects from. uvicorn trusts X-Forwarded-For from
+# loopback and rewrites scope["client"] to the spoofed value, so the double uses this.
+LOOPBACK_CLIENT = "127.0.0.1"
+
+
+def front_end(app: Any) -> Any:
+    """LABELED TEST DOUBLE of Google's front end: it appends the address it saw (the
+    loopback client) as the last X-Forwarded-For hop, after whatever the client sent."""
+
+    async def asgi(scope: Any, receive: Any, send: Any) -> None:
+        if scope["type"] == "http":
+            sent = [v.decode() for k, v in scope["headers"] if k == b"x-forwarded-for"]
+            others = [(k, v) for k, v in scope["headers"] if k != b"x-forwarded-for"]
+            value = ", ".join([*sent, LOOPBACK_CLIENT]).encode()
+            scope = {**scope, "headers": [*others, (b"x-forwarded-for", value)]}
+        await app(scope, receive, send)
+
+    return asgi
+
+
+def limited_doubles(monkeypatch: pytest.MonkeyPatch, turns_per_hour: int) -> None:
+    """M6's real limiter at a probe limit, reading X-Forwarded-For as on Cloud Run."""
+    import serve_ui_doubles
+
+    real = serve_ui_doubles.fake_settings
+    monkeypatch.setattr(
+        serve_ui_doubles,
+        "fake_settings",
+        lambda **overrides: real(**overrides, rate_limit_turns_per_hour=turns_per_hour),
+    )
+    monkeypatch.setenv("K_SERVICE", "csci599-a2-test")
+
+
+@pytest.mark.asyncio
+async def test_spoof_probe_passes_when_the_limit_follows_the_front_end_address(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    limited_doubles(monkeypatch, 2)
+    options = doubles_options("", three_pep_db(tmp_path), groups=("spoof",), suite=SPOOF_SUITE)
+    async with doubles(front_end) as url, httpx.AsyncClient() as http:
+        options.base = url
+        run = vl.Run(options, http)
+        await run.execute()
+    probe = run.checks["T-SPOOF"]
+    assert probe.passed is True, probe.as_dict()
+    shapes = [row["shape"] for row in run.extra["spoof_probe"]]
+    assert "two field lines" in shapes and len(shapes) == 2 + 3
+    text = json.dumps(run.extra["spoof_probe"]) + json.dumps(probe.as_dict())
+    assert "192.0.2" not in text and "198.51.100" not in text and "127.0.0.1" not in text
+
+
+@pytest.mark.asyncio
+async def test_spoof_probe_fails_when_a_spoofed_hop_becomes_the_client(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without a front end appending the real address, the rightmost hop is the client's
+    own value, so a spoofed request gets a fresh limit: the probe must notice."""
+    limited_doubles(monkeypatch, 2)
+    options = doubles_options("", three_pep_db(tmp_path), groups=("spoof",), suite=SPOOF_SUITE)
+    async with doubles() as url, httpx.AsyncClient() as http:
+        options.base = url
+        run = vl.Run(options, http)
+        await run.execute()
+    assert run.checks["T-SPOOF"].passed is False
+
+
+def test_spoof_probe_is_not_run_against_the_approved_limit() -> None:
+    run = make_run(groups=("spoof",))
+    run.health = limits_health()  # 120 turns per hour: too many to spend in a probe
+    asyncio.run(run.spoof())
+    assert run.checks["T-SPOOF"].as_dict()["status"] == "not_run"
+    assert run.turns == []

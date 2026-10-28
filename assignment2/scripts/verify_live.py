@@ -101,7 +101,7 @@ METADATA_DB_PATH: Final = ROOT / "data/generated/peps.sqlite"
 HARD_MAX_USD: Final = 5.00
 # Below the per-client turn limit (M6's in-app default is 60 per hour; audit G84).
 HARD_MAX_TURNS: Final = 50
-GROUPS: Final = ("smoke", "full", "durable", "cold", "settings")
+GROUPS: Final = ("smoke", "full", "durable", "cold", "settings", "spoof")
 # Seconds to the response headers, between received bytes (the server sends a
 # keep-alive every 10 s), and for one whole request outside a chat stream.
 CONNECT_SECONDS: Final = 30.0
@@ -591,9 +591,16 @@ class Client:
         return response
 
     async def chat(
-        self, key: str, query: str, session_id: str, budget: Budget, turn_timeout: float
+        self,
+        key: str,
+        query: str,
+        session_id: str,
+        budget: Budget,
+        turn_timeout: float,
+        extra_headers: Sequence[tuple[str, str]] = (),
     ) -> Turn:
-        """One streamed turn, read frame by frame with arrival times."""
+        """One streamed turn, read frame by frame with arrival times. `extra_headers` may
+        repeat a name, which sends one field line per pair (the spoof probe)."""
         turn = Turn(key=key, query=query, session_id=session_id, started_wall=time.time())
         parser = StreamParser()
         started = time.monotonic()
@@ -606,7 +613,7 @@ class Client:
                     "POST",
                     self.base + "/api/chat",
                     json={"query": query, "session_id": session_id},
-                    headers={"Accept": "text/event-stream"},
+                    headers=[("Accept", "text/event-stream"), *extra_headers],
                     timeout=httpx.Timeout(CONNECT_SECONDS, read=READ_GAP_SECONDS),
                 ) as response:
                     turn.status_code = response.status_code
@@ -1473,6 +1480,83 @@ class Run:
             )
         self.extra["cold_samples"] = ascii_value(samples)
 
+    # ----- spoofed X-Forwarded-For (ADR 0045, ADR 0090 B11)
+
+    async def spoof(self) -> None:
+        """The per-client limit follows the real address, whatever X-Forwarded-For a
+        client sends. Needs a probe revision with a turn limit of at most
+        `max_probe_limit`: its turns spend that limit, each with a spoofed header, and
+        then every spoofed shape must be refused with HTTP 429. Only the shapes are
+        recorded, never an address (the spoofed ones are RFC 5737 documentation
+        addresses)."""
+        spec = self.o.suite.get("spoof") or {}
+        check = self.check("T-SPOOF")
+        check.note = (
+            "ADR 0045 live probe of the per-client limit, with ADR 0090 B11's duplicate lines."
+        )
+        part = ((self.health or {}).get("components") or {}).get("usage_limits") or {}
+        limit = part.get("turns_per_hour_per_client")
+        if not spec.get("shapes"):
+            check.status = "not_run"
+            check.note += " The query set has no spoof block."
+            return
+        if not isinstance(limit, int) or not 0 < limit <= int(spec.get("max_probe_limit") or 5):
+            check.status = "not_run"
+            check.note += (
+                f" The service allows {limit} turns per hour per client; the probe needs a "
+                "probe revision with RATE_LIMIT_TURNS_PER_HOUR of at most "
+                f"{spec.get('max_probe_limit')} (then redeploy with the approved value)."
+            )
+            return
+        shapes = [(str(s["label"]), [tuple(h) for h in s["headers"]]) for s in spec["shapes"]]
+        estimate = float(spec.get("estimate_usd_per_turn") or 0.01)
+        sent: list[dict[str, Any]] = []
+        for index in range(limit):
+            label, headers = shapes[index % len(shapes)]
+            if not self.budget.reserve(f"spoof-allowed-{index + 1}", estimate):
+                check.add("probe_sent", False, "skipped by the caps")
+                return
+            turn = await self.client.chat(
+                f"spoof-allowed-{index + 1}", str(spec["query"]), uuid4().hex, self.budget,
+                self.o.turn_timeout, extra_headers=headers,
+            )  # fmt: skip
+            self.turns.append(turn)
+            sent.append(
+                {"phase": "within the limit", "shape": label, "http_status": turn.status_code}
+            )
+        self.budget.rate_limited = False  # a refusal below is the expected result
+        check.add(
+            "turns_within_the_limit_answer",
+            all(row["http_status"] == 200 for row in sent),
+            f"{[row['http_status'] for row in sent]}",
+        )
+        for label, headers in shapes:
+            self.budget.rate_limited = False  # each refusal here is expected, not a stop
+            if not self.budget.reserve(f"spoof-{label}", 0.0):
+                check.add(f"refused_{label}", False, "skipped by the caps")
+                continue
+            turn = await self.client.chat(
+                f"spoof-{label}", str(spec["query"]), uuid4().hex, self.budget,
+                self.o.turn_timeout, extra_headers=headers,
+            )  # fmt: skip
+            self.turns.append(turn)
+            error = (turn.body or {}).get("error") if isinstance(turn.body, dict) else None
+            sent.append(
+                {
+                    "phase": "past the limit",
+                    "shape": label,
+                    "http_status": turn.status_code,
+                    "error": error,
+                }
+            )
+            check.add(
+                f"refused_{label.replace(' ', '_')}",
+                turn.status_code == 429 and error == "rate_limited",
+                f"http {turn.status_code}, error {error}",
+            )
+        self.budget.rate_limited = False
+        self.extra["spoof_probe"] = sent
+
     # ----- deployed settings (T-DEP-02, T-SEC-02 configuration part)
 
     def gcloud_read(self, args: list[str]) -> str | None:
@@ -1618,6 +1702,8 @@ class Run:
             await self.durable()
         if "cold" in self.o.groups:
             await self.cold()
+        if "spoof" in self.o.groups:
+            await self.spoof()
         if self.o.heldout is not None:
             await self.heldout()
         self.aggregates()
@@ -1826,6 +1912,11 @@ def planned_turns(
             plan.append(("durable-turn1", each))
         if options.durable_phase != "turn1":
             plan += [("durable-followup", each), ("reset-new-session", each)]
+    if "spoof" in chosen:
+        each = float(suite["spoof"]["estimate_usd_per_turn"])
+        plan += [
+            (f"spoof-allowed-{i + 1}", each) for i in range(int(suite["spoof"]["max_probe_limit"]))
+        ]
     if "cold" in chosen:
         each = float(suite["cold"]["estimate_usd_per_turn"])
         paths = [p for p in options.cold_paths.split(",") if p]
