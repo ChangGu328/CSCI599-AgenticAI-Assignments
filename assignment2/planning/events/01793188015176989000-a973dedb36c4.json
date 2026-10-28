@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T114644Z-m8-memory-peak-owner-reading.md",
+      "sha256": "1fbe6fd192636f772f5fffaff8a1e914f533e2532f326a8826645e0fbdd2cd02"
+    }
+  ],
+  "git_commit": "5e45c135ade8582ddbef7d9d68dd8ad741bc5704",
+  "id": "01793188015176989000-a973dedb36c4",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Recorded the owner's Cloud Run memory reading, relayed by the coordinator as a labeled translation: the Container memory utilization peak was 29% of the 2 GiB limit (about 594 MiB, about 71% headroom, above audit G33's 30% minimum). It is an owner-read console value; the percentile line, window, and revision were not stated and stay unspecified.",
+  "timestamp_utc": "2026-10-28T11:46:55.177006+00:00"
+}

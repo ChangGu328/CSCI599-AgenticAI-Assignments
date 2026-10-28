@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T110956Z-m8-min-instances-grading-approval.md",
+      "sha256": "71f34f19c4f5e96f69ac2068b79fec54af5ddaa0b7d7c56a7e5fcce5928aa27c"
+    }
+  ],
+  "git_commit": "e6c5328fbc2f52dfd2ab9c68f3fb2946dbb4910d",
+  "id": "01793185960965484000-9853b2feeac9",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Committed unchanged the owner's 11:09:56Z decision, relayed by the coordinator: keep one instance warm through grading (minimum instances 1, maximum 3), set in the redeploy that restores 120 turns per hour after the spoof probe, with the same digest; the docs keep the minimum-0 cold figures and state the grading setting.",
+  "timestamp_utc": "2026-10-28T11:12:40.965504+00:00"
+}

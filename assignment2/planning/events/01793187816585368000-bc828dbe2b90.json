@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-completion-20261028.json",
+      "sha256": "f368de0719eef6b9a7e46785989a3df38a0b709db7638e13a8a435998c074650"
+    }
+  ],
+  "git_commit": "89963addd505e7aa46804c618668484ffecd9aff",
+  "id": "01793187816585368000-bc828dbe2b90",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "M8 completion record: every exit check ran; T-LIVE-03 (live) failed by suite B's every-case rule (12 ran, 11 passed, 1 failed, 0 inconclusive, 0 system errors, 42 of 43 criteria, USD 0.959 under the 1.60 cap; the owner's 2.00 raise at 11:12:23Z arrived after the 11:13:31Z start) and is disclosed unchanged by the owner's 11:34:56Z decision. Lists the checks shortened or skipped under the owner's 09:54:46Z instruction (cold one sample per path, the container keys scenario, the in-image deselected rerun). M8 stays in_progress; the memory peak is pending the owner's console reading.",
+  "timestamp_utc": "2026-10-28T11:43:36.585384+00:00"
+}

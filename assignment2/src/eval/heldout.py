@@ -8,6 +8,9 @@
     uv run --frozen python -m src.eval.heldout --suite <suite.json> \
         --expect-sha256 <hex> --rejudge <saved report> --env-file <.env> \
         --max-usd 0.50 --report <fresh evidence path>
+    uv run --frozen python -m src.eval.heldout --suite <suite.json> \
+        --expect-sha256 <hex> --live <deployed https URL> --env-file <judge .env> \
+        --max-usd 1.60 --report <fresh evidence path>
 
 The suite is written by an independent author and kept sealed until this runner and
 the build are frozen. Its SHA-256 must equal the committed commitment
@@ -29,6 +32,15 @@ the previous one. A case that continues a case which did not run fully (its run 
 its run is `not_run` and it is inconclusive ("Continues case X, which did not run
 fully"). Before each turn, the spend so far plus `TURN_ESTIMATE_USD` must fit
 `--max-usd`, or the rest is skipped and listed.
+
+`--live URL` runs the same cases, judge, and report against the deployed service
+instead (T-LIVE-03 on Cloud Run, M8): no app is started here, the HTTPS URL takes every
+request (plain HTTP only for a loopback test server), and the env file needs only the
+judge's key, because the service holds its own. It waits for the service's warm-up as
+`--online` does, which also covers a cold start. A live run's turn cost is always the
+turn's `llm_call` sum: the /health spend meter counts one instance, and several
+instances and other visitors share a deployed service (ADR 0091), so the meter's change
+is recorded but not used.
 
 `/health` is read before a case's first turn and after every turn; a read that raises
 or does not give HTTP 200 with a JSON object is retried up to `HEALTH_RETRIES` more
@@ -166,6 +178,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from types import FrameType
 from typing import Any, Final, Literal
+from urllib.parse import urlsplit, urlunsplit
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
@@ -622,13 +635,24 @@ def spent_today(health: dict[str, Any] | None) -> float | None:
 
 
 def turn_cost(
-    before: dict[str, Any] | None, after: dict[str, Any] | None, llm_calls: float
+    before: dict[str, Any] | None,
+    after: dict[str, Any] | None,
+    llm_calls: float,
+    *,
+    meter_reliable: bool = True,
 ) -> dict[str, Any]:
     """A turn's cost (F11): the spend meter's change between the readings around the
-    turn, or the llm_call sum when the meter is missing, fell, or rose by less."""
+    turn, or the llm_call sum when the meter is missing, fell, or rose by less. A live
+    run (`meter_reliable` false) always uses the llm_call sum (ADR 0091)."""
     start, end = spent_today(before), spent_today(after)
     meter = None if start is None or end is None else round(end - start, 6)
-    if meter is None:
+    if not meter_reliable:
+        cost, source = llm_calls, "llm_calls"
+        basis = (
+            "A live run: the /health spend meter counts one instance, and other instances "
+            "and visitors share the deployed service, so the turn's llm_call sum is used."
+        )
+    elif meter is None:
         cost, source = llm_calls, "llm_calls"
         basis = "The /health spend meter is missing from a reading around the turn."
     elif meter < 0:
@@ -681,6 +705,7 @@ def turn_record(
     meter_before: dict[str, Any] | None = None,
     transport_error: str | None = None,
     health_read_errors: list[dict[str, Any]] | None = None,
+    meter_reliable: bool = True,
 ) -> dict[str, Any]:
     """One turn's record. `health` is the /health payload after the turn and
     `health_before` the one before it (a case's first turn: `read_before`), each None
@@ -805,7 +830,12 @@ def turn_record(
             for event, data in frames
             if event == "citation"
         ],
-        **turn_cost(meter_before if meter_before is not None else health_before, health, llm_calls),
+        **turn_cost(
+            meter_before if meter_before is not None else health_before,
+            health,
+            llm_calls,
+            meter_reliable=meter_reliable,
+        ),
         "contract": contract_facts(frames),
         "trace_events": trace_events(traces),
     }
@@ -1230,6 +1260,7 @@ async def run_turn(
     read_health: HealthReader,
     prior: dict[str, Any] | None,
     finished: Callable[[dict[str, Any]], None],
+    meter_reliable: bool = True,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
     """One turn: /health before it (a case's first turn), the POST, and /health after
     it. `finished` gets the turn's record as soon as it is built, even when the run is
@@ -1258,6 +1289,7 @@ async def run_turn(
             meter_before=before if number == 1 else prior,
             transport_error=error,
             health_read_errors=errors,
+            meter_reliable=meter_reliable,
         )
 
     try:
@@ -1282,6 +1314,7 @@ async def run_suite(
     on_case: Callable[[dict[str, Any]], None] | None = None,
     on_turn: Callable[[str, dict[str, Any]], None] | None = None,
     stop: Stop | None = None,
+    meter_reliable: bool = True,
 ) -> dict[str, Any]:
     """Run every case once, then judge it. The transport and the judge are injected;
     `run` collects the results as they come, `on_turn` gets each finished turn (case ID
@@ -1346,7 +1379,14 @@ async def run_suite(
                 if stop is not None:
                     stop()
                 record, last_health = await run_turn(
-                    query, number, session, post, read_health, last_health, finished
+                    query,
+                    number,
+                    session,
+                    post,
+                    read_health,
+                    last_health,
+                    finished,
+                    meter_reliable=meter_reliable,
                 )
                 if record["transport_error"] is not None:
                     halt = ("stopped", number)
@@ -1926,6 +1966,97 @@ async def online_report(
             )
 
 
+def live_base_url(url: str) -> str:
+    """The deployed service's scheme and host. HTTPS is required, except plain HTTP for a
+    loopback test server; credentials, a path, or a query are refused."""
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    loopback = host in ("127.0.0.1", "localhost", "::1")
+    if parts.scheme not in ("http", "https") or not host:
+        raise SystemExit("--live needs an https URL.")
+    if parts.scheme == "http" and not loopback:
+        raise SystemExit("--live needs an https URL (plain http only for a loopback server).")
+    if parts.username or parts.password or parts.query or parts.fragment:
+        raise SystemExit("--live must not carry credentials, a query, or a fragment.")
+    if parts.path not in ("", "/"):
+        raise SystemExit("--live takes the service URL only, without a path.")
+    return urlunsplit((parts.scheme, parts.netloc, "", "", ""))
+
+
+async def live_report(
+    settings: Settings,
+    suite: Suite,
+    suite_sha256: str,
+    max_usd: float,
+    log: RunLog,
+    base: str,
+    signals: RunSignals | None = None,
+) -> None:
+    """Run the suite once against the deployed service at `base` (M8): the same cases,
+    judge, and report as `online_report`, with no local app (`settings` serves the
+    judge only) and each turn's cost from its llm_call sum (ADR 0091)."""
+    import httpx
+
+    commit, dirty = _git("rev-parse", "HEAD"), bool(_git("status", "--porcelain"))
+    log.header.update(
+        {
+            "check": "T-LIVE-03 held-out suite, live run on the deployed service (M8)",
+            "suite_id": suite.suite_id,
+            "suite_sha256": suite_sha256,
+            "evaluator_sha256": sha256_of(Path(__file__)),
+            "judge": judge_block(),
+            "git_commit_at_start": commit,
+            "worktree_dirty_at_start": dirty,
+            "started_at_utc": datetime.now(UTC).isoformat(),
+            "max_usd": max_usd,
+            "target_url": base,
+            "turn_cost_basis": "llm_calls (live run, ADR 0091)",
+            "run_inputs": {
+                "target_url": base,
+                "note": "A live run reads no local generated file; the deployed revision's "
+                "settings are read by scripts/verify_live.py --checks settings.",
+            },
+        }
+    )
+    log.write_header()
+    async with httpx.AsyncClient(
+        base_url=base,
+        timeout=TURN_HTTP_TIMEOUT_SECONDS,
+        headers={"User-Agent": "a2-heldout-live/1"},
+        follow_redirects=False,
+    ) as client:
+        deadline = time.monotonic() + WARMUP_WAIT_SECONDS
+        warmup: dict[str, Any] = {}
+        while time.monotonic() < deadline:
+            try:
+                answer = await client.get("/health")
+                payload = answer.json()
+                warmup = payload if isinstance(payload, dict) else {}
+            except Exception:  # noqa: BLE001 - a cold service may not answer yet
+                warmup = {}
+            if (warmup.get("warmup") or {}).get("state") == "finished":
+                break
+            await asyncio.sleep(0.5)
+        log.header["health_before"] = {
+            "status": warmup.get("status"),
+            "warmup": warmup.get("warmup"),
+            "started_at": warmup.get("started_at"),
+        }
+        post, read_health = http_transport(client)
+        await run_suite(
+            suite,
+            post,
+            read_health,
+            model_judge(settings),
+            max_usd,
+            run=log.run,
+            on_case=log.append,
+            on_turn=log.append_turn,
+            stop=signals.check if signals is not None else None,
+            meter_reliable=False,
+        )
+
+
 def load_saved_report(report_path: Path, suite_path: Path) -> dict[str, Any]:
     """A saved report of this suite, written by this exact evaluator file."""
     original: dict[str, Any] = json.loads(report_path.read_text(encoding="utf-8"))
@@ -1951,7 +2082,15 @@ def main(argv: list[str] | None = None) -> int:
         metavar="REPORT",
         help="Re-judge a saved report's inconclusive cases (judge calls only; no turn).",
     )
-    parser.add_argument("--env-file", help="The .env file with the provider and Tavily keys.")
+    mode.add_argument(
+        "--live",
+        metavar="URL",
+        help="Run the suite once against the deployed service (paid; M8).",
+    )
+    parser.add_argument(
+        "--env-file",
+        help="The .env file with the provider and Tavily keys (--live: the judge's key).",
+    )
     parser.add_argument("--max-usd", type=float, default=1.60)
     parser.add_argument("--report", help="A fresh evidence path (never overwritten).")
     args = parser.parse_args(argv)
@@ -1961,7 +2100,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(plan(suite), indent=2))
         return 0
     if not args.env_file or not args.report:
-        raise SystemExit("--online and --rejudge need --env-file and --report.")
+        raise SystemExit("--online, --rejudge, and --live need --env-file and --report.")
+    base = live_base_url(args.live) if args.live else None
     if not 0 < args.max_usd <= HARD_LIMIT_USD:
         raise SystemExit(f"--max-usd must be above 0 and at most {HARD_LIMIT_USD}.")
     report_path = Path(args.report)
@@ -1974,7 +2114,8 @@ def main(argv: list[str] | None = None) -> int:
     settings = Settings(_env_file=Path(args.env_file))  # type: ignore[call-arg]
     status = settings.credential_status()
     missing = [name for name, ok in status.items() if not ok]
-    if args.rejudge:
+    if args.rejudge or args.live:
+        # The deployed service holds its own keys; here only the judge calls a model.
         missing = [name for name in missing if name == JUDGE_PROVIDER]
     if missing:
         raise SystemExit(f"Missing credentials: {', '.join(missing)}.")
@@ -2006,6 +2147,8 @@ def main(argv: list[str] | None = None) -> int:
         work = rejudge(
             suite, original, model_judge(settings), args.max_usd, run=log.run, on_case=log.append
         )
+    elif base is not None:
+        work = live_report(settings, suite, sha256_of(path), args.max_usd, log, base, signals)
     else:
         work = online_report(settings, suite, sha256_of(path), args.max_usd, log, signals)
     try:

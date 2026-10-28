@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-live-smoke-settings-20261028.json",
+      "sha256": "afdecc3ee809ff164169f831400df772f40d44678854a5c88afc1830eec1e91c"
+    }
+  ],
+  "git_commit": "107933dd2483ee08e21b627613439bfdf22eb5a6",
+  "id": "01793182693922325000-381aabea0dc9",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M8 live smoke and settings on https://csci599-a2-ir4mkrsy5a-wl.a.run.app (revision csci599-a2-00001-jbk): every check passed (T-LIVE-01, T-LIVE-02 HTTP part, T-LIVE-05, T-LIVE-09, T-DEP-02, T-SEC-02, T-UI-06, GT-02, GT-03, GT-04, GT-07, GT-12); 3 turns, USD 0.2068 of the 0.30 cap, 7 Tavily calls. The committed report is normalized (one key renamed, the raw report's SHA-256 recorded inside).",
+  "timestamp_utc": "2026-10-28T10:18:13.922344+00:00"
+}

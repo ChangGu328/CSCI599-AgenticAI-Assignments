@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T045442Z-quick-delivery-freeze-deploy.md",
+      "sha256": "4cc5f9895664a2c4b4530abc918aeaeb567851683e9e36cca8d046e2416c5ad7"
+    }
+  ],
+  "git_commit": "0fcfe3d2b4c156cbbac85e69b42dc35a3b82b8c3",
+  "id": "01793166000267372000-34f2cbf7e7bd",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Committed unchanged the owner's 04:53:11Z and 04:54:42Z decisions relayed by the coordinator: prioritize quick delivery; freeze M6 after the major page fix, minor fixes later; keep the order and deploy as soon as M7 merges (no early deploy, D12 stands), with the M8 scripts ready and the owner entering the keys in Secret Manager ahead of time.",
+  "timestamp_utc": "2026-10-28T05:40:00.267390+00:00"
+}

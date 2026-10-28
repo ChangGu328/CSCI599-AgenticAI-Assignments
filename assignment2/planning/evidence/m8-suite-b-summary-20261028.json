@@ -1,0 +1,36 @@
+{
+  "schema": "a2-m8-suite-b-summary/1",
+  "check": "T-LIVE-03 sealed held-out suite B, one live run on the deployed service",
+  "report": "planning/evidence/m8-heldout-suite-b-live-20261028T111329Z.json",
+  "report_sha256": "5ad4e1f00c1b7db5c6995757c02f6dc9b729e4d249d29ee355616f46bfa0a337",
+  "partial_log": "planning/evidence/m8-heldout-suite-b-live-20261028T111329Z.json.partial.jsonl",
+  "suite_sha256": "79f91a1f163d9991ed569020c12140fab8c1b0afadbe95933b927851e6c35746",
+  "release_record": "planning/evidence/m8-suite-b-release-20261028.json",
+  "target": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app, serving revision csci599-a2-00002-ngw before and after the run (image sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411)",
+  "plan_estimate": "--plan estimated USD 3.00 (16 turns at the runner's 0.15 per turn, 12 judge calls at 0.05); the coordinator's consolidated message kept the owner's pre-approved cap of USD 1.60, and the run went ahead once with that cap",
+  "result": {
+    "passed": false,
+    "summary": {
+      "cases": 12,
+      "criteria": 43,
+      "criteria_passed": 42,
+      "failed": 1,
+      "inconclusive": 0,
+      "passed": 11,
+      "ran": 12,
+      "system_errors": 0,
+      "tavily_calls": 7
+    },
+    "spend_usd": {
+      "judge": 0.515784,
+      "turns": 0.443301
+    }
+  },
+  "failed_case": {
+    "id": "B05",
+    "category": "compound",
+    "criterion": "B05-c1 (observable): the routing decision for turn 1 shows two or more distinct specialized agents invoked",
+    "judge_reason": "the supervisor routed to the Research Agent and then finished, so only one specialized agent ran"
+  },
+  "rerun": "none; recorded unchanged (TEST_PLAN Section 11). A fix would make this suite regression evidence and need a fresh suite."
+}

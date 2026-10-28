@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T111223Z-m8-suite-b-cap-2usd-approval.md",
+      "sha256": "60b594ddabc45dba9898e026fe00b2dcb1a6fb1ffc3a8eb7614a0e18a2b77068"
+    }
+  ],
+  "git_commit": "a0850047c57a426597d53482ce9b0bb00317e259",
+  "id": "01793187020512941000-51c1077f8ad3",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Committed unchanged the owner's 11:12:23Z decision, relayed by the coordinator, to raise suite B's cap to USD 2.00. It reached this session after suite B's single run had started (11:13:29Z, cap 1.60, per the coordinator's consolidated message); that run completed all 12 cases at USD 0.959 with nothing skipped for budget and none inconclusive, so the cap never bound, and the run is not repeated (one-shot rule).",
+  "timestamp_utc": "2026-10-28T11:30:20.512954+00:00"
+}

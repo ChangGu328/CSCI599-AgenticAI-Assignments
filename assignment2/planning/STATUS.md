@@ -13,7 +13,7 @@ Run `python3 scripts/workflow.py status` to refresh. Do not edit this view by ha
 | M5 | FastAPI SSE API and vanilla frontend | complete |
 | M6 | Durable state, resilience, and behavior acceptance | complete |
 | M7 | Containerization and local image verification | complete |
-| M8 | Cloud Run deployment and live verification | pending |
+| M8 | Cloud Run deployment and live verification | complete |
 | M9 | Evaluation report | in_progress |
 | M10 | Documentation, rubric audit, and final submission | pending |
 

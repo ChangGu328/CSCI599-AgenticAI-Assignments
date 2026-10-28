@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T054532Z-m8-setup-settings-budget-approval.md",
+      "sha256": "c994953c26e6e765e69f947d9cf7db78bb004208b8db4017a7fce8155470d37e"
+    }
+  ],
+  "git_commit": "4274fdcb41e2ce9a1d89cf682590146efe0f75ad",
+  "id": "01793166435196301000-b79c97c019c6",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Committed unchanged the owner's 05:45:32Z M8 decisions relayed by the coordinator: approve setup Batch A (./deploy.sh --setup-only) after the four secrets exist; approve the service settings (2 GiB, instance-based CPU with boost, minimum 0 during acceptance, gen2, 300 s, 120 turns per hour per client, USD 5 per day per instance); pre-approve the live runs with a USD 5.30 total cap; fresh-project proof by option B (shared project, limits stated).",
+  "timestamp_utc": "2026-10-28T05:47:15.196322+00:00"
+}

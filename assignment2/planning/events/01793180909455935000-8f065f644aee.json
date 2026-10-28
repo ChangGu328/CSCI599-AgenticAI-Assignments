@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0086-snapshot-20261028.md",
+      "sha256": "97a497982db25749933ad91ed34b90619307600da992597954d9c241653cbf54"
+    },
+    {
+      "path": "planning/evidence/m8-verify-index-after-compaction-20261028.json",
+      "sha256": "8723f3702be50aa499858f9f083827a30b885dbaf8e840fc39a60c36142c7f95"
+    }
+  ],
+  "git_commit": "63643648958c18e77e64fcfb2c55e4b7121d5263",
+  "id": "01793180909455935000-8f065f644aee",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0086: J9 stays a known limitation (coordinator); T-LIVE-07 by redeploy plus started_at (coordinator); the build's generated index and metadata DB were copied byte-identical from the owner's main checkout, passed verify_index 15 of 15, were compacted (39,383 to 31,785 pages, 0 free), and passed 15 of 15 again.",
+  "timestamp_utc": "2026-10-28T09:48:29.455949+00:00"
+}
