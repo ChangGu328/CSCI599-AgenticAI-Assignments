@@ -2970,13 +2970,6 @@ def run_scenario(
         started = run(command, timeout=120)
         if started.returncode != 0:
             return {**result, "passed": False, "issues": ["docker run failed"]}
-        result["pid1"] = (
-            run(["docker", "exec", name, "cat", "/proc/1/cmdline"])
-            .stdout.replace("\x00", " ")
-            .strip()
-        )
-        if not result["pid1"].startswith("/usr/bin/tini"):
-            issues.append("PID 1 is not tini")
         base: str | None = None
         host_port = 0
         if scenario.network:
@@ -2994,6 +2987,11 @@ def run_scenario(
             return finish_report(
                 result, issues, texts, image, name, env_file, sentinel_used, sentinel, root
             )
+        # Read once the app answers: right after `docker run`, an emulated container
+        # can show an empty /proc/1/cmdline (seen once on linux/amd64).
+        result["pid1"] = pid1_command(name)
+        if not result["pid1"].startswith("/usr/bin/tini"):
+            issues.append("PID 1 is not tini")
         warm_started = time.monotonic()
         payload: dict[str, Any] = {}
         raw_health = b""
@@ -3181,6 +3179,16 @@ def scrub_inherited(text: str, entries: Sequence[str]) -> str:
         name = entry.split("=", 1)[0]
         text = text.replace(entry, f"{name}=<set by the pinned base image>")
     return text
+
+
+def pid1_command(name: str, attempts: int = 5) -> str:
+    """PID 1's command line in the container (retried while it reads empty)."""
+    for _ in range(attempts):
+        text = run(["docker", "exec", name, "cat", "/proc/1/cmdline"]).stdout
+        if text.strip("\x00").strip():
+            return text.replace("\x00", " ").strip()
+        time.sleep(1)
+    return ""
 
 
 def port_closed_inside(name: str, port: int) -> bool:

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-run-read-only-no-tmp-amd64-v1-20261028.json",
+      "sha256": "e093a2a61174f11cf9b6bdcc81ebbd10ddf19a17aa5eaebfeff36aa7c720da68"
+    }
+  ],
+  "git_commit": "048be8298b77fde06f04f326fdd744b38548f77c",
+  "id": "01793163294873110000-e22b9ec4f692",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "amd64 run scenarios v1 at 048be82 (emulated; timings not representative): no-keys, read-only, tavily-unreachable, no-network, port-9090, and sigterm-during-startup passed; stream-at-sigterm failed as expected (K8 until M6's merge); read-only-no-tmp FAILED (kept) only on 'PID 1 is not tini' because docker exec read an empty /proc/1/cmdline right after docker run under emulation.",
+  "timestamp_utc": "2026-10-28T04:54:54.873163+00:00"
+}
