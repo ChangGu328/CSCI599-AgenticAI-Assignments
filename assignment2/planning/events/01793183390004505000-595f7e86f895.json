@@ -1,0 +1,23 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-live-durable-phase1-20261028.json",
+      "sha256": "3aad73875cfb51c3d97abb15ac42df52dcde82fa53643916f92a1916bed10cf5"
+    },
+    {
+      "path": "planning/evidence/m8-live-durable-phase2-20261028.json",
+      "sha256": "4b53c9ddc7d3d6509540261520fe1548255b9c4cf12ae3b46facf1008e7e7715"
+    },
+    {
+      "path": "planning/evidence/m8-redeploy-record-20261028.json",
+      "sha256": "dc35f2e7a272032867db6b80fdaaef29ea1b019e790ec833760ff3ce7920fa4f"
+    }
+  ],
+  "git_commit": "a333c3074f3dd545fa1523512f3fe3e49a1ffb09",
+  "id": "01793183390004505000-595f7e86f895",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M8 live durable state across instance replacement (T-LIVE-07, GT-05, GT-13): phase 1 stored a turn on revision 00001-jbk; ./deploy.sh --redeploy served the same digest as revision csci599-a2-00002-ngw (new instances); phase 2 passed: a process started after turn 1 ended, state_load from AsyncFirestoreSaver (durable, 2 messages), the follow-up recalled the code word, the history route returned 4 stored messages from Firestore, and a reset session started empty with no leakage; USD 0.0034 of the 0.15 cap.",
+  "timestamp_utc": "2026-10-28T10:29:50.004519+00:00"
+}
