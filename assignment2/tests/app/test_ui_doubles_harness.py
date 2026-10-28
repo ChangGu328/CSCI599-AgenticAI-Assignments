@@ -122,3 +122,18 @@ async def test_the_history_double_answers_as_the_m6_contract() -> None:
     assert invalid.status_code == 422 and invalid.json()["error"] == "invalid_request"
     assert down.status_code == 503 and down.json()["error"] == "memory_unavailable"
     assert svc.status_code == 503 and svc.json()["error"] == "service_unavailable"
+
+
+@pytest.mark.asyncio
+async def test_the_doubles_serve_the_usage_limit_refusals() -> None:
+    """F (G84): the labeled doubles answer the two limit refusals of the M6 contract, so
+    the page's handling can be checked in a browser."""
+    app, server = serve_ui_doubles.build(word_delay=0.0)
+    async with server.running():
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://doubles.test") as client:
+            rate = await client.post("/api/chat", json={"query": "simulate rate limit please"})
+            spend = await client.post("/api/chat", json={"query": "simulate spend limit please"})
+    assert rate.status_code == 429 and rate.headers["retry-after"] == "720"
+    assert rate.json()["error"] == "rate_limited"
+    assert spend.status_code == 429 and spend.json()["error"] == "spend_limit_reached"

@@ -34,7 +34,9 @@ Scripted behavior, chosen from words in the user's message:
 `GET /api/sessions/{id}/messages` is a LABELED DOUBLE of the M6 history endpoint (ADR 0044
 contract): it records each completed turn from the chat stream it passes through. An ID
 starting with "memoryfail" answers 503 memory_unavailable and one starting with "svcfail"
-answers 503 service_unavailable, so the page's restore can be checked in a browser.
+answers 503 service_unavailable, so the page's restore can be checked in a browser. A
+question containing "simulate rate limit" or "simulate spend limit" gets the M6 usage-limit
+refusal (HTTP 429 with Retry-After, `rate_limited` or `spend_limit_reached`).
 
 `--chat-delay N` holds every chat response for N seconds before its headers (to
 exercise the page's wake-up notice); `--word-delay` slows the answer stream.
@@ -86,6 +88,21 @@ FIRST_HOP = "(no agent has run yet in this turn)"
 DOUBLE_EMBEDDINGS_KEY = "labeled-test-double-keyword-embeddings"
 SESSION_ID = re.compile(r"[A-Za-z0-9_-]{8,64}")
 HISTORY_PATH = re.compile(r"^/api/sessions/([^/]+)/messages$")
+# The M6 usage-limit refusals (ADR 0044 contract), served by the labeled doubles on demand.
+LIMIT_REFUSALS: dict[str, dict[str, Any]] = {
+    "simulate rate limit": {
+        "error": "rate_limited",
+        "message": "This address has started 60 conversation turns in the last hour, the "
+        "limit of this public demo. Please try again in about 12 minutes.",
+        "retry_after_seconds": 720,
+    },
+    "simulate spend limit": {
+        "error": "spend_limit_reached",
+        "message": "This demo has reached its daily model spending limit (USD 5.00). It "
+        "resets at 00:00 UTC, in about 3 hours.",
+        "retry_after_seconds": 10800,
+    },
+}
 FIRST_ROUND = "Tool calls so far:\n(none yet)"
 _QUERY = re.compile(r"(?:Current user message|User question|User message): (.*)")
 WEB_WORDS = ("latest", "news", "current")
@@ -360,6 +377,15 @@ class HistoryDouble:
         except ValueError:
             request = {}
         session_id = str(request.get("session_id") or "")
+        query = str(request.get("query", "")).lower()
+        for trigger, refusal in LIMIT_REFUSALS.items():
+            if trigger in query:
+                headers = {
+                    "Retry-After": str(refusal["retry_after_seconds"]),
+                    "Cache-Control": "no-store",
+                }
+                await JSONResponse(refusal, 429, headers)(scope, receive, send)
+                return
         streamed: list[bytes] = []
         replayed = False
 
