@@ -29,6 +29,7 @@ from scripts.package_source import (
     PackagingError,
     SourceFile,
     _clean_env,
+    _interpreter,
     _step,
     build_package,
     classify,
@@ -886,3 +887,10 @@ def test_a_symbolic_link_that_would_be_packaged_stops_the_build(tmp_path: Path) 
     (source / "src" / "link.py").symlink_to(source / "src" / "a.py")
     with pytest.raises(PackagingError, match="Symbolic links are not packaged: src/link.py"):
         build_package(tmp_path / "out", source_dir=source)
+
+
+def test_the_reproduction_records_each_installers_interpreter(tmp_path: Path) -> None:
+    """E39: the report names the environment's Python, not only the driver's."""
+    version = ".".join(str(n) for n in sys.version_info[:3])
+    assert _interpreter([sys.executable], tmp_path) == version
+    assert _interpreter([sys.executable, "-c", "raise SystemExit(3)"], tmp_path) is None

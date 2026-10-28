@@ -937,6 +937,15 @@ def _get(url: str) -> tuple[int, bytes]:
         return 0, b""
 
 
+def _interpreter(python: Sequence[str], cwd: Path) -> str | None:
+    """The Python version an installer's environment runs (not the driver's; E39)."""
+    command = [*python, "-c", "import sys; print(sys.version.split()[0])"]
+    result = subprocess.run(command, cwd=cwd, env=_clean_env(), capture_output=True, text=True)
+    if result.returncode != 0 or not result.stdout.strip():
+        return None
+    return result.stdout.strip()
+
+
 def run_app_check(name: str, python: Sequence[str], cwd: Path) -> dict[str, Any]:
     """Start `uvicorn main:app` on loopback with no credentials; check `/health` and `/`."""
     port = _free_port()
@@ -1030,8 +1039,11 @@ def reproduce(
             else:
                 command = [uv, "sync", "--locked", "--dev"] + (["--offline"] if offline else [])
                 step = _step("install with uv (uv sync --locked --dev)", command, root)
+                step["network"] = "none (--offline)" if offline else "allowed"
                 steps.append(step)
                 uv_ready = bool(step["passed"])
+                if uv_ready:
+                    step["python"] = _interpreter([uv, "run", "--frozen", "python"], root)
         if corpus_archive is not None:
             cache = root / "data" / "generated" / "cache"
             cache.mkdir(parents=True, exist_ok=True)
@@ -1112,6 +1124,9 @@ def reproduce(
                     ],
                     root,
                 )
+                # pip has no offline source here: --offline applies to uv only (E39).
+                install["network"] = "PyPI (pip downloads; --offline does not apply)"
+                install["python"] = _interpreter([str(pip_python)], root)
                 steps.append(install)
                 if install["passed"]:
                     steps.append(
@@ -1132,11 +1147,11 @@ def reproduce(
         if not keep
         else "a fresh temporary directory outside any repository (kept)",
         "installers": list(installers),
-        "offline": offline,
+        "uv_offline": offline,
         "corpus_archive_supplied": corpus_archive is not None,
         "index_supplied": index_from is not None,
         "tools": {
-            "python": sys.version.split()[0],
+            "driver_python": sys.version.split()[0],
             "uv": subprocess.run([uv, "--version"], capture_output=True, text=True).stdout.strip()
             if uv
             else None,
@@ -1176,7 +1191,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     repro.add_argument("--zip", type=Path, required=True)
     repro.add_argument("--report", type=Path, required=True)
     repro.add_argument("--installer", choices=("uv", "pip", "both"), default="uv")
-    repro.add_argument("--offline", action="store_true", help="uv sync --offline; no download.")
+    repro.add_argument(
+        "--offline",
+        action="store_true",
+        help="uv sync --offline (no download for uv); the pip installer still uses PyPI.",
+    )
     repro.add_argument("--corpus-archive", type=Path, help="The pinned GitHub archive to reuse.")
     repro.add_argument(
         "--index-from",
