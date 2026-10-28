@@ -21,20 +21,23 @@ model, and (for infrastructure failures) an `agent_errors` entry.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import json
 import threading
+from collections import deque
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final, Literal
 
 from langchain_core.tools import BaseTool, StructuredTool
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from src.data.sql_tool import SqlToolError, arun_query, describe_schema
 from src.mcp.tavily import EXTRACT_TOOL, SEARCH_TOOL, TavilyMCP, WebResult
 from src.rag.documents import DocumentError, DocumentInfo, DocumentStore
 from src.rag.retriever import RetrievalResult, RetrievedChunk, Retriever
+from src.rag.store import IndexUnavailable
 from src.telemetry.trace import TraceType
 
 ToolStatus = Literal["ok", "empty", "error", "unavailable"]
@@ -42,6 +45,8 @@ ToolStatus = Literal["ok", "empty", "error", "unavailable"]
 # (not an output cap). It stays below the agent's tool-log entry limit, so the counts
 # and notices placed before the rows are always seen (review finding R3).
 MAX_TOOL_TEXT_CHARS: Final = 4_500
+# A corpus-search failure is reported until this many searches in a row succeed.
+RECENT_SEARCHES: Final = 10
 
 
 class ToolDeps:
@@ -60,13 +65,29 @@ class ToolDeps:
         self._retriever_lock = threading.Lock()
         self.retriever_state = "not_opened"
         self.retriever_detail = ""
-        # The exception class of the latest failed corpus search, cleared by the next
-        # successful one, so /health shows a query-time index failure (ADR 0039).
-        self.last_query_error: str | None = None
+        # Outcomes of the latest corpus searches (True = ok), so /health shows a
+        # query-time index failure until RECENT_SEARCHES searches in a row succeed,
+        # not only until the next lucky one (ADR 0039; final-review R9, ADR 0040).
+        self.recent_searches: deque[bool] = deque(maxlen=RECENT_SEARCHES)
+        self._last_failure: str | None = None
         self.documents = documents
         self.db_path = db_path
         self.tavily = tavily
         self._schema: str | None = None
+
+    @property
+    def last_query_error(self) -> str | None:
+        """The exception class of the latest failed search while a recent one failed."""
+        return self._last_failure if False in self.recent_searches else None
+
+    @property
+    def recent_search_failures(self) -> int:
+        return sum(not ok for ok in self.recent_searches)
+
+    def note_search(self, error: BaseException | None) -> None:
+        self.recent_searches.append(error is None)
+        if error is not None:
+            self._last_failure = type(error).__name__
 
     def retriever(self) -> Retriever:
         """Open the index on first use (thread-safe); a failure is raised to the tool
@@ -79,7 +100,12 @@ class ToolDeps:
                     self._retriever = self._retriever_factory()
                 except Exception as error:
                     self.retriever_state = "failed"
-                    self.retriever_detail = type(error).__name__
+                    # IndexUnavailable carries safe text of our own (why the index or its
+                    # read-only copy cannot be opened); others keep only the type, as
+                    # the shared index handle does (ADR 0040 P13).
+                    safe = str(error) if isinstance(error, IndexUnavailable) else ""
+                    name = type(error).__name__
+                    self.retriever_detail = f"{name}: {safe}" if safe else name
                     raise
                 self.retriever_state, self.retriever_detail = "ok", ""
             return self._retriever
@@ -122,6 +148,46 @@ class ToolOutput:
 
 
 ToolRunner = Callable[[Any, "ToolDeps", str], Awaitable[ToolOutput]]
+
+REPLACEMENT_CHARACTER: Final = "\ufffd"
+
+
+def _encodable_text(text: str) -> str:
+    """`text` with every lone UTF-16 surrogate replaced by U+FFFD."""
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return "".join(REPLACEMENT_CHARACTER if 0xD800 <= ord(c) <= 0xDFFF else c for c in text)
+    return text
+
+
+def _encodable(value: Any) -> Any:
+    if isinstance(value, str):
+        return _encodable_text(value)
+    if isinstance(value, dict):
+        return {_encodable(k): _encodable(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return type(value)(_encodable(item) for item in value)
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        changes = {
+            f.name: _encodable(getattr(value, f.name))
+            for f in dataclasses.fields(value)
+            if isinstance(getattr(value, f.name), str | dict | list | tuple)
+        }
+        return dataclasses.replace(value, **changes)
+    return value
+
+
+def encodable_output(output: ToolOutput) -> ToolOutput:
+    """A copy of `output` in which every text a model may read can be encoded.
+
+    Tool output is untrusted text from the web, the database, or MCP; a lone
+    surrogate in it (for example a JSON escape such as \\udc80) would make the provider
+    SDK fail to encode the next request, and that failure would count against the
+    provider's circuit for every user (ADR 0039; ADR 0040 P10). Such characters
+    become U+FFFD."""
+    result: ToolOutput = _encodable(output)
+    return result
 
 
 @dataclass(frozen=True)
@@ -185,6 +251,15 @@ class SearchCorpusArgs(BaseModel):
         description="Restrict the search to these PEP numbers (only when the user names them).",
     )
 
+    @field_validator("query")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        # A blank query is the model's mistake, not an index failure: it is rejected
+        # here (not run, with a Notes line) and never marks the index degraded (R11).
+        if not value.strip():
+            raise ValueError("the query is empty; say what to look for")
+        return value
+
 
 def _excluded_notices(infos: dict[int, DocumentInfo]) -> list[str]:
     return [notice for info in infos.values() if (notice := info.excluded_notice())]
@@ -206,7 +281,7 @@ async def _search_corpus(args: SearchCorpusArgs, deps: ToolDeps, agent: str) -> 
         retriever = await deps.aretriever()
         result: RetrievalResult = await retriever.aretrieve(args.query, None, pep_filter)
     except Exception as error:  # noqa: BLE001 - retrieval failure degrades and reports
-        deps.last_query_error = type(error).__name__
+        deps.note_search(error)
         detail = f"Corpus search is unavailable ({type(error).__name__})."
         return ToolOutput(
             tool="search_corpus",
@@ -217,7 +292,7 @@ async def _search_corpus(args: SearchCorpusArgs, deps: ToolDeps, agent: str) -> 
             error=_error("retrieval_error", "search_corpus", detail, agent),
             notices=notices,
         )
-    deps.last_query_error = None
+    deps.note_search(None)
     if result.notice:
         notices.append(result.notice)
     chunks = [

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "1909850a1c8423e505619decae0c886fac05c784",
+  "id": "01793139772191124000-4642be4a7a39",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "T-SEC-05 offline (SEC-03): tests/app/test_m6_untrusted.py puts injection text in a corpus chunk and a fake web result; it reaches the model only inside its source or web block under the untrusted-content rule and cannot close the block early; a model that obeys it cannot run a tool its agent lacks (not run, database unchanged), cannot cite unread sources (removed and listed), and the streamed answer and trace never hold the configured key. A strict xfail records that the stored final answer is not scrubbed (P15).",
+  "timestamp_utc": "2026-10-27T22:22:52.191144+00:00"
+}

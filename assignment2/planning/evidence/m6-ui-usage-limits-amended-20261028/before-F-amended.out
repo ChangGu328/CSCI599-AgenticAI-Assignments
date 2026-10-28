@@ -1,0 +1,131 @@
+app.js at 77feb10: b7ef5070236eb2fe
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_________ test_the_health_panel_names_the_usage_limits[limit_reached] __________
+
+overall = 'degraded'
+part = {'turns_per_hour_per_client': 60, 'daily_spend_limit_usd': 5.0, 'resets_at_utc': '2026-10-29T00:00:00Z', 'scope': 'this instance', ...}
+others = {}, status = 'degraded'
+detail = 'daily spending limit reached: new questions are refused until it resets; USD 5.01 of USD 5.00 spent today; 60 turns p... instance; turns refused: 3 over the hourly turn limit, 2 over the daily spending limit; The daily ceiling is reached.'
+badge = 'Degraded: Usage limits'
+
+    @pytest.mark.parametrize(("overall", "part", "others", "status", "detail", "badge"), USAGE_CASES)
+    def test_the_health_panel_names_the_usage_limits(
+        overall: str,
+        part: dict[str, Any],
+        others: dict[str, Any],
+        status: str,
+        detail: str,
+        badge: str,
+    ) -> None:
+        """F (G84), contract amended 2026-10-28 (sha256 19c8a736): usage_limits gets a plain
+        name; its status is ok or degraded like every component and drives the badge only
+        when degraded; its state reads in plain words, then the spend, the rate (0 disables
+        either), the reset, the scope, and the turns refused per limit."""
+        steps = [
+            {
+                "do": "health",
+                "body": {"status": overall, "components": {**others, "usage_limits": part}},
+            },
+            {"do": "refresh"},
+            {"do": "advance", "ms": 10},
+            {"do": "snapshot", "name": "h"},
+        ]
+        shot = run(steps)["snapshots"]["h"]
+        row = next(r for r in shot["health"] if r["name"] == "Usage limits")
+        assert row["status"] == status
+>       assert row["detail"] == f" - {detail}"
+E       AssertionError: assert ' - USD 5.01 ...g is reached.' == ' - daily spe...g is reached.'
+E         
+E         -  - daily spending limit reached: new questions are refused until it resets; USD 5.01 of USD 5.00 spent today; 60 turns per hour per address; resets 2026-10-29T00:00:00Z; this instance; turns refused: 3 over the hourly turn limit, 2 over the daily spending limit; The daily ceiling is reached.
+E         +  - USD 5.01 of USD 5.00 spent today; 60 turns per hour per address; resets 2026-10-29T00:00:00Z; this instance; The daily ceiling is reached.
+
+tests/app/test_page_flow.py:1376: AssertionError
+___________ test_the_health_panel_names_the_usage_limits[near_limit] ___________
+
+overall = 'ok'
+part = {'turns_per_hour_per_client': 60, 'daily_spend_limit_usd': 5.0, 'resets_at_utc': '2026-10-29T00:00:00Z', 'scope': 'this instance', ...}
+others = {}, status = 'ok'
+detail = 'near the daily spending limit; USD 4.10 of USD 5.00 spent today; 60 turns per hour per address; resets 2026-10-29T00:00:00Z; this instance; no turns refused'
+badge = 'Service OK'
+
+    @pytest.mark.parametrize(("overall", "part", "others", "status", "detail", "badge"), USAGE_CASES)
+    def test_the_health_panel_names_the_usage_limits(
+        overall: str,
+        part: dict[str, Any],
+        others: dict[str, Any],
+        status: str,
+        detail: str,
+        badge: str,
+    ) -> None:
+        """F (G84), contract amended 2026-10-28 (sha256 19c8a736): usage_limits gets a plain
+        name; its status is ok or degraded like every component and drives the badge only
+        when degraded; its state reads in plain words, then the spend, the rate (0 disables
+        either), the reset, the scope, and the turns refused per limit."""
+        steps = [
+            {
+                "do": "health",
+                "body": {"status": overall, "components": {**others, "usage_limits": part}},
+            },
+            {"do": "refresh"},
+            {"do": "advance", "ms": 10},
+            {"do": "snapshot", "name": "h"},
+        ]
+        shot = run(steps)["snapshots"]["h"]
+        row = next(r for r in shot["health"] if r["name"] == "Usage limits")
+        assert row["status"] == status
+>       assert row["detail"] == f" - {detail}"
+E       AssertionError: assert ' - USD 4.10 ...this instance' == ' - near the ...turns refused'
+E         
+E         -  - near the daily spending limit; USD 4.10 of USD 5.00 spent today; 60 turns per hour per address; resets 2026-10-29T00:00:00Z; this instance; no turns refused
+E         ?   -------------------------------                                                                                                            ------------------
+E         +  - USD 4.10 of USD 5.00 spent today; 60 turns per hour per address; resets 2026-10-29T00:00:00Z; this instance
+
+tests/app/test_page_flow.py:1376: AssertionError
+___ test_the_health_panel_names_the_usage_limits[limits_off_other_degraded] ____
+
+overall = 'degraded'
+part = {'turns_per_hour_per_client': 0, 'daily_spend_limit_usd': 0, 'resets_at_utc': '2026-10-29T00:00:00Z', 'scope': 'this instance', ...}
+others = {'tavily_mcp': {'status': 'degraded', 'detail': 'unavailable'}}
+status = 'ok'
+detail = 'within the limits; USD 0.42 spent today; no daily spending limit; no hourly turn limit; resets 2026-10-29T00:00:00Z; this instance; turns refused: 1 quota exceeded'
+badge = 'Degraded: Tavily MCP (live web search)'
+
+    @pytest.mark.parametrize(("overall", "part", "others", "status", "detail", "badge"), USAGE_CASES)
+    def test_the_health_panel_names_the_usage_limits(
+        overall: str,
+        part: dict[str, Any],
+        others: dict[str, Any],
+        status: str,
+        detail: str,
+        badge: str,
+    ) -> None:
+        """F (G84), contract amended 2026-10-28 (sha256 19c8a736): usage_limits gets a plain
+        name; its status is ok or degraded like every component and drives the badge only
+        when degraded; its state reads in plain words, then the spend, the rate (0 disables
+        either), the reset, the scope, and the turns refused per limit."""
+        steps = [
+            {
+                "do": "health",
+                "body": {"status": overall, "components": {**others, "usage_limits": part}},
+            },
+            {"do": "refresh"},
+            {"do": "advance", "ms": 10},
+            {"do": "snapshot", "name": "h"},
+        ]
+        shot = run(steps)["snapshots"]["h"]
+        row = next(r for r in shot["health"] if r["name"] == "Usage limits")
+        assert row["status"] == status
+>       assert row["detail"] == f" - {detail}"
+E       AssertionError: assert ' - USD 0.42 ...this instance' == ' - within th...uota exceeded'
+E         
+E         -  - within the limits; USD 0.42 spent today; no daily spending limit; no hourly turn limit; resets 2026-10-29T00:00:00Z; this instance; turns refused: 1 quota exceeded
+E         +  - USD 0.42 of USD 0.00 spent today; resets 2026-10-29T00:00:00Z; this instance
+
+tests/app/test_page_flow.py:1376: AssertionError
+=========================== short test summary info ============================
+FAILED tests/app/test_page_flow.py::test_the_health_panel_names_the_usage_limits[limit_reached]
+FAILED tests/app/test_page_flow.py::test_the_health_panel_names_the_usage_limits[near_limit]
+FAILED tests/app/test_page_flow.py::test_the_health_panel_names_the_usage_limits[limits_off_other_degraded]
+3 failed in 0.26s
+pytest exit: 1

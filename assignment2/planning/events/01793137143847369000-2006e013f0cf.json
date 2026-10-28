@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-test-plan-before-adr0040-20261027.md",
+      "sha256": "f1e3ed974383be9de427fa078440eabf4fc3a4f2b8a8b03ebd3e3a374c17192f"
+    }
+  ],
+  "git_commit": "81810be66aff9e2d1027dfcebfe8a3e4fdf205bd",
+  "id": "01793137143847369000-2006e013f0cf",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Before-snapshot of TEST_PLAN.md for the ADR 0040 plan change.",
+  "timestamp_utc": "2026-10-27T21:39:03.847387+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "d7dfb80b6a9650e0a63d76096a23466b4507d35d",
+  "id": "01793152709295045000-63d911f603fa",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "scripts/verify_firestore_saver.py live mode, before its first live run: it counts every document set and delete (in the parent and in each child process) and stops between steps before LIVE_WRITE_LIMIT 120 (the coordinator's bound is 150); it records the database the client used (client._database) and the credential type with its module, never an identity; cleanup records delete errors and checks for leftovers in the run's root collection and directly in each thread's checkpoints, blobs, and writes subcollections (no collection-group query); an error during the checks is reported and cleanup still runs. A new --emulator-dry-run runs the same steps on the local emulator with a demo- project and no credential.",
+  "timestamp_utc": "2026-10-28T01:58:29.295068+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "5f4335c08735e28ef6625c3e5d8733b36ec2627b",
+  "id": "01793150878214724000-1d0e88bfbcab",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator notes captured (planning/prompts/2026-10-28T012734Z-m6-client-hop-freeze-scope-and-contract-requests.md): key the G84 client limit on the rightmost X-Forwarded-For hop with a RATE_LIMIT_CLIENT_HOP setting and a spoofed-header test; document the effective daily ceiling as max-instances times DAILY_SPEND_LIMIT_USD and propose an M8 default; write a contract note for a2-m6-ui on the pasted-text citation and the tavily_extract trace event; exclude a2-m9's src/eval files by name from the freeze; keep live_check.run_one and _turn_record stable; G1 does not wait for the AGENTS.md sentence.",
+  "timestamp_utc": "2026-10-28T01:27:58.214737+00:00"
+}

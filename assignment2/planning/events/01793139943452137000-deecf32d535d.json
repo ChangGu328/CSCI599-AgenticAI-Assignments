@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-fixes-probes-20261027.json",
+      "sha256": "5b263d3d7b90fb3ecc6752a9ea3519aba09bc5056feec09501826c12cb2aa760"
+    }
+  ],
+  "git_commit": "16564a51573405f448635815d4dee0719f835b51",
+  "id": "01793139943452137000-deecf32d535d",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M6 page fixes: reviewers' render probes rerun on d528e58 and the final page (CommonMark compare 3 to 0 regressions, links 5 to 1 by the kept 2,048 bound; retry and live slow-stop probes show the R16 notice gone; xss_fuzz 0 problems), linear-time probes in the base range with 0 fuzz flags, and regression power: 9 new tests fail on d528e58.",
+  "timestamp_utc": "2026-10-27T22:25:43.452152+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-milestones-after-adr0040-20261027.md",
+      "sha256": "88ee19ecd0edac4bb750e1f5fdc0c8fa16fdd177f43007d8071efa364ae13420"
+    }
+  ],
+  "git_commit": "81810be66aff9e2d1027dfcebfe8a3e4fdf205bd",
+  "id": "01793137143932666000-4a29e4d183d4",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Applied the ADR 0040 plan change: M6 requirements add UI-02, UI-03, UI-04, UI-06, UI-08, UI-09; M6 deliverables add the page fixes and the dispositions; M6 exit checks add T-UI-01, T-UI-02, T-UI-03, T-UI-04, T-UI-07; T-MCP-04 gains the bad-key carve-out (R23); milestones.json M6 gains two acceptance lines. After-snapshot of MILESTONES.md.",
+  "timestamp_utc": "2026-10-27T21:39:03.932680+00:00"
+}

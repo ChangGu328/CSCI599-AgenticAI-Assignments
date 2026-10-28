@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-requirements-before-adr0040-20261027.md",
+      "sha256": "53cea363c6262256d5244c822053dffb1f9ab7df9f47d98accd68a10393f6faa"
+    }
+  ],
+  "git_commit": "81810be66aff9e2d1027dfcebfe8a3e4fdf205bd",
+  "id": "01793137143889378000-3e9667e51c57",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Before-snapshot of REQUIREMENTS.md for the ADR 0040 plan change.",
+  "timestamp_utc": "2026-10-27T21:39:03.889391+00:00"
+}

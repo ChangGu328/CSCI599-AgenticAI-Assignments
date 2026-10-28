@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "63236f1c96ebd55c5f16aece94e050c6b718640d",
+  "id": "01793160427027333000-03870714ed59",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Merge of a2/m6-ui-fixes at 416dca74467c3cd16316c8a8e8680da7dd63344a into a2/m6-state-acceptance with a merge commit (the clean-room exception for that one branch; coordinator 2026-10-28T04:05:32Z). The merge applied without conflicts (docs/sections/api-and-frontend.md and tests/app/test_api_app.py auto-merged); STATUS.md regenerated; workflow.py check passes on the merged tree. The combined checks, page regression power, and browser recheck follow. The coordinator's verdict on 416dca7 is still pending, so no freeze.",
+  "timestamp_utc": "2026-10-28T04:07:07.027349+00:00"
+}

@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M6",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T212524Z-start-m6.md",
+      "sha256": "6f53976af63217ab898dbcdd2d794994e829bc547c75f469b581a08bf829a04d"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793136397833800000-b51b174c2f07",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M6 started on a2/m6-state-acceptance from d528e58 after the PR #30 merge outcome, the owner's merge decision and the carried-over findings were linked.",
+  "timestamp_utc": "2026-10-27T21:26:37.833831+00:00"
+}

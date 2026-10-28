@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-regression-power-v3-20261028.json",
+      "sha256": "d1fa9f53d54001dc09d5d7474854b86e5f042bbcdbcbe0e4b0490ab9e3f96f51"
+    }
+  ],
+  "git_commit": "1903c89db5803e6dd39506b1374018bfbad07225",
+  "id": "01793145899831487000-1f32242f92dd",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Regression power v3: P13 3 of 3 tests fail on d528e58 (fault matrix 72 cells pass, xfails removed, read-only-root row added); P14 5 of 6 fail (page needs no change); P15 fails on d528e58 with the sentinel in seven stored fields across messages, final_answer, route_history, agent_results, and sources, none now; T-UI-06 offline passes; the suite at 69ef5b2 has 895 passed and no xfail.",
+  "timestamp_utc": "2026-10-28T00:04:59.831515+00:00"
+}

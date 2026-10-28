@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "d06d9853715c9a4276eb67a21973dd67c621e385",
+  "id": "01793156307846333000-74241da1d08a",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Owner decision in the M6 session at about 2026-10-28T02:58Z (planning/prompts/2026-10-28T025813Z-m6-owner-run-on-battery.md; a short reply in Chinese, rendered 'Allow it to run directly'): in answer to whether AC power would be connected, the paid runs may proceed on battery power. Everything else is unchanged (after the freeze and suite A; caps 1.60, 1.20, 0.40; spend, clean-tree, and sleep-state checks before each turn). The session adds a safeguard: no run or turn starts below 20% battery, and the battery level is recorded with each run.",
+  "timestamp_utc": "2026-10-28T02:58:27.846352+00:00"
+}

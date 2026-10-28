@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "1bc8ffa6c3ab28985372a90b95de079060d299e6",
+  "id": "01793148535299974000-9c5172a95657",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "F (G84): a 429 rate_limited or spend_limit_reached refusal shows its message (no raw JSON), puts the question back in the box, and leaves Send enabled with no cold-start notice; the health panel names usage_limits 'Usage limits' with spend, ceiling, per-address rate, reset time, and scope, counts limit_reached as degraded in the badge, and shows status keys as words; tests fail on 1bc8ffa.",
+  "timestamp_utc": "2026-10-28T00:48:55.300012+00:00"
+}

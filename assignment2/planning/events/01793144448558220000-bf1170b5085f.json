@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "f02268d1b9d5350cfe193bd7fdb62a66b75ceb25",
+  "id": "01793144448558220000-bf1170b5085f",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "F1/C22 and F3: a bold or bold-italic closer follows no CommonMark whitespace (an explicit class instead of JS \\s, so U+FEFF, U+2028, U+2029 and \\v close again) and no opening bracket or quote before a word, so g(**kwargs), dict(**a, **b), {**b} and \"**opts\" never close a bold; two tests fail on f02268d.",
+  "timestamp_utc": "2026-10-27T23:40:48.558244+00:00"
+}

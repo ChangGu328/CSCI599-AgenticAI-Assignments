@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "26a5251b5a1a335d75fc24ee99e5650fd20fccb1",
+  "id": "01793149638336687000-541d0d09659d",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G60 backend (owner decision 2026-10-27T23:45:48Z, ADR 0044): GET /api/sessions/{session_id}/messages returns a session's stored conversation from the checkpointer (one bounded read, 5 s; never starts a turn): 200 with status ok or empty, memory backend and durability, busy, stored_messages, truncated, and the user and assistant messages oldest first (at most 40, at most 20,000 characters each, redacted); assistant messages carry the turn's citations, which finalize now stores on the AIMessage (models see only its text); 422 invalid_request for a malformed ID, 503 memory_unavailable when the store cannot be read, 503 service_unavailable without a runtime. Contract sent to the coordinator for a2-m6-ui (notes file m6-api-contracts-history-and-limits-20261028.md). tests/app/test_m6_session_history.py: 9 of 9 fail on d528e58; 9 pass, including the reload-then-follow-up check (state_load reads 2 messages, the finalize prompt shows the earlier question) and the Reset/no-leakage check. docs/sections/api-and-frontend.md Section 3a.",
+  "timestamp_utc": "2026-10-28T01:07:18.336708+00:00"
+}

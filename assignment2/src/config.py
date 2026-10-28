@@ -29,6 +29,8 @@ DEFAULT_TAVILY_MCP_URL = "https://mcp.tavily.com/mcp/"
 
 Provider = Literal["openai", "anthropic", "google"]
 PROVIDER_COUNT = 3
+# Settings that hold a credential (SecretStr); their surrounding whitespace is dropped.
+CREDENTIAL_FIELDS = ("openai_api_key", "anthropic_api_key", "google_api_key", "tavily_api_key")
 
 
 class Settings(BaseSettings):
@@ -83,6 +85,19 @@ class Settings(BaseSettings):
     tavily_rate_limit_retries: int = Field(default=1, ge=0, le=1)
     tavily_rate_limit_max_wait_seconds: float = Field(default=10.0, ge=0)
 
+    # Usage limits on the public chat route (ADR 0044); 0 turns a limit off. Both are
+    # per instance, and lenient so graders who share an address are not blocked.
+    rate_limit_turns_per_hour: int = Field(default=60, ge=0)
+    # Which X-Forwarded-For hop names the client on Cloud Run: "rightmost" (what
+    # Google's front end saw) or N, the N-th hop from the right.
+    rate_limit_client_hop: str = "rightmost"
+    daily_spend_limit_usd: float = Field(default=5.0, ge=0)
+
+    # On SIGTERM, how long an open chat stream waits for its turn to stop before it
+    # sends `error` (server_shutting_down) and `done` (K8, ADRs 0046 and 0047). Keep it
+    # at least 0.5 s below uvicorn's --timeout-graceful-shutdown.
+    shutdown_cancel_seconds: float = Field(default=3.0, gt=0, le=8.0)
+
     # Durable conversation state.
     state_backend: Literal["memory", "firestore"] = "memory"
     firestore_project_id: str | None = None
@@ -92,6 +107,28 @@ class Settings(BaseSettings):
     gcp_project_id: str | None = None
     gcp_region: str = "us-west2"
     cloud_run_service: str = Field(default="csci599-a2")
+
+    @field_validator(*CREDENTIAL_FIELDS, mode="before")
+    @classmethod
+    def _strip_credential(cls, value: object) -> object:
+        """Surrounding whitespace is never part of a key: a secret stored with a
+        trailing newline (`echo "$KEY" | gcloud secrets create --data-file=-`) would
+        otherwise break every call that sends it (rubric audit G36, ADR 0044). A key
+        of whitespace only counts as not configured."""
+        if isinstance(value, SecretStr):
+            value = value.get_secret_value()
+        if isinstance(value, str):
+            value = value.strip()
+            return value or None
+        return value
+
+    @field_validator("rate_limit_client_hop")
+    @classmethod
+    def _client_hop(cls, value: str) -> str:
+        text = value.strip().lower()
+        if text != "rightmost" and not (text.isdigit() and int(text) >= 1):
+            raise ValueError("RATE_LIMIT_CLIENT_HOP must be 'rightmost' or a positive integer.")
+        return text
 
     @field_validator("tavily_mcp_url")
     @classmethod

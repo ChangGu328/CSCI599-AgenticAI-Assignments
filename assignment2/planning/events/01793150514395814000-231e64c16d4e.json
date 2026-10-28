@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0044-m6-rubric-audit-pre-freeze-items.md",
+      "sha256": "1607c577ea6b8f10dfed13cf67769c600dd7ebac8d85ad8d005f6374f6da5861"
+    }
+  ],
+  "git_commit": "da7021bd785918e8185ff9382c9f112866e8c36f",
+  "id": "01793150514395814000-231e64c16d4e",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0044 records the M6 pre-freeze items from the rubric gap audit: the coordinator's fixes (G36, G16, G74, G40, G65, G44, G4, G3 with commits and regression power), the owner's four changes of 2026-10-27T23:45:48Z (G1/G68 loop guard, G70/G78 Summary Agent, G60 history route, G84 usage limits with proposed defaults 60 turns per hour per client and USD 5.00 per UTC day for M8 to confirm), the G6/G39/G66/G83 disposition (no code; M8 uses --session-affinity and documents the residual risk; a Firestore lease is not worth its failure modes for a nit), the stated risks, and the TEST_PLAN changes (T-UI-07, T-STATE-01, T-REL-01, T-REL-03; GT-16 to GT-18) between before and after snapshots.",
+  "timestamp_utc": "2026-10-28T01:21:54.395843+00:00"
+}

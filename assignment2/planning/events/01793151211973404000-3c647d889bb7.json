@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "f0617f1632a31b4b287b91744f16a47fac45e09e",
+  "id": "01793151211973404000-3c647d889bb7",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Docs for the amended usage limits (G84): Section 6 of api-and-frontend.md says the usage-limits row states in words how close today's spend is to the daily ceiling, then the spend, the per-address turn rate, the reset time, and the turns refused per limit.",
+  "timestamp_utc": "2026-10-28T01:33:31.973419+00:00"
+}

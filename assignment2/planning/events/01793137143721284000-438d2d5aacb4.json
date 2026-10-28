@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0040-snapshot-20261027.md",
+      "sha256": "8a2fb6b2eabbba2423bf1ddc44386106e31a33604b732bfac4c554eb27cc7e5c"
+    }
+  ],
+  "git_commit": "81810be66aff9e2d1027dfcebfe8a3e4fdf205bd",
+  "id": "01793137143721284000-438d2d5aacb4",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0040: M6 takes the M5 page findings R13 to R16, R25 to R29 and the /index.html route (owner-approved plan change), adds the R23 carve-out to T-MCP-04, defines M6's planned modules, gives every carried input a disposition, and lists proposed changes outside M6's modules (P1 to P12) that await the coordinator's agreement.",
+  "timestamp_utc": "2026-10-27T21:39:03.721299+00:00"
+}

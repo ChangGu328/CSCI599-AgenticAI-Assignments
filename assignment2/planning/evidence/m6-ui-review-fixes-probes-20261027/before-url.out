@@ -1,0 +1,35 @@
+app.js at 9d552d6: 20353e709b2a8b18
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_the_url_bound_is_judged_by_where_the_url_would_end ____________
+
+    def test_the_url_bound_is_judged_by_where_the_url_would_end() -> None:
+        """F4/F21, F5/F20, C24: a URL whose body is exactly at the 2,048-unit bound and is
+        followed by sentence punctuation is still linked; a URL that goes on past the
+        bound, also inside a Markdown link with an apostrophe, quote, or brackets, or with
+        a parenthesized group at the cut, is shown as text, never as a link to a
+        shortened address."""
+        exact = "https://example.com/" + "a" * 2036  # body after https:// is 2,048 units
+        near = "https://example.com/" + "a" * 2035
+        moore = "https://en.wikipedia.org/wiki/Moore's_law?ref=" + "x" * 2100
+        out = run(
+            {
+                "exact_period": f"The signed link is {exact}. Use it today.",
+                "near_ellipsis": f"See {near}... then go on.",
+                "exact_space": f"See {exact} now.",
+                "over_apostrophe": f"See [Moore's law]({moore}) today.",
+                "over_quote": '[x](https://example.com/a"' + "b" * 2100 + ")",
+                "over_brackets": "[s](https://example.com/?tags[]=" + "c" * 2100 + ")",
+                "over_group_link": f"See [the page]({exact}(b)c) for details.",
+                "over_group_bare": f"See {exact}(b)c now.",
+                "over_plain": "See https://example.com/" + "d" * 3000 + " now.",
+            }
+        )
+>       assert f'href="{exact}"' in out["exact_period"]["html"]
+E       assert 'href="https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"' in '<div><p>The signed link is https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa. Use it today.</p></div>'
+
+tests/app/test_page_render.py:505: AssertionError
+=========================== short test summary info ============================
+FAILED tests/app/test_page_render.py::test_the_url_bound_is_judged_by_where_the_url_would_end
+1 failed in 0.29s
+pytest exit: 1

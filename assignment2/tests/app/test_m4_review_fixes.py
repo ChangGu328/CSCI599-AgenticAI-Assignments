@@ -85,10 +85,12 @@ async def test_dropped_calls_and_the_forced_last_round_are_visible(tmp_path: Pat
     assert len(not_run) == 2
     assert all("AGENT_MAX_TOOL_CALLS_PER_ROUND" in e["detail"] for e in not_run)
     assert len(result.of_type("rag_retrieval")) == 4
-    # Round 1 used tools, so round 2 had to answer without tools: a notice and a Note.
+    # Round 1 used tools; the answer round then answered without asking for more, so
+    # the round limit cut nothing and is not disclosed (ADR 0044). The two dropped calls
+    # still are.
     notices = [e["text"] for e in result.of_type("notice")]
-    assert any("AGENT_MAX_TOOL_ROUNDS" in text for text in notices)
-    assert "reached its limit of 1 tool rounds" in result.answer
+    assert not any("AGENT_MAX_TOOL_ROUNDS" in text for text in notices)
+    assert "AGENT_MAX_TOOL_CALLS_PER_ROUND" in result.answer
     assert result.state["answer_status"] == "partial"
 
 

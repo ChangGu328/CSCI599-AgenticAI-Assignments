@@ -1,0 +1,5 @@
+bare, 2048 units then a balanced group: anchors=0
+bare, 3000 a (doc case): anchors=0
+link, over-length with apostrophe early: anchors=0
+link, over-length with quote early: anchors=0
+link, over-length, 2048 units then group: anchors=0

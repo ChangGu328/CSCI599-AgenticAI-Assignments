@@ -1,0 +1,41 @@
+0a1,2
+> """ADAPTED COPY (scratch only, not committed): wording and line-layout assertions changed to
+> the a2/m6-ui-fixes page; every scenario and every other assertion is unchanged."""
+591c593
+<     assert after["citations"]["empty"] == "The connection closed before the sources were sent."
+---
+>     assert after["citations"]["empty"] == "This answer did not finish, so its sources were not sent."
+598c600
+<     assert after["citations"]["empty"] == "The request failed before any sources were sent."
+---
+>     assert after["citations"]["empty"] == "This answer did not finish, so its sources were not sent."
+688,689c690
+<     assert "Agents invoked: none" in lines
+<     assert "Routed to but not started: Research Agent" in lines
+---
+>     assert "Agents invoked: none; routed to but did not start: Research Agent" in lines
+691c692
+<     assert hops == [f"hop: Hop 1: Research Agent - {ROUTE_REASON}not started"]
+---
+>     assert hops == [f"hop: Hop 1: routed to Research Agent (did not start) - {ROUTE_REASON}"]
+699,700c700
+<     assert "Agents invoked: Research Agent" in lines
+<     assert "Routed to but not started: Data Agent" in lines
+---
+>     assert "Agents invoked: Research Agent; routed to but did not start: Data Agent" in lines
+740c740
+<         "Dependency status check",
+---
+>         "Dependency checks",
+743c743
+<     assert panel["badge"] == "Degraded: Dependency status check"
+---
+>     assert panel["badge"] == "Degraded: Dependency checks"
+777c777
+<         "Conversation memory: loaded 2 earlier messages; now holds 4 messages; durable store"
+---
+>         "Conversation memory: loaded 2 earlier messages; memory now holds 4 messages; durable store"
+781c781
+<         "Conversation memory: load: new conversation; now holds 2 messages; durable store"
+---
+>         "Conversation memory: load: new conversation; memory now holds 2 messages; durable store"

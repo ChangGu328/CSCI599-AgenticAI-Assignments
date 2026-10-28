@@ -19,7 +19,10 @@ Two layers:
    (coordinator audit of 92fb7f5, findings 2, 5, 6). The stream then waits up to
    `CANCEL_WAIT_SECONDS` for the producer to stop (usually milliseconds) and
    releases the session; if a call has not stopped by then, the session is released
-   anyway (ADR 0039).
+   anyway (ADR 0039). When the server begins to shut down (SIGTERM; see
+   `src.api.shutdown`), an open stream cancels its turn the same way, within the
+   `SHUTDOWN_CANCEL_SECONDS` setting, and ends with `error` (`server_shutting_down`)
+   then `done` with no second wait, instead of being dropped (K8, ADRs 0046, 0047).
 """
 
 from __future__ import annotations
@@ -34,6 +37,7 @@ from typing import Any, Final, cast
 import anyio
 
 from src.api.runtime import Runtime
+from src.api.shutdown import SHUTDOWN_CODE, SHUTDOWN_MESSAGE, ShutdownNotice
 from src.api.sse import KEEPALIVE, FrameEvent, encode
 from src.graph import stream_turn
 from src.telemetry.redaction import Redactor
@@ -84,10 +88,15 @@ def unavailable_frames(turn_id: str, session_id: str, reason: str) -> list[Frame
 
 
 async def turn_frames(
-    runtime: Runtime, query: str, session_id: str, turn_id: str
+    runtime: Runtime,
+    query: str,
+    session_id: str,
+    turn_id: str,
+    on_cost: Callable[[float], None] | None = None,
 ) -> AsyncIterator[Frame]:
     """Frames of one graph turn, in order, as they are produced. Never raises an
-    `Exception`; ends with `done`."""
+    `Exception`; ends with `done`. `on_cost` gets each model call's estimated cost as
+    its `llm_call` event arrives (the daily spend ceiling, ADR 0044)."""
     started = time.monotonic()
     status = "completed"
     summary: dict[str, Any] = {}
@@ -100,6 +109,9 @@ async def turn_frames(
         ):
             kind = item.get("kind")
             if kind == "trace":
+                if item.get("type") == "llm_call" and on_cost is not None:
+                    with contextlib.suppress(Exception):
+                        on_cost(float(item.get("total_cost_usd") or 0.0))
                 if item.get("type") == "turn_end":
                     summary = _summary(item)
                     if item.get("status") == "error":
@@ -220,10 +232,12 @@ async def event_stream(
     keepalive_seconds: float = KEEPALIVE_SECONDS,
     limit_seconds: float | None = None,
     on_close: Callable[[], None] | None = None,
+    shutdown: ShutdownNotice | None = None,
 ) -> AsyncIterator[bytes]:
     """Encoded frames of `source` with keep-alives; `done` always comes last."""
     queue: asyncio.Queue[object] = asyncio.Queue()
     failure: list[str] = []
+    stopper = asyncio.ensure_future(shutdown.wait()) if shutdown is not None else None
 
     async def produce() -> None:
         try:
@@ -239,21 +253,29 @@ async def event_stream(
     producer = asyncio.create_task(produce())
     loop = asyncio.get_running_loop()
     limit_at = loop.time() + limit_seconds if limit_seconds else None
-    error_sent = done_sent = False
+    error_sent = done_sent = stopping = False
     try:
         while True:
+            if stopper is not None and stopper.done():
+                stopping = True
+                break
             wait = keepalive_seconds
             if limit_at is not None:
                 wait = min(wait, limit_at - loop.time())
                 if wait <= 0:
                     failure.append("time_limit")
                     break
-            try:
-                item = await asyncio.wait_for(queue.get(), timeout=wait)
-            except TimeoutError:
+            getter = asyncio.ensure_future(queue.get())
+            waiters = {getter} if stopper is None else {getter, stopper}
+            await asyncio.wait(waiters, timeout=wait, return_when=asyncio.FIRST_COMPLETED)
+            if not getter.done():
+                getter.cancel()  # no item is lost: the get had not completed
+                if stopper is not None and stopper.done():
+                    continue
                 if limit_at is None or loop.time() < limit_at:
                     yield KEEPALIVE
                 continue
+            item = getter.result()
             if item is _END:
                 break
             event, data = cast(Frame, item)
@@ -263,6 +285,22 @@ async def event_stream(
             elif event == "done":
                 done_sent = True
                 break
+        if stopping and shutdown is not None and not done_sent:
+            # The server is shutting down: stop the turn first (bounded, shielded from
+            # the request's own cancellation), then end the stream with error and done.
+            with anyio.CancelScope(shield=True):
+                if not producer.done():
+                    producer.cancel()
+                await asyncio.wait({producer}, timeout=shutdown.cancel_seconds)
+            yield _encode(
+                "error",
+                {"turn_id": turn_id, "code": SHUTDOWN_CODE, "message": SHUTDOWN_MESSAGE},
+                redactor,
+            )
+            yield _encode(
+                "done", {"turn_id": turn_id, "session_id": session_id, "status": "error"}, redactor
+            )
+            done_sent = True
         if not done_sent:
             if failure or not error_sent:
                 timed_out = "time_limit" in failure
@@ -281,6 +319,8 @@ async def event_stream(
                 "done", {"turn_id": turn_id, "session_id": session_id, "status": "error"}, redactor
             )
     finally:
+        if stopper is not None and not stopper.done():
+            stopper.cancel()
         # One cancellation, shielded from the request's own (level-triggered) cancel
         # scope, so LangGraph can cancel its node tasks; bounded, so a stuck turn
         # cannot hold the response open.
@@ -288,8 +328,10 @@ async def event_stream(
             if not producer.done():
                 producer.cancel()
             # asyncio.wait neither forwards nor repeats a cancellation, and its timeout
-            # is a hard bound.
-            await asyncio.wait({producer}, timeout=CANCEL_WAIT_SECONDS)
+            # is a hard bound. A stream that ended for shutdown has already waited its
+            # bound, so it does not wait again (the graceful timeout is short).
+            if not stopping:
+                await asyncio.wait({producer}, timeout=CANCEL_WAIT_SECONDS)
             if producer.done() and not producer.cancelled():
                 with contextlib.suppress(BaseException):
                     producer.result()

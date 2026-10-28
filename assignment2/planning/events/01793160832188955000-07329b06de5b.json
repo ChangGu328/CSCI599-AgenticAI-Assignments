@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "a12841e138827fef37fc30a33c6ed452d707d71c",
+  "id": "01793160832188955000-07329b06de5b",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "F (G84) harness test after a2-m6's merge: test_the_doubles_serve_the_usage_limits_health_component accepts the plain app's own usage_limits component (none on this branch; M6's real one, status ok, state ok, scope 'this instance', after the merge) and requires the --usage-limits override to replace it exactly with the labeled component; the harness's module and HistoryDouble docstrings say plainly that its history route and chat wrapper are labeled doubles that shadow M6's real route, and that the override replaces the app's own component.",
+  "timestamp_utc": "2026-10-28T04:13:52.188985+00:00"
+}

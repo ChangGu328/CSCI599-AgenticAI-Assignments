@@ -1,0 +1,5 @@
+bare, 2048 units then a balanced group: anchors=1 href_len=2056 href_end="aaaaaaaaaaaaaaaaaaaaaaaa" (input URL length 2058)
+bare, 3000 a (doc case): anchors=0
+link, over-length with apostrophe early: anchors=1 href_len=35 href_end="wikipedia.org/wiki/Moore" (input URL length 2146)
+link, over-length with quote early: anchors=1 href_len=21 href_end="https://example.com/a" (input URL length 2126)
+link, over-length, 2048 units then group: anchors=1 href_len=2056 href_end="aaaaaaaaaaaaaaaaaaaaaaaa" (input URL length 2058)

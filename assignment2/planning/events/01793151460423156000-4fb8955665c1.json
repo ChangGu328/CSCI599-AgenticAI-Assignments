@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "cd3418cba10e3a426bf14da2914072056bd1bf8f",
+  "id": "01793151460423156000-4fb8955665c1",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Regression power of the amended usage-limits tests: the three page-flow cases fail on app.js at 77feb10 and the three harness cases fail with the harness at 35aade7 (planning/evidence/m6-ui-usage-limits-amended-20261028/, local path prefixes replaced by labeled placeholders).",
+  "timestamp_utc": "2026-10-28T01:37:40.423201+00:00"
+}

@@ -1,0 +1,157 @@
+............FFF.FFFF.F                                                   [100%]
+=================================== FAILURES ===================================
+_____ test_r25_a_dropped_connection_says_the_sources_were_not_sent[close] ______
+
+end = 'close'
+
+    @pytest.mark.parametrize("end", ["close", "error"])
+    def test_r25_a_dropped_connection_says_the_sources_were_not_sent(end: str) -> None:
+        out = ended(stream(token("Lines stay under 79 characters [S1]."), end=end))
+        after = out["after"]
+        assert after["turns"][0]["status"].startswith("Finished with an error")
+>       assert after["citations"]["empty"] == "The connection closed before the sources were sent."
+E       AssertionError: assert 'This answer ...ere not sent.' == 'The connecti...es were sent.'
+E         
+E         - The connection closed before the sources were sent.
+E         + This answer did not finish, so its sources were not sent.
+
+tests/app/test_page_m6_fixes.py:591: AssertionError
+_____ test_r25_a_dropped_connection_says_the_sources_were_not_sent[error] ______
+
+end = 'error'
+
+    @pytest.mark.parametrize("end", ["close", "error"])
+    def test_r25_a_dropped_connection_says_the_sources_were_not_sent(end: str) -> None:
+        out = ended(stream(token("Lines stay under 79 characters [S1]."), end=end))
+        after = out["after"]
+        assert after["turns"][0]["status"].startswith("Finished with an error")
+>       assert after["citations"]["empty"] == "The connection closed before the sources were sent."
+E       AssertionError: assert 'This answer ...ere not sent.' == 'The connecti...es were sent.'
+E         
+E         - The connection closed before the sources were sent.
+E         + This answer did not finish, so its sources were not sent.
+
+tests/app/test_page_m6_fixes.py:591: AssertionError
+_____________ test_r25_a_failed_request_says_no_sources_were_sent ______________
+
+    def test_r25_a_failed_request_says_no_sources_were_sent() -> None:
+        out = ended({"status": 503, "body": {"message": "The service is starting."}})
+        after = out["after"]
+        assert "The service is starting." in after["turns"][0]["errors"]
+>       assert after["citations"]["empty"] == "The request failed before any sources were sent."
+E       AssertionError: assert 'This answer ...ere not sent.' == 'The request ...es were sent.'
+E         
+E         - The request failed before any sources were sent.
+E         + This answer did not finish, so its sources were not sent.
+
+tests/app/test_page_m6_fixes.py:598: AssertionError
+_______ test_r26_a_crash_before_the_agent_started_counts_from_the_trace ________
+
+    def test_r26_a_crash_before_the_agent_started_counts_from_the_trace() -> None:
+        lines = routing_after(*supervisor_step(1, "research"), *crash(hops=0, routed=0))
+        meta = lines[-1]
+        assert "| 1 hop |" in meta and "| 1 routed LLM call |" in meta, meta
+        assert "0 hops" not in meta and "0 routed" not in meta
+>       assert "Agents invoked: none" in lines
+E       AssertionError: assert 'Agents invoked: none' in ['Routing for this turn', 'Agents invoked: none; routed to but did not start: Research Agent', 'hop: Hop 1: routed to ...t', 'Providers that answered: Google Gemini (Google)', '0.6 s | 1 hop | 1 routed LLM call | 0 citations | answer: n/a']
+
+tests/app/test_page_m6_fixes.py:688: AssertionError
+____ test_r26_a_crash_after_one_agent_ran_names_only_that_agent_as_invoked _____
+
+    def test_r26_a_crash_after_one_agent_ran_names_only_that_agent_as_invoked() -> None:
+        frames = [*supervisor_step(1, "research"), *research_step(), *supervisor_step(2, "data")]
+        lines = routing_after(*frames, *crash(hops=1, routed=2))
+        meta = lines[-1]
+        assert "| 2 hops |" in meta and "| 3 routed LLM calls |" in meta, meta
+>       assert "Agents invoked: Research Agent" in lines
+E       AssertionError: assert 'Agents invoked: Research Agent' in ['Routing for this turn', 'Agents invoked: Research Agent; routed to but did not start: Data Agent', 'hop: Hop 1: Rese..., 'Providers that answered: Google Gemini (Google)', '0.6 s | 2 hops | 3 routed LLM calls | 0 citations | answer: n/a']
+
+tests/app/test_page_m6_fixes.py:699: AssertionError
+__________ test_r26_control_a_completed_turn_keeps_the_server_summary __________
+
+    def test_r26_control_a_completed_turn_keeps_the_server_summary() -> None:
+        summary = {"hops": 1, "agents": ["research"], "llm_calls_routed": 4, "citations": 0}
+        frames = [
+            *supervisor_step(1, "research"),
+            *research_step(),
+            *supervisor_step(1, "finish"),
+            trace("turn_end", status="completed", turn_ms=900.0, answer_status="complete", **summary),
+            done("completed", **summary),
+        ]
+        lines = routing_after(*frames)
+>       assert "| 1 hop |" in lines[-1] and "| 4 routed LLM calls |" in lines[-1], lines[-1]
+E       AssertionError: 0.9 s | 1 hop | 3 routed LLM calls | 0 citations | answer: complete
+E       assert ('| 1 hop |' in '0.9 s | 1 hop | 3 routed LLM calls | 0 citations | answer: complete' and '| 4 routed LLM calls |' in '0.9 s | 1 hop | 3 routed LLM calls | 0 citations | answer: complete')
+
+tests/app/test_page_m6_fixes.py:713: AssertionError
+________ test_r28_the_health_panel_names_every_component_in_plain_words ________
+
+    def test_r28_the_health_panel_names_every_component_in_plain_words() -> None:
+        panel = health_panel(
+            {
+                "configuration": {"status": "ok"},
+                "frontend": {"status": "ok", "files": ["index.html", "app.js", "styles.css"]},
+                "graph": {"status": "ok"},
+                "dependencies": {"status": "degraded", "detail": "Dependency status failed."},
+                "conversation_memory": {"status": "ok"},
+            }
+        )
+>       assert panel["names"] == [
+            "Configuration",
+            "Chat page files",
+            "Agent graph",
+            "Dependency status check",
+            "Conversation memory",
+        ]
+E       AssertionError: assert ['Configurati...ation memory'] == ['Configurati...ation memory']
+E         
+E         At index 3 diff: 'Dependency checks' != 'Dependency status check'
+E         Use -v to get more diff
+
+tests/app/test_page_m6_fixes.py:736: AssertionError
+_________ test_r29_the_routing_memory_line_says_what_memory_now_holds __________
+
+    def test_r29_the_routing_memory_line_says_what_memory_now_holds() -> None:
+        first = stream(
+            memory("state_load", "empty", 0), token("One."), memory("state_save", "ok", 2), done()
+        )
+        second = stream(
+            memory("state_load", "ok", 2), token("Two."), memory("state_save", "ok", 4), done()
+        )
+        out = page([send("one", first), advance(100), send("two", second), advance(100), snap("end")])
+        turns = out["snapshots"]["end"]["turns"]
+        line = [x for x in turns[1]["routing"] if x.startswith("Conversation memory: ")]
+>       assert line == [
+            "Conversation memory: loaded 2 earlier messages; now holds 4 messages; durable store"
+        ]
+E       AssertionError: assert ['Conversatio...urable store'] == ['Conversatio...urable store']
+E         
+E         At index 0 diff: 'Conversation memory: loaded 2 earlier messages; memory now holds 4 messages; durable store' != 'Conversation memory: loaded 2 earlier messages; now holds 4 messages; durable store'
+E         Use -v to get more diff
+
+tests/app/test_page_m6_fixes.py:776: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/app/test_page_m6_fixes.py::test_r13_bare_args_and_kwargs_stay_text
+PASSED tests/app/test_page_m6_fixes.py::test_r13_a_real_bold_after_bare_kwargs_still_renders
+PASSED tests/app/test_page_m6_fixes.py::test_r13_control_ordinary_bold_is_unchanged
+PASSED tests/app/test_page_m6_fixes.py::test_r14_link_urls_may_hold_apostrophes_quotes_and_angle_brackets
+PASSED tests/app/test_page_m6_fixes.py::test_r14_link_hrefs_still_pass_the_url_filter
+PASSED tests/app/test_page_m6_fixes.py::test_r14_control_bare_urls_still_stop_at_quotes_and_parentheses_balance
+PASSED tests/app/test_page_m6_fixes.py::test_r13_r14_hostile_lines_still_render_in_linear_time
+PASSED tests/app/test_page_m6_fixes.py::test_r15_a_fence_at_the_outer_items_indent_belongs_to_the_outer_item
+PASSED tests/app/test_page_m6_fixes.py::test_r15_control_a_deeper_fence_still_belongs_to_the_sub_item
+PASSED tests/app/test_page_m6_fixes.py::test_r16_no_cold_start_notice_while_retrying_after_stop
+PASSED tests/app/test_page_m6_fixes.py::test_r16_control_a_slow_first_answer_still_shows_the_wake_notice
+PASSED tests/app/test_page_m6_fixes.py::test_r25_a_stopped_turn_says_its_sources_were_not_sent
+PASSED tests/app/test_page_m6_fixes.py::test_r25_control_a_finished_turn_keeps_its_messages
+PASSED tests/app/test_page_m6_fixes.py::test_r28_degraded_page_files_name_the_missing_files
+FAILED tests/app/test_page_m6_fixes.py::test_r25_a_dropped_connection_says_the_sources_were_not_sent[close]
+FAILED tests/app/test_page_m6_fixes.py::test_r25_a_dropped_connection_says_the_sources_were_not_sent[error]
+FAILED tests/app/test_page_m6_fixes.py::test_r25_a_failed_request_says_no_sources_were_sent
+FAILED tests/app/test_page_m6_fixes.py::test_r26_a_crash_before_the_agent_started_counts_from_the_trace
+FAILED tests/app/test_page_m6_fixes.py::test_r26_a_crash_after_one_agent_ran_names_only_that_agent_as_invoked
+FAILED tests/app/test_page_m6_fixes.py::test_r26_control_a_completed_turn_keeps_the_server_summary
+FAILED tests/app/test_page_m6_fixes.py::test_r28_the_health_panel_names_every_component_in_plain_words
+FAILED tests/app/test_page_m6_fixes.py::test_r29_the_routing_memory_line_says_what_memory_now_holds
+8 failed, 14 passed in 1.91s

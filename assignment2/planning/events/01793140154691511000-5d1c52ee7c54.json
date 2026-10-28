@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "55bd711b7392b9d993cae9ef84ac5a5e9b1a1b62",
+  "id": "01793140154691511000-5d1c52ee7c54",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Withdrew the page fixes of 15c6f94 (R13 to R16, R25, R26, R28, R29) from a2/m6-state-acceptance by restoring static/app.js and tests/app/test_page_render.py to d528e58 and removing tests/app/test_page_m6_fixes.py, after saving them as a hand-off for session a2-m6-ui (owner decision 21:37:53Z); history not rewritten, ledger events kept. R27 stays on this branch.",
+  "timestamp_utc": "2026-10-27T22:29:14.691529+00:00"
+}

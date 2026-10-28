@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-correction-m4-completion-v3-20261028.json",
+      "sha256": "d04e5ebb1dde0e9948cb4749b2369c59daa49f62b5ed1338398b5c22da572279"
+    }
+  ],
+  "git_commit": "6861e467633bd4c4eb4b517df560090308aac754",
+  "id": "01793145648760152000-04998fcc657d",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Superseding corrections to the M4 completion record v3 (the coordinator's M4 wording nits): the live parts of T-ORCH-04, T-MCP-02, and T-MCP-03 come from M4's final live run at 3c63b46, not the ADR 0029 replacement run at 4035e3f, which failed and was superseded; and 13, not 12, of the ADR 0032-extended marker tests fail on 6441032 (measured on an export with the f12c108 test files: 13 failed, 29 passed).",
+  "timestamp_utc": "2026-10-28T00:00:48.760171+00:00"
+}

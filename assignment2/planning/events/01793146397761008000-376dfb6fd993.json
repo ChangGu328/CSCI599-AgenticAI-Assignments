@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "84d2b28986ad2b0d78e20482c120e00bb7381f1c",
+  "id": "01793146397761008000-376dfb6fd993",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Correction to the run-2 plan record of commit 84d2b28: the plan has 12 paid turns, not 13 (the commit message and the previous event said 13). grader_tasks.json now has turns_total 12, a maps_to field per task copied from the TEST_PLAN Section 10 table (GT-14 maps to T-REL-02, not T-UI-05), the T-UI-07 streaming observations in GT-02, and an estimate grounded in the M4 measured turn costs (USD 0.001 to 0.106, mean about 0.05): about 0.45 to 0.70, with the 0.12 per-turn reserve stopping the run once spend passes 0.88.",
+  "timestamp_utc": "2026-10-28T00:13:17.761024+00:00"
+}

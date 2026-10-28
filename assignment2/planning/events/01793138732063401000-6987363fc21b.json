@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "7696d3c0fcc1582b8e090d0dd55b9af63bcb89f1",
+  "id": "01793138732063401000-6987363fc21b",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "R26: the routing box counts hops and routed LLM calls from the turn's agent_route and llm_route trace events and labels an agent that never started as 'routed to ... (did not start)'; the turn_end trace row notes that error-status counts cover only steps saved before the failure; no server change; page-flow test added.",
+  "timestamp_utc": "2026-10-27T22:05:32.063416+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-table-bound-20261028.json",
+      "sha256": "41f3e047e9a33dbf0c9b4ff8d1413ee325793a09974557beb8299e5276d0df23"
+    }
+  ],
+  "git_commit": "566a1b1a4f43bfeeef0604a5510484f97cffa471",
+  "id": "01793163308568663000-a0e6f564e3bc",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Review finding 1 (quadratic table padding) reproduced (3,004,005 elements and 2.9 s for 16 KB at 5ca6e26) and fixed in c3221ce (1,002 elements, 4 ms); the 100,000-character table test passes and runs the old code out of memory; the adapted ReDoS probe's medians grow linearly to 200,000 characters; v11 checks at 566a1b1 exit 0 (808 passed).",
+  "timestamp_utc": "2026-10-28T04:55:08.568676+00:00"
+}

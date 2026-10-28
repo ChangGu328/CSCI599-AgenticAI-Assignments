@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "ee3ae6fe5dc8f30ff5dd389fb7efddee9486efe4",
+  "id": "01793137945587561000-d1028dfb6fca",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Test network guard (final-review C2): also refuses gethostbyname, gethostbyname_ex, and UDP sendto and sendmsg to non-loopback targets; tests/app/test_m6_network_guard.py checks the guard is installed before any call (its 3 tests fail on the d528e58 conftest without sending anything).",
+  "timestamp_utc": "2026-10-27T21:52:25.587571+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "b95dea65b9cb82483a0bc2d21653c5776f3b6cd6",
+  "id": "01793149603233346000-f7e52c40de44",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Regression power of the audit-item and E-H tests: each new test fails on the commit before its fix (app.js or the doubles harness at that commit, outputs in planning/evidence/m6-ui-audit-items-regression-power-20261028/, local path prefixes replaced by labeled placeholders): G19, G27, G73, the examples, D, F, F doubles (429), E page and E history double, H.",
+  "timestamp_utc": "2026-10-28T01:06:43.233367+00:00"
+}

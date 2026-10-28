@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "44e1f512b5ae698667aa195aef6a4e70c82a637d",
+  "id": "01793138620505201000-3e2ee188c2dc",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M5 page findings fixed in static/app.js (ADR 0040): R13 bold closer never follows whitespace; R14 Markdown-link URLs use their own class (apostrophes, quotes, angle brackets allowed; square brackets and URLs over 2,048 units still fall back, recorded as partial); R15 a fence at the outer item's indent closes deeper sub-lists first; R16 any first response, a 409 included, hides the wake notice; R25 the Citations panel says why sources will not come after Stop or a drop; R26 hops and routed calls come from the trace after a graph error, routed-but-not-started agents are labelled; R28 plain names for frontend and dependencies; R29 memory line says now holds N. tests/app/test_page_m6_fixes.py: 15 of 22 tests fail on the d528e58 app.js, 7 are controls.",
+  "timestamp_utc": "2026-10-27T22:03:40.505211+00:00"
+}

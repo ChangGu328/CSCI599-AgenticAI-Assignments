@@ -1,0 +1,134 @@
+{
+  "captured_at_utc": "2026-10-28T05:21:04.204671+00:00",
+  "excluded": {
+    "files": [
+      "src/eval/ragas_eval.py"
+    ],
+    "reason": "Offline evaluation code owned by session a2-m9, outside the import path of the app and of the frozen evaluators (checked in a fresh process); left out by the coordinator's decision of 2026-10-28T01:27:34Z."
+  },
+  "git_commit": "faf028bfad0fef29e7e67a386f9a86c6ed912663",
+  "groups": {
+    "application": {
+      "files": 73,
+      "sha256": {
+        "main.py": "5cd4b822cb13bd9253e36814eb5fd2df3e7bcd48c898721c933024f156b47e77",
+        "src/__init__.py": "3ccf5cba4274106bb905b363942974af705657c1a75e89a39544b2945c769ef0",
+        "src/agents/__init__.py": "4ad1dc9c6375cf79be9a2706d98ac7d7ef2bd9fd96340d94259a52fe74fb9b22",
+        "src/agents/agent.py": "1e3274a7a8270357f010a0c10a752e794e3b7e4e2f6daa2a740f8751b739135a",
+        "src/agents/prompts.py": "6ec88a9b09428783baa3aa5930d9a054a7e8808e6fa1d9ae7310ebe32bf85b15",
+        "src/agents/routed_model.py": "0770ede3f00eea343173d7d740aa9bbdeb8ee3fc01d5f1e70355b50b0b860538",
+        "src/agents/sources.py": "e92d8dfa4b0250d80e9a908fb209079940b87016e42b81cb0adf0f9bdc34d447",
+        "src/agents/tools.py": "cb7caed6f46c3515b263727b49daefacd747d591abc528bfa63bcda15ad71bc1",
+        "src/api/__init__.py": "3990ca7945ef3c8086602f617e79b46f68f2b2a7e4fdc99023d6502ddf34b572",
+        "src/api/app.py": "bac27e9a172483d2b688bb3aeff93f379b2c35892555bd5dc0b5e48b67464979",
+        "src/api/chat.py": "6de4802c1ab6450909ea014459cb2f847f25434ab10b4914011ff73a821d0110",
+        "src/api/health.py": "ceb1facc6a013fa6068909d0e276eab245aff9653335cbdac6bb9f1a1c2be6fb",
+        "src/api/history.py": "53520d9a7f7342303b7a88cdd890b086f1ed113655aa289af17a22b9214629a4",
+        "src/api/limits.py": "89fcea032be8e7b6f4e9ff54fbb1610a19467d57d738b464e85055ee8f9206d2",
+        "src/api/runtime.py": "9eca188c9e4102dc6d0ff64326a6fc5443799da79cab17c6619540bbde0f30ed",
+        "src/api/schemas.py": "3b9e797d26da3d2c2555b48658345e38efad1fcc4a864f9a407d17902dc1ac76",
+        "src/api/shutdown.py": "8662c4a0f2442efe21133a91bfd5782750f6d70a1d678088bcc42ae30efc9984",
+        "src/api/sse.py": "bf55a4308e14fcd260750c2f0c97db6ad0a3039e3ab5b9f8a80c00244b315007",
+        "src/config.py": "802b31f62ce3180a4fa58737b1343d67000f5daf06334e84130153f3f7585bc9",
+        "src/data/__init__.py": "f850f847c195e3705fc85a9716cec443882112762079e2d943abddee35c026df",
+        "src/data/metadata_db.py": "9a8bfefa5208149927bdae16410ed624791e449aadb6f8e36780636833cad7fc",
+        "src/data/sql_tool.py": "47eb7eba4aa30554f58b21b08f3eade6a05ff60f3fb212ff07473a5bb1e0a979",
+        "src/graph/__init__.py": "661fc27c29e3b673cd8f05525765545c858167a74d05fdb0cf2962961c045e4b",
+        "src/graph/builder.py": "5ccffd38740abe9e504a23487121fb7beea5338b3caab79a9c3c7b6edcd829c1",
+        "src/graph/context.py": "845dadaebf09396866c3aee89a362608f378c441705a21a1e85cf08ba6fafce4",
+        "src/graph/finalize.py": "b888dd6b1d340fc151597efac7954aa3de3beab2d609540bceae130d1ca40b65",
+        "src/graph/health.py": "775cb34cd1106f3fb7ce1b9c06ac3c910499888bd619ff26af3d5991db9bc13c",
+        "src/graph/live_check.py": "8be645ed8662fd838577af86bf78f091517421afe51e7387e746239784adfa9b",
+        "src/graph/runner.py": "cc4946e161a698a4638fade0712c0f23a527bc8aee379991872d2f1a63f99d59",
+        "src/graph/state.py": "7bf6300567c02d11f725b17289df312ba9fb51cbd47d84c0cdb8ea4b2a8f6571",
+        "src/graph/supervisor.py": "7a4ec83c3c5ca570048a063d478656cf4806418f41aa7772b14e0433605b3bca",
+        "src/graph/workers.py": "38c913b1ee4acf6aa5e060d0ffe5b6789aac46beece3fe5d0919877c9e7949ea",
+        "src/llm/__init__.py": "3ca726d650b940c6f59faec2c2bdeff5c54caf0cbb837b6f576e80bfc53c13c3",
+        "src/llm/catalog.py": "0e97b73e04ba4ebb633847eacd9dde5d4595edbcee0abd3f9e197a297978f29d",
+        "src/llm/docs_check.py": "26bd8386a710d19382c8b4d2afb79e615094c28aa113aa27e7fc9619559fffbe",
+        "src/llm/executor.py": "14609218072fe886d2c0c39ae2a5af81910b6e17eab52b1d6dcec575f85c9380",
+        "src/llm/failures.py": "6df87a3c92882b2461942aba79c90ebad0972f17800b1fbda083d89095c27b91",
+        "src/llm/health.py": "08016db06284d23bd49306bfb49c21c969a446e9dff2555b35b48d56fa036743",
+        "src/llm/pricing.py": "a55962a91154c207a86bb51bb30ec89828ace2ed1e1e701327d41a09bddb65f5",
+        "src/llm/probe.py": "b20be53ceef5e056ac7a76a8e10e837e0f9cf466d56db8bdf6c4ea09c44598c4",
+        "src/llm/providers.py": "26e264f8135aab8b72620b92717d783f590b759d83f89bf20fdff850c2c11475",
+        "src/llm/router.py": "0bacfa0f89d480f293764acf1b63c4c05c6a28b869d5f04c2155cf2d1167c0ca",
+        "src/llm/rules.py": "df151b37ca957df58c54f786c564a5b2e4a2be7e69c58f84522292669ec6f065",
+        "src/llm/signals.py": "f13ea1dd65d702cc5de9fbff46f6ae8c27c5c1a272308e164af456971d1b0c30",
+        "src/llm/thinking_probe.py": "6f79c8095b038f98914c4a49446b1e52200e677a146911cd0a8b806e8647793a",
+        "src/llm/usage.py": "190df96a4ba3f0b72c50b7ff243848595799438911258e41ee26f0a068556801",
+        "src/mcp/__init__.py": "ee3b098bbe5046d29344e068b7e7da791f2dbb675d033210ed1ad7a92fe03cb8",
+        "src/mcp/tavily.py": "9be8b04976d5593c8c33721e3dc31f9f53a906fdfe227baef23bde449fac25de",
+        "src/rag/__init__.py": "bb14ea536d3225b3593c384ea292319a260838d1a62b1724488aae308faf7fdf",
+        "src/rag/chain.py": "15f9f219b0983bed2ef2270d184daf239474508fe259b6b382ef57c51f8bfb86",
+        "src/rag/chunking.py": "6c1ddd59b0d3f7dcab0ed2470e9c0a582fa2e9c5cab925460468192c153e766e",
+        "src/rag/citations.py": "dbd2557e8a882472ab2f15f384ed2ab4c8c702257c1442ac42368c84958ef798",
+        "src/rag/corpus.py": "b851cb4a0b66edaccd4e0f0b6ae4e8911c4281a8d73f08030446e0a03bc155af",
+        "src/rag/documents.py": "7893c5a0670f5a9211610fbf0dc3498d8b3b44c273de5cc137a0440d0b331d89",
+        "src/rag/embeddings.py": "da061dbf5900224073202ccedfdaf4e83a96a5ccd493673a9b892b9ec5e1b5c0",
+        "src/rag/ingest.py": "ec69a0f1dd4df265cea4834b34849d66e2e07e3eec053bd05daf802f65d5597d",
+        "src/rag/lexical.py": "f1b7782b4716be57becc84d090e59a27185729ce7f933bdb3d598d09aa2f8f40",
+        "src/rag/parameters.py": "e82dee402d52e82be751612f01f6d4237e6fff2c8b6794006a36013a5ee7b371",
+        "src/rag/pep.py": "af045e605b784225e491eb06783b1d4070a5902049ba1a99c128cc1cf2a0f5ae",
+        "src/rag/retrieval_check.py": "7e54fcc86737c91c837dd4e86621e9eab3db7c7ca183447e94ace4b8e3d34eff",
+        "src/rag/retriever.py": "dc26508470f8e19bef90fe6a0a3b0e0e044ed9da4ffe45c48be41c4ce7233111",
+        "src/rag/shared_collection.py": "4dae74219fae46f1964cc8796b16a9ef7cc724a92951aac036688ffb59230f3d",
+        "src/rag/store.py": "abd34fcaf126700a6330b649ae17b99f3c96b0544a18dd84bc269bef77ad5c42",
+        "src/rag/verify_index.py": "bc654a26604797e0f839f9e9ef6b93d05dde49aaf9a6c9120a22e2a3800a84a4",
+        "src/state/__init__.py": "9cc8fc4529d290b43c61ab7321c59f6a81f62e61c98b0472bd3c573110c095a8",
+        "src/state/firestore_saver.py": "49b35d5acda2b3f12626737f466952b7f11037835660055c28c5b2808a1c1f12",
+        "src/state/guard.py": "1bbac137facb4f4b425d6697987938f924fc640256bf476e65372af49cfba7bc",
+        "src/telemetry/__init__.py": "06842b276f77ad0b0e1929a214a15a902ced0bfebe90e72f7ad26c8ad9284d92",
+        "src/telemetry/redaction.py": "8b8f9fc2fa1b1f5d6294ba1ebf5c662474112d6cbefe683a70b11a6821695c4e",
+        "src/telemetry/trace.py": "e207c976b9b4bd6c92a8b27e0a9537adad11ec3bd3585b723c1f97da840e04c3",
+        "static/app.js": "4364c8d87ab00441e40b7e4428cec879cc1f45c15a202f4bd42c07613bb9bce9",
+        "static/index.html": "aa95e41cc1dc833d46c7eace72e704936e6e25f0500e9daab84896df91fa801c",
+        "static/styles.css": "1e6f215c589e943fca521b9a767a9f2f8bf13f3d60f0d8176057946099b43de4"
+      },
+      "tree_sha256": "77b05f9b1276088bec967bfa50a20986a6859f9a48913a936739a7bc9ac0422c"
+    },
+    "dependencies": {
+      "files": 4,
+      "sha256": {
+        ".env.example": "5e40e179db89749b2df19b47873d998660e984b11f168e2720258551478a9976",
+        "pyproject.toml": "f96782699f7860c5409228ee7cbfc66126967648c0e4ee46aca0adb0b2c8b68b",
+        "requirements.txt": "493b2e06e31fac84c45873c8029d663823a93be90ac64ed9b4fe5e331a364b99",
+        "uv.lock": "c8120181ccd0c7d55986250e5d04772b0883ca40f84a3a6902f6b8c05e5f9b49"
+      },
+      "tree_sha256": "6f5ccda1ea0a6010e1ec01cb513961f843915f74396382bd038093973805cde1"
+    },
+    "evaluators": {
+      "files": 5,
+      "sha256": {
+        "evaluation/m6/grader_tasks.json": "4b9c50a631a853ed87f2783e5c0bb95cd968cbd666533656d0da3e88b8c86f86",
+        "scripts/freeze_record.py": "81b3464bfbeb17e4afa5c37c51111cd8bb7d8544576e4d1ca7c10813440345a6",
+        "src/eval/__init__.py": "45735ebe9d0eab96c3db5a1652c1c28acb0179143d77f43232242c05e4cb6c0f",
+        "src/eval/heldout.py": "119a3d20f7f5ae090a0c0fddec4a01837367136feab6e92c3b29b56eedad04eb",
+        "src/eval/mcp_faults.py": "ce4b802cf4c69621ae9e386db2f41ac7990519c68e7026d167e04ccdab643e01"
+      },
+      "tree_sha256": "89d8e79f04c43b15f99c38e7400c37548c1568c2c8bba7c3c5e7610e0d95a2af"
+    },
+    "prompts_and_rules": {
+      "files": 3,
+      "sha256": {
+        "src/agents/prompts.py": "6ec88a9b09428783baa3aa5930d9a054a7e8808e6fa1d9ae7310ebe32bf85b15",
+        "src/llm/rules.py": "df151b37ca957df58c54f786c564a5b2e4a2be7e69c58f84522292669ec6f065",
+        "src/llm/signals.py": "f13ea1dd65d702cc5de9fbff46f6ae8c27c5c1a272308e164af456971d1b0c30"
+      },
+      "tree_sha256": "6fa3dabc30f790dad54053118cee6586c4047423d558f902eead274a5a8e7c6b"
+    }
+  },
+  "judge": {
+    "prompt_sha256": "0d7a4eed3af187f51b7335e14af65c8c2e33b52b23b96ad759c6f0d1268e4397",
+    "provider": "anthropic"
+  },
+  "kind": "freeze",
+  "notes": [
+    "M6 freeze at the head this record names, after merging a2/m6-ui-fixes at de3596c (the major table-rendering fix and the harness-test fix on top of 416dca7); coordinator verdict 2026-10-28T05:20Z.",
+    "Scope (owner, 2026-10-28T04:54:42Z): suite A's result applies to this frozen build, before the minor page fixes (a 409 after a reload, a duplicated tab, restore and truncation wording, 360 px overflow, nits) that follow in a separate change before M8 deploys; M8's sealed suite B is the final acceptance.",
+    "Included in this freeze: the 802ff9b null-limit wording (review finding 7). Not included: review findings 2 to 6 and 8, fixed after the freeze.",
+    "Prompt changes made before this freeze change live behavior: P11 (round notes), G1/G68 (the answer round), G70/G78 (Summary, supervisor rule 2, finalize rule 8), and the G16 route-reason text.",
+    "Excluded by name (coordinator, 2026-10-28T01:27:34Z): every src/eval file other than heldout.py, mcp_faults.py, and __init__.py; today src/eval/ragas_eval.py."
+  ],
+  "worktree_clean": true
+}

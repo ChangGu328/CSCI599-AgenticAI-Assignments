@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-browser-recheck-merge-0dde29a-20261028.md",
+      "sha256": "e893642b6fbb30d47e4c098b766bc9de8898cfa4c291cb38e7887dbc12fdc507"
+    }
+  ],
+  "git_commit": "0dde29aedbf7bdbc085cace2c87350dd14c89c51",
+  "id": "01793161303725961000-032d290dcbfe",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Browser recheck after the page merge, in the built-in browser over labeled doubles but the real backend routes (planning/evidence/m6-browser-recheck-merge-0dde29a-20261028.md, launcher copy alongside): progress lines, T-UI-02, T-UI-03 (memory rows), T-UI-04 (citation links and /api/chunks), G60 reload restore, follow-up after reload (2 earlier messages loaded), Reset then reload (nothing restored), G70 Summary URL (tavily_extract trace and W1 citation), G78 pasted text ('(your text)', no sources, no Notes), K8 real SIGTERM mid-stream (the restart message, an error row, no stuck spinner), G84 429 (plain message, question kept), memory statuses with a failing store and the 503 history banner, and the T-UI-07 empty, oversized, and streaming-disabled edges all pass; the 503 for a new chat during shutdown was not rechecked in the browser (unit-tested). Found: the rate message said '1 conversation turns'.",
+  "timestamp_utc": "2026-10-28T04:21:43.725972+00:00"
+}

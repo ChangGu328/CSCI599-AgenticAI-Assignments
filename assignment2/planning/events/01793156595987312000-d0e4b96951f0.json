@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "783e971bfddcaee10b43cdfe7354bfb1cf798dbb",
+  "id": "01793156595987312000-d0e4b96951f0",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "K8 and T-UI-01 regression and mutation proofs (planning/evidence/m6-ui-k8-t-ui-01-20261028/): 6 of 7 K8 page tests fail on app.js at 0c88d99 (the seventh is a guard matching the old behavior) and the K8 harness test fails with the harness at f76f052; all 21 in-memory T-UI-01 mutations fail the check; the coordinator's four mutations added to the real index.html fail the T-UI-01 test; the example-click test fails when the click fetches or navigates to the URL.",
+  "timestamp_utc": "2026-10-28T03:03:15.987329+00:00"
+}

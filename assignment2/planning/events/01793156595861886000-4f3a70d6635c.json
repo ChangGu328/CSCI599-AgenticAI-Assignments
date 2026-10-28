@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "783e971bfddcaee10b43cdfe7354bfb1cf798dbb",
+  "id": "01793156595861886000-4f3a70d6635c",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Recorded late (committed in f76f052): regression power of H in a2-m6's shapes: 6 of 6 page tests fail on app.js at be3c1fc and 3 of 3 harness and example tests fail with the harness and index.html at f059ec0 (planning/evidence/m6-ui-h-g70-shapes-20261028/).",
+  "timestamp_utc": "2026-10-28T03:03:15.861897+00:00"
+}

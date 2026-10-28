@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "53c28c6a82f1fae693144572b73271d8ed145800",
+  "id": "01793149114564014000-5d205cdbd3cc",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "F (G84) doubles: the labeled UI doubles harness answers questions containing 'simulate rate limit' or 'simulate spend limit' with the M6 contract's 429 refusals (Retry-After, rate_limited or spend_limit_reached), for the browser check; harness test fails with the harness at 53c28c6.",
+  "timestamp_utc": "2026-10-28T00:58:34.564048+00:00"
+}
