@@ -1,0 +1,29 @@
+{
+  "schema": "a2-m8-settled-service/1",
+  "read_at": "2026-10-28T11:22:52+00:00",
+  "how": "value-free: gcloud run services describe with a json projection of the revision name, the template annotations, and the container image; and GET /health on the public URL",
+  "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+  "revision": "csci599-a2-00004-czm",
+  "image": "us-west2-docker.pkg.dev/csci599-agenticai-510708/csci599-a2/csci599-a2@sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411",
+  "annotations": {
+    "minScale": "1",
+    "maxScale": "3",
+    "cpu-throttling": "false",
+    "startup-cpu-boost": "true",
+    "execution-environment": "gen2"
+  },
+  "health": {
+    "status": "ok",
+    "turns_per_hour_per_client": 120,
+    "daily_spend_limit_usd": 5.0,
+    "memory_backend": "firestore",
+    "durable": true
+  },
+  "history": [
+    "csci599-a2-00001-jbk: Batch B deploy (min 0)",
+    "csci599-a2-00002-ngw: T-LIVE-07 redeploy (min 0); cold samples and suite B ran here",
+    "csci599-a2-00003-4jf: spoof-probe revision (2 turns per hour, min 0)",
+    "csci599-a2-00004-czm: restore to 120 turns per hour with minimum 1 for grading (owner, 11:09:56Z)"
+  ],
+  "owner_follow_up": "After grading, the owner sets the minimum back to 0 (./deploy.sh --redeploy --yes with MIN_INSTANCES=0, the default), which stops the idle cost."
+}
