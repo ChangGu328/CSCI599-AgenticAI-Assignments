@@ -22,6 +22,7 @@ M9_FILES = frozenset(
         "src/eval/judges.py",
         "src/eval/report.py",
         "src/eval/render.py",
+        "src/eval/live_latency.py",
     }
 )
 # a2-m6's held-out evaluator files; checked whenever they exist in this tree.
