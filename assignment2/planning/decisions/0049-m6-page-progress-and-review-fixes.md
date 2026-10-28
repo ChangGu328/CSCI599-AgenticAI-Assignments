@@ -11,7 +11,10 @@
   revision v4). Item F's health row was revised after a2-m6 amended the usage-limits
   health component
   ([prompt record](../prompts/2026-10-28T012840Z-m6-usage-limits-health-amendment.md);
-  revision v5).
+  revision v5). Item H was specialized to a2-m6's G70 shapes and the Summary-URL example
+  added
+  ([prompt record](../prompts/2026-10-28T014437Z-m6-h-g70-shapes-and-url-example.md);
+  revision v6).
 - Relevant milestone: M6 (page). Findings R24 and the coordinator's review of `f1816c4`
   (F1 to F21, C22 to C25, in `review.json` file order). Checks T-UI-02, T-UI-03, T-UI-04,
   T-UI-06, T-UI-07.
@@ -207,30 +210,37 @@ statements supersede them.
   labeled double of the component in each state (`--usage-limits`).
 - **G, loop guard (G1).** No page change; the status line for a `partial` answer
   already points at the Notes.
-- **H, Summary URLs and pasted text (G70).** Generic until a2-m6 relays its exact
-  shapes (the user-text citation kind, marker letter, and fields; the `tavily_extract`
-  arguments and result count), each kept in one table so the relayed shape is a
-  one-line change:
-  - `SOURCE_KINDS` names the source kinds the page knows (`chunk`, `web`). Any other
-    kind reads by its own name in plain words (`user_text` reads "Source (user text)"),
-    never guessed, so the earlier user/pasted pattern is gone. A source without a page shows its title and excerpt.
-    No source value becomes a class name (unknown kinds get `citation-other`), and a
-    missing marker, kind, agent, or tool never breaks the list or shows "undefined"
-    (on `f91cf3e` an empty marker threw in `citationItem`).
-  - `MARKER_KINDS` names the marker letters that become chips (S, W). A marker with
-    any other letter stays text in the answer, and its label in the Citations panel is
-    neutral (`marker-other`). The S and W marker regexes are byte-identical to before.
-    A chip's title names the kind of the source it was sent with.
-  - `MCP_TOOLS` describes `tavily_search` (its query) and `tavily_extract` (its pages).
-    Any other tool, or a known one with other arguments, reads by its name, its first
-    four arguments in plain words (names whose wording suggests a credential left out,
-    values shortened, nested values flattened), and its result count, in the trace row
-    and the progress line.
-  - The doubles harness serves a labeled scripted stream ("simulate unknown shapes")
-    with stand-in shapes, so the generic rendering and its restore can be checked in
-    a browser.
-  - The URL example waits for the coordinator's confirmation of the Summary-URL
-    routing.
+- **H, Summary URLs and pasted text (G70, G78).** Built generically first (revision v4),
+  then specialized to a2-m6's shapes (contract sha256 396e4db6, a2-m6 at `da7021b`;
+  revision v6):
+  - A page read (`tavily_extract`, `arguments.urls`): `result_count` is the pages read,
+    so the trace row and the progress line read "read 1 web page", "read 1 of 2 web
+    pages", or, when the call succeeds with no page, "could not read the page" (trace
+    "ok, but the page could not be read"); a `query` argument is named too.
+  - A failed MCP call (page read or web search) names its error kind in words, then
+    the kind: the contract's twelve kinds (for example `tool_timeout`, "the agent's
+    time limit for the tool ran out"), `unavailable` ("Tavily is unavailable for now"),
+    and `timeout`; a failed page read reads "tried to read 1 web page, but it failed".
+  - The page read's `[W#]` citation is an ordinary web source; the Citations panel
+    says "Read by Summary Agent with tavily_extract".
+  - Pasted text has no citation and no marker: each point ends with the plain text
+    "(your text)", rendered as written with no chip. Once the turn ends, also when a
+    reload restores it, the Citations panel says that points marked "(your text)"
+    summarize the text in the question, after "This answer cites no sources." or below
+    the sources of an answer that also cites some.
+  - The page example "Summarize this page: https://docs.python.org/3/tutorial/venv.html"
+    is added (the coordinator confirmed the routing; M6 live run 2 checks it live,
+    GT-16 and GT-17).
+  - The generic layer stays for values a2-m6 does not send: `SOURCE_KINDS` (`chunk`,
+    `web`) and `MARKER_KINDS` (S, W) leave any other kind or letter as plain text,
+    never guessed and never a class name; a missing marker, kind, agent, or tool never
+    breaks the list (on `f91cf3e` an empty marker threw in `citationItem`); any other
+    MCP tool reads by its name, its first four arguments in plain words (names that
+    suggest a credential left out), and its result count. The S and W marker regexes
+    are byte-identical to before.
+  - The doubles harness scripts labeled Summary turns in a2-m6's shapes (a page read,
+    an unreadable page, a failed read, pasted text) and a stream of values a2-m6 does
+    not send, because this branch's graph has no `tavily_extract` path.
 
 ## Consequences
 
@@ -238,6 +248,6 @@ statements supersede them.
   the `f1816c4` review are rerun where they exist, plus the earlier render and ReDoS
   probes; the browser recheck over the labeled doubles covers the progress lines.
 - Merge note for a2-m6 is unchanged apart from Section 4.
-- When a2-m6's G70 shapes are relayed, specializing H adds entries to `SOURCE_KINDS`,
-  `MARKER_KINDS`, and `MCP_TOOLS` with tests; the generic layer stays for any value the
-  page still does not know.
+- H follows a2-m6's G70 contract (sha256 396e4db6); a later shape change adds entries
+  to `SOURCE_KINDS`, `MARKER_KINDS`, or `MCP_TOOLS` with tests, and the generic layer
+  stays for any value the page still does not know.

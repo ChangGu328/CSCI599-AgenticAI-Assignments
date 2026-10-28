@@ -180,9 +180,11 @@ and JavaScript, with no framework, no build step, and no external asset.
 - **Trace timeline.** Every trace event of the selected turn, in order, with a
   plain-language sentence, a colored badge per type (`agent_route`, `llm_route`,
   `rag_retrieval`, and `mcp_tool_call` most distinct), the time since the turn
-  started, and the raw JSON in an expandable detail. A web search names its query and
-  a page read names its pages; any other MCP tool call names the tool, its arguments in
-  plain words (names that suggest a credential left out), and its result count.
+  started, and the raw JSON in an expandable detail. A web search names its query; a
+  page read names its pages and how many were read, or says it could not read the
+  page; a failed call names its cause in words; any other MCP tool call names the tool,
+  its arguments in plain words (names that suggest a credential left out), and its
+  result count.
   Conversation memory appears as
   "Memory load" and "Memory save" rows that state what memory holds before and after
   the turn, or why it could not be read or saved, with the error's plain cause. A
@@ -194,10 +196,12 @@ and JavaScript, with no framework, no build step, and no external asset.
   Markers in the answer are buttons that jump to their citation. Sources arrive at
   the end of a turn: while it runs the panel says so; for a stopped or failed turn
   whose sources had not arrived, it says they were not sent, and markers without a
-  source become inert. After Reset the panel shows its initial text. A source without
-  a page, such as text the user pasted, shows its title and an excerpt. A source kind
-  or marker letter the page does not know reads by its own name as plain text and is
-  never guessed; such a marker stays text in the answer.
+  source become inert. After Reset the panel shows its initial text. A page the Summary
+  Agent read by URL is a web source "read by" that agent. A summary of pasted text has
+  no marker: its points end with "(your text)", and the panel says those points
+  summarize the text in the question. A source without a page shows its title and an
+  excerpt; a source kind or marker letter the page does not know reads by its own name
+  as plain text and is never guessed, and such a marker stays text in the answer.
 - **Usability.** Empty or oversized input gets a message before anything is sent
   (a counter shows the 8,000-character limit, counted in characters as the server
   counts them); Send is disabled while an answer streams; Stop ends the current
@@ -218,8 +222,9 @@ and JavaScript, with no framework, no build step, and no external asset.
   and usage limits say in words how close today's spend is to the daily ceiling
   (within the limits, near it, or reached), then the spend, the per-address turn
   rate, the reset time, and the turns refused per limit. The example
-  questions include a two-agent turn (Data, then Research) and a Summary Agent web
-  search, which uses the same MCP tool as the Research Agent's web example.
+  questions include a two-agent turn (Data, then Research), a Summary Agent web
+  search, which uses the same MCP tool as the Research Agent's web example, and a web
+  page to summarize by URL (the Summary Agent reads it with tavily_extract).
 - **Safety.** Model, web, and corpus text is inserted as text, never as HTML; only
   `http` and `https` URLs become links, which open with `noopener noreferrer`. The
   page is served with a Content Security Policy that allows only same-origin
