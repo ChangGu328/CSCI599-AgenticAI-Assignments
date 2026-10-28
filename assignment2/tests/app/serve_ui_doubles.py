@@ -109,6 +109,18 @@ LIMIT_REFUSALS: dict[str, dict[str, Any]] = {
 # A scripted chat stream with an MCP tool, argument shapes, source kinds, and a marker
 # letter the page does not know yet (G70, item H): stand-ins, not a2-m6's shapes.
 UNKNOWN_SHAPES = "simulate unknown shapes"
+# The turn's summary as the chat layer copies it from turn_end into done (SUMMARY_FIELDS).
+UNKNOWN_SHAPES_SUMMARY: dict[str, Any] = {
+    "hops": 1,
+    "agents": ["summary"],
+    "llm_calls_routed": 0,
+    "providers": [],
+    "companies": [],
+    "answer_status": "complete",
+    "agent_errors": 0,
+    "citations": 2,
+    "turn_ms": 1600.0,
+}
 UNKNOWN_SHAPES_FRAMES: list[tuple[str, dict[str, Any]]] = [
     ("trace", {"type": "turn_start", "query_chars": 24}),
     (
@@ -175,25 +187,14 @@ UNKNOWN_SHAPES_FRAMES: list[tuple[str, dict[str, Any]]] = [
             "tool": "tavily_extract",
         },
     ),
-    (
-        "trace",
-        {
-            "type": "turn_end",
-            "status": "completed",
-            "turn_ms": 1600.0,
-            "hops": 1,
-            "agents": ["summary"],
-            "providers": [],
-            "citations": 2,
-        },
-    ),
+    ("trace", {"type": "turn_end", "status": "completed", **UNKNOWN_SHAPES_SUMMARY}),
     (
         "done",
         {
+            "turn_id": "unknown-shapes",
             "status": "completed",
             "answer_status": "complete",
-            "turn_id": "unknown-shapes",
-            "summary": {"hops": 1, "llm_calls_routed": 0, "citations": 2},
+            "summary": UNKNOWN_SHAPES_SUMMARY,
         },
     ),
 ]

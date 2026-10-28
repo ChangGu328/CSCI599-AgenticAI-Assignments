@@ -12,6 +12,7 @@ import pytest
 import serve_ui_doubles
 from fastapi.testclient import TestClient
 
+from src.api.chat import SUMMARY_FIELDS
 from src.api.sse import parse
 from src.config import ASSIGNMENT_ROOT
 
@@ -162,14 +163,9 @@ async def test_the_doubles_serve_the_unknown_shapes_stream() -> None:
     assert tools == ["tavily_crawl", "tavily_extract"]
     kinds = [(d["marker"], d["source_kind"]) for e, d in frames if e == "citation"]
     assert kinds == [("U1", "user_text"), ("W1", "pasted_url")]
-    assert frames[-1] == (
-        "done",
-        {
-            "status": "completed",
-            "answer_status": "complete",
-            "turn_id": "unknown-shapes",
-            "summary": {"hops": 1, "llm_calls_routed": 0, "citations": 2},
-        },
-    )
+    end = next(d for e, d in frames if e == "trace" and d["type"] == "turn_end")
+    assert frames[-1][0] == "done" and frames[-1][1]["status"] == "completed"
+    summary = {k: v for k, v in end.items() if k in SUMMARY_FIELDS}
+    assert frames[-1][1]["summary"] == summary and summary["answer_status"] == "complete"
     assert history["status"] == "ok" and len(history["messages"]) == 2
     assert [c["marker"] for c in history["messages"][1]["citations"]] == ["U1", "W1"]
