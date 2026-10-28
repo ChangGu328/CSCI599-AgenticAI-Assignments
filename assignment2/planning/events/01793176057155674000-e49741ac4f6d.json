@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "e2e29a92549c2363e00b1431cf92e151def7a6b5",
+  "id": "01793176057155674000-e49741ac4f6d",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Review finding F1: search_corpus reports the header facts of every PEP the call names (pep_numbers) before those of the returned chunks, so a license-excluded PEP, which has no chunks, shows its status and Python-Version as its notice promises; the facts already read for the notices are reused. The sample corpus's excluded PEP 4 gains Python-Version 2.7. tests/app/test_m6_excluded_pep_facts.py fails on 52d0e8f.",
+  "timestamp_utc": "2026-10-28T08:27:37.155687+00:00"
+}

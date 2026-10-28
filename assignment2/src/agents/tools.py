@@ -265,22 +265,27 @@ def _excluded_notices(infos: dict[int, DocumentInfo]) -> list[str]:
     return [notice for info in infos.values() if (notice := info.excluded_notice())]
 
 
-async def _header_facts(deps: ToolDeps, numbers: list[int]) -> list[str]:
-    """The header facts of the given PEPs, in first-seen order; none when the metadata
-    database cannot be read (the chunks are still returned)."""
+async def _header_facts(
+    deps: ToolDeps, numbers: list[int], known: dict[int, DocumentInfo] | None = None
+) -> list[str]:
+    """The header facts of the given PEPs, in first-seen order. `known` holds facts
+    already read; the rest are looked up, and none is shown when the metadata database
+    cannot be read (the chunks are still returned)."""
     wanted = list(dict.fromkeys(numbers))
-    if not wanted:
-        return []
-    try:
-        infos = await asyncio.to_thread(deps.documents.info, wanted)
-    except DocumentError:
-        return []
+    infos = dict(known or {})
+    missing = [number for number in wanted if number not in infos]
+    if missing:
+        try:
+            infos.update(await asyncio.to_thread(deps.documents.info, missing))
+        except DocumentError:
+            pass
     return [infos[number].facts() for number in wanted if number in infos]
 
 
 async def _search_corpus(args: SearchCorpusArgs, deps: ToolDeps, agent: str) -> ToolOutput:
     pep_filter = sorted({n for n in (args.pep_numbers or []) if 0 <= n <= 9999})
     notices: list[str] = []
+    infos: dict[int, DocumentInfo] | None = None
     if pep_filter:
         try:
             infos = await asyncio.to_thread(deps.documents.info, pep_filter)
@@ -338,7 +343,11 @@ async def _search_corpus(args: SearchCorpusArgs, deps: ToolDeps, agent: str) -> 
         if chunks
         else "search_corpus found no matching chunks."
     )
-    facts = await _header_facts(deps, [chunk.pep_number for chunk, _ in chunks])
+    # The PEPs the call named come first, so a license-excluded PEP, which has no
+    # chunks, still shows the header facts its notice says are available (F1).
+    facts = await _header_facts(
+        deps, [*pep_filter, *(chunk.pep_number for chunk, _ in chunks)], known=infos
+    )
     if facts:
         summary += " Header facts of these PEPs (metadata database): " + "; ".join(facts) + "."
     return ToolOutput(

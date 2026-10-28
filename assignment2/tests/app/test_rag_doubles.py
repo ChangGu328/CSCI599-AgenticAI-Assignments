@@ -137,6 +137,7 @@ def sample_peps() -> dict[int, str]:
             4,
             "Restricted Document",
             [("Body", "Spaces tabs wheels coroutines and everything else.")],
+            extra_headers="Python-Version: 2.7",
             copyright_text="This document is licensed under the Open Publication License.",
         ),
     }
