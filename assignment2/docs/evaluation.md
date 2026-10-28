@@ -136,6 +136,21 @@ recall, but the OpenAI judge rates context precision higher than the Anthropic j
 in every configuration (for example 0.949 against 0.807 for `routed`), so context
 precision depends noticeably on the judge.
 
+**Evaluated build.** The run scored the application at commit
+`57fb809d0ac1f184f88876ecaccffad2d50b775c`. The application files are every
+`src/**/*.py` outside the evaluator (`src/eval/`), plus `static/*`, `main.py`,
+`uv.lock`, `requirements.txt`, and `data/corpus/*`: 78 files. Their digest is
+`22cbea3f572958fed2c180ee203d3bc5a54d25dafd2f861ca7be89242f37efc3`, the SHA-256 of
+one `<path>:<sha256>` line per file in sorted path order, recorded under
+`source_digests` in the run report. These files are identical to those of the M6
+merge on main (`02d9a38`). The scores describe a build only if its application
+digest is the same; a build with any changed application file was not scored by
+this run. To print the digest of a checkout, run from the assignment directory:
+
+```bash
+uv run python -c "from src.eval.ragas_eval import source_digests; print(source_digests()['application_digest'])"
+```
+
 The tables below are rendered from the run report by `src.eval.render`, and a test
 fails if they drift from it. Every answer, the response as scored, every context, and
 every judge score are in `evaluation/m9/ragas_run_20261028T060521Z_samples.json`.
