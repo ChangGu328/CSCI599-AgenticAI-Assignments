@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T091407Z-m8-resume-brief.md",
+      "sha256": "3892c786ff5f100c473950cae394b8892b8d786f5637458d620df8e87c3c6ac5"
+    }
+  ],
+  "git_commit": "0dacc2813d85f7d3ca6503f8c130db1902b9ace6",
+  "id": "01793178872712795000-073b06e6c5ac",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator brief resuming M8 before the M6 fixes merge: records, merge main 8574668, offline checks, fit deploy.sh to M7 (ignore file, index VACUUM and freelist check, SDK import delay if cheap), Batch A under the 05:45:32Z approval with a value-free step log, a live mode of the held-out runner tested with doubles, and the attribution choice; freeze, build, deploy, and suite B wait for the fixes merge.",
+  "timestamp_utc": "2026-10-28T09:14:32.712837+00:00"
+}
