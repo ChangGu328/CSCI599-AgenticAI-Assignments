@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T011449Z-m10-coordinator-approves-g61-and-plan-edits.md",
+      "sha256": "f45a3120d0cf8efb5ec61cffe46ea173ae6e3fa94dcb86000cb98526fc9b03ca"
+    }
+  ],
+  "git_commit": "21f2cd549eeeab4bf15ef0ff426200b58d52bb83",
+  "id": "01793150116978135000-229a5bcf1215",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator approval (read 01:14:49Z, not stated as an owner decision): G61 release linkage approved as proposed (one accepted commit C, revision label commit-sha, deterministic ZIP from Z, production-file equality between C and Z, immutable release manifest, new check T-PKG-04, MILESTONES rule that a production-file change after M8 acceptance means a redeploy, T-LIVE-01 to T-LIVE-09, GT-01 to GT-15, and a fresh held-out suite) and the compare subcommand; plan edits 1 to 5 approved under an M10 ADR with snapshots; G35 left to the owner, nothing built for it; M6 merges first, then this branch merges origin/main and re-syncs architecture.md.",
+  "timestamp_utc": "2026-10-28T01:15:16.978151+00:00"
+}

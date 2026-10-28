@@ -101,7 +101,7 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 | --- | --- | --- | --- | --- | --- |
 | T-CON-01 | Dockerfile contract | Static check, no Docker needed (runs in CI) | Multi-stage, `python:3.13-slim`, non-root `USER`, `PORT` binding, `requirements.txt` install | offline | M7 |
 | T-CON-02 | Local image acceptance | Build the image, run it with named credentials, repeat the native suites | All pass; index present; no `.env` or keys in the image | live | M7 |
-| T-DEP-01 | Fresh-project deploy commands | Walk the README commands as a checklist and record which ran | Every required step present and run at least once | review, live | M8, M10 |
+| T-DEP-01 | Fresh-project deploy commands | Walk the README commands as a checklist and record which ran, starting from the source ZIP with the index build (`ingest build`, then `verify_index`) before the image build (ADR 0071) | Every required step present, in order, including the index build, and run at least once | review, live | M8, M10 |
 | T-DEP-02 | Service settings | Read the deployed revision settings | Timeout covers the turn deadline; concurrency, instances, memory, and probe as documented | live | M8 |
 | T-LIVE-01 | Live smoke | `verify_live --url` | Health 200, page loads, RAG answer with citations | live | M8, M10 |
 | T-LIVE-02 | Deployed UI | Browser on the live URL | Full chat flow works against the deployed backend | browser | M8 |
@@ -118,9 +118,9 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 | Check | Verifies | Method | Pass criterion | Mode | Milestone |
 | --- | --- | --- | --- | --- | --- |
 | T-DOC-01 | Architecture document | Checklist plus drift tests | Diagram, agent responsibilities and tools, per-agent model and provider, routing table, RAG shape, state schema, durable-state design, MCP rationale | review | M10 |
-| T-DOC-02 | State schema matches code | Test compares documented fields with the state type | Identical field sets | offline | M4, M10 |
-| T-DOC-03 | Chunking documented | Test compares documented values with configuration | Identical values | offline | M2, M10 |
-| T-DOC-04 | Routing table matches router | Test compares the table with the rule table | Identical rules | offline | M3, M10 |
+| T-DOC-02 | State schema matches code | Test compares the fields documented in `docs/architecture.md` with the state type (`tests/app/test_architecture_doc.py`; ADR 0071) | Identical field sets | offline | M4, M10 |
+| T-DOC-03 | Chunking documented | Test compares the values documented in `docs/architecture.md` with configuration (`tests/app/test_architecture_doc.py`; ADR 0071) | Identical values | offline | M2, M10 |
+| T-DOC-04 | Routing table matches router | Test compares the tiers, rules, thresholds, and prices in `docs/architecture.md` with the router (`tests/app/test_architecture_doc.py`; ADR 0071) | Identical rules | offline | M3, M10 |
 | T-DOC-05 | MCP sharing rationale | Review | Section present and accurate | review | M10 |
 | T-DOC-06 | Process log | Word count and headings; owner confirmation | 200-300 words; four required sections; owner-authored | review | M10 |
 | T-DOC-07 | README | Checklist | Setup, local run, deploy, provider requirements, cost and access, live URL | review | M10 |
@@ -131,8 +131,9 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 | T-EVAL-04 | Cost per query | Token usage times dated prices; bills where available | Per-query and per-role cost with the price date and source | live, review | M9 |
 | T-EVAL-05 | Provider comparison | Same question set per provider with the evaluation-only override | Quality, latency, and cost compared | live | M9 |
 | T-PKG-01 | Pinned dependencies | Parse `requirements.txt`; compare with the lockfile | Every line pinned with `==`; consistent | offline | M1, M10 |
-| T-PKG-02 | ZIP contents | Packaging tool plus Gitleaks on the extracted ZIP | No `.env`, secrets, or generated index; required files present | offline | M10 |
-| T-PKG-03 | Clean reproduction | Extract the ZIP into an empty directory; install; test; run | All pass without the repository | live | M10 |
+| T-PKG-02 | ZIP contents | `package_source.py build --final` and `verify`, plus Gitleaks on the extracted ZIP with the shipped `.gitleaks.toml`; the default-rule result is recorded as well (ADR 0071) | No `.env`, secrets, or generated index; the shipped-config scan finds nothing; every required file present: `README.md`, `PROCESS_LOG.md`, `requirements.txt`, `.env.example`, `main.py`, `Dockerfile`, `deploy.sh`, `docs/architecture.md`, `docs/evaluation.md`, `src/eval/ragas_eval.py`, `static/index.html`, `static/app.js`, `static/styles.css`, `pyproject.toml`, `uv.lock`, `.python-version`, `data/corpus/manifest-v2.json` | offline | M10 |
+| T-PKG-03 | Clean reproduction | `package_source.py reproduce`: extract the ZIP into an empty directory outside any repository; install with uv and with pip; verify the corpus and chunk plan for free (`ingest estimate`); rebuild the metadata database (`ingest build-db`) and run `verify_index` with the paid build's index supplied, or run the paid `ingest build`; run the tests; start the app; after M7, build the image from the extracted ZIP with the index and check that the index is in the image and `/health` reports it (ADR 0071) | All pass without the repository | live | M10 |
+| T-PKG-04 | Release linkage (ADR 0071) | `package_source.py compare` between the accepted commit C (the build that passed the M8 live checks) and the ZIP's commit Z, and between C and the commit of every acceptance evidence file; read the deployed revision's `commit-sha` label and image digest with value-free formats; save an immutable release manifest | Production files identical in every comparison; the revision label equals C; the release manifest records C, Z, the ZIP and internal-manifest digests, the image digest, and the revision | offline, live | M10 |
 
 ## 10. Obvious grader tasks
 

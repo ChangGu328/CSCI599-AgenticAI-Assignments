@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0071-snapshot-20261028.md",
+      "sha256": "ba3aa1f7c6bce43273bbdc1fa8a525441383bace2b5d2cd2737f9d24d6937bcd"
+    }
+  ],
+  "git_commit": "21f2cd549eeeab4bf15ef0ff426200b58d52bb83",
+  "id": "01793150235781561000-5f5a654ed88c",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0071 (coordinator approval 01:14:49Z): release linkage (accepted commit C, revision label commit-sha, deterministic ZIP from Z, production-file equality between C and Z via package_source.py compare, immutable release manifest), new check T-PKG-04 and requirement SUB-14, the M8 rule that a production-file change after acceptance means a redeploy, T-LIVE-01 to T-LIVE-09, GT-01 to GT-15, and a fresh held-out suite; plan edits to T-PKG-02, T-PKG-03, DEP-04 and T-DEP-01, T-DOC-02 to T-DOC-04, and a historical note on IMPLEMENTATION_PLAN.md. The production-file set leaves out src/eval/ and adds .dockerignore and .gcloudignore.",
+  "timestamp_utc": "2026-10-28T01:17:15.781589+00:00"
+}

@@ -118,9 +118,16 @@ everything.
 - Requirements: DEP-01 to DEP-04, DEP-09, DEP-11, DEP-12, UI-07, ORCH-10,
   ROUTE-07, MCP-04, MCP-05, SUB-01.
 - Deliverables: `deploy.sh`, `scripts/verify_live.py`, the deployment ADR, and live
-  evidence. Cloud actions need explicit owner approval at the time.
+  evidence. Cloud actions need explicit owner approval at the time. `deploy.sh`
+  builds from one commit, records the image digest, and labels the revision
+  `commit-sha=<commit>` (ADR 0071).
 - Exit checks: T-DEP-01, T-DEP-02, T-LIVE-01 to T-LIVE-09, T-REL-02 (live),
   T-SEC-02, T-UI-06 (live), and GT-01 to GT-15 against the live URL.
+- Rule after acceptance (ADR 0071): the commit whose image passes these checks is the
+  accepted commit C. Any later change to a production file (the set that
+  `scripts/package_source.py compare` checks) means a redeploy, a rerun of T-LIVE-01
+  to T-LIVE-09 and GT-01 to GT-15 against the new revision, and a fresh,
+  independently authored held-out suite; the new commit becomes C.
 
 ## M9 Evaluation report
 
@@ -135,9 +142,11 @@ everything.
 
 - Branch: `a2/m10-submission`.
 - Requirements: ORCH-06, RAG-02, ROUTE-03, MCP-03, DEP-04, DEP-08, SUB-01 to
-  SUB-13.
+  SUB-14.
 - Deliverables: `docs/architecture.md`, `README.md`, the owner's `PROCESS_LOG.md`,
-  the final rubric audit, the source ZIP, and the release manifest.
+  the final rubric audit, the source ZIP, and the release manifest that ties the ZIP
+  and the deployed revision to the accepted commit (ADR 0071).
 - Exit checks: T-DOC-01 to T-DOC-08, T-DEP-01 (final README commands),
-  T-ROUTE-06 (final model IDs), T-PKG-01, T-PKG-02, T-PKG-03, T-SEC-01, T-FND-01,
-  T-AUDIT-01, and a final live health check (T-LIVE-01) on the day of submission.
+  T-ROUTE-06 (final model IDs), T-PKG-01, T-PKG-02, T-PKG-03, T-PKG-04, T-SEC-01,
+  T-FND-01, T-AUDIT-01, and a final live health check (T-LIVE-01) on the day of
+  submission.

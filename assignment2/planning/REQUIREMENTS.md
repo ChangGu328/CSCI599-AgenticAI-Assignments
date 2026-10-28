@@ -77,7 +77,7 @@ something that must not happen.
 | DEP-01 | "Live Cloud Run URL responds to arbitrary reasonable queries"; Papa's rule | A public URL passes the held-out arbitrary-query suite and the grader-task suite. | T-LIVE-03, T-LIVE-09 | M8 |
 | DEP-02 | "Deployment handles cold-start behavior without request failure" | The first request after a forced new instance succeeds. | T-LIVE-06 | M8 |
 | DEP-03 | "Environment variables and credentials are managed outside source code"; Section 3.6 | Only placeholders are in Git. Secrets go through Secret Manager or deploy-time variables and never into images or logs. | T-SEC-01, T-SEC-02, T-SEC-03 | M0, M7, M8 |
-| DEP-04 | "README documents deploy commands that a TA can run against a fresh GCP project" | Every enablement, IAM, store, secret, build, deploy, and verify command is listed in order. | T-DEP-01 | M8, M10 |
+| DEP-04 | "README documents deploy commands that a TA can run against a fresh GCP project" | Every enablement, IAM, store, secret, index build, image build, deploy, and verify command is listed in order. The index build (`ingest build`, paid, about USD 0.07, needing `OPENAI_API_KEY` and GitHub access, then `verify_index`) comes before the image build, because the source ZIP excludes the index (ADR 0071). | T-DEP-01 | M8, M10 |
 | DEP-05 | "If durable multi-turn state is claimed, an external durable persistence mechanism ... is implemented and documented"; Section 4.4 | Firestore (or the confirmed store) persists the state, and the state survives instance replacement. | T-STATE-01, T-LIVE-07, T-DOC-01 | M6, M8 |
 | DEP-06 | trap: "Deployment responds only to the student's rehearsed queries" | The held-out suite is authored independently after the code freeze. | T-LIVE-03 | M6, M8 |
 | DEP-07 | trap: "Application claims durable multi-turn state but stores it only in process memory" | No durability claim is made for in-process or local-only state. | T-STATE-01, T-LIVE-07 | M6, M8 |
@@ -116,6 +116,7 @@ something that must not happen.
 | SUB-11 | Instructor `cost_analysis.md` method | A dated per-role cost record: provider, model, tokens, price used, embedding, Tavily, Cloud Run, persistence. | T-EVAL-04 | M9 |
 | SUB-12 | Standalone delivery (repository rule) | The assignment runs from its own directory with no parent files, and commits touch only `assignment2/`. | T-PKG-03, T-FND-01 | M0, M10 |
 | SUB-13 | Owner goal: full marks on every criterion | A final rubric audit links passing evidence to every requirement in this file before submission. | T-AUDIT-01 | M10 |
+| SUB-14 | Release linkage (repository rule; audit G61, ADR 0071) | The submitted ZIP and the deployed revision are tied to the accepted build: production files identical, the revision labeled with the commit, and the digests in an immutable release manifest. A production-file change after the M8 acceptance requires a redeploy and the live reruns. | T-PKG-04 | M10 |
 
 ## 8. Reliability and security (supporting several criteria)
 
