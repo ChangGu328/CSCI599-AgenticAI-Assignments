@@ -441,9 +441,12 @@ has_binding() { # has_binding <get-iam-policy command...> -- MEMBER ROLE
   done
   member=$2
   role=$3
-  [ -n "$("${cmd[@]}" --quiet --flatten='bindings[].members' \
-    --filter="bindings.members:$member AND bindings.role:$role" \
-    --format='value(bindings.role)' 2>/dev/null)" ]
+  # No --filter: `gcloud storage buckets get-iam-policy` does not take one. Each line is
+  # "role<TAB>member", matched exactly.
+  "${cmd[@]}" --quiet --flatten='bindings[].members' \
+    --format='value(bindings.role,bindings.members)' 2>/dev/null |
+    awk -F '\t' -v role="$role" -v member="$member" \
+      '$1 == role && $2 == member { found = 1 } END { exit found ? 0 : 1 }'
 }
 
 check_cloud() {

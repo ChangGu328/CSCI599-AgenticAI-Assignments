@@ -1,0 +1,131 @@
+{
+  "schema": "a2-m8-deploy-record/2",
+  "mode": "setup-only",
+  "started_at": "2026-10-28T09:56:10+00:00",
+  "finished_at": "2026-10-28T09:56:42+00:00",
+  "exit_code": 0,
+  "project": "csci599-agenticai-510708",
+  "region": "us-west2",
+  "service": "csci599-a2",
+  "source_commit": "51ed3b7a2a16d999215c33f717b1b739d539bf1e",
+  "source_dirty": "yes",
+  "steps": [
+    {
+      "kind": "command",
+      "result": "ok",
+      "step": "+ gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com firestore.googleapis.com secretmanager.googleapis.com iam.googleapis.com cloudresourcemanager.googleapis.com storage.googleapis.com --project csci599-agenticai-510708"
+    },
+    {
+      "kind": "resource",
+      "result": "exists",
+      "step": "Artifact Registry repository csci599-a2"
+    },
+    {
+      "kind": "command",
+      "result": "ok",
+      "step": "+ gcloud artifacts repositories update csci599-a2 --location us-west2 --project csci599-agenticai-510708 --update-labels app=csci599-a2"
+    },
+    {
+      "kind": "resource",
+      "result": "created",
+      "step": "staging bucket gs://csci599-agenticai-510708-csci599-a2-build"
+    },
+    {
+      "kind": "command",
+      "result": "ok",
+      "step": "+ gcloud storage buckets update gs://csci599-agenticai-510708-csci599-a2-build --update-labels app=csci599-a2"
+    },
+    {
+      "kind": "resource",
+      "result": "created",
+      "step": "runtime service account csci599-a2-runtime@csci599-agenticai-510708.iam.gserviceaccount.com"
+    },
+    {
+      "kind": "resource",
+      "result": "created",
+      "step": "build service account csci599-a2-build@csci599-agenticai-510708.iam.gserviceaccount.com"
+    },
+    {
+      "kind": "command",
+      "result": "ok",
+      "step": "+ gcloud projects add-iam-policy-binding csci599-agenticai-510708 --member serviceAccount:csci599-a2-runtime@csci599-agenticai-510708.iam.gserviceaccount.com --role roles/datastore.user --condition None --format none"
+    },
+    {
+      "kind": "command",
+      "result": "ok",
+      "step": "+ gcloud projects add-iam-policy-binding csci599-agenticai-510708 --member serviceAccount:csci599-a2-build@csci599-agenticai-510708.iam.gserviceaccount.com --role roles/logging.logWriter --condition None --format none"
+    },
+    {
+      "kind": "command",
+      "result": "ok",
+      "step": "+ gcloud artifacts repositories add-iam-policy-binding csci599-a2 --location us-west2 --project csci599-agenticai-510708 --member serviceAccount:csci599-a2-build@csci599-agenticai-510708.iam.gserviceaccount.com --role roles/artifactregistry.writer --condition None --format none"
+    },
+    {
+      "kind": "command",
+      "result": "ok",
+      "step": "+ gcloud storage buckets add-iam-policy-binding gs://csci599-agenticai-510708-csci599-a2-build --member serviceAccount:csci599-a2-build@csci599-agenticai-510708.iam.gserviceaccount.com --role roles/storage.objectViewer --format none"
+    },
+    {
+      "kind": "command",
+      "result": "ok",
+      "step": "+ gcloud iam service-accounts add-iam-policy-binding csci599-a2-runtime@csci599-agenticai-510708.iam.gserviceaccount.com --project csci599-agenticai-510708 --member user:<deployer account> --role roles/iam.serviceAccountUser --condition None --format none"
+    },
+    {
+      "kind": "command",
+      "result": "ok",
+      "step": "+ gcloud iam service-accounts add-iam-policy-binding csci599-a2-build@csci599-agenticai-510708.iam.gserviceaccount.com --project csci599-agenticai-510708 --member user:<deployer account> --role roles/iam.serviceAccountUser --condition None --format none"
+    },
+    {
+      "kind": "resource",
+      "result": "exists",
+      "step": "Firestore database (default) (native mode)"
+    },
+    {
+      "kind": "check",
+      "result": "ok",
+      "step": "secret csci599-a2-openai-api-key exists"
+    },
+    {
+      "kind": "command",
+      "result": "ok",
+      "step": "+ gcloud secrets add-iam-policy-binding csci599-a2-openai-api-key --project csci599-agenticai-510708 --member serviceAccount:csci599-a2-runtime@csci599-agenticai-510708.iam.gserviceaccount.com --role roles/secretmanager.secretAccessor --condition None --format none"
+    },
+    {
+      "kind": "check",
+      "result": "ok",
+      "step": "secret csci599-a2-anthropic-api-key exists"
+    },
+    {
+      "kind": "command",
+      "result": "ok",
+      "step": "+ gcloud secrets add-iam-policy-binding csci599-a2-anthropic-api-key --project csci599-agenticai-510708 --member serviceAccount:csci599-a2-runtime@csci599-agenticai-510708.iam.gserviceaccount.com --role roles/secretmanager.secretAccessor --condition None --format none"
+    },
+    {
+      "kind": "check",
+      "result": "ok",
+      "step": "secret csci599-a2-google-api-key exists"
+    },
+    {
+      "kind": "command",
+      "result": "ok",
+      "step": "+ gcloud secrets add-iam-policy-binding csci599-a2-google-api-key --project csci599-agenticai-510708 --member serviceAccount:csci599-a2-runtime@csci599-agenticai-510708.iam.gserviceaccount.com --role roles/secretmanager.secretAccessor --condition None --format none"
+    },
+    {
+      "kind": "check",
+      "result": "ok",
+      "step": "secret csci599-a2-tavily-api-key exists"
+    },
+    {
+      "kind": "command",
+      "result": "ok",
+      "step": "+ gcloud secrets add-iam-policy-binding csci599-a2-tavily-api-key --project csci599-agenticai-510708 --member serviceAccount:csci599-a2-runtime@csci599-agenticai-510708.iam.gserviceaccount.com --role roles/secretmanager.secretAccessor --condition None --format none"
+    }
+  ],
+  "counts": {
+    "created": 3,
+    "exists": 2,
+    "ok": 17
+  },
+  "deploy": {},
+  "value_free": "No credential value is ever read; IAM policies are written with --format none."
+}

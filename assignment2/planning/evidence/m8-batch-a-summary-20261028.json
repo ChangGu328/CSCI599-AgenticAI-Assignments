@@ -1,0 +1,25 @@
+{
+  "schema": "a2-m8-batch-a-summary/1",
+  "approval": [
+    "planning/prompts/2026-10-28T054532Z-m8-setup-settings-budget-approval.md (owner, relayed, 05:45:32Z)",
+    "planning/prompts/2026-10-28T095446Z-owner-approves-batch-a-deploy-asap.md (owner, in this session)"
+  ],
+  "command": "./deploy.sh --setup-only --yes --project csci599-agenticai-510708 --record <path>",
+  "commands_match_approved_listing": "the gcloud commands of the dry run equal the 4274fdc listing (diffed at ff6cc41 by the coordinator and at b3ec8b3 by this session)",
+  "record": "planning/evidence/m8-batch-a-setup-record-20261028.json",
+  "exit_code": 0,
+  "created": [
+    "staging bucket gs://csci599-agenticai-510708-csci599-a2-build",
+    "runtime service account csci599-a2-runtime@csci599-agenticai-510708.iam.gserviceaccount.com",
+    "build service account csci599-a2-build@csci599-agenticai-510708.iam.gserviceaccount.com"
+  ],
+  "found_existing": [
+    "Artifact Registry repository csci599-a2",
+    "Firestore database (default) (native mode)"
+  ],
+  "change_commands_ok": 13,
+  "change_commands_failed": 0,
+  "t_dep_01_limitation": "Fresh-project proof option B (ADR 0083): this ran in the shared project, which already had run, cloudbuild, artifactregistry, firestore, secretmanager, iam, and storage enabled, the csci599-a2 Artifact Registry repository, and the Firestore (default) database. For those steps the run proves only that rerunning them is safe, not that they work on an empty project. cloudresourcemanager was newly enabled by this run; the bucket, both service accounts, and all ten IAM bindings are new.",
+  "not_touched": "No Assignment 1 resource (csci599-a1, the csci599 repository, csci599-a1-runtime).",
+  "post_setup_check": "./deploy.sh --check after this run reported one false FAIL for the bucket binding (the check passed --filter, which gcloud storage buckets get-iam-policy does not take; the binding exists, read value-free); the check is fixed in the same commit and rerun next."
+}

@@ -331,6 +331,22 @@ def test_local_check_names_missing_container_files_and_index(fake_gcloud: dict[s
     assert "src.rag.ingest build" in result.stdout
 
 
+RUNTIME = f"serviceAccount:csci599-a2-runtime@{PROJECT}.iam.gserviceaccount.com"
+BUILD = f"serviceAccount:csci599-a2-build@{PROJECT}.iam.gserviceaccount.com"
+# LABELED TEST DOUBLE output of `get-iam-policy --flatten --format=value(role,members)`.
+IAM_POLICY_LINES = "".join(
+    f"{role}\t{member}\n"
+    for role, member in (
+        ("roles/owner", "user:someone@example.com"),
+        ("roles/datastore.user", RUNTIME),
+        ("roles/logging.logWriter", BUILD),
+        ("roles/artifactregistry.writer", BUILD),
+        ("roles/storage.objectViewer", BUILD),
+        ("roles/secretmanager.secretAccessor", RUNTIME),
+    )
+)
+
+
 def cloud_rules(*, secret_state: str = "ENABLED") -> list[dict[str, Any]]:
     apis = "\n".join(
         f"{name}.googleapis.com"
@@ -349,7 +365,7 @@ def cloud_rules(*, secret_state: str = "ENABLED") -> list[dict[str, Any]]:
         {"contains": ["meta", "list-files-for-upload"], "stdout": CLEAN_UPLOAD},
         {"contains": ["projects", "describe"], "stdout": PROJECT + "\n"},
         {"contains": ["services", "list", "--enabled"], "stdout": apis + "\n"},
-        {"contains": ["get-iam-policy"], "stdout": "roles/x\n"},
+        {"contains": ["get-iam-policy"], "stdout": IAM_POLICY_LINES},
         {
             "contains": ["firestore", "databases", "describe"],
             "stdout": "FIRESTORE_NATIVE\tus-west2\n",
@@ -722,3 +738,20 @@ def test_record_is_refused_with_dry_run_or_check(fake_gcloud: dict[str, Any]) ->
             fake_gcloud["env"],
         )
         assert result.returncode == 2 and "--record goes with a run" in result.stderr
+
+
+def test_cloud_check_fails_when_a_binding_names_another_member(
+    fake_gcloud: dict[str, Any],
+) -> None:
+    root = tree(fake_gcloud["tmp"])
+    rules = cloud_rules()
+    policy = IAM_POLICY_LINES.replace(
+        f"roles/datastore.user\t{RUNTIME}", "roles/datastore.user\tuser:x"
+    )
+    rules = [r if r["contains"] != ["get-iam-policy"] else {**r, "stdout": policy} for r in rules]
+    set_rules(fake_gcloud, rules)
+    result = run(root / "deploy.sh", ["--check", "--project", PROJECT], fake_gcloud["env"])
+    assert result.returncode == 1
+    assert "FAIL runtime account lacks roles/datastore.user" in result.stdout
+    assert "PASS build account can read the staged source" in result.stdout
+    assert not [c for c in calls(fake_gcloud) if any(a.startswith("--filter") for a in c["args"])]
