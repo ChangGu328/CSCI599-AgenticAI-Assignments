@@ -1,0 +1,27 @@
+......................                                                   [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[a_script_src]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[b_link_stylesheet]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[c_img_src]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[d_url_in_other_element]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[protocol_relative_script]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[base]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[meta_refresh]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[form_action]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[button_formaction]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[img_srcset]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[video_poster]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[object_data]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[style_attribute_url]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[inline_style_import]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[url_in_comment]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[url_in_data_attribute]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[second_example_url]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[css_import]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[css_url]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[css_protocol_relative_url]
+PASSED tests/app/test_api_app.py::test_the_other_origin_check_fails_on_each_way_to_another_origin[app_js_fetch]
+PASSED tests/app/test_api_app.py::test_the_page_is_three_vanilla_static_files_with_no_build_output
+22 passed in 0.93s
+exit 0

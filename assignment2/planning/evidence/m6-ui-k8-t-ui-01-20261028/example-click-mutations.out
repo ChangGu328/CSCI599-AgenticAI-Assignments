@@ -1,0 +1,5 @@
+none: app.js sha256 3097a819fd98bda2, pytest exit 0, 1 passed in 0.35s
+fetches_the_url: app.js sha256 6a73dcbf546c88e0, pytest exit 1, 1 failed in 0.16s
+E       AssertionError: assert {'api/chat', ...al/venv.html'} == {'api/chat', 'health'}
+navigates: app.js sha256 7b649db61c2e82e0, pytest exit 1, 1 failed in 0.17s
+E       AssertionError: assert 'https://docs...ial/venv.html' == 'http://127.0.0.1:8765/'
