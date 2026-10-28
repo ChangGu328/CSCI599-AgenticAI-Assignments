@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T040808Z-delivery-priority-review-depth-m8.md",
+      "sha256": "acccfa2e6542d88f84db24f5a635a95685b554c6216984e8c4bfaaae531734e3"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793160946867419000-920f644dbeca",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Committed unchanged the owner's 04:05:48Z and 04:08:08Z decisions relayed by the coordinator: prioritize delivery; hybrid review depth for the remaining heads; start the M8 preparation session now, with no deploy before the M7 gate and the owner entering secret values personally.",
+  "timestamp_utc": "2026-10-28T04:15:46.867431+00:00"
+}
