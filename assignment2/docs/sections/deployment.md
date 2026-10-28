@@ -315,42 +315,87 @@ uv run --frozen python -m src.eval.heldout --suite <sealed suite> --expect-sha25
 A live turn's cost there is its `llm_call` sum, because the `/health` spend meter counts
 one instance. The browser part of T-LIVE-02 is a separate browser run.
 
-## Keeping the URL answering through grading (proposals)
+## Keeping the URL answering through grading
 
-Pending the owner (ADR 0081, section 7): a daily `smoke` run (health, a corpus turn, a
-web turn, and an Anthropic call) through grade release and the regrade window; a Cloud
-Monitoring uptime check on `/health` that matches `"status":"ok"`; a billing budget
-alert; a record of the remaining Tavily credits and provider spend limits before
-submission; no key rotation during the window; and, optionally, one minimum instance
-for the window.
+One instance stays warm through grading (owner, 2026-10-28T11:09:56Z; the Instances row
+above). Still proposals, pending the owner (ADR 0081, section 7): a daily `smoke` run
+(health, a corpus turn, a web turn, and an Anthropic call) through grade release and
+the regrade window; a Cloud Monitoring uptime check on `/health` that matches
+`"status":"ok"`; a billing budget alert; a record of the remaining Tavily credits and
+provider spend limits before submission; and no key rotation during the window.
 
 ## Verified live, and what is not
 
 The service runs revision `csci599-a2-00004-czm` with one instance kept warm through
-grading (`planning/evidence/m8-settled-service-20261028.json`).
+grading (`planning/evidence/m8-settled-service-20261028.json`). Every M8 revision
+serves the same image, `sha256:4bed118e...`, built once by Cloud Build.
 
 Passed on the deployed service (reports in `planning/evidence/m8-live-*`): the settings
 read (T-DEP-02), the smoke and full groups (T-LIVE-01, -04, -05, -08, -09, T-REL-02 with
 ten concurrent streams, T-UI-06, T-SEC-02, and the grader tasks GT-02 to GT-15 except
-GT-01), and durable memory across a redeploy (T-LIVE-07, GT-05, GT-13).
+GT-01), durable memory across a redeploy (T-LIVE-07, GT-05, GT-13), the cold-start
+group (T-LIVE-06, GT-01; one sample per path, below), and the browser part of T-LIVE-02
+(`planning/evidence/m8-live-browser-t-live-02-20261028.json`). The live spoof probe
+also passed: behind Google's front end, spoofed `X-Forwarded-For` headers (one hop,
+two hops on one line, two field lines) did not escape the per-client limit
+(`planning/evidence/m8-live-spoof-20261028.json`).
 
-Known limitations and open items:
+Failed: the sealed held-out suite B (T-LIVE-03), run once on revision
+`csci599-a2-00002-ngw` (the same image). 12 cases ran: 11 passed, 1 failed, 0
+inconclusive, 0 system errors; 42 of 43 criteria passed; USD 0.959. The suite passes
+only when every case passes, so its result is `passed: false`
+(`planning/evidence/m8-suite-b-summary-20261028.json`).
+
+- The failure: case B05 (compound), criterion B05-c1, needs two or more specialized
+  agents in turn 1. The judge found that the supervisor routed the question to the
+  Research Agent and then finished.
+- The owner's decision (2026-10-28T11:34:56Z,
+  `planning/prompts/2026-10-28T113456Z-m8-suite-b-b05-record-and-disclose.md`): the
+  result is disclosed unchanged, with no routing fix, no rerun, and no re-acceptance.
+  Under the held-out protocol a fix would turn suite B into regression evidence and
+  need a fresh suite.
+- Compound routing worked live elsewhere. The full run's two multi-agent turns
+  (T-LIVE-04, `planning/evidence/m8-live-full-20261028.json`) were
+  `web-compound-two-agents` (Research Agent, then Summary Agent) and
+  `compound-data-research` (Data Agent, then Research Agent). The page's compound
+  example ("How many Standards Track PEPs are currently Accepted, and what problem
+  does PEP 701 solve?") went to the Data Agent, then the Research Agent, in M4's live
+  run (`planning/evidence/m4-live-20261027T080108Z.json`, native, not on Cloud Run).
+- The risk that remains: other compound questions may reach one agent only (audit
+  G2, G24).
+
+Cold-start figures (T-LIVE-06, GT-01), measured at minimum 0 instances, one sample per
+entry path (`planning/evidence/m8-live-cold-20261028.json`). Each sample started a new
+instance.
+
+| Entry path | Page | First byte | First token | Done |
+| --- | --- | --- | --- | --- |
+| Page first, then the page's web example | 5.8 s | 0.16 s | 46.4 s | 48.5 s |
+| Chat request first | | 10.3 s | 27.4 s | 28.5 s |
+
+The turn times include the turn's own work (the web example made five Tavily
+searches). Grading runs at minimum 1, so a grader normally reaches the warm
+instance. A cold start still happens when traffic adds a second or third instance or
+when Cloud Run replaces the warm one.
+
+Known limitations:
 
 - J9: the first turn on a fresh instance waits 1.4 to 2.2 s while the provider SDKs
-  import (ADR 0086).
-- The cold-start check (T-LIVE-06, GT-01) runs one sample per entry path, not three,
-  under the owner's instruction to deploy quickly (audit G37 asked for three).
-- Inside the image, two held-out runner tests fail because the image has no `git`; the
-  app does not use it (`planning/evidence/m8-container-amd64-20261028/summary.json`).
+  import (ADR 0086). Not fixed.
+- Inside the image, two held-out runner tests fail because the image has no `git`;
+  the app does not use it, and the runner runs on the development machine
+  (`planning/evidence/m8-container-amd64-20261028/summary.json`). Not fixed: the fix
+  changes the frozen evaluator.
 - The fresh-project proof uses the shared project (option B, ADR 0083): the already
   enabled APIs, the existing repository, and the existing Firestore database prove only
   that rerunning those steps is safe.
-- The sealed held-out suite B (T-LIVE-03) ran once on the deployed service: 11 of 12
-  cases passed. Case B05 (a compound question) failed: the supervisor sent it to the
-  Research Agent only, where two agents were required
-  (`planning/evidence/m8-suite-b-summary-20261028.json`).
-- The live spoof probe passed: behind Google's front end, spoofed `X-Forwarded-For`
-  headers (one hop, two hops on one line, two field lines) did not escape the
-  per-client limit (`planning/evidence/m8-live-spoof-20261028.json`).
-- The browser part of T-LIVE-02 passed (`planning/evidence/m8-live-browser-t-live-02-20261028.json`).
+- Shortened or skipped under the owner's instruction to deploy quickly
+  (2026-10-28T09:54:46Z):
+  - the cold-start check ran one sample per entry path, not three (audit G37 asked
+    for three);
+  - the container keys scenario (real credentials passed to `docker run`) was not run
+    on the amd64 rebuild; M7's keyed run covered it, and the live checks use the real
+    keys;
+  - the in-image suite was not rerun with the two `git` tests deselected; its one run
+    had 1126 passed and those 2 failed.
 - Still to read: the memory peak (the service's Metrics tab in the Cloud Run console).
