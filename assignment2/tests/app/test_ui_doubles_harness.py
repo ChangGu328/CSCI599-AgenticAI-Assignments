@@ -188,16 +188,22 @@ def test_the_doubles_serve_the_usage_limits_health_component(
     state: str, component: str, overall: str
 ) -> None:
     """F (G84), amended contract (sha256 19c8a736): with --usage-limits the labeled doubles
-    add the usage_limits component in that state (status ok or degraded, a separate
-    state), and a reached limit makes the overall status degraded; without it, /health
-    has no such component."""
+    put the usage_limits component in that state into /health (status ok or degraded, a
+    separate state), replacing the app's own component, and a reached limit makes the
+    overall status degraded. Without it, /health keeps the app's own: none on this
+    branch's runner, M6's real component (status ok, state ok, this instance) once
+    a2-m6's limits are merged."""
     app, _ = serve_ui_doubles.build(word_delay=0.0, usage_limits=state)
     plain, _ = serve_ui_doubles.build(word_delay=0.0)
     with TestClient(app) as client:
         body = client.get("/health").json()
     with TestClient(plain) as client:
-        assert "usage_limits" not in client.get("/health").json()["components"]
+        own = client.get("/health").json()["components"].get("usage_limits")
+    if own is not None:
+        assert (own["status"], own["state"], own["scope"]) == ("ok", "ok", "this instance")
+        assert own not in serve_ui_doubles.USAGE_LIMITS.values()
     part = body["components"]["usage_limits"]
+    assert part == serve_ui_doubles.USAGE_LIMITS[state]
     assert (part["status"], part["state"], body["status"]) == (component, state, overall)
     assert {"spent_today_usd", "daily_spend_limit_usd", "refused", "scope"} <= set(part)
 
