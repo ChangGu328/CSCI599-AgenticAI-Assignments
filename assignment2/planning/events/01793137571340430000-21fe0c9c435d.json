@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M7",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T214516Z-prepare-m7-container-in-parallel.md",
+      "sha256": "ef6cabddd458c4103938f8aa437b54b4c254124ca8b26aa75b487bfc67857e64"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793137571340430000-21fe0c9c435d",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M7 started on a2/m7-container from d528e58, prepared in parallel with M6 by owner decision (ADR 0050); results before the M6 merge are provisional and the exit gate is rerun on the merged code.",
+  "timestamp_utc": "2026-10-27T21:46:11.340458+00:00"
+}

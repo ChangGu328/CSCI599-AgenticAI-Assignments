@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "b2573cb9ccc00e0c5194ad03ae1aa971b0d847f2",
+  "id": "01793152493360915000-ed636531a6b4",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "K13/K18 follow-up from a trial image run: six venv text forms (bzip2 and ar files, whose strings start with printable magic bytes) were skipped again; every text form now starts with a neutral header line, bzip2 and xz are unpacked too, and the base-image lookup retries and reports its own failure instead of flagging inherited variables. The trial also showed the /app databases scanned value by value with 0 findings (the 3 earlier hits were SQL-dump lines spanning columns), and every layer finding reviewed as upstream content.",
+  "timestamp_utc": "2026-10-28T01:54:53.360927+00:00"
+}

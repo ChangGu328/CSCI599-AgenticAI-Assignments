@@ -1,0 +1,141 @@
+app.js at 4d9aa24: 40f63401896e8f19
+.FF                                                                      [100%]
+=================================== FAILURES ===================================
+___ test_the_memory_note_does_not_repeat_the_backend_label[m6_memory_detail] ___
+
+backend = 'memory', durable = False
+text = 'In-process memory (not durable): a conversation lasts while this process runs; at most 500 conversations are kept, the least recently used dropped first.'
+detail = ' - In-process memory (not durable); store ok; a conversation lasts while this process runs; at most 500 conversations are kept, the least recently used dropped first.'
+
+    @pytest.mark.parametrize(
+        ("backend", "durable", "text", "detail"),
+        [
+            pytest.param(
+                "memory",
+                False,
+                "In-process memory: a conversation lasts while this process runs.",
+                " - In-process memory (not durable); store ok; a conversation lasts while this "
+                "process runs.",
+                id="name_only",
+            ),
+            pytest.param(
+                "memory",
+                False,
+                "In-process memory (not durable): a conversation lasts while this process runs; "
+                "at most 500 conversations are kept, the least recently used dropped first.",
+                " - In-process memory (not durable); store ok; a conversation lasts while this "
+                "process runs; at most 500 conversations are kept, the least recently used "
+                "dropped first.",
+                id="m6_memory_detail",
+            ),
+            pytest.param(
+                "firestore",
+                True,
+                "Firestore (durable): conversations survive instance replacement and expire 30 "
+                "days after their last turn.",
+                " - Firestore (durable); store ok; conversations survive instance replacement and "
+                "expire 30 days after their last turn.",
+                id="m6_firestore_detail",
+            ),
+        ],
+    )
+    def test_the_memory_note_does_not_repeat_the_backend_label(
+        backend: str, durable: bool, text: str, detail: str
+    ) -> None:
+        """Finding 7: a note or detail that starts with the backend's name, alone or with its
+        durability as M6's own details do (src/api/runtime.py), reads without repeating it."""
+        part = {
+            "status": "ok",
+            "backend": backend,
+            "durable": durable,
+            "store": {"status": "ok", "failing": []},
+            "detail": text,
+        }
+        steps = [
+            {"do": "health", "body": {"status": "ok", "components": {"conversation_memory": part}}},
+            {"do": "refresh"},
+            {"do": "advance", "ms": 10},
+            {"do": "snapshot", "name": "h"},
+        ]
+        row = run(steps)["snapshots"]["h"]["health"][0]
+>       assert row["detail"] == detail
+E       AssertionError: assert ' - In-proces...ropped first.' == ' - In-proces...ropped first.'
+E         
+E         Skipping 36 identical leading characters in diff, use -v to show
+E         - store ok; a conversation lasts while this process runs; at most 500 conversations are kept, the least recently used dropped first.
+E         + store ok; In-process memory (not durable): a conversation lasts while this process runs; at most 500 conversations are kept, the least recently used dropped first.
+E         ?           ++++++++++++++++++++++++++ +++++++
+
+tests/app/test_page_flow.py:2454: AssertionError
+_ test_the_memory_note_does_not_repeat_the_backend_label[m6_firestore_detail] __
+
+backend = 'firestore', durable = True
+text = 'Firestore (durable): conversations survive instance replacement and expire 30 days after their last turn.'
+detail = ' - Firestore (durable); store ok; conversations survive instance replacement and expire 30 days after their last turn.'
+
+    @pytest.mark.parametrize(
+        ("backend", "durable", "text", "detail"),
+        [
+            pytest.param(
+                "memory",
+                False,
+                "In-process memory: a conversation lasts while this process runs.",
+                " - In-process memory (not durable); store ok; a conversation lasts while this "
+                "process runs.",
+                id="name_only",
+            ),
+            pytest.param(
+                "memory",
+                False,
+                "In-process memory (not durable): a conversation lasts while this process runs; "
+                "at most 500 conversations are kept, the least recently used dropped first.",
+                " - In-process memory (not durable); store ok; a conversation lasts while this "
+                "process runs; at most 500 conversations are kept, the least recently used "
+                "dropped first.",
+                id="m6_memory_detail",
+            ),
+            pytest.param(
+                "firestore",
+                True,
+                "Firestore (durable): conversations survive instance replacement and expire 30 "
+                "days after their last turn.",
+                " - Firestore (durable); store ok; conversations survive instance replacement and "
+                "expire 30 days after their last turn.",
+                id="m6_firestore_detail",
+            ),
+        ],
+    )
+    def test_the_memory_note_does_not_repeat_the_backend_label(
+        backend: str, durable: bool, text: str, detail: str
+    ) -> None:
+        """Finding 7: a note or detail that starts with the backend's name, alone or with its
+        durability as M6's own details do (src/api/runtime.py), reads without repeating it."""
+        part = {
+            "status": "ok",
+            "backend": backend,
+            "durable": durable,
+            "store": {"status": "ok", "failing": []},
+            "detail": text,
+        }
+        steps = [
+            {"do": "health", "body": {"status": "ok", "components": {"conversation_memory": part}}},
+            {"do": "refresh"},
+            {"do": "advance", "ms": 10},
+            {"do": "snapshot", "name": "h"},
+        ]
+        row = run(steps)["snapshots"]["h"]["health"][0]
+>       assert row["detail"] == detail
+E       AssertionError: assert ' - Firestore...ir last turn.' == ' - Firestore...ir last turn.'
+E         
+E         -  - Firestore (durable); store ok; conversations survive instance replacement and expire 30 days after their last turn.
+E         +  - Firestore (durable); store ok; Firestore (durable): conversations survive instance replacement and expire 30 days after their last turn.
+E         ?                                  +++++++++++++++++++++
+
+tests/app/test_page_flow.py:2454: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/app/test_page_flow.py::test_the_memory_note_does_not_repeat_the_backend_label[name_only]
+FAILED tests/app/test_page_flow.py::test_the_memory_note_does_not_repeat_the_backend_label[m6_memory_detail]
+FAILED tests/app/test_page_flow.py::test_the_memory_note_does_not_repeat_the_backend_label[m6_firestore_detail]
+2 failed, 1 passed in 0.75s
+pytest exit: 1

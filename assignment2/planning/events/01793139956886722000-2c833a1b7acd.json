@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "2d216282b7a2eab20341b599fce63be70cdcbb56",
+  "id": "01793139956886722000-2c833a1b7acd",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": ".gcloudignore rules anchored at the top level (the data/* rule had dropped src/data/ from the Cloud Build upload); verify_container.py contract checks anchoring (allow rules !/..., exclusions /... or **/...), with a unit test that reproduces the bug.",
+  "timestamp_utc": "2026-10-27T22:25:56.886735+00:00"
+}

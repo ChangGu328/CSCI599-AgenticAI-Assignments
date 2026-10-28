@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "0ebec2e225296bd562ccb96cd77953fdb919b35f",
+  "id": "01793169682994659000-986a12cf54e8",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "U8 and U9 of the review of 02d9a38..d1ebf4a (list-item blocks): each list item records its content column (marker, then its spaces); an indented quote, rule, or table joins the item only when it reaches that column, so an under-indented one ends the list as in CommonMark (U9, a regression of finding 8's fix); in a loose list an indented rule or table after a blank line stays in its item, as quotes and fences do (U8). tableHead() shares the table-start check with readTable. Render tests fail on d1ebf4a.",
+  "timestamp_utc": "2026-10-28T06:41:22.994677+00:00"
+}

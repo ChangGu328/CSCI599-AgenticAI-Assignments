@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0052-snapshot-20261027.md",
+      "sha256": "8091756847952db8a6fb8931b4d8552388b7946b56cfae36e63ff50394c1d680"
+    }
+  ],
+  "git_commit": "0b60ce022c8fe74256713c4da786d51422f4e22a",
+  "id": "01793138999941859000-a759e0d246e0",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0052: D6 (Secret Manager), D8 (early SSE spike), and D11 (us-west2) reconfirmed by the owner's Question 2 answer (21:37:53Z); the coordinator enabled the Firestore and Secret Manager APIs, created Firestore (default) in us-west2 and Artifact Registry csci599-a2, and ran and deleted the D8 spike, which passed (no SSE buffering over HTTP/2 or HTTP/1.1). M7 needs no streaming-header change; M8 inputs recorded.",
+  "timestamp_utc": "2026-10-27T22:09:59.941876+00:00"
+}

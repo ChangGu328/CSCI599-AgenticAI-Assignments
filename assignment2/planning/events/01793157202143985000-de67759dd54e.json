@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-image-v4-amd64-20261028.json",
+      "sha256": "59423c16eac671fdf6bc42094ac29447b8135c188e9bacc51950c182fc687981"
+    }
+  ],
+  "git_commit": "878c426e7cc79b2bb686a1d9281e7c40e6ce39b3",
+  "id": "01793157202143985000-de67759dd54e",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Provisional image check v4 at 878c426: arm64 passed (self-test, /app 0 findings with both databases scanned as values, 120 upstream findings reviewed, packages equal to the pins, 22,858 venv files intact, identity, ownership, tini entrypoint); its dirty flag is true only because files were edited while it ran. amd64 FAILED (kept): 1 unexplained finding in usr/bin/openssl, a base-image file, because the base lookup matched no base layer (the multi-platform tag resolved to the arm64 base).",
+  "timestamp_utc": "2026-10-28T03:13:22.143997+00:00"
+}

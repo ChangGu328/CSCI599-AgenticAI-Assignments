@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T055037Z-m6-follow-up-merge-main.md",
+      "sha256": "fff846661011525dc530f80b61ceeb38eca751ca6a76d557a725b3eea0e615cd"
+    }
+  ],
+  "git_commit": "c88f30ae6b50c6be8a4bb153991a3b67afbc85bf",
+  "id": "01793166651428245000-ea3fc360db35",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator instruction: M6 is on main (PR #31 merged 2026-10-28T05:49:21Z as 02d9a38, including freeze head de3596c); merge origin/main into a2/m6-ui-fixes with a merge commit (no rebase), run the full checks and the browser recheck over the doubles on the merged code, report the head; the follow-up becomes its own PR after the coordinator's review of de3596c..head and the owner's approval; finding 9 optional.",
+  "timestamp_utc": "2026-10-28T05:50:51.428257+00:00"
+}

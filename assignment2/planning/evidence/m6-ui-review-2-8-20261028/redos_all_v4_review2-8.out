@@ -1,0 +1,72 @@
+N=100000 (characters per input); times in ms
+case                                       INLINE   BULLET   others   render
+[ run                                         0.5      0.1      0.2      0.4
+[a run + ]                                    0.3      0.0      0.0      0.3
+[a](https://a run                             2.9      0.0      0.0     13.2
+[500 a](https:// + 2049 a, repeated           0.7      0.0      0.0      0.7
+[a](https://( + 199 b repeated                0.6      0.0      0.0      0.6
+[a](https://x(y) repeated no close            0.8      0.0      0.0      7.6
+[a](https:// + (b) x 3000                     0.2      0.0      0.0      0.3
+[a](https:// + (200b) x many no )             0.4      0.0      0.0      0.8
+url + (199 b repeated                         0.4      0.0      0.0      0.9
+url + ((                                      0.1      0.0      0.0      0.1
+url + (a run                                  0.2      0.0      0.0      0.1
+url + . run + b                               0.1      0.0      0.0      0.2
+url + .,;:!? run                              0.2      0.0      0.0      1.7
+http run                                      0.2      0.0      0.0      0.1
+https://a run                                 0.7      0.0      0.0     17.0
+** run                                        1.0      0.0      0.8      0.3
+**a run                                       0.9      0.0      0.0     19.8
+**a* run                                      1.3      0.0      0.0     22.0
+**a  run                                      0.7      0.0      0.0      0.7
+** + 2001 a, repeated                         0.3      0.0      0.0      0.3
+** + * a alternating                          0.2      0.0      0.0      0.2
+**` run                                       5.1      0.0      0.0     15.5
+**a` + 600 b repeated                         0.2      0.0      0.0      0.2
+**` + 499 a + ` x many                        0.5      0.0      0.0      0.4
+**`**` run                                    0.7      0.0      0.0     15.2
+**`**a` run                                   0.6      0.0      0.0     12.6
+*** run                                       2.2      0.0      0.6      0.3
+***a run                                      0.5      0.0      0.0     17.5
+***a + 1001 b                                 0.2      0.0      0.0      0.3
+* a run                                       0.4      0.0      0.0      0.4
+ *a* run                                      0.5      0.0      0.0      0.3
+ * + 1001 a                                   0.4      0.0      0.0      0.4
+_ run                                         0.3      0.0      0.4      0.2
+ _a run                                       0.3      0.0      0.0      0.3
+ _ + 1001 a                                   0.4      0.0      0.0      0.4
+_a _ run                                      0.3      0.0      0.0      0.3
+` run                                         0.2      0.0      0.0      0.0
+`a run                                        0.9      0.0      0.0     12.7
+` + 1001 a                                    0.3      0.0      0.0      0.3
+` + 999 a + **                                0.4      0.0      0.0      0.4
+[S run                                        0.3      0.0      0.0      0.2
+[S1 run                                       0.3      0.0      0.0      0.5
+[S + 5 digits                                 0.3      0.0      0.1      0.6
+[S1] run                                      1.2      0.0      0.0     18.5
+mixed *_`[( run                               0.4      0.0      0.0     10.5
+random-ish                                    2.2      0.0      0.1     25.8
+spaces then x                                 0.1      0.1      0.1      0.3
+tabs then -                                   0.1      0.1      1.1      0.4
+digits then .x                                0.1      0.0      0.0      0.1
+- + spaces + x                                0.1      0.1      0.3      0.3
+# + spaces                                    0.1      0.0      0.1      0.1
+Notes: + spaces + x                           0.3      0.0      0.2      0.2
+CR run                                        0.1      0.1      0.6      0.1
+CRLF run                                      0.1      0.1      0.6      1.9
+| run                                         0.1      0.0      0.0      0.2
+| a | b | rows                                0.1      0.0      0.0     11.2
+fake tables                                   0.1      0.0      0.0     20.2
+64-col header, short rows                     0.1      0.0      0.0     55.4
+3000-col header, short rows                   0.1      0.0      0.0     25.3
+ragged 300-cell rows                          0.1      0.0      0.0      9.5
+full 64-cell rows                             0.1      0.0      0.0     57.4
+> a lines                                     0.1      0.0      0.0     29.6
+- - - x lines                                 0.1      0.0      0.0      8.7
+a
+--- setext                                  0.1      0.0      0.0     23.4
+#######x                                      0.1      0.0      0.0      0.2
+\| escapes                                    0.1      0.0      0.0      0.1
+code fence long                               0.1      0.0      0.0      0.6
+f(**kw) idiom                                 0.4      0.0      0.0      0.5
+worst single measurement: 57.4 ms

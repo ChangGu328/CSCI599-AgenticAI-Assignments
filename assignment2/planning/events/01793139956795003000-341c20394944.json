@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-context-v1-failed-20261027.json",
+      "sha256": "9e68af55daa8c91f1c0a8d778d6165092bfe263b78058bc34c2ac5bda5504902"
+    }
+  ],
+  "git_commit": "2d216282b7a2eab20341b599fce63be70cdcbb56",
+  "id": "01793139956795003000-341c20394944",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M7 context check v1 at 2d21628 FAILED (kept unchanged): the Docker build context matched the allowlist exactly (81 files, no probe), but the Cloud Build upload (gcloud meta list-files-for-upload over a synthetic copy) lacked src/data/__init__.py, metadata_db.py, and sql_tool.py, because the unanchored .gcloudignore rule data/* also matched src/data/.",
+  "timestamp_utc": "2026-10-27T22:25:56.795017+00:00"
+}

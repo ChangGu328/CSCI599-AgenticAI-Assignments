@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "e1b14755517911e3a2f83d08611dc23342aaff84",
+  "id": "01793144295725138000-db1abe982f7f",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "verify_container.py run path hardened for the keyed run: docker inspect reads only .State (never the container's run-time environment); after cleanup it proves the container is removed and the image ID unchanged; each run report records the image's variable names only and is scanned with Gitleaks before it is written, and a report with a finding keeps only scenario, image, passed, and issues.",
+  "timestamp_utc": "2026-10-27T23:38:15.725183+00:00"
+}

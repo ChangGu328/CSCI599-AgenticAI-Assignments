@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0051-snapshot-v2-20261027.md",
+      "sha256": "d2f38da82b508b9b823fae0e3df0165109f0fe8f57517755f453ca7b6189c2be"
+    }
+  ],
+  "git_commit": "0fd9165ec506b3fd118548f57444666de8658b17",
+  "id": "01793156094333751000-ea1eb48e8d67",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "K36: the ADR 0051 v2 snapshot (the owner's base-image confirmation pointer, committed in 921e91d) had no event; this event cites it.",
+  "timestamp_utc": "2026-10-28T02:54:54.333768+00:00"
+}

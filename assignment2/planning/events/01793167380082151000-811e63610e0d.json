@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-follow-up-merge-20261028.json",
+      "sha256": "9faf3d077f3787b1837c712ca7aa45d1fcaf5a1086874284827172a17cb19e11"
+    }
+  ],
+  "git_commit": "0c08a982ae78f105a4022c1840b431bdb788c228",
+  "id": "01793167380082151000-811e63610e0d",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Follow-up branch with origin/main merged (4d9aa24, no conflicts): the browser recheck over the doubles on M6's merged code passed (health with M6's real usage_limits, two-agent example, restore, duplicated tab, reload retry with ten 409s, server restart at 360 px) after 0c08a98 fixed the memory row's repeated M6 label; v14 at 0c08a98 exits 0 (1099 passed). Finding 9 not done.",
+  "timestamp_utc": "2026-10-28T06:03:00.082184+00:00"
+}

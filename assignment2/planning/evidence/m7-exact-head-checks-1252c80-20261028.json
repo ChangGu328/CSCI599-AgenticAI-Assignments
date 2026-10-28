@@ -1,0 +1,28 @@
+{
+  "captured_at_utc": "2026-10-28T07:04:57.064256+00:00",
+  "check": "M7: exact-head local check set (AGENTS.md commands; ADR 0005 as amended by ADR 0038)",
+  "checked_revision": "1252c8074eb75cd20d68f5a90dd7289bdcab725e",
+  "base": "origin/main e0979618a989d85f6b528fad8d7b74ed87121cd4 (PR #32), merged at 8469805; the M7 gate ran at 35da874 on base 02d9a38 with the same application, image, and verifier files",
+  "results": {
+    "unittest_foundation": "python3 -m unittest discover -s tests -p 'test_*.py': 109 tests OK. A first run had 1 skip (BasePlatformTests: the amd64 base did not resolve locally, see base_image_note); after the base was pulled again it ran with no skip.",
+    "pytest": "uv run --frozen pytest -q -rs: first run 1149 passed, 1 skipped (the same BasePlatformTests skip), 539 subtests; after the pull, the rerun passed 1150 with no skip, 539 subtests (recorder labels m7-exact-head-pytest and m7-exact-head-pytest-rerun)",
+    "ruff_check": "All checks passed",
+    "ruff_format_check": "457 files already formatted",
+    "mypy": "uv run --frozen mypy (the configured files, now including scripts/verify_container.py): no issues in 78 source files",
+    "dependency_audit": "uv run --frozen python scripts/dependency_audit.py: passed; 184 packages, 6 accepted advisories, 0 unreviewed, 0 with a fix available, 0 stale",
+    "compatibility_offline": "uv run --frozen python scripts/compatibility.py --offline: passed (10 results, labeled doubles)",
+    "workflow_check": "passed (issues: none)",
+    "gitleaks_a2_history": "gitleaks git . --config assignment2/.gitleaks.toml --redact=100 --log-opts='1252c80 -- assignment2': no leaks found",
+    "gitleaks_full_history": "gitleaks git . --config assignment1/.gitleaks.toml --redact=100 --log-opts=--all --baseline-path assignment2/security/gitleaks-a1-config-baseline-20261027.json: no leaks found",
+    "gitleaks_staged": "every commit on this branch went through the pre-commit routine (named paths, ruff, the ASCII check, and the staged scan with the head's assignment2/.gitleaks.toml): no leaks",
+    "standalone_export": {
+      "export": "git archive 1252c80 assignment2 into an empty directory (no .git), then uv sync --frozen --dev: ok",
+      "pytest": "1148 passed, 2 skipped, 539 subtests, in 220 s. Skips: tests/test_ignore_policy.py:194 (by design: a standalone copy has no semester ignore-policy mirror) and BasePlatformTests (the base did not resolve again by then; see base_image_note). After the base was pulled again, that test passed in the export (pytest -k BasePlatform: 1 passed; unittest: OK).",
+      "unittest_foundation": "109 tests OK (skipped=2, the same two)",
+      "workflow_check": "passed"
+    },
+    "in_image_suites": "at the gate, in both images: verify_index passed and pytest on tests/app (the application suite, 1041 tests) gave 964 passed, 77 skipped, every skip 'node is not installed' (the image has no Node by design). The 109 stdlib foundation tests check this repository with Git and Docker and run natively only."
+  },
+  "base_image_note": "Docker 29.7.2 with the containerd store: the amd64 content of the pinned base stays in the local store, but the reference 'python:3.13-slim@sha256:b3575dcf...' stops resolving some time after a pull (the M7 checks remove only their own temporary tags), and 'python@sha256:...' with --platform linux/amd64 then returns the arm64 image. base_inspect refuses another platform's image, so the lookup fails closed: the test skips, and an amd64 image check would report unmatched base layers instead of passing. Before an amd64 image check, pull the base with --platform linux/amd64 (M8 input).",
+  "note": "The commit that adds this record also adds the ledger files the recorder and the workflow check wrote (events and a scaffold-check report); it changes no code, page, test, image, or verifier file."
+}

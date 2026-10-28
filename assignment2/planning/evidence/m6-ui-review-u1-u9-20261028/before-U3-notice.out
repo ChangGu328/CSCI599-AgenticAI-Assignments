@@ -1,0 +1,35 @@
+app.js at 1789746: edf092210db2a186
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_a_question_sent_during_the_tab_check_goes_to_this_tabs_own_session ____
+
+    def test_a_question_sent_during_the_tab_check_goes_to_this_tabs_own_session() -> None:
+        """U3 of the review of d1ebf4a: a question sent while a duplicated tab still checks
+        its copied session waits for the check and goes out in the new session, never in
+        the other tab's conversation."""
+        steps = [
+            {"do": "respond", "frames": answered("PEP 8 limits lines to 79 characters.")},
+            {"do": "send", "query": "What does PEP 8 say about line length?"},
+            {"do": "advance", "ms": 400},
+            {"do": "snapshot", "name": "s"},
+        ]
+        out = run(
+            steps,
+            storage={KEY: OLD, TURNS: "2"},
+            history=history(SAVED),
+            channel=True,
+            other_tabs=[OLD],
+        )
+        shot = out["snapshots"]["s"]
+        assert [r["body"]["session_id"] for r in out["requests"]] == [shot["storage"][KEY]]
+        assert shot["storage"][KEY] != OLD
+        assert shot["turns"][-1]["status"].startswith("Answered in")
+        # The copy notice stays after the waiting question goes out (found in the browser).
+>       assert not shot["notice"]["hidden"] and shot["notice"]["text"] == COPY_NOTICE
+E       assert (not True)
+
+tests/app/test_page_flow.py:2569: AssertionError
+=========================== short test summary info ============================
+FAILED tests/app/test_page_flow.py::test_a_question_sent_during_the_tab_check_goes_to_this_tabs_own_session
+1 failed in 0.20s
+pytest exit: 1

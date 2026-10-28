@@ -1,0 +1,186 @@
+{
+  "base_revision": "d528e580a025375361fb88a87ec05608037ddb22",
+  "captured_at_utc": "2026-10-28T03:01:30.549719+00:00",
+  "charged_memory_mib": 532.6,
+  "chat": [
+    {
+      "cache_control": "no-cache, no-store, no-transform",
+      "content_type": "text/event-stream; charset=utf-8",
+      "done_status": "error",
+      "error_codes": [
+        "providers_unavailable"
+      ],
+      "first_frame_seconds": 0.008,
+      "frame_counts": {
+        "done": 1,
+        "error": 1,
+        "token": 3,
+        "trace": 27
+      },
+      "http_status": 200,
+      "last_frame": "done",
+      "seconds": 2.853,
+      "sent_from": "host",
+      "trace_types": [
+        "agent_error",
+        "agent_route",
+        "citation_check",
+        "llm_call",
+        "llm_route",
+        "node_end",
+        "node_start",
+        "state_load",
+        "state_save",
+        "turn_end",
+        "turn_start"
+      ],
+      "x_accel_buffering": "no"
+    }
+  ],
+  "check": "T-CON-02 container run",
+  "checks": {
+    "/static/app.js": 200,
+    "/static/styles.css": 200,
+    "chunk": {
+      "matches": true,
+      "status": 200
+    },
+    "head_health": 200,
+    "page": {
+      "content_type": "text/html; charset=utf-8",
+      "csp": true,
+      "status": 200
+    }
+  },
+  "cold_start_to_health_seconds": 1.035,
+  "cold_start_to_warm_seconds": 1.9,
+  "container_removed": true,
+  "dirty": false,
+  "dirty_paths": [],
+  "docker_args": [
+    "--read-only",
+    "--tmpfs",
+    "/tmp:rw,size=1g,mode=1777"
+  ],
+  "env_file_passed": false,
+  "env_names": [
+    "OPENAI_API_KEY",
+    "OPENAI_BASE_URL"
+  ],
+  "git_commit": "878c426e7cc79b2bb686a1d9281e7c40e6ce39b3",
+  "health": {
+    "components": {
+      "configuration": "ok",
+      "conversation_memory": "ok",
+      "frontend": "ok",
+      "graph": "ok",
+      "metadata_db": "ok",
+      "providers": "degraded",
+      "tavily_mcp": "degraded",
+      "vector_index": "ok"
+    },
+    "credentials_configured": {
+      "anthropic": false,
+      "google": false,
+      "openai": true,
+      "tavily": false
+    },
+    "status": "degraded",
+    "tavily_mcp": {
+      "state": "not_configured",
+      "status": "degraded"
+    },
+    "vector_index": {
+      "read_only_copy": true,
+      "status": "ok",
+      "warmup_check": "ok (16591 chunks; probe query ok)"
+    },
+    "warmup": {
+      "metadata_db": "ok (745 PEPs)",
+      "state": "finished",
+      "tavily_mcp": "failed (TavilyUnavailable)",
+      "vector_index": "ok (16591 chunks; probe query ok)"
+    }
+  },
+  "health_after_checks": {
+    "components": {
+      "configuration": "ok",
+      "conversation_memory": "ok",
+      "frontend": "ok",
+      "graph": "ok",
+      "metadata_db": "ok",
+      "providers": "degraded",
+      "tavily_mcp": "degraded",
+      "vector_index": "ok"
+    },
+    "credentials_configured": {
+      "anthropic": false,
+      "google": false,
+      "openai": true,
+      "tavily": false
+    },
+    "status": "degraded",
+    "tavily_mcp": {
+      "state": "not_configured",
+      "status": "degraded"
+    },
+    "vector_index": {
+      "read_only_copy": true,
+      "status": "ok",
+      "warmup_check": "ok (16591 chunks; probe query ok)"
+    },
+    "warmup": {
+      "metadata_db": "ok (745 PEPs)",
+      "state": "finished",
+      "tavily_mcp": "failed (TavilyUnavailable)",
+      "vector_index": "ok (16591 chunks; probe query ok)"
+    }
+  },
+  "image": "csci599-a2:m7-878c426",
+  "image_env_names": [
+    "GPG_KEY",
+    "LANG",
+    "PATH",
+    "PYTHONDONTWRITEBYTECODE",
+    "PYTHONUNBUFFERED",
+    "PYTHON_SHA256",
+    "PYTHON_VERSION"
+  ],
+  "image_id": "sha256:49f755823d340c68838bc495993b3565cb405cb611cd7fe9bf9b22c91959ba6f",
+  "image_id_unchanged": true,
+  "issues": [],
+  "label": "provisional",
+  "leak_checks": {
+    "characters": 109780,
+    "gitleaks_findings": 0,
+    "sentinel_seen": false,
+    "tavily_pattern_matches": 0,
+    "texts": 9
+  },
+  "limits": {
+    "cpus": "1",
+    "memory": "1g"
+  },
+  "logs": {
+    "asgi_exceptions": 0,
+    "graceful_timeout_cancelled": false,
+    "lines": 21,
+    "shutdown_complete": true,
+    "tracebacks": 0
+  },
+  "memory_after_turn_mib": 532.6,
+  "memory_idle_mib": 469.6,
+  "memory_turn_peak_mib": 532.6,
+  "passed": true,
+  "pid1": "/usr/bin/tini -e 143 -- sh -c exec uvicorn main:app --host 0.0.0.0 --port \"${PORT:-8080}\" --timeout-graceful-shutdown 4",
+  "platform": "linux/arm64",
+  "purpose": "Read-only root filesystem (index read-only too) with a tmpfs /tmp: the index is opened, and its probe query runs, through a temporary copy. The OpenAI key is a sentinel aimed at a closed local port.",
+  "report_gitleaks_findings": 0,
+  "scenario": "read-only",
+  "shutdown": {
+    "exit_code": 0,
+    "oom_killed": false,
+    "seconds": 0.303
+  },
+  "writable_layer_mib": 0.0
+}

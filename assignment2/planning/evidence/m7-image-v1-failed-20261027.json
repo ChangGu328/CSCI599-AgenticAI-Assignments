@@ -1,0 +1,148 @@
+{
+  "captured_at_utc": "2026-10-27T22:27:36.168514+00:00",
+  "check": "T-CON-02 image contents and T-SEC-02 image scan",
+  "config": {
+    "architecture": "arm64",
+    "cmd": [
+      "sh",
+      "-c",
+      "exec uvicorn main:app --host 0.0.0.0 --port \"${PORT:-8080}\" --timeout-graceful-shutdown 4"
+    ],
+    "entrypoint": null,
+    "env_names": [
+      "GPG_KEY",
+      "LANG",
+      "PATH",
+      "PYTHONDONTWRITEBYTECODE",
+      "PYTHONUNBUFFERED",
+      "PYTHON_SHA256",
+      "PYTHON_VERSION"
+    ],
+    "exposed_ports": [
+      "8080/tcp"
+    ],
+    "id": "sha256:30855007b6d994350e2b2078ca902a7c9596c1dc4a8d88649281e1048cb002ca",
+    "layers": 14,
+    "os": "linux",
+    "size_bytes": 541521208,
+    "user": "10001:10001",
+    "working_dir": "/app"
+  },
+  "dirty": true,
+  "filesystem": {
+    "app_bytes": 297583518,
+    "entries": 51911,
+    "forbidden_present": [],
+    "index_bytes": 266642592,
+    "missing_required": [],
+    "ownership_issue_count": 0,
+    "ownership_issues": [],
+    "venv_bytes": 1105946601
+  },
+  "git_commit": "4a6dd85dc91f9a526639ed7b4e190ac48f5fb584",
+  "gitleaks_app": {
+    "findings": [],
+    "status": "ok"
+  },
+  "history": {
+    "flagged_step_indexes": [],
+    "steps": 24
+  },
+  "identity": {
+    "combined_sha256": "1a091430488d176697c60c80e8603973089a83b7f510ce6277e01a6ccd717568",
+    "compared_by_content_instead": [
+      "chroma_index/chroma.sqlite3"
+    ],
+    "different": [],
+    "files_compared": 79,
+    "identical": true,
+    "missing": []
+  },
+  "image": "csci599-a2:m7-4a6dd85",
+  "issues": [
+    "config: credential-like variables in the image: GPG_KEY"
+  ],
+  "label": "provisional",
+  "layers": {
+    "base_layers": 4,
+    "count": 14,
+    "per_layer": [
+      {
+        "findings": 0,
+        "index": 0,
+        "origin": "base image"
+      },
+      {
+        "findings": 0,
+        "index": 1,
+        "origin": "base image"
+      },
+      {
+        "findings": 0,
+        "index": 2,
+        "origin": "base image"
+      },
+      {
+        "findings": 0,
+        "index": 3,
+        "origin": "base image"
+      },
+      {
+        "findings": 0,
+        "index": 4,
+        "origin": "this build"
+      },
+      {
+        "findings": 0,
+        "index": 5,
+        "origin": "this build"
+      },
+      {
+        "findings": 0,
+        "index": 6,
+        "origin": "this build"
+      },
+      {
+        "findings": 0,
+        "index": 7,
+        "origin": "this build"
+      },
+      {
+        "findings": 0,
+        "index": 8,
+        "origin": "this build"
+      },
+      {
+        "findings": 0,
+        "index": 9,
+        "origin": "this build"
+      },
+      {
+        "findings": 0,
+        "index": 10,
+        "origin": "this build"
+      },
+      {
+        "findings": 0,
+        "index": 11,
+        "origin": "this build"
+      },
+      {
+        "findings": 0,
+        "index": 12,
+        "origin": "this build"
+      },
+      {
+        "findings": 0,
+        "index": 13,
+        "origin": "this build"
+      }
+    ],
+    "reviewed_by_rule": {},
+    "reviewed_paths": [],
+    "reviewed_upstream_findings": 0,
+    "stored_bytes": 541508434,
+    "unexplained_findings": []
+  },
+  "passed": false
+}

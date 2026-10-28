@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-provisional-checks-v2-20261028.json",
+      "sha256": "a449cbff8f05e58727c468ab73f776e91715e81b399f14cba89f38bce6289f3c"
+    }
+  ],
+  "git_commit": "1b54826972258a2a362cf922447a3f5941e8ebe1",
+  "id": "01793161625288900000-27609bee9acd",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M7 provisional checks after the review fixes (summary v2, supersedes m7-provisional-checks-20261027.json): T-CON-01 and the context check (81 context files, 83 upload files, 51 probes excluded) passed at 878c426; image v5 passed on linux/arm64 and linux/amd64 at 1b54826 (scanner self-test, /app 0 unreviewed findings with both databases scanned as values, 120 and 135 upstream findings reviewed, 0 unexplained, packages equal to the pins, venv RECORD intact, code identical); the in-image suites passed on both platforms (verify_index; pytest 658 passed, 12 skipped); the arm64 scenarios passed at 878c426 except stream-at-sigterm (expected until M6's K8 fix); keyed run A passed with the real-value check finding no credential in any captured text. Not done: amd64 scenario runs (paused for battery), run B (after the M6 merge). Spend USD 0.",
+  "timestamp_utc": "2026-10-28T04:27:05.288911+00:00"
+}

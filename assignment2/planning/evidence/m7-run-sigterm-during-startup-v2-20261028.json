@@ -1,0 +1,56 @@
+{
+  "base_revision": "d528e580a025375361fb88a87ec05608037ddb22",
+  "captured_at_utc": "2026-10-28T03:02:10.438978+00:00",
+  "check": "T-CON-02 container run",
+  "container_removed": true,
+  "dirty": false,
+  "dirty_paths": [],
+  "docker_args": [],
+  "env_file_passed": false,
+  "env_names": [],
+  "git_commit": "878c426e7cc79b2bb686a1d9281e7c40e6ce39b3",
+  "image": "csci599-a2:m7-878c426",
+  "image_env_names": [
+    "GPG_KEY",
+    "LANG",
+    "PATH",
+    "PYTHONDONTWRITEBYTECODE",
+    "PYTHONUNBUFFERED",
+    "PYTHON_SHA256",
+    "PYTHON_VERSION"
+  ],
+  "image_id": "sha256:49f755823d340c68838bc495993b3565cb405cb611cd7fe9bf9b22c91959ba6f",
+  "image_id_unchanged": true,
+  "issues": [],
+  "label": "provisional",
+  "leak_checks": {
+    "characters": 84260,
+    "gitleaks_findings": 0,
+    "sentinel_seen": null,
+    "tavily_pattern_matches": 0,
+    "texts": 3
+  },
+  "limits": {
+    "cpus": "1",
+    "memory": "1g"
+  },
+  "logs": {
+    "asgi_exceptions": 0,
+    "graceful_timeout_cancelled": false,
+    "lines": 0,
+    "shutdown_complete": false,
+    "tracebacks": 0
+  },
+  "passed": true,
+  "platform": "linux/arm64",
+  "purpose": "SIGTERM 0.3 s after start, while uvicorn still imports the app and has no handler yet: tini passes it on, so the container must stop at once (K1).",
+  "report_gitleaks_findings": 0,
+  "scenario": "sigterm-during-startup",
+  "startup_sigterm": {
+    "exit_code": 0,
+    "oom_killed": false,
+    "running": false,
+    "sigterm_after_seconds": 0.3,
+    "stopped_after_seconds": 0.075
+  }
+}

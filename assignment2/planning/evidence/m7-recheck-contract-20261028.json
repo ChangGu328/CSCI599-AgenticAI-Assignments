@@ -1,0 +1,46 @@
+{
+  "base_revision": "9ee9a3843052fb86746e2ace3721a57c6a615c3b",
+  "captured_at_utc": "2026-10-28T07:32:59.437078+00:00",
+  "check": "T-CON-01 Dockerfile contract (no Docker)",
+  "dirty": false,
+  "dirty_at_end": false,
+  "dirty_paths": [],
+  "facts": {
+    "dockerfile": {
+      "base_images": [
+        "python:3.13-slim@sha256:b3575dcf816cdacc5292df77a6e3e59b8941631078373a045efa2ac1e9c5c3b2"
+      ],
+      "cmd": [
+        "sh",
+        "-c",
+        "exec uvicorn main:app --host 0.0.0.0 --port \"${PORT:-8080}\" --timeout-graceful-shutdown 4"
+      ],
+      "entrypoint": [
+        "/usr/bin/tini",
+        "-e",
+        "143",
+        "--"
+      ],
+      "graceful_shutdown_seconds": 4.0,
+      "index_owner": "10001:10001",
+      "pip_install_lines": [
+        28
+      ],
+      "stages": 2,
+      "stream_cancel_wait_seconds": 5.0,
+      "user": "10001:10001"
+    },
+    "lock_drift": {
+      "checked": true,
+      "matches_uv_lock": true
+    },
+    "requirements": {
+      "hashes": 936,
+      "pinned_packages": 160
+    }
+  },
+  "git_commit": "330c0f70abc73c1553c25ca027fbb990d662b638",
+  "issues": [],
+  "label": "recheck",
+  "passed": true
+}

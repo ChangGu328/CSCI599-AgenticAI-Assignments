@@ -226,7 +226,11 @@ function fetchDouble(url, options) {
     historyRequests.push(url);
     const spec = input.history || { status: 200, json: { status: "empty", messages: [] } };
     const reply = { status: spec.status, ok: spec.status === 200, json: async () => spec.json };
-    return Promise.resolve(reply);
+    return new Promise((resolve, reject) => {
+      const deliver = () => (spec.reject ? reject(new TypeError("network error")) : resolve(reply));
+      if (spec.delayMs) clock.setTimeout(deliver, spec.delayMs);
+      else deliver();
+    });
   }
   if (url !== "api/chat") {
     return Promise.resolve({ status: 404, ok: false, json: async () => ({}) });
@@ -258,9 +262,27 @@ const window = {
   setTimeout: clock.setTimeout, clearTimeout: clock.clear,
   setInterval: clock.setInterval, clearInterval: clock.clear,
 };
+// Other open tabs on the page's BroadcastChannel: input.otherTabs lists the sessions
+// another live tab holds, and it answers "mine" for them (only when input.channel).
+const channelPosts = [];
+const channels = [];
+class BroadcastChannelDouble {
+  constructor(name) { this.name = name; this.listeners = []; channels.push(this); }
+  addEventListener(type, fn) { if (type === "message") this.listeners.push(fn); }
+  removeEventListener(type, fn) { this.listeners = this.listeners.filter((f) => f !== fn); }
+  deliver(data) { for (const fn of [...this.listeners]) fn({ data }); }
+  postMessage(data) {
+    channelPosts.push(data);
+    if (data.type === "who" && (input.otherTabs || []).includes(data.session)) {
+      const mine = { type: "mine", session: data.session, tab: "other-tab" };
+      clock.setTimeout(() => this.deliver(mine), 10);
+    }
+  }
+}
 const context = vm.createContext({
   window, document, fetch: fetchDouble, performance: { now: () => now },
   URL, TextDecoder, TextEncoder, AbortController, console,
+  ...(input.channel ? { BroadcastChannel: BroadcastChannelDouble } : {}),
 });
 vm.runInContext(fs.readFileSync(input.app, "utf8"), context, { filename: "app.js" });
 
@@ -326,7 +348,11 @@ function snapshot() {
     else if (step.do === "click_example") {
       exampleButtons[step.index].dispatch("click"); await settle();
     }
-    else if (step.do === "stop") { byId.stop.dispatch("click"); await settle(); }
+    else if (step.do === "who") {
+      const who = { type: "who", session: step.session, tab: step.tab || "new-tab" };
+      for (const c of channels) c.deliver(who);
+      await settle();
+    } else if (step.do === "stop") { byId.stop.dispatch("click"); await settle(); }
     else if (step.do === "reset") { byId.reset.dispatch("click"); await settle(); }
     else if (step.do === "refresh") { byId["health-refresh"].dispatch("click"); await settle(); }
     else if (step.do === "advance") await advance(step.ms);
@@ -344,6 +370,7 @@ function snapshot() {
   out.requests = requests;
   out.historyRequests = historyRequests;
   out.fetchLog = fetchLog;
+  out.channelPosts = channelPosts;
   out.location = window.location.href;
   process.stdout.write(JSON.stringify(out));
 })().catch((error) => { console.error(error && error.stack || error); process.exit(1); });
@@ -354,6 +381,8 @@ def run(
     steps: list[dict[str, Any]],
     storage: dict[str, str] | None = None,
     history: dict[str, Any] | None = None,
+    channel: bool = False,
+    other_tabs: list[str] | None = None,
 ) -> Any:
     assert NODE is not None
     payload = json.dumps(
@@ -363,6 +392,8 @@ def run(
             "storage": storage or {},
             "history": history,
             "examples": EXAMPLES,
+            "channel": channel,
+            "otherTabs": other_tabs or [],
         }
     )
     result = subprocess.run(
@@ -1191,6 +1222,17 @@ MEMORY_CASES = [
         f"TimeoutError); {FS}",
     ),
     (
+        # Finding 7 of the review of 416dca7: an unconfirmed write is not called saved.
+        {"status": "ok", "messages": 4},
+        {"status": "not_checked", "write": None, "error_kind": "TimeoutError"},
+        f"Conversation memory loaded: 4 earlier messages ({FS}).",
+        "No write of this turn was confirmed, and reading memory back afterwards did not "
+        "finish (timed out: TimeoutError), so it is not known whether it was saved "
+        f"({FS}).",
+        "loaded 4 earlier messages; not known whether saved (the write was not confirmed and "
+        f"the check afterwards did not finish (timed out: TimeoutError)); {FS}",
+    ),
+    (
         {"status": "ok", "messages": 4},
         {"status": "failed", "error_kind": "QuotaExceededWeirdError"},
         f"Conversation memory loaded: 4 earlier messages ({FS}).",
@@ -1474,18 +1516,20 @@ SAVED = [
 ]
 
 
-def test_a_reload_restores_the_saved_turns_and_continues_the_session() -> None:
+@pytest.mark.parametrize("channel", [False, True], ids=["no_channel", "channel"])
+def test_a_reload_restores_the_saved_turns_and_continues_the_session(channel: bool) -> None:
     """E (G60): with a stored session the page restores the saved turns read-only, with
-    working citation markers, and the next question continues the same session."""
+    working citation markers, and the next question continues the same session (with
+    and without the tab check over BroadcastChannel, U1 of the review of d1ebf4a)."""
     steps = [
-        {"do": "advance", "ms": 50},
+        {"do": "advance", "ms": 300},
         {"do": "snapshot", "name": "restored"},
         {"do": "respond", "frames": [["token", {"text": "Answer."}], turn_end(), done()]},
         {"do": "send", "query": "One more question"},
         {"do": "advance", "ms": 100},
         {"do": "snapshot", "name": "continued"},
     ]
-    out = run(steps, storage={KEY: OLD, TURNS: "2"}, history=history(SAVED))
+    out = run(steps, storage={KEY: OLD, TURNS: "2"}, history=history(SAVED), channel=channel)
     shot = out["snapshots"]["restored"]
     assert out["historyRequests"] == [f"api/sessions/{OLD}/messages"]
     assert [t["status"] for t in shot["turns"]] == ["Restored from conversation memory."] * 2
@@ -1507,6 +1551,7 @@ def test_a_reload_restores_the_saved_turns_and_continues_the_session() -> None:
     assert continued["storage"][TURNS] == "3"
 
 
+@pytest.mark.parametrize("channel", [False, True], ids=["no_channel", "channel"])
 @pytest.mark.parametrize(
     "case, storage, response, notice, keeps_id",
     [
@@ -1546,15 +1591,50 @@ def test_a_reload_restores_the_saved_turns_and_continues_the_session() -> None:
             "busy_truncated",
             {KEY: OLD, TURNS: "5"},
             history(SAVED[:2], busy=True, truncated=True),
-            "Continued this tab's conversation: 1 earlier turn restored from Firestore. A "
-            "reply in this conversation is still finishing; it will be saved when it ends "
-            "and is not shown here yet. Only the most recent messages are kept, so earlier "
-            "ones are not shown.",
+            "Continued this tab's conversation: 1 earlier turn restored from Firestore. The "
+            "answer that was still running when this page reloaded stops without being "
+            "saved, so it is not shown here; ask again if you need it. Only the most recent "
+            "messages are kept, so earlier ones are not shown.",
+            True,
+        ),
+        (
+            "length_truncated",
+            {KEY: OLD, TURNS: "1"},
+            history(
+                [SAVED[0], {**SAVED[1], "text": "x" * (20_000 - 6) + " [...]"}], truncated=True
+            ),
+            "Continued this tab's conversation: 1 earlier turn restored from Firestore. Very "
+            'long messages are shortened; their ends are marked "[...]".',
+            True,
+        ),
+        (
+            # U5 of the review of d1ebf4a: the reload stopped the conversation's first
+            # answer, so the history is empty but busy.
+            "busy_empty",
+            {KEY: OLD, TURNS: "0"},
+            history([], busy=True),
+            "The answer that was still running when this page reloaded stops without being "
+            "saved, so it is not shown here; ask again if you need it.",
+            True,
+        ),
+        (
+            # U7 of the review of d1ebf4a: an answer that merely ends with " [...]" is
+            # not a cut text; only the count cut is named.
+            "count_truncated_answer_ends_with_ellipsis",
+            {KEY: OLD, TURNS: "1"},
+            history(
+                [SAVED[0], {**SAVED[1], "text": "It lists a, b [...]"}],
+                truncated=True,
+                stored_messages=6,
+            ),
+            "Continued this tab's conversation: 1 earlier turn restored from Firestore. Only "
+            "the most recent messages are kept, so earlier ones are not shown.",
             True,
         ),
     ],
 )
 def test_the_restore_handles_each_history_answer(
+    channel: bool,
     case: str,
     storage: dict[str, str],
     response: dict[str, Any],
@@ -1564,8 +1644,8 @@ def test_the_restore_handles_each_history_answer(
     """E (G60): an expired or unknown session starts fresh with a plain notice, an
     invalid ID is replaced, a memory outage keeps the ID and says so once, and a busy
     or truncated history says so."""
-    steps = [{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}]
-    shot = run(steps, storage=storage, history=response)["snapshots"]["s"]
+    steps = [{"do": "advance", "ms": 300}, {"do": "snapshot", "name": "s"}]
+    shot = run(steps, storage=storage, history=response, channel=channel)["snapshots"]["s"]
     if notice is None:
         assert shot["notice"]["hidden"], case
     else:
@@ -1574,30 +1654,43 @@ def test_the_restore_handles_each_history_answer(
     assert shot["session"] == shot["storage"][KEY], case
 
 
-def test_reset_stores_a_fresh_session_before_a_reload() -> None:
+@pytest.mark.parametrize("channel", [False, True], ids=["no_channel", "channel"])
+def test_reset_stores_a_fresh_session_before_a_reload(channel: bool) -> None:
     """E (G60, T-UI-07): Reset writes a new session ID first, so a reload after Reset
-    restores the new, empty session and never the old one."""
+    restores the new, empty session and never the old one. With the tab check (U1 of
+    the review of d1ebf4a), a Reset at 50 ms, inside the 250 ms check, wins: nothing of
+    the old session is restored into the new one, and the next reload does not say the
+    conversation expired."""
     first = run(
-        [{"do": "advance", "ms": 50}, {"do": "reset"}, {"do": "snapshot", "name": "s"}],
+        [
+            {"do": "advance", "ms": 50},
+            {"do": "reset"},
+            {"do": "advance", "ms": 350},
+            {"do": "snapshot", "name": "s"},
+        ],
         storage={KEY: OLD, TURNS: "2"},
         history=history(SAVED),
+        channel=channel,
     )["snapshots"]["s"]
     new_id = first["storage"][KEY]
     assert new_id != OLD and first["storage"][TURNS] == "0" and first["turns"] == []
+    assert first["notice"]["text"].startswith("New conversation started.")
     second = run(
-        [{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}],
+        [{"do": "advance", "ms": 300}, {"do": "snapshot", "name": "s"}],
         storage=first["storage"],
         history=history([]),
+        channel=channel,
     )
     assert second["historyRequests"] == [f"api/sessions/{new_id}/messages"]
     assert second["snapshots"]["s"]["turns"] == []
     assert second["snapshots"]["s"]["notice"]["hidden"]
 
 
-def test_a_new_tab_starts_a_new_stored_session() -> None:
+@pytest.mark.parametrize("channel", [False, True], ids=["no_channel", "channel"])
+def test_a_new_tab_starts_a_new_stored_session(channel: bool) -> None:
     """E (G60): without a stored ID the page mints one, keeps it, and asks for no
     history."""
-    out = run([{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}])
+    out = run([{"do": "advance", "ms": 300}, {"do": "snapshot", "name": "s"}], channel=channel)
     shot = out["snapshots"]["s"]
     assert out["historyRequests"] == []
     assert len(shot["storage"][KEY]) >= 32 and shot["session"] == shot["storage"][KEY]
@@ -2245,3 +2338,232 @@ def test_the_url_example_only_fills_the_box_and_sends_its_text() -> None:
     assert not any("docs.python.org" in url or "//" in url for url in out["fetchLog"])
     assert out["location"] == "http://127.0.0.1:8765/"
     assert out["snapshots"]["sent"]["turns"][0]["status"].startswith("Answered in")
+
+
+# ------------------------------------------------------------------ review of 416dca7: 2 to 7
+
+
+@pytest.mark.parametrize("channel", [False, True], ids=["no_channel", "channel"])
+def test_a_question_right_after_a_reload_retries_a_busy_reply(channel: bool) -> None:
+    """Finding 2: the answer that ran before a reload may still be stopping on the server
+    (the history says busy), so a question sent right after the reload retries the 409
+    session_busy briefly, as after Stop, and is answered."""
+    steps = [
+        {"do": "advance", "ms": 50},
+        {"do": "respond", "status": 409, "json": {"message": "busy"}, "repeatUntil": 2000},
+        {"do": "respond", "frames": answered("PEP 8 limits lines to 79 characters.")},
+        {"do": "send", "query": "What does PEP 8 say about line length?"},
+        {"do": "advance", "ms": 3500},
+        {"do": "snapshot", "name": "s"},
+    ]
+    out = run(
+        steps,
+        storage={KEY: OLD, TURNS: "1"},
+        history=history(SAVED[:2], busy=True),
+        channel=channel,
+    )
+    turn = out["snapshots"]["s"]["turns"][-1]
+    assert turn["status"].startswith("Answered in") and turn["errors"] == []
+    assert len(out["requests"]) > 2
+
+
+def test_a_duplicated_tab_starts_its_own_session() -> None:
+    """Finding 5: a duplicated tab copies sessionStorage. When another open tab answers
+    that it holds the saved session, this tab starts a new session (stored before
+    anything else), restores nothing of the other tab's conversation, and says why."""
+    steps = [{"do": "advance", "ms": 400}, {"do": "snapshot", "name": "s"}]
+    out = run(
+        steps,
+        storage={KEY: OLD, TURNS: "2"},
+        history=history(SAVED[:2]),
+        channel=True,
+        other_tabs=[OLD],
+    )
+    shot = out["snapshots"]["s"]
+    assert shot["storage"][KEY] != OLD and shot["session"] == shot["storage"][KEY]
+    assert shot["storage"][TURNS] == "0"
+    assert out["historyRequests"] == [] and shot["turns"] == []
+    assert shot["notice"]["text"] == (
+        "This tab is a copy of another open tab, so it starts its own conversation; the "
+        "other tab keeps the earlier one."
+    )
+
+
+def test_the_tab_that_holds_a_session_claims_it_and_keeps_it() -> None:
+    """Finding 5: with no other tab holding it, a reloaded tab keeps and restores its
+    session after the short check, and it answers a later tab that asks about it."""
+    steps = [
+        {"do": "advance", "ms": 400},
+        {"do": "snapshot", "name": "s"},
+        {"do": "who", "session": OLD},
+        {"do": "advance", "ms": 20},
+    ]
+    out = run(steps, storage={KEY: OLD, TURNS: "1"}, history=history(SAVED[:2]), channel=True)
+    shot = out["snapshots"]["s"]
+    assert shot["storage"][KEY] == OLD and out["historyRequests"] == [
+        f"api/sessions/{OLD}/messages"
+    ]
+    assert len(shot["turns"]) == 1
+    claims = [p for p in out["channelPosts"] if p["type"] == "mine"]
+    assert [p["session"] for p in claims] == [OLD]
+
+
+@pytest.mark.parametrize("channel", [False, True], ids=["no_channel", "channel"])
+def test_a_failed_history_request_does_not_cover_a_turn_already_started(channel: bool) -> None:
+    """Finding 7: when the history request fails after the user already asked, the page
+    shows no 'could not be loaded' notice over that turn."""
+    steps = [
+        {"do": "advance", "ms": 20},
+        {"do": "respond", "frames": answered("PEP 8 limits lines to 79 characters.")},
+        {"do": "send", "query": "What does PEP 8 say about line length?"},
+        {"do": "advance", "ms": 600},
+        {"do": "snapshot", "name": "s"},
+    ]
+    out = run(
+        steps,
+        storage={KEY: OLD, TURNS: "1"},
+        history={"status": 200, "reject": True, "delayMs": 300, "json": {}},
+        channel=channel,
+    )
+    shot = out["snapshots"]["s"]
+    assert shot["turns"][0]["status"].startswith("Answered in")
+    assert shot["notice"]["hidden"] or "could not be loaded" not in shot["notice"]["text"]
+
+
+def test_a_token_reset_shows_one_fresh_progress_line_not_the_old_list() -> None:
+    """Finding 7: after a token reset with no answer left, the bubble says the answer is
+    being written again instead of showing the progress lines of the discarded answer."""
+    frames = [
+        trace("turn_start", query_chars=5),
+        trace("agent_route", hop=1, next_agent="research", routing_reason="a corpus question"),
+        trace("node_start", node="research", agent="research"),
+        ["token", {"text": "A first answer"}],
+        ["token", {"reset": True, "reason": "fallback", "provider": "openai"}],
+    ]
+    steps = [
+        {"do": "respond", "frames": frames, "after": "hold"},
+        {"do": "send", "query": "What does PEP 8 say?"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "s"},
+    ]
+    turn = run(steps)["snapshots"]["s"]["turns"][0]
+    assert turn["progress"] == ["The answer is being written again (fallback)..."]
+    assert "A first answer" not in turn["answer"]
+
+
+@pytest.mark.parametrize(
+    ("backend", "durable", "text", "detail"),
+    [
+        pytest.param(
+            "memory",
+            False,
+            "In-process memory: a conversation lasts while this process runs.",
+            " - In-process memory (not durable); store ok; a conversation lasts while this "
+            "process runs.",
+            id="name_only",
+        ),
+        pytest.param(
+            "memory",
+            False,
+            "In-process memory (not durable): a conversation lasts while this process runs; "
+            "at most 500 conversations are kept, the least recently used dropped first.",
+            " - In-process memory (not durable); store ok; a conversation lasts while this "
+            "process runs; at most 500 conversations are kept, the least recently used "
+            "dropped first.",
+            id="m6_memory_detail",
+        ),
+        pytest.param(
+            "firestore",
+            True,
+            "Firestore (durable): conversations survive instance replacement and expire 30 "
+            "days after their last turn.",
+            " - Firestore (durable); store ok; conversations survive instance replacement and "
+            "expire 30 days after their last turn.",
+            id="m6_firestore_detail",
+        ),
+    ],
+)
+def test_the_memory_note_does_not_repeat_the_backend_label(
+    backend: str, durable: bool, text: str, detail: str
+) -> None:
+    """Finding 7: a note or detail that starts with the backend's name, alone or with its
+    durability as M6's own details do (src/api/runtime.py), reads without repeating it."""
+    part = {
+        "status": "ok",
+        "backend": backend,
+        "durable": durable,
+        "store": {"status": "ok", "failing": []},
+        "detail": text,
+    }
+    steps = [
+        {"do": "health", "body": {"status": "ok", "components": {"conversation_memory": part}}},
+        {"do": "refresh"},
+        {"do": "advance", "ms": 10},
+        {"do": "snapshot", "name": "h"},
+    ]
+    row = run(steps)["snapshots"]["h"]["health"][0]
+    assert row["detail"] == detail
+
+
+# ------------------------------------------------------------------ review of d1ebf4a: U2, U3
+
+COPY_NOTICE = (
+    "This tab is a copy of another open tab, so it starts its own conversation; the other "
+    "tab keeps the earlier one."
+)
+
+
+@pytest.mark.parametrize(
+    ("other_tab", "keeps"),
+    [
+        pytest.param("zzzz-higher", True, id="other_higher"),
+        pytest.param("!lower", False, id="other_lower"),
+    ],
+)
+def test_two_tabs_checking_one_session_settle_it_with_one_keeper(
+    other_tab: str, keeps: bool
+) -> None:
+    """U2 of the review of d1ebf4a: while this tab checks its saved session, another tab
+    asks about the same one. The lower tab ID keeps it: this tab answers 'mine' when its
+    ID is lower, and starts a new session itself when the other tab's is lower, so
+    exactly one of the two keeps the session whichever heard the other."""
+    steps = [
+        {"do": "advance", "ms": 10},
+        {"do": "who", "session": OLD, "tab": other_tab},
+        {"do": "advance", "ms": 400},
+        {"do": "snapshot", "name": "s"},
+    ]
+    out = run(steps, storage={KEY: OLD, TURNS: "2"}, history=history(SAVED), channel=True)
+    shot = out["snapshots"]["s"]
+    claims = [p for p in out["channelPosts"] if p["type"] == "mine"]
+    if keeps:
+        assert shot["storage"][KEY] == OLD and [p["session"] for p in claims] == [OLD]
+        assert len(shot["turns"]) == 2
+    else:
+        assert shot["storage"][KEY] != OLD and claims == []
+        assert shot["notice"]["text"] == COPY_NOTICE and shot["turns"] == []
+
+
+def test_a_question_sent_during_the_tab_check_goes_to_this_tabs_own_session() -> None:
+    """U3 of the review of d1ebf4a: a question sent while a duplicated tab still checks
+    its copied session waits for the check and goes out in the new session, never in
+    the other tab's conversation."""
+    steps = [
+        {"do": "respond", "frames": answered("PEP 8 limits lines to 79 characters.")},
+        {"do": "send", "query": "What does PEP 8 say about line length?"},
+        {"do": "advance", "ms": 400},
+        {"do": "snapshot", "name": "s"},
+    ]
+    out = run(
+        steps,
+        storage={KEY: OLD, TURNS: "2"},
+        history=history(SAVED),
+        channel=True,
+        other_tabs=[OLD],
+    )
+    shot = out["snapshots"]["s"]
+    assert [r["body"]["session_id"] for r in out["requests"]] == [shot["storage"][KEY]]
+    assert shot["storage"][KEY] != OLD
+    assert shot["turns"][-1]["status"].startswith("Answered in")
+    # The copy notice stays after the waiting question goes out (found in the browser).
+    assert not shot["notice"]["hidden"] and shot["notice"]["text"] == COPY_NOTICE
