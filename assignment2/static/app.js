@@ -422,6 +422,14 @@
     return delimiter.startsWith(":") ? "align-left" : null;
   }
 
+  // A table has at most MAX_TABLE_COLUMNS columns; a wider header stays text. A short
+  // row is not padded cell by cell: one empty cell spans its missing columns, and cells
+  // past the header's count are dropped (as in GFM). A row's elements so never exceed its
+  // own cells plus one, so rendering stays linear in the answer; padding every row to
+  // the header's width made a wide header over many short rows quadratic (review of
+  // 416dca7, finding 1).
+  const MAX_TABLE_COLUMNS = 64;
+
   // A GFM pipe table starting at lines[start], or null: a header row with a pipe, then
   // a delimiter row with as many cells, then the body rows (non-blank lines with a pipe).
   function readTable(lines, start, turn) {
@@ -429,16 +437,23 @@
     const delimiter = lines[start + 1];
     if (!header.includes("|") || delimiter === undefined || !delimiter.includes("-")) return null;
     const heads = tableCells(header);
+    if (heads.length > MAX_TABLE_COLUMNS) return null;
     const aligns = tableCells(delimiter);
     if (heads.length !== aligns.length || !aligns.every((c) => DELIMITER_CELL.test(c))) return null;
     const classes = aligns.map(cellAlignment);
     const row = (cells, tag) => {
       const tr = el("tr");
-      classes.forEach((align, index) => {
-        const cell = el(tag, align);
-        renderInline(cell, cells[index] || "", turn);
+      const shown = Math.min(cells.length, classes.length);
+      for (let index = 0; index < shown; index += 1) {
+        const cell = el(tag, classes[index]);
+        renderInline(cell, cells[index], turn);
         tr.appendChild(cell);
-      });
+      }
+      if (shown < classes.length) {
+        const rest = el(tag);
+        if (classes.length - shown > 1) rest.setAttribute("colspan", String(classes.length - shown));
+        tr.appendChild(rest);
+      }
       return tr;
     };
     const table = el("table", "answer-table");
