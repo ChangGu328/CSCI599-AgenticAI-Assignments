@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T052733Z-m6-merge-preapproval.md",
+      "sha256": "69e031ff4aa660f970bdcfe31dc335bcdbcf11c2adef37dc1deeb7867c69d743"
+    }
+  ],
+  "git_commit": "1e1e17604dedd352645b8484366a2e145ae36fa4",
+  "id": "01793167275924443000-4df6249cbdff",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Owner pre-approval of 2026-10-28T05:27:33Z committed unchanged at planning/prompts/2026-10-28T052733Z-m6-merge-preapproval.md (sha256 69e031ff4aa660f970bdcfe31dc335bcdbcf11c2adef37dc1deeb7867c69d743, verified after the copy): the coordinator may push only a2/m6-state-acceptance, open the PR, and merge with a merge commit locked to the verified head, if runs 1 to 3 complete within their caps, held-out suite A passes, the other exit checks and the exact-head checks pass, and the coordinator's review finds no blocking or major issue; otherwise it stops and asks.",
+  "timestamp_utc": "2026-10-28T06:01:15.924470+00:00"
+}
