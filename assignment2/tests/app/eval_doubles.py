@@ -36,11 +36,10 @@ from test_graph_doubles import (
 from test_rag_doubles import KeywordEmbeddings, build_sample_db, build_sample_index
 
 from src.config import Provider, Settings
-from src.eval.graph_samples import make_executor
+from src.eval.graph_samples import RecordingTavily, make_executor
 from src.eval.judges import JudgeResult
 from src.graph import GraphDeps, build_graph
 from src.llm.usage import TokenUsage
-from src.mcp import TavilyMCP
 from src.rag.citations import NOT_IN_SOURCES
 from src.rag.retriever import open_retriever
 
@@ -224,7 +223,7 @@ def graph_runtime(tmp_path: Path, scenario: Scenario, settings: Settings | None 
             settings,
             executor=make_executor(settings, configuration, model_factory=models.__getitem__),
             retriever=lambda: open_retriever(index_dir, KeywordEmbeddings(), lexical_db=db_path),
-            tavily=TavilyMCP(settings, http_client_factory=server.client_factory),
+            tavily=RecordingTavily(settings, http_client_factory=server.client_factory),
             db_path=db_path,
             chroma_dir=index_dir,
         )

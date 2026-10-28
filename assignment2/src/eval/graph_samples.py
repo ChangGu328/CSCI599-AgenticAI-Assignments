@@ -26,12 +26,13 @@ from typing import Any, Final
 
 from langchain_core.language_models.chat_models import BaseChatModel
 
-from src.agents.sources import NOTES_HEADING, strip_markers
+from src.agents.sources import NOTES_HEADING, safe_web_url, strip_markers
 from src.config import Provider, Settings
 from src.graph.live_check import _turn_record, ascii_text
 from src.graph.runner import stream_turn
 from src.llm.catalog import PROVIDERS
 from src.llm.executor import LLMExecutor
+from src.mcp.tavily import McpCallOutcome, TavilyMCP
 from src.rag.citations import NOT_IN_SOURCES, STATUS_NOT_IN_SOURCES
 from src.rag.embeddings import cost_usd as embedding_cost_usd
 
@@ -82,15 +83,93 @@ def scoring_response(answer: str, *, system_notes: bool) -> str:
     return "\n".join(lines).strip()
 
 
+class RecordingTavily(TavilyMCP):
+    """The production Tavily client, recording each web result's text by URL.
+
+    The graph state need not keep source texts (a2-m6 stores sources without text to
+    bound checkpoint size, ADR 0044), so the evaluator keeps the web texts the turn
+    read here, keyed the way the source registry keys them (`safe_web_url`), keeping
+    the longest text per URL as the registry does when an extracted page replaces a
+    snippet. Only the evaluator builds it (ADR 0067)."""
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.web_texts: dict[str, str] = {}
+
+    def begin_turn(self) -> None:
+        self.web_texts = {}
+
+    async def call(self, tool_name: str, arguments: Mapping[str, Any]) -> McpCallOutcome:
+        outcome = await super().call(tool_name, arguments)
+        for result in outcome.results:
+            url = safe_web_url(result.url)
+            if url and len(result.content) > len(self.web_texts.get(url, "")):
+                self.web_texts[url] = result.content
+        return outcome
+
+
+class ContextTexts:
+    """Recovers each source's text outside production code (ADR 0067): corpus chunks
+    from the same index by chunk ID (the text the retriever and `get_document` return
+    is the stored document), web results from `RecordingTavily` by URL."""
+
+    def __init__(self, deps: Any) -> None:
+        self.deps = deps
+
+    def begin_turn(self) -> None:
+        tavily = getattr(self.deps.tools, "tavily", None)
+        if isinstance(tavily, RecordingTavily):
+            tavily.begin_turn()
+
+    def chunk_texts(self, chunk_ids: Sequence[str]) -> dict[str, str]:
+        if not chunk_ids or self.deps.index is None:
+            return {}
+        got = self.deps.index.get().get(ids=list(chunk_ids), include=["documents"])
+        return {str(i): str(d or "") for i, d in zip(got["ids"], got["documents"], strict=True)}
+
+    def web_texts(self) -> dict[str, str]:
+        tavily = getattr(self.deps.tools, "tavily", None)
+        return dict(tavily.web_texts) if isinstance(tavily, RecordingTavily) else {}
+
+    def resolve(self, sources: Sequence[Mapping[str, Any]]) -> tuple[list[str], dict[str, Any]]:
+        """The text of every source, in order, and a check record. A state text that is
+        present must equal the recovered one; a source with no text left is listed."""
+        chunk_ids = [str(e.get("chunk_id")) for e in sources if e.get("kind") == "chunk"]
+        chunks = self.chunk_texts(chunk_ids)
+        web = self.web_texts()
+        texts: list[str] = []
+        mismatched: list[str] = []
+        empty: list[str] = []
+        for entry in sources:
+            key = str(entry.get("chunk_id") if entry.get("kind") == "chunk" else entry.get("url"))
+            recovered = chunks.get(key, "") if entry.get("kind") == "chunk" else web.get(key, "")
+            stated = str(entry.get("text") or "")
+            if stated and recovered and stated != recovered:
+                mismatched.append(str(entry.get("marker")))
+            text = recovered or stated
+            if not text:
+                empty.append(str(entry.get("marker")))
+            texts.append(text)
+        check = {
+            "sources": len(sources),
+            "state_texts_present": sum(1 for e in sources if e.get("text")),
+            "recovered": sum(1 for t in texts if t),
+            "mismatched_markers": mismatched,
+            "empty_markers": empty,
+        }
+        return texts, check
+
+
 def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def context_records(sources: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+def context_records(
+    sources: Sequence[Mapping[str, Any]], texts: Sequence[str]
+) -> list[dict[str, Any]]:
     """What the report stores per context: full PEP text, but only a digest of web text."""
     records = []
-    for entry in sources:
-        text = str(entry.get("text") or "")
+    for entry, text in zip(sources, texts, strict=True):
         record: dict[str, Any] = {
             "marker": entry.get("marker"),
             "kind": entry.get("kind"),
@@ -247,6 +326,8 @@ async def run_question(
     """Run one frozen question through the graph and build its sample."""
     tokens_before = int(deps.tools.query_embedding_tokens)
     session = f"{SESSION_PREFIX}-{configuration}-{item['id']}"
+    resolver = ContextTexts(deps)
+    resolver.begin_turn()
     state, items, first_token, seconds = await stream_question(
         graph, deps, item["question"], session, guard
     )
@@ -284,7 +365,11 @@ async def run_question(
     record["answer_writer"] = answer_writer(record)
     record["any_call_succeeded"] = any_call_succeeded(record)
     record["label_hits"] = label_hits(sources, item["sources"])
-    record["contexts"] = context_records(sources)
+    texts, record["context_check"] = resolver.resolve(sources)
+    record["contexts"] = context_records(sources, texts)
+    record["corpus_failures"] = [
+        e for e in state.get("agent_errors") or [] if e.get("error_kind") == "retrieval_error"
+    ]
     sample = GraphSample(
         question_id=item["id"],
         configuration=configuration,
@@ -293,7 +378,7 @@ async def run_question(
         status="answered",
         answer=answer,
         response=response,
-        contexts=[str(entry.get("text") or "") for entry in sources],
+        contexts=texts,
         record=record,
     )
     agent_answered = any(r.get("answer") for r in state.get("agent_results") or [])
@@ -305,6 +390,10 @@ async def run_question(
         sample.status, sample.failure = "failed", "no model call succeeded (outage)"
     elif state.get("answer_status") == "fallback" and not agent_answered:
         sample.status, sample.failure = "failed", "finalize failed and no agent answered"
+    elif record["corpus_failures"]:
+        sample.status, sample.failure = "failed", "a corpus tool failed (index or embeddings)"
+    elif record["context_check"]["empty_markers"] or record["context_check"]["mismatched_markers"]:
+        sample.status, sample.failure = "failed", "a source's text could not be recovered"
     elif not sample.response:
         sample.status, sample.failure = "failed", "empty answer"
     return sample

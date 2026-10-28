@@ -105,7 +105,18 @@ def test_overlap_flags_equal_text_jaccard_and_shared_labels() -> None:
 def test_comparison_sets_cover_every_pre_registered_source() -> None:
     items = compared_items(ROOT)
     sources = {item.source for item in items}
-    assert len(items) == 120
+    # The expected count comes from the files the author-inputs record pre-registered,
+    # read as they are now (GT rows can be added later, ADR 0067), never a pinned number.
+    inputs = json.loads(
+        (ROOT / "planning/evidence/m9a-ragas-author-inputs-20261028.json").read_text("utf-8")
+    )
+    expected = 0
+    for name in inputs["pre_registered_post_checks"]["overlap_check"]["compared_sets"]:
+        if name.endswith(".json"):
+            data = json.loads((ROOT / name).read_text(encoding="utf-8"))
+            expected += len(data.get("questions") or data.get("queries") or [])
+    expected += len(grader_tasks(ROOT / "planning" / "TEST_PLAN.md"))
+    assert len(items) == expected
     assert sources == {
         "evaluation/m2/dev_retrieval_questions.json",
         "evaluation/m2/acceptance_retrieval_questions.json",
@@ -116,7 +127,9 @@ def test_comparison_sets_cover_every_pre_registered_source() -> None:
         "planning/TEST_PLAN.md",
     }
     tasks = grader_tasks(ROOT / "planning" / "TEST_PLAN.md")
-    assert [t.item_id for t in tasks] == [f"GT-{n:02d}" for n in range(1, 16)]
+    ids = [t.item_id for t in tasks]
+    assert ids[:15] == [f"GT-{n:02d}" for n in range(1, 16)]  # GT-01 to GT-15 at least
+    assert ids == [f"GT-{n:02d}" for n in range(1, len(ids) + 1)]
     dry_run = [i for i in items if i.source.endswith("dev_ragas_dry_run.json")]
     assert all(i.labels for i in dry_run)  # 'PEP 8: A > B' strings parse to labels
 

@@ -361,3 +361,136 @@ def test_every_finished_sample_is_written_to_the_progress_file_at_once(tmp_path:
     assert len(lines) == len(samples["samples"])
     with pytest.raises(FileExistsError):
         ragas_eval.progress_file(args)  # an earlier run's progress file is never reused
+
+
+# ------------------------------------------------------------------ E42: texts outside the state
+
+
+class _Collection:
+    """LABELED TEST DOUBLE: an index lookup by chunk ID."""
+
+    def __init__(self, documents: dict[str, str]) -> None:
+        self.documents = documents
+
+    def get(self, ids: list[str], include: list[str]) -> dict[str, list[Any]]:
+        found = [i for i in ids if i in self.documents]
+        return {"ids": found, "documents": [self.documents[i] for i in found]}
+
+
+class _Index:
+    def __init__(self, documents: dict[str, str]) -> None:
+        self.collection = _Collection(documents)
+
+    def get(self) -> _Collection:
+        return self.collection
+
+
+def _deps(documents: dict[str, str], web: dict[str, str]) -> Any:
+    from types import SimpleNamespace
+
+    from src.eval.graph_samples import RecordingTavily
+
+    tavily = RecordingTavily(eval_settings())
+    tavily.web_texts = dict(web)
+    return SimpleNamespace(index=_Index(documents), tools=SimpleNamespace(tavily=tavily))
+
+
+def test_texts_are_recovered_when_the_state_keeps_none() -> None:
+    from src.eval.graph_samples import ContextTexts
+
+    # As a2-m6 stores them (ADR 0044): metadata only, `text` empty.
+    sources = [
+        {"marker": "S1", "kind": "chunk", "chunk_id": "pep-0008#s01-c01", "text": ""},
+        {"marker": "W1", "kind": "web", "url": "https://example.org/a", "text": ""},
+    ]
+    deps = _deps({"pep-0008#s01-c01": "Use four spaces."}, {"https://example.org/a": "Page."})
+    texts, check = ContextTexts(deps).resolve(sources)
+    assert texts == ["Use four spaces.", "Page."]
+    assert check["state_texts_present"] == 0 and check["recovered"] == 2
+    assert check["empty_markers"] == [] and check["mismatched_markers"] == []
+
+
+def test_an_unrecoverable_or_mismatched_text_is_reported() -> None:
+    from src.eval.graph_samples import ContextTexts
+
+    sources = [
+        {"marker": "S1", "kind": "chunk", "chunk_id": "pep-0008#gone", "text": ""},
+        {"marker": "S2", "kind": "chunk", "chunk_id": "pep-0008#s01-c01", "text": "Other."},
+    ]
+    texts, check = ContextTexts(_deps({"pep-0008#s01-c01": "Four."}, {})).resolve(sources)
+    assert check["empty_markers"] == ["S1"] and check["mismatched_markers"] == ["S2"]
+    assert texts == ["", "Four."]
+
+
+@pytest.mark.asyncio
+async def test_recording_tavily_keeps_the_longest_text_per_url(tmp_path: Path) -> None:
+    from src.eval.graph_samples import RecordingTavily
+    from src.mcp.tavily import McpCallOutcome, WebResult
+
+    class Scripted(RecordingTavily):
+        async def _scripted(self, tool_name: str, arguments: Any) -> McpCallOutcome:
+            content = "snippet" if tool_name == "tavily_search" else "the extracted page"
+            return McpCallOutcome(
+                tool=tool_name,
+                status="ok",
+                results=[WebResult(url="https://example.org/a", title="A", content=content)],
+            )
+
+    tavily = Scripted(eval_settings())
+    # Route the parent's call through the scripted outcome (no network).
+    import src.mcp.tavily as tavily_module
+
+    original = tavily_module.TavilyMCP.call
+    tavily_module.TavilyMCP.call = Scripted._scripted  # type: ignore[assignment,method-assign]
+    try:
+        await tavily.call("tavily_extract", {})
+        await tavily.call("tavily_search", {})
+    finally:
+        tavily_module.TavilyMCP.call = original  # type: ignore[method-assign]
+    assert tavily.web_texts == {"https://example.org/a": "the extracted page"}
+    tavily.begin_turn()
+    assert tavily.web_texts == {}
+
+
+def test_a_sample_whose_source_text_is_lost_fails_and_stops_the_run(tmp_path: Path) -> None:
+    from src.eval import graph_samples
+
+    original = graph_samples.ContextTexts.chunk_texts
+    graph_samples.ContextTexts.chunk_texts = lambda self, ids: {}  # type: ignore[method-assign]
+    try:
+        set_path, record = frozen_set(tmp_path, [question("R01"), question("R02")])
+        # A state that keeps no text, as on the M6 build, with nothing recoverable.
+        original_resolve = graph_samples.ContextTexts.resolve
+
+        def no_state_text(self: Any, sources: Any) -> Any:
+            return original_resolve(self, [{**s, "text": ""} for s in sources])
+
+        graph_samples.ContextTexts.resolve = no_state_text  # type: ignore[method-assign]
+        report, samples = ragas_eval.online(
+            _args(tmp_path, set_path, record),
+            runtime=graph_runtime(tmp_path, corpus_scenario()),
+            judges=[FixedScorer("anthropic", ALL_GOOD), FixedScorer("openai", ALL_GOOD)],
+            settings=eval_settings(),
+        )
+    finally:
+        graph_samples.ContextTexts.chunk_texts = original  # type: ignore[method-assign]
+        graph_samples.ContextTexts.resolve = original_resolve  # type: ignore[method-assign]
+    first = samples["samples"][0]
+    assert first["status"] == "failed" and "could not be recovered" in first["failure"]
+    assert not first.get("judges")
+    assert report["passed"] is False
+    assert any("could not be recovered" in stop for stop in report["cap_stops"])
+
+
+@pytest.mark.asyncio
+async def test_graph_turn_contexts_equal_the_stored_chunk_documents(tmp_path: Path) -> None:
+    from src.eval.graph_samples import run_question
+
+    graph, deps = graph_runtime(tmp_path, corpus_scenario())("routed")
+    sample = await run_question(graph, deps, "routed", question("R01"), guard=None)
+    check = sample.record["context_check"]
+    assert check["sources"] == len(sample.contexts) > 0
+    assert check["recovered"] == check["sources"] and check["mismatched_markers"] == []
+    ids = [c["chunk_id"] for c in sample.record["contexts"]]
+    stored = deps.index.get().get(ids=ids, include=["documents"])["documents"]
+    assert sample.contexts == stored

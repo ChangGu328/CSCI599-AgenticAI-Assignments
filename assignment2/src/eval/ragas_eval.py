@@ -70,7 +70,13 @@ from src.eval.frozen_set import (
     type_counts,
     verify_freeze,
 )
-from src.eval.graph_samples import CONFIGURATIONS, GraphSample, make_executor, run_question
+from src.eval.graph_samples import (
+    CONFIGURATIONS,
+    GraphSample,
+    RecordingTavily,
+    make_executor,
+    run_question,
+)
 from src.eval.judges import JUDGE_PROVIDERS, METRICS, Scorer, primary_judge
 from src.eval.report import call_site_summary, configuration_summary, routing_distribution
 from src.graph.live_check import ascii_value
@@ -443,7 +449,11 @@ def production_runtime(settings: Settings) -> RuntimeFactory:
     from src.graph import GraphDeps, build_graph
 
     def factory(configuration: str) -> tuple[Any, Any]:
-        deps = GraphDeps.from_settings(settings, executor=make_executor(settings, configuration))
+        deps = GraphDeps.from_settings(
+            settings,
+            executor=make_executor(settings, configuration),
+            tavily=RecordingTavily(settings),
+        )
         return build_graph(deps), deps
 
     return factory
@@ -532,10 +542,30 @@ async def run_configuration(
             continue
         budget.settle(token, sample.cost_usd, what)
         history.add_turn(configuration, kind, sample.cost_usd)
+        check = sample.record.get("context_check") or {}
+        rate_limited = [
+            a.get("provider")
+            for call in sample.record.get("llm_calls") or []
+            for a in call.get("attempts") or []
+            if a.get("failure_kind") == "rate_limit"
+        ]
         if sample.record.get("graph_error"):
             budget.halt(f"Stopped after {what}: the graph turn raised.")
         elif not sample.record.get("any_call_succeeded"):
             budget.halt(f"Stopped after {what}: no model call succeeded (outage).")
+        elif sample.record.get("corpus_failures"):
+            budget.halt(f"Stopped after {what}: a corpus tool failed (index or embeddings).")
+        elif check.get("empty_markers") or check.get("mismatched_markers"):
+            budget.halt(
+                f"Stopped after {what}: source texts could not be recovered "
+                f"(empty {check.get('empty_markers')}, mismatched "
+                f"{check.get('mismatched_markers')})."
+            )
+        elif rate_limited:
+            budget.halt(
+                f"Stopped after {what}: a graph call was rate limited ({rate_limited}); "
+                "the run's own load may have caused it (ADR 0067)."
+            )
         entry |= _entry(item, sample, None)
         entry |= {
             "question": sample.question,
