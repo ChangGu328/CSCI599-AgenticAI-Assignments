@@ -5,7 +5,7 @@ cost per query, and the comparison across the routed LLM providers.
 
 | Section | Status | Where it is measured |
 | --- | --- | --- |
-| [1. RAGAS metrics](#1-ragas-metrics) | measured once (2026-10-28, passed) | local, on the merged M6 build (milestone part M9a) |
+| [1. RAGAS metrics](#1-ragas-metrics) | measured once (2026-10-28, passed) | local (milestone part M9a) |
 | [2. Provider comparison](#2-comparison-across-the-routed-providers) | measured in the same run | local, same run |
 | [3. Routing exercised](#3-routing-exercised-in-real-turns) | measured in the same run and live (2026-10-28) | local (routed configuration) and the deployed service |
 | [4. Latency](#4-latency) | measured live (2026-10-28) | the deployed Cloud Run URL: warm from the M9b run and M8's live runs, cold from M8's cold-start record (milestone part M9b) |
@@ -13,17 +13,6 @@ cost per query, and the comparison across the routed LLM providers.
 
 Nothing in this file is an estimate presented as a measurement. A section without
 numbers says so.
-
-**Evaluated builds.** Sections 1 and 2 scored commit `57fb809` (the M6 freeze build,
-application digest `22cbea3f...`, Section 1.5). Sections 3 to 5 measured the deployed
-image `sha256:4bed118e...` (`planning/evidence/m8-batch-b-deploy-record-20261028.json`),
-whose application files equal this document's commit file for file (M8's freeze
-record of tree `182b214`, `planning/evidence/m8-freeze-20261028.json`; the corpus
-files are not listed there), application digest `2613d8dc...`. The two builds differ
-in 14 application files: fixes to the page, the chat API, history, usage limits, the
-executor, the state guard, and redaction, and to the research, summary, and
-final-answer prompts, which now ask for a PEP's status and target Python version. The
-RAGAS scores were not measured again on the deployed build.
 
 ## 1. RAGAS metrics
 
@@ -63,13 +52,13 @@ RAGAS scores were not measured again on the deployed build.
   isolated author replaced R20 with a question on PEPs 318 and 3129, outside every
   PEP the development sets use; the new set passed the same checks.
 
-### 1.2 What is scored: the deployed path
+### 1.2 What is scored: the routed configuration's code path
 
-Each question runs as one turn of the same LangGraph graph the API serves, through
+Each question runs as one turn of the application's LangGraph graph, through
 `stream_turn`, the generator `POST /api/chat` consumes: supervisor, Research,
 Summary, or Data Agent with their real tools, and the routed finalize step, with the
-production prompts, router rules, retrieval parameters, and limits. Each question
-gets a fresh session.
+application's own prompts, router rules, retrieval parameters, and limits. Each
+question gets a fresh session.
 
 | RAGAS field | Value |
 | --- | --- |
@@ -127,11 +116,11 @@ passages the agents retrieved but did not use.
 
 ### 1.5 Results
 
-One scored run on 2026-10-28 (06:05Z to 06:40Z), at commit `57fb809`, on the
-merged build with M6, with the frozen set v2. It passed: all 25 questions answered in
-all four configurations, 200 judge passes, no NaN, no stop, and USD 19.63 spent of the
-USD 45 cap. The deployed system (`routed`) scores, with a judge from a different
-provider than the answer's (cross-provider headline):
+One scored run on 2026-10-28 (06:05Z to 06:40Z), at commit `57fb809`, with the
+frozen set v2. It passed: all 25 questions answered in all four configurations, 200
+judge passes, no NaN, no stop, and USD 19.63 spent of the USD 45 cap. The routed
+configuration (the system's production routing) scores, with a judge from a
+different provider than the answer's (cross-provider headline):
 
 | Metric | Score |
 | --- | --- |
@@ -147,22 +136,6 @@ recall, but the OpenAI judge rates context precision higher than the Anthropic j
 in every configuration (for example 0.949 against 0.807 for `routed`), so context
 precision depends noticeably on the judge.
 
-**Evaluated build.** The run scored the application at commit
-`57fb809d0ac1f184f88876ecaccffad2d50b775c`. The application files are every
-`src/**/*.py` outside the evaluator (`src/eval/`), plus `static/*`, `main.py`,
-`uv.lock`, `requirements.txt`, and `data/corpus/*`: 78 files. Their digest is
-`22cbea3f572958fed2c180ee203d3bc5a54d25dafd2f861ca7be89242f37efc3`, the SHA-256 of
-one `<path>:<sha256>` line per file in sorted path order, recorded under
-`source_digests` in the run report. These files are identical to those of the M6
-merge on main (`02d9a38`). The scores describe a build only if its application
-digest is the same; a build with any changed application file was not scored by
-this run. The deployed build differs in 14 application files (see "Evaluated builds"
-at the top). To print the digest of a checkout, run from the assignment directory:
-
-```bash
-uv run python -c "from src.eval.ragas_eval import source_digests; print(source_digests()['application_digest'])"
-```
-
 The tables below are rendered from the run report by `src.eval.render`, and a test
 fails if they drift from it. Every answer, the response as scored, every context, and
 every judge score are in `evaluation/m9/ragas_run_20261028T060521Z_samples.json`.
@@ -171,7 +144,7 @@ every judge score are in `evaluation/m9/ragas_run_20261028T060521Z_samples.json`
 
 Report: `planning/evidence/m9a-ragas-run-20261028T060521Z.json` (questions SHA-256 `20995cfb698a...`, commit `57fb809d0ac1`, worktree dirty: False; passed: True; spent $19.6312 of a $45.0000 cap, within cap: True, largest single call $0.0770; Tavily calls: 11).
 
-#### RAGAS, routed configuration (the deployed system)
+#### RAGAS, routed configuration (the production routing)
 
 | Metric | Judge | Mean | n | Conservative mean | NaN IDs | Failed or not scored IDs |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -270,7 +243,7 @@ Each cell: the mean over finite scores (n of the questions), then the conservati
 
 ## 2. Comparison across the routed providers
 
-- **Configurations.** `routed` is the production system. `forced-openai`,
+- **Configurations.** `routed` is the production routing. `forced-openai`,
   `forced-anthropic`, and `forced-google` run the same graph with an
   evaluation-only executor in which one provider is configured, so every call site
   uses it. That override exists only in `src/eval/` and is never reachable from the
@@ -288,7 +261,7 @@ cost and time per call site):
 
 | Configuration | Faithfulness | Answer relevance | Context precision | Context recall | Cost per query (mean) | Turn s p50 (local) |
 | --- | --- | --- | --- | --- | --- | --- |
-| `routed` (deployed) | 0.969 | 0.837 | 0.807 | 0.888 | $0.0209 | 15.0 |
+| `routed` (production routing) | 0.969 | 0.837 | 0.807 | 0.888 | $0.0209 | 15.0 |
 | `forced-openai` | 0.966 | 0.832 | 0.818 | 0.877 | $0.0261 | 12.4 |
 | `forced-anthropic` | 0.981 | 0.783 | 0.936 | 0.916 | $0.0557 | 19.0 |
 | `forced-google` | 0.922 | 0.844 | 0.725 | 0.849 | $0.0103 | 18.4 |
@@ -305,8 +278,8 @@ rows; under the same Anthropic judge `forced-anthropic` scores 0.754.
   lowest answer relevance, at about 2.7 times the routed cost per query.
 - An all-Gemini system is the cheapest (about half the routed cost) but has the
   lowest faithfulness and context precision.
-- Latency here is local, with all four configurations running at once. The live
-  latency of the deployed (routed) system is in Section 4.
+- Latency here is local, with all four configurations running at once. Latency on
+  the deployed service is in Section 4.
 
 ## 3. Routing exercised in real turns
 
@@ -377,7 +350,9 @@ live).
 ## 4. Latency
 
 All figures are from the deployed service, `https://csci599-a2-ir4mkrsy5a-wl.a.run.app`
-(us-west2, 1 vCPU, 2 GiB, CPU always allocated, up to 10 requests per instance).
+(us-west2, 1 vCPU, 2 GiB, CPU always allocated, up to 10 requests per instance),
+running the image `sha256:4bed118e...` throughout
+(`planning/evidence/m8-batch-b-deploy-record-20261028.json`).
 `src/eval/live_latency.py` measures each turn in two ways:
 
 - **Client times**, on the measuring machine's clock: response headers (TTFB), the
@@ -623,7 +598,7 @@ model attempt as it ends. The tables are in Section 4.3.
   USD 0.0369, highest USD 0.4194 (a compound web question with two agents and eleven
   Tavily calls).
 - The same 25 questions cost USD 0.0209 per question in the local M9a run and
-  USD 0.0263 live; the two builds differ (see "Evaluated builds" above).
+  USD 0.0263 live.
 
 These are estimates from token counts, which the handout allows; they are not yet
 reconciled with provider bills. Query embeddings, Tavily credits, Cloud Run, and

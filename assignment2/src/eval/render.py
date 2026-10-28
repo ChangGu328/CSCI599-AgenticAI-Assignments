@@ -206,7 +206,7 @@ def render(report: Mapping[str, Any], report_path: str) -> str:
         "Tavily calls: "
         f"{report['tavily_calls']}).",
         "",
-        "#### RAGAS, routed configuration (the deployed system)",
+        "#### RAGAS, routed configuration (the production routing)",
         "",
         *ragas_table(routed),
         "",

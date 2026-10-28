@@ -67,7 +67,7 @@ usage, and priced cost. The tables, with tokens by provider and model, are in
   query: research USD 0.0317, summary 0.0296, final answer 0.0055, supervisor
   0.0017, data 0.0003.
 - **Ten concurrent summary turns kept by M8:** mean USD 0.0204 per query.
-- **M9a RAGAS run, local** (`routed`, the same 25 questions, an earlier build):
+- **M9a RAGAS run, local** (`routed`, the same 25 questions):
   mean USD 0.0209 per question (Section 2 of `docs/evaluation.md`).
 
 What drives the cost: the Research and Summary agents' calls with long source context

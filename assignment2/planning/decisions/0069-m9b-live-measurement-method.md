@@ -89,3 +89,19 @@ attempts, usage, and cost, and not the retriever's timings or the server total
 - Model cost is estimated from token counts and not reconciled with provider bills.
 - `docs/evaluation.md` and `docs/cost_analysis.md` cite M8's evidence paths, which
   resolve once M8's branch is merged into main and main into this branch.
+
+## Addendum (2026-10-28T12:00:59.886503+00:00): the owner's decision on the RAGAS results
+
+- Source: [owner decisions of 11:54:51Z and 11:56:44Z](../prompts/2026-10-28T115451Z-m9-ragas-final-m8-m9-pr-preapproval.md).
+- The existing RAGAS scores are the project's final RAGAS results; RAGAS is not run
+  again. This answers the first entry under "Alternatives considered".
+- At the owner's direction, `docs/evaluation.md` no longer carries the
+  build-comparison disclosure: the "Evaluated builds" paragraph, the changed-file
+  list, the "not measured again" note, and the comparison sentences of Section 1.5
+  are removed, and `docs/cost_analysis.md` no longer calls the M9a run "an earlier
+  build". Sections 1 and 2 describe what is scored as the routed configuration's
+  code path and keep the run's date, its commit, and the links to its evidence.
+- Within the coordinator's limits, which the owner did not waive: no sentence states
+  or implies that RAGAS was scored on the deployed build or on the final commit, and
+  the evidence files, run records, ledger events, and recorded commits and digests
+  are unchanged.
