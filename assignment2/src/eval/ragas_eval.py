@@ -81,6 +81,19 @@ from src.telemetry.redaction import Redactor, secrets_from
 os.environ.setdefault("RAGAS_DO_NOT_TRACK", "true")
 
 CHECK: Final = "M9a RAGAS over the frozen set on the graph path, and the provider comparison"
+# The M9 files the held-out freeze may exclude by name; tests/app/
+# test_eval_import_boundary.py proves none is on the production import path or
+# reachable from a2-m6's held-out evaluator (ADR 0063).
+M9_FILES: Final = frozenset(
+    {
+        "src/eval/ragas_eval.py",
+        "src/eval/frozen_set.py",
+        "src/eval/graph_samples.py",
+        "src/eval/judges.py",
+        "src/eval/report.py",
+        "src/eval/render.py",
+    }
+)
 # Pre-check projections used until a cost of that kind has been metered in this run;
 # afterwards the largest metered cost of that kind is used. Turn estimates come from
 # the M4 live run at 4035e3f-ed6bc15 (m4-live-20261027T080108Z.json: corpus research
@@ -166,8 +179,8 @@ def _git(*args: str) -> str | None:
 
 
 def source_digests(root: Path = ASSIGNMENT_ROOT) -> dict[str, Any]:
-    """SHA-256 of every application source the scored path can run, and of the
-    evaluator separately (it never runs in production; ADR 0060 proposal 3)."""
+    """SHA-256 of every source, with the named M9 files apart (ADR 0063): they never
+    run in production and are the only files the held-out freeze may exclude."""
     files = sorted(
         [*root.glob("src/**/*.py"), root / "main.py", *root.glob("static/*"), root / "uv.lock"]
     )
@@ -177,7 +190,7 @@ def source_digests(root: Path = ASSIGNMENT_ROOT) -> dict[str, Any]:
         if not path.is_file():
             continue
         relative = path.relative_to(root).as_posix()
-        target = evaluator if relative.startswith("src/eval/") else application
+        target = evaluator if relative in M9_FILES else application
         target[relative] = sha256_of(path)
 
     def combined(mapping: Mapping[str, str]) -> str:

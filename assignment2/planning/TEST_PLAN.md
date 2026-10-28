@@ -56,7 +56,7 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 | T-ROUTE-01 | Two or more different providers | Configuration test plus one bounded live call per provider | At least two distinct provider companies succeed | offline, live | M1, M3 |
 | T-ROUTE-02 | Every LLM call is explained | Trace contract test | Each LLM call has a preceding `llm_route` event with provider, model, dimension, rule, signals, and reason | offline, live | M3 |
 | T-ROUTE-03 | Router varies under normal conditions | Decision matrix over signal combinations and typical turn sequences | At least two providers selected with no failures injected; every typical knowledge turn uses at least two providers; matches the routing table | offline | M3 |
-| T-ROUTE-04 | Live provider distribution | Aggregate route events from evaluation and held-out runs | Each configured provider handles a nonzero share of normal calls | live | M9 |
+| T-ROUTE-04 | Live provider distribution | Aggregate route events from routed graph runs only (evaluation and held-out runs; forced-provider runs excluded) | Each configured provider handles a nonzero share of normal calls; per-rule counts are published; every rule that never fired is named and is covered by a forced-signal offline test | live | M9 |
 | T-ROUTE-05 | Fallback | Inject a provider error and a timeout | Alternate provider used; dimension `fallback` with the reason | offline | M3 |
 | T-ROUTE-06 | Exact model IDs | Compare `.env.example` and configuration defaults with M1 evidence | No placeholders; IDs match verified evidence | offline, review | M1, M10 |
 
@@ -125,11 +125,11 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 | T-DOC-06 | Process log | Word count and headings; owner confirmation | 200-300 words; four required sections; owner-authored | review | M10 |
 | T-DOC-07 | README | Checklist | Setup, local run, deploy, provider requirements, cost and access, live URL | review | M10 |
 | T-DOC-08 | Attribution | Search for adapted code; review comments and the process log | Every adaptation attributed in course format | review | M10 |
-| T-EVAL-01 | RAGAS | `src/eval/ragas_eval.py` on the frozen set with a pinned judge | Four metrics with concrete numbers in `docs/evaluation.md` | live | M9 |
+| T-EVAL-01 | RAGAS | `src/eval/ragas_eval.py` on the frozen set with pinned judges, scoring the deployed graph turn | Four metrics with concrete numbers over the whole frozen set, scored on answers and contexts produced by the deployed graph turn; `docs/evaluation.md` states the scored path, the generator routing, the judges, and the NaN and refusal counts | live | M9 |
 | T-EVAL-02 | Latency breakdown | Live runner reading trace timings | Retrieval, LLM, and total per query | live | M9 |
 | T-EVAL-03 | TTFT, cold versus warm | Client and server TTFT; forced cold start | Both reported separately | live | M9 |
 | T-EVAL-04 | Cost per query | Token usage times dated prices; bills where available | Per-query and per-role cost with the price date and source | live, review | M9 |
-| T-EVAL-05 | Provider comparison | Same question set per provider with the evaluation-only override | Quality, latency, and cost compared | live | M9 |
+| T-EVAL-05 | Provider comparison | The same frozen set through the graph with each routed provider forced (OpenAI, Anthropic, Google) by an evaluation-only executor, and the routed configuration | One pricing source (`src/llm/pricing.py`); at least one judge from a provider other than the answer's for every configuration; quality, latency, and cost compared per configuration and per call site | live | M9 |
 | T-PKG-01 | Pinned dependencies | Parse `requirements.txt`; compare with the lockfile | Every line pinned with `==`; consistent | offline | M1, M10 |
 | T-PKG-02 | ZIP contents | Packaging tool plus Gitleaks on the extracted ZIP | No `.env`, secrets, or generated index; required files present | offline | M10 |
 | T-PKG-03 | Clean reproduction | Extract the ZIP into an empty directory; install; test; run | All pass without the repository | live | M10 |

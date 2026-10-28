@@ -19,7 +19,7 @@ everything.
 | M6 | Durable state, resilience, and behavior acceptance | Orchestration, Deployment | M5 |
 | M7 | Containerization and local image verification | Deployment | M6 |
 | M8 | Cloud Run deployment and live verification | Deployment 15, live proof for all | M7 |
-| M9 | Evaluation report | RAG (RAGAS), Routing (exercised) | M8 |
+| M9 | Evaluation report | RAG (RAGAS), Routing (exercised) | M8; part M9a only the M6 freeze (ADR 0060) |
 | M10 | Documentation, rubric audit, and final submission | all documentation clauses | M9 |
 
 ## M0 Foundation, rubric-mapped plan, and traceability
@@ -126,6 +126,18 @@ everything.
 
 - Branch: `a2/m9-evaluation`.
 - Requirements: RAG-05, ROUTE-04, ROUTE-07, SUB-07, SUB-11.
+- Two parts (ADR 0060). M9 completes only when both pass, and only after M8.
+  - Part M9a starts after the M6 freeze and does not wait for M7 or M8: the
+    independently authored frozen RAGAS set with reference answers, the
+    graph-path runner in `src/eval/`, one scored RAGAS run and the per-provider
+    comparison on the frozen build, and the RAGAS and comparison sections of
+    `docs/evaluation.md`. It carries T-EVAL-01, T-EVAL-05, and the
+    evaluation-run part of T-ROUTE-04.
+  - Part M9b runs after M8: the latency and cost runners against the live URL,
+    the latency and cost sections of `docs/evaluation.md`, and
+    `docs/cost_analysis.md` following the instructor's measurement method. It
+    carries T-EVAL-02, T-EVAL-03, T-EVAL-04, and T-ROUTE-04 over the live
+    held-out runs.
 - Deliverables: `src/eval/ragas_eval.py`, latency and cost runners, a frozen
   RAGAS set with reference answers, `docs/evaluation.md`, and
   `docs/cost_analysis.md` following the instructor's measurement method.

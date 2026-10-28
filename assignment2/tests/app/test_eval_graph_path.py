@@ -181,7 +181,8 @@ def test_online_run_covers_every_question_and_configuration(tmp_path: Path) -> N
     text = json.dumps(report) + json.dumps(samples)
     assert text.isascii() and FAKE_KEY not in text
     assert set(report["application_files"]) >= {"main.py", "src/graph/runner.py"}
-    assert all(name.startswith("src/eval/") for name in report["evaluator_files"])
+    assert set(report["evaluator_files"]) == set(ragas_eval.M9_FILES)
+    assert "src/eval/__init__.py" in report["application_files"]
 
 
 def test_online_run_refuses_a_set_that_differs_from_its_freeze_record(tmp_path: Path) -> None:
