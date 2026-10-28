@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-final-t-pkg-03-uv-pip-9c93eeb-20261028.json",
+      "sha256": "2329967520b595212a8b377726e0c2445686db57012c5a1f80b1867b59c799eb"
+    }
+  ],
+  "git_commit": "9c93eeb0e97c83e171d8fac9658d5f17ce67cc3d",
+  "id": "01793228318397204000-f8cabc5faa49",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-PKG-03 on the 9c93eeb ZIP passed: extract outside any repository, foundation tests, uv sync --offline, free corpus verify, build-db, verify_index (the paid build's index copied in), pytest 1623 passed, 3 skipped, 544 subtests; app start with uv and with pip (pip from PyPI); paid embeddings not run.",
+  "timestamp_utc": "2026-10-28T22:58:38.397219+00:00"
+}

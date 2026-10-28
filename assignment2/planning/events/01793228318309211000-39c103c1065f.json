@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-final-zip-build-9c93eeb-20261028.json",
+      "sha256": "3e9a0cd0c88ef1281e985a083e111824bfc1c4cf62428f1206d6951d02b02680"
+    }
+  ],
+  "git_commit": "9c93eeb0e97c83e171d8fac9658d5f17ce67cc3d",
+  "id": "01793228318309211000-39c103c1065f",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Final ZIP build (T-PKG-01) from Z = 9c93eeb (the PROCESS_LOG test fix; no production file differs from C) with --final: accepted; 3,913 files, no generated index; csci599-assignment2-source-9c93eeb0e97c.zip sha256 0c49e619e6ee5f85389beef4742c0a758b2e5584b868f108103bf96d04169e72, internal manifest sha256 4e75139e...; Gitleaks 8.30.1 on the extracted ZIP: shipped config 0 findings, default rules 246 generic-api-key in planning/events (the README's count). This ZIP replaces the ba41685 one for submission.",
+  "timestamp_utc": "2026-10-28T22:58:38.309226+00:00"
+}

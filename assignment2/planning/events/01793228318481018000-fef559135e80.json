@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/submission-checklist-after-final-zip-9c93eeb-20261028.md",
+      "sha256": "0c442289d8f11e7315f06e3894280bd74f6bbd43308942f235070979c2ecf63c"
+    }
+  ],
+  "git_commit": "9c93eeb0e97c83e171d8fac9658d5f17ce67cc3d",
+  "id": "01793228318481018000-fef559135e80",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "SUBMISSION_CHECKLIST states at the final ZIP (Z = 9c93eeb): item 1 with the label read and the release-day T-LIVE-01 result as computed; item 2 with the ZIP name, digest, and the T-PKG results, including T-PKG-04 passed false as computed and the kept ba41685 records; item 3 final; item 5 the owner-confirmed PROCESS_LOG (coordinator-drafted at the owner's request), committed verbatim in ba41685.",
+  "timestamp_utc": "2026-10-28T22:58:38.481029+00:00"
+}
