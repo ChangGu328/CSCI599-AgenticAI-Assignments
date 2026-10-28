@@ -1,5 +1,5 @@
-"""T-PKG-01, T-PKG-02, and the offline part of T-PKG-04 for the source ZIP tool,
-`scripts/package_source.py` (SUB-02, SUB-03, SUB-12, SUB-14). The clean reproduction,
+"""T-PKG-01, T-PKG-02, T-PKG-05, and the offline part of T-PKG-04 for the source ZIP
+tool, `scripts/package_source.py` (SUB-02, SUB-03, SUB-12, SUB-14). The clean reproduction,
 T-PKG-03, installs packages and runs the whole suite, so it runs as
 `package_source.py reproduce` with a recorded report, not here.
 
@@ -32,11 +32,19 @@ from scripts.package_source import (
     compare_sources,
     gitleaks_scan,
     is_production,
+    main,
+    readme_scan_problems,
+    scan_check,
     verify_package,
 )
 
 GIT = shutil.which("git")
 needs_git = pytest.mark.skipif(GIT is None, reason="git is not installed")
+needs_gitleaks = pytest.mark.skipif(shutil.which("gitleaks") is None, reason="no gitleaks")
+# One of the 46 reviewed pre-ADR-0037 events: five public test-file digests that the
+# default generic-api-key rule reports and the shipped allowlist exempts (ADR 0037).
+REVIEWED_EVENT = "planning/events/01793097572562985000-3e0283f47946.json"
+REVIEWED_EVENT_FINDINGS = 5
 FAKE_HASH = "0" * 64
 PINNED = f"fastapi==0.162.0 \\\n    --hash=sha256:{FAKE_HASH}\n    # via test\nuvicorn==0.54.0\n"
 
@@ -119,6 +127,25 @@ def make_tree(root: Path, *, complete: bool = False) -> None:
         target = root / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(body, encoding="utf-8")
+
+
+def scan_readme(count: int, *, names: bool = True) -> str:
+    named = (
+        "Run `gitleaks dir . --config .gitleaks.toml`. The findings are reviewed in "
+        "`planning/evidence/m5-scanner-review-20261027.json` (ADR 0037, ADR 0038)."
+        if names
+        else "Reviewed elsewhere."
+    )
+    return f"# fixture\n\n## Secret scanning\n\n{named}\nDefault rules: {count} findings.\n"
+
+
+def add_scan_fixture(root: Path, readme_count: int = REVIEWED_EVENT_FINDINGS) -> None:
+    """The shipped config, one reviewed event, and a README section stating the count."""
+    for name in (".gitleaks.toml", REVIEWED_EVENT):
+        target = root / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ASSIGNMENT_ROOT / name, target)
+    (root / "README.md").write_text(scan_readme(readme_count), encoding="utf-8")
 
 
 def add_local_only_files(root: Path) -> None:
@@ -234,6 +261,11 @@ def test_final_mode_requires_every_handout_file(tmp_path: Path) -> None:
     with pytest.raises(PackagingError, match="Required files are missing: PROCESS_LOG.md"):
         build_package(tmp_path / "out", source_dir=source, final=True)
     make_tree(source, complete=True)
+    add_scan_fixture(source)
+    if shutil.which("gitleaks") is None:
+        with pytest.raises(PackagingError, match="needs Gitleaks"):
+            build_package(tmp_path / "out", source_dir=source, final=True)
+        return
     manifest = build_package(tmp_path / "out", source_dir=source, final=True)
     assert manifest["required_files"] == {
         "present": list(REQUIRED_FILES),
@@ -373,6 +405,11 @@ def test_the_head_commit_packages_cleanly(tmp_path: Path) -> None:
         tree = extracted / "assignment2"
         scan = gitleaks_scan(tree, tree / ".gitleaks.toml")
         assert scan["ran"] and scan["findings"] == 0, scan
+        # T-PKG-05 on HEAD: the README's count equals a fresh default-rule scan.
+        recorded = manifest["secret_scan"]
+        assert isinstance(recorded, dict)
+        check = scan_check(zip_path, recorded)
+        assert check["passed"], check["problems"]
 
 
 @pytest.mark.parametrize(
@@ -502,3 +539,93 @@ def test_no_production_module_imports_the_evaluation_runner() -> None:
             continue
         bad = {n for n in imported_modules(path) if n == "src.eval" or n.startswith("src.eval.")}
         assert not bad, (relative, bad)
+
+
+def test_the_readme_section_check() -> None:
+    """T-PKG-05 without Gitleaks: heading, named records and command, and the count."""
+    assert readme_scan_problems(scan_readme(246), 246) == []
+    assert readme_scan_problems("# no section\n", 246) == [
+        "README.md has no '## Secret scanning' section"
+    ]
+    problems = readme_scan_problems(scan_readme(246, names=False), 246)
+    assert len(problems) == 4 and all(p.startswith("the section does not name") for p in problems)
+    assert readme_scan_problems(scan_readme(245), 246) == [
+        "the section does not state the default-rule count 246"
+    ]
+    assert readme_scan_problems(None, 0) == ["README.md is missing"]
+
+
+@needs_gitleaks
+def test_build_records_both_scans_and_a_fresh_scan_matches(tmp_path: Path) -> None:
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    add_scan_fixture(source)
+    out = tmp_path / "out"
+    manifest = build_package(out, source_dir=source)
+    recorded = manifest["secret_scan"]
+    assert isinstance(recorded, dict) and recorded["ran"]
+    assert recorded["assignment"]["findings"] == 0
+    assert recorded["default"] == {
+        "ran": True,
+        "config": "default rules only",
+        "findings": REVIEWED_EVENT_FINDINGS,
+        "rules": {"generic-api-key": REVIEWED_EVENT_FINDINGS},
+        "folders": {"planning/events": REVIEWED_EVENT_FINDINGS},
+    }
+    check = scan_check(built_zip(manifest, out), recorded)
+    assert check["passed"], check["problems"]
+
+
+@needs_gitleaks
+def test_scan_check_fails_on_a_wrong_readme_count_or_a_changed_record(tmp_path: Path) -> None:
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    add_scan_fixture(source, readme_count=7)
+    out = tmp_path / "out"
+    manifest = build_package(out, source_dir=source)
+    recorded = manifest["secret_scan"]
+    assert isinstance(recorded, dict)
+    zip_path = built_zip(manifest, out)
+    wrong_readme = scan_check(zip_path, recorded)["problems"]
+    assert wrong_readme == ["the section does not state the default-rule count 5"]
+    changed = json.loads(json.dumps(recorded))
+    changed["default"]["findings"] = 4
+    assert (
+        "the default scan differs from the release manifest"
+        in scan_check(zip_path, changed)["problems"]
+    )
+    assert "the release manifest records no secret_scan" in scan_check(zip_path, None)["problems"]
+
+
+@needs_gitleaks
+def test_a_final_build_without_the_readme_section_is_refused(tmp_path: Path) -> None:
+    source = tmp_path / "assignment2"
+    make_tree(source, complete=True)
+    add_scan_fixture(source)
+    (source / "README.md").write_text("# no section\n", encoding="utf-8")
+    out = tmp_path / "out"
+    with pytest.raises(PackagingError, match="Secret scanning"):
+        build_package(out, source_dir=source, final=True)
+    assert not list(out.glob("*.zip")) and not list(out.glob("*.json"))
+
+
+@needs_gitleaks
+def test_verify_cli_runs_the_secret_scan_check(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    add_scan_fixture(source)
+    out = tmp_path / "out"
+    zip_path = built_zip(build_package(out, source_dir=source), out)
+    release = zip_path.with_name(zip_path.stem + ".manifest.json")
+    report_path = tmp_path / "verify.json"
+    args = ["verify", "--zip", str(zip_path), "--manifest", str(release), "--gitleaks", "both"]
+    assert main([*args, "--report", str(report_path)]) == 0
+    capsys.readouterr()
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert report["passed"] and report["secret_scan_check"]["passed"]
+    data = json.loads(release.read_text(encoding="utf-8"))
+    data["secret_scan"]["default"]["findings"] = 6
+    release.write_text(json.dumps(data), encoding="utf-8")
+    assert main(args) == 1

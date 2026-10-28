@@ -23,7 +23,13 @@ the same commit always gives the same ZIP digest. It contains `SOURCE_MANIFEST.j
 (the commit, every file's SHA-256, the exclusions, and the required-file check), and
 `build` writes the same manifest plus the ZIP's own digest next to the ZIP.
 
-`verify` re-reads a ZIP and checks it against its manifest (T-PKG-02). `reproduce`
+`build` also scans the extracted ZIP with Gitleaks, once with the shipped
+`.gitleaks.toml` and once with the default rules only, and records both results in the
+release manifest (ADR 0072).
+
+`verify` re-reads a ZIP and checks it against its manifest (T-PKG-02); with the release
+manifest and `--gitleaks both` it rescans and checks the README's "Secret scanning"
+section against the recorded results (T-PKG-05). `reproduce`
 extracts a ZIP into an empty temporary directory outside any repository, installs it,
 rebuilds what it can of the index without paid calls, runs the tests, and starts the
 app (T-PKG-03). `compare` checks that two sources (a manifest, a ZIP, or `git:<rev>`)
@@ -162,6 +168,14 @@ EXCLUDED_GLOBS: Final = (
     "*.db-journal",
 )
 
+# T-PKG-05 (ADR 0072): what the README's secret-scanning section must name.
+README_SCAN_HEADING: Final = "## Secret scanning"
+README_SCAN_NAMES: Final = (
+    "planning/evidence/m5-scanner-review-20261027.json",
+    "ADR 0037",
+    "ADR 0038",
+    "gitleaks dir . --config .gitleaks.toml",
+)
 REQUIREMENT: Final = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)(\[[^\]]*\])?==([^\s;\\]+)")
 CREDENTIAL_ENV: Final = (
     "OPENAI_API_KEY",
@@ -401,6 +415,8 @@ def build_package(
         raise PackagingError(
             "Required files are missing: " + ", ".join(manifest["required_files"]["missing"])
         )
+    if final and shutil.which("gitleaks") is None:
+        raise PackagingError("--final needs Gitleaks to record the secret scans (ADR 0072).")
     output.mkdir(parents=True, exist_ok=True)
     stem = f"csci599-assignment2-source-{(source.get('commit') or 'directory')[:12]}"
     zip_path = output / f"{stem}.zip"
@@ -410,6 +426,13 @@ def build_package(
     internal = _manifest_bytes(manifest)
     write_zip(zip_path, root_name, selection.files, internal)
     data = zip_path.read_bytes()
+    secret_scan = scan_zip(zip_path)
+    if final:
+        readme = next((f.data for f in selection.files if f.path == "README.md"), None)
+        problems = scan_problems(secret_scan, readme)
+        if problems:
+            zip_path.unlink()
+            raise PackagingError("Secret-scan check failed: " + "; ".join(problems))
     external = {
         **manifest,
         "zip": {
@@ -419,6 +442,7 @@ def build_package(
             "bytes": len(data),
             "internal_manifest_sha256": sha256_bytes(internal),
         },
+        "secret_scan": secret_scan,
         "created_at_utc": datetime.now(UTC).isoformat(),
         "tool": {
             "script": "scripts/package_source.py",
@@ -500,6 +524,8 @@ def gitleaks_scan(directory: Path, config: Path | None) -> dict[str, Any]:
         command += ["--report-format", "json", "--report-path", str(report), "--exit-code", "0"]
         command += ["--config", str(config_used)]
         result = subprocess.run(command, capture_output=True)
+        if not report.is_file():
+            return {"ran": False, "reason": f"gitleaks exited {result.returncode} with no report"}
         findings = json.loads(report.read_text(encoding="utf-8") or "[]")
     rules: dict[str, int] = {}
     folders: dict[str, int] = {}
@@ -517,6 +543,93 @@ def gitleaks_scan(directory: Path, config: Path | None) -> dict[str, Any]:
         "findings": len(findings),
         "rules": rules,
         "folders": folders,
+    }
+
+
+def _scan_summary(scan: dict[str, Any]) -> dict[str, Any]:
+    if not scan.get("ran"):
+        return {"ran": False, "reason": scan.get("reason")}
+    return {key: scan[key] for key in ("ran", "config", "findings", "rules", "folders")}
+
+
+def scan_zip(zip_path: Path) -> dict[str, Any]:
+    """Both Gitleaks scans of the extracted ZIP (ADR 0072): counts, rule IDs, folders."""
+    binary = shutil.which("gitleaks")
+    if binary is None:
+        return {"ran": False, "reason": "gitleaks is not installed"}
+    version = subprocess.run([binary, "version"], capture_output=True, text=True).stdout
+    with tempfile.TemporaryDirectory(prefix="a2-scan-") as scratch:
+        with zipfile.ZipFile(zip_path) as zf:
+            zf.extractall(scratch)
+            (top,) = {PurePosixPath(n).parts[0] for n in zf.namelist()}
+        tree = Path(scratch) / top
+        config = tree / ".gitleaks.toml"
+        shipped = (
+            gitleaks_scan(tree, config)
+            if config.is_file()
+            else {"ran": False, "reason": "the ZIP has no .gitleaks.toml"}
+        )
+        default = gitleaks_scan(tree, None)
+    return {
+        "ran": True,
+        "gitleaks_version": version.strip(),
+        "assignment": _scan_summary(shipped),
+        "default": _scan_summary(default),
+    }
+
+
+def readme_scan_problems(readme: str | None, default_findings: Any) -> list[str]:
+    """T-PKG-05: the README's secret-scanning section names the review and the count."""
+    if readme is None:
+        return ["README.md is missing"]
+    lines = readme.splitlines()
+    if README_SCAN_HEADING not in lines:
+        return [f"README.md has no '{README_SCAN_HEADING}' section"]
+    start = lines.index(README_SCAN_HEADING) + 1
+    end = next((i for i in range(start, len(lines)) if lines[i].startswith("## ")), len(lines))
+    section = " ".join(" ".join(lines[start:end]).split())
+    problems = [f"the section does not name {n}" for n in README_SCAN_NAMES if n not in section]
+    if isinstance(default_findings, int) and not re.search(rf"\b{default_findings}\b", section):
+        problems.append(f"the section does not state the default-rule count {default_findings}")
+    return problems
+
+
+def scan_problems(scan: dict[str, Any], readme: bytes | str | None) -> list[str]:
+    """Problems with one scan record: it ran, the shipped config is clean, README agrees."""
+    if not scan.get("ran"):
+        return [f"the secret scans did not run ({scan.get('reason')})"]
+    problems: list[str] = []
+    shipped, default = scan["assignment"], scan["default"]
+    if not shipped.get("ran") or shipped.get("findings") != 0:
+        problems.append("the scan with the shipped .gitleaks.toml did not run clean")
+    if not default.get("ran"):
+        problems.append("the default-rule scan did not run")
+    text = readme.decode("utf-8") if isinstance(readme, bytes) else readme
+    problems.extend(readme_scan_problems(text, default.get("findings")))
+    return problems
+
+
+def scan_check(
+    zip_path: Path, recorded: dict[str, Any] | None, fresh: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """T-PKG-05: a fresh scan equals the release manifest's record, and the README agrees."""
+    fresh = fresh if fresh is not None else scan_zip(zip_path)
+    with zipfile.ZipFile(zip_path) as zf:
+        readmes = [n for n in zf.namelist() if n.count("/") == 1 and n.endswith("/README.md")]
+        readme = zf.read(readmes[0]) if readmes else None
+    problems = scan_problems(fresh, readme)
+    if recorded is None:
+        problems.append("the release manifest records no secret_scan")
+    elif fresh.get("ran"):
+        for key in ("assignment", "default"):
+            if recorded.get(key) != fresh[key]:
+                problems.append(f"the {key} scan differs from the release manifest")
+    return {
+        "check": "T-PKG-05 secret-scan disclosure (ADR 0072)",
+        "fresh": fresh,
+        "recorded_gitleaks_version": (recorded or {}).get("gitleaks_version"),
+        "problems": problems,
+        "passed": not problems,
     }
 
 
@@ -909,19 +1022,21 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif args.command == "verify":
             report = verify_package(args.zip, args.manifest)
             if args.gitleaks != "none":
-                with tempfile.TemporaryDirectory(prefix="a2-verify-") as scratch:
-                    with zipfile.ZipFile(args.zip) as zf:
-                        zf.extractall(scratch)
-                        (top,) = {PurePosixPath(n).parts[0] for n in zf.namelist()}
-                    tree = Path(scratch) / top
-                    scans: dict[str, Any] = {}
-                    if args.gitleaks in ("assignment", "both"):
-                        scans["assignment"] = gitleaks_scan(tree, tree / ".gitleaks.toml")
-                    if args.gitleaks in ("default", "both"):
-                        scans["default"] = gitleaks_scan(tree, None)
-                    report["gitleaks"] = scans
-                    if "assignment" in scans and scans["assignment"].get("findings"):
-                        report["passed"] = False
+                fresh = scan_zip(args.zip)
+                report["gitleaks"] = fresh
+                problems: list[str] = report["problems"]
+                if not fresh["ran"]:
+                    problems.append("gitleaks is not installed")
+                elif args.gitleaks in ("assignment", "both") and (
+                    fresh["assignment"].get("findings") != 0
+                ):
+                    problems.append("the scan with the shipped .gitleaks.toml has findings")
+                if args.gitleaks == "both" and args.manifest is not None:
+                    release = json.loads(args.manifest.read_text(encoding="utf-8"))
+                    check = scan_check(args.zip, release.get("secret_scan"), fresh)
+                    report["secret_scan_check"] = check
+                    problems.extend(check["problems"])
+                report["passed"] = not problems
             if args.report:
                 _write_report(args.report, report)
         else:
