@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T114856Z-m8-coordinator-complete-status.md",
+      "sha256": "5420ad74e3b6bfcf906ba94464b2ead3ef6f7d9205e7b6a4d6b601235f960f0a"
+    }
+  ],
+  "git_commit": "fe98ad7edc57805729f1e71323dac60e793816f6",
+  "id": "01793188242725628000-e9f67e116155",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Recorded the coordinator's routing for M8's completion (about 11:35Z to 11:46Z): complete M8 the way M6 was completed, marked complete with T-LIVE-03 (live) recorded as failed and disclosed (11 of 12, 42 of 43, B05-c1) under the owner's 11:34:56Z decision; the deployed build stays accepted; record the owner-read memory peak; then the exact-head checks and the head.",
+  "timestamp_utc": "2026-10-28T11:50:42.725648+00:00"
+}
