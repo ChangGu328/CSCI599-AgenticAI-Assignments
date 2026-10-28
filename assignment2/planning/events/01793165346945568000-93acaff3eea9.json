@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0081-snapshot-20261028.md",
+      "sha256": "4f91b144076d614bbf183a3d6193afc3fa2c63f0879caa0ec0c6cd4f10b49c60"
+    },
+    {
+      "path": "planning/evidence/m8-owner-decision-note-20261028.md",
+      "sha256": "b61c0950b7570691548fa66efaa4995423869045c5a4e50f780876a9dd70355e"
+    }
+  ],
+  "git_commit": "dae45c8849dc3e3fdff3ff12a1d284e363790390",
+  "id": "01793165346945568000-93acaff3eea9",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0081 (agent design within the M8 preparation scope, not yet run in the cloud): Cloud Build as a dedicated build account for linux/amd64 and deploy by digest; runtime account with datastore.user and per-secret accessor; pinned Secret Manager versions and an owner-run printf secret script; service settings in deploy/service.env; verify_live.py design; proposals pending the owner (memory 2 GiB, CPU outside requests, gen2, minimum instances, usage limits, fresh-project rehearsal, monitoring, budget) and app hooks and plan changes pending the coordinator.",
+  "timestamp_utc": "2026-10-28T05:29:06.945587+00:00"
+}
