@@ -3,7 +3,8 @@
 The page keeps its session ID per tab and calls this route after a reload, so the
 conversation continues and the durable memory is visible (rubric audit G60, owner
 decision of 2026-10-27T23:45:48Z, ADR 0044). The route reads the checkpointer once,
-within `HISTORY_READ_SECONDS`, and never starts a turn.
+within the guarded store's own read bound (or `HISTORY_READ_SECONDS` for a store
+without one), and never starts a turn.
 
 Contract (sent to the page session; `docs/sections/api-and-frontend.md`):
 
@@ -27,10 +28,14 @@ from typing import Any, Final
 from langchain_core.messages import AIMessage, HumanMessage
 
 from src.api.runtime import Runtime
-from src.state.guard import StateStoreError
+from src.state.guard import GuardedSaver, StateStoreError
 from src.telemetry.redaction import MAX_STRING_CHARS, Redactor
 
+# The bound on a history read through a store without its own bound. A guarded store
+# bounds its reads itself (src/state/guard.py READ_SECONDS); the route then waits that
+# long plus GUARD_MARGIN_SECONDS, so the guard's own timeout fires and is recorded.
 HISTORY_READ_SECONDS: Final = 5.0
+GUARD_MARGIN_SECONDS: Final = 1.0
 HISTORY_MESSAGES_RETURNED: Final = 40
 TRUNCATION_MARK: Final = " [...]"
 # A cut text with its mark stays within the redactor's string bound, which would
@@ -88,12 +93,16 @@ async def session_history(
         "durable": bool(runtime.memory.get("durable")),
     }
     stored: list[Any] = []
-    if getattr(runtime.graph, "checkpointer", None):
+    checkpointer = getattr(runtime.graph, "checkpointer", None)
+    if checkpointer:
         config: Any = {"configurable": {"thread_id": session_id}}
+        bound = HISTORY_READ_SECONDS
+        if isinstance(checkpointer, GuardedSaver):
+            # The guard bounds the read itself and records a timeout, so a 503 here
+            # matches what /health says; this bound only backs it up (review B4).
+            bound = checkpointer.read_seconds + GUARD_MARGIN_SECONDS
         try:
-            snapshot = await asyncio.wait_for(
-                runtime.graph.aget_state(config), HISTORY_READ_SECONDS
-            )
+            snapshot = await asyncio.wait_for(runtime.graph.aget_state(config), bound)
         except asyncio.CancelledError:
             raise
         except Exception as error:  # noqa: BLE001 - reported as memory_unavailable
