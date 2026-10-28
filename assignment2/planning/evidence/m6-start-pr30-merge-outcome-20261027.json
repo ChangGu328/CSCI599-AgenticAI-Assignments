@@ -1,0 +1,62 @@
+{
+  "captured_at_utc": "2026-10-27T21:25:53.717818+00:00",
+  "purpose": "Link the PR #30 (M5) merge outcome, the owner's merge decision, and the carried-over findings as M6's first evidence, as ADR 0005 and the owner's M6 start instruction (planning/prompts/2026-10-27T212524Z-start-m6.md) require.",
+  "pr_30": {
+    "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/30",
+    "title": "A2 M5: FastAPI SSE API and vanilla frontend",
+    "milestone": "M5",
+    "base_branch": "main",
+    "head_branch": "a2/m5-sse-frontend",
+    "verified_head": "fe48b81dd971180d5fe2a3bd674ab0565640cfa9",
+    "ci": "None by owner decision (ADR 0005).",
+    "push": {
+      "by": "the coordinating session, under the owner's merge decision (planning/prompts/2026-10-27T210828Z-m5-merge-approval-record.md)",
+      "ref": "refs/heads/a2/m5-sse-frontend only, a new remote branch at fe48b81",
+      "pre_push_scan": "The coordinator reports a Gitleaks scan before the push. This session cannot observe it; the coordinator's verification comment lists the scans it ran at fe48b81.",
+      "checked": "git ls-remote shows refs/heads/a2/m5-sse-frontend at fe48b81; the PR timeline shows 66 committed events and no head_ref_force_pushed event; git rev-list counts 66 commits in 280abb8..fe48b81, and all 248 changed paths are under assignment2/."
+    },
+    "exact_head_checks_comment": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/30#issuecomment-6453719710",
+    "exact_head_checks_comment_created_at_utc": "2026-10-27T21:14:00Z",
+    "exact_head_checks_comment_heading": "Exact-head local checks at fe48b81 (ADR 0005, as amended by ADR 0038)",
+    "exact_head_checks_comment_note": "Posted by the coordinating session from the M5 session's draft, with three factual corrections the comment itself names: the commit counts are labelled by their source, the run 2 turn time is added, and the Assignment 1 workflow triggers are stated in full (final-review findings R19, R20, R22).",
+    "coordinator_verification_comment": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/30#issuecomment-6453720420",
+    "coordinator_verification_comment_created_at_utc": "2026-10-27T21:14:02Z",
+    "coordinator_verification_comment_heading": "Coordinator verification at fe48b81",
+    "merged_at_utc": "2026-10-27T21:14:17Z",
+    "merged_by": "ChangGu328 (the owner's account, used by the coordinating session)",
+    "merge_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+    "merge_commit_parents": [
+      "280abb8048675a7cb173449090ac8a2b7d073278",
+      "fe48b81dd971180d5fe2a3bd674ab0565640cfa9"
+    ],
+    "merge_guard": "The coordinator reports that it merged with --merge --match-head-commit fe48b81dd971180d5fe2a3bd674ab0565640cfa9. This session cannot observe the flags; it checked that the PR's headRefOid is fe48b81, that the merge commit has two parents with fe48b81 second (a merge commit, not a squash or rebase), and that the PR events are merged and closed at 2026-10-27T21:14:17Z.",
+    "post_merge_check": "git rev-parse shows the whole-repository tree at d528e58 equals the tree at fe48b81 (f6f9180579519cd72ae9f93633fa569bb912e12a), and so does the assignment2 tree (de29e493263c057154ca4bc60de3304f7fb6fe2c).",
+    "remote_main_after_merge": "d528e580a025375361fb88a87ec05608037ddb22 (git ls-remote, read at M6 start)"
+  },
+  "owner_decisions": [
+    {
+      "record": "planning/prompts/2026-10-27T210828Z-m5-merge-approval-record.md",
+      "sha256": "8d7e6d5cf0ac7cef553fb02861686198d54a281c266f4436866d711bbb123227",
+      "what": "Owner decision at 2026-10-27T21:08:28Z: merge fe48b81 as-is and carry every final-review finding to M6; the pre-approved M5 rerun was never used and does not approve any M6 spend.",
+      "copied_from": "m5-merge-approval-record-20261027T210828Z.md in the side-session notes folder, byte-identical (same SHA-256)"
+    },
+    {
+      "record": "planning/prompts/2026-10-27T212524Z-start-m6.md",
+      "what": "The owner's M6 start instruction (coordinator's translation) and the execution conditions."
+    }
+  ],
+  "carried_findings": {
+    "record": "planning/evidence/m6-inputs-from-m5-final-review-fe48b81.md",
+    "sha256": "cb1fc2215c25b58676f41f1fb954d6c38ec14947c5b7db666d95ee9ca2fb7ad8",
+    "what": "The coordinator's list of final-review findings R1 to R29 and critic items C1 and C2, with verdicts, locations, failure scenarios, and suggested fixes. Its Home column is the coordinator's proposal; dispositions are recorded in ADR 0040.",
+    "copied_from": "m6-inputs-from-m5-final-review-fe48b81.md in the side-session notes folder, byte-identical (same SHA-256)"
+  },
+  "sources_checked": "gh pr view 30 (state, mergedAt, mergeCommit, headRefOid, headRefName, baseRefName, mergedBy), gh api for comments 6453719710 and 6453720420 (created_at, author, heading), the PR's issue events and timeline, git ls-remote, git cat-file on d528e58, and git rev-parse, rev-list and merge-base on the fetched commits, read on 2026-10-27 UTC.",
+  "next_work_unit": {
+    "milestone": "M6",
+    "branch": "a2/m6-state-acceptance",
+    "created_from": "origin/main at d528e580a025375361fb88a87ec05608037ddb22, no upstream",
+    "generated_data": "chroma_index/ and data/generated/ copied (not linked) from the main checkout; per-file SHA-256 identical to the source right after the copy (9 files); verify_index passed (m6-start-verify-index-20261027.json).",
+    "generated_data_note": "Opening the copied index with Chroma (verify_index) changes chroma.sqlite3: 10 bytes differ afterwards, including the SQLite file change counter at offset 28, and the resulting SHA-256 was the same on two separate copies (8cb72abc8bd109465459e0c8fa7ebaace8a67b4391fa554a0d2ec8b034fa206b). The other 8 files are unchanged. Chroma writes to its SQLite file when it opens the index, which bears on the read-only index path (src/rag/store.py) and is an input to M7."
+  }
+}

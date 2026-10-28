@@ -1,0 +1,451 @@
+app.js at 3088e4b: 34446631278fa688
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+_______ test_a_reload_restores_the_saved_turns_and_continues_the_session _______
+
+    def test_a_reload_restores_the_saved_turns_and_continues_the_session() -> None:
+        """E (G60): with a stored session the page restores the saved turns read-only, with
+        working citation markers, and the next question continues the same session."""
+        steps = [
+            {"do": "advance", "ms": 50},
+            {"do": "snapshot", "name": "restored"},
+            {"do": "respond", "frames": [["token", {"text": "Answer."}], turn_end(), done()]},
+            {"do": "send", "query": "One more question"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "continued"},
+        ]
+        out = run(steps, storage={KEY: OLD, TURNS: "2"}, history=history(SAVED))
+        shot = out["snapshots"]["restored"]
+>       assert out["historyRequests"] == [f"api/sessions/{OLD}/messages"]
+E       AssertionError: assert [] == ['api/session...def/messages']
+E         
+E         Right contains one more item: 'api/sessions/sess-0123456789abcdef/messages'
+E         Use -v to get more diff
+
+tests/app/test_page_flow.py:1374: AssertionError
+_ test_the_restore_handles_each_history_answer[expired-storage0-response0-The earlier conversation of this tab is no longer stored (it may have expired), so this is a new conversation.-True] _
+
+case = 'expired'
+storage = {'a2.session_id': 'sess-0123456789abcdef', 'a2.session_turns': '3'}
+response = {'status': 200, 'json': {'session_id': 'sess-0123456789abcdef', 'status': 'empty', 'memory': {'backend': 'firestore', 'durable': True}, 'busy': False, ...}}
+notice = 'The earlier conversation of this tab is no longer stored (it may have expired), so this is a new conversation.'
+keeps_id = True
+
+    @pytest.mark.parametrize(
+        "case, storage, response, notice, keeps_id",
+        [
+            (
+                "expired",
+                {KEY: OLD, TURNS: "3"},
+                history([]),
+                "The earlier conversation of this tab is no longer stored (it may have expired), "
+                "so this is a new conversation.",
+                True,
+            ),
+            ("never_used", {KEY: OLD, TURNS: "0"}, history([]), None, True),
+            (
+                "invalid",
+                {KEY: OLD, TURNS: "1"},
+                {"status": 422, "json": {"error": "invalid_request", "message": "bad id"}},
+                "The saved session of this tab could not be used, so a new conversation started.",
+                False,
+            ),
+            (
+                "memory_unavailable",
+                {KEY: OLD, TURNS: "1"},
+                {
+                    "status": 503,
+                    "json": {
+                        "error": "memory_unavailable",
+                        "message": "Conversation memory could not be read (TimeoutError), so "
+                        "earlier turns cannot be shown. You can keep asking; each answer says "
+                        "whether it used earlier turns.",
+                    },
+                },
+                "Conversation memory could not be read (TimeoutError), so earlier turns cannot "
+                "be shown. You can keep asking; each answer says whether it used earlier turns.",
+                True,
+            ),
+            (
+                "busy_truncated",
+                {KEY: OLD, TURNS: "5"},
+                history(SAVED[:2], busy=True, truncated=True),
+                "Continued this tab's conversation: 1 earlier turn restored from Firestore. A "
+                "reply in this conversation is still finishing; it will be saved when it ends "
+                "and is not shown here yet. Only the most recent messages are kept, so earlier "
+                "ones are not shown.",
+                True,
+            ),
+        ],
+    )
+    def test_the_restore_handles_each_history_answer(
+        case: str,
+        storage: dict[str, str],
+        response: dict[str, Any],
+        notice: str | None,
+        keeps_id: bool,
+    ) -> None:
+        """E (G60): an expired or unknown session starts fresh with a plain notice, an
+        invalid ID is replaced, a memory outage keeps the ID and says so once, and a busy
+        or truncated history says so."""
+        steps = [{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}]
+        shot = run(steps, storage=storage, history=response)["snapshots"]["s"]
+        if notice is None:
+            assert shot["notice"]["hidden"], case
+        else:
+>           assert shot["notice"]["text"] == notice, case
+E           AssertionError: expired
+E           assert '' == 'The earlier ...conversation.'
+E             
+E             - The earlier conversation of this tab is no longer stored (it may have expired), so this is a new conversation.
+
+tests/app/test_page_flow.py:1456: AssertionError
+_ test_the_restore_handles_each_history_answer[never_used-storage1-response1-None-True] _
+
+case = 'never_used'
+storage = {'a2.session_id': 'sess-0123456789abcdef', 'a2.session_turns': '0'}
+response = {'status': 200, 'json': {'session_id': 'sess-0123456789abcdef', 'status': 'empty', 'memory': {'backend': 'firestore', 'durable': True}, 'busy': False, ...}}
+notice = None, keeps_id = True
+
+    @pytest.mark.parametrize(
+        "case, storage, response, notice, keeps_id",
+        [
+            (
+                "expired",
+                {KEY: OLD, TURNS: "3"},
+                history([]),
+                "The earlier conversation of this tab is no longer stored (it may have expired), "
+                "so this is a new conversation.",
+                True,
+            ),
+            ("never_used", {KEY: OLD, TURNS: "0"}, history([]), None, True),
+            (
+                "invalid",
+                {KEY: OLD, TURNS: "1"},
+                {"status": 422, "json": {"error": "invalid_request", "message": "bad id"}},
+                "The saved session of this tab could not be used, so a new conversation started.",
+                False,
+            ),
+            (
+                "memory_unavailable",
+                {KEY: OLD, TURNS: "1"},
+                {
+                    "status": 503,
+                    "json": {
+                        "error": "memory_unavailable",
+                        "message": "Conversation memory could not be read (TimeoutError), so "
+                        "earlier turns cannot be shown. You can keep asking; each answer says "
+                        "whether it used earlier turns.",
+                    },
+                },
+                "Conversation memory could not be read (TimeoutError), so earlier turns cannot "
+                "be shown. You can keep asking; each answer says whether it used earlier turns.",
+                True,
+            ),
+            (
+                "busy_truncated",
+                {KEY: OLD, TURNS: "5"},
+                history(SAVED[:2], busy=True, truncated=True),
+                "Continued this tab's conversation: 1 earlier turn restored from Firestore. A "
+                "reply in this conversation is still finishing; it will be saved when it ends "
+                "and is not shown here yet. Only the most recent messages are kept, so earlier "
+                "ones are not shown.",
+                True,
+            ),
+        ],
+    )
+    def test_the_restore_handles_each_history_answer(
+        case: str,
+        storage: dict[str, str],
+        response: dict[str, Any],
+        notice: str | None,
+        keeps_id: bool,
+    ) -> None:
+        """E (G60): an expired or unknown session starts fresh with a plain notice, an
+        invalid ID is replaced, a memory outage keeps the ID and says so once, and a busy
+        or truncated history says so."""
+        steps = [{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}]
+        shot = run(steps, storage=storage, history=response)["snapshots"]["s"]
+        if notice is None:
+            assert shot["notice"]["hidden"], case
+        else:
+            assert shot["notice"]["text"] == notice, case
+        assert (shot["storage"][KEY] == OLD) is keeps_id, case
+>       assert shot["session"] == shot["storage"][KEY], case
+E       AssertionError: never_used
+E       assert '52ea98e0-508...-83893a3886dc' == 'sess-0123456789abcdef'
+E         
+E         - sess-0123456789abcdef
+E         + 52ea98e0-5083-472e-b6ca-83893a3886dc
+
+tests/app/test_page_flow.py:1458: AssertionError
+_ test_the_restore_handles_each_history_answer[invalid-storage2-response2-The saved session of this tab could not be used, so a new conversation started.-False] _
+
+case = 'invalid'
+storage = {'a2.session_id': 'sess-0123456789abcdef', 'a2.session_turns': '1'}
+response = {'status': 422, 'json': {'error': 'invalid_request', 'message': 'bad id'}}
+notice = 'The saved session of this tab could not be used, so a new conversation started.'
+keeps_id = False
+
+    @pytest.mark.parametrize(
+        "case, storage, response, notice, keeps_id",
+        [
+            (
+                "expired",
+                {KEY: OLD, TURNS: "3"},
+                history([]),
+                "The earlier conversation of this tab is no longer stored (it may have expired), "
+                "so this is a new conversation.",
+                True,
+            ),
+            ("never_used", {KEY: OLD, TURNS: "0"}, history([]), None, True),
+            (
+                "invalid",
+                {KEY: OLD, TURNS: "1"},
+                {"status": 422, "json": {"error": "invalid_request", "message": "bad id"}},
+                "The saved session of this tab could not be used, so a new conversation started.",
+                False,
+            ),
+            (
+                "memory_unavailable",
+                {KEY: OLD, TURNS: "1"},
+                {
+                    "status": 503,
+                    "json": {
+                        "error": "memory_unavailable",
+                        "message": "Conversation memory could not be read (TimeoutError), so "
+                        "earlier turns cannot be shown. You can keep asking; each answer says "
+                        "whether it used earlier turns.",
+                    },
+                },
+                "Conversation memory could not be read (TimeoutError), so earlier turns cannot "
+                "be shown. You can keep asking; each answer says whether it used earlier turns.",
+                True,
+            ),
+            (
+                "busy_truncated",
+                {KEY: OLD, TURNS: "5"},
+                history(SAVED[:2], busy=True, truncated=True),
+                "Continued this tab's conversation: 1 earlier turn restored from Firestore. A "
+                "reply in this conversation is still finishing; it will be saved when it ends "
+                "and is not shown here yet. Only the most recent messages are kept, so earlier "
+                "ones are not shown.",
+                True,
+            ),
+        ],
+    )
+    def test_the_restore_handles_each_history_answer(
+        case: str,
+        storage: dict[str, str],
+        response: dict[str, Any],
+        notice: str | None,
+        keeps_id: bool,
+    ) -> None:
+        """E (G60): an expired or unknown session starts fresh with a plain notice, an
+        invalid ID is replaced, a memory outage keeps the ID and says so once, and a busy
+        or truncated history says so."""
+        steps = [{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}]
+        shot = run(steps, storage=storage, history=response)["snapshots"]["s"]
+        if notice is None:
+            assert shot["notice"]["hidden"], case
+        else:
+>           assert shot["notice"]["text"] == notice, case
+E           AssertionError: invalid
+E           assert '' == 'The saved se...tion started.'
+E             
+E             - The saved session of this tab could not be used, so a new conversation started.
+
+tests/app/test_page_flow.py:1456: AssertionError
+_ test_the_restore_handles_each_history_answer[memory_unavailable-storage3-response3-Conversation memory could not be read (TimeoutError), so earlier turns cannot be shown. You can keep asking; each answer says whether it used earlier turns.-True] _
+
+case = 'memory_unavailable'
+storage = {'a2.session_id': 'sess-0123456789abcdef', 'a2.session_turns': '1'}
+response = {'status': 503, 'json': {'error': 'memory_unavailable', 'message': 'Conversation memory could not be read (TimeoutError), so earlier turns cannot be shown. You can keep asking; each answer says whether it used earlier turns.'}}
+notice = 'Conversation memory could not be read (TimeoutError), so earlier turns cannot be shown. You can keep asking; each answer says whether it used earlier turns.'
+keeps_id = True
+
+    @pytest.mark.parametrize(
+        "case, storage, response, notice, keeps_id",
+        [
+            (
+                "expired",
+                {KEY: OLD, TURNS: "3"},
+                history([]),
+                "The earlier conversation of this tab is no longer stored (it may have expired), "
+                "so this is a new conversation.",
+                True,
+            ),
+            ("never_used", {KEY: OLD, TURNS: "0"}, history([]), None, True),
+            (
+                "invalid",
+                {KEY: OLD, TURNS: "1"},
+                {"status": 422, "json": {"error": "invalid_request", "message": "bad id"}},
+                "The saved session of this tab could not be used, so a new conversation started.",
+                False,
+            ),
+            (
+                "memory_unavailable",
+                {KEY: OLD, TURNS: "1"},
+                {
+                    "status": 503,
+                    "json": {
+                        "error": "memory_unavailable",
+                        "message": "Conversation memory could not be read (TimeoutError), so "
+                        "earlier turns cannot be shown. You can keep asking; each answer says "
+                        "whether it used earlier turns.",
+                    },
+                },
+                "Conversation memory could not be read (TimeoutError), so earlier turns cannot "
+                "be shown. You can keep asking; each answer says whether it used earlier turns.",
+                True,
+            ),
+            (
+                "busy_truncated",
+                {KEY: OLD, TURNS: "5"},
+                history(SAVED[:2], busy=True, truncated=True),
+                "Continued this tab's conversation: 1 earlier turn restored from Firestore. A "
+                "reply in this conversation is still finishing; it will be saved when it ends "
+                "and is not shown here yet. Only the most recent messages are kept, so earlier "
+                "ones are not shown.",
+                True,
+            ),
+        ],
+    )
+    def test_the_restore_handles_each_history_answer(
+        case: str,
+        storage: dict[str, str],
+        response: dict[str, Any],
+        notice: str | None,
+        keeps_id: bool,
+    ) -> None:
+        """E (G60): an expired or unknown session starts fresh with a plain notice, an
+        invalid ID is replaced, a memory outage keeps the ID and says so once, and a busy
+        or truncated history says so."""
+        steps = [{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}]
+        shot = run(steps, storage=storage, history=response)["snapshots"]["s"]
+        if notice is None:
+            assert shot["notice"]["hidden"], case
+        else:
+>           assert shot["notice"]["text"] == notice, case
+E           AssertionError: memory_unavailable
+E           assert '' == 'Conversation...arlier turns.'
+E             
+E             - Conversation memory could not be read (TimeoutError), so earlier turns cannot be shown. You can keep asking; each answer says whether it used earlier turns.
+
+tests/app/test_page_flow.py:1456: AssertionError
+_ test_the_restore_handles_each_history_answer[busy_truncated-storage4-response4-Continued this tab's conversation: 1 earlier turn restored from Firestore. A reply in this conversation is still finishing; it will be saved when it ends and is not shown here yet. Only the most recent messages are kept, so earlier ones are not shown.-True] _
+
+case = 'busy_truncated'
+storage = {'a2.session_id': 'sess-0123456789abcdef', 'a2.session_turns': '5'}
+response = {'status': 200, 'json': {'session_id': 'sess-0123456789abcdef', 'status': 'ok', 'memory': {'backend': 'firestore', 'durable': True}, 'busy': True, ...}}
+notice = "Continued this tab's conversation: 1 earlier turn restored from Firestore. A reply in this conversation is still fini...e saved when it ends and is not shown here yet. Only the most recent messages are kept, so earlier ones are not shown."
+keeps_id = True
+
+    @pytest.mark.parametrize(
+        "case, storage, response, notice, keeps_id",
+        [
+            (
+                "expired",
+                {KEY: OLD, TURNS: "3"},
+                history([]),
+                "The earlier conversation of this tab is no longer stored (it may have expired), "
+                "so this is a new conversation.",
+                True,
+            ),
+            ("never_used", {KEY: OLD, TURNS: "0"}, history([]), None, True),
+            (
+                "invalid",
+                {KEY: OLD, TURNS: "1"},
+                {"status": 422, "json": {"error": "invalid_request", "message": "bad id"}},
+                "The saved session of this tab could not be used, so a new conversation started.",
+                False,
+            ),
+            (
+                "memory_unavailable",
+                {KEY: OLD, TURNS: "1"},
+                {
+                    "status": 503,
+                    "json": {
+                        "error": "memory_unavailable",
+                        "message": "Conversation memory could not be read (TimeoutError), so "
+                        "earlier turns cannot be shown. You can keep asking; each answer says "
+                        "whether it used earlier turns.",
+                    },
+                },
+                "Conversation memory could not be read (TimeoutError), so earlier turns cannot "
+                "be shown. You can keep asking; each answer says whether it used earlier turns.",
+                True,
+            ),
+            (
+                "busy_truncated",
+                {KEY: OLD, TURNS: "5"},
+                history(SAVED[:2], busy=True, truncated=True),
+                "Continued this tab's conversation: 1 earlier turn restored from Firestore. A "
+                "reply in this conversation is still finishing; it will be saved when it ends "
+                "and is not shown here yet. Only the most recent messages are kept, so earlier "
+                "ones are not shown.",
+                True,
+            ),
+        ],
+    )
+    def test_the_restore_handles_each_history_answer(
+        case: str,
+        storage: dict[str, str],
+        response: dict[str, Any],
+        notice: str | None,
+        keeps_id: bool,
+    ) -> None:
+        """E (G60): an expired or unknown session starts fresh with a plain notice, an
+        invalid ID is replaced, a memory outage keeps the ID and says so once, and a busy
+        or truncated history says so."""
+        steps = [{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}]
+        shot = run(steps, storage=storage, history=response)["snapshots"]["s"]
+        if notice is None:
+            assert shot["notice"]["hidden"], case
+        else:
+>           assert shot["notice"]["text"] == notice, case
+E           AssertionError: busy_truncated
+E           assert '' == 'Continued th...re not shown.'
+E             
+E             - Continued this tab's conversation: 1 earlier turn restored from Firestore. A reply in this conversation is still finishing; it will be saved when it ends and is not shown here yet. Only the most recent messages are kept, so earlier ones are not shown.
+
+tests/app/test_page_flow.py:1456: AssertionError
+______________ test_reset_stores_a_fresh_session_before_a_reload _______________
+
+    def test_reset_stores_a_fresh_session_before_a_reload() -> None:
+        """E (G60, T-UI-07): Reset writes a new session ID first, so a reload after Reset
+        restores the new, empty session and never the old one."""
+        first = run(
+            [{"do": "advance", "ms": 50}, {"do": "reset"}, {"do": "snapshot", "name": "s"}],
+            storage={KEY: OLD, TURNS: "2"},
+            history=history(SAVED),
+        )["snapshots"]["s"]
+        new_id = first["storage"][KEY]
+>       assert new_id != OLD and first["storage"][TURNS] == "0" and first["turns"] == []
+E       AssertionError: assert ('sess-0123456789abcdef' != 'sess-0123456789abcdef')
+
+tests/app/test_page_flow.py:1470: AssertionError
+__________________ test_a_new_tab_starts_a_new_stored_session __________________
+
+    def test_a_new_tab_starts_a_new_stored_session() -> None:
+        """E (G60): without a stored ID the page mints one, keeps it, and asks for no
+        history."""
+        out = run([{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}])
+        shot = out["snapshots"]["s"]
+        assert out["historyRequests"] == []
+>       assert len(shot["storage"][KEY]) >= 32 and shot["session"] == shot["storage"][KEY]
+                   ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'a2.session_id'
+
+tests/app/test_page_flow.py:1487: KeyError
+=========================== short test summary info ============================
+FAILED tests/app/test_page_flow.py::test_a_reload_restores_the_saved_turns_and_continues_the_session
+FAILED tests/app/test_page_flow.py::test_the_restore_handles_each_history_answer[expired-storage0-response0-The earlier conversation of this tab is no longer stored (it may have expired), so this is a new conversation.-True]
+FAILED tests/app/test_page_flow.py::test_the_restore_handles_each_history_answer[never_used-storage1-response1-None-True]
+FAILED tests/app/test_page_flow.py::test_the_restore_handles_each_history_answer[invalid-storage2-response2-The saved session of this tab could not be used, so a new conversation started.-False]
+FAILED tests/app/test_page_flow.py::test_the_restore_handles_each_history_answer[memory_unavailable-storage3-response3-Conversation memory could not be read (TimeoutError), so earlier turns cannot be shown. You can keep asking; each answer says whether it used earlier turns.-True]
+FAILED tests/app/test_page_flow.py::test_the_restore_handles_each_history_answer[busy_truncated-storage4-response4-Continued this tab's conversation: 1 earlier turn restored from Firestore. A reply in this conversation is still finishing; it will be saved when it ends and is not shown here yet. Only the most recent messages are kept, so earlier ones are not shown.-True]
+FAILED tests/app/test_page_flow.py::test_reset_stores_a_fresh_session_before_a_reload
+FAILED tests/app/test_page_flow.py::test_a_new_tab_starts_a_new_stored_session
+8 failed in 1.84s
+pytest exit: 1

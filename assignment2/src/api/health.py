@@ -16,6 +16,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Final
 
+from src.api.limits import UsageLimits
 from src.api.runtime import LoadedSettings, RuntimeHolder
 from src.graph import dependency_status
 from src.rag.store import read_only_copy
@@ -26,8 +27,15 @@ PAGE_FILES: Final = ("index.html", "app.js", "styles.css")
 WARMUP_CHECKS: Final = ("vector_index", "metadata_db")
 
 
+def _present(path: Path) -> bool:
+    try:
+        return path.is_file()
+    except OSError:  # an unreadable directory (ADR 0040 P13)
+        return False
+
+
 def _frontend(static_dir: Path) -> dict[str, Any]:
-    missing = [name for name in PAGE_FILES if not (static_dir / name).is_file()]
+    missing = [name for name in PAGE_FILES if not _present(static_dir / name)]
     if missing:
         return {"status": "degraded", "missing": missing}
     return {"status": "ok", "files": list(PAGE_FILES)}
@@ -77,8 +85,12 @@ def health_payload(
     warmup: dict[str, Any],
     redactor: Redactor,
     static_dir: Path | None = None,
+    limits: UsageLimits | None = None,
 ) -> dict[str, Any]:
     components: dict[str, Any] = {"configuration": _configuration(loaded)}
+    if limits is not None:
+        # Degraded only while the daily spend ceiling is reached (ADR 0044).
+        components["usage_limits"] = limits.status()
     if static_dir is not None:
         components["frontend"] = _frontend(static_dir)
     runtime = holder.runtime
@@ -114,6 +126,18 @@ def health_payload(
         if runtime.saver is not None:
             memory["sessions"] = runtime.saver.sessions
             memory["evicted"] = runtime.saver.evicted
+        if runtime.store is not None:
+            # The latest outcome of each kind of store call (no store is contacted).
+            store = runtime.store.status()
+            memory["store"] = store
+            if store["status"] == "degraded":
+                memory["status"] = "degraded"
+                memory["note"] = (
+                    "The latest conversation-store call failed ("
+                    + ", ".join(store["failing"])
+                    + "); turns answer without earlier turns while the store cannot be "
+                    "read, and say so."
+                )
         components["conversation_memory"] = memory
     degraded = any(part.get("status") == "degraded" for part in components.values())
     payload = {

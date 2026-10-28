@@ -1,0 +1,84 @@
+app.js at 1bc8ffa: 34ab8e7ed06c5df2
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_____ test_a_limit_refusal_shows_its_message_and_keeps_the_question[rate] ______
+
+body = {'error': 'rate_limited', 'message': 'This address has started 60 conversation turns in the last hour, the limit of this public demo. Please try again in about 12 minutes.', 'retry_after_seconds': 720}
+
+    @pytest.mark.parametrize("body", [RATE_LIMITED, SPEND_LIMIT], ids=["rate", "spend"])
+    def test_a_limit_refusal_shows_its_message_and_keeps_the_question(body: dict[str, Any]) -> None:
+        """F (G84): a 429 shows the server's message (no raw JSON), puts the question back in
+        the box, re-enables Send, and shows no cold-start notice."""
+        steps = [
+            {"do": "respond", "status": 429, "json": body},
+            {"do": "send", "query": "What does PEP 8 say?"},
+            {"do": "watch", "name": "w", "ms": 5000, "every": 250},
+        ]
+        watched = run(steps)["snapshots"]["w"]
+        end = watched[-1]
+        assert end["turns"][0]["errors"] == [f"Error: {body['message']}"]
+>       assert end["query"] == "What does PEP 8 say?"
+E       AssertionError: assert '' == 'What does PEP 8 say?'
+E         
+E         - What does PEP 8 say?
+
+tests/app/test_page_flow.py:1255: AssertionError
+_____ test_a_limit_refusal_shows_its_message_and_keeps_the_question[spend] _____
+
+body = {'error': 'spend_limit_reached', 'message': 'This demo has reached its daily model spending limit (USD 5.00). It resets at 00:00 UTC, in about 3 hours.', 'retry_after_seconds': 10800}
+
+    @pytest.mark.parametrize("body", [RATE_LIMITED, SPEND_LIMIT], ids=["rate", "spend"])
+    def test_a_limit_refusal_shows_its_message_and_keeps_the_question(body: dict[str, Any]) -> None:
+        """F (G84): a 429 shows the server's message (no raw JSON), puts the question back in
+        the box, re-enables Send, and shows no cold-start notice."""
+        steps = [
+            {"do": "respond", "status": 429, "json": body},
+            {"do": "send", "query": "What does PEP 8 say?"},
+            {"do": "watch", "name": "w", "ms": 5000, "every": 250},
+        ]
+        watched = run(steps)["snapshots"]["w"]
+        end = watched[-1]
+        assert end["turns"][0]["errors"] == [f"Error: {body['message']}"]
+>       assert end["query"] == "What does PEP 8 say?"
+E       AssertionError: assert '' == 'What does PEP 8 say?'
+E         
+E         - What does PEP 8 say?
+
+tests/app/test_page_flow.py:1255: AssertionError
+_________________ test_the_health_panel_names_the_usage_limits _________________
+
+    def test_the_health_panel_names_the_usage_limits() -> None:
+        """F (G84): usage_limits gets a plain name and its spend, rate, and reset facts; a
+        reached limit counts as degraded in the badge and the status shows as words."""
+        part = {
+            "status": "limit_reached",
+            "turns_per_hour_per_client": 60,
+            "daily_spend_limit_usd": 5.0,
+            "spent_today_usd": 5.0123,
+            "resets_at_utc": "2026-10-29T00:00:00Z",
+            "scope": "this instance",
+        }
+        steps = [
+            {"do": "health", "body": {"status": "degraded", "components": {"usage_limits": part}}},
+            {"do": "refresh"},
+            {"do": "advance", "ms": 10},
+            {"do": "snapshot", "name": "h"},
+        ]
+        shot = run(steps)["snapshots"]["h"]
+        row = shot["health"][0]
+        assert row["name"] == "Usage limits"
+>       assert row["status"] == "limit reached"
+E       AssertionError: assert 'limit_reached' == 'limit reached'
+E         
+E         - limit reached
+E         ?      ^
+E         + limit_reached
+E         ?      ^
+
+tests/app/test_page_flow.py:1282: AssertionError
+=========================== short test summary info ============================
+FAILED tests/app/test_page_flow.py::test_a_limit_refusal_shows_its_message_and_keeps_the_question[rate]
+FAILED tests/app/test_page_flow.py::test_a_limit_refusal_shows_its_message_and_keeps_the_question[spend]
+FAILED tests/app/test_page_flow.py::test_the_health_panel_names_the_usage_limits
+3 failed in 0.92s
+pytest exit: 1

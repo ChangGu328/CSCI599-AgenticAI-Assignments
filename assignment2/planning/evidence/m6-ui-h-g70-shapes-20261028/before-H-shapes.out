@@ -1,0 +1,394 @@
+app.js at be3c1fc: 397c28fac93f70af
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+________ test_page_reads_name_pages_read_unreadable_pages_and_failures _________
+
+    def test_page_reads_name_pages_read_unreadable_pages_and_failures() -> None:
+        """H (G70), a2-m6's shapes (contract sha256 396e4db6): a tavily_extract call's
+        result_count is the pages read, so the trace row and progress line say how many of
+        the pages asked for were read, and an unreadable page (status ok, 0 pages) reads
+        'could not read the page'; a failed call names its error kind in words, for page
+        reads and web searches alike."""
+        frames = [
+            trace("turn_start", query_chars=5),
+            extract([VENV], count=1, latency_ms=812.4),
+            extract([VENV, PEP20], count=1),
+            extract([VENV], count=0),
+            extract([VENV, PEP20], count=0),
+            extract([VENV], count=1, args={"query": "virtual environments"}),
+            extract([VENV], status="error", error_kind="tool_timeout"),
+            trace(
+                "mcp_tool_call",
+                agent="research",
+                node="research",
+                tool="tavily_search",
+                arguments={"query": "Python news"},
+                status="unavailable",
+                error_kind="connection",
+            ),
+            trace(
+                "mcp_tool_call",
+                agent="research",
+                node="research",
+                tool="tavily_search",
+                arguments={"query": "Python news"},
+                status="timeout",
+                error_kind="timeout",
+            ),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames, "after": "hold"},
+            {"do": "send", "query": f"Summarize this page: {VENV}"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "s"},
+        ]
+        shot = run(steps)["snapshots"]["s"]
+>       assert shot["turns"][0]["progress"] == [
+            "Summary Agent read 1 web page.",
+            "Summary Agent read 1 of 2 web pages.",
+            "Summary Agent could not read the page.",
+            "Summary Agent could not read any of the 2 web pages.",
+            "Summary Agent read 1 web page.",
+            "Summary Agent tried to read 1 web page, but it failed: the agent's time limit for the "
+            "tool ran out (tool_timeout).",
+            'Research Agent searched the web for "Python news", but it failed: Tavily is '
+            "unavailable for now: the connection failed (connection).",
+            'Research Agent searched the web for "Python news", but it failed: timed out (timeout).',
+        ]
+E       AssertionError: assert ['Summary Age...meout).', ...] == ['Summary Age...meout).', ...]
+E         
+E         At index 0 diff: 'Summary Agent read 1 web page: 1 result.' != 'Summary Agent read 1 web page.'
+E         Use -v to get more diff
+
+tests/app/test_page_flow.py:1835: AssertionError
+______ test_an_extracted_page_is_a_web_citation_read_by_the_summary_agent ______
+
+    def test_an_extracted_page_is_a_web_citation_read_by_the_summary_agent() -> None:
+        """H (G70), a2-m6's shapes: the page a tavily_extract call read is a [W#] citation
+        with source_kind 'web' and tool 'tavily_extract'; its title is often the URL. The
+        chip names a web page and the Citations panel says the agent read it."""
+        page = {
+            "marker": "W1",
+            "source_kind": "web",
+            "title": VENV,
+            "url": VENV,
+            "agent": "summary",
+            "tool": "tavily_extract",
+        }
+        frames = [
+            trace("turn_start", query_chars=5),
+            extract([VENV], count=1),
+            ["token", {"text": "The page explains how to create a virtual environment [W1]."}],
+            ["citation", page],
+            turn_end(citations=1, answer_status="answered"),
+            done(citations=1, answer_status="answered"),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames},
+            {"do": "send", "query": f"Summarize this page: {VENV}"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "s"},
+        ]
+        shot = run(steps)["snapshots"]["s"]
+        turn = shot["turns"][0]
+        assert turn["status"].startswith("Answered in")
+        assert [(c["text"], c["className"], c["title"]) for c in turn["chips"]] == [
+            ("W1", "marker marker-w", "Web page: show it in Citations")
+        ]
+>       assert shot["citationItems"] == [
+            f"W1Web page{VENV}docs.python.orgRead by Summary Agent with tavily_extract"
+        ]
+E       AssertionError: assert ['W1Web pageh...vily_extract'] == ['W1Web pageh...vily_extract']
+E         
+E         At index 0 diff: 'W1Web pagehttps://docs.python.org/3/tutorial/venv.htmldocs.python.orgFound by Summary Agent with tavily_extract' != 'W1Web pagehttps://docs.python.org/3/tutorial/venv.htmldocs.python.orgRead by Summary Agent with tavily_extract'
+E         Use -v to get more diff
+
+tests/app/test_page_flow.py:1900: AssertionError
+_ test_a_pasted_text_summary_has_no_marker_and_the_panel_says_where_its_points_come_from _
+
+    def test_a_pasted_text_summary_has_no_marker_and_the_panel_says_where_its_points_come_from() -> (
+        None
+    ):
+        """H (G70, G78), a2-m6's shapes: a summary of pasted text has no citation and no
+        marker; each point ends with the plain text '(your text)'. The answer shows it as
+        written, no chip appears, and once the turn ends the Citations panel says where the
+        marked points come from, also beside the sources of an answer that cites some, and
+        after a reload restores the turn. While the answer streams, the panel says nothing
+        about it yet."""
+        pasted = "- Readability counts (your text)\n- Errors should never pass silently (your text)"
+        page = {
+            "marker": "W1",
+            "source_kind": "web",
+            "title": PEP20,
+            "url": PEP20,
+            "agent": "summary",
+            "tool": "tavily_extract",
+        }
+        note = (
+            'Points marked "(your text)" summarize the text in your question; they have no '
+            "source marker."
+        )
+        steps = [
+            {
+                "do": "respond",
+                "frames": [trace("turn_start", query_chars=5), ["token", {"text": pasted}]],
+                "after": "hold",
+            },
+            {"do": "send", "query": "Summarize: Readability counts. Errors should never pass."},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "streaming"},
+            {"do": "stop"},
+            {"do": "advance", "ms": 50},
+            {
+                "do": "respond",
+                "frames": [
+                    trace("turn_start", query_chars=5),
+                    ["token", {"text": pasted}],
+                    turn_end(citations=0, answer_status="answered"),
+                    done(citations=0, answer_status="answered"),
+                ],
+            },
+            {"do": "send", "query": "Summarize: Readability counts. Errors should never pass."},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "pasted"},
+            {
+                "do": "respond",
+                "frames": [
+                    trace("turn_start", query_chars=5),
+                    ["token", {"text": f"{pasted}\n- The Zen of Python lists 19 aphorisms [W1]."}],
+                    ["citation", page],
+                    turn_end(citations=1, answer_status="answered"),
+                    done(citations=1, answer_status="answered"),
+                ],
+            },
+            {"do": "send", "query": f"Summarize my notes and {PEP20}"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "mixed"},
+        ]
+        shots = run(steps)["snapshots"]
+        assert shots["streaming"]["citationsEmpty"]["text"] == (
+            "Sources cited in this answer appear here when it finishes."
+        )
+        turn = shots["pasted"]["turns"][1]
+        assert turn["status"].startswith("Answered in")
+        assert "Readability counts (your text)" in turn["answer"] and turn["chips"] == []
+        assert shots["pasted"]["citations"] == 0
+>       assert shots["pasted"]["citationsEmpty"] == {
+            "hidden": False,
+            "text": f"This answer cites no sources. {note}",
+        }
+E       assert {'hidden': Fa... no sources.'} == {'hidden': Fa...urce marker.'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'text': 'This answer cites no sources.'} != {'text': 'This answer cites no sources. Points marked "(your text)" summarize the text in your question; they have no source marker.'}
+E         Use -v to get more diff
+
+tests/app/test_page_flow.py:1974: AssertionError
+____________ test_a_page_read_and_a_pasted_text_source_read_plainly ____________
+
+    def test_a_page_read_and_a_pasted_text_source_read_plainly() -> None:
+        """H (G70): a tavily_extract call names the pages it read (trace row and progress
+        line), and a source without a page shows its title and excerpt instead of a web page
+        with no URL; a kind the page does not know reads by its own name and is not guessed
+        (coordinator, 2026-10-28T01:08Z). a2-m6 sends no citation for pasted text (contract
+        sha256 396e4db6), so 'user_text' here is only a kind the page does not know."""
+        url = "https://peps.python.org/pep-0008/"
+        working = [
+            trace("turn_start", query_chars=5),
+            trace(
+                "mcp_tool_call",
+                agent="summary",
+                node="summary",
+                tool="tavily_extract",
+                arguments={"urls": [url]},
+                status="ok",
+                result_count=1,
+            ),
+        ]
+        pasted = {
+            "marker": "S1",
+            "source_kind": "user_text",
+            "title": "Text you pasted in this question",
+            "excerpt": "Readability counts.",
+            "agent": "summary",
+            "tool": "user_text",
+        }
+        steps = [
+            {"do": "respond", "frames": working, "after": "hold"},
+            {"do": "send", "query": f"Summarize this page: {url}"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "working"},
+            {"do": "stop"},
+            {"do": "advance", "ms": 50},
+            {
+                "do": "respond",
+                "frames": [
+                    ["token", {"text": "The text says readability counts [S1]."}],
+                    ["citation", pasted],
+                    turn_end(citations=1),
+                    done(citations=1),
+                ],
+            },
+            {"do": "send", "query": "Summarize the following text: Readability counts."},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "pasted"},
+        ]
+        shots = run(steps)["snapshots"]
+        working_shot = shots["working"]
+>       assert working_shot["turns"][0]["progress"] == ["Summary Agent read 1 web page."]
+E       AssertionError: assert ['Summary Age...e: 1 result.'] == ['Summary Age... 1 web page.']
+E         
+E         At index 0 diff: 'Summary Agent read 1 web page: 1 result.' != 'Summary Agent read 1 web page.'
+E         Use -v to get more diff
+
+tests/app/test_page_flow.py:1610: AssertionError
+______ test_unknown_source_kinds_and_marker_letters_render_as_plain_text _______
+
+    def test_unknown_source_kinds_and_marker_letters_render_as_plain_text() -> None:
+        """H (G70), generic for values a2-m6 does not send: a source kind or marker letter the
+        page does not know reads as plain text, never guessed; no source value becomes a
+        class name; a missing marker, kind, agent, or tool never breaks the list or shows
+        'undefined'; and a marker letter the page does not know stays text in the answer."""
+        sources = [
+            {
+                "marker": "U1",
+                "source_kind": "user_text",
+                "title": "Text you pasted",
+                "excerpt": "Readability counts.",
+                "agent": "summary",
+            },
+            {
+                "marker": "W1",
+                "source_kind": "pasted_url",
+                "url": "https://example.org/notes",
+                "title": "Example notes",
+                "agent": "summary",
+                "tool": "tavily_extract",
+            },
+            {"marker": "", "title": "A source without a marker or a kind"},
+            {
+                "marker": '<img src=x onerror="alert(1)">',
+                "source_kind": "<b>odd kind</b>",
+                "title": "Odd",
+                "tool": "some_tool",
+            },
+        ]
+        steps = [
+            {
+                "do": "respond",
+                "frames": [
+                    ["token", {"text": "Your text says readability counts [U1], see also [W1]."}],
+                    *[["citation", source] for source in sources],
+                    turn_end(citations=4),
+                    done(citations=4),
+                ],
+            },
+            {"do": "send", "query": "Summarize: Readability counts. Also https://example.org/notes"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "s"},
+        ]
+        shot = run(steps)["snapshots"]["s"]
+        turn = shot["turns"][0]
+        assert turn["status"].startswith("Answered")
+        assert turn["answer"] == "Your text says readability counts [U1], see also W1."
+        assert [(c["text"], c["className"], c["title"]) for c in turn["chips"]] == [
+            ("W1", "marker marker-w", "Source (pasted url): show it in Citations")
+        ]
+        assert shot["citations"] == 4
+        items = shot["citationItems"]
+        assert (
+            items[0] == "U1Source (user text)Text you pastedReadability counts.Found by Summary Agent"
+        )
+>       assert items[1] == (
+            "W1Source (pasted url)Example notesexample.orgRead by Summary Agent with tavily_extract"
+        )
+E       AssertionError: assert 'W1Source (pa...avily_extract' == 'W1Source (pa...avily_extract'
+E         
+E         Skipping 35 identical leading characters in diff, use -v to show
+E         - xample.orgRead by Summary Agent with tavily_extract
+E         ?           ^^^
+E         + xample.orgFound by Summary Agent with tavily_extract
+E         ?           ^^^^
+
+tests/app/test_page_flow.py:1678: AssertionError
+______ test_an_unknown_mcp_tool_reads_by_name_arguments_and_result_count _______
+
+    def test_an_unknown_mcp_tool_reads_by_name_arguments_and_result_count() -> None:
+        """H (G70), generic for values a2-m6 does not send: an MCP tool the page does not know,
+        or a known one with other arguments, reads by its name, its arguments in plain words
+        (credential-like names left out, long values shortened), and its result count, in
+        the trace row and the progress line; a failed call says so."""
+        long_value = "x" * 300
+        frames = [
+            trace("turn_start", query_chars=5),
+            trace(
+                "mcp_tool_call",
+                agent="summary",
+                node="summary",
+                tool="tavily_crawl",
+                arguments={
+                    "url": "https://docs.python.org/3/",
+                    "max_depth": 2,
+                    "api_key": "SENTINEL-VALUE-1",
+                    "include_images": False,
+                    "select_paths": ["/3/library/*", "/3/tutorial/*"],
+                },
+                status="ok",
+                result_count=5,
+            ),
+            trace(
+                "mcp_tool_call",
+                agent="research",
+                node="research",
+                tool="tavily_extract",
+                arguments={"url": "https://peps.python.org/pep-0020/", "note": long_value},
+                status="error",
+                error_kind="timeout",
+            ),
+            trace(
+                "mcp_tool_call",
+                agent="research",
+                node="research",
+                tool="tavily_map",
+                arguments={"auth_token": "SENTINEL-VALUE-2", "a": 1, "b": 2, "c": 3, "d": 4, "e": 5},
+                status="ok",
+                result_count=0,
+            ),
+            trace("mcp_tool_call", agent="research", node="research", status="ok"),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames, "after": "hold"},
+            {"do": "send", "query": "Crawl the Python docs"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "s"},
+        ]
+        shot = run(steps)["snapshots"]["s"]
+        crawl_args = (
+            'url "https://docs.python.org/3/", max depth 2, include images false, '
+            'select paths "/3/library/*", "/3/tutorial/*"'
+        )
+        shortened = "x" * 77 + "..."
+>       assert shot["turns"][0]["progress"] == [
+            f"Summary Agent called tavily_crawl with {crawl_args}: 5 results.",
+            "Research Agent called tavily_extract with url "
+            f'"https://peps.python.org/pep-0020/", note "{shortened}", but it failed: timed out '
+            "(timeout).",
+            "Research Agent called tavily_map with a 1, b 2, c 3, d 4, 1 more argument: 0 results.",
+            "Research Agent called an unnamed tool.",
+        ]
+E       assert ['Summary Age...nnamed tool.'] == ['Summary Age...nnamed tool.']
+E         
+E         At index 1 diff: 'Research Agent called tavily_extract with url "https://peps.python.org/pep-0020/", note "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...", but it failed (timeout).' != 'Research Agent called tavily_extract with url "https://peps.python.org/pep-0020/", note "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...", but it failed: timed out (timeout).'
+E         Use -v to get more diff
+
+tests/app/test_page_flow.py:1755: AssertionError
+=========================== short test summary info ============================
+FAILED tests/app/test_page_flow.py::test_page_reads_name_pages_read_unreadable_pages_and_failures
+FAILED tests/app/test_page_flow.py::test_an_extracted_page_is_a_web_citation_read_by_the_summary_agent
+FAILED tests/app/test_page_flow.py::test_a_pasted_text_summary_has_no_marker_and_the_panel_says_where_its_points_come_from
+FAILED tests/app/test_page_flow.py::test_a_page_read_and_a_pasted_text_source_read_plainly
+FAILED tests/app/test_page_flow.py::test_unknown_source_kinds_and_marker_letters_render_as_plain_text
+FAILED tests/app/test_page_flow.py::test_an_unknown_mcp_tool_reads_by_name_arguments_and_result_count
+6 failed in 0.63s
+pytest exit: 1

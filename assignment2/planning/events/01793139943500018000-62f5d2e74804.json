@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-browser-doubles-20261027.json",
+      "sha256": "e03e8ecb4aea042f4c43e9964aeef465d44378c4e9d20040973fc3e5727c2bd8"
+    }
+  ],
+  "git_commit": "16564a51573405f448635815d4dee0719f835b51",
+  "id": "01793139943500018000-62f5d2e74804",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M6 page fixes: built-in browser recheck over labeled doubles at 16564a5 passed for R13, R14, R15, R16 (5.0 s of 409 retries after Stop, notice never visible), R25, R26 (crash and normal turn), R28, R29, and the 375x812 layout.",
+  "timestamp_utc": "2026-10-27T22:25:43.500033+00:00"
+}

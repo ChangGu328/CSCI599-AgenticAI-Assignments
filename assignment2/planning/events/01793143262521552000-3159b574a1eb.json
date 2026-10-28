@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "c52eb7110420927348cd40c4e960dd36608b4a7b",
+  "id": "01793143262521552000-3159b574a1eb",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Fixed the ADR 0039 input on unencodable text (ADR 0040 P10): every tool output an agent receives passes encodable_output in the agent's tool runner, which replaces lone UTF-16 surrogates in every text (summary, web results, notices, trace values) with U+FFFD, so a provider SDK never fails to encode a request built from untrusted tool text and no such failure counts against a provider's circuit. tests/app/test_m6_encodable_tools.py: both fail on d528e58 (the Research Agent's next model call received the unencodable text).",
+  "timestamp_utc": "2026-10-27T23:21:02.521569+00:00"
+}

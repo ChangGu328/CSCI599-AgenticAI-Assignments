@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "744f0580c79a28d9b4e1e978462ec1f5fe54c272",
+  "id": "01793140690655303000-de46d86e50f9",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Bounded the closing DELETE of a stateful MCP session (M4 input, ADR 0040 P6) in src/mcp/tavily.py: an httpx request hook gives DELETE requests their own 2 s timeout (CLOSE_SECONDS). tests/app/test_m6_cancel.py serves the labeled fake MCP server on a real loopback socket with its DELETE answer delayed 8 s: the call ends within the bound now; on d528e58, and with the hook removed (mutant), even discovery times out.",
+  "timestamp_utc": "2026-10-27T22:38:10.655333+00:00"
+}

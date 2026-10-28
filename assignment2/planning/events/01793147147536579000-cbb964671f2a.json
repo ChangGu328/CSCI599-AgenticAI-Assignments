@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0049-snapshot-v3-20261028.md",
+      "sha256": "a19b0fcce2f84e04b5c4713914f98b4883f6ac5335abdf48dc59d1497e433b40"
+    }
+  ],
+  "git_commit": "418fab8119004a096adb52b966c4211b5928c26e",
+  "id": "01793147147536579000-cbb964671f2a",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0049 revised (snapshot v3): section 4 words every P1 memory status; section 6 covers audit items G19/G26 (full reason row and other candidates), G27 (relabel turn_end by the done status), G73 (labeled placeholder key in the doubles), and the cited examples; section 7 covers items E (session restore), F (429 limits and usage_limits health), G (no change), H (pending shapes).",
+  "timestamp_utc": "2026-10-28T00:25:47.539665+00:00"
+}

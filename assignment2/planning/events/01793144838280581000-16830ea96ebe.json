@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "ca5ade7b95cd6eca6f24a1b2ee4e971d8f6eca26",
+  "id": "01793144838280581000-16830ea96ebe",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "F6, F8, F17: fence indents compare in columns like list indents (tab-indented fences stay in the sub-item again); a fence that joins a list item clears the blank-line flag (the item continues after it); a code block's lines are collected and its text set once; two tests fail on ca5ade7 (300 text sets for a 300-line block before).",
+  "timestamp_utc": "2026-10-27T23:47:18.280597+00:00"
+}

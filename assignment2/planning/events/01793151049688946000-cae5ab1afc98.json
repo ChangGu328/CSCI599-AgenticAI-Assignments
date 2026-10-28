@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "30533534e2cfca353565c4aeab177544ec63119f",
+  "id": "01793151049688946000-cae5ab1afc98",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "F (G84) amended: the health panel follows a2-m6's amended usage_limits shape (contract sha256 19c8a736): the component's status (ok or degraded) drives the badge like any other component, so the special case for a limit_reached status is gone; its state reads in plain words first (within the limits, near the daily spending limit, daily spending limit reached: new questions are refused until it resets; an unknown state in plain words), then the spend, the per-client rate (0 reads as no limit), the reset, the scope, and the turns refused per limit.",
+  "timestamp_utc": "2026-10-28T01:30:49.688964+00:00"
+}

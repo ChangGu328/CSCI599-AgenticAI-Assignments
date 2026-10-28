@@ -1,0 +1,18 @@
+== tab_sublist_tab_fence
+  input "1. Install the tools:\n\t- on Linux\n\t\t```\n\t\tpip install example\n\t\t```\n2. Run it"
+  BASE  <div><ol><li>Install the tools:<ul><li>on Linux</li></ul><pre class="code-block"><code>pip install example
+</code></pre></li><li>Run it</li></ol></div>
+  HEAD  <div><ol><li>Install the tools:<ul><li>on Linux<pre class="code-block"><code>pip install example
+</code></pre></li></ul></li><li>Run it</li></ol></div>
+== space_sublist_tab_fence
+  input "- Install:\n  - on Linux\n\t```\n\tpip install example\n\t```\n- Run it"
+  BASE  <div><ul><li>Install:<ul><li>on Linux</li></ul><pre class="code-block"><code>pip install example
+</code></pre></li><li>Run it</li></ul></div>
+  HEAD  <div><ul><li>Install:<ul><li>on Linux<pre class="code-block"><code>pip install example
+</code></pre></li></ul></li><li>Run it</li></ul></div>
+== all_spaces_equivalent
+  input "1. Install the tools:\n    - on Linux\n        ```\n        pip install example\n        ```\n2. Run it"
+  BASE  <div><ol><li>Install the tools:<ul><li>on Linux<pre class="code-block"><code>pip install example
+</code></pre></li></ul></li><li>Run it</li></ol></div>
+  HEAD  <div><ol><li>Install the tools:<ul><li>on Linux<pre class="code-block"><code>pip install example
+</code></pre></li></ul></li><li>Run it</li></ol></div>

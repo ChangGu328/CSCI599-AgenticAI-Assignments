@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-milestones-json-after-adr0040-20261027.json",
+      "sha256": "5f71d3fec93d74cb777901adb6cc7dfeaecba5f47a9b45d3e98d155938af0d7e"
+    }
+  ],
+  "git_commit": "81810be66aff9e2d1027dfcebfe8a3e4fdf205bd",
+  "id": "01793137143975106000-e52610904fec",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "After-snapshot of milestones.json for the ADR 0040 plan change.",
+  "timestamp_utc": "2026-10-27T21:39:03.975122+00:00"
+}

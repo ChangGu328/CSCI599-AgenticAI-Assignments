@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0042-snapshot-20261027.md",
+      "sha256": "2fd4918a8b4b24418987751551443a61a749f045976597f6ad74e4ef40f036f9"
+    }
+  ],
+  "git_commit": "333b2c438902373d437a5048139bed6c47210f70",
+  "id": "01793140248236696000-50f2e8bf578f",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0042: held-out suites are pre-authored by fresh agents and sealed by the coordinator before the freeze; the implementing session commits their hash commitments, freezes, then receives suite A, checks its SHA-256, and runs it once (owner 21:37:53Z decision 3).",
+  "timestamp_utc": "2026-10-27T22:30:48.236712+00:00"
+}

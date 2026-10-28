@@ -1,0 +1,49 @@
+{
+  "captured_at_utc": "2026-10-28T01:25:14.244914+00:00",
+  "check": "Browser recheck of item H (G70), generic, in the Claude desktop app's built-in browser over LABELED TEST DOUBLES",
+  "mode": "browser (offline: no provider, Tavily, or embedding call)",
+  "git_commit": "76f0a08",
+  "worktree_dirty": "tracked files clean; only new recorder events untracked",
+  "served_app_js_sha256_prefix": "b7ef5070236eb2fe (equal to the committed static/app.js)",
+  "harness": {
+    "server": "tests/app/serve_ui_doubles.py at 76f0a08 on 127.0.0.1:8771. A question containing 'simulate unknown shapes' gets the harness's labeled scripted chat stream: an MCP tool the page does not know (tavily_crawl), tavily_extract with a 'url' argument instead of 'urls', source kinds 'user_text' and 'pasted_url', and a 'U' marker letter. These are stand-ins, not a2-m6's G70 shapes.",
+    "browser": "built-in browser pane at 1024x768 and the 375x812 mobile preset, then reset to desktop",
+    "driving": "Questions were typed and sent with Enter; the W1 chip was clicked; reloads were page navigations. JavaScript read the DOM, computed styles, and sessionStorage, and cleared sessionStorage once before the first turn."
+  },
+  "first_run_finding": {
+    "observed": "On the first run (harness at 09852da) the routing box read 'answer: n/a' because the stand-in done frame lacked answer_status in its summary.",
+    "fix": "76f0a08 makes the stand-in turn_end and done carry the full SUMMARY_FIELDS summary; harness only, the page is unchanged. Everything below is from the run at 76f0a08."
+  },
+  "results": {
+    "progress_and_trace": {
+      "passed": true,
+      "observed": [
+        "Progress lines while the turn ran: 'Summary Agent called tavily_crawl with url \"https://docs.python.org/3/\", max depth 2, select paths \"/3/library/*\", \"/3/tutorial/*\": 5 results.' and 'Summary Agent called tavily_extract with url \"https://peps.python.org/pep-0020/\": 1 result.'",
+        "Trace rows: 'Summary Agent called tavily_crawl on Tavily MCP with url ... : ok, 5 results, 0.9 s.' and 'Summary Agent called tavily_extract on Tavily MCP with url \"https://peps.python.org/pep-0020/\": ok, 1 result, 0.7 s.'",
+        "Status 'Answered in 1.5 s. First words after 1.5 s.'; routing meta '1.6 s | 1 hop | 0 routed LLM calls | 2 citations | answer: complete'."
+      ]
+    },
+    "answer_chips": {
+      "passed": true,
+      "observed": "Answer 'Your text says readability counts [U1]; the Zen of Python agrees W1.': [U1] stays plain text; the W1 chip has class 'marker marker-w' and title 'Source (pasted url): show it in Citations', and clicking it flashed its citation (U1 not flashed)."
+    },
+    "citations_panel": {
+      "passed": true,
+      "observed": [
+        "'Turn 1: 2 sources'. U1: class 'citation citation-other', marker 'marker marker-other' (muted color, default cursor), text 'Source (user text)', 'Text you pasted', 'Readability counts.', 'Found by Summary Agent' (no tool sent, no 'undefined').",
+        "W1: class 'citation citation-other', marker 'marker marker-w', 'Source (pasted url)', link 'PEP 20 - The Zen of Python', host 'peps.python.org', 'Found by Summary Agent with tavily_extract'."
+      ]
+    },
+    "restore": {
+      "passed": true,
+      "observed": "After a reload the same session ID (28bf3537-...) restored the turn read-only with the same answer, chip, and citations, and the notice 'Continued this tab's conversation: 1 earlier turn restored from in-process memory.'"
+    },
+    "layout": {
+      "passed": true,
+      "observed": "No horizontal page scroll at 1024x768 or 375x812; at 375 px the two MCP trace rows wrap within 309 px (scroll width 309) and no answer, progress, citation, or trace text overflows."
+    }
+  },
+  "not_checked": "a2-m6's real G70 shapes (still to be relayed) and the Summary-URL routing; the specialization and the URL example follow the coordinator's relay. Server log: 2 POST /api/chat and 3 GET /api/sessions, all 200.",
+  "screenshots": "Kept outside Git (Claude session tool-results folder); they show only test-double content.",
+  "passed": true
+}

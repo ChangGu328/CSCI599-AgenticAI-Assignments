@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "02d7541055f3949c650fd0b4557bc77a0daa0bde",
+  "id": "01793160937056000000-48c4f4bb85aa",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "F (G84) follow-up from M6's real component: a usage limit that is off reads as no limit when M6 reports it as null (its UsageLimits.status() sends turns_per_hour_per_client and daily_spend_limit_usd as null when off), as it already did for 0; a page-flow case with M6's real shape checks 'no daily spending limit; no hourly turn limit'.",
+  "timestamp_utc": "2026-10-28T04:15:37.056014+00:00"
+}

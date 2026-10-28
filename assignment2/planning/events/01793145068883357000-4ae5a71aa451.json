@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "6c1489f949b9a8bac89bd574101301d0b35bcfbd",
+  "id": "01793145068883357000-4ae5a71aa451",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "F7: GFM pipe tables (header, delimiter with alignment, body rows; cells split in one pass with escaped pipes), blockquotes (a run of > lines, rendered inline), thematic breaks, ATX headings 1 to 6, and setext headings render as elements; behavior test fails on 6c1489f; a linear-time guard and the CommonMark compare probe (0 regressions on 59 cases) pass.",
+  "timestamp_utc": "2026-10-27T23:51:08.883380+00:00"
+}

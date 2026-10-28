@@ -1,0 +1,100 @@
+{
+  "captured_at_utc": "2026-10-28T01:21:36.888770+00:00",
+  "check": "Regression power of the ADR 0044 pre-freeze items (rubric audit G-items and the owner's four changes), measured as in v2 and v3 against a git archive of d528e58 with only the new test file copied in (scratchpad export with its own .venv). Each new test was run there once and removed.",
+  "head": "da7021b",
+  "fixes": [
+    {
+      "items": "G36",
+      "commit": "892c1c1",
+      "tests": "tests/app/test_m6_key_whitespace.py (18)",
+      "on_base": "17 failed on d528e58, 1 passed (the field-list control)",
+      "on_head": "18 passed on head"
+    },
+    {
+      "items": "G16",
+      "commit": "2c8f61a",
+      "tests": "tests/app/test_m6_route_reasons.py (10)",
+      "on_base": "6 failed on d528e58 (data_sql.fast, research.grounded, summary.long_context explain texts; three router decisions), 4 passed (the unsized-rule list, finalize.direct, supervisor.fast, known sizes)",
+      "on_head": "10 passed on head"
+    },
+    {
+      "items": "G74",
+      "commit": "631c52a",
+      "tests": "tests/app/test_m6_cloud_run_memory.py (3)",
+      "on_base": "on d528e58: the Cloud Run memory test fails (status ok, no note); the local-memory control passes; the Firestore control also fails there, for an unrelated reason (d528e58 reported the firestore backend degraded because it was not built until M6)",
+      "on_head": "3 passed on head"
+    },
+    {
+      "items": "G40",
+      "commit": "71f2445, 3bd8c26",
+      "tests": "tests/app/test_m6_warmup_discovery.py (2)",
+      "on_base": "1 failed on d528e58 (after the warm-up timeout the first request got unavailable with attempts 0 and no new discovery: the audit's probe A); the request-path control passed",
+      "on_head": "2 passed on head; changed tests: test_api_app warm-up state now degraded (no window), its hang double accepts the new keyword; fault matrix 4 Tavily startup states now degraded; 72 cells pass"
+    },
+    {
+      "items": "G65",
+      "commit": "f103ced",
+      "tests": "tests/test_traceability.py (9 tests, 331 subtests)",
+      "on_base": "4 of 9 failed on d528e58 (25 subtest failures)",
+      "on_head": "9 passed on head"
+    },
+    {
+      "items": "G44",
+      "commit": "d851b33",
+      "tests": "tests/app/test_m6_mcp_tool_timeout.py (1)",
+      "on_base": "failed on d528e58 (the cut-off Tavily call was a plain tool_call with no server or endpoint: the audit's probe B)",
+      "on_head": "1 passed on head"
+    },
+    {
+      "items": "G4",
+      "commit": "ed2bb67",
+      "tests": "tests/app/test_m6_orchestration_errors.py (2)",
+      "on_base": "2 of 2 failed on d528e58 (turn_end error: the supervisor's and finalize's own exceptions ended the turn)",
+      "on_head": "2 passed on head; fault matrix +2 rows (orchestration-supervisor-error, orchestration-finalize-error), 6 new cells pass"
+    },
+    {
+      "items": "G3",
+      "commit": "bf97c27",
+      "tests": "tests/app/test_m6_state_size.py (4)",
+      "on_base": "3 of 4 failed on d528e58 (sources blob held the page text; the message bound counted characters; an oversize value was committed); the normal-write control passed",
+      "on_head": "4 passed on head; emulator oversize_turn check passed (StateTooLarge reported, documents unchanged, follow-up continued)"
+    },
+    {
+      "items": "gRPC guard (test infra)",
+      "commit": "26a5251",
+      "tests": "tests/app/test_m6_network_guard.py +2 tests",
+      "on_base": "the channel test fails against d528e58's conftest (grpc.secure_channel not guarded; checked without sending anything); the offline-client test was not run against d528e58 because it would send a request",
+      "on_head": "both pass on head"
+    },
+    {
+      "items": "G60",
+      "commit": "893e3ad",
+      "tests": "tests/app/test_m6_session_history.py (9)",
+      "on_base": "9 of 9 failed on d528e58 (no history route: 404)",
+      "on_head": "9 passed on head"
+    },
+    {
+      "items": "G84",
+      "commit": "41d991f",
+      "tests": "tests/app/test_m6_usage_limits.py (6)",
+      "on_base": "6 of 6 failed on d528e58 (no limit: no 429, no usage_limits component, no module)",
+      "on_head": "6 passed on head; fault matrix +2 cells test_usage_limit[limit-rate-exceeded, limit-spend-reached] pass"
+    },
+    {
+      "items": "G1/G68",
+      "commit": "21af799",
+      "tests": "tests/app/test_m6_loop_guard.py (5)",
+      "on_base": "5 of 5 failed on d528e58 (all-rounds-then-answer was partial with a loop-guard Note; the answer round had no tools bound)",
+      "on_head": "5 passed on head; changed tests: test_m6_bounds tool-round guard now has the model ask for a tool in the answer round; test_m4_review_fixes no longer expects a round-limit notice; test_m6_round_note's answer-round wording"
+    },
+    {
+      "items": "G70/G78",
+      "commit": "da7021b",
+      "tests": "tests/app/test_m6_summary_inputs.py (3)",
+      "on_base": "3 of 3 failed on d528e58 (no tavily_extract for the Summary Agent; the pasted-text summary was partial as uncited; the prompts lacked both rules)",
+      "on_head": "3 passed on head"
+    }
+  ],
+  "probes": "The audit's probe A (warm-up discovery timeout) and probe B (a Tavily call cut by the agent's tool limit) are reproduced by the G40 and G44 tests, which fail on d528e58. The G3 emulator case is in planning/evidence/m6-firestore-emulator-v2-20261028.json.",
+  "fault_matrix": "78 dependency and orchestration cells plus 2 usage-limit cells; the full matrix is rerun in the exact-head check set."
+}

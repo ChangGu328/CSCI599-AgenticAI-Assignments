@@ -1,0 +1,46 @@
+{
+  "captured_at_utc": "2026-10-28T03:01:52.863669+00:00",
+  "check": "Browser recheck of K8 (server shutdown, a2-m6 ADR 0046 at 67446e7) and of the T-UI-01 condition that clicking the URL example only fills the box, in the Claude desktop app's built-in browser over LABELED TEST DOUBLES",
+  "mode": "browser (offline: no provider, Tavily, or embedding call)",
+  "git_commit": "783e971",
+  "worktree_dirty": "tracked files clean; only new recorder events untracked",
+  "served_app_js_sha256_prefix": "3097a819fd98bda2 (equal to the committed static/app.js)",
+  "harness": {
+    "server": "tests/app/serve_ui_doubles.py at 783e971 on 127.0.0.1:8771: 'simulate server restart' (a scripted stream ending in an error frame with code server_shutting_down and done(error)), 'simulate brief shutdown' (503 server_shutting_down with Retry-After 5 once per question, then the graph's answer), 'simulate shutting down' (that 503 every time).",
+    "browser": "built-in browser pane at 1024x768, then reset to desktop",
+    "driving": "The URL example button was clicked and the question sent with Enter; other questions were typed and sent with Enter; the box was cleared with a triple-click and Delete. JavaScript wrapped window.fetch to log the URLs the page fetched, read the DOM, and sampled the turn status and notice every 250 ms; the pane's network log was read."
+  },
+  "results": {
+    "example_click": {
+      "passed": true,
+      "observed": [
+        "Clicking 'Summarize this page: https://docs.python.org/3/tutorial/venv.html' filled the box with that text; location.href stayed http://127.0.0.1:8771/; the page fetched nothing and loaded no cross-origin resource.",
+        "Sending it fetched only api/chat and then health; the network log has no request to docs.python.org; the turn was answered."
+      ]
+    },
+    "mid_stream_shutdown": {
+      "passed": true,
+      "observed": [
+        "Three progress lines showed while the turn ran; after the error frame, 0.",
+        "Status 'Stopped by a server restart after 1.6 s. First words after 1.5 s.'; the box 'Stopped: The server is restarting, so this answer was stopped. Please ask again in a moment.'; the partial answer's S1 chip is disabled ('No source was sent for this marker.').",
+        "Citations: 'A server restart stopped this answer before its sources were sent.'; trace: the message, then 'Stopped by a server restart before the answer finished.'",
+        "The question is back in the box and Send is enabled; no notice."
+      ]
+    },
+    "shutdown_refusal_then_answer": {
+      "passed": true,
+      "observed": "For 5 s the status read 'The server is restarting, so this answer was stopped. Please ask again in a moment. Trying again in 5 s... (N s)'; then the retry ran on the graph and the turn was answered ('Answered in 10.5 s. First words after 7.9 s.'); no error box and no wake notice at any of 48 samples; the trace notice says the page tries once more after 5 s."
+    },
+    "shutdown_refusal_twice": {
+      "passed": true,
+      "observed": "Two 503 responses 5 s apart; the box 'Error: The server is restarting, ...'; status 'Finished with an error after 5.1 s.'; the question back in the box; Send enabled; no wake notice in 28 samples."
+    }
+  },
+  "observations": [
+    "One attempt typed into a box that still held the restored question (cmd+a did not select it), so the sent question held both 'simulate server restart' and 'simulate brief shutdown'; the doubles refused it once and the retry ran the restart script. The page behaved correctly for that input; the case was redone with a cleared box, as recorded above.",
+    "The pane's network log marks the harness's scripted streams (the URL example and the restart stream) 'net::ERR_ABORTED' after status 200, while graph-served streams log a clean 200; the page read those streams to the end, and curl reads the same scripted stream to a clean chunked end (exit 0), so this is how the log reports the labeled doubles' scripted streams, not a page behavior."
+  ],
+  "not_checked": "a2-m6's real shutdown path (SIGTERM on its runner) and a real new instance after a restart. Server log: 8 POST /api/chat 200, 5 POST /api/chat 503 (one from curl and one from the redone input included; three of the 200s came from curl), 9 GET /health 200.",
+  "screenshots": "Kept outside Git (Claude session tool-results folder); they show only test-double content.",
+  "passed": true
+}

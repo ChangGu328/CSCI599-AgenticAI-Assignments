@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "af29c5e1b1c9056c6f54459487cdbd66e299f8f1",
+  "id": "01793147418161786000-7a57c2bc84da",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G19, G26: the routing table shows each call's full route reason in a wrapped full-width row under it, with the other candidate providers and why they were not chosen; three narrow wrapping columns and no Why min-width, so nothing is cut or clipped at laptop or phone widths; test fails on af29c5e.",
+  "timestamp_utc": "2026-10-28T00:30:18.161820+00:00"
+}

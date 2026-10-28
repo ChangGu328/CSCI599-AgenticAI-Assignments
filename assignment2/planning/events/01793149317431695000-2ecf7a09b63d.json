@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "ed2bb678da262134fdbbe60686ecde1fff4b8f20",
+  "id": "01793149317431695000-2ecf7a09b63d",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G3 (rubric audit, ADR 0044): one heavy turn can no longer exceed Firestore's 1 MiB document limit or fail a turn. (1) The finalize step stores the turn's sources without their text (stored_sources; every other field kept); (2) the stored-message bound counts UTF-8 bytes (STORED_MESSAGE_BYTES 400,000, renamed from STORED_MESSAGE_CHARS); (3) AsyncFirestoreSaver checks every serialized value (blobs, checkpoint, pending writes) against MAX_VALUE_BYTES 1,000,000 before its first commit and raises StateTooLarge naming only the channel and size, which the guard reports as a failed state_save, and it splits commits by bytes as well as count. tests/app/test_m6_state_size.py: 3 of 4 fail on d528e58 (the 4th is the normal-write control). The emulator state checks gain oversize_turn (dry run passed: StateTooLarge reported, documents unchanged, the follow-up continued); the recorded emulator run follows this commit. docs/sections/orchestration.md updated.",
+  "timestamp_utc": "2026-10-28T01:01:57.431710+00:00"
+}

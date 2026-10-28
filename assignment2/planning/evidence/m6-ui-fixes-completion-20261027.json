@@ -1,0 +1,79 @@
+{
+  "captured_at_utc": "2026-10-27T22:23:55.824948+00:00",
+  "kind": "completion-note",
+  "work_unit": "M6 page fixes R13, R14, R15, R16, R25, R26, R28, R29, split into a parallel session by owner decision (planning/prompts/2026-10-27T214533Z-m6-split-page-fixes-session.md); design in ADR 0048",
+  "branch": "a2/m6-ui-fixes",
+  "base": "d528e580a025375361fb88a87ec05608037ddb22 (origin/main, no upstream set)",
+  "code_head": "82bb6da",
+  "checked_head": "16564a51573405f448635815d4dee0719f835b51",
+  "final_head": "the commit that adds this note (evidence and recorder events only after 16564a5)",
+  "commits": [
+    "6742670 docs: owner decision record (prompt event)",
+    "dc98842 docs: ADR 0048 (decision event, snapshot adr-0048-snapshot-20261027.md)",
+    "d94e17b R13 bold closer never follows whitespace",
+    "3a03e14 R14 link URLs keep quotes, apostrophes and brackets",
+    "9b16438 R15 fence at an outer item's indent joins that item",
+    "e84fbe1 R16 no cold-start notice during the Stop-then-409 retries (adds tests/app/test_page_flow.py and --slow-stop-seconds)",
+    "7696d3c R25 citations panel says why a stopped or failed turn has no sources",
+    "d76deec R26 routing box counts what the trace shows after a graph crash",
+    "ad936c7 R28 plain-language names for every health component",
+    "c5edd64 R29 routing memory line says what memory holds",
+    "fab0249 docs: page paragraphs (api-and-frontend.md Sections 6 and 7) and the 'simulate m6 markdown' trigger",
+    "82bb6da R14 follow-up: a link URL never swallows a citation marker (ADR 0048 snapshot v2)",
+    "16564a5 recorder runs at fab0249"
+  ],
+  "files_changed": [
+    "static/app.js",
+    "static/styles.css",
+    "tests/app/test_page_render.py",
+    "tests/app/test_page_flow.py (new)",
+    "tests/app/serve_ui_doubles.py",
+    "docs/sections/api-and-frontend.md (Section 6 page paragraphs; one Section 7 row: the page-test row now also names test_page_flow.py)",
+    "planning/decisions/0048-m6-page-fixes.md, planning/prompts/2026-10-27T214533Z-m6-split-page-fixes-session.md, planning/events/, planning/evidence/"
+  ],
+  "items": {
+    "R13": "Closing ** and *** never follow whitespace. Test fails on d528e58; CommonMark compare 3 regressions to 0; browser confirmed.",
+    "R14": "Link URLs use their own class (quotes, apostrophes, angle brackets, brackets; never a citation marker), same balanced group and 2,048 bound; a bound-cut URL is shown as text. Two tests fail on d528e58; link compare 5 regressions to 1 (the 3,000-character link, kept by the bound); browser confirmed.",
+    "R15": "Sub-lists not left of an indented fence close first. Test fails on d528e58; matches CommonMark for the review case; D7 unchanged; browser confirmed.",
+    "R16": "First byte marked at the first response of any status. Test fails on d528e58 (control passes on both); reviewers' retry_probe case B fixed with A, C-F unchanged; live slow-stop probe: notice 4.0-4.8 s on d528e58, never on the fix; browser: 5.0 s of retries, notice never visible.",
+    "R25": "Outcome-specific empty-panel text; inert marker chips in a finished turn without their source. Test fails on d528e58; browser confirmed after Stop and after a crash.",
+    "R26": "Hops and routed calls counted from the trace's agent_route and llm_route events; 'routed to ... (did not start)'; turn_end trace row notes that error counts cover saved steps only. No server change. Test fails on d528e58; browser confirmed on the crash and a normal turn (page counts equal the server's).",
+    "R28": "frontend 'Chat page files', dependencies 'Dependency checks', unknown keys spelled out. Test fails on d528e58; browser confirmed.",
+    "R29": "'memory now holds N messages' and matching wording for the other statuses. Test fails on d528e58; browser confirmed on two turns."
+  },
+  "checks_at_16564a5": {
+    "pytest": "722 passed, 209 subtests passed (recorder run m6-ui-full-pytest-v2, exit 0, git_dirty false)",
+    "unittest": "41 tests OK (m6-ui-foundation-unittest-v2)",
+    "ruff": "All checks passed (m6-ui-ruff-v2)",
+    "ruff_format": "296 files already formatted (m6-ui-ruff-format-v2)",
+    "mypy": "no issues in 71 source files (m6-ui-mypy-v2)",
+    "compatibility_offline": "exit 0 (m6-ui-compatibility-offline-v2)",
+    "recorder_dirty_flag": "The v2 runs after the first report git_dirty true only because the earlier runs' own event files were untracked; no source file differed from 16564a5.",
+    "workflow_check": "workflow.py check passed before every commit (pre-commit routine).",
+    "gitleaks": "Gitleaks 8.30.1 (binary sha256 052d18829513f92eb683b63cd15b34d845f9a7adec761fe26cd462eb3c771422) with assignment2/.gitleaks.toml: staged scan clean for every commit; the branch range d528e58..HEAD (13 commits) and the Assignment 2 history of all branches (185 commits) report no leaks."
+  },
+  "evidence": [
+    "planning/evidence/m6-ui-fixes-probes-20261027.json and its folder m6-ui-fixes-probes-20261027/ (probe reruns, linear-time probes, regression power)",
+    "planning/evidence/m6-ui-browser-doubles-20261027.json (built-in browser recheck over labeled doubles)"
+  ],
+  "process_notes": [
+    "The R13 commit was amended once, locally and before any push, to remove one trailing blank line that ruff format flagged; the amend went through the pre-commit routine again (a second check event is in that commit).",
+    "The first R14 version took a citation marker inside a link's parentheses into the URL; rerunning the reviewers' regress2_probe found it, and 82bb6da fixed it with a test that fails on both d528e58 and fab0249.",
+    "The reviewers' probes for R25, R26, R28, and R29 are in their exit-criteria folder, which is outside this session's clean-room inputs (render probes only). Those scenarios were reproduced from the review's written evidence by the page-flow tests and the browser recheck.",
+    "The two regress_probe outputs in m6-ui-fixes-probes-20261027/ held U+00E9 and U+00EF from a test input; workflow.py check rejected them (one failed check is recorded in 3e7e232), and they are kept with those two characters written as \\u00e9 and \\u00ef escapes. The probe JSON had already been recorded, so its text was not changed.",
+    "This session's pre-commit routine first scanned staged files for non-ASCII with a grep that misses non-ASCII bytes on macOS; it now uses Python's isascii. workflow.py check, which checks every file with isascii, ran in the routine before every commit and passed for every commit, and no tracked file in assignment2/ is non-ASCII."
+  ],
+  "for_the_a2_m6_merge": [
+    "ADR 0040 P1 (proposed) would make state_save a write report (ok, failed, skipped). The page's memory wording (the Memory save trace row and the routing memory line) follows the d528e58 read-back contract; if P1 lands, both need rewording in the merge (ADR 0048, coordination risk).",
+    "docs/sections/api-and-frontend.md: this branch edits Section 6 and one Section 7 row (the page-test row); a merge conflict there is possible if a2-m6 edits the same row.",
+    "R27 (the /index.html route) is not in this branch; it stays with a2-m6."
+  ],
+  "follow_ups_not_done": [
+    "A Markdown link with a title ('[t](url \"title\")') still renders as text plus a bare link (pre-existing on 1e604de and fe48b81).",
+    "A bare URL still stops at an apostrophe, so 'https://en.wikipedia.org/wiki/Moore's_law' written bare links to '.../Moore' (pre-existing; Markdown links are fixed).",
+    "'**bold ** and ** not bold**' stays text (ADR 0048 decision 1, known edge).",
+    "After a graph crash, memory holds the failed turn's question without an answer (server state behavior, a2-m6 scope)."
+  ],
+  "not_done_here": "No push, PR, or merge; no paid call. The page part of the live run, the combined M6 tests, the standalone export, and the full-history scan with the Assignment 1 configuration belong to the a2-m6 merge and PR stage.",
+  "passed": true
+}

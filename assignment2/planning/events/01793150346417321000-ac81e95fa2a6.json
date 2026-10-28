@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "21af79903e0d0b30e0b2e3c931b8ead96d6b901d",
+  "id": "01793150346417321000-ac81e95fa2a6",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G70/G78 (owner decision 2026-10-27T23:45:48Z, ADR 0044): the Summary Agent gets tavily_extract through the same shared Tavily MCP client (discovery, redaction, breaker, mcp_tool_call tracing) and summarizes a web page the user gives, cited as [W#] (1 Tavily credit per extraction); it also summarizes text the user pastes into the message without a tool, each point attributed '(your text)' (USER_TEXT_ATTRIBUTION), which does not count as uncited. Prompt changes before the freeze: SUMMARY_PROMPT (role, the extract tool, the output contract, and the refusal rule's exception for pasted text), SUPERVISOR_PROMPT routing rule 2 (a page given by URL, pasted text), and FINALIZE_PROMPT rule 8 (keeps the attribution). The responsibility line and docs/sections/orchestration.md (agents table, diagram, MCP sharing) updated. tests/app/test_m6_summary_inputs.py: 3 of 3 fail on d528e58, pass on the head. The GT rows for both cases join run 2 in the TEST_PLAN edit of ADR 0044.",
+  "timestamp_utc": "2026-10-28T01:19:06.417346+00:00"
+}

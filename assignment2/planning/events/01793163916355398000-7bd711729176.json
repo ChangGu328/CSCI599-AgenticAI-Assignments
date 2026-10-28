@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-merge-57b18a7-checks-20261028/table_probe_57b18a7.out",
+      "sha256": "9cf973543d128259a27e6032b5bafe621376536b5fa2008ca12ba322b2ed689c"
+    }
+  ],
+  "git_commit": "57b18a786d35a4a3fd9aebceed2f5cd687551588",
+  "id": "01793163916355398000-7bd711729176",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Combined offline set on the merge 57b18a7 (a2/m6-ui-fixes at the freeze head 1eec57f): pytest 1086 passed with 369 subtests, no failures (the three harness cases now pass); unittest OK; mypy src passes (73 source files); ruff check reports 3 errors (E501) and ruff format --check 1 file, all in planning/evidence/m6-ui-table-bound-20261028/make_probe.py, an a2-m6-ui evidence probe added at 1eec57f (not in any frozen group; reported to the coordinator for a2-m6-ui). Table timing probe (that probe's generator run on the merged static/app.js, node; output in planning/evidence/m6-merge-57b18a7-checks-20261028/table_probe_57b18a7.out): a 16,003-character table with a 3,000-column header over 1,000 short rows renders 1,002 elements in 3.1 ms; 40,003 characters 4,002 elements in 4.8 ms; every case at or under 100,000 characters stays under 115 ms.",
+  "timestamp_utc": "2026-10-28T05:05:16.355410+00:00"
+}

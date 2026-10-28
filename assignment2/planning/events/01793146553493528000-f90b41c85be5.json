@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-review-fixes-probes-20261027.json",
+      "sha256": "b1f7f18e1394975c8784e9e7d6966a0be9bc1070cf4254bee7095e1c6b45b59f"
+    }
+  ],
+  "git_commit": "49f210a6bb5f97e1883d81366ec0d2b6ab43ea87",
+  "id": "01793146553493528000-f90b41c85be5",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0049 items A to C: the reviewers' probes of the f1816c4 review rerun on the final page (no CommonMark regression on 165 cases and 100,000 fuzz strings, 995 fixed; URL, fence, block, routing, saver, and health probes show the fixes; XSS fuzz 0 problems, same anchor counts); linear-time probes linear; regression power 12 of this round's tests fail on f1816c4.",
+  "timestamp_utc": "2026-10-28T00:15:53.493808+00:00"
+}

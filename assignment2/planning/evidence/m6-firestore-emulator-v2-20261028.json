@@ -1,0 +1,140 @@
+{
+  "captured_at_utc": "2026-10-28T01:02:52.447490+00:00",
+  "conformance": {
+    "capabilities": {
+      "copy_thread": {
+        "failures": [],
+        "passed": null,
+        "tests_failed": 0,
+        "tests_passed": 0
+      },
+      "delete_for_runs": {
+        "failures": [],
+        "passed": null,
+        "tests_failed": 0,
+        "tests_passed": 0
+      },
+      "delete_thread": {
+        "failures": [],
+        "passed": true,
+        "tests_failed": 0,
+        "tests_passed": 5
+      },
+      "get_tuple": {
+        "failures": [],
+        "passed": true,
+        "tests_failed": 0,
+        "tests_passed": 10
+      },
+      "list": {
+        "failures": [],
+        "passed": true,
+        "tests_failed": 0,
+        "tests_passed": 16
+      },
+      "prune": {
+        "failures": [],
+        "passed": true,
+        "tests_failed": 0,
+        "tests_passed": 8
+      },
+      "put": {
+        "failures": [],
+        "passed": true,
+        "tests_failed": 0,
+        "tests_passed": 17
+      },
+      "put_writes": {
+        "failures": [],
+        "passed": true,
+        "tests_failed": 0,
+        "tests_passed": 10
+      }
+    },
+    "conformance_level": "FULL",
+    "passed_all_base": true
+  },
+  "cross_process_durability": {
+    "deleted_thread_is_empty": true,
+    "other_thread_answers": [
+      "turns=1"
+    ],
+    "passed": true,
+    "process_a_answers": [
+      "turns=1",
+      "turns=2"
+    ],
+    "process_b_answers": [
+      "turns=3"
+    ]
+  },
+  "emulator": "gcloud cloud-firestore-emulator on 127.0.0.1, project demo-csci599-a2",
+  "limitations": "The emulator does not enforce indexes, IAM, quotas, or TTL deletion (only the expire_at field is checked). The design avoids composite indexes; M8 repeats durability against the real database.",
+  "passed": true,
+  "scope": "AsyncFirestoreSaver against the local Firestore emulator (ADR 0009); T-STATE-01 checks of the saver and its guard (ADR 0040)",
+  "seconds": 22.8,
+  "state_checks": {
+    "oversize_turn": {
+      "documents_unchanged": true,
+      "first_answer": "turns=1 last=c1",
+      "follow_up_answer": "turns=2 last=c3",
+      "heavy_turn_answered": true,
+      "passed": true,
+      "write_error_kind": "StateTooLarge",
+      "write_status": "failed"
+    },
+    "passed": true,
+    "paused_store": {
+      "health_status": "degraded",
+      "passed": true,
+      "read_error_kind": "TimeoutError",
+      "read_seconds": 2.0,
+      "write_error_kind": "TimeoutError",
+      "write_seconds": 2.0,
+      "write_status": "failed"
+    },
+    "prune": {
+      "blobs_after": 3,
+      "blobs_before": 12,
+      "checkpoints_after": 1,
+      "checkpoints_before": 5,
+      "next_turn_answer": "turns=4 last=a4",
+      "passed": true,
+      "writes_after": 0
+    },
+    "recovered": {
+      "health_status": "ok",
+      "next_turn_answer": "turns=5 last=a5",
+      "passed": true
+    },
+    "stopped_store": {
+      "health": {
+        "failing": [
+          "read",
+          "write"
+        ],
+        "status": "degraded"
+      },
+      "passed": true,
+      "read_error_kind": "TimeoutError",
+      "read_seconds": 2.0,
+      "write_status": "failed"
+    },
+    "ttl_field": {
+      "documents": 9,
+      "passed": true,
+      "with_expire_at_near_now_plus_ttl": 9
+    },
+    "write_and_read": {
+      "alice_answers": [
+        "turns=1 last=a1",
+        "turns=2 last=a2"
+      ],
+      "alice_messages": 4,
+      "bob_answers": [
+        "turns=1 last=b1"
+      ],
+      "passed": true
+    }
+  }
+}

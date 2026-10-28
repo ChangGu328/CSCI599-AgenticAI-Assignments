@@ -1,0 +1,10 @@
+stopped turn: "Stopped after 4.5 s. First words after 2.8 s." (answer chars at Stop: 126)
+wake notice visible at (ms after the second send): never
+statuses seen while the second question waited:
+  The previous answer is still stopping; retrying... (N s)
+  Waiting for Google Gemini (supervisor routing)... (N s)
+  Waiting for OpenAI (Research Agent)... (N s)
+  Streaming the answer... (N s)
+second turn: "Answered in 10.3 s. First words after 7.7 s." errors: (none)
+POST statuses (ms after Stop): 200@-4497, 409@5, 409@407, 409@810, 409@1214, 409@1619, 409@2025, 409@2428, 409@2831, 409@3235, 409@3640, 409@4044, 409@4448, 200@4852
+answer: PEP 1 recommends limiting lines to 79 characters S1.It also says to use four spaces per indentation 

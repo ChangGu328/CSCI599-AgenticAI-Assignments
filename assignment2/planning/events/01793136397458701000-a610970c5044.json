@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-inputs-from-m5-final-review-fe48b81.md",
+      "sha256": "cb1fc2215c25b58676f41f1fb954d6c38ec14947c5b7db666d95ee9ca2fb7ad8"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793136397458701000-a610970c5044",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Committed unchanged the coordinator's list of M5 final-review findings carried to M6 (R1 to R29, C1 and C2, with verdicts, locations, failure scenarios and suggested fixes); dispositions follow in ADR 0040.",
+  "timestamp_utc": "2026-10-27T21:26:37.458715+00:00"
+}

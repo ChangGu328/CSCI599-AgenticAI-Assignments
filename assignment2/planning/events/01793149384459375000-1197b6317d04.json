@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-firestore-emulator-v2-20261028.json",
+      "sha256": "d5c0b87f070d84dc98081f9a793dcf5ebbef6cac43b6a614e85cbb3eff568174"
+    }
+  ],
+  "git_commit": "bf97c275304e65041348b9944731bef4cf281de0",
+  "id": "01793149384459375000-1197b6317d04",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Emulator T-STATE-01 v2 at bf97c27 through the recorder (label m6-firestore-emulator-v2): passed. Conformance and cross-process durability pass as in v1; every state check passes, including the new oversize_turn (a 1.2 MB turn answered, its write reported failed with StateTooLarge, the stored documents unchanged, and the follow-up continued from the earlier turn). Local emulator only; no cloud call.",
+  "timestamp_utc": "2026-10-28T01:03:04.459394+00:00"
+}

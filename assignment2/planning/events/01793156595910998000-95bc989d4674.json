@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-browser-doubles-k8-t-ui-01-20261028.json",
+      "sha256": "436c4d8d95df5a49bd9aefda6876193b8f541d8ca82f8696344a2242a3d28224"
+    }
+  ],
+  "git_commit": "783e971bfddcaee10b43cdfe7354bfb1cf798dbb",
+  "id": "01793156595910998000-95bc989d4674",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "K8 and T-UI-01 in the built-in browser over labeled doubles at 783e971: clicking the URL example only fills the box (no navigation, no fetch to the URL); a mid-stream server_shutting_down reads as a turn stopped by a server restart with its message, inert markers, no sources text, and the question kept; a 503 shutdown is retried once after 5 s and answered without an error or the wake notice; a 503 twice shows the message and keeps the question.",
+  "timestamp_utc": "2026-10-28T03:03:15.911018+00:00"
+}

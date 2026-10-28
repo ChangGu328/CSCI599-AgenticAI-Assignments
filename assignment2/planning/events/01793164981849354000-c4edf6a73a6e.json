@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/heldout/heldout-m6-local-a.isolation.json",
+      "sha256": "06cc1261d8840c00c98a0a9de524e5f1b54d83bc47c65f61ba70f285dd390f69"
+    }
+  ],
+  "git_commit": "aa737ed2ed7607ef2f9004dfd3303b76849276bd",
+  "id": "01793164981849354000-c4edf6a73a6e",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Isolation record of suite A committed unchanged: planning/evidence/heldout/heldout-m6-local-a.isolation.json (sha256 06cc1261d8840c00c98a0a9de524e5f1b54d83bc47c65f61ba70f285dd390f69, matching its commitment).",
+  "timestamp_utc": "2026-10-28T05:23:01.849370+00:00"
+}

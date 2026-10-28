@@ -1,0 +1,26 @@
+N=100000 (characters per input); times in ms
+case                                           INLINE   render
+[a](https:// + ] run                              0.4      0.3
+[a](https:// + [ run                              0.8      0.7
+[a](https://x[ repeated                           1.1      7.7
+[a](https://x[b](c) repeated                      1.1      5.5
+[a](https://x[b](c) after one opener              0.1      0.3
+[a](https://x[b](https://c) repeated              0.8     11.6
+[a](https://' run                                 0.0      0.0
+[a](https://" run                                 0.0      0.0
+[a](https://< run                                 0.0      0.0
+[a](https://x'] repeated                          1.7      7.1
+[a](https:// + (b] x many                         0.0      0.0
+[a](https:// + 2049 [ repeated                    1.1      1.1
+[a](https:// + ([200]) x many no )                1.1      1.1
+** + space + ** run                               0.8      0.8
+**a + space** run                                 0.7      0.6
+*** + space + *** run                             1.0      0.8
+**kwargs and **x run                              0.3      0.3
+bare URL 2049 a then .                            0.2      0.3
+[a](https:// + [S1 run                            0.4      0.3
+[a](https:// + [S1234 run                         0.3      0.3
+[a](https:// + [W1] run                           1.5     19.8
+[a](https://x[S1]) repeated                       0.7      4.6
+[a](https://x[S1 repeated                         4.9      4.3
+worst single measurement: 19.8 ms

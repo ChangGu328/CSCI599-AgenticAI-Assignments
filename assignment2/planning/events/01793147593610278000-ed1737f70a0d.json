@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "2c8f61ab30708e449a518232d8a1e39711780170",
+  "id": "01793147593610278000-ed1737f70a0d",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G74 (rubric audit, ADR 0044): when K_SERVICE is set (Cloud Run) and the state backend is in-process memory, /health reports conversation_memory degraded with a plain note to set STATE_BACKEND=firestore, so the overall status is degraded; locally and with Firestore nothing changes. tests/app/test_m6_cloud_run_memory.py: the Cloud Run test fails on d528e58 (status ok); the local control passes there; the Firestore control fails there for an unrelated reason (d528e58 reported firestore degraded, built only in M6); 3 pass on the head. M8 still asserts the firestore backend on every deploy.",
+  "timestamp_utc": "2026-10-28T00:33:13.610331+00:00"
+}

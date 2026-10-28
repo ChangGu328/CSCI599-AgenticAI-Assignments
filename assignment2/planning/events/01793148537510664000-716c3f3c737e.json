@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "f103ced17db49d47d730792c3535068b1ccbaf6f",
+  "id": "01793148537510664000-716c3f3c737e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G44 (rubric audit, ADR 0044): a Tavily call (tavily_search or tavily_extract) cut off by the agent's tool time limit is traced as mcp_tool_call with the server, endpoint, transport, status timeout, and error_kind tool_timeout; it is recorded as an mcp_error, so the Notes name the failed web search; it is not counted against Tavily's own failure state (the agent's deadline ended it). The docs claim that every Tavily call emits mcp_tool_call now holds. tests/app/test_m6_mcp_tool_timeout.py fails on d528e58 (plain tool_call, the audit's probe B) and passes on the head.",
+  "timestamp_utc": "2026-10-28T00:48:57.510707+00:00"
+}

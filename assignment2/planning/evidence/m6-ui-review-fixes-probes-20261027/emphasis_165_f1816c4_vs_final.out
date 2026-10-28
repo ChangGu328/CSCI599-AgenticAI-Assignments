@@ -1,0 +1,827 @@
+--- [same-as-ref] prev_args_kwargs_sig_and_prose
+  input: 'def f(*args, **kwargs): pass and *args and **kwargs together'
+  ref:   <p>def f(*args, **kwargs): pass and *args and **kwargs together</p>
+  base:  <p>def f(*args, **kwargs): pass and *args and **kwargs together</p>  (stars 6)
+  head:  <p>def f(*args, **kwargs): pass and *args and **kwargs together</p>  (stars 6, ref 6)
+--- [same-as-ref] prev_kwargs_twice
+  input: 'Pass **kwargs to g, and g forwards **kwargs on.'
+  ref:   <p>Pass **kwargs to g, and g forwards **kwargs on.</p>
+  base:  <p>Pass **kwargs to g, and g forwards **kwargs on.</p>  (stars 4)
+  head:  <p>Pass **kwargs to g, and g forwards **kwargs on.</p>  (stars 4, ref 4)
+--- [same-as-ref] prev_kwargs_star_kwargs
+  input: 'Write f(**kw, *a) or f(*a, **kw); both unpack.'
+  ref:   <p>Write f(**kw, *a) or f(*a, **kw); both unpack.</p>
+  base:  <p>Write f(**kw, *a) or f(*a, **kw); both unpack.</p>  (stars 6)
+  head:  <p>Write f(**kw, *a) or f(*a, **kw); both unpack.</p>  (stars 6, ref 6)
+--- [same-as-ref] prev_pep448_prose
+  input: 'PEP 448 allows f(*a, *b) and f(**c, **d) in one call [S1].'
+  ref:   <p>PEP 448 allows f(*a, *b) and f(**c, **d) in one call [S1].</p>
+  base:  <p>PEP 448 allows f(*a, *b) and f(**c, **d) in one call [S1].</p>  (stars 6)
+  head:  <p>PEP 448 allows f(*a, *b) and f(**c, **d) in one call [S1].</p>  (stars 6, ref 6)
+--- [unchanged-diff] prev_args_kwargs_list
+  input: '- *args collects positional arguments\n- **kwargs collects keyword arguments'
+  ref:   <ul> <li>*args collects positional arguments</li> <li>**kwargs collects keyword arguments</li> </ul>
+  base:  <ul><li>*args collects positional arguments</li><li>**kwargs collects keyword arguments</li></ul>  (stars 3)
+  head:  <ul><li>*args collects positional arguments</li><li>**kwargs collects keyword arguments</li></ul>  (stars 3, ref 3)
+--- [unchanged-diff] prev_args_kwargs_one_line_list
+  input: '- *args and **kwargs: f(*args, **kwargs) [S1]'
+  ref:   <ul> <li>*args and **kwargs: f(*args, **kwargs) [S1]</li> </ul>
+  base:  <ul><li>*args and **kwargs: f(*args, **kwargs) [S1]</li></ul>  (stars 6)
+  head:  <ul><li>*args and **kwargs: f(*args, **kwargs) [S1]</li></ul>  (stars 6, ref 6)
+--- [same-as-ref] prev_bold_then_kwargs
+  input: '**Note:** use *args and **kwargs carefully.'
+  ref:   <p><strong>Note:</strong> use *args and **kwargs carefully.</p>
+  base:  <p><strong>Note:</strong> use *args and **kwargs carefully.</p>  (stars 3)
+  head:  <p><strong>Note:</strong> use *args and **kwargs carefully.</p>  (stars 3, ref 3)
+--- [same-as-ref] prev_kwargs_then_bold
+  input: 'Use **kwargs and *args; see **PEP 3102** [S1].'
+  ref:   <p>Use **kwargs and *args; see <strong>PEP 3102</strong> [S1].</p>
+  base:  <p>Use **kwargs and *args; see <strong>PEP 3102</strong> [S1].</p>  (stars 3)
+  head:  <p>Use **kwargs and *args; see <strong>PEP 3102</strong> [S1].</p>  (stars 3, ref 3)
+--- [same-as-ref] prev_star_import_then_bold
+  input: 'from x import * then **bold** text'
+  ref:   <p>from x import * then <strong>bold</strong> text</p>
+  base:  <p>from x import * then <strong>bold</strong> text</p>  (stars 1)
+  head:  <p>from x import * then <strong>bold</strong> text</p>  (stars 1, ref 1)
+--- [unchanged-diff] prev_power_bold
+  input: '2**10 is **big** and x**2 too'
+  ref:   <p>2<strong>10 is <strong>big</strong> and x</strong>2 too</p>
+  base:  <p>2**10 is <strong>big</strong> and x**2 too</p>  (stars 4)
+  head:  <p>2**10 is <strong>big</strong> and x**2 too</p>  (stars 4, ref 0)
+--- [unchanged-diff] prev_glob_bold
+  input: 'Match *.py and **/*.txt files with **globbing**.'
+  ref:   <p>Match <em>.py and **/</em>.txt files with <strong>globbing</strong>.</p>
+  base:  <p>Match *.py and **/*.txt files with <strong>globbing</strong>.</p>  (stars 4)
+  head:  <p>Match *.py and **/*.txt files with <strong>globbing</strong>.</p>  (stars 4, ref 2)
+--- [same-as-ref] prev_pow_in_code_and_bold
+  input: '**Use `a ** b`** for powers and `**` for unpacking.'
+  ref:   <p><strong>Use <code>a ** b</code></strong> for powers and <code>**</code> for unpacking.</p>
+  base:  <p><strong>Use <code>a ** b</code></strong> for powers and <code>**</code> for unpacking.</p>  (stars 0)
+  head:  <p><strong>Use <code>a ** b</code></strong> for powers and <code>**</code> for unpacking.</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_bold_code_backtick_inside
+  input: '**`` ` ``** is a backtick'
+  ref:   <p><strong><code>`</code></strong> is a backtick</p>
+  base:  <p>**`<code> </code> ``** is a backtick</p>  (stars 4)
+  head:  <p>**`<code> </code> ``** is a backtick</p>  (stars 4, ref 0)
+--- [same-as-ref] prev_bold_link_inside
+  input: '**See [PEP 8](https://peps.python.org/pep-0008/) [S1]**'
+  ref:   <p><strong>See <a href="https://peps.python.org/pep-0008/">PEP 8</a> [S1]</strong></p>
+  base:  <p><strong>See <a href="https://peps.python.org/pep-0008/">PEP 8</a> [S1]</strong></p>  (stars 0)
+  head:  <p><strong>See <a href="https://peps.python.org/pep-0008/">PEP 8</a> [S1]</strong></p>  (stars 0, ref 0)
+--- [same-as-ref] prev_link_bold_inside
+  input: '[**PEP 8**](https://peps.python.org/pep-0008/) is the style guide.'
+  ref:   <p><a href="https://peps.python.org/pep-0008/"><strong>PEP 8</strong></a> is the style guide.</p>
+  base:  <p><a href="https://peps.python.org/pep-0008/"><strong>PEP 8</strong></a> is the style guide.</p>  (stars 0)
+  head:  <p><a href="https://peps.python.org/pep-0008/"><strong>PEP 8</strong></a> is the style guide.</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_bi_mixed1
+  input: '***a** b*'
+  ref:   <p><em><strong>a</strong> b</em></p>
+  base:  <p>*<strong>a</strong> b*</p>  (stars 2)
+  head:  <p>*<strong>a</strong> b*</p>  (stars 2, ref 0)
+--- [unchanged-diff] prev_bi_mixed2
+  input: '***a* b**'
+  ref:   <p><strong><em>a</em> b</strong></p>
+  base:  <p>*<strong>a* b</strong></p>  (stars 2)
+  head:  <p>*<strong>a* b</strong></p>  (stars 2, ref 0)
+--- [unchanged-diff] prev_bi_mixed3
+  input: '**a *b***'
+  ref:   <p><strong>a <em>b</em></strong></p>
+  base:  <p><strong>a *b</strong>*</p>  (stars 2)
+  head:  <p><strong>a *b</strong>*</p>  (stars 2, ref 0)
+--- [unchanged-diff] prev_bi_then_text
+  input: '***a***b and ***c***'
+  ref:   <p><em><strong>a</strong></em>b and <em><strong>c</strong></em></p>
+  base:  <p><strong><em>a</em></strong>b and <strong><em>c</em></strong></p>  (stars 0)
+  head:  <p><strong><em>a</em></strong>b and <strong><em>c</em></strong></p>  (stars 0, ref 0)
+--- [same-as-ref] prev_bi_spaces
+  input: '*** a *** and ***'
+  ref:   <p>*** a *** and ***</p>
+  base:  <p>*** a *** and ***</p>  (stars 9)
+  head:  <p>*** a *** and ***</p>  (stars 9, ref 9)
+--- [same-as-ref] prev_bold_single_star_inside
+  input: '**a * b** and **x*y**'
+  ref:   <p><strong>a * b</strong> and <strong>x*y</strong></p>
+  base:  <p><strong>a * b</strong> and <strong>x*y</strong></p>  (stars 2)
+  head:  <p><strong>a * b</strong> and <strong>x*y</strong></p>  (stars 2, ref 2)
+--- [same-as-ref] prev_bold_with_italic_us
+  input: '**PEP 8 says _use_ spaces** [S1]'
+  ref:   <p><strong>PEP 8 says <em>use</em> spaces</strong> [S1]</p>
+  base:  <p><strong>PEP 8 says <em>use</em> spaces</strong> [S1]</p>  (stars 0)
+  head:  <p><strong>PEP 8 says <em>use</em> spaces</strong> [S1]</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_italic_with_bold
+  input: '*PEP 572 adds **assignment expressions** [S1]*'
+  ref:   <p><em>PEP 572 adds <strong>assignment expressions</strong> [S1]</em></p>
+  base:  <p>*PEP 572 adds <strong>assignment expressions</strong> [S1]*</p>  (stars 2)
+  head:  <p>*PEP 572 adds <strong>assignment expressions</strong> [S1]*</p>  (stars 2, ref 0)
+--- [unchanged-diff] prev_dunder_bold
+  input: '**__init__** and **__name__** and **my_var**'
+  ref:   <p><strong><strong>init</strong></strong> and <strong><strong>name</strong></strong> and <strong>my_var</strong></p>
+  base:  <p><strong>__init__</strong> and <strong>__name__</strong> and <strong>my_var</strong></p>  (stars 0)
+  head:  <p><strong>__init__</strong> and <strong>__name__</strong> and <strong>my_var</strong></p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_dunder_plain
+  input: "Call __init__, __name__ == '__main__', _private, class_, __slots__ and my_function_name()."
+  ref:   <p>Call <strong>init</strong>, <strong>name</strong> == '<strong>main</strong>', <em>private, class</em>, <strong>slots</strong> and my_function_name().</p>
+  base:  <p>Call __init__, __name__ == '__main__', <em>private, class</em>, __slots__ and my_function_name().</p>  (stars 0)
+  head:  <p>Call __init__, __name__ == '__main__', <em>private, class</em>, __slots__ and my_function_name().</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_dunder_in_italic
+  input: '_see __init__ here_'
+  ref:   <p><em>see <strong>init</strong> here</em></p>
+  base:  <p>_see __init__ here_</p>  (stars 0)
+  head:  <p>_see __init__ here_</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_snake_in_bold_italic
+  input: '***snake_case_name*** is preferred [S1]'
+  ref:   <p><em><strong>snake_case_name</strong></em> is preferred [S1]</p>
+  base:  <p><strong><em>snake_case_name</em></strong> is preferred [S1]</p>  (stars 0)
+  head:  <p><strong><em>snake_case_name</em></strong> is preferred [S1]</p>  (stars 0, ref 0)
+--- [same-as-ref] prev_wiki_link
+  input: '[Python](https://en.wikipedia.org/wiki/Python_(programming_language)) is a language.'
+  ref:   <p><a href="https://en.wikipedia.org/wiki/Python_(programming_language)">Python</a> is a language.</p>
+  base:  <p><a href="https://en.wikipedia.org/wiki/Python_(programming_language)">Python</a> is a language.</p>  (stars 0)
+  head:  <p><a href="https://en.wikipedia.org/wiki/Python_(programming_language)">Python</a> is a language.</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_wiki_bare
+  input: 'See https://en.wikipedia.org/wiki/Python_(programming_language).'
+  ref:   <p>See https://en.wikipedia.org/wiki/Python_(programming_language).</p>
+  base:  <p>See <a href="https://en.wikipedia.org/wiki/Python_(programming_language)">https://en.wikipedia.org/wiki/Python_(programming_language)</a>.</p>  (stars 0)
+  head:  <p>See <a href="https://en.wikipedia.org/wiki/Python_(programming_language)">https://en.wikipedia.org/wiki/Python_(programming_language)</a>.</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_wiki_bare_in_parens
+  input: '(see https://en.wikipedia.org/wiki/Python_(programming_language))'
+  ref:   <p>(see https://en.wikipedia.org/wiki/Python_(programming_language))</p>
+  base:  <p>(see <a href="https://en.wikipedia.org/wiki/Python_(programming_language)">https://en.wikipedia.org/wiki/Python_(programming_language)</a>)</p>  (stars 0)
+  head:  <p>(see <a href="https://en.wikipedia.org/wiki/Python_(programming_language)">https://en.wikipedia.org/wiki/Python_(programming_language)</a>)</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_wiki_bare_paren_dot
+  input: 'Python (https://en.wikipedia.org/wiki/Python_(programming_language)).'
+  ref:   <p>Python (https://en.wikipedia.org/wiki/Python_(programming_language)).</p>
+  base:  <p>Python (<a href="https://en.wikipedia.org/wiki/Python_(programming_language)">https://en.wikipedia.org/wiki/Python_(programming_language)</a>).</p>  (stars 0)
+  head:  <p>Python (<a href="https://en.wikipedia.org/wiki/Python_(programming_language)">https://en.wikipedia.org/wiki/Python_(programming_language)</a>).</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_wiki_two_levels
+  input: '[x](https://en.wikipedia.org/wiki/A_(b_(c)))'
+  ref:   <p><a href="https://en.wikipedia.org/wiki/A_(b_(c))">x</a></p>
+  base:  <p>[x](<a href="https://en.wikipedia.org/wiki/A_">https://en.wikipedia.org/wiki/A_</a>(b_(c)))</p>  (stars 0)
+  head:  <p>[x](<a href="https://en.wikipedia.org/wiki/A_">https://en.wikipedia.org/wiki/A_</a>(b_(c)))</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_url_query_parens
+  input: 'https://example.com/search?q=(a)&r=1, then more'
+  ref:   <p>https://example.com/search?q=(a)&r=1, then more</p>
+  base:  <p><a href="https://example.com/search?q=(a)&r=1">https://example.com/search?q=(a)&r=1</a>, then more</p>  (stars 0)
+  head:  <p><a href="https://example.com/search?q=(a)&r=1">https://example.com/search?q=(a)&r=1</a>, then more</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_url_paren_only_end
+  input: 'Visit https://example.com/a) now'
+  ref:   <p>Visit https://example.com/a) now</p>
+  base:  <p>Visit <a href="https://example.com/a">https://example.com/a</a>) now</p>  (stars 0)
+  head:  <p>Visit <a href="https://example.com/a">https://example.com/a</a>) now</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_url_in_parens_simple
+  input: '(https://peps.python.org/pep-0008/)'
+  ref:   <p>(https://peps.python.org/pep-0008/)</p>
+  base:  <p>(<a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a>)</p>  (stars 0)
+  head:  <p>(<a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a>)</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_url_trailing_punct
+  input: 'See https://peps.python.org/pep-0008/... or https://peps.python.org/pep-0008/?!'
+  ref:   <p>See https://peps.python.org/pep-0008/... or https://peps.python.org/pep-0008/?!</p>
+  base:  <p>See <a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a>... or <a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a>?!</p>  (stars 0)
+  head:  <p>See <a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a>... or <a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a>?!</p>  (stars 0, ref 0)
+--- [same-as-ref] prev_link_trailing_paren_text
+  input: '[PEP 8](https://peps.python.org/pep-0008/)) extra'
+  ref:   <p><a href="https://peps.python.org/pep-0008/">PEP 8</a>) extra</p>
+  base:  <p><a href="https://peps.python.org/pep-0008/">PEP 8</a>) extra</p>  (stars 0)
+  head:  <p><a href="https://peps.python.org/pep-0008/">PEP 8</a>) extra</p>  (stars 0, ref 0)
+--- [same-as-ref] prev_link_url_with_marker_after
+  input: '[PEP 8](https://peps.python.org/pep-0008/)[S1]'
+  ref:   <p><a href="https://peps.python.org/pep-0008/">PEP 8</a>[S1]</p>
+  base:  <p><a href="https://peps.python.org/pep-0008/">PEP 8</a>[S1]</p>  (stars 0)
+  head:  <p><a href="https://peps.python.org/pep-0008/">PEP 8</a>[S1]</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_url_then_marker
+  input: 'https://peps.python.org/pep-0008/ [S1]'
+  ref:   <p>https://peps.python.org/pep-0008/ [S1]</p>
+  base:  <p><a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a> [S1]</p>  (stars 0)
+  head:  <p><a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a> [S1]</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_fence_in_bullet
+  input: '- Install:\n  ```bash\n  pip install x\n  ```\n- Run it [S1]'
+  ref:   <ul> <li>Install:<pre><code>pip install x</code></pre> </li> <li>Run it [S1]</li> </ul>
+  base:  <ul><li>Install:<pre><code>pip install x</code></pre></li><li>Run it [S1]</li></ul>  (stars 0)
+  head:  <ul><li>Install:<pre><code>pip install x</code></pre></li><li>Run it [S1]</li></ul>  (stars 0, ref 0)
+--- [unchanged-diff] prev_fence_in_ol_sub
+  input: '1. Set up:\n   1. Create a venv\n   2. Install:\n      ```bash\n      pip install x\n      ```\n   3. Activate it\n2. Run the app [S1]'
+  ref:   <ol> <li>Set up: <ol> <li>Create a venv</li> <li>Install:<pre><code>pip install x</code></pre> </li> <li>Activate it</li> </ol> </li> <li>Run the app [S1]</li> </ol>
+  base:  <ol><li>Set up:<ol><li>Create a venv</li><li>Install:<pre><code>pip install x</code></pre></li><li>Activate it</li></ol></li><li>Run the app [S1]</li></ol>  (stars 0)
+  head:  <ol><li>Set up:<ol><li>Create a venv</li><li>Install:<pre><code>pip install x</code></pre></li><li>Activate it</li></ol></li><li>Run the app [S1]</li></ol>  (stars 0, ref 0)
+--- [unchanged-diff] prev_fence_in_ol_blank
+  input: '1. Install:\n\n   ```bash\n   pip install x\n   ```\n\n2. Run it'
+  ref:   <ol> <li> <p>Install:</p> <pre><code>pip install x</code></pre> </li> <li> <p>Run it</p> </li> </ol>
+  base:  <ol><li>Install:<pre><code>pip install x</code></pre></li><li>Run it</li></ol>  (stars 0)
+  head:  <ol><li>Install:<pre><code>pip install x</code></pre></li><li>Run it</li></ol>  (stars 0, ref 0)
+--- [changed] prev_fence_in_ol_blank_then_text
+  input: '1. Install:\n\n   ```bash\n   pip install x\n   ```\n   Then check it.\n2. Run it'
+  ref:   <ol> <li> <p>Install:</p> <pre><code>pip install x</code></pre> <p>Then check it.</p> </li> <li> <p>Run it</p> </li> </ol>
+  base:  <ol><li>Install:<pre><code>pip install x</code></pre></li></ol><p> Then check it.</p><ol start="2"><li>Run it</li></ol>  (stars 0)
+  head:  <ol><li>Install:<pre><code>pip install x</code></pre> Then check it.</li><li>Run it</li></ol>  (stars 0, ref 0)
+--- [unchanged-diff] prev_fence_under_outer_after_sub
+  input: '1. Outer\n   - inner a\n   - inner b\n   ```\n   code\n   ```\n2. Next'
+  ref:   <ol> <li>Outer <ul> <li>inner a</li> <li>inner b</li> </ul> <pre><code>code</code></pre> </li> <li>Next</li> </ol>
+  base:  <ol><li>Outer<ul><li>inner a</li><li>inner b</li></ul><pre><code>code</code></pre></li><li>Next</li></ol>  (stars 0)
+  head:  <ol><li>Outer<ul><li>inner a</li><li>inner b</li></ul><pre><code>code</code></pre></li><li>Next</li></ol>  (stars 0, ref 0)
+--- [unchanged-diff] prev_fence_toplevel_in_list
+  input: '1. Install:\n```bash\npip install x\n```\n2. Run'
+  ref:   <ol> <li>Install:</li> </ol> <pre><code>pip install x</code></pre> <ol start="2"> <li>Run</li> </ol>
+  base:  <ol><li>Install:</li></ol><pre><code>pip install x</code></pre><ol start="2"><li>Run</li></ol>  (stars 0)
+  head:  <ol><li>Install:</li></ol><pre><code>pip install x</code></pre><ol start="2"><li>Run</li></ol>  (stars 0, ref 0)
+--- [unchanged-diff] prev_fence_indented_no_list
+  input: 'Text\n    ```\n    code\n    ```\nafter'
+  ref:   <p>Text <code> code </code> after</p>
+  base:  <p>Text</p><pre><code>code</code></pre><p>after</p>  (stars 0)
+  head:  <p>Text</p><pre><code>code</code></pre><p>after</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_fence_in_list_then_para
+  input: '- a\n  ```\n  x\n  ```\nParagraph'
+  ref:   <ul> <li>a<pre><code>x</code></pre> </li> </ul> <p>Paragraph</p>
+  base:  <ul><li>a<pre><code>x</code></pre></li></ul><p>Paragraph</p>  (stars 0)
+  head:  <ul><li>a<pre><code>x</code></pre></li></ul><p>Paragraph</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_fence_less_indented_body
+  input: '1. Step:\n   ```python\n def f():\n   return 1\n   ```\n2. Next'
+  ref:   <ol> <li>Step:<pre><code></code></pre> </li> </ol> <p>def f(): return 1</p> <pre><code>2. Next</code></pre>
+  base:  <ol><li>Step:<pre><code>def f(): return 1</code></pre></li><li>Next</li></ol>  (stars 0)
+  head:  <ol><li>Step:<pre><code>def f(): return 1</code></pre></li><li>Next</li></ol>  (stars 0, ref 0)
+--- [unchanged-diff] prev_fence_tilde_in_list
+  input: '1. Step:\n   ~~~\n   code\n   ~~~\n2. Next'
+  ref:   <ol> <li>Step:<pre><code>code</code></pre> </li> <li>Next</li> </ol>
+  base:  <ol><li>Step: ~~~ code ~~~</li><li>Next</li></ol>  (stars 0)
+  head:  <ol><li>Step: ~~~ code ~~~</li><li>Next</li></ol>  (stars 0, ref 0)
+--- [unchanged-diff] prev_fence_in_notes_list
+  input: 'Answer [S1].\n\nNotes:\n- Run:\n  ```\n  x\n  ```\n- Done'
+  ref:   <p>Answer [S1].</p> <p>Notes:</p> <ul> <li>Run:<pre><code>x</code></pre> </li> <li>Done</li> </ul>
+  base:  <p>Answer [S1].</p><p>Notes</p><ul><li>Run:<pre><code>x</code></pre></li><li>Done</li></ul>  (stars 0)
+  head:  <p>Answer [S1].</p><p>Notes</p><ul><li>Run:<pre><code>x</code></pre></li><li>Done</li></ul>  (stars 0, ref 0)
+--- [same-as-ref] prev_chips_adjacent
+  input: '[S1][S2] and [W1], [S12]. ([S3])'
+  ref:   <p>[S1][S2] and [W1], [S12]. ([S3])</p>
+  base:  <p>[S1][S2] and [W1], [S12]. ([S3])</p>  (stars 0)
+  head:  <p>[S1][S2] and [W1], [S12]. ([S3])</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_chip_in_bold_italic
+  input: '***see [S1]*** and **[W2]** and *[S3]*'
+  ref:   <p><em><strong>see [S1]</strong></em> and <strong>[W2]</strong> and <em>[S3]</em></p>
+  base:  <p><strong><em>see [S1]</em></strong> and <strong>[W2]</strong> and <em>[S3]</em></p>  (stars 0)
+  head:  <p><strong><em>see [S1]</em></strong> and <strong>[W2]</strong> and <em>[S3]</em></p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_chip_in_link_text
+  input: '[see [S1]](https://x.example/)'
+  ref:   <p><a href="https://x.example/">see [S1]</a></p>
+  base:  <p>[see [S1]](<a href="https://x.example/">https://x.example/</a>)</p>  (stars 0)
+  head:  <p>[see [S1]](<a href="https://x.example/">https://x.example/</a>)</p>  (stars 0, ref 0)
+--- [same-as-ref] prev_chip_as_link_text
+  input: '[S1](https://x.example/)'
+  ref:   <p><a href="https://x.example/">S1</a></p>
+  base:  <p><a href="https://x.example/">S1</a></p>  (stars 0)
+  head:  <p><a href="https://x.example/">S1</a></p>  (stars 0, ref 0)
+--- [same-as-ref] prev_chip_big_number
+  input: '[S10000] and [S9999]'
+  ref:   <p>[S10000] and [S9999]</p>
+  base:  <p>[S10000] and [S9999]</p>  (stars 0)
+  head:  <p>[S10000] and [S9999]</p>  (stars 0, ref 0)
+--- [same-as-ref] prev_chip_after_code
+  input: '`x`[S1] and **b**[S2]'
+  ref:   <p><code>x</code>[S1] and <strong>b</strong>[S2]</p>
+  base:  <p><code>x</code>[S1] and <strong>b</strong>[S2]</p>  (stars 0)
+  head:  <p><code>x</code>[S1] and <strong>b</strong>[S2]</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_ol_zero
+  input: '0. zero\n1. one'
+  ref:   <ol start="0"> <li>zero</li> <li>one</li> </ol>
+  base:  <ol start="0"><li>zero</li><li>one</li></ol>  (stars 0)
+  head:  <ol start="0"><li>zero</li><li>one</li></ol>  (stars 0, ref 0)
+--- [unchanged-diff] prev_ol_09
+  input: '09. nine\n10. ten'
+  ref:   <ol start="9"> <li>nine</li> <li>ten</li> </ol>
+  base:  <ol start="9"><li>nine</li><li>ten</li></ol>  (stars 0)
+  head:  <ol start="9"><li>nine</li><li>ten</li></ol>  (stars 0, ref 0)
+--- [unchanged-diff] prev_ol_nine_digits
+  input: '123456789. x\n1234567890. y'
+  ref:   <ol start="123456789"> <li>x 1234567890. y</li> </ol>
+  base:  <ol start="123456789"><li>x</li></ol><p>1234567890. y</p>  (stars 0)
+  head:  <ol start="123456789"><li>x</li></ol><p>1234567890. y</p>  (stars 0, ref 0)
+--- [same-as-ref] prev_link_apostrophe_wiki
+  input: "See [Conway's Game of Life](https://en.wikipedia.org/wiki/Conway's_Game_of_Life) [W1]."
+  ref:   <p>See <a href="https://en.wikipedia.org/wiki/Conway's_Game_of_Life">Conway's Game of Life</a> [W1].</p>
+  base:  <p>See <a href="https://en.wikipedia.org/wiki/Conway's_Game_of_Life">Conway's Game of Life</a> [W1].</p>  (stars 0)
+  head:  <p>See <a href="https://en.wikipedia.org/wiki/Conway's_Game_of_Life">Conway's Game of Life</a> [W1].</p>  (stars 0, ref 0)
+--- [same-as-ref] prev_link_apostrophe_moore
+  input: "[Moore's law](https://en.wikipedia.org/wiki/Moore's_law) is not a PEP."
+  ref:   <p><a href="https://en.wikipedia.org/wiki/Moore's_law">Moore's law</a> is not a PEP.</p>
+  base:  <p><a href="https://en.wikipedia.org/wiki/Moore's_law">Moore's law</a> is not a PEP.</p>  (stars 0)
+  head:  <p><a href="https://en.wikipedia.org/wiki/Moore's_law">Moore's law</a> is not a PEP.</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_link_brackets_query
+  input: '[search](https://example.com/?tags[]=python&tags[]=pep)'
+  ref:   <p><a href="https://example.com/?tags%5B%5D=python&tags%5B%5D=pep">search</a></p>
+  base:  <p><a href="https://example.com/?tags[]=python&tags[]=pep">search</a></p>  (stars 0)
+  head:  <p><a href="https://example.com/?tags[]=python&tags[]=pep">search</a></p>  (stars 0, ref 0)
+--- [same-as-ref] prev_link_quote
+  input: '[x](https://example.com/a"b)'
+  ref:   <p><a href="https://example.com/a%22b">x</a></p>
+  base:  <p><a href="https://example.com/a%22b">x</a></p>  (stars 0)
+  head:  <p><a href="https://example.com/a%22b">x</a></p>  (stars 0, ref 0)
+--- [same-as-ref] prev_link_angle
+  input: '[x](https://example.com/<b>)'
+  ref:   <p><a href="https://example.com/%3Cb%3E">x</a></p>
+  base:  <p><a href="https://example.com/%3Cb%3E">x</a></p>  (stars 0)
+  head:  <p><a href="https://example.com/%3Cb%3E">x</a></p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_link_long_url
+  input: '[long](https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)'
+  ref:   <p><a href="https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">long</a></p>
+  base:  <p>[long](https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)</p>  (stars 0)
+  head:  <p>[long](https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)</p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_link_trailing_dot
+  input: '[x](https://peps.python.org/pep-0008/.)'
+  ref:   <p><a href="https://peps.python.org/pep-0008/.">x</a></p>
+  base:  <p><a href="https://peps.python.org/pep-0008/">x</a></p>  (stars 0)
+  head:  <p><a href="https://peps.python.org/pep-0008/">x</a></p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_link_space_title
+  input: '[PEP 8](https://peps.python.org/pep-0008/ "Style Guide")'
+  ref:   <p><a href="https://peps.python.org/pep-0008/">PEP 8</a></p>
+  base:  <p>[PEP 8](<a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a> "Style Guide")</p>  (stars 0)
+  head:  <p>[PEP 8](<a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a> "Style Guide")</p>  (stars 0, ref 0)
+--- [same-as-ref] prev_link_pct
+  input: '[x](https://example.com/a%27b)'
+  ref:   <p><a href="https://example.com/a%27b">x</a></p>
+  base:  <p><a href="https://example.com/a%27b">x</a></p>  (stars 0)
+  head:  <p><a href="https://example.com/a%27b">x</a></p>  (stars 0, ref 0)
+--- [unchanged-diff] prev_bare_apostrophe
+  input: "See https://en.wikipedia.org/wiki/Moore's_law today."
+  ref:   <p>See https://en.wikipedia.org/wiki/Moore's_law today.</p>
+  base:  <p>See <a href="https://en.wikipedia.org/wiki/Moore">https://en.wikipedia.org/wiki/Moore</a>'s_law today.</p>  (stars 0)
+  head:  <p>See <a href="https://en.wikipedia.org/wiki/Moore">https://en.wikipedia.org/wiki/Moore</a>'s_law today.</p>  (stars 0, ref 0)
+--- [same-as-ref] r13_review
+  input: 'Use **kwargs and *args; see **PEP 3102** [S1].'
+  ref:   <p>Use **kwargs and *args; see <strong>PEP 3102</strong> [S1].</p>
+  base:  <p>Use **kwargs and *args; see <strong>PEP 3102</strong> [S1].</p>  (stars 3)
+  head:  <p>Use **kwargs and *args; see <strong>PEP 3102</strong> [S1].</p>  (stars 3, ref 3)
+--- [same-as-ref] r13_two_kwargs_bold
+  input: 'Pass **kwargs to g, and g forwards **kwargs; see **PEP 692**.'
+  ref:   <p>Pass **kwargs to g, and g forwards **kwargs; see <strong>PEP 692</strong>.</p>
+  base:  <p>Pass **kwargs to g, and g forwards **kwargs; see <strong>PEP 692</strong>.</p>  (stars 4)
+  head:  <p>Pass **kwargs to g, and g forwards **kwargs; see <strong>PEP 692</strong>.</p>  (stars 4, ref 4)
+--- [same-as-ref] r13_kwargs_then_bold_nomarker
+  input: 'Unpack **kwargs, then read **PEP 448** for details.'
+  ref:   <p>Unpack **kwargs, then read <strong>PEP 448</strong> for details.</p>
+  base:  <p>Unpack **kwargs, then read <strong>PEP 448</strong> for details.</p>  (stars 2)
+  head:  <p>Unpack **kwargs, then read <strong>PEP 448</strong> for details.</p>  (stars 2, ref 2)
+--- [same-as-ref] r13_bold_then_kwargs_then_bold
+  input: '**Note:** forward **kwargs and **args stay** separate.'
+  ref:   <p><strong>Note:</strong> forward **kwargs and <strong>args stay</strong> separate.</p>
+  base:  <p><strong>Note:</strong> forward **kwargs and <strong>args stay</strong> separate.</p>  (stars 2)
+  head:  <p><strong>Note:</strong> forward **kwargs and <strong>args stay</strong> separate.</p>  (stars 2, ref 2)
+--- [same-as-ref] r13_pep570
+  input: 'PEP 570 adds / so def f(a, /, *args, **kwargs) and **positional-only** parameters [S1].'
+  ref:   <p>PEP 570 adds / so def f(a, /, *args, **kwargs) and <strong>positional-only</strong> parameters [S1].</p>
+  base:  <p>PEP 570 adds / so def f(a, /, *args, **kwargs) and <strong>positional-only</strong> parameters [S1].</p>  (stars 3)
+  head:  <p>PEP 570 adds / so def f(a, /, *args, **kwargs) and <strong>positional-only</strong> parameters [S1].</p>  (stars 3, ref 3)
+--- [same-as-ref] r13_kwargs_end
+  input: 'Use **kwargs'
+  ref:   <p>Use **kwargs</p>
+  base:  <p>Use **kwargs</p>  (stars 2)
+  head:  <p>Use **kwargs</p>  (stars 2, ref 2)
+--- [same-as-ref] r13_kwargs_and_dict_unpack
+  input: 'Merge with {**a, **b} or **dict unpacking** [S2].'
+  ref:   <p>Merge with {**a, **b} or <strong>dict unpacking</strong> [S2].</p>
+  base:  <p>Merge with {**a, **b} or <strong>dict unpacking</strong> [S2].</p>  (stars 4)
+  head:  <p>Merge with {**a, **b} or <strong>dict unpacking</strong> [S2].</p>  (stars 4, ref 4)
+--- [same-as-ref] ws_closer_simple
+  input: '**Note: ** this is it'
+  ref:   <p>**Note: ** this is it</p>
+  base:  <p>**Note: ** this is it</p>  (stars 4)
+  head:  <p>**Note: ** this is it</p>  (stars 4, ref 4)
+--- [same-as-ref] ws_closer_space_before
+  input: '**a ** b'
+  ref:   <p>**a ** b</p>
+  base:  <p>**a ** b</p>  (stars 4)
+  head:  <p>**a ** b</p>  (stars 4, ref 4)
+--- [same-as-ref] ws_closer_tab
+  input: '**a\t** b'
+  ref:   <p>**a ** b</p>
+  base:  <p>**a ** b</p>  (stars 4)
+  head:  <p>**a ** b</p>  (stars 4, ref 4)
+--- [same-as-ref] ws_closer_nbsp
+  input: '**a\xa0** b'
+  ref:   <p>**a ** b</p>
+  base:  <p>**a ** b</p>  (stars 4)
+  head:  <p>**a ** b</p>  (stars 4, ref 4)
+--- [same-as-ref] ws_opener_space
+  input: '** a** b'
+  ref:   <p>** a** b</p>
+  base:  <p>** a** b</p>  (stars 4)
+  head:  <p>** a** b</p>  (stars 4, ref 4)
+--- [same-as-ref] ws_both
+  input: '** a ** b'
+  ref:   <p>** a ** b</p>
+  base:  <p>** a ** b</p>  (stars 4)
+  head:  <p>** a ** b</p>  (stars 4, ref 4)
+--- [same-as-ref] ws_bi_closer
+  input: '***a *** b'
+  ref:   <p>***a *** b</p>
+  base:  <p>***a *** b</p>  (stars 6)
+  head:  <p>***a *** b</p>  (stars 6, ref 6)
+--- [same-as-ref] ws_bi_closer2
+  input: '***Note: *** text'
+  ref:   <p>***Note: *** text</p>
+  base:  <p>***Note: *** text</p>  (stars 6)
+  head:  <p>***Note: *** text</p>  (stars 6, ref 6)
+--- [unchanged-diff] ws_bold_mid_space_star
+  input: '**foo ** bar**'
+  ref:   <p><strong>foo ** bar</strong></p>
+  base:  <p>**foo ** bar**</p>  (stars 6)
+  head:  <p>**foo ** bar**</p>  (stars 6, ref 2)
+--- [same-as-ref] ws_bold_then_valid
+  input: '**a ** and **b**'
+  ref:   <p>**a ** and <strong>b</strong></p>
+  base:  <p>**a ** and <strong>b</strong></p>  (stars 4)
+  head:  <p>**a ** and <strong>b</strong></p>  (stars 4, ref 4)
+--- [unchanged-diff] ws_bold_nested_valid
+  input: '**a **b** c**'
+  ref:   <p><strong>a <strong>b</strong> c</strong></p>
+  base:  <p>**a <strong>b</strong> c**</p>  (stars 4)
+  head:  <p>**a <strong>b</strong> c**</p>  (stars 4, ref 0)
+--- [same-as-ref] ws_closer_after_code
+  input: '**`x` ** y'
+  ref:   <p>**<code>x</code> ** y</p>
+  base:  <p>**<code>x</code> ** y</p>  (stars 4)
+  head:  <p>**<code>x</code> ** y</p>  (stars 4, ref 4)
+--- [same-as-ref] ws_closer_after_marker
+  input: '**see [S1] ** y'
+  ref:   <p>**see [S1] ** y</p>
+  base:  <p>**see [S1] ** y</p>  (stars 4)
+  head:  <p>**see [S1] ** y</p>  (stars 4, ref 4)
+--- [FIXED] ws_feff
+  input: '**a\ufeff** b'
+  ref:   <p><strong>a\ufeff</strong> b</p>
+  base:  <p>**a\ufeff** b</p>  (stars 4)
+  head:  <p><strong>a\ufeff</strong> b</p>  (stars 0, ref 0)
+--- [same-as-ref] ws_ideographic
+  input: '**\u6ce8\u610f\u3000** \u6587\u5b57'
+  ref:   <p>**\u6ce8\u610f ** \u6587\u5b57</p>
+  base:  <p>**\u6ce8\u610f ** \u6587\u5b57</p>  (stars 4)
+  head:  <p>**\u6ce8\u610f ** \u6587\u5b57</p>  (stars 4, ref 4)
+--- [same-as-ref] bold_plain
+  input: '**bold** text'
+  ref:   <p><strong>bold</strong> text</p>
+  base:  <p><strong>bold</strong> text</p>  (stars 0)
+  head:  <p><strong>bold</strong> text</p>  (stars 0, ref 0)
+--- [same-as-ref] bold_punct_end
+  input: '**Python 3.14 is out [W1].** More text.'
+  ref:   <p><strong>Python 3.14 is out [W1].</strong> More text.</p>
+  base:  <p><strong>Python 3.14 is out [W1].</strong> More text.</p>  (stars 0)
+  head:  <p><strong>Python 3.14 is out [W1].</strong> More text.</p>  (stars 0, ref 0)
+--- [same-as-ref] bold_colon
+  input: '**Answer:** yes [S1].'
+  ref:   <p><strong>Answer:</strong> yes [S1].</p>
+  base:  <p><strong>Answer:</strong> yes [S1].</p>  (stars 0)
+  head:  <p><strong>Answer:</strong> yes [S1].</p>  (stars 0, ref 0)
+--- [same-as-ref] bold_marker_end
+  input: '**PEP 8 [S1]** says so.'
+  ref:   <p><strong>PEP 8 [S1]</strong> says so.</p>
+  base:  <p><strong>PEP 8 [S1]</strong> says so.</p>  (stars 0)
+  head:  <p><strong>PEP 8 [S1]</strong> says so.</p>  (stars 0, ref 0)
+--- [same-as-ref] bold_marker_only
+  input: '**[S1]** and **[W2]**'
+  ref:   <p><strong>[S1]</strong> and <strong>[W2]</strong></p>
+  base:  <p><strong>[S1]</strong> and <strong>[W2]</strong></p>  (stars 0)
+  head:  <p><strong>[S1]</strong> and <strong>[W2]</strong></p>  (stars 0, ref 0)
+--- [same-as-ref] bold_star_end_inside
+  input: '**a *b* c** and **d**'
+  ref:   <p><strong>a <em>b</em> c</strong> and <strong>d</strong></p>
+  base:  <p><strong>a <em>b</em> c</strong> and <strong>d</strong></p>  (stars 0)
+  head:  <p><strong>a <em>b</em> c</strong> and <strong>d</strong></p>  (stars 0, ref 0)
+--- [unchanged-diff] bold_italic_inside_end
+  input: '**a *b***'
+  ref:   <p><strong>a <em>b</em></strong></p>
+  base:  <p><strong>a *b</strong>*</p>  (stars 2)
+  head:  <p><strong>a *b</strong>*</p>  (stars 2, ref 0)
+--- [unchanged-diff] bold_italic_start
+  input: '***a* b**'
+  ref:   <p><strong><em>a</em> b</strong></p>
+  base:  <p>*<strong>a* b</strong></p>  (stars 2)
+  head:  <p>*<strong>a* b</strong></p>  (stars 2, ref 0)
+--- [unchanged-diff] bold_adjacent
+  input: '**a****b**'
+  ref:   <p><strong>a****b</strong></p>
+  base:  <p><strong>a</strong><strong>b</strong></p>  (stars 0)
+  head:  <p><strong>a</strong><strong>b</strong></p>  (stars 0, ref 4)
+--- [same-as-ref] bold_two
+  input: '**a** and **b** and **c**'
+  ref:   <p><strong>a</strong> and <strong>b</strong> and <strong>c</strong></p>
+  base:  <p><strong>a</strong> and <strong>b</strong> and <strong>c</strong></p>  (stars 0)
+  head:  <p><strong>a</strong> and <strong>b</strong> and <strong>c</strong></p>  (stars 0, ref 0)
+--- [same-as-ref] bold_cjk
+  input: '**\u4e2d\u6587**\u4e0e**\u65e5\u672c\u8a9e**'
+  ref:   <p><strong>\u4e2d\u6587</strong>\u4e0e<strong>\u65e5\u672c\u8a9e</strong></p>
+  base:  <p><strong>\u4e2d\u6587</strong>\u4e0e<strong>\u65e5\u672c\u8a9e</strong></p>  (stars 0)
+  head:  <p><strong>\u4e2d\u6587</strong>\u4e0e<strong>\u65e5\u672c\u8a9e</strong></p>  (stars 0, ref 0)
+--- [same-as-ref] bold_intraword
+  input: 'foo**bar**baz'
+  ref:   <p>foo<strong>bar</strong>baz</p>
+  base:  <p>foo<strong>bar</strong>baz</p>  (stars 0)
+  head:  <p>foo<strong>bar</strong>baz</p>  (stars 0, ref 0)
+--- [same-as-ref] bold_paren
+  input: '(**bold**)'
+  ref:   <p>(<strong>bold</strong>)</p>
+  base:  <p>(<strong>bold</strong>)</p>  (stars 0)
+  head:  <p>(<strong>bold</strong>)</p>  (stars 0, ref 0)
+--- [same-as-ref] bold_quote
+  input: '"**bold**"'
+  ref:   <p>"<strong>bold</strong>"</p>
+  base:  <p>"<strong>bold</strong>"</p>  (stars 0)
+  head:  <p>"<strong>bold</strong>"</p>  (stars 0, ref 0)
+--- [same-as-ref] bold_code
+  input: '**`code`**'
+  ref:   <p><strong><code>code</code></strong></p>
+  base:  <p><strong><code>code</code></strong></p>  (stars 0)
+  head:  <p><strong><code>code</code></strong></p>  (stars 0, ref 0)
+--- [same-as-ref] bold_code_with_stars
+  input: '**`**kwargs`** collects keywords'
+  ref:   <p><strong><code>**kwargs</code></strong> collects keywords</p>
+  base:  <p><strong><code>**kwargs</code></strong> collects keywords</p>  (stars 0)
+  head:  <p><strong><code>**kwargs</code></strong> collects keywords</p>  (stars 0, ref 0)
+--- [same-as-ref] bold_code_star_args
+  input: '**`*args`** and **`**kwargs`**'
+  ref:   <p><strong><code>*args</code></strong> and <strong><code>**kwargs</code></strong></p>
+  base:  <p><strong><code>*args</code></strong> and <strong><code>**kwargs</code></strong></p>  (stars 0)
+  head:  <p><strong><code>*args</code></strong> and <strong><code>**kwargs</code></strong></p>  (stars 0, ref 0)
+--- [same-as-ref] code_with_stars
+  input: 'Use `**kwargs` and `*args` here [S1]'
+  ref:   <p>Use <code>**kwargs</code> and <code>*args</code> here [S1]</p>
+  base:  <p>Use <code>**kwargs</code> and <code>*args</code> here [S1]</p>  (stars 0)
+  head:  <p>Use <code>**kwargs</code> and <code>*args</code> here [S1]</p>  (stars 0, ref 0)
+--- [same-as-ref] code_bold_mix
+  input: '`**` is power; **bold** after'
+  ref:   <p><code>**</code> is power; <strong>bold</strong> after</p>
+  base:  <p><code>**</code> is power; <strong>bold</strong> after</p>  (stars 0)
+  head:  <p><code>**</code> is power; <strong>bold</strong> after</p>  (stars 0, ref 0)
+--- [same-as-ref] code_inside_bold_ws_end
+  input: '**use `x` **'
+  ref:   <p>**use <code>x</code> **</p>
+  base:  <p>**use <code>x</code> **</p>  (stars 4)
+  head:  <p>**use <code>x</code> **</p>  (stars 4, ref 4)
+--- [same-as-ref] bold_unclosed
+  input: '**unclosed bold'
+  ref:   <p>**unclosed bold</p>
+  base:  <p>**unclosed bold</p>  (stars 2)
+  head:  <p>**unclosed bold</p>  (stars 2, ref 2)
+--- [same-as-ref] bold_unclosed_then_italic
+  input: '**unclosed and *italic* here'
+  ref:   <p>**unclosed and <em>italic</em> here</p>
+  base:  <p>**unclosed and <em>italic</em> here</p>  (stars 2)
+  head:  <p>**unclosed and <em>italic</em> here</p>  (stars 2, ref 2)
+--- [same-as-ref] bold_star_space
+  input: '**a * b**'
+  ref:   <p><strong>a * b</strong></p>
+  base:  <p><strong>a * b</strong></p>  (stars 1)
+  head:  <p><strong>a * b</strong></p>  (stars 1, ref 1)
+--- [same-as-ref] bold_star_end_space
+  input: '**a *** b'
+  ref:   <p>**a *** b</p>
+  base:  <p>**a *** b</p>  (stars 5)
+  head:  <p>**a *** b</p>  (stars 5, ref 5)
+--- [unchanged-diff] bi_plain
+  input: '***x***'
+  ref:   <p><em><strong>x</strong></em></p>
+  base:  <p><strong><em>x</em></strong></p>  (stars 0)
+  head:  <p><strong><em>x</em></strong></p>  (stars 0, ref 0)
+--- [unchanged-diff] bi_marker
+  input: '***see [S1]***'
+  ref:   <p><em><strong>see [S1]</strong></em></p>
+  base:  <p><strong><em>see [S1]</em></strong></p>  (stars 0)
+  head:  <p><strong><em>see [S1]</em></strong></p>  (stars 0, ref 0)
+--- [unchanged-diff] bi_sentence
+  input: '***Important:*** read this [S1].'
+  ref:   <p><em><strong>Important:</strong></em> read this [S1].</p>
+  base:  <p><strong><em>Important:</em></strong> read this [S1].</p>  (stars 0)
+  head:  <p><strong><em>Important:</em></strong> read this [S1].</p>  (stars 0, ref 0)
+--- [unchanged-diff] bi_two
+  input: '***a*** and ***b***'
+  ref:   <p><em><strong>a</strong></em> and <em><strong>b</strong></em></p>
+  base:  <p><strong><em>a</em></strong> and <strong><em>b</em></strong></p>  (stars 0)
+  head:  <p><strong><em>a</em></strong> and <strong><em>b</em></strong></p>  (stars 0, ref 0)
+--- [unchanged-diff] bi_four
+  input: '****a****'
+  ref:   <p><strong><strong>a</strong></strong></p>
+  base:  <p>*<strong><em>a</em></strong>*</p>  (stars 2)
+  head:  <p>*<strong><em>a</em></strong>*</p>  (stars 2, ref 0)
+--- [unchanged-diff] bi_space_inside
+  input: '***a b***'
+  ref:   <p><em><strong>a b</strong></em></p>
+  base:  <p><strong><em>a b</em></strong></p>  (stars 0)
+  head:  <p><strong><em>a b</em></strong></p>  (stars 0, ref 0)
+--- [same-as-ref] bi_trailing_space
+  input: '***a b ***'
+  ref:   <p>***a b ***</p>
+  base:  <p>***a b ***</p>  (stars 6)
+  head:  <p>***a b ***</p>  (stars 6, ref 6)
+--- [unchanged-diff] bi_then_bold
+  input: '***a*** **b**'
+  ref:   <p><em><strong>a</strong></em> <strong>b</strong></p>
+  base:  <p><strong><em>a</em></strong> <strong>b</strong></p>  (stars 0)
+  head:  <p><strong><em>a</em></strong> <strong>b</strong></p>  (stars 0, ref 0)
+--- [same-as-ref] it_plain
+  input: '*italic* text'
+  ref:   <p><em>italic</em> text</p>
+  base:  <p><em>italic</em> text</p>  (stars 0)
+  head:  <p><em>italic</em> text</p>  (stars 0, ref 0)
+--- [same-as-ref] it_us
+  input: '_italic_ text'
+  ref:   <p><em>italic</em> text</p>
+  base:  <p><em>italic</em> text</p>  (stars 0)
+  head:  <p><em>italic</em> text</p>  (stars 0, ref 0)
+--- [same-as-ref] it_marker
+  input: '*see [S1]*'
+  ref:   <p><em>see [S1]</em></p>
+  base:  <p><em>see [S1]</em></p>  (stars 0)
+  head:  <p><em>see [S1]</em></p>  (stars 0, ref 0)
+--- [same-as-ref] it_ws_closer
+  input: '*a * b'
+  ref:   <p>*a * b</p>
+  base:  <p>*a * b</p>  (stars 2)
+  head:  <p>*a * b</p>  (stars 2, ref 2)
+--- [same-as-ref] it_args
+  input: 'def f(*args): use *args here'
+  ref:   <p>def f(*args): use *args here</p>
+  base:  <p>def f(*args): use *args here</p>  (stars 2)
+  head:  <p>def f(*args): use *args here</p>  (stars 2, ref 2)
+--- [same-as-ref] it_args_then_italic
+  input: 'use *args and *emphasis* here'
+  ref:   <p>use *args and <em>emphasis</em> here</p>
+  base:  <p>use *args and <em>emphasis</em> here</p>  (stars 1)
+  head:  <p>use *args and <em>emphasis</em> here</p>  (stars 1, ref 1)
+--- [same-as-ref] it_star_import
+  input: 'from m import *; *note* this'
+  ref:   <p>from m import *; <em>note</em> this</p>
+  base:  <p>from m import *; <em>note</em> this</p>  (stars 1)
+  head:  <p>from m import *; <em>note</em> this</p>  (stars 1, ref 1)
+--- [same-as-ref] it_multiply
+  input: '2 * 3 * 4 and *x*'
+  ref:   <p>2 * 3 * 4 and <em>x</em></p>
+  base:  <p>2 * 3 * 4 and <em>x</em></p>  (stars 2)
+  head:  <p>2 * 3 * 4 and <em>x</em></p>  (stars 2, ref 2)
+--- [unchanged-diff] it_intraword
+  input: 'foo*bar*baz'
+  ref:   <p>foo<em>bar</em>baz</p>
+  base:  <p>foo*bar*baz</p>  (stars 2)
+  head:  <p>foo*bar*baz</p>  (stars 2, ref 0)
+--- [same-as-ref] it_inside_bold
+  input: '**a *b* c**'
+  ref:   <p><strong>a <em>b</em> c</strong></p>
+  base:  <p><strong>a <em>b</em> c</strong></p>  (stars 0)
+  head:  <p><strong>a <em>b</em> c</strong></p>  (stars 0, ref 0)
+--- [unchanged-diff] it_bold_inside
+  input: '*a **b** c*'
+  ref:   <p><em>a <strong>b</strong> c</em></p>
+  base:  <p>*a <strong>b</strong> c*</p>  (stars 2)
+  head:  <p>*a <strong>b</strong> c*</p>  (stars 2, ref 0)
+--- [same-as-ref] it_snake
+  input: 'snake_case_name and _it_'
+  ref:   <p>snake_case_name and <em>it</em></p>
+  base:  <p>snake_case_name and <em>it</em></p>  (stars 0)
+  head:  <p>snake_case_name and <em>it</em></p>  (stars 0, ref 0)
+--- [unchanged-diff] it_dunder
+  input: '__init__ and _x_'
+  ref:   <p><strong>init</strong> and <em>x</em></p>
+  base:  <p>__init__ and <em>x</em></p>  (stars 0)
+  head:  <p>__init__ and <em>x</em></p>  (stars 0, ref 0)
+--- [same-as-ref] marker_between_bold
+  input: '**a** [S1] **b** [W2]'
+  ref:   <p><strong>a</strong> [S1] <strong>b</strong> [W2]</p>
+  base:  <p><strong>a</strong> [S1] <strong>b</strong> [W2]</p>  (stars 0)
+  head:  <p><strong>a</strong> [S1] <strong>b</strong> [W2]</p>  (stars 0, ref 0)
+--- [same-as-ref] bold_across_markers
+  input: '**a [S1] b [W2] c**'
+  ref:   <p><strong>a [S1] b [W2] c</strong></p>
+  base:  <p><strong>a [S1] b [W2] c</strong></p>  (stars 0)
+  head:  <p><strong>a [S1] b [W2] c</strong></p>  (stars 0, ref 0)
+--- [same-as-ref] italic_across_markers
+  input: '*a [S1] b [W2] c*'
+  ref:   <p><em>a [S1] b [W2] c</em></p>
+  base:  <p><em>a [S1] b [W2] c</em></p>  (stars 0)
+  head:  <p><em>a [S1] b [W2] c</em></p>  (stars 0, ref 0)
+--- [same-as-ref] marker_adjacent_bold
+  input: '**a**[S1]**b**'
+  ref:   <p><strong>a</strong>[S1]<strong>b</strong></p>
+  base:  <p><strong>a</strong>[S1]<strong>b</strong></p>  (stars 0)
+  head:  <p><strong>a</strong>[S1]<strong>b</strong></p>  (stars 0, ref 0)
+--- [unchanged-diff] marker_in_bi
+  input: '***a [S1]***'
+  ref:   <p><em><strong>a [S1]</strong></em></p>
+  base:  <p><strong><em>a [S1]</em></strong></p>  (stars 0)
+  head:  <p><strong><em>a [S1]</em></strong></p>  (stars 0, ref 0)
+--- [same-as-ref] marker_bold_ws_close
+  input: '**a [S1] **'
+  ref:   <p>**a [S1] **</p>
+  base:  <p>**a [S1] **</p>  (stars 4)
+  head:  <p>**a [S1] **</p>  (stars 4, ref 4)
+--- [same-as-ref] marker_then_kwargs
+  input: '[S1] **kwargs and **bold** [S2]'
+  ref:   <p>[S1] **kwargs and <strong>bold</strong> [S2]</p>
+  base:  <p>[S1] **kwargs and <strong>bold</strong> [S2]</p>  (stars 2)
+  head:  <p>[S1] **kwargs and <strong>bold</strong> [S2]</p>  (stars 2, ref 2)
+--- [same-as-ref] link_in_bold
+  input: '**[PEP 8](https://peps.python.org/pep-0008/)**'
+  ref:   <p><strong><a href="https://peps.python.org/pep-0008/">PEP 8</a></strong></p>
+  base:  <p><strong><a href="https://peps.python.org/pep-0008/">PEP 8</a></strong></p>  (stars 0)
+  head:  <p><strong><a href="https://peps.python.org/pep-0008/">PEP 8</a></strong></p>  (stars 0, ref 0)
+--- [same-as-ref] link_in_bold_ws
+  input: '**see [PEP 8](https://peps.python.org/pep-0008/) **'
+  ref:   <p>**see <a href="https://peps.python.org/pep-0008/">PEP 8</a> **</p>
+  base:  <p>**see <a href="https://peps.python.org/pep-0008/">PEP 8</a> **</p>  (stars 4)
+  head:  <p>**see <a href="https://peps.python.org/pep-0008/">PEP 8</a> **</p>  (stars 4, ref 4)
+--- [same-as-ref] link_bold_text
+  input: '[**PEP 8**](https://peps.python.org/pep-0008/)'
+  ref:   <p><a href="https://peps.python.org/pep-0008/"><strong>PEP 8</strong></a></p>
+  base:  <p><a href="https://peps.python.org/pep-0008/"><strong>PEP 8</strong></a></p>  (stars 0)
+  head:  <p><a href="https://peps.python.org/pep-0008/"><strong>PEP 8</strong></a></p>  (stars 0, ref 0)
+--- [same-as-ref] link_italic_text
+  input: '[*PEP 8*](https://peps.python.org/pep-0008/)'
+  ref:   <p><a href="https://peps.python.org/pep-0008/"><em>PEP 8</em></a></p>
+  base:  <p><a href="https://peps.python.org/pep-0008/"><em>PEP 8</em></a></p>  (stars 0)
+  head:  <p><a href="https://peps.python.org/pep-0008/"><em>PEP 8</em></a></p>  (stars 0, ref 0)
+--- [same-as-ref] link_star_url
+  input: '[x](https://a.example/*b*) and *c*'
+  ref:   <p><a href="https://a.example/*b*">x</a> and <em>c</em></p>
+  base:  <p><a href="https://a.example/*b*">x</a> and <em>c</em></p>  (stars 0)
+  head:  <p><a href="https://a.example/*b*">x</a> and <em>c</em></p>  (stars 0, ref 0)
+--- [same-as-ref] link_url_apos_bold
+  input: "**[Moore's law](https://en.wikipedia.org/wiki/Moore's_law)** [W1]"
+  ref:   <p><strong><a href="https://en.wikipedia.org/wiki/Moore's_law">Moore's law</a></strong> [W1]</p>
+  base:  <p><strong><a href="https://en.wikipedia.org/wiki/Moore's_law">Moore's law</a></strong> [W1]</p>  (stars 0)
+  head:  <p><strong><a href="https://en.wikipedia.org/wiki/Moore's_law">Moore's law</a></strong> [W1]</p>  (stars 0, ref 0)
+--- [same-as-ref] link_url_quote_bold
+  input: '**[q](https://a.example/"x")** done'
+  ref:   <p><strong><a href="https://a.example/%22x%22">q</a></strong> done</p>
+  base:  <p><strong><a href="https://a.example/%22x%22">q</a></strong> done</p>  (stars 0)
+  head:  <p><strong><a href="https://a.example/%22x%22">q</a></strong> done</p>  (stars 0, ref 0)
+--- [same-as-ref] link_then_bold_noise
+  input: '[a](https://a.example/**b) **c**'
+  ref:   <p><a href="https://a.example/**b">a</a> <strong>c</strong></p>
+  base:  <p><a href="https://a.example/**b">a</a> <strong>c</strong></p>  (stars 0)
+  head:  <p><a href="https://a.example/**b">a</a> <strong>c</strong></p>  (stars 0, ref 0)
+--- [unchanged-diff] bare_url_in_bold
+  input: '**https://peps.python.org/pep-0008/** [S1]'
+  ref:   <p><strong>https://peps.python.org/pep-0008/</strong> [S1]</p>
+  base:  <p><strong><a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a></strong> [S1]</p>  (stars 0)
+  head:  <p><strong><a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a></strong> [S1]</p>  (stars 0, ref 0)
+--- [unchanged-diff] bare_url_star_after
+  input: 'See https://peps.python.org/pep-0008/*now*'
+  ref:   <p>See https://peps.python.org/pep-0008/<em>now</em></p>
+  base:  <p>See <a href="https://peps.python.org/pep-0008/*now*">https://peps.python.org/pep-0008/*now*</a></p>  (stars 2)
+  head:  <p>See <a href="https://peps.python.org/pep-0008/*now*">https://peps.python.org/pep-0008/*now*</a></p>  (stars 2, ref 0)
+--- [unchanged-diff] bare_url_italic
+  input: '*https://peps.python.org/pep-0008/*'
+  ref:   <p><em>https://peps.python.org/pep-0008/</em></p>
+  base:  <p><em><a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a></em></p>  (stars 0)
+  head:  <p><em><a href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a></em></p>  (stars 0, ref 0)
+--- [unchanged-diff] bare_url_in_bold_space
+  input: '**see https://peps.python.org/ **'
+  ref:   <p>**see https://peps.python.org/ **</p>
+  base:  <p>**see <a href="https://peps.python.org/">https://peps.python.org/</a> **</p>  (stars 4)
+  head:  <p>**see <a href="https://peps.python.org/">https://peps.python.org/</a> **</p>  (stars 4, ref 4)
+--- [unchanged-diff] list_bold
+  input: '- **Step 1:** install [S1]\n- **Step 2:** run'
+  ref:   <ul> <li><strong>Step 1:</strong> install [S1]</li> <li><strong>Step 2:</strong> run</li> </ul>
+  base:  <ul><li><strong>Step 1:</strong> install [S1]</li><li><strong>Step 2:</strong> run</li></ul>  (stars 0)
+  head:  <ul><li><strong>Step 1:</strong> install [S1]</li><li><strong>Step 2:</strong> run</li></ul>  (stars 0, ref 0)
+--- [unchanged-diff] list_kwargs
+  input: '- **kwargs: keyword args\n- **bold** item'
+  ref:   <ul> <li>**kwargs: keyword args</li> <li><strong>bold</strong> item</li> </ul>
+  base:  <ul><li>**kwargs: keyword args</li><li><strong>bold</strong> item</li></ul>  (stars 2)
+  head:  <ul><li>**kwargs: keyword args</li><li><strong>bold</strong> item</li></ul>  (stars 2, ref 2)
+--- [unchanged-diff] heading_bold
+  input: '## **Summary**\n\nText **here**.'
+  ref:   <p><strong>Summary</strong></p> <p>Text <strong>here</strong>.</p>
+  base:  <p><strong>Summary</strong></p><p>Text <strong>here</strong>.</p>  (stars 0)
+  head:  <p><strong>Summary</strong></p><p>Text <strong>here</strong>.</p>  (stars 0, ref 0)
+--- [unchanged-diff] numbered_bold
+  input: '1. **First** thing\n2. **Second** thing'
+  ref:   <ol> <li><strong>First</strong> thing</li> <li><strong>Second</strong> thing</li> </ol>
+  base:  <ol><li><strong>First</strong> thing</li><li><strong>Second</strong> thing</li></ol>  (stars 0)
+  head:  <ol><li><strong>First</strong> thing</li><li><strong>Second</strong> thing</li></ol>  (stars 0, ref 0)
+--- [same-as-ref] pow_space
+  input: 'a ** b and **bold**'
+  ref:   <p>a ** b and <strong>bold</strong></p>
+  base:  <p>a ** b and <strong>bold</strong></p>  (stars 2)
+  head:  <p>a ** b and <strong>bold</strong></p>  (stars 2, ref 2)
+--- [same-as-ref] pow_nospace
+  input: 'a**b and **bold**'
+  ref:   <p>a**b and <strong>bold</strong></p>
+  base:  <p>a**b and <strong>bold</strong></p>  (stars 2)
+  head:  <p>a**b and <strong>bold</strong></p>  (stars 2, ref 2)
+--- [same-as-ref] glob
+  input: '**/*.py and **bold**'
+  ref:   <p>**/*.py and <strong>bold</strong></p>
+  base:  <p>**/*.py and <strong>bold</strong></p>  (stars 3)
+  head:  <p>**/*.py and <strong>bold</strong></p>  (stars 3, ref 3)
+--- [same-as-ref] kwargs_bold_same_word
+  input: '**kwargs** is a name'
+  ref:   <p><strong>kwargs</strong> is a name</p>
+  base:  <p><strong>kwargs</strong> is a name</p>  (stars 0)
+  head:  <p><strong>kwargs</strong> is a name</p>  (stars 0, ref 0)
+--- [unchanged-diff] args_kwargs_bold
+  input: '**\\*args** and **\\*\\*kwargs**'
+  ref:   <p><strong>*args</strong> and <strong>**kwargs</strong></p>
+  base:  <p><strong>\*args</strong> and <strong>\*\*kwargs</strong></p>  (stars 3)
+  head:  <p><strong>\*args</strong> and <strong>\*\*kwargs</strong></p>  (stars 3, ref 3)
+--- [unchanged-diff] escaped_stars
+  input: '\\*not italic\\* and \\*\\*not bold\\*\\*'
+  ref:   <p>*not italic* and **not bold**</p>
+  base:  <p>\<em>not italic\</em> and \*\<em>not bold\</em>\*</p>  (stars 2)
+  head:  <p>\<em>not italic\</em> and \*\<em>not bold\</em>\*</p>  (stars 2, ref 6)
+
+summary: {'FIXED': 1, 'changed': 1, 'same-as-ref': 94, 'unchanged-diff': 69}

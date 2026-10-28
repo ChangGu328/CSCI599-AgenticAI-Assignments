@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "e4a19f06bcad105301d21b8b818634366a26020c",
+  "id": "01793156283749078000-b97ae2c8bc00",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Docs for K8 and T-UI-01: Section 6 of api-and-frontend.md says a restarting server stops the running answer with a plain message (stopped, question kept) and refuses a new one with 503, which the page shows and retries once after Retry-After; the Section 7 T-UI-01 row names 'nothing from another origin' and the page-flow test.",
+  "timestamp_utc": "2026-10-28T02:58:03.749097+00:00"
+}

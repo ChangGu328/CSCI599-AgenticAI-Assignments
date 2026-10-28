@@ -1,0 +1,99 @@
+tests/app/serve_ui_doubles.py and static/index.html at f059ec0: 8deeed9d198a821a
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+________________ test_the_doubles_serve_a2_m6_g70_summary_turns ________________
+
+    @pytest.mark.asyncio
+    async def test_the_doubles_serve_a2_m6_g70_summary_turns() -> None:
+        """H (G70, G78), a2-m6's shapes (contract sha256 396e4db6): the labeled doubles serve a
+        page read (tavily_extract with its [W1] web citation), a page that could not be read
+        (ok with 0 pages, no citation), a failed read (tool_timeout, Notes, partial), and a
+        pasted-text summary (each point ends with '(your text)', no citation, no MCP call)."""
+        app, server = serve_ui_doubles.build(word_delay=0.0)
+        app.pause_seconds = 0.0
+        url = "https://peps.python.org/pep-0020/"
+        queries = {
+            "read": f"Summarize this page: {url}",
+            "unreadable": f"simulate unreadable page {url}",
+            "failed": f"simulate page read failure {url}",
+            "pasted": "Summarize this text: Readability counts. Errors should never pass silently.",
+        }
+        results: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+        async with server.running():
+            transport = httpx.ASGITransport(app=app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://doubles.test") as client:
+                for name, query in queries.items():
+                    response = await client.post("/api/chat", json={"query": query})
+                    assert response.status_code == 200
+                    results[name] = parse(response.text)
+    
+        def calls(frames: list[tuple[str, dict[str, Any]]]) -> list[dict[str, Any]]:
+            return [d for e, d in frames if e == "trace" and d["type"] == "mcp_tool_call"]
+    
+        def cites(frames: list[tuple[str, dict[str, Any]]]) -> list[dict[str, Any]]:
+            return [d for e, d in frames if e == "citation"]
+    
+        def answer(frames: list[tuple[str, dict[str, Any]]]) -> str:
+            return "".join(d["text"] for e, d in frames if e == "token")
+    
+        read = calls(results["read"])
+>       assert [(c["tool"], c["arguments"], c["status"], c["result_count"]) for c in read] == [
+            ("tavily_extract", {"urls": [url]}, "ok", 1)
+        ]
+E       AssertionError: assert [] == [('tavily_ext...']}, 'ok', 1)]
+E         
+E         Right contains one more item: ('tavily_extract', {'urls': ['https://peps.python.org/pep-0020/']}, 'ok', 1)
+E         Use -v to get more diff
+
+tests/app/test_ui_doubles_harness.py:239: AssertionError
+__ test_the_page_examples_include_a_two_agent_turn_and_the_summary_web_search __
+
+    def test_the_page_examples_include_a_two_agent_turn_and_the_summary_web_search() -> None:
+        """G2, G55, G76, G41, G70: the examples hold queries that recorded live evidence shows
+        producing two agents in one turn and the Summary Agent's own tavily_search, and the
+        Summary-URL example a2-m6 confirmed; the single-agent 'compound' example is gone."""
+        examples = page_examples()
+        for query in EXAMPLES_CITED:
+>           assert query in examples, query
+E           AssertionError: Summarize this page: https://docs.python.org/3/tutorial/venv.html
+E           assert 'Summarize this page: https://docs.python.org/3/tutorial/venv.html' in ['What does PEP 8 recommend for naming functions and variables?', 'How many PEPs have the status Final?', 'Summarize P...blem does PEP 701 solve?', 'Summarize recent news coverage about the Python programming language from the past month.']
+
+tests/app/test_ui_doubles_harness.py:70: AssertionError
+________ test_the_doubles_route_the_cited_examples_as_the_live_runs_did ________
+  + Exception Group Traceback (most recent call last):
+  |   File "<before-copy>/assignment2/tests/app/test_ui_doubles_harness.py", line 81, in test_the_doubles_route_the_cited_examples_as_the_live_runs_did
+  |     async with server.running():
+  |                ~~~~~~~~~~~~~~^^
+  |   File "<uv-python>/cpython-3.13.15-macos-aarch64-none/lib/python3.13/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "<before-copy>/assignment2/tests/app/test_graph_doubles.py", line 377, in running
+  |     async with self.server.session_manager.run():
+  |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "<uv-python>/cpython-3.13.15-macos-aarch64-none/lib/python3.13/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "<worktree>/assignment2/.venv/lib/python3.13/site-packages/mcp/server/streamable_http_manager.py", line 161, in run
+  |     async with anyio.create_task_group() as tg:
+  |                ~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "<worktree>/assignment2/.venv/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  |         "unhandled errors in a TaskGroup", self._exceptions
+  |     ) from None
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "<worktree>/assignment2/.venv/lib/python3.13/site-packages/mcp/server/streamable_http_manager.py", line 166, in run
+    |     yield  # Let the application run
+    |     ^^^^^
+    |   File "<before-copy>/assignment2/tests/app/test_graph_doubles.py", line 378, in running
+    |     yield self
+    |   File "<before-copy>/assignment2/tests/app/test_ui_doubles_harness.py", line 95, in test_the_doubles_route_the_cited_examples_as_the_live_runs_did
+    |     assert web_call in calls, (query, calls)
+    | AssertionError: ('Summarize this page: https://docs.python.org/3/tutorial/venv.html', set())
+    | assert ('summary', 'tavily_extract') in set()
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/app/test_ui_doubles_harness.py::test_the_doubles_serve_a2_m6_g70_summary_turns
+FAILED tests/app/test_ui_doubles_harness.py::test_the_page_examples_include_a_two_agent_turn_and_the_summary_web_search
+FAILED tests/app/test_ui_doubles_harness.py::test_the_doubles_route_the_cited_examples_as_the_live_runs_did
+3 failed in 24.78s
+pytest exit: 1

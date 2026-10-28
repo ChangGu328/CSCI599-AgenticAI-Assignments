@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "5c568bda661f6b1c187cb57bf4581bcc8a7d9ec5",
+  "id": "01793152958249425000-bc98dafc8512",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Correction: the prompt record planning/prompts/2026-10-28T020700Z-m6-k8-timing-check.md was committed (5c568bd) with the capture time 02:07:00Z, an estimate written before the clock was read; the clock read 2026-10-28T02:02:04Z. The record now states the clock time; its file name keeps the estimate.",
+  "timestamp_utc": "2026-10-28T02:02:38.249437+00:00"
+}

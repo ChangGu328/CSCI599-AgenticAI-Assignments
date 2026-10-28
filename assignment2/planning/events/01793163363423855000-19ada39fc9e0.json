@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "fdf30c6a4713ff6ffb424631312f6818525f02f6",
+  "id": "01793163363423855000-19ada39fc9e0",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Owner decisions of 2026-10-28T04:53:11Z and 04:54:42Z committed unchanged at planning/prompts/2026-10-28T045442Z-quick-delivery-freeze-deploy.md (sha256 4cc5f9895664a2c4b4530abc918aeaeb567851683e9e36cca8d046e2416c5ad7, verified after the copy): prioritize quick delivery; M6 freezes once a2-m6-ui's next head (the major table-rendering fix and the harness test fix only) passes the coordinator's quick check and is merged; the minor page items are fixed after the freeze in a separate follow-up before M8 deploys; the freeze and completion records must say plainly that suite A's result applies to the frozen build before those minor fixes and that M8's sealed suite B is the final acceptance; D12 stands (M8 deploys right after M7 merges).",
+  "timestamp_utc": "2026-10-28T04:56:03.423878+00:00"
+}

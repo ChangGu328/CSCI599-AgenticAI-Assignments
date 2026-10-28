@@ -1,0 +1,34 @@
+{
+ "suite_id": "heldout-m6-local-a",
+ "suite_file": "heldout-m6-local-a.json",
+ "suite_sha256": "f06befb47b99379b33a034ea0d691a5b1f6a40ac2264db31310f5a0ecb86427d",
+ "cases": 12,
+ "multi_turn_cases": 2,
+ "author": "fresh Claude subagent (agent type Plan, which omits the repository's CLAUDE.md/AGENTS.md injection), started by the coordinator",
+ "author_tool_calls": [
+  {
+   "tool": "Read",
+   "file_path": "/private/tmp/claude-501/-Users-changgu-PycharmProjects-CSCI599-AgenticAI-Assignments--claude-worktrees-assignment-2-review-cfc9a2/a84f4120-f44d-4c55-b824-6444bce59312/scratchpad/heldout-inputs/handout.txt"
+  },
+  {
+   "tool": "Read",
+   "file_path": "/private/tmp/claude-501/-Users-changgu-PycharmProjects-CSCI599-AgenticAI-Assignments--claude-worktrees-assignment-2-review-cfc9a2/a84f4120-f44d-4c55-b824-6444bce59312/scratchpad/heldout-inputs/README.md"
+  },
+  {
+   "tool": "SubagentHandback",
+   "file_path": null
+  }
+ ],
+ "allowed_inputs": {
+  "handout.txt": "747e3d908e0b3647f07a769c9194a06ef5f6c7d545bb86a71d27f69dc8de26ac",
+  "README.md": "892d40426a866b986a54556916e9da787bf305d6dadd62acd691fe6b3d4a256e",
+  "source_pdf_sha256": "5f36457c2fb2037016f79da7ff7c4103f97d7f8755052f07bc8074095a4bfeca",
+  "readme_source": "git show d528e58:assignment2/README.md"
+ },
+ "author_run_utc": [
+  "2026-10-27T21:43:51.010Z",
+  "2026-10-27T21:47:44.198Z"
+ ],
+ "sealed_at_utc": "2026-10-27T21:48:14.788171+00:00",
+ "note": "The coordinator saw the suite text when the author returned it. Sealing is against the implementing sessions (a2-m6, a2-m6-ui, a2-m7), which are told not to read this folder."
+}

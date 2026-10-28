@@ -1,0 +1,7 @@
+wide header 3000 cols x 1000 short rows (about 19 KB): 16003 chars, 3004005 elements, 2862.8 ms
+wide header 64 cols x 1000 short rows: 4259 chars, 65069 elements, 47.2 ms
+wide header 6000 cols x 4000 short rows (about 36 KB): 40003 chars, 24010005 elements, 22433.9 ms
+2-col header, 1000 rows of 3000 cells (ragged): 6002019 chars, 3007 elements, 144.0 ms
+many 2-col tables back to back, 100k chars: 94999 chars, 50000 elements, 19.7 ms
+pipe lines that are not tables, 100k chars: 100000 chars, 16667 elements, 20.9 ms
+header-only candidates with dashes, 100k chars: 100000 chars, 20000 elements, 26.5 ms

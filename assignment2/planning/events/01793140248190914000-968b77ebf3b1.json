@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0041-snapshot-20261027.md",
+      "sha256": "702b043d34410384192f5f45fcaa88cd6fcf3cf1f9590c2d1de2786b636b205b"
+    }
+  ],
+  "git_commit": "333b2c438902373d437a5048139bed6c47210f70",
+  "id": "01793140248190914000-968b77ebf3b1",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0041: superseding M6 dispositions: every M5 leftover fixed in M6 (owner 21:22:46Z; R21 and R22 no longer deferred to M10); the page items R13 to R16, R25, R26, R28, R29 move to session a2-m6-ui (owner 21:37:53Z), this session's 15c6f94 version withdrawn at 333b2c4 and handed off; ADR 0040 P1 to P12 agreed by the coordinator with conditions; P13 to P15 still pending; ADR ranges.",
+  "timestamp_utc": "2026-10-27T22:30:48.190928+00:00"
+}

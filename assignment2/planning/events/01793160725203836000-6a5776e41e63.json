@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T041150Z-m6-merge-usage-limits-test-fix.md",
+      "sha256": "b472141d2d0289627195b09abdd88813dbf58c2d1c5cbe2b6fa57585010f0ec0"
+    }
+  ],
+  "git_commit": "416dca74467c3cd16316c8a8e8680da7dd63344a",
+  "id": "01793160725203836000-6a5776e41e63",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator instruction after a2-m6 merged a2/m6-ui-fixes at 416dca7 as 0dde29a (1079 passed, 3 failed: the usage-limits harness test, whose plain app now reports M6's real usage_limits component): expect the real component in the plain app, keep the --usage-limits override replacing it, pass on this branch and on a scratch merge with a2/m6-state-acceptance (not committed), state plainly in the harness docstring that its history route and chat wrapper are labeled doubles; report the head.",
+  "timestamp_utc": "2026-10-28T04:12:05.203848+00:00"
+}

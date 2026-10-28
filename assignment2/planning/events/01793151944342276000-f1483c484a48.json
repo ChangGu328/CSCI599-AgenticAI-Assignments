@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T014437Z-m6-h-g70-shapes-and-url-example.md",
+      "sha256": "1424116649db33a5957b58f96315515246e744c9bff56f9cf6e59be36c8e0c0d"
+    }
+  ],
+  "git_commit": "8c516a44c50ead4068144f21444285d4f17d81e4",
+  "id": "01793151944342276000-f1483c484a48",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator relay of a2-m6's G70 shapes (contract sha256 396e4db6..., authoritative): pasted text has no citation and no marker, each point ends with '(your text)', citations []; a page read is mcp_tool_call tavily_extract with {urls} (redacted), result_count = pages read, unreadable URL = ok with 0, failed = error/unavailable/timeout with listed error kinds; the page is a [W#] web citation with tool tavily_extract; the Summary-URL routing is confirmed, so add the summarize-this-page example (live run 2 checks GT-16/17). Specialize H, add doubles tests for both kinds, browser recheck, addendum, report the head.",
+  "timestamp_utc": "2026-10-28T01:45:44.342293+00:00"
+}

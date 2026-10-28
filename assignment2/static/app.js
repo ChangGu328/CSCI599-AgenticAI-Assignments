@@ -11,9 +11,14 @@
   const WAKE_NOTICE_MS = 4000;
   const QUIET_HINT_MS = 20000;
   const STOP_RETRY_MS = 6000;
+  const SHUTDOWN_RETRY_MAX_MS = 30000; // the longest Retry-After the page waits out once (K8)
   const CHAT_URL = "api/chat";
   const HEALTH_URL = "health";
   const CHUNK_URL = "api/chunks/";
+  // A tab keeps its session across a reload (G60, ADR 0049 section 7; contract: ADR 0044).
+  const SESSION_KEY = "a2.session_id";
+  const SESSION_TURNS_KEY = "a2.session_turns"; // turns this tab finished in the session
+  const historyUrl = (id) => `api/sessions/${encodeURIComponent(id)}/messages`;
 
   const AGENTS = {
     research: "Research Agent",
@@ -68,6 +73,9 @@
     citationsTurn: $("citations-turn"),
     citationsEmpty: $("citations-empty"),
   };
+
+  // The Citations panel's text with no turn selected, as the page was served (F10).
+  const NO_TURN_CITATIONS = els.citationsEmpty.textContent;
 
   const state = {
     sessionId: "",
@@ -141,6 +149,13 @@
     return value.length > limit ? `${value.slice(0, limit - 3)}...` : value;
   }
 
+  // A machine name in plain words ("user_text" reads "user text"): every run of
+  // characters other than letters and digits becomes one space (G70, item H).
+  function plainWords(value, limit) {
+    if (typeof value !== "string" && typeof value !== "number") return "";
+    return shorten(String(value).replace(/[^A-Za-z0-9]+/g, " ").trim(), limit);
+  }
+
   function showNotice(text, kind) {
     els.notice.textContent = text;
     els.notice.dataset.kind = kind || "info";
@@ -210,22 +225,47 @@
   // italics, and bare URLs. Every piece becomes a text node or an element; nothing
   // is parsed as HTML. Each alternative is bounded and none overlaps another, so
   // matching stays linear on any input (ADR 0039). URLs may hold one level of
-  // balanced parentheses (Wikipedia links).
+  // balanced parentheses (Wikipedia links). A closing ** or *** never follows
+  // whitespace, as in CommonMark, so a bare **kwargs cannot close a bold (R13). A
+  // Markdown link's URL ends only at whitespace or an unbalanced parenthesis, so it
+  // may hold quotes, apostrophes, and brackets (R14), but never a citation marker; a
+  // bare URL stops before all of them.
+  //
+  // Citation markers become chips only for the letters below, each with the kind of
+  // source it cites. A marker with any other letter stays plain text, never guessed
+  // (G70, item H; ADR 0049): a new letter goes here, and its kind into SOURCE_KINDS.
+  const MARKER_KINDS = { S: "Corpus chunk", W: "Web page" };
+  const MARKER_LETTERS = Object.keys(MARKER_KINDS);
   const URL_CHARS = "[^\\s<>()\\[\\]\"']";
   const URL_BODY = `(?:${URL_CHARS}|\\(${URL_CHARS}{0,200}\\)){1,2048}`;
+  const LINK_URL_CHARS = `(?:[^\\s()\\[]|\\[(?![${MARKER_LETTERS.join("")}]\\d{1,4}\\]))`;
+  const LINK_URL_BODY = `(?:${LINK_URL_CHARS}|\\(${LINK_URL_CHARS}{0,200}\\)){1,2048}`;
+  // A closer follows no CommonMark whitespace (JS \s also holds U+FEFF, U+2028, U+2029
+  // and \v, which CommonMark does not count), and no opening bracket or quote when a
+  // word comes next, so g(**kwargs) and {**b} never close a bold (F1, F3; ADR 0049).
+  const CM_SPACE = "[ \\t\\n\\f\\r\\u00a0\\u1680\\u2000-\\u200a\\u202f\\u205f\\u3000]";
+  const closer = (stars) => `(?<!${CM_SPACE})(?!(?<=[(\\[{"'])\\*{${stars}}\\w)\\*{${stars}}`;
   const INLINE = new RegExp(
     [
-      "\\*\\*\\*(?![\\s*])([^*\\n]{1,1000}?)\\*\\*\\*", // 1 bold italic
-      "\\*\\*(?![\\s*])((?:`[^`\\n]{1,500}`|[^*`\\n]|\\*(?!\\*)){1,2000}?)\\*\\*", // 2 bold
+      `\\*\\*\\*(?![\\s*])([^*\\n]{1,1000}?)${closer(3)}`, // 1 bold italic
+      `\\*\\*(?![\\s*])((?:\`[^\`\\n]{1,500}\`|[^*\`\\n]|\\*(?!\\*)){1,2000}?)${closer(2)}`, // 2 bold
       "`([^`\\n]{1,1000})`", // 3 code
-      `\\[([^\\[\\]\\n]{1,500})\\]\\((https?:\\/\\/${URL_BODY})\\)`, // 4, 5 link text, URL
-      "\\[((?:S|W)\\d{1,4})\\]", // 6 citation marker
+      `\\[([^\\[\\]\\n]{1,500})\\]\\((https?:\\/\\/${LINK_URL_BODY})\\)`, // 4, 5 link text, URL
+      `\\[((?:${MARKER_LETTERS.join("|")})\\d{1,4})\\]`, // 6 citation marker
       "(?<![*\\w])\\*(?![\\s*])([^*\\n]{1,1000}?)(?<!\\s)\\*(?![*\\w])", // 7 italic with *
       "(?<![_\\w])_(?![\\s_])([^_\\n]{1,1000}?)(?<!\\s)_(?![_\\w])", // 8 italic with _
       `(https?:\\/\\/${URL_BODY})`, // 9 bare URL
     ].join("|"),
     "g",
   );
+  // Where a URL would end without the bound: one unbounded pass over the same units,
+  // started where the bounded match stopped. It stops at the first unit that cannot
+  // continue, so it reads each character once (F4, F5, C24; ADR 0049).
+  const URL_TAIL = new RegExp(`(?:${URL_CHARS}|\\(${URL_CHARS}{0,200}\\))*`, "y");
+  const LINK_URL_TAIL = new RegExp(`(?:${LINK_URL_CHARS}|\\(${LINK_URL_CHARS}{0,200}\\))*`, "y");
+  // A Markdown link's URL of more than 2,048 units: only then did the bound make the
+  // link fail; any other failed link keeps the bare-URL handling (and its markup).
+  const LINK_URL_OVER = new RegExp(`https?:\\/\\/(?:${LINK_URL_CHARS}|\\(${LINK_URL_CHARS}{0,200}\\)){2049}`, "y");
   const URL_TRAILING_CHARS = ".,;:!?";
 
   function trailingPunctuation(url) {
@@ -270,11 +310,26 @@
         renderInline(em, match[7] !== undefined ? match[7] : match[8], turn, noLinks);
         parent.appendChild(em);
       } else {
-        // A bare URL keeps sentence punctuation outside the link (finding 21).
-        const cut = trailingPunctuation(match[9]);
-        const url = match[9].slice(0, match[9].length - cut);
-        parent.appendChild(noLinks ? document.createTextNode(url) : link(url, url, "inline-link"));
-        consumed -= cut;
+        // A bare URL keeps sentence punctuation outside the link (finding 21). A URL
+        // that the 2,048-unit bound cut short, judged by where it would naturally end
+        // (inside a failed Markdown link, by the link's wider class), stays text with
+        // its rest, so no link points at a shortened address (R14, F4, F5, C24).
+        const start = match.index + match[0].length;
+        const inLink = match.index >= 2 && text.slice(match.index - 2, match.index) === "](";
+        LINK_URL_OVER.lastIndex = match.index;
+        const tail = inLink && LINK_URL_OVER.test(text) ? LINK_URL_TAIL : URL_TAIL;
+        tail.lastIndex = start;
+        const whole = match[9] + tail.exec(text)[0];
+        const wholeEnd = whole.length - trailingPunctuation(whole);
+        if (wholeEnd > match[9].length) {
+          parent.appendChild(document.createTextNode(whole.slice(0, wholeEnd)));
+          consumed = wholeEnd;
+        } else {
+          const cut = trailingPunctuation(match[9]);
+          const url = match[9].slice(0, match[9].length - cut);
+          parent.appendChild(noLinks ? document.createTextNode(url) : link(url, url, "inline-link"));
+          consumed -= cut;
+        }
       }
       last = match.index + consumed;
       pattern.lastIndex = last;
@@ -282,10 +337,35 @@
     if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
   }
 
+  function markerClass(marker) {
+    return Object.hasOwn(MARKER_KINDS, marker[0]) ? `marker-${marker[0].toLowerCase()}` : "marker-other";
+  }
+
+  // The page's names for the source kinds it knows. Any other kind reads by its own
+  // name in plain words, never guessed (G70, item H): a new kind goes here.
+  const SOURCE_KINDS = { chunk: "Corpus chunk", web: "Web page" };
+
+  function citationKind(citation) {
+    if (Object.hasOwn(SOURCE_KINDS, citation.source_kind)) return SOURCE_KINDS[citation.source_kind];
+    const words = plainWords(citation.source_kind, 40);
+    if (words) return `Source (${words})`;
+    return safeUrl(citation.url) ? "Web page" : "Source";
+  }
+
   function markerChip(marker, turn) {
-    const chip = el("button", `marker marker-${marker[0].toLowerCase()}`, marker);
+    // In a finished turn whose source for this marker never arrived (a stopped or
+    // failed answer), the chip is inert and says so (R25). A chip names the kind of the
+    // source it was sent with, and its letter's kind until then.
+    const cited = (turn.citations || []).find((c) => c.marker === marker);
+    const unsent = turn.streaming === false && !cited;
+    const chip = el("button", `marker ${markerClass(marker)}${unsent ? " marker-unsent" : ""}`, marker);
     chip.type = "button";
-    chip.title = marker.startsWith("S") ? "Corpus chunk: show it in Citations" : "Web page: show it in Citations";
+    if (unsent) {
+      chip.disabled = true;
+      chip.title = turn.done ? "No source was sent for this marker." : "No source was sent for this marker: the answer did not finish.";
+      return chip;
+    }
+    chip.title = `${cited ? citationKind(cited) : MARKER_KINDS[marker[0]]}: show it in Citations`;
     chip.addEventListener("click", () => {
       selectTurn(turn);
       const target = document.getElementById(`cite-${turn.id}-${marker}`);
@@ -305,9 +385,95 @@
     return spaces.replace(/\t/g, "    ").length;
   }
 
-  // Block Markdown: paragraphs, headings, fenced code, a Notes section, and bullet
-  // or numbered lists that nest by indentation and keep their numbering across
-  // blank lines and sub-items (finding 19).
+  // Block patterns added for F7 (ADR 0049); each is anchored and bounded, so a line is
+  // read a fixed number of times. A table row is split in one pass.
+  const HEADING = /^(#{1,6})\s+(.*)$/;
+  const RULE = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
+  const SETEXT = /^ {0,3}(?:=+|-+)[ \t]*$/;
+  const QUOTE = /^ {0,3}> ?/;
+  const DELIMITER_CELL = /^:?-+:?$/;
+
+  // Cells of a pipe-table row: an unescaped "|" separates cells, and "\|" is a pipe in
+  // a cell; one outer pipe on either side is optional, as in GFM.
+  function tableCells(line) {
+    let text = line.trim();
+    if (text.startsWith("|")) text = text.slice(1);
+    if (text.endsWith("|") && !text.endsWith("\\|")) text = text.slice(0, -1);
+    const cells = [];
+    let cell = [];
+    for (let k = 0; k < text.length; k += 1) {
+      if (text[k] === "\\" && text[k + 1] === "|") {
+        cell.push("|");
+        k += 1;
+      } else if (text[k] === "|") {
+        cells.push(cell.join("").trim());
+        cell = [];
+      } else {
+        cell.push(text[k]);
+      }
+    }
+    cells.push(cell.join("").trim());
+    return cells;
+  }
+
+  function cellAlignment(delimiter) {
+    if (delimiter.startsWith(":") && delimiter.endsWith(":")) return "align-center";
+    if (delimiter.endsWith(":")) return "align-right";
+    return delimiter.startsWith(":") ? "align-left" : null;
+  }
+
+  // A table has at most MAX_TABLE_COLUMNS columns; a wider header stays text. A short
+  // row is not padded cell by cell: one empty cell spans its missing columns, and cells
+  // past the header's count are dropped (as in GFM). A row's elements so never exceed its
+  // own cells plus one, so rendering stays linear in the answer; padding every row to
+  // the header's width made a wide header over many short rows quadratic (review of
+  // 416dca7, finding 1).
+  const MAX_TABLE_COLUMNS = 64;
+
+  // A GFM pipe table starting at lines[start], or null: a header row with a pipe, then
+  // a delimiter row with as many cells, then the body rows (non-blank lines with a pipe).
+  function readTable(lines, start, turn) {
+    const header = lines[start];
+    const delimiter = lines[start + 1];
+    if (!header.includes("|") || delimiter === undefined || !delimiter.includes("-")) return null;
+    const heads = tableCells(header);
+    if (heads.length > MAX_TABLE_COLUMNS) return null;
+    const aligns = tableCells(delimiter);
+    if (heads.length !== aligns.length || !aligns.every((c) => DELIMITER_CELL.test(c))) return null;
+    const classes = aligns.map(cellAlignment);
+    const row = (cells, tag) => {
+      const tr = el("tr");
+      const shown = Math.min(cells.length, classes.length);
+      for (let index = 0; index < shown; index += 1) {
+        const cell = el(tag, classes[index]);
+        renderInline(cell, cells[index], turn);
+        tr.appendChild(cell);
+      }
+      if (shown < classes.length) {
+        const rest = el(tag);
+        if (classes.length - shown > 1) rest.setAttribute("colspan", String(classes.length - shown));
+        tr.appendChild(rest);
+      }
+      return tr;
+    };
+    const table = el("table", "answer-table");
+    table.appendChild(el("thead")).appendChild(row(heads, "th"));
+    const body = el("tbody");
+    let end = start + 2;
+    while (end < lines.length && lines[end].trim() && lines[end].includes("|")) {
+      body.appendChild(row(tableCells(lines[end]), "td"));
+      end += 1;
+    }
+    table.appendChild(body);
+    const wrap = el("div", "table-wrap");
+    wrap.appendChild(table);
+    return { node: wrap, end };
+  }
+
+  // Block Markdown: paragraphs, headings (ATX levels 1 to 6 and setext), fenced code,
+  // blockquotes, thematic breaks, pipe tables, a Notes section, and bullet or numbered
+  // lists that nest by indentation and keep their numbering across blank lines and
+  // sub-items (finding 19).
   function renderAnswer(container, text, turn) {
     container.replaceChildren();
     const lines = String(text).split("\n");
@@ -315,6 +481,8 @@
     let paragraph = null;
     let code = null;
     let notes = null;
+    let quote = null; // the open blockquote and its current paragraph
+    let quoteParagraph = null;
     let blank = false;
     const target = () => notes || container;
     const closeLists = () => {
@@ -325,14 +493,23 @@
       paragraph = null;
     };
     let fenceIndent = 0;
-    for (const raw of lines) {
+    // A code block's lines are collected and its text set once, when the fence closes
+    // or the answer ends: appending to textContent per line is quadratic (F17).
+    let codeLines = [];
+    const closeCode = () => {
+      code.textContent = codeLines.join("");
+      code = null;
+      codeLines = [];
+    };
+    for (let index = 0; index < lines.length; index += 1) {
+      const raw = lines[index];
       const line = raw.trimEnd(); // linear time (finding 16)
       if (code) {
-        if (line.trimStart().startsWith("```")) code = null;
+        if (line.trimStart().startsWith("```")) closeCode();
         else {
           // Strip the fence's own indentation, so code in a list item keeps its shape.
           const lead = raw.length - raw.trimStart().length;
-          code.textContent += `${raw.slice(Math.min(lead, fenceIndent))}\n`;
+          codeLines.push(`${raw.slice(Math.min(lead, fenceIndent))}\n`);
         }
         continue;
       }
@@ -342,21 +519,51 @@
         pre.appendChild(code);
         fenceIndent = line.length - line.trimStart().length;
         // An indented fence under an open list belongs to its last item and keeps the
-        // list open (finding D7); any other fence ends the lists.
+        // list open (finding D7); any other fence ends the lists. Sub-lists whose
+        // markers are not left of the fence end first, so a fence at an outer item's
+        // indentation joins that item, not its last sub-item (R15). Indents compare in
+        // columns, a tab counting as four, as list indents do (F6).
+        const fenceColumns = indentOf(line.slice(0, fenceIndent));
+        while (fenceIndent > 0 && lists.length > 1 && lists[lists.length - 1].indent >= fenceColumns) lists.pop();
         if (lists.length && fenceIndent > 0 && lists[lists.length - 1].item) {
           lists[lists.length - 1].item.appendChild(pre);
+          blank = false; // the item goes on after a blank line before its fence (F8)
         } else {
           flush();
           target().appendChild(pre);
         }
         paragraph = null;
+        quote = null;
         continue;
       }
       if (!line.trim()) {
         blank = true;
         paragraph = null;
+        quote = null; // a blank line ends a blockquote
         continue;
       }
+      const quoted = QUOTE.exec(line);
+      if (quoted) {
+        // A run of ">" lines is one blockquote whose lines render inline; a blank ">"
+        // line starts a new paragraph in it (F7).
+        flush();
+        blank = false;
+        if (!quote) {
+          quote = el("blockquote", "answer-quote");
+          target().appendChild(quote);
+          quoteParagraph = null;
+        }
+        const content = line.slice(quoted[0].length);
+        if (!content.trim()) {
+          quoteParagraph = null;
+        } else {
+          if (quoteParagraph) quoteParagraph.appendChild(document.createElement("br"));
+          else quoteParagraph = quote.appendChild(el("p"));
+          renderInline(quoteParagraph, content, turn);
+        }
+        continue;
+      }
+      quote = null;
       const bullet = BULLET.exec(line);
       if (blank && !bullet) closeLists();
       blank = false;
@@ -367,12 +574,30 @@
         container.appendChild(notes);
         continue;
       }
-      const heading = /^(#{1,4})\s+(.*)$/.exec(line);
+      if (paragraph && SETEXT.test(line)) {
+        // "===" or "---" right under a paragraph makes it a heading (setext, F7).
+        paragraph.className = "answer-heading";
+        paragraph = null;
+        continue;
+      }
+      if (RULE.test(line)) {
+        flush();
+        target().appendChild(el("hr", "answer-rule"));
+        continue;
+      }
+      const heading = HEADING.exec(line);
       if (heading) {
         flush();
         const h = el("p", "answer-heading");
         renderInline(h, heading[2], turn);
         target().appendChild(h);
+        continue;
+      }
+      const table = !bullet && line.includes("|") ? readTable(lines, index, turn) : null;
+      if (table) {
+        flush();
+        target().appendChild(table.node);
+        index = table.end - 1;
         continue;
       }
       if (bullet) {
@@ -414,6 +639,7 @@
       }
       renderInline(paragraph, line, turn);
     }
+    if (code) closeCode(); // a fence still open while the answer streams
   }
 
   // Re-render at most every RENDER_MS while tokens arrive. A timer, not
@@ -425,14 +651,25 @@
     turn.renderPending = true;
     window.setTimeout(() => {
       turn.renderPending = false;
-      renderAnswer(turn.view.answer, turn.answer, turn);
+      // Until the first answer token, a working turn shows its progress lines; the
+      // answer replaces them, and an ended turn without an answer clears them (R24).
+      if (turn.streaming && !turn.answer && turn.progress.length) renderProgress(turn.view.answer, turn.progress);
+      else renderAnswer(turn.view.answer, turn.answer, turn);
       if (turn.streaming) turn.view.answer.appendChild(el("span", "cursor", ""));
     }, RENDER_MS);
   }
 
+  function renderProgress(container, lines) {
+    container.replaceChildren();
+    const list = el("ul", "progress-lines");
+    list.setAttribute("aria-label", "Progress while the agents work");
+    for (const text of lines) list.appendChild(el("li", "progress-line", text));
+    container.appendChild(list);
+  }
+
   // ------------------------------------------------------------------ trace labels
 
-  function describe(event) {
+  function describe(event, turn) {
     const t = event.type;
     const agent = agentName(event.agent || event.node);
     switch (t) {
@@ -487,10 +724,18 @@
           text: `Tavily MCP tool discovery ${event.status === "ok" ? `succeeded: ${(event.tools || []).join(", ")}` : `failed (${event.error_kind || "error"})`}.`,
         };
       case "mcp_tool_call": {
-        const query = event.arguments && (event.arguments.query || event.arguments.urls);
+        // A search names its query and a page read (tavily_extract) its pages; any other
+        // call, or one with other arguments, names its arguments (G70, item H).
+        const known = mcpKnown(event, "trace");
+        const args = known ? "" : mcpArgsText(event);
+        const what = known ? ` ${known}` : args ? ` with ${args}` : "";
+        const count = mcpResultCount(event);
+        const outcome = event.status === "ok"
+          ? `ok${mcpKnown(event, "traceOutcome") ?? (count === null ? "" : `, ${plural(count, "result")}`)}`
+          : `failed: ${mcpFailure(event)}`;
         return {
           label: "MCP tool call",
-          text: `${agent} called ${event.tool} on Tavily MCP${query ? ` for "${shorten(query, 120)}"` : ""}: ${event.status}${event.result_count !== undefined && event.result_count !== null ? `, ${plural(event.result_count, "result")}` : ""}${event.latency_ms ? `, ${seconds(event.latency_ms)}` : ""}${event.error_kind ? ` (${event.error_kind})` : ""}.`,
+          text: `${agent} called ${mcpToolName(event)} on Tavily MCP${what}: ${outcome}${event.latency_ms ? `, ${seconds(event.latency_ms)}` : ""}.`,
         };
       }
       case "tool_call":
@@ -510,9 +755,13 @@
       case "notice":
         return { label: "Notice", text: event.text || "" };
       case "turn_end":
+        // After a graph failure the server's hop and agent counts cover only the steps
+        // saved before it, while providers lists every call that answered (R26, F14).
+        // A turn the graph completed but the chat layer then failed (every provider
+        // down) says so once its done frame arrives (G27).
         return {
           label: "Turn",
-          text: `Turn ${event.status}: ${seconds(event.turn_ms)}, ${plural(event.hops || 0, "hop")}, agents: ${(event.agents || []).map(agentName).join(", ") || "none"}; providers: ${(event.providers || []).map(providerName).join(", ") || "none"}.`,
+          text: `Turn ${event.status !== "error" && turn && turn.doneInfo && turn.doneInfo.status === "error" ? "ended with an error" : event.status}: ${seconds(event.turn_ms)}, ${plural(event.hops || 0, "hop")}, agents: ${(event.agents || []).map(agentName).join(", ") || "none"}; providers: ${(event.providers || []).map(providerName).join(", ") || "none"}.${event.status === "error" ? " The hop and agent counts cover only the steps saved before the failure; providers lists every call that answered." : ""}`,
         };
       case "token_reset":
         return { label: "Answer restarted", text: `The streamed answer was discarded and restarted (${event.reason || "fallback"}).` };
@@ -525,28 +774,245 @@
 
   function memoryKind(event) {
     if (!event.checkpointer) return "no checkpointer";
+    if (event.checkpointer === "AsyncFirestoreSaver") return "durable store (Firestore)";
     return event.durable ? "durable store" : "in-process memory, not durable";
   }
 
+  // A plain cause for an error kind, then the class name; an unknown kind is still
+  // named after a plain word (D, ADR 0049).
+  const ERROR_KINDS = {
+    TimeoutError: "timed out",
+    ConnectionError: "connection failed",
+    PermissionError: "permission denied",
+    DefaultCredentialsError: "no Google credentials",
+    ServiceUnavailable: "service unavailable",
+  };
+
+  function errorCause(kind) {
+    if (!kind) return "";
+    return ` (${ERROR_KINDS[kind] || "an error"}: ${kind})`;
+  }
+
+  // One plain sentence per memory status, for the "Memory load" and "Memory save" trace
+  // rows. Statuses follow the P1 degrade path (D): a read-back is reported as what memory
+  // holds, a save that did not happen says why, and the stored conversation is said to
+  // be unchanged when nothing was written (ADR 0039 D11/D12, ADR 0049 section 4).
   function memoryText(event) {
     const kind = memoryKind(event);
-    const load = event.type === "state_load";
+    const cause = errorCause(event.error_kind);
     if (event.status === "none") return "No conversation memory is configured; this turn is not saved.";
-    // Plain statements of what was read; no claim about what happens next, and a
-    // read-back after the turn is reported as what memory holds, not as a save
-    // (ADR 0039, findings D11 and D12).
-    if (event.status === "unavailable") {
-      return `Conversation memory could not be read (${event.error_kind || "error"}).`;
+    if (event.type === "state_load") {
+      if (event.status === "unavailable") {
+        return `Conversation memory could not be read${cause}, so this answer does not use earlier turns of the conversation.`;
+      }
+      if (event.status === "empty" || (event.status === "ok" && !event.messages)) return `New conversation: no earlier messages (${kind}).`;
+      if (event.status === "ok") return `Conversation memory loaded: ${plural(event.messages, "earlier message")} (${kind}).`;
+      return `Conversation memory before the turn reported "${event.status}"${cause} (${kind}).`;
     }
-    if (load) {
-      return event.status === "empty" || !event.messages
-        ? `New conversation: no earlier messages (${kind}).`
-        : `Conversation memory loaded: ${plural(event.messages, "earlier message")} (${kind}).`;
+    switch (event.status) {
+      case "ok":
+        return `Conversation memory after the turn holds ${plural(event.messages || 0, "message")}${event.checkpoint_id ? ` (checkpoint ...${event.checkpoint_id})` : ""} (${kind}).`;
+      case "unchanged":
+        return `Nothing new was saved; conversation memory is as it was before the turn (${kind}).`;
+      case "empty":
+        return `No conversation is held in memory after this turn (${kind}).`;
+      case "not_used":
+        return `This turn was not saved, because conversation memory could not be read before it; the stored conversation is as it was (${kind}).`;
+      case "failed":
+        return `Saving this turn to conversation memory failed${cause}; the store keeps the conversation as it was before the turn (${kind}).`;
+      case "skipped":
+        return `The turn was stopped, so nothing was saved; conversation memory is as it was before the turn (${kind}).`;
+      case "not_checked":
+        return `This turn was saved${event.write === "ok" ? " (the write was confirmed)" : ""}, but reading memory back afterwards did not finish${cause}, so the number of messages held was not checked (${kind}).`;
+      case "unavailable":
+        return `Conversation memory could not be read after the turn${cause} (${kind}).`;
+      default:
+        return `Conversation memory after the turn reported "${event.status}"${cause} (${kind}).`;
     }
-    if (event.status === "empty" || event.status === "unchanged") {
-      return `Nothing new is held in conversation memory after this turn (${kind}).`;
+  }
+
+  // The routing box's words for the same events: what memory held before the turn and
+  // what it holds after it, not what this turn "saved" (R29, D).
+  function memoryBeforeTurn(event) {
+    if (event.status === "ok" && event.messages) return `loaded ${plural(event.messages, "earlier message")}`;
+    if (event.status === "ok" || event.status === "empty") return "new conversation";
+    if (event.status === "unavailable") return `could not be read before the turn${errorCause(event.error_kind)}, so earlier turns were not used`;
+    if (event.status === "none") return "none configured";
+    return `before the turn: ${event.status}`;
+  }
+
+  function memoryAfterTurn(event) {
+    const cause = errorCause(event.error_kind);
+    switch (event.status) {
+      case "ok":
+        return `memory now holds ${plural(event.messages || 0, "message")}`;
+      case "unchanged":
+        return "nothing new held after this turn";
+      case "empty":
+        return "nothing held after this turn";
+      case "none":
+        return "this turn is not saved";
+      case "not_used":
+        return "this turn was not saved (memory could not be read before it)";
+      case "failed":
+        return `saving this turn failed${cause}; memory is as it was`;
+      case "skipped":
+        return "the turn was stopped, so nothing was saved";
+      case "not_checked":
+        return `saved; the check afterwards did not finish${cause}`;
+      case "unavailable":
+        return `memory could not be read after the turn${cause}`;
+      default:
+        return `after the turn: ${event.status}${cause}`;
     }
-    return `Conversation memory after the turn holds ${plural(event.messages || 0, "message")}${event.checkpoint_id ? ` (checkpoint ...${event.checkpoint_id})` : ""} (${kind}).`;
+  }
+
+  const TOOL_STEPS = {
+    run_sql: "ran a read-only SQL query on the PEP metadata",
+    get_document: "read a PEP document",
+    list_documents: "listed PEP documents",
+  };
+
+  // What a known Tavily MCP tool did, from its arguments and result count: `trace` and
+  // `progress` name the call, `attempt` a failed one, and `traceOutcome` and
+  // `progressOutcome` its result; each gives null when the arguments are not the
+  // expected ones. Any other tool, or a known one with other arguments, reads by its
+  // name and its arguments (G70, item H).
+  const MCP_TOOLS = {
+    tavily_search: {
+      trace: (args) => (typeof args.query === "string" && args.query ? `for "${shorten(args.query, 120)}"` : null),
+      progress: (args) => (typeof args.query === "string" && args.query ? `searched the web for "${shorten(args.query, 100)}"` : null),
+    },
+    // A page read: result_count is the pages read; a page that could not be read is
+    // not counted and is not an error (a2-m6 contract, sha256 396e4db6).
+    tavily_extract: {
+      trace: (args) => {
+        const urls = urlList(args.urls);
+        const focus = typeof args.query === "string" && args.query ? ` for "${shorten(args.query, 80)}"` : "";
+        return urls.length ? `to read ${plural(urls.length, "web page")} (${shorten(urls.join(", "), 160)})${focus}` : null;
+      },
+      progress: (args) => (urlList(args.urls).length ? `read ${plural(urlList(args.urls).length, "web page")}` : null),
+      attempt: (args) => (urlList(args.urls).length ? `tried to read ${plural(urlList(args.urls).length, "web page")}` : null),
+      traceOutcome: (args, count) => pagesRead(urlList(args.urls).length, count, false),
+      progressOutcome: (args, count) => pagesRead(urlList(args.urls).length, count, true),
+    },
+  };
+
+  function pagesRead(asked, count, progress) {
+    if (!asked || count === null) return null;
+    if (count === 0) {
+      if (asked === 1) return progress ? "could not read the page" : ", but the page could not be read";
+      return progress ? `could not read any of the ${asked} web pages` : `, but none of the ${asked} pages could be read`;
+    }
+    if (count < asked) return progress ? `read ${count} of ${asked} web pages` : `, ${count} of ${asked} pages read`;
+    return progress ? `read ${plural(count, "web page")}` : `, ${plural(count, "page")} read`;
+  }
+
+  // Why an MCP call failed, in words, then its error kind (a2-m6 contract, sha256
+  // 396e4db6); an unknown kind reads in plain words.
+  const MCP_ERRORS = {
+    auth: "the Tavily key was rejected",
+    rate_limit: "Tavily's rate limit was reached",
+    server_error: "a Tavily server error",
+    http_error: "an HTTP error",
+    timeout: "timed out",
+    connection: "the connection failed",
+    protocol_error: "an MCP protocol error",
+    tool_error: "the tool reported an error",
+    configuration: "Tavily is not configured",
+    missing_tool: "the server does not offer this tool",
+    unknown: "an unknown error",
+    tool_timeout: "the agent's time limit for the tool ran out",
+  };
+
+  function mcpFailure(event) {
+    const kind = typeof event.error_kind === "string" ? event.error_kind : "";
+    const cause = Object.hasOwn(MCP_ERRORS, kind) ? MCP_ERRORS[kind] : plainWords(kind, 40);
+    const status = { unavailable: "Tavily is unavailable for now", timeout: "timed out" }[event.status] || "";
+    const words = [status, cause !== status ? cause : ""].filter(Boolean).join(": ") || "an error";
+    return kind ? `${words} (${kind})` : words;
+  }
+
+  function urlList(value) {
+    if (typeof value === "string") return value ? [value] : [];
+    return Array.isArray(value) ? value.filter((url) => typeof url === "string" && url) : [];
+  }
+
+  function mcpArgs(event) {
+    const args = event.arguments;
+    return args && typeof args === "object" && !Array.isArray(args) ? args : {};
+  }
+
+  function mcpToolName(event) {
+    return typeof event.tool === "string" && event.tool.trim() ? shorten(event.tool.trim(), 60) : "an unnamed tool";
+  }
+
+  function mcpKnown(event, where) {
+    const tool = Object.hasOwn(MCP_TOOLS, event.tool) ? MCP_TOOLS[event.tool] : null;
+    return tool && tool[where] ? tool[where](mcpArgs(event), mcpResultCount(event)) : null;
+  }
+
+  function mcpResultCount(event) {
+    return typeof event.result_count === "number" && Number.isFinite(event.result_count) ? event.result_count : null;
+  }
+
+  // A tool's arguments in plain text: the first four, names in plain words, values
+  // shortened and nested values flattened. An argument whose name suggests a
+  // credential is left out; the server sends only the tool's own arguments anyway.
+  const CREDENTIAL_NAME = /key|token|secret|passw|auth|cookie|credential/i;
+
+  function mcpArgsText(event) {
+    const entries = Object.entries(mcpArgs(event)).filter(([name]) => !CREDENTIAL_NAME.test(name));
+    const parts = entries.slice(0, 4).map(([name, value]) => `${plainWords(name, 40) || "argument"} ${argValue(value)}`);
+    if (entries.length > 4) parts.push(plural(entries.length - 4, "more argument"));
+    return shorten(parts.join(", "), 240);
+  }
+
+  function argValue(value) {
+    if (typeof value === "string") return `"${shorten(value, 80)}"`;
+    if (typeof value === "number" || typeof value === "boolean") return String(value);
+    if (value === null || value === undefined) return "none";
+    if (Array.isArray(value)) {
+      const shown = value.slice(0, 5).map((item) => (typeof item === "string" ? `"${shorten(item, 80)}"` : shorten(JSON.stringify(item), 40)));
+      return shorten(`${shown.join(", ")}${value.length > 5 ? `, and ${value.length - 5} more` : ""}`, 160);
+    }
+    return shorten(JSON.stringify(value), 80);
+  }
+
+  // One plain-language progress line for a trace event, or null (R24, owner option B;
+  // ADR 0049). The text goes into a text node, so a query that looks like markup stays
+  // text; model and web texts are shortened.
+  function progressLine(event) {
+    const agent = agentName(event.agent || event.node);
+    switch (event.type) {
+      case "agent_route":
+        if (event.next_agent === "finish") return "The supervisor chose to write the final answer.";
+        return `The supervisor chose the ${agentName(event.next_agent)}${event.routing_reason ? `: ${shorten(event.routing_reason, 140)}` : "."}`;
+      case "node_start":
+        if (event.node === "supervisor") return "The supervisor is choosing the next step...";
+        if (event.node === "finalize") return "Writing the final answer...";
+        return `${agent} started${event.subtask ? `: ${shorten(event.subtask, 140)}` : "."}`;
+      case "rag_retrieval": {
+        const found = plural((event.chunks || []).length, "chunk");
+        return `${agent} searched the PEP corpus${event.query ? ` for "${shorten(event.query, 100)}"` : ""}: ${found} found.`;
+      }
+      case "mcp_tool_call": {
+        const known = mcpKnown(event, "progress");
+        const args = known ? "" : mcpArgsText(event);
+        const what = known || `called ${mcpToolName(event)}${args ? ` with ${shorten(args, 160)}` : ""}`;
+        if (event.status !== "ok") return `${agent} ${mcpKnown(event, "attempt") || what}, but it failed: ${mcpFailure(event)}.`;
+        const outcome = mcpKnown(event, "progressOutcome");
+        if (outcome) return `${agent} ${outcome}.`;
+        const count = mcpResultCount(event);
+        return `${agent} ${what}${count === null ? "" : `: ${plural(count, "result")}`}.`;
+      }
+      case "tool_call":
+        return `${agent} ${TOOL_STEPS[event.tool] || `ran ${event.tool}`}${event.status && event.status !== "ok" ? ` (${event.status})` : ""}.`;
+      case "agent_error":
+        return `${agent} hit an error; the turn continues.`;
+      default:
+        return null;
+    }
   }
 
   function activityText(event) {
@@ -562,7 +1028,7 @@
       case "rag_retrieval":
         return "Read corpus chunks; continuing...";
       case "mcp_tool_call":
-        return "Read web results; continuing...";
+        return Object.hasOwn(MCP_TOOLS, event.tool) ? "Read web results; continuing..." : "A Tavily MCP call finished; continuing...";
       default:
         return null;
     }
@@ -571,7 +1037,7 @@
   // ------------------------------------------------------------------ trace panel
 
   function traceRow(turn, event) {
-    const info = describe(event);
+    const info = describe(event, turn);
     const row = el("li", "trace-row");
     row.dataset.type = event.type;
     const head = el("div", "trace-head");
@@ -623,11 +1089,17 @@
   // ------------------------------------------------------------------ citations panel
 
   function citationItem(turn, citation) {
-    const item = el("li", `citation citation-${citation.source_kind}`);
-    item.id = `cite-${turn.id}-${citation.marker}`;
+    // An unknown kind or marker letter gets a neutral class, and a missing marker no
+    // label, so no source value becomes a class name or breaks the list (G70, item H).
+    const known = Object.hasOwn(SOURCE_KINDS, citation.source_kind);
+    const item = el("li", `citation citation-${known ? citation.source_kind : "other"}`);
+    const marker = typeof citation.marker === "string" ? citation.marker.trim() : "";
     const head = el("div", "citation-head");
-    head.appendChild(el("span", `marker marker-${String(citation.marker)[0].toLowerCase()}`, citation.marker));
-    head.appendChild(el("span", "citation-kind", citation.source_kind === "chunk" ? "Corpus chunk" : "Web page"));
+    if (marker) {
+      item.id = `cite-${turn.id}-${marker}`;
+      head.appendChild(el("span", `marker ${markerClass(marker)}`, shorten(marker, 12)));
+    }
+    head.appendChild(el("span", "citation-kind", citationKind(citation)));
     item.appendChild(head);
     if (citation.source_kind === "chunk") {
       const id = el("p", "citation-id");
@@ -654,15 +1126,43 @@
       actions.appendChild(show);
       item.appendChild(actions);
       item.appendChild(text);
-    } else {
+    } else if (citation.source_kind === "web" || safeUrl(citation.url)) {
       const doc = el("p", "citation-doc");
       const url = safeUrl(citation.url);
       doc.appendChild(link(url, citation.title || url || "Untitled web page", "source-link"));
       item.appendChild(doc);
       item.appendChild(el("p", "citation-url", url ? new URL(url).host : "(URL unavailable)"));
+    } else {
+      // A source without a page, such as text the user pasted (G70): its title and a
+      // short excerpt, as text.
+      item.appendChild(el("p", "citation-doc", citation.title || "Untitled source"));
+      const excerpt = citation.excerpt || citation.text || "";
+      if (excerpt) item.appendChild(el("p", "citation-url", shorten(excerpt, 200)));
     }
-    item.appendChild(el("p", "citation-meta", `Found by ${agentName(citation.agent)} with ${citation.tool}`));
+    const found = foundBy(citation);
+    if (found) item.appendChild(el("p", "citation-meta", found));
     return item;
+  }
+
+  // Who found a source and with which tool, leaving out what was not sent; a page the
+  // agent read with tavily_extract was read, not found (G70).
+  function foundBy(citation) {
+    const agent = citation.agent ? agentName(citation.agent) : "";
+    const tool = typeof citation.tool === "string" ? shorten(citation.tool.trim(), 60) : "";
+    const verb = tool === "tavily_extract" ? "Read" : "Found";
+    if (agent && tool) return `${verb} by ${agent} with ${tool}`;
+    if (agent) return `${verb} by ${agent}`;
+    return tool ? `${verb} with ${tool}` : "";
+  }
+
+  // A summary of text pasted into the question has no citation: each of its points
+  // ends with this plain text (a2-m6 contract, sha256 396e4db6), and the Citations
+  // panel says where those points come from.
+  const USER_TEXT_ATTRIBUTION = "(your text)";
+  const USER_TEXT_NOTE = `Points marked "${USER_TEXT_ATTRIBUTION}" summarize the text in your question; they have no source marker.`;
+
+  function userTextNote(turn) {
+    return turn.done && !turn.streaming && String(turn.answer || "").includes(USER_TEXT_ATTRIBUTION) ? USER_TEXT_NOTE : "";
   }
 
   async function toggleChunk(chunkId, button, target) {
@@ -694,14 +1194,29 @@
     if (!turn) {
       els.citationsTurn.textContent = "";
       els.citationsEmpty.hidden = false;
+      els.citationsEmpty.textContent = NO_TURN_CITATIONS;
       return;
     }
     els.citationsTurn.textContent = `Turn ${turn.index}: ${plural(turn.citations.length, "source")}`;
     for (const citation of turn.citations) els.citationList.appendChild(citationItem(turn, citation));
-    els.citationsEmpty.hidden = turn.citations.length > 0;
-    els.citationsEmpty.textContent = turn.done
-      ? "This answer cites no sources."
-      : "Sources cited in this answer appear here when it finishes.";
+    // Below the list, or after "cites no sources", where the "(your text)" points come from.
+    const note = userTextNote(turn);
+    els.citationsEmpty.hidden = turn.citations.length > 0 && !note;
+    els.citationsEmpty.textContent = turn.citations.length ? note : [noCitationsText(turn), note].filter(Boolean).join(" ");
+  }
+
+  // Sources arrive only at the end of a turn, so a stopped or failed turn never gets
+  // them; the panel says so instead of promising them (R25).
+  function noCitationsText(turn) {
+    if (turn.stoppedByServer) return "A server restart stopped this answer before its sources were sent.";
+    if (turn.done) {
+      return turn.doneInfo && turn.doneInfo.status === "error"
+        ? "The turn ended with an error, so no sources were sent."
+        : "This answer cites no sources.";
+    }
+    if (turn.streaming) return "Sources cited in this answer appear here when it finishes.";
+    if (turn.outcome === "stopped") return "This answer was stopped before its sources were sent.";
+    return "This answer did not finish, so its sources were not sent.";
   }
 
   function selectTurn(turn) {
@@ -714,27 +1229,85 @@
 
   // ------------------------------------------------------------------ routing summary
 
+  // What the trace shows of the supervisor's routing: each agent_route with whether
+  // its agent started (a node_start for it followed), the hop count, and the number
+  // of routed LLM calls. These match the server's summary on a normal turn and stay
+  // consistent with the hops and calls listed here after a graph failure (R26).
+  function routeFacts(turn) {
+    const routes = [];
+    let hops = 0;
+    let routedCalls = 0;
+    for (const e of turn.events) {
+      if (e.type === "agent_route") {
+        routes.push({ route: e, started: false });
+        hops = Math.max(hops, Number(e.hop) || 0);
+      } else if (e.type === "llm_route") {
+        routedCalls += 1;
+      } else if (e.type === "node_start" && routes.length) {
+        const last = routes[routes.length - 1];
+        const node = last.route.next_agent === "finish" ? "finalize" : last.route.next_agent;
+        if (node === e.node) last.started = true;
+      }
+    }
+    return { routes, hops, routedCalls };
+  }
+
+  function endedBefore(turn) {
+    return turn.outcome === "stopped" ? "stopped before" : "the turn ended before";
+  }
+
   function renderRouting(turn) {
     const box = turn.view.routing;
     box.replaceChildren();
     box.appendChild(el("p", "routing-title", "Routing for this turn"));
-    const routes = turn.events.filter((e) => e.type === "agent_route");
-    const agents = routes.filter((e) => e.next_agent !== "finish").map((e) => agentName(e.next_agent));
+    if (turn.restored) {
+      box.appendChild(el("p", "routing-agents", "Restored from conversation memory: the routing and the trace were shown while this turn ran and are not stored with the conversation."));
+      return;
+    }
+    const facts = routeFacts(turn);
+    const routes = facts.routes.map((r) => r.route);
+    const workers = facts.routes.filter((r) => r.route.next_agent !== "finish");
+    // While the turn runs, a routed agent is about to start; afterwards one that never
+    // started is "routed to", not invoked.
+    const notStarted = (r) => !r.started && !turn.streaming;
+    const agents = workers.filter((r) => !notStarted(r)).map((r) => agentName(r.route.next_agent));
+    const skipped = workers.filter(notStarted).map((r) => agentName(r.route.next_agent));
     const summary = el("p", "routing-agents");
     summary.appendChild(el("span", "field", "Agents invoked: "));
     let invoked = "deciding...";
     if (agents.length) invoked = agents.join(" -> ");
-    else if (routes.length) invoked = "none (answered directly)";
-    else if (!turn.streaming) invoked = "none (the turn did not run)";
+    else if (skipped.length) invoked = "none";
+    else if (routes.length) {
+      // Only finish was chosen: "answered directly" once the final answer step started
+      // (or while it may still start), otherwise say where the turn stopped (F9/C23).
+      const finishRan = facts.routes.some((r) => !notStarted(r));
+      invoked = finishRan ? "none (answered directly)" : `none (${endedBefore(turn)} the final answer step)`;
+    } else if (!turn.streaming) {
+      // No route at all: "did not run" only if the supervisor never started (F13).
+      const supervisorWorked = turn.events.some((e) => e.type === "node_start" || e.type === "llm_route");
+      invoked = supervisorWorked ? `none (${endedBefore(turn)} the supervisor chose an agent)` : "none (the turn did not run)";
+    }
     summary.appendChild(document.createTextNode(invoked));
+    if (skipped.length) {
+      summary.appendChild(document.createTextNode("; "));
+      summary.appendChild(el("span", "field", "routed to but did not start: "));
+      summary.appendChild(document.createTextNode(skipped.join(", ")));
+    }
     box.appendChild(summary);
 
     if (routes.length) {
       const list = el("ol", "routing-hops");
-      for (const r of routes) {
+      for (const fact of facts.routes) {
+        const r = fact.route;
         const item = el("li");
         const finish = r.next_agent === "finish";
-        item.appendChild(el("strong", null, finish ? "Finish: write the final answer" : `Hop ${r.hop}: ${agentName(r.next_agent)}`));
+        let label = finish ? "Finish: write the final answer" : `Hop ${r.hop}: ${agentName(r.next_agent)}`;
+        if (notStarted(fact)) {
+          label = finish
+            ? "Finish chosen (the final answer step did not start)"
+            : `Hop ${r.hop}: routed to ${agentName(r.next_agent)} (did not start)`;
+        }
+        item.appendChild(el("strong", null, label));
         item.appendChild(document.createTextNode(` - ${r.routing_reason || "no reason given"}`));
         if (r.source && r.source !== "llm") item.appendChild(el("span", "tag", r.source));
         list.appendChild(item);
@@ -747,23 +1320,36 @@
       const calls = turn.events.filter((e) => e.type === "llm_call");
       const table = el("table", "routing-table");
       const head = el("tr");
-      for (const name of ["LLM call", "Provider and model", "Rule", "Why"]) head.appendChild(el("th", null, name));
+      // Three narrow columns that wrap, and each call's full route reason in its own
+      // full-width row with the other candidates, so nothing is cut or clipped at a
+      // laptop or phone width (G19, G26).
+      for (const name of ["LLM call", "Provider and model", "Rule"]) head.appendChild(el("th", null, name));
       table.appendChild(el("thead")).appendChild(head);
       const body = el("tbody");
       llm.forEach((r, index) => {
-        const row = el("tr");
+        const row = el("tr", "call-row");
         row.appendChild(el("td", null, `${CALL_SITES[r.call_site] || r.call_site}${r.attempt > 1 ? ` (attempt ${r.attempt})` : ""}`));
         const provider = el("td");
         provider.appendChild(el("span", `provider provider-${r.provider}`, providerName(r.provider)));
         provider.appendChild(document.createTextNode(` ${r.model}`));
         row.appendChild(provider);
         row.appendChild(el("td", null, `${r.rule_id} (${r.dimension})`));
-        const why = el("td", "why");
-        why.appendChild(document.createTextNode(shorten(r.reason, 260)));
-        if (r.reason && r.reason.length > 260) why.title = r.reason;
-        row.appendChild(why);
         row.dataset.index = String(index);
         body.appendChild(row);
+        const whyRow = el("tr", "why-row");
+        const why = el("td", "why");
+        why.colSpan = 3;
+        why.appendChild(el("span", "field", "Why: "));
+        why.appendChild(document.createTextNode(r.reason || "no reason given"));
+        const others = (r.candidates || []).filter((c) => c.provider !== r.provider || c.status !== "selected");
+        if (others.length) {
+          const line = el("span", "other-candidates");
+          line.appendChild(el("span", "field", "Other providers: "));
+          line.appendChild(document.createTextNode(others.map((c) => `${providerName(c.provider)}: ${c.status}${c.note ? ` (${c.note})` : ""}`).join("; ")));
+          why.appendChild(line);
+        }
+        whyRow.appendChild(why);
+        body.appendChild(whyRow);
       });
       table.appendChild(body);
       const wrap = el("div", "table-wrap");
@@ -784,19 +1370,29 @@
       const line = el("p", "routing-memory");
       line.appendChild(el("span", "field", "Conversation memory: "));
       const parts = [];
-      if (load) parts.push(load.status === "ok" && load.messages ? `loaded ${plural(load.messages, "earlier message")}` : `load: ${load.status === "empty" ? "new conversation" : load.status}`);
-      if (save) parts.push(save.status === "ok" ? `saved ${plural(save.messages || 0, "message")}` : `save: ${save.status}`);
+      if (load) parts.push(memoryBeforeTurn(load));
+      if (save) parts.push(memoryAfterTurn(save));
       parts.push(memoryKind(load || save));
       line.appendChild(document.createTextNode(parts.join("; ")));
       box.appendChild(line);
     }
     if (turn.summary) {
       const s = turn.summary;
+      // Never below the server's own count either: a trace frame that could not be
+      // sent (a frame_failed error) leaves the trace one short (R26).
+      const hops = Math.max(Number(s.hops) || 0, facts.hops);
+      const routedCalls = Math.max(Number(s.llm_calls_routed) || 0, facts.routedCalls);
+      // A failure after the final answer step (a checkpoint write) leaves the summary
+      // without its citations and answer status; the frames received still have them
+      // (F12).
+      const citations = Math.max(Number(s.citations) || 0, turn.citations.length);
+      const finalEnd = turn.events.filter((e) => e.type === "node_end" && e.node === "finalize").pop();
+      const answerStatus = s.answer_status || (finalEnd && finalEnd.status) || "n/a";
       box.appendChild(
         el(
           "p",
           "routing-meta",
-          `${seconds(s.turn_ms)} | ${plural(s.hops || 0, "hop")} | ${plural(s.llm_calls_routed || 0, "routed LLM call")} | ${plural(s.citations || 0, "citation")} | answer: ${s.answer_status || "n/a"}${s.agent_errors ? ` | ${plural(s.agent_errors, "captured error")}` : ""}`,
+          `${seconds(s.turn_ms)} | ${plural(hops, "hop")} | ${plural(routedCalls, "routed LLM call")} | ${plural(citations, "citation")} | answer: ${answerStatus}${s.agent_errors ? ` | ${plural(s.agent_errors, "captured error")}` : ""}`,
         ),
       );
     }
@@ -819,12 +1415,14 @@
       citations: [],
       done: false,
       streaming: true,
+      stoppedByServer: false, // a server shutdown stopped it (K8)
       started: performance.now(),
       firstByteAt: null,
       firstTokenAt: null,
       lastFrameAt: performance.now(),
       summary: null,
       renderPending: false,
+      progress: [], // progress lines until the first answer token (R24)
       view: {},
     };
     const root = el("article", "turn");
@@ -852,10 +1450,10 @@
     return turn;
   }
 
-  function turnError(turn, message) {
+  function turnError(turn, message, label = "Error: ") {
     const box = el("div", "error-box");
     box.setAttribute("role", "alert");
-    box.appendChild(el("strong", null, "Error: "));
+    box.appendChild(el("strong", null, label));
     box.appendChild(document.createTextNode(message));
     turn.view.errors.appendChild(box);
     addTraceEvent(turn, { type: "client_error", message, elapsed_ms: performance.now() - turn.started });
@@ -869,6 +1467,11 @@
         addTraceEvent(turn, data);
         const activity = activityText(data);
         if (activity) setActivity(turn, activity);
+        const progress = progressLine(data);
+        if (progress) {
+          turn.progress.push(progress);
+          if (!turn.answer) scheduleAnswer(turn);
+        }
         if (data.type === "turn_end") turn.summary = data;
         if (["agent_route", "llm_route", "llm_call", "state_load", "state_save", "turn_end"].includes(data.type)) renderRouting(turn);
         break;
@@ -889,13 +1492,16 @@
         if (state.selected === turn) renderCitations(turn);
         break;
       case "error":
-        turnError(turn, data.message || "The server reported an error.");
+        if (data.code === "server_shutting_down") turn.stoppedByServer = true;
+        turnError(turn, data.message || "The server reported an error.", turn.stoppedByServer ? "Stopped: " : "Error: ");
         break;
       case "done":
         turn.done = true;
         turn.doneInfo = data;
         if (data.summary && Object.keys(data.summary).length) turn.summary = { ...turn.summary, ...data.summary };
         renderRouting(turn);
+        // The turn_end row was drawn before this frame said the turn failed (G27).
+        if (data.status === "error" && state.selected === turn && turn.events.some((e) => e.type === "turn_end" && e.status !== "error")) renderTrace(turn);
         break;
       default:
         if (frame.event === "client_error") turnError(turn, data.message);
@@ -919,10 +1525,12 @@
 
   function finishStatus(turn, outcome) {
     turn.streaming = false;
+    turn.outcome = outcome;
+    if (outcome === "answered") store(SESSION_TURNS_KEY, String((Number(stored(SESSION_TURNS_KEY)) || 0) + 1));
     const elapsed = ((performance.now() - turn.started) / 1000).toFixed(1);
     const info = turn.doneInfo || {};
     let text;
-    if (outcome === "stopped") text = `Stopped after ${elapsed} s.`;
+    if (outcome === "stopped") text = turn.stoppedByServer ? `Stopped by a server restart after ${elapsed} s.` : `Stopped after ${elapsed} s.`;
     else if (outcome === "failed" || info.status === "error") text = `Finished with an error after ${elapsed} s.`;
     else if (info.answer_status === "partial") text = `Answered in ${elapsed} s, with notes about partial failures (see Notes below).`;
     else if (info.answer_status === "fallback") text = `Answered in ${elapsed} s from the agents' results (the final-answer model was unavailable).`;
@@ -963,12 +1571,55 @@
   }
 
   async function readError(response) {
+    return (await readRefusal(response)).message;
+  }
+
+  // A refused request's error code and message (the body is read once).
+  async function readRefusal(response) {
     const fallback = `The server answered HTTP ${response.status}.`;
     try {
       const body = await response.json();
-      return body.message || (typeof body.detail === "string" ? body.detail : fallback);
+      return {
+        error: typeof body.error === "string" ? body.error : "",
+        message: body.message || (typeof body.detail === "string" ? body.detail : fallback),
+      };
     } catch (_) {
-      return fallback;
+      return { error: "", message: fallback };
+    }
+  }
+
+  // While the server shuts down it refuses new turns with 503 server_shutting_down and
+  // Retry-After (K8, ADR 0046 on a2-m6): the page waits that long, up to
+  // SHUTDOWN_RETRY_MAX_MS, and tries once more; a missing value means 5 s.
+  function retryAfterMs(response) {
+    const header = response.headers && typeof response.headers.get === "function" ? response.headers.get("Retry-After") : null;
+    const seconds = header === null || header === "" ? 5 : Number(header);
+    if (!Number.isFinite(seconds) || seconds < 0) return 5000;
+    const ms = Math.max(1000, Math.round(seconds * 1000));
+    return ms <= SHUTDOWN_RETRY_MAX_MS ? ms : null;
+  }
+
+  // A wait that Stop or Reset ends at once.
+  function pause(ms, signal) {
+    return new Promise((resolve, reject) => {
+      const aborted = () => {
+        const error = new Error("Aborted");
+        error.name = "AbortError";
+        reject(error);
+      };
+      if (signal.aborted) return aborted();
+      const timer = window.setTimeout(resolve, ms);
+      signal.addEventListener("abort", () => {
+        window.clearTimeout(timer);
+        aborted();
+      }, { once: true });
+    });
+  }
+
+  function restoreQuestion(turn) {
+    if (!els.query.value.trim()) {
+      els.query.value = turn.query;
+      updateCounter();
     }
   }
 
@@ -981,6 +1632,7 @@
       return;
     }
     els.formError.textContent = "";
+    if (els.notice.dataset.kind === "restore") showNotice("");
     const generation = state.generation;
     const turn = createTurn(query.trim());
     const controller = new AbortController();
@@ -1007,7 +1659,16 @@
           signal: controller.signal,
           cache: "no-store",
         });
+      // Any response, a busy 409 included, shows the server is awake, so the
+      // cold-start notice never appears after it (R16).
+      const firstByte = () => {
+        if (turn.firstByteAt === null) {
+          turn.firstByteAt = performance.now();
+          if (els.notice.dataset.kind === "wake") showNotice("");
+        }
+      };
       let response = await post();
+      firstByte();
       // Right after this page's own Stop, the stopped turn may still be unwinding on
       // the server (up to 5 s); retry a busy answer briefly instead of showing an
       // error (finding D3).
@@ -1017,16 +1678,32 @@
         await new Promise((resolve) => window.setTimeout(resolve, 400));
         response = await post();
       }
-      const firstByte = () => {
-        if (turn.firstByteAt === null) {
-          turn.firstByteAt = performance.now();
-          if (els.notice.dataset.kind === "wake") showNotice("");
+      // A server that is shutting down refuses the turn before it starts; the page says
+      // so and tries once more after Retry-After, when another instance takes it (K8).
+      // The refusal is a response, so the cold-start notice stays away (R16).
+      let refusal = null;
+      if (response.status === 503) {
+        refusal = await readRefusal(response);
+        const wait = refusal.error === "server_shutting_down" ? retryAfterMs(response) : null;
+        if (wait !== null) {
+          setActivity(turn, `${refusal.message} Trying again in ${Math.round(wait / 1000)} s...`);
+          addTraceEvent(turn, {
+            type: "notice",
+            text: `${refusal.message} The page tries once more after ${Math.round(wait / 1000)} s.`,
+            elapsed_ms: performance.now() - turn.started,
+          });
+          await pause(wait, controller.signal);
+          response = await post();
+          refusal = null;
         }
-      };
-      firstByte();
+      }
       if (!response.ok) {
         outcome = "failed";
-        turnError(turn, await readError(response));
+        turnError(turn, refusal ? refusal.message : await readError(response));
+        // The server refused before any turn ran (busy, invalid, a rate or spend limit
+        // (G84), or a shutdown (K8)): the question goes back in the box so it can be sent
+        // again.
+        restoreQuestion(turn);
         return;
       }
       if (!response.body || typeof response.body.getReader !== "function") {
@@ -1036,7 +1713,13 @@
       }
       setActivity(turn, "Connected; the supervisor is starting...");
       await readEventStream(response, (frame) => handleFrame(turn, frame), firstByte);
-      if (!turn.done) {
+      if (turn.stoppedByServer) {
+        // A server shutdown stopped the turn (K8): it counts as stopped, and the question
+        // goes back in the box for a resend.
+        outcome = "stopped";
+        addTraceEvent(turn, { type: "notice", text: "Stopped by a server restart before the answer finished." });
+        restoreQuestion(turn);
+      } else if (!turn.done) {
         outcome = "failed";
         turnError(turn, "The connection closed before the answer finished. Please try again.");
       } else if (turn.doneInfo && turn.doneInfo.status === "error") {
@@ -1071,14 +1754,117 @@
     }
   }
 
+  // sessionStorage can be missing or throw (private mode, blocked storage); the page then
+  // works as before, with a session per page load.
+  function stored(key) {
+    try {
+      return window.sessionStorage.getItem(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function store(key, value) {
+    try {
+      window.sessionStorage.setItem(key, value);
+    } catch (_) {
+      // nothing to keep across a reload
+    }
+  }
+
+  function useSession(id) {
+    state.sessionId = id;
+    els.sessionId.textContent = id.slice(0, 8);
+    els.sessionId.title = id;
+  }
+
+  function startNewSession() {
+    const id = newSessionId();
+    store(SESSION_KEY, id);
+    store(SESSION_TURNS_KEY, "0");
+    useSession(id);
+  }
+
+  // A restored turn: the question and the answer as the user saw them, with their
+  // citations; read-only, and marked as restored (G60).
+  function restoreTurn(query, answer, citations) {
+    const turn = createTurn(query);
+    turn.restored = true;
+    turn.streaming = false;
+    turn.done = true;
+    turn.doneInfo = { status: "completed" };
+    turn.outcome = "restored";
+    turn.answer = answer || "";
+    turn.citations = Array.isArray(citations) ? citations : [];
+    turn.view.status.textContent = answer ? "Restored from conversation memory." : "Restored from conversation memory; no saved answer.";
+    turn.view.status.dataset.outcome = "restored";
+    turn.view.root.classList.add("restored");
+    addTraceEvent(turn, { type: "notice", text: "This turn was restored from conversation memory after a reload; its trace is not stored." });
+    renderAnswer(turn.view.answer, turn.answer, turn);
+    renderRouting(turn);
+    if (state.selected === turn) renderCitations(turn);
+    return turn;
+  }
+
+  async function restoreSession(id) {
+    const generation = state.generation;
+    let response;
+    let body = {};
+    try {
+      response = await fetch(historyUrl(id), { cache: "no-store" });
+      body = await response.json().catch(() => ({}));
+    } catch (error) {
+      if (state.generation === generation) showNotice("The earlier turns of this conversation could not be loaded (the server could not be reached). You can keep asking.", "restore");
+      return;
+    }
+    // Reset, or a question sent meanwhile, wins over a late restore.
+    if (state.generation !== generation || state.turns.length || state.streaming) return;
+    if (response.status === 422) {
+      startNewSession();
+      showNotice("The saved session of this tab could not be used, so a new conversation started.", "restore");
+      return;
+    }
+    if (!response.ok) {
+      showNotice(body.message || `The earlier turns of this conversation could not be loaded (HTTP ${response.status}). You can keep asking.`, "restore");
+      return;
+    }
+    const messages = Array.isArray(body.messages) ? body.messages : [];
+    if (body.status === "empty" || !messages.length) {
+      if (Number(stored(SESSION_TURNS_KEY)) > 0) showNotice("The earlier conversation of this tab is no longer stored (it may have expired), so this is a new conversation.", "restore");
+      store(SESSION_TURNS_KEY, "0");
+      return;
+    }
+    let restored = 0;
+    let pending = null;
+    for (const message of messages) {
+      if (message.role === "user") {
+        if (pending) restoreTurn(pending, "", []);
+        pending = String(message.text || "");
+        restored += 1;
+      } else if (message.role === "assistant") {
+        restoreTurn(pending === null ? "(question not stored)" : pending, String(message.text || ""), message.citations);
+        if (pending === null) restored += 1;
+        pending = null;
+      }
+    }
+    if (pending !== null) restoreTurn(pending, "", []);
+    store(SESSION_TURNS_KEY, String(restored));
+    const memory = body.memory || {};
+    const where = memory.backend === "firestore" ? "Firestore" : memory.backend === "memory" ? "in-process memory" : "conversation memory";
+    const notes = [`Continued this tab's conversation: ${plural(restored, "earlier turn")} restored from ${where}.`];
+    if (body.busy) notes.push("A reply in this conversation is still finishing; it will be saved when it ends and is not shown here yet.");
+    if (body.truncated) notes.push("Only the most recent messages are kept, so earlier ones are not shown.");
+    showNotice(notes.join(" "), "restore");
+  }
+
   function reset() {
+    // The fresh ID is stored before anything else, so a reload after Reset restores the
+    // new, empty session, never the old one (T-UI-07, G60).
+    startNewSession();
     state.generation += 1;
     if (state.streaming) state.streaming.controller.abort();
     state.streaming = null;
     setStreaming(false);
-    state.sessionId = newSessionId();
-    els.sessionId.textContent = state.sessionId.slice(0, 8);
-    els.sessionId.title = state.sessionId;
     state.turns = [];
     state.selected = null;
     for (const node of [...els.transcript.children]) if (node !== els.emptyState) node.remove();
@@ -1106,24 +1892,105 @@
 
   const HEALTH_NAMES = {
     configuration: "Configuration",
+    frontend: "Chat page files",
     graph: "Agent graph",
+    dependencies: "Dependency checks",
     providers: "LLM providers",
     vector_index: "Corpus vector index",
     metadata_db: "PEP metadata database",
     tavily_mcp: "Tavily MCP (live web search)",
     conversation_memory: "Conversation memory",
+    usage_limits: "Usage limits",
   };
 
+  // Every component gets a plain-language name; a key this page does not know yet is
+  // spelled out as words, never shown raw (R28).
+  function healthName(name) {
+    if (HEALTH_NAMES[name]) return HEALTH_NAMES[name];
+    const words = String(name).replace(/_/g, " ").trim();
+    return words ? words[0].toUpperCase() + words.slice(1) : "Unnamed component";
+  }
+
+  // A degraded component says why: a failed warm-up check, and for the vector index
+  // a missing query-embedding key or the last failed search (F15).
   function componentDetail(name, part) {
+    const warmup = typeof part.warmup_check === "string" && part.warmup_check.startsWith("failed");
+    return [baseDetail(name, part), warmup ? `warm-up check ${part.warmup_check}` : ""].filter(Boolean).join("; ");
+  }
+
+  function baseDetail(name, part) {
+    if (name === "frontend") {
+      if (part.missing && part.missing.length) return `missing: ${part.missing.join(", ")}`;
+      return part.files ? `served: ${part.files.join(", ")}` : "";
+    }
     if (name === "providers" && part.detail) {
       return Object.entries(part.detail)
         .map(([p, v]) => `${providerName(p)}: ${v.configured ? "configured" : "no key"}, circuit ${v.circuit}`)
         .join("; ");
     }
     if (name === "tavily_mcp") return part.detail || part.state || "";
-    if (name === "vector_index") return `index ${part.present ? "present" : "missing"}, opened: ${part.opened}${part.detail ? ` (${part.detail})` : ""}`;
-    if (name === "conversation_memory") return part.detail || "";
+    if (name === "vector_index") {
+      const facts = [`index ${part.present ? "present" : "missing"}`, `opened: ${part.opened}`];
+      if (part.query_embeddings_configured === false) facts.push("no query-embedding key");
+      if (part.last_query_error) facts.push(`last search failed (${part.last_query_error})`);
+      return `${facts.join(", ")}${part.detail ? ` (${part.detail})` : ""}`;
+    }
+    if (name === "usage_limits") return usageFacts(part);
+    if (name === "conversation_memory") {
+      // Backend and durability first, then the store's state and any note (D).
+      const backend = { firestore: "Firestore", memory: "In-process memory" }[part.backend] || part.backend || "";
+      const durable = part.durable === true ? "durable" : part.durable === false ? "not durable" : "";
+      const facts = [];
+      if (backend) facts.push(durable ? `${backend} (${durable})` : backend);
+      const store = part.store || {};
+      if (store.status === "degraded") facts.push(`store degraded${(store.failing || []).length ? `: ${store.failing.join(", ")} failing` : ""}`);
+      else if (store.status === "not_used_yet") facts.push("store not used yet");
+      else if (store.status) facts.push(`store ${store.status}`);
+      if (part.backend === "memory" && part.sessions !== undefined) facts.push(`${plural(part.sessions, "conversation")} held${part.session_limit ? ` of ${part.session_limit}` : ""}`);
+      if (part.note) facts.push(part.note);
+      else if (part.detail) facts.push(part.detail);
+      return facts.join("; ");
+    }
     return part.detail || "";
+  }
+
+  // The usage limits (G84, contract amended 2026-10-28): its status is ok or degraded
+  // like every component, and its state says in words how close today's spend is to
+  // the daily ceiling; then the spend, the per-client turn rate (0 disables either),
+  // the reset time, the scope, and the turns refused per limit.
+  const USAGE_STATES = {
+    ok: "within the limits",
+    near_limit: "near the daily spending limit",
+    limit_reached: "daily spending limit reached: new questions are refused until it resets",
+  };
+  const REFUSALS = { rate_limited: "over the hourly turn limit", spend_limit_reached: "over the daily spending limit" };
+
+  function usageFacts(part) {
+    const facts = [];
+    const state = Object.hasOwn(USAGE_STATES, part.state) ? USAGE_STATES[part.state] : plainWords(part.state, 40);
+    if (state) facts.push(state);
+    const number = (value) => (value !== null && value !== "" && Number.isFinite(Number(value)) ? Number(value) : null);
+    // A limit that is off reads as no limit: M6 reports it as null, the settings as 0.
+    const limit = (value) => (value === null ? 0 : number(value));
+    const spent = number(part.spent_today_usd);
+    const ceiling = limit(part.daily_spend_limit_usd);
+    if (spent !== null) {
+      facts.push(ceiling ? `USD ${spent.toFixed(2)} of USD ${ceiling.toFixed(2)} spent today` : `USD ${spent.toFixed(2)} spent today`);
+    }
+    if (ceiling === 0) facts.push("no daily spending limit");
+    const rate = limit(part.turns_per_hour_per_client);
+    if (rate) facts.push(`${plural(rate, "turn")} per hour per address`);
+    else if (rate === 0) facts.push("no hourly turn limit");
+    if (part.resets_at_utc) facts.push(`resets ${part.resets_at_utc}`);
+    if (part.scope) facts.push(part.scope);
+    if (part.refused && typeof part.refused === "object") {
+      const refused = Object.entries(part.refused)
+        .filter(([, count]) => number(count))
+        .map(([code, count]) => `${number(count)} ${Object.hasOwn(REFUSALS, code) ? REFUSALS[code] : plainWords(code, 40)}`);
+      facts.push(refused.length ? `turns refused: ${refused.join(", ")}` : "no turns refused");
+    }
+    if (part.detail) facts.push(part.detail);
+    return facts.join("; ");
   }
 
   async function refreshHealth() {
@@ -1140,12 +2007,12 @@
       els.healthBadge.textContent =
         body.status === "ok"
           ? "Service OK"
-          : `Degraded: ${degraded.map(([name]) => HEALTH_NAMES[name] || name).join(", ") || "see details"}`;
+          : `Degraded: ${degraded.map(([name]) => healthName(name)).join(", ") || "see details"}`;
       els.healthList.replaceChildren();
       for (const [name, part] of Object.entries(components)) {
         const item = el("li", `health-item health-${part.status}`);
-        item.appendChild(el("span", "health-status", part.status));
-        item.appendChild(el("strong", null, HEALTH_NAMES[name] || name));
+        item.appendChild(el("span", "health-status", String(part.status || "").replace(/_/g, " ")));
+        item.appendChild(el("strong", null, healthName(name)));
         const detail = componentDetail(name, part);
         if (detail) item.appendChild(el("span", "health-detail", ` - ${detail}`));
         els.healthList.appendChild(item);
@@ -1190,9 +2057,13 @@
     });
   }
 
-  state.sessionId = newSessionId();
-  els.sessionId.textContent = state.sessionId.slice(0, 8);
-  els.sessionId.title = state.sessionId;
+  const savedSession = stored(SESSION_KEY);
+  if (savedSession) {
+    useSession(savedSession);
+    restoreSession(savedSession);
+  } else {
+    startNewSession();
+  }
   updateCounter();
   refreshHealth();
 })();

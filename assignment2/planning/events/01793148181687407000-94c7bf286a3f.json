@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "631c52a56abe4512c5097de7c925b34c49c230de",
+  "id": "01793148181687407000-94c7bf286a3f",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G40 code part (rubric audit, ADR 0044): the app's background warm-up discovers Tavily with background=True; its failure marks Tavily degraded with the reason and opens no retry window, so the first request discovers again at once (a request's own failed discovery still waits TAVILY_RETRY_AFTER_SECONDS, ADR 0034 section 8). tests/app/test_m6_warmup_discovery.py: the warm-up test fails on d528e58 (the first request got unavailable with attempts 0, the audit's probe A); the request-path control passes there; 2 pass on the head. Changed tests: test_api_app's warm-up row now expects state degraded with no retry wait, and its hanging discover double accepts the keyword (it had silently raised TypeError instead of hanging); the fault matrix's four Tavily startup states are degraded; 72 cells pass. Docs: api-and-frontend.md and orchestration.md. The CPU settings stay M8's.",
+  "timestamp_utc": "2026-10-28T00:43:01.687449+00:00"
+}

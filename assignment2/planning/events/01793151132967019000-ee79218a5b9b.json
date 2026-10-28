@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0045-g84-client-hop-and-effective-ceiling.md",
+      "sha256": "c55121bc88473eca9cefd4e9d3338a9deabd0dd9a284198208f9bd4d9142d12d"
+    }
+  ],
+  "git_commit": "57a14eca08272e0199820294968498eafb063d2f",
+  "id": "01793151132967019000-ee79218a5b9b",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0045 amends ADR 0044 decision 2 (G84): on Cloud Run the client address is the X-Forwarded-For hop at RATE_LIMIT_CLIENT_HOP (default rightmost; N from the right), the effective daily ceiling is max-instances times DAILY_SPEND_LIMIT_USD with a proposed M8 default of the owner's daily total divided by max-instances, and M8 adds a live spoofed-header probe that records the header shape only.",
+  "timestamp_utc": "2026-10-28T01:32:12.967033+00:00"
+}

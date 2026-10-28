@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "9d552d67fb10e927ec0eb227b24f9b96280a498d",
+  "id": "01793144697550956000-0658adcf40b1",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "F4/F21, F5/F16/F20, C24: whether the 2,048-unit bound cut a URL is judged by its natural end (an unbounded tail scan of the same units, or of link-URL units inside a failed Markdown link); a cut URL and its rest stay text; a URL exactly at the bound followed by punctuation is linked again; test fails on 9d552d6.",
+  "timestamp_utc": "2026-10-27T23:44:57.551020+00:00"
+}

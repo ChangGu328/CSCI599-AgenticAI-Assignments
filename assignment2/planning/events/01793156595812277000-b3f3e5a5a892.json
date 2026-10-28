@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-browser-doubles-h-g70-shapes-20261028.json",
+      "sha256": "7b0731379ca466511f04ff720cd6a0e76ee8e9b2a09ca4bbb8f9903b0d68f239"
+    }
+  ],
+  "git_commit": "783e971bfddcaee10b43cdfe7354bfb1cf798dbb",
+  "id": "01793156595812277000-b3f3e5a5a892",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Recorded late (the browser record was committed in f76f052 by the routine's wholesale evidence staging): item H in a2-m6's G70 shapes in the built-in browser over labeled doubles at 1e57303: the URL example reads 1 page with a [W1] web citation read by the Summary Agent; an unreadable page reads 'could not read the page'; a failed read names tool_timeout in words with Notes and partial; pasted text keeps '(your text)' with the Citations note; restore and the 375 px layout pass.",
+  "timestamp_utc": "2026-10-28T03:03:15.812291+00:00"
+}

@@ -1,0 +1,225 @@
+--- [xss] javascript href
+"[x](javascript:alert(1)) [y](JAVASCRIPT:alert(1)) [z]( javascript:alert(1))"
+=> <div><p>[x](javascript:alert(1)) [y](JAVASCRIPT:alert(1)) [z]( javascript:alert(1))</p></div>
+
+--- [xss] data/vbscript href
+"[x](data:text/html,<script>alert(1)</script>) [v](vbscript:msgbox(1))"
+=> <div><p>[x](data:text/html,<script>alert(1)</script>) [v](vbscript:msgbox(1))</p></div>
+
+--- [xss] https prefix tricks
+"[a](https:javascript:alert(1)) [b](https://javascript:alert(1)) [c](https://%0ajavascript:alert(1))"
+=> <div><p>[a](https:javascript:alert(1)) <span class="inline-link">b</span> <span class="inline-link">c</span></p></div>
+
+--- [xss] entity tricks
+"[x](&#106;avascript:alert(1)) [y](https&#58;//evil.example) [z](https://a.example/&quot;onmouseover=&quot;alert(1))"
+=> <div><p>[x](&#106;avascript:alert(1)) [y](https&#58;//evil.example) <a class="inline-link" href="https://a.example/&quot;onmouseover=&quot;alert(1)">z</a></p></div>
+
+--- [xss] quote in url
+"[x](https://a.example/\"onmouseover=\"alert(1)) and https://b.example/\"><img>"
+=> <div><p><a class="inline-link" href="https://a.example/%22onmouseover=%22alert(1)">x</a> and <a class="inline-link" href="https://b.example/">https://b.example/</a>"><img></p></div>
+
+--- [xss] html in link text
+"[<img src=x onerror=alert(1)>](https://a.example/) [**<b>x</b>**](https://b.example/)"
+=> <div><p><a class="inline-link" href="https://a.example/"><img src=x onerror=alert(1)></a> <a class="inline-link" href="https://b.example/"><strong><b>x</b></strong></a></p></div>
+
+--- [xss] nested brackets
+"[a [b] c](https://x.example/) and [[S1]](https://y.example/) and [PEP 8 [S1]](https://peps.python.org/pep-0008/)"
+=> <div><p>[a [b] c](<a class="inline-link" href="https://x.example/">https://x.example/</a>) and [<button class="marker marker-s">S1</button>](<a class="inline-link" href="https://y.example/">https://y.example/</a>) and [PEP 8 <button class="marker marker-s">S1</button>](<a class="inline-link" href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a>)</p></div>
+
+--- [xss] marker as link text
+"[S1](https://x.example/) and [W2](https://y.example/)"
+=> <div><p><a class="inline-link" href="https://x.example/">S1</a> and <a class="inline-link" href="https://y.example/">W2</a></p></div>
+
+--- [xss] url in link text
+"[https://good.example/](https://evil.example/)"
+=> <div><p><a class="inline-link" href="https://evil.example/">https://good.example/</a></p></div>
+
+--- [xss] italic around link
+"*see [PEP 8](https://peps.python.org/pep-0008/) now* and _[x](https://a.example/)_"
+=> <div><p><em>see <a class="inline-link" href="https://peps.python.org/pep-0008/">PEP 8</a> now</em> and <em><a class="inline-link" href="https://a.example/">x</a></em></p></div>
+
+--- [xss] bold link marker
+"**[PEP 8](https://peps.python.org/pep-0008/) says [S1]**"
+=> <div><p><strong><a class="inline-link" href="https://peps.python.org/pep-0008/">PEP 8</a> says <button class="marker marker-s">S1</button></strong></p></div>
+
+--- [xss] paren url
+"[Python](https://en.wikipedia.org/wiki/Python_(programming_language)) is a language."
+=> <div><p><a class="inline-link" href="https://en.wikipedia.org/wiki/Python_(programming_language)">Python</a> is a language.</p></div>
+
+--- [xss] link with title
+"[PEP 8](https://peps.python.org/pep-0008/ \"Style\")"
+=> <div><p>[PEP 8](<a class="inline-link" href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a> "Style")</p></div>
+
+--- [xss] invalid url in link
+"[PEP 8](https://%%/) and [x](https://exa[mple.com)"
+=> <div><p><span class="inline-link">PEP 8</span> and <span class="inline-link">x</span></p></div>
+
+--- [und] snake_case and dunder
+"Call my_function_name() and __init__ or __name__ == '__main__' and _private and class_ and __slots__."
+=> <div><p>Call my_function_name() and __init__ or __name__ == '__main__' and <em>private and class</em> and __slots__.</p></div>
+
+--- [und] PEP 8 naming
+"- _single_leading_underscore: weak internal use\n- single_trailing_underscore_: avoids keyword clashes\n- __double_leading_underscore: name mangling\n- __double_leading_and_trailing_underscore__: magic"
+=> <div><ul><li>_single_leading_underscore: weak internal use</li><li>single_trailing_underscore_: avoids keyword clashes</li><li>__double_leading_underscore: name mangling</li><li>__double_leading_and_trailing_underscore__: magic</li></ul></div>
+
+--- [und] leading and trailing on one line
+"Use one leading underscore (_name) for internal names and a trailing underscore (class_) to avoid keyword clashes."
+=> <div><p>Use one leading underscore (<em>name) for internal names and a trailing underscore (class</em>) to avoid keyword clashes.</p></div>
+
+--- [und] two leading-underscore names
+"Both _thread and _io are private modules, as is sys._getframe."
+=> <div><p>Both _thread and _io are private modules, as is sys._getframe.</p></div>
+
+--- [und] leading then trailing word
+"Names like _x and y_ are allowed."
+=> <div><p>Names like <em>x and y</em> are allowed.</p></div>
+
+--- [und] env var names
+"Set PYTHONDONTWRITEBYTECODE and PYTHON_GIL=0 or _PYTHON_SYSCONFIGDATA_NAME."
+=> <div><p>Set PYTHONDONTWRITEBYTECODE and PYTHON_GIL=0 or _PYTHON_SYSCONFIGDATA_NAME.</p></div>
+
+--- [und] single _ variable
+"for _ in range(3): the _ is ignored and _ is a soft keyword in match."
+=> <div><p>for _ in range(3): the _ is ignored and _ is a soft keyword in match.</p></div>
+
+--- [und] path
+"Look in /usr/lib/python3.13/__pycache__/ and site-packages/_distutils_hack/."
+=> <div><p>Look in /usr/lib/python3.13/__pycache__/ and site-packages/_distutils_hack/.</p></div>
+
+--- [und] non-ascii before _
+"na\u00efve_value_ and caf\u00e9_x"
+=> <div><p>na\u00efve_value_ and caf\u00e9_x</p></div>
+
+--- [und] markdown italic _
+"This is _emphasised_ text and _two words_."
+=> <div><p>This is <em>emphasised</em> text and <em>two words</em>.</p></div>
+
+--- [ast] args kwargs
+"def f(*args, **kwargs): pass and *args and **kwargs together"
+=> <div><p>def f(*args, **kwargs): pass and *args and **kwargs together</p></div>
+
+--- [ast] power operator
+"Compute 2**10 or x**2 + y**2 in Python."
+=> <div><p>Compute 2<strong>10 or x</strong>2 + y**2 in Python.</p></div>
+
+--- [ast] glob
+"Match *.py,*.pyi files and *.txt"
+=> <div><p>Match <em>.py,</em>.pyi files and *.txt</p></div>
+
+--- [ast] multiplication
+"a * b * c and a*b*c and 3 *x* 4"
+=> <div><p>a * b * c and a*b*c and 3 <em>x</em> 4</p></div>
+
+--- [ast] bold containing italic
+"**PEP 572 adds *assignment expressions* [S1]**"
+=> <div><p><strong>PEP 572 adds <em>assignment expressions</em> <button class="marker marker-s">S1</button></strong></p></div>
+
+--- [ast] italic containing bold
+"*PEP 572 adds **assignment expressions** [S1]*"
+=> <div><p>*PEP 572 adds <strong>assignment expressions</strong> <button class="marker marker-s">S1</button>*</p></div>
+
+--- [ast] bold containing star code
+"**Use `*args` here**"
+=> <div><p><strong>Use <code>*args</code> here</strong></p></div>
+
+--- [ast] import star
+"from module import * is discouraged; *see PEP 8*."
+=> <div><p>from module import * is discouraged; <em>see PEP 8</em>.</p></div>
+
+--- [code] code with markers and markdown
+"Use `[S1]` and `**x**` and `_y_` and `https://a.example/`."
+=> <div><p>Use <code>[S1]</code> and <code>**x**</code> and <code>_y_</code> and <code>https://a.example/</code>.</p></div>
+
+--- [code] italic across code
+"*see `a*b`* and _use `my_var` here_"
+=> <div><p>*see <code>a*b</code>* and _use <code>my_var</code> here_</p></div>
+
+--- [code] code inside bold and link
+"**`x`** and [`os.path`](https://docs.python.org/3/library/os.path.html)"
+=> <div><p><strong><code>x</code></strong> and <a class="inline-link" href="https://docs.python.org/3/library/os.path.html"><code>os.path</code></a></p></div>
+
+--- [code] fence with lang, indented, tildes
+"Example:\n  ```python\n  def f():\n      return 1\n  ```\nafter\n~~~\nraw ~~~ fence\n~~~"
+=> <div><p>Example:</p><pre class="code-block"><code>def f():
+    return 1
+</code></pre><p>after<br></br>~~~<br></br>raw ~~~ fence<br></br>~~~</p></div>
+
+--- [code] fence inside list item
+"1. Run:\n   ```bash\n   python main.py\n   ```\n2. Then open the page [S1].\n3. Done."
+=> <div><ol><li>Run:<pre class="code-block"><code>python main.py
+</code></pre></li><li>Then open the page <button class="marker marker-s">S1</button>.</li><li>Done.</li></ol></div>
+
+--- [code] unclosed fence while streaming
+"Text\n```sql\nSELECT 1\nFROM peps"
+=> <div><p>Text</p><pre class="code-block"><code>SELECT 1
+FROM peps
+</code></pre></div>
+
+--- [code] inline triple backticks
+"Use ```inline``` here"
+=> <div><p>Use ``<code>inline</code>`` here</p></div>
+
+--- [ol] starts at 3
+"3. three\n4. four"
+=> <div><ol start="3"><li>three</li><li>four</li></ol></div>
+
+--- [ol] starts at 0
+"0. zero\n1. one"
+=> <div><ol start="0"><li>zero</li><li>one</li></ol></div>
+
+--- [ol] paragraph between numbers
+"1. First [S1].\n\nSome explanation paragraph.\n\n2. Second [S2]."
+=> <div><ol><li>First <button class="marker marker-s">S1</button>.</li></ol><p>Some explanation paragraph.</p><ol start="2"><li>Second <button class="marker marker-s">S2</button>.</li></ol></div>
+
+--- [ol] heading between numbers
+"1. First\n## Part two\n2. Second"
+=> <div><ol><li>First</li></ol><p class="answer-heading">Part two</p><ol start="2"><li>Second</li></ol></div>
+
+--- [ol] year-like line
+"1991. Python 0.9.0 was released.\n2008. Python 3.0."
+=> <div><ol start="1991"><li>Python 0.9.0 was released.</li><li>Python 3.0.</li></ol></div>
+
+--- [ol] parens
+"1) a\n2) b"
+=> <div><ol><li>a</li><li>b</li></ol></div>
+
+--- [ol] nested numbers
+"1. a\n   1. a1\n   2. a2\n2. b\n   3. b3"
+=> <div><ol><li>a<ol><li>a1</li><li>a2</li></ol></li><li>b<ol start="3"><li>b3</li></ol></li></ol></div>
+
+--- [ol] switch kind at same indent
+"1. a\n- b\n2. c"
+=> <div><ol><li>a</li></ol><ul><li>b</li></ul><ol start="2"><li>c</li></ol></div>
+
+--- [ol] deeper then shallower
+"- a\n      - b\n  - c\n- d"
+=> <div><ul><li>a<ul><li>b</li></ul><ul><li>c</li></ul></li><li>d</li></ul></div>
+
+--- [ol] continuation after blank
+"1. a\n\n   continued text\n2. b"
+=> <div><ol><li>a</li></ol><p>   continued text</p><ol start="2"><li>b</li></ol></div>
+
+--- [ol] tab indent
+"1. a\n\t- sub\n2. b"
+=> <div><ol><li>a<ul><li>sub</li></ul></li><li>b</li></ol></div>
+
+--- [ol] bullet star vs italic
+"* item *one*\n* item two"
+=> <div><ul><li>item <em>one</em></li><li>item two</li></ul></div>
+
+--- [chip] markers everywhere
+"## Heading [S1]\n- list [S2]\n  continuation [S3]\n  - nested **bold [S4]** and *em [W1]* and _em [W2]_\n1. ordered [S5]\n\nNotes:\n- note [W3]"
+=> <div><p class="answer-heading">Heading <button class="marker marker-s">S1</button></p><ul><li>list <button class="marker marker-s">S2</button><br></br>continuation <button class="marker marker-s">S3</button><ul><li>nested <strong>bold <button class="marker marker-s">S4</button></strong> and <em>em <button class="marker marker-w">W1</button></em> and <em>em <button class="marker marker-w">W2</button></em></li></ul></li></ul><ol><li>ordered <button class="marker marker-s">S5</button></li></ol><div class="answer-notes"><p class="notes-title">Notes</p><ul><li>note <button class="marker marker-w">W3</button></li></ul></div></div>
+
+--- [chip] adjacent markers
+"[S1][S2] and [S1], [W1]. and ([S3])"
+=> <div><p><button class="marker marker-s">S1</button><button class="marker marker-s">S2</button> and <button class="marker marker-s">S1</button>, <button class="marker marker-w">W1</button>. and (<button class="marker marker-s">S3</button>)</p></div>
+
+--- [chip] marker after url
+"https://peps.python.org/pep-0008/[S1] and https://a.example/.[W1]"
+=> <div><p><a class="inline-link" href="https://peps.python.org/pep-0008/">https://peps.python.org/pep-0008/</a><button class="marker marker-s">S1</button> and <a class="inline-link" href="https://a.example/">https://a.example/</a>.<button class="marker marker-w">W1</button></p></div>
+
+--- [chip] marker with underscores
+"my_var_[S1]_ and _x [S1]_"
+=> <div><p>my_var_<button class="marker marker-s">S1</button>_ and <em>x <button class="marker marker-s">S1</button></em></p></div>
+

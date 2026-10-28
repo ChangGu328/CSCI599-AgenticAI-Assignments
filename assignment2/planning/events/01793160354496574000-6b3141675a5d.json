@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "abd12d02e3ea6243638a557b5545068216d88d46",
+  "id": "01793160354496574000-6b3141675a5d",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator at 2026-10-28T04:05:32Z (planning/prompts/2026-10-28T040532Z-m6-merge-page-fixes-before-verdict.md): merge a2/m6-ui-fixes at 416dca74467c3cd16316c8a8e8680da7dd63344a now with a merge commit and run the combined offline checks, the page regression power, and the T-UI rechecks in the built-in browser over doubles (reload restore, progress lines, 429/503/K8, memory statuses, Summary URL and pasted-text rendering); do not freeze until the coordinator's verdict on 416dca7; do not change stored_sources for a2-m9's E42.",
+  "timestamp_utc": "2026-10-28T04:05:54.496588+00:00"
+}

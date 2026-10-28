@@ -1,0 +1,31 @@
+{
+  "captured_at_utc": "2026-10-28T01:27:37.590496+00:00",
+  "kind": "completion-addendum",
+  "supersedes": "planning/evidence/m6-ui-fixes-completion-addendum-20261028.json for item H, the head, and the exact-head checks; that file is not edited. Items A to G, the audit page items, and their regression power stand as recorded there.",
+  "work_unit": "Item H (G70) built generically on a2/m6-ui-fixes after the coordinator's instruction recorded in planning/prompts/2026-10-28T010825Z-m6-h-generic-sources-and-tools.md",
+  "head_checked": "76f0a08 (code, tests, harness, docs); the check, browser, and regression records are in d9b9783",
+  "commits": {
+    "49e5a6f": "prompt record of the coordinator's instruction",
+    "6b80d05": "page: SOURCE_KINDS, MARKER_KINDS, MCP_TOOLS; unknown kinds and marker letters read plainly and are never guessed; unknown MCP tools read by name, plain-word arguments, and result count; an empty marker no longer crashes the citations list",
+    "04aa83d": "doubles: labeled 'simulate unknown shapes' scripted stream, recorded for the history double",
+    "09852da": "ADR 0049 revision v4 (snapshot planning/evidence/adr-0049-snapshot-v4-20261028.md) and the Section 6 page paragraphs",
+    "76f0a08": "doubles follow-up from the browser check: the stand-in stream carries the full turn summary"
+  },
+  "H_G70": {
+    "done": [
+      "A source kind the page does not know reads by its own name in plain words ('user_text' reads 'Source (user text)'); the earlier user/pasted guess (53c28c6) is gone. A source without a page shows its title and excerpt.",
+      "No source value becomes a class name: unknown kinds get 'citation-other' and unknown marker letters 'marker-other' (a muted, non-clickable label).",
+      "A missing marker, kind, agent, or tool never breaks the list or shows 'undefined'. On f91cf3e an empty marker threw a TypeError in citationItem, raised from finishStatus, so the turn's end handling broke.",
+      "A marker letter the page does not know stays plain text in the answer; S and W chips are unchanged (the four marker and URL regex sources are byte-identical to f91cf3e). A chip's title names the kind of the source it was sent with.",
+      "An MCP tool the page does not know, or tavily_search or tavily_extract with other arguments, reads by its name, its first four arguments in plain words (credential-like names left out, values shortened, nested values flattened), and its result count, in the trace row and the progress line; a failed call says so."
+    ],
+    "open": "a2-m6's exact G70 shapes (user-text kind, marker letter and fields, tavily_extract arguments and result count) and the Summary-URL routing confirmation have not been relayed; specializing means adding entries to the three tables with tests, and the URL example waits for the coordinator."
+  },
+  "regression_power": "planning/evidence/m6-ui-h-generic-20261028/: the three page tests fail on static/app.js at f91cf3e (3 of 3: the old guessed kind label, the empty-marker TypeError, and 'used the web search' for an unknown tool); the unknown-shapes harness test fails with the harness at 6b80d05 (no such stream). The H test of 53c28c6 was changed from the guessed 'Text you provided' to the no-guess wording, as the instruction asks.",
+  "probes": "planning/evidence/m6-ui-h-generic-20261028/h_generic_scale.out: the new helpers grow linearly from 25,000 to 200,000 units (plainWords, many and long argument names, nested values, a long URL list); regex_same.out: the inline, URL tail, link tail, and over-bound regex sources equal f91cf3e's, so the earlier ReDoS and CommonMark probes still apply.",
+  "checks_at_76f0a08": "Recorded with workflow.py run (events in d9b9783): m6-ui-full-pytest-v6 exit 0 (767 passed, 209 subtests passed), m6-ui-foundation-unittest-v6 exit 0, m6-ui-ruff-v6 exit 0, m6-ui-ruff-format-v6 exit 0 (307 files already formatted), m6-ui-mypy-v6 exit 0 (71 source files), m6-ui-compatibility-offline-v6 exit 0.",
+  "superseded_check_run": "The v5 run at 09852da passed (767 passed), but a harness edit landed while it ran, so its records are kept and v6 at 76f0a08 is the run that counts.",
+  "browser": "planning/evidence/m6-ui-browser-doubles-h-generic-20261028.json",
+  "not_done_here": "No push, PR, or merge; no paid call.",
+  "passed": true
+}

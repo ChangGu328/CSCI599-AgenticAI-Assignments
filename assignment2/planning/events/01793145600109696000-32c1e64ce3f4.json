@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "3825c619afedfa6498f051fa8a57394963ccf73c",
+  "id": "01793145600109696000-32c1e64ce3f4",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Docs and harness for ADR 0049: Section 6 of api-and-frontend.md describes the progress lines, the new blocks, the bold and URL rules as implemented, the routing wording, the R25 sentence scoped to turns whose sources had not arrived (F11/C25), and health causes (corrects F2, F5/F16/F20/C24); the labeled UI doubles harness answers 'simulate m6 blocks' for the browser recheck.",
+  "timestamp_utc": "2026-10-28T00:00:00.109724+00:00"
+}

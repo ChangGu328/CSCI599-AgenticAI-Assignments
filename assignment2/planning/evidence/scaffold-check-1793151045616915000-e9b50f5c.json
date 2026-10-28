@@ -1,0 +1,8 @@
+{
+  "issues": [
+    "Evidence changed after recording: planning/decisions/0044-m6-rubric-audit-pre-freeze-items.md"
+  ],
+  "limitations": "Not a natural-language proof, exhaustive security scan, or agent test.",
+  "passed": false,
+  "scope": "Foundation structure, ASCII guard, known-secret patterns, ledger integrity"
+}

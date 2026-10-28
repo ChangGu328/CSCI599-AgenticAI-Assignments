@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "61eb3c07ef03d14237b056e9ab258c5344a187fa",
+  "id": "01793145057827754000-d44e002460f1",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Fixed ADR 0040 P14: /health's providers component is degraded while any provider has no key or a circuit that is not closed, names them in degraded_providers, and gives each provider its own status; HTTP stays 200 and the others still answer. tests/app/test_m6_provider_health.py: 5 of 6 fail on d528e58 (1 control); the fault matrix's three single-provider rows now expect providers degraded and the named provider. The page's health panel reads configured, circuit, and the component status, so it needs no static/ change.",
+  "timestamp_utc": "2026-10-27T23:50:57.827777+00:00"
+}

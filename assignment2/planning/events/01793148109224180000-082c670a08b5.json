@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "7234a6258b0785c11b23af11be39f8dabce2a9c5",
+  "id": "01793148109224180000-082c670a08b5",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G2/G55/G76/G41 and G73 follow-up: the page examples replace the single-agent compound query with the M4 live two-agent query (m4-live-20261027T080108Z.json turn multi-agent) and add the Summary web query (m5-live-browser-run3-20261027.json turn 5), cited in index.html; the labeled doubles route both as the live runs did; the doubles' /health looks for the harness's own sample index, so a fresh clone without a built index is not degraded; harness tests fail with index.html and the harness at 7234a62.",
+  "timestamp_utc": "2026-10-28T00:41:49.224210+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "de5a0a73d812a7bd4a0663c831f5095eae80de60",
+  "id": "01793146568466590000-7aff427e6c87",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "The coordinator routed its rubric gap audit of d528e58 to M6 (planning/prompts/2026-10-28T001528Z-m6-rubric-audit-pre-freeze-items.md): do not freeze yet; land G3, G4, G16, G36, G40 (code part), G44, G74, and G65 first under the P1 to P15 rules; record dispositions for G6, G39, G66, G83; page items go to a2-m6-ui; M9a and M10 prep start in their own sessions and files.",
+  "timestamp_utc": "2026-10-28T00:16:08.466631+00:00"
+}

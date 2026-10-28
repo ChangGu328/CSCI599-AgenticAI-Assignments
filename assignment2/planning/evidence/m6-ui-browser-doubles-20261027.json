@@ -1,0 +1,79 @@
+{
+  "captured_at_utc": "2026-10-27T22:23:55.824948+00:00",
+  "check": "M6 browser recheck of the page fixes R13, R14, R15, R16, R25, R26, R28, R29 (ADR 0048) in the Claude desktop app's built-in browser over LABELED TEST DOUBLES (T-UI-02, T-UI-03, T-UI-04, T-UI-07 page behavior)",
+  "mode": "browser (offline: no provider, Tavily, or embedding call)",
+  "git_commit": "16564a51573405f448635815d4dee0719f835b51",
+  "worktree_dirty": false,
+  "served_app_js_sha256": "2cdd7b4978c411f20cdd2a092481958b0978f1f6e1c0d2f6ffa5ad48cae11d63 (read in the browser with crypto.subtle from static/app.js; equal to the committed file)",
+  "harness": {
+    "server": "tests/app/serve_ui_doubles.py at 16564a5 on 127.0.0.1:8771 with --slow-stop-seconds 4.8: the production create_app, graph, SSE layer, and static page over scripted chat models and the in-process fake Tavily MCP server. Triggers used: 'simulate m6 markdown' (R13, R14, R15 cases), 'simulate crash' (graph raises after the supervisor's node_end), 'simulate slow stop' (a long answer whose cancelled stream takes 4.8 s to unwind, inside the server's 5 s cancel bound).",
+    "browser": "Claude desktop app built-in browser pane, one tab at http://127.0.0.1:8771/, desktop size and the 375x812 mobile preset",
+    "driving": "Questions were typed into the page's textarea and sent with Enter; Stop, the health badge, and 'Show this turn in the trace and citations panels' were clicked. JavaScript was used only to read the DOM, to open a trace row's raw-JSON details, and to sample the notice and status line every 100 ms during the Stop test."
+  },
+  "results": {
+    "R28_health_names": {
+      "passed": true,
+      "observed": "Health panel rows: 'ok Configuration', 'ok Chat page files - served: index.html, app.js, styles.css', 'ok Agent graph', 'ok LLM providers - ...', 'degraded Corpus vector index - index present, opened: ok', 'ok PEP metadata database', 'ok Tavily MCP (live web search) - available', 'ok Conversation memory - ...'. No raw key is shown. (The doubles have no embedding key, so the index is degraded, as in the M5 recheck.)"
+    },
+    "R13_R14_R15_markdown": {
+      "passed": true,
+      "query": "simulate m6 markdown: how do *args and **kwargs work?",
+      "observed": [
+        "R13: 'Use **kwargs and *args; see <strong>PEP 3102</strong> [S1]. Write f(**kw, *a) or f(*a, **kw).' Only PEP 3102 is bold; the bare **kwargs and **kw keep their asterisks.",
+        "R14: <a href=\"https://en.wikipedia.org/wiki/Moore's_law\">Moore's law</a> and <a href=\"https://example.com/search?tags[]=python&tags[]=pep\">the tagged search</a>, each opening with noopener noreferrer; the [S3] chip after the link is a chip.",
+        "R15: <ol><li>Install the tools:<ul><li>on Linux</li><li>on macOS</li></ul><pre class=\"code-block\"><code>pip install example</code></pre></li><li>Run it [S1].</li></ol>: the code block belongs to 'Install the tools' after its sub-list, and the numbering continues.",
+        "Status 'Answered in 6.7 s. First words after 2.8 s.'; Citations 'Turn 1: 2 sources'."
+      ]
+    },
+    "R26_normal_turn_counts": {
+      "passed": true,
+      "observed": "Routing meta '6.7 s | 1 hop | 5 routed LLM calls | 2 citations | answer: answered'; the turn_end raw JSON says hops 1, llm_calls_routed 5; 5 llm_route trace rows and 5 routing-table rows."
+    },
+    "R29_memory_wording": {
+      "passed": true,
+      "observed": [
+        "Turn 1: 'Conversation memory: load: new conversation; memory now holds 2 messages; in-process memory, not durable'.",
+        "Turn 2 ('What does PEP 1 say about indentation?'): 'Conversation memory: loaded 2 earlier messages; memory now holds 4 messages; in-process memory, not durable'; the Memory save trace row: 'Conversation memory after the turn holds 4 messages (checkpoint ...bf303e12465a) (in-process memory, not durable).'"
+      ]
+    },
+    "R26_graph_crash": {
+      "passed": true,
+      "query": "simulate crash: what does PEP 8 say?",
+      "observed": [
+        "Status 'Finished with an error after 0.6 s.'; error box 'Error: The turn failed unexpectedly (RuntimeError).'",
+        "'Agents invoked: none; routed to but did not start: Research Agent'.",
+        "Hop list: 'Hop 1: routed to Research Agent (did not start) - a question about PEP content'.",
+        "One routing-table row (supervisor routing, Google Gemini); 'Providers that answered: Google Gemini (Google)'.",
+        "Meta '0.6 s | 1 hop | 1 routed LLM call | 0 citations | answer: n/a', consistent with the box. The server's turn_end says hops 0, llm_calls_routed 0, agents []; its trace row reads 'Turn error: 0.6 s, 0 hops, agents: none; providers: Google Gemini. These counts cover only the steps saved before the failure.'",
+        "Citations panel: 'The turn ended with an error, so no sources were sent.'"
+      ]
+    },
+    "R16_no_wake_notice_after_stop": {
+      "passed": true,
+      "query": "'simulate slow stop: tell me about PEP 1 again', Stop at about 4.0 s during the answer stream, then 'What does PEP 1 say about line length?' typed and sent at once",
+      "observed": [
+        "Stopped turn: 'Stopped after 4.0 s. First words after 2.8 s.'",
+        "The second question was sent at 4,152 ms (sampler clock) and showed 'The previous answer is still stopping; retrying...' from 4,152 to 9,152 ms, 5.0 s, longer than the 4 s notice timer.",
+        "The notice element was visible in 0 of 224 samples taken every 100 ms over the whole test.",
+        "The second turn then answered: 'Answered in 10.6 s. First words after 7.9 s.', no error.",
+        "Server log: 12 POST /api/chat answered 409 Conflict during the retries."
+      ],
+      "first_attempt": "A first attempt sent the slow-stop question but the Stop click came after the answer had finished (10.4 s), because separate tool calls were slow; it is not counted. The counted attempt sent, waited, and stopped in one batch."
+    },
+    "R25_citations_after_stop": {
+      "passed": true,
+      "observed": [
+        "After 'Show this turn in the trace and citations panels' on the stopped turn: 'Citations Turn 5: 0 sources' and 'This answer was stopped before its sources were sent.'; the trace ends with 'Stopped by the user before the answer finished.'",
+        "The stopped answer's S1 chip has class 'marker marker-s marker-unsent', is disabled, has the title 'No source was sent for this marker: the answer did not finish.', and renders muted with a dashed border and a default cursor.",
+        "One screenshot taken right after the click still showed the previous turn's panels; the DOM already showed turn 5, and a second screenshot showed turn 5 (a stale frame)."
+      ]
+    },
+    "mobile_375x812": {
+      "passed": true,
+      "observed": "At the mobile preset the page has no horizontal scroll (scrollWidth 375 = viewport 375); the crash turn's routing box (261 px) wraps 'Agents invoked: none; routed to but did not start: Research Agent' and the hop label; the routing table scrolls inside its own wrapper, as before. The viewport was reset to desktop afterwards."
+    }
+  },
+  "observation_outside_scope": "On the crash turn the memory line reads 'loaded 4 earlier messages; memory now holds 5 messages': the user's question of the failed turn is stored without an answer. This is the server's state behavior (the a2-m6 session's state work, ADR 0040 P1), not a page change.",
+  "screenshots": "Kept outside Git (Claude session tool-results folder); they show only test-double content.",
+  "passed": true
+}

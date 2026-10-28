@@ -1,0 +1,5 @@
+{
+  "captured_at_utc": "2026-10-28T05:03:22.354761+00:00",
+  "kind": "correction",
+  "correction": "The v11 checks (exit 0 at 566a1b1) did not cover e9899d2 or 1eec57f: e9899d2 added planning/evidence/m6-ui-table-bound-20261028/make_probe.py, which ruff scans, and the coordinator's export check of 1eec57f (2026-10-28T05:02Z) found ruff check (3 x E501) and ruff format --check failing on it; the file is renamed byte-identical to make_probe.py.txt in the commit that adds this record, and ruff check, ruff format --check, and workflow.py check are rerun at that commit."
+}

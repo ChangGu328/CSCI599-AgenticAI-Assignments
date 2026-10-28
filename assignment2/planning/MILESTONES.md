@@ -25,6 +25,7 @@ everything.
 ## M0 Foundation, rubric-mapped plan, and traceability
 
 - Branch: `a2/m0-planning`.
+- Requirements: DEP-03 (placeholders only in Git), SUB-12 (standalone delivery).
 - Deliverables: `AGENTS.md`, the planning package (this file, the implementation
   plan, requirements, test plan, decisions, prompts), the workflow utility, ignore
   rules, an assignment-local Gitleaks configuration, ported foundation tests, and
@@ -63,7 +64,7 @@ everything.
 
 - Branch: `a2/m3-llm-router`. It can run in parallel with M2 because the files
   do not overlap.
-- Requirements: ROUTE-01 to ROUTE-06, ROUTE-09.
+- Requirements: ROUTE-01 to ROUTE-04, ROUTE-06, ROUTE-09.
 - Deliverables: provider adapters with streaming and usage capture, the rule
   table, the router, the fallback and circuit state, `llm_route` events, and the
   pricing table with its date and source.
@@ -73,7 +74,9 @@ everything.
 
 - Branch: `a2/m4-supervisor-agents`.
 - Requirements: ORCH-01 to ORCH-09, MCP-01, MCP-02, MCP-06, MCP-07, REL-01,
-  SEC-03, RAG-10 (added by owner decision, ADR 0024).
+  SEC-02 (the SQL tool as bound to the Data Agent), SEC-03 (M4 part: a call to a
+  tool the agent does not have is never run), RAG-10 (added by owner decision,
+  ADR 0024).
 - Deliverables: state schema, supervisor node with structured routing output,
   three workers with their own tools and prompts, the finalize step, the Tavily
   MCP client, failure capture, the hop limit, and trace events.
@@ -84,7 +87,8 @@ everything.
 ## M5 FastAPI SSE API and vanilla frontend
 
 - Branch: `a2/m5-sse-frontend`.
-- Requirements: UI-01 to UI-09, REL-02.
+- Requirements: UI-01 to UI-06, UI-08, UI-09, REL-02; supporting (ADR 0034)
+  REL-01, MCP-07, SEC-01, ORCH-04, ROUTE-02, ROUTE-05, RAG-04.
 - Deliverables: `main.py`, `POST /api/chat`, `GET /health`, and the static
   `index.html`, `app.js`, and `styles.css`. Built from the instructor's frontend
   prompt, then reviewed and tested.
@@ -95,19 +99,26 @@ everything.
 ## M6 Durable state, resilience, and behavior acceptance
 
 - Branch: `a2/m6-state-acceptance`.
-- Requirements: DEP-05, DEP-06, DEP-07, ORCH-05, REL-01 to REL-04, SEC-03.
+- Requirements: DEP-05, DEP-06, DEP-07, ORCH-05, MCP-07, REL-01 to REL-04,
+  SEC-03, and for the M5 page findings (ADR 0040) UI-02, UI-03, UI-04, UI-06,
+  UI-08, UI-09.
 - Deliverables: the durable state store and its degrade path, the fault matrix,
-  the freeze record, and the independently authored held-out suite.
+  the freeze record, and the independently authored held-out suite; the fixes of
+  the M5 page findings (R13 to R16, R25 to R29, ADR 0040); and a recorded
+  disposition for every carried M4 and M5 input (ADR 0040).
 - Exit checks: T-STATE-01, T-ORCH-05 and T-MCP-04 (repeated inside the full fault
   matrix; for T-MCP-04 this includes a live failure during `tools/call` after a
   successful discovery and an unreachable host in a full graph turn with a
   `dependency_status` reading, ADR 0029), T-REL-01, T-REL-02, T-REL-03, T-SEC-05, T-LIVE-03 (local run of the
-  held-out suite), and the obvious grader tasks GT-01 to GT-15 run locally.
+  held-out suite), and the obvious grader tasks GT-01 to GT-15 run locally. After the
+  page fixes (ADR 0040): T-UI-01 (the `/index.html` route) and T-UI-02, T-UI-03,
+  T-UI-04, T-UI-07, rerun in the built-in browser over labeled doubles and in the
+  page part of the live run. T-SEC-03 for the stored conversation state (ADR 0043).
 
 ## M7 Containerization and local image verification
 
 - Branch: `a2/m7-container`.
-- Requirements: DEP-10, UI-08, SEC-01.
+- Requirements: DEP-03 (image part), DEP-10, UI-08, SEC-01.
 - Deliverables: `Dockerfile`, `.dockerignore`, `.gcloudignore`, and container
   checks in the verifier.
 - Exit checks: T-CON-01, T-CON-02, T-SEC-02 (image part).
@@ -115,8 +126,8 @@ everything.
 ## M8 Cloud Run deployment and live verification
 
 - Branch: `a2/m8-cloud-run`.
-- Requirements: DEP-01 to DEP-04, DEP-09, DEP-11, DEP-12, UI-07, ORCH-10,
-  ROUTE-07, MCP-04, MCP-05, SUB-01.
+- Requirements: DEP-01 to DEP-07, DEP-09, DEP-11, DEP-12, UI-05, UI-07, ORCH-01,
+  ORCH-08, ORCH-10, ROUTE-07, MCP-02, MCP-04, MCP-05, REL-04, SUB-01.
 - Deliverables: `deploy.sh`, `scripts/verify_live.py`, the deployment ADR, and live
   evidence. Cloud actions need explicit owner approval at the time.
 - Exit checks: T-DEP-01, T-DEP-02, T-LIVE-01 to T-LIVE-09, T-REL-02 (live),
@@ -134,8 +145,8 @@ everything.
 ## M10 Documentation, rubric audit, and final submission
 
 - Branch: `a2/m10-submission`.
-- Requirements: ORCH-06, RAG-02, ROUTE-03, MCP-03, DEP-04, DEP-08, SUB-01 to
-  SUB-13.
+- Requirements: ORCH-06, RAG-02, ROUTE-03, ROUTE-08, MCP-03, DEP-04, DEP-08,
+  DEP-09, SUB-01 to SUB-06, SUB-08 to SUB-10, SUB-12, SUB-13.
 - Deliverables: `docs/architecture.md`, `README.md`, the owner's `PROCESS_LOG.md`,
   the final rubric audit, the source ZIP, and the release manifest.
 - Exit checks: T-DOC-01 to T-DOC-08, T-DEP-01 (final README commands),

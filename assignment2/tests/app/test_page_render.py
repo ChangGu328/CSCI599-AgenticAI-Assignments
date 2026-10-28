@@ -33,7 +33,9 @@ class Node_ {
   replaceChildren() { this.children = []; }
   addEventListener() {}
   setAttribute(k, v) { this.attrs[k] = String(v); }
-  set textContent(v) { this.children = []; this._text = String(v); }
+  set textContent(v) {
+    this.children = []; this._text = String(v); this.sets = (this.sets || 0) + 1;
+  }
   get textContent() { return this._text + this.children.map((c) => c.textContent).join(""); }
   set href(v) { this.attrs.href = v; } get href() { return this.attrs.href; }
   set start(v) { this.attrs.start = String(v); }
@@ -48,6 +50,10 @@ const document = { createElement: (t) => new Node_(t), createTextNode: (t) => ne
 const window = { location: { href: "http://app.local/" } };
 function selectTurn() {}
 const els = {};
+function codeSets(n) {
+  const own = n.tag === "code" ? [n.sets || 0] : [];
+  return own.concat(...(n.children || []).map(codeSets));
+}
 function show(n) {
   if (n.tag === "#text") return n.text.replace(/</g, "&lt;");
   const attrs = Object.entries(n.attrs).map(([k, v]) => ` ${k}="${v}"`).join("");
@@ -63,10 +69,23 @@ const turn = { id: "t1" };
 for (const [name, text] of Object.entries(input.render)) {
   const box = new Node_("div");
   renderAnswer(box, text, turn);
-  out[name] = { html: show(box), text: box.textContent };
+  out[name] = { html: show(box), text: box.textContent, codeSets: codeSets(box) };
 }
 out.urls = input.urls.map((u) => safeUrl(u));
 out.counts = input.counts.map((s) => charCount(s));
+// Elements created and time taken per render, for the linear-size checks.
+out.measured = {};
+let created = 0;
+const createElement = document.createElement;
+document.createElement = (t) => { created += 1; return createElement(t); };
+for (const [name, text] of Object.entries(input.measure || {})) {
+  created = 0;
+  const start = process.hrtime.bigint();
+  renderAnswer(new Node_("div"), text, turn);
+  const ms = Number(process.hrtime.bigint() - start) / 1e6;
+  out.measured[name] = { chars: text.length, elements: created, ms };
+}
+document.createElement = createElement;
 (async () => {
   out.streams = {};
   for (const [name, chunks] of Object.entries(input.streams)) {
@@ -99,10 +118,17 @@ def run(
     urls: list[str] | None = None,
     streams: Any = None,
     counts: list[str] | None = None,
+    measure: dict[str, str] | None = None,
 ) -> Any:
     script = SHIM + page_functions() + RUNNER
     payload = json.dumps(
-        {"render": render, "urls": urls or [], "streams": streams or {}, "counts": counts or []}
+        {
+            "render": render,
+            "urls": urls or [],
+            "streams": streams or {},
+            "counts": counts or [],
+            "measure": measure or {},
+        }
     )
     assert NODE is not None
     result = subprocess.run(
@@ -280,3 +306,411 @@ def test_link_text_never_holds_another_link_and_lists_may_start_at_zero() -> Non
 def test_the_page_counts_characters_as_the_server_does() -> None:
     emoji = "\U0001f600" * 5000  # 5,000 code points, 10,000 UTF-16 units
     assert run({}, counts=[emoji, "abc"])["counts"] == [5000, 3]
+
+
+# ------------------------------------------------------------------ M6 page fixes (ADR 0048)
+
+
+def test_a_bold_closer_never_follows_whitespace() -> None:
+    """R13: bare *args/**kwargs on a line must not open a bold that a later ** closes,
+    and a real bold on the same line keeps its markup (CommonMark right-flanking)."""
+    out = run(
+        {
+            "then_bold": "Use **kwargs and *args; see **PEP 3102** [S1].",
+            "signature": "def f(*args, **kwargs): pass and *args and **kwargs together",
+            "unpack": "Write f(**kw, *a) or f(*a, **kw); both unpack.",
+            "twice": "Pass **kwargs to g, and g forwards **kwargs on.",
+            "glob": "Match *.py and **/*.txt files with **globbing**.",
+            "dicts": "Merge with {**d1, **d2} in one expression.",
+            "bold_italic": "A ***real*** one and ***not ***here.",
+            "still_bold": "**Keyword-only arguments** follow *args, as in **PEP 3102**.",
+            "d9": "**a * b is bold**",
+        }
+    )
+    then_bold = out["then_bold"]["html"]
+    assert "<strong>PEP 3102</strong>" in then_bold
+    assert out["then_bold"]["text"] == "Use **kwargs and *args; see PEP 3102 S1."
+    for name in ("signature", "unpack", "twice", "dicts"):
+        assert "<strong>" not in out[name]["html"], name
+    assert out["signature"]["text"] == (
+        "def f(*args, **kwargs): pass and *args and **kwargs together"
+    )
+    assert "<strong>globbing</strong>" in out["glob"]["html"]
+    assert out["glob"]["text"] == "Match *.py and **/*.txt files with globbing."
+    assert out["bold_italic"]["html"].count("<strong>") == 1
+    assert "<strong><em>real</em></strong>" in out["bold_italic"]["html"]
+    assert "<strong>Keyword-only arguments</strong>" in out["still_bold"]["html"]
+    assert "<strong>PEP 3102</strong>" in out["still_bold"]["html"]
+    assert "<strong>a * b is bold</strong>" in out["d9"]["html"]
+
+
+def test_markdown_link_urls_may_hold_quotes_apostrophes_and_brackets() -> None:
+    """R14: a Markdown link's URL ends only at whitespace or an unbalanced parenthesis,
+    as before 1e604de; a bare URL still stops before quotes and brackets, and no link
+    ever points at an address the length bound cut short."""
+    moore = "https://en.wikipedia.org/wiki/Moore's_law"
+    long_url = "https://example.com/" + "a" * 3000
+    out = run(
+        {
+            "apostrophe": f"[Moore's law]({moore}) is not a PEP.",
+            "quote": '[x](https://example.com/a"b) here',
+            "angle": "[x](https://example.com/<b>) here",
+            "brackets": "[search](https://example.com/?tags[]=python&tags[]=pep) [W1]",
+            "wiki": "[Python](https://en.wikipedia.org/wiki/Python_(programming_language)).",
+            "marker_after": "[PEP 8](https://peps.python.org/pep-0008/)[S1]",
+            "bare_quote": 'Open "https://example.com/a" now.',
+            "bare_marker": "See https://peps.python.org/pep-0008/[S1].",
+            "too_long": f"[long]({long_url})",
+            "too_long_bare": f"See {long_url} now.",
+            "unsafe": "[x](javascript:alert('1'))",
+        }
+    )
+    assert f'href="{moore}"' in out["apostrophe"]["html"]
+    assert out["apostrophe"]["text"] == "Moore's law is not a PEP."
+    assert 'href="https://example.com/a%22b"' in out["quote"]["html"]
+    assert out["quote"]["text"] == "x here"
+    assert 'href="https://example.com/%3Cb%3E"' in out["angle"]["html"]
+    assert 'href="https://example.com/?tags[]=python&tags[]=pep"' in out["brackets"]["html"]
+    assert out["brackets"]["text"] == "search W1"
+    assert (
+        'href="https://en.wikipedia.org/wiki/Python_(programming_language)"'
+        in (out["wiki"]["html"])
+    )
+    assert out["marker_after"]["html"].count("<a ") == 1
+    assert '<button class="marker marker-s">S1</button>' in out["marker_after"]["html"]
+    assert 'href="https://example.com/a"' in out["bare_quote"]["html"]
+    assert 'href="https://peps.python.org/pep-0008/"' in out["bare_marker"]["html"]
+    assert '<button class="marker marker-s">S1</button>' in out["bare_marker"]["html"]
+    for name in ("too_long", "too_long_bare"):
+        assert "<a " not in out[name]["html"], name
+        assert long_url in out[name]["text"], name
+    assert "href" not in out["unsafe"]["html"]
+
+
+def test_a_link_url_never_swallows_a_citation_marker() -> None:
+    """R14: brackets may appear in a link's URL, but a citation marker inside the
+    parentheses stays a marker chip, never part of an address."""
+    out = run(
+        {
+            "inside": "[PEP 8](https://peps.python.org/pep-0008/[S1]) text",
+            "web": "[the post](https://blog.python.org/[W2]) text",
+            "index": "[item](https://example.com/list[0]) text",
+            "letters": "[x](https://example.com/[Section]) text",
+        }
+    )
+    for name in ("inside", "web"):
+        assert "[S1]" not in out[name]["html"] and "[W2]" not in out[name]["html"], name
+        assert '<button class="marker' in out[name]["html"], name
+    assert 'href="https://example.com/list[0]"' in out["index"]["html"]
+    assert out["index"]["text"] == "item text"
+    assert 'href="https://example.com/[Section]"' in out["letters"]["html"]
+
+
+def test_link_urls_and_closers_stay_linear_on_hostile_lines() -> None:
+    """R13 and R14 widen two patterns (a closer lookbehind; brackets, quotes, and
+    angle brackets in link URLs); hostile lines aimed at them must stay fast."""
+    import time
+
+    lines = {
+        "closing_brackets": "[a](https://" + "]" * 40_000,
+        "opening_brackets": "[a](https://x[" * 3_000,
+        "nested_links": "[a](https://x[b](https://c)" * 1_500,
+        "quotes": "[a](https://" + "'" * 40_000,
+        "angles": "[a](https://" + "<" * 40_000,
+        "bound": ("[a](https://" + "[" * 2_049 + " ") * 20,
+        "spaced_closers": "**a **" * 7_000,
+        "spaced_bold_italic": "***a ***" * 5_000,
+    }
+    started = time.monotonic()
+    run({f"{name}{n}": text for name, text in lines.items() for n in range(5)})
+    assert time.monotonic() - started < 3.0
+
+
+def test_a_fence_at_an_outer_items_indent_joins_that_item() -> None:
+    """R15: a fence after a sub-list, at the outer item's indentation, belongs to the
+    outer item after the sub-list; a deeper fence still joins the last sub-item (D7)."""
+    outer = "1. Outer\n   - inner a\n   - inner b\n   ```\n   code\n   ```\n2. Next"
+    deeper = "1. Outer\n   - inner a\n      ```\n      code\n      ```\n2. Next"
+    bullets = "- Outer\n  - inner\n  ```\n  code\n  ```\n- Next"
+    blank = "1. Outer\n   - inner a\n\n   ```\n   code\n   ```\n2. Next"
+    out = run({"outer": outer, "deeper": deeper, "bullets": bullets, "blank": blank})
+    code = '<pre class="code-block"><code>code\n</code></pre>'
+    assert out["outer"]["html"] == (
+        f"<div><ol><li>Outer<ul><li>inner a</li><li>inner b</li></ul>{code}</li>"
+        "<li>Next</li></ol></div>"
+    )
+    assert out["deeper"]["html"] == (
+        f"<div><ol><li>Outer<ul><li>inner a{code}</li></ul></li><li>Next</li></ol></div>"
+    )
+    assert out["bullets"]["html"] == (
+        f"<div><ul><li>Outer<ul><li>inner</li></ul>{code}</li><li>Next</li></ul></div>"
+    )
+    assert f"</ul>{code}</li><li>Next</li></ol>" in out["blank"]["html"]
+
+
+# ------------------------------------------------------------------ f1816c4 review (ADR 0049)
+
+
+# Built with chr() so this file stays ASCII (the formatter would turn \u escapes into the
+# characters themselves).
+FEFF, NBSP, LS, PS = chr(0xFEFF), chr(0xA0), chr(0x2028), chr(0x2029)
+CJK_NOTE = "".join(map(chr, (0x6CE8, 0x610F, 0xFF1A)))  # "note:" with a fullwidth colon
+CJK_HERE = "".join(map(chr, (0x8FD9, 0x91CC)))  # "here"
+
+
+def test_a_bold_closer_never_follows_an_opening_bracket_or_quote() -> None:
+    """F1/C22: a `**` right after an opening bracket or quote, with a word after it,
+    opens nothing it could close, so call and dict idioms with bare **kwargs stay text;
+    a real bold beside them still renders, and punctuation before a closer that ends a
+    word (`**Note:**text`, CJK punctuation) still closes."""
+    out = run(
+        {
+            "forward": "Forward **kwargs via g(**kwargs); see **PEP 692** [S1].",
+            "calls": "def f(*args, **kwargs) calls g(**kwargs) [S1].",
+            "def": "def f(**kwargs): return g(**kwargs)",
+            "pep448": "PEP 448 lets you write f(**a, **b) and dict(**a, **b) [S1].",
+            "dict": "Use dict(**a) or {**b} to copy a mapping.",
+            "quoted": 'The "**kwargs" parameter and "**opts" here.',
+            "note": "**Note:**text after it.",
+            "cjk": f"**{CJK_NOTE}**{CJK_HERE}",
+        }
+    )
+    assert out["forward"]["html"].count("<strong>") == 1
+    assert "<strong>PEP 692</strong>" in out["forward"]["html"]
+    assert out["forward"]["text"] == "Forward **kwargs via g(**kwargs); see PEP 692 S1."
+    for name in ("calls", "def", "pep448", "dict", "quoted"):
+        assert "<strong>" not in out[name]["html"], name
+    assert out["def"]["text"] == "def f(**kwargs): return g(**kwargs)"
+    assert "<strong>Note:</strong>text" in out["note"]["html"]
+    assert f"<strong>{CJK_NOTE}</strong>" in out["cjk"]["html"]
+
+
+def test_only_commonmark_whitespace_blocks_a_bold_closer() -> None:
+    """F3: U+FEFF, U+2028, U+2029 and vertical tab are not CommonMark whitespace, so a
+    closer after them still closes (as at d528e58); a real space still blocks it."""
+    out = run(
+        {
+            "feff": f"**a{FEFF}** b",
+            "ls": f"**a{LS}** b",
+            "ps": f"**a{PS}** b",
+            "vt": "**a\x0b** b",
+            "triple": f"***a{FEFF}*** b",
+            "space": "**a ** b",
+            "nbsp": f"**a{NBSP}** b",
+        }
+    )
+    for name in ("feff", "ls", "ps", "vt"):
+        assert out[name]["html"].startswith("<div><p><strong>a"), name
+    assert out["triple"]["html"].startswith("<div><p><strong><em>a")
+    for name in ("space", "nbsp"):
+        assert "<strong>" not in out[name]["html"], name
+
+
+def test_the_url_bound_is_judged_by_where_the_url_would_end() -> None:
+    """F4/F21, F5/F20, C24: a URL whose body is exactly at the 2,048-unit bound and is
+    followed by sentence punctuation is still linked; a URL that goes on past the
+    bound, also inside a Markdown link with an apostrophe, quote, or brackets, or with
+    a parenthesized group at the cut, is shown as text, never as a link to a
+    shortened address."""
+    exact = "https://example.com/" + "a" * 2036  # body after https:// is 2,048 units
+    near = "https://example.com/" + "a" * 2035
+    moore = "https://en.wikipedia.org/wiki/Moore's_law?ref=" + "x" * 2100
+    out = run(
+        {
+            "exact_period": f"The signed link is {exact}. Use it today.",
+            "near_ellipsis": f"See {near}... then go on.",
+            "exact_space": f"See {exact} now.",
+            "over_apostrophe": f"See [Moore's law]({moore}) today.",
+            "over_quote": '[x](https://example.com/a"' + "b" * 2100 + ")",
+            "over_brackets": "[s](https://example.com/?tags[]=" + "c" * 2100 + ")",
+            "over_group_link": f"See [the page]({exact}(b)c) for details.",
+            "over_group_bare": f"See {exact}(b)c now.",
+            "over_plain": "See https://example.com/" + "d" * 3000 + " now.",
+        }
+    )
+    assert f'href="{exact}"' in out["exact_period"]["html"]
+    assert out["exact_period"]["html"].count("<a ") == 1
+    assert "</a>. Use it today." in out["exact_period"]["html"]
+    assert f'href="{near}"' in out["near_ellipsis"]["html"]
+    assert f'href="{exact}"' in out["exact_space"]["html"]
+    for name in (
+        "over_apostrophe",
+        "over_quote",
+        "over_brackets",
+        "over_group_link",
+        "over_group_bare",
+        "over_plain",
+    ):
+        assert "<a " not in out[name]["html"], name
+    assert moore in out["over_apostrophe"]["text"]
+    assert out["over_group_bare"]["text"] == f"See {exact}(b)c now."
+
+
+def test_fences_under_tab_indented_and_blank_separated_items() -> None:
+    """F6: a tab-indented fence deeper than a sub-list marker stays in the sub-item
+    (indents compare in columns, as at d528e58 and in CommonMark). F8: a blank line
+    before a list item's fence does not end the list at the next indented line."""
+    tabs = (
+        "1. Install the tools:\n\t- on Linux\n\t\t```\n\t\tpip install example\n\t\t```\n2. Run it"
+    )
+    minimal = "- a\n  - b\n\t```\n\tcode\n\t```"
+    outer_tab = "1. a\n\t- b\n\t```\n\tcode\n\t```\n2. c"
+    blank = "1. Install:\n\n   ```bash\n   pip install x\n   ```\n   Then run it.\n2. Next"
+    out = run({"tabs": tabs, "minimal": minimal, "outer_tab": outer_tab, "blank": blank})
+    code = '<pre class="code-block"><code>{}\n</code></pre>'
+    assert f"<li>on Linux{code.format('pip install example')}</li>" in out["tabs"]["html"]
+    assert out["tabs"]["html"].count("<ol>") == 1
+    assert f"<li>b{code.format('code')}</li>" in out["minimal"]["html"]
+    assert f"<ul><li>b</li></ul>{code.format('code')}</li>" in out["outer_tab"]["html"]
+    assert out["blank"]["html"] == (
+        f"<div><ol><li>Install:{code.format('pip install x')}<br></br>Then run it.</li>"
+        "<li>Next</li></ol></div>"
+    )
+
+
+def test_a_code_block_text_is_set_once() -> None:
+    """F17: appending to a code element's text per line is quadratic in a real browser;
+    the lines are collected and the text set once, also for a fence still open while
+    the answer streams."""
+    body = "".join(f"line {n}\n" for n in range(300))
+    out = run({"closed": f"```\n{body}```\nAfter.", "open": f"```py\n{body.rstrip()}"})
+    for name in ("closed", "open"):
+        assert out[name]["codeSets"] == [1], name
+        assert f"<code>{body}</code>" in out[name]["html"], name
+
+
+def test_tables_quotes_rules_and_deep_headings_render_as_elements() -> None:
+    """F7: GFM pipe tables, blockquotes, thematic breaks, and headings of levels 1 to 6
+    (ATX and setext) render as elements, not raw Markdown."""
+    table = "| PEP | Topic |\n| --- | :---: |\n| 8 | Style guide [S1] |\n| 20 | **Zen** |\n\nAfter."
+    out = run(
+        {
+            "table": table,
+            "escaped": "| a \\| b | c |\n|---|---|\n| 1 |\n| 2 | 3 | 4 |",
+            "no_delimiter": "a | b\nno delimiter here",
+            "mismatch": "| a | b |\n| --- |\n| 1 | 2 |",
+            "quote": "> Beautiful is better than ugly.\n> Explicit is better than implicit.\n>\n"
+            "> Simple is better.\n\nAfter.",
+            "rules": "Before.\n\n---\n\n* * *\n\n_ _ _\n- - -",
+            "setext": "Title\n===\nSubtitle\n---\nText",
+            "deep": "##### Five\n###### Six\n####### seven",
+            "equals": "===",
+        }
+    )
+    t = out["table"]["html"]
+    assert '<div class="table-wrap"><table class="answer-table"><thead><tr>' in t
+    assert '<th>PEP</th><th class="align-center">Topic</th>' in t
+    assert '<td>8</td><td class="align-center">Style guide <button class="marker marker-s">' in t
+    assert '<td>20</td><td class="align-center"><strong>Zen</strong></td>' in t
+    assert t.endswith("</tbody></table></div><p>After.</p></div>")
+    e = out["escaped"]["html"]
+    assert "<th>a | b</th><th>c</th>" in e
+    assert "<tr><td>1</td><td></td></tr><tr><td>2</td><td>3</td></tr>" in e
+    for name in ("no_delimiter", "mismatch"):
+        assert "<table" not in out[name]["html"], name
+    q = out["quote"]["html"]
+    assert q.startswith('<div><blockquote class="answer-quote"><p>Beautiful is better')
+    assert "<br></br>Explicit is better than implicit.</p><p>Simple is better.</p>" in q
+    assert q.endswith("</blockquote><p>After.</p></div>")
+    assert out["rules"]["html"].count('<hr class="answer-rule">') == 4
+    assert "---" not in out["rules"]["text"] and "* *" not in out["rules"]["text"]
+    s = out["setext"]["html"]
+    assert '<p class="answer-heading">Title</p><p class="answer-heading">Subtitle</p>' in s
+    d = out["deep"]["html"]
+    assert '<p class="answer-heading">Five</p><p class="answer-heading">Six</p>' in d
+    assert "<p>####### seven</p>" in d
+    assert out["equals"]["html"] == "<div><p>===</p></div>"
+
+
+def test_new_block_rules_stay_linear_on_hostile_lines() -> None:
+    """F7: the table, quote, rule, and heading rules read each line a fixed number of
+    times; hostile inputs must stay fast."""
+    import time
+
+    lines = {
+        "pipes": "|" * 40_000,
+        "rows": "| a | b |\n" * 4_000,
+        "fake_tables": "| a | b |\n| - |\n" * 2_000,
+        "wide": "|".join(["a"] * 10_000) + "\n" + "|".join(["-"] * 10_000),
+        "quotes": "> a\n" * 8_000,
+        "rules": "- - - - - - x\n" * 3_000,
+        "dashes": "-" * 40_000,
+        "hashes": "#" * 40_000 + " x",
+        "setext": "a\n---\n" * 5_000,
+        "escapes": "\\|" * 20_000,
+    }
+    started = time.monotonic()
+    run({f"{name}{n}": text for name, text in lines.items() for n in range(2)})
+    assert time.monotonic() - started < 3.0
+
+
+def test_a_malformed_link_under_the_bound_keeps_the_markup_after_it() -> None:
+    """ADR 0049: only a Markdown link whose URL is over the bound is shown whole as
+    text; any other malformed link keeps the bare-URL handling, so emphasis after its
+    URL still renders (found by the reviewers' link fuzz)."""
+    out = run(
+        {
+            "quote_then_em": "[t](https://e.x/'*a* [t](https://e.x/))[S1]",
+            "no_close": "[t](https://example.com/page'*really* good",
+        }
+    )
+    assert "<em>a</em>" in out["quote_then_em"]["html"]
+    assert "<em>really</em>" in out["no_close"]["html"]
+    assert 'href="https://example.com/page"' in out["no_close"]["html"]
+
+
+def table_answers(size: int) -> dict[str, str]:
+    """Answers of about `size` characters that stress pipe tables: a 64-column header over
+    many one-cell rows, a header far over the column bound, ragged rows far wider than
+    their header, full 64-cell rows, and tables back to back."""
+
+    def fill(head: list[str], row: str) -> str:
+        lines = list(head)
+        length = sum(len(line) + 1 for line in lines)
+        while length + len(row) + 1 <= size:
+            lines.append(row)
+            length += len(row) + 1
+        return "\n".join(lines)
+
+    def header(cols: int) -> list[str]:
+        return ["|" + "h|" * cols, "|" + "-|" * cols]
+
+    return {
+        "wide_header_short_rows": fill(header(64), "|x|"),
+        "header_over_the_bound": fill(header(3000), "|x|"),
+        "ragged_rows": fill(header(2), "|" + "y|" * 300),
+        "full_rows": fill(header(64), "|" + "z|" * 64),
+        "tables_back_to_back": fill([], "|a|b|\n|-|-|\n|c|d|\n"),
+    }
+
+
+def test_pipe_tables_render_in_linear_size_and_time() -> None:
+    """Finding 1 of the review of 416dca7: padding every row to the header's width made a
+    wide header over many short rows quadratic (millions of elements for a 19 KB
+    answer). Over 100,000-character answers with wide, over-wide, ragged, and full
+    tables, the page creates at most one element per character (a linear bound on the
+    rendered size), and doubling the answer at most about doubles the render time, which
+    stays far under the seconds the quadratic padding took."""
+    out = run(
+        {},
+        measure={
+            **{f"{k}@50k": v for k, v in table_answers(50_000).items()},
+            **{f"{k}@100k": v for k, v in table_answers(100_000).items()},
+        },
+    )
+    measured = out["measured"]
+    for name in table_answers(100_000):
+        half, full = measured[f"{name}@50k"], measured[f"{name}@100k"]
+        assert full["chars"] > 99_000, name
+        assert full["elements"] <= full["chars"], (name, full)
+        assert full["ms"] <= 3 * half["ms"] + 50, (name, half, full)
+        assert full["ms"] < 2_000, (name, full)
+    # Over the column bound the header stays text; within it, a table renders.
+    texts = run(
+        {
+            "over": "|" + "h|" * 65 + "\n|" + "-|" * 65 + "\n|x|",
+            "at": "|" + "h|" * 64 + "\n|" + "-|" * 64 + "\n|x|",
+        }
+    )
+    assert "<table" not in texts["over"]["html"] and "h|h|h" in texts["over"]["text"]
+    assert '<td>x</td><td colspan="63"></td>' in texts["at"]["html"]
