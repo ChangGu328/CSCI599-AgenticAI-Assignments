@@ -361,3 +361,48 @@ async def test_the_rendered_block_names_its_sources_and_every_table(tmp_path: Pa
     ):
         assert label in text, label
     assert rendered_block("intro\n" + text + "after\n") == ("live.json", "records.json", text)
+
+
+def test_held_out_and_cold_reports_get_their_own_groups(tmp_path: Path) -> None:
+    trace = sample_trace()
+    heldout = {
+        "target_url": "https://svc.test",
+        "suite_id": "suite-b",
+        "spend_usd": {"turns": 0.024},
+        "cases": [
+            {
+                "id": "B01",
+                "category": "corpus",
+                "records": [
+                    {
+                        "turn": 1,
+                        "first_token_s": 9.0,
+                        "done_s": 10.0,
+                        "agents": ["research"],
+                        "done": {"status": "completed", "elapsed_ms": 10000.0},
+                        "trace_events": trace,
+                    }
+                ],
+            }
+        ],
+    }
+    cold = {
+        "run": {"url": "https://svc.test", "groups": ["cold"]},
+        "extra": {"cold_samples": [{"key": "c1", "path": "post-first", "ttfb_s": 9.0}]},
+        "turns": [
+            m8_turn("c1", "2026-10-28T10:00:00+00:00", 30.0),
+            m8_turn("c2", "2026-10-28T10:00:01+00:00", 30.0),
+        ],
+    }
+    paths = [tmp_path / "heldout.json", tmp_path / "cold.json"]
+    paths[0].write_text(json.dumps(heldout))
+    paths[1].write_text(json.dumps(cold))
+    summary = records_summary(paths)
+    assert summary["heldout"]["completed"] == 1
+    assert summary["heldout"]["latency"]["retrieval_ms"]["p50"] == 300.0
+    assert summary["heldout"]["latency"]["server_ttft_ms"]["p50"] == 8510.0
+    assert summary["heldout"]["by_group"]["corpus"]["n"] == 1
+    # Cold samples are never read as concurrent, even when their intervals overlap.
+    assert summary["cold"]["completed"] == 2 and summary["concurrent"]["completed"] == 0
+    assert summary["sources"][1]["cold_samples"][0]["path"] == "post-first"
+    assert summary["sources"][0]["server_usd"] == 0.024

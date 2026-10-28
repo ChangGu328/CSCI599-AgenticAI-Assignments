@@ -545,39 +545,89 @@ def summarize(turns: Sequence[Mapping[str, Any]], group: str = "question_type") 
     }
 
 
+def from_heldout(case: Mapping[str, Any], record: Mapping[str, Any]) -> dict[str, Any]:
+    """A turn of a held-out suite run (`src/eval/heldout.py` live reports), which keeps
+    every trace event, so the server-side breakdown is complete."""
+    done = record.get("done")
+    return {
+        "key": f"{case.get('id')}#{record.get('turn')}",
+        "category": case.get("category"),
+        "status": (done or {}).get("status"),
+        "answer_status": (done or {}).get("answer_status"),
+        "client_ttfb_s": None,
+        "client_ttft_s": record.get("first_token_s"),
+        "client_total_s": record.get("done_s"),
+        **breakdown(record.get("trace_events") or [], done),
+        "agents": record.get("agents"),
+    }
+
+
 def records_summary(paths: Sequence[Path]) -> dict[str, Any]:
-    """Reuse finished live runs: the breakdown of every kept turn, sequential and
-    concurrent apart."""
+    """Reuse finished live runs: the breakdown of every kept turn, in four groups.
+
+    - `heldout`: turns of a held-out suite report (it has `cases`);
+    - `cold`: turns of a live-check report whose groups include `cold` (the first
+      request to a new instance);
+    - `concurrent`: turns whose client intervals overlap another turn's;
+    - `sequential`: every other kept turn."""
     sources = []
-    sequential: list[dict[str, Any]] = []
-    concurrent: list[dict[str, Any]] = []
+    groups: dict[str, list[dict[str, Any]]] = {
+        "sequential": [],
+        "concurrent": [],
+        "cold": [],
+        "heldout": [],
+    }
     for path in paths:
         report = json.loads(path.read_text(encoding="utf-8"))
-        turns = [from_record(t) for t in report.get("turns") or []]
-        overlap = concurrent_keys(turns)
-        for turn in turns:
-            turn["group"] = "concurrent" if turn["key"] in overlap else "sequential"
-            (concurrent if turn["key"] in overlap else sequential).append(turn)
         run = report.get("run") or {}
-        sources.append(
-            {
-                "path": path.name,
-                "sha256": sha256_of(path),
+        overlap: set[str] = set()
+        if "cases" in report:
+            turns = [from_heldout(c, r) for c in report["cases"] for r in c.get("records") or []]
+            for turn in turns:
+                turn["group"] = "heldout"
+            info = {
+                "url": report.get("target_url"),
+                "started_at": report.get("started_at_utc"),
+                "finished_at": report.get("captured_at_utc"),
+                "groups": [report.get("suite_id")],
+                "server_usd": (report.get("spend_usd") or {}).get("turns"),
+            }
+        else:
+            turns = [from_record(t) for t in report.get("turns") or []]
+            cold = "cold" in (run.get("groups") or [])
+            overlap = set() if cold else concurrent_keys(turns)
+            for turn in turns:
+                turn["group"] = (
+                    "cold" if cold else "concurrent" if turn["key"] in overlap else "sequential"
+                )
+            info = {
                 "url": run.get("url"),
                 "started_at": run.get("started_at"),
                 "finished_at": run.get("finished_at"),
                 "groups": run.get("groups"),
+                "server_usd": (report.get("spend") or {}).get("server_usd"),
+            }
+            if cold:
+                info["cold_samples"] = (report.get("extra") or {}).get("cold_samples")
+        for turn in turns:
+            groups[turn["group"]].append(turn)
+        sources.append(
+            {
+                "path": path.name,
+                "sha256": sha256_of(path),
+                **info,
                 "turns": len(turns),
                 "concurrent_turns": sorted(overlap),
-                "server_usd": (report.get("spend") or {}).get("server_usd"),
             }
         )
     return {
         "schema": SUMMARY_SCHEMA,
         "sources": sources,
-        "sequential": summarize(sequential, group="key"),
-        "concurrent": summarize(concurrent, group="key"),
-        "turns": [*sequential, *concurrent],
+        **{
+            name: summarize(turns, group="category" if name == "heldout" else "key")
+            for name, turns in groups.items()
+        },
+        "turns": [turn for turns in groups.values() for turn in turns],
     }
 
 
@@ -636,13 +686,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--url")
     parser.add_argument("--max-usd", type=float)
     parser.add_argument("--report", type=Path)
+    parser.add_argument(
+        "--source-ref", help="Where the --from-records files were read from (branch and commit)."
+    )
     args = parser.parse_args(argv)
 
     if args.from_records:
         if args.report is None or args.report.exists():
             parser.error("--from-records needs a fresh --report path")
         summary = records_summary(args.from_records)
-        _write(args.report, {**summary, "captured": provenance()})
+        captured = {**provenance(), "source_ref": args.source_ref}
+        _write(args.report, {**summary, "captured": captured})
         print(json.dumps({"sources": summary["sources"]}, indent=2))
         return 0
 
