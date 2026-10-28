@@ -14,6 +14,10 @@
   const CHAT_URL = "api/chat";
   const HEALTH_URL = "health";
   const CHUNK_URL = "api/chunks/";
+  // A tab keeps its session across a reload (G60, ADR 0049 section 7; contract: ADR 0044).
+  const SESSION_KEY = "a2.session_id";
+  const SESSION_TURNS_KEY = "a2.session_turns"; // turns this tab finished in the session
+  const historyUrl = (id) => `api/sessions/${encodeURIComponent(id)}/messages`;
 
   const AGENTS = {
     research: "Research Agent",
@@ -1056,6 +1060,10 @@
     const box = turn.view.routing;
     box.replaceChildren();
     box.appendChild(el("p", "routing-title", "Routing for this turn"));
+    if (turn.restored) {
+      box.appendChild(el("p", "routing-agents", "Restored from conversation memory: the routing and the trace were shown while this turn ran and are not stored with the conversation."));
+      return;
+    }
     const facts = routeFacts(turn);
     const routes = facts.routes.map((r) => r.route);
     const workers = facts.routes.filter((r) => r.route.next_agent !== "finish");
@@ -1316,6 +1324,7 @@
   function finishStatus(turn, outcome) {
     turn.streaming = false;
     turn.outcome = outcome;
+    if (outcome === "answered") store(SESSION_TURNS_KEY, String((Number(stored(SESSION_TURNS_KEY)) || 0) + 1));
     const elapsed = ((performance.now() - turn.started) / 1000).toFixed(1);
     const info = turn.doneInfo || {};
     let text;
@@ -1378,6 +1387,7 @@
       return;
     }
     els.formError.textContent = "";
+    if (els.notice.dataset.kind === "restore") showNotice("");
     const generation = state.generation;
     const turn = createTurn(query.trim());
     const controller = new AbortController();
@@ -1476,14 +1486,117 @@
     }
   }
 
+  // sessionStorage can be missing or throw (private mode, blocked storage); the page then
+  // works as before, with a session per page load.
+  function stored(key) {
+    try {
+      return window.sessionStorage.getItem(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function store(key, value) {
+    try {
+      window.sessionStorage.setItem(key, value);
+    } catch (_) {
+      // nothing to keep across a reload
+    }
+  }
+
+  function useSession(id) {
+    state.sessionId = id;
+    els.sessionId.textContent = id.slice(0, 8);
+    els.sessionId.title = id;
+  }
+
+  function startNewSession() {
+    const id = newSessionId();
+    store(SESSION_KEY, id);
+    store(SESSION_TURNS_KEY, "0");
+    useSession(id);
+  }
+
+  // A restored turn: the question and the answer as the user saw them, with their
+  // citations; read-only, and marked as restored (G60).
+  function restoreTurn(query, answer, citations) {
+    const turn = createTurn(query);
+    turn.restored = true;
+    turn.streaming = false;
+    turn.done = true;
+    turn.doneInfo = { status: "completed" };
+    turn.outcome = "restored";
+    turn.answer = answer || "";
+    turn.citations = Array.isArray(citations) ? citations : [];
+    turn.view.status.textContent = answer ? "Restored from conversation memory." : "Restored from conversation memory; no saved answer.";
+    turn.view.status.dataset.outcome = "restored";
+    turn.view.root.classList.add("restored");
+    addTraceEvent(turn, { type: "notice", text: "This turn was restored from conversation memory after a reload; its trace is not stored." });
+    renderAnswer(turn.view.answer, turn.answer, turn);
+    renderRouting(turn);
+    if (state.selected === turn) renderCitations(turn);
+    return turn;
+  }
+
+  async function restoreSession(id) {
+    const generation = state.generation;
+    let response;
+    let body = {};
+    try {
+      response = await fetch(historyUrl(id), { cache: "no-store" });
+      body = await response.json().catch(() => ({}));
+    } catch (error) {
+      if (state.generation === generation) showNotice("The earlier turns of this conversation could not be loaded (the server could not be reached). You can keep asking.", "restore");
+      return;
+    }
+    // Reset, or a question sent meanwhile, wins over a late restore.
+    if (state.generation !== generation || state.turns.length || state.streaming) return;
+    if (response.status === 422) {
+      startNewSession();
+      showNotice("The saved session of this tab could not be used, so a new conversation started.", "restore");
+      return;
+    }
+    if (!response.ok) {
+      showNotice(body.message || `The earlier turns of this conversation could not be loaded (HTTP ${response.status}). You can keep asking.`, "restore");
+      return;
+    }
+    const messages = Array.isArray(body.messages) ? body.messages : [];
+    if (body.status === "empty" || !messages.length) {
+      if (Number(stored(SESSION_TURNS_KEY)) > 0) showNotice("The earlier conversation of this tab is no longer stored (it may have expired), so this is a new conversation.", "restore");
+      store(SESSION_TURNS_KEY, "0");
+      return;
+    }
+    let restored = 0;
+    let pending = null;
+    for (const message of messages) {
+      if (message.role === "user") {
+        if (pending) restoreTurn(pending, "", []);
+        pending = String(message.text || "");
+        restored += 1;
+      } else if (message.role === "assistant") {
+        restoreTurn(pending === null ? "(question not stored)" : pending, String(message.text || ""), message.citations);
+        if (pending === null) restored += 1;
+        pending = null;
+      }
+    }
+    if (pending !== null) restoreTurn(pending, "", []);
+    store(SESSION_TURNS_KEY, String(restored));
+    const memory = body.memory || {};
+    const where = memory.backend === "firestore" ? "Firestore" : memory.backend === "memory" ? "in-process memory" : "conversation memory";
+    const notes = [`Continued this tab's conversation: ${plural(restored, "earlier turn")} restored from ${where}.`];
+    if (body.busy) notes.push("A reply in this conversation is still finishing; it will be saved when it ends and is not shown here yet.");
+    if (body.truncated) notes.push("Only the most recent messages are kept, so earlier ones are not shown.");
+    showNotice(notes.join(" "), "restore");
+  }
+
   function reset() {
+    // The fresh ID is stored before anything else, so a reload after Reset restores the
+    // new, empty session, never the old one (T-UI-07, G60).
+    startNewSession();
     state.generation += 1;
     if (state.streaming) state.streaming.controller.abort();
     state.streaming = null;
     setStreaming(false);
-    state.sessionId = newSessionId();
-    els.sessionId.textContent = state.sessionId.slice(0, 8);
-    els.sessionId.title = state.sessionId;
     state.turns = [];
     state.selected = null;
     for (const node of [...els.transcript.children]) if (node !== els.emptyState) node.remove();
@@ -1648,9 +1761,13 @@
     });
   }
 
-  state.sessionId = newSessionId();
-  els.sessionId.textContent = state.sessionId.slice(0, 8);
-  els.sessionId.title = state.sessionId;
+  const savedSession = stored(SESSION_KEY);
+  if (savedSession) {
+    useSession(savedSession);
+    restoreSession(savedSession);
+  } else {
+    startNewSession();
+  }
   updateCounter();
   refreshHealth();
 })();

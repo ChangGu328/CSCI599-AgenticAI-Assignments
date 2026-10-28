@@ -201,9 +201,16 @@ function response(spec, signal) {
     json: async () => spec.json || {},
   };
 }
+const historyRequests = [];
 function fetchDouble(url, options) {
   const signal = options && options.signal;
   if (url === "health") return Promise.resolve({ status: 200, ok: true, json: async () => health });
+  if (url.startsWith("api/sessions/")) {
+    historyRequests.push(url);
+    const spec = input.history || { status: 200, json: { status: "empty", messages: [] } };
+    const reply = { status: spec.status, ok: spec.status === 200, json: async () => spec.json };
+    return Promise.resolve(reply);
+  }
   if (url !== "api/chat") {
     return Promise.resolve({ status: 404, ok: false, json: async () => ({}) });
   }
@@ -222,7 +229,13 @@ function fetchDouble(url, options) {
 }
 
 // ---------------------------------------------------------------- page
+const storage = new Map(Object.entries(input.storage || {}));
 const window = {
+  sessionStorage: {
+    getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+    setItem: (k, v) => { storage.set(k, String(v)); },
+    removeItem: (k) => { storage.delete(k); },
+  },
   location: { href: "http://127.0.0.1:8765/" },
   crypto: globalThis.crypto,
   setTimeout: clock.setTimeout, clearTimeout: clock.clear,
@@ -253,6 +266,8 @@ function snapshot() {
     trace: texts(byClass(byId["trace-list"], "trace-text")),
     healthBadge: byId["health-badge"].textContent,
     query: byId.query.value,
+    storage: Object.fromEntries(storage),
+    session: byId["session-id"].title,
     sendDisabled: byId.send.disabled,
     health: byId["health-list"].children.map((li) => ({
       status: texts(byClass(li, "health-status")).join(""),
@@ -302,14 +317,21 @@ function snapshot() {
     else throw new Error(`unknown step ${step.do}`);
   }
   out.requests = requests;
+  out.historyRequests = historyRequests;
   process.stdout.write(JSON.stringify(out));
 })().catch((error) => { console.error(error && error.stack || error); process.exit(1); });
 """
 
 
-def run(steps: list[dict[str, Any]]) -> Any:
+def run(
+    steps: list[dict[str, Any]],
+    storage: dict[str, str] | None = None,
+    history: dict[str, Any] | None = None,
+) -> Any:
     assert NODE is not None
-    payload = json.dumps({"app": str(APP_JS), "steps": steps})
+    payload = json.dumps(
+        {"app": str(APP_JS), "steps": steps, "storage": storage or {}, "history": history}
+    )
     result = subprocess.run(
         [NODE, "-e", DRIVER], input=payload, capture_output=True, text=True, timeout=60
     )
@@ -1285,3 +1307,181 @@ def test_the_health_panel_names_the_usage_limits() -> None:
         "2026-10-29T00:00:00Z; this instance"
     )
     assert shot["healthBadge"] == "Degraded: Usage limits"
+
+
+# ------------------------------------------------------------------ E: reload continues (G60)
+
+KEY, TURNS = "a2.session_id", "a2.session_turns"
+OLD = "sess-0123456789abcdef"
+CITE_S1 = {
+    "marker": "S1",
+    "source_kind": "chunk",
+    "chunk_id": "pep-0008#s03-c01",
+    "pep_number": 8,
+    "title": "Style Guide for Python Code",
+    "url": "https://peps.python.org/pep-0008/",
+    "section_path": "Maximum Line Length",
+    "agent": "research",
+    "tool": "search_corpus",
+}
+
+
+def history(messages: list[dict[str, Any]], **fields: Any) -> dict[str, Any]:
+    body = {
+        "session_id": OLD,
+        "status": "ok" if messages else "empty",
+        "memory": {"backend": "firestore", "durable": True},
+        "busy": False,
+        "stored_messages": len(messages),
+        "truncated": False,
+        "messages": messages,
+    }
+    body.update(fields)
+    return {"status": 200, "json": body}
+
+
+SAVED = [
+    {"role": "user", "turn_id": "t1", "text": "What does PEP 8 say about line length?"},
+    {
+        "role": "assistant",
+        "turn_id": "t1",
+        "text": "PEP 8 limits lines to **79** characters [S1].",
+        "citations": [CITE_S1],
+    },
+    {"role": "user", "turn_id": "t2", "text": "And for docstrings?"},
+    {
+        "role": "assistant",
+        "turn_id": "t2",
+        "text": "Docstrings: 72 characters [S1].",
+        "citations": [CITE_S1],
+    },
+]
+
+
+def test_a_reload_restores_the_saved_turns_and_continues_the_session() -> None:
+    """E (G60): with a stored session the page restores the saved turns read-only, with
+    working citation markers, and the next question continues the same session."""
+    steps = [
+        {"do": "advance", "ms": 50},
+        {"do": "snapshot", "name": "restored"},
+        {"do": "respond", "frames": [["token", {"text": "Answer."}], turn_end(), done()]},
+        {"do": "send", "query": "One more question"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "continued"},
+    ]
+    out = run(steps, storage={KEY: OLD, TURNS: "2"}, history=history(SAVED))
+    shot = out["snapshots"]["restored"]
+    assert out["historyRequests"] == [f"api/sessions/{OLD}/messages"]
+    assert [t["status"] for t in shot["turns"]] == ["Restored from conversation memory."] * 2
+    assert shot["turns"][0]["answer"] == "PEP 8 limits lines to 79 characters S1."
+    assert shot["turns"][0]["chips"][0]["className"] == "marker marker-s"
+    assert not shot["turns"][0]["chips"][0]["disabled"]
+    assert shot["citations"] == 1 and shot["citationsTurn"] == "Turn 2: 1 source"
+    assert shot["turns"][1]["agents"] == (
+        "Restored from conversation memory: the routing and the trace were shown while this "
+        "turn ran and are not stored with the conversation."
+    )
+    assert shot["notice"]["text"] == (
+        "Continued this tab's conversation: 2 earlier turns restored from Firestore."
+    )
+    assert shot["session"] == OLD
+    assert out["requests"][0]["body"]["session_id"] == OLD
+    continued = out["snapshots"]["continued"]
+    assert len(continued["turns"]) == 3 and continued["notice"]["hidden"]
+    assert continued["storage"][TURNS] == "3"
+
+
+@pytest.mark.parametrize(
+    "case, storage, response, notice, keeps_id",
+    [
+        (
+            "expired",
+            {KEY: OLD, TURNS: "3"},
+            history([]),
+            "The earlier conversation of this tab is no longer stored (it may have expired), "
+            "so this is a new conversation.",
+            True,
+        ),
+        ("never_used", {KEY: OLD, TURNS: "0"}, history([]), None, True),
+        (
+            "invalid",
+            {KEY: OLD, TURNS: "1"},
+            {"status": 422, "json": {"error": "invalid_request", "message": "bad id"}},
+            "The saved session of this tab could not be used, so a new conversation started.",
+            False,
+        ),
+        (
+            "memory_unavailable",
+            {KEY: OLD, TURNS: "1"},
+            {
+                "status": 503,
+                "json": {
+                    "error": "memory_unavailable",
+                    "message": "Conversation memory could not be read (TimeoutError), so "
+                    "earlier turns cannot be shown. You can keep asking; each answer says "
+                    "whether it used earlier turns.",
+                },
+            },
+            "Conversation memory could not be read (TimeoutError), so earlier turns cannot "
+            "be shown. You can keep asking; each answer says whether it used earlier turns.",
+            True,
+        ),
+        (
+            "busy_truncated",
+            {KEY: OLD, TURNS: "5"},
+            history(SAVED[:2], busy=True, truncated=True),
+            "Continued this tab's conversation: 1 earlier turn restored from Firestore. A "
+            "reply in this conversation is still finishing; it will be saved when it ends "
+            "and is not shown here yet. Only the most recent messages are kept, so earlier "
+            "ones are not shown.",
+            True,
+        ),
+    ],
+)
+def test_the_restore_handles_each_history_answer(
+    case: str,
+    storage: dict[str, str],
+    response: dict[str, Any],
+    notice: str | None,
+    keeps_id: bool,
+) -> None:
+    """E (G60): an expired or unknown session starts fresh with a plain notice, an
+    invalid ID is replaced, a memory outage keeps the ID and says so once, and a busy
+    or truncated history says so."""
+    steps = [{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}]
+    shot = run(steps, storage=storage, history=response)["snapshots"]["s"]
+    if notice is None:
+        assert shot["notice"]["hidden"], case
+    else:
+        assert shot["notice"]["text"] == notice, case
+    assert (shot["storage"][KEY] == OLD) is keeps_id, case
+    assert shot["session"] == shot["storage"][KEY], case
+
+
+def test_reset_stores_a_fresh_session_before_a_reload() -> None:
+    """E (G60, T-UI-07): Reset writes a new session ID first, so a reload after Reset
+    restores the new, empty session and never the old one."""
+    first = run(
+        [{"do": "advance", "ms": 50}, {"do": "reset"}, {"do": "snapshot", "name": "s"}],
+        storage={KEY: OLD, TURNS: "2"},
+        history=history(SAVED),
+    )["snapshots"]["s"]
+    new_id = first["storage"][KEY]
+    assert new_id != OLD and first["storage"][TURNS] == "0" and first["turns"] == []
+    second = run(
+        [{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}],
+        storage=first["storage"],
+        history=history([]),
+    )
+    assert second["historyRequests"] == [f"api/sessions/{new_id}/messages"]
+    assert second["snapshots"]["s"]["turns"] == []
+    assert second["snapshots"]["s"]["notice"]["hidden"]
+
+
+def test_a_new_tab_starts_a_new_stored_session() -> None:
+    """E (G60): without a stored ID the page mints one, keeps it, and asks for no
+    history."""
+    out = run([{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}])
+    shot = out["snapshots"]["s"]
+    assert out["historyRequests"] == []
+    assert len(shot["storage"][KEY]) >= 32 and shot["session"] == shot["storage"][KEY]

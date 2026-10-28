@@ -31,6 +31,11 @@ Scripted behavior, chosen from words in the user's message:
   setext headings, and bare **kwargs inside a call beside a real bold);
 - anything else: the Research Agent searches the corpus.
 
+`GET /api/sessions/{id}/messages` is a LABELED DOUBLE of the M6 history endpoint (ADR 0044
+contract): it records each completed turn from the chat stream it passes through. An ID
+starting with "memoryfail" answers 503 memory_unavailable and one starting with "svcfail"
+answers 503 service_unavailable, so the page's restore can be checked in a browser.
+
 `--chat-delay N` holds every chat response for N seconds before its headers (to
 exercise the page's wake-up notice); `--word-delay` slows the answer stream.
 """
@@ -40,12 +45,14 @@ from __future__ import annotations
 import argparse
 import asyncio
 import contextlib
+import json
 import re
 import sys
 import tempfile
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]
@@ -54,6 +61,7 @@ from langchain_core.messages import AIMessage, AIMessageChunk, BaseMessage  # no
 from langchain_core.outputs import ChatGenerationChunk  # noqa: E402
 from langgraph.checkpoint.memory import InMemorySaver  # noqa: E402
 from pydantic import SecretStr  # noqa: E402
+from starlette.responses import JSONResponse  # noqa: E402
 from test_graph_doubles import (  # noqa: E402
     USAGE,
     FakeTavilyServer,
@@ -68,6 +76,7 @@ from test_rag_doubles import KeywordEmbeddings, build_sample_db, build_sample_in
 
 from src.api.app import create_app  # noqa: E402
 from src.api.runtime import LoadedSettings, Runtime, memory_status  # noqa: E402
+from src.api.sse import parse  # noqa: E402
 from src.graph import GraphDeps, build_graph  # noqa: E402
 from src.llm import LLMExecutor, Timeouts  # noqa: E402
 from src.mcp import TavilyMCP  # noqa: E402
@@ -75,6 +84,8 @@ from src.rag.retriever import open_retriever  # noqa: E402
 
 FIRST_HOP = "(no agent has run yet in this turn)"
 DOUBLE_EMBEDDINGS_KEY = "labeled-test-double-keyword-embeddings"
+SESSION_ID = re.compile(r"[A-Za-z0-9_-]{8,64}")
+HISTORY_PATH = re.compile(r"^/api/sessions/([^/]+)/messages$")
 FIRST_ROUND = "Tool calls so far:\n(none yet)"
 _QUERY = re.compile(r"(?:Current user message|User question|User message): (.*)")
 WEB_WORDS = ("latest", "news", "current")
@@ -275,6 +286,119 @@ class CrashingGraph:
                 raise RuntimeError("scripted graph failure")
 
 
+class HistoryDouble:
+    """LABELED TEST DOUBLE of GET /api/sessions/{id}/messages (the M6 contract, ADR 0044).
+
+    It records a turn when its chat stream ends with done(completed): the question, the
+    answer as streamed (a token reset clears it), and the citation frames. A stopped
+    turn records nothing, as in the real store. Not production behavior."""
+
+    def __init__(self, app: Any) -> None:
+        self.app = app
+        self.saved: dict[str, list[dict[str, Any]]] = {}
+        self.busy: set[str] = set()
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        if scope["type"] == "http":
+            match = HISTORY_PATH.match(scope["path"])
+            if match and scope["method"] == "GET":
+                await self.history(unquote(match.group(1)), scope, receive, send)
+                return
+            if scope["path"] == "/api/chat" and scope["method"] == "POST":
+                await self.chat(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+    async def history(self, session_id: str, scope: Any, receive: Any, send: Any) -> None:
+        headers = {"Cache-Control": "no-store"}
+        if not SESSION_ID.fullmatch(session_id):
+            body: dict[str, Any] = {
+                "error": "invalid_request",
+                "message": "session_id must be 8 to 64 characters of letters, digits, '-' or '_'.",
+            }
+            await JSONResponse(body, 422, headers)(scope, receive, send)
+            return
+        if session_id.startswith("memoryfail"):
+            body = {
+                "error": "memory_unavailable",
+                "message": "Conversation memory could not be read (TimeoutError), so earlier "
+                "turns cannot be shown. You can keep asking; each answer says whether it used "
+                "earlier turns.",
+            }
+            await JSONResponse(body, 503, headers)(scope, receive, send)
+            return
+        if session_id.startswith("svcfail"):
+            body = {
+                "error": "service_unavailable",
+                "message": "The assistant could not start its components (labeled double). "
+                "/health shows which dependency is affected.",
+            }
+            await JSONResponse(body, 503, headers)(scope, receive, send)
+            return
+        messages = self.saved.get(session_id, [])[-40:]
+        body = {
+            "session_id": session_id,
+            "status": "ok" if messages else "empty",
+            "memory": {"backend": "memory", "durable": False},
+            "busy": session_id in self.busy,
+            "stored_messages": len(messages),
+            "truncated": False,
+            "messages": messages,
+        }
+        await JSONResponse(body, 200, headers)(scope, receive, send)
+
+    async def chat(self, scope: Any, receive: Any, send: Any) -> None:
+        chunks: list[bytes] = []
+        more = True
+        while more:
+            message = await receive()
+            chunks.append(message.get("body", b""))
+            more = message.get("more_body", False)
+        raw = b"".join(chunks)
+        try:
+            request = json.loads(raw or b"{}")
+        except ValueError:
+            request = {}
+        session_id = str(request.get("session_id") or "")
+        streamed: list[bytes] = []
+        replayed = False
+
+        async def replay() -> Any:
+            nonlocal replayed
+            if not replayed:
+                replayed = True
+                return {"type": "http.request", "body": raw, "more_body": False}
+            return await receive()
+
+        async def tee(message: Any) -> None:
+            if message["type"] == "http.response.body":
+                streamed.append(message.get("body", b""))
+            await send(message)
+
+        self.busy.add(session_id)
+        try:
+            await self.app(scope, replay, tee)
+        finally:
+            self.busy.discard(session_id)
+        frames = parse(b"".join(streamed).decode("utf-8", "replace"))
+        if not frames or frames[-1][0] != "done" or frames[-1][1].get("status") != "completed":
+            return
+        answer = ""
+        citations: list[dict[str, Any]] = []
+        for event, data in frames:
+            if event == "token":
+                answer = "" if data.get("reset") else answer + str(data.get("text", ""))
+            elif event == "citation":
+                citations.append({k: v for k, v in data.items() if k not in ("turn_id", "seq")})
+        turn_id = str(frames[-1][1].get("turn_id") or "")
+        self.saved.setdefault(session_id, []).extend(
+            [
+                {"role": "user", "turn_id": turn_id, "text": str(request.get("query", ""))},
+                {"role": "assistant", "turn_id": turn_id, "text": answer, "citations": citations},
+            ]
+        )
+
+
 class DelayChat:
     """ASGI wrapper: hold chat responses before their headers (wake-up notice check)."""
 
@@ -345,7 +469,7 @@ def build(word_delay: float, stop_seconds: float = SLOW_STOP_SECONDS) -> tuple[A
     app = create_app(
         loaded=LoadedSettings(settings), runtime_factory=lambda _: runtime, warm_up=True
     )
-    return app, server
+    return HistoryDouble(app), server
 
 
 async def main() -> None:

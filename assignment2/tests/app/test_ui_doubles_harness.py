@@ -84,3 +84,41 @@ async def test_the_doubles_route_the_cited_examples_as_the_live_runs_did() -> No
                 if web_call:
                     assert web_call in calls, (query, calls)
                 assert frames[-1][0] == "done" and frames[-1][1]["status"] == "completed"
+
+
+@pytest.mark.asyncio
+async def test_the_history_double_answers_as_the_m6_contract() -> None:
+    """E (G60): the labeled history double returns a completed turn's question, answer,
+    and citations, and the contract's 422 and 503 answers, so the page's restore can be
+    checked in a browser."""
+    app, server = serve_ui_doubles.build(word_delay=0.0)
+    session = "sess-harness-0001"
+    async with server.running():
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://doubles.test") as client:
+            empty = (await client.get(f"/api/sessions/{session}/messages")).json()
+            chat = await client.post(
+                "/api/chat",
+                json={"query": "What does PEP 1 say about line length?", "session_id": session},
+            )
+            assert chat.status_code == 200
+            saved = await client.get(f"/api/sessions/{session}/messages")
+            invalid = await client.get("/api/sessions/x/messages")
+            down = await client.get("/api/sessions/memoryfail-0001/messages")
+            svc = await client.get("/api/sessions/svcfail-00001/messages")
+    assert empty["status"] == "empty" and empty["messages"] == []
+    body = saved.json()
+    assert saved.headers["cache-control"] == "no-store"
+    assert body["status"] == "ok" and body["busy"] is False and body["stored_messages"] == 2
+    user, assistant = body["messages"]
+    assert user == {
+        "role": "user",
+        "turn_id": assistant["turn_id"],
+        "text": "What does PEP 1 say about line length?",
+    }
+    assert "[S1]" in assistant["text"]
+    assert [c["marker"] for c in assistant["citations"]] == ["S1", "S3"]
+    assert all("turn_id" not in c and "seq" not in c for c in assistant["citations"])
+    assert invalid.status_code == 422 and invalid.json()["error"] == "invalid_request"
+    assert down.status_code == 503 and down.json()["error"] == "memory_unavailable"
+    assert svc.status_code == 503 and svc.json()["error"] == "service_unavailable"
