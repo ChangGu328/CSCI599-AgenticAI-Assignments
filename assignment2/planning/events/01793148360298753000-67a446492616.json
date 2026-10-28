@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "24aa2fcb83d5b636a63a914b48a748967ffacfa3",
+  "id": "01793148360298753000-67a446492616",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "D: every P1 state_load and state_save status (ok, empty, none, unavailable; ok, unchanged, empty, none, not_used, failed, skipped, not_checked) has a plain sentence in the Memory load and save trace rows and a phrase in the routing line; error kinds follow a plain cause (known kinds explained, unknown ones named after 'an error'); Firestore is named; the health row names the backend, durability, store state, failing operations, conversations held, and the note; tests fail on 24aa2fc.",
+  "timestamp_utc": "2026-10-28T00:46:00.298808+00:00"
+}

@@ -716,38 +716,97 @@
 
   function memoryKind(event) {
     if (!event.checkpointer) return "no checkpointer";
+    if (event.checkpointer === "AsyncFirestoreSaver") return "durable store (Firestore)";
     return event.durable ? "durable store" : "in-process memory, not durable";
   }
 
-  function memoryText(event) {
-    const kind = memoryKind(event);
-    const load = event.type === "state_load";
-    if (event.status === "none") return "No conversation memory is configured; this turn is not saved.";
-    // Plain statements of what was read; no claim about what happens next, and a
-    // read-back after the turn is reported as what memory holds, not as a save
-    // (ADR 0039, findings D11 and D12).
-    if (event.status === "unavailable") {
-      return `Conversation memory could not be read (${event.error_kind || "error"}).`;
-    }
-    if (load) {
-      return event.status === "empty" || !event.messages
-        ? `New conversation: no earlier messages (${kind}).`
-        : `Conversation memory loaded: ${plural(event.messages, "earlier message")} (${kind}).`;
-    }
-    if (event.status === "empty" || event.status === "unchanged") {
-      return `Nothing new is held in conversation memory after this turn (${kind}).`;
-    }
-    return `Conversation memory after the turn holds ${plural(event.messages || 0, "message")}${event.checkpoint_id ? ` (checkpoint ...${event.checkpoint_id})` : ""} (${kind}).`;
+  // A plain cause for an error kind, then the class name; an unknown kind is still
+  // named after a plain word (D, ADR 0049).
+  const ERROR_KINDS = {
+    TimeoutError: "timed out",
+    ConnectionError: "connection failed",
+    PermissionError: "permission denied",
+    DefaultCredentialsError: "no Google credentials",
+    ServiceUnavailable: "service unavailable",
+  };
+
+  function errorCause(kind) {
+    if (!kind) return "";
+    return ` (${ERROR_KINDS[kind] || "an error"}: ${kind})`;
   }
 
-  // The routing box's words for the after-turn read-back, as the "Memory save" trace
-  // row says them: what memory holds, not what this turn saved (R29).
+  // One plain sentence per memory status, for the "Memory load" and "Memory save" trace
+  // rows. Statuses follow the P1 degrade path (D): a read-back is reported as what memory
+  // holds, a save that did not happen says why, and the stored conversation is said to
+  // be unchanged when nothing was written (ADR 0039 D11/D12, ADR 0049 section 4).
+  function memoryText(event) {
+    const kind = memoryKind(event);
+    const cause = errorCause(event.error_kind);
+    if (event.status === "none") return "No conversation memory is configured; this turn is not saved.";
+    if (event.type === "state_load") {
+      if (event.status === "unavailable") {
+        return `Conversation memory could not be read${cause}, so this answer does not use earlier turns of the conversation.`;
+      }
+      if (event.status === "empty" || (event.status === "ok" && !event.messages)) return `New conversation: no earlier messages (${kind}).`;
+      if (event.status === "ok") return `Conversation memory loaded: ${plural(event.messages, "earlier message")} (${kind}).`;
+      return `Conversation memory before the turn reported "${event.status}"${cause} (${kind}).`;
+    }
+    switch (event.status) {
+      case "ok":
+        return `Conversation memory after the turn holds ${plural(event.messages || 0, "message")}${event.checkpoint_id ? ` (checkpoint ...${event.checkpoint_id})` : ""} (${kind}).`;
+      case "unchanged":
+        return `Nothing new was saved; conversation memory is as it was before the turn (${kind}).`;
+      case "empty":
+        return `No conversation is held in memory after this turn (${kind}).`;
+      case "not_used":
+        return `This turn was not saved, because conversation memory could not be read before it; the stored conversation is as it was (${kind}).`;
+      case "failed":
+        return `Saving this turn to conversation memory failed${cause}; the store keeps the conversation as it was before the turn (${kind}).`;
+      case "skipped":
+        return `The turn was stopped, so nothing was saved; conversation memory is as it was before the turn (${kind}).`;
+      case "not_checked":
+        return `This turn was saved${event.write === "ok" ? " (the write was confirmed)" : ""}, but reading memory back afterwards did not finish${cause}, so the number of messages held was not checked (${kind}).`;
+      case "unavailable":
+        return `Conversation memory could not be read after the turn${cause} (${kind}).`;
+      default:
+        return `Conversation memory after the turn reported "${event.status}"${cause} (${kind}).`;
+    }
+  }
+
+  // The routing box's words for the same events: what memory held before the turn and
+  // what it holds after it, not what this turn "saved" (R29, D).
+  function memoryBeforeTurn(event) {
+    if (event.status === "ok" && event.messages) return `loaded ${plural(event.messages, "earlier message")}`;
+    if (event.status === "ok" || event.status === "empty") return "new conversation";
+    if (event.status === "unavailable") return `could not be read before the turn${errorCause(event.error_kind)}, so earlier turns were not used`;
+    if (event.status === "none") return "none configured";
+    return `before the turn: ${event.status}`;
+  }
+
   function memoryAfterTurn(event) {
-    if (event.status === "ok") return `memory now holds ${plural(event.messages || 0, "message")}`;
-    if (event.status === "empty" || event.status === "unchanged") return "nothing new held after this turn";
-    if (event.status === "unavailable") return `memory could not be read after the turn (${event.error_kind || "error"})`;
-    if (event.status === "none") return "this turn is not saved";
-    return `after the turn: ${event.status}`;
+    const cause = errorCause(event.error_kind);
+    switch (event.status) {
+      case "ok":
+        return `memory now holds ${plural(event.messages || 0, "message")}`;
+      case "unchanged":
+        return "nothing new held after this turn";
+      case "empty":
+        return "nothing held after this turn";
+      case "none":
+        return "this turn is not saved";
+      case "not_used":
+        return "this turn was not saved (memory could not be read before it)";
+      case "failed":
+        return `saving this turn failed${cause}; memory is as it was`;
+      case "skipped":
+        return "the turn was stopped, so nothing was saved";
+      case "not_checked":
+        return `saved; the check afterwards did not finish${cause}`;
+      case "unavailable":
+        return `memory could not be read after the turn${cause}`;
+      default:
+        return `after the turn: ${event.status}${cause}`;
+    }
   }
 
   const TOOL_STEPS = {
@@ -1103,7 +1162,7 @@
       const line = el("p", "routing-memory");
       line.appendChild(el("span", "field", "Conversation memory: "));
       const parts = [];
-      if (load) parts.push(load.status === "ok" && load.messages ? `loaded ${plural(load.messages, "earlier message")}` : `load: ${load.status === "empty" ? "new conversation" : load.status}`);
+      if (load) parts.push(memoryBeforeTurn(load));
       if (save) parts.push(memoryAfterTurn(save));
       parts.push(memoryKind(load || save));
       line.appendChild(document.createTextNode(parts.join("; ")));
@@ -1488,7 +1547,21 @@
       if (part.last_query_error) facts.push(`last search failed (${part.last_query_error})`);
       return `${facts.join(", ")}${part.detail ? ` (${part.detail})` : ""}`;
     }
-    if (name === "conversation_memory") return part.detail || "";
+    if (name === "conversation_memory") {
+      // Backend and durability first, then the store's state and any note (D).
+      const backend = { firestore: "Firestore", memory: "In-process memory" }[part.backend] || part.backend || "";
+      const durable = part.durable === true ? "durable" : part.durable === false ? "not durable" : "";
+      const facts = [];
+      if (backend) facts.push(durable ? `${backend} (${durable})` : backend);
+      const store = part.store || {};
+      if (store.status === "degraded") facts.push(`store degraded${(store.failing || []).length ? `: ${store.failing.join(", ")} failing` : ""}`);
+      else if (store.status === "not_used_yet") facts.push("store not used yet");
+      else if (store.status) facts.push(`store ${store.status}`);
+      if (part.backend === "memory" && part.sessions !== undefined) facts.push(`${plural(part.sessions, "conversation")} held${part.session_limit ? ` of ${part.session_limit}` : ""}`);
+      if (part.note) facts.push(part.note);
+      else if (part.detail) facts.push(part.detail);
+      return facts.join("; ");
+    }
     return part.detail || "";
   }
 

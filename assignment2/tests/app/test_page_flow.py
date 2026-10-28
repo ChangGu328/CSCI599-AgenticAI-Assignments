@@ -1052,11 +1052,11 @@ def test_the_routing_memory_line_says_what_memory_holds() -> None:
     lines = [t["memory"] for t in shot["turns"]]
     kind = "in-process memory, not durable"
     assert lines == [
-        f"Conversation memory: load: new conversation; memory now holds 2 messages; {kind}",
+        f"Conversation memory: new conversation; memory now holds 2 messages; {kind}",
         f"Conversation memory: loaded 2 earlier messages; memory now holds 4 messages; {kind}",
         f"Conversation memory: loaded 4 earlier messages; nothing new held after this turn; {kind}",
         "Conversation memory: loaded 4 earlier messages; memory could not be read after the "
-        f"turn (TimeoutError); {kind}",
+        f"turn (timed out: TimeoutError); {kind}",
     ]
     for line in lines:
         assert "saved" not in line
@@ -1065,3 +1065,158 @@ def test_the_routing_memory_line_says_what_memory_holds() -> None:
         "Conversation memory after the turn holds 4 messages (checkpoint ...c3ba03e2672d) "
         f"({kind})." in shots["turn2"]["trace"]
     )
+
+
+# ------------------------------------------------------------------ D: P1 memory statuses
+
+FIRESTORE = {"checkpointer": "AsyncFirestoreSaver", "durable": True}
+FS = "durable store (Firestore)"
+
+MEMORY_CASES = [
+    # (state_load fields, state_save fields, load row, save row, routing line)
+    (
+        {"status": "ok", "messages": 2},
+        {"status": "ok", "write": "ok", "messages": 4, "checkpoint_id": "c3ba03e2672d"},
+        f"Conversation memory loaded: 2 earlier messages ({FS}).",
+        f"Conversation memory after the turn holds 4 messages (checkpoint ...c3ba03e2672d) ({FS}).",
+        f"loaded 2 earlier messages; memory now holds 4 messages; {FS}",
+    ),
+    (
+        {"status": "empty", "messages": 0},
+        {"status": "unchanged", "messages": 2},
+        f"New conversation: no earlier messages ({FS}).",
+        f"Nothing new was saved; conversation memory is as it was before the turn ({FS}).",
+        f"new conversation; nothing new held after this turn; {FS}",
+    ),
+    (
+        {"status": "empty", "messages": 0},
+        {"status": "empty", "messages": 0},
+        f"New conversation: no earlier messages ({FS}).",
+        f"No conversation is held in memory after this turn ({FS}).",
+        f"new conversation; nothing held after this turn; {FS}",
+    ),
+    (
+        {"status": "unavailable", "error_kind": "DefaultCredentialsError"},
+        {"status": "not_used"},
+        "Conversation memory could not be read (no Google credentials: "
+        "DefaultCredentialsError), so this answer does not use earlier turns of the conversation.",
+        "This turn was not saved, because conversation memory could not be read before it; "
+        f"the stored conversation is as it was ({FS}).",
+        "could not be read before the turn (no Google credentials: DefaultCredentialsError), so "
+        "earlier turns were not used; this turn was not saved (memory could not be read before "
+        f"it); {FS}",
+    ),
+    (
+        {"status": "ok", "messages": 4},
+        {"status": "failed", "error_kind": "PermissionError"},
+        f"Conversation memory loaded: 4 earlier messages ({FS}).",
+        "Saving this turn to conversation memory failed (permission denied: PermissionError); "
+        f"the store keeps the conversation as it was before the turn ({FS}).",
+        "loaded 4 earlier messages; saving this turn failed (permission denied: "
+        f"PermissionError); memory is as it was; {FS}",
+    ),
+    (
+        {"status": "ok", "messages": 4},
+        {"status": "skipped"},
+        f"Conversation memory loaded: 4 earlier messages ({FS}).",
+        "The turn was stopped, so nothing was saved; conversation memory is as it was before "
+        f"the turn ({FS}).",
+        f"loaded 4 earlier messages; the turn was stopped, so nothing was saved; {FS}",
+    ),
+    (
+        {"status": "ok", "messages": 4},
+        {"status": "not_checked", "write": "ok", "error_kind": "TimeoutError"},
+        f"Conversation memory loaded: 4 earlier messages ({FS}).",
+        "This turn was saved (the write was confirmed), but reading memory back afterwards did "
+        "not finish (timed out: TimeoutError), so the number of messages held was not checked "
+        f"({FS}).",
+        f"loaded 4 earlier messages; saved; the check afterwards did not finish (timed out: "
+        f"TimeoutError); {FS}",
+    ),
+    (
+        {"status": "ok", "messages": 4},
+        {"status": "failed", "error_kind": "QuotaExceededWeirdError"},
+        f"Conversation memory loaded: 4 earlier messages ({FS}).",
+        "Saving this turn to conversation memory failed (an error: QuotaExceededWeirdError); "
+        f"the store keeps the conversation as it was before the turn ({FS}).",
+        "loaded 4 earlier messages; saving this turn failed (an error: QuotaExceededWeirdError); "
+        f"memory is as it was; {FS}",
+    ),
+]
+
+
+@pytest.mark.parametrize("load, save, load_row, save_row, line", MEMORY_CASES)
+def test_every_memory_status_is_worded_plainly(
+    load: dict[str, Any], save: dict[str, Any], load_row: str, save_row: str, line: str
+) -> None:
+    """D: every state_load and state_save status of the P1 degrade path has a plain
+    sentence in the trace and a phrase in the routing line; an error kind follows a
+    plain cause, also an unknown one."""
+    frames = [
+        trace("turn_start", query_chars=5),
+        trace("state_load", **FIRESTORE, **load),
+        ["token", {"text": "Answer."}],
+        trace("state_save", **FIRESTORE, **save),
+        turn_end(),
+        done(),
+    ]
+    steps = [
+        {"do": "respond", "frames": frames},
+        {"do": "send", "query": "memory"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "turn"},
+    ]
+    shot = run(steps)["snapshots"]["turn"]
+    assert load_row in shot["trace"]
+    assert save_row in shot["trace"]
+    assert shot["turns"][0]["memory"] == f"Conversation memory: {line}"
+
+
+def test_the_health_panel_names_the_memory_backend_and_its_state() -> None:
+    """D: the conversation-memory row says Firestore (durable) or in-process memory (not
+    durable), the store's state with any failing operations, and the note."""
+    variants = {
+        "firestore_ok": {
+            "status": "ok",
+            "backend": "firestore",
+            "durable": True,
+            "store": {"status": "ok", "failing": []},
+            "database": "(default)",
+        },
+        "firestore_degraded": {
+            "status": "degraded",
+            "backend": "firestore",
+            "durable": True,
+            "store": {"status": "degraded", "failing": ["read", "write"]},
+            "note": "Conversation memory could not be read or saved recently.",
+        },
+        "memory_cloud_run": {
+            "status": "degraded",
+            "backend": "memory",
+            "durable": False,
+            "store": {"status": "not_used_yet", "failing": []},
+            "sessions": 3,
+            "session_limit": 500,
+            "note": "In-process memory on Cloud Run is lost when the instance is replaced.",
+        },
+    }
+    rows = {}
+    for name, part in variants.items():
+        body = {"status": part["status"], "components": {"conversation_memory": part}}
+        steps = [
+            {"do": "health", "body": body},
+            {"do": "refresh"},
+            {"do": "advance", "ms": 10},
+            {"do": "snapshot", "name": "h"},
+        ]
+        rows[name] = run(steps)["snapshots"]["h"]["health"][0]
+    assert rows["firestore_ok"]["detail"] == " - Firestore (durable); store ok"
+    assert rows["firestore_degraded"]["detail"] == (
+        " - Firestore (durable); store degraded: read, write failing; Conversation memory "
+        "could not be read or saved recently."
+    )
+    assert rows["memory_cloud_run"]["detail"] == (
+        " - In-process memory (not durable); store not used yet; 3 conversations held of 500; "
+        "In-process memory on Cloud Run is lost when the instance is replaced."
+    )
+    assert all(row["name"] == "Conversation memory" for row in rows.values())
