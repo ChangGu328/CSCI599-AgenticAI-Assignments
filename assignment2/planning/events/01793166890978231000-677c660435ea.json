@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-exact-head-checks-3b0fe84-20261028.json",
+      "sha256": "195fc44c3bead7c8a8bf9396586b43f9bfcf887e144c5f4f34a3a89d160341ee"
+    }
+  ],
+  "git_commit": "3b0fe8492162f979c2ac1eed9450c93e1a78e830",
+  "id": "01793166890978231000-677c660435ea",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Exact-head local check set at 3b0fe84 (planning/evidence/m6-exact-head-checks-3b0fe84-20261028.json): pytest 1086 passed; unittest 45 OK; ruff, format (422 files), and mypy (73 files) pass; workflow.py check passes; the standalone export of 3b0fe84 gives 1085 passed and 1 by-design skip and its workflow check passes; Gitleaks finds no leaks on the Assignment 2 history and on the full history with the reviewed baseline; every commit's staged scan passed. This commit adds only this record and the check's ledger files.",
+  "timestamp_utc": "2026-10-28T05:54:50.978260+00:00"
+}

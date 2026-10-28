@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T053118Z-m6-heldout-fail-merge-decision.md",
+      "sha256": "fc23e513ce0260909c6918be1ecba139216f864b90927e02fb0992fafd6c1706"
+    }
+  ],
+  "git_commit": "1e1e17604dedd352645b8484366a2e145ae36fa4",
+  "id": "01793167276015153000-253e42f2ded4",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Owner decision of 2026-10-28T05:31:18Z committed unchanged at planning/prompts/2026-10-28T053118Z-m6-heldout-fail-merge-decision.md (sha256 fc23e513ce0260909c6918be1ecba139216f864b90927e02fb0992fafd6c1706, verified after the copy): run 1 (suite A, local) failed by the suite's rule (9 of 12 cases, 42 of 45 criteria; A01-c4 an evaluator gap, A04-c2 no Python 3.8, A08-c1 no Python 3.6) and is recorded unchanged; M6 merges; both fixes go into a follow-up PR before the M8 freeze; M8's sealed suite B is the final acceptance. It replaces the pre-approval's condition that suite A passes with: recorded unchanged and disclosed as failed, with its causes.",
+  "timestamp_utc": "2026-10-28T06:01:16.015178+00:00"
+}
