@@ -34,10 +34,13 @@
    and the README states them) and `reproduce` on that exact ZIP. Save the build
    output, the verification report, and the reproduction report as new immutable files
    under `planning/evidence/`, and record events for them.
-4. Release linkage (T-PKG-04, ADR 0071): run `package_source.py compare --accepted
-   git:<C> --release <zip>` (C is the commit whose image passed the M8 live checks), and
-   the same comparison between C and the commit of every acceptance evidence file; every
-   comparison must show identical production files. Read the deployed revision's
+4. Release linkage (T-PKG-04, ADR 0071, ADR 0073): run `package_source.py compare
+   --accepted git:<C> --release <zip>` (C is the commit whose image passed the M8 live
+   checks), and the same production-set comparison between C and the commit of every
+   piece of evidence produced on the deployed build (M8 live checks, grader tasks, the
+   live held-out suite). Compare C with the commit of the M9a RAGAS run on the
+   application set: `compare --set application --accepted git:<C> --release
+   git:<run commit>`. Every comparison must show identical files of its set. Read the deployed revision's
    `commit-sha` label and image digest with value-free formats. Save the immutable
    release manifest with C, the ZIP's commit, the ZIP and internal-manifest digests, the
    image digest, and the revision.

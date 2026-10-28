@@ -37,7 +37,8 @@ section against the recorded results (T-PKG-05). `reproduce`
 extracts a ZIP into an empty temporary directory outside any repository, installs it,
 rebuilds what it can of the index without paid calls, runs the tests, and starts the
 app (T-PKG-03). `compare` checks that two sources (a manifest, a ZIP, or `git:<rev>`)
-have identical production files, the release-linkage rule of ADR 0071 (T-PKG-04).
+have identical production files (ADR 0071), or with `--set application` identical
+application files (ADR 0073): the release-linkage rule of T-PKG-04.
 Reports record steps, exit codes, and counts, never command output, credentials, or
 local absolute paths.
 """
@@ -135,13 +136,19 @@ ALLOWED_NAMES: Final = frozenset({".env.example"})
 # Excluded: generated, reproducible, or local-only.
 GENERATED_PREFIXES: Final = ("chroma_index/", "data/generated/")
 
-# Production files (ADR 0071): what the deployed service runs or is built from. The
-# evaluation runner in src/eval/ is not production, and no production module imports it.
-PRODUCTION_PREFIXES: Final = ("src/", "static/", "data/corpus/")
-NOT_PRODUCTION_PREFIXES: Final = ("src/eval/",)
-PRODUCTION_FILES: Final = frozenset(
-    {"main.py", "requirements.txt", "uv.lock", "pyproject.toml", ".env.example"}
-    | {"Dockerfile", ".dockerignore", ".gcloudignore", "deploy.sh"}
+# Application files (ADR 0073): the code and data that produce an answer. This is the one
+# definition; the M9 evaluation runner links its records with the same set. Evaluation
+# evidence run before the container and deployment files exist (M9a RAGAS) is linked to
+# the accepted commit on this set. The evaluation runner in src/eval/ is not part of it,
+# and no application module imports it.
+APPLICATION_PREFIXES: Final = ("src/", "static/", "data/corpus/")
+NOT_APPLICATION_PREFIXES: Final = ("src/eval/",)
+APPLICATION_FILES: Final = frozenset({"main.py", "uv.lock", "requirements.txt"})
+# Production files (ADR 0071): the application set plus what builds and deploys it. The
+# ZIP and every piece of evidence produced on the deployed build use this set.
+BUILD_AND_DEPLOY_FILES: Final = frozenset(
+    {"pyproject.toml", ".env.example", "Dockerfile", ".dockerignore", ".gcloudignore"}
+    | {"deploy.sh"}
 )
 EXCLUDED_DIRECTORIES: Final = frozenset(
     {".git", ".venv", "venv", "env", "__pycache__", ".pytest_cache", ".ruff_cache"}
@@ -705,10 +712,19 @@ def scan_check(
 # ------------------------------------------------------------- release linkage
 
 
-def is_production(path: str) -> bool:
-    if path.startswith(NOT_PRODUCTION_PREFIXES):
+def is_application(path: str) -> bool:
+    """ADR 0073: a file that produces answers (src/ without src/eval/, static/, ...)."""
+    if path.startswith(NOT_APPLICATION_PREFIXES):
         return False
-    return path in PRODUCTION_FILES or path.startswith(PRODUCTION_PREFIXES)
+    return path in APPLICATION_FILES or path.startswith(APPLICATION_PREFIXES)
+
+
+def is_production(path: str) -> bool:
+    """ADR 0071: an application file, or a file that builds or deploys the service."""
+    return is_application(path) or path in BUILD_AND_DEPLOY_FILES
+
+
+FILE_SETS: Final = {"production": is_production, "application": is_application}
 
 
 def source_digests(spec: str, root: Path = ASSIGNMENT_ROOT) -> tuple[dict[str, str], Any]:
@@ -730,25 +746,31 @@ def source_digests(spec: str, root: Path = ASSIGNMENT_ROOT) -> tuple[dict[str, s
     return {f["path"]: f["sha256"] for f in manifest["files"]}, manifest["source"]
 
 
-def compare_sources(accepted: str, release: str, root: Path = ASSIGNMENT_ROOT) -> dict[str, Any]:
-    """T-PKG-04: the release has exactly the accepted build's production files."""
+def compare_sources(
+    accepted: str, release: str, root: Path = ASSIGNMENT_ROOT, *, file_set: str = "production"
+) -> dict[str, Any]:
+    """T-PKG-04: the release has exactly the accepted build's files of one set.
+
+    `production` (ADR 0071) is for the ZIP and for evidence produced on the deployed
+    build; `application` (ADR 0073) is for evaluation evidence run before deployment.
+    """
+    member = FILE_SETS[file_set]
     base, base_source = source_digests(accepted, root)
     other, other_source = source_digests(release, root)
-    old = {p: d for p, d in base.items() if is_production(p)}
-    new = {p: d for p, d in other.items() if is_production(p)}
+    old = {p: d for p, d in base.items() if member(p)}
+    new = {p: d for p, d in other.items() if member(p)}
     added = sorted(new.keys() - old.keys())
     removed = sorted(old.keys() - new.keys())
     changed = sorted(p for p in old.keys() & new.keys() if old[p] != new[p])
     others = [
-        p
-        for p in base.keys() | other.keys()
-        if not is_production(p) and base.get(p) != other.get(p)
+        p for p in base.keys() | other.keys() if not member(p) and base.get(p) != other.get(p)
     ]
     return {
-        "check": "T-PKG-04 production-file equality (ADR 0071)",
+        "check": f"T-PKG-04 {file_set}-file equality (ADR 0071, ADR 0073)",
+        "file_set": file_set,
         "accepted": base_source,
         "release": other_source,
-        "production_files": {"accepted": len(old), "release": len(new)},
+        f"{file_set}_files": {"accepted": len(old), "release": len(new)},
         "added": added,
         "removed": removed,
         "changed": changed,
@@ -1072,6 +1094,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     compare = sub.add_parser("compare", help="Production-file equality (T-PKG-04).")
     compare.add_argument("--accepted", required=True, help="git:<rev>, a ZIP, or a manifest.")
     compare.add_argument("--release", required=True, help="git:<rev>, a ZIP, or a manifest.")
+    compare.add_argument(
+        "--set",
+        dest="file_set",
+        choices=tuple(FILE_SETS),
+        default="production",
+        help="production (the ZIP, deployed-build evidence) or application (evaluation "
+        "evidence run before deployment; ADR 0073).",
+    )
     compare.add_argument("--report", type=Path)
     args = parser.parse_args(argv)
     try:
@@ -1085,7 +1115,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             report = {k: v for k, v in report.items() if k != "files"}
         elif args.command == "compare":
-            report = compare_sources(args.accepted, args.release)
+            report = compare_sources(args.accepted, args.release, file_set=args.file_set)
             if args.report:
                 _write_report(args.report, report)
         elif args.command == "verify":

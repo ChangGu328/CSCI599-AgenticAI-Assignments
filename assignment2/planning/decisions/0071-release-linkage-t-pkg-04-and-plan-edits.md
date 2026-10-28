@@ -1,6 +1,8 @@
 # ADR 0071: Release Linkage (T-PKG-04, SUB-14) and the M10 Plan Edits
 
 - Captured at (UTC): 2026-10-28T01:14:49.434828+00:00
+- Amended by [ADR 0073](0073-application-file-set-and-adr-corrections.md): evaluation
+  evidence run before deployment is linked on the application-file set.
 - Status: accepted. The coordinating session approved this session's proposals (G61
   points 1 to 6 and plan edits 1 to 5); the approval is the coordinator's and is not
   stated to be the owner's. The production-file set below is this session's design

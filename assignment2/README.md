@@ -164,7 +164,8 @@ both secret-scan results (next section). `verify` checks a ZIP against its manif
 and rescans it; `reproduce` extracts it into an empty directory, installs, rebuilds
 what it can of the index without paid calls, runs the tests, and starts the app;
 `compare` checks that the ZIP has exactly the production files of the build that was
-deployed and accepted (ADR 0071).
+deployed and accepted (ADR 0071), or, with `--set application`, that evaluation evidence
+ran on the same application files (ADR 0073).
 
 ## Secret scanning
 

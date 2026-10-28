@@ -1,6 +1,8 @@
 # ADR 0072: The Source ZIP Keeps the Ledger Events and Discloses the Reviewed Default-Rule Findings (G35, T-PKG-05)
 
 - Captured at (UTC): 2026-10-28T01:23:57.282823+00:00
+- Corrected by [ADR 0073](0073-application-file-set-and-adr-corrections.md): the names of
+  the verify report fields in Decision 3.
 - Status: accepted. Decision 1 is the owner's (option A, 2026-10-28T01:18:14Z).
   Decision 2 (the check) is the coordinator's instruction. The tool behaviour in
   decision 3 is this session's design within both.

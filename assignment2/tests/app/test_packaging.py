@@ -32,6 +32,7 @@ from scripts.package_source import (
     classify,
     compare_sources,
     gitleaks_scan,
+    is_application,
     is_production,
     key_content,
     main,
@@ -749,3 +750,49 @@ def test_the_zip_holds_the_committed_blobs_whatever_the_git_config(
         blob = (assignment / entry["path"]).read_bytes()
         header = f"blob {len(blob)}\0".encode()
         assert hashlib.sha1(header + blob).hexdigest() == committed[entry["path"]], entry
+
+
+@pytest.mark.parametrize(
+    ("path", "application"),
+    [
+        ("src/graph/supervisor.py", True),
+        ("static/app.js", True),
+        ("data/corpus/manifest-v2.json", True),
+        ("main.py", True),
+        ("uv.lock", True),
+        ("requirements.txt", True),
+        ("src/eval/ragas_eval.py", False),
+        ("Dockerfile", False),
+        (".dockerignore", False),
+        (".gcloudignore", False),
+        ("deploy.sh", False),
+        ("pyproject.toml", False),
+        (".env.example", False),
+        ("README.md", False),
+    ],
+)
+def test_the_application_file_set(path: str, application: bool) -> None:
+    """ADR 0073: evaluation evidence run before deployment is linked on this set."""
+    assert is_application(path) is application
+    if application:
+        assert is_production(path), "the application set is part of the production set"
+
+
+def test_compare_on_the_application_set_ignores_build_and_deploy_files(tmp_path: Path) -> None:
+    """E43: M9a evidence predates the Dockerfile and deploy.sh, yet links on app files."""
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    evaluated = manifest_of(tmp_path, "evaluated", source)
+    for name in ("Dockerfile", ".dockerignore", ".gcloudignore", "deploy.sh", "pyproject.toml"):
+        (source / name).write_text("added by M7 and M8\n", encoding="utf-8")
+    (source / ".env.example").write_text("OPENAI_API_KEY=\nNEW_SETTING=\n", encoding="utf-8")
+    accepted = manifest_of(tmp_path, "accepted", source)
+    application = compare_sources(accepted, evaluated, file_set="application")
+    assert application["passed"] and application["file_set"] == "application"
+    assert application["application_files"] == {"accepted": 4, "release": 4}
+    production = compare_sources(accepted, evaluated)
+    assert not production["passed"] and ".env.example" in production["changed"]
+    (source / "src/a.py").write_text("VALUE = 8\n", encoding="utf-8")
+    later = manifest_of(tmp_path, "later", source)
+    changed = compare_sources(later, evaluated, file_set="application")
+    assert not changed["passed"] and changed["changed"] == ["src/a.py"]

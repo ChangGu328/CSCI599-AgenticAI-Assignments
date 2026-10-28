@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/test-plan-after-adr-0073-20261028.md",
+      "sha256": "4a603d63ba1f8a6b4ef9144cfe7aadc5045e3d4e68b131ad505c0b4baa652eeb"
+    }
+  ],
+  "git_commit": "7f9ea8a3104809a114a94b620c2fdaab8a7f50bf",
+  "id": "01793161156551438000-cc720c738521",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "E43 and E40: package_source.py defines is_application and is_production (application plus build and deploy files) with FILE_SETS, and compare takes --set production|application (keyword file_set); tests cover both sets and an M9a-style comparison that passes on the application set while the production set fails; T-PKG-04 and SUBMISSION_CHECKLIST step 4 name the set per evidence kind (snapshots before and after); ADR 0071 and ADR 0072 point to ADR 0073; README packaging text mentions --set application.",
+  "timestamp_utc": "2026-10-28T04:19:16.551464+00:00"
+}
