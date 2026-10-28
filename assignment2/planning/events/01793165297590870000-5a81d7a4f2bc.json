@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "34ceeed7d10add67aec3d14d01e172dda1e4a74e",
+  "id": "01793165297590870000-5a81d7a4f2bc",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M8 preparation: scripts/verify_live.py (groups smoke, full, durable, cold, settings; held-out runner; bounded requests and turns; required --max-usd with pre-turn and mid-turn caps; spend from the trace recomputed with src.llm.pricing; 429 stop; value-free gcloud reads; key-pattern scan) with the M8 development query set evaluation/m8/live_checks_v1.json and offline tests against the labeled doubles server.",
+  "timestamp_utc": "2026-10-28T05:28:17.590887+00:00"
+}
