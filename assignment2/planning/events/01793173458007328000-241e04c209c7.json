@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T074303Z-order-m7-m6fixes-m8-then-m9.md",
+      "sha256": "13dece5a6a0fa113e85a2496228b81fe8c9804e61a4e90722b443355fb6f3429"
+    }
+  ],
+  "git_commit": "fe25181d700e93d1cc8fde40542776c461a7df01",
+  "id": "01793173458007328000-241e04c209c7",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instruction 07:43:03Z (relayed by the coordinator, copied unchanged, sha256 13dece5a...): do not merge M9a now; order is M7, the M6 fixes, then the M8 deployment and live verification, then M9; M9's report is completed with the M9b live latency, TTFT, cold-start, and cost sections from the deployed build before M9 is pushed; that push, PR, and merge go to the owner for approval then; the disclose-or-rerun question is asked then. This session holds a2/m9-evaluation, unpushed.",
+  "timestamp_utc": "2026-10-28T07:44:18.007359+00:00"
+}
