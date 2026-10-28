@@ -1285,32 +1285,96 @@ def test_a_limit_refusal_shows_its_message_and_keeps_the_question(body: dict[str
     assert not [s["at"] for s in watched if not s["notice"]["hidden"]]
 
 
-def test_the_health_panel_names_the_usage_limits() -> None:
-    """F (G84): usage_limits gets a plain name and its spend, rate, and reset facts; a
-    reached limit counts as degraded in the badge and the status shows as words."""
-    part = {
-        "status": "limit_reached",
-        "turns_per_hour_per_client": 60,
-        "daily_spend_limit_usd": 5.0,
-        "spent_today_usd": 5.0123,
-        "resets_at_utc": "2026-10-29T00:00:00Z",
-        "scope": "this instance",
-    }
+LIMITS = {
+    "turns_per_hour_per_client": 60,
+    "daily_spend_limit_usd": 5.0,
+    "resets_at_utc": "2026-10-29T00:00:00Z",
+    "scope": "this instance",
+}
+USAGE_CASES = [
+    pytest.param(
+        "degraded",
+        {
+            **LIMITS,
+            "status": "degraded",
+            "state": "limit_reached",
+            "spent_today_usd": 5.0123,
+            "refused": {"rate_limited": 3, "spend_limit_reached": 2},
+            "detail": "The daily ceiling is reached.",
+        },
+        {},
+        "degraded",
+        "daily spending limit reached: new questions are refused until it resets; USD 5.01 of "
+        "USD 5.00 spent today; 60 turns per hour per address; resets 2026-10-29T00:00:00Z; "
+        "this instance; turns refused: 3 over the hourly turn limit, 2 over the daily "
+        "spending limit; The daily ceiling is reached.",
+        "Degraded: Usage limits",
+        id="limit_reached",
+    ),
+    pytest.param(
+        "ok",
+        {
+            **LIMITS,
+            "status": "ok",
+            "state": "near_limit",
+            "spent_today_usd": 4.1,
+            "refused": {"rate_limited": 0, "spend_limit_reached": 0},
+        },
+        {},
+        "ok",
+        "near the daily spending limit; USD 4.10 of USD 5.00 spent today; 60 turns per hour "
+        "per address; resets 2026-10-29T00:00:00Z; this instance; no turns refused",
+        "Service OK",
+        id="near_limit",
+    ),
+    pytest.param(
+        "degraded",
+        {
+            **LIMITS,
+            "status": "ok",
+            "state": "ok",
+            "turns_per_hour_per_client": 0,
+            "daily_spend_limit_usd": 0,
+            "spent_today_usd": 0.42,
+            "refused": {"quota_exceeded": 1},
+        },
+        {"tavily_mcp": {"status": "degraded", "detail": "unavailable"}},
+        "ok",
+        "within the limits; USD 0.42 spent today; no daily spending limit; no hourly turn "
+        "limit; resets 2026-10-29T00:00:00Z; this instance; turns refused: 1 quota exceeded",
+        "Degraded: Tavily MCP (live web search)",
+        id="limits_off_other_degraded",
+    ),
+]
+
+
+@pytest.mark.parametrize(("overall", "part", "others", "status", "detail", "badge"), USAGE_CASES)
+def test_the_health_panel_names_the_usage_limits(
+    overall: str,
+    part: dict[str, Any],
+    others: dict[str, Any],
+    status: str,
+    detail: str,
+    badge: str,
+) -> None:
+    """F (G84), contract amended 2026-10-28 (sha256 19c8a736): usage_limits gets a plain
+    name; its status is ok or degraded like every component and drives the badge only
+    when degraded; its state reads in plain words, then the spend, the rate (0 disables
+    either), the reset, the scope, and the turns refused per limit."""
     steps = [
-        {"do": "health", "body": {"status": "degraded", "components": {"usage_limits": part}}},
+        {
+            "do": "health",
+            "body": {"status": overall, "components": {**others, "usage_limits": part}},
+        },
         {"do": "refresh"},
         {"do": "advance", "ms": 10},
         {"do": "snapshot", "name": "h"},
     ]
     shot = run(steps)["snapshots"]["h"]
-    row = shot["health"][0]
-    assert row["name"] == "Usage limits"
-    assert row["status"] == "limit reached"
-    assert row["detail"] == (
-        " - USD 5.01 of USD 5.00 spent today; 60 turns per hour per address; resets "
-        "2026-10-29T00:00:00Z; this instance"
-    )
-    assert shot["healthBadge"] == "Degraded: Usage limits"
+    row = next(r for r in shot["health"] if r["name"] == "Usage limits")
+    assert row["status"] == status
+    assert row["detail"] == f" - {detail}"
+    assert shot["healthBadge"] == badge
 
 
 # ------------------------------------------------------------------ E: reload continues (G60)

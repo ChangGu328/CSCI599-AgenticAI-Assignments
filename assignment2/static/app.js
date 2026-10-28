@@ -1792,17 +1792,7 @@
       if (part.last_query_error) facts.push(`last search failed (${part.last_query_error})`);
       return `${facts.join(", ")}${part.detail ? ` (${part.detail})` : ""}`;
     }
-    if (name === "usage_limits") {
-      // Today's model spend against the daily ceiling, and the per-client turn rate (G84).
-      const facts = [];
-      const money = (value) => (Number.isFinite(Number(value)) ? `USD ${Number(value).toFixed(2)}` : null);
-      if (money(part.spent_today_usd) && money(part.daily_spend_limit_usd)) facts.push(`${money(part.spent_today_usd)} of ${money(part.daily_spend_limit_usd)} spent today`);
-      if (part.turns_per_hour_per_client) facts.push(`${part.turns_per_hour_per_client} turns per hour per address`);
-      if (part.resets_at_utc) facts.push(`resets ${part.resets_at_utc}`);
-      if (part.scope) facts.push(part.scope);
-      if (part.detail) facts.push(part.detail);
-      return facts.join("; ");
-    }
+    if (name === "usage_limits") return usageFacts(part);
     if (name === "conversation_memory") {
       // Backend and durability first, then the store's state and any note (D).
       const backend = { firestore: "Firestore", memory: "In-process memory" }[part.backend] || part.backend || "";
@@ -1821,6 +1811,43 @@
     return part.detail || "";
   }
 
+  // The usage limits (G84, contract amended 2026-10-28): its status is ok or degraded
+  // like every component, and its state says in words how close today's spend is to
+  // the daily ceiling; then the spend, the per-client turn rate (0 disables either),
+  // the reset time, the scope, and the turns refused per limit.
+  const USAGE_STATES = {
+    ok: "within the limits",
+    near_limit: "near the daily spending limit",
+    limit_reached: "daily spending limit reached: new questions are refused until it resets",
+  };
+  const REFUSALS = { rate_limited: "over the hourly turn limit", spend_limit_reached: "over the daily spending limit" };
+
+  function usageFacts(part) {
+    const facts = [];
+    const state = Object.hasOwn(USAGE_STATES, part.state) ? USAGE_STATES[part.state] : plainWords(part.state, 40);
+    if (state) facts.push(state);
+    const number = (value) => (value !== null && value !== "" && Number.isFinite(Number(value)) ? Number(value) : null);
+    const spent = number(part.spent_today_usd);
+    const ceiling = number(part.daily_spend_limit_usd);
+    if (spent !== null) {
+      facts.push(ceiling ? `USD ${spent.toFixed(2)} of USD ${ceiling.toFixed(2)} spent today` : `USD ${spent.toFixed(2)} spent today`);
+    }
+    if (ceiling === 0) facts.push("no daily spending limit");
+    const rate = number(part.turns_per_hour_per_client);
+    if (rate) facts.push(`${plural(rate, "turn")} per hour per address`);
+    else if (rate === 0) facts.push("no hourly turn limit");
+    if (part.resets_at_utc) facts.push(`resets ${part.resets_at_utc}`);
+    if (part.scope) facts.push(part.scope);
+    if (part.refused && typeof part.refused === "object") {
+      const refused = Object.entries(part.refused)
+        .filter(([, count]) => number(count))
+        .map(([code, count]) => `${number(count)} ${Object.hasOwn(REFUSALS, code) ? REFUSALS[code] : plainWords(code, 40)}`);
+      facts.push(refused.length ? `turns refused: ${refused.join(", ")}` : "no turns refused");
+    }
+    if (part.detail) facts.push(part.detail);
+    return facts.join("; ");
+  }
+
   async function refreshHealth() {
     const slow = window.setTimeout(() => {
       els.healthBadge.textContent = "Waking the server...";
@@ -1830,8 +1857,7 @@
       const response = await fetch(HEALTH_URL, { cache: "no-store" });
       const body = await response.json();
       const components = body.components || {};
-      // A reached usage limit counts as degraded in the badge, as it does overall (G84).
-      const degraded = Object.entries(components).filter(([, part]) => part && (part.status === "degraded" || part.status === "limit_reached"));
+      const degraded = Object.entries(components).filter(([, part]) => part && part.status === "degraded");
       els.healthBadge.dataset.state = body.status === "ok" ? "ok" : "degraded";
       els.healthBadge.textContent =
         body.status === "ok"
