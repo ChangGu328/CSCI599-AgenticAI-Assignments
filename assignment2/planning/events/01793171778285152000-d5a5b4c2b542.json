@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0090-snapshot-v2-20261028.md",
+      "sha256": "89bfac47f66da5c6736cd4450d6c1fcbef66c966790d2c1656a928fce34d3e21"
+    }
+  ],
+  "git_commit": "b3cec1cd2872257112ece5085509ca22aa53e4d5",
+  "id": "01793171778285152000-d5a5b4c2b542",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0090 revised (snapshot planning/evidence/adr-0090-snapshot-v2-20261028.md; the first snapshot is unchanged): the number is confirmed (the coordinator assigned 0090 to 0094 to this branch), the test fix records its delayed-suite proof, and the merge of origin/main e097961 with the linked PR #31 and #32 outcomes is noted.",
+  "timestamp_utc": "2026-10-28T07:16:18.285172+00:00"
+}

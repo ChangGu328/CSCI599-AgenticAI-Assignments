@@ -1,0 +1,102 @@
+{
+ "captured_at_utc": "2026-10-28T08:13:30.944197+00:00",
+ "record": "M7 completion addendum 2: review findings J1 to J12 as follow-ups",
+ "milestone": "M7",
+ "amends": [
+  {
+   "path": "planning/evidence/m7-completion-20261028.json",
+   "sha256": "ea90c3c960036e23f2e7abb354bb1bb201733233a5200eea77b729c3c9ba89f0"
+  },
+  {
+   "path": "planning/evidence/m7-completion-addendum-20261028.json",
+   "sha256": "a88b49281730205dc78e02530e88e7f22b9f3134828439b58a52986023905f5d"
+  }
+ ],
+ "instruction": "planning/prompts/2026-10-28T081209Z-m7-review-j1-j12-record-as-follow-ups.md (coordinator)",
+ "review": "the coordinator's hybrid review of 966e939..c7c1c8c (the owner's review depth); its output is the coordinator's file outside this repository. No blocking or major finding was confirmed; under the owner's 07:10:00Z conditional pre-approval (as relayed) the findings do not block the merge and are not fixed in M7.",
+ "follow_ups": [
+  {
+   "id": "J1",
+   "severity": "minor (finder: major; both verifiers: minor)",
+   "where": "scripts/verify_container.py:1207",
+   "finding": "The SQLite text form reads only live values (SELECT), so free pages and deleted rows are not scanned; Gitleaks skips the raw file by content type. The shipped chroma.sqlite3 has 7002 free pages of 39383 (mostly leftover metadata of deleted embeddings_queue rows). The verifiers rated it minor because this project's index build always writes a fresh collection."
+  },
+  {
+   "id": "J2",
+   "severity": "minor",
+   "where": "scripts/verify_container.py:1653",
+   "finding": "The public-corpus review maps Gitleaks line numbers with str.splitlines(), which also splits on U+2028, U+0085, form feed, and a lone carriage return, so such a value before a key row shifts the mapping."
+  },
+  {
+   "id": "J3",
+   "severity": "minor",
+   "where": "scripts/verify_container.py:2770",
+   "finding": "The leak checks scan each raw SSE text as a whole and never rejoin token frames, so a key the model repeats across token frames is missed."
+  },
+  {
+   "id": "J4",
+   "severity": "minor",
+   "where": "scripts/verify_container.py:2449",
+   "finding": "The guard on the written report scans it with Gitleaks only, which has no Tavily rule, so a failed keyed report could keep a Tavily key in a verbatim /health field."
+  },
+  {
+   "id": "J5",
+   "severity": "minor",
+   "where": "scripts/verify_container.py:94",
+   "finding": "The contract's pip rule needs 'install' right after the pip command, so an option before 'install' is not seen, and the image check exempts pip at any version."
+  },
+  {
+   "id": "J6",
+   "severity": "nit (finder: minor)",
+   "where": ".dockerignore:25",
+   "finding": "Only the env, PEM, key, p12, and pfx never rules are case-insensitive; other credential names in another letter case are ignored by Git on this machine but reach the build context."
+  },
+  {
+   "id": "J7",
+   "severity": "minor",
+   "where": "scripts/verify_container.py:3450",
+   "finding": "The suite's fallback without Git copies the raw-output folders that .gitignore names when they are nested in the allowlisted folders."
+  },
+  {
+   "id": "J8",
+   "severity": "minor",
+   "where": "tests/test_verify_container.py:947",
+   "finding": "No unit test covers the leak checks or the wiring of several fixes: reverting them leaves the 64 tests passing."
+  },
+  {
+   "id": "J9",
+   "severity": "minor",
+   "where": "src/llm/providers.py:75",
+   "finding": "The first chat turn on each instance blocks the event loop for about 1.4 to 2.2 s while the provider SDKs import synchronously (measured in the image with --cpus 1); /health and other streams wait meanwhile."
+  },
+  {
+   "id": "J10",
+   "severity": "nit (finder: minor)",
+   "where": "scripts/verify_container.py:2484",
+   "finding": "The real-value leak check compares env-file values exactly, so a value with trailing whitespace (which the app strips) would be missed."
+  },
+  {
+   "id": "J11",
+   "severity": "minor",
+   "where": "planning/evidence/m7-completion-20261028.json (m8_inputs[2])",
+   "finding": "The completion record's M8 input says to submit the Cloud Build upload with no --ignore-file 'as the deployment section says', but the deployment section and ADR 0055 (K7) say deploy.sh passes --ignore-file=.gcloudignore."
+  },
+  {
+   "id": "J12",
+   "severity": "nit",
+   "where": "scripts/verify_container.py:698",
+   "finding": "No check ties --timeout-graceful-shutdown to M6's 3 s shutdown-cancel bound (ADR 0047), so stream-at-sigterm cannot detect a mismatch."
+  }
+ ],
+ "m8_inputs": [
+  "J1: ship a SQLite file with no free pages: run VACUUM INTO on a copy of chroma.sqlite3 (and peps.sqlite) before the COPY, which also makes the image smaller (7002 of 39383 pages are free now), and have the image check fail when pragma freelist_count is above 0; or also scan the raw printable runs of every SQLite file.",
+  "J9: import the configured provider SDKs off the request path (at startup, or in the warm-up through asyncio.to_thread), and add a run check that polls /health during the first turn.",
+  "J11: deploy.sh passes --ignore-file=.gcloudignore (K7, ADR 0055; docs/sections/deployment.md), and M8's deploy check asserts that the flag is present."
+ ],
+ "corrections": [
+  "m7-completion-20261028.json m8_inputs[2] is wrong (J11): it says to submit the Cloud Build upload 'with the default .gcloudignore (no --ignore-file), as the deployment section says'. The deployment section and ADR 0055 (K7) say M8's deploy.sh passes --ignore-file=.gcloudignore, because the file protects the upload only while gcloudignore is enabled or the flag is passed. This addendum's M8 input J11 replaces it.",
+  "The T-SEC-02 (image part) wording 'no file left out' in the completion record and its addendum describes file coverage: every file in every layer was scanned, SQLite files through their live values. It does not cover SQLite free pages or deleted rows (J1). The gate's pass stands with that scope."
+ ],
+ "not_changed": "No code, test, page, image, or verifier file changes in this addendum; the follow-ups are for later work units (J1, J9, J11 in M8).",
+ "passed": true
+}

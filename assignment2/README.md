@@ -1,12 +1,18 @@
 # Assignment 2: Multi-Agent System with RAG and Orchestration
 
-Status: M0 to M5 complete (see [planning/STATUS.md](planning/STATUS.md)):
+Status: M0 to M7 complete (see [planning/STATUS.md](planning/STATUS.md)):
 dependencies locked, the RAG pipeline with chunk-level citations, the
 multi-provider router, the supervisor graph with three agents and the shared
-Tavily MCP tool, and the FastAPI SSE API with the vanilla chat page, which runs
-locally. Durable state and behavior acceptance (M6) are in progress. The
-container (M7) and the Cloud Run deployment (M8) are not built yet, and nothing
-is deployed.
+Tavily MCP tool, the FastAPI SSE API with the vanilla chat page, which runs
+locally, and durable state with resilience (M6). M6 has one disclosed failed
+check: the local held-out suite A passed 9 of 12 cases. The owner chose to
+record it unchanged and fix it in a follow-up before M8, whose sealed suite B is
+the final acceptance (planning/evidence/m6-completion-addendum-20261028.json).
+All grader tasks and live fault cases pass. The container image (M7) is built and
+verified locally on linux/arm64 and linux/amd64, including 8 chat turns with real
+providers against the container
+(planning/evidence/m7-completion-20261028.json). The Cloud Run deployment (M8) is
+not built yet, and nothing is deployed.
 
 The goal is a LangGraph supervisor with three specialized agents, RAG over a real
 corpus, Tavily Remote MCP for live knowledge, and routing across at least two LLM
@@ -81,5 +87,22 @@ app over scripted models and a fake Tavily server (not real answers):
 uv run --frozen python tests/app/serve_ui_doubles.py --port 8765
 ```
 
-Deployment, provider requirements, and cost information will be added as the
-milestones deliver them.
+## Run the container locally
+
+The `Dockerfile` builds the image Cloud Run will run: `python:3.13-slim` pinned by
+digest, a non-root user, `tini` as PID 1, and uvicorn on the injected `PORT`. The
+build copies the generated index, so build the index first (see above). From this
+directory:
+
+```sh
+docker build -t csci599-a2:local .
+docker run --rm -p 127.0.0.1:8080:8080 --env-file .env csci599-a2:local
+```
+
+Without `--env-file` the container still starts and `/health` names what is
+missing. Keys stay in `.env` and never enter the image. The image design, the
+ignore files, the container checks (`scripts/verify_container.py`), and the
+measurements are in [docs/sections/deployment.md](docs/sections/deployment.md).
+
+The Cloud Run deployment (`deploy.sh`), provider requirements, and cost
+information will be added as the milestones deliver them.

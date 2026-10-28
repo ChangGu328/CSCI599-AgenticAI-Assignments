@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "12d10e8d70f3adb8bebd3aab5599b929865d55cf",
+  "id": "01793167253626721000-8f30d63c706b",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "verify_container.py on the merged code: the base lookup rejects an image whose architecture is not the one requested (Docker returned the arm64 base for --platform linux/amd64 when the amd64 content was missing from the store); run B's paid turns do not start when the keyed health check fails; run() decodes non-UTF-8 output with replacements (pmset -g log made the run B guard raise). New test fails on 12d10e8.",
+  "timestamp_utc": "2026-10-28T06:00:53.626739+00:00"
+}

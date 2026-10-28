@@ -1,0 +1,453 @@
+static/app.js and static/styles.css at e49dd9b: f23ce444898f83b0
+....FFFFFF.......F.FFFFF                                                 [100%]
+=================================== FAILURES ===================================
+_ test_the_restore_handles_each_history_answer[busy_truncated-storage4-response4-Continued this tab's conversation: 1 earlier turn restored from Firestore. The answer that was still running when this page reloaded stops without being saved, so it is not shown here; ask again if you need it. Only the most recent messages are kept, so earlier ones are not shown.-True] _
+
+case = 'busy_truncated'
+storage = {'a2.session_id': 'sess-0123456789abcdef', 'a2.session_turns': '5'}
+response = {'status': 200, 'json': {'session_id': 'sess-0123456789abcdef', 'status': 'ok', 'memory': {'backend': 'firestore', 'durable': True}, 'busy': True, ...}}
+notice = "Continued this tab's conversation: 1 earlier turn restored from Firestore. The answer that was still running when thi...it is not shown here; ask again if you need it. Only the most recent messages are kept, so earlier ones are not shown."
+keeps_id = True
+
+    @pytest.mark.parametrize(
+        "case, storage, response, notice, keeps_id",
+        [
+            (
+                "expired",
+                {KEY: OLD, TURNS: "3"},
+                history([]),
+                "The earlier conversation of this tab is no longer stored (it may have expired), "
+                "so this is a new conversation.",
+                True,
+            ),
+            ("never_used", {KEY: OLD, TURNS: "0"}, history([]), None, True),
+            (
+                "invalid",
+                {KEY: OLD, TURNS: "1"},
+                {"status": 422, "json": {"error": "invalid_request", "message": "bad id"}},
+                "The saved session of this tab could not be used, so a new conversation started.",
+                False,
+            ),
+            (
+                "memory_unavailable",
+                {KEY: OLD, TURNS: "1"},
+                {
+                    "status": 503,
+                    "json": {
+                        "error": "memory_unavailable",
+                        "message": "Conversation memory could not be read (TimeoutError), so "
+                        "earlier turns cannot be shown. You can keep asking; each answer says "
+                        "whether it used earlier turns.",
+                    },
+                },
+                "Conversation memory could not be read (TimeoutError), so earlier turns cannot "
+                "be shown. You can keep asking; each answer says whether it used earlier turns.",
+                True,
+            ),
+            (
+                "busy_truncated",
+                {KEY: OLD, TURNS: "5"},
+                history(SAVED[:2], busy=True, truncated=True),
+                "Continued this tab's conversation: 1 earlier turn restored from Firestore. The "
+                "answer that was still running when this page reloaded stops without being "
+                "saved, so it is not shown here; ask again if you need it. Only the most recent "
+                "messages are kept, so earlier ones are not shown.",
+                True,
+            ),
+            (
+                "length_truncated",
+                {KEY: OLD, TURNS: "1"},
+                history([SAVED[0], {**SAVED[1], "text": SAVED[1]["text"] + " [...]"}], truncated=True),
+                "Continued this tab's conversation: 1 earlier turn restored from Firestore. Very "
+                'long messages are shortened; their ends are marked "[...]".',
+                True,
+            ),
+        ],
+    )
+    def test_the_restore_handles_each_history_answer(
+        case: str,
+        storage: dict[str, str],
+        response: dict[str, Any],
+        notice: str | None,
+        keeps_id: bool,
+    ) -> None:
+        """E (G60): an expired or unknown session starts fresh with a plain notice, an
+        invalid ID is replaced, a memory outage keeps the ID and says so once, and a busy
+        or truncated history says so."""
+        steps = [{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}]
+        shot = run(steps, storage=storage, history=response)["snapshots"]["s"]
+        if notice is None:
+            assert shot["notice"]["hidden"], case
+        else:
+>           assert shot["notice"]["text"] == notice, case
+E           AssertionError: busy_truncated
+E           assert 'Continued th...re not shown.' == 'Continued th...re not shown.'
+E             
+E             Skipping 65 identical leading characters in diff, use -v to show
+E             - irestore. The answer that was still running when this page reloaded stops without being saved, so it is not shown here; ask again if you need it. Only the most recent messages are kept, so earlier ones are not shown.
+E             + irestore. A reply in this conversation is still finishing; it will be saved when it ends and is not shown here yet. Only the most recent messages are kept, so earlier ones are not shown.
+
+tests/app/test_page_flow.py:1622: AssertionError
+_ test_the_restore_handles_each_history_answer[length_truncated-storage5-response5-Continued this tab's conversation: 1 earlier turn restored from Firestore. Very long messages are shortened; their ends are marked "[...]".-True] _
+
+case = 'length_truncated'
+storage = {'a2.session_id': 'sess-0123456789abcdef', 'a2.session_turns': '1'}
+response = {'status': 200, 'json': {'session_id': 'sess-0123456789abcdef', 'status': 'ok', 'memory': {'backend': 'firestore', 'durable': True}, 'busy': False, ...}}
+notice = 'Continued this tab\'s conversation: 1 earlier turn restored from Firestore. Very long messages are shortened; their ends are marked "[...]".'
+keeps_id = True
+
+    @pytest.mark.parametrize(
+        "case, storage, response, notice, keeps_id",
+        [
+            (
+                "expired",
+                {KEY: OLD, TURNS: "3"},
+                history([]),
+                "The earlier conversation of this tab is no longer stored (it may have expired), "
+                "so this is a new conversation.",
+                True,
+            ),
+            ("never_used", {KEY: OLD, TURNS: "0"}, history([]), None, True),
+            (
+                "invalid",
+                {KEY: OLD, TURNS: "1"},
+                {"status": 422, "json": {"error": "invalid_request", "message": "bad id"}},
+                "The saved session of this tab could not be used, so a new conversation started.",
+                False,
+            ),
+            (
+                "memory_unavailable",
+                {KEY: OLD, TURNS: "1"},
+                {
+                    "status": 503,
+                    "json": {
+                        "error": "memory_unavailable",
+                        "message": "Conversation memory could not be read (TimeoutError), so "
+                        "earlier turns cannot be shown. You can keep asking; each answer says "
+                        "whether it used earlier turns.",
+                    },
+                },
+                "Conversation memory could not be read (TimeoutError), so earlier turns cannot "
+                "be shown. You can keep asking; each answer says whether it used earlier turns.",
+                True,
+            ),
+            (
+                "busy_truncated",
+                {KEY: OLD, TURNS: "5"},
+                history(SAVED[:2], busy=True, truncated=True),
+                "Continued this tab's conversation: 1 earlier turn restored from Firestore. The "
+                "answer that was still running when this page reloaded stops without being "
+                "saved, so it is not shown here; ask again if you need it. Only the most recent "
+                "messages are kept, so earlier ones are not shown.",
+                True,
+            ),
+            (
+                "length_truncated",
+                {KEY: OLD, TURNS: "1"},
+                history([SAVED[0], {**SAVED[1], "text": SAVED[1]["text"] + " [...]"}], truncated=True),
+                "Continued this tab's conversation: 1 earlier turn restored from Firestore. Very "
+                'long messages are shortened; their ends are marked "[...]".',
+                True,
+            ),
+        ],
+    )
+    def test_the_restore_handles_each_history_answer(
+        case: str,
+        storage: dict[str, str],
+        response: dict[str, Any],
+        notice: str | None,
+        keeps_id: bool,
+    ) -> None:
+        """E (G60): an expired or unknown session starts fresh with a plain notice, an
+        invalid ID is replaced, a memory outage keeps the ID and says so once, and a busy
+        or truncated history says so."""
+        steps = [{"do": "advance", "ms": 50}, {"do": "snapshot", "name": "s"}]
+        shot = run(steps, storage=storage, history=response)["snapshots"]["s"]
+        if notice is None:
+            assert shot["notice"]["hidden"], case
+        else:
+>           assert shot["notice"]["text"] == notice, case
+E           AssertionError: length_truncated
+E           assert 'Continued th...re not shown.' == 'Continued th...rked "[...]".'
+E             
+E             Skipping 65 identical leading characters in diff, use -v to show
+E             - irestore. Very long messages are shortened; their ends are marked "[...]".
+E             + irestore. Only the most recent messages are kept, so earlier ones are not shown.
+
+tests/app/test_page_flow.py:1622: AssertionError
+__________ test_a_question_right_after_a_reload_retries_a_busy_reply ___________
+
+    def test_a_question_right_after_a_reload_retries_a_busy_reply() -> None:
+        """Finding 2: the answer that ran before a reload may still be stopping on the server
+        (the history says busy), so a question sent right after the reload retries the 409
+        session_busy briefly, as after Stop, and is answered."""
+        steps = [
+            {"do": "advance", "ms": 50},
+            {"do": "respond", "status": 409, "json": {"message": "busy"}, "repeatUntil": 2000},
+            {"do": "respond", "frames": answered("PEP 8 limits lines to 79 characters.")},
+            {"do": "send", "query": "What does PEP 8 say about line length?"},
+            {"do": "advance", "ms": 2500},
+            {"do": "snapshot", "name": "s"},
+        ]
+        out = run(steps, storage={KEY: OLD, TURNS: "1"}, history=history(SAVED[:2], busy=True))
+        turn = out["snapshots"]["s"]["turns"][-1]
+>       assert turn["status"].startswith("Answered in") and turn["errors"] == []
+E       AssertionError: assert (False)
+E        +  where False = <built-in method startswith of str object at 0x10924ac40>('Answered in')
+E        +    where <built-in method startswith of str object at 0x10924ac40> = 'Finished with an error after 0.0 s.'.startswith
+
+tests/app/test_page_flow.py:2317: AssertionError
+_________________ test_a_duplicated_tab_starts_its_own_session _________________
+
+    def test_a_duplicated_tab_starts_its_own_session() -> None:
+        """Finding 5: a duplicated tab copies sessionStorage. When another open tab answers
+        that it holds the saved session, this tab starts a new session (stored before
+        anything else), restores nothing of the other tab's conversation, and says why."""
+        steps = [{"do": "advance", "ms": 400}, {"do": "snapshot", "name": "s"}]
+        out = run(
+            steps,
+            storage={KEY: OLD, TURNS: "2"},
+            history=history(SAVED[:2]),
+            channel=True,
+            other_tabs=[OLD],
+        )
+        shot = out["snapshots"]["s"]
+>       assert shot["storage"][KEY] != OLD and shot["session"] == shot["storage"][KEY]
+E       AssertionError: assert ('sess-0123456789abcdef' != 'sess-0123456789abcdef')
+
+tests/app/test_page_flow.py:2334: AssertionError
+___________ test_the_tab_that_holds_a_session_claims_it_and_keeps_it ___________
+
+    def test_the_tab_that_holds_a_session_claims_it_and_keeps_it() -> None:
+        """Finding 5: with no other tab holding it, a reloaded tab keeps and restores its
+        session after the short check, and it answers a later tab that asks about it."""
+        steps = [
+            {"do": "advance", "ms": 400},
+            {"do": "snapshot", "name": "s"},
+            {"do": "who", "session": OLD},
+            {"do": "advance", "ms": 20},
+        ]
+        out = run(steps, storage={KEY: OLD, TURNS: "1"}, history=history(SAVED[:2]), channel=True)
+        shot = out["snapshots"]["s"]
+        assert shot["storage"][KEY] == OLD and out["historyRequests"] == [
+            f"api/sessions/{OLD}/messages"
+        ]
+        assert len(shot["turns"]) == 1
+        claims = [p for p in out["channelPosts"] if p["type"] == "mine"]
+>       assert [p["session"] for p in claims] == [OLD]
+E       AssertionError: assert [] == ['sess-0123456789abcdef']
+E         
+E         Right contains one more item: 'sess-0123456789abcdef'
+E         Use -v to get more diff
+
+tests/app/test_page_flow.py:2359: AssertionError
+_____ test_a_failed_history_request_does_not_cover_a_turn_already_started ______
+
+    def test_a_failed_history_request_does_not_cover_a_turn_already_started() -> None:
+        """Finding 7: when the history request fails after the user already asked, the page
+        shows no 'could not be loaded' notice over that turn."""
+        steps = [
+            {"do": "advance", "ms": 20},
+            {"do": "respond", "frames": answered("PEP 8 limits lines to 79 characters.")},
+            {"do": "send", "query": "What does PEP 8 say about line length?"},
+            {"do": "advance", "ms": 600},
+            {"do": "snapshot", "name": "s"},
+        ]
+        out = run(
+            steps,
+            storage={KEY: OLD, TURNS: "1"},
+            history={"status": 200, "reject": True, "delayMs": 300, "json": {}},
+        )
+        shot = out["snapshots"]["s"]
+        assert shot["turns"][0]["status"].startswith("Answered in")
+>       assert shot["notice"]["hidden"] or "could not be loaded" not in shot["notice"]["text"]
+E       AssertionError: assert (False or 'could not be loaded' not in 'The earlier...keep asking.'
+E         
+E         'could not be loaded' is contained here:
+E           The earlier turns of this conversation could not be loaded (the server could not be reached). You can keep asking.
+E         ?                                        +++++++++++++++++++)
+
+tests/app/test_page_flow.py:2379: AssertionError
+_ test_every_memory_status_is_worded_plainly[load7-save7-Conversation memory loaded: 4 earlier messages (durable store (Firestore)).-This turn was written to conversation memory, but the write was not confirmed and reading memory back afterwards did not finish (timed out: TimeoutError), so it is not known whether it was saved (durable store (Firestore)).-loaded 4 earlier messages; not known whether saved (the write was not confirmed and the check afterwards did not finish (timed out: TimeoutError)); durable store (Firestore)] _
+
+load = {'status': 'ok', 'messages': 4}
+save = {'status': 'not_checked', 'write': None, 'error_kind': 'TimeoutError'}
+load_row = 'Conversation memory loaded: 4 earlier messages (durable store (Firestore)).'
+save_row = 'This turn was written to conversation memory, but the write was not confirmed and reading memory back afterwards did not finish (timed out: TimeoutError), so it is not known whether it was saved (durable store (Firestore)).'
+line = 'loaded 4 earlier messages; not known whether saved (the write was not confirmed and the check afterwards did not finish (timed out: TimeoutError)); durable store (Firestore)'
+
+    @pytest.mark.parametrize("load, save, load_row, save_row, line", MEMORY_CASES)
+    def test_every_memory_status_is_worded_plainly(
+        load: dict[str, Any], save: dict[str, Any], load_row: str, save_row: str, line: str
+    ) -> None:
+        """D: every state_load and state_save status of the P1 degrade path has a plain
+        sentence in the trace and a phrase in the routing line; an error kind follows a
+        plain cause, also an unknown one."""
+        frames = [
+            trace("turn_start", query_chars=5),
+            trace("state_load", **FIRESTORE, **load),
+            ["token", {"text": "Answer."}],
+            trace("state_save", **FIRESTORE, **save),
+            turn_end(),
+            done(),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames},
+            {"do": "send", "query": "memory"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "turn"},
+        ]
+        shot = run(steps)["snapshots"]["turn"]
+        assert load_row in shot["trace"]
+>       assert save_row in shot["trace"]
+E       AssertionError: assert 'This turn was written to conversation memory, but the write was not confirmed and reading memory back afterwards did not finish (timed out: TimeoutError), so it is not known whether it was saved (durable store (Firestore)).' in ['Turn started: the question (5 characters) goes to the supervisor.', 'Conversation memory loaded: 4 earlier messages ...es held was not checked (durable store (Firestore)).', 'Turn completed: 0.6 s, 0 hops, agents: none; providers: none.']
+
+tests/app/test_page_flow.py:1270: AssertionError
+______ test_a_token_reset_shows_one_fresh_progress_line_not_the_old_list _______
+
+    def test_a_token_reset_shows_one_fresh_progress_line_not_the_old_list() -> None:
+        """Finding 7: after a token reset with no answer left, the bubble says the answer is
+        being written again instead of showing the progress lines of the discarded answer."""
+        frames = [
+            trace("turn_start", query_chars=5),
+            trace("agent_route", hop=1, next_agent="research", routing_reason="a corpus question"),
+            trace("node_start", node="research", agent="research"),
+            ["token", {"text": "A first answer"}],
+            ["token", {"reset": True, "reason": "fallback", "provider": "openai"}],
+        ]
+        steps = [
+            {"do": "respond", "frames": frames, "after": "hold"},
+            {"do": "send", "query": "What does PEP 8 say?"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "s"},
+        ]
+        turn = run(steps)["snapshots"]["s"]["turns"][0]
+>       assert turn["progress"] == ["The answer is being written again (fallback)..."]
+E       AssertionError: assert ['The supervi...ent started.'] == ['The answer ...fallback)...']
+E         
+E         At index 0 diff: 'The supervisor chose the Research Agent: a corpus question' != 'The answer is being written again (fallback)...'
+E         Left contains one more item: 'Research Agent started.'
+E         Use -v to get more diff
+
+tests/app/test_page_flow.py:2399: AssertionError
+____________ test_the_memory_note_does_not_repeat_the_backend_label ____________
+
+    def test_the_memory_note_does_not_repeat_the_backend_label() -> None:
+        """Finding 7: a note that starts with the backend's name reads without repeating it."""
+        part = {
+            "status": "ok",
+            "backend": "memory",
+            "durable": False,
+            "store": {"status": "ok", "failing": []},
+            "note": "In-process memory: a conversation lasts while this process runs.",
+        }
+        steps = [
+            {"do": "health", "body": {"status": "ok", "components": {"conversation_memory": part}}},
+            {"do": "refresh"},
+            {"do": "advance", "ms": 10},
+            {"do": "snapshot", "name": "h"},
+        ]
+        row = run(steps)["snapshots"]["h"]["health"][0]
+>       assert row["detail"] == (
+            " - In-process memory (not durable); store ok; a conversation lasts while this "
+            "process runs."
+        )
+E       AssertionError: assert ' - In-proces...process runs.' == ' - In-proces...process runs.'
+E         
+E         Skipping 36 identical leading characters in diff, use -v to show
+E         - store ok; a conversation lasts while this process runs.
+E         + store ok; In-process memory: a conversation lasts while this process runs.
+E         ?           +++++++++++++++++++
+
+tests/app/test_page_flow.py:2419: AssertionError
+______ test_indented_tables_quotes_and_rules_stay_inside_their_list_item _______
+
+    def test_indented_tables_quotes_and_rules_stay_inside_their_list_item() -> None:
+        """Finding 8 of the review of 416dca7: an indented table, blockquote, or thematic
+        break under a list item belongs to that item, so the list goes on (one <ol>, the
+        numbering kept); an unindented one still ends the list."""
+        out = run(
+            {
+                "table": "1. First\n   | a | b |\n   |---|---|\n   | 1 | 2 |\n2. Second",
+                "quote": "- One\n  > quoted\n  > more\n- Two",
+                "rule": "1. First\n   ---\n2. Second",
+                "outdented": "1. First\n| a | b |\n|---|---|\n| 1 | 2 |\n2. Second",
+            }
+        )
+        table = out["table"]["html"]
+        assert table.count("<ol>") == 1 and table.count("<li>") == 2
+>       assert table.index("<table") < table.index("Second") and "<ol start" not in table
+E       assert (52 < 200 and '<ol start' not in '<div><ol><l...></ol></div>'
+E        +  where 52 = <built-in method index of str object at 0x108d44c90>('<table')
+E        +    where <built-in method index of str object at 0x108d44c90> = '<div><ol><li>First</li></ol><div class="table-wrap"><table class="answer-table"><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table></div><ol start="2"><li>Second</li></ol></div>'.index
+E        +  and   200 = <built-in method index of str object at 0x108d44c90>('Second')
+E        +    where <built-in method index of str object at 0x108d44c90> = '<div><ol><li>First</li></ol><div class="table-wrap"><table class="answer-table"><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table></div><ol start="2"><li>Second</li></ol></div>'.index
+E         
+E         '<ol start' is contained here:
+E           ble></div><ol start="2"><li>Second</li></ol></div>
+E         ?           +++++++++)
+
+tests/app/test_page_render.py:733: AssertionError
+__________ test_a_table_body_ends_at_a_line_that_starts_another_block __________
+
+    def test_a_table_body_ends_at_a_line_that_starts_another_block() -> None:
+        """Finding 8: a heading, list item, blockquote, rule, fence, or Notes line after a
+        table starts its own block even when it holds a pipe, as in GFM."""
+        head = "| a | b |\n|---|---|\n| 1 | 2 |\n"
+        out = run(
+            {
+                "heading": head + "## Next | part",
+                "bullet": head + "- item | with pipe",
+                "quote": head + "> quoted | pipe",
+                "fence": head + "```\nx | y\n```",
+                "row": head + "| 3 | 4 |",
+            }
+        )
+        for name in ("heading", "bullet", "quote", "fence"):
+            html = out[name]["html"]
+>           assert html.count("<tr>") == 2, name
+E           AssertionError: heading
+E           assert 3 == 2
+E            +  where 3 = <built-in method count of str object at 0x109a3e2a0>('<tr>')
+E            +    where <built-in method count of str object at 0x109a3e2a0> = '<div><div class="table-wrap"><table class="answer-table"><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr><tr><td>## Next</td><td>part</td></tr></tbody></table></div></div>'.count
+
+tests/app/test_page_render.py:759: AssertionError
+_____ test_long_example_labels_and_routing_reasons_wrap_on_a_narrow_screen _____
+
+    def test_long_example_labels_and_routing_reasons_wrap_on_a_narrow_screen() -> None:
+        """Finding 6: the URL example's label and the routing box's reasons break long tokens
+        instead of overflowing at 360 px and below (checked in the browser too)."""
+        css = (ASSIGNMENT_ROOT / "static" / "styles.css").read_text(encoding="utf-8")
+        example = css[css.index(".example {") : css.index("}", css.index(".example {"))]
+>       assert "overflow-wrap: anywhere" in example and "max-width: 100%" in example
+E       AssertionError: assert ('overflow-wrap: anywhere' in '.example {\n  background: var(--surface-2);\n  color: var(--text);\n  border: 1px solid var(--border);\n  text-align: left;\n  font-size: 0.88rem;\n')
+
+tests/app/test_page_render.py:771: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/app/test_page_flow.py::test_the_restore_handles_each_history_answer[expired-storage0-response0-The earlier conversation of this tab is no longer stored (it may have expired), so this is a new conversation.-True]
+PASSED tests/app/test_page_flow.py::test_the_restore_handles_each_history_answer[never_used-storage1-response1-None-True]
+PASSED tests/app/test_page_flow.py::test_the_restore_handles_each_history_answer[invalid-storage2-response2-The saved session of this tab could not be used, so a new conversation started.-False]
+PASSED tests/app/test_page_flow.py::test_the_restore_handles_each_history_answer[memory_unavailable-storage3-response3-Conversation memory could not be read (TimeoutError), so earlier turns cannot be shown. You can keep asking; each answer says whether it used earlier turns.-True]
+PASSED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load0-save0-Conversation memory loaded: 2 earlier messages (durable store (Firestore)).-Conversation memory after the turn holds 4 messages (checkpoint ...c3ba03e2672d) (durable store (Firestore)).-loaded 2 earlier messages; memory now holds 4 messages; durable store (Firestore)]
+PASSED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load1-save1-New conversation: no earlier messages (durable store (Firestore)).-Nothing new was saved; conversation memory is as it was before the turn (durable store (Firestore)).-new conversation; nothing new held after this turn; durable store (Firestore)]
+PASSED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load2-save2-New conversation: no earlier messages (durable store (Firestore)).-No conversation is held in memory after this turn (durable store (Firestore)).-new conversation; nothing held after this turn; durable store (Firestore)]
+PASSED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load3-save3-Conversation memory could not be read (no Google credentials: DefaultCredentialsError), so this answer does not use earlier turns of the conversation.-This turn was not saved, because conversation memory could not be read before it; the stored conversation is as it was (durable store (Firestore)).-could not be read before the turn (no Google credentials: DefaultCredentialsError), so earlier turns were not used; this turn was not saved (memory could not be read before it); durable store (Firestore)]
+PASSED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load4-save4-Conversation memory loaded: 4 earlier messages (durable store (Firestore)).-Saving this turn to conversation memory failed (permission denied: PermissionError); the store keeps the conversation as it was before the turn (durable store (Firestore)).-loaded 4 earlier messages; saving this turn failed (permission denied: PermissionError); memory is as it was; durable store (Firestore)]
+PASSED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load5-save5-Conversation memory loaded: 4 earlier messages (durable store (Firestore)).-The turn was stopped, so nothing was saved; conversation memory is as it was before the turn (durable store (Firestore)).-loaded 4 earlier messages; the turn was stopped, so nothing was saved; durable store (Firestore)]
+PASSED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load6-save6-Conversation memory loaded: 4 earlier messages (durable store (Firestore)).-This turn was saved (the write was confirmed), but reading memory back afterwards did not finish (timed out: TimeoutError), so the number of messages held was not checked (durable store (Firestore)).-loaded 4 earlier messages; saved; the check afterwards did not finish (timed out: TimeoutError); durable store (Firestore)]
+PASSED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load8-save8-Conversation memory loaded: 4 earlier messages (durable store (Firestore)).-Saving this turn to conversation memory failed (an error: QuotaExceededWeirdError); the store keeps the conversation as it was before the turn (durable store (Firestore)).-loaded 4 earlier messages; saving this turn failed (an error: QuotaExceededWeirdError); memory is as it was; durable store (Firestore)]
+FAILED tests/app/test_page_flow.py::test_the_restore_handles_each_history_answer[busy_truncated-storage4-response4-Continued this tab's conversation: 1 earlier turn restored from Firestore. The answer that was still running when this page reloaded stops without being saved, so it is not shown here; ask again if you need it. Only the most recent messages are kept, so earlier ones are not shown.-True]
+FAILED tests/app/test_page_flow.py::test_the_restore_handles_each_history_answer[length_truncated-storage5-response5-Continued this tab's conversation: 1 earlier turn restored from Firestore. Very long messages are shortened; their ends are marked "[...]".-True]
+FAILED tests/app/test_page_flow.py::test_a_question_right_after_a_reload_retries_a_busy_reply
+FAILED tests/app/test_page_flow.py::test_a_duplicated_tab_starts_its_own_session
+FAILED tests/app/test_page_flow.py::test_the_tab_that_holds_a_session_claims_it_and_keeps_it
+FAILED tests/app/test_page_flow.py::test_a_failed_history_request_does_not_cover_a_turn_already_started
+FAILED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load7-save7-Conversation memory loaded: 4 earlier messages (durable store (Firestore)).-This turn was written to conversation memory, but the write was not confirmed and reading memory back afterwards did not finish (timed out: TimeoutError), so it is not known whether it was saved (durable store (Firestore)).-loaded 4 earlier messages; not known whether saved (the write was not confirmed and the check afterwards did not finish (timed out: TimeoutError)); durable store (Firestore)]
+FAILED tests/app/test_page_flow.py::test_a_token_reset_shows_one_fresh_progress_line_not_the_old_list
+FAILED tests/app/test_page_flow.py::test_the_memory_note_does_not_repeat_the_backend_label
+FAILED tests/app/test_page_render.py::test_indented_tables_quotes_and_rules_stay_inside_their_list_item
+FAILED tests/app/test_page_render.py::test_a_table_body_ends_at_a_line_that_starts_another_block
+FAILED tests/app/test_page_render.py::test_long_example_labels_and_routing_reasons_wrap_on_a_narrow_screen
+12 failed, 12 passed in 1.92s
+pytest exit: 1

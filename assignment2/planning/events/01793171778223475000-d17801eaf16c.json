@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-fixes-delayed-suite-20261028.json",
+      "sha256": "6c51bd2300bc8c5e89538bd509add2a34daacd571b0ac989fc84c8c51203c7fa"
+    }
+  ],
+  "git_commit": "b3cec1cd2872257112ece5085509ca22aa53e4d5",
+  "id": "01793171778223475000-d17801eaf16c",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Delayed-suite proof of the Tavily Retry-After test fix (planning/evidence/m6-fixes-delayed-suite-20261028.json): with a scratch plugin that waits 310 s after collection, the old test on 02d9a38 fails (its collection-time date had passed) and the full suite on a2/m6-fixes at 7e197dd passes, 1144 tests and 369 subtests.",
+  "timestamp_utc": "2026-10-28T07:16:18.223488+00:00"
+}

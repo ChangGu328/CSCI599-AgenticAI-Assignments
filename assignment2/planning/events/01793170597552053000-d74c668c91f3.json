@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "4a9fafb16e2b703a8351f7f6c9d1ceabf75b39f2",
+  "id": "01793170597552053000-d74c668c91f3",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Held-out suite A causes A04-c2 and A08-c1 (owner decision 2026-10-28T05:31:18Z): DocumentInfo carries a PEP's Python-Version values from the metadata database; search_corpus reports the header facts (status, type, created, Python-Version) of the PEPs it returns, get_document and list_documents include the Python version; the Research and Summary prompts ask to state a PEP's header facts with a marker of that PEP's chunk, and finalize rule 3 keeps them. Prompt change after the faf028b freeze: M8 refreezes. tests/app/test_m6_pep_header_facts.py: 4 of 4 tests fail on 02d9a38.",
+  "timestamp_utc": "2026-10-28T06:56:37.552067+00:00"
+}

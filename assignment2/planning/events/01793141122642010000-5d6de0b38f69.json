@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-image-v2-20261027.json",
+      "sha256": "1406ca292aedab56b86a5fe57fc146360ffec505390eccdd38232f81789e21cb"
+    }
+  ],
+  "git_commit": "a348d2f52cd0ade9e7fa3b4bc392de2531554f72",
+  "id": "01793141122642010000-5d6de0b38f69",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M7 image check v2 (full coverage) on csci599-a2:m7-a348d2f FAILED (kept unchanged): image config, history, ownership, required and forbidden paths, code identity (79 files), /app Gitleaks (0), and the venv RECORD check (22,858 files intact, none unlisted) passed; base environment entries (GPG_KEY and others) attributed to the base. Rescanning the 41,727 venv files and the 4 index .bin files that the default rules skip found 85 findings: 66 in files identical to their wheel RECORD hashes, and 19 in 8 compiled .pyc files that RECORD does not hash.",
+  "timestamp_utc": "2026-10-27T22:45:22.642022+00:00"
+}

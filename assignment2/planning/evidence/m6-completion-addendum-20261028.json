@@ -1,0 +1,37 @@
+{
+  "record": "M6 completion addendum: the owner's decisions on the failed local held-out run and the merge, and the ledger status",
+  "milestone": "M6",
+  "amends": "planning/evidence/m6-completion-20261028.json (sha256 66dc290b1ab5272cb2f8887bb673072b83da313eb6a032ac989ce553bc288d7d, commit 3b0fe84). That record is not edited. This addendum answers its open item on whether M6 counts as complete with the T-LIVE-03 result.",
+  "branch": "a2/m6-state-acceptance",
+  "frozen_commit": "faf028bfad0fef29e7e67a386f9a86c6ed912663",
+  "merged_to_main": "PR #31 merged ff037d5 (the freeze record and suite A) into main as 02d9a38 at 2026-10-28T05:49Z, under the owner's 05:41:24Z decision. Checked with git fetch: 02d9a38 is a merge of d528e58 and ff037d5, and its assignment2/ tree equals ff037d5's.",
+  "exception": {
+    "check": "T-LIVE-03 (local, held-out suite A)",
+    "result": "FAILED by the suite's pre-registered rule: 9 of 12 cases passed, 42 of 45 criteria. Recorded unchanged.",
+    "report": "planning/evidence/m6-run1-heldout-20261028.json (sha256 b478f53b27a526e5481b925462f37884995023da1959b6b7580a41b741ab2b6a), not edited",
+    "causes": [
+      "A01-c4: an evaluator gap, not a system failure. The criterion needs a /health reading taken before turn 1, and the frozen evaluator gives the judge only the readings taken after each turn.",
+      "A04-c2: the PEP 572 summary does not say the feature arrived in Python 3.8. It makes no false claim.",
+      "A08-c1: the PEP 498 answer names f-strings but not Python 3.6."
+    ],
+    "owner_decision": "2026-10-28T05:31:18Z (planning/prompts/2026-10-28T053118Z-m6-heldout-fail-merge-decision.md): record the result unchanged and merge M6. A follow-up PR fixes both problems before the M8 freeze: answers and summaries carry the key PEP metadata, such as the Python version, and the evaluator gap is closed. M8's sealed suite B (live) is the final acceptance.",
+    "held_out_protocol": "Once the follow-up fixes land, suite A becomes regression evidence: a code change made because of its result means it no longer measures held-out behavior. Suite B, run live in M8, is the acceptance."
+  },
+  "approvals": [
+    "2026-10-28T05:27:33Z (planning/prompts/2026-10-28T052733Z-m6-merge-preapproval.md, sha256 69e031ff...): the owner's pre-approval of the push, PR and merge, with conditions. The 05:31:18Z decision replaced its condition 2, suite A passes, with: recorded unchanged and disclosed as failed, with its causes.",
+    "2026-10-28T05:31:18Z (planning/prompts/2026-10-28T053118Z-m6-heldout-fail-merge-decision.md, sha256 fc23e513...): the decision above.",
+    "2026-10-28T05:41:24Z (planning/prompts/2026-10-28T054124Z-m6-merge-frozen-first-approval.md, sha256 5fd9d582...): merge the frozen code first, without the coordinator's review. The run and completion records reach main in a records-only follow-up PR. The record states that this reverses ADR 0004's full-exit-gate rule."
+  ],
+  "other_exit_checks": "Every other M6 exit check passed, as the completion record lists: T-STATE-01, T-ORCH-05, T-MCP-04 (offline and run 3), T-REL-01, T-REL-02 (offline), T-REL-03, T-SEC-03, T-SEC-05, GT-01 to GT-18 (run 2), and T-UI-01, -02, -03, -04, -06 (page part), -07.",
+  "spend": "Runs 1 to 3: USD 1.208607 of the M6 cap of 3.20 (run 1 0.604342, run 2 0.543706, run 3 0.060559). The live Firestore check cost USD 0.",
+  "ledger_status": "complete, with the T-LIVE-03 exception above (coordinator, about 2026-10-28T05:5xZ, captured in planning/prompts/2026-10-28T060200Z-m6-records-pr-and-complete-status.md). Not every exit check passed.",
+  "application_changes_after_the_freeze": "none. The commits after faf028b add only records: the freeze record, suite A, the run reports, the completion records, the check records, the README status line, and these decision records.",
+  "open_items": [
+    "Follow-up fix PR, on a new branch after the merge and before the M8 freeze: PEP metadata such as the Python version in answers and summaries (A04-c2, A08-c1), and the evaluator's /health reading before turn 1 (A01-c4).",
+    "The minor page items (review findings 2 to 6 and 8): a separate change before M8 deploys.",
+    "The AGENTS.md loop-guard sentence (ADR 0025): with the owner.",
+    "M8: instance replacement (T-LIVE-07), the TTL policy, --session-affinity, the deploy-time firestore assertion, the live spoofed X-Forwarded-For probe, the owner's confirmation of the limit defaults, and suite B.",
+    "The quick security review named in the 05:41:24Z record (history endpoint across sessions, rate-limit spoofing, stored-answer redaction) is outside this session."
+  ],
+  "note": "The routing record's file name says 06:02:00Z; it was written at about 06:01Z, and its event logs the clock time."
+}

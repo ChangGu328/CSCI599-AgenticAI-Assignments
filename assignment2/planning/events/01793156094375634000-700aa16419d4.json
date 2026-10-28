@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0055-snapshot-20261028.md",
+      "sha256": "306bccccc6ddcafd37e9b1a60bf245e2823fbdb85df900b459124da35ad0af07"
+    }
+  ],
+  "git_commit": "0fd9165ec506b3fd118548f57444666de8658b17",
+  "id": "01793156094375634000-700aa16419d4",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0055: fixes for the coordinator's review of 966e939 (K1 to K38): tini as PID 1, Gitleaks coverage of content-type skips with a self-test and a corpus-provenance review, leak checks on every captured text with a real-value check inside a helper container, strict keyed checks, the run B harness and the definition of T-CON-02's repeat of the native suites, amd64 verification, the graceful-shutdown timeout kept at 4 s against M6's 3 s cancel, and a table of superseded statements; K8 and K12 go to M6.",
+  "timestamp_utc": "2026-10-28T02:54:54.375648+00:00"
+}

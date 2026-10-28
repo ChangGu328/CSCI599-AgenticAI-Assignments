@@ -1,0 +1,157 @@
+{
+  "base_revision": "02d9a38eb3ddf4fb9c38979cb49d8d2d898fd11f",
+  "captured_at_utc": "2026-10-28T06:36:24.703351+00:00",
+  "charged_memory_mib": 531.4,
+  "check": "T-CON-02 container run",
+  "checks": {
+    "/static/app.js": 200,
+    "/static/styles.css": 200,
+    "chunk": {
+      "matches": true,
+      "status": 200
+    },
+    "head_health": 200,
+    "page": {
+      "content_type": "text/html; charset=utf-8",
+      "csp": true,
+      "status": 200
+    }
+  },
+  "cold_start_to_health_seconds": 1.939,
+  "cold_start_to_warm_seconds": 2.982,
+  "container_removed": true,
+  "dirty": false,
+  "dirty_at_end": false,
+  "dirty_paths": [],
+  "docker_args": [],
+  "env_file_passed": false,
+  "env_names": [
+    "OPENAI_API_KEY"
+  ],
+  "git_commit": "35da874b5921d34983df5b196ac49b0fa0d50efb",
+  "health": {
+    "components": {
+      "configuration": "ok",
+      "conversation_memory": "ok",
+      "frontend": "ok",
+      "graph": "ok",
+      "metadata_db": "ok",
+      "providers": "degraded",
+      "tavily_mcp": "degraded",
+      "usage_limits": "ok",
+      "vector_index": "ok"
+    },
+    "credentials_configured": {
+      "anthropic": false,
+      "google": false,
+      "openai": true,
+      "tavily": false
+    },
+    "status": "degraded",
+    "tavily_mcp": {
+      "state": "not_configured",
+      "status": "degraded"
+    },
+    "vector_index": {
+      "read_only_copy": false,
+      "status": "ok",
+      "warmup_check": "ok (16591 chunks; probe query ok, first and last vectors)"
+    },
+    "warmup": {
+      "metadata_db": "ok (745 PEPs)",
+      "state": "finished",
+      "tavily_mcp": "failed (TavilyUnavailable)",
+      "vector_index": "ok (16591 chunks; probe query ok, first and last vectors)"
+    }
+  },
+  "health_after_checks": {
+    "components": {
+      "configuration": "ok",
+      "conversation_memory": "ok",
+      "frontend": "ok",
+      "graph": "ok",
+      "metadata_db": "ok",
+      "providers": "degraded",
+      "tavily_mcp": "degraded",
+      "usage_limits": "ok",
+      "vector_index": "ok"
+    },
+    "credentials_configured": {
+      "anthropic": false,
+      "google": false,
+      "openai": true,
+      "tavily": false
+    },
+    "status": "degraded",
+    "tavily_mcp": {
+      "state": "not_configured",
+      "status": "degraded"
+    },
+    "vector_index": {
+      "read_only_copy": false,
+      "status": "ok",
+      "warmup_check": "ok (16591 chunks; probe query ok, first and last vectors)"
+    },
+    "warmup": {
+      "metadata_db": "ok (745 PEPs)",
+      "state": "finished",
+      "tavily_mcp": "failed (TavilyUnavailable)",
+      "vector_index": "ok (16591 chunks; probe query ok, first and last vectors)"
+    }
+  },
+  "image": "csci599-a2:m7-gate-35da874-amd64",
+  "image_env_names": [
+    "GPG_KEY",
+    "LANG",
+    "PATH",
+    "PYTHONDONTWRITEBYTECODE",
+    "PYTHONUNBUFFERED",
+    "PYTHON_SHA256",
+    "PYTHON_VERSION"
+  ],
+  "image_id": "sha256:3eec07b929c8ee46000b1a2e9adff500ee0fc26f8da7f3fea9bd83425c6741a2",
+  "image_id_unchanged": true,
+  "issues": [],
+  "label": "gate; linux/amd64 under emulation, timings not representative",
+  "leak_checks": {
+    "characters": 99443,
+    "gitleaks_findings": 0,
+    "sentinel_seen": false,
+    "tavily_pattern_matches": 0,
+    "texts": 9
+  },
+  "limits": {
+    "cpus": "1",
+    "memory": "1g"
+  },
+  "logs": {
+    "asgi_exceptions": 0,
+    "graceful_timeout_cancelled": false,
+    "lines": 21,
+    "shutdown_complete": true,
+    "tracebacks": 0
+  },
+  "memory_idle_mib": 277.9,
+  "memory_turn_peak_mib": null,
+  "passed": true,
+  "pid1": "/usr/bin/tini -e 143 -- sh -c exec uvicorn main:app --host 0.0.0.0 --port \"${PORT:-8080}\" --timeout-graceful-shutdown 4",
+  "pid1_read_by": "docker exec",
+  "platform": "linux/amd64",
+  "purpose": "SIGTERM while a chat stream is open: a provider stand-in (a local socket that accepts and never answers) holds the turn; shutdown must finish, with the lifespan cleanup, before Cloud Run's SIGKILL, and the client must get an error frame and done (strict: fails until M6's fix for K8 lands).",
+  "report_gitleaks_findings": 0,
+  "scenario": "stream-at-sigterm",
+  "shutdown_with_open_stream": {
+    "client_saw_end": true,
+    "exit_code": 0,
+    "frames_before_stop": 6,
+    "last_frames": [
+      "error",
+      "done"
+    ],
+    "oom_killed": false,
+    "seconds": 0.368,
+    "stream_ended_after_sigterm_seconds": 0.044,
+    "stream_open_at_sigterm": true
+  },
+  "writable_layer_mib": 253.5
+}

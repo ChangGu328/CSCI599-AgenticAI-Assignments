@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "8131294e8b81cd0e2057382bcdd57d766ec0ca5d",
+  "id": "01793153232999359000-12da27407672",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "K22/K17/K26 image check: the installed distributions are compared with the requirements.txt pins whose markers hold on the image's platform (evaluated inside the image with its own packaging; pip, from the venv, is the only allowed extra; both the arm64 and amd64 images match: 157 pins, 158 installed); label names are checked like variable names and label values scanned; the forbidden-path rules run on every layer, and a whiteout may not hide a forbidden path; the image platform is recorded.",
+  "timestamp_utc": "2026-10-28T02:07:12.999370+00:00"
+}

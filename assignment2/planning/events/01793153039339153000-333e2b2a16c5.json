@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "656160b58b18ac961204cffa17fc2b6a4a6452b2",
+  "id": "01793153039339153000-333e2b2a16c5",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Run path (completes the scenario entries committed in 656160b): K14/K20 every captured text (logs, /health, frames, page and chunk bodies, image and container metadata without the run-time Env) goes through Gitleaks (a scan that cannot run fails), a Tavily-key pattern, the sentinel check, and for --env-file a real-value check inside a helper container that prints one boolean per credential name; base-inherited entries (GPG_KEY) are scrubbed from metadata first. K27 the keys scenario requires providers, Tavily discovery, the index, and all four credentials ok. K29 run B harness: the M5 8-turn set (evaluation/m7/m5-live-set-v1.json, tied to the native evidence by hash) with per-turn spend estimate and cap, the owner's power and sleep guard, strict per-turn expectations, stop on failure, and a native comparison. K10/K35 no-network streams its turn inside the container. K21 port-9090 scenario (and the default port closed). K1 sigterm-during-startup scenario. K8 stream-at-sigterm requires error then done (fails until M6's fix). K11/K38 the writable layer counts toward 1 GiB. K26 --expect-platform. K24 a check that cannot run fails unless --allow-skip. K34 every report has label and base revision; dirty ignores ledger files.",
+  "timestamp_utc": "2026-10-28T02:03:59.339168+00:00"
+}

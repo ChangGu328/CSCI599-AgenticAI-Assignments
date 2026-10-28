@@ -107,8 +107,11 @@ def test_every_adversarial_input_finishes_quickly_on_every_path() -> None:
         """
     )
     env = dict(os.environ, PYTHONPATH=str(ASSIGNMENT_ROOT))
+    # The code goes to stdin, not `-c`: with the inputs inlined it is over 128 KiB,
+    # Linux's limit for one argument (E2BIG; found by the M7 in-image suite, ADR 0054).
     done = subprocess.run(
-        [sys.executable, "-c", code],
+        [sys.executable, "-"],
+        input=code,
         cwd=ASSIGNMENT_ROOT,
         env=env,
         capture_output=True,

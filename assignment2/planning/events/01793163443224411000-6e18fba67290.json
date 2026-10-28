@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-run-read-only-no-tmp-arm64-v2-20261028.json",
+      "sha256": "1a1e7119e17b588a7d40fa0956b58bd847faa82c0f9cd42a42b384806272e8ad"
+    }
+  ],
+  "git_commit": "fb1ba4537b30bc6bdc630085cad8097cbce4752f",
+  "id": "01793163443224411000-6e18fba67290",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "read-only-no-tmp v2 on linux/arm64 at fb1ba45 passed.",
+  "timestamp_utc": "2026-10-28T04:57:23.224425+00:00"
+}

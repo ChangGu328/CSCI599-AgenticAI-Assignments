@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "6d411acb79e5e5d8057751c175390c57012c3f67",
+  "id": "01793151587030205000-caab8fad9804",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "K4/K15/K5/K23: both never-lists now mirror the .gitignore credential, local-environment, raw-output, and cache patterns at any depth (env, PEM, and key names in any letter case); the contract requires every never rule present in each file; 37 new probes sit inside allowed directories and the context check (Docker and gcloud) excludes all 51; forbidden_paths flags those names under /app and env files anywhere, links included; tar member names keep the dot of root entries (lstrip bug). Each new test fails on 07a6479.",
+  "timestamp_utc": "2026-10-28T01:39:47.030218+00:00"
+}

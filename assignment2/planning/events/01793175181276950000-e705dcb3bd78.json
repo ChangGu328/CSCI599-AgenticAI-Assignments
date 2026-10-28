@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T081209Z-m7-review-j1-j12-record-as-follow-ups.md",
+      "sha256": "c473e87e1a2b08a28510e436284276bb1b357e00634c56748a72925f21ede610"
+    }
+  ],
+  "git_commit": "3111effb2c30dba9f56f5c537c684aa20004b542",
+  "id": "01793175181276950000-e705dcb3bd78",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator instruction captured (planning/prompts/2026-10-28T081209Z-m7-review-j1-j12-record-as-follow-ups.md): the hybrid review of 966e939..c7c1c8c confirmed no blocking or major finding; J1 to J12 are minor or nit; do not fix them now; record them as follow-ups in the completion record, with J1, J9, and J11 as M8 inputs (J1: VACUUM INTO before COPY also shrinks the image); finish the rechecks, report the final head and the PR comment draft; push nothing.",
+  "timestamp_utc": "2026-10-28T08:13:01.276968+00:00"
+}

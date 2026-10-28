@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T052016Z-m6-post-freeze-followups.md",
+      "sha256": "c91f3bf5fecb6851d4bd173622e6d6f3376407dbe4b93f05884e17f3b8101c7c"
+    }
+  ],
+  "git_commit": "de3596cc3072f6c32dc4ae7a0aa350903853cd39",
+  "id": "01793164846467876000-52572b9d6b25",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator relay after its review of 416dca7..1eec57f (no blocking or major; a2-m6 freezes): add to the post-freeze list (1) tighten the usage-limits harness test's plain-app branch against a labeled near-copy, proven with the reviewer's mutate2.py; (2) a superseding correction: 802ff9b is the finding-7 null-limit page fix, not the harness fix; (3) a superseding note on ADR 0049's stale F7 table and null-limit text; then findings 2 to 8 on top of de3596c, and report the follow-up head.",
+  "timestamp_utc": "2026-10-28T05:20:46.467893+00:00"
+}

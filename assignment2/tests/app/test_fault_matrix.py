@@ -64,6 +64,7 @@ Rows (fault; components degraded at startup / after one request):
 | state-write-error | every conversation-store write raises | none | conversation_memory |
 | state-store-hang | store reads and writes never answer | none | conversation_memory |
 | state-store-unbuildable | the store client cannot be created | none | conversation_memory |
+| state-read-in-run-error | LangGraph's in-run read raises; the pre-turn read works | none | none |
 | orchestration-supervisor-error | the supervisor step raises after an agent ran | none | none |
 | orchestration-finalize-error | the finalize step raises after its answer streamed | none | none |
 
@@ -73,7 +74,10 @@ The conversation-store rows (ADR 0040 P1) put the production `GuardedSaver`, wit
 short bounds, around labeled failing savers; the store is first used by a turn, so
 startup reports nothing for them. A failed or slow read makes the turn answer
 without memory and say so in its Notes; a failed write leaves an ordinary answer and
-is reported in `state_save` and `/health`.
+is reported in `state_save` and `/health`. A store that fails only LangGraph's own
+read at the start of the run (an intermittent fault after a good pre-turn read)
+leaves an ordinary answer with memory: that read uses the pre-turn read (review
+finding B2).
 The SIGTERM cells (`test_shutdown_sigterm[<row>]`, K8, ADR 0046) repeat the shutdown
 column with a real SIGTERM raised while the stream is open (uvicorn's own handler is
 installed; the test's base handler is a no-op, so uvicorn's re-raise after shutdown
@@ -97,6 +101,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import inspect
 import logging
 import os
 import shutil
@@ -198,6 +203,7 @@ ROWS: Final = (
     "state-write-error",
     "state-store-hang",
     "state-store-unbuildable",
+    "state-read-in-run-error",
     "orchestration-supervisor-error",
     "orchestration-finalize-error",
 )
@@ -270,6 +276,7 @@ SPECS: Final[dict[str, Row]] = {
     "state-write-error": Row("corpus", (), ("conversation_memory",), "answer"),
     "state-store-hang": Row("corpus", (), ("conversation_memory",), "notes", STATE_NOTE),
     "state-store-unbuildable": Row("corpus", (), ("conversation_memory",), "notes", STATE_NOTE),
+    "state-read-in-run-error": Row("corpus", (), (), "answer"),
     "orchestration-supervisor-error": Row(
         "data", (), (), "notes", "The supervisor could not finish its work"
     ),
@@ -284,6 +291,7 @@ STATE: Final[dict[str, tuple[str, str, str, list[str]]]] = {
     "state-write-error": ("empty", "", "failed", ["write"]),
     "state-store-hang": ("unavailable", "TimeoutError", "not_used", ["read"]),
     "state-store-unbuildable": ("unavailable", "PermissionError", "not_used", ["connect"]),
+    "state-read-in-run-error": ("empty", "", "ok", []),
 }
 
 # Tavily rows: (state and error kind at startup, the mcp_tool_call status and error
@@ -359,6 +367,13 @@ class SlowReadSaver(InMemorySaver):
         return await super().aget_tuple(config)
 
 
+def in_run_read() -> bool:
+    """True when LangGraph's run loop makes this read (its `__aenter__`)."""
+    return any(
+        frame.function == "__aenter__" and "pregel" in frame.filename for frame in inspect.stack(0)
+    )
+
+
 class FailingStore(InMemorySaver):
     """LABELED TEST DOUBLE: a conversation store whose reads or writes fail, or never
     answer, each after `OPEN_STREAM_READ_SECONDS` (so a shutdown cell's stream is
@@ -372,6 +387,8 @@ class FailingStore(InMemorySaver):
         await asyncio.sleep(OPEN_STREAM_READ_SECONDS)
         if self.row == "state-read-error":
             raise ConnectionError("scripted store outage")
+        if self.row == "state-read-in-run-error" and in_run_read():
+            raise ConnectionError("scripted intermittent store fault")
         if self.row == "state-store-hang":
             await asyncio.sleep(3600)
         return await super().aget_tuple(config)

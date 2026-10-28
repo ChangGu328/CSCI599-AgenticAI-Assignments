@@ -1,0 +1,26 @@
+"""Build a file from its base content plus a chosen subset of -U0 hunks (1-based)."""
+import re
+import sys
+
+base_path, diff_path, out_path, picks = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+chosen = {int(x) for x in picks.split(",") if x}
+base = open(base_path).read().split("\n")
+text = open(diff_path).read()
+hunks = []
+for part in re.split(r"(?m)^(?=@@ )", text)[1:]:
+    lines = part.split("\n")
+    m = re.match(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", lines[0])
+    old_start, old_len = int(m.group(1)), int(m.group(2) if m.group(2) is not None else 1)
+    removed = [l[1:] for l in lines[1:] if l.startswith("-")]
+    added = [l[1:] for l in lines[1:] if l.startswith("+")]
+    hunks.append((old_start, old_len, removed, added))
+for index in sorted(chosen, reverse=True):
+    old_start, old_len, removed, added = hunks[index - 1]
+    # With old_len 0 the hunk inserts after line old_start; otherwise it replaces lines
+    # old_start .. old_start + old_len - 1 (1-based).
+    at = old_start if old_len == 0 else old_start - 1
+    if old_len:
+        assert base[at:at + old_len] == removed, (index, base[at:at + old_len][:2], removed[:2])
+    base[at:at + old_len] = added
+open(out_path, "w").write("\n".join(base))
+print(f"{out_path}: {len(chosen)} of {len(hunks)} hunks")

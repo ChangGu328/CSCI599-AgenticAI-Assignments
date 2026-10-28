@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-suite-v2-20261027.json",
+      "sha256": "ae3a4456b48b3ae3c38cb59e33872aac09a0688bbc483453076960c3f429fcd4"
+    }
+  ],
+  "git_commit": "44a021ec35cfc8b79e0f481b6b33d5cc0e039bca",
+  "id": "01793141568284806000-a15757a01155",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M7 in-image suite v2 on csci599-a2:m7-44a021e, run alone, FAILED (kept unchanged): verify_index passed; pytest 657 passed, 12 skipped (page-render tests need node, absent by design), 1 failed: test_marker_patterns' child process got OSError E2BIG because its ~150 KB python -c argument exceeds Linux's 128 KiB per-argument limit (macOS has none).",
+  "timestamp_utc": "2026-10-27T22:52:48.284825+00:00"
+}

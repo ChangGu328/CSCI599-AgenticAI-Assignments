@@ -1,0 +1,52 @@
+{
+  "captured_at_utc": "2026-10-27T22:41:09.857173+00:00",
+  "check": "T-CON-02 native suites inside the image",
+  "dirty": true,
+  "git_commit": "a348d2f52cd0ade9e7fa3b4bc392de2531554f72",
+  "image": "csci599-a2:m7-a348d2f",
+  "issues": [
+    "the application tests failed inside the image"
+  ],
+  "label": "provisional",
+  "passed": false,
+  "pytest": {
+    "exit_code": 1,
+    "failed_tests": [
+      "tests/app/test_marker_patterns.py::test_every_adversarial_input_finishes_quickly_on_every_path",
+      "tests/app/test_requirements_pins.py::test_every_requirement_line_is_an_exact_pin_with_hashes",
+      "tests/app/test_requirements_pins.py::test_requirements_match_the_lockfile",
+      "tests/app/test_requirements_pins.py::test_direct_dependencies_are_exported_with_the_same_pin",
+      "tests/app/test_requirements_pins.py::test_handout_frameworks_are_pinned_in_requirements",
+      "tests/app/test_settings.py::test_env_example_lists_exactly_the_settings_fields",
+      "tests/app/test_settings.py::test_env_example_has_placeholders_only",
+      "tests/app/test_settings.py::test_env_example_model_ids_match_code_defaults_without_placeholders",
+      "tests/app/test_settings.py::test_llm_call_bounds_have_documented_defaults"
+    ],
+    "network": "none",
+    "summary": "9 failed, 649 passed, 12 skipped in 204.14s (0:03:24)",
+    "user": "10001:10001"
+  },
+  "repo_files_added": 1158,
+  "verify_index": {
+    "checks": {
+      "chunk_params_match_tracked_manifest": true,
+      "count_matches_index_manifest": true,
+      "count_matches_tracked_manifest": true,
+      "distance_space_cosine": true,
+      "embedding_model_recorded": true,
+      "ids_digest_matches_collection_metadata": true,
+      "ids_digest_matches_index_manifest": true,
+      "ids_digest_matches_tracked_manifest": true,
+      "ids_unique": true,
+      "lexical_index_built_for_this_vector_index": true,
+      "lexical_index_rows_match_index": true,
+      "metadata_db_chunks_match_index": true,
+      "query_model_equals_index_model": true,
+      "texts_digest_recorded_consistently": true,
+      "vector_size_equals_recorded_dimension": true
+    },
+    "exit_code": 0,
+    "issues": [],
+    "passed": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0090-snapshot-20261028.md",
+      "sha256": "d3d7d352069a2e54949dfe99d50f4ef1d2fc24f187a06b5cb2e482931f842e52"
+    }
+  ],
+  "git_commit": "cb9372ed80357a1918a0efadcd210e2b57fb2e75",
+  "id": "01793170904012301000-7625e586740f",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0090 (planning/decisions/0090-m6-review-fixes.md, snapshot planning/evidence/adr-0090-snapshot-20261028.md): how each faf028b review finding B1 to B23 and the suite-A causes A01-c4, A04-c2, A08-c1 are fixed on a2/m6-fixes, the alternatives rejected, and the consequences: the faf028b freeze is stale (prompts, evaluator, and judge prompt changed), M8 refreezes before suite B, suite A is regression evidence only, and the judge estimate rises to USD 0.05 per case. The number 0090 is outside every assigned range, pending the coordinator's confirmation.",
+  "timestamp_utc": "2026-10-28T07:01:44.012315+00:00"
+}
