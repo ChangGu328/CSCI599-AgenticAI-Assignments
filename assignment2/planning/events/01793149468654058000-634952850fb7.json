@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "fb99fdf98eebcc6691f50fdc91c646d50ab687a8",
+  "id": "01793149468654058000-634952850fb7",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Network incident during G3 development (2026-10-28 about 00:57Z): one run of a draft offline test (an AsyncFirestoreSaver.aput_writes call that checks existing documents) sent one gRPC request to Firestore's public endpoint with anonymous credentials and the placeholder project ID demo-offline-test; no credential and no conversation data were sent, and Google rejected it with PermissionDenied. Cause: the test network guard in tests/app/conftest.py patched only Python socket functions, and gRPC resolves and connects in its own C core. The draft test was changed to stub the read, and the guard is extended in the next commit.",
+  "timestamp_utc": "2026-10-28T01:04:28.654079+00:00"
+}

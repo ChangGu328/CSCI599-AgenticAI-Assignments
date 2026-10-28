@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-regression-power-v4-20261028.json",
+      "sha256": "fb898b227c5177bc0ca1cbce2827cb5ade86209791b8f53bba9e2a6c2f52a668"
+    }
+  ],
+  "git_commit": "da7021bd785918e8185ff9382c9f112866e8c36f",
+  "id": "01793150514482533000-8023875dcde0",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Regression power v4 (planning/evidence/m6-regression-power-v4-20261028.json): every ADR 0044 item has a new test that fails on d528e58 (G36 17 of 18, G16 6 of 10, G74 the Cloud Run test, G40 the warm-up test, G65 4 of 9, G44 1 of 1, G4 2 of 2, G3 3 of 4, G60 9 of 9, G84 6 of 6, G1/G68 5 of 5, G70/G78 3 of 3; the gRPC guard's channel test fails against the old conftest), and passes on the head; the controls are named.",
+  "timestamp_utc": "2026-10-28T01:21:54.482559+00:00"
+}

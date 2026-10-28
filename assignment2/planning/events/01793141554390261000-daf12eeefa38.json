@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "d293613deb3c03a1a730d1dbf779d11715b7ba35",
+  "id": "01793141554390261000-daf12eeefa38",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M6 durable-state degrade path (ADR 0040 P1, P2; fixes R4, R5, R6): the runtime wires the Firestore saver (STATE_BACKEND=firestore, client built lazily, TTL 30 days) or in-process memory, both behind GuardedSaver; a turn whose pre-turn read fails or times out (at most a tenth of the turn deadline) runs without a checkpointer, answers without memory, saves nothing, and says so in its Notes; a saved turn writes once at its end (durability exit), state_save reports the write's own outcome (ok, failed, skipped, not_used, not_checked), a stopped turn writes nothing, older checkpoints are pruned, and store work after the answer ends at most 5 s after the deadline; /health reports the store's latest outcomes; stored messages are bounded to 40 and 400,000 characters. Two earlier tests change their asserted outcome (ADR 0039's interim turn failure and unavailable read-back). The reviewers' gate-state probe behind the guard: hang_write now completes with state_save failed (was turn_timeout at deadline + 20 s), slow_read 2.5 s uses memory, hang_read_first answers in 0.3 s with a Notes line.",
+  "timestamp_utc": "2026-10-27T22:52:34.390283+00:00"
+}

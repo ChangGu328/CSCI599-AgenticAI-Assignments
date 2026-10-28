@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "9caa829027f0d3ab31f85620a683fade84338da4",
+  "id": "01793146161480573000-103ffbf85fa6",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Live T-MCP-04 fault tool (run 3, owner budget cap 0.40): src/eval/mcp_faults.py plans with no call, and online runs three full graph turns with real providers and Tavily: a loopback fault proxy passes discovery through to the real server and answers tools/call with 502 (no credit), or forwards it and cuts the response after its headers; and a closed loopback port as the endpoint; each turn must complete with Notes naming the failed web search and dependency_status Tavily degraded; per-turn spend guard; the proxy keeps no log and the HTTP loggers are silenced. tests/app/test_m6_mcp_faults_tool.py covers the proxy offline in front of the labeled fake MCP server (a cut response reaches the MCP client as a call timeout). Added to the freeze's evaluator list. Not run live.",
+  "timestamp_utc": "2026-10-28T00:09:21.480587+00:00"
+}

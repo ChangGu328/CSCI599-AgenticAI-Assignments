@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-firestore-live-dry-run-20261028.json",
+      "sha256": "0dda4f25d089097744507b2517d6d1c14f69eb3bcff9f95648a87e2dcc786157"
+    }
+  ],
+  "git_commit": "d7dfb80b6a9650e0a63d76096a23466b4507d35d",
+  "id": "01793152709342659000-9685b336cca4",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Emulator dry run of the live mode (planning/evidence/m6-firestore-live-dry-run-20261028.json, demo-csci599-a2, no credential, local emulator only): passed; cross-process continuation, isolation, pruning (9 checkpoints to 1), expire_at on all 5 remaining documents; 110 writes in all (60 sets in the child processes, 50 deletes by pruning and cleanup), under the bound of 150; 18 documents found before cleanup, none left. The emulator mode itself passed again after the edit.",
+  "timestamp_utc": "2026-10-28T01:58:29.342676+00:00"
+}

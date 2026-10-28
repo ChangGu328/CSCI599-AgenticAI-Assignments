@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T222711Z-m6-page-split-sealed-heldout-and-p1-p12.md",
+      "sha256": "81e5b26beb4b78a7fd4256f8a31b46a6a9a6caa9e446286df364f7c30035e9fc"
+    }
+  ],
+  "git_commit": "1f9b10d4d900fef485e21450a74a33d5826c3f03",
+  "id": "01793140091684169000-fc415ae2aebd",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions relayed by the coordinator (2026-10-27T21:37:53Z): the M5 page fixes move to session a2-m6-ui and merge into M6 later; M7 is prepared in its own session; the coordinator does the GCP preparation and the D8 SSE pre-check; two fresh agents pre-author sealed held-out suites handed over after the M6 freeze. Coordinator answers: ADR 0040 P1 to P12 agreed with conditions; R21 and R22 fixed in M6; ADR ranges 0040 to 0047 for this session.",
+  "timestamp_utc": "2026-10-27T22:28:11.684183+00:00"
+}

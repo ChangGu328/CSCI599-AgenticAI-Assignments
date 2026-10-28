@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-gitleaks-r21-review-20261027.json",
+      "sha256": "04a46c77b421e7f4b11672b52e67a569428d1386ad1cf0ed96d2c218efbfed61"
+    }
+  ],
+  "git_commit": "995984524a2e09ea75a3798ada378ded7bcd0d2d",
+  "id": "01793143571005807000-f0b85ed23e97",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Fixed R21: the Assignment 2 Gitleaks allowlist path is anchored to assignment2/planning/events (or a top-level planning/events for scans inside assignment2); negative checks show assignment1/planning/events and foo/planning/events are now flagged; the Assignment 2 history (HEAD and --all), the full history with the Assignment 1 configuration and the reviewed baseline (HEAD and --all), and an export tree are clean with the new configuration.",
+  "timestamp_utc": "2026-10-27T23:26:11.005822+00:00"
+}

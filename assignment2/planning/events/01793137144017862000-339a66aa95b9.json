@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-test-plan-after-adr0040-20261027.md",
+      "sha256": "f998fcd86b3d404dc67891b2b072e2a4818fe7a1e6e788092cab1a4dcd5403c0"
+    }
+  ],
+  "git_commit": "81810be66aff9e2d1027dfcebfe8a3e4fdf205bd",
+  "id": "01793137144017862000-339a66aa95b9",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "After-snapshot of TEST_PLAN.md for the ADR 0040 plan change (T-UI rows scheduled in M5 and M6; T-UI-01 and T-UI-07 criteria; T-MCP-04 carve-out).",
+  "timestamp_utc": "2026-10-27T21:39:04.017875+00:00"
+}

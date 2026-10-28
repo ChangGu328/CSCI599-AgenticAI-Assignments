@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "0a3d1022f7c4f47272cf4b7afe40d30e9a6cc62a",
+  "id": "01793143062572985000-21e2ea87705f",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Fixed the M4 input on src/rag/citations.py (ADR 0040 P9): the M2 marker patterns now follow the ADR 0031 shape (an item after a separator never starts with whitespace; a spaced match starts only where a run starts), so they are linear: _PARTIAL took 3.1 s at 36 characters and over 10 s at 44 on d528e58, now under 1 ms at 4,000; _SPACE_GROUP with 3,000 leading spaces took over 10 s, now 0.1 ms. On 60,000 random marker-like strings the new patterns match exactly as the old ones. tests/app/test_m6_citation_patterns.py (child processes with a time limit): 3 of 5 fail on d528e58 (2 controls).",
+  "timestamp_utc": "2026-10-27T23:17:42.573008+00:00"
+}

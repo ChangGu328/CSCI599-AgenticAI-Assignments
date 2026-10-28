@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "359dfe1ad1681af59977abfd51c417e0ec5e350c",
+  "id": "01793155968135603000-7d648546967f",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Local check set at 359dfe1 (after ADR 0047), run before the session's turn was stopped by the account usage limit and recorded on resuming: pytest 987 passed with 369 subtests, no xfail; unittest OK; ruff check and ruff format --check (390 files) pass; mypy src passes (73 source files).",
+  "timestamp_utc": "2026-10-28T02:52:48.135625+00:00"
+}

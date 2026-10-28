@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "65769d04a1fbfe40cd857aeac96c8739a3012d6c",
+  "id": "01793145999957654000-b6180e7537bd",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "scripts/freeze_record.py writes the held-out freeze record (TEST_PLAN Section 11 step 2): on a clean tree only, the SHA-256 of every application source (main.py, src, static), the dependency files, the prompts and router rules (listed apart), and the evaluators, with per-group tree digests and the judge prompt's hash; no network call. A dry run on a committed export hashed 73 application files. The freeze itself waits for the a2/m6-ui-fixes merge.",
+  "timestamp_utc": "2026-10-28T00:06:39.957671+00:00"
+}

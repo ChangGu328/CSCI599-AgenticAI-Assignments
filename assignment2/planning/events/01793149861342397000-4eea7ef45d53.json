@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "893e3ad2d0b47c9e17dd6d01e1de59862446d0a2",
+  "id": "01793149861342397000-4eea7ef45d53",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Correction to the G40 commit 71f2445: tests/app/test_api_entrypoint.py (the uvicorn main-app check with Tavily down) still expected the warm-up to leave Tavily unavailable; it now expects state degraded with no retry wait, as G40 intends. Found by the full suite run after G60 (957 passed, 2 failed: this test, and test_settings' .env.example check, which failed only because .env.example was edited during that run and passes now).",
+  "timestamp_utc": "2026-10-28T01:11:01.342413+00:00"
+}

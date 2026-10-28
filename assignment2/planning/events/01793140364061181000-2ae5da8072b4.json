@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "f1849c7f1e0eb850d9e6adfaae07f3e35109fa28",
+  "id": "01793140364061181000-2ae5da8072b4",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Fixed R8 and R10 (ADR 0040 P7) in src/rag/store.py: mkdtemp runs inside the try, so a missing or unwritable temp dir is remembered and reported as IndexUnavailable with its errno name; the read-only copy copies file contents only (no source modes or flags), and removal makes read-only entries writable before retrying, so a failed copy leaves nothing behind. tests/app/test_m6_store_copy.py uses real failures in a child process (RLIMIT_FSIZE, a missing temp dir): 2 of 3 tests fail on d528e58 (1 control); the existing fake-copytree test now fails through copyfile, as R8 asked.",
+  "timestamp_utc": "2026-10-27T22:32:44.061194+00:00"
+}

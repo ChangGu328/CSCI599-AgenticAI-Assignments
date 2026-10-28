@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "9aeb3a489f0dd79424dbfecc2b56f50124cd88b0",
+  "id": "01793143346738435000-a93bf1af4222",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "ADR 0040 P11 (M4 input: the Research Agent reaching its tool-round limit): each tool round's prompt now states how many rounds remain and the calls allowed per round, and the last tool round says it is the last and that the agent must answer after it; the limits (3 rounds, 4 calls per round; ADR 0025) are unchanged. This is a prompt change: it lands before the freeze, and the freeze record must note that it changes live behavior. tests/app/test_m6_round_note.py fails on d528e58.",
+  "timestamp_utc": "2026-10-27T23:22:26.738455+00:00"
+}

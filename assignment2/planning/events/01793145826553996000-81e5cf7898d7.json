@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "69ef5b2224b339832e5b0ad93977c8af91b1204b",
+  "id": "01793145826553996000-81e5cf7898d7",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "scripts/verify_firestore_saver.py gains the bounded live T-STATE-01 mode (owner decision 23:33:27Z, proposal A): --live --project with the caller's ADC, its own root collection csci599_a2_m6_live_<id>, a conversation continued across two processes, session isolation, pruning to one checkpoint, expire_at on every document, then deletion of every document written and a check that the collection is empty; it records the project the client used and the credential type, never a value. Not run live: it waits for the coordinator's confirmation of the owner's ADC login. Validated against the local emulator with anonymous credentials in a scratch copy (all parts and cleanup passed, 18 documents); the emulator mode still passes (conformance FULL, all state checks).",
+  "timestamp_utc": "2026-10-28T00:03:46.554040+00:00"
+}

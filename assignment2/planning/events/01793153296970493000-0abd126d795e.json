@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "d8162a628e9e7c6bd0060f1ea4a9f7694d574776",
+  "id": "01793153296970493000-0abd126d795e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "K8 timing (coordinator 2026-10-28T02:02:04Z, ADR 0047): SHUTDOWN_CANCEL_SECONDS is a documented setting (default 3, at most 8; src/config.py, .env.example, docs/sections/api-and-frontend.md; keep it at least 0.5 s below uvicorn's graceful timeout), carried by the ShutdownNotice; after a shutdown stream has sent error then done, its cleanup does not wait again for the turn (a defensive bound; with the doubles the old second wait ended at once, so no failing test shows it). New test: a real server process with a 4 s graceful timeout and a model call that ignores cancellation for 6 s gets SIGTERM mid-stream; the client receives error (server_shutting_down) then done and a cleanly ended response 2.8 to 3.8 s after the signal; it passes on this head and also at 67446e7, so the 3 s bound plus the frames already fit 4 s.",
+  "timestamp_utc": "2026-10-28T02:08:16.970508+00:00"
+}

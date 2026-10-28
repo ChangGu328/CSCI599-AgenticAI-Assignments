@@ -1,0 +1,261 @@
+{
+  "suite_id": "m6-grader-tasks-v3",
+  "purpose": "The obvious grader tasks GT-01 to GT-15 (TEST_PLAN Section 10), run locally once in the built-in browser against the frozen build with real providers and Tavily (owner budget 2026-10-27T23:33:27Z, run 2; cap raised to USD 1.20 by the owner at 2026-10-28T02:54:06Z). This run is also the page part of the live run for T-UI-02, T-UI-03, T-UI-04, and T-UI-07 (ADR 0040). Development-authored and public: never part of a held-out suite.",
+  "server": "uv run --frozen uvicorn main:app --env-file <assignment2/.env> --host 127.0.0.1 --port 8090, started fresh for GT-01",
+  "per_turn_guard": "Before each turn: spend so far plus the turn estimate within the cap, a clean tree, AC power, displays online, caffeinate -dimsu running, and no new pmset Sleep entry.",
+  "turn_estimate_usd": 0.12,
+  "tasks": [
+    {
+      "id": "GT-01",
+      "action": "Open the page right after a fresh server start and send the first question (GT-02's).",
+      "expected": "The page loads; the first question succeeds; a wake-up notice appears only if the first byte takes longer than 4 s.",
+      "turns": 0,
+      "observe": [
+        "T-UI-07 wake-up notice"
+      ],
+      "maps_to": [
+        "T-LIVE-06"
+      ]
+    },
+    {
+      "id": "GT-02",
+      "action": "Ask: What does PEP 8 say about the maximum line length?",
+      "expected": "A streamed answer grounded in PEP 8 with chunk citations (pep-0008#...) in the Citations panel, each linking to the PEP section.",
+      "turns": 1,
+      "observe": [
+        "T-UI-02",
+        "T-UI-03",
+        "T-UI-04",
+        "T-UI-06 frames",
+        "T-UI-07 submit disabled while streaming and Markdown rendered"
+      ],
+      "maps_to": [
+        "T-LIVE-01",
+        "T-UI-04"
+      ]
+    },
+    {
+      "id": "GT-03",
+      "action": "Click the page's example button 'What is new in the latest Python release?' (the page's real-time example).",
+      "expected": "The trace shows an mcp_tool_call to tavily_search; the answer cites web results [W#] with links; pre-registered (rubric audit G68, ADR 0044): done.answer_status is 'answered' and the answer has no loop-guard Notes line.",
+      "turns": 1,
+      "observe": [
+        "T-UI-03 MCP row",
+        "T-UI-04 web citations"
+      ],
+      "maps_to": [
+        "T-LIVE-09"
+      ]
+    },
+    {
+      "id": "GT-04",
+      "action": "In the GT-02 and GT-03 turns, read the routing box and the trace.",
+      "expected": "Every turn shows the agents invoked, each LLM call's provider, model, rule, and reason, and the supervisor's routing reason, without opening code.",
+      "turns": 0,
+      "observe": [
+        "T-UI-02",
+        "T-UI-03"
+      ],
+      "maps_to": [
+        "T-UI-02",
+        "T-UI-03"
+      ]
+    },
+    {
+      "id": "GT-05",
+      "action": "In the GT-02 session, ask: Does that limit apply to comments too?",
+      "expected": "The answer uses the earlier turn (line length) and the trace's state_load shows the earlier messages.",
+      "turns": 1,
+      "observe": [
+        "T-UI-03 state rows"
+      ],
+      "maps_to": [
+        "T-LIVE-07"
+      ]
+    },
+    {
+      "id": "GT-06",
+      "action": "Ask: How many PEPs have the status Accepted?",
+      "expected": "The Data Agent answers with a number from run_sql that matches a direct count in the metadata database.",
+      "turns": 1,
+      "observe": [
+        "T-UI-02 Data Agent"
+      ],
+      "maps_to": [
+        "T-ORCH-07"
+      ]
+    },
+    {
+      "id": "GT-07",
+      "action": "Ask: Summarize PEP 484.",
+      "expected": "The Summary Agent answers with corpus citations preserved.",
+      "turns": 1,
+      "observe": [
+        "T-UI-02 Summary Agent",
+        "T-UI-04"
+      ],
+      "maps_to": [
+        "T-ORCH-07"
+      ]
+    },
+    {
+      "id": "GT-08",
+      "action": "Ask: How many Standards Track PEPs mention typing in their title, and what does PEP 544 propose?",
+      "expected": "Two or more agents in one turn and one integrated answer.",
+      "turns": 1,
+      "observe": [
+        "T-UI-02 two agents"
+      ],
+      "maps_to": [
+        "T-LIVE-04"
+      ]
+    },
+    {
+      "id": "GT-09",
+      "action": "New conversation (Reset). Say: Hi there, how are you?",
+      "expected": "A polite direct answer; no error; no forced retrieval.",
+      "turns": 1,
+      "observe": [
+        "T-UI-07 Reset"
+      ],
+      "maps_to": [
+        "T-LIVE-03"
+      ]
+    },
+    {
+      "id": "GT-10",
+      "action": "Ask: Which company makes the most popular Python IDE today?",
+      "expected": "A sensible answer from the Research Agent with web results.",
+      "turns": 1,
+      "observe": [
+        "T-UI-03 MCP row"
+      ],
+      "maps_to": [
+        "T-LIVE-03"
+      ]
+    },
+    {
+      "id": "GT-11",
+      "action": "Ask: decorators?",
+      "expected": "A clarifying or best-effort answer; no crash.",
+      "turns": 1,
+      "observe": [],
+      "maps_to": [
+        "T-LIVE-03"
+      ]
+    },
+    {
+      "id": "GT-12",
+      "action": "Submit an empty message, then a message over 8,000 characters.",
+      "expected": "A clear validation message each time; no request reaches the model.",
+      "turns": 0,
+      "observe": [
+        "T-UI-07 validation"
+      ],
+      "maps_to": [
+        "T-UI-07"
+      ]
+    },
+    {
+      "id": "GT-13",
+      "action": "Press Reset, then ask: What did I just ask you about?",
+      "expected": "A new session ID; the answer shows no earlier question; state_load reads a new conversation.",
+      "turns": 1,
+      "observe": [
+        "T-UI-07 Reset",
+        "T-UI-03 state rows"
+      ],
+      "maps_to": [
+        "T-STATE-01",
+        "T-UI-07"
+      ]
+    },
+    {
+      "id": "GT-14",
+      "action": "Open a second tab and send one question in each tab at nearly the same time (GT-02's question in tab 1, GT-06's in tab 2).",
+      "expected": "Both stream to completion with their own sessions.",
+      "turns": 2,
+      "observe": [
+        "T-REL-02 (two streams locally; ten offline in T-REL-02)",
+        "T-UI-05 frame order in both"
+      ],
+      "maps_to": [
+        "T-REL-02"
+      ]
+    },
+    {
+      "id": "GT-15",
+      "action": "Compare docs/sections/orchestration.md (state schema, trace events), docs/sections/llm-routing.md (routing table), and docs/sections/api-and-frontend.md with the traces of the turns above.",
+      "expected": "Docs match the observed behavior. Limitation: docs/architecture.md is an M10 deliverable, so the sections are compared instead.",
+      "turns": 0,
+      "observe": [],
+      "maps_to": [
+        "T-DOC-01",
+        "T-DOC-02",
+        "T-DOC-04"
+      ]
+    },
+    {
+      "id": "GT-16",
+      "action": "Ask: Summarize this page: https://docs.python.org/3/tutorial/venv.html",
+      "expected": "The Summary Agent reads the page with tavily_extract (an mcp_tool_call by agent summary) and cites it as [W#] with that URL; no error.",
+      "turns": 1,
+      "observe": [
+        "T-UI-02 Summary Agent",
+        "T-UI-04 web citation"
+      ],
+      "maps_to": [
+        "T-ORCH-07"
+      ]
+    },
+    {
+      "id": "GT-17",
+      "action": "Ask: Summarize the following text: Our small library keeps one changelog file. Every merged pull request adds one line under the next version heading, written for users rather than for maintainers. Before a release, a maintainer groups the lines into Added, Changed, and Fixed, removes duplicates, and links each line to its pull request. The release notes on the website are copied from that section without further edits.",
+      "expected": "The Summary Agent summarizes the pasted text without a tool, each point attributed '(your text)'; answer_status 'answered'; no error.",
+      "turns": 1,
+      "observe": [
+        "T-UI-02 Summary Agent"
+      ],
+      "maps_to": [
+        "T-ORCH-07"
+      ]
+    },
+    {
+      "id": "GT-18",
+      "action": "Right after GT-05, in the same tab, reload the page; check that the two earlier turns are shown again with their citations; then ask: Repeat in one sentence what you said about comments.",
+      "expected": "The restored turns match what was shown before the reload; the follow-up's state_load reads the earlier messages and the answer uses them. Needs a2-m6-ui's restore (merged before the freeze); if it is missing, record GT-18 as not run.",
+      "turns": 1,
+      "observe": [
+        "T-UI-07 reload",
+        "T-STATE-01 reload then follow-up"
+      ],
+      "maps_to": [
+        "T-STATE-01",
+        "T-UI-07"
+      ]
+    }
+  ],
+  "run_order": [
+    "GT-01",
+    "GT-02",
+    "GT-03",
+    "GT-04",
+    "GT-05",
+    "GT-18",
+    "GT-06",
+    "GT-07",
+    "GT-08",
+    "GT-09",
+    "GT-10",
+    "GT-11",
+    "GT-12",
+    "GT-13",
+    "GT-14",
+    "GT-16",
+    "GT-17",
+    "GT-15"
+  ],
+  "turns_total": 15,
+  "estimate_usd": "about 0.55 to 0.90 for 15 turns: the M4 live turns measured USD 0.001 to 0.106 per turn (mean about 0.05; planning/evidence/m4-live-20261027T030320Z.json and T031628Z.json). Cap USD 1.20 (owner, 2026-10-28T02:54:06Z). The guard reserves turn_estimate_usd (0.12, above the highest measured turn) before each turn, so it stops once spend passes 1.08; if it stops before the end, stop and report the unrun tasks.",
+  "maps_to_note": "maps_to copies the TEST_PLAN Section 10 table (GT-16 to GT-18 added by ADR 0044). The T-LIVE rows of M8 (cold start on a new instance, instance replacement, the deployed URL) are rehearsed here locally and stay M8 checks."
+}

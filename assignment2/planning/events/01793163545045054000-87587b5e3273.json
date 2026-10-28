@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "edc537b09b4add049dd9da1855dff8b36f96569f",
+  "id": "01793163545045054000-87587b5e3273",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator at 2026-10-28T04:58:49Z (planning/prompts/2026-10-28T045849Z-m6-merge-freeze-head-1eec57f.md): merge a2-m6-ui's freeze head 1eec57f760ae6f187a39db9eb5fc7e24b208b2dc (the table fix, the harness-test fix, the null-limit wording) with a merge commit and run the combined offline set and the table timing probe; freeze on the coordinator's verdict; send the freeze commit SHA; then suite A (sha256 f06befb4...) arrives in a hand-off folder and runs 1 to 3 start in parallel where they do not interfere; have the completion record, the exact-head check set, and the draft PR comment ready.",
+  "timestamp_utc": "2026-10-28T04:59:05.045082+00:00"
+}

@@ -73,7 +73,9 @@
       "Claimed multi-turn state persists in the chosen external store and degrades safely when the store fails",
       "Fault matrix passes for every dependency in startup, request, and shutdown phases",
       "Frozen build passes an independently authored held-out suite of arbitrary reasonable queries and the obvious grader tasks",
-      "The fault matrix includes a live Tavily failure during tools/call after a successful discovery, and an unreachable Tavily host in a full graph turn with a dependency-status reading (T-MCP-04, ADR 0029)"
+      "The fault matrix includes a live Tavily failure during tools/call after a successful discovery, and an unreachable Tavily host in a full graph turn with a dependency-status reading (T-MCP-04, ADR 0029)",
+      "The M5 final-review page findings are fixed with regression tests, and T-UI-01, T-UI-02, T-UI-03, T-UI-04, and T-UI-07 pass again over labeled doubles and in the page part of the live run (ADR 0040)",
+      "Every carried M4 and M5 input has a recorded disposition: fixed with a regression test, refuted with evidence, or deferred to a named milestone with the reason (ADR 0040)"
     ]
   },
   {

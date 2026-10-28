@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 import re
+import unicodedata
 from collections.abc import Iterable, Mapping
 from typing import Any, Final
 from urllib.parse import parse_qsl, urlsplit
@@ -47,10 +48,20 @@ CREDENTIAL_PARAMS: Final = frozenset(
         "signature",
     }
 )
+# A value that starts with "[" is skipped: it is a marker this redactor wrote, or a
+# piece of one cut by streaming, so re-redacting a piece never splits a marker
+# (final-review R2, ADR 0040).
 _CREDENTIAL_ASSIGNMENT = re.compile(
-    r"((?:tavily)?api[-_]?key|access[-_]?token|secret)=([^&\s'\"]+)", re.IGNORECASE
+    r"((?:tavily)?api[-_]?key|access[-_]?token|secret)=(?!\[)([^&\s'\"]+)", re.IGNORECASE
 )
+# Characters that end a URL's authority; a non-ASCII character whose NFKC form holds one
+# makes urlsplit reject the URL (ADR 0039).
+_AUTHORITY_DELIMITERS: Final = frozenset("/?#@:")
 MAX_STRING_CHARS: Final = 20_000
+# A run of at least this many characters that matches the start of a configured secret
+# is masked too, so a key that a model's output cut short never shows (final-review C1,
+# ADR 0040). No ordinary text matches 12 characters of a key.
+PARTIAL_SECRET_CHARS: Final = 12
 
 
 def secrets_from(settings: Settings) -> list[str]:
@@ -65,7 +76,10 @@ def secrets_from(settings: Settings) -> list[str]:
 
 
 def _scrub_url(match: re.Match[str]) -> str:
-    url = match.group(0)
+    return _scrub_url_text(match.group(0))
+
+
+def _scrub_url_text(url: str) -> str:
     try:
         query = urlsplit(url).query
         if query and any(
@@ -75,12 +89,30 @@ def _scrub_url(match: re.Match[str]) -> str:
             return redact_url(url)
         return url
     except ValueError:
-        # A URL that urlsplit rejects (for example fullwidth punctuation in the host,
-        # ADR 0039) keeps only its scheme and host text, never its query or user info.
-        head = url.split("?", 1)[0].split("#", 1)[0]
-        scheme, _, rest = head.partition("://")
-        host = rest.split("/", 1)[0].rpartition("@")[2]
-        return f"{scheme}://{host}/[redacted]" if host else REDACTED
+        return _unsplittable(url)
+
+
+def _unsplittable(url: str) -> str:
+    """A URL that urlsplit rejects (ADR 0039; final-review R1, ADR 0040).
+
+    Usually a fullwidth character such as U+FF1F or U+FF1A follows the host directly,
+    as in Chinese or Japanese text. The URL then ends at that character: the part
+    before it is checked as a URL, and the rest of the text is given back and scanned
+    for further URLs, so ordinary text is never removed and a second pass changes
+    nothing. For any other cause only the scheme and host text are kept, never the
+    query or user info, and a marker shows that something was removed."""
+    scheme, _, rest = url.partition("://")
+    for index, char in enumerate(rest):
+        if char in "/?#":
+            break
+        if not char.isascii() and _AUTHORITY_DELIMITERS & set(unicodedata.normalize("NFKC", char)):
+            head = f"{scheme}://{rest[:index]}"
+            return _scrub_url_text(head) + _URL.sub(_scrub_url, rest[index:])
+    host = rest.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0].rpartition("@")[2]
+    kept = f"{scheme}://{host}"
+    if kept == url:
+        return url
+    return f"{kept}/{REDACTED}" if host else REDACTED
 
 
 class Redactor:
@@ -90,17 +122,57 @@ class Redactor:
         # Longest first, so a secret that contains another is replaced whole.
         self._secrets = sorted({s for s in secrets if len(s) >= 4}, key=len, reverse=True)
 
+    @property
+    def secrets(self) -> tuple[str, ...]:
+        """The configured secret values (never logged or traced)."""
+        return tuple(self._secrets)
+
+    def replace_secrets(self, value: str, *, partial: bool = True) -> str:
+        """Mask every configured secret, and (unless `partial` is False) every long
+        start of one (C1)."""
+        for secret in self._secrets:
+            if secret in value:
+                value = value.replace(secret, REDACTED)
+        if not partial:
+            return value
+        for secret in self._secrets:
+            if len(secret) <= PARTIAL_SECRET_CHARS:
+                continue
+            if secret[:PARTIAL_SECRET_CHARS] not in value:
+                continue
+            for size in range(len(secret) - 1, PARTIAL_SECRET_CHARS - 1, -1):
+                if secret[:size] in value:
+                    value = value.replace(secret[:size], REDACTED)
+        return value
+
     def scrub(self, value: str) -> str:
         """Remove secrets and credential URL parameters, without the length cap.
 
         Used on whole texts before they are cut into pieces, so a secret can never
         be split across two pieces (ADR 0039)."""
         # URLs first, so a credential query is dropped whole rather than masked.
-        value = _URL.sub(_scrub_url, value)
-        for secret in self._secrets:
-            if secret in value:
-                value = value.replace(secret, REDACTED)
+        value = self.replace_secrets(_URL.sub(_scrub_url, value))
         return _CREDENTIAL_ASSIGNMENT.sub(lambda m: f"{m.group(1)}={REDACTED}", value)
+
+    def deep_scrub(self, value: Any) -> Any:
+        """A copy of `value` with every string scrubbed (no length cap), through dicts,
+        lists, tuples, and message contents; other objects are returned unchanged.
+
+        Used on conversation state before it is stored, so a credential that reached
+        an answer, an agent result, or a tool output is never checkpointed (ADR 0040
+        P15)."""
+        if isinstance(value, str):
+            return self.scrub(value)
+        if isinstance(value, Mapping):
+            return {k: self.deep_scrub(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [self.deep_scrub(item) for item in value]
+        if isinstance(value, tuple):
+            return tuple(self.deep_scrub(item) for item in value)
+        content = getattr(value, "content", None)
+        if isinstance(content, str | list) and callable(getattr(value, "model_copy", None)):
+            return value.model_copy(update={"content": self.deep_scrub(content)})
+        return value
 
     def text(self, value: str) -> str:
         value = self.scrub(value)

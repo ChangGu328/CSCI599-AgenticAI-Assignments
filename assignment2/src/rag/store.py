@@ -74,8 +74,39 @@ def read_only_copy(path: Path) -> Path | None:
     return _READ_ONLY_COPIES.get(path.resolve())
 
 
+def _writable_again(function: Any, path: str, error: BaseException) -> None:
+    """rmtree's error hook: make the entry and its parent writable, then retry once."""
+    for target in (os.path.dirname(path), path):
+        try:
+            os.chmod(target, 0o700, follow_symlinks=False)
+        except (OSError, NotImplementedError):
+            pass
+    try:
+        function(path)
+    except OSError:
+        pass
+
+
 def _remove_copy(holder: Path) -> None:
-    shutil.rmtree(holder, ignore_errors=True)
+    """Remove a copy even if part of it is read-only (best effort, never raises)."""
+    try:
+        shutil.rmtree(holder, onexc=_writable_again)
+    except OSError:
+        pass
+
+
+def _copy_contents(source: Path, target: Path) -> None:
+    """Copy file contents only, never the source's modes or flags, so the copy is
+    private, writable, and removable even when the source is read-only (R8)."""
+    os.makedirs(target, mode=0o700)
+    for root, dirs, files in os.walk(source):
+        here = target / os.path.relpath(root, source)
+        for name in dirs:
+            os.makedirs(here / name, mode=0o700, exist_ok=True)
+        for name in files:
+            destination = here / name
+            shutil.copyfile(os.path.join(root, name), destination)
+            os.chmod(destination, 0o600)
 
 
 def _writable_copy(path: Path) -> Path:
@@ -93,18 +124,16 @@ def _writable_copy(path: Path) -> Path:
         failed = _COPY_FAILURES.get(key)
         if failed is not None:
             raise IndexUnavailable(failed)
-        holder = Path(tempfile.mkdtemp(prefix="a2-index-"))
-        target = holder / path.name
+        holder: Path | None = None
         try:
-            shutil.copytree(path, target, copy_function=shutil.copy)
-            os.chmod(target, 0o700)
-            for root, dirs, files in os.walk(target):
-                for name in dirs:
-                    os.chmod(os.path.join(root, name), 0o700)
-                for name in files:
-                    os.chmod(os.path.join(root, name), 0o600)
+            # Inside the try: a missing or unwritable temp dir is remembered and
+            # reported like any other copy failure (R10).
+            holder = Path(tempfile.mkdtemp(prefix="a2-index-"))
+            target = holder / path.name
+            _copy_contents(path, target)
         except OSError as error:
-            _remove_copy(holder)
+            if holder is not None:
+                _remove_copy(holder)
             cause = errno.errorcode.get(error.errno or 0, type(error).__name__)
             _COPY_FAILURES[key] = (
                 "The index directory is read-only and could not be copied to a temporary "
