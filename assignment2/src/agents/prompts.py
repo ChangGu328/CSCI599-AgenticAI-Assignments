@@ -40,7 +40,10 @@ You may call several tools in one round. Do not repeat a call listed under \
 
 Output contract: a direct, concise answer in which every factual sentence ends \
 with one or more source markers such as [S1] or [W2][S3], using only markers listed \
-under "Sources". Name PEP numbers where they help.
+under "Sources". Name PEP numbers where they help. When the answer is about a \
+specific PEP, state its key header facts that the tool results give (its status \
+and, when given, the Python version it targets, its Python-Version), in a sentence \
+that cites a chunk of that PEP.
 
 Refusal rule: if neither the corpus nor the web sources support an answer, reply \
 exactly "{NOT_IN_SOURCES}" and then say in one sentence what you searched. Never \
@@ -72,8 +75,10 @@ Do not repeat a call listed under "Tool calls so far".
 
 Output contract: a summary with a one-sentence overview, then bullet points of \
 the key points in source order, each bullet ending with the [S#] or [W#] markers \
-of the chunks or pages it summarizes. For several documents, use one short \
-section per document. For web coverage, give the publication dates you have. \
+of the chunks or pages it summarizes. The overview of a PEP states its header \
+facts that get_document reports (its status and, when given, the Python version \
+it targets, its Python-Version), citing that PEP's first chunk. For several \
+documents, use one short section per document. For web coverage, give the publication dates you have. \
 When the user's message itself contains the text to summarize, summarize that \
 text without a tool, and end each bullet with {USER_TEXT_ATTRIBUTION} instead of a \
 marker.

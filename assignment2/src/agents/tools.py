@@ -265,6 +265,19 @@ def _excluded_notices(infos: dict[int, DocumentInfo]) -> list[str]:
     return [notice for info in infos.values() if (notice := info.excluded_notice())]
 
 
+async def _header_facts(deps: ToolDeps, numbers: list[int]) -> list[str]:
+    """The header facts of the given PEPs, in first-seen order; none when the metadata
+    database cannot be read (the chunks are still returned)."""
+    wanted = list(dict.fromkeys(numbers))
+    if not wanted:
+        return []
+    try:
+        infos = await asyncio.to_thread(deps.documents.info, wanted)
+    except DocumentError:
+        return []
+    return [infos[number].facts() for number in wanted if number in infos]
+
+
 async def _search_corpus(args: SearchCorpusArgs, deps: ToolDeps, agent: str) -> ToolOutput:
     pep_filter = sorted({n for n in (args.pep_numbers or []) if 0 <= n <= 9999})
     notices: list[str] = []
@@ -325,6 +338,9 @@ async def _search_corpus(args: SearchCorpusArgs, deps: ToolDeps, agent: str) -> 
         if chunks
         else "search_corpus found no matching chunks."
     )
+    facts = await _header_facts(deps, [chunk.pep_number for chunk, _ in chunks])
+    if facts:
+        summary += " Header facts of these PEPs (metadata database): " + "; ".join(facts) + "."
     return ToolOutput(
         tool="search_corpus",
         status="ok" if chunks else "empty",
@@ -491,9 +507,8 @@ async def _get_document(args: GetDocumentArgs, deps: ToolDeps, agent: str) -> To
         tool="get_document",
         status="ok",
         summary=(
-            f"get_document read PEP {info.number} ({info.title}; status {info.status}, "
-            f"type {info.type}, created {info.created}) as {len(document.chunks)} chunk(s) "
-            "in document order."
+            f"get_document read {info.facts()} as {len(document.chunks)} chunk(s) in "
+            "document order. These header facts come from the metadata database."
         ),
         trace={
             "status": "ok",
@@ -522,6 +537,7 @@ async def _list_documents(args: ListDocumentsArgs, deps: ToolDeps, agent: str) -
         )
     lines = [
         f"PEP {r.number}: {r.title} | {r.status} | {r.type} | created {r.created}"
+        + (f" | Python-Version {', '.join(r.python_versions)}" if r.python_versions else "")
         + ("" if r.in_text_corpus else " | text not in the local licensed corpus")
         for r in rows
     ]
