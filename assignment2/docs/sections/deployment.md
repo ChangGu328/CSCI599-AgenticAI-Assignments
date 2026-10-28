@@ -251,7 +251,7 @@ revision and compares it with the same file (T-DEP-02).
 | Request timeout | 300 s | Covers the longest turn: the 240 s turn deadline, the 20 s stream grace, the 5 s cancel wait, and 30 s for a cold start (295 s). The handout's value. |
 | Concurrency | 10 | The handout's starting point. Turns are I/O-bound (provider and Tavily calls), so one CPU serves ten streams; ten concurrent streams are a check (T-REL-02). One turn per session at a time (per instance). |
 | Instances | 1 to 3 through grading; 0 to 3 otherwise | The acceptance checks, including the cold-start figures, ran at minimum 0 (scale to zero when idle). Through grading one instance stays warm (owner, 2026-10-28T11:09:56Z; about USD 1.90 to 2.70 a day); the owner sets it back to 0 afterwards with `MIN_INSTANCES=0 ./deploy.sh --redeploy --yes`. At most 3 instances bound the cost of traffic and of abuse. |
-| Memory | 2 GiB (approved, ADR 0083) | The writable filesystem is memory on Cloud Run, and Chroma opens every index file for writing, so the index (about 254 MiB) is copied into it (audit G33). M7 measured 489 to 631 MiB charged (process plus that copy) on one stream; 1 GiB would leave little room for ten. The peak is read from the service's memory metric after the live runs. |
+| Memory | 2 GiB (approved, ADR 0083) | The writable filesystem is memory on Cloud Run, and Chroma opens every index file for writing, so the index (about 254 MiB) is copied into it (audit G33). M7 measured 489 to 631 MiB charged (process plus that copy) on one stream; 1 GiB would leave little room for ten. On Cloud Run the peak was 29% of 2 GiB (about 594 MiB, about 71% headroom; audit G33 asks for at least 30%). That figure is an owner-read console value (Container memory utilization; the owner was asked for the maximum over 2026-10-28, a day that included the run with ten concurrent streams); the percentile line, the window, and the revision were not stated (`planning/prompts/2026-10-28T114644Z-m8-memory-peak-owner-reading.md`). |
 | CPU | 1 | The handout's value. |
 | CPU outside requests | allocated (`--no-cpu-throttling`, approved) | The app's warm-up (index open, Tavily discovery) runs after startup; with request-based CPU it can stall until the first question, which then pays for it (audit G40, G72, G75). |
 | Startup CPU boost | on | Extra CPU during startup and 10 s after it. |
@@ -398,4 +398,5 @@ Known limitations:
     keys;
   - the in-image suite was not rerun with the two `git` tests deselected; its one run
     had 1126 passed and those 2 failed.
-- Still to read: the memory peak (the service's Metrics tab in the Cloud Run console).
+- The memory peak (29% of 2 GiB) is an owner-read console value, not a measurement
+  exported by the checks; the percentile line and the revision were not stated.
