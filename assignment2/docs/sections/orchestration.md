@@ -49,7 +49,7 @@ bypasses their append reducers.
 <!-- state-schema:begin -->
 | Field | Type | Written by | Purpose |
 | --- | --- | --- | --- |
-| `messages` | list of messages, `bounded_messages` reducer (`add_messages`, then the newest 40 messages and at most 400,000 characters; ADR 0040) | turn input, finalize | The conversation: each user message and each final answer |
+| `messages` | list of messages, `bounded_messages` reducer (`add_messages`, then the newest 40 messages and at most 400,000 bytes of UTF-8 text; ADR 0040, ADR 0044) | turn input, finalize | The conversation: each user message and each final answer |
 | `turn_id` | string | turn input | Identifies the turn in state, trace events, and message IDs |
 | `query` | string | turn input | The current user message |
 | `next_agent` | string: `research`, `summary`, `data`, `finish`, or empty before the first route | supervisor | The only field the conditional edge reads; any other value goes to finalize |
@@ -59,7 +59,7 @@ bypasses their append reducers.
 | `route_history` | list, append reducer | supervisor | Every routing decision of the turn, with its source (`llm`, `default`, `hop_limit`, `deadline`, `duplicate_guard`) |
 | `agent_results` | list, append reducer | workers | One entry per agent run: status, answer, markers, tools used, notices, error, providers |
 | `agent_errors` | list, append reducer | workers, supervisor, finalize | Captured failures: agent, tool, error kind, safe detail, hop |
-| `sources` | list, append reducer | workers | The turn's sources with turn-wide markers: `S#` chunks (chunk ID) and `W#` web pages (URL) |
+| `sources` | list, append reducer | workers; finalize stores them without text | The turn's sources with turn-wide markers: `S#` chunks (chunk ID) and `W#` web pages (URL); the checkpoint keeps every field but the text (ADR 0044) |
 | `llm_routes` | list, append reducer | supervisor, workers, finalize | Every `llm_route` decision of the turn, one per LLM call attempt |
 | `notices` | list, append reducer | supervisor, workers | Degradations to disclose (web search failed, metadata-only PEP, hop limit) |
 | `citations` | list | finalize | Resolved citations of the final answer (marker, chunk ID or URL, title) |

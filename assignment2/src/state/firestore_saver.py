@@ -71,6 +71,42 @@ DEFAULT_ROOT_COLLECTION = "langgraph_threads"
 # Firestore allows 500 writes per batch; stay below it.
 BATCH_LIMIT = 450
 EMPTY = "empty"
+# Firestore's document limit is 1 MiB (1,048,576 bytes, field names and the document
+# path included). A serialized value above this bound is refused before anything of
+# the checkpoint is written (rubric audit G3, ADR 0044).
+MAX_VALUE_BYTES = 1_000_000
+# Value bytes in one commit; Firestore's request limit is 10 MiB.
+BATCH_BYTES = 8_000_000
+
+
+class StateTooLarge(ValueError):
+    """A state value is too large for one Firestore document; nothing was written.
+
+    The message names the channel and the size only, never the value."""
+
+
+def _check_size(channel: str, value: bytes) -> None:
+    if len(value) > MAX_VALUE_BYTES:
+        raise StateTooLarge(
+            f"The '{channel}' state value is {len(value):,} bytes, above the "
+            f"{MAX_VALUE_BYTES:,}-byte document bound; the checkpoint was not saved."
+        )
+
+
+def _batches(items: Sequence[tuple[Any, dict[str, Any], int]]) -> list[list[tuple[Any, Any]]]:
+    """Groups of (reference, data) within the per-commit write and byte bounds."""
+    groups: list[list[tuple[Any, Any]]] = []
+    current: list[tuple[Any, Any]] = []
+    size = 0
+    for reference, data, nbytes in items:
+        if current and (len(current) >= BATCH_LIMIT or size + nbytes > BATCH_BYTES):
+            groups.append(current)
+            current, size = [], 0
+        current.append((reference, data))
+        size += nbytes
+    if current:
+        groups.append(current)
+    return groups
 
 
 def _digest(*parts: str) -> str:
@@ -290,11 +326,12 @@ class AsyncFirestoreSaver(BaseCheckpointSaver[str]):
         stored = checkpoint.copy()
         values: dict[str, Any] = stored.pop("channel_values", {})  # type: ignore[misc]
 
-        blob_writes: list[tuple[Any, dict[str, Any]]] = []
+        blob_writes: list[tuple[Any, dict[str, Any], int]] = []
         for channel, version in new_versions.items():
             value_type, value = (
                 self.serde.dumps_typed(values[channel]) if channel in values else (EMPTY, b"")
             )
+            _check_size(channel, value)
             blob_writes.append(
                 (
                     self._blob_ref(thread, channel, str(version)),
@@ -305,20 +342,24 @@ class AsyncFirestoreSaver(BaseCheckpointSaver[str]):
                         "value": value,
                         **self._expiry(),
                     },
+                    len(value),
                 )
             )
-        # Blobs are committed before the checkpoint document, so a reader never
-        # sees a checkpoint whose channel values are missing.
-        for start in range(0, len(blob_writes), BATCH_LIMIT):
-            batch = self.client.batch()
-            for reference, data in blob_writes[start : start + BATCH_LIMIT]:
-                batch.set(reference, data)
-            await batch.commit()
-
         checkpoint_type, checkpoint_bytes = self.serde.dumps_typed(stored)
         metadata_type, metadata_bytes = self.serde.dumps_typed(
             get_checkpoint_metadata(config, metadata)
         )
+        _check_size("checkpoint", checkpoint_bytes + metadata_bytes)
+        # Every size is checked before the first commit, so an oversize turn leaves the
+        # stored conversation exactly as it was. Blobs are committed before the
+        # checkpoint document, so a reader never sees a checkpoint whose channel
+        # values are missing.
+        for group in _batches(blob_writes):
+            batch = self.client.batch()
+            for reference, data in group:
+                batch.set(reference, data)
+            await batch.commit()
+
         batch = self.client.batch()
         batch.set(
             thread, {"thread_id": thread_id, "checkpoint_ns": checkpoint_ns, **self._expiry()}
@@ -371,11 +412,12 @@ class AsyncFirestoreSaver(BaseCheckpointSaver[str]):
                     existing.add(snapshot.reference.path)
 
         pending = [item for item in planned if item[0] < 0 or item[1].path not in existing]
-        for start in range(0, len(pending), BATCH_LIMIT):
-            batch = self.client.batch()
-            for index, reference, channel, value in pending[start : start + BATCH_LIMIT]:
-                value_type, value_bytes = self.serde.dumps_typed(value)
-                batch.set(
+        documents: list[tuple[Any, dict[str, Any], int]] = []
+        for index, reference, channel, value in pending:
+            value_type, value_bytes = self.serde.dumps_typed(value)
+            _check_size(channel, value_bytes)
+            documents.append(
+                (
                     reference,
                     {
                         "checkpoint_id": checkpoint_id,
@@ -387,7 +429,13 @@ class AsyncFirestoreSaver(BaseCheckpointSaver[str]):
                         "value": value_bytes,
                         **self._expiry(),
                     },
+                    len(value_bytes),
                 )
+            )
+        for group in _batches(documents):
+            batch = self.client.batch()
+            for reference, data in group:
+                batch.set(reference, data)
             await batch.commit()
 
     async def adelete_thread(self, thread_id: str) -> None:

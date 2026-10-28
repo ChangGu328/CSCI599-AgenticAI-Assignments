@@ -30,7 +30,7 @@ from src.api.runtime import (
     memory_status,
 )
 from src.graph import build_graph
-from src.graph.state import STORED_MESSAGE_CHARS, STORED_MESSAGES, bounded_messages
+from src.graph.state import STORED_MESSAGE_BYTES, STORED_MESSAGES, bounded_messages
 from src.state.guard import GuardedSaver
 
 
@@ -203,10 +203,10 @@ def test_stored_history_is_bounded_by_count_and_size() -> None:
     many = [HumanMessage(content=f"m{i}", id=f"id{i}") for i in range(STORED_MESSAGES + 10)]
     kept = bounded_messages([], many)
     assert len(kept) == STORED_MESSAGES and kept[-1].id == f"id{STORED_MESSAGES + 9}"
-    big = [AIMessage(content="x" * (STORED_MESSAGE_CHARS // 2), id=f"b{i}") for i in range(3)]
+    big = [AIMessage(content="x" * (STORED_MESSAGE_BYTES // 2), id=f"b{i}") for i in range(3)]
     kept = bounded_messages(big[:2], big[2:])
     assert [m.id for m in kept] == ["b1", "b2"]
-    huge = AIMessage(content="y" * (STORED_MESSAGE_CHARS * 2), id="huge")
+    huge = AIMessage(content="y" * (STORED_MESSAGE_BYTES * 2), id="huge")
     assert [m.id for m in bounded_messages(big, [huge])] == ["huge"]  # the newest stays
 
 

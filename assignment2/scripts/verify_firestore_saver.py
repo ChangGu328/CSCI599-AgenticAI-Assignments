@@ -277,9 +277,9 @@ def _signal_group(process: subprocess.Popen[bytes], sig: signal.Signals) -> None
 
 async def run_state_checks(emulator: subprocess.Popen[bytes]) -> dict[str, Any]:
     """T-STATE-01 on the emulator (ADR 0040): per-session write and read, isolation,
-    the stored-history bound (pruning), the TTL field, and the guard's degrade path
-    against a paused store (reads and writes hang) and a stopped store. Runs last:
-    it stops the emulator."""
+    the stored-history bound (pruning), the TTL field, an oversize turn (ADR 0044),
+    and the guard's degrade path against a paused store (reads and writes hang) and a
+    stopped store. Runs last: it stops the emulator."""
     from datetime import timedelta
 
     from google.cloud.firestore_v1.async_client import AsyncClient
@@ -349,6 +349,36 @@ async def run_state_checks(emulator: subprocess.Popen[bytes]) -> dict[str, Any]:
         "with_expire_at_near_now_plus_ttl": sum(in_range),
         "passed": bool(stamps) and all(in_range),
     }
+
+    # An oversize turn (rubric audit G3, ADR 0044): a state value above the 1 MiB
+    # document limit is refused before anything is written; the turn still answers,
+    # the write is reported failed (StateTooLarge), the stored conversation is left as
+    # it was, and the follow-up turn continues from it.
+    carol = f"carol-{uuid.uuid4().hex}"
+    first = await _turn(app, carol, "c1")
+    stored_before = await _documents(guard.inner, carol)
+    with turn_scope() as oversize:
+        heavy_answer = await _turn(app, carol, "x" * 1_200_000)
+    stored_after = await _documents(guard.inner, carol)
+    follow_up = await _turn(app, carol, "c3")
+    results["oversize_turn"] = {
+        "first_answer": first,
+        "heavy_turn_answered": heavy_answer.startswith("turns=2"),
+        "write_status": oversize.status,
+        "write_error_kind": oversize.error_kind,
+        "documents_unchanged": {k: len(v) for k, v in stored_before.items()}
+        == {k: len(v) for k, v in stored_after.items()},
+        "follow_up_answer": follow_up,
+        "passed": first == "turns=1 last=c1"
+        and heavy_answer.startswith("turns=2")
+        and oversize.status == "failed"
+        and oversize.error_kind == "StateTooLarge"
+        and {k: len(v) for k, v in stored_before.items()}
+        == {k: len(v) for k, v in stored_after.items()}
+        and follow_up == "turns=2 last=c3",
+    }
+    # The refused write is a real store failure: /health would show it until the next
+    # confirmed write (the follow-up above confirmed one).
 
     # A paused store: reads and writes hang; the guard bounds both and degrades.
     _signal_group(emulator, signal.SIGSTOP)

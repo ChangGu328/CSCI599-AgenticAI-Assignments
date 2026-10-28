@@ -27,11 +27,12 @@ from typing import Any, Final
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.runtime import Runtime
+from langgraph.types import Overwrite
 
 from src.agents.agent import failed_call_record, llm_call_record
 from src.agents.sources import CitationResult, MarkerStreamFilter, SourceRegistry, check_markers
 from src.graph.context import GraphDeps, TurnContext
-from src.graph.state import AgentState, history_text
+from src.graph.state import AgentState, history_text, stored_sources
 from src.llm.executor import (
     CompletedEvent,
     LLMCallFailed,
@@ -265,6 +266,7 @@ def _after_error(state: AgentState, error: Exception, tracer: Tracer) -> dict[st
         "citations": citations,
         "answer_status": "fallback",
         "agent_errors": [record],
+        "sources": Overwrite(stored_sources(state.get("sources") or [])),
     }
 
 
@@ -428,6 +430,8 @@ def _make_compose(deps: GraphDeps) -> FinalizeNode:
             "answer_status": status,
             "llm_routes": routes,
             "agent_errors": errors,
+            # The answer is written: the checkpoint keeps the sources without text.
+            "sources": Overwrite(stored_sources(state.get("sources") or [])),
         }
 
     return finalize
