@@ -102,6 +102,7 @@ M9_FILES: Final = frozenset(
         "src/eval/report.py",
         "src/eval/render.py",
         "src/eval/live_latency.py",
+        "src/eval/live_render.py",
     }
 )
 # Pre-check projections used until a cost of that kind has been metered in this run;

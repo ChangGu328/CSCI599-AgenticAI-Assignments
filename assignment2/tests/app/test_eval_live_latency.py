@@ -316,3 +316,47 @@ def test_online_refuses_a_plain_url_or_a_cap_outside_the_ceiling(
             ]
         )
     assert not (tmp_path / "r.json").exists()
+
+
+@pytest.mark.asyncio
+async def test_the_rendered_block_names_its_sources_and_every_table(tmp_path: Path) -> None:
+    from src.eval.live_render import BEGIN_MARKER, END_MARKER, render, rendered_block
+
+    api = api_world(tmp_path, corpus_scenario())
+    questions = [{"id": "R01", "question_type": "fact", "question": "How are functions named?"}]
+    async with api.running(), live_server(api.app) as url:
+        result = await run_live(url, questions, max_usd=1.0)
+    live = {
+        **{k: v for k, v in result.items() if k != "turns"},
+        "questions": {"sha256": "ab" * 32},
+        "summary": summarize(result["turns"]),
+        "turns": result["turns"],
+    }
+    path = tmp_path / "m8-live.json"
+    path.write_text(
+        json.dumps(
+            {
+                "run": {"url": "https://svc.test"},
+                "turns": [
+                    m8_turn("seq-1", "2026-10-28T10:00:00+00:00", 5.0),
+                    m8_turn("par-1", "2026-10-28T10:01:00+00:00", 5.0),
+                    m8_turn("par-2", "2026-10-28T10:01:01+00:00", 5.0),
+                ],
+            }
+        )
+    )
+    records = json.loads(json.dumps(records_summary([path])))
+    text = render(json.loads(json.dumps(live)), "live.json", records, "records.json")
+    assert text.startswith(BEGIN_MARKER) and text.rstrip().endswith(END_MARKER)
+    for label in (
+        "Time to first token, client (s)",
+        "Time to first token, server (s)",
+        "Retrieval (ms)",
+        "LLM calls (s)",
+        "Share of the summed server time of 1 turns",
+        "Ten concurrent turns",
+        "Cost per query on the deployed service",
+        "Answered calls by provider",
+    ):
+        assert label in text, label
+    assert rendered_block("intro\n" + text + "after\n") == ("live.json", "records.json", text)
