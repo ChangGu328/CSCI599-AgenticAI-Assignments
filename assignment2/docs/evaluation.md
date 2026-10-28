@@ -5,9 +5,9 @@ cost per query, and the comparison across the routed LLM providers.
 
 | Section | Status | Where it is measured |
 | --- | --- | --- |
-| [1. RAGAS metrics](#1-ragas-metrics) | method fixed; numbers pending the one approved scored run | local, on the frozen build (milestone part M9a) |
-| [2. Provider comparison](#2-comparison-across-the-routed-providers) | method fixed; numbers pending the same run | local, same run |
-| [3. Routing exercised](#3-routing-exercised-in-real-turns) | pending the same run | local, routed configuration only |
+| [1. RAGAS metrics](#1-ragas-metrics) | measured once (2026-10-28, passed) | local, on the merged M6 build (milestone part M9a) |
+| [2. Provider comparison](#2-comparison-across-the-routed-providers) | measured in the same run | local, same run |
+| [3. Routing exercised](#3-routing-exercised-in-real-turns) | measured in the same run | local, routed configuration only |
 | [4. Latency](#4-latency) | pending M9b | the deployed Cloud Run URL |
 | [5. Cost per query](#5-cost-per-query) | pending M9b | the deployed URL, with dated prices and bills |
 
@@ -116,11 +116,130 @@ passages the agents retrieved but did not use.
 
 ### 1.5 Results
 
-Pending the one approved scored run. The tables will give, per metric: the mean,
-`n`, the conservative mean, and the NaN and failed question IDs, under both judges;
-the refusal count; and means per question type. Every per-question answer and score,
-and every context, will be in the committed sample record: corpus contexts in full,
-web contexts as URL, title, and SHA-256 of the text.
+One scored run on 2026-10-28 (06:05Z to 06:40Z), at commit `57fb809`, on the
+merged build with M6, with the frozen set v2. It passed: all 25 questions answered in
+all four configurations, 200 judge passes, no NaN, no stop, and USD 19.63 spent of the
+USD 45 cap. The deployed system (`routed`) scores, with a judge from a different
+provider than the answer's (cross-provider headline):
+
+| Metric | Score |
+| --- | --- |
+| Faithfulness | 0.969 |
+| Answer relevance | 0.837 |
+| Context precision | 0.807 |
+| Context recall | 0.888 |
+
+No answer was a refusal. Context recall is lowest for the multi-PEP (0.700) and
+summary (0.672) questions; their references cite more sections than the other types,
+which may explain it, but the run does not test that. The two judges agree on faithfulness, answer relevance, and context
+recall, but the OpenAI judge rates context precision higher than the Anthropic judge
+in every configuration (for example 0.949 against 0.807 for `routed`), so context
+precision depends noticeably on the judge.
+
+The tables below are rendered from the run report by `src.eval.render`, and a test
+fails if they drift from it. Every answer, the response as scored, every context, and
+every judge score are in `evaluation/m9/ragas_run_20261028T060521Z_samples.json`.
+
+<!-- BEGIN m9a-results (rendered by src.eval.render; do not edit) -->
+
+Report: `planning/evidence/m9a-ragas-run-20261028T060521Z.json` (questions SHA-256 `20995cfb698a...`, commit `57fb809d0ac1`, worktree dirty: False; passed: True; spent $19.6312 of a $45.0000 cap, within cap: True, largest single call $0.0770; Tavily calls: 11).
+
+#### RAGAS, routed configuration (the deployed system)
+
+| Metric | Judge | Mean | n | Conservative mean | NaN IDs | Failed or not scored IDs |
+| --- | --- | --- | --- | --- | --- | --- |
+| faithfulness | Cross-provider (headline) | 0.969 | 25 | 0.969 | none | none |
+| faithfulness | Anthropic judge | 0.969 | 25 | 0.969 | none | none |
+| faithfulness | OpenAI judge (self-judged 25) | 0.981 | 25 | 0.981 | none | none |
+| answer relevance | Cross-provider (headline) | 0.837 | 25 | 0.837 | none | none |
+| answer relevance | Anthropic judge | 0.837 | 25 | 0.837 | none | none |
+| answer relevance | OpenAI judge (self-judged 25) | 0.835 | 25 | 0.835 | none | none |
+| context precision | Cross-provider (headline) | 0.807 | 25 | 0.807 | none | none |
+| context precision | Anthropic judge | 0.807 | 25 | 0.807 | none | none |
+| context precision | OpenAI judge (self-judged 25) | 0.949 | 25 | 0.949 | none | none |
+| context recall | Cross-provider (headline) | 0.888 | 25 | 0.888 | none | none |
+| context recall | Anthropic judge | 0.888 | 25 | 0.888 | none | none |
+| context recall | OpenAI judge (self-judged 25) | 0.889 | 25 | 0.889 | none | none |
+
+- Refusals: 0 (none). Faithfulness without refusals, cross-provider: 0.969 (n = 25).
+- Partial refusals (a cited answer that declines one part): none.
+- Failed samples: 0. Fallback answers: none. Partial answers (with Notes): none.
+- Final answer written by: openai 25. Headline judges used: anthropic 25.
+
+#### By question type (routed, cross-provider)
+
+| Question type | Questions | faithfulness | answer relevance | context precision | context recall |
+| --- | --- | --- | --- | --- | --- |
+| fact | 11 | 0.962 | 0.833 | 0.822 | 1.000 |
+| multi | 5 | 1.000 | 0.814 | 0.677 | 0.700 |
+| rationale | 5 | 0.950 | 0.893 | 0.879 | 1.000 |
+| summary | 4 | 0.971 | 0.805 | 0.838 | 0.672 |
+
+#### Quality by configuration
+
+| Configuration | Judge | faithfulness | answer relevance | context precision | context recall |
+| --- | --- | --- | --- | --- | --- |
+| `routed` | Cross-provider (headline) | 0.969 (n 25/25; cons. 0.969) | 0.837 (n 25/25; cons. 0.837) | 0.807 (n 25/25; cons. 0.807) | 0.888 (n 25/25; cons. 0.888) |
+| `routed` | Anthropic judge | 0.969 (n 25/25; cons. 0.969) | 0.837 (n 25/25; cons. 0.837) | 0.807 (n 25/25; cons. 0.807) | 0.888 (n 25/25; cons. 0.888) |
+| `routed` | OpenAI judge (self-judged 25) | 0.981 (n 25/25; cons. 0.981) | 0.835 (n 25/25; cons. 0.835) | 0.949 (n 25/25; cons. 0.949) | 0.889 (n 25/25; cons. 0.889) |
+| `forced-openai` | Cross-provider (headline) | 0.966 (n 25/25; cons. 0.966) | 0.832 (n 25/25; cons. 0.832) | 0.818 (n 25/25; cons. 0.818) | 0.877 (n 25/25; cons. 0.877) |
+| `forced-openai` | Anthropic judge | 0.966 (n 25/25; cons. 0.966) | 0.832 (n 25/25; cons. 0.832) | 0.818 (n 25/25; cons. 0.818) | 0.877 (n 25/25; cons. 0.877) |
+| `forced-openai` | OpenAI judge (self-judged 25) | 0.966 (n 25/25; cons. 0.966) | 0.829 (n 25/25; cons. 0.829) | 0.952 (n 25/25; cons. 0.952) | 0.855 (n 25/25; cons. 0.855) |
+| `forced-anthropic` | Cross-provider (headline) | 0.981 (n 25/25; cons. 0.981) | 0.783 (n 25/25; cons. 0.783) | 0.936 (n 25/25; cons. 0.936) | 0.916 (n 25/25; cons. 0.916) |
+| `forced-anthropic` | Anthropic judge (self-judged 25) | 0.970 (n 25/25; cons. 0.970) | 0.815 (n 25/25; cons. 0.815) | 0.754 (n 25/25; cons. 0.754) | 0.924 (n 25/25; cons. 0.924) |
+| `forced-anthropic` | OpenAI judge | 0.981 (n 25/25; cons. 0.981) | 0.783 (n 25/25; cons. 0.783) | 0.936 (n 25/25; cons. 0.936) | 0.916 (n 25/25; cons. 0.916) |
+| `forced-google` | Cross-provider (headline) | 0.922 (n 25/25; cons. 0.922) | 0.844 (n 25/25; cons. 0.844) | 0.725 (n 25/25; cons. 0.725) | 0.849 (n 25/25; cons. 0.849) |
+| `forced-google` | Anthropic judge | 0.922 (n 25/25; cons. 0.922) | 0.844 (n 25/25; cons. 0.844) | 0.725 (n 25/25; cons. 0.725) | 0.849 (n 25/25; cons. 0.849) |
+| `forced-google` | OpenAI judge | 0.939 (n 25/25; cons. 0.939) | 0.829 (n 25/25; cons. 0.829) | 0.935 (n 25/25; cons. 0.935) | 0.832 (n 25/25; cons. 0.832) |
+
+Each cell: the mean over finite scores (n of the questions), then the conservative mean, which counts NaN, failed, and not-scored questions as 0.
+
+#### Cost and local latency by configuration
+
+| Configuration | Answered | Refusals | Cost per query (mean) | Cost per query (max) | Turn s p50 | Turn s p95 | First token s p50 | Section hit rate | Contexts per answer | Failed provider attempts |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `routed` | 25/25 | 0 | $0.0209 | $0.0477 | 15.0 | 23.3 | 14.0 | 1.00 | 7.4 | none |
+| `forced-openai` | 25/25 | 0 | $0.0261 | $0.0582 | 12.4 | 21.8 | 10.9 | 1.00 | 7.9 | none |
+| `forced-anthropic` | 25/25 | 0 | $0.0557 | $0.1485 | 19.0 | 36.1 | 15.1 | 1.00 | 8.4 | none |
+| `forced-google` | 25/25 | 0 | $0.0103 | $0.0200 | 18.4 | 25.8 | 16.0 | 1.00 | 6.9 | none |
+
+#### Cost and time per call site
+
+| Configuration | Call site | Calls | Answered by | Cost per call | Call s p50 |
+| --- | --- | --- | --- | --- | --- |
+| `routed` | `finalize` | 25 | openai 25 | $0.0033 | 2.0 |
+| `routed` | `research_synthesis` | 58 | openai 58 | $0.0068 | 2.2 |
+| `routed` | `supervisor` | 50 | google 50 | $0.0009 | 2.6 |
+| `forced-openai` | `finalize` | 25 | openai 25 | $0.0034 | 2.0 |
+| `forced-openai` | `research_synthesis` | 58 | openai 58 | $0.0075 | 2.4 |
+| `forced-openai` | `supervisor` | 50 | openai 50 | $0.0027 | 2.0 |
+| `forced-anthropic` | `finalize` | 25 | anthropic 25 | $0.0131 | 5.3 |
+| `forced-anthropic` | `research_synthesis` | 55 | anthropic 55 | $0.0146 | 3.8 |
+| `forced-anthropic` | `supervisor` | 53 | anthropic 53 | $0.0050 | 2.2 |
+| `forced-google` | `finalize` | 25 | google 25 | $0.0022 | 4.0 |
+| `forced-google` | `research_synthesis` | 60 | google 60 | $0.0026 | 2.4 |
+| `forced-google` | `supervisor` | 50 | google 50 | $0.0010 | 2.6 |
+
+#### Routing in the routed configuration
+
+| Rule (first attempt) | Route decisions |
+| --- | --- |
+| `data_sql.escalate` | 0 |
+| `data_sql.fast` | 0 |
+| `finalize.complex_direct` | 0 |
+| `finalize.direct` | 0 |
+| `finalize.integrate` | 25 |
+| `finalize.long_context` | 0 |
+| `research.grounded` | 58 |
+| `research.long_context` | 0 |
+| `summary.long_context` | 0 |
+| `supervisor.fast` | 50 |
+
+- Successful calls by provider: google 50, openai 83.
+- Fallback decisions: 0.
+- Rules that never fired: `data_sql.escalate`, `data_sql.fast`, `research.long_context`, `summary.long_context`, `finalize.long_context`, `finalize.complex_direct`, `finalize.direct`.
+
+<!-- END m9a-results -->
 
 ## 2. Comparison across the routed providers
 
@@ -137,15 +256,48 @@ web contexts as URL, title, and SHA-256 of the text.
   headline score comes from a judge whose provider did not write that answer; the
   samples each judge graded for its own provider are listed.
 
-Results pending the same run: quality under both judges, cost per query, local
-latency, and per-call-site cost, for each configuration, and the routed system
-against each single-provider configuration.
+Results (tables in Section 1.5: quality by configuration, cost and local latency,
+cost and time per call site):
+
+| Configuration | Faithfulness | Answer relevance | Context precision | Context recall | Cost per query (mean) | Turn s p50 (local) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `routed` (deployed) | 0.969 | 0.837 | 0.807 | 0.888 | $0.0209 | 15.0 |
+| `forced-openai` | 0.966 | 0.832 | 0.818 | 0.877 | $0.0261 | 12.4 |
+| `forced-anthropic` | 0.981 | 0.783 | 0.936 | 0.916 | $0.0557 | 19.0 |
+| `forced-google` | 0.922 | 0.844 | 0.725 | 0.849 | $0.0103 | 18.4 |
+
+Quality columns are the cross-provider headline. For `forced-anthropic` that is the
+OpenAI judge (the answers are Anthropic's), and the OpenAI judge rates context
+precision higher in every configuration, so that column is not comparable across
+rows; under the same Anthropic judge `forced-anthropic` scores 0.754.
+
+- The routed system matches an all-OpenAI system on every metric within about 0.01,
+  at about 20 percent lower cost per query, because the supervisor's calls run on
+  Gemini.
+- An all-Anthropic system has the highest faithfulness and context recall but the
+  lowest answer relevance, at about 2.7 times the routed cost per query.
+- An all-Gemini system is the cheapest (about half the routed cost) but has the
+  lowest faithfulness and context precision.
+- Latency here is local, with all four configurations running at once; the live
+  latency is M9b.
 
 ## 3. Routing exercised in real turns
 
-Pending the same run: from the routed configuration only, the route decisions per
-provider and per rule, the fallbacks, and the rules that never fired in these turns.
-Forced-provider runs are not counted here.
+From the routed configuration of this run only (forced-provider runs are not
+counted; table in Section 1.5):
+
+- 133 successful calls: Gemini 50 (`supervisor.fast`) and OpenAI 83
+  (`research.grounded` 58, `finalize.integrate` 25). There were no fallbacks.
+- Anthropic handled no call. The supervisor sent every question to the Research
+  Agent, including the four summary requests, so the Summary Agent and its
+  `summary.long_context` rule did not run. No research call's sources crossed the
+  long-context threshold, and no question was routed to the Data Agent.
+- Seven of the ten rules never fired in these turns: `data_sql.escalate`,
+  `data_sql.fast`, `research.long_context`, `summary.long_context`,
+  `finalize.long_context`, `finalize.complex_direct`, and `finalize.direct`. Each is
+  covered by a forced-signal offline test (`tests/app/test_router_rules.py`), and the
+  live held-out and grader-task runs are where the other agents and providers are
+  exercised.
 
 ## 4. Latency
 
