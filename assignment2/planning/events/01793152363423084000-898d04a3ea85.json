@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "f059ec0016a4ae5225cac8aa864497969b62187d",
+  "id": "01793152363423084000-898d04a3ea85",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "H (G70) example and doubles: the page gains the example 'Summarize this page: https://docs.python.org/3/tutorial/venv.html', cited in index.html to a2-m6 at da7021b (its doubles test) and the prompt record, with live run 2 checking the routing (GT-16, GT-17). The labeled doubles harness scripts Summary turns in a2-m6's G70 shapes for 'summarize this page:', 'simulate unreadable page', 'simulate page read failure', and 'summarize this text:' (this branch's graph has no tavily_extract path); the cited-examples test now routes the URL example to the Summary Agent's tavily_extract.",
+  "timestamp_utc": "2026-10-28T01:52:43.423095+00:00"
+}

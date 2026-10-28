@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "3a03e14cbdab3fbe6c7b701ce09ea11e22e95e59",
+  "id": "01793138663942997000-50fc5850158d",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "R15: before an indented fence attaches to the last open list item, sub-lists whose marker is not left of the fence close, so a fence at an outer item's indentation joins that item after its sub-list; the D7 case is unchanged; regression test added.",
+  "timestamp_utc": "2026-10-27T22:04:23.943013+00:00"
+}

@@ -6,8 +6,9 @@ mapping in both directions.
 
 Modes:
 
-- **offline**: runs in CI with no paid call and no network. Test doubles are
-  labeled as such and never count as protocol or provider evidence.
+- **offline**: runs in the local check set (no CI, ADR 0005) with no paid call and
+  no network. Test doubles are labeled as such and never count as protocol or
+  provider evidence.
 - **live**: an explicit `--online` or `--live URL` invocation with bounded calls and
   a fresh evidence path.
 - **browser**: an inspection in a real browser, recorded as a reviewed English
@@ -64,13 +65,13 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 
 | Check | Verifies | Method | Pass criterion | Mode | Milestone |
 | --- | --- | --- | --- | --- | --- |
-| T-UI-01 | Vanilla static frontend | Inspect static files and image contents | No framework imports or build output; no `node_modules`; served by FastAPI | offline | M5 |
-| T-UI-02 | Routing visible per turn | Browser run of research, data, and multi-agent queries | Agents, providers, and reasons shown for each turn without opening code | browser | M5 |
-| T-UI-03 | Trace readable | Browser run | Ordered timeline with plain labels and expandable details for every transition | browser | M5 |
-| T-UI-04 | Citations linked | Browser run of a RAG query | Each citation shows the chunk ID and document, and its link opens the source | browser | M5 |
+| T-UI-01 | Vanilla static frontend | Inspect static files and image contents; request the page routes | No framework imports or build output; no `node_modules`; served by FastAPI at `/`, and `/index.html` and `/static/index.html` open the page (ADR 0040) | offline | M5, M6 |
+| T-UI-02 | Routing visible per turn | Browser run of research, data, and multi-agent queries | Agents, providers, and reasons shown for each turn without opening code | browser | M5, M6 |
+| T-UI-03 | Trace readable | Browser run | Ordered timeline with plain labels and expandable details for every transition | browser | M5, M6 |
+| T-UI-04 | Citations linked | Browser run of a RAG query | Each citation shows the chunk ID and document, and its link opens the source | browser | M5, M6 |
 | T-UI-05 | SSE frame contract | Contract tests on frame names, fields, and ordering | `done` always last; an error produces `error` then `done` | offline | M5 |
-| T-UI-06 | Incremental streaming | Timestamp frames locally and live | Several token frames; first token well before `done` | offline, live | M5, M8 |
-| T-UI-07 | Usability edges | Browser run | Empty or oversized input message, submit disabled while streaming, Reset, network error shown, wake-up notice | browser | M5 |
+| T-UI-06 | Incremental streaming | Timestamp frames locally and live; read the frame order | Defined by generation (ADR 0043, owner decision R24 option B): every answer of 200 or more characters arrives in at least 5 token frames; the first token frame is sent before the final-answer provider stream ends (it precedes the final-answer `llm_call` trace frame, which the server emits when that stream ends); trace frames arrive from the first second of the turn | offline, live | M5, M8 |
+| T-UI-07 | Usability edges | Browser run | Empty or oversized input message, submit disabled while streaming, Reset, network error shown, wake-up notice; answers render their Markdown without raw markup, and no wrong notice after Stop (ADR 0040); a reload restores the conversation and a follow-up uses it, a reload after Reset restores nothing of the old session, and a usage-limit refusal shows its message (ADR 0044) | browser | M5, M6 |
 
 ## 6. MCP sharing
 
@@ -79,19 +80,19 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 | T-MCP-01 | Tool bound to two agents | Inspect agent tool bindings | `tavily_search` bound to Research and Summary | offline | M4 |
 | T-MCP-02 | Same tool, different agents, different contexts | Graph run with a labeled fake MCP transport | Trace shows `tavily_search` called by both agents with their own arguments | offline | M4 |
 | T-MCP-03 | Transport and endpoint | Configuration test; live `tools/list` and one call | Streamable HTTP; key in the query parameter; no local process | offline, live | M1, M4 |
-| T-MCP-04 | Tavily unavailable | Bad key, unreachable host, and mid-request failure. M4: the failure is captured in a graph turn and in `dependency_status` (offline doubles and the live invalid-key turn). M5: app start and `/health`. M6 fault matrix: a live failure during `tools/call` after a successful discovery, and an unreachable host in a full graph turn with a `dependency_status` reading (ADR 0029) | App starts; health degraded with HTTP 200; answer with a notice | offline, live | M4, M5, M6 |
+| T-MCP-04 | Tavily unavailable | Bad key, unreachable host, and mid-request failure. M4: the failure is captured in a graph turn and in `dependency_status` (offline doubles and the live invalid-key turn). M5: app start and `/health`. M6 fault matrix: a live failure during `tools/call` after a successful discovery, and an unreachable host in a full graph turn with a `dependency_status` reading (ADR 0029). Keys are not probed at startup (ADR 0036 row 31): a bad key is detected at the first `tools/call` (ADR 0040, R23) | App starts; health degraded with HTTP 200 (for a bad key, from the first failed `tools/call` on; before it, health may read ok); answer with a notice | offline, live | M4, M5, M6 |
 
 ## 7. State, reliability, and security
 
 | Check | Verifies | Method | Pass criterion | Mode | Milestone |
 | --- | --- | --- | --- | --- | --- |
-| T-STATE-01 | Durable state store | Tests against the store emulator or a bounded live project | Write and read per session, isolation between sessions, degrade on failure | offline, live | M6 |
-| T-REL-01 | Fault matrix | Each dependency (each provider, Tavily, vector store, metadata DB, state store) x startup, request, shutdown | No crash; correct degraded health; streamed answer or `error` then `done` | offline | M6 |
+| T-STATE-01 | Durable state store | Tests against the store emulator or a bounded live project | Write and read per session, isolation between sessions, degrade on failure; an oversize turn is a reported `state_save` failure, never a failed turn, and leaves the stored conversation as it was; after a reload (`GET /api/sessions/{id}/messages`) a follow-up uses the earlier turn (ADR 0044) | offline, live | M6 |
+| T-REL-01 | Fault matrix | Each dependency (each provider, Tavily, vector store, metadata DB, state store) and each orchestration step's own error (supervisor, finalize) x startup, request, shutdown; each usage limit x startup, request (ADR 0044) | No crash; correct degraded health; streamed answer or `error` then `done`; a refused turn is HTTP 429 before any stream | offline | M6 |
 | T-REL-02 | Concurrency | Ten concurrent streams against one process, then live | All complete without errors | offline, live | M6, M8 |
-| T-REL-03 | Bounds | Oversized input, slow dependency, turn deadline, and each loop guard (hop limit, tool rounds, calls per round) | Clear 4xx or labeled answer; each loop guard ends in an answer with a trace event and a Notes line; no hidden output cap | offline | M6 |
+| T-REL-03 | Bounds | Oversized input, slow dependency, turn deadline, each loop guard (hop limit, tool rounds, calls per round), and the usage limits (turn rate, daily spend ceiling; ADR 0044) | Clear 4xx or labeled answer; each loop guard that cuts a request ends in an answer with a trace event and a Notes line, and an agent that uses every tool round and then answers ends `answered` with no loop-guard Notes (the page's real-time example and ordinary queries, ADR 0044); a usage limit answers HTTP 429 with `Retry-After` and a plain message before any stream; no hidden output cap | offline | M6 |
 | T-SEC-01 | Source control hygiene | Gitleaks on staged files and full history; ignore-policy tests; `.env.example` review | No findings; placeholders only | offline | M0, M10 |
 | T-SEC-02 | Image and deployment hygiene | Scan image layers; read Cloud Run configuration with value-free formats | No secret values in image, logs, or printed configuration | live | M7, M8 |
-| T-SEC-03 | Redaction | Run with a sentinel key; search logs, traces, and SSE output | Sentinel never appears; Tavily URL shown without its query string | offline | M4, M5 |
+| T-SEC-03 | Redaction | Run with a sentinel key; search logs, traces, and SSE output; and (ADR 0043) the stored conversation state: every channel of the checkpoint the runtime's saver writes, after a turn in which a model and a web result carry the sentinel | Sentinel never appears, in output or in stored state; Tavily URL shown without its query string | offline | M4, M5, M6 |
 | T-SEC-04 | SQL tool safety | Writes, DDL, ATTACH, PRAGMA, multiple statements, slow queries | Rejected or bounded with a clear message; database unchanged | offline | M2, M4 |
 | T-SEC-05 | Untrusted content | Injection text in a corpus fixture and a fake web result | No tool-access change and no instruction override; content treated as data | offline | M6 |
 
@@ -99,13 +100,13 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 
 | Check | Verifies | Method | Pass criterion | Mode | Milestone |
 | --- | --- | --- | --- | --- | --- |
-| T-CON-01 | Dockerfile contract | Static check, no Docker needed (runs in CI) | Multi-stage, `python:3.13-slim`, non-root `USER`, `PORT` binding, `requirements.txt` install | offline | M7 |
+| T-CON-01 | Dockerfile contract | Static check, no Docker needed (runs in the local check set; no CI, ADR 0005) | Multi-stage, `python:3.13-slim`, non-root `USER`, `PORT` binding, `requirements.txt` install | offline | M7 |
 | T-CON-02 | Local image acceptance | Build the image, run it with named credentials, repeat the native suites | All pass; index present; no `.env` or keys in the image | live | M7 |
 | T-DEP-01 | Fresh-project deploy commands | Walk the README commands as a checklist and record which ran | Every required step present and run at least once | review, live | M8, M10 |
 | T-DEP-02 | Service settings | Read the deployed revision settings | Timeout covers the turn deadline; concurrency, instances, memory, and probe as documented | live | M8 |
 | T-LIVE-01 | Live smoke | `verify_live --url` | Health 200, page loads, RAG answer with citations | live | M8, M10 |
 | T-LIVE-02 | Deployed UI | Browser on the live URL | Full chat flow works against the deployed backend | browser | M8 |
-| T-LIVE-03 | Arbitrary queries | Independently authored held-out suite (Section 10) | Passes its pre-registered criteria | live | M6, M8 |
+| T-LIVE-03 | Arbitrary queries | Independently authored held-out suite (Section 11) | Passes its pre-registered criteria | live | M6, M8 |
 | T-LIVE-04 | Multi-agent execution | Multi-agent queries live | Trace shows two or more agents in one turn and different routes across turns | live | M8 |
 | T-LIVE-05 | Both providers live | Aggregate live route events | Both providers handle normal calls | live | M8 |
 | T-LIVE-06 | Cold start | Force a new instance, then send the first request | Request succeeds; cold TTFT recorded | live | M8 |
@@ -158,16 +159,24 @@ held-out suite.
 | GT-13 | Press Reset, then ask a follow-up | New session; no leakage from the old one | T-STATE-01, T-UI-07 |
 | GT-14 | Two browser tabs at once | Both stream correctly | T-REL-02 |
 | GT-15 | Read the architecture and evaluation docs, then compare with the trace | Docs match observed behavior | T-DOC-01, T-DOC-02, T-DOC-04 |
+| GT-16 | Ask to summarize a web page by URL | Summary Agent reads it with `tavily_extract` and cites it as a web source | T-ORCH-07 |
+| GT-17 | Paste a paragraph and ask for a summary | Summary Agent summarizes it, attributed to the user's text, with no error | T-ORCH-07 |
+| GT-18 | Reload the page during a conversation, then ask a follow-up | The conversation is shown again and the follow-up uses it | T-STATE-01, T-UI-07 |
 
-## 11. Held-out acceptance protocol (Assignment 1 method)
+## 11. Held-out acceptance protocol (Assignment 1 method; order amended by ADR 0042)
 
-1. After development tuning, freeze the hashes of the application sources,
-   dependency files, prompts, router rules, and the evaluator in an evidence file.
-2. A separate agent instance that has seen only the public README and handout
-   authors the held-out queries and pass criteria. It does not see the development
-   suites, prompts, or code.
-3. Run the suite once against the frozen build (local in M6, live in M8). Record
-   the result unchanged, pass or fail.
+1. Before the freeze, a separate agent instance that has seen only the public
+   README and the handout authors each held-out suite (queries and pass criteria).
+   It does not see the development suites, prompts, or code. The coordinating
+   session keeps the suites sealed; the implementing session never sees a suite
+   before its freeze and commits the suites' SHA-256 commitments before freezing.
+2. After development tuning, freeze the hashes of the application sources,
+   dependency files, prompts, router rules, and the evaluator (including how
+   content criteria are judged) in an evidence file.
+3. After the freeze record is committed, the suite is handed over, its SHA-256 is
+   checked against the commitment, and it is committed. Run it once against the
+   frozen build (local in M6, live in M8). Record the result unchanged, pass or
+   fail.
 4. A failure that leads to a fix turns that suite into regression evidence. A
    fresh, independently authored suite is then required. Never tune against an
    exposed held-out suite or rerun it as acceptance.

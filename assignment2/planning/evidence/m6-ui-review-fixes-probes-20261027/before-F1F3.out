@@ -1,0 +1,57 @@
+app.js at f02268d: 81a88d20cefbfeed
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_________ test_a_bold_closer_never_follows_an_opening_bracket_or_quote _________
+
+    def test_a_bold_closer_never_follows_an_opening_bracket_or_quote() -> None:
+        """F1/C22: a `**` right after an opening bracket or quote, with a word after it,
+        opens nothing it could close, so call and dict idioms with bare **kwargs stay text;
+        a real bold beside them still renders, and punctuation before a closer that ends a
+        word (`**Note:**text`, CJK punctuation) still closes."""
+        out = run(
+            {
+                "forward": "Forward **kwargs via g(**kwargs); see **PEP 692** [S1].",
+                "calls": "def f(*args, **kwargs) calls g(**kwargs) [S1].",
+                "def": "def f(**kwargs): return g(**kwargs)",
+                "pep448": "PEP 448 lets you write f(**a, **b) and dict(**a, **b) [S1].",
+                "dict": "Use dict(**a) or {**b} to copy a mapping.",
+                "quoted": 'The "**kwargs" parameter and "**opts" here.',
+                "note": "**Note:**text after it.",
+                "cjk": f"**{CJK_NOTE}**{CJK_HERE}",
+            }
+        )
+>       assert out["forward"]["html"].count("<strong>") == 1
+E       assert 2 == 1
+E        +  where 2 = <built-in method count of str object at 0x108bb5c30>('<strong>')
+E        +    where <built-in method count of str object at 0x108bb5c30> = '<div><p>Forward <strong>kwargs via g(</strong>kwargs); see <strong>PEP 692</strong> <button class="marker marker-s">S1</button>.</p></div>'.count
+
+tests/app/test_page_render.py:452: AssertionError
+_____________ test_only_commonmark_whitespace_blocks_a_bold_closer _____________
+
+    def test_only_commonmark_whitespace_blocks_a_bold_closer() -> None:
+        """F3: U+FEFF, U+2028, U+2029 and vertical tab are not CommonMark whitespace, so a
+        closer after them still closes (as at d528e58); a real space still blocks it."""
+        out = run(
+            {
+                "feff": f"**a{FEFF}** b",
+                "ls": f"**a{LS}** b",
+                "ps": f"**a{PS}** b",
+                "vt": "**a\x0b** b",
+                "triple": f"***a{FEFF}*** b",
+                "space": "**a ** b",
+                "nbsp": f"**a{NBSP}** b",
+            }
+        )
+        for name in ("feff", "ls", "ps", "vt"):
+>           assert out[name]["html"].startswith("<div><p><strong>a"), name
+E           AssertionError: feff
+E           assert False
+E            +  where False = <built-in method startswith of str object at 0x1089ef280>('<div><p><strong>a')
+E            +    where <built-in method startswith of str object at 0x1089ef280> = '<div><p>**a\ufeff** b</p></div>'.startswith
+
+tests/app/test_page_render.py:477: AssertionError
+=========================== short test summary info ============================
+FAILED tests/app/test_page_render.py::test_a_bold_closer_never_follows_an_opening_bracket_or_quote
+FAILED tests/app/test_page_render.py::test_only_commonmark_whitespace_blocks_a_bold_closer
+2 failed in 0.15s
+pytest exit: 1

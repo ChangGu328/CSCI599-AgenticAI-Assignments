@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-heldout-hash-commitments-20261027.json",
+      "sha256": "c9fe314007c7d2ea9040a7d6a67cb8ac00af93038ace52a94c3029584931f968"
+    }
+  ],
+  "git_commit": "1f9b10d4d900fef485e21450a74a33d5826c3f03",
+  "id": "01793140091779471000-0e9a13263cb7",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Hash commitments of the sealed held-out suites A (M6 local) and B (M8 live) and their isolation records, committed before the M6 freeze; this session has not seen them; the README author input's SHA-256 matches the reported prefix.",
+  "timestamp_utc": "2026-10-27T22:28:11.779485+00:00"
+}

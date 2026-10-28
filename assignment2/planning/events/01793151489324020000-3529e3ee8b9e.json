@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-fixes-completion-addendum-v3-20261028.json",
+      "sha256": "2667edf0a853415ff4c3938fa3d4bacc73d4504456fc090d0efa4175aebfa69d"
+    }
+  ],
+  "git_commit": "520b6b91f4ae69bc2d7a6dd3a28b501bb61d631e",
+  "id": "01793151489324020000-3529e3ee8b9e",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Amended usage limits (G84) complete at cd3418c (records 520b6b9): status drives the badge like every component, state and refused counts read in plain words, limits of 0 read as no limit; exact-head checks v7 exit 0; each new test fails before its fix; browser recheck over the labeled usage_limits double passed. Item D's statuses had arrived (dffec86, 1bc8ffa). Open: a2-m6's exact G70 shapes and the Summary-URL confirmation.",
+  "timestamp_utc": "2026-10-28T01:38:09.324032+00:00"
+}

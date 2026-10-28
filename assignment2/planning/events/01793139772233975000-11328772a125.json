@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0040-after-t-sec-05-snapshot-20261027.md",
+      "sha256": "eb4da4a1511bc597909179c66ccba66976b8d9fe3dd288422f00a1d83bccaa61"
+    }
+  ],
+  "git_commit": "1909850a1c8423e505619decae0c886fac05c784",
+  "id": "01793139772233975000-11328772a125",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0040 amended with proposal P15 from T-SEC-05: scrub the final answer stored in state, not only the streamed pieces; awaits the coordinator's agreement.",
+  "timestamp_utc": "2026-10-27T22:22:52.233986+00:00"
+}

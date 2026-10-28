@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T222657Z-m6-all-m5-leftovers-in-m6.md",
+      "sha256": "9e6773485fcb58204f7f295c4493e8aa94e15acc0c9b2f93d50284226c580077"
+    }
+  ],
+  "git_commit": "1f9b10d4d900fef485e21450a74a33d5826c3f03",
+  "id": "01793140091636405000-80eb503607ad",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decision relayed by the coordinator (2026-10-27T21:22:46Z): M6 takes the whole M5 carry-over list R1 to R29 and C1 to C2, fixed in M6 with regression tests by default, and the M5 fixes are tested together with M6; exceptions need the coordinator's OK with the reason.",
+  "timestamp_utc": "2026-10-27T22:28:11.636421+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-regression-power-v2-20261027.json",
+      "sha256": "89002d13f23f652fbd98eca735cc39997bfc63d04a76a2da396936a1c100aa39"
+    }
+  ],
+  "git_commit": "524877aa732e3ea2d11dc5017d8a775b4b59a361",
+  "id": "01793144047075739000-956f69979150",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Regression power v2 of the M6 fixes since v1: every new test module against a d528e58 export (R8/R10 2 of 3, R9/R11 4 of 5, R7 and P6 fail on base, R1/R2 17 of 20, marker filter 9 of 15, C1/R3 8 of 8, P9 3 of 5, P10 2 of 2, P11 and P12 1 of 1; the degrade-path module cannot import there), mutation checks for P1's stop path and P6, reviewer probe reruns (gate-state, truncated index, redaction), the C1 hold-back measurement (no first frame delayed), and the changed earlier tests listed; supersedes v1's withdrawn page row.",
+  "timestamp_utc": "2026-10-27T23:34:07.075759+00:00"
+}

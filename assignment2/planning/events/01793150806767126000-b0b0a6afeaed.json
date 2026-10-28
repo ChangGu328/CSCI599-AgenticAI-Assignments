@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-browser-doubles-h-generic-20261028.json",
+      "sha256": "e1b33d7e518de2d4dcb2bf85e584cf86987758313fe01f74b9feea69440618e0"
+    }
+  ],
+  "git_commit": "76f0a08fa5bc4ba4d1b019a34b573a6a88b5004a",
+  "id": "01793150806767126000-b0b0a6afeaed",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Item H (G70), generic, in the built-in browser over labeled doubles at 76f0a08 ('simulate unknown shapes' stand-in stream): unknown MCP tool and tavily_extract with 'url' read by name, plain-word arguments, and result count in progress lines and trace rows; [U1] stays text, W1 chip titled by its source's kind and jumps to it; unknown kinds read 'Source (user text)' and 'Source (pasted url)' with neutral classes; restore after reload renders the same; no horizontal scroll at 1024 or 375 px. The first run found the stand-in done summary lacked answer_status (harness fix 76f0a08).",
+  "timestamp_utc": "2026-10-28T01:26:46.767146+00:00"
+}

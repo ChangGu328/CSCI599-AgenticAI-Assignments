@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "1e573032e4a6b45d578413a6ba2d997ff320a65b",
+  "id": "01793152556414472000-636722431095",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Docs for specialized H (G70, G78): Section 6 of api-and-frontend.md says page reads name their pages and how many were read (or that the page could not be read), failed MCP calls name their cause in words, a page read by URL is a web source read by the Summary Agent, pasted-text points end with '(your text)' with a panel note, and the examples include a page to summarize by URL.",
+  "timestamp_utc": "2026-10-28T01:55:56.414486+00:00"
+}

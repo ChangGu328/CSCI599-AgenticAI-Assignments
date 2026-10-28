@@ -13,12 +13,17 @@ Failure handling in the orchestration layer:
 - turn deadline: when less than `FINALIZE_RESERVE_SECONDS` remain, it finishes so
   the final answer still has time;
 - model failure or an unknown route: a deterministic default route (the Research
-  Agent on the first hop, otherwise finish), recorded with `source: "default"`.
+  Agent on the first hop, otherwise finish), recorded with `source: "default"`;
+- any other error inside the supervisor step (building its prompt, the repeat
+  check, a trace event): the same default route, with an `agent_errors` entry of
+  kind `supervisor_exception`, so finished agent work still reaches the final
+  answer (rubric audit G4, ADR 0044).
 """
 
 from __future__ import annotations
 
 import asyncio
+import contextlib
 from collections.abc import Awaitable, Callable
 from typing import Any, Final, Literal
 
@@ -80,8 +85,8 @@ Routing rules:
 1. research: questions about what PEPs say (features, rationale, design, history), \
 and any question that needs live or current web knowledge (news, releases, events, \
 facts outside the PEPs).
-2. summary: requests to summarize one or more whole PEPs, or to summarize recent web \
-coverage of a topic.
+2. summary: requests to summarize one or more whole PEPs, a web page the user gives \
+by URL, text the user pastes into the message, or recent web coverage of a topic.
 3. data: counting, listing, filtering, ranking, or timeline questions over PEP \
 metadata (status, type, authors, dates, topics, Python versions, relations).
 4. finish: when the results gathered in this turn already answer every part of the \
@@ -144,7 +149,67 @@ def route_from_state(state: AgentState) -> str:
 SupervisorNode = Callable[[AgentState, Runtime[TurnContext]], Awaitable[dict[str, Any]]]
 
 
+def _default_after_error(state: AgentState, error: Exception, hop_limit: int) -> dict[str, Any]:
+    """The supervisor's update when its own step failed: finish when results exist,
+    the hop limit is reached, or the default agent already ran in this turn; otherwise
+    send the question to the default agent. Uses plain reads only, so it cannot fail
+    the way the step did."""
+    hop = int(state.get("hop_count") or 0)
+    detail = f"The supervisor step stopped with an internal error ({type(error).__name__})."
+    routed = any(r.get("next_agent") == DEFAULT_AGENT for r in state.get("route_history") or [])
+    if state.get("agent_results") or hop >= hop_limit or routed:
+        next_agent, subtask = "finish", ""
+        reason = f"{detail} The default route finishes with the results so far."
+    else:
+        next_agent, subtask = DEFAULT_AGENT, str(state.get("query") or "")
+        reason = f"{detail} The default route sends the question to the Research Agent."
+        hop += 1
+    error_record = {
+        "agent": "supervisor",
+        "error_kind": "supervisor_exception",
+        "detail": detail,
+        "hop": hop,
+        "retryable": True,
+    }
+    decision = {
+        "hop": hop,
+        "next_agent": next_agent,
+        "routing_reason": reason,
+        "subtask": subtask,
+        "source": "default",
+    }
+    return {
+        "next_agent": next_agent,
+        "routing_reason": reason,
+        "subtask": subtask,
+        "hop_count": hop,
+        "route_history": [decision],
+        "agent_errors": [error_record],
+    }
+
+
 def make_supervisor(deps: GraphDeps) -> SupervisorNode:
+    settings = deps.settings
+    decide = _make_decide(deps)
+
+    async def supervisor(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str, Any]:
+        try:
+            return await decide(state, runtime)
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:  # noqa: BLE001 - the step's own failure takes the default route
+            update = _default_after_error(state, error, settings.graph_hop_limit)
+            tracer = runtime.context.tracer
+            with contextlib.suppress(Exception):
+                tracer.emit("agent_error", node="supervisor", **update["agent_errors"][0])
+                tracer.emit("agent_route", node="supervisor", **update["route_history"][0])
+                tracer.emit("node_end", node="supervisor", next_agent=update["next_agent"])
+            return update
+
+    return supervisor
+
+
+def _make_decide(deps: GraphDeps) -> SupervisorNode:
     settings = deps.settings
 
     async def supervisor(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str, Any]:

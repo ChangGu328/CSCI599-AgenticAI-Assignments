@@ -456,6 +456,10 @@ def _turn_record(
                     "row_count",
                     "result_count",
                     "latency_ms",
+                    # Requests sent and seconds waited before a 429 retry, so a live
+                    # report shows whether a retry happened (M4 input, ADR 0040 P12).
+                    "attempts",
+                    "waited_seconds",
                 )
                 if k in e
             }

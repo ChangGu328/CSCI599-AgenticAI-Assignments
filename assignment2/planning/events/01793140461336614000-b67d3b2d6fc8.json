@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "e00bad4ba0915e2be8d15af5d8de88fc40636937",
+  "id": "01793140461336614000-b67d3b2d6fc8",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Fixed R9 and R11 (ADR 0040 P8): a blank search_corpus query is rejected at the tool boundary (not run, a Notes line) and never marks the index degraded; a corpus-search failure stays reported until 10 searches in a row succeed, with recent_search_failures and recent_searches in /health; the warm-up probes the first and the last stored vectors. tests/app/test_m6_index_health.py: 4 of 5 fail on d528e58 (1 control). The reviewers' truncation probe on a copy of the real index cut to half: the new warm-up reports failed (InternalError), the intact copy ok. test_graph_health's exact vector_index dict gains the two keys (no assertion removed).",
+  "timestamp_utc": "2026-10-27T22:34:21.336627+00:00"
+}

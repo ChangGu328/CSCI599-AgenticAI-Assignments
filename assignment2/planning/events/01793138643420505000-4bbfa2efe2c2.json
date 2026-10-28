@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "d94e17b479186b4ebf6e394e89bc0a9ed1f12293",
+  "id": "01793138643420505000-4bbfa2efe2c2",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "R14: Markdown-link URLs get their own class [^\\s()] with the balanced-parenthesis group and the 2,048 bound, so apostrophes, quotes, angle brackets and brackets stay in the link; a URL the bound cuts short is shown as text; regression and hostile-input tests added.",
+  "timestamp_utc": "2026-10-27T22:04:03.420520+00:00"
+}

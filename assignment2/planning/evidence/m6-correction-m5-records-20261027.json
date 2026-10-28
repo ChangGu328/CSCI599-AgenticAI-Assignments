@@ -1,0 +1,24 @@
+{
+  "captured_at_utc": "2026-10-27T21:49:01.619988+00:00",
+  "kind": "correction",
+  "purpose": "Superseding corrections to two hashed M5 evidence files, from the coordinator's final review of fe48b81 (findings R17 and R18, ADR 0040). The corrected files are not edited.",
+  "corrections": [
+    {
+      "finding": "R17",
+      "file": "planning/evidence/m5-scanner-review-20261027.json",
+      "field": "how_they_got_in",
+      "recorded": "The recorder-run commits (from 2c02813) were made by a helper that committed the events without this session's pre-commit routine.",
+      "corrected": "The helper-made recorder-run commits start at 28832e7 (record the m5-unittest-v1 recorder run), one commit before 2c02813. 28832e7 did not go through the pre-commit routine.",
+      "checked": "gitleaks git with the default rule set and --log-opts='-1 <commit> -- assignment2' reports 10 findings introduced by 28832e7 and 10 by 2c02813 (2026-10-27, Gitleaks 8.30.1); git log shows 28832e7 is the parent of 2c02813. The totals in the scanner review (246 findings, 23 commits) are not affected."
+    },
+    {
+      "finding": "R18",
+      "file": "planning/evidence/m5-offline-checks-v3-20261027.json",
+      "field": "intermediate_commit_check",
+      "recorded": "692 passed, 1 skipped (index-dependent, no index in the export), 209 subtests passed.",
+      "corrected": "692 passed, 1 skipped (the ignore-policy mirror test: a standalone export has no semester ignore-policy mirror), 209 subtests passed. No test skips for a missing index.",
+      "checked": "git grep at 793c8e3 finds only two skip conditions under assignment2/tests: the Node renderer tests (skipped only without node; node v26.8.1 was present, as the same record states) and tests/test_ignore_policy.py's mirror test. The counts are unchanged; only the parenthetical was wrong. Checked by reading the code at 793c8e3, not by rerunning that export."
+    }
+  ],
+  "not_covered": "The record-wording nits in the M4 offline checks v3 (an M4 input relayed by the coordinator) are not corrected here: the relayed brief does not name them, and this session has asked the coordinator for the list."
+}

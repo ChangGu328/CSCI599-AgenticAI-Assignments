@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-requirements-after-adr0040-20261027.md",
+      "sha256": "516200bdc646a65e398ef069b1c05202c03ea4a57f1bcc99123df94c21759117"
+    }
+  ],
+  "git_commit": "81810be66aff9e2d1027dfcebfe8a3e4fdf205bd",
+  "id": "01793137144060993000-f44b76e9813d",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "After-snapshot of REQUIREMENTS.md for the ADR 0040 plan change (UI-02, UI-03, UI-04, UI-06, UI-08, UI-09 add M6).",
+  "timestamp_utc": "2026-10-27T21:39:04.061006+00:00"
+}

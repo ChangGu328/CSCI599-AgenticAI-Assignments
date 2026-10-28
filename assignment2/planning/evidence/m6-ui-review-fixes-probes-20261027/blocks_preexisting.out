@@ -1,0 +1,16 @@
+== blockquote DIFF
+  input "PEP 20 says [S1]:\n\n> Beautiful is better than ugly.\n> Explicit is better than implicit."
+  HEAD  <div><p>PEP 20 says <button class="marker marker-s">S1</button>:</p><blockquote class="answer-quote"><p>Beautiful is better than ugly.<br></br>Explicit is better than implicit.</p></blockquote></div>
+== table DIFF
+  input "| PEP | Topic |\n| --- | --- |\n| 8 | Style guide [S1] |\n| 257 | Docstrings [S2] |"
+  HEAD  <div><div class="table-wrap"><table class="answer-table"><thead><tr><th>PEP</th><th>Topic</th></tr></thead><tbody><tr><td>8</td><td>Style guide <button class="marker marker-s">S1</button></td></tr><tr><td>257</td><td>Docstrings <button class="marker marker-s">S2</button></td></tr></tbody></table></div></div>
+== hr DIFF
+  input "Short answer.\n\n---\n\n## Details\nMore."
+  HEAD  <div><p>Short answer.</p><hr class="answer-rule"></hr><p class="answer-heading">Details</p><p>More.</p></div>
+== h5 DIFF
+  input "##### Deep heading"
+  HEAD  <div><p class="answer-heading">Deep heading</p></div>
+== blank_flag_leak DIFF
+  input "1. Install:\n\n   ```bash\n   pip install x\n   ```\n   Then run it.\n2. Next"
+  HEAD  <div><ol><li>Install:<pre class="code-block"><code>pip install x
+</code></pre><br></br>Then run it.</li><li>Next</li></ol></div>

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "16e98de2863180cdc2123c642c195ca329ce06eb",
+  "id": "01793141776240461000-0b22b0c0ecd0",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Fixed R1 and R2 (ADR 0040 P3) in src/telemetry/redaction.py: a URL that urlsplit rejects because a fullwidth character follows its host ends at that character, the part before it is checked as a URL and the rest is scanned again, so ordinary text is never removed and a second pass changes nothing; another cause keeps scheme and host and adds a marker only when something was removed (R1). An assignment value that starts with [ is not re-masked, so a streamed piece cut inside api_key=[redacted] is never split again (R2). tests/app/test_m6_redaction.py: 17 of 20 fail on d528e58 (3 credential controls pass on both); the reviewers' unit probe: every case idempotent, both URLs of the Chinese sentence kept, the credential URL still stripped.",
+  "timestamp_utc": "2026-10-27T22:56:16.240485+00:00"
+}

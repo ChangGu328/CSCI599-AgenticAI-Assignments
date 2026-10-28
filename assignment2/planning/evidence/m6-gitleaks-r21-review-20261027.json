@@ -1,0 +1,34 @@
+{
+  "captured_at_utc": "2026-10-27T23:25:48.204039+00:00",
+  "kind": "scanner-review",
+  "finding": "R21 (final review of fe48b81): the Assignment 2 allowlist path regex accepted any */planning/events/ directory, not only Assignment 2 recorder events.",
+  "authority": "Owner decision 2026-10-27T21:22:46Z (every M5 leftover fixed in M6) and the coordinator's instruction to fix R21 with its own reviewed record and reruns of the history scans (planning/prompts/2026-10-27T222711Z-m6-page-split-sealed-heldout-and-p1-p12.md; ADR 0041).",
+  "scanner": "Gitleaks 8.30.1",
+  "change": {
+    "file": "assignment2/.gitleaks.toml",
+    "before": "paths = ['(^|/)(assignment2/)?planning/events/[0-9]{20}-[0-9a-f]{12}\\.json$']",
+    "after": "paths = ['(^|/)assignment2/planning/events/[0-9]{20}-[0-9a-f]{12}\\.json$', '^planning/events/[0-9]{20}-[0-9a-f]{12}\\.json$']",
+    "why_two_entries": "Repository and export scans report paths under assignment2/ (an export of git archive keeps that directory); a scan run inside assignment2/ reports top-level planning/events/. Any other directory's planning/events/ is no longer exempt. The regexes and the AND condition (exact field plus exact reviewed digest) are unchanged."
+  },
+  "negative_and_positive_checks": {
+    "method": "A scratch tree with one file per directory, each holding one allowlisted field and digest pair (a public test-file SHA-256 from the reviewed list) in a recorder-event-shaped file name; gitleaks dir with the old and the new configuration.",
+    "old_config_flags": ["assignment2/planning/evidence/<event name>.json"],
+    "new_config_flags": [
+      "assignment1/planning/events/<event name>.json",
+      "assignment2/planning/evidence/<event name>.json",
+      "foo/planning/events/<event name>.json"
+    ],
+    "exempt_under_both": ["assignment2/planning/events/<event name>.json", "planning/events/<event name>.json"],
+    "result": "The old configuration exempted assignment1/planning/events and foo/planning/events; the new one flags them and still exempts only Assignment 2 recorder events."
+  },
+  "scans_with_the_new_configuration": {
+    "head": "9959845 plus the uncommitted configuration change (passed with --config)",
+    "assignment2_history_head": "gitleaks git --config assignment2/.gitleaks.toml --log-opts='HEAD -- assignment2' --redact=100: 185 commits scanned, no leaks found",
+    "assignment2_history_all": "gitleaks git --config assignment2/.gitleaks.toml --log-opts='--all -- assignment2' --redact=100: 215 commits scanned, no leaks found",
+    "full_history_head": "gitleaks git --config assignment1/.gitleaks.toml --baseline-path assignment2/security/gitleaks-a1-config-baseline-20261027.json --log-opts=HEAD --redact=100: 299 commits scanned, no leaks found",
+    "full_history_all": "the same with --log-opts=--all: 329 commits scanned, no leaks found",
+    "export_tree": "gitleaks dir on git archive HEAD assignment2 with the new configuration: no leaks found",
+    "old_config_control": "gitleaks git --config <the old configuration> --log-opts='--all -- assignment2': 215 commits scanned, no leaks found (the same result, so the 246 reviewed recorder digests stay covered under the narrower path)"
+  },
+  "note": "--all includes the branches of the other Assignment 2 sessions present in the shared repository at the time of the scan. The full-history scan uses the Assignment 1 configuration (ADR 0038), which this change does not touch."
+}

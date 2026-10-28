@@ -1,0 +1,53 @@
+app.js at 02d7541: 3097a819fd98bda2
+...F                                                                     [100%]
+=================================== FAILURES ===================================
+_____ test_the_health_panel_names_the_usage_limits[m6_limits_off_as_null] ______
+
+overall = 'ok'
+part = {'status': 'ok', 'state': 'ok', 'turns_per_hour_per_client': None, 'daily_spend_limit_usd': None, ...}
+others = {}, status = 'ok'
+detail = 'within the limits; USD 0.00 spent today; no daily spending limit; no hourly turn limit; resets 2026-10-29T00:00:00+00:00; this instance; no turns refused'
+badge = 'Service OK'
+
+    @pytest.mark.parametrize(("overall", "part", "others", "status", "detail", "badge"), USAGE_CASES)
+    def test_the_health_panel_names_the_usage_limits(
+        overall: str,
+        part: dict[str, Any],
+        others: dict[str, Any],
+        status: str,
+        detail: str,
+        badge: str,
+    ) -> None:
+        """F (G84), contract amended 2026-10-28 (sha256 19c8a736): usage_limits gets a plain
+        name; its status is ok or degraded like every component and drives the badge only
+        when degraded; its state reads in plain words, then the spend, the rate (0 disables
+        either), the reset, the scope, and the turns refused per limit."""
+        steps = [
+            {
+                "do": "health",
+                "body": {"status": overall, "components": {**others, "usage_limits": part}},
+            },
+            {"do": "refresh"},
+            {"do": "advance", "ms": 10},
+            {"do": "snapshot", "name": "h"},
+        ]
+        shot = run(steps)["snapshots"]["h"]
+        row = next(r for r in shot["health"] if r["name"] == "Usage limits")
+        assert row["status"] == status
+>       assert row["detail"] == f" - {detail}"
+E       AssertionError: assert ' - within th...turns refused' == ' - within th...turns refused'
+E         
+E         Skipping 34 identical leading characters in diff, use -v to show
+E         - nt today; no daily spending limit; no hourly turn limit; resets 2026-10-29T00:00:00+00:00; this instance; no turns refused
+E         ?           -----------------------------------------------
+E         + nt today; resets 2026-10-29T00:00:00+00:00; this instance; no turns refused
+
+tests/app/test_page_flow.py:1424: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/app/test_page_flow.py::test_the_health_panel_names_the_usage_limits[limit_reached]
+PASSED tests/app/test_page_flow.py::test_the_health_panel_names_the_usage_limits[near_limit]
+PASSED tests/app/test_page_flow.py::test_the_health_panel_names_the_usage_limits[limits_off_other_degraded]
+FAILED tests/app/test_page_flow.py::test_the_health_panel_names_the_usage_limits[m6_limits_off_as_null]
+1 failed, 3 passed in 0.46s
+pytest exit: 1

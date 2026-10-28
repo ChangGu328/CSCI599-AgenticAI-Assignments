@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "57a14eca08272e0199820294968498eafb063d2f",
+  "id": "01793151029575072000-a32c59317337",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G84 amendment (coordinator 2026-10-28T01:27:34Z, ADR 0044 amendment): on Cloud Run the per-client limit reads the X-Forwarded-For hop at RATE_LIMIT_CLIENT_HOP (default rightmost, the address Google's front end appends; an integer N is the N-th hop from the right for a later load balancer; fewer hops or no header fall back to the socket peer; an invalid value falls back to the default and is listed as rejected). At 41d991f a spoofed first hop counted as a new client (checked by calling that commit's client_address); the new test test_a_spoofed_forwarded_hop_does_not_reset_the_limit sends a spoofed multi-hop header and is limited, with tests of the hop setting and of an invalid value. The effective daily ceiling is documented as max-instances times DAILY_SPEND_LIMIT_USD, with a proposed M8 default of the owner's daily total divided by max-instances. Settings, .env.example, docs/sections/api-and-frontend.md, and the ADR 0044 amendment with a snapshot. The page-facing contract is unchanged.",
+  "timestamp_utc": "2026-10-28T01:30:29.575083+00:00"
+}

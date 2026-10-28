@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-fixes-completion-addendum-20261028.json",
+      "sha256": "d76fba0e9b99a22914138aeab25090ce926a5e4135a41186c752eaf2f34eeb5b"
+    }
+  ],
+  "git_commit": "e556bbda94215f0a1fef5f840ac4ba54113b6023",
+  "id": "01793149650961362000-9a4ecddfd1ab",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0049 work unit complete at b95dea6 (records e556bbd): items A to D, G (no change), the rubric gap audit page items, E and F with labeled doubles, and H in part; exact-head checks exit 0; each new test fails on the commit before its fix; browser recheck over labeled doubles passed. Open: H's user-text citation shape and the Summary URL example wait for a2-m6's confirmation.",
+  "timestamp_utc": "2026-10-28T01:07:30.961378+00:00"
+}

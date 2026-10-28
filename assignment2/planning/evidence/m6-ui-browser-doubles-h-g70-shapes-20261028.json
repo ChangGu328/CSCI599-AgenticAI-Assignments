@@ -1,0 +1,48 @@
+{
+  "captured_at_utc": "2026-10-28T01:55:16.747837+00:00",
+  "check": "Browser recheck of item H (G70, G78) in a2-m6's shapes (contract sha256 396e4db6) and the Summary-URL page example, in the Claude desktop app's built-in browser over LABELED TEST DOUBLES",
+  "mode": "browser (offline: no provider, Tavily, or embedding call)",
+  "git_commit": "1e57303 (page at f059ec0; 8a7644e later changed only the ADR and docs)",
+  "worktree_dirty": "tracked files clean; only new recorder events untracked",
+  "served_app_js_sha256_prefix": "38de7f40128ab5cc (equal to the committed static/app.js)",
+  "harness": {
+    "server": "tests/app/serve_ui_doubles.py at 1e57303 on 127.0.0.1:8771. Questions containing 'summarize this page:', 'simulate unreadable page', 'simulate page read failure', or 'summarize this text:' get labeled scripted Summary turns in a2-m6's contract shapes; this branch's graph has no tavily_extract path, so these are stand-ins, not a2-m6's graph.",
+    "browser": "built-in browser pane at 1024x768 and the 375x812 mobile preset, then reset to desktop",
+    "driving": "The new example button filled the question box and Send was clicked; three questions were typed and sent with Enter; turns were selected with their 'Show this turn' buttons; a reload restored the session; Reset showed the examples again. JavaScript read the DOM, cleared sessionStorage once before the first turn, and measured the examples."
+  },
+  "results": {
+    "url_example": {
+      "passed": true,
+      "observed": [
+        "The button 'Summarize this page: https://docs.python.org/3/tutorial/venv.html' filled the box with that text.",
+        "Progress lines while it ran: 'The supervisor chose the Summary Agent: labeled double: a web page or pasted text to summarize', 'Summary Agent started.', 'Summary Agent read 1 web page.'",
+        "Trace row: 'Summary Agent called tavily_extract on Tavily MCP to read 1 web page (https://docs.python.org/3/tutorial/venv.html): ok, 1 page read, 0.8 s.'",
+        "Answer chip W1 ('marker marker-w', title 'Web page: show it in Citations'); Citations 'Turn 1: 1 source': class 'citation citation-web', 'W1 Web page', the URL as link text, host 'docs.python.org', 'Read by Summary Agent with tavily_extract'.",
+        "Status 'Answered in 1.5 s. First words after 1.5 s.'; routing meta '... | 1 citation | answer: answered'."
+      ]
+    },
+    "unreadable_page": {
+      "passed": true,
+      "observed": "Progress 'Summary Agent could not read the page.'; trace 'Summary Agent called tavily_extract on Tavily MCP to read 1 web page (https://example.org/missing): ok, but the page could not be read, 0.8 s.'; the answer says the page could not be read; no chip; Citations 'This answer cites no sources.'"
+    },
+    "failed_read": {
+      "passed": true,
+      "observed": "Progress 'Summary Agent tried to read 1 web page, but it failed: the agent's time limit for the tool ran out (tool_timeout).'; trace '... (https://example.org/slow): failed: the agent's time limit for the tool ran out (tool_timeout), 0.8 s.'; the answer's Notes section renders; status 'Answered in 1.5 s, with notes about partial failures (see Notes below).'"
+    },
+    "pasted_text": {
+      "passed": true,
+      "observed": "Answer points 'Readability counts (your text)', 'Errors should never pass silently (your text)', 'Now is better than never (your text)' as written, no chip, no MCP call; Citations 'Turn 4: 0 sources' and 'This answer cites no sources. Points marked \"(your text)\" summarize the text in your question; they have no source marker.'"
+    },
+    "restore": {
+      "passed": true,
+      "observed": "After a reload the four turns were restored ('Continued this tab's conversation: 4 earlier turns restored from in-process memory.'); the W1 chip stayed active and the restored pasted-text turn kept the Citations note."
+    },
+    "layout": {
+      "passed": true,
+      "observed": "At 375x812 after Reset, all 7 examples are visible, none overflows (rightmost edge 350.6 px of 375), and the page has no horizontal scroll; at 1024x768 no horizontal scroll either."
+    }
+  },
+  "not_checked": "The real Summary-URL routing and a2-m6's graph (live run 2, GT-16 and GT-17). Server log: 4 POST /api/chat, 2 GET /api/sessions, and 8 GET /health, all 200.",
+  "screenshots": "Kept outside Git (Claude session tool-results folder); they show only test-double content.",
+  "passed": true
+}

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "76f0a08fa5bc4ba4d1b019a34b573a6a88b5004a",
+  "id": "01793150806821686000-15d7d489070a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Regression power and probes for generic H: the three page tests fail on app.js at f91cf3e (guessed kind label, empty-marker TypeError, 'used the web search'); the unknown-shapes harness test fails with the harness at 6b80d05; the new helpers grow linearly to 200,000 units; the marker and URL regex sources equal f91cf3e's (planning/evidence/m6-ui-h-generic-20261028/, local path prefixes replaced by labeled placeholders).",
+  "timestamp_utc": "2026-10-28T01:26:46.821707+00:00"
+}

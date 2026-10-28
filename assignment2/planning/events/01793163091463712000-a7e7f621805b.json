@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "5ca6e26c5925ed8f063fb7bd8d0cf9bb4850dcaf",
+  "id": "01793163091463712000-a7e7f621805b",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Review of 416dca7, finding 1 (major, reproduced: a 16,003-character answer with a 3,000-column header over 1,000 short rows built 3,004,005 elements in 2.9 s in node; 40,003 characters built 24 million in 22 s): pipe tables are linear in the answer: a header over MAX_TABLE_COLUMNS (64) is not a table and stays text, a short row gets one empty cell spanning its missing columns (colspan when two or more) instead of a cell per column, and cells past the header's count are dropped as in GFM, so a row creates at most its own cells plus one. Detection was already linear (each line split at most twice). A page-render test over 100,000-character answers (64-column header over short rows, a 3,000-column header, ragged 300-cell rows, full 64-cell rows, tables back to back) checks at most one element per character and linear time; on the old code it runs node out of memory.",
+  "timestamp_utc": "2026-10-28T04:51:31.463731+00:00"
+}

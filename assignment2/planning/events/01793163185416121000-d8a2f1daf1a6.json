@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "a1c15871dc184420fc151b03b9ec00984c5e0d8f",
+  "id": "01793163185416121000-d8a2f1daf1a6",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Post-freeze preparation: tests/app/test_m6_heldout_runner.py gains test_the_model_judge_parses_verdicts_and_prices_the_call, which runs the frozen judge's own path over a labeled double of the judge model (the Anthropic provider, the fixed prompt, structured output with method json_schema and include_raw, the verdicts kept, and a priced cost). The provider's json_schema structured output passed live in the M1 probes (planning/evidence/m1-online-probes-20261025.json, structured_output_anthropic). The run-2 browser driver (it tees each chat response into parsed SSE frames to record costs, tools, citations, and the loop-guard criterion), the pre-turn guard, and the run kit stay in the session scratchpad; the driver was checked over the doubles on GT-16 (tavily_extract by the Summary Agent, a W1 citation, answered) and GT-17 ('(your text)', no tool, answered).",
+  "timestamp_utc": "2026-10-28T04:53:05.416139+00:00"
+}

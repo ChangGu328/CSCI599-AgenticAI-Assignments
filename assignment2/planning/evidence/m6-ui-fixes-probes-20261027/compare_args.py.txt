@@ -1,0 +1,64 @@
+"""Compare the page renderer at 1e604de and fe48b81 with CommonMark (markdown-it-py).
+
+Both page outputs and the reference are reduced to the same tag set (p, strong, em,
+code, pre, a[href], ol[start], ul, li) and markers ([S1] chips become "[S1]").
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from html import unescape
+from pathlib import Path
+
+from markdown_it import MarkdownIt
+
+HERE = Path(__file__).parent
+cases = json.loads(Path(sys.argv[1]).read_text())
+old = json.loads(Path(sys.argv[2]).read_text())
+new = json.loads(Path(sys.argv[3]).read_text())
+md = MarkdownIt("commonmark")
+
+KEEP = {"strong", "em", "code", "pre", "a", "ol", "ul", "li", "p"}
+
+
+def norm(html: str) -> str:
+    html = re.sub(r'<button class="marker[^"]*">([^<]+)</button>', r"[\1]", html)
+    html = re.sub(r'<p class="answer-heading">', "<p>", html)
+    html = html.replace("<br></br>", "\n").replace("<br>", "\n").replace("<br />", "\n")
+
+    def tag(m: re.Match[str]) -> str:
+        close, name, attrs = m.group(1), m.group(2).lower(), m.group(3) or ""
+        if name not in KEEP:
+            return ""
+        if close:
+            return f"</{name}>"
+        extra = ""
+        if name == "a":
+            href = re.search(r'href="([^"]*)"', attrs)
+            extra = f' href="{unescape(href.group(1)) if href else ""}"'
+        if name == "ol":
+            start = re.search(r'start="([^"]*)"', attrs)
+            if start and start.group(1) != "1":
+                extra = f' start="{start.group(1)}"'
+        return f"<{name}{extra}>"
+
+    html = re.sub(r"<(/?)([a-zA-Z]+)([^>]*)>", tag, html)
+    html = unescape(html)
+    html = re.sub(r"<code>([^<]*)</code>", lambda m: "<code>" + m.group(1).strip("\n") + "</code>", html)
+    return re.sub(r"\s+", " ", html).strip()
+
+
+rows = []
+for name, text in cases.items():
+    ref = norm(md.render(text))
+    o, n = norm(old[name]), norm(new[name])
+    verdict = "same-as-ref" if n == ref else ("REGRESSION" if o == ref else ("changed" if o != n else "unchanged-diff"))
+    rows.append((verdict, name, text, ref, o, n))
+only = sys.argv[4] if len(sys.argv) > 4 else None
+for verdict, name, text, ref, o, n in rows:
+    if only and verdict != only:
+        continue
+    print(f"--- [{verdict}] {name}\n  input: {text!r}\n  ref:   {ref}\n  old:   {o}\n  new:   {n}")
+print("\nsummary:", {v: sum(1 for r in rows if r[0] == v) for v in sorted({r[0] for r in rows})})

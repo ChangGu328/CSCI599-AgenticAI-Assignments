@@ -1,0 +1,34 @@
+A. during retry: status="The previous answer is still stopping; retrying... (0 s)"
+--- A. 409 x3 then 200 after Stop
+    status: Answered in 1.2 s. First words after 1.2 s.
+    errors: (none)
+    posts: 4, elapsed 1.26 s
+    send.disabled=false notice=(hidden)
+    answer: fresh answer | same session in every POST: true
+B. at 4.3 s of retries: notice="Waiting for the server. If the service was idle, Cloud Run may be starting a new instance (a cold start); the first answer can take up to a minute."
+--- B. 409 forever after Stop
+    status: Finished with an error after 6.0 s.
+    errors: Error: A reply is still streaming for this conversation. Wait for it to finish, or press Reset.
+    posts: 16, elapsed 6.02 s
+    send.disabled=false notice=(hidden)
+--- C. 409 6.5 s after Stop
+    status: Finished with an error after 0.0 s.
+    errors: Error: A reply is still streaming for this conversation. Wait for it to finish, or press Reset.
+    posts: 1, elapsed 0.00 s
+    send.disabled=false notice=(hidden)
+--- D. 409 without a recent Stop
+    status: Finished with an error after 0.0 s.
+    errors: Error: A reply is still streaming for this conversation. Wait for it to finish, or press Reset.
+    posts: 1, elapsed 0.00 s
+    send.disabled=false notice=(hidden)
+--- E. Stop pressed during retries (posts before Stop: 3)
+    status: Stopped after 1.2 s.
+    errors: (none)
+    posts: 3, elapsed 2.20 s
+    send.disabled=false notice=(hidden)
+--- F. Reset during retries: posts before=3 after=3; sessions used=old; send.disabled=false; turns=0
+--- F. next question after Reset
+    status: Answered in 0.0 s. First words after 0.0 s.
+    errors: (none)
+    posts: 4
+    send.disabled=false notice=New conversation started. Earlier messages are not used.

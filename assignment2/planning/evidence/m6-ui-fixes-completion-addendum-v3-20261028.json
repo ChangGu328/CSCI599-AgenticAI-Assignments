@@ -1,0 +1,26 @@
+{
+  "captured_at_utc": "2026-10-28T01:38:09.290696+00:00",
+  "kind": "completion-addendum",
+  "supersedes": "planning/evidence/m6-ui-fixes-completion-addendum-v2-20261028.json for the head and the exact-head checks, and adds item F's amendment; neither earlier addendum is edited. Everything else stands as recorded there.",
+  "work_unit": "Item F (G84) after a2-m6 amended the usage_limits health component, recorded in planning/prompts/2026-10-28T012840Z-m6-usage-limits-health-amendment.md (contract sha256 19c8a736c8897cbc351cdb23edf88d506afbfb9b550b93e71f1e82b32cecfa72, superseding fb4344c3...)",
+  "head_checked": "cd3418c (code, tests, harness, docs); the check, browser, and regression records are in 520b6b9",
+  "commits": {
+    "3053353": "prompt record of the amendment",
+    "35aade7": "page: usage_limits status drives the badge like every component; state, spend, rate (0 reads as no limit), reset, scope, refused counts, and detail in plain words",
+    "f0617f1": "doubles: --usage-limits ok | near_limit | limit_reached serves a labeled usage_limits component in the amended shape",
+    "cd3418c": "ADR 0049 revision v5 (snapshot planning/evidence/adr-0049-snapshot-v5-20261028.md) and the Section 6 health paragraph"
+  },
+  "F_G84_amended": [
+    "The badge counts only components whose status is 'degraded'; the special case that counted a 'limit_reached' status is gone, since the amended status is ok or degraded.",
+    "The usage-limits row reads its state first: 'within the limits', 'near the daily spending limit', or 'daily spending limit reached: new questions are refused until it resets' (an unknown state in plain words).",
+    "Then today's spend against the ceiling, the per-address turn rate, the reset time, the scope, the turns refused per limit ('no turns refused' when all are 0), and the server's detail. A limit of 0 reads as no limit instead of 'of USD 0.00'.",
+    "The 429 handling and the history restore are unchanged, as the amendment states."
+  ],
+  "item_D": "The final state_load/state_save statuses relayed from a2-m6 at dffec86 reached this session and are implemented in 1bc8ffa; no resend is needed.",
+  "regression_power": "planning/evidence/m6-ui-usage-limits-amended-20261028/: the three cases of the amended health test fail on static/app.js at 77feb10 (3 of 3: no state, no refused counts, disabled limits read as 'of USD 0.00'); the three cases of the harness test fail with the harness at 35aade7 (no --usage-limits).",
+  "checks_at_cd3418c": "Recorded with workflow.py run (events in 520b6b9): m6-ui-full-pytest-v7 exit 0 (772 passed, 209 subtests passed), m6-ui-foundation-unittest-v7 exit 0, m6-ui-ruff-v7 exit 0, m6-ui-ruff-format-v7 exit 0 (309 files already formatted), m6-ui-mypy-v7 exit 0 (71 source files), m6-ui-compatibility-offline-v7 exit 0.",
+  "browser": "planning/evidence/m6-ui-browser-doubles-usage-limits-20261028.json (limit_reached and near_limit over the labeled component); generic H stays as in planning/evidence/m6-ui-browser-doubles-h-generic-20261028.json, with no page change to H since.",
+  "open": "a2-m6's exact G70 shapes and the Summary-URL routing confirmation have not been relayed; specializing H and the URL example follow the coordinator's relay.",
+  "not_done_here": "No push, PR, or merge; no paid call.",
+  "passed": true
+}

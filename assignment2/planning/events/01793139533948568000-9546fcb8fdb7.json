@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-regression-power-v1-20261027.json",
+      "sha256": "50dc1542d02299c72c2d0d60e7b851c95053675a75e0f206c959d71e61d3aa3d"
+    }
+  ],
+  "git_commit": "2e38696d7a3dc1366581ca41237a9990627247ef",
+  "id": "01793139533948568000-9546fcb8fdb7",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Regression power of the committed M6 fixes against a d528e58 export: R27 and C2 tests 4 of 5 fail on the base (1 control); page tests 15 of 22 fail on the base (7 controls); the guard module does not exist at the base; all pass at 2e38696.",
+  "timestamp_utc": "2026-10-27T22:18:53.948588+00:00"
+}

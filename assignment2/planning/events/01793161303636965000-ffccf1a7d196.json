@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "0dde29aedbf7bdbc085cace2c87350dd14c89c51",
+  "id": "01793161303636965000-ffccf1a7d196",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Full offline check set on the merge 0dde29a: pytest 1079 passed, 3 failed, 369 subtests; the 3 failures are a2-m6-ui's tests/app/test_ui_doubles_harness.py::test_the_doubles_serve_the_usage_limits_health_component cases, which assert that the plain doubles app has no usage_limits component (the real app now reports one); reported to the coordinator for a2-m6-ui; unittest OK; ruff, ruff format --check (415 files), and mypy src (73 source files) pass.",
+  "timestamp_utc": "2026-10-28T04:21:43.636981+00:00"
+}

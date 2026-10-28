@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "de5a0a73d812a7bd4a0663c831f5095eae80de60",
+  "id": "01793146568685206000-9259c511eaa5",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Owner decisions of 2026-10-27T23:45:48Z committed unchanged at planning/prompts/2026-10-27T234548Z-rubric-audit-decisions.md (sha256 8ab562f4663ac788e17576a769caf3688d4cdbc009126b59153feea9db384607, verified after the copy): question 1 approves four pre-freeze changes for M6 (G1/G68 loop guard, G70/G78 Summary Agent URL and pasted text, G60 reload continues the session, G84 rate and spend limits); question 2 starts M9a and M10 preparation in parallel; question 3 leaves the submission timing to the owner near the due time.",
+  "timestamp_utc": "2026-10-28T00:16:08.685250+00:00"
+}

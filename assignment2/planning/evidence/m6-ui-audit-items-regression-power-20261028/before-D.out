@@ -1,0 +1,383 @@
+app.js at 24aa2fc: 66c1c9cfeb2a7d0c
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+_ test_every_memory_status_is_worded_plainly[load0-save0-Conversation memory loaded: 2 earlier messages (durable store (Firestore)).-Conversation memory after the turn holds 4 messages (checkpoint ...c3ba03e2672d) (durable store (Firestore)).-loaded 2 earlier messages; memory now holds 4 messages; durable store (Firestore)] _
+
+load = {'status': 'ok', 'messages': 2}
+save = {'status': 'ok', 'write': 'ok', 'messages': 4, 'checkpoint_id': 'c3ba03e2672d'}
+load_row = 'Conversation memory loaded: 2 earlier messages (durable store (Firestore)).'
+save_row = 'Conversation memory after the turn holds 4 messages (checkpoint ...c3ba03e2672d) (durable store (Firestore)).'
+line = 'loaded 2 earlier messages; memory now holds 4 messages; durable store (Firestore)'
+
+    @pytest.mark.parametrize("load, save, load_row, save_row, line", MEMORY_CASES)
+    def test_every_memory_status_is_worded_plainly(
+        load: dict[str, Any], save: dict[str, Any], load_row: str, save_row: str, line: str
+    ) -> None:
+        """D: every state_load and state_save status of the P1 degrade path has a plain
+        sentence in the trace and a phrase in the routing line; an error kind follows a
+        plain cause, also an unknown one."""
+        frames = [
+            trace("turn_start", query_chars=5),
+            trace("state_load", **FIRESTORE, **load),
+            ["token", {"text": "Answer."}],
+            trace("state_save", **FIRESTORE, **save),
+            turn_end(),
+            done(),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames},
+            {"do": "send", "query": "memory"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "turn"},
+        ]
+        shot = run(steps)["snapshots"]["turn"]
+>       assert load_row in shot["trace"]
+E       AssertionError: assert 'Conversation memory loaded: 2 earlier messages (durable store (Firestore)).' in ['Turn started: the question (5 characters) goes to the supervisor.', 'Conversation memory loaded: 2 earlier messages ...ssages (checkpoint ...c3ba03e2672d) (durable store).', 'Turn completed: 0.6 s, 0 hops, agents: none; providers: none.']
+
+tests/app/test_page_flow.py:1170: AssertionError
+_ test_every_memory_status_is_worded_plainly[load1-save1-New conversation: no earlier messages (durable store (Firestore)).-Nothing new was saved; conversation memory is as it was before the turn (durable store (Firestore)).-new conversation; nothing new held after this turn; durable store (Firestore)] _
+
+load = {'status': 'empty', 'messages': 0}
+save = {'status': 'unchanged', 'messages': 2}
+load_row = 'New conversation: no earlier messages (durable store (Firestore)).'
+save_row = 'Nothing new was saved; conversation memory is as it was before the turn (durable store (Firestore)).'
+line = 'new conversation; nothing new held after this turn; durable store (Firestore)'
+
+    @pytest.mark.parametrize("load, save, load_row, save_row, line", MEMORY_CASES)
+    def test_every_memory_status_is_worded_plainly(
+        load: dict[str, Any], save: dict[str, Any], load_row: str, save_row: str, line: str
+    ) -> None:
+        """D: every state_load and state_save status of the P1 degrade path has a plain
+        sentence in the trace and a phrase in the routing line; an error kind follows a
+        plain cause, also an unknown one."""
+        frames = [
+            trace("turn_start", query_chars=5),
+            trace("state_load", **FIRESTORE, **load),
+            ["token", {"text": "Answer."}],
+            trace("state_save", **FIRESTORE, **save),
+            turn_end(),
+            done(),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames},
+            {"do": "send", "query": "memory"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "turn"},
+        ]
+        shot = run(steps)["snapshots"]["turn"]
+>       assert load_row in shot["trace"]
+E       AssertionError: assert 'New conversation: no earlier messages (durable store (Firestore)).' in ['Turn started: the question (5 characters) goes to the supervisor.', 'New conversation: no earlier messages (durable ...conversation memory after this turn (durable store).', 'Turn completed: 0.6 s, 0 hops, agents: none; providers: none.']
+
+tests/app/test_page_flow.py:1170: AssertionError
+_ test_every_memory_status_is_worded_plainly[load2-save2-New conversation: no earlier messages (durable store (Firestore)).-No conversation is held in memory after this turn (durable store (Firestore)).-new conversation; nothing held after this turn; durable store (Firestore)] _
+
+load = {'status': 'empty', 'messages': 0}
+save = {'status': 'empty', 'messages': 0}
+load_row = 'New conversation: no earlier messages (durable store (Firestore)).'
+save_row = 'No conversation is held in memory after this turn (durable store (Firestore)).'
+line = 'new conversation; nothing held after this turn; durable store (Firestore)'
+
+    @pytest.mark.parametrize("load, save, load_row, save_row, line", MEMORY_CASES)
+    def test_every_memory_status_is_worded_plainly(
+        load: dict[str, Any], save: dict[str, Any], load_row: str, save_row: str, line: str
+    ) -> None:
+        """D: every state_load and state_save status of the P1 degrade path has a plain
+        sentence in the trace and a phrase in the routing line; an error kind follows a
+        plain cause, also an unknown one."""
+        frames = [
+            trace("turn_start", query_chars=5),
+            trace("state_load", **FIRESTORE, **load),
+            ["token", {"text": "Answer."}],
+            trace("state_save", **FIRESTORE, **save),
+            turn_end(),
+            done(),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames},
+            {"do": "send", "query": "memory"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "turn"},
+        ]
+        shot = run(steps)["snapshots"]["turn"]
+>       assert load_row in shot["trace"]
+E       AssertionError: assert 'New conversation: no earlier messages (durable store (Firestore)).' in ['Turn started: the question (5 characters) goes to the supervisor.', 'New conversation: no earlier messages (durable ...conversation memory after this turn (durable store).', 'Turn completed: 0.6 s, 0 hops, agents: none; providers: none.']
+
+tests/app/test_page_flow.py:1170: AssertionError
+_ test_every_memory_status_is_worded_plainly[load3-save3-Conversation memory could not be read (no Google credentials: DefaultCredentialsError), so this answer does not use earlier turns of the conversation.-This turn was not saved, because conversation memory could not be read before it; the stored conversation is as it was (durable store (Firestore)).-could not be read before the turn (no Google credentials: DefaultCredentialsError), so earlier turns were not used; this turn was not saved (memory could not be read before it); durable store (Firestore)] _
+
+load = {'status': 'unavailable', 'error_kind': 'DefaultCredentialsError'}
+save = {'status': 'not_used'}
+load_row = 'Conversation memory could not be read (no Google credentials: DefaultCredentialsError), so this answer does not use earlier turns of the conversation.'
+save_row = 'This turn was not saved, because conversation memory could not be read before it; the stored conversation is as it was (durable store (Firestore)).'
+line = 'could not be read before the turn (no Google credentials: DefaultCredentialsError), so earlier turns were not used; this turn was not saved (memory could not be read before it); durable store (Firestore)'
+
+    @pytest.mark.parametrize("load, save, load_row, save_row, line", MEMORY_CASES)
+    def test_every_memory_status_is_worded_plainly(
+        load: dict[str, Any], save: dict[str, Any], load_row: str, save_row: str, line: str
+    ) -> None:
+        """D: every state_load and state_save status of the P1 degrade path has a plain
+        sentence in the trace and a phrase in the routing line; an error kind follows a
+        plain cause, also an unknown one."""
+        frames = [
+            trace("turn_start", query_chars=5),
+            trace("state_load", **FIRESTORE, **load),
+            ["token", {"text": "Answer."}],
+            trace("state_save", **FIRESTORE, **save),
+            turn_end(),
+            done(),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames},
+            {"do": "send", "query": "memory"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "turn"},
+        ]
+        shot = run(steps)["snapshots"]["turn"]
+>       assert load_row in shot["trace"]
+E       AssertionError: assert 'Conversation memory could not be read (no Google credentials: DefaultCredentialsError), so this answer does not use earlier turns of the conversation.' in ['Turn started: the question (5 characters) goes to the supervisor.', 'Conversation memory could not be read (DefaultC...ory after the turn holds 0 messages (durable store).', 'Turn completed: 0.6 s, 0 hops, agents: none; providers: none.']
+
+tests/app/test_page_flow.py:1170: AssertionError
+_ test_every_memory_status_is_worded_plainly[load4-save4-Conversation memory loaded: 4 earlier messages (durable store (Firestore)).-Saving this turn to conversation memory failed (permission denied: PermissionError); the store keeps the conversation as it was before the turn (durable store (Firestore)).-loaded 4 earlier messages; saving this turn failed (permission denied: PermissionError); memory is as it was; durable store (Firestore)] _
+
+load = {'status': 'ok', 'messages': 4}
+save = {'status': 'failed', 'error_kind': 'PermissionError'}
+load_row = 'Conversation memory loaded: 4 earlier messages (durable store (Firestore)).'
+save_row = 'Saving this turn to conversation memory failed (permission denied: PermissionError); the store keeps the conversation as it was before the turn (durable store (Firestore)).'
+line = 'loaded 4 earlier messages; saving this turn failed (permission denied: PermissionError); memory is as it was; durable store (Firestore)'
+
+    @pytest.mark.parametrize("load, save, load_row, save_row, line", MEMORY_CASES)
+    def test_every_memory_status_is_worded_plainly(
+        load: dict[str, Any], save: dict[str, Any], load_row: str, save_row: str, line: str
+    ) -> None:
+        """D: every state_load and state_save status of the P1 degrade path has a plain
+        sentence in the trace and a phrase in the routing line; an error kind follows a
+        plain cause, also an unknown one."""
+        frames = [
+            trace("turn_start", query_chars=5),
+            trace("state_load", **FIRESTORE, **load),
+            ["token", {"text": "Answer."}],
+            trace("state_save", **FIRESTORE, **save),
+            turn_end(),
+            done(),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames},
+            {"do": "send", "query": "memory"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "turn"},
+        ]
+        shot = run(steps)["snapshots"]["turn"]
+>       assert load_row in shot["trace"]
+E       AssertionError: assert 'Conversation memory loaded: 4 earlier messages (durable store (Firestore)).' in ['Turn started: the question (5 characters) goes to the supervisor.', 'Conversation memory loaded: 4 earlier messages ...ory after the turn holds 0 messages (durable store).', 'Turn completed: 0.6 s, 0 hops, agents: none; providers: none.']
+
+tests/app/test_page_flow.py:1170: AssertionError
+_ test_every_memory_status_is_worded_plainly[load5-save5-Conversation memory loaded: 4 earlier messages (durable store (Firestore)).-The turn was stopped, so nothing was saved; conversation memory is as it was before the turn (durable store (Firestore)).-loaded 4 earlier messages; the turn was stopped, so nothing was saved; durable store (Firestore)] _
+
+load = {'status': 'ok', 'messages': 4}, save = {'status': 'skipped'}
+load_row = 'Conversation memory loaded: 4 earlier messages (durable store (Firestore)).'
+save_row = 'The turn was stopped, so nothing was saved; conversation memory is as it was before the turn (durable store (Firestore)).'
+line = 'loaded 4 earlier messages; the turn was stopped, so nothing was saved; durable store (Firestore)'
+
+    @pytest.mark.parametrize("load, save, load_row, save_row, line", MEMORY_CASES)
+    def test_every_memory_status_is_worded_plainly(
+        load: dict[str, Any], save: dict[str, Any], load_row: str, save_row: str, line: str
+    ) -> None:
+        """D: every state_load and state_save status of the P1 degrade path has a plain
+        sentence in the trace and a phrase in the routing line; an error kind follows a
+        plain cause, also an unknown one."""
+        frames = [
+            trace("turn_start", query_chars=5),
+            trace("state_load", **FIRESTORE, **load),
+            ["token", {"text": "Answer."}],
+            trace("state_save", **FIRESTORE, **save),
+            turn_end(),
+            done(),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames},
+            {"do": "send", "query": "memory"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "turn"},
+        ]
+        shot = run(steps)["snapshots"]["turn"]
+>       assert load_row in shot["trace"]
+E       AssertionError: assert 'Conversation memory loaded: 4 earlier messages (durable store (Firestore)).' in ['Turn started: the question (5 characters) goes to the supervisor.', 'Conversation memory loaded: 4 earlier messages ...ory after the turn holds 0 messages (durable store).', 'Turn completed: 0.6 s, 0 hops, agents: none; providers: none.']
+
+tests/app/test_page_flow.py:1170: AssertionError
+_ test_every_memory_status_is_worded_plainly[load6-save6-Conversation memory loaded: 4 earlier messages (durable store (Firestore)).-This turn was saved (the write was confirmed), but reading memory back afterwards did not finish (timed out: TimeoutError), so the number of messages held was not checked (durable store (Firestore)).-loaded 4 earlier messages; saved; the check afterwards did not finish (timed out: TimeoutError); durable store (Firestore)] _
+
+load = {'status': 'ok', 'messages': 4}
+save = {'status': 'not_checked', 'write': 'ok', 'error_kind': 'TimeoutError'}
+load_row = 'Conversation memory loaded: 4 earlier messages (durable store (Firestore)).'
+save_row = 'This turn was saved (the write was confirmed), but reading memory back afterwards did not finish (timed out: TimeoutError), so the number of messages held was not checked (durable store (Firestore)).'
+line = 'loaded 4 earlier messages; saved; the check afterwards did not finish (timed out: TimeoutError); durable store (Firestore)'
+
+    @pytest.mark.parametrize("load, save, load_row, save_row, line", MEMORY_CASES)
+    def test_every_memory_status_is_worded_plainly(
+        load: dict[str, Any], save: dict[str, Any], load_row: str, save_row: str, line: str
+    ) -> None:
+        """D: every state_load and state_save status of the P1 degrade path has a plain
+        sentence in the trace and a phrase in the routing line; an error kind follows a
+        plain cause, also an unknown one."""
+        frames = [
+            trace("turn_start", query_chars=5),
+            trace("state_load", **FIRESTORE, **load),
+            ["token", {"text": "Answer."}],
+            trace("state_save", **FIRESTORE, **save),
+            turn_end(),
+            done(),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames},
+            {"do": "send", "query": "memory"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "turn"},
+        ]
+        shot = run(steps)["snapshots"]["turn"]
+>       assert load_row in shot["trace"]
+E       AssertionError: assert 'Conversation memory loaded: 4 earlier messages (durable store (Firestore)).' in ['Turn started: the question (5 characters) goes to the supervisor.', 'Conversation memory loaded: 4 earlier messages ...ory after the turn holds 0 messages (durable store).', 'Turn completed: 0.6 s, 0 hops, agents: none; providers: none.']
+
+tests/app/test_page_flow.py:1170: AssertionError
+_ test_every_memory_status_is_worded_plainly[load7-save7-Conversation memory loaded: 4 earlier messages (durable store (Firestore)).-Saving this turn to conversation memory failed (an error: QuotaExceededWeirdError); the store keeps the conversation as it was before the turn (durable store (Firestore)).-loaded 4 earlier messages; saving this turn failed (an error: QuotaExceededWeirdError); memory is as it was; durable store (Firestore)] _
+
+load = {'status': 'ok', 'messages': 4}
+save = {'status': 'failed', 'error_kind': 'QuotaExceededWeirdError'}
+load_row = 'Conversation memory loaded: 4 earlier messages (durable store (Firestore)).'
+save_row = 'Saving this turn to conversation memory failed (an error: QuotaExceededWeirdError); the store keeps the conversation as it was before the turn (durable store (Firestore)).'
+line = 'loaded 4 earlier messages; saving this turn failed (an error: QuotaExceededWeirdError); memory is as it was; durable store (Firestore)'
+
+    @pytest.mark.parametrize("load, save, load_row, save_row, line", MEMORY_CASES)
+    def test_every_memory_status_is_worded_plainly(
+        load: dict[str, Any], save: dict[str, Any], load_row: str, save_row: str, line: str
+    ) -> None:
+        """D: every state_load and state_save status of the P1 degrade path has a plain
+        sentence in the trace and a phrase in the routing line; an error kind follows a
+        plain cause, also an unknown one."""
+        frames = [
+            trace("turn_start", query_chars=5),
+            trace("state_load", **FIRESTORE, **load),
+            ["token", {"text": "Answer."}],
+            trace("state_save", **FIRESTORE, **save),
+            turn_end(),
+            done(),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames},
+            {"do": "send", "query": "memory"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "turn"},
+        ]
+        shot = run(steps)["snapshots"]["turn"]
+>       assert load_row in shot["trace"]
+E       AssertionError: assert 'Conversation memory loaded: 4 earlier messages (durable store (Firestore)).' in ['Turn started: the question (5 characters) goes to the supervisor.', 'Conversation memory loaded: 4 earlier messages ...ory after the turn holds 0 messages (durable store).', 'Turn completed: 0.6 s, 0 hops, agents: none; providers: none.']
+
+tests/app/test_page_flow.py:1170: AssertionError
+_________ test_the_health_panel_names_the_memory_backend_and_its_state _________
+
+    def test_the_health_panel_names_the_memory_backend_and_its_state() -> None:
+        """D: the conversation-memory row says Firestore (durable) or in-process memory (not
+        durable), the store's state with any failing operations, and the note."""
+        variants = {
+            "firestore_ok": {
+                "status": "ok",
+                "backend": "firestore",
+                "durable": True,
+                "store": {"status": "ok", "failing": []},
+                "database": "(default)",
+            },
+            "firestore_degraded": {
+                "status": "degraded",
+                "backend": "firestore",
+                "durable": True,
+                "store": {"status": "degraded", "failing": ["read", "write"]},
+                "note": "Conversation memory could not be read or saved recently.",
+            },
+            "memory_cloud_run": {
+                "status": "degraded",
+                "backend": "memory",
+                "durable": False,
+                "store": {"status": "not_used_yet", "failing": []},
+                "sessions": 3,
+                "session_limit": 500,
+                "note": "In-process memory on Cloud Run is lost when the instance is replaced.",
+            },
+        }
+        rows = {}
+        for name, part in variants.items():
+            body = {"status": part["status"], "components": {"conversation_memory": part}}
+            steps = [
+                {"do": "health", "body": body},
+                {"do": "refresh"},
+                {"do": "advance", "ms": 10},
+                {"do": "snapshot", "name": "h"},
+            ]
+            rows[name] = run(steps)["snapshots"]["h"]["health"][0]
+>       assert rows["firestore_ok"]["detail"] == " - Firestore (durable); store ok"
+E       AssertionError: assert '' == ' - Firestore...le); store ok'
+E         
+E         -  - Firestore (durable); store ok
+
+tests/app/test_page_flow.py:1213: AssertionError
+_____________ test_the_routing_memory_line_says_what_memory_holds ______________
+
+    def test_the_routing_memory_line_says_what_memory_holds() -> None:
+        """R29: the after-turn read-back is what memory holds, as the "Memory save" trace
+        row says, not what this turn saved."""
+    
+        def turn(load: list[Any], save: list[Any]) -> list[list[Any]]:
+            return [
+                trace("turn_start", query_chars=5),
+                load,
+                ["token", {"text": "Answer."}],
+                save,
+                turn_end(),
+                done(),
+            ]
+    
+        saves = [
+            (memory("state_load", "empty"), memory("state_save", "ok", 2, checkpoint_id=FIRST)),
+            (memory("state_load", "ok", 2), memory("state_save", "ok", 4, checkpoint_id=SECOND)),
+            (memory("state_load", "ok", 4), memory("state_save", "unchanged", 4)),
+            (
+                memory("state_load", "ok", 4),
+                memory("state_save", "unavailable", error_kind="TimeoutError"),
+            ),
+        ]
+        steps: list[dict[str, Any]] = []
+        for index, (load, save) in enumerate(saves):
+            steps += [
+                {"do": "respond", "frames": turn(load, save)},
+                {"do": "send", "query": f"question {index + 1}"},
+                {"do": "advance", "ms": 100},
+                {"do": "snapshot", "name": f"turn{index + 1}"},
+            ]
+        shots = run(steps)["snapshots"]
+        shot = shots["turn4"]
+        lines = [t["memory"] for t in shot["turns"]]
+        kind = "in-process memory, not durable"
+>       assert lines == [
+            f"Conversation memory: new conversation; memory now holds 2 messages; {kind}",
+            f"Conversation memory: loaded 2 earlier messages; memory now holds 4 messages; {kind}",
+            f"Conversation memory: loaded 4 earlier messages; nothing new held after this turn; {kind}",
+            "Conversation memory: loaded 4 earlier messages; memory could not be read after the "
+            f"turn (timed out: TimeoutError); {kind}",
+        ]
+E       AssertionError: assert ['Conversatio... not durable'] == ['Conversatio... not durable']
+E         
+E         At index 0 diff: 'Conversation memory: load: new conversation; memory now holds 2 messages; in-process memory, not durable' != 'Conversation memory: new conversation; memory now holds 2 messages; in-process memory, not durable'
+E         Use -v to get more diff
+
+tests/app/test_page_flow.py:1054: AssertionError
+=========================== short test summary info ============================
+FAILED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load0-save0-Conversation memory loaded: 2 earlier messages (durable store (Firestore)).-Conversation memory after the turn holds 4 messages (checkpoint ...c3ba03e2672d) (durable store (Firestore)).-loaded 2 earlier messages; memory now holds 4 messages; durable store (Firestore)]
+FAILED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load1-save1-New conversation: no earlier messages (durable store (Firestore)).-Nothing new was saved; conversation memory is as it was before the turn (durable store (Firestore)).-new conversation; nothing new held after this turn; durable store (Firestore)]
+FAILED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load2-save2-New conversation: no earlier messages (durable store (Firestore)).-No conversation is held in memory after this turn (durable store (Firestore)).-new conversation; nothing held after this turn; durable store (Firestore)]
+FAILED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load3-save3-Conversation memory could not be read (no Google credentials: DefaultCredentialsError), so this answer does not use earlier turns of the conversation.-This turn was not saved, because conversation memory could not be read before it; the stored conversation is as it was (durable store (Firestore)).-could not be read before the turn (no Google credentials: DefaultCredentialsError), so earlier turns were not used; this turn was not saved (memory could not be read before it); durable store (Firestore)]
+FAILED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load4-save4-Conversation memory loaded: 4 earlier messages (durable store (Firestore)).-Saving this turn to conversation memory failed (permission denied: PermissionError); the store keeps the conversation as it was before the turn (durable store (Firestore)).-loaded 4 earlier messages; saving this turn failed (permission denied: PermissionError); memory is as it was; durable store (Firestore)]
+FAILED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load5-save5-Conversation memory loaded: 4 earlier messages (durable store (Firestore)).-The turn was stopped, so nothing was saved; conversation memory is as it was before the turn (durable store (Firestore)).-loaded 4 earlier messages; the turn was stopped, so nothing was saved; durable store (Firestore)]
+FAILED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load6-save6-Conversation memory loaded: 4 earlier messages (durable store (Firestore)).-This turn was saved (the write was confirmed), but reading memory back afterwards did not finish (timed out: TimeoutError), so the number of messages held was not checked (durable store (Firestore)).-loaded 4 earlier messages; saved; the check afterwards did not finish (timed out: TimeoutError); durable store (Firestore)]
+FAILED tests/app/test_page_flow.py::test_every_memory_status_is_worded_plainly[load7-save7-Conversation memory loaded: 4 earlier messages (durable store (Firestore)).-Saving this turn to conversation memory failed (an error: QuotaExceededWeirdError); the store keeps the conversation as it was before the turn (durable store (Firestore)).-loaded 4 earlier messages; saving this turn failed (an error: QuotaExceededWeirdError); memory is as it was; durable store (Firestore)]
+FAILED tests/app/test_page_flow.py::test_the_health_panel_names_the_memory_backend_and_its_state
+FAILED tests/app/test_page_flow.py::test_the_routing_memory_line_says_what_memory_holds
+10 failed in 5.45s
+pytest exit: 1

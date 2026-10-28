@@ -153,12 +153,12 @@ async def test_state_events_report_memory_before_and_after_each_turn(tmp_path: P
 
 
 @pytest.mark.asyncio
-async def test_a_failing_checkpoint_read_is_reported_and_the_turn_ends_with_error(
+async def test_a_failing_checkpoint_read_is_reported_and_the_turn_answers_without_memory(
     tmp_path: Path,
 ) -> None:
-    """ADR 0039 (finding D11): a store whose reads fail is reported in state_load, and
-    the turn then fails (LangGraph reads the checkpoint too) with error then done. A
-    real degrade path (answer without memory) is M6."""
+    """ADR 0039 (finding D11), as changed by ADR 0040 (M6 degrade path): a store whose
+    reads fail is reported in state_load, and the turn answers without memory (until
+    ADR 0040 it failed with error then done)."""
 
     class BrokenReads(BoundedMemorySaver):
         async def aget_tuple(self, config: Any) -> Any:
@@ -178,9 +178,12 @@ async def test_a_failing_checkpoint_read_is_reported_and_the_turn_ends_with_erro
     _, frames = await post_chat(app, {"query": "Hello there"})
     load = next(d for e, d in frames if e == "trace" and d["type"] == "state_load")
     assert load["status"] == "unavailable" and load["error_kind"] == "RuntimeError"
-    errors = [d for e, d in frames if e == "error"]
-    assert errors and errors[0]["code"] == "turn_failed"
-    assert frames[-1][0] == "done" and frames[-1][1]["status"] == "error"
+    assert not [d for e, d in frames if e == "error"]
+    save = next(d for e, d in frames if e == "trace" and d["type"] == "state_save")
+    assert save["status"] == "not_used"
+    text = "".join(d.get("text", "") for e, d in frames if e == "token")
+    assert "Noted." in text and "Conversation memory could not be read" in text
+    assert frames[-1][0] == "done" and frames[-1][1]["status"] == "completed"
 
 
 # ------------------------------------------------------------------ D: finding 3

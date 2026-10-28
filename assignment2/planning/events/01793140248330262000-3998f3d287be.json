@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-test-plan-after-adr0042-20261027.md",
+      "sha256": "f8823ef571cc06297fa1f399492c9f706571ada18a6df4dd2fdde5a3b6d6047a"
+    }
+  ],
+  "git_commit": "333b2c438902373d437a5048139bed6c47210f70",
+  "id": "01793140248330262000-3998f3d287be",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "TEST_PLAN Section 11 amended by ADR 0042: suites authored and sealed before the freeze, hash commitments committed first, the suite handed over and checked after the freeze record. After-snapshot.",
+  "timestamp_utc": "2026-10-27T22:30:48.330275+00:00"
+}

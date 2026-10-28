@@ -1,0 +1,3 @@
+> a lines        25k 11.8 ms | 100k 53.5 ms | 400k 288.4 ms
+plain a lines    25k 34.4 ms | 100k 160.6 ms | 400k 708.5 ms
+| a | b | rows   25k 8.0 ms | 100k 38.1 ms | 400k 119.1 ms

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "be3c1fcd78ecd3c171c35ed49901eece68e928a5",
+  "id": "01793152301519335000-f1b8df54cc56",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "H (G70) specialized to a2-m6's shapes (contract sha256 396e4db6): a tavily_extract call reads its pages read against the pages asked for (read 1 web page, read 1 of 2 web pages, could not read the page; trace 'ok, 1 page read' or 'ok, but the page could not be read') and an optional query; a failed MCP call (page read or web search) names its error kind in words then the kind (the contract's twelve kinds, unavailable, timeout); a page read's [W#] citation says 'Read by Summary Agent with tavily_extract'; a pasted-text summary's '(your text)' points stay answer text with no chip, and once the turn ends (also when restored) the Citations panel says those points summarize the text in the question, below any sources. The generic layer stays for values a2-m6 does not send.",
+  "timestamp_utc": "2026-10-28T01:51:41.519348+00:00"
+}

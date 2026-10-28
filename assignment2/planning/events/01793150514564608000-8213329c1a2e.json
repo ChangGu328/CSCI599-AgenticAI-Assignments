@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "da7021bd785918e8185ff9382c9f112866e8c36f",
+  "id": "01793150514564608000-8213329c1a2e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Run-2 plan v2 (evaluation/m6/grader_tasks.json, before the freeze): GT-03 now clicks the page's real-time example button with the pre-registered criterion (G68) that it ends answered without loop-guard Notes; GT-16 (summarize a page by URL), GT-17 (summarize pasted text), and GT-18 (reload, then a follow-up; needs a2-m6-ui's restore) added with a run order that keeps GT-18 in the GT-02 session; 15 paid turns, estimate USD 0.55 to 0.90 under the cap of 1.00 (the 0.12 per-turn reserve stops the run once spend passes 0.88).",
+  "timestamp_utc": "2026-10-28T01:21:54.564633+00:00"
+}

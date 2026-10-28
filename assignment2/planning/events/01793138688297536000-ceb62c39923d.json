@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "9b1643852b574b8d5d6335ced4c2713720a3bd64",
+  "id": "01793138688297536000-ceb62c39923d",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "R16: the page marks the first byte at the first response of any status, so a 409 during the Stop-then-retry loop ends the cold-start notice; new Node page-flow test harness (DOM shim, virtual clock, labeled frames) with the R16 test and a slow-first-byte control; the UI doubles harness gains --slow-stop-seconds.",
+  "timestamp_utc": "2026-10-27T22:04:48.297553+00:00"
+}

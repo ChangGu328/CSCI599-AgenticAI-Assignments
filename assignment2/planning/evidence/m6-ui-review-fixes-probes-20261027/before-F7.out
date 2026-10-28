@@ -1,0 +1,34 @@
+app.js at 6c1489f: e955dcdd8f1b803b
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_tables_quotes_rules_and_deep_headings_render_as_elements _________
+
+    def test_tables_quotes_rules_and_deep_headings_render_as_elements() -> None:
+        """F7: GFM pipe tables, blockquotes, thematic breaks, and headings of levels 1 to 6
+        (ATX and setext) render as elements, not raw Markdown."""
+        table = "| PEP | Topic |\n| --- | :---: |\n| 8 | Style guide [S1] |\n| 20 | **Zen** |\n\nAfter."
+        out = run(
+            {
+                "table": table,
+                "escaped": "| a \\| b | c |\n|---|---|\n| 1 |\n| 2 | 3 | 4 |",
+                "no_delimiter": "a | b\nno delimiter here",
+                "mismatch": "| a | b |\n| --- |\n| 1 | 2 |",
+                "quote": "> Beautiful is better than ugly.\n> Explicit is better than implicit.\n>\n"
+                "> Simple is better.\n\nAfter.",
+                "rules": "Before.\n\n---\n\n* * *\n\n_ _ _\n- - -",
+                "setext": "Title\n===\nSubtitle\n---\nText",
+                "deep": "##### Five\n###### Six\n####### seven",
+                "equals": "===",
+            }
+        )
+        t = out["table"]["html"]
+>       assert '<div class="table-wrap"><table class="answer-table"><thead><tr>' in t
+E       assert '<div class="table-wrap"><table class="answer-table"><thead><tr>' in '<div><p>| PEP | Topic |<br></br>| --- | :---: |<br></br>| 8 | Style guide <button class="marker marker-s">S1</button> |<br></br>| 20 | <strong>Zen</strong> |</p><p>After.</p></div>'
+
+tests/app/test_page_render.py:581: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/app/test_page_render.py::test_new_block_rules_stay_linear_on_hostile_lines
+FAILED tests/app/test_page_render.py::test_tables_quotes_rules_and_deep_headings_render_as_elements
+1 failed, 1 passed in 0.97s
+pytest exit: 1

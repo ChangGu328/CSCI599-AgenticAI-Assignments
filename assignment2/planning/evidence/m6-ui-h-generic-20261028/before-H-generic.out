@@ -1,0 +1,225 @@
+app.js at f91cf3e: d84c560e691aa56d
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+____________ test_a_page_read_and_a_pasted_text_source_read_plainly ____________
+
+    def test_a_page_read_and_a_pasted_text_source_read_plainly() -> None:
+        """H (G70): a tavily_extract call names the pages it read (trace row and progress
+        line), and a source without a page, such as text the user pasted, shows its title
+        and excerpt instead of a web page with no URL. Until a2-m6's exact shape is relayed,
+        its kind reads by its own name and is not guessed (coordinator, 2026-10-28T01:08Z);
+        the kind name here is a stand-in."""
+        url = "https://peps.python.org/pep-0008/"
+        working = [
+            trace("turn_start", query_chars=5),
+            trace(
+                "mcp_tool_call",
+                agent="summary",
+                node="summary",
+                tool="tavily_extract",
+                arguments={"urls": [url]},
+                status="ok",
+                result_count=1,
+            ),
+        ]
+        pasted = {
+            "marker": "S1",
+            "source_kind": "user_text",
+            "title": "Text you pasted in this question",
+            "excerpt": "Readability counts.",
+            "agent": "summary",
+            "tool": "user_text",
+        }
+        steps = [
+            {"do": "respond", "frames": working, "after": "hold"},
+            {"do": "send", "query": f"Summarize this page: {url}"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "working"},
+            {"do": "stop"},
+            {"do": "advance", "ms": 50},
+            {
+                "do": "respond",
+                "frames": [
+                    ["token", {"text": "The text says readability counts [S1]."}],
+                    ["citation", pasted],
+                    turn_end(citations=1),
+                    done(citations=1),
+                ],
+            },
+            {"do": "send", "query": "Summarize the following text: Readability counts."},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "pasted"},
+        ]
+        shots = run(steps)["snapshots"]
+        working_shot = shots["working"]
+        assert working_shot["turns"][0]["progress"] == ["Summary Agent read 1 web page: 1 result."]
+        assert (
+            f"Summary Agent called tavily_extract on Tavily MCP to read 1 web page ({url}): ok, "
+            "1 result." in working_shot["trace"]
+        )
+        item = shots["pasted"]["citationItems"][0]
+>       assert item.startswith("S1Source (user text)")
+E       AssertionError: assert False
+E        +  where False = <built-in method startswith of str object at 0x10d09a290>('S1Source (user text)')
+E        +    where <built-in method startswith of str object at 0x10d09a290> = 'S1Text you providedText you pasted in this questionReadability counts.Found by Summary Agent with user_text'.startswith
+
+tests/app/test_page_flow.py:1552: AssertionError
+______ test_unknown_source_kinds_and_marker_letters_render_as_plain_text _______
+
+    def test_unknown_source_kinds_and_marker_letters_render_as_plain_text() -> None:
+        """H (G70), generic until a2-m6's shapes arrive: a source kind or marker letter the
+        page does not know reads as plain text, never guessed; no source value becomes a
+        class name; a missing marker, kind, agent, or tool never breaks the list or shows
+        'undefined'; and a marker letter the page does not know stays text in the answer."""
+        sources = [
+            {
+                "marker": "U1",
+                "source_kind": "user_text",
+                "title": "Text you pasted",
+                "excerpt": "Readability counts.",
+                "agent": "summary",
+            },
+            {
+                "marker": "W1",
+                "source_kind": "pasted_url",
+                "url": "https://example.org/notes",
+                "title": "Example notes",
+                "agent": "summary",
+                "tool": "tavily_extract",
+            },
+            {"marker": "", "title": "A source without a marker or a kind"},
+            {
+                "marker": '<img src=x onerror="alert(1)">',
+                "source_kind": "<b>odd kind</b>",
+                "title": "Odd",
+                "tool": "some_tool",
+            },
+        ]
+        steps = [
+            {
+                "do": "respond",
+                "frames": [
+                    ["token", {"text": "Your text says readability counts [U1], see also [W1]."}],
+                    *[["citation", source] for source in sources],
+                    turn_end(citations=4),
+                    done(citations=4),
+                ],
+            },
+            {"do": "send", "query": "Summarize: Readability counts. Also https://example.org/notes"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "s"},
+        ]
+>       shot = run(steps)["snapshots"]["s"]
+               ^^^^^^^^^^
+
+tests/app/test_page_flow.py:1602: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+steps = [{'do': 'respond', 'frames': [['token', {'text': 'Your text says readability counts [U1], see also [W1].'}], ['citatio...e: Readability counts. Also https://example.org/notes'}, {'do': 'advance', 'ms': 100}, {'do': 'snapshot', 'name': 's'}]
+storage = None, history = None
+
+    def run(
+        steps: list[dict[str, Any]],
+        storage: dict[str, str] | None = None,
+        history: dict[str, Any] | None = None,
+    ) -> Any:
+        assert NODE is not None
+        payload = json.dumps(
+            {"app": str(APP_JS), "steps": steps, "storage": storage or {}, "history": history}
+        )
+        result = subprocess.run(
+            [NODE, "-e", DRIVER], input=payload, capture_output=True, text=True, timeout=60
+        )
+>       assert result.returncode == 0, result.stderr
+E       AssertionError: app.js:940
+E             head.appendChild(el("span", `marker marker-${String(citation.marker)[0].toLowerCase()}`, citation.marker));
+E                                                                                    ^
+E         
+E         TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+E             at citationItem (app.js:940:76)
+E             at renderCitations (app.js:1025:73)
+E             at finishStatus (app.js:1364:34)
+E             at send (app.js:1494:9)
+E         
+E         Node.js v26.8.1
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/homebrew/bin/node', '-e', '\nconst fs = require("fs");\nconst vm = require("vm");\nconst ...derCitations (app.js:1025:73)\n    at finishStatus (app.js:1364:34)\n    at send (app.js:1494:9)\n\nNode.js v26.8.1\n').returncode
+
+tests/app/test_page_flow.py:342: AssertionError
+______ test_an_unknown_mcp_tool_reads_by_name_arguments_and_result_count _______
+
+    def test_an_unknown_mcp_tool_reads_by_name_arguments_and_result_count() -> None:
+        """H (G70), generic until a2-m6's shapes arrive: an MCP tool the page does not know,
+        or a known one with other arguments, reads by its name, its arguments in plain words
+        (credential-like names left out, long values shortened), and its result count, in
+        the trace row and the progress line; a failed call says so."""
+        long_value = "x" * 300
+        frames = [
+            trace("turn_start", query_chars=5),
+            trace(
+                "mcp_tool_call",
+                agent="summary",
+                node="summary",
+                tool="tavily_crawl",
+                arguments={
+                    "url": "https://docs.python.org/3/",
+                    "max_depth": 2,
+                    "api_key": "SENTINEL-VALUE-1",
+                    "include_images": False,
+                    "select_paths": ["/3/library/*", "/3/tutorial/*"],
+                },
+                status="ok",
+                result_count=5,
+            ),
+            trace(
+                "mcp_tool_call",
+                agent="research",
+                node="research",
+                tool="tavily_extract",
+                arguments={"url": "https://peps.python.org/pep-0020/", "note": long_value},
+                status="error",
+                error_kind="timeout",
+            ),
+            trace(
+                "mcp_tool_call",
+                agent="research",
+                node="research",
+                tool="tavily_map",
+                arguments={"auth_token": "SENTINEL-VALUE-2", "a": 1, "b": 2, "c": 3, "d": 4, "e": 5},
+                status="ok",
+                result_count=0,
+            ),
+            trace("mcp_tool_call", agent="research", node="research", status="ok"),
+        ]
+        steps = [
+            {"do": "respond", "frames": frames, "after": "hold"},
+            {"do": "send", "query": "Crawl the Python docs"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "s"},
+        ]
+        shot = run(steps)["snapshots"]["s"]
+        crawl_args = (
+            'url "https://docs.python.org/3/", max depth 2, include images false, '
+            'select paths "/3/library/*", "/3/tutorial/*"'
+        )
+        shortened = "x" * 77 + "..."
+>       assert shot["turns"][0]["progress"] == [
+            f"Summary Agent called tavily_crawl with {crawl_args}: 5 results.",
+            "Research Agent called tavily_extract with url "
+            f'"https://peps.python.org/pep-0020/", note "{shortened}", but it failed (timeout).',
+            "Research Agent called tavily_map with a 1, b 2, c 3, d 4, 1 more argument: 0 results.",
+            "Research Agent called an unnamed tool.",
+        ]
+E       assert ['Summary Age... web search.'] == ['Summary Age...nnamed tool.']
+E         
+E         At index 0 diff: 'Summary Agent used the web search: 5 results.' != 'Summary Agent called tavily_crawl with url "https://docs.python.org/3/", max depth 2, include images false, select paths "/3/library/*", "/3/tutorial/*": 5 results.'
+E         Use -v to get more diff
+
+tests/app/test_page_flow.py:1691: AssertionError
+=========================== short test summary info ============================
+FAILED tests/app/test_page_flow.py::test_a_page_read_and_a_pasted_text_source_read_plainly
+FAILED tests/app/test_page_flow.py::test_unknown_source_kinds_and_marker_letters_render_as_plain_text
+FAILED tests/app/test_page_flow.py::test_an_unknown_mcp_tool_reads_by_name_arguments_and_result_count
+3 failed in 0.30s
+pytest exit: 1

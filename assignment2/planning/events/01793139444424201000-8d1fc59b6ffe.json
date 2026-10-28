@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "15c6f942ca3e0bebd3c996068fe38abdccc09249",
+  "id": "01793139444424201000-8d1fc59b6ffe",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M6 fault matrix (T-REL-01 with T-ORCH-05 and T-MCP-04 inside it): tests/app/test_fault_matrix.py over labeled doubles, 19 dependency-fault rows x startup, request, shutdown (57 cells): 55 pass, 2 strict xfails for a real defect found by the matrix: with the index directory unreadable (mode 000), Path.is_file() raises PermissionError in src/graph/health.py and /health replaces every dependency entry with one 'dependencies' entry. The conversation-state row waits for ADR 0040 P1.",
+  "timestamp_utc": "2026-10-27T22:17:24.424219+00:00"
+}

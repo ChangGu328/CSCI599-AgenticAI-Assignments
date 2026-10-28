@@ -1,0 +1,78 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_____________ test_the_doubles_health_reports_the_index_as_working _____________
+
+    def test_the_doubles_health_reports_the_index_as_working() -> None:
+        app, _server = serve_ui_doubles.build(word_delay=0.0)
+        with TestClient(app) as client:
+            index: dict[str, object] = {}
+            deadline = time.monotonic() + 30
+            while time.monotonic() < deadline:
+                body = client.get("/health").json()
+                index = body["components"]["vector_index"]
+                if index.get("opened") == "ok":
+                    break
+                time.sleep(0.1)
+        assert index["opened"] == "ok"
+        assert index["query_embeddings_configured"] is True
+>       assert index["status"] == "ok", index
+E       AssertionError: {'status': 'degraded', 'present': False, 'query_embeddings_configured': True, 'opened': 'ok', ...}
+E       assert 'degraded' == 'ok'
+E         
+E         - ok
+E         + degraded
+
+tests/app/test_ui_doubles_harness.py:32: AssertionError
+__ test_the_page_examples_include_a_two_agent_turn_and_the_summary_web_search __
+
+    def test_the_page_examples_include_a_two_agent_turn_and_the_summary_web_search() -> None:
+        """G2, G55, G76, G41: the examples hold queries that recorded live evidence shows
+        producing two agents in one turn and the Summary Agent's own tavily_search, and the
+        single-agent 'compound' example is gone."""
+        examples = page_examples()
+        for query in EXAMPLES_CITED:
+>           assert query in examples, query
+E           AssertionError: How many Standards Track PEPs are currently Accepted, and what problem does PEP 701 solve?
+E           assert 'How many Standards Track PEPs are currently Accepted, and what problem does PEP 701 solve?' in ['What does PEP 8 recommend for naming functions and variables?', 'How many PEPs have the status Final?', 'Summarize P...thon release?', 'Which PEPs introduced pattern matching, and what does the current Python documentation say about it?']
+
+tests/app/test_ui_doubles_harness.py:61: AssertionError
+________ test_the_doubles_route_the_cited_examples_as_the_live_runs_did ________
+  + Exception Group Traceback (most recent call last):
+  |   File "<before-copy>/assignment2/tests/app/test_ui_doubles_harness.py", line 71, in test_the_doubles_route_the_cited_examples_as_the_live_runs_did
+  |     async with server.running():
+  |                ~~~~~~~~~~~~~~^^
+  |   File "<uv-python>/cpython-3.13.15-macos-aarch64-none/lib/python3.13/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "<before-copy>/assignment2/tests/app/test_graph_doubles.py", line 377, in running
+  |     async with self.server.session_manager.run():
+  |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "<uv-python>/cpython-3.13.15-macos-aarch64-none/lib/python3.13/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "<worktree>/assignment2/.venv/lib/python3.13/site-packages/mcp/server/streamable_http_manager.py", line 161, in run
+  |     async with anyio.create_task_group() as tg:
+  |                ~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "<worktree>/assignment2/.venv/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  |         "unhandled errors in a TaskGroup", self._exceptions
+  |     ) from None
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "<worktree>/assignment2/.venv/lib/python3.13/site-packages/mcp/server/streamable_http_manager.py", line 166, in run
+    |     yield  # Let the application run
+    |     ^^^^^
+    |   File "<before-copy>/assignment2/tests/app/test_graph_doubles.py", line 378, in running
+    |     yield self
+    |   File "<before-copy>/assignment2/tests/app/test_ui_doubles_harness.py", line 80, in test_the_doubles_route_the_cited_examples_as_the_live_runs_did
+    |     assert agents <= started, (query, started)
+    | AssertionError: ('How many Standards Track PEPs are currently Accepted, and what problem does PEP 701 solve?', {'data', 'finalize', 'supervisor'})
+    | assert {'data', 'research'} <= {'data', 'fin... 'supervisor'}
+    |   
+    |   Extra items in the left set:
+    |   'research'
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/app/test_ui_doubles_harness.py::test_the_doubles_health_reports_the_index_as_working
+FAILED tests/app/test_ui_doubles_harness.py::test_the_page_examples_include_a_two_agent_turn_and_the_summary_web_search
+FAILED tests/app/test_ui_doubles_harness.py::test_the_doubles_route_the_cited_examples_as_the_live_runs_did
+3 failed in 15.66s

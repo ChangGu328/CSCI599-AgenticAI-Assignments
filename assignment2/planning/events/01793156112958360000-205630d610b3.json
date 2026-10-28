@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "affe7d037d1ba1f576045c770d03caeac2141d2c",
+  "id": "01793156112958360000-205630d610b3",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Run-2 plan v3 (evaluation/m6/grader_tasks.json, before the freeze): the cap is USD 1.20 (owner, 2026-10-28T02:54:06Z); the per-turn reserve of 0.12 now stops the run once spend passes 1.08; tasks, criteria, and the 15-turn order are unchanged.",
+  "timestamp_utc": "2026-10-28T02:55:12.958370+00:00"
+}

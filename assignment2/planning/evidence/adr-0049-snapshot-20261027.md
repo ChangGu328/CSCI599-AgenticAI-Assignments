@@ -1,0 +1,132 @@
+# ADR 0049: R24 Progress Lines, the Review Fixes of f1816c4, and Corrections to ADR 0048
+
+- Captured at (UTC): 2026-10-27T23:38:17.706222+00:00
+- Status: R24 option B is the owner's decision (question 1 of the 23:33:27Z approval
+  record); the rest are agent decisions inside the coordinator's work package
+  ([prompt record](../prompts/2026-10-27T233540Z-m6-r24-option-b-and-page-review-fixes.md)).
+  Section 4 (P1 memory statuses) is open until the coordinator relays a2-m6's final
+  statuses.
+- Relevant milestone: M6 (page). Findings R24 and the coordinator's review of `f1816c4`
+  (F1 to F21, C22 to C25, in `review.json` file order). Checks T-UI-02, T-UI-03, T-UI-04,
+  T-UI-06, T-UI-07.
+- Branch: `a2/m6-ui-fixes`, on top of `d7790c2`. Only `static/`, the page tests, the
+  labeled doubles harness, the page paragraphs of `docs/sections/api-and-frontend.md`,
+  and records change. No backend change and no new frame kind.
+
+## 1. R24: progress lines while agents work (owner option B)
+
+- While a turn streams and no answer token has arrived, the answer bubble shows a list
+  of plain-language progress lines built from trace frames the page already receives:
+  the supervisor's routing choice (`agent_route`), an agent starting (`node_start`), a
+  corpus search with its chunk count (`rag_retrieval`), a web search with its query
+  text (`mcp_tool_call`), another tool run (`tool_call`), a captured agent error
+  (`agent_error`), and "Writing the final answer..." (`node_start` of `finalize`).
+- Every piece of model or web text is inserted as a text node, so a query that looks
+  like HTML stays text, and long texts are shortened.
+- Lines are appended as frames arrive (one line per frame, no rescan), so a re-render
+  costs time linear in the lines shown.
+- The first non-empty token replaces them (the answer renders in their place). A
+  `token` reset with no answer left shows them again, because the turn is still
+  working. When the turn ends without an answer (error, Stop, a dropped connection),
+  they are cleared; Reset removes the turn.
+- This does not move the first answer token earlier, and T-UI-06's definition is
+  a2-m6's plan file.
+
+## 2. Inline and block rendering (F1/C22, F3, F4/F21, F5/F16/F20/C24, F6, F7, F8, F17)
+
+- **Bold closers (F1/C22, F3).** A closing `**` or `***` must not follow CommonMark
+  whitespace (space, tab, line breaks, form feed, and the Zs space separators); JS `\s`
+  is no longer used there, so U+FEFF, U+2028, U+2029, and vertical tab before a closer
+  behave as at `d528e58` and in CommonMark. A closer also must not follow an opening
+  bracket or quote when a word character comes after it (the narrow lookahead the
+  review suggests), so `g(**kwargs)`, `dict(**a, **b)`, `{**b}`, and `"**opts"` never
+  close a bold. This is narrower than full right-flanking on purpose: `**Note:**text`
+  and CJK punctuation before a closer stay bold.
+- **URL bound (F4/F21, F5/F16/F20/C24).** Whether the 2,048-unit bound cut a URL is
+  decided by scanning where the URL would naturally end: after the bounded match, an
+  unbounded scan of URL units (bare-URL units, or link-URL units when the match sits
+  inside a failed Markdown link, right after `](`) finds the natural end; the URL is
+  cut when that end, after trailing punctuation is removed, lies beyond the match. A
+  cut URL, including the rest of it, is shown as text. A URL of exactly 2,048 units
+  followed by sentence punctuation is linked again, and an over-bound link whose URL
+  holds an apostrophe, quote, bracket, or a parenthesized group at the cut is no
+  longer linked to a shortened address. The scan stops at the first unit that cannot
+  continue, so it stays linear.
+- **Tab-indented fences (F6).** The R15 pop loop compares the fence's indent in columns
+  (tabs as four), the same unit as list indents.
+- **Blank line before a list item's fence (F8).** An indented fence that joins an open
+  list item clears the blank-line flag, so the next indented line stays in the item.
+- **Code block text (F17).** A fenced block's lines are collected and its text is set
+  once, when the fence closes or the answer ends, instead of `textContent +=` per line.
+- **Tables, blockquotes, rules, headings (F7).** Added as bounded, linear block rules:
+  headings `#` to `######`; a line of three or more `-`, `*`, or `_` (spaces allowed) is
+  a thematic break, except that `---` or `===` right under a paragraph line makes that
+  paragraph a heading (CommonMark setext); a run of `>` lines is a blockquote whose
+  lines render inline, a blank `>` line starting a new paragraph; a GFM pipe table is a
+  header row followed by a delimiter row with the same cell count, and its body is the
+  following non-blank lines with a `|`; cells split on unescaped pipes in one pass,
+  are padded or cut to the header's count, carry the delimiter row's alignment as a
+  class, and render inline (markers, links, code). Tables scroll inside a wrapper on a
+  narrow screen.
+
+## 3. Routing box, citations panel, and health panel (F9/C23, F10, F12, F13, F14, F15)
+
+- **"Agents invoked" when no worker ran (F9/C23, F13).** "none (the turn did not run)"
+  only when the turn shows no supervisor activity at all (no `node_start` and no
+  `llm_route`). If the supervisor was working and no route came, it says the turn
+  stopped, or ended, before the supervisor chose an agent. If the only route is
+  `finish` and the final answer step never started, it says the turn stopped, or ended,
+  before the final answer step, not "answered directly".
+- **Late-failure meta (F12).** The citations count is the larger of the server's
+  summary and the citation frames received, and the answer status falls back to the
+  `node_end` of `finalize` when the summary has none, so a turn whose checkpoint write
+  failed after the answer does not say "0 citations | answer: n/a" beside a cited
+  answer.
+- **turn_end note (F14).** The note now says that the hop and agent counts cover only
+  the steps saved before the failure, and that providers lists every call that
+  answered.
+- **Reset (F10).** With no turn selected, the Citations panel shows the page's initial
+  text again.
+- **Health details (F15).** A degraded vector index names its cause: no query-embedding
+  key, the last failed search, or a failed warm-up check; any component with a failed
+  warm-up check shows it.
+
+## 4. P1 memory statuses (open)
+
+The "Memory save" trace row and the routing memory line will word every status a2-m6's
+degrade path emits, once the coordinator relays the final list. Until then this branch
+keeps the `d528e58` read-back contract.
+
+## 5. Corrections to ADR 0048 and the M6 page docs (F2, F5, F11, F14, F16, F18, F19, F20, C24, C25)
+
+The hashed snapshots of ADR 0048 and the evidence files stay unchanged; these
+statements supersede them.
+
+- Decision 1 (R13) said a bare `**kwargs` "can no longer close a bold"; at `f1816c4`
+  that held only when a space came before the `**` (F2). Section 2 above makes it hold
+  for an opening bracket or quote too.
+- Decision 2 (R14) and the docs said a URL over the bound is never linked to a
+  shortened address; at `f1816c4` an over-bound link with an apostrophe, quote, or
+  bracket, or a cut before a parenthesized group, still was, and a URL of exactly the
+  bound followed by punctuation lost its link (F4, F5, F16, F20, F21, C24). Section 2
+  fixes the behavior; the bound counts URL units (a parenthesized group is one unit),
+  not characters.
+- Decision 5 and the docs said a stopped or failed turn's panel says its sources were
+  not sent and its markers become inert. That holds for a turn whose sources had not
+  arrived; a failed turn that received them lists them with working markers (F11,
+  C25). The docs are reworded.
+- Decision 6's turn_end note claimed too much for the providers list (F14); Section 3
+  rewords it.
+- The Consequences said every new test except the R16 control fails on `d528e58`; the
+  linear-time guard also passes there, so 9 of 11 fail (F18).
+- The Context said every fix had a rerun of the reviewers' probe; that was true for
+  R13 to R16 (the render probes); R25, R26, R28, and R29 were covered by page-flow
+  tests and the browser recheck, because the reviewers' exit-criteria probes were
+  outside this session's inputs then (F19).
+
+## Consequences
+
+- Each item has a test that fails on the code before its fix; the reviewers' probes of
+  the `f1816c4` review are rerun where they exist, plus the earlier render and ReDoS
+  probes; the browser recheck over the labeled doubles covers the progress lines.
+- Merge note for a2-m6 is unchanged apart from Section 4.

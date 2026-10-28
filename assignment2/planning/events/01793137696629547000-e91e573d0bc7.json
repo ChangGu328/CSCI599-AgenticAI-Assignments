@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "869ba888a733fa29c4a076d299a798c45a4f666d",
+  "id": "01793137696629547000-e91e573d0bc7",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M6 in-scope state work: src/state/guard.py (GuardedSaver: lazy inner saver, bounded reads that raise StateStoreError, bounded writes that are recorded and never raised, per-turn write scope with abandoned turns skipped, health status); AsyncFirestoreSaver gains an optional TTL field expire_at on every document and aprune keep_latest; the emulator script adds T-STATE-01 checks (isolation, prune, TTL field, paused and stopped store); /index.html redirects to the page in any case (R27). Not yet wired into the runtime: that waits for ADR 0040 P1.",
+  "timestamp_utc": "2026-10-27T21:48:16.629564+00:00"
+}

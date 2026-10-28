@@ -1,0 +1,35 @@
+{
+  "captured_at_utc": "2026-10-27T22:27:34.496203+00:00",
+  "kind": "hash-commitment",
+  "purpose": "Commit the SHA-256 values of the sealed held-out suites and their isolation records before the M6 freeze (owner decision 21:37:53Z (3); TEST_PLAN Section 11 as amended by ADR 0042), so any later change to a suite is detectable. These are not the suites.",
+  "source": "Reported by the coordinating session (message at about 2026-10-27T21:5xZ); see planning/prompts/2026-10-27T222734Z-firestore-ready-and-heldout-sealed.md. This session has not seen the suites or the isolation records.",
+  "commitments": [
+    {
+      "file": "heldout-m6-local-a.json",
+      "sha256": "f06befb47b99379b33a034ea0d691a5b1f6a40ac2264db31310f5a0ecb86427d",
+      "reported": "12 cases, 2 multi-turn; for the local M6 run (T-LIVE-03)",
+      "handed_to_this_session": "after the M6 freeze record is committed"
+    },
+    {
+      "file": "heldout-m6-local-a.isolation.json",
+      "sha256": "06cc1261d8840c00c98a0a9de524e5f1b54d83bc47c65f61ba70f285dd390f69",
+      "reported": "isolation record of suite A",
+      "handed_to_this_session": "after the M6 freeze record is committed"
+    },
+    {
+      "file": "heldout-m8-live-b.json",
+      "sha256": "79f91a1f163d9991ed569020c12140fab8c1b0afadbe95933b927851e6c35746",
+      "reported": "12 cases, 3 multi-turn; for the live M8 run",
+      "handed_to_this_session": "never"
+    },
+    {
+      "file": "heldout-m8-live-b.isolation.json",
+      "sha256": "1c90984e36268d289a52a7812dfa45b92b5c8876f5b1efaa7223e9633b3959b0",
+      "reported": "isolation record of suite B",
+      "handed_to_this_session": "never"
+    }
+  ],
+  "author_inputs_reported": "the handout text (sha256 prefix 747e3d90, extracted from the PDF with sha256 prefix 5f36457c) and git show d528e58:assignment2/README.md (sha256 prefix 892d4042); the coordinator reported prefixes only",
+  "verification_later": "When suite A and its isolation record are handed over, this session computes their SHA-256 and compares them with the values above before reading them.",
+  "author_inputs_checked_here": "git show d528e58:assignment2/README.md has sha256 892d40426a866b986a54556916e9da787bf305d6dadd62acd691fe6b3d4a256e, which matches the reported prefix 892d4042 (checked 2026-10-27). The handout text extraction was not checked here."
+}

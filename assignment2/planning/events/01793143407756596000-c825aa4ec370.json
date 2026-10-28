@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "560f292f7a94ead1838b634d440dba9decc997f5",
+  "id": "01793143407756596000-c825aa4ec370",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "ADR 0040 P12 (M4 completion-record item): the live report tool (src/graph/live_check.py) now copies each tool event's attempts and waited_seconds, so a live report shows whether a Tavily 429 retry happened. tests/app/test_m6_live_report.py fails on d528e58.",
+  "timestamp_utc": "2026-10-27T23:23:27.756620+00:00"
+}

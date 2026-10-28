@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "ea56c55d1d4302962e3f0e95400cc70e422ae499",
+  "id": "01793145303613515000-4a3e6889f104",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "F10: with no turn selected (after Reset), the Citations panel shows the text the page was served with again, not the last turn's promise or reason; the page-flow driver seeds that text and gains a Reset step; test fails on ea56c55.",
+  "timestamp_utc": "2026-10-27T23:55:03.613543+00:00"
+}

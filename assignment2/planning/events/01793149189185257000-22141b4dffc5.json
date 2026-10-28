@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "7910b2aa7daa336b7032a3f8bc8e99e00de9d51d",
+  "id": "01793149189185257000-22141b4dffc5",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Docs for D, E, F, G19/G26, G27, G73, the examples, and H: Section 6 of api-and-frontend.md states full route reasons with other candidates, memory statuses in plain words, the failed-turn label, the tab session restore and Reset, usage-limit refusals, memory backend and usage limits in health, the cited examples, and pasted-text sources; the Section 7 page-test row adds test_ui_doubles_harness.py.",
+  "timestamp_utc": "2026-10-28T00:59:49.185276+00:00"
+}

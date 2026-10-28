@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-fixes-completion-addendum-v5-20261028.json",
+      "sha256": "922588555f1db6fc9d54a8871331af2afcc93aa6036957f1b1b8a058b8508db8"
+    }
+  ],
+  "git_commit": "783e971bfddcaee10b43cdfe7354bfb1cf798dbb",
+  "id": "01793156596052167000-e28e323e27b3",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0049 work unit complete at 783e971: H in a2-m6's G70 shapes with the URL example, K8 server shutdown, and the coordinator-approved T-UI-01 option A; exact-head checks v9 exit 0 (806 passed); each new test fails before its fix or is a stated guard; mutation proofs and the browser recheck pass. Addendum v5 supersedes the draft v4 committed in f76f052.",
+  "timestamp_utc": "2026-10-28T03:03:16.052190+00:00"
+}

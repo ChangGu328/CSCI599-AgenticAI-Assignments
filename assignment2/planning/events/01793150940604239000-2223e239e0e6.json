@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T012840Z-m6-usage-limits-health-amendment.md",
+      "sha256": "5ea86c2ffdd71c2daa03f9e0865d050e755b8610fa5d9da0a94e8c692015da18"
+    }
+  ],
+  "git_commit": "77feb1049c83e1c2f12a5f3c6c7e0ea037cd2d7e",
+  "id": "01793150940604239000-2223e239e0e6",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator relay of a2-m6's G84 contract amendment (contract sha256 19c8a736..., superseding fb4344c3...): /health components.usage_limits.status is ok or degraded like every component (degraded only while the daily ceiling is reached); the ok/near_limit/limit_reached value moves to a separate state field shown in plain words; refused counts per code; 429 bodies and the history route unchanged (a2-m6 893e3ad, 41d991f). Item D's statuses had already arrived (dffec86).",
+  "timestamp_utc": "2026-10-28T01:29:00.604253+00:00"
+}

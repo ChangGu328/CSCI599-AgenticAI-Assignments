@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "0dde29aedbf7bdbc085cace2c87350dd14c89c51",
+  "id": "01793161303770414000-3ddecdacef79",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "G84 wording fix found in the browser recheck: the rate-limit message says 'turn' for a limit of 1 and 'turns' otherwise (src/api/limits.py), with test_the_rate_message_uses_the_right_number; the default of 60 reads as before, so the page and its tests need no change.",
+  "timestamp_utc": "2026-10-28T04:21:43.770428+00:00"
+}
