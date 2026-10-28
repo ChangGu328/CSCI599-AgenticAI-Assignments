@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-final-zip-build-ba41685-20261028.json",
+      "sha256": "8485210bfef92f84e720254a437512dafaf4cb0aa43943c51ff6146f8652d1cb"
+    }
+  ],
+  "git_commit": "ba4168593e3453e0db075e5996e34937fd91e801",
+  "id": "01793227399190709000-ca5e93b362b3",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Final ZIP build (T-PKG-01) from Z = ba41685 (the owner-confirmed PROCESS_LOG commit) with --final: accepted (four PROCESS_LOG sections, 292 words, no skeleton or Pending or draft marker); 3,896 files, no generated index; ZIP csci599-assignment2-source-ba4168593e34.zip sha256 e4374c2fca159833942de4746e1eb800fa833c3c63276aef6b2fbd016ae5e347, internal manifest sha256 51c7f153...; Gitleaks 8.30.1 on the extracted ZIP: shipped .gitleaks.toml 0 findings, default rules 246 generic-api-key, all in planning/events (the README's stated count).",
+  "timestamp_utc": "2026-10-28T22:43:19.190730+00:00"
+}

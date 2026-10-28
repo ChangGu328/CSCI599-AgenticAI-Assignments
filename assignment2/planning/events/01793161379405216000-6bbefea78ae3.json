@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "312b4770ce0d89f59a75b9d5db5083477ec7bf08",
+  "id": "01793161379405216000-6bbefea78ae3",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "E25, E26, E27, E28, E33 in docs/architecture.md: the typical-turns column is 'Rules used' and the text counts every call (one supervisor call per hop plus the finishing call, one call per agent round: five calls for a one-hop corpus question), matching T-ROUTE-03's sequences; run_sql points to Section 7.8; the diagram draws list_documents to the metadata DB and get_document to the index, and the supervisor node lists llm_routes, agent_errors, and notices; the token reset lists its three sources and reason values; Section 11 states deploy by digest and the startup probe as the plan that M8 confirms, as the README does; .env.example is described as every setting in src/config.py (enforced by tests/app/test_settings.py).",
+  "timestamp_utc": "2026-10-28T04:22:59.405228+00:00"
+}

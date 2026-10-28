@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T012357Z-m10-g35-option-a-relay-and-scan-check.md",
+      "sha256": "2187e928a8c6d15a3d3b2b6751f3c1116e95ca19e3328b8ea8c9c2e73a83d6d7"
+    }
+  ],
+  "git_commit": "f94ec2915724044eb0001d87cf5d6fb5df07cad8",
+  "id": "01793150654903209000-3a5a14852a04",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator relay of G35 option A with implementation details (keep planning/events, README Secret scanning section with the command that scans the extracted tree with the shipped .gitleaks.toml, release manifest records 0 with the assignment config and 246 generic-api-key in planning/events with default rules) and the coordinator's instruction to add a T-PKG check that the README section exists and the recorded counts match a fresh scan of the built ZIP.",
+  "timestamp_utc": "2026-10-28T01:24:14.903253+00:00"
+}

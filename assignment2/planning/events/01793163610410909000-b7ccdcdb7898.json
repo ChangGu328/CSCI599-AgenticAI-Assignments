@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-prep-zip-build-58c568e-20261028.json",
+      "sha256": "429f3e8bff96b4ade5e4a0018805057bc81a1fdc7abb0ce018b6e33e8044ae8c"
+    }
+  ],
+  "git_commit": "58c568e37c2918a5979692af68f89f488184685a",
+  "id": "01793163610410909000-b7ccdcdb7898",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M10 preparation ZIP build at 58c568e after the E24-E45 fixes (1,295 files, raw committed blobs, deterministic; no forbidden path or key-like content; secret_scan recorded: 0 with the shipped config, 246 generic-api-key in planning/events with default rules; Dockerfile, deploy.sh, docs/evaluation.md pending M7 to M9). Not a release build.",
+  "timestamp_utc": "2026-10-28T05:00:10.410922+00:00"
+}

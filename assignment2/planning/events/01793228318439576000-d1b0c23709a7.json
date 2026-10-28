@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-release-manifest-9c93eeb-20261028.json",
+      "sha256": "4f3305cd5fc3e9d7f0d9b20074da3fdc2d3221258467f72185d153d725224917"
+    }
+  ],
+  "git_commit": "9c93eeb0e97c83e171d8fac9658d5f17ce67cc3d",
+  "id": "01793228318439576000-d1b0c23709a7",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-PKG-04 release manifest for the 9c93eeb ZIP, every comparison as computed (passed false): against C = 8016915, identical production files for the ZIP commit, the seven M8 live-evidence commits, and the release-day T-LIVE-01 runner commit ba41685; the M9b runner commits b0957b9 and 82743fa fail (deploy.sh absent) and the M9a RAGAS run 57fb809 fails on the application set (14 files differ), unadjusted; the label read at 22:29:23Z (8016915465f9) names C, with ADR 0071's form beside it; image sha256:4bed118e..., revision csci599-a2-00004-czm; the served-image links for both M9b pieces pass. T-LIVE-01 and the label read were not repeated for this ZIP: each was approved once, both ran after the ba41685 final ZIP, and the 9c93eeb fix changes tests only.",
+  "timestamp_utc": "2026-10-28T22:58:38.439590+00:00"
+}

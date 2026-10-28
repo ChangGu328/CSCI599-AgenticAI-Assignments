@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0072-snapshot-20261028.md",
+      "sha256": "ca74b9dcdde16169f7253b44835a155a2371c544e95df1b766384962922f731f"
+    }
+  ],
+  "git_commit": "f94ec2915724044eb0001d87cf5d6fb5df07cad8",
+  "id": "01793150697267237000-c16d11b2af6f",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0072: the source ZIP keeps planning/events (owner, G35 option A, 01:18:14Z); the README gets a Secret scanning section and the release manifest records both Gitleaks results; new check T-PKG-05 under SUB-02 (coordinator): README section present, shipped-config scan finds nothing, the fresh default-rule scan matches the recorded count, rules, and folders and the README count.",
+  "timestamp_utc": "2026-10-28T01:24:57.267267+00:00"
+}

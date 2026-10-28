@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "a400b6b7a6d56934c95c8c489ea9c062f15b44b3",
+  "id": "01793226140556644000-34224bed24df",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "TTL and monitoring documented as one-off setup steps 7 and 8 outside deploy.sh (ADR 0074) in README.md and docs/sections/deployment.md; architecture Section 10 and the DEP-08 table say the TTL policy is active, Section 11.2 names the uptime check, and the known limitations now say TTL deletion is not yet observed; the grading-window notes add deleting the uptime check with the MIN_INSTANCES=0 redeploy, since its requests would keep an instance running.",
+  "timestamp_utc": "2026-10-28T22:22:20.556657+00:00"
+}

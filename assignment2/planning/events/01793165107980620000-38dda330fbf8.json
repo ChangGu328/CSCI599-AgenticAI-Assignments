@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T052347Z-submission-timing-grace-day.md",
+      "sha256": "9d86f44f4ebaf99565fbecc10b2703e62478abe5f25151f8a9339f50c696ad36"
+    }
+  ],
+  "git_commit": "83c816a914cb6adb222f63fab335a1ec5b589a3a",
+  "id": "01793165107980620000-38dda330fbf8",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decision of 2026-10-28T05:23:47Z, copied unchanged from the coordinator (sha256 9d86f44f...): use a grace day and submit after everything is complete, including M10's packaging and release manifest; no snapshot submission at the recorded due time; the owner submits on Brightspace and uses the grace day personally; no scope or gate change (ADR 0004). Not selected: a snapshot before the due time with the complete version later, and deciding at 06:30Z.",
+  "timestamp_utc": "2026-10-28T05:25:07.980642+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-prep-t-pkg-03-uv-pip-9c119e4-20261028.json",
+      "sha256": "f29de41dcc13f230d43aa6cc42b2e4ca2b3b03ed5346b695b856a1f3b2acce33"
+    }
+  ],
+  "git_commit": "9c119e4a1a3eefdb379314e40ea8c19f514263a7",
+  "id": "01793149238547858000-7b605dcfb16a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-PKG-03 preparation run 2 on the ZIP of 9c119e4 passed: extracted outside any repository with no .env and no index; 41 foundation tests; uv sync --locked --dev offline; free corpus verification and chunk plan (745 files, 711 admitted, 16,591 chunks, matches the tracked manifest); build-db and verify_index with the paid build's index and manifest copied in; 779 pytest passed, 2 skipped; the app started with uv and with pip (pip install --require-hashes -r requirements.txt, downloaded from PyPI) with health 200 degraded and page 200, no credentials. Embeddings (paid) not run.",
+  "timestamp_utc": "2026-10-28T01:00:38.547879+00:00"
+}

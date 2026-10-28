@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-prep-zip-build-9c119e4-20261028.json",
+      "sha256": "85a3bd3ba56326ed30b22ac17f0a30bd45ced65fe15f163e158ed54c6cbf539c"
+    }
+  ],
+  "git_commit": "9c119e4a1a3eefdb379314e40ea8c19f514263a7",
+  "id": "01793149238387508000-4cceff122d76",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M10 preparation ZIP build at 9c119e4 (1,191 files, ZIP sha256 bc075861..., deterministic; no forbidden or generated path; requirements pinned; missing only Dockerfile, deploy.sh, docs/evaluation.md, pending M7 to M9). Not a release build.",
+  "timestamp_utc": "2026-10-28T01:00:38.387547+00:00"
+}

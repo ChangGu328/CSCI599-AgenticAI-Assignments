@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-final-t-pkg-02-05-verify-ba41685-20261028.json",
+      "sha256": "4d51a2c3fc5c8dbc6e69faf0115206d0f9b915210889f499cdea7ed43fc13836"
+    }
+  ],
+  "git_commit": "ba4168593e3453e0db075e5996e34937fd91e801",
+  "id": "01793227399232957000-f121da9d6d93",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-PKG-02 and T-PKG-05 on the ba41685 ZIP: verify --manifest --gitleaks both passed with no problems; the fresh shipped-config scan has 0 findings, the fresh default-rule scan (246 generic-api-key in planning/events) equals the release manifest, and the README's Secret scanning section states it.",
+  "timestamp_utc": "2026-10-28T22:43:19.232972+00:00"
+}

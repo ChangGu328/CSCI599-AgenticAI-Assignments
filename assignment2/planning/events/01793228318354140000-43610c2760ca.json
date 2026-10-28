@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-final-t-pkg-02-05-verify-9c93eeb-20261028.json",
+      "sha256": "aecf52d88a8d4da0970f3f8c7cd18828e3aaae51eddb0ba2126b06b619137a14"
+    }
+  ],
+  "git_commit": "9c93eeb0e97c83e171d8fac9658d5f17ce67cc3d",
+  "id": "01793228318354140000-43610c2760ca",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-PKG-02 and T-PKG-05 on the 9c93eeb ZIP: verify --manifest --gitleaks both passed, no problems; fresh scans 0 (shipped config) and 246 (default rules) equal the release manifest and the README.",
+  "timestamp_utc": "2026-10-28T22:58:38.354154+00:00"
+}

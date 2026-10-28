@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/submission-checklist-after-adr-0074-20261028.md",
+      "sha256": "e5628361f7d9af1dc266a8d3d219ceea1c4b6b8d212888d2a8c8538ee66bd8ab"
+    }
+  ],
+  "git_commit": "d237641b8a56c6edd18f01884a845b923a4b2252",
+  "id": "01793226022843602000-3022b172fca5",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "SUBMISSION_CHECKLIST (ADR 0074): item 1 names the uptime check and the approved release-day T-LIVE-01; step 4 adds the served-image links; the owner's steps add the alert channel and, after grading, the uptime-check deletion with the MIN_INSTANCES=0 redeploy; the G34/G52/G56 row is partly decided.",
+  "timestamp_utc": "2026-10-28T22:20:22.843616+00:00"
+}

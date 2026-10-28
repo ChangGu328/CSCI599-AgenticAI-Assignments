@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "PROCESS_LOG.md",
+      "sha256": "915037aec39c2f03263156861af451c75163096f1c2123042b13f9ab1d05f3f5"
+    }
+  ],
+  "git_commit": "f20f0e471d9648cc9aeaf1bbe4ad293b112f53ac",
+  "id": "01793226414743823000-c92cd7a216cb",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "PROCESS_LOG.md replaced by the owner-confirmed text, byte for byte (sha256 915037aec39c2f03263156861af451c75163096f1c2123042b13f9ab1d05f3f5, identical to the coordinator's file by cmp): four required sections, 292 words by process_log_words (52, 83, 86, 71), ASCII, no skeleton markers. Nothing in it was changed by M10.",
+  "timestamp_utc": "2026-10-28T22:26:54.743839+00:00"
+}

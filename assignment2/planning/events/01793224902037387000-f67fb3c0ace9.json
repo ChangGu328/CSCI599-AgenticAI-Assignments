@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "5115b859e31778d22508f738d662e33f23e465dd",
+  "id": "01793224902037387000-f67fb3c0ace9",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator rulings relayed with the 21:53:05Z owner decisions: fix docs/cost_analysis.md to the deployed 1,600/200 build (3,471,132 tokens, USD 0.0694, m2-ingest-build-1600-200-20261025.json) as a document error; approve the TEST_PLAN T-PKG-02 edit listing docs/cost_analysis.md and adding deploy/service.env, deploy/create_secrets.sh, deploy/cloudbuild.yaml and deploy/compact_sqlite.py to REQUIRED_FILES as presence only, production set unchanged (deployed settings read back live in m8-settled-service-20261028.json); M9b runner links stay as computed (passed false) plus a second, separately labelled served-revision and image-digest link with an ADR line; no such link for the RAGAS run; record the revision label as read next to ADR 0071's form, no redeploy; update the TTL disclosure; document monitoring; no root change for the A1 Gitleaks config; then rerun the exact-head set.",
+  "timestamp_utc": "2026-10-28T22:01:42.037403+00:00"
+}

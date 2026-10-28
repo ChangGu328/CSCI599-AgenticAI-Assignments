@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "f8a6290b4d82d94d356a864d972eb9acc567644f",
+  "id": "01793148210105118000-2f4f8f590a23",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M10 preparation: scripts/package_source.py (stdlib only) builds a deterministic source ZIP from a commit or a directory, refuses committed secrets and unpinned requirements, leaves out the generated index, virtualenvs, caches, and local state, embeds SOURCE_MANIFEST.json (commit, file digests, exclusions, required-file check), writes a release manifest with the ZIP digest, verifies a ZIP (with optional Gitleaks, assignment or default rules), and runs the T-PKG-03 clean reproduction; tests/app/test_packaging.py covers T-PKG-01 and T-PKG-02.",
+  "timestamp_utc": "2026-10-28T00:43:30.105145+00:00"
+}

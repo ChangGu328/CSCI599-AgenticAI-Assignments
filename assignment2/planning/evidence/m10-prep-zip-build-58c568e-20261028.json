@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "kind": "csci599-assignment2-source-manifest",
+  "source": {
+    "mode": "git",
+    "commit": "58c568e37c2918a5979692af68f89f488184685a",
+    "commit_time": "2026-10-27T21:54:41-07:00",
+    "tree": "72a02e39f00b7ab1ea9b1e61fb2ca3c8c40bbe4a",
+    "path_in_repository": "assignment2"
+  },
+  "file_count": 1295,
+  "total_bytes": 9437887,
+  "required_files": {
+    "present": [
+      "README.md",
+      "PROCESS_LOG.md",
+      "requirements.txt",
+      ".env.example",
+      "main.py",
+      "docs/architecture.md",
+      "src/eval/ragas_eval.py",
+      "static/index.html",
+      "static/app.js",
+      "static/styles.css",
+      "pyproject.toml",
+      "uv.lock",
+      ".python-version",
+      "data/corpus/manifest-v2.json"
+    ],
+    "missing": [
+      "Dockerfile",
+      "deploy.sh",
+      "docs/evaluation.md"
+    ],
+    "complete": false
+  },
+  "requirements": {
+    "present": true,
+    "pinned": true,
+    "packages": 160,
+    "unpinned": []
+  },
+  "generated_index_included": false,
+  "excluded": {},
+  "forbidden_left_out": [],
+  "omitted_prefixes": [],
+  "zip": {
+    "name": "csci599-assignment2-source-58c568e37c29.zip",
+    "root": "assignment2",
+    "sha256": "5bd51af1d4579c852b3061dbce66a997df87e185d50aff528bddc192be46095b",
+    "bytes": 3826702,
+    "internal_manifest_sha256": "f7332951a19531523e9c96b9b18358e0c54f3c5785fdaa245ba359cb479409f0"
+  },
+  "secret_scan": {
+    "ran": true,
+    "gitleaks_version": "8.30.1",
+    "assignment": {
+      "ran": true,
+      "config": "assignment .gitleaks.toml",
+      "findings": 0,
+      "rules": {},
+      "folders": {}
+    },
+    "default": {
+      "ran": true,
+      "config": "default rules only",
+      "findings": 246,
+      "rules": {
+        "generic-api-key": 246
+      },
+      "folders": {
+        "planning/events": 246
+      }
+    }
+  },
+  "created_at_utc": "2026-10-28T04:56:47.524263+00:00",
+  "tool": {
+    "script": "scripts/package_source.py",
+    "sha256": "dcb03b369bd6db205ccb7640c846434c4e8c9f73307decec7c376f733ae8df78",
+    "python": "3.13.7"
+  }
+}

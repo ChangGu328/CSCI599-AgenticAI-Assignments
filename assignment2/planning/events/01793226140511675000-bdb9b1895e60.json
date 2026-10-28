@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-ttl-and-uptime-setup-20261028.json",
+      "sha256": "5e9e7461b20791388cbbc96814046c4e192f33feeb57d1b326c999c70ddf015e"
+    }
+  ],
+  "git_commit": "a400b6b7a6d56934c95c8c489ea9c062f15b44b3",
+  "id": "01793226140511675000-bdb9b1895e60",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M10 cloud setup under the owner's 21:53:05Z decisions, read back value-free: the (default) database held only the langgraph_threads root collection; Firestore TTL policies on expire_at for langgraph_threads, checkpoints, blobs and writes created at 22:04Z, all ACTIVE, the four operations SUCCESSFUL by 22:10:05Z; uptime check csci599-a2-health-hJ93WZgWae0 on /health (JSON path $.status exact \"ok\", gcloud defaults: 60 s period, all six regions, 60 s timeout, TLS validated), no alerting policy or channel created; 86 checker requests 22:07Z to 22:21Z, all HTTP 200 on csci599-a2-00004-czm; check_passed in all six regions with 0 failures. No chat turn, no deploy.sh change.",
+  "timestamp_utc": "2026-10-28T22:22:20.511690+00:00"
+}

@@ -1,5 +1,7 @@
 # Assignment 2 Implementation Plan
 
+> Historical M0 proposal (ADR 0071): the routing table in Section 3.4 is superseded by ADR 0022; the system as built is described in [docs/architecture.md](../docs/architecture.md).
+
 - Stage: M0 planning. Nothing below is implemented or verified yet.
 - Due: 2026-10-27 23:59, assumed US Pacific (2026-10-28T06:59Z). Per ADR 0004
   the date is recorded only; full marks take priority and the date never drives

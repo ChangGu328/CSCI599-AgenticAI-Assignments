@@ -1,0 +1,47 @@
+{
+  "zip_sha256": "bc075861cd7c2b8ea495cadf3734c20268d83f8036a49c58ef1582980f4afa3d",
+  "source": {
+    "mode": "git",
+    "commit": "9c119e4a1a3eefdb379314e40ea8c19f514263a7",
+    "commit_time": "2026-10-27T17:55:40-07:00",
+    "tree": "ae7609c01b2a87d825805094386fd5b4da0e7867",
+    "path_in_repository": "assignment2"
+  },
+  "file_count": 1191,
+  "required_missing": [
+    "Dockerfile",
+    "deploy.sh",
+    "docs/evaluation.md"
+  ],
+  "requirements": {
+    "present": true,
+    "pinned": true,
+    "packages": 160,
+    "unpinned": []
+  },
+  "release_manifest_checked": true,
+  "problems": [],
+  "passed": true,
+  "gitleaks": {
+    "assignment": {
+      "ran": true,
+      "exit_code": 0,
+      "config": "assignment .gitleaks.toml",
+      "findings": 0,
+      "rules": {},
+      "folders": {}
+    },
+    "default": {
+      "ran": true,
+      "exit_code": 0,
+      "config": "default rules only",
+      "findings": 246,
+      "rules": {
+        "generic-api-key": 246
+      },
+      "folders": {
+        "planning/events": 246
+      }
+    }
+  }
+}

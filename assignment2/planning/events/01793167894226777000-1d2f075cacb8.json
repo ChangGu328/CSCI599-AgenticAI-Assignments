@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "8d64a27ed8e44ecfb62e6197e360c0b0dfb75ba0",
+  "id": "01793167894226777000-1d2f075cacb8",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M10 re-sync after the M6 merge (02d9a38): docs/architecture.md now describes M6's behaviour with no Pending (M6) block left: the Summary Agent with tavily_extract and pasted text (tables, diagram, MCP sharing rationale), the loop-guard labeling, the stored-message bounds, new failure rows and the fault matrix, the G44 mcp_tool_call timeout, the warm-up discovery exception, the history route (Section 8.6), the usage limits, the SIGTERM handling and server_shutting_down, the health fields, the page's reload and progress lines, and Section 10 rewritten from the M6 design (GuardedSaver, size bounds, expire_at TTL and pruning, failure behaviour, scrubbing, verification; IAM, TTL policy, and T-LIVE-07 pending M8); a service-limits table. Drift tests: error codes reached through constants, the service-limits table, and 8 stated M6 bounds. README: memory, usage limits, reload, doubles badge, the TTL policy step in the deploy draft. Checklist: M6 row re-synced.",
+  "timestamp_utc": "2026-10-28T06:11:34.226832+00:00"
+}

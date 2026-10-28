@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-release-day-t-live-01-20261028.json",
+      "sha256": "86cb3f9d6bae9f3513a43298f480e29749fc65ab78503b5040946a6bd0d505d4"
+    }
+  ],
+  "git_commit": "ba4168593e3453e0db075e5996e34937fd91e801",
+  "id": "01793227399405404000-7118df62bafa",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Release-day T-LIVE-01 at 22:32Z (owner approval of 21:53:05Z: one /health read and one RAG turn, cap USD 0.05), verify_live --checks smoke --max-turns 1 --max-usd 0.05 on the live URL: USD 0.0224, 1 turn, 0 Tavily calls, no key-shaped bytes received. The TEST_PLAN T-LIVE-01 results passed: /health 200 and status ok (Firestore durable, all three providers configured with closed circuits), the page loads, the RAG turn answered with 2 PEP 257 chunk citations. The tool's own T-LIVE-01 verdict is false (17 of 19): smoke-summary was skipped by --max-turns and every_provider_answered needs Anthropic, both outside the approved one-turn scope; the other skipped-turn checks (GT-03, GT-07, T-LIVE-09) fail the same way. T-UI-06 tokens_spread failed as computed (token arrivals spanned 0.401 s, threshold 0.5 s, on a 236-character answer). The verifier's free checks (page, assets, input validation, chunk link) also ran.",
+  "timestamp_utc": "2026-10-28T22:43:19.405417+00:00"
+}

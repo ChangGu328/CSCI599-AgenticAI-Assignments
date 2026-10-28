@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T215305Z-m10-release-ttl-monitoring-processlog.md",
+      "sha256": "c5605bbae257faa8ed92866ef887d3abf6ffd3f82524002a1465f09e1e6fa11f"
+    }
+  ],
+  "git_commit": "5115b859e31778d22508f738d662e33f23e465dd",
+  "id": "01793224901984838000-2d0bc51c1029",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions of 2026-10-28T21:53:05Z, copied unchanged from the coordinator (sha256 c5605bba...): (1) approve M10's push, PR and merge on M8's and M9's terms, the release-day T-LIVE-01 (one /health read plus one RAG turn, about USD 0.01-0.05) and one value-free read of the serving revision's labels, the live check and label read once on release day after PROCESS_LOG is committed and the final ZIP built; (2) create the Firestore TTL policy on expire_at (not in deploy.sh), touching nothing of A1; (3) create a Cloud Monitoring uptime check on /health requiring status ok, free tier, no notification channel (the owner adds their own); (4) the coordinator drafts PROCESS_LOG from records for the owner to review; M10 commits only the owner-confirmed text, verbatim. Not selected: ask for each, leave TTL disclosed, no monitoring.",
+  "timestamp_utc": "2026-10-28T22:01:41.984887+00:00"
+}

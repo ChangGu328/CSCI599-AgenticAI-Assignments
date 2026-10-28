@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T220007Z-m10-process-log-owner-confirmation.md",
+      "sha256": "d8517685861f70719f77a567ea65aa00bdc163e5665a18761507c2d1b6c430c2"
+    }
+  ],
+  "git_commit": "f20f0e471d9648cc9aeaf1bbe4ad293b112f53ac",
+  "id": "01793226414691641000-d46d4be27b3b",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner confirmation of 2026-10-28T22:00:07Z, copied unchanged from the coordinator (sha256 d8517685...): \"The PROCESS_LOG draft is fine; have M10 commit it verbatim.\" The draft (coordinator-written from repository records at the owner's request of 21:53:05Z) is the owner's adopted process log; M10 copies PROCESS_LOG-owner-confirmed.md byte for byte (sha256 915037ae...), commits it, and builds the final ZIP from that commit.",
+  "timestamp_utc": "2026-10-28T22:26:54.691676+00:00"
+}

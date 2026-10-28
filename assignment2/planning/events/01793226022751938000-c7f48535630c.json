@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0074-snapshot-20261028.md",
+      "sha256": "49f56b9766a2686f0c1b1133dad0f7269e62725e4768b52bf64bb9da79aa2e83"
+    }
+  ],
+  "git_commit": "d237641b8a56c6edd18f01884a845b923a4b2252",
+  "id": "01793226022751938000-c7f48535630c",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0074: the Firestore TTL policy (expire_at on langgraph_threads, checkpoints, blobs, writes) and the /health uptime check are one-off setup steps outside deploy.sh (deploy.sh is in the T-PKG-04 production set); the four deploy/ files are required files, presence only, production set unchanged (deployed settings read back live in m8-settled-service-20261028.json); live-run evidence gets a second, separately labelled served-image link (serving revision per run window from the deploy records, image digest compared with C's image), recorded beside the commit comparison, which stays as computed, and not changing T-PKG-04's passed; no such link for the RAGAS run; the label is recorded as read beside ADR 0071's form; the cost_analysis figure is a document error.",
+  "timestamp_utc": "2026-10-28T22:20:22.751954+00:00"
+}

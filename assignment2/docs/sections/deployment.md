@@ -240,6 +240,50 @@ and use a named native-mode database instead.
 (`--image sha256:<digest>`) and starts a new revision of the image now serving
 (`--redeploy`), which replaces every instance: the durable-state check uses that.
 
+## One-off setup outside `deploy.sh`: TTL policy and uptime check
+
+Two steps run once per project, by hand, after step 5. They are not in `deploy.sh`:
+`deploy.sh` is in the release-linkage production set (ADR 0071), so a change to it
+after the accepted commit would break T-PKG-04's equality (ADR 0074).
+
+```sh
+# 7. Firestore TTL policy: Firestore deletes a conversation's documents after their
+#    expire_at (30 days after the last turn). One policy per collection group the
+#    saver writes.
+for group in langgraph_threads checkpoints blobs writes; do
+  gcloud firestore fields ttls update expire_at --collection-group="$group" \
+    --enable-ttl --database='(default)' --project <project-id> --async --quiet
+done
+gcloud firestore fields ttls list --database='(default)' --project <project-id>
+
+# 8. Cloud Monitoring uptime check on /health that requires "status":"ok".
+gcloud monitoring uptime create "csci599-a2 health" --project <project-id> \
+  --resource-type=uptime-url \
+  --resource-labels=host=<service host>,project_id=<project-id> \
+  --protocol=https --path=/health --validate-ssl=true \
+  --matcher-type=matches-json-path --json-path='$.status' \
+  --json-path-matcher-type=exact-match --matcher-content='"ok"'
+```
+
+- **TTL policy.** A policy names one timestamp field for one collection group, so the
+  saver's four groups each get one. Firestore deletes expired documents in the
+  background, typically within 24 hours after `expire_at`, and the deletes are billed
+  as document deletes. With a named database (`FIRESTORE_DATABASE`), pass that name
+  instead of `(default)`.
+- **Uptime check.** `/health` answers HTTP 200 even when degraded, so the check matches
+  the top-level `status` field, not only the status code. It takes the `gcloud`
+  defaults: every minute from all six checker regions, with a 60-second timeout. That
+  is about 259,200 executions in a 30-day month, within the free allotment of 1 million
+  uptime-check executions per project per month. `/health` contacts no model and no
+  store, so the check adds no model or Tavily spend. The command creates no alerting
+  policy and no notification channel; the owner adds those in the console.
+- **In this project** (M10, owner decision of 2026-10-28T21:53:05Z,
+  `planning/prompts/2026-10-28T215305Z-m10-release-ttl-monitoring-processlog.md`):
+  both were created on 2026-10-28 and read back value-free
+  (`planning/evidence/m10-ttl-and-uptime-setup-20261028.json`). The `(default)`
+  database holds only the `langgraph_threads` root collection, so the four TTL policies
+  apply to Assignment 2's documents only.
+
 ## Service settings (DEP-11)
 
 The values live in `deploy/service.env`; an environment variable of the same name
@@ -318,11 +362,17 @@ one instance. The browser part of T-LIVE-02 is a separate browser run.
 ## Keeping the URL answering through grading
 
 One instance stays warm through grading (owner, 2026-10-28T11:09:56Z; the Instances row
-above). Still proposals, pending the owner (ADR 0081, section 7): a daily `smoke` run
-(health, a corpus turn, a web turn, and an Anthropic call) through grade release and
-the regrade window; a Cloud Monitoring uptime check on `/health` that matches
-`"status":"ok"`; a billing budget alert; a record of the remaining Tavily credits and
-provider spend limits before submission; and no key rotation during the window.
+above). A Cloud Monitoring uptime check on `/health` requires `"status":"ok"` every
+minute (owner, 2026-10-28T21:53:05Z; step 8 above); the owner adds an email
+notification channel and an alerting policy on it in the console, so no agent handles
+the owner's address. After grading, the owner deletes the check together with the
+`MIN_INSTANCES=0` redeploy: six requests a minute keep an instance running, and with CPU
+allocated outside requests it costs about as much as the warm one. Still proposals, not
+decided (ADR 0081, section 7): a daily
+`smoke` run (health, a corpus turn, a web turn, and an Anthropic call) through grade
+release and the regrade window; a billing budget alert; a record of the remaining
+Tavily credits and provider spend limits before submission; and no key rotation during
+the window.
 
 ## Verified live, and what is not
 
@@ -400,3 +450,6 @@ Known limitations:
     had 1126 passed and those 2 failed.
 - The memory peak (29% of 2 GiB) is an owner-read console value, not a measurement
   exported by the checks; the percentile line and the revision were not stated.
+- TTL deletion has not been observed. The policies are active, but no stored document
+  has reached its `expire_at` yet (the first expire 30 days after their last turn),
+  and the emulator does not enforce TTL.

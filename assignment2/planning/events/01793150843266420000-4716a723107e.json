@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "13ef6ba434b24cf5b9b5f4093c988542b02f0136",
+  "id": "01793150843266420000-4716a723107e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "README Secret scanning section (owner decision G35 option A, ADR 0072): the scan command with the shipped .gitleaks.toml on an extracted ZIP and its empty result; the 246 default-rule generic-api-key findings in planning/events, why they are public test-file digests, the review report planning/evidence/m5-scanner-review-20261027.json, ADR 0037, ADR 0038; the release manifest records both results. Packaging section now uses verify --gitleaks both.",
+  "timestamp_utc": "2026-10-28T01:27:23.266450+00:00"
+}

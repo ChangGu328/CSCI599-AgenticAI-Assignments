@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "861ffc5151dcf637c62d7f6c60fb98de7362a094",
+  "id": "01793151054747350000-bf0f5e873112",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "ADR 0072 tool support: package_source.py build extracts the written ZIP and records both Gitleaks results (shipped .gitleaks.toml and default rules only: count, rule IDs, folders, no matched values) as secret_scan in the release manifest, and --final refuses without Gitleaks, with shipped-config findings, or with a README section that does not match; verify --manifest --gitleaks both rescans and checks the record and the README (T-PKG-05); 6 new tests including a reviewed event fixture with 5 default-rule findings and the HEAD check; the submission checklist records the G35 decision and T-PKG-05, and builds the ZIP from the final commit Z.",
+  "timestamp_utc": "2026-10-28T01:30:54.747367+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0073-snapshot-20261028.md",
+      "sha256": "1132de0021562c4c066c70b823cf5bdbbe78a4cb9d23e8a61e80e521baffafc6"
+    }
+  ],
+  "git_commit": "7f9ea8a3104809a114a94b620c2fdaab8a7f50bf",
+  "id": "01793161156500561000-72bf69ffee6b",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0073 (coordinator decision, E43): evaluation evidence run before deployment (M9a RAGAS) is linked to the accepted commit on the application-file set (src/ without src/eval/, static/, data/corpus/, main.py, uv.lock, requirements.txt), defined once in scripts/package_source.py for M9 as well; the ZIP and deployed-build evidence keep the production set (the application set plus pyproject.toml, .env.example, Dockerfile, .dockerignore, .gcloudignore, deploy.sh); supersedes ADR 0071 Decision 1 points 4 to 6 in part. Also corrects ADR 0072's verify field names (E40): the report has secret_scan_check with problems and passed.",
+  "timestamp_utc": "2026-10-28T04:19:16.500587+00:00"
+}

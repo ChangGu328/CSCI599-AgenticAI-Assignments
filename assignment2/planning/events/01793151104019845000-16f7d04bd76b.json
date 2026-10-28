@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-prep-t-pkg-02-05-verify-eaea54b-20261028.json",
+      "sha256": "2b378fc901398dc43c49ad47053677e272e301a97fa5087d9e6d02e6b114dfa1"
+    }
+  ],
+  "git_commit": "eaea54bb9716c52c3999323f51fd82a438d71543",
+  "id": "01793151104019845000-16f7d04bd76b",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-PKG-02 and T-PKG-05 preparation run on the ZIP of eaea54b: verify --manifest --gitleaks both passed; the fresh scans equal the recorded ones (0 with the shipped config; 246 generic-api-key in planning/events with default rules) and the README Secret scanning section names the count, the review report, ADR 0037, ADR 0038, and the scan command.",
+  "timestamp_utc": "2026-10-28T01:31:44.019859+00:00"
+}

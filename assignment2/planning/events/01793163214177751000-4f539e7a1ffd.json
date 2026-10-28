@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "ad112ce4d7d89753d09f8dfd8b50934893ee6503",
+  "id": "01793163214177751000-4f539e7a1ffd",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "E39: package_source.py reproduce records uv_offline instead of offline, marks each install step's network (uv: none with --offline; pip: PyPI, since --offline does not apply), records the Python version each installer's environment runs, and names the driver's interpreter driver_python; the --offline help says it applies to uv only; new test for the interpreter probe.",
+  "timestamp_utc": "2026-10-28T04:53:34.177765+00:00"
+}

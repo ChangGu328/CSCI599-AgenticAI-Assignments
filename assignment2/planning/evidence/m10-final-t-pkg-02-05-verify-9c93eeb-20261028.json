@@ -1,0 +1,71 @@
+{
+  "zip_sha256": "0c49e619e6ee5f85389beef4742c0a758b2e5584b868f108103bf96d04169e72",
+  "source": {
+    "mode": "git",
+    "commit": "9c93eeb0e97c83e171d8fac9658d5f17ce67cc3d",
+    "commit_time": "2026-10-28T15:51:02-07:00",
+    "tree": "835acfe0f9837c130cf77c1d4d2b405f34e2c4c7",
+    "path_in_repository": "assignment2"
+  },
+  "file_count": 3913,
+  "required_missing": [],
+  "requirements": {
+    "present": true,
+    "pinned": true,
+    "packages": 160,
+    "unpinned": []
+  },
+  "release_manifest_checked": true,
+  "problems": [],
+  "passed": true,
+  "gitleaks": {
+    "ran": true,
+    "gitleaks_version": "8.30.1",
+    "assignment": {
+      "ran": true,
+      "config": "assignment .gitleaks.toml",
+      "findings": 0,
+      "rules": {},
+      "folders": {}
+    },
+    "default": {
+      "ran": true,
+      "config": "default rules only",
+      "findings": 246,
+      "rules": {
+        "generic-api-key": 246
+      },
+      "folders": {
+        "planning/events": 246
+      }
+    }
+  },
+  "secret_scan_check": {
+    "check": "T-PKG-05 secret-scan disclosure (ADR 0072)",
+    "fresh": {
+      "ran": true,
+      "gitleaks_version": "8.30.1",
+      "assignment": {
+        "ran": true,
+        "config": "assignment .gitleaks.toml",
+        "findings": 0,
+        "rules": {},
+        "folders": {}
+      },
+      "default": {
+        "ran": true,
+        "config": "default rules only",
+        "findings": 246,
+        "rules": {
+          "generic-api-key": 246
+        },
+        "folders": {
+          "planning/events": 246
+        }
+      }
+    },
+    "recorded_gitleaks_version": "8.30.1",
+    "problems": [],
+    "passed": true
+  }
+}

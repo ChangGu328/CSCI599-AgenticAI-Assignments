@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-merge-outcomes-pr32-to-pr37-20261028.json",
+      "sha256": "d65b6c2e581c3511cb4b29b2beadae5dc9a3e85a9ad17b0bc0fe1895bf52be32"
+    }
+  ],
+  "git_commit": "2bc6fc3f7fc331b42cfa9c644fd95ba71c62a6ab",
+  "id": "01793191519266633000-a128bbd07464",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Merge outcomes on origin/main since the pause, read from local Git: PR #32 (4b26006 -> e097961), #33 (4ac5173 -> 9ee9a38), #34 (bea128e -> 8574668), #35 (37abe88 -> b885b6f), #36 (fde3050 -> 734b70e), #37 (2188f6c -> 623e231); each is a merge commit whose second parent is the PR head and whose tree equals the head's tree. The owner's grace-day record at planning/prompts/2026-10-28T052347Z-submission-timing-grace-day.md (committed at 8f8a408) still equals the coordinator's note (sha256 9d86f44f...).",
+  "timestamp_utc": "2026-10-28T12:45:19.266646+00:00"
+}

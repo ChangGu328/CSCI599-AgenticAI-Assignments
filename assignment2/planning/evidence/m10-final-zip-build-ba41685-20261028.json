@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "kind": "csci599-assignment2-source-manifest",
+  "source": {
+    "mode": "git",
+    "commit": "ba4168593e3453e0db075e5996e34937fd91e801",
+    "commit_time": "2026-10-28T15:27:37-07:00",
+    "tree": "d92dfb23d4346501baeaa41d972e1f26b4e12544",
+    "path_in_repository": "assignment2"
+  },
+  "file_count": 3896,
+  "total_bytes": 37234570,
+  "required_files": {
+    "present": [
+      "README.md",
+      "PROCESS_LOG.md",
+      "requirements.txt",
+      ".env.example",
+      "main.py",
+      "Dockerfile",
+      "deploy.sh",
+      "deploy/service.env",
+      "deploy/create_secrets.sh",
+      "deploy/cloudbuild.yaml",
+      "deploy/compact_sqlite.py",
+      "docs/architecture.md",
+      "docs/evaluation.md",
+      "docs/cost_analysis.md",
+      "src/eval/ragas_eval.py",
+      "static/index.html",
+      "static/app.js",
+      "static/styles.css",
+      "pyproject.toml",
+      "uv.lock",
+      ".python-version",
+      "data/corpus/manifest-v2.json"
+    ],
+    "missing": [],
+    "complete": true
+  },
+  "requirements": {
+    "present": true,
+    "pinned": true,
+    "packages": 160,
+    "unpinned": []
+  },
+  "generated_index_included": false,
+  "excluded": {},
+  "forbidden_left_out": [],
+  "omitted_prefixes": [],
+  "zip": {
+    "name": "csci599-assignment2-source-ba4168593e34.zip",
+    "root": "assignment2",
+    "sha256": "e4374c2fca159833942de4746e1eb800fa833c3c63276aef6b2fbd016ae5e347",
+    "bytes": 12467941,
+    "internal_manifest_sha256": "51c7f15363d5e389309c1c4b60fbe6bf4a8518f6cdfe61ea21a35e1f9b74962a"
+  },
+  "secret_scan": {
+    "ran": true,
+    "gitleaks_version": "8.30.1",
+    "assignment": {
+      "ran": true,
+      "config": "assignment .gitleaks.toml",
+      "findings": 0,
+      "rules": {},
+      "folders": {}
+    },
+    "default": {
+      "ran": true,
+      "config": "default rules only",
+      "findings": 246,
+      "rules": {
+        "generic-api-key": 246
+      },
+      "folders": {
+        "planning/events": 246
+      }
+    }
+  },
+  "created_at_utc": "2026-10-28T22:28:32.165588+00:00",
+  "tool": {
+    "script": "scripts/package_source.py",
+    "sha256": "54a3685b8ad2e812846e8dac5da76eb2098cdb81ff99a8c65a7caf1cd06a6228",
+    "python": "3.13.7"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T124417Z-m10-resume-final-resync-and-release-prep.md",
+      "sha256": "f8d8f8e02fc064470b176c6e25eb8c1a41badfd35c07e64c666abcf8564914f4"
+    }
+  ],
+  "git_commit": "2bc6fc3f7fc331b42cfa9c644fd95ba71c62a6ab",
+  "id": "01793191519226448000-ad5ac2612c9b",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator instruction (read 12:44:17Z): resume M10 after M7, M8, and M9 merged (main 623e231); merge origin/main, record the PR #33 to #37 outcomes and the grace-day record, re-sync architecture.md and finish the README (live URL, uv and pip, container, index rebuild, deployment, Secret scanning, known limitations, grading-window note), keep PROCESS_LOG as the skeleton, prepare but do not build the final ZIP, run the exact-head checks, draft a PR comment, report; release facts: accepted commit C is 8016915 (Cloud Build 2e7daa65), revision csci599-a2-00004-czm; owner decisions on suite B (disclose B05) and RAGAS (final scores; never imply RAGAS scored the deployed build; T-PKG-04 recorded as computed).",
+  "timestamp_utc": "2026-10-28T12:45:19.226462+00:00"
+}

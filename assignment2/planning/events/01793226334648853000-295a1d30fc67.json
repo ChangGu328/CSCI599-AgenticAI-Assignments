@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "f20f0e471d9648cc9aeaf1bbe4ad293b112f53ac",
+  "id": "01793226334648853000-295a1d30fc67",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "The exact-head run m10-head-pytest at f20f0e4 (run_id c6ebac1566144627bf44eb888f01ffa3, started 22:23:26Z) was stopped by this session before it finished, with no result recorded, because the coordinator's next instruction superseded it (commit the owner-confirmed PROCESS_LOG, then the final ZIP, the release manifest, T-LIVE-01 and the label read, then the exact-head set on the final head). The full exact-head set runs again on the final head.",
+  "timestamp_utc": "2026-10-28T22:25:34.648872+00:00"
+}

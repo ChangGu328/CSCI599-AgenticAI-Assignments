@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "9db9b36bdf0669ed9e2403b3ba512a01e62c6d74",
+  "id": "01793161279795734000-6981a7eccb1d",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "E45: SUBMISSION_CHECKLIST gains a re-sync section per merge (M6, M7, M8, M9, final gate), with the M9 items from E45 (the build_rag_chain caller sentence, the README link to docs/evaluation.md, the docs/cost_analysis.md decision) and the check that enforces each; architecture.md marks the build_rag_chain caller paragraph; new tests: the documented callers equal the files that call build_rag_chain, the README links docs/evaluation.md once it exists, and a file the document names must exist unless only a Pending part names it (replacing the fixed PENDING_FILES list). Simulated M9 merges fail each test.",
+  "timestamp_utc": "2026-10-28T04:21:19.795751+00:00"
+}

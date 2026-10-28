@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "72241ad29cc799aca5c61869a0e006ebf933cf22",
+  "id": "01793192098088582000-ef9a43de5352",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M10 final re-sync after the M7, M8, and M9 merges (623e231): docs/architecture.md describes the built and deployed system with no Pending block: Section 0, the provider comparison and cost pointers to docs/evaluation.md and docs/cost_analysis.md, T-LIVE-08 passed live, the build_rag_chain callers (tests only) and the RAGAS runner described as running graph turns through stream_turn without stating which build was scored, the loop-guard preamble fix, the usage-limit cost basis and deployed limits, duplicated tabs, Section 10 on Cloud Run (Firestore database, runtime role, T-LIVE-07 passed, no TTL policy created), Section 11 rewritten from docs/sections/deployment.md (container, service, settings, credentials, release label, live results, known limitations), Section 12. README: status, live URL, overview, documentation links (evaluation, cost analysis, deployment), memory paragraph, usage limits, container, tests, the fresh-project commands from deploy.sh, the grading-window note, known limitations (compound routing and suite B, J9, cold start at minimum 0, the two in-image git tests, T-DEP-01 on the shared project, no TTL policy), cost and access from the measured figures.",
+  "timestamp_utc": "2026-10-28T12:54:58.088598+00:00"
+}

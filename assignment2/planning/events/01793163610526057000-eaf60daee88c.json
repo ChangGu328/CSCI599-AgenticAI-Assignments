@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-prep-t-pkg-03-uv-pip-58c568e-20261028.json",
+      "sha256": "00c9735750cc0fe16cffad05a876f8452a1ea2d97bd856a77b4df35e1f2274ab"
+    }
+  ],
+  "git_commit": "58c568e37c2918a5979692af68f89f488184685a",
+  "id": "01793163610526057000-eaf60daee88c",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-PKG-03 preparation run 3 on the ZIP of 58c568e passed, with the E39 labels: extract outside any repository; 41 foundation tests; uv sync offline on Python 3.13.15; free corpus verification, build-db, and verify_index with the paid build's index and manifest copied in; 879 pytest passed, 2 skipped; app start with uv and with pip (pip downloaded from PyPI, Python 3.13.7), health 200 and page 200 without credentials; paid embeddings not run.",
+  "timestamp_utc": "2026-10-28T05:00:10.526076+00:00"
+}
