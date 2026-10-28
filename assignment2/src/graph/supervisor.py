@@ -85,8 +85,8 @@ Routing rules:
 1. research: questions about what PEPs say (features, rationale, design, history), \
 and any question that needs live or current web knowledge (news, releases, events, \
 facts outside the PEPs).
-2. summary: requests to summarize one or more whole PEPs, or to summarize recent web \
-coverage of a topic.
+2. summary: requests to summarize one or more whole PEPs, a web page the user gives \
+by URL, text the user pastes into the message, or recent web coverage of a topic.
 3. data: counting, listing, filtering, ranking, or timeline questions over PEP \
 metadata (status, type, authors, dates, topics, Python versions, relations).
 4. finish: when the results gathered in this turn already answer every part of the \

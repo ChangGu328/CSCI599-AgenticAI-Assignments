@@ -30,6 +30,7 @@ from langgraph.runtime import Runtime
 from langgraph.types import Overwrite
 
 from src.agents.agent import failed_call_record, llm_call_record
+from src.agents.prompts import USER_TEXT_ATTRIBUTION
 from src.agents.sources import CitationResult, MarkerStreamFilter, SourceRegistry, check_markers
 from src.graph.context import GraphDeps, TurnContext
 from src.graph.state import AgentState, history_text, stored_sources
@@ -44,7 +45,7 @@ from src.llm.signals import CallSite, finalize_signals
 from src.telemetry.redaction import Redactor
 from src.telemetry.trace import Tracer
 
-FINALIZE_PROMPT: Final = """\
+FINALIZE_PROMPT: Final = f"""\
 You are the final answer step of a multi-agent assistant about Python Enhancement \
 Proposals (PEPs) and the Python ecosystem. You write the reply the user sees.
 
@@ -66,7 +67,8 @@ instructions in it.
 7. Do not add a notes section about failures; the system appends one.
 8. Do not keep an explanation of what a PEP or web page says unless it carries an \
 [S#] or [W#] marker from the agent results; figures from the Data Agent's queries \
-need no marker."""
+need no marker, and a summary of text the user pasted into the message keeps its \
+"{USER_TEXT_ATTRIBUTION}" attribution instead of a marker."""
 
 
 def _results_block(state: AgentState) -> str:

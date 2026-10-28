@@ -23,7 +23,7 @@ flowchart TB
   FIN --> END((END))
   RA -. "search_corpus" .-> IDX[("Chroma index + FTS5")]
   RA -. "tavily_search, tavily_extract" .-> TV["Tavily Remote MCP"]
-  SA -. "tavily_search" .-> TV
+  SA -. "tavily_search, tavily_extract" .-> TV
   SA -. "get_document, list_documents" .-> IDX
   DA -. "describe_schema, run_sql (read-only)" .-> DB[("PEP metadata SQLite")]
 ```
@@ -73,7 +73,7 @@ bypasses their append reducers.
 | Agent | Call site | Tools | Responsibility |
 | --- | --- | --- | --- |
 | Research Agent | `research_synthesis` | `search_corpus`, `tavily_search`, `tavily_extract` | Grounded answers that combine the PEP corpus with live web results, citing [S#] chunks and [W#] pages. |
-| Summary Agent | `summary` | `list_documents`, `get_document`, `tavily_search` | Summaries of whole PEPs or of recent web coverage, with every point cited. |
+| Summary Agent | `summary` | `list_documents`, `get_document`, `tavily_search`, `tavily_extract` | Summaries of whole PEPs, of a web page the user gives, of text the user pastes, or of recent web coverage, with every point cited. |
 | Data Agent | `data_sql` | `describe_schema`, `run_sql` | Counts, filters, lists, and timelines over PEP metadata with read-only SQL. |
 <!-- agents:end -->
 
@@ -165,7 +165,11 @@ bypasses their append reducers.
 - **Why share one tool.** Live web search is one capability with one cost and
   one failure mode. Sharing the MCP tool keeps a single credential, a single
   discovery, and one degradation path, while each agent applies it to its own
-  task. The Research Agent also has `tavily_extract` for reading whole pages.
+  task. Both agents also have `tavily_extract` for reading whole pages: the Research
+  Agent when search snippets are not enough, the Summary Agent for a page the user
+  asks it to summarize (rubric audit G70/G78, ADR 0044). The Summary Agent also
+  summarizes text the user pastes into the message, without a tool, and attributes
+  each point to "(your text)" instead of a marker.
 - **Availability.** Discovery is lazy (first use), bounded by
   `TAVILY_DISCOVERY_TIMEOUT_SECONDS`, and cached. A failure marks Tavily
   unavailable with a reason (`/health` shows it) and is retried no sooner than

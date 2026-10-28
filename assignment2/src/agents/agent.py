@@ -47,7 +47,13 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda, RunnablePassthrough
 from pydantic import ValidationError
 
-from src.agents.prompts import AGENT_ROUND_TEMPLATE, DATA_PROMPT, RESEARCH_PROMPT, SUMMARY_PROMPT
+from src.agents.prompts import (
+    AGENT_ROUND_TEMPLATE,
+    DATA_PROMPT,
+    RESEARCH_PROMPT,
+    SUMMARY_PROMPT,
+    USER_TEXT_ATTRIBUTION,
+)
 from src.agents.routed_model import RoutedChatModel
 from src.agents.sources import SourceEntry, SourceRegistry, check_markers
 from src.agents.tools import TOOLS, AgentTool, ToolDeps, ToolOutput, encodable_output
@@ -206,12 +212,13 @@ AGENTS: Final[dict[AgentName, AgentSpec]] = {
         label="Summary Agent",
         call_site=CallSite.SUMMARY,
         system_prompt=SUMMARY_PROMPT,
-        tool_names=("list_documents", "get_document", "tavily_search"),
+        tool_names=("list_documents", "get_document", "tavily_search", "tavily_extract"),
         signals=_summary_signals,
         extra=_no_extra,
         cites_sources=True,
         responsibility=(
-            "Summaries of whole PEPs or of recent web coverage, with every point cited."
+            "Summaries of whole PEPs, of a web page the user gives, of text the user "
+            "pastes, or of recent web coverage, with every point cited."
         ),
     ),
     "data": AgentSpec(
@@ -633,7 +640,12 @@ def agent_result(
     """The `agent_results` entry stored in graph state (plain JSON values)."""
     if outcome is None:
         status = "failed"
-    elif run.errors or (spec.cites_sources and outcome.citation_status == "uncited"):
+    elif run.errors or (
+        spec.cites_sources
+        and outcome.citation_status == "uncited"
+        # A summary of text the user pasted is attributed to the user, not a marker.
+        and USER_TEXT_ATTRIBUTION not in outcome.answer
+    ):
         status = "partial"
     else:
         status = "ok"
