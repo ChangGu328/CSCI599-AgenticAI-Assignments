@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T233540Z-m6-r24-option-b-and-page-review-fixes.md",
+      "sha256": "6ca6efbdbf8f5a52bc378d504d4acd9b74964ae05b0d92001aac08e3da9b875c"
+    }
+  ],
+  "git_commit": "d7790c251c98c5049ee267ddf0eb3d58ab009c4b",
+  "id": "01793144167510550000-a018d247f18e",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decision 23:33:27Z question 1 (cited record sha256 64fb3a88): R24 option B, page progress lines from existing trace frames, replaced by the first token. Coordinator work package on top of d7790c2: A progress lines; B review minors F1/C22, F7, F9/C23, F10, F12, F13, F15; C nits F3, F4/F21, F6, F8, F17 and record/doc corrections; D P1 memory status wording after relay; ADR 0049.",
+  "timestamp_utc": "2026-10-27T23:36:07.510567+00:00"
+}

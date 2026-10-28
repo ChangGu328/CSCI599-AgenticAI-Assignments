@@ -1,0 +1,4 @@
+cases: d528e58/f1816c4 54, final 64 (10 new block cases)
+worst per-case median at 100k: d528e58 50.2 ms (**a* run), f1816c4 50.3 ms (random-ish), final 81.3 ms (> a lines)
+new block cases, median ms: | run 0.6, | a | b | rows 37.0, fake tables 46.6, > a lines 81.3, - - - x lines 35.9, --- setext 54.7, #######x 0.4, \| escapes 0.4, code fence long 1.4, f(**kw) idiom 1.7
+largest final-minus-d528e58 differences: **a run +9.5, mixed *_`[( run +8.3, random-ish +6.8

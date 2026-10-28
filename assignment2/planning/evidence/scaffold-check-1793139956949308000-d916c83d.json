@@ -1,0 +1,9 @@
+{
+  "issues": [
+    "English/credential/text validation failed: planning/evidence/m6-ui-fixes-probes-20261027/regress_probe.base.out",
+    "English/credential/text validation failed: planning/evidence/m6-ui-fixes-probes-20261027/regress_probe.final.out"
+  ],
+  "limitations": "Not a natural-language proof, exhaustive security scan, or agent test.",
+  "passed": false,
+  "scope": "Foundation structure, ASCII guard, known-secret patterns, ledger integrity"
+}

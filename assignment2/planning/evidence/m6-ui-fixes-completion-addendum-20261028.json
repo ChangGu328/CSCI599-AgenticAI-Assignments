@@ -1,0 +1,35 @@
+{
+  "captured_at_utc": "2026-10-28T01:07:18.565398+00:00",
+  "kind": "completion-addendum",
+  "supersedes_nothing": "Adds to planning/evidence/m6-ui-fixes-completion-20261027.json (head f1816c4) and the hand-off comparison (d7790c2); hashed records are not edited.",
+  "work_unit": "ADR 0049 items on a2/m6-ui-fixes after the coordinator's review of f1816c4: A (R24 progress lines, owner option B), B and C (F1-F21, C22-C25), D (P1 memory statuses), the rubric gap audit page items (G19, G26, G27, G73, G2/G55/G76/G41), and the owner's 23:45:48Z items E (G60 session restore), F (G84 usage limits), G (G1 loop guard), H (G70 Summary URLs and pasted text)",
+  "records": [
+    "planning/prompts/2026-10-27T233540Z-m6-r24-option-b-and-page-review-fixes.md (owner question 1 of 23:33:27Z cited, sha256 64fb3a88...)",
+    "planning/prompts/2026-10-28T002252Z-m6-page-audit-items-memory-statuses-history-limits.md (owner record of 23:45:48Z cited, sha256 8ab562f4...; audit file sha256 286fd152...; contracts file sha256 fb4344c3...)",
+    "planning/decisions/0049-m6-page-progress-and-review-fixes.md (snapshots v1, v2, v3)"
+  ],
+  "head_checked": "b95dea6 (code and docs); the check, browser, and regression records are in e556bbd",
+  "items": {
+    "A_R24": "Progress lines from existing trace frames until the first token; cleared on error, Stop, Reset (3825c61).",
+    "B_C_review": "F1/C22 + F3 (9d552d6), F4/F21 + F5/F20 + C24 (ca5ade7, follow-up 89a11e2), F6 + F8 + F17 (6c1489f), F7 (5762e05, mobile cells 49f210a), F9/C23 + F12 + F13 + F14 (ea56c55), F10 (5236056), F15 (3229c9e); record corrections F2, F5, F11, F14, F16, F18, F19, F20, C24, C25 in ADR 0049 section 5; evidence m6-ui-review-fixes-probes-20261027.json and m6-ui-browser-doubles-r24-20261027.json (a04344b).",
+    "D_memory_statuses": "Every load and save status worded plainly in the trace rows and the routing line, error kinds after a plain cause, and the health row's backend, durability, store state, and note (1bc8ffa). The doubles cannot emit the P1-only statuses on this branch's runner; page-flow tests with labeled frames cover each.",
+    "G19_G26": "Full route reasons with the other candidates in a full-width row; no clipped column at 1024 or 768 px (3e0ac62; browser-checked).",
+    "G27": "The turn_end row reads 'Turn ended with an error' when done(error) follows a completed graph run (ac701c4). No backend change: turn_end reports the graph run and the chat layer then decides the turn failed.",
+    "G73": "The doubles report the truth: a labeled placeholder key for the keyword-embedding double and the harness's own index for /health (7234a62, 24aa2fc; browser: 'Service OK').",
+    "examples": "Example 5 is the M4 live two-agent query and a sixth is the M5 run 3 Summary web query, cited in index.html (24aa2fc); the doubles route them the same way (browser-checked); M6 live run 2 verifies them live.",
+    "E_G60": "sessionStorage session per tab, read-only restore from the history endpoint, Reset stores a fresh ID first, 422/503/empty/busy/truncated handled (c77eb98); labeled history double in the harness; browser-checked restore, Reset then reload, 503, and 422.",
+    "F_G84": "429 refusals show their message, keep the question, re-enable Send, no wake notice; Usage limits in the health panel (3088e4b); labeled 429 doubles (7910b2a); browser-checked the rate-limit refusal.",
+    "G_G1": "No page change: the status line for a partial answer already reads 'with notes about partial failures (see Notes below)'.",
+    "H_G70": "Page reads name their URLs and a source without a page is listed as text the user provided (53c28c6). OPEN: the exact user-text citation kind and marker letter, and the confirmation for a Summary URL example, were asked of the coordinator and had not arrived at this head."
+  },
+  "regression_power": "Each item's new tests fail on the commit before its fix (outputs in planning/evidence/m6-ui-audit-items-regression-power-20261028/): G19 1 of 1 on af29c5e; G27 1 of 1 on 3e0ac62; G73 1 of 1 with the harness at ac701c4; the 2 example tests and the G73 fresh-copy follow-up (3 of 3) with index.html and the harness at 7234a62; D 10 of 10 on 24aa2fc; F 3 of 3 on 1bc8ffa; E 8 of 8 page tests on 3088e4b and the history-double test with the harness at 3088e4b; H 1 of 1 on c77eb98; the 429 double test with the harness at 53c28c6.",
+  "checks_at_b95dea6": "Recorded with workflow.py run (events in e556bbd): m6-ui-full-pytest-v4 exit 0 (764 passed, 209 subtests passed), m6-ui-foundation-unittest-v4 exit 0, m6-ui-ruff-v4 exit 0, m6-ui-ruff-format-v4 exit 0 (305 files already formatted), m6-ui-mypy-v4 exit 0 (71 source files), m6-ui-compatibility-offline-v4 exit 0.",
+  "browser": "planning/evidence/m6-ui-browser-doubles-audit-items-20261028.json",
+  "for_the_a2_m6_merge": [
+    "The memory wording follows the statuses relayed from a2-m6 at dffec86; the doubles here still run the d528e58 runner, so the combined run is where the P1 statuses meet the page.",
+    "The history endpoint and the 429 limits are a2-m6's; this branch builds against the ADR 0044 contract with labeled doubles. If the real endpoint differs, the page's restoreSession() and the doubles need the same change.",
+    "docs/sections/api-and-frontend.md: Section 6 page paragraphs and the Section 7 page-test row (now also naming tests/app/test_ui_doubles_harness.py)."
+  ],
+  "not_done_here": "No push, PR, or merge; no paid call. H's final shape and the Summary URL example wait for a2-m6's confirmation.",
+  "passed": true
+}

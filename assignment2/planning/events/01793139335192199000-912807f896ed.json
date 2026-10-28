@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "fab0249e57b71eece00cc7a3f1308564397756c8",
+  "id": "01793139335192199000-912807f896ed",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "R14 follow-up: a Markdown link's URL may hold '[' only when it does not start a citation marker, so '[PEP 8](https://.../[S1])' keeps its [S1] chip as at d528e58 (found by rerunning the reviewers' regress2_probe); new test fails on d528e58 and on fab0249.",
+  "timestamp_utc": "2026-10-27T22:15:35.192222+00:00"
+}

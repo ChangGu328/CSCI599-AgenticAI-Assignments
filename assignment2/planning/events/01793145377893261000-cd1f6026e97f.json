@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "52360562c5b34355508c2f9ebba18f5bcc5c9e3c",
+  "id": "01793145377893261000-cd1f6026e97f",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "F15: a degraded vector index row names a missing query-embedding key and the last failed search, and any component with a failed warm-up check shows it; test fails on 5236056.",
+  "timestamp_utc": "2026-10-27T23:56:17.893287+00:00"
+}

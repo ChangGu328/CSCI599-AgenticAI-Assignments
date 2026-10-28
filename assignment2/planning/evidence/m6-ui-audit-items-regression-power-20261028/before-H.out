@@ -1,0 +1,65 @@
+app.js at c77eb98: 195d724dc4fd3bde
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_a_page_read_and_a_pasted_text_source_read_plainly ____________
+
+    def test_a_page_read_and_a_pasted_text_source_read_plainly() -> None:
+        """H (G70): a tavily_extract call names the pages it read (trace row and progress
+        line), and a source without a page, such as text the user pasted, is listed as such
+        instead of as a web page with no URL. (The pasted-text kind name here is a stand-in
+        until a2-m6's exact shape is relayed.)"""
+        url = "https://peps.python.org/pep-0008/"
+        working = [
+            trace("turn_start", query_chars=5),
+            trace(
+                "mcp_tool_call",
+                agent="summary",
+                node="summary",
+                tool="tavily_extract",
+                arguments={"urls": [url]},
+                status="ok",
+                result_count=1,
+            ),
+        ]
+        pasted = {
+            "marker": "S1",
+            "source_kind": "user_text",
+            "title": "Text you pasted in this question",
+            "excerpt": "Readability counts.",
+            "agent": "summary",
+            "tool": "user_text",
+        }
+        steps = [
+            {"do": "respond", "frames": working, "after": "hold"},
+            {"do": "send", "query": f"Summarize this page: {url}"},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "working"},
+            {"do": "stop"},
+            {"do": "advance", "ms": 50},
+            {
+                "do": "respond",
+                "frames": [
+                    ["token", {"text": "The text says readability counts [S1]."}],
+                    ["citation", pasted],
+                    turn_end(citations=1),
+                    done(citations=1),
+                ],
+            },
+            {"do": "send", "query": "Summarize the following text: Readability counts."},
+            {"do": "advance", "ms": 100},
+            {"do": "snapshot", "name": "pasted"},
+        ]
+        shots = run(steps)["snapshots"]
+        working_shot = shots["working"]
+        assert working_shot["turns"][0]["progress"] == ["Summary Agent read 1 web page: 1 result."]
+>       assert (
+            f"Summary Agent called tavily_extract on Tavily MCP to read 1 web page ({url}): ok, "
+            "1 result." in working_shot["trace"]
+        )
+E       assert 'Summary Agent called tavily_extract on Tavily MCP to read 1 web page (https://peps.python.org/pep-0008/): ok, 1 result.' in ['Turn started: the question (5 characters) goes to the supervisor.', 'Summary Agent called tavily_extract on Tavily MCP for "https://peps.python.org/pep-0008/": ok, 1 result.']
+
+tests/app/test_page_flow.py:1543: AssertionError
+=========================== short test summary info ============================
+FAILED tests/app/test_page_flow.py::test_a_page_read_and_a_pasted_text_source_read_plainly
+1 failed in 0.18s
+pytest exit: 1

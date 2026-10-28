@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-fixes-completion-addendum-v2-20261028.json",
+      "sha256": "91ea30ddd2d8487065d3b0526ec444ac8d98e76be538b3d01fd31943d096cc55"
+    }
+  ],
+  "git_commit": "d9b9783fd690e467db24ad69c33e7e7537b7e518",
+  "id": "01793150857646646000-dffc84e729ca",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Generic H (G70) complete at 76f0a08 (records d9b9783): unknown source kinds and marker letters read plainly and are never guessed, an empty marker no longer crashes the citations list, unknown MCP tools read by name, plain-word arguments, and result count; exact-head checks v6 exit 0; each new test fails before its fix; browser recheck over the labeled unknown-shapes stream passed. Open: a2-m6's exact G70 shapes and the Summary-URL confirmation.",
+  "timestamp_utc": "2026-10-28T01:27:37.646664+00:00"
+}

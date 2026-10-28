@@ -1,0 +1,52 @@
+{
+  "captured_at_utc": "2026-10-28T01:02:57.452467+00:00",
+  "check": "Browser recheck of the audit page items (G19, G26, G73, G2/G55/G76/G41) and items E (session restore) and F (usage-limit refusals) in the Claude desktop app's built-in browser over LABELED TEST DOUBLES",
+  "mode": "browser (offline: no provider, Tavily, or embedding call)",
+  "git_commit": "b95dea6",
+  "worktree_dirty": false,
+  "served_app_js_sha256_prefix": "d84c560e691aa56d (equal to the committed static/app.js)",
+  "harness": {
+    "server": "tests/app/serve_ui_doubles.py at b95dea6 on 127.0.0.1:8771: the production create_app, graph, SSE layer, and static page over scripted chat models and the in-process fake Tavily MCP server, wrapped in HistoryDouble (a labeled double of the ADR 0044 history endpoint and the 429 limit refusals).",
+    "browser": "built-in browser pane at 1024x768, the 768x1024 tablet preset, and desktop size",
+    "driving": "An example button filled the question box and Send was clicked; other questions were typed and sent with Enter; Reset was clicked; reloads were page navigations to the same URL. JavaScript read the DOM and sessionStorage, and, as test setup for the two error cases, wrote a reserved session ID into sessionStorage before a reload."
+  },
+  "results": {
+    "G73_badge": {
+      "passed": true,
+      "observed": "/health over the doubles: overall 'ok', every component ok (vector_index ok); the page badge reads 'Service OK'. A fresh copy without a built corpus index gives the same (harness test)."
+    },
+    "examples": {
+      "passed": true,
+      "observed": [
+        "The six example buttons include 'How many Standards Track PEPs are currently Accepted, and what problem does PEP 701 solve?' and 'Summarize recent news coverage about the Python programming language from the past month.'; the old single-agent pattern-matching example is gone.",
+        "The two-agent example, sent from its button: 'Agents invoked: Data Agent -> Research Agent', hops 'Hop 1: Data Agent - a counting question over PEP metadata' and 'Hop 2: Research Agent - the user also asks what a PEP solves'; status 'Answered in 7.1 s.'",
+        "The Summary web example: 'Agents invoked: Summary Agent'; trace 'Summary Agent called tavily_search on Tavily MCP for \"Python news\": ok, 2 results'; the Research Agent called tavily_search in the turn before, so the same MCP tool is used by two agents.",
+        "These are the labeled doubles' scripted routes; the live routes are cited in index.html and are verified on the current code by M6 live run 2."
+      ]
+    },
+    "G19_G26_routing_table": {
+      "passed": true,
+      "observed": [
+        "At 1024x768 the routing table's wrapper is 410 px wide with a scroll width of 410 (the audit measured 410 and 491 at d528e58); the page has no horizontal scroll.",
+        "Each of the 8 LLM calls has a full-width row holding its full reason (384 to 523 characters), for example 'Why: Supervisor routing: ... Price per 1M tokens: $0.75 input / $3.75 output, versus OpenAI $2/$10 and Anthropic $2/$10 (verified 2026-10-25).' followed by 'Other providers: OpenAI: standby (eligible fallback); Anthropic Claude: standby (eligible fallback)'.",
+        "At 768x1024 the wrapper is 630 px with a scroll width of 630; the three columns are 150, 256, and 224 px and every reason row is readable (screenshot)."
+      ]
+    },
+    "E_restore": {
+      "passed": true,
+      "observed": [
+        "After the two turns, a reload restored both read-only under the same session ID (12641096-...): status 'Restored from conversation memory.', the answers with active [W1] chips, 'Turn 2: 2 sources' in the Citations panel, the routing box explaining that routing and trace are not stored, a trace notice row, and the notice 'Continued this tab's conversation: 2 earlier turns restored from in-process memory.'",
+        "Reset stored a new ID before anything else (c63c55c7-...; a2.session_turns '0'); a reload then kept that ID, showed no turn, and no notice.",
+        "A stored ID 'memoryfail-1234' (the double's 503 memory_unavailable) after a reload: the ID was kept and the notice showed the server's message.",
+        "A stored ID 'x' (422 invalid_request): a new ID was minted and the notice read 'The saved session of this tab could not be used, so a new conversation started.'"
+      ]
+    },
+    "F_rate_limit": {
+      "passed": true,
+      "observed": "'simulate rate limit: what does PEP 8 say?' (the double's 429 rate_limited): error box 'Error: This address has started 60 conversation turns in the last hour, the limit of this public demo. Please try again in about 12 minutes.', the question back in the box, Send enabled, no notice, status 'Finished with an error after 0.0 s.'"
+    }
+  },
+  "not_checked_in_the_browser": "D (P1 memory statuses), G27 (every provider down), the usage_limits health row, and H (page reads, pasted-text sources) need backend behavior this branch's runner and doubles do not produce; they are covered by page-flow tests with labeled frames and are checked over a2-m6's runner in the combined run. Server log: 3 POST /api/chat and 4 GET /api/sessions (two 200, one 422, one 503).",
+  "screenshots": "Kept outside Git (Claude session tool-results folder); they show only test-double content.",
+  "passed": true
+}

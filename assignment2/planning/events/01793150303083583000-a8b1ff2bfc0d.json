@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "6b80d05dc37e2d669722ce910ba8c1c76035880f",
+  "id": "01793150303083583000-a8b1ff2bfc0d",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "H (G70) doubles: the labeled UI doubles harness answers a question containing 'simulate unknown shapes' with a scripted chat stream holding an MCP tool (tavily_crawl), an argument shape (tavily_extract with url), source kinds (user_text, pasted_url), and a marker letter (U) the page does not know yet, labeled as stand-ins until a2-m6 relays its shapes; the stream ends in done(completed) and the history double records it. The recording of a completed turn moved into HistoryDouble.record().",
+  "timestamp_utc": "2026-10-28T01:18:23.083644+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "7ca2dfe0ddee02c561ebb0d3da0ed2d4459d9521",
+  "id": "01793156156741484000-99dce1042e1e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "T-UI-01 option A, the example click: the page-flow driver builds the example buttons from static/index.html, records every URL the page fetches and its location, and gains click_example and submit steps; a test shows that clicking the Summary-URL example only fills the question box (no navigation, no fetch beyond health and, once sent, api/chat) and that sending posts its text like any question.",
+  "timestamp_utc": "2026-10-28T02:55:56.741511+00:00"
+}

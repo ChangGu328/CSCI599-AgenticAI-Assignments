@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0049-snapshot-v6-20261028.md",
+      "sha256": "14a9c5c711600c9e8da2207c959cacda1138be1a76b6ba4d9b29201941d32be3"
+    }
+  ],
+  "git_commit": "1e573032e4a6b45d578413a6ba2d997ff320a65b",
+  "id": "01793152556368191000-94022a1ee1b6",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0049 revised (snapshot v6): item H specialized to a2-m6's G70 shapes (contract sha256 396e4db6): page reads read pages read against pages asked for and an unreadable page plainly; failed MCP calls name the contract's error kinds in words; a page read's [W#] citation is 'read by' the Summary Agent; pasted-text points end with '(your text)' with no chip and the Citations panel says where they come from; the Summary-URL example is added (live run 2 checks GT-16/17); the generic layer stays for values a2-m6 does not send; the doubles script a2-m6-shaped Summary turns.",
+  "timestamp_utc": "2026-10-28T01:55:56.368213+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "3088e4be81e307123763dd350286d0a2add5cdf9",
+  "id": "01793148909957699000-f9aeeed73d21",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "E (G60): the session ID lives in sessionStorage per tab; on load the page restores the saved turns read-only from GET /api/sessions/{id}/messages (with working citation markers) and continues the session; Reset stores a fresh ID first; an expired session starts fresh with a plain notice, 422 replaces the ID, 503 keeps it and shows the message once, busy and truncated are noted; the labeled doubles harness answers the endpoint from the turns it streamed; 8 page tests fail on 3088e4b and the harness test fails with the harness at 3088e4b.",
+  "timestamp_utc": "2026-10-28T00:55:09.957732+00:00"
+}

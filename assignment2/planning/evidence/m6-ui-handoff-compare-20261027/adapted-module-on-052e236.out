@@ -1,0 +1,26 @@
+......................                                                   [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r13_bare_args_and_kwargs_stay_text
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r13_a_real_bold_after_bare_kwargs_still_renders
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r13_control_ordinary_bold_is_unchanged
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r14_link_urls_may_hold_apostrophes_quotes_and_angle_brackets
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r14_link_hrefs_still_pass_the_url_filter
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r14_control_bare_urls_still_stop_at_quotes_and_parentheses_balance
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r13_r14_hostile_lines_still_render_in_linear_time
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r15_a_fence_at_the_outer_items_indent_belongs_to_the_outer_item
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r15_control_a_deeper_fence_still_belongs_to_the_sub_item
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r16_no_cold_start_notice_while_retrying_after_stop
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r16_control_a_slow_first_answer_still_shows_the_wake_notice
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r25_a_stopped_turn_says_its_sources_were_not_sent
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r25_a_dropped_connection_says_the_sources_were_not_sent[close]
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r25_a_dropped_connection_says_the_sources_were_not_sent[error]
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r25_a_failed_request_says_no_sources_were_sent
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r25_control_a_finished_turn_keeps_its_messages
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r26_a_crash_before_the_agent_started_counts_from_the_trace
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r26_a_crash_after_one_agent_ran_names_only_that_agent_as_invoked
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r26_control_a_completed_turn_keeps_the_server_summary
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r28_the_health_panel_names_every_component_in_plain_words
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r28_degraded_page_files_name_the_missing_files
+PASSED tests/app/test_page_m6_fixes_adapted.py::test_r29_the_routing_memory_line_says_what_memory_now_holds
+22 passed in 3.12s

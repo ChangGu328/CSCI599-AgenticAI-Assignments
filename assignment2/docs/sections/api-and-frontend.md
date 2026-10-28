@@ -219,31 +219,93 @@ and JavaScript, with no framework, no build step, and no external asset.
   body with `fetch()` and a `ReadableStream` reader (not `EventSource`, which cannot
   POST); LF, CRLF, and CR line ends are accepted, also when split across chunks. The
   answer renders as tokens arrive, as text with Markdown emphasis, links (also with
-  balanced parentheses), code, code blocks (also inside list items), headings, and
+  balanced parentheses), code, code blocks (also inside list items), headings
+  (levels 1 to 6, and setext), blockquotes, thematic breaks, GFM pipe tables, and
   nested bullet and numbered lists; every pattern is bounded and runs in linear
-  time; a `token` reset clears it.
+  time; a `token` reset clears it. A closing `**` never follows whitespace, nor an
+  opening bracket or quote with a word after it, so a bare `**kwargs` in prose or in
+  a call such as `g(**kwargs)` stays text beside a real bold; a Markdown link's URL
+  may hold quotes, apostrophes, and brackets, but a citation marker such as `[S1]`
+  stays a marker, never part of the address; a code fence at an outer item's
+  indentation belongs to that item, after its sub-list. A URL is bounded at 2,048
+  units (a parenthesized group is one unit); a URL that goes on past the bound is
+  shown as text, never as a link to a shortened address.
+- **Progress while the agents work.** Until the first answer token, the answer
+  bubble lists plain-language progress lines built from the trace frames the page
+  already receives: the supervisor's choice, each agent starting, a corpus search
+  with its chunk count, a web search with its query, other tool runs, captured
+  errors, and "Writing the final answer...". The first token replaces them; a turn
+  that ends without an answer (an error, Stop, or a dropped connection) clears
+  them. They add no frame and do not make the first token earlier.
 - **Routing per turn.** Under each answer: the agents the supervisor invoked, each
   hop with its routing reason, and a table of every LLM call with its call site,
-  provider, exact model, rule, dimension, and the router's reason, plus the
-  providers that answered, the turn time, and the time to first words.
+  provider, exact model, rule, and dimension, each followed by the router's full
+  reason and the other candidate providers with why they were not chosen (wrapped,
+  so nothing is cut or clipped at a laptop or phone width), plus the providers that
+  answered, the turn time, and the time to first words. The hop and
+  routed-call counts are the larger of the turn's trace events and the server's
+  summary, so they agree with the hops and calls listed even after a graph failure
+  and never fall below the server's own count; an agent the supervisor
+  routed to that never started is shown as "routed to ... (did not start)". When no
+  agent ran, the agents line says whether the turn stopped or ended before the
+  supervisor chose an agent or before the final answer step ("answered directly"
+  only once that step started). The citations count and answer status fall back to
+  the frames received when a failure after the answer leaves the server's summary
+  without them. The memory line says how many messages memory holds after the turn,
+  as the "Memory save" trace row does, or in plain words why nothing was saved
+  (memory could not be read before the turn, the save failed, or the turn was
+  stopped).
 - **Trace timeline.** Every trace event of the selected turn, in order, with a
   plain-language sentence, a colored badge per type (`agent_route`, `llm_route`,
   `rag_retrieval`, and `mcp_tool_call` most distinct), the time since the turn
-  started, and the raw JSON in an expandable detail. Conversation memory appears as
+  started, and the raw JSON in an expandable detail. A web search names its query; a
+  page read names its pages and how many were read, or says it could not read the
+  page; a failed call names its cause in words; any other MCP tool call names the tool,
+  its arguments in plain words (names that suggest a credential left out), and its
+  result count.
+  Conversation memory appears as
   "Memory load" and "Memory save" rows that state what memory holds before and after
-  the turn. A filter shows routing, tools, problems, or memory only.
+  the turn, or why it could not be read or saved, with the error's plain cause. A
+  turn that ended with an error is labeled so, also when the graph itself completed
+  (every provider down). A filter shows routing, tools, problems, or memory only.
 - **Citations.** Each cited source with its marker; for a corpus chunk, its chunk
   ID, the PEP with a link to its page, the section, and "Show chunk text", which
   loads the exact chunk from `/api/chunks/`. Web sources link to their page.
-  Markers in the answer are buttons that jump to their citation.
+  Markers in the answer are buttons that jump to their citation. Sources arrive at
+  the end of a turn: while it runs the panel says so; for a stopped or failed turn
+  whose sources had not arrived, it says they were not sent, and markers without a
+  source become inert. After Reset the panel shows its initial text. A page the Summary
+  Agent read by URL is a web source "read by" that agent. A summary of pasted text has
+  no marker: its points end with "(your text)", and the panel says those points
+  summarize the text in the question. A source without a page shows its title and an
+  excerpt; a source kind or marker letter the page does not know reads by its own name
+  as plain text and is never guessed, and such a marker stays text in the answer.
 - **Usability.** Empty or oversized input gets a message before anything is sent
   (a counter shows the 8,000-character limit, counted in characters as the server
   counts them); Send is disabled while an answer streams; Stop ends the current
   answer; Reset aborts any answer, starts a new
-  session, and clears the page; server, stream, and network errors are shown in
-  the turn; a notice explains a slow first byte (a cold start) after 4 seconds;
-  the status line names the current step and its elapsed time; a health badge
-  opens the `/health` details.
+  session, and clears the page; the session lives in the browser tab, so a reload
+  restores the earlier turns read-only from conversation memory and continues the
+  session, while a reload after Reset starts from the new, empty session (an expired
+  or unreadable session is explained in a notice); a usage-limit refusal (too many
+  turns from one address, or the daily spending ceiling) shows its message and keeps
+  the question in the box; a server that is restarting stops the running answer
+  with a plain message (the turn counts as stopped and the question goes back in the
+  box) and refuses a new one with 503, which the page shows and tries once more after
+  the server's Retry-After; server, stream, and network errors are shown in
+  the turn; a notice explains a slow first byte (a cold start) after 4 seconds, but
+  not once the server has answered, so not while the page retries a busy reply after
+  its own Stop; the status line names the current step and its elapsed time; a
+  health badge opens the `/health` details, with each component named in plain
+  words (including the page files) and a degraded component's cause (a failed
+  warm-up check; for the vector index, a missing query-embedding key or the last
+  failed search); conversation memory names its backend and whether it is durable,
+  and usage limits say in words how close today's spend is to the daily ceiling
+  (within the limits, near it, or reached), then the spend, the per-address turn
+  rate, the reset time, and the turns refused per limit. The example
+  questions include a two-agent turn (Data, then Research), a Summary Agent web
+  search, which uses the same MCP tool as the Research Agent's web example, and a web
+  page to summarize by URL (the Summary Agent reads it with tavily_extract).
 - **Safety.** Model, web, and corpus text is inserted as text, never as HTML; only
   `http` and `https` URLs become links, which open with `noopener noreferrer`. The
   page is served with a Content Security Policy that allows only same-origin
@@ -253,8 +315,8 @@ and JavaScript, with no framework, no build step, and no external asset.
 
 | Check | Where |
 | --- | --- |
-| T-UI-01 vanilla static page served by FastAPI | `tests/app/test_api_app.py` |
-| Page renderer and SSE reader (Node, skipped without `node`) | `tests/app/test_page_render.py` |
+| T-UI-01 vanilla static page served by FastAPI, nothing from another origin (the only URL text is an example's label) | `tests/app/test_api_app.py`, `tests/app/test_page_flow.py` |
+| Page renderer, SSE reader, and turn flow (Node, skipped without `node`) | `tests/app/test_page_render.py`, `tests/app/test_page_flow.py`; labeled doubles harness: `tests/app/test_ui_doubles_harness.py` |
 | Audit fixes (ADR 0036) | `tests/app/test_api_audit_fixes.py` |
 | T-UI-05 frame contract, `error` then `done` | `tests/app/test_api_sse.py` |
 | T-UI-06 incremental streaming (local) | `tests/app/test_api_sse.py` (frame arrival times over a real socket) |

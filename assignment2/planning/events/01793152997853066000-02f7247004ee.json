@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T020253Z-m6-k8-shutdown-and-t-ui-01-option-a.md",
+      "sha256": "8aab9f13a3a420b0d2b9022f3ebd3d77ce4eefc804ae0778d42d4a17383d3e75"
+    }
+  ],
+  "git_commit": "8a7644ebdd2326108e6d6ccd31933705fd3428a8",
+  "id": "01793152997853066000-02f7247004ee",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator relays: (1) a2-m6's K8 (ADR 0046, 67446e7): mid-stream error frame code server_shutting_down then done(error) -> show the message, count the turn as stopped, clear progress, keep the question; a new POST during shutdown gets 503 server_shutting_down with Retry-After 5 -> show the message, optionally retry once, no wake notice; doubles and tests for both, in the browser recheck. (2) Option A approved for the T-UI-01 test: assert its stated intent 'nothing from another origin' precisely (no http(s) in loading/linking attributes, no base/meta refresh/external script or link, no @import or url(http) in styles.css, app.js keeps no-http, a positive check pins http(s) text to example button labels), with a mutation proof and a check that clicking the example only fills the input; record in ADR 0049 as an approved M5 test change.",
+  "timestamp_utc": "2026-10-28T02:03:17.853081+00:00"
+}

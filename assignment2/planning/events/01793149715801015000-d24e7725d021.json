@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T010825Z-m6-h-generic-sources-and-tools.md",
+      "sha256": "5a92ee4c4b9c78f4203177c81f41ccdaf959d033a068f60e72c8b9f6b2337885"
+    }
+  ],
+  "git_commit": "f91cf3ec29cf4cc7fcc2187e096c2cf2ebc0ea08",
+  "id": "01793149715801015000-d24e7725d021",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator instruction for item H (G70): until a2-m6 publishes the user-text citation kind, marker letter and fields, the tavily_extract trace args and result count, and the Summary-URL routing, build H generically: unknown source kinds and marker letters render as plain safe text (chips never break or guess), any mcp_tool_call with an unknown tool name shows its name, sanitized args and result count in plain language, the code stays easy to specialize, and no Summary-URL example until the coordinator confirms.",
+  "timestamp_utc": "2026-10-28T01:08:35.801035+00:00"
+}

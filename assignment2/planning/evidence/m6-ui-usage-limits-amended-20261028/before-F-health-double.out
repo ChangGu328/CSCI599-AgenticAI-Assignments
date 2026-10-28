@@ -1,0 +1,69 @@
+tests/app/serve_ui_doubles.py at 35aade7: dcab79fe14cc1b2d
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_the_doubles_serve_the_usage_limits_health_component[ok-ok-ok] ______
+
+state = 'ok', component = 'ok', overall = 'ok'
+
+    @pytest.mark.parametrize(
+        ("state", "component", "overall"),
+        [("ok", "ok", "ok"), ("near_limit", "ok", "ok"), ("limit_reached", "degraded", "degraded")],
+    )
+    def test_the_doubles_serve_the_usage_limits_health_component(
+        state: str, component: str, overall: str
+    ) -> None:
+        """F (G84), amended contract (sha256 19c8a736): with --usage-limits the labeled doubles
+        add the usage_limits component in that state (status ok or degraded, a separate
+        state), and a reached limit makes the overall status degraded; without it, /health
+        has no such component."""
+>       app, _ = serve_ui_doubles.build(word_delay=0.0, usage_limits=state)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build() got an unexpected keyword argument 'usage_limits'
+
+tests/app/test_ui_doubles_harness.py:185: TypeError
+__ test_the_doubles_serve_the_usage_limits_health_component[near_limit-ok-ok] __
+
+state = 'near_limit', component = 'ok', overall = 'ok'
+
+    @pytest.mark.parametrize(
+        ("state", "component", "overall"),
+        [("ok", "ok", "ok"), ("near_limit", "ok", "ok"), ("limit_reached", "degraded", "degraded")],
+    )
+    def test_the_doubles_serve_the_usage_limits_health_component(
+        state: str, component: str, overall: str
+    ) -> None:
+        """F (G84), amended contract (sha256 19c8a736): with --usage-limits the labeled doubles
+        add the usage_limits component in that state (status ok or degraded, a separate
+        state), and a reached limit makes the overall status degraded; without it, /health
+        has no such component."""
+>       app, _ = serve_ui_doubles.build(word_delay=0.0, usage_limits=state)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build() got an unexpected keyword argument 'usage_limits'
+
+tests/app/test_ui_doubles_harness.py:185: TypeError
+_ test_the_doubles_serve_the_usage_limits_health_component[limit_reached-degraded-degraded] _
+
+state = 'limit_reached', component = 'degraded', overall = 'degraded'
+
+    @pytest.mark.parametrize(
+        ("state", "component", "overall"),
+        [("ok", "ok", "ok"), ("near_limit", "ok", "ok"), ("limit_reached", "degraded", "degraded")],
+    )
+    def test_the_doubles_serve_the_usage_limits_health_component(
+        state: str, component: str, overall: str
+    ) -> None:
+        """F (G84), amended contract (sha256 19c8a736): with --usage-limits the labeled doubles
+        add the usage_limits component in that state (status ok or degraded, a separate
+        state), and a reached limit makes the overall status degraded; without it, /health
+        has no such component."""
+>       app, _ = serve_ui_doubles.build(word_delay=0.0, usage_limits=state)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: build() got an unexpected keyword argument 'usage_limits'
+
+tests/app/test_ui_doubles_harness.py:185: TypeError
+=========================== short test summary info ============================
+FAILED tests/app/test_ui_doubles_harness.py::test_the_doubles_serve_the_usage_limits_health_component[ok-ok-ok]
+FAILED tests/app/test_ui_doubles_harness.py::test_the_doubles_serve_the_usage_limits_health_component[near_limit-ok-ok]
+FAILED tests/app/test_ui_doubles_harness.py::test_the_doubles_serve_the_usage_limits_health_component[limit_reached-degraded-degraded]
+3 failed in 0.90s
+pytest exit: 1

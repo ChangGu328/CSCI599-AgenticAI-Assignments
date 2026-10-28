@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0048-snapshot-20261027.md",
+      "sha256": "1a219b8f95db1409e76cab3a9b01ede25997494a5f2164844aa0c7c855a1fb24"
+    }
+  ],
+  "git_commit": "67426702cdf4c8cb93e1e911bab970cdd79ed8c1",
+  "id": "01793138510315466000-1b2cf977dcb3",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0048: M6 page fixes for R13-R16, R25, R26, R28, R29: CommonMark-style closers, a separate link-URL class with brackets and the 2,048 bound, outer-indent fences, no wake notice after any response, outcome-specific citation text with inert chips, routing counts from trace events with 'routed to' labels (no server change), plain health names, and 'memory now holds' wording; P1 coordination risk noted.",
+  "timestamp_utc": "2026-10-27T22:01:50.315482+00:00"
+}

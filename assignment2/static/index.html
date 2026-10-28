@@ -54,7 +54,12 @@
             <button type="button" class="example">How many PEPs have the status Final?</button>
             <button type="button" class="example">Summarize PEP 572.</button>
             <button type="button" class="example">What is new in the latest Python release?</button>
-            <button type="button" class="example">Which PEPs introduced pattern matching, and what does the current Python documentation say about it?</button>
+            <!-- Two agents in one turn (Data, then Research): planning/evidence/m4-live-20261027T080108Z.json, turn "multi-agent". -->
+            <button type="button" class="example">How many Standards Track PEPs are currently Accepted, and what problem does PEP 701 solve?</button>
+            <!-- The Summary Agent's own tavily_search (the Research Agent uses it in the example above): planning/evidence/m5-live-browser-run3-20261027.json, turn 5. -->
+            <button type="button" class="example">Summarize recent news coverage about the Python programming language from the past month.</button>
+            <!-- A web page given by URL (G70): the Summary Agent reads it with tavily_extract and cites it as [W#] (a2-m6 at da7021b, tests/app/test_m6_summary_inputs.py over doubles; planning/prompts/2026-10-28T014437Z-m6-h-g70-shapes-and-url-example.md). M6 live run 2 checks the routing live (GT-16, GT-17). -->
+            <button type="button" class="example">Summarize this page: https://docs.python.org/3/tutorial/venv.html</button>
           </div>
         </div>
       </div>

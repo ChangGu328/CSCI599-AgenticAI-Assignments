@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "c77eb98d50d5b81c75630143062b4dc7cd23244b",
+  "id": "01793149012476039000-55d0297fb7be",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "H (G70, part): a tavily_extract call names the pages it read in the trace row (and the progress line already did), and a source without a page (for example pasted user text) is listed as 'Text you provided' with its title and excerpt instead of a web page with no URL; test fails on c77eb98. The exact user-text kind name and marker letter wait for a2-m6's shape.",
+  "timestamp_utc": "2026-10-28T00:56:52.476071+00:00"
+}
