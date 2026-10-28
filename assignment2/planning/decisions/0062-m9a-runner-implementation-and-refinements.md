@@ -88,3 +88,18 @@ Claude Code login. The CLI's own estimates were USD 2.80 (round 1) and USD 4.65
 - **Refusal rule change before the run.** It can only move a sample into the
   refusal list; the full faithfulness mean is unaffected, and the
   without-refusals mean is reported beside it.
+
+## 7. Addendum before any scored call (2026-10-28T01:00:18Z)
+
+The first ADR text is preserved in `planning/evidence/adr-0062-snapshot-20261028.md`.
+
+1. **Type-aware estimates.** `get_document` returns every chunk of one PEP, so a
+   summary turn reads 20 to 66 contexts for the PEPs in the frozen set, and context
+   precision makes one judge call per context. The plan and the first-pass
+   projections now use per-type estimates (contexts: fact and rationale 8, multi
+   12, summary 35; judge pass: 0.07, 0.07, 0.10, and 0.35 USD). The plan for the
+   frozen set is about 3,800 judge calls and USD 29.76 in all.
+2. **Judge SDK retries.** Judge chat models are built with four SDK retries (the
+   SDKs back off and honor retry-after), because a judge failure becomes NaN and
+   is never rerun, and a parallel run raises the request rate. Graph calls keep
+   the production settings, so the system under test is unchanged.

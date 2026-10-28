@@ -49,6 +49,9 @@ METRICS: Final[dict[str, str]] = {
     "context_recall": "context recall",
 }
 JUDGE_CALL_TIMEOUT_SECONDS: Final = 180.0
+# SDK retries with backoff for judge calls only (rate limits during the parallel run;
+# a judge failure becomes NaN and is never rerun). Graph calls keep production settings.
+JUDGE_SDK_MAX_RETRIES: Final = 4
 METRIC_TIMEOUT_SECONDS: Final = 600.0
 RAGAS_MAX_RETRIES: Final = 2
 
@@ -195,7 +198,11 @@ def build_judges(settings: Settings) -> list[RagasJudge]:
     for provider in JUDGE_PROVIDERS:
         model = settings.provider_model(provider)
         chat = build_chat_model(
-            settings, provider, model=model, timeout_seconds=JUDGE_CALL_TIMEOUT_SECONDS
+            settings,
+            provider,
+            model=model,
+            timeout_seconds=JUDGE_CALL_TIMEOUT_SECONDS,
+            max_retries=JUDGE_SDK_MAX_RETRIES,
         )
         llm = LangchainLLMWrapper(chat, bypass_temperature=True, bypass_n=True)
         embedder = OpenAIEmbedder(settings.openai_api_key, settings.openai_embedding_model)

@@ -99,11 +99,19 @@ CONFIGURATION_FACTOR: Final[dict[str, float]] = {
     "forced-anthropic": 1.2,
     "forced-google": 0.45,
 }
-# One judge pass (four metrics) on one sample: the M2 dry run metered 0.030 to 0.047
-# USD with five contexts and short answers (m2-final-ragas-dry-run-hybrid-20261025.json);
-# graph turns read about twice the contexts and answer at greater length.
-JUDGE_PASS_ESTIMATE_USD: Final = 0.10
-CONTEXTS_ESTIMATE: Final = 10
+# One judge pass (four metrics) on one sample, by question type. The M2 dry run
+# metered 0.030 to 0.047 USD with five contexts and short answers
+# (m2-final-ragas-dry-run-hybrid-20261025.json). Graph answers are longer, a search
+# turn reads about 5 to 15 chunks, and a summary turn reads the whole PEP through
+# get_document (20 to 66 chunks for the PEPs in the frozen set), each one a context
+# and a context-precision call.
+CONTEXTS_ESTIMATE: Final[dict[str, int]] = {"fact": 8, "rationale": 8, "multi": 12, "summary": 35}
+JUDGE_PASS_ESTIMATE_USD: Final[dict[str, float]] = {
+    "fact": 0.07,
+    "rationale": 0.07,
+    "multi": 0.10,
+    "summary": 0.35,
+}
 # Judge calls per pass: faithfulness 2, answer relevance 3 (bypass_n), context
 # recall 1, and context precision one per context.
 FIXED_JUDGE_CALLS: Final = 6
@@ -244,8 +252,11 @@ def plan(questions: Sequence[Mapping[str, Any]], configurations: Sequence[str]) 
         for c in configurations
     )
     passes = turns * len(JUDGE_PROVIDERS)
-    judge_calls = passes * (FIXED_JUDGE_CALLS + CONTEXTS_ESTIMATE)
-    judge_usd = passes * JUDGE_PASS_ESTIMATE_USD
+    per_question = len(configurations) * len(JUDGE_PROVIDERS)
+    judge_calls = per_question * sum(
+        FIXED_JUDGE_CALLS + CONTEXTS_ESTIMATE[q["question_type"]] for q in questions
+    )
+    judge_usd = per_question * sum(JUDGE_PASS_ESTIMATE_USD[q["question_type"]] for q in questions)
     return {
         "configurations": list(configurations),
         "questions": len(questions),
@@ -337,7 +348,8 @@ async def run_configuration(
             "judges": {},
         }
         if sample.scorable:
-            pass_estimate = max(judge_costs, default=JUDGE_PASS_ESTIMATE_USD) * len(judges)
+            first = JUDGE_PASS_ESTIMATE_USD[item["question_type"]]
+            pass_estimate = max(judge_costs, default=first) * len(judges)
             if budget.reserve(pass_estimate, f"{configuration} {item['id']} judges"):
                 results = await asyncio.gather(
                     *(

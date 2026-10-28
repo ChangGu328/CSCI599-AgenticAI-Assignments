@@ -263,6 +263,7 @@ def test_judges_are_cross_provider_with_the_pre_registered_wrapper_flags() -> No
         assert judge.model == settings.provider_model(judge.judge)
         assert judge.llm.bypass_temperature is True and judge.llm.bypass_n is True
         assert getattr(judge.llm.langchain_llm, "temperature", None) is None
+        assert judge.llm.langchain_llm.max_retries == 4
     assert primary_judge("routed") == "anthropic"
     assert primary_judge("forced-anthropic") == "openai"
 

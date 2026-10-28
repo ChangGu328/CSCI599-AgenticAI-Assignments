@@ -20,7 +20,7 @@ numbers says so.
 
 - `evaluation/m9/ragas_questions.json`: 25 questions over the PEP corpus, each with a
   reference answer and the `(PEP, section)` pairs that support it: 11 fact, 5
-  rationale, 5 multi-PEP, and 4 summary questions, over 24 or more different main
+  rationale, 5 multi-PEP, and 4 summary questions, over at least 24 different main
   PEPs. About half name the PEP number; the rest describe the topic only.
 - Frozen before any scored call by SHA-256
   `6daffb7e091c29e5ac723b93519d8cbb1a4f9fdfd9823917636f256622a03476`
