@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-exact-head-checks-47801c7-20261028.json",
+      "sha256": "acc67306a3fecf8aa703d072756d4979c84f0716359a0a0a55e593c13b26cf59"
+    }
+  ],
+  "git_commit": "47801c7ba39106b05d4be6f141018c36c3e5a961",
+  "id": "01793168356427713000-39f3cdaf9425",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Exact-head local check set at 47801c7, the records follow-up head (planning/evidence/m6-exact-head-checks-47801c7-20261028.json): unittest 45 OK; pytest 1086 passed; ruff, format (426 files), and mypy (77 files, the configured set) pass; workflow.py check passes; Gitleaks finds no leaks on the Assignment 2 history and on the full history with the reviewed baseline. The standalone export of 47801c7 had 1 failure in its full run: a Tavily rate-limit test whose HTTP-date parameter, set five minutes after collection, expired during a slow run (load average about 12); a rerun of that file in the export passed 17 of 17, and its workflow check passed. The test fix goes to a2/m6-fixes. This commit adds only this record and the check's ledger files.",
+  "timestamp_utc": "2026-10-28T06:19:16.427740+00:00"
+}
