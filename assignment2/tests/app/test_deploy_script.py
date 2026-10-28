@@ -430,9 +430,11 @@ def test_deploy_runs_setup_build_and_deploys_by_digest_with_pinned_secrets(
     assert all(SENTINEL not in " ".join(a) for a in argv)
     assert SENTINEL not in result.stdout + result.stderr
     saved = json.loads(record.read_text(encoding="ascii"))
-    assert saved["image"] == f"{REGISTRY}@{DIGEST}"
-    assert saved["revision"] == "csci599-a2-00001-abc"
-    assert saved["commit"] == "unknown"
+    assert saved["mode"] == "deploy" and saved["exit_code"] == 0
+    assert saved["deploy"]["image"] == f"{REGISTRY}@{DIGEST}"
+    assert saved["deploy"]["revision"] == "csci599-a2-00001-abc"
+    assert saved["source_commit"] == "unknown"
+    assert any(s["step"].startswith("+ gcloud run deploy") for s in saved["steps"])
 
 
 def test_deploy_without_a_terminal_needs_yes(fake_gcloud: dict[str, Any]) -> None:
@@ -649,3 +651,74 @@ def test_a_build_compacts_before_the_upload_and_passes_the_ignore_file(
     assert freelist(index) == 0
     submit = next(c["args"] for c in calls(fake_gcloud) if c["args"][:2] == ["builds", "submit"])
     assert "--ignore-file=.gcloudignore" in submit
+
+
+# ------------------------------------------------------------ the --record log
+
+
+def test_setup_only_record_logs_each_step_without_the_deployer_address(
+    fake_gcloud: dict[str, Any],
+) -> None:
+    root = tree(fake_gcloud["tmp"])
+    rules = deploy_rules()
+    # The staging bucket and both service accounts are missing, so they are created.
+    rules[:0] = [
+        {"contains": ["storage", "buckets", "describe"], "code": 1},
+        {"contains": ["iam", "service-accounts", "describe"], "code": 1},
+    ]
+    set_rules(fake_gcloud, rules)
+    record = fake_gcloud["tmp"] / "batch-a.json"
+    result = run(
+        root / "deploy.sh",
+        ["--setup-only", "--yes", "--project", PROJECT, "--record", str(record)],
+        fake_gcloud["env"],
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    text = record.read_text(encoding="ascii")
+    saved = json.loads(text)
+    assert saved["mode"] == "setup-only" and saved["exit_code"] == 0
+    resources = {s["step"]: s["result"] for s in saved["steps"] if s["kind"] == "resource"}
+    assert resources["Artifact Registry repository csci599-a2"] == "exists"
+    assert resources[f"staging bucket gs://{PROJECT}-csci599-a2-build"] == "created"
+    assert (
+        resources[f"runtime service account csci599-a2-runtime@{PROJECT}.iam.gserviceaccount.com"]
+        == "created"
+    )
+    assert resources["Firestore database (default) (native mode)"] == "exists"
+    commands = [s for s in saved["steps"] if s["kind"] == "command"]
+    assert len([c for c in commands if "add-iam-policy-binding" in c["step"]]) == 10
+    assert all(c["result"] == "ok" for c in commands)
+    assert "owner@example.com" not in text and "user:<deployer account>" in text
+    assert SENTINEL not in text and saved["deploy"] == {}
+
+
+def test_record_is_written_when_a_step_fails(fake_gcloud: dict[str, Any]) -> None:
+    root = tree(fake_gcloud["tmp"])
+    rules = [r for r in deploy_rules() if r["contains"] != ["describe"]]
+    rules.insert(0, {"contains": ["secrets", "describe"], "code": 1})
+    rules.insert(-1, {"contains": ["describe"], "stdout": "ok\n"})
+    set_rules(fake_gcloud, rules)
+    record = fake_gcloud["tmp"] / "failed.json"
+    result = run(
+        root / "deploy.sh",
+        ["--setup-only", "--yes", "--project", PROJECT, "--record", str(record)],
+        fake_gcloud["env"],
+    )
+    assert result.returncode == 2
+    saved = json.loads(record.read_text(encoding="ascii"))
+    assert saved["exit_code"] == 2
+    assert saved["steps"][-1] == {
+        "kind": "check",
+        "result": "failed",
+        "step": "secret csci599-a2-openai-api-key is missing",
+    }
+
+
+def test_record_is_refused_with_dry_run_or_check(fake_gcloud: dict[str, Any]) -> None:
+    for mode in ("--dry-run", "--check"):
+        result = run(
+            ASSIGNMENT / "deploy.sh",
+            [mode, "--project", PROJECT, "--record", str(fake_gcloud["tmp"] / "x.json")],
+            fake_gcloud["env"],
+        )
+        assert result.returncode == 2 and "--record goes with a run" in result.stderr

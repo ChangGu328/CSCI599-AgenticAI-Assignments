@@ -15,7 +15,8 @@
 #
 # Options: --project ID (else GCP_PROJECT_ID, else the gcloud default project),
 # --allow-dirty (build although assignment2/ has uncommitted changes),
-# --record PATH (write a value-free JSON record of the deploy to a new file).
+# --record PATH (a new file: a value-free JSON log of each step, created or found
+# existing, written on exit even after a failure).
 # Settings come from deploy/service.env; an environment variable of the same name
 # overrides one value (for example MEMORY=1Gi ./deploy.sh --dry-run).
 #
@@ -83,23 +84,36 @@ show() {
 
 # Run a command that changes something; in dry-run mode only print it.
 run() {
-  show '+' "$@"
+  local line rc
+  line=$(show '+' "$@")
+  printf '%s\n' "$line"
   if [ "$DRY_RUN" = 1 ]; then return 0; fi
-  "$@"
+  if "$@"; then
+    log_step command ok "$line"
+  else
+    rc=$?
+    log_step command failed "$line"
+    return "$rc"
+  fi
 }
 
 # Run an idempotent command (an IAM binding, an API enablement) with bounded retries:
 # right after an API is enabled, its service agents can take a minute to appear.
 run_retry() {
-  show '+' "$@"
+  local line attempt=1
+  line=$(show '+' "$@")
+  printf '%s\n' "$line"
   if [ "$DRY_RUN" = 1 ]; then return 0; fi
-  local attempt=1
   until "$@"; do
-    if [ "$attempt" -ge "$RETRY_ATTEMPTS" ]; then return 1; fi
+    if [ "$attempt" -ge "$RETRY_ATTEMPTS" ]; then
+      log_step command failed "$line"
+      return 1
+    fi
     say "  attempt $attempt failed; retrying in ${RETRY_DELAY}s"
     sleep "$RETRY_DELAY"
     attempt=$((attempt + 1))
   done
+  log_step command ok "$line"
 }
 
 # ensure WHAT DESCRIBE... -- CREATE...: create a resource only if DESCRIBE fails. A
@@ -129,11 +143,19 @@ ensure() {
   while :; do
     if "${describe[@]}" >/dev/null 2>&1; then
       say "  exists: $what"
+      log_step resource exists "$what"
       return 0
     fi
     show '+' "${create[@]}"
-    if "${create[@]}"; then return 0; fi
-    if [ "$attempt" -ge "$RETRY_ATTEMPTS" ]; then die "could not create $what"; fi
+    if "${create[@]}"; then
+      say "  created: $what"
+      log_step resource created "$what"
+      return 0
+    fi
+    if [ "$attempt" -ge "$RETRY_ATTEMPTS" ]; then
+      log_step resource failed "$what"
+      die "could not create $what"
+    fi
     say "  attempt $attempt failed; retrying in ${RETRY_DELAY}s"
     sleep "$RETRY_DELAY"
     attempt=$((attempt + 1))
@@ -160,6 +182,57 @@ info() { say "INFO $1"; }
 
 secret_id() {
   printf '%s-%s' "$SECRET_PREFIX" "$(printf '%s' "$1" | tr 'A-Z_' 'a-z-')"
+}
+
+# A value-free log of what the run changed or found (--record): one line per step, kind,
+# result, and the step's text. Written as JSON on exit, also after a failure.
+STEP_LOG=""
+STARTED_AT=""
+SOURCE_COMMIT=unknown
+DIRTY=unknown
+REC_URL=""
+REC_REVISION=""
+REC_IMAGE=""
+log_step() {
+  if [ -n "$STEP_LOG" ]; then printf '%s\t%s\t%s\n' "$1" "$2" "$3" >>"$STEP_LOG"; fi
+}
+write_record() {
+  local code=$1
+  [ -n "$STEP_LOG" ] || return 0
+  RECORD_PATH=$RECORD STEP_LOG=$STEP_LOG EXIT_CODE=$code STARTED_AT=$STARTED_AT MODE=$RUN_MODE \
+    PROJECT=$PROJECT REGION=$GCP_REGION SERVICE=$CLOUD_RUN_SERVICE COMMIT=$SOURCE_COMMIT \
+    DIRTY=$DIRTY URL=$REC_URL REVISION=$REC_REVISION IMAGE=$REC_IMAGE python3 -c '
+import json, os, re
+from datetime import UTC, datetime
+steps = []
+with open(os.environ["STEP_LOG"], encoding="utf-8") as log:
+    for line in log:
+        kind, result, text = line.rstrip("\n").split("\t", 2)
+        # The deployer account is personal data: keep its kind, never its address.
+        text = re.sub(r"(user|serviceAccount):[^ ]+@(?!" + re.escape(os.environ["PROJECT"])
+                      + r"\.iam\.gserviceaccount\.com)[^ ]+", r"\1:<deployer account>", text)
+        steps.append({"kind": kind, "result": result, "step": text})
+record = {
+    "schema": "a2-m8-deploy-record/2",
+    "mode": os.environ["MODE"],
+    "started_at": os.environ["STARTED_AT"],
+    "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
+    "exit_code": int(os.environ["EXIT_CODE"]),
+    "project": os.environ["PROJECT"],
+    "region": os.environ["REGION"],
+    "service": os.environ["SERVICE"],
+    "source_commit": os.environ["COMMIT"],
+    "source_dirty": os.environ["DIRTY"],
+    "steps": steps,
+    "counts": {r: sum(1 for s in steps if s["result"] == r) for r in sorted({s["result"] for s in steps})},
+    "deploy": {k.lower(): os.environ[k] for k in ("URL", "REVISION", "IMAGE") if os.environ[k]},
+    "value_free": "No credential value is ever read; IAM policies are written with --format none.",
+}
+with open(os.environ["RECORD_PATH"], "x", encoding="ascii") as handle:
+    json.dump(record, handle, indent=2)
+    handle.write("\n")
+' && say "  record: $RECORD"
+  rm -f "$STEP_LOG"
 }
 
 # ------------------------------------------------------------------- arguments
@@ -211,6 +284,18 @@ if [ -n "$IMAGE_DIGEST" ] && ! printf '%s' "$IMAGE_DIGEST" | grep -Eq '^sha256:[
   die "--image must be sha256:<64 lowercase hex characters>"
 fi
 if [ -n "$RECORD" ] && [ -e "$RECORD" ]; then die "--record path exists; use a fresh path"; fi
+if [ -n "$RECORD" ] && { [ "$DRY_RUN" = 1 ] || [ "$CHECK" = 1 ]; }; then
+  die "--record goes with a run that changes something (not --dry-run or --check)"
+fi
+RUN_MODE=deploy
+if [ "$DEPLOY" = 0 ]; then RUN_MODE=setup-only; fi
+if [ "$REDEPLOY" = 1 ]; then RUN_MODE=redeploy; fi
+if [ -n "$IMAGE_DIGEST" ]; then RUN_MODE=image; fi
+if [ -n "$RECORD" ]; then
+  STEP_LOG=$(mktemp)
+  STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)
+  trap 'write_record $?' EXIT
+fi
 
 # ------------------------------------------------------------- guards and names
 
@@ -537,10 +622,13 @@ setup() {
     confirm "Create Firestore database $FIRESTORE_DATABASE in $GCP_REGION? Its location cannot be changed later."
     run_retry gcloud firestore databases create --database="$FIRESTORE_DATABASE" --location="$GCP_REGION" \
       --type=firestore-native --project "$PROJECT"
+    log_step resource created "Firestore database $FIRESTORE_DATABASE"
   elif [ "$database" != FIRESTORE_NATIVE ]; then
+    log_step resource failed "Firestore database $FIRESTORE_DATABASE is not in native mode"
     die "Firestore database $FIRESTORE_DATABASE is not in native mode; set FIRESTORE_DATABASE=$LABEL_APP"
   else
     say "  exists: Firestore database $FIRESTORE_DATABASE (native mode)"
+    log_step resource exists "Firestore database $FIRESTORE_DATABASE (native mode)"
   fi
 
   local name sid
@@ -548,8 +636,10 @@ setup() {
     sid=$(secret_id "$name")
     if [ "$DRY_RUN" = 0 ] && ! gcloud secrets describe "$sid" --project "$PROJECT" --quiet \
       --format='value(name)' >/dev/null 2>&1; then
+      log_step check failed "secret $sid is missing"
       die "secret $sid is missing: the project owner runs deploy/create_secrets.sh first"
     fi
+    log_step check ok "secret $sid exists"
     run_retry gcloud secrets add-iam-policy-binding "$sid" --project "$PROJECT" \
       --member "serviceAccount:$RUNTIME_SA" --role roles/secretmanager.secretAccessor \
       --condition None --format none
@@ -678,21 +768,9 @@ print("  /health:", health.get("status"), "| memory backend:", memory.get("backe
       "| durable:", memory.get("durable"))
 ' || true
   fi
-  if [ -n "$RECORD" ] && [ "$DRY_RUN" = 0 ]; then
-    RECORD_PATH=$RECORD URL=$url REVISION=$revision IMAGE="$IMAGE_BASE@$DIGEST" PROJECT=$PROJECT \
-      REGION=$GCP_REGION SERVICE=$CLOUD_RUN_SERVICE COMMIT=$SOURCE_COMMIT DIRTY=$DIRTY python3 -c '
-import json, os
-from datetime import UTC, datetime
-keys = ("URL", "REVISION", "IMAGE", "PROJECT", "REGION", "SERVICE", "COMMIT", "DIRTY")
-record = {"schema": "a2-m8-deploy-record/1",
-          "recorded_at": datetime.now(UTC).isoformat(timespec="seconds"),
-          **{key.lower(): os.environ[key] for key in keys}}
-with open(os.environ["RECORD_PATH"], "x", encoding="ascii") as handle:
-    json.dump(record, handle, indent=2)
-    handle.write("\n")
-'
-    say "  record: $RECORD"
-  fi
+  REC_URL=$url
+  REC_REVISION=$revision
+  REC_IMAGE="$IMAGE_BASE@$DIGEST"
   say ""
   say "Next: uv run --frozen python scripts/verify_live.py --live $url --project $PROJECT --plan"
 }
