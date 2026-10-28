@@ -7,10 +7,11 @@ shutdown. An open chat stream would therefore just end, with no `error` and no
 `done` frame. `ShutdownNotice` is set as soon as the signal arrives: its handler is
 chained in front of the server's own handler (uvicorn's, which it then calls), so
 the server still shuts down exactly as before. Each open stream then cancels its
-turn (at most `SHUTDOWN_CANCEL_SECONDS`) and ends with `error`
-(`server_shutting_down`) then `done`, well inside the graceful timeout; a new chat
-request gets HTTP 503 with the same code. The lifespan shutdown sets the notice too,
-as a fallback.
+turn (at most `cancel_seconds`, the `SHUTDOWN_CANCEL_SECONDS` setting, 3 s by
+default) and ends with `error` (`server_shutting_down`) then `done`, with no further
+wait, so the frames leave within about `cancel_seconds` of the signal: inside a 4 s
+graceful-shutdown timeout at the default (ADR 0047). A new chat request gets HTTP
+503 with the same code. The lifespan shutdown sets the notice too, as a fallback.
 
 Signal handlers can be set only from the main thread, and only a handler the server
 installed (a callable) is chained; otherwise nothing is installed and the signal
@@ -27,9 +28,9 @@ from types import FrameType
 from typing import Any, Final
 
 SHUTDOWN_SIGNALS: Final = (signal.SIGTERM, signal.SIGINT)
-# Longest wait for a stream's turn to stop before its `error` and `done` go out; with
-# the frames this fits well inside an 8 s graceful-shutdown timeout (Cloud Run allows
-# 10 s after SIGTERM).
+# Default longest wait for a stream's turn to stop before its `error` and `done` go
+# out (the SHUTDOWN_CANCEL_SECONDS setting); with the frames it fits inside a 4 s
+# graceful-shutdown timeout (Cloud Run allows 10 s after SIGTERM).
 SHUTDOWN_CANCEL_SECONDS: Final = 3.0
 SHUTDOWN_CODE: Final = "server_shutting_down"
 SHUTDOWN_MESSAGE: Final = (
@@ -42,7 +43,8 @@ class ShutdownNotice:
     """Set once, when the server begins to shut down. Safe to set from a signal
     handler or another thread."""
 
-    def __init__(self) -> None:
+    def __init__(self, cancel_seconds: float = SHUTDOWN_CANCEL_SECONDS) -> None:
+        self.cancel_seconds = cancel_seconds
         self._set = False
         self._event: asyncio.Event | None = None
         self._loop: asyncio.AbstractEventLoop | None = None

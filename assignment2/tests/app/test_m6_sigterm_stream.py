@@ -31,14 +31,12 @@ GRACEFUL_SECONDS = 8.0
 EXPECTED_CODE = "server_shutting_down"
 
 
-def start_server(port: int) -> subprocess.Popen[str]:
+def start_server(
+    port: int, graceful: float = GRACEFUL_SECONDS, stubborn: float = 0.0
+) -> subprocess.Popen[str]:
+    script = str(HERE / "serve_slow_stream_doubles.py")
     process = subprocess.Popen(
-        [
-            sys.executable,
-            str(HERE / "serve_slow_stream_doubles.py"),
-            str(port),
-            str(GRACEFUL_SECONDS),
-        ],
+        [sys.executable, script, str(port), str(graceful), str(stubborn)],
         cwd=ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -83,6 +81,40 @@ def test_sigterm_mid_stream_ends_with_error_then_done() -> None:
     # The stream ended well inside the graceful timeout, and the server exited (uvicorn
     # re-raises the captured SIGTERM after a clean shutdown, so -15 is a clean exit).
     assert ended_after < 5.0, ended_after
+    assert exit_code in (0, -signal.SIGTERM), exit_code
+
+
+def test_a_turn_that_does_not_stop_still_gets_its_frames_in_a_4_s_graceful_timeout() -> None:
+    """ADR 0047: a2-m7's image runs uvicorn with a 4 s graceful-shutdown timeout. Even
+    when the cancelled turn does not stop (its model call ignores cancellation for
+    6 s), the stream waits only the 3 s cancel bound, then sends error and done and
+    ends the response cleanly, before uvicorn would cancel it at 4 s. Before ADR 0047
+    the stream then waited up to 5 s more for the turn, past the 4 s timeout."""
+    port = free_port()
+    process = start_server(port, graceful=4.0, stubborn=6.0)
+    raw = ""
+    sent_at = 0.0
+    try:
+        with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=30) as client:
+            with client.stream(
+                "POST", "/api/chat", json={"query": "How are functions named?"}
+            ) as response:
+                for text in response.iter_text():  # a cut stream raises here
+                    raw += text
+                    if not sent_at and "event: token" in raw:
+                        os.kill(process.pid, signal.SIGTERM)
+                        sent_at = time.monotonic()
+        ended_after = time.monotonic() - sent_at
+        exit_code = process.wait(timeout=15)
+    finally:
+        if process.poll() is None:
+            process.kill()
+    frames = parse(raw)
+    names = [event for event, _ in frames]
+    assert names[-2:] == ["error", "done"], names[-6:]
+    assert frames[-2][1]["code"] == EXPECTED_CODE
+    # It waited the whole 3 s bound (the turn did not stop), and no longer.
+    assert 2.8 < ended_after < 3.8, ended_after
     assert exit_code in (0, -signal.SIGTERM), exit_code
 
 

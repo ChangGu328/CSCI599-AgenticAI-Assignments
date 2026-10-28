@@ -184,11 +184,14 @@ credential value, and answers 200 even if a value cannot be serialized.
   failure then waits out M4's retry delay (rubric audit G40, ADR 0044).
 - Shutdown cancels the warm-up and never raises. On SIGTERM (Cloud Run scale-in or a
   revision rollout) a handler chained in front of uvicorn's own marks the server as
-  shutting down at once: every open chat stream cancels its turn (at most 3 seconds)
-  and ends with `error` code `server_shutting_down` ("The server is restarting, so
-  this answer was stopped. Please ask again in a moment.") then `done`, inside
-  uvicorn's graceful-shutdown timeout, instead of being dropped; a new chat request
-  gets HTTP 503 with the same code and `Retry-After: 5` (K8, ADR 0046).
+  shutting down at once: every open chat stream cancels its turn, waiting at most
+  `SHUTDOWN_CANCEL_SECONDS` (3 by default; keep it at least 0.5 s below uvicorn's
+  `--timeout-graceful-shutdown`), and ends with `error` code `server_shutting_down`
+  ("The server is restarting, so this answer was stopped. Please ask again in a
+  moment.") then `done`, with no further wait, instead of being dropped. At the
+  default this fits a 4 s graceful timeout even when the turn does not stop. A new
+  chat request gets HTTP 503 with the same code and `Retry-After: 5` (K8, ADRs 0046
+  and 0047).
 - Conversation memory (ADR 0040): with `STATE_BACKEND=firestore` it is the
   Firestore saver (durable; documents carry `expire_at`, 30 days after their last
   write, for a TTL policy); otherwise LangGraph's in-process `InMemorySaver`, bounded

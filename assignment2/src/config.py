@@ -93,6 +93,11 @@ class Settings(BaseSettings):
     rate_limit_client_hop: str = "rightmost"
     daily_spend_limit_usd: float = Field(default=5.0, ge=0)
 
+    # On SIGTERM, how long an open chat stream waits for its turn to stop before it
+    # sends `error` (server_shutting_down) and `done` (K8, ADRs 0046 and 0047). Keep it
+    # at least 0.5 s below uvicorn's --timeout-graceful-shutdown.
+    shutdown_cancel_seconds: float = Field(default=3.0, gt=0, le=8.0)
+
     # Durable conversation state.
     state_backend: Literal["memory", "firestore"] = "memory"
     firestore_project_id: str | None = None

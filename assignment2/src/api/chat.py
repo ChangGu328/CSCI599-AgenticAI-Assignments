@@ -20,9 +20,9 @@ Two layers:
    `CANCEL_WAIT_SECONDS` for the producer to stop (usually milliseconds) and
    releases the session; if a call has not stopped by then, the session is released
    anyway (ADR 0039). When the server begins to shut down (SIGTERM; see
-   `src.api.shutdown`), an open stream cancels its turn the same way, within
-   `SHUTDOWN_CANCEL_SECONDS`, and ends with `error` (`server_shutting_down`) then
-   `done` instead of being dropped (K8, ADR 0046).
+   `src.api.shutdown`), an open stream cancels its turn the same way, within the
+   `SHUTDOWN_CANCEL_SECONDS` setting, and ends with `error` (`server_shutting_down`)
+   then `done` with no second wait, instead of being dropped (K8, ADRs 0046, 0047).
 """
 
 from __future__ import annotations
@@ -37,12 +37,7 @@ from typing import Any, Final, cast
 import anyio
 
 from src.api.runtime import Runtime
-from src.api.shutdown import (
-    SHUTDOWN_CANCEL_SECONDS,
-    SHUTDOWN_CODE,
-    SHUTDOWN_MESSAGE,
-    ShutdownNotice,
-)
+from src.api.shutdown import SHUTDOWN_CODE, SHUTDOWN_MESSAGE, ShutdownNotice
 from src.api.sse import KEEPALIVE, FrameEvent, encode
 from src.graph import stream_turn
 from src.telemetry.redaction import Redactor
@@ -290,13 +285,13 @@ async def event_stream(
             elif event == "done":
                 done_sent = True
                 break
-        if stopping and not done_sent:
+        if stopping and shutdown is not None and not done_sent:
             # The server is shutting down: stop the turn first (bounded, shielded from
             # the request's own cancellation), then end the stream with error and done.
             with anyio.CancelScope(shield=True):
                 if not producer.done():
                     producer.cancel()
-                await asyncio.wait({producer}, timeout=SHUTDOWN_CANCEL_SECONDS)
+                await asyncio.wait({producer}, timeout=shutdown.cancel_seconds)
             yield _encode(
                 "error",
                 {"turn_id": turn_id, "code": SHUTDOWN_CODE, "message": SHUTDOWN_MESSAGE},
@@ -333,8 +328,10 @@ async def event_stream(
             if not producer.done():
                 producer.cancel()
             # asyncio.wait neither forwards nor repeats a cancellation, and its timeout
-            # is a hard bound.
-            await asyncio.wait({producer}, timeout=CANCEL_WAIT_SECONDS)
+            # is a hard bound. A stream that ended for shutdown has already waited its
+            # bound, so it does not wait again (the graceful timeout is short).
+            if not stopping:
+                await asyncio.wait({producer}, timeout=CANCEL_WAIT_SECONDS)
             if producer.done() and not producer.cancelled():
                 with contextlib.suppress(BaseException):
                     producer.result()

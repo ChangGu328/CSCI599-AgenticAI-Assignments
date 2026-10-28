@@ -369,7 +369,7 @@ def create_app(
     warmup: dict[str, Any] = {"state": "not_started" if warm_up else "disabled"}
     # Set on SIGTERM or SIGINT (chained in front of the server's handler) and at the
     # lifespan shutdown, so open streams end with error then done (K8, ADR 0046).
-    shutdown = ShutdownNotice()
+    shutdown = ShutdownNotice(settings_info.settings.shutdown_cancel_seconds)
     started_at = datetime.now(UTC).isoformat(timespec="seconds")
     tasks: set[asyncio.Task[None]] = set()
 
