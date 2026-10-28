@@ -852,7 +852,7 @@
         // Only a confirmed write reads as saved (review of 416dca7, finding 7).
         return event.write === "ok"
           ? `This turn was saved (the write was confirmed), but reading memory back afterwards did not finish${cause}, so the number of messages held was not checked (${kind}).`
-          : `This turn was written to conversation memory, but the write was not confirmed and reading memory back afterwards did not finish${cause}, so it is not known whether it was saved (${kind}).`;
+          : `No write of this turn was confirmed, and reading memory back afterwards did not finish${cause}, so it is not known whether it was saved (${kind}).`;
       case "unavailable":
         return `Conversation memory could not be read after the turn${cause} (${kind}).`;
       default:
@@ -1875,7 +1875,10 @@
     }
     const messages = Array.isArray(body.messages) ? body.messages : [];
     if (body.status === "empty" || !messages.length) {
-      if (Number(stored(SESSION_TURNS_KEY)) > 0) showNotice("The earlier conversation of this tab is no longer stored (it may have expired), so this is a new conversation.", "restore");
+      // The reload stopped this conversation's first answer (busy, nothing saved yet):
+      // say so instead of showing nothing (U5 of the review of d1ebf4a).
+      if (body.busy) showNotice(BUSY_RESTORE, "restore");
+      else if (Number(stored(SESSION_TURNS_KEY)) > 0) showNotice("The earlier conversation of this tab is no longer stored (it may have expired), so this is a new conversation.", "restore");
       store(SESSION_TURNS_KEY, "0");
       return;
     }
@@ -1899,11 +1902,16 @@
     const notes = [`Continued this tab's conversation: ${plural(restored, "earlier turn")} restored from ${where}.`];
     // A reload stops the answer that was running, and a stopped turn saves nothing
     // (review of 416dca7, finding 3).
-    if (body.busy) notes.push("The answer that was still running when this page reloaded stops without being saved, so it is not shown here; ask again if you need it.");
+    if (body.busy) notes.push(BUSY_RESTORE);
     // The store keeps the latest messages, and each text is cut at a length bound
     // (marked " [...]"): say which one cut something (finding 4).
     if (body.truncated) {
-      const lengthCut = messages.some((m) => String(m.text || "").endsWith(" [...]"));
+      // A cut text is exactly HISTORY_CUT_CHARS long with its " [...]" end; an answer
+      // that merely ends that way is not one (U7 of the review of d1ebf4a).
+      const lengthCut = messages.some((m) => {
+        const text = String(m.text || "");
+        return text.endsWith(" [...]") && Array.from(text).length >= HISTORY_CUT_CHARS;
+      });
       const countCut = Number(body.stored_messages) > messages.length;
       if (countCut || !lengthCut) notes.push("Only the most recent messages are kept, so earlier ones are not shown.");
       if (lengthCut) notes.push('Very long messages are shortened; their ends are marked "[...]".');

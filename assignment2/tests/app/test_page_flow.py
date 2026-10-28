@@ -1226,9 +1226,9 @@ MEMORY_CASES = [
         {"status": "ok", "messages": 4},
         {"status": "not_checked", "write": None, "error_kind": "TimeoutError"},
         f"Conversation memory loaded: 4 earlier messages ({FS}).",
-        "This turn was written to conversation memory, but the write was not confirmed and "
-        "reading memory back afterwards did not finish (timed out: TimeoutError), so it is "
-        f"not known whether it was saved ({FS}).",
+        "No write of this turn was confirmed, and reading memory back afterwards did not "
+        "finish (timed out: TimeoutError), so it is not known whether it was saved "
+        f"({FS}).",
         "loaded 4 earlier messages; not known whether saved (the write was not confirmed and "
         f"the check afterwards did not finish (timed out: TimeoutError)); {FS}",
     ),
@@ -1600,9 +1600,35 @@ def test_a_reload_restores_the_saved_turns_and_continues_the_session(channel: bo
         (
             "length_truncated",
             {KEY: OLD, TURNS: "1"},
-            history([SAVED[0], {**SAVED[1], "text": SAVED[1]["text"] + " [...]"}], truncated=True),
+            history(
+                [SAVED[0], {**SAVED[1], "text": "x" * (20_000 - 6) + " [...]"}], truncated=True
+            ),
             "Continued this tab's conversation: 1 earlier turn restored from Firestore. Very "
             'long messages are shortened; their ends are marked "[...]".',
+            True,
+        ),
+        (
+            # U5 of the review of d1ebf4a: the reload stopped the conversation's first
+            # answer, so the history is empty but busy.
+            "busy_empty",
+            {KEY: OLD, TURNS: "0"},
+            history([], busy=True),
+            "The answer that was still running when this page reloaded stops without being "
+            "saved, so it is not shown here; ask again if you need it.",
+            True,
+        ),
+        (
+            # U7 of the review of d1ebf4a: an answer that merely ends with " [...]" is
+            # not a cut text; only the count cut is named.
+            "count_truncated_answer_ends_with_ellipsis",
+            {KEY: OLD, TURNS: "1"},
+            history(
+                [SAVED[0], {**SAVED[1], "text": "It lists a, b [...]"}],
+                truncated=True,
+                stored_messages=6,
+            ),
+            "Continued this tab's conversation: 1 earlier turn restored from Firestore. Only "
+            "the most recent messages are kept, so earlier ones are not shown.",
             True,
         ),
     ],
