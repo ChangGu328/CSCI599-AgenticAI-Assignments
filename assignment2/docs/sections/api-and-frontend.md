@@ -48,6 +48,18 @@ body, "Send the body as JSON with the header Content-Type: application/json."); 
 rejected input is never echoed. A second request for a session whose
 answer is still streaming gets HTTP 409 with a message that suggests Reset.
 
+Usage limits (rubric audit G84, owner decision of 2026-10-27T23:45:48Z, ADR 0044)
+are checked after the body and before the session: a client address (on Cloud Run
+the first `X-Forwarded-For` hop, otherwise the socket peer) may start
+`RATE_LIMIT_TURNS_PER_HOUR` turns (60) in any sliding hour, and once the day's
+estimated model cost (the `llm_call` trace costs, from the dated price table)
+reaches `DAILY_SPEND_LIMIT_USD` (5.00), new turns are refused until 00:00 UTC; a turn
+already running always finishes. A refused request gets HTTP 429 with `Retry-After`
+and `{"error": "rate_limited" | "spend_limit_reached", "message", "retry_after_seconds"}`
+before any stream opens, so no model is called. 0 turns a limit off. Both counters
+are per instance. A client can send its own first `X-Forwarded-For` hop, so the rate
+is a courtesy bound and the spend ceiling is the hard one.
+
 A valid request gets `200 text/event-stream` with these headers: `Cache-Control:
 no-cache, no-store, no-transform`, `X-Accel-Buffering: no`, `X-Session-Id`, and
 `X-Turn-Id`. Each frame is one `event:` line and one `data:` line of ASCII JSON:
@@ -129,7 +141,10 @@ while any provider has no key or a circuit that is not closed, and
 `degraded_providers` names them, though the others still answer; ADR 0040 P14), and
 `conversation_memory` (backend, whether it is durable, the store's latest call
 outcomes under `store`, and for in-process memory the sessions held, the bound, and
-evictions). `warmup` reports the background warm-up: the index's chunk count
+evictions; degraded when in-process memory runs on Cloud Run, ADR 0044), and
+`usage_limits` (the two limits, `spent_today_usd`, `resets_at_utc`, the refusals
+counted, and `state` `ok`, `near_limit` at 80% of the ceiling, or `limit_reached`;
+degraded only while the ceiling is reached). `warmup` reports the background warm-up: the index's chunk count
 against the build manifest, then nearest-neighbour probe queries with the first and
 the last stored vectors (`warmup_check` reads `probe query ok` when both answer; a
 cut-short HNSW data file fails the last one), one read of the metadata database,

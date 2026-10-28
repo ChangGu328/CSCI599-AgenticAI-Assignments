@@ -84,10 +84,15 @@ def unavailable_frames(turn_id: str, session_id: str, reason: str) -> list[Frame
 
 
 async def turn_frames(
-    runtime: Runtime, query: str, session_id: str, turn_id: str
+    runtime: Runtime,
+    query: str,
+    session_id: str,
+    turn_id: str,
+    on_cost: Callable[[float], None] | None = None,
 ) -> AsyncIterator[Frame]:
     """Frames of one graph turn, in order, as they are produced. Never raises an
-    `Exception`; ends with `done`."""
+    `Exception`; ends with `done`. `on_cost` gets each model call's estimated cost as
+    its `llm_call` event arrives (the daily spend ceiling, ADR 0044)."""
     started = time.monotonic()
     status = "completed"
     summary: dict[str, Any] = {}
@@ -100,6 +105,9 @@ async def turn_frames(
         ):
             kind = item.get("kind")
             if kind == "trace":
+                if item.get("type") == "llm_call" and on_cost is not None:
+                    with contextlib.suppress(Exception):
+                        on_cost(float(item.get("total_cost_usd") or 0.0))
                 if item.get("type") == "turn_end":
                     summary = _summary(item)
                     if item.get("status") == "error":

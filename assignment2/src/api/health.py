@@ -16,6 +16,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Final
 
+from src.api.limits import UsageLimits
 from src.api.runtime import LoadedSettings, RuntimeHolder
 from src.graph import dependency_status
 from src.rag.store import read_only_copy
@@ -84,8 +85,12 @@ def health_payload(
     warmup: dict[str, Any],
     redactor: Redactor,
     static_dir: Path | None = None,
+    limits: UsageLimits | None = None,
 ) -> dict[str, Any]:
     components: dict[str, Any] = {"configuration": _configuration(loaded)}
+    if limits is not None:
+        # Degraded only while the daily spend ceiling is reached (ADR 0044).
+        components["usage_limits"] = limits.status()
     if static_dir is not None:
         components["frontend"] = _frontend(static_dir)
     runtime = holder.runtime

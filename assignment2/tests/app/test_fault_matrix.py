@@ -74,6 +74,12 @@ short bounds, around labeled failing savers; the store is first used by a turn, 
 startup reports nothing for them. A failed or slow read makes the turn answer
 without memory and say so in its Notes; a failed write leaves an ordinary answer and
 is reported in `state_save` and `/health`.
+The usage-limit cells (`test_usage_limit[<row>]`, rubric audit G84, ADR 0044) run the
+startup and request phases with one limit set low: `limit-rate-exceeded` (one turn
+per hour per client) and `limit-spend-reached` (a ceiling the first turn's estimated
+cost passes). The first turn streams; the next is refused with HTTP 429, a
+`Retry-After` header, and a plain message before any stream or model call; `/health`
+reports `usage_limits` degraded only while the spend ceiling is reached.
 The orchestration rows (rubric audit G4, ADR 0044) raise inside the supervisor and
 finalize steps themselves, outside their model calls: the supervisor takes its
 default route (finish with the finished agent's result), and finalize streams the
@@ -1072,4 +1078,48 @@ async def test_shutdown(
     lifespan_state = live.server.lifespan
     assert not (lifespan_state.startup_failed or lifespan_state.shutdown_failed)
     assert not lifespan_state.error_occurred
+    assert_no_failure_logs(caplog)
+
+
+# ------------------------------------------------------------------ usage limits (G84)
+
+LIMIT_ROWS: Final[dict[str, tuple[dict[str, Any], str, str]]] = {
+    # settings, the refusal code, and the usage_limits status after the refusal
+    "limit-rate-exceeded": ({"rate_limit_turns_per_hour": 1}, "rate_limited", "ok"),
+    "limit-spend-reached": ({"daily_spend_limit_usd": 0.000001}, "spend_limit_reached", "degraded"),
+}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("row", sorted(LIMIT_ROWS))
+async def test_usage_limit(row: str, tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.WARNING, logger="a2.api")
+    overrides, code, after_status = LIMIT_ROWS[row]
+    settings = fake_settings(**{**healthy_values(tmp_path), **overrides})
+    world = make_world(
+        tmp_path, SCENARIOS["corpus"](), settings=settings, checkpointer=InMemorySaver()
+    )
+    runtime = Runtime(world.deps, world.graph, memory_status(settings))
+    app = create_app(
+        loaded=LoadedSettings(settings), runtime_factory=lambda _: runtime, warm_up=True
+    )
+    async with world.running(), lifespan(app) as lifecycle:
+        async with asgi_client(app) as http:
+            startup = (await settled_health(http)).json()
+            first = await http.post(
+                "/api/chat", json={"query": QUERIES["corpus"], "session_id": f"{row}-one"}
+            )
+            calls = len(world.scenario.calls)
+            refused = await http.post(
+                "/api/chat", json={"query": QUERIES["corpus"], "session_id": f"{row}-two"}
+            )
+            after = (await http.get("/health")).json()
+    assert lifecycle == LIFECYCLE_OK, lifecycle
+    assert startup["components"]["usage_limits"]["status"] == "ok"
+    assert first.status_code == 200 and parse(first.text)[-1][0] == "done"
+    assert refused.status_code == 429
+    assert refused.json()["error"] == code and refused.json()["message"]
+    assert int(refused.headers["retry-after"]) > 0
+    assert len(world.scenario.calls) == calls, "a refused turn calls no model"
+    assert after["components"]["usage_limits"]["status"] == after_status
     assert_no_failure_logs(caplog)

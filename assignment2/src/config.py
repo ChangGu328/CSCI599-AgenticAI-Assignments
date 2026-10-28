@@ -85,6 +85,11 @@ class Settings(BaseSettings):
     tavily_rate_limit_retries: int = Field(default=1, ge=0, le=1)
     tavily_rate_limit_max_wait_seconds: float = Field(default=10.0, ge=0)
 
+    # Usage limits on the public chat route (ADR 0044); 0 turns a limit off. Both are
+    # per instance, and lenient so graders who share an address are not blocked.
+    rate_limit_turns_per_hour: int = Field(default=60, ge=0)
+    daily_spend_limit_usd: float = Field(default=5.0, ge=0)
+
     # Durable conversation state.
     state_backend: Literal["memory", "firestore"] = "memory"
     firestore_project_id: str | None = None

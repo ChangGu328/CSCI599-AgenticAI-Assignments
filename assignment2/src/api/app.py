@@ -5,7 +5,8 @@ Routes:
 - `GET /` (and `HEAD /`) serves `static/index.html`; `/static/*` serves its CSS and
   JS, and `/index.html` and `/static/index.html` redirect to `/`, where the page's
   relative URLs work.
-- `POST /api/chat` takes `{query, session_id}` and streams SSE frames (`src.api.chat`).
+- `POST /api/chat` takes `{query, session_id}` and streams SSE frames (`src.api.chat`);
+  a request over a usage limit gets HTTP 429 before any stream (`src.api.limits`).
 - `GET /health` (and `HEAD /health`) answers HTTP 200 with per-dependency status
   (`src.api.health`).
 - `GET /api/chunks/{chunk_id}` returns one corpus chunk, so a citation's chunk ID
@@ -28,6 +29,7 @@ import asyncio
 import contextlib
 import json
 import logging
+import os
 import re
 import time
 from collections.abc import AsyncIterator, Callable, Iterable
@@ -62,6 +64,7 @@ from src.api.chat import (
 )
 from src.api.health import health_payload
 from src.api.history import MEMORY_UNAVAILABLE, MemoryUnavailable, session_history
+from src.api.limits import UsageLimits, client_address
 from src.api.runtime import LoadedSettings, Runtime, RuntimeHolder, build_runtime, load_settings
 from src.api.schemas import (
     MAX_QUERY_CHARS,
@@ -104,6 +107,10 @@ CHAT_RESPONSES: Final[dict[int | str, dict[str, Any]]] = {
         "content": {MEDIA_TYPE: {"schema": {"type": "string"}}},
     },
     409: {"description": "A reply is still streaming for this session (session_busy)."},
+    429: {
+        "description": "A usage limit is reached (rate_limited or spend_limit_reached): "
+        "{error, message, retry_after_seconds}, with a Retry-After header.",
+    },
     422: {
         "description": "Invalid body: {error: invalid_request, message, errors, max_query_chars}.",
     },
@@ -348,6 +355,10 @@ def create_app(
     base_redactor = Redactor(secrets_from(settings_info.settings))
     limit_seconds = settings_info.settings.turn_deadline_seconds + STREAM_GRACE_SECONDS
     gate = SessionGate(stale_after_seconds=limit_seconds + STREAM_GRACE_SECONDS)
+    limits = UsageLimits(
+        settings_info.settings.rate_limit_turns_per_hour,
+        settings_info.settings.daily_spend_limit_usd,
+    )
     warmup: dict[str, Any] = {"state": "not_started" if warm_up else "disabled"}
     started_at = datetime.now(UTC).isoformat(timespec="seconds")
     tasks: set[asyncio.Task[None]] = set()
@@ -387,6 +398,7 @@ def create_app(
     )
     app.state.holder = holder
     app.state.gate = gate
+    app.state.limits = limits
     app.state.warmup = warmup
 
     @app.exception_handler(RequestValidationError)
@@ -443,6 +455,7 @@ def create_app(
                 warmup=dict(warmup),
                 redactor=redactor(),
                 static_dir=static_dir,
+                limits=limits,
             )
             # Serialize here, so a value JSON cannot hold becomes the fallback below
             # instead of an HTTP 500 (coordinator audit, finding 8).
@@ -461,9 +474,18 @@ def create_app(
         response_class=StreamingResponse,
         responses=CHAT_RESPONSES,
     )
-    async def chat(body: ChatRequest) -> Response:
+    async def chat(body: ChatRequest, request: Request) -> Response:
         session_id = body.session_id or new_session_id()
         turn_id = uuid4().hex[:12]
+        peer = request.client.host if request.client else None
+        client = client_address(request.headers, peer, os.environ)
+        refusal = limits.check(client)
+        if refusal is not None:
+            return JSONResponse(
+                refusal.body(),
+                status_code=429,
+                headers={**NO_STORE, "Retry-After": str(refusal.retry_after_seconds)},
+            )
         token = gate.enter(session_id)
         if token is None:
             return JSONResponse(
@@ -476,12 +498,15 @@ def create_app(
                 headers=NO_STORE,
             )
         try:
+            limits.record_turn(client)
             runtime = holder.get()
             source: AsyncIterator[Frame]
             if runtime is None:
                 source = _frames(unavailable_frames(turn_id, session_id, holder.error or "unknown"))
             else:
-                source = turn_frames(runtime, body.query, session_id, turn_id)
+                source = turn_frames(
+                    runtime, body.query, session_id, turn_id, on_cost=limits.add_cost
+                )
             stream = event_stream(
                 source,
                 redactor(),
