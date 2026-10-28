@@ -20,7 +20,7 @@
 
 | # | Handout Section 5 item | What goes to Brightspace | Where it comes from | Ready when | State at the final re-sync (before the owner's PROCESS_LOG) |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Live deployment URL, public, answers arbitrary reasonable queries | The Cloud Run URL, in the submission text | `README.md` "Live URL" line; `deploy.sh` output (M8) | M8 complete: T-DEP-01, T-DEP-02, T-LIVE-01 to T-LIVE-09, GT-01 to GT-15 live, the live held-out suite; T-LIVE-01 again on the day of submission | Deployed: <https://csci599-a2-ir4mkrsy5a-wl.a.run.app>, revision `csci599-a2-00004-czm`, one instance warm through grading; the release-day T-LIVE-01 check is not yet approved |
+| 1 | Live deployment URL, public, answers arbitrary reasonable queries | The Cloud Run URL, in the submission text | `README.md` "Live URL" line; `deploy.sh` output (M8) | M8 complete: T-DEP-01, T-DEP-02, T-LIVE-01 to T-LIVE-09, GT-01 to GT-15 live, the live held-out suite; T-LIVE-01 again on the day of submission | Deployed: <https://csci599-a2-ir4mkrsy5a-wl.a.run.app>, revision `csci599-a2-00004-czm`, one instance warm through grading, a Cloud Monitoring uptime check on `/health` (ADR 0074); the release-day T-LIVE-01 check is approved for once, after the final ZIP (owner, 2026-10-28T21:53:05Z) |
 | 2 | Source code ZIP without `.env`, generated index, or secrets; with pinned `requirements.txt` and placeholder `.env.example` | The ZIP built from the final commit Z (the accepted commit C, or a later one with the same production files) | `python3 scripts/package_source.py build --commit <Z> --final` | T-PKG-01, T-PKG-02 and T-PKG-05 (`verify --manifest --gitleaks both`), T-PKG-03 (`reproduce`), and T-PKG-04 (`compare` with the accepted commit) pass on that exact ZIP; release manifest saved as evidence | Tool ready; the final ZIP waits for the owner's PROCESS_LOG text, committed verbatim, then is built from that commit |
 | 3 | `docs/architecture.md` (diagram with state schema, agent responsibilities and tools, routing table, RAG shape, durable-state design) | Inside the ZIP; also attached on its own if the form allows files | `docs/architecture.md` | No "Pending" block left; `tests/app/test_architecture_doc.py` passes; T-DOC-01 to T-DOC-05 review against the final build | Re-synced with the final build (no Pending block); drift tests pass |
 | 4 | `docs/evaluation.md` (RAGAS four metrics, latency with TTFT and cold versus warm, cost per query, provider comparison) | Inside the ZIP; also on its own if allowed | `docs/evaluation.md` (M9) | T-EVAL-01 to T-EVAL-05 and T-ROUTE-04 pass | Written by M9 and merged (`623e231`), with `docs/cost_analysis.md` |
@@ -56,7 +56,11 @@
    label> --link <name>=<commit>:<set> ... --report <fresh path>` computes every
    comparison and records it exactly as computed; for this release C is `8016915`
    (Cloud Build `2e7daa65`), the revision is `csci599-a2-00004-czm`, and the M9a RAGAS
-   run links on the application set (ADR 0073).
+   run links on the application set (ADR 0073). Live-run evidence also gets a second,
+   separately labelled served-image link (`--served-link <name>=<evidence>
+   --deploy-record <record> ...`, ADR 0074): the revision that served each run window
+   and its image digest, compared with C's image. The commit comparisons stay as
+   computed.
 5. On the day of submission, run the live health and RAG smoke check (T-LIVE-01)
    against the URL that will be submitted.
 
@@ -68,6 +72,10 @@
 3. Afterwards, compute the SHA-256 of the uploaded ZIP file and compare it with
    `zip.sha256` in the release manifest. Record the upload time and the digest in a new
    prompt record (the owner's own statement), so the submission is tied to the commit.
+4. Add an email notification channel and an alerting policy on the uptime check in the
+   console (owner; no agent handles the address).
+5. After grading: `MIN_INSTANCES=0 ./deploy.sh --redeploy --yes`, and delete the uptime
+   check (README, "Grading window"); otherwise its requests keep an instance running.
 
 ## 4. Open decisions for the owner (not decided here)
 
@@ -79,7 +87,7 @@ is decided: a grace day, with submission after everything is complete
 
 | Item | Question | Why it matters |
 | --- | --- | --- |
-| G34, G52, G56 | How long the URL must keep answering after submission, and how that is watched | The URL is graded live after the due time |
+| G34, G52, G56 | Partly decided (owner, 2026-10-28T21:53:05Z): one instance warm, and an uptime check on `/health` with the owner's own alert channel (ADR 0074). Still proposals: a daily smoke run, a billing budget alert, a record of Tavily credits and provider limits, no key rotation during the window | The URL is graded live after the due time |
 
 ## 5. Re-sync after each merge (M6, M7, M8, M9)
 

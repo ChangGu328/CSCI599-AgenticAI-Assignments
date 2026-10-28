@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/test-plan-after-adr-0074-20261028.md",
+      "sha256": "f42bec258e2b477cf6cd474776fcd369788e8e05f90618d8441128b7518bee4a"
+    }
+  ],
+  "git_commit": "d237641b8a56c6edd18f01884a845b923a4b2252",
+  "id": "01793226022797845000-181077807b06",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "package_source.py: REQUIRED_FILES adds deploy/service.env, deploy/create_secrets.sh, deploy/cloudbuild.yaml, deploy/compact_sqlite.py (presence only); release takes --served-link NAME=EVIDENCE and --deploy-record and records served_image_links with their own passed; TEST_PLAN T-PKG-02 lists the same required files plus docs/cost_analysis.md (coordinator-approved); tests cover the served-link rule, a summary's source windows, the committed M9b runs on the accepted image, the separate recording, and the T-PKG-02 list equality; docs/cost_analysis.md gives the deployed 1,600/200 build (3,471,132 tokens, USD 0.0694).",
+  "timestamp_utc": "2026-10-28T22:20:22.797858+00:00"
+}

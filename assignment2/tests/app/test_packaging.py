@@ -13,6 +13,7 @@ import ast
 import hashlib
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -43,6 +44,7 @@ from scripts.package_source import (
     readme_scan_problems,
     release_manifest,
     scan_check,
+    served_image_link,
     verify_package,
 )
 
@@ -442,6 +444,8 @@ def test_the_head_commit_packages_cleanly(tmp_path: Path) -> None:
         (".gcloudignore", True),
         ("deploy.sh", True),
         (".env.example", True),
+        ("deploy/service.env", False),
+        ("deploy/cloudbuild.yaml", False),
         ("src/eval/ragas_eval.py", False),
         ("docs/architecture.md", False),
         ("README.md", False),
@@ -935,3 +939,171 @@ def test_the_release_manifest_records_every_comparison_as_computed(tmp_path: Pat
     assert clean["passed"]
     for label in (None, "unknown", evaluated[:12]):
         assert not release_manifest(zip_path, release, label=label, links=[], **common)["passed"]
+
+
+DEPLOYED_URL = "https://fixture.example.test"
+IMAGE = "sha256:" + "a" * 64
+OTHER_IMAGE = "sha256:" + "b" * 64
+
+
+def deploy_record(root: Path, name: str, revision: str, started: str, finished: str, image: str):
+    path = root / f"{name}.json"
+    record = {
+        "schema": "a2-m8-deploy-record/2",
+        "started_at": started,
+        "finished_at": finished,
+        "deploy": {"url": DEPLOYED_URL, "revision": revision, "image": f"registry/app@{image}"},
+    }
+    path.write_text(json.dumps(record), encoding="utf-8")
+    return path
+
+
+def live_run(root: Path, name: str, start: str, end: str, url: str = DEPLOYED_URL) -> Path:
+    path = root / f"{name}.json"
+    run = {"url": url, "started": {"at_utc": start}, "ended": {"at_utc": end}}
+    path.write_text(json.dumps({"run": run}), encoding="utf-8")
+    return path
+
+
+def test_the_deployment_files_are_required_but_not_production_files() -> None:
+    """ADR 0074: presence only; the deployed settings are read back live instead."""
+    for name in (
+        "deploy/service.env",
+        "deploy/create_secrets.sh",
+        "deploy/cloudbuild.yaml",
+        "deploy/compact_sqlite.py",
+    ):
+        assert name in REQUIRED_FILES
+        assert (ASSIGNMENT_ROOT / name).is_file()
+        assert classify(name) == ("included", "")
+        assert not is_production(name)
+
+
+def test_a_live_run_links_through_the_image_that_served_it(tmp_path: Path) -> None:
+    """ADR 0074: the serving revision is the latest deploy finished before the window."""
+    records = [
+        deploy_record(
+            tmp_path, "d1", "rev-1", "2026-01-01T10:00:00+00:00", "2026-01-01T10:05:00+00:00", IMAGE
+        ),
+        deploy_record(
+            tmp_path, "d2", "rev-2", "2026-01-01T11:00:00+00:00", "2026-01-01T11:01:00+00:00", IMAGE
+        ),
+        deploy_record(
+            tmp_path,
+            "d3",
+            "rev-3",
+            "2026-01-01T12:00:00+00:00",
+            "2026-01-01T12:01:00+00:00",
+            OTHER_IMAGE,
+        ),
+    ]
+    run = live_run(tmp_path, "run", "2026-01-01T10:30:00.5+00:00", "2026-01-01T10:40:00+00:00")
+    link = served_image_link("run", run, records, IMAGE, tmp_path)
+    (window,) = link["windows"]
+    assert window["revisions"] == ["rev-1"] and window["image_digests"] == [IMAGE]
+    assert (
+        link["passed"] and link["evidence_sha256"] == hashlib.sha256(run.read_bytes()).hexdigest()
+    )
+    across = live_run(tmp_path, "across", "2026-01-01T10:59:00+00:00", "2026-01-01T11:02:00Z")
+    (window,) = served_image_link("across", across, records, IMAGE, tmp_path)["windows"]
+    assert window["revisions"] == ["rev-1", "rev-2"] and window["passed"]
+    failing = {
+        "other image": live_run(
+            tmp_path, "late", "2026-01-01T12:30:00+00:00", "2026-01-01T12:31:00+00:00"
+        ),
+        "before any deploy": live_run(
+            tmp_path, "early", "2026-01-01T09:00:00+00:00", "2026-01-01T09:01:00+00:00"
+        ),
+        "other URL": live_run(
+            tmp_path,
+            "url",
+            "2026-01-01T10:30:00+00:00",
+            "2026-01-01T10:31:00+00:00",
+            "https://other.example.test",
+        ),
+    }
+    for reason, path in failing.items():
+        assert not served_image_link(reason, path, records, IMAGE, tmp_path)["passed"], reason
+
+
+def test_a_summary_of_live_runs_links_each_source_window(tmp_path: Path) -> None:
+    records = [
+        deploy_record(
+            tmp_path, "d1", "rev-1", "2026-01-01T10:00:00+00:00", "2026-01-01T10:05:00+00:00", IMAGE
+        )
+    ]
+    summary = tmp_path / "summary.json"
+    sources = [
+        {
+            "path": "a.json",
+            "url": DEPLOYED_URL,
+            "started_at": "2026-01-01T10:10:00+00:00",
+            "finished_at": "2026-01-01T10:11:00+00:00",
+        },
+        {
+            "path": "b.json",
+            "url": DEPLOYED_URL,
+            "started_at": "2026-01-01T09:10:00+00:00",
+            "finished_at": "2026-01-01T09:11:00+00:00",
+        },
+    ]
+    summary.write_text(json.dumps({"sources": sources}), encoding="utf-8")
+    link = served_image_link("summary", summary, records, IMAGE, tmp_path)
+    assert [w["source"] for w in link["windows"]] == ["a.json", "b.json"]
+    assert [w["passed"] for w in link["windows"]] == [True, False] and not link["passed"]
+    (tmp_path / "none.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(PackagingError, match="No live run window"):
+        served_image_link("none", tmp_path / "none.json", records, IMAGE, tmp_path)
+
+
+def test_the_recorded_m9b_live_runs_were_served_by_the_accepted_image() -> None:
+    """ADR 0074 on the committed records: every M8 revision ran the accepted image."""
+    evidence = ASSIGNMENT_ROOT / "planning" / "evidence"
+    records = sorted(evidence.glob("m8-*deploy-record-20261028.json"))
+    image = "sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411"
+    for name in (
+        "m9b-live-gap-run-20261028T112531Z.json",
+        "m9b-live-records-summary-20261028.json",
+    ):
+        link = served_image_link(name, evidence / name, records, image)
+        assert link["passed"], link
+
+
+@needs_git
+def test_served_image_links_are_recorded_beside_the_comparisons(tmp_path: Path) -> None:
+    """ADR 0074: a second, separately labelled link; it never changes T-PKG-04's result."""
+    repo, assignment = make_repo(tmp_path)
+    accepted = git(repo, "rev-parse", "HEAD")
+    out = tmp_path / "out"
+    manifest = build_package(out, root=assignment, commit="HEAD")
+    zip_path = built_zip(manifest, out)
+    release = zip_path.with_name(zip_path.stem + ".manifest.json")
+    record = deploy_record(
+        tmp_path, "d1", "rev-1", "2026-01-01T10:00:00+00:00", "2026-01-01T10:05:00+00:00", IMAGE
+    )
+    run = live_run(tmp_path, "run", "2026-01-01T12:30:00+00:00", "2026-01-01T12:31:00+00:00")
+    common = {"accepted": accepted, "revision": "rev-1", "label": accepted[:12], "root": assignment}
+    report = release_manifest(
+        zip_path,
+        release,
+        image_digest=OTHER_IMAGE,
+        links=[("live run commit", accepted, "production")],
+        served=[("live run served", run)],
+        deploy_records=[record],
+        **common,
+    )
+    assert [c["name"] for c in report["comparisons"]] == ["ZIP commit", "live run commit"]
+    assert [s["name"] for s in report["served_image_links"]] == ["live run served"]
+    assert not report["served_image_links_passed"] and report["passed"]
+    with pytest.raises(PackagingError, match="deploy records"):
+        release_manifest(
+            zip_path, release, image_digest=IMAGE, links=[], served=[("x", run)], **common
+        )
+
+
+def test_the_test_plan_names_exactly_the_required_files() -> None:
+    """T-PKG-02's row lists the same required files as the tool (ADR 0074)."""
+    plan = (ASSIGNMENT_ROOT / "planning" / "TEST_PLAN.md").read_text(encoding="utf-8")
+    (row,) = [line for line in plan.splitlines() if line.startswith("| T-PKG-02 |")]
+    named = re.findall(r"`([^`]+)`", row.split("every required file present:", 1)[1])
+    assert sorted(named) == sorted(REQUIRED_FILES)

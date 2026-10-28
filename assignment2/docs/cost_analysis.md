@@ -76,8 +76,8 @@ research). The supervisor runs on the fast tier and costs about USD 0.002 a turn
 
 ### 4. Embeddings
 
-- Corpus ingestion (one time, M2): 3,537,246 tokens billed, USD 0.0707
-  (`planning/evidence/m2-ingest-build-1200-150-20261025.json`).
+- Corpus ingestion (one time, M2), the deployed 1,600/200 build: 3,471,132 tokens
+  billed, USD 0.0694 (`planning/evidence/m2-ingest-build-1600-200-20261025.json`).
 - Each `search_corpus` call embeds one query of a few dozen tokens: about
   USD 0.000001 per query, negligible.
 

@@ -8,7 +8,8 @@ Run from the `assignment2` directory with the standard library only:
     python3 scripts/package_source.py compare --accepted git:<C> --release <zip>
     python3 scripts/package_source.py release --zip <zip> --manifest <zip>.manifest.json \
         --accepted <C> --image-digest <sha256:...> --revision <name> --label <value> \
-        --link <name>=<commit>:<set> ... --report <fresh path>
+        --link <name>=<commit>:<set> ... --served-link <name>=<evidence> ... \
+        --deploy-record <record> ... --report <fresh path>
 
 `build` packages the assignment as it is in one Git commit (or, with `--source-dir`, a
 directory without Git). Paths are classified by fixed rules:
@@ -86,6 +87,12 @@ REQUIRED_FILES: Final = (
     "main.py",
     "Dockerfile",
     "deploy.sh",
+    # Needed by the README's deploy commands; presence only, not in the production set
+    # (ADR 0074: the deployed settings are read back live).
+    "deploy/service.env",
+    "deploy/create_secrets.sh",
+    "deploy/cloudbuild.yaml",
+    "deploy/compact_sqlite.py",
     "docs/architecture.md",
     "docs/evaluation.md",
     "docs/cost_analysis.md",
@@ -886,6 +893,8 @@ def release_manifest(
     revision: str,
     label: str | None,
     links: Sequence[tuple[str, str, str]],
+    served: Sequence[tuple[str, Path]] = (),
+    deploy_records: Sequence[Path] = (),
     root: Path = ASSIGNMENT_ROOT,
 ) -> dict[str, Any]:
     """T-PKG-04 (ADR 0071, ADR 0073): tie the ZIP and the revision to the accepted commit.
@@ -895,7 +904,12 @@ def release_manifest(
     commit and evidence produced on the deployed build use `production`, evaluation
     evidence run before deployment uses `application`. `label` is the revision's
     `source_commit` label as read with a value-free format, or None when not read.
+    `served` are (name, evidence path) for live-run evidence, linked a second time
+    through the image that served it (ADR 0074); they are recorded separately, with
+    their own result, and do not change `passed`.
     """
+    if served and not deploy_records:
+        raise PackagingError("Served-image links need the deploy records (--deploy-record).")
     verification = verify_package(zip_path, manifest_path)
     release = json.loads(manifest_path.read_text(encoding="utf-8"))
     full_accepted = _git(root, "rev-parse", "--verify", f"{accepted}^{{commit}}").decode().strip()
@@ -925,6 +939,9 @@ def release_manifest(
         }
         for c in comparisons
     ]
+    served_links = [
+        served_image_link(name, path, deploy_records, image_digest, root) for name, path in served
+    ]
     return {
         "check": "T-PKG-04 release linkage (ADR 0071, ADR 0073)",
         "accepted_commit": full_accepted,
@@ -936,6 +953,8 @@ def release_manifest(
         "revision": revision,
         "revision_label": label_check,
         "comparisons": summary,
+        "served_image_links": served_links,
+        "served_image_links_passed": all(s["passed"] for s in served_links),
         "passed": verification["passed"]
         and bool(label_check["names_accepted_commit"])
         and all(c["passed"] for c in comparisons),
@@ -949,6 +968,109 @@ def _link(value: str) -> tuple[str, str, str]:
     if not name or not commit or file_set not in FILE_SETS:
         raise argparse.ArgumentTypeError("use NAME=COMMIT:production or NAME=COMMIT:application")
     return name, commit, file_set
+
+
+def _served_link(value: str) -> tuple[str, Path]:
+    """`name=evidence path` for `release --served-link`."""
+    name, _, path = value.partition("=")
+    if not name or not path:
+        raise argparse.ArgumentTypeError("use NAME=EVIDENCE_PATH")
+    return name, Path(path)
+
+
+def _instant(value: str) -> datetime:
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def run_windows(evidence: dict[str, Any]) -> list[dict[str, Any]]:
+    """The live run windows an evidence file records: `run.started.at_utc` to
+    `run.ended.at_utc` (a live run), or each of `sources[]` `started_at` to
+    `finished_at` (a summary of live runs)."""
+    run = evidence.get("run")
+    if isinstance(run, dict) and isinstance(run.get("started"), dict):
+        ended = run.get("ended") or {}
+        return [
+            {"start": run["started"]["at_utc"], "end": ended.get("at_utc"), "url": run.get("url")}
+        ]
+    sources = evidence.get("sources")
+    if isinstance(sources, list) and sources:
+        return [
+            {
+                "source": s.get("path"),
+                "start": s.get("started_at"),
+                "end": s.get("finished_at"),
+                "url": s.get("url"),
+            }
+            for s in sources
+        ]
+    raise PackagingError("No live run window in the evidence (run.started, or sources[]).")
+
+
+@dataclass(frozen=True)
+class _Deploy:
+    path: str
+    started: datetime
+    finished: datetime
+    revision: str | None
+    image_digest: str
+    url: str | None
+
+
+def _deploy(record_path: Path, root: Path) -> _Deploy:
+    """One deploy record (`a2-m8-deploy-record`): its window, revision, image, and URL."""
+    record_file = record_path if record_path.is_absolute() else root / record_path
+    record = json.loads(record_file.read_text(encoding="utf-8"))
+    deploy = record.get("deploy") or {}
+    return _Deploy(
+        path=record_path.as_posix(),
+        started=_instant(record["started_at"]),
+        finished=_instant(record["finished_at"]),
+        revision=deploy.get("revision"),
+        image_digest=str(deploy.get("image", "")).rpartition("@")[2],
+        url=deploy.get("url"),
+    )
+
+
+def served_image_link(
+    name: str,
+    evidence_path: Path,
+    deploy_records: Sequence[Path],
+    image_digest: str,
+    root: Path = ASSIGNMENT_ROOT,
+) -> dict[str, Any]:
+    """Live-run evidence linked through the image that served it (ADR 0074).
+
+    A window is served by the revision of the latest deploy record that finished before
+    the window started, and also by any deploy that ran during the window. The link
+    passes when every window has a serving revision, every serving image digest is the
+    accepted commit's image digest, and every window's URL is the deployed URL. This is
+    a second link, recorded beside the commit comparison, never in place of it.
+    """
+    path = evidence_path if evidence_path.is_absolute() else root / evidence_path
+    data = path.read_bytes()
+    records = sorted((_deploy(p, root) for p in deploy_records), key=lambda r: r.finished)
+    windows = run_windows(json.loads(data))
+    for window in windows:
+        start = _instant(window["start"])
+        end = _instant(window["end"]) if window.get("end") else start
+        before = [r for r in records if r.finished <= start]
+        serving = before[-1:] + [r for r in records if r.started < end and r.finished > start]
+        window["revisions"] = [r.revision for r in serving]
+        window["image_digests"] = sorted({r.image_digest for r in serving})
+        window["deploy_records"] = [r.path for r in serving]
+        window["url_matches"] = bool(serving) and all(r.url == window["url"] for r in serving)
+        window["passed"] = (
+            bool(serving) and window["image_digests"] == [image_digest] and window["url_matches"]
+        )
+    return {
+        "name": name,
+        "kind": "served image (ADR 0074)",
+        "evidence": evidence_path.as_posix(),
+        "evidence_sha256": sha256_bytes(data),
+        "accepted_image_digest": image_digest,
+        "windows": windows,
+        "passed": all(w["passed"] for w in windows),
+    }
 
 
 # ---------------------------------------------------------------- reproduction
@@ -1298,10 +1420,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     rel.add_argument("--zip", type=Path, required=True)
     rel.add_argument("--manifest", type=Path, required=True)
     rel.add_argument("--accepted", required=True, help="The accepted commit C.")
-    rel.add_argument("--image-digest", required=True)
+    rel.add_argument(
+        "--image-digest", required=True, help="The accepted commit's image digest (sha256:...)."
+    )
     rel.add_argument("--revision", required=True)
     rel.add_argument("--label", help="The revision's source_commit label, as read.")
     rel.add_argument("--link", type=_link, action="append", default=[])
+    rel.add_argument(
+        "--served-link",
+        type=_served_link,
+        action="append",
+        default=[],
+        help="NAME=EVIDENCE_PATH: live-run evidence linked through its serving image (ADR 0074).",
+    )
+    rel.add_argument("--deploy-record", type=Path, action="append", default=[])
     rel.add_argument("--report", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
@@ -1323,6 +1455,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 revision=args.revision,
                 label=args.label,
                 links=args.link,
+                served=args.served_link,
+                deploy_records=args.deploy_record,
             )
             _write_report(args.report, report)
         elif args.command == "compare":
