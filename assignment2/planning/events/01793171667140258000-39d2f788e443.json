@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T071403Z-coordinator-four-pr-merge-order.md",
+      "sha256": "4ca4c756147711b8a5a73a669eb53430fe0f41cdc9bdad6282b62c2ca338804b"
+    }
+  ],
+  "git_commit": "53f30790e92d8f0b4895378b5b1fdc582715f20e",
+  "id": "01793171667140258000-39d2f788e443",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator relays the owner's 07:10:00Z pre-approval of four PRs merged by the coordinator in order (page follow-up, M7, M6 fixes, M9a), each after merging the latest main, the exact-head export check, and a hybrid review; this session does not push, merges main on the coordinator's signal, reruns offline checks, and names the evaluated commit and application digest in docs/evaluation.md and its report.",
+  "timestamp_utc": "2026-10-28T07:14:27.140272+00:00"
+}
