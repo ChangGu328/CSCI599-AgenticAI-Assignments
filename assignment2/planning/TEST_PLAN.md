@@ -6,8 +6,9 @@ mapping in both directions.
 
 Modes:
 
-- **offline**: runs in CI with no paid call and no network. Test doubles are
-  labeled as such and never count as protocol or provider evidence.
+- **offline**: runs in the local check set (no CI, ADR 0005) with no paid call and
+  no network. Test doubles are labeled as such and never count as protocol or
+  provider evidence.
 - **live**: an explicit `--online` or `--live URL` invocation with bounded calls and
   a fresh evidence path.
 - **browser**: an inspection in a real browser, recorded as a reviewed English
@@ -99,13 +100,13 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 
 | Check | Verifies | Method | Pass criterion | Mode | Milestone |
 | --- | --- | --- | --- | --- | --- |
-| T-CON-01 | Dockerfile contract | Static check, no Docker needed (runs in CI) | Multi-stage, `python:3.13-slim`, non-root `USER`, `PORT` binding, `requirements.txt` install | offline | M7 |
+| T-CON-01 | Dockerfile contract | Static check, no Docker needed (runs in the local check set; no CI, ADR 0005) | Multi-stage, `python:3.13-slim`, non-root `USER`, `PORT` binding, `requirements.txt` install | offline | M7 |
 | T-CON-02 | Local image acceptance | Build the image, run it with named credentials, repeat the native suites | All pass; index present; no `.env` or keys in the image | live | M7 |
 | T-DEP-01 | Fresh-project deploy commands | Walk the README commands as a checklist and record which ran | Every required step present and run at least once | review, live | M8, M10 |
 | T-DEP-02 | Service settings | Read the deployed revision settings | Timeout covers the turn deadline; concurrency, instances, memory, and probe as documented | live | M8 |
 | T-LIVE-01 | Live smoke | `verify_live --url` | Health 200, page loads, RAG answer with citations | live | M8, M10 |
 | T-LIVE-02 | Deployed UI | Browser on the live URL | Full chat flow works against the deployed backend | browser | M8 |
-| T-LIVE-03 | Arbitrary queries | Independently authored held-out suite (Section 10) | Passes its pre-registered criteria | live | M6, M8 |
+| T-LIVE-03 | Arbitrary queries | Independently authored held-out suite (Section 11) | Passes its pre-registered criteria | live | M6, M8 |
 | T-LIVE-04 | Multi-agent execution | Multi-agent queries live | Trace shows two or more agents in one turn and different routes across turns | live | M8 |
 | T-LIVE-05 | Both providers live | Aggregate live route events | Both providers handle normal calls | live | M8 |
 | T-LIVE-06 | Cold start | Force a new instance, then send the first request | Request succeeds; cold TTFT recorded | live | M8 |

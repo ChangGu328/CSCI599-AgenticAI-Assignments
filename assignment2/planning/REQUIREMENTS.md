@@ -127,4 +127,4 @@ something that must not happen.
 | REL-04 | Ten concurrent streams on one instance complete. | T-REL-02 | M6, M8 |
 | SEC-01 | Secrets never reach Git, images, logs, traces, SSE frames, or evidence. | T-SEC-01, T-SEC-02, T-SEC-03 | All |
 | SEC-02 | The Data Agent SQL tool is read-only, time-bounded, and row-bounded, with a notice when results are truncated. | T-SEC-04 | M2, M4 |
-| SEC-03 | Retrieved text, web content, and tool output are treated as untrusted data and cannot change instructions or tool access. | T-SEC-05 | M4, M6 |
+| SEC-03 | Retrieved text, web content, and tool output are treated as untrusted data and cannot change instructions or tool access. M4 part: a call to a tool the agent does not have is never run (T-ORCH-03). M6 part: injected instructions in corpus and web content change neither instructions nor tool access (T-SEC-05). | T-ORCH-03, T-SEC-05 | M4, M6 |
