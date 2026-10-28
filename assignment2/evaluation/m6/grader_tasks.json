@@ -1,6 +1,6 @@
 {
-  "suite_id": "m6-grader-tasks-v2",
-  "purpose": "The obvious grader tasks GT-01 to GT-15 (TEST_PLAN Section 10), run locally once in the built-in browser against the frozen build with real providers and Tavily (owner budget 2026-10-27T23:33:27Z, run 2, cap USD 1.00). This run is also the page part of the live run for T-UI-02, T-UI-03, T-UI-04, and T-UI-07 (ADR 0040). Development-authored and public: never part of a held-out suite.",
+  "suite_id": "m6-grader-tasks-v3",
+  "purpose": "The obvious grader tasks GT-01 to GT-15 (TEST_PLAN Section 10), run locally once in the built-in browser against the frozen build with real providers and Tavily (owner budget 2026-10-27T23:33:27Z, run 2; cap raised to USD 1.20 by the owner at 2026-10-28T02:54:06Z). This run is also the page part of the live run for T-UI-02, T-UI-03, T-UI-04, and T-UI-07 (ADR 0040). Development-authored and public: never part of a held-out suite.",
   "server": "uv run --frozen uvicorn main:app --env-file <assignment2/.env> --host 127.0.0.1 --port 8090, started fresh for GT-01",
   "per_turn_guard": "Before each turn: spend so far plus the turn estimate within the cap, a clean tree, AC power, displays online, caffeinate -dimsu running, and no new pmset Sleep entry.",
   "turn_estimate_usd": 0.12,
@@ -256,6 +256,6 @@
     "GT-15"
   ],
   "turns_total": 15,
-  "estimate_usd": "about 0.55 to 0.90 for 15 turns: the M4 live turns measured USD 0.001 to 0.106 per turn (mean about 0.05; planning/evidence/m4-live-20261027T030320Z.json and T031628Z.json). The guard reserves turn_estimate_usd (0.12, above the highest measured turn) before each turn, so it stops once spend passes 0.88; if it stops before the end, stop and report the unrun tasks.",
+  "estimate_usd": "about 0.55 to 0.90 for 15 turns: the M4 live turns measured USD 0.001 to 0.106 per turn (mean about 0.05; planning/evidence/m4-live-20261027T030320Z.json and T031628Z.json). Cap USD 1.20 (owner, 2026-10-28T02:54:06Z). The guard reserves turn_estimate_usd (0.12, above the highest measured turn) before each turn, so it stops once spend passes 1.08; if it stops before the end, stop and report the unrun tasks.",
   "maps_to_note": "maps_to copies the TEST_PLAN Section 10 table (GT-16 to GT-18 added by ADR 0044). The T-LIVE rows of M8 (cold start on a new instance, instance replacement, the deployed URL) are rehearsed here locally and stay M8 checks."
 }
