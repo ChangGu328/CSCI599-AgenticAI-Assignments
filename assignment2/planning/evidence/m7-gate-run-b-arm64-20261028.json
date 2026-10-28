@@ -1,0 +1,647 @@
+{
+  "base_revision": "02d9a38eb3ddf4fb9c38979cb49d8d2d898fd11f",
+  "captured_at_utc": "2026-10-28T06:42:57.948228+00:00",
+  "charged_memory_mib": 630.7,
+  "check": "T-CON-02 container run",
+  "checks": {
+    "/static/app.js": 200,
+    "/static/styles.css": 200,
+    "chunk": {
+      "matches": true,
+      "status": 200
+    },
+    "head_health": 200,
+    "page": {
+      "content_type": "text/html; charset=utf-8",
+      "csp": true,
+      "status": 200
+    }
+  },
+  "cold_start_to_health_seconds": 2.348,
+  "cold_start_to_warm_seconds": 5.96,
+  "container_removed": true,
+  "dirty": false,
+  "dirty_at_end": false,
+  "dirty_paths": [],
+  "docker_args": [],
+  "env_file_passed": true,
+  "env_names": [],
+  "git_commit": "35da874b5921d34983df5b196ac49b0fa0d50efb",
+  "health": {
+    "components": {
+      "configuration": "ok",
+      "conversation_memory": "ok",
+      "frontend": "ok",
+      "graph": "ok",
+      "metadata_db": "ok",
+      "providers": "ok",
+      "tavily_mcp": "ok",
+      "usage_limits": "ok",
+      "vector_index": "ok"
+    },
+    "credentials_configured": {
+      "anthropic": true,
+      "google": true,
+      "openai": true,
+      "tavily": true
+    },
+    "status": "ok",
+    "tavily_mcp": {
+      "state": "available",
+      "status": "ok"
+    },
+    "vector_index": {
+      "read_only_copy": false,
+      "status": "ok",
+      "warmup_check": "ok (16591 chunks; probe query ok, first and last vectors)"
+    },
+    "warmup": {
+      "metadata_db": "ok (745 PEPs)",
+      "state": "finished",
+      "tavily_mcp": "ok",
+      "vector_index": "ok (16591 chunks; probe query ok, first and last vectors)"
+    }
+  },
+  "health_after_checks": {
+    "components": {
+      "configuration": "ok",
+      "conversation_memory": "ok",
+      "frontend": "ok",
+      "graph": "ok",
+      "metadata_db": "ok",
+      "providers": "ok",
+      "tavily_mcp": "ok",
+      "usage_limits": "ok",
+      "vector_index": "ok"
+    },
+    "credentials_configured": {
+      "anthropic": true,
+      "google": true,
+      "openai": true,
+      "tavily": true
+    },
+    "status": "ok",
+    "tavily_mcp": {
+      "state": "available",
+      "status": "ok"
+    },
+    "vector_index": {
+      "read_only_copy": false,
+      "status": "ok",
+      "warmup_check": "ok (16591 chunks; probe query ok, first and last vectors)"
+    },
+    "warmup": {
+      "metadata_db": "ok (745 PEPs)",
+      "state": "finished",
+      "tavily_mcp": "ok",
+      "vector_index": "ok (16591 chunks; probe query ok, first and last vectors)"
+    }
+  },
+  "image": "csci599-a2:m7-gate-35da874",
+  "image_env_names": [
+    "GPG_KEY",
+    "LANG",
+    "PATH",
+    "PYTHONDONTWRITEBYTECODE",
+    "PYTHONUNBUFFERED",
+    "PYTHON_SHA256",
+    "PYTHON_VERSION"
+  ],
+  "image_id": "sha256:42f10c4e6108207e226cc932c39ccf1db2dbb6f6a556cc1b257e8f1e83771f20",
+  "image_id_unchanged": true,
+  "issues": [],
+  "label": "gate",
+  "leak_checks": {
+    "characters": 306204,
+    "gitleaks_findings": 0,
+    "real_values_found": {
+      "ANTHROPIC_API_KEY": false,
+      "GOOGLE_API_KEY": false,
+      "OPENAI_API_KEY": false,
+      "TAVILY_API_KEY": false
+    },
+    "sentinel_seen": null,
+    "tavily_pattern_matches": 0,
+    "texts": 16
+  },
+  "limits": {
+    "cpus": "1",
+    "memory": "1g"
+  },
+  "logs": {
+    "asgi_exceptions": 0,
+    "graceful_timeout_cancelled": false,
+    "lines": 33,
+    "shutdown_complete": true,
+    "tracebacks": 0
+  },
+  "memory_idle_mib": 249.8,
+  "memory_turn_peak_mib": 377.2,
+  "passed": true,
+  "pid1": "/usr/bin/tini -e 143 -- sh -c exec uvicorn main:app --host 0.0.0.0 --port \"${PORT:-8080}\" --timeout-graceful-shutdown 4",
+  "pid1_read_by": "docker exec",
+  "platform": "linux/arm64",
+  "purpose": "Named credentials through --env-file (never read by this script). Startup runs Tavily tool discovery (tools/list) with the real key, and every provider, Tavily, and credential must be ok (K27); chat turns run only with --paid-turns, from the turn set, compared with the native results (K29).",
+  "report_gitleaks_findings": 0,
+  "run_b": {
+    "battery_plan": "on AC power",
+    "cap_usd": 0.6,
+    "companies": [
+      "Anthropic",
+      "Google",
+      "OpenAI"
+    ],
+    "memory_turn_peak_mib": 377.2,
+    "spent_usd": 0.356309,
+    "stopped": null,
+    "turns": [
+      {
+        "container": {
+          "agents": [
+            "research"
+          ],
+          "answer_status": "answered",
+          "citation_kinds": [
+            "chunk"
+          ],
+          "companies": [
+            "Google",
+            "OpenAI"
+          ],
+          "done_status": "completed",
+          "first_frame_seconds": 0.019,
+          "llm_cost_usd": 0.011004,
+          "seconds": 10.759,
+          "state_load_messages": 0,
+          "token_frames": 51,
+          "tools": [
+            "search_corpus"
+          ]
+        },
+        "estimate_usd": 0.05,
+        "guard": {
+          "battery": {
+            "ac_power": true,
+            "minutes_left": null,
+            "percent": 80
+          },
+          "caffeinate": true,
+          "clamshell_ok": true,
+          "displays_online": 2,
+          "no_new_sleep": true,
+          "ok": true,
+          "power_ok": true,
+          "tracked_tree_clean": true
+        },
+        "issues": [],
+        "native": {
+          "agents": [
+            "research"
+          ],
+          "answer_status": "answered",
+          "citation_kinds": [
+            "chunk"
+          ],
+          "companies": [
+            "Google",
+            "OpenAI"
+          ],
+          "done_status": "completed",
+          "llm_cost_usd": 0.011278,
+          "token_frames": 50,
+          "tools": [
+            "search_corpus"
+          ]
+        },
+        "query": "What does PEP 8 recommend for naming functions and variables?",
+        "turn": 1
+      },
+      {
+        "container": {
+          "agents": [
+            "data"
+          ],
+          "answer_status": "answered",
+          "citation_kinds": [],
+          "companies": [
+            "Google",
+            "OpenAI"
+          ],
+          "done_status": "completed",
+          "first_frame_seconds": 0.009,
+          "llm_cost_usd": 0.005524,
+          "seconds": 9.396,
+          "state_load_messages": 2,
+          "token_frames": 27,
+          "tools": [
+            "run_sql"
+          ]
+        },
+        "estimate_usd": 0.05,
+        "guard": {
+          "battery": {
+            "ac_power": true,
+            "minutes_left": null,
+            "percent": 80
+          },
+          "caffeinate": true,
+          "clamshell_ok": true,
+          "displays_online": 2,
+          "no_new_sleep": true,
+          "ok": true,
+          "power_ok": true,
+          "tracked_tree_clean": true
+        },
+        "issues": [],
+        "native": {
+          "agents": [
+            "data"
+          ],
+          "answer_status": "answered",
+          "citation_kinds": [],
+          "companies": [
+            "Google",
+            "OpenAI"
+          ],
+          "done_status": "completed",
+          "llm_cost_usd": 0.00568,
+          "token_frames": 33,
+          "tools": [
+            "run_sql"
+          ]
+        },
+        "query": "How many PEPs have the status Final?",
+        "turn": 2
+      },
+      {
+        "container": {
+          "agents": [
+            "summary"
+          ],
+          "answer_status": "answered",
+          "citation_kinds": [
+            "chunk"
+          ],
+          "companies": [
+            "Anthropic",
+            "Google",
+            "OpenAI"
+          ],
+          "done_status": "completed",
+          "first_frame_seconds": 0.011,
+          "llm_cost_usd": 0.10558,
+          "seconds": 31.928,
+          "state_load_messages": 4,
+          "token_frames": 173,
+          "tools": [
+            "get_document"
+          ]
+        },
+        "estimate_usd": 0.1711,
+        "guard": {
+          "battery": {
+            "ac_power": true,
+            "minutes_left": null,
+            "percent": 80
+          },
+          "caffeinate": true,
+          "clamshell_ok": true,
+          "displays_online": 2,
+          "no_new_sleep": true,
+          "ok": true,
+          "power_ok": true,
+          "tracked_tree_clean": true
+        },
+        "issues": [],
+        "native": {
+          "agents": [
+            "summary"
+          ],
+          "answer_status": "answered",
+          "citation_kinds": [
+            "chunk"
+          ],
+          "companies": [
+            "Anthropic",
+            "Google",
+            "OpenAI"
+          ],
+          "done_status": "completed",
+          "llm_cost_usd": 0.085547,
+          "token_frames": 185,
+          "tools": [
+            "get_document"
+          ]
+        },
+        "query": "Summarize PEP 572.",
+        "turn": 3
+      },
+      {
+        "container": {
+          "agents": [
+            "research"
+          ],
+          "answer_status": "answered",
+          "citation_kinds": [
+            "web"
+          ],
+          "companies": [
+            "Google",
+            "OpenAI"
+          ],
+          "done_status": "completed",
+          "first_frame_seconds": 0.017,
+          "llm_cost_usd": 0.090694,
+          "seconds": 32.147,
+          "state_load_messages": 6,
+          "token_frames": 163,
+          "tools": [
+            "tavily_extract",
+            "tavily_search"
+          ]
+        },
+        "estimate_usd": 0.2283,
+        "guard": {
+          "battery": {
+            "ac_power": true,
+            "minutes_left": null,
+            "percent": 80
+          },
+          "caffeinate": true,
+          "clamshell_ok": true,
+          "displays_online": 2,
+          "no_new_sleep": true,
+          "ok": true,
+          "power_ok": true,
+          "tracked_tree_clean": true
+        },
+        "issues": [],
+        "native": {
+          "agents": [
+            "research"
+          ],
+          "answer_status": "partial",
+          "citation_kinds": [
+            "web"
+          ],
+          "companies": [
+            "Google",
+            "OpenAI"
+          ],
+          "done_status": "completed",
+          "llm_cost_usd": 0.114148,
+          "token_frames": 157,
+          "tools": [
+            "tavily_extract",
+            "tavily_search"
+          ]
+        },
+        "query": "What is new in the latest Python release?",
+        "turn": 4
+      },
+      {
+        "container": {
+          "agents": [
+            "summary"
+          ],
+          "answer_status": "answered",
+          "citation_kinds": [
+            "web"
+          ],
+          "companies": [
+            "Anthropic",
+            "Google",
+            "OpenAI"
+          ],
+          "done_status": "completed",
+          "first_frame_seconds": 0.012,
+          "llm_cost_usd": 0.069534,
+          "seconds": 27.075,
+          "state_load_messages": 8,
+          "token_frames": 200,
+          "tools": [
+            "tavily_search"
+          ]
+        },
+        "estimate_usd": 0.0947,
+        "guard": {
+          "battery": {
+            "ac_power": true,
+            "minutes_left": null,
+            "percent": 80
+          },
+          "caffeinate": true,
+          "clamshell_ok": true,
+          "displays_online": 2,
+          "no_new_sleep": true,
+          "ok": true,
+          "power_ok": true,
+          "tracked_tree_clean": true
+        },
+        "issues": [],
+        "native": {
+          "agents": [
+            "summary"
+          ],
+          "answer_status": "answered",
+          "citation_kinds": [
+            "web"
+          ],
+          "companies": [
+            "Anthropic",
+            "Google",
+            "OpenAI"
+          ],
+          "done_status": "completed",
+          "llm_cost_usd": 0.04736,
+          "token_frames": 241,
+          "tools": [
+            "tavily_search"
+          ]
+        },
+        "query": "Summarize recent news coverage about the Python programming language from the past month.",
+        "turn": 5
+      },
+      {
+        "container": {
+          "agents": [
+            "research"
+          ],
+          "answer_status": "answered",
+          "citation_kinds": [
+            "chunk",
+            "web"
+          ],
+          "companies": [
+            "Google",
+            "OpenAI"
+          ],
+          "done_status": "completed",
+          "first_frame_seconds": 0.02,
+          "llm_cost_usd": 0.055851,
+          "seconds": 24.235,
+          "state_load_messages": 10,
+          "token_frames": 152,
+          "tools": [
+            "search_corpus",
+            "tavily_extract",
+            "tavily_search"
+          ]
+        },
+        "estimate_usd": 0.0907,
+        "guard": {
+          "battery": {
+            "ac_power": true,
+            "minutes_left": null,
+            "percent": 80
+          },
+          "caffeinate": true,
+          "clamshell_ok": true,
+          "displays_online": 2,
+          "no_new_sleep": true,
+          "ok": true,
+          "power_ok": true,
+          "tracked_tree_clean": true
+        },
+        "issues": [],
+        "native": {
+          "agents": [
+            "research"
+          ],
+          "answer_status": "answered",
+          "citation_kinds": [
+            "chunk",
+            "web"
+          ],
+          "companies": [
+            "Google",
+            "OpenAI"
+          ],
+          "done_status": "completed",
+          "llm_cost_usd": 0.045336,
+          "token_frames": 132,
+          "tools": [
+            "search_corpus",
+            "tavily_extract",
+            "tavily_search"
+          ]
+        },
+        "query": "Which PEPs introduced structural pattern matching, and what does the current Python documentation say about it?",
+        "turn": 6
+      },
+      {
+        "container": {
+          "agents": [
+            "data"
+          ],
+          "answer_status": "answered",
+          "citation_kinds": [],
+          "companies": [
+            "Google",
+            "OpenAI"
+          ],
+          "done_status": "completed",
+          "first_frame_seconds": 0.064,
+          "llm_cost_usd": 0.016712,
+          "seconds": 16.214,
+          "state_load_messages": 12,
+          "token_frames": 43,
+          "tools": [
+            "run_sql"
+          ]
+        },
+        "estimate_usd": 0.05,
+        "guard": {
+          "battery": {
+            "ac_power": true,
+            "minutes_left": null,
+            "percent": 80
+          },
+          "caffeinate": true,
+          "clamshell_ok": true,
+          "displays_online": 2,
+          "no_new_sleep": true,
+          "ok": true,
+          "power_ok": true,
+          "tracked_tree_clean": true
+        },
+        "issues": [],
+        "native": {
+          "agents": [
+            "data"
+          ],
+          "answer_status": "answered",
+          "citation_kinds": [],
+          "companies": [
+            "Google",
+            "OpenAI"
+          ],
+          "done_status": "completed",
+          "llm_cost_usd": 0.013976,
+          "token_frames": 35,
+          "tools": [
+            "run_sql"
+          ]
+        },
+        "query": "Which of those PEPs was accepted first?",
+        "turn": 7
+      },
+      {
+        "container": {
+          "agents": [],
+          "answer_status": "answered",
+          "citation_kinds": [],
+          "companies": [
+            "Google"
+          ],
+          "done_status": "completed",
+          "first_frame_seconds": 0.051,
+          "llm_cost_usd": 0.00141,
+          "seconds": 4.579,
+          "state_load_messages": 0,
+          "token_frames": 2,
+          "tools": []
+        },
+        "estimate_usd": 0.05,
+        "guard": {
+          "battery": {
+            "ac_power": true,
+            "minutes_left": null,
+            "percent": 80
+          },
+          "caffeinate": true,
+          "clamshell_ok": true,
+          "displays_online": 2,
+          "no_new_sleep": true,
+          "ok": true,
+          "power_ok": true,
+          "tracked_tree_clean": true
+        },
+        "issues": [],
+        "native": {
+          "agents": [],
+          "answer_status": "answered",
+          "citation_kinds": [],
+          "companies": [
+            "Google"
+          ],
+          "done_status": "completed",
+          "llm_cost_usd": 0.001374,
+          "token_frames": 2,
+          "tools": []
+        },
+        "query": "What did I ask you just before this?",
+        "turn": 8
+      }
+    ],
+    "turns_planned": 8,
+    "turns_run": 8
+  },
+  "scenario": "keys",
+  "shutdown": {
+    "exit_code": 0,
+    "oom_killed": false,
+    "seconds": 0.352
+  },
+  "writable_layer_mib": 253.5
+}

@@ -1,0 +1,75 @@
+# `gcloud builds submit` uploads this directory as the build source. Without this
+# file gcloud would fall back to .gitignore and leave out the generated index and
+# metadata database, which the image must contain (D4). Like .dockerignore, it is
+# an allowlist (ADR 0051): only the Dockerfile, .dockerignore, and what the
+# Dockerfile copies are uploaded; .env and everything else stay local.
+# Every allow rule starts with "/", so it matches only at this directory's top
+# level: an unanchored "data/*" would also drop src/data/.
+*
+!/Dockerfile
+!/.dockerignore
+!/main.py
+!/requirements.txt
+!/src/
+!/src/**
+!/static/
+!/static/**
+!/chroma_index/
+!/chroma_index/**
+# gcloud keeps a directory's whole content once the directory is re-included, so
+# each data directory is re-included and then emptied again before its files.
+!/data/
+/data/*
+!/data/corpus/
+/data/corpus/*
+!/data/corpus/manifest-v2.json
+!/data/generated/
+/data/generated/*
+!/data/generated/index_manifest.json
+!/data/generated/peps.sqlite
+
+# Never, even inside an allowed directory.
+**/__pycache__/
+**/*.py[cod]
+**/.DS_Store
+**/._*
+**/.[eE][nN][vV]
+**/.[eE][nN][vV].*
+**/.[eE][nN][vV][rR][cC]
+**/.[eE][nN][vV][rR][cC].*
+**/.netrc
+**/.pypirc
+**/.git-credentials
+**/secrets/
+**/.secrets/
+**/credentials/
+**/.credentials/
+**/.ssh/
+**/.aws/
+**/.azure/
+**/.gcloud/
+**/.kube/
+**/.config/
+**/.git/
+**/.venv/
+**/.codex/
+**/.claude/
+**/node_modules/
+**/*.[pP][eE][mM]
+**/*.[kK][eE][yY]
+**/*.[pP]12
+**/*.[pP][fF][xX]
+**/id_rsa
+**/id_dsa
+**/id_ecdsa
+**/id_ed25519
+**/*service-account*.json
+**/*service_account*.json
+**/credentials*.json
+**/application_default_credentials.json
+**/client_secret*.json
+**/*.log
+**/*.log.*
+**/*-journal
+**/*-wal
+**/*-shm

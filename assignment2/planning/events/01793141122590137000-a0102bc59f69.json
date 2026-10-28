@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-suite-v1-20261027.json",
+      "sha256": "e1af9f31faa62d5d0d55b929b231b63642221e6f57f3d591292f53218d296d02"
+    }
+  ],
+  "git_commit": "a348d2f52cd0ade9e7fa3b4bc392de2531554f72",
+  "id": "01793141122590137000-a0102bc59f69",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M7 in-image suite v1 on csci599-a2:m7-a348d2f FAILED (kept unchanged): verify_index passed inside the image (15 of 15 checks); the application pytest suite (uid 10001, no network) had 649 passed, 12 skipped, 9 failed: 8 because the verification image lacked requirements.txt and .env.example (the verifier's env-file filter also caught the placeholder template), and 1 timing test (marker patterns) while the image scan ran in parallel on the same CPUs.",
+  "timestamp_utc": "2026-10-27T22:45:22.590159+00:00"
+}

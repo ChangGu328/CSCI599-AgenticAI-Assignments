@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-run-read-only-no-tmp-amd64-v2-20261028.json",
+      "sha256": "529bcbf62b369c410a8882dfff9bb9fdfc0cfa086fef5aa57223accfe43f1e98"
+    }
+  ],
+  "git_commit": "fb1ba4537b30bc6bdc630085cad8097cbce4752f",
+  "id": "01793163443170478000-b9e9b949124f",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "read-only-no-tmp v2 at fb1ba45: arm64 passed; amd64 FAILED again (kept) on 'PID 1 is not tini': under Docker Desktop's Rosetta emulation docker exec cannot start any process in a read-only container without a writable /tmp ('Failed to create temporary file'), while docker top shows /usr/bin/tini as PID 1 (an emulation artifact; Cloud Run runs amd64 natively).",
+  "timestamp_utc": "2026-10-28T04:57:23.170492+00:00"
+}

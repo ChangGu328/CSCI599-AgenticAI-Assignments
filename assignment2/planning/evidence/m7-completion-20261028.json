@@ -1,0 +1,238 @@
+{
+ "captured_at_utc": "2026-10-28T06:47:33.839442+00:00",
+ "milestone": "M7",
+ "title": "Containerization and local image verification",
+ "record": "M7 completion record",
+ "branch": "a2/m7-container",
+ "start_commit": "d528e580a025375361fb88a87ec05608037ddb22 (prepared in parallel with M6, ADR 0050)",
+ "gate_base": "02d9a38eb3ddf4fb9c38979cb49d8d2d898fd11f (origin/main after PR #31, M6), merged at 12d10e8",
+ "gate_commit": "35da874b5921d34983df5b196ac49b0fa0d50efb (every gate report: label 'gate', clean at start and end)",
+ "later_merge": "8469805 merges origin/main at e0979618a989d85f6b528fad8d7b74ed87121cd4 (PR #32, M6 records only); no application, image, or verifier file changed after 35da874",
+ "checked_revision": "the head that contains this record; the exact-head check set runs on it before the PR comment",
+ "images": {
+  "linux/arm64": "csci599-a2:m7-gate-35da874, sha256:42f10c4e6108207e226cc932c39ccf1db2dbb6f6a556cc1b257e8f1e83771f20, 542035792 bytes compressed",
+  "linux/amd64": "csci599-a2:m7-gate-35da874-amd64, sha256:3eec07b929c8ee46000b1a2e9adff500ee0fc26f8da7f3fea9bd83425c6741a2, 550389563 bytes compressed (runs here under emulation)",
+  "build": "docker build --no-cache from the merged code on each platform; local images only, nothing pushed"
+ },
+ "commits_first_parent": [
+  "8469805 Merge origin/main (M6 records, PR #32 at e097961) into a2/m7-container",
+  "6e13390 chore(a2): record the M7 gate at 35da874 and keyed run B (all pass)",
+  "35da874 fix(a2): base lookup checks the architecture; no paid turn without keyed health; tolerant output decoding",
+  "12d10e8 Merge origin/main (M6, PR #31 at 02d9a38) into a2/m7-container for the M7 gate",
+  "520a7fd docs(a2): capture the coordinator's instruction to merge main and run the M7 gate",
+  "4831671 chore(a2): provisional M7 checks summary v3 (adds the amd64 run scenarios, emulated)",
+  "8e9f09d fix(a2): read PID 1 with docker top when docker exec cannot run (Rosetta, read-only root, no /tmp)",
+  "fb1ba45 fix(a2): read PID 1 after /health with retries; record the amd64 scenario runs (emulated)",
+  "048be82 chore(a2): provisional M7 checks after the review fixes (summary v2); base lookup falls back to name@digest",
+  "1b54826 fix(a2): base lookup per image platform; start-time git facts; run B battery floor (owner decision 03:00:29Z)",
+  "878c426 docs(a2): ADR 0055 review fixes and corrections (K1-K38); K8 check matches M6's contract; deployment docs",
+  "0fd9165 fix(a2): K22 K17 K26 installed packages against the pins; labels, per-layer path rules, whiteouts; platform",
+  "8131294 fix(a2): K16 K19 K37 suite context from tracked files only; suite runs on the image's platform",
+  "f8891ea fix(a2): K14 K20 K27 K29 K10 K35 K21 K1 K8 K11 K38 K26 K24 K34 run path: real-value leak check, strict keyed checks, run B harness",
+  "656160b fix(a2): K13 K18 text forms carry a header so magic bytes cannot hide them; unpack bzip2 and xz; retry the base lookup",
+  "b2573cb fix(a2): K13 K18 scan files Gitleaks skips by content type (SQLite values, archives, strings); scanner self-test",
+  "ec936e4 fix(a2): K1 K9 K21 K22 K25 K17 K2 K3 K28 tini as PID 1; stricter CMD and pip contract; names-only secret issues",
+  "6b6cf42 fix(a2): K4 K15 K5 K23 never-lists mirror .gitignore credentials; probes inside allowed dirs; root .env names",
+  "6d411ac docs(a2): capture the coordinator's review instructions for 966e939 (K1-K38)",
+  "07a6479 chore(a2): record keyed run A at c520b63 (passed; real keys at run time only, every component ok, USD 0)",
+  "c520b63 fix(a2): the keyed run never reads the container environment; prove cleanup and scan each report",
+  "e1b1475 docs(a2): commit the owner's 23:33:27Z decisions unchanged (M7: keyed run A now, run B at the post-M6 gate)",
+  "966e939 chore(a2): record the provisional M7 checks at 3e5f7ec (all passed, before the M6 merge)",
+  "3e5f7ec fix(a2): marker-pattern timing test passes its child code on stdin (Linux E2BIG); ADR 0054 M7 findings",
+  "44a021e fix(a2): review compiled .pyc findings by in-image recompilation; suite copies the files its tests read",
+  "a348d2f feat(a2): full-coverage image secret scan, venv RECORD check, and corrected run expectations",
+  "4a6dd85 docs(a2): ADR 0051 correction note gives the recorded time, not an estimate",
+  "d53cc71 fix(a2): anchor the .gcloudignore rules; data/* had dropped src/data from the Cloud Build upload",
+  "2d21628 fix(a2): create the image's app user without --system (no useradd warning)",
+  "921e91d docs(a2): owner confirms the python:3.13-slim base at 3.13.18 (ADR 0053); AGENTS.md names both runtimes",
+  "166e202 docs(a2): commit the coordinator's GCP prep and D8 records unchanged; ADR 0052 (D6, D8, D11 reconfirmed)",
+  "0b60ce0 chore(a2): record the provisional M7 T-CON-01 contract run at 0ec322e (passed)",
+  "0ec322e feat(a2): M7 container image, ignore allowlists, and the container verifier (ADR 0051)",
+  "4ca8b0c docs(a2): M7 start records: owner decision to prepare the container in parallel with M6 (ADR 0050)"
+ ],
+ "decisions": [
+  "ADR 0050",
+  "ADR 0051",
+  "ADR 0052",
+  "ADR 0053",
+  "ADR 0054",
+  "ADR 0055"
+ ],
+ "prompts": [
+  "planning/prompts/2026-10-27T214516Z-prepare-m7-container-in-parallel.md",
+  "planning/prompts/2026-10-27T221917Z-m7-base-image-python-3-13-18.md",
+  "planning/prompts/2026-10-27T233327Z-m6-m7-budget-r24-firestore-approval.md",
+  "planning/prompts/2026-10-28T013303Z-m7-coordinator-review-966e939-fix-instructions.md",
+  "planning/prompts/2026-10-28T030029Z-m9a-m7-battery-approval.md",
+  "planning/prompts/2026-10-28T055134Z-m7-m6-merged-run-the-gate.md"
+ ],
+ "requirements": {
+  "DEP-03 (image part)": "met: no credential in the image or the build contexts (image check: Gitleaks over every layer with no file left out, 0 unreviewed findings in /app, scanner self-test; context check: 87 Docker and 89 Cloud Build files, every one of the probes excluded); keys reach the container only at run time through --env-file, and the image configuration holds no credential (its only key-like name, GPG_KEY, is the base image's public Python release signing key ID)",
+  "DEP-10": "met: multi-stage python:3.13-slim pinned by digest, non-root 10001:10001, tini as PID 1, uvicorn on the injected PORT (T-CON-01; port-9090 scenario on both platforms)",
+  "UI-08 (image part)": "met: the static page files are in the image unchanged (code identity check: 85 code, page, and data files equal this directory), with no node_modules, no build output, and no Node runtime",
+  "SEC-01 (image part)": "met for the image and its local runs: every captured text (logs, health, frames, reports) passed Gitleaks, the Tavily-key pattern, and the sentinel check; in keyed run A and run B the real values of the env file were found in no captured text (compared inside a helper container)"
+ },
+ "exit_checks": {
+  "T-CON-01": "pass: m7-gate-contract-20261028.json",
+  "T-CON-02": "pass: the images build from the merged code on both platforms (m7-gate-image-arm64/amd64); the native suites run inside each image as the runtime user with no network (m7-gate-suite-arm64/amd64: verify_index pass; pytest 964 passed, 77 skipped, every skip 'node is not installed'); the index is present and verified; no .env or key in the image; the container runs with named credentials (m7-gate-run-keys-a-arm64, every health component ok) and answers the M5 8-turn live set (m7-gate-run-b-arm64, 8 of 8)",
+  "T-SEC-02 (image part)": "pass: m7-gate-image-arm64/amd64 (layer scan, configuration and history names only) and m7-gate-context (build context and Cloud Build upload)",
+  "run scenarios (ADR 0051, ADR 0055)": "pass on linux/arm64 and linux/amd64: no-keys, read-only, read-only-no-tmp, tavily-unreachable, no-network, port-9090, sigterm-during-startup, stream-at-sigterm (M6's K8 fix: error then done 0.257 s after SIGTERM, stop 0.587 s, exit 0 on arm64); keys on linux/arm64"
+ },
+ "run_b": {
+  "approval": "owner decision 2026-10-27T23:33:27Z, question 4 (cap USD 0.60), battery rule 2026-10-28T03:00:29Z; relayed in planning/prompts/2026-10-28T055134Z-m7-m6-merged-run-the-gate.md",
+  "turn_set": "evaluation/m7/m5-live-set-v1.json (tied to m5-live-browser-run3-20261027.json by SHA-256)",
+  "turns_run": 8,
+  "turns_planned": 8,
+  "stopped": null,
+  "spent_usd": 0.356309,
+  "cap_usd": 0.6,
+  "native_run3_usd": 0.324699,
+  "companies": [
+   "Anthropic",
+   "Google",
+   "OpenAI"
+  ],
+  "guard": "checked before every turn: AC power, caffeinate -dimsu, 2 displays online, no new sleep entry, clean tracked tree; all held",
+  "comparison": "tools, agents, and citation kinds equal the native run 3 on all 8 turns; per-turn checks (tools, citations, summary agent, memory loads, turn 8 in a new conversation loads no memory and does not leak turn 7) have no issues",
+  "memory_turn_peak_mib": 377.2,
+  "charged_memory_mib": 630.7,
+  "turn_seconds": [
+   10.759,
+   9.396,
+   31.928,
+   32.147,
+   27.075,
+   24.235,
+   16.214,
+   4.579
+  ]
+ },
+ "measurements_linux_arm64": {
+  "cold_start_to_health_seconds": "2.3 to 5.2 (warm-up done 2.5 to 6.4 s after docker run), measured while other work ran on this Mac",
+  "idle_memory_mib": "237 to 250 with the index open; 95 to 109 with no OpenAI key; 484 with the read-only copy in tmpfs",
+  "charged_memory_mib": "489 to 631 (process plus the 254 MiB writable-layer copy-up); limit 1 GiB",
+  "stop_after_sigterm_seconds": "0.13 during startup; 0.35 to 0.54 idle; 0.59 with an open stream",
+  "note": "linux/amd64 runs under emulation here; its timings are not representative. M8 measures on Cloud Run."
+ },
+ "evidence": [
+  {
+   "path": "planning/evidence/m7-gate-context-20261028.json",
+   "sha256": "522f615a2c1df9ac47a57983806ed63291585911a0ae3fe0b6d10e7d085f2ab3"
+  },
+  {
+   "path": "planning/evidence/m7-gate-contract-20261028.json",
+   "sha256": "c53a1238243b5f5030b807e801ebb5e800df154b4cc7e1c8015644e87b5014da"
+  },
+  {
+   "path": "planning/evidence/m7-gate-image-amd64-20261028.json",
+   "sha256": "bb9c39a61e8b7cb90e6a27a173f42d5fa5436245038417c6d48549bb691da93e"
+  },
+  {
+   "path": "planning/evidence/m7-gate-image-arm64-20261028.json",
+   "sha256": "38652ab8bd578b94b12c1125ab32f03c911bc6c2f5a36b40c95ada065e5d0710"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-b-arm64-20261028.json",
+   "sha256": "9ab9727abf041d492df88fa07b60fc2a3f0f03383e5f366e9198451e608d5264"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-keys-a-arm64-20261028.json",
+   "sha256": "449085ec04c2256f2c9debcbfb3103a1840cf00debd25a79d13dd60b0e5f8ff4"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-no-keys-amd64-20261028.json",
+   "sha256": "bfa0b1e68f3da5fc45f98ef984d3a0fed206d58c5dabd93fd71c76892ce6ca36"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-no-keys-arm64-20261028.json",
+   "sha256": "d82a0109cf1da1e21720eb4044a8210ca2482ed23a42ecbcbc306355380ec018"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-no-network-amd64-20261028.json",
+   "sha256": "2e0c2c2f36a794185c8fd2dd0c2d4e71f536a3c5937ceaf6d83de48e1614ffc5"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-no-network-arm64-20261028.json",
+   "sha256": "295e906ffd7e1b59a1994f8e021931a582e986c0030788f41d0f09f2c3bcf386"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-port-9090-amd64-20261028.json",
+   "sha256": "dc29729e5568683e80812cdc3c873f445bdaffa152d6cdbf9de39b5ea5cf7458"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-port-9090-arm64-20261028.json",
+   "sha256": "61456a202d65a2b6d8d806259c3308e49697062b8d4c8dd7263c35e1b6b5a4fd"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-read-only-amd64-20261028.json",
+   "sha256": "8685432695c307b1984ed6c871e4d2654d5b2d61fb7e0dc975b15ef7a95f711a"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-read-only-arm64-20261028.json",
+   "sha256": "2164b316097382303761fec2245d9c546277e2aed5aaf23d4cf4e530b5e542c2"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-read-only-no-tmp-amd64-20261028.json",
+   "sha256": "87caefb536191a4710c28639b21f4e3d21e081218b33a31be5b99fda790c32dd"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-read-only-no-tmp-arm64-20261028.json",
+   "sha256": "80878e657b5e56bab3a42482a957b2c034168e4ee7fcd9c046e0d3bd6559087c"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-sigterm-during-startup-amd64-20261028.json",
+   "sha256": "d18868d8fc792d08a9d2763a07eb669cd588e5271a5ce0b080a01363b40e9e99"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-sigterm-during-startup-arm64-20261028.json",
+   "sha256": "e24c2e170bcfe6463b2d4544ccaeb39efad7579947c87ec25d05ea53ad17f23a"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-stream-at-sigterm-amd64-20261028.json",
+   "sha256": "395d5db9c13862c26e2ba52f5ae9fbce3ac832790cf515e98fedcf861834cf76"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-stream-at-sigterm-arm64-20261028.json",
+   "sha256": "a6cc6d08cd0ca42cf13fa5acfac47ec015b52d1789a92189661d9f11751fce07"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-tavily-unreachable-amd64-20261028.json",
+   "sha256": "a5b9f13a1aef635e74a608aab3d1c152f1b565e082395ff1da14e031290d2161"
+  },
+  {
+   "path": "planning/evidence/m7-gate-run-tavily-unreachable-arm64-20261028.json",
+   "sha256": "011f08a41af028d922a3d5a41c5e1ffc77107c250d79d98421257c800b74e8b0"
+  },
+  {
+   "path": "planning/evidence/m7-gate-suite-amd64-20261028.json",
+   "sha256": "514e11fa09dba8d7f8aee77203a7f0f9230fdc2b1a489885527ad5293f6c0a4a"
+  },
+  {
+   "path": "planning/evidence/m7-gate-suite-arm64-20261028.json",
+   "sha256": "95a1707d87db0229d426ce35aa916d4e5c9d51d8ac18fd25d3a5a449e1b49ff8"
+  }
+ ],
+ "supersedes": [
+  "m7-provisional-checks-v3-20261028.json and every earlier provisional M7 report: provisional by ADR 0050, never an exit check",
+  "docs/sections/deployment.md measurements from the provisional summary (cold start 0.9 to 2.0 s then; 2.3 to 5.2 s at the gate with other work on the machine)"
+ ],
+ "spend": {
+  "m7_llm_usd": 0.356309,
+  "keyed_run_a_usd": 0,
+  "excluded": "Tavily credits (run B turns 4 to 6 and every warm-up) and embedding calls (warm-up probes and retrieval), as in M5"
+ },
+ "m8_inputs": [
+  "Rebuild the image from M8's frozen code: the M6 follow-up fix PR changes src/ after this gate. Rerun contract, context, image, suite, and the run scenarios with --expect-platform linux/amd64 before the deploy.",
+  "Cloud Run counts the writable layer as memory: 631 MiB charged at the local peak against a 1 GiB limit; measure on Cloud Run.",
+  "Submit the Cloud Build upload from assignment2/ with the default .gcloudignore (no --ignore-file), as the deployment section says.",
+  "Keep --timeout-graceful-shutdown 4 within Cloud Run's 10 s SIGTERM window (ADR 0055 decision 9).",
+  "The amd64 keyed path has not run here (emulation only, no keyed amd64 run); M8's live checks cover it."
+ ],
+ "not_done_or_not_verified": [
+  "Nothing is pushed or deployed: no registry push, no Cloud Build, no cloud action (ADR 0050 decision 4).",
+  "The 77 Node page tests do not run inside the image (no Node runtime by design); they run in the native exact-head set.",
+  "M6's live grader tasks and held-out suite A were not repeated against the container; run B is the M5 8-turn live set the owner approved. M8 runs GT-01 to GT-15 and sealed suite B against the live URL.",
+  "The coordinator's review of the delta after 4831671 (the quick hybrid review) happens outside this session."
+ ],
+ "passed": true
+}

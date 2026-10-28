@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-completion-addendum-20261028.json",
+      "sha256": "a88b49281730205dc78e02530e88e7f22b9f3134828439b58a52986023905f5d"
+    }
+  ],
+  "git_commit": "f26837a164456f3760b13c8343fc6c9499df478b",
+  "id": "01793173416365313000-c8b173dac1d9",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M7 completion addendum (planning/evidence/m7-completion-addendum-20261028.json): after merging main 9ee9a38 (PR #33 page fixes in static/), the image-content checks passed on linux/arm64 at 330c0f7: contract, context, no-cache build, image check, in-image suite, no-keys, read-only, stream-at-sigterm. amd64 and keyed run B not repeated (server code unchanged since 35da874; M8 rebuilds).",
+  "timestamp_utc": "2026-10-28T07:43:36.365335+00:00"
+}

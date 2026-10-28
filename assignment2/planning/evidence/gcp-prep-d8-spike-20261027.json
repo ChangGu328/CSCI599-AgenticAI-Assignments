@@ -1,0 +1,175 @@
+{
+ "schema": "a2-gcp-prep-and-d8-spike/1",
+ "captured_by": "coordinating session (Claude Code), outside the repository; committed unchanged by the M7 work unit",
+ "owner_decision": {
+  "time_utc": "2026-10-27T21:37:53Z",
+  "option": "Do it now (the D8 Cloud Run SSE pre-check and GCP preparation; reconfirms D6 Secret Manager and D11 us-west2)",
+  "record": "gcp-prep-approval-record-20261027T213753Z.md"
+ },
+ "project": "csci599-agenticai-510708",
+ "region": "us-west2",
+ "isolation": "The Assignment 1 Cloud Run service csci599-a1 and the Assignment 1 repository csci599 were listed read-only and not touched.",
+ "before": {
+  "enabled_relevant_apis": [
+   "artifactregistry",
+   "cloudbuild",
+   "iam",
+   "iamcredentials",
+   "run",
+   "storage"
+  ],
+  "not_enabled": [
+   "firestore",
+   "secretmanager"
+  ],
+  "run_services_us_west2": [
+   "csci599-a1"
+  ],
+  "artifact_repos_us_west2": [
+   "csci599"
+  ]
+ },
+ "actions": [
+  {
+   "utc": "2026-10-27T21:46:51Z",
+   "command": "gcloud services enable firestore.googleapis.com secretmanager.googleapis.com --project csci599-agenticai-510708",
+   "result": "finished successfully; both listed as enabled"
+  },
+  {
+   "utc": "2026-10-27T21:47:10Z",
+   "command": "gcloud firestore databases create --database=(default) --location=us-west2 --type=firestore-native --project csci599-agenticai-510708 --quiet",
+   "result": "created: name projects/csci599-agenticai-510708/databases/(default), locationId us-west2, type FIRESTORE_NATIVE, concurrencyMode PESSIMISTIC, deleteProtectionState DELETE_PROTECTION_DISABLED, pointInTimeRecovery disabled, createTime 2026-10-27T21:47:11.646212Z",
+   "why_default": "src/config.py firestore_database defaults to (default); Assignment 1 does not use Firestore (API was not enabled); the free tier applies to the (default) database"
+  },
+  {
+   "utc": "2026-10-27T21:47:54Z",
+   "command": "gcloud artifacts repositories create csci599-a2 --repository-format=docker --location=us-west2 --description=\"CSCI599 Assignment 2 images (isolated from Assignment 1)\"",
+   "result": "created projects/csci599-agenticai-510708/locations/us-west2/repositories/csci599-a2 (DOCKER, Google-managed key)"
+  },
+  {
+   "utc": "2026-10-27T21:48:31Z",
+   "command": "gcloud builds submit <spike dir> --tag us-west2-docker.pkg.dev/csci599-agenticai-510708/csci599-a2/d8-sse-spike:20261027 --region us-west2",
+   "result": "build 62bf12fb-33e4-4bf5-a646-20dccb604471 SUCCESS in 32 s; digest sha256:03317931791b7af907db2e68cb78f0f59876570d961b1e2b5c2d48aa4779284d"
+  },
+  {
+   "utc": "2026-10-27T21:49:17Z",
+   "command": "gcloud run deploy a2-d8-sse-spike --image <repo>/d8-sse-spike@sha256:0331... --region us-west2 --no-allow-unauthenticated --timeout 300 --max-instances 1 --min-instances 0 --memory 512Mi --cpu 1 --concurrency 10",
+   "result": "revision a2-d8-sse-spike-00001-k5p serving 100 percent; private (invoked with the owner's gcloud identity token, never printed)"
+  },
+  {
+   "utc": "2026-10-27T21:51:00Z",
+   "command": "gcloud run services delete a2-d8-sse-spike --region us-west2 --quiet",
+   "result": "deleted; services in us-west2 afterwards: csci599-a1 only"
+  }
+ ],
+ "left_behind": [
+  "image us-west2-docker.pkg.dev/csci599-agenticai-510708/csci599-a2/d8-sse-spike@sha256:03317931791b7af907db2e68cb78f0f59876570d961b1e2b5c2d48aa4779284d (tag 20261027); not deleted by the coordinator; the owner may delete it",
+  "Cloud Build source archive in gs://csci599-agenticai-510708_cloudbuild/source/ (default Cloud Build bucket)"
+ ],
+ "spike": {
+  "purpose": "D8: check that Cloud Run delivers SSE frames as they are produced (no response buffering) before M8",
+  "stack": "python:3.13-slim, fastapi 0.162.0, uvicorn 0.54.0 (the versions pinned in assignment2/uv.lock), StreamingResponse with the app's STREAM_HEADERS (Cache-Control no-cache, no-store, no-transform; X-Accel-Buffering no) and the app's keep-alive comment line",
+  "client": "curl -N from the owner's Mac (macOS), each line timestamped on arrival by stamp.py; arrival minus server timestamp ('skew') is constant when frames are not buffered",
+  "response_headers_seen": [
+   "HTTP/2 200",
+   "cache-control: no-cache, no-store, no-transform",
+   "x-accel-buffering: no",
+   "content-type: text/event-stream; charset=utf-8",
+   "server: Google Frontend"
+  ],
+  "results": {
+   "t1_get_h2": {
+    "events": 11,
+    "comments": 0,
+    "first_arrival_s": 0.214,
+    "last_arrival_s": 10.228,
+    "comment_arrivals_s": [],
+    "skew_min": 0.213,
+    "skew_max": 0.214,
+    "inter_arrival_min": 1.0,
+    "inter_arrival_max": 1.002
+   },
+   "t2_get_h11": {
+    "events": 11,
+    "comments": 0,
+    "first_arrival_s": 0.091,
+    "last_arrival_s": 10.1,
+    "comment_arrivals_s": [],
+    "skew_min": 0.089,
+    "skew_max": 0.092,
+    "inter_arrival_min": 0.999,
+    "inter_arrival_max": 1.004
+   },
+   "t3_post_h2": {
+    "events": 11,
+    "comments": 0,
+    "first_arrival_s": 0.093,
+    "last_arrival_s": 5.106,
+    "comment_arrivals_s": [],
+    "skew_min": 0.091,
+    "skew_max": 0.094,
+    "inter_arrival_min": 0.5,
+    "inter_arrival_max": 0.503
+   },
+   "t4_gap25": {
+    "events": 4,
+    "comments": 3,
+    "first_arrival_s": 25.103,
+    "last_arrival_s": 28.111,
+    "comment_arrivals_s": [
+     10.101,
+     20.101,
+     25.103
+    ],
+    "skew_min": 0.099,
+    "skew_max": 0.103,
+    "inter_arrival_min": 1.001,
+    "inter_arrival_max": 1.005
+   },
+   "t5_small": {
+    "events": 21,
+    "comments": 0,
+    "first_arrival_s": 0.101,
+    "last_arrival_s": 4.134,
+    "comment_arrivals_s": [],
+    "skew_min": 0.1,
+    "skew_max": 0.129,
+    "inter_arrival_min": 0.173,
+    "inter_arrival_max": 0.219
+   }
+  },
+  "reading": {
+   "t1_get_h2": "10 token frames plus done, 1 s apart on the server; arrivals 1.000-1.002 s apart; skew 0.213-0.214 s",
+   "t2_get_h11": "same over HTTP/1.1; arrivals 0.999-1.004 s apart; skew 0.089-0.092 s",
+   "t3_post_h2": "POST with a JSON body (like POST /api/chat); 0.5 s server interval; arrivals 0.500-0.503 s apart",
+   "t4_gap25": "25 s of silence with a keep-alive comment every 10 s; comments arrived at 10.1 s and 20.1 s; the connection stayed open and the frames after the gap arrived 1 s apart",
+   "t5_small": "20 tiny frames 0.2 s apart; arrivals 0.173-0.219 s apart; no coalescing"
+  },
+  "conclusion": "PASS: Cloud Run (Google Frontend, HTTP/2 and HTTP/1.1) forwarded every SSE frame without buffering, for GET and POST, and kept an idle stream open with 10 s keep-alives. The response headers passed through unchanged.",
+  "limits": [
+   "A throwaway app, not the Assignment 2 app; M8 repeats the check with the real app (T-UI-06 live, T-LIVE rows).",
+   "One region, one client network, one run per case; no cold-start measurement (the instance was started by the deploy).",
+   "Request timeout 300 s was set but not exercised to its limit."
+  ],
+  "source_files": {
+   "app.py": "\"\"\"Throwaway D8 spike: does Cloud Run deliver SSE frames as they are produced?\"\"\"\nimport asyncio\nimport json\nimport time\n\nfrom fastapi import FastAPI, Request\nfrom fastapi.responses import StreamingResponse\n\napp = FastAPI()\nHEADERS = {\"Cache-Control\": \"no-cache, no-store, no-transform\", \"X-Accel-Buffering\": \"no\"}\n\n\n@app.get(\"/health\")\nasync def health() -> dict[str, str]:\n    return {\"status\": \"ok\"}\n\n\nasync def frames(n: int, interval: float, gap: float, size: int):\n    start = time.monotonic()\n    waited = 0.0\n    while waited < gap:\n        step = min(10.0, gap - waited)\n        await asyncio.sleep(step)\n        waited += step\n        yield b\": keep-alive\\n\\n\"\n    for i in range(n):\n        body = json.dumps({\"i\": i, \"t\": round(time.monotonic() - start, 3), \"pad\": \"x\" * size})\n        yield f\"event: token\\ndata: {body}\\n\\n\".encode()\n        await asyncio.sleep(interval)\n    yield f\"event: done\\ndata: {json.dumps({'t': round(time.monotonic() - start, 3)})}\\n\\n\".encode()\n\n\n@app.api_route(\"/stream\", methods=[\"GET\", \"POST\"])\nasync def stream(request: Request, n: int = 10, interval: float = 1.0, gap: float = 0.0, size: int = 0):\n    if request.method == \"POST\":\n        await request.body()\n    return StreamingResponse(frames(n, interval, gap, size), media_type=\"text/event-stream\", headers=HEADERS)\n",
+   "Dockerfile": "FROM python:3.13-slim\nRUN pip install --no-cache-dir fastapi==0.162.0 uvicorn==0.54.0 && useradd --create-home spike\nWORKDIR /app\nCOPY app.py .\nUSER spike\nCMD [\"sh\", \"-c\", \"exec uvicorn app:app --host 0.0.0.0 --port ${PORT:-8080}\"]\n",
+   "stamp.py": "\"\"\"Read an SSE stream from stdin and stamp each event's arrival time (client side).\"\"\"\nimport json\nimport sys\nimport time\n\nt0 = float(sys.argv[1])\nrows = []\nfor raw in sys.stdin:\n    line = raw.rstrip(\"\\n\")\n    now = round(time.time() - t0, 3)\n    if line.startswith(\":\"):\n        rows.append({\"arrival\": now, \"kind\": \"comment\"})\n    elif line.startswith(\"data: \"):\n        d = json.loads(line[6:])\n        rows.append({\"arrival\": now, \"kind\": \"data\", \"server_t\": d.get(\"t\"), \"i\": d.get(\"i\")})\nprint(json.dumps(rows))\n"
+  },
+  "source_sha256": {
+   "app.py": "b9607e850c7c9592fce20a42c5a67854fbdecabe06dde999defd2e6078ca893c",
+   "Dockerfile": "939dcf66f124be0ce4305fcaa483c104070cbbbbc39710fcf2fcdd1ba5ae0ef1",
+   "stamp.py": "0e4117bb714d2b6f91f44ace24ac7456c3701290878bf91602de997b929b4173"
+  }
+ },
+ "decisions_reconfirmed": {
+  "D6": "Secret Manager for credentials: the API is enabled; no secret was created. Putting key values into Secret Manager must be done by the owner (the coordinator does not enter credentials).",
+  "D8": "run and passed (above)",
+  "D11": "us-west2 used for Firestore, Artifact Registry and the spike"
+ },
+ "inputs_for_M8": [
+  "Grant the Cloud Run runtime service account roles/datastore.user (Firestore) and roles/secretmanager.secretAccessor on the A2 secrets only.",
+  "Push A2 images to csci599-a2, never to the Assignment 1 repository csci599.",
+  "The owner creates the secrets (values never pass through an agent)."
+ ]
+}

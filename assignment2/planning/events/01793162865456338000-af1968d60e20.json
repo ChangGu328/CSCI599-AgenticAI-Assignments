@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "1b54826972258a2a362cf922447a3f5941e8ebe1",
+  "id": "01793162865456338000-af1968d60e20",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "verify_container.py: the base lookup also tries name@digest, because name:tag@digest stopped resolving while another session's pull moved the python:3.13-slim tag locally (observed once at 04:27Z; the pinned content was still present).",
+  "timestamp_utc": "2026-10-28T04:47:45.456369+00:00"
+}

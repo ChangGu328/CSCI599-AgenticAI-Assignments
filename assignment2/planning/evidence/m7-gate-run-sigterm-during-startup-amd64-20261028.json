@@ -1,0 +1,57 @@
+{
+  "base_revision": "02d9a38eb3ddf4fb9c38979cb49d8d2d898fd11f",
+  "captured_at_utc": "2026-10-28T06:36:17.086752+00:00",
+  "check": "T-CON-02 container run",
+  "container_removed": true,
+  "dirty": false,
+  "dirty_at_end": false,
+  "dirty_paths": [],
+  "docker_args": [],
+  "env_file_passed": false,
+  "env_names": [],
+  "git_commit": "35da874b5921d34983df5b196ac49b0fa0d50efb",
+  "image": "csci599-a2:m7-gate-35da874-amd64",
+  "image_env_names": [
+    "GPG_KEY",
+    "LANG",
+    "PATH",
+    "PYTHONDONTWRITEBYTECODE",
+    "PYTHONUNBUFFERED",
+    "PYTHON_SHA256",
+    "PYTHON_VERSION"
+  ],
+  "image_id": "sha256:3eec07b929c8ee46000b1a2e9adff500ee0fc26f8da7f3fea9bd83425c6741a2",
+  "image_id_unchanged": true,
+  "issues": [],
+  "label": "gate; linux/amd64 under emulation, timings not representative",
+  "leak_checks": {
+    "characters": 84436,
+    "gitleaks_findings": 0,
+    "sentinel_seen": null,
+    "tavily_pattern_matches": 0,
+    "texts": 3
+  },
+  "limits": {
+    "cpus": "1",
+    "memory": "1g"
+  },
+  "logs": {
+    "asgi_exceptions": 0,
+    "graceful_timeout_cancelled": false,
+    "lines": 0,
+    "shutdown_complete": false,
+    "tracebacks": 0
+  },
+  "passed": true,
+  "platform": "linux/amd64",
+  "purpose": "SIGTERM 0.3 s after start, while uvicorn still imports the app and has no handler yet: tini passes it on, so the container must stop at once (K1).",
+  "report_gitleaks_findings": 0,
+  "scenario": "sigterm-during-startup",
+  "startup_sigterm": {
+    "exit_code": 0,
+    "oom_killed": false,
+    "running": false,
+    "sigterm_after_seconds": 0.3,
+    "stopped_after_seconds": 0.086
+  }
+}

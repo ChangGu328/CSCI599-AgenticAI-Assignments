@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "fb1ba4537b30bc6bdc630085cad8097cbce4752f",
+  "id": "01793163443274280000-3379a03a4bff",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "verify_container.py: when docker exec cannot start a process, PID 1 is read from the host with docker top (Rosetta wrapper removed), and the report records which way it was read; parser test fails on fb1ba45.",
+  "timestamp_utc": "2026-10-28T04:57:23.274295+00:00"
+}

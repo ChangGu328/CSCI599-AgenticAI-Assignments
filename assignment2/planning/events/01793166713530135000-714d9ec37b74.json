@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T055134Z-m7-m6-merged-run-the-gate.md",
+      "sha256": "52cfda7e7e9a7304b2501067f63d7eab4efe145ece460679008a358f275b081e"
+    }
+  ],
+  "git_commit": "4831671860201e0b6176ec297e64b4d274fcba19",
+  "id": "01793166713530135000-714d9ec37b74",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator instruction (05:5xZ): M6 merged to main as 02d9a38 (PR #31, 05:49:21Z; app code identical to frozen faf028b); merge origin/main into a2/m7-container with a merge commit, run the full M7 gate on both platforms with the run scenarios (stream-at-sigterm must now pass), then keyed run B under the pre-approved USD 0.60 cap, then the completion record, STATUS, exact-head checks, and the draft PR comment.",
+  "timestamp_utc": "2026-10-28T05:51:53.530152+00:00"
+}

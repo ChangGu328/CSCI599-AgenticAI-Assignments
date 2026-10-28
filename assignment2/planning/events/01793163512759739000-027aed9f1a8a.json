@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-provisional-checks-v3-20261028.json",
+      "sha256": "876111f96f7773e24715a899cce75cc4376602121c2578db02182e72b0d77200"
+    }
+  ],
+  "git_commit": "8e9f09d2b728d7d84fea0053e7588bcbf627d9be",
+  "id": "01793163512759739000-027aed9f1a8a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M7 provisional checks summary v3 (supersedes v2): adds the linux/amd64 run scenarios under emulation at 048be82 and 8e9f09d: no-keys, read-only, read-only-no-tmp (PID 1 read with docker top), tavily-unreachable, no-network, port-9090, and sigterm-during-startup pass; stream-at-sigterm fails as expected until M6's K8 fix. With v2's results, every provisional M7 check passed on both platforms except that intentional one. Not done: run B and the post-M6 gate. Spend USD 0.",
+  "timestamp_utc": "2026-10-28T04:58:32.759764+00:00"
+}

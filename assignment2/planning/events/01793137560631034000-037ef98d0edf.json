@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T214516Z-prepare-m7-container-in-parallel.md",
+      "sha256": "ef6cabddd458c4103938f8aa437b54b4c254124ca8b26aa75b487bfc67857e64"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793137560631034000-037ef98d0edf",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decision relayed by the coordinator (21:37:53Z): prepare M7's container early on a2/m7-container (Dockerfile, .dockerignore, .gcloudignore, container checks); after M6 merges, rebuild and re-verify on the final code; risk of rework if M6 changes dependencies or startup. Same answer: M5 page fixes in their own M6 session, sealed held-out suites, a coordinator rubric gap audit, and the D8 SSE pre-check and GCP preparation now (coordinator-run; reconfirms D6 and D11).",
+  "timestamp_utc": "2026-10-27T21:46:00.631073+00:00"
+}

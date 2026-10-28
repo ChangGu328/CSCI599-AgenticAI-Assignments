@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0055-snapshot-v2-20261028.md",
+      "sha256": "5f67d5d1cf81ec095fff7ff854935dd321ca2c97f96dd875c61955fcb551be60"
+    }
+  ],
+  "git_commit": "878c426e7cc79b2bb686a1d9281e7c40e6ce39b3",
+  "id": "01793157202271870000-80f2082563d7",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0055 updated: run B's battery rule (owner decision 03:00:29Z) and the amd64 base-lookup finding with its fix.",
+  "timestamp_utc": "2026-10-28T03:13:22.271885+00:00"
+}

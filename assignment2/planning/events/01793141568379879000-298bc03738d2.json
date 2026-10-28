@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0054-snapshot-20261027.md",
+      "sha256": "9e6408ccd747768cd279874c317a127ad2d151182c66b744194318ed539ee1a2"
+    }
+  ],
+  "git_commit": "44a021ec35cfc8b79e0f481b6b33d5cc0e039bca",
+  "id": "01793141568379879000-298bc03738d2",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0054: M7 findings from the first image runs: the unanchored .gcloudignore rule (fixed), Gitleaks' default rules skipping site-packages and .bin files by name (full-coverage rescan with RECORD and in-image .pyc recompile review), a Linux-only E2BIG failure in test_marker_patterns (the child now reads its code from stdin; no src change), the warm-up needing an OpenAI key to open the index (no change), and the first local measurements.",
+  "timestamp_utc": "2026-10-27T22:52:48.379902+00:00"
+}

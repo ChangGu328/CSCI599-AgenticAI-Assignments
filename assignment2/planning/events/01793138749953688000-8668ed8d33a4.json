@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "4ca8b0c3a50547137962de7bc03ad060c85423ea",
+  "id": "01793138749953688000-8668ed8d33a4",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M7 static deliverables: Dockerfile, .dockerignore, .gcloudignore, scripts/verify_container.py (contract, context, image, run, suite), tests/test_verify_container.py (T-CON-01 plus mutation tests), docs/sections/deployment.md, and the verifier added to mypy's file list. No src/ change. Docker was not running, so no image was built yet.",
+  "timestamp_utc": "2026-10-27T22:05:49.953699+00:00"
+}
