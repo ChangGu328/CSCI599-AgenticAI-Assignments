@@ -17,7 +17,10 @@
   revision v6). Section 8 (K8 server shutdown and the coordinator-approved T-UI-01 test
   change) was added
   ([prompt record](../prompts/2026-10-28T020253Z-m6-k8-shutdown-and-t-ui-01-option-a.md);
-  revision v7).
+  revision v7). Section 9 (corrections after the M6 freeze; superseding the F7 table
+  text of Section 2 and the limit wording of item F in Section 7) was added
+  ([prompt record](../prompts/2026-10-28T052016Z-m6-post-freeze-followups.md);
+  revision v8).
 - Relevant milestone: M6 (page). Findings R24 and the coordinator's review of `f1816c4`
   (F1 to F21, C22 to C25, in `review.json` file order). Checks T-UI-02, T-UI-03, T-UI-04,
   T-UI-06, T-UI-07.
@@ -284,6 +287,25 @@ statements supersede them.
   shows that clicking the URL example only fills the question box: no navigation and
   no fetch beyond `health` and, once sent, `api/chat`. Mutations that fetch the URL or
   navigate to it on click make that test fail.
+
+## 9. Corrections after the M6 freeze (supersede parts of Sections 2 and 7)
+
+- **F7 tables (Section 2).** The claim that the table rule was bounded and linear did
+  not hold at `416dca7`: padding every row to the header's cell count made a wide
+  header over many short rows quadratic (finding 1 of the coordinator's review of
+  `f1816c4..416dca7`; a 16,003-character answer built 3,004,005 elements). Since
+  `c3221ce`, a header over 64 columns is not a table and stays text, a short row gets
+  one empty cell spanning its missing columns (`colspan` when two or more) instead of
+  one cell per column, and cells past the header's count are dropped; a row so creates
+  at most its own cells plus one. Evidence: `planning/evidence/m6-ui-table-bound-20261028.json`.
+- **Item F limit wording (Section 7).** Besides a limit of 0, a limit that M6's real
+  component reports as `null` (off) reads as no limit since `802ff9b`. Evidence:
+  `planning/evidence/m6-ui-merge-fix-20261028.json`.
+- **Freeze records.** `802ff9b` is that page change (it also settles the finding-7 nit
+  "a disabled limit should read no limit"), not part of the harness-test fix, which is
+  `02d7541` alone; the freeze head therefore holds the table fix, the harness test fix,
+  and this one wording fix. Correction record:
+  `planning/evidence/m6-ui-freeze-scope-correction-20261028.json`.
 
 ## Consequences
 
