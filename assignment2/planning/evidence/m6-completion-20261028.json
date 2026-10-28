@@ -1,0 +1,59 @@
+{
+  "captured_at_utc": "2026-10-28T05:42:58.949983+00:00",
+  "milestone": "M6",
+  "title": "Durable state, resilience, and behavior acceptance",
+  "record": "M6 completion record, written after runs 1 to 3",
+  "branch": "a2/m6-state-acceptance",
+  "base_commit": "d528e58",
+  "frozen_commit": "faf028bfad0fef29e7e67a386f9a86c6ed912663",
+  "freeze_record": "planning/evidence/m6-freeze-20261028.json (commit aa737ed)",
+  "scope_statement": "Suite A's result applies to the frozen build faf028b, before the minor page fixes (a 409 after a reload, a duplicated tab, restore and truncation wording, 360 px overflow, nits) that follow in a separate change before M8 deploys; M8's sealed suite B is the final acceptance (owner, 2026-10-28T04:54:42Z). The 802ff9b null-limit wording (review finding 7) is included in the freeze; review findings 2 to 6 and 8 are not (coordinator verdict, 2026-10-28T05:20Z).",
+  "key_commits": {
+    "state_store_and_degrade": "dffec86 (P1, P2), bf97c27 (G3), eb462aa (P15)",
+    "page_merges": "0dde29a (a2/m6-ui-fixes at 416dca7), 57b18a7 (1eec57f), 39cb31c (de3596c, the freeze head)",
+    "rubric_audit_items_adr_0044": "892c1c1 G36, 2c8f61a G16, 631c52a G74, 71f2445 and 3bd8c26 G40, f103ced G65, d851b33 G44, ed2bb67 G4, bf97c27 G3, 893e3ad G60, 41d991f and 43bdb24 G84 (ADR 0045), 21af799 G1/G68, da7021b G70/G78",
+    "k8": "67446e7 (ADR 0046), 359dfe1 (ADR 0047)",
+    "freeze": "aa737ed"
+  },
+  "decisions": [
+    "ADR 0040",
+    "ADR 0041",
+    "ADR 0042",
+    "ADR 0043",
+    "ADR 0044",
+    "ADR 0045",
+    "ADR 0046",
+    "ADR 0047",
+    "ADR 0048 and ADR 0049 (session a2-m6-ui)"
+  ],
+  "exit_checks": {
+    "T-STATE-01": "pass: emulator v2 (m6-firestore-emulator-v2-20261028.json, conformance, cross-process, every state check including oversize_turn) and live once on csci599-agenticai-510708 (m6-firestore-live-v1-20261028.json: 110 writes, cleanup verified, USD 0)",
+    "T-ORCH-05": "pass: the fault matrix (including the orchestration rows) and tests/app/test_m6_orchestration_errors.py",
+    "T-MCP-04": "pass: offline in the fault matrix; live part run 3 (m6-run3-mcp-faults-20261028.json: call_502, call_dropped, unreachable)",
+    "T-REL-01": "pass: the fault matrix (dependency rows by startup, request, shutdown; SIGTERM cells; usage-limit cells)",
+    "T-REL-02": "pass offline (tests/app/test_m6_concurrency.py); live is M8's",
+    "T-REL-03": "pass: tests/app/test_m6_bounds.py, test_m6_loop_guard.py, test_m6_usage_limits.py",
+    "T-SEC-05": "pass: tests/app/test_m6_untrusted.py",
+    "T-SEC-03": "pass, including the stored-state clause: tests/app/test_m6_state_scrub.py",
+    "T-LIVE-03": "FAIL (recorded unchanged): run 1, suite A local (m6-run1-heldout-20261028.json): 12 of 12 cases ran, 9 passed, 42 of 45 criteria. Failing: A01-c4 (an evaluator gap: the frozen evaluator gives the judge no /health reading from before turn 1), A04-c2 (PEP 572 summary without Python 3.8), A08-c1 (PEP 498 answer without Python 3.6)",
+    "GT-01 to GT-18": "pass: run 2 (m6-run2-grader-tasks-20261028.json), all 18 tasks, including the pre-registered G68 criterion on the page's real-time example",
+    "T-UI-01, T-UI-02, T-UI-03, T-UI-04, T-UI-06 (page part), T-UI-07": "pass: the browser recheck over the real backend routes (m6-browser-recheck-merge-0dde29a-20261028.md) and the page part of run 2"
+  },
+  "spend": {
+    "run_1_usd": 0.604342,
+    "run_2_usd": 0.543706,
+    "run_3_usd": 0.060559,
+    "total_usd": 1.208607,
+    "cap_usd": 3.2,
+    "live_firestore_usd": 0
+  },
+  "tests": "at the frozen code (57b18a7 and later, code unchanged): pytest 1086 passed with 369 subtests, no xfail; unittest OK; ruff, format, and mypy pass (see the exact-head check set)",
+  "not_done_or_not_verified": [
+    "T-LIVE-03 failed on suite A by the suite's rule (9 of 12 cases); whether M6 counts as complete with that result is the owner's decision; M8's sealed suite B is the final acceptance.",
+    "The minor page items (review findings 2 to 6 and 8) are fixed after the freeze in a separate change before M8 deploys.",
+    "The AGENTS.md loop-guard sentence (ADR 0025) still awaits the owner's direct answer.",
+    "M8: instance replacement (T-LIVE-07), the TTL policy, --session-affinity, the deploy-time firestore assertion, the live spoofed X-Forwarded-For probe, and the owner's confirmation of the limit defaults.",
+    "The 503 for a new chat during shutdown was not rechecked in the browser (unit-tested)."
+  ],
+  "passed": false
+}

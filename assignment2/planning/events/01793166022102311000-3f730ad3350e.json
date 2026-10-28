@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-run1-heldout-20261028.json",
+      "sha256": "b478f53b27a526e5481b925462f37884995023da1959b6b7580a41b741ab2b6a"
+    }
+  ],
+  "git_commit": "ff037d57992269dd7a537eed635d2530f2f01e4b",
+  "id": "01793166022102311000-3f730ad3350e",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Run 1, T-LIVE-03 local (held-out suite A, sha256 f06befb4..., on the frozen build faf028b; freeze digests rechecked unchanged before the run; recorder label m6-run1-heldout; report planning/evidence/m6-run1-heldout-20261028.json, recorded unchanged): FAIL by the suite's rule. All 12 cases ran, none skipped; 9 of 12 cases and 42 of 45 criteria passed. Failing: A01-c4 (a /health reading just before turn 1 is not in the turn records the frozen evaluator gives the judge, so the judge could not confirm it: an evaluator gap, recorded as a fail), A04-c2 (the PEP 572 summary does not say Python 3.8), A08-c1 (the PEP 498 answer does not say Python 3.6). Spend USD 0.604342 of the cap 1.60 (turns 0.455742, judge 0.1486), 11 Tavily calls. No code was changed after the freeze. Owner scope: this result applies to the frozen build before the minor page fixes; M8's sealed suite B is the final acceptance.",
+  "timestamp_utc": "2026-10-28T05:40:22.102346+00:00"
+}

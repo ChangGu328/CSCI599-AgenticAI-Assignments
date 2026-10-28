@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-run2-grader-tasks-20261028.json",
+      "sha256": "6a949321912b9ed8d7ff80997592834aff2b9f1b8acd17fde99509da85b04369"
+    }
+  ],
+  "git_commit": "ff037d57992269dd7a537eed635d2530f2f01e4b",
+  "id": "01793166113129736000-5c59173a0629",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Run 2, GT-01 to GT-18 in the built-in browser against the frozen build with real providers and Tavily (planning/evidence/m6-run2-grader-tasks-20261028.json): PASS, all 18 tasks. Highlights: GT-03 (the page's real-time example) ended answered with no loop-guard Notes after 7 MCP calls (the pre-registered G68 criterion); GT-18 reload restored 3 turns and the follow-up used 6 earlier messages; GT-06 matches a direct database count (11); GT-08 ran two agents in one turn; GT-13 Reset showed no leakage; GT-14 two tabs streamed in their own sessions; GT-16 the real supervisor routed a URL to the Summary Agent, which read it with tavily_extract and cited it W1; GT-17 pasted text summarized with '(your text)'; GT-15 every observed trace type and routing rule matches the docs sections, and all 51 route decisions went to the primary provider. Spend USD 0.543706 of the cap 1.20; every pre-turn guard passed (AC power, frozen paths unchanged, caffeinate, no new Sleep entry). M6 paid spend: USD 1.208607 of the total cap 3.20.",
+  "timestamp_utc": "2026-10-28T05:41:53.129762+00:00"
+}
