@@ -1,0 +1,50 @@
+{
+  "captured_at_utc": "2026-10-28T00:14:41.725402+00:00",
+  "check": "Browser recheck of ADR 0049 items A to C (R24 progress lines and the review fixes of f1816c4) in the Claude desktop app's built-in browser over LABELED TEST DOUBLES (T-UI-02, T-UI-03, T-UI-04, T-UI-06 progress, T-UI-07); item D (P1 memory statuses) is checked separately once it lands",
+  "mode": "browser (offline: no provider, Tavily, or embedding call)",
+  "git_commit": "c15ee13 for the turns (static/app.js as at 49f210a); the table-cell CSS fix found here was committed as 49f210a and rechecked at that file",
+  "served_app_js_sha256_prefix": "dd85a6b73781285b (read in the browser with crypto.subtle; equal to the committed file)",
+  "harness": {
+    "server": "tests/app/serve_ui_doubles.py on 127.0.0.1:8771 (default word delay and 2 s stop unwind): the production create_app, graph, SSE layer, and static page over scripted chat models and the in-process fake Tavily MCP server. Triggers used: an ordinary web question, an ordinary corpus question, and 'simulate m6 blocks' (dc534e9).",
+    "browser": "built-in browser pane, desktop size and the 375x812 mobile preset; a second tab on /health (same origin, served without the page's Content Security Policy) for the real-DOM timings, because the page's CSP blocks evaluating code, as intended",
+    "driving": "Questions were typed and sent with Enter; Stop and Reset were clicked. JavaScript only read the DOM, sampled the answer bubble and status every 100 ms, and, in the /health tab, timed the page's own renderAnswer slice."
+  },
+  "results": {
+    "R24_progress_lines": {
+      "passed": true,
+      "observed": [
+        "Web question 'What is the latest Python news?': the answer bubble showed, in order, 'The supervisor is choosing the next step...', 'The supervisor chose the Research Agent: current events are not in the corpus', 'Research Agent started: find current Python news', 'Research Agent searched the web for \"latest Python release\": 2 results.', 'The supervisor is choosing the next step...' (a screenshot shows them as arrow-prefixed muted lines under the status line).",
+        "The lines were visible from the first sample after sending until the first answer token; the next sample showed the answer ('Latest release. ...') and no progress line. Status 'Answered in 5.4 s. First words after 2.9 s.'",
+        "The two lines between the second routing and the first token ('chose to write the final answer', 'Writing the final answer...') last under 100 ms with the doubles and were not caught by the 100 ms sampler; the page-flow test covers them."
+      ]
+    },
+    "R24_stop_clears_and_F13": {
+      "passed": true,
+      "observed": "Corpus question stopped 0.3 s after sending, during the supervisor's routing call: the progress line 'The supervisor is choosing the next step...' had shown; after Stop the answer bubble is empty with no progress line; 'Agents invoked: none (stopped before the supervisor chose an agent)' above one routed LLM call row (the review found 'none (the turn did not run)' at f1816c4 in this case; not rerun here on f1816c4); status 'Stopped after 0.3 s.'; Citations 'This answer was stopped before its sources were sent.'"
+    },
+    "F7_blocks_and_F1": {
+      "passed": true,
+      "query": "simulate m6 blocks: compare PEP 1 and PEP 3",
+      "observed": "The answer rendered a level-5 heading 'Comparing two PEPs'; a bordered table with header PEP | Topic (centered) | Lines (right-aligned) and rows holding [S1]/[S3] chips; a blockquote with a left bar; a thematic break; the setext heading 'Forwarding'; and 'Forward **kwargs via g(**kwargs); see PEP 692 [S1].' with only 'PEP 692' bold. No raw pipe, '>' or '---' is visible."
+    },
+    "F7_mobile": {
+      "passed": true,
+      "observed": "At 375x812 the page has no horizontal scroll (scrollWidth 375). The first check showed header words broken mid-word ('PE P', 'Line s') because the answer allows breaking anywhere; table cells now keep whole words (49f210a, overflow-wrap: break-word), rechecked: headers 'PEP', 'Topic', 'Lines' on one line each, table 261 px inside its 261 px wrapper."
+    },
+    "F10_reset": {
+      "passed": true,
+      "observed": "After a cited turn the hidden empty-panel text was 'This answer cites no sources.'; after Reset: no turn, 'citations-turn' empty, and the panel shows 'Sources cited in the selected answer appear here.' (the page's initial text)."
+    },
+    "F15_health": {
+      "passed": true,
+      "observed": "Health row 'degraded Corpus vector index - index present, opened: ok, no query-embedding key' (f1816c4 showed only 'index present, opened: ok')."
+    },
+    "F17_real_dom": {
+      "passed": true,
+      "observed": "Chrome/152.0.7977.167: the final renderAnswer builds fenced code blocks of 1,000, 4,000, 16,000 lines (49,897, 202,897, 820,897 characters) in 0.9, 1.2, 1.5 ms; the old per-line 'code.textContent +=' loop on the same lines takes 7.3, 116.6, 732 ms. Tables of 500, 2,000, 8,000 rows render in 5.5, 10.4, 27.2 ms; quote runs in 1.1, 2.1, 6.4 ms."
+    }
+  },
+  "not_checked_in_the_browser": "F9/C23 and F12 need a graph failure at a point the doubles cannot produce (after a finish route, or a checkpoint write failure after the answer); they are covered by page-flow tests and by replaying the reviewers' real-backend frames (m6-ui-review-fixes-probes-20261027.json). F3, F4/F21, F5/F20, C24, F6 and F8 are renderer cases covered by tests and the reviewers' probes.",
+  "screenshots": "Kept outside Git (Claude session tool-results folder); they show only test-double content.",
+  "passed": true
+}

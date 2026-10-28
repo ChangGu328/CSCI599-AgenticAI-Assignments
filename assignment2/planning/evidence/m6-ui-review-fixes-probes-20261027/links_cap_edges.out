@@ -1,0 +1,7 @@
+head bare_at_bound_then_period: anchors=1 href(len 2056) ends "aaaaaaaaaaaa" | text starts "The signed link is https://example.com/a" ends "aaaaa. Use it today."
+head bare_at_bound_then_dots: anchors=1 href(len 2055) ends "aaaaaaaaaaaa" | text starts "The signed link is https://example.com/a" ends "aaa... Use it today."
+head long_link_with_apostrophe: anchors=0  | text starts "See [Moore's law](https://en.wikipedia.o" ends "xxxxxxxxxxxx) today."
+base bare_at_bound_then_period: anchors=0  | text starts "The signed link is https://example.com/a" ends "aaaaa. Use it today."
+base bare_at_bound_then_dots: anchors=0  | text starts "The signed link is https://example.com/a" ends "aaa... Use it today."
+base long_link_with_apostrophe: anchors=1 href(len 35) ends "g/wiki/Moore" | text starts "See [Moore's law](https://en.wikipedia.o" ends "xxxxxxxxxxxx) today."
+url1 length 2056, url2 length 2146

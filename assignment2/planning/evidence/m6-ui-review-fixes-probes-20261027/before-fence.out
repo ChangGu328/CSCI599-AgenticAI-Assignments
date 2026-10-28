@@ -1,0 +1,43 @@
+app.js at ca5ade7: 69563dace8d280f4
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___________ test_fences_under_tab_indented_and_blank_separated_items ___________
+
+    def test_fences_under_tab_indented_and_blank_separated_items() -> None:
+        """F6: a tab-indented fence deeper than a sub-list marker stays in the sub-item
+        (indents compare in columns, as at d528e58 and in CommonMark). F8: a blank line
+        before a list item's fence does not end the list at the next indented line."""
+        tabs = (
+            "1. Install the tools:\n\t- on Linux\n\t\t```\n\t\tpip install example\n\t\t```\n2. Run it"
+        )
+        minimal = "- a\n  - b\n\t```\n\tcode\n\t```"
+        outer_tab = "1. a\n\t- b\n\t```\n\tcode\n\t```\n2. c"
+        blank = "1. Install:\n\n   ```bash\n   pip install x\n   ```\n   Then run it.\n2. Next"
+        out = run({"tabs": tabs, "minimal": minimal, "outer_tab": outer_tab, "blank": blank})
+        code = '<pre class="code-block"><code>{}\n</code></pre>'
+>       assert f"<li>on Linux{code.format('pip install example')}</li>" in out["tabs"]["html"]
+E       assert '<li>on Linux<pre class="code-block"><code>pip install example\n</code></pre></li>' in '<div><ol><li>Install the tools:<ul><li>on Linux</li></ul><pre class="code-block"><code>pip install example\n</code></pre></li><li>Run it</li></ol></div>'
+
+tests/app/test_page_render.py:541: AssertionError
+______________________ test_a_code_block_text_is_set_once ______________________
+
+    def test_a_code_block_text_is_set_once() -> None:
+        """F17: appending to a code element's text per line is quadratic in a real browser;
+        the lines are collected and the text set once, also for a fence still open while
+        the answer streams."""
+        body = "".join(f"line {n}\n" for n in range(300))
+        out = run({"closed": f"```\n{body}```\nAfter.", "open": f"```py\n{body.rstrip()}"})
+        for name in ("closed", "open"):
+>           assert out[name]["codeSets"] == [1], name
+E           AssertionError: closed
+E           assert [300] == [1]
+E             
+E             At index 0 diff: 300 != 1
+E             Use -v to get more diff
+
+tests/app/test_page_render.py:558: AssertionError
+=========================== short test summary info ============================
+FAILED tests/app/test_page_render.py::test_fences_under_tab_indented_and_blank_separated_items
+FAILED tests/app/test_page_render.py::test_a_code_block_text_is_set_once - As...
+2 failed in 0.22s
+pytest exit: 1

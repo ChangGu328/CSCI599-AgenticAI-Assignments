@@ -1,0 +1,3 @@
+bare_cut_before_paren | input URL chars: 2060 | href: 2056 chars, ends ...aaaaaaaaaaaa | shown text tail: "aaaaaaaaaaaaaaaaaaaaaaa(b)c for details."
+link_cut_before_paren | input URL chars: 2061 | href: 2056 chars, ends ...aaaaaaaaaaaa | shown text tail: "aaaaaaaaaaaaaaaaaaaaaa(b)c) for details."
+bare_cut_before_letter | input URL chars: 2058 | href: none | shown text tail: "aaaaaaaaaaaaaaaaaaaaaaaaabc for details."
