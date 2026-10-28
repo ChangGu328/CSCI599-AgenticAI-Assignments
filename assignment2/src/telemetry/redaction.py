@@ -77,6 +77,13 @@ _CREDENTIAL_ASSIGNMENT = re.compile(
     r"((?:tavily)?api[-_]?key|access[-_]?token|secret)=(?!\[)([^&\s'\"]+)", re.IGNORECASE
 )
 MAX_STRING_CHARS: Final = 20_000
+# Message fields besides `content` that can carry text (LangChain message classes).
+MESSAGE_TEXT_FIELDS: Final = (
+    "additional_kwargs",
+    "response_metadata",
+    "tool_calls",
+    "invalid_tool_calls",
+)
 # A run of at least this many characters that matches the start of a configured secret
 # is masked too, so a key that a model's output cut short never shows (final-review C1,
 # ADR 0040). No ordinary text matches 12 characters of a key.
@@ -168,11 +175,13 @@ class Redactor:
 
     def deep_scrub(self, value: Any) -> Any:
         """A copy of `value` with every string scrubbed (no length cap), through dicts,
-        lists, tuples, and message contents; other objects are returned unchanged.
+        lists, tuples, and messages; other objects are returned unchanged.
 
         Used on conversation state before it is stored, so a credential that reached
         an answer, an agent result, or a tool output is never checkpointed (ADR 0040
-        P15)."""
+        P15). A message's content and every field that carries text besides it are
+        scrubbed: the stored answer keeps its citations (web titles and URLs) in
+        `additional_kwargs` (review findings B3, B8)."""
         if isinstance(value, str):
             return self.scrub(value)
         if isinstance(value, Mapping):
@@ -183,7 +192,12 @@ class Redactor:
             return tuple(self.deep_scrub(item) for item in value)
         content = getattr(value, "content", None)
         if isinstance(content, str | list) and callable(getattr(value, "model_copy", None)):
-            return value.model_copy(update={"content": self.deep_scrub(content)})
+            update = {
+                name: self.deep_scrub(getattr(value, name))
+                for name in MESSAGE_TEXT_FIELDS
+                if getattr(value, name, None)
+            }
+            return value.model_copy(update={**update, "content": self.deep_scrub(content)})
         return value
 
     def text(self, value: str) -> str:
