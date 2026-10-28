@@ -10,6 +10,8 @@ Routes:
   (`src.api.health`).
 - `GET /api/chunks/{chunk_id}` returns one corpus chunk, so a citation's chunk ID
   opens the exact text the answer cited.
+- `GET /api/sessions/{session_id}/messages` returns a session's stored conversation,
+  so a reloaded page continues it (`src.api.history`, ADR 0044).
 
 Startup never depends on a network call and never raises (REL-01): settings fall
 back to defaults, the graph is built from local facts only, and any failure is
@@ -59,8 +61,15 @@ from src.api.chat import (
     unavailable_frames,
 )
 from src.api.health import health_payload
+from src.api.history import MEMORY_UNAVAILABLE, MemoryUnavailable, session_history
 from src.api.runtime import LoadedSettings, Runtime, RuntimeHolder, build_runtime, load_settings
-from src.api.schemas import MAX_QUERY_CHARS, ChatRequest, new_session_id
+from src.api.schemas import (
+    MAX_QUERY_CHARS,
+    SESSION_ID,
+    SESSION_ID_MESSAGE,
+    ChatRequest,
+    new_session_id,
+)
 from src.api.sse import FRAME_EVENTS, MEDIA_TYPE, STREAM_HEADERS, finite
 from src.config import ASSIGNMENT_ROOT
 from src.data.sql_tool import connect_readonly
@@ -489,6 +498,42 @@ def create_app(
         except BaseException:
             gate.leave(session_id, token)
             raise
+
+    @app.get("/api/sessions/{session_id}/messages")
+    async def session_messages(session_id: str) -> JSONResponse:
+        """The stored conversation of one session (G60, ADR 0044; src.api.history)."""
+        if not SESSION_ID.fullmatch(session_id):
+            return JSONResponse(
+                {"error": "invalid_request", "message": SESSION_ID_MESSAGE},
+                status_code=422,
+                headers=NO_STORE,
+            )
+        runtime = holder.get()
+        if runtime is None:
+            return JSONResponse(
+                {
+                    "error": "service_unavailable",
+                    "message": "The assistant could not start its components "
+                    f"({holder.error or 'unknown'}). /health shows which dependency is "
+                    "affected.",
+                },
+                status_code=503,
+                headers=NO_STORE,
+            )
+        try:
+            payload = await session_history(
+                runtime, session_id, busy=session_id in gate, redactor=redactor()
+            )
+        except MemoryUnavailable as error:
+            return JSONResponse(
+                {
+                    "error": "memory_unavailable",
+                    "message": MEMORY_UNAVAILABLE.format(kind=error.kind),
+                },
+                status_code=503,
+                headers=NO_STORE,
+            )
+        return JSONResponse(finite(payload), headers=NO_STORE)
 
     @app.get("/api/chunks/{chunk_id}")
     async def chunk(chunk_id: str) -> JSONResponse:

@@ -22,7 +22,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 MAX_QUERY_CHARS: Final = 8_000
 SESSION_ID_PATTERN: Final = r"[A-Za-z0-9_-]{8,64}"
-_SESSION_ID: Final = re.compile(SESSION_ID_PATTERN, re.ASCII)
+SESSION_ID: Final = re.compile(SESSION_ID_PATTERN, re.ASCII)
+SESSION_ID_MESSAGE: Final = "session_id must be 8 to 64 characters of letters, digits, '-' or '_'."
 
 
 def _encodable(text: str) -> bool:
@@ -70,8 +71,6 @@ class ChatRequest(BaseModel):
     def _session_format(cls, value: str | None) -> str | None:
         if value is None or value == "":
             return None
-        if not _SESSION_ID.fullmatch(value):
-            raise ValueError(
-                "session_id must be 8 to 64 characters of letters, digits, '-' or '_'."
-            )
+        if not SESSION_ID.fullmatch(value):
+            raise ValueError(SESSION_ID_MESSAGE)
         return value

@@ -28,6 +28,7 @@ names what is missing, and answers degrade with a notice.
 | `POST /api/chat` | One chat turn, streamed as Server-Sent Events |
 | `GET /health`, `HEAD /health` | Per-dependency status; HTTP 200 also when degraded |
 | `GET /api/chunks/{chunk_id}` | The text of one corpus chunk, so a citation opens what it cites |
+| `GET /api/sessions/{session_id}/messages` | A session's stored conversation, so a reloaded page continues it (Section 3a) |
 
 All URLs in the page are relative, so the same files work behind any host.
 
@@ -91,6 +92,31 @@ Guarantees:
   this holds at most a character for one chunk. A run of 12 or more characters that
   matches the start of a configured credential is masked too, so a key cut short
   never shows (final-review C1, ADR 0040). Non-finite numbers are sent as `null`.
+
+## 3a. `GET /api/sessions/{session_id}/messages`
+
+A reload continues the conversation (rubric audit G60, owner decision of
+2026-10-27T23:45:48Z, ADR 0044). The page keeps its session ID per tab, reads this
+route after a reload, and shows the stored turns; the next question continues the
+same session, so the model sees the earlier turns. Reset makes a new ID first, so
+a reload after Reset restores the new, empty session. The route reads the
+conversation store once (at most 5 seconds) and never starts a turn.
+
+- 200, `Cache-Control: no-store`: `session_id`, `status` (`ok`, or `empty` when
+  nothing is stored for the ID: never used, expired 30 days after its last turn on
+  Firestore, dropped from in-process memory, or held by another instance when memory
+  is in-process), `memory` (`backend`, `durable`), `busy` (a turn for the session is
+  streaming on this instance; the messages are those saved before it),
+  `stored_messages`, `truncated`, and `messages`, oldest first: `role` (`user` or
+  `assistant`), `turn_id`, `text` (the answer as the user saw it, with its markers
+  and Notes), and for answers `citations` (the fields of the `citation` frames).
+- Bounds: the last 40 messages and 20,000 characters per text (a cut text ends with
+  " [...]"; `truncated` is then true). Every value passes the redactor.
+- 422 `invalid_request` for a malformed ID; 503 `memory_unavailable` when the store
+  cannot be read (the conversation continues, and each answer says whether it used
+  earlier turns); 503 `service_unavailable` when the runtime cannot start.
+- A session ID is a bearer value, as for `POST /api/chat`: whoever holds it can
+  continue the conversation. The page mints 128-bit random IDs.
 
 ## 4. `GET /health`
 

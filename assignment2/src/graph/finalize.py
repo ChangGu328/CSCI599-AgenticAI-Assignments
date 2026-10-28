@@ -226,6 +226,14 @@ def _stream_text(tracer: Tracer, text: str, provider: str | None) -> None:
         tracer.stream("token", text=piece, provider=provider)
 
 
+def assistant_message(answer: str, turn_id: str, citations: list[dict[str, Any]]) -> AIMessage:
+    """The stored answer. It carries the turn's citations, so a restored conversation
+    can show them again (rubric audit G60, ADR 0044); models see only its text."""
+    return AIMessage(
+        content=answer, id=f"{turn_id}-assistant", additional_kwargs={"citations": citations}
+    )
+
+
 FALLBACK_UNAVAILABLE: Final = (
     "The final answer step was unavailable, and the agents' results could not be shown. "
     "Please try again."
@@ -261,7 +269,7 @@ def _after_error(state: AgentState, error: Exception, tracer: Tracer) -> dict[st
             tracer.stream("citation", **citation)
         tracer.emit("node_end", node="finalize", status="fallback", citations=len(citations))
     return {
-        "messages": [AIMessage(content=answer, id=f"{state.get('turn_id')}-assistant")],
+        "messages": [assistant_message(answer, str(state.get("turn_id")), citations)],
         "final_answer": answer,
         "citations": citations,
         "answer_status": "fallback",
@@ -424,7 +432,7 @@ def _make_compose(deps: GraphDeps) -> FinalizeNode:
             tracer.stream("citation", **citation)
         tracer.emit("node_end", node="finalize", status=status, citations=len(citations))
         return {
-            "messages": [AIMessage(content=answer, id=f"{state['turn_id']}-assistant")],
+            "messages": [assistant_message(answer, state["turn_id"], citations)],
             "final_answer": answer,
             "citations": citations,
             "answer_status": status,
