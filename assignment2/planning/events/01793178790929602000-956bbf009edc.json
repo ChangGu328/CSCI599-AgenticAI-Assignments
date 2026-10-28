@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-fixes-exact-head-checks-d790c93-20261028.json",
+      "sha256": "be5d3affac09b1c26f8be8831ecf22e74bd04ad964b256a87347b622ebaf739a"
+    }
+  ],
+  "git_commit": "d790c93cf43454e001a99efb00609b87b9feb817",
+  "id": "01793178790929602000-956bbf009edc",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "a2/m6-fixes exact-head local check set at d790c93, after merging main 8574668 (planning/evidence/m6-fixes-exact-head-checks-d790c93-20261028.json): unittest 109 OK; pytest 1271 passed and 1 environment-dependent skip (M7's Docker base-platform test); ruff, format (492 files), and mypy (78 files) pass; workflow.py check passes; Gitleaks finds no leaks on the Assignment 2 history and the full history with the reviewed baseline; the standalone export gives 1270 passed and 2 skips (the by-design one and the same Docker skip) and its workflow check passes. This commit adds only this record and the check's ledger files.",
+  "timestamp_utc": "2026-10-28T09:13:10.929623+00:00"
+}
