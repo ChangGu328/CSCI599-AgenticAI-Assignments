@@ -1,0 +1,107 @@
+{
+  "schema": "a2-m8-completion/1",
+  "recorded_at": "2026-10-28T11:43:18+00:00",
+  "milestone": "M8 Cloud Run deployment and live verification",
+  "branch": "a2/m8-cloud-run",
+  "milestone_status": "in_progress. Every exit check ran. T-LIVE-03 (live) failed by the suite's every-case rule and is disclosed unchanged by the owner's decision of 2026-10-28T11:34:56Z (no fix, no rerun, no re-acceptance). A milestone is complete only when all of its exit checks pass, so this record does not move M8 to complete; any change to M8's status is the owner's decision.",
+  "service": {
+    "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+    "revision_now": "csci599-a2-00004-czm",
+    "image": "sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411",
+    "built_from": "8016915 (Cloud Build 2e7daa65); every M8 revision serves this image",
+    "instances": "minimum 1, maximum 3 through grading (owner, 2026-10-28T11:09:56Z); the acceptance checks ran at minimum 0",
+    "usage_limits": "120 turns per hour per client address; USD 5.00 per day per instance"
+  },
+  "t_live_03": {
+    "result": "failed and disclosed",
+    "suite": "sealed held-out suite B, run once through src.eval.heldout --live with the frozen judge",
+    "target_revision": "csci599-a2-00002-ngw (same image)",
+    "started_at": "2026-10-28T11:13:31Z",
+    "finished_at": "2026-10-28T11:18:54Z",
+    "counts": {
+      "cases": 12,
+      "ran": 12,
+      "passed": 11,
+      "failed": 1,
+      "inconclusive": 0,
+      "system_errors": 0,
+      "skipped": 0,
+      "not_reached": 0,
+      "criteria": 43,
+      "criteria_passed": 42,
+      "tavily_calls": 7
+    },
+    "suite_passed": false,
+    "spend_usd": {
+      "turns": 0.443301,
+      "judge": 0.515784,
+      "total": 0.959085
+    },
+    "failed_case": {
+      "id": "B05",
+      "category": "compound",
+      "criterion": "B05-c1: the routing decision for turn 1 shows two or more distinct specialized agents invoked",
+      "judge_reason": "the supervisor routed to the Research Agent and then finished, so only one specialized agent ran"
+    },
+    "cap": "The owner raised suite B's cap to USD 2.00 at 2026-10-28T11:12:23Z. That decision reached this session after the run had started at 11:13:31Z with the USD 1.60 cap from the coordinator's consolidated message. The run used the 1.60 cap and spent 0.959; the cap never bound (nothing skipped, none inconclusive). The run is not repeated (one-shot rule).",
+    "owner_decision": "planning/prompts/2026-10-28T113456Z-m8-suite-b-b05-record-and-disclose.md",
+    "live_multi_agent_evidence": [
+      "m8-live-full-20261028.json T-LIVE-04: web-compound-two-agents ran the Research Agent, then the Summary Agent",
+      "m8-live-full-20261028.json T-LIVE-04: compound-data-research ran the Data Agent, then the Research Agent",
+      "m4-live-20261027T080108Z.json (native, not Cloud Run): the page's compound example ran the Data Agent, then the Research Agent"
+    ],
+    "remaining_risk": "other compound questions may reach one agent only (audit G2, G24); M9's docs/evaluation.md and M10's known limitations disclose it"
+  },
+  "other_exit_checks": "As recorded in m8-exit-status-20261028.json: T-DEP-01 ran with a stated limitation (shared project, option B); T-DEP-02, T-LIVE-01, -02 (HTTP and browser), -04, -05, -06 (shortened), -07, -08, -09, T-REL-02 (live), T-SEC-02, T-UI-06 (live), and GT-01 to GT-15 passed.",
+  "shortened_or_skipped_under_owner_speed_instruction": {
+    "instruction": "planning/prompts/2026-10-28T095446Z-owner-approves-batch-a-deploy-asap.md (09:54:46Z: deploy as soon as possible; unimportant checks may be skipped where appropriate)",
+    "items": [
+      "T-LIVE-06 and GT-01 cold start: one sample per entry path (page first, chat request first) instead of three (audit G37)",
+      "container keys scenario (real credentials passed to docker run) not run on the linux/amd64 rebuild; M7's keyed run B covered it, and the live checks use the real keys",
+      "in-image suite not rerun with the two git-dependent held-out runner tests deselected; its one run had 1126 passed, 2 failed (those tests), 110 skipped"
+    ]
+  },
+  "known_limitations": [
+    "J9: the first turn on a fresh instance waits 1.4 to 2.2 s for the provider SDK imports (ADR 0086); not fixed",
+    "inside the image, two held-out runner tests fail because the image has no git; the app does not use it; not fixed (the fix changes the frozen evaluator)",
+    "the fresh-project proof uses the shared project (option B, ADR 0083)",
+    "the cold-start figures were measured at minimum 0; grading runs at minimum 1, so a grader usually reaches the warm instance"
+  ],
+  "pending": {
+    "memory_peak": "Not read. The owner reads it in the Cloud Run console: project csci599-agenticai-510708, service csci599-a2 (us-west2), Metrics tab, Container memory utilization, 2026-10-28 10:00 to 11:30 UTC (the full run's ten concurrent streams ran 10:19:55 to 10:26:40 UTC). The peak and its time go into a later record; this record does not change when they arrive."
+  },
+  "spend_usd": {
+    "smoke_settings": 0.2068,
+    "full": 1.2324,
+    "durable": 0.0034,
+    "cold": 0.1155,
+    "browser_turn": "about 0.03",
+    "spoof": 0.0025,
+    "suite_b": 0.959,
+    "total_about": 2.56,
+    "tavily_calls_about": 51,
+    "note": "provider and judge spend only; Cloud Run, Cloud Build, Artifact Registry, Firestore, and Secret Manager charges are not included"
+  },
+  "evidence_sha256": {
+    "planning/evidence/m8-exit-status-20261028.json": "ddcfe6b6507870d695bdc1cf23e880a1cae1a9da170eed8f6f94909cd0a2ffd9",
+    "planning/evidence/m8-suite-b-summary-20261028.json": "e9a5a5380205c7c26e9a0a8f14f1a1b9d5917d4ff5c4202f27a17f4fb92cb0e7",
+    "planning/evidence/m8-heldout-suite-b-live-20261028T111329Z.json": "5ad4e1f00c1b7db5c6995757c02f6dc9b729e4d249d29ee355616f46bfa0a337",
+    "planning/evidence/m8-heldout-suite-b-live-20261028T111329Z.json.partial.jsonl": "e60ce9fc1e2bd1192a54ec8b8f4fa5b06f7d5e175bd5a6b9f036cad13a234b70",
+    "planning/evidence/m8-suite-b-release-20261028.json": "23d92437a9a586f511351b3d4ad7b13776ef6762c17b28b70cffbf50b2f50672",
+    "planning/evidence/m8-live-full-20261028.json": "657de3d31a636e00a3ab1717ba2675eb3e0b049412fd8027015e7a645d3eabe5",
+    "planning/evidence/m8-live-cold-20261028.json": "8c1f79a45c88bf8f79dc83274051e2544d533ea2e066e39a087e533b722021ef",
+    "planning/evidence/m8-live-smoke-settings-20261028.json": "afdecc3ee809ff164169f831400df772f40d44678854a5c88afc1830eec1e91c",
+    "planning/evidence/m8-live-durable-phase1-20261028.json": "3aad73875cfb51c3d97abb15ac42df52dcde82fa53643916f92a1916bed10cf5",
+    "planning/evidence/m8-live-durable-phase2-20261028.json": "4b53c9ddc7d3d6509540261520fe1548255b9c4cf12ae3b46facf1008e7e7715",
+    "planning/evidence/m8-live-browser-t-live-02-20261028.json": "6aefd75591176163cb1c1e4a2f51812e23aa36a67ebbc2b2fa44413ccee9ea4d",
+    "planning/evidence/m8-live-spoof-20261028.json": "110d18774ebb0ac2dbfa610b1c48147a139890c0828392da2c1e9b8730581c1e",
+    "planning/evidence/m8-settled-service-20261028.json": "37d92562ffc3e7d075413ccc9b1f0302f74eb96b506b5cce3ac4dc14287b8391",
+    "planning/evidence/m8-container-amd64-20261028/summary.json": "1ae7b4743fbf628d01bb68afc5e3e793abed0b52cc79287ff3f3fbfd0d6f6d68",
+    "planning/evidence/m8-freeze-20261028.json": "675f7311228f7e404afe2af38bd6be249e78e0f41e6cab125e47a2fd9407b417",
+    "planning/evidence/m4-live-20261027T080108Z.json": "24daa56d5896b33875f130595d26271aa6a8ebaabdfba2ac9b62ec17ebaada66",
+    "planning/prompts/2026-10-28T095446Z-owner-approves-batch-a-deploy-asap.md": "ceaa6e4b79496b5335138905d1fea8baf9ae0d06384ddf585d41d48aff54553a",
+    "planning/prompts/2026-10-28T110956Z-m8-min-instances-grading-approval.md": "71f34f19c4f5e96f69ac2068b79fec54af5ddaa0b7d7c56a7e5fcce5928aa27c",
+    "planning/prompts/2026-10-28T111223Z-m8-suite-b-cap-2usd-approval.md": "60b594ddabc45dba9898e026fe00b2dcb1a6fb1ffc3a8eb7614a0e18a2b77068",
+    "planning/prompts/2026-10-28T113456Z-m8-suite-b-b05-record-and-disclose.md": "40ac8554932c185cec77c67e22aa301eae0b57bbe50621c6fc847b882d0a69bc"
+  }
+}
