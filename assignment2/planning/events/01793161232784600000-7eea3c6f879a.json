@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "cbe1a2e16df2882086be36a384aed935f98608df",
+  "id": "01793161232784600000-7eea3c6f879a",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Corrected the stale digest assertion in test_eval_graph_path.py to the E43 application set: the evaluator group holds all of src/eval/ and the application set holds none of it.",
+  "timestamp_utc": "2026-10-28T04:20:32.784618+00:00"
+}

@@ -202,8 +202,11 @@ def test_online_run_covers_every_question_and_configuration(tmp_path: Path) -> N
     text = json.dumps(report) + json.dumps(samples)
     assert text.isascii() and FAKE_KEY not in text
     assert set(report["application_files"]) >= {"main.py", "src/graph/runner.py"}
-    assert set(report["evaluator_files"]) == set(ragas_eval.M9_FILES)
-    assert "src/eval/__init__.py" in report["application_files"]
+    # E43 (ADR 0067): evidence is linked on the application set, which leaves out all
+    # of src/eval/; the evaluator group holds src/eval/, the M9 files among them.
+    assert set(report["evaluator_files"]) >= set(ragas_eval.M9_FILES)
+    assert "src/eval/__init__.py" in report["evaluator_files"]
+    assert not any(name.startswith("src/eval/") for name in report["application_files"])
 
 
 def test_online_run_refuses_a_set_that_differs_from_its_freeze_record(tmp_path: Path) -> None:
