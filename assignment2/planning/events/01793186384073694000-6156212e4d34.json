@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-heldout-suite-b-live-20261028T111329Z.json",
+      "sha256": "5ad4e1f00c1b7db5c6995757c02f6dc9b729e4d249d29ee355616f46bfa0a337"
+    },
+    {
+      "path": "planning/evidence/m8-suite-b-summary-20261028.json",
+      "sha256": "e9a5a5380205c7c26e9a0a8f14f1a1b9d5917d4ff5c4202f27a17f4fb92cb0e7"
+    }
+  ],
+  "git_commit": "e555cda641814a0f262aba2671cb5289202515c6",
+  "id": "01793186384073694000-6156212e4d34",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M8 sealed suite B (T-LIVE-03) ran once live on revision csci599-a2-00002-ngw with the frozen judge and the USD 1.60 cap: 12 cases ran, 11 passed, 1 failed (B05 compound: the supervisor invoked only the Research Agent where two agents were required), 0 inconclusive, 0 system errors, 42 of 43 criteria; spend USD 0.959 (turns 0.443, judge 0.516); recorded unchanged, no rerun.",
+  "timestamp_utc": "2026-10-28T11:19:44.073743+00:00"
+}
