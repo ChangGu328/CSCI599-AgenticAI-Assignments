@@ -501,9 +501,7 @@ def summarize(turns: Sequence[Mapping[str, Any]], group: str = "question_type") 
     model_usd: dict[str, float] = defaultdict(float)
     rules: Counter[str] = Counter()
     answered: Counter[str] = Counter()
-    tavily: Counter[str] = Counter()
     for turn in counted:
-        tavily.update(turn.get("tavily_calls") or {})
         for role, entry in turn["cost_by_role"].items():
             role_usd[role] += entry["usd"]
             role_seconds[role].append(entry["seconds"])
@@ -544,7 +542,6 @@ def summarize(turns: Sequence[Mapping[str, Any]], group: str = "question_type") 
         },
         "route_rules": dict(sorted(rules.items())),
         "answered_by_provider": dict(sorted(answered.items())),
-        "tavily_calls": dict(sorted(tavily.items())),
     }
 
 

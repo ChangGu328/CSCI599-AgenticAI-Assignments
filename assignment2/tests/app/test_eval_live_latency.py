@@ -357,7 +357,7 @@ async def test_the_rendered_block_names_its_sources_and_every_table(tmp_path: Pa
         "Ten concurrent turns",
         "Cost per query on the deployed service",
         "Answered calls by provider",
-        "Tavily calls: none.",
+        "Tavily calls in 1 turns: none.",
     ):
         assert label in text, label
     assert rendered_block("intro\n" + text + "after\n") == ("live.json", "records.json", text)
