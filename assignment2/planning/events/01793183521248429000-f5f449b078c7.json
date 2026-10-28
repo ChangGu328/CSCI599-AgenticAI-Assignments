@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "b26d6a881f30ba05f5be990ed2dd96a3af469d56",
+  "id": "01793183521248429000-f5f449b078c7",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "docs/sections/deployment.md: the Cloud Run part now states the deployed URL, region, and image digest, what passed live, the known limitations (J9, the shortened cold-start sampling, the in-image git tests, option B), and what is still to run.",
+  "timestamp_utc": "2026-10-28T10:32:01.248455+00:00"
+}

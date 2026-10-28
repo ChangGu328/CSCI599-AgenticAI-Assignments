@@ -166,11 +166,12 @@ python3 scripts/verify_container.py run --image csci599-a2:local --scenario no-k
 
 ## Cloud Run: what gets created
 
-Status of the Cloud Run part: **prepared, not deployed.** M8's tooling (`deploy.sh`,
-`deploy/`, `scripts/verify_live.py`) is written and tested offline (ADRs 0080 to 0083).
-The setup runs before the build; the build, the deploy, and every live check run on the
-merged code, each cloud action with the owner's approval. Before M8, the only cloud
-steps were the GCP preparation and the throwaway SSE spike (D8, above). M10 moves the
+Status of the Cloud Run part: **deployed** on 2026-10-28 at
+<https://csci599-a2-ir4mkrsy5a-wl.a.run.app> (service `csci599-a2`, `us-west2`), built by
+Cloud Build for linux/amd64 and deployed by digest
+(`sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411`). The setup
+(ADR 0083), the build and deploy, and the live checks each ran with the owner's
+approval; their value-free records are in `planning/evidence/m8-*`. M10 moves the
 fresh-project commands below into the README.
 
 Every Assignment 2 resource has its own `csci599-a2` name and the label
@@ -323,9 +324,24 @@ alert; a record of the remaining Tavily credits and provider spend limits before
 submission; no key rotation during the window; and, optionally, one minimum instance
 for the window.
 
-## Not yet verified
+## Verified live, and what is not
 
-Every item above that touches the cloud: the build as the dedicated account, the
-deploy, the probe, IAM, the secrets, durable memory on the real database, cold starts,
-and the memory peak. The `gcloud` projection that reads the revision without
-environment values is checked against the first real read.
+Passed on the deployed service (reports in `planning/evidence/m8-live-*`): the settings
+read (T-DEP-02), the smoke and full groups (T-LIVE-01, -04, -05, -08, -09, T-REL-02 with
+ten concurrent streams, T-UI-06, T-SEC-02, and the grader tasks GT-02 to GT-15 except
+GT-01), and durable memory across a redeploy (T-LIVE-07, GT-05, GT-13).
+
+Known limitations and open items:
+
+- J9: the first turn on a fresh instance waits 1.4 to 2.2 s while the provider SDKs
+  import (ADR 0086).
+- The cold-start check (T-LIVE-06, GT-01) runs one sample per entry path, not three,
+  under the owner's instruction to deploy quickly (audit G37 asked for three).
+- Inside the image, two held-out runner tests fail because the image has no `git`; the
+  app does not use it (`planning/evidence/m8-container-amd64-20261028/summary.json`).
+- The fresh-project proof uses the shared project (option B, ADR 0083): the already
+  enabled APIs, the existing repository, and the existing Firestore database prove only
+  that rerunning those steps is safe.
+- Still to run: the live spoof probe (it needs a short probe revision, ADR 0085), the
+  browser part of T-LIVE-02, the sealed held-out suite B (T-LIVE-03), and the memory
+  peak reading.
