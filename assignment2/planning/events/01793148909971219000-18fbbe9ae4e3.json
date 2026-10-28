@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "74fe35597262104de64ce8296bd8fbf22d4905cc",
+  "id": "01793148909971219000-18fbbe9ae4e3",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M10 preparation: README rewritten (overview and accurate status, documentation links to architecture.md and the pending evaluation.md instead of planning files, provider requirements, uv and pip setup, the one-command index and metadata database rebuild after unzipping, local run, tests, packaging, a fresh-project deploy draft marked verified in M8, dated cost and access facts, external projects); PROCESS_LOG.md skeleton with owner placeholders and a facts block only; planning/SUBMISSION_CHECKLIST.md for the six handout Section 5 items.",
+  "timestamp_utc": "2026-10-28T00:55:09.971242+00:00"
+}

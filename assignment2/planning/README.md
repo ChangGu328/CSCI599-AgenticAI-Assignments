@@ -14,6 +14,7 @@ prompts explicitly before recording them here.
 | `TEST_PLAN.md` | Every check, grader tasks, held-out protocol | Reviewed edit; traceability test |
 | `milestones.json` | Stable milestone definitions; no status fields | Owner-authorized plan changes only |
 | `STATUS.md` | Generated progress summary | `workflow.py status` |
+| `SUBMISSION_CHECKLIST.md` | The six handout Section 5 items, what is uploaded, and the checks before upload | Reviewed documentation edit (M10) |
 | `decisions/` | Numbered material decision records | Automatic agent capture; new or superseding record |
 | `prompts/` | Material prompts as English text or labeled translations | Automatic agent capture |
 | `events/` | Unique append-only JSON event files | Workflow utility |

@@ -1,84 +1,269 @@
 # Assignment 2: Multi-Agent System with RAG and Orchestration
 
-Status: M0 to M5 complete (see [planning/STATUS.md](planning/STATUS.md)):
-dependencies locked, the RAG pipeline with chunk-level citations, the
-multi-provider router, the supervisor graph with three agents and the shared
-Tavily MCP tool, and the FastAPI SSE API with the vanilla chat page, which runs
-locally. Durable state (M6), the container (M7), and the Cloud Run deployment (M8)
-are not built yet, and nothing is deployed.
+Status: M0 to M5 complete; M6 to M9 are not complete, and nothing is deployed yet.
+M10 (documentation and packaging) is in progress. See
+[planning/STATUS.md](planning/STATUS.md).
 
-The goal is a LangGraph supervisor with three specialized agents, RAG over a real
-corpus, Tavily Remote MCP for live knowledge, and routing across at least two LLM
-providers. FastAPI will stream SSE to a vanilla HTML/JS page on Google Cloud Run.
+Live URL: not deployed yet (Cloud Run deployment is milestone M8).
 
-## Start here
+A chat assistant about the Python Enhancement Proposals (PEPs) and the Python
+ecosystem, built as a LangGraph multi-agent system:
 
-1. [AGENTS.md](AGENTS.md): working rules for this assignment.
-2. [planning/IMPLEMENTATION_PLAN.md](planning/IMPLEMENTATION_PLAN.md): proposed
-   architecture, open decisions, risks.
-3. [planning/MILESTONES.md](planning/MILESTONES.md): milestones M0-M10 and their
-   exit checks.
-4. [planning/REQUIREMENTS.md](planning/REQUIREMENTS.md) and
-   [planning/TEST_PLAN.md](planning/TEST_PLAN.md): every rubric clause mapped to
-   checks.
+- a **supervisor** routes each turn through inspectable state fields to three
+  specialized agents: the **Research Agent** (hybrid retrieval over the PEP corpus
+  plus live web search), the **Summary Agent** (whole PEPs or recent web coverage),
+  and the **Data Agent** (read-only SQL over PEP metadata);
+- **RAG** over 711 licensed PEP texts in an embedded Chroma index, with citations
+  that link each answer sentence to a chunk ID;
+- **Tavily Remote MCP** for live knowledge, with the same `tavily_search` tool used
+  by the Research and Summary agents;
+- **routing across three companies**: Google Gemini (fast tier), OpenAI (reasoning
+  tier), and Anthropic (long-context tier), with every decision visible in the trace;
+- a **FastAPI** backend that streams Server-Sent Events to a vanilla HTML/CSS/JS chat
+  page with per-turn routing, a trace timeline, and citations.
 
-## Checks available now
+## Documentation
 
-Foundation checks need only Python 3.13. Run them from this directory:
+- [docs/architecture.md](docs/architecture.md): the architecture document (diagram,
+  state schema, agents and tools, model and provider per agent, routing table and
+  rationale, MCP sharing rationale, RAG pipeline, durable state, deployment). Parts
+  that later milestones still have to build are marked "Pending".
+- `docs/evaluation.md`: the evaluation report (RAGAS, latency, cost, provider
+  comparison). Pending (M9); not written yet.
+- `PROCESS_LOG.md`: the owner's process log (handout Section 5.5).
+- [AGENTS.md](AGENTS.md): the working rules for this assignment.
+- `planning/`: the development records (requirements, test plan, decisions, prompts,
+  and evidence). They document how the work was done; the architecture document, not
+  the planning files, describes the current system.
 
-```sh
-python3 scripts/workflow.py check
-python3 -m unittest discover -s tests -p "test_*.py" -v
-python3 scripts/workflow.py status
-```
+## Provider requirements
 
-The locked application environment needs uv 0.12.18:
+| Variable | Needed for | Without it |
+| --- | --- | --- |
+| `OPENAI_API_KEY` | the reasoning tier (`gpt-6-sol`), query embeddings, and building the index (`text-embedding-3-small`) | corpus search is unavailable; reasoning calls fall back to the other providers |
+| `ANTHROPIC_API_KEY` | the long-context tier (`claude-sonnet-5-5`) | long-context calls fall back to OpenAI, then Gemini |
+| `GOOGLE_API_KEY` | the fast tier (`gemini-3.8-flash`) | fast calls fall back to OpenAI, then Anthropic |
+| `TAVILY_API_KEY` | live web search through Tavily Remote MCP | answers come from the corpus, with a notice that web search failed |
+
+- Copy `.env.example` to `.env` (never commit `.env`) and fill in the keys. Every
+  variable the code reads is listed there with its default; the exact model IDs are
+  pinned there and in `src/config.py`.
+- Every credential is optional for startup: without one, the app still starts,
+  `/health` names what is missing, and answers degrade with a notice.
+- Durable conversation memory uses Cloud Firestore (`STATE_BACKEND=firestore`,
+  `FIRESTORE_PROJECT_ID`). Pending (M6): this build keeps memory in process only.
+- Deployment needs a Google Cloud project with billing enabled (Section "Deploy to
+  Cloud Run").
+
+## Setup
+
+Requirements: Python 3.13 (the handout's `python:3.13-slim`; `.python-version` pins
+3.13.15) and either uv 0.12.18 or pip. Run every command from this directory.
+
+With uv (the locked environment, including the test tools):
 
 ```sh
 uv sync --locked --dev
-uv run --frozen pytest -q
-uv run --frozen python scripts/dependency_audit.py
-uv run --frozen python scripts/compatibility.py --offline
 ```
 
-The live probes (`--online`) need `assignment2/.env`; copy `.env.example` to
-create it.
-
-## Run the app locally
-
-The chat page and API need the generated corpus index (`chroma_index/` and
-`data/generated/`, not in Git) and provider keys in `assignment2/.env` for full
-answers. Without them the app still starts, `/health` names what is missing, and
-answers degrade with a notice. To build the index from the pinned PEP corpus (the
-full sequence and its checks are in
-[docs/sections/rag-pipeline.md](docs/sections/rag-pipeline.md), Section
-"Commands"):
+With pip (runtime packages only, from the pinned and hashed `requirements.txt`):
 
 ```sh
-uv run --frozen python -m src.rag.ingest estimate   # token and cost estimate (free)
-uv run --frozen python -m src.rag.ingest build      # embeddings: paid (OpenAI, about USD 0.07), refuses above USD 1
-uv run --frozen python -m src.rag.verify_index      # check the index (free)
+python3.13 -m venv .venv
+.venv/bin/python -m pip install --require-hashes -r requirements.txt
 ```
 
-Then, from this directory:
+`requirements.txt` is exported from `uv.lock` (`uv export --frozen --no-dev --format
+requirements.txt`), so both paths install the same versions. The test tools (pytest,
+ruff, mypy) are in the uv `dev` group only.
+
+## Build the corpus index
+
+The source ZIP and Git do not contain the generated index (`chroma_index/`) or the
+Data Agent's metadata database (`data/generated/`). One command builds both from the
+pinned PEP corpus:
 
 ```sh
-uv sync --locked --dev
+uv run --frozen python -m src.rag.ingest build      # paid: OpenAI embeddings, about USD 0.07; refuses above USD 1
+uv run --frozen python -m src.rag.verify_index      # free: checks the index against the tracked manifests
+```
+
+- `ingest build` downloads the `python/peps` archive from GitHub at the pinned commit,
+  checks every file against `data/corpus/manifest-v2.json`, chunks the 711 admitted
+  PEPs into 16,591 chunks, embeds them (3,471,132 tokens billed, USD 0.0694, on
+  2026-10-25), and writes `chroma_index/` and `data/generated/peps.sqlite`. It needs
+  network access to GitHub and `OPENAI_API_KEY`.
+- Free helpers: `ingest estimate` verifies the corpus and prints the chunk plan and
+  cost estimate without embedding; `ingest build-db` rebuilds only the metadata
+  database when a matching index exists.
+- With the pip environment, run the same modules with `.venv/bin/python -m ...`.
+- Details: [docs/architecture.md](docs/architecture.md), Section 7.
+
+## Run locally
+
+```sh
 uv run --frozen uvicorn main:app --host 127.0.0.1 --port 8080
 ```
 
-Then open <http://127.0.0.1:8080/>. `POST /api/chat` streams the answer as
-Server-Sent Events; `GET /health` reports each dependency. The page, the frame
-contract, and the health fields are described in
-[docs/sections/api-and-frontend.md](docs/sections/api-and-frontend.md).
-Conversation memory is in-process in this build (not durable; M6 adds Firestore).
+With the pip environment: `.venv/bin/python -m uvicorn main:app --host 127.0.0.1
+--port 8080`. Then open <http://127.0.0.1:8080/>.
 
-To try the page without credentials, a labeled test-double server runs the same
-app over scripted models and a fake Tavily server (not real answers):
+- `POST /api/chat` streams the answer as Server-Sent Events (`trace`, `token`,
+  `citation`, `error`, `done`); `GET /health` reports each dependency and returns
+  HTTP 200 also when degraded; `GET /api/chunks/{chunk_id}` returns one cited chunk.
+- Conversation memory in this build is in process only: a conversation lasts while
+  the process runs (Pending (M6): Firestore).
+- Try a corpus question ("What does PEP 8 say about indentation?"), a current-events
+  question ("What is new in the latest Python release?"), a summary ("Summarize PEP
+  572"), and a counting question ("How many PEPs are Final?"). The page shows which
+  agents ran, which provider and model answered each call and why, the trace, and the
+  citations.
+
+To try the page without credentials, a labeled test-double server runs the same app
+over scripted models and a fake Tavily server. Its answers are scripted, not real:
 
 ```sh
 uv run --frozen python tests/app/serve_ui_doubles.py --port 8765
 ```
 
-Deployment, provider requirements, and cost information will be added as the
-milestones deliver them.
+Its health badge reads degraded for the corpus vector index, because the harness has
+no OpenAI key for query embeddings; its scripted retrieval still works.
+
+## Tests and checks
+
+```sh
+python3 -m unittest discover -s tests -p "test_*.py"     # foundation tests, standard library only
+python3 scripts/workflow.py check                         # foundation and ledger check (writes a record)
+uv run --frozen pytest -q                                 # application tests, offline, no paid call
+uv run --frozen ruff check . && uv run --frozen ruff format --check . && uv run --frozen mypy
+uv run --frozen python scripts/dependency_audit.py        # dependency advisories
+uv run --frozen python scripts/compatibility.py --offline
+uv run --frozen python scripts/verify_firestore_saver.py  # needs the gcloud Firestore emulator
+```
+
+Ordinary tests never call a paid provider or the network. Live probes and
+evaluations need an explicit `--online` or `--live URL` flag and the keys in `.env`.
+
+## Package the source ZIP
+
+```sh
+python3 scripts/package_source.py build --commit HEAD --output .artifacts/release
+python3 scripts/package_source.py verify --zip <zip> --manifest <zip>.manifest.json --gitleaks assignment
+python3 scripts/package_source.py reproduce --zip <zip> --report <fresh path>
+```
+
+`build` packages the assignment as committed, leaves out `.env`, keys, the generated
+index, virtualenvs, and caches, and refuses a commit that contains a secret file. The
+ZIP is deterministic for a commit and contains `SOURCE_MANIFEST.json` with the commit
+and every file's SHA-256; the release manifest beside it adds the ZIP's digest.
+`verify` checks a ZIP against its manifest; `reproduce` extracts it into an empty
+directory, installs, rebuilds what it can of the index without paid calls, runs the
+tests, and starts the app.
+
+## Deploy to Cloud Run (fresh Google Cloud project)
+
+> **Draft; verified in M8.** M7 adds the `Dockerfile`, `.dockerignore`, and
+> `.gcloudignore`, and M8 adds `deploy.sh`, runs these steps in order on the real
+> project, and replaces this draft with the verified commands (T-DEP-01). Until then,
+> none of these commands has been run for Assignment 2.
+
+```sh
+export GCP_PROJECT_ID=<your-project-id>
+export GCP_REGION=us-west2
+export SERVICE=csci599-a2
+gcloud config set project "$GCP_PROJECT_ID"
+
+# 1. APIs
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
+  artifactregistry.googleapis.com secretmanager.googleapis.com firestore.googleapis.com
+
+# 2. Image repository and durable state store
+gcloud artifacts repositories create "$SERVICE" --repository-format=docker \
+  --location="$GCP_REGION" --labels=app=csci599-a2
+gcloud firestore databases create --database="(default)" --location="$GCP_REGION" \
+  --type=firestore-native
+
+# 3. Runtime service account and its roles
+gcloud iam service-accounts create "$SERVICE-runtime" --display-name="$SERVICE runtime"
+RUNTIME_SA="$SERVICE-runtime@$GCP_PROJECT_ID.iam.gserviceaccount.com"
+gcloud projects add-iam-policy-binding "$GCP_PROJECT_ID" \
+  --member="serviceAccount:$RUNTIME_SA" --role=roles/datastore.user
+
+# 4. Secrets, read from .env without printing them; printf '%s' adds no trailing
+#    newline, which would break every provider call
+for pair in openai:OPENAI_API_KEY anthropic:ANTHROPIC_API_KEY google:GOOGLE_API_KEY tavily:TAVILY_API_KEY; do
+  name="$SERVICE-${pair%%:*}-api-key"; var="${pair#*:}"
+  printf '%s' "$(grep -E "^$var=" .env | cut -d= -f2-)" | gcloud secrets create "$name" \
+    --data-file=- --replication-policy=automatic --labels=app=csci599-a2
+  gcloud secrets add-iam-policy-binding "$name" \
+    --member="serviceAccount:$RUNTIME_SA" --role=roles/secretmanager.secretAccessor
+done
+
+# 5. Build the index first: the image contains it, the source ZIP does not
+uv run --frozen python -m src.rag.ingest build
+uv run --frozen python -m src.rag.verify_index
+
+# 6. Build the image with Cloud Build (the upload must include chroma_index/ and data/generated/)
+IMAGE="$GCP_REGION-docker.pkg.dev/$GCP_PROJECT_ID/$SERVICE/$SERVICE:$(git rev-parse --short HEAD)"
+gcloud builds submit --tag "$IMAGE"
+
+# 7. Deploy
+gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$GCP_REGION" \
+  --service-account "$RUNTIME_SA" --allow-unauthenticated \
+  --memory "${MEMORY:-1Gi}" --cpu 1 --concurrency 10 --timeout 300 \
+  --min-instances 0 --max-instances 3 --labels app=csci599-a2 \
+  --set-env-vars "STATE_BACKEND=firestore,FIRESTORE_PROJECT_ID=$GCP_PROJECT_ID" \
+  --set-secrets "OPENAI_API_KEY=$SERVICE-openai-api-key:latest,ANTHROPIC_API_KEY=$SERVICE-anthropic-api-key:latest,GOOGLE_API_KEY=$SERVICE-google-api-key:latest,TAVILY_API_KEY=$SERVICE-tavily-api-key:latest"
+
+# 8. Verify
+URL=$(gcloud run services describe "$SERVICE" --region "$GCP_REGION" --format='value(status.url)')
+curl -fsS "$URL/health"
+```
+
+Open questions that M8 settles on the real project, so they are not guessed here: the
+roles the Cloud Build service account needs on a fresh project, the memory size from
+the measured index (at least 1 GiB), the startup probe, and whether `deploy.sh`
+deploys by image digest. The service is public (`--allow-unauthenticated`), as the
+handout's live URL requires.
+
+## Cost and access
+
+As of 2026-10-28:
+
+- **Access.** Nothing is deployed, so there is no public endpoint yet. The planned
+  service is public and unauthenticated (handout Section 5.1). Pending (M6): lenient
+  per-client rate and daily spend limits on the public endpoint.
+- **Model prices** (USD per million tokens, read 2026-10-25): `gemini-3.8-flash` $0.75
+  input and $3.75 output through 2026-12-31 (doubling on 2027-01-01); `gpt-6-sol` $2.00
+  and $10.00 (higher above 272,000 input tokens); `claude-sonnet-5-5` $2.00 and $10.00.
+  The full table, with cached-input rates and sources, is in
+  [docs/architecture.md](docs/architecture.md), Section 5.7.
+- **Index build.** USD 0.0694 of OpenAI embeddings for the whole corpus (2026-10-25).
+- **Per turn.** A turn makes one supervisor call on Gemini per routing hop, one call
+  per agent round (an agent that searches and then answers uses two), and one
+  final-answer call, usually on OpenAI, plus its Tavily searches and query
+  embeddings. In the M5 live browser run of 2026-10-27 (8 turns with real providers,
+  `planning/evidence/m5-live-browser-run3-20261027.json`), the LLM calls cost USD
+  0.325 in total, from USD 0.0014 to USD 0.114 per turn (USD 0.041 on average); Tavily
+  credits are not included. The evaluation's cost and latency per query:
+  Pending (M9), in `docs/evaluation.md`.
+- **Cloud Run.** Minimum 0 instances, so an idle service runs no instance; maximum 3
+  instances caps scale-out. Firestore and Secret Manager are billed per use.
+
+## External projects and data
+
+- Corpus: the Python Enhancement Proposals from <https://github.com/python/peps> at
+  commit `018ddd7eb73daef5b31ccc557cafdda97bf387ba`. Only PEPs whose own Copyright
+  section places them in the public domain or under CC0 are embedded; the other 34
+  contribute only header metadata.
+- Frameworks and libraries, pinned in `requirements.txt`: LangGraph and LangChain
+  (graph, LCEL, provider integrations, text splitting), Chroma (vector store),
+  `langchain-mcp-adapters` and the MCP Python SDK (Tavily Remote MCP client), FastAPI
+  and uvicorn (API and SSE), RAGAS (evaluation), the OpenAI, Anthropic, and Google
+  Gen AI SDKs, and `google-cloud-firestore`.
+- Services: OpenAI, Anthropic, and Google Gemini APIs; Tavily Remote MCP
+  (`https://mcp.tavily.com/mcp/`); Google Cloud Run, Cloud Build, Artifact Registry,
+  Firestore, and Secret Manager.
+- Adapted code is marked in place with `# Adapted from <source URL> - <rationale>`
+  (for example the checkpoint version scheme in `src/state/firestore_saver.py`, from
+  LangGraph's reference in-memory saver).
