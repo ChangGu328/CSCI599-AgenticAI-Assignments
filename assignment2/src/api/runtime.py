@@ -28,9 +28,10 @@ uses when the store cannot be read (`src.graph.runner`).
 
 from __future__ import annotations
 
+import os
 import threading
 from collections import OrderedDict
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any, Final
@@ -225,9 +226,13 @@ def build_saver(settings: Settings) -> tuple[GuardedSaver, BoundedMemorySaver | 
     ), memory
 
 
-def memory_status(settings: Settings) -> dict[str, Any]:
+def memory_status(settings: Settings, environ: Mapping[str, str] = os.environ) -> dict[str, Any]:
     """Configured conversation-memory facts for `/health` (no store is contacted);
-    `/health` adds the guard's latest outcomes."""
+    `/health` adds the guard's latest outcomes.
+
+    On Cloud Run (`K_SERVICE` is set), in-process memory is reported degraded: the
+    service would claim durable multi-turn state while an instance replacement or a
+    scale-out loses it (rubric audit G74, ADR 0044)."""
     if settings.state_backend == "firestore":
         return {
             "status": "ok",
@@ -240,7 +245,7 @@ def memory_status(settings: Settings) -> dict[str, Any]:
             f"and expire {STATE_TTL_DAYS} days after their last turn. If the store "
             "cannot be read, a turn answers without earlier turns and says so.",
         }
-    return {
+    part: dict[str, Any] = {
         "status": "ok",
         "backend": "memory",
         "durable": False,
@@ -249,6 +254,15 @@ def memory_status(settings: Settings) -> dict[str, Any]:
         f"process runs; at most {MAX_MEMORY_SESSIONS} conversations are kept, the "
         "least recently used dropped first.",
     }
+    if environ.get("K_SERVICE"):
+        part["status"] = "degraded"
+        part["cloud_run"] = True
+        part["note"] = (
+            "This Cloud Run service keeps conversation memory in process memory, so a "
+            "conversation is lost when an instance is replaced or another instance "
+            "answers. Set STATE_BACKEND=firestore for durable memory."
+        )
+    return part
 
 
 def build_runtime(loaded: LoadedSettings | None = None) -> Runtime:
