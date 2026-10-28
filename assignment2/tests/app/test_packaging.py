@@ -1,0 +1,371 @@
+"""T-PKG-01 and T-PKG-02 for the source ZIP tool, `scripts/package_source.py` (SUB-02,
+SUB-03, SUB-12). The clean reproduction, T-PKG-03, installs packages and runs the whole
+suite, so it runs as `package_source.py reproduce` with a recorded report, not here.
+
+Fixture trees and Git repositories are built in temporary directories; the values that
+look like secrets are synthetic path probes, never real credentials.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import shutil
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from scripts.package_source import (
+    ASSIGNMENT_ROOT,
+    MANIFEST_NAME,
+    REQUIRED_FILES,
+    PackagingError,
+    _clean_env,
+    _step,
+    build_package,
+    classify,
+    gitleaks_scan,
+    verify_package,
+)
+
+GIT = shutil.which("git")
+needs_git = pytest.mark.skipif(GIT is None, reason="git is not installed")
+FAKE_HASH = "0" * 64
+PINNED = f"fastapi==0.162.0 \\\n    --hash=sha256:{FAKE_HASH}\n    # via test\nuvicorn==0.54.0\n"
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        ".env",
+        ".env.local",
+        ".envrc",
+        "secrets/token.txt",
+        "src/.ssh/id_ed25519",
+        "identity.pem",
+        "deploy/identity.key",
+        "project-service-account-prod.json",
+        "credentials-prod.json",
+        "client_secret_1.json",
+        "application_default_credentials.json",
+        ".config/gcloud/config.json",
+        ".claude/settings.local.json",
+        ".codex/sessions/s.jsonl",
+        ".netrc",
+    ],
+)
+def test_secret_and_private_paths_are_forbidden(path: str) -> None:
+    assert classify(path)[0] == "forbidden", path
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "chroma_index/chroma.sqlite3",
+        "data/generated/peps.sqlite",
+        "data/generated/cache/peps.tar.gz",
+        ".venv/pyvenv.cfg",
+        "src/__pycache__/a.cpython-313.pyc",
+        ".pytest_cache/v/state",
+        ".ruff_cache/x",
+        ".mypy_cache/x",
+        "node_modules/a/index.js",
+        ".artifacts/release/old.zip",
+        ".DS_Store",
+        "server.log",
+        "data/x.sqlite-wal",
+    ],
+)
+def test_generated_and_local_paths_are_excluded(path: str) -> None:
+    assert classify(path)[0] == "excluded", path
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        ".env.example",
+        "README.md",
+        "src/rag/chunking.py",
+        "data/corpus/manifest-v2.json",
+        "planning/events/01793146470838485000-9ad8c56ba4b7.json",
+        "tests/app/test_api_app.py",
+        "static/index.html",
+    ],
+)
+def test_source_paths_are_included(path: str) -> None:
+    assert classify(path) == ("included", ""), path
+
+
+def make_tree(root: Path, *, complete: bool = False) -> None:
+    files = {
+        "README.md": "# fixture\n",
+        "requirements.txt": PINNED,
+        ".env.example": "OPENAI_API_KEY=\n",
+        "main.py": "app = None\n",
+        "src/a.py": "VALUE = 1\n",
+        "tests/app/test_api_example.py": "def test_x() -> None:\n    pass\n",
+        "data/corpus/manifest-v2.json": "{}\n",
+    }
+    if complete:
+        files.update({name: "x\n" for name in REQUIRED_FILES if name not in files})
+    for name, body in files.items():
+        target = root / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(body, encoding="utf-8")
+
+
+def add_local_only_files(root: Path) -> None:
+    for name in (
+        ".env",
+        ".env.local",
+        "identity.pem",
+        ".venv/pyvenv.cfg",
+        "src/__pycache__/a.cpython-313.pyc",
+        "chroma_index/chroma.sqlite3",
+        "data/generated/peps.sqlite",
+        ".artifacts/release/old.zip",
+    ):
+        target = root / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("synthetic local-only probe\n", encoding="utf-8")
+
+
+def zip_names(zip_path: Path) -> set[str]:
+    with zipfile.ZipFile(zip_path) as zf:
+        return {name.split("/", 1)[1] for name in zf.namelist()}
+
+
+def built_zip(manifest: dict[str, object], out: Path) -> Path:
+    zip_info = manifest["zip"]
+    assert isinstance(zip_info, dict)
+    return out / str(zip_info["name"])
+
+
+def test_directory_build_leaves_out_secrets_generated_data_and_caches(tmp_path: Path) -> None:
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    add_local_only_files(source)
+    out = tmp_path / "out"
+    manifest = build_package(out, source_dir=source)
+    names = zip_names(built_zip(manifest, out))
+    assert ".env.example" in names and "src/a.py" in names and MANIFEST_NAME in names
+    for left_out in (".env", ".env.local", "identity.pem", ".venv/pyvenv.cfg"):
+        assert left_out not in names
+    assert not any(n.startswith(("chroma_index/", "data/generated/", ".artifacts/")) for n in names)
+    assert not any("__pycache__" in n for n in names)
+    assert manifest["forbidden_left_out"] == [".env", ".env.local", "identity.pem"]
+    assert manifest["generated_index_included"] is False
+    zip_path = built_zip(manifest, out)
+    assert verify_package(zip_path, zip_path.with_name(zip_path.stem + ".manifest.json"))["passed"]
+
+
+def git(repo: Path, *args: str) -> str:
+    assert GIT is not None
+    base = [GIT, "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid"]
+    base += ["-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"]
+    result = subprocess.run([*base, *args], cwd=repo, capture_output=True, text=True, check=True)
+    return result.stdout.strip()
+
+
+def make_repo(tmp_path: Path) -> tuple[Path, Path]:
+    repo = tmp_path / "repo"
+    assignment = repo / "assignment2"
+    assignment.mkdir(parents=True)
+    git(repo, "init", "-q")
+    make_tree(assignment)
+    (repo / "outside.txt").write_text("not part of the assignment\n", encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "fixture")
+    return repo, assignment
+
+
+@needs_git
+def test_git_build_packages_the_commit_not_the_working_tree(tmp_path: Path) -> None:
+    repo, assignment = make_repo(tmp_path)
+    commit = git(repo, "rev-parse", "HEAD")
+    add_local_only_files(assignment)
+    (assignment / "src/a.py").write_text("VALUE = 2  # uncommitted\n", encoding="utf-8")
+    (assignment / "src/new.py").write_text("UNTRACKED = True\n", encoding="utf-8")
+    out = tmp_path / "out"
+    manifest = build_package(out, root=assignment, commit="HEAD")
+    source = manifest["source"]
+    assert isinstance(source, dict)
+    assert source["commit"] == commit and source["path_in_repository"] == "assignment2"
+    zip_path = built_zip(manifest, out)
+    names = zip_names(zip_path)
+    assert "src/new.py" not in names and "outside.txt" not in names and ".env" not in names
+    with zipfile.ZipFile(zip_path) as zf:
+        assert zf.read("assignment2/src/a.py") == b"VALUE = 1\n"
+        internal = json.loads(zf.read(f"assignment2/{MANIFEST_NAME}"))
+    assert internal["source"]["commit"] == commit
+    again = build_package(tmp_path / "again", root=assignment, commit=commit)
+    assert again["zip"] == manifest["zip"], "the same commit must give the same ZIP"
+
+
+@needs_git
+def test_a_committed_secret_stops_the_build(tmp_path: Path) -> None:
+    repo, assignment = make_repo(tmp_path)
+    (assignment / ".env").write_text("OPENAI_API_KEY=synthetic\n", encoding="utf-8")
+    git(repo, "add", "-f", "assignment2/.env")
+    git(repo, "commit", "-q", "-m", "mistake")
+    with pytest.raises(PackagingError, match=r"forbidden paths.*\.env"):
+        build_package(tmp_path / "out", root=assignment, commit="HEAD")
+    assert not (tmp_path / "out").exists()
+
+
+def test_unpinned_requirements_stop_the_build(tmp_path: Path) -> None:
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    (source / "requirements.txt").write_text(PINNED + "httpx>=0.28\n", encoding="utf-8")
+    with pytest.raises(PackagingError, match="unpinned lines: httpx>=0.28"):
+        build_package(tmp_path / "out", source_dir=source)
+
+
+def test_final_mode_requires_every_handout_file(tmp_path: Path) -> None:
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    with pytest.raises(PackagingError, match="Required files are missing: PROCESS_LOG.md"):
+        build_package(tmp_path / "out", source_dir=source, final=True)
+    make_tree(source, complete=True)
+    manifest = build_package(tmp_path / "out", source_dir=source, final=True)
+    assert manifest["required_files"] == {
+        "present": list(REQUIRED_FILES),
+        "missing": [],
+        "complete": True,
+    }
+
+
+def test_omitted_prefixes_are_left_out_and_recorded(tmp_path: Path) -> None:
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    (source / "planning/events").mkdir(parents=True)
+    (source / "planning/events/1.json").write_text("{}\n", encoding="utf-8")
+    out = tmp_path / "out"
+    manifest = build_package(out, source_dir=source, omit=["planning/events"])
+    assert "planning/events/1.json" not in zip_names(built_zip(manifest, out))
+    assert manifest["omitted_prefixes"] == ["planning/events/1.json"]
+
+
+def rewrite(zip_path: Path, target: Path, change: dict[str, bytes | None]) -> None:
+    """Copy a ZIP, replacing (bytes) or removing (None) entries, and adding new ones."""
+    with zipfile.ZipFile(zip_path) as src, zipfile.ZipFile(target, "w") as dst:
+        for info in src.infolist():
+            if info.filename in change:
+                continue
+            dst.writestr(info, src.read(info.filename))
+        for name, body in change.items():
+            if body is not None:
+                dst.writestr(name, body)
+
+
+def test_verify_reports_tampered_missing_extra_and_forbidden_entries(tmp_path: Path) -> None:
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    out = tmp_path / "out"
+    manifest = build_package(out, source_dir=source)
+    zip_path = built_zip(manifest, out)
+    assert verify_package(zip_path)["passed"]
+    cases = {
+        "digest differs: src/a.py": {"assignment2/src/a.py": b"VALUE = 3\n"},
+        "missing from the ZIP: main.py": {"assignment2/main.py": None},
+        "not in the manifest: extra.py": {"assignment2/extra.py": b"X = 1\n"},
+        "forbidden path in the ZIP": {"assignment2/.env": b"synthetic\n"},
+        "excluded path in the ZIP": {"assignment2/chroma_index/chroma.sqlite3": b"x"},
+    }
+    for index, (expected, change) in enumerate(cases.items()):
+        target = tmp_path / f"case{index}.zip"
+        rewrite(zip_path, target, change)
+        report = verify_package(target)
+        assert not report["passed"]
+        assert any(expected in problem for problem in report["problems"]), (expected, report)
+
+
+def test_verify_checks_the_release_manifest(tmp_path: Path) -> None:
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    out = tmp_path / "out"
+    manifest = build_package(out, source_dir=source)
+    zip_path = built_zip(manifest, out)
+    release = zip_path.with_name(zip_path.stem + ".manifest.json")
+    assert verify_package(zip_path, release)["passed"]
+    data = json.loads(release.read_text(encoding="utf-8"))
+    data["zip"]["sha256"] = "0" * 64
+    release.write_text(json.dumps(data), encoding="utf-8")
+    problems = verify_package(zip_path, release)["problems"]
+    assert "the ZIP digest differs from the release manifest" in problems
+
+
+def test_the_zip_is_deterministic_and_has_one_root(tmp_path: Path) -> None:
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    first = build_package(tmp_path / "a", source_dir=source)
+    second = build_package(tmp_path / "b", source_dir=source)
+    assert first["zip"] == second["zip"]
+    with zipfile.ZipFile(built_zip(first, tmp_path / "a")) as zf:
+        assert {i.date_time for i in zf.infolist()} == {(1980, 1, 1, 0, 0, 0)}
+        assert {n.split("/", 1)[0] for n in zf.namelist()} == {"assignment2"}
+
+
+def test_reproduction_environment_has_no_credentials(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GOOGLE_API_KEY", "TAVILY_API_KEY"):
+        monkeypatch.setenv(name, "synthetic-sentinel")
+    monkeypatch.setenv("VIRTUAL_ENV", "/elsewhere")
+    env = _clean_env()
+    assert "synthetic-sentinel" not in env.values() and "VIRTUAL_ENV" not in env
+
+
+def test_step_records_counts_not_output(tmp_path: Path) -> None:
+    script = "print('secret-looking output'); print('==== 3 passed, 1 skipped in 0.1s ====')"
+    step = _step("fixture", [sys.executable, "-c", script], tmp_path)
+    assert step["passed"] and step["pytest_summary"] == "3 passed, 1 skipped in 0.1s"
+    step.pop("_output")
+    assert "secret-looking" not in json.dumps(step)
+
+
+@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="gitleaks is not installed")
+def test_the_source_manifest_adds_no_default_rule_finding(tmp_path: Path) -> None:
+    """The manifest lists a path and a digest on separate lines (ADR 0037)."""
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    out = tmp_path / "out"
+    manifest = build_package(out, source_dir=source)
+    extracted = tmp_path / "extracted"
+    with zipfile.ZipFile(built_zip(manifest, out)) as zf:
+        zf.extractall(extracted)
+    scan = gitleaks_scan(extracted / "assignment2", None)
+    assert scan["ran"] and scan["findings"] == 0, scan
+
+
+def repository_head() -> bool:
+    if GIT is None:
+        return False
+    probe = subprocess.run(
+        [GIT, "rev-parse", "--verify", "HEAD"], cwd=ASSIGNMENT_ROOT, capture_output=True
+    )
+    return probe.returncode == 0
+
+
+@pytest.mark.skipif(not repository_head(), reason="not inside a Git checkout with a HEAD")
+def test_the_head_commit_packages_cleanly(tmp_path: Path) -> None:
+    """T-PKG-02 on this repository's HEAD: no secret, no generated index, pins intact."""
+    out = tmp_path / "out"
+    manifest = build_package(out, commit="HEAD")
+    zip_path = built_zip(manifest, out)
+    report = verify_package(zip_path, zip_path.with_name(zip_path.stem + ".manifest.json"))
+    assert report["passed"], report["problems"]
+    assert manifest["forbidden_left_out"] == [] and manifest["generated_index_included"] is False
+    present = manifest["required_files"]
+    assert isinstance(present, dict)
+    for name in ("README.md", "requirements.txt", ".env.example", "main.py", "uv.lock"):
+        assert name in present["present"], name
+    assert "docs/architecture.md" in present["present"]
+    if shutil.which("gitleaks"):
+        extracted = tmp_path / "extracted"
+        with zipfile.ZipFile(io.BytesIO(zip_path.read_bytes())) as zf:
+            zf.extractall(extracted)
+        tree = extracted / "assignment2"
+        scan = gitleaks_scan(tree, tree / ".gitleaks.toml")
+        assert scan["ran"] and scan["findings"] == 0, scan

@@ -1,0 +1,859 @@
+"""Build, verify, and reproduce the Assignment 2 source ZIP (SUB-02, SUB-03, SUB-12).
+
+Run from the `assignment2` directory with the standard library only:
+
+    python3 scripts/package_source.py build --commit HEAD --output .artifacts/release
+    python3 scripts/package_source.py verify --zip <zip> --manifest <zip>.manifest.json
+    python3 scripts/package_source.py reproduce --zip <zip> --report <fresh path>
+
+`build` packages the assignment as it is in one Git commit (or, with `--source-dir`, a
+directory without Git). Paths are classified by fixed rules:
+
+- forbidden: `.env` and its variants (but not `.env.example`), keys, certificates,
+  credential and service-account files, and personal cloud or agent state. A forbidden
+  path in a commit stops the build, because it means a secret was committed; in a
+  directory it is left out and listed.
+- excluded: the generated index (`chroma_index/`, `data/generated/`), virtualenvs,
+  caches, editor state, logs, and build output. They are left out and listed.
+- included: everything else, plus `--omit` prefixes the owner chooses to leave out.
+
+The ZIP is deterministic: sorted entries, a fixed timestamp, and fixed permissions, so
+the same commit always gives the same ZIP digest. It contains `SOURCE_MANIFEST.json`
+(the commit, every file's SHA-256, the exclusions, and the required-file check), and
+`build` writes the same manifest plus the ZIP's own digest next to the ZIP.
+
+`verify` re-reads a ZIP and checks it against its manifest (T-PKG-02). `reproduce`
+extracts a ZIP into an empty temporary directory outside any repository, installs it,
+rebuilds what it can of the index without paid calls, runs the tests, and starts the
+app (T-PKG-03). Reports record steps, exit codes, and counts, never command output,
+credentials, or local absolute paths.
+"""
+
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import urllib.request
+import zipfile
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path, PurePosixPath
+from typing import Any, Final
+
+ASSIGNMENT_ROOT: Final = Path(__file__).resolve().parents[1]
+SCHEMA_VERSION: Final = 1
+MANIFEST_NAME: Final = "SOURCE_MANIFEST.json"
+DEFAULT_ROOT_NAME: Final = "assignment2"
+FIXED_TIME: Final = (1980, 1, 1, 0, 0, 0)
+
+# Handout Section 5 deliverables plus the files a clean reproduction needs. `build`
+# reports which are missing; `--final` turns any missing one into an error.
+REQUIRED_FILES: Final = (
+    "README.md",
+    "PROCESS_LOG.md",
+    "requirements.txt",
+    ".env.example",
+    "main.py",
+    "Dockerfile",
+    "deploy.sh",
+    "docs/architecture.md",
+    "docs/evaluation.md",
+    "src/eval/ragas_eval.py",
+    "static/index.html",
+    "static/app.js",
+    "static/styles.css",
+    "pyproject.toml",
+    "uv.lock",
+    ".python-version",
+    "data/corpus/manifest-v2.json",
+)
+
+# Forbidden: a secret or private state. Patterns follow `.gitignore` and
+# `tests/test_ignore_policy.py`.
+FORBIDDEN_DIRECTORIES: Final = frozenset(
+    {"secrets", ".secrets", "credentials", ".credentials", ".ssh", ".aws", ".azure"}
+    | {".gcloud", ".kube"}
+)
+FORBIDDEN_DIRECTORY_PATHS: Final = (".config/gcloud", ".config/gh", ".claude/projects")
+FORBIDDEN_DIRECTORY_PATHS_CODEX: Final = (
+    ".codex/sessions",
+    ".codex/archived_sessions",
+    ".codex/log",
+    ".codex/logs",
+)
+FORBIDDEN_NAMES: Final = frozenset(
+    {".env", ".envrc", ".netrc", ".pypirc", ".git-credentials"}
+    | {"id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "application_default_credentials.json"}
+)
+FORBIDDEN_GLOBS: Final = (
+    ".env.*",
+    ".envrc.*",
+    "*.pem",
+    "*.key",
+    "*.p12",
+    "*.pfx",
+    "*service-account*.json",
+    "*service_account*.json",
+    "credentials*.json",
+    "client_secret*.json",
+)
+FORBIDDEN_FILE_PATHS: Final = (
+    ".codex/auth.json",
+    ".codex/history.jsonl",
+    ".claude/.credentials.json",
+    ".claude/settings.local.json",
+    ".claude/history.jsonl",
+)
+ALLOWED_NAMES: Final = frozenset({".env.example"})
+
+# Excluded: generated, reproducible, or local-only.
+GENERATED_PREFIXES: Final = ("chroma_index/", "data/generated/")
+EXCLUDED_DIRECTORIES: Final = frozenset(
+    {".git", ".venv", "venv", "env", "__pycache__", ".pytest_cache", ".ruff_cache"}
+    | {".mypy_cache", ".tox", ".nox", ".hypothesis", "node_modules", "dist", "build"}
+    | {".artifacts", ".local", ".private", ".idea", ".vscode", "logs", "traces"}
+    | {"raw_logs", "raw_traces", "htmlcov"}
+)
+EXCLUDED_GLOBS: Final = (
+    "*.py[cod]",
+    ".DS_Store",
+    "._*",
+    "*.swp",
+    "*.swo",
+    "*~",
+    "*.log",
+    "*.log.*",
+    ".coverage",
+    ".coverage.*",
+    "coverage.xml",
+    "*.sqlite-wal",
+    "*.sqlite-shm",
+    "*.sqlite-journal",
+    "*.sqlite3-wal",
+    "*.sqlite3-shm",
+    "*.sqlite3-journal",
+    "*.db-wal",
+    "*.db-shm",
+    "*.db-journal",
+)
+
+REQUIREMENT: Final = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)(\[[^\]]*\])?==([^\s;\\]+)")
+CREDENTIAL_ENV: Final = (
+    "OPENAI_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "GOOGLE_API_KEY",
+    "GEMINI_API_KEY",
+    "TAVILY_API_KEY",
+    "TAVILY_MCP_URL",
+    "GOOGLE_APPLICATION_CREDENTIALS",
+)
+SUMMARY_LINE: Final = re.compile(r"^=*\s*(\d+ (?:passed|failed|skipped|error|errors)\b.*?)\s*=*$")
+UNITTEST_LINE: Final = re.compile(r"^Ran (\d+) tests? in ")
+
+
+class PackagingError(Exception):
+    """The source cannot be packaged, or a package fails verification."""
+
+
+@dataclass(frozen=True)
+class SourceFile:
+    path: str
+    data: bytes
+    executable: bool = False
+
+
+@dataclass
+class Selection:
+    files: list[SourceFile] = field(default_factory=list)
+    excluded: dict[str, list[str]] = field(default_factory=dict)
+    forbidden: list[str] = field(default_factory=list)
+    omitted: list[str] = field(default_factory=list)
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def classify(path: str) -> tuple[str, str]:
+    """Return ("forbidden" | "excluded" | "included", reason) for an assignment path."""
+    posix = PurePosixPath(path)
+    parts = posix.parts
+    name = posix.name
+    directories = parts[:-1]
+    if name not in ALLOWED_NAMES:
+        if any(part in FORBIDDEN_DIRECTORIES for part in directories):
+            return "forbidden", "credential directory"
+        joined = "/".join(parts)
+        for prefix in FORBIDDEN_DIRECTORY_PATHS + FORBIDDEN_DIRECTORY_PATHS_CODEX:
+            if joined.startswith(prefix + "/") or f"/{prefix}/" in f"/{joined}":
+                return "forbidden", "private agent or cloud state"
+        if any(joined == p or joined.endswith("/" + p) for p in FORBIDDEN_FILE_PATHS):
+            return "forbidden", "private agent state"
+        if ".codex" in directories and fnmatch.fnmatchcase(name, "state_*.sqlite*"):
+            return "forbidden", "private agent state"
+        if name in FORBIDDEN_NAMES or any(fnmatch.fnmatchcase(name, g) for g in FORBIDDEN_GLOBS):
+            return "forbidden", "environment, key, or credential file"
+    if any(f"/{prefix}" in f"/{path}" for prefix in GENERATED_PREFIXES):
+        return "excluded", "generated index or data"
+    for part in directories:
+        if part in EXCLUDED_DIRECTORIES or part.endswith(".egg-info"):
+            return "excluded", f"local or generated directory {part}/"
+    if any(fnmatch.fnmatchcase(name, g) for g in EXCLUDED_GLOBS):
+        return "excluded", "cache, editor, or log file"
+    return "included", ""
+
+
+def _select(entries: Iterable[SourceFile], *, mode: str, omit: Sequence[str]) -> Selection:
+    selection = Selection()
+    prefixes = tuple(p.rstrip("/") + "/" for p in omit)
+    for entry in sorted(entries, key=lambda e: e.path):
+        kind, reason = classify(entry.path)
+        if kind == "forbidden":
+            selection.forbidden.append(entry.path)
+            continue
+        if kind == "excluded":
+            selection.excluded.setdefault(reason, []).append(entry.path)
+            continue
+        if prefixes and (entry.path + "/").startswith(prefixes):
+            selection.omitted.append(entry.path)
+            continue
+        selection.files.append(entry)
+    if selection.forbidden and mode == "git":
+        raise PackagingError(
+            "The commit contains forbidden paths (a committed secret or private state): "
+            + ", ".join(selection.forbidden)
+        )
+    return selection
+
+
+def _git(root: Path, *args: str) -> bytes:
+    try:
+        result = subprocess.run(["git", *args], cwd=root, capture_output=True, check=True)
+    except FileNotFoundError as error:
+        raise PackagingError("Git is not installed; use --source-dir instead.") from error
+    except subprocess.CalledProcessError as error:
+        raise PackagingError(f"git {args[0]} failed (exit {error.returncode}).") from error
+    return result.stdout
+
+
+def git_source(root: Path, commit: str) -> tuple[list[SourceFile], dict[str, Any]]:
+    """The assignment's files exactly as they are in `commit` (no working-tree file)."""
+    full = _git(root, "rev-parse", "--verify", f"{commit}^{{commit}}").decode().strip()
+    prefix = _git(root, "rev-parse", "--show-prefix").decode().strip()
+    treeish = f"{full}:{prefix.rstrip('/')}" if prefix else f"{full}^{{tree}}"
+    tree = _git(root, "rev-parse", "--verify", treeish).decode().strip()
+    # From a subdirectory, git archive would scope the tree to that subdirectory again.
+    top = Path(_git(root, "rev-parse", "--show-toplevel").decode().strip())
+    archive = _git(top, "archive", "--format=tar", tree)
+    if not archive.strip(b"\0"):
+        raise PackagingError("The commit has no files under the assignment directory.")
+    files: list[SourceFile] = []
+    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as tar:
+        for member in tar.getmembers():
+            if member.isdir() or member.name == "pax_global_header":
+                continue
+            if not member.isfile():
+                raise PackagingError(f"Not a regular file in the commit: {member.name}")
+            handle = tar.extractfile(member)
+            assert handle is not None
+            path = PurePosixPath(member.name).as_posix()
+            files.append(SourceFile(path, handle.read(), bool(member.mode & 0o111)))
+    committed = _git(root, "show", "-s", "--format=%cI", full).decode().strip()
+    source = {
+        "mode": "git",
+        "commit": full,
+        "commit_time": committed,
+        "tree": tree,
+        "path_in_repository": prefix.rstrip("/") or ".",
+    }
+    return files, source
+
+
+def directory_source(directory: Path) -> tuple[list[SourceFile], dict[str, Any]]:
+    """Files under a directory without Git (a standalone copy)."""
+    files: list[SourceFile] = []
+    for current, folders, names in os.walk(directory, followlinks=False):
+        here = Path(current)
+        folders[:] = sorted(f for f in folders if f != ".git")
+        for name in sorted(names):
+            path = here / name
+            relative = path.relative_to(directory).as_posix()
+            if path.is_symlink():
+                raise PackagingError(f"Symbolic links are not packaged: {relative}")
+            executable = bool(path.stat().st_mode & 0o111)
+            files.append(SourceFile(relative, path.read_bytes(), executable))
+    return files, {"mode": "directory", "commit": None}
+
+
+def requirements_check(files: Sequence[SourceFile]) -> dict[str, Any]:
+    """T-PKG-01 subset: every requirement line in requirements.txt is pinned with ==."""
+    entry = next((f for f in files if f.path == "requirements.txt"), None)
+    if entry is None:
+        return {"present": False, "pinned": False, "packages": 0, "unpinned": []}
+    unpinned: list[str] = []
+    count = 0
+    for line in entry.data.decode("utf-8").splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith(("#", "--hash")):
+            continue
+        count += 1
+        if not REQUIREMENT.match(stripped):
+            unpinned.append(stripped.split()[0])
+    return {"present": True, "pinned": not unpinned, "packages": count, "unpinned": unpinned}
+
+
+def source_manifest(selection: Selection, source: dict[str, Any]) -> dict[str, Any]:
+    paths = {f.path for f in selection.files}
+    present = [name for name in REQUIRED_FILES if name in paths]
+    missing = [name for name in REQUIRED_FILES if name not in paths]
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "kind": "csci599-assignment2-source-manifest",
+        "source": source,
+        "file_count": len(selection.files),
+        "total_bytes": sum(len(f.data) for f in selection.files),
+        "required_files": {"present": present, "missing": missing, "complete": not missing},
+        "requirements": requirements_check(selection.files),
+        "generated_index_included": any(p.startswith(GENERATED_PREFIXES) for p in paths),
+        "excluded": {reason: len(items) for reason, items in sorted(selection.excluded.items())},
+        "forbidden_left_out": sorted(selection.forbidden),
+        "omitted_prefixes": sorted({p for p in selection.omitted}),
+        "files": [
+            {"path": f.path, "sha256": sha256_bytes(f.data), "bytes": len(f.data)}
+            for f in selection.files
+        ],
+    }
+
+
+def _manifest_bytes(manifest: dict[str, Any]) -> bytes:
+    # One field per line, so no file name sits next to a digest (ADR 0037).
+    return (json.dumps(manifest, indent=2, ensure_ascii=True) + "\n").encode("ascii")
+
+
+def write_zip(target: Path, root_name: str, files: Sequence[SourceFile], manifest: bytes) -> None:
+    with zipfile.ZipFile(target, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        entries = [*files, SourceFile(MANIFEST_NAME, manifest)]
+        for entry in sorted(entries, key=lambda e: e.path):
+            info = zipfile.ZipInfo(f"{root_name}/{entry.path}", date_time=FIXED_TIME)
+            info.create_system = 3
+            info.external_attr = (0o100755 if entry.executable else 0o100644) << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            zf.writestr(info, entry.data, compresslevel=9)
+
+
+def build_package(
+    output: Path,
+    *,
+    root: Path = ASSIGNMENT_ROOT,
+    commit: str | None = None,
+    source_dir: Path | None = None,
+    omit: Sequence[str] = (),
+    final: bool = False,
+    root_name: str = DEFAULT_ROOT_NAME,
+) -> dict[str, Any]:
+    """Build the ZIP and its external manifest; return the external manifest."""
+    if (commit is None) == (source_dir is None):
+        raise PackagingError("Give exactly one of --commit or --source-dir.")
+    if commit is not None:
+        entries, source = git_source(root, commit)
+        mode = "git"
+    else:
+        assert source_dir is not None
+        entries, source = directory_source(source_dir)
+        mode = "directory"
+    if any(e.path == MANIFEST_NAME for e in entries):
+        raise PackagingError(f"The source already contains {MANIFEST_NAME}.")
+    selection = _select(entries, mode=mode, omit=omit)
+    manifest = source_manifest(selection, source)
+    if not manifest["requirements"]["pinned"]:
+        raise PackagingError(
+            "requirements.txt is missing or has unpinned lines: "
+            + ", ".join(manifest["requirements"]["unpinned"] or ["(file missing)"])
+        )
+    if manifest["generated_index_included"]:
+        raise PackagingError("Generated index files were selected; refusing to package them.")
+    if final and manifest["required_files"]["missing"]:
+        raise PackagingError(
+            "Required files are missing: " + ", ".join(manifest["required_files"]["missing"])
+        )
+    output.mkdir(parents=True, exist_ok=True)
+    stem = f"csci599-assignment2-source-{(source.get('commit') or 'directory')[:12]}"
+    zip_path = output / f"{stem}.zip"
+    manifest_path = output / f"{stem}.manifest.json"
+    if zip_path.exists() or manifest_path.exists():
+        raise PackagingError(f"Refusing to overwrite {zip_path.name}; choose a fresh output.")
+    internal = _manifest_bytes(manifest)
+    write_zip(zip_path, root_name, selection.files, internal)
+    data = zip_path.read_bytes()
+    external = {
+        **manifest,
+        "zip": {
+            "name": zip_path.name,
+            "root": root_name,
+            "sha256": sha256_bytes(data),
+            "bytes": len(data),
+            "internal_manifest_sha256": sha256_bytes(internal),
+        },
+        "created_at_utc": datetime.now(UTC).isoformat(),
+        "tool": {
+            "script": "scripts/package_source.py",
+            "sha256": sha256_bytes(Path(__file__).read_bytes()),
+            "python": sys.version.split()[0],
+        },
+    }
+    manifest_path.write_bytes(_manifest_bytes(external))
+    return external
+
+
+def verify_package(zip_path: Path, manifest_path: Path | None = None) -> dict[str, Any]:
+    """T-PKG-02: the ZIP holds exactly its manifest's files, and nothing forbidden."""
+    problems: list[str] = []
+    data = zip_path.read_bytes()
+    with zipfile.ZipFile(io.BytesIO(data)) as zf:
+        names = [i.filename for i in zf.infolist() if not i.is_dir()]
+        roots = {PurePosixPath(n).parts[0] for n in names}
+        if len(roots) != 1:
+            raise PackagingError("The ZIP must have exactly one top-level directory.")
+        root_name = roots.pop()
+        contents = {n[len(root_name) + 1 :]: zf.read(n) for n in names}
+    internal_bytes = contents.pop(MANIFEST_NAME, None)
+    if internal_bytes is None:
+        raise PackagingError(f"The ZIP has no {MANIFEST_NAME}.")
+    manifest = json.loads(internal_bytes)
+    listed = {f["path"]: f for f in manifest["files"]}
+    for path in sorted(set(contents) - set(listed)):
+        problems.append(f"not in the manifest: {path}")
+    for path in sorted(set(listed) - set(contents)):
+        problems.append(f"missing from the ZIP: {path}")
+    for path, body in contents.items():
+        entry = listed.get(path)
+        if entry is not None and entry["sha256"] != sha256_bytes(body):
+            problems.append(f"digest differs: {path}")
+        kind, reason = classify(path)
+        if kind != "included":
+            problems.append(f"{kind} path in the ZIP ({reason}): {path}")
+    files = [SourceFile(p, b) for p, b in contents.items()]
+    pins = requirements_check(files)
+    if not pins["pinned"]:
+        problems.append("requirements.txt is missing or has unpinned lines")
+    missing = [name for name in REQUIRED_FILES if name not in contents]
+    external: dict[str, Any] | None = None
+    if manifest_path is not None:
+        external = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if external["zip"]["sha256"] != sha256_bytes(data):
+            problems.append("the ZIP digest differs from the release manifest")
+        if external["zip"]["internal_manifest_sha256"] != sha256_bytes(internal_bytes):
+            problems.append("the internal manifest differs from the release manifest")
+        if external["source"] != manifest["source"] or external["files"] != manifest["files"]:
+            problems.append("the release manifest lists other files or another source")
+    return {
+        "zip_sha256": sha256_bytes(data),
+        "source": manifest["source"],
+        "file_count": len(contents),
+        "required_missing": missing,
+        "requirements": pins,
+        "release_manifest_checked": external is not None,
+        "problems": problems,
+        "passed": not problems,
+    }
+
+
+def gitleaks_scan(directory: Path, config: Path | None) -> dict[str, Any]:
+    """Run Gitleaks on an extracted tree; record only the finding count and rule IDs."""
+    binary = shutil.which("gitleaks")
+    if binary is None:
+        return {"ran": False, "reason": "gitleaks is not installed"}
+    with tempfile.TemporaryDirectory(prefix="a2-gitleaks-") as scratch:
+        report = Path(scratch) / "report.json"
+        if config is None:
+            # Without --config, Gitleaks loads <target>/.gitleaks.toml; force stock rules.
+            config_used = Path(scratch) / "default-rules.toml"
+            config_used.write_text("[extend]\nuseDefault = true\n", encoding="ascii")
+        else:
+            config_used = config
+        command = [binary, "dir", str(directory), "--redact=100", "--no-banner"]
+        command += ["--report-format", "json", "--report-path", str(report), "--exit-code", "0"]
+        command += ["--config", str(config_used)]
+        result = subprocess.run(command, capture_output=True)
+        findings = json.loads(report.read_text(encoding="utf-8") or "[]")
+    rules: dict[str, int] = {}
+    folders: dict[str, int] = {}
+    for item in findings:
+        rules[item.get("RuleID", "?")] = rules.get(item.get("RuleID", "?"), 0) + 1
+        name = str(item.get("File", ""))
+        for base in (str(directory), str(directory.resolve())):
+            name = name.removeprefix(base + "/")
+        top = "/".join(PurePosixPath(name).parts[:2])
+        folders[top] = folders.get(top, 0) + 1
+    return {
+        "ran": True,
+        "exit_code": result.returncode,
+        "config": "assignment .gitleaks.toml" if config is not None else "default rules only",
+        "findings": len(findings),
+        "rules": rules,
+        "folders": folders,
+    }
+
+
+# ---------------------------------------------------------------- reproduction
+
+
+def _clean_env(extra: dict[str, str] | None = None) -> dict[str, str]:
+    env = {k: v for k, v in os.environ.items() if k not in CREDENTIAL_ENV}
+    for name in ("VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT", "PYTHONPATH", "PYTHONHOME"):
+        env.pop(name, None)
+    env.update(extra or {})
+    return env
+
+
+def _step(name: str, command: Sequence[str], cwd: Path, *, timeout: float = 3600) -> dict[str, Any]:
+    started = time.monotonic()
+    try:
+        result = subprocess.run(
+            list(command), cwd=cwd, env=_clean_env(), capture_output=True, timeout=timeout
+        )
+    except subprocess.TimeoutExpired:
+        return {"step": name, "ran": True, "passed": False, "detail": "timed out"}
+    output = (result.stdout + result.stderr).decode("utf-8", "replace")
+    step: dict[str, Any] = {
+        "step": name,
+        "ran": True,
+        "exit_code": result.returncode,
+        "passed": result.returncode == 0,
+        "seconds": round(time.monotonic() - started, 1),
+    }
+    summaries = [m.group(1) for line in output.splitlines() if (m := SUMMARY_LINE.match(line))]
+    ran = [m.group(1) for line in output.splitlines() if (m := UNITTEST_LINE.match(line))]
+    if summaries:
+        step["pytest_summary"] = summaries[-1]
+    if ran:
+        step["unittest_tests_run"] = int(ran[-1])
+    step["_output"] = output
+    return step
+
+
+def _skip(name: str, reason: str) -> dict[str, Any]:
+    return {"step": name, "ran": False, "passed": None, "reason": reason}
+
+
+def _json_tail(output: str) -> dict[str, Any]:
+    start = output.find("{")
+    try:
+        value = json.loads(output[start:]) if start >= 0 else {}
+    except json.JSONDecodeError:
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
+def _free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def _get(url: str) -> tuple[int, bytes]:
+    try:
+        with urllib.request.urlopen(url, timeout=5) as response:  # noqa: S310 - loopback only
+            return int(response.status), response.read()
+    except OSError:
+        return 0, b""
+
+
+def run_app_check(name: str, python: Sequence[str], cwd: Path) -> dict[str, Any]:
+    """Start `uvicorn main:app` on loopback with no credentials; check `/health` and `/`."""
+    port = _free_port()
+    command = [*python, "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", str(port)]
+    process = subprocess.Popen(
+        command, cwd=cwd, env=_clean_env(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+    )
+    base = f"http://127.0.0.1:{port}"
+    started = time.monotonic()
+    status, body = 0, b""
+    try:
+        while time.monotonic() - started < 90:
+            status, body = _get(f"{base}/health")
+            if status == 200 or process.poll() is not None:
+                break
+            time.sleep(0.5)
+        page_status, page = _get(f"{base}/")
+    finally:
+        process.terminate()
+        try:
+            process.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            process.kill()
+    health: dict[str, Any] = {}
+    if status == 200:
+        payload = json.loads(body)
+        health = {
+            "status": payload.get("status"),
+            "components": {
+                key: value.get("status")
+                for key, value in (payload.get("components") or {}).items()
+                if isinstance(value, dict)
+            },
+        }
+    passed = status == 200 and page_status == 200 and b"<html" in page.lower()
+    return {
+        "step": name,
+        "ran": True,
+        "passed": passed,
+        "health_http_status": status,
+        "page_http_status": page_status,
+        "health": health,
+        "seconds_to_health": round(time.monotonic() - started, 1),
+        "credentials": "none (credential variables removed; no .env in the extracted tree)",
+    }
+
+
+def reproduce(
+    zip_path: Path,
+    *,
+    installers: Sequence[str] = ("uv",),
+    offline: bool = False,
+    corpus_archive: Path | None = None,
+    index_from: Path | None = None,
+    keep: bool = False,
+) -> dict[str, Any]:
+    """T-PKG-03: extract into an empty directory, install, rebuild, test, and run."""
+    verification = verify_package(zip_path)
+    workdir = Path(tempfile.mkdtemp(prefix="a2-reproduce-"))
+    steps: list[dict[str, Any]] = []
+    try:
+        with zipfile.ZipFile(zip_path) as zf:
+            zf.extractall(workdir)
+            (root_name,) = {PurePosixPath(n).parts[0] for n in zf.namelist()}
+        root = workdir / root_name
+        inside_git = subprocess.run(
+            ["git", "rev-parse", "--is-inside-work-tree"], cwd=root, capture_output=True
+        )
+        steps.append(
+            {
+                "step": "extract",
+                "ran": True,
+                "passed": verification["passed"] and inside_git.returncode != 0,
+                "outside_any_git_repository": inside_git.returncode != 0,
+                "env_file_present": (root / ".env").exists(),
+                "generated_index_present": (root / "chroma_index").exists(),
+            }
+        )
+        steps.append(
+            _step(
+                "foundation tests (stdlib unittest)",
+                [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"],
+                root,
+            )
+        )
+        uv = shutil.which("uv")
+        uv_ready = False
+        if "uv" in installers:
+            if uv is None:
+                steps.append(_skip("install with uv", "uv is not installed"))
+            else:
+                command = [uv, "sync", "--locked", "--dev"] + (["--offline"] if offline else [])
+                step = _step("install with uv (uv sync --locked --dev)", command, root)
+                steps.append(step)
+                uv_ready = bool(step["passed"])
+        if corpus_archive is not None:
+            cache = root / "data" / "generated" / "cache"
+            cache.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(corpus_archive, cache / corpus_archive.name)
+        can_fetch = corpus_archive is not None or not offline
+        if not uv_ready:
+            steps.append(_skip("index rebuild", "the uv environment is not installed"))
+        elif not can_fetch:
+            steps.append(_skip("corpus verify and estimate", "offline without --corpus-archive"))
+        else:
+            assert uv is not None
+            run = [uv, "run", "--frozen", "python", "-m"]
+            step = _step(
+                "corpus verify and chunk plan (ingest estimate, free)",
+                [*run, "src.rag.ingest", "estimate"],
+                root,
+            )
+            facts = _json_tail(step["_output"])
+            step["facts"] = {
+                key: facts.get(key)
+                for key in (
+                    "files_verified",
+                    "documents_admitted",
+                    "chunk_count",
+                    "chunk_plan_matches_tracked_manifest",
+                    "chunk_ids_sha256",
+                    "estimated_cost_usd",
+                )
+            }
+            steps.append(step)
+            steps.append(_skip("embeddings (ingest build)", "paid OpenAI call; not run here"))
+            if index_from is not None:
+                shutil.copytree(index_from, root / "chroma_index")
+                for name, module in (
+                    ("metadata database rebuild (ingest build-db, free)", "src.rag.ingest"),
+                    ("index check (verify_index, free)", "src.rag.verify_index"),
+                ):
+                    args = [*run, module] + (["build-db"] if module == "src.rag.ingest" else [])
+                    step = _step(name, args, root)
+                    step["index"] = "copied from an existing build in place of the paid step"
+                    steps.append(step)
+            else:
+                steps.append(_skip("metadata database rebuild", "needs a vector index"))
+        if uv_ready:
+            assert uv is not None
+            steps.append(
+                _step("application tests (pytest)", [uv, "run", "--frozen", "pytest", "-q"], root)
+            )
+            steps.append(
+                run_app_check(
+                    "run with uv (uvicorn main:app)", [uv, "run", "--frozen", "python"], root
+                )
+            )
+        if "pip" in installers:
+            venv = root / ".venv-pip"
+            python = shutil.which("python3.13") or sys.executable
+            create = _step("create venv for pip", [python, "-m", "venv", str(venv)], root)
+            steps.append(create)
+            pip_python = venv / "bin" / "python"
+            if create["passed"]:
+                install = _step(
+                    "install with pip (pip install --require-hashes -r requirements.txt)",
+                    [
+                        str(pip_python),
+                        "-m",
+                        "pip",
+                        "install",
+                        "--require-hashes",
+                        "-r",
+                        "requirements.txt",
+                    ],
+                    root,
+                )
+                steps.append(install)
+                if install["passed"]:
+                    steps.append(
+                        run_app_check("run with pip (uvicorn main:app)", [str(pip_python)], root)
+                    )
+    finally:
+        for step in steps:
+            step.pop("_output", None)
+        if not keep:
+            shutil.rmtree(workdir, ignore_errors=True)
+    ran = [s for s in steps if s.get("ran")]
+    return {
+        "check": "T-PKG-03 clean reproduction from the source ZIP",
+        "zip_sha256": verification["zip_sha256"],
+        "source": verification["source"],
+        "verification_problems": verification["problems"],
+        "workdir": "a fresh temporary directory outside any repository (removed afterwards)"
+        if not keep
+        else "a fresh temporary directory outside any repository (kept)",
+        "installers": list(installers),
+        "offline": offline,
+        "corpus_archive_supplied": corpus_archive is not None,
+        "index_supplied": index_from is not None,
+        "tools": {
+            "python": sys.version.split()[0],
+            "uv": subprocess.run([uv, "--version"], capture_output=True, text=True).stdout.strip()
+            if uv
+            else None,
+        },
+        "steps": steps,
+        "passed": bool(ran) and all(s["passed"] for s in ran),
+    }
+
+
+def _write_report(path: Path, report: dict[str, Any]) -> None:
+    if path.exists():
+        raise PackagingError("Refusing to overwrite an existing report; choose a fresh path.")
+    path.write_text(json.dumps(report, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    build = sub.add_parser("build", help="Build the source ZIP and its manifest.")
+    source = build.add_mutually_exclusive_group(required=True)
+    source.add_argument("--commit", help="Package the assignment as it is in this commit.")
+    source.add_argument("--source-dir", type=Path, help="Package a directory without Git.")
+    build.add_argument("--output", type=Path, default=ASSIGNMENT_ROOT / ".artifacts" / "release")
+    build.add_argument("--omit", action="append", default=[], help="Leave out a path prefix.")
+    build.add_argument("--final", action="store_true", help="Require every required file.")
+    verify = sub.add_parser("verify", help="Check a ZIP against its manifest (T-PKG-02).")
+    verify.add_argument("--zip", type=Path, required=True)
+    verify.add_argument("--manifest", type=Path)
+    verify.add_argument(
+        "--gitleaks",
+        choices=("none", "assignment", "default", "both"),
+        default="none",
+        help="Also scan the extracted ZIP with Gitleaks.",
+    )
+    verify.add_argument("--report", type=Path)
+    repro = sub.add_parser("reproduce", help="Clean reproduction from the ZIP (T-PKG-03).")
+    repro.add_argument("--zip", type=Path, required=True)
+    repro.add_argument("--report", type=Path, required=True)
+    repro.add_argument("--installer", choices=("uv", "pip", "both"), default="uv")
+    repro.add_argument("--offline", action="store_true", help="uv sync --offline; no download.")
+    repro.add_argument("--corpus-archive", type=Path, help="The pinned GitHub archive to reuse.")
+    repro.add_argument("--index-from", type=Path, help="An existing chroma_index to copy in.")
+    repro.add_argument("--keep", action="store_true", help="Keep the temporary directory.")
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "build":
+            report = build_package(
+                args.output,
+                commit=args.commit,
+                source_dir=args.source_dir,
+                omit=args.omit,
+                final=args.final,
+            )
+            report = {k: v for k, v in report.items() if k != "files"}
+        elif args.command == "verify":
+            report = verify_package(args.zip, args.manifest)
+            if args.gitleaks != "none":
+                with tempfile.TemporaryDirectory(prefix="a2-verify-") as scratch:
+                    with zipfile.ZipFile(args.zip) as zf:
+                        zf.extractall(scratch)
+                        (top,) = {PurePosixPath(n).parts[0] for n in zf.namelist()}
+                    tree = Path(scratch) / top
+                    scans: dict[str, Any] = {}
+                    if args.gitleaks in ("assignment", "both"):
+                        scans["assignment"] = gitleaks_scan(tree, tree / ".gitleaks.toml")
+                    if args.gitleaks in ("default", "both"):
+                        scans["default"] = gitleaks_scan(tree, None)
+                    report["gitleaks"] = scans
+                    if "assignment" in scans and scans["assignment"].get("findings"):
+                        report["passed"] = False
+            if args.report:
+                _write_report(args.report, report)
+        else:
+            installers = ("uv", "pip") if args.installer == "both" else (args.installer,)
+            report = reproduce(
+                args.zip,
+                installers=installers,
+                offline=args.offline,
+                corpus_archive=args.corpus_archive,
+                index_from=args.index_from,
+                keep=args.keep,
+            )
+            _write_report(args.report, report)
+    except PackagingError as error:
+        print(f"package_source: {error}", file=sys.stderr)
+        return 2
+    print(json.dumps(report, indent=2, ensure_ascii=True))
+    return 0 if report.get("passed", True) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
