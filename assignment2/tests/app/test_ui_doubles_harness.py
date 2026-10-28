@@ -199,9 +199,13 @@ def test_the_doubles_serve_the_usage_limits_health_component(
         body = client.get("/health").json()
     with TestClient(plain) as client:
         own = client.get("/health").json()["components"].get("usage_limits")
-    if own is not None:
-        assert (own["status"], own["state"], own["scope"]) == ("ok", "ok", "this instance")
-        assert own not in serve_ui_doubles.USAGE_LIMITS.values()
+        # What the app inside the doubles reports, from the same running app: without
+        # --usage-limits the doubles must pass it through unchanged, so a labeled double
+        # (or a near-copy of one) served in its place fails here.
+        inner = TestClient(plain.app).get("/health").json()["components"].get("usage_limits")
+    assert own == inner
+    if inner is not None:
+        assert (inner["status"], inner["state"], inner["scope"]) == ("ok", "ok", "this instance")
     part = body["components"]["usage_limits"]
     assert part == serve_ui_doubles.USAGE_LIMITS[state]
     assert (part["status"], part["state"], body["status"]) == (component, state, overall)
