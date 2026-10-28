@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T071000Z-four-pr-preapproval.md",
+      "sha256": "647b11e59b7e99c6329914965327c946edae6938205a3cf2666be784bd7aaaeb"
+    }
+  ],
+  "git_commit": "d6c6f6ecc99353f0d135b3c4f4a47ad56a658121",
+  "id": "01793176965520092000-d2f9536a0d86",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Owner pre-approval of 2026-10-28T07:10:00Z committed unchanged at planning/prompts/2026-10-28T071000Z-four-pr-preapproval.md (sha256 647b11e59b7e99c6329914965327c946edae6938205a3cf2666be784bd7aaaeb, verified after the copy): the coordinator may push, open, and merge, one at a time and in order, the page follow-up, M7, the M6 fixes (this branch), and M9a, each after the latest main is merged in, the full export check passes on the exact head, and the coordinator's hybrid review finds nothing blocking or major; merge commits locked to the verified head; on any failure it stops and asks. Stated risk: M9a's RAGAS results were run on the M6 freeze build, which the page and M6 fixes change; the owner decides at M10 whether to disclose or rerun (about USD 20).",
+  "timestamp_utc": "2026-10-28T08:42:45.520104+00:00"
+}
