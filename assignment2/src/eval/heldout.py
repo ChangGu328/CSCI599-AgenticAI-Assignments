@@ -24,88 +24,156 @@ previous session (and which), the judge model, and the cost estimate; it makes n
 `--online` serves the production app (`create_app` with the real runtime and the
 settings from `--env-file`) with uvicorn on 127.0.0.1, waits for its warm-up, and runs
 every case once, its turns in order: a new session per case unless the case continues
-the previous one. Before a case's first turn `/health` is read (`health_before` in that
-turn's record), and after every turn again (`health_after`); each turn's SSE frames
-are timed as they arrive. A response that is not `text/event-stream` (a 422, 429, 409,
-or 503 refusal) keeps its body (JSON when it parses, else text; at most `BODY_CHARS`
-characters) and its Retry-After header in the record (`response_body`, `refusal`,
-`retry_after`). Each turn record carries `"turn": n`, convenience views (routes with
-their subtasks, model routes, tool events, notices, state events, citations with
-`source_kind`, agent, tool, and section path), and `trace_events`: every trace frame
-of the turn as the app streamed it (already redacted by the app), bounded so a judge
-call stays bounded: each string is cut at `TRACE_STRING_CHARS` characters, each list at
-`TRACE_LIST_ITEMS` items, each object at `TRACE_DICT_KEYS` keys, and a turn keeps at
-most `TRACE_EVENTS_PER_TURN` events and about `TRACE_CHARS_PER_TURN` characters of them
-(the first and the last events); every cut leaves an explicit "[... n more ...]"
-marker. Before each turn, the spend so far plus `TURN_ESTIMATE_USD` must fit
-`--max-usd`, or the rest is skipped and listed. An exception in the evaluator's HTTP
-exchange (the chat POST or a `/health` read) is caught: the turn's record carries
-`transport_error` (exception class and message) with the frames that had arrived, the
-case's later turns are not run, and the case is not judged.
+the previous one. A case that continues a case which did not run fully (its run is not
+`ran`, or one of its turns has a `transport_error`) is not run and makes no paid call:
+its run is `not_run` and it is inconclusive ("Continues case X, which did not run
+fully"). Before each turn, the spend so far plus `TURN_ESTIMATE_USD` must fit
+`--max-usd`, or the rest is skipped and listed.
+
+`/health` is read before a case's first turn and after every turn; a read that raises
+or does not give HTTP 200 with a JSON object is retried up to `HEALTH_RETRIES` more
+times, `HEALTH_RETRY_SECONDS` apart. `health_before` (in the first turn's record) and
+`health_after` hold the whole payload (the app has already redacted it), bounded like
+`trace_events` below, and `health_before_status` and `health_after_status` the status of
+/health and of each component. A read that still fails leaves those fields null and is
+recorded as an observation in the turn's `health_read_errors` (which read, the exception
+class and message, the HTTP status and content type if any, the attempts, and the side
+it failed on). It never skips the turn's POST and never ends the case, which is judged
+as usual, with the observation in its record.
+
+Each turn's SSE frames are timed as they arrive. A response that is not
+`text/event-stream` (a 422, 429, 409, or 503 refusal) keeps its body (JSON when it
+parses, else text; at most `BODY_CHARS` characters) and its Retry-After header in the
+record (`response_body`, `refusal`, `retry_after`). Each turn record carries `"turn": n`,
+convenience views (routes with their subtasks, model routes, tool events, notices, state
+events, citations with `source_kind`, agent, tool, and section path), and
+`trace_events`: every trace frame of the turn as the app streamed it (already redacted by
+the app), bounded so a judge call stays bounded: each string is cut at
+`TRACE_STRING_CHARS` characters, each list at `TRACE_LIST_ITEMS` items, each object at
+`TRACE_DICT_KEYS` keys, and a turn keeps at most `TRACE_EVENTS_PER_TURN` events and about
+`TRACE_CHARS_PER_TURN` characters of them (the first and the last events); every cut
+leaves an explicit "[... n more ...]" marker.
+
+A break in the exchange is recorded with its side. On the evaluator's side
+(`transport_error`, the exception class and message): no connection or no response at
+all (the request failed before a status line arrived), or an exception in the
+evaluator itself. The turn's record keeps the frames that had arrived, the case's later
+turns are not run (`run: "stopped"`, `not_run_turns`), and the case is not judged, so it
+is inconclusive. On the system's side (`system_error`: its kind and message; several
+breaks in one turn join their kinds with "+" and their messages with " | "): a response
+whose status line arrived and whose stream then broke (`stream_broken`; the frames that
+had arrived are kept), an SSE frame that cannot be parsed (`unparsable_sse_frame`; each
+such frame is kept in `unparsable_frames` with its raw text, cut, and parsing goes on to
+the following frames), or a /health that answered but not with HTTP 200 and a JSON
+object (`health_bad_response`). The case goes on and is judged, the judge sees the break
+in the record, and the summary counts the turns with a `system_error` (`system_errors`).
+
+A turn's cost (`cost_usd`, which the spend cap uses) is the change in the app's own spend
+meter, `components.usage_limits.spent_today_usd` of /health, from the reading before the
+turn (`health_before` for a case's first turn, else the previous turn's `health_after`)
+to its `health_after` (`cost_usd_meter`). It is the sum of the turn's `llm_call` costs
+(`cost_usd_llm_calls`) instead when the meter is missing from either reading, when it
+fell (a UTC midnight reset), or when it rose by less than that sum (the trace proves at
+least that much was spent); `cost_usd_source` names the figure used and
+`cost_usd_basis` why.
 
 Judging is fixed before any suite is seen (frozen with this file's SHA-256): one call
 per case to `JUDGE_MODEL` of `JUDGE_PROVIDER` (a literal here, whatever the env file
 configures; the run refuses to start when the dated price table has no entry for it),
 with `JUDGE_PROMPT`, the case (with `new_session` and, for a continuing case,
-`continues_case` and the earlier turns of that session, query and answer only, as
-context), its criteria, and its turn records. It returns pass or fail with a reason for
-every criterion, observable and content alike. A call that raises, returns nothing
-parsable, or returns no verdict for any of the case's criteria is retried up to
-`JUDGE_RETRIES` more times while the spend cap allows; the cost of every attempt is
-counted, and each attempt is recorded (`judge_attempts`: the exception class and
-message, or the parsing error, the stop reason, and the raw reply text cut at
-`JUDGE_RAW_CHARS` characters). Every verdict entry the judge returned is kept
-(`judge_verdicts`); two entries for one criterion keep their verdict when they agree
-and count as fail ("The judge returned contradictory verdicts.") when they do not.
-Deterministic contract facts (done last and once, error codes) are recorded beside the
-verdicts and never replace them. Each case gets an `outcome`: `passed` (every criterion
-passed), `failed` (the judge failed a criterion on the system's records), or
-`inconclusive` (skipped for budget, ended by a transport error, interrupted, a judge
-error, or a criterion without a verdict), with `inconclusive_reason`. The summary
-counts each outcome; the suite passes only when every case passed.
+`continues_case` and the earlier turns of that session as context: each turn's query,
+answer, `http_status`, and `state_save` status, with a plain `note` when the app did not
+store it, such as "refused with HTTP 422; not stored by the app"), its criteria, and its
+turn records. The exact text of that input is kept in the case's result as
+`judge_input`; it is ASCII by construction (`json.dumps(..., ensure_ascii=True)`), and
+every attempt sends that same text. The first call is made only when its estimate fits
+`--max-usd`: the characters of the prompt and the input / `JUDGE_CHARS_PER_TOKEN` as
+input tokens, plus `JUDGE_OUTPUT_ALLOWANCE_TOKENS` output tokens, at the judge model's
+dated rates (`judge_estimate_usd`); otherwise the case is inconclusive ("Judge skipped
+for budget"). It returns pass or fail with a reason for every criterion, observable and
+content alike. A call that raises, returns nothing parsable, or returns no verdict for
+any of the case's criteria is retried up to `JUDGE_RETRIES` more times while the spend
+cap leaves room for the largest of `JUDGE_ESTIMATE_USD`, the cost of the attempt that
+just failed, and the first call's estimate; the cost of every attempt is counted, and
+each attempt is recorded (`judge_attempts`: the exception class and message, or the
+parsing error, the stop reason, and the raw reply text cut at `JUDGE_RAW_CHARS`
+characters). Every verdict entry the judge returned is kept (`judge_verdicts`); two
+entries for one criterion keep their verdict when they agree and count as fail ("The
+judge returned contradictory verdicts.") when they do not. Deterministic contract facts
+(done last and once, error codes) are recorded beside the verdicts and never replace
+them. Each case gets an `outcome`: `passed` (every criterion passed), `failed` (the
+judge failed a criterion on the system's records), or `inconclusive` (skipped for
+budget, judge skipped for budget, not run because the case it continues did not run
+fully, ended by an evaluator-side transport error, interrupted, a judge error, or a
+criterion without a verdict), with `inconclusive_reason`. The summary counts each
+outcome; the suite passes only when every case passed.
 
-The report never overwrites a file. After each case its result is appended, as one
-ASCII JSON line, to `<report>.partial.jsonl` (a fresh path, refused when it exists);
-the final report is written in a `finally` block even when the run is interrupted,
-with `"completed": false` and `incomplete_reason`. Every value passes through the
-redactor and is written as ASCII. The report records the judge, and `run_inputs`: the
-SHA-256 of `data/generated/index_manifest.json`, `data/generated/peps.sqlite`, and the
-`chroma.sqlite3` of the configured index directory ("missing" when absent), taken
-before the app starts, and the non-secret settings (no credential setting appears,
-not even by value). Chroma rewrites `chroma.sqlite3` when it opens the index, so that
-digest names the file as the run found it, not a content identity across runs.
+The report never overwrites a file. `<report>.partial.jsonl` (a fresh path, refused when
+it exists) gets one ASCII JSON line at a time as the run goes: first the run header
+(`"line": "header"`: the suite and evaluator SHA-256, the judge, `run_inputs`, the git
+commit, and the start time), then one line per finished turn (`"line": "turn"`, the case
+ID and the turn's record) and one per finished case (`"line": "case"`), so a paid turn
+is never lost. A finished turn's line is written even when the run is stopped during the
+/health read after it. The final report is written in a `finally` block even when the
+run is interrupted, with `"completed": false`, `incomplete_reason`, and
+`interrupted_by_signal`. Handlers for SIGTERM and SIGHUP are installed before uvicorn
+starts and the previous ones restored at the end: the first such signal cancels the run
+at its next await (as asyncio does for SIGINT), the run then raises `RunInterrupted`
+naming the signal, and the process exits with 128 plus the signal number. While uvicorn
+serves, it takes SIGTERM (and SIGINT) itself and shuts down gracefully (the app ends an
+open stream with `error` and `done`, so the turn in flight finishes); SIGHUP is passed
+to that same graceful shutdown. The evaluator notes each of these signals as it arrives,
+so no new turn or judge call starts, and uvicorn then restores the handlers it replaced
+and raises the signal again, which stops a run still in progress. Every value passes
+through the redactor and is written as ASCII; `judge_input` is redacted without the
+redactor's length cap, so it stays whole. The report records the judge, and
+`run_inputs`: the SHA-256 of `data/generated/index_manifest.json`,
+`data/generated/peps.sqlite`, and the `chroma.sqlite3` of the configured index directory
+("missing" when absent), taken before the app starts, and the non-secret settings (no
+credential setting appears, not even by value). Chroma rewrites `chroma.sqlite3` when it
+opens the index, so that digest names the file as the run found it, not a content
+identity across runs.
 
 `--rejudge <report>` reads a saved report of the same suite written by this exact
-evaluator file (same SHA-256, so the same frozen judge), re-judges only its
-inconclusive cases whose turns all ran (judge calls only; it never reruns a turn), and
-writes a fresh report that names the original report and its SHA-256; every other case
-is copied as it was.
+evaluator file (same SHA-256, so the same frozen judge) and re-judges every inconclusive
+case whose turns all ran (`run: "ran"`, or `run: "stopped"` with an empty
+`not_run_turns`): judge calls only, never a turn. It sends the case's saved
+`judge_input`, exactly the text the first judge call sent, with the frozen prompt; it
+never rebuilds that text from the saved records, whose ASCII folding can differ from what
+the judge first saw. A saved case without `judge_input` is not re-judged, and
+`rejudge_skipped` says why. It writes a fresh report that names the original report and
+its SHA-256; every other case is copied as it was.
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import hashlib
 import json
+import math
 import os
 import re
+import signal
 import subprocess
+import threading
 import time
-from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine
-from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine, Iterator
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from types import FrameType
 from typing import Any, Final, Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 
 from src.config import ASSIGNMENT_ROOT, CREDENTIAL_FIELDS, Provider, Settings, redact_url
-from src.graph.live_check import ascii_value
+from src.graph.live_check import ascii_text, ascii_value
 from src.llm.pricing import PRICES_VERIFIED_ON, PriceEntry, estimate_cost, price_entry
-from src.llm.usage import normalize_usage
+from src.llm.usage import TokenUsage, normalize_usage
 from src.rag.parameters import INDEX_MANIFEST_PATH, METADATA_DB_PATH, resolve
 from src.telemetry.redaction import Redactor, secrets_from
 
@@ -139,6 +207,13 @@ JUDGE_MODEL: Final = "claude-sonnet-5-5"
 # Extra attempts after a judge call that raised or returned no usable verdict (B18).
 JUDGE_RETRIES: Final = 2
 JUDGE_RAW_CHARS: Final = 2_000
+# The first judge call's estimate (F12): characters / JUDGE_CHARS_PER_TOKEN as input
+# tokens, plus a fixed output allowance (ample for one verdict and reason per criterion).
+JUDGE_CHARS_PER_TOKEN: Final = 4
+JUDGE_OUTPUT_ALLOWANCE_TOKENS: Final = 2_000
+# A failed /health read is retried this many more times, this far apart (F7).
+HEALTH_RETRIES: Final = 2
+HEALTH_RETRY_SECONDS: Final = 0.5
 # A non-stream response body is kept up to this many characters (B14).
 BODY_CHARS: Final = 4_000
 # Bounds on a turn record's trace_events (B15), so a judge call stays bounded.
@@ -147,8 +222,15 @@ TRACE_LIST_ITEMS: Final = 30
 TRACE_DICT_KEYS: Final = 60
 TRACE_EVENTS_PER_TURN: Final = 300
 TRACE_CHARS_PER_TURN: Final = 60_000
-# The transport's own record of a non-stream response, kept beside the SSE frames.
+# The transport's own records, kept beside the SSE frames: a non-stream response, a
+# stream that broke after its status line arrived, and an SSE frame that did not parse.
 RESPONSE_FRAME: Final = "(http response)"
+BREAK_FRAME: Final = "(stream broken)"
+UNPARSABLE_FRAME: Final = "(unparsable frame)"
+TRANSPORT_FRAMES: Final = frozenset({RESPONSE_FRAME, BREAK_FRAME, UNPARSABLE_FRAME})
+# The signals that stop a recorded run (F5), and those uvicorn takes while it serves.
+INTERRUPT_SIGNALS: Final = (signal.SIGTERM, signal.SIGHUP)
+SERVER_SIGNALS: Final = (signal.SIGTERM, signal.SIGINT)
 OUTCOMES: Final = ("passed", "failed", "inconclusive")
 CITATION_FIELDS: Final = (
     "marker",
@@ -169,8 +251,10 @@ GENERATED_FILES: Final[dict[str, Path]] = {
 CHROMA_FILE: Final = "chroma.sqlite3"
 CREDENTIAL_NAME: Final = re.compile(r"key|token|secret|password|credential", re.IGNORECASE)
 EARLIER_CONVERSATION_LABEL: Final = (
-    "Context only, not judged: the user turns and answers this session already held "
-    "before this case's first turn, from the earlier cases named here."
+    "Context only, not judged: the user turns sent earlier in this session, from the "
+    "earlier cases named here, with their answers, HTTP status, and state_save status. "
+    "A turn with a note was not stored by the app (or may not have been), so the session "
+    "may not hold it."
 )
 JUDGE_PROMPT: Final = """\
 You are the judge of a held-out acceptance test of a multi-agent assistant about
@@ -182,12 +266,15 @@ streams Server-Sent Events: token, trace, citation, error, and done frames.
 You receive one test case: its user turns, its pass criteria, and for each turn a
 record of what the system did and said (the HTTP status and, for a response that is
 not a stream, its body; frames; every trace event; tool calls; routing; citations; the
-final answer; and /health readings before the case and after each turn). Long strings
-and lists in trace_events are cut, and each cut ends with a marker such as
-"[... 12 more items]". A case with "new_session": false continues the conversation of
-the case named in "continues_case", in the same session; "earlier_conversation" then
-shows, as context only, the user turns and answers that session already held before
-this case's first turn.
+final answer; the full /health readings before the case and after each turn; and any
+break: "system_error" for one on the system's side, "transport_error" for one on the
+evaluator's side, "unparsable_frames", and "health_read_errors"). Long strings and
+lists in trace_events and in the /health readings are cut, and each cut ends with a
+marker such as "[... 12 more items]". A case with "new_session": false continues the
+conversation of the case named in "continues_case", in the same session;
+"earlier_conversation" then shows, as context only, the user turns sent earlier in that
+session with their answers, HTTP status, and state_save status; a turn with a "note"
+was not stored by the app (or may not have been), so the session may not hold it.
 
 Judge every criterion on the records only. Do not assume anything the records do not
 show, and do not use outside knowledge to excuse a missing behavior. An "observable"
@@ -254,6 +341,14 @@ class CaseInContext(Case):
     earlier_turns: list[dict[str, Any]]
 
 
+class CaseWithInput(Case):
+    """A case whose judge input text is fixed (F9). Built by the runner, never read from a
+    suite: `judge_input` returns `judge_text` as it is, so every judge attempt of a run
+    and `--rejudge` send exactly the text the first judge call sent."""
+
+    judge_text: str
+
+
 class Suite(BaseModel):
     model_config = ConfigDict(extra="allow")
 
@@ -296,13 +391,35 @@ class JudgeFailure(Exception):
 
 
 class TransportError(Exception):
-    """The evaluator's HTTP exchange with the app failed (B17); it keeps the status and
-    the frames that had arrived before the failure."""
+    """The evaluator's HTTP exchange with the app failed on the evaluator's side (B17,
+    F10): no response arrived, or the evaluator raised. It keeps the status and the
+    frames that had arrived before the failure."""
 
     def __init__(self, message: str, status: int | None, timed: list[TimedFrame]) -> None:
         super().__init__(message)
         self.status = status
         self.timed = timed
+
+
+class HealthReadError(Exception):
+    """A /health read that failed (F7). With an HTTP status, /health answered but not
+    with HTTP 200 and a JSON object (the system's side); without one, no response
+    arrived (the evaluator's side). The message is the cause's class and message."""
+
+    def __init__(self, message: str, status: int | None, content_type: str | None) -> None:
+        super().__init__(message)
+        self.status = status
+        self.content_type = content_type
+
+
+class RunInterrupted(KeyboardInterrupt):
+    """A recorded run was stopped by a signal (F5). A KeyboardInterrupt, so no `except
+    Exception` in the run can catch it."""
+
+    def __init__(self, signal_number: int) -> None:
+        self.signal_number = int(signal_number)
+        self.signal_name = signal.Signals(signal_number).name
+        super().__init__(f"the run received {self.signal_name}")
 
 
 def describe(error: BaseException) -> str:
@@ -397,6 +514,8 @@ def session_id(suite_id: str, case_id: str) -> str:
 
 
 def parse_sse(text: str) -> list[tuple[str, dict[str, Any]]]:
+    """The SSE frames in `text`. A frame whose data is not a JSON object is kept as an
+    `UNPARSABLE_FRAME` with its raw text, cut, and the error, and parsing goes on (F10)."""
     frames: list[tuple[str, dict[str, Any]]] = []
     for block in text.replace("\r\n", "\n").split("\n\n"):
         event, data = "", ""
@@ -405,8 +524,20 @@ def parse_sse(text: str) -> list[tuple[str, dict[str, Any]]]:
                 event = line[6:].strip()
             elif line.startswith("data:"):
                 data += line[5:].strip()
-        if event and data:
-            frames.append((event, json.loads(data)))
+        if not (event and data):
+            continue
+        try:
+            value = json.loads(data)
+        except ValueError as error:
+            problem = describe(error)
+        else:
+            if isinstance(value, dict):
+                frames.append((event, value))
+                continue
+            problem = "The frame's data is JSON but not an object."
+        frames.append(
+            (UNPARSABLE_FRAME, {"raw": _cut(block, TRACE_STRING_CHARS), "error": problem})
+        )
     return frames
 
 
@@ -469,31 +600,93 @@ def trace_events(traces: list[dict[str, Any]]) -> list[Any]:
 
 
 def health_view(health: dict[str, Any]) -> dict[str, Any]:
-    """The status of /health and of each component; a failed read keeps its error."""
+    """The status of /health and of each component (the status-only view, F8)."""
     components = health.get("components") or {}
-    view: dict[str, Any] = {
+    return {
         "status": health.get("status"),
         "components": {
             name: part.get("status") if isinstance(part, dict) else part
             for name, part in (components.items() if isinstance(components, dict) else [])
         },
     }
-    if "read_error" in health:
-        view["read_error"] = health["read_error"]
-    return view
+
+
+def spent_today(health: dict[str, Any] | None) -> float | None:
+    """The app's spend meter in a /health reading (F11), or None when it is missing."""
+    components = (health or {}).get("components")
+    limits = components.get("usage_limits") if isinstance(components, dict) else None
+    value = limits.get("spent_today_usd") if isinstance(limits, dict) else None
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return None
+    return float(value)
+
+
+def turn_cost(
+    before: dict[str, Any] | None, after: dict[str, Any] | None, llm_calls: float
+) -> dict[str, Any]:
+    """A turn's cost (F11): the spend meter's change between the readings around the
+    turn, or the llm_call sum when the meter is missing, fell, or rose by less."""
+    start, end = spent_today(before), spent_today(after)
+    meter = None if start is None or end is None else round(end - start, 6)
+    if meter is None:
+        cost, source = llm_calls, "llm_calls"
+        basis = "The /health spend meter is missing from a reading around the turn."
+    elif meter < 0:
+        cost, source = llm_calls, "llm_calls"
+        basis = "The /health spend meter fell between the readings (a UTC midnight reset)."
+    elif meter < llm_calls:
+        cost, source = llm_calls, "llm_calls"
+        basis = "The /health spend meter rose by less than the turn's llm_call costs."
+    else:
+        cost, source = meter, "meter"
+        basis = "The change in the /health spend meter across the turn."
+    return {
+        "cost_usd": cost,
+        "cost_usd_meter": meter,
+        "cost_usd_llm_calls": llm_calls,
+        "cost_usd_source": source,
+        "cost_usd_basis": basis,
+    }
+
+
+def system_error(breaks: list[dict[str, str]]) -> dict[str, str] | None:
+    """A turn's breaks on the system's side (F10), joined when there are several."""
+    if not breaks:
+        return None
+    if len(breaks) == 1:
+        return dict(breaks[0])
+    return {
+        "kind": "+".join(b["kind"] for b in breaks),
+        "message": " | ".join(b["message"] for b in breaks),
+    }
+
+
+def health_break(entry: dict[str, Any]) -> dict[str, str]:
+    return {
+        "kind": "health_bad_response",
+        "message": f"{entry['read']}: HTTP {entry['http_status']} "
+        f"({entry['content_type'] or 'no content type'}): {entry['error']}",
+    }
 
 
 def turn_record(
     query: str,
     status: int | None,
     timed: list[TimedFrame],
-    health: dict[str, Any],
+    health: dict[str, Any] | None,
     *,
     turn: int | None = None,
     health_before: dict[str, Any] | None = None,
+    read_before: bool = False,
+    meter_before: dict[str, Any] | None = None,
     transport_error: str | None = None,
+    health_read_errors: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    sse = [(t, event, data) for t, event, data in timed if event != RESPONSE_FRAME]
+    """One turn's record. `health` is the /health payload after the turn and
+    `health_before` the one before it (a case's first turn: `read_before`), each None
+    when the read failed; `meter_before` is the reading the turn's spend starts from
+    (`health_before` when not given)."""
+    sse = [(t, event, data) for t, event, data in timed if event not in TRANSPORT_FRAMES]
     frames = [(event, data) for _, event, data in sse]
     response = next((data for _, event, data in timed if event == RESPONSE_FRAME), {})
     traces = [data for event, data in frames if event == "trace"]
@@ -513,11 +706,41 @@ def turn_record(
         if isinstance(body, dict) and "error" in body
         else None
     )
+    read_errors = list(health_read_errors or [])
+    unparsable = [
+        {"at_s": round(t, 3), **data} for t, event, data in timed if event == UNPARSABLE_FRAME
+    ]
+
+    def health_breaks(read: str) -> list[dict[str, str]]:
+        return [health_break(e) for e in read_errors if e["side"] == "system" and e["read"] == read]
+
+    stream_breaks = [
+        {"kind": str(data.get("kind")), "message": str(data.get("message"))}
+        for _, event, data in timed
+        if event == BREAK_FRAME
+    ]
+    if unparsable:
+        stream_breaks.insert(
+            0,
+            {
+                "kind": "unparsable_sse_frame",
+                "message": f"{len(unparsable)} SSE frame(s) could not be parsed (see "
+                f"unparsable_frames); the first: {unparsable[0]['error']}",
+            },
+        )
+    breaks = [*health_breaks("health_before"), *stream_breaks, *health_breaks("health_after")]
+    llm_calls = round(
+        sum(float(t.get("total_cost_usd") or 0) for t in traces if t.get("type") == "llm_call"),
+        6,
+    )
     record: dict[str, Any] = {
         "turn": turn,
         "query": query,
         "http_status": status,
         "transport_error": transport_error,
+        "system_error": system_error(breaks),
+        "unparsable_frames": unparsable,
+        "health_read_errors": read_errors,
         "response_body": body,
         "refusal": refusal,
         "retry_after": response.get("retry_after"),
@@ -582,16 +805,17 @@ def turn_record(
             for event, data in frames
             if event == "citation"
         ],
-        "cost_usd": round(
-            sum(float(t.get("total_cost_usd") or 0) for t in traces if t.get("type") == "llm_call"),
-            6,
-        ),
+        **turn_cost(meter_before if meter_before is not None else health_before, health, llm_calls),
         "contract": contract_facts(frames),
         "trace_events": trace_events(traces),
     }
-    if health_before is not None:
-        record["health_before"] = health_view(health_before)
-    record["health_after"] = health_view(health)
+    if read_before or health_before is not None:
+        record["health_before"] = None if health_before is None else bounded(health_before)
+        record["health_before_status"] = (
+            None if health_before is None else health_view(health_before)
+        )
+    record["health_after"] = None if health is None else bounded(health)
+    record["health_after_status"] = None if health is None else health_view(health)
     return record
 
 
@@ -599,6 +823,9 @@ Judge = Callable[[Case, list[dict[str, Any]]], Awaitable[tuple[list[dict[str, An
 
 
 def judge_input(case: Case, records: list[dict[str, Any]]) -> str:
+    """The judge call's input text; for a `CaseWithInput`, its fixed text (F9)."""
+    if isinstance(case, CaseWithInput):
+        return case.judge_text
     body: dict[str, Any] = {
         "id": case.id,
         "category": case.category,
@@ -628,6 +855,62 @@ def in_context(case: Case, continues: str | None, earlier: list[dict[str, Any]])
     return CaseInContext.model_validate(
         {**data, "continues_case": continues, "earlier_turns": earlier}
     )
+
+
+def with_judge_input(case: Case, text: str) -> CaseWithInput:
+    """The case with its judge input text fixed (F9)."""
+    data = case.model_dump(exclude={"continues_case", "earlier_turns", "judge_text"})
+    return CaseWithInput.model_validate({**data, "judge_text": text})
+
+
+def judge_call_estimate(text: str) -> float:
+    """The planned cost of one judge call (F12): the characters of the prompt and the
+    input / JUDGE_CHARS_PER_TOKEN as input tokens, plus JUDGE_OUTPUT_ALLOWANCE_TOKENS
+    output tokens, at the judge model's dated rates (JUDGE_ESTIMATE_USD when unpriced)."""
+    tokens = math.ceil((len(JUDGE_PROMPT) + len(text)) / JUDGE_CHARS_PER_TOKEN)
+    usage = TokenUsage(input_tokens=tokens, output_tokens=JUDGE_OUTPUT_ALLOWANCE_TOKENS)
+    cost = estimate_cost(JUDGE_PROVIDER, JUDGE_MODEL, usage)
+    return round(cost.usd, 6) if cost is not None else JUDGE_ESTIMATE_USD
+
+
+def storage_note(status: Any, state_save: Any) -> str | None:
+    """A plain note when the app did not store an earlier turn (F6), else None."""
+    if status != 200:
+        if status is None:
+            return "no HTTP response; not stored by the app"
+        return f"refused with HTTP {status}; not stored by the app"
+    if state_save == "ok":
+        return None
+    if state_save is None:
+        return "the record has no state_save event, so the app may not have stored this turn"
+    if state_save == "not_checked":
+        return "state_save not_checked: the app could not confirm that it stored this turn"
+    return f"state_save {state_save}; not stored by the app"
+
+
+def earlier_turn(case_id: str, record: dict[str, Any]) -> dict[str, Any]:
+    """One turn as a later continuing case's judge sees it (B1, F6)."""
+    status = record.get("http_status")
+    save = next(
+        (
+            e.get("status")
+            for e in record.get("state_events") or []
+            if isinstance(e, dict) and e.get("type") == "state_save"
+        ),
+        None,
+    )
+    turn: dict[str, Any] = {
+        "case": case_id,
+        "turn": record.get("turn"),
+        "query": record.get("query"),
+        "answer": record.get("answer"),
+        "http_status": status,
+        "state_save": save,
+    }
+    note = storage_note(status, save)
+    if note is not None:
+        turn["note"] = note
+    return turn
 
 
 def judge_failure_detail(output: Any) -> dict[str, Any]:
@@ -782,6 +1065,10 @@ class SuiteRun:
                 "cases": len(suite.cases),
                 "ran": len(ran),
                 **counts,
+                # Turns broken on the system's side (F10).
+                "system_errors": sum(
+                    1 for c in cases for r in c["records"] if r.get("system_error")
+                ),
                 "criteria_passed": sum(
                     1 for c in ran for r in c["criteria"] if r["verdict"] == "pass"
                 ),
@@ -795,11 +1082,48 @@ def _case(suite: Suite, case_id: str) -> Case:
     return next(case for case in suite.cases if case.id == case_id)
 
 
-async def _health(read_health: HealthReader) -> dict[str, Any]:
-    try:
-        return await read_health()
-    except Exception as error:  # noqa: BLE001 - a failed read is recorded, never raised
-        return {"read_error": describe(error)}
+def _health_read_entry(
+    read: str, error: BaseException | None, attempts: int | None
+) -> dict[str, Any]:
+    """A failed /health read as the turn's record keeps it (F7). Without an error, the
+    run was stopped during the read."""
+    failed = error if isinstance(error, HealthReadError) else None
+    if error is None:
+        message = "Not completed: the run was stopped during this read."
+    elif failed is not None:
+        message = str(failed)
+    else:
+        message = describe(error)
+    status = failed.status if failed is not None else None
+    return {
+        "read": read,
+        "error": message,
+        "http_status": status,
+        "content_type": failed.content_type if failed is not None else None,
+        "attempts": attempts,
+        "side": "system" if status is not None else "evaluator",
+    }
+
+
+async def _health(
+    read_health: HealthReader, read: str, errors: list[dict[str, Any]]
+) -> dict[str, Any] | None:
+    """One /health reading, retried up to HEALTH_RETRIES more times (F7). A read that
+    still fails returns None and adds its observation to `errors`; only a cancellation
+    or an interruption of the run propagates."""
+    attempts = HEALTH_RETRIES + 1
+    for attempt in range(1, attempts + 1):
+        try:
+            return await read_health()
+        except Exception as error:  # noqa: BLE001 - a failed read is recorded, never raised
+            if attempt == attempts:
+                errors.append(_health_read_entry(read, error, attempts))
+                return None
+        await asyncio.sleep(HEALTH_RETRY_SECONDS)
+    return None  # pragma: no cover - the loop always returns
+
+
+Stop = Callable[[], None]
 
 
 async def judge_case(
@@ -808,29 +1132,47 @@ async def judge_case(
     judge: Judge,
     run: SuiteRun,
     max_usd: float,
+    *,
+    stop: Stop | None = None,
 ) -> dict[str, Any]:
-    """Judge one case, retrying a call that raised or gave no usable verdict (B18)."""
+    """Judge one case, retrying a call that raised or gave no usable verdict (B18). The
+    judge input text is fixed once (F9); the first call must fit the spend cap with its
+    estimate, and a retry with the largest of JUDGE_ESTIMATE_USD, the failed attempt's
+    cost, and that estimate (F12). `stop` is called before every call (F5)."""
+    text = judge_input(case, records)
+    fixed = with_judge_input(case, text)
+    estimate = judge_call_estimate(text)
     ids = {c.id for c in case.criteria}
     attempts: list[dict[str, Any]] = []
     verdicts: list[dict[str, Any]] | None = None
     total = 0.0
+    reserve = estimate
+    budget_skip = False
     for number in range(1, JUDGE_RETRIES + 2):
-        if number > 1 and not run.fits(JUDGE_ESTIMATE_USD, max_usd):
+        if not run.fits(reserve, max_usd):
             attempts.append(
-                {"attempt": number, "error": "Not made: the spend cap leaves no room for it."}
+                {
+                    "attempt": number,
+                    "reserved_usd": round(reserve, 6),
+                    "error": "Not made: the spend cap leaves no room for it.",
+                }
             )
+            budget_skip = number == 1
             break
+        if stop is not None:
+            stop()
         try:
-            returned, cost = await judge(case, records)
+            returned, cost = await judge(fixed, records)
         except JudgeFailure as failure:
-            run.judge_spend += failure.cost_usd
-            total += failure.cost_usd
-            attempts.append(
-                {"attempt": number, "cost_usd": round(failure.cost_usd, 6), **failure.detail}
-            )
+            cost = failure.cost_usd
+            run.judge_spend += cost
+            total += cost
+            attempts.append({"attempt": number, "cost_usd": round(cost, 6), **failure.detail})
+            reserve = max(JUDGE_ESTIMATE_USD, cost, estimate)
             continue
         except Exception as error:  # noqa: BLE001 - a failed judge call is recorded
             attempts.append({"attempt": number, "cost_usd": 0.0, "error": describe(error)})
+            reserve = max(JUDGE_ESTIMATE_USD, estimate)
             continue
         run.judge_spend += cost
         total += cost
@@ -844,6 +1186,7 @@ async def judge_case(
                     "verdicts": returned,
                 }
             )
+            reserve = max(JUDGE_ESTIMATE_USD, cost, estimate)
             continue
         attempts.append({"attempt": number, "cost_usd": round(cost, 6), "error": None})
         verdicts = returned
@@ -853,7 +1196,14 @@ async def judge_case(
     )
     graded = grade(case, verdicts or [])
     outcome, reason = verdict_outcome(graded["criteria"], judge_error)
+    if budget_skip:
+        reason = (
+            f"Judge skipped for budget: the first judge call, estimated at {estimate:.6f} USD "
+            "from the judge input's length, does not fit --max-usd."
+        )
     return {
+        "judge_input": text,
+        "judge_estimate_usd": estimate,
         "judge_attempts": attempts,
         "judge_error": judge_error,
         "judge_verdicts": verdicts or [],
@@ -862,6 +1212,63 @@ async def judge_case(
         "outcome": outcome,
         "inconclusive_reason": reason,
     }
+
+
+def ran_fully(result: dict[str, Any]) -> bool:
+    """Whether a case ran every turn with no evaluator-side transport error (F6)."""
+    records = result.get("records") or []
+    return result.get("run") == "ran" and not any(
+        isinstance(r, dict) and r.get("transport_error") for r in records
+    )
+
+
+async def run_turn(
+    query: str,
+    number: int,
+    session: str,
+    post: Poster,
+    read_health: HealthReader,
+    prior: dict[str, Any] | None,
+    finished: Callable[[dict[str, Any]], None],
+) -> tuple[dict[str, Any], dict[str, Any] | None]:
+    """One turn: /health before it (a case's first turn), the POST, and /health after
+    it. `finished` gets the turn's record as soon as it is built, even when the run is
+    stopped during the read after the turn (F5). Returns the record and that reading."""
+    errors: list[dict[str, Any]] = []
+    before = await _health(read_health, "health_before", errors) if number == 1 else None
+    status: int | None = None
+    timed: list[TimedFrame] = []
+    error: str | None = None
+    try:
+        status, timed = await post({"query": query, "session_id": session})
+    except TransportError as failure:
+        status, timed, error = failure.status, failure.timed, str(failure)
+    except Exception as failure:  # noqa: BLE001 - recorded in the turn
+        error = describe(failure)
+
+    def build(after: dict[str, Any] | None) -> dict[str, Any]:
+        return turn_record(
+            query,
+            status,
+            timed,
+            after,
+            turn=number,
+            health_before=before,
+            read_before=number == 1,
+            meter_before=before if number == 1 else prior,
+            transport_error=error,
+            health_read_errors=errors,
+        )
+
+    try:
+        after = await _health(read_health, "health_after", errors)
+    except BaseException:
+        errors.append(_health_read_entry("health_after", None, None))
+        finished(build(None))
+        raise
+    record = build(after)
+    finished(record)
+    return record, after
 
 
 async def run_suite(
@@ -873,11 +1280,16 @@ async def run_suite(
     *,
     run: SuiteRun | None = None,
     on_case: Callable[[dict[str, Any]], None] | None = None,
+    on_turn: Callable[[str, dict[str, Any]], None] | None = None,
+    stop: Stop | None = None,
 ) -> dict[str, Any]:
     """Run every case once, then judge it. The transport and the judge are injected;
-    `run` collects the results as they come, and `on_case` gets each finished case."""
+    `run` collects the results as they come, `on_turn` gets each finished turn (case ID
+    and record), `on_case` each finished case, and `stop` is called before every paid
+    call (a turn's POST or a judge call) and raises to stop the run."""
     run = run if run is not None else SuiteRun()
     sessions: dict[str, str] = {}
+    results: dict[str, dict[str, Any]] = {}
     conversation: dict[str, list[dict[str, Any]]] = {}
     previous: Case | None = None
     for case in suite.cases:
@@ -894,73 +1306,93 @@ async def run_suite(
             "session_id": session,
             "records": records,
         }
-        run.current = base
-        stop: tuple[str, int] | None = None
-        for number, query in enumerate(case.turns, 1):
-            if not run.fits(TURN_ESTIMATE_USD, max_usd):
-                run.skipped.append(f"{case.id} turn {number}")
-                stop = ("skipped", number)
-                break
-            before = await _health(read_health) if number == 1 else None
-            status: int | None = None
-            timed: list[TimedFrame] = []
-            error: str | None = None
-            if before is not None and "read_error" in before:
-                error = f"/health before the turn: {before['read_error']}"
-            else:
-                try:
-                    status, timed = await post({"query": query, "session_id": session})
-                except TransportError as failure:
-                    status, timed, error = failure.status, failure.timed, str(failure)
-                except Exception as failure:  # noqa: BLE001 - recorded in the turn
-                    error = describe(failure)
-            after = await _health(read_health)
-            if error is None and "read_error" in after:
-                error = f"/health after the turn: {after['read_error']}"
-            record = turn_record(
-                query,
-                status,
-                timed,
-                after,
-                turn=number,
-                health_before=before,
-                transport_error=error,
-            )
-            run.turn_spend += record["cost_usd"]
-            records.append(record)
-            conversation.setdefault(session, []).append(
-                {"case": case.id, "turn": number, "query": query, "answer": record["answer"]}
-            )
-            if error is not None:
-                stop = ("stopped", number)
-                break
         result: dict[str, Any]
-        if stop is not None and stop[0] == "skipped":
-            reason = f"Skipped for budget at turn {stop[1]}."
+        if continues is not None and not ran_fully(results[continues]):
+            reason = (
+                f"Continues case {continues}, which did not run fully, so this case was not "
+                "run (it made no paid call)."
+            )
             result = {
                 **base,
-                "run": "skipped",
-                "criteria": unjudged(case, reason),
-                "passed": False,
-                "outcome": "inconclusive",
-                "inconclusive_reason": reason,
-            }
-        elif stop is not None:
-            reason = f"A transport error in turn {stop[1]} ended the case; it was not judged."
-            result = {
-                **base,
-                "run": "stopped",
-                "not_run_turns": list(range(stop[1] + 1, len(case.turns) + 1)),
+                "run": "not_run",
+                "not_run_turns": list(range(1, len(case.turns) + 1)),
                 "criteria": unjudged(case, reason),
                 "passed": False,
                 "outcome": "inconclusive",
                 "inconclusive_reason": reason,
             }
         else:
-            judged = await judge_case(
-                in_context(case, continues, earlier), records, judge, run, max_usd
-            )
-            result = {**base, "run": "ran", **judged}
+            run.current = base
+
+            def finished(
+                record: dict[str, Any],
+                case_id: str = case.id,
+                kept: list[dict[str, Any]] = records,
+                held: str = session,
+            ) -> None:
+                run.turn_spend += record["cost_usd"]
+                kept.append(record)
+                conversation.setdefault(held, []).append(earlier_turn(case_id, record))
+                if on_turn is not None:
+                    on_turn(case_id, record)
+
+            halt: tuple[str, int] | None = None
+            last_health: dict[str, Any] | None = None
+            for number, query in enumerate(case.turns, 1):
+                if not run.fits(TURN_ESTIMATE_USD, max_usd):
+                    run.skipped.append(f"{case.id} turn {number}")
+                    halt = ("skipped", number)
+                    break
+                if stop is not None:
+                    stop()
+                record, last_health = await run_turn(
+                    query, number, session, post, read_health, last_health, finished
+                )
+                if record["transport_error"] is not None:
+                    halt = ("stopped", number)
+                    break
+            if halt is not None and halt[0] == "skipped":
+                reason = f"Skipped for budget at turn {halt[1]}."
+                result = {
+                    **base,
+                    "run": "skipped",
+                    "criteria": unjudged(case, reason),
+                    "passed": False,
+                    "outcome": "inconclusive",
+                    "inconclusive_reason": reason,
+                }
+            elif halt is not None:
+                reason = (
+                    f"An evaluator-side transport error in turn {halt[1]} (no response from "
+                    "the app, or an exception in the evaluator) ended the case; it was not "
+                    "judged."
+                )
+                not_run = list(range(halt[1] + 1, len(case.turns) + 1))
+                result = {
+                    **base,
+                    "run": "stopped",
+                    "not_run_turns": not_run,
+                    "criteria": unjudged(case, reason),
+                    "passed": False,
+                    "outcome": "inconclusive",
+                    "inconclusive_reason": reason,
+                }
+                if not not_run:
+                    # Every turn ran, so --rejudge may judge it from this exact text (F7, F9).
+                    result["judge_input"] = judge_input(
+                        in_context(case, continues, earlier), records
+                    )
+            else:
+                judged = await judge_case(
+                    in_context(case, continues, earlier),
+                    records,
+                    judge,
+                    run,
+                    max_usd,
+                    stop=stop,
+                )
+                result = {**base, "run": "ran", **judged}
+        results[case.id] = result
         run.cases.append(result)
         run.current = None
         if on_case is not None:
@@ -970,6 +1402,7 @@ async def run_suite(
 
 
 JUDGE_FIELDS: Final = (
+    "judge_estimate_usd",
     "judge_attempts",
     "judge_error",
     "judge_verdicts",
@@ -981,6 +1414,13 @@ JUDGE_FIELDS: Final = (
 )
 
 
+def turns_all_ran(saved: dict[str, Any]) -> bool:
+    """Whether a saved case ran every turn: `ran`, or `stopped` with no turn left (F7)."""
+    if saved.get("run") == "ran":
+        return True
+    return saved.get("run") == "stopped" and saved.get("not_run_turns") == []
+
+
 async def rejudge(
     suite: Suite,
     original: dict[str, Any],
@@ -990,31 +1430,32 @@ async def rejudge(
     run: SuiteRun | None = None,
     on_case: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
-    """Re-judge a saved report's inconclusive cases whose turns all ran, from its saved
-    records only; no turn is rerun. Every other case is copied as it was."""
+    """Re-judge a saved report's inconclusive cases whose turns all ran, each from its
+    saved `judge_input` text, exactly as the first judge call sent it (F9); no turn is
+    rerun. Every other case is copied as it was."""
     run = run if run is not None else SuiteRun()
     run.skipped = list(original.get("skipped") or [])
     saved = {c.get("id"): c for c in original.get("cases") or [] if isinstance(c, dict)}
-    conversation: dict[str, list[dict[str, Any]]] = {}
-    previous: Case | None = None
     for case in suite.cases:
         old = saved.get(case.id)
         if old is None:
-            previous = case
             continue
-        session = str(old.get("session_id") or "")
-        earlier = list(conversation.get(session, []))
-        continues = previous.id if previous is not None and not case.new_session else None
         records = [r for r in old.get("records") or [] if isinstance(r, dict)]
+        text = old.get("judge_input")
         result: dict[str, Any]
-        if old.get("outcome") != "inconclusive" or old.get("run") != "ran":
+        if old.get("outcome") != "inconclusive" or not turns_all_ran(old):
             result = {**old, "rejudged": False}
-        elif not run.fits(JUDGE_ESTIMATE_USD, max_usd):
+        elif not isinstance(text, str) or not text:
+            result = {
+                **old,
+                "rejudged": False,
+                "rejudge_skipped": "The saved case has no judge_input, so the exact text its "
+                "first judge call sent is unknown; it is not re-judged.",
+            }
+        elif not run.fits(judge_call_estimate(text), max_usd):
             result = {**old, "rejudged": False, "rejudge_skipped": "the spend cap"}
         else:
-            judged = await judge_case(
-                in_context(case, continues, earlier), records, judge, run, max_usd
-            )
+            judged = await judge_case(with_judge_input(case, text), records, judge, run, max_usd)
             result = {
                 **{k: v for k, v in old.items() if k not in JUDGE_FIELDS},
                 **judged,
@@ -1024,16 +1465,6 @@ async def rejudge(
         run.cases.append(result)
         if on_case is not None:
             on_case(result)
-        for record in records:
-            conversation.setdefault(session, []).append(
-                {
-                    "case": case.id,
-                    "turn": record.get("turn"),
-                    "query": record.get("query"),
-                    "answer": record.get("answer"),
-                }
-            )
-        previous = case
     return run.result(suite)
 
 
@@ -1056,8 +1487,14 @@ def _body_value(text: str, cut: int, content_type: str) -> Any:
 
 def http_transport(client: Any) -> tuple[Poster, HealthReader]:
     """POST a chat turn and time each SSE frame as it arrives; read /health. A response
-    that is not an event stream keeps its body; a failed exchange raises TransportError
-    with the frames that had arrived."""
+    that is not an event stream keeps its body. An exchange that fails before a status
+    line arrives, or in the evaluator, raises TransportError with the frames that had
+    arrived (the evaluator's side); a stream that breaks after its status line ends with
+    a BREAK_FRAME instead (the system's side, F10). A /health read that fails raises
+    HealthReadError, with the status and content type when /health answered."""
+    import httpx
+
+    system_side = (httpx.TransportError, httpx.DecodingError)
 
     async def post(body: dict[str, Any]) -> tuple[int, list[TimedFrame]]:
         sent = time.monotonic()
@@ -1089,13 +1526,41 @@ def http_transport(client: Any) -> tuple[Poster, HealthReader]:
                         )
                     )
         except Exception as error:
-            raise TransportError(describe(error), status, timed) from error
+            if status is None or not isinstance(error, system_side):
+                raise TransportError(describe(error), status, timed) from error
+            timed.append(
+                (
+                    time.monotonic() - sent,
+                    BREAK_FRAME,
+                    {"kind": "stream_broken", "message": describe(error)},
+                )
+            )
         if status is None:  # pragma: no cover - a response always has a status
             raise TransportError("No HTTP status was received.", None, timed)
         return status, timed
 
     async def read_health() -> dict[str, Any]:
-        payload: dict[str, Any] = (await client.get("/health")).json()
+        status: int | None = None
+        content_type: str | None = None
+        try:
+            async with client.stream("GET", "/health") as response:
+                status = int(response.status_code)
+                content_type = str(response.headers.get("content-type", "")) or None
+                raw = await response.aread()
+        except Exception as error:
+            raise HealthReadError(describe(error), status, content_type) from error
+        try:
+            payload = json.loads(raw)
+        except ValueError as error:
+            raise HealthReadError(describe(error), status, content_type) from error
+        if status != 200 or not isinstance(payload, dict):
+            shape = "a JSON object" if isinstance(payload, dict) else "JSON that is not an object"
+            raise HealthReadError(
+                f"/health answered HTTP {status} with {shape}; HTTP 200 with a JSON object "
+                "was expected.",
+                status,
+                content_type,
+            )
         return payload
 
     return post, read_health
@@ -1187,8 +1652,9 @@ def partial_path(report_path: Path) -> Path:
 
 
 class RunLog:
-    """The report of one run, written as it grows (B17): one ASCII JSON line per case in
-    `<report>.partial.jsonl`, and the final report once, at the end, never overwritten."""
+    """The report of one run, written as it grows (B17, F5): ASCII JSON lines in
+    `<report>.partial.jsonl` (the run header, then each finished turn and each finished
+    case), and the final report once, at the end, never overwritten."""
 
     def __init__(self, report_path: Path, suite: Suite, redactor: Redactor) -> None:
         self.report_path = report_path
@@ -1199,6 +1665,7 @@ class RunLog:
         self.run = SuiteRun()
         self.completed = False
         self.incomplete_reason: str | None = "The run had not finished."
+        self.interrupted_by: str | None = None
         self.log_errors: list[str] = []
         for path in (self.report_path, self.partial_path):
             if path.exists():
@@ -1209,8 +1676,17 @@ class RunLog:
     def clean(self, value: Any) -> Any:
         return ascii_value(self.redactor.value(value))
 
-    def append(self, case: dict[str, Any]) -> None:
-        line = json.dumps(self.clean(case), sort_keys=True, ensure_ascii=True)
+    def clean_case(self, case: dict[str, Any]) -> dict[str, Any]:
+        """A case cleaned like every value, except that its `judge_input` is redacted
+        without the redactor's length cap, so the text --rejudge sends stays whole (F9)."""
+        text = case.get("judge_input")
+        cleaned: dict[str, Any] = self.clean({k: v for k, v in case.items() if k != "judge_input"})
+        if isinstance(text, str):
+            cleaned["judge_input"] = ascii_text(self.redactor.scrub(text))
+        return cleaned
+
+    def _write(self, entry: dict[str, Any]) -> None:
+        line = json.dumps(entry, sort_keys=True, ensure_ascii=True)
         try:
             with self.partial_path.open("a", encoding="utf-8") as handle:
                 handle.write(line + "\n")
@@ -1219,45 +1695,183 @@ class RunLog:
         except OSError as error:
             self.log_errors.append(describe(error))
 
+    def write_header(self) -> None:
+        """The partial log's first line: the run header (F5)."""
+        self._write({"line": "header", **self.clean(self.header)})
+
+    def append_turn(self, case_id: str, record: dict[str, Any]) -> None:
+        """One finished turn's line (F5)."""
+        self._write({"line": "turn", "case": self.clean(case_id), "record": self.clean(record)})
+
+    def append(self, case: dict[str, Any]) -> None:
+        """One finished case's line."""
+        self._write({"line": "case", **self.clean_case(case)})
+
     def stop(self, error: BaseException | None) -> None:
         self.completed = error is None
         self.incomplete_reason = (
             None if error is None else f"The run stopped before it finished: {describe(error)}"
         )
+        self.interrupted_by = error.signal_name if isinstance(error, RunInterrupted) else None
 
     def finish(self) -> dict[str, Any]:
+        result = self.run.result(self.suite)
+        cases = result.pop("cases")
         report = {
             **self.header,
-            **self.run.result(self.suite),
+            **result,
             "captured_at_utc": datetime.now(UTC).isoformat(),
             "completed": self.completed,
             "incomplete_reason": self.incomplete_reason,
+            "interrupted_by_signal": self.interrupted_by,
             "partial_log": self.partial_path.name,
             "partial_log_errors": self.log_errors,
         }
         clean: dict[str, Any] = self.clean(report)
+        clean["cases"] = [self.clean_case(case) for case in cases]
         self.report_path.parent.mkdir(parents=True, exist_ok=True)
         with self.report_path.open("x", encoding="utf-8") as handle:
             handle.write(json.dumps(clean, indent=2, sort_keys=True, ensure_ascii=True) + "\n")
         return clean
 
 
-def run_recorded(log: RunLog, work: Coroutine[Any, Any, Any]) -> dict[str, Any]:
-    """Run `work`; write the final report in a finally block, even when interrupted."""
+SignalHandler = Callable[[int, FrameType | None], Any]
+
+
+class RunSignals:
+    """The signal handling of a recorded run (F5).
+
+    `install` (before uvicorn starts) sets a handler for each of INTERRUPT_SIGNALS, and
+    `restore` puts the previous ones back. The first such signal cancels the run's main
+    task at its next await, as asyncio does for SIGINT, and `guard` turns that
+    cancellation into RunInterrupted; a later signal, or one that arrives while no run
+    is in progress, raises RunInterrupted at once. While uvicorn serves it takes SIGTERM
+    and SIGINT itself; `server_notes` notes each one before uvicorn's handler runs and
+    passes SIGHUP to that same graceful shutdown, so `check` stops the run before its
+    next paid call. Once uvicorn has stopped, it restores the handlers it replaced and
+    raises the signal again, which stops a run still in progress."""
+
+    def __init__(self) -> None:
+        self.received: int | None = None
+        self.noted: int | None = None
+        self.finishing = False
+        self._previous: dict[signal.Signals, Any] = {}
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._task: asyncio.Task[Any] | None = None
+
+    def install(self) -> None:
+        if threading.current_thread() is not threading.main_thread():
+            return
+        for sig in INTERRUPT_SIGNALS:
+            self._previous[sig] = signal.signal(sig, self.handle)
+
+    def restore(self) -> None:
+        for sig, previous in self._previous.items():
+            signal.signal(sig, previous)
+        self._previous.clear()
+
+    def handle(self, signum: int, frame: FrameType | None) -> None:
+        first = self.received is None
+        if first:
+            self.received = signum
+        if self.finishing:
+            return  # the final report is being written; the run has already stopped
+        task, loop = self._task, self._loop
+        if first and task is not None and not task.done() and loop and not loop.is_closed():
+            task.cancel()
+            loop.call_soon_threadsafe(lambda: None)  # wake a loop blocked in select()
+            return
+        raise RunInterrupted(signum)
+
+    def note(self, signum: int) -> None:
+        if self.noted is None:
+            self.noted = signum
+
+    def check(self) -> None:
+        """Raise RunInterrupted when a stopping signal has arrived (before a paid call)."""
+        number = self.received or self.noted
+        if number is not None:
+            raise RunInterrupted(number)
+
+    async def guard(self, work: Coroutine[Any, Any, Any]) -> Any:
+        self._loop, self._task = asyncio.get_running_loop(), asyncio.current_task()
+        try:
+            return await work
+        except asyncio.CancelledError:
+            number = self.received or self.noted
+            if number is None:
+                raise
+            raise RunInterrupted(number) from None
+        finally:
+            self._task = None
+
+    @contextmanager
+    def server_notes(self) -> Iterator[None]:
+        """While uvicorn serves (F5): note SIGTERM and SIGINT before the server's own
+        handlers run, and pass SIGHUP to the server's graceful SIGTERM shutdown."""
+        if threading.current_thread() is not threading.main_thread():
+            yield
+            return
+        installed: dict[signal.Signals, tuple[Any, SignalHandler]] = {}
+        for sig in SERVER_SIGNALS:
+            previous = signal.getsignal(sig)
+            if not callable(previous) or previous == self.handle:
+                continue  # uvicorn did not install a handler: nothing to chain
+
+            def noting(signum: int, frame: FrameType | None, _previous: Any = previous) -> None:
+                self.note(signum)
+                _previous(signum, frame)
+
+            signal.signal(sig, noting)
+            installed[sig] = (previous, noting)
+        if signal.SIGTERM in installed and signal.SIGHUP in self._previous:
+            term = installed[signal.SIGTERM][1]
+
+            def hangup(signum: int, frame: FrameType | None) -> None:
+                # uvicorn raises SIGHUP again once it has stopped: that reaches `handle`.
+                signal.signal(signal.SIGHUP, self.handle)
+                term(signum, frame)
+
+            signal.signal(signal.SIGHUP, hangup)
+            installed[signal.SIGHUP] = (self.handle, hangup)
+        try:
+            yield
+        finally:
+            for sig, (previous, handler) in installed.items():
+                if signal.getsignal(sig) is handler:
+                    signal.signal(sig, previous)
+
+
+def run_recorded(
+    log: RunLog, work: Coroutine[Any, Any, Any], signals: RunSignals | None = None
+) -> dict[str, Any]:
+    """Run `work` under SIGTERM and SIGHUP handlers (F5); write the final report in a
+    finally block, even when interrupted, then restore the previous handlers."""
+    signals = signals if signals is not None else RunSignals()
     try:
-        asyncio.run(work)
+        signals.install()
+        asyncio.run(signals.guard(work))
     except BaseException as error:
         log.stop(error)
         raise
     else:
         log.stop(None)
     finally:
-        report = log.finish()
+        signals.finishing = True
+        try:
+            report = log.finish()
+        finally:
+            signals.restore()
     return report
 
 
 async def online_report(
-    settings: Settings, suite: Suite, suite_sha256: str, max_usd: float, log: RunLog
+    settings: Settings,
+    suite: Suite,
+    suite_sha256: str,
+    max_usd: float,
+    log: RunLog,
+    signals: RunSignals | None = None,
 ) -> None:
     import httpx
 
@@ -1279,32 +1893,37 @@ async def online_report(
             "run_inputs": run_inputs(settings),
         }
     )
+    log.write_header()
+    notes = signals.server_notes() if signals is not None else contextlib.nullcontext()
     app = create_app(loaded=LoadedSettings(settings), warm_up=True)
     async with (
         serving(app) as base,
         httpx.AsyncClient(base_url=base, timeout=TURN_HTTP_TIMEOUT_SECONDS) as client,
     ):
-        deadline = time.monotonic() + WARMUP_WAIT_SECONDS
-        warmup: dict[str, Any] = {}
-        while time.monotonic() < deadline:
-            warmup = (await client.get("/health")).json()
-            if (warmup.get("warmup") or {}).get("state") == "finished":
-                break
-            await asyncio.sleep(0.5)
-        log.header["health_before"] = {
-            "status": warmup.get("status"),
-            "warmup": warmup.get("warmup"),
-        }
-        post, read_health = http_transport(client)
-        await run_suite(
-            suite,
-            post,
-            read_health,
-            model_judge(settings),
-            max_usd,
-            run=log.run,
-            on_case=log.append,
-        )
+        with notes:
+            deadline = time.monotonic() + WARMUP_WAIT_SECONDS
+            warmup: dict[str, Any] = {}
+            while time.monotonic() < deadline:
+                warmup = (await client.get("/health")).json()
+                if (warmup.get("warmup") or {}).get("state") == "finished":
+                    break
+                await asyncio.sleep(0.5)
+            log.header["health_before"] = {
+                "status": warmup.get("status"),
+                "warmup": warmup.get("warmup"),
+            }
+            post, read_health = http_transport(client)
+            await run_suite(
+                suite,
+                post,
+                read_health,
+                model_judge(settings),
+                max_usd,
+                run=log.run,
+                on_case=log.append,
+                on_turn=log.append_turn,
+                stop=signals.check if signals is not None else None,
+            )
 
 
 def load_saved_report(report_path: Path, suite_path: Path) -> dict[str, Any]:
@@ -1360,6 +1979,7 @@ def main(argv: list[str] | None = None) -> int:
     if missing:
         raise SystemExit(f"Missing credentials: {', '.join(missing)}.")
     log = RunLog(report_path, suite, Redactor(secrets_from(settings)))
+    signals = RunSignals()
     work: Coroutine[Any, Any, Any]
     if args.rejudge:
         original_path = Path(args.rejudge)
@@ -1382,12 +2002,18 @@ def main(argv: list[str] | None = None) -> int:
                 "run_inputs": original.get("run_inputs"),
             }
         )
+        log.write_header()
         work = rejudge(
             suite, original, model_judge(settings), args.max_usd, run=log.run, on_case=log.append
         )
     else:
-        work = online_report(settings, suite, sha256_of(path), args.max_usd, log)
-    report = run_recorded(log, work)
+        work = online_report(settings, suite, sha256_of(path), args.max_usd, log, signals)
+    try:
+        report = run_recorded(log, work, signals)
+    except RunInterrupted as stopped:
+        # The final report is written (completed false); exit as a signal stop does.
+        print(json.dumps({"passed": False, "interrupted_by_signal": stopped.signal_name}))
+        return 128 + stopped.signal_number
     print(json.dumps({"passed": report["passed"], "summary": report["summary"]}))
     return 0 if report["passed"] else 1
 

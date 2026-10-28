@@ -162,12 +162,15 @@ async def test_b1_a_continuing_case_shares_the_session_and_the_judge_sees_it(
     assert seen["case"]["new_session"] is False and seen["case"]["continues_case"] == "c1"
     context = seen["earlier_conversation"]
     assert "Context only" in context["label"]
+    # Review F6: each earlier turn carries its HTTP status and state_save status.
     assert context["turns"] == [
         {
             "case": "c1",
             "turn": 1,
             "query": "How are functions named?",
             "answer": first["records"][0]["answer"],
+            "http_status": 200,
+            "state_save": "ok",
         }
     ]
     assert "earlier_conversation" not in json.loads(judge.inputs["c3"])
@@ -371,10 +374,14 @@ async def test_b17_a_cut_stream_keeps_the_frames_that_arrived() -> None:
             post, read_health = heldout.http_transport(client)
             result = await heldout.run_suite(suite, post, read_health, PassingJudge(), 1.0)
     record = result["cases"][0]["records"][0]
-    assert record["transport_error"] and record["http_status"] == 200
+    assert record["http_status"] == 200
     assert record["frame_counts"] == {"trace": 1}
     assert record["trace_events"] == [{"type": "turn_start", "turn_id": "t1"}]
-    assert result["cases"][0]["outcome"] == "inconclusive"
+    # Review F10: the stream broke after its status line, a break on the system's side,
+    # so the case goes on and is judged (this judge double passes everything).
+    assert record["transport_error"] is None
+    assert record["system_error"]["kind"] == "stream_broken"
+    assert result["cases"][0]["run"] == "ran" and result["summary"]["system_errors"] == 1
 
 
 def test_b17_an_interrupted_run_still_writes_its_report_and_partial_log(
@@ -762,9 +769,11 @@ async def test_a01_c4_health_is_read_before_each_case_first_turn(tmp_path: Path)
 
             result = await heldout.run_suite(suite, post, read_health, PassingJudge(), 1.0)
     c1, c2 = result["cases"]
-    before = c1["records"][0]["health_before"]
-    assert set(before) == set(c1["records"][0]["health_after"]) == {"status", "components"}
+    # Review F8: the whole payload, with the status-only view beside it.
+    before = c1["records"][0]["health_before_status"]
+    assert set(before) == set(c1["records"][0]["health_after_status"]) == {"status", "components"}
     assert before["status"] in ("ok", "degraded") and before["components"]
+    assert c1["records"][0]["health_before"]["status"] == before["status"]
     assert "health_before" not in c1["records"][1]
     assert "health_before" in c2["records"][0]
     assert len(reads) == 3 + 2  # one after each of 3 turns, one before each of 2 cases
@@ -813,7 +822,9 @@ def test_the_online_run_writes_a_complete_report_with_its_inputs(
     assert report["summary"]["passed"] == 2 and report["passed"] is True
     assert "health_before" in report["cases"][0]["records"][0]
     partial = heldout.partial_path(report_path)
-    assert len(partial.read_text(encoding="utf-8").splitlines()) == 2
+    # Review F5: the header, then a line per finished turn and per finished case.
+    lines = [json.loads(line) for line in partial.read_text(encoding="utf-8").splitlines()]
+    assert [line["line"] for line in lines] == ["header", "turn", "case", "turn", "case"]
     assert text.isascii() and SENTINEL_KEY not in text
 
 
