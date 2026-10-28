@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "ec936e449c6ef526505db564e9bb6fa47814c566",
+  "id": "01793152217962915000-3a8e7ecd8fde",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "K13/K18: the image scan leaves no file unscanned: Gitleaks runs at debug level and every file it skips by content type (SQLite, ELF, and other application/* types) is scanned as text: a SQLite file as its stored values one at a time (findings located by table, column, and row), gzip, zip, and tar unpacked, anything else as printable strings; a self-test plants a fake token in a SQLite, an ELF, and a gzip file and must find all three; a finding in a stored value counts as reviewed only when the whole value is verbatim text of the pinned PEP corpus, verified file by file against the tracked manifest's SHA-256. New tests fail on 07a6479.",
+  "timestamp_utc": "2026-10-28T01:50:17.962946+00:00"
+}

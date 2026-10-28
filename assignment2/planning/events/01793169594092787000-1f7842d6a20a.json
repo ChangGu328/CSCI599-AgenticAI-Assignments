@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "dc5d9d0faff3b8dcf09f9c5708e543d49aa57013",
+  "id": "01793169594092787000-1f7842d6a20a",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Review finding B11: the per-client turn rate builds the X-Forwarded-For hop list from every field line of a repeated header (RFC 9110 Section 5.3), so the rightmost hop is the last value of the last line and a client's own extra line can no longer become its rate-limit key. tests/app/test_m6_forwarded_lines.py: 2 of 2 tests fail on 02d9a38.",
+  "timestamp_utc": "2026-10-28T06:39:54.092800+00:00"
+}

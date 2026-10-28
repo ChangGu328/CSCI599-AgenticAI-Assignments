@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0051-snapshot-v4-20261027.md",
+      "sha256": "c1398d4b6a1f0a3859a2817552f89ddb64e25af0137fe1e9fb8b48637a3c0670"
+    }
+  ],
+  "git_commit": "d53cc71572590f28dbec080075e93000b441be94",
+  "id": "01793139988743452000-96db9c584ecd",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0051 correction note timestamp fixed: it named an estimated time (22:3xZ); it now gives the recorded time of the failed context check, 2026-10-27T22:25:56Z. No decision changed.",
+  "timestamp_utc": "2026-10-27T22:26:28.743469+00:00"
+}

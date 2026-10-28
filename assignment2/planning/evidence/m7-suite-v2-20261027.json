@@ -1,0 +1,59 @@
+{
+  "captured_at_utc": "2026-10-27T22:50:01.652950+00:00",
+  "check": "T-CON-02 native suites inside the image",
+  "dirty": true,
+  "git_commit": "44a021ec35cfc8b79e0f481b6b33d5cc0e039bca",
+  "image": "csci599-a2:m7-44a021e",
+  "issues": [
+    "the application tests failed inside the image"
+  ],
+  "label": "provisional",
+  "passed": false,
+  "pytest": {
+    "exit_code": 1,
+    "failed_tests": [
+      "tests/app/test_marker_patterns.py::test_every_adversarial_input_finishes_quickly_on_every_path"
+    ],
+    "network": "none",
+    "short_summary": [
+      "FAILED tests/app/test_marker_patterns.py::test_every_adversarial_input_finishes_quickly_on_every_path",
+      "SKIPPED [1] tests/app/test_page_render.py:115: node is not installed",
+      "SKIPPED [1] tests/app/test_page_render.py:140: node is not installed",
+      "SKIPPED [1] tests/app/test_page_render.py:154: node is not installed",
+      "SKIPPED [1] tests/app/test_page_render.py:165: node is not installed",
+      "SKIPPED [1] tests/app/test_page_render.py:184: node is not installed",
+      "SKIPPED [1] tests/app/test_page_render.py:204: node is not installed",
+      "SKIPPED [1] tests/app/test_page_render.py:225: node is not installed",
+      "SKIPPED [1] tests/app/test_page_render.py:243: node is not installed",
+      "SKIPPED [1] tests/app/test_page_render.py:258: node is not installed",
+      "SKIPPED [1] tests/app/test_page_render.py:266: node is not installed",
+      "SKIPPED [1] tests/app/test_page_render.py:273: node is not installed",
+      "SKIPPED [1] tests/app/test_page_render.py:280: node is not installed"
+    ],
+    "summary": "1 failed, 657 passed, 12 skipped in 108.82s (0:01:48)",
+    "user": "10001:10001"
+  },
+  "repo_files_added": 1172,
+  "verify_index": {
+    "checks": {
+      "chunk_params_match_tracked_manifest": true,
+      "count_matches_index_manifest": true,
+      "count_matches_tracked_manifest": true,
+      "distance_space_cosine": true,
+      "embedding_model_recorded": true,
+      "ids_digest_matches_collection_metadata": true,
+      "ids_digest_matches_index_manifest": true,
+      "ids_digest_matches_tracked_manifest": true,
+      "ids_unique": true,
+      "lexical_index_built_for_this_vector_index": true,
+      "lexical_index_rows_match_index": true,
+      "metadata_db_chunks_match_index": true,
+      "query_model_equals_index_model": true,
+      "texts_digest_recorded_consistently": true,
+      "vector_size_equals_recorded_dimension": true
+    },
+    "exit_code": 0,
+    "issues": [],
+    "passed": true
+  }
+}

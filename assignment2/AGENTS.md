@@ -235,8 +235,10 @@ snapshots before the plan edit. Moving a requirement never counts as passing it.
 
 ## Tests and implementation quality
 
-- Use Python 3.13.15 (the handout's `python:3.13-slim`) and uv 0.12.18 (ADR 0007).
-  From this directory:
+- Use Python 3.13.15 and uv 0.12.18 for local development (ADR 0007). The image
+  uses the handout's `python:3.13-slim`, pinned by digest (Python 3.13.18,
+  ADR 0053), so the application suite also runs inside the image
+  (`scripts/verify_container.py suite`). From this directory:
 
   ```sh
   python3 -m unittest discover -s tests -p "test_*.py"   # stdlib foundation tests

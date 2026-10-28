@@ -1,0 +1,22 @@
+"""Write a node probe timing renderAnswer on many list items holding indented blocks."""
+import sys
+
+sys.path.insert(0, "tests/app")
+import test_page_render as r  # noqa: E402
+
+probe = r"""
+const turn = { id: "t1" };
+function measure(name, unit, n) {
+  const text = unit.repeat(Math.ceil(n / unit.length)).slice(0, n);
+  const t0 = process.hrtime.bigint();
+  renderAnswer(new Node_("div"), text, turn);
+  console.log(`${name} @${n}: ${(Number(process.hrtime.bigint() - t0) / 1e6).toFixed(1)} ms`);
+}
+for (const n of [50000, 100000, 200000]) {
+  measure("items with quotes", "- a\n  > q\n", n);
+  measure("items with rules", "1. a\n   ---\n", n);
+  measure("items with tables", "- x\n  | a | b |\n  |---|---|\n  | 1 | 2 |\n", n);
+  measure("nested items then outdented quote", "- a\n  - b\n    - c\n> q\n", n);
+}
+"""
+open(sys.argv[1], "w").write(r.SHIM + r.page_functions() + probe)

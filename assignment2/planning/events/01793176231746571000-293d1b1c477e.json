@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "c583953946ab02acbe5b25be1fb670a32d17cd68",
+  "id": "01793176231746571000-293d1b1c477e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Review finding F4 (nit): the history route waits twice a guarded store's read bound plus 1 s, because on first use the guard builds its client within one read bound and then reads within another; a cold store slow to connect and to read is shown instead of a 503 while /health says ok. The new cold-store case in tests/app/test_m6_history_bound.py fails on 52d0e8f.",
+  "timestamp_utc": "2026-10-28T08:30:31.746586+00:00"
+}

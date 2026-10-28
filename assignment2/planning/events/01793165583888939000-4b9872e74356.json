@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0049-snapshot-v9-20261028.md",
+      "sha256": "b14b428b44b1ab79d2c1a1d285915891ef0b312b94cb41d1e19753fcacc650f6"
+    }
+  ],
+  "git_commit": "40f74fda6ba421bfe92f38d14903185c1ecb3fee",
+  "id": "01793165583888939000-4b9872e74356",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0049 revised (snapshot v9): Section 10 records findings 2 to 8 of the review of f1816c4..416dca7 after the M6 freeze (reload retry, restore wording, duplicated tabs over BroadcastChannel, wrapping, nits, list-item blocks and table ends) and supersedes Section 1's token-reset sentence; finding 9 is not done.",
+  "timestamp_utc": "2026-10-28T05:33:03.888967+00:00"
+}

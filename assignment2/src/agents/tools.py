@@ -45,6 +45,10 @@ ToolStatus = Literal["ok", "empty", "error", "unavailable"]
 # (not an output cap). It stays below the agent's tool-log entry limit, so the counts
 # and notices placed before the rows are always seen (review finding R3).
 MAX_TOOL_TEXT_CHARS: Final = 4_500
+# list_documents rows carry each PEP's Python version too, so they get a little more
+# room (49 typing PEPs fit, as before the version was added; review finding F2). With
+# the header and the call's arguments it still fits the 6,000-character log entry.
+LIST_DOCUMENTS_TEXT_CHARS: Final = 5_200
 # A corpus-search failure is reported until this many searches in a row succeed.
 RECENT_SEARCHES: Final = 10
 
@@ -265,9 +269,27 @@ def _excluded_notices(infos: dict[int, DocumentInfo]) -> list[str]:
     return [notice for info in infos.values() if (notice := info.excluded_notice())]
 
 
+async def _header_facts(
+    deps: ToolDeps, numbers: list[int], known: dict[int, DocumentInfo] | None = None
+) -> list[str]:
+    """The header facts of the given PEPs, in first-seen order. `known` holds facts
+    already read; the rest are looked up, and none is shown when the metadata database
+    cannot be read (the chunks are still returned)."""
+    wanted = list(dict.fromkeys(numbers))
+    infos = dict(known or {})
+    missing = [number for number in wanted if number not in infos]
+    if missing:
+        try:
+            infos.update(await asyncio.to_thread(deps.documents.info, missing))
+        except DocumentError:
+            pass
+    return [infos[number].facts() for number in wanted if number in infos]
+
+
 async def _search_corpus(args: SearchCorpusArgs, deps: ToolDeps, agent: str) -> ToolOutput:
     pep_filter = sorted({n for n in (args.pep_numbers or []) if 0 <= n <= 9999})
     notices: list[str] = []
+    infos: dict[int, DocumentInfo] | None = None
     if pep_filter:
         try:
             infos = await asyncio.to_thread(deps.documents.info, pep_filter)
@@ -325,6 +347,13 @@ async def _search_corpus(args: SearchCorpusArgs, deps: ToolDeps, agent: str) -> 
         if chunks
         else "search_corpus found no matching chunks."
     )
+    # The PEPs the call named come first, so a license-excluded PEP, which has no
+    # chunks, still shows the header facts its notice says are available (F1).
+    facts = await _header_facts(
+        deps, [*pep_filter, *(chunk.pep_number for chunk, _ in chunks)], known=infos
+    )
+    if facts:
+        summary += " Header facts of these PEPs (metadata database): " + "; ".join(facts) + "."
     return ToolOutput(
         tool="search_corpus",
         status="ok" if chunks else "empty",
@@ -491,9 +520,8 @@ async def _get_document(args: GetDocumentArgs, deps: ToolDeps, agent: str) -> To
         tool="get_document",
         status="ok",
         summary=(
-            f"get_document read PEP {info.number} ({info.title}; status {info.status}, "
-            f"type {info.type}, created {info.created}) as {len(document.chunks)} chunk(s) "
-            "in document order."
+            f"get_document read {info.facts()} as {len(document.chunks)} chunk(s) in "
+            "document order. These header facts come from the metadata database."
         ),
         trace={
             "status": "ok",
@@ -522,10 +550,11 @@ async def _list_documents(args: ListDocumentsArgs, deps: ToolDeps, agent: str) -
         )
     lines = [
         f"PEP {r.number}: {r.title} | {r.status} | {r.type} | created {r.created}"
+        + (f" | Python {', '.join(r.python_versions)}" if r.python_versions else "")
         + ("" if r.in_text_corpus else " | text not in the local licensed corpus")
         for r in rows
     ]
-    shown = _fit_lines(lines)
+    shown = _fit_lines(lines, LIST_DOCUMENTS_TEXT_CHARS)
     header = f"list_documents matched {total} PEP(s); {len(shown)} of them are listed here."
     if len(shown) < total:
         header += " Narrow the filters or use a smaller limit to see the others."

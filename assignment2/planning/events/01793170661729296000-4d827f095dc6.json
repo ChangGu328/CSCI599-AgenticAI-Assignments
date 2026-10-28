@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "c5147373a39fa75aa8a97d5dcb4185044bac2ba2",
+  "id": "01793170661729296000-4d827f095dc6",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Test fix: test_tavily_rate_limit's HTTP-date Retry-After case writes its date when the test runs instead of at collection, so a slow run (the 47801c7 standalone export, load average about 12) can no longer reach it after the date has passed. Test code only.",
+  "timestamp_utc": "2026-10-28T06:57:41.729317+00:00"
+}

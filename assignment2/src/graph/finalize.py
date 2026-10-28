@@ -55,7 +55,9 @@ Rules:
 a source that is not listed.
 2. Answer every part of the user message. If a part could not be answered, or the \
 agents disagree, say so plainly.
-3. Keep SQL code blocks and exact figures from the Data Agent.
+3. Keep SQL code blocks and exact figures from the Data Agent, and the PEP header \
+facts the agent results state (such as a PEP's status and the Python version it \
+targets) with their markers.
 4. When no agent ran (a greeting, small talk, a question about this assistant, or an \
 unclear request), reply briefly and helpfully without citations or invented facts. \
 For an unclear request, ask one clarifying question. This assistant can search the \

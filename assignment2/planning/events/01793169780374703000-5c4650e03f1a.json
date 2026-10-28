@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0049-snapshot-v10-20261028.md",
+      "sha256": "38ac79054fc06c12b3e6676b6e3a6215b82763551c992395c4a88d00a8a10fe7"
+    }
+  ],
+  "git_commit": "219fdb5f733d5431139d3389a5eab27c8c416065",
+  "id": "01793169780374703000-5c4650e03f1a",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0049 revised (snapshot v10): Section 11 records U1 to U9 of the review of 02d9a38..d1ebf4a: Reset wins over the tab check, a deterministic tie-break by tab ID, Send waits for the check, the U5-U7 wording, and list-item blocks by content column (loose lists kept, under-indented blocks end the list); U4 refuted.",
+  "timestamp_utc": "2026-10-28T06:43:00.374722+00:00"
+}

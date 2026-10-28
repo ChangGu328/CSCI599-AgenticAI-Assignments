@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T013303Z-m7-coordinator-review-966e939-fix-instructions.md",
+      "sha256": "5722b2b63c918eb4513e2c71a7eaade99012a0231fb02477f1b1541c07a99f8a"
+    }
+  ],
+  "git_commit": "07a6479a7e266e9d5b9049a49e94f2f0ddb9b29b",
+  "id": "01793151204143685000-e7b808d1869b",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator instruction (not an owner decision), after its review of a2/m7-container at 966e939: fix findings K1 to K38 on top of 07a6479, each with a check that fails before the fix, in small commits naming the K ID; highest priority K13/K18 (SQLite content-type skip), K27, K29, K14/K20 (real-value leak check in memory without printing), K26/K28/K2/K37 (amd64), K16/K19; K8 and K12 go to M6; rerun the provisional set; run B still waits for the M6 merge.",
+  "timestamp_utc": "2026-10-28T01:33:24.143709+00:00"
+}

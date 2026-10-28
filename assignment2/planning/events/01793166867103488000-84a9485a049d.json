@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "4d9aa24c338679b9d51ddc7cf4f808b7a6659abb",
+  "id": "01793166867103488000-84a9485a049d",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Finding 7 follow-up found in the browser recheck on the merged code: M6's own conversation_memory details start with the full label ('In-process memory (not durable): ...', 'Firestore (durable): ...'), which the earlier dedupe (bare 'In-process memory:') missed, so the health row still repeated the label; the page now strips the label with its durability too. Test cases with M6's real detail shapes (src/api/runtime.py) fail on app.js at 4d9aa24.",
+  "timestamp_utc": "2026-10-28T05:54:27.103530+00:00"
+}

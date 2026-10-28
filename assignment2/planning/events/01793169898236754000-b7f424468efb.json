@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "5a515033eb36b4dfae85827ff4fd2b121173dc03",
+  "id": "01793169898236754000-b7f424468efb",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Review finding B4: the history route waits for a guarded store's own read bound plus a 1 s margin (the plain 5 s bound stays for a store without one), so a slow read the guard accepts is shown and one it times out is a recorded read failure that /health reports, instead of a 503 while turns use memory and /health says ok. tests/app/test_m6_history_bound.py: 2 of 2 tests fail on 02d9a38.",
+  "timestamp_utc": "2026-10-28T06:44:58.236808+00:00"
+}

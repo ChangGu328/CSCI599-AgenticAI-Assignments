@@ -1,0 +1,98 @@
+{
+ "captured_at_utc": "2026-10-28T07:43:26.583638+00:00",
+ "record": "M7 completion addendum",
+ "milestone": "M7",
+ "amends": {
+  "path": "planning/evidence/m7-completion-20261028.json",
+  "sha256": "ea90c3c960036e23f2e7abb354bb1bb201733233a5200eea77b729c3c9ba89f0"
+ },
+ "instruction": "planning/prompts/2026-10-28T073148Z-m7-merge-main-9ee9a38-recheck-image.md (coordinator; relays the owner's 07:10:00Z conditional pre-approval of the push, PR, and merge)",
+ "merge": "330c0f7 merges origin/main 9ee9a3843052fb86746e2ace3721a57c6a615c3b (PR #32 M6 records, PR #33 page follow-up fixes) with a merge commit; no conflict; STATUS.md regenerated unchanged",
+ "changed_since_gate_35da874": {
+  "image_content": [
+   "static/app.js",
+   "static/styles.css"
+  ],
+  "not_in_the_image": [
+   "README.md",
+   "docs/sections/api-and-frontend.md",
+   "docs/sections/deployment.md",
+   "tests/app/test_page_flow.py",
+   "tests/app/test_page_render.py",
+   "tests/app/test_ui_doubles_harness.py",
+   "planning records"
+  ],
+  "unchanged": "src/, main.py, Dockerfile, .dockerignore, .gcloudignore, requirements.txt, uv.lock, data/, scripts/verify_container.py"
+ },
+ "recheck": {
+  "label": "recheck",
+  "commit": "330c0f7 (every report clean at start and end)",
+  "platform": "linux/arm64",
+  "image": "csci599-a2:m7-recheck-330c0f7, sha256:a49790a2f1f2df33e853f7c32a7b3a6d2473606d9bf96948e7d9fbab3e157e65, 542038364 bytes compressed, built with docker build --no-cache; local only, nothing pushed",
+  "results": {
+   "T-CON-01": "pass: m7-recheck-contract-20261028.json",
+   "context and upload": "pass: 87 Docker and 89 Cloud Build files, every probe excluded (m7-recheck-context-20261028.json)",
+   "T-SEC-02 image part": "pass: scanner self-test (SQLite, ELF, gzip); Gitleaks over every layer with no file left out, 0 unreviewed findings in /app, 120 upstream findings reviewed and 0 unexplained; packages equal the 157 pins; venv RECORD intact; 85 code, page, and data files identical to this directory, including the new static files; configuration and history names only (m7-recheck-image-arm64-20261028.json)",
+   "T-CON-02 in-image suite": "pass: verify_index; pytest tests/app as uid 10001 with no network: 964 passed, 110 skipped, every skip 'node is not installed' (PR #33 adds 33 Node page tests: 77 before); they pass natively (m7-recheck-suite-arm64-20261028.json)",
+   "no-keys": "pass (m7-recheck-run-no-keys-arm64-20261028.json)",
+   "read-only": "pass (m7-recheck-run-read-only-arm64-20261028.json)",
+   "stream-at-sigterm": "pass: stream open at SIGTERM ended with error, done 0.05 s after SIGTERM; stop 0.385 s, exit 0 (m7-recheck-run-stream-at-sigterm-arm64-20261028.json)"
+  },
+  "measurements": {
+   "cold_start_to_health_seconds": [
+    1.235,
+    0.987,
+    1.084
+   ],
+   "charged_memory_mib": [
+    491.0,
+    542.6,
+    490.7
+   ],
+   "note": "lower than the gate's 2.3 to 5.2 s with less other work on the Mac; the gate's measurements in the completion record stay the reported ones"
+  },
+  "failed_attempt": "The first image check (recorder label m7-recheck-image-arm64) exited 1 before scanning: its --scratch directory had been deleted and the verifier does not create it (operator error; no report written; the recorder event is kept). The rerun (m7-recheck-image-arm64-try2) passed."
+ },
+ "not_repeated": {
+  "what": "linux/amd64 (build, image check, suite, scenarios under emulation), keyed run A, keyed run B, and the other arm64 scenarios (read-only-no-tmp, tavily-unreachable, no-network, port-9090, sigterm-during-startup)",
+  "why": "the coordinator's instruction: the server code is unchanged since the gate at 35da874 (only static files changed in the image), and M8 rebuilds the final image from its frozen code and reruns every check with --expect-platform linux/amd64",
+  "still_covering_them": "the gate reports at 35da874 in m7-completion-20261028.json"
+ },
+ "supersedes_in_the_completion_record": [
+  "checked_revision: the exact-head check set now runs on the head that contains this addendum",
+  "the code identity of the image content (the new static files; combined_sha256 1a643ae9b763860b029a8b70b5ceea18980e86e46f5b78c543e1131a87240265)",
+  "the in-image suite skip count (110 Node page tests now, 77 at the gate)"
+ ],
+ "evidence": [
+  {
+   "path": "planning/evidence/m7-recheck-context-20261028.json",
+   "sha256": "b986c11c5871f0b824bbc788fd0fa9204fb394ed5b8b7a25352924dfd2c6d9ad"
+  },
+  {
+   "path": "planning/evidence/m7-recheck-contract-20261028.json",
+   "sha256": "e87456bce432602a7be0c1f9bcda18e8283b0d0d276780bdb875d9c7284ff5c9"
+  },
+  {
+   "path": "planning/evidence/m7-recheck-image-arm64-20261028.json",
+   "sha256": "c108f67cfd8ce4759e513e00c776c88d85e02449e321f63b25318e2a9978fb8f"
+  },
+  {
+   "path": "planning/evidence/m7-recheck-run-no-keys-arm64-20261028.json",
+   "sha256": "dae3bf0b53cf19cebf543f5f37fb7b59ca142839c23cb7decb74dc5860de2c5c"
+  },
+  {
+   "path": "planning/evidence/m7-recheck-run-read-only-arm64-20261028.json",
+   "sha256": "0ad75d1d7c673c2b4fe4173540bf0d8084dc8b2593c5ba5997235f08d23b764c"
+  },
+  {
+   "path": "planning/evidence/m7-recheck-run-stream-at-sigterm-arm64-20261028.json",
+   "sha256": "1ce569716a32bfca97dad3660f85edd676df3b9ad2debab107ae0e3d8c68ed23"
+  },
+  {
+   "path": "planning/evidence/m7-recheck-suite-arm64-20261028.json",
+   "sha256": "367d435f767fbb957bf27c58b1b429b4bf01f42f570faddf453de23bd68b778c"
+  }
+ ],
+ "spend_usd": 0,
+ "passed": true
+}

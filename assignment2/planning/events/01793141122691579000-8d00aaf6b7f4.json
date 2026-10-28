@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "a348d2f52cd0ade9e7fa3b4bc392de2531554f72",
+  "id": "01793141122691579000-8d00aaf6b7f4",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "verify_container.py: a finding in a compiled .pyc is reviewed only when its source file matches its wheel RECORD hash and the .pyc body is byte-identical to compiling that source with the image's own interpreter (checked in the image, no network); the suite copies requirements.txt and the .env.example placeholder (never another env file) and records pytest's failure and skip reasons. A manual recompile of the 8 flagged .pyc files in csci599-a2:m7-a348d2f matched all 8.",
+  "timestamp_utc": "2026-10-27T22:45:22.691595+00:00"
+}

@@ -95,7 +95,7 @@ async def test_a_tool_call_in_the_answer_round_is_not_run_and_is_disclosed(
     scenario = Scenario(
         scripts={
             "supervisor": [route("research", "naming"), route("finish")],
-            "research": [search, search, search, late],
+            "research": [search, search, search, late, "Use snake_case [S1]."],
             "finalize": ["Use snake_case [S1]."],
         }
     )
@@ -105,7 +105,9 @@ async def test_a_tool_call_in_the_answer_round_is_not_run_and_is_disclosed(
     assert {e["round"] for e in retrievals} == {1, 2, 3}, "nothing ran in the answer round"
     cut = [e for e in result.of_type("tool_call") if e.get("status") == "not_run"]
     assert [(e["tool"], e["round"]) for e in cut] == [("search_corpus", 4)]
-    # The answer round's own text is the answer; no extra model call was needed.
-    assert scenario.roles().count("research") == 4
+    # The answer round's text came with a tool call, so it is dropped and one last
+    # call without tools writes the answer (review finding B5).
+    assert scenario.roles().count("research") == 5
+    assert len(scenario.bound["research"]) == 4, "the last call had no tools bound"
     assert result.state["answer_status"] == "partial"
     assert "reached its limit of 3 tool rounds (AGENT_MAX_TOOL_ROUNDS)" in result.answer

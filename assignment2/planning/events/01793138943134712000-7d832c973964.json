@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T213753Z-parallel-work-gcp-prep-d8-sealed-held-out-audit.md",
+      "sha256": "82407e058ab2175fe14761a9836c6f87e41d0a46d904a0c8abd53b9184f36ca5"
+    }
+  ],
+  "git_commit": "0b60ce022c8fe74256713c4da786d51422f4e22a",
+  "id": "01793138943134712000-7d832c973964",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions at 21:37:53Z, the coordinator's English rendering committed unchanged: Q1 split out the M5 page fixes and prepare M7's container early (Docker Desktop must be started; rework if M6 changes dependencies or startup); Q2 run the D8 SSE pre-check and GCP preparation now (reconfirms D6 and D11); Q3 pre-author and seal the held-out suites; Q4 run a read-only rubric gap audit now.",
+  "timestamp_utc": "2026-10-27T22:09:03.134732+00:00"
+}

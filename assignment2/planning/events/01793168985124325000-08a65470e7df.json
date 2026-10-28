@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "e6c96a32df0eb9eb8a3839682165608de560d77e",
+  "id": "01793168985124325000-08a65470e7df",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Review findings B3 and B8: the stored-state scrub (ADR 0040 P15) now scrubs every text-bearing message field (additional_kwargs, response_metadata, tool_calls, invalid_tool_calls) besides content, so the stored answer's citations (web titles and URLs, kept in additional_kwargs since G60) never hold a configured key or a credential URL parameter. tests/app/test_m6_stored_citation_scrub.py: 2 of 2 tests fail on 02d9a38.",
+  "timestamp_utc": "2026-10-28T06:29:45.124382+00:00"
+}

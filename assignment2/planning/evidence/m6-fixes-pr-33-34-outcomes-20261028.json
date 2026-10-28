@@ -1,0 +1,58 @@
+{
+  "captured_at_utc": "2026-10-28T08:43:39.169068+00:00",
+  "record": "Merge outcomes of PR #33 (the page follow-up) and PR #34 (M7), linked by this branch before it merges them (as 7e197dd linked PR #31 and #32)",
+  "branch": "a2/m6-fixes",
+  "confirmed_with": "gh pr view (state, mergedAt, mergeCommit, headRefOid, baseRefName), gh api issues/<n>/comments (created_at, html_url), and git (parents, commit time, and tree of each merge commit); read-only",
+  "authority": "the owner's pre-approval of 2026-10-28T07:10:00Z (planning/prompts/2026-10-28T071000Z-four-pr-preapproval.md)",
+  "prs": [
+    {
+      "number": 33,
+      "title": "A2 M6 page follow-up fixes (post-freeze)",
+      "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/33",
+      "state": "MERGED",
+      "base": "main",
+      "head_branch": "a2/m6-ui-fixes",
+      "head_commit": "4ac517353ed9bc9ea8d009d1b1ccdef4e3dce316",
+      "merged_at_utc": "2026-10-28T07:30:59Z",
+      "merge_commit": "9ee9a3843052fb86746e2ace3721a57c6a615c3b",
+      "merge_commit_parents": [
+        "e0979618a989d85f6b528fad8d7b74ed87121cd4",
+        "4ac517353ed9bc9ea8d009d1b1ccdef4e3dce316"
+      ],
+      "tree_equals_head": true,
+      "comments": [
+        {
+          "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/33#issuecomment-6463324864",
+          "created_at_utc": "2026-10-28T07:30:57Z"
+        }
+      ]
+    },
+    {
+      "number": 34,
+      "title": "A2 M7: containerization and local image verification",
+      "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/34",
+      "state": "MERGED",
+      "base": "main",
+      "head_branch": "a2/m7-container",
+      "head_commit": "bea128eac5d1dfa587e085d1abfa4162e6fe4f62",
+      "merged_at_utc": "2026-10-28T08:40:15Z",
+      "merge_commit": "857466872d8ee35922b989ea0e5fe0c7c82f258e",
+      "merge_commit_parents": [
+        "9ee9a3843052fb86746e2ace3721a57c6a615c3b",
+        "bea128eac5d1dfa587e085d1abfa4162e6fe4f62"
+      ],
+      "tree_equals_head": true,
+      "comments": [
+        {
+          "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/34#issuecomment-6464500731",
+          "created_at_utc": "2026-10-28T08:40:00Z"
+        },
+        {
+          "url": "https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments/pull/34#issuecomment-6464501047",
+          "created_at_utc": "2026-10-28T08:40:01Z"
+        }
+      ]
+    }
+  ],
+  "origin_main_at_capture": "857466872d8ee35922b989ea0e5fe0c7c82f258e"
+}

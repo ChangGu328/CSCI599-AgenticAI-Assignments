@@ -1,13 +1,26 @@
 """Write the held-out freeze record (TEST_PLAN Section 11 step 2, ADR 0042).
 
     uv run --frozen python scripts/freeze_record.py --output <fresh evidence path> \
-        [--note "<text>"] ...
+        [--env-file <the run's .env>] [--note "<text>"] ...
 
-It hashes, at the current commit and on a clean tree only, every file that decides
-what a held-out run does: the application sources (`main.py`, `src/`, `static/`), the
-dependency files, the prompts and router rules (inside `src/`, listed apart), and the
-evaluators with the judge prompt. Any later change to one of them makes the freeze
-stale, so a held-out result applies only to the frozen hashes. No network call.
+It hashes, at the current commit and on a clean tree only, every tracked file that
+decides what a held-out run does: the application sources (`main.py`, `src/`,
+`static/`), the dependency files, the prompts and router rules (inside `src/`, listed
+apart), and the evaluators with the judge prompt. It records the judge (provider, the
+exact model `JUDGE_MODEL` pinned in `src/eval/heldout.py`, and the prompt's SHA-256).
+Any later change to one of them makes the freeze stale, so a held-out result applies
+only to the frozen hashes. No network call.
+
+The untracked generated files a run reads are recorded under `run_inputs` with the
+same function the online report uses (`src.eval.heldout.run_inputs`): the SHA-256 of
+`data/generated/index_manifest.json`, `data/generated/peps.sqlite`, and the
+`chroma.sqlite3` of the configured index directory, each "missing" when absent, plus
+the non-secret settings (model IDs, deadlines, limits; no credential setting appears,
+not even by value). The settings come from `--env-file` when given (the run's env file;
+only its non-secret values are recorded), otherwise from the defaults and the process
+environment, with no env file read. Chroma rewrites `chroma.sqlite3` whenever it opens
+the index, so that digest names the file as found at freeze time, not the index
+content; the index manifest's digest identifies the built index.
 
 `src/eval/` holds offline evaluation code. Only the files a frozen run uses are
 frozen (the held-out evaluator, the live T-MCP-04 tool, and the package file, in the
@@ -104,13 +117,26 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, help="Fresh evidence path to write.")
     parser.add_argument("--note", action="append", default=[], help="A note to record.")
+    parser.add_argument(
+        "--env-file",
+        help="The run's .env file; only its non-secret settings are recorded (optional).",
+    )
     args = parser.parse_args(argv)
     output = Path(args.output)
     if output.exists():
         raise SystemExit("Refusing to overwrite existing evidence; choose a fresh path.")
     if _git("status", "--porcelain", "--", "."):
         raise SystemExit("The tree is not clean; commit first, then freeze.")
-    from src.eval.heldout import JUDGE_PROMPT, JUDGE_PROVIDER
+    from src.config import Settings
+    from src.eval.heldout import JUDGE_MODEL, JUDGE_PROMPT, JUDGE_PROVIDER, run_inputs
+
+    env_file = Path(args.env_file) if args.env_file else None
+    settings = Settings(_env_file=env_file)  # type: ignore[call-arg]
+    settings_source = (
+        f"--env-file {env_file.name} (non-secret values only)"
+        if env_file
+        else "defaults and the process environment; no env file read"
+    )
 
     evaluators = _hashes(EVALUATORS)
     every_source = _hashes(APPLICATION)
@@ -139,8 +165,10 @@ def main(argv: list[str] | None = None) -> int:
         },
         "judge": {
             "provider": JUDGE_PROVIDER,
+            "model": JUDGE_MODEL,
             "prompt_sha256": hashlib.sha256(JUDGE_PROMPT.encode()).hexdigest(),
         },
+        "run_inputs": {**run_inputs(settings), "settings_source": settings_source},
         "excluded": {
             "files": excluded,
             "reason": "Offline evaluation code owned by session a2-m9, outside the import "

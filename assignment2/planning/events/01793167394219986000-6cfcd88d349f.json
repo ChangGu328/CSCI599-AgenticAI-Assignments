@@ -1,0 +1,23 @@
+{
+  "details": {
+    "milestone_id": "M6",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-completion-addendum-20261028.json",
+      "sha256": "431f68d1988b12078d5fb72a0396b04a3c3b8653217c1d1b96ad80a553a27460"
+    },
+    {
+      "path": "planning/evidence/m6-completion-20261028.json",
+      "sha256": "66dc290b1ab5272cb2f8887bb673072b83da313eb6a032ac989ce553bc288d7d"
+    }
+  ],
+  "git_commit": "c6f8b2bc9b6f7cc3a873a3ad52c3d245acf8c5d8",
+  "id": "01793167394219986000-6cfcd88d349f",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M6 complete with one disclosed exception; not every exit check passed. T-LIVE-03 (local, held-out suite A on the frozen build faf028b) FAILED by the suite's rule: 9 of 12 cases, 42 of 45 criteria, recorded unchanged. Causes: A01-c4 is an evaluator gap (no /health reading from before turn 1 reaches the judge); A04-c2 omits Python 3.8 from the PEP 572 summary; A08-c1 omits Python 3.6 from the PEP 498 answer. The owner decided at 2026-10-28T05:31:18Z (planning/prompts/2026-10-28T053118Z-m6-heldout-fail-merge-decision.md) to record the result unchanged, merge M6, fix both problems in a follow-up PR before the M8 freeze, and use M8's sealed suite B as the final acceptance; this amends the 05:27:33Z pre-approval (planning/prompts/2026-10-28T052733Z-m6-merge-preapproval.md). Every other exit check passed: T-STATE-01, T-ORCH-05, T-MCP-04, T-REL-01 to T-REL-03, T-SEC-03, T-SEC-05, GT-01 to GT-18, and the T-UI rechecks. Spend USD 1.209 of 3.20. The frozen code reached main through PR #31 (02d9a38).",
+  "timestamp_utc": "2026-10-28T06:03:14.220037+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-fixes-exact-head-checks-0fd4960-20261028.json",
+      "sha256": "d2463d38313cb084600c357dca7168d4e0a8a28b6940849758e94982a4cdff21"
+    }
+  ],
+  "git_commit": "0fd4960e750b6f838a028ef2b558d32ab127fa05",
+  "id": "01793172484563139000-bdfb32fde6a9",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "a2/m6-fixes exact-head local check set at 0fd4960 (planning/evidence/m6-fixes-exact-head-checks-0fd4960-20261028.json): unittest 45 OK; pytest 1144 passed; ruff, format (444 files), and mypy (77 files) pass; workflow.py check passes; Gitleaks finds no leaks on the Assignment 2 history and the full history with the reviewed baseline; the standalone export gives 1143 passed and 1 by-design skip and its workflow check passes. An earlier attempt at 24dd8ed stopped on ruff E501, fixed in 0fd4960 with the prompt string unchanged. This commit adds only this record and the check's ledger files.",
+  "timestamp_utc": "2026-10-28T07:28:04.563155+00:00"
+}

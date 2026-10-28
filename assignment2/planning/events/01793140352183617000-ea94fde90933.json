@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-image-v1-failed-20261027.json",
+      "sha256": "2f43b9e6950f23a2e8b33a82b9f19cc4c0e6f6ae055c0949b97e8a68c8592bb8"
+    }
+  ],
+  "git_commit": "4a6dd85dc91f9a526639ed7b4e190ac48f5fb584",
+  "id": "01793140352183617000-ea94fde90933",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M7 image check v1 on csci599-a2:m7-4a6dd85 FAILED (kept unchanged): one issue, GPG_KEY flagged as a credential-like variable although the official base image sets it (the public fingerprint that verified the Python source). Everything else passed, but its zero Gitleaks findings are weaker than they look: a probe showed Gitleaks' default rules skip site-packages paths and .bin files by name, so the venv and the HNSW files were not scanned.",
+  "timestamp_utc": "2026-10-27T22:32:32.183641+00:00"
+}

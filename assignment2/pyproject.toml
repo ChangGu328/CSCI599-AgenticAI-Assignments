@@ -62,5 +62,5 @@ asyncio_mode = "strict"
 [tool.mypy]
 python_version = "3.13"
 strict = true
-files = ["main.py", "src", "scripts/compatibility.py", "scripts/dependency_audit.py", "scripts/verify_firestore_saver.py"]
+files = ["main.py", "src", "scripts/compatibility.py", "scripts/dependency_audit.py", "scripts/verify_firestore_saver.py", "scripts/verify_container.py"]
 follow_imports = "silent"

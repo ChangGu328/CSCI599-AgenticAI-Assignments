@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T030029Z-m9a-m7-battery-approval.md",
+      "sha256": "b0e269a867e821838a2be107fbfc9d061f846377f84714811f3adf6b760d8052"
+    }
+  ],
+  "git_commit": "878c426e7cc79b2bb686a1d9281e7c40e6ce39b3",
+  "id": "01793156603837604000-b261bca41d7b",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decision at 03:00:29Z (coordinator's English rendering, committed unchanged; the same file is committed by M9): keyed run B (and M9a) may run on battery: below 20 percent no new turn starts, and before the run the session estimates whether the battery lasts and stops to ask if not; every other precondition (cap, clean tree, displays online, caffeinate -dimsu, no new pmset Sleep entry) stays. Run B still waits for the M6 merge.",
+  "timestamp_utc": "2026-10-28T03:03:23.837616+00:00"
+}

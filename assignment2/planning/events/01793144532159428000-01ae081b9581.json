@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-run-keys-a-v1-20261027.json",
+      "sha256": "c29476c6d3bfb6d902a2c3894626788e0b09735be1e81381a782ec346434a42e"
+    }
+  ],
+  "git_commit": "c520b632b30dcd5c6e42db36cf90ac19b6e9894e",
+  "id": "01793144532159428000-01ae081b9581",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Keyed run A (owner decision 23:33:27Z, question 4) at c520b63 on csci599-a2:m7-c520b63, provisional T-CON-02: started with the real .env passed only to docker run --env-file (never read by the verifier); /health 200 with every component ok and all four credentials configured; Tavily tool discovery (tools/list) succeeded from inside the container; the index probe query passed in place; cold start to /health 1.9 s, warm-up 4.2 s; idle 234 MiB; SIGTERM stop 0.6 s, exit 0. Key exposure checks: Gitleaks 0 on the logs and on the report, container removed (Docker's copy of the run-time environment with it; the verifier read only .State), image ID unchanged, image variable names only the base's and PATH, PYTHONUNBUFFERED, PYTHONDONTWRITEBYTECODE. No chat turn, no LLM or embedding call; spend USD 0.",
+  "timestamp_utc": "2026-10-27T23:42:12.159459+00:00"
+}

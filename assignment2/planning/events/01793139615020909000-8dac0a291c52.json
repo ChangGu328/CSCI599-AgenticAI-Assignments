@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0053-snapshot-20261027.md",
+      "sha256": "aed0f7b295e520b2416f63e2dc218359a17fee95e427d99e46103419396492d1"
+    }
+  ],
+  "git_commit": "166e20235de6d2792c517ea595263c76ff6aa7f8",
+  "id": "01793139615020909000-8dac0a291c52",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0053: the owner confirmed ADR 0051 decision 1; the image stays on python:3.13-slim pinned at sha256:b3575dcf... (Python 3.13.18), local development keeps 3.13.15 with uv 0.12.18, AGENTS.md now names both runtimes, and the digest is re-resolved as a new decision at the post-M6 gate. ADR 0051 status updated to point to it.",
+  "timestamp_utc": "2026-10-27T22:20:15.020936+00:00"
+}

@@ -7,6 +7,11 @@ database through the read-only SQL connection with bound parameters.
 
 PEPs excluded by the license gate (ADR 0012) have metadata but no text in the
 index. Both functions say so plainly instead of treating them as missing.
+
+`DocumentInfo` carries a PEP's header facts from the metadata database, including the
+Python versions it targets (its Python-Version header), so the agents can state them:
+the PEP text chunks rarely repeat them (held-out suite A, A04-c2 and A08-c1; owner
+decision of 2026-10-28T05:31:18Z).
 """
 
 from __future__ import annotations
@@ -49,6 +54,16 @@ class DocumentInfo:
     in_text_corpus: bool
     chunk_count: int | None
     url: str
+    # The PEP's Python-Version header values, oldest first (empty when it has none).
+    python_versions: tuple[str, ...] = ()
+
+    def facts(self) -> str:
+        """The PEP's header facts in one line, for tool output the agents read."""
+        line = f"PEP {self.number} ({self.title}): status {self.status}, type {self.type}"
+        line += f", created {self.created}"
+        if self.python_versions:
+            line += f", Python-Version {', '.join(self.python_versions)}"
+        return line
 
     def excluded_notice(self) -> str | None:
         if self.in_text_corpus:
@@ -71,6 +86,7 @@ class DocumentInfo:
             "in_text_corpus": self.in_text_corpus,
             "chunk_count": self.chunk_count,
             "url": self.url,
+            "python_versions": list(self.python_versions),
         }
 
 
@@ -84,7 +100,21 @@ class Document:
         return "\n\n".join(chunk.text for chunk in self.chunks)
 
 
-_INFO_COLUMNS = "number, title, status, type, created, license, in_text_corpus, chunk_count, url"
+_INFO_COLUMNS = (
+    "number, title, status, type, created, license, in_text_corpus, chunk_count, url, "
+    "(SELECT group_concat(version, ',') FROM pep_python_versions "
+    "WHERE pep_python_versions.pep_number = peps.number)"
+)
+
+
+def _version_key(version: str) -> tuple[tuple[int, str], ...]:
+    return tuple((int(part), "") if part.isdigit() else (0, part) for part in version.split("."))
+
+
+def _versions(value: Any) -> tuple[str, ...]:
+    if not value:
+        return ()
+    return tuple(sorted({v.strip() for v in str(value).split(",") if v.strip()}, key=_version_key))
 
 
 def _info(row: tuple[Any, ...]) -> DocumentInfo:
@@ -98,6 +128,7 @@ def _info(row: tuple[Any, ...]) -> DocumentInfo:
         in_text_corpus=bool(row[6]),
         chunk_count=int(row[7]) if row[7] is not None else None,
         url=str(row[8]),
+        python_versions=_versions(row[9]),
     )
 
 

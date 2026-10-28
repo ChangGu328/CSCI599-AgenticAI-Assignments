@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "cd0207c5061935d306f474c7d179b23fff01b698",
+  "id": "01793164974309329000-f6b06b6b1a51",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Post-freeze follow-up 1 (review of 416dca7..1eec57f, minor): the usage-limits harness test's plain-app branch compares the doubles' /health usage_limits with what the app inside the doubles reports from the same running app (TestClient on plain.app), so the doubles must pass the app's own component through unchanged without --usage-limits; the (ok, ok, this instance) shape check stays as a guard when the app has one. The reviewer's mutate2.py (every /health through the double, a near-copy served without --usage-limits) now fails the test on this branch (3 failed) and on a scratch merge with a2/m6-state-acceptance aa737ed (3 failed; 11 passed unmutated); at 1eec57f it passed.",
+  "timestamp_utc": "2026-10-28T05:22:54.309348+00:00"
+}

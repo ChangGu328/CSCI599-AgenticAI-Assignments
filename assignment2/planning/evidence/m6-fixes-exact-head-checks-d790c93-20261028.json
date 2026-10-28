@@ -1,0 +1,19 @@
+{
+  "captured_at_utc": "2026-10-28T09:13:10.876551+00:00",
+  "check": "a2/m6-fixes exact-head local check set (AGENTS.md commands; ADR 0005 as amended by ADR 0038)",
+  "checked_revision": "d790c93cf43454e001a99efb00609b87b9feb817",
+  "base": "main 8574668 (PR #34, M7), merged into this branch in d790c93 with a merge commit; 8574668 is an ancestor of the checked revision",
+  "results": {
+    "unittest_foundation": "109 tests OK",
+    "pytest": "1271 passed, 1 skipped, 539 subtests passed. The skip is M7's tests/test_verify_container.py BasePlatformTests: 'the pinned base is not available for both platforms here' (its Docker base image is not pulled for both platforms on this machine; environment-dependent, not part of this branch's changes).",
+    "ruff_check": "All checks passed",
+    "ruff_format_check": "492 files already formatted",
+    "mypy": "uv run --frozen mypy (the configured files, now including M7's scripts/verify_container.py): no issues in 78 source files",
+    "workflow_check": "passed",
+    "gitleaks_a2_history": "gitleaks git . --config assignment2/.gitleaks.toml --redact=100 --log-opts='d790c93 -- assignment2': no leaks found",
+    "gitleaks_full_history": "gitleaks git . --config assignment1/.gitleaks.toml --redact=100 --log-opts=--all --baseline-path assignment2/security/gitleaks-a1-config-baseline-20261027.json: no leaks found",
+    "gitleaks_staged": "every commit went through the pre-commit routine's staged scan (no leaks)",
+    "standalone_export": "git archive d790c93 assignment2, uv sync --frozen, pytest: 1270 passed, 2 skipped (the by-design standalone skip and the same Docker base-platform skip), 539 subtests; workflow.py check passed"
+  },
+  "note": "The commit that adds this record also adds the ledger files the workflow check wrote; it changes no code, test, or prompt."
+}

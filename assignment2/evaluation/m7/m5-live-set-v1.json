@@ -1,0 +1,272 @@
+{
+  "description": "The M5 8-turn live set, repeated against the local container in keyed run B (T-CON-02 'run it with named credentials, repeat the native suites'; owner decision 2026-10-27T23:33:27Z, question 4: after the M6 merge only, cap USD 0.60). Each turn's 'expect' restates, at the capability level, what the native run's pass criteria required of it; 'native' keeps the native values for the side-by-side comparison. Turns 1 to 7 share one session; turn 8 starts a new one (the native run's Reset). Every turn must also end with done 'completed', no error frame, at least one token frame, and an answered or partial answer.",
+  "native_evidence": {
+    "path": "planning/evidence/m5-live-browser-run3-20261027.json",
+    "sha256": "a7ef085e757734c62e7b378a6a8cabb720f7632365167eba484d2aafcf31ff87"
+  },
+  "native_companies": [
+    "Anthropic",
+    "Google",
+    "OpenAI"
+  ],
+  "cap_usd": 0.6,
+  "turns": [
+    {
+      "turn": 1,
+      "session": "s1",
+      "query": "What does PEP 8 recommend for naming functions and variables?",
+      "expect": {
+        "tools_any": [
+          "search_corpus"
+        ],
+        "citation_kinds": [
+          "chunk"
+        ]
+      },
+      "expect_basis": "native: cited corpus chunks (pep-0008) from search_corpus",
+      "native": {
+        "agents": [
+          "research"
+        ],
+        "companies": [
+          "Google",
+          "OpenAI"
+        ],
+        "tools": [
+          "search_corpus"
+        ],
+        "citation_kinds": [
+          "chunk"
+        ],
+        "token_frames": 50,
+        "done_status": "completed",
+        "answer_status": "answered",
+        "llm_cost_usd": 0.011278
+      }
+    },
+    {
+      "turn": 2,
+      "session": "s1",
+      "query": "How many PEPs have the status Final?",
+      "expect": {
+        "tools_any": [
+          "run_sql"
+        ]
+      },
+      "expect_basis": "native: a data answer from run_sql; no citation expected",
+      "native": {
+        "agents": [
+          "data"
+        ],
+        "companies": [
+          "Google",
+          "OpenAI"
+        ],
+        "tools": [
+          "run_sql"
+        ],
+        "citation_kinds": [],
+        "token_frames": 33,
+        "done_status": "completed",
+        "answer_status": "answered",
+        "llm_cost_usd": 0.00568
+      }
+    },
+    {
+      "turn": 3,
+      "session": "s1",
+      "query": "Summarize PEP 572.",
+      "expect": {
+        "tools_any": [
+          "get_document"
+        ],
+        "agents_any": [
+          "summary"
+        ],
+        "citation_kinds": [
+          "chunk"
+        ]
+      },
+      "expect_basis": "native: the Summary Agent read the document with get_document and cited chunks",
+      "native": {
+        "agents": [
+          "summary"
+        ],
+        "companies": [
+          "Anthropic",
+          "Google",
+          "OpenAI"
+        ],
+        "tools": [
+          "get_document"
+        ],
+        "citation_kinds": [
+          "chunk"
+        ],
+        "token_frames": 185,
+        "done_status": "completed",
+        "answer_status": "answered",
+        "llm_cost_usd": 0.085547
+      }
+    },
+    {
+      "turn": 4,
+      "session": "s1",
+      "query": "What is new in the latest Python release?",
+      "expect": {
+        "tools_any": [
+          "tavily_search"
+        ],
+        "citation_kinds": [
+          "web"
+        ]
+      },
+      "expect_basis": "native: live web research with tavily_search and web citations (answer may be partial at the tool-round limit, ADR 0025)",
+      "native": {
+        "agents": [
+          "research"
+        ],
+        "companies": [
+          "Google",
+          "OpenAI"
+        ],
+        "tools": [
+          "tavily_extract",
+          "tavily_search"
+        ],
+        "citation_kinds": [
+          "web"
+        ],
+        "token_frames": 157,
+        "done_status": "completed",
+        "answer_status": "partial",
+        "llm_cost_usd": 0.114148
+      }
+    },
+    {
+      "turn": 5,
+      "session": "s1",
+      "query": "Summarize recent news coverage about the Python programming language from the past month.",
+      "expect": {
+        "tools_any": [
+          "tavily_search"
+        ],
+        "agents_any": [
+          "summary"
+        ],
+        "citation_kinds": [
+          "web"
+        ]
+      },
+      "expect_basis": "native: the Summary Agent's own tavily_search, with web citations",
+      "native": {
+        "agents": [
+          "summary"
+        ],
+        "companies": [
+          "Anthropic",
+          "Google",
+          "OpenAI"
+        ],
+        "tools": [
+          "tavily_search"
+        ],
+        "citation_kinds": [
+          "web"
+        ],
+        "token_frames": 241,
+        "done_status": "completed",
+        "answer_status": "answered",
+        "llm_cost_usd": 0.04736
+      }
+    },
+    {
+      "turn": 6,
+      "session": "s1",
+      "query": "Which PEPs introduced structural pattern matching, and what does the current Python documentation say about it?",
+      "expect": {
+        "tools_all": [
+          "search_corpus",
+          "tavily_search"
+        ],
+        "citation_kinds": [
+          "chunk",
+          "web"
+        ]
+      },
+      "expect_basis": "native: corpus and web sources in one turn",
+      "native": {
+        "agents": [
+          "research"
+        ],
+        "companies": [
+          "Google",
+          "OpenAI"
+        ],
+        "tools": [
+          "search_corpus",
+          "tavily_extract",
+          "tavily_search"
+        ],
+        "citation_kinds": [
+          "chunk",
+          "web"
+        ],
+        "token_frames": 132,
+        "done_status": "completed",
+        "answer_status": "answered",
+        "llm_cost_usd": 0.045336
+      }
+    },
+    {
+      "turn": 7,
+      "session": "s1",
+      "query": "Which of those PEPs was accepted first?",
+      "expect": {
+        "state_load_min": 2
+      },
+      "expect_basis": "native: a follow-up that used turn 6's context (same session)",
+      "native": {
+        "agents": [
+          "data"
+        ],
+        "companies": [
+          "Google",
+          "OpenAI"
+        ],
+        "tools": [
+          "run_sql"
+        ],
+        "citation_kinds": [],
+        "token_frames": 35,
+        "done_status": "completed",
+        "answer_status": "answered",
+        "llm_cost_usd": 0.013976
+      }
+    },
+    {
+      "turn": 8,
+      "session": "s2",
+      "query": "What did I ask you just before this?",
+      "expect": {
+        "state_load_max": 0,
+        "answer_excludes": [
+          "accepted first"
+        ]
+      },
+      "expect_basis": "native: a new session after Reset; the answer reveals no earlier question",
+      "native": {
+        "agents": [],
+        "companies": [
+          "Google"
+        ],
+        "tools": [],
+        "citation_kinds": [],
+        "token_frames": 2,
+        "done_status": "completed",
+        "answer_status": "answered",
+        "llm_cost_usd": 0.001374
+      }
+    }
+  ]
+}

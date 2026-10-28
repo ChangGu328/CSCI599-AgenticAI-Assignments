@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-freeze-scope-correction-20261028.json",
+      "sha256": "a3ba0445ed21793bee045067bd40662e37ed8225b0252161a49bae26fb1ebc6b"
+    }
+  ],
+  "git_commit": "c201c8103e9d42f70212a4b2a426a17d96d1959c",
+  "id": "01793165046357923000-44c87186d5bb",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Correction (review of 416dca7..1eec57f): the harness-test fix is 02d7541 alone; 802ff9b is the page change that reads a null limit as no limit, settling a finding-7 nit, and it is in the freeze head, which so holds the table fix, the harness test fix, and that wording fix.",
+  "timestamp_utc": "2026-10-28T05:24:06.357950+00:00"
+}

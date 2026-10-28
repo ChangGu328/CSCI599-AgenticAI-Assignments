@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "878c426e7cc79b2bb686a1d9281e7c40e6ce39b3",
+  "id": "01793157202229243000-8c3bcdd1e26c",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "verify_container.py: the pinned base is inspected for the image's own platform (base layers and inherited variables), reports take their commit and dirty flag when the check starts and record the end state too, and run B accepts battery power with a 20 percent floor and an up-front estimate that the battery lasts (owner decision 2026-10-28T03:00:29Z); each new test fails on 878c426.",
+  "timestamp_utc": "2026-10-28T03:13:22.229256+00:00"
+}
