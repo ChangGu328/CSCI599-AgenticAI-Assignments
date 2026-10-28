@@ -137,3 +137,39 @@ async def test_the_doubles_serve_the_usage_limit_refusals() -> None:
     assert rate.status_code == 429 and rate.headers["retry-after"] == "720"
     assert rate.json()["error"] == "rate_limited"
     assert spend.status_code == 429 and spend.json()["error"] == "spend_limit_reached"
+
+
+@pytest.mark.asyncio
+async def test_the_doubles_serve_the_unknown_shapes_stream() -> None:
+    """H (G70), generic: the labeled doubles serve a chat stream with an MCP tool, argument
+    shapes, source kinds, and a marker letter the page does not know yet, ending in
+    done(completed) and recorded for the history double, so the page's generic rendering
+    and its restore can be checked in a browser."""
+    app, server = serve_ui_doubles.build(word_delay=0.0)
+    app.pause_seconds = 0.0
+    session = "unknown-shapes-check"
+    async with server.running():
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://doubles.test") as client:
+            chat = await client.post(
+                "/api/chat", json={"query": "simulate unknown shapes", "session_id": session}
+            )
+            history = (await client.get(f"/api/sessions/{session}/messages")).json()
+    assert chat.status_code == 200
+    assert chat.headers["content-type"].startswith("text/event-stream")
+    frames = parse(chat.text)
+    tools = [d["tool"] for e, d in frames if e == "trace" and d["type"] == "mcp_tool_call"]
+    assert tools == ["tavily_crawl", "tavily_extract"]
+    kinds = [(d["marker"], d["source_kind"]) for e, d in frames if e == "citation"]
+    assert kinds == [("U1", "user_text"), ("W1", "pasted_url")]
+    assert frames[-1] == (
+        "done",
+        {
+            "status": "completed",
+            "answer_status": "complete",
+            "turn_id": "unknown-shapes",
+            "summary": {"hops": 1, "llm_calls_routed": 0, "citations": 2},
+        },
+    )
+    assert history["status"] == "ok" and len(history["messages"]) == 2
+    assert [c["marker"] for c in history["messages"][1]["citations"]] == ["U1", "W1"]

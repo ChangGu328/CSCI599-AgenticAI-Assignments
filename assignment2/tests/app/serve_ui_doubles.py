@@ -36,7 +36,10 @@ contract): it records each completed turn from the chat stream it passes through
 starting with "memoryfail" answers 503 memory_unavailable and one starting with "svcfail"
 answers 503 service_unavailable, so the page's restore can be checked in a browser. A
 question containing "simulate rate limit" or "simulate spend limit" gets the M6 usage-limit
-refusal (HTTP 429 with Retry-After, `rate_limited` or `spend_limit_reached`).
+refusal (HTTP 429 with Retry-After, `rate_limited` or `spend_limit_reached`). One containing
+"simulate unknown shapes" gets a scripted chat stream with an MCP tool, argument shapes,
+source kinds, and a marker letter the page does not know yet (stand-ins until a2-m6's G70
+shapes are relayed), so the page's generic rendering can be checked in a browser.
 
 `--chat-delay N` holds every chat response for N seconds before its headers (to
 exercise the page's wake-up notice); `--word-delay` slows the answer stream.
@@ -103,6 +106,97 @@ LIMIT_REFUSALS: dict[str, dict[str, Any]] = {
         "retry_after_seconds": 10800,
     },
 }
+# A scripted chat stream with an MCP tool, argument shapes, source kinds, and a marker
+# letter the page does not know yet (G70, item H): stand-ins, not a2-m6's shapes.
+UNKNOWN_SHAPES = "simulate unknown shapes"
+UNKNOWN_SHAPES_FRAMES: list[tuple[str, dict[str, Any]]] = [
+    ("trace", {"type": "turn_start", "query_chars": 24}),
+    (
+        "trace",
+        {
+            "type": "agent_route",
+            "hop": 1,
+            "next_agent": "summary",
+            "routing_reason": "labeled double: unknown shapes",
+            "source": "llm",
+        },
+    ),
+    ("trace", {"type": "node_start", "node": "summary", "agent": "summary"}),
+    (
+        "trace",
+        {
+            "type": "mcp_tool_call",
+            "agent": "summary",
+            "node": "summary",
+            "tool": "tavily_crawl",
+            "status": "ok",
+            "result_count": 5,
+            "latency_ms": 900,
+            "arguments": {
+                "url": "https://docs.python.org/3/",
+                "max_depth": 2,
+                "select_paths": ["/3/library/*", "/3/tutorial/*"],
+            },
+        },
+    ),
+    (
+        "trace",
+        {
+            "type": "mcp_tool_call",
+            "agent": "summary",
+            "node": "summary",
+            "tool": "tavily_extract",
+            "status": "ok",
+            "result_count": 1,
+            "latency_ms": 700,
+            "arguments": {"url": "https://peps.python.org/pep-0020/"},
+        },
+    ),
+    ("pause", {}),
+    ("token", {"text": "Your text says readability counts [U1]; the Zen of Python agrees [W1]."}),
+    (
+        "citation",
+        {
+            "marker": "U1",
+            "source_kind": "user_text",
+            "title": "Text you pasted",
+            "excerpt": "Readability counts.",
+            "agent": "summary",
+        },
+    ),
+    (
+        "citation",
+        {
+            "marker": "W1",
+            "source_kind": "pasted_url",
+            "title": "PEP 20 - The Zen of Python",
+            "url": "https://peps.python.org/pep-0020/",
+            "agent": "summary",
+            "tool": "tavily_extract",
+        },
+    ),
+    (
+        "trace",
+        {
+            "type": "turn_end",
+            "status": "completed",
+            "turn_ms": 1600.0,
+            "hops": 1,
+            "agents": ["summary"],
+            "providers": [],
+            "citations": 2,
+        },
+    ),
+    (
+        "done",
+        {
+            "status": "completed",
+            "answer_status": "complete",
+            "turn_id": "unknown-shapes",
+            "summary": {"hops": 1, "llm_calls_routed": 0, "citations": 2},
+        },
+    ),
+]
 FIRST_ROUND = "Tool calls so far:\n(none yet)"
 _QUERY = re.compile(r"(?:Current user message|User question|User message): (.*)")
 WEB_WORDS = ("latest", "news", "current")
@@ -314,6 +408,7 @@ class HistoryDouble:
         self.app = app
         self.saved: dict[str, list[dict[str, Any]]] = {}
         self.busy: set[str] = set()
+        self.pause_seconds = 1.5  # before the scripted answer, to see its progress lines
 
     async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
         if scope["type"] == "http":
@@ -386,6 +481,9 @@ class HistoryDouble:
                 }
                 await JSONResponse(refusal, 429, headers)(scope, receive, send)
                 return
+        if UNKNOWN_SHAPES in query:
+            await self.unknown_shapes(session_id, request, send)
+            return
         streamed: list[bytes] = []
         replayed = False
 
@@ -406,7 +504,28 @@ class HistoryDouble:
             await self.app(scope, replay, tee)
         finally:
             self.busy.discard(session_id)
-        frames = parse(b"".join(streamed).decode("utf-8", "replace"))
+        self.record(session_id, request, parse(b"".join(streamed).decode("utf-8", "replace")))
+
+    async def unknown_shapes(self, session_id: str, request: Any, send: Any) -> None:
+        headers = [(b"content-type", b"text/event-stream"), (b"cache-control", b"no-store")]
+        await send({"type": "http.response.start", "status": 200, "headers": headers})
+        frames: list[tuple[str, dict[str, Any]]] = []
+        for event, data in UNKNOWN_SHAPES_FRAMES:
+            if event == "pause":
+                await asyncio.sleep(self.pause_seconds)
+                continue
+            payload = {**data, "seq": len(frames)} if event == "trace" else data
+            frames.append((event, payload))
+            body = f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=True)}\n\n"
+            await send(
+                {"type": "http.response.body", "body": body.encode("ascii"), "more_body": True}
+            )
+        await send({"type": "http.response.body", "body": b"", "more_body": False})
+        self.record(session_id, request, frames)
+
+    def record(
+        self, session_id: str, request: Any, frames: list[tuple[str, dict[str, Any]]]
+    ) -> None:
         if not frames or frames[-1][0] != "done" or frames[-1][1].get("status") != "completed":
             return
         answer = ""
