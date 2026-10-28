@@ -169,6 +169,16 @@ GCLOUD_ALLOW = (
     "/data/generated/index_manifest.json",
     "/data/generated/peps.sqlite",
 )
+# The directories the .gcloudignore re-includes (or re-includes and empties again),
+# so its allow rules can be checked exactly, like .dockerignore's (K24).
+GCLOUD_ALLOW_DIRS = (
+    "/src/",
+    "/static/",
+    "/chroma_index/",
+    "/data/",
+    "/data/corpus/",
+    "/data/generated/",
+)
 GCLOUD_NEVER = (
     "**/__pycache__/",
     "**/*.py[cod]",
@@ -361,22 +371,39 @@ def now() -> str:
     return datetime.now(UTC).isoformat()
 
 
+# The base of every M7 run before the M6 merge (ADR 0050).
+PROVISIONAL_BASE = "d528e580a025375361fb88a87ec05608037ddb22"
+
+
+def dirty_paths(porcelain: str, prefix: str = "") -> list[str]:
+    """Changed paths from `git status --porcelain` (made relative to this directory
+    by its prefix in the repository), without the ledger's own new files: the
+    events and evidence the recorder writes around each check (K34)."""
+    paths = [line[3:].strip().removeprefix(prefix) for line in porcelain.splitlines()]
+    return [
+        path
+        for path in paths
+        if path and not path.startswith(("planning/events/", "planning/evidence/"))
+    ]
+
+
 def git_facts() -> dict[str, Any]:
-    """The checked revision; a standalone copy without Git reports none."""
+    """The checked revision and whether anything but ledger records was changed; a
+    standalone copy without Git reports none."""
+
+    def git(*arguments: str) -> str:
+        return subprocess.run(
+            ["git", *arguments], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout
+
     try:
-        head = subprocess.run(
-            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
-        ).stdout.strip()
-        dirty = subprocess.run(
-            ["git", "status", "--porcelain", "--", "."],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
+        head = git("rev-parse", "HEAD").strip()
+        prefix = git("rev-parse", "--show-prefix").strip()
+        porcelain = git("status", "--porcelain", "--untracked-files=all", "--", ".")
     except (OSError, subprocess.CalledProcessError):
         return {"git_commit": None, "dirty": None}
-    return {"git_commit": head, "dirty": bool(dirty)}
+    changed = dirty_paths(porcelain, prefix)
+    return {"git_commit": head, "dirty": bool(changed), "dirty_paths": changed[:20]}
 
 
 def run(
@@ -416,8 +443,16 @@ def write_report(report: dict[str, Any], target: str | None) -> None:
     print(text, end="")
 
 
-def base_report(check: str, **extra: Any) -> dict[str, Any]:
-    return {"captured_at_utc": now(), "check": check, **git_facts(), **extra}
+def base_report(check: str, *, label: str, base: str, **extra: Any) -> dict[str, Any]:
+    """Every report names its label (for example "provisional") and base revision."""
+    return {
+        "captured_at_utc": now(),
+        "check": check,
+        "label": label,
+        "base_revision": base,
+        **git_facts(),
+        **extra,
+    }
 
 
 # ---------------------------------------------------------------- T-CON-01 contract
@@ -771,8 +806,9 @@ def lock_drift(root: Path) -> dict[str, Any]:
     return {"checked": True, "matches_uv_lock": same}
 
 
-def contract(root: Path = ROOT) -> dict[str, Any]:
-    """T-CON-01: the static Dockerfile contract (no Docker needed)."""
+def contract(root: Path = ROOT, *, allow_skip: bool = False) -> dict[str, Any]:
+    """T-CON-01: the static Dockerfile contract (no Docker needed). A part that
+    cannot run (no uv) fails the contract unless allow_skip says so (K24)."""
     issues: list[str] = []
     facts: dict[str, Any] = {}
     try:
@@ -788,7 +824,12 @@ def contract(root: Path = ROOT) -> dict[str, Any]:
     issues += docker_issues
     issues += allowlist_issues(".dockerignore", dockerignore, DOCKER_ALLOW, DOCKER_NEVER, True)
     issues += allowlist_issues(
-        ".gcloudignore", gcloudignore, GCLOUD_ALLOW, GCLOUD_NEVER, False, anchored=True
+        ".gcloudignore",
+        gcloudignore,
+        (*GCLOUD_ALLOW, *GCLOUD_ALLOW_DIRS),
+        GCLOUD_NEVER,
+        True,
+        anchored=True,
     )
     req_facts, req_issues = requirements_issues(requirements)
     facts["requirements"] = req_facts
@@ -797,6 +838,13 @@ def contract(root: Path = ROOT) -> dict[str, Any]:
     facts["lock_drift"] = drift
     if drift.get("checked") and not drift.get("matches_uv_lock"):
         issues.append("requirements: requirements.txt differs from a fresh uv export of uv.lock")
+    if not drift.get("checked"):
+        if allow_skip:
+            facts["skipped"] = ["lock_drift"]
+        else:
+            issues.append(
+                f"requirements: the uv.lock comparison did not run ({drift.get('reason')})"
+            )
     return {"passed": not issues, "issues": issues, "facts": facts}
 
 
@@ -872,7 +920,9 @@ def compare_sets(found: Iterable[str], expected: Iterable[str]) -> dict[str, Any
     }
 
 
-def context_check(root: Path = ROOT) -> dict[str, Any]:
+def context_check(root: Path = ROOT, *, allow_skip: bool = False) -> dict[str, Any]:
+    """What Docker's context and the Cloud Build upload hold. A missing gcloud fails
+    the check unless allow_skip says so (K24)."""
     issues: list[str] = []
     result: dict[str, Any] = {}
     dockerfile = (root / "Dockerfile").read_text(encoding="utf-8")
@@ -891,6 +941,12 @@ def context_check(root: Path = ROOT) -> dict[str, Any]:
                 issues.append("docker context: differs from the allowlist")
         if shutil.which("gcloud") is None:
             result["gcloud_upload"] = {"checked": False, "reason": "gcloud is not installed"}
+            if allow_skip:
+                result["skipped"] = ["gcloud_upload"]
+            else:
+                issues.append(
+                    "gcloud upload: gcloud is not installed, so the upload was not checked"
+                )
         else:
             listed = run(["gcloud", "meta", "list-files-for-upload", str(tree), "--quiet"])
             if listed.returncode != 0:
@@ -1980,9 +2036,10 @@ def summarize_health(payload: dict[str, Any]) -> dict[str, Any]:
 class Http:
     """Requests to the container, from the host or through `docker exec`."""
 
-    def __init__(self, base: str | None, container: str) -> None:
+    def __init__(self, base: str | None, container: str, port: int = CONTAINER_PORT) -> None:
         self.base = base
         self.container = container
+        self.port = port
 
     def get(self, path: str, method: str = "GET") -> tuple[int, dict[str, str], bytes]:
         if self.base is None:
@@ -1999,7 +2056,7 @@ class Http:
     def _exec(self, path: str, method: str) -> tuple[int, dict[str, str], bytes]:
         code = (
             "import json,sys,urllib.request\n"
-            f"r=urllib.request.Request('http://127.0.0.1:{CONTAINER_PORT}'+sys.argv[1],"
+            f"r=urllib.request.Request('http://127.0.0.1:{self.port}'+sys.argv[1],"
             "method=sys.argv[2])\n"
             "try:\n"
             " x=urllib.request.urlopen(r,timeout=10); s=x.status; b=x.read(); h=dict(x.headers)\n"
@@ -2134,7 +2191,11 @@ def turn_facts(frames: Sequence[tuple[str, str]]) -> dict[str, Any]:
         if event == "token":
             tokens += 1
         elif event == "citation":
-            citation_kinds.add("chunk" if payload.get("chunk_id") else "web")
+            marker = str(payload.get("marker") or "")
+            if marker[:1] in {"S", "W"}:
+                citation_kinds.add("chunk" if marker.startswith("S") else "web")
+            else:
+                citation_kinds.add("chunk" if payload.get("chunk_id") else "web")
         elif event == "trace":
             kind = payload.get("type")
             if kind in {"tool_call", "rag_retrieval", "mcp_tool_call"} and payload.get("tool"):
@@ -2275,6 +2336,375 @@ def image_env_names(image: str) -> list[str]:
     return sorted(str(item).split("=", 1)[0] for item in env or [])
 
 
+TAVILY_LEAK = re.compile(
+    r"tvly-[A-Za-z0-9_-]{16,}|tavilyApiKey=(?![*<%]|REDACTED|redacted)[^&\s\"'<>]{8,}"
+)
+# Runs inside a throwaway container started with the same --env-file, so the key
+# values never enter this script: it reads the captured texts on stdin and prints
+# one boolean per credential-like variable name (K14/K20).
+VALUE_CHECK = """
+import json, os, sys, urllib.parse
+texts = json.load(sys.stdin)
+skip = set(sys.argv[1:])
+words = ("KEY", "TOKEN", "SECRET", "PASSWORD", "CREDENTIAL")
+found = {}
+for name in sorted(os.environ):
+    if name in skip or not any(word in name.upper() for word in words):
+        continue
+    value = os.environ.get(name) or ""
+    if len(value) < 8:
+        found[name] = None
+        continue
+    forms = {value, urllib.parse.quote(value, safe=""), urllib.parse.quote_plus(value)}
+    found[name] = any(form in text for form in forms for text in texts)
+print(json.dumps(found))
+"""
+
+
+def value_check(
+    image: str, env_file: str, texts: Sequence[str], skip: Sequence[str]
+) -> dict[str, bool | None] | None:
+    """Per credential variable of the env file: does its real value (raw or URL
+    encoded) occur in any captured text? Values stay inside the helper container."""
+    result = run(
+        [
+            "docker",
+            "run",
+            "--rm",
+            "-i",
+            "--network",
+            "none",
+            "--env-file",
+            env_file,
+            "--entrypoint",
+            "python",
+            image,
+            "-c",
+            VALUE_CHECK,
+            *skip,
+        ],
+        input_text=json.dumps(list(texts)),
+        timeout=300,
+    )
+    if result.returncode != 0:
+        return None
+    try:
+        data = json.loads(result.stdout.strip().splitlines()[-1])
+    except (IndexError, json.JSONDecodeError):
+        return None
+    return {str(key): (None if value is None else bool(value)) for key, value in data.items()}
+
+
+def leak_checks(
+    texts: Sequence[str],
+    *,
+    image: str,
+    env_file: str | None,
+    sentinel: str | None,
+    skip_names: Sequence[str],
+    root: Path,
+) -> tuple[dict[str, Any], list[str]]:
+    """Every captured text (logs, /health, SSE frames, page and chunk bodies, image
+    and container metadata) is checked four ways; a check that cannot run fails."""
+    issues: list[str] = []
+    joined = "\n".join(texts)
+    findings = scan_text(joined, root / ".gitleaks.toml")
+    tavily = sum(len(TAVILY_LEAK.findall(text)) for text in texts)
+    report: dict[str, Any] = {
+        "texts": len(texts),
+        "characters": len(joined),
+        "gitleaks_findings": findings,
+        "tavily_pattern_matches": tavily,
+        "sentinel_seen": (sentinel in joined) if sentinel else None,
+    }
+    if findings is None:
+        issues.append("leak check: the Gitleaks scan could not run")
+    elif findings:
+        issues.append("leak check: Gitleaks found a secret pattern in the captured output")
+    if tavily:
+        issues.append("leak check: a Tavily key pattern appears in the captured output")
+    if report["sentinel_seen"]:
+        issues.append("leak check: the sentinel key appeared in a log, /health, or a frame")
+    if env_file:
+        values = value_check(image, env_file, texts, skip_names)
+        report["real_values_found"] = values
+        if values is None:
+            issues.append("leak check: the real-value check could not run")
+        elif any(values.values()):
+            names = ", ".join(name for name, hit in values.items() if hit)
+            issues.append(f"leak check: a real credential value appears in the output ({names})")
+        elif not any(value is False for value in values.values()):
+            issues.append("leak check: the env file set no credential to check")
+    return report, issues
+
+
+def keyed_health_issues(health: dict[str, Any]) -> list[str]:
+    """With named credentials the app must be fully up (K27): every provider and
+    credential configured, providers ok, Tavily discovered, the index probed."""
+    issues: list[str] = []
+    credentials = health.get("credentials_configured") or {}
+    missing = sorted(name for name, configured in credentials.items() if not configured)
+    if not credentials or missing:
+        issues.append(f"keys: credentials not configured: {', '.join(missing) or 'none read'}")
+    components = health.get("components") or {}
+    for name in ("providers", "tavily_mcp", "vector_index", "metadata_db"):
+        if components.get(name) != "ok":
+            issues.append(f"keys: {name} is {components.get(name)}, not ok")
+    if not str((health.get("warmup") or {}).get("tavily_mcp", "")).startswith("ok"):
+        issues.append("keys: Tavily tool discovery did not succeed")
+    if health.get("status") != "ok":
+        issues.append(f"keys: /health status is {health.get('status')}, not ok")
+    return issues
+
+
+def load_turn_set(path: Path, root: Path = ROOT) -> dict[str, Any]:
+    """The turn set for keyed run B, checked against the native evidence it cites."""
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    native = data["native_evidence"]
+    evidence = root / native["path"]
+    if not evidence.is_file() or sha256_file(evidence) != native["sha256"]:
+        raise ValueError("the turn set's native evidence is missing or changed")
+    if not data.get("turns"):
+        raise ValueError("the turn set has no turns")
+    return data
+
+
+def turn_estimate(spec: dict[str, Any]) -> float:
+    """A turn's spend estimate: twice its native cost, at least USD 0.05."""
+    return max(2 * float((spec.get("native") or {}).get("llm_cost_usd") or 0.0), 0.05)
+
+
+def answer_text(frames: Sequence[tuple[str, str]]) -> str:
+    parts: list[str] = []
+    for event, data in frames:
+        if event == "token":
+            try:
+                payload = json.loads(data)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(payload, dict):
+                if payload.get("reset"):
+                    parts = []  # A fallback restarted the answer.
+                parts.append(str(payload.get("text", "")))
+    return "".join(parts)
+
+
+def turn_issues(
+    spec: dict[str, Any], summary: dict[str, Any], facts: dict[str, Any], answer: str
+) -> list[str]:
+    """A keyed turn must answer for real, and do what the native run's criteria
+    required of it (K27, K29)."""
+    issues = stream_issues(summary, expect_error=False)
+    expect = spec.get("expect") or {}
+    if summary.get("error_codes"):
+        issues.append(f"error frames: {', '.join(summary['error_codes'])}")
+    if facts.get("done_status") != "completed":
+        issues.append(f"done status is {facts.get('done_status')}, not completed")
+    if int(facts.get("token_frames") or 0) < 1:
+        issues.append("no token frame")
+    allowed = expect.get("answer_status_any") or ["answered", "partial"]
+    if facts.get("answer_status") not in allowed:
+        issues.append(f"answer status is {facts.get('answer_status')}")
+    tools = set(facts.get("tools") or [])
+    if expect.get("tools_any") and not tools & set(expect["tools_any"]):
+        issues.append(f"none of the tools {expect['tools_any']} was used")
+    for tool in expect.get("tools_all") or []:
+        if tool not in tools:
+            issues.append(f"the tool {tool} was not used")
+    if expect.get("agents_any") and not set(facts.get("agents") or []) & set(expect["agents_any"]):
+        issues.append(f"none of the agents {expect['agents_any']} answered")
+    for kind in expect.get("citation_kinds") or []:
+        if kind not in (facts.get("citation_kinds") or []):
+            issues.append(f"no {kind} citation")
+    loaded = facts.get("state_load_messages")
+    if "state_load_min" in expect and (loaded is None or loaded < expect["state_load_min"]):
+        issues.append(
+            f"memory held {loaded} messages, expected at least {expect['state_load_min']}"
+        )
+    if "state_load_max" in expect and (loaded is None or loaded > expect["state_load_max"]):
+        issues.append(f"memory held {loaded} messages, expected at most {expect['state_load_max']}")
+    lowered = answer.lower()
+    for text in expect.get("answer_excludes") or []:
+        if text.lower() in lowered:
+            issues.append("the answer repeats text it must not know")
+    return issues
+
+
+def last_sleep_entry() -> str | None:
+    out = run(["pmset", "-g", "log"], timeout=120).stdout
+    entries = [line for line in out.splitlines() if "Entering Sleep" in line]
+    return entries[-1][:25] if entries else None
+
+
+def sleep_guard(baseline: str | None, root: Path) -> dict[str, Any]:
+    """The owner's per-turn conditions for paid runs: AC power, displays online, a
+    'caffeinate -dimsu' process, lid closing not sleeping (or the lid open), no new
+    sleep entry since the baseline, and no uncommitted change to a tracked file."""
+    clamshell = run(["ioreg", "-r", "-k", "AppleClamshellCausesSleep"]).stdout
+    guard = {
+        "ac_power": "AC Power" in run(["pmset", "-g", "batt"]).stdout,
+        "caffeinate": run(["pgrep", "-fx", "caffeinate -dimsu"]).returncode == 0,
+        "displays_online": run(["system_profiler", "SPDisplaysDataType"], timeout=120).stdout.count(
+            "Online: Yes"
+        ),
+        "clamshell_ok": '"AppleClamshellCausesSleep" = No' in clamshell
+        or '"AppleClamshellState" = No' in clamshell,
+        "no_new_sleep": last_sleep_entry() == baseline,
+        "tracked_tree_clean": not run(
+            ["git", "-C", str(root), "status", "--porcelain", "--untracked-files=no"]
+        ).stdout.strip(),
+    }
+    guard["ok"] = all(bool(value) for value in guard.values())
+    return guard
+
+
+def run_turn_set(
+    name: str,
+    port: int,
+    turn_set: dict[str, Any],
+    paid_turns: int,
+    cap_usd: float,
+    use_guard: bool,
+    root: Path,
+    issues: list[str],
+    texts: list[str],
+) -> dict[str, Any]:
+    """Keyed run B: the turns in order (sessions as the set defines them), each one
+    only if spend so far plus its estimate stays within the cap and the guard holds;
+    stop at the first failure (owner decision 2026-10-27T23:33:27Z, question 4)."""
+    sessions: dict[str, str] = {}
+    spent = 0.0
+    baseline = last_sleep_entry() if use_guard else None
+    records: list[dict[str, Any]] = []
+    peaks: list[float] = []
+    stopped = None
+    for spec in turn_set["turns"][:paid_turns]:
+        estimate = turn_estimate(spec)
+        if spent + estimate > cap_usd:
+            stopped = f"turn {spec['turn']}: spend {spent:.4f} + estimate {estimate:.4f} > cap"
+            break
+        guard = sleep_guard(baseline, root) if use_guard else None
+        if guard is not None and not guard["ok"]:
+            stopped = f"turn {spec['turn']}: the per-turn guard failed"
+            records.append({"turn": spec["turn"], "guard": guard})
+            break
+        session = sessions.setdefault(str(spec["session"]), f"m7-b-{secrets.token_hex(6)}")
+        sampler = MemorySampler(name)
+        sampler.start()
+        chat = stream_chat("127.0.0.1", port, session, query=spec["query"], timeout=330)
+        peaks.append(sampler.stop())
+        texts.append(str(chat.get("raw", "")))
+        summary = summarize_stream(chat)
+        facts = turn_facts(chat.get("frames") or [])
+        spent += float(facts["llm_cost_usd"])
+        problems = turn_issues(spec, summary, facts, answer_text(chat.get("frames") or []))
+        records.append(
+            {
+                "turn": spec["turn"],
+                "query": spec["query"],
+                "guard": guard,
+                "estimate_usd": round(estimate, 4),
+                "container": {
+                    **facts,
+                    "first_frame_seconds": summary.get("first_frame_seconds"),
+                    "seconds": summary.get("seconds"),
+                },
+                "native": spec.get("native"),
+                "issues": problems,
+            }
+        )
+        if problems:
+            stopped = f"turn {spec['turn']} failed"
+            issues.extend(f"turn {spec['turn']}: {problem}" for problem in problems)
+            break
+    if stopped:
+        issues.append(f"run B stopped: {stopped}")
+    native_companies = set(turn_set.get("native_companies") or [])
+    companies = {
+        company
+        for record in records
+        for company in (record.get("container") or {}).get("companies") or []
+    }
+    if len(records) == len(turn_set["turns"]) and not native_companies <= companies:
+        issues.append(
+            f"companies answered {sorted(companies)}; the native run had {sorted(native_companies)}"
+        )
+    return {
+        "turns_planned": paid_turns,
+        "turns_run": len([r for r in records if "container" in r]),
+        "spent_usd": round(spent, 6),
+        "cap_usd": cap_usd,
+        "stopped": stopped,
+        "companies": sorted(companies),
+        "memory_turn_peak_mib": max(peaks) if peaks else None,
+        "turns": records,
+    }
+
+
+def run_startup_sigterm(
+    image: str, scenario: Scenario, name: str
+) -> tuple[dict[str, Any], list[str]]:
+    """SIGTERM shortly after start (K1): the container must stop at once, cleanly."""
+    issues: list[str] = []
+    started = run(
+        [
+            "docker",
+            "run",
+            "-d",
+            "--name",
+            name,
+            "--memory",
+            MEMORY_LIMIT,
+            "--memory-swap",
+            MEMORY_LIMIT,
+            "--cpus",
+            CPU_LIMIT,
+            *scenario.docker_args,
+            image,
+        ],
+        timeout=120,
+    )
+    if started.returncode != 0:
+        return {}, ["docker run failed"]
+    time.sleep(float(scenario.sigterm_at_start or 0.0))
+    sent = time.monotonic()
+    run(["docker", "kill", "--signal", "TERM", name], timeout=60)
+    run(["docker", "wait", name], timeout=30)
+    seconds = round(time.monotonic() - sent, 3)
+    state = docker_json(["docker", "inspect", "--format", "{{json .State}}", name])
+    detail = state if isinstance(state, dict) else {}
+    outcome = {
+        "sigterm_after_seconds": scenario.sigterm_at_start,
+        "stopped_after_seconds": seconds,
+        "exit_code": detail.get("ExitCode"),
+        "oom_killed": detail.get("OOMKilled"),
+        "running": detail.get("Running"),
+    }
+    if detail.get("Running") or seconds >= 3:
+        issues.append("the container did not stop promptly after a SIGTERM during startup")
+    if outcome["exit_code"] != 0:
+        issues.append(f"the container exited with {outcome['exit_code']}")
+    return outcome, issues
+
+
+def container_metadata(name: str) -> str:
+    """The container's state, command, labels, ports, and mounts. Its Config.Env
+    is left out: it is the run-time input itself (the env file's values)."""
+    fmt = (
+        "{{json .State}}{{json .Config.Cmd}}{{json .Config.Entrypoint}}"
+        "{{json .Config.Labels}}{{json .HostConfig.PortBindings}}{{json .Mounts}}"
+    )
+    return run(["docker", "inspect", "--format", fmt, name], timeout=60).stdout
+
+
+def writable_layer_mib(name: str) -> float | None:
+    result = run(["docker", "inspect", "--size", "--format", "{{.SizeRw}}", name], timeout=120)
+    try:
+        return round(int(result.stdout.strip()) / 1048576, 1)
+    except ValueError:
+        return None
+
+
 def run_scenario(
     image: str,
     scenario: Scenario,
@@ -2282,6 +2712,9 @@ def run_scenario(
     *,
     env_file: str | None = None,
     paid_turns: int = 0,
+    turn_set: dict[str, Any] | None = None,
+    cap_usd: float = 0.60,
+    use_guard: bool = True,
     root: Path = ROOT,
 ) -> dict[str, Any]:
     issues: list[str] = []
@@ -2302,62 +2735,85 @@ def run_scenario(
         return {**result, "passed": False, "issues": ["this scenario needs --env-file"]}
     if paid_turns and scenario.name != "keys":
         return {**result, "passed": False, "issues": ["--paid-turns applies only to keys"]}
+    if paid_turns and not turn_set:
+        return {**result, "passed": False, "issues": ["--paid-turns needs a turn set"]}
     result["image_id"] = image_id(image)
+    result["platform"] = image_platform(image)
     result["image_env_names"] = image_env_names(image)
-    command = [
-        "docker",
-        "run",
-        "-d",
-        "--name",
-        name,
-        "--memory",
-        MEMORY_LIMIT,
-        "--memory-swap",
-        MEMORY_LIMIT,
-        "--cpus",
-        CPU_LIMIT,
-        *scenario.docker_args,
-    ]
-    for key, value in scenario.env.items():
-        command += ["-e", f"{key}={value}"]
-    if env_file:
-        command += ["--env-file", env_file]
-    if scenario.open_stream_at_stop:
-        run(["docker", "network", "create", network])
-        started_tarpit = run(
-            [
-                "docker",
-                "run",
-                "-d",
-                "--name",
-                tarpit,
-                "--network",
-                network,
-                image,
-                "python",
-                "-c",
-                TARPIT,
-            ]
-        )
-        if started_tarpit.returncode != 0:
-            issues.append("stream-at-sigterm: the provider stand-in did not start")
-        command += ["--network", network, "-e", f"OPENAI_BASE_URL=http://{tarpit}:8000/v1"]
-    if scenario.network:
-        command += ["-p", f"127.0.0.1::{CONTAINER_PORT}"]
-    command.append(image)
+    sentinel_used = any(value == sentinel for value in scenario.env.values())
     texts: list[str] = []
     try:
+        if scenario.sigterm_at_start is not None:
+            outcome, startup_issues = run_startup_sigterm(image, scenario, name)
+            result["startup_sigterm"] = outcome
+            issues += startup_issues
+            logs = run(["docker", "logs", name], timeout=60)
+            log_text = logs.stdout + logs.stderr
+            texts.append(log_text)
+            issues += log_issues(log_text, result, require_shutdown=False)
+            return finish_report(
+                result, issues, texts, image, name, None, sentinel_used, sentinel, root
+            )
+        command = [
+            "docker",
+            "run",
+            "-d",
+            "--name",
+            name,
+            "--memory",
+            MEMORY_LIMIT,
+            "--memory-swap",
+            MEMORY_LIMIT,
+            "--cpus",
+            CPU_LIMIT,
+            *scenario.docker_args,
+        ]
+        for key, value in scenario.env.items():
+            command += ["-e", f"{key}={value}"]
+        if env_file:
+            command += ["--env-file", env_file]
+        if scenario.open_stream_at_stop:
+            run(["docker", "network", "create", network])
+            started_tarpit = run(
+                [
+                    "docker",
+                    "run",
+                    "-d",
+                    "--name",
+                    tarpit,
+                    "--network",
+                    network,
+                    "--entrypoint",
+                    "python",
+                    image,
+                    "-c",
+                    TARPIT,
+                ]
+            )
+            if started_tarpit.returncode != 0:
+                issues.append("stream-at-sigterm: the provider stand-in did not start")
+            command += ["--network", network, "-e", f"OPENAI_BASE_URL=http://{tarpit}:8000/v1"]
+        if scenario.network:
+            command += ["-p", f"127.0.0.1::{scenario.port}"]
+        command.append(image)
         launched = time.monotonic()
         started = run(command, timeout=120)
         if started.returncode != 0:
             return {**result, "passed": False, "issues": ["docker run failed"]}
+        result["pid1"] = (
+            run(["docker", "exec", name, "cat", "/proc/1/cmdline"])
+            .stdout.replace("\x00", " ")
+            .strip()
+        )
+        if not result["pid1"].startswith("/usr/bin/tini"):
+            issues.append("PID 1 is not tini")
         base: str | None = None
         host_port = 0
         if scenario.network:
-            port = run(["docker", "port", name, f"{CONTAINER_PORT}/tcp"]).stdout.strip()
+            port = run(["docker", "port", name, f"{scenario.port}/tcp"]).stdout.strip()
             host_port = int(port.splitlines()[0].rsplit(":", 1)[1]) if port else 0
             base = f"http://127.0.0.1:{host_port}"
-        http = Http(base, name)
+        http = Http(base, name, scenario.port)
         # Measured from just before `docker run`, so it includes container creation.
         to_health, last = wait_health(http, 180)
         result["cold_start_to_health_seconds"] = (
@@ -2365,17 +2821,20 @@ def run_scenario(
         )
         if to_health is None:
             issues.append(f"/health never answered 200 (last status {last})")
-            return {**result, "passed": False, "issues": issues}
+            return finish_report(
+                result, issues, texts, image, name, env_file, sentinel_used, sentinel, root
+            )
         warm_started = time.monotonic()
         payload: dict[str, Any] = {}
+        raw_health = b""
         while time.monotonic() - warm_started < 180:
-            status, _, body = http.get("/health")
-            payload = json.loads(body or b"{}") if status == 200 else {}
+            status, _, raw_health = http.get("/health")
+            payload = json.loads(raw_health or b"{}") if status == 200 else {}
             if (payload.get("warmup") or {}).get("state") in {"finished", "disabled"}:
                 break
             time.sleep(0.2)
         result["cold_start_to_warm_seconds"] = round(time.monotonic() - launched, 3)
-        texts.append(json.dumps(payload))
+        texts.append(raw_health.decode("utf-8", "replace"))
         health = summarize_health(payload)
         result["health"] = health
         result["memory_idle_mib"] = memory_mib(name)
@@ -2384,6 +2843,7 @@ def run_scenario(
 
         checks: dict[str, Any] = {}
         status, headers, body = http.get("/")
+        texts.append(body.decode("utf-8", "replace"))
         lowered = {k.lower(): v for k, v in headers.items()}
         checks["page"] = {
             "status": status,
@@ -2402,37 +2862,67 @@ def run_scenario(
         if head_status != 200:
             issues.append(f"HEAD /health answered {head_status}")
         chunk_status, _, chunk_body = http.get("/api/chunks/" + CHUNK_ID.replace("#", "%23"))
+        texts.append(chunk_body.decode("utf-8", "replace"))
         chunk_ok = chunk_status == 200 and CHUNK_ID.encode() in chunk_body
         checks["chunk"] = {"status": chunk_status, "matches": chunk_ok}
         if scenario.expect_index != "degraded" and not chunk_ok:
             issues.append(f"the chunk viewer did not return {CHUNK_ID}")
         if scenario.expect_index == "degraded" and chunk_status == 200:
             issues.append("the chunk viewer answered although the index should be degraded")
+        if scenario.port != CONTAINER_PORT:
+            # K21: the app listens on PORT, and nothing listens on the default port.
+            closed = port_closed_inside(name, CONTAINER_PORT)
+            checks["default_port_closed"] = closed
+            if not closed:
+                issues.append(f"something listens on {CONTAINER_PORT} although PORT is set")
         result["checks"] = checks
         # Judged after the chunk request: without an OpenAI key the warm-up does
         # not open the index, and the chunk viewer is then its first user.
         after_status, _, after_body = http.get("/health")
         after = json.loads(after_body or b"{}") if after_status == 200 else {}
-        texts.append(json.dumps(after))
+        texts.append(after_body.decode("utf-8", "replace"))
         result["health_after_checks"] = summarize_health(after)
         issues += expectation_issues(scenario, health, result["health_after_checks"])
+        if scenario.needs_env_file:
+            issues += keyed_health_issues(result["health_after_checks"])
 
-        if scenario.network and not scenario.open_stream_at_stop:
-            turns = paid_turns if scenario.name == "keys" else 1
-            if scenario.name != "keys" or paid_turns:
-                streams = []
-                peak: list[float] = []
-                for _ in range(turns):
-                    sampler = MemorySampler(name)
-                    sampler.start()
-                    chat = stream_chat("127.0.0.1", host_port, f"m7-{secrets.token_hex(6)}")
-                    peak.append(sampler.stop())
-                    texts.append(str(chat.get("raw", "")))
-                    summary = summarize_stream(chat)
-                    streams.append(summary)
-                    issues += stream_issues(summary, expect_error=scenario.name != "keys")
-                result["chat"] = streams
-                result["memory_turn_peak_mib"] = max(peak) if peak else None
+        peak: float | None = None
+        if scenario.needs_env_file:
+            if paid_turns and turn_set:
+                result["run_b"] = run_turn_set(
+                    name, host_port, turn_set, paid_turns, cap_usd, use_guard, root, issues, texts
+                )
+                peak = result["run_b"]["memory_turn_peak_mib"]
+        elif not scenario.open_stream_at_stop:
+            sampler = MemorySampler(name)
+            sampler.start()
+            session = f"m7-{secrets.token_hex(6)}"
+            if scenario.network:
+                chat = stream_chat("127.0.0.1", host_port, session)
+            else:
+                chat = stream_chat_exec(name, scenario.port, session)
+            peak = sampler.stop()
+            texts.append(str(chat.get("raw", "")))
+            summary = summarize_stream(chat)
+            summary["sent_from"] = "host" if scenario.network else "inside the container"
+            result["chat"] = [summary]
+            issues += stream_issues(summary, expect_error=True)
+            result["memory_after_turn_mib"] = memory_mib(name)
+        result["memory_turn_peak_mib"] = peak
+        # K11/K38: Cloud Run counts the writable layer (the index copy-up) as memory.
+        layer = writable_layer_mib(name)
+        result["writable_layer_mib"] = layer
+        observed = [
+            v
+            for v in (result.get("memory_idle_mib"), peak, result.get("memory_after_turn_mib"))
+            if v is not None
+        ]
+        if observed and layer is not None:
+            charged = round(max(observed) + layer, 1)
+            result["charged_memory_mib"] = charged
+            if charged >= 1024:
+                issues.append(f"memory plus the writable layer is {charged} MiB, over 1 GiB")
+        texts.append(container_metadata(name))
         if scenario.open_stream_at_stop:
             result["shutdown_with_open_stream"] = stop_during_stream(name, host_port, issues, texts)
         else:
@@ -2440,30 +2930,70 @@ def run_scenario(
         logs = run(["docker", "logs", name], timeout=60)
         log_text = logs.stdout + logs.stderr
         texts.append(log_text)
-        result["logs"] = {
-            "lines": len(log_text.splitlines()),
-            "tracebacks": log_text.count("Traceback (most recent call last)"),
-            "shutdown_complete": "Application shutdown complete" in log_text,
-            "graceful_timeout_cancelled": "timeout graceful shutdown exceeded" in log_text,
-            "gitleaks_findings": scan_text(log_text, root / ".gitleaks.toml"),
-        }
-        if not result["logs"]["shutdown_complete"]:
-            issues.append("the logs do not show the lifespan shutdown completing")
-        if result["logs"]["tracebacks"]:
-            issues.append("the logs contain a traceback")
-        if result["logs"]["gitleaks_findings"]:
-            issues.append("gitleaks found a secret pattern in the logs")
-        leaked = any(sentinel in text for text in texts)
-        result["sentinel_seen"] = leaked
-        if leaked:
-            issues.append("the sentinel key appeared in a log, /health, or a frame")
+        issues += log_issues(log_text, result, require_shutdown=True)
     finally:
-        run(["docker", "rm", "-f", name])
         if scenario.open_stream_at_stop:
             run(["docker", "rm", "-f", tarpit])
             run(["docker", "network", "rm", network])
-    # The container (and with it Docker's copy of its run-time environment) is gone,
-    # and the image is unchanged by the run.
+    return finish_report(
+        result, issues, texts, image, name, env_file, sentinel_used, sentinel, root
+    )
+
+
+def log_issues(log_text: str, result: dict[str, Any], *, require_shutdown: bool) -> list[str]:
+    """Tracebacks (the app's log filter rewrites them to "traceback omitted") and
+    ASGI exceptions are failures (K8)."""
+    issues: list[str] = []
+    result["logs"] = {
+        "lines": len(log_text.splitlines()),
+        "tracebacks": log_text.count("Traceback (most recent call last)")
+        + log_text.count("traceback omitted"),
+        "asgi_exceptions": log_text.count("Exception in ASGI application"),
+        "shutdown_complete": "Application shutdown complete" in log_text,
+        "graceful_timeout_cancelled": "timeout graceful shutdown exceeded" in log_text,
+    }
+    if require_shutdown and not result["logs"]["shutdown_complete"]:
+        issues.append("the logs do not show the lifespan shutdown completing")
+    if result["logs"]["tracebacks"]:
+        issues.append("the logs contain a traceback")
+    if result["logs"]["asgi_exceptions"]:
+        issues.append("the logs contain an exception in the ASGI application")
+    return issues
+
+
+def finish_report(
+    result: dict[str, Any],
+    issues: list[str],
+    texts: list[str],
+    image: str,
+    name: str,
+    env_file: str | None,
+    sentinel_used: bool,
+    sentinel: str,
+    root: Path,
+) -> dict[str, Any]:
+    """Leak checks over everything captured, then remove the container and prove
+    it gone and the image unchanged; the report itself is scanned last."""
+    # Image metadata, with each environment entry that the pinned base image sets
+    # identically (GPG_KEY, the public fingerprint that verified the Python source)
+    # replaced, so it is not reported as a leak; anything else is scanned as is.
+    inherited = [str(entry) for entry in base_config(root).get("Env") or []]
+    for command in (
+        ["docker", "image", "inspect", image],
+        ["docker", "history", "--no-trunc", image],
+    ):
+        texts.append(scrub_inherited(run(command, timeout=60).stdout, inherited))
+    report, leak = leak_checks(
+        texts,
+        image=image,
+        env_file=env_file,
+        sentinel=sentinel if sentinel_used else None,
+        skip_names=result.get("image_env_names") or [],
+        root=root,
+    )
+    result["leak_checks"] = report
+    issues = [*issues, *leak]
+    run(["docker", "rm", "-f", name])
     left = run(["docker", "ps", "-a", "-q", "--filter", f"name=^{name}$"]).stdout.strip()
     result["container_removed"] = not left
     if left:
@@ -2471,8 +3001,34 @@ def run_scenario(
     result["image_id_unchanged"] = image_id(image) == result.get("image_id")
     if not result["image_id_unchanged"]:
         issues.append("the image changed during the run")
-    report = {**result, "passed": not issues, "issues": issues}
-    return guard_report(report, scan_text(json.dumps(report), root / ".gitleaks.toml"))
+    final = {**result, "passed": not issues, "issues": issues}
+    return guard_report(final, scan_text(json.dumps(final), root / ".gitleaks.toml"))
+
+
+def scrub_inherited(text: str, entries: Sequence[str]) -> str:
+    """Replace each NAME=value entry inherited unchanged from the base image."""
+    for entry in entries:
+        name = entry.split("=", 1)[0]
+        text = text.replace(entry, f"{name}=<set by the pinned base image>")
+    return text
+
+
+def port_closed_inside(name: str, port: int) -> bool:
+    code = (
+        "import socket,sys\n"
+        "s=socket.socket(); s.settimeout(2)\n"
+        "sys.exit(0 if s.connect_ex(('127.0.0.1', int(sys.argv[1]))) else 1)\n"
+    )
+    return run(["docker", "exec", name, "python", "-c", code, str(port)]).returncode == 0
+
+
+def image_platform(image: str) -> str | None:
+    result = run(
+        ["docker", "image", "inspect", "--format", "{{.Os}}/{{.Architecture}}", image], timeout=60
+    )
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip() or None
 
 
 def expectation_issues(
@@ -2582,11 +3138,17 @@ def stop_during_stream(name: str, port: int, issues: list[str], texts: list[str]
     thread.join(timeout=30)
     chat = holder.get("chat") or {}
     texts.append(str(chat.get("raw", "")))
+    events = [event for event, _ in chat.get("frames") or []]
     outcome["stream_open_at_sigterm"] = open_before_stop
     outcome["frames_before_stop"] = len(seen)
     outcome["client_saw_end"] = not thread.is_alive()
+    outcome["last_frames"] = events[-2:]
     if not open_before_stop:
         issues.append("the stream had already ended before SIGTERM; the case was not exercised")
+    if events[-2:] != ["error", "done"]:
+        # K8: the client must learn that the turn stopped. The app change is M6's;
+        # this assertion stays strict, so the scenario fails until it lands.
+        issues.append("the stream open at SIGTERM ended without an error frame and done (K8)")
     return outcome
 
 
@@ -2746,54 +3308,95 @@ def suite_check(image: str, root: Path = ROOT) -> dict[str, Any]:
 # ------------------------------------------------------------------------ main
 
 
+def platform_issue(image: str, expected: str | None) -> list[str]:
+    """K26: when a platform is expected (Cloud Run needs linux/amd64), assert it."""
+    if not expected:
+        return []
+    actual = image_platform(image)
+    return [] if actual == expected else [f"platform is {actual}, expected {expected}"]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("contract", "context"):
-        sub.add_parser(name).add_argument("--report")
+    contract_cmd = sub.add_parser("contract")
+    context_cmd = sub.add_parser("context")
     image = sub.add_parser("image")
     image.add_argument("--image", required=True)
     image.add_argument("--scratch", help="Directory for the exported filesystem and layers.")
-    image.add_argument("--report")
     scenario = sub.add_parser("run")
     scenario.add_argument("--image", required=True)
     scenario.add_argument("--scenario", required=True, choices=sorted(scenarios("x")))
     scenario.add_argument("--env-file", help="Passed to docker run only; never read here.")
     scenario.add_argument("--paid-turns", type=int, default=0)
-    scenario.add_argument("--report")
+    scenario.add_argument("--turn-set", default="evaluation/m7/m5-live-set-v1.json")
+    scenario.add_argument("--cap-usd", type=float, default=0.60)
+    scenario.add_argument(
+        "--no-turn-guard", action="store_true", help="Skip the per-turn power and sleep guard."
+    )
     suite = sub.add_parser("suite")
     suite.add_argument("--image", required=True)
-    suite.add_argument("--report")
-    for parsed in (image, scenario, suite):
+    for parsed in (contract_cmd, context_cmd, image, scenario, suite):
+        parsed.add_argument("--report")
         parsed.add_argument("--label", default="provisional", help="Recorded in the report.")
+        parsed.add_argument("--base", default=PROVISIONAL_BASE, help="Recorded base revision.")
+    for parsed in (contract_cmd, context_cmd):
+        parsed.add_argument(
+            "--allow-skip",
+            action="store_true",
+            help="Let a missing uv or gcloud skip its part (recorded) instead of failing.",
+        )
+    for parsed in (image, scenario, suite):
+        parsed.add_argument("--expect-platform", help="For example linux/amd64 (Cloud Run).")
     args = parser.parse_args(argv)
+    common = {"label": args.label, "base": args.base}
 
     if args.command == "contract":
-        report = base_report("T-CON-01 Dockerfile contract (no Docker)", **contract())
+        report = base_report(
+            "T-CON-01 Dockerfile contract (no Docker)",
+            **common,
+            **contract(allow_skip=args.allow_skip),
+        )
     elif args.command == "context":
-        report = base_report("T-SEC-02 build context and Cloud Build upload", **context_check())
+        report = base_report(
+            "T-SEC-02 build context and Cloud Build upload",
+            **common,
+            **context_check(allow_skip=args.allow_skip),
+        )
     elif args.command == "image":
         scratch = Path(args.scratch) if args.scratch else None
-        report = base_report(
-            "T-CON-02 image contents and T-SEC-02 image scan",
-            label=args.label,
-            **image_check(args.image, scratch_root=scratch),
-        )
+        body = image_check(args.image, scratch_root=scratch)
+        extra = platform_issue(args.image, args.expect_platform)
+        body["issues"] = [*body["issues"], *extra]
+        body["passed"] = body["passed"] and not extra
+        report = base_report("T-CON-02 image contents and T-SEC-02 image scan", **common, **body)
     elif args.command == "run":
         sentinel = "sentinel" + secrets.token_hex(16)
         chosen = scenarios(sentinel)[args.scenario]
-        report = base_report(
-            "T-CON-02 container run",
-            label=args.label,
-            **run_scenario(
-                args.image, chosen, sentinel, env_file=args.env_file, paid_turns=args.paid_turns
-            ),
+        turn_set = load_turn_set(ROOT / args.turn_set) if args.paid_turns else None
+        body = run_scenario(
+            args.image,
+            chosen,
+            sentinel,
+            env_file=args.env_file,
+            paid_turns=args.paid_turns,
+            turn_set=turn_set,
+            cap_usd=args.cap_usd,
+            use_guard=not args.no_turn_guard,
         )
+        extra = platform_issue(args.image, args.expect_platform)
+        body["issues"] = [*body["issues"], *extra]
+        body["passed"] = body["passed"] and not extra
+        report = base_report("T-CON-02 container run", **common, **body)
     else:
+        body = suite_check(args.image)
+        extra = platform_issue(args.image, args.expect_platform)
+        body["issues"] = [*body["issues"], *extra]
+        body["passed"] = body["passed"] and not extra
         report = base_report(
-            "T-CON-02 native suites inside the image", label=args.label, **suite_check(args.image)
+            "T-CON-02 application pytest and verify_index inside the image", **common, **body
         )
     write_report(report, args.report)
     return 0 if report.get("passed") else 1

@@ -713,6 +713,155 @@ class RunHelperTests(unittest.TestCase):
         self.assertTrue(vc.expectation_issues(scenario, failed_probe))
 
 
+def frames(*items: tuple[str, dict[str, object]]) -> list[tuple[str, str]]:
+    return [(event, json.dumps(payload)) for event, payload in items]
+
+
+class KeyedRunTests(unittest.TestCase):
+    """K27 and K29: a keyed turn must really answer and do what the native run did."""
+
+    def good_turn(self) -> list[tuple[str, str]]:
+        return frames(
+            ("trace", {"type": "state_load", "messages": 4}),
+            ("trace", {"type": "rag_retrieval", "tool": "search_corpus"}),
+            ("trace", {"type": "llm_call", "total_cost_usd": 0.01}),
+            ("token", {"text": "Use "}),
+            ("token", {"text": "snake_case."}),
+            ("citation", {"marker": "S1", "chunk_id": "pep-0008#s32-c01"}),
+            (
+                "done",
+                {
+                    "status": "completed",
+                    "answer_status": "answered",
+                    "summary": {"agents": ["research"], "companies": ["Google", "OpenAI"]},
+                },
+            ),
+        )
+
+    def summary(self, items: list[tuple[str, str]]) -> dict[str, object]:
+        return vc.summarize_stream(
+            {
+                "status": 200,
+                "headers": {"content-type": "text/event-stream", "x-accel-buffering": "no"},
+                "frames": items,
+            }
+        )
+
+    def test_turn_facts(self) -> None:
+        facts = vc.turn_facts(self.good_turn())
+        self.assertEqual(["research"], facts["agents"])
+        self.assertEqual(["search_corpus"], facts["tools"])
+        self.assertEqual(["chunk"], facts["citation_kinds"])
+        self.assertEqual(4, facts["state_load_messages"])
+        self.assertEqual(0.01, facts["llm_cost_usd"])
+        self.assertEqual("Use snake_case.", vc.answer_text(self.good_turn()))
+
+    def test_a_failed_keyed_turn_is_not_a_pass(self) -> None:
+        # K27: before the fix, a turn ending error then done passed the keys run.
+        spec = {"expect": {"tools_any": ["search_corpus"], "citation_kinds": ["chunk"]}}
+        good = self.good_turn()
+        self.assertEqual([], vc.turn_issues(spec, self.summary(good), vc.turn_facts(good), "x"))
+        failed = frames(
+            ("error", {"code": "providers_unavailable"}),
+            ("done", {"status": "error", "answer_status": None, "summary": {}}),
+        )
+        problems = vc.turn_issues(spec, self.summary(failed), vc.turn_facts(failed), "")
+        for expected in (
+            "error frames",
+            "done status",
+            "no token frame",
+            "search_corpus",
+            "no chunk citation",
+        ):
+            self.assertTrue(any(expected in p for p in problems), (expected, problems))
+
+    def test_memory_and_answer_expectations(self) -> None:
+        spec = {"expect": {"state_load_max": 0, "answer_excludes": ["accepted first"]}}
+        turn = self.good_turn()
+        problems = vc.turn_issues(
+            spec, self.summary(turn), vc.turn_facts(turn), "PEP 634 was accepted first"
+        )
+        self.assertTrue(any("at most 0" in p for p in problems))
+        self.assertTrue(any("must not know" in p for p in problems))
+
+    def test_keyed_health_requires_everything_up(self) -> None:
+        healthy = {
+            "status": "ok",
+            "warmup": {"tavily_mcp": "ok"},
+            "components": {
+                "providers": "ok",
+                "tavily_mcp": "ok",
+                "vector_index": "ok",
+                "metadata_db": "ok",
+            },
+            "credentials_configured": {
+                "openai": True,
+                "anthropic": True,
+                "google": True,
+                "tavily": True,
+            },
+        }
+        self.assertEqual([], vc.keyed_health_issues(healthy))
+        broken = {
+            **healthy,
+            "warmup": {"tavily_mcp": "failed (TavilyUnavailable)"},
+            "components": {**healthy["components"], "tavily_mcp": "degraded"},
+            "credentials_configured": {**healthy["credentials_configured"], "google": False},
+        }
+        problems = vc.keyed_health_issues(broken)
+        self.assertTrue(any("google" in p for p in problems))
+        self.assertTrue(any("Tavily tool discovery" in p for p in problems))
+
+    def test_the_turn_set_matches_its_native_evidence(self) -> None:
+        data = vc.load_turn_set(ROOT / "evaluation/m7/m5-live-set-v1.json")
+        self.assertEqual(8, len(data["turns"]))
+        self.assertEqual(["Anthropic", "Google", "OpenAI"], data["native_companies"])
+        self.assertEqual({"s1"}, {t["session"] for t in data["turns"][:7]})
+        self.assertEqual("s2", data["turns"][7]["session"])
+        # Per-turn estimates keep the expected total (native about USD 0.33) under the cap.
+        self.assertLess(sum(t["native"]["llm_cost_usd"] for t in data["turns"]), 0.40)
+        for turn in data["turns"]:
+            self.assertLessEqual(vc.turn_estimate(turn), 0.25)
+
+    def test_a_changed_native_evidence_hash_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as holder:
+            data = json.loads((ROOT / "evaluation/m7/m5-live-set-v1.json").read_text())
+            data["native_evidence"]["sha256"] = "0" * 64
+            path = Path(holder) / "set.json"
+            path.write_text(json.dumps(data))
+            with self.assertRaises(ValueError):
+                vc.load_turn_set(path)
+
+
+class LeakPatternTests(unittest.TestCase):
+    def test_tavily_patterns(self) -> None:
+        key = "tvly-dev-" + "".join(secrets.choice(string.ascii_letters) for _ in range(32))
+        self.assertTrue(vc.TAVILY_LEAK.search(f"TAVILY_API_KEY={key}"))
+        self.assertTrue(
+            vc.TAVILY_LEAK.search(f"https://mcp.tavily.com/mcp/?tavilyApiKey={key[5:]}")
+        )
+        self.assertFalse(vc.TAVILY_LEAK.search("https://mcp.tavily.com/mcp/?tavilyApiKey=***"))
+        self.assertFalse(vc.TAVILY_LEAK.search("https://mcp.tavily.com/mcp/"))
+
+    def test_only_entries_inherited_unchanged_are_scrubbed(self) -> None:
+        text = 'ENV GPG_KEY=ABC123 && ENV OPENAI_API_KEY=sk-x "GPG_KEY=DIFFERENT"'
+        scrubbed = vc.scrub_inherited(text, ["GPG_KEY=ABC123"])
+        self.assertNotIn("ABC123", scrubbed)
+        self.assertIn("OPENAI_API_KEY=sk-x", scrubbed)
+        self.assertIn("GPG_KEY=DIFFERENT", scrubbed)
+
+    def test_dirty_paths_ignore_ledger_records(self) -> None:
+        porcelain = (
+            "?? assignment2/planning/events/1.json\n"
+            "?? assignment2/planning/evidence/r.json\n"
+            " M assignment2/Dockerfile\n"
+        )
+        self.assertEqual(["Dockerfile"], vc.dirty_paths(porcelain, "assignment2/"))
+        self.assertEqual(
+            [], vc.dirty_paths("?? assignment2/planning/events/1.json\n", "assignment2/")
+        )
+
+
 class ScenarioSafetyTests(unittest.TestCase):
     def test_fake_keys_are_the_sentinel_and_only_keys_uses_an_env_file(self) -> None:
         sentinel = "sentinel-value"
@@ -734,6 +883,15 @@ class ScenarioSafetyTests(unittest.TestCase):
         self.assertIn("this scenario needs --env-file", refused["issues"])
         paid = vc.run_scenario("img", scenarios["no-keys"], "s", paid_turns=1)
         self.assertIn("--paid-turns applies only to keys", paid["issues"])
+        unset = vc.run_scenario("img", scenarios["keys"], "s", env_file="f", paid_turns=1)
+        self.assertIn("--paid-turns needs a turn set", unset["issues"])
+
+    def test_the_new_scenarios(self) -> None:
+        scenarios = vc.scenarios("s")
+        self.assertEqual(9090, scenarios["port-9090"].port)
+        self.assertEqual({"PORT": "9090"}, scenarios["port-9090"].env)
+        self.assertEqual(0.3, scenarios["sigterm-during-startup"].sigterm_at_start)
+        self.assertFalse(scenarios["no-network"].network)
 
     def test_a_report_with_a_finding_keeps_only_why(self) -> None:
         report = {"scenario": "keys", "image": "i", "passed": True, "issues": [], "health": {}}
