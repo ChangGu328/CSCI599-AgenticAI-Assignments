@@ -74,9 +74,19 @@ def client_address(
 ) -> str:
     """The client's address: on Cloud Run the `X-Forwarded-For` hop at `hop` (counted
     from the right, where the front end appends what it saw), else the socket peer.
-    A header with fewer hops falls back to the peer."""
+    A header with fewer hops falls back to the peer.
+
+    A repeated header is one comma-joined list in order (RFC 9110, Section 5.3), so
+    every field line counts and the rightmost hop is the last value of the last line;
+    a client's own extra line can never become the key (review finding B11)."""
     if environ.get("K_SERVICE"):
-        hops = [h.strip() for h in headers.get("x-forwarded-for", "").split(",") if h.strip()]
+        getlist = getattr(headers, "getlist", None)  # Starlette's Headers keeps every line
+        lines = (
+            getlist("x-forwarded-for")
+            if callable(getlist)
+            else [headers.get("x-forwarded-for", "")]
+        )
+        hops = [h.strip() for h in ",".join(lines).split(",") if h.strip()]
         index = hop_index(hop)
         if len(hops) >= index:
             return hops[-index][:MAX_CLIENT_CHARS]
