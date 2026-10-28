@@ -9,15 +9,14 @@ handout Section 5.3 and the documentation clauses of the rubric (Section 7.2).
 
 ## 0. Status of this document
 
-- **Build described.** The code on main after the M6 merge (`02d9a38`, milestones M0
-  to M5 complete and M6 merged): the RAG pipeline, the router, the supervisor graph
-  with its agents and the shared MCP tools, durable conversation memory on Firestore
-  with its degrade path, the usage limits, and the API with the chat page, all run
-  locally.
-- **Pending parts are marked.** A block that starts with **Pending (M7)**,
-  **Pending (M8)**, or **Pending (M9)** describes planned behaviour that the build
-  above does not have yet: the container (M7), the Cloud Run deployment (M8), and the
-  evaluation (M9). Nothing in such a block is implemented or verified.
+- **Build described.** The code on main after the M9 merge (`623e231`; milestones M0
+  to M9 complete): the RAG pipeline, the router, the supervisor graph with its agents
+  and the shared MCP tools, durable conversation memory on Firestore with its degrade
+  path, the usage limits, the API with the chat page, the container image, and the
+  Cloud Run service at <https://csci599-a2-ir4mkrsy5a-wl.a.run.app>.
+- **Nothing here is pending.** Earlier drafts marked planned parts "Pending"; every
+  such part is now built and described as built. Known limitations are listed in
+  Section 11.
 - **How it stays accurate.** `tests/app/test_architecture_doc.py` compares these
   parts with the code, so a change on either side fails it:
   - the tables between `<!-- name:begin -->` and `<!-- name:end -->` markers: every
@@ -193,8 +192,9 @@ per-turn lists with LangGraph's `Overwrite`, which bypasses their append reducer
   answers there gives an ordinary answer: using every round is not a failure (owner
   decision of 2026-10-27T23:45:48Z, rubric audit G1 and G68, ADR 0044). Only if it
   still asks for tools are those calls traced `not_run`, with a notice and a line in
-  the answer's Notes (ADR 0025); if that message has no text, one last call without
-  tools writes the answer.
+  the answer's Notes (ADR 0025). The text sent with those calls is a preamble, not an
+  answer, so it is dropped, and one last call without tools writes the answer from
+  what the agent gathered (review finding B5).
 - **Pasted text and pages (rubric audit G70, G78, ADR 0044).** The Summary Agent
   summarizes a web page the user gives by reading it with `tavily_extract` (cited
   `[W#]`), and summarizes text the user pastes into the message without a tool,
@@ -329,8 +329,8 @@ All three exact model IDs were verified with live calls in M1
 (`planning/evidence/m1-online-probes-20261025.json`) and are pinned in
 `src/config.py` and `.env.example`.
 
-> **Pending (M9).** The provider comparison over one question set (quality,
-> latency, and cost per provider) is part of `docs/evaluation.md`.
+The provider comparison over one question set (quality, latency, and cost per
+provider) is in `docs/evaluation.md`, Section 2.
 
 ### 5.3 Routing table
 
@@ -538,8 +538,8 @@ provider's official pricing page on 2026-10-25
 - Gemini 3.8 Flash's published price doubles on 2027-01-01; the table carries both
   windows.
 
-> **Pending (M9).** Measured cost per query, against bills where available, is
-> reported in `docs/evaluation.md` and `docs/cost_analysis.md`.
+Measured cost per query on the deployed service is in `docs/evaluation.md`,
+Section 5, and the infrastructure costs are in `docs/cost_analysis.md`.
 
 ### 5.8 Model request rules
 
@@ -644,8 +644,8 @@ with status `timeout` and error kind `tool_timeout` (rubric audit G44, ADR 0044)
   turned off, because they print request URLs (`tests/app/test_sec_redaction.py`,
   T-SEC-03).
 
-> **Pending (M8).** T-LIVE-08 shows `tavily_search` called by both agents in live
-> traces against the deployed URL.
+On the deployed service, T-LIVE-08 passed: live traces show the shared Tavily tools
+called by both agents (`planning/evidence/m8-live-full-20261028.json`).
 
 ## 7. RAG pipeline
 
@@ -775,18 +775,16 @@ standalone chain:
 **The standalone chain is not the production path.** `src/rag/chain.py` also
 defines `build_rag_chain(retriever, model)`, an LCEL chain
 `retrieve | augment | prompt | model | StrOutputParser | post-check` with its own
-system prompt. Its callers are the RAGAS runner `src/eval/ragas_eval.py` (used for
-the M2 dry run), which passes an explicitly chosen Gemini or OpenAI chat model rather
-than a routed one, and the tests (`tests/app/test_rag_chain.py`, and
-`tests/app/test_routed_model.py`, which shows that it also accepts a routed model).
-No request to the service runs it. The production path reuses its source format
-(`format_sources`).
+system prompt. Its callers are the tests (`tests/app/test_rag_chain.py`, and
+`tests/app/test_routed_model.py`, which shows that it also accepts a routed model);
+the M2 dry run used it once. No request to the service runs it. The production path
+reuses its source format (`format_sources`).
 <!-- rag-chain-callers:end -->
 
-> **Pending (M9).** By the owner's decision of 2026-10-27T23:45:48Z, the RAGAS
-> runner is changed to go through the graph path the deployed system runs.
-> `docs/evaluation.md` will state which path produced the scored answers and
-> contexts.
+The RAGAS runner (`src/eval/ragas_eval.py`) runs each frozen question as one graph
+turn through `stream_turn`, the generator `POST /api/chat` consumes, and scores the
+answer and the turn's sources; `docs/evaluation.md`, Section 1, reports what was
+scored, how, and the results.
 
 ### 7.4 Augmentation prompt template (production)
 
@@ -944,9 +942,8 @@ uv run --frozen python -m src.rag.verify_index            # index vs manifests (
 rebuilds only the database from the verified corpus and refuses to run when its
 chunk-ID digest differs from the index's.
 
-> **Pending (M9).** The four RAGAS metrics (faithfulness, answer relevance, context
-> precision, context recall) over the frozen question set are reported in
-> `docs/evaluation.md`.
+The four RAGAS metrics (faithfulness, answer relevance, context precision, context
+recall) over the frozen 25-question set are in `docs/evaluation.md`, Section 1.
 
 ## 8. API, SSE stream, and chat page
 
@@ -977,10 +974,13 @@ ADR 0045) are checked after the body and before the session. A client address ma
 start `RATE_LIMIT_TURNS_PER_HOUR` turns (60) in any sliding hour; on Cloud Run the
 address is the `X-Forwarded-For` hop at `RATE_LIMIT_CLIENT_HOP`, by default the
 rightmost one, which Google's front end appends and a client cannot choose (hops a
-client sends itself sit to its left), and otherwise the socket peer. Once the day's
-estimated model cost (the `llm_call` trace costs, from the dated price table) reaches
-`DAILY_SPEND_LIMIT_USD` (5.00), new turns are refused until 00:00 UTC; a turn already
-running always finishes. A refused request gets HTTP 429 with `Retry-After` and
+client sends itself sit to its left, counted over every line of a repeated header),
+and otherwise the socket peer. Once the day's estimated model cost (every model
+attempt that reached billing, charged when it ends, from the dated price table)
+reaches `DAILY_SPEND_LIMIT_USD` (5.00), new turns are refused until 00:00 UTC; a turn
+already running always finishes. The deployed service sets 120 turns per hour, for
+graders who share an address, and USD 5.00 per instance and day
+(`deploy/service.env`). A refused request gets HTTP 429 with `Retry-After` and
 `{"error": "rate_limited" | "spend_limit_reached", "message", "retry_after_seconds"}`
 before any stream opens, so no model is called. 0 turns a limit off. Both counters are
 per instance, so the effective daily ceiling is the maximum instance count times
@@ -1057,8 +1057,8 @@ one `event:` line and one `data:` line of ASCII JSON:
   least 0.5 s below uvicorn's `--timeout-graceful-shutdown`, which must fit Cloud Run's
   10 s between SIGTERM and SIGKILL.
 - `python main.py` reads `PORT` and `HOST`; it binds `0.0.0.0` on Cloud Run
-  (`K_SERVICE` set) and `127.0.0.1` elsewhere unless `HOST` is set. The planned
-  container command is `uvicorn main:app` on `0.0.0.0:$PORT` (Section 11).
+  (`K_SERVICE` set) and `127.0.0.1` elsewhere unless `HOST` is set. The container
+  command runs `uvicorn main:app` on `0.0.0.0:$PORT` (Section 11.1).
 
 ### 8.4 Trace events
 
@@ -1123,7 +1123,8 @@ JavaScript, with no framework, no build step, and no external asset.
   new session and clears the page. The session ID lives in the browser tab
   (`sessionStorage`), so a reload restores the earlier turns read-only from
   conversation memory (Section 8.6) and continues the session, while a reload after
-  Reset starts from the new, empty session. A usage-limit refusal shows its message and
+  Reset starts from the new, empty session; a duplicated tab starts its own session,
+  so two open tabs never share one. A usage-limit refusal shows its message and
   keeps the question in the box; a server that is restarting stops the running answer
   with a plain message and refuses a new one with 503, which the page retries once
   after the server's `Retry-After`. Errors are shown in the turn; a notice explains a
@@ -1273,48 +1274,116 @@ degraded when it runs on Cloud Run.
     across two processes and the test documents were deleted afterwards
     (`planning/evidence/m6-firestore-live-v1-20261028.json`).
 
-> **Pending (M8).** The Firestore database and the TTL policy on `expire_at` in the
-> deployment project, the runtime service account's role on Firestore
-> (`roles/datastore.user` in the README's deploy draft), and the live check that a
-> follow-up after a forced instance replacement uses the earlier turn (T-LIVE-07).
+- **On Cloud Run (M8).** `deploy.sh --setup-only` creates the `(default)` Firestore
+  database in native mode in `us-west2`; the runtime service account
+  `csci599-a2-runtime` holds `roles/datastore.user` on the project. Every deploy sets
+  `STATE_BACKEND=firestore` explicitly (audit G74). Live, a follow-up after a forced
+  instance replacement (a redeploy between two phases) used the earlier turn (T-LIVE-07,
+  GT-05, GT-13; `planning/evidence/m8-live-durable-phase2-20261028.json`).
+- **Not set up: the TTL policy.** No Firestore TTL policy on `expire_at` has been
+  created; `deploy.sh` has no step for it. The documents carry the timestamp, but idle
+  conversations are not deleted until such a policy exists (Section 11, known
+  limitations).
 
 Handout coverage of this section (DEP-08), and its state now:
 
-| Item | State after the M6 merge |
+| Item | State after the M9 merge |
 | --- | --- |
 | Store | Firestore saver behind `GuardedSaver`, selected by `STATE_BACKEND=firestore` |
 | Schema | Documented above (saver layout, `expire_at`) |
-| TTL or retention | `expire_at` 30 days after the last write, and pruning to the latest checkpoint; the TTL policy itself is created in M8 |
-| IAM | The runtime service account's role; pending (M8) |
+| TTL or retention | `expire_at` 30 days after the last write, and pruning to the latest checkpoint; the TTL policy that would delete expired documents is not created |
+| IAM | `csci599-a2-runtime` holds `roles/datastore.user` (M8) |
 | Failure behavior | Documented above; checked by the fault matrix and the state tests (T-REL-01, T-STATE-01) |
-| Verification | Emulator conformance and guard checks, and the live cross-process check (M6); the instance-replacement check is pending (M8) |
+| Verification | Emulator conformance and guard checks, and the live cross-process check (M6); the instance-replacement check on Cloud Run passed (M8) |
 
 ## 11. Deployment
 
-> **Pending (M7, M8).** None of this section is built or run yet. It states the plan
-> (`planning/IMPLEMENTATION_PLAN.md` Section 3.9 and ADR 0003, ADR 0010); M7 and M8
-> replace it with what was built and verified.
+`docs/sections/deployment.md` has the full record; this section summarizes it.
 
-- **Container (M7).** A multi-stage `python:3.13-slim` image with a non-root user,
-  installing the pinned `requirements.txt`, and running `uvicorn main:app` on
-  `0.0.0.0:$PORT`. It contains the generated index and metadata database (built
-  before the image, never in Git or the source ZIP) and no `.env`, keys, or
+### 11.1 Container (M7; ADR 0051, ADR 0055)
+
+| Property | Value |
+| --- | --- |
+| Stages | `build` (dependencies into `/opt/venv`) and `runtime` |
+| Base | `python:3.13-slim`, pinned by the digest of its multi-platform index |
+| Dependencies | `requirements.txt` only, installed with `--require-hashes --only-binary=:all:`, then `pip check` |
+| User | `app`, uid and gid 10001 (non-root) |
+| PID 1 | `tini`, so SIGTERM reaches uvicorn |
+| Command | `uvicorn main:app --host 0.0.0.0 --port "${PORT:-8080}" --timeout-graceful-shutdown 4` |
+
+- The image holds `main.py`, `src/`, `static/`, the generated index (`chroma_index/`),
+  the metadata database and the index manifest (`data/generated/`), and the tracked
+  chunk plan. It holds no `.env`, keys, tests, planning records, scripts, or
   `node_modules`.
-- **Service (M8).** Cloud Run, deployed only through `deploy.sh`: Cloud Build to
-  Artifact Registry, with a request timeout of 300 seconds (covering the 240-second
-  turn deadline), concurrency 10, and minimum 0 and maximum 3 instances. The plan
-  (`planning/IMPLEMENTATION_PLAN.md` Section 3.9) also deploys by image digest and adds a
-  startup probe on `/health`; M8 confirms both on the real project, together with the
-  memory size (at least 1 GiB, from the measured index) and the Cloud Build service
-  account's roles, as the README's deploy draft says. Every Assignment 2 resource is named `csci599-a2` and labeled
-  `app=csci599-a2`; the project is shared with Assignment 1, whose resources are never
-  touched (ADR 0010). Region `us-west2` (plan D11, reconfirmed before M8).
-- **Credentials.** Provider and Tavily keys reach the service from outside the source
-  tree (plan D6: Secret Manager references, reconfirmed before M8); values are never
-  printed or committed. `.env.example` lists every setting in `src/config.py`, with
-  placeholders only.
-- **Cold start.** Startup makes no network call that can stop the app; warm-up runs in
-  the background; the page shows a wake-up notice for a slow first byte.
+- `.dockerignore` and `.gcloudignore` are allowlists, so the Cloud Build upload
+  carries the index (which `.gitignore` excludes) and never `.env` or keys.
+- `scripts/verify_container.py` checks the Dockerfile contract, the build context,
+  the image contents (with a Gitleaks scan), the test suite inside the image, and run
+  scenarios (no keys, read-only root, no network, SIGTERM during a stream, and real
+  keys). It ran on linux/arm64 and linux/amd64.
+
+### 11.2 Cloud Run service (M8; ADR 0081 to ADR 0084)
+
+- **Live.** <https://csci599-a2-ir4mkrsy5a-wl.a.run.app>, service `csci599-a2` in
+  `us-west2`, revision `csci599-a2-00004-czm`. The image was built once by Cloud Build
+  for linux/amd64 and is deployed by digest
+  (`sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411`).
+- **Resources.** Every Assignment 2 resource is named `csci599-a2` and labeled
+  `app=csci599-a2`; `deploy.sh` refuses the Assignment 1 names (ADR 0010). It creates
+  the APIs, the Artifact Registry repository, a private source staging bucket, a build
+  service account (`csci599-a2-build`: log writer, repository writer, staging-bucket
+  reader), the runtime service account (`csci599-a2-runtime`: `roles/datastore.user`,
+  and secret access to the four Assignment 2 secrets only), the Firestore database,
+  and the service.
+- **Settings** (`deploy/service.env`, compared with the deployed revision by T-DEP-02):
+  request timeout 300 s (it covers the 240 s turn deadline, the stream grace, the
+  cancel wait, and a cold start); concurrency 10; 2 GiB memory (the in-memory writable
+  layer holds a copy of the index); 1 CPU, allocated outside requests so the warm-up
+  runs after startup; startup CPU boost; gen2; a startup probe on `/health`; public
+  access; `STATE_BACKEND=firestore`; 120 turns per hour per client address and USD 5.00
+  per instance and day.
+- **Instances.** 1 to 3 through grading (owner decision of 2026-10-28T11:09:56Z); 0 to
+  3 otherwise. After grading, the owner runs `MIN_INSTANCES=0 ./deploy.sh --redeploy
+  --yes`.
+- **Credentials.** The four provider and Tavily keys live in Secret Manager; the
+  revision references pinned secret versions, and `deploy.sh` never reads a value. The
+  owner creates the secrets (`deploy/create_secrets.sh`), stored without a trailing
+  newline (audit G36).
+- **Release linkage.** Each revision carries the label `source_commit` (the first 12
+  characters of the commit it was built from) and `app=csci599-a2`.
+
+### 11.3 Verified live, and known limitations
+
+Passed on the deployed service (`planning/evidence/m8-live-*`): the settings read
+(T-DEP-02), the smoke and full groups (T-LIVE-01, T-LIVE-04, T-LIVE-05, T-LIVE-08,
+T-LIVE-09, T-REL-02 with ten concurrent streams, T-UI-06, T-SEC-02, and the grader tasks
+GT-02 to GT-15), durable memory across a redeploy (T-LIVE-07), the cold-start group
+(T-LIVE-06, GT-01), the browser run (T-LIVE-02), and the spoof probe of the per-client
+limit.
+
+Known limitations:
+
+- **Compound routing (held-out suite B).** The sealed held-out suite B passed 11 of 12
+  cases and 42 of 43 criteria on the deployed service. Case B05 was a compound question
+  that the supervisor routed to the Research Agent alone, where two agents were
+  required. The owner chose to disclose it without a fix (2026-10-28T11:34:56Z). Other
+  compound questions reached two agents live (T-LIVE-04), but a compound question may
+  stay with one agent (audit G2, G24).
+- **J9.** The first turn on a fresh instance waits 1.4 to 2.2 s while the provider SDKs
+  import (ADR 0086). Not fixed.
+- **Cold start.** The cold-start figures were measured at minimum 0 instances, one
+  sample per entry path (page first: first token 46.4 s for the page's web example;
+  chat request first: first token 27.4 s). Grading runs at minimum 1, so a grader
+  normally reaches a warm instance; a cold start still happens when traffic adds an
+  instance or Cloud Run replaces one.
+- **Tests inside the image.** Two held-out runner tests fail inside the image, which has
+  no `git`; the app does not use it, and the runner runs on the development machine. Not
+  fixed, because the fix changes the frozen evaluator.
+- **Fresh-project proof.** T-DEP-01 ran on the shared project (ADR 0083), where the APIs,
+  the repository, and the Firestore database already existed; rerunning those steps
+  there proves only that they are safe to rerun.
+- **No TTL policy** on `expire_at` (Section 10), so idle conversations are not deleted
+  automatically.
 
 ## 12. Checks that keep this document true
 
@@ -1333,3 +1402,5 @@ Handout coverage of this section (DEP-08), and its state now:
 | Durable state and its degrade path (T-STATE-01) | `tests/app/test_state_guard.py`, `tests/app/test_m6_state_degrade.py`, `scripts/verify_firestore_saver.py` (emulator) |
 | Usage limits, SIGTERM, history route | `tests/app/test_m6_usage_limits.py`, `tests/app/test_m6_sigterm_stream.py`, `tests/app/test_m6_session_history.py` |
 | Summary Agent pages and pasted text, loop-guard labeling | `tests/app/test_m6_summary_inputs.py`, `tests/app/test_m6_loop_guard.py` |
+| Container (T-CON-01, T-CON-02) | `scripts/verify_container.py` |
+| Live checks on the deployed URL (T-LIVE-01 to T-LIVE-09, T-DEP-02) | `scripts/verify_live.py`, reports in `planning/evidence/m8-live-*` |

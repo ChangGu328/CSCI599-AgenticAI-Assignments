@@ -1,39 +1,27 @@
 # Assignment 2: Multi-Agent System with RAG and Orchestration
 
-Status: M0 to M8 complete (see [planning/STATUS.md](planning/STATUS.md)):
-dependencies locked, the RAG pipeline with chunk-level citations, the
-multi-provider router, the supervisor graph with three agents and the shared
-Tavily MCP tool, the FastAPI SSE API with the vanilla chat page, which runs
-locally, and durable state with resilience (M6). M6 has one disclosed failed
-check: the local held-out suite A passed 9 of 12 cases. The owner chose to
-record it unchanged and fix it in a follow-up before M8, whose sealed suite B is
-the final acceptance (planning/evidence/m6-completion-addendum-20261028.json).
-All grader tasks and live fault cases pass. The container image (M7) is built and
-verified locally on linux/arm64 and linux/amd64, including 8 chat turns with real
-providers against the container
-(planning/evidence/m7-completion-20261028.json). The service runs on Cloud Run (M8)
-at <https://csci599-a2-ir4mkrsy5a-wl.a.run.app> with durable Firestore memory, and
-the live checks and grader tasks pass there. M8 has one disclosed failed check: the
-sealed held-out suite B passed 11 of 12 cases on the deployed service. Case B05
-sent a compound question to one agent where two were required. The owner chose to
-record and disclose it without a fix
-(planning/evidence/m8-completion-addendum-20261028.json and
-[docs/sections/deployment.md](docs/sections/deployment.md)).
-M9 (evaluation) is complete; M10 (documentation and packaging) is in progress.
+Status: milestones M0 to M9 are complete; M10 (documentation and packaging) is in
+progress ([planning/STATUS.md](planning/STATUS.md)). Two acceptance checks failed and
+are disclosed unchanged, by the owner's decisions: the local held-out suite A passed 9
+of 12 cases (M6, `planning/evidence/m6-completion-addendum-20261028.json`), and the
+sealed held-out suite B passed 11 of 12 cases on the deployed service (M8,
+`planning/evidence/m8-completion-addendum-20261028.json`; see "Known limitations").
 
-Live URL: not deployed yet (Cloud Run deployment is milestone M8).
+Live URL: <https://csci599-a2-ir4mkrsy5a-wl.a.run.app> (Cloud Run, `us-west2`; one
+instance is kept warm through grading).
 
 A chat assistant about the Python Enhancement Proposals (PEPs) and the Python
 ecosystem, built as a LangGraph multi-agent system:
 
 - a **supervisor** routes each turn through inspectable state fields to three
   specialized agents: the **Research Agent** (hybrid retrieval over the PEP corpus
-  plus live web search), the **Summary Agent** (whole PEPs or recent web coverage),
+  plus live web search), the **Summary Agent** (whole PEPs, a web page, pasted text, or
+  recent web coverage),
   and the **Data Agent** (read-only SQL over PEP metadata);
 - **RAG** over 711 licensed PEP texts in an embedded Chroma index, with citations
   that link each answer sentence to a chunk ID;
-- **Tavily Remote MCP** for live knowledge, with the same `tavily_search` tool used
-  by the Research and Summary agents;
+- **Tavily Remote MCP** for live knowledge, with the same `tavily_search` and
+  `tavily_extract` tools used by the Research and Summary agents;
 - **routing across three companies**: Google Gemini (fast tier), OpenAI (reasoning
   tier), and Anthropic (long-context tier), with every decision visible in the trace;
 - a **FastAPI** backend that streams Server-Sent Events to a vanilla HTML/CSS/JS chat
@@ -43,10 +31,13 @@ ecosystem, built as a LangGraph multi-agent system:
 
 - [docs/architecture.md](docs/architecture.md): the architecture document (diagram,
   state schema, agents and tools, model and provider per agent, routing table and
-  rationale, MCP sharing rationale, RAG pipeline, durable state, deployment). Parts
-  that later milestones still have to build are marked "Pending".
-- `docs/evaluation.md`: the evaluation report (RAGAS, latency, cost, provider
-  comparison). Pending (M9); not written yet.
+  rationale, MCP sharing rationale, RAG pipeline, durable state, deployment).
+- [docs/evaluation.md](docs/evaluation.md): the evaluation report (RAGAS metrics,
+  latency with time to first token, cold and warm, cost per query, and the comparison
+  across the routed providers), with [docs/cost_analysis.md](docs/cost_analysis.md)
+  for the per-role and infrastructure costs.
+- [docs/sections/deployment.md](docs/sections/deployment.md): the container and the
+  Cloud Run deployment in full (settings, resources, live checks).
 - `PROCESS_LOG.md`: the owner's process log (handout Section 5.5).
 - [AGENTS.md](AGENTS.md): the working rules for this assignment.
 - `planning/`: the development records (requirements, test plan, decisions, prompts,
@@ -74,7 +65,7 @@ ecosystem, built as a LangGraph multi-agent system:
   that project's Firestore database. Without it, memory is in process only and not
   durable ([docs/architecture.md](docs/architecture.md), Section 10).
 - Deployment needs a Google Cloud project with billing enabled (Section "Deploy to
-  Cloud Run").
+  Cloud Run (fresh Google Cloud project)").
 
 ## Setup
 
@@ -99,7 +90,7 @@ requirements.txt`), so both paths install the same versions. The test tools (pyt
 ruff, mypy) are in the uv `dev` group only. Both paths were checked from an extracted
 source ZIP on macOS: uv with Python 3.13.15 (from `.python-version`), pip with Python
 3.13.7. Each installed and started the app; the pip install downloaded from PyPI
-(`planning/evidence/m10-prep-t-pkg-03-uv-pip-9c119e4-20261028.json`).
+(`planning/evidence/m10-prep-t-pkg-03-uv-pip-58c568e-20261028.json`).
 
 ## Build the corpus index
 
@@ -135,13 +126,15 @@ With the pip environment: `.venv/bin/python -m uvicorn main:app --host 127.0.0.1
 - `POST /api/chat` streams the answer as Server-Sent Events (`trace`, `token`,
   `citation`, `error`, `done`); `GET /health` reports each dependency and returns
   HTTP 200 also when degraded; `GET /api/chunks/{chunk_id}` returns one cited chunk.
-- Conversation memory is in process by default: a conversation lasts while the process
-  runs. With `STATE_BACKEND=firestore` it is durable in Firestore. A reloaded page
+- Conversation memory: the deployed service keeps it durably in Firestore
+  (`STATE_BACKEND=firestore`). A local run keeps it in process unless you set
+  `STATE_BACKEND=firestore` and `FIRESTORE_PROJECT_ID` (see "Provider requirements"),
+  so a local conversation then lasts only while the process runs. A reloaded page
   continues its session from memory (`GET /api/sessions/{session_id}/messages`).
-- Usage limits: one client address may start 60 turns per hour, and new turns stop for
-  the day once the estimated model cost reaches USD 5.00 per instance; a refused
-  request gets HTTP 429 with a plain message. `.env.example` sets both, and 0 turns a
-  limit off.
+- Usage limits: one client address may start 60 turns per hour by default (the deployed
+  service allows 120), and new turns stop for the day once the estimated model cost
+  reaches USD 5.00 per instance; a refused request gets HTTP 429 with a plain message.
+  `.env.example` sets both, and 0 turns a limit off.
 - Try a corpus question ("What does PEP 8 say about indentation?"), a current-events
   question ("What is new in the latest Python release?"), a summary ("Summarize PEP
   572"), a page to summarize ("Summarize this page: <URL>"), and a counting question
@@ -161,7 +154,7 @@ deployment.
 
 ## Run the container locally
 
-The `Dockerfile` builds the image Cloud Run will run: `python:3.13-slim` pinned by
+The `Dockerfile` builds the image Cloud Run runs: `python:3.13-slim` pinned by
 digest, a non-root user, `tini` as PID 1, and uvicorn on the injected `PORT`. The
 build copies the generated index, so build the index first (see above). From this
 directory:
@@ -186,7 +179,12 @@ uv run --frozen ruff check . && uv run --frozen ruff format --check . && uv run 
 uv run --frozen python scripts/dependency_audit.py        # needs network: queries the PyPI advisory API
 uv run --frozen python scripts/compatibility.py --offline
 uv run --frozen python scripts/verify_firestore_saver.py  # needs the gcloud Firestore emulator
+python3 scripts/verify_container.py contract              # Dockerfile contract, no Docker needed
 ```
+
+The container checks (`scripts/verify_container.py`, needs Docker) and the live checks
+(`scripts/verify_live.py --live <URL>`, bounded paid turns with `--max-usd`) are
+described in [docs/sections/deployment.md](docs/sections/deployment.md).
 
 Ordinary tests never call a paid provider or the network. Live probes and
 evaluations need an explicit `--online` or `--live URL` flag and the keys in `.env`.
@@ -215,7 +213,7 @@ ran on the same application files (ADR 0073).
 ## Secret scanning
 
 No credential is in the source or the ZIP: keys live only in `.env` (never committed,
-never packaged), and, once deployed (planned for M8), in Secret Manager. To scan an extracted source ZIP with Gitleaks
+never packaged) and, for the deployed service, in Secret Manager. To scan an extracted source ZIP with Gitleaks
 and the shipped configuration, run this from the extracted `assignment2/` folder:
 
 ```sh
@@ -244,99 +242,117 @@ configuration, and the 246 default-rule findings with their rule and folder.
 
 ## Deploy to Cloud Run (fresh Google Cloud project)
 
-> **Draft; verified in M8.** M7 adds the `Dockerfile`, `.dockerignore`, and
-> `.gcloudignore`, and M8 adds `deploy.sh`, runs these steps in order on the real
-> project, and replaces this draft with the verified commands (T-DEP-01). Until then,
-> none of these commands has been run for Assignment 2.
+From this directory, with the Google Cloud CLI installed and an account that owns a
+project with billing enabled. `deploy.sh` creates and names every resource
+(`csci599-a2`, label `app=csci599-a2`); the resources, IAM roles, and service
+settings are listed in [docs/sections/deployment.md](docs/sections/deployment.md).
 
 ```sh
-export GCP_PROJECT_ID=<your-project-id>
-export GCP_REGION=us-west2
-export SERVICE=csci599-a2
-gcloud config set project "$GCP_PROJECT_ID"
+gcloud auth login
+gcloud config set project <project-id>          # or pass --project to each command
 
-# 1. APIs
-gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
-  artifactregistry.googleapis.com secretmanager.googleapis.com firestore.googleapis.com
+# 1. The generated index and metadata database (they are not in Git or the ZIP).
+#    Needs an OpenAI key in .env for the paid embeddings.
+uv sync --locked
+uv run --frozen python -m src.rag.ingest build --report <fresh report path>
 
-# 2. Image repository and durable state store
-gcloud artifacts repositories create "$SERVICE" --repository-format=docker \
-  --location="$GCP_REGION" --labels=app=csci599-a2
-gcloud firestore databases create --database="(default)" --location="$GCP_REGION" \
-  --type=firestore-native
-# Delete idle conversations: a TTL policy on expire_at (written 30 days after a turn)
-for group in langgraph_threads checkpoints blobs writes; do
-  gcloud firestore fields ttls update expire_at --collection-group="$group" --enable-ttl
-done
+# 2. APIs, repository, staging bucket, service accounts, IAM, and Firestore.
+./deploy.sh --setup-only --project <project-id>
 
-# 3. Runtime service account and its roles
-gcloud iam service-accounts create "$SERVICE-runtime" --display-name="$SERVICE runtime"
-RUNTIME_SA="$SERVICE-runtime@$GCP_PROJECT_ID.iam.gserviceaccount.com"
-gcloud projects add-iam-policy-binding "$GCP_PROJECT_ID" \
-  --member="serviceAccount:$RUNTIME_SA" --role=roles/datastore.user
+# 3. The four secrets: the project owner types or reads the values; nothing echoes them.
+deploy/create_secrets.sh --project <project-id>
+#    (or: deploy/create_secrets.sh --project <project-id> --from-env-file .env)
 
-# 4. Secrets, read from .env without printing them; printf '%s' adds no trailing
-#    newline, which would break every provider call
-for pair in openai:OPENAI_API_KEY anthropic:ANTHROPIC_API_KEY google:GOOGLE_API_KEY tavily:TAVILY_API_KEY; do
-  name="$SERVICE-${pair%%:*}-api-key"; var="${pair#*:}"
-  printf '%s' "$(grep -E "^$var=" .env | cut -d= -f2-)" | gcloud secrets create "$name" \
-    --data-file=- --replication-policy=automatic --labels=app=csci599-a2
-  gcloud secrets add-iam-policy-binding "$name" \
-    --member="serviceAccount:$RUNTIME_SA" --role=roles/secretmanager.secretAccessor
-done
+# 4. Read-only preflight: local build inputs, the upload list, and every cloud prerequisite.
+./deploy.sh --check --project <project-id>
 
-# 5. Build the index first: the image contains it, the source ZIP does not
-uv run --frozen python -m src.rag.ingest build
-uv run --frozen python -m src.rag.verify_index
+# 5. Build with Cloud Build (linux/amd64) and deploy by digest.
+./deploy.sh --project <project-id>
 
-# 6. Build the image with Cloud Build (the upload must include chroma_index/ and data/generated/)
-IMAGE="$GCP_REGION-docker.pkg.dev/$GCP_PROJECT_ID/$SERVICE/$SERVICE:$(git rev-parse --short HEAD)"
-gcloud builds submit --tag "$IMAGE"
-
-# 7. Deploy
-gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$GCP_REGION" \
-  --service-account "$RUNTIME_SA" --allow-unauthenticated \
-  --memory "${MEMORY:-1Gi}" --cpu 1 --concurrency 10 --timeout 300 \
-  --min-instances 0 --max-instances 3 --labels app=csci599-a2 \
-  --set-env-vars "STATE_BACKEND=firestore,FIRESTORE_PROJECT_ID=$GCP_PROJECT_ID" \
-  --set-secrets "OPENAI_API_KEY=$SERVICE-openai-api-key:latest,ANTHROPIC_API_KEY=$SERVICE-anthropic-api-key:latest,GOOGLE_API_KEY=$SERVICE-google-api-key:latest,TAVILY_API_KEY=$SERVICE-tavily-api-key:latest"
-
-# 8. Verify
-URL=$(gcloud run services describe "$SERVICE" --region "$GCP_REGION" --format='value(status.url)')
-curl -fsS "$URL/health"
+# 6. Verify the live URL (bounded; spends at most --max-usd).
+uv run --frozen python scripts/verify_live.py --live <service URL> --checks smoke \
+  --max-usd 0.25 --report <fresh report path>
 ```
 
-M8 confirms these on the real project, so they are not guessed here: the roles the
-Cloud Build service account needs on a fresh project, the memory size from the measured
-index (at least 1 GiB), and the plan's startup probe on `/health` and deploy by image
-digest ([docs/architecture.md](docs/architecture.md), Section 11). The service is public (`--allow-unauthenticated`), as the
-handout's live URL requires.
+- `./deploy.sh --dry-run --project <project-id>` prints every `gcloud` command of steps
+  2 and 5 in order without running any of them, so each step can be read or run by
+  hand. A rerun prints `exists:` for a resource that is already there and `creating:`
+  for one it creates.
+- If the project's `(default)` Firestore database is in Datastore mode, set
+  `FIRESTORE_DATABASE=csci599-a2` for steps 2 and 5 to create and use a named
+  native-mode database.
+- The service settings live in `deploy/service.env` (memory 2 GiB, 1 CPU, concurrency
+  10, request timeout 300 s, 1 to 3 instances, a startup probe on `/health`,
+  `STATE_BACKEND=firestore`, 120 turns per hour per client, USD 5.00 per instance and
+  day); an environment variable of the same name overrides one for a run.
+
+### Grading window
+
+One instance is kept warm through grading (minimum 1, owner decision of
+2026-10-28T11:09:56Z). After grading, the owner runs:
+
+```sh
+MIN_INSTANCES=0 ./deploy.sh --redeploy --yes
+```
+
+which starts a new revision of the same image with a minimum of 0, so an idle service
+runs no instance.
+
+## Known limitations
+
+- **Compound routing.** The sealed held-out suite B passed 11 of 12 cases (42 of 43
+  criteria) on the deployed service. Case B05 was a compound question that the
+  supervisor routed to the Research Agent alone, where two agents were required. The
+  owner chose to disclose it without a fix (2026-10-28T11:34:56Z). Other compound
+  questions reached two agents live (T-LIVE-04), but a compound question may stay with
+  one agent (audit G2, G24).
+- **J9.** The first turn on a fresh instance waits 1.4 to 2.2 s while the provider SDKs
+  import (ADR 0086). Not fixed.
+- **Cold start.** The cold-start figures were measured at minimum 0 instances, one
+  sample per entry path: page first, the page's web example gave its first token at
+  46.4 s; a chat request first gave its first token at 27.4 s
+  ([docs/evaluation.md](docs/evaluation.md), Section 4.2). Grading runs at minimum 1, so
+  a grader normally reaches a warm instance.
+- **Two tests inside the image.** Two held-out runner tests fail inside the container
+  image, which has no `git`; the app does not use it, and the runner runs on the
+  development machine. Not fixed, because the fix changes the frozen evaluator.
+- **Fresh-project proof.** The deployment commands above ran on the project shared with
+  Assignment 1, where the APIs, the repository, and the Firestore database already existed
+  (T-DEP-01, ADR 0083), so the run proves those steps are safe to rerun, not that they
+  create everything from nothing.
+- **No Firestore TTL policy.** Stored conversations carry an `expire_at` timestamp 30
+  days after their last turn, but `deploy.sh` creates no TTL policy, so they are not
+  deleted automatically ([docs/architecture.md](docs/architecture.md), Section 10).
 
 ## Cost and access
 
 As of 2026-10-28:
 
-- **Access.** Nothing is deployed, so there is no public endpoint yet. The planned
-  service is public and unauthenticated (handout Section 5.1), with lenient usage
-  limits: 60 turns per hour per client address, and USD 5.00 of estimated model cost
-  per instance and day (so the daily ceiling is the instance count times that).
-- **Model prices** (USD per million tokens, read 2026-10-25): `gemini-3.8-flash` $0.75
-  input and $3.75 output through 2026-12-31 (doubling on 2027-01-01); `gpt-6-sol` $2.00
-  and $10.00 (higher above 272,000 input tokens); `claude-sonnet-5-5` $2.00 and $10.00.
-  The full table, with cached-input rates and sources, is in
-  [docs/architecture.md](docs/architecture.md), Section 5.7.
-- **Index build.** USD 0.0694 of OpenAI embeddings for the whole corpus (2026-10-25).
-- **Per turn.** A turn makes one supervisor call on Gemini per routing hop plus one
-  that decides to finish, one call per agent round (an agent that searches and then
-  answers uses two), and one final-answer call, usually on OpenAI, plus its Tavily
-  searches and query embeddings: a one-hop corpus question makes five LLM calls. In the M5 live browser run of 2026-10-27 (8 turns with real providers,
-  `planning/evidence/m5-live-browser-run3-20261027.json`), the LLM calls cost USD
-  0.325 in total, from USD 0.0014 to USD 0.114 per turn (USD 0.041 on average); Tavily
-  credits are not included. The evaluation's cost and latency per query:
-  Pending (M9), in `docs/evaluation.md`.
-- **Cloud Run (planned for M8).** Minimum 0 instances, so an idle service would run no
-  instance; maximum 3 instances caps scale-out. Firestore and Secret Manager would be
-  billed per use.
+- **Access.** The service is public and unauthenticated (handout Section 5.1), with
+  lenient usage limits: 120 turns per hour per client address, and USD 5.00 of
+  estimated model cost per instance and day (so the daily ceiling is the instance count,
+  at most 3, times that).
+- **Model prices** (USD per million tokens, re-verified 2026-10-28): `gemini-3.8-flash`
+  $0.75 input and $3.75 output through 2026-12-31 (doubling on 2027-01-01); `gpt-6-sol`
+  $2.00 and $10.00 (higher above 272,000 input tokens); `claude-sonnet-5-5` $2.00 and
+  $10.00. The full table is in [docs/architecture.md](docs/architecture.md), Section
+  5.7, and [docs/cost_analysis.md](docs/cost_analysis.md).
+- **Per query** (provider-priced token usage in live traces,
+  [docs/evaluation.md](docs/evaluation.md), Section 5): corpus questions cost USD 0.0263
+  on average (median 0.0215, highest 0.0589); the mixed held-out suite B USD 0.0277 on
+  average; web and summary requests more (highest USD 0.4194, a compound web question
+  with eleven Tavily calls). These are token-count estimates, not reconciled with
+  provider bills.
+- **Per turn, calls.** A turn makes one supervisor call on Gemini per routing hop plus
+  one that decides to finish, one call per agent round (an agent that searches and then
+  answers uses two), and one final-answer call, usually on OpenAI: a one-hop corpus
+  question makes five LLM calls.
+- **Index build.** USD 0.0694 of OpenAI embeddings for the whole corpus (3,471,132
+  tokens, 2026-10-25).
+- **Cloud Run.** One warm instance costs about USD 2.28 a day
+  ([docs/cost_analysis.md](docs/cost_analysis.md)); after grading the minimum goes back
+  to 0, so an idle service costs nothing for compute. Firestore is billed per use; its
+  free daily quota alone covers more than 600 turns a day.
 
 ## External projects and data
 
@@ -350,8 +366,8 @@ As of 2026-10-28:
   and uvicorn (API and SSE), RAGAS (evaluation), the OpenAI, Anthropic, and Google
   Gen AI SDKs, and `google-cloud-firestore`.
 - Services: OpenAI, Anthropic, and Google Gemini APIs; Tavily Remote MCP
-  (`https://mcp.tavily.com/mcp/`); planned for the deployment (M8): Google Cloud Run,
-  Cloud Build, Artifact Registry, Firestore, and Secret Manager.
+  (`https://mcp.tavily.com/mcp/`); Google Cloud Run, Cloud Build, Artifact Registry,
+  Firestore, and Secret Manager.
 - Adapted code is marked in place with `# Adapted from <source URL> - <rationale>`
   (for example the checkpoint version scheme in `src/state/firestore_saver.py`, from
   LangGraph's reference in-memory saver).
