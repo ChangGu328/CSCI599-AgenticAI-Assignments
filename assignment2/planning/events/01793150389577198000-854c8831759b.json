@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0049-snapshot-v4-20261028.md",
+      "sha256": "ab02650cc020653c3e9d17eb4c16c98b352edbaab37e42a6c3a0eb185461510a"
+    }
+  ],
+  "git_commit": "04aa83dcfb57897ef46db16fa07a79f0e7f11a70",
+  "id": "01793150389577198000-854c8831759b",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0049 revised (snapshot v4): item H (G70) is generic until a2-m6 relays its shapes: SOURCE_KINDS, MARKER_KINDS, and MCP_TOOLS hold the known kinds, marker letters, and tools; any other kind reads by its own name in plain words (the earlier user/pasted guess is gone), any other marker letter stays text, any other MCP tool reads by name, plain-word arguments without credential-like names, and result count; the doubles serve a labeled unknown-shapes stream; no URL example until the coordinator confirms.",
+  "timestamp_utc": "2026-10-28T01:19:49.577221+00:00"
+}

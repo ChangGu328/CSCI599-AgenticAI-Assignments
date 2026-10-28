@@ -5,6 +5,10 @@
   record); the rest are agent decisions inside the coordinator's work package
   ([prompt record](../prompts/2026-10-27T233540Z-m6-r24-option-b-and-page-review-fixes.md)).
   Sections 4, 6, and 7 were added after the coordinator's later relays (revision v3).
+  Item H in Section 7 was revised after the coordinator's instruction to build it
+  generically
+  ([prompt record](../prompts/2026-10-28T010825Z-m6-h-generic-sources-and-tools.md);
+  revision v4).
 - Relevant milestone: M6 (page). Findings R24 and the coordinator's review of `f1816c4`
   (F1 to F21, C22 to C25, in `review.json` file order). Checks T-UI-02, T-UI-03, T-UI-04,
   T-UI-06, T-UI-07.
@@ -193,9 +197,30 @@ statements supersede them.
   and the reset time.
 - **G, loop guard (G1).** No page change; the status line for a `partial` answer
   already points at the Notes.
-- **H, Summary URLs and pasted text (G70).** Pending a2-m6's exact shapes: a
-  `tavily_extract` row reads as "read N web pages"; a user-text citation is listed as
-  text the user provided. The URL example waits for a2-m6's confirmation.
+- **H, Summary URLs and pasted text (G70).** Generic until a2-m6 relays its exact
+  shapes (the user-text citation kind, marker letter, and fields; the `tavily_extract`
+  arguments and result count), each kept in one table so the relayed shape is a
+  one-line change:
+  - `SOURCE_KINDS` names the source kinds the page knows (`chunk`, `web`). Any other
+    kind reads by its own name in plain words (`user_text` reads "Source (user text)"),
+    never guessed, so the earlier user/pasted pattern is gone. A source without a page shows its title and excerpt.
+    No source value becomes a class name (unknown kinds get `citation-other`), and a
+    missing marker, kind, agent, or tool never breaks the list or shows "undefined"
+    (on `f91cf3e` an empty marker threw in `citationItem`).
+  - `MARKER_KINDS` names the marker letters that become chips (S, W). A marker with
+    any other letter stays text in the answer, and its label in the Citations panel is
+    neutral (`marker-other`). The S and W marker regexes are byte-identical to before.
+    A chip's title names the kind of the source it was sent with.
+  - `MCP_TOOLS` describes `tavily_search` (its query) and `tavily_extract` (its pages).
+    Any other tool, or a known one with other arguments, reads by its name, its first
+    four arguments in plain words (names whose wording suggests a credential left out,
+    values shortened, nested values flattened), and its result count, in the trace row
+    and the progress line.
+  - The doubles harness serves a labeled scripted stream ("simulate unknown shapes")
+    with stand-in shapes, so the generic rendering and its restore can be checked in
+    a browser.
+  - The URL example waits for the coordinator's confirmation of the Summary-URL
+    routing.
 
 ## Consequences
 
@@ -203,3 +228,6 @@ statements supersede them.
   the `f1816c4` review are rerun where they exist, plus the earlier render and ReDoS
   probes; the browser recheck over the labeled doubles covers the progress lines.
 - Merge note for a2-m6 is unchanged apart from Section 4.
+- When a2-m6's G70 shapes are relayed, specializing H adds entries to `SOURCE_KINDS`,
+  `MARKER_KINDS`, and `MCP_TOOLS` with tests; the generic layer stays for any value the
+  page still does not know.

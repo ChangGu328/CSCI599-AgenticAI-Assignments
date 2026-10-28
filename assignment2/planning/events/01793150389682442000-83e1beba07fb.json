@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "04aa83dcfb57897ef46db16fa07a79f0e7f11a70",
+  "id": "01793150389682442000-83e1beba07fb",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Docs for H (G70), generic: Section 6 of api-and-frontend.md says a source kind or marker letter the page does not know reads by its own name as plain text and is never guessed, a source without a page shows its title and excerpt, and an MCP tool call other than a search or page read names its tool, plain-word arguments, and result count.",
+  "timestamp_utc": "2026-10-28T01:19:49.682462+00:00"
+}

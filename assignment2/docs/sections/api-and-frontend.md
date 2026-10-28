@@ -180,7 +180,10 @@ and JavaScript, with no framework, no build step, and no external asset.
 - **Trace timeline.** Every trace event of the selected turn, in order, with a
   plain-language sentence, a colored badge per type (`agent_route`, `llm_route`,
   `rag_retrieval`, and `mcp_tool_call` most distinct), the time since the turn
-  started, and the raw JSON in an expandable detail. Conversation memory appears as
+  started, and the raw JSON in an expandable detail. A web search names its query and
+  a page read names its pages; any other MCP tool call names the tool, its arguments in
+  plain words (names that suggest a credential left out), and its result count.
+  Conversation memory appears as
   "Memory load" and "Memory save" rows that state what memory holds before and after
   the turn, or why it could not be read or saved, with the error's plain cause. A
   turn that ended with an error is labeled so, also when the graph itself completed
@@ -192,7 +195,9 @@ and JavaScript, with no framework, no build step, and no external asset.
   the end of a turn: while it runs the panel says so; for a stopped or failed turn
   whose sources had not arrived, it says they were not sent, and markers without a
   source become inert. After Reset the panel shows its initial text. A source without
-  a page, such as text the user pasted, is listed as text the user provided.
+  a page, such as text the user pasted, shows its title and an excerpt. A source kind
+  or marker letter the page does not know reads by its own name as plain text and is
+  never guessed; such a marker stays text in the answer.
 - **Usability.** Empty or oversized input gets a message before anything is sent
   (a counter shows the 8,000-character limit, counted in characters as the server
   counts them); Send is disabled while an answer streams; Stop ends the current
