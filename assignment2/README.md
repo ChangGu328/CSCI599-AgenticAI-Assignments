@@ -1,12 +1,15 @@
 # Assignment 2: Multi-Agent System with RAG and Orchestration
 
-Status: M0 to M5 complete (see [planning/STATUS.md](planning/STATUS.md)):
+Status: M0 to M6 complete (see [planning/STATUS.md](planning/STATUS.md)):
 dependencies locked, the RAG pipeline with chunk-level citations, the
 multi-provider router, the supervisor graph with three agents and the shared
-Tavily MCP tool, and the FastAPI SSE API with the vanilla chat page, which runs
-locally. Durable state and behavior acceptance (M6) are in progress. The
-container (M7) and the Cloud Run deployment (M8) are not built yet, and nothing
-is deployed.
+Tavily MCP tool, the FastAPI SSE API with the vanilla chat page, which runs
+locally, and durable state with resilience (M6). M6 has one disclosed failed
+check: the local held-out suite A passed 9 of 12 cases. The owner chose to
+record it unchanged and fix it in a follow-up before M8, whose sealed suite B is
+the final acceptance (planning/evidence/m6-completion-addendum-20261028.json).
+All grader tasks and live fault cases pass. The container (M7) and the Cloud Run
+deployment (M8) are not built yet, and nothing is deployed.
 
 The goal is a LangGraph supervisor with three specialized agents, RAG over a real
 corpus, Tavily Remote MCP for live knowledge, and routing across at least two LLM

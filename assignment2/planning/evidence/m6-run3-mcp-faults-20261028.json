@@ -1,0 +1,240 @@
+{
+  "captured_at_utc": "2026-10-28T05:27:26.899911+00:00",
+  "cases": {
+    "call_502": {
+      "answer": "I couldn't verify Python release news published in the last week because live web search and page retrieval failed. I don't have any pages I can responsibly cite, so I can't give you a verified list.\n\nNotes:\n- Live web search (tavily_search) failed for the Research Agent: Tavily server error (HTTP 502).\n- Live web search (tavily_search) failed for the Research Agent: Tavily server error (HTTP 502). (3 failed calls in a row; retrying later)\n- Live web search (tavily_extract) failed for the Research Agent: Tavily server error (HTTP 502). (3 failed calls in a row; retrying later)",
+      "answer_status": "partial",
+      "cost_usd": 0.022892,
+      "notes_name_the_web_failure": true,
+      "passed": true,
+      "proxy": {
+        "forwarded_calls": 0,
+        "methods_seen": [
+          "initialize",
+          "notifications/initialized",
+          "tools/list",
+          "initialize",
+          "initialize",
+          "initialize",
+          "notifications/initialized",
+          "notifications/initialized",
+          "notifications/initialized",
+          "tools/call",
+          "tools/call",
+          "tools/call"
+        ]
+      },
+      "tavily_dependency_status": {
+        "consecutive_failures": 3,
+        "error_kind": "server_error",
+        "state": "unavailable",
+        "status": "degraded"
+      },
+      "tool_events": [
+        {
+          "agent": "research",
+          "attempts": null,
+          "error_kind": null,
+          "status": "ok",
+          "tool": null,
+          "type": "mcp_discovery"
+        },
+        {
+          "agent": "research",
+          "attempts": 1,
+          "error_kind": "server_error",
+          "status": "error",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "attempts": 1,
+          "error_kind": "server_error",
+          "status": "error",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "attempts": 1,
+          "error_kind": "server_error",
+          "status": "error",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "attempts": 0,
+          "error_kind": "server_error",
+          "status": "unavailable",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "attempts": 0,
+          "error_kind": "server_error",
+          "status": "unavailable",
+          "tool": "tavily_extract",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "attempts": 0,
+          "error_kind": "server_error",
+          "status": "unavailable",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        }
+      ],
+      "turn_status": "completed"
+    },
+    "call_dropped": {
+      "answer": "I couldn't verify Python release news published in the last week because the live web searches and page requests timed out. I don't have any verified pages to cite.\n\nNotes:\n- Live web search (tavily_search) failed for the Research Agent: Tavily did not respond in time.\n- Live web search (tavily_extract) failed for the Research Agent: Tavily did not respond in time. (3 failed calls in a row; retrying later)\n- Live web search (tavily_search) failed for the Research Agent: Tavily did not respond in time. (3 failed calls in a row; retrying later)",
+      "answer_status": "partial",
+      "cost_usd": 0.020674,
+      "notes_name_the_web_failure": true,
+      "passed": true,
+      "proxy": {
+        "forwarded_calls": 3,
+        "methods_seen": [
+          "initialize",
+          "notifications/initialized",
+          "tools/list",
+          "initialize",
+          "initialize",
+          "notifications/initialized",
+          "notifications/initialized",
+          "tools/call",
+          "tools/call",
+          "initialize",
+          "notifications/initialized",
+          "tools/call"
+        ]
+      },
+      "tavily_dependency_status": {
+        "consecutive_failures": 3,
+        "error_kind": "timeout",
+        "state": "unavailable",
+        "status": "degraded"
+      },
+      "tool_events": [
+        {
+          "agent": "research",
+          "attempts": null,
+          "error_kind": null,
+          "status": "ok",
+          "tool": null,
+          "type": "mcp_discovery"
+        },
+        {
+          "agent": "research",
+          "attempts": 1,
+          "error_kind": "timeout",
+          "status": "timeout",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "attempts": 1,
+          "error_kind": "timeout",
+          "status": "timeout",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "attempts": 1,
+          "error_kind": "timeout",
+          "status": "timeout",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "attempts": 0,
+          "error_kind": "timeout",
+          "status": "unavailable",
+          "tool": "tavily_extract",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "attempts": 0,
+          "error_kind": "timeout",
+          "status": "unavailable",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        }
+      ],
+      "turn_status": "completed"
+    },
+    "unreachable": {
+      "answer": "I couldn't verify Python release news published in the last week because the live web search failed. I don't have any pages I can reliably cite.\n\nNotes:\n- Live web search (tavily_search) failed for the Research Agent: Tool discovery failed: Could not reach Tavily (ConnectError).\n- Live web search (tavily_extract) failed for the Research Agent: Tool discovery failed: Could not reach Tavily (ConnectError).",
+      "answer_status": "partial",
+      "cost_usd": 0.016993,
+      "notes_name_the_web_failure": true,
+      "passed": true,
+      "proxy": null,
+      "tavily_dependency_status": {
+        "consecutive_failures": 0,
+        "error_kind": "connection",
+        "state": "unavailable",
+        "status": "degraded"
+      },
+      "tool_events": [
+        {
+          "agent": "research",
+          "attempts": null,
+          "error_kind": "connection",
+          "status": "failed",
+          "tool": null,
+          "type": "mcp_discovery"
+        },
+        {
+          "agent": "research",
+          "attempts": 0,
+          "error_kind": "connection",
+          "status": "unavailable",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "attempts": 0,
+          "error_kind": "connection",
+          "status": "unavailable",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "attempts": 0,
+          "error_kind": "connection",
+          "status": "unavailable",
+          "tool": "tavily_extract",
+          "type": "mcp_tool_call"
+        },
+        {
+          "agent": "research",
+          "attempts": 0,
+          "error_kind": "connection",
+          "status": "unavailable",
+          "tool": "tavily_search",
+          "type": "mcp_tool_call"
+        }
+      ],
+      "turn_status": "completed"
+    }
+  },
+  "check": "T-MCP-04 (M6 part, ADR 0029): live failure during tools/call after a successful discovery, and an unreachable host in a full graph turn with a dependency_status reading",
+  "git_commit_at_start": "ff037d57992269dd7a537eed635d2530f2f01e4b",
+  "max_usd": 0.4,
+  "passed": true,
+  "query": "Search the web: what Python release news was published in the last week? Cite the pages you used.",
+  "skipped": [],
+  "spend_usd": 0.060559,
+  "tavily_calls_forwarded": 3
+}
