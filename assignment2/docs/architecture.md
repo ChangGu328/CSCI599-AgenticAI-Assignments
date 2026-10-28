@@ -17,13 +17,24 @@ handout Section 5.3 and the documentation clauses of the rubric (Section 7.2).
   behaviour that the build above does not have yet: durable state and resilience
   (M6), the container (M7), the Cloud Run deployment (M8), and the evaluation (M9).
   Nothing in such a block is implemented or verified.
-- **How it stays accurate.** The tables between `<!-- name:begin -->` and
-  `<!-- name:end -->` markers are compared with the code by
-  `tests/app/test_architecture_doc.py`: the state schema (T-DOC-02), the RAG
-  configuration (T-DOC-03), the routing tables (T-DOC-04), the agents and their
-  models, the trace events, the bounds, the SSE frames, and the augmentation
-  template. A rule, field, tool, or value that changes in the code and not here
-  fails that test.
+- **How it stays accurate.** `tests/app/test_architecture_doc.py` compares these
+  parts with the code, so a change on either side fails it:
+  - the tables between `<!-- name:begin -->` and `<!-- name:end -->` markers: every
+    cell of the agents, per-agent model, routing (tiers, rules, thresholds, prices;
+    T-DOC-04), and RAG configuration (T-DOC-03) tables; in the state schema
+    (T-DOC-02), the field names, the base types, the listed `next_agent` values,
+    route sources, and answer statuses; the tool-to-agent table; the trace event
+    types; the bound names and defaults; the SSE frame names, error codes, and done
+    statuses; the augmentation template and the quoted citation rules;
+  - the tool edges of the diagram, and the prose numbers this document states for the
+    history, result, tool-log, and web-text bounds, the memory bound, the tool limit,
+    the circuit breaker, the first-output and call limits, and the cancel wait;
+  - that every repository file the document names exists, except files a Pending
+    block names.
+
+  The rest (other prose, the failure, signal, failure-kind, and typical-turn tables,
+  the "Written by" and "Purpose" cells, and the trace field lists) is checked by
+  review (T-DOC-01), not by the test.
 - **Source sections.** This file was assembled from `docs/sections/*.md` and then
   corrected against the code. The section files remain the working notes of the
   milestone sessions; this file is the submitted architecture document, and it is
@@ -131,6 +142,7 @@ per-turn lists with LangGraph's `Overwrite`, which bypasses their append reducer
 | Data Agent | `data_sql` | `describe_schema`, `run_sql` | Counts, filters, lists, and timelines over PEP metadata with read-only SQL. |
 <!-- agents:end -->
 
+<!-- tools:begin -->
 | Tool | Agents | What it does |
 | --- | --- | --- |
 | `search_corpus` | Research | Hybrid retrieval over the licensed PEP texts (Section 7), with an optional PEP-number filter |
@@ -140,6 +152,7 @@ per-turn lists with LangGraph's `Overwrite`, which bypasses their append reducer
 | `get_document` | Summary | Reads one whole PEP in document order (all its chunks) |
 | `describe_schema` | Data | Shows the metadata database's tables, columns, and value notes |
 | `run_sql` | Data | Runs one read-only SQLite SELECT (Section 7.6) |
+<!-- tools:end -->
 
 - **Distinct prompts and tools.** Each agent has its own system prompt
   (`src/agents/prompts.py`) with a distinct role, output contract, and refusal rule,
@@ -1162,7 +1175,7 @@ Handout coverage of this section (DEP-08), and its state now:
 | T-DOC-02 state schema equals `AgentState` | `tests/app/test_architecture_doc.py` |
 | T-DOC-03 RAG configuration values equal the code | `tests/app/test_architecture_doc.py` |
 | T-DOC-04 routing tiers, rules, thresholds, and prices equal the router | `tests/app/test_architecture_doc.py` (with `src/llm/docs_check.py`) |
-| Agents, tools, per-agent models, trace events, bounds, SSE frames | `tests/app/test_architecture_doc.py` |
+| Agents, the tool-to-agent table and diagram edges, per-agent models, trace event types, bound names and defaults, SSE frames, error codes and done statuses, state values, and the stated prose bounds | `tests/app/test_architecture_doc.py` |
 | Augmentation template and citation rules equal the prompts in code | `tests/app/test_architecture_doc.py` |
 | Agents distinct (T-ORCH-03) | `tests/app/test_agents_distinct.py` |
 | Worker failure captured (T-ORCH-05), hop limit (T-ORCH-06) | `tests/app/test_graph_failures.py`, `tests/app/test_graph_hop_limit.py` |

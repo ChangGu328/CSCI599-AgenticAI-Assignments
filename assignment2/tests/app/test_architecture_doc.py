@@ -52,6 +52,7 @@ MARKED = (
     "bounds",
     "augmentation-template",
     "augmentation-rules",
+    "tools",
 )
 # Files the document names that later milestones create (marked Pending in the text).
 PENDING_FILES = {"docs/evaluation.md", "docs/cost_analysis.md", "deploy.sh", "Dockerfile"}
@@ -304,3 +305,108 @@ def test_a_missing_marker_fails(name: str) -> None:
 
 def test_document_is_english_ascii() -> None:
     assert text().isascii()
+
+
+def literals(path: str, pattern: str) -> set[str]:
+    """String literals the code assigns, read from its source (no constant exists)."""
+    source = (ROOT / path).read_text(encoding="utf-8")
+    return {value for match in re.findall(pattern, source) for value in match if value}
+
+
+def row(name: str, field: str) -> list[str]:
+    return next(r for r in table(name) if code(r[0]) and code(r[0])[0] == field)
+
+
+def test_state_values_match_the_code() -> None:
+    """E24: the next_agent values, route sources, and answer statuses the table lists."""
+    from src.graph.state import NEXT_AGENT_VALUES
+
+    assert code(row("state-schema", "next_agent")[1]) == list(NEXT_AGENT_VALUES)
+    sources = literals("src/graph/supervisor.py", r'\bsource = (?:"\w*", "\w*", )?"(\w+)"()')
+    assert set(code(row("state-schema", "route_history")[3])) == sources
+    statuses = literals("src/graph/finalize.py", r'\bstatus = "(\w+)"()')
+    assert set(code(row("state-schema", "answer_status")[3])) == statuses
+
+
+def test_sse_error_codes_and_done_statuses_match_the_code() -> None:
+    frames = {code(r[0])[0]: r[2] for r in table("sse-frames")}
+    codes = literals("src/api/chat.py", r'"code":\s*"(\w+)"(?:\s+if\s+[\w.]+\s+else\s+"(\w+)")?')
+    error = re.search(r"`code` \(([^)]*)\)", frames["error"])
+    assert error and set(code(error.group(1))) == codes
+    done = re.search(r"`status` \(([^)]*)\)", frames["done"])
+    assert done and set(code(done.group(1))) == literals("src/api/chat.py", r'\bstatus = "(\w+)"()')
+
+
+BOUND_NAMES = (
+    "GRAPH_HOP_LIMIT",
+    "TURN_DEADLINE_SECONDS",
+    "FINALIZE_RESERVE_SECONDS",
+    "AGENT_MAX_TOOL_ROUNDS",
+    "AGENT_MAX_TOOL_CALLS_PER_ROUND",
+    "TAVILY_DISCOVERY_TIMEOUT_SECONDS",
+    "TAVILY_CALL_TIMEOUT_SECONDS",
+    "TAVILY_RETRY_AFTER_SECONDS",
+    "TAVILY_RATE_LIMIT_RETRIES",
+    "TAVILY_RATE_LIMIT_MAX_WAIT_SECONDS",
+    "LLM_ATTEMPT_TIMEOUT_SECONDS",
+)
+
+
+def test_bounds_table_has_exactly_the_bounds() -> None:
+    """E24: a deleted bounds row fails, not only a changed value."""
+    assert tuple(code(r[0])[0] for r in table("bounds")) == BOUND_NAMES
+
+
+def test_tool_table_matches_the_agents() -> None:
+    owners: dict[str, set[str]] = {}
+    for spec in AGENTS.values():
+        for tool in spec.tool_names:
+            owners.setdefault(tool, set()).add(spec.label.split()[0])
+    documented = {code(r[0])[0]: set(r[1].split(", ")) for r in table("tools")}
+    assert documented == owners
+
+
+def test_diagram_tool_edges_match_the_agents() -> None:
+    diagram = text().split("```mermaid", 1)[1].split("```", 1)[0]
+    nodes = dict(re.findall(r"(\w+)\[\"(Research|Summary|Data) Agent\"\]", diagram))
+    drawn: dict[str, set[str]] = {}
+    for node, label in re.findall(r'^\s*(\w+) -\. "([^"]+)" \.->', diagram, re.MULTILINE):
+        if node in nodes:
+            tools = {re.sub(r"\s*\(.*\)", "", t).strip() for t in label.split(",")}
+            drawn.setdefault(nodes[node], set()).update(tools)
+    assert drawn == {s.label.split()[0]: set(s.tool_names) for s in AGENTS.values()}
+
+
+def stated_bounds() -> list[str]:
+    from src.agents.agent import MAX_LOG_ARGUMENT_CHARS, MAX_LOG_ENTRY_CHARS, TOOL_TIMEOUT_SECONDS
+    from src.agents.tools import MAX_TOOL_TEXT_CHARS
+    from src.api.chat import CANCEL_WAIT_SECONDS
+    from src.api.runtime import MAX_MEMORY_SESSIONS
+    from src.graph.state import HISTORY_MESSAGE_CHARS, HISTORY_MESSAGES
+    from src.graph.supervisor import RESULT_PREVIEW_CHARS
+    from src.mcp.tavily import MAX_EXTRACT_CHARS, MAX_RESULT_CONTENT_CHARS
+
+    s = Settings.model_construct()
+    return [
+        f"at most {HISTORY_MESSAGES} earlier messages of up to {HISTORY_MESSAGE_CHARS:,}",
+        f"{HISTORY_MESSAGES} earlier messages of up to {HISTORY_MESSAGE_CHARS:,} characters each,"
+        f" {RESULT_PREVIEW_CHARS:,} characters per agent result shown to the supervisor,"
+        f" {MAX_LOG_ENTRY_CHARS:,} characters per tool-log entry (with tool arguments cut at"
+        f" {MAX_LOG_ARGUMENT_CHARS}), {MAX_TOOL_TEXT_CHARS:,} characters of rows or lines per"
+        f" SQL or listing result, {MAX_RESULT_CONTENT_CHARS:,} characters per web search"
+        f" result, and {MAX_EXTRACT_CHARS:,} characters per extracted page",
+        f"bounded to {MAX_MEMORY_SESSIONS} conversations",
+        f"each bounded by a {TOOL_TIMEOUT_SECONDS:g}-second tool limit",
+        f"After {s.llm_circuit_failure_threshold} consecutive health failures",
+        f"for {s.llm_circuit_cooldown_seconds:g} seconds (`LLM_CIRCUIT_COOLDOWN_SECONDS`)",
+        f"first-output limit of {s.llm_first_output_timeout_seconds:g} seconds",
+        f"overall limit of {s.llm_call_timeout_seconds:g} seconds",
+        f"given up to {CANCEL_WAIT_SECONDS:g} seconds to stop",
+    ]
+
+
+def test_stated_prose_bounds_match_the_constants() -> None:
+    """E24: the numbers Section 0 lists as checked."""
+    flat = squash(text())
+    for phrase in stated_bounds():
+        assert phrase in flat, phrase
