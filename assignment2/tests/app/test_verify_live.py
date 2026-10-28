@@ -303,6 +303,17 @@ def test_gcloud_read_refuses_any_command_that_is_not_a_read() -> None:
             run.gcloud_read(args)
 
 
+def limits_health() -> dict[str, Any]:
+    payload = health()
+    payload["components"]["usage_limits"] = {
+        "status": "ok",
+        "turns_per_hour_per_client": int(EXPECTED["RATE_LIMIT_TURNS_PER_HOUR"]),
+        "daily_spend_limit_usd": float(EXPECTED["DAILY_SPEND_LIMIT_USD"]),
+        "scope": "this instance",
+    }
+    return payload
+
+
 def test_settings_reads_value_free_projections_and_scans_them(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -321,6 +332,7 @@ def test_settings_reads_value_free_projections_and_scans_them(
 
     monkeypatch.setattr(vl.subprocess, "run", fake_run)
     run = make_run()
+    run.health = limits_health()
     run.settings()
     assert run.checks["T-DEP-02"].passed is True
     assert run.checks["T-SEC-02"].passed is True
@@ -532,8 +544,13 @@ DOUBLES_SUITE: dict[str, Any] = {
 
 @contextlib.asynccontextmanager
 async def doubles(wrap: Any = None) -> AsyncIterator[str]:
-    """The labeled doubles app on 127.0.0.1, with its fake Tavily server running."""
-    app, server = build(word_delay=0.03)
+    """The labeled doubles app on 127.0.0.1, with its fake Tavily server running.
+
+    `build()` wraps the production app in its labeled `HistoryDouble`; the verifier is
+    tested against the production app underneath, so M6's own history route and usage
+    limits answer."""
+    wrapped, server = build(word_delay=0.03)
+    app = wrapped.app
     async with server.running(), live_server(wrap(app) if wrap else app) as url:
         yield url
 
@@ -606,6 +623,11 @@ async def test_full_run_against_the_doubles_gives_the_expected_verdicts(tmp_path
     # The scripted Summary Agent never searches the web, and no turn uses two agents.
     assert "tavily_search_ok_by_summary" in failed["T-LIVE-08"]
     assert "two_agents_in_one_turn" in failed["T-LIVE-04"]
+    # M6's real history route answers with the stored turns of the in-process store.
+    history = next(
+        c for c in run.checks["T-LIVE-07"].criteria if c.name == "history_reads_stored_turns"
+    )
+    assert "http 200, status ok, stored 4, backend memory" in history.detail  # two turns
     report = vl.build_report(
         run, options, vl.now_utc(), {"commit": None, "dirty": None}, vl.SUITE_PATH
     )
@@ -680,3 +702,34 @@ async def test_an_http_429_stops_the_run(tmp_path: Path) -> None:
     assert [t.status_code for t in run.turns] == [429]
     assert run.turns[0].body == {"error": "rate_limited", "message": "limit"}
     assert {s["reason"] for s in run.budget.skipped} == {"stopped after an HTTP 429"}
+
+
+@pytest.mark.asyncio
+async def test_m6_rate_limit_stops_the_run_with_its_own_429(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """M6's real limiter (2 turns per hour here) refuses the third turn before any stream."""
+    import serve_ui_doubles
+
+    real = serve_ui_doubles.fake_settings
+    monkeypatch.setattr(
+        serve_ui_doubles,
+        "fake_settings",
+        lambda **overrides: real(**overrides, rate_limit_turns_per_hour=2),
+    )
+    options = doubles_options("", three_pep_db(tmp_path), groups=("smoke",))
+    async with doubles() as url, httpx.AsyncClient() as http:
+        options.base = url
+        run = vl.Run(options, http)
+        await run.execute()
+    assert [t.status_code for t in run.turns] == [200, 200, 429]
+    assert run.turns[2].body["error"] == "rate_limited" and run.budget.rate_limited
+    assert run.checks["GT-12"].passed is True, "validation requests are not counted"
+
+
+def test_usage_limits_criterion_reads_the_m6_health_component() -> None:
+    payload = limits_health()
+    assert vl.usage_limits_criterion(payload, EXPECTED).passed
+    payload["components"]["usage_limits"]["turns_per_hour_per_client"] = 60
+    assert not vl.usage_limits_criterion(payload, EXPECTED).passed
+    assert not vl.usage_limits_criterion(health(), EXPECTED).passed

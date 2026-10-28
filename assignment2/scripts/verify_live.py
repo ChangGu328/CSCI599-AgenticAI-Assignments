@@ -1549,6 +1549,7 @@ class Run:
         settings_view["revision"] = revision
         settings_view["revision_digest"] = digest
         self.extra["deployed_settings"] = ascii_value(settings_view)
+        check.criteria.append(usage_limits_criterion(self.health, expected))
         sec.add(
             "keys_are_secret_references",
             criteria_passed(criteria, "keys_are_secret_references"),
@@ -1627,6 +1628,20 @@ class Run:
             f"{self.client.key_matches} matches over {self.client.requests} requests "
             "(values never recorded)",
         )
+
+
+def usage_limits_criterion(health: dict[str, Any] | None, expected: dict[str, str]) -> Criterion:
+    """The limits the app applies (its `/health` usage_limits) are the deployed values."""
+    part = ((health or {}).get("components") or {}).get("usage_limits") or {}
+    turns, spend = part.get("turns_per_hour_per_client"), part.get("daily_spend_limit_usd")
+    want_turns = int(expected["RATE_LIMIT_TURNS_PER_HOUR"]) or None
+    want_spend = float(expected["DAILY_SPEND_LIMIT_USD"]) or None
+    return Criterion(
+        "usage_limits_as_deployed",
+        turns == want_turns and spend == want_spend,
+        f"/health: {turns} turns per hour per client, USD {spend} per day "
+        f"({part.get('scope')}); expected {want_turns} and {want_spend}",
+    )
 
 
 def tavily_credits(event: dict[str, Any]) -> int:
