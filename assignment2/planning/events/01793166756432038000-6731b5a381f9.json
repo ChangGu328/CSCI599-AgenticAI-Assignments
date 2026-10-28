@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T055141Z-m10-merge-m6-and-resync.md",
+      "sha256": "68323581e7339db1e2241f92102771b48631991e3aa3c97f4f19683161abe87b"
+    }
+  ],
+  "git_commit": "8f8a408be2b935e4b90973064460df5e195e1f16",
+  "id": "01793166756432038000-6731b5a381f9",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator instruction (read 05:51:41Z): M6 PR #31 merged into main at 05:49:21Z as 02d9a38; merge origin/main into a2/m10-submission with a merge commit (no rebase), re-sync docs/architecture.md, its drift tests, and the README with M6's final behaviour per the re-sync checklist, run the full checks, and report the head.",
+  "timestamp_utc": "2026-10-28T05:52:36.432074+00:00"
+}
