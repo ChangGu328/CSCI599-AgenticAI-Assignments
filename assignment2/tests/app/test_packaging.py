@@ -853,3 +853,36 @@ def test_a_finished_process_log_passes_the_document_check() -> None:
     assert final_document_problems(files) == []
     real = (ASSIGNMENT_ROOT / "PROCESS_LOG.md").read_bytes()
     assert final_document_problems([SourceFile("PROCESS_LOG.md", real)]), "the skeleton"
+
+
+def test_a_directory_with_a_real_virtualenv_and_index_packages(tmp_path: Path) -> None:
+    """E38: a venv's bin/python link and unreadable generated files are never touched."""
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    subprocess.run(
+        [sys.executable, "-m", "venv", "--without-pip", str(source / ".venv")], check=True
+    )
+    assert any(p.is_symlink() for p in (source / ".venv").rglob("*")), "venv has links"
+    locked = source / "chroma_index" / "chroma.sqlite3"
+    locked.parent.mkdir()
+    locked.write_bytes(b"generated")
+    locked.chmod(0)
+    try:
+        out = tmp_path / "out"
+        manifest = build_package(out, source_dir=source)
+    finally:
+        locked.chmod(0o600)
+    names = zip_names(built_zip(manifest, out))
+    assert not any(n.startswith((".venv/", "chroma_index/")) for n in names)
+    excluded = manifest["excluded"]
+    assert isinstance(excluded, dict)
+    assert excluded["generated index or data"] == 1
+    assert excluded["local or generated directory .venv/"] == 1
+
+
+def test_a_symbolic_link_that_would_be_packaged_stops_the_build(tmp_path: Path) -> None:
+    source = tmp_path / "assignment2"
+    make_tree(source)
+    (source / "src" / "link.py").symlink_to(source / "src" / "a.py")
+    with pytest.raises(PackagingError, match="Symbolic links are not packaged: src/link.py"):
+        build_package(tmp_path / "out", source_dir=source)

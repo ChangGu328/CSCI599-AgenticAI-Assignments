@@ -300,8 +300,22 @@ def key_content(files: Iterable[SourceFile]) -> list[str]:
     )
 
 
-def _select(entries: Iterable[SourceFile], *, mode: str, omit: Sequence[str]) -> Selection:
+Skipped = list[tuple[str, str, str]]  # (path, "forbidden" or "excluded", reason), unread
+
+
+def _select(
+    entries: Iterable[SourceFile],
+    *,
+    mode: str,
+    omit: Sequence[str],
+    skipped: Sequence[tuple[str, str, str]] = (),
+) -> Selection:
     selection = Selection()
+    for path, kind, reason in skipped:
+        if kind == "forbidden":
+            selection.forbidden.append(path)
+        else:
+            selection.excluded.setdefault(reason, []).append(path)
     prefixes = tuple(p.rstrip("/") + "/" for p in omit)
     for entry in sorted(entries, key=lambda e: e.path):
         kind, reason = classify(entry.path)
@@ -391,20 +405,41 @@ def git_source(root: Path, commit: str) -> tuple[list[SourceFile], dict[str, Any
     return files, source
 
 
-def directory_source(directory: Path) -> tuple[list[SourceFile], dict[str, Any]]:
-    """Files under a directory without Git (a standalone copy)."""
+def directory_source(directory: Path) -> tuple[list[SourceFile], dict[str, Any], Skipped]:
+    """Files under a directory without Git (a standalone copy).
+
+    Each path is classified before it is touched (E38): an excluded or forbidden
+    directory, such as a virtualenv with its `bin/python` link or the generated index, is
+    pruned and listed once, and only files that will be packaged are read. A symbolic
+    link stops the build only where it would be packaged.
+    """
     files: list[SourceFile] = []
+    skipped: Skipped = []
     for current, folders, names in os.walk(directory, followlinks=False):
         here = Path(current)
-        folders[:] = sorted(f for f in folders if f != ".git")
+        kept = []
+        for folder in sorted(folders):
+            relative = (here / folder).relative_to(directory).as_posix()
+            kind, reason = classify(relative + "/-")
+            if kind != "included":
+                skipped.append((relative + "/", kind, reason))
+            elif (here / folder).is_symlink():
+                raise PackagingError(f"Symbolic links are not packaged: {relative}")
+            else:
+                kept.append(folder)
+        folders[:] = kept
         for name in sorted(names):
             path = here / name
             relative = path.relative_to(directory).as_posix()
+            kind, reason = classify(relative)
+            if kind != "included":
+                skipped.append((relative, kind, reason))
+                continue
             if path.is_symlink():
                 raise PackagingError(f"Symbolic links are not packaged: {relative}")
             executable = bool(path.stat().st_mode & 0o111)
             files.append(SourceFile(relative, path.read_bytes(), executable))
-    return files, {"mode": "directory", "commit": None}
+    return files, {"mode": "directory", "commit": None}, skipped
 
 
 def requirements_check(files: Sequence[SourceFile]) -> dict[str, Any]:
@@ -476,16 +511,17 @@ def build_package(
     """Build the ZIP and its external manifest; return the external manifest."""
     if (commit is None) == (source_dir is None):
         raise PackagingError("Give exactly one of --commit or --source-dir.")
+    skipped: Skipped = []
     if commit is not None:
         entries, source = git_source(root, commit)
         mode = "git"
     else:
         assert source_dir is not None
-        entries, source = directory_source(source_dir)
+        entries, source, skipped = directory_source(source_dir)
         mode = "directory"
     if any(e.path == MANIFEST_NAME for e in entries):
         raise PackagingError(f"The source already contains {MANIFEST_NAME}.")
-    selection = _select(entries, mode=mode, omit=omit)
+    selection = _select(entries, mode=mode, omit=omit, skipped=skipped)
     keyed = key_content(selection.files)
     if keyed:
         raise PackagingError("Key-like content in files to package: " + ", ".join(keyed))

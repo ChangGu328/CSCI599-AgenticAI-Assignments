@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "d51065bb95595cec53b9b3fd7c5ba38d6b855f36",
+  "id": "01793163111268740000-e5c5da6f00ff",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "E38: package_source.py --source-dir classifies every directory and file before touching it, prunes excluded and forbidden directories (listed once, for example .venv/ with its bin/python link), reads only files it will package, and stops on a symbolic link only where it would be packaged. On this worktree (uv .venv and the 254 MB index) the build now succeeds with an 85 MB peak and the same file set as git ls-files; new tests use a real venv, an unreadable file inside chroma_index/, and a symlink under src/.",
+  "timestamp_utc": "2026-10-28T04:51:51.268756+00:00"
+}
