@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-page-regression-power-merge-0dde29a-20261028.json",
+      "sha256": "377a33ff1ec6c368f9b2e6e5e5a6f966cc0a3fd9541ba522431f6b9f6ccf36e1"
+    }
+  ],
+  "git_commit": "0dde29aedbf7bdbc085cace2c87350dd14c89c51",
+  "id": "01793161303681789000-76ab58a6c23f",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Page regression power after the merge (planning/evidence/m6-page-regression-power-merge-0dde29a-20261028.json): the merged page tests and harness against d528e58's static/ and src/ give 59 failed and 27 passed of 86; on 0dde29a 83 pass and the same 3 harness cases fail.",
+  "timestamp_utc": "2026-10-28T04:21:43.681802+00:00"
+}

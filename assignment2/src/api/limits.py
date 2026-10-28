@@ -146,7 +146,8 @@ class UsageLimits:
                     self.refused["rate_limited"] += 1
                     return Refusal(
                         "rate_limited",
-                        f"This address has started {self.turns_per_hour} conversation turns "
+                        f"This address has started {self.turns_per_hour} conversation "
+                        f"turn{'' if self.turns_per_hour == 1 else 's'} "
                         "in the last hour, the limit of this public demo. Please try again "
                         f"in {_about(wait, 60, 'minute')}.",
                         max(1, math.ceil(wait)),

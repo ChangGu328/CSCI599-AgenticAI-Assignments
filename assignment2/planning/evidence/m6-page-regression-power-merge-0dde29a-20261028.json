@@ -1,0 +1,13 @@
+{
+  "captured_at_utc": "2026-10-28T04:21:43.601605+00:00",
+  "check": "Page regression power after the merge of a2/m6-ui-fixes at 416dca7 (0dde29a): the merged page tests and test harness (the whole tests/ tree of 0dde29a) run against d528e58's static/ and src/ (a copy of the d528e58 export with its own .venv), and on 0dde29a.",
+  "tests": [
+    "tests/app/test_page_flow.py",
+    "tests/app/test_page_render.py",
+    "tests/app/test_ui_doubles_harness.py"
+  ],
+  "on_d528e58": "59 failed, 27 passed (86 tests)",
+  "on_0dde29a": "83 passed, 3 failed: test_ui_doubles_harness.py::test_the_doubles_serve_the_usage_limits_health_component[ok, near_limit, limit_reached], which assert that the plain doubles app has no usage_limits component; after the merge the real app reports one (an integration finding for a2-m6-ui, reported to the coordinator).",
+  "limitation": "On d528e58 some failures come from backend features d528e58 lacks (the history route, usage limits, K8) as well as from the page code; a2-m6-ui's own per-item regression power is in its evidence (m6-ui-fixes-probes-20261027 and m6-ui-audit-items-regression-power-20261028).",
+  "full_suite_on_0dde29a": "1079 passed, 3 failed (the same three), 369 subtests; unittest OK; ruff, format (415 files), and mypy (73 source files) pass."
+}

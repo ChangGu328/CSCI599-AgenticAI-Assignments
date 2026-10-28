@@ -1,0 +1,117 @@
+"""Scratch launcher (not committed): the merged page over the REAL backend routes.
+
+LABELED TEST DOUBLES for the models, the index, and Tavily (serve_ui_doubles.build),
+but none of its route doubles: GET /api/sessions/{id}/messages, /health (with
+usage_limits), the 429 limits, and the SIGTERM path are the production app's. The
+checkpointer is the production GuardedSaver around in-process memory, or, with
+--failing-store, around a store whose every call raises.
+
+    python serve_real_backend.py <port> [--turns-per-hour N] [--failing-store]
+"""
+
+import argparse
+import asyncio
+import sys
+from pathlib import Path
+
+A2 = Path("/Users/changgu/PycharmProjects/CSCI599-AgenticAI-Assignments/.claude/worktrees/m6-state-acceptance-9bcaee/assignment2")
+sys.path[:0] = [str(A2 / "tests" / "app"), str(A2)]
+
+import serve_ui_doubles  # noqa: E402
+from langgraph.checkpoint.memory import InMemorySaver  # noqa: E402
+
+from src.api.runtime import build_saver, memory_status  # noqa: E402
+from src.graph import build_graph  # noqa: E402
+from src.state.guard import GuardedSaver  # noqa: E402
+
+
+class FailingStore(InMemorySaver):
+    """LABELED TEST DOUBLE: every store call raises."""
+
+    async def aget_tuple(self, config):  # type: ignore[no-untyped-def]
+        raise ConnectionError("scripted store outage")
+
+    async def aput(self, *args, **kwargs):  # type: ignore[no-untyped-def]
+        raise ConnectionError("scripted store outage")
+
+
+PAGE_PREFIX = "summarize this page:"
+PASTED_PREFIX = "summarize the following text:"
+REAL_SUMMARY = serve_ui_doubles.summary
+REAL_FINALIZE = serve_ui_doubles.finalize
+
+
+def g70_summary(messages):  # type: ignore[no-untyped-def]
+    """LABELED TEST DOUBLE: the Summary Agent's model for a2-m6's G70 cases, so the
+    real agent loop and Tavily client run (the harness scripts these as route frames)."""
+    from langchain_core.messages import AIMessage
+    from test_graph_doubles import tool_call
+
+    query = serve_ui_doubles._user(messages)
+    first = serve_ui_doubles.FIRST_ROUND in serve_ui_doubles._text(messages)
+    if query.startswith(PAGE_PREFIX):
+        url = query[len(PAGE_PREFIX):].strip().split()[0]
+        if first:
+            return AIMessage(content="", tool_calls=[tool_call("tavily_extract", "x1", urls=[url])])
+        return "The page explains how to create and use virtual environments [W1]."
+    if query.startswith(PASTED_PREFIX):
+        return (
+            "The text describes how a small library keeps its changelog.\n"
+            "- Every merged pull request adds one line under the next version (your text).\n"
+            "- Before a release a maintainer groups the lines and links each one (your text)."
+        )
+    return REAL_SUMMARY(messages)
+
+
+def g70_finalize(messages):  # type: ignore[no-untyped-def]
+    query = serve_ui_doubles._user(messages)
+    if query.startswith(PAGE_PREFIX):
+        return "The page explains how to create and use virtual environments [W1]."
+    if query.startswith(PASTED_PREFIX):
+        return (
+            "The text describes how a small library keeps its changelog.\n"
+            "- Every merged pull request adds one line under the next version (your text).\n"
+            "- Before a release a maintainer groups the lines and links each one (your text)."
+        )
+    return REAL_FINALIZE(messages)
+
+
+serve_ui_doubles.summary = g70_summary
+serve_ui_doubles.finalize = g70_finalize
+
+
+async def main() -> None:
+    import uvicorn
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("port", type=int)
+    parser.add_argument("--turns-per-hour", type=int, default=0)
+    parser.add_argument("--failing-store", action="store_true")
+    parser.add_argument("--word-delay", type=float, default=0.08)
+    args = parser.parse_args()
+    double, server = serve_ui_doubles.build(word_delay=args.word_delay)
+    app = double.app  # the production app, without the harness's route doubles
+    runtime = app.state.holder.get()
+    settings = runtime.deps.settings
+    if args.failing_store:
+        store = GuardedSaver(
+            FailingStore, backend="firestore", durable=True, read_seconds=1.0, write_seconds=1.0
+        )
+        memory = None
+        facts = memory_status(settings.model_copy(update={"state_backend": "firestore"}))
+    else:
+        store, memory = build_saver(settings)
+        facts = memory_status(settings)
+    runtime.graph = serve_ui_doubles.CrashingGraph(build_graph(runtime.deps, checkpointer=store))
+    runtime.store, runtime.saver, runtime.memory = store, memory, facts
+    if args.turns_per_hour:
+        app.state.limits.turns_per_hour = args.turns_per_hour
+    config = uvicorn.Config(
+        app, host="127.0.0.1", port=args.port, log_level="warning", timeout_graceful_shutdown=4
+    )
+    async with server.running():
+        await uvicorn.Server(config).serve()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

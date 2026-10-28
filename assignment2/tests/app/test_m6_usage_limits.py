@@ -172,3 +172,16 @@ def test_zero_turns_a_limit_off() -> None:
     limits.add_cost(1_000.0)
     assert limits.check("one-client") is None
     assert limits.status()["state"] == "ok"
+
+
+def test_the_rate_message_uses_the_right_number() -> None:
+    """Found in the M6 browser recheck after the page merge: a limit of 1 read
+    "1 conversation turns"."""
+    from src.api.limits import UsageLimits
+
+    for limit, phrase in ((1, "1 conversation turn in"), (60, "60 conversation turns in")):
+        limits = UsageLimits(limit, 0)
+        for _ in range(limit):
+            limits.record_turn("client")
+        refusal = limits.check("client")
+        assert refusal is not None and phrase in refusal.message, refusal
