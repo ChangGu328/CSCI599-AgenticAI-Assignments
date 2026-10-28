@@ -742,6 +742,7 @@ standalone chain:
    the same markers (Section 7.4, finalize rule) and streams it through the stream
    citation filter; the resolved citations become `citation` frames.
 
+<!-- rag-chain-callers:begin -->
 **The standalone chain is not the production path.** `src/rag/chain.py` also
 defines `build_rag_chain(retriever, model)`, an LCEL chain
 `retrieve | augment | prompt | model | StrOutputParser | post-check` with its own
@@ -751,6 +752,7 @@ than a routed one, and the tests (`tests/app/test_rag_chain.py`, and
 `tests/app/test_routed_model.py`, which shows that it also accepts a routed model).
 No request to the service runs it. The production path reuses its source format
 (`format_sources`).
+<!-- rag-chain-callers:end -->
 
 > **Pending (M9).** By the owner's decision of 2026-10-27T23:45:48Z, the RAGAS
 > runner is changed to go through the graph path the deployed system runs.

@@ -53,9 +53,8 @@ MARKED = (
     "augmentation-template",
     "augmentation-rules",
     "tools",
+    "rag-chain-callers",
 )
-# Files the document names that later milestones create (marked Pending in the text).
-PENDING_FILES = {"docs/evaluation.md", "docs/cost_analysis.md", "deploy.sh", "Dockerfile"}
 
 
 def text() -> str:
@@ -286,14 +285,64 @@ def test_pending_parts_name_a_later_milestone() -> None:
 REPOSITORY_PATH = re.compile(r"`((?:src|tests|scripts|planning|docs|static|data/corpus)/[^`\s]+)`")
 
 
-def test_named_repository_files_exist() -> None:
-    names = REPOSITORY_PATH.findall(text())
-    names += [n for n in ("deploy.sh", "Dockerfile") if f"`{n}`" in text()]
-    assert names
-    for name in names:
-        if name in PENDING_FILES:
+def pending_text(content: str) -> str:
+    """The Pending blockquotes, and whole sections that open with one (E45)."""
+    parts: list[str] = []
+    for section in re.split(r"(?m)^(?=## )", content):
+        paragraphs = [p for p in section.split("\n\n") if p.strip()]
+        if len(paragraphs) > 1 and paragraphs[1].startswith("> **Pending"):
+            parts.append(section)
             continue
-        assert list(ROOT.glob(name)), name
+        parts.extend(p for p in paragraphs if p.lstrip().startswith("> **Pending"))
+    return "\n".join(parts)
+
+
+def test_named_repository_files_exist_or_are_pending() -> None:
+    """E45: a file the document names must exist, unless only a Pending part names it.
+
+    At the final gate no Pending part is left, so every named file must exist.
+    """
+    content = text()
+    pending = pending_text(content)
+    outside = content
+    for part in sorted(set(pending.split("\n")), key=len, reverse=True):
+        if part.strip():
+            outside = outside.replace(part, "")
+    names = set(REPOSITORY_PATH.findall(content))
+    names |= {n for n in ("deploy.sh", "Dockerfile") if f"`{n}`" in content}
+    assert names
+    for name in sorted(names):
+        if list(ROOT.glob(name)):
+            continue
+        assert f"`{name}`" in pending and f"`{name}`" not in outside, name
+
+
+def test_documented_rag_chain_callers_are_the_real_ones() -> None:
+    """E45: after M9 the RAGAS runner may stop calling build_rag_chain; the text must follow."""
+    documented = {
+        name
+        for name in REPOSITORY_PATH.findall(block("rag-chain-callers"))
+        if name.endswith(".py") and name != "src/rag/chain.py"
+    }
+    actual = {
+        path.relative_to(ROOT).as_posix()
+        for folder in ("src", "tests", "scripts", "main.py")
+        for path in ((ROOT / folder).rglob("*.py") if (ROOT / folder).is_dir() else [])
+        if "build_rag_chain(" in path.read_text(encoding="utf-8")
+        and path.relative_to(ROOT).as_posix() != "src/rag/chain.py"
+        and path.resolve() != Path(__file__).resolve()
+    }
+    assert documented == actual
+
+
+def test_the_readme_links_the_evaluation_report_once_it_exists() -> None:
+    """E45: when M9 adds docs/evaluation.md, the README must link it, not call it pending."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    if (ROOT / "docs/evaluation.md").is_file():
+        assert "[docs/evaluation.md](docs/evaluation.md)" in readme
+        assert "not written yet" not in readme
+    else:
+        assert "Pending (M9)" in readme
 
 
 @pytest.mark.parametrize("name", ["state-schema", "agents", "rag-config", "agent-models"])

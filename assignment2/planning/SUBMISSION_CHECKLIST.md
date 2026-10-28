@@ -66,3 +66,18 @@ kept `planning/events/` in the ZIP with a README note (ADR 0072).
 | --- | --- | --- |
 | Q3 | When and how to submit | Decided by the owner closer to the due time |
 | G34, G52, G56 | How long the URL must keep answering after submission, and how that is watched | The URL is graded live after the due time |
+
+## 5. Re-sync after each merge (M6, M7, M8, M9)
+
+After the coordinator merges a milestone into origin/main and origin/main into
+`a2/m10-submission`, the M10 session re-syncs the documents with that milestone's
+final behaviour, before the final gate. Each item names what to change and the check
+that fails until it is done.
+
+| After | Re-sync | Check that enforces it |
+| --- | --- | --- |
+| M6 | Agents and tools (the Summary Agent's `tavily_extract`), state fields, trace events, bounds, SSE frames and error codes (the rate and spend limits), the loop-guard notice, page reload, and memory in `docs/architecture.md`; the Section 10 durable-state design (store, schema, TTL, IAM, failure behaviour, verification) from the M6 records; the README status line and memory notes | `tests/app/test_architecture_doc.py` (marked tables, values, prose bounds, diagram edges); T-DOC-01 review for prose |
+| M7 | Section 11 container part; README setup and the deploy draft's image steps; `Dockerfile`, `.dockerignore`, `.gcloudignore` named as existing | `test_named_repository_files_exist_or_are_pending`; T-DOC-07 |
+| M8 | Section 11 service part (deploy by digest, probe, memory, IAM, secrets, region) in the same words in `docs/architecture.md` and the README; the verified deploy commands; the live URL; the revision label `commit-sha` (ADR 0071) | T-DEP-01, T-DOC-07, T-PKG-04 |
+| M9 (E45) | Section 7.3: the RAGAS runner no longer calls `build_rag_chain`; rewrite the caller sentence and the Pending (M9) block from `docs/evaluation.md`. README Documentation entry: link `docs/evaluation.md` and drop "not written yet". `docs/cost_analysis.md`: either it exists (add it to `REQUIRED_FILES` in `scripts/package_source.py`), or the references in `docs/architecture.md` Section 5.7 and `planning/MILESTONES.md` M9 are removed under a recorded decision | `test_documented_rag_chain_callers_are_the_real_ones`, `test_the_readme_links_the_evaluation_report_once_it_exists`, `test_named_repository_files_exist_or_are_pending` |
+| Final gate | No Pending block left in `docs/architecture.md` or the README; decide whether the `docs/sections` tests are retired or kept; PROCESS_LOG written by the owner | `build --final` (E37), T-DOC-01 to T-DOC-08 |
