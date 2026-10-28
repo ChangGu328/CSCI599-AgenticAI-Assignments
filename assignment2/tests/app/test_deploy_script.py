@@ -528,3 +528,22 @@ def test_create_secrets_refuses_placeholders_and_spaces(
     assert result.returncode == 2
     assert not [c for c in calls(fake_gcloud) if c["args"][:3] == ["secrets", "versions", "add"]]
     assert value not in result.stdout + result.stderr
+
+
+def test_setup_only_continues_past_the_local_preflight_and_never_builds(
+    fake_gcloud: dict[str, Any],
+) -> None:
+    """ADR 0083: before M7 merges there is no Dockerfile or index, which gates only a build."""
+    root = tree(fake_gcloud["tmp"], with_inputs=False)
+    set_rules(fake_gcloud, deploy_rules())
+    result = run(
+        root / "deploy.sh", ["--setup-only", "--yes", "--project", PROJECT], fake_gcloud["env"]
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "FAIL file Dockerfile is missing" in result.stdout
+    assert "Setup finished" in result.stdout
+    argv = [c["args"] for c in calls(fake_gcloud)]
+    assert not [a for a in argv if a[:2] in (["builds", "submit"], ["run", "deploy"])]
+    assert ["services", "enable"] == next(a for a in argv if a[0] == "services")[:2]
+    bindings = [a for a in argv if "add-iam-policy-binding" in a]
+    assert len(bindings) == 4 + 4 + 2, "project 2, repository 1, bucket 1, actAs 2, secrets 4"
