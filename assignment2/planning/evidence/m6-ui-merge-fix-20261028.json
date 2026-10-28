@@ -1,0 +1,21 @@
+{
+  "captured_at_utc": "2026-10-28T04:23:29.343809+00:00",
+  "kind": "merge-fix",
+  "work_unit": "Fix of the usage-limits harness test after a2-m6 merged a2/m6-ui-fixes at 416dca7 as 0dde29a (planning/prompts/2026-10-28T041150Z-m6-merge-usage-limits-test-fix.md)",
+  "head_checked": "802ff9b",
+  "commits": {
+    "a12841e": "prompt record",
+    "02d7541": "test_the_doubles_serve_the_usage_limits_health_component accepts the plain app's own usage_limits component (none here; M6's real one, status ok, state ok, scope 'this instance', after the merge) and requires --usage-limits to replace it exactly; the harness's module and HistoryDouble docstrings say plainly that its history route and chat wrapper are labeled doubles shadowing M6's real route",
+    "802ff9b": "page: a usage limit that M6 reports as null (off) reads as no limit, as 0 already did; found while reading M6's UsageLimits.status() for this fix"
+  },
+  "failure_on_0dde29a": "As the coordinator relayed: 1079 passed, 3 failed (the three cases of the usage-limits harness test, which asserted no usage_limits component in the plain app).",
+  "scratch_merge": {
+    "how": "A detached worktree in the session scratchpad at this branch's head, `git merge --no-commit --no-ff a2/m6-state-acceptance` (0dde29a; no conflicts), with this worktree's .venv, corpus index, and generated data; the merge was aborted and the worktree removed afterwards, nothing committed.",
+    "at_02d7541": "tests/app/test_ui_doubles_harness.py 11 passed; full suite 1082 passed, 369 subtests passed, exit 0 (merge-check-full-pytest-summary.out)",
+    "at_802ff9b": "full suite 1083 passed, 369 subtests passed, exit 0 (merge-check-full-pytest-802ff9b-summary.out)"
+  },
+  "regression_power": "before-F-null-limits.out: the new page-flow case (M6's real component with null limits) fails on static/app.js at 02d7541; the other three cases pass there. The harness test's change is a widening for the merged app plus an exact-replacement check; on 0dde29a its old form failed 3 of 3 as relayed.",
+  "checks_at_802ff9b": "Recorded with workflow.py run: m6-ui-full-pytest-v10 exit 0 (807 passed, 209 subtests passed), m6-ui-foundation-unittest-v10 exit 0, m6-ui-ruff-v10 exit 0, m6-ui-ruff-format-v10 exit 0 (314 files already formatted), m6-ui-mypy-v10 exit 0 (71 source files), m6-ui-compatibility-offline-v10 exit 0.",
+  "not_done_here": "No push, PR, or merge; no paid call. No browser recheck: the page change is one wording rule covered by the page-flow test, and a2-m6 runs its browser recheck against the real app.",
+  "passed": true
+}
