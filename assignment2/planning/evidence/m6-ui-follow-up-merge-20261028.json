@@ -1,0 +1,25 @@
+{
+  "captured_at_utc": "2026-10-28T05:57:12.456969+00:00",
+  "kind": "follow-up-merge",
+  "work_unit": "origin/main merged into a2/m6-ui-fixes for the follow-up PR (planning/prompts/2026-10-28T055037Z-m6-follow-up-merge-main.md)",
+  "head_checked": "0c08a98 (records follow in a later commit)",
+  "merge": "4d9aa24: a merge commit (no rebase) of origin/main 02d9a38 (PR #31, M6 on main, containing this branch's freeze head de3596c) into a2/m6-ui-fixes at b218e84; no conflicts; the only file changed on both sides since de3596c, docs/sections/api-and-frontend.md, keeps both sides' text; all staged paths are under assignment2/.",
+  "fix_after_merge": "0c08a98: the browser recheck on the merged code showed the memory health row 'In-process memory (not durable); In-process memory (not durable): a conversation lasts ...': M6's own conversation_memory details start with the full label, which the finding-7 dedupe (bare name) missed. The page now strips the label with its durability too; before-memory-label.out: the two M6-shape cases fail on app.js at 4d9aa24.",
+  "browser_on_merged_code": {
+    "how": "Built-in browser over the labeled doubles harness at 0c08a98 (static/app.js served equal to the committed file, sha256 prefix 196d81c987a65a59), now wrapping M6's real app (its usage_limits component, history route shadowed by the labeled HistoryDouble, real state statuses).",
+    "health": "Badge 'Service OK'; 'Usage limits - within the limits; USD 0.00 of USD 5.00 spent today; 60 turns per hour per address; resets 2026-10-29T00:00:00+00:00; this instance; no turns refused' (M6's real component); 'Conversation memory - In-process memory (not durable); a conversation lasts while this process runs; ...' after 0c08a98.",
+    "two_agent_example": "Answered in 7.3 s: 'Agents invoked: Data Agent -> Research Agent', three hops, 2 sources, memory line 'new conversation; memory now holds 2 messages; in-process memory, not durable' (M6's real state_save status), no error.",
+    "restore": "A reload restored the turn with active chips and 'Continued this tab's conversation: 1 earlier turn restored from in-process memory.'",
+    "duplicated_tab": "A second tab given the first tab's session ID and turn count, reloaded, started its own session with the copy notice and restored nothing.",
+    "reload_retry": "With --slow-stop-seconds 4: a slow answer interrupted by a reload, then 'Hi' sent at once: 'The previous answer is still stopping; retrying...', ten 409 responses, then answered in 5.7 s with no error.",
+    "server_restart_at_360px": "'simulate server restart' at 360 x 780: 'Stopped: The server is restarting, ...', status 'Stopped by a server restart after 1.5 s.', Citations 'A server restart stopped this answer before its sources were sent.', the question back in the box, no overflow and no horizontal scroll.",
+    "server_log": "3 GET /api/sessions 200, 12 GET /health 200, 4 POST /api/chat 200, 10 POST /api/chat 409."
+  },
+  "checks": {
+    "v13_at_4d9aa24": "pytest 1097 passed (369 subtests), unittest, ruff, ruff format (426 files), mypy (77 files), compatibility all exit 0; superseded because 0c08a98's edit landed while its pytest ran.",
+    "v14_at_0c08a98": "Recorded with workflow.py run: m6-ui-full-pytest-v14 exit 0 (1099 passed, 369 subtests passed), m6-ui-foundation-unittest-v14 exit 0, m6-ui-ruff-v14 exit 0, m6-ui-ruff-format-v14 exit 0 (426 files already formatted), m6-ui-mypy-v14 exit 0 (77 source files), m6-ui-compatibility-offline-v14 exit 0."
+  },
+  "finding_9": "Not done (optional): blockquote blocks, backslash escapes, fence length and ~~~, and link titles remain as before.",
+  "not_done_here": "No push, PR, or merge to main; no paid call.",
+  "passed": true
+}

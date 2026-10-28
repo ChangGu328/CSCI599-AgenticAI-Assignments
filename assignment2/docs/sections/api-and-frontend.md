@@ -223,7 +223,11 @@ and JavaScript, with no framework, no build step, and no external asset.
   (levels 1 to 6, and setext), blockquotes, thematic breaks, GFM pipe tables (up to
   64 columns; a wider header stays text, and a short row's missing cells are one
   spanning cell), and nested bullet and numbered lists; every pattern is bounded and
-  rendering runs in linear time and size; a `token` reset clears it. A closing `**` never follows whitespace, nor an
+  rendering runs in linear time and size; a table, blockquote, or rule indented to a
+  list item's text stays in that item (also after a blank line), one indented less
+  ends the list as in CommonMark, and a table ends at a line that starts another
+  block; a `token` reset clears it and says the answer is being written
+  again. A closing `**` never follows whitespace, nor an
   opening bracket or quote with a word after it, so a bare `**kwargs` in prose or in
   a call such as `g(**kwargs)` stays text beside a real bold; a Markdown link's URL
   may hold quotes, apostrophes, and brackets, but a citation marker such as `[S1]`
@@ -288,7 +292,10 @@ and JavaScript, with no framework, no build step, and no external asset.
   session, and clears the page; the session lives in the browser tab, so a reload
   restores the earlier turns read-only from conversation memory and continues the
   session, while a reload after Reset starts from the new, empty session (an expired
-  or unreadable session is explained in a notice); a usage-limit refusal (too many
+  or unreadable session is explained in a notice; a question asked right after a
+  reload waits briefly for the answer the reload stopped; a duplicated tab starts its
+  own session, so two open tabs never share one, and a question asked during that
+  short check waits for it); a usage-limit refusal (too many
   turns from one address, or the daily spending ceiling) shows its message and keeps
   the question in the box; a server that is restarting stops the running answer
   with a plain message (the turn counts as stopped and the question goes back in the

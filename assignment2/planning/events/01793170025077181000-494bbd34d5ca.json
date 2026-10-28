@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "178974687c695922dad521e1cbb3cefe18871cfe",
+  "id": "01793170025077181000-494bbd34d5ca",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "U3 follow-up found in the browser recheck: the duplicated-tab notice had the 'restore' kind, which send() clears, so when a question that waited for the tab check went out, the notice saying why the tab has its own conversation vanished at once; it now has its own 'copy' kind and stays. The U3 test asserts the notice after the waiting question; it fails on 1789746.",
+  "timestamp_utc": "2026-10-28T06:47:05.077209+00:00"
+}

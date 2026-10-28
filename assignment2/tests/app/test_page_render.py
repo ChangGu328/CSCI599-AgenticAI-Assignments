@@ -714,3 +714,97 @@ def test_pipe_tables_render_in_linear_size_and_time() -> None:
     )
     assert "<table" not in texts["over"]["html"] and "h|h|h" in texts["over"]["text"]
     assert '<td>x</td><td colspan="63"></td>' in texts["at"]["html"]
+
+
+def test_indented_tables_quotes_and_rules_stay_inside_their_list_item() -> None:
+    """Finding 8 of the review of 416dca7: an indented table, blockquote, or thematic
+    break under a list item belongs to that item, so the list goes on (one <ol>, the
+    numbering kept); an unindented one still ends the list."""
+    out = run(
+        {
+            "table": "1. First\n   | a | b |\n   |---|---|\n   | 1 | 2 |\n2. Second",
+            "quote": "- One\n  > quoted\n  > more\n- Two",
+            "rule": "1. First\n   ---\n2. Second",
+            "outdented": "1. First\n| a | b |\n|---|---|\n| 1 | 2 |\n2. Second",
+        }
+    )
+    table = out["table"]["html"]
+    assert table.count("<ol>") == 1 and table.count("<li>") == 2
+    assert table.index("<table") < table.index("Second") and "<ol start" not in table
+    assert '<li>First<div class="table-wrap"><table class="answer-table">' in table
+    quote = out["quote"]["html"]
+    assert quote.count("<ul>") == 1 and '<li>One<blockquote class="answer-quote">' in quote
+    assert "<p>quoted<br></br>more</p></blockquote></li><li>Two</li>" in quote
+    rule = out["rule"]["html"]
+    assert rule.count("<ol>") == 1 and '<li>First<hr class="answer-rule"></hr></li>' in rule
+    outdented = out["outdented"]["html"]
+    assert outdented.count("<ol") == 2 and '<ol start="2">' in outdented
+
+
+def test_a_table_body_ends_at_a_line_that_starts_another_block() -> None:
+    """Finding 8: a heading, list item, blockquote, rule, fence, or Notes line after a
+    table starts its own block even when it holds a pipe, as in GFM."""
+    head = "| a | b |\n|---|---|\n| 1 | 2 |\n"
+    out = run(
+        {
+            "heading": head + "## Next | part",
+            "bullet": head + "- item | with pipe",
+            "quote": head + "> quoted | pipe",
+            "fence": head + "```\nx | y\n```",
+            "row": head + "| 3 | 4 |",
+        }
+    )
+    for name in ("heading", "bullet", "quote", "fence"):
+        html = out[name]["html"]
+        assert html.count("<tr>") == 2, name
+    assert '<p class="answer-heading">Next | part</p>' in out["heading"]["html"]
+    assert "<li>item | with pipe</li>" in out["bullet"]["html"]
+    assert '<blockquote class="answer-quote"><p>quoted | pipe</p>' in out["quote"]["html"]
+    assert out["row"]["html"].count("<tr>") == 3
+
+
+def test_long_example_labels_and_routing_reasons_wrap_on_a_narrow_screen() -> None:
+    """Finding 6: the URL example's label and the routing box's reasons break long tokens
+    instead of overflowing at 360 px and below (checked in the browser too)."""
+    css = (ASSIGNMENT_ROOT / "static" / "styles.css").read_text(encoding="utf-8")
+    example = css[css.index(".example {") : css.index("}", css.index(".example {"))]
+    assert "overflow-wrap: anywhere" in example and "max-width: 100%" in example
+    assert ".routing p, .routing-hops li { overflow-wrap: anywhere; }" in css
+
+
+def test_loose_lists_keep_indented_tables_and_rules_in_their_item() -> None:
+    """U8 of the review of d1ebf4a: in a loose list (blank lines between blocks), an
+    indented table or thematic break after a blank line stays in its item, as a quote
+    does, so the list and its numbering go on (markdown-it does the same)."""
+    out = run(
+        {
+            "table": "1. Step one\n\n   | k | v |\n   |---|---|\n   | 1 | 2 |\n\n2. Step two",
+            "rule": "- a\n\n  ***\n\n- b",
+            "quote": "1. Step one\n\n   > note\n\n2. Step two",
+        }
+    )
+    table = out["table"]["html"]
+    assert table.count("<ol") == 1 and '<li>Step one<div class="table-wrap">' in table
+    rule = out["rule"]["html"]
+    assert rule.count("<ul>") == 1 and '<li>a<hr class="answer-rule"></hr></li><li>b</li>' in rule
+    assert out["quote"]["html"].count("<ol") == 1
+
+
+def test_under_indented_quotes_and_rules_end_the_list_as_in_commonmark() -> None:
+    """U9 of the review of d1ebf4a: a quote or rule indented less than the item's
+    content column (marker, then its spaces) is not part of the item; it ends the list,
+    as in CommonMark."""
+    out = run(
+        {
+            "quote": "1. one\n  > q\n2. two",
+            "rule": "- one\n ---\n- two",
+            "wide_marker": "-   a\n  > q",
+            "two_digit": "10. a\n   > q",
+        }
+    )
+    quote = out["quote"]["html"]
+    assert "<ol><li>one</li></ol><blockquote" in quote and '<ol start="2">' in quote
+    rule = out["rule"]["html"]
+    assert '<ul><li>one</li></ul><hr class="answer-rule"></hr><ul><li>two</li></ul>' in rule
+    assert "<ul><li>a</li></ul><blockquote" in out["wide_marker"]["html"]
+    assert "</ol><blockquote" in out["two_digit"]["html"]

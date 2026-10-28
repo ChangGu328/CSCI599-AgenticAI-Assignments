@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "e34d6271aeb5bbbbf3087f4a2bf3858ba6c62775",
+  "id": "01793169624640303000-2bcc6876121e",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "U5 to U7 of the review of 02d9a38..d1ebf4a (restore and memory wording): U5 a history answer that is empty but busy (the reload stopped the conversation's first answer) shows the busy sentence instead of nothing; U6 not_checked with no confirmed write says no write was confirmed instead of 'was written'; U7 the length-cut sentence counts only texts as long as the history route's cut (20,000 characters with their ' [...]'), so an answer that merely ends that way is not called shortened. Each has a test case that fails on d1ebf4a.",
+  "timestamp_utc": "2026-10-28T06:40:24.640323+00:00"
+}
