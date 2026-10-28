@@ -10,8 +10,10 @@ network call beyond 127.0.0.1 and needs no credentials.
 
 Scripted behavior, chosen from words in the user's message:
 
-- "how many" or "count": the Data Agent runs SQL;
-- "summar": the Summary Agent reads a document;
+- "how many" or "count": the Data Agent runs SQL; with "what problem" as well, the
+  Research Agent then answers from the corpus (two agents, as the page's example);
+- "summar": the Summary Agent reads a document; with "news" or "coverage" as well, it
+  searches the web with tavily_search instead (the page's Summary web example);
 - "latest", "news", or "current": the Research Agent searches the web;
 - "simulate agent failure": the Research Agent's model fails (a captured error);
 - "simulate crash": the graph itself raises (an `error` frame, then `done`);
@@ -137,6 +139,8 @@ def supervisor(messages: list[BaseMessage]) -> str:
     if FIRST_HOP not in text:
         if _counting(query) and "summar" in query and "Summary Agent (" not in text:
             return route("summary", "summarize PEP 1", "the user also asks for a summary")
+        if _counting(query) and "what problem" in query and "Research Agent (" not in text:
+            return route("research", "explain the PEP", "the user also asks what a PEP solves")
         return route("finish", reason="the agents' results answer the question")
     if _counting(query):
         return route("data", "count the PEPs", "a counting question over PEP metadata")
@@ -174,8 +178,15 @@ def data(messages: list[BaseMessage]) -> AIMessage | str:
 
 
 def summary(messages: list[BaseMessage]) -> AIMessage | str:
+    web = any(word in _user(messages) for word in ("news", "coverage"))
     if FIRST_ROUND not in _text(messages):
+        if web:
+            return "Recent coverage reports Python 3.14 [W1] and its release notes [W2]."
         return "PEP 1 covers line length [S1] and indentation [S2]."
+    if web:
+        return AIMessage(
+            content="", tool_calls=[tool_call("tavily_search", "w2", query="Python news")]
+        )
     return AIMessage(content="", tool_calls=[tool_call("get_document", "d1", pep_number=1)])
 
 
@@ -198,6 +209,11 @@ def finalize(messages: list[BaseMessage]) -> str:
             "1. It was announced on the Python blog [W2].\n"
             "   - with a _short_ summary\n\n"
             "2. Details are on [the release page](https://www.python.org/downloads/) [W1]."
+        )
+    if _counting(query) and "what problem" in query:
+        return (
+            "There are **3** matching PEPs in the sample metadata database, and PEP 1 "
+            "explains the line-length rule [S1]."
         )
     if _counting(query) and "summar" in query:
         return "There are **3** PEPs in the sample database. PEP 1 covers line length [S1]."
@@ -298,7 +314,11 @@ def build(word_delay: float, stop_seconds: float = SLOW_STOP_SECONDS) -> tuple[A
     # A labeled placeholder, not a credential: /health then reports the keyword-embedding
     # double as the configured query embedder, which it is (G73). The OpenAI embedder is
     # built only when no retriever is injected, and this harness injects the double.
-    settings = fake_settings(openai_api_key=SecretStr(DOUBLE_EMBEDDINGS_KEY))
+    # The index /health looks for is the harness's own sample index, so a fresh clone
+    # without a built corpus index shows the truth too.
+    settings = fake_settings(
+        openai_api_key=SecretStr(DOUBLE_EMBEDDINGS_KEY), chroma_persist_dir=index_dir
+    )
     server = FakeTavilyServer()
     models = {
         p: FailingResearch(
