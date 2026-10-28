@@ -141,14 +141,24 @@ and JavaScript, with no framework, no build step, and no external asset.
   body with `fetch()` and a `ReadableStream` reader (not `EventSource`, which cannot
   POST); LF, CRLF, and CR line ends are accepted, also when split across chunks. The
   answer renders as tokens arrive, as text with Markdown emphasis, links (also with
-  balanced parentheses), code, code blocks (also inside list items), headings, and
+  balanced parentheses), code, code blocks (also inside list items), headings
+  (levels 1 to 6, and setext), blockquotes, thematic breaks, GFM pipe tables, and
   nested bullet and numbered lists; every pattern is bounded and runs in linear
-  time; a `token` reset clears it. As in CommonMark, a closing `**` never follows a
-  space, so bare `*args` and `**kwargs` stay text beside a real bold; a Markdown
-  link's URL may hold quotes, apostrophes, and brackets, but a citation marker such
-  as `[S1]` stays a marker, never part of the address; a code fence at an outer
-  item's indentation belongs to that item, after its sub-list. A URL longer than the
-  2,048-character bound is shown as text, never as a link to a shortened address.
+  time; a `token` reset clears it. A closing `**` never follows whitespace, nor an
+  opening bracket or quote with a word after it, so a bare `**kwargs` in prose or in
+  a call such as `g(**kwargs)` stays text beside a real bold; a Markdown link's URL
+  may hold quotes, apostrophes, and brackets, but a citation marker such as `[S1]`
+  stays a marker, never part of the address; a code fence at an outer item's
+  indentation belongs to that item, after its sub-list. A URL is bounded at 2,048
+  units (a parenthesized group is one unit); a URL that goes on past the bound is
+  shown as text, never as a link to a shortened address.
+- **Progress while the agents work.** Until the first answer token, the answer
+  bubble lists plain-language progress lines built from the trace frames the page
+  already receives: the supervisor's choice, each agent starting, a corpus search
+  with its chunk count, a web search with its query, other tool runs, captured
+  errors, and "Writing the final answer...". The first token replaces them; a turn
+  that ends without an answer (an error, Stop, or a dropped connection) clears
+  them. They add no frame and do not make the first token earlier.
 - **Routing per turn.** Under each answer: the agents the supervisor invoked, each
   hop with its routing reason, and a table of every LLM call with its call site,
   provider, exact model, rule, dimension, and the router's reason, plus the
@@ -156,9 +166,13 @@ and JavaScript, with no framework, no build step, and no external asset.
   routed-call counts are the larger of the turn's trace events and the server's
   summary, so they agree with the hops and calls listed even after a graph failure
   and never fall below the server's own count; an agent the supervisor
-  routed to that never started is shown as "routed to ... (did not start)". The
-  memory line says how many messages memory holds after the turn, as the "Memory
-  save" trace row does.
+  routed to that never started is shown as "routed to ... (did not start)". When no
+  agent ran, the agents line says whether the turn stopped or ended before the
+  supervisor chose an agent or before the final answer step ("answered directly"
+  only once that step started). The citations count and answer status fall back to
+  the frames received when a failure after the answer leaves the server's summary
+  without them. The memory line says how many messages memory holds after the turn,
+  as the "Memory save" trace row does.
 - **Trace timeline.** Every trace event of the selected turn, in order, with a
   plain-language sentence, a colored badge per type (`agent_route`, `llm_route`,
   `rag_retrieval`, and `mcp_tool_call` most distinct), the time since the turn
@@ -170,7 +184,8 @@ and JavaScript, with no framework, no build step, and no external asset.
   loads the exact chunk from `/api/chunks/`. Web sources link to their page.
   Markers in the answer are buttons that jump to their citation. Sources arrive at
   the end of a turn: while it runs the panel says so; for a stopped or failed turn
-  it says the sources were not sent, and the answer's markers become inert.
+  whose sources had not arrived, it says they were not sent, and markers without a
+  source become inert. After Reset the panel shows its initial text.
 - **Usability.** Empty or oversized input gets a message before anything is sent
   (a counter shows the 8,000-character limit, counted in characters as the server
   counts them); Send is disabled while an answer streams; Stop ends the current
@@ -180,7 +195,9 @@ and JavaScript, with no framework, no build step, and no external asset.
   not once the server has answered, so not while the page retries a busy reply after
   its own Stop; the status line names the current step and its elapsed time; a
   health badge opens the `/health` details, with each component named in plain
-  words (including the page files).
+  words (including the page files) and a degraded component's cause (a failed
+  warm-up check; for the vector index, a missing query-embedding key or the last
+  failed search).
 - **Safety.** Model, web, and corpus text is inserted as text, never as HTML; only
   `http` and `https` URLs become links, which open with `noopener noreferrer`. The
   page is served with a Content Security Policy that allows only same-origin

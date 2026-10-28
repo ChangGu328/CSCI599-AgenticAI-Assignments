@@ -24,6 +24,9 @@ Scripted behavior, chosen from words in the user's message:
 - "simulate m6 markdown": the final answer holds the Markdown cases of the M6 page
   fixes (R13 bare `**kwargs` beside a real bold, R14 link URLs with an apostrophe and
   brackets, R15 a fence at an outer item's indentation after a sub-list);
+- "simulate m6 blocks": the final answer holds the block cases of ADR 0049 (a pipe
+  table with markers and alignment, a blockquote, a thematic break, level 5 and
+  setext headings, and bare **kwargs inside a call beside a real bold);
 - anything else: the Research Agent searches the corpus.
 
 `--chat-delay N` holds every chat response for N seconds before its headers (to
@@ -97,6 +100,15 @@ M6_MARKDOWN_ANSWER = (
     "   pip install example\n"
     "   ```\n"
     "2. Run it [S1]."
+)
+M6_BLOCKS_ANSWER = (
+    "##### Comparing two PEPs\n\n"
+    "| PEP | Topic | Lines |\n| --- | :---: | ---: |\n"
+    "| 1 | Purpose and guidelines [S1] | 79 |\n| 3 | Indentation [S3] | 4 |\n\n"
+    "> Beautiful is better than ugly.\n> Explicit is better than implicit.\n\n"
+    "---\n\n"
+    "Forwarding\n---\n"
+    "Forward **kwargs via g(**kwargs); see **PEP 692** [S1]."
 )
 LONG_ANSWER = " ".join(
     ["PEP 1 recommends limiting lines to 79 characters [S1]."] * 3
@@ -174,6 +186,8 @@ def finalize(messages: list[BaseMessage]) -> str:
         return MARKDOWN_ANSWER
     if "simulate m6 markdown" in query:
         return M6_MARKDOWN_ANSWER
+    if "simulate m6 blocks" in query:
+        return M6_BLOCKS_ANSWER
     if "simulate slow stop" in query:
         return LONG_ANSWER
     if any(word in query for word in WEB_WORDS):
