@@ -878,6 +878,50 @@ class SigtermStreamTests(unittest.TestCase):
         self.assertEqual(vc.GRACEFUL_SHUTDOWN_SECONDS, facts["graceful_shutdown_seconds"])
 
 
+@unittest.skipIf(shutil.which("docker") is None, "docker is not installed")
+class BasePlatformTests(unittest.TestCase):
+    def test_the_base_is_inspected_for_the_requested_platform(self) -> None:
+        # The first amd64 image check matched no base layer: without --platform the
+        # multi-platform tag resolved to this machine's (arm64) base.
+        amd64 = vc.base_inspect(ROOT, "linux/amd64")
+        arm64 = vc.base_inspect(ROOT, "linux/arm64")
+        if not amd64 or not arm64:
+            self.skipTest("the pinned base is not available for both platforms here")
+        self.assertEqual("amd64", amd64["Architecture"])
+        self.assertEqual("arm64", arm64["Architecture"])
+        self.assertNotEqual(amd64["RootFS"]["Layers"], arm64["RootFS"]["Layers"])
+
+
+class BatteryRuleTests(unittest.TestCase):
+    """Owner decision 2026-10-28T03:00:29Z: battery allowed, 20 percent floor, and an
+    up-front estimate that the battery lasts the run."""
+
+    AC = "Now drawing from 'AC Power'\n -InternalBattery-0 (id=1)\t96%; charged; 0:00 remaining"
+    BATTERY = (
+        "Now drawing from 'Battery Power'\n"
+        " -InternalBattery-0 (id=1)\t74%; discharging; 5:12 remaining present: true"
+    )
+
+    def test_parse_battery(self) -> None:
+        self.assertEqual(
+            {"ac_power": False, "percent": 74, "minutes_left": 312},
+            vc.parse_battery(self.BATTERY),
+        )
+        self.assertTrue(vc.parse_battery(self.AC)["ac_power"])
+        estimating = "Now drawing from 'Battery Power'\n x\t50%; discharging; (no estimate)"
+        self.assertIsNone(vc.parse_battery(estimating)["minutes_left"])
+
+    def test_battery_plan(self) -> None:
+        self.assertTrue(vc.battery_plan(vc.parse_battery(self.AC), 8)[0])
+        self.assertTrue(vc.battery_plan(vc.parse_battery(self.BATTERY), 8)[0])
+        low = {"ac_power": False, "percent": 19, "minutes_left": 300}
+        self.assertFalse(vc.battery_plan(low, 8)[0])
+        short = {"ac_power": False, "percent": 60, "minutes_left": 20}
+        self.assertIn("ask the owner", vc.battery_plan(short, 8)[1])
+        unknown = {"ac_power": False, "percent": 60, "minutes_left": None}
+        self.assertIn("ask the owner", vc.battery_plan(unknown, 8)[1])
+
+
 class LeakPatternTests(unittest.TestCase):
     def test_tavily_patterns(self) -> None:
         key = "tvly-dev-" + "".join(secrets.choice(string.ascii_letters) for _ in range(32))

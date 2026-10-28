@@ -1,0 +1,443 @@
+{
+  "base_revision": "d528e580a025375361fb88a87ec05608037ddb22",
+  "captured_at_utc": "2026-10-28T03:06:51.653956+00:00",
+  "check": "T-CON-02 image contents and T-SEC-02 image scan",
+  "config": {
+    "architecture": "arm64",
+    "cmd": [
+      "sh",
+      "-c",
+      "exec uvicorn main:app --host 0.0.0.0 --port \"${PORT:-8080}\" --timeout-graceful-shutdown 4"
+    ],
+    "entrypoint": [
+      "/usr/bin/tini",
+      "-e",
+      "143",
+      "--"
+    ],
+    "env_inherited_from_base": [
+      "GPG_KEY",
+      "LANG",
+      "PYTHON_SHA256",
+      "PYTHON_VERSION"
+    ],
+    "env_names": [
+      "GPG_KEY",
+      "LANG",
+      "PATH",
+      "PYTHONDONTWRITEBYTECODE",
+      "PYTHONUNBUFFERED",
+      "PYTHON_SHA256",
+      "PYTHON_VERSION"
+    ],
+    "exposed_ports": [
+      "8080/tcp"
+    ],
+    "id": "sha256:49f755823d340c68838bc495993b3565cb405cb611cd7fe9bf9b22c91959ba6f",
+    "label_names": [],
+    "layers": 15,
+    "os": "linux",
+    "platform": "linux/arm64",
+    "size_bytes": 541907237,
+    "user": "10001:10001",
+    "working_dir": "/app"
+  },
+  "dirty": true,
+  "dirty_paths": [
+    "planning/decisions/0055-m7-review-fixes-and-corrections.md",
+    "scripts/verify_container.py",
+    "tests/test_verify_container.py",
+    "planning/prompts/2026-10-28T030029Z-m9a-m7-battery-approval.md"
+  ],
+  "filesystem": {
+    "app_bytes": 297583518,
+    "entries": 51911,
+    "forbidden_present": [],
+    "index_bytes": 266642592,
+    "missing_required": [],
+    "ownership_issue_count": 0,
+    "ownership_issues": [],
+    "venv_bytes": 1105946601
+  },
+  "git_commit": "878c426e7cc79b2bb686a1d9281e7c40e6ce39b3",
+  "gitleaks_app": {
+    "coverage": {
+      "content_types": {
+        "application/vnd.sqlite3": 2
+      },
+      "files": 148,
+      "rescanned": 4,
+      "scanned_as_text": 2,
+      "skipped_by_area": {
+        "chroma_index/7d22e1be-f996-470f-a01f-38d3dcdb5bb3/data_level0.bin": 1,
+        "chroma_index/7d22e1be-f996-470f-a01f-38d3dcdb5bb3/header.bin": 1,
+        "chroma_index/7d22e1be-f996-470f-a01f-38d3dcdb5bb3/length.bin": 1,
+        "chroma_index/7d22e1be-f996-470f-a01f-38d3dcdb5bb3/link_lists.bin": 1
+      },
+      "skipped_by_content_type": 2,
+      "skipped_by_default_rules": 4,
+      "status": "ok",
+      "uncovered": []
+    },
+    "findings": [],
+    "public_corpus_verified": true,
+    "reviewed": [],
+    "status": "ok"
+  },
+  "history": {
+    "flagged_step_indexes": [],
+    "steps": 26
+  },
+  "identity": {
+    "combined_sha256": "1a091430488d176697c60c80e8603973089a83b7f510ce6277e01a6ccd717568",
+    "compared_by_content_instead": [
+      "chroma_index/chroma.sqlite3"
+    ],
+    "different": [],
+    "files_compared": 79,
+    "identical": true,
+    "missing": []
+  },
+  "image": "csci599-a2:m7-878c426",
+  "installed_packages": {
+    "different_version": [],
+    "expected": 157,
+    "installed": 158,
+    "matches": true,
+    "missing": [],
+    "not_in_requirements": [],
+    "unparsed_lines": []
+  },
+  "issues": [],
+  "label": "provisional",
+  "layers": {
+    "base_layers": 4,
+    "count": 15,
+    "per_layer": [
+      {
+        "content_types": {
+          "application/x-executable": 654,
+          "application/x-xz": 1
+        },
+        "files": 2677,
+        "findings": 0,
+        "index": 0,
+        "origin": "base image",
+        "rescanned": 3,
+        "scanned_as_text": 655,
+        "skipped_by_area": {
+          "usr/share/pixmaps": 1,
+          "var/lib/dpkg": 1,
+          "var/log/apt": 1
+        },
+        "skipped_by_content_type": 655,
+        "skipped_by_default_rules": 3,
+        "status": "ok",
+        "uncovered": []
+      },
+      {
+        "content_types": {
+          "application/x-executable": 1,
+          "application/x-xz": 1
+        },
+        "files": 650,
+        "findings": 1,
+        "index": 1,
+        "origin": "base image",
+        "rescanned": 1,
+        "scanned_as_text": 2,
+        "skipped_by_area": {
+          "var/log/apt": 1
+        },
+        "skipped_by_content_type": 2,
+        "skipped_by_default_rules": 1,
+        "status": "ok",
+        "uncovered": []
+      },
+      {
+        "content_types": {
+          "application/vnd.microsoft.portable-executable": 6,
+          "application/x-executable": 90,
+          "application/x-xz": 1,
+          "application/zip": 1
+        },
+        "files": 1594,
+        "findings": 0,
+        "index": 2,
+        "origin": "base image",
+        "rescanned": 1245,
+        "scanned_as_text": 98,
+        "skipped_by_area": {
+          "usr/local/lib": 1244,
+          "var/log/apt": 1
+        },
+        "skipped_by_content_type": 98,
+        "skipped_by_default_rules": 1245,
+        "status": "ok",
+        "uncovered": []
+      },
+      {
+        "content_types": {},
+        "files": 0,
+        "findings": 0,
+        "index": 3,
+        "origin": "base image",
+        "rescanned": 0,
+        "scanned_as_text": 0,
+        "skipped_by_area": {},
+        "skipped_by_content_type": 0,
+        "skipped_by_default_rules": 0,
+        "status": "ok",
+        "uncovered": []
+      },
+      {
+        "content_types": {
+          "application/x-executable": 2,
+          "application/x-xz": 1
+        },
+        "files": 14,
+        "findings": 0,
+        "index": 4,
+        "origin": "this build",
+        "rescanned": 1,
+        "scanned_as_text": 3,
+        "skipped_by_area": {
+          "var/log/apt": 1
+        },
+        "skipped_by_content_type": 3,
+        "skipped_by_default_rules": 1,
+        "status": "ok",
+        "uncovered": []
+      },
+      {
+        "content_types": {},
+        "files": 15,
+        "findings": 0,
+        "index": 5,
+        "origin": "this build",
+        "rescanned": 0,
+        "scanned_as_text": 0,
+        "skipped_by_area": {},
+        "skipped_by_content_type": 0,
+        "skipped_by_default_rules": 0,
+        "status": "ok",
+        "uncovered": []
+      },
+      {
+        "content_types": {},
+        "files": 0,
+        "findings": 0,
+        "index": 6,
+        "origin": "this build",
+        "rescanned": 0,
+        "scanned_as_text": 0,
+        "skipped_by_area": {},
+        "skipped_by_content_type": 0,
+        "skipped_by_default_rules": 0,
+        "status": "ok",
+        "uncovered": []
+      },
+      {
+        "content_types": {
+          "application/gzip": 8,
+          "application/vnd.microsoft.portable-executable": 6,
+          "application/x-bzip2": 4,
+          "application/x-executable": 302,
+          "application/x-unix-archive": 2,
+          "application/zip": 20
+        },
+        "files": 41772,
+        "findings": 119,
+        "index": 7,
+        "origin": "this build",
+        "rescanned": 41727,
+        "scanned_as_text": 342,
+        "skipped_by_area": {
+          "opt/venv/lib": 41727
+        },
+        "skipped_by_content_type": 342,
+        "skipped_by_default_rules": 41727,
+        "status": "ok",
+        "uncovered": []
+      },
+      {
+        "content_types": {},
+        "files": 1,
+        "findings": 0,
+        "index": 8,
+        "origin": "this build",
+        "rescanned": 0,
+        "scanned_as_text": 0,
+        "skipped_by_area": {},
+        "skipped_by_content_type": 0,
+        "skipped_by_default_rules": 0,
+        "status": "ok",
+        "uncovered": []
+      },
+      {
+        "content_types": {},
+        "files": 67,
+        "findings": 0,
+        "index": 9,
+        "origin": "this build",
+        "rescanned": 0,
+        "scanned_as_text": 0,
+        "skipped_by_area": {},
+        "skipped_by_content_type": 0,
+        "skipped_by_default_rules": 0,
+        "status": "ok",
+        "uncovered": []
+      },
+      {
+        "content_types": {},
+        "files": 3,
+        "findings": 0,
+        "index": 10,
+        "origin": "this build",
+        "rescanned": 0,
+        "scanned_as_text": 0,
+        "skipped_by_area": {},
+        "skipped_by_content_type": 0,
+        "skipped_by_default_rules": 0,
+        "status": "ok",
+        "uncovered": []
+      },
+      {
+        "content_types": {},
+        "files": 1,
+        "findings": 0,
+        "index": 11,
+        "origin": "this build",
+        "rescanned": 0,
+        "scanned_as_text": 0,
+        "skipped_by_area": {},
+        "skipped_by_content_type": 0,
+        "skipped_by_default_rules": 0,
+        "status": "ok",
+        "uncovered": []
+      },
+      {
+        "content_types": {
+          "application/vnd.sqlite3": 1
+        },
+        "files": 2,
+        "findings": 0,
+        "index": 12,
+        "origin": "this build",
+        "rescanned": 0,
+        "scanned_as_text": 1,
+        "skipped_by_area": {},
+        "skipped_by_content_type": 1,
+        "skipped_by_default_rules": 0,
+        "status": "ok",
+        "uncovered": []
+      },
+      {
+        "content_types": {
+          "application/vnd.sqlite3": 1
+        },
+        "files": 6,
+        "findings": 0,
+        "index": 13,
+        "origin": "this build",
+        "rescanned": 4,
+        "scanned_as_text": 1,
+        "skipped_by_area": {
+          "app/chroma_index/7d22e1be-f996-470f-a01f-38d3dcdb5bb3": 4
+        },
+        "skipped_by_content_type": 1,
+        "skipped_by_default_rules": 4,
+        "status": "ok",
+        "uncovered": []
+      },
+      {
+        "content_types": {},
+        "files": 68,
+        "findings": 0,
+        "index": 14,
+        "origin": "this build",
+        "rescanned": 0,
+        "scanned_as_text": 0,
+        "skipped_by_area": {},
+        "skipped_by_content_type": 0,
+        "skipped_by_default_rules": 0,
+        "status": "ok",
+        "uncovered": []
+      }
+    ],
+    "reviewed_by_rule": {
+      "generic-api-key": 85,
+      "github-app-token": 26,
+      "jwt": 1,
+      "private-key": 8
+    },
+    "reviewed_paths": [
+      "opt/venv/lib/python3.13/site-packages/cryptography/hazmat/bindings/_rust/openssl/hpke.pyi",
+      "opt/venv/lib/python3.13/site-packages/google/api_core/__pycache__/page_iterator.cpython-313.pyc",
+      "opt/venv/lib/python3.13/site-packages/google/api_core/__pycache__/page_iterator_async.cpython-313.pyc",
+      "opt/venv/lib/python3.13/site-packages/google/api_core/page_iterator.py",
+      "opt/venv/lib/python3.13/site-packages/google/api_core/page_iterator_async.py",
+      "opt/venv/lib/python3.13/site-packages/google/auth/crypt/__pycache__/_python_rsa.cpython-313.pyc",
+      "opt/venv/lib/python3.13/site-packages/google/auth/crypt/_python_rsa.py",
+      "opt/venv/lib/python3.13/site-packages/google/auth/transport/_mtls_helper.py",
+      "opt/venv/lib/python3.13/site-packages/google/cloud/firestore_admin_v1/services/firestore_admin/transports/base.py",
+      "opt/venv/lib/python3.13/site-packages/google/genai/__pycache__/pagers.cpython-313.pyc",
+      "opt/venv/lib/python3.13/site-packages/google/genai/pagers.py",
+      "opt/venv/lib/python3.13/site-packages/google/protobuf/descriptor_pb2.py",
+      "opt/venv/lib/python3.13/site-packages/huggingface_hub/__pycache__/_eval_results.cpython-313.pyc",
+      "opt/venv/lib/python3.13/site-packages/huggingface_hub/_eval_results.py",
+      "opt/venv/lib/python3.13/site-packages/huggingface_hub/cli/auth.py",
+      "opt/venv/lib/python3.13/site-packages/huggingface_hub/constants.py",
+      "opt/venv/lib/python3.13/site-packages/jwt/algorithms.py",
+      "opt/venv/lib/python3.13/site-packages/kubernetes/aio/client/__init__.py",
+      "opt/venv/lib/python3.13/site-packages/kubernetes/aio/client/api/__init__.py",
+      "opt/venv/lib/python3.13/site-packages/kubernetes/aio/client/models/__init__.py",
+      "opt/venv/lib/python3.13/site-packages/kubernetes/aio/config/kube_config_test.py",
+      "opt/venv/lib/python3.13/site-packages/kubernetes/client/__init__.py",
+      "opt/venv/lib/python3.13/site-packages/kubernetes/client/api/__init__.py",
+      "opt/venv/lib/python3.13/site-packages/langchain_community/callbacks/tracers/wandb.py",
+      "opt/venv/lib/python3.13/site-packages/numpy/random/tests/test_generator_mt19937.py",
+      "opt/venv/lib/python3.13/site-packages/oauthlib/oauth1/rfc5849/__pycache__/parameters.cpython-313.pyc",
+      "opt/venv/lib/python3.13/site-packages/oauthlib/oauth1/rfc5849/parameters.py",
+      "opt/venv/lib/python3.13/site-packages/oauthlib/oauth2/rfc6749/__pycache__/parameters.cpython-313.pyc",
+      "opt/venv/lib/python3.13/site-packages/oauthlib/oauth2/rfc6749/parameters.py",
+      "opt/venv/lib/python3.13/site-packages/onnxruntime/capi/libonnxruntime.so.1.31.0",
+      "opt/venv/lib/python3.13/site-packages/onnxruntime/capi/onnxruntime_pybind11_state.cpython-313-aarch64-linux-gnu.so",
+      "opt/venv/lib/python3.13/site-packages/onnxruntime/tools/symbolic_shape_infer.py",
+      "opt/venv/lib/python3.13/site-packages/pandas/_libs/tslibs/timestamps.cpython-313-aarch64-linux-gnu.so",
+      "opt/venv/lib/python3.13/site-packages/pyarrow/_azurefs.cpython-313-aarch64-linux-gnu.so",
+      "opt/venv/lib/python3.13/site-packages/pyarrow/_azurefs.pyx",
+      "opt/venv/lib/python3.13/site-packages/pyarrow/include/arrow/vendored/xxhash/xxhash.h",
+      "opt/venv/lib/python3.13/site-packages/pyarrow/tests/parquet/test_encryption.py",
+      "opt/venv/lib/python3.13/site-packages/pyasn1_modules/rfc4490.py",
+      "opt/venv/lib/python3.13/site-packages/pyasn1_modules/rfc7906.py",
+      "opt/venv/lib/python3.13/site-packages/pyasn1_modules/rfc8017.py",
+      "opt/venv/lib/python3.13/site-packages/pyjwt-2.15.1.dist-info/METADATA",
+      "opt/venv/lib/python3.13/site-packages/requests_oauthlib/__pycache__/oauth1_session.cpython-313.pyc",
+      "opt/venv/lib/python3.13/site-packages/requests_oauthlib/oauth1_session.py",
+      "opt/venv/lib/python3.13/site-packages/scipy/optimize/_highspy/_core.cpython-313-aarch64-linux-gnu.so",
+      "opt/venv/lib/python3.13/site-packages/sqlalchemy/orm/mapped_collection.py",
+      "opt/venv/lib/python3.13/site-packages/sqlalchemy/orm/unitofwork.py",
+      "opt/venv/lib/python3.13/site-packages/websocket/tests/test_websocket.py",
+      "usr/bin/openssl"
+    ],
+    "reviewed_upstream_findings": 120,
+    "stored_bytes": 541893730,
+    "unexplained_findings": []
+  },
+  "passed": true,
+  "scanner_self_test": {
+    "elf": true,
+    "gzip": true,
+    "sqlite": true,
+    "status_ok": true
+  },
+  "venv_integrity": {
+    "different": [],
+    "files_with_record_hash": 22858,
+    "intact": true,
+    "missing": [],
+    "unlisted_not_pyc": [],
+    "unlisted_not_pyc_count": 0
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-image-v4-arm64-20261028.json",
+      "sha256": "24c353efced136d9ac35544954ca74fb3acc8140df398ae9e8c870f1fe9ee87d"
+    }
+  ],
+  "git_commit": "878c426e7cc79b2bb686a1d9281e7c40e6ce39b3",
+  "id": "01793157202186644000-36478650c8f8",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Provisional image check v4 on linux/arm64 at 878c426 passed (see the amd64 event for the companion failure and the dirty-flag note).",
+  "timestamp_utc": "2026-10-28T03:13:22.186655+00:00"
+}

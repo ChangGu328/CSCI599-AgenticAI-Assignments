@@ -446,14 +446,20 @@ def write_report(report: dict[str, Any], target: str | None) -> None:
     print(text, end="")
 
 
-def base_report(check: str, *, label: str, base: str, **extra: Any) -> dict[str, Any]:
-    """Every report names its label (for example "provisional") and base revision."""
+def base_report(
+    check: str, *, label: str, base: str, started: dict[str, Any], **extra: Any
+) -> dict[str, Any]:
+    """Every report names its label (for example "provisional") and base revision.
+    The commit and dirty flag are taken when the check starts (the state its code
+    ran from); the dirty flag at the end is recorded too."""
+    ended = git_facts()
     return {
         "captured_at_utc": now(),
         "check": check,
         "label": label,
         "base_revision": base,
-        **git_facts(),
+        **started,
+        "dirty_at_end": ended.get("dirty"),
         **extra,
     }
 
@@ -1456,7 +1462,7 @@ def image_check(image: str, root: Path = ROOT, scratch_root: Path | None = None)
     # A variable set identically by the pinned base image (the official image sets
     # GPG_KEY, the public fingerprint that verified the Python source) is the
     # base's, not this build's; entries are compared, never printed or stored.
-    base_env = set(base_config(root).get("Env") or [])
+    base_env = set(base_config(root, image_platform(image)).get("Env") or [])
     if not base_env:
         issues.append("config: the pinned base image could not be inspected")
     inherited = sorted(
@@ -1932,25 +1938,39 @@ def recompiled_in_image(image: str, paths: Sequence[str]) -> dict[str, bool]:
     return {str(key): bool(value) for key, value in data.items()}
 
 
-def base_inspect(root: Path = ROOT) -> dict[str, Any]:
-    """`docker image inspect` of the runtime stage's pinned base image."""
+def base_inspect(root: Path = ROOT, platform: str | None = None) -> dict[str, Any]:
+    """`docker image inspect` of the runtime stage's pinned base image, for the given
+    platform: the tag names a multi-platform index, and without --platform Docker
+    picks this machine's platform, so an amd64 image's base layers would not match
+    (found by the first amd64 image check). Retried, as a busy daemon can fail."""
     dockerfile = (root / "Dockerfile").read_text(encoding="utf-8")
     bases = [s.value.split()[0] for s in parse_dockerfile(dockerfile) if s.keyword == "FROM"]
-    for _ in range(3):  # A busy daemon can fail one call.
-        base = docker_json(["docker", "image", "inspect", bases[-1]]) if bases else None
+    if not bases:
+        return {}
+    command = [
+        "docker",
+        "image",
+        "inspect",
+        *(["--platform", platform] if platform else []),
+        bases[-1],
+    ]
+    for _ in range(3):
+        base = docker_json(command)
         if base:
             return dict(base[0])
         time.sleep(2)
     return {}
 
 
-def base_config(root: Path = ROOT) -> dict[str, Any]:
-    return dict(base_inspect(root).get("Config") or {})
+def base_config(root: Path = ROOT, platform: str | None = None) -> dict[str, Any]:
+    return dict(base_inspect(root, platform).get("Config") or {})
 
 
 def base_layer_count(image: str, diff_ids: list[str]) -> int:
-    """How many leading layers come from the pinned base image."""
-    base_ids = list((base_inspect().get("RootFS") or {}).get("Layers") or [])
+    """How many leading layers come from the pinned base image of the image's
+    own platform."""
+    platform = image_platform(image)
+    base_ids = list((base_inspect(ROOT, platform).get("RootFS") or {}).get("Layers") or [])
     count = 0
     for mine, theirs in zip(diff_ids, base_ids, strict=False):
         if mine != theirs:
@@ -2641,13 +2661,51 @@ def last_sleep_entry() -> str | None:
     return entries[-1][:25] if entries else None
 
 
+# Owner decision 2026-10-28T03:00:29Z: run B may run on battery; below this no new
+# turn starts, and before the run the battery must be estimated to last it.
+BATTERY_FLOOR_PERCENT = 20
+MINUTES_PER_TURN = 2  # A conservative run length: the native turns took under 1 min.
+
+
+def parse_battery(text: str) -> dict[str, Any]:
+    """`pmset -g batt`: the power source, the charge, and macOS's estimate of the
+    minutes left on battery (None when it has no estimate)."""
+    percent = re.search(r"(\d+)%", text)
+    remaining = re.search(r"(\d+):(\d{2}) remaining", text)
+    return {
+        "ac_power": "'AC Power'" in text,
+        "percent": int(percent.group(1)) if percent else None,
+        "minutes_left": int(remaining.group(1)) * 60 + int(remaining.group(2))
+        if remaining
+        else None,
+    }
+
+
+def battery_plan(battery: dict[str, Any], turns: int) -> tuple[bool, str]:
+    """Whether the battery is estimated to last the whole run (with a factor of 2)."""
+    if battery["ac_power"]:
+        return True, "on AC power"
+    needed = turns * MINUTES_PER_TURN
+    percent, left = battery.get("percent"), battery.get("minutes_left")
+    if percent is None or left is None:
+        return False, "on battery with no estimate of the time left: ask the owner"
+    if percent < BATTERY_FLOOR_PERCENT:
+        return False, f"battery at {percent}%, below the {BATTERY_FLOOR_PERCENT}% floor"
+    if left < 2 * needed:
+        return False, f"about {left} min left, the run needs up to {needed} min: ask the owner"
+    return True, f"battery at {percent}%, about {left} min left, run needs up to {needed} min"
+
+
 def sleep_guard(baseline: str | None, root: Path) -> dict[str, Any]:
-    """The owner's per-turn conditions for paid runs: AC power, displays online, a
-    'caffeinate -dimsu' process, lid closing not sleeping (or the lid open), no new
-    sleep entry since the baseline, and no uncommitted change to a tracked file."""
+    """The owner's per-turn conditions for paid runs: AC power or at least 20 percent
+    battery, displays online, a 'caffeinate -dimsu' process, lid closing not sleeping
+    (or the lid open), no new sleep entry since the baseline, and no uncommitted
+    change to a tracked file."""
     clamshell = run(["ioreg", "-r", "-k", "AppleClamshellCausesSleep"]).stdout
+    battery = parse_battery(run(["pmset", "-g", "batt"]).stdout)
     guard = {
-        "ac_power": "AC Power" in run(["pmset", "-g", "batt"]).stdout,
+        "power_ok": battery["ac_power"]
+        or (battery["percent"] is not None and battery["percent"] >= BATTERY_FLOOR_PERCENT),
         "caffeinate": run(["pgrep", "-fx", "caffeinate -dimsu"]).returncode == 0,
         "displays_online": run(["system_profiler", "SPDisplaysDataType"], timeout=120).stdout.count(
             "Online: Yes"
@@ -2660,6 +2718,7 @@ def sleep_guard(baseline: str | None, root: Path) -> dict[str, Any]:
         ).stdout.strip(),
     }
     guard["ok"] = all(bool(value) for value in guard.values())
+    guard["battery"] = battery
     return guard
 
 
@@ -2683,7 +2742,12 @@ def run_turn_set(
     records: list[dict[str, Any]] = []
     peaks: list[float] = []
     stopped = None
-    for spec in turn_set["turns"][:paid_turns]:
+    plan: tuple[bool, str] | None = None
+    if use_guard:
+        plan = battery_plan(parse_battery(run(["pmset", "-g", "batt"]).stdout), paid_turns)
+        if not plan[0]:
+            stopped = f"before turn 1: {plan[1]}"
+    for spec in turn_set["turns"][:paid_turns] if not stopped else []:
         estimate = turn_estimate(spec)
         if spent + estimate > cap_usd:
             stopped = f"turn {spec['turn']}: spend {spent:.4f} + estimate {estimate:.4f} > cap"
@@ -2735,6 +2799,7 @@ def run_turn_set(
             f"companies answered {sorted(companies)}; the native run had {sorted(native_companies)}"
         )
     return {
+        "battery_plan": plan[1] if plan else None,
         "turns_planned": paid_turns,
         "turns_run": len([r for r in records if "container" in r]),
         "spent_usd": round(spent, 6),
@@ -3082,7 +3147,7 @@ def finish_report(
     # Image metadata, with each environment entry that the pinned base image sets
     # identically (GPG_KEY, the public fingerprint that verified the Python source)
     # replaced, so it is not reported as a leak; anything else is scanned as is.
-    inherited = [str(entry) for entry in base_config(root).get("Env") or []]
+    inherited = [str(entry) for entry in base_config(root, image_platform(image)).get("Env") or []]
     for command in (
         ["docker", "image", "inspect", image],
         ["docker", "history", "--no-trunc", image],
@@ -3537,7 +3602,7 @@ def main(argv: list[str] | None = None) -> int:
     for parsed in (image, scenario, suite):
         parsed.add_argument("--expect-platform", help="For example linux/amd64 (Cloud Run).")
     args = parser.parse_args(argv)
-    common = {"label": args.label, "base": args.base}
+    common = {"label": args.label, "base": args.base, "started": git_facts()}
 
     if args.command == "contract":
         report = base_report(

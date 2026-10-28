@@ -73,7 +73,12 @@
    native run's three. Each turn runs only while spend so far plus twice its native
    cost (at least USD 0.05) stays within the USD 0.60 cap, and only while the owner's
    power and sleep guard holds; the run stops at the first failure. The report puts
-   container and native values side by side. Run B waits for the M6 merge. The
+   container and native values side by side. By the owner's decision of
+   2026-10-28T03:00:29Z
+   ([record](../prompts/2026-10-28T030029Z-m9a-m7-battery-approval.md)), the guard
+   accepts battery power, but no turn starts below 20 percent. Before turn 1 the run
+   also checks macOS's estimate of the time left, which must be at least twice a
+   conservative run length (2 minutes per turn). Otherwise it stops and asks the owner. Run B waits for the M6 merge. The
    foundation unittest suite tests repository scaffolding, not the image, and runs
    natively.
 6. **The amd64 image is verified too (K2, K26, K28, K37).** The base digest pins the
@@ -81,7 +86,13 @@
    another build again. The gate runs `image` and `suite` on the linux/amd64 build
    (emulated here) as well as on arm64; `suite` builds and runs on the image's own
    platform; and `--expect-platform linux/amd64` asserts the platform. M8 rescans the
-   Cloud Build image by digest before deploying it (an M8 input).
+   Cloud Build image by digest before deploying it (an M8 input). The first amd64
+   image check (`m7-image-v4-amd64-20261028.json`, kept as it failed) matched no base
+   layer: the multi-platform base tag resolved to this Mac's arm64 base, so a Debian
+   file (`usr/bin/openssl`) was judged as this build's. The base is now inspected for
+   the image's own platform. Reports also take their commit and dirty flag when the
+   check starts and record the dirty flag at the end as well; both v4 reports show
+   `dirty: true` only because files were edited while they ran.
 7. **Smaller fixes.**
    - K4, K15, K5: never-lists that mirror the `.gitignore` credential, local-environment,
      raw-output, and cache patterns, with env, PEM, and key names in any letter case;
