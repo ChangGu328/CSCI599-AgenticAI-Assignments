@@ -37,7 +37,7 @@ from the repository, not suggested wording.
 
 - **AI tools on record.** Every commit under `assignment2/` up to `c24925e` that has
   a co-author trailer names "Claude Opus 5.5" (162 commits; count with
-  `git log --format=%b -- . | grep -c "Co-Authored-By: Claude Opus 5.5"`). The
+  `git log c24925e --format=%b -- . | grep -c "Co-Authored-By: Claude Opus 5.5"`). The
   repository records no other development tool; add any you used. The models the
   application calls (Gemini, OpenAI, Anthropic, and the RAGAS judge) are part of the
   system, not development tools.
@@ -55,7 +55,8 @@ from the repository, not suggested wording.
   - ADR 0008: an earlier statement that `langgraph-checkpoint-firestore` declared no
     license was wrong; the package is MIT licensed.
   - ADR 0022: the first live router run showed simple turns on one provider and
-    Gemini spending most output on thinking (251 of 266 tokens).
+    Gemini spending most output on thinking (251 of 266 tokens on a streamed answer;
+    the figure is in `planning/evidence/m3-completion-20261025.json`, not in the ADR).
   - ADR 0025 to ADR 0033: live M4 runs found stalls, Tavily failures inside
     successful results, HTTP 429 handling, and marker-regex issues, each fixed and
     rerun.

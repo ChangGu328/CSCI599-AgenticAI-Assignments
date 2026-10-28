@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "b0c068341293091f13c6a93862a2ea9aa72e520e",
+  "id": "01793163264703911000-142b018f03a1",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "E41: PROCESS_LOG.md facts block: the co-author count command names c24925e (it prints 162 there), and the 251 of 266 thinking-token figure points to planning/evidence/m3-completion-20261025.json, where it is recorded, instead of ADR 0022. Facts only; no owner narrative written.",
+  "timestamp_utc": "2026-10-28T04:54:24.703943+00:00"
+}
