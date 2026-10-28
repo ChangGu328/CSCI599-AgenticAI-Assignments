@@ -3,8 +3,8 @@
 The page keeps its session ID per tab and calls this route after a reload, so the
 conversation continues and the durable memory is visible (rubric audit G60, owner
 decision of 2026-10-27T23:45:48Z, ADR 0044). The route reads the checkpointer once,
-within the guarded store's own read bound (or `HISTORY_READ_SECONDS` for a store
-without one), and never starts a turn.
+within the guarded store's own bounds (its connect on first use plus its read; or
+`HISTORY_READ_SECONDS` for a store without them), and never starts a turn.
 
 Contract (sent to the page session; `docs/sections/api-and-frontend.md`):
 
@@ -32,8 +32,10 @@ from src.state.guard import GuardedSaver, StateStoreError
 from src.telemetry.redaction import MAX_STRING_CHARS, Redactor
 
 # The bound on a history read through a store without its own bound. A guarded store
-# bounds its reads itself (src/state/guard.py READ_SECONDS); the route then waits that
-# long plus GUARD_MARGIN_SECONDS, so the guard's own timeout fires and is recorded.
+# bounds its calls itself (src/state/guard.py READ_SECONDS): on first use it builds
+# its client within one read bound and then reads within another, so the route waits
+# twice that bound plus GUARD_MARGIN_SECONDS, and the guard's own timeout always fires
+# first and is recorded (review findings B4 and F4).
 HISTORY_READ_SECONDS: Final = 5.0
 GUARD_MARGIN_SECONDS: Final = 1.0
 HISTORY_MESSAGES_RETURNED: Final = 40
@@ -98,9 +100,10 @@ async def session_history(
         config: Any = {"configurable": {"thread_id": session_id}}
         bound = HISTORY_READ_SECONDS
         if isinstance(checkpointer, GuardedSaver):
-            # The guard bounds the read itself and records a timeout, so a 503 here
-            # matches what /health says; this bound only backs it up (review B4).
-            bound = checkpointer.read_seconds + GUARD_MARGIN_SECONDS
+            # The guard bounds the connect and the read itself and records a timeout,
+            # so a 503 here matches what /health says; this bound only backs it up,
+            # cold store included (review findings B4 and F4).
+            bound = 2 * checkpointer.read_seconds + GUARD_MARGIN_SECONDS
         try:
             snapshot = await asyncio.wait_for(runtime.graph.aget_state(config), bound)
         except asyncio.CancelledError:

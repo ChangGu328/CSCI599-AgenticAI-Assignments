@@ -90,3 +90,28 @@ async def test_a_read_past_the_guard_bound_is_a_recorded_failure(
     # The guard's own timeout fired, so /health's store status agrees with the 503.
     assert store.status()["failing"] == ["read"]
     assert store.status()["last"]["read"]["error_kind"] == "TimeoutError"
+
+
+@pytest.mark.asyncio
+async def test_a_cold_store_slow_to_connect_and_to_read_is_shown(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review finding F4: the first request on a new instance builds the store's client
+    (within one read bound) and then reads (within another); the route waits for both.
+    Scaled down: a 2.0 s guard bound, a 1.6 s client build, and 1.6 s reads."""
+    import time
+
+    api, inner, _ = await stored_session(tmp_path, read_seconds=2.0)
+
+    def slow_factory() -> SlowReads:
+        time.sleep(1.6)
+        return inner
+
+    cold = GuardedSaver(slow_factory, backend="firestore", durable=True, read_seconds=2.0)
+    api.world.graph.checkpointer = cold  # a new instance: nothing built yet
+    inner.delay = 1.6
+    async with client(api.app) as http:
+        response = await http.get(f"/api/sessions/{SESSION}/messages")
+    assert response.status_code == 200, response.text
+    assert len(response.json()["messages"]) == 2
+    assert cold.status()["failing"] == []
