@@ -294,7 +294,10 @@ button:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visi
   border-bottom: 1px solid var(--border);
 }
 .routing-table th { color: var(--muted); font-weight: 600; }
-.routing-table td.why { color: var(--muted); min-width: 14rem; }
+.routing-table td { overflow-wrap: anywhere; }
+.routing-table tr.call-row td { border-bottom: 0; }
+.routing-table tr.why-row td { color: var(--muted); padding-top: 0; }
+.routing-table .other-candidates { display: block; margin-top: 0.15rem; }
 .provider { font-weight: 600; }
 .provider-google { color: #1a73e8; }
 .provider-openai { color: #10a37f; }

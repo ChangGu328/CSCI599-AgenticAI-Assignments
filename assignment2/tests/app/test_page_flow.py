@@ -268,6 +268,7 @@ function snapshot() {
       agents: texts(byClass(t, "routing-agents")).join(""),
       hops: byClass(t, "routing-hops").flatMap((ol) => texts(ol.children)),
       memory: texts(byClass(t, "routing-memory")).join(""),
+      why: texts(byClass(t, "why")),
       meta: texts(byClass(t, "routing-meta")).join(""),
     })),
   };
@@ -854,6 +855,51 @@ def test_a_failure_after_the_answer_keeps_its_citations_in_the_meta_line() -> No
         "0.6 s | 0 hops | 2 routed LLM calls | 2 citations | answer: answered"
     )
     assert shot["citations"] == 2
+
+
+def test_the_routing_table_shows_every_full_reason_and_the_other_candidates() -> None:
+    """G19, G26: no route reason is cut (the cost comparison sits past 260 characters),
+    and each call lists the providers the router did not choose, in a full-width row."""
+    reason = (
+        "Supervisor routing: the supervisor emits a short structured routing choice, so "
+        "rule supervisor.fast selects the fast tier, whose primary is Google Gemini "
+        "gemini-3.8-flash: speed and low cost matter most for a structured routing "
+        "choice. Price per 1M tokens: $0.30 in / $2.50 out, versus OpenAI $2/$10 and "
+        "Anthropic $2/$10, which stay as fallbacks in that order."
+    )
+    assert len(reason) > 300
+    frames = [
+        trace("turn_start", query_chars=5),
+        trace("node_start", node="supervisor"),
+        trace(
+            "llm_route",
+            call_site="supervisor",
+            provider="google",
+            model="gemini-3.8-flash",
+            dimension="cost",
+            rule_id="supervisor.fast",
+            reason=reason,
+            attempt=1,
+            candidates=[
+                {"provider": "google", "status": "selected", "note": "tier primary"},
+                {"provider": "openai", "status": "standby", "note": "eligible fallback"},
+                {"provider": "anthropic", "status": "skipped", "note": "circuit open"},
+            ],
+        ),
+        turn_end(),
+        done(),
+    ]
+    steps = [
+        {"do": "respond", "frames": frames},
+        {"do": "send", "query": "why"},
+        {"do": "advance", "ms": 100},
+        {"do": "snapshot", "name": "why"},
+    ]
+    why = run(steps)["snapshots"]["why"]["turns"][0]["why"]
+    assert why == [
+        f"Why: {reason}Other providers: OpenAI: standby (eligible fallback); "
+        "Anthropic Claude: skipped (circuit open)"
+    ]
 
 
 # ------------------------------------------------------------------ R28

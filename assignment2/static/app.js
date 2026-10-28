@@ -1051,23 +1051,36 @@
       const calls = turn.events.filter((e) => e.type === "llm_call");
       const table = el("table", "routing-table");
       const head = el("tr");
-      for (const name of ["LLM call", "Provider and model", "Rule", "Why"]) head.appendChild(el("th", null, name));
+      // Three narrow columns that wrap, and each call's full route reason in its own
+      // full-width row with the other candidates, so nothing is cut or clipped at a
+      // laptop or phone width (G19, G26).
+      for (const name of ["LLM call", "Provider and model", "Rule"]) head.appendChild(el("th", null, name));
       table.appendChild(el("thead")).appendChild(head);
       const body = el("tbody");
       llm.forEach((r, index) => {
-        const row = el("tr");
+        const row = el("tr", "call-row");
         row.appendChild(el("td", null, `${CALL_SITES[r.call_site] || r.call_site}${r.attempt > 1 ? ` (attempt ${r.attempt})` : ""}`));
         const provider = el("td");
         provider.appendChild(el("span", `provider provider-${r.provider}`, providerName(r.provider)));
         provider.appendChild(document.createTextNode(` ${r.model}`));
         row.appendChild(provider);
         row.appendChild(el("td", null, `${r.rule_id} (${r.dimension})`));
-        const why = el("td", "why");
-        why.appendChild(document.createTextNode(shorten(r.reason, 260)));
-        if (r.reason && r.reason.length > 260) why.title = r.reason;
-        row.appendChild(why);
         row.dataset.index = String(index);
         body.appendChild(row);
+        const whyRow = el("tr", "why-row");
+        const why = el("td", "why");
+        why.colSpan = 3;
+        why.appendChild(el("span", "field", "Why: "));
+        why.appendChild(document.createTextNode(r.reason || "no reason given"));
+        const others = (r.candidates || []).filter((c) => c.provider !== r.provider || c.status !== "selected");
+        if (others.length) {
+          const line = el("span", "other-candidates");
+          line.appendChild(el("span", "field", "Other providers: "));
+          line.appendChild(document.createTextNode(others.map((c) => `${providerName(c.provider)}: ${c.status}${c.note ? ` (${c.note})` : ""}`).join("; ")));
+          why.appendChild(line);
+        }
+        whyRow.appendChild(why);
+        body.appendChild(whyRow);
       });
       table.appendChild(body);
       const wrap = el("div", "table-wrap");
