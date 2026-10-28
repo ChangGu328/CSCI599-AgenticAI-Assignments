@@ -58,18 +58,51 @@ async def test_the_turn_rate_refuses_with_429_before_any_model_call(tmp_path: Pa
 
 
 @pytest.mark.asyncio
-async def test_on_cloud_run_the_first_forwarded_hop_is_the_client(
+async def test_a_spoofed_forwarded_hop_does_not_reset_the_limit(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """On Cloud Run the client is the rightmost X-Forwarded-For hop, which Google's
+    front end appends; hops a client sends sit to its left (coordinator, ADR 0044)."""
     monkeypatch.setenv("K_SERVICE", "csci599-a2")
-    api = api_world(
-        tmp_path, corpus_scenario(), settings=fake_settings(rate_limit_turns_per_hour=1)
-    )
+    settings = fake_settings(rate_limit_turns_per_hour=1)
+    api = api_world(tmp_path, corpus_scenario(), settings=settings)
+    real = "203.0.113.9"
     async with client_for(api.app) as client:
-        a = await ask(client, "limits-session-a", **{"x-forwarded-for": "198.51.100.7, 10.0.0.1"})
-        b = await ask(client, "limits-session-b", **{"x-forwarded-for": "203.0.113.9"})
-        a_again = await ask(client, "limits-session-c", **{"x-forwarded-for": "198.51.100.7"})
-    assert (a.status_code, b.status_code, a_again.status_code) == (200, 200, 429)
+        first = await ask(client, "limits-session-a", **{"x-forwarded-for": real})
+        # The same client sends a made-up first hop: the front end still appends its
+        # real address at the right-hand end.
+        spoofed = await ask(
+            client, "limits-session-b", **{"x-forwarded-for": f"198.51.100.7, {real}"}
+        )
+        other = await ask(client, "limits-session-c", **{"x-forwarded-for": "198.51.100.7"})
+    assert (first.status_code, spoofed.status_code, other.status_code) == (200, 429, 200)
+
+
+def test_the_client_hop_setting() -> None:
+    from src.api.limits import client_address
+
+    cloud = {"K_SERVICE": "csci599-a2"}
+    header = {"x-forwarded-for": "198.51.100.7, 203.0.113.9, 192.0.2.1"}
+    assert client_address(header, "10.0.0.2", cloud) == "192.0.2.1"
+    assert client_address(header, "10.0.0.2", cloud, "rightmost") == "192.0.2.1"
+    # Behind a load balancer that appends one more hop, the client is second from right.
+    assert client_address(header, "10.0.0.2", cloud, "2") == "203.0.113.9"
+    # Fewer hops than the setting names, or no header: the socket peer.
+    assert client_address(header, "10.0.0.2", cloud, "4") == "10.0.0.2"
+    assert client_address({}, "10.0.0.2", cloud) == "10.0.0.2"
+    # Off Cloud Run the header is never read.
+    assert client_address(header, "10.0.0.2", {}) == "10.0.0.2"
+
+
+def test_an_invalid_client_hop_setting_falls_back_to_the_default(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from src.api.runtime import load_settings
+
+    monkeypatch.setenv("RATE_LIMIT_CLIENT_HOP", "leftmost")
+    loaded = load_settings()
+    assert loaded.settings.rate_limit_client_hop == "rightmost"
+    assert "rate_limit_client_hop" in loaded.rejected
 
 
 @pytest.mark.asyncio

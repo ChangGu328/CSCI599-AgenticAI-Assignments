@@ -478,7 +478,9 @@ def create_app(
         session_id = body.session_id or new_session_id()
         turn_id = uuid4().hex[:12]
         peer = request.client.host if request.client else None
-        client = client_address(request.headers, peer, os.environ)
+        client = client_address(
+            request.headers, peer, os.environ, settings_info.settings.rate_limit_client_hop
+        )
         refusal = limits.check(client)
         if refusal is not None:
             return JSONResponse(

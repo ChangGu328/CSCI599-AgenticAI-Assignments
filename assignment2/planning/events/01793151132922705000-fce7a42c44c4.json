@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "57a14eca08272e0199820294968498eafb063d2f",
+  "id": "01793151132922705000-fce7a42c44c4",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Correction to the previous event: the G84 client-hop amendment is recorded in a new ADR 0045 (planning/decisions/0045-g84-client-hop-and-effective-ceiling.md, snapshot adr-0045-snapshot-20261028.md), not in ADR 0044 and not with an ADR 0044 snapshot. ADR 0044 is linked evidence; an in-place edit made workflow.py check fail (evidence changed after recording), so the edit was reverted before any commit and ADR 0044 equals its committed version.",
+  "timestamp_utc": "2026-10-28T01:32:12.922716+00:00"
+}

@@ -1,4 +1,4 @@
-"""Lenient usage limits on the public chat route (rubric audit G84, ADR 0044).
+"""Lenient usage limits on the public chat route (rubric audit G84, ADRs 0044 and 0045).
 
 The deployed service is public and unauthenticated (owner decision of
 2026-10-27T23:45:48Z). Two limits keep a quota or a budget from running out before
@@ -7,16 +7,20 @@ blocked:
 
 - a per-client turn rate: at most `RATE_LIMIT_TURNS_PER_HOUR` chat turns started in
   any sliding hour per client address. On Cloud Run (`K_SERVICE` set) the address is
-  the first `X-Forwarded-For` hop; elsewhere it is the socket peer. The first hop is
-  whatever the client sent if it sent its own header, so this limit is a courtesy
-  bound; the spend ceiling is the hard one;
+  read from `X-Forwarded-For` at `RATE_LIMIT_CLIENT_HOP`: `rightmost` (the default)
+  is the address Google's front end saw and appended, which a client cannot choose;
+  an integer N is the N-th hop from the right (1 is the rightmost), for a load
+  balancer that appends one more hop. Hops a client sends itself sit to the left and
+  are ignored. Elsewhere the address is the socket peer;
 - a daily spend ceiling: once the `llm_call` trace costs of this UTC day (from the
   dated price table, `src.llm.pricing`) reach `DAILY_SPEND_LIMIT_USD`, new turns are
   refused until 00:00 UTC. A turn already running always finishes.
 
 A refused request gets HTTP 429 with `Retry-After` and a plain message before any
 stream opens, so no model is called and nothing hangs. 0 turns either limit off.
-Both counters live in this process: with several instances, each has its own.
+Both counters live in this process: with several instances, each has its own, so the
+effective daily ceiling is max-instances times `DAILY_SPEND_LIMIT_USD` (`/health`
+says `scope: "this instance"`).
 """
 
 from __future__ import annotations
@@ -52,13 +56,30 @@ class Refusal:
         }
 
 
-def client_address(headers: Mapping[str, str], peer: str | None, environ: Mapping[str, str]) -> str:
-    """The client's address: the first X-Forwarded-For hop on Cloud Run, else the peer."""
+def hop_index(setting: str) -> int:
+    """`RATE_LIMIT_CLIENT_HOP` as a position from the right (1 is the rightmost)."""
+    value = setting.strip().lower()
+    if value == "rightmost":
+        return 1
+    if value.isdigit() and int(value) >= 1:
+        return int(value)
+    raise ValueError("RATE_LIMIT_CLIENT_HOP must be 'rightmost' or a positive integer.")
+
+
+def client_address(
+    headers: Mapping[str, str],
+    peer: str | None,
+    environ: Mapping[str, str],
+    hop: str = "rightmost",
+) -> str:
+    """The client's address: on Cloud Run the `X-Forwarded-For` hop at `hop` (counted
+    from the right, where the front end appends what it saw), else the socket peer.
+    A header with fewer hops falls back to the peer."""
     if environ.get("K_SERVICE"):
-        forwarded = headers.get("x-forwarded-for", "")
-        first = forwarded.split(",", 1)[0].strip()
-        if first:
-            return first[:MAX_CLIENT_CHARS]
+        hops = [h.strip() for h in headers.get("x-forwarded-for", "").split(",") if h.strip()]
+        index = hop_index(hop)
+        if len(hops) >= index:
+            return hops[-index][:MAX_CLIENT_CHARS]
     return (peer or "unknown")[:MAX_CLIENT_CHARS]
 
 

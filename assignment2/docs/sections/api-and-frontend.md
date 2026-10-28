@@ -48,17 +48,19 @@ body, "Send the body as JSON with the header Content-Type: application/json."); 
 rejected input is never echoed. A second request for a session whose
 answer is still streaming gets HTTP 409 with a message that suggests Reset.
 
-Usage limits (rubric audit G84, owner decision of 2026-10-27T23:45:48Z, ADR 0044)
+Usage limits (rubric audit G84, owner decision of 2026-10-27T23:45:48Z, ADRs 0044, 0045)
 are checked after the body and before the session: a client address (on Cloud Run
-the first `X-Forwarded-For` hop, otherwise the socket peer) may start
-`RATE_LIMIT_TURNS_PER_HOUR` turns (60) in any sliding hour, and once the day's
+the `X-Forwarded-For` hop at `RATE_LIMIT_CLIENT_HOP`, by default the rightmost one,
+which Google's front end appends and a client cannot choose; otherwise the socket
+peer) may start `RATE_LIMIT_TURNS_PER_HOUR` turns (60) in any sliding hour, and once the day's
 estimated model cost (the `llm_call` trace costs, from the dated price table)
 reaches `DAILY_SPEND_LIMIT_USD` (5.00), new turns are refused until 00:00 UTC; a turn
 already running always finishes. A refused request gets HTTP 429 with `Retry-After`
 and `{"error": "rate_limited" | "spend_limit_reached", "message", "retry_after_seconds"}`
 before any stream opens, so no model is called. 0 turns a limit off. Both counters
-are per instance. A client can send its own first `X-Forwarded-For` hop, so the rate
-is a courtesy bound and the spend ceiling is the hard one.
+are per instance, so the effective daily ceiling is max-instances times
+`DAILY_SPEND_LIMIT_USD`. Hops a client sends itself sit left of the one the front end
+appends, so a made-up header does not reset the rate.
 
 A valid request gets `200 text/event-stream` with these headers: `Cache-Control:
 no-cache, no-store, no-transform`, `X-Accel-Buffering: no`, `X-Session-Id`, and

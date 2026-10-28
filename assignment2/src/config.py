@@ -88,6 +88,9 @@ class Settings(BaseSettings):
     # Usage limits on the public chat route (ADR 0044); 0 turns a limit off. Both are
     # per instance, and lenient so graders who share an address are not blocked.
     rate_limit_turns_per_hour: int = Field(default=60, ge=0)
+    # Which X-Forwarded-For hop names the client on Cloud Run: "rightmost" (what
+    # Google's front end saw) or N, the N-th hop from the right.
+    rate_limit_client_hop: str = "rightmost"
     daily_spend_limit_usd: float = Field(default=5.0, ge=0)
 
     # Durable conversation state.
@@ -113,6 +116,14 @@ class Settings(BaseSettings):
             value = value.strip()
             return value or None
         return value
+
+    @field_validator("rate_limit_client_hop")
+    @classmethod
+    def _client_hop(cls, value: str) -> str:
+        text = value.strip().lower()
+        if text != "rightmost" and not (text.isdigit() and int(text) >= 1):
+            raise ValueError("RATE_LIMIT_CLIENT_HOP must be 'rightmost' or a positive integer.")
+        return text
 
     @field_validator("tavily_mcp_url")
     @classmethod
