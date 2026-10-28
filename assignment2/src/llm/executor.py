@@ -6,12 +6,21 @@ For every attempt the executor first decides (`route` or `reroute`), then hands 
 `llm_route` payload (T-ROUTE-02). A provider error, a timeout, a refusal, or an
 empty or invalid response moves to the next healthy provider in the tier's fixed
 order (T-ROUTE-05). No provider is tried twice in one call.
+
+Every attempt is charged once, when it ends, to the spend meter of the running turn
+(`SPEND_METER`, set by the chat route for the daily spend ceiling, ADR 0044):
+reported usage as reported, and an attempt that reported none (cancelled because the
+client left or the server stopped, cut by a time limit, or whose output was rejected
+before usage came back) by its estimated prompt and the text it streamed, because
+the provider still billed the input (review finding B10).
 """
 
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import inspect
+import math
 import time
 from collections.abc import (
     AsyncGenerator,
@@ -19,9 +28,11 @@ from collections.abc import (
     Awaitable,
     Callable,
     Coroutine,
+    Iterator,
     Mapping,
     Sequence,
 )
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from typing import Any, Literal
@@ -50,6 +61,20 @@ from src.llm.usage import TokenUsage, normalize_usage
 
 ModelFactory = Callable[[Provider], BaseChatModel]
 RouteListener = Callable[[RouteDecision], Awaitable[None] | None]
+SpendMeter = Callable[[float], None]
+# The running turn's spend meter; tasks the turn starts inherit it.
+SPEND_METER: ContextVar[SpendMeter | None] = ContextVar("a2_spend_meter", default=None)
+
+
+@contextlib.contextmanager
+def spend_meter(meter: SpendMeter | None) -> Iterator[None]:
+    """Charge every attempt made in this context (and the tasks it starts) to `meter`."""
+    token = SPEND_METER.set(meter)
+    try:
+        yield
+    finally:
+        with contextlib.suppress(ValueError):  # closed from another context
+            SPEND_METER.reset(token)
 
 
 class Timeouts(BaseModel):
@@ -376,6 +401,24 @@ class LLMExecutor:
         elif failure.counts_toward_circuit:
             self.breaker.record_failure(decision.provider)
 
+    def _charge(self, decision: RouteDecision, state: _AttemptState, signals: RouteSignals) -> None:
+        """Charge one finished attempt to the turn's spend meter; never raises."""
+        meter = SPEND_METER.get()
+        if meter is None:
+            return
+        try:
+            usage = state.usage
+            if not usage.reported:
+                usage = TokenUsage(
+                    input_tokens=signals.input_tokens,
+                    output_tokens=math.ceil(state.emitted_chars / 4),
+                )
+            cost = estimate_cost(decision.provider, decision.model, usage, self._today())
+            if cost is not None and cost.usd > 0:
+                meter(cost.usd)
+        except Exception:  # noqa: BLE001 - accounting never fails a model call
+            return
+
     # ------------------------------------------------------------ non-streaming
 
     async def _run(
@@ -403,19 +446,23 @@ class LLMExecutor:
             routes.append(decision)
             await _notify(on_route, decision)
             state = _AttemptState(started=self._clock())
+            current = decision
             try:
-                value, message = await attempt(
-                    self._model(decision.provider), decision, limits, state
-                )
-            except asyncio.CancelledError:
-                raise
-            except Exception as exc:  # noqa: BLE001 - every provider failure falls back
-                failure = self._classify(exc, cut)
-                attempts.append(self._record(decision, state, failure))
-                self._settle(decision, failure)
-                failed[decision.provider] = failure
-                decision = self._next(decision, failed, signals, routes, attempts)
-                continue
+                try:
+                    value, message = await attempt(
+                        self._model(decision.provider), decision, limits, state
+                    )
+                except asyncio.CancelledError:
+                    raise
+                except Exception as exc:  # noqa: BLE001 - every provider failure falls back
+                    failure = self._classify(exc, cut)
+                    attempts.append(self._record(decision, state, failure))
+                    self._settle(decision, failure)
+                    failed[decision.provider] = failure
+                    decision = self._next(decision, failed, signals, routes, attempts)
+                    continue
+            finally:
+                self._charge(current, state, signals)  # once, however the attempt ended
             attempts.append(self._record(decision, state, None))
             self._settle(decision, None)
             return value, message, routes, attempts
@@ -575,19 +622,24 @@ class LLMExecutor:
             chunks = self._stream_attempt(decision, messages, tools, limits, state)
             try:
                 try:
-                    async for text in chunks:
-                        yield TokenEvent(
-                            text=text, provider=decision.provider, attempt=decision.attempt
-                        )
+                    try:
+                        async for text in chunks:
+                            yield TokenEvent(
+                                text=text, provider=decision.provider, attempt=decision.attempt
+                            )
+                    finally:
+                        await chunks.aclose()
+                    if state.aggregate is None:
+                        raise EmptyResponse()
+                    message = message_chunk_to_message(state.aggregate)
+                    if not isinstance(message, AIMessage) or (
+                        not message.text and not message.tool_calls
+                    ):
+                        raise EmptyResponse()
                 finally:
-                    await chunks.aclose()
-                if state.aggregate is None:
-                    raise EmptyResponse()
-                message = message_chunk_to_message(state.aggregate)
-                if not isinstance(message, AIMessage) or (
-                    not message.text and not message.tool_calls
-                ):
-                    raise EmptyResponse()
+                    # Once, however the attempt ended: cancelled while streaming
+                    # (the client left), failed, or complete (B10).
+                    self._charge(decision, state, signals)
             except asyncio.CancelledError:
                 raise
             except Exception as exc:  # noqa: BLE001 - every provider failure falls back

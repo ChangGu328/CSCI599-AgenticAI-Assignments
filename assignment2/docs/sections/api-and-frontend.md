@@ -51,10 +51,11 @@ answer is still streaming gets HTTP 409 with a message that suggests Reset.
 Usage limits (rubric audit G84, owner decision of 2026-10-27T23:45:48Z, ADRs 0044, 0045)
 are checked after the body and before the session: a client address (on Cloud Run
 the `X-Forwarded-For` hop at `RATE_LIMIT_CLIENT_HOP`, by default the rightmost one,
-which Google's front end appends and a client cannot choose; otherwise the socket
-peer) may start `RATE_LIMIT_TURNS_PER_HOUR` turns (60) in any sliding hour, and once the day's
-estimated model cost (the `llm_call` trace costs, from the dated price table)
-reaches `DAILY_SPEND_LIMIT_USD` (5.00), new turns are refused until 00:00 UTC; a turn
+which Google's front end appends and a client cannot choose, counted over every field
+line of a repeated header (review finding B11); otherwise the socket peer) may start `RATE_LIMIT_TURNS_PER_HOUR` turns (60) in any sliding hour, and once the day's
+estimated model cost (every model attempt, charged when it ends, from the dated
+price table; an attempt cut short because the client left is charged its estimated
+prompt, review finding B10) reaches `DAILY_SPEND_LIMIT_USD` (5.00), new turns are refused until 00:00 UTC; a turn
 already running always finishes. A refused request gets HTTP 429 with `Retry-After`
 and `{"error": "rate_limited" | "spend_limit_reached", "message", "retry_after_seconds"}`
 before any stream opens, so no model is called. 0 turns a limit off. Both counters

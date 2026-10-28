@@ -12,9 +12,13 @@ blocked:
   an integer N is the N-th hop from the right (1 is the rightmost), for a load
   balancer that appends one more hop. Hops a client sends itself sit to the left and
   are ignored. Elsewhere the address is the socket peer;
-- a daily spend ceiling: once the `llm_call` trace costs of this UTC day (from the
-  dated price table, `src.llm.pricing`) reach `DAILY_SPEND_LIMIT_USD`, new turns are
-  refused until 00:00 UTC. A turn already running always finishes.
+- a daily spend ceiling: once the estimated cost of this UTC day's model attempts
+  (from the dated price table, `src.llm.pricing`) reaches `DAILY_SPEND_LIMIT_USD`,
+  new turns are refused until 00:00 UTC. A turn already running always finishes.
+  Each attempt is charged when it ends (`src.llm.executor.SPEND_METER`): its reported
+  usage, or for one that ended without usage (the client left, the server stopped,
+  a time limit cut it) its estimated prompt and the text it streamed (review
+  finding B10).
 
 A refused request gets HTTP 429 with `Retry-After` and a plain message before any
 stream opens, so no model is called and nothing hangs. 0 turns either limit off.
