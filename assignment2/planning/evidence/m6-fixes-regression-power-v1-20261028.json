@@ -1,0 +1,105 @@
+{
+  "captured_at_utc": "2026-10-28T07:01:43.693500+00:00",
+  "check": "Regression power of the a2/m6-fixes changes (faf028b review findings B1 to B23 and the suite-A causes), measured as in v1 to v4: a git archive of main 02d9a38 with its own .venv, each new test file copied in, run once, and removed.",
+  "base": "02d9a38 (main after PR #31; the frozen M6 code faf028b plus the freeze record and suite A)",
+  "head": "cb9372e",
+  "fixes": [
+    {
+      "items": "B6",
+      "commit": "e6c96a3",
+      "tests": "tests/app/test_m6_url_chain_scrub.py (8)",
+      "on_base": "7 failed (RecursionError in scrub, deep_scrub, Tracer.emit and the SSE encoder for each chain; the turn ends with turn_failed RecursionError and nothing is stored; the stop-character set does not exist), 1 passed (the credential-parity control)",
+      "on_head": "8 passed"
+    },
+    {
+      "items": "B3, B8",
+      "commit": "b478b2d",
+      "tests": "tests/app/test_m6_stored_citation_scrub.py (2)",
+      "on_base": "2 failed: the configured key is found at messages[1].additional_kwargs.citations[0].title of the stored checkpoint",
+      "on_head": "2 passed"
+    },
+    {
+      "items": "B7",
+      "commit": "1fdea2e",
+      "tests": "tests/app/test_m6_scrub_in_write_guard.py (2)",
+      "on_base": "2 failed: the scrub's exception escapes aput, and the turn ends with turn_failed (ScrubFailure)",
+      "on_head": "2 passed"
+    },
+    {
+      "items": "B5",
+      "commit": "edab222",
+      "tests": "tests/app/test_m6_answer_round_preamble.py (2); tests/app/test_m6_loop_guard.py cut case updated to the corrected behavior (5 calls, the last without tools)",
+      "on_base": "2 failed: the agent's answer is the preamble 'Let me check one more source before answering.'",
+      "on_head": "2 passed; test_m6_loop_guard.py 5 passed"
+    },
+    {
+      "items": "B2",
+      "commit": "dc5d9d0",
+      "tests": "tests/app/test_m6_in_run_read.py (3); tests/app/test_fault_matrix.py row state-read-in-run-error (startup, request, shutdown); test_m6_state_degrade.py read-back double counts one pre-turn read",
+      "on_base": "3 failed (turn_failed StateStoreError for a failing and a stalling in-run read; three store reads per turn); the new row's request and shutdown cells fail (turn_failed StateStoreError), its startup cell passes on both (no turn runs)",
+      "on_head": "all pass"
+    },
+    {
+      "items": "B11",
+      "commit": "7784b01",
+      "tests": "tests/app/test_m6_forwarded_lines.py (2)",
+      "on_base": "2 failed: a client's own first line gives a fresh bucket (statuses 200, 200, 200 where 200, 429, 429 is right)",
+      "on_head": "2 passed"
+    },
+    {
+      "items": "B12",
+      "commit": "5a51503",
+      "tests": "tests/app/test_m6_shutdown_drain.py (2)",
+      "on_base": "1 failed: a finished turn's citation and done are dropped and replaced by server_shutting_down; the unfinished-turn control passes on both",
+      "on_head": "2 passed"
+    },
+    {
+      "items": "B4",
+      "commit": "b6f0b88",
+      "tests": "tests/app/test_m6_history_bound.py (2)",
+      "on_base": "2 failed: a 503 for a read within the guard's bound; no recorded read failure for a read past it",
+      "on_head": "2 passed"
+    },
+    {
+      "items": "B10",
+      "commit": "cd3b3c8",
+      "tests": "tests/app/test_m6_spend_meter.py (1); tests/app/test_m6_spend_meter_attempts.py (5)",
+      "on_base": "test_m6_spend_meter.py: 1 failed (spent_today_usd equals the completed calls only, 0.000825); test_m6_spend_meter_attempts.py cannot be collected on 02d9a38 (spend_meter does not exist there)",
+      "on_head": "6 passed"
+    },
+    {
+      "items": "B1, B13, B20, B9, B14, B15, B16, B17, B18, B19, B21, B22, B23, A01-c4",
+      "commit": "4a9fafb",
+      "tests": "tests/app/test_m6_heldout_fixes.py (22)",
+      "on_base": "22 failed (run in the 02d9a38 export, independently of the subagent's own plugin check)",
+      "on_head": "22 passed; with test_m6_heldout_runner.py and test_m6_freeze_scope.py, 31 passed"
+    },
+    {
+      "items": "A04-c2, A08-c1",
+      "commit": "c514737",
+      "tests": "tests/app/test_m6_pep_header_facts.py (4)",
+      "on_base": "4 failed: no Python versions in DocumentInfo, no header facts in search_corpus, get_document without the version, prompts without the rule",
+      "on_head": "4 passed"
+    },
+    {
+      "items": "test fix",
+      "commit": "cb9372e",
+      "tests": "tests/app/test_tavily_rate_limit.py (HTTP-date case)",
+      "on_base": "not applicable: the failure it removes is timing-dependent (the 47801c7 standalone-export run reached the case after its collection-time date had passed)",
+      "on_head": "17 passed"
+    }
+  ],
+  "probes": {
+    "source": "the coordinator's review probes (read-only, outside the repository), rerun from copies in this session's scratchpad",
+    "rerun_on_the_fix": [
+      "B5: orch/probe_g1_preamble.py and verify-g1-preamble/probe_summary_preamble.py: the agent answer is the real answer, from a fifth call without tools",
+      "B2: verify-second-read/test_verify_in_run_read.py and state/test_probe_second_read.py: a failing or 0.6 s in-run read leaves the turn completed with memory; the every-second-read probe now fails the read-back after the write (state_save not_checked), and the turn still completes",
+      "B12: shutdown-queued-drop/probe_event_stream.py: every case ends with the turn's own done (completed)",
+      "B4: state/test_probe_history_bound.py gives 200 for a 6 s read; verify-history-bound asserts the defect (503 at 6 s), and that assertion now fails because the route answers 200",
+      "B10: verify-spend-undercount (a real OpenAI client against the labeled fake provider on 127.0.0.1, in a network-deny sandbox): leave case spent 0.2002 on faf028b, 0.201024 on the fix (the cut final-answer call is charged by its estimated prompt); mismatch case 0.2002 on faf028b, 0.204012 on the fix (three rejected structured-output attempts charged). The double reports 100,000 prompt tokens whatever the prompt, which the estimate cannot know.",
+      "Evaluator: a copy of verify-new-session-e2e (run by the subagent): two cases share a session and the judge input names new_session"
+    ],
+    "not_rerun": "B6 (orch/probe_p3_*.py), B3/B8, B7, B11: the new tests reproduce those probes' scenarios directly (the same inputs and checks)."
+  },
+  "firestore_emulator": "planning/evidence/m6-fixes-firestore-emulator-v1-20261028.json: the conformance suite, cross-process durability, and the state checks pass with the B2 and B7 guard changes"
+}
