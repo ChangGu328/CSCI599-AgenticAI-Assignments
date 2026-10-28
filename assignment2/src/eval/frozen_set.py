@@ -74,10 +74,23 @@ def load_frozen_set(path: Path) -> dict[str, Any]:
     return dict(data)
 
 
+# Frozen sets that a later freeze replaced: the runner refuses them (ADR 0068). The v1
+# set's R20 asked for the same facts as a development query; v2 replaces only R20.
+SUPERSEDED_SETS: Final[dict[str, str]] = {
+    "6daffb7e091c29e5ac723b93519d8cbb1a4f9fdfd9823917636f256622a03476": (
+        "evaluation/m9/ragas_questions.json (v1) is superseded by "
+        "evaluation/m9/ragas_questions_v2.json"
+    ),
+}
+
+
 def verify_freeze(path: Path, freeze_record: Path) -> str:
-    """The set's SHA-256, after checking that it equals the freeze record's."""
+    """The set's SHA-256, after checking that it equals the freeze record's and that
+    no later freeze superseded it."""
     record = json.loads(freeze_record.read_text(encoding="utf-8"))
     digest = sha256_of(path)
+    if digest in SUPERSEDED_SETS:
+        raise FrozenSetError(f"Superseded set: {SUPERSEDED_SETS[digest]}.")
     if record.get("questions_sha256") != digest:
         raise FrozenSetError("The set's SHA-256 differs from the freeze record.")
     return digest

@@ -1,11 +1,11 @@
 """RAGAS evaluation of the deployed graph path, and the per-provider comparison (M9a).
 
     uv run --frozen python -m src.eval.ragas_eval --validate \
-        --questions evaluation/m9/ragas_questions.json --report <fresh evidence path>
+        --questions evaluation/m9/ragas_questions_v2.json --report <fresh evidence path>
     uv run --frozen python -m src.eval.ragas_eval --plan \
-        --questions evaluation/m9/ragas_questions.json --freeze-record <freeze record>
+        --questions evaluation/m9/ragas_questions_v2.json --freeze-record <freeze record>
     uv run --frozen python -m src.eval.ragas_eval --online --env-file <.env> \
-        --questions evaluation/m9/ragas_questions.json --freeze-record <freeze record> \
+        --questions evaluation/m9/ragas_questions_v2.json --freeze-record <freeze record> \
         --max-usd <hard cap> --report <fresh evidence path> --samples <fresh path>
 
 `--validate` makes no call: it checks the set's shape, that every `(pep, section)`

@@ -18,14 +18,16 @@ numbers says so.
 
 ### 1.1 Question set
 
-- `evaluation/m9/ragas_questions.json`: 25 questions over the PEP corpus, each with a
-  reference answer and the `(PEP, section)` pairs that support it: 11 fact, 5
+- `evaluation/m9/ragas_questions_v2.json`: 25 questions over the PEP corpus, each
+  with a reference answer and the `(PEP, section)` pairs that support it: 11 fact, 5
   rationale, 5 multi-PEP, and 4 summary questions, over at least 24 different main
   PEPs. About half name the PEP number; the rest describe the topic only.
 - Frozen before any scored call by SHA-256
-  `6daffb7e091c29e5ac723b93519d8cbb1a4f9fdfd9823917636f256622a03476`
-  (`planning/evidence/m9a-ragas-set-freeze-20261028.json`). The runner refuses any
-  other file.
+  `20995cfb698a893894ea375bc12b2077b59b1c93b3c27556aca064a4981c8a1b`
+  (`planning/evidence/m9a-ragas-set-freeze-v2-20261028.json`). The runner refuses any
+  other file, including the superseded first freeze (`ragas_questions.json`), whose
+  R20 asked for the same facts as a development query; v2 replaces only that
+  question.
 - Written by an independent agent: a separate Claude Code CLI process in a fresh
   folder holding only the task text (`evaluation/m9/author_task.md`), the corpus
   manifest, and the 711 PEP texts. It ran with `--restricted` and only the file
@@ -45,8 +47,10 @@ numbers says so.
   replace 8 questions that asked for the same facts as development or acceptance
   questions. A wider check before the run (whole-PEP and parent-heading labels, and
   PEP labels for the `evaluation/m4` queries) found that R20 asks for the same facts
-  as a development query about PEP 701; its disposition is in
-  `planning/evidence/m9a-ragas-overlap-review-round3-20261028.json`.
+  as a development query about PEP 701
+  (`planning/evidence/m9a-ragas-overlap-review-round3-20261028.json`). The same
+  isolated author replaced R20 with a question on PEPs 318 and 3129, outside every
+  PEP the development sets use; the new set passed the same checks.
 
 ### 1.2 What is scored: the deployed path
 
@@ -163,13 +167,13 @@ configuration will appear in Section 2.
 
 ```sh
 uv run --frozen python -m src.eval.ragas_eval --validate \
-    --questions evaluation/m9/ragas_questions.json
+    --questions evaluation/m9/ragas_questions_v2.json
 uv run --frozen python -m src.eval.ragas_eval --plan \
-    --questions evaluation/m9/ragas_questions.json \
-    --freeze-record planning/evidence/m9a-ragas-set-freeze-20261028.json
+    --questions evaluation/m9/ragas_questions_v2.json \
+    --freeze-record planning/evidence/m9a-ragas-set-freeze-v2-20261028.json
 uv run --frozen python -m src.eval.ragas_eval --online --env-file .env \
-    --questions evaluation/m9/ragas_questions.json \
-    --freeze-record planning/evidence/m9a-ragas-set-freeze-20261028.json \
+    --questions evaluation/m9/ragas_questions_v2.json \
+    --freeze-record planning/evidence/m9a-ragas-set-freeze-v2-20261028.json \
     --max-usd <cap> --report <fresh path> --samples <fresh path>
 ```
 

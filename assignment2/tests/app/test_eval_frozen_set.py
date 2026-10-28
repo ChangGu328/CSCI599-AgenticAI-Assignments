@@ -28,8 +28,11 @@ from src.eval.frozen_set import (
 from src.eval.report import metric_summary, percentile, routing_distribution
 
 ROOT = Path(__file__).resolve().parents[2]
-SET = ROOT / "evaluation" / "m9" / "ragas_questions.json"
-FREEZE = ROOT / "planning" / "evidence" / "m9a-ragas-set-freeze-20261028.json"
+# The set the scored run uses (v2, ADR 0068) and the superseded v1 with its records.
+SET = ROOT / "evaluation" / "m9" / "ragas_questions_v2.json"
+FREEZE = ROOT / "planning" / "evidence" / "m9a-ragas-set-freeze-v2-20261028.json"
+SET_V1 = ROOT / "evaluation" / "m9" / "ragas_questions.json"
+FREEZE_V1 = ROOT / "planning" / "evidence" / "m9a-ragas-set-freeze-20261028.json"
 
 
 def test_committed_set_matches_its_freeze_record_and_shape() -> None:
@@ -45,9 +48,20 @@ def test_committed_set_matches_its_freeze_record_and_shape() -> None:
             assert path.read_bytes().isascii(), path
 
 
+def test_the_superseded_v1_set_is_refused_and_differs_only_in_r20() -> None:
+    # ADR 0068: v1 stays unchanged with its records, but the runner refuses it.
+    with pytest.raises(FrozenSetError, match="Superseded"):
+        verify_freeze(SET_V1, FREEZE_V1)
+    old = load_frozen_set(SET_V1)["questions"]
+    new = load_frozen_set(SET)["questions"]
+    assert [a["id"] for a, b in zip(old, new, strict=True) if a != b] == ["R20"]
+    record = json.loads(FREEZE.read_text(encoding="utf-8"))
+    assert record["supersedes"]["questions_sha256"] == sha256_of(SET_V1)
+
+
 def test_round_one_set_is_kept_but_never_frozen() -> None:
     first = ROOT / "evaluation" / "m9" / "authoring" / "ragas_questions_round1.json"
-    record = json.loads(FREEZE.read_text(encoding="utf-8"))
+    record = json.loads(FREEZE_V1.read_text(encoding="utf-8"))
     assert sha256_of(first) == record["authorship"]["rounds"][0]["set_sha256"]
     assert sha256_of(first) != record["questions_sha256"]
 
