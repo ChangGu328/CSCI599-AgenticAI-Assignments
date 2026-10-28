@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0049-snapshot-v7-20261028.md",
+      "sha256": "8f393d88c40c16bed0a5286ab5d8e6af82e0880692fdf3bec81de2d8e5ca56de"
+    }
+  ],
+  "git_commit": "e4a19f06bcad105301d21b8b818634366a26020c",
+  "id": "01793156283691842000-708f31a9da1e",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0049 revised (snapshot v7): section 8 records K8 on the page (mid-stream server_shutting_down = a turn stopped by the server with its message and the question kept; a 503 shutdown refusal retried once after Retry-After without the wake notice) and the coordinator-approved T-UI-01 test change (option A: 'nothing from another origin' checked precisely, the only http(s) text pinned to example labels, a 21-case mutation proof, and the example click proven to fill the box only).",
+  "timestamp_utc": "2026-10-28T02:58:03.691868+00:00"
+}

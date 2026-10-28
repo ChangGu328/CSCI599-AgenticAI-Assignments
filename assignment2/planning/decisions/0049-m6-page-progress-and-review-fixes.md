@@ -14,7 +14,10 @@
   revision v5). Item H was specialized to a2-m6's G70 shapes and the Summary-URL example
   added
   ([prompt record](../prompts/2026-10-28T014437Z-m6-h-g70-shapes-and-url-example.md);
-  revision v6).
+  revision v6). Section 8 (K8 server shutdown and the coordinator-approved T-UI-01 test
+  change) was added
+  ([prompt record](../prompts/2026-10-28T020253Z-m6-k8-shutdown-and-t-ui-01-option-a.md);
+  revision v7).
 - Relevant milestone: M6 (page). Findings R24 and the coordinator's review of `f1816c4`
   (F1 to F21, C22 to C25, in `review.json` file order). Checks T-UI-02, T-UI-03, T-UI-04,
   T-UI-06, T-UI-07.
@@ -241,6 +244,46 @@ statements supersede them.
   - The doubles harness scripts labeled Summary turns in a2-m6's shapes (a page read,
     an unreadable page, a failed read, pasted text) and a stream of values a2-m6 does
     not send, because this branch's graph has no `tavily_extract` path.
+
+## 8. Server shutdown (K8) and the T-UI-01 test change
+
+- **K8, a server shutdown (a2-m6 ADR 0046 at `67446e7`).** Mid-stream, an `error`
+  frame with code `server_shutting_down` (then `done` with status `error`) marks the
+  turn stopped by the server: the message shows as "Stopped: ...", the status reads
+  "Stopped by a server restart after N s.", progress lines go, markers are inert, the
+  Citations panel says a server restart stopped the answer before its sources were
+  sent (never "sources appear here"), the trace notes it, the tab's turn count is
+  unchanged, and the question goes back in the box; a stream cut right after the
+  error frame reads the same, with no extra connection error. A new turn refused
+  with 503 `server_shutting_down` shows the message in the turn's status ("Trying
+  again in 5 s..."), never the cold-start notice (any response ends it, R16), waits
+  `Retry-After` (a missing value means 5 s; above 30 s the page does not wait) in a
+  wait that Stop or Reset ends at once, and sends once more. A second refusal shows
+  the message like other refusals and keeps the question. The doubles harness serves
+  both cases ("simulate server restart", "simulate shutting down", "simulate brief
+  shutdown").
+- **T-UI-01, an M5 test change the coordinator approved (2026-10-28, about 02:0xZ as
+  written; option A).** The static-page test asserted that `index.html` holds no
+  `http://` or `https://` text at all; its own comment states the intent, "nothing
+  from another origin". The Summary-URL example's label (G70) holds an `https://` URL,
+  so the assertion now tests that intent precisely:
+  - no `src`, `href`, `action`, `formaction`, `srcset`, `poster`, or `data` attribute
+    reaches another origin (absolute or protocol-relative), no `style` attribute holds
+    `url()`, and no other attribute holds an http(s) URL;
+  - no `<base>`, no `<meta http-equiv="refresh">`, the script and stylesheet lists
+    stay exactly `static/app.js` and `static/styles.css`, and no inline `<style>` or
+    `styles.css` uses `@import` or a remote `url()`;
+  - `app.js` code still names no http(s) URL;
+  - the only http(s) text is the label of a `class="example"` button, pinned to the
+    exact list `EXAMPLE_URLS`; any other occurrence, a comment included, fails.
+
+  A parametrized mutation test adds 21 ways to another origin to today's page (the
+  coordinator's four first: an external script, an external stylesheet, an `http`
+  image, a URL in another element) and shows that each one fails the check. Applied
+  to the real files, those four make the T-UI-01 test fail too. A page-flow test
+  shows that clicking the URL example only fills the question box: no navigation and
+  no fetch beyond `health` and, once sent, `api/chat`. Mutations that fetch the URL or
+  navigate to it on click make that test fail.
 
 ## Consequences
 

@@ -211,7 +211,10 @@ and JavaScript, with no framework, no build step, and no external asset.
   session, while a reload after Reset starts from the new, empty session (an expired
   or unreadable session is explained in a notice); a usage-limit refusal (too many
   turns from one address, or the daily spending ceiling) shows its message and keeps
-  the question in the box; server, stream, and network errors are shown in
+  the question in the box; a server that is restarting stops the running answer
+  with a plain message (the turn counts as stopped and the question goes back in the
+  box) and refuses a new one with 503, which the page shows and tries once more after
+  the server's Retry-After; server, stream, and network errors are shown in
   the turn; a notice explains a slow first byte (a cold start) after 4 seconds, but
   not once the server has answered, so not while the page retries a busy reply after
   its own Stop; the status line names the current step and its elapsed time; a
@@ -234,7 +237,7 @@ and JavaScript, with no framework, no build step, and no external asset.
 
 | Check | Where |
 | --- | --- |
-| T-UI-01 vanilla static page served by FastAPI | `tests/app/test_api_app.py` |
+| T-UI-01 vanilla static page served by FastAPI, nothing from another origin (the only URL text is an example's label) | `tests/app/test_api_app.py`, `tests/app/test_page_flow.py` |
 | Page renderer, SSE reader, and turn flow (Node, skipped without `node`) | `tests/app/test_page_render.py`, `tests/app/test_page_flow.py`; labeled doubles harness: `tests/app/test_ui_doubles_harness.py` |
 | Audit fixes (ADR 0036) | `tests/app/test_api_audit_fixes.py` |
 | T-UI-05 frame contract, `error` then `done` | `tests/app/test_api_sse.py` |
