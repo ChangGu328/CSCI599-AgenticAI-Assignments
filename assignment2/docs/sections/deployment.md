@@ -104,7 +104,7 @@ re-raised SIGTERM exits with code 0.
 ## Size, memory, and start time (local, provisional)
 
 Measured on this Mac with the native linux/arm64 image under `--memory 1g --cpus 1`
-(`planning/evidence/m7-provisional-checks-v2-20261028.json`). Cloud Run runs
+(`planning/evidence/m7-provisional-checks-v3-20261028.json`). Cloud Run runs
 linux/amd64 and is measured again in M8.
 
 | Measure | Value |
