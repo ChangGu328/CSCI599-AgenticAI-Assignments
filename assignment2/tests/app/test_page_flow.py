@@ -2400,14 +2400,49 @@ def test_a_token_reset_shows_one_fresh_progress_line_not_the_old_list() -> None:
     assert "A first answer" not in turn["answer"]
 
 
-def test_the_memory_note_does_not_repeat_the_backend_label() -> None:
-    """Finding 7: a note that starts with the backend's name reads without repeating it."""
+@pytest.mark.parametrize(
+    ("backend", "durable", "text", "detail"),
+    [
+        pytest.param(
+            "memory",
+            False,
+            "In-process memory: a conversation lasts while this process runs.",
+            " - In-process memory (not durable); store ok; a conversation lasts while this "
+            "process runs.",
+            id="name_only",
+        ),
+        pytest.param(
+            "memory",
+            False,
+            "In-process memory (not durable): a conversation lasts while this process runs; "
+            "at most 500 conversations are kept, the least recently used dropped first.",
+            " - In-process memory (not durable); store ok; a conversation lasts while this "
+            "process runs; at most 500 conversations are kept, the least recently used "
+            "dropped first.",
+            id="m6_memory_detail",
+        ),
+        pytest.param(
+            "firestore",
+            True,
+            "Firestore (durable): conversations survive instance replacement and expire 30 "
+            "days after their last turn.",
+            " - Firestore (durable); store ok; conversations survive instance replacement and "
+            "expire 30 days after their last turn.",
+            id="m6_firestore_detail",
+        ),
+    ],
+)
+def test_the_memory_note_does_not_repeat_the_backend_label(
+    backend: str, durable: bool, text: str, detail: str
+) -> None:
+    """Finding 7: a note or detail that starts with the backend's name, alone or with its
+    durability as M6's own details do (src/api/runtime.py), reads without repeating it."""
     part = {
         "status": "ok",
-        "backend": "memory",
-        "durable": False,
+        "backend": backend,
+        "durable": durable,
         "store": {"status": "ok", "failing": []},
-        "note": "In-process memory: a conversation lasts while this process runs.",
+        "detail": text,
     }
     steps = [
         {"do": "health", "body": {"status": "ok", "components": {"conversation_memory": part}}},
@@ -2416,7 +2451,4 @@ def test_the_memory_note_does_not_repeat_the_backend_label() -> None:
         {"do": "snapshot", "name": "h"},
     ]
     row = run(steps)["snapshots"]["h"]["health"][0]
-    assert row["detail"] == (
-        " - In-process memory (not durable); store ok; a conversation lasts while this "
-        "process runs."
-    )
+    assert row["detail"] == detail

@@ -1995,10 +1995,13 @@
       else if (store.status === "not_used_yet") facts.push("store not used yet");
       else if (store.status) facts.push(`store ${store.status}`);
       if (part.backend === "memory" && part.sessions !== undefined) facts.push(`${plural(part.sessions, "conversation")} held${part.session_limit ? ` of ${part.session_limit}` : ""}`);
-      // A note that starts with the backend's name does not repeat it (finding 7).
+      // A note that starts with the backend's name, alone or with its durability as
+      // M6's own details do ("In-process memory (not durable): ..."), does not repeat
+      // it (finding 7).
       const note = String(part.note || part.detail || "");
-      const label = `${backend}:`.toLowerCase();
-      if (note) facts.push(backend && note.toLowerCase().startsWith(label) ? note.slice(label.length).trim() : note);
+      const labels = [durable ? `${backend} (${durable}):` : "", `${backend}:`].filter((l) => backend && l);
+      const repeated = labels.find((l) => note.toLowerCase().startsWith(l.toLowerCase()));
+      if (note) facts.push(repeated ? note.slice(repeated.length).trim() : note);
       return facts.join("; ");
     }
     return part.detail || "";
