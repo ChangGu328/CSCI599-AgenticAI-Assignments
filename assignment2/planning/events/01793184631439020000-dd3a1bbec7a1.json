@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "868288832903413542c2b481ba1f67be1e24650d",
+  "id": "01793184631439020000-dd3a1bbec7a1",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "docs/cost_analysis.md drafted on the instructor's seven-item method with the 2026-10-28 verified prices: deployed routing per role, model cost per query from M8's kept live turns and the M9a local run, ingestion embedding cost, Tavily credits, Cloud Run instance-based estimate (us-west2 Tier 2 rate, idle up to 15 minutes, free tier), and a Firestore bound from the saver design (not measured); the frozen-set live figures are marked pending the M9b live run.",
+  "timestamp_utc": "2026-10-28T10:50:31.439038+00:00"
+}
