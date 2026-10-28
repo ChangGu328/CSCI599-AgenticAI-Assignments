@@ -1,0 +1,39 @@
+{
+  "captured_at_utc": "2026-10-28T13:10:34.737199+00:00",
+  "purpose": "The local exact-head check set (ADR 0005) for a2/m10-submission at 958adae (final re-sync and release preparation, after merging origin/main 623e231), before the coordinator's export check, the owner's PROCESS_LOG, and the final ZIP.",
+  "head": "958adae7f38abca28918120aabf6d98e89b37252",
+  "base": "origin/main 623e2316545b076e041491359f006cdbb220f68d (merged in 72241ad)",
+  "recorder_runs_clean_tree": {
+    "pytest": 0,
+    "pytest_summary": "1617 passed, 1 skipped, 544 subtests passed",
+    "ruff": 0,
+    "ruff_format": 0,
+    "mypy": 0,
+    "foundation_tests": 0,
+    "dependency_audit": 0,
+    "compatibility_offline": 0,
+    "labels": "m10-head-*"
+  },
+  "standalone_copy": {
+    "method": "git archive of assignment2 at the head into an empty scratch folder; no parent files and no Git metadata",
+    "uv_sync_locked_dev": 0,
+    "foundation_tests": "OK (2 skipped)",
+    "workflow_check": "passed",
+    "pytest": "1615 passed, 3 skipped, 544 subtests passed"
+  },
+  "gitleaks_8_30_1": {
+    "assignment2_history": {
+      "command": "gitleaks git . --config assignment2/.gitleaks.toml --redact=100 --log-opts='958adae -- assignment2'",
+      "result": "no leaks found",
+      "exit": 0
+    },
+    "full_history": {
+      "command": "gitleaks git . --config assignment1/.gitleaks.toml --redact=100 --log-opts=--all --baseline-path assignment2/security/gitleaks-a1-config-baseline-20261027.json",
+      "result": "no leaks found",
+      "exit": 0
+    },
+    "staged": "every commit on this branch went through the staged scan with assignment2/.gitleaks.toml"
+  },
+  "not_run_here": "No live or paid call; the final ZIP, its verify, reproduce, and release manifest wait for the owner's PROCESS_LOG; the release-day T-LIVE-01 needs approval.",
+  "note": "Committing these records moves the head; the records commit changes only planning/events and planning/evidence."
+}
