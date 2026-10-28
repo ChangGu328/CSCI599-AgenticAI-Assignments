@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-v11-claim-correction-20261028.json",
+      "sha256": "74174d3edb1f94c2235dca8c06b03832a643106e1b755056d5710e8bebd425f0"
+    }
+  ],
+  "git_commit": "1eec57f760ae6f187a39db9eb5fc7e24b208b2dc",
+  "id": "01793163814033557000-929831d0eda0",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Correction: the v11 checks at 566a1b1 did not cover e9899d2, which added a .py evidence probe that fails ruff (3 x E501, format); renamed byte-identical to make_probe.py.txt, with ruff and workflow.py check rerun at the new head.",
+  "timestamp_utc": "2026-10-28T05:03:34.033585+00:00"
+}
