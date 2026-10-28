@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-ui-review-2-8-20261028.json",
+      "sha256": "5fc2ddb6e02c11009e78d835d8c7e3337b0959ad0fb718fb847b85aed88df8b4"
+    }
+  ],
+  "git_commit": "4a64d91d3de55dc331aad1a802437f6c6ec74921",
+  "id": "01793165839810236000-4748b4455943",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Post-freeze follow-ups complete at 4a64d91: the usage-limits harness test catches the reviewer's near-copy mutation on the branch and on a scratch merge; findings 2 to 8 fixed with 12 of 12 new cases failing on static/ at e49dd9b; probes linear; browser recheck (360 and 320 px, duplicated tab, reload retry with ten 409s then an answer) passed; v12 exit 0 (819 passed). Corrects the earlier ERR_ABORTED observation. Finding 9 not done.",
+  "timestamp_utc": "2026-10-28T05:37:19.810254+00:00"
+}

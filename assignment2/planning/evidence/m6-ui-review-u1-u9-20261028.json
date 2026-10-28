@@ -1,0 +1,32 @@
+{
+  "captured_at_utc": "2026-10-28T06:49:15.738774+00:00",
+  "kind": "review-fix",
+  "work_unit": "U1 to U9 of the coordinator's review of 02d9a38..d1ebf4a (planning/prompts/2026-10-28T063316Z-m6-review-02d9a38-d1ebf4a-u-findings.md); U4 refuted",
+  "head_checked": "edb05df (records follow in a later commit)",
+  "commits": {
+    "fcbfe86": "prompt record",
+    "e34d627": "U1 to U3: generation captured before the tab check (Reset wins), tie-break by tab ID settled by whichever tab hears the other, Send waits for the check; session tests parametrized with and without BroadcastChannel",
+    "0ebec2e": "U5 to U7: busy-and-empty history notice, unconfirmed not_checked wording, length cut only at the route's 20,000-character bound",
+    "219fdb5": "U8 and U9: list-item blocks by content column; loose lists keep indented tables and rules",
+    "b51eeb5": "ADR 0049 Section 11 (revision v10, snapshot adr-0049-snapshot-v10-20261028.md) and page docs",
+    "1789746": "merge of origin/main e097961 (PR #32; README.md and planning records only, no overlap)",
+    "edb05df": "U3 follow-up from the browser recheck: the copy notice has its own kind and stays when a waiting question goes out"
+  },
+  "commit_split": "The U fixes were written together and committed in three states (U1-U3, U5-U7, U8-U9) built by applying chosen zero-context hunks of the base-to-final diff to the base files (split_hunks.py.txt); each state passed the page tests in the commit routine, and the last equals the final files byte for byte. The U5/U7 constants arrive in the U1-U3 commit with restoreSession's new signature, which shares their hunk.",
+  "regression_power": "before-U.out: on static/app.js at fcbfe86 (equal to d1ebf4a's), 10 cases fail, one or more per U: U1 the reset test with the channel; U2 the other-tab-lower case (the other-tab-higher case passes there: that direction worked); U3; U5 busy_empty (both channel modes); U6 the not_checked case; U7 the count-only case; U8; U9. before-U3-notice.out: the U3 test with the notice assertion fails on app.js at 1789746.",
+  "browser": {
+    "how": "Built-in browser over the labeled doubles at edb05df's code (served app.js equal to the file, sha256 prefix edf092210db2a186 before edb05df; the U3 recheck after edb05df), real BroadcastChannel; Reset and the U3 question were triggered by JavaScript click() and requestSubmit() to land inside the 250 ms check.",
+    "U1": "After a turn, a reload with Reset clicked 168 ms after navigation start: notice 'New conversation started. Earlier messages are not used.', a new session with turn count 0, no turns, and no history request for the old session (the network log shows the next reload's request for the new session only); the next reload showed no turns and no 'no longer stored' notice.",
+    "U3": "A copy tab (sessionStorage set to the first tab's session) submitted a question 140 ms after load: it was answered in the tab's own new session; the first tab's session stayed empty (history route: empty, 0 messages) and the copy tab's holds the question. That first run showed the copy notice cleared as the question went out; after edb05df a rerun at 141 ms keeps the notice.",
+    "U5": "In a fresh session, a slow first answer interrupted by a reload: the page showed 'The answer that was still running when this page reloaded stops without being saved, so it is not shown here; ask again if you need it.' with no turns.",
+    "U2": "Not driven in the browser (two tabs must check within the same 250 ms); covered by the page-flow test in both directions.",
+    "note": "The browser pane closed by itself once during the recheck; it was reopened and the U5 check run in a fresh tab.",
+    "server_log": "6 GET /api/sessions 200, 15 GET /health 200, 4 POST /api/chat 200."
+  },
+  "checks": {
+    "v15_at_1789746": "pytest 1119 passed (369 subtests), unittest, ruff, ruff format (432 files), mypy (77 files), compatibility all exit 0; superseded because edb05df's edit landed while it ran.",
+    "v16_at_edb05df": "Recorded with workflow.py run: m6-ui-full-pytest-v16 exit 0 (1119 passed, 369 subtests passed), m6-ui-foundation-unittest-v16 exit 0, m6-ui-ruff-v16 exit 0, m6-ui-ruff-format-v16 exit 0 (432 files already formatted), m6-ui-mypy-v16 exit 0 (77 source files), m6-ui-compatibility-offline-v16 exit 0."
+  },
+  "not_done": "Finding 9 (optional pre-existing gaps) is not done. No push, PR, or merge to main; no paid call.",
+  "passed": true
+}

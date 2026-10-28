@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "e49dd9b59be78672ffffb03b84a1d4b0108911a9",
+  "id": "01793165523992847000-a06e5bd6321f",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Review of f1816c4..416dca7, findings 2 to 8 (after the M6 freeze): (2) a page load with a saved session, and a history answer that says busy, count as a Stop, so a question sent right after a reload retries a busy 409 briefly; (3) the busy restore sentence says the answer running at the reload stops without being saved; (4) truncation by count and by length are worded apart (the length cut is marked ' [...]'); (5) a new tab asks the other open tabs over BroadcastChannel whether its saved session is open there and starts its own if one answers (lower tab ID keeps it when two load at once); (6) example labels and routing-box text wrap long tokens; (7) a failed history request adds no notice over a turn already started, not_checked with an unconfirmed write is not called saved, a token reset shows one 'being written again' line instead of the old progress list, and the memory note does not repeat the backend label; (8) an indented table, blockquote, or rule under a list item joins that item, and a table body ends at a line that starts another block. Each new test fails on static/ at e49dd9b (12 of 12); the 100,000-character table test and the ReDoS probe stay linear.",
+  "timestamp_utc": "2026-10-28T05:32:03.992862+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T063316Z-m6-review-02d9a38-d1ebf4a-u-findings.md",
+      "sha256": "6aaede108432f89687975e9d8b0b4e7e2f7a7e0fc3d93d151477b3443e536a68"
+    }
+  ],
+  "git_commit": "d1ebf4acceb3340c7a93276e2e6971c58102a24a",
+  "id": "01793169214942919000-d7a6f4e38663",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator relay of its review of 02d9a38..d1ebf4a: fix U1 (major: Reset during the 250 ms tab check restores the old conversation), U2 (deterministic two-tab tie-break), U3 (no question into the other tab's session during the check), U5 (notice when a reload stopped the first answer), U8 (loose-list tables and rules), U6 and U7 (wording nits), U9 (under-indented blocks join the item); U4 refuted. Failing-first tests (channel=True where it applies), small commits naming the U ID; merge origin/main (e097961) first, full checks, short browser recheck, report the head.",
+  "timestamp_utc": "2026-10-28T06:33:34.942940+00:00"
+}

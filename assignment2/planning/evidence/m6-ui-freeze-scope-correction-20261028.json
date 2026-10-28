@@ -1,0 +1,11 @@
+{
+  "captured_at_utc": "2026-10-28T05:23:50.792396+00:00",
+  "kind": "correction",
+  "supersedes": [
+    "planning/prompts/2026-10-28T045604Z-m6-quick-delivery-freeze-after-table-fix.md, 'Effect' (it lists 802ff9b as the harness fix and says nothing of findings 2 to 8 is in the freeze head)",
+    "planning/prompts/2026-10-28T042413Z-m6-review-f1816c4-416dca7-early-findings.md, 'Effect' (it names the harness-test fix as 02d7541 and 802ff9b) and its finding-7 item 'a disabled limit should read no limit' as open",
+    "the session's freeze report, which called 802ff9b part of the harness fix"
+  ],
+  "correction": "The harness-test fix is 02d7541 alone. 802ff9b is a page change in static/app.js (usageFacts reads a limit that M6's real component reports as null as 'no daily spending limit' / 'no hourly turn limit'); it settles the finding-7 nit 'with a limit disabled the page should say no limit', is in the freeze head (de3596c, earlier 1eec57f), and is tested by the page-flow case m6_limits_off_as_null, which fails on app.js at 02d7541 (planning/evidence/m6-ui-merge-fix-20261028/before-F-null-limits.out). The freeze head therefore holds three changes after 416dca7: the table fix (finding 1), the harness test fix, and this one wording fix. That finding-7 item is dropped from the post-freeze list. The hashed records above stay unchanged.",
+  "found_by": "The coordinator's review of 416dca7..1eec57f (minor), relayed in planning/prompts/2026-10-28T052016Z-m6-post-freeze-followups.md."
+}
