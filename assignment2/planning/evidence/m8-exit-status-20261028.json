@@ -1,0 +1,143 @@
+{
+  "schema": "a2-m8-exit-status/1",
+  "recorded_at": "2026-10-28T11:28:54+00:00",
+  "milestone": "M8 Cloud Run deployment and live verification",
+  "milestone_status": "in_progress: every exit check ran; T-LIVE-03 failed one case (B05), so M8 is not complete (a milestone completes only when all exit checks pass). The owner and the coordinator decide the next step.",
+  "service": {
+    "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+    "revision_now": "csci599-a2-00004-czm",
+    "image": "sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411",
+    "built_from": "8016915 (Cloud Build 2e7daa65)",
+    "freeze": "planning/evidence/m8-freeze-20261028.json (tree 182b214; unchanged)"
+  },
+  "exit_checks": {
+    "T-DEP-01": {
+      "result": "ran with a stated limitation",
+      "evidence": [
+        "planning/evidence/m8-batch-a-summary-20261028.json",
+        "planning/evidence/m8-batch-b-deploy-record-20261028.json"
+      ],
+      "note": "every setup, build, and deploy step ran once through deploy.sh in the shared project (option B, ADR 0083); steps that found existing resources prove only that rerunning is safe; the README walk is M10's"
+    },
+    "T-DEP-02": {
+      "result": "passed",
+      "evidence": [
+        "planning/evidence/m8-live-smoke-settings-20261028.json",
+        "planning/evidence/m8-settled-service-20261028.json"
+      ]
+    },
+    "T-LIVE-01": {
+      "result": "passed",
+      "evidence": [
+        "planning/evidence/m8-live-smoke-settings-20261028.json",
+        "planning/evidence/m8-live-full-20261028.json"
+      ]
+    },
+    "T-LIVE-02": {
+      "result": "passed (HTTP part and browser part)",
+      "evidence": [
+        "planning/evidence/m8-live-full-20261028.json",
+        "planning/evidence/m8-live-browser-t-live-02-20261028.json"
+      ]
+    },
+    "T-LIVE-03": {
+      "result": "failed: 11 of 12 cases passed; B05 (compound) ran one agent where two were required",
+      "evidence": [
+        "planning/evidence/m8-suite-b-summary-20261028.json",
+        "planning/evidence/m8-heldout-suite-b-live-20261028T111329Z.json"
+      ]
+    },
+    "T-LIVE-04": {
+      "result": "passed",
+      "evidence": [
+        "planning/evidence/m8-live-full-20261028.json"
+      ]
+    },
+    "T-LIVE-05": {
+      "result": "passed (all three providers answered; no fallback; every route on its tier's primary)",
+      "evidence": [
+        "planning/evidence/m8-live-smoke-settings-20261028.json",
+        "planning/evidence/m8-live-full-20261028.json"
+      ]
+    },
+    "T-LIVE-06": {
+      "result": "passed, shortened: one sample per entry path (audit G37 asked for three; owner's 09:54:46Z speed instruction)",
+      "evidence": [
+        "planning/evidence/m8-live-cold-20261028.json"
+      ]
+    },
+    "T-LIVE-07": {
+      "result": "passed (across a redeploy)",
+      "evidence": [
+        "planning/evidence/m8-live-durable-phase1-20261028.json",
+        "planning/evidence/m8-live-durable-phase2-20261028.json",
+        "planning/evidence/m8-redeploy-record-20261028.json"
+      ]
+    },
+    "T-LIVE-08": {
+      "result": "passed",
+      "evidence": [
+        "planning/evidence/m8-live-full-20261028.json"
+      ]
+    },
+    "T-LIVE-09": {
+      "result": "passed",
+      "evidence": [
+        "planning/evidence/m8-live-smoke-settings-20261028.json",
+        "planning/evidence/m8-live-full-20261028.json"
+      ]
+    },
+    "T-REL-02 (live)": {
+      "result": "passed (ten concurrent streams)",
+      "evidence": [
+        "planning/evidence/m8-live-full-20261028.json"
+      ]
+    },
+    "T-SEC-02": {
+      "result": "passed (value-free configuration reads, key-pattern scans of every received byte, and the amd64 image's layer secret scan)",
+      "evidence": [
+        "planning/evidence/m8-live-smoke-settings-20261028.json",
+        "planning/evidence/m8-container-amd64-20261028/image.json"
+      ]
+    },
+    "T-UI-06 (live)": {
+      "result": "passed",
+      "evidence": [
+        "planning/evidence/m8-live-smoke-settings-20261028.json",
+        "planning/evidence/m8-live-full-20261028.json"
+      ]
+    },
+    "GT-01 to GT-15": {
+      "result": "passed (GT-01 in the cold run; GT-05 and GT-13 in the durable run; the rest in the smoke and full runs)",
+      "evidence": [
+        "planning/evidence/m8-live-full-20261028.json",
+        "planning/evidence/m8-live-cold-20261028.json",
+        "planning/evidence/m8-live-durable-phase2-20261028.json"
+      ]
+    }
+  },
+  "also_verified": {
+    "live spoof probe (ADR 0045, ADR 0090 B11)": "planning/evidence/m8-live-spoof-20261028.json",
+    "container checks on a linux/amd64 rebuild": "planning/evidence/m8-container-amd64-20261028/summary.json"
+  },
+  "known_limitations": [
+    "J9: the first turn on a fresh instance waits 1.4 to 2.2 s for the provider SDK imports (ADR 0086)",
+    "inside the image, two held-out runner tests fail because the image has no git (the app does not use it)",
+    "the cold-start sampling is shortened (one per entry path)",
+    "the fresh-project proof uses the shared project (option B)"
+  ],
+  "pending": [
+    "the memory peak reading (Cloud Run console, Metrics tab), for the owner"
+  ],
+  "spend_usd": {
+    "smoke_settings": 0.2068,
+    "full": 1.2324,
+    "durable": 0.0034,
+    "cold": 0.1155,
+    "browser_turn": "about 0.03",
+    "spoof": 0.0025,
+    "suite_b": 0.959,
+    "total_about": 2.56,
+    "tavily_calls_about": 51
+  }
+}
