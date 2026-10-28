@@ -13,6 +13,20 @@ The script starts the emulator on a free local port, then runs two checks:
    showing that state lives in Firestore rather than in process memory.
 
 It then stops the emulator. No cloud resource or credential is used.
+
+The bounded live check (T-STATE-01 live part, owner decision 2026-10-27T23:33:27Z)
+runs only when asked, against a real database, with the caller's Application Default
+Credentials:
+
+    uv run --frozen python scripts/verify_firestore_saver.py --live \
+        --project <project id> --output <fresh evidence path>
+
+It uses its own root collection (`csci599_a2_m6_live_<run id>`, never the service's
+`langgraph_threads`): a conversation written in one process continues in a second,
+two sessions stay isolated, pruning keeps one checkpoint, and every document carries
+`expire_at`. It then deletes every document it wrote and checks that its collection
+is empty. It records which project and credential type the client used (never a
+credential value), and makes no LLM, Tavily, or embedding call.
 """
 
 from __future__ import annotations
@@ -99,12 +113,17 @@ def stop_emulator(process: subprocess.Popen[bytes]) -> None:
             pass
 
 
-def make_saver(root_collection: str) -> Any:
+def make_saver(root_collection: str, project: str = PROJECT, ttl_days: float | None = None) -> Any:
+    from datetime import timedelta
+
     from google.cloud.firestore_v1.async_client import AsyncClient
 
     from src.state.firestore_saver import AsyncFirestoreSaver
 
-    return AsyncFirestoreSaver(AsyncClient(project=PROJECT), root_collection=root_collection)
+    ttl = timedelta(days=ttl_days) if ttl_days else None
+    return AsyncFirestoreSaver(
+        AsyncClient(project=project), root_collection=root_collection, ttl=ttl
+    )
 
 
 async def run_conformance() -> dict[str, Any]:
@@ -131,7 +150,13 @@ async def run_conformance() -> dict[str, Any]:
     }
 
 
-async def graph_turns(thread_id: str, root_collection: str, turns: int) -> list[str]:
+async def graph_turns(
+    thread_id: str,
+    root_collection: str,
+    turns: int,
+    project: str = PROJECT,
+    ttl_days: float | None = None,
+) -> list[str]:
     """Run `turns` user turns on one thread with a fresh saver and Firestore client."""
     from langchain_core.messages import AIMessage, HumanMessage
     from langgraph.graph import END, START, MessagesState, StateGraph
@@ -144,7 +169,7 @@ async def graph_turns(thread_id: str, root_collection: str, turns: int) -> list[
     graph.add_node("count", count_turns)
     graph.add_edge(START, "count")
     graph.add_edge("count", END)
-    app = graph.compile(checkpointer=make_saver(root_collection))
+    app = graph.compile(checkpointer=make_saver(root_collection, project, ttl_days))
     answers = []
     for _ in range(turns):
         result = await app.ainvoke(
@@ -439,15 +464,142 @@ async def main_async(args: argparse.Namespace) -> int:
     return 0 if report["passed"] else 1
 
 
+LIVE_TTL_DAYS = 1.0
+
+
+def _live_child(thread_id: str, collection: str, turns: int, project: str) -> list[str]:
+    environment = {k: v for k, v in os.environ.items() if k != "FIRESTORE_EMULATOR_HOST"}
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(Path(__file__).resolve()),
+            "--child-live-turns",
+            thread_id,
+            collection,
+            str(turns),
+            project,
+        ],
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=180,
+    )
+    if completed.returncode != 0:
+        raise RuntimeError("A child process failed while running live graph turns.")
+    answers: list[str] = json.loads(completed.stdout.strip().splitlines()[-1])
+    return answers
+
+
+async def run_live(project: str) -> dict[str, Any]:
+    """The bounded live check; see the module docstring. Always tries to clean up."""
+    import google.auth
+    from google.cloud.firestore_v1 import FieldFilter
+
+    os.environ.pop("FIRESTORE_EMULATOR_HOST", None)
+    credentials, adc_project = google.auth.default()
+    collection = f"csci599_a2_m6_live_{uuid.uuid4().hex[:12]}"
+    alice, bob = f"alice-{uuid.uuid4().hex}", f"bob-{uuid.uuid4().hex}"
+    saver = make_saver(collection, project, LIVE_TTL_DAYS)
+    results: dict[str, Any] = {
+        "project_requested": project,
+        "project_used_by_client": saver.client.project,
+        "adc_default_project": adc_project,
+        "credential_type": type(credentials).__name__,
+        "database": "(default)",
+        "root_collection": collection,
+    }
+    try:
+        first = _live_child(alice, collection, 2, project)
+        second = _live_child(alice, collection, 1, project)
+        other = _live_child(bob, collection, 1, project)
+        results["cross_process"] = {
+            "process_a": first,
+            "process_b": second,
+            "other_session": other,
+            "passed": first == ["turns=1", "turns=2"]
+            and second == ["turns=3"]
+            and other == ["turns=1"],
+        }
+        before = await _documents(saver, alice)
+        await saver.aprune([alice])
+        after = await _documents(saver, alice)
+        results["prune"] = {
+            "checkpoints_before": len(before["checkpoints"]),
+            "checkpoints_after": len(after["checkpoints"]),
+            "passed": len(before["checkpoints"]) >= 1 and len(after["checkpoints"]) == 1,
+        }
+        stamps = [doc.get("expire_at") for docs in after.values() for doc in docs]
+        results["ttl_field"] = {
+            "documents": len(stamps),
+            "with_expire_at": sum(stamp is not None for stamp in stamps),
+            "passed": bool(stamps) and all(stamp is not None for stamp in stamps),
+        }
+    finally:
+        written = 0
+        for thread in (alice, bob):
+            documents = await _documents(saver, thread)
+            written += sum(len(docs) for docs in documents.values())
+            await saver.adelete_thread(thread)
+        left = [s.id async for s in saver.root.limit(5).stream()]
+        query = saver.root.where(filter=FieldFilter("thread_id", "in", [alice, bob]))
+        left += [s.id async for s in query.stream()]
+        results["cleanup"] = {
+            "documents_found_before_delete": written,
+            "documents_left": left,
+            "passed": not left,
+        }
+    results["passed"] = all(
+        part.get("passed") for part in results.values() if isinstance(part, dict)
+    )
+    return results
+
+
+async def live_main(args: argparse.Namespace) -> int:
+    if not args.project or not args.output:
+        raise SystemExit("--live needs --project and --output.")
+    path = Path(args.output)
+    if path.exists():
+        raise SystemExit("Refusing to overwrite existing evidence; choose a fresh path.")
+    started = time.perf_counter()
+    live = await run_live(args.project)
+    report = {
+        "captured_at_utc": datetime.now(UTC).isoformat(),
+        "scope": "T-STATE-01 live part: AsyncFirestoreSaver against the real Firestore "
+        "database with the caller's ADC (owner decision 2026-10-27T23:33:27Z)",
+        "live": live,
+        "seconds": round(time.perf_counter() - started, 1),
+        "passed": bool(live["passed"]),
+        "limitations": "No instance replacement (T-LIVE-07 in M8); no TTL policy (M8); the "
+        "documents counted are those found before cleanup.",
+    }
+    text = json.dumps(report, indent=2, sort_keys=True, default=str)
+    path.write_text(text + "\n", encoding="utf-8")
+    print(text)
+    return 0 if report["passed"] else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", help="Fresh evidence path to write.")
+    parser.add_argument("--live", action="store_true", help="The bounded live check.")
+    parser.add_argument("--project", help="The project for --live (passed explicitly).")
     parser.add_argument("--child-turns", nargs=3, help=argparse.SUPPRESS)
+    parser.add_argument("--child-live-turns", nargs=4, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.child_turns:
         thread_id, collection, turns = args.child_turns
         print(json.dumps(asyncio.run(graph_turns(thread_id, collection, int(turns)))))
         return 0
+    if args.child_live_turns:
+        thread_id, collection, turns, project = args.child_live_turns
+        answers = asyncio.run(
+            graph_turns(thread_id, collection, int(turns), project, LIVE_TTL_DAYS)
+        )
+        print(json.dumps(answers))
+        return 0
+    if args.live:
+        return asyncio.run(live_main(args))
     return asyncio.run(main_async(args))
 
 
