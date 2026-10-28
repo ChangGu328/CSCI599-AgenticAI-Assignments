@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-27T234548Z-rubric-audit-decisions.md",
+      "sha256": "8ab562f4663ac788e17576a769caf3688d4cdbc009126b59153feea9db384607"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793146470838485000-9ad8c56ba4b7",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions after the rubric gap audit (23:45:48Z), copied unchanged from the coordinator: question 2 selected 'Start both M9a and M10 preparation' (architecture.md assembled from the sections, README rewritten with pip usage and the index rebuild from the ZIP, a packaging tool, and a plan-change ADR); questions 1 (M6 pre-freeze changes) and 3 (decide submission timing closer to the due time) are recorded for M6 and submission.",
+  "timestamp_utc": "2026-10-28T00:14:30.838548+00:00"
+}

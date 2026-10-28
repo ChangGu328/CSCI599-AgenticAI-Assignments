@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0070-snapshot-20261028.md",
+      "sha256": "ecbd875a454e38a21e887772b09f677ce69984b98893c48ad7cf1bd023bfde56"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793146471708195000-d92c9753a729",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0070: the M10 document and packaging preparation starts now on a2/m10-submission, in parallel with M6, M7, and M9a (owner decision); the final M10 gate stays after M8 and M9; milestones.json, MILESTONES, TEST_PLAN, and REQUIREMENTS are unchanged; docs/sections stays with M6 and architecture.md is a copy re-synced in M10; M10 uses ADR numbers 0070-0079.",
+  "timestamp_utc": "2026-10-28T00:14:31.708257+00:00"
+}

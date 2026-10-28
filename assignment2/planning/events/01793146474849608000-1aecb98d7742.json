@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M10",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T001246Z-start-m10-preparation.md",
+      "sha256": "c35f58d6dd0178ec4eb165fa08d9e5d75807674bcbcfc378a9798c6fce6926b9"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793146474849608000-1aecb98d7742",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M10 preparation started on a2/m10-submission from d528e58 under ADR 0070 (owner decision 23:45:48Z); the final M10 gate runs after M8 and M9.",
+  "timestamp_utc": "2026-10-28T00:14:34.850037+00:00"
+}

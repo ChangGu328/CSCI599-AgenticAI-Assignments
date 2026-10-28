@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T001246Z-start-m10-preparation.md",
+      "sha256": "c35f58d6dd0178ec4eb165fa08d9e5d75807674bcbcfc378a9798c6fce6926b9"
+    }
+  ],
+  "git_commit": "d528e580a025375361fb88a87ec05608037ddb22",
+  "id": "01793146471373876000-7ededa5357c8",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "The owner started this M10 preparation session from the coordinator's proposal card (reported by the coordinator); the start brief sets the preparation scope (architecture.md copy, new drift tests, README, packaging tool, checklist, PROCESS_LOG skeleton, G35 and G61 proposals), keeps the final M10 gate after M8 and M9, and forbids paid calls, cloud actions, push, PR, and merge.",
+  "timestamp_utc": "2026-10-28T00:14:31.373975+00:00"
+}
