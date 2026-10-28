@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "39cb31c42bbad608138fb4d551d692cd8de09700",
+  "id": "01793164097549608000-26e7bd9e4da1",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Checks on the merge 39cb31c (de3596c on top of the 1eec57f merge): ruff check passes; ruff format --check reports 421 files already formatted; workflow.py check passes; no tracked .py file remains under planning/. The code, page, and tests are unchanged since 57b18a7, where pytest gave 1086 passed with 369 subtests, unittest OK, and mypy src passed.",
+  "timestamp_utc": "2026-10-28T05:08:17.549626+00:00"
+}
