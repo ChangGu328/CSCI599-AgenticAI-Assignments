@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "db9ebefe98ab295c2f6cc109da59b6acabbde5e0",
+  "id": "01793151802115152000-63965c86c9db",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator K8 (from the M7 review) captured in planning/prompts/2026-10-28T014305Z-m6-k8-sigterm-open-stream.md: a SIGTERM during an open SSE stream drops it without error or done; before the freeze, every open chat stream must cancel its turn under the shielded bound and send error (server_shutting_down) then done inside uvicorn's graceful-shutdown timeout; native SIGTERM test and a fault-matrix shutdown cell; send the code and message to the coordinator. K12 is P7/R10, already fixed.",
+  "timestamp_utc": "2026-10-28T01:43:22.115167+00:00"
+}
