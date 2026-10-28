@@ -71,7 +71,7 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 | T-UI-04 | Citations linked | Browser run of a RAG query | Each citation shows the chunk ID and document, and its link opens the source | browser | M5, M6 |
 | T-UI-05 | SSE frame contract | Contract tests on frame names, fields, and ordering | `done` always last; an error produces `error` then `done` | offline | M5 |
 | T-UI-06 | Incremental streaming | Timestamp frames locally and live; read the frame order | Defined by generation (ADR 0043, owner decision R24 option B): every answer of 200 or more characters arrives in at least 5 token frames; the first token frame is sent before the final-answer provider stream ends (it precedes the final-answer `llm_call` trace frame, which the server emits when that stream ends); trace frames arrive from the first second of the turn | offline, live | M5, M8 |
-| T-UI-07 | Usability edges | Browser run | Empty or oversized input message, submit disabled while streaming, Reset, network error shown, wake-up notice; answers render their Markdown without raw markup, and no wrong notice after Stop (ADR 0040) | browser | M5, M6 |
+| T-UI-07 | Usability edges | Browser run | Empty or oversized input message, submit disabled while streaming, Reset, network error shown, wake-up notice; answers render their Markdown without raw markup, and no wrong notice after Stop (ADR 0040); a reload restores the conversation and a follow-up uses it, a reload after Reset restores nothing of the old session, and a usage-limit refusal shows its message (ADR 0044) | browser | M5, M6 |
 
 ## 6. MCP sharing
 
@@ -86,10 +86,10 @@ revision, and is linked from an event. Failed runs are kept unchanged.
 
 | Check | Verifies | Method | Pass criterion | Mode | Milestone |
 | --- | --- | --- | --- | --- | --- |
-| T-STATE-01 | Durable state store | Tests against the store emulator or a bounded live project | Write and read per session, isolation between sessions, degrade on failure | offline, live | M6 |
-| T-REL-01 | Fault matrix | Each dependency (each provider, Tavily, vector store, metadata DB, state store) x startup, request, shutdown | No crash; correct degraded health; streamed answer or `error` then `done` | offline | M6 |
+| T-STATE-01 | Durable state store | Tests against the store emulator or a bounded live project | Write and read per session, isolation between sessions, degrade on failure; an oversize turn is a reported `state_save` failure, never a failed turn, and leaves the stored conversation as it was; after a reload (`GET /api/sessions/{id}/messages`) a follow-up uses the earlier turn (ADR 0044) | offline, live | M6 |
+| T-REL-01 | Fault matrix | Each dependency (each provider, Tavily, vector store, metadata DB, state store) and each orchestration step's own error (supervisor, finalize) x startup, request, shutdown; each usage limit x startup, request (ADR 0044) | No crash; correct degraded health; streamed answer or `error` then `done`; a refused turn is HTTP 429 before any stream | offline | M6 |
 | T-REL-02 | Concurrency | Ten concurrent streams against one process, then live | All complete without errors | offline, live | M6, M8 |
-| T-REL-03 | Bounds | Oversized input, slow dependency, turn deadline, and each loop guard (hop limit, tool rounds, calls per round) | Clear 4xx or labeled answer; each loop guard ends in an answer with a trace event and a Notes line; no hidden output cap | offline | M6 |
+| T-REL-03 | Bounds | Oversized input, slow dependency, turn deadline, each loop guard (hop limit, tool rounds, calls per round), and the usage limits (turn rate, daily spend ceiling; ADR 0044) | Clear 4xx or labeled answer; each loop guard that cuts a request ends in an answer with a trace event and a Notes line, and an agent that uses every tool round and then answers ends `answered` with no loop-guard Notes (the page's real-time example and ordinary queries, ADR 0044); a usage limit answers HTTP 429 with `Retry-After` and a plain message before any stream; no hidden output cap | offline | M6 |
 | T-SEC-01 | Source control hygiene | Gitleaks on staged files and full history; ignore-policy tests; `.env.example` review | No findings; placeholders only | offline | M0, M10 |
 | T-SEC-02 | Image and deployment hygiene | Scan image layers; read Cloud Run configuration with value-free formats | No secret values in image, logs, or printed configuration | live | M7, M8 |
 | T-SEC-03 | Redaction | Run with a sentinel key; search logs, traces, and SSE output; and (ADR 0043) the stored conversation state: every channel of the checkpoint the runtime's saver writes, after a turn in which a model and a web result carry the sentinel | Sentinel never appears, in output or in stored state; Tavily URL shown without its query string | offline | M4, M5, M6 |
@@ -159,6 +159,9 @@ held-out suite.
 | GT-13 | Press Reset, then ask a follow-up | New session; no leakage from the old one | T-STATE-01, T-UI-07 |
 | GT-14 | Two browser tabs at once | Both stream correctly | T-REL-02 |
 | GT-15 | Read the architecture and evaluation docs, then compare with the trace | Docs match observed behavior | T-DOC-01, T-DOC-02, T-DOC-04 |
+| GT-16 | Ask to summarize a web page by URL | Summary Agent reads it with `tavily_extract` and cites it as a web source | T-ORCH-07 |
+| GT-17 | Paste a paragraph and ask for a summary | Summary Agent summarizes it, attributed to the user's text, with no error | T-ORCH-07 |
+| GT-18 | Reload the page during a conversation, then ask a follow-up | The conversation is shown again and the follow-up uses it | T-STATE-01, T-UI-07 |
 
 ## 11. Held-out acceptance protocol (Assignment 1 method; order amended by ADR 0042)
 

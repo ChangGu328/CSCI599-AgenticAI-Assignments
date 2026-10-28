@@ -1,5 +1,5 @@
 {
-  "suite_id": "m6-grader-tasks-v1",
+  "suite_id": "m6-grader-tasks-v2",
   "purpose": "The obvious grader tasks GT-01 to GT-15 (TEST_PLAN Section 10), run locally once in the built-in browser against the frozen build with real providers and Tavily (owner budget 2026-10-27T23:33:27Z, run 2, cap USD 1.00). This run is also the page part of the live run for T-UI-02, T-UI-03, T-UI-04, and T-UI-07 (ADR 0040). Development-authored and public: never part of a held-out suite.",
   "server": "uv run --frozen uvicorn main:app --env-file <assignment2/.env> --host 127.0.0.1 --port 8090, started fresh for GT-01",
   "per_turn_guard": "Before each turn: spend so far plus the turn estimate within the cap, a clean tree, AC power, displays online, caffeinate -dimsu running, and no new pmset Sleep entry.",
@@ -36,8 +36,8 @@
     },
     {
       "id": "GT-03",
-      "action": "Ask: What Python-related news has been published this week?",
-      "expected": "The trace shows an mcp_tool_call to tavily_search; the answer cites web results [W#] with links.",
+      "action": "Click the page's example button 'What is new in the latest Python release?' (the page's real-time example).",
+      "expected": "The trace shows an mcp_tool_call to tavily_search; the answer cites web results [W#] with links; pre-registered (rubric audit G68, ADR 0044): done.answer_status is 'answered' and the answer has no loop-guard Notes line.",
       "turns": 1,
       "observe": [
         "T-UI-03 MCP row",
@@ -194,9 +194,68 @@
         "T-DOC-02",
         "T-DOC-04"
       ]
+    },
+    {
+      "id": "GT-16",
+      "action": "Ask: Summarize this page: https://docs.python.org/3/tutorial/venv.html",
+      "expected": "The Summary Agent reads the page with tavily_extract (an mcp_tool_call by agent summary) and cites it as [W#] with that URL; no error.",
+      "turns": 1,
+      "observe": [
+        "T-UI-02 Summary Agent",
+        "T-UI-04 web citation"
+      ],
+      "maps_to": [
+        "T-ORCH-07"
+      ]
+    },
+    {
+      "id": "GT-17",
+      "action": "Ask: Summarize the following text: Our small library keeps one changelog file. Every merged pull request adds one line under the next version heading, written for users rather than for maintainers. Before a release, a maintainer groups the lines into Added, Changed, and Fixed, removes duplicates, and links each line to its pull request. The release notes on the website are copied from that section without further edits.",
+      "expected": "The Summary Agent summarizes the pasted text without a tool, each point attributed '(your text)'; answer_status 'answered'; no error.",
+      "turns": 1,
+      "observe": [
+        "T-UI-02 Summary Agent"
+      ],
+      "maps_to": [
+        "T-ORCH-07"
+      ]
+    },
+    {
+      "id": "GT-18",
+      "action": "Right after GT-05, in the same tab, reload the page; check that the two earlier turns are shown again with their citations; then ask: Repeat in one sentence what you said about comments.",
+      "expected": "The restored turns match what was shown before the reload; the follow-up's state_load reads the earlier messages and the answer uses them. Needs a2-m6-ui's restore (merged before the freeze); if it is missing, record GT-18 as not run.",
+      "turns": 1,
+      "observe": [
+        "T-UI-07 reload",
+        "T-STATE-01 reload then follow-up"
+      ],
+      "maps_to": [
+        "T-STATE-01",
+        "T-UI-07"
+      ]
     }
   ],
-  "turns_total": 12,
-  "estimate_usd": "about 0.45 to 0.70 for 12 turns: the M4 live turns measured USD 0.001 to 0.106 per turn (mean about 0.05; planning/evidence/m4-live-20261027T030320Z.json and T031628Z.json). The guard reserves turn_estimate_usd (0.12, above the highest measured turn) before each turn, so it stops once spend passes 0.88; if it stops before GT-14, stop and report the unrun tasks.",
-  "maps_to_note": "maps_to copies the TEST_PLAN Section 10 table. The T-LIVE rows of M8 (cold start on a new instance, instance replacement, the deployed URL) are rehearsed here locally and stay M8 checks."
+  "run_order": [
+    "GT-01",
+    "GT-02",
+    "GT-03",
+    "GT-04",
+    "GT-05",
+    "GT-18",
+    "GT-06",
+    "GT-07",
+    "GT-08",
+    "GT-09",
+    "GT-10",
+    "GT-11",
+    "GT-12",
+    "GT-13",
+    "GT-14",
+    "GT-16",
+    "GT-17",
+    "GT-15"
+  ],
+  "turns_total": 15,
+  "estimate_usd": "about 0.55 to 0.90 for 15 turns: the M4 live turns measured USD 0.001 to 0.106 per turn (mean about 0.05; planning/evidence/m4-live-20261027T030320Z.json and T031628Z.json). The guard reserves turn_estimate_usd (0.12, above the highest measured turn) before each turn, so it stops once spend passes 0.88; if it stops before the end, stop and report the unrun tasks.",
+  "maps_to_note": "maps_to copies the TEST_PLAN Section 10 table (GT-16 to GT-18 added by ADR 0044). The T-LIVE rows of M8 (cold start on a new instance, instance replacement, the deployed URL) are rehearsed here locally and stay M8 checks."
 }
