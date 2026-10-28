@@ -1955,13 +1955,15 @@
     const state = Object.hasOwn(USAGE_STATES, part.state) ? USAGE_STATES[part.state] : plainWords(part.state, 40);
     if (state) facts.push(state);
     const number = (value) => (value !== null && value !== "" && Number.isFinite(Number(value)) ? Number(value) : null);
+    // A limit that is off reads as no limit: M6 reports it as null, the settings as 0.
+    const limit = (value) => (value === null ? 0 : number(value));
     const spent = number(part.spent_today_usd);
-    const ceiling = number(part.daily_spend_limit_usd);
+    const ceiling = limit(part.daily_spend_limit_usd);
     if (spent !== null) {
       facts.push(ceiling ? `USD ${spent.toFixed(2)} of USD ${ceiling.toFixed(2)} spent today` : `USD ${spent.toFixed(2)} spent today`);
     }
     if (ceiling === 0) facts.push("no daily spending limit");
-    const rate = number(part.turns_per_hour_per_client);
+    const rate = limit(part.turns_per_hour_per_client);
     if (rate) facts.push(`${plural(rate, "turn")} per hour per address`);
     else if (rate === 0) facts.push("no hourly turn limit");
     if (part.resets_at_utc) facts.push(`resets ${part.resets_at_utc}`);
