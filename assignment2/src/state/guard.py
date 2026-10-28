@@ -24,7 +24,8 @@ lets the store stop the app or hang a turn (REL-01, REL-02, DEP-05; ADR 0040):
 - `status()` reports the latest outcome of each kind of call for `/health`; it never
   contacts the store.
 - With `scrub`, every channel value and pending write passes through it before it is
-  stored, so no configured credential is checkpointed (ADR 0040 P15).
+  stored, so no configured credential is checkpointed (ADR 0040 P15). The scrub
+  runs inside the guarded write, so its failure is a recorded write failure.
 
 Version strings use the same scheme as the wrapped savers (LangGraph's reference
 `InMemorySaver`), so `get_next_version` needs no store call.
@@ -282,10 +283,15 @@ class GuardedSaver(BaseCheckpointSaver[str]):
         metadata: CheckpointMetadata,
         new_versions: ChannelVersions,
     ) -> RunnableConfig:
-        stored = checkpoint
-        if self._scrub is not None:
-            stored = {**checkpoint, "channel_values": self._scrub(checkpoint["channel_values"])}
-        await self._write(lambda s: s.aput(config, stored, metadata, new_versions))
+        def store(saver: BaseCheckpointSaver[Any]) -> Any:
+            # Scrubbed inside the guarded write, so a scrub failure is a failed write
+            # that is recorded, never an error that ends the turn (review finding B7).
+            stored = checkpoint
+            if self._scrub is not None:
+                stored = {**checkpoint, "channel_values": self._scrub(checkpoint["channel_values"])}
+            return saver.aput(config, stored, metadata, new_versions)
+
+        await self._write(store)
         # The config LangGraph would get back from the saver, saved or not.
         return {
             "configurable": {
@@ -302,9 +308,13 @@ class GuardedSaver(BaseCheckpointSaver[str]):
         task_id: str,
         task_path: str = "",
     ) -> None:
-        if self._scrub is not None:
-            writes = [(channel, self._scrub(value)) for channel, value in writes]
-        await self._write(lambda s: s.aput_writes(config, writes, task_id, task_path))
+        def store(saver: BaseCheckpointSaver[Any]) -> Any:
+            stored = writes
+            if self._scrub is not None:
+                stored = [(channel, self._scrub(value)) for channel, value in writes]
+            return saver.aput_writes(config, stored, task_id, task_path)
+
+        await self._write(store)
 
     async def adelete_thread(self, thread_id: str) -> None:
         await self._read(lambda s: s.adelete_thread(thread_id))
