@@ -1,0 +1,301 @@
+{
+  "check": "T-PKG-04 release linkage (ADR 0071, ADR 0073)",
+  "accepted_commit": "8016915465f9d1e5f55f4a0b389f4825451a84b0",
+  "zip": {
+    "name": "csci599-assignment2-source-3a542d77dc78.zip",
+    "root": "assignment2",
+    "sha256": "f87683a1df318607c8e50793ac93db2903f6ccbfc9b5ca1d2dffda31cb98c07f",
+    "bytes": 12840230,
+    "internal_manifest_sha256": "cfa464d7e4db093c125ad12b784ce83d26b7011b27dbb96832ac6c3e10da0721"
+  },
+  "zip_commit": "3a542d77dc78914e2c45be989d9e6282227a3f9a",
+  "zip_verified": true,
+  "zip_problems": [],
+  "image_digest": "sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411",
+  "revision": "csci599-a2-00004-czm",
+  "revision_label": {
+    "expected_form_adr_0071": "commit-sha=<40-hex accepted commit>",
+    "read": "8016915465f9",
+    "names_accepted_commit": true
+  },
+  "comparisons": [
+    {
+      "name": "ZIP commit",
+      "file_set": "production",
+      "release_commit": "3a542d77dc78914e2c45be989d9e6282227a3f9a",
+      "added": [],
+      "removed": [],
+      "changed": [],
+      "passed": true
+    },
+    {
+      "name": "M8 smoke and settings (T-DEP-02, T-LIVE-01)",
+      "file_set": "production",
+      "release_commit": "107933dd2483ee08e21b627613439bfdf22eb5a6",
+      "added": [],
+      "removed": [],
+      "changed": [],
+      "passed": true
+    },
+    {
+      "name": "M8 full group (T-LIVE-04 to -09, GT-02 to GT-15)",
+      "file_set": "production",
+      "release_commit": "7730f8b590b10da23868a00fe5301aa99d28ebf5",
+      "added": [],
+      "removed": [],
+      "changed": [],
+      "passed": true
+    },
+    {
+      "name": "M8 durable phases (T-LIVE-07)",
+      "file_set": "production",
+      "release_commit": "a333c3074f3dd545fa1523512f3fe3e49a1ffb09",
+      "added": [],
+      "removed": [],
+      "changed": [],
+      "passed": true
+    },
+    {
+      "name": "M8 cold start, run start (T-LIVE-06, GT-01)",
+      "file_set": "production",
+      "release_commit": "b26d6a881f30ba05f5be990ed2dd96a3af469d56",
+      "added": [],
+      "removed": [],
+      "changed": [],
+      "passed": true
+    },
+    {
+      "name": "M8 cold start, run end (T-LIVE-06, GT-01)",
+      "file_set": "production",
+      "release_commit": "dbf03f1ee2b9d2516c576af0201807e0b5237489",
+      "added": [],
+      "removed": [],
+      "changed": [],
+      "passed": true
+    },
+    {
+      "name": "M8 spoof probe",
+      "file_set": "production",
+      "release_commit": "6acb13e932a11918740fba6e953faf44fc823e1c",
+      "added": [],
+      "removed": [],
+      "changed": [],
+      "passed": true
+    },
+    {
+      "name": "M8 held-out suite B (T-LIVE-03)",
+      "file_set": "production",
+      "release_commit": "e555cda641814a0f262aba2671cb5289202515c6",
+      "added": [],
+      "removed": [],
+      "changed": [],
+      "passed": true
+    },
+    {
+      "name": "M9b live gap run",
+      "file_set": "production",
+      "release_commit": "b0957b97d28a987e6fe241fe678298ad39c3e5ec",
+      "added": [],
+      "removed": [
+        "deploy.sh"
+      ],
+      "changed": [],
+      "passed": false
+    },
+    {
+      "name": "M9b live records summary",
+      "file_set": "production",
+      "release_commit": "82743fa8703eb39cbb219835beb514a034668e60",
+      "added": [],
+      "removed": [
+        "deploy.sh"
+      ],
+      "changed": [],
+      "passed": false
+    },
+    {
+      "name": "M9a RAGAS run",
+      "file_set": "application",
+      "release_commit": "57fb809d0ac1f184f88876ecaccffad2d50b775c",
+      "added": [],
+      "removed": [],
+      "changed": [
+        "src/agents/agent.py",
+        "src/agents/prompts.py",
+        "src/agents/tools.py",
+        "src/api/chat.py",
+        "src/api/history.py",
+        "src/api/limits.py",
+        "src/graph/finalize.py",
+        "src/graph/runner.py",
+        "src/llm/executor.py",
+        "src/rag/documents.py",
+        "src/state/guard.py",
+        "src/telemetry/redaction.py",
+        "static/app.js",
+        "static/styles.css"
+      ],
+      "passed": false
+    },
+    {
+      "name": "M10 release-day T-LIVE-01",
+      "file_set": "production",
+      "release_commit": "ba4168593e3453e0db075e5996e34937fd91e801",
+      "added": [],
+      "removed": [],
+      "changed": [],
+      "passed": true
+    },
+    {
+      "name": "M10 live URL-summary example",
+      "file_set": "production",
+      "release_commit": "15fde8188e0215102ab57734152af99723810b78",
+      "added": [],
+      "removed": [],
+      "changed": [],
+      "passed": true
+    }
+  ],
+  "served_image_links": [
+    {
+      "name": "M9b live gap run, served image",
+      "kind": "served image (ADR 0074)",
+      "evidence": "planning/evidence/m9b-live-gap-run-20261028T112531Z.json",
+      "evidence_sha256": "a15f550974dd337254bf8fee872d569b9489fe6cbf3d10b13f74393313a1b826",
+      "accepted_image_digest": "sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411",
+      "windows": [
+        {
+          "start": "2026-10-28T11:25:33.558177+00:00",
+          "end": "2026-10-28T11:33:03.029274+00:00",
+          "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+          "revisions": [
+            "csci599-a2-00004-czm"
+          ],
+          "image_digests": [
+            "sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411"
+          ],
+          "deploy_records": [
+            "planning/evidence/m8-restore-redeploy-record-20261028.json"
+          ],
+          "url_matches": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "M9b live records summary, served image",
+      "kind": "served image (ADR 0074)",
+      "evidence": "planning/evidence/m9b-live-records-summary-20261028.json",
+      "evidence_sha256": "aa3f12c6650b800ccf8edd1b9e32e6a2d530a6486486078affda200fb8c2cae0",
+      "accepted_image_digest": "sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411",
+      "windows": [
+        {
+          "source": "m8-live-smoke-settings-20261028.json",
+          "start": "2026-10-28T10:12:35.458+00:00",
+          "end": "2026-10-28T10:14:08.475+00:00",
+          "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+          "revisions": [
+            "csci599-a2-00001-jbk"
+          ],
+          "image_digests": [
+            "sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411"
+          ],
+          "deploy_records": [
+            "planning/evidence/m8-batch-b-deploy-record-20261028.json"
+          ],
+          "url_matches": true,
+          "passed": true
+        },
+        {
+          "source": "m8-live-full-20261028.json",
+          "start": "2026-10-28T10:19:55.950+00:00",
+          "end": "2026-10-28T10:26:40.448+00:00",
+          "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+          "revisions": [
+            "csci599-a2-00001-jbk"
+          ],
+          "image_digests": [
+            "sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411"
+          ],
+          "deploy_records": [
+            "planning/evidence/m8-batch-b-deploy-record-20261028.json"
+          ],
+          "url_matches": true,
+          "passed": true
+        },
+        {
+          "source": "m8-live-durable-phase1-20261028.json",
+          "start": "2026-10-28T10:28:10.648+00:00",
+          "end": "2026-10-28T10:28:16.279+00:00",
+          "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+          "revisions": [
+            "csci599-a2-00001-jbk"
+          ],
+          "image_digests": [
+            "sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411"
+          ],
+          "deploy_records": [
+            "planning/evidence/m8-batch-b-deploy-record-20261028.json"
+          ],
+          "url_matches": true,
+          "passed": true
+        },
+        {
+          "source": "m8-live-durable-phase2-20261028.json",
+          "start": "2026-10-28T10:29:17.825+00:00",
+          "end": "2026-10-28T10:29:28.626+00:00",
+          "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+          "revisions": [
+            "csci599-a2-00002-ngw"
+          ],
+          "image_digests": [
+            "sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411"
+          ],
+          "deploy_records": [
+            "planning/evidence/m8-redeploy-record-20261028.json"
+          ],
+          "url_matches": true,
+          "passed": true
+        },
+        {
+          "source": "m8-live-cold-20261028.json",
+          "start": "2026-10-28T10:30:51.190+00:00",
+          "end": "2026-10-28T11:04:39.738+00:00",
+          "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+          "revisions": [
+            "csci599-a2-00002-ngw"
+          ],
+          "image_digests": [
+            "sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411"
+          ],
+          "deploy_records": [
+            "planning/evidence/m8-redeploy-record-20261028.json"
+          ],
+          "url_matches": true,
+          "passed": true
+        },
+        {
+          "source": "m8-heldout-suite-b-live-20261028T111329Z.json",
+          "start": "2026-10-28T11:13:31.468576+00:00",
+          "end": "2026-10-28T11:18:54.628551+00:00",
+          "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+          "revisions": [
+            "csci599-a2-00002-ngw"
+          ],
+          "image_digests": [
+            "sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411"
+          ],
+          "deploy_records": [
+            "planning/evidence/m8-redeploy-record-20261028.json"
+          ],
+          "url_matches": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "served_image_links_passed": true,
+  "passed": false
+}

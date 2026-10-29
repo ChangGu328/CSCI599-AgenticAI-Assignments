@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-release-manifest-3a542d7-20261029.json",
+      "sha256": "32fce9f0948af5588d52f657ef229859bf5cae53a4ee40df8b7dc4e42bc7cb93"
+    }
+  ],
+  "git_commit": "6feee8c407dff25b496fd7406bacaf3c4bb37c1d",
+  "id": "01793236917946865000-aec44eb388f7",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-PKG-04 release manifest for the 3a542d7 ZIP, as computed (passed false): against C = 8016915 the ZIP commit, the seven M8 live-evidence commits, the release-day T-LIVE-01 commit ba41685 and the URL-summary example commit 15fde81 have identical production files; the M9b runner commits b0957b9 and 82743fa fail (deploy.sh absent) and the M9a RAGAS run 57fb809 fails on the application set (14 files differ), unadjusted; the label read 8016915465f9 names C; image sha256:4bed118e..., revision csci599-a2-00004-czm; the served-image links pass.",
+  "timestamp_utc": "2026-10-29T01:21:57.946881+00:00"
+}
