@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-29T023800Z-ragas-and-final-zip-preapproval.md",
+      "sha256": "eb03c23e10cc21ee01c01b490941740ebab51d2d4aaeb3b527098e19f019d11e"
+    }
+  ],
+  "git_commit": "efd2bf69983bd3c52ee170e887b8a1f5d264ba6b",
+  "id": "01793242009514095000-812f26b2681c",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner pre-approval of 2026-10-29T02:38:00Z, copied unchanged from the coordinator (sha256 eb03c23e...; the owner wrote in Chinese, coordinator's translation): \"I pre-approve merging the branches with the changes above, and repackaging the final submission version, to prepare the assignment submission.\" Covers merging a2/m9-ragas-final after its checks and the coordinator's quick check, then this final packaging branch on the same terms (merge commit locked to the head, only that branch pushed; stop and ask on any failure). The 01:27:49Z record it confirms is already on main at planning/prompts/2026-10-29T012749Z-docs-merge-and-ragas-rerun.md, byte-identical to the coordinator's copy (sha256 01b061d6...), so no second copy is added.",
+  "timestamp_utc": "2026-10-29T02:46:49.514118+00:00"
+}
