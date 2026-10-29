@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-exact-head-checks-05cc1f4-20261029.json",
+      "sha256": "835602a52d46355289fb6fcdae7c7e3f77262aab7ea644a4851eb609a6fe7d09"
+    }
+  ],
+  "git_commit": "05cc1f43d09107c441601dc2eeae112372e42ae2",
+  "id": "01793237674315930000-79564987404e",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Exact-head check set at 05cc1f4 (ADR 0005), all passed: recorder runs on a clean tree (pytest 1625 passed, 1 skipped; ruff, ruff format, mypy, foundation tests, dependency audit, offline compatibility exit 0); standalone copy from git archive (uv sync, foundation OK, workflow check, pytest 1623 passed, 3 skipped); Gitleaks 8.30.1 on the Assignment 2 history and on the full history with the reviewed baseline: no leaks.",
+  "timestamp_utc": "2026-10-29T01:34:34.315946+00:00"
+}
