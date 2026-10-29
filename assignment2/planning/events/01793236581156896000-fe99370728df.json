@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-29T011606Z-m10-owner-set-m10-complete.md",
+      "sha256": "8aa55594a7a4b5909a3049ca7f1bec80b9f3b138e5a85274d5b94ee026d0dade"
+    }
+  ],
+  "git_commit": "3a542d77dc78914e2c45be989d9e6282227a3f9a",
+  "id": "01793236581156896000-fe99370728df",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instruction relayed by the coordinator at about 2026-10-29T01:16Z (the owner wrote in Chinese; coordinator's translation): \"While you are at it, after the changes, set the M10 status to complete.\" It confirms step 3 of the fix-round brief. M10 had already been marked complete in 3a542d7 under that step, with the T-AUDIT-01 exceptions; this record captures the instruction afterwards and changes nothing further.",
+  "timestamp_utc": "2026-10-29T01:16:21.156912+00:00"
+}
