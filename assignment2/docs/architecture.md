@@ -319,18 +319,41 @@ Why each provider holds its tier (ADR 0003, ADR 0021, ADR 0022):
 - **Reasoning: OpenAI gpt-6-sol.** It is the "frontier reasoning and synthesis
   baseline" role: grounded research answers with citations, the final answer that
   integrates agent results, and repairing failed SQL.
-- **Long context: Anthropic Claude Sonnet 5.5.** Its full 1M-token context is billed
-  at the standard rate, while gpt-6-sol charges more above 272K input tokens. It had
-  the fastest time to first text in M1 (0.71 s, against 2.50 s for Gemini and 2.57 s
-  for OpenAI), which suits long streamed summaries. It serves the "long-context
-  synthesis and structured extraction" role.
+- **Long context: Anthropic Claude Sonnet 5.5.** It serves the "long-context
+  synthesis and structured extraction" role: whole-document and web-page summaries,
+  and research or final answers whose context passes the long-context threshold. Its
+  full 1M-token context is billed at the standard rate, while gpt-6-sol charges more
+  above 272K input tokens; at the 12,000-token threshold where the long-context rules
+  fire, both cost $2 and $10 per million tokens (Section 5.7), so that price step
+  matters only for much larger inputs. Its time to first text in M1 (0.71 s, against
+  2.50 s for Gemini and 2.57 s for OpenAI) comes from one short probe per provider, not
+  from long streamed summaries.
+
+What the measured provider comparison shows (`docs/evaluation.md`, Section 2, and Section 3 for the routing in real turns: the same 25 questions, with
+every call site forced to one provider):
+
+- The routed system scores within about 0.01 of an all-OpenAI system on every metric,
+  at about 20 percent lower cost per query ($0.0209 against $0.0261), because the
+  supervisor's calls run on Gemini while grounded answers stay on OpenAI.
+- An all-Gemini system costs about half as much ($0.0103) but has the lowest
+  faithfulness (0.922) and context precision (0.725), which is consistent with keeping
+  grounded synthesis off the fast tier.
+- An all-Anthropic system has the highest faithfulness (0.981) and context recall
+  (0.916) but the lowest answer relevance (0.783), at about 2.7 times the routed cost
+  ($0.0557), which is consistent with limiting Anthropic to the long-context roles
+  rather than every call.
+- The comparison does not measure the long-context tier itself: in the routed run the
+  frozen set sent every question to the Research Agent and no context passed the
+  threshold, so Anthropic answered no call. In the live turns Anthropic answered 39
+  calls, from `summary.long_context` and `research.long_context`, all on the provider
+  their rule chose.
 
 All three exact model IDs were verified with live calls in M1
 (`planning/evidence/m1-online-probes-20261025.json`) and are pinned in
 `src/config.py` and `.env.example`.
 
-The provider comparison over one question set (quality, latency, and cost per
-provider) is in `docs/evaluation.md`, Section 2.
+The full comparison (quality, local latency, and cost per configuration) is in
+`docs/evaluation.md`, Section 2.
 
 ### 5.3 Routing table
 
@@ -644,8 +667,12 @@ with status `timeout` and error kind `tool_timeout` (rubric audit G44, ADR 0044)
   turned off, because they print request URLs (`tests/app/test_sec_redaction.py`,
   T-SEC-03).
 
-On the deployed service, T-LIVE-08 passed: live traces show the shared Tavily tools
-called by both agents (`planning/evidence/m8-live-full-20261028.json`).
+On the deployed service, T-LIVE-08 passed: live traces show `tavily_search` called by
+both agents and `tavily_extract` by the Research Agent
+(`planning/evidence/m8-live-full-20261028.json`). The Summary Agent's `tavily_extract`
+ran live once in M10, on the page's URL-summary example
+(`planning/evidence/m10-live-summary-url-example-20261029.json`), and earlier with real
+Tavily in M6's local run (GT-16, `planning/evidence/m6-run2-grader-tasks-20261028.json`).
 
 ## 7. RAG pipeline
 
@@ -1084,7 +1111,7 @@ trace events.
 | `agent_error` | a failure is captured | agent, tool, error kind, safe detail, hop |
 | `citation_check` | an agent answer or the final answer is checked | stage, status, valid markers, invalid markers (all removed from the answer, also before a repair), invalid markers of discarded attempts (final stage), whether a Sources line was added |
 | `notice` | a degradation is announced | text |
-| `state_save` | right before `turn_end` | what the checkpointer holds after the turn (a read-back, bounded to 2 s): status (`ok`, `unchanged`, `empty`, `none`, `unavailable`), messages, latest checkpoint, checkpointer, durable |
+| `state_save` | right before `turn_end` | what the checkpointer holds after the turn (a read-back, bounded by the store's read limit and by the turn deadline plus `AFTER_TURN_SECONDS`, 5 s): status (`ok`, `unchanged`, `empty`, `none`, `not_used`, `failed`, `skipped`, `not_checked`), messages, latest checkpoint, checkpointer, durable |
 | `turn_end` | a turn ends | status, turn time, hops, agents, providers, companies, answer status |
 <!-- trace-events:end -->
 
@@ -1366,7 +1393,8 @@ Handout coverage of this section (DEP-08), and its state now:
 Passed on the deployed service (`planning/evidence/m8-live-*`): the settings read
 (T-DEP-02), the smoke and full groups (T-LIVE-01, T-LIVE-04, T-LIVE-05, T-LIVE-08,
 T-LIVE-09, T-REL-02 with ten concurrent streams, T-UI-06, T-SEC-02, and the grader tasks
-GT-02 to GT-15), durable memory across a redeploy (T-LIVE-07), the cold-start group
+GT-02 to GT-15 except GT-05 and GT-13), durable memory across a redeploy (T-LIVE-07,
+GT-05, GT-13), the cold-start group
 (T-LIVE-06, GT-01), the browser run (T-LIVE-02), and the spoof probe of the per-client
 limit.
 

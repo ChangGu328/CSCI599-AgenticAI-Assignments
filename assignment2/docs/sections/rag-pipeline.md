@@ -1,7 +1,12 @@
 # RAG Pipeline
 
+Working notes from M2, superseded by `docs/architecture.md` Section 7, into which they
+were merged in M10. The deployed answer path is that document's Section 7.3: answers
+are written by the agents through the router, and `build_rag_chain` (steps 7 and 8
+below) is used by tests only.
+
 This section describes the retrieval-augmented generation pipeline over Python
-Enhancement Proposals (PEPs). It will be merged into `docs/architecture.md` in M10.
+Enhancement Proposals (PEPs).
 `tests/app/test_rag_docs.py` (T-DOC-03) compares every value in the table below
 with the code, so the two cannot drift apart silently.
 

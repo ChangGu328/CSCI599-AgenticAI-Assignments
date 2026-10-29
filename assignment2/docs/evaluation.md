@@ -32,9 +32,10 @@ numbers says so.
   folder holding only the task text (`evaluation/m9/author_task.md`), the corpus
   manifest, and the 711 PEP texts. It ran with `--restricted` and only the file
   tools, so it could not read outside that folder, run a shell, use the web, or load
-  an MCP server. All of its 101 tool calls are listed in
-  `evaluation/m9/authoring/author_tool_calls.json`; none touched a path outside its
-  folder. It never saw the code, prompts, development sets, or scores; in its
+  an MCP server. All 118 of its tool calls are listed: rounds 1 and 2 (101 calls) in
+  `evaluation/m9/authoring/author_tool_calls.json`, and round 3, the R20 replacement
+  (17 calls), in `evaluation/m9/authoring/author_tool_calls_round3.json`; none touched a
+  path outside its folder. It never saw the code, prompts, development sets, or scores; in its
   replacement round it was given only a list of PEP numbers to avoid, with no
   question text.
 - The tool log shows that for six questions the author wrote the reference without
@@ -381,8 +382,9 @@ steady-state figures:
 first token a turn runs the supervisor (Gemini, p50 5.0 s for its two calls), the
 agent's tool loop (Research, p50 7.7 s of model time plus retrieval), and then the
 final-answer call. That call's own first text arrives 0.97 s after it starts (p50),
-in line with the handout's 1.5 to 2 s warm figure for a single streamed model call,
-and the rest of the answer streams in about 1.5 s (p50).
+and the rest of the answer streams in about 1.5 s (p50). The handout's reference warm
+TTFT is 1.5 to 2 s; this system's warm TTFT is 14.4 s (p50), because the supervisor and
+agent calls run before the only streamed call.
 
 Other live turns on the same image (tables below):
 
@@ -391,7 +393,7 @@ Other live turns on the same image (tables below):
   question 65.2 s.
 - M8's other checks (corpus, web, summary, data, compound, greeting): TTFT p50
   24.4 s; web questions are the slowest (a compound web question took 96.8 s).
-- Ten concurrent summary turns on one instance all completed: TTFT p50 10.3 s, total
+- Ten concurrent summary turns all completed: TTFT p50 10.3 s, total
   p50 11.1 s.
 
 ### 4.2 Cold start
@@ -417,7 +419,7 @@ USD 2.28 a day (`docs/cost_analysis.md`).
 
 Live run: `planning/evidence/m9b-live-gap-run-20261028T112531Z.json` (questions SHA-256 `20995cfb698a...`, 25 of 25 turns completed, passed: True; spent $0.6567 of a $1.5000 cap; instance replaced during the run: False; `/health` before the run took 0.11 s).
 
-Kept live records: `planning/evidence/m9b-live-records-summary-20261028.json` (read from a2/m8-cloud-run at d7197f8, assignment2/planning/evidence/ (read with git show; not merged): `m8-live-smoke-settings-20261028.json`, `m8-live-full-20261028.json`, `m8-live-durable-phase1-20261028.json`, `m8-live-durable-phase2-20261028.json`, `m8-live-cold-20261028.json`, `m8-heldout-suite-b-live-20261028T111329Z.json`).
+Kept live records: `planning/evidence/m9b-live-records-summary-20261028.json`, a summary of these M8 records: `m8-live-smoke-settings-20261028.json`, `m8-live-full-20261028.json`, `m8-live-durable-phase1-20261028.json`, `m8-live-durable-phase2-20261028.json`, `m8-live-cold-20261028.json`, `m8-heldout-suite-b-live-20261028T111329Z.json`. The summary recorded where it read them: `a2/m8-cloud-run at d7197f8, assignment2/planning/evidence/ (read with git show; not merged)`; they were merged with M8 (PR #36) and are now in `planning/evidence/`.
 
 #### Warm steady-state latency: the frozen set, one turn at a time
 
