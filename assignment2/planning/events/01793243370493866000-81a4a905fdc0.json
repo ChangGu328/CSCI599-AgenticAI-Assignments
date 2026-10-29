@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/scaffold-check-1793243370493507000-8ef7a7ba.json",
+      "sha256": "747423c80a8d5cf6c608449afe615bd1789f064d92f63127897bc41e56f3de4f"
+    }
+  ],
+  "git_commit": "49ebf6b00e422fbe9751c3dc6939877eabb14040",
+  "id": "01793243370493866000-81a4a905fdc0",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Foundation check passed.",
+  "timestamp_utc": "2026-10-29T03:09:30.493880+00:00"
+}

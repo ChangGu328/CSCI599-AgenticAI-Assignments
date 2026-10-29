@@ -1,0 +1,43 @@
+{
+  "captured_at_utc": "2026-10-29T03:08:51.102951+00:00",
+  "purpose": "The local exact-head check set (ADR 0005) for a2/m10-final-zip at 49ebf6b: the final packaging after the RAGAS rerun (main efd2bf6), with the 5dfc6dc final ZIP, its checks and release manifest; before the coordinator's quick check and merge.",
+  "head": "49ebf6b00e422fbe9751c3dc6939877eabb14040",
+  "final_zip": {
+    "commit": "5dfc6dcdbf51b337a685a226813402ab5511abcf",
+    "sha256": "c5145da7a74f505a470705c5a3c11525009ff8586c2850a17611a35824870ebf",
+    "rebuilt_identical": true
+  },
+  "base": "origin/main efd2bf69983bd3c52ee170e887b8a1f5d264ba6b (PR #40)",
+  "recorder_runs_clean_tree": {
+    "pytest": 0,
+    "pytest_summary": "1625 passed, 1 skipped, 544 subtests passed",
+    "ruff": 0,
+    "ruff_format": 0,
+    "mypy": 0,
+    "foundation_tests": 0,
+    "dependency_audit": 0,
+    "compatibility_offline": 0,
+    "labels": "m10-head-*"
+  },
+  "standalone_copy": {
+    "method": "git archive of assignment2 at the head into an empty scratch folder; no parent files and no Git metadata",
+    "uv_sync_locked_dev": 0,
+    "foundation_tests": "OK (2 skipped)",
+    "workflow_check": "passed",
+    "pytest": "1623 passed, 3 skipped, 544 subtests passed"
+  },
+  "gitleaks_8_30_1": {
+    "assignment2_history": {
+      "command": "gitleaks git . --config assignment2/.gitleaks.toml --redact=100 --log-opts='49ebf6b -- assignment2'",
+      "result": "no leaks found",
+      "exit": 0
+    },
+    "full_history": {
+      "command": "gitleaks git . --config assignment1/.gitleaks.toml --redact=100 --log-opts=--all --baseline-path assignment2/security/gitleaks-a1-config-baseline-20261027.json",
+      "result": "no leaks found",
+      "exit": 0
+    },
+    "staged": "every commit on this branch went through the staged scan with assignment2/.gitleaks.toml"
+  },
+  "note": "Committing these records moves the head; the records commit changes only planning/events and planning/evidence."
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-exact-head-checks-49ebf6b-20261029.json",
+      "sha256": "2a922301daf719a42c267c8975613592e985b5bcf7f43a87ba7e1e617566b93d"
+    }
+  ],
+  "git_commit": "49ebf6b00e422fbe9751c3dc6939877eabb14040",
+  "id": "01793243331151461000-4e17e4d077aa",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Exact-head check set at 49ebf6b (ADR 0005), all passed: recorder runs on a clean tree (pytest 1625 passed, 1 skipped; ruff, ruff format, mypy, foundation tests, dependency audit, offline compatibility exit 0); standalone copy from git archive (uv sync, foundation OK, workflow check, pytest 1623 passed, 3 skipped); Gitleaks 8.30.1 on the Assignment 2 history and on the full history with the reviewed baseline: no leaks. The 5dfc6dc ZIP rebuilt from its commit gave identical bytes (c5145da7...).",
+  "timestamp_utc": "2026-10-29T03:08:51.151477+00:00"
+}
