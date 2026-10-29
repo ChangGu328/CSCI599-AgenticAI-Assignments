@@ -1,5 +1,11 @@
 # LLM Routing
 
+Working notes from M3, superseded by `docs/architecture.md` Section 5, which holds the
+same tables. Some prose below is from planning time: the graph it calls "planned" was
+built in M4, corpus chunks are 1,600 characters with a 200-character overlap
+(architecture Section 7.6), and the prices were re-verified on 2026-10-28
+(`planning/evidence/m9b-pricing-verification-20261028.json`).
+
 This section documents the multi-provider router in `src/llm/`. It is the source
 for the routing table in `docs/architecture.md` (M10). The tables between the
 `<!-- ...:begin -->` and `<!-- ...:end -->` markers are compared with the code by
@@ -51,11 +57,34 @@ Why each provider holds its tier:
 - **Reasoning: OpenAI gpt-6-sol.** It is the "frontier reasoning and synthesis
   baseline" role: grounded research answers with citations, the final answer that
   integrates agent results, and repairing failed SQL.
-- **Long context: Anthropic Claude Sonnet 5.5.** Its full 1M-token context is
-  billed at the standard rate, while gpt-6-sol charges more above 272K input
-  tokens. It had the fastest time to first text in M1 (0.71 s, against 2.50 s
-  for Gemini and 2.57 s for OpenAI), which suits long streamed summaries. It serves
-  the "long-context synthesis and structured extraction" role.
+- **Long context: Anthropic Claude Sonnet 5.5.** It serves the "long-context
+  synthesis and structured extraction" role: whole-document and web-page summaries,
+  and research or final answers whose context passes the long-context threshold. Its
+  full 1M-token context is billed at the standard rate, while gpt-6-sol charges more
+  above 272K input tokens; at the 12,000-token threshold where the long-context rules
+  fire, both cost $2 and $10 per million tokens (Section 7), so that price step
+  matters only for much larger inputs. Its time to first text in M1 (0.71 s, against
+  2.50 s for Gemini and 2.57 s for OpenAI) comes from one short probe per provider, not
+  from long streamed summaries.
+
+What the measured provider comparison shows (`docs/evaluation.md`, Section 2, and Section 3 for the routing in real turns: the same 25 questions, with
+every call site forced to one provider):
+
+- The routed system scores within about 0.01 of an all-OpenAI system on every metric,
+  at about 20 percent lower cost per query ($0.0209 against $0.0261), because the
+  supervisor's calls run on Gemini while grounded answers stay on OpenAI.
+- An all-Gemini system costs about half as much ($0.0103) but has the lowest
+  faithfulness (0.922) and context precision (0.725), which is consistent with keeping
+  grounded synthesis off the fast tier.
+- An all-Anthropic system has the highest faithfulness (0.981) and context recall
+  (0.916) but the lowest answer relevance (0.783), at about 2.7 times the routed cost
+  ($0.0557), which is consistent with limiting Anthropic to the long-context roles
+  rather than every call.
+- The comparison does not measure the long-context tier itself: in the routed run the
+  frozen set sent every question to the Research Agent and no context passed the
+  threshold, so Anthropic answered no call. In the live turns Anthropic answered 39
+  calls, from `summary.long_context` and `research.long_context`, all on the provider
+  their rule chose.
 
 All three exact model IDs were verified with live calls in M1
 (`planning/evidence/m1-online-probes-20261025.json`) and are pinned in

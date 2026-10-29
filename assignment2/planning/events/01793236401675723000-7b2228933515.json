@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-pkg-03-image-step-20261029.json",
+      "sha256": "c58f8be726258b7c4f7d0d7c26577e838b808a5d2662ad780b1745d7617132d2"
+    }
+  ],
+  "git_commit": "c636389e50ba5a9032d086abc3e2a67f4655a002",
+  "id": "01793236401675723000-7b2228933515",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-PKG-03 image step recorded with attribution: the coordinator's audit (wf_6d65e24f-8bf, critic lens) built the image from the extracted 9c93eeb ZIP with the index (docker build exit 0, verify_index in the image passed, /health degraded only for missing keys); this session did not rebuild the image. The new ZIP differs from 9c93eeb only in documentation, evaluation-only (src/eval/live_render.py) and planning files; no production file.",
+  "timestamp_utc": "2026-10-29T01:13:21.675737+00:00"
+}

@@ -1,8 +1,9 @@
 # Assignment 2: Multi-Agent System with RAG and Orchestration
 
-Status: milestones M0 to M9 are complete; M10 (documentation and packaging) is in
-progress ([planning/STATUS.md](planning/STATUS.md)). Two acceptance checks failed and
-are disclosed unchanged, by the owner's decisions: the local held-out suite A passed 9
+Status: final. All milestones, M0 to M10, are complete
+([planning/STATUS.md](planning/STATUS.md)); the final rubric audit (T-AUDIT-01) and its
+exceptions are recorded in `planning/evidence/m10-t-audit-01-result-20261029.json`. Two
+acceptance checks failed and are disclosed unchanged, by the owner's decisions: the local held-out suite A passed 9
 of 12 cases (M6, `planning/evidence/m6-completion-addendum-20261028.json`), and the
 sealed held-out suite B passed 11 of 12 cases on the deployed service (M8,
 `planning/evidence/m8-completion-addendum-20261028.json`; see "Known limitations").
@@ -58,8 +59,12 @@ ecosystem, built as a LangGraph multi-agent system:
   the exact model IDs are pinned there. `python main.py` also reads `PORT` and `HOST`,
   and Cloud Run sets `PORT` and `K_SERVICE` ([docs/architecture.md](docs/architecture.md),
   Section 8.3).
-- Every credential is optional for startup: without one, the app still starts,
+- For a local run every credential is optional: without one, the app still starts,
   `/health` names what is missing, and answers degrade with a notice.
+- For deployment all four keys are required: `deploy.sh` stops unless each of the four
+  secrets exists in Secret Manager with an enabled version. `deploy/create_secrets.sh`
+  lets a key be skipped, but `deploy.sh` then refuses to deploy until that secret has a
+  value.
 - Durable conversation memory uses Cloud Firestore: set `STATE_BACKEND=firestore` and
   `FIRESTORE_PROJECT_ID`, with Application Default Credentials that may read and write
   that project's Firestore database. Without it, memory is in process only and not
@@ -255,16 +260,20 @@ gcloud auth login
 gcloud config set project <project-id>          # or pass --project to each command
 
 # 1. The generated index and metadata database (they are not in Git or the ZIP).
-#    Needs an OpenAI key in .env for the paid embeddings.
+#    Needs an OpenAI key in .env for the paid embeddings; then check the index (free).
 uv sync --locked
 uv run --frozen python -m src.rag.ingest build --report <fresh report path>
+uv run --frozen python -m src.rag.verify_index
 
-# 2. APIs, repository, staging bucket, service accounts, IAM, and Firestore.
-./deploy.sh --setup-only --project <project-id>
-
-# 3. The four secrets: the project owner types or reads the values; nothing echoes them.
+# 2. The four secrets, before any other setup: deploy.sh --setup-only stops when one
+#    is missing. The project owner types or reads the values; nothing echoes them.
+gcloud services enable secretmanager.googleapis.com --project <project-id>
 deploy/create_secrets.sh --project <project-id>
 #    (or: deploy/create_secrets.sh --project <project-id> --from-env-file .env)
+
+# 3. APIs, repository, staging bucket, service accounts, IAM (including access to the
+#    four secrets), and Firestore.
+./deploy.sh --setup-only --project <project-id>
 
 # 4. Read-only preflight: local build inputs, the upload list, and every cloud prerequisite.
 ./deploy.sh --check --project <project-id>
@@ -278,11 +287,18 @@ uv run --frozen python scripts/verify_live.py --live <service URL> --checks smok
 ```
 
 - `./deploy.sh --dry-run --project <project-id>` prints every `gcloud` command of steps
-  2 and 5 in order without running any of them, so each step can be read or run by
-  hand. A rerun prints `exists:` for a resource that is already there and `creating:`
+  3 and 5 in order without running any of them, so each step can be read or run by
+  hand. A rerun prints `exists:` for a resource that is already there and `created:`
   for one it creates.
+- Step 2 must come before step 3: `deploy.sh --setup-only` checks that all four secrets
+  exist and exits with status 2 if one is missing, after creating the other resources;
+  rerunning it once the secrets exist completes the setup.
+- Two hints that `deploy.sh` prints do not run as printed: after a deploy it suggests
+  `verify_live.py --live <url> ... --plan` (`--live` and `--plan` cannot be combined;
+  use step 6), and `--check` suggests `verify_live.py ... --only T-DEP-02` (use
+  `--checks settings --project <project-id>`).
 - If the project's `(default)` Firestore database is in Datastore mode, set
-  `FIRESTORE_DATABASE=csci599-a2` for steps 2 and 5 to create and use a named
+  `FIRESTORE_DATABASE=csci599-a2` for steps 3 and 5 to create and use a named
   native-mode database.
 - The service settings live in `deploy/service.env` (memory 2 GiB, 1 CPU, concurrency
   10, request timeout 300 s, 1 to 3 instances, a startup probe on `/health`,
@@ -376,7 +392,8 @@ As of 2026-10-28:
   lenient usage limits: 120 turns per hour per client address, and USD 5.00 of
   estimated model cost per instance and day (so the daily ceiling is the instance count,
   at most 3, times that).
-- **Model prices** (USD per million tokens, re-verified 2026-10-28): `gemini-3.8-flash`
+- **Model prices** (USD per million tokens, re-verified 2026-10-28 and unchanged from
+  the 2026-10-25 check that the page's route reasons cite): `gemini-3.8-flash`
   $0.75 input and $3.75 output through 2026-12-31 (doubling on 2027-01-01); `gpt-6-sol`
   $2.00 and $10.00 (higher above 272,000 input tokens); `claude-sonnet-5-5` $2.00 and
   $10.00. The full table is in [docs/architecture.md](docs/architecture.md), Section

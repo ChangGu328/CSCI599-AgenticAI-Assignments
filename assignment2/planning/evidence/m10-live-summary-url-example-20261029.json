@@ -1,0 +1,298 @@
+{
+  "schema": "a2-m10-live-summary-url-example/1",
+  "decision": "planning/prompts/2026-10-29T005430Z-m10-audit-fixes-processlog-live-example.md (question 3: check it once)",
+  "url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+  "query": "Summarize this page: https://docs.python.org/3/tutorial/venv.html",
+  "started_at": "2026-10-29T00:59:12.206+00:00",
+  "finished_at": "2026-10-29T00:59:44.567+00:00",
+  "git_start": {
+    "commit": "15fde8188e0215102ab57734152af99723810b78",
+    "dirty": false
+  },
+  "cap_usd": 0.1,
+  "client": "scripts/verify_live.py Client.chat (spend cap, key scan); one chat turn, no other request",
+  "client_requests": 1,
+  "received_key_matches": 0,
+  "turn": {
+    "key": "summary-url-example",
+    "query": "Summarize this page: https://docs.python.org/3/tutorial/venv.html",
+    "session_id_suffix": "8fb507",
+    "started_at": "2026-10-29T00:59:12.294+00:00",
+    "http_status": 200,
+    "transport_error": null,
+    "stream_headers": {
+      "content-type": "text/event-stream; charset=utf-8",
+      "cache-control": "no-cache, no-store, no-transform",
+      "x-accel-buffering": "no"
+    },
+    "body": null,
+    "ttfb_s": 0.188,
+    "first_token_s": 29.507,
+    "done_s": 32.27,
+    "token_frames": 231,
+    "trace_frames": 27,
+    "citation_frames": 1,
+    "error_frames": [],
+    "keepalives": 1,
+    "done_last": true,
+    "done_status": "completed",
+    "answer_status": "answered",
+    "stopped_at_cap": false,
+    "agents": [
+      "summary"
+    ],
+    "routes": [
+      {
+        "hop": 1,
+        "next_agent": "summary",
+        "routing_reason": "The user is requesting a summary of a specific URL, which is handled directly by the summary agent.",
+        "source": "llm"
+      },
+      {
+        "hop": 1,
+        "next_agent": "finish",
+        "routing_reason": "The Summary Agent has successfully summarized the requested web page, fully answering the user's request.",
+        "source": "llm"
+      }
+    ],
+    "llm_routes": [
+      {
+        "agent": "supervisor",
+        "call_site": "supervisor",
+        "attempt": 1,
+        "provider": "google",
+        "model": "gemini-3.8-flash",
+        "tier": "fast",
+        "dimension": "cost",
+        "rule_id": "supervisor.fast",
+        "matched_rule_id": "supervisor.fast",
+        "reason": "Supervisor routing: The supervisor emits a short structured routing choice. Rule supervisor.fast selects the fast tier, whose primary is Google Gemini gemini-3.8-flash. A short structured routing choice needs speed and low cost, not depth. Price per 1M tokens: $0.75 input / $3.75 output, versus OpenAI $2/$10 and Anthropic $2/$10 (verified 2026-10-25)."
+      },
+      {
+        "agent": "summary",
+        "call_site": "summary",
+        "attempt": 1,
+        "provider": "anthropic",
+        "model": "claude-sonnet-5-5",
+        "tier": "long_context",
+        "dimension": "capability",
+        "rule_id": "summary.long_context",
+        "matched_rule_id": "summary.long_context",
+        "reason": "Summary: No document has been read yet in this summary; its size is known only after a document or page is read. Rule summary.long_context selects the long-context tier, whose primary is Anthropic claude-sonnet-5-5. A summary reads whole documents, often longer than any retrieved context, so every round of one summary stays on the long-context tier and one model."
+      },
+      {
+        "agent": "summary",
+        "call_site": "summary",
+        "attempt": 1,
+        "provider": "anthropic",
+        "model": "claude-sonnet-5-5",
+        "tier": "long_context",
+        "dimension": "capability",
+        "rule_id": "summary.long_context",
+        "matched_rule_id": "summary.long_context",
+        "reason": "Summary: The documents and pages read so far in this summary total about 2,394 tokens. Rule summary.long_context selects the long-context tier, whose primary is Anthropic claude-sonnet-5-5. A summary reads whole documents, often longer than any retrieved context, so every round of one summary stays on the long-context tier and one model."
+      },
+      {
+        "agent": "supervisor",
+        "call_site": "supervisor",
+        "attempt": 1,
+        "provider": "google",
+        "model": "gemini-3.8-flash",
+        "tier": "fast",
+        "dimension": "cost",
+        "rule_id": "supervisor.fast",
+        "matched_rule_id": "supervisor.fast",
+        "reason": "Supervisor routing: The supervisor emits a short structured routing choice. Rule supervisor.fast selects the fast tier, whose primary is Google Gemini gemini-3.8-flash. A short structured routing choice needs speed and low cost, not depth. Price per 1M tokens: $0.75 input / $3.75 output, versus OpenAI $2/$10 and Anthropic $2/$10 (verified 2026-10-25)."
+      },
+      {
+        "agent": "finalize",
+        "call_site": "finalize",
+        "attempt": 1,
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "tier": "reasoning",
+        "dimension": "hybrid",
+        "rule_id": "finalize.integrate",
+        "matched_rule_id": "finalize.integrate",
+        "reason": "Finalize: Integrating 1 agent result(s) of about 892 tokens into the final answer. Rule finalize.integrate selects the reasoning tier, whose primary is OpenAI gpt-6-sol. The final answer integrates agent results and their citations, so it uses the reasoning tier (ADR 0022)."
+      }
+    ],
+    "llm_calls": [
+      {
+        "agent": "supervisor",
+        "call_site": "supervisor",
+        "outcome": "success",
+        "total_cost_usd": 0.00073125,
+        "attempts": [
+          {
+            "provider": "google",
+            "model": "gemini-3.8-flash",
+            "outcome": "success",
+            "failure_kind": null,
+            "seconds": 3.679,
+            "first_text_seconds": null,
+            "usage": {
+              "input_tokens": 615,
+              "output_tokens": 72,
+              "reasoning_tokens": 0,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0,
+              "reported": true
+            },
+            "cost_usd": 0.00073125
+          }
+        ]
+      },
+      {
+        "agent": "summary",
+        "call_site": "summary",
+        "outcome": "success",
+        "total_cost_usd": 0.006276,
+        "attempts": [
+          {
+            "provider": "anthropic",
+            "model": "claude-sonnet-5-5",
+            "outcome": "success",
+            "failure_kind": null,
+            "seconds": 13.306,
+            "first_text_seconds": null,
+            "usage": {
+              "input_tokens": 2773,
+              "output_tokens": 73,
+              "reasoning_tokens": 0,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0,
+              "reported": true
+            },
+            "cost_usd": 0.006276
+          }
+        ]
+      },
+      {
+        "agent": "summary",
+        "call_site": "summary",
+        "outcome": "success",
+        "total_cost_usd": 0.024242,
+        "attempts": [
+          {
+            "provider": "anthropic",
+            "model": "claude-sonnet-5-5",
+            "outcome": "success",
+            "failure_kind": null,
+            "seconds": 7.578,
+            "first_text_seconds": null,
+            "usage": {
+              "input_tokens": 6351,
+              "output_tokens": 1154,
+              "reasoning_tokens": 0,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0,
+              "reported": true
+            },
+            "cost_usd": 0.024242
+          }
+        ]
+      },
+      {
+        "agent": "supervisor",
+        "call_site": "supervisor",
+        "outcome": "success",
+        "total_cost_usd": 0.00093225,
+        "attempts": [
+          {
+            "provider": "google",
+            "model": "gemini-3.8-flash",
+            "outcome": "success",
+            "failure_kind": null,
+            "seconds": 1.896,
+            "first_text_seconds": null,
+            "usage": {
+              "input_tokens": 1003,
+              "output_tokens": 48,
+              "reasoning_tokens": 0,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0,
+              "reported": true
+            },
+            "cost_usd": 0.00093225
+          }
+        ]
+      },
+      {
+        "agent": "finalize",
+        "call_site": "finalize",
+        "outcome": "success",
+        "total_cost_usd": 0.005746,
+        "attempts": [
+          {
+            "provider": "openai",
+            "model": "gpt-6-sol",
+            "outcome": "success",
+            "failure_kind": null,
+            "seconds": 3.772,
+            "first_text_seconds": 1.647,
+            "usage": {
+              "input_tokens": 1303,
+              "output_tokens": 249,
+              "reasoning_tokens": 0,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 1300,
+              "reported": true
+            },
+            "cost_usd": 0.005746
+          }
+        ]
+      }
+    ],
+    "tool_events": [
+      {
+        "type": "mcp_tool_call",
+        "agent": "summary",
+        "tool": "tavily_extract",
+        "status": "ok",
+        "error_kind": null,
+        "arguments": {
+          "urls": [
+            "https://docs.python.org/3/tutorial/venv.html"
+          ]
+        },
+        "result_count": 1,
+        "latency_ms": 1022.3
+      }
+    ],
+    "state_events": [
+      {
+        "type": "turn_start"
+      },
+      {
+        "type": "state_load",
+        "status": "empty",
+        "messages": 0,
+        "checkpointer": "AsyncFirestoreSaver",
+        "durable": true
+      },
+      {
+        "type": "state_save",
+        "status": "ok",
+        "messages": 2,
+        "checkpointer": "AsyncFirestoreSaver",
+        "durable": true
+      }
+    ],
+    "citations": [
+      {
+        "marker": "W1",
+        "source_kind": "web",
+        "url": "https://docs.python.org/3/tutorial/venv.html",
+        "agent": "summary",
+        "tool": "tavily_extract"
+      }
+    ],
+    "answer": "The page explains how to give each Python project its own packages and package versions. A **virtual environment** keeps one application's dependencies separate from another's, so their version requirements do not conflict. [W1]\n\n- Create one with `python -m venv .venv` (or another directory name). The environment uses the Python version that ran the command. [W1]\n- Activate it with `source .venv/bin/activate` on Unix or macOS, or the activation script in `.venv\\Scripts` on Windows. Activation makes `python` use the environment's interpreter; run `deactivate` when you're done. [W1]\n- Use `pip` to install and manage packages. You can pin a version with a command such as `python -m pip install requests==2.6.0`, list installed packages with `python -m pip list`, and record them in a `requirements.txt` file using `python -m pip freeze`. Others can install that list with `pip install -r requirements.txt`. [W1]\n\nOne caution: activation does not change `PYTHONPATH`, so an existing setting can still point Python at incompatible code. [W1]",
+    "server_cost_usd": 0.037928,
+    "client_cost_usd": 0.037928,
+    "embedding_cost_usd_estimate": 0.0,
+    "tavily_calls": 1,
+    "received_key_matches": 0
+  }
+}

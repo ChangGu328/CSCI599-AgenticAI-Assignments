@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/submission-checklist-after-final-zip-3a542d7-20261029.md",
+      "sha256": "a810708e51946bb41834e522669f3077ba18df8471b36a49562dba896582d641"
+    }
+  ],
+  "git_commit": "6feee8c407dff25b496fd7406bacaf3c4bb37c1d",
+  "id": "01793236917993849000-442ee5f28325",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "SUBMISSION_CHECKLIST item 2 names the 3a542d7 ZIP, its digest and results, the recorded image step, and that it replaces the 9c93eeb ZIP (whose name the ZIP's own copy of the checklist still carries).",
+  "timestamp_utc": "2026-10-29T01:21:57.993865+00:00"
+}
