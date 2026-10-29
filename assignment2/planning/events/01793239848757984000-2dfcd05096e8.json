@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-ragas-final-run-20261029.json",
+      "sha256": "e72b31a98976e17fc485699ce78d68ef2950577be8e33e56b5148a57ac5835a1"
+    },
+    {
+      "path": "evaluation/m9/ragas_final_run_20261029_samples.json",
+      "sha256": "9dd6cdb340ae5fc44e79c271ae54fa528386ded21f21a16f4356f192dbb522d8"
+    }
+  ],
+  "git_commit": "52afd05a6eaddaa765df8627f46615dd87afe29b",
+  "id": "01793239848757984000-2dfcd05096e8",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "RAGAS rerun on the final build, once, as approved at 2026-10-29T01:27:49Z: started from clean 52afd05 (application digest 2613d8dc over 78 files, equal to commit 8016915), 01:33:37Z to 02:09:57Z on AC power; passed: 100 of 100 turns answered in four configurations, 200 judge passes, no NaN, no refusal, no cap stop; spent USD 20.5692 of the USD 30 cap, largest call USD 0.0713, 13 Tavily calls. Routed cross-provider headline: faithfulness 0.908, answer relevance 0.826, context precision 0.789, context recall 0.911. Recorded unchanged; ASCII; no key value (recorder checks and Gitleaks).",
+  "timestamp_utc": "2026-10-29T02:10:48.757999+00:00"
+}
