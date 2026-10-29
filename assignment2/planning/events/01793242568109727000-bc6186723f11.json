@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-final-t-pkg-03-uv-pip-5dfc6dc-20261029.json",
+      "sha256": "97947bd39b12f57416325d84bbbc1babf526d9e8cc686f813e7995f356ce7686"
+    }
+  ],
+  "git_commit": "5dfc6dcdbf51b337a685a226813402ab5511abcf",
+  "id": "01793242568109727000-bc6186723f11",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-PKG-03 on the 5dfc6dc ZIP passed: extract outside any repository, foundation tests, uv sync --offline, free corpus verify, build-db, verify_index with the paid build's index copied in, pytest 1623 passed, 3 skipped; app start with uv and with pip; paid embeddings not run. The image step stays as recorded from the audit's build of the 9c93eeb ZIP (m10-t-pkg-03-image-step-20261029.json); no production file changed since.",
+  "timestamp_utc": "2026-10-29T02:56:08.109741+00:00"
+}
