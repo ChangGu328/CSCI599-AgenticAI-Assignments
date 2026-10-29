@@ -146,7 +146,21 @@ than the Anthropic judge in every configuration (for example 0.926 against 0.789
 An earlier run of the same set and method, on 2026-10-28 at commit `57fb809`, before
 later changes to the prompts and the final-answer step, is kept as history
 (`planning/evidence/m9a-ragas-run-20261028T060521Z.json`). Every RAGAS number in this
-report comes from the final-build run.
+report comes from the final-build run. On the same frozen set, the routed
+configuration's faithfulness changed from 0.969 in that run to 0.908. What the
+samples (`evaluation/m9/ragas_final_run_20261029_samples.json`) show:
+
+- Each of the 14 routed answers that scored below 1.000 (R05, R07, R08, R09, R10,
+  R11, R17, R18, R19, R20, R22, R23, R24, R25; from 0.700 to 0.938) states a PEP
+  header fact, a status or a target Python version, that none of its retrieved
+  contexts contains. For example, R24 says "PEP 405 (Final, targeting Python 3.3)"
+  and R20 says "PEP 318 (Final, targeting Python 2.4)". None of the 11 answers that
+  scored 1.000 states such a fact.
+- In the earlier run, 12 of the same 14 answers stated no such fact.
+- The final build's research, summary, and final-answer prompts ask the agents to
+  state these facts. The tools give them in a one-line header summary from the
+  metadata database (`facts()` in `src/rag/documents.py`), not in a chunk text, and
+  RAGAS judges an answer against the chunk and web texts the turn read (Section 1.2).
 
 The tables below are rendered from the run report by `src.eval.render`, and a test
 fails if they drift from it. Every answer, the response as scored, every context, and
