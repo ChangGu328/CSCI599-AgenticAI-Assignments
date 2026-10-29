@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-29T005430Z-m10-audit-fixes-processlog-live-example.md",
+      "sha256": "a26897901439f600a66c0ec2d54e8ac54f092c2fb6ffa8357969865a96b1b9d5"
+    }
+  ],
+  "git_commit": "d3ffe93c716c7706fdd185917d51ffd64d1feb04",
+  "id": "01793235445921996000-566230f89e04",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions of 2026-10-29T00:54:30Z, copied unchanged (sha256 a2689790...): (1) a docs fix round on a new branch (docs and evaluation-only files; no production file, no deploy.sh, no PROCESS_LOG change; RAGAS and B05 limits stand), then a new ZIP, its checks, the coordinator's quick check and merge (approved on M10's terms), and the owner's re-upload before 06:59Z; (2) keep the current PROCESS_LOG text (309 words by wc -w, 292 under the headings; risk stated: a raw count reads over the limit); (3) check the page's URL-summary example once live (about USD 0.05; a failure is reported and likely disclosed). Not selected: submit as is; the trimmed log; skip.",
+  "timestamp_utc": "2026-10-29T00:57:25.922010+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-28T233108Z-m10-final-audit-request.md",
+      "sha256": "56572a88bdd1c14723d4c7d30e1b038f0a286336893e3c8baa1c41520e9e9de1"
+    }
+  ],
+  "git_commit": "d3ffe93c716c7706fdd185917d51ffd64d1feb04",
+  "id": "01793235445875613000-2bd8afe69609",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instruction of 2026-10-28T23:31:08Z, copied unchanged from the coordinator (sha256 56572a88...): \"Run the final rubric audit (T-AUDIT-01) on main before I submit, and report the findings.\" The coordinator ran workflow wf_6d65e24f-8bf read-only on a fresh export of main d3ffe93, the extracted final ZIP, and GET requests to /, /health and static files; owner-decided items excluded.",
+  "timestamp_utc": "2026-10-29T00:57:25.875635+00:00"
+}

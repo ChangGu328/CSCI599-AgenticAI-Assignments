@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/t-audit-01-final-rubric-audit-d3ffe93-20261029.json",
+      "sha256": "39398e5988f41d6f0ecba146ad372c22cb871f7a11fab6ab3ec08e1ae4ea00cf"
+    }
+  ],
+  "git_commit": "d3ffe93c716c7706fdd185917d51ffd64d1feb04",
+  "id": "01793235446005494000-41799fa44715",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-AUDIT-01 final rubric audit (workflow wf_6d65e24f-8bf) of main d3ffe93 and the final ZIP, condensed report committed unchanged from the coordinator (sha256 39398e59...): 79 requirement IDs mapped; 51 gaps (30 confirmed by both verifiers, 20 split, 1 refuted); no blocking or major gap confirmed. Rows not fully satisfied: DEP-01, DEP-06 (B05), SUB-14 (T-PKG-04), SUB-08 (authorship), all owner-decided; DEP-04 (README deploy order); DEP-09 (alert channel, the owner's step); SUB-12 (image build from the ZIP not recorded); SUB-13 (T-AUDIT-01 itself).",
+  "timestamp_utc": "2026-10-29T00:57:26.005509+00:00"
+}
