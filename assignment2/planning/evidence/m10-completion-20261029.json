@@ -1,0 +1,28 @@
+{
+  "schema": "a2-m10-completion/1",
+  "milestone": "M10",
+  "status": "complete, with the T-AUDIT-01 exceptions",
+  "captured_at_utc": "2026-10-29T01:13:21+00:00",
+  "instruction": "the coordinator's relay of the owner's 2026-10-29T00:54:30Z docs fix round, step 3: mark M10 complete with the exceptions",
+  "merged_before": {
+    "pr": 38,
+    "merge": "d3ffe93c716c7706fdd185917d51ffd64d1feb04",
+    "head": "6c9e96d"
+  },
+  "evidence": {
+    "t_audit_01": "planning/evidence/m10-t-audit-01-result-20261029.json",
+    "doc_review": "planning/evidence/m10-doc-review-t-doc-01-08-20261029.json",
+    "t_pkg_03_image_step": "planning/evidence/m10-t-pkg-03-image-step-20261029.json",
+    "live_url_summary_example": "planning/evidence/m10-live-summary-url-example-20261029.json",
+    "release_day_t_live_01": "planning/evidence/m10-release-day-t-live-01-20261028.json",
+    "ttl_and_uptime": "planning/evidence/m10-ttl-and-uptime-setup-20261028.json",
+    "previous_final_zip": "planning/evidence/m10-release-manifest-9c93eeb-20261028.json"
+  },
+  "exceptions": [
+    "DEP-01 and DEP-06: held-out suite B 11 of 12 (B05), owner-decided",
+    "SUB-14: T-PKG-04 passed false as computed, owner-decided",
+    "SUB-08: PROCESS_LOG owner-confirmed coordinator draft, 309 words by wc -w, owner-decided",
+    "DEP-09: the alert channel is the owner's console step"
+  ],
+  "after_this_record": "the new final ZIP, its verify, reproduce, and release manifest, and the exact-head checks are recorded in later evidence on the same branch"
+}

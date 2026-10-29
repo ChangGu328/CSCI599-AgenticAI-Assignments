@@ -1,0 +1,31 @@
+{
+  "schema": "a2-m10-t-pkg-03-image-step/1",
+  "check": "T-PKG-03, the step 'after M7, build the image from the extracted ZIP with the index and check that the index is in the image and /health reports it' (TEST_PLAN T-PKG-03, ADR 0071)",
+  "captured_at_utc": "2026-10-29T01:12:56+00:00",
+  "ran_by": "the coordinating session's final rubric audit (workflow wf_6d65e24f-8bf, critic lens), not this session",
+  "on": {
+    "zip": "csci599-assignment2-source-9c93eeb0e97c.zip",
+    "zip_sha256": "0c49e619e6ee5f85389beef4742c0a758b2e5584b868f108103bf96d04169e72"
+  },
+  "result_as_reported_by_the_audit": {
+    "evidence": "BASE/probes/verify-t-pkg-03-image/docker-build.exit (exit=0), verify_index_in_image.txt (passed true) and health.json (degraded only for missing keys); export/assignment2/planning/evidence/m10-final-t-pkg-03-uv-pip-9c93eeb-20261028.json (uv and pip passed)",
+    "note": "The image built from the extracted ZIP works, but that step of T-PKG-03 is not in planning/evidence. Copying the probe outputs closes it."
+  },
+  "probe_outputs": "kept in the coordinator's audit workspace (BASE/probes/verify-t-pkg-03-image/), not copied into this repository; the audit report quotes them: docker build exit 0, verify_index in the image passed, /health degraded only for the missing keys",
+  "new_zip_relation": {
+    "base": "9c93eeb",
+    "compared_with": "c636389e50ba5a9032d086abc3e2a67f4655a002 (the docs-fix commit; the new ZIP's commit adds planning records only)",
+    "production_files_changed": [],
+    "changed_outside_planning": [
+      "README.md",
+      "docs/architecture.md",
+      "docs/evaluation.md",
+      "docs/sections/deployment.md",
+      "docs/sections/llm-routing.md",
+      "docs/sections/rag-pipeline.md",
+      "src/eval/live_render.py"
+    ],
+    "statement": "the new ZIP differs from the 9c93eeb ZIP in documentation, evaluation-only, and planning files only; the image build depends on production files, which are identical (T-PKG-04 production equality is rechecked in the new release manifest)"
+  },
+  "not_run_by_this_session": "this session did not rebuild the image from the new ZIP"
+}

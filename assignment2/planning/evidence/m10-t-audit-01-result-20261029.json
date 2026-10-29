@@ -1,0 +1,482 @@
+{
+  "schema": "a2-m10-t-audit-01-result/1",
+  "check": "T-AUDIT-01: every requirement row is satisfied (TEST_PLAN: no row lacks passing evidence)",
+  "captured_at_utc": "2026-10-29T01:12:28+00:00",
+  "report": {
+    "path": "planning/evidence/t-audit-01-final-rubric-audit-d3ffe93-20261029.json",
+    "sha256": "39398e5988f41d6f0ecba146ad372c22cb871f7a11fab6ab3ec08e1ae4ea00cf",
+    "workflow": "wf_6d65e24f-8bf",
+    "audited": {
+      "main": "d3ffe93",
+      "zip": "csci599-assignment2-source-9c93eeb0e97c.zip",
+      "zip_sha256": "0c49e619e6ee5f85389beef4742c0a758b2e5584b868f108103bf96d04169e72",
+      "live_url": "https://csci599-a2-ir4mkrsy5a-wl.a.run.app",
+      "live_access": "GET /, /health and static assets only; no chat turn"
+    }
+  },
+  "result_as_computed": {
+    "passed": false,
+    "why": "rows lack passing evidence by owner decision (the exceptions below); the audit confirmed no blocking or major gap",
+    "summary": {
+      "requirement_ids_mapped": 79,
+      "gaps": 51,
+      "confirmed_by_both": 30,
+      "split": 20,
+      "refuted": 1,
+      "blocking_or_major_confirmed": 0
+    }
+  },
+  "exceptions": [
+    {
+      "rows": [
+        "DEP-01",
+        "DEP-06"
+      ],
+      "reason": "sealed held-out suite B passed 11 of 12 cases on the deployed service; case B05 (compound routing) failed and is disclosed unchanged",
+      "decision": "owner, 2026-10-28T11:34:56Z"
+    },
+    {
+      "rows": [
+        "SUB-14"
+      ],
+      "reason": "T-PKG-04 is recorded as computed, passed false: the M9b runner commits lack deploy.sh and the M9a RAGAS run differs on the application set; the served-image links pass",
+      "decision": "owner, 2026-10-28T11:54:51Z (RAGAS final) and ADR 0074"
+    },
+    {
+      "rows": [
+        "SUB-08"
+      ],
+      "reason": "PROCESS_LOG is the coordinator's draft confirmed by the owner, not owner-written; it counts 292 words under the headings and 309 by wc -w",
+      "decision": "owner, 2026-10-28T22:00:07Z and 2026-10-29T00:54:30Z"
+    },
+    {
+      "rows": [
+        "DEP-09"
+      ],
+      "reason": "the uptime check has no alert channel or policy; adding the email channel is the owner's console step",
+      "decision": "owner, 2026-10-28T21:53:05Z"
+    }
+  ],
+  "rows_fixed_this_round": {
+    "DEP-04": "README deploy order and verify_index (gaps 8, 9, 14)",
+    "SUB-12": "T-PKG-03 image step recorded with the auditor's attribution (gap 7)",
+    "SUB-13": "this record"
+  },
+  "gap_dispositions": [
+    {
+      "gap": 1,
+      "title": "Section 7.3 late policy unchecked: the grace-day window may close at about 2026-10-29T06:59Z",
+      "outcome": "split",
+      "severity": "minor",
+      "disposition": "owner-decided",
+      "detail": "submission timing: one grace day, the owner submits (2026-10-28T05:23:47Z)"
+    },
+    {
+      "gap": 2,
+      "title": "Tiebreak: the 'Summarize this page: <URL>' landing-page example (Summary Agent plus tavily_extract) never ran on the deployed build",
+      "outcome": "split",
+      "severity": "minor",
+      "disposition": "fixed here",
+      "detail": "the URL-summary example ran live once and passed (planning/evidence/m10-live-summary-url-example-20261029.json)"
+    },
+    {
+      "gap": 3,
+      "title": "Tiebreak: PROCESS_LOG.md word count is over 300 by the most literal count",
+      "outcome": "split",
+      "severity": "minor",
+      "disposition": "owner-decided",
+      "detail": "PROCESS_LOG text kept (2026-10-29T00:54:30Z)"
+    },
+    {
+      "gap": 4,
+      "title": "Tiebreak: the first answer token arrives only at the final-answer step (warm TTFT p50 14.4 s). Minor, and UI-05 is still met",
+      "outcome": "split",
+      "severity": "minor",
+      "disposition": "not fixed: needs a production change",
+      "detail": "the answer streams only from the final-answer call; changing it is a production change"
+    },
+    {
+      "gap": 5,
+      "title": "README first line says M10 is still in progress",
+      "outcome": "confirmed_by_both",
+      "severity": "minor",
+      "disposition": "fixed here",
+      "detail": "README status line now final"
+    },
+    {
+      "gap": 6,
+      "title": "PROCESS_LOG raw word count is 309, over the 300 limit",
+      "outcome": "split",
+      "severity": "minor",
+      "disposition": "owner-decided",
+      "detail": "PROCESS_LOG kept: 309 by wc -w, 292 under the headings"
+    },
+    {
+      "gap": 7,
+      "title": "T-PKG-03 image build from the extracted ZIP was never run",
+      "outcome": "confirmed_by_both",
+      "severity": "minor",
+      "disposition": "fixed here",
+      "detail": "T-PKG-03 image step recorded with the auditor's attribution (planning/evidence/m10-t-pkg-03-image-step-20261029.json)"
+    },
+    {
+      "gap": 8,
+      "title": "README fresh-project order fails at step 2: deploy.sh --setup-only exits 2 before the secrets exist",
+      "outcome": "confirmed_by_both",
+      "severity": "minor",
+      "disposition": "fixed here",
+      "detail": "README and deployment.md: the secrets (with the Secret Manager API) before deploy.sh --setup-only"
+    },
+    {
+      "gap": 9,
+      "title": "T-DEP-01 README walk not recorded for M10, and deploy step 1 leaves out verify_index",
+      "outcome": "confirmed_by_both",
+      "severity": "minor",
+      "disposition": "fixed here",
+      "detail": "verify_index added to deploy step 1; the README walk itself (T-DEP-01) was not rerun from the new ZIP"
+    },
+    {
+      "gap": 10,
+      "title": "deploy.sh needs all four secrets, but the docs say every key is optional and create_secrets.sh lets a key be skipped",
+      "outcome": "confirmed_by_both",
+      "severity": "minor",
+      "disposition": "fixed here",
+      "detail": "README and deployment.md: all four secrets required to deploy; none required for a local run"
+    },
+    {
+      "gap": 11,
+      "title": "docs/sections/deployment.md says 'Nothing is deployed.' and has other stale M7-era lines",
+      "outcome": "confirmed_by_both",
+      "severity": "minor",
+      "disposition": "fixed here",
+      "detail": "deployment.md status paragraph, the README section name, and the M10 line"
+    },
+    {
+      "gap": 12,
+      "title": "Grading-window monitoring has no alert, and spend or credit exhaustion is not tracked",
+      "outcome": "confirmed_by_both",
+      "severity": "minor",
+      "disposition": "owner's step",
+      "detail": "alert channel and policy in the console (checklist section 3, step 4); spend and credit tracking stay proposals"
+    },
+    {
+      "gap": 13,
+      "title": "Answer tokens start only at the final-answer step; warm TTFT p50 14.4 s",
+      "outcome": "split",
+      "severity": "minor",
+      "disposition": "not fixed: needs a production change",
+      "detail": "same as gap 4"
+    },
+    {
+      "gap": 14,
+      "title": "README deploy order fails at step 2 on a fresh GCP project",
+      "outcome": "confirmed_by_both",
+      "severity": "minor",
+      "disposition": "fixed here",
+      "detail": "same as gap 8"
+    },
+    {
+      "gap": 15,
+      "title": "Long wait before the first answer token; short answers then appear almost at once",
+      "outcome": "split",
+      "severity": "minor",
+      "disposition": "not fixed: needs a production change",
+      "detail": "same as gap 4"
+    },
+    {
+      "gap": 16,
+      "title": "README opens with 'M10 ... is in progress'",
+      "outcome": "confirmed_by_both",
+      "severity": "minor",
+      "disposition": "fixed here",
+      "detail": "same as gap 5"
+    },
+    {
+      "gap": 17,
+      "title": "Stale working-note text in docs/sections, including 'Nothing is deployed.' in the deployment doc the README links",
+      "outcome": "confirmed_by_both",
+      "severity": "minor",
+      "disposition": "fixed here",
+      "detail": "deployment.md, rag-pipeline.md and llm-routing.md"
+    },
+    {
+      "gap": 18,
+      "title": "evaluation.md attributes the 1.5-2 s warm figure to a single model call",
+      "outcome": "confirmed_by_both",
+      "severity": "minor",
+      "disposition": "fixed here",
+      "detail": "evaluation.md Section 4.1 states the comparison plainly"
+    },
+    {
+      "gap": 19,
+      "title": "PROCESS_LOG.md is 309 words by wc -w",
+      "outcome": "split",
+      "severity": "minor",
+      "disposition": "owner-decided",
+      "detail": "same as gap 6"
+    },
+    {
+      "gap": 20,
+      "title": "USD 5.00 daily spend cap per instance could refuse grader turns",
+      "outcome": "split",
+      "severity": "minor",
+      "disposition": "owner-decided",
+      "detail": "USD 5.00 per instance and day kept (settings decision 2026-10-28T05:45:32Z); raising it needs a new revision"
+    },
+    {
+      "gap": 21,
+      "title": "Summary Agent's tavily_extract (the page's URL-summary example) never ran on the deployed service",
+      "outcome": "split",
+      "severity": "minor",
+      "disposition": "fixed here",
+      "detail": "same as gap 2"
+    },
+    {
+      "gap": 22,
+      "title": "Routing rationale for the OpenAI reasoning tier and the Anthropic long-context tier does not use the measured provider comparison, and the measurements cut against part of it",
+      "outcome": "confirmed_by_both",
+      "severity": "minor",
+      "disposition": "fixed here",
+      "detail": "architecture Section 5.2 and llm-routing.md Section 2 state what the measured comparison shows"
+    },
+    {
+      "gap": 23,
+      "title": "T-AUDIT-01 cannot be recorded as 'passed' as written, and the doc-review checks T-DOC-01 to T-DOC-08 have no M10 record",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "this record and planning/evidence/m10-doc-review-t-doc-01-08-20261029.json"
+    },
+    {
+      "gap": 24,
+      "title": "Tiebreaks resolved to nit or none: spend cap, T-PKG-03 image, restored turns, index.html comments, per-query latency, 46 s wording, architecture map",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "no change",
+      "detail": "tiebreaks resolved to nit or none; the T-PKG-03 image part is gap 7"
+    },
+    {
+      "gap": 25,
+      "title": "PROCESS_LOG calls 46 s a cold start; evaluation.md calls it web-question work",
+      "outcome": "split",
+      "severity": "nit",
+      "disposition": "owner-decided",
+      "detail": "PROCESS_LOG kept unchanged"
+    },
+    {
+      "gap": 26,
+      "title": "ZIP copy of SUBMISSION_CHECKLIST still says PROCESS_LOG is 'Skeleton only'",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "SUBMISSION_CHECKLIST in the new ZIP is current"
+    },
+    {
+      "gap": 27,
+      "title": "Latency shown only as distributions, with no per-query table",
+      "outcome": "split",
+      "severity": "nit",
+      "disposition": "no change",
+      "detail": "not fixed (nit): the per-turn timings are in planning/evidence/m9b-live-gap-run-20261028T112531Z.json"
+    },
+    {
+      "gap": 28,
+      "title": "evaluation.md says the M8 live records are 'not merged'",
+      "outcome": "split",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "live block re-rendered: the M8 records were merged and are in planning/evidence/"
+    },
+    {
+      "gap": 29,
+      "title": "PROCESS_LOG names one of the two adapted files",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "owner-decided",
+      "detail": "PROCESS_LOG kept; both adapted files carry a course-format attribution comment (T-DOC-08 exception)"
+    },
+    {
+      "gap": 30,
+      "title": "Submitted README status line says M10 is in progress",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "same as gap 5"
+    },
+    {
+      "gap": 31,
+      "title": "Small command and output mismatches in the deploy docs and in deploy.sh's printed hints",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "docs say 'created:' and name the two deploy.sh hints that do not run as printed; deploy.sh unchanged (production)"
+    },
+    {
+      "gap": 32,
+      "title": "Two free value-free reads were never done on the serving revision, and one doc line overstates the evidence",
+      "outcome": "split",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "evaluation.md says 'concurrently'; the two value-free reads (settings, log scan) were not run: no live call beyond the approved one"
+    },
+    {
+      "gap": 33,
+      "title": "Turns restored after a reload lose their routing box and trace",
+      "outcome": "split",
+      "severity": "nit",
+      "disposition": "not fixed: needs a production change",
+      "detail": "restored turns are rendered by static/app.js"
+    },
+    {
+      "gap": 34,
+      "title": "index.html ships HTML comments that point to internal planning evidence",
+      "outcome": "split",
+      "severity": "nit",
+      "disposition": "not fixed: needs a production change",
+      "detail": "static/index.html is a production file"
+    },
+    {
+      "gap": 35,
+      "title": "README status line says M10 is in progress",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "same as gap 5"
+    },
+    {
+      "gap": 36,
+      "title": "Rendered latency block says the M8 records were 'not merged'",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "same as gap 28"
+    },
+    {
+      "gap": 37,
+      "title": "No per-question latency rows for the representative warm run",
+      "outcome": "split",
+      "severity": "nit",
+      "disposition": "no change",
+      "detail": "same as gap 27"
+    },
+    {
+      "gap": 38,
+      "title": "Price-verification date differs between the UI reasons and the README",
+      "outcome": "split",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "README notes the 2026-10-28 re-check found the 2026-10-25 prices unchanged; src/llm/pricing.py unchanged (production)"
+    },
+    {
+      "gap": 39,
+      "title": "The ZIP's planning/SUBMISSION_CHECKLIST.md is stale",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "same as gap 26"
+    },
+    {
+      "gap": 40,
+      "title": "architecture.md is long and has no map of the handout's items",
+      "outcome": "split",
+      "severity": "nit",
+      "disposition": "no change",
+      "detail": "not fixed (nit): no map of the handout's items was added; Section 10 has a coverage table for the durable-state item"
+    },
+    {
+      "gap": 41,
+      "title": "architecture.md 6.5 says the shared Tavily tools (plural) were called by both agents live",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "architecture Section 6.5 corrected"
+    },
+    {
+      "gap": 42,
+      "title": "Stale tool tables in production-file docstrings omit Summary's tavily_extract",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "not fixed: needs a production change",
+      "detail": "docstrings in src/ are production files"
+    },
+    {
+      "gap": 43,
+      "title": "No recorded T-DOC-05 pass in planning/evidence",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "T-DOC-05 recorded in planning/evidence/m10-doc-review-t-doc-01-08-20261029.json"
+    },
+    {
+      "gap": 44,
+      "title": "Trace-event table misstates state_save statuses and its read-back bound",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "architecture trace-event table: state_save statuses and read-back bound"
+    },
+    {
+      "gap": 45,
+      "title": "Two small factual slips in architecture.md Section 11.3 and source docstrings",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "item 1 fixed in architecture Section 11.3; item 2 (docstrings) needs a production change, not fixed"
+    },
+    {
+      "gap": 46,
+      "title": "T-ORCH-07 URL-summary and pasted-text classes not re-run on the deployed build",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "the URL-summary class ran live once (gap 2); the pasted-text class was not rerun live"
+    },
+    {
+      "gap": 47,
+      "title": "evaluation.md Section 1.1 understates the RAGAS author's tool calls (101 vs 118)",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "evaluation.md Section 1.1: 118 tool calls in two files"
+    },
+    {
+      "gap": 48,
+      "title": "docs/sections/rag-pipeline.md (in the ZIP) still reads as a pre-M10 plan and presents build_rag_chain as the generation path",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "rag-pipeline.md marked as superseded working notes"
+    },
+    {
+      "gap": 49,
+      "title": "docs/sections/llm-routing.md, shipped in the ZIP, still has stale planning-era statements",
+      "outcome": "confirmed_by_both",
+      "severity": "nit",
+      "disposition": "fixed here",
+      "detail": "llm-routing.md marked as superseded, with the shipped facts"
+    },
+    {
+      "gap": 50,
+      "title": "Turns restored from conversation memory after a page reload show no routing decision",
+      "outcome": "split",
+      "severity": "nit",
+      "disposition": "not fixed: needs a production change",
+      "detail": "same as gap 33"
+    },
+    {
+      "gap": 51,
+      "title": "README 'Try' list does not point a grader to the same-MCP-tool-by-two-agents demonstration",
+      "outcome": "refuted",
+      "severity": "minor",
+      "disposition": "no change",
+      "detail": "refuted by the verifiers"
+    }
+  ],
+  "disposition_counts": {
+    "owner-decided": 7,
+    "fixed here": 31,
+    "not fixed: needs a production change": 7,
+    "owner's step": 1,
+    "no change": 5
+  }
+}

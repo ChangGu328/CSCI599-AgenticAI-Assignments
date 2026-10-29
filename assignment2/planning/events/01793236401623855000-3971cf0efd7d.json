@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-audit-01-result-20261029.json",
+      "sha256": "5d1492191d65bc389c3edc211b167c948ae2b6d56f01e7bac9dabd4d9804e653"
+    }
+  ],
+  "git_commit": "c636389e50ba5a9032d086abc3e2a67f4655a002",
+  "id": "01793236401623855000-3971cf0efd7d",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-AUDIT-01 recorded as computed: passed false, because DEP-01/DEP-06 (B05), SUB-14 (T-PKG-04), SUB-08 (PROCESS_LOG authorship and wc -w) and DEP-09 (alert channel) lack passing evidence by owner decision; no blocking or major gap confirmed. The 51 gaps: 31 fixed here, 7 owner-decided, 1 owner's step, 7 not fixed because they need a production change, 5 no change.",
+  "timestamp_utc": "2026-10-29T01:13:21.623865+00:00"
+}

@@ -15,6 +15,6 @@ Run `python3 scripts/workflow.py status` to refresh. Do not edit this view by ha
 | M7 | Containerization and local image verification | complete |
 | M8 | Cloud Run deployment and live verification | complete |
 | M9 | Evaluation report | complete |
-| M10 | Documentation, rubric audit, and final submission | in_progress |
+| M10 | Documentation, rubric audit, and final submission | complete |
 
 Foundation completion does not establish agent or deployment readiness.
