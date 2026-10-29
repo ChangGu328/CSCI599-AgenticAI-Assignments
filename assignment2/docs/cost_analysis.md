@@ -67,8 +67,8 @@ usage, and priced cost. The tables, with tokens by provider and model, are in
   query: research USD 0.0317, summary 0.0296, final answer 0.0055, supervisor
   0.0017, data 0.0003.
 - **Ten concurrent summary turns kept by M8:** mean USD 0.0204 per query.
-- **M9a RAGAS run, local** (`routed`, the same 25 questions):
-  mean USD 0.0209 per question (Section 2 of `docs/evaluation.md`).
+- **RAGAS run on the final build, local** (`routed`, the same 25 questions,
+  2026-10-29): mean USD 0.0234 per question (Section 2 of `docs/evaluation.md`).
 
 What drives the cost: the Research and Summary agents' calls with long source context
 (Anthropic's long-context tier for summaries, OpenAI's reasoning tier for grounded
@@ -83,8 +83,8 @@ research). The supervisor runs on the fast tier and costs about USD 0.002 a turn
 
 ### 5. Tavily
 
-Corpus questions rarely search the web (11 Tavily calls in the 100 turns of the M9a
-run). Web, current-events, and compound questions make one to eleven calls each
+Corpus questions rarely search the web (13 Tavily calls in the 100 turns of the RAGAS
+run on the final build). Web, current-events, and compound questions make one to eleven calls each
 (M8's full live group: 30 calls in 22 turns). Each call costs 1 or 2 credits. On the
 free plan that stays within 1,000 credits a month; at the paid rate a web question
 with 2 to 11 calls would add USD 0.016 to about 0.18, comparable to its model

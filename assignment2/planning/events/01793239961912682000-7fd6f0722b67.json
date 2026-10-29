@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "98b2a8117bc999645099ea6c02ff6341b168dc06",
+  "id": "01793239961912682000-7fd6f0722b67",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Correction: planning/prompts/2026-10-29T021200Z-coordinator-docs-round-merged-0a9bfb0.md gives its capture time as 02:12:00, which was written before the clock was read; the clock read 2026-10-29T02:11:47Z just before that record's commit. The file stays unchanged.",
+  "timestamp_utc": "2026-10-29T02:12:41.912698+00:00"
+}

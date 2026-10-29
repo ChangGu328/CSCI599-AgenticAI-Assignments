@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "3ab5e2dcce4a657ef125c3c13f654893c5cd3eec",
+  "id": "01793240892217374000-91d9e85afd64",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "docs/evaluation.md Section 1.5 states the change in routed faithfulness from 0.969 (57fb809 run, history) to 0.908 on the same frozen set, and what the samples show: all 14 routed answers below 1.000 state a PEP status or target Python version absent from their retrieved contexts (IDs listed), none of the 11 at 1.000 does, and 12 of the same 14 earlier answers stated none; the prompts ask for these facts, which the tools give as a metadata header line rather than chunk text. No cause beyond that is claimed.",
+  "timestamp_utc": "2026-10-29T02:28:12.217389+00:00"
+}

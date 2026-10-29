@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "fff71b5777b8c5bc0f4801c7a831792b9d9982f2",
+  "id": "01793240162017700000-71f77ce70486",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "docs/evaluation.md Sections 1 to 3 and 5, docs/architecture.md, docs/sections/llm-routing.md, and docs/cost_analysis.md updated to the final-build RAGAS run (routed headline 0.908, 0.826, 0.789, 0.911; comparison and routing counts from the same run), with the statement that it was measured on the final build (commit 52afd05, application digest 2613d8dc equal to 8016915) and that the 57fb809 run is kept as history; the rendered block re-rendered from the new report; doc tests pass.",
+  "timestamp_utc": "2026-10-29T02:16:02.017710+00:00"
+}

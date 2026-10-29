@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-29T021200Z-coordinator-docs-round-merged-0a9bfb0.md",
+      "sha256": "b4368e8b9ce23292c3dbfbaee4c5a145ac6b736f05321cb665e7ba15a0e0e7a7"
+    }
+  ],
+  "git_commit": "61983520267f9c7d473c3db162643d87e7a28f91",
+  "id": "01793239907188043000-a74978b7fdce",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator: docs round merged (PR #39, 0a9bfb0 at 01:42:20Z); after the RAGAS run, merge origin/main 0a9bfb0 and keep its docs-round edits (RAGAS author tool calls 118, warm-TTFT sentence, M8 kept-records line, live_render wording, README final status line); only the RAGAS numbers and their build statement change; report the run result at once (done, passed).",
+  "timestamp_utc": "2026-10-29T02:11:47.188061+00:00"
+}

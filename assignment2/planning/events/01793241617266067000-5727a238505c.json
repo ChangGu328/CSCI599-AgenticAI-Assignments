@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-ragas-final-exact-head-checks-c4c1fee-20261029.json",
+      "sha256": "39b02000929fbae5b1dcfcb076361839ac15605a647687ec9512cedec1347f98"
+    }
+  ],
+  "git_commit": "c4c1fee07ce06da6205f51753bda0820765134ac",
+  "id": "01793241617266067000-5727a238505c",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Exact-head check set at c4c1fee (a2/m9-ragas-final): recorder runs (pytest, ruff, format, mypy, foundation, dependency audit, compatibility offline) all exit 0; standalone copy (uv sync, foundation, workflow check, pytest 1623 passed, 3 skipped) passes; Gitleaks on the Assignment 2 history and the full history report no leaks.",
+  "timestamp_utc": "2026-10-29T02:40:17.266083+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-ragas-final-run-brief-20261029.md",
+      "sha256": "218a385e3209c4529dc81a3346655f99c56905f2d7c0bc448b850cef8be2af0b"
+    }
+  ],
+  "git_commit": "c4863fcc0235b335806f864803cca48e4bc9f7ef",
+  "id": "01793237546348382000-4c83f5ec7453",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Run brief for the RAGAS rerun on the final build: application digest 2613d8dc over 78 files (the ADR 0071 production set) equal to commit 8016915's; frozen set v2 (sha256 20995cfb); method unchanged (four configurations in parallel, judges claude-sonnet-5-5 and gpt-6-sol, bypass flags, NaN and stop rules); cap USD 30 with a USD 3 margin (stop at 27); plan USD 29.76 against the first run's actual USD 19.63; battery floor 20 on AC; fresh report and samples paths.",
+  "timestamp_utc": "2026-10-29T01:32:26.348412+00:00"
+}

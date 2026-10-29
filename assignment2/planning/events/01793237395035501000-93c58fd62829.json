@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-10-29T012749Z-docs-merge-and-ragas-rerun.md",
+      "sha256": "01b061d6fee3ddc843903abb3760277ce89c08f357a4a0f43c73e569bcacb120"
+    }
+  ],
+  "git_commit": "d3ffe93c716c7706fdd185917d51ffd64d1feb04",
+  "id": "01793237395035501000-93c58fd62829",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Owner decision 2026-10-29T01:27:49Z (relayed by the coordinator, copied unchanged, sha256 01b061d6...): merge the docs fix round, then rerun RAGAS once on the final build (application files equal the deployed build commit 8016915), all four configurations, the frozen set v2, the same judges and method, cap USD 30, AC power and kept awake, recorded unchanged; the 57fb809 run stays in the evidence as history; docs sections 1 and 2 and every RAGAS quote change to the new run. Amends question 1 of the 2026-10-28T11:54:51Z record.",
+  "timestamp_utc": "2026-10-29T01:29:55.035513+00:00"
+}

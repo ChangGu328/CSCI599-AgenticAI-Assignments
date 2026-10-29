@@ -105,3 +105,25 @@ attempts, usage, and cost, and not the retriever's timings or the server total
   or implies that RAGAS was scored on the deployed build or on the final commit, and
   the evidence files, run records, ledger events, and recorded commits and digests
   are unchanged.
+
+## Addendum 2 (2026-10-29T02:16:01.887888+00:00): RAGAS rerun on the final build
+
+- Source: [owner decision of 2026-10-29T01:27:49Z](../prompts/2026-10-29T012749Z-docs-merge-and-ragas-rerun.md),
+  which reverses question 1 of the 11:54:51Z record after the owner's own grading
+  audit found that the scores preceded functional changes.
+- One run, once, with the method unchanged (four configurations, the frozen set v2,
+  the same judges and wrapper flags), from clean commit 52afd05 on
+  `a2/m9-ragas-final`, cap USD 30
+  (`planning/evidence/m9-ragas-final-run-brief-20261029.md`). The application files it
+  recorded (the 78-file production set) have the digest `2613d8dc...`, equal to that of
+  commit 8016915, from which the deployed image was built.
+- It passed: 100 of 100 turns, 200 judge passes, no NaN, no stop, USD 20.57
+  (`planning/evidence/m9-ragas-final-run-20261029.json`). Routed cross-provider
+  headline: faithfulness 0.908, answer relevance 0.826, context precision 0.789,
+  context recall 0.911.
+- `docs/evaluation.md` Sections 1 to 3, `docs/architecture.md`,
+  `docs/sections/llm-routing.md`, and `docs/cost_analysis.md` now quote this run and
+  state that it was measured on the final build. The 57fb809 run stays in the evidence
+  as history and is not edited; the first addendum's removal of the build comparison
+  no longer applies, because the scores now come from the final build.
+

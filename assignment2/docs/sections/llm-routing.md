@@ -68,18 +68,19 @@ Why each provider holds its tier:
   from long streamed summaries.
 
 What the measured provider comparison shows (`docs/evaluation.md`, Section 2, and Section 3 for the routing in real turns: the same 25 questions, with
-every call site forced to one provider):
+every call site forced to one provider, measured on the final build on 2026-10-29):
 
-- The routed system scores within about 0.01 of an all-OpenAI system on every metric,
-  at about 20 percent lower cost per query ($0.0209 against $0.0261), because the
-  supervisor's calls run on Gemini while grounded answers stay on OpenAI.
-- An all-Gemini system costs about half as much ($0.0103) but has the lowest
-  faithfulness (0.922) and context precision (0.725), which is consistent with keeping
+- The routed system scores within about 0.01 of an all-OpenAI system on faithfulness,
+  answer relevance, and context recall, 0.054 higher on context precision, at about
+  24 percent lower cost per query ($0.0234 against $0.0306), because the supervisor's
+  calls run on Gemini while grounded answers stay on OpenAI.
+- An all-Gemini system costs less than half as much ($0.0108) but has the lowest
+  faithfulness (0.831) and context recall (0.877), which is consistent with keeping
   grounded synthesis off the fast tier.
-- An all-Anthropic system has the highest faithfulness (0.981) and context recall
-  (0.916) but the lowest answer relevance (0.783), at about 2.7 times the routed cost
-  ($0.0557), which is consistent with limiting Anthropic to the long-context roles
-  rather than every call.
+- An all-Anthropic system has about the routed system's faithfulness (0.906) but the
+  lowest answer relevance (0.770), at about 2.3 times the routed cost ($0.0545),
+  which is consistent with limiting Anthropic to the long-context roles rather than
+  every call.
 - The comparison does not measure the long-context tier itself: in the routed run the
   frozen set sent every question to the Research Agent and no context passed the
   threshold, so Anthropic answered no call. In the live turns Anthropic answered 39
