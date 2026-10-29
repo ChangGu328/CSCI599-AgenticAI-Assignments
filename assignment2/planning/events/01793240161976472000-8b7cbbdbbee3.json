@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/adr-0069-snapshot-v3-20261029.md",
+      "sha256": "863ca32e1caeb6a0e3cfeabd1314fdef9d356339c4e603bddce69e846774a344"
+    }
+  ],
+  "git_commit": "fff71b5777b8c5bc0f4801c7a831792b9d9982f2",
+  "id": "01793240161976472000-8b7cbbdbbee3",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0069 addendum 2: the owner's 01:27:49Z reversal; RAGAS rerun once on the final build (52afd05, application digest 2613d8dc equal to 8016915) passed at USD 20.57; the docs quote it and say it was measured on the final build; the 57fb809 run stays as history.",
+  "timestamp_utc": "2026-10-29T02:16:01.976485+00:00"
+}

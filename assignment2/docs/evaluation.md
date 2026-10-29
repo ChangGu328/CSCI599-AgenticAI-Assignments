@@ -5,7 +5,7 @@ cost per query, and the comparison across the routed LLM providers.
 
 | Section | Status | Where it is measured |
 | --- | --- | --- |
-| [1. RAGAS metrics](#1-ragas-metrics) | measured once (2026-10-28, passed) | local (milestone part M9a) |
+| [1. RAGAS metrics](#1-ragas-metrics) | measured on the final build (2026-10-29, passed) | local, on the application files of the deployed build |
 | [2. Provider comparison](#2-comparison-across-the-routed-providers) | measured in the same run | local, same run |
 | [3. Routing exercised](#3-routing-exercised-in-real-turns) | measured in the same run and live (2026-10-28) | local (routed configuration) and the deployed service |
 | [4. Latency](#4-latency) | measured live (2026-10-28) | the deployed Cloud Run URL: warm from the M9b run and M8's live runs, cold from M8's cold-start record (milestone part M9b) |
@@ -103,13 +103,13 @@ passages the agents retrieved but did not use.
   faithfulness is also given without refusals. A cited answer that declines one
   part is listed as a partial refusal, not a refusal.
 - **Hard cap.** Every turn and judge pass reserves a typed projection first, and
-  work is admitted only up to the cap minus a safety margin (USD 3 for the USD 45
-  cap). A live guard sees each turn and pass after every model call and stops it
+  work is admitted only up to the cap minus a safety margin (USD 3 for the USD 30
+  cap of the final-build run). A live guard sees each turn and pass after every model call and stops it
   once the total exposure passes that limit, so only calls already in flight can
   go further, and the margin covers them. Each judge call is priced on its own
   usage. The run passes only if spending stayed within the cap.
-- **Run once.** The scored run happens once on the frozen build, and its records
-  are kept unchanged.
+- **Run once per build.** A scored run happens once on a given build, and its
+  records are kept unchanged.
 - **Stops.** The run stops and is reported as failed at the cost cap, when a
   judge's usage is not metered, when a judge call fails for an infrastructure
   reason (rate limit, server error, connection, timeout, credentials), or when a
@@ -117,52 +117,63 @@ passages the agents retrieved but did not use.
 
 ### 1.5 Results
 
-One scored run on 2026-10-28 (06:05Z to 06:40Z), at commit `57fb809`, with the
-frozen set v2. It passed: all 25 questions answered in all four configurations, 200
-judge passes, no NaN, no stop, and USD 19.63 spent of the USD 45 cap. The routed
-configuration (the system's production routing) scores, with a judge from a
-different provider than the answer's (cross-provider headline):
+**Measured on the final build.** One scored run on 2026-10-29 (01:33Z to 02:10Z), at
+commit `52afd05`, with the frozen set v2. The application files it scored (the 78
+files of the release's production set: `src/` outside `src/eval/`, `static/`,
+`data/corpus/`, `main.py`, `uv.lock`, `requirements.txt`) have the digest
+`2613d8dc4a24d9409bd36def66ad7d68faf667ac8b0569c8bb6d59e33c4836b3`, the same as at
+commit `8016915`, from which the deployed image `sha256:4bed118e...` was built. The
+run passed: all 25 questions answered in all four configurations, 200 judge passes,
+no NaN, no stop, and USD 20.57 spent of the USD 30 cap. The routed configuration (the
+system's production routing) scores, with a judge from a different provider than the
+answer's (cross-provider headline):
 
 | Metric | Score |
 | --- | --- |
-| Faithfulness | 0.969 |
-| Answer relevance | 0.837 |
-| Context precision | 0.807 |
-| Context recall | 0.888 |
+| Faithfulness | 0.908 |
+| Answer relevance | 0.826 |
+| Context precision | 0.789 |
+| Context recall | 0.911 |
 
-No answer was a refusal. Context recall is lowest for the multi-PEP (0.700) and
-summary (0.672) questions; their references cite more sections than the other types,
-which may explain it, but the run does not test that. The two judges agree on faithfulness, answer relevance, and context
-recall, but the OpenAI judge rates context precision higher than the Anthropic judge
-in every configuration (for example 0.949 against 0.807 for `routed`), so context
-precision depends noticeably on the judge.
+No answer was a refusal. Context recall is lowest for the multi-PEP (0.783) and
+summary (0.800) questions, and faithfulness for the summary questions (0.825); their
+references cite more sections than the other types, which may explain it, but the run
+does not test that. The two judges agree within about 0.03 on faithfulness, answer
+relevance, and context recall, but the OpenAI judge rates context precision higher
+than the Anthropic judge in every configuration (for example 0.926 against 0.789 for
+`routed`), so context precision depends noticeably on the judge.
+
+An earlier run of the same set and method, on 2026-10-28 at commit `57fb809`, before
+later changes to the prompts and the final-answer step, is kept as history
+(`planning/evidence/m9a-ragas-run-20261028T060521Z.json`). Every RAGAS number in this
+report comes from the final-build run.
 
 The tables below are rendered from the run report by `src.eval.render`, and a test
 fails if they drift from it. Every answer, the response as scored, every context, and
-every judge score are in `evaluation/m9/ragas_run_20261028T060521Z_samples.json`.
+every judge score are in `evaluation/m9/ragas_final_run_20261029_samples.json`.
 
 <!-- BEGIN m9a-results (rendered by src.eval.render; do not edit) -->
 
-Report: `planning/evidence/m9a-ragas-run-20261028T060521Z.json` (questions SHA-256 `20995cfb698a...`, commit `57fb809d0ac1`, worktree dirty: False; passed: True; spent $19.6312 of a $45.0000 cap, within cap: True, largest single call $0.0770; Tavily calls: 11).
+Report: `planning/evidence/m9-ragas-final-run-20261029.json` (questions SHA-256 `20995cfb698a...`, commit `52afd05a6ead`, worktree dirty: False; passed: True; spent $20.5692 of a $30.0000 cap, within cap: True, largest single call $0.0713; Tavily calls: 13).
 
 #### RAGAS, routed configuration (the production routing)
 
 | Metric | Judge | Mean | n | Conservative mean | NaN IDs | Failed or not scored IDs |
 | --- | --- | --- | --- | --- | --- | --- |
-| faithfulness | Cross-provider (headline) | 0.969 | 25 | 0.969 | none | none |
-| faithfulness | Anthropic judge | 0.969 | 25 | 0.969 | none | none |
-| faithfulness | OpenAI judge (self-judged 25) | 0.981 | 25 | 0.981 | none | none |
-| answer relevance | Cross-provider (headline) | 0.837 | 25 | 0.837 | none | none |
-| answer relevance | Anthropic judge | 0.837 | 25 | 0.837 | none | none |
-| answer relevance | OpenAI judge (self-judged 25) | 0.835 | 25 | 0.835 | none | none |
-| context precision | Cross-provider (headline) | 0.807 | 25 | 0.807 | none | none |
-| context precision | Anthropic judge | 0.807 | 25 | 0.807 | none | none |
-| context precision | OpenAI judge (self-judged 25) | 0.949 | 25 | 0.949 | none | none |
-| context recall | Cross-provider (headline) | 0.888 | 25 | 0.888 | none | none |
-| context recall | Anthropic judge | 0.888 | 25 | 0.888 | none | none |
-| context recall | OpenAI judge (self-judged 25) | 0.889 | 25 | 0.889 | none | none |
+| faithfulness | Cross-provider (headline) | 0.908 | 25 | 0.908 | none | none |
+| faithfulness | Anthropic judge | 0.908 | 25 | 0.908 | none | none |
+| faithfulness | OpenAI judge (self-judged 25) | 0.922 | 25 | 0.922 | none | none |
+| answer relevance | Cross-provider (headline) | 0.826 | 25 | 0.826 | none | none |
+| answer relevance | Anthropic judge | 0.826 | 25 | 0.826 | none | none |
+| answer relevance | OpenAI judge (self-judged 25) | 0.804 | 25 | 0.804 | none | none |
+| context precision | Cross-provider (headline) | 0.789 | 25 | 0.789 | none | none |
+| context precision | Anthropic judge | 0.789 | 25 | 0.789 | none | none |
+| context precision | OpenAI judge (self-judged 25) | 0.926 | 25 | 0.926 | none | none |
+| context recall | Cross-provider (headline) | 0.911 | 25 | 0.911 | none | none |
+| context recall | Anthropic judge | 0.911 | 25 | 0.911 | none | none |
+| context recall | OpenAI judge (self-judged 25) | 0.903 | 25 | 0.903 | none | none |
 
-- Refusals: 0 (none). Faithfulness without refusals, cross-provider: 0.969 (n = 25).
+- Refusals: 0 (none). Faithfulness without refusals, cross-provider: 0.908 (n = 25).
 - Partial refusals (a cited answer that declines one part): none.
 - Failed samples: 0. Fallback answers: none. Partial answers (with Notes): none.
 - Final answer written by: openai 25. Headline judges used: anthropic 25.
@@ -171,27 +182,27 @@ Report: `planning/evidence/m9a-ragas-run-20261028T060521Z.json` (questions SHA-2
 
 | Question type | Questions | faithfulness | answer relevance | context precision | context recall |
 | --- | --- | --- | --- | --- | --- |
-| fact | 11 | 0.962 | 0.833 | 0.822 | 1.000 |
-| multi | 5 | 1.000 | 0.814 | 0.677 | 0.700 |
-| rationale | 5 | 0.950 | 0.893 | 0.879 | 1.000 |
-| summary | 4 | 0.971 | 0.805 | 0.838 | 0.672 |
+| fact | 11 | 0.911 | 0.816 | 0.773 | 0.970 |
+| multi | 5 | 0.877 | 0.829 | 0.693 | 0.783 |
+| rationale | 5 | 1.000 | 0.877 | 0.891 | 1.000 |
+| summary | 4 | 0.825 | 0.783 | 0.826 | 0.800 |
 
 #### Quality by configuration
 
 | Configuration | Judge | faithfulness | answer relevance | context precision | context recall |
 | --- | --- | --- | --- | --- | --- |
-| `routed` | Cross-provider (headline) | 0.969 (n 25/25; cons. 0.969) | 0.837 (n 25/25; cons. 0.837) | 0.807 (n 25/25; cons. 0.807) | 0.888 (n 25/25; cons. 0.888) |
-| `routed` | Anthropic judge | 0.969 (n 25/25; cons. 0.969) | 0.837 (n 25/25; cons. 0.837) | 0.807 (n 25/25; cons. 0.807) | 0.888 (n 25/25; cons. 0.888) |
-| `routed` | OpenAI judge (self-judged 25) | 0.981 (n 25/25; cons. 0.981) | 0.835 (n 25/25; cons. 0.835) | 0.949 (n 25/25; cons. 0.949) | 0.889 (n 25/25; cons. 0.889) |
-| `forced-openai` | Cross-provider (headline) | 0.966 (n 25/25; cons. 0.966) | 0.832 (n 25/25; cons. 0.832) | 0.818 (n 25/25; cons. 0.818) | 0.877 (n 25/25; cons. 0.877) |
-| `forced-openai` | Anthropic judge | 0.966 (n 25/25; cons. 0.966) | 0.832 (n 25/25; cons. 0.832) | 0.818 (n 25/25; cons. 0.818) | 0.877 (n 25/25; cons. 0.877) |
-| `forced-openai` | OpenAI judge (self-judged 25) | 0.966 (n 25/25; cons. 0.966) | 0.829 (n 25/25; cons. 0.829) | 0.952 (n 25/25; cons. 0.952) | 0.855 (n 25/25; cons. 0.855) |
-| `forced-anthropic` | Cross-provider (headline) | 0.981 (n 25/25; cons. 0.981) | 0.783 (n 25/25; cons. 0.783) | 0.936 (n 25/25; cons. 0.936) | 0.916 (n 25/25; cons. 0.916) |
-| `forced-anthropic` | Anthropic judge (self-judged 25) | 0.970 (n 25/25; cons. 0.970) | 0.815 (n 25/25; cons. 0.815) | 0.754 (n 25/25; cons. 0.754) | 0.924 (n 25/25; cons. 0.924) |
-| `forced-anthropic` | OpenAI judge | 0.981 (n 25/25; cons. 0.981) | 0.783 (n 25/25; cons. 0.783) | 0.936 (n 25/25; cons. 0.936) | 0.916 (n 25/25; cons. 0.916) |
-| `forced-google` | Cross-provider (headline) | 0.922 (n 25/25; cons. 0.922) | 0.844 (n 25/25; cons. 0.844) | 0.725 (n 25/25; cons. 0.725) | 0.849 (n 25/25; cons. 0.849) |
-| `forced-google` | Anthropic judge | 0.922 (n 25/25; cons. 0.922) | 0.844 (n 25/25; cons. 0.844) | 0.725 (n 25/25; cons. 0.725) | 0.849 (n 25/25; cons. 0.849) |
-| `forced-google` | OpenAI judge | 0.939 (n 25/25; cons. 0.939) | 0.829 (n 25/25; cons. 0.829) | 0.935 (n 25/25; cons. 0.935) | 0.832 (n 25/25; cons. 0.832) |
+| `routed` | Cross-provider (headline) | 0.908 (n 25/25; cons. 0.908) | 0.826 (n 25/25; cons. 0.826) | 0.789 (n 25/25; cons. 0.789) | 0.911 (n 25/25; cons. 0.911) |
+| `routed` | Anthropic judge | 0.908 (n 25/25; cons. 0.908) | 0.826 (n 25/25; cons. 0.826) | 0.789 (n 25/25; cons. 0.789) | 0.911 (n 25/25; cons. 0.911) |
+| `routed` | OpenAI judge (self-judged 25) | 0.922 (n 25/25; cons. 0.922) | 0.804 (n 25/25; cons. 0.804) | 0.926 (n 25/25; cons. 0.926) | 0.903 (n 25/25; cons. 0.903) |
+| `forced-openai` | Cross-provider (headline) | 0.914 (n 25/25; cons. 0.914) | 0.821 (n 25/25; cons. 0.821) | 0.735 (n 25/25; cons. 0.735) | 0.911 (n 25/25; cons. 0.911) |
+| `forced-openai` | Anthropic judge | 0.914 (n 25/25; cons. 0.914) | 0.821 (n 25/25; cons. 0.821) | 0.735 (n 25/25; cons. 0.735) | 0.911 (n 25/25; cons. 0.911) |
+| `forced-openai` | OpenAI judge (self-judged 25) | 0.943 (n 25/25; cons. 0.943) | 0.803 (n 25/25; cons. 0.803) | 0.909 (n 25/25; cons. 0.909) | 0.925 (n 25/25; cons. 0.925) |
+| `forced-anthropic` | Cross-provider (headline) | 0.906 (n 25/25; cons. 0.906) | 0.770 (n 25/25; cons. 0.770) | 0.926 (n 25/25; cons. 0.926) | 0.888 (n 25/25; cons. 0.888) |
+| `forced-anthropic` | Anthropic judge (self-judged 25) | 0.890 (n 25/25; cons. 0.890) | 0.778 (n 25/25; cons. 0.778) | 0.777 (n 25/25; cons. 0.777) | 0.893 (n 25/25; cons. 0.893) |
+| `forced-anthropic` | OpenAI judge | 0.906 (n 25/25; cons. 0.906) | 0.770 (n 25/25; cons. 0.770) | 0.926 (n 25/25; cons. 0.926) | 0.888 (n 25/25; cons. 0.888) |
+| `forced-google` | Cross-provider (headline) | 0.831 (n 25/25; cons. 0.831) | 0.832 (n 25/25; cons. 0.832) | 0.782 (n 25/25; cons. 0.782) | 0.877 (n 25/25; cons. 0.877) |
+| `forced-google` | Anthropic judge | 0.831 (n 25/25; cons. 0.831) | 0.832 (n 25/25; cons. 0.832) | 0.782 (n 25/25; cons. 0.782) | 0.877 (n 25/25; cons. 0.877) |
+| `forced-google` | OpenAI judge | 0.841 (n 25/25; cons. 0.841) | 0.820 (n 25/25; cons. 0.820) | 0.920 (n 25/25; cons. 0.920) | 0.867 (n 25/25; cons. 0.867) |
 
 Each cell: the mean over finite scores (n of the questions), then the conservative mean, which counts NaN, failed, and not-scored questions as 0.
 
@@ -199,27 +210,28 @@ Each cell: the mean over finite scores (n of the questions), then the conservati
 
 | Configuration | Answered | Refusals | Cost per query (mean) | Cost per query (max) | Turn s p50 | Turn s p95 | First token s p50 | Section hit rate | Contexts per answer | Failed provider attempts |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `routed` | 25/25 | 0 | $0.0209 | $0.0477 | 15.0 | 23.3 | 14.0 | 1.00 | 7.4 | none |
-| `forced-openai` | 25/25 | 0 | $0.0261 | $0.0582 | 12.4 | 21.8 | 10.9 | 1.00 | 7.9 | none |
-| `forced-anthropic` | 25/25 | 0 | $0.0557 | $0.1485 | 19.0 | 36.1 | 15.1 | 1.00 | 8.4 | none |
-| `forced-google` | 25/25 | 0 | $0.0103 | $0.0200 | 18.4 | 25.8 | 16.0 | 1.00 | 6.9 | none |
+| `routed` | 25/25 | 0 | $0.0234 | $0.0789 | 14.4 | 23.2 | 13.0 | 1.00 | 7.8 | none |
+| `forced-openai` | 25/25 | 0 | $0.0306 | $0.0894 | 13.0 | 23.3 | 11.9 | 1.00 | 8.6 | none |
+| `forced-anthropic` | 25/25 | 0 | $0.0545 | $0.1205 | 19.8 | 30.2 | 15.7 | 1.00 | 8.7 | none |
+| `forced-google` | 25/25 | 0 | $0.0108 | $0.0221 | 17.3 | 34.2 | 14.5 | 1.00 | 7.4 | google:timeout 1 |
 
 #### Cost and time per call site
 
 | Configuration | Call site | Calls | Answered by | Cost per call | Call s p50 |
 | --- | --- | --- | --- | --- | --- |
-| `routed` | `finalize` | 25 | openai 25 | $0.0033 | 2.0 |
-| `routed` | `research_synthesis` | 58 | openai 58 | $0.0068 | 2.2 |
-| `routed` | `supervisor` | 50 | google 50 | $0.0009 | 2.6 |
-| `forced-openai` | `finalize` | 25 | openai 25 | $0.0034 | 2.0 |
-| `forced-openai` | `research_synthesis` | 58 | openai 58 | $0.0075 | 2.4 |
-| `forced-openai` | `supervisor` | 50 | openai 50 | $0.0027 | 2.0 |
-| `forced-anthropic` | `finalize` | 25 | anthropic 25 | $0.0131 | 5.3 |
-| `forced-anthropic` | `research_synthesis` | 55 | anthropic 55 | $0.0146 | 3.8 |
-| `forced-anthropic` | `supervisor` | 53 | anthropic 53 | $0.0050 | 2.2 |
-| `forced-google` | `finalize` | 25 | google 25 | $0.0022 | 4.0 |
-| `forced-google` | `research_synthesis` | 60 | google 60 | $0.0026 | 2.4 |
-| `forced-google` | `supervisor` | 50 | google 50 | $0.0010 | 2.6 |
+| `routed` | `finalize` | 25 | openai 25 | $0.0035 | 2.0 |
+| `routed` | `research_synthesis` | 57 | openai 57 | $0.0079 | 2.9 |
+| `routed` | `supervisor` | 50 | google 50 | $0.0009 | 2.7 |
+| `forced-openai` | `finalize` | 25 | openai 25 | $0.0036 | 2.0 |
+| `forced-openai` | `research_synthesis` | 63 | openai 63 | $0.0086 | 2.7 |
+| `forced-openai` | `supervisor` | 50 | openai 50 | $0.0027 | 2.1 |
+| `forced-anthropic` | `finalize` | 25 | anthropic 25 | $0.0133 | 5.5 |
+| `forced-anthropic` | `research_synthesis` | 52 | anthropic 52 | $0.0148 | 3.2 |
+| `forced-anthropic` | `supervisor` | 51 | anthropic 51 | $0.0051 | 2.3 |
+| `forced-google` | `finalize` | 25 | google 25 | $0.0023 | 3.9 |
+| `forced-google` | `research_synthesis` | 59 | google 58 | $0.0026 | 2.3 |
+| `forced-google` | `summary` | 2 | google 2 | $0.0052 | 1.8 |
+| `forced-google` | `supervisor` | 51 | google 51 | $0.0010 | 2.4 |
 
 #### Routing in the routed configuration
 
@@ -231,12 +243,12 @@ Each cell: the mean over finite scores (n of the questions), then the conservati
 | `finalize.direct` | 0 |
 | `finalize.integrate` | 25 |
 | `finalize.long_context` | 0 |
-| `research.grounded` | 58 |
+| `research.grounded` | 57 |
 | `research.long_context` | 0 |
 | `summary.long_context` | 0 |
 | `supervisor.fast` | 50 |
 
-- Successful calls by provider: google 50, openai 83.
+- Successful calls by provider: google 50, openai 82.
 - Fallback decisions: 0.
 - Rules that never fired: `data_sql.escalate`, `data_sql.fast`, `research.long_context`, `summary.long_context`, `finalize.long_context`, `finalize.complex_direct`, `finalize.direct`.
 
@@ -262,35 +274,39 @@ cost and time per call site):
 
 | Configuration | Faithfulness | Answer relevance | Context precision | Context recall | Cost per query (mean) | Turn s p50 (local) |
 | --- | --- | --- | --- | --- | --- | --- |
-| `routed` (production routing) | 0.969 | 0.837 | 0.807 | 0.888 | $0.0209 | 15.0 |
-| `forced-openai` | 0.966 | 0.832 | 0.818 | 0.877 | $0.0261 | 12.4 |
-| `forced-anthropic` | 0.981 | 0.783 | 0.936 | 0.916 | $0.0557 | 19.0 |
-| `forced-google` | 0.922 | 0.844 | 0.725 | 0.849 | $0.0103 | 18.4 |
+| `routed` (production routing) | 0.908 | 0.826 | 0.789 | 0.911 | $0.0234 | 14.4 |
+| `forced-openai` | 0.914 | 0.821 | 0.735 | 0.911 | $0.0306 | 13.0 |
+| `forced-anthropic` | 0.906 | 0.770 | 0.926 | 0.888 | $0.0545 | 19.8 |
+| `forced-google` | 0.831 | 0.832 | 0.782 | 0.877 | $0.0108 | 17.3 |
 
 Quality columns are the cross-provider headline. For `forced-anthropic` that is the
 OpenAI judge (the answers are Anthropic's), and the OpenAI judge rates context
 precision higher in every configuration, so that column is not comparable across
-rows; under the same Anthropic judge `forced-anthropic` scores 0.754.
+rows; under the same Anthropic judge `forced-anthropic` scores 0.777.
 
-- The routed system matches an all-OpenAI system on every metric within about 0.01,
-  at about 20 percent lower cost per query, because the supervisor's calls run on
+- The routed system matches an all-OpenAI system within about 0.01 on faithfulness,
+  answer relevance, and context recall, scores 0.054 higher on context precision, and
+  costs about 24 percent less per query, because the supervisor's calls run on
   Gemini.
-- An all-Anthropic system has the highest faithfulness and context recall but the
-  lowest answer relevance, at about 2.7 times the routed cost per query.
-- An all-Gemini system is the cheapest (about half the routed cost) but has the
-  lowest faithfulness and context precision.
+- An all-Anthropic system has about the same faithfulness as the routed system but
+  the lowest answer relevance, at about 2.3 times the routed cost per query.
+- An all-Gemini system is the cheapest (less than half the routed cost) but has the
+  lowest faithfulness, by about 0.08, and the lowest context recall. Its answer
+  relevance is the highest by 0.006, and its context precision under the Anthropic
+  judge is close to the routed system's. One of its Gemini attempts timed out; all 25
+  questions were still answered.
 - Latency here is local, with all four configurations running at once. Latency on
   the deployed service is in Section 4.
 
 ## 3. Routing exercised in real turns
 
-### 3.1 The M9a run (local)
+### 3.1 The RAGAS run (local)
 
-From the routed configuration of this run only (forced-provider runs are not
-counted; table in Section 1.5):
+From the routed configuration of the final-build run only (forced-provider runs are
+not counted; table in Section 1.5):
 
-- 133 successful calls: Gemini 50 (`supervisor.fast`) and OpenAI 83
-  (`research.grounded` 58, `finalize.integrate` 25). There were no fallbacks.
+- 132 successful calls: Gemini 50 (`supervisor.fast`) and OpenAI 82
+  (`research.grounded` 57, `finalize.integrate` 25). There were no fallbacks.
 - Anthropic handled no call. The supervisor sent every question to the Research
   Agent, including the four summary requests, so the Summary Agent and its
   `summary.long_context` rule did not run. No research call's sources crossed the
@@ -313,7 +329,7 @@ all (the table "Routing in live turns" at the end of Section 4).
   on the provider its rule chose; none was a fallback.
 - Anthropic's calls come from `summary.long_context` (summaries of PEPs and web pages)
   and `research.long_context` (research whose sources pass the long-context
-  threshold). In the frozen set alone, as in the M9a run, every question went to the
+  threshold). In the frozen set alone, as in the RAGAS run, every question went to the
   Research Agent, so Anthropic answered none of those turns.
 - Eight of the ten rules fired. `data_sql.escalate` and `finalize.long_context` never
   fired live. Each is covered by a forced-signal offline test: `data_sql.escalate` by
@@ -599,8 +615,8 @@ model attempt as it ends. The tables are in Section 4.3.
 - **M8's other checks** (more web and summary requests): mean USD 0.0688, p50
   USD 0.0369, highest USD 0.4194 (a compound web question with two agents and eleven
   Tavily calls).
-- The same 25 questions cost USD 0.0209 per question in the local M9a run and
-  USD 0.0263 live.
+- The same 25 questions cost USD 0.0234 per question in the local RAGAS run on the
+  final build and USD 0.0263 live.
 
 These are estimates from token counts, which the handout allows; they are not yet
 reconciled with provider bills. Query embeddings, Tavily credits, Cloud Run, and
