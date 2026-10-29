@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/submission-checklist-after-final-zip-branch-20261029.md",
+      "sha256": "42858a114e9d53b2dcb8448388e922b00c830b717b057a564617de3fb3b98632"
+    }
+  ],
+  "git_commit": "c743205732899facc95c38dd8f96ad10c1439410",
+  "id": "01793242117801579000-3eb68a1a8957",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "SUBMISSION_CHECKLIST for the final packaging branch: the item-2 state names the ZIP by rule (csci599-assignment2-source-<first 12 hex of Z>.zip, with Z, its digest and results in the release manifest beside it), since a commit cannot name its own hash; it replaces the 3a542d7 and 9c93eeb ZIPs; item 4 notes the RAGAS rerun on the final build (PR #40); step 4 links both RAGAS runs on the application set, each as computed. No other document names the final ZIP.",
+  "timestamp_utc": "2026-10-29T02:48:37.801599+00:00"
+}
