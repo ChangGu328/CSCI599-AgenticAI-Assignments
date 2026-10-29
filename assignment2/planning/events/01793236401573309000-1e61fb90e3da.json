@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-doc-review-t-doc-01-08-20261029.json",
+      "sha256": "91b0cbe91b25cdb52a82500165fdc09f54c59f2ec705636e023fcaf4fc39f18f"
+    }
+  ],
+  "git_commit": "c636389e50ba5a9032d086abc3e2a67f4655a002",
+  "id": "01793236401573309000-1e61fb90e3da",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-DOC-01 to T-DOC-08 reviewed after the docs fix round, computed from the files: T-DOC-01 checklist all present plus drift tests; T-DOC-02 to T-DOC-04 by the drift tests; T-DOC-05 Section 6 present and 6.5 corrected; T-DOC-06 four headings, 292 words under them, 309 by wc -w, owner-confirmed coordinator draft (exception); T-DOC-07 README checklist all present; T-DOC-08 both adapted files carry the attribution comment, PROCESS_LOG names one (exception, PROCESS_LOG kept).",
+  "timestamp_utc": "2026-10-29T01:13:21.573329+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-final-zip-build-3a542d7-20261029.json",
+      "sha256": "a5805463137ed878acfc2e3efdf5a80825430f2efff3df8d738e8c7bbcb64c78"
+    }
+  ],
+  "git_commit": "6feee8c407dff25b496fd7406bacaf3c4bb37c1d",
+  "id": "01793236917806430000-c0b7440477d8",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Final ZIP build (T-PKG-01) from Z = 3a542d7 (the docs fix round plus the T-AUDIT-01, T-DOC and completion records; no production file differs from C) with --final: accepted; 3,971 files; csci599-assignment2-source-3a542d77dc78.zip sha256 f87683a1df318607c8e50793ac93db2903f6ccbfc9b5ca1d2dffda31cb98c07f; Gitleaks on the extracted ZIP: shipped config 0, default rules 246 in planning/events (the README's count). It replaces the 9c93eeb ZIP for submission.",
+  "timestamp_utc": "2026-10-29T01:21:57.806453+00:00"
+}

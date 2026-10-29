@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/submission-checklist-after-final-docs-20261029.md",
+      "sha256": "c3e254be73a6c92ad15ea284917f84f0ae1cd1eda122712afbb8fc7be5c13a64"
+    }
+  ],
+  "git_commit": "78ff3e796c519e503fa48ae9aabdaa41ec8fa5c7",
+  "id": "01793236272317884000-78c2973abfbd",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "T-AUDIT-01 docs fix round (owner decision 2026-10-29T00:54:30Z; docs and evaluation-only files, no production file): README final status line, deploy order with the secrets (and the Secret Manager API) before deploy.sh --setup-only plus verify_index in step 1, required-for-deployment versus optional-locally keys, 'created:', the two deploy.sh hints that do not run as printed, the price-date note; docs/sections/deployment.md the same order and wording, the stale 'Nothing is deployed.' and M7-era lines, the README section name; docs/evaluation.md the warm 1.5-2 s attribution, 118 author tool calls, 'concurrently' for the ten streams, and the live block re-rendered by src/eval/live_render.py (which now says where the M8 records are) with the drift test green; architecture Section 5.2 and llm-routing.md Section 2 state what the measured provider comparison shows; architecture state_save row, Section 6.5 tool claim, Section 11.3 GT-05/GT-13; rag-pipeline.md and llm-routing.md marked as superseded working notes; SUBMISSION_CHECKLIST status, item 5, step 1, and the final-gate row.",
+  "timestamp_utc": "2026-10-29T01:11:12.317896+00:00"
+}

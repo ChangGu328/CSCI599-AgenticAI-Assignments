@@ -263,6 +263,9 @@ def render(
     heldout = [t for t in records["turns"] if t.get("group") == "heldout"]
     sequential = [t for t in records["turns"] if t.get("group") == "sequential"]
     source_ref = (records.get("captured") or {}).get("source_ref")
+    # The summary was written before the M8 merge; say where the records are now.
+    evidence = Path(records_path).parent
+    merged = all((evidence / s["path"]).is_file() for s in records["sources"])
     out = [
         BEGIN_MARKER,
         "",
@@ -272,9 +275,14 @@ def render(
         f"instance replaced during the run: {live['instance_replaced']}; "
         f"`/health` before the run took {_num(health.get('seconds'), 1.0)} s).",
         "",
-        f"Kept live records: `{records_path}` (read from {source_ref}: "
+        f"Kept live records: `{records_path}`, a summary of these M8 records: "
         + ", ".join(f"`{s['path']}`" for s in records["sources"])
-        + ").",
+        + f". The summary recorded where it read them: `{source_ref}`"
+        + (
+            "; they were merged with M8 (PR #36) and are now in `planning/evidence/`."
+            if merged
+            else "."
+        ),
         "",
         "#### Warm steady-state latency: the frozen set, one turn at a time",
         "",

@@ -1,0 +1,93 @@
+{
+  "schema": "a2-m10-doc-review/1",
+  "captured_at_utc": "2026-10-29T01:10:40+00:00",
+  "by": "the M10 session, after the T-AUDIT-01 docs fix round",
+  "reviewed": "the working tree of a2/m10-final-docs on top of 78ff3e796c519e503fa48ae9aabdaa41ec8fa5c7 (the docs fixes, before their commit); the automated checks ran on the same tree",
+  "basis": "TEST_PLAN T-DOC-01 to T-DOC-08; the T-AUDIT-01 report planning/evidence/t-audit-01-final-rubric-audit-d3ffe93-20261029.json",
+  "checks": {
+    "T-DOC-01": {
+      "method": "checklist of the required content against the section headings and marked tables of docs/architecture.md, plus the drift tests",
+      "items": {
+        "diagram": true,
+        "agent responsibilities and tools": true,
+        "per-agent model and provider": true,
+        "routing table": true,
+        "RAG shape": true,
+        "state schema": true,
+        "durable-state design": true,
+        "MCP rationale": true
+      },
+      "drift_tests": "tests/app/test_architecture_doc.py passed on this tree (31 passed)",
+      "corrections_this_round": [
+        "the state_save row of the trace-event table (statuses and read-back bound)",
+        "Section 6.5's tool claim",
+        "Section 11.3's GT-05 and GT-13",
+        "Section 5.2's rationale aligned with the measured provider comparison"
+      ],
+      "passed": true
+    },
+    "T-DOC-02": {
+      "method": "tests/app/test_architecture_doc.py (state-schema table against AgentState)",
+      "passed": true
+    },
+    "T-DOC-03": {
+      "method": "tests/app/test_architecture_doc.py (rag-config table against the configuration) and tests/app/test_rag_docs.py",
+      "passed": true
+    },
+    "T-DOC-04": {
+      "method": "tests/app/test_architecture_doc.py (routing tiers, rules, thresholds, prices via src/llm/docs_check.py) and tests/app/test_llm_routing_doc.py",
+      "passed": true
+    },
+    "T-DOC-05": {
+      "method": "review of docs/architecture.md Section 6 against the evidence it cites",
+      "present": true,
+      "accuracy": "Section 6.5 corrected: live traces show tavily_search called by both agents and tavily_extract by the Research Agent (m8-live-full-20261028.json); the Summary Agent's tavily_extract ran live once in M10 (m10-live-summary-url-example-20261029.json) and earlier locally (GT-16, m6-run2-grader-tasks-20261028.json)",
+      "passed": true
+    },
+    "T-DOC-06": {
+      "method": "package_source.py process_log_words and the four required headings; wc -w for the raw count; the owner's confirmation",
+      "words_under_headings": {
+        "## AI tools used": 52,
+        "## Development narrative": 83,
+        "## Verification narrative": 86,
+        "## What I learned": 71
+      },
+      "words_under_headings_total": 292,
+      "wc_w_raw": 309,
+      "headings_present": true,
+      "authorship": "drafted by the coordinating session from the records at the owner's request and confirmed by the owner (2026-10-28T22:00:07Z); the owner kept the text after the audit (2026-10-29T00:54:30Z)",
+      "passed": "with exceptions: 'owner-authored' is replaced by owner confirmation (SUB-08, owner-decided), and the raw wc -w of 309 exceeds 300 while 292 words stand under the headings (owner-decided)"
+    },
+    "T-DOC-07": {
+      "method": "checklist of the README's sections",
+      "items": {
+        "live URL": true,
+        "setup": true,
+        "local run": true,
+        "deploy": true,
+        "provider requirements": true,
+        "cost and access": true
+      },
+      "corrections_this_round": [
+        "final status line",
+        "fresh-project deploy order (secrets before setup) and verify_index in step 1",
+        "deployment needs all four keys; a local run needs none",
+        "'created:' and the two deploy.sh hints that do not run as printed",
+        "the price-verification date note"
+      ],
+      "passed": true
+    },
+    "T-DOC-08": {
+      "method": "search for 'Adapted from' in src/, static/, scripts/, deploy/, main.py, deploy.sh, Dockerfile; review the comments and PROCESS_LOG",
+      "adapted_files_with_comment": [
+        "src/state/firestore_saver.py",
+        "src/state/guard.py"
+      ],
+      "named_in_process_log": [
+        "src/state/firestore_saver.py"
+      ],
+      "passed": "with an exception: both adaptations carry a course-format comment with the source URL, but PROCESS_LOG names only src/state/firestore_saver.py; PROCESS_LOG is kept unchanged by the owner's decision of 2026-10-29T00:54:30Z (audit gap 29)"
+    }
+  },
+  "not_covered": "T-DEP-01 (the README walk) is not part of this record."
+}

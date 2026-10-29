@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-live-summary-url-example-20261029.json",
+      "sha256": "c69c2b0516bd851541d7d22af358ec5700cd832eaab8e1a7f51288fc1a3d089a"
+    }
+  ],
+  "git_commit": "15fde8188e0215102ab57734152af99723810b78",
+  "id": "01793235594691730000-1922d80e7b1d",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Live check of the page's URL-summary example, once (owner decision 2026-10-29T00:54:30Z, question 3), at 00:59Z on https://csci599-a2-ir4mkrsy5a-wl.a.run.app through scripts/verify_live.py's client (cap USD 0.10, one chat turn, no other request): \"Summarize this page: https://docs.python.org/3/tutorial/venv.html\" -> HTTP 200, done completed, answer_status answered; agents [summary]; one tool call, Summary Agent tavily_extract ok; one web citation to the page; first token 29.5 s, done 32.3 s; USD 0.0379 (server and client equal); no key-shaped bytes received. Passed.",
+  "timestamp_utc": "2026-10-29T00:59:54.691753+00:00"
+}

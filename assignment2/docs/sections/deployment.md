@@ -7,8 +7,10 @@ merged with M6 (`35da874`), on linux/arm64 and linux/amd64, and keyed run B
 passed all 8 chat turns with real providers
 (`planning/evidence/m7-completion-20261028.json`). After the page fixes reached
 `main`, the checks that depend on the image content passed again on linux/arm64
-at `330c0f7` (`planning/evidence/m7-completion-addendum-20261028.json`). Nothing is
-deployed.
+at `330c0f7` (`planning/evidence/m7-completion-addendum-20261028.json`). The service is
+deployed (M8): revision `csci599-a2-00004-czm` serves the image
+`sha256:4bed118e...` at <https://csci599-a2-ir4mkrsy5a-wl.a.run.app> ("Cloud Run: what
+gets created" and "Verified live, and what is not", below).
 
 ## The image
 
@@ -61,7 +63,7 @@ run time.
 ## Build and run locally
 
 The image needs the generated index and metadata database in this directory (see
-"Run the app locally" in the README). From this directory:
+"Build the corpus index" in the README). From this directory:
 
 ```sh
 docker build -t csci599-a2:local .
@@ -171,8 +173,8 @@ Status of the Cloud Run part: **deployed** on 2026-10-28 at
 Cloud Build for linux/amd64 and deployed by digest
 (`sha256:4bed118e3b0bda425fbd921181cbe99100f1482a5ff93bebe5250e24ad804411`). The setup
 (ADR 0083), the build and deploy, and the live checks each ran with the owner's
-approval; their value-free records are in `planning/evidence/m8-*`. M10 moves the
-fresh-project commands below into the README.
+approval; their value-free records are in `planning/evidence/m8-*`. The README's
+deploy section repeats the fresh-project commands below.
 
 Every Assignment 2 resource has its own `csci599-a2` name and the label
 `app=csci599-a2`. `deploy.sh` refuses the Assignment 1 names (`csci599-a1`, the
@@ -206,16 +208,20 @@ gcloud auth login
 gcloud config set project <project-id>          # or pass --project to each command
 
 # 1. The generated index and metadata database (they are not in Git or the ZIP).
-#    Needs an OpenAI key in .env for the paid embeddings.
+#    Needs an OpenAI key in .env for the paid embeddings; then check the index (free).
 uv sync --locked
 uv run --frozen python -m src.rag.ingest build --report <fresh report path>
+uv run --frozen python -m src.rag.verify_index
 
-# 2. APIs, repository, staging bucket, service accounts, IAM, and Firestore.
-./deploy.sh --setup-only --project <project-id>
-
-# 3. The four secrets: the project owner types or reads the values; nothing echoes them.
+# 2. The four secrets, before any other setup: deploy.sh --setup-only stops when one
+#    is missing. The project owner types or reads the values; nothing echoes them.
+gcloud services enable secretmanager.googleapis.com --project <project-id>
 deploy/create_secrets.sh --project <project-id>
 #    (or: deploy/create_secrets.sh --project <project-id> --from-env-file .env)
+
+# 3. APIs, repository, staging bucket, service accounts, IAM (including access to the
+#    four secrets), and Firestore.
+./deploy.sh --setup-only --project <project-id>
 
 # 4. Read-only preflight: local build inputs, the upload list, and every cloud prerequisite.
 ./deploy.sh --check --project <project-id>
@@ -229,12 +235,22 @@ uv run --frozen python scripts/verify_live.py --live <service URL> --checks smok
 ```
 
 `./deploy.sh --dry-run --project <project-id>` prints every `gcloud` command of
-steps 2 and 5 in order without running any of them, so each step can be read or run
+steps 3 and 5 in order without running any of them, so each step can be read or run
 by hand. Creation steps are idempotent: a rerun prints `exists:` for a resource that
-is already there and `creating:` for one it creates, so a deploy log shows which
+is already there and `created:` for one it creates, so a deploy log shows which
 steps changed something (T-DEP-01). If a project's `(default)` Firestore database is
-in Datastore mode, set `FIRESTORE_DATABASE=csci599-a2` for steps 2 and 5 to create
+in Datastore mode, set `FIRESTORE_DATABASE=csci599-a2` for steps 3 and 5 to create
 and use a named native-mode database instead.
+
+The secrets come first (step 2) because `deploy.sh --setup-only` checks that all four
+exist and exits with status 2 when one is missing, after creating the other resources;
+a rerun once they exist completes the setup. `deploy.sh` needs all four secrets with an
+enabled version: `deploy/create_secrets.sh` lets a key be skipped, but the deploy then
+stops until that secret has a value. (The app itself still starts locally without a
+key; see the README's provider requirements.) Two hints that `deploy.sh` prints do not
+run as printed: after a deploy it suggests `verify_live.py --live <url> ... --plan`
+(`--live` and `--plan` cannot be combined; use step 6), and `--check` suggests
+`verify_live.py ... --only T-DEP-02` (use `--checks settings --project <project-id>`).
 
 `deploy.sh` also deploys an image that is already in the repository
 (`--image sha256:<digest>`) and starts a new revision of the image now serving

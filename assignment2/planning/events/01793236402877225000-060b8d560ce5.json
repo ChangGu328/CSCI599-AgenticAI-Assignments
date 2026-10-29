@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M10",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-completion-20261029.json",
+      "sha256": "4660fe9a997ee68af9da415441bccce9620b54eda33c93e25a5b325556125010"
+    }
+  ],
+  "git_commit": "c636389e50ba5a9032d086abc3e2a67f4655a002",
+  "id": "01793236402877225000-060b8d560ce5",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M10 complete with the T-AUDIT-01 exceptions (DEP-01/DEP-06 B05, SUB-14 T-PKG-04, SUB-08 PROCESS_LOG, DEP-09 alert channel), after the docs fix round approved by the owner at 2026-10-29T00:54:30Z.",
+  "timestamp_utc": "2026-10-29T01:13:22.877265+00:00"
+}
