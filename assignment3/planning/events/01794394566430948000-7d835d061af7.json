@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0019-essential-checks-only.md",
+      "sha256": "801c5e21a3d897ad622a22f5bd5b428ff685b842882a1aad2cce1c8483dcba91"
+    }
+  ],
+  "git_commit": "d43afdbb505151bb92ad4a404891960c3408eaa0",
+  "id": "01794394566430948000-7d835d061af7",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0019: essential checks only; schedule has priority",
+  "timestamp_utc": "2026-11-11T10:56:06.430962+00:00"
+}
