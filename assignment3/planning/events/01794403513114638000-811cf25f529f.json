@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0030-skills-as-a-hermes-plugin.md",
+      "sha256": "ae566e7006e72393444ca75a5597cba04b6663d266aca82af2d1adffdc3ee90a"
+    }
+  ],
+  "git_commit": "190def75b10357b8d4a6cbdc587044330ad7b002",
+  "id": "01794403513114638000-811cf25f529f",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0030: five skills delivered as one Hermes plugin; search through Tavily",
+  "timestamp_utc": "2026-11-11T13:25:13.114653+00:00"
+}
