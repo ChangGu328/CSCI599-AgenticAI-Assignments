@@ -1,0 +1,28 @@
+{
+  "captured_at_utc": "2026-11-11T13:38:41Z",
+  "scope": "M2 routing proxy a3_router: offline suite and a live run on the laptop with real Hermes v0.22.7 (provider openai-codex, HERMES_CODEX_BASE_URL at the proxy), real Ollama (direct, no SOCKS) and the real ChatGPT backend. Not run through the web UI, Tailscale or the deployed instance.",
+  "offline": {"pytest": "149 passed, 4840 subtests", "router_tests": 89, "ruff": "clean", "mypy_strict": "clean, 22 source files", "unittest_python_3_13": "passed before the two fixes; rerun in CI"},
+  "live_settings": {"local_model": "gemma4-a3:e2b-mlx", "cloud_general_model": "gpt-5.6-sol", "cloud_reasoning_model": "gpt-6.1-sol"},
+  "live_turns": [
+    {"prompt_kind": "arithmetic (handout request 1)", "target": "local", "reason": "simple_task", "served_model": "gemma4-a3:e2b-mlx", "latency_ms": 2201, "answer_correct": true},
+    {"prompt_kind": "explain step by step (handout request 2)", "target": "cloud", "reason": "reasoning_heavy", "served_model": "gpt-6.1-sol", "latency_ms": 7302},
+    {"prompt_kind": "confidential marker (handout request 4), local up", "target": "local", "reason": "privacy_sensitive", "served_model": "gemma4-a3:e2b-mlx", "latency_ms": 213},
+    {"prompt_kind": "comparison while the 429 simulation flag file exists", "target": "local", "reason": "rate_limit_simulated", "cloud_bound_rule": "reasoning_heavy", "cloud_calls": 0, "latency_ms": 3684},
+    {"prompt_kind": "web search request, flag removed", "target": "cloud", "reason": "tool_task", "served_model": "gpt-5.6-sol", "model_calls_in_turn": 2, "shared_request_id": true},
+    {"prompt_kind": "open question", "target": "cloud", "reason": "default_cloud", "served_model": "gpt-5.6-sol", "latency_ms": 2556}
+  ],
+  "credential_check": "The router stdout and stderr logs were searched for bearer and JWT shapes: 0 matches.",
+  "defects_found_live_and_fixed": [
+    "The cloud backend streams events with no Content-Type header; the proxy read the stream as a failed JSON body and failed over to local on every cloud turn. Fixed by sniffing the body; regression test added and confirmed to fail without the fix.",
+    "A cloud 401 was hidden by failover. The proxy now returns the 401 to the caller so Hermes can refresh its sign-in; test added. Not exercised live."
+  ],
+  "deviations_from_test_plan_rows": [
+    "T-ROUTE-02: one route_result per proxied request (turnFinal null), not one per turn; route_decision is one per turn.",
+    "T-ROUTE-01: rule name long_context (ADR 0021).",
+    "T-ROUTE-05: a privacy marker in an earlier user message keeps the conversation local (ADR 0021).",
+    "T-ROUTE-07: the NVIDIA NIM second cloud model is not built (ADR 0021 item 9).",
+    "T-ROUTE-11: local reasoning effort is low, not off (spike result).",
+    "T-ROUTE-23: cron and Telegram sources log as unknown until their session prefixes are observed."
+  ],
+  "not_tested": ["local route through tailscaled SOCKS5 with this proxy", "local-down detection and the scripted request 3 live", "auxiliary title calls live", "token refresh after a real 401", "a real 429", "Hermes consuming the synthetic unavailable message", "the web UI path"]
+}

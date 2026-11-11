@@ -360,8 +360,15 @@ def open_upstream(
                 raise UpstreamError(KIND_RATE_LIMITED, status)
             if not 200 <= status < 300:
                 raise UpstreamError(KIND_HTTP_STATUS, status)
-            streaming = "text/event-stream" in (response.getheader("Content-Type") or "").lower()
-            head, model = _read_head(response, streaming, status)
+            content_type = (response.getheader("Content-Type") or "").lower()
+            first = b""
+            streaming = "text/event-stream" in content_type
+            if not streaming and "json" not in content_type:
+                # The ChatGPT Codex backend streams events without a Content-Type
+                # header (observed 2026-11-11), so the body decides.
+                first = response.read1(READ_CHUNK_BYTES)
+                streaming = first.lstrip().startswith((b"event:", b"data:"))
+            head, model = _read_head(response, streaming, status, first)
         except TimeoutError as exc:
             raise UpstreamError(KIND_TIMEOUT, cause=exc) from None
         except (OSError, http.client.HTTPException) as exc:
@@ -374,18 +381,21 @@ def open_upstream(
 
 
 def _read_head(
-    response: http.client.HTTPResponse, streaming: bool, status: int
+    response: http.client.HTTPResponse, streaming: bool, status: int, first: bytes = b""
 ) -> tuple[bytes, str]:
-    """Read and check the first SSE event, or the whole JSON body."""
+    """Read and check the first SSE event, or the whole JSON body.
+
+    ``first`` holds bytes already read while sniffing the body type.
+    """
     if not streaming:
-        body = response.read(JSON_LIMIT_BYTES + 1)
+        body = first + response.read(JSON_LIMIT_BYTES + 1)
         if len(body) > JSON_LIMIT_BYTES:
             raise UpstreamError(KIND_BAD_RESPONSE, status)
         failed, model = inspect_json_body(body)
         if failed:
             raise UpstreamError(KIND_STREAM_ERROR, status)
         return body, model
-    head = b""
+    head = first
     while _first_event_end(head) < 0:
         chunk = response.read1(READ_CHUNK_BYTES)
         if not chunk:

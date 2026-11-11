@@ -291,6 +291,15 @@ class _BackendHandler(BaseHTTPRequestHandler):
                 self._chunks(ok_stream(model, text))
             else:
                 self._json(200, response_object(model, text, "completed"))
+        elif mode == "ok_no_content_type":
+            # The real ChatGPT Codex backend streams events with no Content-Type.
+            self.send_response(200)
+            self.send_header("Transfer-Encoding", "chunked")
+            self.end_headers()
+            for chunk in ok_stream(model, text):
+                self.wfile.write(b"%x\r\n%b\r\n" % (len(chunk), chunk))
+                self.wfile.flush()
+            self.wfile.write(b"0\r\n\r\n")
         elif mode == "ok_close":
             # No chunking and no keep-alive: the body ends when the socket closes.
             self.send_response(200)

@@ -41,6 +41,7 @@ from a3_router.upstreams import (
 )
 
 TARGET_HELD = "held"
+CLOUD_AUTH_STATUS = 401
 # Logged in place of a model name that came from the caller's request.
 CALLER_MODEL_LABEL = "caller_model"
 SKIP_LOCAL_UNAVAILABLE = "local_unavailable"
@@ -146,6 +147,10 @@ class RouterService:
                 )
             except UpstreamError as error:
                 self._attempt_failed(turn, target, error, attempt_started)
+                if target == CLOUD and error.status == CLOUD_AUTH_STATUS:
+                    # The caller owns the credential: it must see the 401 so it can
+                    # refresh its sign-in. Answering from another backend would hide it.
+                    return self._auth_rejected(turn)
                 continue
             return self._relay(turn, target, model, upstream, attempt_started)
         return self._held(turn)
@@ -387,6 +392,26 @@ class RouterService:
         if turn.stream:
             return Reply(200, SSE_TYPE, [synth.build_sse()], streaming=True, headers=headers)
         return Reply(200, JSON_TYPE, [synth.build_json()], headers=headers)
+
+    def _auth_rejected(self, turn: _Turn) -> Reply:
+        """Pass a cloud 401 back to the caller unchanged in meaning."""
+        self.state.count("cloud_auth_rejected_total")
+        self._log_result(
+            turn,
+            requestId=turn.request_id,
+            source=turn.source,
+            target=CLOUD,
+            servedModel=None,
+            reason=turn.rule,
+            succeeded=False,
+            failover=False,
+            errorKind="cloud_auth_rejected",
+        )
+        return error_reply(
+            CLOUD_AUTH_STATUS,
+            "The cloud backend rejected the credential of this request.",
+            "authentication_error",
+        )
 
     def _log_result(self, turn: _Turn, **fields: object) -> None:
         self.logger.emit(

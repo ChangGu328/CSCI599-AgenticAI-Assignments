@@ -86,6 +86,17 @@ class HappyPathTest(RouterTestCase):
         self.assertEqual(call.headers["accept-encoding"], "identity")
         self.assertNotIn(fakes.BEARER_SENTINEL.encode(), call.body)
 
+    def test_cloud_stream_without_a_content_type_header_is_relayed(self) -> None:
+        # Regression: the live backend sent a 200 event stream with no Content-Type
+        # and the proxy misread it as a failed JSON body (found 2026-11-11).
+        self.cloud.mode = "ok_no_content_type"
+        router = self.router()
+        result = router.post(fakes.ask(REASONING))
+        self.assert_route(result, "cloud", "reasoning_heavy")
+        self.assertEqual(result.text, "cloud says hello")
+        self.assertEqual(result.events[-1]["type"], "response.completed")
+        self.assertEqual(len(self.local.calls()), 0)
+
     def test_reasoning_turn_is_relayed_to_the_cloud_unchanged(self) -> None:
         router = self.router()
         body = fakes.ask(REASONING)
@@ -361,7 +372,6 @@ class FailureInjectionTest(RouterTestCase):
         ("status:404", "http_status", 404),
         ("status:500", "http_status", 500),
         ("status:503", "http_status", 503),
-        ("status:401", "http_status", 401),
         ("status:403", "http_status", 403),
         ("hang", "timeout", None),
         ("drop", "connection_dropped", None),
@@ -468,18 +478,34 @@ class FailureInjectionTest(RouterTestCase):
                          ("connect_failed", "ConnectionRefusedError"))  # fmt: skip
         self.assertFalse(router.state.snapshot().local_available)
 
+    def test_cloud_401_is_returned_to_the_caller_and_never_answered_locally(self) -> None:
+        # The caller (Hermes) owns the sign-in and refreshes it when it sees a 401.
+        router = self.router()
+        self.cloud.script.append("status:401")
+        result = router.post(fakes.ask(REASONING))
+        self.assertEqual(result.status, 401)
+        self.assertEqual(len(self.local.calls()), 0)
+        failed = router.logs("model_call")[-1]
+        self.assertEqual((failed["target"], failed["statusCode"]), ("cloud", 401))
+        outcome = router.logs("route_result")[-1]
+        self.assertEqual(
+            (outcome["target"], outcome["succeeded"], outcome["errorKind"]),
+            ("cloud", False, "cloud_auth_rejected"),
+        )
+        self.assertTrue(router.state.snapshot().local_available)
+
     def test_when_nothing_works_a_plain_assistant_message_arrives_fast(self) -> None:
         scenarios = {
             "both unreachable": RouterHarness(None, None, local_up=True),
             "cloud 500, local down": self.router(local_up=False),
             "both hang": self.router(),
-            "cloud 401, local 500": self.router(),
+            "cloud 404, local 500": self.router(),
         }
         self.addCleanup(scenarios["both unreachable"].close)
         modes = {
             "cloud 500, local down": ("status:500", "ok"),
             "both hang": ("hang", "hang"),
-            "cloud 401, local 500": ("status:401", "status:500"),
+            "cloud 404, local 500": ("status:404", "status:500"),
         }
         for name, router in scenarios.items():
             for stream in (True, False):
