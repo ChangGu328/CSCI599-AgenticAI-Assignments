@@ -1,0 +1,28 @@
+{
+  "captured_at_utc": "2026-11-11T11:09:37Z",
+  "spike": "S4 Gemma latency (assumptions A-15, A-16), first part: direct Ollama calls on the laptop",
+  "machine": "Apple M4, 16 GB unified memory",
+  "ollama_version": "0.40.16",
+  "listener": "127.0.0.1:11434 only (lsof)",
+  "base_models": ["gemma4:e2b-mlx", "gemma4:e4b-mlx"],
+  "variants": "gemma4-a3:e2b-mlx and gemma4-a3:e4b-mlx, each FROM the base with PARAMETER num_ctx 65536",
+  "request": "OpenAI-compatible /v1/chat/completions, reasoning_effort none, max_tokens 200, one run per case",
+  "probe": "planning/evidence/m1-s4-gemma-bench-probe-20261111.py.txt",
+  "results": [
+    {"model": "gemma4-a3:e2b-mlx", "ollama_ps": {"size": "7.7 GB", "processor": "100% GPU", "context": 65536, "runner": "mlx"},
+     "seconds": {"short_cold_18_tokens": 4.4, "long_prompt_23809_tokens_first": 26.4, "long_prompt_same_prefix_second": 12.6, "tool_call_68_tokens": 0.4},
+     "tool_call_correct": true, "swap_used_mb_before": 5905, "swap_used_mb_after": 6154, "memory_free_percent_after": 16},
+    {"model": "gemma4-a3:e4b-mlx", "ollama_ps": {"size": "10 GB", "processor": "100% GPU", "context": 65536, "runner": "mlx"},
+     "seconds": {"short_cold_18_tokens": 7.0, "long_prompt_23809_tokens_first": 103.1, "long_prompt_same_prefix_second": 37.2, "tool_call_68_tokens": 1.3},
+     "tool_call_correct": true, "swap_used_mb_before": 6154, "swap_used_mb_after": 8888, "memory_free_percent_after": 14}
+  ],
+  "gate": "A-15: cold full agent turn under 45 s, warm under 15 s, no swap growth; any miss switches to e2b",
+  "outcome": "e4b misses: 103.1 s on the first 23809-token prompt and swap grew by about 2.7 GB. e2b: 26.4 s then 12.6 s, swap grew by about 0.25 GB.",
+  "limits": [
+    "One run per case, not the planned 10 consecutive runs (ADR 0019).",
+    "Direct Ollama calls with a synthetic 23809-token system prompt, not a Hermes agent turn through the web UI over Tailscale; that part of the gate is still open.",
+    "Recording conditions (Zoom, Telegram) were not reproduced; other applications were running.",
+    "An earlier run used variants built from tags gemma4:e4b and gemma4:e2b; the owner then asked for the mlx tags, and only the mlx results are reported here.",
+    "Thinking: reasoning_effort none was sent and no reasoning field came back; keep-alive after 30 idle minutes was not tested."
+  ]
+}
