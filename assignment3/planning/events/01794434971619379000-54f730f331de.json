@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T220931Z-approve-skill-publication.md",
+      "sha256": "b3f9d44049689c9241938ad047109f3d7bd556bcda3e94c3bff615cc440abb0f"
+    }
+  ],
+  "git_commit": "2829bdf8cbb908a067dbafd7a33a30d2dd76bd86",
+  "id": "01794434971619379000-54f730f331de",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved publishing the deadline-radar skill to a new public repository",
+  "timestamp_utc": "2026-11-11T22:09:31.619393+00:00"
+}
