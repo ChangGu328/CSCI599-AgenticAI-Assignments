@@ -31,9 +31,12 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", "src"]
 
+# The routing proxy lives in src/a3_router (standard library only). It is put on
+# the import path here; tests/router/__init__.py does the same for unittest.
 [tool.mypy]
 python_version = "3.14"
 strict = true
-files = ["scripts", "tests", "a3_assistant"]
+files = ["scripts", "tests", "src", "a3_assistant"]
+mypy_path = "src"

@@ -1,0 +1,475 @@
+"""HTTP relay to the two model backends, with failure classification.
+
+Both backends are reached with ``http.client`` over a socket this module opens
+itself: directly, or through a SOCKS5 proxy (the tailscaled listener) for the
+local model, and wrapped in TLS for an ``https`` backend. Process proxy
+variables such as ``ALL_PROXY`` are never read.
+
+Before a response is handed to the caller its head is inspected: the HTTP
+status, and the first event of an SSE stream (or the JSON body of a
+non-streaming reply). That is where failover is still possible, so every
+failure found there raises ``UpstreamError``. The error text holds a kind, a
+status code and an exception type name only, never request or response content.
+"""
+
+from __future__ import annotations
+
+import http.client
+import importlib
+import json
+import socket
+import ssl
+from collections.abc import Callable, Iterator, Sequence
+from dataclasses import dataclass
+from urllib.parse import urlsplit
+
+from a3_router.config import Settings
+
+# Failure kinds (logged as ``errorKind``).
+KIND_CONNECT = "connect_failed"
+KIND_TIMEOUT = "timeout"
+KIND_DROPPED = "connection_dropped"
+KIND_RATE_LIMITED = "rate_limited"
+KIND_HTTP_STATUS = "http_status"
+KIND_STREAM_ERROR = "error_in_stream"
+KIND_BAD_RESPONSE = "bad_response"
+
+HEAD_LIMIT_BYTES = 4 * 1024 * 1024
+JSON_LIMIT_BYTES = 64 * 1024 * 1024
+READ_CHUNK_BYTES = 65536
+FAILED_EVENT_TYPES = frozenset({"error", "response.failed"})
+# Markers of a failure event, looked for in every relayed chunk.
+_FAILED_MARKERS: tuple[bytes, ...] = (
+    b"event: error",
+    b"event:error",
+    b"event: response.failed",
+    b"event:response.failed",
+    b'"type":"response.failed"',
+    b'"type": "response.failed"',
+)
+_MARKER_OVERLAP = max(len(marker) for marker in _FAILED_MARKERS) - 1
+
+# Headers that describe one hop and are rebuilt for the upstream connection.
+# Accept-Encoding is dropped so that the upstream answers uncompressed and the
+# first stream event can be inspected.
+HOP_BY_HOP_HEADERS = frozenset(
+    {
+        "accept-encoding",
+        "connection",
+        "content-length",
+        "host",
+        "keep-alive",
+        "proxy-authenticate",
+        "proxy-authorization",
+        "proxy-connection",
+        "te",
+        "trailer",
+        "transfer-encoding",
+        "upgrade",
+    }
+)
+# Additionally removed on the local route: the laptop never sees a credential
+# or an account identifier.
+LOCAL_STRIPPED_HEADERS = frozenset(
+    {"authorization", "chatgpt-account-id", "originator", "cookie", "x-api-key"}
+)
+
+
+class UpstreamError(Exception):
+    """A classified upstream failure. Carries no request or response content."""
+
+    def __init__(self, kind: str, status: int | None = None, cause: BaseException | None = None):
+        self.kind = kind
+        self.status = status
+        self.cause_type = type(cause).__name__ if cause is not None else ""
+        detail = kind
+        if status is not None:
+            detail += f" status={status}"
+        if self.cause_type:
+            detail += f" cause={self.cause_type}"
+        super().__init__(detail)
+
+
+@dataclass(frozen=True)
+class Endpoint:
+    """A parsed upstream base URL."""
+
+    scheme: str
+    host: str
+    port: int
+    base_path: str
+
+    @classmethod
+    def parse(cls, url: str) -> Endpoint:
+        parts = urlsplit(url)
+        scheme = parts.scheme or "http"
+        port = parts.port or (443 if scheme == "https" else 80)
+        return cls(scheme, parts.hostname or "", port, parts.path.rstrip("/"))
+
+    @property
+    def host_header(self) -> str:
+        default = 443 if self.scheme == "https" else 80
+        host = f"[{self.host}]" if ":" in self.host else self.host
+        return host if self.port == default else f"{host}:{self.port}"
+
+
+@dataclass(frozen=True)
+class Timeouts:
+    """Seconds allowed to connect, to receive the response head, and between chunks."""
+
+    connect: float
+    first_byte: float
+    idle: float
+
+
+# --- sockets --------------------------------------------------------------------
+
+
+def _recv_exact(sock: socket.socket, count: int) -> bytes:
+    data = b""
+    while len(data) < count:
+        piece = sock.recv(count - len(data))
+        if not piece:
+            raise ConnectionError("SOCKS5 proxy closed the connection")
+        data += piece
+    return data
+
+
+def socks5_connect(proxy: tuple[str, int], host: str, port: int, timeout: float) -> socket.socket:
+    """Open a TCP tunnel to ``host:port`` through a no-auth SOCKS5 proxy.
+
+    The host name is sent to the proxy unresolved (the ``socks5h`` behaviour),
+    so tailnet names are resolved by tailscaled, not by the container.
+    """
+    name = host.encode("idna")
+    if not 0 < len(name) < 256:
+        raise ConnectionError("SOCKS5 host name has an unsupported length")
+    sock = socket.create_connection(proxy, timeout=timeout)
+    try:
+        sock.sendall(b"\x05\x01\x00")
+        if _recv_exact(sock, 2) != b"\x05\x00":
+            raise ConnectionError("SOCKS5 proxy refused the no-auth method")
+        sock.sendall(b"\x05\x01\x00\x03" + bytes([len(name)]) + name + port.to_bytes(2, "big"))
+        version, reply, _, address_type = _recv_exact(sock, 4)
+        if version != 5 or reply != 0:
+            raise ConnectionError(f"SOCKS5 connect failed with reply code {reply}")
+        if address_type == 1:
+            _recv_exact(sock, 4 + 2)
+        elif address_type == 4:
+            _recv_exact(sock, 16 + 2)
+        elif address_type == 3:
+            _recv_exact(sock, _recv_exact(sock, 1)[0] + 2)
+        else:
+            raise ConnectionError("SOCKS5 reply has an unknown address type")
+    except BaseException:
+        sock.close()
+        raise
+    return sock
+
+
+def tls_context() -> ssl.SSLContext:
+    """Default verifying TLS context; uses the certifi bundle when it is installed."""
+    context = ssl.create_default_context()
+    try:
+        certifi = importlib.import_module("certifi")
+        context.load_verify_locations(cafile=certifi.where())
+    except Exception:  # certifi is optional
+        pass
+    return context
+
+
+def open_socket(
+    endpoint: Endpoint, socks5: tuple[str, int] | None, timeout: float
+) -> socket.socket:
+    """Connect to an endpoint, optionally through SOCKS5, with TLS for https."""
+    if socks5 is not None:
+        sock = socks5_connect(socks5, endpoint.host, endpoint.port, timeout)
+    else:
+        sock = socket.create_connection((endpoint.host, endpoint.port), timeout=timeout)
+    if endpoint.scheme != "https":
+        return sock
+    try:
+        return tls_context().wrap_socket(sock, server_hostname=endpoint.host)
+    except BaseException:
+        sock.close()
+        raise
+
+
+class _RelayConnection(http.client.HTTPConnection):
+    """An HTTP connection over a socket supplied by ``opener``."""
+
+    def __init__(self, endpoint: Endpoint, opener: Callable[[], socket.socket]) -> None:
+        super().__init__(endpoint.host, endpoint.port)
+        self._opener = opener
+
+    def connect(self) -> None:
+        self.sock = self._opener()
+
+
+# --- response head ---------------------------------------------------------------
+
+
+class FailureScanner:
+    """Looks for a failure event anywhere in a relayed SSE stream."""
+
+    def __init__(self) -> None:
+        self.failed = False
+        self._tail = b""
+
+    def feed(self, chunk: bytes) -> None:
+        if self.failed:
+            return
+        window = self._tail + chunk
+        self.failed = any(marker in window for marker in _FAILED_MARKERS)
+        self._tail = window[-_MARKER_OVERLAP:]
+
+
+def _first_event_end(buffer: bytes) -> int:
+    """Index just past the first complete SSE event, or -1."""
+    ends = [buffer.find(sep) + len(sep) for sep in (b"\n\n", b"\r\n\r\n") if sep in buffer]
+    return min(ends) if ends else -1
+
+
+def inspect_event(event: bytes) -> tuple[str, str]:
+    """Return (event type, model) of one SSE event; empty strings when absent."""
+    event_type = ""
+    data_lines: list[bytes] = []
+    for line in event.splitlines():
+        if line.startswith(b"event:"):
+            event_type = line[6:].strip().decode("ascii", "replace")
+        elif line.startswith(b"data:"):
+            data_lines.append(line[5:].strip())
+    model = ""
+    try:
+        payload = json.loads(b"\n".join(data_lines)) if data_lines else None
+    except ValueError:
+        payload = None
+    if isinstance(payload, dict):
+        if isinstance(payload.get("type"), str):
+            event_type = payload["type"]
+        model = _model_of(payload.get("response"))
+    return event_type, model
+
+
+def _model_of(response: object) -> str:
+    if isinstance(response, dict) and isinstance(response.get("model"), str):
+        return str(response["model"])
+    return ""
+
+
+def inspect_json_body(body: bytes) -> tuple[bool, str]:
+    """Return (failed, model) for a non-streaming Responses JSON body."""
+    try:
+        payload = json.loads(body)
+    except ValueError:
+        return True, ""
+    if not isinstance(payload, dict):
+        return True, ""
+    failed = payload.get("error") is not None or payload.get("status") == "failed"
+    return failed, _model_of(payload)
+
+
+class UpstreamResponse:
+    """An accepted upstream reply: its head was checked and its body can be relayed."""
+
+    def __init__(
+        self,
+        connection: http.client.HTTPConnection,
+        response: http.client.HTTPResponse,
+        head: bytes,
+        streaming: bool,
+        model: str,
+    ) -> None:
+        self._connection = connection
+        self._response = response
+        self._head = head
+        self.streaming = streaming
+        self.model = model
+        self.content_type = response.getheader("Content-Type") or (
+            "text/event-stream" if streaming else "application/json"
+        )
+        self._scanner = FailureScanner()
+        self.bytes_relayed = 0
+
+    @property
+    def failed_in_stream(self) -> bool:
+        """True when a failure event was seen after the head had been accepted."""
+        return self._scanner.failed
+
+    def iter_bytes(self) -> Iterator[bytes]:
+        """Yield the body as it arrives. Raises ``UpstreamError`` if the stream breaks."""
+        try:
+            chunk = self._head
+            while chunk:
+                self._scanner.feed(chunk)
+                self.bytes_relayed += len(chunk)
+                yield chunk
+                if not self.streaming:
+                    break
+                try:
+                    chunk = self._response.read1(READ_CHUNK_BYTES)
+                except TimeoutError as exc:
+                    raise UpstreamError(KIND_TIMEOUT, cause=exc) from None
+                except (OSError, http.client.HTTPException) as exc:
+                    raise UpstreamError(KIND_DROPPED, cause=exc) from None
+        finally:
+            self.close()
+
+    def close(self) -> None:
+        self._response.close()
+        self._connection.close()
+
+
+def open_upstream(
+    endpoint: Endpoint,
+    method: str,
+    path: str,
+    headers: Sequence[tuple[str, str]],
+    body: bytes | None,
+    timeouts: Timeouts,
+    socks5: tuple[str, int] | None = None,
+) -> UpstreamResponse:
+    """Send one request and return the reply once its head has been accepted.
+
+    Raises ``UpstreamError`` for a connect failure, a timeout, a dropped
+    connection, HTTP 429, any other non-2xx status, and an ``error`` or
+    ``response.failed`` first event (or failed JSON body) inside an HTTP 200.
+    """
+    connection = _RelayConnection(endpoint, lambda: open_socket(endpoint, socks5, timeouts.connect))
+    try:
+        try:
+            connection.connect()
+        except (OSError, UnicodeError) as exc:
+            raise UpstreamError(KIND_CONNECT, cause=exc) from None
+        # Keep our own reference: http.client drops ``connection.sock`` when the
+        # reply says "Connection: close", while the response still reads from it.
+        sock = connection.sock
+        sock.settimeout(timeouts.first_byte)
+        try:
+            connection.putrequest(method, path, skip_host=True, skip_accept_encoding=True)
+            connection.putheader("Host", endpoint.host_header)
+            connection.putheader("Accept-Encoding", "identity")
+            for name, value in headers:
+                connection.putheader(name, value)
+            if body is not None:
+                connection.putheader("Content-Length", str(len(body)))
+            connection.endheaders(body)
+            response = connection.getresponse()
+            status = response.status
+            if status == 429:
+                raise UpstreamError(KIND_RATE_LIMITED, status)
+            if not 200 <= status < 300:
+                raise UpstreamError(KIND_HTTP_STATUS, status)
+            content_type = (response.getheader("Content-Type") or "").lower()
+            first = b""
+            streaming = "text/event-stream" in content_type
+            if not streaming and "json" not in content_type:
+                # The ChatGPT Codex backend streams events without a Content-Type
+                # header (observed 2026-11-11), so the body decides.
+                first = response.read1(READ_CHUNK_BYTES)
+                streaming = first.lstrip().startswith((b"event:", b"data:"))
+            head, model = _read_head(response, streaming, status, first)
+        except TimeoutError as exc:
+            raise UpstreamError(KIND_TIMEOUT, cause=exc) from None
+        except (OSError, http.client.HTTPException) as exc:
+            raise UpstreamError(KIND_DROPPED, cause=exc) from None
+        sock.settimeout(timeouts.idle)
+        return UpstreamResponse(connection, response, head, streaming, model)
+    except BaseException:
+        connection.close()
+        raise
+
+
+def _read_head(
+    response: http.client.HTTPResponse, streaming: bool, status: int, first: bytes = b""
+) -> tuple[bytes, str]:
+    """Read and check the first SSE event, or the whole JSON body.
+
+    ``first`` holds bytes already read while sniffing the body type.
+    """
+    if not streaming:
+        body = first + response.read(JSON_LIMIT_BYTES + 1)
+        if len(body) > JSON_LIMIT_BYTES:
+            raise UpstreamError(KIND_BAD_RESPONSE, status)
+        failed, model = inspect_json_body(body)
+        if failed:
+            raise UpstreamError(KIND_STREAM_ERROR, status)
+        return body, model
+    head = first
+    while _first_event_end(head) < 0:
+        chunk = response.read1(READ_CHUNK_BYTES)
+        if not chunk:
+            # The stream ended before one complete event arrived.
+            raise UpstreamError(KIND_DROPPED, status)
+        head += chunk
+        if len(head) > HEAD_LIMIT_BYTES:
+            raise UpstreamError(KIND_BAD_RESPONSE, status)
+    event_type, model = inspect_event(head[: _first_event_end(head)])
+    if event_type in FAILED_EVENT_TYPES:
+        raise UpstreamError(KIND_STREAM_ERROR, status)
+    return head, model
+
+
+# --- request headers and probes ---------------------------------------------------
+
+
+def forward_headers(headers: Sequence[tuple[str, str]], local: bool) -> list[tuple[str, str]]:
+    """The caller's headers minus hop-by-hop ones; the local route also loses credentials."""
+    dropped = HOP_BY_HOP_HEADERS | LOCAL_STRIPPED_HEADERS if local else HOP_BY_HOP_HEADERS
+    return [(name, value) for name, value in headers if name.lower() not in dropped]
+
+
+def local_endpoint(settings: Settings) -> Endpoint:
+    return Endpoint.parse(settings.local_base_url)
+
+
+def cloud_endpoint(settings: Settings) -> Endpoint:
+    return Endpoint.parse(settings.cloud_base_url)
+
+
+def tags_list_model(body: bytes, model: str) -> bool:
+    """True when an Ollama ``/api/tags`` body lists the configured model."""
+    try:
+        payload = json.loads(body)
+    except ValueError:
+        return False
+    models = payload.get("models") if isinstance(payload, dict) else None
+    if not isinstance(models, list):
+        return False
+    wanted = {model} if ":" in model else {model, model + ":latest"}
+    for entry in models:
+        if isinstance(entry, dict) and (
+            entry.get("name") in wanted or entry.get("model") in wanted
+        ):
+            return True
+    return False
+
+
+def probe_local(settings: Settings) -> bool:
+    """Health probe: ``GET /api/tags`` on the local backend must list the local model.
+
+    Uses the probe timeout, which is separate from the inference timeout. Any
+    failure means "down"; nothing is restarted or reconfigured.
+    """
+    endpoint = local_endpoint(settings)
+    limit = settings.probe_timeout_seconds
+    timeouts = Timeouts(connect=limit, first_byte=limit, idle=limit)
+    connection = _RelayConnection(
+        endpoint, lambda: open_socket(endpoint, settings.local_socks5, timeouts.connect)
+    )
+    try:
+        connection.connect()
+        connection.sock.settimeout(timeouts.first_byte)
+        connection.request(
+            "GET",
+            endpoint.base_path + "/api/tags",
+            headers={"Host": endpoint.host_header, "Accept": "application/json"},
+        )
+        response = connection.getresponse()
+        if response.status != 200:
+            return False
+        return tags_list_model(response.read(HEAD_LIMIT_BYTES), settings.local_model)
+    except (OSError, http.client.HTTPException, UnicodeError):
+        return False
+    finally:
+        connection.close()
