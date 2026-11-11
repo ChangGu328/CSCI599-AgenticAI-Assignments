@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T104702Z-merge-pr43-if-ci-passes.md",
+      "sha256": "a8bf28813c1317e37dd2da8025d605b617b1a95d4c9e258a4ee66270ce222f1c"
+    }
+  ],
+  "git_commit": "fed283735656d85b8991b48cb3e7906bb67e6ee1",
+  "id": "01794394022142329000-00da3d82eadf",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved merging pull request 43 if the Assignment 3 CI passes; first runs failed at the working-tree scan, nothing merged",
+  "timestamp_utc": "2026-11-11T10:47:02.142348+00:00"
+}
