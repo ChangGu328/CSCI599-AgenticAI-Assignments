@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-chatgpt-relay-spike-20261111.json",
+      "sha256": "057ec3c6bd4b272b542cb4e91db0e59eb0507232c0e1c0e541c4eee2547b6740"
+    }
+  ],
+  "git_commit": "a5c8a5fb82f410c5d75a123788666ed3b8fa3dfb",
+  "id": "01794397337574539000-25edcdfa2007",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "S1 cloud leg: real Hermes turns relayed to the ChatGPT backend through a local proxy; three models answered",
+  "timestamp_utc": "2026-11-11T11:42:17.574553+00:00"
+}

@@ -1,0 +1,20 @@
+{
+  "captured_at_utc": "2026-11-11T12:24:20Z",
+  "spikes": "S5 Tailscale userspace SOCKS and S6 Cloud Run instance (assumptions A-12, A-13 part, A-14, A-22 part), run on a throwaway instance csci599-a3-spike in us-west2, 1 vCPU, 1 GiB, not public. The instance was deleted at the end.",
+  "probes": ["planning/evidence/m1-cloud-spike-probe-20261111.py.txt", "planning/evidence/m1-cloud-spike-dockerfile-20261111.txt"],
+  "scope_limit": "The image held tailscaled and a stdlib probe only, not Hermes. Cold start, memory and CPU budget of the real stack (A-11) are NOT measured here and move to M7.",
+  "resources_kept": ["service account a3-agent", "Artifact Registry repository csci599-a3 (us-west2)", "private bucket csci599-a3-state-<project number> with uniform access and public access prevention", "secret a3-tailscale-authkey (created by the owner)", "tailnet device csci599-a3-spike (now offline)"],
+  "results": [
+    {"id": "A-12", "verdict": "confirmed", "facts": ["gcloud beta run instances deploy succeeded in us-west2; describe shows kind Instance", "bucket write and read through the JSON API with the runtime identity: read back equal", "bucket attached as a read-only Cloud Storage volume and listed at /mnt/a3-evidence", "URL without credentials returns HTTP 403 (invoker IAM check on)", "secret delivered as an environment variable from Secret Manager; value never logged"]},
+    {"id": "isolation report", "verdict": "observed", "facts": ["uid 1000, gid 1000, effective and permitted capabilities zero, NoNewPrivs 1, seccomp filter mode, no TUN device"]},
+    {"id": "A-14", "verdict": "confirmed with reduced samples", "facts": ["tailscaled userspace with SOCKS5 on loopback came up in about 2 s", "20 of 20 GET /api/tags calls to the laptop through tailscale serve TCP 11434 succeeded, median 0.11 s, max 0.21 s", "a Gemma request from the instance answered correctly: 16.1 s first, then 2.8 s and 3.3 s; later calls 0.3 to 6.5 s", "tailscaled state saved to the bucket through the API and restored at boot kept the same machine name and tailnet IP across every restart", "connections to laptop ports 22 and 5000 were refused, consistent with the grant; whether those ports had a listener was not checked", "Ollama still listens on 127.0.0.1 only"]},
+    {"id": "restart behaviour", "verdict": "measured", "facts": ["in-container exit with restart policy always: service and Tailscale back after 14 s, 13 s and 19 s (3 of 3), local model call succeeded after each", "gcloud stop then start: the instance needed more than 90 s after start to serve again (about 100 to 105 s observed twice); a start issued while a stop was still in progress left the instance stopped once", "stop took 16 to 105 s before the probe handled SIGTERM"]},
+    {"id": "defects found in the probe itself", "facts": ["a failed state download left an empty state file and tailscaled refused to start (state store unhealthy); fixed by writing the file only after a successful download", "a deploy issued while the instance was stopped left the old build serving although describe showed the new tag; a build identifier in /health is needed to verify the running image"]}
+  ],
+  "design_consequences": [
+    "Planned restarts use an in-container exit under restart policy always (about 15 s), not external stop and start (about 2 minutes and less reliable). The on/off switch can be a flag read at run time, so pausing needs no redeploy (ADR 0018).",
+    "The start script must never leave a partial state file, must handle SIGTERM promptly, and /health must report the build identifier.",
+    "Deploy only while the instance is running, then confirm the build identifier."
+  ],
+  "cost": "Not measured. Two Cloud Build runs of about 30 s each per image (five images), one 1 vCPU, 1 GiB instance for about 30 minutes; estimated well under USD 0.50 against the approved cap of USD 2."
+}

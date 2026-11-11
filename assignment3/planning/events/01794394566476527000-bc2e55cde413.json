@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-merge-outcomes-20261111.json",
+      "sha256": "5ae067968e0b8f4c6db0295bc2f0b124b674de14e79254367f8322cb20c32d77"
+    }
+  ],
+  "git_commit": "d43afdbb505151bb92ad4a404891960c3408eaa0",
+  "id": "01794394566476527000-bc2e55cde413",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "M0 pull request merge outcomes for 42, 44 and 43",
+  "timestamp_utc": "2026-11-11T10:56:06.476541+00:00"
+}

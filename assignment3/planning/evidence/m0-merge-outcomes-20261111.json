@@ -1,0 +1,11 @@
+{
+  "captured_at_utc": "2026-11-11T10:56:06Z",
+  "note": "Merge outcomes of the M0 work unit, read from GitHub by the coordinating agent.",
+  "pull_requests": [
+    {"number": 42, "branch": "chore/root-a3-pointers-ci", "verified_head": "200e1138f383871b1a3621ac38bf6db9cd8593fb", "merge_commit": "6905bb9ca57d2321ddeb2f631c0fc226e9c03110", "merged_at_utc": "2026-11-11T10:43:47Z", "ci": "Assignment 1 workflow failed at its history scan on 246 reviewed false positives; owner exception, ADR 0017"},
+    {"number": 44, "branch": "fix/a3-ci-tree-scan", "verified_head": "5c63f0c", "merge_commit": "51f6e34aebce611bccc3a0baba80bd2f68e1ba1c", "merged_at_utc": "2026-11-11T10:48:32Z", "ci": "no workflow run by path filter; owner approved"},
+    {"number": 43, "branch": "a3/m0-planning", "verified_head": "7bb0a5ac4dd04607574860cd9e583621f22f07ce", "merge_commit": "d43afdbb505151bb92ad4a404891960c3408eaa0", "merged_at_utc": "2026-11-11T10:50:09Z", "ci": "Assignment 3 offline verification passed on the exact head, runs 43006723767 and 43006733330; earlier runs on fed2837 failed at the working-tree scan (workflow defect fixed in 44)"}
+  ],
+  "local_main_after": "d43afdbb505151bb92ad4a404891960c3408eaa0",
+  "m0_ledger_status": "not marked complete at capture time"
+}

@@ -1,0 +1,19 @@
+import json,sys,time,urllib.request
+model=sys.argv[1]
+def chat(body):
+    t=time.time()
+    r=urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:11434/v1/chat/completions',json.dumps(body).encode(),{'Content-Type':'application/json'}),timeout=600)
+    d=json.load(r); return time.time()-t,d
+tools=[{'type':'function','function':{'name':'get_weather','description':'Get weather for a city','parameters':{'type':'object','properties':{'city':{'type':'string'}},'required':['city']}}}]
+filler=' '.join(f'Rule {i}: the assistant keeps synthetic test note number {i} about project Bluebird in mind.' for i in range(1000))
+cases=[('short',[{'role':'user','content':'What is 12 times 9?'}],None),
+       ('long_sys',[{'role':'system','content':'You are a personal assistant. '+filler},{'role':'user','content':'What is 12 times 9?'}],None),
+       ('long_sys_repeat',[{'role':'system','content':'You are a personal assistant. '+filler},{'role':'user','content':'Say "back online" in three words.'}],None),
+       ('tool',[{'role':'user','content':'What is the weather in Los Angeles? Use the tool.'}],tools)]
+for name,msgs,tl in cases:
+    b={'model':model,'messages':msgs,'reasoning_effort':'none','max_tokens':200}
+    if tl: b['tools']=tl
+    try:
+        dt,d=chat(b); m=d['choices'][0]['message']
+        print(model,name,round(dt,1),'s',repr((m.get('content') or '')[:50]),'tool_calls=',[(c['function']['name'],c['function']['arguments']) for c in (m.get('tool_calls') or [])],'prompt_tokens=',d['usage']['prompt_tokens'],flush=True)
+    except Exception as e: print(model,name,'ERROR',repr(e)[:200],flush=True)

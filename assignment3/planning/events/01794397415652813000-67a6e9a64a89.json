@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T114335Z-tailscale-and-gcp-ready.md",
+      "sha256": "320f5be9590f0b949ac30e4756f23c4a9b3eba3bf4d20b3ba9a174ecf898ad47"
+    }
+  ],
+  "git_commit": "fb4959c63918e9c2dc7ed9334f8ee9d1c3397762",
+  "id": "01794397415652813000-67a6e9a64a89",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner reported Tailscale, the GCP project and gcloud beta are ready; read-only state checked",
+  "timestamp_utc": "2026-11-11T11:43:35.652831+00:00"
+}

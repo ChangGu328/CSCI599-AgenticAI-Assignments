@@ -1,0 +1,23 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-hermes-local-spikes-20261111.json",
+      "sha256": "24bf4c4c0e061c9d61f1a0aaeac3830bdf350be54df71d1ee324884af4be272a"
+    },
+    {
+      "path": "planning/evidence/m1-recording-proxy-probe-20261111.py.txt",
+      "sha256": "debd1f588aeefb82d2eeac77a40ee238bd39a979c5ab0899b9b6dc89a3eeb9a7"
+    },
+    {
+      "path": "planning/evidence/m1-pre-tool-call-plugin-probe-20261111.py.txt",
+      "sha256": "dfc97d25a740d0764ce049d914a58f2baf19c27a6af64d2c62f67914f7d3a2f0"
+    }
+  ],
+  "git_commit": "125c67265f076ce461bc7f489d2d0efb882514fe",
+  "id": "01794396971102857000-008ea4bc761f",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M1 local Hermes spikes: proxy path behind HERMES_CODEX_BASE_URL, Responses to Ollama, tool blocking, toolset allowlist, API key length",
+  "timestamp_utc": "2026-11-11T11:36:11.102880+00:00"
+}

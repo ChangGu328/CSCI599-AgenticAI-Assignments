@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0020-local-model-gemma4-e2b-mlx.md",
+      "sha256": "ab3283a1f76e03044ec9c869e529eb27280121f0a061e313d7f2b32fedee9b81"
+    }
+  ],
+  "git_commit": "d8b5e7e602f064065199596e577cdbb865a539e6",
+  "id": "01794395377391708000-5e858faa9839",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0020: local model is gemma4:e2b-mlx at a 64K context",
+  "timestamp_utc": "2026-11-11T11:09:37.391720+00:00"
+}

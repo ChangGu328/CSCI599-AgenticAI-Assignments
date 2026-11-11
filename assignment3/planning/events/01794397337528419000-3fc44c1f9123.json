@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T114217Z-chatgpt-sign-in-done.md",
+      "sha256": "dd3f2f8cab97f465cd5c8688ad3ecf6844415ca8237f05138c207ec521916612"
+    }
+  ],
+  "git_commit": "a5c8a5fb82f410c5d75a123788666ed3b8fa3dfb",
+  "id": "01794397337528419000-3fc44c1f9123",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner reported the ChatGPT sign-in on the laptop is done",
+  "timestamp_utc": "2026-11-11T11:42:17.528436+00:00"
+}

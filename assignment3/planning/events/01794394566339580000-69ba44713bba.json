@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T105606Z-start-m1-provisional-restart-lighter-checks.md",
+      "sha256": "840d9c5b86f521a26e7a4f577681add499e6bde1ee764317d3e016fff3881f21"
+    }
+  ],
+  "git_commit": "d43afdbb505151bb92ad4a404891960c3408eaa0",
+  "id": "01794394566339580000-69ba44713bba",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner: use the provisional restart plan, start M1, keep only essential checks",
+  "timestamp_utc": "2026-11-11T10:56:06.339598+00:00"
+}

@@ -1,0 +1,44 @@
+{
+  "captured_at_utc": "2026-11-11T11:36:10Z",
+  "scope": "M1 spikes S1 (part), S2, S3 (part), A-9, S12 (part), run on the laptop by a delegated agent against Hermes v0.22.7 (commit b200f5bc) and Ollama 0.40.16 with gemma4-a3:e2b-mlx. No sign-in, no cloud call. Sample sizes are 1 to 8 runs per data point, below the planned counts (ADR 0019).",
+  "probes": ["planning/evidence/m1-recording-proxy-probe-20261111.py.txt", "planning/evidence/m1-pre-tool-call-plugin-probe-20261111.py.txt"],
+  "results": [
+    {"id": "A-1/A-2", "verdict": "confirmed by run with a fake auth store", "facts": [
+      "With provider openai-codex and HERMES_CODEX_BASE_URL set to a loopback proxy, Hermes sends POST <base>/responses (Responses wire format, stream true, store false, full history replayed, no previous_response_id) and GET <base>/models to the proxy, with the bearer token in Authorization.",
+      "Without credentials it refuses in 2.3 s and sends nothing.",
+      "With an expired fake token it tries to refresh at auth.openai.com before sending; refresh does not go through the base URL override. Two attempts were stopped locally; nothing reached the provider."],
+      "open": "Whether the real ChatGPT backend accepts a relayed request, its real stream events, model names, and 401 handling need a real sign-in."},
+    {"id": "A-3", "verdict": "confirmed by run", "facts": [
+      "Ollama /v1/responses accepted the Hermes Responses request unchanged for a plain turn and for a tool turn (2 of 2).",
+      "Only the model name must be translated; store, previous_response_id, include and the hosted web_search tool are ignored."]},
+    {"id": "A-5", "verdict": "partly confirmed", "facts": [
+      "Hermes probes GET /api/tags, POST /api/show at the proxy root and GET /v1/models; an explicit model.context_length pin wins over what the endpoint advertises.",
+      "With the model endpoint down there is no fail-fast: a turn retried for 316 s (connection refused) and 300 s (HTTP 502) before failing."]},
+    {"id": "A-15 (agent turn part)", "verdict": "latency passes on the laptop, not yet through the web UI over Tailscale", "numbers_seconds": {"cold_plain_turn": 25.4, "warm_plain_turns": [3.09, 2.55, 2.67], "tool_turn_two_calls": 10.5, "effort_low_turn_with_unneeded_tool_call": 18.9}, "prompt": "default toolset: 20 tools, 11671 prompt tokens; restricted toolset: 8 tools, about 5.7K tokens"},
+    {"id": "A-16", "verdict": "changed", "facts": [
+      "With the Hermes system prompt, reasoning_effort none made Gemma print tool calls as plain text (0 of 7 structured calls on replay); effort low gave structured calls (2 of 2 on replay; through Hermes 1 of 2 on chat completions and 2 of 2 on responses).",
+      "One wrong one-word answer was observed (capital of Japan answered as Japan)."]},
+    {"id": "A-6", "verdict": "confirmed by run", "facts": [
+      "platform_toolsets.<platform> is an allowlist; with [web, skills, memory, todo, plugin] the terminal, code execution, file, browser and delegation tools were absent from the request.",
+      "cron is its own platform key: before a cron row was added a cron run still had 22 tools including terminal, execute_code and write_file.",
+      "A plugin toolset must be listed per platform, and tools.tool_search.enabled must be off or Gemma cannot reach plugin tools (empty replies, about 70 s)."]},
+    {"id": "A-7", "verdict": "partly confirmed (1 blocked turn each on API server and CLI, not 20; cron loaded the plugin but made no tool call; one-shot approval not tested)", "facts": [
+      "A plugin pre_tool_call hook returning action block stopped a non-terminal tool; the handler never ran; hook time under 0.01 ms; blocked turns took 11.4 s (API server) and 13.1 s (CLI).",
+      "The hook does not receive the platform; the plugin records it per session from on_session_start.",
+      "The API server derived the same session id for two requests with the same first message."]},
+    {"id": "A-9", "verdict": "confirmed by run", "facts": [
+      "A 15-character API_SERVER_KEY leaves the API server silently absent (no listener, no error line); a 16-character key listens; a wrong key gets HTTP 401; /health needs no key."]},
+    {"id": "A-8", "verdict": "source only", "facts": ["Keys found: auxiliary.background_review.enabled, memory.nudge_interval, skills.creation_nudge_interval, curator.enabled, auxiliary.title_generation.enabled. Not toggled in a run."]},
+    {"id": "A-23 (part)", "verdict": "confirmed by run", "facts": [
+      "hermes cron create with --timezone America/Los_Angeles stored the zone; hermes cron run <id> ran the job at once and listed it with source direct. Delivery to Telegram and tick timing not tested."]}
+  ],
+  "design_consequences": [
+    "The proxy speaks the Responses wire format and must answer or pass the Ollama detection probes itself.",
+    "The proxy must answer fast when a route is down; Hermes alone hangs for about five minutes.",
+    "Local route uses reasoning effort low, a small toolset, and tool search off; local tool-call reliability is a risk to measure in M2.",
+    "Every platform key (cli, api_server, telegram, cron) needs its own toolset row.",
+    "A startup check must probe the API server port; a short key gives no error line.",
+    "The token refresh path is outside the proxy."
+  ],
+  "note": "The delegated agent could not write its own report file (the harness refused the write); this record was written by the coordinating agent from the agent's returned report."
+}

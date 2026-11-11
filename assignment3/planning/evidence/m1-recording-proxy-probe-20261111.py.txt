@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Recording pass-through proxy (stdlib only) for the Hermes risk spike.
+
+usage: recproxy.py PORT LOGFILE [UPSTREAM] [--dump DIR] [--strip-prefix P]
+
+Logs one JSON line per request: method, path, selected headers (Authorization
+value replaced by its length), top-level JSON keys, model, stream flag,
+message/input counts, tool count, system prompt chars, upstream status and
+timings. Forwards the request unchanged to UPSTREAM (default Ollama) and
+relays the response chunk by chunk, so SSE streaming is preserved.
+"""
+import http.client
+import json
+import os
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit
+
+PORT = int(sys.argv[1])
+LOGFILE = sys.argv[2]
+UPSTREAM = "http://127.0.0.1:11434"
+DUMP = None
+STRIP = ""
+rest = sys.argv[3:]
+while rest:
+    a = rest.pop(0)
+    if a == "--dump":
+        DUMP = rest.pop(0)
+        os.makedirs(DUMP, exist_ok=True)
+    elif a == "--strip-prefix":
+        STRIP = rest.pop(0)
+    else:
+        UPSTREAM = a
+UP = urlsplit(UPSTREAM)
+LOCK = threading.Lock()
+SEQ = [0]
+SENSITIVE = {"authorization", "x-api-key", "cookie", "chatgpt-account-id", "openai-organization"}
+
+
+def summarize(body: bytes) -> dict:
+    out = {"body_bytes": len(body)}
+    if not body:
+        return out
+    try:
+        j = json.loads(body)
+    except Exception:
+        out["json"] = False
+        return out
+    if not isinstance(j, dict):
+        return out
+    out["keys"] = sorted(j.keys())
+    out["model"] = j.get("model")
+    out["stream"] = j.get("stream")
+    for k in ("messages", "input"):
+        v = j.get(k)
+        if isinstance(v, list):
+            out["n_" + k] = len(v)
+            out[k + "_roles"] = [
+                (m.get("role") or m.get("type")) if isinstance(m, dict) else "?" for m in v
+            ]
+        elif isinstance(v, str):
+            out["n_" + k] = "str:%d" % len(v)
+    tools = j.get("tools")
+    if isinstance(tools, list):
+        out["n_tools"] = len(tools)
+        names = []
+        for t in tools:
+            if isinstance(t, dict):
+                names.append((t.get("function") or {}).get("name") or t.get("name") or t.get("type"))
+        out["tool_names"] = names
+        out["tools_chars"] = len(json.dumps(tools))
+    sys_chars = 0
+    if isinstance(j.get("instructions"), str):
+        sys_chars += len(j["instructions"])
+        out["instructions_chars"] = len(j["instructions"])
+    for m in j.get("messages") or []:
+        if isinstance(m, dict) and m.get("role") in ("system", "developer"):
+            c = m.get("content")
+            sys_chars += len(c) if isinstance(c, str) else len(json.dumps(c))
+    out["system_chars"] = sys_chars
+    for k in ("reasoning_effort", "reasoning", "max_tokens", "max_completion_tokens",
+              "max_output_tokens", "temperature", "store", "tool_choice",
+              "parallel_tool_calls", "stream_options", "include", "prompt_cache_key",
+              "extra_body", "options", "think", "service_tier", "text"):
+        if k in j:
+            out["p_" + k] = j[k]
+    return out
+
+
+class H(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *a):
+        pass
+
+    def _handle(self):
+        t0 = time.time()
+        n = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(n) if n else b""
+        with LOCK:
+            SEQ[0] += 1
+            seq = SEQ[0]
+        hdrs = {}
+        for k, v in self.headers.items():
+            hdrs[k] = ("<len %d>" % len(v)) if k.lower() in SENSITIVE else v
+        rec = {"seq": seq, "t": round(t0, 3), "method": self.command, "path": self.path,
+               "headers": hdrs}
+        rec.update(summarize(body))
+        if DUMP and body:
+            with open(os.path.join(DUMP, "req-%04d.json" % seq), "wb") as f:
+                f.write(body)
+        path = self.path
+        if STRIP and path.startswith(STRIP):
+            path = path[len(STRIP):] or "/"
+        path = (UP.path.rstrip("/") + path) if UP.path not in ("", "/") else path
+        rec["upstream_path"] = path
+        status = None
+        resp_bytes = 0
+        first = None
+        chunks = []
+        try:
+            conn = http.client.HTTPConnection(UP.hostname, UP.port or 80, timeout=600)
+            fwd = {k: v for k, v in self.headers.items()
+                   if k.lower() not in ("host", "connection", "content-length", "accept-encoding")}
+            fwd["Host"] = UP.netloc
+            fwd["Content-Length"] = str(len(body))
+            conn.request(self.command, path, body=body, headers=fwd)
+            r = conn.getresponse()
+            status = r.status
+            self.send_response(r.status)
+            for k, v in r.getheaders():
+                if k.lower() in ("transfer-encoding", "connection", "content-length"):
+                    continue
+                self.send_header(k, v)
+            self.send_header("Transfer-Encoding", "chunked")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            rec["resp_content_type"] = r.getheader("Content-Type")
+            while True:
+                chunk = r.read1(65536)
+                if not chunk:
+                    break
+                if first is None:
+                    first = time.time()
+                resp_bytes += len(chunk)
+                if len(chunks) < 4000:
+                    chunks.append(chunk)
+                self.wfile.write(b"%x\r\n" % len(chunk) + chunk + b"\r\n")
+                self.wfile.flush()
+            self.wfile.write(b"0\r\n\r\n")
+            self.wfile.flush()
+            conn.close()
+        except Exception as e:  # upstream down or client went away
+            rec["error"] = "%s: %s" % (type(e).__name__, e)
+            if status is None:
+                try:
+                    msg = json.dumps({"error": {"message": "recproxy upstream error: %s" % e,
+                                                "type": "proxy_error"}}).encode()
+                    self.send_response(502)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(msg)))
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    self.wfile.write(msg)
+                    status = 502
+                except Exception:
+                    pass
+        self.close_connection = True
+        t1 = time.time()
+        rec.update({"status": status, "resp_bytes": resp_bytes,
+                    "ttfb_s": round(first - t0, 3) if first else None,
+                    "total_s": round(t1 - t0, 3)})
+        data = b"".join(chunks)
+        if DUMP:
+            with open(os.path.join(DUMP, "resp-%04d.txt" % seq), "wb") as f:
+                f.write(data)
+        rec["resp_head"] = data[:300].decode("utf-8", "replace")
+        with LOCK:
+            with open(LOGFILE, "a") as f:
+                f.write(json.dumps(rec) + "\n")
+
+    do_GET = do_POST = do_PUT = do_DELETE = do_HEAD = do_OPTIONS = _handle
+
+
+if __name__ == "__main__":
+    srv = ThreadingHTTPServer(("127.0.0.1", PORT), H)
+    srv.daemon_threads = True
+    print("recproxy on 127.0.0.1:%d -> %s log=%s" % (PORT, UPSTREAM, LOGFILE), flush=True)
+    srv.serve_forever()

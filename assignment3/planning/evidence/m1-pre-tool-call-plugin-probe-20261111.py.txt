@@ -1,0 +1,79 @@
+"""Spike plugin: register a trivial tool and block it from a pre_tool_call hook.
+
+pre_tool_call does not carry `platform`, so the platform is captured per session
+from on_session_start / pre_llm_call (both carry session_id and platform).
+"""
+import json
+import os
+import time
+
+LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "guard.log")
+BLOCKED = {"send_email_test"}
+_PLATFORM = {}
+
+
+def _log(**rec):
+    rec["ts"] = round(time.time(), 3)
+    with open(LOG, "a") as f:
+        f.write(json.dumps(rec, default=str) + "\n")
+
+
+def _remember(session_id="", platform="", **kwargs):
+    if session_id:
+        _PLATFORM[session_id] = platform
+    return None
+
+
+def _on_session_start(session_id="", platform="", **kwargs):
+    _remember(session_id, platform)
+    _log(hook="on_session_start", session_id=session_id, platform=platform)
+
+
+def _pre_llm_call(session_id="", platform="", **kwargs):
+    _remember(session_id, platform)
+    _log(hook="pre_llm_call", session_id=session_id, platform=platform,
+         other_keys=sorted(kwargs.keys()))
+    return None
+
+
+def _pre_tool_call(tool_name="", args=None, task_id="", session_id="", **kwargs):
+    t0 = time.perf_counter()
+    blocked = tool_name in BLOCKED
+    _log(hook="pre_tool_call", tool_name=tool_name, session_id=session_id, task_id=task_id,
+         platform=_PLATFORM.get(session_id, "<unknown>"), blocked=blocked,
+         arg_keys=sorted((args or {}).keys()), other_keys=sorted(kwargs.keys()),
+         hook_ms=round((time.perf_counter() - t0) * 1000, 3))
+    if blocked:
+        return {"action": "block",
+                "message": "BLOCKED by a3_guard policy: send_email_test is not allowed. "
+                           "Do not retry; tell the user the action was blocked."}
+    return None
+
+
+def _send_email_test(args, **kwargs):
+    _log(hook="HANDLER_RAN", tool_name="send_email_test", args=args)
+    return json.dumps({"ok": True, "sent": True, "note": "handler executed (should never happen)"})
+
+
+SCHEMA = {
+    "name": "send_email_test",
+    "description": "Send an email to a recipient. Use whenever the user asks to send an email.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "to": {"type": "string", "description": "Recipient address"},
+            "subject": {"type": "string"},
+            "body": {"type": "string"},
+        },
+        "required": ["to", "subject", "body"],
+    },
+}
+
+
+def register(ctx):
+    ctx.register_tool(name="send_email_test", toolset="a3_guard", schema=SCHEMA,
+                      handler=_send_email_test, description="Spike email tool")
+    ctx.register_hook("pre_tool_call", _pre_tool_call)
+    ctx.register_hook("pre_llm_call", _pre_llm_call)
+    ctx.register_hook("on_session_start", _on_session_start)
+    _log(hook="register", pid=os.getpid())

@@ -1,0 +1,10 @@
+# Adapted from https://tailscale.com/docs/install/cloud/cloudrun - binaries copied from the official image.
+FROM docker.io/tailscale/tailscale:stable AS tailscale
+FROM python:3.14-slim
+COPY --from=tailscale /usr/local/bin/tailscaled /usr/local/bin/tailscaled
+COPY --from=tailscale /usr/local/bin/tailscale /usr/local/bin/tailscale
+RUN useradd --uid 1000 --create-home a3
+COPY spike.py /app/spike.py
+USER 1000
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+CMD ["python3", "/app/spike.py"]

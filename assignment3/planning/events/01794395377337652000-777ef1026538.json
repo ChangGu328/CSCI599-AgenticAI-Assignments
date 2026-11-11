@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-s4-gemma-latency-20261111.json",
+      "sha256": "90c0c388928f967dcb4a5ebe609b386c7cfadf7e353332bbaf57a85e16af25bc"
+    },
+    {
+      "path": "planning/evidence/m1-s4-gemma-bench-probe-20261111.py.txt",
+      "sha256": "7e48b555b852c5368c714f18e4165d5f9000955fe93c3da677be3e500757068c"
+    }
+  ],
+  "git_commit": "d8b5e7e602f064065199596e577cdbb865a539e6",
+  "id": "01794395377337652000-777ef1026538",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "S4 Gemma latency at 64K context: e4b-mlx misses the gate, e2b-mlx passes on direct calls",
+  "timestamp_utc": "2026-11-11T11:09:37.337677+00:00"
+}
