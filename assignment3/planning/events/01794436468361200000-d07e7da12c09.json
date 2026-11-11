@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T223428Z-push-m3-open-pr.md",
+      "sha256": "09b96321f409a2a5684dfa869c0d7da783aa2d35144c86bd77286673a6460afb"
+    }
+  ],
+  "git_commit": "9cac48840b6541fdd4a4a89120e2d47fdbd803a7",
+  "id": "01794436468361200000-d07e7da12c09",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved pushing M3 and opening its pull request; merge not authorized",
+  "timestamp_utc": "2026-11-11T22:34:28.361220+00:00"
+}
