@@ -5,8 +5,8 @@ Private semester repository for four individual assignments.
 | Assignment | Directory | Current state |
 | --- | --- | --- |
 | Assignment 1 | [assignment1](assignment1/README.md) | Completed and submitted |
-| Assignment 2 | [assignment2](assignment2/README.md) | In progress: M0 complete, M1 next; due 2026-10-27 |
-| Assignment 3 | [assignment3](assignment3/README.md) | Requirements not received |
+| Assignment 2 | [assignment2](assignment2/README.md) | Completed and submitted |
+| Assignment 3 | [assignment3](assignment3/README.md) | In progress: planning (M0); due 2026-11-17 |
 | Assignment 4 | [assignment4](assignment4/README.md) | Requirements not received |
 
 All repository content and submitted deliverables must be in English. Conversation with the owner may be in Chinese.
@@ -36,5 +36,19 @@ python3 scripts/workflow.py check
 python3 -m unittest discover -s tests -p "test_*.py" -v
 python3 scripts/workflow.py status
 ```
+
+## Assignment 3
+
+Start with `assignment3/AGENTS.md`, then `assignment3/planning/README.md`. Run from `assignment3`:
+
+```sh
+python3 scripts/workflow.py status
+python3 scripts/workflow.py check --no-record
+uv sync --locked --dev
+uv run --frozen pytest -q
+```
+
+The `Assignment 3 offline verification` workflow runs the offline checks on every
+change under `assignment3/`. It has no credentials; live checks run locally.
 
 The GitHub remote is https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments.
