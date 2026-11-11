@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-skill-publication-20261111.json",
+      "sha256": "e53380a657c76fad4a3054b62a8a3221225fb865e28616130d6aef912e41e137"
+    },
+    {
+      "path": "planning/evidence/m3-skill-fresh-install-transcript-20261111.txt",
+      "sha256": "3433c2c2084e6b326646dd667daa9337f3010329f885fa7eb7f1d1023b9d6da7"
+    }
+  ],
+  "git_commit": "de903529d3074e743a43a91e6d6fb5a36ad6523c",
+  "id": "01794435127032909000-6ad7212bc776",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "deadline-radar published at commit 8d86d7d to a public tap repository; fresh install through the tap and run recorded; tree equals the coursework copy",
+  "timestamp_utc": "2026-11-11T22:12:07.032928+00:00"
+}

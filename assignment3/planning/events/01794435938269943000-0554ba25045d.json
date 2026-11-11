@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T222538Z-push-m1-open-pr.md",
+      "sha256": "8ac7c680a41c80e4fead1e03c456930d6d493ba2dcfe5857d361c06337a1de65"
+    }
+  ],
+  "git_commit": "caf410d3a1cbc52dabcda49cea8793a15abd82db",
+  "id": "01794435938269943000-0554ba25045d",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner asked to push M1 and open its PR; already merged as pull request 45 by the other session, nothing pushed here",
+  "timestamp_utc": "2026-11-11T22:25:38.269963+00:00"
+}

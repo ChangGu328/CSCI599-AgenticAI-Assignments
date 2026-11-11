@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T131105Z-start-m3-in-parallel-with-m2.md",
+      "sha256": "300c32f2048ea58bd0161a4489a0c1d59e2db71656e645cfeb820bd92d326483"
+    }
+  ],
+  "git_commit": "f2ccec67c938ed7db9c673494357f9020418f5a5",
+  "id": "01794402665478484000-3b48fdadbdfa",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner: start M3 in parallel with M2, which runs in another session",
+  "timestamp_utc": "2026-11-11T13:11:05.478503+00:00"
+}

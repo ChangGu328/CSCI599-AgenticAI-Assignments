@@ -1,0 +1,16 @@
+{
+  "captured_at_utc": "2026-11-11T22:11:54Z",
+  "checks": "T-ADV-02, T-ADV-03, T-INT-04 (coordinator part)",
+  "approval": "planning/prompts/2026-11-11T220931Z-approve-skill-publication.md, recorded and committed (de90352) before publication",
+  "pre_publication_scans": {"gitleaks_dir": "no leaks found", "ascii": "all files ASCII", "personal_data_and_paths": "0 matches for email-like strings, home-directory paths, course or owner identifiers, project package names, token prefixes", "hermes_skills_guard": "SAFE at install time"},
+  "public_repository": {"location": "https://github.com/ChangGu328/deadline-radar", "visibility": "PUBLIC", "branch": "main", "commit": "8d86d7deb458652d7fbec7214393f36ca3b442a2", "tree": "c145dfe08c2c2543e6846d00c6758504b50d0f15", "pushed_at_utc": "2026-11-11T22:10:00Z", "history": "one commit, fresh history, no coursework commits", "author_address": "GitHub no-reply address", "files": ["LICENSE", "README.md", "skills/deadline-radar/SKILL.md", "skills/deadline-radar/scripts/deadline_radar.py"], "unauthenticated_fetch": "raw SKILL.md returned HTTP 200 without credentials; the public commits API returned the same commit and tree"},
+  "tree_match": {"coursework_tree_of_skills_deadline_radar": "c145dfe08c2c2543e6846d00c6758504b50d0f15", "equals_public_tree": true},
+  "coursework_repository_visibility": "PRIVATE",
+  "fresh_install": {"transcript": "planning/evidence/m3-skill-fresh-install-transcript-20261111.txt", "environment": "new shallow clone of Hermes Agent tag v0.22.7 (commit b200f5bc) with its own virtual environment and an empty HERMES_HOME, on the laptop", "commands": ["hermes --version", "hermes skills tap add ChangGu328/deadline-radar", "hermes skills install ChangGu328/deadline-radar/skills/deadline-radar --yes", "hermes skills list", "the installed script: add, due-soon, summary, due-soon --json, and one invalid date"], "install_source_shown": "tree/8d86d7deb458652d7fbec7214393f36ca3b442a2/skills/deadline-radar", "scan_verdict": "SAFE, decision ALLOWED", "direct_skill_md_url_used": false, "run_result": "two synthetic deadlines added; due-soon listed both; summary printed a daily plan; invalid date returned a clear error with exit code 2"},
+  "limits": [
+    "The fresh install is a new clone and an empty home on the laptop, not a clean container as the test plan says.",
+    "The skill was run by calling its installed script directly; an agent-driven run on the fresh install was not done (a run with automatic command approval was refused by the session's safety policy and was not retried another way).",
+    "The install command takes no commit argument; the transcript shows the commit the hub resolved, which equals the published commit.",
+    "The first transcript attempt used a wrong argument form for add and was discarded; the home was emptied and the whole sequence rerun."
+  ]
+}

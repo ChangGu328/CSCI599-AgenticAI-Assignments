@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-skills-live-load-20261111.json",
+      "sha256": "cb8910fe6aa63628a47cdf261741d0130af022654b502a82e88171066f5321f7"
+    }
+  ],
+  "git_commit": "190def75b10357b8d4a6cbdc587044330ad7b002",
+  "id": "01794403513158199000-4e4d25001c63",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M3 skills: 180 tests pass; plugin loads in Hermes v0.22.7 and five skills answer on the cloud model after an import fix",
+  "timestamp_utc": "2026-11-11T13:25:13.158210+00:00"
+}

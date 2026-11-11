@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T222646Z-wait-for-m2-merge-before-m3-push.md",
+      "sha256": "8d33395415d9067dbf8a5387f09679065834084647c48f4f9b959c5435281a0e"
+    }
+  ],
+  "git_commit": "03791f7970c08375aa06462b86d5119e875de599",
+  "id": "01794436006572639000-4e7982c3f794",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner: wait for M2 (pull request 46) to merge before pushing M3",
+  "timestamp_utc": "2026-11-11T22:26:46.572655+00:00"
+}

@@ -1,0 +1,25 @@
+{
+  "captured_at_utc": "2026-11-11T13:25:03Z",
+  "check": "T-SKILL-01 (offline part) and a first real load of the plugin in Hermes v0.22.7",
+  "offline": {
+    "commands": ["uv run --frozen ruff check .", "uv run --frozen ruff format --check .", "uv run --frozen mypy --no-incremental", "uv run --frozen pytest -q", "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_*.py", "python3 scripts/workflow.py check --no-record", "gitleaks dir . (local config, redacted)"],
+    "results": {"ruff": "all checks passed", "mypy": "no issues in 20 source files", "pytest": "180 passed", "unittest": "OK", "workflow_check": "passed", "gitleaks": "no leaks found", "standalone_copy_unittest": "OK, 1 expected skip"},
+    "skill_tests": {"calendar_and_email": 59, "weather_and_web_search": 23, "deadline_radar": 30, "manifest": 8},
+    "manifest": ["calendar", "email", "web_search", "weather", "deadline_radar"]
+  },
+  "live_weather": "weather_forecast called against the real Open-Meteo service: Los Angeles and Tokyo returned forecasts; an unknown place returned not_found.",
+  "hermes_load": {
+    "setup": "plugin directory linked into a Hermes home; platform_toolsets.cli lists a built-in toolset and a3_assistant; tool search off; title generation and background review off",
+    "first_attempt": "FAILED: Hermes logged that the plugin could not be loaded (no module named a3_assistant) because the package used absolute self-imports; the model then had no tools and said so. A config row that listed only the unloaded plugin toolset was also reported as having no valid toolsets.",
+    "fix": "relative imports; two regression tests (import style, and loading the package under another module name)",
+    "cloud_model_gpt_5_6_sol_after_fix": [
+      {"request": "weather in Los Angeles today", "outcome": "real forecast returned through the tool", "seconds": 13.9},
+      {"request": "add a deadline, then what is due in 5 days", "outcome": "item stored in the JSON store and listed as due in 3 days", "seconds": 10.1},
+      {"request": "list unread emails", "outcome": "clear message that Google authorization is missing; no crash", "seconds": 5.6},
+      {"request": "find a free 60 minute slot tomorrow", "outcome": "clear message that calendar authorization is missing; no crash", "seconds": 8.6},
+      {"request": "search the web", "outcome": "clear message that web search is not configured; no crash", "seconds": 7.6}
+    ],
+    "local_gemma_e2b": "3 of 3 requests printed the tool call as text instead of calling the tool (before the import fix, so the tools were not loaded either); not repeated after the fix."
+  },
+  "not_verified": ["calendar, email and draft creation against a real Google account (T-SEC-18 live part)", "web search against the real service", "the plugin on the api_server, telegram and cron platforms", "the email channel static check (configuration comes in M7)", "publication and the fresh-install transcript (T-ADV-02, T-ADV-03)"]
+}
