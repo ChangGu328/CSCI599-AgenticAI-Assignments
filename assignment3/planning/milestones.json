@@ -6,7 +6,7 @@
     "acceptance": [
       "Every extracted handout row has a requirement ID, at least one defined check and a milestone; the traceability test passes",
       "Owner prerequisites table lists every account, key and sign-in with its lead time",
-      "Credential-expiry ledger template lists 11 credentials and holds 0 values",
+      "Credential-expiry ledger template lists 12 credentials and holds 0 values",
       "T-SUB-08",
       "T-DOC-06",
       "T-SEC-01",

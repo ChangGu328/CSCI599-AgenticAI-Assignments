@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "0709014e3f60b2b9b4f24c48d9c918dd80fea1dd",
+  "id": "01794440745240658000-3abd91c5eb9d",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Planning documents, AGENTS.md, README.md and .env.example aligned with ADRs 0018 to 0027: stage text, restart cadence, local model, router rule names, twelve credentials, attribution hyphen, Pacific deadline",
+  "timestamp_utc": "2026-11-11T23:45:45.240673+00:00"
+}

@@ -1,11 +1,14 @@
 # Assignment 3 Implementation Plan
 
-- Stage: M0 planning. Nothing below is implemented or verified yet.
+- Stage: this plan was written in M0. M1 to M3 are merged, and no milestone is
+  marked complete in the ledger (`evidence/m0-m3-progress-audit-20261111.json`;
+  ADRs 0022 and 0023 list what is still owed). The text below is the plan: a
+  statement here is not evidence that something is built or verified.
 - Reading rule: a sentence marked **[A-n]** is an unverified assumption taken from
   documentation, source reading, or research. It is not a tested fact. Section 8
   maps each one to an M1 spike with a numeric gate. A design item that depends on a
   failed assumption is redesigned and re-decided before any evidence is collected.
-- Today: 2026-11-11. Due: 2026-11-17 (time assumed 23:59 US Pacific; ADR 0015).
+- Today: 2026-11-11. Due: 2026-11-17 (Pacific Time, ADR 0026; working time 23:59; ADR 0015).
   One grace day exists. Section 11 states what the dates imply; they never drive
   scope or process.
 - Inputs: six instructor files identified by SHA-256 in
@@ -13,8 +16,9 @@
   the repository. The description and its rubric are the authority; where the
   later local-Gemma handout replaces a rule (for example the video format), the
   later file governs.
-- Decisions: ADRs 0001 to 0017 in `decisions/`. ADR 0013 (restart cadence) and
-  ADR 0016 (attribution separator) are open.
+- Decisions: ADRs 0001 to 0027 and 0030 in `decisions/`. ADR 0013 (restart
+  cadence) is closed by ADR 0018. ADR 0016 (attribution separator) is closed by ADR 0025 (ASCII hyphen).
+  ADR 0027 (video placement, conflict C8) is open.
 - Companion files: `MILESTONES.md` (gates), `REQUIREMENTS.md` (clause ->
   requirement -> check), `TEST_PLAN.md` (every check, drills, held-out protocol),
   `SUBMISSION_CHECKLIST.md`. Those files are the authority for requirement IDs,
@@ -52,7 +56,7 @@ across restarts, and runs unattended for a continuous 48-hour window. A fixed
  Grader browser                Owner Telegram            Owner laptop (macOS, 16 GB)
       |  HTTPS                      ^  long polling            +--------------------------+
       v                             |  (outbound only)         | Ollama 127.0.0.1:11434   |
-+-----------------------------------------------------------+  |   gemma4:e4b, ctx 65536  |
++-----------------------------------------------------------+  | gemma4:e2b-mlx, ctx 65536|
 | Cloud Run INSTANCE  csci599-a3  (1 vCPU, 1 GiB, one       |  | tailscale serve          |
 | container, non-root)                                      |  |   tcp:11434 -> loopback  |
 |                                                           |  +------------^-------------+
@@ -84,6 +88,8 @@ across restarts, and runs unattended for a continuous 48-hour window. A fixed
 
 The 60 s scheduler tick in the diagram is a research value **[A-23]**. The bucket
 is also attached to the instance as a read-only evidence volume (Section 3.5).
+The local model in the diagram is the ADR 0020 choice, served through the variant
+`gemma4-a3:e2b-mlx`; the M0 plan named gemma4:e4b (ADR 0006).
 
 ### 3.2 Component responsibilities
 
@@ -108,48 +114,65 @@ How Hermes reaches the proxy:
   sends its own authenticated request in the Responses wire format **[A-2]**.
 - For a cloud route the proxy forwards that request, unchanged, to the ChatGPT
   Codex endpoint. For a local route it diverts the request to laptop Ollama
-  through `socks5h://127.0.0.1:1055`, removing the cloud credential first. Whether
-  Ollama's own Responses endpoint accepts Hermes' request (tools included) or the
-  proxy must translate to chat completions is decided by spike S2 **[A-3]**.
+  through `socks5h://127.0.0.1:1055`, removing the cloud credential first. The
+  local request goes to Ollama's `/v1/responses` without translation (ADR 0021
+  item 3; spike evidence `planning/evidence/m1-hermes-local-spikes-20261111.json`).
+  The spike saw this in 2 of 2 turns; the 10-turn gate of **[A-3]** is still
+  owed (ADR 0022).
 - The proxy never writes the bearer token to disk, logs, traces, or errors.
 - NVIDIA NIM is the second cloud model. It is tried when the primary cloud model
   returns 404, 429, or an authentication failure. The proxy holds the NIM key and
   translates the request to NIM's chat-completions format **[A-4]**. If spike S7
   shows the translation is unreliable, the alternative is Hermes' own
   `fallback_providers` list; that choice is recorded in a new ADR.
-- The proxy answers model-listing and context-length probes itself with static
-  values, so a boot while the laptop is off does not depend on the laptop **[A-5]**.
-  `model.context_length` is set explicitly in the Hermes configuration.
+  (Not built; open: ADR 0023 item D2. Spike S7 made no NIM call, ADR 0022.)
+- The proxy relays the model list from the cloud with the caller's own headers
+  and falls back to a static list built from its settings; neither path contacts
+  the laptop, so a boot while the laptop is off does not depend on the laptop
+  **[A-5]**. `model.context_length` is set explicitly in the Hermes configuration.
 
 Route decision:
 
 - One user turn produces many model calls. The proxy decides once per turn, keyed
-  by a hash of the messages up to and including the last user message; later calls
-  of that turn (tool loops) reuse the decision and the same `requestId`.
+  by a hash of the messages up to and including the last user message together
+  with the session id and the call family (main or auxiliary); later calls of
+  that turn (tool loops) reuse the decision and the same `requestId`.
 - The only allowed change inside a turn is failover after an upstream failure,
   logged as such.
-- Classification reads the latest user message only, never tool output, email
-  text, or web content.
+- Classification reads user messages only, never tool output, assistant text,
+  email text, or web content. Reasoning, tool-task and simple cues come from the
+  latest user message; a privacy marker in any user message of the conversation
+  keeps the turn on the privacy rule (ADR 0021 item 5).
 
 | Order | Rule (logged as `reason`) | Condition | Target |
 | ---: | --- | --- | --- |
-| 1 | `rate_limit_simulated` or `rate_limited_cloud` | Mocked-429 switch on, or a real 429 cooldown is active, and local is up and the prompt fits | local |
-| 2 | `privacy_sensitive` | User message carries a privacy marker; local is up | local |
-| 3 | `privacy_sensitive_local_unavailable` | Same, local is down | cloud (ADR 0005) |
-| 4 | `long_context_exceeds_local_window` | Prompt exceeds the local window | cloud |
-| 5 | `reasoning_heavy` | Multi-step, analytical, or explicit step-by-step request | cloud |
-| 6 | `auxiliary_task` | Title, compression, and similar helper calls | local when up, else cloud |
-| 7 | `simple_task` | Short factual or arithmetic request; local is up | local |
-| 8 | `simple_task_local_unavailable` | Same, local is down | cloud |
-| 9 | `default_cloud` | Anything else | cloud |
+| 1 | `auxiliary_task` | helper call: no tools and a short system prompt | local when up, else cloud |
+| 2 | `privacy_sensitive` | privacy marker in the latest or an earlier user message; local is up | local |
+| 3 | `privacy_sensitive_local_unavailable` | same, local is down | cloud (ADR 0005) |
+| 4 | `long_context` | estimated prompt tokens above the local prompt budget | cloud |
+| 5 | `reasoning_heavy` | reasoning cue or a long user message | cloud |
+| 6 | `tool_task` | mail, calendar, search, weather or reminder wording | cloud |
+| 7 | `cloud_rate_limited` (logged as `rate_limit_simulated` when the switch is the cause) | cloud-bound work while a 429 cooldown or the simulation is active, local up and the prompt fits the local window | local |
+| 8 | `simple_task` | short greeting, arithmetic or one-line fact question; local is up | local |
+| 9 | `simple_task_local_unavailable` | same, local is down | cloud |
+| 10 | `default_cloud` | anything else | cloud |
+
+The table mirrors `RULE_TABLE` in `src/a3_router/policy.py` (ADR 0021 item 5).
+The M0 plan had 9 rows with the rate-limit rule first, no `tool_task` rule, and
+the names `rate_limited_cloud` and `long_context_exceeds_local_window`; ADR 0023
+class A records the change. Open and not decided here (ADR 0023): a private
+conversation above the local window (D3), and the default local window of
+32768 in the proxy settings against the served 65536 (D4).
 
 - Target `held` exists in the log schema only for a request that neither side can
   serve (for example both cloud models fail and local is down; ADR 0005). It is
   returned as a normal assistant message so Hermes does not retry, and it tells
-  the user how to proceed.
+  the user how to proceed. (Open: the second cloud model is not built, ADR 0023
+  item D2.)
 - The exact marker set, thresholds, and precedence tests are fixed in M2 and
   listed in the README. The four fixed video requests must route local, cloud,
-  cloud-by-fallback, local.
+  cloud-by-fallback, local. (The README routing section is not written; owed,
+  ADR 0023 class C.)
 
 Local availability:
 
@@ -167,11 +190,14 @@ Routing log (stdout, structured JSON, read through Cloud Logging):
 
 | Field | Meaning |
 | --- | --- |
-| `kind` | `route_decision` and `route_result` once per user turn; `model_call` once per upstream call |
+| `ts` | UTC timestamp |
+| `component` | The component that wrote the line |
+| `kind` | `route_decision` and `route_result` once per user turn; `model_call` once per upstream call (open: the built proxy writes `route_result` once per proxied call; ADR 0023 item D1) |
+| `kind` (additional value) | `state_change`: probe, cooldown and switch transitions |
 | `requestId` | One per user turn, shared by all three kinds |
-| `source` | `api_server`, `telegram`, `cron`, or `auxiliary`. That the proxy can tell these apart in the requests it receives is unverified **[A-24]** |
-| `trigger` | On `cron` lines only: `schedule` or `run_now` |
-| `target` | `local`, `cloud`, or `held` |
+| `source` | `api_server`, `telegram`, `cron`, or `auxiliary`. That the proxy can tell these apart in the requests it receives is unverified **[A-24]** (open: cron and Telegram are logged as `unknown` today; ADR 0023 item D5) |
+| `trigger` | On `cron` lines only: `schedule` or `run_now` (not built; owed before M6, ADR 0023 class C) |
+| `target` | `local`, `cloud`, or `held` (`held` with two cloud models is open; ADR 0023 item D2) |
 | `servedModel` | The model identity reported by the upstream that answered |
 | `reason` | The rule name from the table above |
 | `succeeded` | Boolean |
@@ -336,10 +362,17 @@ deployed build.
   `/health`; the web page and `/health` keep answering.
 - `/health` returns 200 with per-dependency status (local model, Tailscale, cloud
   model, NIM, Google token age, Telegram, scheduler, bucket, last snapshot, and the
-  restart switch if ADR 0013 is accepted).
+  restart switch of ADR 0018).
 - The startup log prints the running Hermes version (video step 2).
-- Restart cadence is open (ADR 0013). The design keeps it switchable from outside
-  the image so either instructor answer can be followed without a redeploy.
+- Restart cadence (ADR 0018, accepted and owner-confirmed; it closes ADR 0013
+  without an instructor answer): during the 48-hour window the instance performs
+  planned clean restarts every three hours, each logged with state save, restore
+  and resumed jobs. The cadence is driven by a switch outside the image and the
+  instance configuration. The switch is paused before the video recording and
+  stays paused through grading and regrades; pausing it is an allowed
+  operational state and not a production change. The README states this behavior
+  and its basis in both handouts. The switch mechanism and the restart duration
+  are unverified until M7.
 
 ### 3.8 Evidence design for the 48-hour window
 
@@ -433,18 +466,22 @@ or by a confirmation of the coordinator's question), **open**.
 | D2 | OpenAI through ChatGPT OAuth as primary; NVIDIA NIM as second cloud model | owner (OpenAI OAuth); adopted by confirmation (NIM fallback, mechanism) | 0003 |
 | D3 | Our own routing proxy, route once per turn | adopted | 0004 |
 | D4 | Privacy-sensitive with local down: cloud fallback, logged | adopted | 0005 |
-| D5 | gemma4:e4b at 65536 context, numeric gate, e2b fallback; Tailscale serve | adopted | 0006 |
+| D5 | gemma4:e4b at 65536 context, numeric gate, e2b fallback; Tailscale serve. Outcome after spike S4: e4b missed the gate, so the pre-registered fallback applies and the local model is gemma4:e2b-mlx, served as `gemma4-a3:e2b-mlx` at context 65536 (ADR 0020) | adopted; model name amended by ADR 0020 | 0006, 0020 |
 | D6 | Telegram; grader web UI with API server key | adopted | 0007 |
 | D7 | Public skill tap; publishing approved at that moment | adopted; publish act needs owner | 0008 |
 | D8 | All six advanced features; five skills; two ledgers | adopted | 0009 |
 | D9 | Dedicated Google test account; OAuth In production; enforced send approval; broker | adopted | 0010 |
 | D10 | Local HERMES_HOME; single bucket writer; idempotency markers | adopted | 0011 |
 | D11 | Cloud Run instance, 1 vCPU, 1 GiB; degrade in every phase | adopted | 0012 |
-| D12 | Restart cadence | open | 0013 |
+| D12 | Restart cadence: planned clean restarts every three hours during the 48-hour window, switch outside the image, paused before the video and through grading and regrades | adopted (owner-confirmed; ADR 0018 closes ADR 0013) | 0013, 0018 |
 | D13 | CI enabled | owner | 0014 |
-| D14 | Due 2026-11-17, one grace day; full marks first | owner (November 17, one grace day, full marks); assumed (year, time of day, timezone) | 0015 |
+| D14 | Due 2026-11-17, one grace day; full marks first | owner (November 17, one grace day, full marks, Pacific Time); assumed (year, time of day) | 0015, 0026 |
 | D15 | Same workflow as Assignment 2, with fixes | owner (same workflow); adopted (fixes) | 0001 |
-| D16 | Separator in the attribution formats: exact em dash or ASCII hyphen (design note N4) | open | 0016 |
+| D16 | Separator in the attribution formats: ASCII hyphen, no substitution statement (design note N4) | owner | 0016, 0025 |
+
+The table lists the M0 decisions; rows D5 and D12 carry their later outcome.
+Decisions made after M0 (D17 to D24 and D30) are in ADRs 0017 to 0024 and 0030
+and are not repeated here.
 
 ## 8. Risk register: assumptions, spikes, and numeric gates
 
@@ -454,6 +491,9 @@ fails. Spikes run on the M1 spike stack defined there (pinned Hermes, the
 unmodified instructor web UI, tailscaled and a recording proxy, on the laptop or
 on a throwaway `csci599-a3-spike` instance); wherever a row below says "the
 instance" for M1 it means that stack, not the production deployment of M7.
+
+Status after M1: see ADR 0022 for what each spike measured and what is still
+owed. Rows below keep their M0 wording.
 
 | Ref | Unverified assumption | Effect if false | M1 spike | Numeric gate |
 | --- | --- | --- | --- | --- |
@@ -471,7 +511,7 @@ instance" for M1 it means that stack, not the production deployment of M7.
 | A-12 | The chosen region accepts instances; GCS and Secret Manager access work from an instance | Region or storage change | S6 | Instance created; describe output shows an Instance; bucket write and read; the bucket attached as a read-only Cloud Storage volume and visible as exactly 1 volume in the describe output; local-disk survival across stop and start recorded; secret read at run time |
 | A-13 | Secrets can be read at run time through the API so a missing secret does not block the start | Missing secret stops the instance | S6 | Instance reaches healthy with one secret deliberately absent |
 | A-14 | Userspace tailscaled with SOCKS5 reaches laptop Ollama through `tailscale serve` TCP 11434; a reusable non-ephemeral tagged key and persisted state keep the machine name; the grant restricts the port | No local route from the cloud | S5 Tailscale userspace SOCKS | 20 of 20 `/api/tags` calls succeed; 3 consecutive restarts keep the same machine name and a local turn succeeds after each; a non-granted port is refused; Ollama listens on loopback only |
-| A-15 | gemma4:e4b at context 65536 fits the 16 GB laptop under recording conditions and is fast enough | Video cannot prove local inference | S4 Gemma latency | `ollama ps` shows CONTEXT 65536 and 100 percent GPU; cold full agent turn through the web UI of the M1 spike stack under 45 s; warm under 15 s (repeated through the deployed web UI in M8); 10 consecutive runs; no swap growth; with the recording, browser, and Telegram applications open. Any miss: switch to gemma4:e2b before any evidence is collected |
+| A-15 | gemma4:e4b at context 65536 fits the 16 GB laptop under recording conditions and is fast enough | Video cannot prove local inference | S4 Gemma latency | `ollama ps` shows CONTEXT 65536 and 100 percent GPU; cold full agent turn through the web UI of the M1 spike stack under 45 s; warm under 15 s (repeated through the deployed web UI in M8); 10 consecutive runs; no swap growth; with the recording, browser, and Telegram applications open. Any miss: switch to gemma4:e2b before any evidence is collected. Outcome (ADR 0020; `planning/evidence/m1-s4-gemma-latency-20261111.json`; direct Ollama calls, 1 run per case, not agent turns through the web UI): gemma4:e4b-mlx missed (103.1 s then 37.2 s on a 23809-token prompt, swap growth about 2.7 GB), so the switch rule applied and the local model is gemma4:e2b-mlx, served as `gemma4-a3:e2b-mlx` (26.4 s then 12.6 s, CONTEXT 65536, 100 percent GPU, swap growth about 0.25 GB). This gate is not passed for e2b: the web UI turns, the 10 runs, the recording conditions and the swap clause are still owed (ADR 0022) |
 | A-16 | Thinking can be disabled for short local tasks and a long keep-alive holds the model | Slow local replies | S4 | Setting observed in the request and the reply; model still loaded after 30 idle minutes |
 | A-17 | Local state change is detected within about 30 s | Video steps 6 to 9 route wrongly | S5 | Stop and start of Ollama each reflected within 35 s in 10 of 10 trials; otherwise shorten the probe interval within the CPU budget |
 | A-18 | v0.22.7 supports adding a GitHub repository as a skill tap and installing from it | Advanced-integration evidence invalid | S9 skill tap install | Tap add, install, and run succeed in a clean container with an empty `HERMES_HOME`, starting with the version line |
@@ -486,7 +526,7 @@ Other risks:
 
 | Risk | Effect | Mitigation |
 | --- | --- | --- |
-| Restart rule conflict between the two handouts (ADR 0013) | Either lost reliability credit or a dead URL during grading | External switch; ask the instructor; follow the answer without a redeploy |
+| Restart rule conflict between the two handouts (ADR 0013, decided by ADR 0018) | Either lost reliability credit or a dead URL during grading; a grader may also read the planned restarts as an interruption or the pause as a change after submission | ADR 0018, no instructor answer awaited: three-hour restarts in the 48-hour window through an external switch, paused before the video and through grading; every restart logged with recovery evidence; the README explains the rule |
 | Laptop sleeps or a VPN breaks Tailscale during the window or the video | Local route silently dies | Keep-awake command, lid open, powered; VPN off; local reachability logged after every start |
 | Tailscale path stops after some hours while both sides look connected (reported in the reference) | Always-cloud routing | Health probe on real requests; restart tailscaled only, bounded |
 | Web UI upstream timeout of 120 s | 502 on slow local turns | Latency gate A-15; pre-recording warm-up; trimmed tool list |
@@ -504,22 +544,23 @@ step without the item.
 | Item | Who acts | What the agent prepares | Lead time | Before |
 | --- | --- | --- | --- | --- |
 | NVIDIA developer account and API key | Owner | Secret name, model candidates, bounded test call | Minutes to hours | M1 (S7) |
-| Tailscale account, agent tag, grant, reusable non-ephemeral tagged auth key | Owner | Grant text, serve command, verification commands | 30 minutes | M1 (S5) |
-| Temporary Gmail account and Google Calendar, 2-Step Verification off, synthetic content | Owner | Checklist; synthetic data set | 30 minutes; phone verification at creation | M1 (S11) |
-| Telegram bots: one production, one for local tests; numeric user ID | Owner | Allowlist configuration | 15 minutes | M1 (S10) |
-| GCP project (or approval to reuse one) and the course credit | Owner | Budget estimate, resource names, API list | 30 minutes | M1 (S6) |
-| `gcloud` beta component | Owner (local install) | Exact commands | 10 minutes | M1 (S6) |
+| Tailscale account, agent tag, grant, reusable non-ephemeral tagged auth key. Done 2026-11-11 (`planning/prompts/2026-11-11T115352Z-approve-serve-and-spike-resources.md`; key used in `planning/evidence/m1-cloud-tailscale-spike-20261111.json`; the node tag itself was not recorded, ADR 0022) | Owner | Grant text, serve command, verification commands | 30 minutes | M1 (S5) |
+| Temporary Gmail account and Google Calendar, 2-Step Verification off, synthetic content. Owner-reported as created 2026-11-11 (`prompts/2026-11-11T233135Z-gmail-account-and-telegram-bot-created.md`); not verified by any run | Owner | Checklist; synthetic data set | 30 minutes; phone verification at creation | M1 (S11) |
+| Telegram bots: one production, one for local tests; numeric user ID. Owner-reported 2026-11-11 that a bot was created (same record); number of bots and the user ID not stated; not verified by any run | Owner | Allowlist configuration | 15 minutes | M1 (S10) |
+| GCP project (or approval to reuse one) and the course credit. Done 2026-11-11 for the project (`planning/prompts/2026-11-11T114335Z-tailscale-and-gcp-ready.md`); the course credit is not recorded | Owner | Budget estimate, resource names, API list | 30 minutes | M1 (S6) |
+| `gcloud` beta component. Done 2026-11-11 (`planning/prompts/2026-11-11T114335Z-tailscale-and-gcp-ready.md`) | Owner (local install) | Exact commands | 10 minutes | M1 (S6) |
 | Google OAuth client and consent screen published In production | Owner | Scope list, redirect settings, step list | 30 minutes; mint the token as early as possible | M1 (S11) |
-| ChatGPT Edu sign-in on the laptop and a separate one on the cloud instance | Owner | Sign-in command sequence; snapshot check | 15 minutes each; device sign-in may be disabled by the workspace | M1 (S8), again at M7 |
-| Public GitHub repository for the skill | Owner, explicit approval at that moment | Skill content, license, isolation and secret scan | 15 minutes | M3 |
+| ChatGPT Edu sign-in on the laptop and a separate one on the cloud instance. Laptop sign-in done 2026-11-11 (`planning/prompts/2026-11-11T114217Z-chatgpt-sign-in-done.md`; `planning/evidence/m1-chatgpt-relay-spike-20261111.json`); the cloud-instance sign-in is not done and is owed at M7 (ADR 0022) | Owner | Sign-in command sequence; snapshot check | 15 minutes each; device sign-in may be disabled by the workspace | M1 (S8), again at M7 |
+| Public GitHub repository for the skill. Done 2026-11-11 (`planning/evidence/m3-skill-publication-20261111.json`) | Owner, explicit approval at that moment | Skill content, license, isolation and secret scan | 15 minutes | M3 |
 | USC Zoom sign-in for the recording | Owner | Rehearsal checklist, timed dry run | 10 minutes | M10 |
 | Billing budget alert covering the instance until regrades close | Owner | Suggested amount | 10 minutes | M7 |
-| Instructor answer on the restart cadence | Owner asks | The question text (ADR 0013) | Unknown | Before the freeze in M8 |
+| Instructor answer on the restart cadence. No longer needed: ADR 0018 (owner-confirmed) closed ADR 0013 and no answer is awaited | Owner asks | The question text (ADR 0013) | Unknown | No longer applies (was: before the freeze in M8) |
 | Regrade close date | Owner | Used by the expiry check | Unknown | M8 |
-| Decision on the attribution separator (ADR 0016) | Owner | The two options with their risks | Minutes | M7 (first adapted file) |
+| Decision on the attribution separator (ADR 0016). Done 2026-11-11 (`decisions/0025-attribution-separator-ascii-hyphen.md`) | Owner | The two options with their risks | Minutes | Decided: ASCII hyphen, no substitution statement; the existing line in `a3_assistant/search_tools.py` already has that form |
 | Two devices on two networks never used with the test account, for the new-device sign-in test | Owner | Trial checklist (T-DEP-15) | 15 minutes | M1, again before upload |
 | A dedicated Telegram user account for the recorded chat, or a recorded decision to use an existing one | Owner | Account inventory entry; grading risk statement | 15 minutes | M1 (S10) |
 | Instructor answer on the video placement (conflict C8) | Owner asks | The question text | Unknown | Before the ZIP is built |
+| Tavily account and API key for web search (ADR 0030; the owner may still change the backend) | Owner | Secret name `TAVILY_API_KEY`, one bounded test query, value-free check | Minutes (estimate); plan limits and key expiry to confirm at creation | M8 (T-SKILL-02); earlier for any live search check |
 
 ## 10. Credential-expiry ledger (template; no values)
 
@@ -529,7 +570,7 @@ date.
 
 | Credential | Stored in | Created (UTC) | Expires or lifetime rule | Must exist before the window | Must not change after the window starts | Re-authorization without restart | Owner action to renew | Last health check (UTC) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ChatGPT sign-in state, cloud instance | Secret Manager and bucket snapshot | to fill | Refresh token single-use; lifetime to confirm in M1 | yes | may refresh itself | to confirm in M1 | Sign in again | to fill |
+| ChatGPT sign-in state, cloud instance | Secret Manager and bucket snapshot | to fill | Refresh token single-use; lifetime not confirmed in M1; owed at M7 (ADR 0022) | yes | may refresh itself | not confirmed in M1; owed at M7 (ADR 0022) | Sign in again | to fill |
 | ChatGPT sign-in state, laptop | Laptop only | to fill | Same | no | n/a | n/a | Sign in again | to fill |
 | NVIDIA API key | Secret Manager | to fill | To confirm at creation | yes | yes | yes, read at call time | Create a new key | to fill |
 | Tailscale auth key (reusable, non-ephemeral, tagged) | Secret Manager | to fill | At most 90 days | yes | yes | n/a; needed at every boot | Create a new key | to fill |
@@ -540,12 +581,19 @@ date.
 | Telegram bot token, local tests | Local `.env` | to fill | Same | no | n/a | n/a | Revoke and reissue | to fill |
 | API server key (grader access) | Secret Manager; Brightspace Comments | to fill | No expiry | yes | yes | no | Regenerate and resubmit | to fill |
 | Test account passwords | Brightspace Comments only | to fill | Rotated after grading | yes | yes | n/a | Rotate after regrades close | to fill |
+| Tavily API key (web search) | Secret Manager; local `.env` for development | to fill | To confirm at creation | yes | yes | to confirm in M7 (read from the environment at call time) | Create a new key | to fill |
+
+The template has 12 rows (ADR 0024 added the Tavily key as the twelfth
+credential). Storing that key in Secret Manager is a proposal that is still
+open (ADR 0024 item O4). Until it is decided, T-SEC-10 keeps its count of 7
+Secret Manager entries; if the proposal is accepted the count becomes 8 and
+T-SEC-10 is amended with it.
 
 ## 11. Schedule facts
 
-- Today is 2026-11-11. The assignment is due 2026-11-17; the owner did not state
-  a time of day or timezone, so 23:59 US Pacific (2026-11-18T07:59Z) is an
-  assumption. One grace day is available.
+- Today is 2026-11-11. The assignment is due 2026-11-17; the owner stated
+  Pacific Time (ADR 0026) and no time of day, so 23:59 Pacific
+  (2026-11-18T07:59Z) is the working value. One grace day is available.
 - A 48-hour window followed by export, the report, the video, the audit, and
   packaging means the window must start by about 2026-11-15. With the grace day
   the latest start moves by about one day.

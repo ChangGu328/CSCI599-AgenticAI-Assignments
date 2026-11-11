@@ -19,10 +19,21 @@ copied out of the semester repository into an otherwise empty directory.
 - Milestones run M0 to M10 (see `planning/IMPLEMENTATION_PLAN.md` Section 6). M1
   consists of risk spikes with numeric gates. A design statement that M1 has not
   verified is an assumption, and every document must label it as one.
-- The current stage is M0 (planning). Nothing is implemented, deployed, or tested.
-  ADRs 0001 to 0015 record the decisions of 2026-11-11. ADR 0013 (restart cadence)
-  is open and needs the owner and the instructor. ADR 0016 (em dash or hyphen in
-  the attribution formats) is open and needs the owner.
+- State at main `83f54cc` (2026-11-11). Trust `planning/STATUS.md` and the event
+  ledger over this paragraph when they differ.
+  - The work of M0 to M3 is merged: the planning package (M0), the M1 risk
+    spikes, the routing proxy `src/a3_router` (M2), and the skills plugin
+    `a3_assistant` with the published `deadline-radar` skill (M3).
+  - It is covered by offline tests against fakes, plus the bounded live spikes
+    recorded in `planning/evidence/`. Nothing is deployed.
+  - No milestone is marked complete, because exit checks remain open. See
+    ADR 0022 (M1 gates carried forward), ADR 0023 (router and plan differences)
+    and `planning/evidence/m0-m3-progress-audit-20261111.json`.
+  - Decisions are ADRs 0001 to 0027 and 0030. Numbers 0028, 0029 and 0031 to
+    0039 are unused: the ranges were reserved for parallel work units.
+  - ADR 0013 (restart cadence) is closed by ADR 0018. ADR 0016 (em dash or
+    hyphen in the attribution formats) is closed by ADR 0025: ASCII hyphen. ADR
+    0027 (where the video goes) is open and needs the owner.
 - Work only within the owner's authorized scope. Continue authorized reversible
   work without inventing extra permission gates. Never run a deployment, create a
   cloud resource, call a paid service, publish anything, or make a destructive
@@ -226,7 +237,8 @@ uv run --frozen mypy
   secret patterns, so both cover, in addition to the Gitleaks defaults, NVIDIA
   keys (`nvapi-`), Tailscale keys (`tskey-`), Telegram bot tokens, Discord tokens,
   OpenAI-style keys, Google OAuth client secrets and refresh tokens, private-key
-  headers, and URLs with embedded credentials. `tests/test_secret_scan.py` feeds
+  headers, URLs with embedded credentials, and Tavily API keys (`tvly-`; ADR
+  0024). `tests/test_secret_scan.py` feeds
   one synthetic sample per shape to both. The recorder scans the working tree
   and the index; only Gitleaks scans history. A change to one pattern list is
   made in both.
@@ -240,9 +252,11 @@ uv run --frozen mypy
 ## Secret handling
 
 - Runtime secrets live in Google Secret Manager: the API server key, Telegram bot
-  token, NVIDIA key, Tailscale auth key, Google OAuth client and token, and the
-  ChatGPT sign-in state for the cloud instance. A local `.env` is for development
-  only and is never committed; commit `.env.example` with placeholders only.
+  token, NVIDIA key, Tailscale auth key, Google OAuth client and token, the
+  Tavily search key, and the ChatGPT sign-in state for the cloud instance.
+  (Secret Manager as the place for the Tavily key is an agent proposal, open
+  in ADR 0024 point O4.) A local `.env` is for development only and is never
+  committed; commit `.env.example` with placeholders only.
 - Never commit, print, log, or paste real keys, tokens, passwords, OAuth files,
   `auth.json`, share links, calendar secret addresses, or URLs with embedded
   credentials. Exclude them from Git, images, build contexts, logs, routing logs,
@@ -283,10 +297,10 @@ uv run --frozen mypy
   # Adapted from <source URL> - <one-line rationale>
   ```
 
-  The handout writes the separator as an em dash. Whether the repository uses
-  that exact character in these lines (an explicit ASCII exemption) or keeps the
-  hyphen with a stated substitution is open (ADR 0016); do not write an adapted
-  file or an attribution line before the owner decides.
+  The handout writes the separator as an em dash. The owner decided (ADR 0025,
+  closing ADR 0016) that the repository uses the ASCII hyphen in every
+  attribution line and writes no substitution statement anywhere; the ASCII rule
+  has no exemption.
   For a Brightspace-only source with no URL, use the document title, part, and
   date in place of the URL. List every such file in `PROCESS_LOG.md` and keep a
   manifest that a check can verify. Replace non-ASCII characters while adapting.
@@ -333,8 +347,10 @@ Agents prepare, verify, and remind; the owner performs:
   1. credential re-authorization that needs no restart or redeploy (the token is
      read at call time);
   2. pausing or resuming the restart-cadence switch, which lives outside the image
-     and the instance configuration (proposed in ADR 0013, which is OPEN; applies
-     only if the owner accepts it);
+     and the instance configuration (ADR 0018, accepted and owner-confirmed,
+     which closes ADR 0013: planned restarts every three hours during the
+     48-hour window, the switch paused before the video recording and through
+     grading and regrades; the switch mechanism is unverified until M7);
   3. external health probes that call `/health` only and never create a chat turn;
   4. starting the instance again if the platform left it stopped, recorded as an
      incident;
