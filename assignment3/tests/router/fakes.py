@@ -401,9 +401,25 @@ class FakeSocks5:
         self._listener.bind(("127.0.0.1", 0))
         self._listener.listen(16)
         self.port = int(self._listener.getsockname()[1])
-        threading.Thread(target=self._accept, daemon=True).start()
+        self._stopped = threading.Event()
+        self._thread = threading.Thread(target=self._accept, daemon=True)
+        self._thread.start()
 
     def stop(self) -> None:
+        """Stop accepting. Returns only after the accept loop has ended.
+
+        On Linux, closing a listening socket does not wake a thread blocked in
+        ``accept``, and that thread can still take one more connection. The
+        stop flag plus a wake-up connection make the stop take effect at once.
+        """
+        if self._stopped.is_set():
+            return
+        self._stopped.set()
+        try:
+            socket.create_connection(("127.0.0.1", self.port), timeout=1).close()
+        except OSError:
+            pass
+        self._thread.join(timeout=5)
         self._listener.close()
 
     def _accept(self) -> None:
@@ -411,6 +427,9 @@ class FakeSocks5:
             try:
                 client, _ = self._listener.accept()
             except OSError:
+                return
+            if self._stopped.is_set():
+                client.close()
                 return
             threading.Thread(target=self._serve, args=(client,), daemon=True).start()
 
