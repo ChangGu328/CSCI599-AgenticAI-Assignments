@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T104808Z-approve-ci-fix-and-conditional-merge.md",
+      "sha256": "eb02ee2196c26c08d8d60f42ba4eadc1727bcb0a31b71e2597f7a9a1d9d2c96f"
+    }
+  ],
+  "git_commit": "e12b91cf4b5945fdaea8055448564097faadb692",
+  "id": "01794394088405749000-ab773b9b2b4f",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved pushing and merging the CI workflow fix, then merging pull request 43 once CI passes on its exact head",
+  "timestamp_utc": "2026-11-11T10:48:08.405768+00:00"
+}
