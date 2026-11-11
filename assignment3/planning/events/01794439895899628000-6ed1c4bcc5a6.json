@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T233135Z-gmail-account-and-telegram-bot-created.md",
+      "sha256": "2fae0322c75dd7599013520a5db86c22263190c35c2898ae330e666e950a7c36"
+    }
+  ],
+  "git_commit": "6b7c01e7f4b8cea8a3b74d9aea20a47529852ace",
+  "id": "01794439895899628000-6ed1c4bcc5a6",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner reports that the test Gmail account and a Telegram bot have been created; not verified, no identifiers recorded",
+  "timestamp_utc": "2026-11-11T23:31:35.899644+00:00"
+}
