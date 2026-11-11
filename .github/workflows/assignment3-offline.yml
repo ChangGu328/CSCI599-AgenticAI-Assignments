@@ -26,6 +26,8 @@ jobs:
   offline:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - name: Check out source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -87,15 +89,22 @@ jobs:
         run: >-
           gitleaks git . --config assignment3/.gitleaks.toml --redact=100 --no-banner
           --log-opts="--all -- assignment3"
-      - name: Scan the Assignment 3 working tree without exposing matched values
-        run: gitleaks dir assignment3 --config assignment3/.gitleaks.toml --redact=100 --no-banner
-      - name: Verify a standalone copy of the assignment directory
+      - name: Export the tracked Assignment 3 files to a standalone copy
         shell: bash
         run: |
           copy_dir="$RUNNER_TEMP/a3-standalone"
           mkdir -p "$copy_dir"
           git archive HEAD assignment3 | tar -x -C "$copy_dir"
-          cd "$copy_dir/assignment3"
+      # The scan reads the exported tracked files, not the checkout: test runs leave
+      # caches there, and compiled test fixtures look like credentials to the scanner.
+      - name: Scan the tracked Assignment 3 files without exposing matched values
+        run: >-
+          gitleaks dir "$RUNNER_TEMP/a3-standalone/assignment3"
+          --config assignment3/.gitleaks.toml --redact=100 --no-banner
+      - name: Verify the standalone copy of the assignment directory
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/a3-standalone/assignment3"
           python3 -m unittest discover -s tests -p "test_*.py"
           python3 scripts/workflow.py check --no-record
       - name: Build the container image when a Dockerfile exists
