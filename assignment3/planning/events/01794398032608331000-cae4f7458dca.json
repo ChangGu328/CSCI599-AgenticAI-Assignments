@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T115352Z-approve-serve-and-spike-resources.md",
+      "sha256": "b6e5faeba0ca0f9e08154e3790d54e88e87d820206df93813ea9117d9428d322"
+    }
+  ],
+  "git_commit": "a64e9debf3a7623ee5c3f4e72b215487786ca93b",
+  "id": "01794398032608331000-cae4f7458dca",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved Tailscale serve on the laptop and spike cloud resources up to USD 2",
+  "timestamp_utc": "2026-11-11T11:53:52.608351+00:00"
+}
