@@ -1,0 +1,23 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-cloud-tailscale-spike-20261111.json",
+      "sha256": "9bfb1c2e000faf3f3f08e2e69277d31738f72a3b20cda730f4d6033fc98ee8f6"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-spike-probe-20261111.py.txt",
+      "sha256": "461086e9a11d63ef5decb3f6859b12871ed24c1dba81b34513ed3d6c694cc4b0"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-spike-dockerfile-20261111.txt",
+      "sha256": "df5f2e279c5b7516dc387c4ba538fa7c0735487a4b255875235b1ab3313de1a6"
+    }
+  ],
+  "git_commit": "5f0d15f51ba9d71271447b4fa6824ca2391a8e49",
+  "id": "01794399860557614000-3191d99115be",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "S5 and S6: Cloud Run instance reaches laptop Ollama over Tailscale userspace SOCKS; bucket, secret, mount, restart timings",
+  "timestamp_utc": "2026-11-11T12:24:20.557635+00:00"
+}

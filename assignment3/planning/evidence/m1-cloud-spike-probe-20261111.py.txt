@@ -1,0 +1,224 @@
+"""Assignment 3 M1 spike: tailscaled userspace SOCKS5 to laptop Ollama, bucket and secret access.
+
+Throwaway probe, not the production agent. Stdlib only. Never logs secret values.
+"""
+import http.client
+import json
+import os
+import socket
+import struct
+import subprocess
+import sys
+import threading
+import time
+import urllib.parse
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+BOOT = time.time()
+SOCK = "/tmp/ts/tailscaled.sock"
+STATE = "/tmp/ts/tailscaled.state"
+BUCKET = os.environ.get("A3_BUCKET", "")
+LAPTOP = os.environ.get("A3_OLLAMA_HOST", "")
+MODEL = os.environ.get("A3_OLLAMA_MODEL", "gemma4-a3:e2b-mlx")
+STATUS = {"build": "m1-5", "tailscale": "starting", "state_restored": None, "boot_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+
+
+def log(kind, **kw):
+    kw.update({"kind": kind, "severity": "INFO", "component": "a3-spike", "ts": round(time.time(), 3)})
+    print(json.dumps(kw), flush=True)
+
+
+def token():
+    req = urllib.request.Request(
+        "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+        headers={"Metadata-Flavor": "Google"})
+    return json.load(urllib.request.urlopen(req, timeout=5))["access_token"]
+
+
+def gcs(method, name, data=None, extra=""):
+    q = urllib.parse.quote(name, safe="")
+    if method == "PUT":
+        url = "https://storage.googleapis.com/upload/storage/v1/b/%s/o?uploadType=media&name=%s%s" % (BUCKET, q, extra)
+        req = urllib.request.Request(url, data=data, method="POST", headers={"Content-Type": "application/octet-stream"})
+    else:
+        url = "https://storage.googleapis.com/storage/v1/b/%s/o/%s?alt=media" % (BUCKET, q)
+        req = urllib.request.Request(url)
+    req.add_header("Authorization", "Bearer " + token())
+    return urllib.request.urlopen(req, timeout=20).read()
+
+
+def isolation():
+    rep = {"uid": os.getuid(), "gid": os.getgid(), "pid": os.getpid()}
+    try:
+        for line in open("/proc/self/status"):
+            if line.startswith(("CapEff", "CapPrm", "CapBnd", "NoNewPrivs", "Seccomp")):
+                k, v = line.split(":", 1)
+                rep[k] = v.strip()
+    except OSError as e:
+        rep["proc_error"] = str(e)
+    rep["tun_device"] = os.path.exists("/dev/net/tun")
+    rep["root_writable"] = os.access("/", os.W_OK)
+    log("isolation_report", **rep)
+
+
+def start_tailscale():
+    os.makedirs("/tmp/ts", exist_ok=True)
+    try:
+        blob = gcs("GET", "spike/tailscaled.state")
+        if blob:
+            with open(STATE, "wb") as fh:
+                fh.write(blob)
+        STATUS["state_restored"] = bool(blob)
+    except Exception as e:  # first boot or bucket error: continue with fresh state
+        STATUS["state_restored"] = False
+        log("state_restore_skipped", error=type(e).__name__)
+    tslog = open("/tmp/ts/tailscaled.log", "wb")
+    subprocess.Popen(["tailscaled", "--tun=userspace-networking", "--socks5-server=127.0.0.1:1055",
+                      "--statedir=/tmp/ts", "--state=" + STATE, "--socket=" + SOCK], stdout=tslog, stderr=tslog)
+    key = os.environ.get("TS_AUTHKEY", "")
+    if not key:
+        STATUS["tailscale"] = "no_authkey"
+        log("tailscale_up", ok=False, reason="no_authkey")
+        return
+    for _ in range(30):
+        if os.path.exists(SOCK):
+            break
+        time.sleep(0.5)
+    r = subprocess.run(["tailscale", "--socket=" + SOCK, "up", "--authkey=" + key,
+                        "--hostname=csci599-a3-spike", "--accept-dns=false"],
+                       capture_output=True, text=True, timeout=90)
+    ok = r.returncode == 0
+    if not ok:
+        try:
+            lines = open("/tmp/ts/tailscaled.log", errors="replace").read().replace(key, "<redacted>").splitlines()
+            keep = [ln[:240] for ln in lines if any(w in ln.lower() for w in ("state", "error", "fail", "unhealthy", "denied", "permission"))][:12]
+            log("tailscaled_log_excerpt", lines=keep)
+        except OSError:
+            pass
+    STATUS["tailscale"] = "up" if ok else "up_failed"
+    log("tailscale_up", ok=ok, rc=r.returncode, seconds_since_boot=round(time.time() - BOOT, 1),
+        stderr_tail=(r.stderr or "")[-200:].replace(key, "<redacted>"))
+    if ok:
+        try:
+            s = json.loads(subprocess.run(["tailscale", "--socket=" + SOCK, "status", "--json"],
+                                          capture_output=True, text=True, timeout=10).stdout)
+            STATUS["ts_name"] = s.get("Self", {}).get("HostName")
+            STATUS["ts_dns"] = s.get("Self", {}).get("DNSName")
+            STATUS["ts_ips"] = s.get("Self", {}).get("TailscaleIPs")
+            gcs("PUT", "spike/tailscaled.state", open(STATE, "rb").read())
+            STATUS["state_saved"] = True
+        except Exception as e:
+            STATUS["state_saved"] = False
+            log("state_save_failed", error=type(e).__name__)
+
+
+def socks_connect(host, port, timeout=15):
+    s = socket.create_connection(("127.0.0.1", 1055), timeout=timeout)
+    s.sendall(b"\x05\x01\x00")
+    if s.recv(2) != b"\x05\x00":
+        raise OSError("socks greeting refused")
+    s.sendall(b"\x05\x01\x00\x01" + socket.inet_aton(host) + struct.pack(">H", port))
+    rep = s.recv(10)
+    if len(rep) < 2 or rep[1] != 0:
+        raise OSError("socks connect failed code %s" % (rep[1] if len(rep) > 1 else "none"))
+    return s
+
+
+def ollama(method, path, body=None, port=11434, timeout=120):
+    conn = http.client.HTTPConnection(LAPTOP, port, timeout=timeout)
+    conn.sock = socks_connect(LAPTOP, port)
+    conn.sock.settimeout(timeout)
+    data = json.dumps(body).encode() if body is not None else None
+    conn.request(method, path, body=data, headers={"Content-Type": "application/json"})
+    r = conn.getresponse()
+    out = r.read()
+    conn.close()
+    return r.status, out
+
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def reply(self, obj, code=200):
+        b = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def do_GET(self):
+        u = urllib.parse.urlsplit(self.path)
+        q = dict(urllib.parse.parse_qsl(u.query))
+        try:
+            if u.path == "/health":
+                return self.reply(dict(STATUS, uptime_s=round(time.time() - BOOT, 1)))
+            if u.path == "/probe":
+                n, ok, times, err = int(q.get("n", "20")), 0, [], None
+                for _ in range(n):
+                    t = time.time()
+                    try:
+                        st, _b = ollama("GET", "/api/tags", timeout=15)
+                        ok += st == 200
+                    except Exception as e:
+                        err = "%s: %s" % (type(e).__name__, e)
+                    times.append(round(time.time() - t, 3))
+                res = {"n": n, "ok": ok, "max_s": max(times), "median_s": sorted(times)[len(times) // 2], "last_error": err}
+                log("probe", **res)
+                return self.reply(res)
+            if u.path == "/port":
+                try:
+                    socks_connect(LAPTOP, int(q.get("p", "22")), timeout=8).close()
+                    res = {"port": q.get("p"), "reachable": True}
+                except Exception as e:
+                    res = {"port": q.get("p"), "reachable": False, "error": str(e)}
+                log("port_check", **res)
+                return self.reply(res)
+            if u.path == "/chat":
+                t = time.time()
+                st, b = ollama("POST", "/v1/chat/completions", {
+                    "model": MODEL, "reasoning_effort": "low", "max_tokens": 300,
+                    "messages": [{"role": "user", "content": "What is 12 times 9?"}]}, timeout=180)
+                d = json.loads(b)
+                res = {"status": st, "served_model": d.get("model"), "seconds": round(time.time() - t, 2),
+                       "answer_has_108": "108" in (d.get("choices", [{}])[0].get("message", {}).get("content") or "")}
+                log("model_call", target="local", **res)
+                return self.reply(res)
+            if u.path == "/bucket":
+                stamp = "spike-write %s" % time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                gcs("PUT", "spike/marker.txt", stamp.encode())
+                back = gcs("GET", "spike/marker.txt").decode()
+                res = {"wrote": stamp, "read_back_equal": back == stamp,
+                       "volume_mount_listing": sorted(os.listdir("/mnt/a3-evidence"))[:5] if os.path.isdir("/mnt/a3-evidence") else None}
+                log("bucket_check", **res)
+                return self.reply(res)
+            if u.path == "/exit":
+                log("planned_exit", uptime_s=round(time.time() - BOOT, 1))
+                self.reply({"exiting": True})
+                threading.Timer(0.5, lambda: os._exit(0)).start()
+                return None
+            if u.path == "/secret":
+                res = {"authkey_present": bool(os.environ.get("TS_AUTHKEY")), "authkey_length_class": "nonzero" if os.environ.get("TS_AUTHKEY") else "zero"}
+                return self.reply(res)
+            self.reply({"error": "not found"}, 404)
+        except Exception as e:
+            log("handler_error", path=u.path, error="%s: %s" % (type(e).__name__, e))
+            self.reply({"error": "%s: %s" % (type(e).__name__, e)}, 500)
+
+
+if __name__ == "__main__":
+    log("startup", python=sys.version.split()[0], port=os.environ.get("PORT", "8080"))
+    isolation()
+    threading.Thread(target=start_tailscale, daemon=True).start()
+    import signal
+
+    def on_term(signum, frame):
+        log("sigterm", uptime_s=round(time.time() - BOOT, 1))
+        os._exit(0)
+
+    signal.signal(signal.SIGTERM, on_term)
+    srv = ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT", "8080"))), H)
+    log("listening", seconds_since_boot=round(time.time() - BOOT, 2))
+    srv.serve_forever()
