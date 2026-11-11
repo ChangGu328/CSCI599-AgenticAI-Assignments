@@ -1,0 +1,473 @@
+"""Turn handling: classify, decide once per user turn, relay, fail over, log.
+
+``RouterService`` is independent of the HTTP server so that it can be driven
+directly in tests. It never raises for an upstream problem: a failure moves on
+to the other backend (only before a byte reached the caller), and when nothing
+can answer it returns a normal assistant message at once.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+import uuid
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from dataclasses import dataclass, field
+
+from a3_router import COMPONENT, logs, synth
+from a3_router.classify import TaskProperties, classify
+from a3_router.config import Settings
+from a3_router.policy import (
+    CLOUD,
+    LOCAL,
+    LOCAL_FAILOVER_REASONS,
+    RULE_RATE_LIMIT_SIMULATED,
+    Target,
+    cloud_model_for,
+    decide,
+)
+from a3_router.rewrite import build_cloud_body, build_local_body
+from a3_router.state import RouterState
+from a3_router.upstreams import (
+    KIND_RATE_LIMITED,
+    KIND_STREAM_ERROR,
+    Timeouts,
+    UpstreamError,
+    UpstreamResponse,
+    cloud_endpoint,
+    forward_headers,
+    local_endpoint,
+    open_upstream,
+)
+
+TARGET_HELD = "held"
+# Logged in place of a model name that came from the caller's request.
+CALLER_MODEL_LABEL = "caller_model"
+SKIP_LOCAL_UNAVAILABLE = "local_unavailable"
+SKIP_CLOUD_COOLDOWN = "cloud_cooldown"
+MODELS_TIMEOUT_SECONDS = 10.0
+JSON_TYPE = "application/json"
+SSE_TYPE = "text/event-stream"
+
+Headers = Sequence[tuple[str, str]]
+
+
+@dataclass
+class Reply:
+    """What the HTTP layer sends back. ``close`` must be called exactly once after sending."""
+
+    status: int
+    content_type: str
+    chunks: Iterable[bytes]
+    streaming: bool = False
+    headers: tuple[tuple[str, str], ...] = ()
+    on_close: Callable[[bool], None] | None = None
+
+    def close(self, client_gone: bool = False) -> None:
+        callback, self.on_close = self.on_close, None
+        if callback is not None:
+            callback(client_gone)
+
+
+def json_reply(status: int, payload: object) -> Reply:
+    body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    return Reply(status, JSON_TYPE, [body])
+
+
+def error_reply(status: int, message: str, error_type: str = "invalid_request_error") -> Reply:
+    return json_reply(status, {"error": {"message": message, "type": error_type}})
+
+
+@dataclass
+class _Turn:
+    """The route of the user turn a call belongs to, plus per-request bookkeeping."""
+
+    request_id: str
+    target: Target
+    rule: str
+    model: str
+    source: str
+    turn_key: str
+    pinned: bool
+    call_index: int
+    stream: bool
+    started: float
+    attempts: int = 0
+    skipped: list[str] = field(default_factory=list)
+
+
+def _elapsed_ms(since: float) -> int:
+    return int((time.monotonic() - since) * 1000)
+
+
+class RouterService:
+    """Routes Responses requests between the local and the cloud backend."""
+
+    def __init__(
+        self,
+        settings: Settings,
+        logger: logs.JsonLogger | None = None,
+        state: RouterState | None = None,
+    ) -> None:
+        self.settings = settings
+        self.logger = logger if logger is not None else logs.JsonLogger()
+        self.state = state if state is not None else RouterState(settings, self._on_state_change)
+        self._local = local_endpoint(settings)
+        self._cloud = cloud_endpoint(settings)
+
+    # --- POST /responses ----------------------------------------------------------
+
+    def handle_responses(self, headers: Headers, raw: bytes) -> Reply:
+        """Serve one Responses request."""
+        started = time.monotonic()
+        self.state.count("requests_total")
+        try:
+            body = json.loads(raw)
+        except ValueError:
+            return error_reply(400, "The request body is not valid JSON.")
+        if not isinstance(body, dict):
+            return error_reply(400, "The request body must be a JSON object.")
+
+        props = classify(body, dict(headers))
+        turn = self._resolve_turn(props, body.get("stream") is True, started)
+        crossing_possible = props.is_turn_continuation
+        for target in (turn.target, CLOUD if turn.target == LOCAL else LOCAL):
+            blocked = self._gate(target)
+            if blocked:
+                turn.skipped.append(f"{target}:{blocked}")
+                continue
+            turn.attempts += 1
+            crossing = crossing_possible and target != turn.target
+            model = self._model_for(target, turn, props)
+            attempt_started = time.monotonic()
+            try:
+                upstream = self._open(
+                    target, model, headers, raw, body, props, crossing, turn.stream
+                )
+            except UpstreamError as error:
+                self._attempt_failed(turn, target, error, attempt_started)
+                continue
+            return self._relay(turn, target, model, upstream, attempt_started)
+        return self._held(turn)
+
+    def _resolve_turn(self, props: TaskProperties, stream: bool, started: float) -> _Turn:
+        """Reuse the pinned route of a running turn, or decide and pin a new turn.
+
+        Only a continuation call (items after the latest user message) looks up
+        a pin; the first call of a turn always gets a fresh decision.
+        """
+        pin = self.state.get_pin(props.turn_key) if props.is_turn_continuation else None
+        if pin is not None:
+            return _Turn(
+                pin.request_id,
+                pin.target,
+                pin.rule,
+                pin.model,
+                pin.source,
+                props.turn_key,
+                pinned=True,
+                call_index=pin.calls,
+                stream=stream,
+                started=started,
+            )
+        snapshot = self.state.snapshot()
+        decision = decide(props, snapshot, self.settings)
+        request_id = uuid.uuid4().hex
+        self.state.put_pin(
+            props.turn_key, request_id, decision.target, decision.rule, decision.model, props.source
+        )
+        self.state.count("turns_total")
+        self.state.count(f"decisions_{decision.target}")
+        self.logger.emit(
+            logs.KIND_ROUTE_DECISION,
+            requestId=request_id,
+            source=props.source,
+            target=decision.target,
+            reason=decision.rule,
+            latencyMs=_elapsed_ms(started),
+            model=self._loggable_model(decision.model),
+            cloudBoundRule=decision.cloud_bound_rule or None,
+            estPromptTokens=props.est_prompt_tokens,
+            privacy=props.privacy,
+            privacyInHistory=props.privacy_in_history,
+            reasoningHeavy=props.reasoning_heavy,
+            toolTask=props.tool_task,
+            simple=props.simple,
+            auxiliary=props.is_auxiliary,
+            turnContinuation=props.is_turn_continuation,
+            localAvailable=snapshot.local_available,
+            cloudCooldown=snapshot.cloud_cooldown,
+            simulated429=snapshot.simulate_429,
+            pinned=False,
+        )
+        return _Turn(
+            request_id,
+            decision.target,
+            decision.rule,
+            decision.model,
+            props.source,
+            props.turn_key,
+            pinned=False,
+            call_index=1,
+            stream=stream,
+            started=started,
+        )
+
+    def _loggable_model(self, model: str) -> str:
+        """A model name for the log: configured names only, never a caller-supplied string."""
+        settings = self.settings
+        configured = (
+            settings.local_model,
+            settings.cloud_general_model,
+            settings.cloud_reasoning_model,
+        )
+        return model if model in configured else CALLER_MODEL_LABEL
+
+    def _gate(self, target: Target) -> str:
+        """Why a backend must not be called right now; empty string when it may be."""
+        snapshot = self.state.snapshot()
+        if target == LOCAL:
+            return "" if snapshot.local_available else SKIP_LOCAL_UNAVAILABLE
+        if snapshot.simulate_429:
+            # The simulated 429: the cloud leg is refused without any network call.
+            return RULE_RATE_LIMIT_SIMULATED
+        return SKIP_CLOUD_COOLDOWN if snapshot.cloud_cooldown else ""
+
+    def _model_for(self, target: Target, turn: _Turn, props: TaskProperties) -> str:
+        if target == turn.target:
+            return turn.model
+        if target == LOCAL:
+            return self.settings.local_model
+        return cloud_model_for(turn.rule, props.requested_model, self.settings)
+
+    def _open(
+        self,
+        target: Target,
+        model: str,
+        headers: Headers,
+        raw: bytes,
+        body: dict[str, object],
+        props: TaskProperties,
+        crossing: bool,
+        stream: bool,
+    ) -> UpstreamResponse:
+        settings = self.settings
+        if target == LOCAL:
+            first_byte = idle = settings.local_request_timeout_seconds
+            endpoint, path = self._local, self._local.base_path + "/v1/responses"
+            payload = build_local_body(body, model, crossing)
+            socks5 = settings.local_socks5
+        else:
+            first_byte = settings.cloud_first_byte_timeout_seconds
+            idle = settings.stream_idle_timeout_seconds
+            endpoint, path = self._cloud, self._cloud.base_path + "/responses"
+            payload = build_cloud_body(
+                raw, body, model, props.is_auxiliary, settings.cloud_min_reasoning_effort, crossing
+            )
+            socks5 = None
+        if not stream:
+            # A non-streaming reply arrives in one piece when generation ends.
+            first_byte = max(first_byte, idle)
+        timeouts = Timeouts(settings.connect_timeout_seconds, first_byte, idle)
+        relayed = forward_headers(headers, local=target == LOCAL)
+        return open_upstream(endpoint, "POST", path, relayed, payload, timeouts, socks5)
+
+    def _attempt_failed(
+        self, turn: _Turn, target: Target, error: UpstreamError, attempt_started: float
+    ) -> None:
+        """Log a failed attempt and update availability or the cooldown."""
+        if target == LOCAL:
+            self.state.mark_local_down()
+        elif error.kind == KIND_RATE_LIMITED:
+            self.state.start_cloud_cooldown()
+        self.state.count(f"model_calls_failed_{target}")
+        self.logger.emit(
+            logs.KIND_MODEL_CALL,
+            requestId=turn.request_id,
+            source=turn.source,
+            target=target,
+            reason=turn.rule,
+            succeeded=False,
+            latencyMs=_elapsed_ms(attempt_started),
+            attempt=turn.attempts,
+            errorKind=error.kind,
+            errorType=error.cause_type or None,
+            statusCode=error.status,
+        )
+
+    def _relay(
+        self,
+        turn: _Turn,
+        target: Target,
+        model: str,
+        upstream: UpstreamResponse,
+        attempt_started: float,
+    ) -> Reply:
+        """Stream an accepted upstream reply to the caller and log when it ends."""
+        ttfb_ms = _elapsed_ms(attempt_started)
+        # The identity the backend reported; without one, the name that was sent.
+        served_model = upstream.model or self._loggable_model(model)
+        failover = target != turn.target
+        reason = turn.rule
+        if failover:
+            if target == CLOUD:
+                reason = LOCAL_FAILOVER_REASONS.get(turn.rule, turn.rule)
+            # The rest of the turn stays on the backend that answered.
+            self.state.repin(turn.turn_key, target, model, reason)
+            self.state.count("failovers_total")
+        outcome: dict[str, UpstreamError | bool] = {}
+
+        def chunks() -> Iterator[bytes]:
+            try:
+                yield from upstream.iter_bytes()
+                outcome["completed"] = True
+            except UpstreamError as error:
+                outcome["error"] = error
+
+        def finish(client_gone: bool) -> None:
+            upstream.close()
+            error = outcome.get("error")
+            error_kind: str | None = None
+            if isinstance(error, UpstreamError):
+                error_kind = error.kind
+            elif upstream.failed_in_stream:
+                error_kind = KIND_STREAM_ERROR
+            elif client_gone or not outcome.get("completed"):
+                error_kind = "client_disconnected"
+            succeeded = error_kind is None
+            if target == LOCAL and error_kind not in (None, "client_disconnected"):
+                self.state.mark_local_down()
+            self.state.count(f"model_calls_{'ok' if succeeded else 'failed'}_{target}")
+            common = {
+                "requestId": turn.request_id,
+                "source": turn.source,
+                "target": target,
+                "servedModel": served_model,
+                "succeeded": succeeded,
+                "errorKind": error_kind,
+                "errorType": (error.cause_type or None)
+                if isinstance(error, UpstreamError)
+                else None,
+            }
+            self.logger.emit(
+                logs.KIND_MODEL_CALL,
+                reason=turn.rule,
+                latencyMs=_elapsed_ms(attempt_started),
+                ttfbMs=ttfb_ms,
+                attempt=turn.attempts,
+                statusCode=200,
+                **common,
+            )
+            self._log_result(turn, reason=reason, failover=failover, **common)
+
+        return Reply(
+            200,
+            upstream.content_type,
+            chunks(),
+            streaming=upstream.streaming,
+            headers=self._trace_headers(turn, target),
+            on_close=finish,
+        )
+
+    def _held(self, turn: _Turn) -> Reply:
+        """Nothing could answer: reply at once with a plain assistant message."""
+        self.state.count("held_total")
+        self._log_result(
+            turn,
+            requestId=turn.request_id,
+            source=turn.source,
+            target=TARGET_HELD,
+            servedModel=None,
+            reason=turn.rule,
+            succeeded=False,
+            failover=turn.attempts > 0,
+            errorKind="no_backend_available",
+        )
+        headers = self._trace_headers(turn, TARGET_HELD)
+        if turn.stream:
+            return Reply(200, SSE_TYPE, [synth.build_sse()], streaming=True, headers=headers)
+        return Reply(200, JSON_TYPE, [synth.build_json()], headers=headers)
+
+    def _log_result(self, turn: _Turn, **fields: object) -> None:
+        self.logger.emit(
+            logs.KIND_ROUTE_RESULT,
+            latencyMs=_elapsed_ms(turn.started),
+            attempt=turn.attempts,
+            skipped=turn.skipped or None,
+            pinned=turn.pinned,
+            callIndex=turn.call_index,
+            stream=turn.stream,
+            # The proxy cannot tell whether this call ends the user turn.
+            turnFinal=None,
+            **fields,
+        )
+
+    @staticmethod
+    def _trace_headers(turn: _Turn, target: str) -> tuple[tuple[str, str], ...]:
+        return (
+            ("X-A3-Request-Id", turn.request_id),
+            ("X-A3-Target", target),
+            ("X-A3-Rule", logs.clean_string(turn.rule)),
+        )
+
+    # --- GET /models ----------------------------------------------------------------
+
+    def handle_models(self, headers: Headers, query: str) -> Reply:
+        """Relay the model list from the cloud; fall back to a static list from settings."""
+        if not self._gate(CLOUD):
+            limit = min(MODELS_TIMEOUT_SECONDS, self.settings.cloud_first_byte_timeout_seconds)
+            timeouts = Timeouts(self.settings.connect_timeout_seconds, limit, limit)
+            path = self._cloud.base_path + "/models" + (f"?{query}" if query else "")
+            relayed = forward_headers(headers, local=False)
+            try:
+                upstream = open_upstream(self._cloud, "GET", path, relayed, None, timeouts)
+                try:
+                    body = b"".join(upstream.iter_bytes())
+                finally:
+                    upstream.close()
+                self.state.count("models_relayed")
+                return Reply(200, upstream.content_type, [body])
+            except UpstreamError:
+                pass
+        self.state.count("models_static")
+        return json_reply(200, self.static_models())
+
+    def static_models(self) -> dict[str, object]:
+        """A small OpenAI-style model list built from the settings."""
+        settings = self.settings
+        names = [settings.cloud_general_model, settings.cloud_reasoning_model, settings.local_model]
+        unique = list(dict.fromkeys(name for name in names if name))
+        data = [{"id": n, "object": "model", "created": 0, "owned_by": "a3-router"} for n in unique]
+        return {"object": "list", "data": data}
+
+    # --- health, admin ----------------------------------------------------------------
+
+    def health(self) -> dict[str, object]:
+        """Secret-free status for GET /health."""
+        report: dict[str, object] = {
+            "status": "ok",
+            "component": COMPONENT,
+            "buildId": self.settings.build_id,
+        }
+        report.update(self.state.health())
+        report["models"] = {
+            "local": self.settings.local_model,
+            "cloudGeneral": self.settings.cloud_general_model or None,
+            "cloudReasoning": self.settings.cloud_reasoning_model or None,
+        }
+        return report
+
+    def admin_state(self) -> dict[str, object]:
+        """Health plus routing internals for the loopback-only admin endpoint."""
+        report = self.health()
+        report["turnPins"] = self.state.pin_count()
+        report["localVia"] = "socks5" if self.settings.local_socks5 else "direct"
+        report["configProblems"] = list(self.settings.problems)
+        return report
+
+    def set_simulate_429(self, on: bool) -> dict[str, object]:
+        self.state.set_simulate_429(on)
+        return self.admin_state()
+
+    def _on_state_change(self, event: str, fields: dict[str, object]) -> None:
+        self.logger.emit(logs.KIND_STATE_CHANGE, event=event, **fields)
