@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T104056Z-approve-push-and-prs.md",
+      "sha256": "29bd431be0f804b447bd857be63c83d027343b24c0d5440e104a55db94c7605a"
+    }
+  ],
+  "git_commit": "e7318cce208d37aed21cab1d80de9d07362473da",
+  "id": "01794393656748103000-5e158c6b3e15",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved pushing both branches and opening pull requests; merge not authorized",
+  "timestamp_utc": "2026-11-11T10:40:56.748126+00:00"
+}
