@@ -13,7 +13,7 @@
   the repository. The description and its rubric are the authority; where the
   later local-Gemma handout replaces a rule (for example the video format), the
   later file governs.
-- Decisions: ADRs 0001 to 0016 in `decisions/`. ADR 0013 (restart cadence) and
+- Decisions: ADRs 0001 to 0017 in `decisions/`. ADR 0013 (restart cadence) and
   ADR 0016 (attribution separator) are open.
 - Companion files: `MILESTONES.md` (gates), `REQUIREMENTS.md` (clause ->
   requirement -> check), `TEST_PLAN.md` (every check, drills, held-out protocol),

@@ -34,7 +34,7 @@
 - Branch: `a3/m0-planning`.
 - Requirement rows with a check in this milestone: SEC 9, DOC 1, VID 2, DEP 1, REL 1, SUB 1.
 - Deliverables:
-  - `AGENTS.md`, the planning package (implementation plan, requirements, test plan, milestones, submission checklist, ADRs 0001 to 0016, prompt records), the workflow utility, ignore rules, the Gitleaks configuration with custom rules, foundation tests, `tests/test_secret_scan.py` and `tests/test_traceability.py`.
+  - `AGENTS.md`, the planning package (implementation plan, requirements, test plan, milestones, submission checklist, ADRs 0001 to 0017, prompt records), the workflow utility, ignore rules, the Gitleaks configuration with custom rules, foundation tests, `tests/test_secret_scan.py` and `tests/test_traceability.py`.
   - Owner prerequisites table and credential-expiry ledger template (plan Sections 9 and 10).
 - Exit statements:
   - Every extracted handout row has a requirement ID, at least one defined check and a milestone; the traceability test passes.
