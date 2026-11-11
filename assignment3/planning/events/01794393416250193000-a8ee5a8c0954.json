@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T100301Z-adopt-arrangement-openai-oauth-ci-question.md",
+      "sha256": "af390f88fbb9d4db8f7e221bfb74367f5a51f1b6411f4f94316171c9949da51f"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393416250193000-a8ee5a8c0954",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner prompt record 2026-11-11T100301Z-adopt-arrangement-openai-oauth-ci-question; translation confirmed by the coordinating agent against the original message",
+  "timestamp_utc": "2026-11-11T10:36:56.250212+00:00"
+}

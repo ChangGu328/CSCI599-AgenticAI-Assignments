@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T100303Z-confirm-start-m0.md",
+      "sha256": "322df81266366694a57db6746d3c56b01437a39cb8837886208452b64396fc96"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393301174580000-a6b63d59a1b6",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner prompt recorded as a faithful English translation: Confirmed, start M0. The translation was compared with the original message in the M0 review.",
+  "timestamp_utc": "2026-11-11T10:35:01.174595+00:00"
+}

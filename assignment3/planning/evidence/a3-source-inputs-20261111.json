@@ -1,0 +1,32 @@
+{
+  "captured_at_utc": "2026-11-11T10:03:05.054665+00:00",
+  "purpose": "Identify the exact instructor inputs that the Assignment 3 M0 plan was derived from, so a later revision of any file can be detected.",
+  "policy": "External instructor files are read-only references. They stay outside the repository and the submission. Clauses are quoted briefly; pages are never copied.",
+  "digest_check": "The SHA-256 values were recomputed from the owner's local copies on 2026-11-11 and matched the values supplied for this record.",
+  "files": [
+    {
+      "path": "Assignment_3_Description.pdf",
+      "sha256": "42c8b02d913eacb0d03a8686009b43989ba0f94563fa4ec611cbf1a4bedc74be"
+    },
+    {
+      "path": "Assignment3_local_Gemma.pdf",
+      "sha256": "da1cc8c124a05e6277301aec8c1c6915ed4e0686bbe09755a97e16d7b0ad065c"
+    },
+    {
+      "path": "Assignment3_local_Gemma_scripts.zip",
+      "sha256": "3d8610acbc7fafda68f7cc6b8ebbcc96840278cae7317ebda332ba428d4a61ce"
+    },
+    {
+      "path": "Assignment3_Video_Instructions.pdf",
+      "sha256": "921f3b60e5a4d7cbf91c8be07ba57a039271f65cd40a5e258cceff00c283e74c"
+    },
+    {
+      "path": "Assignment_3_Setup_Recommendations.pdf",
+      "sha256": "5185f9144dd56384e520af1f617594552d238bfdbdcfe562fbfab486740e1d80"
+    },
+    {
+      "path": "Deployment_Reference.pdf",
+      "sha256": "99d19d5f5ffd9029f552fa7b48d6b5aa722dfdee154f10dd6f3b422f0dd20af3"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0013-restart-cadence-open.md",
+      "sha256": "c7f01f0028a1a9afaef55655d0f4d5535d1df0a2cd69c84486e9fa1d5ef36ac2"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393300983997000-6d117927d6a9",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Recorded decision record 0013 as of the M0 review: ADR 0013: Restart Cadence (Open). The linked file is immutable from this event on; a change needs a superseding record.",
+  "timestamp_utc": "2026-11-11T10:35:00.984013+00:00"
+}

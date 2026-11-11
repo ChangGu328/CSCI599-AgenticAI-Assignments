@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T100259Z-platform-comparison-question.md",
+      "sha256": "fec6308a1e5950bc7a77bb7124cbf312f2d1c052c56e3e0bac6ae888bfecb29c"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393416198410000-f7dcf86ab4a1",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner prompt record 2026-11-11T100259Z-platform-comparison-question; translation confirmed by the coordinating agent against the original message",
+  "timestamp_utc": "2026-11-11T10:36:56.198427+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0012-cloud-run-instance-deployment.md",
+      "sha256": "1b45d5d1678fd35dbfbbfde67914e82b23d88dfbf5172126ac77cb2f963a9adc"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393300935347000-e4436aa8df35",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Recorded decision record 0012 as of the M0 review: ADR 0012: Deployment on a Cloud Run Instance; Degrade in Every Phase. The linked file is immutable from this event on; a change needs a superseding record.",
+  "timestamp_utc": "2026-11-11T10:35:00.935361+00:00"
+}

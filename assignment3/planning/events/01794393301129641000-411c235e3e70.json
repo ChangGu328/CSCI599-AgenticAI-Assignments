@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0016-attribution-separator-open.md",
+      "sha256": "51c6273a0af7b2cc120239bb64d96a069cf16028d2c06d42f6d89f95ae358aae"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393301129641000-411c235e3e70",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Recorded decision record 0016 as of the M0 review: ADR 0016: Separator in the Attribution Formats (Open). The linked file is immutable from this event on; a change needs a superseding record.",
+  "timestamp_utc": "2026-11-11T10:35:01.129654+00:00"
+}

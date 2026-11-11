@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0011-persistence-single-bucket-writer.md",
+      "sha256": "71b80fda7abae869ca4f1850b0e05902f4e7dc2b60c62865a569ffe521b3a67a"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393300886710000-917368667a8e",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Recorded decision record 0011 as of the M0 review: ADR 0011: Persistence With a Local HERMES_HOME and a Single Bucket Writer. The linked file is immutable from this event on; a change needs a superseding record.",
+  "timestamp_utc": "2026-11-11T10:35:00.886722+00:00"
+}

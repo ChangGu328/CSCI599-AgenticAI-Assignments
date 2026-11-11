@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393308876221000-adf55fe0be79",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Applied the M0 review findings to the planning package: per-milestone pass criteria and an M1 spike stack definition, new checks T-PRO-12, T-PRO-13, T-PRO-14, T-ROUTE-22, T-ROUTE-23 and grader tasks GT-25 and GT-26, design note N4 with open ADR 0016, custom Gitleaks rules mirroring the recorder patterns with a two-scanner test, a non-writing check mode, and a specific issue for a missing status view. Nothing was implemented, deployed or tested beyond the offline foundation checks.",
+  "timestamp_utc": "2026-11-11T10:35:08.876238+00:00"
+}

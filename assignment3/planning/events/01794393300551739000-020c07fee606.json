@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0004-routing-proxy-contract.md",
+      "sha256": "759ac954763a22669d9797cd82085d34f2cc1f8d3ffebdce060b44931d3e14ec"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393300551739000-020c07fee606",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Recorded decision record 0004 as of the M0 review: ADR 0004: Our Own Routing Proxy and Its Contract. The linked file is immutable from this event on; a change needs a superseding record.",
+  "timestamp_utc": "2026-11-11T10:35:00.551753+00:00"
+}

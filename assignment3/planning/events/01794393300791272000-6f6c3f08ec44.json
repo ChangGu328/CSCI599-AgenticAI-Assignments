@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0009-features-skills-and-ledgers.md",
+      "sha256": "32f7f6fd588c463981ac4d46c23f3e4be86a328aa3a07c114f05155352374177"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393300791272000-6f6c3f08ec44",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Recorded decision record 0009 as of the M0 review: ADR 0009: Features, Skills, and the Alert and Activity Ledgers. The linked file is immutable from this event on; a change needs a superseding record.",
+  "timestamp_utc": "2026-11-11T10:35:00.791287+00:00"
+}

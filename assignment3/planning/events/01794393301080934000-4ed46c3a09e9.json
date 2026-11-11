@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0015-deadline-and-full-marks-priority.md",
+      "sha256": "b71c30c174b472c9408bcc6adcfa6f26e78ebac223cffbeb087fc70ea145e339"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393301080934000-4ed46c3a09e9",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Recorded decision record 0015 as of the M0 review: ADR 0015: Deadline and Full-Marks Priority. The linked file is immutable from this event on; a change needs a superseding record.",
+  "timestamp_utc": "2026-11-11T10:35:01.080951+00:00"
+}

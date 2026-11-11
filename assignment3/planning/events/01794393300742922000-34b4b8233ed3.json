@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0008-advanced-integration-public-skill-tap.md",
+      "sha256": "434b7ec0bb4b1affe9651e780217a669a7d03a09681b673511f48cd418d05e33"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393300742922000-34b4b8233ed3",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Recorded decision record 0008 as of the M0 review: ADR 0008: Advanced Integration Is an Original Skill in a Public Skill Tap. The linked file is immutable from this event on; a change needs a superseding record.",
+  "timestamp_utc": "2026-11-11T10:35:00.742938+00:00"
+}
