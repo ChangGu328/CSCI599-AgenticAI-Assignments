@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0027-video-placement-open.md",
+      "sha256": "07f6ec43830e946c20c5141cad4f3a7f84cc0c641dceb601a55de1589ef76274"
+    }
+  ],
+  "git_commit": "c61b10cf84b2f5984acdeed5520d15ad1817f732",
+  "id": "01794440744968649000-c6f380ac08c5",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0027: where the video goes, conflict C8, recorded as open for the owner",
+  "timestamp_utc": "2026-11-11T23:45:44.968669+00:00"
+}
