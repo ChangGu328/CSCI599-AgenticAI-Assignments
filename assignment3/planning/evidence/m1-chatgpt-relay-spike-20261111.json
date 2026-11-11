@@ -1,0 +1,28 @@
+{
+  "captured_at_utc": "2026-11-11T11:42:17Z",
+  "spike": "S1 cloud leg and S7 (OpenAI part): a real Hermes turn through a local relay to the ChatGPT backend, laptop sign-in",
+  "setup": "Hermes v0.22.7, provider openai-codex, HERMES_CODEX_BASE_URL pointing at a loopback relay that forwards bytes unchanged over TLS and logs header names and body keys only; dedicated HERMES_HOME in an ignored folder; credential stored by Hermes in its credential pool with file mode 600.",
+  "token_handling": "No token value was printed or written to any log; the relay log was searched for bearer and JWT shapes with zero matches. The log stays outside the repository.",
+  "results": {
+    "relay_accepted": true,
+    "path": "POST <base>/responses forwarded to the Codex backend responses path; GET <base>/models answered 200",
+    "turns": [
+      {"model": "gpt-5.6-sol", "prompt": "What is 12 times 9? Answer with the number only.", "answer_correct": true, "wall_seconds": 21.2, "main_calls_http_200": 3, "reasoning_sent": "effort medium"},
+      {"model": "gpt-6.1-sol", "prompt": "Explain in two sentences why the sky is blue.", "wall_seconds": 5.3, "main_calls_http_200": 1},
+      {"model": "gpt-6-astra", "prompt": "Explain in two sentences why the sky is blue.", "wall_seconds": 5.8, "main_calls_http_200": 1}
+    ],
+    "models_listed_for_the_account": ["gpt-6.1-sol", "gpt-6-astra", "gpt-6.1-terra", "gpt-6-sol", "gpt-6-luna", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-reserve (hidden)", "codex-auto-review (hidden)"],
+    "refused_requests": "The auxiliary title-generation request (reasoning effort none) got HTTP 403 reasoning_effort_not_allowed for gpt-5.6-sol and gpt-6-astra; the same auxiliary request with no reasoning field got 200 for gpt-6.1-sol. The user-visible turn still succeeded.",
+    "probes_at_the_backend": "Local-server detection probes (/api/tags, /props, /version) reach the relay and get 404 from the backend; harmless but the proxy should answer them itself."
+  },
+  "design_consequences": [
+    "The proxy can relay Hermes' own authenticated request to the cloud unchanged; assumption A-1 holds for the cloud leg.",
+    "Disable title generation or have the proxy handle auxiliary requests, because reasoning effort none is refused for some models in this workspace.",
+    "Model IDs must come from the account's live list; exact general and reasoning roles are chosen in M2."
+  ],
+  "limits": [
+    "One turn per model, not 3 bounded calls each.",
+    "The two sky answers were word-for-word identical across two models; not investigated.",
+    "Not tested: token refresh on a real token, persistence across restarts (S8), a second sign-in for the cloud instance, rate limits, a tool turn on the cloud route, NVIDIA NIM."
+  ]
+}
