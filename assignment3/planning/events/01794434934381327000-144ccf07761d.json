@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T220854Z-approve-push-m1-m2.md",
+      "sha256": "c9ffff201acf3f24f6be750e9eddb71a4c9258b16f6eb724a73014223cd40b31"
+    }
+  ],
+  "git_commit": "14503f85897554359b4f4ebe7de7bdcda2d7d3ae",
+  "id": "01794434934381327000-144ccf07761d",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved pushing the M1 and M2 branches and opening pull requests; merge not authorized",
+  "timestamp_utc": "2026-11-11T22:08:54.381343+00:00"
+}
