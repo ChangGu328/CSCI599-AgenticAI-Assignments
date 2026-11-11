@@ -1,0 +1,100 @@
+# Fresh-install transcript for the deadline-radar skill (T-ADV-03)
+# Captured by the coordinating agent on a new clone of Hermes Agent v0.22.7 with an empty HERMES_HOME.
+# <fresh> replaces the temporary directory. 476 non-ASCII characters (table borders, separators) were
+# replaced with ASCII; the raw capture had sha256 1991190772d1eb00bf7c1162cb792c437047cfb55eaf41e4b1c3100bef69374a.
+
+$ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-11-11T22:10:59Z
+[exit 0]
+
+$ ls -A <fresh>/home
+
+[exit 0]
+
+$ <fresh>/hermes/.venv/bin/hermes --version
+Hermes Agent v0.22.7 (2026.9.24) . stable . local b200f5bc60e3
+Install directory: <fresh>/hermes
+Install method: git
+Python: 3.14.7
+OpenAI SDK: 2.54.0
+Update available - run 'hermes update'
+[exit 0]
+
+$ <fresh>/hermes/.venv/bin/hermes skills tap add ChangGu328/deadline-radar
+Added tap: ChangGu328/deadline-radar
+[exit 0]
+
+$ <fresh>/hermes/.venv/bin/hermes skills tap list
+            Configured Taps            
++---------------------------+---------+
+| Repo                      | Path    |
++---------------------------+---------+
+| ChangGu328/deadline-radar | skills/ |
++---------------------------+---------+
+[exit 0]
+
+$ <fresh>/hermes/.venv/bin/hermes skills install ChangGu328/deadline-radar/skills/deadline-radar --yes
+
+Fetching: ChangGu328/deadline-radar/skills/deadline-radar
+Quarantined to .hub/quarantine/deadline-radar
+Running security scan...
+Scan: deadline-radar 
+(skills-sh/ChangGu328/deadline-radar/skills/deadline-radar/community)  Verdict: 
+SAFE
+Decision: ALLOWED - Allowed (community source, safe verdict)
+Scan provenance: fresh; scanner skills-guard-v10; hash 
+sha256:282fb3d0d63784b692a7cd4b696be075279198ef3d502115aa665296e5ae467e
+Source: 
+https://github.com/ChangGu328/deadline-radar/tree/8d86d7deb458652d7fbec7214393f3
+6ca3b442a2/skills/deadline-radar; scanned 2026-11-11T22:11:14.079844+00:00; 
+rules: none
++----------------------------- Upstream Metadata ------------------------------+
+| Repo: https://github.com/ChangGu328/deadline-radar                           |
+| Detail Page:                                                                 |
+| https://skills.sh/ChangGu328/deadline-radar/skills/deadline-radar            |
++------------------------------------------------------------------------------+
+Installed: deadline-radar
+Files: SKILL.md, scripts/deadline_radar.py
+[exit 0]
+
+$ <fresh>/hermes/.venv/bin/hermes skills list
+                       Installed Skills                        
++----------------+----------+-----------+-----------+---------+
+| Name           | Category | Source    | Trust     | Status  |
++----------------+----------+-----------+-----------+---------+
+| deadline-radar |          | skills.sh | community | enabled |
++----------------+----------+-----------+-----------+---------+
+1 hub-installed, 0 builtin, 0 local - 1 enabled, 0 disabled
+[exit 0]
+
+$ <fresh>/hermes/.venv/bin/python <fresh>/home/skills/deadline-radar/scripts/deadline_radar.py add Problem set 4 --due 2026-11-14 --course Algorithms --hours 6 --now 2026-11-11T09:00
+Added 9100e6: [soon   ] 9100e6   2026-11-14       Problem set 4 (Algorithms) - in 3 days, ~6h
+[exit 0]
+
+$ <fresh>/hermes/.venv/bin/python <fresh>/home/skills/deadline-radar/scripts/deadline_radar.py add Lab report --due 2026-11-11T17:00 --hours 1.5 --now 2026-11-11T09:00
+Added af9fa5: [today  ] af9fa5   2026-11-11 17:00 Lab report - due today, ~1.5h
+[exit 0]
+
+$ <fresh>/hermes/.venv/bin/python <fresh>/home/skills/deadline-radar/scripts/deadline_radar.py due-soon --days 3 --now 2026-11-11T09:00
+2 deadlines overdue or due within 3 days as of 2026-11-11 09:00
+[today  ] af9fa5   2026-11-11 17:00 Lab report - due today, ~1.5h
+[soon   ] 9100e6   2026-11-14       Problem set 4 (Algorithms) - in 3 days, ~6h
+[exit 0]
+
+$ <fresh>/hermes/.venv/bin/python <fresh>/home/skills/deadline-radar/scripts/deadline_radar.py summary --now 2026-11-11T09:00
+As of Wed 2026-11-11 09:00 you have 2 open deadlines: 1 due today, 1 due within 3 days. Most urgent: "Lab report", due 2026-11-11 17:00 (due today). Estimated work remaining: 7.5 hours. Suggested for today: 3 hours.
+Suggested daily plan:
+  2026-11-11: 3h - Lab report 1.5h; Problem set 4 1.5h
+  2026-11-12: 1.5h - Problem set 4 1.5h
+  2026-11-13: 1.5h - Problem set 4 1.5h
+  2026-11-14: 1.5h - Problem set 4 1.5h
+[exit 0]
+
+$ <fresh>/hermes/.venv/bin/python <fresh>/home/skills/deadline-radar/scripts/deadline_radar.py due-soon --days 3 --json --now 2026-11-11T09:00
+{"count": 2, "days": 3, "items": [{"all_day": false, "completed": "", "course": "", "created": "2026-11-11T09:00", "days_left": 0, "due": "2026-11-11T17:00", "hours": 1.5, "id": "af9fa5", "notes": "", "status": "open", "title": "Lab report", "urgency": "today"}, {"all_day": true, "completed": "", "course": "Algorithms", "created": "2026-11-11T09:00", "days_left": 3, "due": "2026-11-14", "hours": 6.0, "id": "9100e6", "notes": "", "status": "open", "title": "Problem set 4", "urgency": "soon"}], "ok": true}
+[exit 0]
+
+$ <fresh>/hermes/.venv/bin/python <fresh>/home/skills/deadline-radar/scripts/deadline_radar.py add Bad date --due tomorrow --now 2026-11-11T09:00
+error: invalid due date 'tomorrow': use YYYY-MM-DD or YYYY-MM-DDTHH:MM with a real calendar date
+[exit 2]
+
