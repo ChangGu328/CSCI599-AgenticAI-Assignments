@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0003-cloud-model-chatgpt-oauth-with-nim-fallback.md",
+      "sha256": "1d81d8cb0003ae370991432b0fa3bdc17118ee3c8021bc121fe942085a4807b7"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393300503525000-a063b2b8e174",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Recorded decision record 0003 as of the M0 review: ADR 0003: Cloud Model Is OpenAI Through ChatGPT OAuth, With an NVIDIA NIM Fallback. The linked file is immutable from this event on; a change needs a superseding record.",
+  "timestamp_utc": "2026-11-11T10:35:00.503539+00:00"
+}

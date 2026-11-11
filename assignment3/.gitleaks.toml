@@ -1,0 +1,81 @@
+# Assignment-local Gitleaks configuration (Gitleaks 8.30.1).
+# Keep every default rule. There are no allowlists. Add an allowlist entry only
+# for an exact, reviewed public value (field, value, and path together), with a
+# scanner-review report under planning/evidence/. Never allowlist whole directories.
+#
+# The custom rules below mirror SECRET_PATTERNS in scripts/workflow.py so that the
+# Git history scan (Gitleaks only) covers the same shapes as the working-tree and
+# index scan (the recorder). tests/test_secret_scan.py feeds one synthetic sample
+# per shape to both scanners. Gitleaks uses RE2, which has no look-around, so a
+# boundary is written as a non-capturing group and the secret as capture group 1.
+#
+# Binary pin. Version 8.30.1. SHA-256 of the Homebrew darwin/arm64 binary used on
+# the development machine on 2026-11-11:
+#   052d18829513f92eb683b63cd15b34d845f9a7adec761fe26cd462eb3c771422
+# Another platform (for example the CI runner) has a different binary; its
+# checksum is pinned where that binary is installed.
+title = "Assignment 3 secret scan"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "a3-nvidia-api-key"
+description = "NVIDIA API key"
+regex = '''\bnvapi-[A-Za-z0-9_-]{16,}'''
+keywords = ["nvapi-"]
+
+[[rules]]
+id = "a3-tailscale-key"
+description = "Tailscale auth, API, or client key"
+regex = '''\btskey-[A-Za-z0-9_-]{16,}'''
+keywords = ["tskey-"]
+
+[[rules]]
+id = "a3-telegram-bot-token"
+description = "Telegram bot token: numeric bot ID, a colon, and 35 token characters"
+regex = '''(?:^|[^A-Za-z0-9_-])([0-9]{6,12}:[A-Za-z0-9_-]{35})(?:[^A-Za-z0-9_-]|$)'''
+secretGroup = 1
+
+[[rules]]
+id = "a3-discord-bot-token"
+description = "Discord bot token: three dot-separated base64url segments"
+regex = '''(?:^|[^A-Za-z0-9_.-])([MNO][A-Za-z0-9_-]{23,27}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,})'''
+secretGroup = 1
+
+[[rules]]
+id = "a3-google-oauth-client-secret"
+description = "Google OAuth client secret"
+regex = '''\bGOCSPX-[A-Za-z0-9_-]{20,}'''
+keywords = ["gocspx-"]
+
+[[rules]]
+id = "a3-google-oauth-refresh-token"
+description = "Google OAuth refresh token"
+regex = '''(?:^|[^A-Za-z0-9_/.:-])(1//[A-Za-z0-9_-]{30,})'''
+secretGroup = 1
+keywords = ["1//"]
+
+[[rules]]
+id = "a3-url-with-credentials"
+description = "URL with an embedded user name and password"
+regex = '''[A-Za-z][A-Za-z0-9+.-]*://[^/\s:@]+:[^/\s@]+@[^/\s]+'''
+keywords = ["://"]
+
+[[rules]]
+id = "a3-private-key-header"
+description = "Private key block header (PKCS#8, RSA, EC, DSA, OpenSSH, encrypted, PGP)"
+regex = '''-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----'''
+keywords = ["-----begin"]
+
+[[rules]]
+id = "a3-openai-style-key"
+description = "OpenAI-style secret key"
+regex = '''\bsk-[A-Za-z0-9_-]{16,}'''
+keywords = ["sk-"]
+
+[[rules]]
+id = "a3-tavily-key"
+description = "Tavily API key"
+regex = '''\btvly-[A-Za-z0-9_-]{16,}'''
+keywords = ["tvly-"]

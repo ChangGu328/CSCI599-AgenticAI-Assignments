@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T100302Z-enable-ci-deadline-oauth-impact.md",
+      "sha256": "9465a00eaab8e5bc5a61e12db146398b46767af278e040e4f076866a1f78279d"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393416299211000-8d92e491fe73",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner prompt record 2026-11-11T100302Z-enable-ci-deadline-oauth-impact; translation confirmed by the coordinating agent against the original message",
+  "timestamp_utc": "2026-11-11T10:36:56.299225+00:00"
+}

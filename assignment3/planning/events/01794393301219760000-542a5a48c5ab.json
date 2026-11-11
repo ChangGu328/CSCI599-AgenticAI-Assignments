@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/a3-source-inputs-20261111.json",
+      "sha256": "3b8212d30ec28df73cf9b9d4d56c668fa285b9b05d7c9b4802f6075e91d532aa"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393301219760000-542a5a48c5ab",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Recorded the SHA-256 digests of the six instructor input files that the M0 planning package was derived from. The files stay outside the repository.",
+  "timestamp_utc": "2026-11-11T10:35:01.219774+00:00"
+}

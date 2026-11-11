@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T104344Z-allow-pr42-exception-merge.md",
+      "sha256": "872c01206de409e04b452e8f4610086dd9604461fff9e6d4e6c05aabaa3a56e4"
+    }
+  ],
+  "git_commit": "38ffe95b48d565dcdc598a687ce9b05fda29a6a2",
+  "id": "01794393824681615000-46dbaf492405",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner allowed the exception merge of pull request 42 despite the failed Assignment 1 workflow",
+  "timestamp_utc": "2026-11-11T10:43:44.681635+00:00"
+}

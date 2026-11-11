@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0014-ci-for-assignment-3.md",
+      "sha256": "51c40290e7ff8a7eba445fa1b5c414b1bac36527c59e5397928f13312f42edb3"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393301032750000-8bc2c5f010c8",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Recorded decision record 0014 as of the M0 review: ADR 0014: CI Is Enabled for Assignment 3. The linked file is immutable from this event on; a change needs a superseding record.",
+  "timestamp_utc": "2026-11-11T10:35:01.032764+00:00"
+}

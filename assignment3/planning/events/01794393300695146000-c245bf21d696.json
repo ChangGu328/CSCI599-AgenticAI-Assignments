@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0007-messaging-telegram-and-grader-web-ui.md",
+      "sha256": "172f21cdab73fa4d961b56d56898a0532d5810a1d31fa54d5246664b6626eefd"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393300695146000-c245bf21d696",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Recorded decision record 0007 as of the M0 review: ADR 0007: Messaging Is Telegram; the Grader Surface Is the Web UI. The linked file is immutable from this event on; a change needs a superseding record.",
+  "timestamp_utc": "2026-11-11T10:35:00.695161+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T100258Z-start-a3-planning.md",
+      "sha256": "f73d796684e19ee1d84ab373cd961d49f07fe51a5f0a847155a80ea1a1f34471"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393416142274000-6ebf636ce953",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner prompt record 2026-11-11T100258Z-start-a3-planning; translation confirmed by the coordinating agent against the original message",
+  "timestamp_utc": "2026-11-11T10:36:56.142295+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0002-platform-hermes-agent-pinned.md",
+      "sha256": "19e82c685bfbc302837fe021c373d702969b7a7d05c04ce98107143fd322495c"
+    }
+  ],
+  "git_commit": "98c4f371bbea4435b50432651b7e1ff66117c1a8",
+  "id": "01794393300456207000-d52ef2116c0a",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "Recorded decision record 0002 as of the M0 review: ADR 0002: Platform Is Hermes Agent, Pinned to v0.22.7. The linked file is immutable from this event on; a change needs a superseding record.",
+  "timestamp_utc": "2026-11-11T10:35:00.456220+00:00"
+}

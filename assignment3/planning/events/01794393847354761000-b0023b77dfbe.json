@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0017-pr42-exception-merge.md",
+      "sha256": "a949d3b47cd9b60977ed76df0549328e8fad7fa8154fd2ffc686c2eaf3305cc2"
+    }
+  ],
+  "git_commit": "b7fa5b3adf4f344aff411c8609641dc417a57af5",
+  "id": "01794393847354761000-b0023b77dfbe",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0017: pull request 42 merged as an owner-approved exception; merge commit 6905bb9",
+  "timestamp_utc": "2026-11-11T10:44:07.354778+00:00"
+}
