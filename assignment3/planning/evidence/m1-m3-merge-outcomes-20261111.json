@@ -1,0 +1,16 @@
+{
+  "captured_at_utc": "2026-11-11T23:27:23Z",
+  "note": "Merge outcomes of the M1, M2 and M3 work units, read from GitHub with gh pr view by the coordinating agent of the clean-up work unit.",
+  "workflow": "Assignment 3 offline verification",
+  "pull_requests": [
+    {"number": 45, "branch": "a3/m1-risk-spikes", "base": "main", "verified_head": "f2ccec67c938ed7db9c673494357f9020418f5a5", "merge_commit": "ed3cc58c75676f327e3bef2aeec39fa034047706", "merged_at_utc": "2026-11-11T22:25:00Z", "ci": "passed on the exact head, run 43109336941", "approval_record": "planning/prompts/2026-11-11T222455Z-approve-merge-45-46.md"},
+    {"number": 46, "branch": "a3/m2-routing-proxy", "base": "main", "verified_head": "6e4dcdaf6adf78bec3b2dd5c28926b5ddee58a30", "merge_commit": "1600ffe2f759d86cf3c12832abcc12647782b59d", "merged_at_utc": "2026-11-11T22:27:25Z", "ci": "passed on the exact head, runs 43111654611 and 43111662754", "approval_record": "planning/prompts/2026-11-11T222455Z-approve-merge-45-46.md"},
+    {"number": 47, "branch": "a3/m3-skills", "base": "main", "verified_head": "1944151fba4f9141bf8a2f78118ea55f048def72", "merge_commit": "83f54cc7704fecf4ae47ca4aafdc630cab37e27c", "merged_at_utc": "2026-11-11T22:37:23Z", "ci": "passed on the exact head, runs 43112915116 and 43112953667", "approval_record": "late capture only; no record was written at the time of the merge"}
+  ],
+  "origin_main_after": "83f54cc7704fecf4ae47ca4aafdc630cab37e27c",
+  "ledger_status": "M0 to M3 not marked complete at capture time; no milestone event exists",
+  "limits": [
+    "Run identifiers and conclusions are as reported by GitHub at capture time; workflow logs expire.",
+    "The merge approval for pull request 47 is documented only by a late capture."
+  ]
+}

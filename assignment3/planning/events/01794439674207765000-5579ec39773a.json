@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-m3-progress-audit-20261111.json",
+      "sha256": "e920e9ec5dce51dc864a469e1023b850a1179c8f2900d70c90680fcd5768abf9"
+    }
+  ],
+  "git_commit": "83f54cc7704fecf4ae47ca4aafdc630cab37e27c",
+  "id": "01794439674207765000-5579ec39773a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Read-only audit of M0 to M3 at main 83f54cc: offline checks pass, no milestone can be marked complete yet, leftovers listed per milestone",
+  "timestamp_utc": "2026-11-11T23:27:54.207780+00:00"
+}

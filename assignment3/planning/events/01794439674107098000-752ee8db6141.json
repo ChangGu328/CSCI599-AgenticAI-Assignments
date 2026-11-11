@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T232723Z-audit-m0-m3-then-clean-up-first.md",
+      "sha256": "ce17c3d74aa5622dd6a1e2cba56c720c9079afc0503cae9ad82111f9376b6e9c"
+    }
+  ],
+  "git_commit": "83f54cc7704fecf4ae47ca4aafdc630cab37e27c",
+  "id": "01794439674107098000-752ee8db6141",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner asked for an M1 to M3 progress audit and then chose to clean up the records before M4 and M5",
+  "timestamp_utc": "2026-11-11T23:27:54.107115+00:00"
+}

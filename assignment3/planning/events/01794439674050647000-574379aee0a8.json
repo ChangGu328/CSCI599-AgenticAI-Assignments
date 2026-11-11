@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T232723Z-merge-pr47-late-capture.md",
+      "sha256": "37dd8eede4abaf4b50d68f1f0d8160693bc09c34595d62356baba3b5a1bbb5dc"
+    }
+  ],
+  "git_commit": "83f54cc7704fecf4ae47ca4aafdc630cab37e27c",
+  "id": "01794439674050647000-574379aee0a8",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Late capture of the owner instruction to merge pull request 47; no record was written at the time of the merge",
+  "timestamp_utc": "2026-11-11T23:27:54.050674+00:00"
+}

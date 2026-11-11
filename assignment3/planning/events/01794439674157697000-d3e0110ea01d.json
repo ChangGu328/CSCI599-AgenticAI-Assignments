@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-m3-merge-outcomes-20261111.json",
+      "sha256": "93a47003dd2823276c358b9ba1b5bc2e1de1e3d42ba8ca233c97a8cb98be7eac"
+    }
+  ],
+  "git_commit": "83f54cc7704fecf4ae47ca4aafdc630cab37e27c",
+  "id": "01794439674157697000-d3e0110ea01d",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Merge outcomes of pull requests 45, 46 and 47 read from GitHub: all merged with the Assignment 3 workflow passing on the exact heads",
+  "timestamp_utc": "2026-11-11T23:27:54.157713+00:00"
+}
