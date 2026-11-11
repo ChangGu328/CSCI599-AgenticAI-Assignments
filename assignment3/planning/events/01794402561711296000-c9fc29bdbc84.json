@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T130921Z-start-m2.md",
+      "sha256": "1e20906caf85034a282b28f9afeac85d7db3975697ea53973b6748849c7c5a70"
+    }
+  ],
+  "git_commit": "f2ccec67c938ed7db9c673494357f9020418f5a5",
+  "id": "01794402561711296000-c9fc29bdbc84",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner: start M2",
+  "timestamp_utc": "2026-11-11T13:09:21.711313+00:00"
+}

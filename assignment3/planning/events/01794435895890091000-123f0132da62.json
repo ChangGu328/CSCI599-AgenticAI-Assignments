@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T222455Z-approve-merge-45-46.md",
+      "sha256": "929cb665515ccede357d6e3d0416096abc5d3a1da92d24db35989d1b20baa95e"
+    }
+  ],
+  "git_commit": "8b6c6c20827dd947eeb4aa163701f1d6a67bad17",
+  "id": "01794435895890091000-123f0132da62",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved merging pull requests 45 and 46 in order, 46 after CI on its new head",
+  "timestamp_utc": "2026-11-11T22:24:55.890110+00:00"
+}

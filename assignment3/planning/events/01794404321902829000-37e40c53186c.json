@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-router-live-test-20261111.json",
+      "sha256": "55fb7b72c40ed0095ca9fb0a8ac2920abd3a66aa2e2205d2794f810978dfe627"
+    }
+  ],
+  "git_commit": "b98b989d88a680b28f1625dd1d2e4eb68096488d",
+  "id": "01794404321902829000-37e40c53186c",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M2 routing proxy: offline suite passes; live run with real Hermes, Ollama and the cloud backend routes six turns as designed; two defects fixed",
+  "timestamp_utc": "2026-11-11T13:38:41.902844+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0021-routing-proxy-design-after-spikes.md",
+      "sha256": "ab496ea82647c9503ffbb006adb421d3e3f1f11af9ef30dfde2937cc2dc69ba7"
+    }
+  ],
+  "git_commit": "f2ccec67c938ed7db9c673494357f9020418f5a5",
+  "id": "01794402561753917000-f6c91f524248",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0021: routing proxy design after the M1 spikes",
+  "timestamp_utc": "2026-11-11T13:09:21.753929+00:00"
+}
