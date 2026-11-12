@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-adr-snapshot-0042-injection-defense-taint-scan-redaction-20261112.md",
+      "sha256": "dd64cb01fbae6337b3c2904a23602ba460d722e8a47f1bd939e5b49c8d81b2ff"
+    }
+  ],
+  "git_commit": "7f5bbe0d5f2ac14a04bab68157cc12c3973a8565",
+  "id": "01794456683520258000-b510df57907b",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0042 proposed: injection defense by turn taint gate, pattern scan, hidden-text cleaning and secret redaction",
+  "timestamp_utc": "2026-11-12T04:11:23.520268+00:00"
+}

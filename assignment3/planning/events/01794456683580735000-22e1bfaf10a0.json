@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-adr-snapshot-0043-security-baseline-config-and-tool-surface-20261112.md",
+      "sha256": "b0fb4bc0daa960f7c5055cd1c413eca45fdc21a1c8711f6fb48962f434410ab7"
+    }
+  ],
+  "git_commit": "7f5bbe0d5f2ac14a04bab68157cc12c3973a8565",
+  "id": "01794456683580735000-22e1bfaf10a0",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0043 proposed: security baseline configuration and checker, forbidden tools refused by name, router dependencies recorded",
+  "timestamp_utc": "2026-11-12T04:11:23.580748+00:00"
+}
