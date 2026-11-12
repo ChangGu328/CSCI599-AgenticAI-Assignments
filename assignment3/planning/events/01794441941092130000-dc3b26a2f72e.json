@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0028-m7-stack-checks-moved-from-m1.md",
+      "sha256": "9d78013506f555814747b2acd58e34bf17410afc13a174cba7f844717864e588"
+    }
+  ],
+  "git_commit": "c7b03b71f819a0b490d93c876fe3d1f0c6356cb1",
+  "id": "01794441941092130000-dc3b26a2f72e",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0028: M1 check parts that need the M7 stack move to M7 with criteria unchanged; milestone lists updated",
+  "timestamp_utc": "2026-11-12T00:05:41.092150+00:00"
+}

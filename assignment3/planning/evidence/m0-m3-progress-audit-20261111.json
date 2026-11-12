@@ -1,0 +1,639 @@
+{
+ "captured_at_utc": "2026-11-11T23:27:23Z",
+ "note": "Read-only audit of milestones M0 to M3 at main 83f54cc by delegated agents, each milestone audited once and re-checked once by a second agent told to refute the first. Statuses are the agents' reading of the plan rows against tracked files; they are not check runs. No network call was made by the audit, so GitHub state was not re-fetched by it.",
+ "revision": "83f54cc7704fecf4ae47ca4aafdc630cab37e27c",
+ "offline_checks": [
+  {
+   "command": "python3 scripts/workflow.py check --no-record",
+   "exit_code": 0,
+   "result": "JSON output: passed=true, issues=[]; scope \"Foundation structure, ASCII guard, known-secret patterns, ledger integrity\"; stated limitation: \"Not a natural-language proof, exhaustive security scan, or agent test.\""
+  },
+  {
+   "command": "python3 -m unittest discover -s tests -p \"test_*.py\"",
+   "exit_code": 0,
+   "result": "Ran 269 tests in 12.324s, OK; 0 failures, 0 errors. Non-fatal ResourceWarning lines (unclosed sockets, e.g. tests/router/fakes.py:428) appear on stderr under system Python 3.13."
+  },
+  {
+   "command": "uv sync --locked --dev --offline",
+   "exit_code": 0,
+   "result": "Resolved 14 packages in 16ms; Checked 12 packages in 3ms. Lock is consistent, nothing installed or changed. Note: I added --offline to honor the no-network rule; it succeeded from cache."
+  },
+  {
+   "command": "uv run --frozen pytest -q",
+   "exit_code": 0,
+   "result": "269 passed, 14524 subtests passed in 13.23s; 0 failed"
+  },
+  {
+   "command": "uv run --frozen ruff check .",
+   "exit_code": 0,
+   "result": "All checks passed!"
+  },
+  {
+   "command": "uv run --frozen ruff format --check .",
+   "exit_code": 0,
+   "result": "92 files already formatted"
+  },
+  {
+   "command": "uv run --frozen mypy",
+   "exit_code": 0,
+   "result": "Success: no issues found in 37 source files"
+  },
+  {
+   "command": "git status --porcelain",
+   "exit_code": 0,
+   "result": "Empty output (clean); branch main, HEAD 83f54cc"
+  }
+ ],
+ "milestones": [
+  {
+   "milestone": "M0",
+   "can_be_marked_complete": false,
+   "items": [
+    {
+     "id": "Exit statement 1 (traceability)",
+     "status": "passed_with_evidence",
+     "needs_owner": false,
+     "remaining_work": "None for the check itself. The M0-time evidence is a generic scaffold-check report; a completion report should cite it explicitly."
+    },
+    {
+     "id": "Exit statement 2 (owner prerequisites table)",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Add a Tavily account/API key row (with lead time) to Section 9 and a TAVILY_API_KEY placeholder to .env.example, on a new branch. No evidence file or review record states that the table was checked for completeness."
+    },
+    {
+     "id": "Exit statement 3 / T-SEC-21 (M0 part)",
+     "status": "partially_done",
+     "needs_owner": true,
+     "remaining_work": "Decide whether the ledger becomes 12 credentials (then milestones.json acceptance line, MILESTONES.md line 42 and TEST_PLAN.md T-SEC-21 line 193 all need the number changed; milestones.json changes are 'owner-authorized plan changes only' per planning/README.md). Write a short evidence report recording the row count and zero-value check. M8 part (fill dates, compare to regrade close date) belongs to M8."
+    },
+    {
+     "id": "T-SUB-08 (M0 part)",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Record one evidence file for the standalone-copy rerun (commands, exit codes, test count, ASCII count) and link it in the M0 completion event. The check itself passes today."
+    },
+    {
+     "id": "T-DOC-06 (M0 part)",
+     "status": "partially_done",
+     "needs_owner": true,
+     "remaining_work": "Owner confirms C8 (video as separate upload) or it is marked OPEN with an ADR; update C2 to 'Resolved by ADR 0018', C3/C4 to their M1 results; then write a review evidence file stating the 8 conflict statuses, the recommendation-row count and the ten-step order mapping."
+    },
+    {
+     "id": "T-SEC-01 (M0 part)",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Write an evidence report: scanner version/hash, scope definition (tracked files plus staged content), finding count 0, .gitignore review note, and an explicit statement that ignored local state under .artifacts/ holds live local credentials and is excluded. Add Tavily to the TEST_PLAN procedure text. M4/M7/M10 parts belong to later stages."
+    },
+    {
+     "id": "Owner gate: ADR 0013 restart cadence vs ADR 0018",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Documentation sweep replacing 'ADR 0013 OPEN' with 'ADR 0018 accepted (provisional plan)' in the files above; extend the decision index to ADR 0030."
+    },
+    {
+     "id": "Owner gate: ADR 0016 attribution separator",
+     "status": "blocked_on_owner",
+     "needs_owner": true,
+     "remaining_work": "Owner picks option (a) or (b); record a superseding ADR, prompt record and events; then align search_tools.py line 1 and T-INT-01/T-INT-02 wording."
+    },
+    {
+     "id": "Owner gate: deadline year, due time and timezone",
+     "status": "blocked_on_owner",
+     "needs_owner": true,
+     "remaining_work": "Owner states the exact Brightspace due time and timezone; record prompt and event; update ADR 0015 via a superseding record."
+    },
+    {
+     "id": "Owner gate: regrade close date",
+     "status": "belongs_to_later_stage",
+     "needs_owner": true,
+     "remaining_work": "Owner supplies the date before M8; not an M0 exit check, but it is still unknown and gates T-SEC-21 at M8 and the Tailscale key expiry choice."
+    },
+    {
+     "id": "Owner gates: ADRs 0001-0015 confirmation, CI workflow, root AGENTS.md",
+     "status": "passed_with_evidence",
+     "needs_owner": false,
+     "remaining_work": "None."
+    },
+    {
+     "id": "AGENTS.md current-stage text",
+     "status": "not_done",
+     "needs_owner": false,
+     "remaining_work": "Update the stage paragraphs on a new branch (documentation only)."
+    },
+    {
+     "id": "Merge outcomes PRs 42-47 in evidence",
+     "status": "partially_done",
+     "needs_owner": true,
+     "remaining_work": "Write a merge-outcomes evidence file for 45, 46, 47 (verified head, merge commit, CI run on exact head, merged-at time) and a prompt record plus event for the PR 47 merge approval if the owner gave one; if not, record that gap honestly."
+    }
+   ],
+   "other_leftovers": [
+    "No milestone event exists for any milestone: the ledger has 54 events (22 decision, 21 prompt, 8 verification, 2 note, 1 change) and 0 of kind milestone, which is why planning/STATUS.md shows M0-M10 pending; m0-merge-outcomes-20261111.json itself says 'm0_ledger_status: not marked complete at capture time'.",
+    "ADR 0019 (essential checks only; schedule has priority) is accepted and owner-confirmed, but AGENTS.md lines 55-58 and ADR 0015 still say the due date never justifies lightening checks; the two rules conflict and AGENTS.md was not updated.",
+    "ADR 0006 title and body still say gemma4:e4b; ADR 0020 changed the model to gemma4:e2b-mlx. planning/README.md decision index stops at ADR 0016 (no rows for 0017-0021, 0030) and still lists 0006 as e4b and 0013 as open.",
+    "ADR numbering gap 0022-0029 (0021 jumps to 0030); no record explains whether the range is reserved for the parallel M2 session or simply unused.",
+    "Tavily was added in M3 (ADR 0030) without updating M0 artifacts: no row in the owner prerequisites table, no row in the credential-expiry ledger (count would be 12, not 11), no TAVILY_API_KEY in .env.example, no mention in AGENTS.md secret-handling list (lines 242-244) or TEST_PLAN T-SEC-01 procedure text.",
+    "a3_assistant/search_tools.py line 1 has an '# Adapted from ... - ...' attribution line written while ADR 0016 is still open, against AGENTS.md lines 286-289; no attribution manifest exists yet.",
+    "REQUIREMENTS.md conflict table: C2 still OPEN (closed by ADR 0018), C3 and C4 still 'to be verified in M1 (unverified)', C8 'Proposed; owner to confirm' with no ADR; video placement question to the instructor (Section 9 last row) unanswered.",
+    "IMPLEMENTATION_PLAN.md Section 10 ledger cells still read 'to confirm in M1' for the ChatGPT refresh-token lifetime and re-authorization behavior; m1-chatgpt-relay-spike-20261111.json line 26 says token refresh, persistence across restarts (S8), second cloud sign-in, rate limits and NVIDIA NIM were not tested, so those assumptions remain open.",
+    "Evidence files flag unverified items relevant to later stages: m1-hermes-local-spikes-20261111.json (A-7 only partly confirmed: 1 blocked turn instead of 20, one-shot approval not tested; cron delivery to Telegram and tick timing not tested), m1-s4-gemma-latency-20261111.json (keep-alive after 30 idle minutes not tested), m2-router-live-test-20261111.json has a 'deviations_from_test_plan_rows' list.",
+    "Ignored local state under assignment3/.artifacts/ (hermes-home, hermes-home-owner, hermes-v0.22.7, spikes) and .venv produces 1421 gitleaks findings when the whole directory is scanned; it is untracked and git-ignored (tracked-only scan: no leaks), but it must stay out of any build context and ZIP (.dockerignore does not exist yet; T-SEC-01 M7 part).",
+    "No TODO/FIXME/XXX markers found in src, a3_assistant, skills, scripts, tests or README.md.",
+    "Owner-pending items with no record of completion: deadline time/timezone, regrade close date, ADR 0016, C8 confirmation, dedicated Telegram user account decision, two-device new-sign-in test (T-DEP-15 M1 part), NVIDIA key (S7 not run)."
+   ],
+   "second_agent_corrections": [],
+   "second_agent_missed_leftovers": [
+    "scripts/workflow.py lines 514-516: update_milestone refuses 'complete' without evidence ('Completing a milestone requires existing evidence.') and while any depends_on milestone is not complete ('Complete prerequisite milestones first.'). Because M1 depends on M0 and M2/M3 depend on M1 (planning/MILESTONES.md lines 20-23), M0 staying pending blocks the ledger completion of M1, M2 and M3 as well. It does not block doing M4/M5 work, only marking anything complete.",
+    "The only M0 verification evidence, planning/evidence/scaffold-check-1794393331781214000-9af5abb6.json, states its scope as 'Foundation structure, ASCII guard, known-secret patterns, ledger integrity'. It does not cover the unittest run or tests/test_traceability.py, and per the auditor it was captured at 98c4f37, before the PR 43 head 7bb0a5a. The traceability exit statement therefore rests only on the CI run IDs quoted in planning/evidence/m0-merge-outcomes-20261111.json (pull_requests[2].ci); no evidence file records the test result itself. The auditor's 'passed_with_evidence' is defensible, but a completion event should link a fresh check plus unittest record at the current head.",
+    "planning/IMPLEMENTATION_PLAN.md Section 9 row 'Decision on the attribution separator (ADR 0016)' gives the deadline as 'M7 (first adapted file)', and ADR 0016 says 'no adapted file ... exists yet'. Both are stale: the first adapted file (a3_assistant/search_tools.py line 1) landed in M3. ADR 0030 and the M3 evidence files contain no mention of ADR 0016 or of the attribution line, so the deviation is unrecorded.",
+    "The auditor cites prompt 2026-11-11T100303Z-confirm-start-m0.md for the 'ADRs 0001-0015 confirmed' gate. That record explicitly confirms only starting M0 and, by context, ADR 0003. The actual basis for ADRs 0002 and 0004-0012 is the general 'I adopt your arrangement' in prompts/2026-11-11T100301Z-adopt-arrangement-openai-oauth-ci-question.md; the ADRs themselves say 'agent proposal adopted under' that sentence, not individually confirmed. Status unchanged, but a completion report should cite the right record and keep that wording."
+   ],
+   "second_agent_rejected_leftovers": []
+  },
+  {
+   "milestone": "M1",
+   "can_be_marked_complete": false,
+   "items": [
+    {
+     "id": "Exit statement 1: every spike gate passes or is re-decided in a new ADR",
+     "status": "partially_done",
+     "needs_owner": true,
+     "remaining_work": "Run the never-run spikes (S8, S10, S11, S13, S12 delivery/tick, S3 full, S6 budget, S7 NIM) or record a new ADR per gate that re-decides or explicitly moves it to a later milestone and amend milestones.json/TEST_PLAN accordingly."
+    },
+    {
+     "id": "Exit statement 2: Hermes tag v0.22.7, commit and Python 3.14 base confirmed",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Save sanitized tag-object and peeled-commit output as M1 evidence, compare with the full 40-char hash, and amend ADR 0002 from 'unverified' to verified."
+    },
+    {
+     "id": "Exit statement 3: if the Gemma gate misses, the model is gemma4:e2b before evidence is collected",
+     "status": "passed_with_evidence",
+     "needs_owner": false,
+     "remaining_work": "None for the switch itself. ADR 0020 item 2 (reasoning_effort none) is contradicted by ADR 0021 item 3 (effort low) and is not amended."
+    },
+    {
+     "id": "T-ROUTE-13",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Tag-resolution evidence; 10-turn run with a zero-direct-call observation (or disclosed reduced count that still shows zero direct calls); cold boot with the local path blocked followed by one cloud turn."
+    },
+    {
+     "id": "T-ROUTE-14",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Design question is decided; literal gate (10 turns, 3 tool round trips) not met. Either rerun at the planned count or record acceptance of the reduced sample in an ADR."
+    },
+    {
+     "id": "T-ROUTE-15",
+     "status": "partially_done",
+     "needs_owner": true,
+     "remaining_work": "Agent-turn measurement through the web UI over the SOCKS path with recording apps open, the 30-minute keep-alive check, and a swap-growth verdict for e2b (0.25 GB growth was recorded, the gate says none)."
+    },
+    {
+     "id": "T-ROUTE-16",
+     "status": "partially_done",
+     "needs_owner": true,
+     "remaining_work": "NIM model ID and 3 bounded calls need the owner's NVIDIA key (no evidence one exists; expiry ledger row 'to fill'), or a new ADR amending ADR 0003 to drop/defer the NIM fallback with its grading risk. 3-of-3 calls for the two OpenAI IDs."
+    },
+    {
+     "id": "T-SEC-19",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Cron block with an actual tool call, approval non-generalization, 5 bypass prompts, Telegram toolset check, and a decision on the missed 5 s latency gate (measured 11-13 s) in an ADR. This is the direct input to M4."
+    },
+    {
+     "id": "T-SEC-17",
+     "status": "partially_done",
+     "needs_owner": true,
+     "remaining_work": "30-minute idle run with the keys off and injected content (needs the test mailbox for the literal wording), or a recorded move of the run to M4/M5."
+    },
+    {
+     "id": "T-DEP-01",
+     "status": "partially_done",
+     "needs_owner": true,
+     "remaining_work": "A-11 budget and Hermes cold start on the instance, A-13 secret-absent start, local-disk survival; the move to M7 is stated only in evidence, not in an ADR or in milestones.json."
+    },
+    {
+     "id": "T-DEP-02",
+     "status": "passed_with_evidence",
+     "needs_owner": false,
+     "remaining_work": "Caveats recorded in the evidence: verdict 'confirmed with reduced samples'; whether ports 22/5000 had a listener was not checked, so the refusal does not prove the grant; tag retention and absence of --http-proxy-listen are not stated explicitly."
+    },
+    {
+     "id": "T-ADV-01",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Substance demonstrated with the real published skill; literal deviations (no container, not run before M3) should be accepted in a record or the container run done at M7."
+    },
+    {
+     "id": "T-SKILL-03",
+     "status": "blocked_on_owner",
+     "needs_owner": true,
+     "remaining_work": "Owner creates the production and local-test bots and supplies the numeric user ID; run the round trip; record the ordering deviation."
+    },
+    {
+     "id": "T-REL-08",
+     "status": "not_done",
+     "needs_owner": true,
+     "remaining_work": "Second ChatGPT sign-in for the instance, auth.json snapshot probe, 3 restarts; Google test account, OAuth client In production and minted token. All need owner accounts."
+    },
+    {
+     "id": "T-SEC-12",
+     "status": "blocked_on_owner",
+     "needs_owner": true,
+     "remaining_work": "Owner creates the test Gmail account and OAuth client, publishes the consent screen, mints the token; then run token info and one draft call."
+    },
+    {
+     "id": "T-PRO-14",
+     "status": "partially_done",
+     "needs_owner": true,
+     "remaining_work": "Scheduled-run timing, tick measurement, no-model-call poll check, Telegram delivery (needs the bot). TEST_PLAN requires a new ADR before M6 on any miss."
+    },
+    {
+     "id": "T-PRO-12",
+     "status": "partially_done",
+     "needs_owner": true,
+     "remaining_work": "Pick and test the operator path (instance exec, operator endpoint, or one-shot cron entry), 3 triggers with delivery, record the command; needed before M6."
+    },
+    {
+     "id": "T-ROUTE-23",
+     "status": "not_done",
+     "needs_owner": true,
+     "remaining_work": "Run 3 turns per platform plus one auxiliary call once Telegram exists and record the distinguishing signal, or write the ADR."
+    },
+    {
+     "id": "T-ROUTE-19",
+     "status": "not_done",
+     "needs_owner": false,
+     "remaining_work": "10 (or disclosed reduced) quit/start trials through the SOCKS path with timings; needs the laptop only, plus an instance or local tailscaled for the SOCKS leg."
+    },
+    {
+     "id": "T-ROUTE-20",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Capture ollama list / ps output 5 minutes after a tool turn through the stack and save it."
+    },
+    {
+     "id": "T-SEC-13",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "LAN-address curl, serve status with Funnel off, policy text review, and a refused-port test against a port that has a listener."
+    },
+    {
+     "id": "T-DEP-16",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Record tailscale status showing one node with the agent tag and no duplicates."
+    },
+    {
+     "id": "T-DOC-08",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "One pin record with the full commit, Python version, uv.lock sha256, Ollama version, Gemma tag and cloud model IDs."
+    },
+    {
+     "id": "T-DEP-15",
+     "status": "blocked_on_owner",
+     "needs_owner": true,
+     "remaining_work": "Owner creates the account and performs the two sign-in trials after the token is minted."
+    }
+   ],
+   "other_leftovers": [
+    "No ADR records the moves that evidence files announce: A-11 CPU/memory/cold-start 'move to M7' (m1-cloud-tailscale-spike scope_limit), web-UI Gemma gate 'still open' (m1-s4 limits), NIM deferral (only ADR 0021 item 9, which does not amend ADR 0003). milestones.json still lists all 21 T-IDs as M1 acceptance with no M1/later split noted.",
+    "ADR 0020 item 2 says reasoning_effort 'none' for local requests; the spike found none breaks tool calls and ADR 0021 item 3 uses 'low'. ADR 0020 has no amendment; REQUIREMENTS.md ROUTE-18 (line 121) still says none.",
+    "Stale plan text after ADR 0020: IMPLEMENTATION_PLAN.md lines 55, 436, 474 and REQUIREMENTS.md ROUTE-56 (line 613) still name gemma4:e4b.",
+    "ADR 0002 line 24 still says no evidence file backs the Hermes commit and line 8 says 'unverified until' S1; never amended.",
+    "S3 blocked-reply latency measured 11.4 s and 13.1 s against a gate of under 5 s; this is a gate miss with no ADR.",
+    "TEST_PLAN required the T-ROUTE-23 source field to be re-decided in an ADR before M2 if not proven; M2 was built and merged with cron/Telegram sources logging as 'unknown'.",
+    "T-SKILL-03 required Telegram evidence dated before M3 skill work; M3 is merged with no Telegram evidence, so that ordering clause is permanently missed and needs a recorded deviation.",
+    "Credential-expiry ledger (IMPLEMENTATION_PLAN.md Section 10) is entirely 'to fill', including the rows for the ChatGPT laptop sign-in and Tailscale auth key that already exist; 'lifetime to confirm in M1' items are unconfirmed.",
+    "Owner prerequisites with no record of completion: NVIDIA account and key, test Gmail account and OAuth client, Telegram bots and numeric ID, second ChatGPT sign-in for the instance, dedicated Telegram account decision, two new device/network pairs.",
+    "Kept spike resources still exist (m1-cloud-tailscale-spike resources_kept): service account a3-agent, Artifact Registry repo, state bucket, secret a3-tailscale-authkey, offline tailnet device csci599-a3-spike; spike cost 'Not measured' (estimate under USD 0.50).",
+    "Unresolved observations in evidence: identical answers from two cloud models 'not investigated'; HTTP 403 reasoning_effort_not_allowed on auxiliary title calls; Hermes hangs about 300 s when the model endpoint is down; API server derived the same session id for two requests with the same first message; one wrong Gemma answer; start issued during a stop left the instance stopped once.",
+    "m1-hermes-local-spikes 'note': the delegated agent could not write its own report; the record was written by the coordinator from the returned report, so it is second-hand.",
+    "No merge-outcome evidence for PRs 45, 46, 47 (M0 has m0-merge-outcomes-20261111.json); no ledger event has a milestone field and there is no in_progress/complete milestone event, which is why STATUS.md shows everything pending.",
+    "ADR numbering jumps from 0021 to 0030 with no note explaining the gap.",
+    "pyproject.toml ruff target-version is py313 while requires-python is >=3.14,<3.15 (minor inconsistency). No TODO/FIXME markers found in src, a3_assistant, skills, scripts or tests."
+   ],
+   "second_agent_corrections": [
+    {
+     "id": "T-DEP-02",
+     "auditor_status": "passed_with_evidence",
+     "corrected_status": "partially_done",
+     "reason": "The TEST_PLAN.md row (line 66) requires that 3 consecutive restarts keep the same machine name AND tag, and that a non-granted port is refused. planning/evidence/m1-cloud-tailscale-spike-20261111.json A-14 records only the machine name and tailnet IP; the tag is never recorded (the probe m1-cloud-spike-probe-20261111.py.txt lines 104-108 reads HostName, DNSName and TailscaleIPs only). The same evidence says of ports 22 and 5000 that 'whether those ports had a listener was not checked', so the refusal does not show the grant works. The 'local turn after each restart' was a direct model call from a stdlib probe, not a turn on the spike stack; the evidence's scope_limit says the image had no Hermes. The evidence's own verdict is 'confirmed with reduced samples'. What does pass: 20 of 20 /api/tags calls, 3 of 3 restarts with a model call after each, and the tailscaled flag set (probe line 77: --tun=userspace-networking --socks5-server=127.0.0.1:1055, no --http-proxy-listen). The auditor listed these caveats but still marked the check passed; under the rule that every clause must pass with evidence, it is partially done. Remaining work is small: record the node tag, and test a refused port that has a listener."
+    }
+   ],
+   "second_agent_missed_leftovers": [
+    "A-10 gate clause 'device sign-in confirmed possible for the owner's account' (IMPLEMENTATION_PLAN.md Section 8 row A-10) is untested. The laptop sign-in used the browser flow (planning/prompts/2026-11-11T114217Z-chatgpt-sign-in-done.md: 'hermes auth add openai-codex --browser'). ADR 0003 line 64 names device sign-in possibly being disabled for the workspace as an owner prerequisite to test early. It decides how the headless cloud instance signs in, so it gates the live parts of M5 and M7.",
+    "T-ROUTE-13 clause 'the Python 3.14 base installs with uv sync --frozen' has no evidence. The only install trace is the M3 transcript version line (Python 3.14.7 in a venv); no M1 file records requires-python or a frozen install. The auditor quoted the clause but did not list it as remaining work.",
+    "No M1 spike used the instructor web_ui.py, although TEST_PLAN.md Section 2 (lines 47-55) makes it part of the M1 spike stack. The cloud spike image held only tailscaled and a stdlib probe; the Hermes spikes ran on the laptop CLI and API server. planning/evidence/m2-router-live-test-20261111.json 'not_tested' also lists 'the web UI path', so the grader-facing path is unexercised through M3. The auditor noted this for S4 only.",
+    "ADR 0020 item 1 says the Modelfile for gemma4-a3:e2b-mlx 'will live in the repository'. No Modelfile exists: num_ctx appears only in planning/REQUIREMENTS.md, ADR 0020 and the S4 evidence. The local model variant cannot be rebuilt from the repository.",
+    "The Tailscale serve entry on the laptop (tailnet TCP 11434 to loopback Ollama, approved in planning/prompts/2026-11-11T115352Z-approve-serve-and-spike-resources.md) is not in 'resources_kept' in m1-cloud-tailscale-spike-20261111.json and its current state is unrecorded. I did not check it live. It should be recorded as kept or removed.",
+    "No evidence shows the spike instance carried the label app=csci599-a3 that TEST_PLAN.md Section 2 requires. The instance is deleted, so this can only be recorded as a deviation.",
+    "The ChatGPT relay spike names no stored probe script. m1-chatgpt-relay-spike-20261111.json has no 'probes' key, and it says the relay log 'stays outside the repository'. The MILESTONES.md M1 deliverable requires probe scripts stored as .py.txt.",
+    "The A-16 gate (thinking setting observed in request and reply; model loaded after 30 idle minutes) was measured only with reasoning_effort none. The setting actually adopted is low (ADR 0021 item 3), and its latency was sampled once: 18.9 s for a turn with an unneeded tool call (m1-hermes-local-spikes A-15), above the 15 s warm gate. That sample is not judged against the gate anywhere."
+   ],
+   "second_agent_rejected_leftovers": []
+  },
+  {
+   "milestone": "M2",
+   "can_be_marked_complete": false,
+   "items": [
+    {
+     "id": "Exit statement 1: tests pass in CI",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Record the PR #46 merge outcome (verified head SHA, merge commit, 'Assignment 3 offline verification' run ID) as an evidence file plus a ledger event."
+    },
+    {
+     "id": "Exit statement 2: four scripted video prompts",
+     "status": "passed_with_evidence",
+     "needs_owner": false,
+     "remaining_work": "None at M2. Live request 3 with local down remains for M7/M8."
+    },
+    {
+     "id": "Exit statement 3: no message text or credential in logs",
+     "status": "passed_with_evidence",
+     "needs_owner": false,
+     "remaining_work": "None."
+    },
+    {
+     "id": "T-DOC-03",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Record the exact-head CI run for PR #46 (run ID, SHA) as evidence. Not checked by me: network calls were forbidden."
+    },
+    {
+     "id": "T-ROUTE-01",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Write the README routing section with the rule table and add a test that compares it with RULE_TABLE. Amend TEST_PLAN line 79 (and T-ROUTE-17 at line 177, which also expects long_context_exceeds_local_window) or rename the rule."
+    },
+    {
+     "id": "T-ROUTE-02",
+     "status": "partially_done",
+     "needs_owner": true,
+     "remaining_work": "Either emit one final route_result per turn, or amend TEST_PLAN line 80 and T-ROUTE-18 (line 178, 'exactly 1 route_result' per request in the video log command) through an ADR."
+    },
+    {
+     "id": "T-ROUTE-03",
+     "status": "passed_with_evidence",
+     "needs_owner": false,
+     "remaining_work": "None."
+    },
+    {
+     "id": "T-ROUTE-04",
+     "status": "passed_with_evidence",
+     "needs_owner": false,
+     "remaining_work": "None."
+    },
+    {
+     "id": "T-ROUTE-05",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Amend TEST_PLAN line 83 to match ADR 0021, or change the rule. Either way the README must state the behaviour."
+    },
+    {
+     "id": "T-ROUTE-06",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Add the policy sentence and the list of cloud-exposure cases to README.md, and a test that compares the README text with the constant."
+    },
+    {
+     "id": "T-ROUTE-07",
+     "status": "partially_done",
+     "needs_owner": true,
+     "remaining_work": "Build the NIM second cloud model (Responses to chat-completions translation, API key) and its tests, or re-decide ADR 0003 and amend TEST_PLAN line 85. A deferred requirement is not a passed one."
+    },
+    {
+     "id": "T-ROUTE-08",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Document the exact switch commands in README.md. The deployed repeat belongs to M8."
+    },
+    {
+     "id": "T-ROUTE-09",
+     "status": "passed_with_evidence",
+     "needs_owner": false,
+     "remaining_work": "None offline. Local-down detection was not exercised live (evidence key not_tested)."
+    },
+    {
+     "id": "T-ROUTE-10",
+     "status": "passed_with_evidence",
+     "needs_owner": false,
+     "remaining_work": "Optional: add an explicit timing assertion and a compression-call case."
+    },
+    {
+     "id": "T-ROUTE-11",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Decide the keep-alive mechanism (request field or laptop Ollama setting) and record it; set the SOCKS default or pin it in deployment config; amend TEST_PLAN line 89 for effort low."
+    },
+    {
+     "id": "T-ROUTE-12",
+     "status": "passed_with_evidence",
+     "needs_owner": false,
+     "remaining_work": "None."
+    },
+    {
+     "id": "T-REL-07",
+     "status": "not_done",
+     "needs_owner": false,
+     "remaining_work": "Add a per-call-chain total deadline of at most 100 s and an offline test with slow fakes and failover. The deployed 5-of-5 timing belongs to M8."
+    },
+    {
+     "id": "Deliverable: README routing section draft",
+     "status": "not_done",
+     "needs_owner": false,
+     "remaining_work": "Write the section (rule table, keyword tables, privacy policy with its cloud-exposure cases, 429 switch commands) and refresh the status paragraph."
+    }
+   ],
+   "other_leftovers": [
+    "Source labels: src/a3_router/classify.py lines 128-133 map only 'api-' and 'local-' session prefixes; cron and Telegram turns log as 'unknown' (evidence deviation item 6). This blocks T-ROUTE-17 at M8 (entries from all 3 sources) and should be measured in M6/M7.",
+    "Deviations from TEST_PLAN rows are recorded only in planning/evidence/m2-router-live-test-20261111.json (key deviations_from_test_plan_rows); TEST_PLAN.md rows 79, 80, 83, 85, 89 were not amended and no ADR covers the route_result-per-request or effort-low changes.",
+    "ADR numbers 0022-0029 are absent from planning/decisions (the list jumps from 0021 to 0030); no file explains the gap.",
+    "No merge-outcome evidence or ledger event for PRs #45, #46, #47; the ledger has no 'milestone' events at all (counts: 22 decision, 21 prompt, 8 verification, 2 note, 1 change).",
+    "Evidence key not_tested lists seven live gaps: local route through tailscaled SOCKS5, live local-down detection and scripted request 3, live auxiliary title calls, token refresh after a real 401, a real 429, Hermes consuming the synthetic unavailable message, and the web UI path. All are owed at M7/M8, but the 401 pass-through fix is noted 'Not exercised live'.",
+    "Default A3_LOCAL_CONTEXT_TOKENS is 32768 (config.py line 31) while T-ROUTE-15/T-ROUTE-20 expect a served context of 65536; confirm which is intended.",
+    "ADR 0021 Consequences: until NIM exists, a cloud outage with the laptop off leaves only the fast failure message.",
+    "No TODO/FIXME markers found in src, tests, scripts or skills.",
+    "Mechanically, 'workflow.py milestone --status complete' for M2 would also be refused while M1 is pending (scripts/workflow.py line 516, 'Complete prerequisite milestones first'); its only other guard is that some evidence file exists (line 514), so the tool does not enforce the acceptance list."
+   ],
+   "second_agent_corrections": [
+    {
+     "id": "T-ROUTE-10",
+     "auditor_status": "passed_with_evidence",
+     "corrected_status": "partially_done",
+     "reason": "planning/TEST_PLAN.md line 88 requires 'title and compression calls with local up and down'. No compression-call case exists: grep for 'compress' in tests/router and src/a3_router finds only an Accept-Encoding comment (src/a3_router/upstreams.py line 53). Only the title call is tested (tests/router/test_integration.py lines 154-168; tests/router/test_classify_policy.py lines 150, 270-274). The auxiliary detector is shape-based (no tools and at most 2000 instruction characters, src/a3_router/classify.py lines 124-126, 263-269), and a compression call's shape was never captured, so it may not be labelled auxiliary_task at all. The auditor also erred the other way on one point: the 10 s assertion does exist (test_integration.py lines 160-162, title call with local down). The four-prompt part (lines 344-367, exact handout prompts per REQUIREMENTS.md lines 374-379) is sound. Remaining work: capture a real compression request, add local-up and local-down cases for it."
+    }
+   ],
+   "second_agent_missed_leftovers": [
+    "planning/IMPLEMENTATION_PLAN.md Section 3.3 (lines 102-189) was not amended either, not only TEST_PLAN: its rule table still has rate_limited_cloud (code: cloud_rate_limited, src/a3_router/policy.py line 25), long_context_exceeds_local_window (code: long_context, line 22), no tool_task rule, and a different rule order; line 131 says 'Classification reads the latest user message only' (contradicted by privacy_in_history, policy.py line 106); line 170 says route_result is once per user turn; lines 115-119 describe the NIM fallback as built behaviour.",
+    "Private conversation above the local window: in policy.py lines 106-111 the privacy rule is evaluated before the long-context check, so with local up a private conversation whose prompt exceeds the local budget (24000) or window (32768, config.py lines 31-32) is still sent to the local model. No test covers it (HUGE_TEXT is used only for the cooldown case, tests/router/test_classify_policy.py lines 100-102). Because the web UI sends whole history and ADR 0021 item 5 pins a marked conversation to local, this will be hit by long private chats; the outcome (truncation, local error then cloud failover) is neither decided nor documented.",
+    "T-ROUTE-12 'inspect ... disk; 0 occurrences of the sentinel on disk' (TEST_PLAN line 90) has no disk assertion. The router has no file-write call (grep of src/a3_router: only wfile and the log stream, logs.py line 127), so the property holds by construction, but no test or evidence states it. The auditor noted this inside a passed item; it needs a small static or temp-directory test to be evidence-backed.",
+    "T-ROUTE-09 clause '0 network-restart actions' is likewise true only by absence of code; no test asserts it (tests/router/test_integration.py lines 638-692 cover the other clauses).",
+    "The planned log field 'trigger' (schedule or run_now on cron lines, IMPLEMENTATION_PLAN.md line 173) does not exist in src/a3_router (grep finds nothing; logs.py allow-list drops unknown fields). Not an M2 exit check, but it must be added to the router's allow-list before M6 (T-PRO-12) and M8.",
+    "The M2 ledger verification event links only planning/evidence/m2-router-live-test-20261111.json; that file states 'unittest_python_3_13: passed before the two fixes; rerun in CI' and the fix for the cloud 401 pass-through is 'Not exercised live'. Later commit 8b6c6c2 (fake SOCKS5 server shutdown fix) postdates the evidence's test count context; no evidence records a full-suite result on the merged head 1600ffe."
+   ],
+   "second_agent_rejected_leftovers": [
+    "T-ROUTE-10 remaining work 'Optional: add an explicit timing assertion': it already exists at tests/router/test_integration.py lines 160-162 (auxiliary title call with local down must return in under 10 s). Only the compression-call case is missing, and it is required by the row, not optional."
+   ]
+  },
+  {
+   "milestone": "M3",
+   "can_be_marked_complete": false,
+   "items": [
+    {
+     "id": "Five skills pass their tests against fakes",
+     "status": "passed_with_evidence",
+     "needs_owner": false,
+     "remaining_work": "None for the offline statement. No milestone-completion event exists yet."
+    },
+    {
+     "id": "T-SKILL-01",
+     "status": "passed_with_evidence",
+     "needs_owner": false,
+     "remaining_work": "Nothing owed by T-SKILL-01 itself. Real Google and Tavily verification is still open and is owed elsewhere (T-SEC-18 live part, T-SKILL-02 at M8)."
+    },
+    {
+     "id": "T-SKILL-04",
+     "status": "partially_done",
+     "needs_owner": true,
+     "remaining_work": "Owner must state that deadline-radar is original work with no unattributed copied code; record it as a prompt record plus ledger event. Use by a proactive feature is owed at M6 and re-reviewed at M10."
+    },
+    {
+     "id": "T-SEC-18",
+     "status": "partially_done",
+     "needs_owner": true,
+     "remaining_work": "1) Owner creates the test Google account and authorization; create 1 draft through the tool and confirm it is still unsent after 10 minutes; save evidence. 2) Static check that the Hermes email channel is disabled in the real Hermes configuration (no such configuration or test exists yet; evidence defers it to M7). TEST_PLAN assigns T-SEC-18 to M3 only, so either do both now or record an owner-approved deferral ADR and move the check."
+    },
+    {
+     "id": "T-ADV-02",
+     "status": "passed_with_evidence",
+     "needs_owner": false,
+     "remaining_work": "None at M3. If the skill content changes later, republish and rerun (T-ADV-04 at M10)."
+    },
+    {
+     "id": "T-ADV-03",
+     "status": "partially_done",
+     "needs_owner": true,
+     "remaining_work": "Either rerun the sequence in a clean container (and ideally with an agent-driven run) or record an owner-accepted deviation ADR stating that a fresh clone with empty HERMES_HOME is accepted in place of a container. Must be rerun anyway if the skill changes after M3."
+    },
+    {
+     "id": "Published public tap",
+     "status": "passed_with_evidence",
+     "needs_owner": false,
+     "remaining_work": "None."
+    },
+    {
+     "id": "Fresh-install transcript",
+     "status": "passed_with_evidence",
+     "needs_owner": false,
+     "remaining_work": "See T-ADV-03 for the container deviation."
+    },
+    {
+     "id": "T-INT-04",
+     "status": "partially_done",
+     "needs_owner": true,
+     "remaining_work": "Value-free collaborator query on both repositories (0 student collaborators) and the owner part of the check, recorded as evidence. Repeated at M10."
+    },
+    {
+     "id": "T-DOC-03",
+     "status": "partially_done",
+     "needs_owner": false,
+     "remaining_work": "Record the PR #47 merge outcome: PR head SHA 1944151, the 'Assignment 3 offline verification' run on that exact SHA, merge commit 83f54cc, as an evidence file and ledger event."
+    }
+   ],
+   "other_leftovers": [
+    "PR #47 merge has no approval record: the last M3 prompt record (planning/prompts/2026-11-11T223428Z-push-m3-open-pr.md, event 01794436468361200000-d07e7da12c09.json) says 'merge not authorized', yet main HEAD 83f54cc is the merge of PR #47. No later prompt record or event covers the merge. Record who merged it and on what approval.",
+    "No merge-outcome evidence for PRs #45, #46 or #47 (only planning/evidence/m0-merge-outcomes-20261111.json exists).",
+    "planning/STATUS.md shows M0-M10 all pending; no milestone-status event exists in planning/events for any milestone.",
+    "ADRs 0031-0039 do not exist, and 0022-0029 do not exist either (planning/decisions jumps 0021 -> 0030). Nothing in planning/*.md or the ADRs references the missing numbers, so this is a numbering gap, not missing referenced records; worth one line of explanation.",
+    "ADR 0030 says the Tavily search backend is 'an agent proposal the owner was told about and may still change'; no owner decision is recorded.",
+    "Never verified against real services (planning/evidence/m3-skills-live-load-20261111.json key not_verified; ADR 0030 Consequences): calendar, email read and draft creation on a real Google account; web search on real Tavily; the plugin on the api_server, telegram and cron platforms. Only weather (Open-Meteo) ran live. Needs the owner's test Google account and a Tavily key.",
+    "Local Gemma printed tool calls as text in 3 of 3 attempts, measured before the import fix and not repeated afterwards (same file, key hermes_load.local_gemma_e2b). Skills currently depend on the cloud route; if it is down, skills are unavailable (ADR 0030 grading risk).",
+    "Google token comes from an environment variable until the M4 credential broker exists (ADR 0030 decision 4); the gated send tool is M4.",
+    "Fresh-install deviations (planning/evidence/m3-skill-publication-20261111.json key limits): laptop clone instead of clean container; direct script run instead of agent-driven run; no commit argument on install; first attempt discarded.",
+    "The M3 offline evidence (180 tests) predates the merges of main into the branch; the current suite is 269 tests and no M3 evidence file records the post-merge count.",
+    "No TODO, FIXME, XXX or HACK markers in a3_assistant, src, skills, tests or scripts.",
+    "This audit made no network calls, so the public repository, repository visibility and CI status were taken from the evidence files, not re-fetched."
+   ],
+   "second_agent_corrections": [
+    {
+     "id": "Fresh-install transcript",
+     "auditor_status": "passed_with_evidence",
+     "corrected_status": "partially_done",
+     "reason": "The exit statement in planning/MILESTONES.md line 96 says the install goes 'through the tap'. The transcript does not show that. In planning/evidence/m3-skill-fresh-install-transcript-20261111.txt the tap is added (lines 23-33), but the install at line 36 uses a full identifier, the scan line 42 names the source as 'skills-sh/ChangGu328/deadline-radar/...', lines 53-54 give a skills.sh detail page, and 'hermes skills list' (line 65) shows Source 'skills.sh', not the tap. So the install appears to have resolved through the skills.sh source adapter, and nothing shows the tap was used or needed. The trap itself is avoided (0 direct SKILL.md URLs; resolved commit 8d86d7d matches), and T-ADV-03 accepts 'a tap or registry install command', so this is a literal-wording gap in the milestone's prose line and in ADR 0008 ('transcript of tap add, install'), not a rubric failure. I did not inspect Hermes source to confirm how the identifier is resolved; closing it needs either a rerun that installs via the tap (search then install by tap name, as skills/deadline-radar/README.md lines 41-44 describe) or one sentence in evidence explaining the resolution path. This can be folded into the T-ADV-03 rerun the auditor already lists."
+    }
+   ],
+   "second_agent_missed_leftovers": [
+    "README.md line 9 still says 'Stage M0: planning. Nothing is implemented, deployed, or tested yet.' and AGENTS.md ('Scope and current stage') says 'The current stage is M0 (planning). Nothing is implemented, deployed, or tested.' Both are false on main at 83f54cc, where a3_router, a3_assistant and 269 tests exist. AGENTS.md also still says ADRs 0001 to 0015 are the record, though 0017-0021 and 0030 exist.",
+    "The fresh-install transcript shows the skill installed from the 'skills.sh' source rather than visibly through the configured tap (see the correction). ADR 0008 line 34 and IMPLEMENTATION_PLAN.md line 418 ('installed from its tap') both assume the tap route.",
+    "T-ADV-02's method says 'owner publishes a new repository' and AGENTS.md lists publishing the public skill repository under owner-only actions. planning/prompts/2026-11-11T220931Z-approve-skill-publication.md records that the coordinating agent created the repository with the owner's GitHub account after the owner's approval. The pass criteria are still met (approval at 22:09:31Z, push at 22:10:00Z), but the deviation from 'the owner performs' is not stated in the evidence file's limits.",
+    "T-SKILL-04 authorship is documented only as 'author: the author' (skills/deadline-radar/skills/deadline-radar/SKILL.md line 5) and 'Copyright (c) 2026 the deadline-radar author' (LICENSE line 3). That keeps personal data out, but there is no authorship or originality statement anywhere, which reinforces the missing owner confirmation.",
+    "T-SKILL-04 'used by at least 1 proactive feature or grader task': the only use so far is one cloud-model turn in planning/evidence/m3-skills-live-load-20261111.json (hermes_load.cloud_model_gpt_5_6_sol_after_fix, 'add a deadline, then what is due in 5 days'). No evidence labels it as a grader task, so this sub-criterion is not yet claimed in writing.",
+    "No M1 evidence file mentions the S9 tap-install spike (T-ADV-01, assumption A-18): a grep of planning/evidence/m1-*.json for tap, S9 or T-ADV-01 returns nothing. M3 depends on M1, and the M3 transcript is the first and only tap evidence. This belongs to the M1 audit but affects whether M3's dependency is complete."
+   ],
+   "second_agent_rejected_leftovers": [
+    "The ADR numbering gap (0022-0029, 0031-0039) does not need a new explanation: planning/prompts/2026-11-11T131105Z-start-m3-in-parallel-with-m2.md (Agent interpretation) already records that M3 was given ADR numbers 0030 to 0039 and M2 kept 0021 to 0029 to avoid collisions between the two parallel sessions. The auditor's claim that nothing in planning references the missing numbers is therefore inaccurate.",
+    "'ruff and mypy were not rerun in this audit' is now closed for the local half of T-DOC-03: on HEAD 83f54cc, with caches disabled, ruff check passed, ruff format reported 92 files already formatted, mypy found no issues in 37 source files, pytest gave 269 passed with 14524 subtests, and 'workflow.py check --no-record' passed with no issues. The working tree stayed clean. The CI-on-exact-head record for PR #47 is still missing, so T-DOC-03 stays partially done."
+   ]
+  }
+ ],
+ "readiness": [
+  {
+   "milestone": "M4",
+   "can_start": true,
+   "hard_blockers_to_start": [],
+   "blockers_to_finish": [
+    "Formal completion: scripts/workflow.py:514-516 blocks 'M4 complete' until M3, M1 and M0 are complete in the ledger; there are no milestone events at all.",
+    "M1 leftovers that stand between M3/M4 and a 'complete' status (each is an M1 exit check, MILESTONES.md:65): T-SEC-19 only partly met (1 blocked turn per platform instead of 20, cron tool call never observed, approval non-generalization and the 5 bypass prompts not run); T-SEC-17 M1 part (keys not toggled, no 30-minute idle run); T-SKILL-03 Telegram spike S10 has no evidence file; T-REL-08 / T-SEC-12 Google OAuth spike S11 and ChatGPT persistence S8 not run (m1-chatgpt-relay-spike limits); T-PRO-14 Telegram delivery and tick not tested; T-ROUTE-23 cron/Telegram sources unknown; T-DEP-15 two-device sign-in. Under ADR 0019 reduced samples may be disclosed, but an unrun check is not a passed check.",
+    "M3 leftovers: T-SEC-18 live part (a real draft still unsent after 10 minutes in the test mailbox) is 'not_verified' in m3-skills-live-load; the test Google account did not exist at M3 start (prompts/2026-11-11T131105Z...:28-29).",
+    "Owner approvals for push, pull request and merge of a3/m4-security (MILESTONES.md:10) and a passing CI run on the exact head.",
+    "Not needed for M4's own exit criteria but needed for the live proof of the same checks later (M7/M8): Telegram production and local-test bots plus the owner's numeric user ID; dedicated Google test account with OAuth client published In production and a minted token; deployment and cloud spend. No evidence in planning/prompts or planning/events that the Telegram bots or the Google account exist yet (owner reports cover only ChatGPT sign-in, Tailscale, GCP, gcloud beta)."
+   ],
+   "risks": [
+    "Broker 'under a different user' versus the observed runtime: the spike container ran as uid 1000 with zero capabilities and NoNewPrivs 1, so a non-root entrypoint cannot start a second-uid process. Either the image starts as root and drops privileges (conflicts with the non-root isolation claim) or the isolation model is re-decided in a new ADR (for example token only in broker memory, never on disk). Unresolved, this is a Security 15 grading risk at T-SEC-08 in M8.",
+    "pre_tool_call on cron and Telegram is unverified live (A-7 partly confirmed, 1 sample each on API server and CLI). If the hook or on_session_start does not fire with a usable platform in cron sessions, 'cron sends are blocked' holds only by the fail-closed default; the reply text and draft offer must still work there. Found only at M7/M8 if not spiked earlier.",
+    "The under-5-second criterion: the hook itself took under 0.01 ms, but blocked turns took 11.4 s (API server) and 13.1 s (CLI) end to end in the spike. Offline hook tests will pass; the deployed T-SEC-05 cases 6 and 7 may miss 5 s unless the turn runs on the cloud model or the criterion is clarified in a recorded decision.",
+    "The owner-Telegram approval mechanism (pre_gateway_dispatch or a plugin command) was read from source during this assessment, not run. Fakes can prove our logic but not that Hermes delivers chat_id/user_id as assumed; schedule a short live check as soon as the bots exist.",
+    "API server session-id collision: approvals or platform state keyed by session_id could leak across grader requests with the same first message; a web session could also reuse a Telegram session id only if ids overlap. Key approvals by content hash and nonce and store the approver identity.",
+    "Hermes' own approval gate ('session'/'always') and the pre_tool_call 'approve' action must not be used for sends (ADR 0010:55-56); bypass cases 4 and 5 exist to catch this.",
+    "Injection attacks 2 (memory write) and 6 (skill install) go through Hermes built-in memory and skills toolsets, which stay enabled; our plugin can only veto them via pre_tool_call by tool name. The exact built-in tool names were not recorded by the spike.",
+    "Offline attack-suite passes with fakes are test doubles, never live or protocol evidence (TEST_PLAN.md:17-19). A milestone marked on fakes alone still leaves the Security rubric unproven until M8.",
+    "Changing the M3 no-send regression tests is necessary but weakens a guard; keep an equivalent test that the only send call lives in the broker module and is unreachable without a valid approval.",
+    "Schedule fact only: plan Section 11 says the 48-hour window must start by about 2026-11-15; today is 2026-11-11. Recorded, not a reason to cut a check (ADR 0015)."
+   ],
+   "parallel_work_note": "M4 and M5 can run in parallel in two worktrees and branches; there is no plan-level dependency between them (M4 depends on M3, M5 on M2, both merged; only M6 needs both). Core code is disjoint: M4 owns a3_assistant/ plus a broker and security tests, M5 owns a new state-sync package, persona/context files and tests for snapshot/restore/markers. Overlap to assign up front: (1) a3_assistant/__init__.py and the session-platform record: T-MEM-07 (M5) needs 'memory record carries the source platform', which is the same on_session_start platform map M4 builds; give it to M4 and let M5 consume it after merge or keep M5 out of a3_assistant/. (2) The Hermes config template: M4 needs platform_toolsets and memory.nudge_interval / background_review keys, M5 may want memory settings; one owner (M4) or separate files. (3) pyproject.toml mypy/pytest paths, README.md, .gitignore: one-line edits on both sides, expect trivial merge conflicts. (4) ADR numbers: reserve 0040-0049 for M4 and 0050-0059 for M5 (0022-0029 and 0031-0039 are unused but belong to the M2/M3 ranges). (5) T-SEC-14 (M5) scans fixtures for personal identifiers and will also scan M4's attack fixtures after merge; M4 fixtures must use example.org style synthetic data. planning/events and planning/prompts use unique timestamped names and do not collide; STATUS.md is generated and unchanged unless a milestone event is written. The second-merged branch must merge origin/main and re-run CI on its new head, as M3 did after M2."
+  },
+  {
+   "milestone": "M5",
+   "can_start": true,
+   "hard_blockers_to_start": [],
+   "blockers_to_finish": [
+    "Formal ledger: M5 cannot be marked complete while M2 (and transitively M1) is not 'complete' (scripts/workflow.py:515-516). M1 and M2 each have exit checks that passed only partly or with reduced samples, so closing them is a separate owner decision; a deferred check is never a passed check (MILESTONES.md:6-8).",
+    "T-SEC-14 review half: account inventory and owner attestation; the dedicated Gmail/Calendar account, Telegram bots and the Telegram user-account decision must exist or be recorded.",
+    "T-MEM-05: 3 probe questions need a live agent turn (local Hermes with a real model at M5, deployed at M8); the row does not split the criterion per milestone, so the M5 pass condition needs a recorded decision.",
+    "ROUTE-30: owner confirmation that no hardware accommodation is needed (or the note in the profile).",
+    "A-8 not proven in a run: single-writer discipline for memory files depends on background review, memory nudges and the curator really being off in Hermes v0.22.7. A short local Hermes idle run is needed for honest evidence; it is not a named M5 exit check but T-MEM-03's claim rests on it.",
+    "Snapshot include/exclude list for HERMES_HOME is undocumented in tracked evidence; a new ADR must record it (which SQLite files, WAL handling, lock files excluded, auth.json and Tailscale state included, file modes 600/700).",
+    "T-DOC-03 CI half: push and PR need the owner's approval at that time; merge needs CI green on the exact head.",
+    "No M5 exit check needs the real bucket or the deployed instance: T-MEM-02/03/04 are 'offline, ci' with a fake bucket; real-bucket and deployed proofs are T-MEM-09, T-MEM-01, T-REL-05 (M7) and T-MEM-06, T-MEM-13, T-REL-08 (M8). Fake-bucket results never count as live or protocol evidence (TEST_PLAN.md Modes)."
+   ],
+   "risks": [
+    "Grading risk (Memory 15): fake-bucket tests prove the algorithm, not GCS behaviour. ifGenerationMatch=0 and manifest-last ordering against the real bucket are first exercised at M7/M8; a defect found then lands close to the code freeze and the 48-hour window (must start about 2026-11-15, MILESTONES.md:13-16).",
+    "Technical risk: the snapshot set is being designed from an unrecorded layout. Hermes keeps several SQLite databases in WAL mode (state.db, kanban.db, projects.db, cron/executions.db) plus lock files; copying files instead of using the backup API, or restoring stale lock files, can corrupt state or block the gateway start.",
+    "Technical risk: restoring an older snapshot rewinds cron/jobs.json next_run_at and Hermes may catch up and fire again; the marker guard is the only protection and it lives in M6 delivery code that does not exist yet, so the M5 proof uses a stub delivery.",
+    "Technical risk: single-writer claim depends on A-8, verified from source only. If background review or nudges write memory files, T-MEM-03's 0 lost updates holds in the test and fails in production.",
+    "Technical risk: Hermes memory entries carry no source platform; the side record M5 adds must stay consistent with MEMORY.md across restore, or the M8 cross-channel proof (answer must name Telegram) fails.",
+    "Technical risk from M1: a partial restore file broke tailscaled start in the probe; restore must be atomic per file and must never leave an empty auth.json or Tailscale state file.",
+    "Process risk: M0-M3 are all formally pending. Every later milestone inherits the block on 'complete'. Closing them needs evidence-linked milestone events, and several M1/M2 checks were run with reduced samples or left untested.",
+    "Privacy risk: .artifacts/hermes-home-owner holds a real auth.json and sessions; test fixtures for M5 must be generated synthetically and never copied from that directory. Repository text must stay ASCII, including SOUL.md.",
+    "Parallel-work risk: both milestones touching a3_assistant/__init__.py or README.md produces merge conflicts and a second CI cycle."
+   ],
+   "parallel_work_note": "M4 and M5 have no dependency on each other (M4 depends on M3, M5 on M2) and their core code is disjoint: M4 works in a3_assistant/ (send tool, pre_tool_call blocking hook, Google broker, allowlist) and security tests; M5 works in a new state-sync package, persona files and its own tests. Parallel work in two worktrees is feasible, as was done for M2/M3. Overlap points to assign up front: (1) a3_assistant/__init__.py, plugin.yaml, manifest.py and tests/test_skill_manifest.py - M4 will certainly edit them; M5 should keep its source-channel hook in a separate plugin or hand that one edit to M4; (2) README.md - both add sections; (3) pyproject.toml and uv.lock - conflict only if either adds a dependency or changes mypy/pytest paths; (4) planning/STATUS.md is generated and will differ on both branches, regenerate after merge; (5) planning/REQUIREMENTS.md, TEST_PLAN.md, IMPLEMENTATION_PLAN.md if either amends a row; (6) .gitleaks.toml, tests/test_secret_scan.py (T-SEC-01 is an M4 exit check) versus M5's T-SEC-14 identifier scan - keep the T-SEC-14 scan in a new test file; (7) .env.example, .gitignore; (8) ADR numbers - no range is reserved yet; suggest M4 0040-0049 and M5 0050-0059. Events and evidence use unique file names and do not collide. The second PR to merge must merge origin/main and re-run CI on its new head."
+  }
+ ]
+}

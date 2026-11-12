@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-11T234155Z-hyphen-attribution-and-pacific-deadline.md",
+      "sha256": "ba4d2fb5f0dbec6d97b8674f695876de60187c6e2ad19d02c39afe488b5efa2f"
+    }
+  ],
+  "git_commit": "6b7c01e7f4b8cea8a3b74d9aea20a47529852ace",
+  "id": "01794440521253578000-eacd809b7433",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decided the ASCII hyphen for all attribution lines with no substitution statement, and stated that the deadline is in Pacific Time",
+  "timestamp_utc": "2026-11-11T23:42:01.253601+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-exit-checks-20261111.json",
+      "sha256": "c33bbaf383513b02013d7487871f2826c5cf1834fb27eee2c5146e787eb7c776"
+    }
+  ],
+  "git_commit": "6bd34c88c4a03812c697e7101b27e218d438d11c",
+  "id": "01794440796482464000-3eb8a36cd30a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M0 exit checks T-SUB-08, T-SEC-01, T-SEC-21 and T-DOC-06 and the three exit statements run on the clean-up branch; all pass, with stated limits",
+  "timestamp_utc": "2026-11-11T23:46:36.482480+00:00"
+}

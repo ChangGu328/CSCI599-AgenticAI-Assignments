@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0025-attribution-separator-ascii-hyphen.md",
+      "sha256": "ee5b2a4057674af404c79e0dcbcec93ee16b247e67987e48f7b6bd1c7fd04d13"
+    }
+  ],
+  "git_commit": "6b7c01e7f4b8cea8a3b74d9aea20a47529852ace",
+  "id": "01794440521303783000-5eebb8225d42",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0025: attribution separator is the ASCII hyphen with no substitution statement; owner decision, supersedes the open ADR 0016",
+  "timestamp_utc": "2026-11-11T23:42:01.303802+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0024-tavily-key-twelfth-credential.md",
+      "sha256": "5a968b1d268630dbdaa5304534fc6cc91f0f84c9bea6fbfa16dbcbec04dd38bc"
+    }
+  ],
+  "git_commit": "c61b10cf84b2f5984acdeed5520d15ad1817f732",
+  "id": "01794440744914575000-830b8f61ad29",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0024: the Tavily API key is the twelfth credential in the prerequisites table and the expiry ledger template",
+  "timestamp_utc": "2026-11-11T23:45:44.914595+00:00"
+}

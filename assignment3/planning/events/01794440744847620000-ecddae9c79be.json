@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0023-router-plan-rows-and-open-deviations.md",
+      "sha256": "481e93624126266b0a6df3caff76b5290cff901ddffbff3e30dededee54e928f"
+    }
+  ],
+  "git_commit": "c61b10cf84b2f5984acdeed5520d15ad1817f732",
+  "id": "01794440744847620000-ecddae9c79be",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0023: router plan rows classified against the built proxy; classes C and D remain owed or open",
+  "timestamp_utc": "2026-11-11T23:45:44.847635+00:00"
+}

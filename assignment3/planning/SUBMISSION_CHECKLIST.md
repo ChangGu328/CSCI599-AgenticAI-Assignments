@@ -1,13 +1,16 @@
 # Brightspace Submission Checklist
 
 - Written at (UTC): 2026-11-11T10:17:19Z; revised after the M0 review at
-  2026-11-11T10:34:15Z. Status: M0 preparation draft. Nothing listed here
-  exists yet; the "Ready when" columns name the checks of
+  2026-11-11T10:34:15Z. Status: preparation draft written in M0. Most items
+  listed here do not exist yet (the published skill and its fresh-install
+  transcript do, see `evidence/`); the "Ready when" columns name the checks of
   [TEST_PLAN.md](TEST_PLAN.md) that must pass first.
 - Who acts: the owner uploads and enters the Comments block. No agent uploads
   anything or types a credential.
 - Recorded due date: 2026-11-17 (the owner said November 17; the year is read
-  from the current date). The owner did not state a time of day or timezone; 23:59 US Pacific (2026-11-18T07:59Z) is an assumption to confirm. One
+  from the current date). The owner stated that the deadline is in Pacific Time (ADR 0026) and did
+  not state a time of day; 23:59 Pacific (2026-11-18T07:59Z) is the working
+  value to check against the course site. One
   grace day is available (ADR 0015). Full marks take priority over the date: the
   date changes no scope and no check, and when to submit is the owner's decision.
 - Consequence of the date: the 48-hour window (M9) must start by about
@@ -78,7 +81,7 @@ Before typing them:
 | 9 | Routing rules with their reasons, and the exact routing log command | A3 s3.3; LG Part 3 |
 | 10 | The documented, reversible way to simulate a cloud rate limit | A3 s3.3 |
 | 11 | Concurrent-write strategy (single-writer discipline) and the persistence design (local state, single bucket writer, restore at boot; design note N1) | A3 s4.5 |
-| 12 | Restart cadence and its grading-window state (ADR 0013, OPEN until the instructor answers) and any outage or missed job | A3 s4.4; LG p.30 |
+| 12 | Restart cadence and its grading-window state (ADR 0018, which closes ADR 0013: three-hour planned restarts during the 48-hour window, switch paused before the video and through grading; basis in both handouts) and any outage or missed job | A3 s4.4; LG p.30 |
 | 13 | Gemma tag, served context length, Ollama version and any hardware limitation | DR 6.3; SR 2.1 |
 | 14 | Setup and deployment steps sufficient for a TA, the Hermes fork point (repository, tag v0.22.7, commit, license) and the versions table | A3 s7.2; A3 s6 |
 | 15 | Test-data statement: dedicated temporary accounts, synthetic data, cron-invoked polling counts as event driven and its interval | A3 s2.3; A3 s2.4 |
@@ -122,11 +125,14 @@ or a calendar secret address.
   instance; Google; USC Zoom.
 - Approve each cost before a cloud resource is created; set the billing alert.
 - Approve the publication of the public skill repository at that moment.
-- Ask the instructor about the restart cadence (ADR 0013) and about the video
-  placement (conflict C8); the answer or its absence is recorded before the ZIP
-  is built.
-- Decide the attribution separator (ADR 0016).
-- Confirm the due time and timezone, the remaining grace day, and the regrade
+- Ask the instructor about the video placement (conflict C8); the answer or its
+  absence is recorded before the ZIP is built. The restart cadence is no longer
+  an instructor question: the owner decided it in ADR 0018, which closes
+  ADR 0013.
+- Done 2026-11-11: the attribution separator is the ASCII hyphen with no
+  substitution statement (ADR 0025).
+- Check the due time of day against the course site (the timezone is Pacific,
+  ADR 0026); confirm the remaining grace day, and the regrade
   close date.
 - Renew the Google authorization within 7 days before recording and shortly
   before the 48-hour window.
@@ -138,13 +144,13 @@ or a calendar secret address.
 
 - After submission the deployed agent stays running and unchanged until regrades
   close: no image, code, model or configuration change, no redeploy, and no
-  restart in the grading window (the restart switch stays paused; proposed in
-  ADR 0013, which is OPEN; applies only if the owner accepts it).
+  restart in the grading window (the restart switch stays paused; decided in
+  ADR 0018, which closes ADR 0013).
 - Allowed operations, each logged with a UTC time: credential re-authorization
-  that needs no restart; pausing or resuming the restart switch (if ADR 0013 is
-  accepted); `/health` probes from outside; starting the instance again if the
-  platform left it stopped (recorded as an incident); read-only inspection and
-  export.
+  that needs no restart; pausing or resuming the restart switch (ADR 0018,
+  which closes ADR 0013); `/health` probes from outside; starting the instance
+  again if the platform left it stopped (recorded as an incident); read-only
+  inspection and export.
 - Normal use is not an operator action and continues: grader and owner chat
   turns through the web UI and Telegram, and the synthetic seed data that keeps
   the test calendar and inbox populated every day until regrades close

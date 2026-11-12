@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0026-deadline-timezone-pacific.md",
+      "sha256": "04121e3cd1edd6994292f779de498a95d5b92ca31fdf19a79220a0cba0725564"
+    }
+  ],
+  "git_commit": "6b7c01e7f4b8cea8a3b74d9aea20a47529852ace",
+  "id": "01794440521353720000-c53141141d27",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0026: the deadline timezone is Pacific Time by owner statement; year and time of day remain the recorded reading",
+  "timestamp_utc": "2026-11-11T23:42:01.353735+00:00"
+}

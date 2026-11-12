@@ -28,21 +28,39 @@ not later changes.
 | ADR | Decision | Status |
 | --- | --- | --- |
 | [0001](decisions/0001-workflow-carried-over-from-assignment-2.md) | Workflow carried over from Assignment 2, with fixes | accepted |
-| [0002](decisions/0002-platform-hermes-agent-pinned.md) | Platform: Hermes Agent pinned to v0.22.7 | accepted |
+| [0002](decisions/0002-platform-hermes-agent-pinned.md) | Platform: Hermes Agent pinned to v0.22.7 | accepted; the pin is partly verified, see ADR 0022 |
 | [0003](decisions/0003-cloud-model-chatgpt-oauth-with-nim-fallback.md) | Cloud model: OpenAI through ChatGPT OAuth, NVIDIA NIM fallback | accepted |
 | [0004](decisions/0004-routing-proxy-contract.md) | Router: our own routing proxy and its contract | accepted |
 | [0005](decisions/0005-privacy-sensitive-cloud-fallback.md) | Privacy-sensitive request while local is down: cloud fallback | accepted |
-| [0006](decisions/0006-local-gemma-and-tailscale-exposure.md) | Local model gemma4:e4b and Tailscale exposure | accepted |
+| [0006](decisions/0006-local-gemma-and-tailscale-exposure.md) | Local model gemma4:e4b and Tailscale exposure | accepted; the model choice was changed to gemma4:e2b-mlx by ADR 0020, the exposure rules stand |
 | [0007](decisions/0007-messaging-telegram-and-grader-web-ui.md) | Messaging: Telegram; grader surface: web UI | accepted |
 | [0008](decisions/0008-advanced-integration-public-skill-tap.md) | Advanced integration: public skill tap | accepted; publishing needs approval at that moment |
 | [0009](decisions/0009-features-skills-and-ledgers.md) | Features, skills, alert and activity ledgers | accepted |
 | [0010](decisions/0010-google-integration-and-send-approval.md) | Google integration and enforced send approval | accepted |
 | [0011](decisions/0011-persistence-single-bucket-writer.md) | Persistence: local HERMES_HOME, single bucket writer | accepted |
 | [0012](decisions/0012-cloud-run-instance-deployment.md) | Deployment: Cloud Run instance, degrade in every phase | accepted |
-| [0013](decisions/0013-restart-cadence-open.md) | Restart cadence | proposed; open |
+| [0013](decisions/0013-restart-cadence-open.md) | Restart cadence | closed by ADR 0018 |
 | [0014](decisions/0014-ci-for-assignment-3.md) | CI enabled for Assignment 3 | accepted |
 | [0015](decisions/0015-deadline-and-full-marks-priority.md) | Deadline and full-marks priority | accepted |
-| [0016](decisions/0016-attribution-separator-open.md) | Separator in the attribution formats (em dash or hyphen) | proposed; open |
+| [0016](decisions/0016-attribution-separator-open.md) | Separator in the attribution formats (em dash or hyphen) | closed by ADR 0025 |
+| [0017](decisions/0017-pr42-exception-merge.md) | Pull request 42 merged as an owner-approved exception | accepted; owner-confirmed |
+| [0018](decisions/0018-restart-cadence-provisional-plan-adopted.md) | Restart cadence: three-hour planned restarts in the 48-hour window, switch outside the image, paused before the video and through grading | accepted; owner-confirmed; closes ADR 0013 |
+| [0019](decisions/0019-essential-checks-only.md) | Essential checks only; schedule has priority | accepted; owner-confirmed direction, the concrete list is an agent proposal |
+| [0020](decisions/0020-local-model-gemma4-e2b-mlx.md) | Local model is gemma4:e2b-mlx at a 64K context | accepted by the pre-registered rule of ADR 0006; item 2 (reasoning effort) superseded by ADR 0021 item 3, see ADR 0022 |
+| [0021](decisions/0021-routing-proxy-design-after-spikes.md) | Routing proxy design after the M1 spikes | accepted as an agent design under ADR 0004 |
+| [0022](decisions/0022-m1-spike-gates-carried-forward.md) | M1 spike gates carried forward, gate by gate | accepted as a record under the owner-approved clean-up scope; open owner items inside |
+| [0023](decisions/0023-router-plan-rows-and-open-deviations.md) | Router plan rows against the built proxy, and the open deviations | classification record; classes A and B are agent proposals, class D is open |
+| [0024](decisions/0024-tavily-key-twelfth-credential.md) | The Tavily API key is the twelfth credential | accepted as an agent proposal under the owner-approved clean-up scope |
+| [0025](decisions/0025-attribution-separator-ascii-hyphen.md) | Attribution separator is the ASCII hyphen, no substitution statement | accepted; owner decision |
+| [0026](decisions/0026-deadline-timezone-pacific.md) | The deadline is in Pacific Time | accepted; timezone owner-stated, year and time of day still the recorded reading |
+| [0027](decisions/0027-video-placement-open.md) | Where the video goes (conflict C8) | proposed; open |
+| [0028](decisions/0028-m7-stack-checks-moved-from-m1.md) | M1 check parts that need the M7 stack move to M7 | accepted; owner decision, the exact list is the agent's reading |
+| [0030](decisions/0030-skills-as-a-hermes-plugin.md) | Five skills delivered as one Hermes plugin; search through Tavily | accepted as an agent design under ADR 0009; the search backend may still change |
+
+Numbers 0029 and 0031 to 0039 are unused. M2 and M3 ran in parallel, and
+to avoid collisions M2 kept the range 0021 to 0029 and M3 was given 0030 to 0039
+(`prompts/2026-11-11T131105Z-start-m3-in-parallel-with-m2.md`, agent
+interpretation). The status column is a summary; the ADR file governs.
 
 ## Routine commands
 

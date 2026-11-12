@@ -1,0 +1,76 @@
+{
+  "captured_at_utc": "2026-11-11T23:46:36Z",
+  "note": "Run of the four M0 exit checks and the three M0 exit statements by the coordinating agent on branch a3/m0-m3-ledger-cleanup. Review-kind checks are the agent's reading and say so. This file does not mark M0 complete.",
+  "revision": "6bd34c88c4a03812c697e7101b27e218d438d11c",
+  "checks": [
+    {
+      "id": "T-SUB-08",
+      "result": "pass",
+      "in_repository": [
+        {"command": "python3 scripts/workflow.py status", "exit_code": 0},
+        {"command": "python3 scripts/workflow.py check --no-record", "exit_code": 0, "result": "passed true, issues empty"},
+        {"command": "python3 -m unittest discover -s tests -p test_*.py", "exit_code": 0, "result": "269 tests, OK"},
+        {"command": "uv run --frozen pytest -q", "exit_code": 0, "result": "269 passed"},
+        {"command": "uv run --frozen ruff check .", "exit_code": 0},
+        {"command": "uv run --frozen ruff format --check .", "exit_code": 0},
+        {"command": "uv run --frozen mypy", "exit_code": 0}
+      ],
+      "standalone_copy": {
+        "how": "git archive of the assignment directory at the revision above, unpacked into an empty directory outside the repository, no Git metadata",
+        "commands": [
+          {"command": "python3 scripts/workflow.py check --no-record", "exit_code": 0},
+          {"command": "python3 -m unittest discover -s tests -p test_*.py", "exit_code": 0, "result": "269 tests, OK, 1 skipped"}
+        ],
+        "ascii": "196 files, 0 non-ASCII, checked with Python isascii"
+      },
+      "limits": ["The in-repository commands ran on the working tree just before the last three commits of this branch; the standalone copy ran at the revision above.", "The traceability counts (0 requirements without a check, 0 unreferenced checks) are asserted by tests/test_traceability.py inside the unittest run, not listed separately here."]
+    },
+    {
+      "id": "T-SEC-01 (M0 part)",
+      "result": "pass",
+      "scanner": {"name": "gitleaks", "version": "8.30.1", "binary_sha256_matches_gitleaks_toml": true},
+      "synthetic_shapes": "tests/test_secret_scan.py passed inside the unittest run with gitleaks installed: 10 of 10 shapes reported by the recorder and by gitleaks",
+      "tree_scan": {"scope": "the tracked files of the assignment at the revision above (the standalone copy)", "command": "gitleaks dir . --config .gitleaks.toml --redact=100 --no-banner", "findings": 0},
+      "history_scan": {"scope": "commits that touch the assignment directory", "command": "gitleaks git . --config assignment3/.gitleaks.toml --redact=100 --no-banner --log-opts=\"-- assignment3\"", "commits_scanned": 31, "findings": 0},
+      "gitignore_review": "Read in full. It ignores .env and .env.* except .env.example, credential and key file patterns, auth.json, google_token.json, tailscaled.state, .artifacts/, virtual environments and caches. git ls-files lists 0 paths matching .env, auth.json or .artifacts.",
+      "limits": ["The scope is tracked content. Ignored local state under .artifacts/ holds live local sign-in state and is deliberately outside the scan; the audit counted 1421 findings there when the whole directory was scanned, values not inspected."]
+    },
+    {
+      "id": "T-SEC-21 (M0 part)",
+      "result": "pass",
+      "detail": "IMPLEMENTATION_PLAN.md Section 10 has 12 credential rows (ADR 0024 added the Tavily key); every Created and Last health check cell reads 'to fill'; 0 values. The criterion wording was changed from 11 to 12 by ADR 0024 in this work unit.",
+      "limits": ["Counted by a script over the table in this session; no test asserts the count."]
+    },
+    {
+      "id": "T-DOC-06 (M0 part)",
+      "result": "pass by review, with one stated limit",
+      "kind": "review by the coordinating agent",
+      "conflicts": [
+        {"id": "C1", "status": "resolved"},
+        {"id": "C2", "status": "resolved by ADR 0018"},
+        {"id": "C3", "status": "resolved by ADR 0006; partly verified in M1"},
+        {"id": "C4", "status": "resolved by ADR 0002; partly verified, rest owed at M7"},
+        {"id": "C5", "status": "resolved by ADR 0005"},
+        {"id": "C6", "status": "resolved by ADR 0010"},
+        {"id": "C7", "status": "resolved by ADR 0007"},
+        {"id": "C8", "status": "OPEN with ADR 0027"}
+      ],
+      "conflicts_with_resolution_or_open_mark_and_adr": "8 of 8",
+      "recommendation_rows": "76 requirement rows carry the type recommendation; the type column is the only place a row states whether it is graded, and no recommendation row is typed must, full-credit or trap",
+      "setup_order": "The ten-step order of row DEP-38 (pin platform, offline tests on synthetic services, real cloud request, real Gemma request, test integrations, Ollama via Serve, GCP resources, deploy the instance, persistence and outage tests and soak, 48-hour window) is mirrored by the milestone order M1 (pin and spikes), M2 to M6 (build against fakes), M7 (deploy), M8 (deployed acceptance), M9 (window).",
+      "limits": ["The setup-order statement is about the plan. The order actually followed differs in one place: integrations with the real Google and Telegram accounts were not tested before M3 was built (ADR 0022).", "Whether each of the 76 rows is truly ungraded in the handout was not re-derived from the handout files in this review."]
+    }
+  ],
+  "exit_statements": [
+    {"statement": "Every extracted handout row has a requirement ID, at least one defined check and a milestone; the traceability test passes", "result": "pass", "basis": "tests/test_traceability.py inside the unittest and pytest runs above"},
+    {"statement": "Owner prerequisites table lists every account, key and sign-in with its lead time", "result": "pass by review", "basis": "IMPLEMENTATION_PLAN.md Section 9 has 18 rows, each with a lead-time cell; the Tavily key row was added by ADR 0024", "limits": ["Completeness was checked against the credentials named in the code, .env.example and the ADRs, not proven."]},
+    {"statement": "Credential-expiry ledger template lists 12 credentials and holds 0 values", "result": "pass", "basis": "T-SEC-21 above"}
+  ],
+  "owner_gates": [
+    {"gate": "ADRs 0001 to 0015 confirmed or amended", "state": "ADR 0013 closed by ADR 0018; ADR 0015 amended by ADR 0026"},
+    {"gate": "ADR 0016", "state": "decided by the owner, ADR 0025"},
+    {"gate": "Root CI workflow and root AGENTS.md pull request", "state": "merged, planning/evidence/m0-merge-outcomes-20261111.json"},
+    {"gate": "Year, due time and timezone", "state": "timezone stated by the owner (Pacific, ADR 0026); year and time of day remain the recorded reading and are checked against the course site before upload"}
+  ],
+  "not_covered": ["The M8 parts of T-SEC-21 and the M10 parts of T-SUB-08, T-DOC-06 and T-SEC-01 belong to those milestones.", "This file was written on an unmerged branch; the results hold for the revision named above."]
+}

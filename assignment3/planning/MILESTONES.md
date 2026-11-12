@@ -1,7 +1,7 @@
 # Milestones
 
 - Written at (UTC): 2026-11-11T10:16:28Z; revised after the M0 review at
-  2026-11-11T10:34:15Z. Stage: M0 planning.
+  2026-11-11T10:34:15Z. Written in M0; M1 to M3 are merged and none is marked complete (see the "Open after merge" notes).
 - Stable definitions live in `milestones.json` (no status field). State comes only
   from milestone events, and `STATUS.md` is generated. A milestone is complete
   only when every exit check listed here passes with linked evidence. A deferred
@@ -12,7 +12,7 @@
   deployed later). M10 re-audits everything (T-SUB-07).
 - The code freeze is at the end of M8. The public skill is published in M3. The
   48-hour window is M9 and must start by about 2026-11-15 for the recorded due
-  date of 2026-11-17 (time assumed 23:59 US Pacific; one grace day). The dates are
+  date of 2026-11-17 (Pacific Time by owner statement, ADR 0026; 23:59 is the working time of day; one grace day). The dates are
   recorded facts and never a reason to cut scope or a check (ADR 0015).
 
 | ID | Milestone | Rubric weight mainly carried | Depends on |
@@ -39,14 +39,14 @@
 - Exit statements:
   - Every extracted handout row has a requirement ID, at least one defined check and a milestone; the traceability test passes.
   - Owner prerequisites table lists every account, key and sign-in with its lead time.
-  - Credential-expiry ledger template lists 11 credentials and holds 0 values.
+  - Credential-expiry ledger template lists 12 credentials and holds 0 values.
 - Exit checks (4): T-SUB-08, T-DOC-06, T-SEC-01, T-SEC-21.
 - Owner gates:
-  - Confirm or amend ADRs 0001 to 0015; ADR 0013 stays OPEN until the instructor answers.
-  - Decide ADR 0016 (design note N4): the exact em dash in the attribution formats with an explicit ASCII exemption, or the ASCII hyphen with a stated substitution.
+  - Confirm or amend ADRs 0001 to 0015; ADR 0013 (restart cadence) was closed by ADR 0018 on 2026-11-11: the owner adopted the provisional plan and chose not to ask the instructor.
+  - Done 2026-11-11: ADR 0016 (design note N4) decided by the owner in ADR 0025: ASCII hyphen in every attribution format, no substitution statement.
   - Approve or decline the root-level CI workflow branch (ADR 0014).
   - Approve a separate root branch and PR that updates root `AGENTS.md`: Assignment 3 has local instructions in `assignment3/AGENTS.md`; A3 PRs merge after the A3 CI workflow passes on the exact head (ADR 0014); the published custom skill is the single public exception (ADR 0008). Until then the root file still says Assignment 3 is unknown, which contradicts this package.
-  - Confirm the year, due time and timezone (assumed 23:59 US Pacific on 2026-11-17).
+  - Partly done 2026-11-11: the owner stated that the deadline is in Pacific Time (ADR 0026). The year and the time of day (working value 23:59 on 2026-11-17) are not in the owner's own words; the owner checks them against the course site before upload.
   - Done 2026-11-11: the coordinating agent confirmed the first four prompt translations in `prompts/` against the original messages and recorded their ledger events.
 
 ## M1 Risk spikes with numeric gates
@@ -62,12 +62,16 @@
   - Every spike gate passes with its numbers recorded, or the dependent design item is re-decided in a new ADR before any evidence is collected.
   - Hermes tag v0.22.7, its commit and the Python 3.14 base confirmed.
   - If the Gemma latency gate misses, the model is gemma4:e2b before any evidence is collected.
-- Exit checks (21): T-ROUTE-13, T-ROUTE-14, T-ROUTE-15, T-ROUTE-16, T-SEC-19, T-SEC-17, T-DEP-01, T-DEP-02, T-ADV-01, T-SKILL-03, T-REL-08, T-SEC-12, T-PRO-14, T-PRO-12, T-ROUTE-23, T-ROUTE-19, T-ROUTE-20, T-SEC-13, T-DEP-16, T-DOC-08, T-DEP-15.
+- Exit checks (20; T-DEP-01 moved to M7 and four checks split with M7 by ADR 0028): T-ROUTE-13, T-ROUTE-14, T-ROUTE-15, T-ROUTE-16, T-SEC-19, T-SEC-17, T-DEP-02, T-ADV-01, T-SKILL-03, T-REL-08, T-SEC-12, T-PRO-14, T-PRO-12, T-ROUTE-23, T-ROUTE-19, T-ROUTE-20, T-SEC-13, T-DEP-16, T-DOC-08, T-DEP-15.
 - Owner gates:
   - Create the accounts, keys and sign-ins of plan Section 9 (NVIDIA, Tailscale, Google test account and OAuth client, Telegram bots, GCP project, ChatGPT sign-ins).
   - Approve the cost of the spike resources before they are created.
-  - Ask the instructor about the restart cadence (ADR 0013).
+  - Restart cadence: no instructor question; the owner adopted the plan of ADR 0013 in ADR 0018 (three-hour planned restarts during the 48-hour window, switch outside the image and the instance configuration, paused before the video recording and through grading and regrades). The switch mechanism and the restart duration are unverified until M7.
   - Sign in to the test account from two new device and network pairs (T-DEP-15).
+- Open after merge (2026-11-11): M1 is not complete. ADR 0022 lists, gate by
+  gate, what the spikes measured, what is missing and where each part is now
+  owed, plus the open owner items. Carrying a check forward does not pass it;
+  the 21 exit checks above are unchanged.
 
 ## M2 Routing proxy
 
@@ -82,6 +86,10 @@
   - The four scripted video prompts route local, cloud, cloud by fallback, local.
   - No message text and no credential in any log line.
 - Exit checks (14): T-DOC-03, T-ROUTE-01, T-ROUTE-02, T-ROUTE-03, T-ROUTE-04, T-ROUTE-05, T-ROUTE-06, T-ROUTE-07, T-ROUTE-08, T-ROUTE-09, T-ROUTE-10, T-ROUTE-11, T-ROUTE-12, T-REL-07.
+- Open after merge (2026-11-11): M2 is not complete. ADR 0023 classifies the
+  differences between the plan rows and the built proxy: work still owed
+  (class C), deviations that need the owner (class D, including NVIDIA NIM)
+  and the live gaps not yet tested. The 14 exit checks above are unchanged.
 
 ## M3 Skills and public skill publication
 
@@ -98,6 +106,10 @@
 - Owner gates:
   - Approve the publication of the public skill repository explicitly at that moment (ADR 0008).
   - Confirm the skill is original work.
+- Open after merge (2026-11-11): M3 is not complete. Per
+  `evidence/m0-m3-progress-audit-20261111.json`: live Google and Tavily checks,
+  the T-SEC-18 draft-unsent check, a container fresh install or an accepted
+  deviation, the owner originality statement and the collaborator check.
 
 ## M4 Security and attack suite
 
@@ -153,7 +165,7 @@
   - The instance is an Instance resource, reachable on its public URL with the API server key, and unauthenticated chat requests get HTTP 401.
   - The fault matrix passes with fakes: 44 of 44 cells.
   - Persistence drill passes; restart duration 95th percentile recorded.
-- Exit checks (30): T-DOC-03, T-DEP-01, T-SKILL-03, T-SEC-07, T-SEC-01, T-DEP-03, T-DEP-04, T-REL-02, T-REL-09, T-REL-04, T-DEP-13, T-DEP-05, T-DEP-07, T-DEP-08, T-REL-12, T-DEP-06, T-SEC-16, T-SEC-10, T-SEC-09, T-SEC-15, T-DEP-09, T-MEM-09, T-MEM-08, T-MEM-01, T-REL-05, T-DEP-11, T-DEP-14, T-REL-03, T-DOC-08, T-INT-01.
+- Exit checks (34; the last four carry the parts moved from M1 by ADR 0028): T-DOC-03, T-DEP-01, T-SKILL-03, T-SEC-07, T-SEC-01, T-DEP-03, T-DEP-04, T-REL-02, T-REL-09, T-REL-04, T-DEP-13, T-DEP-05, T-DEP-07, T-DEP-08, T-REL-12, T-DEP-06, T-SEC-16, T-SEC-10, T-SEC-09, T-SEC-15, T-DEP-09, T-MEM-09, T-MEM-08, T-MEM-01, T-REL-05, T-DEP-11, T-DEP-14, T-REL-03, T-DOC-08, T-INT-01, T-DEP-02, T-REL-08, T-ROUTE-15, T-ROUTE-19.
 - Owner gates:
   - Approve the deployment cost and set the billing budget alert.
   - Sign in to ChatGPT on the cloud instance (separate from the laptop sign-in).
@@ -175,7 +187,7 @@
 - Exit checks (45): T-DOC-03, T-ROUTE-15, T-REL-08, T-PRO-12, T-ROUTE-08, T-REL-07, T-SEC-08, T-SEC-05, T-SEC-06, T-MEM-05, T-MEM-07, T-MEM-06, T-PRO-04, T-PRO-06, T-PRO-07, T-PRO-10, T-PRO-05, T-PRO-08, T-PRO-13, T-REL-04, T-DEP-06, T-MEM-08, T-MEM-01, T-REL-05, T-REL-03, T-ROUTE-17, T-ROUTE-18, T-ROUTE-19, T-ROUTE-20, T-ROUTE-22, T-SEC-13, T-DEP-16, T-DEP-10, T-REL-10, T-REL-01, T-MEM-13, T-REL-06, T-SKILL-02, T-MEM-11, T-MEM-15, T-DEP-12, T-SEC-21, T-SUB-09, T-VID-01, T-MEM-12.
 - Grader tasks: GT-01, GT-02, GT-03, GT-04, GT-05, GT-06, GT-07, GT-08, GT-09, GT-10, GT-11, GT-12, GT-13, GT-14, GT-15, GT-16, GT-17, GT-18, GT-19, GT-20, GT-21, GT-22, GT-23, GT-24, GT-25, GT-26, each with the laptop on and off.
 - Owner gates:
-  - Record the instructor's answer on the restart cadence, or its absence, before the freeze (ADR 0013).
+  - Restart cadence (ADR 0018, which closes ADR 0013; no instructor answer is awaited): before the freeze, confirm that the README states the three-hour planned restarts, the switch outside the image and the instance configuration, the pause before the video recording and through grading and regrades, and the basis in both handouts.
   - Provide the regrade close date for the expiry check.
   - Conflict C8 (video inside the ZIP or separate upload only) answered by the instructor, or its absence recorded, before the ZIP is built.
   - Approve the seed schedule that keeps the test accounts populated until regrades close (T-PRO-13).

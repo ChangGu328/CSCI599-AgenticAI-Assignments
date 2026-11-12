@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0022-m1-spike-gates-carried-forward.md",
+      "sha256": "fa946b420df96b732aed8b7eb417873ece0ff071653325772aeb96284411189a"
+    }
+  ],
+  "git_commit": "c61b10cf84b2f5984acdeed5520d15ad1817f732",
+  "id": "01794440744794539000-5b98a57b15ae",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0022: M1 spike gates carried forward gate by gate; nothing marked passed, M1 stays not complete",
+  "timestamp_utc": "2026-11-11T23:45:44.794559+00:00"
+}
