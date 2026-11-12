@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-laptop-reruns-20261112.json",
+      "sha256": "ac8cb9bc770aa09c55fd62c1fb7fcb67671307ece385ab522c517ba0c0ce100e"
+    }
+  ],
+  "git_commit": "7dd3566ef87eb56085a9d9542d2a0172c99556b9",
+  "id": "01794490662493679000-e5782ac6411a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M1 laptop reruns with the merged router: stop and start detected within 35 s in 10 of 10 trials each way; proxy batch 10 of 10 with saved sandbox controls; 2 request schemas and the local wire path stored; not re-checked by a second agent",
+  "timestamp_utc": "2026-11-12T13:37:42.493693+00:00"
+}
