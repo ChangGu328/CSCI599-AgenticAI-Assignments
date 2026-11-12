@@ -54,9 +54,10 @@ not later changes.
 | [0025](decisions/0025-attribution-separator-ascii-hyphen.md) | Attribution separator is the ASCII hyphen, no substitution statement | accepted; owner decision |
 | [0026](decisions/0026-deadline-timezone-pacific.md) | The deadline is in Pacific Time | accepted; timezone owner-stated, year and time of day still the recorded reading |
 | [0027](decisions/0027-video-placement-open.md) | Where the video goes (conflict C8) | proposed; open |
+| [0028](decisions/0028-m7-stack-checks-moved-from-m1.md) | M1 check parts that need the M7 stack move to M7 | accepted; owner decision, the exact list is the agent's reading |
 | [0030](decisions/0030-skills-as-a-hermes-plugin.md) | Five skills delivered as one Hermes plugin; search through Tavily | accepted as an agent design under ADR 0009; the search backend may still change |
 
-Numbers 0028, 0029 and 0031 to 0039 are unused. M2 and M3 ran in parallel, and
+Numbers 0029 and 0031 to 0039 are unused. M2 and M3 ran in parallel, and
 to avoid collisions M2 kept the range 0021 to 0029 and M3 was given 0030 to 0039
 (`prompts/2026-11-11T131105Z-start-m3-in-parallel-with-m2.md`, agent
 interpretation). The status column is a summary; the ADR file governs.

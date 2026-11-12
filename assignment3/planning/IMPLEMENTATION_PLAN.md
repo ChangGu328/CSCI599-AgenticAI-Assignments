@@ -16,7 +16,7 @@
   the repository. The description and its rubric are the authority; where the
   later local-Gemma handout replaces a rule (for example the video format), the
   later file governs.
-- Decisions: ADRs 0001 to 0027 and 0030 in `decisions/`. ADR 0013 (restart
+- Decisions: ADRs 0001 to 0028 and 0030 in `decisions/`. ADR 0013 (restart
   cadence) is closed by ADR 0018. ADR 0016 (attribution separator) is closed by ADR 0025 (ASCII hyphen).
   ADR 0027 (video placement, conflict C8) is open.
 - Companion files: `MILESTONES.md` (gates), `REQUIREMENTS.md` (clause ->

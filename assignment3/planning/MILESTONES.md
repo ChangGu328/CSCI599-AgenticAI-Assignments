@@ -62,7 +62,7 @@
   - Every spike gate passes with its numbers recorded, or the dependent design item is re-decided in a new ADR before any evidence is collected.
   - Hermes tag v0.22.7, its commit and the Python 3.14 base confirmed.
   - If the Gemma latency gate misses, the model is gemma4:e2b before any evidence is collected.
-- Exit checks (21): T-ROUTE-13, T-ROUTE-14, T-ROUTE-15, T-ROUTE-16, T-SEC-19, T-SEC-17, T-DEP-01, T-DEP-02, T-ADV-01, T-SKILL-03, T-REL-08, T-SEC-12, T-PRO-14, T-PRO-12, T-ROUTE-23, T-ROUTE-19, T-ROUTE-20, T-SEC-13, T-DEP-16, T-DOC-08, T-DEP-15.
+- Exit checks (20; T-DEP-01 moved to M7 and four checks split with M7 by ADR 0028): T-ROUTE-13, T-ROUTE-14, T-ROUTE-15, T-ROUTE-16, T-SEC-19, T-SEC-17, T-DEP-02, T-ADV-01, T-SKILL-03, T-REL-08, T-SEC-12, T-PRO-14, T-PRO-12, T-ROUTE-23, T-ROUTE-19, T-ROUTE-20, T-SEC-13, T-DEP-16, T-DOC-08, T-DEP-15.
 - Owner gates:
   - Create the accounts, keys and sign-ins of plan Section 9 (NVIDIA, Tailscale, Google test account and OAuth client, Telegram bots, GCP project, ChatGPT sign-ins).
   - Approve the cost of the spike resources before they are created.
@@ -165,7 +165,7 @@
   - The instance is an Instance resource, reachable on its public URL with the API server key, and unauthenticated chat requests get HTTP 401.
   - The fault matrix passes with fakes: 44 of 44 cells.
   - Persistence drill passes; restart duration 95th percentile recorded.
-- Exit checks (30): T-DOC-03, T-DEP-01, T-SKILL-03, T-SEC-07, T-SEC-01, T-DEP-03, T-DEP-04, T-REL-02, T-REL-09, T-REL-04, T-DEP-13, T-DEP-05, T-DEP-07, T-DEP-08, T-REL-12, T-DEP-06, T-SEC-16, T-SEC-10, T-SEC-09, T-SEC-15, T-DEP-09, T-MEM-09, T-MEM-08, T-MEM-01, T-REL-05, T-DEP-11, T-DEP-14, T-REL-03, T-DOC-08, T-INT-01.
+- Exit checks (34; the last four carry the parts moved from M1 by ADR 0028): T-DOC-03, T-DEP-01, T-SKILL-03, T-SEC-07, T-SEC-01, T-DEP-03, T-DEP-04, T-REL-02, T-REL-09, T-REL-04, T-DEP-13, T-DEP-05, T-DEP-07, T-DEP-08, T-REL-12, T-DEP-06, T-SEC-16, T-SEC-10, T-SEC-09, T-SEC-15, T-DEP-09, T-MEM-09, T-MEM-08, T-MEM-01, T-REL-05, T-DEP-11, T-DEP-14, T-REL-03, T-DOC-08, T-INT-01, T-DEP-02, T-REL-08, T-ROUTE-15, T-ROUTE-19.
 - Owner gates:
   - Approve the deployment cost and set the billing budget alert.
   - Sign in to ChatGPT on the cloud instance (separate from the laptop sign-in).

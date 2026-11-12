@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-12T000421Z-move-m7-stack-checks-two-bots-local-live-go-ahead.md",
+      "sha256": "620083f037fcb0734c4f1dc64db39c758fa55298f0725d8d73de4d3bbe02abfb"
+    }
+  ],
+  "git_commit": "c7b03b71f819a0b490d93c876fe3d1f0c6356cb1",
+  "id": "01794441941039335000-dfcded43ad44",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner agreed to move the M7-stack checks from M1 to M7, reported two Telegram bots, and gave the go-ahead for laptop-only live checks",
+  "timestamp_utc": "2026-11-12T00:05:41.039356+00:00"
+}

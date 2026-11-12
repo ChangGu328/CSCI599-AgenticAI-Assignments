@@ -12,7 +12,7 @@ are the current record; this section is a summary.
 What exists in the tree:
 
 - `planning/`: requirements, test plan, implementation plan, decision records
-  (ADRs 0001 to 0027 and 0030), prompt records, the event ledger and evidence.
+  (ADRs 0001 to 0028 and 0030), prompt records, the event ledger and evidence.
 - `src/a3_router/`: the routing proxy that chooses between the local and the
   cloud model for each user turn.
 - `a3_assistant/`: the Hermes skills plugin (calendar, email, web search,

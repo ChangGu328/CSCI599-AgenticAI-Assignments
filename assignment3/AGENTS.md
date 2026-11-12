@@ -29,7 +29,7 @@ copied out of the semester repository into an otherwise empty directory.
   - No milestone is marked complete, because exit checks remain open. See
     ADR 0022 (M1 gates carried forward), ADR 0023 (router and plan differences)
     and `planning/evidence/m0-m3-progress-audit-20261111.json`.
-  - Decisions are ADRs 0001 to 0027 and 0030. Numbers 0028, 0029 and 0031 to
+  - Decisions are ADRs 0001 to 0028 and 0030. Numbers 0029 and 0031 to
     0039 are unused: the ranges were reserved for parallel work units.
   - ADR 0013 (restart cadence) is closed by ADR 0018. ADR 0016 (em dash or
     hyphen in the attribution formats) is closed by ADR 0025: ASCII hyphen. ADR
