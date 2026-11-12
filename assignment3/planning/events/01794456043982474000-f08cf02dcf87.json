@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-12T020500Z-push-merge-continue-m1-m3-fork-m4-m5.md",
+      "sha256": "e2fad083a55b002e5937ed2d27104413f4fb96256caace75dc3bae8d559a44ba"
+    }
+  ],
+  "git_commit": "fef504eddb93da7f28508c49a7c640129fb2b54a",
+  "id": "01794456043982474000-f08cf02dcf87",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved push and PR merge of the two evidence branches, continued M1 to M3 acceptance work, and two forked worktree sessions for M4 and M5",
+  "timestamp_utc": "2026-11-12T04:00:43.982496+00:00"
+}

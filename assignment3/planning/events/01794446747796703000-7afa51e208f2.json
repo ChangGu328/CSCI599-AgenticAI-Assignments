@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-12T012537Z-lengthen-ollama-keep-alive-and-rerun.md",
+      "sha256": "fc72170d30f0afa3be9e3be1befc5282315b9aa6b9b28c7412f8eb0d3b8d0f25"
+    }
+  ],
+  "git_commit": "831ad63260ea663d62b305398bcea757d463cf0b",
+  "id": "01794446747796703000-7afa51e208f2",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved setting the Ollama keep-alive to 60 minutes on the laptop and rerunning the two model-stays-loaded checks",
+  "timestamp_utc": "2026-11-12T01:25:47.796725+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-local-live-checks-20261112.json",
+      "sha256": "a4e5965e3f612ac05cd466871fb9df1e0f124f999a534dbd06f0effcc5ad5a8f"
+    }
+  ],
+  "git_commit": "b0c86d140ab19e1fd997f92affffa34ed0d2b651",
+  "id": "01794446555997006000-ea6f1781ff91",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M1 laptop-only live checks run and independently re-checked against raw files: 0 rows contradicted; misses on model keep-alive (5 min default), swap growth, consecutive-minute cron slots; partials and not-run rows kept as such; no check rounded to pass",
+  "timestamp_utc": "2026-11-12T01:22:35.997018+00:00"
+}

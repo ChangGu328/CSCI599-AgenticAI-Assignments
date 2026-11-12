@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-google-account-group-20261112.json",
+      "sha256": "b9be257c6a6409657fe98f2c3d1363223a24779d1819710aea17bac7de476036"
+    }
+  ],
+  "git_commit": "dd3598a0fc0b4568f054f91f506a34699f88cd21",
+  "id": "01794446037822220000-47ed3f3dc730",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Google test-account group facts recorded as owner-reported and side-session-observed; not verified by the coordinating agent; no check marked passed",
+  "timestamp_utc": "2026-11-12T01:13:57.822233+00:00"
+}

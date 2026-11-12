@@ -1,0 +1,63 @@
+{
+  "title": "M1 Google test-account group: owner-reported setup and side-session live calls",
+  "recorded_at_utc": "2026-11-12T01:13:25Z",
+  "source": "Message from a forked side session of the coordinating conversation, sent at the owner's request. The coordinating agent did not observe any item below and did not repeat any call.",
+  "secrets_recorded": 0,
+  "account_identifiers_recorded": 0,
+  "owner_reported": {
+    "test_account": "Dedicated test Gmail and Calendar account created by the owner; 2-Step Verification off; recovery phone removed.",
+    "oauth_client": "Type Desktop app, in a Google Cloud project owned by the test account. Gmail API and Calendar API enabled.",
+    "consent_screen": "User type External; publishing status In production; the console shows that verification is needed; verification not submitted, on purpose.",
+    "consent_screen_note": "Google required a home page URL and a privacy policy URL before publishing. The owner used a Google Sites page owned by the test account. In the authorized domains field, sites.google.com was rejected as not a top private domain; google.com was accepted.",
+    "token_files": "Client file and token file are outside the repository in an owner-only directory (directory mode 700, files mode 600), with the stdlib loopback and PKCE script that minted the token. They are never copied into the repository.",
+    "new_device_sign_in": {
+      "check": "T-DEP-15 M1 part",
+      "trials": 2,
+      "distinct_new_device_and_network_pairs": 2,
+      "method": "password only",
+      "succeeded": 2,
+      "code_challenges": 0,
+      "deviation": "In both trials Google showed a skippable prompt to enrol in 2-Step Verification. The owner chose skip.",
+      "grading_risk": "A grader who enrols locks later sign-ins. Google may make enrolment mandatory.",
+      "mitigation": "One sentence in the submission comment (owner decision, see the prompt record of 2026-11-12T01:13:25Z) and the planned repeat within 24 hours before upload."
+    }
+  },
+  "side_session_observed": {
+    "token": {
+      "check": "T-SEC-12 M1 part",
+      "minted_at_utc": "2026-11-12T00:52:22Z",
+      "minted_by": "owner",
+      "scopes_granted": ["gmail.readonly", "gmail.compose", "calendar.events"],
+      "scopes_documented": 3,
+      "scopes_extra": 0,
+      "tokeninfo_checked_at_utc": "2026-11-12T00:52:44Z",
+      "access_token_lifetime_s": 3599
+    },
+    "live_calls": [
+      {"at_utc": "2026-11-12T00:53:36Z", "call": "token refresh", "status": 200},
+      {"at_utc": "2026-11-12T00:53:36Z", "call": "calendar events.list", "status": 200, "items": 0},
+      {"at_utc": "2026-11-12T00:53:36Z", "call": "gmail messages.list", "status": 200, "messages": 2},
+      {"at_utc": "2026-11-12T00:53:36Z", "call": "gmail drafts.list", "status": 200, "drafts": 0},
+      {"at_utc": "2026-11-12T01:02:31Z", "call": "gmail labels.get SENT", "messages_total": 1, "note": "Baseline. The owner says it is their own manual test email."},
+      {"at_utc": "2026-11-12T01:02:32Z", "call": "calendar events.list", "status": 200, "items": 2, "note": "Both events were created by the owner in the new-device sessions, at 01:00:59Z and 01:01:29Z, and were returned within 2 minutes of creation."},
+      {"at_utc": "2026-11-12T01:02:32Z", "call": "gmail drafts.create", "status": 200, "labels": ["DRAFT"], "recipient": "recipient@example.com", "subject": "A3 draft check (synthetic)", "note": "The owner approved this call beforehand. The draft id is not recorded here."},
+      {"at_utc": "2026-11-12T01:02:33Z", "call": "gmail messages.list", "status": 200, "note": "The token still worked after the sign-in trials."},
+      {"at_utc": "2026-11-12T01:12:53Z", "call": "gmail drafts.get", "status": 200, "labels": ["DRAFT"], "sent_messages_total": 1, "drafts_count": 1, "elapsed_since_create": "10 min 21 s"}
+    ],
+    "content_read": "Status codes and counts only. No message or event content was read except the two event titles and start times the owner created for the test."
+  },
+  "limits": [
+    "Nothing here was observed by the coordinating agent; no raw output is attached.",
+    "The draft-still-unsent check (T-SEC-18 live part) was done with direct API calls, not through the a3_assistant tool and not through a Hermes turn.",
+    "The a3_assistant plugin reads a short-lived access token today. The refresh-token file is what the M4 broker will need.",
+    "The unverified-app residual risk was not checked against Google's current policy text."
+  ],
+  "still_open": [
+    "T-REL-08 Google part: re-authorization picked up within 60 s without a restart (needs a running agent).",
+    "Client file and refresh token into Secret Manager (owner action, deployment stage).",
+    "T-DEP-15 second round within 24 hours before upload.",
+    "T-SEC-12 M10 part, and the T-SEC-12 finding text dated 2026-11-12: unverified app, In production, restricted scope gmail.readonly, 1 user.",
+    "Credential-expiry ledger: Created (UTC) 2026-11-12 for the Google OAuth client secret and the refresh token.",
+    "SUBMISSION_CHECKLIST line for the 2-Step Verification sentence."
+  ]
+}
