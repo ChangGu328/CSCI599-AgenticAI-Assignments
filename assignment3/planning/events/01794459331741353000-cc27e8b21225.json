@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-router-fixes-20261112.json",
+      "sha256": "fe68198f2c6945951eed075c8a5549234bcfc7af8823c3934dc8705b11226c39"
+    }
+  ],
+  "git_commit": "9e30cd3488da301744dbb41f3d1f839ad79fdad5",
+  "id": "01794459331741353000-cc27e8b21225",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Router fixes: total deadline, probe confirmation, README routing section with doc tests, added test assertions; 331 tests pass; T-ROUTE-10 10 s clause, T-ROUTE-23 and T-PRO-12 source clause still not met",
+  "timestamp_utc": "2026-11-12T04:55:31.741369+00:00"
+}

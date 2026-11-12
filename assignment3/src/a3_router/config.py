@@ -33,8 +33,11 @@ DEFAULTS: dict[str, str] = {
     "A3_LOCAL_REQUEST_TIMEOUT_SECONDS": "120",
     "A3_CONNECT_TIMEOUT_SECONDS": "4",
     "A3_STREAM_IDLE_TIMEOUT_SECONDS": "600",
+    "A3_TOTAL_DEADLINE_SECONDS": "95",
     "A3_PROBE_INTERVAL_SECONDS": "30",
-    "A3_PROBE_TIMEOUT_SECONDS": "5",
+    "A3_PROBE_TIMEOUT_SECONDS": "2",
+    "A3_PROBE_FAILURE_THRESHOLD": "2",
+    "A3_PROBE_RETRY_SECONDS": "0.5",
     "A3_TURN_PIN_TTL_SECONDS": "1800",
     "A3_TURN_PIN_MAX_ENTRIES": "512",
     "A3_SIMULATE_429": "0",
@@ -42,7 +45,14 @@ DEFAULTS: dict[str, str] = {
     "A3_BUILD_ID": "dev",
 }
 
+# The probe defaults are chosen together (ADR 0031): interval + retry + two
+# probe timeouts is the longest a silent host goes unreported, and it must stay
+# inside 35 s (T-ROUTE-19): 30 + 0.5 + 2 * 2 = 34.5.
 MAX_PROBE_TIMEOUT_SECONDS = 5.0
+# One proxied call, with its failover, never waits longer than this for a reply
+# to start (T-REL-07); a watchdog enforces it from the proxy handshake to the
+# accepted reply head. A larger setting is rejected.
+MAX_TOTAL_DEADLINE_SECONDS = 100.0
 REASONING_EFFORTS = ("minimal", "low", "medium", "high")
 _TRUE_WORDS = frozenset({"1", "true", "yes", "on"})
 _FALSE_WORDS = frozenset({"", "0", "false", "no", "off"})
@@ -68,8 +78,11 @@ class Settings:
     local_request_timeout_seconds: float
     connect_timeout_seconds: float
     stream_idle_timeout_seconds: float
+    total_deadline_seconds: float
     probe_interval_seconds: float
     probe_timeout_seconds: float
+    probe_failure_threshold: int
+    probe_retry_seconds: float
     turn_pin_ttl_seconds: float
     turn_pin_max_entries: int
     simulate_429: bool
@@ -212,8 +225,13 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         ),
         connect_timeout_seconds=reader.number("A3_CONNECT_TIMEOUT_SECONDS", 0.05, 30.0),
         stream_idle_timeout_seconds=reader.number("A3_STREAM_IDLE_TIMEOUT_SECONDS", 0.05, 7200.0),
+        total_deadline_seconds=reader.number(
+            "A3_TOTAL_DEADLINE_SECONDS", 0.05, MAX_TOTAL_DEADLINE_SECONDS
+        ),
         probe_interval_seconds=reader.number("A3_PROBE_INTERVAL_SECONDS", 0.01, 3600.0),
         probe_timeout_seconds=probe_timeout,
+        probe_failure_threshold=reader.integer("A3_PROBE_FAILURE_THRESHOLD", 1, 10),
+        probe_retry_seconds=reader.number("A3_PROBE_RETRY_SECONDS", 0.01, 3600.0),
         turn_pin_ttl_seconds=reader.number("A3_TURN_PIN_TTL_SECONDS", 1.0, 86400.0),
         turn_pin_max_entries=reader.integer("A3_TURN_PIN_MAX_ENTRIES", 1, 100_000),
         simulate_429=reader.flag("A3_SIMULATE_429"),

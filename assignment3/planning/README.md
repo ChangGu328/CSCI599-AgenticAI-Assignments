@@ -56,8 +56,10 @@ not later changes.
 | [0027](decisions/0027-video-placement-open.md) | Where the video goes (conflict C8) | proposed; open |
 | [0028](decisions/0028-m7-stack-checks-moved-from-m1.md) | M1 check parts that need the M7 stack move to M7 | accepted; owner decision, the exact list is the agent's reading |
 | [0030](decisions/0030-skills-as-a-hermes-plugin.md) | Five skills delivered as one Hermes plugin; search through Tavily | accepted as an agent design under ADR 0009; the search backend may still change |
+| [0031](decisions/0031-probe-confirmation-deadline-scope-and-source-label.md) | Probe confirmation, total deadline scope, and the combined source label | agent decision awaiting owner review |
 
-Numbers 0029 and 0031 to 0039 are unused. M2 and M3 ran in parallel, and
+Numbers 0029 and 0032 to 0039 are unused. Number 0031 was taken by the
+router-fix branch after M3 finished. M2 and M3 ran in parallel, and
 to avoid collisions M2 kept the range 0021 to 0029 and M3 was given 0030 to 0039
 (`prompts/2026-11-11T131105Z-start-m3-in-parallel-with-m2.md`, agent
 interpretation). The status column is a summary; the ADR file governs.

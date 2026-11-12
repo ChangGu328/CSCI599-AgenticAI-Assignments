@@ -46,6 +46,43 @@ PRIVACY_POLICY_SENTENCE = (
     "answered by the cloud model and logged as privacy_sensitive_local_unavailable."
 )
 
+# Every case in which text the user marked private can reach the cloud backend,
+# as (name, description). The README lists exactly these and the tests assert
+# each one by name (T-ROUTE-06). This describes the behaviour; it does not
+# configure it.
+PRIVATE_TEXT_CLOUD_CASES: tuple[tuple[str, str], ...] = (
+    (
+        "private_turn_local_unavailable",
+        "A turn with a privacy marker in its latest or in an earlier user message is "
+        "decided while the local model is unavailable. Every call of that turn goes to "
+        "the cloud with the whole conversation, logged as "
+        f"{RULE_PRIVACY_LOCAL_UNAVAILABLE}.",
+    ),
+    (
+        "private_turn_local_failed",
+        "The local model was chosen for such a turn, but before that call or a later "
+        "call of the turn the local model had been reported unavailable (failed probes, "
+        "or a failed local call of any request), or the local call itself failed before "
+        "any byte of its reply reached the caller. That call and the rest of the turn "
+        "are answered by the cloud with the whole conversation; the route_result line "
+        f"shows {RULE_PRIVACY_LOCAL_UNAVAILABLE} with failover true.",
+    ),
+    (
+        "auxiliary_call_without_local",
+        "A helper call (for example title generation) made on a conversation that holds "
+        "private text goes to the cloud when the local model is unavailable or its call "
+        f"failed, logged as {RULE_AUXILIARY}. The privacy marker is not consulted for "
+        "helper calls.",
+    ),
+    (
+        "unmarked_private_text",
+        "Only user messages present in the request are checked for a marker. Private "
+        "content in tool output, email, web pages, assistant text or the system prompt, "
+        "user wording without a marker, and a marked message the caller no longer sends "
+        "are not recognized and follow the other rules, which can choose the cloud.",
+    ),
+)
+
 # Rule table in evaluation order: (rule, condition, target). For the README.
 RULE_TABLE: tuple[tuple[str, str, str], ...] = (
     (RULE_AUXILIARY, "helper call: no tools and a short system prompt", "local if up, else cloud"),

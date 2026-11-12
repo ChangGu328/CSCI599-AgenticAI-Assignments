@@ -6,8 +6,10 @@ No network and no server: requests are built in memory and passed through
 
 from __future__ import annotations
 
+import re
 import unittest
 from dataclasses import replace
+from pathlib import Path
 
 from a3_router import classify as c
 from a3_router import policy as p
@@ -119,8 +121,59 @@ CASES: list[tuple[str, str, p.StateSnapshot, str, str, str]] = [
 ]  # fmt: skip
 
 
+# (name, state, expected target, expected model): the title helper call in each state.
+AUX_CASES: list[tuple[str, p.StateSnapshot, str, str]] = [
+    ("helper call, local up", UP, "local", fakes.LOCAL_MODEL),
+    ("helper call, local down", DOWN, "cloud", "general-x"),
+    ("helper call, simulation on", UP_SIMULATED, "local", fakes.LOCAL_MODEL),
+    ("helper call, cooldown and local down", DOWN_COOLDOWN, "cloud", "general-x"),
+]
+
+README = Path(__file__).resolve().parents[2] / "README.md"
+
+
 def decide_text(text: str, state: p.StateSnapshot, settings: Settings = SETTINGS) -> p.Decision:
     return p.decide(c.classify(fakes.ask(text), HEADERS), state, settings)
+
+
+def auxiliary_props() -> c.TaskProperties:
+    return c.classify(fakes.title_request("Explain step by step"), {})
+
+
+def decided() -> list[tuple[str, c.TaskProperties, p.StateSnapshot, p.Decision]]:
+    """Every table case (main and helper calls) with the decision the code makes for it."""
+    rows = [(name, c.classify(fakes.ask(text), HEADERS), state) for name, text, state, *_ in CASES]
+    rows += [(name, auxiliary_props(), state) for name, state, _, _ in AUX_CASES]
+    return [(name, props, state, p.decide(props, state, SETTINGS)) for name, props, state in rows]
+
+
+def readme_rule_rows() -> list[tuple[int, str, str]]:
+    """(order, rule, target) of every row of the README rule table, as written there."""
+    table = README.read_text(encoding="ascii").split("<!-- routing-rule-table:begin -->")[1]
+    table = table.split("<!-- routing-rule-table:end -->")[0]
+    found = re.findall(r"^\| (\d+) \| `([a-z_]+)` \| .* \| ([a-z, ]+) \|$", table, re.MULTILINE)
+    return [(int(order), rule, target) for order, rule, target in found]
+
+
+def rule_matches(rule: str, props: c.TaskProperties, state: p.StateSnapshot) -> bool:
+    """The condition of one README row, written out independently of ``decide``."""
+    private = props.privacy or props.privacy_in_history
+    up = state.local_available
+    conditions = {
+        "auxiliary_task": props.is_auxiliary,
+        "privacy_sensitive": private and up,
+        "privacy_sensitive_local_unavailable": private and not up,
+        "long_context": props.est_prompt_tokens > SETTINGS.local_prompt_budget_tokens,
+        "reasoning_heavy": props.reasoning_heavy,
+        "tool_task": props.tool_task,
+        "cloud_rate_limited": (state.cloud_cooldown or state.simulate_429)
+        and up
+        and props.est_prompt_tokens <= SETTINGS.local_context_tokens,
+        "simple_task": props.simple and up,
+        "simple_task_local_unavailable": props.simple and not up,
+        "default_cloud": True,
+    }
+    return bool(conditions[rule])
 
 
 class RuleTableTest(unittest.TestCase):
@@ -133,9 +186,63 @@ class RuleTableTest(unittest.TestCase):
                 self.assertEqual(decision.model, model)
 
     def test_every_documented_rule_has_a_case(self) -> None:
-        covered = {rule for *_, rule, _ in CASES} | {"auxiliary_task"}
+        covered = {decision.rule for *_, decision in decided()}
         documented = {rule for rule, _, _ in p.RULE_TABLE} | {p.RULE_RATE_LIMIT_SIMULATED}
         self.assertEqual(documented - covered, set())
+
+    def test_every_rule_in_the_readme_table_has_a_case(self) -> None:
+        """T-ROUTE-01: the rules are read from README.md, and each case is counted
+        under the rule the code decides for it, helper calls included."""
+        in_readme = [rule for _, rule, _ in readme_rule_rows()]
+        self.assertEqual(len(in_readme), 10)
+        cases_per_rule = {rule: 0 for rule in in_readme}
+        for *_, decision in decided():
+            if decision.rule in cases_per_rule:
+                cases_per_rule[decision.rule] += 1
+        self.assertEqual({rule: n for rule, n in cases_per_rule.items() if n < 1}, {})
+        self.assertEqual(cases_per_rule["auxiliary_task"], len(AUX_CASES))
+
+    def test_readme_order_reproduces_the_decision_of_every_case(self) -> None:
+        """T-ROUTE-01: the order column of the README table is the order the code uses.
+
+        Each case is routed by the README alone: the first matching row in the
+        written order, then the redirect row as the README sentence describes
+        it. The result must equal what ``decide`` returns.
+        """
+        rows = readme_rule_rows()
+        self.assertEqual([order for order, _, _ in rows], list(range(1, 11)))
+        text = " ".join(README.read_text(encoding="ascii").split())
+        sentence = re.search(
+            r"Rows 1 to (\d+) and (\d+) to 10 are checked in this order and the first row "
+            r"that matches decides the turn\. Row (\d+) is then applied to a cloud result "
+            r"of rows ([0-9, or]+):",
+            text,
+        )
+        assert sentence is not None
+        redirect_order = int(sentence.group(3))
+        self.assertEqual((int(sentence.group(1)), int(sentence.group(2))),
+                         (redirect_order - 1, redirect_order + 1))  # fmt: skip
+        redirected_from = {int(number) for number in re.findall(r"\d+", sentence.group(4))}
+        by_order = {order: (rule, target) for order, rule, target in rows}
+        redirect_rule, redirect_target = by_order[redirect_order]
+        self.assertEqual((redirect_rule, redirect_target), ("cloud_rate_limited", "local"))
+        for order in redirected_from:
+            self.assertEqual(by_order[order][1], "cloud")
+        redirected = 0
+        for name, props, state, decision in decided():
+            with self.subTest(name):
+                order, rule, target = next(
+                    row for row in rows
+                    if row[0] != redirect_order and rule_matches(row[1], props, state)
+                )  # fmt: skip
+                if target == "local if up, else cloud":
+                    target = "local" if state.local_available else "cloud"
+                if order in redirected_from and rule_matches(redirect_rule, props, state):
+                    redirected += 1
+                    target = redirect_target
+                    rule = "rate_limit_simulated" if state.simulate_429 else redirect_rule
+                self.assertEqual((decision.target, decision.rule), (target, rule))
+        self.assertGreaterEqual(redirected, 6)
 
     def test_at_least_six_rules_change_the_target_without_a_flag(self) -> None:
         plain = [(rule, target) for _, _, state, target, rule, _ in CASES if state in (UP, DOWN)]
@@ -148,14 +255,10 @@ class RuleTableTest(unittest.TestCase):
         self.assertEqual(decide_text("What is 12 times 9?", UP).cloud_bound_rule, "")
 
     def test_auxiliary_call_goes_local_when_up_and_cloud_otherwise(self) -> None:
-        for state, target, model in (
-            (UP, "local", fakes.LOCAL_MODEL),
-            (DOWN, "cloud", "general-x"),
-            (UP_SIMULATED, "local", fakes.LOCAL_MODEL),
-            (DOWN_COOLDOWN, "cloud", "general-x"),
-        ):
-            with self.subTest(state=state):
-                props = c.classify(fakes.title_request("Explain step by step"), {})
+        self.assertEqual({state.local_available for _, state, _, _ in AUX_CASES}, {True, False})
+        for name, state, target, model in AUX_CASES:
+            with self.subTest(name):
+                props = auxiliary_props()
                 decision = p.decide(props, state, SETTINGS)
                 self.assertTrue(props.is_auxiliary)
                 self.assertEqual((decision.target, decision.rule), (target, "auxiliary_task"))
@@ -235,6 +338,35 @@ class ClassifierTest(unittest.TestCase):
             p.decide(props, DOWN, SETTINGS).rule, "privacy_sensitive_local_unavailable"
         )
 
+    def test_cues_only_in_earlier_user_messages_are_ignored(self) -> None:
+        """T-ROUTE-05: reasoning, tool-task and simple cues come from the latest message only."""
+        reasoning = "Explain step by step why the sky is blue."
+        tool = "Search my inbox for the meeting agenda."
+        simple = "What is 12 times 9?"
+        plain = "Write a limerick about routers."
+        self.assertTrue(c.has_reasoning_cue(reasoning) and c.has_tool_task_cue(tool))
+        self.assertTrue(c.is_simple_task(simple))
+        cases = (
+            # (earlier user messages, latest, reasoning_heavy, tool_task, simple, rule when up)
+            ((reasoning, tool), simple, False, False, True, "simple_task"),
+            ((reasoning, tool, simple), plain, False, False, False, "default_cloud"),
+            ((tool, simple), reasoning, True, False, False, "reasoning_heavy"),
+            ((reasoning, simple), tool, False, True, False, "tool_task"),
+        )
+        for earlier, latest, reasoning_heavy, tool_task, is_simple, rule in cases:
+            with self.subTest(latest):
+                items: list[fakes.Json] = []
+                for text in earlier:
+                    items += [fakes.user_item(text), fakes.assistant_item("Done.")]
+                items.append(fakes.user_item(latest))
+                props = self.props(items)
+                self.assertEqual(
+                    (props.reasoning_heavy, props.tool_task, props.simple),
+                    (reasoning_heavy, tool_task, is_simple),
+                )
+                self.assertFalse(props.privacy or props.privacy_in_history)
+                self.assertEqual(p.decide(props, UP, SETTINGS).rule, rule)
+
     def test_privacy_markers_need_word_boundaries(self) -> None:
         for text in ("Tell me about privateer ships", "The secretary called", "passwordless login"):
             with self.subTest(text):
@@ -276,7 +408,7 @@ class ClassifierTest(unittest.TestCase):
     def test_source_comes_from_the_session_prefix_table(self) -> None:
         for session_id, source in (
             ("api-1234", "api_server"),
-            ("local-1234", "cli"),
+            ("local-1234", "cli_or_cron"),
             ("something-else", "unknown"),
             ("", "unknown"),
         ):

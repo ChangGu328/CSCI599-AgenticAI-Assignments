@@ -32,6 +32,21 @@ PRIVACY_PATTERNS: tuple[tuple[str, str], ...] = (
     ("credit_card", r"\bcredit card (?:number|no)\b|\b\d(?:[ -]?\d){12,15}\b"),
 )
 
+# What each pattern above matches, in words (quoted by the README).
+PRIVACY_PATTERN_DESCRIPTIONS: tuple[tuple[str, str], ...] = (
+    ("password", "the word password, passcode or passphrase, singular or plural."),
+    (
+        "ssn",
+        "the word ssn, the phrase social security number, or a number shaped like 123-45-6789.",
+    ),
+    (
+        "credit_card",
+        "the phrase credit card number or credit card no, or any run of 13 to 16 "
+        "digits, with or without a single space or hyphen between digits. An order "
+        "or tracking number of that length matches as well.",
+    ),
+)
+
 # Requests that ask for multi-step or analytical work.
 REASONING_CUES: tuple[str, ...] = (
     "step by step",
@@ -125,11 +140,15 @@ ARITHMETIC_PATTERN = (
 # short system prompt; the captured title call has 942 instruction characters.
 AUXILIARY_MAX_INSTRUCTION_CHARS = 2000
 
-# Hermes session id prefix -> source label. Extend this table when the cron and
-# Telegram prefixes are measured; anything else is "unknown".
+# Hermes session id prefix -> source label; anything else is "unknown".
+# Measured 2026-11-12: command-line turns and cron jobs both arrive with a
+# "local-" session id, and no other difference between them was captured, so
+# that prefix gets one combined label (ADR 0031). The Telegram prefix has not
+# been measured.
+SOURCE_CLI_OR_CRON = "cli_or_cron"
 SOURCE_SESSION_PREFIXES: tuple[tuple[str, str], ...] = (
     ("api-", "api_server"),
-    ("local-", "cli"),
+    ("local-", SOURCE_CLI_OR_CRON),
 )
 SOURCE_AUXILIARY = "auxiliary"
 SOURCE_UNKNOWN = "unknown"
