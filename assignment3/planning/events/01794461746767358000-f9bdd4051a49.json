@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0032-m1-narrowed-scope-and-ordering-deviations-accepted.md",
+      "sha256": "4bdd1a41eb6834f3e25f1292a1b56ea0681ad93019d2fe07582e419b147ee44c"
+    }
+  ],
+  "git_commit": "acbf117b1e82876117731dc85ff9e3d7afac2d42",
+  "id": "01794461746767358000-f9bdd4051a49",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0032: M1 narrowed-scope and ordering deviations accepted by the owner as a group; threshold readings and design items stay open",
+  "timestamp_utc": "2026-11-12T05:35:46.767382+00:00"
+}
