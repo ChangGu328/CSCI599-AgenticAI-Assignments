@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0031-probe-confirmation-deadline-scope-and-source-label.md",
+      "sha256": "ded691f9bee4dbdef3a76b47ecd5f29f2759c508ce550faeb816f7207b59f729"
+    }
+  ],
+  "git_commit": "9e30cd3488da301744dbb41f3d1f839ad79fdad5",
+  "id": "01794459331676941000-da9071d108fc",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0031 (agent decision awaiting owner review): two-failure probe confirmation with 2 s timeout and 0.5 s retry, a hard total deadline of 95 s up to the reply head, and the combined cli_or_cron source label",
+  "timestamp_utc": "2026-11-12T04:55:31.676953+00:00"
+}
