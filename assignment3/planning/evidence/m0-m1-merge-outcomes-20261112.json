@@ -1,0 +1,11 @@
+{
+ "title": "Merge outcomes of pull requests 48 and 49",
+ "recorded_at_utc": "2026-11-12T04:20:00Z",
+ "owner_approval": "planning/prompts/2026-11-12T020500Z-push-merge-continue-m1-m3-fork-m4-m5.md",
+ "pull_requests": [
+  {"number": 48, "branch": "a3/m0-m3-ledger-cleanup", "head": "dd3598a0fc0b4568f054f91f506a34699f88cd21", "merge_commit": "255aa34", "ci_workflow": "Assignment 3 offline verification", "ci_runs_on_head": [43152072526, 43152054350], "ci_conclusion": "success", "merge_method": "merge commit, head matched with --match-head-commit"},
+  {"number": 49, "branch": "a3/m1-live-checks", "head": "7f5bbe0d5f2ac14a04bab68157cc12c3973a8565", "merge_commit": "c9671b0", "ci_workflow": "Assignment 3 offline verification", "ci_runs_on_head": [43152095210, 43152074095], "ci_conclusion": "success", "merge_method": "merge commit, head matched with --match-head-commit"}
+ ],
+ "pre_push_checks": {"pytest": "269 passed", "workflow_check": "passed", "gitleaks_branch_commits": "no leaks found", "paths_outside_assignment3": 0},
+ "limits": ["CI for pull request 49 ran on its head before pull request 48 was merged; the merged tree of main was not separately run in CI by this record.", "Local main was fast-forwarded to c9671b0 after the merges."]
+}

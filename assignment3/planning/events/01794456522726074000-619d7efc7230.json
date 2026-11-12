@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M0",
+    "previous_status": "pending",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-exit-checks-20261111.json",
+      "sha256": "c33bbaf383513b02013d7487871f2826c5cf1834fb27eee2c5146e787eb7c776"
+    }
+  ],
+  "git_commit": "c9671b08d43d8625281dd1308ae16be33b0bfe9e",
+  "id": "01794456522726074000-619d7efc7230",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M0 exit checks T-SUB-08, T-DOC-06, T-SEC-01 and T-SEC-21 pass with the stated limits; owner gates closed by ADR 0025 and ADR 0026; planning package merged to main at c9671b0",
+  "timestamp_utc": "2026-11-12T04:08:42.726089+00:00"
+}
