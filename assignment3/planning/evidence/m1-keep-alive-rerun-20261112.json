@@ -1,0 +1,91 @@
+{
+ "title": "M1 rerun of the model-stays-loaded checks after the keep-alive change",
+ "recorded_at_utc": "2026-11-12T02:00:00Z",
+ "branch": "a3/m1-live-checks",
+ "owner_go_ahead": "planning/prompts/2026-11-12T012537Z-lengthen-ollama-keep-alive-and-rerun.md",
+ "supersedes_rows_in": "planning/evidence/m1-local-live-checks-20261112.json (stack: T-ROUTE-20 5-minute clause; keepalive: T-ROUTE-15 30-minute clause and A-16 keep-alive observation)",
+ "change_made": {
+  "what": "launchctl setenv OLLAMA_KEEP_ALIVE 60m, then the Ollama application was stopped with SIGTERM and started again",
+  "effective_value_in_server_log": "OLLAMA_KEEP_ALIVE:1h0m0s",
+  "previous_value": "5m0s (default)",
+  "persistence": "Not persistent. The value is lost when the laptop restarts or the user logs out. A persistent setting is still owed before the recording and the 48-hour window."
+ },
+ "method": "One request was sent to the routing proxy started from the repository source on a spare loopback port (no Authorization header). Then ollama ps and GET /api/ps were sampled every 60 s for 31 minutes with no further inference request.",
+ "request": {
+  "sent_utc": "2026-11-12T01:26:02Z",
+  "done_utc": "2026-11-12T01:26:11Z",
+  "http_status": 200,
+  "target": "local",
+  "rule": "auxiliary_task",
+  "served_model": "gemma4-a3:e2b-mlx",
+  "elapsed_s": 8.43,
+  "model_loaded_before": false
+ },
+ "after_request": {
+  "context": 65536,
+  "processor": "100% GPU",
+  "expires_at_utc": "2026-11-12T02:26:11Z",
+  "keep_alive_observed": "60 min 0 s after the request"
+ },
+ "results": [
+  {
+   "check": "T-ROUTE-20 clause: model still loaded 5 minutes after a request",
+   "measured": "Listed by ollama ps at 01:31:11Z (+300 s) and at 01:32:12Z (+361 s).",
+   "verdict": "pass"
+  },
+  {
+   "check": "T-ROUTE-15 laptop clause: model still loaded after 30 idle minutes",
+   "measured": "Listed in 32 of 32 samples from 01:26:11Z to 01:57:14Z (+31 min 3 s). expires_at was the same in all 32 samples, so no request reset the timer. The Ollama server log holds exactly 1 inference POST since the restart.",
+   "verdict": "pass"
+  },
+  {
+   "check": "A-16 keep-alive observation: a long keep-alive holds the model",
+   "measured": "With the 60-minute setting the model stayed loaded for the whole 31-minute window; with the 5-minute default it unloaded at 5 minutes (earlier run).",
+   "verdict": "pass"
+  }
+ ],
+ "limits": [
+  "The request was a direct call to the routing proxy and was classified auxiliary_task. It was not a full Hermes agent turn and not the deployed stack.",
+  "The request was a cold load (8.43 s); cold and warm latency gates are not re-measured here.",
+  "The setting is not persistent (see change_made).",
+  "A loaded model holds about 7.4 GB. Swap growth was not re-measured in this run.",
+  "Recorder and Telegram applications were not open."
+ ],
+ "cloud_calls_made": 0,
+ "cleanup": "Router stopped; no a3_router process remains. Ollama left running with the 60-minute keep-alive and the model loaded.",
+ "poll_log": [
+  "2026-11-12T01:26:11Z sample=0 listed=yes until=\"59 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:27:11Z sample=1 listed=yes until=\"58 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:28:11Z sample=2 listed=yes until=\"57 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:29:11Z sample=3 listed=yes until=\"56 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:30:11Z sample=4 listed=yes until=\"55 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:31:11Z sample=5 listed=yes until=\"54 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:32:12Z sample=6 listed=yes until=\"53 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:33:12Z sample=7 listed=yes until=\"52 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:34:12Z sample=8 listed=yes until=\"51 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:35:12Z sample=9 listed=yes until=\"50 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:36:12Z sample=10 listed=yes until=\"49 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:37:12Z sample=11 listed=yes until=\"48 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:38:12Z sample=12 listed=yes until=\"47 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:39:12Z sample=13 listed=yes until=\"46 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:40:12Z sample=14 listed=yes until=\"45 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:41:12Z sample=15 listed=yes until=\"44 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:42:13Z sample=16 listed=yes until=\"43 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:43:13Z sample=17 listed=yes until=\"42 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:44:13Z sample=18 listed=yes until=\"41 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:45:13Z sample=19 listed=yes until=\"40 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:46:13Z sample=20 listed=yes until=\"39 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:47:13Z sample=21 listed=yes until=\"38 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:48:13Z sample=22 listed=yes until=\"37 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:49:13Z sample=23 listed=yes until=\"36 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:50:13Z sample=24 listed=yes until=\"35 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:51:13Z sample=25 listed=yes until=\"34 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:52:14Z sample=26 listed=yes until=\"33 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:53:14Z sample=27 listed=yes until=\"32 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:54:14Z sample=28 listed=yes until=\"31 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:55:14Z sample=29 listed=yes until=\"30 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:56:14Z sample=30 listed=yes until=\"29 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:57:14Z sample=31 listed=yes until=\"28 minutes from now\" expires_at=2026-11-11T18:26:11.298912-08:00",
+  "2026-11-12T01:58:14Z STOP 31 minutes reached"
+ ]
+}

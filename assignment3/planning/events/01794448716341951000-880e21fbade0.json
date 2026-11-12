@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-keep-alive-rerun-20261112.json",
+      "sha256": "b2b24871c2c28c027536c602d5ac06222bf636876fc068e5b68693fc2b8e5248"
+    }
+  ],
+  "git_commit": "831ad63260ea663d62b305398bcea757d463cf0b",
+  "id": "01794448716341951000-880e21fbade0",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "After the owner-approved keep-alive change to 60 minutes, the model stayed loaded 5 minutes and 31 minutes after one request (32 of 32 samples); setting is not persistent",
+  "timestamp_utc": "2026-11-12T01:58:36.341961+00:00"
+}
