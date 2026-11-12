@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-12T011325Z-google-account-group-report-from-side-session.md",
+      "sha256": "971bf7379a6bafa3902d8804b1ea725b4c733bd866d915f312ce40d9b975d07c"
+    }
+  ],
+  "git_commit": "dd3598a0fc0b4568f054f91f506a34699f88cd21",
+  "id": "01794446037748292000-244d9d302bbb",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Side session relayed the owner decision to add a 2-Step Verification skip sentence to the submission comment, and reported the Google test-account group as done",
+  "timestamp_utc": "2026-11-12T01:13:57.748311+00:00"
+}
