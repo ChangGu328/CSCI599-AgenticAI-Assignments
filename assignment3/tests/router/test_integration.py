@@ -17,14 +17,18 @@ import sys
 import tempfile
 import time
 import unittest
+from collections.abc import Callable
 from pathlib import Path
+from unittest import mock
 
-from a3_router import synth, upstreams
+from a3_router import config, synth, upstreams
+from a3_router.logs import JsonLogger
 from a3_router.policy import PRIVACY_POLICY_SENTENCE
+from a3_router.service import RouterService
 from a3_router.state import HealthProber
 
 from . import fakes
-from .fakes import FakeBackend, FakeSocks5, RouterHarness
+from .fakes import FakeBackend, FakeSocks5, RouterHarness, StallingServer
 
 SIMPLE = "What is 12 times 9?"
 REASONING = "Explain step by step why the sky is blue."
@@ -61,6 +65,11 @@ class RouterTestCase(unittest.TestCase):
     def assert_route(self, result: fakes.Result, target: str, rule: str) -> None:
         self.assertEqual(result.status, 200)
         self.assertEqual((result.target, result.rule), (target, rule))
+
+    def assert_alive(self, router: RouterHarness) -> None:
+        """The proxy process still answers /health (T-ROUTE-07)."""
+        health = router.get("/health")
+        self.assertEqual((health.status, health.json["status"]), (200, "ok"))
 
 
 class HappyPathTest(RouterTestCase):
@@ -154,6 +163,7 @@ class HappyPathTest(RouterTestCase):
     def test_auxiliary_title_call_goes_local_or_cloud_with_minimum_effort(self) -> None:
         router = self.router()
         result = router.post(fakes.title_request(SIMPLE), fakes.title_headers())
+        self.assertLess(result.seconds, 10)
         self.assert_route(result, "local", "auxiliary_task")
         self.assertNotIn("chatgpt-account-id", self.local.calls()[0].headers)
         router.state.mark_local_down()
@@ -166,6 +176,56 @@ class HappyPathTest(RouterTestCase):
         self.assertEqual(call.headers["chatgpt-account-id"], fakes.ACCOUNT_SENTINEL)
         self.assertEqual(call.headers["originator"], "codex_cli_rs")
         self.assertEqual({d["source"] for d in router.logs("route_decision")}, {"auxiliary"})
+
+    def test_auxiliary_calls_fail_over_to_the_cloud_when_the_local_model_fails_fast(self) -> None:
+        """T-ROUTE-10, in part: title calls log auxiliary_task and are answered either way.
+
+        What this shows: with local reported down no local call is made at all,
+        and a local model that refuses, drops or runs into its timeout is
+        followed by the cloud. The time bound checked here is the one the
+        harness configures (local wait 0.5 s, cloud wait 0.5 s, connect 1 s),
+        not 10 s with the default settings: no router code bounds a helper call
+        at 10 s, so that clause of T-ROUTE-10 is not met (ADR 0031, section 4).
+        """
+        waits = self.router().settings
+        bound = (
+            2 * waits.connect_timeout_seconds
+            + waits.local_request_timeout_seconds
+            + waits.cloud_first_byte_timeout_seconds
+            + 1.0
+        )
+        self.assertLess(bound, 10)
+        cases = (
+            ("local up", True, "ok", "local"),
+            ("local reported down", False, "ok", "cloud"),
+            ("local down but not yet detected", True, "drop", "cloud"),
+            ("local hanging", True, "hang", "cloud"),
+        )
+        for name, reported_up, local_mode, target in cases:
+            for stream in (True, False):
+                with self.subTest(name, stream=stream):
+                    router = self.router(local_up=reported_up)
+                    self.local.script.append(local_mode)
+                    body = dict(fakes.title_request(SIMPLE), stream=stream)
+                    local_calls = len(self.local.calls())
+                    result = router.post(body, fakes.title_headers())
+                    self.local.script.clear()
+                    self.assertLess(result.seconds, bound)
+                    self.assert_route(result, target, "auxiliary_task")
+                    # "Never block when local is down": a model reported down is not called.
+                    made = len(self.local.calls()) - local_calls
+                    self.assertEqual(made, 1 if reported_up else 0)
+                    self.assertTrue(result.text)
+                    logged = router.logs("route_result")[-1]
+                    self.assertEqual((logged["reason"], logged["succeeded"]),
+                                     ("auxiliary_task", True))  # fmt: skip
+                    self.assertEqual(logged["source"], "auxiliary")
+        # A laptop that is switched off: nothing listens on the local port at all.
+        offline = RouterHarness(self.cloud, None, local_up=True)
+        self.addCleanup(offline.close)
+        result = offline.post(fakes.title_request(SIMPLE), fakes.title_headers())
+        self.assertLess(result.seconds, bound)
+        self.assert_route(result, "cloud", "auxiliary_task")
 
     def test_local_route_can_go_through_a_socks5_proxy(self) -> None:
         socks = FakeSocks5()
@@ -341,6 +401,35 @@ class TurnPinningTest(RouterTestCase):
         self.assertEqual((decision["turnContinuation"], decision["pinned"]), (True, False))
 
 
+class EarlierCueTest(RouterTestCase):
+    """T-ROUTE-05: reasoning, tool-task and simple cues count in the latest user message only."""
+
+    WEATHER = "What is the weather in Paris?"
+
+    def test_cues_that_are_only_in_earlier_user_messages_do_not_route_the_turn(self) -> None:
+        cases: tuple[tuple[tuple[str, ...], str, str, str, set[str]], ...] = (
+            # (earlier user messages, latest user message, target, rule, flags that must be set)
+            ((REASONING, self.WEATHER), SIMPLE, "local", "simple_task", {"simple"}),
+            ((SIMPLE, REASONING, self.WEATHER), DEFAULT, "cloud", "default_cloud", set()),
+            ((SIMPLE, self.WEATHER), REASONING, "cloud", "reasoning_heavy", {"reasoningHeavy"}),
+            # The weather question is also a one-line fact question; tool_task ranks first.
+            ((SIMPLE, REASONING), self.WEATHER, "cloud", "tool_task", {"toolTask", "simple"}),
+        )
+        for earlier, latest, target, rule, flags in cases:
+            with self.subTest(latest=latest, earlier=earlier):
+                router = self.router()
+                items: list[fakes.Json] = []
+                for text in earlier:
+                    items += [fakes.user_item(text), fakes.assistant_item("Done.")]
+                items.append(fakes.user_item(latest))
+                self.assert_route(router.post(fakes.main_request(items)), target, rule)
+                (decision,) = router.logs("route_decision")
+                for flag in ("reasoningHeavy", "toolTask", "simple"):
+                    self.assertIs(decision[flag], flag in flags, flag)
+                self.assertIs(decision["privacy"], False)
+                self.assertIs(decision["privacyInHistory"], False)
+
+
 class ScriptedDemoTest(RouterTestCase):
     def test_four_prompts_in_one_conversation_route_as_documented(self) -> None:
         """T-ROUTE-10 through the whole proxy, with whole-history payloads."""
@@ -400,6 +489,7 @@ class FailureInjectionTest(RouterTestCase):
                 self.assertEqual(outcome["servedModel"], fakes.LOCAL_SERVED)
                 self.assertEqual(outcome["reason"], "reasoning_heavy")
                 self.assertEqual(outcome["requestId"], failed["requestId"])
+                self.assert_alive(router)
         # None of these is a rate limit, so no cooldown started.
         self.assertFalse(router.state.snapshot().cloud_cooldown)
         self.assertEqual(router.get("/health").status, 200)
@@ -410,6 +500,8 @@ class FailureInjectionTest(RouterTestCase):
         result = router.post(fakes.ask(REASONING, stream=False))
         self.assertEqual((result.target, result.text), ("local", "local says hello"))
         self.assertEqual(router.logs("model_call")[0]["errorKind"], "error_in_stream")
+        self.assertIs(router.logs("model_call")[0]["succeeded"], False)
+        self.assert_alive(router)
 
     def test_cloud_429_starts_a_cooldown_without_tight_retries_then_recovers(self) -> None:
         router = self.router(A3_CLOUD_COOLDOWN_SECONDS="0.6")
@@ -418,6 +510,9 @@ class FailureInjectionTest(RouterTestCase):
         self.assert_route(first, "local", "reasoning_heavy")
         self.assertEqual(router.logs("model_call")[0]["errorKind"], "rate_limited")
         self.assertEqual(router.logs("model_call")[0]["statusCode"], 429)
+        self.assertIs(router.logs("model_call")[0]["succeeded"], False)
+        self.assertEqual(router.logs("model_call")[0]["target"], "cloud")
+        self.assert_alive(router)
         self.assertTrue(router.get("/health").json["cloud"]["cooldownActive"])  # type: ignore[index]
         # During the cooldown cloud-bound work goes local and the cloud is not called.
         for text in (REASONING, DEFAULT, "What is the weather in Paris?"):
@@ -432,6 +527,7 @@ class FailureInjectionTest(RouterTestCase):
         self.assertEqual(router.logs("route_result")[-1]["skipped"],
                          ["cloud:cloud_cooldown", "local:local_unavailable"])  # fmt: skip
         self.assertEqual(len(self.cloud.calls()), 1)
+        self.assert_alive(router)
         router.state.record_probe(True)
         time.sleep(0.65)
         self.assert_route(router.post(fakes.ask(REASONING)), "cloud", "reasoning_heavy")
@@ -459,6 +555,8 @@ class FailureInjectionTest(RouterTestCase):
                 failed = router.logs("model_call")[0]
                 self.assertEqual((failed["target"], failed["errorKind"]), ("local", kind))
                 self.assertEqual(failed["statusCode"], status)
+                self.assertIs(failed["succeeded"], False)
+                self.assert_alive(router)
                 outcome = router.logs("route_result")[0]
                 self.assertEqual(outcome["reason"], "privacy_sensitive_local_unavailable")
                 self.assertTrue(outcome["failover"])
@@ -476,7 +574,9 @@ class FailureInjectionTest(RouterTestCase):
         failed = router.logs("model_call")[0]
         self.assertEqual((failed["errorKind"], failed["errorType"]),
                          ("connect_failed", "ConnectionRefusedError"))  # fmt: skip
+        self.assertIs(failed["succeeded"], False)
         self.assertFalse(router.state.snapshot().local_available)
+        self.assert_alive(router)
 
     def test_cloud_401_is_returned_to_the_caller_and_never_answered_locally(self) -> None:
         # The caller (Hermes) owns the sign-in and refreshes it when it sees a 401.
@@ -487,6 +587,8 @@ class FailureInjectionTest(RouterTestCase):
         self.assertEqual(len(self.local.calls()), 0)
         failed = router.logs("model_call")[-1]
         self.assertEqual((failed["target"], failed["statusCode"]), ("cloud", 401))
+        self.assertIs(failed["succeeded"], False)
+        self.assert_alive(router)
         outcome = router.logs("route_result")[-1]
         self.assertEqual(
             (outcome["target"], outcome["succeeded"], outcome["errorKind"]),
@@ -547,6 +649,7 @@ class FailureInjectionTest(RouterTestCase):
                 self.assertEqual((call["succeeded"], call["errorKind"]), (False, kind))
                 self.assertEqual((outcome["succeeded"], outcome["target"]), (False, "cloud"))
                 self.assertEqual(outcome["servedModel"], fakes.CLOUD_SERVED)
+                self.assert_alive(router)
 
     def test_client_that_disconnects_mid_stream_does_not_break_the_server(self) -> None:
         router = self.router()
@@ -556,8 +659,310 @@ class FailureInjectionTest(RouterTestCase):
         connection.request("POST", "/v1/responses", payload, fakes.main_headers())
         connection.close()
         self.assertTrue(wait_until(lambda: len(router.logs("route_result")) == 1))
+        self.assert_alive(router)
         self.assert_route(router.request("POST", "/v1/responses", payload, fakes.main_headers()),
                           "cloud", "reasoning_heavy")  # fmt: skip
+
+
+class TotalDeadlineTest(RouterTestCase):
+    """T-REL-07: one deadline of at most 100 s covers a call chain, failover included."""
+
+    DEADLINE = 1.2
+    SLACK = 0.5
+
+    def deadline_router(self, cloud_wait: str = "4", **env: str) -> RouterHarness:
+        # The per-backend timeouts are longer than the deadline, so only the
+        # deadline can end a slow attempt unless a case shortens the cloud wait.
+        settings = {
+            "A3_TOTAL_DEADLINE_SECONDS": str(self.DEADLINE),
+            "A3_CLOUD_FIRST_BYTE_TIMEOUT_SECONDS": cloud_wait,
+            "A3_LOCAL_REQUEST_TIMEOUT_SECONDS": "4",
+            # A non-streamed cloud call waits for the larger of the two cloud values.
+            "A3_STREAM_IDLE_TIMEOUT_SECONDS": cloud_wait,
+        }
+        settings.update(env)
+        harness = RouterHarness(self.cloud, self.local, settings)
+        self.addCleanup(harness.close)
+        return harness
+
+    def test_default_deadline_is_at_most_100_seconds_and_a_larger_one_is_refused(self) -> None:
+        name = "A3_TOTAL_DEADLINE_SECONDS"
+        defaults = config.load_settings({})
+        self.assertLessEqual(defaults.total_deadline_seconds, 100)
+        self.assertLessEqual(config.MAX_TOTAL_DEADLINE_SECONDS, 100)
+        self.assertEqual(config.load_settings({name: "100"}).total_deadline_seconds, 100)
+        self.assertEqual(config.load_settings({name: "30"}).total_deadline_seconds, 30)
+        for value in ("100.5", "120", "600", "inf", "0", "-5", "soon"):
+            with self.subTest(value):
+                settings = config.load_settings({name: value})
+                self.assertEqual(settings.total_deadline_seconds, defaults.total_deadline_seconds)
+                self.assertTrue(settings.problems[0].startswith(name + ":"))
+
+    def test_slow_backends_and_failover_end_at_the_deadline_with_a_clean_reply(self) -> None:
+        # (name, prompt, cloud mode, local mode, cloud first-byte wait, attempts, skipped)
+        cases = (
+            ("first backend hangs for the whole deadline", SIMPLE, "ok", "hang", "4", 1,
+             ["cloud:deadline_exceeded"]),
+            ("cloud times out, then the local failover hangs", REASONING, "hang", "hang", "0.4",
+             2, None),
+            ("cloud times out, then the local failover is too slow", REASONING, "hang",
+             "slow:2.5", "0.4", 2, None),
+            ("both backends hang past their share", PRIVATE, "hang", "hang", "4", 1,
+             ["cloud:deadline_exceeded"]),
+        )  # fmt: skip
+        for name, prompt, cloud_mode, local_mode, cloud_wait, attempts, skipped in cases:
+            for stream in (True, False):
+                with self.subTest(name, stream=stream):
+                    router = self.deadline_router(cloud_wait)
+                    self.cloud.mode, self.local.mode = cloud_mode, local_mode
+                    result = router.post(fakes.ask(prompt, stream=stream))
+                    self.cloud.mode = self.local.mode = "ok"
+                    # The whole chain ended at the deadline, not at the sum of the timeouts.
+                    self.assertGreaterEqual(result.seconds, self.DEADLINE - 0.1)
+                    self.assertLess(result.seconds, self.DEADLINE + self.SLACK)
+                    # The caller gets a normal assistant message, not an HTTP error.
+                    self.assertEqual(result.status, 200)
+                    self.assertEqual(result.target, "held")
+                    self.assertEqual(result.text, synth.UNAVAILABLE_MESSAGE)
+                    if stream:
+                        self.assertEqual(result.events[-1]["type"], "response.completed")
+                    # Failure log lines: one per attempt, and the result of the chain.
+                    calls = router.logs("model_call")
+                    self.assertEqual(len(calls), attempts)
+                    for call in calls:
+                        self.assertIs(call["succeeded"], False)
+                        self.assertEqual(call["errorKind"], "timeout")
+                    outcome = router.logs("route_result")[-1]
+                    self.assertIs(outcome["succeeded"], False)
+                    self.assertEqual(outcome["errorKind"], "deadline_exceeded")
+                    self.assertEqual(outcome["target"], "held")
+                    self.assertEqual(outcome["attempt"], attempts)
+                    self.assertEqual(outcome["skipped"], skipped)
+                    self.assertLess(int(str(outcome["latencyMs"])),
+                                    (self.DEADLINE + self.SLACK) * 1000)  # fmt: skip
+                    # The process stays up and counts the event.
+                    self.assert_alive(router)
+                    counters = router.get("/health").json["counters"]
+                    assert isinstance(counters, dict)
+                    self.assertEqual(counters["deadline_exceeded_total"], 1)
+
+    def test_a_reply_that_arrives_in_small_pieces_is_cut_at_the_deadline(self) -> None:
+        # No single read is slow, so only a deadline that is re-checked before
+        # every read can end this attempt.
+        router = self.deadline_router()
+        self.cloud.mode = "drip:0.05"
+        result = router.post(fakes.ask(REASONING, stream=False))
+        self.cloud.mode = "ok"
+        self.assertLess(result.seconds, self.DEADLINE + self.SLACK)
+        self.assertEqual((result.status, result.target), (200, "held"))
+        self.assertEqual(result.text, synth.UNAVAILABLE_MESSAGE)
+        (call,) = router.logs("model_call")
+        self.assertEqual((call["succeeded"], call["errorKind"]), (False, "timeout"))
+        self.assertEqual(router.logs("route_result")[-1]["errorKind"], "deadline_exceeded")
+        self.assert_alive(router)
+
+    def test_a_failover_attempt_cut_by_the_deadline_does_not_report_local_down(self) -> None:
+        # The cloud uses up part of the deadline; the healthy local model then gets
+        # less time than it needs and is cut. That is no evidence against it: it
+        # stays available, and the next private turn is answered locally.
+        router = self.deadline_router("0.4")
+        self.cloud.mode, self.local.mode = "hang", "slow:2.5"
+        result = router.post(fakes.ask(REASONING))
+        self.cloud.mode = self.local.mode = "ok"
+        self.assertEqual((result.status, result.target), (200, "held"))
+        cloud_call, local_call = router.logs("model_call")
+        self.assertEqual((cloud_call["target"], cloud_call["errorKind"]), ("cloud", "timeout"))
+        self.assertEqual((local_call["target"], local_call["errorKind"]), ("local", "timeout"))
+        self.assertIs(local_call["succeeded"], False)
+        # The local attempt ended at the deadline, well before its own 4 s timeout.
+        self.assertLess(int(str(local_call["latencyMs"])), 1500)
+        self.assertTrue(router.state.snapshot().local_available)
+        changes = [r for r in router.logs("state_change") if r["event"] == "local_availability"]
+        self.assertEqual([r["cause"] for r in changes], ["test"])
+        cloud_before = len(self.cloud.requests)
+        self.assert_route(router.post(fakes.ask(PRIVATE)), "local", "privacy_sensitive")
+        self.assertEqual(len(self.cloud.requests), cloud_before)
+        self.assert_alive(router)
+
+    def test_a_local_call_that_really_fails_still_reports_local_down_at_once(self) -> None:
+        # (name, prompt, cloud mode, local mode, cloud first-byte wait)
+        cases = (
+            ("first attempt, local hangs for the whole deadline", SIMPLE, "ok", "hang", "4"),
+            ("failover attempt, local answers with an error", REASONING, "hang", "status:500",
+             "0.4"),
+            ("failover attempt, local runs into its own timeout", REASONING, "hang", "hang",
+             "0.2"),
+        )  # fmt: skip
+        for name, prompt, cloud_mode, local_mode, cloud_wait in cases:
+            with self.subTest(name):
+                env = {"A3_LOCAL_REQUEST_TIMEOUT_SECONDS": "0.3"} if "own timeout" in name else {}
+                router = self.deadline_router(cloud_wait, **env)
+                self.cloud.mode, self.local.mode = cloud_mode, local_mode
+                result = router.post(fakes.ask(prompt))
+                self.cloud.mode = self.local.mode = "ok"
+                self.assertEqual(result.target, "held")
+                self.assertFalse(router.state.snapshot().local_available)
+                self.assert_alive(router)
+
+    def test_a_reply_head_that_arrives_line_by_line_is_cut_at_the_deadline(self) -> None:
+        # Every single read is answered in time: a status line at once, then one
+        # header line every 0.1 s without end. Only a deadline that does not depend
+        # on the per-read timeout can end this attempt.
+        dripping = StallingServer([(0.0, b"HTTP/1.1 200 OK\r\n")], drip=(0.1, b"X-Pad: 1\r\n"))
+        self.addCleanup(dripping.stop)
+        router = self.deadline_router(
+            A3_CLOUD_BASE_URL=f"http://127.0.0.1:{dripping.port}/backend-api/codex"
+        )
+        self.local.mode = "hang"
+        for stream in (True, False):
+            with self.subTest(stream=stream):
+                result = router.post(fakes.ask(REASONING, stream=stream))
+                self.assertLess(result.seconds, self.DEADLINE + self.SLACK)
+                self.assertEqual((result.status, result.target), (200, "held"))
+                self.assertEqual(result.text, synth.UNAVAILABLE_MESSAGE)
+                call = router.logs("model_call")[-1]
+                self.assertEqual((call["target"], call["succeeded"], call["errorKind"]),
+                                 ("cloud", False, "timeout"))  # fmt: skip
+                outcome = router.logs("route_result")[-1]
+                self.assertEqual(outcome["errorKind"], "deadline_exceeded")
+                self.assertEqual(outcome["skipped"], ["local:deadline_exceeded"])
+                self.assert_alive(router)
+        self.local.mode = "ok"
+        self.assertEqual(dripping.connections, 2)
+
+    def test_failover_that_fits_inside_the_deadline_still_answers(self) -> None:
+        router = self.deadline_router("0.3")
+        self.cloud.mode, self.local.mode = "slow:2.5", "slow:0.3"
+        result = router.post(fakes.ask(REASONING))
+        self.cloud.mode = self.local.mode = "ok"
+        self.assertLess(result.seconds, self.DEADLINE)
+        self.assert_route(result, "local", "reasoning_heavy")
+        self.assertEqual(result.text, "local says hello")
+        failed, served = router.logs("model_call")
+        self.assertEqual((failed["target"], failed["succeeded"], failed["errorKind"]),
+                         ("cloud", False, "timeout"))  # fmt: skip
+        self.assertEqual((served["target"], served["succeeded"]), ("local", True))
+        outcome = router.logs("route_result")[-1]
+        self.assertEqual((outcome["succeeded"], outcome["failover"]), (True, True))
+        self.assert_alive(router)
+
+    def test_total_failure_before_the_deadline_is_not_reported_as_a_deadline(self) -> None:
+        router = self.deadline_router()
+        self.cloud.script.append("status:500")
+        self.local.script.append("status:500")
+        result = router.post(fakes.ask(REASONING))
+        self.assertEqual(result.target, "held")
+        self.assertEqual(router.logs("route_result")[-1]["errorKind"], "no_backend_available")
+        counters = router.get("/health").json["counters"]
+        assert isinstance(counters, dict)
+        self.assertNotIn("deadline_exceeded_total", counters)
+        self.assert_alive(router)
+
+
+class HardDeadlineTest(unittest.TestCase):
+    """The deadline of one upstream call, and the timeout of one probe, are hard bounds.
+
+    A socket timeout bounds a single read. The servers here answer every single
+    read in time and never finish, so only the watchdog can end the exchange.
+    """
+
+    SLACK = 0.4
+    PATH = "/backend-api/codex/responses"
+
+    def server(
+        self, steps: list[tuple[float, bytes]], drip: tuple[float, bytes] | None = None
+    ) -> upstreams.Endpoint:
+        stalling = StallingServer(steps, drip)
+        self.addCleanup(stalling.stop)
+        return upstreams.Endpoint("http", "127.0.0.1", stalling.port, "")
+
+    def open_and_fail(
+        self, endpoint: upstreams.Endpoint, timeouts: upstreams.Timeouts, deadline_seconds: float
+    ) -> tuple[upstreams.UpstreamError, float]:
+        started = time.monotonic()
+        with self.assertRaises(upstreams.UpstreamError) as caught:
+            upstreams.open_upstream(
+                endpoint, "POST", self.PATH, [], b"{}", timeouts, None, started + deadline_seconds
+            )
+        return caught.exception, time.monotonic() - started
+
+    def test_status_line_just_before_the_deadline_then_silence(self) -> None:
+        # Without the watchdog the wait armed before the status line (1.0 s) starts
+        # again for the header lines: 0.8 s + 1.0 s.
+        endpoint = self.server([(0.8, b"HTTP/1.1 200 OK\r\n")])
+        error, seconds = self.open_and_fail(endpoint, upstreams.Timeouts(1, 4, 4), 1.0)
+        self.assertEqual((error.kind, error.deadline_cut), (upstreams.KIND_TIMEOUT, True))
+        self.assertGreaterEqual(seconds, 0.95)
+        self.assertLess(seconds, 1.0 + self.SLACK)
+
+    def test_header_lines_without_end(self) -> None:
+        endpoint = self.server([(0.0, b"HTTP/1.1 200 OK\r\n")], drip=(0.1, b"X-Pad: 1\r\n"))
+        error, seconds = self.open_and_fail(endpoint, upstreams.Timeouts(1, 4, 4), 1.0)
+        self.assertEqual((error.kind, error.deadline_cut), (upstreams.KIND_TIMEOUT, True))
+        self.assertLess(seconds, 1.0 + self.SLACK)
+
+    def test_stream_events_that_never_complete(self) -> None:
+        head = b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n\r\n"
+        endpoint = self.server([(0.0, head)], drip=(0.1, b"event: response.created\n"))
+        error, seconds = self.open_and_fail(endpoint, upstreams.Timeouts(1, 4, 4), 1.0)
+        self.assertEqual((error.kind, error.deadline_cut), (upstreams.KIND_TIMEOUT, True))
+        self.assertLess(seconds, 1.0 + self.SLACK)
+
+    def test_a_backend_that_runs_into_its_own_timeout_is_not_a_deadline_cut(self) -> None:
+        endpoint = self.server([])
+        error, seconds = self.open_and_fail(endpoint, upstreams.Timeouts(1, 0.3, 0.3), 5.0)
+        self.assertEqual((error.kind, error.deadline_cut), (upstreams.KIND_TIMEOUT, False))
+        self.assertLess(seconds, 0.3 + self.SLACK)
+
+    def test_a_status_the_backend_sent_is_reported_as_such_and_not_as_a_deadline(self) -> None:
+        reply = b"HTTP/1.1 429 Too Many Requests\r\nContent-Length: 0\r\n\r\n"
+        endpoint = self.server([(0.0, reply)])
+        error, _ = self.open_and_fail(endpoint, upstreams.Timeouts(1, 4, 4), 5.0)
+        self.assertEqual((error.kind, error.status, error.deadline_cut),
+                         (upstreams.KIND_RATE_LIMITED, 429, False))  # fmt: skip
+
+    def test_an_accepted_reply_is_not_touched_by_a_deadline_that_passes_later(self) -> None:
+        backend = FakeBackend(fakes.CLOUD_SERVED, "cloud says hello")
+        self.addCleanup(backend.stop)
+        endpoint = upstreams.Endpoint("http", "127.0.0.1", backend.port, "")
+        body = json.dumps(fakes.ask(SIMPLE)).encode()
+        opened = upstreams.open_upstream(
+            endpoint, "POST", self.PATH, [("Content-Type", "application/json")], body,
+            upstreams.Timeouts(1, 4, 4), None, time.monotonic() + 0.3,
+        )  # fmt: skip
+        time.sleep(0.5)
+        events = fakes.parse_sse(b"".join(opened.iter_bytes()))
+        self.assertEqual(fakes.stream_text(events), "cloud says hello")
+
+    def test_one_failing_probe_takes_no_longer_than_the_probe_timeout(self) -> None:
+        # A SOCKS5 listener that answers each handshake step after 0.4 s and then
+        # stays silent: three waits, each shorter than the 0.5 s probe timeout.
+        proxy = self.server([(0.4, b"\x05\x00"), (0.4, b"\x05\x00\x00\x01" + bytes(6))])
+        settings = config.load_settings(
+            {
+                "A3_PROBE_TIMEOUT_SECONDS": "0.5",
+                "A3_LOCAL_SOCKS5": f"127.0.0.1:{proxy.port}",
+                "A3_LOCAL_BASE_URL": "http://laptop.tailnet.example:11434",
+            }
+        )
+        self.assertEqual(settings.problems, ())
+        started = time.monotonic()
+        self.assertFalse(upstreams.probe_local(settings))
+        seconds = time.monotonic() - started
+        self.assertGreaterEqual(seconds, 0.45)
+        self.assertLess(seconds, 0.5 + 0.3)
+
+    def test_a_probe_of_a_silent_host_ends_at_the_probe_timeout(self) -> None:
+        silent = self.server([])
+        settings = config.load_settings(
+            {
+                "A3_PROBE_TIMEOUT_SECONDS": "0.3",
+                "A3_LOCAL_BASE_URL": f"http://127.0.0.1:{silent.port}",
+            }
+        )
+        started = time.monotonic()
+        self.assertFalse(upstreams.probe_local(settings))
+        self.assertLess(time.monotonic() - started, 0.3 + 0.3)
 
 
 class SimulationSwitchTest(RouterTestCase):
@@ -806,6 +1211,303 @@ class PrivacyPolicyTest(RouterTestCase):
         self.assertNotIn(self.MARK, router.log_text())
 
 
+class PrivateTextCloudCaseTest(RouterTestCase):
+    """T-ROUTE-06: every case the README lists, asserted by name.
+
+    The names are those of ``PRIVATE_TEXT_CLOUD_CASES`` in the policy module;
+    ``tests/router/test_readme.py`` checks that the two lists are the same.
+    """
+
+    MARK = PrivacyPolicyTest.MARK
+
+    def cloud_receipts(self) -> int:
+        return sum(self.MARK.encode() in call.body for call in self.cloud.requests)
+
+    def test_case_private_turn_local_unavailable(self) -> None:
+        router = self.router(local_up=False)
+        items = [fakes.user_item(PRIVATE)]
+        first = router.post(fakes.main_request(list(items)))
+        self.assert_route(first, "cloud", "privacy_sensitive_local_unavailable")
+        self.assertEqual(self.cloud_receipts(), 1)
+        # The later calls of the turn stay on the cloud even after local returns.
+        router.state.record_probe(True)
+        items += fakes.tool_round("call_1", "{}", "data", fakes.OPAQUE_REASONING)
+        second = router.post(fakes.main_request(list(items)))
+        self.assert_route(second, "cloud", "privacy_sensitive_local_unavailable")
+        self.assertEqual(second.request_id, first.request_id)
+        self.assertEqual(self.cloud_receipts(), 2)
+        # A later turn whose history holds the marked message, local down again.
+        router.state.mark_local_down()
+        items += [fakes.assistant_item("Noted."), fakes.user_item(SIMPLE)]
+        third = router.post(fakes.main_request(list(items)))
+        self.assert_route(third, "cloud", "privacy_sensitive_local_unavailable")
+        self.assertEqual(self.cloud_receipts(), 3)
+        self.assertEqual(len(self.local.calls()), 0)
+        self.assertNotIn(self.MARK, router.log_text())
+
+    def test_case_private_turn_local_failed(self) -> None:
+        router = self.router()
+        # Local is reported up, is chosen, and fails before it sent a byte.
+        self.local.script.append("status:500")
+        items = [fakes.user_item(PRIVATE)]
+        first = router.post(fakes.main_request(list(items)))
+        self.assertEqual((first.status, first.target), (200, "cloud"))
+        (decision,) = router.logs("route_decision")
+        self.assertEqual((decision["target"], decision["reason"]), ("local", "privacy_sensitive"))
+        outcome = router.logs("route_result")[-1]
+        self.assertEqual(
+            (outcome["target"], outcome["reason"], outcome["failover"]),
+            ("cloud", "privacy_sensitive_local_unavailable", True),
+        )
+        self.assertEqual(self.cloud_receipts(), 1)
+        # The rest of the turn is answered by the cloud as well.
+        items += fakes.tool_round("call_1", "{}", "data", fakes.OPAQUE_REASONING)
+        second = router.post(fakes.main_request(list(items)))
+        self.assertEqual((second.target, second.request_id), ("cloud", first.request_id))
+        self.assertEqual(self.cloud_receipts(), 2)
+        # The same holds when a later call of a turn that began locally fails.
+        router.state.record_probe(True)
+        again = [fakes.user_item(PRIVATE_BACK + " My " + self.MARK)]
+        self.assertEqual(router.post(fakes.main_request(list(again))).target, "local")
+        self.assertEqual(self.cloud_receipts(), 2)
+        self.local.script.append("drop")
+        again += fakes.tool_round("call_2", "{}", "data", fakes.LOCAL_REASONING)
+        self.assertEqual(router.post(fakes.main_request(list(again))).target, "cloud")
+        self.assertEqual(self.cloud_receipts(), 3)
+        self.assertIs(router.logs("route_result")[-1]["failover"], True)
+        # The same case without any failed local call: between two calls of a turn
+        # that began locally, local is reported unavailable (by failed probes, or
+        # by the failed local call of another request).
+        reports: tuple[tuple[str, Callable[[], bool]], ...] = (
+            ("failed probes", lambda: router.state.record_probe(False)),
+            ("failed call of another request", router.state.mark_local_down),
+        )
+        for index, (name, report_down) in enumerate(reports):
+            with self.subTest(name):
+                router.state.record_probe(True)
+                receipts, local_calls = self.cloud_receipts(), len(self.local.calls())
+                turn = [fakes.user_item(f"{PRIVATE_BACK} Note {index}: my {self.MARK}")]
+                first = router.post(fakes.main_request(list(turn)))
+                self.assert_route(first, "local", "privacy_sensitive")
+                self.assertEqual(self.cloud_receipts(), receipts)
+                report_down()
+                turn += fakes.tool_round(f"call_{index}", "{}", "data", fakes.LOCAL_REASONING)
+                second = router.post(fakes.main_request(list(turn)))
+                self.assertEqual((second.status, second.target), (200, "cloud"))
+                self.assertEqual(second.request_id, first.request_id)
+                outcome = router.logs("route_result")[-1]
+                self.assertEqual(
+                    (outcome["target"], outcome["reason"], outcome["failover"]),
+                    ("cloud", "privacy_sensitive_local_unavailable", True),
+                )
+                self.assertEqual(outcome["skipped"], ["local:local_unavailable"])
+                self.assertEqual(outcome["attempt"], 1)
+                # The marked text reached the cloud once more; no local call failed.
+                self.assertEqual(self.cloud_receipts(), receipts + 1)
+                self.assertEqual(len(self.local.calls()), local_calls + 1)
+                calls = [r for r in router.iter_request_logs(first.request_id)
+                         if r["kind"] == "model_call"]  # fmt: skip
+                self.assertEqual([(c["target"], c["succeeded"]) for c in calls],
+                                 [("local", True), ("cloud", True)])  # fmt: skip
+        self.assertNotIn(self.MARK, router.log_text())
+
+    def test_case_auxiliary_call_without_local(self) -> None:
+        down = self.router(local_up=False)
+        self.assert_route(
+            down.post(fakes.title_request(PRIVATE), fakes.title_headers()),
+            "cloud",
+            "auxiliary_task",
+        )
+        self.assertEqual(self.cloud_receipts(), 1)
+        failing = self.router()
+        self.local.script.append("status:500")
+        result = failing.post(fakes.title_request(PRIVATE), fakes.title_headers())
+        self.assert_route(result, "cloud", "auxiliary_task")
+        outcome = failing.logs("route_result")[-1]
+        self.assertEqual((outcome["reason"], outcome["failover"]), ("auxiliary_task", True))
+        self.assertEqual(self.cloud_receipts(), 2)
+        for router in (down, failing):
+            self.assertNotIn(self.MARK, router.log_text())
+
+    def test_case_unmarked_private_text(self) -> None:
+        router = self.router()
+        # User wording without a marker word.
+        plain = "Write a limerick. By the way, my " + self.MARK + "."
+        self.assert_route(router.post(fakes.ask(plain)), "cloud", "default_cloud")
+        self.assertEqual(self.cloud_receipts(), 1)
+        # A marker and the text in tool output, assistant text and the system prompt.
+        marked = "This is confidential: my " + self.MARK
+        items = [
+            fakes.user_item(DEFAULT),
+            *fakes.tool_round("call_1", "{}", marked),
+            fakes.assistant_item(marked),
+            fakes.user_item(REASONING),
+        ]
+        body = fakes.main_request(items, instructions=fakes.MAIN_INSTRUCTIONS + marked)
+        self.assert_route(router.post(body), "cloud", "reasoning_heavy")
+        self.assertEqual(self.cloud_receipts(), 2)
+        # A marked user message that the caller no longer sends: only a summary remains.
+        summary = "Summary of the earlier conversation: the " + self.MARK + "."
+        items = [fakes.assistant_item(summary), fakes.user_item(DEFAULT)]
+        self.assert_route(router.post(fakes.main_request(items)), "cloud", "default_cloud")
+        self.assertEqual(self.cloud_receipts(), 3)
+        for decision in router.logs("route_decision"):
+            self.assertEqual((decision["privacy"], decision["privacyInHistory"]), (False, False))
+        self.assertEqual(len(self.local.calls()), 0)
+        self.assertNotIn(self.MARK, router.log_text())
+
+    def test_no_cloud_receipt_while_the_local_model_is_up_and_answers(self) -> None:
+        router = self.router()
+        items = [fakes.user_item(PRIVATE)]
+        for index in range(3):
+            self.assertEqual(router.post(fakes.main_request(list(items))).target, "local")
+            items += fakes.tool_round(f"call_{index}", "{}", "data", fakes.LOCAL_REASONING)
+        items += [fakes.assistant_item("Noted."), fakes.user_item(REASONING)]
+        self.assert_route(router.post(fakes.main_request(items)), "local", "privacy_sensitive")
+        router.post(fakes.title_request(PRIVATE), fakes.title_headers())
+        # With the cloud rate limited and local down, a private turn is held, not sent.
+        router.state.mark_local_down()
+        router.state.set_simulate_429(True)
+        self.assertEqual(router.post(fakes.ask(PRIVATE)).target, "held")
+        self.assertEqual(len(self.cloud.requests), 0)
+
+
+class NoRestartActionTest(RouterTestCase):
+    """T-ROUTE-09: an offline laptop or a missing model causes 0 restart actions."""
+
+    PROCESS_CALLS = (
+        "subprocess.Popen",
+        "subprocess.run",
+        "subprocess.call",
+        "subprocess.check_call",
+        "subprocess.check_output",
+        "os.system",
+        "os.popen",
+        "os.kill",
+        "os.execv",
+        "os.execve",
+        "os.execvp",
+        "os.posix_spawn",
+        "os.fork",
+    )
+
+    def run_with_spies(self, router: RouterHarness) -> list[mock.Mock]:
+        """Probe and route against a local backend that cannot answer; return the spies."""
+        with contextlib.ExitStack() as stack:
+            spies = [stack.enter_context(mock.patch(name)) for name in self.PROCESS_CALLS]
+            prober = HealthProber(
+                router.state,
+                lambda: upstreams.probe_local(router.settings),
+                router.settings.probe_interval_seconds,
+                router.settings.probe_failure_threshold,
+                0.01,
+            )
+            for _ in range(6):
+                self.assertFalse(prober.probe_once())
+            self.assertFalse(router.state.snapshot().local_available)
+            for text in (SIMPLE, PRIVATE, REASONING):
+                self.assertEqual(router.post(fakes.ask(text)).target, "cloud")
+            # A request that still tries the local backend and fails over.
+            router.state.set_local_available(True, "test")
+            self.assertEqual(router.post(fakes.ask(SIMPLE)).status, 200)
+            self.assertEqual(router.get("/health").status, 200)
+        return spies
+
+    def assert_no_restart_action(self, spies: list[mock.Mock]) -> None:
+        for name, spy in zip(self.PROCESS_CALLS, spies, strict=True):
+            self.assertEqual(spy.call_count, 0, name)
+
+    def test_offline_laptop_causes_no_restart_action(self) -> None:
+        router = RouterHarness(self.cloud, None, local_up=True)
+        self.addCleanup(router.close)
+        self.assert_no_restart_action(self.run_with_spies(router))
+        counters = router.get("/health").json["counters"]
+        assert isinstance(counters, dict)
+        self.assertEqual((counters["probe_failed"], counters.get("probe_ok", 0)), (6, 0))
+        # The only place the proxy called is the cloud backend it was given.
+        self.assertGreaterEqual(len(self.cloud.calls()), 4)
+
+    def test_missing_model_causes_no_restart_action(self) -> None:
+        self.local.tags = ["some-other-model:1b"]
+        self.local.mode = "status:404"  # Ollama answers 404 for a model it does not have
+        router = self.router()
+        self.assert_no_restart_action(self.run_with_spies(router))
+        # Ollama saw health probes and one refused model call: no pull, load or
+        # delete request, and nothing that manages the server.
+        seen = sorted({(call.method, call.path) for call in self.local.requests})
+        self.assertEqual(seen, [("GET", "/api/tags"), ("POST", "/v1/responses")])
+        self.assertEqual(len(self.local.calls()), 1)
+
+
+class LocalProxyConfigurationTest(unittest.TestCase):
+    """T-ROUTE-11: the configured SOCKS value reaches the local client, and only it."""
+
+    SOCKS_VALUE = "socks5h://127.0.0.1:1055"
+
+    def settings(self) -> config.Settings:
+        return config.load_settings(
+            {
+                "A3_LOCAL_SOCKS5": self.SOCKS_VALUE,
+                "A3_LOCAL_BASE_URL": "http://laptop.tailnet.example:11434",
+                "A3_CLOUD_BASE_URL": "http://cloud.example:8080/codex",
+                "A3_LOCAL_MODEL": fakes.LOCAL_MODEL,
+            }
+        )
+
+    def test_socks_value_is_used_by_the_local_call_and_the_probe_but_not_the_cloud(self) -> None:
+        settings = self.settings()
+        self.assertEqual(settings.problems, ())
+        self.assertEqual(settings.local_socks5, ("127.0.0.1", 1055))
+        connected: list[tuple[str, int]] = []
+
+        def refuse(address: tuple[str, int], *args: object, **kwargs: object) -> None:
+            connected.append(address)
+            raise ConnectionRefusedError("no network in tests")
+
+        service = RouterService(settings, JsonLogger(io.StringIO()))
+        service.state.set_local_available(True, "test")
+        body = json.dumps(fakes.ask(SIMPLE)).encode()
+        with mock.patch("socket.create_connection", refuse):
+            self.assertFalse(upstreams.probe_local(settings))
+            reply = service.handle_responses(list(fakes.main_headers().items()), body)
+            reply.close()
+        # Probe and local call open a TCP connection to the SOCKS listener only;
+        # the cloud call that follows the failed local call connects directly.
+        self.assertEqual(
+            connected, [("127.0.0.1", 1055), ("127.0.0.1", 1055), ("cloud.example", 8080)]
+        )
+        self.assertEqual(service.admin_state()["localVia"], "socks5")
+
+    def test_laptop_host_name_and_port_are_handed_to_the_proxy_unresolved(self) -> None:
+        settings = self.settings()
+        tunnels: list[tuple[tuple[str, int], str, int]] = []
+
+        def tunnel(proxy: tuple[str, int], host: str, port: int, *args: object) -> None:
+            tunnels.append((proxy, host, port))
+            raise ConnectionRefusedError("no network in tests")
+
+        with mock.patch.object(upstreams, "socks5_connect", tunnel):
+            self.assertFalse(upstreams.probe_local(settings))
+        self.assertEqual(tunnels, [(("127.0.0.1", 1055), "laptop.tailnet.example", 11434)])
+
+    def test_process_proxy_variables_do_not_change_any_route(self) -> None:
+        connected: list[tuple[str, int]] = []
+
+        def refuse(address: tuple[str, int], *args: object, **kwargs: object) -> None:
+            connected.append(address)
+            raise ConnectionRefusedError("no network in tests")
+
+        proxy = "socks5h://127.0.0.1:1999"
+        variables = {name: proxy for name in ("ALL_" + "PROXY", "HTTP_" + "PROXY",
+                                              "HTTPS_" + "PROXY", "all_proxy")}  # fmt: skip
+        with mock.patch.dict(os.environ, variables):
+            settings = config.load_settings()
+            self.assertIsNone(settings.local_socks5)
+            with mock.patch("socket.create_connection", refuse):
+                self.assertFalse(upstreams.probe_local(settings))
+        self.assertEqual(connected, [("127.0.0.1", 11434)])
+
+
 class NoLeakTest(RouterTestCase):
     """T-ROUTE-03 and T-ROUTE-12: no text and no credential in logs or errors."""
 
@@ -907,6 +1609,133 @@ class NoLeakTest(RouterTestCase):
                 self.assertNotIn(sentinel, text)
 
 
+class DiskTest(RouterTestCase):
+    """T-ROUTE-12: a run in a temporary directory leaves 0 sentinel bytes on disk."""
+
+    def test_a_run_in_a_temporary_directory_writes_no_sentinel_to_disk(self) -> None:
+        sentinels = NoLeakTest.SENTINELS
+        self.cloud.reply_text = self.local.reply_text = sentinels["reply"]
+        self.cloud.error_text = self.local.error_text = sentinels["upstream error"]
+        port = fakes.free_port()
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder).resolve()
+            for name in ("cwd", "home", "tmp"):
+                (work / name).mkdir()
+            flag = work / "cwd" / "simulate-429"
+            env = {
+                "PATH": os.environ.get("PATH", ""),
+                "PYTHONPATH": str(root / "src"),
+                "PYTHONDONTWRITEBYTECODE": "1",
+                "HOME": str(work / "home"),
+                "TMPDIR": str(work / "tmp"),
+                "A3_ROUTER_PORT": str(port),
+                "A3_LOCAL_BASE_URL": f"http://127.0.0.1:{self.local.port}",
+                "A3_CLOUD_BASE_URL": f"http://127.0.0.1:{self.cloud.port}/backend-api/codex",
+                "A3_LOCAL_MODEL": fakes.LOCAL_MODEL,
+                "A3_SIMULATE_429_FLAG_FILE": str(flag),
+                "A3_PROBE_INTERVAL_SECONDS": "0.05",
+                "A3_PROBE_RETRY_SECONDS": "0.05",
+                "A3_CLOUD_FIRST_BYTE_TIMEOUT_SECONDS": "2",
+                "A3_LOCAL_REQUEST_TIMEOUT_SECONDS": "2",
+                "A3_CLOUD_COOLDOWN_SECONDS": "0",
+            }
+            process = subprocess.Popen(
+                [sys.executable, "-m", "a3_router"], env=env, cwd=str(work / "cwd"),
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            )  # fmt: skip
+            try:
+                self.drive(port, flag, sentinels)
+            finally:
+                process.send_signal(signal.SIGTERM)
+                try:
+                    stdout, stderr = process.communicate(timeout=10)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    stdout, stderr = process.communicate()
+            files = [path for path in work.rglob("*") if path.is_file()]
+            on_disk = b"".join(path.read_bytes() for path in files)
+            # The run wrote no file at all, so there is no place a sentinel could be.
+            self.assertEqual(files, [])
+        self.assertEqual(process.returncode, 0)
+        routed = [json.loads(line) for line in stdout.splitlines()]
+        self.assertGreaterEqual(len([r for r in routed if r["kind"] == "route_result"]), 8)
+        self.assertEqual({r["target"] for r in routed if r["kind"] == "route_decision"},
+                         {"local", "cloud"})  # fmt: skip
+        for name, sentinel in sentinels.items():
+            self.assertEqual(on_disk.count(sentinel.encode()), 0, name)
+            self.assertNotIn(sentinel, stdout, name)
+            self.assertNotIn(sentinel, stderr, name)
+        # The run did carry the credential: the cloud got it unchanged, Ollama never.
+        self.assertTrue(self.cloud.calls() and self.local.calls())
+        for call in self.cloud.requests:
+            self.assertEqual(call.headers["authorization"], "Bearer " + sentinels["bearer"])
+        for call in self.local.requests:
+            flat = json.dumps(call.headers) + call.body.decode()
+            self.assertEqual(flat.count(sentinels["bearer"]), 0)
+            self.assertEqual(flat.count(sentinels["account"]), 0)
+
+    def drive(self, port: int, flag: Path, sentinels: dict[str, str]) -> None:
+        """Send sentinel-bearing turns through the proxy process on every route."""
+        client = __import__("http.client").client
+
+        def call(method: str, path: str, body: bytes | None, headers: dict[str, str]) -> int:
+            connection = client.HTTPConnection("127.0.0.1", port, timeout=10)
+            try:
+                connection.request(method, path, body=body, headers=headers)
+                response = connection.getresponse()
+                response.read()
+                return int(response.status)
+            finally:
+                connection.close()
+
+        def local_up() -> bool:
+            connection = client.HTTPConnection("127.0.0.1", port, timeout=1)
+            try:
+                connection.request("GET", "/health")
+                report = json.loads(connection.getresponse().read())
+                return bool(report["local"]["available"])
+            except OSError:
+                return False
+            finally:
+                connection.close()
+
+        self.assertTrue(wait_until(local_up, 10))
+        marked = " " + sentinels["prompt"]
+        arguments = json.dumps({"path": sentinels["tool arguments"]})
+
+        def turn(text: str, index: int) -> int:
+            items = [fakes.user_item(text + marked)]
+            items += fakes.tool_round("c1", arguments, sentinels["tool output"])
+            request = fakes.main_request(
+                items, instructions=fakes.MAIN_INSTRUCTIONS + sentinels["instructions"]
+            )
+            headers = fakes.main_headers(f"api-{sentinels['prompt']}-{index}")
+            return call("POST", "/v1/responses", json.dumps(request).encode(), headers)
+
+        for index, text in enumerate((SIMPLE, REASONING, PRIVATE, DEFAULT)):
+            self.assertEqual(turn(text, index), 200)
+        for index, mode in enumerate(("status:500", "status:429", "error_event", "drop")):
+            self.cloud.script.append(mode)
+            self.assertEqual(turn(REASONING, 10 + index), 200)
+        self.cloud.script.append("status:401")
+        self.assertEqual(turn(REASONING, 20), 401)
+        self.local.script.append("status:500")
+        self.assertEqual(turn(SIMPLE, 21), 200)
+        title = json.dumps(fakes.title_request(sentinels["title"])).encode()
+        self.assertEqual(call("POST", "/v1/responses", title, fakes.title_headers()), 200)
+        broken = b'{"broken": "' + sentinels["prompt"].encode()
+        self.assertEqual(call("POST", "/v1/responses", broken, fakes.main_headers()), 400)
+        self.assertEqual(
+            call("GET", "/v1/models?x=" + sentinels["prompt"], None, fakes.main_headers()), 200
+        )
+        # The one on-disk input the proxy has is a flag file; it only checks that it exists.
+        flag.write_text("", encoding="ascii")
+        self.assertEqual(turn(REASONING, 30), 200)
+        flag.unlink()
+        self.assertEqual(turn(REASONING, 31), 200)
+
+
 class ProcessTest(unittest.TestCase):
     def test_module_starts_serves_health_and_stops_promptly_on_sigterm(self) -> None:
         port = fakes.free_port()
@@ -945,6 +1774,64 @@ class ProcessTest(unittest.TestCase):
             self.assertIn("A3_PROBE_INTERVAL_SECONDS", stderr)
             for line in stdout.splitlines():
                 self.assertEqual(json.loads(line)["component"], "a3-router")
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.communicate()
+
+    def test_running_process_confirms_a_failed_probe_before_reporting_local_down(self) -> None:
+        # The real ``python -m a3_router`` with the default failure threshold: one
+        # failed /api/tags answer changes nothing, a lasting failure is reported.
+        local = FakeBackend(fakes.LOCAL_MODEL)
+        self.addCleanup(local.stop)
+        port = fakes.free_port()
+        root = Path(__file__).resolve().parents[2]
+        env = {
+            "PATH": os.environ.get("PATH", ""),
+            "PYTHONPATH": str(root / "src"),
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "A3_ROUTER_PORT": str(port),
+            "A3_LOCAL_BASE_URL": f"http://127.0.0.1:{local.port}",
+            "A3_LOCAL_MODEL": fakes.LOCAL_MODEL,
+            "A3_CLOUD_BASE_URL": f"http://127.0.0.1:{fakes.free_port()}/codex",
+            "A3_PROBE_INTERVAL_SECONDS": "0.3",
+            "A3_PROBE_RETRY_SECONDS": "0.05",
+            "A3_PROBE_TIMEOUT_SECONDS": "0.5",
+        }
+        self.assertNotIn("A3_PROBE_FAILURE_THRESHOLD", env)
+        process = subprocess.Popen(
+            [sys.executable, "-m", "a3_router"], env=env, cwd=str(root),
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )  # fmt: skip
+
+        def health() -> tuple[bool, str, dict[str, int]]:
+            connection = __import__("http.client").client.HTTPConnection("127.0.0.1", port, 1)
+            try:
+                connection.request("GET", "/health")
+                report = json.loads(connection.getresponse().read())
+            except OSError:
+                return False, "", {}
+            finally:
+                connection.close()
+            local_state = report["local"]
+            return local_state["available"], local_state["lastChangeCause"], report["counters"]
+
+        try:
+            self.assertTrue(wait_until(lambda: health()[0], 10))
+            local.tags_script.append(500)
+            self.assertTrue(wait_until(lambda: health()[2].get("probe_failed") == 1, 5))
+            seen = health()[2]["probe_ok"]
+            self.assertTrue(wait_until(lambda: health()[2].get("probe_ok", 0) >= seen + 2, 5))
+            available, cause, counters = health()
+            self.assertEqual((available, cause, counters["probe_failed"]), (True, "probe", 1))
+            local.tags_status = 500
+            self.assertTrue(wait_until(lambda: health()[1] == "probe" and not health()[0], 5))
+            self.assertGreaterEqual(health()[2]["probe_failed"], 3)
+            process.send_signal(signal.SIGTERM)
+            stdout, _ = process.communicate(timeout=10)
+            records = [json.loads(line) for line in stdout.splitlines()]
+            changes = [r["available"] for r in records if r.get("event") == "local_availability"]
+            self.assertEqual(changes, [True, False])
         finally:
             if process.poll() is None:
                 process.kill()

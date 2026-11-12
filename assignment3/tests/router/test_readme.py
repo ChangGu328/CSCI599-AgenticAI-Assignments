@@ -1,0 +1,274 @@
+"""Doc tests: the routing section of README.md says what the router code does.
+
+T-ROUTE-01 (the README rule table), T-ROUTE-06 (the policy sentence and the
+list of cases in which private text can reach the cloud) and T-ROUTE-08 (the
+exact switch commands). Each block of the README that is compared sits between
+two HTML comment markers.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shlex
+import unittest
+from pathlib import Path
+
+from a3_router import classify, config, policy, server
+
+from .fakes import FakeBackend, RouterHarness, ask
+
+README = Path(__file__).resolve().parents[2] / "README.md"
+REASONING = "Explain step by step why the sky is blue."
+
+
+def readme_text() -> str:
+    return README.read_text(encoding="ascii")
+
+
+def block(name: str) -> str:
+    """The README text between ``<!-- name:begin -->`` and ``<!-- name:end -->``."""
+    found = re.findall(rf"<!-- {name}:begin -->\n(.*?)\n<!-- {name}:end -->", readme_text(), re.S)
+    if len(found) != 1:
+        raise AssertionError(f"README block {name}: expected exactly 1, found {len(found)}")
+    return str(found[0])
+
+
+def flat(text: str) -> str:
+    """Collapse line breaks and repeated spaces."""
+    return " ".join(text.split())
+
+
+def table_rows(name: str) -> list[list[str]]:
+    """Cells of a Markdown table block, without its header and separator rows."""
+    lines = block(name).splitlines()
+    return [[cell.strip() for cell in line.strip("|").split(" | ")] for line in lines[2:]]
+
+
+def list_items(name: str) -> list[str]:
+    """The ``- `` items of a list block, each joined into one line."""
+    items: list[str] = []
+    for line in block(name).splitlines():
+        if line.startswith("- "):
+            items.append(line[2:])
+        else:
+            items[-1] += " " + line.strip()
+    return [flat(item) for item in items]
+
+
+def code(word: str) -> str:
+    return "`" + word + "`"
+
+
+class RuleTableDocTest(unittest.TestCase):
+    """T-ROUTE-01: the README table is the router's rule table, in priority order."""
+
+    def test_readme_table_equals_the_rule_table_in_order(self) -> None:
+        expected = [
+            [str(order), code(rule), condition, target]
+            for order, (rule, condition, target) in enumerate(policy.RULE_TABLE, 1)
+        ]
+        self.assertEqual(table_rows("routing-rule-table"), expected)
+
+    def test_readme_names_every_reason_the_router_can_log(self) -> None:
+        reasons = {
+            value
+            for name, value in vars(policy).items()
+            if name.startswith("RULE_") and isinstance(value, str)
+        }
+        in_table = {row[1].strip("`") for row in table_rows("routing-rule-table")}
+        self.assertEqual(reasons - in_table, {policy.RULE_RATE_LIMIT_SIMULATED})
+        # The one reason without a row of its own is named in the row it belongs to.
+        row = table_rows("routing-rule-table")[6]
+        self.assertEqual(row[1], code(policy.RULE_CLOUD_RATE_LIMITED))
+        self.assertIn(policy.RULE_RATE_LIMIT_SIMULATED, row[2])
+        self.assertIn(code(policy.RULE_RATE_LIMIT_SIMULATED), readme_text())
+
+    def test_readme_quotes_the_keyword_tables(self) -> None:
+        tables = (
+            ("Privacy markers", classify.PRIVACY_MARKERS),
+            ("Privacy patterns", tuple(name for name, _ in classify.PRIVACY_PATTERNS)),
+            ("Reasoning cues", classify.REASONING_CUES),
+            ("Tool-task cues", classify.TOOL_TASK_CUES),
+            ("Simple greetings", classify.SIMPLE_GREETINGS),
+            ("Simple fact starters", classify.SIMPLE_FACT_STARTERS),
+        )
+        expected = [f"{label}: " + ", ".join(map(code, words)) + "." for label, words in tables]
+        self.assertEqual(list_items("routing-keywords"), expected)
+
+    def test_readme_states_the_classifier_thresholds_in_their_sentences(self) -> None:
+        text = flat(readme_text())
+        for phrase in (
+            f"one line of at most {classify.SIMPLE_MAX_USER_CHARS} characters and "
+            f"{classify.SIMPLE_MAX_USER_WORDS} words",
+            f"a greeting (at most {classify.SIMPLE_GREETING_MAX_WORDS} words in all)",
+            f"A user message longer than {classify.REASONING_LONG_USER_CHARS} characters "
+            "counts as reasoning-heavy",
+            f"estimated as characters divided by {classify.CHARS_PER_TOKEN}.",
+        ):
+            self.assertIn(phrase, text)
+
+    def test_readme_says_what_each_privacy_pattern_matches(self) -> None:
+        names = [name for name, _ in classify.PRIVACY_PATTERNS]
+        self.assertEqual([name for name, _ in classify.PRIVACY_PATTERN_DESCRIPTIONS], names)
+        expected = [f"{code(name)}: {text}" for name, text in classify.PRIVACY_PATTERN_DESCRIPTIONS]
+        self.assertEqual(list_items("privacy-pattern-descriptions"), expected)
+        # The descriptions are true of the patterns: every example they give matches,
+        # and the bare pattern name with an underscore is not itself a marker.
+        patterns = dict(classify.PRIVACY_PATTERNS)
+        examples = {
+            "password": ("my password", "two passcodes", "a passphrase"),
+            "ssn": ("my ssn", "social security number", "123-45-6789"),
+            "credit_card": ("credit card number", "credit card no", "1234567890123",
+                            "1234 5678 9012 3456", "1234-5678-9012-3456"),
+        }  # fmt: skip
+        self.assertEqual(set(examples), set(patterns))
+        for name, texts in examples.items():
+            for text in texts:
+                with self.subTest(name, text=text):
+                    self.assertIsNotNone(re.search(patterns[name], text))
+                    self.assertTrue(classify.has_privacy_marker(text))
+        for text in ("credit_card", "123456789012", "12345678901234567", "passwordless"):
+            with self.subTest(text):
+                self.assertFalse(classify.has_privacy_marker(text))
+
+
+class PrivacyPolicyDocTest(unittest.TestCase):
+    """T-ROUTE-06: the README policy sentence and case list equal the router's constants."""
+
+    def test_readme_policy_sentence_equals_the_policy_constant(self) -> None:
+        self.assertEqual(flat(block("privacy-policy-sentence")), policy.PRIVACY_POLICY_SENTENCE)
+
+    def test_readme_lists_exactly_the_documented_cloud_cases(self) -> None:
+        expected = [f"{code(name)}: {text}" for name, text in policy.PRIVATE_TEXT_CLOUD_CASES]
+        self.assertEqual(list_items("private-text-cloud-cases"), expected)
+        names = [name for name, _ in policy.PRIVATE_TEXT_CLOUD_CASES]
+        self.assertEqual(len(names), len(set(names)))
+
+    def test_every_listed_case_is_asserted_by_name_in_the_integration_tests(self) -> None:
+        tests = (Path(__file__).parent / "test_integration.py").read_text(encoding="ascii")
+        for name, _ in policy.PRIVATE_TEXT_CLOUD_CASES:
+            self.assertIn(f"def test_case_{name}", tests)
+        asserted = set(re.findall(r"def test_case_(\w+)\(", tests))
+        self.assertEqual(asserted, {name for name, _ in policy.PRIVATE_TEXT_CLOUD_CASES})
+
+    def test_readme_makes_no_absolute_privacy_claim(self) -> None:
+        text = flat(readme_text()).lower()
+        for claim in ("never leaves the laptop", "never reaches the cloud", "always stays local"):
+            self.assertNotIn(claim, text)
+
+
+class CommandsDocTest(unittest.TestCase):
+    """T-ROUTE-08: the README gives the exact on, off and run commands."""
+
+    def commands(self) -> list[list[str]]:
+        fenced = re.findall(r"```sh\n(.*?)```", readme_text(), re.S)
+        return [shlex.split(line) for part in fenced for line in part.splitlines() if line.strip()]
+
+    def test_run_command_starts_the_module_that_exists(self) -> None:
+        self.assertIn(["PYTHONPATH=src", "python3", "-m", "a3_router"], self.commands())
+        package = README.parent / "src" / "a3_router"
+        self.assertTrue((package / "__main__.py").is_file())
+
+    def test_switch_commands_use_the_default_address_and_the_admin_paths(self) -> None:
+        base = f"http://{config.DEFAULTS['A3_ROUTER_HOST']}:{config.DEFAULTS['A3_ROUTER_PORT']}"
+        curls = [c for c in self.commands() if c[0] == "curl"]
+        posts = [c for c in curls if "-X" in c]
+        self.assertEqual(len(posts), 2)
+        for command in posts:
+            self.assertEqual(command[command.index("-X") + 1], "POST")
+            self.assertIn(base + server.ADMIN_SIMULATE_PATH, command)
+        bodies = [json.loads(c[c.index("-d") + 1]) for c in posts]
+        self.assertEqual(bodies, [{"on": True}, {"on": False}])
+        self.assertIn(["curl", "-sS", base + server.ADMIN_STATE_PATH], curls)
+        self.assertIn(["curl", "-sS", base + server.HEALTH_PATH], curls)
+
+    def test_documented_switch_bodies_switch_a_running_router(self) -> None:
+        cloud = FakeBackend("cloud-served-model")
+        local = FakeBackend("gemma-test:e2b")
+        router = RouterHarness(cloud, local)
+        for closer in (router.close, cloud.stop, local.stop):
+            self.addCleanup(closer)
+        posts = [c for c in self.commands() if c[0] == "curl" and "-X" in c]
+        on, off = (c[c.index("-d") + 1].encode("ascii") for c in posts)
+        headers = {"Content-Type": "application/json"}
+        self.assertEqual(
+            router.request("POST", server.ADMIN_SIMULATE_PATH, on, headers).status, 200
+        )
+        result = router.post(ask(REASONING))
+        self.assertEqual((result.target, result.rule), ("local", "rate_limit_simulated"))
+        self.assertEqual(len(cloud.requests), 0)
+        self.assertEqual(
+            router.request("POST", server.ADMIN_SIMULATE_PATH, off, headers).status, 200
+        )
+        result = router.post(ask(REASONING))
+        self.assertEqual((result.target, result.rule), ("cloud", "reasoning_heavy"))
+        changes = [r["on"] for r in router.logs("state_change") if r["event"] == "simulate_429"]
+        self.assertEqual(changes, [True, False])
+
+    def test_flag_file_commands_match_the_setting(self) -> None:
+        commands = self.commands()
+        starts = [c for c in commands if c[0].startswith("A3_SIMULATE_429_FLAG_FILE=")]
+        self.assertEqual(len(starts), 1)
+        path = starts[0][0].partition("=")[2]
+        self.assertEqual(starts[0][1:], ["PYTHONPATH=src", "python3", "-m", "a3_router"])
+        self.assertIn(["touch", path], commands)
+        self.assertIn(["rm", path], commands)
+        self.assertIn("A3_SIMULATE_429=1", readme_text())
+
+
+class SettingsDocTest(unittest.TestCase):
+    def test_settings_table_lists_every_variable_with_its_default(self) -> None:
+        rows = table_rows("router-settings")
+        listed = [(row[0].strip("`"), row[1]) for row in rows]
+        expected = [(name, code(value) if value else "(empty)")
+                    for name, value in config.DEFAULTS.items()]  # fmt: skip
+        self.assertEqual(listed, expected)
+
+    def test_cloud_model_ids_are_deployment_configuration_not_code_defaults(self) -> None:
+        for name in ("A3_CLOUD_GENERAL_MODEL", "A3_CLOUD_REASONING_MODEL"):
+            self.assertEqual(config.DEFAULTS[name], "")
+            self.assertRegex(readme_text(), rf"`{name}=[A-Za-z0-9.-]+`")
+        self.assertIn("Deployment configuration, not code defaults", readme_text())
+
+    def test_socks_value_is_stated_as_deployment_configuration(self) -> None:
+        self.assertEqual(config.DEFAULTS["A3_LOCAL_SOCKS5"], "")
+        self.assertIn("`A3_LOCAL_SOCKS5=socks5h://127.0.0.1:1055`", readme_text())
+
+    def test_numbers_in_the_prose_equal_the_defaults(self) -> None:
+        defaults = config.load_settings({})
+        text = flat(readme_text())
+        deadline = f"{defaults.total_deadline_seconds:g}"
+        limit = f"{config.MAX_TOTAL_DEADLINE_SECONDS:g}"
+        self.assertIn(f"(default {deadline}, never above {limit})", text)
+        self.assertIn(f"every {defaults.probe_interval_seconds:g} s", text)
+        timeout = defaults.probe_timeout_seconds
+        self.assertIn(
+            f"One probe has {timeout:g} s in all (the setting allows at most "
+            f"{config.MAX_PROBE_TIMEOUT_SECONDS:g})",
+            text,
+        )
+        self.assertIn(f"after {defaults.probe_failure_threshold} consecutive failed probes", text)
+        self.assertIn(f"runs {defaults.probe_retry_seconds:g} s after the first failure", text)
+        fast = defaults.probe_interval_seconds + defaults.probe_retry_seconds
+        slow = fast + defaults.probe_failure_threshold * timeout
+        self.assertIn(f"{fast:g} s when the probes fail fast", text)
+        self.assertIn(f"{slow:g} s when both probes run into the {timeout:g} s timeout", text)
+        # The README may call the default numbers inside the bound only while they are.
+        self.assertIn("inside the 35 s bound of T-ROUTE-19", text)
+        self.assertLessEqual(slow, 35.0)
+
+    def test_source_labels_in_the_readme_are_the_ones_the_code_writes(self) -> None:
+        text = flat(readme_text())
+        for prefix, label in classify.SOURCE_SESSION_PREFIXES:
+            self.assertRegex(text, re.escape(code(prefix)) + " (is logged )?as " + code(label))
+        for label in (classify.SOURCE_AUXILIARY, classify.SOURCE_UNKNOWN):
+            self.assertIn(code(label), text)
+        # The combined label is honest about what was measured; "cron" alone is never logged.
+        labels = {label for _, label in classify.SOURCE_SESSION_PREFIXES}
+        self.assertNotIn("cron", labels)
+        self.assertNotIn("cli", labels)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -19,6 +19,8 @@ import importlib
 import json
 import socket
 import ssl
+import threading
+import time
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from urllib.parse import urlsplit
@@ -76,11 +78,23 @@ LOCAL_STRIPPED_HEADERS = frozenset(
 
 
 class UpstreamError(Exception):
-    """A classified upstream failure. Carries no request or response content."""
+    """A classified upstream failure. Carries no request or response content.
 
-    def __init__(self, kind: str, status: int | None = None, cause: BaseException | None = None):
+    ``deadline_cut`` is True when the total deadline of the call chain ended the
+    attempt, not a limit of the backend's own (its timeout, its status, its
+    connection). Such a failure says nothing about the health of the backend.
+    """
+
+    def __init__(
+        self,
+        kind: str,
+        status: int | None = None,
+        cause: BaseException | None = None,
+        deadline_cut: bool = False,
+    ):
         self.kind = kind
         self.status = status
+        self.deadline_cut = deadline_cut
         self.cause_type = type(cause).__name__ if cause is not None else ""
         detail = kind
         if status is not None:
@@ -135,17 +149,81 @@ def _recv_exact(sock: socket.socket, count: int) -> bytes:
     return data
 
 
-def socks5_connect(proxy: tuple[str, int], host: str, port: int, timeout: float) -> socket.socket:
+Watch = Callable[[socket.socket], None]
+
+
+class Watchdog:
+    """Ends every wait on a socket when a deadline passes.
+
+    A socket timeout bounds one operation, and a reply head takes several (the
+    proxy handshake, the status line, each header line, each chunk). The
+    watchdog shuts the watched socket down at the deadline, which ends the
+    operation in progress no matter how many came before it. ``deadline`` is a
+    ``time.monotonic`` value; ``None`` means there is nothing to enforce.
+    """
+
+    def __init__(self, deadline: float | None) -> None:
+        self._lock = threading.Lock()
+        self._sock: socket.socket | None = None
+        self._fired = False
+        self._timer: threading.Timer | None = None
+        if deadline is not None:
+            self._timer = threading.Timer(max(0.0, deadline - time.monotonic()), self._fire)
+            self._timer.daemon = True
+            self._timer.start()
+
+    @property
+    def fired(self) -> bool:
+        with self._lock:
+            return self._fired
+
+    def watch(self, sock: socket.socket) -> None:
+        """Watch ``sock`` from now on (it replaces the socket watched before)."""
+        with self._lock:
+            self._sock = sock
+            fired = self._fired
+        if fired:
+            _shut_down(sock)
+
+    def cancel(self) -> bool:
+        """Stop watching. True when the deadline had already ended the socket."""
+        if self._timer is not None:
+            self._timer.cancel()
+        with self._lock:
+            self._sock = None
+            return self._fired
+
+    def _fire(self) -> None:
+        with self._lock:
+            self._fired = True
+            sock = self._sock
+        if sock is not None:
+            _shut_down(sock)
+
+
+def _shut_down(sock: socket.socket) -> None:
+    try:
+        sock.shutdown(socket.SHUT_RDWR)
+    except OSError:
+        pass
+
+
+def socks5_connect(
+    proxy: tuple[str, int], host: str, port: int, timeout: float, watch: Watch | None = None
+) -> socket.socket:
     """Open a TCP tunnel to ``host:port`` through a no-auth SOCKS5 proxy.
 
     The host name is sent to the proxy unresolved (the ``socks5h`` behaviour),
-    so tailnet names are resolved by tailscaled, not by the container.
+    so tailnet names are resolved by tailscaled, not by the container. ``watch``
+    receives the socket as soon as it exists, before the handshake.
     """
     name = host.encode("idna")
     if not 0 < len(name) < 256:
         raise ConnectionError("SOCKS5 host name has an unsupported length")
     sock = socket.create_connection(proxy, timeout=timeout)
     try:
+        if watch is not None:
+            watch(sock)
         sock.sendall(b"\x05\x01\x00")
         if _recv_exact(sock, 2) != b"\x05\x00":
             raise ConnectionError("SOCKS5 proxy refused the no-auth method")
@@ -179,20 +257,40 @@ def tls_context() -> ssl.SSLContext:
 
 
 def open_socket(
-    endpoint: Endpoint, socks5: tuple[str, int] | None, timeout: float
+    endpoint: Endpoint,
+    socks5: tuple[str, int] | None,
+    timeout: float,
+    watch: Watch | None = None,
 ) -> socket.socket:
-    """Connect to an endpoint, optionally through SOCKS5, with TLS for https."""
+    """Connect to an endpoint, optionally through SOCKS5, with TLS for https.
+
+    ``watch`` receives every socket this call creates as soon as it exists, so
+    that a watchdog can end the proxy and the TLS handshake as well.
+    """
     if socks5 is not None:
-        sock = socks5_connect(socks5, endpoint.host, endpoint.port, timeout)
+        sock = socks5_connect(socks5, endpoint.host, endpoint.port, timeout, watch)
     else:
         sock = socket.create_connection((endpoint.host, endpoint.port), timeout=timeout)
+        if watch is not None:
+            watch(sock)
     if endpoint.scheme != "https":
         return sock
     try:
-        return tls_context().wrap_socket(sock, server_hostname=endpoint.host)
+        # The handshake is run below, after the TLS socket is being watched.
+        tls = tls_context().wrap_socket(
+            sock, server_hostname=endpoint.host, do_handshake_on_connect=False
+        )
     except BaseException:
         sock.close()
         raise
+    try:
+        if watch is not None:
+            watch(tls)
+        tls.do_handshake()
+    except BaseException:
+        tls.close()
+        raise
+    return tls
 
 
 class _RelayConnection(http.client.HTTPConnection):
@@ -320,6 +418,19 @@ class UpstreamResponse:
         self._connection.close()
 
 
+def wait_limit(limit: float, deadline: float | None) -> float:
+    """Seconds one socket operation may wait: ``limit``, cut to what the deadline leaves.
+
+    ``deadline`` is a ``time.monotonic`` value. Raises ``TimeoutError`` once it has passed.
+    """
+    if deadline is None:
+        return limit
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("deadline passed")
+    return min(limit, remaining)
+
+
 def open_upstream(
     endpoint: Endpoint,
     method: str,
@@ -328,24 +439,54 @@ def open_upstream(
     body: bytes | None,
     timeouts: Timeouts,
     socks5: tuple[str, int] | None = None,
+    deadline: float | None = None,
 ) -> UpstreamResponse:
     """Send one request and return the reply once its head has been accepted.
 
     Raises ``UpstreamError`` for a connect failure, a timeout, a dropped
     connection, HTTP 429, any other non-2xx status, and an ``error`` or
     ``response.failed`` first event (or failed JSON body) inside an HTTP 200.
+
+    ``deadline`` (a ``time.monotonic`` value) bounds everything from the proxy
+    handshake up to the accepted head: the wait of each socket operation is cut
+    to the time left, and a watchdog shuts the socket down when the deadline
+    passes, so no sequence of short waits can outlast it. A failure the
+    deadline caused is a timeout with ``deadline_cut`` set. The deadline no
+    longer applies once a streamed reply has started; the idle timeout governs
+    from there. Not covered: the name lookup and the TCP connect of a direct
+    connection, which the connect timeout bounds.
     """
-    connection = _RelayConnection(endpoint, lambda: open_socket(endpoint, socks5, timeouts.connect))
+    watchdog = Watchdog(deadline)
+
+    def cut() -> bool:
+        """True when the deadline, not the backend, ended the attempt."""
+        return watchdog.fired or (deadline is not None and time.monotonic() >= deadline)
+
+    def deadline_error() -> UpstreamError:
+        return UpstreamError(KIND_TIMEOUT, cause=TimeoutError(), deadline_cut=True)
+
+    connection = _RelayConnection(
+        endpoint,
+        lambda: open_socket(
+            endpoint, socks5, wait_limit(timeouts.connect, deadline), watchdog.watch
+        ),
+    )
     try:
         try:
             connection.connect()
         except (OSError, UnicodeError) as exc:
+            if cut():
+                raise deadline_error() from None
             raise UpstreamError(KIND_CONNECT, cause=exc) from None
         # Keep our own reference: http.client drops ``connection.sock`` when the
         # reply says "Connection: close", while the response still reads from it.
         sock = connection.sock
-        sock.settimeout(timeouts.first_byte)
+
+        def arm() -> None:
+            sock.settimeout(wait_limit(timeouts.first_byte, deadline))
+
         try:
+            arm()
             connection.putrequest(method, path, skip_host=True, skip_accept_encoding=True)
             connection.putheader("Host", endpoint.host_header)
             connection.putheader("Accept-Encoding", "identity")
@@ -366,37 +507,68 @@ def open_upstream(
             if not streaming and "json" not in content_type:
                 # The ChatGPT Codex backend streams events without a Content-Type
                 # header (observed 2026-11-11), so the body decides.
+                arm()
                 first = response.read1(READ_CHUNK_BYTES)
                 streaming = first.lstrip().startswith((b"event:", b"data:"))
-            head, model = _read_head(response, streaming, status, first)
+            head, model = _read_head(response, streaming, status, first, arm)
+        except UpstreamError as error:
+            # A complete HTTP status is the backend's own answer. Everything else
+            # (a short body, a missing first event) is what a shut socket looks like.
+            if cut() and error.kind not in (KIND_RATE_LIMITED, KIND_HTTP_STATUS):
+                raise deadline_error() from None
+            raise
         except TimeoutError as exc:
-            raise UpstreamError(KIND_TIMEOUT, cause=exc) from None
+            raise UpstreamError(KIND_TIMEOUT, cause=exc, deadline_cut=cut()) from None
         except (OSError, http.client.HTTPException) as exc:
+            if cut():
+                raise deadline_error() from None
             raise UpstreamError(KIND_DROPPED, cause=exc) from None
+        if watchdog.cancel():
+            # The deadline passed while the head was being accepted: the socket
+            # is shut, so the rest of the reply could not be relayed.
+            raise deadline_error()
         sock.settimeout(timeouts.idle)
         return UpstreamResponse(connection, response, head, streaming, model)
     except BaseException:
         connection.close()
         raise
+    finally:
+        watchdog.cancel()
 
 
 def _read_head(
-    response: http.client.HTTPResponse, streaming: bool, status: int, first: bytes = b""
+    response: http.client.HTTPResponse,
+    streaming: bool,
+    status: int,
+    first: bytes = b"",
+    arm: Callable[[], None] = lambda: None,
 ) -> tuple[bytes, str]:
     """Read and check the first SSE event, or the whole JSON body.
 
-    ``first`` holds bytes already read while sniffing the body type.
+    ``first`` holds bytes already read while sniffing the body type. ``arm`` is
+    called before every read so that each one waits no longer than the deadline
+    of the call allows.
     """
     if not streaming:
-        body = first + response.read(JSON_LIMIT_BYTES + 1)
-        if len(body) > JSON_LIMIT_BYTES:
+        pieces = [first]
+        size = len(first)
+        while size <= JSON_LIMIT_BYTES:
+            arm()
+            piece = response.read1(READ_CHUNK_BYTES)
+            if not piece:
+                break
+            pieces.append(piece)
+            size += len(piece)
+        if size > JSON_LIMIT_BYTES:
             raise UpstreamError(KIND_BAD_RESPONSE, status)
+        body = b"".join(pieces)
         failed, model = inspect_json_body(body)
         if failed:
             raise UpstreamError(KIND_STREAM_ERROR, status)
         return body, model
     head = first
     while _first_event_end(head) < 0:
+        arm()
         chunk = response.read1(READ_CHUNK_BYTES)
         if not chunk:
             # The stream ended before one complete event arrived.
@@ -448,18 +620,21 @@ def tags_list_model(body: bytes, model: str) -> bool:
 def probe_local(settings: Settings) -> bool:
     """Health probe: ``GET /api/tags`` on the local backend must list the local model.
 
-    Uses the probe timeout, which is separate from the inference timeout. Any
-    failure means "down"; nothing is restarted or reconfigured.
+    Uses the probe timeout, which is separate from the inference timeout. It
+    is one limit for the whole probe (connect, proxy handshake, request and
+    reply), enforced by a watchdog, so a failing probe takes no longer than it.
+    Any failure means "down"; nothing is restarted or reconfigured.
     """
     endpoint = local_endpoint(settings)
     limit = settings.probe_timeout_seconds
-    timeouts = Timeouts(connect=limit, first_byte=limit, idle=limit)
+    deadline = time.monotonic() + limit
+    watchdog = Watchdog(deadline)
     connection = _RelayConnection(
-        endpoint, lambda: open_socket(endpoint, settings.local_socks5, timeouts.connect)
+        endpoint, lambda: open_socket(endpoint, settings.local_socks5, limit, watchdog.watch)
     )
     try:
         connection.connect()
-        connection.sock.settimeout(timeouts.first_byte)
+        connection.sock.settimeout(wait_limit(limit, deadline))
         connection.request(
             "GET",
             endpoint.base_path + "/api/tags",
@@ -472,4 +647,5 @@ def probe_local(settings: Settings) -> bool:
     except (OSError, http.client.HTTPException, UnicodeError):
         return False
     finally:
+        watchdog.cancel()
         connection.close()

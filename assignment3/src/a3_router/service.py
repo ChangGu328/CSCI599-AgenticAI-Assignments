@@ -46,6 +46,7 @@ CLOUD_AUTH_STATUS = 401
 CALLER_MODEL_LABEL = "caller_model"
 SKIP_LOCAL_UNAVAILABLE = "local_unavailable"
 SKIP_CLOUD_COOLDOWN = "cloud_cooldown"
+SKIP_DEADLINE = "deadline_exceeded"
 MODELS_TIMEOUT_SECONDS = 10.0
 JSON_TYPE = "application/json"
 SSE_TYPE = "text/event-stream"
@@ -93,6 +94,8 @@ class _Turn:
     call_index: int
     stream: bool
     started: float
+    # time.monotonic value after which no further backend attempt is started.
+    deadline: float
     attempts: int = 0
     skipped: list[str] = field(default_factory=list)
 
@@ -119,7 +122,12 @@ class RouterService:
     # --- POST /responses ----------------------------------------------------------
 
     def handle_responses(self, headers: Headers, raw: bytes) -> Reply:
-        """Serve one Responses request."""
+        """Serve one Responses request.
+
+        The call chain (every attempt, including the failover) shares one total
+        deadline. When it passes before a backend has started to answer, the
+        caller gets the synthetic unavailable message, never an HTTP error.
+        """
         started = time.monotonic()
         self.state.count("requests_total")
         try:
@@ -134,6 +142,8 @@ class RouterService:
         crossing_possible = props.is_turn_continuation
         for target in (turn.target, CLOUD if turn.target == LOCAL else LOCAL):
             blocked = self._gate(target)
+            if not blocked and time.monotonic() >= turn.deadline:
+                blocked = SKIP_DEADLINE
             if blocked:
                 turn.skipped.append(f"{target}:{blocked}")
                 continue
@@ -143,7 +153,7 @@ class RouterService:
             attempt_started = time.monotonic()
             try:
                 upstream = self._open(
-                    target, model, headers, raw, body, props, crossing, turn.stream
+                    target, model, headers, raw, body, props, crossing, turn.stream, turn.deadline
                 )
             except UpstreamError as error:
                 self._attempt_failed(turn, target, error, attempt_started)
@@ -161,6 +171,7 @@ class RouterService:
         Only a continuation call (items after the latest user message) looks up
         a pin; the first call of a turn always gets a fresh decision.
         """
+        deadline = started + self.settings.total_deadline_seconds
         pin = self.state.get_pin(props.turn_key) if props.is_turn_continuation else None
         if pin is not None:
             return _Turn(
@@ -174,6 +185,7 @@ class RouterService:
                 call_index=pin.calls,
                 stream=stream,
                 started=started,
+                deadline=deadline,
             )
         snapshot = self.state.snapshot()
         decision = decide(props, snapshot, self.settings)
@@ -216,6 +228,7 @@ class RouterService:
             call_index=1,
             stream=stream,
             started=started,
+            deadline=deadline,
         )
 
     def _loggable_model(self, model: str) -> str:
@@ -255,6 +268,7 @@ class RouterService:
         props: TaskProperties,
         crossing: bool,
         stream: bool,
+        deadline: float,
     ) -> UpstreamResponse:
         settings = self.settings
         if target == LOCAL:
@@ -275,14 +289,23 @@ class RouterService:
             first_byte = max(first_byte, idle)
         timeouts = Timeouts(settings.connect_timeout_seconds, first_byte, idle)
         relayed = forward_headers(headers, local=target == LOCAL)
-        return open_upstream(endpoint, "POST", path, relayed, payload, timeouts, socks5)
+        return open_upstream(endpoint, "POST", path, relayed, payload, timeouts, socks5, deadline)
 
     def _attempt_failed(
         self, turn: _Turn, target: Target, error: UpstreamError, attempt_started: float
     ) -> None:
-        """Log a failed attempt and update availability or the cooldown."""
+        """Log a failed attempt and update availability or the cooldown.
+
+        A failed local call reports local unavailable at once, with one
+        exception: a failover attempt that only had the time the cloud attempt
+        left over and was ended by the total deadline. That says nothing about
+        the local model (a healthy model may simply need longer), and reporting
+        it down would send the next private or simple turn to the cloud.
+        """
         if target == LOCAL:
-            self.state.mark_local_down()
+            starved = error.deadline_cut and turn.attempts > 1
+            if not starved:
+                self.state.mark_local_down()
         elif error.kind == KIND_RATE_LIMITED:
             self.state.start_cloud_cooldown()
         self.state.count(f"model_calls_failed_{target}")
@@ -377,6 +400,9 @@ class RouterService:
     def _held(self, turn: _Turn) -> Reply:
         """Nothing could answer: reply at once with a plain assistant message."""
         self.state.count("held_total")
+        out_of_time = time.monotonic() >= turn.deadline
+        if out_of_time:
+            self.state.count("deadline_exceeded_total")
         self._log_result(
             turn,
             requestId=turn.request_id,
@@ -386,7 +412,7 @@ class RouterService:
             reason=turn.rule,
             succeeded=False,
             failover=turn.attempts > 0,
-            errorKind="no_backend_available",
+            errorKind=SKIP_DEADLINE if out_of_time else "no_backend_available",
         )
         headers = self._trace_headers(turn, TARGET_HELD)
         if turn.stream:

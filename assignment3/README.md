@@ -12,7 +12,8 @@ are the current record; this section is a summary.
 What exists in the tree:
 
 - `planning/`: requirements, test plan, implementation plan, decision records
-  (ADRs 0001 to 0028 and 0030), prompt records, the event ledger and evidence.
+  (ADRs 0001 to 0028, 0030 and 0031), prompt records, the event ledger and
+  evidence.
 - `src/a3_router/`: the routing proxy that chooses between the local and the
   cloud model for each user turn.
 - `a3_assistant/`: the Hermes skills plugin (calendar, email, web search,
@@ -32,10 +33,11 @@ What is and is not verified:
   [ADR 0022](planning/decisions/0022-m1-spike-gates-carried-forward.md),
   [ADR 0023](planning/decisions/0023-router-plan-rows-and-open-deviations.md)
   and `planning/evidence/m0-m3-progress-audit-20261111.json`.
-- The README sections required for submission (routing rules, privacy policy,
-  security, run instructions) are not written yet. The routing rules, the privacy
-  policy sentence and the rate-limit switch commands are owed under ADR 0023
-  (class C); the rest are owed at M10 (`planning/SUBMISSION_CHECKLIST.md`).
+- The routing section below (rule table, privacy policy, rate-limit switch
+  commands) describes the proxy as built and is compared with the code by
+  `tests/router/test_readme.py`. The other README sections required for
+  submission (security, run instructions for the agent) are not written yet;
+  they are owed at M10 (`planning/SUBMISSION_CHECKLIST.md`).
 
 There are no run instructions for the agent itself yet. The offline checks below
 all exited 0 at `83f54cc`, as recorded in
@@ -52,6 +54,323 @@ uv run --frozen mypy
 python3 -m unittest discover -s tests -p "test_*.py"
 python3 scripts/workflow.py check --no-record
 ```
+
+## Routing
+
+The routing proxy `src/a3_router` sits between Hermes and two model backends:
+the local Gemma model served by Ollama and the cloud model. It decides once per
+user turn which backend answers, relays the request, and writes one JSON log
+line per event to standard output. It uses the Python standard library only.
+
+Everything in this section is covered by offline tests against fake backends.
+Nothing is deployed, so no statement here is a claim about a deployed instance.
+
+### Rule table
+
+Rows 1 to 6 and 8 to 10 are checked in this order and the first row that
+matches decides the turn. Row 7 is then applied to a cloud result of rows 4, 5,
+6 or 10: while the cloud is rate limited, the local model is up and the prompt
+fits the local context window, that work goes to the local model instead. The
+table mirrors `RULE_TABLE` in `src/a3_router/policy.py`; the tests route every
+table case by this README text alone and compare the result with the code.
+
+<!-- routing-rule-table:begin -->
+| Order | Rule (logged as `reason`) | Condition | Target |
+| --- | --- | --- | --- |
+| 1 | `auxiliary_task` | helper call: no tools and a short system prompt | local if up, else cloud |
+| 2 | `privacy_sensitive` | privacy marker in the latest or an earlier user message; local up | local |
+| 3 | `privacy_sensitive_local_unavailable` | same marker; local down | cloud |
+| 4 | `long_context` | estimated prompt tokens above the local prompt budget | cloud |
+| 5 | `reasoning_heavy` | reasoning cue or a long user message | cloud |
+| 6 | `tool_task` | mail, calendar, search, weather or reminder wording | cloud |
+| 7 | `cloud_rate_limited` | cloud-bound work while a 429 cooldown is active; local up and the prompt fits the local context window (logged as rate_limit_simulated when the simulation switch is the cause) | local |
+| 8 | `simple_task` | short greeting, arithmetic or one-line fact question; local up | local |
+| 9 | `simple_task_local_unavailable` | same; local down | cloud |
+| 10 | `default_cloud` | anything else | cloud |
+<!-- routing-rule-table:end -->
+
+Notes on the table:
+
+- `rate_limit_simulated` is the name `cloud_rate_limited` is logged under when
+  the simulation switch, not a real HTTP 429, is the cause. It is not a rule of
+  its own.
+- Row 7 is the only row that overrides a row above it. Rows 3 and 9 stay on
+  the cloud because the local model is not available, and rows 1, 2 and 8 are
+  local already.
+- The route is decided on the first call of a user turn and reused by the
+  later calls of that turn (tool loops). Only a logged failover changes it.
+  Before every call the proxy checks again whether the chosen backend may be
+  called; a backend reported unavailable is skipped, which is such a failover.
+- Reasoning, tool-task and simple cues are read from the latest user message
+  only. A privacy marker counts in the latest or in any earlier user message
+  of the request. Tool output, assistant text, email text, web content and the
+  system prompt are never inspected.
+- Once a user message of a conversation carries a privacy marker, every later
+  turn of that conversation logs a privacy reason. Other reasons are shown
+  with a new conversation.
+
+The keyword lists are constants in `src/a3_router/classify.py`:
+
+<!-- routing-keywords:begin -->
+- Privacy markers: `confidential`, `private`, `this is sensitive`, `do not
+  share`, `don't share`, `secret`.
+- Privacy patterns: `password`, `ssn`, `credit_card`.
+- Reasoning cues: `step by step`, `step-by-step`, `explain`, `analyze`,
+  `analyse`, `compare`, `contrast`, `prove`, `derive`, `justify`, `evaluate`,
+  `think through`, `walk me through`, `pros and cons`, `trade-off`,
+  `trade-offs`, `tradeoff`, `tradeoffs`, `root cause`, `in detail`.
+- Tool-task cues: `mail`, `email`, `emails`, `inbox`, `calendar`, `schedule`,
+  `meeting`, `meetings`, `appointment`, `search`, `look up`, `news`, `weather`,
+  `forecast`, `remind`, `reminder`, `reminders`, `draft`, `briefing`, `recap`,
+  `agenda`.
+- Simple greetings: `hi`, `hello`, `hey`, `good morning`, `good afternoon`,
+  `good evening`, `thanks`, `thank you`.
+- Simple fact starters: `what is`, `what's`, `what are`, `what was`, `who is`,
+  `who was`, `when is`, `when was`, `where is`, `which`, `how many`, `how
+  much`, `how do you spell`, `define`, `spell`, `translate`, `convert`.
+<!-- routing-keywords:end -->
+
+The three privacy patterns are regular expressions, named above by their
+internal names. What each one matches:
+
+<!-- privacy-pattern-descriptions:begin -->
+- `password`: the word password, passcode or passphrase, singular or plural.
+- `ssn`: the word ssn, the phrase social security number, or a number shaped
+  like 123-45-6789.
+- `credit_card`: the phrase credit card number or credit card no, or any run of
+  13 to 16 digits, with or without a single space or hyphen between digits. An
+  order or tracking number of that length matches as well.
+<!-- privacy-pattern-descriptions:end -->
+
+A privacy marker is any word of the first list or any match of these three
+patterns, in a user message, on a word boundary and in any letter case.
+
+A simple task is one line of at most 120 characters and 20 words that starts
+with a greeting (at most 6 words in all) or with a fact starter, or that
+contains arithmetic. A user message longer than 600 characters counts as
+reasoning-heavy. Prompt tokens are estimated as characters divided by 4.
+
+### Privacy policy
+
+<!-- privacy-policy-sentence:begin -->
+A request with an explicit privacy marker is answered by the local model when
+it is available; when the local model is unavailable the request is answered by
+the cloud model and logged as privacy_sensitive_local_unavailable.
+<!-- privacy-policy-sentence:end -->
+
+"Available" means the state the proxy holds at that moment: the result of its
+health probes and of the last local call. It is read when the turn is decided
+and again before every call of the turn. The policy is a routing preference
+with a cloud fallback; it does not promise that private text stays on the
+laptop.
+
+Text the user marked private can reach the cloud backend in exactly these
+cases (`PRIVATE_TEXT_CLOUD_CASES` in `src/a3_router/policy.py`; each one is
+asserted by name in `tests/router/test_integration.py`):
+
+<!-- private-text-cloud-cases:begin -->
+- `private_turn_local_unavailable`: A turn with a privacy marker in its latest
+  or in an earlier user message is decided while the local model is
+  unavailable. Every call of that turn goes to the cloud with the whole
+  conversation, logged as privacy_sensitive_local_unavailable.
+- `private_turn_local_failed`: The local model was chosen for such a turn, but
+  before that call or a later call of the turn the local model had been
+  reported unavailable (failed probes, or a failed local call of any request),
+  or the local call itself failed before any byte of its reply reached the
+  caller. That call and the rest of the turn are answered by the cloud with the
+  whole conversation; the route_result line shows
+  privacy_sensitive_local_unavailable with failover true.
+- `auxiliary_call_without_local`: A helper call (for example title generation)
+  made on a conversation that holds private text goes to the cloud when the
+  local model is unavailable or its call failed, logged as auxiliary_task. The
+  privacy marker is not consulted for helper calls.
+- `unmarked_private_text`: Only user messages present in the request are
+  checked for a marker. Private content in tool output, email, web pages,
+  assistant text or the system prompt, user wording without a marker, and a
+  marked message the caller no longer sends are not recognized and follow the
+  other rules, which can choose the cloud.
+<!-- private-text-cloud-cases:end -->
+
+What the tests show for the other direction: while the local model is
+available and answers, a private turn, a later turn of the same conversation
+and a helper call on it send 0 requests to the cloud backend.
+
+Not decided yet: a private conversation whose prompt is larger than the local
+context window is still sent to the local model, because the privacy rule is
+checked before the size rule. What the local model does with such a prompt is
+not tested. This is open owner item D3 in
+[ADR 0023](planning/decisions/0023-router-plan-rows-and-open-deviations.md).
+
+The routing log holds no message text and no credential. The cloud credential
+of a request is forwarded to the cloud backend only; the local backend
+receives none, and the proxy stores none.
+
+### Run the proxy
+
+From this directory:
+
+```sh
+PYTHONPATH=src python3 -m a3_router
+```
+
+It listens on `127.0.0.1:8791` by default and stops on Ctrl-C or SIGTERM. A
+setting it cannot use is reported on standard error and replaced by its
+default; it never stops the start. Check it with:
+
+```sh
+curl -sS http://127.0.0.1:8791/health
+```
+
+### Rate-limit simulation switch
+
+The switch makes the proxy treat the cloud as rate limited without calling it:
+cloud-bound work goes to the local model with reason `rate_limit_simulated`,
+and 0 cloud calls are made while it is on. Both transitions are logged as a
+`state_change` line with event `simulate_429`. The admin endpoints accept
+loopback clients only.
+
+Turn it on, turn it off, and read the current state:
+
+```sh
+curl -sS -X POST http://127.0.0.1:8791/admin/simulate-429 -H 'Content-Type: application/json' -d '{"on": true}'
+curl -sS -X POST http://127.0.0.1:8791/admin/simulate-429 -H 'Content-Type: application/json' -d '{"on": false}'
+curl -sS http://127.0.0.1:8791/admin/state
+```
+
+Two other inputs exist. Starting the proxy with `A3_SIMULATE_429=1` starts
+with the switch on; the off command above turns it off. Starting it with
+`A3_SIMULATE_429_FLAG_FILE` set to a path makes the existence of that file
+turn the simulation on:
+
+```sh
+A3_SIMULATE_429_FLAG_FILE=/tmp/a3-simulate-429 PYTHONPATH=src python3 -m a3_router
+touch /tmp/a3-simulate-429
+rm /tmp/a3-simulate-429
+```
+
+How these commands are issued on the deployed instance without a redeploy is
+not verified; that part of T-ROUTE-08 is owed at M8.
+
+### Settings
+
+Every setting is an environment variable. The defaults live in `DEFAULTS` in
+`src/a3_router/config.py`.
+
+<!-- router-settings:begin -->
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `A3_ROUTER_HOST` | `127.0.0.1` | address the proxy listens on |
+| `A3_ROUTER_PORT` | `8791` | port the proxy listens on |
+| `A3_CLOUD_BASE_URL` | `https://chatgpt.com/backend-api/codex` | base URL of the cloud backend |
+| `A3_CLOUD_GENERAL_MODEL` | (empty) | cloud model for every cloud rule except the two below; empty keeps the model named by the caller |
+| `A3_CLOUD_REASONING_MODEL` | (empty) | cloud model for `reasoning_heavy` and `long_context`; empty keeps the model named by the caller |
+| `A3_CLOUD_MIN_REASONING_EFFORT` | `low` | effort that replaces `none` on a helper call sent to the cloud |
+| `A3_CLOUD_FIRST_BYTE_TIMEOUT_SECONDS` | `60` | wait for the cloud reply to start |
+| `A3_CLOUD_COOLDOWN_SECONDS` | `120` | time without cloud calls after a real HTTP 429 |
+| `A3_LOCAL_BASE_URL` | `http://127.0.0.1:11434` | Ollama root URL; the proxy calls `/v1/responses` and `/api/tags` under it |
+| `A3_LOCAL_MODEL` | `gemma4-a3:e2b-mlx` | Ollama tag of the local model |
+| `A3_LOCAL_SOCKS5` | (empty) | SOCKS5 proxy for the local route only; empty means a direct connection |
+| `A3_LOCAL_CONTEXT_TOKENS` | `32768` | local context window used by the rate-limit redirect |
+| `A3_LOCAL_PROMPT_BUDGET_TOKENS` | `24000` | estimated prompt size above which `long_context` fires |
+| `A3_LOCAL_REQUEST_TIMEOUT_SECONDS` | `120` | wait for the local reply to start and between its chunks |
+| `A3_CONNECT_TIMEOUT_SECONDS` | `4` | wait for a connection to either backend |
+| `A3_STREAM_IDLE_TIMEOUT_SECONDS` | `600` | longest silence inside a cloud reply that has started |
+| `A3_TOTAL_DEADLINE_SECONDS` | `95` | total deadline of one proxied call with its failover; at most 100 |
+| `A3_PROBE_INTERVAL_SECONDS` | `30` | pause between two health probes of the local model |
+| `A3_PROBE_TIMEOUT_SECONDS` | `2` | time one whole health probe may take; at most 5 |
+| `A3_PROBE_FAILURE_THRESHOLD` | `2` | consecutive failed probes before local is reported unavailable |
+| `A3_PROBE_RETRY_SECONDS` | `0.5` | pause before the probe that confirms a first failure |
+| `A3_TURN_PIN_TTL_SECONDS` | `1800` | how long the route of a user turn is remembered |
+| `A3_TURN_PIN_MAX_ENTRIES` | `512` | how many turn routes are remembered |
+| `A3_SIMULATE_429` | `0` | start with the rate-limit simulation on (`1`) or off (`0`) |
+| `A3_SIMULATE_429_FLAG_FILE` | (empty) | path of a file whose existence turns the simulation on; empty disables this input |
+| `A3_BUILD_ID` | `dev` | label reported by `/health` |
+<!-- router-settings:end -->
+
+Deployment configuration, not code defaults:
+
+- The cloud model IDs. The code names no cloud model. The recorded live checks
+  ran with `A3_CLOUD_GENERAL_MODEL=gpt-5.6-sol` and
+  `A3_CLOUD_REASONING_MODEL=gpt-6.1-sol`
+  (`planning/evidence/m1-local-live-checks-20261112.json`). No tracked
+  deployment file sets them yet.
+- The SOCKS5 proxy for the local route. On the cloud instance the laptop is
+  reached through the tailscaled listener with
+  `A3_LOCAL_SOCKS5=socks5h://127.0.0.1:1055`; the laptop host name is sent to
+  that proxy unresolved. The tests pass this exact value and check that the
+  local call and the health probe connect to `127.0.0.1:1055` and that the
+  cloud call does not. The real tailscaled path is not exercised before M7.
+  Process proxy variables are never read.
+
+### Deadline, health probe and failure behaviour
+
+- Total deadline. One proxied call, including its failover to the other
+  backend, has `A3_TOTAL_DEADLINE_SECONDS` (default 95, never above 100) to
+  start answering. Each backend wait is cut to the time left, and a watchdog
+  closes the backend connection when the deadline passes, so a backend that
+  answers every single read in time but never finishes is ended as well. When
+  the time is used up the caller gets a normal assistant message saying the
+  backends are unavailable, with HTTP 200, and the log gets a `model_call`
+  line with `succeeded` false and a `route_result` line with `errorKind`
+  `deadline_exceeded`. Limits: for a streamed reply the deadline covers the
+  time until the reply starts; a stream that has started is bounded by the
+  idle timeout, not by the total deadline. A non-streamed reply is covered
+  whole. The name lookup and the TCP connect to a backend are bounded by the
+  connect timeout, not by the watchdog.
+- Health probe. The proxy asks Ollama for `/api/tags` every 30 s and treats a
+  list without the configured model as down. One probe has 2 s in all (the
+  setting allows at most 5) for the connection, the proxy handshake, the
+  request and the reply. Local is reported unavailable after 2 consecutive
+  failed probes; the confirming probe runs 0.5 s after the first failure. One
+  successful probe reports it available again at once. Worst case from a stop
+  to the report: 30.5 s when the probes fail fast (connection refused), 34.5 s
+  when both probes run into the 2 s timeout. Both are inside the 35 s bound of
+  T-ROUTE-19 in a fake-clock test of the probe loop; the 10 live trials of
+  T-ROUTE-19 have not been rerun with these numbers, so that check is not
+  claimed as met. Limit: the confirmation rides out a failure that is over
+  when the confirming probe runs, which is 0.5 s after a probe that failed
+  fast and 2.5 s to 4.5 s after the start of a probe that timed out. A longer
+  stall of Ollama (the length of the measured one is unknown) is still
+  reported as unavailable until the next successful probe. These numbers are
+  an agent decision awaiting owner review
+  ([ADR 0031](planning/decisions/0031-probe-confirmation-deadline-scope-and-source-label.md)).
+- Failed local calls. A local model call that fails reports local unavailable
+  at once. One exception: a failover call to the local model that only had the
+  time the cloud attempt left over and was ended by the total deadline does
+  not, because it says nothing about the local model; reporting it would send
+  the next private or simple turn to the cloud.
+- The proxy never restarts or reconfigures Ollama, Tailscale or the network.
+  An offline laptop or a missing model only changes the route.
+- A cloud HTTP 429 starts a cooldown during which the cloud is not called. A
+  cloud HTTP 401 is returned to the caller, which owns the sign-in. When no
+  backend can answer, the caller gets the same assistant message as above.
+
+### Log source labels
+
+The `source` field is derived from the Hermes `session_id` header prefix:
+`api-` is logged as `api_server`, `local-` as `cli_or_cron`, a helper call as
+`auxiliary`, anything else as `unknown`. Command-line turns and cron jobs both
+arrive with a `local-` session id (measured 2026-11-12, 9 of 9 cron requests),
+and no captured signal separates them, so the label is a combined one. The
+Telegram prefix has not been measured. T-ROUTE-23 and the `cron` and
+`trigger: run_now` clause of T-PRO-12 are therefore not met (ADR 0031).
+
+### Not built or not decided
+
+- A second cloud provider (NVIDIA NIM), one `route_result` line per user turn,
+  the handling of a private conversation above the local window, and the
+  local window default are open owner items D1 to D4 of ADR 0023.
+- Helper calls (title generation) have no time limit of their own. With local
+  reported unavailable no local call is made, and a local model that cannot
+  be reached costs the connect timeout (each step of the SOCKS5 handshake has
+  that long) before the cloud is asked. A local model
+  that accepts the call and answers slowly, or a slow cloud, is bounded only by
+  the total deadline. The clause "return within 10 s" of T-ROUTE-10 is
+  therefore not met with the default settings; the options are listed in ADR
+  0031 and need the owner.
+- The proxy sends no keep-alive field to Ollama; how long the model stays
+  loaded is set on the Ollama side. The compression helper call has not been
+  captured, so only the title helper call is tested.
 
 ## Where to look
 

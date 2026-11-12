@@ -80,9 +80,15 @@ class RouterState:
             self._notify(EVENT_LOCAL_AVAILABILITY, {"available": available, "cause": cause})
         return changed
 
-    def record_probe(self, healthy: bool) -> bool:
-        """Apply one health-probe result (a healthy probe is the only way back up)."""
+    def record_probe(self, healthy: bool, confirmed: bool = True) -> bool:
+        """Apply one health-probe result (a healthy probe is the only way back up).
+
+        A failed probe that is not yet ``confirmed`` (the prober has seen fewer
+        consecutive failures than its threshold) is counted and changes nothing.
+        """
         self.count("probe_ok" if healthy else "probe_failed")
+        if not healthy and not confirmed:
+            return False
         return self.set_local_available(healthy, "probe")
 
     def mark_local_down(self, cause: str = "request_failure") -> bool:
@@ -224,16 +230,38 @@ def _iso(wall_seconds: float) -> str:
 
 
 class HealthProber:
-    """Background thread that probes the local model at a fixed interval."""
+    """Background thread that probes the local model at a fixed interval.
+
+    Local is reported unavailable only after ``failure_threshold`` consecutive
+    failed probes, so one slow answer (seen while Ollama loads the model) does
+    not send local work to the cloud. After a failure that is not yet confirmed
+    the next probe follows after ``retry_seconds`` instead of a whole interval.
+    One healthy probe reports local available at once. Worst case from a stop to
+    the report, with N the threshold: interval + (N - 1) * retry + N * the time
+    one failing probe takes, which is at most the probe timeout (ADR 0031).
+
+    ``wait`` replaces the pause between two probes (seconds in, True to stop);
+    tests pass a fake that advances a clock, so that ``run`` itself is timed.
+    """
 
     def __init__(
-        self, state: RouterState, probe: Callable[[], bool], interval_seconds: float
+        self,
+        state: RouterState,
+        probe: Callable[[], bool],
+        interval_seconds: float,
+        failure_threshold: int = 1,
+        retry_seconds: float | None = None,
+        wait: Callable[[float], bool] | None = None,
     ) -> None:
         self._state = state
         self._probe = probe
         self._interval = interval_seconds
+        self._threshold = max(1, failure_threshold)
+        self._retry = interval_seconds if retry_seconds is None else retry_seconds
+        self._failures = 0
         self._stop = threading.Event()
-        self._thread = threading.Thread(target=self._run, name="a3-router-probe", daemon=True)
+        self._wait = wait if wait is not None else self._stop.wait
+        self._thread = threading.Thread(target=self.run, name="a3-router-probe", daemon=True)
 
     def start(self) -> None:
         self._thread.start()
@@ -249,10 +277,17 @@ class HealthProber:
             healthy = bool(self._probe())
         except Exception:  # the probe thread must never die
             healthy = False
-        self._state.record_probe(healthy)
+        self._failures = 0 if healthy else self._failures + 1
+        self._state.record_probe(healthy, confirmed=self._failures >= self._threshold)
         return healthy
 
-    def _run(self) -> None:
+    def next_wait_seconds(self) -> float:
+        """Seconds until the next probe: short while a failure awaits confirmation."""
+        pending = 0 < self._failures < self._threshold
+        return self._retry if pending else self._interval
+
+    def run(self) -> None:
+        """Probe until stopped. ``start`` runs this in the background thread."""
         while not self._stop.is_set():
             self.probe_once()
-            self._stop.wait(self._interval)
+            self._wait(self.next_wait_seconds())
