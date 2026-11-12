@@ -1,0 +1,869 @@
+{
+ "title": "M1 laptop-only live checks, run 2026-11-12, with an independent read-only verification pass",
+ "recorded_at_utc": "2026-11-12T02:10:00Z",
+ "branch": "a3/m1-live-checks",
+ "repo_head_during_run": "dd3598a0fc0b4568f054f91f506a34699f88cd21",
+ "owner_go_ahead": "planning/prompts/2026-11-12T000421Z-move-m7-stack-checks-two-bots-local-live-go-ahead.md",
+ "scope": "Laptop only. No cloud resource, no Telegram call, no Google call. Cloud model turns through the owner's ChatGPT sign-in: 12 in the stack group; 2 uncredentialed requests rejected with HTTP 401 in the ollama group; 0 elsewhere.",
+ "how_to_read": "Each group holds the measuring agent's rows (check, criterion, measured, verdict, sample, notes) and, under verification, a second agent's attempt to refute each row from the raw files. Where the two differ, the verification correction governs. Verdict words: pass, partial, miss, not_run. Nothing is rounded toward a pass.",
+ "raw_files": "Raw output stayed in the session scratch directory and is not in the repository, because it holds session identifiers, model reply text and local paths. Sanitized excerpts and the probe scripts are in m1-local-live-checks-probes-20261112.json.",
+ "sanitizing": "Home and scratch paths are replaced by <home>, <repo>, <scratch>. No token, key, account name, device name or device address is recorded.",
+ "verification_summary": {
+  "pins": {
+   "confirmed": 11,
+   "partly_confirmed": 4
+  },
+  "stack": {
+   "partly_confirmed": 7,
+   "confirmed": 11
+  },
+  "ollama": {
+   "confirmed": 2
+  },
+  "cron": {
+   "confirmed": 5,
+   "partly_confirmed": 2
+  },
+  "keepalive": {
+   "confirmed": 3,
+   "partly_confirmed": 2
+  }
+ },
+ "groups": {
+  "pins": {
+   "started_utc": "2026-11-12T00:07:41Z",
+   "finished_utc": "2026-11-12T00:09:58Z",
+   "environment": "Laptop: macOS (Darwin 27.0.0), Apple silicon. Repository branch a3/m1-live-checks at dd3598a0fc0b4568f054f91f506a34699f88cd21, working tree clean before and after. uv 0.12.18 (Homebrew). Python used for the frozen install: CPython 3.14.7 (Homebrew interpreter on macOS arm64, not a Linux container base image). git: system /usr/bin/git. Ollama 0.40.16 (macOS app, API on 127.0.0.1:11434); 4 models listed; no model loaded at capture time. Tailscale client 1.104.6, backend state Running, 0 health messages. Local Hermes clone .artifacts/hermes-v0.22.7 at HEAD b200f5bc60e31588ba2cb60e288029c4a54ba5fa, 0 modified tracked files. No Hermes agent turn, no router start, no model call; the owner's Hermes home was not touched (only 4 non-secret lines of its config.yaml were grepped: model default gpt-5.6-sol, provider openai-codex, reasoning_effort low). auth.json was never opened. No `timeout` binary exists on this laptop; the 9-minute limit was implemented with a background watchdog in the script.",
+   "cloud_calls_made": 0,
+   "results": [
+    {
+     "check": "T-ROUTE-13 clause (a): tag commit resolved from upstream",
+     "criterion": "The tag's commit is resolved from the upstream repository (tag object and peeled commit both recorded, with the sanitized command output saved as evidence) and compared with the expected b200f5bc60e31588ba2cb60e288029c4a54ba5fa; a mismatch is recorded and the pin is re-decided in a new ADR",
+     "measured": "2026-11-12T00:08:15Z, `git ls-remote --tags https://github.com/NousResearch/hermes-agent.git 'v0.22.7' 'v0.22.7^{}'` exit 0. Tag object (annotated tag): 592aa804d6ed135a18d6a01fb0824bfdbb0279d7. Peeled commit: b200f5bc60e31588ba2cb60e288029c4a54ba5fa. Equals expected commit: yes (40 of 40 characters). Equals HEAD of local clone .artifacts/hermes-v0.22.7: yes (b200f5bc60e31588ba2cb60e288029c4a54ba5fa; `git describe` = v0.22.7; 0 modified tracked files). A fresh shallow clone of the tag made at 00:08:43Z-00:08:59Z also has HEAD b200f5bc60e31588ba2cb60e288029c4a54ba5fa. Origin URL of the local clone is the same upstream URL.",
+     "verdict": "pass",
+     "sample": "planned 1 resolution, actual 1 (plus 1 independent fresh clone)",
+     "notes": "No mismatch, so no new ADR is triggered by this clause. Raw output: raw/a_ls_remote.txt, raw/a_compare.txt."
+    },
+    {
+     "check": "T-ROUTE-13 clause (b): requires-python read",
+     "criterion": "Procedure: shallow clone of tag v0.22.7; read `requires-python`",
+     "measured": "pyproject.toml line 15 of the local clone and of the fresh clone: requires-python = \">=3.11,<3.15\". The clone also carries a .python-version file with content 3.14. pyproject name hermes-agent, version field 0.0.0 (the release version comes from elsewhere; `hermes --version` prints v0.22.7).",
+     "verdict": "pass",
+     "sample": "planned 1 read, actual 2 (local clone and fresh clone, identical)",
+     "notes": "Python 3.14 is inside the declared range. Raw: raw/b_requires_python.txt, raw/c_frozen_install.txt."
+    },
+    {
+     "check": "T-ROUTE-13 clause (c): Python 3.14 base installs with uv sync --frozen",
+     "criterion": "the Python 3.14 base installs with `uv sync --frozen`",
+     "measured": "Fresh `git clone --depth 1 --branch v0.22.7` into the work directory (exit 0, 22255 tracked files, HEAD b200f5bc...). `uv sync --frozen --python 3.14` started 2026-11-12T00:08:59Z, exit code 0, ended 00:09:01Z, wall time 2 s (limit 540 s not reached; uv log shows 0 download lines, wheels came from uv's cache, 1 package built: hermes-agent from source). Created venv Python: 3.14.7 (pyvenv.cfg version_info = 3.14.7). Packages installed: 67 (uv pip list 67 lines, 67 dist-info directories); uv.lock has 356 package entries, so this is the default dependency set without extras. uv.lock sha256 unchanged after sync; 0 tracked files changed. That venv's `hermes --version` (throwaway home in the work directory), exit 0: \"Hermes Agent v0.22.7 (2026.9.24) - stable - local b200f5bc60e3\", Install method: git, Python: 3.14.7, OpenAI SDK: 2.54.0, plus a line \"Update available\".",
+     "verdict": "partial",
+     "sample": "planned 1 install, actual 1 install; scope reduced: macOS arm64 Homebrew CPython 3.14.7, not the Linux Python 3.14 container base image",
+     "notes": "The command itself succeeded on Python 3.14 (exit 0). Marked partial, not pass, because \"the Python 3.14 base\" most likely means the container base image the M7 image will use (ADR 0022 also lists a base image digest as still missing); that Linux base was not exercised here and no extras/groups were installed. If the owner reads \"base\" as \"a Python 3.14 interpreter\", this run meets the clause. The fresh clone and its venv were deleted after the run; logs kept: raw/c_frozen_install.txt, raw/c_uv_sync.log, raw/c_clone.log, raw/c_pip_freeze.txt."
+    },
+    {
+     "check": "T-ROUTE-13 clause (d): lockfile hash",
+     "criterion": "(feeds T-DOC-08) lockfile hash recorded",
+     "measured": "sha256(uv.lock) = e7314b3489730fd1832e53d79979bb01986246e657058766ed09372fb30fbf70, 1244771 bytes, identical in the local clone and in the fresh shallow clone, and unchanged after `uv sync --frozen`. Git blob id of uv.lock at the tag: 7688ebfc4b0078bf266c5b47d8078487bd81e36e. Local clone uv.lock not modified versus HEAD.",
+     "verdict": "pass",
+     "sample": "planned 1 hash, actual 2 (both equal)",
+     "notes": "Raw: raw/d_lock_local.txt, raw/c_frozen_install.txt."
+    },
+    {
+     "check": "T-ROUTE-13 other clauses (10 of 10 turns at the proxy with 0 direct cloud calls; 2 request schemas; cold boot with laptop path blocked plus 1 cloud turn; key-length behavior)",
+     "criterion": "10 of 10 turns are observed at the proxy with 0 direct calls to the cloud endpoint; 2 request schemas captured; cold boot reaches healthy and 1 cloud turn succeeds with the laptop path blocked; API server behavior recorded for both key lengths",
+     "measured": "Not measured by this group (cloud budget 0, no model call).",
+     "verdict": "not_run",
+     "sample": "planned 0 in this group, actual 0",
+     "notes": "Outside this group's assignment; belongs to the groups that drive Hermes turns."
+    },
+    {
+     "check": "T-ROUTE-13 / T-DOC-08 item (e): Ollama version and Gemma tag facts",
+     "criterion": "(feeds T-DOC-08) Ollama version and Gemma tag recorded; num_ctx visible",
+     "measured": "2026-11-12T00:08:16Z. GET /api/version: {\"version\":\"0.40.16\"}; `ollama --version`: 0.40.16. Chosen tag gemma4-a3:e2b-mlx: digest 3c541dc80a9c137f7ae1d141cf72dfc98dde033ebe07a829fbba0357287b9884 (short 3c541dc80a9c), size 7476595116 bytes, format safetensors, quantization nvfp4, parameters 5.2B, architecture gemma4, model context length 131072, Parameters: num_ctx 65536, temperature 1, top_k 64, top_p 0.95; capabilities completion, vision, audio, tools, thinking. Base tag gemma4:e2b-mlx: digest f4a8449d17818601a45b32b22b90520b5c1c0327a27374bfb84e1974bb74104c (short f4a8449d1781), size 7476595162 bytes, same architecture/quantization/context length 131072, Parameters: temperature 1, top_k 64, top_p 0.95 and NO num_ctx line. /api/tags lists 4 models.",
+     "verdict": "pass",
+     "sample": "planned 2 tags, actual 2 tags",
+     "notes": "num_ctx 65536 is visible only on the derived tag gemma4-a3:e2b-mlx, as intended; the base tag sets none. `ollama show --modelfile` of the derived tag prints `FROM gemma4-a3:e2b-mlx` (itself), so the base relationship is not provable from that output alone; the two digests differ and the sizes differ by 46 bytes. No Modelfile is tracked in the repository (already noted in ADR 0022). Raw: raw/e_*.txt, raw/e_api_tags.json."
+    },
+    {
+     "check": "T-ROUTE-13 / T-DOC-08 item (f): cloud model identifiers in the router defaults",
+     "criterion": "(task item) the cloud model identifiers used by the router defaults (src/a3_router/config.py)",
+     "measured": "At repo HEAD dd3598a: DEFAULTS has A3_CLOUD_GENERAL_MODEL = \"\" and A3_CLOUD_REASONING_MODEL = \"\" (comment: an empty cloud model means keep the model named in the caller's request); A3_CLOUD_BASE_URL = https://chatgpt.com/backend-api/codex; A3_LOCAL_MODEL = gemma4-a3:e2b-mlx; A3_LOCAL_BASE_URL = http://127.0.0.1:11434; A3_LOCAL_CONTEXT_TOKENS = 32768. No `gpt-` identifier appears in tracked files under src, deploy or scripts. The identifiers gpt-5.6-sol (general) and gpt-6.1-sol (reasoning) exist only as run-time environment values (stored M2 evidence) and gpt-5.6-sol as the default model in the owner's Hermes config.yaml.",
+     "verdict": "partial",
+     "sample": "planned 1 read, actual 1 read",
+     "notes": "The router code pins NO cloud model identifier by default; a pin record that names gpt-5.6-sol / gpt-6.1-sol describes deployment configuration, not code defaults. Raw: raw/f_router_defaults.txt."
+    },
+    {
+     "check": "T-DOC-08 M1 part: one pin record (5 of 5)",
+     "criterion": "M1: Hermes tag and commit, Python version, lockfile hash, Ollama version and Gemma tag recorded in the planning records from the spikes (5 of 5)",
+     "measured": "Pin record measured 2026-11-12T00:08:15Z-00:09:05Z on the laptop: (1) Hermes tag v0.22.7, tag object 592aa804d6ed135a18d6a01fb0824bfdbb0279d7, commit b200f5bc60e31588ba2cb60e288029c4a54ba5fa (upstream https://github.com/NousResearch/hermes-agent.git), version line \"Hermes Agent v0.22.7 (2026.9.24)\"; (2) Python 3.14.7 (requires-python >=3.11,<3.15); (3) uv.lock sha256 e7314b3489730fd1832e53d79979bb01986246e657058766ed09372fb30fbf70; (4) Ollama 0.40.16; (5) Gemma tag gemma4-a3:e2b-mlx, digest 3c541dc80a9c137f7ae1d141cf72dfc98dde033ebe07a829fbba0357287b9884, num_ctx 65536, built on gemma4:e2b-mlx digest f4a8449d17818601a45b32b22b90520b5c1c0327a27374bfb84e1974bb74104c. 5 of 5 values measured.",
+     "verdict": "partial",
+     "sample": "planned 5 items, actual 5 items measured",
+     "notes": "All 5 values are measured and returned here, but the criterion says they are \"recorded in the planning records\"; this group was forbidden to write into the repository, so the record is not yet in planning/. It becomes a pass once the coordinating agent stores this pin record as evidence. Python 3.14.7 is the laptop interpreter; the image's Python is an M7 item."
+    },
+    {
+     "check": "T-DEP-16 M1 laptop part: tailscale status",
+     "criterion": "M1 (spike stack): laptop authenticated and online; the spike node keeps 1 machine name and the agent tag across 3 restarts (0 stale duplicate nodes)",
+     "measured": "2026-11-12T00:09:01Z, `tailscale status` (text and --json, read-only). Backend state Running, 0 health messages. Nodes in the tailnet view: 2 total = 1 laptop (self, macOS, online, 0 tags, user-owned, key expires in 179 days, not expired) + 1 peer (linux, OFFLINE, last seen 11.8 hours earlier, tags = [the agent tag], not expired, no key-expiry field in the JSON). Nodes carrying the agent tag: 1. Duplicate nodes (names differing only by a numeric suffix): 0. Offline spike node present: yes, 1 (the device of the deleted spike instance, by role). Key expiry: the plain-text `tailscale status` output shows no expiry information (0 matching lines); the JSON shows an expiry date for the laptop only and none for the tagged node.",
+     "verdict": "partial",
+     "sample": "planned 1 status read, actual 1; the 3-restart clause was not exercised (0 of 3)",
+     "notes": "Met: laptop authenticated and online; exactly 1 node with the agent tag; 0 duplicates. Not measured: name and tag kept across 3 restarts (the spike instance is deleted; ADR 0028 moves that to the production node at M7). The offline spike node still exists and must be removed by M8 per the M8 criterion. The missing key-expiry field on the tagged node is consistent with tagged nodes having key expiry disabled, but that is an inference, not something this output states. Raw (counts and roles only): raw/t16_tailnet_summary.txt. The raw JSON was deleted after summarizing."
+    },
+    {
+     "check": "T-SEC-13 (a): listener addresses",
+     "criterion": "Listener bound to 127.0.0.1 only",
+     "measured": "2026-11-12T00:09:31Z. `lsof -nP -iTCP:11434 -sTCP:LISTEN`: 1 row, process ollama, IPv4, 127.0.0.1:11434 (LISTEN); 0 rows on any other address. Cross-check with `netstat -an`: 3 listeners on port 11434: 127.0.0.1 (Ollama), plus the laptop's own tailnet IPv4 address and a tailnet IPv6 address. The two tailnet listeners are not shown by lsof without root; they match the Tailscale serve entry (clause c). No listener on the wildcard address and none on the LAN address. OLLAMA_HOST is unset in the launchctl user environment.",
+     "verdict": "pass",
+     "sample": "planned 1 lsof, actual 1 lsof + 1 netstat",
+     "notes": "The Ollama process itself listens on loopback only. Literal reading caveat: port 11434 also has listeners on the tailnet addresses, owned (by inference from the serve status, not by a process listing) by the Tailscale daemon; that is the approved serve forward, not Ollama. Raw: raw/t13_ollama_private.txt."
+    },
+    {
+     "check": "T-SEC-13 (b): LAN request fails while loopback succeeds",
+     "criterion": "LAN request fails while loopback succeeds",
+     "measured": "`curl --noproxy '*'` GET /api/version. Loopback 127.0.0.1:11434: HTTP 200 in 0.002 s (1 of 1). Laptop LAN address (interface en0) port 11434: 3 of 3 attempts failed with curl exit 7 (connection refused, about 1 ms each), HTTP code 000.",
+     "verdict": "pass",
+     "sample": "planned 1 LAN request, actual 3 LAN + 1 loopback",
+     "notes": "The request was made from the laptop itself to its own LAN address; a refused connect on the local stack means no socket is bound there, which agrees with netstat. No second LAN device was used."
+    },
+    {
+     "check": "T-SEC-13 (c): serve maps TCP 11434 to loopback; Funnel off",
+     "criterion": "serve maps TCP 11434 to loopback; Funnel off",
+     "measured": "`tailscale serve status` exit 0: one entry, tcp on port 11434 at the laptop's tailnet name and tailnet v4/v6 addresses, marked \"(tailnet only)\", forwarding to tcp://127.0.0.1:11434. `serve status --json`: {\"TCP\": {\"11434\": {\"TCPForward\": \"127.0.0.1:11434\"}}} and nothing else (no Web, no AllowFunnel key). `tailscale funnel status`: prints the same single entry marked \"(tailnet only)\"; 0 AllowFunnel entries in the JSON.",
+     "verdict": "pass",
+     "sample": "planned 1 serve + 1 funnel read, actual 1 + 1 (plus JSON forms)",
+     "notes": "Exactly 1 serve entry exists; Funnel is not enabled for any port."
+    },
+    {
+     "check": "T-SEC-13 (d): a non-granted device or port is refused (laptop-side view only)",
+     "criterion": "a non-granted device or port is refused",
+     "measured": "From the laptop to its OWN tailnet v4 address: port 11434 answered HTTP 200 on 3 of 3 requests (5.8 to 9.4 ms; the serve forward works); the same port addressed by the laptop's tailnet NAME answered HTTP 403 (1 of 1). Non-served port: a temporary `python3 -m http.server` bound to 127.0.0.1 on a random high port (1 listener row, loopback) answered HTTP 200 on loopback (control), and the same port on the laptop's own tailnet v4 address was refused on 3 of 3 requests (curl exit 7, about 1 ms); on the LAN address also refused (1 of 1). Listener stopped afterwards (0 rows).",
+     "verdict": "partial",
+     "sample": "planned: 1 request to 11434 and 1 to a non-served port with a listener; actual: 4 and 4. Reduced in strength: self-originated only, 0 requests from another tailnet node, 0 non-granted devices tested",
+     "notes": "A refusal seen from the laptop itself is WEAKER than one seen from another tailnet node: it shows that nothing is bound to the tailnet address on that port (so only the served port is exposed), but it does not exercise the tailnet policy, and it says nothing about a non-granted DEVICE. That part needs a second tailnet node (M7/M8). The 403 by tailnet name was not investigated further; it is likely Ollama rejecting an unexpected Host header, which is an inference."
+    },
+    {
+     "check": "T-SEC-13 (e): tailnet policy review",
+     "criterion": "policy grants only the agent tag to the laptop on tcp:11434 and no broader grant remains",
+     "measured": "Not measured. The tailnet policy text cannot be read from the laptop client.",
+     "verdict": "not_run",
+     "sample": "planned 0, actual 0",
+     "notes": "Needs the policy text from the owner (admin console export) or a test from a non-granted tailnet device."
+    },
+    {
+     "check": "T-ROUTE-20 static part: saved `ollama list` and `ollama ps`",
+     "criterion": "M1 (spike stack): configured tag is a `gemma4` tag and appears in `ollama list`; CONTEXT at least 65536; model still loaded 5 minutes after a request; endpoint is the Ollama API on port 11434 (no llama.cpp-only path); captured output saved as evidence",
+     "measured": "2026-11-12T00:08:43Z. `ollama list`: 4 rows: gemma4-a3:e2b-mlx (ID 3c541dc80a9c, 7.5 GB, modified 13 hours ago), gemma4-a3:e4b-mlx (48b4cc11676d, 9.5 GB), gemma4:e2b-mlx (f4a8449d1781, 7.5 GB, 14 hours ago), gemma4:e4b-mlx (5a08735df03c, 9.5 GB). `ollama ps`: header only, 0 models loaded at that moment (no request had been made by this group). `ollama --version`: 0.40.16. Configured tag gemma4-a3:e2b-mlx is a gemma4 tag and appears in the list (yes). Configured num_ctx on that tag: 65536 (from `ollama show`). Endpoint answering on port 11434 is the Ollama API (/api/version, /api/tags answered).",
+     "verdict": "partial",
+     "sample": "planned 1 static capture, actual 1; the after-a-tool-turn capture and the 5-minute check: 0 (other group)",
+     "notes": "Met here: tag is a gemma4 tag and listed; endpoint is the Ollama API on 11434; output saved. Not measured here: the CONTEXT column of `ollama ps` (no model was loaded, so only the configured num_ctx 65536 is known, not the loaded context) and \"still loaded 5 minutes after a request\". Raw: raw/t20_ollama_list_ps.txt."
+    }
+   ],
+   "defects_or_surprises": [
+    "Router defaults pin no cloud model: A3_CLOUD_GENERAL_MODEL and A3_CLOUD_REASONING_MODEL default to the empty string in src/a3_router/config.py (meaning: keep the caller's model). gpt-5.6-sol and gpt-6.1-sol exist only as run-time environment values and (gpt-5.6-sol) in the owner's Hermes config.yaml. A versions table that lists them must say where they are set.",
+    "Router default A3_LOCAL_CONTEXT_TOKENS is 32768 while the chosen Ollama tag is configured with num_ctx 65536 (policy.py uses the setting for the fits-local decision). Not a failure of any check in this group, but the two numbers disagree and should be reconciled or explained before M7.",
+    "`uv sync --frozen --python 3.14` installed only 67 of the 356 packages in uv.lock (default dependency set, no extras). If the M7 image needs extras (for example messaging or web extras), the frozen install must be re-run with those extras on the real Linux base; this laptop run does not cover that.",
+    "The frozen install ran on macOS arm64 Homebrew CPython 3.14.7, not on a Linux container base image, so the clause is reported as partial, not pass.",
+    "netstat shows 3 listeners on port 11434 (loopback, laptop tailnet v4, a tailnet v6 address); lsof without root shows only the Ollama loopback row. The two tailnet listeners are attributed to the Tailscale serve entry by inference; the owning process was not listed (no sudo).",
+    "A request to port 11434 by the laptop's tailnet NAME returned HTTP 403 while the same port by tailnet ADDRESS returned 200. Likely Ollama's Host-header check; not verified. The instance-side client should keep using the form that the M1 cloud spike used.",
+    "The tailnet still holds 1 offline node with the agent tag (last seen 11.8 hours before the capture): the device of the deleted spike instance. 0 duplicates now, but a new production node may be created next to it; T-DEP-16 requires its removal by M8.",
+    "`ollama show --modelfile gemma4-a3:e2b-mlx` prints `FROM gemma4-a3:e2b-mlx` (itself), so the derived-from-base relationship cannot be proven from Ollama output; no Modelfile is tracked in the repository (ADR 0022 already notes this is owed).",
+    "`hermes --version` in the fresh venv printed \"Update available\", which implies it made an outbound version check to the network; it also created default directories in the throwaway home (deleted afterwards). No credential was present in that home.",
+    "The plain-text `tailscale status` output shows no key-expiry information; expiry is only visible in the JSON form (laptop key: 179 days left; tagged node: no expiry field).",
+    "No `timeout`/`gtimeout` binary exists on this laptop; scripts that rely on `timeout` fail with command not found. A shell watchdog was used instead.",
+    "The raw file raw/t13_ollama_private.txt keeps the generic Tailscale IPv6 prefix (fd7a:115c:a1e0::, the same for every tailnet) in one netstat line; all device-specific addresses and names were replaced by role words and a guard confirmed none remain."
+   ],
+   "cleanup": "Processes: the temporary loopback http.server was stopped by the probe (0 listener rows afterwards); no router, Hermes gateway or other long-running process was started (0 processes matching the work directory remain). Files: nothing in the repository or in the owner's Hermes home was created, edited or deleted; config.yaml was only grepped, never changed (no restore needed); auth.json never opened. Inside the work directory the fresh clone with its venv, the throwaway Hermes home, the empty web root and the raw tailscale status JSON (contained names and addresses) were deleted; scripts and sanitized raw output were kept. uv's cache may hold wheels as allowed. Final `git -C <repo>/assignment3 status --porcelain`: empty (0 lines), branch a3/m1-live-checks; local Hermes clone also 0 changes.",
+   "verification": {
+    "checks": [
+     {
+      "check": "T-ROUTE-13 clause (a): tag commit resolved from upstream",
+      "claimed_verdict": "pass",
+      "status": "confirmed",
+      "recomputed": "a_ls_remote.txt (utc 2026-11-12T00:08:15Z, exit 0): tag object 592aa804d6ed135a18d6a01fb0824bfdbb0279d7, peeled b200f5bc60e31588ba2cb60e288029c4a54ba5fa. a_compare.txt: expected and local_clone_head are the same 40 characters, describe v0.22.7, dirty tracked files 0, origin_url is the upstream URL. c_frozen_install.txt: fresh clone 00:08:43Z to 00:08:59Z, exit 0, HEAD b200f5bc...4a54ba5fa.",
+      "correction": "None. Pass follows from the criterion (no mismatch, so no ADR needed)."
+     },
+     {
+      "check": "T-ROUTE-13 clause (b): requires-python read",
+      "claimed_verdict": "pass",
+      "status": "partly_confirmed",
+      "recomputed": "b_requires_python.txt (local clone): line 6 name hermes-agent, line 7 version 0.0.0, line 15 requires-python = \">=3.11,<3.15\", .python-version 3.14. c_frozen_install.txt (fresh clone): the same requires-python string; hermes --version prints v0.22.7. Not reproducible: the claim that it is 'line 15' in the fresh clone (the raw file records the string only, no line number), and 'identical' pyproject is not shown directly (pyproject sha256 was recorded only for the fresh clone).",
+      "correction": "Verdict pass is fine. Reword to 'line 15 of the local clone; the fresh clone has the same requires-python string'."
+     },
+     {
+      "check": "T-ROUTE-13 clause (c): Python 3.14 base installs with uv sync --frozen",
+      "claimed_verdict": "partial",
+      "status": "confirmed",
+      "recomputed": "c_frozen_install.txt: clone exit 0, 22255 tracked files, sync start 00:08:59Z, exit 0, end 00:09:01Z, wall 2 s, uv.lock sha256 identical before and after, 0 tracked changes, Python 3.14.7, pyvenv.cfg 3.14.7, uv pip list 67, dist-info 67, lock entries 356, hermes --version exit 0 with the quoted line, OpenAI SDK 2.54.0, 'Update available'. Recounted myself: c_pip_freeze.txt 67 lines; c_uv_sync.log 67 '+' lines, 0 download lines, 'Prepared 1 package' (hermes-agent built), no TIMEOUT line. Interpreter path in the log is Homebrew CPython on macOS.",
+      "correction": "Partial is correct and not too generous: no Linux base image, default dependency set only (67 of 356 lock entries). It must not be upgraded to pass on this evidence."
+     },
+     {
+      "check": "T-ROUTE-13 clause (d): lockfile hash",
+      "claimed_verdict": "pass",
+      "status": "confirmed",
+      "recomputed": "d_lock_local.txt: sha256 e7314b3489730fd1832e53d79979bb01986246e657058766ed09372fb30fbf70, 1244771 bytes, git blob 7688ebfc4b0078bf266c5b47d8078487bd81e36e, modified vs HEAD 0. c_frozen_install.txt: fresh clone sha256 and byte count identical, same sha256 after sync.",
+      "correction": "None for 'hash recorded' as a measurement. Like T-DOC-08, it is not yet stored in the planning records."
+     },
+     {
+      "check": "T-ROUTE-13 other clauses (10 of 10 turns at the proxy; 2 request schemas; cold boot with laptop path blocked; key-length behavior)",
+      "claimed_verdict": "not_run",
+      "status": "confirmed",
+      "recomputed": "No raw file in the pins directory contains any proxy turn, schema capture, cold boot or key-length data; 0 of these clauses have evidence here.",
+      "correction": "not_run is correct for this group."
+     },
+     {
+      "check": "T-ROUTE-13 / T-DOC-08 item (e): Ollama version and Gemma tag facts",
+      "claimed_verdict": "pass",
+      "status": "confirmed",
+      "recomputed": "e_ollama_version.txt (00:08:16Z): API 0.40.16 and CLI 0.40.16. e_api_tags.json: 4 models; gemma4-a3:e2b-mlx digest 3c541dc8...7b9884, size 7476595116, safetensors, nvfp4; gemma4:e2b-mlx digest f4a8449d...74104c, size 7476595162; difference 46 bytes. e_show files: architecture gemma4, parameters 5.2B, context length 131072, capabilities completion/vision/audio/tools/thinking for both; num_ctx 65536 only on the derived tag; base tag parameters have no num_ctx line. Modelfile of the derived tag prints FROM gemma4-a3:e2b-mlx (itself).",
+      "correction": "Pass is acceptable for 'recorded; num_ctx visible'. Note parameter_size is an empty string in /api/tags; 5.2B comes only from `ollama show`."
+     },
+     {
+      "check": "T-ROUTE-13 / T-DOC-08 item (f): cloud model identifiers in the router defaults",
+      "claimed_verdict": "partial",
+      "status": "partly_confirmed",
+      "recomputed": "f_router_defaults.txt (repo head dd3598a0...): line 22 A3_CLOUD_BASE_URL https://chatgpt.com/backend-api/codex, lines 23 and 24 both cloud model defaults \"\", line 28 local base http://127.0.0.1:11434, line 29 A3_LOCAL_MODEL gemma4-a3:e2b-mlx, line 31 A3_LOCAL_CONTEXT_TOKENS 32768; the git grep for gpt-[0-9] under src, deploy, scripts printed 0 lines. Not supported by any raw file: the quoted code comment about empty cloud models, and the statement that gpt-5.6-sol and gpt-6.1-sol exist as run-time values in M2 evidence and in the owner's Hermes config.yaml (those greps were not saved).",
+      "correction": "Partial is reasonable. The gpt-5.6-sol / gpt-6.1-sol sentence is unsupported by the raw files and must be re-sourced from the stored M2 evidence before it is written into a pin record. The git grep discarded stderr, so 0 lines is only weak proof of absence."
+     },
+     {
+      "check": "T-DOC-08 M1 part: one pin record (5 of 5)",
+      "claimed_verdict": "partial",
+      "status": "partly_confirmed",
+      "recomputed": "All 5 values reproduce from raw files: tag v0.22.7 / tag object 592aa804... / commit b200f5bc...; Python 3.14.7 with requires-python >=3.11,<3.15; uv.lock sha256 e7314b34...0fbf70; Ollama 0.40.16; gemma4-a3:e2b-mlx digest 3c541dc8...7b9884 with num_ctx 65536. Time window 00:08:15Z to 00:09:05Z matches the raw timestamps. Not supported: 'built on gemma4:e2b-mlx' (the modelfile output names the derived tag itself as FROM; the result's own notes admit the relation cannot be proven).",
+      "correction": "Partial is the most that can be claimed; the criterion requires the values to be in the planning records and 0 of 5 are stored there. Remove or qualify 'built on gemma4:e2b-mlx' as unproven. Python 3.14.7 is the laptop interpreter, not the image."
+     },
+     {
+      "check": "T-DEP-16 M1 laptop part: tailscale status",
+      "claimed_verdict": "partial",
+      "status": "partly_confirmed",
+      "recomputed": "t16_tailnet_summary.txt (00:09:01Z): backend Running, health messages 0, nodes 2 (self macOS online, 0 tags, expires in 179 days; peer linux offline, 1 tag, no KeyExpiry field, last seen 11.8 hours ago), nodes with agent tag 1, shared name stems 0. Not supported: 'plain-text tailscale status shows 0 expiry lines' (the grep count was run inline and no output file was saved); 'the device of the deleted spike instance' is an identification by role with no raw evidence. The raw status JSON was deleted, so the summary itself cannot be recomputed.",
+      "correction": "Partial is correct: 0 of 3 restarts exercised. The duplicate check only detects names differing by a numeric '-N' suffix, so '0 duplicates' is limited to that definition."
+     },
+     {
+      "check": "T-SEC-13 (a): listener addresses",
+      "claimed_verdict": "pass",
+      "status": "confirmed",
+      "recomputed": "t13_ollama_private.txt (00:09:31Z): lsof 1 row, ollama, IPv4, 127.0.0.1:11434; rows not on loopback 0. netstat: 3 listeners on port 11434 (127.0.0.1, tailnet v4 placeholder, tailnet v6 shown as the shared prefix); no wildcard row and no LAN row. OLLAMA_HOST line is empty (consistent with unset; the '<unset>' substitution did not fire).",
+      "correction": "Pass is slightly generous on a literal reading of 'bound to 127.0.0.1 only': port 11434 has 3 listeners, and ownership of the 2 tailnet listeners by the Tailscale daemon is inferred, not shown by a process listing (no root lsof). Defensible as pass only for the Ollama process; keep the caveat next to the verdict."
+     },
+     {
+      "check": "T-SEC-13 (b): LAN request fails while loopback succeeds",
+      "claimed_verdict": "pass",
+      "status": "confirmed",
+      "recomputed": "Loopback: curl exit 0, HTTP 200, 0.001633 s (reported as 0.002 s). LAN address: 3 of 3 attempts curl exit 7, HTTP 000, 0.001330 / 0.001017 / 0.001490 s.",
+      "correction": "Numbers hold. The request was self-originated (laptop to its own LAN address), the same weakness for which clause (d) was rated partial; no second LAN device was used. Pass is acceptable only together with the netstat result (no wildcard or LAN listener); state that limitation with the verdict."
+     },
+     {
+      "check": "T-SEC-13 (c): serve maps TCP 11434 to loopback; Funnel off",
+      "claimed_verdict": "pass",
+      "status": "confirmed",
+      "recomputed": "serve status exit 0: 1 entry, tcp 11434 '(tailnet only)' forwarding to tcp://127.0.0.1:11434. JSON: only TCP.11434.TCPForward = 127.0.0.1:11434, no Web and no AllowFunnel key. funnel status prints the same single tailnet-only entry; AllowFunnel count 0.",
+      "correction": "None."
+     },
+     {
+      "check": "T-SEC-13 (d): a non-granted device or port is refused (laptop-side view only)",
+      "claimed_verdict": "partial",
+      "status": "confirmed",
+      "recomputed": "Own tailnet v4 address port 11434: 3 of 3 HTTP 200 at 0.009433, 0.005806, 0.006710 s (5.8 to 9.4 ms). By tailnet name: HTTP 403, 1 of 1. Temp listener: 1 row on loopback, control HTTP 200, own tailnet v4 address 3 of 3 curl exit 7, LAN address 1 of 1 exit 7, 0 rows after stop. t13_tmp_listener.log shows exactly 1 served request.",
+      "correction": "Partial is the ceiling and arguably generous: 0 requests from another tailnet node, 0 non-granted devices, tailnet policy not exercised. The sample text says '4 and 4' requests but the raw file shows 4 to port 11434 and 5 to the temp port (1 control + 3 tailnet + 1 LAN)."
+     },
+     {
+      "check": "T-SEC-13 (e): tailnet policy review",
+      "claimed_verdict": "not_run",
+      "status": "confirmed",
+      "recomputed": "No raw file contains tailnet policy text or a test from a non-granted device; 0 evidence.",
+      "correction": "not_run is correct."
+     },
+     {
+      "check": "T-ROUTE-20 static part: saved `ollama list` and `ollama ps`",
+      "claimed_verdict": "partial",
+      "status": "confirmed",
+      "recomputed": "t20_ollama_list_ps.txt (00:08:43Z): 4 rows with the stated IDs, sizes (7.5 GB, 9.5 GB, 7.5 GB, 9.5 GB) and ages (13, 13, 14, 14 hours); `ollama ps` header only, 0 models; version 0.40.16. num_ctx 65536 is from e_show/e_parameters, not from a CONTEXT column. /api/version and /api/tags answered on port 11434.",
+      "correction": "Partial is correct: 2 of the measurable clauses (CONTEXT at least 65536 on a loaded model, still loaded after 5 minutes) have 0 evidence here. Configured num_ctx must not be reported as the loaded CONTEXT."
+     }
+    ],
+    "notes": "Method: only files under <scratch>/m1-live/pins/raw and /scripts were read; nothing was written, no process or network call was made, the repository was not touched, and no auth.json exists in that directory. No sqlite or jsonl files exist for this group.\n\nScan of <scratch>/m1-verify/pins.json found 0 bearer tokens, API keys, OAuth values, passwords, e-mail addresses, tailnet or device host names, numeric chat IDs, and 0 IP addresses other than 127.0.0.1 and the shared prefix fd7a:115c:a1e0::. The only items to strip are the user-name-bearing paths listed. The 10-digit numbers flagged by a chat-ID pattern are model sizes in bytes; 'python@3.14' in c_uv_sync.log is a Homebrew path, not an e-mail address.\n\nNo number in results[] was contradicted. Unsupported sub-claims (no raw file): (1) gpt-5.6-sol / gpt-6.1-sol locations in M2 evidence and the owner's config.yaml, and the quoted config.py comment; (2) 'plain-text tailscale status shows 0 expiry lines'; (3) 'built on gemma4:e2b-mlx'; (4) 'line 15' for the fresh clone. Also unsupported outside results[]: Tailscale client version 1.104.6 and 'working tree clean before and after' in environment/cleanup. The raw tailscale status JSON was deleted by the earlier agent, so t16_tailnet_summary.txt is the only evidence and cannot be recomputed.\n\nVerdict review: no verdict needs to be lowered outright, but two passes carry caveats that should travel with them: T-SEC-13 (a) (3 listeners on port 11434, tailnet ones attributed to Tailscale by inference) and T-SEC-13 (b) (self-originated LAN request). Extra raw files not listed in raw_output_files: started_utc.txt, t13_tmp_listener.log, and the empty c_pip_list.err, e_api_tags.err, ts_status.err."
+   }
+  },
+  "stack": {
+   "started_utc": "2026-11-12T00:12:52Z",
+   "finished_utc": "2026-11-12T00:28:30Z",
+   "environment": "Laptop only, macOS (Darwin 27.0.0). Branch a3/m1-live-checks, working tree clean before and after. Hermes Agent v0.22.7 from .artifacts/hermes-v0.22.7 (venv Python 3.14.7), driven with the CLI: one `hermes chat -q PROMPT --format stream-json` process per turn (not the API server, not the web UI). HERMES_HOME = the owner's home (.artifacts/hermes-home-owner), config.yaml NOT changed (provider openai-codex, default model gpt-5.6-sol, agent.reasoning_effort low, platform_toolsets.cli [todo, a3_assistant], tool_search off, title generation and background review off). A throwaway home was deliberately not used: Hermes saves auth.json by atomic replace, so a symlinked auth.json would be replaced by a private copy on a token refresh and the owner's store would keep a rotated-out refresh token. Router: a3_router from the repository sources, system python3 3.13.7 (certifi present), PYTHONDONTWRITEBYTECODE=1, port 18791 (main) and 18792 (cold-boot run), A3_LOCAL_BASE_URL=http://127.0.0.1:11434 direct (A3_LOCAL_SOCKS5 empty, /admin/state localVia=direct, configProblems empty), A3_LOCAL_MODEL=gemma4-a3:e2b-mlx, A3_CLOUD_BASE_URL=https://chatgpt.com/backend-api/codex, general gpt-5.6-sol, reasoning gpt-6.1-sol, all other settings at defaults (local prompt budget 24000, probe interval 30 s, probe timeout 5 s). Ollama 0.40.16 (macOS app, listener on loopback port 11434 only), keep-alive 5 minutes (UNTIL showed \"4 minutes from now\" right after a request). Every Hermes request carried the configured tool list (router estPromptTokens 3815 to 3848). Applications during the measurement (pgrep, by role): recording applications 0 processes, browser 1 (one browser running), Telegram application 0. The \"recording conditions\" of T-ROUTE-15 were therefore NOT met. Other workflow groups may have used the same Ollama at the same time; I could not observe that and it may have affected timings and swap.",
+   "cloud_calls_made": 12,
+   "results": [
+    {
+     "check": "T-ROUTE-13: 10 of 10 turns observed at the proxy with 0 direct calls to the cloud endpoint",
+     "criterion": "10 of 10 turns are observed at the proxy with 0 direct calls to the cloud endpoint",
+     "measured": "Batch c_proxy, 2026-11-12T00:20:15Z to 00:21:08Z: 10 of 10 turns produced a route_decision plus model_call and route_result lines in the router log (11 model_call lines: 6 local turns = 6 calls, 4 cloud turns = 5 calls, one cloud turn was a tool round trip with 2 calls). All 11 model calls succeeded=true, HTTP 200, 0 failovers, 0 empty replies, Hermes exit code 0 on all 10. Routes: 5 simple_task and 1 privacy_sensitive to local (gemma4-a3:e2b-mlx); 2 default_cloud and 1 tool_task to gpt-5.6-sol; 1 reasoning_heavy to gpt-6.1-sol. Direct calls: 0 possible, because every one of the 10 Hermes processes ran under a no-sudo macOS sandbox profile (sandbox-exec) that denies all outbound network connections except loopback and unix sockets. Control: under the same profile curl to the cloud host and to the sign-in host failed to connect (HTTP code 000), the router /health answered 200; without the profile the cloud host answered. Wall time per turn min 0.77 s, median 4.13 s, max 10.90 s; router latency per turn min 0.25 s, median 2.99 s, max 10.25 s.",
+     "verdict": "pass",
+     "sample": "planned 10 turns (about 6 local, 4 cloud); actual 10 turns (6 local, 4 cloud)",
+     "notes": "What the method proves: during these 10 turns the Hermes process tree could not open any connection to a public host, so all 4 cloud turns (5 cloud model calls) were answered only through the router; the router log has a model_call line for each. What it does not prove: (a) behavior when the sign-in token needs a refresh - the refresh goes to the sign-in host directly, outside the proxy, and would have failed under the sandbox; no refresh was needed in this window; (b) that Hermes never contacts other public hosts in normal operation (such attempts, if any, were silently blocked here); (c) anything about the API server, cron, Telegram or web UI entry points - only the CLI was driven. The router also relays GET /models to the cloud (counter models_relayed=6 on the main router over the whole session); those relays are not written to the JSON log and are not model turns."
+    },
+    {
+     "check": "T-ROUTE-13: cold boot reaches healthy and 1 cloud turn succeeds with the laptop path blocked",
+     "criterion": "cold boot reaches healthy and 1 cloud turn succeeds with the laptop path blocked",
+     "measured": "Second router started 2026-11-12T00:23:10.959Z with the local base URL on a closed loopback port (connection refused verified beforehand). First /health 200 after 0.068 s of polling (00:23:11.151Z), status ok, local.available=false, lastChangeCause=startup. 1 cloud turn through Hermes started 00:23:12.199Z: reason default_cloud, target cloud, servedModel gpt-5.6-sol, model_call succeeded=true HTTP 200, router latency 1880 ms, wall 14.28 s, reply not empty, exit code 0. After the turn /health still reported local.available=false. Router stopped 00:23:31Z.",
+     "verdict": "pass",
+     "sample": "planned 1 cold boot and 1 cloud turn; actual 1 and 1",
+     "notes": "Scope limit, stated plainly: this is a cold start of the router process and a fresh Hermes CLI process on the laptop, with the local model path simulated as blocked by a closed port. It is not a cold boot of the deployed container stack and not a Tailscale outage. The 14.28 s wall time is mostly Hermes CLI start-up (first turn after a gateway stop), the model call took 1.88 s."
+    },
+    {
+     "check": "T-ROUTE-14: 10 of 10 local turns succeed, at least 3 with a complete tool round trip, wire path recorded",
+     "criterion": "10 of 10 local turns succeed; at least 3 of them include a complete tool round trip; the chosen wire path is recorded",
+     "measured": "Batch b_local, 2026-11-12T00:21:16Z to 00:22:31Z: 10 of 10 turns routed local (6 privacy_sensitive, 4 simple_task), 15 local model calls all succeeded=true HTTP 200, 0 failovers, 0 empty replies, exit code 0 on all. 5 of 5 intended tool turns were complete round trips: structured tool_use event (built-in todo tool, reported name todo_list), tool_result with is_error false, second model call, non-empty final answer. Structured tool calls 5, tool calls printed as text 0 (final replies scanned for call-shaped text: 0). Wall per turn min 0.83 s, median 6.52 s, max 17.99 s; router latency per turn min 0.17 s, median 5.84 s, max 14.42 s. Tool turns wall: 17.99, 6.94, 6.09, 7.15, 16.39 s. Wire path: Hermes Responses-format POST to the router /v1/responses, router rewrites model name and sets reasoning effort low, forwards to Ollama /v1/responses on loopback port 11434 directly (no translation to chat completions, no SOCKS).",
+     "verdict": "pass",
+     "sample": "planned 10 local turns with at least 3 tool round trips; actual 10 turns with 5 complete tool round trips",
+     "notes": "Tool turns were kept local by a privacy marker word in the user text (rule privacy_sensitive precedes tool_task); without it the router sends tool wording to the cloud by design. One extra complete local tool round trip was seen in a preliminary trial (15.44 s). Not covered: SOCKS path, plugin tools that need accounts, multi-tool turns."
+    },
+    {
+     "check": "T-ROUTE-15 laptop part: ollama ps shows CONTEXT 65536 and 100% GPU",
+     "criterion": "`ollama ps` shows CONTEXT 65536 and 100% GPU",
+     "measured": "After the cold turn (2026-11-12T00:17:47Z) and after the batch (00:19:12Z): gemma4-a3:e2b-mlx, PROCESSOR 100% GPU, CONTEXT 65536, RUNNER mlx, SIZE 7.4 GB then 7.7 GB (8.1 GB at 00:22:31Z).",
+     "verdict": "pass",
+     "sample": "planned 1 record after load; actual 3 records",
+     "notes": ""
+    },
+    {
+     "check": "T-ROUTE-15 laptop part: cold full agent turn under 45 s",
+     "criterion": "cold full agent turn under 45 s",
+     "measured": "Scripted cold turn after `ollama stop` (ollama ps empty before): started 00:17:32.372Z, wall 15.00 s, router latency 7.53 s, local route simple_task, reply not empty. But the first load of the session (preliminary trial, model not loaded, ollama ps empty before, 00:14:48.945Z) took wall 48.09 s with a 38.06 s model call (time to first byte 34.95 s): over 45 s.",
+     "verdict": "partial",
+     "sample": "planned 1 cold turn; actual 2 cold observations (1 scripted under 45 s, 1 unscripted first load over 45 s)",
+     "notes": "The scripted cold turn reloaded a model whose files were already in the operating system file cache, so it is a weak cold case. The unscripted first load is the closer match to a real cold start and missed the 45 s gate by 3.09 s wall time (about 9 s of that was Hermes CLI start-up before the request reached the router). I do not round this to a pass."
+    },
+    {
+     "check": "T-ROUTE-15 laptop part: warm full agent turn under 15 s in 10 consecutive runs",
+     "criterion": "warm under 15 s in 10 consecutive runs",
+     "measured": "Batch a_warm, 00:17:47Z to 00:18:33Z, 10 consecutive turns, all local simple_task, all single model call: wall 8.91, 6.40, 2.32, 6.06, 5.34, 0.99, 3.78, 4.26, 2.64, 1.43 s (min 0.99, median 4.02, max 8.91); router latency min 0.27, median 3.38, max 7.95 s. 10 of 10 under 15 s.",
+     "verdict": "pass",
+     "sample": "planned 10 consecutive warm turns; actual 10",
+     "notes": "These are plain one-call turns (arithmetic) with the configured tool list attached. Local turns that actually perform a tool round trip were slower: 17.99 s and 16.39 s wall in batch b_local (2 of 5 tool turns over 15 s; the 17.99 s one includes CLI start-up after a gateway stop), and 15.44 s in the trial. Measured on the laptop CLI, not through the web UI over SOCKS (that part is owed at M7 per ADR 0028) and not under recording conditions."
+    },
+    {
+     "check": "T-ROUTE-15 laptop part: 3 turns with the tool definition list as Hermes really sends it (effort low rerun)",
+     "criterion": "warm under 15 s (the earlier spike measured 18.9 s with effort low and an unneeded tool call)",
+     "measured": "Batch a_tooldefs, 00:18:33Z to 00:19:12Z, 3 one-line fact questions, local simple_task, estPromptTokens 3820 to 3822: wall 4.79 s (1 call), 19.46 s (2 calls: 8.37 s + 8.11 s), 13.91 s (2 calls: 2.92 s + 8.93 s). 1 of 3 over 15 s. In 2 of 3 turns Gemma made an unneeded structured call to the plugin search tool; the tool result was an error both times; the final reply was non-empty.",
+     "verdict": "partial",
+     "sample": "planned 3; actual 3",
+     "notes": "Reproduces the earlier 18.9 s observation: with effort low, an unneeded tool call pushes a simple local turn to or past the 15 s gate. The tool list here is the configured CLI list (about 3.8K estimated prompt tokens), smaller than the 20-tool default list (11671 tokens) of the earlier spike; the larger list was not rerun."
+    },
+    {
+     "check": "T-ROUTE-15 laptop part: 0 empty replies",
+     "criterion": "0 empty replies",
+     "measured": "0 empty replies in the 14 turns of the T-ROUTE-15 batches (1 cold, 10 warm, 3 tool-list). 0 empty replies in all 44 turns of the session (the trial row t0 is marked reply_empty=true in table-trial.jsonl because of a parser bug in the first version of my driver; the raw output shows a 2-character reply).",
+     "verdict": "pass",
+     "sample": "planned 11 turns; actual 14 in the batch, 44 in the session",
+     "notes": ""
+    },
+    {
+     "check": "T-ROUTE-15 laptop part: no swap growth",
+     "criterion": "no swap growth",
+     "measured": "vm.swapusage used: 8987.56 MB before the cold turn (00:17:32Z), 9578.12 MB after the cold turn (00:17:47Z), 8861.31 MB after the 10 warm turns (00:18:33Z), 9137.19 MB after the batch (00:19:12Z). Before to after: +149.63 MB; highest sample +590.56 MB. Wider window: 4305.88 MB used of 5120 MB total at about 00:13:10Z (before any turn), 8987.56 MB of 10240 MB at 00:17:32Z, 8916.25 MB of 12288 MB at 00:28:01Z; the swap allocation grew from 5120 MB to 12288 MB during the session.",
+     "verdict": "miss",
+     "sample": "planned before and after; actual 5 samples around the batch plus 2 session-level samples",
+     "notes": "Swap grew. Confounded: other applications and possibly other workflow groups were using the machine and Ollama at the same time, so the growth cannot be attributed to this batch alone. A clean rerun needs an otherwise idle laptop."
+    },
+    {
+     "check": "T-ROUTE-15 laptop part: recording, browser and Telegram applications open during the measurement",
+     "criterion": "cold and warm full agent turns with tools while the recording, browser and Telegram applications are open",
+     "measured": "Checked by process list at 00:17:31Z and 00:19:12Z: recording application 0 processes (none of the six recorder families checked), browser 1 running, Telegram application 0.",
+     "verdict": "not_run",
+     "sample": "planned: all three kinds open; actual: only a browser open",
+     "notes": "The recording conditions were not met, so none of the latency numbers above count as measured under recording conditions. The owner has to open a screen recorder and Telegram and the run has to be repeated for this clause."
+    },
+    {
+     "check": "T-ROUTE-15 laptop part: model still loaded after 30 idle minutes",
+     "criterion": "model still loaded after 30 idle minutes",
+     "measured": "Not measured by this group (assigned to another group). Side observation only: with the current keep-alive the model was unloaded 5 minutes after the last request (see T-ROUTE-20).",
+     "verdict": "not_run",
+     "sample": "planned 0 in this group; actual 0",
+     "notes": "The 5-minute unload seen here means this clause cannot pass unless the keep-alive setting is longer than 30 minutes."
+    },
+    {
+     "check": "T-ROUTE-16 OpenAI part: general model gpt-5.6-sol answers 3 of 3 bounded calls",
+     "criterion": "Each chosen model ID answers 3 of 3 bounded calls with no error payload inside an HTTP 200 stream",
+     "measured": "Batch d_cloud, 00:23:40Z to 00:24:09Z: 3 of 3 default_cloud turns, servedModel gpt-5.6-sol on all 3, HTTP 200, succeeded=true, errorKind null, failover false, non-empty reply, exit code 0. Router latency 2529, 1977, 2549 ms; wall 10.95, 2.68, 3.24 s.",
+     "verdict": "pass",
+     "sample": "planned 3; actual 3 (plus 4 more successful gpt-5.6-sol turns in other batches)",
+     "notes": "servedModel is the identity the backend reports in the first stream event when present, otherwise the name the router sent. \"No error payload\" is judged from the router result (succeeded, errorKind null) and from Hermes returning a non-empty answer with exit code 0; the stream bodies were not saved. Saving the IDs in configuration is not part of this run. NVIDIA NIM: not run (open, ADR 0023)."
+    },
+    {
+     "check": "T-ROUTE-16 OpenAI part: reasoning model gpt-6.1-sol answers 3 of 3 bounded calls",
+     "criterion": "Each chosen model ID answers 3 of 3 bounded calls with no error payload inside an HTTP 200 stream",
+     "measured": "Batch d_cloud: 3 of 3 reasoning_heavy turns, servedModel gpt-6.1-sol on all 3, HTTP 200, succeeded=true, errorKind null, failover false, non-empty reply, exit code 0. Router latency 2944, 2642, 2419 ms; wall 3.97, 3.29, 3.36 s. All 6 turns of the batch: router latency min 1.98, median 2.54, max 2.95 s; wall min 2.68, median 3.33, max 10.95 s.",
+     "verdict": "pass",
+     "sample": "planned 3; actual 3 (plus 1 more successful gpt-6.1-sol turn in batch c_proxy)",
+     "notes": "Same judging method as the general model row."
+    },
+    {
+     "check": "T-ROUTE-20 through-the-stack part: configured tag is a gemma4 tag and appears in ollama list; captured output saved",
+     "criterion": "configured tag is a `gemma4` tag and appears in `ollama list`; captured output saved as evidence",
+     "measured": "`ollama list` saved at 2026-11-12T00:27:30Z lists gemma4-a3:e2b-mlx (the configured local model) together with gemma4-a3:e4b-mlx, gemma4:e2b-mlx and gemma4:e4b-mlx. `ollama --version`: 0.40.16. Output saved in ollama-after-tool-turn.txt in the work directory.",
+     "verdict": "partial",
+     "sample": "planned 1 capture; actual 1",
+     "notes": "Literal reading: the configured name is gemma4-a3:e2b-mlx, a locally created model derived from a gemma4 tag, not a tag of the model name gemma4 itself. Whether that satisfies \"is a gemma4 tag\" is the owner's call; the base tags are present in the list. \"Stack\" here is Hermes CLI plus the router on the laptop, not the web UI or the deployed stack."
+    },
+    {
+     "check": "T-ROUTE-20 through-the-stack part: CONTEXT at least 65536",
+     "criterion": "CONTEXT at least 65536",
+     "measured": "`ollama ps` at +270 s after the last local request (00:27:00Z): gemma4-a3:e2b-mlx, 8.1 GB, 100% GPU, CONTEXT 65536, runner mlx.",
+     "verdict": "pass",
+     "sample": "planned 1; actual 1 (while loaded)",
+     "notes": ""
+    },
+    {
+     "check": "T-ROUTE-20 through-the-stack part: model still loaded 5 minutes after a request",
+     "criterion": "model still loaded 5 minutes after a request",
+     "measured": "Last local request (the final tool turn through the router) finished 2026-11-12T00:22:30.171Z. `ollama ps` at +270 s (00:27:00Z): loaded, UNTIL \"29 seconds from now\". At +300 s (00:27:30Z): no model loaded. At +305 s and +330 s: no model loaded.",
+     "verdict": "miss",
+     "sample": "planned 1 capture at 5 minutes; actual 4 captures (+270, +300, +305, +330 s)",
+     "notes": "The keep-alive is exactly 5 minutes, so the model is gone at the 5-minute mark. No local request was sent in that window by this group (only cloud turns and the router's /api/tags probe every 30 s, which does not load the model). Fix is a longer keep-alive on the laptop; I changed no setting."
+    },
+    {
+     "check": "T-ROUTE-20 through-the-stack part: endpoint is the Ollama API on port 11434",
+     "criterion": "endpoint is the Ollama API on port 11434 (no llama.cpp-only path)",
+     "measured": "The router's local route used the Ollama /v1/responses endpoint and the /api/tags probe on loopback port 11434; the only listener on 11434 is the Ollama process (loopback). 41 of 41 local model calls in the session succeeded on that endpoint.",
+     "verdict": "pass",
+     "sample": "planned 1; actual 41 calls",
+     "notes": ""
+    },
+    {
+     "check": "Credential scan of logs",
+     "criterion": "0 bearer or JWT shaped strings in the router log and in this group's own logs",
+     "measured": "116 files scanned (router logs, tables, batch logs, scripts, raw Hermes stdout and stderr): 0 matches for bearer-, JWT- or secret-key-shaped strings.",
+     "verdict": "pass",
+     "sample": "all files in the work directory",
+     "notes": "Matches were counted only, never printed. auth.json was never read, copied, hashed or logged."
+    }
+   ],
+   "defects_or_surprises": [
+    "Router probe flaps during a cold model load: while Ollama was loading the model for the first turn (model call 38 s), the router's /api/tags probe failed once and the router logged local_availability false at 00:15:08Z, back to true at 00:15:38Z (counter probe_failed=1). For about 30 s a simple or privacy-marked turn would have been sent to the cloud (simple_task_local_unavailable / privacy_sensitive_local_unavailable) although the local model was merely loading. No turn hit that window in this run, but it is a real routing risk right after a cold start or after the 5-minute unload.",
+    "First cold load of the session took 48.09 s wall (38.06 s model call), over the 45 s gate; a reload after `ollama stop` took only 15.0 s wall because the model files were still cached.",
+    "Ollama keep-alive is 5 minutes: the model was unloaded exactly at +300 s after the last request, so T-ROUTE-20 'still loaded 5 minutes after a request' misses and the 30-minute clause of T-ROUTE-15 cannot pass with the current setting.",
+    "Gemma with effort low made an unneeded structured call to the plugin search tool on 2 of 3 one-line fact questions; the tool returned an error both times; those turns took 19.46 s and 13.91 s (one over the 15 s gate). Structured tool calls were otherwise reliable: 6 of 6 requested todo calls structured, 0 printed as text.",
+    "Local tool round trips are near or over 15 s wall on the CLI: 15.44, 17.99, 6.94, 6.09, 7.15, 16.39 s.",
+    "Hermes CLI start-up adds about 7 to 11 s to the first turn after `hermes gateway stop` (for example 14.28 s wall for a 1.88 s cloud call, 15.0 s wall for a 7.5 s local call); later turns add about 0.6 to 1 s. Wall times in the table include this overhead; router latency does not.",
+    "Swap grew during the session: used 4305.88 MB of 5120 MB before the first turn, 8916.25 MB of 12288 MB at the end; +149.63 MB across the T-ROUTE-15 batch itself. Other load on the machine is a confounder.",
+    "Recording conditions were not met: no recorder and no Telegram application were running, only one browser.",
+    "The router relays GET /models to the cloud (6 relays on the main router) without writing a JSON log line; these are cloud requests that the routing log does not show (not model turns).",
+    "macOS has no `timeout` command: my very first attempt exited 127 before starting Hermes (no request sent); all later turns used a Python driver with a hard 240 s timeout. No turn timed out.",
+    "A throwaway HERMES_HOME with a symlinked auth.json was not used, because Hermes writes auth.json by atomic replace; a refresh there would leave the owner's store with a rotated-out refresh token. All turns ran in the owner's home; Hermes wrote its own session and state files there (inside .artifacts, ignored by git). config.yaml was not changed, so no backup and cmp were needed (mtime still 2026-11-11T05:22:25-0800, size 337 bytes).",
+    "The first version of my driver read the wrong key for the final reply, so the trial row t0 says reply_empty=true while the raw output has a 2-character reply; fixed before all scored batches. The two earliest trial rows were written by that first version (which had an unused proxy-variable block mode); every scored batch used the final script returned here.",
+    "A broad `pkill -f` for the router was refused by the permission system (it could have hit another group's router); I stopped my router by its PID after confirming it was the listener on my port.",
+    "The plugin directory in the owner's home is a symlink into another worktree; the plugin exposes mail, calendar, deadline and search tools but no weather tool, so the built-in todo tool was used for all tool round trips.",
+    "Only the CLI entry point was driven. API server, cron, Telegram, web UI and the SOCKS path were not exercised by this group."
+   ],
+   "cleanup": "Stopped: main router (port 18791, by PID), cold-boot router (port 18792), the Ollama sampler (finished by itself), Hermes background gateway (`hermes gateway stop` after every batch; final call reported no gateway running). No listeners remain on 18791 or 18792; no a3_router, hermes or driver processes remain. Ollama itself was left running as found (model unloaded by its own keep-alive; `ollama stop` was used once before the cold turn). No file in the repository working tree was created, edited or deleted by me; the router ran with PYTHONDONTWRITEBYTECODE=1. config.yaml in the owner's Hermes home was never modified (same mtime and size as before the run), so nothing had to be restored. Hermes wrote its normal session and state files inside the owner's home under .artifacts (git-ignored). No Tailscale, cloud-resource, Telegram or Google action was taken. Final `git -C <repo>/assignment3 status --porcelain`: empty (0 lines).",
+   "verification": {
+    "checks": [
+     {
+      "check": "T-ROUTE-13: 10 of 10 turns observed at the proxy with 0 direct calls to the cloud endpoint",
+      "claimed_verdict": "pass",
+      "status": "partly_confirmed",
+      "recomputed": "router-main.jsonl window 00:20:15-00:21:08Z: 10 route_decision (6 local, 4 cloud), 11 model_call (6 local, 5 cloud), 11 route_result; all succeeded=true, HTTP 200, failover false, errorKind null. Reasons: 5 simple_task + 1 privacy_sensitive local; 2 default_cloud + 1 tool_task on gpt-5.6-sol; 1 reasoning_heavy on gpt-6.1-sol. table-c_proxy.jsonl: 10 rows, exit 0 on all, 0 empty, sandbox flag true on all 10. Wall min 0.77 / median 4.135 / max 10.90 s; router latency min 0.250 / median 2.991 / max 10.248 s. All reproduce. NOT reproducible: the sandbox control (curl HTTP 000 to cloud and sign-in host, /health 200 under the profile, cloud reachable without it) has no raw file; models_relayed=6 has no raw file.",
+      "correction": "The '10 of 10 at the proxy' half is confirmed. The '0 direct calls' half is inferred from the sandbox profile (loopback-only.sb exists and the driver's flag says it was applied), not observed, and the control run that shows the profile really blocks was not saved. Pass is defensible only if the unsaved control is accepted; on saved evidence alone the second half is unsupported. Keep the stated limits (CLI only, no token refresh in window)."
+     },
+     {
+      "check": "T-ROUTE-13: cold boot reaches healthy and 1 cloud turn succeeds with the laptop path blocked",
+      "claimed_verdict": "pass",
+      "status": "partly_confirmed",
+      "recomputed": "cold_boot.log: router_start 00:23:10.959Z; first /health 200 after 0.068 s of polling at 00:23:11.151Z (0.192 s after the start stamp), status ok, local_available False. router-coldboot.jsonl: 1 route_decision 00:23:23.039Z default_cloud, localAvailable false, model gpt-5.6-sol; model_call succeeded true, 200, latencyMs 1880 (ttfb 1486); route_result 1893 ms, failover false. table-e_cold: start 00:23:12.199Z, wall 14.28 s, exit 0, reply 10 chars. health_after_turn shows local.available false, lastChangeCause startup. Stopped 00:23:31Z, still_listening=0. All reproduce. Unsupported: 'connection refused verified beforehand' for the closed port (no raw record; cold_boot.sh only shows the URL with port 18799).",
+      "correction": "Verdict pass follows only under the narrowed reading the earlier agent itself states: router process cold start on the laptop with the local path simulated by a closed port. It is not a cold boot of the deployed stack and not a real laptop/Tailscale outage; if the criterion means that, the correct verdict is partial, not pass."
+     },
+     {
+      "check": "T-ROUTE-14: 10 of 10 local turns succeed, at least 3 with a complete tool round trip, wire path recorded",
+      "claimed_verdict": "pass",
+      "status": "partly_confirmed",
+      "recomputed": "Router log window 00:21:16-00:22:31Z: 10 route_decision all local (6 privacy_sensitive, 4 simple_task), 15 model_call local all succeeded/200, 15 route_result, 0 failover. table-b_local: 10 rows, exit 0, 0 empty. 5 tool turns (l01,l03,l05,l07,l10) each have 1 tool_use + 1 tool_result, tool name todo_list, tool_errors 0, 2 model calls, final reply 28 chars; raw .out files confirm tool_result is_error false. Call-shaped text in final replies: 0 of 44 raw results by my scan. Wall min 0.83 / median 6.515 / max 17.99 s; router latency min 0.174 / median 5.8395 / max 14.416 s; tool-turn walls 17.99, 6.94, 6.09, 7.15, 16.39 s. Trial t1 15.44 s complete round trip confirmed. All numbers reproduce. Not in raw files: the wire path (POST /v1/responses forwarded to Ollama /v1/responses on 11434, effort low, no chat-completions translation, no SOCKS); the router log has no URL, path or effort field, and the router start command with its arguments was not saved.",
+      "correction": "Counts support pass for the first two clauses. The third clause ('wire path is recorded') is asserted in prose only; no raw file records it. Either save evidence of the path (router /admin/state or a request trace) or mark this clause as not evidenced. Note the toolTask flag is false on all 5 tool turns in the router log (they were kept local by the privacy marker), as the notes say."
+     },
+     {
+      "check": "T-ROUTE-15 laptop part: ollama ps shows CONTEXT 65536 and 100% GPU",
+      "claimed_verdict": "pass",
+      "status": "partly_confirmed",
+      "recomputed": "batch_a.log: 00:17:47Z gemma4-a3:e2b-mlx 7.4 GB, 100% GPU, 65536, mlx; 00:19:12Z 7.7 GB, 100% GPU, 65536, mlx. Both reproduce. The '8.1 GB at 00:22:31Z' record does not exist in any raw file; the only 8.1 GB record is at 00:27:00Z in ollama-after-tool-turn.txt (also 100% GPU, 65536).",
+      "correction": "Verdict pass stands on the two saved records. Fix the sample: 2 records in this batch (plus 1 at 00:27:00Z), not 3 with one at 00:22:31Z."
+     },
+     {
+      "check": "T-ROUTE-15 laptop part: cold full agent turn under 45 s",
+      "claimed_verdict": "partial",
+      "status": "confirmed",
+      "recomputed": "Scripted cold: batch_a.log shows ollama ps empty before; table-a_cold start 00:17:32.372Z, wall 15.0 s, model_call 7532 ms (route_result 7535), simple_task local, reply 18 chars. First load: table-trial t0 start 00:14:48.945Z, wall 48.09 s, model_call latencyMs 38062, ttfbMs 34953; route_decision at 00:14:58.118Z, so 9.17 s elapsed before the request reached the router. 48.09 - 45 = 3.09 s over. 'ollama ps empty before' for t0 has no raw record.",
+      "correction": "Partial is the most generous defensible verdict. The only genuinely cold observation (48.09 s) failed the gate; the passing one is admitted to be a warm-file-cache reload. A strict reading is miss. Do not report this as pass."
+     },
+     {
+      "check": "T-ROUTE-15 laptop part: warm full agent turn under 15 s in 10 consecutive runs",
+      "claimed_verdict": "pass",
+      "status": "confirmed",
+      "recomputed": "table-a_warm: walls 8.91, 6.40, 2.32, 6.06, 5.34, 0.99, 3.78, 4.26, 2.64, 1.43 s; min 0.99, median 4.02, max 8.91. Router latency min 0.271, median 3.380, max 7.953 s. 10 consecutive, each 1 model call, all simple_task local, router log agrees (10 calls 00:17:56-00:18:32Z). 10 of 10 under 15 s.",
+      "correction": "Pass follows for the clause as written, but all 10 are one-call arithmetic turns with no tool use. Warm turns that did a tool round trip exceeded 15 s in 3 cases (19.46 s tdef2, 17.99 s l01, 16.39 s l10; 15.44 s trial t1 is a fourth). If the parent criterion means 'full agent turns with tools', this is partial."
+     },
+     {
+      "check": "T-ROUTE-15 laptop part: 3 turns with the tool definition list as Hermes really sends it (effort low rerun)",
+      "claimed_verdict": "partial",
+      "status": "confirmed",
+      "recomputed": "table-a_tooldefs: est_prompt_tokens 3820, 3821, 3822; walls 4.79 s (1 call 4234 ms), 19.46 s (8365 + 8109 ms), 13.91 s (2918 + 8934 ms). 1 of 3 over 15 s. tdef2 and tdef3 each have 1 tool_use/1 tool_result with tool name search_web and is_error true; final replies 4 and 9 chars (non-empty). Router log 5 local calls 00:18:37-00:19:11Z agrees. Batch window 00:18:33-00:19:12Z agrees.",
+      "correction": "Partial is fair; against the single criterion 'warm under 15 s' a 1-in-3 failure could equally be recorded as miss. The effort-low setting itself is not visible in any raw file."
+     },
+     {
+      "check": "T-ROUTE-15 laptop part: 0 empty replies",
+      "claimed_verdict": "pass",
+      "status": "confirmed",
+      "recomputed": "Tables: 1 + 10 + 3 = 14 turns with reply_empty false. Session: 3 + 1 + 10 + 3 + 10 + 10 + 1 + 6 = 44 turns. I re-read all 44 raw result events: 0 empty final texts. table-trial row t0 does say reply_chars 0 / reply_empty true, and raw/trial-t0.out has a final text of 2 characters, as claimed.",
+      "correction": ""
+     },
+     {
+      "check": "T-ROUTE-15 laptop part: no swap growth",
+      "claimed_verdict": "miss",
+      "status": "partly_confirmed",
+      "recomputed": "batch_a.log has 4 samples (not 5): 8987.56 MB (00:17:32Z), 9578.12 MB (00:17:47Z), 8861.31 MB (00:18:33Z), 9137.19 MB (00:19:12Z), total 10240 MB each. Deltas +149.63 MB first-to-last and +590.56 MB peak reproduce. The session-level samples (4305.88 of 5120 MB at about 00:13:10Z; 8916.25 of 12288 MB at 00:28:01Z) are in no raw file.",
+      "correction": "Miss is correct on the saved samples alone. Correct the sample count to 4, and treat the 5120 MB to 12288 MB allocation growth as unsupported unless its raw output is produced."
+     },
+     {
+      "check": "T-ROUTE-15 laptop part: recording, browser and Telegram applications open during the measurement",
+      "claimed_verdict": "not_run",
+      "status": "confirmed",
+      "recomputed": "batch_a.log app checks at 00:17:31Z and 00:19:12Z: all 6 recorder families 0 processes, safari 1, chrome_main 0, other_browser 0, telegram 0.",
+      "correction": "not_run is correct. Checks cover only batch a; no app check was saved for the later batches."
+     },
+     {
+      "check": "T-ROUTE-15 laptop part: model still loaded after 30 idle minutes",
+      "claimed_verdict": "not_run",
+      "status": "confirmed",
+      "recomputed": "No 30-minute measurement exists in this group's files. Side observation reproduces: ollama-after-tool-turn.txt shows loaded with 'UNTIL 29 seconds from now' at 00:27:00Z and nothing loaded at 00:27:30Z.",
+      "correction": ""
+     },
+     {
+      "check": "T-ROUTE-16 OpenAI part: general model gpt-5.6-sol answers 3 of 3 bounded calls",
+      "claimed_verdict": "pass",
+      "status": "confirmed",
+      "recomputed": "table-d_cloud g1/g2/g3: default_cloud, servedModel gpt-5.6-sol, status 200, succeeded true, errorKind null, failover false, exit 0, reply 9/22/49 chars. Latency 2529, 1977, 2549 ms; wall 10.95, 2.68, 3.24 s. Router log 00:23:50-00:24:05Z agrees. Other gpt-5.6-sol turns: p02, p07, p09 (2 calls) and cb1 = 4 turns; main log has 7 gpt-5.6-sol calls, cold-boot log 1.",
+      "correction": "Pass is slightly generous against the wording 'no error payload inside an HTTP 200 stream': stream bodies were not saved, so that is inferred from succeeded/errorKind and a non-empty reply. Also servedModel can fall back to the name the router sent, so it is not independent proof of which model answered."
+     },
+     {
+      "check": "T-ROUTE-16 OpenAI part: reasoning model gpt-6.1-sol answers 3 of 3 bounded calls",
+      "claimed_verdict": "pass",
+      "status": "confirmed",
+      "recomputed": "table-d_cloud r1/r2/r3: reasoning_heavy, servedModel gpt-6.1-sol, 200, succeeded true, errorKind null, failover false, exit 0, reply 95/19/68 chars. Latency 2944, 2642, 2419 ms; wall 3.97, 3.29, 3.36 s. Batch of 6: router latency min 1.978, median 2.5435, max 2.947 s; wall min 2.68, median 3.325, max 10.95 s. One more gpt-6.1-sol turn (p05) in c_proxy; main log has 4 gpt-6.1-sol calls.",
+      "correction": "Same caveat as the general model row: error-payload absence and model identity are inferred, not read from saved stream bodies."
+     },
+     {
+      "check": "T-ROUTE-20 through-the-stack part: configured tag is a gemma4 tag and appears in ollama list; captured output saved",
+      "claimed_verdict": "partial",
+      "status": "confirmed",
+      "recomputed": "ollama-after-tool-turn.txt, list stamped 00:27:30Z: gemma4-a3:e2b-mlx, gemma4-a3:e4b-mlx, gemma4:e2b-mlx, gemma4:e4b-mlx; version 0.40.16. Router log servedModel is gemma4-a3:e2b-mlx on 41 of 41 local calls.",
+      "correction": "Partial is appropriate; the configured name is a derived local model, not a tag of gemma4 itself. Do not upgrade to pass without an owner decision."
+     },
+     {
+      "check": "T-ROUTE-20 through-the-stack part: CONTEXT at least 65536",
+      "claimed_verdict": "pass",
+      "status": "confirmed",
+      "recomputed": "ollama-after-tool-turn.txt at 00:27:00Z: gemma4-a3:e2b-mlx, 8.1 GB, 100% GPU, CONTEXT 65536, mlx. Last local model_call in router log ended 00:22:30.171Z, so +270 s is right. Two earlier records in batch_a.log also show 65536.",
+      "correction": ""
+     },
+     {
+      "check": "T-ROUTE-20 through-the-stack part: model still loaded 5 minutes after a request",
+      "claimed_verdict": "miss",
+      "status": "confirmed",
+      "recomputed": "Last local model_call ts 00:22:30.171Z (router-main.jsonl). Captures: 00:27:00Z loaded, UNTIL '29 seconds from now'; 00:27:30Z empty; 00:27:35Z empty; 00:28:00Z empty. No local call in the router log after 00:22:30.171Z (last log line 00:24:08.994Z, cloud).",
+      "correction": "Miss is correct. Timestamps have 1 s resolution, so the '+300 s' capture is 299.8 to 300.8 s after the request."
+     },
+     {
+      "check": "T-ROUTE-20 through-the-stack part: endpoint is the Ollama API on port 11434",
+      "claimed_verdict": "pass",
+      "status": "partly_confirmed",
+      "recomputed": "41 of 41 local model_call lines succeeded with HTTP 200 and servedModel gemma4-a3:e2b-mlx: reproduces. Not in any raw file: the local base URL actually passed to the main router (start_router.sh takes it as an argument; the invocation was not saved; the log has no URL field), the /v1/responses path, the /api/tags probe, and the 'only listener on 11434 is Ollama' check (no lsof output saved).",
+      "correction": "The call count is confirmed; the port and endpoint claim itself is unsupported by saved raw data. Pass is plausible (the model name is an Ollama model and ollama ps shows it loaded during the calls) but should be recorded as resting on unsaved evidence until /admin/state or lsof output is captured."
+     },
+     {
+      "check": "Credential scan of logs",
+      "claimed_verdict": "pass",
+      "status": "partly_confirmed",
+      "recomputed": "My own scan of 127 files (work directory, raw/, specs/; no auth.json present or opened) for bearer, JWT, sk-, common vendor key prefixes, Telegram bot token shape, password/token assignments: 0 matches. File count differs: the saved summary.txt says files_scanned=115, the result says 116; today the same glob gives 116 (summary.txt itself was added after the saved run). 0 e-mail addresses, 0 non-loopback IPs, 0 tailnet names.",
+      "correction": "0 matches is confirmed, so pass stands. Correct the count: the saved output shows 115, not 116. The scan pattern does not cover session identifiers, which are present in every raw .out and .err file."
+     }
+    ],
+    "notes": "Read-only verification; nothing was written, no process or network service was started, the repository was not touched, and no auth.json was opened (none exists in the stack directory).\n\nEvery number that has a raw file reproduces exactly; I found no contradicted figure. The weaknesses are claims with no saved raw evidence:\n- T-ROUTE-13 sandbox control (curl HTTP 000 / health 200) and models_relayed=6.\n- Closed-port 'connection refused' pre-check for the cold boot.\n- Wire path for T-ROUTE-14 and the port 11434 / listener claim for T-ROUTE-20 (router log has no URL field; the main router start command was not saved).\n- 'ollama ps 8.1 GB at 00:22:31Z' (no such record; 8.1 GB appears only at 00:27:00Z).\n- Session-level swap samples (4305.88 of 5120 MB, 8916.25 of 12288 MB); batch has 4 swap samples, not 5.\n- Credential scan file count: saved output says 115, result says 116.\n- /admin/state values (localVia=direct, configProblems empty), probe_failed=1, config.yaml mtime/size, and the final git status in environment/cleanup are also not backed by any raw file.\n\nConfirmed side facts: router log has 150 lines (3 state_change, 33 local + 10 cloud decisions, 41 local + 11 cloud calls and results); state changes at 00:14:01.109Z true, 00:15:08.089Z false, 00:15:38.998Z true (the probe flap during the cold load is real); cloud_calls_made 12 = 11 main + 1 cold-boot; 44 turns total.\n\nVerdict judgments that deserve attention: the cold-turn 'partial' is the generous end (the only truly cold load took 48.09 s, over the 45 s gate); the warm 'pass' covers only one-call turns with no tool use, while tool round trips ran 15.44 to 19.46 s in 4 cases; the cold-boot 'pass' holds only for a router-process restart with a simulated block, not a deployed-stack cold boot.\n\nSensitive content: no tokens, keys, e-mail addresses, IP addresses, tailnet names or chat IDs in the result JSON or raw files. The only items are user-name-bearing absolute paths (22 JSON locations) and Hermes session identifiers plus reply text in raw/. Result file: <scratch>/m1-verify/stack.json ; raw directory: <scratch>/m1-live/stack/"
+   }
+  },
+  "ollama": {
+   "started_utc": "2026-11-12T00:32:27Z",
+   "finished_utc": "2026-11-12T00:48:58Z",
+   "environment": "macOS 27.0.1 laptop. Ollama 0.40.16 as the macOS app (Ollama.app main process supervising \"ollama serve\"), loopback 127.0.0.1:11434, four models listed (gemma4-a3:e2b-mlx, gemma4-a3:e4b-mlx, gemma4:e2b-mlx, gemma4:e4b-mlx). Router: repo src/a3_router on branch a3/m1-live-checks (HEAD dd3598a), system python3 3.13.7, port 8795, build \"dev\", direct local connection (A3_LOCAL_SOCKS5 empty, no proxy variables in the environment), A3_LOCAL_MODEL=gemma4-a3:e2b-mlx, cloud base URL the ChatGPT codex backend, general model gpt-5.6-sol, reasoning model gpt-6.1-sol. Probe settings in force are the defaults from src/a3_router/config.py: A3_PROBE_INTERVAL_SECONDS=30, A3_PROBE_TIMEOUT_SECONDS=5 (probe is GET /api/tags on the local backend and must list the local model; the prober sleeps 30 s after each probe finishes). /health field polled: local.available (with local.lastChangeTs, local.lastChangeCause). Hermes was not used in this group; no HERMES_HOME was touched; no Authorization header was sent anywhere. No other router or Hermes process was running and \"ollama ps\" was empty before the run.",
+   "cloud_calls_made": 2,
+   "results": [
+    {
+     "check": "T-ROUTE-19 M1 laptop part (ADR 0028): stop and start each reflected by the probe within 35 s in 10 of 10 trials",
+     "criterion": "TEST_PLAN: \"Quit and start Ollama 10 times; time until the health signal and the routing behavior change\"; pass: \"M1 (spike stack): stop and start each reflected by the probe within 35 s in 10 of 10 trials; otherwise shorten the probe interval within the CPU budget and rerun\". ADR 0028: M1 keeps the 10 trials against the router health probe on the laptop; the SOCKS-path clause is owed at M7.",
+     "measured": "10 of 10 trials: both stop and start reflected in the router's /health local.available within 35 s (polled every 1 s). Probe interval in force: 30 s (default), probe timeout 5 s. Per trial, seconds from the effective stop action to /health local.available=false, and seconds from \"open -g -j -a Ollama\" to local.available=true: T1 down 1.87 / up 3.78; T2 1.38 / 12.71; T3 13.40 / 27.82; T4 16.40 / 23.75; T5 16.41 / 20.74; T6 15.41 / 19.76; T7 1.04 / 18.78; T8 15.41 / 10.67; T9 19.41 / 25.77; T10 18.41 / 11.70. Max down 19.41 s, max up 27.82 s. Ollama /api/version stopped answering 0.27 to 0.81 s after the stop action and answered again 1.62 to 1.77 s after the start command in every trial (the up times include that start-up). Run window 2026-11-12T00:37:51Z to 00:48:32Z; router log shows 10 state_change records with available=false and 11 with available=true (1 at router start), all with cause \"probe\".",
+     "verdict": "pass",
+     "sample": "planned 10 trials, actual 10 trials (full sample). One earlier attempt was aborted in trial 1 and is not counted (see defects).",
+     "notes": "The stop was NOT done by the AppleScript quit: \"osascript -e 'quit app \\\"Ollama\\\"'\" returned exit code 1 with error -128 (User canceled) in 10 of 10 trials and the server kept answering (trial 1 waited the full 15 s, trials 2 to 10 waited 3 s). The stop actually used in all 10 trials was SIGTERM to the Ollama application main process (not SIGKILL, and not to \"ollama serve\" directly); timing starts at that signal. Stop phases were spread over the 30 s probe cycle with seeded random settle delays of 2 to 32 s. Worst case by design is about 30 s interval plus up to 5 s probe timeout plus about 1.7 s server start for the up direction; the largest value seen (27.82 s) left 7.18 s of margin, so a 35 s limit is not guaranteed by the settings, only met in this sample. The SOCKS-path clause was not run here (owed at M7 per ADR 0028)."
+    },
+    {
+     "check": "T-ROUTE-19 M1 laptop part: routing behavior change (turns in 2 of 10 trials)",
+     "criterion": "TEST_PLAN: \"time until the health signal and the routing behavior change\". Task expectation: with local down the decision is cloud with reason simple_task_local_unavailable; with local up it is local with reason simple_task.",
+     "measured": "Trials 1 and 6, one arithmetic turn straight to the router /v1/responses (main-agent-shaped Responses request, no Authorization header) right after each detection. Local down: T1 route_decision at 00:38:30.954Z target cloud, reason simple_task_local_unavailable, localAvailable false, model gpt-5.6-sol, HTTP 401 in 0.32 s (route_result errorKind cloud_auth_rejected); T6 at 00:44:01.838Z same decision, HTTP 401 in 0.32 s. Local up: T1 route_decision at 00:39:00.587Z target local, reason simple_task, localAvailable true, model gemma4-a3:e2b-mlx, HTTP 200 in 8.19 s, answer \"77\" (correct for 31 plus 46); T6 at 00:44:31.967Z same decision, HTTP 200 in 20.42 s, answer \"93\" (correct for 64 plus 29). 4 of 4 decisions as expected.",
+     "verdict": "pass",
+     "sample": "planned at least 2 trials with turns, actual 2 trials (4 turns); the other 8 trials measured /health only",
+     "notes": "The two 401 answers are the expected outcome of a cloud-routed turn without a credential; they were not retried and no cloud model answered. The time to the routing change was not timed separately from /health: each turn was sent immediately after /health flipped, and the decision record carries the same localAvailable value. The down-state turns therefore show the decision, not a cloud answer."
+    }
+   ],
+   "defects_or_surprises": [
+    "Quitting Ollama the way the task specified does not work on this machine: \"osascript -e 'quit app \\\"Ollama\\\"'\" (and \"tell application \\\"Ollama\\\" to quit\") returns exit code 1 with error -128 (User canceled) and both the app and \"ollama serve\" keep running; observed in 12 of 12 attempts, including a full 15 s wait. All 10 counted stops used SIGTERM to the application main process instead. No kill -9 was used. The video or any M8 procedure that says \"quit Ollama\" needs a method that really stops it (menu bar Quit, or the signal).",
+    "SIGTERM to \"ollama serve\" alone does not stop Ollama: in the aborted first attempt the app supervisor restarted the server at once (new server PID, /api/version kept answering, /health never went unavailable for 120 s). That attempt is not a detection miss, because the backend was never really down; it is stored as attempt1-aborted-*.",
+    "First attempt also used a turn body without tools and with short instructions; the router classified it as auxiliary (reason auxiliary_task, target local) instead of simple_task. The script was changed to a main-agent-shaped request (long instructions, one function tool, session_id header with the api- prefix). The one auxiliary turn (local, HTTP 200, answer 42) remains in router.log at 00:36:27Z.",
+    "cloud_calls_made = 2 means two uncredentialed requests that the router forwarded to the cloud endpoint and that were rejected with HTTP 401; 0 cloud model turns were served and the owner's sign-in was never read or used.",
+    "Margin note: with the 30 s interval and 5 s probe timeout the up direction can approach 35 s in the worst phase (30 s wait + about 1.7 s server start + probe time); largest observed was 27.82 s. A hung (not refused) backend could add up to 5 s on the down direction. Not a miss in this sample.",
+    "My first router stop command (pkill on the pattern \"python3 -m a3_router\") matched nothing because the process shows as \"Python -m a3_router\"; the router was then stopped by PID with SIGTERM and port 8795 confirmed free."
+   ],
+   "cleanup": "Router (port 8795) stopped with SIGTERM; no a3_router, probe or hermes process left; port 8795 has no listener. No Hermes gateway was started and no config.yaml or other file in any HERMES_HOME was read or changed. Ollama is running again as before: Ollama.app main process plus one \"ollama serve\" child (new PIDs), /api/version answers 0.40.16, \"ollama list\" shows the same four models with the same IDs, \"ollama ps\" is empty (the model loaded by the test turns was dropped by the last restart). Ollama was restarted with \"open -g -j -a Ollama\" (background, hidden). \"git -C <repo>/assignment3 status --porcelain\" is empty (0 lines). Nothing was written inside the repository (PYTHONDONTWRITEBYTECODE=1 for the router).",
+   "verification": {
+    "checks": [
+     {
+      "check": "T-ROUTE-19 M1 laptop part (ADR 0028): stop and start each reflected by the probe within 35 s in 10 of 10 trials",
+      "claimed_verdict": "pass",
+      "status": "confirmed",
+      "recomputed": "Recomputed from trials.jsonl (byte-identical to probe.stdout): 10 trial rows, downWithin35 and upWithin35 true in 10 of 10. Down seconds 1.87, 1.38, 13.40, 16.40, 16.41, 15.41, 1.04, 15.41, 19.41, 18.41 (max 19.41). Up seconds 3.78, 12.71, 27.82, 23.75, 20.74, 19.76, 18.78, 10.67, 25.77, 11.70 (max 27.82). serverDownSeconds range 0.27 to 0.81; serverUpSeconds range 1.62 to 1.77. Run window: start record 00:37:51.532Z, summary 00:48:32.605Z. router.log: 10 state_change available=false, 11 available=true (first at 00:33:29.358Z, router start), all cause=probe. Independent cross-check against router.log timestamps (state_change ts minus effectiveStopTs / startIssuedTs) gives slightly smaller values than the 1 s polling, e.g. T3 down 12.57 s, T3 up 27.35 s, T9 down 18.44 s, so the polled figures are upper bounds. osascript quit: returncode 1, error -128, serverDownAfterQuitSeconds null in 10 of 10; grace 15.0 in trial 1 and 3.0 in trials 2 to 10; stopMethod is SIGTERM to the app main process in 10 of 10. Probe defaults 30 s / 5 s confirmed in src/a3_router/config.py and start_router.sh unsets both variables; state_change cadence in router.log is in 30 s multiples. Final counters probe_ok 20, probe_failed 11.",
+      "correction": "Pass follows from the criterion as written (10 of 10, both directions, max 27.82 s, limit 35 s). Two caveats that should travel with the verdict: (1) the stop was SIGTERM to the app, not a Quit, and the clock starts at the signal, not at the quit command; counted from the failed quit command the down values would be about 3.0 to 3.2 s larger (15.2 s larger in trial 1), still under 35 s (largest about 22.6 s). (2) The stop phases did not cover the worst part of the 30 s cycle: no down sample exceeded 19.41 s although up to about 30 s is possible by design, so the sample shows the limit met, not guaranteed. The 7.18 s margin figure is arithmetically correct (35 minus 27.82)."
+     },
+     {
+      "check": "T-ROUTE-19 M1 laptop part: routing behavior change (turns in 2 of 10 trials)",
+      "claimed_verdict": "pass",
+      "status": "confirmed",
+      "recomputed": "router.log: T1 down route_decision 00:38:30.954Z target cloud, reason simple_task_local_unavailable, localAvailable false, model gpt-5.6-sol; model_call statusCode 401; route_result errorKind cloud_auth_rejected (latencyMs 313); probe turn record httpStatus 401, seconds 0.32. T6 down route_decision 00:44:01.838Z same fields, 401, route_result latencyMs 320, probe 0.32 s. T1 up route_decision 00:39:00.587Z target local, reason simple_task, localAvailable true, model gemma4-a3:e2b-mlx, statusCode 200, probe 8.19 s (router latencyMs 8183), answerText 77, answerHasExpected true. T6 up 00:44:31.967Z same decision, 200, probe 20.42 s (router 20431 ms), answerText 93, answerHasExpected true. 4 of 4 decisions as expected. Final counters decisions_cloud 2, cloud_auth_rejected_total 2, decisions_local 3 (1 is the earlier auxiliary turn at 00:36:27Z). The probe script sends no Authorization header.",
+      "correction": "Numbers stand. The verdict is somewhat generous against the TEST_PLAN wording (time until the routing behavior changes, over 10 trials): the routing change was exercised in 2 of 10 trials only and its time was not reported. It can be derived from the raw files (decision ts minus stop/start ts): T1 down 1.88 s, T1 up 3.82 s, T6 down 15.41 s, T6 up 19.81 s, all under 35 s. The local-down turns prove the routing decision only; both ended in HTTP 401, so no cloud answer was served. Suggested wording: pass for the decision in 4 of 4 turns across 2 trials, with the 10-trial routing timing not measured."
+     }
+    ],
+    "notes": "Read-only verification; nothing was written, no process or network service was started. Raw directory: <scratch>/m1-live/ollama-cycle/ . probe.stdout is byte-identical to trials.jsonl, and attempt1-aborted-probe.stdout to attempt1-aborted-trials.jsonl, so each pair is one source, not two. The embedded probe script in the result JSON is identical to ollama_cycle_probe.py.\n\nItems outside results[] that the raw files do not fully support: (a) defects_or_surprises says the osascript quit failed in \"12 of 12 attempts\" and mentions a \"tell application\" variant; raw files show 11 failed quit attempts (10 counted trials plus 1 in the aborted attempt) and no record of the tell-application variant, so the 12th is unsupported. (b) The claim that /api/version answered 0.40.16, the four model names, \"ollama ps\" empty, the pkill mismatch, the port being free and the git status being empty have no raw file. (c) The aborted attempt is consistent with its description: downDetectSeconds null after 105 polls, ollamaUpAtDownDetect true, one auxiliary local turn at 00:36:27Z with answer 42.\n\nNo bearer tokens, API keys, OAuth values, passwords, e-mail addresses, tailnet or device host names, non-loopback IP addresses or chat IDs were found in the result JSON or in any raw file. router.log contains only request IDs, model names and timing fields. The only sensitive content is the user name inside paths. No auth.json file exists in the raw directory and none was opened."
+   }
+  },
+  "cron": {
+   "started_utc": "2026-11-12T00:50:21Z",
+   "finished_utc": "2026-11-12T01:08:20Z",
+   "environment": "Laptop only (macOS, Darwin 27.0.0). Hermes Agent v0.22.7 from assignment3/.artifacts/hermes-v0.22.7 (.venv/bin/hermes, venv Python 3.14). THROWAWAY HERMES_HOME at <scratch>/m1-live/cron/home: config.yaml copied from the owner's home and edited (plugin entry removed because the throwaway home has no plugin directory; platform_toolsets rows cli, cron and api_server each set to [todo]); auth.json is a symlink to the owner's file and was never read, printed, copied or hashed by me. Unchanged from the owner's config: model.default gpt-5.6-sol, provider openai-codex, agent.reasoning_effort low, tool_search off, title generation and background review off, memory nudge 0. Scheduler host: \"hermes gateway run -v\" in the throwaway home with the API server platform on loopback port 18933 (random 48-character key) so the gateway had 1 platform; gateway log line \"In-process cron scheduler started (interval=60s)\". Request path: Hermes -> pass-through recorder (shim_proxy.py, loopback 18932, logs only method, path, session_id header prefix, status) -> routing proxy a3_router from the repo src (loopback 18931, run with the Hermes venv Python, A3_LOCAL_SOCKS5 empty = direct, local model gemma4-a3:e2b-mlx at loopback Ollama 0.40.16, cloud settings as given in the task) . System timezone of the laptop is US Pacific (UTC-8 on this date). Job prompts were synthetic arithmetic / one-word replies carrying a privacy marker so the router's privacy rule sent them to the local model. No Telegram, no Google, no gcloud, no tailscale command, no sudo, no install. The owner's Hermes home was not used as HERMES_HOME.",
+   "cloud_calls_made": 0,
+   "results": [
+    {
+     "check": "T-PRO-14 clause 1a: 3 scheduled runs of 1 test job with an explicit timezone (first attempt, 3 consecutive minutes)",
+     "criterion": "3 of 3 runs start within 90 s of the configured local time in the configured timezone and deliver to the allowlisted chat",
+     "measured": "Job tpro14-timed, schedule '55,56,57 19 * * *', --timezone America/New_York (stored as timezone America/New_York; system zone is US Pacific), --deliver local. Slot 19:55 ET (2026-11-12T00:55:00Z): started 00:55:56.727Z, lateness 56.73 s, finished 00:56:01.890Z. Slot 19:56 ET (00:56:00Z): NEVER RAN, no ledger row of any status. Slot 19:57 ET (00:57:00Z): started 00:57:56.694Z, lateness 56.69 s. Result 2 of 3 slots ran; both that ran were within 90 s.",
+     "verdict": "miss",
+     "sample": "planned 3 scheduled runs, actual 2 runs out of 3 scheduled slots",
+     "notes": "Timing part only; Telegram delivery not in scope (no bot), delivery target was 'local'. The middle slot was skipped silently: the 19:55 run was dispatched by the tick at second 56 and finished at 00:56:01Z, one second after the 19:56 boundary, and the next run was then set to 19:57. Same pattern seen 3 more times on the every-minute poll jobs (monitor job slot 00:55Z after a 31 s first run; gate and monitor slots 01:01Z after the 7 to 9 s change runs). Cause is my inference from these 4 cases (next slot computed after the previous run completes); I did not trace it in the source. The skipped slot is not booked as 'missed' in executions.db. Consequence for the design: a slot that falls before the previous run of the same job has completed is lost; daily jobs are not affected, minute-level polling with a model call is."
+    },
+    {
+     "check": "T-PRO-14 clause 1b: 3 scheduled runs of 1 test job with an explicit timezone (second attempt, slots 2 minutes apart)",
+     "criterion": "3 of 3 runs start within 90 s of the configured local time in the configured timezone and deliver to the allowlisted chat",
+     "measured": "Job tpro14-timed-spaced, schedule '2,4,6 20 * * *', --timezone America/New_York, --deliver local. From executions.db (scheduled_instant vs started_at): 20:02 ET (01:02:00Z) started 01:02:56.792Z, lateness 56.79 s; 20:04 ET (01:04:00Z) started 01:04:56.733Z, lateness 56.73 s; 20:06 ET (01:06:00Z) started 01:06:56.738Z, lateness 56.74 s. 3 of 3 within 90 s. Run durations 5.32, 5.21, 5.18 s, each with exactly 1 local model call (gemma4-a3:e2b-mlx, HTTP 200). Hermes's own jobs.json field last_dispatch showed lateness_seconds 56.7, kind on_time.",
+     "verdict": "partial",
+     "sample": "planned 3, actual 3 (timing clause); delivery clause 0 of 3 attempted",
+     "notes": "Timing clause: 3 of 3 pass. Delivery to the allowlisted Telegram chat: not run (out of scope for this group, no bot configured); delivery was 'local' (output files written under cron/output/<job id>/, ledger delivery_outcome 'suppressed'). The constant lateness of about 56.7 s is the phase of the 60 s ticker (gateway started at second 56 of the minute): lateness is anywhere from 0 to about 60 s depending on when the gateway starts, so it stays under 90 s but a job never starts exactly on the minute. The explicit zone was honored: the hour field 19/20 matched Eastern time while the laptop clock was 16/17 Pacific."
+    },
+    {
+     "check": "T-PRO-14 clause 2: scheduler tick",
+     "criterion": "the measured tick is at most 60 s and is recorded",
+     "measured": "Source: cron/scheduler_provider.py InProcessCronScheduler.start(interval=60), monotonic-anchored loop; gateway log 'In-process cron scheduler started (interval=60s)'. Observation: 15 heartbeat writes of cron/ticker_heartbeat sampled every 0.25 s from 00:52:56.666Z to 01:06:5xZ give 14 gaps: 59.992, 60.052, 60.008, 59.991, 60.025, 60.059, 61.016, 59.019, 59.914, 60.035, 60.015, 59.932, 59.998, 60.006 s. Mean 60.004 s, min 59.019 s, max 61.016 s. 8 of 14 gaps are above 60.000 s (7 of them by at most 0.059 s, one by 1.016 s, followed by a 59.019 s gap). Job dispatch times in executions.db repeat at second 56.7 to 57.8 of each minute.",
+     "verdict": "partial",
+     "sample": "14 tick intervals observed over about 14 minutes (no count was planned)",
+     "notes": "Recorded: yes. Nominal tick is exactly 60 s and does not drift (re-anchored on a monotonic clock). Read literally, 'at most 60 s' is not met by every single interval (max 61.016 s, mean 60.004 s); I do not round this to a pass. The heartbeat is written after the tick's work, so the jitter includes tick work time. The owner should decide whether the criterion means the configured interval (60 s, met) or every measured gap (not met by up to 1.0 s)."
+    },
+    {
+     "check": "T-PRO-14 clause 3a: polling job whose no-change path makes no model call (script wake gate)",
+     "criterion": "0 model calls reach the proxy in 5 of 5 no-change polls",
+     "measured": "Hermes v0.22.7 offers three mechanisms (hermes cron create --help and cron/scheduler.py): (1) --script with a wake gate: the script runs first and if its last stdout line is JSON {\"wakeAgent\": false} the agent is skipped; (2) --monitor-script / --monitor-url: unchanged output hash suppresses the agent run; (3) --no-agent --script: no model at all. Tested (1): job tpro14-poll-gate, '* * * * *', --timezone America/Los_Angeles, --script poll_gate.py. 11 scheduled no-change polls (slots 00:54 to 00:59Z and 01:02 to 01:06Z) plus 1 run-now no-change poll: gateway log 'wakeAgent=false, skipping agent run' 12 times; the script's own call log has 13 lines (12 no-change + 1 change). Router log: 0 route_decision and 0 model_call lines in any of those run windows (each run lasted 0.15 to 0.51 s); the recorder saw 0 POST requests for them. Positive control: after a flag file was written at 01:00:11Z the 01:00 slot run (started 01:00:56.843Z) woke the agent and produced 1 model_call line (local, HTTP 200).",
+     "verdict": "pass",
+     "sample": "planned 5 no-change polls, actual 11 scheduled + 1 run-now = 12",
+     "notes": "Total model_call lines in the whole router log: 9, all accounted for (1 monitor first run, 2 timed, 2 change controls, 3 timed-spaced, 1 run-now of the timed job); 9 POST /v1/responses at the recorder, same times. Lateness of the poll runs 56.7 to 57.9 s after the minute. Each gated run still creates a session row in state.db (source cron) and an output file, without a model call. Caveat from clause 1a: the slot right after a change run (01:01Z) was skipped."
+    },
+    {
+     "check": "T-PRO-14 clause 3b: polling job, monitor mode (second mechanism, extra)",
+     "criterion": "0 model calls reach the proxy in 5 of 5 no-change polls",
+     "measured": "Job tpro14-poll-monitor, '* * * * *', --monitor-script poll_monitor.py. First run (slot 00:54Z) counts as changed and made 1 local model call (29.6 s, cold model). 9 unchanged polls (slots 00:56 to 00:59Z and 01:02 to 01:06Z): gateway log 'monitor output unchanged - suppressing agent run' 9 times, 0 route_decision / model_call lines and 0 POSTs in those windows. Change control at slot 01:00Z after the watched value was changed: 1 local model call.",
+     "verdict": "pass",
+     "sample": "planned 5, actual 9 unchanged polls",
+     "notes": "Monitor mode always spends 1 model call on the first run after creation. Monitor mode is documented as incompatible with --no-agent. Not tested: --monitor-url, --no-agent."
+    },
+    {
+     "check": "T-PRO-14 clause 4: run-now behavior and source labels (laptop record; the T-PRO-12 criteria themselves are not judged here)",
+     "criterion": "Record how 'hermes cron run' triggers a job, which session source/platform it reports, and whether the router log can tell cron traffic from other traffic",
+     "measured": "'hermes cron run <id>' with the gateway up: issued 01:07:33Z, returned 01:07:41Z with 'Triggered job ... Ran now: succeeded.', exit 0. It did not wait for the next tick: the ledger row was claimed 01:07:34.175Z, started 01:07:34.331Z, finished 01:07:41.114Z; the agent ran inside the gateway process (gateway log 'Running job' at 17:07:35 local), 1 local model call. Ledger source for run-now = 'direct', scheduled_instant empty; scheduled runs = 'builtin' with scheduled_instant set. 'hermes cron runs <id>' prints the same source values. Run-now of the gate job: 0.24 s, wake gate honored, 0 model calls. Hermes side: gateway log 'platform=cron' and state.db sessions.source = 'cron' for scheduled and run-now sessions alike. Router side: the session_id header on every cron request (9 of 9) is 'local-' followed by 64 hex characters, so src/a3_router/classify.py (SOURCE_SESSION_PREFIXES 'local-' -> 'cli') logged all 9 cron calls, including the run-now one, with source 'cli'. Request header names seen (values not logged): accept, accept-encoding, connection, content-length, content-type, host, session_id, user-agent, x-client-request-id, x-stainless-*; none carries the platform.",
+     "verdict": "partial",
+     "sample": "2 run-now triggers (1 agent job, 1 gated job); 9 cron model requests inspected",
+     "notes": "Recorded as asked. Findings against the design: (a) the router log CANNOT tell cron traffic from CLI traffic by session id prefix: cron uses the same 'local-' prefix and is mislabeled 'cli' (not 'unknown' as the M2 record assumed); a different signal is needed for T-ROUTE-23; (b) the pinned source line that builds 'cron_<job id>_<timestamp>' is not what reaches the wire; (c) there is no 'trigger: run_now' field: the only distinguishing mark is ledger source 'direct' vs 'builtin', and neither is 'cron'. Run-now with the gateway down was not tested (source says the CLI would then spawn an unmanaged gateway). No terminal-toolset-free operator path and no delivery was tested (T-PRO-12, needs the bot)."
+    },
+    {
+     "check": "T-PRO-14 delivery clause",
+     "criterion": "deliver to the allowlisted Telegram chat",
+     "measured": "Not run.",
+     "verdict": "not_run",
+     "sample": "planned 3 deliveries, actual 0",
+     "notes": "Out of scope for this group by task instruction (no Telegram). All jobs used --deliver local."
+    }
+   ],
+   "defects_or_surprises": [
+    "A cron slot is silently skipped when the previous run of the same job finishes after that slot's minute boundary: 4 cases in this run (timed job slot 19:56 ET; monitor slot 00:55Z; gate and monitor slots 01:01Z). No 'missed' row is written to executions.db. With a tick phase near second 56, any run longer than about 3 s loses the next minute's slot. Cause inferred from the 4 cases, not traced in source.",
+    "Cron model requests reach the router with a session_id header starting 'local-' (plus 64 hex characters), the same prefix the router maps to 'cli'. All 9 cron calls were logged with source 'cli'. The router cannot separate cron from CLI traffic with the current prefix table; the source text 'cron_<job id>_<timestamp>' in cron/scheduler.py is not the id sent on the wire.",
+    "Scheduled runs start about 56.7 s after the configured minute here because the 60 s ticker's phase is fixed by the gateway start second; lateness can be anywhere in 0 to about 60 s (plus tick work), never on the minute.",
+    "Tick gaps are not all at most 60 s: mean 60.004 s, max 61.016 s over 14 intervals.",
+    "'hermes cron run' ledger source is 'direct' (scheduled runs: 'builtin'); no run record says 'cron' or 'run_now'. This differs from the T-PRO-12 wording (source cron with trigger: run_now).",
+    "Monitor-mode jobs always make 1 model call on their first run after creation.",
+    "Every cron run, including gated no-model runs, creates a session row in state.db (source cron) and an output file under cron/output/<job id>/; ledger delivery_outcome is 'suppressed' for deliver local.",
+    "First local model call after start took 29.6 s (cold load); later ones 2.9 to 6.9 s.",
+    "macOS has no timeout(1); a perl alarm wrapper was used. An unquoted multi-word variable is not split by zsh, so the first help queries failed harmlessly.",
+    "'hermes gateway run' logs timestamps in local time (Pacific), executions.db stores started_at with a -08:00 offset and scheduled_instant in UTC; all times in this report were converted to UTC.",
+    "Risk noted, not triggered: Hermes saves auth.json by atomic replace, so a token refresh inside a throwaway home would replace the symlink with a private copy and leave the owner's file with a used refresh token. Checked after the run: the throwaway auth.json is still a symlink and the owner's auth.json modification time and size are unchanged."
+   ],
+   "cleanup": "All 4 jobs removed with 'hermes cron remove' ('No scheduled jobs in profile default'). 'hermes gateway stop' in the throwaway home reported 'Stopped gateway for this profile' (gateway log: 'Gateway stopped'); then the gateway wrapper, heartbeat sampler, recorder and router processes were killed by pid; ps shows no hermes, a3_router or probe process and nothing listens on ports 18931 to 18933. The owner's home was never used as HERMES_HOME and nothing in it was changed: cmp of the saved copy against the owner's config.yaml is identical; the owner's auth.json modification time and size are unchanged (metadata only, content never read). No file was created, edited or deleted in the repository; 'git -C .../assignment3 status --porcelain' printed 0 lines (empty). No git state-changing command and no scripts/workflow.py command was run. Left in place: the work directory with raw output and the throwaway home (contains a symlink to the owner's auth.json and env.sh with a throwaway random API server key); delete the directory when the evidence has been stored.",
+   "verification": {
+    "checks": [
+     {
+      "check": "T-PRO-14 clause 1a: 3 scheduled runs, explicit timezone, 3 consecutive minutes",
+      "claimed_verdict": "miss",
+      "status": "confirmed",
+      "recomputed": "executions_dump.txt, job f61393b41287: 2 rows only. Slot 00:55:00Z started 00:55:56.727Z (56.727 s late), finished 00:56:01.890Z, duration 5.164 s. Slot 00:57:00Z started 00:57:56.694Z (56.694 s late). No row of any status for slot 00:56:00Z. Schedule '55,56,57 19 * * *', timezone America/New_York, deliver local confirmed in jobs_final_before_remove.json, create_timed.out and list_after_create.out. The 3 other skipped slots also reproduce: monitor job has no 00:55Z row (first run lasted 31.319 s), gate and monitor have no 01:01Z row (change runs lasted 7.318 s and 9.323 s). 2 of 3 slots ran.",
+      "correction": "Verdict miss follows from the criterion (2 of 3, not 3 of 3). The stated cause (next slot computed after the previous run completes) is an inference, as the agent says; nothing in the raw files proves it."
+     },
+     {
+      "check": "T-PRO-14 clause 1b: 3 scheduled runs, explicit timezone, slots 2 minutes apart",
+      "claimed_verdict": "partial",
+      "status": "confirmed",
+      "recomputed": "Job b05260936668: slots 01:02, 01:04, 01:06Z started 01:02:56.792Z, 01:04:56.733Z, 01:06:56.739Z; lateness 56.792, 56.733, 56.739 s; durations 5.318, 5.210, 5.182 s. Max lateness 56.792 s, under 90 s. Each window has exactly 1 router model_call (local, gemma4-a3:e2b-mlx, HTTP 200; 4630, 3566, 3186 ms). jobs_final_before_remove.json last_dispatch: lateness_seconds 56.7, kind on_time. delivery_outcome 'suppressed' on all 3 rows.",
+      "correction": "Partial is right and must not be raised: the criterion also requires delivery to the allowlisted chat, which was attempted 0 of 3 times. Third start is 56.7385 s, reported as 56.74 (rounding only)."
+     },
+     {
+      "check": "T-PRO-14 clause 2: scheduler tick",
+      "claimed_verdict": "partial",
+      "status": "confirmed",
+      "recomputed": "heartbeat.jsonl: 15 ticker_heartbeat mtimes from 00:52:56.666Z to 01:06:56.728Z, 14 gaps identical to the reported list. Min 59.019, max 61.016, mean 60.0044 s, 8 of 14 above 60.000 s (7 by at most 0.059 s, 1 by 1.016 s). ticker_last_success gives the same picture (max 61.017 s). gateway.out line 26 has 'In-process cron scheduler started (interval=60s)'. Pinned source cron/scheduler_provider.py has interval: int = 60 (line 152). Ledger started_at seconds range 56.694 to 57.850, claimed_at 56.665 to 57.774.",
+      "correction": "Read literally ('measured tick at most 60 s') the criterion is NOT met: max measured gap 61.016 s. Only the 'recorded' half is met. Partial is the most generous verdict the data allows; it must not become pass. Minor: 'second 56.7 to 57.8' is 56.69 to 57.85 for started_at."
+     },
+     {
+      "check": "T-PRO-14 clause 3a: polling job, script wake gate",
+      "claimed_verdict": "pass",
+      "status": "partly_confirmed",
+      "recomputed": "Job f70db667b92e: 12 scheduled rows (00:54 to 01:00Z, 01:02 to 01:06Z) + 1 direct row = 13, matching 13 lines in gate_calls.log. 11 scheduled no-change + 1 run-now no-change = 12; gateway.out has 'wakeAgent=false, skipping agent run' 12 times. No-change run durations 0.148 to 0.511 s. Router log totals: 9 route_decision, 9 model_call (all source cli, target local, HTTP 200), 9 POST /v1/responses in shim.log. All 9 POST session prefixes match the 9 'platform=cron' agent turns in gateway.out, and the 9 'Running job' lines are: monitor first run, timed x2, gate + monitor change controls, timed-spaced x3, timed-spaced run-now. So 0 model calls belong to any no-change gate poll. Change control: flag written 01:00:11Z (change_marker.txt), run started 01:00:56.843Z, 1 model call.",
+      "correction": "One sentence is wrong as written: '0 route_decision and 0 model_call lines in any of those run windows'. 4 of the 12 no-change gate windows DO contain a route_decision line (00:55:56.857Z, 00:57:56.837Z, 01:02:57.241Z, 01:06:56.948Z). These belong to the timed / timed-spaced jobs that started in the same tick, not to the gate job. The 0-call result holds by attribution (session ids and 'Running job' lines), not by time window. Pass stands (12 >= 5 no-change polls, 0 model calls)."
+     },
+     {
+      "check": "T-PRO-14 clause 3b: polling job, monitor mode",
+      "claimed_verdict": "pass",
+      "status": "partly_confirmed",
+      "recomputed": "Job 7f72a01e9e35: 11 rows, 11 lines in monitor_calls.log. First run slot 00:54Z: 1 local model call, latencyMs 29615 (run duration 31.319 s). 9 unchanged polls (00:56 to 00:59Z, 01:02 to 01:06Z); gateway.out has 'monitor output unchanged' 9 times. Change control slot 01:00Z: 1 local model call (monitor_value.txt now widgets=8). No 00:55Z and no 01:01Z row.",
+      "correction": "Same wording defect as 3a: 2 of the 9 unchanged windows contain a route_decision line from a concurrent timed job (00:57:56.837Z, 01:02:57.241Z), so '0 route_decision lines in those windows' is not literally true. By attribution 0 calls belong to unchanged monitor polls. Pass stands."
+     },
+     {
+      "check": "T-PRO-14 clause 4: run-now behavior and source labels",
+      "claimed_verdict": "partial",
+      "status": "confirmed",
+      "recomputed": "run_now_timed.out: issued 01:07:33.000Z, returned 01:07:41Z, 'Ran now: succeeded.', exit=0. Ledger row cfafb37f: source direct, scheduled_instant empty, claimed 01:07:34.175Z, started 01:07:34.331Z, finished 01:07:41.114Z; 1 local model call (4976 ms). gateway.out 'Running job' at 17:07:35,971 local. Gate run-now row 598af87a: direct, 0.238 s, 0 model calls. 28 scheduled rows are 'builtin'. runs_timed_spaced.out shows source=direct / source=builtin. state_sessions.txt: 30 rows, all source 'cron' (= 30 ledger rows). gateway.out: 9 turns with platform=cron, session ids 'local-' + 64 hex. shim.log: 9 of 9 POSTs have prefix 'local-' + hex; header names on POSTs match the reported list. Router logged source 'cli' on all 9 decisions and calls. src/a3_router/classify.py line 132 maps 'local-' to 'cli'.",
+      "correction": "Verdict partial is reasonable for a record-only criterion with an untested branch (gateway down). Precision note: the 64-hex length comes from gateway.out; the recorder keeps only the first 48 characters."
+     },
+     {
+      "check": "T-PRO-14 delivery clause",
+      "claimed_verdict": "not_run",
+      "status": "confirmed",
+      "recomputed": "All 4 jobs have deliver 'local' in jobs_final_before_remove.json; delivery_outcome is 'suppressed' on 30 of 30 ledger rows. No Telegram request appears in any raw log. 0 deliveries attempted.",
+      "correction": "not_run is correct."
+     }
+    ],
+    "notes": "Read-only verification; the only files written are v.py, scan.py and scan_raw.txt under <scratch>/m1-verify/work-cron/ . No process, network call or git command was run; auth.json was not opened. All numeric claims in results[] reproduce from executions_dump.txt, heartbeat.jsonl, router.log, shim.log, gateway.out, state_sessions.txt and the pollstate logs. The one factual defect is the time-window wording in 3a and 3b (route_decision lines of concurrent jobs fall inside 4 gate windows and 2 monitor windows); the 0-model-call conclusion still holds by session attribution. Clause 2 must stay below pass: max tick gap 61.016 s exceeds 60 s. No bearer token, API key, e-mail address, IP address outside loopback, tailnet name or chat ID was found in the result JSON; the real API server key is replaced by a placeholder there (it exists only in env.sh). shim.log contains the header NAME chatgpt-account-id on a GET /v1/models line, with no value. The cleanup paragraph (processes killed, owner files unchanged, git status empty) is outside results[] and cannot be checked from raw files, except 'Gateway stopped' (gateway.out line 189) and remove.out (4 jobs removed)."
+   }
+  },
+  "keepalive": {
+   "started_utc": "2026-11-12T01:10:48Z",
+   "finished_utc": "2026-11-12T01:17:07Z",
+   "environment": "Laptop only. Ollama 0.40.16 running as the macOS app (\"ollama serve\" from Ollama.app), loopback 127.0.0.1:11434. Model gemma4-a3:e2b-mlx (runner mlx, 7.6 GB, 100% GPU, CONTEXT 65536). Routing proxy started from repository source on branch a3/m1-live-checks at 127.0.0.1:8947 with A3_LOCAL_SOCKS5 empty (direct local connection), A3_LOCAL_BASE_URL=http://127.0.0.1:11434, A3_LOCAL_MODEL=gemma4-a3:e2b-mlx, cloud model variables set as in the task, all other settings at their defaults (probe interval 30 s). Hermes was not started; the single request was sent straight to the router's /v1/responses with no Authorization header. The owner's HERMES_HOME, config.yaml and auth.json were not opened or touched. Keep-alive settings in force: launchctl getenv OLLAMA_KEEP_ALIVE returned empty; the \"ollama serve\" process environment holds only OLLAMA_NO_CLOUD and OLLAMA_MODELS; the Ollama server log line \"server config\" (server start 2026-11-12T00:48:22Z) shows OLLAMA_KEEP_ALIVE:5m0s, i.e. the built-in default; \"ollama show --modelfile\" and \"--parameters\" list num_ctx 65536, temperature 1, top_k 64, top_p 0.95 and no keep_alive parameter; the Ollama app settings table has no keep-alive column; grep of src/a3_router for keep_alive/keepalive/keep-alive finds only the hop-by-hop header name \"keep-alive\" in upstreams.py line 61 (an HTTP header that is stripped), and rewrite.build_local_body adds no keep_alive field to the local request body.",
+   "cloud_calls_made": 0,
+   "results": [
+    {
+     "check": "T-ROUTE-15 (M1, laptop) clause \"model still loaded after 30 idle minutes\"",
+     "criterion": "model still loaded after 30 idle minutes",
+     "measured": "Not loaded. One local request through the router completed at 2026-11-12T01:11:46Z (HTTP 200, X-A3-Target local, served model gemma4-a3:e2b-mlx, 0.63 s, reply '42'). Right after, ollama ps UNTIL = \"4 minutes from now\" and /api/ps expires_at = 01:16:46.5Z (exactly 5 min 0 s after the request). Polls every 60 s: listed at 01:11:46Z, 01:12:46Z, 01:13:47Z, 01:14:47Z, 01:15:47Z (expires_at unchanged in all five); not listed at 01:16:47Z. The model unloaded between 01:15:47Z and 01:16:47Z, consistent with expires_at 01:16:46.5Z, i.e. after 5 idle minutes, not 30. ollama ps at 01:17:06Z shows no model.",
+     "verdict": "miss",
+     "sample": "planned: 1 request then up to 32 polls over 31 minutes; actual: 1 request, 6 polls (stopped at the first poll that no longer listed the model, as planned)",
+     "notes": "The idle window was clean: the Ollama server log for the window shows exactly 1 POST /v1/responses (mine) and expires_at never moved, so no other process reset the timer. The model was already loaded by earlier activity when the request was sent (UNTIL 55 seconds from now), so this was a warm request; that does not affect the keep-alive result. Setting needed (NOT applied): any one of (a) OLLAMA_KEEP_ALIVE in the Ollama app's environment set to more than 30 minutes (for example 60m, or -1 for no unload), e.g. via launchctl setenv OLLAMA_KEEP_ALIVE <value> followed by a restart of the Ollama app; or (b) the router adding a keep_alive field to local requests. For (b) it was not tested here whether Ollama's /v1/responses endpoint honours a keep_alive body field; that would need its own check. A Modelfile PARAMETER is not a route for this (keep_alive is not a Modelfile parameter). Per the TEST_PLAN row, a miss on this gate calls for \"switch to gemma4:e2b before any evidence is collected and rerun this gate\"; the cause seen here is the server's default keep-alive of 5 minutes and is independent of which model is chosen, so that decision belongs to the owner."
+    },
+    {
+     "check": "A-16 keep-alive observation (laptop part): \"a long keep-alive holds the model\"; validation \"Setting observed in the request and the reply; model still loaded after 30 idle minutes\"",
+     "criterion": "Setting observed in the request and the reply; model still loaded after 30 idle minutes",
+     "measured": "No long keep-alive is configured anywhere: server effective OLLAMA_KEEP_ALIVE is 5m0s (default), no keep_alive in the Modelfile parameters, and the router sends no keep_alive field. The reply side shows the 5-minute value: expires_at was request time + 5 min 0 s. Model unloaded after 5 idle minutes (see T-ROUTE-15 row).",
+     "verdict": "miss",
+     "sample": "planned 1 observation; actual 1 observation",
+     "notes": "Only the keep-alive half of A-16 was in scope for this group. The \"thinking can be disabled for short local tasks\" half was not measured here beyond reading the code: rewrite.build_local_body sets reasoning.effort to \"low\" on every local request (code reading, not a live observation of the request on the wire)."
+    },
+    {
+     "check": "T-ROUTE-15 / task step 3: can the router's /api/tags health probe keep the model loaded",
+     "criterion": "The health probe should not itself keep the model loaded",
+     "measured": "It does not. During the idle window the router's health counters show probe_ok = 11 over 329 s of uptime (30 s interval) and the Ollama server log shows 11 GET /api/tags 200 in the same minutes, yet expires_at stayed fixed at 01:16:46.5Z and the model unloaded on schedule.",
+     "verdict": "pass",
+     "sample": "planned: probes running through the whole idle window; actual: 11 probes over about 5.5 minutes (the window ended early because the model unloaded)",
+     "notes": "This also means the probe cannot be relied on as a keep-warm mechanism. The poller's own GET /api/ps and the ollama ps command (HEAD / plus GET /api/ps) likewise did not move expires_at."
+    },
+    {
+     "check": "T-ROUTE-15 clause \"ollama ps shows CONTEXT 65536 and 100% GPU\" (incidental observation, not this group's assigned clause)",
+     "criterion": "ollama ps shows CONTEXT 65536 and 100% GPU",
+     "measured": "ollama ps at 2026-11-12T01:11:46Z right after the routed request: gemma4-a3:e2b-mlx, 7.6 GB, 100% GPU, CONTEXT 65536, runner mlx.",
+     "verdict": "pass",
+     "sample": "not planned for this group; 1 observation",
+     "notes": "Recorded because it was visible in the same output; the group that owns this clause should be the source of record."
+    },
+    {
+     "check": "T-ROUTE-15 remaining M1 clauses (cold under 45 s and warm under 15 s in 10 consecutive full agent turns; 0 empty replies; no swap growth)",
+     "criterion": "as written in TEST_PLAN",
+     "measured": "not measured",
+     "verdict": "not_run",
+     "sample": "planned 0; actual 0",
+     "notes": "Outside this group's task (keep-alive only)."
+    }
+   ],
+   "defects_or_surprises": [
+    "Keep-alive gate miss: Ollama runs with the default OLLAMA_KEEP_ALIVE of 5m0s and nothing in the stack (app environment, Modelfile, router request body) asks for longer, so the local model unloads after 5 idle minutes. Every local turn after a 5-minute pause will be a cold load.",
+    "The request was routed local under rule auxiliary_task, not simple_task: a bare arithmetic request with no tools and a short system prompt is classified as an auxiliary (helper) call. It still went to the local model with no Authorization header, which is what the check needed, but it is not the simple_task rule a real Hermes main turn (with tools) would hit.",
+    "Cosmetic defect in my own poll_ps.sh: the 'until=' field in poll.log also contains the CONTEXT and RUNNER columns (for example until=\"65536 mlx 4 minutes from now\") because the awk column index was off by two. The listed=yes/no value and expires_at are correct and are what the verdict rests on.",
+    "The model was already loaded (UNTIL 55 seconds from now) when I started, from activity outside this group; the idle window itself had no foreign inference request (1 POST /v1/responses in the Ollama log, expires_at constant).",
+    "Whether Ollama's OpenAI-compatible /v1/responses endpoint accepts a keep_alive body field was not tested; if the fix is to be made in the router rather than in the Ollama app environment, that needs a separate check.",
+    "The relayed owner request also asks which of two Telegram bots to paste into .env. That is outside this group's task and Telegram is excluded by the task limits; it was not acted on and needs an answer from the orchestrating session."
+   ],
+   "cleanup": "Router (the only long-lived process I started) stopped with kill at 2026-11-12T01:17:07Z; no a3_router process and no listener on port 8947 remain. The poller exited on its own at 01:16:47Z. No Hermes process or gateway was started. No file was changed in the repository or in any HERMES_HOME; no Ollama setting was changed; no __pycache__ was created under src (PYTHONDONTWRITEBYTECODE=1). \"git -C <repo>/assignment3 status --porcelain\" is empty (0 lines). Ollama is left running as found, with no model loaded.",
+   "verification": {
+    "checks": [
+     {
+      "check": "T-ROUTE-15 (M1, laptop) clause \"model still loaded after 30 idle minutes\"",
+      "claimed_verdict": "miss",
+      "status": "confirmed",
+      "recomputed": "send.log: done_utc 2026-11-12T01:11:46Z, status 200, X-A3-Target local, X-A3-Rule auxiliary_task, reply_model gemma4-a3:e2b-mlx, elapsed_s 0.63, reply '42'; UNTIL before = 55 seconds from now, after = 4 minutes from now. router.log model_call ts 01:11:46.546Z (latencyMs 611). api_ps expires_at 2026-11-11T17:16:46.545714-08:00 = 01:16:46.546Z, i.e. 300.0 s after the router's model_call timestamp. poll.log: 6 samples; listed=yes at 01:11:46Z, 01:12:46Z, 01:13:47Z, 01:14:47Z, 01:15:47Z with identical expires_at in all five; listed=no at 01:16:47Z, then STOP. ollama_ps_final.txt holds only the header row (no model); the 01:17:06Z time is not written in the file but matches its mtime (01:17:06Z). ollama_gin_summary.txt: 1 POST /v1/responses 200. Longest observed loaded idle time is 4 min 1 s (last listed sample) and under 5 min 1 s; 30 minutes was not reached.",
+      "correction": "Verdict miss follows from the criterion. Minor limits: (1) the 'exactly 1 POST /v1/responses in the Ollama log' note rests on a derived count file (ollama_gin_summary.txt), not on saved raw log lines; (2) the summary shows 11 HEAD / and 17 GET /api/ps, while the group's own scripts account for only 8 and 15 inside the 17:11-17:16 window (6 poller ollama ps + 2 in send.log; plus 6 poller curls + 1 api_ps curl), so 3 ollama ps calls came from elsewhere (hand commands or other groups). They are not inference requests and expires_at never moved, so the result stands. (3) The statements about how to fix it (launchctl setenv, keep_alive not a Modelfile parameter) are not backed by any raw file."
+     },
+     {
+      "check": "A-16 keep-alive observation (laptop part): \"a long keep-alive holds the model\"; validation \"Setting observed in the request and the reply; model still loaded after 30 idle minutes\"",
+      "claimed_verdict": "miss",
+      "status": "partly_confirmed",
+      "recomputed": "Reproduces: expires_at = request completion + 300.0 s (send.log api_ps line vs router.log 01:11:46.546Z); model gone at the 01:16:47Z poll. Read-only grep of assignment3/src/a3_router finds keep-alive only at upstreams.py:61 (hop-by-hop header list), so the router adds no keep_alive body field; send.log request_body_keys = input, instructions, model, store, stream (client body, no keep_alive). Does NOT reproduce from raw files: 'server effective OLLAMA_KEEP_ALIVE is 5m0s (default)' and 'no keep_alive in the Modelfile parameters' - no server.log 'server config' line, no launchctl output, no process environment and no 'ollama show' output were saved under the raw directory. The 5-minute value is only inferred from expires_at.",
+      "correction": "Verdict miss follows (no long keep-alive seen, model unloaded at 5 min). Wording should say the 5m0s server setting and the Modelfile content are reported by the agent without saved raw output; the request actually sent by the router to Ollama was not captured on the wire, only the client body keys and a source grep."
+     },
+     {
+      "check": "T-ROUTE-15 / task step 3: can the router's /api/tags health probe keep the model loaded",
+      "claimed_verdict": "pass",
+      "status": "partly_confirmed",
+      "recomputed": "health_after.json: probe_ok 11, uptimeSeconds 329.45 (5.49 min), requests_total 1, decisions_local 1. ollama_gin_summary.txt: 11 GET /api/tags 200. expires_at identical in 5 poll samples and model unlisted at 01:16:47Z. Recomputed timing: health file mtime 01:17:06Z minus 329.45 s gives router start about 01:11:37Z (matches router.log first probe 01:11:37.000Z); at a 30 s interval the 11 probes fall at 01:11:37Z ... 01:16:37Z. The first one precedes the request (completed 01:11:46Z), so only 10 probes fall inside the 300 s idle window, not 11.",
+      "correction": "The count 11 is for the whole 329 s router uptime, not 'during the idle window'; inside the idle window (01:11:46.5Z to 01:16:46.5Z) the count is 10. The last expires_at sample is at 01:15:47Z, so the two probes at about 01:16:07Z and 01:16:37Z are covered only by the fact that the model was gone by 01:16:47Z. Individual probe timestamps are not in any raw file (router.log logs only the first state change; the GIN file is a count). Pass still follows from the criterion as the agent wrote it, but that criterion is the agent's own wording, not a TEST_PLAN row, and the evidence covers 5 minutes, not a 30-minute window."
+     },
+     {
+      "check": "T-ROUTE-15 clause \"ollama ps shows CONTEXT 65536 and 100% GPU\" (incidental observation, not this group's assigned clause)",
+      "claimed_verdict": "pass",
+      "status": "confirmed",
+      "recomputed": "send.log 'after: 2026-11-12T01:11:46Z' row: gemma4-a3:e2b-mlx, ID 3c541dc80a9c, 7.6 GB, 100% GPU, CONTEXT 65536, RUNNER mlx; api_ps line also reports context 65536. The 'before' row at 01:11:45Z shows the same values. poll.log (shifted columns) shows 65536 mlx in all 5 listed samples.",
+      "correction": "Pass follows for this single observation of a warm model (it was already loaded before the request); it says nothing about a cold load. Keep it as incidental, as the agent states."
+     },
+     {
+      "check": "T-ROUTE-15 remaining M1 clauses (cold under 45 s and warm under 15 s in 10 consecutive full agent turns; 0 empty replies; no swap growth)",
+      "claimed_verdict": "not_run",
+      "status": "confirmed",
+      "recomputed": "Raw files hold exactly 1 request (router.log: 1 route_decision, 1 model_call, 1 route_result; health counters requests_total 1, turns_total 1). No latency series, no swap data, no agent turns. Nothing was measured for these clauses.",
+      "correction": "not_run is correct. The single 0.63 s warm reply must not be cited toward the warm-latency clause: it was a direct router call classified auxiliary_task, not a full agent turn."
+     }
+    ],
+    "notes": "Raw directory: <scratch>/m1-live/keepalive/ . Result file: <scratch>/m1-verify/keepalive.json . I wrote no files and started no process; the only repository access was a read-only grep of assignment3/src/a3_router.\n\nMain findings: the headline result (model unloads after 5 idle minutes, gate miss) reproduces exactly from poll.log, send.log and router.log. Three things do not have raw backing: (a) the 'environment' paragraph's statements about OLLAMA_KEEP_ALIVE:5m0s in the server config line, launchctl getenv, the ollama serve process environment, ollama show output, the Ollama version 0.40.16 and the app settings table - none of that output was saved; (b) the cleanup claims (router killed at 01:17:07Z, no listener on 8947, git status empty) - no saved output, and I did not check live processes; (c) driver_commands.txt is listed as a probe script but does not exist as a file in the raw directory (the other three scripts match the JSON byte for byte). Two extra raw files are not listed in raw_output_files: poller.pid and router.pid (harmless PIDs).\n\nNumber correction: 11 probes is for the full 329 s uptime; 10 fall inside the 5-minute idle window.\n\nScan of the result JSON found no bearer tokens, API keys, OAuth values, passwords, e-mail addresses, tailnet or device host names, chat IDs, or non-loopback IP addresses (only 127.0.0.1). The only items to mask before anything goes into the repository are the home-directory paths listed. Not secrets but worth a glance before committing: the cloud base URL and cloud model names in start_router.sh, the router request ID in send.log / router.log, and local PIDs. No auth.json was opened; no credential-looking content was seen in any raw file."
+   }
+  }
+ }
+}

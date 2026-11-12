@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-local-live-checks-probes-20261112.json",
+      "sha256": "e0f05f07e458e3487a1bd97329dcad927b3c54ef0ae2c1ef9ca9a245a4121b82"
+    }
+  ],
+  "git_commit": "b0c86d140ab19e1fd997f92affffa34ed0d2b651",
+  "id": "01794446556082703000-ef94a1f5fa52",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Probe scripts and sanitized raw excerpts for the M1 laptop live checks",
+  "timestamp_utc": "2026-11-12T01:22:36.082717+00:00"
+}
