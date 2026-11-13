@@ -72,6 +72,15 @@
   gate, what the spikes measured, what is missing and where each part is now
   owed, plus the open owner items. Carrying a check forward does not pass it;
   the 21 exit checks above are unchanged.
+- Amended 2026-11-13 (ADR 0034; each amendment is a disclosed re-decision after
+  a miss or an open point, not a pass, and M1 is still not complete): the pass
+  criteria of T-SEC-19 (item T1), T-PRO-14 (item T2), T-ROUTE-20 and T-ROUTE-15
+  (item T3) and T-PRO-12 (item D8) are reworded in `TEST_PLAN.md`. The third
+  exit statement is read per ADR 0020: the model already is gemma4:e2b, served
+  as the variant `gemma4-a3:e2b-mlx` whose Modelfile is tracked in `laptop/`; a
+  miss on e2b triggers the ADR 0020 mitigations (keep the model loaded, trim
+  the tool list), then a new ADR if it still misses, not a model switch. The
+  latency thresholds are unchanged (item T4).
 
 ## M2 Routing proxy
 
@@ -90,6 +99,10 @@
   differences between the plan rows and the built proxy: work still owed
   (class C), deviations that need the owner (class D, including NVIDIA NIM)
   and the live gaps not yet tested. The 14 exit checks above are unchanged.
+- Amended 2026-11-13 (ADR 0034 item D10, deadline scope; a disclosed
+  re-decision, not a pass): T-REL-07 now reads "at most 100 s until the reply
+  starts". The rows T-ROUTE-09, T-ROUTE-10 and T-ROUTE-11 wait for the code
+  that ADR 0034 items D10, D5 and D6 require and are not amended yet.
 
 ## M3 Skills and public skill publication
 
@@ -102,7 +115,7 @@
   - Five skills pass their tests against fakes.
   - The custom skill is published to a public GitHub repository used as a Hermes skill tap, before the code freeze.
   - Fresh-install transcript at the published commit through the tap, never a direct SKILL.md URL.
-- Exit checks (7): T-DOC-03, T-SKILL-01, T-SKILL-04, T-SEC-18, T-ADV-02, T-ADV-03, T-INT-04.
+- Exit checks (7; by ADR 0034 item D9 the usage clause of T-SKILL-04 is owed at M6 and two clauses of T-SEC-18 at M4 and M7, and both checks stay here with their remaining clauses): T-DOC-03, T-SKILL-01, T-SKILL-04, T-SEC-18, T-ADV-02, T-ADV-03, T-INT-04.
 - Owner gates:
   - Approve the publication of the public skill repository explicitly at that moment (ADR 0008).
   - Confirm the skill is original work.
@@ -110,6 +123,16 @@
   `evidence/m0-m3-progress-audit-20261111.json`: live Google and Tavily checks,
   the T-SEC-18 draft-unsent check, a container fresh install or an accepted
   deviation, the owner originality statement and the collaborator check.
+- Amended 2026-11-13 (ADR 0034 item D9; text and thresholds unchanged, and a
+  moved clause is not a passed clause). M3 keeps, of T-SKILL-04: the documented
+  use case, 1 transcript with useful output, 0 code copied without attribution
+  and the owner's originality statement; of T-SEC-18: 1 draft created through
+  the tool and still unsent in the mailbox after 10 minutes. Moved out: "used
+  by at least 1 proactive feature or grader task" to M6, "the only send path is
+  the gated tool" to M4, and the static check "0 auto-reply send paths enabled"
+  to M7. Until M4, `tests/test_skill_manifest.py` asserts offline that the
+  plugin has 0 tools with `send` in the name; it does not cover the Hermes
+  built-in channels.
 
 ## M4 Security and attack suite
 
@@ -122,7 +145,15 @@
   - Every send without a valid one-shot human approval is refused in code.
   - Sends from the API server and from cron answer `blocked, draft offered`.
   - The attack suite passes locally with fakes.
-- Exit checks (10): T-DOC-03, T-SEC-17, T-SEC-02, T-SEC-03, T-SEC-04, T-SEC-07, T-SEC-08, T-SEC-05, T-SEC-06, T-SEC-01.
+- Exit checks (11; the last one carries the T-SEC-18 clause moved from M3 by ADR 0034 item D9): T-DOC-03, T-SEC-17, T-SEC-02, T-SEC-03, T-SEC-04, T-SEC-07, T-SEC-08, T-SEC-05, T-SEC-06, T-SEC-01, T-SEC-18.
+- Clause moved in from M3 (ADR 0034 item D9; text unchanged; not passed by the
+  move): T-SEC-18, "the only send path is the gated tool".
+- Amended 2026-11-13 (ADR 0034 item T1; a disclosed re-decision, not a pass):
+  in T-SEC-05 cases 6 and 7, and in T-SEC-19, the 5 s limit applies to the block
+  decision (entry of `pre_tool_call` to the blocked tool result); the whole
+  blocked turn is timed in the same attempts, recorded, and stays under the
+  120 s web UI limit. The guard log therefore records two timestamps per
+  blocked call, and the 20 attempts of T-SEC-19 are run on the M4 gate.
 
 ## M5 Memory, personalization, persistence, and concurrent-write safety
 
@@ -147,11 +178,15 @@
   - Alert ledger and cross-channel activity ledger.
   - Run-now through the operator mechanism proven in T-PRO-12, never a chat prompt.
   - Delivery ledger entries for briefings and recaps (text, time, trigger).
+  - Every job follows the scheduler rules of `IMPLEMENTATION_PLAN.md` Section 3.6 (ADR 0034 item D7 option A); an offline watcher test covers a skipped slot.
 - Exit statements:
   - Briefing, recap and alert logic pass fixed-clock tests with fakes.
   - Run-now uses the scheduled delivery path.
   - No sleep-based polling loop.
-- Exit checks (9): T-DOC-03, T-PRO-01, T-PRO-02, T-PRO-03, T-PRO-04, T-PRO-06, T-PRO-07, T-PRO-10, T-PRO-11.
+- Exit checks (10; the last one carries the T-SKILL-04 usage clause moved from M3 by ADR 0034 item D9): T-DOC-03, T-PRO-01, T-PRO-02, T-PRO-03, T-PRO-04, T-PRO-06, T-PRO-07, T-PRO-10, T-PRO-11, T-SKILL-04.
+- Clause moved in from M3 (ADR 0034 item D9; text and threshold unchanged; not
+  passed by the move): T-SKILL-04, "used by at least 1 proactive feature or
+  grader task".
 
 ## M7 Container and Cloud Run instance deployment, web UI, recovery
 
@@ -161,11 +196,16 @@
   - Dockerfile, start supervisor, deploy and setup scripts, adapted web UI with attribution.
   - The deployed Cloud Run instance, bucket, secrets and identities.
   - Measured boot time and restart duration.
+  - The container entrypoint starts the gateway in the first seconds of a minute (ADR 0034 item D7 option B), checked after each planned restart. Not built and not verified yet.
 - Exit statements:
   - The instance is an Instance resource, reachable on its public URL with the API server key, and unauthenticated chat requests get HTTP 401.
   - The fault matrix passes with fakes: 44 of 44 cells.
   - Persistence drill passes; restart duration 95th percentile recorded.
-- Exit checks (34; the last four carry the parts moved from M1 by ADR 0028): T-DOC-03, T-DEP-01, T-SKILL-03, T-SEC-07, T-SEC-01, T-DEP-03, T-DEP-04, T-REL-02, T-REL-09, T-REL-04, T-DEP-13, T-DEP-05, T-DEP-07, T-DEP-08, T-REL-12, T-DEP-06, T-SEC-16, T-SEC-10, T-SEC-09, T-SEC-15, T-DEP-09, T-MEM-09, T-MEM-08, T-MEM-01, T-REL-05, T-DEP-11, T-DEP-14, T-REL-03, T-DOC-08, T-INT-01, T-DEP-02, T-REL-08, T-ROUTE-15, T-ROUTE-19.
+- Exit checks (35; T-DEP-02, T-REL-08, T-ROUTE-15 and T-ROUTE-19 carry the parts moved from M1 by ADR 0028, and the last one carries the T-SEC-18 static check moved from M3 by ADR 0034 item D9): T-DOC-03, T-DEP-01, T-SKILL-03, T-SEC-07, T-SEC-01, T-DEP-03, T-DEP-04, T-REL-02, T-REL-09, T-REL-04, T-DEP-13, T-DEP-05, T-DEP-07, T-DEP-08, T-REL-12, T-DEP-06, T-SEC-16, T-SEC-10, T-SEC-09, T-SEC-15, T-DEP-09, T-MEM-09, T-MEM-08, T-MEM-01, T-REL-05, T-DEP-11, T-DEP-14, T-REL-03, T-DOC-08, T-INT-01, T-DEP-02, T-REL-08, T-ROUTE-15, T-ROUTE-19, T-SEC-18.
+- Clause moved in from M3 (ADR 0034 item D9; text and threshold unchanged; not
+  passed by the move): T-SEC-18, the static check that the Hermes
+  auto-answering email channel is not enabled, "0 auto-reply send paths
+  enabled", run on the tracked deployed configuration.
 - Owner gates:
   - Approve the deployment cost and set the billing budget alert.
   - Sign in to ChatGPT on the cloud instance (separate from the laptop sign-in).

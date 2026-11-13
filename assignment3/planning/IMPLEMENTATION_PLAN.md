@@ -313,9 +313,32 @@ deployed build.
     who plants a meeting hours away still sees an effect.
 - The watcher job is aligned to fixed wall-clock minutes, so the minute in which
   an alert arrives is predictable for the video (T-VID-01).
+- Scheduler rules (ADR 0034 item D7, options A and B). The Hermes in-process
+  scheduler is kept. On 2026-11-12 it silently skipped the slot right after a
+  run that ended past the next minute boundary (4 cases, no "missed" record),
+  and runs started 56.69 to 56.79 s after the minute, because the tick phase is
+  the second at which the gateway started. The rules below make that harmless;
+  they are design rules, not test results.
+  1. The watcher is a script-gated poll: a script decides whether anything
+     changed, and a poll without a change makes no model call.
+  2. Every job is state-based: it compares what it reads with a stored cursor
+     and never assumes that the previous slot ran. So a skipped slot delays the
+     work by one poll and loses nothing.
+  3. The daily jobs (briefing, recap) are unaffected by a skipped polling slot.
+  4. Lateness of up to one tick is part of the timing budget (T-VID-01).
+  5. The container entrypoint starts the gateway in the first seconds of a
+     minute, so that runs start a few seconds after the minute and a run must
+     last almost a full minute to cross the next boundary. This is built at M7
+     and checked after each planned restart; it adds up to 60 s to a start.
+  Owed: an offline watcher test with a skipped slot and one live run of 3
+  consecutive change polls (M6); the start alignment (M7). Not verified: that
+  the first tick fires at start on the deployed stack; the drift over a
+  three-hour run is assumed small, not measured.
 - Run-now. The briefing and recap can be triggered out of schedule by an
-  operator command that runs the same job function and delivery path and is
-  logged as `source: cron`, `trigger: run_now`. It is never a chat prompt. With
+  operator command that runs the same job function and delivery path. The
+  operator path itself logs the run-now mark, with the job name and
+  `trigger: run_now` (ADR 0034 item D8; first written as "logged as
+  `source: cron`, `trigger: run_now`"). It is never a chat prompt. With
   the terminal toolsets removed and no guaranteed shell on the instance, the
   mechanism is not known yet **[A-23]**: spike T-PRO-12 tries, in order, the
   scheduler command through an instance shell, an operator-only HTTP endpoint
@@ -519,7 +542,7 @@ owed. Rows below keep their M0 wording.
 | A-20 | An OAuth consent screen published In production (unverified, test account only) issues refresh tokens without the 7-day expiry; the broker can re-read a new token without a restart | Email and calendar fail during grading | S11 Google OAuth | Token minted under In production status; re-authorization picked up within 60 s without a restart; daily token-age report present. The 7-day survival cannot be observed in a spike and is tracked in the credential-expiry ledger |
 | A-21 | Hermes cron is not exactly-once; our marker objects with `ifGenerationMatch=0` make delivery idempotent | Duplicate or missed deliveries | M5 test, not a spike | Kill after delivery and before snapshot, restore: zero duplicates in 10 trials |
 | A-22 | Restart duration is short enough for the chosen cadence | Dead URL for graders | M7 measurement | 95th percentile restart duration recorded; feeds Section 3.8 |
-| A-23 | Hermes cron at v0.22.7 supports an explicit timezone, delivers a job result to the owner's Telegram chat, ticks about every 60 s, can run a polling job with no model call, and a job can be run now through the scheduled delivery path on an instance with no terminal toolset | Briefing, recap, alerts or video steps 13 and 15 cannot be shown as scheduled deliveries | S12 Hermes cron and run-now (T-PRO-14, T-PRO-12) | 3 of 3 cron runs within 90 s of the configured local time, delivered to the allowlisted chat; measured tick at most 60 s; 0 model calls in 5 of 5 no-change polls; 3 of 3 run-now triggers produce the same delivery record with `trigger: run_now` and 0 chat turns |
+| A-23 | Hermes cron at v0.22.7 supports an explicit timezone, delivers a job result to the owner's Telegram chat, ticks about every 60 s, can run a polling job with no model call, and a job can be run now through the scheduled delivery path on an instance with no terminal toolset | Briefing, recap, alerts or video steps 13 and 15 cannot be shown as scheduled deliveries | S12 Hermes cron and run-now (T-PRO-14, T-PRO-12) | 3 of 3 cron runs within 90 s of the configured local time, delivered to the allowlisted chat; configured tick interval at most 60 s and each measured gap at most 65 s (amended by ADR 0034 item T2 after a miss on "measured tick at most 60 s"); 0 model calls in 5 of 5 no-change polls; 3 of 3 run-now triggers produce the same delivery record with `trigger: run_now` and 0 chat turns |
 | A-24 | The proxy can tell the source of a request (API server, Telegram, cron, auxiliary) and the plugin can record the platform of each session | The routing log `source` column and the cron-send block are wrong or missing | S13 request source (T-ROUTE-23) | 9 of 9 turns labelled with the correct source and 1 auxiliary call labelled `auxiliary`; platform recorded for 9 of 9 sessions |
 
 Other risks:

@@ -287,6 +287,19 @@ Every setting is an environment variable. The defaults live in `DEFAULTS` in
 | `A3_BUILD_ID` | `dev` | label reported by `/health` |
 <!-- router-settings:end -->
 
+The local model has two names. `gemma4:e2b-mlx` is the Ollama tag of Gemma 4
+E2B that is pulled on the laptop (ADR 0020). `gemma4-a3:e2b-mlx`, the default
+of `A3_LOCAL_MODEL`, is a variant created from that tag which adds
+`num_ctx 65536` and nothing else. Its recipe is tracked in
+`laptop/gemma4-a3-e2b-mlx.Modelfile`; the comment at the top of that file
+gives the two commands that create the variant. `ollama show` of both tags,
+captured on 2026-11-13 in
+`planning/evidence/m1-ollama-show-both-tags-20261113.txt`, reports the same
+architecture, parameter count and quantization for both, and `num_ctx 65536`
+on the variant only. The capture does not prove which file created the
+installed variant: the Modelfile that Ollama prints for it names the variant
+itself as its base (ADR 0034 item T3).
+
 Deployment configuration, not code defaults:
 
 - The cloud model IDs. The code names no cloud model. The recorded live checks
@@ -354,6 +367,9 @@ arrive with a `local-` session id (measured 2026-11-12, 9 of 9 cron requests),
 and no captured signal separates them, so the label is a combined one. The
 Telegram prefix has not been measured. T-ROUTE-23 and the `cron` and
 `trigger: run_now` clause of T-PRO-12 are therefore not met (ADR 0031).
+ADR 0034 item D8 amends that clause of T-PRO-12: the run-now mark is to be
+logged by the operator path itself, with the job name and
+`trigger: run_now`. That operator path is not built yet.
 
 ### Not built or not decided
 
