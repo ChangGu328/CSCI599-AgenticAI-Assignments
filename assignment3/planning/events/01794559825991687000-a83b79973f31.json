@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-13T085021Z-owner-sets-taint-carry-default-1.md",
+      "sha256": "a25f6f30c1b27e3801e5933e8e26f89f71fb70fe117139eedf7e5c3e29a28a55"
+    }
+  ],
+  "git_commit": "8d2120b2dae95b5d33d2cb6773fb6984d01aabda",
+  "id": "01794559825991687000-a83b79973f31",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decision in the M4 session: taint carry default is 1",
+  "timestamp_utc": "2026-11-13T08:50:25.991710+00:00"
+}
