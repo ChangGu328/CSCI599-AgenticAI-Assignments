@@ -527,7 +527,13 @@ def open_upstream(
             # The deadline passed while the head was being accepted: the socket
             # is shut, so the rest of the reply could not be relayed.
             raise deadline_error()
-        sock.settimeout(timeouts.idle)
+        try:
+            sock.settimeout(timeouts.idle)
+        except OSError:
+            # A reply with a declared length and "Connection: close" can be read
+            # to its end with the head; the library has then closed the socket
+            # and no read is left to time.
+            pass
         return UpstreamResponse(connection, response, head, streaming, model)
     except BaseException:
         connection.close()

@@ -312,6 +312,17 @@ class _BackendHandler(BaseHTTPRequestHandler):
             self.send_header("Connection", "close")
             self.end_headers()
             self.wfile.write(b"".join(ok_stream(model, text)))
+        elif mode == "ok_length_close":
+            # A whole short stream with a declared length and no keep-alive: the
+            # client library closes the socket as soon as the body is read.
+            data = b"".join(ok_stream(model, text))
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(data)
+            self.close_connection = True
         elif mode.startswith("status:"):
             self._json(int(mode.split(":")[1]), {"error": {"message": backend.error_text}})
         elif mode == "hang":
@@ -366,7 +377,8 @@ class FakeBackend:
     """A fake model backend that plays the cloud (Codex path) or Ollama.
 
     ``mode`` selects the behaviour of ``POST .../responses``: ``ok``, ``ok_close``,
-    ``status:<code>``, ``hang``, ``slow:<seconds>`` (a late but correct answer),
+    ``ok_length_close``, ``status:<code>``, ``hang``, ``slow:<seconds>`` (a late but
+    correct answer),
     ``drip:<seconds>`` (a JSON body sent one byte per pause), ``drop``,
     ``error_event``, ``failed_event``, ``late_error``, ``truncate`` or
     ``json_failed``. ``script`` holds one-shot modes consumed before ``mode``

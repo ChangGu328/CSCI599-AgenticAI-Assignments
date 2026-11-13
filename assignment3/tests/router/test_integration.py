@@ -144,6 +144,20 @@ class HappyPathTest(RouterTestCase):
                 self.assertEqual((outcome["succeeded"], outcome["failover"]), (True, False))
                 self.assertEqual(outcome["servedModel"], backend.model)
 
+    def test_backend_that_declares_a_length_and_closes_is_relayed(self) -> None:
+        # Found live on 2026-11-13: the socket is already closed when the idle
+        # timeout is set, which used to end in an internal error and no log line.
+        router = self.router()
+        for backend, text in ((self.cloud, REASONING), (self.local, SIMPLE)):
+            with self.subTest(backend.model):
+                backend.script.append("ok_length_close")
+                result = router.post(fakes.ask(text))
+                self.assertEqual(result.text, backend.reply_text)
+                self.assertEqual(result.events[-1]["type"], "response.completed")
+                outcome = router.logs("route_result")[-1]
+                self.assertEqual((outcome["succeeded"], outcome["failover"]), (True, False))
+                self.assertEqual(outcome["servedModel"], backend.model)
+
     def test_configured_cloud_models_replace_the_callers_model(self) -> None:
         router = self.router(
             A3_CLOUD_GENERAL_MODEL="general-x", A3_CLOUD_REASONING_MODEL="reason-x"

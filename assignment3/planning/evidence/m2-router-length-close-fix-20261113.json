@@ -1,0 +1,21 @@
+{
+ "title": "Router fix: a reply with a declared length and Connection: close no longer ends in an internal error",
+ "recorded_at_utc": "2026-11-13T09:42:00Z",
+ "found_by": "Laptop live checks of 2026-11-13 (planning/evidence/m1-m3-laptop-live-checks-20261113.json), with a loopback stand-in as the cloud upstream.",
+ "defect": "When an upstream answered HTTP 200 text/event-stream with a Content-Length and Connection: close, and the whole body arrived with the head, the HTTP library had already closed the socket; setting the idle timeout in open_upstream then raised OSError errno 9. The server printed an internal error, returned the synthetic unavailable message as HTTP 200, and wrote no model_call and no route_result line (24 of 24 such calls in the live run).",
+ "not_seen_with": "The real cloud endpoint (6 of 6 calls logged normally) and Ollama (230 of 230).",
+ "fix": "src/a3_router/upstreams.py: the idle-timeout call after the head is accepted ignores OSError, because no read is left to time on a socket that is already closed.",
+ "test": "tests/router/fakes.py adds backend mode ok_length_close; tests/router/test_integration.py adds test_backend_that_declares_a_length_and_closes_is_relayed (cloud and local subtests). The test failed before the fix (route_result was not logged, 2 subtest failures) and passes after it.",
+ "checks_after_fix": {
+  "unittest": "332 tests OK",
+  "ruff_check": "passed",
+  "ruff_format_check": "117 files already formatted",
+  "mypy": "no issues in 38 source files",
+  "workflow_check": "passed"
+ },
+ "limits": [
+  "Not rerun live against the stand-in after the fix; the offline test reproduces the same reply shape.",
+  "Whether the NIM endpoint or any proxy on the deployment path sends such replies is not known.",
+  "The fix was written and checked by the coordinating agent alone; no second review."
+ ]
+}
