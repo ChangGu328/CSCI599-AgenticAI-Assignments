@@ -485,16 +485,23 @@ class SyncRulesTests(RulesCase):
 
     def test_the_daemon_never_writes_into_the_home(self) -> None:
         before = fakes.tree_digest(self.home)
-        names_before = set(fakes.tree_digest(self.home, ignore_sqlite_sidecars=False))
+        state_before = fakes.home_state(self.home)
+        self.assertFalse(set(fakes.WAL_READER_SIDECARS) & set(state_before))
         self.first_snapshot()
         for _ in range(3):
             self.clock.advance(400)
             self.daemon.poll_once()
             self.daemon.poll_once(force=True)
         self.assertEqual(fakes.tree_digest(self.home), before)
-        added = set(fakes.tree_digest(self.home, ignore_sqlite_sidecars=False)) - names_before
-        # SQLite itself may leave the sidecars of the one WAL-mode database behind.
-        self.assertLessEqual(added, {"state.db-wal", "state.db-shm"})
+        # Files, links, directories and sidecars: no file changed, none was added or
+        # removed and no directory was created. The one stated exception (ADR 0050
+        # point 4): SQLite itself may leave the -shm and an empty -wal sidecar of
+        # the one WAL-mode database behind.
+        state_after = fakes.home_state(self.home)
+        changes = fakes.home_changes(state_before, state_after)
+        self.assertLessEqual(set(changes), set(fakes.WAL_READER_SIDECARS), changes)
+        if "state.db-wal" in state_after:
+            self.assertEqual(state_after["state.db-wal"][1], 0, "the -wal sidecar is empty")
         self.assertFalse(policy.is_immediate(MEMORY))
         self.assertTrue(self.runtime.is_dir(), "the spool is in the runtime directory")
         self.assertEqual(list((self.runtime / "spool").iterdir()), [])

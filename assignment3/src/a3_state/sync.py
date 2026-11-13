@@ -22,9 +22,12 @@ Rules:
   the record that ``restore`` left in the runtime directory and lists the
   bucket. While the bucket holds a complete snapshot that is newer than the one
   this home descends from, and that restore did not find unusable, nothing is
-  written and nothing is pruned (``snapshot_blocked``, reason
-  ``restore_not_applied``): a snapshot of this home would become the newest one
-  and replace state that was never restored. A missing or unreadable record is
+  written and nothing is pruned. The log line has ``event``
+  ``snapshot_blocked`` and ``reason`` ``restore_not_applied``; its ``error``
+  field holds the reason of the restore record (``no_restore_record`` when
+  there is none) and ``snapshot_id`` the snapshot that blocks. A snapshot of
+  this home would become the newest one and replace state that was never
+  restored. A missing or unreadable record is
   treated like a failed restore. The check is repeated at every attempt and
   the block ends by itself when the bucket holds no such snapshot; it applies
   to requests and to the final snapshot as well. The marker service is not

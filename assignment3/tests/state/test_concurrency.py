@@ -15,6 +15,7 @@ import json
 import os
 import re
 import signal
+import sqlite3
 import subprocess
 import sys
 import time
@@ -115,6 +116,31 @@ class ConcurrencyCase(unittest.TestCase):
         self.assertTrue(fakes.wait_until(copied, 30.0, 0.02), daemon.text())
         return self.manifests()[-1]
 
+    def hold_next_manifest(self) -> fakes.UploadHold:
+        """Pause the next manifest upload: until the release no new snapshot can complete."""
+        hold = self.server.hold_next_upload(lambda name: name.endswith("/manifest.json"))
+        self.addCleanup(hold.release.set)
+        return hold
+
+    def assert_daemon_left_the_home_alone(
+        self, before: dict[str, tuple[str, int, int]], writer_owned: frozenset[str] = frozenset()
+    ) -> None:
+        """Nothing in the home changed since ``before`` except what the writers own.
+
+        ``before`` is a ``fakes.home_state`` taken before the daemon was started,
+        so what the daemon does at boot and in its first snapshot is covered.
+        Files, links, sidecars and directories are compared. The one stated
+        exception (ADR 0050 point 4): SQLite itself may create or touch the
+        ``-shm`` and an empty ``-wal`` sidecar of the WAL-mode database.
+        """
+        after = fakes.home_state(self.home)
+        changes = fakes.home_changes(before, after)
+        for rel in writer_owned:
+            changes.pop(rel, None)
+        self.assertLessEqual(set(changes), set(fakes.WAL_READER_SIDECARS), changes)
+        if "state.db-wal" in after:
+            self.assertEqual(after["state.db-wal"][1], 0, "the -wal sidecar is empty")
+
     def assert_whole_entries(self, data: bytes, allowed: set[str], where: str) -> list[str]:
         """The bytes are a whole memory file: complete, known, unique entries, in order."""
         text = data.decode("utf-8")
@@ -136,11 +162,14 @@ class ConcurrencyCase(unittest.TestCase):
 
 class ConcurrentWritersTests(ConcurrencyCase):
     def test_four_writers_100_rounds_with_snapshots_running(self) -> None:
+        # The baseline is taken before the daemon exists, so that a write into the
+        # home at its boot or during its first snapshot would be seen as well.
+        state_before = fakes.home_state(self.home)
+        self.assertFalse(set(fakes.WAL_READER_SIDECARS) & set(state_before))
+        self.assertIn("memories/", state_before)
         daemon = self.spawn_daemon()
         self.wait_manifests(daemon, 1)
         self.assertTrue(daemon.wait_ready())
-        digest_before = fakes.tree_digest(self.home)
-        names_before = set(fakes.tree_digest(self.home, ignore_sqlite_sidecars=False))
 
         start_file = self.root / "go"
         writers = [
@@ -189,14 +218,13 @@ class ConcurrentWritersTests(ConcurrencyCase):
         self.assertGreater(len(writes), 20)
         self.assertEqual({item.user_agent for item in writes}, {daemon.user_agent})
 
-        # 6. The daemon wrote nothing into the home.
-        digest_after = fakes.tree_digest(self.home)
-        for digest in (digest_before, digest_after):
-            digest.pop(MEMORY)
-            digest.pop(MEMORY + ".lock", None)
-        self.assertEqual(digest_after, digest_before)
-        added = set(fakes.tree_digest(self.home, ignore_sqlite_sidecars=False)) - names_before
-        self.assertLessEqual(added, {"state.db-wal", "state.db-shm", MEMORY + ".lock"})
+        # 6. The daemon wrote nothing into the home: apart from the memory file and
+        # its lock file, which belong to the writers, no file changed, none was
+        # added or removed and no directory was created (sidecar exception inside).
+        self.assertEqual(
+            fakes.home_changes(state_before, fakes.home_state(self.home))[MEMORY], "changed"
+        )
+        self.assert_daemon_left_the_home_alone(state_before, frozenset({MEMORY, MEMORY + ".lock"}))
         self.assertEqual(list((self.runtime / "spool").iterdir()), [], "spool copies are removed")
 
         # 7. The last snapshot restores to a tree equal to the local one.
@@ -215,6 +243,46 @@ class ConcurrentWritersTests(ConcurrencyCase):
                     self.assertEqual((fresh / rel).read_bytes(), (self.home / rel).read_bytes())
         self.assertEqual(
             {item.user_agent for item in self.server.write_requests()}, {daemon.user_agent}
+        )
+
+
+class HomeStateCheckTests(unittest.TestCase):
+    """The "wrote nothing into the home" check sees each kind of write (a control)."""
+
+    def test_each_kind_of_write_into_the_home_is_reported(self) -> None:
+        root = helpers.short_dir(self, "a3h")
+        home = fakes.make_home(root)
+        wal = home / "state.db-wal"
+        wal.write_bytes(b"")
+        before = fakes.home_state(home)
+        self.assertEqual(fakes.home_changes(before, fakes.home_state(home)), {})
+        self.assertEqual(before["./"], (fakes.DIRECTORY_MARK, 0o700, 0))
+        self.assertIn("cron/output/x/", before)
+        self.assertNotIn("cron/output/x/", fakes.tree_digest(home))
+
+        (home / "spool").mkdir()  # an empty directory
+        (home / "memories" / "new.tmp").write_bytes(b"x")  # a new file
+        (home / "gateway.pid").unlink()  # a removed file
+        os.chmod(home / "logs", 0o755)  # a directory whose mode changed
+        soul = home / "SOUL.md"
+        stamp = os.lstat(soul).st_mtime_ns
+        soul.write_bytes(soul.read_bytes())  # same bytes, written again
+        os.utime(soul, ns=(stamp + 1_000_000_000, stamp + 1_000_000_000))
+        wal.write_bytes(b"not empty any more")  # an existing sidecar
+        (home / "cron" / "executions.db-journal").write_bytes(
+            b""
+        )  # a sidecar outside the exception
+        self.assertEqual(
+            fakes.home_changes(before, fakes.home_state(home)),
+            {
+                "SOUL.md": "changed",
+                "cron/executions.db-journal": "added",
+                "gateway.pid": "removed",
+                "logs/": "changed",
+                "memories/new.tmp": "added",
+                "spool/": "added",
+                "state.db-wal": "changed",
+            },
         )
 
 
@@ -288,14 +356,21 @@ class KillDuringWriteTests(ConcurrencyCase):
         known.add(".mem_abc123.tmp")  # placed there by make_home
         return sorted(set(os.listdir(self.home / "memories")) - known)
 
-    def restore_after_the_kill(self, name: str, allowed: set[str]) -> RestoreReport:
-        """What a new container would get right now, while the daemon is still running."""
+    def restore_after_the_kill(
+        self, name: str, allowed: set[str], expected_id: str, expected_memory: bytes
+    ) -> RestoreReport:
+        """What a new container would get right now, while the daemon is still running.
+
+        The snapshot and the memory bytes are pinned: exactly ``expected_id``
+        is restored and the restored memory file equals ``expected_memory``.
+        """
         target = self.root / name / "hermes-home"
         settings = fakes.make_settings(target, self.root / name / "rt", self.server.env())
         report = restore_latest(settings, helpers.fast_bucket(settings, "restore"), logger=None)
-        self.assertEqual(report.outcome, OUTCOME_RESTORED)
-        self.assertIn(report.snapshot_id, self.manifests())
+        self.assertEqual((report.outcome, report.snapshot_id), (OUTCOME_RESTORED, expected_id))
         self.assertEqual(report.skipped_files, ())
+        self.assertEqual((target / MEMORY).read_bytes(), expected_memory)
+        self.assertEqual(report.files_restored, len(fakes.INCLUDED_FILES))
         # Exactly the snapshot set: no half-written temporary file and no lock file.
         self.assertEqual(set(fakes.tree_digest(target)), set(fakes.INCLUDED_FILES))
         self.assertEqual(
@@ -307,8 +382,15 @@ class KillDuringWriteTests(ConcurrencyCase):
         return report
 
     def test_a_writer_killed_in_the_middle_of_a_write_leaves_whole_entries(self) -> None:
+        original = self.memory_path.read_bytes()
         daemon = self.spawn_daemon()
         self.wait_manifests(daemon, 1)
+        # The previous complete snapshot: taken before any writer ran. The next manifest
+        # is held back, so no later snapshot can complete before the restore below.
+        previous_id = self.manifests()[0]
+        self.assertEqual(self.memory_blob(previous_id), original)
+        hold = self.hold_next_manifest()
+        self.assertEqual(self.manifests(), [previous_id])
         start_file = self.root / "go"
         victim = self.spawn_writer(
             "solo-a", 50, "--kill-after", "20", "--pause-ms", "2", "--start-file", str(start_file)
@@ -337,9 +419,14 @@ class KillDuringWriteTests(ConcurrencyCase):
         self.assertGreater(len(partial), 0)
         self.assertLess(len(partial), len(self.memory_path.read_bytes()))
 
-        # A kill during a write leaves a complete snapshot restorable: restore now, with
-        # the leftover still on disk and the daemon still running.
-        self.restore_after_the_kill("after-kill", allowed)
+        # A kill during a write leaves the previous complete snapshot restorable: restore
+        # now, with the leftover still on disk and the daemon still running. The daemon
+        # is in the middle of its next snapshot (the manifest is held), so the snapshot
+        # restored is exactly the one completed before the kill, with its exact content.
+        self.assertTrue(hold.reached.wait(30.0), daemon.text())
+        self.assertEqual(self.manifests(), [previous_id])
+        self.restore_after_the_kill("after-kill", allowed, previous_id, original)
+        hold.release.set()
 
         # The lock died with the process: another writer gets through at once.
         late = self.spawn_writer("solo-c", 5)
@@ -356,8 +443,10 @@ class KillDuringWriteTests(ConcurrencyCase):
         for snapshot_id in self.manifests():
             self.assert_whole_entries(self.memory_blob(snapshot_id), allowed, snapshot_id)
         # The snapshot taken after the kill restores as well.
-        after = self.restore_after_the_kill("after-next-snapshot", allowed)
-        self.assertGreaterEqual(after.snapshot_id, last_id)
+        self.assertEqual(self.manifests()[-1], last_id, "no file changed since")
+        self.restore_after_the_kill(
+            "after-next-snapshot", allowed, last_id, self.memory_path.read_bytes()
+        )
         writes = {item.user_agent for item in self.server.write_requests()}
         self.assertEqual(writes, {daemon.user_agent}, "only the daemon ever wrote to the bucket")
         daemon.signal(signal.SIGTERM)
@@ -374,6 +463,14 @@ class KillDuringWriteTests(ConcurrencyCase):
             0.005,
         )
         self.assertTrue(grown)
+        # Snapshots ran while the writer wrote. The next manifest is held back while
+        # the writer is still running; the newest complete snapshot at that moment is
+        # the previous one, and its id and bytes are pinned before the kill.
+        hold = self.hold_next_manifest()
+        self.assertTrue(hold.reached.wait(30.0), daemon.text())
+        previous_id = self.manifests()[-1]
+        previous_memory = self.memory_blob(previous_id)
+        self.assertIsNone(victim.poll(), "the writer is still writing")
         time.sleep(0.05)
         victim.send_signal(signal.SIGKILL)
         victim.communicate(timeout=60)
@@ -384,7 +481,10 @@ class KillDuringWriteTests(ConcurrencyCase):
         entries = self.assert_whole_entries(self.memory_path.read_bytes(), allowed, "local")
         self.assertGreater(len(entries), 40)
         self.assertLessEqual(len(self.leftovers()), 1)
-        self.restore_after_the_kill("after-kill", allowed)
+        self.assertEqual(self.manifests()[-1], previous_id, "no snapshot completed since")
+        self.assert_whole_entries(previous_memory, allowed, previous_id)
+        self.restore_after_the_kill("after-kill", allowed, previous_id, previous_memory)
+        hold.release.set()
         last_id = self.wait_latest_holds_local_memory(daemon)
         self.assertEqual(
             self.assert_whole_entries(self.memory_blob(last_id), allowed, last_id), entries
@@ -402,6 +502,158 @@ class KillDuringSnapshotTests(ConcurrencyCase):
             name[len(start) :].split("/")[0]
             for name in self.server.object_names(start)
             if name.endswith("/begin.json")
+        )
+
+    def blob_names(self) -> set[str]:
+        return set(self.server.object_names(f"{P}/blobs/"))
+
+    def assert_previous_snapshot_is_restored(
+        self, name: str, complete_id: str, original: bytes, skipped: list[tuple[str, str]]
+    ) -> None:
+        """A new container gets exactly ``complete_id`` with the bytes it was taken from."""
+        fresh = self.root / name / "hermes-home"
+        settings = fakes.make_settings(fresh, self.root / name / "rt", self.server.env())
+        self.server.clear_requests()
+        report = restore_latest(settings, helpers.fast_bucket(settings, "restore"), logger=None)
+        self.assertEqual((report.outcome, report.snapshot_id), (OUTCOME_RESTORED, complete_id))
+        self.assertEqual([(item.snapshot_id, item.reason) for item in report.skipped], skipped)
+        self.assertEqual(report.skipped_files, ())
+        self.assertEqual(report.files_restored, len(fakes.INCLUDED_FILES))
+        self.assertEqual((fresh / MEMORY).read_bytes(), original)
+        self.assertEqual(set(fakes.tree_digest(fresh)), set(fakes.INCLUDED_FILES))
+        entries = self.manifest(complete_id)
+        for rel in fakes.INCLUDED_FILES:
+            with self.subTest(restored=rel):
+                data = (fresh / rel).read_bytes()
+                self.assertEqual(sha256(data), entries[rel]["sha256"])
+                if rel in fakes.SQLITE_FILES:
+                    self.assertTrue(sqlite_integrity_ok(fresh / rel))
+                    self.assertEqual(fakes.db_rows(fresh / rel), fakes.db_rows(self.home / rel))
+        self.assertEqual(self.server.write_requests(), [], "restore never writes to the bucket")
+
+    def test_a_daemon_killed_during_a_blob_upload_while_a_writer_is_writing(self) -> None:
+        original = self.memory_path.read_bytes()
+        state_before = fakes.home_state(self.home)
+        daemon = self.spawn_daemon()
+        self.wait_manifests(daemon, 1)
+        complete_id = self.manifests()[0]
+        self.assertEqual(self.memory_blob(complete_id), original)
+        self.assertTrue(daemon.wait_ready())
+        blobs_before = self.blob_names()
+        self.assertEqual(len(blobs_before), len(fakes.INCLUDED_FILES))
+
+        hold = self.server.hold_next_upload(lambda name: name.startswith(f"{P}/blobs/"), drop=True)
+        self.addCleanup(hold.release.set)
+        busy = self.spawn_writer("solo-a", 100_000, "--pause-ms", "2")
+        self.wait_ready(busy)
+        self.assertTrue(hold.reached.wait(30.0), daemon.text())
+        # The daemon is inside a blob upload and the writer is in the middle of its run.
+        self.assertIsNone(busy.poll(), "the writer is still writing")
+        daemon.signal(signal.SIGKILL)
+        self.assertEqual(daemon.wait(), -signal.SIGKILL)
+        hold.release.set()
+        at_kill = len(writer.parse_entries(self.memory_path.read_text(encoding="utf-8")))
+        self.assertTrue(
+            fakes.wait_until(
+                lambda: (
+                    len(writer.parse_entries(self.memory_path.read_text(encoding="utf-8")))
+                    > at_kill
+                ),
+                30.0,
+                0.005,
+            ),
+            "the writer kept writing through the kill of the daemon",
+        )
+        busy.send_signal(signal.SIGKILL)
+        busy.communicate(timeout=60)
+        time.sleep(0.2)  # let the server finish the dropped request
+
+        # The cut-off snapshot has begin.json only: no manifest and no new blob.
+        self.assertEqual(self.manifests(), [complete_id])
+        begun = self.begun()
+        self.assertEqual(len(begun), 2)
+        cut_off = begun[-1]
+        self.assertGreater(cut_off, complete_id)
+        self.assertEqual(self.blob_names(), blobs_before, "the held blob was never stored")
+        dropped = [item for item in self.server.write_requests() if item.status == 503]
+        self.assertEqual(len(dropped), 1)
+        self.assertTrue(dropped[0].name.startswith(f"{P}/blobs/"))
+
+        allowed = {writer.entry_text("solo-a", n) for n in range(100_000)}
+        allowed |= set(fakes.MEMORY_ENTRIES)
+        local = self.assert_whole_entries(self.memory_path.read_bytes(), allowed, "local")
+        self.assertGreater(len(local), len(fakes.MEMORY_ENTRIES))
+        self.assert_previous_snapshot_is_restored(
+            "second-life", complete_id, original, [(cut_off, "no_manifest")]
+        )
+        self.assert_daemon_left_the_home_alone(
+            state_before, frozenset({MEMORY, MEMORY + ".lock"} | set(self.memory_leftovers()))
+        )
+
+    def memory_leftovers(self) -> list[str]:
+        """Temporary files a killed writer left in the memory directory."""
+        return [
+            f"memories/{name}"
+            for name in os.listdir(self.home / "memories")
+            if name.startswith(writer.TEMP_PREFIX) and name != ".mem_abc123.tmp"
+        ]
+
+    def test_a_daemon_killed_during_the_sqlite_backup_step(self) -> None:
+        original = self.memory_path.read_bytes()
+        state_before = fakes.home_state(self.home)
+        daemon = self.spawn_daemon()
+        self.wait_manifests(daemon, 1)
+        complete_id = self.manifests()[0]
+        self.assertEqual(self.memory_blob(complete_id), original)
+        self.assertTrue(daemon.wait_ready())
+        spool = self.runtime / "spool"
+        self.assertEqual(list(spool.iterdir()), [])
+        objects_before = self.server.object_names()
+
+        # A database writer holds the exclusive lock of the first SQLite file of the
+        # set, so the daemon's backup of it cannot read a page: the daemon stays
+        # inside the backup step until it is killed.
+        blocker = sqlite3.connect(str(self.home / fakes.SQLITE_FILES[0]), isolation_level=None)
+        self.addCleanup(blocker.close)
+        blocker.execute("BEGIN EXCLUSIVE")
+        self.server.clear_requests()
+        helpers.replace_text(self.memory_path, "Written just before the daemon was killed.")
+
+        def copies() -> list[Path]:
+            return sorted(item for item in spool.iterdir() if item.name.endswith(".db"))
+
+        self.assertTrue(fakes.wait_until(lambda: bool(copies()), 30.0, 0.005), daemon.text())
+        time.sleep(0.1)
+        inside = copies()
+        self.assertEqual(len(inside), 1, "the first database of the set is being copied")
+        self.assertTrue(inside[0].name.startswith(f"a3spool-{daemon.pid}-"))
+        self.assertEqual(inside[0].stat().st_size, 0, "no page of the copy was written yet")
+        self.assertIsNone(daemon.process.poll())
+        daemon.signal(signal.SIGKILL)
+        self.assertEqual(daemon.wait(), -signal.SIGKILL)
+        blocker.execute("ROLLBACK")
+        blocker.close()
+
+        # Killed while capturing, before any upload: the bucket is exactly as it was.
+        self.assertEqual(self.server.write_requests(), [])
+        self.assertEqual(self.server.object_names(), objects_before)
+        self.assertEqual(self.manifests(), [complete_id])
+        self.assertEqual(self.begun(), [complete_id])
+        self.assertEqual(copies(), inside, "the killed daemon left its spool copy behind")
+        self.assert_previous_snapshot_is_restored("second-life", complete_id, original, [])
+        self.assert_daemon_left_the_home_alone(state_before, frozenset({MEMORY}))
+
+        # A new daemon on the old home removes the leftover copy and completes a snapshot.
+        successor = self.spawn_daemon()
+        self.wait_manifests(successor, 2)
+        newest = self.manifests()[-1]
+        self.assertGreater(newest, complete_id)
+        self.assertEqual(self.memory_blob(newest), b"Written just before the daemon was killed.")
+        successor.signal(signal.SIGTERM)
+        self.assertEqual(successor.wait(), 0, successor.text())
+        self.assertEqual(list(spool.iterdir()), [], "the leftover spool copy was cleaned up")
+        self.assert_previous_snapshot_is_restored(
+            "third-life", newest, b"Written just before the daemon was killed.", []
         )
 
     def test_a_daemon_killed_before_the_manifest_leaves_an_invisible_snapshot(self) -> None:

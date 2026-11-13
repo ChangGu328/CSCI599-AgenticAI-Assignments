@@ -18,12 +18,14 @@ import stat
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from typing import Any
 from unittest import mock
 
 from a3_state import policy, snapshot
+from a3_state.__main__ import main as state_main
 from a3_state.bucket import open_bucket
 from a3_state.config import Settings, load_settings
 from a3_state.logs import JsonLogger, clean_string
@@ -81,7 +83,9 @@ class StateCase(unittest.TestCase):
         self.stream = io.StringIO()
         self.logger = JsonLogger(self.stream)
         self.clock = fakes.ManualClock()
-        self.boot_id = "boot-" + self.id()
+        # Unique per test and of a fixed length: the test id itself changes with the
+        # way the module is invoked, and a boot id is limited to 128 characters.
+        self.boot_id = "boot-" + sha256_hex(self.id().encode("ascii"))[:16]
 
     def snap(
         self, previous: Manifest | None = None, settings: Settings | None = None
@@ -439,6 +443,44 @@ class SnapshotTests(StateCase):
         )
         self.assertEqual(os.listdir(self.settings.spool_dir), [])
 
+    def test_a_database_another_process_keeps_locked_does_not_stop_the_snapshot(self) -> None:
+        # Regression: Connection.backup repeats a locked step without any limit, so a
+        # writer that kept its lock made the snapshot (and every later one) wait for ever.
+        rel = "cron/executions.db"
+        first = self.good_snap()
+        memory = self.home / "memories" / "MEMORY.md"
+        memory.write_bytes(b"changed while the database was locked")
+        blocker = sqlite3.connect(str(self.home / rel), isolation_level=None)
+        self.addCleanup(blocker.close)
+        blocker.execute("BEGIN EXCLUSIVE")
+        results: list[SnapshotResult] = []
+        with mock.patch.object(snapshot, "SQLITE_LOCK_WAIT_SECONDS", 0.05):
+            worker = threading.Thread(target=lambda: results.append(self.snap(first)))
+            worker.daemon = True
+            worker.start()
+            worker.join(20.0)
+            returned = not worker.is_alive()
+            if not returned:
+                blocker.execute("ROLLBACK")  # let the stuck backup end before failing
+                worker.join(20.0)
+        self.assertTrue(returned, "the snapshot waited for the lock without a bound")
+        result = results[0]
+        self.assertTrue(result.ok, result.error)
+        assert result.manifest is not None
+        locked = entry_of(result.manifest, rel)
+        self.assertTrue(locked.carried_forward)
+        self.assertEqual(locked.sha256, entry_of(first, rel).sha256)
+        self.assertEqual(
+            entry_of(result.manifest, "memories/MEMORY.md").sha256,
+            sha256_hex(b"changed while the database was locked"),
+        )
+        self.assertFalse(entry_of(result.manifest, "state.db").carried_forward)
+        self.assertEqual(os.listdir(self.settings.spool_dir), [])
+        # Once the lock is gone the database is copied again.
+        blocker.execute("ROLLBACK")
+        after = self.good_snap(result.manifest)
+        self.assertFalse(entry_of(after, rel).carried_forward)
+
     def test_spool_inside_the_home_is_refused(self) -> None:
         before = fakes.tree_digest(self.home, ignore_sqlite_sidecars=False)
         result = take_snapshot(
@@ -456,7 +498,7 @@ class SnapshotTests(StateCase):
         self.assertEqual(fakes.tree_digest(self.home, ignore_sqlite_sidecars=False), before)
 
     def test_snapshot_ids_sort_in_time_order(self) -> None:
-        boot = "boot-ids-" + self.id()
+        boot = self.boot_id + "-ids"
         first = next_snapshot_id(1_800_000_000.0, boot)
         same_second = next_snapshot_id(1_800_000_000.5, boot)
         clock_back = next_snapshot_id(1_700_000_000.0, boot)
@@ -718,10 +760,61 @@ class RestoreTests(StateCase):
         self.assertEqual(
             report.skipped, (SkippedSnapshot(second.snapshot_id, "checksum_mismatch"),)
         )
-        self.assertNotEqual(
-            (target.home / "memories" / "MEMORY.md").read_bytes(), b"second version"
+        self.assertEqual(
+            (target.home / "memories" / "MEMORY.md").read_bytes(),
+            fakes.ENTRY_DELIMITER.join(fakes.MEMORY_ENTRIES).encode(),
+            "the restored bytes are those of the first snapshot",
         )
         self.assertEqual(self.staging_leftovers(), [])
+
+    def three_versions(self) -> tuple[Manifest, Manifest, Manifest]:
+        """Three complete snapshots; MEMORY.md differs in each."""
+        first = self.good_snap()
+        memory = self.home / "memories" / "MEMORY.md"
+        memory.write_bytes(b"second version")
+        second = self.good_snap(first)
+        memory.write_bytes(b"third version")
+        third = self.good_snap(second)
+        self.assertLess(first.snapshot_id, second.snapshot_id)
+        self.assertLess(second.snapshot_id, third.snapshot_id)
+        return first, second, third
+
+    def assert_second_of_three_is_restored(
+        self, manifests: tuple[Manifest, Manifest, Manifest], reason: str
+    ) -> None:
+        """The newest complete snapshot wins: the second, not the oldest complete one."""
+        first, second, third = manifests
+        target = self.fresh()
+        report = self.restore(target)
+        self.assertEqual(
+            (report.outcome, report.snapshot_id), (OUTCOME_RESTORED, second.snapshot_id)
+        )
+        self.assertNotEqual(report.snapshot_id, first.snapshot_id)
+        self.assertEqual(report.skipped, (SkippedSnapshot(third.snapshot_id, reason),))
+        line = self.records("restore")[-1]
+        self.assertEqual(line["snapshot_id"], second.snapshot_id)
+        self.assertEqual(line["skipped_snapshots"], [f"{third.snapshot_id}:{reason}"])
+        self.assertEqual(report.files_restored, len(fakes.INCLUDED_FILES))
+        self.assertEqual(set(fakes.tree_digest(target.home)), set(fakes.INCLUDED_FILES))
+        self.assertEqual((target.home / "memories" / "MEMORY.md").read_bytes(), b"second version")
+        for entry in second.files:
+            with self.subTest(restored=entry.path):
+                data = (target.home / entry.path).read_bytes()
+                self.assertEqual((sha256_hex(data), len(data)), (entry.sha256, entry.size))
+        self.assertEqual(self.staging_leftovers(), [])
+
+    def test_newest_of_three_without_a_manifest_restores_the_second(self) -> None:
+        manifests = self.three_versions()
+        newest = manifests[2].snapshot_id
+        self.bucket.remove_raw(self.manifest_key(newest))
+        self.assertTrue(self.bucket.exists(snapshot_key(P, newest, "begin.json")))
+        self.assertTrue(self.bucket.exists(blob_key(P, sha256_hex(b"third version"))))
+        self.assert_second_of_three_is_restored(manifests, "no_manifest")
+
+    def test_newest_of_three_with_a_checksum_mismatch_restores_the_second(self) -> None:
+        manifests = self.three_versions()
+        self.bucket.corrupt(blob_key(P, sha256_hex(b"third version")))
+        self.assert_second_of_three_is_restored(manifests, "checksum_mismatch")
 
     def test_wrong_size_and_missing_blob_are_skipped(self) -> None:
         first = self.good_snap()
@@ -1660,6 +1753,104 @@ class EndToEndOverHttpTests(unittest.TestCase):
         self.assertEqual((down.outcome, down.reason), (OUTCOME_NONE, "bucket_unavailable"))
         self.assertIn('"outcome":"no snapshot restored"', stream.getvalue())
         self.assertNotIn(fakes.TOKEN_SENTINEL, stream.getvalue())
+
+
+class RestoreCommandWithoutABucketTests(unittest.TestCase):
+    """``python -m a3_state restore`` when there is no bucket to read (T-MEM-02).
+
+    The command must return 0 and say "no snapshot restored", so that the boot
+    goes on with the local state. The bucket is absent in two ways: no bucket
+    name is configured, and the configured name does not exist (the fake
+    Cloud Storage server answers 404 for a bucket it does not hold).
+    """
+
+    LOCAL = b"local state stays"
+
+    def setUp(self) -> None:
+        self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.home = self.tmp / "hermes-home"
+        (self.home / "memories").mkdir(parents=True)
+        (self.home / "memories" / "MEMORY.md").write_bytes(self.LOCAL)
+        self.before = fakes.tree_digest(self.home, ignore_sqlite_sidecars=False, directories=True)
+        self.env = {
+            "HERMES_HOME": str(self.home),
+            "A3_STATE_RUNTIME_DIR": str(self.tmp / "run"),
+            "A3_STATE_RESTORE_WAIT_SECONDS": "0",
+        }
+
+    def run_restore(self, env: dict[str, str]) -> dict[str, object]:
+        """Run the command in this process and return its restore line."""
+        out = io.StringIO()
+        self.assertEqual(state_main(["restore"], env=env, stdout=out), 0, out.getvalue())
+        rows = [json.loads(line) for line in out.getvalue().splitlines()]
+        kinds = [row["kind"] for row in rows]
+        self.assertEqual(kinds.count("restore"), 1, kinds)
+        self.assertLess(kinds.index("boot"), kinds.index("restore"))
+        self.assertIn('"outcome":"no snapshot restored"', out.getvalue())
+        line: dict[str, object] = rows[kinds.index("restore")]
+        return line
+
+    def assert_nothing_restored(self, line: dict[str, object], reason: str) -> None:
+        self.assertEqual(line["outcome"], "no snapshot restored")
+        self.assertEqual(line["outcome"], LOG_TEXT_NONE)
+        self.assertEqual((line["reason"], line["snapshot_id"]), (reason, ""))
+        self.assertEqual(line["files_restored"], 0)
+        after = fakes.tree_digest(self.home, ignore_sqlite_sidecars=False, directories=True)
+        self.assertEqual(after, self.before, "the local state is left as it was")
+        self.assertEqual((self.home / "memories" / "MEMORY.md").read_bytes(), self.LOCAL)
+
+    def test_no_bucket_configured_returns_zero_and_reports_no_snapshot_restored(self) -> None:
+        for name, extra in {"unset": {}, "empty": {"A3_STATE_BUCKET": ""}}.items():
+            with self.subTest(bucket=name):
+                self.assert_nothing_restored(self.run_restore({**self.env, **extra}), "no_bucket")
+
+    def test_a_bucket_that_answers_404_returns_zero_and_reports_no_snapshot_restored(self) -> None:
+        server = fakes.FakeGcsServer().start()
+        self.addCleanup(server.stop)
+        # A complete snapshot exists in the bucket the server holds, so "nothing
+        # restored" below can only come from the bucket name that does not exist.
+        source = fakes.make_home(self.tmp / "source")
+        writer = fakes.make_settings(source, self.tmp / "run-source", server.env())
+        taken = take_snapshot(
+            writer,
+            open_bucket(writer, "sync"),
+            previous=None,
+            logger=None,
+            clock=fakes.ManualClock(),
+            boot_id="boot-404",
+            spool_dir=writer.spool_dir,
+        )
+        self.assertTrue(taken.ok, taken.error)
+        server.clear_requests()
+
+        env = {**self.env, **server.env(), "A3_STATE_BUCKET": "a3-no-such-bucket"}
+        line = self.run_restore(env)
+        self.assert_nothing_restored(line, "bucket_unavailable")
+        listings = [item for item in server.requests() if item.path != fakes.TOKEN_PATH]
+        self.assertGreaterEqual(len(listings), 1)
+        self.assertEqual({item.status for item in listings}, {404})
+        self.assertEqual(server.write_requests(), [], "restore never writes to the bucket")
+
+    def test_the_command_as_a_process_exits_zero_without_a_bucket(self) -> None:
+        src = Path(__file__).resolve().parents[2] / "src"
+        env = {
+            **self.env,
+            "PATH": os.environ.get("PATH", ""),
+            "PYTHONPATH": str(src),
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        done = subprocess.run(
+            [sys.executable, "-m", "a3_state", "restore"],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=120,
+            cwd=str(self.tmp),
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        rows = [json.loads(line) for line in done.stdout.splitlines() if line.strip()]
+        line = next(row for row in rows if row["kind"] == "restore")
+        self.assert_nothing_restored(line, "no_bucket")
 
 
 class RetentionTests(StateCase):

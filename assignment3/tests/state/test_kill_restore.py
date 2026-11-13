@@ -131,6 +131,15 @@ class KillRestoreCase(unittest.TestCase):
             if item.method == "POST" and item.name == name and item.user_agent == agent
         ]
 
+    def claim_preconditions(self, slot: str) -> list[bool]:
+        """Whether each claim upload for a slot carried the create-only precondition."""
+        name = f"{P}/markers/{JOB}/{slot}.claim"
+        return [
+            item.create_only
+            for item in self.server.requests()
+            if item.method == "POST" and item.name == name
+        ]
+
     def first_life(self, slot: str) -> tuple[Path, helpers.Daemon, Path, str]:
         """Fresh home, restore, daemon up, snapshot S1 in which the slot is still due."""
         runtime = self.new_runtime()
@@ -205,6 +214,11 @@ class KillAndRestoreTests(KillRestoreCase):
                     "the second attempt got the precondition error from the bucket",
                 )
                 self.assertEqual(self.claim_uploads(slot, daemon.user_agent), [200])
+                self.assertEqual(
+                    self.claim_preconditions(slot),
+                    [True, True],
+                    "both claim uploads asked for create-only (ifGenerationMatch=0)",
+                )
                 self.assertEqual(self.delivered().count(f"{JOB} {slot}"), 1)
 
                 # A clean stop copies the advanced job state for the next trial.

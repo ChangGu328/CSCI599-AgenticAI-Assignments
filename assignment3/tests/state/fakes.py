@@ -7,7 +7,9 @@
   with fault switches, a request log and optional persistence in a directory.
 - ``make_home``: a synthetic Hermes home with files inside and outside the
   snapshot set.
-- ``tree_digest``: a digest of a directory tree for "nothing was written" checks.
+- ``tree_digest``, ``home_state``, ``home_changes``: digests of a directory
+  tree (files, links and, on request, directories) for "nothing was written"
+  checks.
 - ``ManualClock``, ``wait_until``, ``make_settings``: small helpers.
 
 Every class is safe to use from several threads. All data is synthetic.
@@ -19,6 +21,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import stat
 import threading
 import time
 from collections.abc import Callable, Iterator, Mapping
@@ -256,6 +259,8 @@ class Recorded:
     name: str
     user_agent: str
     status: int
+    # True when the request carried the create-only precondition ``ifGenerationMatch=0``.
+    create_only: bool = False
 
     @property
     def is_write(self) -> bool:
@@ -542,6 +547,7 @@ class FakeGcsServer:
                         answer.name,
                         handler.headers.get("User-Agent") or "",
                         answer.status,
+                        parse_qs(parts.query).get("ifGenerationMatch") == ["0"],
                     )
                 )
             handler.send_response(answer.status)
@@ -799,8 +805,15 @@ def make_home(root: Path) -> Path:
     return home
 
 
+# ADR 0050 point 4: the one stated exception to "the sync process writes nothing
+# in the home". SQLite itself may create or touch these two sidecars of the one
+# WAL-mode database of ``make_home`` when the daemon's read-only connection attaches.
+WAL_READER_SIDECARS: tuple[str, ...] = ("state.db-shm", "state.db-wal")
+DIRECTORY_MARK = "directory"
+
+
 def tree_digest(
-    root: Path, *, ignore_sqlite_sidecars: bool = True
+    root: Path, *, ignore_sqlite_sidecars: bool = True, directories: bool = False
 ) -> dict[str, tuple[str, int, int]]:
     """``relative path -> (sha256, size, mtime_ns)`` for every file below ``root``.
 
@@ -808,10 +821,23 @@ def tree_digest(
     target text. With ``ignore_sqlite_sidecars`` names ending ``-wal``,
     ``-shm`` or ``-journal`` are left out, because SQLite itself may create
     them when a reader attaches to a database in WAL mode.
+
+    With ``directories`` every directory is recorded too, ``root`` itself as
+    ``"./"`` and any other as its relative path with a trailing slash, with the
+    value ``(DIRECTORY_MARK, permission bits, 0)``. The modification time of a
+    directory is left out on purpose: it changes whenever a legitimate writer
+    creates a temporary file in it.
     """
     found: dict[str, tuple[str, int, int]] = {}
     for directory, dirs, files in os.walk(root, followlinks=False):
         dirs.sort()
+        if directories:
+            relative = Path(directory).relative_to(root).as_posix()
+            try:
+                mode = stat.S_IMODE(os.lstat(directory).st_mode)
+            except OSError:
+                mode = -1
+            found[relative + "/"] = (DIRECTORY_MARK, mode, 0)
         for name in sorted(
             files + [item for item in dirs if os.path.islink(os.path.join(directory, item))]
         ):
@@ -829,6 +855,30 @@ def tree_digest(
                 continue
             found[rel] = (digest, int(info.st_size), int(info.st_mtime_ns))
     return found
+
+
+def home_state(root: Path) -> dict[str, tuple[str, int, int]]:
+    """Everything below ``root``: files, links, SQLite sidecars and directories."""
+    return tree_digest(root, ignore_sqlite_sidecars=False, directories=True)
+
+
+def home_changes(
+    before: Mapping[str, tuple[str, int, int]], after: Mapping[str, tuple[str, int, int]]
+) -> dict[str, str]:
+    """``path -> "added" | "removed" | "changed"`` between two ``home_state`` results.
+
+    A file counts as changed when its content, size or modification time
+    differs; a directory when its permission bits differ.
+    """
+    changes: dict[str, str] = {}
+    for rel in sorted(set(before) | set(after)):
+        if rel not in before:
+            changes[rel] = "added"
+        elif rel not in after:
+            changes[rel] = "removed"
+        elif before[rel] != after[rel]:
+            changes[rel] = "changed"
+    return changes
 
 
 # --- small helpers ----------------------------------------------------------------------

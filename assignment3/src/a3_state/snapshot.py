@@ -42,6 +42,10 @@ HOME_LABEL = "hermes_home"
 BEGIN_NAME = "begin.json"
 MANIFEST_NAME = "manifest.json"
 STABLE_READ_ATTEMPTS = 5
+# How long the backup of one database waits for a lock that another process holds.
+# The wait is checked after each attempt, so the real bound is about twice this.
+SQLITE_LOCK_WAIT_SECONDS = 5.0
+_SQLITE_LOCKED_CODES = (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
 SPOOL_PREFIX = "a3spool-"
 SNAPSHOT_ID = re.compile(r"(\d{8}T\d{6}Z)-([0-9a-f]{6})")
 _STAMP_FORMAT = "%Y%m%dT%H%M%SZ"
@@ -512,14 +516,28 @@ def remove_spool_copy(path: Path) -> None:
 
 
 def _backup_sqlite(source: Path, destination: Path) -> bool:
-    """Copy a live database with the online backup API and check the copy."""
+    """Copy a live database with the online backup API and check the copy.
+
+    The wait for a lock held by another process is bounded. ``Connection.backup``
+    itself repeats a step that found the database locked without any limit, so
+    a writer that keeps its lock would stop every later snapshot; the progress
+    callback ends the backup once ``SQLITE_LOCK_WAIT_SECONDS`` have passed and
+    the step still reports a lock. A copy that completed is never discarded.
+    """
     reader: sqlite3.Connection | None = None
     writer: sqlite3.Connection | None = None
     copied = False
+    wait = SQLITE_LOCK_WAIT_SECONDS
+    deadline = time.monotonic() + wait
+
+    def give_up_when_locked(status: int, _remaining: int, _total: int) -> None:
+        if status in _SQLITE_LOCKED_CODES and time.monotonic() >= deadline:
+            raise TimeoutError("the database stayed locked")
+
     try:
-        reader = sqlite3.connect(f"file:{quote(str(source))}?mode=ro", uri=True, timeout=5)
-        writer = sqlite3.connect(str(destination), timeout=5)
-        reader.backup(writer)
+        reader = sqlite3.connect(f"file:{quote(str(source))}?mode=ro", uri=True, timeout=wait)
+        writer = sqlite3.connect(str(destination), timeout=wait)
+        reader.backup(writer, progress=give_up_when_locked)
         copied = True
     except (sqlite3.Error, OSError, ValueError):
         copied = False
