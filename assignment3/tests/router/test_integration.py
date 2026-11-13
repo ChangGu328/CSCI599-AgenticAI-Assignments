@@ -21,7 +21,7 @@ from collections.abc import Callable
 from pathlib import Path
 from unittest import mock
 
-from a3_router import config, synth, upstreams
+from a3_router import classify, config, synth, upstreams
 from a3_router.logs import JsonLogger
 from a3_router.policy import PRIVACY_POLICY_SENTENCE
 from a3_router.service import RouterService
@@ -198,8 +198,8 @@ class HappyPathTest(RouterTestCase):
         and a local model that refuses, drops or runs into its timeout is
         followed by the cloud. The time bound checked here is the one the
         harness configures (local wait 0.5 s, cloud wait 0.5 s, connect 1 s),
-        not 10 s with the default settings: no router code bounds a helper call
-        at 10 s, so that clause of T-ROUTE-10 is not met (ADR 0031, section 4).
+        not the helper limit: these calls end before it. The limit of a small
+        helper call (ADR 0034 item D5) is tested in ``HelperLimitTest``.
         """
         waits = self.router().settings
         bound = (
@@ -1149,6 +1149,206 @@ class FirstAttemptLimitTest(RouterTestCase):
         defaults = config.load_settings({})
         self.assertEqual(defaults.first_attempt_max_seconds, 60.0)
         self.assertLess(defaults.first_attempt_max_seconds, defaults.total_deadline_seconds)
+
+
+class HelperLimitTest(RouterTestCase):
+    """ADR 0034 item D5: a small helper call has a short limit of its own.
+
+    A helper (auxiliary) call whose estimated prompt is below
+    ``A3_HELPER_SMALL_PROMPT_TOKENS`` must start to answer within
+    ``A3_HELPER_SMALL_LIMIT_SECONDS``; otherwise the caller gets the synthetic
+    message. A larger helper call keeps the total deadline. The backends here
+    are fakes; the limit is scaled down from the default 9 s.
+    """
+
+    DEADLINE = 2.0
+    FIRST_ATTEMPT = 1.6
+    LIMIT = 0.5
+    SLACK = 0.4
+    # Longer than the helper limit, shorter than every other bound.
+    LATE = 1.0
+
+    def helper_router(self, local_up: bool = True, **env: str) -> RouterHarness:
+        # The per-backend timeouts are longer than the deadline, so only the
+        # helper limit, the first-attempt limit or the deadline can end a wait.
+        settings = {
+            "A3_TOTAL_DEADLINE_SECONDS": str(self.DEADLINE),
+            "A3_FIRST_ATTEMPT_MAX_SECONDS": str(self.FIRST_ATTEMPT),
+            "A3_HELPER_SMALL_LIMIT_SECONDS": str(self.LIMIT),
+            "A3_CLOUD_FIRST_BYTE_TIMEOUT_SECONDS": "4",
+            "A3_LOCAL_REQUEST_TIMEOUT_SECONDS": "4",
+            "A3_STREAM_IDLE_TIMEOUT_SECONDS": "4",
+        }
+        settings.update(env)
+        harness = RouterHarness(self.cloud, self.local, settings, local_up)
+        self.addCleanup(harness.close)
+        self.assertEqual(harness.settings.problems, ())
+        self.assertEqual(harness.settings.helper_small_limit_seconds, self.LIMIT)
+        return harness
+
+    @staticmethod
+    def large_title(threshold: int) -> fakes.Json:
+        """A helper call whose estimated prompt is at or above ``threshold`` tokens."""
+        body = fakes.title_request("summarize this history " + "word " * threshold)
+        assert classify.is_auxiliary_call(body)
+        assert classify.estimate_prompt_tokens(body) >= threshold
+        return body
+
+    def assert_synthetic_at_the_limit(self, router: RouterHarness, result: fakes.Result) -> None:
+        self.assertEqual((result.status, result.target), (200, "held"))
+        self.assertEqual(result.rule, "auxiliary_task")
+        self.assertEqual(result.text, synth.UNAVAILABLE_MESSAGE)
+        self.assertGreaterEqual(result.seconds, self.LIMIT - 0.1)
+        self.assertLess(result.seconds, self.LIMIT + self.SLACK)
+        outcome = router.logs("route_result")[-1]
+        self.assertEqual(
+            (outcome["target"], outcome["succeeded"], outcome["errorKind"]),
+            ("held", False, "deadline_exceeded"),
+        )
+        self.assertEqual((outcome["reason"], outcome["source"]), ("auxiliary_task", "auxiliary"))
+        self.assert_alive(router)
+
+    def test_the_fixture_title_call_is_a_small_helper_call(self) -> None:
+        body = fakes.title_request(SIMPLE)
+        self.assertTrue(classify.is_auxiliary_call(body))
+        threshold = config.load_settings({}).helper_small_prompt_tokens
+        self.assertLess(classify.estimate_prompt_tokens(body), threshold)
+
+    def test_a_small_helper_call_answered_inside_the_limit_is_not_touched(self) -> None:
+        for stream in (True, False):
+            with self.subTest(stream=stream):
+                router = self.helper_router()
+                self.local.mode = f"slow:{self.LIMIT / 2}"
+                body = dict(fakes.title_request(SIMPLE), stream=stream)
+                result = router.post(body, fakes.title_headers())
+                self.local.mode = "ok"
+                self.assert_route(result, "local", "auxiliary_task")
+                self.assertEqual(result.text, "local says hello")
+                self.assertLess(result.seconds, self.LIMIT + self.SLACK)
+
+    def test_a_small_helper_call_on_a_slow_local_model_ends_in_the_synthetic_message(self) -> None:
+        for stream in (True, False):
+            with self.subTest(stream=stream):
+                router = self.helper_router()
+                cloud_before = len(self.cloud.requests)
+                self.local.mode = f"slow:{self.LATE}"
+                body = dict(fakes.title_request(SIMPLE), stream=stream)
+                result = router.post(body, fakes.title_headers())
+                self.local.mode = "ok"
+                self.assert_synthetic_at_the_limit(router, result)
+                # No new path to the cloud: the limit does not start a cloud call.
+                self.assertEqual(len(self.cloud.requests), cloud_before)
+                (call,) = router.logs("model_call")
+                self.assertEqual(
+                    (call["target"], call["succeeded"], call["errorKind"]),
+                    ("local", False, "timeout"),
+                )
+                outcome = router.logs("route_result")[-1]
+                self.assertEqual(outcome["skipped"], ["cloud:deadline_exceeded"])
+                # The cut says nothing about the local model: it stays reported
+                # available, so a later private turn is not sent to the cloud.
+                self.assertTrue(router.state.snapshot().local_available)
+
+    def test_a_small_helper_call_never_blocks_when_local_is_down(self) -> None:
+        """Local reported unavailable: the cloud is asked, and it has the same limit."""
+        for stream in (True, False):
+            with self.subTest(stream=stream):
+                router = self.helper_router(local_up=False)
+                local_before = len(self.local.calls())
+                body = dict(fakes.title_request(SIMPLE), stream=stream)
+                result = router.post(body, fakes.title_headers())
+                self.assert_route(result, "cloud", "auxiliary_task")
+                self.assertEqual(result.text, "cloud says hello")
+                self.assertLess(result.seconds, self.LIMIT)
+                self.cloud.mode = f"slow:{self.LATE}"
+                result = router.post(body, fakes.title_headers())
+                self.cloud.mode = "ok"
+                self.assert_synthetic_at_the_limit(router, result)
+                self.assertEqual(len(self.local.calls()), local_before)
+
+    def test_a_small_helper_call_with_the_laptop_off_is_answered_by_the_cloud(self) -> None:
+        """Nothing listens on the local port and the probe has not reported it yet.
+
+        This is the failover that existed before the limit; the limit only
+        bounds the time both attempts have together.
+        """
+        settings = {
+            "A3_HELPER_SMALL_LIMIT_SECONDS": str(self.LIMIT),
+            "A3_CLOUD_FIRST_BYTE_TIMEOUT_SECONDS": "4",
+            "A3_STREAM_IDLE_TIMEOUT_SECONDS": "4",
+        }
+        offline = RouterHarness(self.cloud, None, settings, local_up=True)
+        self.addCleanup(offline.close)
+        result = offline.post(fakes.title_request(SIMPLE), fakes.title_headers())
+        self.assert_route(result, "cloud", "auxiliary_task")
+        self.assertLess(result.seconds, self.LIMIT)
+        self.cloud.mode = f"slow:{self.LATE}"
+        result = offline.post(fakes.title_request(SIMPLE), fakes.title_headers())
+        self.cloud.mode = "ok"
+        self.assert_synthetic_at_the_limit(offline, result)
+
+    def test_a_large_helper_call_keeps_the_total_deadline(self) -> None:
+        threshold = config.load_settings({}).helper_small_prompt_tokens
+        for stream in (True, False):
+            with self.subTest(stream=stream):
+                router = self.helper_router()
+                self.assertEqual(router.settings.helper_small_prompt_tokens, threshold)
+                self.local.mode = f"slow:{self.LATE}"
+                body = dict(self.large_title(threshold), stream=stream)
+                result = router.post(body, fakes.title_headers())
+                self.local.mode = "ok"
+                self.assert_route(result, "local", "auxiliary_task")
+                self.assertEqual(result.text, "local says hello")
+                self.assertGreaterEqual(result.seconds, self.LATE - 0.1)
+
+    def test_a_large_helper_call_with_local_down_goes_to_the_cloud_without_the_limit(self) -> None:
+        threshold = config.load_settings({}).helper_small_prompt_tokens
+        router = self.helper_router(local_up=False)
+        self.cloud.mode = f"slow:{self.LATE}"
+        result = router.post(self.large_title(threshold), fakes.title_headers())
+        self.cloud.mode = "ok"
+        self.assert_route(result, "cloud", "auxiliary_task")
+        self.assertEqual(result.text, "cloud says hello")
+        self.assertGreaterEqual(result.seconds, self.LATE - 0.1)
+        self.assertEqual(len(self.local.calls()), 0)
+
+    def test_the_threshold_is_exclusive_and_is_a_setting(self) -> None:
+        body = fakes.title_request(SIMPLE)
+        estimate = classify.estimate_prompt_tokens(body)
+        cases = (("at the threshold", estimate, "local"), ("below it", estimate + 1, "held"))
+        for name, threshold, target in cases:
+            with self.subTest(name):
+                router = self.helper_router(A3_HELPER_SMALL_PROMPT_TOKENS=str(threshold))
+                self.local.mode = f"slow:{self.LATE}"
+                result = router.post(body, fakes.title_headers())
+                self.local.mode = "ok"
+                self.assertEqual((result.status, result.target), (200, target))
+        # 0 turns the helper limit off: no estimate is below it.
+        router = self.helper_router(A3_HELPER_SMALL_PROMPT_TOKENS="0")
+        self.local.mode = f"slow:{self.LATE}"
+        result = router.post(body, fakes.title_headers())
+        self.local.mode = "ok"
+        self.assert_route(result, "local", "auxiliary_task")
+
+    def test_a_user_turn_of_the_same_size_is_not_given_the_helper_limit(self) -> None:
+        router = self.helper_router()
+        self.local.mode = f"slow:{self.LATE}"
+        result = router.post(fakes.ask(SIMPLE))
+        self.local.mode = "ok"
+        self.assert_route(result, "local", "simple_task")
+        self.assertEqual(result.text, "local says hello")
+        self.assertGreaterEqual(result.seconds, self.LATE - 0.1)
+
+    def test_with_default_settings_the_limit_is_9_seconds_below_2000_tokens(self) -> None:
+        defaults = config.load_settings({})
+        self.assertEqual(defaults.helper_small_limit_seconds, 9.0)
+        self.assertEqual(defaults.helper_small_prompt_tokens, 2000)
+        self.assertLess(defaults.helper_small_limit_seconds, 10.0)
+        # The measured calls of 2026-11-13 sit on the expected sides (ADR 0034).
+        for measured in (274, 270):
+            self.assertLess(measured, defaults.helper_small_prompt_tokens)
+        for measured in (5292, 6817):
+            self.assertGreaterEqual(measured, defaults.helper_small_prompt_tokens)
 
 
 class HardDeadlineTest(unittest.TestCase):

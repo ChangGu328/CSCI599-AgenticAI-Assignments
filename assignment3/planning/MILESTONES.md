@@ -101,8 +101,13 @@
   and the live gaps not yet tested. The 14 exit checks above are unchanged.
 - Amended 2026-11-13 (ADR 0034 item D10, deadline scope; a disclosed
   re-decision, not a pass): T-REL-07 now reads "at most 100 s until the reply
-  starts". The rows T-ROUTE-10 and T-ROUTE-11 wait for the code that ADR 0034
-  items D5 and D6 require and are not amended yet.
+  starts". The row T-ROUTE-11 waits for the code that ADR 0034 item D6
+  requires and is not amended yet.
+- Amended 2026-11-13 (ADR 0034 item D5; a disclosed re-decision, not a
+  pass): T-ROUTE-10 now gives auxiliary calls below 2000 estimated prompt
+  tokens 9 s until the reply starts, ending in the synthetic message, and
+  leaves larger auxiliary calls on the total deadline. The limit is built
+  and tested offline against fakes; it has not run against the real backends.
 - Amended 2026-11-13 (ADR 0034 item D10, probe option B; a disclosed
   re-decision, not a pass): T-ROUTE-09 now names the built probe defaults,
   interval 20 s, timeout 5 s, confirming probe 3 s after a first failure. They

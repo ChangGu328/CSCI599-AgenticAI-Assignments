@@ -176,6 +176,37 @@ class ConfigTest(unittest.TestCase):
             ),
         )
 
+    def test_helper_limit_defaults_to_9_seconds_below_2000_tokens(self) -> None:
+        # ADR 0034 item D5: two settings, defaults 9 s and 2000 estimated tokens.
+        seconds, tokens = "A3_HELPER_SMALL_LIMIT_SECONDS", "A3_HELPER_SMALL_PROMPT_TOKENS"
+        self.assertEqual((config.DEFAULTS[seconds], config.DEFAULTS[tokens]), ("9", "2000"))
+        defaults = config.load_settings({})
+        self.assertEqual(defaults.helper_small_limit_seconds, 9.0)
+        self.assertEqual(defaults.helper_small_prompt_tokens, 2000)
+        settings = config.load_settings({seconds: "4.5", tokens: "1500"})
+        self.assertEqual(settings.problems, ())
+        self.assertEqual(settings.helper_small_limit_seconds, 4.5)
+        self.assertEqual(settings.helper_small_prompt_tokens, 1500)
+        self.assertEqual(config.load_settings({tokens: "0"}).helper_small_prompt_tokens, 0)
+        # A value that cannot be used is replaced by the default and reported.
+        for name, values, attribute, fallback in (
+            (seconds, ("0", "-1", "nan", "inf", "soon", "101"), "helper_small_limit_seconds", 9.0),
+            (tokens, ("-1", "1.5", "many", "10000001"), "helper_small_prompt_tokens", 2000),
+        ):
+            for value in values:
+                with self.subTest(name=name, value=value):
+                    settings = config.load_settings({name: value})
+                    self.assertEqual(getattr(settings, attribute), fallback)
+                    self.assertEqual(len(settings.problems), 1)
+                    self.assertTrue(settings.problems[0].startswith(name + ":"))
+        # A limit at or above the total deadline is accepted; the deadline then
+        # ends the call first, so the helper limit has no effect.
+        settings = config.load_settings(
+            {seconds: "50", "A3_TOTAL_DEADLINE_SECONDS": "30", "A3_FIRST_ATTEMPT_MAX_SECONDS": "20"}
+        )
+        self.assertEqual(settings.problems, ())
+        self.assertEqual(settings.helper_small_limit_seconds, 50.0)
+
     def test_first_attempt_limit_defaults_to_60_seconds_and_must_be_below_the_deadline(
         self,
     ) -> None:

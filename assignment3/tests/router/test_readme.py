@@ -385,6 +385,33 @@ class SettingsDocTest(unittest.TestCase):
         self.assertIn(f"must be complete within those {limit} s", text)
         self.assertIn("and no lower limit is set", text)
 
+    def test_helper_limit_is_described_with_its_defaults(self) -> None:
+        """ADR 0034 item D5: the two settings, what the limit does and what it does not."""
+        defaults = config.load_settings({})
+        text = flat(readme_text())
+        tokens = defaults.helper_small_prompt_tokens
+        seconds = f"{defaults.helper_small_limit_seconds:g}"
+        self.assertEqual((tokens, seconds), (2000, "9"))
+        for phrase in (
+            f"below `A3_HELPER_SMALL_PROMPT_TOKENS` (default {tokens}) is a small helper call",
+            f"must start within `A3_HELPER_SMALL_LIMIT_SECONDS` (default {seconds})",
+            "no further backend is asked and the caller gets the synthetic",
+            "keeps the total deadline and the first-attempt limit",
+            "The limit adds no path to the cloud",
+            "does not report local unavailable",
+            f"a streamed helper call can return later than {seconds} s",
+            f"The numbers {tokens} and {seconds} are proposals accepted by the owner",
+            "item D5",
+            "7.03 s and 5.88 s",
+            "34.39 s and 10.33 s",
+            f"leaves {defaults.helper_small_limit_seconds - 7.03:.2f} s of the {seconds} s",
+            "a disclosed re-decision, not a pass",
+        ):
+            with self.subTest(phrase):
+                self.assertIn(phrase, text)
+        self.assertNotIn("have no time limit of their own. With local", text)
+        self.assertNotIn("need the owner. - The proxy sends no keep-alive", text)
+
     def test_source_labels_in_the_readme_are_the_ones_the_code_writes(self) -> None:
         text = flat(readme_text())
         for prefix, label in classify.SOURCE_SESSION_PREFIXES:

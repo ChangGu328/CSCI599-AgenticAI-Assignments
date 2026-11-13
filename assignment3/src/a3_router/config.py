@@ -35,6 +35,8 @@ DEFAULTS: dict[str, str] = {
     "A3_STREAM_IDLE_TIMEOUT_SECONDS": "600",
     "A3_TOTAL_DEADLINE_SECONDS": "95",
     "A3_FIRST_ATTEMPT_MAX_SECONDS": "60",
+    "A3_HELPER_SMALL_PROMPT_TOKENS": "2000",
+    "A3_HELPER_SMALL_LIMIT_SECONDS": "9",
     "A3_PROBE_INTERVAL_SECONDS": "20",
     "A3_PROBE_TIMEOUT_SECONDS": "5",
     "A3_PROBE_FAILURE_THRESHOLD": "2",
@@ -84,6 +86,11 @@ class Settings:
     # backend still has time (ADR 0034 item D10). Equal to the total deadline when
     # nothing can be reserved.
     first_attempt_max_seconds: float
+    # A helper (auxiliary) call whose estimated prompt is below the first value
+    # must start to answer within the second one, or the caller gets the
+    # synthetic message (ADR 0034 item D5). 0 tokens turns the limit off.
+    helper_small_prompt_tokens: int
+    helper_small_limit_seconds: float
     probe_interval_seconds: float
     probe_timeout_seconds: float
     probe_failure_threshold: int
@@ -249,6 +256,10 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         stream_idle_timeout_seconds=reader.number("A3_STREAM_IDLE_TIMEOUT_SECONDS", 0.05, 7200.0),
         total_deadline_seconds=total_deadline,
         first_attempt_max_seconds=first_attempt,
+        helper_small_prompt_tokens=reader.integer("A3_HELPER_SMALL_PROMPT_TOKENS", 0, 10_000_000),
+        helper_small_limit_seconds=reader.number(
+            "A3_HELPER_SMALL_LIMIT_SECONDS", 0.05, MAX_TOTAL_DEADLINE_SECONDS
+        ),
         probe_interval_seconds=reader.number("A3_PROBE_INTERVAL_SECONDS", 0.01, 3600.0),
         probe_timeout_seconds=probe_timeout,
         probe_failure_threshold=reader.integer("A3_PROBE_FAILURE_THRESHOLD", 1, 10),

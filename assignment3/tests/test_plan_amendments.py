@@ -46,6 +46,7 @@ AMENDED_ROWS = (
     "T-ROUTE-06",
     "T-DOC-05",
     "T-ROUTE-05",
+    "T-ROUTE-10",
 )
 
 
@@ -237,6 +238,32 @@ class AmendedRowsTest(unittest.TestCase):
         self.assertIn("on the call that decides the turn", criterion)
         self.assertIn("route of the turn is no longer remembered", criterion)
         self.assertIn("0 undocumented cases", criterion)
+
+    def test_d5_small_helper_calls_have_a_limit_and_large_ones_keep_the_deadline(self) -> None:
+        criterion = check_rows()["T-ROUTE-10"][3]
+        for phrase in (
+            "ADR 0034 item D5",
+            "a disclosed re-decision after a miss, not a pass",
+            "estimated prompt below 2000 tokens (`A3_HELPER_SMALL_PROMPT_TOKENS`)",
+            "9 s (`A3_HELPER_SMALL_LIMIT_SECONDS`) until its reply starts",
+            "with local up and with local down",
+            "gets the synthetic message",
+            "0 cloud calls started by the limit",
+            "at or above 2000 estimated tokens keeps the total deadline",
+            "`planning/evidence/m1-m3-laptop-live-checks-20261113.json`",
+            "title calls 7.03 s and 5.88 s at about 270 estimated tokens",
+            "compression calls 34.39 s and 10.33 s at 5292 and 6817 estimated tokens",
+            # The clauses the row had before stay in it.
+            "4 of 4",
+            "auxiliary calls log `auxiliary_task`",
+            "never block when local is down",
+            "return within 10 s",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, criterion)
+        self.assertTrue(
+            (ROOT / "planning/evidence/m1-m3-laptop-live-checks-20261113.json").is_file()
+        )
 
     def test_d10_the_deadline_runs_until_the_reply_starts(self) -> None:
         self.assertIn("until the reply starts", check_rows()["T-REL-07"][3])

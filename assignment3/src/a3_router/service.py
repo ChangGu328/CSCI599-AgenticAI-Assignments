@@ -96,6 +96,9 @@ class _Turn:
     started: float
     # time.monotonic value after which no further backend attempt is started.
     deadline: float
+    # True when ``deadline`` is the limit of a small helper call, which is
+    # earlier than the total deadline.
+    helper_limited: bool = False
     attempts: int = 0
     skipped: list[str] = field(default_factory=list)
 
@@ -135,6 +138,11 @@ class RouterService:
         ended is not reported as a failure of the local model (see
         ``_attempt_failed``), so the limit does not send a later private turn
         to the cloud.
+
+        A small helper call has a shorter deadline of its own (ADR 0034 item
+        D5, see ``_deadline``). It replaces the total deadline for that call,
+        so when it passes no further backend is asked and the caller gets the
+        synthetic message.
         """
         started = time.monotonic()
         self.state.count("requests_total")
@@ -170,7 +178,8 @@ class RouterService:
                     target, model, headers, raw, body, props, crossing, turn.stream, limit
                 )
             except UpstreamError as error:
-                limit_cut = error.deadline_cut and limit < turn.deadline
+                # Ended early by the first-attempt limit or by the helper limit.
+                limit_cut = error.deadline_cut and (limit < turn.deadline or turn.helper_limited)
                 self._attempt_failed(turn, target, error, attempt_started, limit_cut)
                 if target == CLOUD and error.status == CLOUD_AUTH_STATUS:
                     # The caller owns the credential: it must see the 401 so it can
@@ -186,7 +195,7 @@ class RouterService:
         Only a continuation call (items after the latest user message) looks up
         a pin; the first call of a turn always gets a fresh decision.
         """
-        deadline = started + self.settings.total_deadline_seconds
+        deadline, helper_limited = self._deadline(props, started)
         pin = self.state.get_pin(props.turn_key) if props.is_turn_continuation else None
         if pin is not None:
             return _Turn(
@@ -201,6 +210,7 @@ class RouterService:
                 stream=stream,
                 started=started,
                 deadline=deadline,
+                helper_limited=helper_limited,
             )
         snapshot = self.state.snapshot()
         decision = decide(props, snapshot, self.settings)
@@ -244,7 +254,24 @@ class RouterService:
             stream=stream,
             started=started,
             deadline=deadline,
+            helper_limited=helper_limited,
         )
+
+    def _deadline(self, props: TaskProperties, started: float) -> tuple[float, bool]:
+        """The deadline of one call, and whether it is the limit of a small helper call.
+
+        A helper (auxiliary) call whose estimated prompt is below
+        ``helper_small_prompt_tokens`` gets ``helper_small_limit_seconds``
+        (ADR 0034 item D5); every other call gets the total deadline. The limit
+        only shortens the deadline. It adds no cloud call: the route and the
+        failover are decided as before, inside less time.
+        """
+        settings = self.settings
+        total = settings.total_deadline_seconds
+        small = props.is_auxiliary and props.est_prompt_tokens < settings.helper_small_prompt_tokens
+        if small and settings.helper_small_limit_seconds < total:
+            return started + settings.helper_small_limit_seconds, True
+        return started + total, False
 
     def _loggable_model(self, model: str) -> str:
         """A model name for the log: configured names only, never a caller-supplied string."""
@@ -324,7 +351,8 @@ class RouterService:
         local model (a healthy model may simply need longer), and reporting it
         down would send the next private or simple turn to the cloud. A first
         local attempt that used up the whole deadline, or that ran into the
-        local model's own timeout, is reported as before.
+        local model's own timeout, is reported as before. ``limit_cut`` is also
+        set for a small helper call that its own limit ended (ADR 0034 item D5).
         """
         if target == LOCAL:
             starved = error.deadline_cut and turn.attempts > 1

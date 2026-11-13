@@ -357,6 +357,8 @@ Every setting is an environment variable. The defaults live in `DEFAULTS` in
 | `A3_STREAM_IDLE_TIMEOUT_SECONDS` | `600` | longest silence inside a cloud reply that has started |
 | `A3_TOTAL_DEADLINE_SECONDS` | `95` | total deadline of one proxied call with its failover; at most 100 |
 | `A3_FIRST_ATTEMPT_MAX_SECONDS` | `60` | longest first attempt of a turn without a privacy marker; must be below the total deadline |
+| `A3_HELPER_SMALL_PROMPT_TOKENS` | `2000` | a helper call with an estimated prompt below this is a small helper call; `0` turns the helper limit off |
+| `A3_HELPER_SMALL_LIMIT_SECONDS` | `9` | time a small helper call has until its reply starts; then the caller gets the synthetic reply |
 | `A3_PROBE_INTERVAL_SECONDS` | `20` | pause between two health probes of the local model |
 | `A3_PROBE_TIMEOUT_SECONDS` | `5` | time one whole health probe may take; at most 5 |
 | `A3_PROBE_FAILURE_THRESHOLD` | `2` | consecutive failed probes before local is reported unavailable |
@@ -418,7 +420,8 @@ Deployment configuration, not code defaults:
   35 s for the other backend. A turn with a privacy marker keeps the whole
   deadline for its first attempt; this holds for a marker in the latest or
   in an earlier user message, for helper calls and for the later calls of a
-  running turn. A local attempt that the limit ended does not report local
+  running turn. (A small helper call has the shorter helper limit described
+  below, with or without a marker.) A local attempt that the limit ended does not report local
   unavailable, because the cut says nothing about the local model; the
   health probe and the other local failures decide that as before. So the
   limit adds no case in which private text leaves for the cloud and does not
@@ -442,6 +445,36 @@ Deployment configuration, not code defaults:
   a cloud first attempt is the literal reading of that item and has not
   been confirmed separately by the owner. All of it is tested offline
   against fakes only.
+- Helper limit. A helper call (rule `auxiliary_task`) whose estimated prompt
+  is below `A3_HELPER_SMALL_PROMPT_TOKENS` (default 2000) is a small helper
+  call. Its reply must start within `A3_HELPER_SMALL_LIMIT_SECONDS` (default
+  9); this limit takes the place of the total deadline for that call. When
+  it passes, no further backend is asked and the caller gets the synthetic
+  "unavailable" reply with HTTP 200, logged like a call that ran into the
+  deadline (`errorKind` `deadline_exceeded`). A helper call at or above the
+  threshold keeps the total deadline and the first-attempt limit, as before.
+  The limit adds no path to the cloud: the route is chosen as before (local
+  if reported available, else cloud), and the failover that already existed,
+  the cloud after a local call that failed, only happens while time is left
+  inside the limit. With local reported unavailable no local call is made
+  and the cloud has the same limit, so a small helper call does not wait
+  longer than the limit for a reply to start in either state. A local
+  attempt that the helper limit ended does not report local unavailable.
+  Limits: as with the total deadline, a streamed reply only has to start
+  within the limit; a stream that has started is bounded by the idle
+  timeout, so a streamed helper call can return later than 9 s. A
+  non-streamed reply must be complete within the limit. A session title
+  can therefore read as the "unavailable" message. What Hermes does with
+  that reply has not been observed. The numbers 2000 and 9 are proposals
+  accepted by the owner, not measurements
+  ([ADR 0034](planning/decisions/0034-owner-accepts-adr-0033-recommendations.md)
+  item D5). Measured on 2026-11-13 with a warm local model
+  (`planning/evidence/m1-m3-laptop-live-checks-20261113.json`): 2 title
+  calls of about 270 estimated tokens took 7.03 s and 5.88 s, and 2
+  compression calls of 5292 and 6817 estimated tokens took 34.39 s and
+  10.33 s. The slower title call leaves 1.97 s of the 9 s; a cold model
+  was not measured with the limit. The limit itself is tested offline
+  against fakes only and has not been run against the real backends.
 - Health probe. The proxy asks Ollama for `/api/tags` every 20 s and treats a
   list without the configured model as down. One probe has 5 s in all (the
   setting allows at most 5) for the connection, the proxy handshake, the
@@ -493,17 +526,20 @@ logged by the operator path itself, with the job name and
 
 - A second cloud provider (NVIDIA NIM) and one `route_result` line per user
   turn are open owner items D1 and D2 of ADR 0023.
-- Helper calls (title generation) have no time limit of their own. With local
-  reported unavailable no local call is made, and a local model that cannot
-  be reached costs the connect timeout (each step of the SOCKS5 handshake has
-  that long) before the cloud is asked. A local model
-  that accepts the call and answers slowly, or a slow cloud, is bounded only by
-  the first-attempt limit and the total deadline. The clause "return within 10 s" of T-ROUTE-10 is
-  therefore not met with the default settings; the options are listed in ADR
-  0031 and need the owner.
+- Helper calls at or above `A3_HELPER_SMALL_PROMPT_TOKENS` (compression, by
+  the measured sizes) have no time limit of their own: a local model that
+  accepts the call and answers slowly, or a slow cloud, is bounded only by
+  the first-attempt limit and the total deadline. The clause "return within
+  10 s" of T-ROUTE-10 as first written was missed (compression calls of
+  34.39 s and 10.33 s). ADR 0034 item D5 amends it to the helper limit
+  above for small helper calls only; that is a disclosed re-decision, not a
+  pass. With local reported unavailable no local call is made, and a local
+  model that cannot be reached costs the connect timeout (each step of the
+  SOCKS5 handshake has that long) before the cloud is asked.
 - The proxy sends no keep-alive field to Ollama; how long the model stays
-  loaded is set on the Ollama side. The compression helper call has not been
-  captured, so only the title helper call is tested.
+  loaded is set on the Ollama side. Two compression helper calls were
+  captured live on 2026-11-13; the offline tests use the title shape only,
+  with a long input for the large case.
 
 ## Where to look
 
