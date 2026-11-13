@@ -69,7 +69,11 @@ def main() -> int:
     )
     sys.stderr.flush()
 
-    stop.wait()
+    # A timed wait, repeated: an untimed wait is left only when the signal lands
+    # on this thread, and the kernel may hand it to another one. Then the handler
+    # never runs and the process ignores SIGTERM until it is killed.
+    while not stop.wait(0.5):
+        pass
     prober.stop(wait=False)
     server.shutdown()
     server.server_close()
