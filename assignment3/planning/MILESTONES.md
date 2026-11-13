@@ -101,8 +101,15 @@
   and the live gaps not yet tested. The 14 exit checks above are unchanged.
 - Amended 2026-11-13 (ADR 0034 item D10, deadline scope; a disclosed
   re-decision, not a pass): T-REL-07 now reads "at most 100 s until the reply
-  starts". The row T-ROUTE-11 waits for the code that ADR 0034 item D6
-  requires and is not amended yet.
+  starts".
+- Amended 2026-11-13 (ADR 0034 item D6, option B; a disclosed re-decision,
+  not a pass): one loopback test showed that Ollama 0.40.16 answers a
+  keep-alive request field on `/v1/responses` with HTTP 200 and ignores it, so
+  no code was added. T-ROUTE-11 now reads "the router sends none; the laptop
+  sets it", and a unit test asserts that the router sends none. The laptop
+  setting has a tracked template and instructions in `laptop/`; it is not
+  verified across a restart of the laptop, and the reboot check is a new line
+  of the M8 part of T-ROUTE-20.
 - Amended 2026-11-13 (ADR 0034 item D5; a disclosed re-decision, not a
   pass): T-ROUTE-10 now gives auxiliary calls below 2000 estimated prompt
   tokens 9 s until the reply starts, ending in the synthetic message, and

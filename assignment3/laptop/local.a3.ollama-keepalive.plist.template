@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Template of the per-user launch agent that sets OLLAMA_KEEP_ALIVE to 60m at
+  login on the laptop (ADR 0034 item D6, option B). The routing proxy sends no
+  keep-alive field; this setting is what keeps the local model loaded.
+  Install and check steps: laptop/ollama-keep-alive.md.
+  This file was written from the description of the installed agent; it is not
+  a copy of the installed file and was not compared with it.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>local.a3.ollama-keepalive</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/launchctl</string>
+        <string>setenv</string>
+        <string>OLLAMA_KEEP_ALIVE</string>
+        <string>60m</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>

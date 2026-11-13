@@ -11,6 +11,8 @@ What this test enforces:
   wording.
 - The Modelfile of the local model variant is tracked, and README.md states both
   model names.
+- The keep-alive setting of the laptop (ADR 0034 item D6, option B) has a tracked
+  launch-agent template and setup instructions, and README.md points at both.
 
 It proves that the documents say what was decided. It proves nothing about whether
 a check has run or passed.
@@ -19,6 +21,7 @@ a check has run or passed.
 from __future__ import annotations
 
 import json
+import plistlib
 import re
 import unittest
 from pathlib import Path
@@ -26,6 +29,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PLANNING = ROOT / "planning"
 MODELFILE = ROOT / "laptop" / "gemma4-a3-e2b-mlx.Modelfile"
+KEEP_ALIVE_TEMPLATE = ROOT / "laptop" / "local.a3.ollama-keepalive.plist.template"
+KEEP_ALIVE_GUIDE = ROOT / "laptop" / "ollama-keep-alive.md"
+KEEP_ALIVE_EVIDENCE = "planning/evidence/m2-adr0034-keep-alive-field-20261113.json"
 BASE_TAG = "gemma4:e2b-mlx"
 VARIANT_TAG = "gemma4-a3:e2b-mlx"
 
@@ -47,6 +53,7 @@ AMENDED_ROWS = (
     "T-DOC-05",
     "T-ROUTE-05",
     "T-ROUTE-10",
+    "T-ROUTE-11",
 )
 
 
@@ -289,6 +296,91 @@ class AmendedRowsTest(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, plan)
         self.assertIn("first seconds of a minute", flat(milestone_sections()["M7"]))
+
+    def test_d6_the_router_sends_no_keep_alive_and_the_laptop_sets_it(self) -> None:
+        criterion = check_rows()["T-ROUTE-11"][3]
+        for phrase in (
+            "ADR 0034 item D6, option B",
+            "the router sends none; the laptop sets it",
+            "0 uses of a keep-alive request field in the router source",
+            "HTTP 200 and left the expiry at the server value",
+            f"`{KEEP_ALIVE_EVIDENCE}`",
+            "`laptop/ollama-keep-alive.md`",
+            'first written as "and a long keep-alive (amended by ADR 0023)"',
+            "a disclosed re-decision, not a pass",
+            # The clauses the row had before stay in it.
+            "0 hardcoded sample tags",
+            "`socks5h://127.0.0.1:1055`",
+            "`ALL_PROXY` and `HTTP_PROXY` are not read",
+            "cloud clients use no proxy",
+            "local requests set reasoning effort `low` (ADR 0021 item 3)",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, criterion)
+        self.assertTrue((ROOT / KEEP_ALIVE_EVIDENCE).is_file())
+
+    def test_d6_the_reboot_check_is_part_of_the_deployed_laptop_check(self) -> None:
+        criterion = check_rows()["T-ROUTE-20"][3]
+        _, _, deployed = criterion.partition("M8 (deployed):")
+        for phrase in (
+            "the same four facts after a deployed tool turn and after a laptop reboot",
+            "ADR 0034 item D6",
+            "`launchctl getenv OLLAMA_KEEP_ALIVE` prints `60m`",
+            "`ollama ps` right after one local request shows UNTIL above 50 minutes",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, deployed)
+
+
+class LaptopKeepAliveTest(unittest.TestCase):
+    """ADR 0034 item D6, option B: the laptop setting is tracked as a template and a guide."""
+
+    def test_the_template_is_a_launch_agent_that_sets_60_minutes_at_login(self) -> None:
+        raw = KEEP_ALIVE_TEMPLATE.read_bytes()
+        self.assertTrue(raw.isascii())
+        agent = plistlib.loads(raw)
+        self.assertEqual(
+            agent,
+            {
+                "Label": "local.a3.ollama-keepalive",
+                "ProgramArguments": ["/bin/launchctl", "setenv", "OLLAMA_KEEP_ALIVE", "60m"],
+                "RunAtLoad": True,
+            },
+        )
+        self.assertNotIn("/Users/", raw.decode("ascii"))
+
+    def test_the_guide_gives_the_install_the_check_and_the_limits(self) -> None:
+        raw = KEEP_ALIVE_GUIDE.read_bytes()
+        self.assertTrue(raw.isascii())
+        guide = flat(raw.decode("ascii"))
+        for phrase in (
+            "laptop/local.a3.ollama-keepalive.plist.template",
+            "$HOME/Library/LaunchAgents/local.a3.ollama-keepalive.plist",
+            "/bin/launchctl setenv OLLAMA_KEEP_ALIVE 60m",
+            "launchctl getenv OLLAMA_KEEP_ALIVE",
+            "ollama ps",
+            "Reboot check",
+            "only when Ollama starts after the launch agent has run",
+            "not verified across a restart of the laptop",
+            "The router sends no keep-alive field",
+            KEEP_ALIVE_EVIDENCE,
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, guide)
+        self.assertNotIn("/Users/", guide)
+
+    def test_the_readme_points_at_the_template_and_the_guide(self) -> None:
+        readme = flat((ROOT / "README.md").read_text(encoding="ascii"))
+        for phrase in (
+            "`laptop/local.a3.ollama-keepalive.plist.template`",
+            "`laptop/ollama-keep-alive.md`",
+            "`OLLAMA_KEEP_ALIVE`",
+            "ADR 0034 item D6",
+            "answered HTTP 200 and ignored it",
+            f"`{KEEP_ALIVE_EVIDENCE}`",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, readme)
 
 
 class LocalModelVariantTest(unittest.TestCase):

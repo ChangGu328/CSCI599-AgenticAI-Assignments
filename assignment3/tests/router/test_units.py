@@ -292,6 +292,30 @@ class ConfigTest(unittest.TestCase):
                 self.assertNotIn(default_tag, text, path.name)
                 self.assertIsNone(re.search(r"gemma\d|gpt-\d", text, re.IGNORECASE), path.name)
 
+    def test_the_router_sends_no_keep_alive_field(self) -> None:
+        """T-ROUTE-11 (ADR 0034 item D6, option B): the router sends none; the laptop sets it.
+
+        Ollama 0.40.16 answered HTTP 200 and ignored the field on ``/v1/responses``
+        (planning/evidence/m2-adr0034-keep-alive-field-20261113.json), so a field
+        here would look like a setting and do nothing.
+        """
+        field = "keep" + "_alive"  # built here so that a search for the word finds no use
+        for path in sorted(SRC.glob("*.py")):
+            self.assertNotIn(field, path.read_text(encoding="ascii"), path.name)
+        self.assertEqual([name for name in config.DEFAULTS if "KEEP" in name], [])
+        bodies = (
+            {"model": "any", "input": "hi", "stream": True},
+            fakes.title_request("hi"),
+            {"model": "any", "input": "hi", "reasoning": {"effort": "high"}},
+        )
+        for body in bodies:
+            for omit_tools in (False, True):
+                out = json.loads(
+                    rewrite.build_local_body(body, "local-model", omit_tools=omit_tools)
+                )
+                self.assertNotIn(field, out)
+                self.assertEqual(out["reasoning"]["effort"], "low")
+
 
 class StateTest(unittest.TestCase):
     def make(

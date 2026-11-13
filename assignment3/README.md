@@ -436,11 +436,20 @@ curl -sS http://127.0.0.1:11434/v1/responses -H 'Content-Type: application/json'
 ```
 <!-- laptop-warm-up:end -->
 
-A JSON reply whose `status` is `completed` means the model is loaded. How long
-it then stays loaded is set on the Ollama side, not by the proxy. This command
+A JSON reply whose `status` is `completed` means the model is loaded. This command
 was written from the request shape the proxy sends; it has not been run as
 part of a recorded check, and the laptop gate under recording conditions
 (recorder, browser and Telegram open) is still owed.
+
+Keeping the model loaded (ADR 0034 item D6, option B). The proxy sends no
+keep-alive field: Ollama accepts one on `/v1/responses` and ignores it (see
+"Not built or not decided"). The time the model stays loaded after a request
+is the laptop setting `OLLAMA_KEEP_ALIVE`, 60m on the owner's laptop; the
+Ollama default is 5 minutes. A per-user launch agent sets it at login. Its
+template is `laptop/local.a3.ollama-keepalive.plist.template`, and
+`laptop/ollama-keep-alive.md` gives the install steps, the check with
+`ollama ps`, and the reboot check that is still owed. The setting takes effect
+only when Ollama starts after the launch agent has run.
 
 Deployment configuration, not code defaults:
 
@@ -595,8 +604,15 @@ logged by the operator path itself, with the job name and
   pass. With local reported unavailable no local call is made, and a local
   model that cannot be reached costs the connect timeout (each step of the
   SOCKS5 handshake has that long) before the cloud is asked.
-- The proxy sends no keep-alive field to Ollama; how long the model stays
-  loaded is set on the Ollama side. Two compression helper calls were
+- The proxy sends no keep-alive field to Ollama (ADR 0034 item D6, option
+  B). A request field was tested on 2026-11-13: Ollama 0.40.16 answered HTTP
+  200 and ignored it on `/v1/responses`, with `"45m"` and with `1800`; the
+  expiry stayed at the server value of 60 minutes
+  (`planning/evidence/m2-adr0034-keep-alive-field-20261113.json`).
+  How long the model stays loaded is therefore set on the laptop, by
+  `OLLAMA_KEEP_ALIVE`; see "Keeping the model loaded" above. That setting is
+  not verified across a restart of the laptop.
+- Two compression helper calls were
   captured live on 2026-11-13; the offline tests use the title shape only,
   with a long input for the large case.
 
