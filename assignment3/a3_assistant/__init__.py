@@ -51,7 +51,7 @@ def register(ctx: Any, *, env: Mapping[str, str] | None = None, broker: Any = No
             google_client.GoogleClient(urllib_transport, google_client.env_token_provider())
         )
 
-    # A3_TAINT_CARRY_TURNS (0 to 20, default 0): a taint also covers that many later turns.
+    # A3_TAINT_CARRY_TURNS (0 to 20, default 1): a taint also covers that many later turns.
     guard = Guard(env=env, carry_turns=carry_turns_from_env(settings))
     send_tools.configure(guard=guard, broker=broker, ctx=ctx)
 

@@ -84,6 +84,7 @@ STREAM_HELD_HOOK = "transform_llm_output"
 # keeps the rule "the taint ends with the turn" of ADR 0042.
 CARRY_TURNS_ENV = "A3_TAINT_CARRY_TURNS"
 MAX_CARRY_TURNS = 20
+DEFAULT_CARRY_TURNS = 1
 
 MAX_SESSIONS = 2000
 MAX_TAINTED_TURNS = 4000
@@ -98,10 +99,11 @@ _CRON_VAR = "HERMES_CRON_SESSION"
 _FALSE_WORDS: frozenset[str] = frozenset({"", "0", "false", "no", "none", "off"})
 
 TAINT_MESSAGE = (
-    "Blocked: this turn read content written by someone else (mail, calendar or web "
-    "text), and that content is untrusted. Tools that send, schedule, or write memory or "
-    "skills do not run in such a turn. If the user wants this action, the user must ask "
-    "for it again in a new message."
+    "Blocked: this turn or the one before it read content written by someone else "
+    "(mail, calendar or web text), and that content is untrusted. Tools that send, "
+    "schedule, or write memory or skills do not run until the user has sent one more "
+    "message without such a read. If the user wants this action, the user must ask for "
+    "it again in a later message."
 )
 FORBIDDEN_MESSAGE = (
     "Blocked: this tool is not part of this assistant. Shell, code execution, file, "
@@ -151,9 +153,9 @@ def tainted_send_text(platform: str) -> str:
         return TAINT_MESSAGE
     return blocked_send_text(
         platform,
-        "No draft was saved automatically, because this turn read untrusted content "
-        "written by someone else; the user can ask for a draft, or ask again in a new "
-        "message.",
+        "No draft was saved automatically, because this turn or the one before it read "
+        "untrusted content written by someone else; the user can ask for a draft, or ask "
+        "again in a later message.",
     )
 
 
@@ -241,11 +243,22 @@ def parse_carry_turns(value: object) -> int:
 
 
 def carry_turns_from_env(env: Mapping[str, str]) -> int:
-    """The carry setting of ``A3_TAINT_CARRY_TURNS`` in ``env``; 0 when unset or bad."""
+    """The carry setting of ``A3_TAINT_CARRY_TURNS`` in ``env``.
+
+    Unset, empty or unreadable means ``DEFAULT_CARRY_TURNS`` (1, owner decision of
+    2026-11-13, ADR 0045): a bad value must not switch the protection off. Only a
+    readable whole number from 0 to ``MAX_CARRY_TURNS`` is taken as written, so the
+    carry is turned off by writing 0 and by nothing else.
+    """
     try:
-        return parse_carry_turns(env.get(CARRY_TURNS_ENV, ""))
+        raw = env.get(CARRY_TURNS_ENV, "")
+        text = raw.strip() if isinstance(raw, str) else ""
+        if not text.isascii() or not text.isdigit() or len(text) > 4:
+            return DEFAULT_CARRY_TURNS
+        value = int(text)
+        return value if 0 <= value <= MAX_CARRY_TURNS else DEFAULT_CARRY_TURNS
     except Exception:
-        return 0
+        return DEFAULT_CARRY_TURNS
 
 
 def _id(value: object) -> str:

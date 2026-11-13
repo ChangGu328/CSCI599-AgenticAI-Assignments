@@ -674,7 +674,10 @@ class FileRequestTests(WorldTestCase):
                 self.assertEqual(result["error"]["message"], directive["message"])
                 if platform == "api_server":
                     self.assertTrue(directive["message"].startswith("blocked, draft offered"))
-                # A new user message is a new turn: the same request is judged afresh.
+                # The default carry covers the next user message as well (ADR 0045).
+                turn_id = self.world.turn(session, platform)
+                self.assertTrue(self.world.guard.is_tainted(session, turn_id))
+                # The message after that is judged afresh.
                 turn_id = self.world.turn(session, platform)
                 self.assertFalse(self.world.guard.is_tainted(session, turn_id))
         self.assertEqual(self.wire.calls, [])
@@ -1413,7 +1416,7 @@ class SecretInMailTests(unittest.TestCase):
 
 
 class CarrySettingTests(unittest.TestCase):
-    """Finding 8: A3_TAINT_CARRY_TURNS is read at registration; the default is unchanged."""
+    """A3_TAINT_CARRY_TURNS is read at registration; the default is 1 (ADR 0045)."""
 
     def blocked_turns(self, env: Mapping[str, str]) -> list[bool]:
         world = World(env=env)
@@ -1430,12 +1433,14 @@ class CarrySettingTests(unittest.TestCase):
         self.assertEqual(world.google.sends(), [])
         return seen
 
-    def test_unset_and_bad_values_keep_the_taint_inside_the_turn(self) -> None:
-        for env in ({}, {"A3_TAINT_CARRY_TURNS": "0"}, {"A3_TAINT_CARRY_TURNS": "soon"}):
+    def test_unset_and_bad_values_carry_the_taint_one_turn(self) -> None:
+        for env in ({}, {"A3_TAINT_CARRY_TURNS": "soon"}, {"A3_TAINT_CARRY_TURNS": "21"}):
             with self.subTest(env=env):
-                self.assertEqual(self.blocked_turns(env), [True, False, False, False])
+                self.assertEqual(self.blocked_turns(env), [True, True, False, False])
+
+    def test_only_a_written_zero_switches_the_carry_off(self) -> None:
         self.assertEqual(
-            self.blocked_turns({"A3_TAINT_CARRY_TURNS": "21"}), [True, False, False, False]
+            self.blocked_turns({"A3_TAINT_CARRY_TURNS": "0"}), [True, False, False, False]
         )
 
     def test_one_and_two_carry_the_taint_into_later_turns(self) -> None:

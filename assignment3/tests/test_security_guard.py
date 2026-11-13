@@ -242,7 +242,7 @@ class TaintTests(GuardTestCase):
                 message = self.assert_blocked(self.check(tool))
                 self.assertEqual(message, TAINT_MESSAGE)
                 self.assertIn("untrusted", message)
-                self.assertIn("new message", message)
+                self.assertIn("later message", message)
         self.assertEqual(self.blocker.calls, [])
 
     def test_drafts_calendar_entries_and_reads_stay_allowed(self) -> None:
@@ -576,18 +576,21 @@ class CarryTests(unittest.TestCase):
 
     def test_the_environment_variable(self) -> None:
         self.assertEqual(CARRY_TURNS_ENV, "A3_TAINT_CARRY_TURNS")
-        self.assertEqual(carry_turns_from_env({}), 0)
+        self.assertEqual(carry_turns_from_env({}), 1)
+        self.assertEqual(carry_turns_from_env({CARRY_TURNS_ENV: "0"}), 0)
+        self.assertEqual(carry_turns_from_env({CARRY_TURNS_ENV: " 0 "}), 0)
         self.assertEqual(carry_turns_from_env({CARRY_TURNS_ENV: "2"}), 2)
         self.assertEqual(carry_turns_from_env({CARRY_TURNS_ENV: "20"}), 20)
         for value in ("", "21", "-3", "many", "2 turns"):
             with self.subTest(value=value):
-                self.assertEqual(carry_turns_from_env({CARRY_TURNS_ENV: value}), 0)
+                # A bad value must not switch the carry off: it means the default.
+                self.assertEqual(carry_turns_from_env({CARRY_TURNS_ENV: value}), 1)
 
         class Broken(dict[str, str]):
             def get(self, *args: Any) -> Any:
                 raise RuntimeError("boom")
 
-        self.assertEqual(carry_turns_from_env(Broken()), 0)
+        self.assertEqual(carry_turns_from_env(Broken()), 1)
 
 
 class SendDecisionTests(GuardTestCase):
