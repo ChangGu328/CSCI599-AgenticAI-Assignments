@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-13T210751Z-push-and-merge-m1-m3-acceptance.md",
+      "sha256": "f5f7564933c4681046ed0c2f04bc2c0b4e52f3029166275afd863226b665f54f"
+    }
+  ],
+  "git_commit": "72399aca0bf8198e7cbd5be1fa39af95b7eac325",
+  "id": "01794604071797924000-484dcfcab314",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner: push a3/m1-m3-acceptance and merge after CI",
+  "timestamp_utc": "2026-11-13T21:07:51.797940+00:00"
+}
