@@ -51,6 +51,8 @@ DECISION_FIELDS: tuple[str, ...] = (
     "turnContinuation",
     "cloudBoundRule",
     "model",
+    "sourceBy",
+    "helperTask",
 )
 # Details of an upstream attempt or of a finished request.
 RESULT_FIELDS: tuple[str, ...] = (

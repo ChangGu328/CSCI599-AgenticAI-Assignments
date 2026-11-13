@@ -6,6 +6,9 @@ Endpoints:
 - ``GET /models`` and ``/v1/models``: relayed to the cloud, static on failure.
 - ``GET /health``: status without secrets.
 - ``POST /admin/simulate-429`` and ``GET /admin/state``: loopback clients only.
+- ``POST /admin/source``: reports of the assistant plugin (session id and
+  platform, helper task name; ADR 0034 item D8). Loopback clients on a
+  loopback address of this host only; the body is small and is never logged.
 - Everything else, including the local-server detection probes Hermes sends
   (``/api/tags``, ``/api/show``, ``/api/v1/models``, ``/props``, ``/v1/props``,
   ``/version``), is answered at once with a JSON 404 and never relayed.
@@ -23,6 +26,7 @@ from a3_router import synth
 from a3_router.config import Settings
 from a3_router.logs import JsonLogger
 from a3_router.service import JSON_TYPE, SSE_TYPE, Reply, RouterService, error_reply, json_reply
+from a3_router.sources import MAX_REPORT_BYTES, SOURCE_REPORT_PATH
 
 RESPONSES_PATHS = frozenset({"/responses", "/v1/responses"})
 MODELS_PATHS = frozenset({"/models", "/v1/models"})
@@ -47,6 +51,18 @@ def admin_allowed(client_address: str, header_names: Iterable[str]) -> bool:
     """Admin endpoints need a loopback peer and no sign of a forwarding proxy."""
     forwarded = any(name.lower() in ("x-forwarded-for", "forwarded") for name in header_names)
     return is_loopback_address(client_address) and not forwarded
+
+
+def source_report_allowed(
+    client_address: str, local_address: str, header_names: Iterable[str]
+) -> bool:
+    """The source endpoint is for a caller on this host, reached over loopback.
+
+    On top of the admin rule the connection must have come in on a loopback
+    address of this host, so a proxy that listens on every address still
+    serves the endpoint on loopback only.
+    """
+    return admin_allowed(client_address, header_names) and is_loopback_address(local_address)
 
 
 class RouterServer(ThreadingHTTPServer):
@@ -98,6 +114,9 @@ class RouterHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = self.path.partition("?")[0]
+        if path == SOURCE_REPORT_PATH:
+            self._source_report()
+            return
         body = self._read_body()
         if body is None:
             return
@@ -125,13 +144,37 @@ class RouterHandler(BaseHTTPRequestHandler):
             return error_reply(400, 'Expected a JSON body {"on": true} or {"on": false}.')
         return json_reply(200, self.server.service.set_simulate_429(payload["on"]))
 
+    def _source_report(self) -> None:
+        """Take one report of the assistant plugin; the peer is checked before the body is read."""
+        try:
+            local_address = str(self.connection.getsockname()[0])
+        except OSError:
+            local_address = ""
+        peer = str(self.client_address[0])
+        if not source_report_allowed(peer, local_address, self.headers.keys()):
+            # The body stays unread, so the connection cannot be used again.
+            self.close_connection = True
+            self._send(
+                error_reply(403, "The source endpoint accepts loopback clients only.", "forbidden")
+            )
+            return
+        body = self._read_body(MAX_REPORT_BYTES)
+        if body is None:
+            return
+        try:
+            reply = self.server.service.handle_source_report(body)
+        except Exception as error:  # a report must never take the proxy down
+            print(f"a3-router: source report error {type(error).__name__}", file=sys.stderr)
+            reply = error_reply(500, "The report could not be stored.", "internal_error")
+        self._send(reply)
+
     def _admin_ok(self) -> bool:
         if admin_allowed(str(self.client_address[0]), self.headers.keys()):
             return True
         self._send(error_reply(403, "Admin endpoints accept loopback clients only.", "forbidden"))
         return False
 
-    def _read_body(self) -> bytes | None:
+    def _read_body(self, limit: int = MAX_BODY_BYTES) -> bytes | None:
         """Read the request body; reply and return None when it cannot be read."""
         try:
             length = int(self.headers.get("Content-Length") or 0)
@@ -141,7 +184,7 @@ class RouterHandler(BaseHTTPRequestHandler):
             self.close_connection = True
             self._send(error_reply(411, "A Content-Length header is required."))
             return None
-        if length > MAX_BODY_BYTES:
+        if length > limit:
             self.close_connection = True
             self._send(error_reply(413, "The request body is too large."))
             return None

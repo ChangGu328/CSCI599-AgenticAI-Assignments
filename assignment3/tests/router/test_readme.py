@@ -11,10 +11,11 @@ from __future__ import annotations
 import json
 import re
 import shlex
+import sys
 import unittest
 from pathlib import Path
 
-from a3_router import classify, config, policy, server, service, upstreams
+from a3_router import classify, config, logs, policy, server, service, sources, upstreams
 from a3_router.service import RouterService
 
 from .fakes import (
@@ -27,6 +28,10 @@ from .fakes import (
     tool_round,
     user_item,
 )
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from a3_assistant import source_report  # noqa: E402
 
 README = Path(__file__).resolve().parents[2] / "README.md"
 REASONING = "Explain step by step why the sky is blue."
@@ -543,6 +548,87 @@ class SettingsDocTest(unittest.TestCase):
         labels = {label for _, label in classify.SOURCE_SESSION_PREFIXES}
         self.assertNotIn("cron", labels)
         self.assertNotIn("cli", labels)
+
+    def test_source_label_steps_are_the_values_the_code_logs(self) -> None:
+        steps = [item.split(":", 1)[0].strip("`") for item in list_items("source-label-steps")]
+        expected = [classify.SOURCE_BY_PLUGIN, classify.SOURCE_BY_PREFIX,
+                    classify.SOURCE_BY_SHAPE, classify.SOURCE_BY_NONE]  # fmt: skip
+        self.assertEqual(steps, expected)
+        self.assertIn("sourceBy", logs.DECISION_FIELDS)
+        self.assertIn("helperTask", logs.DECISION_FIELDS)
+
+    def test_source_endpoint_text_states_the_limits_of_the_code(self) -> None:
+        text = flat(block("source-report-endpoint"))
+        defaults = config.load_settings({})
+        self.assertIn(f"`POST {sources.SOURCE_REPORT_PATH}`", flat(readme_text()))
+        self.assertIn(f"A body above {sources.MAX_REPORT_BYTES} bytes gets HTTP 413", text)
+        self.assertIn(
+            f"`A3_SOURCE_TABLE_TTL_SECONDS` (default {defaults.source_table_ttl_seconds:g} s",
+            text,
+        )
+        self.assertIn(
+            f"`A3_SOURCE_TABLE_MAX_ENTRIES` (default {defaults.source_table_max_entries})", text
+        )
+        self.assertIn(
+            f"waits at most {sources.HELPER_REPORT_TTL_SECONDS:g} s, "
+            f"among at most {sources.HELPER_MAX_PENDING}",
+            text,
+        )
+        self.assertIn("at most 32 characters", text)
+        self.assertIsNotNone(sources._PLATFORM_RE.fullmatch("a" * 32))
+        self.assertIsNone(sources._PLATFORM_RE.fullmatch("a" * 33))
+        for label in sorted(sources.RESERVED_LABELS):
+            self.assertIn(code(label), text)
+
+    def test_a_refused_and_an_accepted_report_answer_as_the_readme_says(self) -> None:
+        cloud, local = FakeBackend(CLOUD_SERVED), FakeBackend(LOCAL_SERVED)
+        router = RouterHarness(cloud, local)
+        self.addCleanup(cloud.stop)
+        self.addCleanup(local.stop)
+        self.addCleanup(router.close)
+        path, json_type = sources.SOURCE_REPORT_PATH, {"Content-Type": "application/json"}
+        report = b'{"kind": "session", "session_id": "local-readme", "platform": "cron"}'
+        self.assertEqual(router.request("POST", path, report, json_type).status, 200)
+        forwarded = dict(json_type, Forwarded="for=127.0.0.1")
+        self.assertEqual(router.request("POST", path, report, forwarded).status, 403)
+        self.assertEqual(router.request("POST", path, b"{}", json_type).status, 400)
+        big = b" " * (sources.MAX_REPORT_BYTES + 1)
+        self.assertEqual(router.request("POST", path, big, json_type).status, 413)
+        self.assertEqual(
+            router.get("/admin/state").json["sourceTable"], {"sessions": 1, "helperPending": 0}
+        )
+
+    def test_plugin_text_states_the_values_of_the_plugin_code(self) -> None:
+        text = flat(block("source-report-plugin"))
+        example = f"http://{config.DEFAULTS['A3_ROUTER_HOST']}:{config.DEFAULTS['A3_ROUTER_PORT']}"
+        example += sources.SOURCE_REPORT_PATH
+        self.assertIn(f"`{source_report.ENV_URL}` is the address", text)
+        self.assertIn(f"for example `{example}`", text)
+        self.assertIsNotNone(source_report.parse_address(example))
+        self.assertEqual(source_report.DOCUMENTED_PATH, sources.SOURCE_REPORT_PATH)
+        self.assertIn(
+            f"`{source_report.ENV_TIMEOUT}` (default {source_report.DEFAULT_TIMEOUT_SECONDS:g}, "
+            f"kept between {source_report.MIN_TIMEOUT_SECONDS:g} and "
+            f"{source_report.MAX_TIMEOUT_SECONDS:g})",
+            text,
+        )
+        self.assertIn(
+            f"no report is tried for {source_report.PAUSE_AFTER_TIMEOUT_SECONDS:g} s", text
+        )
+        whole = flat(readme_text())
+        for hook in (source_report.HOOK_PRE_API_REQUEST, source_report.HOOK_PRE_AUXILIARY_CALL):
+            self.assertIn(code(hook), whole)
+
+    def test_the_readme_does_not_claim_the_live_source_check(self) -> None:
+        text = flat(readme_text())
+        self.assertIn("No real Hermes session has run with the hooks registered", text)
+        self.assertIn("needs that live run and the Telegram bot; it is not met", text)
+        self.assertIn("The proxy does not read it", text)
+        router_source = "".join(
+            path.read_text(encoding="ascii")
+            for path in sorted(Path(sources.__file__).parent.glob("*.py"))
+        )
+        self.assertNotIn("Platform:", router_source)
 
 
 if __name__ == "__main__":

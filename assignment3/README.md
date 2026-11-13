@@ -408,6 +408,8 @@ Every setting is an environment variable. The defaults live in `DEFAULTS` in
 | `A3_TURN_PIN_TTL_SECONDS` | `1800` | how long the route of a user turn is remembered |
 | `A3_TURN_PIN_MAX_ENTRIES` | `512` | how many turn routes are remembered |
 | `A3_TURN_IDLE_FLUSH_SECONDS` | `300` | time without a call after which a turn that got no final reply is closed in the log by a flush line |
+| `A3_SOURCE_TABLE_TTL_SECONDS` | `1800` | how long a session report of the assistant plugin labels the log lines of that session |
+| `A3_SOURCE_TABLE_MAX_ENTRIES` | `512` | how many session reports are kept |
 | `A3_SIMULATE_429` | `0` | start with the rate-limit simulation on (`1`) or off (`0`) |
 | `A3_SIMULATE_429_FLAG_FILE` | (empty) | path of a file whose existence turns the simulation on; empty disables this input |
 | `A3_BUILD_ID` | `dev` | label reported by `/health` |
@@ -695,16 +697,81 @@ instance) is a later check.
 
 ### Log source labels
 
-The `source` field is derived from the Hermes `session_id` header prefix:
-`api-` is logged as `api_server`, `local-` as `cli_or_cron`, a helper call as
-`auxiliary`, anything else as `unknown`. Command-line turns and cron jobs both
-arrive with a `local-` session id (measured 2026-11-12, 9 of 9 cron requests),
-and no captured signal separates them, so the label is a combined one. The
-Telegram prefix has not been measured. T-ROUTE-23 and the `cron` and
-`trigger: run_now` clause of T-PRO-12 are therefore not met (ADR 0031).
-ADR 0034 item D8 amends that clause of T-PRO-12: the run-now mark is to be
-logged by the operator path itself, with the job name and
-`trigger: run_now`. That operator path is not built yet.
+The `source` field of a log line is found in two steps (ADR 0034 item D8,
+source option S1). The log field `sourceBy` on the `route_decision` line says
+which step gave the label.
+
+<!-- source-label-steps:begin -->
+- `plugin`: the assistant plugin reported the platform of this session, and the report has not expired; the label is the reported platform name
+- `prefix`: no report; the label comes from the Hermes `session_id` header prefix
+- `shape`: a helper call, recognised by its shape; the label is `auxiliary`
+- `none`: no report and no known prefix; the label is `unknown`
+<!-- source-label-steps:end -->
+
+The prefix rule is the fallback and is unchanged: `api-` is logged as
+`api_server`, `local-` as `cli_or_cron`, a helper call as `auxiliary`, anything
+else as `unknown`. Command-line turns and cron jobs both arrive with a `local-`
+session id (measured 2026-11-12, 9 of 9 cron requests), so the prefix alone
+gives a combined label. The Telegram prefix has not been measured.
+
+The report comes from the `a3_assistant` plugin
+(`a3_assistant/source_report.py`). Hermes calls two observer hooks immediately
+before a model request, and the plugin registers both with
+`ctx.register_hook`:
+
+- `pre_api_request` (main agent calls) passes `session_id` and `platform`. The
+  plugin posts `{"kind": "session", "session_id": ..., "platform": ...}`.
+- `pre_auxiliary_call` (title, compression and other helper calls) passes
+  `aux_task`. The plugin posts `{"kind": "helper", "task": ...}`.
+
+Both go to `POST /admin/source` on the proxy:
+
+<!-- source-report-endpoint:begin -->
+- The endpoint answers only a loopback client that connected to a loopback address of the host and sent no forwarding header; any other request gets HTTP 403 and its body is not read.
+- A body above 4096 bytes gets HTTP 413; a body that is not one of the two reports gets HTTP 400.
+- A session report is stored under the SHA-256 of the session id, not under the id, for `A3_SOURCE_TABLE_TTL_SECONDS` (default 1800 s, counted from the latest report of that session) and in a table of at most `A3_SOURCE_TABLE_MAX_ENTRIES` (default 512) sessions; the oldest report is dropped first.
+- A platform name must be a lower-case identifier of at most 32 characters and cannot be one of the fallback labels `auxiliary`, `cli_or_cron` and `unknown`.
+- A helper report waits at most 15 s, among at most 32. A helper request takes the oldest waiting report away, and its `route_decision` line carries the task name as `helperTask` only when exactly one report was waiting.
+- A report writes no log line. The session id is not written to the log, to `/health` or to `/admin/state`; `/admin/state` shows the two counts under `sourceTable`.
+<!-- source-report-endpoint:end -->
+
+The label is fixed by the first call of a user turn; later calls of the turn
+keep it. A helper call keeps the source `auxiliary` whatever was reported.
+
+The plugin side is off until its address is set, and it cannot hold up a
+model request:
+
+<!-- source-report-plugin:begin -->
+- `A3_ROUTER_SOURCE_URL` is the address of the endpoint, for example `http://127.0.0.1:8791/admin/source`. Without it the plugin sends nothing and every label comes from the prefix rule.
+- Only a plain `http` address with a port on `127.0.0.0/8`, `::1` or `localhost` is used; any other value turns the reports off.
+- `A3_ROUTER_SOURCE_TIMEOUT_SECONDS` (default 0.25, kept between 0.05 and 2) is the time one report may take in all.
+- After a report that timed out, no report is tried for 5 s. A proxy that is down refuses the connection at once, so no pause is needed for it.
+- Every error is swallowed and the hook returns nothing. Only the session id, the platform name and the helper task name are sent.
+<!-- source-report-plugin:end -->
+
+What this does not show yet:
+
+- It is tested offline only: the table, the endpoint and the plugin hooks
+  against fakes, and the plugin hooks against the proxy in one process. No
+  real Hermes session has run with the hooks registered, so it is not verified
+  that the report reaches the proxy before the request in cron and Telegram
+  sessions, nor which platform names Hermes reports there.
+- T-ROUTE-23 (9 of 9 turns plus 1 run-now job with the correct source) needs
+  that live run and the Telegram bot; it is not met. A missed or late report
+  shows as `cli_or_cron` or `unknown` on that line.
+- A helper call has no session id on the wire, so its task name is matched by
+  arrival order. With two helper calls in flight neither is named. A helper
+  call that Hermes sends to another provider leaves a report that waits up to
+  15 s and could name the next helper request.
+- Hermes also writes a line `Platform: ...` into the instructions of every
+  main request (measured 2026-11-13). The proxy does not read it; whether it
+  replaces or backs up the plugin report is an open question for the owner.
+- `A3_ROUTER_SOURCE_URL` is not set in any tracked deployment configuration;
+  none exists yet (M7).
+- The `cron` and `trigger: run_now` clause of T-PRO-12 is amended by ADR 0034
+  item D8: the run-now mark is to be logged by the operator path itself, with
+  the job name and `trigger: run_now`. That operator path is not built yet,
+  and the amendment is a disclosed re-decision, not a pass.
 
 ### Not built or not decided
 

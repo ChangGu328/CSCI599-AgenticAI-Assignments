@@ -20,10 +20,10 @@ import json
 import time
 import uuid
 from collections.abc import Callable, Iterable, Iterator, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from a3_router import COMPONENT, logs, synth
-from a3_router.classify import TaskProperties, classify
+from a3_router.classify import SOURCE_BY_PLUGIN, TaskProperties, classify, session_id_of
 from a3_router.config import Settings
 from a3_router.policy import (
     CLOUD,
@@ -36,6 +36,7 @@ from a3_router.policy import (
     decide,
 )
 from a3_router.rewrite import build_cloud_body, build_local_body
+from a3_router.sources import KIND_HELPER, KIND_SESSION, SourceTable, parse_report
 from a3_router.state import OpenTurn, RouterState, TurnFlusher
 from a3_router.upstreams import (
     KIND_RATE_LIMITED,
@@ -143,6 +144,9 @@ class RouterService:
         self.settings = settings
         self.logger = logger if logger is not None else logs.JsonLogger()
         self.state = state if state is not None else RouterState(settings, self._on_state_change)
+        self.sources = SourceTable(
+            settings.source_table_ttl_seconds, settings.source_table_max_entries
+        )
         self._local = local_endpoint(settings)
         self._cloud = cloud_endpoint(settings)
         self._flusher: TurnFlusher | None = None
@@ -185,7 +189,8 @@ class RouterService:
         if not isinstance(body, dict):
             return error_reply(400, "The request body must be a JSON object.")
 
-        props = classify(body, dict(headers))
+        header_map = dict(headers)
+        props = self._label_source(classify(body, header_map), header_map)
         turn = self._resolve_turn(props, body.get("stream") is True, started)
         try:
             return self._serve_call(turn, props, headers, raw, body, started)
@@ -206,6 +211,38 @@ class RouterService:
             # flushed.
             self._end_call(turn, final=False)
             raise
+
+    def _label_source(self, props: TaskProperties, headers: dict[str, str]) -> TaskProperties:
+        """Apply what the assistant plugin reported (ADR 0034 item D8, option S1).
+
+        A session the plugin reported gets the reported platform as its source.
+        Without a report, or after it expired, the label of the prefix rule
+        stays. A helper call keeps the source ``auxiliary`` and takes the task
+        name of the waiting helper report, if exactly one is waiting.
+        """
+        if props.is_auxiliary:
+            task = self.sources.claim_helper()
+            return replace(props, helper_task=task) if task else props
+        label = self.sources.lookup(session_id_of(headers))
+        if label is None:
+            return props
+        return replace(props, source=label, source_by=SOURCE_BY_PLUGIN)
+
+    # --- POST /admin/source -------------------------------------------------------
+
+    def handle_source_report(self, raw: bytes) -> Reply:
+        """Store one report of the assistant plugin. Writes no log line."""
+        report = parse_report(raw)
+        stored = False
+        if report is not None and report.kind == KIND_SESSION:
+            stored = self.sources.report_session(report.session_id, report.platform)
+        elif report is not None and report.kind == KIND_HELPER:
+            stored = self.sources.report_helper(report.task)
+        if not stored:
+            self.state.count("source_reports_rejected")
+            return error_reply(400, "Expected a session report or a helper report.")
+        self.state.count("source_reports_accepted")
+        return json_reply(200, {"ok": True})
 
     def _serve_call(
         self,
@@ -312,6 +349,8 @@ class RouterService:
             cloudCooldown=snapshot.cloud_cooldown,
             simulated429=snapshot.simulate_429,
             pinned=False,
+            sourceBy=props.source_by,
+            helperTask=props.helper_task or None,
         )
         # After the decision line, so that the result can never come before it.
         self.state.open_turn(request_id, props.source, decision.target, decision.rule)
@@ -731,6 +770,8 @@ class RouterService:
         report = self.health()
         report["turnPins"] = self.state.pin_count()
         report["openTurns"] = self.state.open_turn_count()
+        sessions, helpers = self.sources.sizes()
+        report["sourceTable"] = {"sessions": sessions, "helperPending": helpers}
         report["localVia"] = "socks5" if self.settings.local_socks5 else "direct"
         report["configProblems"] = list(self.settings.problems)
         return report
