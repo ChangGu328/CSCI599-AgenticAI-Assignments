@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-m3-merge-outcome-pr52-20261113.json",
+      "sha256": "b55b6d94c505c5c5596d88ce3cbee9a517edea4d92d278ebeee25dd86632d3dd"
+    }
+  ],
+  "git_commit": "29ad741af692a6f061e598b8565b9d2f25d8516f",
+  "id": "01794562423666549000-e13623b38dd1",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Pull request 52 merged into main as 252fdcc at 2026-11-13T07:32:09Z after CI passed on head 76cf46e",
+  "timestamp_utc": "2026-11-13T09:33:43.666566+00:00"
+}
