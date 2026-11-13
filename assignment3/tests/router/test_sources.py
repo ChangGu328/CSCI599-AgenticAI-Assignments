@@ -8,6 +8,7 @@ it runs on 127.0.0.1 with fakes; nothing here is a live Hermes run.
 
 from __future__ import annotations
 
+import io
 import ipaddress
 import json
 import sys
@@ -16,7 +17,8 @@ import unittest
 from pathlib import Path
 
 from a3_router import classify, config, logs, sources
-from a3_router.server import source_report_allowed
+from a3_router.server import RouterHandler, is_json_content_type, source_report_allowed
+from a3_router.service import Reply, json_reply
 from a3_router.sources import SourceTable
 
 from . import fakes
@@ -186,6 +188,98 @@ class PeerRuleTest(unittest.TestCase):
             source_report_allowed("127.0.0.1", "127.0.0.1", [*plain, "x-forwarded-for"])
         )
         self.assertFalse(source_report_allowed("", "127.0.0.1", plain))
+
+
+class ContentTypeRuleTest(unittest.TestCase):
+    def test_only_the_json_media_type_is_a_report(self) -> None:
+        for value in ("application/json", "Application/JSON", "application/json; charset=utf-8"):
+            with self.subTest(value=value):
+                self.assertTrue(is_json_content_type(value))
+        # The three types a web page can send across origins without a preflight, and others.
+        for refused in (
+            None,
+            "",
+            "text/plain",
+            "text/plain;charset=UTF-8",
+            "application/x-www-form-urlencoded",
+            "multipart/form-data; boundary=x",
+            "application/jsonx",
+            "text/json",
+            "application/json, text/plain",
+        ):
+            with self.subTest(refused=refused):
+                self.assertFalse(is_json_content_type(refused))
+
+
+class _FakeConnection:
+    """Stands in for the accepted socket of one request; a test double.
+
+    ``local`` is what ``getsockname`` reports, so a connection that came in on
+    an address other than loopback can be shown to the handler without one.
+    """
+
+    def __init__(self, request: bytes, local: str | None) -> None:
+        self._request = request
+        self._local = local
+        self.sent = b""
+
+    def makefile(self, mode: str, *args: object) -> io.BytesIO:
+        return io.BytesIO(self._request)
+
+    def sendall(self, data: bytes) -> None:
+        self.sent += data
+
+    def getsockname(self) -> tuple[str, int]:
+        if self._local is None:
+            raise OSError("socket gone")
+        return (self._local, 8791)
+
+
+class _CountingService:
+    def __init__(self) -> None:
+        self.reports: list[bytes] = []
+
+    def handle_source_report(self, raw: bytes) -> Reply:
+        self.reports.append(raw)
+        return json_reply(200, {"ok": True})
+
+
+class _FakeServer:
+    def __init__(self) -> None:
+        self.service = _CountingService()
+
+
+class HandlerLocalAddressTest(unittest.TestCase):
+    """The handler passes the local address of the accepted connection to the rule."""
+
+    BODY = b'{"kind":"helper","task":"compression"}'
+
+    def post(self, peer: str, local: str | None) -> tuple[int, list[bytes]]:
+        head = (
+            f"POST {sources.SOURCE_REPORT_PATH} HTTP/1.1\r\nHost: 127.0.0.1:8791\r\n"
+            f"Content-Type: application/json\r\nContent-Length: {len(self.BODY)}\r\n"
+            "Connection: close\r\n\r\n"
+        ).encode("ascii")
+        connection = _FakeConnection(head + self.BODY, local)
+        server = _FakeServer()
+        RouterHandler(connection, (peer, 50000), server)  # type: ignore[arg-type]
+        status = int(connection.sent.split(b" ", 2)[1])
+        return status, server.service.reports
+
+    def test_a_loopback_peer_on_a_loopback_local_address_is_served(self) -> None:
+        self.assertEqual(self.post("127.0.0.1", "127.0.0.1"), (200, [self.BODY]))
+        self.assertEqual(self.post("::1", "::1"), (200, [self.BODY]))
+
+    def test_a_loopback_peer_on_another_local_address_is_refused_unread(self) -> None:
+        # A proxy that listens on every address, reached through a non-loopback one.
+        self.assertEqual(self.post("127.0.0.1", NOT_LOOPBACK), (403, []))
+
+    def test_another_peer_is_refused_whatever_the_local_address(self) -> None:
+        self.assertEqual(self.post(NOT_LOOPBACK, "127.0.0.1"), (403, []))
+        self.assertEqual(self.post(NOT_LOOPBACK, NOT_LOOPBACK), (403, []))
+
+    def test_an_unknown_local_address_is_refused(self) -> None:
+        self.assertEqual(self.post("127.0.0.1", None), (403, []))
 
 
 class SettingsTest(unittest.TestCase):
@@ -385,6 +479,46 @@ class SourceEndpointTest(RouterCase):
         self.assertEqual(self.table(router)["sessions"], 0)
         line = self.decision(router, self.ask(router, CRON_SESSION))
         self.assertEqual(line["sourceBy"], "prefix")
+
+    def test_a_report_with_an_origin_header_is_refused(self) -> None:
+        # A browser adds Origin to a cross-origin POST; the plugin never sends one.
+        router = self.router()
+        body = json.dumps({"kind": "helper", "task": "title_generation"}).encode()
+        for origin in ("http://page.example", "null", "http://127.0.0.1:8791"):
+            headers = dict(JSON_HEADERS, Origin=origin)
+            reply = router.request("POST", sources.SOURCE_REPORT_PATH, body, headers)
+            self.assertEqual(reply.status, 403)
+        self.assertEqual(self.table(router), {"sessions": 0, "helperPending": 0})
+
+    def test_a_report_that_is_not_sent_as_json_is_refused(self) -> None:
+        # What a page can post across origins without a preflight request.
+        router = self.router()
+        body = json.dumps({"kind": "helper", "task": "title_generation"}).encode()
+        for headers in (
+            {},
+            {"Content-Type": "text/plain;charset=UTF-8"},
+            {"Content-Type": "application/x-www-form-urlencoded"},
+            {"Content-Type": "multipart/form-data; boundary=x"},
+        ):
+            with self.subTest(headers=headers):
+                reply = router.request("POST", sources.SOURCE_REPORT_PATH, body, headers)
+                self.assertEqual(reply.status, 415)
+        self.assertEqual(self.table(router), {"sessions": 0, "helperPending": 0})
+        typed = {"Content-Type": "application/json; charset=utf-8"}
+        reply = router.request("POST", sources.SOURCE_REPORT_PATH, body, typed)
+        self.assertEqual(reply.status, 200)
+        self.assertEqual(self.table(router)["helperPending"], 1)
+
+    def test_a_preflight_request_gets_no_permission(self) -> None:
+        router = self.router()
+        headers = {
+            "Origin": "http://page.example",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        }
+        reply = router.request("OPTIONS", sources.SOURCE_REPORT_PATH, None, headers)
+        self.assertGreaterEqual(reply.status, 400)
+        self.assertFalse([name for name in reply.headers if name.startswith("access-control-")])
 
     def test_a_report_larger_than_the_limit_is_refused_unread(self) -> None:
         router = self.router()

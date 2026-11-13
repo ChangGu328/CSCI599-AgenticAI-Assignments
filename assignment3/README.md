@@ -728,6 +728,7 @@ Both go to `POST /admin/source` on the proxy:
 
 <!-- source-report-endpoint:begin -->
 - The endpoint answers only a loopback client that connected to a loopback address of the host and sent no forwarding header; any other request gets HTTP 403 and its body is not read.
+- A request that carries an `Origin` header gets HTTP 403, and one whose `Content-Type` is not `application/json` gets HTTP 415, both with the body unread. A web page open in a browser on the host sends the first on a cross-origin `POST` and cannot send the second without a preflight request, which the proxy does not answer with a permission.
 - A body above 4096 bytes gets HTTP 413; a body that is not one of the two reports gets HTTP 400.
 - A session report is stored under the SHA-256 of the session id, not under the id, for `A3_SOURCE_TABLE_TTL_SECONDS` (default 1800 s, counted from the latest report of that session) and in a table of at most `A3_SOURCE_TABLE_MAX_ENTRIES` (default 512) sessions; the oldest report is dropped first.
 - A platform name must be a lower-case identifier of at most 32 characters and cannot be one of the fallback labels `auxiliary`, `cli_or_cron` and `unknown`.
@@ -738,14 +739,15 @@ Both go to `POST /admin/source` on the proxy:
 The label is fixed by the first call of a user turn; later calls of the turn
 keep it. A helper call keeps the source `auxiliary` whatever was reported.
 
-The plugin side is off until its address is set, and it cannot hold up a
-model request:
+The plugin side is off until its address is set. A proxy that is down or
+healthy does not hold up a model request; one that hangs or answers slowly
+holds up one request by the time limit below, and then none for the pause:
 
 <!-- source-report-plugin:begin -->
 - `A3_ROUTER_SOURCE_URL` is the address of the endpoint, for example `http://127.0.0.1:8791/admin/source`. Without it the plugin sends nothing and every label comes from the prefix rule.
-- Only a plain `http` address with a port on `127.0.0.0/8`, `::1` or `localhost` is used; any other value turns the reports off.
-- `A3_ROUTER_SOURCE_TIMEOUT_SECONDS` (default 0.25, kept between 0.05 and 2) is the time one report may take in all.
-- After a report that timed out, no report is tried for 5 s. A proxy that is down refuses the connection at once, so no pause is needed for it.
+- Only a plain `http` address with a port on `127.0.0.0/8`, `::1` or `localhost` is used; any other value turns the reports off. The name `localhost` is connected to only where it resolves to a loopback address.
+- `A3_ROUTER_SOURCE_TIMEOUT_SECONDS` (default 0.25, kept between 0.05 and 2) is the time one report may take in all: connecting, sending and waiting for the reply head. The time left is checked again before every read, so a proxy that answers slowly but steadily is cut off at the same limit. The reply body is not read.
+- After a report that ran out of time, no report is tried for 5 s. A proxy that is down refuses the connection at once, so no pause is needed for it.
 - Every error is swallowed and the hook returns nothing. Only the session id, the platform name and the helper task name are sent.
 <!-- source-report-plugin:end -->
 

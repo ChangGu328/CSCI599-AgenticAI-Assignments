@@ -8,7 +8,9 @@ Endpoints:
 - ``POST /admin/simulate-429`` and ``GET /admin/state``: loopback clients only.
 - ``POST /admin/source``: reports of the assistant plugin (session id and
   platform, helper task name; ADR 0034 item D8). Loopback clients on a
-  loopback address of this host only; the body is small and is never logged.
+  loopback address of this host only, sent as ``application/json`` and
+  without an ``Origin`` header, so a web page open on this host cannot post
+  one; the body is small and is never logged.
 - Everything else, including the local-server detection probes Hermes sends
   (``/api/tags``, ``/api/show``, ``/api/v1/models``, ``/props``, ``/v1/props``,
   ``/version``), is answered at once with a JSON 404 and never relayed.
@@ -63,6 +65,15 @@ def source_report_allowed(
     serves the endpoint on loopback only.
     """
     return admin_allowed(client_address, header_names) and is_loopback_address(local_address)
+
+
+def is_json_content_type(value: str | None) -> bool:
+    """True when the media type of a ``Content-Type`` value is ``application/json``.
+
+    A web page can post ``text/plain``, form and multipart bodies to another
+    origin without asking first; it cannot post this type that way.
+    """
+    return (value or "").split(";", 1)[0].strip().lower() == "application/json"
 
 
 class RouterServer(ThreadingHTTPServer):
@@ -145,7 +156,7 @@ class RouterHandler(BaseHTTPRequestHandler):
         return json_reply(200, self.server.service.set_simulate_429(payload["on"]))
 
     def _source_report(self) -> None:
-        """Take one report of the assistant plugin; the peer is checked before the body is read."""
+        """Take one report of the assistant plugin; every refusal comes before the body is read."""
         try:
             local_address = str(self.connection.getsockname()[0])
         except OSError:
@@ -157,6 +168,17 @@ class RouterHandler(BaseHTTPRequestHandler):
             self._send(
                 error_reply(403, "The source endpoint accepts loopback clients only.", "forbidden")
             )
+            return
+        if self.headers.get("Origin") is not None:
+            # A browser names the page that sent a cross-origin POST; the plugin sends none.
+            self.close_connection = True
+            self._send(
+                error_reply(403, "The source endpoint does not answer a web page.", "forbidden")
+            )
+            return
+        if not is_json_content_type(self.headers.get("Content-Type")):
+            self.close_connection = True
+            self._send(error_reply(415, "A report is sent as application/json."))
             return
         body = self._read_body(MAX_REPORT_BYTES)
         if body is None:

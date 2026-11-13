@@ -544,10 +544,17 @@ class SettingsDocTest(unittest.TestCase):
             self.assertRegex(text, re.escape(code(prefix)) + " (is logged )?as " + code(label))
         for label in (classify.SOURCE_AUXILIARY, classify.SOURCE_UNKNOWN):
             self.assertIn(code(label), text)
-        # The combined label is honest about what was measured; "cron" alone is never logged.
+        # The prefix rule alone never gives "cron" or "cli": the combined label is honest
+        # about what the prefix shows. A line reads "cron" only after a plugin report
+        # (tests/router/test_sources.py), and the README says which step gave the label.
         labels = {label for _, label in classify.SOURCE_SESSION_PREFIXES}
         self.assertNotIn("cron", labels)
         self.assertNotIn("cli", labels)
+        self.assertIn("so the prefix alone gives a combined label", text)
+        self.assertIn(
+            "the assistant plugin reported the platform of this session",
+            flat(block("source-label-steps")),
+        )
 
     def test_source_label_steps_are_the_values_the_code_logs(self) -> None:
         steps = [item.split(":", 1)[0].strip("`") for item in list_items("source-label-steps")]
@@ -594,6 +601,12 @@ class SettingsDocTest(unittest.TestCase):
         self.assertEqual(router.request("POST", path, b"{}", json_type).status, 400)
         big = b" " * (sources.MAX_REPORT_BYTES + 1)
         self.assertEqual(router.request("POST", path, big, json_type).status, 413)
+        from_a_page = dict(json_type, Origin="http://page.example")
+        self.assertEqual(router.request("POST", path, report, from_a_page).status, 403)
+        self.assertEqual(router.request("POST", path, report, {}).status, 415)
+        text = flat(block("source-report-endpoint"))
+        self.assertIn("carries an `Origin` header gets HTTP 403", text)
+        self.assertIn("is not `application/json` gets HTTP 415", text)
         self.assertEqual(
             router.get("/admin/state").json["sourceTable"], {"sessions": 1, "helperPending": 0}
         )
@@ -615,6 +628,9 @@ class SettingsDocTest(unittest.TestCase):
         self.assertIn(
             f"no report is tried for {source_report.PAUSE_AFTER_TIMEOUT_SECONDS:g} s", text
         )
+        self.assertIn("connecting, sending and waiting for the reply head", text)
+        self.assertIn("The reply body is not read", text)
+        self.assertIn("is connected to only where it resolves to a loopback address", text)
         whole = flat(readme_text())
         for hook in (source_report.HOOK_PRE_API_REQUEST, source_report.HOOK_PRE_AUXILIARY_CALL):
             self.assertIn(code(hook), whole)

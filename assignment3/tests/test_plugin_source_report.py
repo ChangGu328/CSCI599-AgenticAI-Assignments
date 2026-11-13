@@ -1,7 +1,8 @@
 """The plugin reports session id and platform to the router (ADR 0034 item D8, option S1).
 
 The router here is a fake on 127.0.0.1: one that records what it is sent, one
-that accepts a connection and never answers, and a closed port. The hooks must
+that accepts a connection and never answers, one that answers slowly, and a
+closed port. The hooks must
 return quickly and silently in every case, because Hermes calls them
 immediately before a model request.
 """
@@ -19,6 +20,7 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -101,6 +103,65 @@ class SilentRouter:
         self._socket.close()
         for client in self._held:
             client.close()
+
+
+class SlowRouter:
+    """Reads one request per connection, then writes ``parts`` with a wait before each.
+
+    The wait is ``gap`` seconds, or ``first_gap`` before the first part when
+    given. A test double for a router that answers, but slowly. It counts
+    connections.
+    """
+
+    def __init__(self, parts: list[bytes], gap: float, first_gap: float | None = None) -> None:
+        self._parts = parts
+        self._gaps = [gap] * len(parts)
+        if first_gap is not None and parts:
+            self._gaps[0] = first_gap
+        self._socket = socket.socket()
+        self._socket.bind(("127.0.0.1", 0))
+        self._socket.listen(8)
+        self.port = int(self._socket.getsockname()[1])
+        self.connections = 0
+        self._stopped = threading.Event()
+        threading.Thread(target=self._accept, daemon=True).start()
+
+    @property
+    def url(self) -> str:
+        return f"http://127.0.0.1:{self.port}{PATH}"
+
+    def _accept(self) -> None:
+        while not self._stopped.is_set():
+            try:
+                client, _ = self._socket.accept()
+            except OSError:
+                return
+            self.connections += 1
+            threading.Thread(target=self._answer, args=(client,), daemon=True).start()
+
+    def _answer(self, client: socket.socket) -> None:
+        try:
+            with client:
+                request = b""
+                while b"\r\n\r\n" not in request:
+                    chunk = client.recv(4096)
+                    if not chunk:
+                        return
+                    request += chunk
+                for part, gap in zip(self._parts, self._gaps, strict=True):
+                    if self._stopped.wait(gap):
+                        return
+                    client.sendall(part)
+        except OSError:
+            return
+
+    def stop(self) -> None:
+        self._stopped.set()
+        self._socket.close()
+
+
+REPLY_HEAD = b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 11\r\n\r\n"
+REPLY_BODY = b'{"ok":true}'
 
 
 def closed_port() -> int:
@@ -372,6 +433,88 @@ class TimeoutTests(unittest.TestCase):
         clock.now += source_report.PAUSE_AFTER_TIMEOUT_SECONDS + 0.1
         reporter.on_pre_api_request(session_id=SESSION, platform="cron")
         self.assertEqual(silent.connections, 2)
+
+    def test_a_reply_that_drips_is_cut_at_the_time_limit_and_starts_the_pause(self) -> None:
+        # One byte every 0.15 s: no single read times out, the reply as a whole does.
+        reply = REPLY_HEAD + REPLY_BODY
+        slow = SlowRouter([reply[i : i + 1] for i in range(len(reply))], gap=0.15)
+        self.addCleanup(slow.stop)
+        clock = FakeClock()
+        reporter = SourceReporter({source_report.ENV_URL: slow.url}, clock=clock)
+        limit = source_report.DEFAULT_TIMEOUT_SECONDS
+
+        started = time.monotonic()
+        reporter.on_pre_api_request(session_id=SESSION, platform="cron")
+        first = time.monotonic() - started
+        self.assertGreaterEqual(first, limit - 0.05)
+        self.assertLess(first, limit + 0.35)
+        self.assertEqual(slow.connections, 1)
+        self.assertEqual(
+            reporter.pause_until, clock.now + source_report.PAUSE_AFTER_TIMEOUT_SECONDS
+        )
+
+        # The pause holds for both hooks, so the next requests are not delayed again.
+        started = time.monotonic()
+        reporter.on_pre_api_request(session_id=SESSION, platform="cron")
+        reporter.on_pre_auxiliary_call(aux_task="compression")
+        self.assertLess(time.monotonic() - started, 0.1)
+        self.assertEqual(slow.connections, 1)
+
+    def test_a_reply_head_that_comes_late_is_a_timeout(self) -> None:
+        slow = SlowRouter([REPLY_HEAD + REPLY_BODY], gap=1.5)
+        self.addCleanup(slow.stop)
+        clock = FakeClock()
+        env = {source_report.ENV_URL: slow.url, source_report.ENV_TIMEOUT: "0.2"}
+        reporter = SourceReporter(env, clock=clock)
+        started = time.monotonic()
+        reporter.on_pre_auxiliary_call(aux_task="title_generation")
+        self.assertLess(time.monotonic() - started, 0.2 + 0.35)
+        self.assertGreater(reporter.pause_until, clock.now)
+
+    def test_the_reply_body_is_not_waited_for(self) -> None:
+        # The head arrives at once, so the report was taken; the body comes 1.5 s later.
+        late = SlowRouter([REPLY_HEAD, REPLY_BODY], gap=1.5, first_gap=0.0)
+        self.addCleanup(late.stop)
+        reporter = SourceReporter({source_report.ENV_URL: late.url}, clock=FakeClock())
+        started = time.monotonic()
+        reporter.on_pre_api_request(session_id=SESSION, platform="cron")
+        self.assertLess(time.monotonic() - started, 0.2)
+        self.assertEqual(reporter.pause_until, 0.0)
+        self.assertEqual(late.connections, 1)
+
+    def test_an_endless_reply_head_is_cut_by_size(self) -> None:
+        flood = SlowRouter([b"X" * 4096] * 64, gap=0.0)
+        self.addCleanup(flood.stop)
+        reporter = SourceReporter({source_report.ENV_URL: flood.url})
+        started = time.monotonic()
+        reporter.on_pre_api_request(session_id=SESSION, platform="cron")
+        self.assertLess(time.monotonic() - started, source_report.DEFAULT_TIMEOUT_SECONDS + 0.35)
+
+    def test_a_name_that_resolves_outside_loopback_is_not_connected_to(self) -> None:
+        router = FakeRouter()
+        self.addCleanup(router.stop)
+        port = router.server_address[1]
+        outside = [(socket.AF_INET, socket.SOCK_STREAM, 0, "", (NOT_LOOPBACK, port))]
+        env = {source_report.ENV_URL: f"http://localhost:{port}{PATH}"}
+        with (
+            mock.patch.object(socket, "getaddrinfo", return_value=outside),
+            mock.patch.object(socket, "socket") as opened,
+        ):
+            reporter = SourceReporter(env)
+            reporter.on_pre_api_request(session_id=SESSION, platform="cron")
+        opened.assert_not_called()
+        self.assertEqual(router.posts, [])
+        self.assertEqual(reporter.pause_until, 0.0)
+
+    def test_a_name_that_resolves_to_loopback_is_used(self) -> None:
+        router = FakeRouter()
+        self.addCleanup(router.stop)
+        port = router.server_address[1]
+        inside = [(socket.AF_INET, socket.SOCK_STREAM, 0, "", ("127.0.0.1", port))]
+        env = {source_report.ENV_URL: f"http://localhost:{port}{PATH}"}
+        with mock.patch.object(socket, "getaddrinfo", return_value=inside):
+            SourceReporter(env).on_pre_api_request(session_id=SESSION, platform="cron")
+        self.assertEqual(len(router.posts), 1)
 
     def test_a_reply_ends_the_pause_state(self) -> None:
         router = FakeRouter()

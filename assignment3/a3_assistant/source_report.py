@@ -15,10 +15,16 @@ proxy keeps the reports for a bounded time and labels its log lines with them.
 A hook must never delay or fail a model request:
 
 - the address comes from ``A3_ROUTER_SOURCE_URL``; without it nothing is sent;
-- only a plain ``http`` address on this host is used;
-- one report has ``A3_ROUTER_SOURCE_TIMEOUT_SECONDS`` in all (default 0.25 s);
-- after a report that timed out, no report is tried for a pause, so a proxy
-  that hangs costs one timeout and then nothing;
+- only a plain ``http`` address on this host is used, and a name is connected
+  to only where it resolves to a loopback address;
+- one report has ``A3_ROUTER_SOURCE_TIMEOUT_SECONDS`` in all (default 0.25 s):
+  one deadline covers connecting, sending and waiting for the reply head, and
+  it is checked again before every read, so a proxy that answers slowly but
+  steadily is cut off like one that does not answer;
+- the reply body is not read: the proxy stores a report before it writes the
+  first byte of its reply, so the head is enough;
+- after a report that ran out of time, no report is tried for a pause, so a
+  proxy that hangs or crawls costs one time limit and then nothing;
 - a proxy that is down refuses the connection at once;
 - every error is swallowed; the hook returns None.
 
@@ -36,6 +42,7 @@ import json
 import math
 import os
 import re
+import socket
 import threading
 import time
 from collections.abc import Callable, Mapping
@@ -51,6 +58,8 @@ MIN_TIMEOUT_SECONDS = 0.05
 MAX_TIMEOUT_SECONDS = 2.0
 PAUSE_AFTER_TIMEOUT_SECONDS = 5.0
 MAX_SESSION_ID_CHARS = 256
+# The reply head of the proxy is under 200 bytes; reading stops here at the latest.
+MAX_REPLY_HEAD_BYTES = 8192
 
 HOOK_PRE_API_REQUEST = "pre_api_request"
 HOOK_PRE_AUXILIARY_CALL = "pre_auxiliary_call"
@@ -159,28 +168,69 @@ class SourceReporter:
 
 
 def _send(address: Address, body: bytes, timeout: float) -> None:
-    """One POST with ``timeout`` seconds in all. The reply status is not used."""
+    """One POST with ``timeout`` seconds in all. The reply status is not used.
+
+    Raises ``TimeoutError`` when the deadline passes at any step.
+    """
     host, port, path = address
     deadline = time.monotonic() + timeout
     connection = http.client.HTTPConnection(host, port, timeout=timeout)
     try:
-        connection.connect()
-        _limit(connection, deadline)
+        # With a socket in place ``http.client`` does not connect by itself.
+        sock = _connect(host, port, deadline)
+        connection.sock = sock
+        sock.settimeout(_remaining(deadline))
         headers = {"Content-Type": "application/json", "Connection": "close"}
+        # Head and body leave in one ``sendall``, whose timeout covers the whole send.
         connection.request("POST", path, body=body, headers=headers)
-        _limit(connection, deadline)
-        connection.getresponse().close()
+        _read_reply_head(sock, deadline)
     finally:
         connection.close()
 
 
-def _limit(connection: http.client.HTTPConnection, deadline: float) -> None:
-    """Give the next socket step what is left of the time, or stop."""
+def _remaining(deadline: float) -> float:
+    """Seconds left until ``deadline``; ``TimeoutError`` when none are."""
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         raise TimeoutError
-    if connection.sock is not None:
-        connection.sock.settimeout(remaining)
+    return remaining
+
+
+def _connect(host: str, port: int, deadline: float) -> socket.socket:
+    """Connect to the first loopback address of ``host`` that accepts, inside the deadline."""
+    last_error: OSError | None = None
+    for family, kind, proto, _, sockaddr in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM):
+        try:
+            if not ipaddress.ip_address(str(sockaddr[0]).split("%", 1)[0]).is_loopback:
+                continue
+        except ValueError:
+            continue
+        remaining = _remaining(deadline)
+        sock = socket.socket(family, kind, proto)
+        try:
+            sock.settimeout(remaining)
+            sock.connect(sockaddr)
+        except OSError as error:
+            sock.close()
+            last_error = error
+            continue
+        return sock
+    raise last_error or OSError("no loopback address")
+
+
+def _read_reply_head(sock: socket.socket, deadline: float) -> None:
+    """Read until the end of the reply head, the end of the stream, or the deadline.
+
+    The time left is worked out again before every read, so many small pieces
+    cannot add up to more than the deadline.
+    """
+    seen = b""
+    while b"\r\n\r\n" not in seen and len(seen) < MAX_REPLY_HEAD_BYTES:
+        sock.settimeout(_remaining(deadline))
+        piece = sock.recv(1024)
+        if not piece:
+            return
+        seen += piece
 
 
 _REPORTER = SourceReporter()
