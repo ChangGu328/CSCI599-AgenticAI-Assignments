@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-adr0034-run-now-endpoint-20261113.json",
+      "sha256": "15fe360f8dccc2ed26b8ade58d02381f0be018862d223a5ef0e78f5d82569355"
+    }
+  ],
+  "git_commit": "d2149ad5b7ea480acbbaa8ea993a99faec6b3bf0",
+  "id": "01794573418964182000-cbb977a5d26f",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Run-now operator endpoint (ADR 0034 D8 R2) built and tested offline against a fake Hermes API server; interim test that the plugin registers 0 send tools (D9); no live trigger",
+  "timestamp_utc": "2026-11-13T12:36:58.964194+00:00"
+}

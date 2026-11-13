@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-adr0034-privacy-over-window-repair-20261113.json",
+      "sha256": "7513940a74337aece08b9e6ed5e26b8fbbc79e70fe9de1b163bde5bdedda3175"
+    }
+  ],
+  "git_commit": "ac533d9413cecf1a9e6186bb2df6c2da67a10993",
+  "id": "01794565818162714000-4881bda94c05",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Repair of the private-turn-above-the-window rule: the README, the case text and plan rows T-ROUTE-05, T-ROUTE-06 and ROUTE-45 state the lost-route path and the silent-cloud limit; two tests pin them",
+  "timestamp_utc": "2026-11-13T10:30:18.162732+00:00"
+}

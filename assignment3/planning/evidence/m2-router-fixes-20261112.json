@@ -1,0 +1,33 @@
+{
+ "title": "M2 router fixes on branch a3/m2-router-fixes: what was built, how it was reviewed, what is still not met",
+ "recorded_at_utc": "2026-11-12T05:05:00Z",
+ "decision": "planning/decisions/0031-probe-confirmation-deadline-scope-and-source-label.md (agent decision awaiting owner review)",
+ "process": "One implementing agent, three read-only reviewers (correctness, literal criteria, privacy and rules) with 13 findings, one repairing agent. The repairing agent judged 13 of 13 findings real, fixed 11, made 1 test honest and recorded its clause as not met, and left 1 (ADR index text) to the coordinator, who fixed it.",
+ "coordinator_verification": {
+  "pytest": "331 passed, 14623 subtests passed (269 before the change)",
+  "ruff_check": "All checks passed",
+  "ruff_format_check": "109 files already formatted",
+  "mypy": "no issues in 38 source files",
+  "ascii": "14 of 14 changed or new files are ASCII",
+  "tls_smoke": "1 uncredentialed request through the changed TLS path to the cloud endpoint: routed cloud by reasoning_heavy, upstream HTTP 401 relayed in 0.2 s, errorKind cloud_auth_rejected. No sign-in was read or used. This shows the handshake path works; it is not a model turn."
+ },
+ "built": [
+  "Total deadline per call chain: A3_TOTAL_DEADLINE_SECONDS default 95, values above 100 refused; a watchdog shuts the socket at the deadline; offline tests with slow fakes and failover (T-REL-07 offline clause).",
+  "README routing section: 10-row rule table, keyword lists, privacy policy sentence, the cases in which marked private text can reach the cloud as the code behaves, run and switch commands, settings table; doc tests compare each with the code (T-ROUTE-01, T-ROUTE-06, T-ROUTE-08 local half).",
+  "Test assertions added for T-ROUTE-05, T-ROUTE-07, T-ROUTE-09, T-ROUTE-11, T-ROUTE-12.",
+  "Probe confirmation: 2 consecutive failures before local is reported unavailable; probe timeout 5 s to 2 s, retry after a first failure 0.5 s; worst case 30.5 s (fast failure) and 34.5 s (silent host) on a fake clock through the real loop.",
+  "A deadline-cut failover attempt no longer marks local unavailable.",
+  "A local- session is logged as cli_or_cron instead of cli."
+ ],
+ "still_not_met": [
+  "T-ROUTE-10: auxiliary calls return within 10 s is not met with default settings; no limit was added; owner decision (ADR 0031 section 4).",
+  "T-ROUTE-23 and the T-PRO-12 source clause: the proxy cannot tell cron from command-line traffic; no trigger field.",
+  "T-ROUTE-19: the 10 live stop and start trials predate the probe change and must be rerun.",
+  "Whether the 4.5 s confirmation window covers the measured cold-load flap is unknown; the stall length was never measured.",
+  "T-REL-07 deployed clauses and the deployed half of T-ROUTE-08 are owed at M8.",
+  "T-ROUTE-07 second-cloud-model clauses (owner item D2).",
+  "A streamed reply that has started is bounded by the idle timeout, not by the total deadline. No time is reserved for failover.",
+  "Cloud model IDs and the SOCKS value are stated in the README as deployment configuration; no tracked deployment file sets them yet.",
+  "Owner items D1 to D4 are untouched."
+ ]
+}

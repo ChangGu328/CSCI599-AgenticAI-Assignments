@@ -33,16 +33,32 @@ DEFAULTS: dict[str, str] = {
     "A3_LOCAL_REQUEST_TIMEOUT_SECONDS": "120",
     "A3_CONNECT_TIMEOUT_SECONDS": "4",
     "A3_STREAM_IDLE_TIMEOUT_SECONDS": "600",
-    "A3_PROBE_INTERVAL_SECONDS": "30",
+    "A3_TOTAL_DEADLINE_SECONDS": "95",
+    "A3_FIRST_ATTEMPT_MAX_SECONDS": "60",
+    "A3_HELPER_SMALL_PROMPT_TOKENS": "2000",
+    "A3_HELPER_SMALL_LIMIT_SECONDS": "9",
+    "A3_PROBE_INTERVAL_SECONDS": "20",
     "A3_PROBE_TIMEOUT_SECONDS": "5",
+    "A3_PROBE_FAILURE_THRESHOLD": "2",
+    "A3_PROBE_RETRY_SECONDS": "3",
     "A3_TURN_PIN_TTL_SECONDS": "1800",
     "A3_TURN_PIN_MAX_ENTRIES": "512",
+    "A3_TURN_IDLE_FLUSH_SECONDS": "300",
+    "A3_SOURCE_TABLE_TTL_SECONDS": "1800",
+    "A3_SOURCE_TABLE_MAX_ENTRIES": "512",
     "A3_SIMULATE_429": "0",
     "A3_SIMULATE_429_FLAG_FILE": "",
     "A3_BUILD_ID": "dev",
 }
 
+# The probe defaults are chosen together (ADR 0031, numbers set by ADR 0034 item
+# D10): interval + retry + two probe timeouts is the longest a silent host goes
+# unreported, and it must stay inside 35 s (T-ROUTE-19): 20 + 3 + 2 * 5 = 33.
 MAX_PROBE_TIMEOUT_SECONDS = 5.0
+# One proxied call, with its failover, never waits longer than this for a reply
+# to start (T-REL-07); a watchdog enforces it from the proxy handshake to the
+# accepted reply head. A larger setting is rejected.
+MAX_TOTAL_DEADLINE_SECONDS = 100.0
 REASONING_EFFORTS = ("minimal", "low", "medium", "high")
 _TRUE_WORDS = frozenset({"1", "true", "yes", "on"})
 _FALSE_WORDS = frozenset({"", "0", "false", "no", "off"})
@@ -68,10 +84,29 @@ class Settings:
     local_request_timeout_seconds: float
     connect_timeout_seconds: float
     stream_idle_timeout_seconds: float
+    total_deadline_seconds: float
+    # Longest first attempt of a turn without a privacy marker, so that the other
+    # backend still has time (ADR 0034 item D10). Equal to the total deadline when
+    # nothing can be reserved.
+    first_attempt_max_seconds: float
+    # A helper (auxiliary) call whose estimated prompt is below the first value
+    # must start to answer within the second one, or the caller gets the
+    # synthetic message (ADR 0034 item D5). 0 tokens turns the limit off.
+    helper_small_prompt_tokens: int
+    helper_small_limit_seconds: float
     probe_interval_seconds: float
     probe_timeout_seconds: float
+    probe_failure_threshold: int
+    probe_retry_seconds: float
     turn_pin_ttl_seconds: float
     turn_pin_max_entries: int
+    # A turn that got no turn-final reply is closed in the log after this long
+    # without a call (ADR 0034 item D1).
+    turn_idle_flush_seconds: float
+    # How long and how many session reports of the assistant plugin are kept
+    # (ADR 0034 item D8).
+    source_table_ttl_seconds: float
+    source_table_max_entries: int
     simulate_429: bool
     simulate_429_flag_file: str
     build_id: str
@@ -186,6 +221,23 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         )
         budget_tokens = context_tokens
 
+    total_deadline = reader.number("A3_TOTAL_DEADLINE_SECONDS", 0.05, MAX_TOTAL_DEADLINE_SECONDS)
+    first_attempt = reader.number("A3_FIRST_ATTEMPT_MAX_SECONDS", 0.05, MAX_TOTAL_DEADLINE_SECONDS)
+    if first_attempt >= total_deadline:
+        name = "A3_FIRST_ATTEMPT_MAX_SECONDS"
+        fallback = float(DEFAULTS[name])
+        if fallback < total_deadline:
+            reader.problems.append(
+                f"{name}: not below A3_TOTAL_DEADLINE_SECONDS; using default {DEFAULTS[name]!r}"
+            )
+            first_attempt = fallback
+        else:
+            reader.problems.append(
+                f"{name}: not below A3_TOTAL_DEADLINE_SECONDS, and neither is the default "
+                f"{DEFAULTS[name]!r}; no time is reserved for the other backend"
+            )
+            first_attempt = total_deadline
+
     local_model = reader.text("A3_LOCAL_MODEL")
     if not local_model:
         reader.problems.append("A3_LOCAL_MODEL: empty; using the default")
@@ -212,10 +264,21 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         ),
         connect_timeout_seconds=reader.number("A3_CONNECT_TIMEOUT_SECONDS", 0.05, 30.0),
         stream_idle_timeout_seconds=reader.number("A3_STREAM_IDLE_TIMEOUT_SECONDS", 0.05, 7200.0),
+        total_deadline_seconds=total_deadline,
+        first_attempt_max_seconds=first_attempt,
+        helper_small_prompt_tokens=reader.integer("A3_HELPER_SMALL_PROMPT_TOKENS", 0, 10_000_000),
+        helper_small_limit_seconds=reader.number(
+            "A3_HELPER_SMALL_LIMIT_SECONDS", 0.05, MAX_TOTAL_DEADLINE_SECONDS
+        ),
         probe_interval_seconds=reader.number("A3_PROBE_INTERVAL_SECONDS", 0.01, 3600.0),
         probe_timeout_seconds=probe_timeout,
+        probe_failure_threshold=reader.integer("A3_PROBE_FAILURE_THRESHOLD", 1, 10),
+        probe_retry_seconds=reader.number("A3_PROBE_RETRY_SECONDS", 0.01, 3600.0),
         turn_pin_ttl_seconds=reader.number("A3_TURN_PIN_TTL_SECONDS", 1.0, 86400.0),
         turn_pin_max_entries=reader.integer("A3_TURN_PIN_MAX_ENTRIES", 1, 100_000),
+        turn_idle_flush_seconds=reader.number("A3_TURN_IDLE_FLUSH_SECONDS", 0.05, 86400.0),
+        source_table_ttl_seconds=reader.number("A3_SOURCE_TABLE_TTL_SECONDS", 0.05, 86400.0),
+        source_table_max_entries=reader.integer("A3_SOURCE_TABLE_MAX_ENTRIES", 1, 100_000),
         simulate_429=reader.flag("A3_SIMULATE_429"),
         simulate_429_flag_file=reader.text("A3_SIMULATE_429_FLAG_FILE"),
         build_id=reader.text("A3_BUILD_ID") or DEFAULTS["A3_BUILD_ID"],

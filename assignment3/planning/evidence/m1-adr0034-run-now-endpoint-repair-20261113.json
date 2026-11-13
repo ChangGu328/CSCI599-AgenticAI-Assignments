@@ -1,0 +1,113 @@
+{
+ "title": "Repair of the run-now operator endpoint (commit f92591a) after independent review: reply completion, unconfirmed outcome, one log line per answered request, HEAD and scheme case, internal error and start-up key report",
+ "recorded_at_utc": "2026-11-13T12:46:00Z",
+ "adr_item": "ADR 0034 item D8 (run-now option R2 of ADR 0033); repair of planning/evidence/m1-adr0034-run-now-endpoint-20261113.json",
+ "branch": "a3/m1-m3-acceptance",
+ "started_from_revision": "f92591a",
+ "verification_level": "offline only, against labeled test doubles on 127.0.0.1 (the fake Hermes job-run route and a raw-socket peer); no Hermes process, no cron job, no Telegram, no cloud call, no network call other than loopback",
+ "findings": [
+  {
+   "number": 1,
+   "severity": "major",
+   "verdict": "real",
+   "finding": "_reply_complete did not recognise a Content-Length header that was not the last header line, because the pattern ended in '$' under re.M and each earlier line ends in CR LF. With an open socket the endpoint waited the whole time limit and answered 503 although Hermes had received the request.",
+   "reproduced": "New tests failed before the fix: _reply_complete returned False for Content-Length first or in the middle; a raw peer that answered a complete 200 with Content-Length first and kept the socket open gave 503 after the full limit.",
+   "fix": "The pattern allows an optional CR before the line end. The same peer now gives 202 in under 1.5 s with a 3 s limit."
+  },
+  {
+   "number": 2,
+   "severity": "minor",
+   "verdict": "real",
+   "finding": "A time-out or connection loss after the request was sent was logged as run_now_refused / hermes_unavailable and the README did not say the job may have been scheduled.",
+   "fix": "forward_to_hermes raises NoReplyError (an OSError) for any time-out or connection error after the connection was made. The endpoint answers 504 hermes_no_reply and logs kind run_now_unconfirmed with outcome unknown, without source and trigger. 502 hermes_reply_unreadable (already documented as 'the job may have been scheduled') is logged with the same kind. 503 hermes_unavailable now means only that no connection could be made. The README reply table, request block and limits say so, and the limits state that such a run has no run-now mark, so the amended T-PRO-12 clause is not met for it."
+  },
+  {
+   "number": 3,
+   "severity": "minor",
+   "verdict": "real",
+   "finding": "The loopback server answered some requests without a log line (413, Transfer-Encoding 400), and an unknown method got the http.server HTML 501.",
+   "reproduced": "New ServerTest tests failed before the fix with 0 log lines and an HTML body.",
+   "fix": "RunNowEndpoint.refuse(status, word, headers) writes the refused line; the server uses it for every reply it decides itself, and send_error is overridden so that an unknown method gets the JSON 405 method_not_allowed and any other parse failure the JSON 400 invalid_request, each with one line. A body shorter than announced or not read in time is now a 400 with a line. README sentence changed to 'One JSON line per answered request' and names the remaining case without a line."
+  },
+  {
+   "number": 4,
+   "severity": "minor",
+   "verdict": "real",
+   "finding": "HEAD was answered with a body; the Bearer scheme name was matched case-sensitively.",
+   "fix": "A reply to HEAD has the headers and no body. The scheme name is compared in lower case; the key is still compared exactly and in constant time. Both are stated in the README."
+  },
+  {
+   "number": 5,
+   "severity": "minor",
+   "verdict": "real",
+   "finding": "An unexpected internal exception was reported as 503 hermes_unavailable; the start command did not report an operator key equal to API_SERVER_KEY.",
+   "fix": "New reply 500 internal_error. A defect before the forward is logged as run_now_refused; an unexpected exception raised by the forward callable is logged as run_now_unconfirmed, because the forward had started. run_now.key_problems() reports a missing, short or equal operator key and a missing Hermes key without any key value; python -m a3_operator prints its lines."
+  }
+ ],
+ "built": [
+  "src/a3_operator/run_now.py: _CONTENT_LENGTH pattern; NoReplyError; KIND_UNCONFIRMED and UNCONFIRMED_WORDS; replies (500, internal_error) and (504, hermes_no_reply) in REPLY_TABLE; RunNowEndpoint.refuse and _record; case-insensitive scheme name; key_problems.",
+  "src/a3_operator/server.py: every self-decided reply goes through endpoint.refuse; send_error override; short-body check; no body on HEAD; a status line and headers also when no HTTP version was read.",
+  "src/a3_operator/__main__.py: prints key_problems().",
+  "README.md: request block, reply table (two new rows, three changed meanings) and limits block of the section 'Run-now operator endpoint'.",
+  "tests/test_run_now_endpoint.py: two existing tests changed to the new behaviour (the silent peer is now 504 hermes_no_reply / run_now_unconfirmed; a 200 without a job object is logged run_now_unconfirmed), 22 tests added."
+ ],
+ "tests_added": [
+  "ReplyCompletionTest 2: Content-Length on any header line; Content-Length first with an open socket gives 202 at once",
+  "OutcomeUnknownTest 6: received and not answered in time; reply cut short; peer reads and closes; nothing sent stays refused; a non-200 status stays refused; the unconfirmed request counts against the rate limit",
+  "InternalErrorTest 2: forward callable that raises; defect before the forward",
+  "SchemeCaseTest 2: scheme name in any case accepted; key still exact",
+  "KeyProblemsTest 2: each key problem named without a value; the start command calls key_problems",
+  "ServerTest 7 more: log line for 413, Transfer-Encoding, unknown method (JSON 405), a non-HTTP request line (JSON 400), a short body; HEAD without body; one line per answered request",
+  "ReadmeTest 1 more: the README names the unconfirmed kind, the log rule, the scheme rule and the missing run-now mark"
+ ],
+ "test_first_record": "The tests were written before the code. First run of tests.test_run_now_endpoint at f92591a plus the new tests: 65 tests, 18 failures and 5 errors, covering all five findings. After the code and README change: 65 tests, OK.",
+ "checks_after": [
+  {
+   "command": "python3 -m unittest discover -s tests -p \"test_*.py\"",
+   "result": "exit 0; Ran 608 tests, OK (586 before, 22 added)"
+  },
+  {
+   "command": "uv run --frozen ruff check .",
+   "result": "exit 0; All checks passed"
+  },
+  {
+   "command": "uv run --frozen ruff format --check .",
+   "result": "exit 0; 138 files already formatted"
+  },
+  {
+   "command": "uv run --frozen mypy",
+   "result": "exit 0; no issues found in 50 source files"
+  },
+  {
+   "command": "uv run python scripts/workflow.py check --no-record",
+   "result": "exit 0; passed true, 0 issues"
+  },
+  {
+   "command": "PYTHONPATH=src python3 -m a3_operator (port 0, both keys set to the same placeholder of 40 characters)",
+   "result": "reported on standard error that the operator key has the same value as API_SERVER_KEY and the empty allow-list, listened on 127.0.0.1, exit 0 on SIGTERM"
+  }
+ ],
+ "agent_choices": [
+  "A third log kind run_now_unconfirmed (outcome unknown, no source, no trigger) instead of counting a sent-but-unanswered request as refused or as a run-now mark. Counting it as a mark could claim a proactive run that did not happen; counting it as refused hid a possible run.",
+  "New HTTP status words: 504 hermes_no_reply and 500 internal_error. 503 hermes_unavailable is narrowed to 'no connection made'. This changes the reply of the earlier commit for a silent Hermes from 503 to 504.",
+  "502 hermes_reply_unreadable is also logged as run_now_unconfirmed, since its README row already said the job may have been scheduled. 502 hermes_refused (Hermes answered another status, 500 included) stays run_now_refused.",
+  "The endpoint does not ask Hermes afterwards whether the job was scheduled and does not retry; the operator is told to look before sending again.",
+  "On the loopback server an unknown method is answered 405 (not 501) and every other parse failure of http.server (bad request line, bad version, line or headers too long) is answered 400 invalid_request, so the reply table stays small.",
+  "A request without an HTTP version on its request line is answered with an HTTP/1.0 status line and headers.",
+  "Chunked or length-less Hermes replies are not given an own completion rule; they are read until the peer closes or the limit ends, and the README says so."
+ ],
+ "limits": [
+  "Offline only. No live trigger; the real Hermes server was not run, so its header order and whether it closes the connection after 'Connection: close' are still read from source, not observed.",
+  "A run started by Hermes after a run_now_unconfirmed line has no run-now mark; for that run the amended T-PRO-12 clause is not met. This is disclosed, not solved.",
+  "A connection that closes or times out before its request line and headers arrive gets no reply and no log line.",
+  "Wrong-key requests and requests refused by the server itself are not rate limited (unchanged).",
+  "The elapsed-time assertion (under 1.5 s with a 3 s limit) depends on the machine; it was observed passing on this laptop only."
+ ],
+ "still_owed": [
+  "Live trigger against a real Hermes process and the 3 of 3 triggers of T-PRO-12 (needs the bot; M6/M7).",
+  "Measurement of whether a triggered job runs at once or at the next tick.",
+  "Security review of the endpoint in M4, including the unauthenticated log lines the server now writes (log volume under probing).",
+  "Mounting in the web UI (M7); job ids and the operator key secret (M6).",
+  "Planning documents (IMPLEMENTATION_PLAN.md, TEST_PLAN.md) were not edited for the new reply words."
+ ]
+}

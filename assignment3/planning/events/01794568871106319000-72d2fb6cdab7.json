@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-adr0034-turn-final-result-20261113.json",
+      "sha256": "28a21a48bdf33660495d00eae70965d4e4568dfcbd85e8a5d5c43f916eb9f345"
+    }
+  ],
+  "git_commit": "8d4a41c5ce919ae571e7e432c39dcb05541ef703",
+  "id": "01794568871106319000-72d2fb6cdab7",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "ADR 0034 item D1: the router writes exactly one route_result per user turn, with a flush line for turns that never finish; offline tests only",
+  "timestamp_utc": "2026-11-13T11:21:11.106335+00:00"
+}

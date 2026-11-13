@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-adr0034-probe-first-attempt-repair-20261113.json",
+      "sha256": "58c54ddb8a6c21a68401f92b5cd4d213f421d6ca9f199792eb276369b10bc3a4"
+    }
+  ],
+  "git_commit": "56dd3a323f884d4caf8f5e772417e9ce88b8fafe",
+  "id": "01794564608079524000-86247e91a892",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Repair of the first-attempt limit: a local attempt ended by the limit no longer reports local unavailable; README wording and tests for helper and continuation calls",
+  "timestamp_utc": "2026-11-13T10:10:08.079537+00:00"
+}

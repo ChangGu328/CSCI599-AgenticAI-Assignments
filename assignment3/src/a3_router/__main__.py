@@ -10,11 +10,33 @@ from __future__ import annotations
 import signal
 import sys
 import threading
+from collections.abc import Callable
 
-from a3_router.config import load_settings
+from a3_router.config import Settings, load_settings
 from a3_router.server import build_server
-from a3_router.state import HealthProber
+from a3_router.state import HealthProber, RouterState
 from a3_router.upstreams import probe_local
+
+
+def build_prober(
+    settings: Settings,
+    state: RouterState,
+    probe: Callable[[], bool] | None = None,
+    wait: Callable[[float], bool] | None = None,
+) -> HealthProber:
+    """The health prober exactly as the running process uses it.
+
+    Every number comes from the settings. ``probe`` and ``wait`` exist so that a
+    test can time this same object on a fake clock.
+    """
+    return HealthProber(
+        state,
+        probe if probe is not None else (lambda: probe_local(settings)),
+        settings.probe_interval_seconds,
+        settings.probe_failure_threshold,
+        settings.probe_retry_seconds,
+        wait,
+    )
 
 
 def main() -> int:
@@ -32,9 +54,7 @@ def main() -> int:
         )
         return 1
 
-    prober = HealthProber(
-        server.service.state, lambda: probe_local(settings), settings.probe_interval_seconds
-    )
+    prober = build_prober(settings, server.service.state)
     prober.start()
 
     stop = threading.Event()
@@ -49,9 +69,14 @@ def main() -> int:
     )
     sys.stderr.flush()
 
-    stop.wait()
+    # A timed wait, repeated: an untimed wait is left only when the signal lands
+    # on this thread, and the kernel may hand it to another one. Then the handler
+    # never runs and the process ignores SIGTERM until it is killed.
+    while not stop.wait(0.5):
+        pass
     prober.stop(wait=False)
     server.shutdown()
+    # Closing the server also writes the flush line of every turn still open.
     server.server_close()
     return 0
 

@@ -1,0 +1,79 @@
+{
+  "title": "M2 router: probe defaults 20 / 5 / 3 s and the first-attempt limit of ADR 0034 item D10",
+  "recorded_at_utc": "2026-11-13T10:01:00Z",
+  "adr_item": "ADR 0034 item D10: choice 1 option B (probe) and choice 3 option B (time for the failover). Choice 2 (deadline scope) was applied earlier and is not part of this record.",
+  "branch": "a3/m1-m3-acceptance",
+  "parent_revision": "6739c7b",
+  "built": [
+    "src/a3_router/config.py: defaults A3_PROBE_INTERVAL_SECONDS 30 -> 20, A3_PROBE_TIMEOUT_SECONDS 2 -> 5, A3_PROBE_RETRY_SECONDS 0.5 -> 3. The failure threshold (2) and the confirmation logic in state.py are unchanged.",
+    "src/a3_router/config.py: new setting A3_FIRST_ATTEMPT_MAX_SECONDS, default 60. A value not below the total deadline in force is refused with a recorded problem and the default is used. When the default is not below the deadline either (deadline set to 60 s or less), the limit equals the deadline, no time is reserved, and a problem is recorded. Loading never raises.",
+    "src/a3_router/service.py: on a turn with no privacy marker in the latest or an earlier user message, the first attempt gets min(total deadline, request start + limit) as its bound up to the reply head, but only while the other backend passes its gate at that moment. Turns with a marker keep the whole deadline.",
+    "README.md: settings table (one new row, three changed defaults), a new paragraph on the time kept for the failover, the health probe paragraph with the recomputed numbers, one sentence on helper calls.",
+    "planning/TEST_PLAN.md: T-ROUTE-09 criterion amended to the new defaults, citing ADR 0034 item D10; the header note no longer lists T-ROUTE-09 as waiting.",
+    "planning/MILESTONES.md: the M2 note on waiting rows updated and one amendment bullet added. planning/IMPLEMENTATION_PLAN.md: one parenthesis naming the built 20 s default."
+  ],
+  "computed_worst_cases": {
+    "method": "Fake-clock runs of the real probe loop (HealthProber.run built by build_prober from the default settings), 300 stop or start phases per case. Fakes: the probe and the pause between probes. Not a live measurement.",
+    "stop_to_report_refusing_host_seconds": {
+      "formula_bound": 23.0,
+      "largest_simulated": 22.999
+    },
+    "stop_to_report_silent_host_seconds": {
+      "formula_bound": 33.0,
+      "largest_simulated": 32.999
+    },
+    "start_to_report_after_fast_failures_seconds": {
+      "largest_simulated": 19.933
+    },
+    "start_to_report_after_timed_out_probes_seconds": {
+      "largest_simulated": 24.917,
+      "note": "interval plus one 5 s probe that was already running"
+    },
+    "confirmation_window_seconds": "a failure is ridden out when it is over 3 s after a probe that failed fast, and 8 s (confirming probe starts) to 13 s (confirming probe may still answer inside its 5 s) after the start of a probe that timed out; the fake-clock test covers the 8 s edge only",
+    "matches_adr_0033_text": "23 s and 33 s agree with the figures in ADR 0033 item D10 option B"
+  },
+  "tests_added": [
+    "tests/router/test_units.py ConfigTest.test_first_attempt_limit_defaults_to_60_seconds_and_must_be_below_the_deadline (new)",
+    "tests/router/test_units.py ConfigTest: default and fallback assertions changed to 20 / 5 / 3; the worst-case sum asserted equal to 33",
+    "tests/router/test_units.py ProbeConfirmationTest: stall windows expressed from the interval instead of fixed 29 to 32 s; bounds 23.0 and 33.0; one new assertion that a stall ending just before the confirming probe is ridden out",
+    "tests/router/test_integration.py FirstAttemptLimitTest (new, 6 tests): hung local first attempt on a simple turn ends in a cloud answer (streamed and not); hung cloud first attempt ends in a local answer (streamed and not); marker in the latest or an earlier message keeps the whole deadline with 0 cloud requests; no time reserved when the other backend is gated (local unavailable, rate-limit simulation); a fast first attempt untouched; defaults",
+    "tests/router/test_readme.py SettingsDocTest: confirmation-window sentence and ADR 0034 citation checked against the defaults; test_first_attempt_limit_is_described_with_its_default (new)",
+    "tests/test_plan_amendments.py: T-ROUTE-09 added to the amended rows; test_d10_the_probe_defaults_are_the_accepted_ones (new)"
+  ],
+  "test_first_order": "The tests were written first and failed (9 failures and 13 errors in 356 tests) before the code and documents were changed.",
+  "checks_after": {
+    "python3 -m unittest discover -s tests -p test_*.py": "356 tests, OK",
+    "uv run --frozen ruff check .": "All checks passed",
+    "uv run --frozen ruff format --check .": "124 files already formatted",
+    "uv run --frozen mypy": "no issues found in 39 source files",
+    "uv run python scripts/workflow.py check --no-record": "passed true, 0 issues",
+    "ascii": "every changed file passes bytes.isascii()"
+  },
+  "agent_choices": [
+    "Setting name A3_FIRST_ATTEMPT_MAX_SECONDS; ADR 0034 names no variable.",
+    "Privacy marker read as: a marker in the latest or in an earlier user message (the same condition the routing policy uses), on main and helper calls alike. Any such turn keeps the whole deadline.",
+    "The limit is applied only while the other backend passes its gate when the first attempt starts (local reported available; cloud not in a cooldown and not refused by the simulation). With no callable other backend, reserving time has no use and would only cut an answer short. The ADR does not state this condition.",
+    "The limit counts from the arrival of the request, like the total deadline, and bounds the same span: up to the head of the reply.",
+    "The limit applies to a first attempt on either backend, as the ADR text says 'first attempt'; for a cloud first attempt it changes only non-streamed calls, since the cloud first-byte timeout is already 60 s.",
+    "A first local attempt ended by the limit reports local unavailable, the same as a first local attempt ended by the total deadline before this change. The exception for a starved failover attempt is unchanged.",
+    "Refused value: default used when the default is below the deadline; otherwise the limit is set equal to the deadline (no reservation) and one problem is recorded, also when the variable is unset and only the deadline was lowered.",
+    "A cut by the limit is logged as errorKind timeout on the model_call line, like a deadline cut; no new log field was added.",
+    "MILESTONES.md and IMPLEMENTATION_PLAN.md received one-line notes so that they do not contradict the amended row; the task named only README and TEST_PLAN."
+  ],
+  "limits": [
+    "Everything here is offline: unit tests on a fake clock and integration tests against in-process fakes on 127.0.0.1. No Ollama, tailnet, cloud model or deployed instance was called.",
+    "The 60 s limit is an accepted proposal, not a measurement. A local answer, or a non-streamed cloud answer, that would have started after more than 60 s is abandoned and the question is sent to the other backend (asked twice).",
+    "After a first local attempt is cut at 60 s, local is reported unavailable until the next successful probe (up to about 20 s later for a healthy host), so private or simple turns in that span go to the cloud rule for an unavailable local model.",
+    "The integration tests use a limit of 0.5 s and a deadline of 2.0 s; the default pair 60 s and 95 s is asserted only as configuration.",
+    "The 13 s end of the confirmation window (a slow but answering confirming probe) is derived from the settings and stated in the README; no test exercises it.",
+    "Probe latency over the tailnet path is unmeasured; whether 5 s is enough there is owed at M7.",
+    "The T-ROUTE-09 amendment is a disclosed re-decision, not a pass. No milestone was marked."
+  ],
+  "still_owed": [
+    "The 10 live stop and start trials of T-ROUTE-19 with the new defaults 20 / 5 / 3 s (the earlier 10 of 10 result was measured with 30 / 2 / 0.5 s and no longer describes the built defaults).",
+    "A silent-host trial (laptop powered off or tailnet down) that exercises the 5 s timeout path; every failing probe of the earlier trials was an instant refusal.",
+    "A live observation of the first-attempt limit: a hung or very slow local call on a simple turn ending in a cloud answer.",
+    "T-REL-07 deployed clause (5 of 5 turns under 120 s) at M8.",
+    "T-ROUTE-10 and T-ROUTE-11 row amendments, which wait for other ADR 0034 items."
+  ]
+}

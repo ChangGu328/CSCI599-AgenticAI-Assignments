@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-m3-adr0034-plan-amendments-20261113.json",
+      "sha256": "2683408ed84945ab5e823a9d42568550fa6e64dce16c0eeef56f0fcd5825fb9f"
+    }
+  ],
+  "git_commit": "239c731bac372a58d8aaedfa707c2ff39d6d4841",
+  "id": "01794563356333076000-56d0d99a76c5",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Apply the ADR 0034 plan amendments (T1, T2, T3, D7, D8, D9, D10 deadline scope) and track the gemma4-a3:e2b-mlx Modelfile",
+  "timestamp_utc": "2026-11-13T09:49:16.333091+00:00"
+}

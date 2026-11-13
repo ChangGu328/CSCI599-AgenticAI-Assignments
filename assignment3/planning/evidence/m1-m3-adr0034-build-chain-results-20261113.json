@@ -1,0 +1,661 @@
+{
+  "title": "ADR 0034 build chain: package reviews, repairs and the final cross-package check",
+  "recorded_at_utc": "2026-11-13T12:57:39Z",
+  "branch": "a3/m1-m3-acceptance",
+  "head_checked_by_final_review": "971f0e3",
+  "source": "Return values of the agents of the build chain (9 packages, each built, reviewed and, where the review found a major problem, repaired; then one read-only final check). Copied by the coordinating agent with local paths shortened. The coordinating agent re-ran the five local checks on the tree after its own document edits (608 tests OK, ruff, format, mypy and workflow check passed) and did not repeat the reviews.",
+  "not_built": "ADR 0034 item D2 (NVIDIA NIM): no spike, no code.",
+  "meaning": "Offline work against fakes only. No exit clause of M1 to M3 is passed by this record. Minor review findings of packages without a repair commit are open.",
+  "coordinator_edits_after_final_check": [
+    "README.md, AGENTS.md and planning/MILESTONES.md now state that M0 to M3 are marked complete with carried clauses (final finding 1) and M4, M7 and M8 carry a line pointing to ADR 0035.",
+    "README.md: failover flag on held lines and the reason label after a first-attempt cut (final findings 3 and 4), the settings table (finding 5), and the large-helper-call exception (finding 6) are stated.",
+    "Not changed: final finding 2 (oversized private turn served locally when the cloud cannot be called), finding 7 (no TEST_PLAN row for the first-attempt limit), and the agent readings in finding 8; they need the owner."
+  ],
+  "packages": [
+    {
+      "package": "plan-amendments",
+      "build_commit": "fa12d36",
+      "repair_commit": null,
+      "review_findings": [
+        {
+          "severity": "minor",
+          "file": "assignment3/planning/IMPLEMENTATION_PLAN.md",
+          "problem": "The assumption-table gate A-7 (line 529) still reads \"20 of 20 unapproved send attempts blocked across API server and cron; blocked reply in under 5 s\", the wording ADR 0034 item T1 replaced. The same commit did amend the sibling gate A-23 (T2 wording, citing ADR 0034) in that table, so the table is now half amended. The table's lead sentence \"Rows below keep their M0 wording\" (line 519) is also no longer true after the A-23 edit."
+        },
+        {
+          "severity": "minor",
+          "file": "assignment3/planning/REQUIREMENTS.md",
+          "problem": "REQUIREMENTS.md defines its Milestone cell as \"the milestones in which the named checks run\". After the D9 move, six more requirement rows disagree with the check rows: PRO-20 (M3, M8; checks now M3, M4, M7, M8), SEC-27 (M3, M4; now also M7), SEC-30 (M3 only; its single check T-SEC-18 now runs at M3, M4, M7 and the static check it traces is the M7 clause), SKILL-03, SKILL-05 and SKILL-08 (missing M6). I measured 17 mismatched rows at the parent 239c731 and 23 at fa12d36. The \"Requirement rows with a check in this milestone\" counts of M4, M6 and M7 in MILESTONES.md are stale for the same reason. The builder disclosed this in limits and still_owed; ADR 0034 item D9 lists only milestones.json, MILESTONES.md and the Milestone cells, and the package file list excluded REQUIREMENTS.md, so it is not a defect of this commit but must be decided before the merge is called consistent."
+        },
+        {
+          "severity": "minor",
+          "file": "assignment3/README.md",
+          "problem": "README line 291-293 states as fact that gemma4-a3:e2b-mlx \"is a variant created from that tag which adds num_ctx 65536 and nothing else\". The stored capture does not support \"created from that tag\" or \"nothing else\": the Modelfile Ollama prints says FROM gemma4-a3:e2b-mlx, and the printed Modelfile (TEMPLATE {{ .Prompt }}, RENDERER gemma4, PARSER gemma4, CAPABILITY lines) was captured for the variant only, so template, renderer and capability directives of the base were never compared; ADR 0033 also records that the two digests differ. The same paragraph ends with the correct limit (\"does not prove which file created the installed variant\"), so the paragraph contradicts itself rather than hides the gap."
+        },
+        {
+          "severity": "minor",
+          "file": "assignment3/planning/TEST_PLAN.md",
+          "problem": "ADR 0034 item D9 requires \"an interim offline test that the plugin registers 0 send tools\". The T-SEC-18 row and the MILESTONES.md M3 note cite the existing tests/test_skill_manifest.py::test_no_tool_sends_email as that test. That test only asserts that no name in manifest.all_tools() contains the substring \"send\"; it does not inspect what register() registers and a send-capable tool with another name (for example gmail_deliver or a draft tool with a send flag) passes it. The row words it accurately (\"0 tools with `send` in the name\") and the builder listed the limit, so this is an owed item, not a false claim: the D9 interim test as the ADR words it is still not built."
+        },
+        {
+          "severity": "minor",
+          "file": "assignment3/planning/TEST_PLAN.md",
+          "problem": "Two small accuracy points in amended rows. (1) T-SEC-18 M7 clause reads \"0 auto-reply send paths enabled, by the static check on the tracked deployed configuration\"; the words after the comma are new, while the row and MILESTONES.md say \"text and thresholds unchanged\" (the addition follows ADR 0033 D9 option A and does not change the threshold). (2) T-SEC-19 says \"blocked turns took 11.4 s and 13.1 s on 2026-11-11\" directly after \"across API server and cron\"; ADR 0022 and ADR 0033 record the 13.1 s turn as a CLI turn, not cron, one turn each on the local model."
+        },
+        {
+          "severity": "minor",
+          "file": "assignment3/tests/test_plan_amendments.py",
+          "problem": "check_rows() silently drops any TEST_PLAN.md row that does not split into exactly 6 cells, and the test never asserts the row count. Today it parses 163 rows (137 T-, 26 GT-), which matches the header, so nothing is missed now; but test_milestone_cells_match_milestones_json cannot fail for a row that a later edit breaks with an unescaped pipe. The remaining tests are string-presence tests on documents: they can fail, and they prove wording only, which the module docstring states."
+        }
+      ],
+      "repair_summary": null,
+      "repair_limits": null,
+      "still_owed": [
+        "T1: two timestamps in the M4 guard log and the 20-attempt run on the M4 gate.",
+        "T2: a record judging the stored 2026-11-12 tick numbers against the amended T-PRO-14; the other T-PRO-14 clauses.",
+        "T3: optional test of the recipe by re-creating the variant from the tracked Modelfile (changes a model, needs the owner's approval).",
+        "T4: all of it (keep-alive across a restart, warm-up step in the runbook, no tool definitions on local simple_task turns, the rerun under recording conditions).",
+        "D7: offline watcher test with a skipped slot and a live run of 3 consecutive change polls (M6); gateway start alignment in the entrypoint (M7).",
+        "D8: operator endpoint with key handling and tests, plugin hook and router table with expiry, the M4 security review, the Telegram parts; the T-PRO-12 Method cell and the README 'Log source labels' text once built.",
+        "D9: the three moved clauses themselves at M4, M6 and M7; the remaining M3 clauses (owner originality statement, draft through the tool still unsent after 10 minutes).",
+        "D10: probe defaults 20/5/3 with the T-ROUTE-09 row edit and fake-clock tests; the 60 s first-attempt setting with tests and a README line; the rerun of the 10 stop and start trials.",
+        "Row edits left to later steps: T-ROUTE-10 (D5), T-ROUTE-11 (D6), T-ROUTE-09 (D10 probe).",
+        "D1, D2, D3, D4, D5, D6: code, tests and README text, not part of this package.",
+        "Coordinator or owner decision: whether REQUIREMENTS.md Milestone cells and the MILESTONES.md requirement counts should follow the D9 move.",
+        "Clean-up of the stale lines listed under limits (README 'Not built or not decided', IMPLEMENTATION_PLAN.md header ADR list, the '21 exit checks' note)."
+      ],
+      "build_limits": [
+        "Documents only: no clause of M1 to M3 is met by this commit. T1, T2, the T-PRO-12 wording and the T-REL-07 wording are disclosed re-readings after a miss or an unmet clause, and an auditor may not count them as met.",
+        "The ollama capture does not prove that the installed variant was created from gemma4:e2b-mlx: the Modelfile Ollama prints says FROM gemma4-a3:e2b-mlx. It shows only that the two tags share architecture, parameter count and quantization and differ in listed parameters by num_ctx 65536.",
+        "The tracked Modelfile was written from the reported parameters; the installed variant was not re-created from it, so the recipe is untested. ollama list and ollama ps were not run, so there are no IDs, digests or served context in this capture.",
+        "The cited interim send-tool test matches tool names containing 'send'. It does not cover Hermes built-in channels and does not count registrations.",
+        "The D7 scheduler rules are design text. Rule 3 (daily jobs unaffected) is taken from ADR 0033 and is untested.",
+        "REQUIREMENTS.md Milestone cells and the 'Requirement rows with a check in this milestone' counts do not reflect the D9 move.",
+        "Stale lines outside this package were left: README 'Not built or not decided' still calls D1 to D4 open; the IMPLEMENTATION_PLAN.md header lists ADRs only up to 0030; the MILESTONES.md M1 note says '21 exit checks' beside a list of 20.",
+        "The 'files' digests in the evidence JSON are a snapshot at this commit; later steps will change those documents."
+      ]
+    },
+    {
+      "package": "probe-and-first-attempt",
+      "build_commit": "56dd3a3",
+      "repair_commit": "b06ac9d",
+      "review_findings": [
+        {
+          "severity": "major",
+          "file": "assignment3/src/a3_router/service.py",
+          "problem": "The first-attempt limit changes when private text reaches the cloud, indirectly, although ADR 0033 D10 choice 3 option B was accepted on the stated reason that it 'does not change when private text leaves the laptop', and the new README paragraph says 'the moment at which private text may leave for the cloud is unchanged'. A first local attempt of a NON-private turn that is cut by the new limit (deadline_cut is true, attempts == 1, so not 'starved') calls state.mark_local_down() in _attempt_failed. Before this commit a local answer that started between 60 s and 95 s succeeded and local stayed available; now it is cut at 60 s and local is reported unavailable until the next successful probe (up to about 20 s). The builder disclosed the down-report as an agent choice, but it is not the most conservative reading for privacy and the README sentence overclaims. No new named case is created (it falls under private_turn_local_unavailable / private_turn_local_failed, 'a failed local call of any request'), but the listed case now triggers on a healthy, slow local model. Needs either an owner decision or the conservative variant (a cut by the limit, as opposed to the deadline or a backend timeout, does not report local unavailable), and in any case the README sentence must be qualified."
+        },
+        {
+          "severity": "minor",
+          "file": "assignment3/src/a3_router/service.py",
+          "problem": "The limit is also applied to a cloud first attempt (disclosed agent choice; ADR 0033 motivates option B only with a hung local call and the 48.09 s local cold load). For a non-streamed cloud call the whole reply, not its start, must now arrive inside 60 s whenever local is reported available (first_byte = max(60, 600) and _read_head reads the whole JSON body under the passed deadline). A healthy non-streamed cloud answer that completes between 60 and 95 s was returned before and is now abandoned and re-asked of the small local model with 35 s left."
+        },
+        {
+          "severity": "minor",
+          "file": "assignment3/README.md",
+          "problem": "Wording of the new 'Time kept for the failover' paragraph is inexact in two places. (1) 'a local or non-streamed cloud answer that would have started after more than 60 s is abandoned': for non-streamed calls on either backend the limit covers the whole reply (the same paragraph group says 'A non-streamed reply is covered whole'), so an answer that started in time but finished after 60 s is abandoned too. (2) 'when the deadline itself is set to 60 s or less, no time is reserved, and the proxy reports that at start': false when the limit is also set below that deadline."
+        },
+        {
+          "severity": "minor",
+          "file": "assignment3/tests/router/test_integration.py",
+          "problem": "Test gaps against claims in the evidence file. The evidence and the builder state the privacy exemption holds 'on main and helper calls alike', and the limit applies to pinned continuation calls, but FirstAttemptLimitTest has no helper-call case (with or without a marker) and no continuation-call case; removing the exemption for helper calls would not fail any test. Integration timing is proved only with 0.5 s / 2.0 s; the 60 s / 95 s pair is asserted only as configuration (disclosed). The 13 s end of the confirmation window is untested (disclosed)."
+        },
+        {
+          "severity": "minor",
+          "file": "assignment3/planning/evidence/m2-adr0034-probe-first-attempt-20261113.json",
+          "problem": "The hashed evidence file and its event carry stale details (already disclosed by the builder, cannot be edited): parent_revision 6739c7b and event git_commit 6739c7b, while the commit's parent is e6b099f; 'ruff format: 124 files already formatted' while the rerun reports 126. The sha256 in the event matches the file. A follow-up evidence note would be the only allowed correction."
+        },
+        {
+          "severity": "minor",
+          "file": "assignment3/planning/MILESTONES.md",
+          "problem": "The M2 note added here says the T-ROUTE-09 defaults are proved on a fake clock only and the 10 live trials are owed again, while the concurrent commit e6b099f (ADR 0035, not part of this package) marks M1 to M3 complete. Not caused by this package, but the branch now holds both statements; the coordinator must make sure ADR 0035's open-clause list covers the owed T-ROUTE-19 rerun and the owed live observation of the first-attempt limit. Also planning/IMPLEMENTATION_PLAN.md still says 'reflected within about 30 seconds' as the target next to the new 20 s parenthesis (still true as a target, not a defect)."
+        }
+      ],
+      "repair_summary": "Repair of \"probe-and-first-attempt\" committed as b06ac9d on a3/m1-m3-acceptance (new commit, nothing amended, nothing pushed). Verdicts on the six review findings: (1) major, REAL, fixed: a local attempt ended by the first-attempt limit (deadline cut while the bound in force was earlier than the total deadline) no longer calls mark_local_down, so the next private turn stays local; a first local attempt that used the whole deadline, or hit the local model's own timeout, still reports local unavailable. src/a3_router/service.py (_attempt_failed takes limit_cut). The README overclaim sentence was replaced and the \"Failed local calls\" paragraph now names two exceptions. (2) minor, real as a description, behavior KEPT: the limit still applies to cloud first attempts because ADR 0034 D10 says \"first attempt\" without naming a backend; narrowing it would be a decision the owner did not make. README now states the consequence and that this reading is not separately owner-confirmed. (3) minor, REAL, fixed: README now says a streamed reply must start and a non-streamed reply on either backend must be complete within the limit, and \"deadline set to 60 s or less and no lower limit is set\". (4) minor, REAL, partly fixed: helper-call and pinned-continuation cases added (with and without marker); 60/95 s integration timing and the 13 s end of the confirmation window remain untested. (5) minor, REAL: the old hashed evidence was not edited; the correction (parent e6b099f, 126 files, superseded agent choice) is in the new evidence file planning/evidence/m2-adr0034-probe-first-attempt-repair-20261113.json, event planning/events/01794564608079524000-86247e91a892.json. (6) minor, real but outside this package, not changed: read-only check of ADR 0035 found rows 17-19 (T-ROUTE-19 rerun) and row 109 (T-ROUTE-09 \"failed local call marks local down at once\"), but no row for a live observation of the first-attempt limit.",
+      "repair_limits": [
+        "Offline only: in-process fakes on 127.0.0.1 with limit 0.5 s and deadline 2.0 s; the default 60 s / 95 s pair is asserted as configuration only.",
+        "New cost of the fix: a local model that accepts calls but never answers while /api/tags still answers is no longer reported unavailable by the limit cut, so every turn without a marker waits the full 60 s before the cloud is asked, until a probe or another local failure reports it.",
+        "Kept (finding 2): a healthy non-streamed cloud answer completing between 60 and 95 s is abandoned and re-asked of the local model with 35 s left.",
+        "The 13 s end of the probe confirmation window is still untested.",
+        "The README statement that the limit adds no case in which private text leaves for the cloud is shown for the reproduced scenario and for marked helper and continuation calls, not proved for every interleaving.",
+        "The clause 'a failed local call marks local down at once' (T-ROUTE-09, ADR 0035 row 109) now has a second exception; TEST_PLAN/MILESTONES rows were not amended by this package.",
+        "No milestone marked; no ADR created or edited; nothing pushed."
+      ],
+      "still_owed": [
+        "Owner answer on finding 2: first-attempt limit for both backends (built) or for local first attempts only.",
+        "Owner awareness/decision that T-ROUTE-09 'a failed local call marks local down at once' has a second exception (limit cut), and a matching plan-row note if the coordinator wants one.",
+        "A carried-forward open-clause row for a live observation of the first-attempt limit: ADR 0035 has none (it does carry the T-ROUTE-19 rerun in rows 17-19).",
+        "Reconciliation of 'M1 to M3 complete' (ADR 0035) with the MILESTONES M2 note that the T-ROUTE-19 live trials are owed again; coordinator's task.",
+        "The 10 live stop and start trials of T-ROUTE-19 with 20/5/3 s, a silent-host trial, and a live observation of the limit.",
+        "Integration timing with the real 60 s / 95 s defaults and a test of the 13 s end of the confirmation window."
+      ],
+      "build_limits": [
+        "Everything is offline: fake-clock unit tests and in-process fakes on 127.0.0.1. No Ollama, tailnet, cloud model or deployed instance was called.",
+        "The 60 s limit is an accepted proposal, not a measurement. A local answer, or a non-streamed cloud answer, that would have started after more than 60 s is abandoned and the question is asked again of the other backend.",
+        "After a first local attempt is cut at 60 s, local is reported unavailable until the next successful probe (up to about 20 s for a healthy host), so private or simple turns in that span take the local-unavailable cloud rule.",
+        "Integration tests use a 0.5 s limit and a 2.0 s deadline; the default pair 60 s / 95 s is asserted only as configuration.",
+        "The 13 s end of the confirmation window (a slow but answering confirming probe) is derived from the settings and stated in the README; no test exercises it. The fake-clock test covers the 8 s edge.",
+        "Probe latency over the tailnet path is unmeasured; whether 5 s is enough there is owed at M7.",
+        "The T-ROUTE-09 amendment is a disclosed re-decision, not a pass.",
+        "The hashed evidence file has two stale details: it records parent_revision 6739c7b and '124 files already formatted', while the actual commit parent is e6b099f and the final format check reported 126 files, because another writer committed during this step. The file is hashed by its event and was not edited.",
+        "The M2 note I added to planning/MILESTONES.md says the live trials are owed; the concurrent commit e6b099f marks M1 to M3 complete in STATUS. I did not reconcile the two; that is outside this package."
+      ]
+    },
+    {
+      "package": "privacy-over-window",
+      "build_commit": "ac533d9",
+      "repair_commit": "756070f",
+      "review_findings": [
+        {
+          "severity": "major",
+          "file": "src/a3_router/policy.py",
+          "problem": "New undocumented path by which marked text reaches the cloud mid-turn. The README case private_turn_exceeds_local_window says the size is read 'on its first call', and the new README bullet says 'A marked turn that starts inside the working window and grows past it during its tool calls stays on the local model'. That holds only while the turn pin lives. service._resolve_turn gives a continuation call a fresh decide() whenever the pin is gone (A3_TURN_PIN_TTL_SECONDS 1800, eviction at A3_TURN_PIN_MAX_ENTRIES 512, or a proxy restart), and _base_rule now sends that re-decided marked call to the cloud. Before ac533d9 the same re-decision stayed local as privacy_sensitive, so this path is introduced by the commit. T-ROUTE-06 requires '0 undocumented cases'; no test covers pin loss with the new rule. Fix is either wording (case text, README bullet, PRIVATE_TEXT_CLOUD_CASES entry say 'on the call that decides the turn, normally the first; a later call when the pin is lost') plus a test, or a code decision the owner has not made (do not build it without asking)."
+        },
+        {
+          "severity": "minor",
+          "file": "README.md",
+          "problem": "README bullet 'When the cloud cannot be called ... or its call fails, the proxy tries the local model with the same oversized prompt, as it does for every cloud-bound turn' is not true for a cloud attempt that fails by running out of time. service.handle_responses exempts every marked turn from A3_FIRST_ATTEMPT_MAX_SECONDS, so a cloud-first marked turn (this new rule) gives the cloud the whole 95 s and leaves nothing for the local model, unlike an unmarked long_context turn. The existing test test_private_turn_above_the_window_when_the_cloud_cannot_answer covers only the refused and status:500 cases, not a slow cloud. Either state the limit in the README or let the owner decide whether the exemption should apply only to local-first marked turns (not decided by ADR 0034)."
+        },
+        {
+          "severity": "minor",
+          "file": "planning/TEST_PLAN.md",
+          "problem": "Plan sentences left untrue by the new rule and not amended: T-ROUTE-05 criterion (TEST_PLAN.md line 96) and requirement ROUTE-45 (planning/REQUIREMENTS.md line 148) both still say a privacy marker in the latest or any earlier user message 'routes the turn as privacy_sensitive (local up) or privacy_sensitive_local_unavailable (local down)' with no size condition. The package named only T-ROUTE-06 and T-DOC-05; the builder disclosed that REQUIREMENTS.md was not touched but did not mention T-ROUTE-05."
+        },
+        {
+          "severity": "minor",
+          "file": "planning/evidence/m2-adr0034-privacy-over-window-20261113.json",
+          "problem": "recorded_at_utc is 2026-11-13T10:20:00Z, but the event that hashed this file (planning/events/01794565180105189000-9a8d2726fdaa.json) has timestamp_utc 10:19:40, so the file's own time is 20 s after it was recorded: a rounded or estimated value, not a clock reading. The file is immutable now; a correction would need a new evidence file. Content claims otherwise match what I found (373 tests OK, limits and still-owed items stated, D4 measured turn listed as owed)."
+        }
+      ],
+      "repair_summary": "Repair of the four review findings on ac533d9 (privacy-over-window), all four verified real, none rejected. No routing code changed; the fix is wording plus tests, on branch a3/m1-m3-acceptance, new commit (not amended), nothing pushed.\n\n1 (major, real): a marked turn whose remembered route (turn pin) is lost is decided again and, if it has grown past the working window, goes to the cloud mid-turn. Reproduced in a new integration test (window 2000, A3_TURN_PIN_MAX_ENTRIES=1). Fixed by wording: the case text of private_turn_exceeds_local_window in src/a3_router/policy.py and the README now say the size is read \"on the call that decides the turn\", normally the first, a later call when the route is no longer remembered. README gained a bullet on the lost-route path (TTL 1800 s, 512 routes, not kept across a restart, new requestId, local reasoning items not removed) and T-ROUTE-06 names it.\n\n2 (minor, real): a marked cloud-first turn is exempt from the first-attempt limit, so a cloud that never answers uses the whole deadline and local is not tried. Reproduced in a new test (streamed and non-streamed, with the unmarked long_context control). README now states the limit with the default numbers and says \"fails with an error\".\n\n3 (minor, real): T-ROUTE-05 (planning/TEST_PLAN.md) and ROUTE-45 (planning/REQUIREMENTS.md) now carry the size condition and cite ADR 0034 item D3.\n\n4 (minor, real): the earlier evidence file's recorded_at_utc was an estimate. It is immutable and left as is; the new evidence file planning/evidence/m2-adr0034-privacy-over-window-repair-20261113.json records the correction and its own time was read from the clock (2026-11-13T10:30:18Z). Event: planning/events/01794565818162714000-4881bda94c05.json.",
+      "repair_limits": [
+        "Offline only, fake backends on 127.0.0.1. The lost-route test uses eviction with room for 1 route; expiry after the TTL and a proxy restart reach the same re-decision in the code but are not exercised end to end.",
+        "The two new integration tests pin present behavior; they do not show that the behavior is the wanted one. Marked text can still reach the cloud mid-turn through the lost-route path: it is documented now, not prevented.",
+        "A call decided again after a lost route is sent without the treatment a logged failover applies (the other backend's reasoning items are not removed). This holds for every re-decided turn and predates ac533d9; whether the real cloud accepts such a request is untested.",
+        "A marked turn above the window with a silent cloud still ends in the synthetic unavailable reply after the whole 95 s deadline on a non-streamed call. Documented, not changed.",
+        "The earlier evidence file's estimated timestamp cannot be corrected in place; only the new evidence file notes it.",
+        "The ledger event was recorded before the commit, so it carries the parent revision with a dirty flag."
+      ],
+      "still_owed": [
+        "Owner decision: should a marked turn that began on the local model stay local when its route is lost and it is decided again above the working window?",
+        "Owner decision: should the exemption from A3_FIRST_ATTEMPT_MAX_SECONDS apply only to marked turns whose first attempt is the local model?",
+        "ADR 0034 item D4: one measured local turn near 30000 estimated tokens on the laptop.",
+        "T-DOC-05 and T-ROUTE-06 at M10 on the deployed instance, including one deployed log line with reason privacy_sensitive_exceeds_local_window.",
+        "A live turn of the rule against the real cloud backend and the real Ollama.",
+        "planning/STATUS.md and the open-clause rows of ADR 0035 were not touched; no milestone was marked."
+      ],
+      "build_limits": [
+        "Offline only: fake cloud and fake Ollama on 127.0.0.1; integration tests use a window of 2000 and budget of 1500. The default 32768 is exercised in the pure policy function only.",
+        "Prompt size is an estimate (characters / 4). A marked prompt whose real token count exceeds 32768 while its estimate does not stays local; the half-of-65536 margin is the only protection and is unmeasured.",
+        "No local latency exists between 24000 and 32768 estimated tokens; a marked turn in that range goes local with the whole 95 s deadline and may still end in the synthetic unavailable reply.",
+        "A marked turn above the window is still tried on the local model when the cloud is refused or fails; local behaviour with such a prompt is untested.",
+        "A marked turn that grows past the window inside its tool loop stays on the local model.",
+        "This is one more documented case in which user-marked private text reaches the cloud; a grader expecting marked text never to leave may object.",
+        "The 'half' statement holds for the defaults and the tracked Modelfile only; the doc test checks those, not a deployment's settings.",
+        "D4 is README/plan wording only; no code changed for it and it is not a pass of anything measured.",
+        "The integration and README tests were written in the same edit step as the policy change; their failing state was verified afterwards by restoring policy.py from HEAD, not strictly before the code existed."
+      ]
+    },
+    {
+      "package": "helper-limit",
+      "build_commit": "11039e9",
+      "repair_commit": null,
+      "review_findings": [
+        {
+          "severity": "minor",
+          "file": "assignment3/planning/evidence/m2-adr0034-helper-limit-20261113.json",
+          "problem": "The evidence file overstates the test count: tests_added says \"HelperLimitTest (11 tests)\", but the class has 10 test methods (python3 -m unittest tests.router.test_integration.HelperLimitTest reports \"Ran 10 tests\"). The cases listed in the same sentence also add up to 10 with the fixture test. The total of 392 tests is correct."
+        },
+        {
+          "severity": "minor",
+          "file": "assignment3/tests/router/test_integration.py",
+          "problem": "No test covers a small helper call that carries a privacy marker, although the README (\"with or without a marker\") and the evidence agent_choices state that the limit applies to it and that it adds no path to the cloud. Every HelperLimitTest case uses fakes.title_request(SIMPLE). I ran an ad hoc probe from the scratchpad (not committed): a private title call on a slow local fake returns held at 0.5 s with 0 cloud requests and local still reported available, streamed and non-streamed, also with A3_FIRST_ATTEMPT_MAX_SECONDS below the helper limit. The behaviour is correct today but unguarded."
+        },
+        {
+          "severity": "minor",
+          "file": "assignment3/README.md",
+          "problem": "The Helper limit paragraph says \"a small helper call does not wait longer than the limit for a reply to start in either state\". The reliability paragraph above it (line 414) and the open_upstream docstring say the name lookup and TCP connect of a direct connection are outside the watchdog; open_socket uses socket.create_connection((host, port), timeout=...), whose timeout does not bound the name lookup. The helper sentence is therefore stronger than what the code guarantees for the cloud leg. Not reproduced live (no non-loopback calls allowed); it follows from the code and the README's own limit."
+        },
+        {
+          "severity": "minor",
+          "file": "assignment3/tests/router/test_integration.py",
+          "problem": "In test_with_default_settings_the_limit_is_9_seconds_below_2000_tokens the two loops compare literal numbers (274, 270, 5292, 6817) with the default threshold. They repeat the assertEqual on 2000 just above and read nothing from the evidence file, so they add no check of their own; 274 is also not a value the README or TEST_PLAN cites (they say \"about 270\")."
+        }
+      ],
+      "repair_summary": null,
+      "repair_limits": null,
+      "still_owed": [
+        "A live run of T-ROUTE-10 as amended: real title and compression calls through Hermes with local up and down, limit at its default.",
+        "An observation of what Hermes does with the synthetic message as a title or summary.",
+        "An offline fixture with the real compression-call shape.",
+        "Owner view on whether a streamed small helper call should also be bounded after its reply has started (not decided in ADR 0034; current behaviour bounds the reply start only).",
+        "T-ROUTE-11 (item D6) is outside this package and still not amended.",
+        "No milestone was marked; nothing was pushed."
+      ],
+      "build_limits": [
+        "Tested offline against fake backends only; the limit was not run against Ollama, the cloud backend or Hermes.",
+        "For a streamed helper call the 9 s covers only the time until the reply starts. The measured title times (7.03 s and 5.88 s) are whole-call times, so a streamed title call can still return after 9 s or 10 s. Non-streamed replies must be complete within the limit.",
+        "What Hermes does when a title or compression call returns the synthetic message has not been observed; a session title can read as the unavailable message.",
+        "2000 tokens and 9 s are owner-accepted proposals, not measurements. The slower measured title call leaves 1.97 s on a warm model; a cold model was not measured against the limit.",
+        "A local model that accepts small helper calls and never answers costs the full limit on each such call until the probe or another local failure reports it.",
+        "The token estimate is characters / 4, not a tokenizer count.",
+        "The amended T-ROUTE-10 clause is a disclosed re-decision after a miss, not a pass. As first written (every auxiliary call within 10 s) it stays missed for compression calls (34.39 s and 10.33 s).",
+        "The large-helper offline case uses a title-shaped body with a long input, not a captured compression body."
+      ]
+    },
+    {
+      "package": "no-tools-simple-local",
+      "build_commit": "b52b3ee",
+      "repair_commit": null,
+      "review_findings": [
+        {
+          "severity": "minor",
+          "file": "planning/TEST_PLAN.md",
+          "problem": "Plan rows still describe local measurements as \"full agent turns with tools\" (T-ROUTE-15 line 76, T-DOC-04 line 223), and T-ROUTE-17 asks for a local turn with a tool round trip. After b52b3ee a simple_task turn on the local model carries no tools, so a T-ROUTE-15 rerun or a T-DOC-04 measurement that uses simple prompts is no longer a turn \"with tools\". The builder left TEST_PLAN.md unedited and the README only says the latency effect is not yet measured; nothing tells the person doing the owed rerun that the measured condition changed. Not a defect of the code and inside what ADR 0034 T4 accepted, but the rerun evidence must disclose it (or a row note must be added by a later step), otherwise a pass on simple prompts would read as a pass of the unchanged row."
+        },
+        {
+          "severity": "minor",
+          "file": "src/a3_router/rewrite.py",
+          "problem": "The guard holds_tool_items recognises only input items of type function_call and function_call_output (TOOL_ITEM_TYPES). I ran build_local_body(..., omit_tools=True) on requests whose input holds custom_tool_call, custom_tool_call_output, mcp_call or item_reference items, and on a request with previous_response_id: in all five the tool fields were removed. This is the literal reading of the task (it names exactly those two types), and non-function tools were already dropped on the local route before this commit, so it is not a regression; but the quoted README/policy sentence (\"the tools are kept when the request already holds a tool call or the output of one\") is broader than the code. The README bullet below it does name the two types exactly."
+        },
+        {
+          "severity": "minor",
+          "file": "tests/router/test_integration.py",
+          "problem": "SimpleLocalNoToolsTest.test_a_helper_call_is_unchanged cannot fail because of this change: fakes.title_request carries no tools, tool_choice or parallel_tool_calls, so assert_no_tool_fields and the input comparison pass whether or not omit_tools is applied to helper calls. It is a regression guard for the old behaviour only. Also not tested (agent choice 3): a turn decided simple_task_local_unavailable whose cloud call fails and whose local leg then keeps its tools; the code path is the turn.target == LOCAL condition, which no test distinguishes from turn.rule == simple_task alone because the rule simple_task always has target local."
+        },
+        {
+          "severity": "minor",
+          "file": "README.md",
+          "problem": "The warm-up step is documented but unverified, and ADR 0034 T4 names \"a warm-up step in the runbook\"; no runbook exists so it sits in the README (disclosed agent choice). The command sends no keep-alive and the text says the loaded time is set on the Ollama side; with Ollama's stock default the model would unload again a few minutes after the warm-up unless the persistent keep-alive of T4 part (1) / D6 is in place, and that part is still owed. The doc test only checks the address, the model tag and the JSON shape; the sentence that a reply with status completed means the model is loaded was never observed. All of this is stated as a limit in the README and the evidence file, so it is honest, but the step is not yet shown to remove the 48.09 s cold load."
+        }
+      ],
+      "repair_summary": null,
+      "repair_limits": null,
+      "still_owed": [
+        "T4 part (4): rerun of the whole laptop gate (T-ROUTE-15) under recording conditions with recorder, browser and Telegram open, owner at the laptop. T-ROUTE-15 is not passed.",
+        "T4 part (1): persistent keep-alive verified across a real restart (with item D6).",
+        "One run of the warm-up command on the laptop with its timing recorded.",
+        "A live local simple turn through the proxy showing the request without tools is answered, and its latency."
+      ],
+      "build_limits": [
+        "Offline only: fake backends on 127.0.0.1. No request was sent to Ollama, the laptop model or any cloud service.",
+        "The effect on latency and on the unneeded tool call is not measured. The numbers quoted in the README (4.79, 19.46, 13.91 s; 2 of 3 unneeded calls; cold load 48.09 s) are earlier measurements cited from ADR 0033 and planning/evidence/m1-local-live-checks-20261112.json, taken with tools attached.",
+        "The warm-up command was not run; the doc test only checks that it names the default loopback address and default model.",
+        "Not tested: how Ollama/Gemma behaves on a request without tools whose Hermes system prompt still describes tools.",
+        "Grading risk (disclosed trade-off of ADR 0034 T4): a simple_task turn on the local model that needed a tool cannot call one and may answer worse, for example a short fact-starter question with no tool-task cue.",
+        "The routing log does not say whether the tools were left out or kept by a guard.",
+        "A simple turn in a conversation with earlier tool call items keeps its tools, so the measured cause remains for such turns.",
+        "The three README doc tests were not seen failing before the README text was written."
+      ]
+    },
+    {
+      "package": "keep-alive-field",
+      "build_commit": "8d4a41c",
+      "repair_commit": null,
+      "review_findings": [
+        {
+          "severity": "minor",
+          "file": "assignment3/planning/evidence/m2-adr0034-keep-alive-field-20261113.json",
+          "problem": "The per-request timestamps in the evidence contradict each other. Request 1 is recorded as sent_utc 10:54:01Z with wall_seconds 7.25, yet request 2 is recorded as sent at 10:54:02Z, although the record says the four calls were sent one after another with a /api/ps read about 1 s after each reply. The sent_utc values are probably read or reply times, not send times. The verdict does not depend on them, and my own replication confirms it."
+        },
+        {
+          "severity": "minor",
+          "file": "assignment3/planning/TEST_PLAN.md",
+          "problem": "The T-ROUTE-11 clause 'none in a built local request body' and the README sentence 'The proxy sends no keep-alive field' are not true for a caller-supplied field. rewrite.build_local_body passes one through unchanged. The evidence file discloses this as an agent choice; the row, the README and the guide do not, and the new unit test only builds bodies that never carried the field."
+        },
+        {
+          "severity": "minor",
+          "file": "assignment3/planning/TEST_PLAN.md",
+          "problem": "The T-ROUTE-20 M8 reboot check carries a pass threshold ('UNTIL above 50 minutes') and an extra step ('one local request') labelled 'added by ADR 0034 item D6, option B'. ADR 0033/0034 only say 'a reboot check added to the T-ROUTE-20 M8 part'. The threshold is an agent proposal; that is disclosed in the evidence file but not in the row or in laptop/ollama-keep-alive.md."
+        },
+        {
+          "severity": "minor",
+          "file": "assignment3/laptop/ollama-keep-alive.md",
+          "problem": "Install step 1 is a plain cp onto $HOME/Library/LaunchAgents/local.a3.ollama-keepalive.plist. The guide does not say that this agent is already installed on the owner's laptop, or that the step would overwrite it with a template that, by the guide's own Limits section, was never compared with the installed file."
+        }
+      ],
+      "repair_summary": null,
+      "repair_limits": null,
+      "still_owed": [
+        "Reboot check of T-ROUTE-20 (M8 part) with the owner at the laptop: restart, log in, run the three commands of laptop/ollama-keep-alive.md, save the output.",
+        "Comparison of the tracked template with the installed launch agent (owner, or with the owner's approval to read it).",
+        "Owner confirmation of the 50-minute UNTIL threshold in the reboot check line (agent proposal).",
+        "T-ROUTE-20 M1 clause 'model still loaded 5 minutes after a request' through the stack, with the three command outputs stored, as owed before this package.",
+        "No milestone was marked."
+      ],
+      "build_limits": [
+        "The field test covers POST /v1/responses of Ollama 0.40.16, one model, non-streamed, loopback, one run. Native /api endpoints, streamed requests and other versions were not tested.",
+        "The per-request UNTIL column was not captured in full: the probe kept only the last three words of the cell ('minutes from now'). The conclusion rests on the /api/ps expires_at values and one full `ollama ps` read after request 4 (59 minutes from now). Before request 1 no model was loaded.",
+        "Requests 2 to 4 returned in 0.08 to 0.09 s with status completed; output text and token counts were not saved.",
+        "That the server default is 60m was taken from the task and the 3599 s baseline; the server log was not read.",
+        "The laptop setting is not verified across a laptop restart and works only when Ollama starts after the launch agent has run. If lost, the model unloads after 5 minutes and a private turn pays a cold load (48.09 s measured 2026-11-12).",
+        "The install steps in the guide were not run from the guide, and the template was not compared with the installed agent.",
+        "The amended T-ROUTE-11 clause is a disclosed re-decision, not a pass: the row as first written asked for a long keep-alive set by local requests, which is not built because the endpoint ignores the field.",
+        "The new tests prove what the documents and the request builder say; they prove nothing about the laptop."
+      ]
+    },
+    {
+      "package": "turn-final-result",
+      "build_commit": "44141f6",
+      "repair_commit": "c3448e3",
+      "review_findings": [
+        {
+          "severity": "major",
+          "file": "README.md",
+          "problem": "README (lines 577-580 and 619-622) and the builder report say a cloud 401 leaves the turn open 'for the repeated call', and that the flush only comes for 'a cloud HTTP 401 that the caller did not follow with another call'. That is true only for a 401 on a continuation call (the only case tested: test_a_cloud_401_leaves_the_turn_open_and_the_retry_closes_it scripts 'tool' then 'status:401'). For a 401 on the FIRST call of a turn (the usual expired-sign-in case) the repeated call is itself a first call, so _resolve_turn never looks up the pin: it gets a new requestId and a new route_decision, and the first requestId is always closed 300 s later by a route_result with succeeded false, errorKind turn_idle_flush. The commit also removed the immediate per-call route_result with errorKind cloud_auth_rejected, so the only closing line of that requestId is now a late, generically named flush line."
+        },
+        {
+          "severity": "major",
+          "file": "planning/evidence/m2-adr0034-turn-final-result-20261113.json",
+          "problem": "The limit the task required to be stated (Hermes sending another call after a reply without a tool call: retry of an empty reply, summary at the iteration limit) is stated with a wrong consequence. Evidence limits[1], agent_choices[6] and README lines 648-653 say such a call 'writes model_call only' and that the router 'keeps exactly one' route_result. That holds only when the extra call has items after the latest user message. A retry of an empty reply on a plain (one-call) turn has the same input as the first call, is not a continuation, and therefore starts a second turn with its own route_decision and its own turnFinal route_result: 2 final lines for one user turn, which is exactly the ADR 0033 grading risk ('a wrong guess shows 0 or 2 final lines'). The only test of this case (test_a_call_after_a_final_reply_adds_no_second_result) appends a tool round first, so it covers the continuation shape only."
+        },
+        {
+          "severity": "minor",
+          "file": "src/a3_router/service.py",
+          "problem": "README line 596 says the synthetic unavailable reply ends the turn. On the internal-error path it does not: handle_responses catches the exception, calls _end_call(final=False) and re-raises; server.py then sends the synthetic message via _fallback_reply, and the turn has a route_decision, no model_call and no route_result until the idle flush (300 s) writes turn_idle_flush. This path (the except BaseException block) is also untested: removing the _end_call line there leaves all router tests green (mutation run in a scratch copy)."
+        },
+        {
+          "severity": "minor",
+          "file": "src/a3_router/upstreams.py",
+          "problem": "TurnEndScanner._inspect_response treats a missing status as completed (response.get('status', 'completed')). For a non-streaming reply every HTTP 200 JSON object without a status field and without an 'error' key counts as a completed reply that ends the turn. This is the less conservative reading of 'a completed reply' and is not listed among the agent choices."
+        },
+        {
+          "severity": "minor",
+          "file": "tests/router/test_turn_final.py",
+          "problem": "Test gaps found by mutating a scratch copy (git archive of HEAD; baseline there has 2 unrelated failures from files outside src/tests): three behaviour mutants survive the whole tests/router suite. (a) leave_turn not refreshing last_activity: the idle limit would run from the arrival of a call, not from its end; no test has a call that takes time on the fake clock followed by a pause. (b) final=upstream.ends_turn without 'succeeded and': a reply read to its end whose last write to the caller failed would be logged turn-final; the disconnect test closes after the first chunk only, and the integration disconnect test asserts assertLessEqual(len(route_result), 1), which cannot fail on this point. (c) the except-path _end_call (see previous finding). Two further survivors are redundant code, not gaps (join_turn refreshing last_activity; the 'if turn.turn_open' guard, since leave_turn already returns None for a closed turn)."
+        },
+        {
+          "severity": "minor",
+          "file": "src/a3_router/service.py",
+          "problem": "Stop race, read from the code and not reproduced: _resolve_turn writes the route_decision line and only then calls state.open_turn. A handler thread (daemon, not joined by server_close) that is between those two steps while service.stop() runs flush_open_turns registers its turn after the flush and after the flush thread ended, so that requestId gets a decision and no result. The evidence states the crash case but claims a clean stop closes every open turn."
+        }
+      ],
+      "repair_summary": "Repair of \"turn-final-result\" (ADR 0034 item D1) after the review of 44141f6, committed as c3448e3 on a3/m1-m3-acceptance (new commit, not amended, not pushed). All 6 findings were verified as real; none rejected.\n\n1 (major, real): first-call cloud 401. Behaviour unchanged; README corrected and pinned by a test. The repeated call starts a new turn, so one user request shows 2 requestIds and 2 route_result lines, the first closed about 300 s later by a turn_idle_flush line that does not name the 401.\n2 (major, real): a repeated plain first call (retry of an empty reply on a one-call turn) writes 2 turn-final route_result lines. Behaviour unchanged; README limits rewritten and a pinning test added. The \"model_call only\" claim now applies only to calls with items after the latest user message. The earlier evidence file is corrected by the new one, not edited.\n3 (minor, real): fixed in code. An unexpected exception in handle_responses now closes the turn with a turn-final line (target held, succeeded false, errorKind internal_error); a guard makes the end of a call count once.\n4 (minor, real): fixed in code. A JSON (non-streaming) body ends a turn only with an explicit status \"completed\"; a response.completed stream event still counts without a status field.\n5 (minor, real): tests added for the idle limit running from the end of a call and for a reply read to its end but not delivered; the except path is covered by finding 3. Six mutants (the reviewer's three plus one per code fix) are killed in a scratch copy.\n6 (minor, real): fixed in code. stop() sets a flag before flushing, and a turn registered afterwards is flushed at once with router_stopping. Reproduced deterministically with a logger that calls stop() right after the decision line.\n\nFiles: src/a3_router/service.py, src/a3_router/upstreams.py, README.md, tests/router/test_turn_final.py, tests/router/test_readme.py, planning/evidence/m2-adr0034-turn-final-result-repair-20261113.json, planning/events/01794570650281846000-1fe9ee449a74.json",
+      "repair_limits": [
+        "Offline only: fakes on 127.0.0.1 and mocked exceptions; nothing run against real Hermes, Ollama or the cloud.",
+        "One user turn can still show 2 route_result lines: a first-call 401 followed by the repeat (one late flush line with succeeded false plus one final line), and a repeated first call after a completed reply (2 turn-final lines). This is the ADR 0033 grading risk; it is stated and pinned, not removed. Whether Hermes repeats a first call after a completed reply is not verified.",
+        "The first requestId of a first-call 401 is closed about 300 s late by a generic turn_idle_flush line; no route_result names the 401.",
+        "If a real backend returns a non-streaming HTTP 200 body without a status field, that turn now ends in a flush line instead of a final line; real Ollama and cloud JSON reply shapes are not captured.",
+        "The stop race is closed only for a handler that reaches the registration step; daemon handler threads are not joined at exit, and a kill leaves a decision without a result.",
+        "An exception raised while a reply is being relayed (after handle_responses returned) was not examined in this repair.",
+        "The service closes the turn on an internal error on the assumption that its caller sends the synthetic message (server.py does).",
+        "Mutation runs covered 6 named mutants, not a full sweep. The two redundant-code survivors named by the reviewer were left unchanged."
+      ],
+      "still_owed": [
+        "Live check with real Hermes: whether it repeats a first call after a completed reply or after a 401, and whether it sends any call after a reply without a tool call.",
+        "Owner decision, if wanted: merge a repeated first call into the open turn, or close a first-call 401 at once under its own errorKind (cloud_auth_rejected). Neither was built.",
+        "Capture of a real non-streaming reply from Ollama and from the cloud backend to confirm the status field.",
+        "Everything still owed in planning/evidence/m2-adr0034-turn-final-result-20261113.json (real tool-loop check, function-call stream capture, measured basis for the 300 s idle limit, T-ROUTE-18 on the deployed instance, mid-turn compression measurement, M4 security review of the new counters and scanner).",
+        "No milestone was marked; nothing was pushed."
+      ],
+      "build_limits": [
+        "Offline only (fakes on 127.0.0.1). No real Hermes tool loop and no real Ollama or cloud function-call stream went through the new code; the event shapes of real function-call replies are assumed to match the Responses API shapes of the fakes.",
+        "Unverified risk from ADR 0033: whether Hermes ever sends another call after a reply without a tool call (retry of an empty reply, summary at the iteration limit). If it does, that call writes model_call only (counter calls_after_turn_closed) and the route_result of the turn describes the earlier reply.",
+        "Unverified: whether Hermes can end a turn without a completed no-tool reply (iteration limit, user interrupt). Such a turn shows a flush line with succeeded false about 300 s later, which would show in the T-ROUTE-18 log output.",
+        "The 300 s idle limit is an agent proposal, not a measurement. A tool that runs longer produces a false flush line and the later calls of that turn write model_call only.",
+        "Flush lines are late (idle limit plus up to 5 s) and out of time order with other turns.",
+        "Turn identity failure modes: a repeated first call gets a new requestId and the earlier turn is closed only by the flush; a lost pin (restart, TTL, max entries) or a mid-turn rewrite of earlier input items (context compression, not measured) splits one user turn into two requestIds; two conversations with the same or no session id and identical items share a key.",
+        "A client disconnect is noticed only when a write fails; a short reply written whole into a closed connection is logged as turn-final.",
+        "Open turns are in memory only: a crash (not a clean stop) leaves requestIds with a decision and no result. The open-turn table has no size cap of its own; it is bounded by the idle flush.",
+        "The per-call route_result with errorKind cloud_auth_rejected no longer exists; a 401 is visible as the failed model_call (statusCode 401) and the counter cloud_auth_rejected_total.",
+        "route_result fields changed meaning to turn level (latencyMs whole turn including tool time, callIndex number of calls, failover any call). Stored evidence of earlier runs shows the old per-call shape and was not changed. No consumer of route_result was found in scripts/, a3_assistant/ or laptop/ by text search.",
+        "T-ROUTE-18 is a deployed check (M8) and was not run; T-ROUTE-02 is covered by the offline 50-turn test only.",
+        "Grading risk as in ADR 0034: a change to the routing core shortly before the code freeze; a wrong turn-end guess shows a flush line instead of a final line in the video log."
+      ]
+    },
+    {
+      "package": "source-table",
+      "build_commit": "8cc9cb7",
+      "repair_commit": "d2149ad",
+      "review_findings": [
+        {
+          "severity": "major",
+          "file": "a3_assistant/source_report.py",
+          "problem": "The report time limit is not a total limit while the reply is read. _limit() sets the socket timeout once to the remaining time before getresponse(); a socket timeout applies to each recv, not to the whole read. A router that answers slowly but steadily holds the hook far beyond A3_ROUTER_SOURCE_TIMEOUT_SECONDS, and because no TimeoutError is raised the 5 s pause is never set, so every following model request is delayed again. The README sentence 'is the time one report may take in all', the module docstring ('in all'), the evidence ('0.25 s in all per report', 'delays one model request by at most the report time limit') and the package requirement that the hook never delays a model request are therefore not true as written. No test covers a slow reply (SilentRouter never answers at all)."
+        },
+        {
+          "severity": "minor",
+          "file": "src/a3_router/server.py",
+          "problem": "The handler wiring of the local-address rule is untested. source_report_allowed is tested as a pure function only; no test would fail if _source_report passed the peer address (or a constant) as local_address, because every integration test connects over 127.0.0.1. The builder disclosed this limit; it stays a gap for the M4 security review ('endpoint bound to loopback only' rests on one untested line, self.connection.getsockname())."
+        },
+        {
+          "severity": "minor",
+          "file": "src/a3_router/server.py",
+          "problem": "POST /admin/source checks neither Content-Type nor Origin, so a web page open in a browser on the same host can send reports with a simple cross-origin POST (no preflight for a text/plain body; the peer is loopback and a browser sends no Forwarded header). Helper reports need no secret, so a page can set helperTask values or flood the 32-entry helper queue so real helper calls lose their task name; a session label needs the session id. Effect is limited to log labels (I verified policy.py and rewrite.py do not read source, source_by or helper_task, so routing and the cloud/local privacy decision are unchanged). The evidence says 'any process on the host can post reports'; a browser page is a wider case than that sentence. To be handled in the M4 review that ADR 0034 already asks for."
+        },
+        {
+          "severity": "minor",
+          "file": "tests/router/test_readme.py",
+          "problem": "A comment left in test_source_labels_in_the_readme_are_the_ones_the_code_writes is no longer true after this commit: '\"cron\" alone is never logged'. With a plugin report the router now logs source cron (tests/router/test_sources.py asserts exactly that). The assertions under the comment only look at SOURCE_SESSION_PREFIXES and still pass, so the test no longer guards what its comment says."
+        },
+        {
+          "severity": "minor",
+          "file": "planning/evidence/m1-adr0034-source-table-20261113.json",
+          "problem": "Two small inaccuracies in the hashed evidence. (1) It cites agent/auxiliary_hooks.py 'line 198' for 'a failing subscriber is logged, never propagated'; line 198 is the docstring line of _fire (line 196 is blank, the def is at 197). The builder mentioned this only in its report, not in the evidence limits. (2) The limits say a hung router costs 'at most the report time limit', which the slow-reply case above contradicts. The file is immutable; a correction needs a new evidence file. All other cited Hermes lines I checked match the pinned clone at b200f5bc (hooks.md 460/463/1835/1849, observer-hooks.md 31, plugins.py 119/124/935, plugins_dispatch.py 42/183/275/287/567, turn_api_request.py 60/85/88/193, auxiliary_hooks.py 119, codex.py 868)."
+        },
+        {
+          "severity": "minor",
+          "file": "a3_assistant/source_report.py",
+          "problem": "Agent choices beyond the ADR text that the owner has not decided, all disclosed by the builder and none changing routing: the two extra log fields sourceBy and helperTask, the free-form platform label without an allow-list, the helper queue matched by arrival order (hooks.md line 463 shows pre_auxiliary_call also passes session_id and platform of the parent turn, which the plugin ignores because the helper request has no session id on the wire), 'localhost' accepted as a loopback name without resolving it, and no default address (the feature is off until A3_ROUTER_SOURCE_URL is set). The coordinator should carry them to the owner as agent choices; I found no decision made silently."
+        }
+      ],
+      "repair_summary": "Repair of the source-table package (8cc9cb7) is committed as a new commit d2149ad on a3/m1-m3-acceptance; nothing pushed. All six review findings were verified as real; none rejected.\n\n1. Major, report time limit (a3_assistant/source_report.py): real. A new test with a fake that drips its reply one byte every 0.15 s held the hook for 11.18 s against a 0.25 s limit before the fix. Now one deadline covers connect, send and reading the reply head, re-checked before every recv; overrun raises TimeoutError and sets the 5 s pause. After the fix the same fake costs 0.253 s on the first call and 0.000 s (no connection) on the second. The reply body is not read. The reviewer's sub-claim about a head/body gap was not reproduced: the old code never read the body.\n2. Minor, untested local-address wiring (src/a3_router/server.py): real. No code change; new HandlerLocalAddressTest (4 tests) drives the real RouterHandler with a stand-in connection. Mutation check (local_address replaced by peer) now fails 2 tests.\n3. Minor, browser page can post reports: real, fixed now because cheap. POST /admin/source refuses an Origin header (403) and any Content-Type other than application/json (415) before the body is read. README endpoint list and doc test updated.\n4. Minor, stale comment in tests/router/test_readme.py: real. Comment rewritten and the test extended to assert the README sentences it relies on.\n5. Minor, two inaccuracies in the hashed evidence: real. The old file is untouched; corrections are in the new evidence file (auxiliary_hooks.py: def at 197, docstring at 198, the except at 204; the delay bound was false for 8cc9cb7 and holds from this commit).\n6. Minor, undecided agent choices: real as a list, no defect. One item changed: localhost is now connected to only where it resolves to a loopback address. The rest are carried forward for the owner.\n\nREADME sentence \"it cannot hold up a model request\" was replaced by the true statement: a down or healthy proxy does not delay a request; a hung or slow one delays one request by the time limit, then none for the pause.\n\nEvidence: planning/evidence/m1-adr0034-source-table-repair-20261113.json\nEvent: planning/events/01794572308293376000-f9af3e510bcb.json",
+      "repair_limits": [
+        "Offline only, against fakes on 127.0.0.1. Not run with Hermes; everything the first evidence file lists as unverified in cron and Telegram sessions is still unverified.",
+        "The time limit can be overrun by a scheduling moment on the last blocking call (measured 0.253 s for 0.25 s; the test tolerates 0.35 s over). Name resolution of localhost (getaddrinfo) is not under the deadline; a numeric address needs none.",
+        "A hung or slow proxy still delays one model request by the time limit, once per 5 s. 'Never delay' holds only for a proxy that is down or healthy.",
+        "The Origin and Content-Type rules stop a web page in a current browser, not another local process, which can send any header and still change log labels (labels only, not routing). The Host header is not checked.",
+        "HandlerLocalAddressTest uses a stand-in connection object; no test opens a real connection on a non-loopback interface.",
+        "HandlerLocalAddressTest and two of the plugin timing tests pass against the pre-fix code by design; only the dripping-reply test and the import-level router tests were red first.",
+        "The unittest command ran under python3 3.13.7 on this laptop while pyproject requires 3.14; the uv commands use the project interpreter.",
+        "The first evidence file is immutable and still carries the two inaccuracies; they are corrected only in the new file.",
+        "T-ROUTE-23 is not met by this repair."
+      ],
+      "still_owed": [
+        "Live run of T-ROUTE-23 with the plugin loaded and A3_ROUTER_SOURCE_URL set, through API server, cron and Telegram (needs the Telegram bot values from the owner).",
+        "Measurement that the report arrives before the request in each session kind, and the platform strings Hermes actually reports.",
+        "A3_ROUTER_SOURCE_URL in the deployed configuration with a static check (M7); without it every cron line reads cli_or_cron.",
+        "M4 security review of POST /admin/source, now including reports from other local processes, a Host header rule, and whether refusals should be counted.",
+        "Owner's view on the agent choices (new and carried), including the Origin/Content-Type hardening built ahead of M4, and the answer on the 'Platform:' marker line.",
+        "Run-now operator path R2 and its log mark (other package).",
+        "Push and PR are not done; they need the owner's go-ahead."
+      ],
+      "build_limits": [
+        "Not run with Hermes. It is unverified that the hooks fire in cron and Telegram sessions, that the hook's session_id equals the wire header there, that the report is stored before the request arrives, and which platform strings Hermes passes.",
+        "Hermes skips all plugin hooks in safe worker mode (hermes_cli/plugins_dispatch.py:287); such a process sends no report.",
+        "A hung router delays one model request by at most the report limit (0.25 s by default) once per 5 s. 'Never delay' holds strictly only for a router that is down or healthy.",
+        "Helper task names are matched by arrival order, not identity. A helper call that Hermes sends to another provider leaves a report that can name the next helper request within 15 s; overlapping helper calls are not named.",
+        "Any process on the host can post reports and change log labels. Routing is not affected, because the label is not an input of any rule.",
+        "The non-loopback refusal is tested as a pure function with computed addresses and through the forwarding-header case; no test opens a connection from a non-loopback address.",
+        "The 'Platform: ...' marker line in the instructions of every main request exists (noted in the evidence and README) and is not used as a signal; that question is still open with the owner.",
+        "T-ROUTE-23 is not met. The amended run-now clause of T-PRO-12 is a disclosed re-decision, not a pass; the operator path is not part of this package.",
+        "The line numbers quoted in the hashed evidence for agent/auxiliary_hooks.py are approximate by about two lines: _fire is defined at line 196, and the evidence cites 198 for its docstring.",
+        "Pre-existing ResourceWarning lines from the router fakes still appear in the unittest output; the two new test modules emit none.",
+        "While comparing warnings I ran git stash and git stash pop once; the tree was restored and no history changed."
+      ]
+    },
+    {
+      "package": "run-now-endpoint",
+      "build_commit": "f92591a",
+      "repair_commit": "971f0e3",
+      "review_findings": [
+        {
+          "severity": "major",
+          "file": "src/a3_operator/run_now.py",
+          "problem": "The reply-completion check in forward_to_hermes never recognises a Content-Length header that is not the last header line. _CONTENT_LENGTH (line 104) is `^content-length:[ \\t]*([0-9]+)[ \\t]*$` with re.M; header lines end in CRLF, and `$` only matches before LF, so the CR blocks the match on every line except the last one (which ends at the end of the partitioned head). Verified: _reply_complete returns False for `HTTP/1.1 200 OK\\r\\nContent-Length: 2\\r\\nContent-Type: application/json\\r\\n\\r\\n{}` and True only when Content-Length is the last header. The loop then ends only when the peer closes the socket. The fake Hermes in tests/test_run_now_endpoint.py is an HTTP/1.0 BaseHTTPRequestHandler that writes Content-Length last and closes, so no test can see this. Fix is small (allow an optional CR before the line end) plus a test with Content-Length in the middle and a peer that keeps the socket open."
+        },
+        {
+          "severity": "minor",
+          "file": "src/a3_operator/run_now.py",
+          "problem": "A time-out or connection loss after the request was sent is logged as kind run_now_refused / hermes_unavailable and the README reply table describes 503 hermes_unavailable only as 'Hermes did not answer inside the time limit'. Unlike the 502 hermes_reply_unreadable row, neither the README nor the log says the job may already have been scheduled. In that case a real run-now happens with no kind run_now line, so the amended T-PRO-12 clause (the operator path itself logs the run-now mark) is not met for that run."
+        },
+        {
+          "severity": "minor",
+          "file": "README.md",
+          "problem": "README (run-now-request block: 'One JSON line per request on standard output') and the evidence file ('Log: one JSON line per request') are not true for the loopback server. Replies produced in server.py before RunNowEndpoint.handle is called write no log line, and the README doc tests do not check this sentence."
+        },
+        {
+          "severity": "minor",
+          "file": "src/a3_operator/server.py",
+          "problem": "Small protocol deviations in the loopback server: a HEAD request is answered with a JSON body (do_HEAD = _serve writes the body), and the Authorization scheme is matched case-sensitively in run_now.py (scheme == \"Bearer\"), so `Authorization: bearer <valid key>` gets 401 although the scheme name is case-insensitive in HTTP. Neither is stated in the README."
+        },
+        {
+          "severity": "minor",
+          "file": "src/a3_operator/run_now.py",
+          "problem": "The catch-all in RunNowEndpoint.handle (line 385) reports any unexpected internal exception as 503 hermes_unavailable, which names Hermes as the cause of a defect in the endpoint itself; no test reaches this branch. Also __main__.py warns at start about a short or missing operator key but not about an operator key equal to API_SERVER_KEY, which also makes every request 503."
+        }
+      ],
+      "repair_summary": "Repair of the run-now endpoint (f92591a) on branch a3/m1-m3-acceptance. All five review findings were verified as real with tests that failed first (18 failures and 5 errors before the fix), and all five are fixed; none rejected. (1, major) The Content-Length pattern now allows a CR before the line end, so a complete Hermes reply is recognised on any header line; a peer that answers with Content-Length first and keeps the socket open now gives 202 at once instead of 503 after the full limit. (2) A time-out or connection loss after the request was sent is now 504 hermes_no_reply and log kind run_now_unconfirmed (outcome unknown, no source, no trigger); 502 hermes_reply_unreadable gets the same kind; 503 hermes_unavailable means only that no connection was made. (3) The loopback server writes a log line for every reply it decides itself (413, Transfer-Encoding, short body, non-HTTP request line), and an unknown method gets the JSON 405 instead of the http.server HTML 501. (4) HEAD is answered without a body; the Bearer scheme name is case-insensitive, the key is still matched exactly. (5) A defect of the endpoint is 500 internal_error, not hermes_unavailable; the start command reports an operator key equal to API_SERVER_KEY. README request block, reply table and limits updated; doc tests still compare the table with the code. Evidence: planning/evidence/m1-adr0034-run-now-endpoint-repair-20261113.json; event planning/events/01794573989800402000-c05a0d0036e0.json. Not pushed, no milestone marked, no ADR created.",
+      "repair_limits": [
+        "Offline only, against labeled test doubles on 127.0.0.1. The real Hermes server was not run; its header order and whether it closes after 'Connection: close' are still read from source, not observed.",
+        "A run that Hermes starts after a run_now_unconfirmed line has no run-now mark; for that run the amended T-PRO-12 clause is not met. This is disclosed in the README, not solved.",
+        "A connection that closes or times out before its request line and headers arrive still gets no reply and no log line (stated in the README).",
+        "Wrong-key requests and requests the server refuses itself are not rate limited, and they now each write a log line, so probing can grow the log.",
+        "The elapsed-time assertion (under 1.5 s with a 3 s limit) is machine dependent; observed passing on this laptop only.",
+        "No mutation run was repeated for this repair; the record of failing-before-fix is the first test run (18 failures, 5 errors)."
+      ],
+      "still_owed": [
+        "Live trigger against a real Hermes process and the 3 of 3 triggers of T-PRO-12 (needs the bot; M6/M7).",
+        "Measurement of whether a triggered job runs at once or at the next scheduler tick.",
+        "M4 security review of the endpoint, now including log volume from unauthenticated requests.",
+        "Mounting in the web UI (M7); real job ids and the A3_OPERATOR_KEY secret (M6).",
+        "IMPLEMENTATION_PLAN.md and TEST_PLAN.md were not edited for the new reply words (500 internal_error, 504 hermes_no_reply) or the run_now_unconfirmed kind.",
+        "Branch not pushed; no PR; no milestone marked."
+      ],
+      "build_limits": [
+        "No live trigger: the endpoint has never talked to a real Hermes API server. That the real route accepts a request with Content-Length 0 and Connection: close and answers in the fake's shape is read from source, not observed.",
+        "Unmeasured: whether a job triggered through POST /api/jobs/{job_id}/run starts at once or waits for the next scheduler tick (trigger_job is documented as 'Schedule a job for the next tick').",
+        "T-PRO-12 is not met: 0 of 3 triggers, no Telegram delivery, 'same job function' not shown. The run-now log clause is the amended one of ADR 0034 item D8 - a disclosed re-decision, not a pass.",
+        "Not mounted in a web UI (none exists); reachable on loopback only, so there is no operator path from outside an instance yet.",
+        "The rate limit is one in-memory counter for all callers, empty after a restart, and does not limit wrong-key requests; each wrong-key request writes one log line.",
+        "The forward runs in the request thread, up to the time limit (5 s default) per request.",
+        "In the documented curl example the key is an argument of the curl process while it runs; the README says so.",
+        "The D9 test covers the a3_assistant plugin only (names, call sites, endpoint strings); it does not cover Hermes built-in channels or tools, and a send path assembled from strings at run time would not be seen.",
+        "The six mutation runs and the smoke start were done in this session and are reported in the evidence file; they are not repeatable tests in the tree.",
+        "pytest was run once before the last test-only edit (splitting one synthetic string); the unittest run of the same 586 tests was repeated on the final tree."
+      ]
+    }
+  ],
+  "final_check": {
+    "findings": [
+      {
+        "severity": "medium",
+        "problem": "Status text contradicts the ledger. planning/STATUS.md shows M0 to M3 complete (three milestone events of commit e6b099f, ADR 0035, owner reply \"Carry forward and mark\"). README.md line 34 still says \"No milestone is marked complete\"; AGENTS.md line 29 says the same; planning/MILESTONES.md line 76 (added by fa12d36) says \"M1 is still not complete\", and lines 71, 98 and 139 say M1, M2 and M3 are not complete. The marks were not made by a chain package, but no chain package or later commit updated these sentences.",
+        "failure_scenario": "A grader or auditor reads README.md Status or MILESTONES.md, then STATUS.md, and finds two opposite statements about M1 to M3 in the same commit 971f0e3."
+      },
+      {
+        "severity": "medium",
+        "problem": "D3 x rate-limit simulation (and cloud failure): a marked turn above the working window is decided as cloud / privacy_sensitive_exceeds_local_window, but with the simulation switch on (or a 429 cooldown, or a cloud error) the same oversized prompt is served by the local model as a failover. Reproduced with the fakes: route_decision target cloud, route_result target local, failover true, skipped [cloud:rate_limit_simulated], 0 cloud calls. README lines 304 to 309 disclose it, so it is not a false claim. But the T-ROUTE-06 row text (\"has target cloud ... with local up and with local down\"), policy.decide docstring (\"stays there because it does not fit\") and README table note for row 2 read as unconditional. ADR 0034 D3 says only \"goes to the cloud\"; what happens when the cloud cannot be called was not decided by the owner.",
+        "failure_scenario": "During the scripted 429 simulation, a long conversation holding a privacy marker (above 32768 estimated tokens) is sent whole to Gemma, the prompt D3 and D4 judged too large for it; above 65536 real tokens Ollama truncates silently."
+      },
+      {
+        "severity": "low",
+        "problem": "D1 x D10 log label: a simple_task turn whose local attempt was ended by the 60 s first-attempt limit and was then answered by the cloud writes its route_result with reason simple_task_local_unavailable, while the same repair (b06ac9d) deliberately does not report local unavailable. Reproduced: local_available stayed true, reason simple_task_local_unavailable, failover true. The README section on the first-attempt limit does not say which reason such a turn logs.",
+        "failure_scenario": "The routing log shown in the video or to a grader says \"local unavailable\" for a turn during which /health reports local available; only the failed model_call line (errorKind timeout) explains it."
+      },
+      {
+        "severity": "low",
+        "problem": "README \"Log lines of a turn\" says failover on the route_result line \"is true when any call of the turn was answered by the other backend\". On a held (synthetic) result the code sets failover = attempts > 0 (service._held, unchanged from origin/main), so the line shows failover true when no call was answered at all and only one backend was tried.",
+        "failure_scenario": "Small helper call with local down and a slow cloud (reproduced): 1 attempt, 0 answered calls, route_result target held, failover true, skipped [local:local_unavailable]. Same for the helper-limit cut with local up."
+      },
+      {
+        "severity": "low",
+        "problem": "README settings table: A3_CLOUD_REASONING_MODEL is described as the model for reasoning_heavy and long_context, and A3_CLOUD_GENERAL_MODEL as \"every cloud rule except the two below\". policy.REASONING_MODEL_RULES also holds privacy_sensitive_exceeds_local_window (added by the D3 package); README line 281 says so, the table does not.",
+        "failure_scenario": "An operator who sets only the general model by the table expects it on an oversized private turn; the reasoning model setting is used instead."
+      },
+      {
+        "severity": "low",
+        "problem": "D5 x D10: the 60 s first-attempt limit also applies to helper calls at or above 2000 estimated tokens (compression) that carry no marker word in their single input item. Before D10 such a call on a slow but healthy local model used the whole 95 s and ended in the synthetic message with 0 cloud calls; now it is cut at 60 s and sent to the cloud (reproduced with the fakes: unmarked large helper call answered by cloud, marked one stayed local). The README states the limit applies to large helper calls, but its sentence that the limit \"adds no case in which private text leaves for the cloud and does not make a listed case start earlier\" does not hold for the listed case auxiliary_call_without_local when the private text is not recognised by a marker (for example a later compression of an already summarised private conversation). ADR 0034 D10 names \"turns without a privacy marker\"; whether helper calls are such turns was not decided.",
+        "failure_scenario": "Compression call of a conversation whose marked message was already summarised away, local model warm but slower than 60 s: the conversation text goes to the cloud at 60 s, logged auxiliary_task with failover true."
+      },
+      {
+        "severity": "low",
+        "problem": "The 60 s first-attempt limit (ADR 0034 D10, failover time option B) has code, tests and README text but no TEST_PLAN row names it: T-REL-07 was amended for the deadline scope only and T-ROUTE-09 for the probe. ADR 0034 lists \"row edits\" among what D10 requires.",
+        "failure_scenario": "The final rubric audit maps checks to rows; the first-attempt behaviour has no row and no deployed check, so a regression or a live miss would not be caught by the plan."
+      },
+      {
+        "severity": "info",
+        "problem": "Agent readings beyond the literal ADR text, all disclosed in the README as not confirmed by the owner: the first-attempt limit also covers a cloud first attempt; marked turns keep the whole deadline also when their first attempt is the cloud; a marked turn that began locally can move to the cloud when its remembered route is lost; the operator log line carries source cron in addition to job and trigger. None is hidden; each needs an owner confirmation or stays a disclosed agent choice.",
+        "failure_scenario": ""
+      },
+      {
+        "severity": "info",
+        "problem": "M1 to M3 were marked complete (e6b099f) before the nine router and operator commits 56dd3a3 to 971f0e3 changed the routing core. The milestone events therefore reference a tree older than HEAD. This is an owner decision (ADR 0035) outside ADR 0034; noted so the coordinator does not read the marks as covering the new code.",
+        "failure_scenario": ""
+      }
+    ],
+    "per_item": [
+      {
+        "item": "T1 (5 s applies to the refusal)",
+        "built": "Row edits of T-SEC-19 and T-SEC-05 and the M4 section of MILESTONES.md; each cites ADR 0034 item T1 and says the clause was a miss as first written, not a pass.",
+        "still_owed": "Two timestamps in the M4 guard log; the 20-attempt run on the M4 gate. No code exists yet (M4)."
+      },
+      {
+        "item": "T2 (tick interval 60 s, gap at most 65 s)",
+        "built": "Row edit of T-PRO-14 citing ADR 0034 item T2, with the measured miss and the note that 65 s is a proposal.",
+        "still_owed": "The stored 2026-11-12 numbers are not yet judged against the amended clause in any evidence file; the row claims no pass."
+      },
+      {
+        "item": "T3 (derived tag accepted)",
+        "built": "laptop/gemma4-a3-e2b-mlx.Modelfile tracked; planning/evidence/m1-ollama-show-both-tags-20261113.txt; both names in the README; row edits of T-ROUTE-20 and T-ROUTE-15.",
+        "still_owed": "The capture does not prove which file created the installed variant (README says so)."
+      },
+      {
+        "item": "T4 (keep 45 s and 15 s, remove causes, rerun)",
+        "built": "No tool definitions on local simple_task turns (b52b3ee, code, tests, README sentence with doc test); warm-up command in the README. Verified in combination: tools kept on failover legs, rate-limit redirects, tool_choice required and requests holding tool items.",
+        "still_owed": "Keep-alive verified across a laptop restart; the warm-up command has not been run in a recorded check; the gate rerun with recorder, browser and Telegram open (needs the owner). Latency effect of the no-tools rule is unmeasured."
+      },
+      {
+        "item": "D1 (one turn-final route_result)",
+        "built": "44141f6 and repair c3448e3: one route_result per turn with turnFinal true, flush line after A3_TURN_IDLE_FLUSH_SECONDS or at stop, internal errors close the turn. Verified in combination with failover, first-attempt cut, helper limit, source labels and rate-limit redirect: exactly 1 result per turn in 9 scenarios.",
+        "still_owed": "Not observed with a real Hermes tool loop; T-ROUTE-18 on the deployed instance; whether Hermes repeats a first call or sends a call after a final reply is unverified (2 results or a model_call after the result are then possible, as the README states)."
+      },
+      {
+        "item": "D2 (NVIDIA NIM in the proxy)",
+        "built": "Nothing. No NIM code, key use or call in src or a3_assistant; README lists it under \"Not built or not decided\".",
+        "still_owed": "All of it: the bounded spike with the owner's key (permitted by the owner, then stopped by the later priority instruction), code, fakes for every T-ROUTE-07 input, README text."
+      },
+      {
+        "item": "D3 (private turn above the window goes to the cloud)",
+        "built": "ac533d9 and repair 756070f: rule privacy_sensitive_exceeds_local_window, tests, README case private_turn_exceeds_local_window, rows T-ROUTE-05, T-ROUTE-06, T-DOC-05 and ROUTE-45.",
+        "still_owed": "No run against real backends; 1 deployed log line for T-DOC-05; owner view on the lost-route path and on the local failover of the oversized prompt when the cloud cannot be called (see findings)."
+      },
+      {
+        "item": "D4 (32768 stays the working window)",
+        "built": "README sentences and settings row; no code change, as accepted.",
+        "still_owed": "One measured local turn near 30000 estimated tokens."
+      },
+      {
+        "item": "D5 (9 s limit for small helper calls)",
+        "built": "11039e9: two settings, threshold, slow-fake tests, T-ROUTE-10 row edit. Verified: 0 cloud calls started by the limit, local not reported down, one held result.",
+        "still_owed": "Not run against real backends; cold-model behaviour with the limit unmeasured; what Hermes does with a synthetic title is not observed."
+      },
+      {
+        "item": "D6 (keep-alive field or laptop setting)",
+        "built": "Option B after the loopback test showed Ollama ignores the field (8d4a41c): no code, unit test that the router sends none, T-ROUTE-11 row edit, tracked plist template and laptop/ollama-keep-alive.md, reboot line added to T-ROUTE-20.",
+        "still_owed": "The reboot check with the owner at the laptop."
+      },
+      {
+        "item": "D7 (scheduler rules, start alignment)",
+        "built": "Rules 1 to 5 in IMPLEMENTATION_PLAN.md Section 3.6 and lines in the M6 and M7 sections of MILESTONES.md.",
+        "still_owed": "The offline watcher test with a skipped slot and the live run of 3 change polls (M6; no watcher exists yet); the entrypoint start alignment (M7)."
+      },
+      {
+        "item": "D8 (run-now R2 and source S1)",
+        "built": "src/a3_operator (f92591a, repair 971f0e3): key handling, allow-list, rate limit, own log line, tests against a fake Hermes. a3_assistant/source_report.py and src/a3_router/sources.py with /admin/source (8cc9cb7, repair d2149ad), tests on both sides. T-PRO-12 row amended. The Platform line in instructions is not read, as the ADR left it undecided.",
+        "still_owed": "Security review in M4; R1 trial at M7; every live part: no real Hermes session with the hooks, no live trigger, T-ROUTE-23 and the 3 of 3 triggers of T-PRO-12 need the bot; endpoint not mounted behind a web UI; whether the job-run route waits for a tick is unmeasured."
+      },
+      {
+        "item": "D9 (move three clauses)",
+        "built": "milestones.json, MILESTONES.md and the Milestone cells of T-SKILL-04 and T-SEC-18 edited; interim offline tests that the plugin registers 0 send tools.",
+        "still_owed": "The moved clauses themselves at M4, M6 and M7; the interim test does not cover Hermes built-in channels."
+      },
+      {
+        "item": "D10 (probe 20/5/3, deadline scope, 60 s first attempt)",
+        "built": "56dd3a3 and repair b06ac9d: three probe defaults with fake-clock tests, A3_FIRST_ATTEMPT_MAX_SECONDS with tests and README text, row edits of T-ROUTE-09 and T-REL-07.",
+        "still_owed": "Rerun of the 10 live stop and start trials with the new defaults; no plan row names the first-attempt limit; owner confirmation that the limit covers cloud first attempts and large helper calls."
+      }
+    ],
+    "checks": "Read-only review of a3/m1-m3-acceptance at 971f0e3 against origin/main (23 commits, 112 files, all under assignment3/). Nothing was edited or committed; the tree was clean before and after.\n\n(1) Five checks on HEAD, all passed: unittest discover 608 tests OK (75 s); ruff check clean; ruff format --check 138 files formatted; mypy no issues in 50 files; workflow.py check --no-record passed with 0 issues (ASCII guard, secret patterns, ledger integrity).\n\n(2) Cross-package combinations: 11 scenarios run with the fakes of tests/router from a throwaway script at <scratch>/x/combo.py. Covered: first-attempt cut then cloud tool loop; small helper limit with local up and with local down; large helper marked and unmarked; oversized private turn under the simulation switch; plugin source report with a mid-turn change and a helper report; double failover in a tool loop; rate-limit redirect tool loop; non-streamed held turn; tool_choice required. No crash, exactly one route_result per turn in every scenario, local never wrongly reported down, source label fixed by the first call. The contradictions found are in the findings (reason label after a first-attempt cut, failover flag on held lines, D3 under simulation, D10 on large helper calls).\n\n(3) README routing, privacy, settings, log and run-now sections read in full against service.py, policy.py, classify.py, rewrite.py, state.py, sources.py, server.py, config.py. Defaults and probe arithmetic (23 s and 33 s) match. Three statements do not match the code or the ledger (milestone status line, failover meaning on held lines, reasoning-model settings row) and one is too strong (the first-attempt limit and helper calls). The a3_operator source was skimmed, not line-audited; its README tables were not re-derived by hand (doc tests pass).\n\n(4) Plan rows: 15 TEST_PLAN rows changed (T-ROUTE-05, 06, 09, 10, 11, 15, 20, T-REL-07, T-SEC-05, 18, 19, T-PRO-12, 14, T-SKILL-04, T-DOC-05); all 15 cite ADR 0034; none claims a pass (\\\"met by ADR 0020\\\" in T-ROUTE-15 is the accepted T3 wording). REQUIREMENTS ROUTE-45 cites it too.\n\n(5) Per-item table: see per_item. D2 is the only item with nothing built. No feature outside the accepted options was found; the disclosed agent readings are listed as an info finding. No chain package marked a milestone; the three milestone events come from e6b099f under ADR 0035.\n\n(6) Secret scan: Gitleaks 8.30.1 at /opt/homebrew/bin/gitleaks, binary SHA-256 equal to the pin in .gitleaks.toml, run with that config and --redact on origin/main..HEAD restricted to assignment3: 23 commits, no leaks found. All 112 changed files are ASCII by Python isascii. Added lines hold no home path, account name, mail address or non-loopback address (3 grep hits are test assertions and a Gmail API path).\n\nNot done: no live call of any kind, no deployed check, no line-by-line audit of tests, no independent review of evidence file contents beyond their existence."
+  }
+}

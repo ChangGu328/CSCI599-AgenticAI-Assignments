@@ -134,6 +134,20 @@ OPERATOR_MINIMUM_LENGTH = 4
 # followed by a slash and this repository name.
 PUBLIC_SKILL_REPOSITORY = "deadline-radar"
 PUBLIC_ADDRESS_TAIL = re.compile(r"[A-Za-z0-9_-]*/" + re.escape(PUBLIC_SKILL_REPOSITORY))
+# A record may also quote the scan source of that skill with the rest of the
+# path elided: the hub prefix, the account, a slash and three dots.
+PUBLIC_SOURCE_PREFIX = "skills-sh/"
+PUBLIC_SOURCE_ELIDED_TAIL = re.compile(r"[A-Za-z0-9_-]*/\.\.\.(?![A-Za-z0-9_./-])")
+
+
+def is_public_skill_address(line: str, start: int, end: int) -> bool:
+    if PUBLIC_ADDRESS_TAIL.match(line, end) is not None:
+        return True
+    return (
+        line.endswith(PUBLIC_SOURCE_PREFIX, 0, start)
+        and PUBLIC_SOURCE_ELIDED_TAIL.match(line, end) is not None
+    )
+
 
 # Recorded exceptions: (relative path, rule, reason). Only the public skill
 # address rule may be excepted, and only for evidence files that are referenced
@@ -157,6 +171,12 @@ EXCEPTIONS: tuple[tuple[str, str, str], ...] = (
         RULE_OPERATOR_PUBLIC,
         "Immutable audit evidence: quotes the scan source line of the transcript, which "
         "names the public skill repository (ADR 0008).",
+    ),
+    (
+        "planning/evidence/m1-m3-exit-check-reconciliation-20261112.json",
+        RULE_OPERATOR_PUBLIC,
+        "Immutable reconciliation evidence: quotes the install command and the scan "
+        "source of the public skill repository (ADR 0008).",
     ),
 )
 
@@ -290,7 +310,7 @@ def scan_text(text: str, operator: re.Pattern[str] | None = None) -> list[tuple[
             seen.setdefault((number, RULE_HOME), mask(value))
         if operator is not None:
             for match in operator.finditer(line):
-                public = PUBLIC_ADDRESS_TAIL.match(line, match.end()) is not None
+                public = is_public_skill_address(line, match.start(), match.end())
                 rule = RULE_OPERATOR_PUBLIC if public else RULE_OPERATOR
                 seen.setdefault((number, rule), f"masked, {len(match.group(0))} chars")
     return [(number, rule, masked) for (number, rule), masked in seen.items()]
@@ -515,6 +535,18 @@ class OperatorRuleTests(unittest.TestCase):
         self.assertEqual(rules_of(address, (SYNTHETIC_OPERATOR,)), {RULE_OPERATOR_PUBLIC})
         other = "https://github.com/" + SYNTHETIC_OPERATOR + "42/another-repository"
         self.assertEqual(rules_of(other, (SYNTHETIC_OPERATOR,)), {RULE_OPERATOR})
+
+    def test_the_elided_scan_source_counts_as_the_public_skill_address(self) -> None:
+        elided = "scan source 'skills-sh/" + SYNTHETIC_OPERATOR + "42/...'"
+        self.assertEqual(rules_of(elided, (SYNTHETIC_OPERATOR,)), {RULE_OPERATOR_PUBLIC})
+        for other in (
+            "scan source 'other-hub/" + SYNTHETIC_OPERATOR + "42/...'",
+            "skills-sh/" + SYNTHETIC_OPERATOR + "42/another-repository",
+            "skills-sh/" + SYNTHETIC_OPERATOR + "42/.../notes",
+            "skills-sh/team-" + SYNTHETIC_OPERATOR + "42/...",
+        ):
+            with self.subTest(length=len(other)):
+                self.assertEqual(rules_of(other, (SYNTHETIC_OPERATOR,)), {RULE_OPERATOR})
 
     def test_the_operator_rule_applies_only_in_a_development_checkout(self) -> None:
         with tempfile.TemporaryDirectory() as raw:

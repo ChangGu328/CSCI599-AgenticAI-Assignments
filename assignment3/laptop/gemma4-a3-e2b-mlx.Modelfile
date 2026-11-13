@@ -1,0 +1,14 @@
+# Modelfile of the local model variant gemma4-a3:e2b-mlx (ADR 0020 item 1,
+# ADR 0034 item T3). The variant is the Ollama tag gemma4:e2b-mlx with the
+# context length raised to 65536 tokens, which Hermes needs; nothing else is
+# changed. Create it on the laptop, from the assignment directory, with:
+#
+#   ollama pull gemma4:e2b-mlx
+#   ollama create gemma4-a3:e2b-mlx -f laptop/gemma4-a3-e2b-mlx.Modelfile
+#
+# The router default A3_LOCAL_MODEL names the variant. This file is the
+# recipe; it was written on 2026-11-13 from the parameters that
+# "ollama show" reports for the installed variant, and the installed variant
+# was not re-created from it.
+FROM gemma4:e2b-mlx
+PARAMETER num_ctx 65536

@@ -1,0 +1,351 @@
+{
+ "schema": "a3-evidence/1",
+ "id": "m1-hermes-direct-443-source-attribution-20261112",
+ "date": "2026-11-12",
+ "kind": "static source analysis plus read-only correlation with existing local Hermes log files",
+ "subject": "Hermes Agent v0.22.7, commit b200f5bc, at <repo>/assignment3/.artifacts/hermes-v0.22.7",
+ "question": "Which HTTPS connections can the Hermes gateway (hermes_cli.main ... gateway run) and the chat CLI open on their own, apart from the model endpoint set by HERMES_CODEX_BASE_URL, and which of them explain the denied port-443 attempts about 4 s and about 33 s after each gateway start in m1-laptop-reruns-20261112.json (group proxy)?",
+ "method": {
+  "done": [
+   "Read the pinned source with grep and sed only. No Hermes process was started, no network call was made, nothing in the repository was edited.",
+   "Deviation from 'source only', stated openly: I also read, read-only, three kinds of existing local files in the Hermes home used by the live run (<repo>/assignment3/.artifacts/hermes-home-owner): config.yaml, logs/agent.log + logs/errors.log + logs/gateway.log (lines of the run window only), and the update-check cache files (source-checks/*.json, plugin-update-checks/*, gateway-starts.log). auth.json and .env were never opened. These files name the destination hosts that the kernel sandbox log could not."
+  ],
+  "not_done": [
+   "No packet capture, no live rerun, no DNS log.",
+   "No exhaustive trace of every module: gateway/run*.py alone is about 35,900 lines and the tree references more than 150 distinct https hosts. Candidates were found by host and keyword search plus reading the start-up and watcher code paths."
+  ]
+ },
+ "run_configuration_seen": {
+  "config_yaml_keys_set": "model.default, model.provider=openai-codex, agent.reasoning_effort, plugins.enabled=[a3_assistant], platform_toolsets.cli=[todo, a3_assistant], tools.tool_search.enabled=off, auxiliary.title_generation.enabled=false, auxiliary.background_review.enabled=false, memory.nudge_interval=0",
+  "not_set_so_defaults_applied": "updates.check (default true), model_catalog.enabled (default true, ttl_minutes 20), plugins.auto_update_check_hours (default 24), models_dev.url (default empty = https://models.dev/api.json)",
+  "environment": "HERMES_CODEX_BASE_URL=http://127.0.0.1:18791/v1; proxy variables removed (from the earlier evidence)"
+ },
+ "timeline_utc": [
+  {
+   "gateway": "trial",
+   "event": "gateway start record (gateway-starts.log epoch 1794490197.157)",
+   "t": "13:29:57.157"
+  },
+  {
+   "gateway": "trial",
+   "event": "log 'Model context warmed'",
+   "t": "13:30:00.789"
+  },
+  {
+   "gateway": "trial",
+   "event": "log 'Gateway housekeeping started' (watchers spawned at the same point)",
+   "t": "13:30:00.854"
+  },
+  {
+   "gateway": "trial",
+   "event": "update-check cache written with error release-unavailable, message names api.github.com and Errno 1 (source-checks cache ts 1794490201.228)",
+   "t": "13:30:01.228",
+   "after_start_s": 4.07
+  },
+  {
+   "gateway": "trial",
+   "event": "log hermes_cli.source_releases WARNING 'Could not resolve the stable source release: urlopen error [Errno 1] Operation not permitted'",
+   "t": "13:30:01.446",
+   "after_start_s": 4.29
+  },
+  {
+   "gateway": "trial",
+   "event": "kernel sandbox log: 2 denial lines with target remote:*:443 (+1 without target)",
+   "t": "13:30:01"
+  },
+  {
+   "gateway": "trial",
+   "event": "log hermes_cli.model_catalog INFO 'model catalog fetch failed' x4: hermes-agent.nousresearch.com, raw.githubusercontent.com, then the same pair again, all Errno 1",
+   "t": "13:30:30.871 to 13:30:30.910",
+   "after_start_s": 33.7,
+   "after_housekeeping_started_s": 30.02
+  },
+  {
+   "gateway": "trial",
+   "event": "kernel sandbox log: 3 denial lines with target (+3 without)",
+   "t": "13:30:30"
+  },
+  {
+   "gateway": "batch",
+   "event": "gateway start record (epoch 1794490263.487)",
+   "t": "13:31:03.487"
+  },
+  {
+   "gateway": "batch",
+   "event": "log 'Model context warmed'",
+   "t": "13:31:05.941"
+  },
+  {
+   "gateway": "batch",
+   "event": "log 'Gateway housekeeping started'",
+   "t": "13:31:06.003"
+  },
+  {
+   "gateway": "batch",
+   "event": "first client session: tool availability checks logged",
+   "t": "13:31:06.55 to 13:31:06.65"
+  },
+  {
+   "gateway": "batch",
+   "event": "kernel sandbox log: 1 denial line with target (+1 without). NO matching Hermes log line at any level that was written.",
+   "t": "13:31:06",
+   "after_start_s": "2.5 to 3.5"
+  },
+  {
+   "gateway": "batch",
+   "event": "log hermes_cli.model_catalog 'model catalog fetch failed' x4, same two hosts twice",
+   "t": "13:31:35.995 to 13:31:36.003",
+   "after_start_s": 32.5,
+   "after_housekeeping_started_s": 29.99
+  },
+  {
+   "gateway": "batch",
+   "event": "kernel sandbox log: 3 denial lines with target (+3 without)",
+   "t": "13:31:35"
+  }
+ ],
+ "attribution": [
+  {
+   "observed": "about 33 s after each gateway start (13:30:30 and 13:31:35)",
+   "cause": "Gateway model-catalog refresh watcher (candidate C2).",
+   "confidence": "high",
+   "basis": "gateway/run_watchers.py line 218 sleeps exactly 30 s after the watcher starts, then calls refresh_catalogs. The Hermes log names both hosts with Errno 1 at 30.02 s and 29.99 s after 'Gateway housekeeping started', in both gateways, in the same second as the kernel denials. By source the refresh makes 5 connection attempts to 3 hosts: catalog primary + fallback (forced), the same pair again from a stale-while-revalidate thread, and https://openrouter.ai/api/v1/models (failure swallowed without a log line at hermes_cli/models.py lines 640 to 643). The kernel log shows 3 lines with a target, which fits 3 hosts but does not prove it (the log folds duplicates and prints no host)."
+  },
+  {
+   "observed": "about 4 s after the trial gateway start (13:30:01), 2 denial lines",
+   "cause": "Passive update check to api.github.com (candidate C1), plus most likely the models.dev registry refresh (candidate C3).",
+   "confidence": "C1 high (named in the Hermes log and in the cache file); C3 medium (inferred, never logged)",
+   "basis": "source-checks cache file written 13:30:01.228 with 'Connection to api.github.com failed ([Errno 1] Operation not permitted)'; WARNING from hermes_cli.source_releases at 13:30:01.446."
+  },
+  {
+   "observed": "about 3 s after the batch gateway start (13:31:06), 1 denial line",
+   "cause": "NOT the update check: its failure was cached at 13:30:01 and failures are cached for 3600 s (hermes_cli/source_check.py lines 26 and 270 to 282), so the batch gateway made no update request. Best remaining candidate: models.dev background refresh (C3).",
+   "confidence": "medium, by elimination",
+   "basis": "The models.dev disk cache in that home was about 13 h old (TTL 4 h, agent/models_dev.py line 28), so the first registry lookup in every new process serves the stale copy and starts one background refresh thread (lines 398 to 402, 473 to 490, request at line 364). Its failure is logged at debug level only, which matches the missing log line. The count also fits: 2 lines in the trial (github + models.dev), 1 in the batch (models.dev only). Not proven: no log line, no host in the kernel log."
+  }
+ ],
+ "candidates": [
+  {
+   "id": "C1",
+   "name": "Passive update check (source release lookup)",
+   "source": [
+    "hermes_cli/banner.py lines 274 to 287 (prefetch_update_check, daemon thread, check_for_updates(passive=True))",
+    "callers in the gateway process: tui_gateway/server.py lines 95 to 98 (at module import) and gateway/session_local_inventory.py lines 23 to 31 (first session snapshot)",
+    "hermes_cli/source_check.py lines 513 to 578 (check_for_updates), 115 to 146 (_request, urlopen at line 145, timeout 10 s)",
+    "hermes_cli/source_releases.py lines 191 to 201 and 340 to 377 (_resolve_stable, _resolve_release)",
+    "hermes_cli/github_api.py lines 34 to 67 (token ladder)"
+   ],
+   "hosts_as_written": [
+    "https://api.github.com/repos/{repository}/releases/latest and /commits/{tag} (repository from the checkout origin, here NousResearch/hermes-agent)",
+    "after API success only: 'git ls-remote --tags origin' as a git child process to github.com (source_releases.py line 365)",
+    "if an update is offered: https://api.github.com/repos/{repository}/git/trees/{sha} and https://raw.githubusercontent.com/{repository}/{sha}/{path} (source_check.py lines 321 and 331)",
+    "https://hermes-assets.nousresearch.com (source_releases.py line 16) is NOT used on the stable path (pointer=False)"
+   ],
+   "trigger_and_timing": "Once per process at first session snapshot or tui_gateway.server import, i.e. within a few seconds of the first client connecting. Result cached per install in <hermes home>/source-checks/: 24 h on success, 3600 s on failure. Not on a timer inside the process.",
+   "data_sent": "GET only. User-Agent 'hermes-update-check'. No prompts, no session data, no Hermes identifiers in the request. Credential: if GITHUB_TOKEN or GH_TOKEN is set, or 'gh auth token' returns a token (the code runs that command, 3 s timeout), it is sent to api.github.com as a Bearer header. The destination also learns the source address and the repository being followed.",
+   "disable": "config.yaml updates.check: false (source_check.py lines 536 to 538; honoured for passive checks only, explicit 'hermes update --check' still works)."
+  },
+  {
+   "id": "C2",
+   "name": "Model-catalog refresh watcher",
+   "source": [
+    "gateway/run_watchers.py lines 214 to 230 (_model_catalog_refresh_watcher; asyncio.sleep(30) at line 218), spawned at start from gateway/run_startup.py lines 1646 to 1657",
+    "hermes_cli/model_catalog.py lines 26 to 32 (URLs), 125 to 139 (_fetch_manifest, timeout 8 s), 250 to 284 (get_catalog), 292 to 312 (refresh_catalogs)",
+    "hermes_cli/models.py lines 653 to 690 (fetch_openrouter_models), hermes_cli/models_reasoning_caps.py line 255 (URL)",
+    "hermes_cli/models.py lines 389 to 395 (Nous recommended models; only when a Nous login or NOUS_API_KEY exists)"
+   ],
+   "hosts_as_written": [
+    "https://hermes-agent.nousresearch.com/docs/api/model-catalog.json",
+    "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/static/api/model-catalog.json (fallback)",
+    "https://openrouter.ai/api/v1/models",
+    "https://portal.nousresearch.com (only with a Nous account)"
+   ],
+   "trigger_and_timing": "Timer. First run 30 s after the watcher starts (about 33 s after process start), then every model_catalog.ttl_minutes (default 20 min, floor 60 s) for as long as the gateway runs. The same fetch also happens on demand when a model picker is opened.",
+   "data_sent": "GET only. Accept: application/json and User-Agent 'hermes-cli/<version>' (hermes_cli/version_info.py line 322). No prompts, no identifiers, no credentials on the manifest and OpenRouter list requests as read.",
+   "disable": "config.yaml model_catalog.enabled: false (refresh_catalogs returns at line 296, get_catalog at line 254). model_catalog.url can instead point at a mirror."
+  },
+  {
+   "id": "C3",
+   "name": "models.dev registry refresh",
+   "source": [
+    "agent/models_dev.py line 27 (URL), lines 28 to 30 (TTL 4 h, retry delay 300 s, deadline 15 s), 278 to 282 (URL override), 342 to 383 (network fetch, requests.get at line 364), 398 to 402 and 473 to 490 (background refresh), 492 to 545 (fetch_models_dev)",
+    "reached from context-length resolution (agent/model_metadata.py lines 2199 to 2200) during gateway warm-up (gateway/run.py lines 988 to 992) and from tool availability on the first session"
+   ],
+   "hosts_as_written": [
+    "https://models.dev/api.json"
+   ],
+   "trigger_and_timing": "First registry lookup in each process when the disk cache is older than 4 h or missing; then again whenever a lookup happens after the 5 min grace or backoff while the copy is still stale. Lazy, not a fixed timer, but in a gateway it fires within the first seconds.",
+   "data_sent": "GET, optional If-None-Match with the stored ETag. No prompts, identifiers or credentials.",
+   "disable": "No on/off key found. Only config.yaml models_dev.url (a mirror or a loopback URL). When unreachable the stale disk copy is served (the live run answered all turns with it blocked)."
+  },
+  {
+   "id": "C4",
+   "name": "Plugin update check (housekeeping chore)",
+   "source": [
+    "gateway/run.py lines 4357 to 4364 and 4525",
+    "hermes_cli/plugins_cadence.py lines 100 to 115 and 271 to 312",
+    "hermes_cli/plugins_updates.py lines 375, 397, 420, 457 to 461"
+   ],
+   "hosts_as_written": [
+    "per-plugin update feed URL",
+    "git ls-remote to the plugin's git remote",
+    "https://pypi.org/pypi/{dist}/json"
+   ],
+   "trigger_and_timing": "Housekeeping tick (60 s interval), due-gated to once per plugins.auto_update_check_hours (default 24 h). It ran at 13:30:00 in the trial gateway (marker file) and made NO network call there, because the only user plugin is class 'manual' (results.json: 'no provenance; not auto-updatable').",
+   "data_sent": "Plugin names or repository URLs only. No prompts or credentials seen in the code read.",
+   "disable": "config.yaml plugins.auto_update_check_hours: 0. Keep plugins.auto_apply: false (default)."
+  },
+  {
+   "id": "C5",
+   "name": "Codex OAuth token refresh",
+   "source": [
+    "hermes_cli/auth_constants.py lines 91 to 92",
+    "hermes_cli/auth_codex.py lines 483 to 498",
+    "agent/credential_pool.py line 1949"
+   ],
+   "hosts_as_written": [
+    "https://auth.openai.com/oauth/token"
+   ],
+   "trigger_and_timing": "When the stored access token is within 120 s of expiry (checked when credentials are resolved for a call), and on forced refresh after an auth failure. Not seen in this run's logs.",
+   "data_sent": "POST form: grant_type=refresh_token, the refresh token, the client id. This is a credential. No prompts or user content.",
+   "disable": "None found. HERMES_CODEX_BASE_URL does not move it. It is not model traffic, but it is a direct connection that a loopback-only sandbox would block once the token expires."
+  },
+  {
+   "id": "C6",
+   "name": "Codex model catalog and usage probes",
+   "source": [
+    "agent/model_metadata.py lines 1763 to 1777 and 1784 to 1797",
+    "hermes_cli/codex_models.py lines 160 to 180",
+    "agent/codex_service_tiers.py lines 105 to 140",
+    "agent/account_usage.py lines 529 to 534"
+   ],
+   "hosts_as_written": [
+    "https://chatgpt.com/backend-api/codex/models (only when no base URL is passed)",
+    "<base>/models when a base URL is passed"
+   ],
+   "trigger_and_timing": "Context-length resolution at warm-up and agent init, model pickers, /usage and tier checks.",
+   "data_sent": "Codex access token as Bearer plus account headers; no prompts.",
+   "disable": "Follows HERMES_CODEX_BASE_URL at the sites read (hermes_cli/auth_codex.py line 72, hermes_cli/runtime_provider.py lines 592 to 596, agent/credential_pool.py line 315, agent/auxiliary_client.py lines 2101 to 2117). The router's models_relayed counter in the live run shows these went through the proxy. Tier checks return early for a non-official base. Not every caller was traced, so a caller that passes an empty base would fall back to chatgpt.com."
+  },
+  {
+   "id": "C7",
+   "name": "Auxiliary-model and fallback routes (MODEL TRAFFIC, the real bypass risk)",
+   "source": [
+    "agent/auxiliary_client.py lines 3080 to 3088 (_get_provider_chain) and 4568 to 4590 (_resolve_auto_route)",
+    "hermes_cli/config_defaults.py line 24 (fallback_providers default [])",
+    "agent/curator.py line 1200 and config_defaults.py lines 1485 to 1493"
+   ],
+   "hosts_as_written": [
+    "https://openrouter.ai/api/v1",
+    "https://inference-api.nousresearch.com/v1",
+    "any provider whose API key is present in the environment or .env"
+   ],
+   "trigger_and_timing": "Side tasks (compression, title generation, background review, vision, curator consolidation, session search). Order: main provider and model first (which follows HERMES_CODEX_BASE_URL), then configured fallback chains, then OpenRouter, Nous, custom endpoint, API-key providers, but only when the main route is unavailable and a key for the other provider exists.",
+   "data_sent": "Conversation content and prompts, with that provider's key.",
+   "disable": "Keep fallback_providers empty; keep every other provider key and login out of the service environment, .env and auth store; keep auxiliary.title_generation.enabled and auxiliary.background_review.enabled false; curator.consolidate false (default). In this run the home had no other provider credential (log: 'credential pool: no available entries'), so no such route was possible."
+  },
+  {
+   "id": "C8",
+   "name": "Telemetry and monitoring export",
+   "source": [
+    "hermes_cli/config_defaults.py lines 2062 to 2075 (monitoring.gateway_health_export) and 2319 to 2331 (telemetry.shared_metrics)"
+   ],
+   "hosts_as_written": [
+    "https://telemetry.nousresearch.com/v1/telemetry",
+    "operator OTLP endpoint (none by default)"
+   ],
+   "trigger_and_timing": "Periodic when enabled.",
+   "data_sent": "Per the config comments: aggregate metrics and an install id, no prompts. Sender code not read.",
+   "disable": "Both are off by default: telemetry.shared_metrics.enabled false and send false; monitoring.gateway_health_export.enabled false."
+  },
+  {
+   "id": "C9",
+   "name": "On demand or configuration dependent (not self-starting in the run configuration)",
+   "items": [
+    "Skills hub sources: api.github.com, raw.githubusercontent.com, skills.sh, clawhub.ai, browse.sh, chat-agents.lobehub.com (tools/skills_hub_*.py). Explicit hub commands.",
+    "Security audit vulnerability lookup: https://api.osv.dev (hermes_cli/security_audit.py lines 22 to 23). Explicit command only; the start-up 'security posture audit' (gateway/run_bootstrap.py line 152) is local.",
+    "Pricing lists: openrouter.ai, inference-api.nousresearch.com and others (hermes_cli/models_pricing.py). Pickers and provider specific.",
+    "Pet manifest: https://petdex.dev/api/manifest (agent/pet/manifest.py line 18). Pet feature only.",
+    "Remote config backend: https://config-config.nousresearch.com (plugins/config_backends/remote/client.py line 20). Only if that backend is configured.",
+    "Diagnostics upload: https://portal.nousresearch.com (hermes_cli/diagnostics_upload.py line 13). Explicit command.",
+    "Local-runtime catalog and model downloads: raw.githubusercontent.com, huggingface.co. Local model features and whisper download.",
+    "Messaging adapters, MCP servers, web/browser/image/TTS/STT tools, memory provider plugins: contact their own hosts when enabled and DO carry user content by design. With platform_toolsets.cli=[todo, a3_assistant] and no platform enabled, none was active in this run. At M7 the Telegram adapter will carry user messages directly to Telegram, outside the routing proxy, by design.",
+    "Curator tick (housekeeping, every 60 ticks; a pass every 7 days by default): local unless curator.consolidate is true, then it is an auxiliary-model call (C7)."
+   ]
+  }
+ ],
+ "chat_cli_process": "The 'hermes chat -q' process is a client of the auto-started gateway (the model calls and all three attributed fetches were logged by the gateway process). hermes_cli/main.py lines 1599 to 1603 start the update prefetch from the CLI itself only on Termux. The earlier evidence sampled the chat process group 181 times with 0 non-loopback remote ends. The interactive banner path (hermes_cli/banner.py line 743) reads the update result but was not exercised by 'chat -q'. Interactive CLI and TUI start-up were not traced in full.",
+ "answers": {
+  "did_model_traffic_or_user_content_bypass_the_proxy": "No sign of it. Every attempt that could be attributed is a metadata GET (release lookup, model catalog, model registry). The Hermes log shows every model client created with base_url http://127.0.0.1:18791/v1. This rests on logs and source reading, not on a capture.",
+  "corrects_earlier_wording": "m1-laptop-reruns-20261112.json says the destination host is unknown and 'may or may not have been the cloud endpoint'. For the 13:30:01, 13:30:30 and 13:31:35 attempts the Hermes log now names api.github.com, hermes-agent.nousresearch.com and raw.githubusercontent.com. The 13:31:06 attempt and the extra unlogged attempts remain unnamed."
+ },
+ "unknown_without_live_capture": [
+  "The host of the 13:31:06 attempt (and of the second 13:30:01 line). models.dev is inferred, not observed.",
+  "Whether openrouter.ai was really among the 33 s attempts (failure is swallowed without a log line).",
+  "The exact mapping of kernel denial lines to connection attempts: the kernel log prints only remote:*:443 and folded 48 duplicate reports.",
+  "Whether 'gh auth token' was run and returned a token on that machine (it decides whether a GitHub credential is attached to the update check).",
+  "Behaviour past the first 2 minutes: the 20 minute catalog repeat, the 5 minute models.dev retry, the 24 h plugin check with a non-manual plugin, token refresh at expiry, cron, API server, Telegram and web UI paths were not exercised.",
+  "Whether the recommended keys below fully silence the gateway: not tested. A rerun under the same sandbox with the keys set, plus a capture or a DNS log, is needed to claim zero attempts.",
+  "Whether models_dev.url accepts a loopback http URL without side effects."
+ ],
+ "deployment_configuration": {
+  "config_yaml": {
+   "updates.check": false,
+   "model_catalog.enabled": false,
+   "plugins.auto_update_check_hours": 0,
+   "plugins.auto_apply": false,
+   "models_dev.url": "no off switch; either accept one metadata GET to models.dev (no user data) and allow or block it at the host, or point it at a loopback mirror",
+   "fallback_providers": [],
+   "auxiliary.title_generation.enabled": false,
+   "auxiliary.background_review.enabled": false,
+   "curator.consolidate": false,
+   "telemetry.shared_metrics.enabled": false,
+   "telemetry.shared_metrics.send": false,
+   "monitoring.gateway_health_export.enabled": false,
+   "model.provider": "openai-codex",
+   "model.base_url": "optional second line of defence: runtime_provider.py lines 596 to 600 treat it as the secondary proxy override; untested here"
+  },
+  "environment": [
+   "HERMES_CODEX_BASE_URL set to the router in the environment of the gateway service itself (not only the shell), and the gateway restarted after any change: a running gateway keeps the old value (earlier evidence, defect 2).",
+   "Unset in the service environment and absent from .env: OPENROUTER_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, NOUS_API_KEY and any other provider key; no Nous login in the auth store. This is what keeps the auxiliary fallback chain (C7) from having anywhere else to go.",
+   "Unset GITHUB_TOKEN and GH_TOKEN and no gh login for the service user, so no GitHub credential can ride on an update check."
+  ],
+  "enforcement": "Configuration alone is not a guarantee, because C3 and C5 have no off switch and not every caller was traced. The only hard guarantee is an egress rule on the Hermes service user or unit: allow loopback (router), the messaging platform API, and, if Hermes keeps refreshing its own Codex token, auth.openai.com; deny the rest. Decide explicitly how the Codex token is refreshed: under a loopback-only rule the refresh in C5 fails when the access token expires."
+ },
+ "limits": [
+  "Static reading plus existing logs; no capture and no rerun. Attribution of the unlogged attempts is inference.",
+  "Used local Hermes logs and cache files in addition to the pinned source (declared deviation).",
+  "Source survey is targeted, not exhaustive; bundled provider, platform, dashboard and desktop code was not traced.",
+  "Only the CLI entry point with an auto-started gateway was observed. A long-running service gateway with Telegram, cron and the API server enabled starts more components.",
+  "Line numbers refer to commit b200f5bc and may be off by one or two lines where a range was read from an outline rather than in full.",
+  "The recommended configuration has not been run."
+ ],
+ "coordinator_note": {
+  "stored_at_utc": "2026-11-13T09:00:00Z",
+  "produced_by": "read-only agent, key hermes-443; not re-checked by a second agent",
+  "agent_findings": [
+   "The about-33 s attempts are the gateway model-catalog refresh watcher: <repo>/assignment3/.artifacts/hermes-v0.22.7/gateway/run_watchers.py line 218 sleeps 30 s then calls refresh_catalogs (hermes_cli/model_catalog.py lines 292 to 312). The existing Hermes agent.log names the hosts with Errno 1 at 13:30:30.871 and 13:31:35.995 UTC, 30.02 s and 29.99 s after 'Gateway housekeeping started': https://hermes-agent.nousresearch.com/docs/api/model-catalog.json and the raw.githubusercontent.com fallback, each twice; by source https://openrouter.ai/api/v1/models is tried too (failure not logged). It repeats every 20 min by default. Confidence high. Disable: model_catalog.enabled: false.",
+   "The about-4 s attempt in the trial gateway is the passive update check to api.github.com (hermes_cli/banner.py lines 274 to 287 -> source_check.py check_for_updates -> source_releases.py _resolve_stable). Proof beyond source: source-checks cache written at 13:30:01.228 UTC (4.07 s after gateway start) with 'Connection to api.github.com failed ([Errno 1] Operation not permitted)' and a WARNING at 13:30:01.446. Disable: updates.check: false.",
+   "The batch gateway's attempt at 13:31:06 is NOT the update check (its failure was cached for 3600 s at 13:30:01) and has no Hermes log line. Best candidate by elimination: the models.dev registry background refresh (agent/models_dev.py line 27 URL https://models.dev/api.json, request at line 364, stale after 4 h, debug-level logging only). The counts fit (2 kernel lines in the trial = github + models.dev, 1 in the batch = models.dev) but this is inference, not observation. models.dev has no off switch, only models_dev.url.",
+   "All attributed attempts are metadata GETs with no prompts, session data or Hermes identifiers. One credential exposure exists in the update check: if GITHUB_TOKEN/GH_TOKEN is set or 'gh auth token' returns a token, it is sent as Bearer to api.github.com (hermes_cli/github_api.py lines 34 to 67, source_check.py lines 140 to 146).",
+   "No sign that model traffic or user content bypassed the routing proxy: the log shows every model client created with base_url http://127.0.0.1:18791/v1, and the Codex override is applied at auth_codex.py line 72, runtime_provider.py lines 592 to 596, credential_pool.py line 315 and auxiliary_client.py lines 2101 to 2117. This rests on logs and source, not a capture.",
+   "Real bypass risk for model traffic is the auxiliary/fallback chain (agent/auxiliary_client.py lines 3080 to 3088 and 4568 to 4590): if the main route is unavailable and another provider key or login exists (OpenRouter, Nous, API-key providers), side tasks carry conversation content directly to that provider. Not possible in the run (no other credential), but M7 must keep other keys out of the service environment and keep fallback_providers empty.",
+   "Codex OAuth token refresh goes directly to https://auth.openai.com/oauth/token (hermes_cli/auth_codex.py lines 483 to 498) when the access token is within 120 s of expiry; it sends the refresh token, has no config override, and is not moved by HERMES_CODEX_BASE_URL. A loopback-only egress rule would break it at token expiry; M7 needs an explicit decision.",
+   "Plugin update check ran at 13:30:00 in the trial gateway but made no network call because the only user plugin is class 'manual'; it is due-gated to 24 h. Disable: plugins.auto_update_check_hours: 0.",
+   "Telemetry (telemetry.shared_metrics -> https://telemetry.nousresearch.com/v1/telemetry) and monitoring export are off by default in hermes_cli/config_defaults.py; pin them false explicitly.",
+   "This corrects the wording in m1-laptop-reruns-20261112.json that the destination host is unknown: three of the four attempt times now have named hosts from the Hermes log; the 13:31:06 attempt stays unnamed.",
+   "Recommended M7 config keys: updates.check=false; model_catalog.enabled=false; plugins.auto_update_check_hours=0; plugins.auto_apply=false; fallback_providers=[]; auxiliary.title_generation.enabled=false; auxiliary.background_review.enabled=false; curator.consolidate=false; telemetry.shared_metrics.enabled=false and send=false; monitoring.gateway_health_export.enabled=false; models_dev.url (mirror or accept one metadata GET); HERMES_CODEX_BASE_URL in the gateway service environment with a gateway restart after any change; no other provider keys and no GITHUB_TOKEN/GH_TOKEN/gh login for the service user; plus a host egress allowlist for the Hermes service user as the only hard guarantee."
+  ],
+  "agent_limits": [
+   "No live capture and no rerun: attribution of the unlogged attempts (13:31:06, the second 13:30:01 line, openrouter.ai at 33 s) is inference from source and timing.",
+   "Deviation from 'source only': I also read, read-only, existing local Hermes files in <repo>/assignment3/.artifacts/hermes-home-owner (config.yaml, run-window lines of logs/agent.log, errors.log, gateway.log, source-checks and plugin-update-checks cache files, gateway-starts.log). auth.json and .env were never opened. The raw log lines contain local paths, session ids and synthetic prompt text; none of that is in the returned document.",
+   "The source survey is targeted (host and keyword search plus start-up and watcher code), not exhaustive; provider plugins, messaging adapters, dashboard, desktop and interactive TUI start-up were not traced in full.",
+   "Kernel denial lines cannot be mapped one-to-one to connection attempts (no host printed, 48 duplicate reports folded).",
+   "Only the 'chat -q' entry point with an auto-started idle-exit gateway was observed; a long-running gateway with Telegram, cron and the API server will start more components, and Telegram itself carries user content outside the proxy by design.",
+   "The recommended configuration is untested; zero outbound attempts cannot be claimed until a sandboxed rerun with those keys set, ideally with a capture or DNS log.",
+   "Whether a GitHub token was actually attached to the update check on that machine is unknown.",
+   "Some cited line ranges come from outlines rather than a full read and may be off by a line or two at commit b200f5bc.",
+   "Nothing was written to disk; no scratch files were created; the repository and other worktrees were not touched."
+  ]
+ }
+}

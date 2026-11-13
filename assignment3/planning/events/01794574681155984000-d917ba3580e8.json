@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-m3-adr0034-build-chain-results-20261113.json",
+      "sha256": "0e1dfc52d3e1579bd9c90bf67aaedbc4485b509b88fcf8099985d13c0e93f111"
+    }
+  ],
+  "git_commit": "971f0e321c54b1a3c5e2dbb34f2db496d875df63",
+  "id": "01794574681155984000-d917ba3580e8",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "ADR 0034 build chain ended: 9 packages committed, final cross-package check stored; status text and ADR 0035 pointer lines updated; 608 tests and all local checks pass; no exit clause passed",
+  "timestamp_utc": "2026-11-13T12:58:01.155997+00:00"
+}

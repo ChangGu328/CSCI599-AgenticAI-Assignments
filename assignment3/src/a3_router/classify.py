@@ -32,6 +32,21 @@ PRIVACY_PATTERNS: tuple[tuple[str, str], ...] = (
     ("credit_card", r"\bcredit card (?:number|no)\b|\b\d(?:[ -]?\d){12,15}\b"),
 )
 
+# What each pattern above matches, in words (quoted by the README).
+PRIVACY_PATTERN_DESCRIPTIONS: tuple[tuple[str, str], ...] = (
+    ("password", "the word password, passcode or passphrase, singular or plural."),
+    (
+        "ssn",
+        "the word ssn, the phrase social security number, or a number shaped like 123-45-6789.",
+    ),
+    (
+        "credit_card",
+        "the phrase credit card number or credit card no, or any run of 13 to 16 "
+        "digits, with or without a single space or hyphen between digits. An order "
+        "or tracking number of that length matches as well.",
+    ),
+)
+
 # Requests that ask for multi-step or analytical work.
 REASONING_CUES: tuple[str, ...] = (
     "step by step",
@@ -125,14 +140,25 @@ ARITHMETIC_PATTERN = (
 # short system prompt; the captured title call has 942 instruction characters.
 AUXILIARY_MAX_INSTRUCTION_CHARS = 2000
 
-# Hermes session id prefix -> source label. Extend this table when the cron and
-# Telegram prefixes are measured; anything else is "unknown".
+# Hermes session id prefix -> source label; anything else is "unknown".
+# Measured 2026-11-12: command-line turns and cron jobs both arrive with a
+# "local-" session id, and no other difference between them was captured, so
+# that prefix gets one combined label (ADR 0031). The Telegram prefix has not
+# been measured.
+SOURCE_CLI_OR_CRON = "cli_or_cron"
 SOURCE_SESSION_PREFIXES: tuple[tuple[str, str], ...] = (
     ("api-", "api_server"),
-    ("local-", "cli"),
+    ("local-", SOURCE_CLI_OR_CRON),
 )
 SOURCE_AUXILIARY = "auxiliary"
 SOURCE_UNKNOWN = "unknown"
+# How a source label was found (log field ``sourceBy``): reported by the
+# assistant plugin (ADR 0034 item D8, see ``sources.py``), read from the session
+# id prefix, read from the shape of a helper call, or not found.
+SOURCE_BY_PLUGIN = "plugin"
+SOURCE_BY_PREFIX = "prefix"
+SOURCE_BY_SHAPE = "shape"
+SOURCE_BY_NONE = "none"
 
 CHARS_PER_TOKEN = 4
 
@@ -175,6 +201,10 @@ class TaskProperties:
     source: str
     turn_key: str
     requested_model: str
+    # The next two are completed by the service from the source table.
+    source_by: str = SOURCE_BY_NONE
+    # Task name the plugin reported for this helper call; empty when none.
+    helper_task: str = ""
 
 
 # --- Text predicates ----------------------------------------------------------
@@ -280,6 +310,18 @@ def detect_source(headers: Mapping[str, str], auxiliary: bool) -> str:
     return SOURCE_UNKNOWN
 
 
+def detect_source_by(source: str) -> str:
+    """How ``detect_source`` found the label it returned."""
+    if source == SOURCE_AUXILIARY:
+        return SOURCE_BY_SHAPE
+    return SOURCE_BY_NONE if source == SOURCE_UNKNOWN else SOURCE_BY_PREFIX
+
+
+def session_id_of(headers: Mapping[str, str]) -> str:
+    """The Hermes ``session_id`` header, or an empty string."""
+    return _header(headers, "session_id")
+
+
 def _header(headers: Mapping[str, str], name: str) -> str:
     for key, value in headers.items():
         if key.lower() == name:
@@ -311,6 +353,7 @@ def classify(body: Mapping[str, object], headers: Mapping[str, str]) -> TaskProp
     earlier_texts = [_message_text(items[index]) for index in user_positions[:-1]]
     auxiliary = is_auxiliary_call(body)
     model = body.get("model")
+    source = detect_source(headers, auxiliary)
     return TaskProperties(
         user_chars=len(latest_text),
         user_words=len(latest_text.split()),
@@ -322,7 +365,8 @@ def classify(body: Mapping[str, object], headers: Mapping[str, str]) -> TaskProp
         simple=is_simple_task(latest_text),
         is_auxiliary=auxiliary,
         is_turn_continuation=last_user >= 0 and last_user < len(items) - 1,
-        source=detect_source(headers, auxiliary),
+        source=source,
         turn_key=turn_key(_header(headers, "session_id"), auxiliary, items[: last_user + 1]),
         requested_model=model if isinstance(model, str) else "",
+        source_by=detect_source_by(source),
     )

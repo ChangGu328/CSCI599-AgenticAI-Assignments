@@ -1,0 +1,17 @@
+{
+ "title": "Merge outcome of pull request 52 (owner-decisions branch)",
+ "recorded_at_utc": "2026-11-13T09:42:00Z",
+ "pull_request": 52,
+ "head_branch": "a3/m1-m3-owner-decisions",
+ "base": "main",
+ "head_commit": "76cf46e70fc5108cf314cedfeb5f23fa2b6701ae",
+ "merge_commit": "252fdccd3fcb1062286bfc53a5c056bc3d1d76b5",
+ "merged_at_utc": "2026-11-13T07:32:09Z",
+ "state": "MERGED",
+ "authority": "Owner approval in chat to push and merge this branch (prompt record of 2026-11-13).",
+ "ci": "The Assignment 3 offline verification workflow passed on head 76cf46e before the merge; an earlier run on the previous head failed once in the router SIGTERM test and is described in planning/evidence/ci-flake-router-sigterm-20261113.json.",
+ "checked_now": "gh pr view 52 at 2026-11-13T09:33Z; origin/main is 252fdcc.",
+ "limits": [
+  "Read from the hosting service by the coordinating agent; not re-verified by a second agent."
+ ]
+}

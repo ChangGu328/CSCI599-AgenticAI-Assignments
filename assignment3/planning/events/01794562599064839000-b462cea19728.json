@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-13T093627Z-list-and-close-all-m1-m3-gaps.md",
+      "sha256": "4c01b910f75331d4bb941c5ec4a43fd295205191f81801ff5fb3c130f9061c0a"
+    }
+  ],
+  "git_commit": "67e03db0e77374dd9ca08fc2fe2ae569c7a7181f",
+  "id": "01794562599064839000-b462cea19728",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner asks for the full list of remaining M1 to M3 items and for them to be closed so the milestones can be marked accepted",
+  "timestamp_utc": "2026-11-13T09:36:39.064882+00:00"
+}

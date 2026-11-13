@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-13T125739Z-wait-for-build-before-push.md",
+      "sha256": "481750741cb3f4cefc7106f789f455777f7c4c25eb3d3b434b514a8027086652"
+    }
+  ],
+  "git_commit": "971f0e321c54b1a3c5e2dbb34f2db496d875df63",
+  "id": "01794574681092198000-d2514170a6bd",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner: wait for the ADR 0034 build before any push",
+  "timestamp_utc": "2026-11-13T12:58:01.092215+00:00"
+}

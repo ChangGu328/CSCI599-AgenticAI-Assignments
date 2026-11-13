@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-m3-open-clauses-20261113.json",
+      "sha256": "ad4b106c3cd56dcf3b867527ecceb0b03cc1910333b6c48dacad0c7b2a4ca6f1"
+    },
+    {
+      "path": "planning/evidence/m1-m3-per-check-summary-20261113.md",
+      "sha256": "8e7f010799c6a8731307187a745a3bb4d4d1e6e84cd9c7be7ab5e176cb9b3e27"
+    }
+  ],
+  "git_commit": "a20d796c6ad777a295cddac1fbfb1ed89d259165",
+  "id": "01794557326647892000-f2d31b1dac78",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Open-clause list for M1 to M3 after the merged work: 132 clauses listed; met 21, partly met 49, not run 35, missed 17, owner-reported only 10; no milestone can be marked complete",
+  "timestamp_utc": "2026-11-13T08:08:46.647908+00:00"
+}

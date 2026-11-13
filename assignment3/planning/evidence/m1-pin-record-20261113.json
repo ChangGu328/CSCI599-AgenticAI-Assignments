@@ -1,0 +1,129 @@
+{
+ "title": "T-DOC-08 M1 part: corrected pin record (supersedes the 'one pin record' row of the pins group in m1-local-live-checks-20261112.json)",
+ "recorded_at_utc": "2026-11-12",
+ "method": "Offline, read-only. Every value is copied from a stored evidence file or a tracked file named in its 'source' field; nothing was measured again except three offline re-reads of the local Hermes clone listed under offline_rechecks. No network call, no model call, no auth.json or .env opened.",
+ "scope_statement": "All values are LAPTOP values measured 2026-11-12T00:08:15Z to 00:09:05Z (macOS arm64). No container image exists yet. The image Python version, the image digest and equality with deployed values are owed at M7 (TEST_PLAN.md T-DOC-08: 6 of 6).",
+ "pins": [
+  {
+   "item": "1. Hermes tag and commit",
+   "tag": "v0.22.7",
+   "tag_object": "592aa804d6ed135a18d6a01fb0824bfdbb0279d7",
+   "commit": "b200f5bc60e31588ba2cb60e288029c4a54ba5fa",
+   "upstream": "https://github.com/NousResearch/hermes-agent.git",
+   "version_line": "Hermes Agent v0.22.7 (2026.9.24)",
+   "source": "planning/evidence/m1-local-live-checks-20261112.json groups.pins results 'T-ROUTE-13 clause (a)' (git ls-remote exit 0 at 2026-11-12T00:08:15Z); verification status confirmed",
+   "status": "recorded"
+  },
+  {
+   "item": "2. Python version",
+   "hermes_requires_python": ">=3.11,<3.15 (pyproject.toml line 15 of the local clone; the fresh clone has the same string)",
+   "hermes_python_version_file": "3.14",
+   "laptop_interpreter": "CPython 3.14.7, Homebrew build on macOS arm64, used for the frozen install (uv sync --frozen --python 3.14, exit 0, 67 of 356 lock entries, default dependency set, no extras)",
+   "label": "LAPTOP VALUE ONLY. This is not the image interpreter. No Linux base image was exercised.",
+   "owed_at_m7": "Python version read inside the built image, the base image digest, and a frozen install with the extras the image needs",
+   "assignment_repo_own_pins": "<repo>/assignment3/.python-version = 3.14.7; <repo>/assignment3/pyproject.toml line 5 requires-python = \">=3.14,<3.15\" (tracked files, read directly; these pin the assignment package, not Hermes)",
+   "other_interpreter_seen": "The router in the 2026-11-12 proxy rerun ran under system python3 3.13.7 (planning/evidence/m1-laptop-reruns-20261112.json, environment text). That is a second laptop interpreter and is outside the assignment requires-python range; recorded as a fact, not a pin.",
+   "source": "planning/evidence/m1-local-live-checks-20261112.json groups.pins results 'T-ROUTE-13 clause (b)' and '(c)'; verification correction: 'Python 3.14.7 is the laptop interpreter, not the image'",
+   "status": "recorded as a laptop value; whether a laptop value satisfies the M1 clause is an owner decision (reconciliation row closer: owner_decision)"
+  },
+  {
+   "item": "3. Lockfile hash",
+   "file": "uv.lock of Hermes at tag v0.22.7",
+   "sha256": "e7314b3489730fd1832e53d79979bb01986246e657058766ed09372fb30fbf70",
+   "bytes": 1244771,
+   "git_blob": "7688ebfc4b0078bf266c5b47d8078487bd81e36e",
+   "source": "planning/evidence/m1-local-live-checks-20261112.json groups.pins results 'T-ROUTE-13 clause (d)'; verification status confirmed",
+   "status": "recorded"
+  },
+  {
+   "item": "4. Ollama version",
+   "version": "0.40.16",
+   "source": "planning/evidence/m1-local-live-checks-20261112.json groups.pins item (e) (GET /api/version and ollama --version at 2026-11-12T00:08:16Z; confirmed); also planning/evidence/m1-s4-gemma-latency-20261111.json field ollama_version",
+   "label": "Laptop value (macOS app). Ollama does not run in the image.",
+   "status": "recorded"
+  },
+  {
+   "item": "5. Gemma tag",
+   "configured_tag": "gemma4-a3:e2b-mlx",
+   "configured_tag_digest": "3c541dc80a9c137f7ae1d141cf72dfc98dde033ebe07a829fbba0357287b9884",
+   "configured_tag_size_bytes": 7476595116,
+   "configured_tag_parameters": "num_ctx 65536, temperature 1, top_k 64, top_p 0.95",
+   "other_facts": "format safetensors, quantization nvfp4, parameters 5.2B (from ollama show only), architecture gemma4, model context length 131072",
+   "base_tag": "gemma4:e2b-mlx",
+   "base_tag_digest": "f4a8449d17818601a45b32b22b90520b5c1c0327a27374bfb84e1974bb74104c",
+   "base_tag_size_bytes": 7476595162,
+   "base_tag_parameters": "temperature 1, top_k 64, top_p 0.95, no num_ctx line",
+   "derived_from_relation": "UNPROVEN. The earlier wording 'built on gemma4:e2b-mlx' is withdrawn. 'ollama show --modelfile gemma4-a3:e2b-mlx' prints FROM gemma4-a3:e2b-mlx (itself); the two digests differ and the sizes differ by 46 bytes. The only stored statement of the relation is prose: planning/evidence/m1-s4-gemma-latency-20261111.json field variants ('each FROM the base with PARAMETER num_ctx 65536') and ADR 0020 item 1. No creation command output and no Modelfile is stored.",
+   "source": "planning/evidence/m1-local-live-checks-20261112.json groups.pins item (e) (confirmed) and the verification correction on the T-DOC-08 row",
+   "status": "tag and digest recorded; relation unproven; whether the derived name counts as 'the Gemma tag' is the open owner question shared with T-ROUTE-20"
+  }
+ ],
+ "cloud_model_ids": {
+  "note": "Not one of the five T-DOC-08 M1 items; recorded because a versions table will list them.",
+  "general": "gpt-5.6-sol",
+  "reasoning": "gpt-6.1-sol",
+  "where_set": "Deployment configuration only: environment variables A3_CLOUD_GENERAL_MODEL and A3_CLOUD_REASONING_MODEL given to the router at start. They are NOT code defaults.",
+  "code_defaults": "src/a3_router/config.py lines 23 and 24: A3_CLOUD_GENERAL_MODEL = \"\" and A3_CLOUD_REASONING_MODEL = \"\" (re-read on this branch; an empty value keeps the model named in the caller's request). A grep of tracked files under src for gpt-[0-9] printed 0 lines on this branch.",
+  "stored_evidence_quotes": [
+   {
+    "file": "planning/evidence/m2-router-live-test-20261111.json",
+    "field": "live_settings",
+    "quote": "{\"local_model\": \"gemma4-a3:e2b-mlx\", \"cloud_general_model\": \"gpt-5.6-sol\", \"cloud_reasoning_model\": \"gpt-6.1-sol\"}"
+   },
+   {
+    "file": "planning/evidence/m2-router-live-test-20261111.json",
+    "field": "live_turns",
+    "quote": "served_model gpt-6.1-sol on the reasoning_heavy turn; served_model gpt-5.6-sol on the tool_task and default_cloud turns"
+   },
+   {
+    "file": "planning/evidence/m1-laptop-reruns-20261112.json",
+    "field": "router start command excerpt",
+    "quote": "A3_CLOUD_BASE_URL=https://chatgpt.com/backend-api/codex A3_CLOUD_GENERAL_MODEL=gpt-5.6-sol A3_CLOUD_REASONING_MODEL=gpt-6.1-sol A3_BUILD_ID=m1-rerun-proxy python3 -m a3_router"
+   }
+  ],
+  "not_re_sourced": "The earlier sentence that gpt-5.6-sol is the default model in the owner's Hermes config.yaml is supported only by the environment text of the pins group (a grep that was not saved) and by the rerun note that Hermes sends model gpt-5.6-sol in all 3 captured requests. The config file was not opened here.",
+  "limit": "These identifiers are names accepted by the owner's sign-in backend on 2026-11-11 and 2026-11-12. They are not version pins: the backend can change what a name serves. No deployed configuration exists yet."
+ },
+ "modelfile": {
+  "tracked_in_repository": false,
+  "check": "git ls-files matched case-insensitively for 'modelfile': 0 files. find outside the Hermes clone, .venv and .claude: 0 files. ADR 0020 item 1 promised one; ADR 0022 says it is owed at M7 with the laptop setup instructions.",
+  "reconstructed_text": "FROM gemma4:e2b-mlx\nPARAMETER num_ctx 65536\nPARAMETER temperature 1\nPARAMETER top_k 64\nPARAMETER top_p 0.95\n",
+  "minimal_text_matching_the_stored_prose": "FROM gemma4:e2b-mlx\nPARAMETER num_ctx 65536\n",
+  "create_command": "ollama create gemma4-a3:e2b-mlx -f Modelfile",
+  "marking": "RECONSTRUCTED AND UNVERIFIED. Built from the recorded 'ollama show' parameters and the S4 prose. It was never run. The three sampling parameters equal the base tag's own values, so they are probably inherited and redundant; they are written out only because they were recorded on the derived tag. It is unknown whether running it reproduces digest 3c541dc8...; any template, system or license layers of the real variant are not recorded. Running it would overwrite the existing local tag, so it must first be tried under a different name."
+ },
+ "offline_rechecks": [
+  "Local clone <repo>/assignment3/.artifacts/hermes-v0.22.7: git rev-parse HEAD = b200f5bc60e31588ba2cb60e288029c4a54ba5fa; git rev-parse v0.22.7 = 592aa804d6ed135a18d6a01fb0824bfdbb0279d7 (object type tag); peeled commit equals HEAD; 0 modified tracked files; git describe = v0.22.7.",
+  "shasum -a 256 of the local clone uv.lock = e7314b3489730fd1832e53d79979bb01986246e657058766ed09372fb30fbf70 (equal to the stored value).",
+  "pyproject.toml line 15 of the local clone: requires-python = \">=3.11,<3.15\"."
+ ],
+ "count": "5 of 5 values are now in one record with corrected wording. 3 of 5 are clean (tag and commit, lock hash, Ollama version). 2 of 5 carry a qualification that only the owner or M7 can remove (Python is a laptop value; Gemma relation unproven and the derived-name question is open).",
+ "verdict_proposed": "partial pending owner decision on items 2 and 5; the 'one corrected pin record exists in planning' gap closes once the coordinator stores this file. Not a pass by this record alone.",
+ "coordinator_note": {
+  "stored_at_utc": "2026-11-13T09:00:00Z",
+  "produced_by": "read-only agent, key pins; not re-checked by a second agent",
+  "agent_findings": [
+   "T-DOC-08 M1: all 5 pin values are now in one corrected record, each traced to planning/evidence/m1-local-live-checks-20261112.json (pins group). 3 of 5 are clean: Hermes tag v0.22.7 / tag object 592aa804d6ed135a18d6a01fb0824bfdbb0279d7 / commit b200f5bc60e31588ba2cb60e288029c4a54ba5fa; uv.lock sha256 e7314b3489730fd1832e53d79979bb01986246e657058766ed09372fb30fbf70; Ollama 0.40.16. Offline re-read of the local clone agrees on tag object, commit, lock hash and requires-python.",
+   "T-DOC-08 M1: 2 of 5 stay qualified. Python 3.14.7 is the laptop interpreter only (Hermes requires-python >=3.11,<3.15); image Python and image digest are owed at M7. Gemma tag gemma4-a3:e2b-mlx digest 3c541dc8...7b9884 is recorded, but derived-from gemma4:e2b-mlx is unproven (ollama show --modelfile names the tag itself; only prose in m1-s4-gemma-latency-20261111.json states the relation). Proposed verdict: partial pending owner decision, not a pass.",
+   "A second laptop interpreter appears in stored evidence: the router proxy rerun ran under system python3 3.13.7 (m1-laptop-reruns-20261112.json), which is outside the assignment's own requires-python >=3.14,<3.15 (<repo>/assignment3/pyproject.toml line 5).",
+   "Cloud model IDs gpt-5.6-sol (general) and gpt-6.1-sol (reasoning) are deployment configuration, not code defaults: src/a3_router/config.py lines 23-24 default both to the empty string. Re-sourced from m2-router-live-test-20261111.json live_settings and the router start command in m1-laptop-reruns-20261112.json (A3_CLOUD_GENERAL_MODEL / A3_CLOUD_REASONING_MODEL environment variables).",
+   "No Modelfile is tracked (git ls-files: 0 matches). Reconstructed, unverified text: FROM gemma4:e2b-mlx / PARAMETER num_ctx 65536 / PARAMETER temperature 1 / PARAMETER top_k 64 / PARAMETER top_p 0.95. The three sampling parameters equal the base tag's own and are probably redundant; never run; digest reproduction unknown.",
+   "T-SEC-17 M1 key clause: both keys expected by TEST_PLAN.md exist under exactly those names in the pinned source. auxiliary.background_review.enabled: default true (hermes_cli/config_defaults.py:798), off = false, read at agent/background_review.py:228-251 (line 243), enforced at run_agent.py:765-769 and agent/review_idle_queue.py:180-185. memory.nudge_interval: default 10 (config_defaults.py:1309), off = 0, read at agent/agent_init.py:1244, enforced at agent/turn_context.py:765-774 and 1189.",
+   "A third key is needed to stop the skill-review trigger: skills.creation_nudge_interval, off = 0, read at agent/agent_init.py:1286-1288, enforced at agent/turn_finalizer.py:863-869. Its default is inconsistent upstream: code fallback 10, cli-config.yaml.example line 1212 shows 15, and the key is absent from DEFAULT_CONFIG.",
+   "In v0.22.7 a nudge is not prompt text: the interval counters trigger a background review fork (agent/turn_context.py:1187 comment 'no nudge injection'; agent/turn_finalizer.py:606-616). background_review.enabled=false stops all automatic forks but is fail-open on a config read error (background_review.py:245-251) and does not stop explicit /refine.",
+   "background_review.py:237 disables automatic review on finite turns (chat -q / -z). The M1 laptop runs used 'hermes chat -q', so if that path sets the marker those runs had review off regardless of configuration and say nothing about the keys. Not traced; flagged for the live run design.",
+   "curator.enabled (default true, config_defaults.py:1485-1486; agent/curator.py:106-107) can archive skill files independently of the review keys; relevant to the 0 skill-file-writes idle clause. Listed as a candidate fourth setting, not decided."
+  ],
+  "agent_limits": [
+   "Read-only and offline: no value was re-measured except three re-reads of the local Hermes clone (tag object, commit, uv.lock sha256, requires-python). Ollama version, Gemma digests and parameters, and cloud model IDs are copied from stored evidence, not re-observed.",
+   "T-DOC-08 M1 is not a pass by this record: the Python value is a laptop value and the Gemma derived-name / derived-from question needs an owner decision; image Python, image digest and deployed-value equality are owed at M7.",
+   "The reconstructed Modelfile was never run; it is unknown whether it reproduces digest 3c541dc8...; template, system or license layers of the real variant are not recorded. Running it under the real tag name would overwrite the local tag.",
+   "The claim that gpt-5.6-sol is the default in the owner's Hermes config.yaml was not re-sourced (no Hermes home config was opened); cloud model names are backend names, not version pins.",
+   "T-SEC-17: source reading only. No key was toggled in a run and the 30-minute idle run with injected mailbox content was not performed; that clause stays not_run and the M1 part as a whole stays partial.",
+   "Not traced in the Hermes source: callers of the finite-turn setter (gateway/session_finite.py:35), behavior of a non-integer nudge_interval, external memory provider sync with a provider configured, managed-scope overrides, curator timing, and what a freshly created config.yaml contains for skills.creation_nudge_interval.",
+   "These keys do not prevent foreground memory or skill_manage tool calls made by the model inside a normal turn; only a live run or a toolset restriction can show 0 writes there.",
+   "The absence check for gpt-[0-9] under src was a grep of tracked files on this branch only; there is no deploy or scripts directory match to check (deploy/ does not exist on this branch).",
+   "Nothing was written to the repository; the two documents exist only in <scratch>/accept/pins/ and in this return value. The coordinator must store them and choose final file names; the names given here are suggestions."
+  ]
+ }
+}

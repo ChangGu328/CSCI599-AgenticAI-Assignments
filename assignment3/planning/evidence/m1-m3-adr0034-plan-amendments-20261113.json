@@ -1,0 +1,137 @@
+{
+  "title": "ADR 0034 plan amendments for M1 to M3: row edits T1, T2, T3, D7, D8, D9, D10 (deadline scope) and the tracked Modelfile",
+  "recorded_at_utc": "2026-11-13T09:49:16Z",
+  "branch": "a3/m1-m3-acceptance",
+  "starting_revision": "239c731",
+  "adr_item": [
+    "T1",
+    "T2",
+    "T3",
+    "D7 (options A and B, as written rules and a note)",
+    "D8 (T-PRO-12 wording only)",
+    "D9",
+    "D10 (deadline scope only)"
+  ],
+  "authority": [
+    "planning/decisions/0034-owner-accepts-adr-0033-recommendations.md",
+    "planning/decisions/0033-open-m1-m3-decisions-proposals.md"
+  ],
+  "built": [
+    "TEST_PLAN.md T-SEC-19 and T-SEC-05 (T1): the 5 s limit applies to the block decision (entry of pre_tool_call to the blocked tool result); the whole blocked turn is timed in the same attempts, recorded, and stays under the 120 s web UI limit; both rows say the clause was a miss as first written.",
+    "TEST_PLAN.md T-PRO-14 (T2): configured tick interval at most 60 s, each measured gap at most 65 s, mean and maximum recorded; the row says it was a miss as first written and that 65 s is an accepted agent proposal.",
+    "TEST_PLAN.md T-ROUTE-20 (T3): 'a gemma4 tag or a variant created from one by the tracked Modelfile'. T-ROUTE-15 (T3): the fallback sentence is read per ADR 0020; a miss on e2b triggers the ADR 0020 mitigations, not a model switch; thresholds unchanged.",
+    "TEST_PLAN.md T-PRO-12 (D8): the run-now mark is logged by the operator path itself with the job name and trigger run_now.",
+    "TEST_PLAN.md T-REL-07 (D10 deadline scope): 'at most 100 s until the reply starts'.",
+    "D9: T-SKILL-04 usage clause owed at M6, T-SEC-18 clause 'the only send path is the gated tool' at M4, the static check '0 auto-reply send paths enabled' at M7; text and thresholds unchanged. Edited: the two rows and their Milestone cells in TEST_PLAN.md, milestones.json (T-SEC-18 added to M4 and M7, T-SKILL-04 added to M6), MILESTONES.md exit-check lines of M3 (7), M4 (11), M6 (10), M7 (35) and one 'clause moved in' bullet in each of M4, M6, M7.",
+    "D7: scheduler rules written in IMPLEMENTATION_PLAN.md Section 3.6 (script-gated watcher, state-based jobs, a skipped slot delays work by one poll, daily jobs unaffected, lateness of one tick in the budget, gateway start aligned to the first seconds of a minute at M7); notes in MILESTONES.md M6 and M7 deliverables; T-PRO-14 points to the rules.",
+    "IMPLEMENTATION_PLAN.md: the run-now bullet of Section 3.6 and the A-23 gate text follow the amended T-PRO-12 and T-PRO-14 wording.",
+    "MILESTONES.md: one 'Amended 2026-11-13 (ADR 0034)' note in each of M1, M2, M3 and M4.",
+    "TEST_PLAN.md header: one bullet that says rows amended by ADR 0034 cite it and that an amended criterion is not a pass.",
+    "laptop/gemma4-a3-e2b-mlx.Modelfile: FROM gemma4:e2b-mlx, PARAMETER num_ctx 65536, with the two create commands in a comment.",
+    "README.md: one paragraph after the settings table that states both model names, the Modelfile path and the limit of the capture; two sentences in 'Log source labels' on the amended T-PRO-12 clause.",
+    "planning/evidence/m1-ollama-show-both-tags-20261113.txt: sanitized output of 'ollama show' for both tags and 'ollama show --modelfile' for the variant (read-only, loopback only, Ollama 0.40.16)."
+  ],
+  "tests_added": [
+    "tests/test_plan_amendments.py (15 tests, standard library): MILESTONES.md exit-check lines equal milestones.json in order and count; every TEST_PLAN.md Milestone cell equals the milestones.json membership of that check; the three moved D9 clauses keep their text and appear in the row and in the M4, M6 and M7 sections; the nine amended rows cite ADR 0034 and carry the accepted wording; the scheduler rules are in the plan; the Modelfile has exactly the two directives; the README states both names and the Modelfile path.",
+    "Order of work: the test was written first and failed (26 failures, 1 error in 15 tests) before any document was edited; it passed after the edits."
+  ],
+  "checks_after": [
+    {
+      "command": "python3 -m unittest discover -s tests -p \"test_*.py\"",
+      "result": "OK, 347 tests"
+    },
+    {
+      "command": "uv run --frozen ruff check .",
+      "result": "All checks passed"
+    },
+    {
+      "command": "uv run --frozen ruff format --check .",
+      "result": "122 files already formatted"
+    },
+    {
+      "command": "uv run --frozen mypy",
+      "result": "no issues found in 39 source files"
+    },
+    {
+      "command": "uv run python scripts/workflow.py check --no-record",
+      "result": "passed true, 0 issues"
+    },
+    {
+      "command": "uv run --frozen pytest -q",
+      "result": "347 passed"
+    },
+    {
+      "command": "python3 scripts/workflow.py status",
+      "result": "planning/STATUS.md unchanged"
+    }
+  ],
+  "agent_choices": [
+    "Modelfile location laptop/gemma4-a3-e2b-mlx.Modelfile: ADR 0020 says only 'in the repository'; a new top-level directory laptop/ was chosen because the file is used on the laptop, not in the image.",
+    "D9 is expressed by splitting each pass criterion per milestone (the M1/M8 pattern of ADR 0028) and adding the check ID to the later milestones; the acceptance statements of milestones.json were not reworded.",
+    "T-SKILL-04 at M10 is written as 'all five clauses again', which keeps what the unsplit row meant at M10.",
+    "planning/REQUIREMENTS.md was not edited (it is outside this package's file list, and ADR 0028 did not edit it either). Its Milestone cells for the rows that name T-SKILL-04 and T-SEC-18, and the 'Requirement rows with a check in this milestone' counts of MILESTONES.md that follow those cells, are unchanged.",
+    "The Mode cell of T-SEC-18 stays 'offline, live'.",
+    "T-SEC-19 stays an M1 exit check; the statement that its 20 attempts run on the M4 gate is a note in the row and in the M4 section, not a milestone move.",
+    "The Method cell of T-PRO-12 (candidate order) was not changed; ADR 0034 item D8 'R2 now, R1 at M7' is left to the step that builds the endpoint.",
+    "The existing test tests/test_skill_manifest.py::test_no_tool_sends_email is cited as the interim offline check of D9; no new plugin test was written in this package.",
+    "Measured numbers quoted inside amended rows are copied from ADR 0033 and ADR 0034, not re-measured.",
+    "The README sentence about T-PRO-12 in 'Log source labels' was extended so that it stays true after the row edit.",
+    "A first draft of this file named the wrong starting revision (a26667d instead of 239c731). It had been recorded by an event at 2026-11-13T09:48:55Z that was never committed. The agent removed that uncommitted event, corrected this field and recorded the file again; no committed event or evidence file was edited or deleted."
+  ],
+  "limits": [
+    "Documents only. No router or plugin code changed; no check of M1 to M3 was run or passed by this work; no milestone was marked.",
+    "T1, T2, T-PRO-12 and T-REL-07 are disclosed re-readings after a miss or an unmet clause; an auditor may not count them as met.",
+    "The ollama capture does not prove that the installed variant was created from gemma4:e2b-mlx: the printed Modelfile names the variant itself. The tracked Modelfile was written from the reported parameters and the variant was not re-created from it.",
+    "The interim send-tool test matches tool names that contain 'send'; it does not cover Hermes built-in channels and does not count registrations through register().",
+    "Scheduler rules are design text; rule 3 (daily jobs unaffected) is taken from ADR 0033 and was not tested.",
+    "REQUIREMENTS.md Milestone cells and the per-milestone requirement counts do not reflect the D9 move.",
+    "Stale lines outside this package were left: README 'Not built or not decided' still calls D1 to D4 open; IMPLEMENTATION_PLAN.md header lists ADRs up to 0030; MILESTONES.md M1 note says '21 exit checks' beside a list of 20."
+  ],
+  "still_owed": [
+    "T1: two timestamps in the M4 guard log; the 20-attempt run on the M4 gate.",
+    "T2: judging the stored 2026-11-12 numbers against the amended T-PRO-14 in a record; the other T-PRO-14 clauses.",
+    "T3: nothing further in documents; a re-creation of the variant from the tracked Modelfile would test the recipe (needs the owner's approval, it changes a model).",
+    "T4: all of it (keep-alive across a restart, warm-up step, no tool definitions on local simple_task turns, the rerun under recording conditions).",
+    "D7: offline watcher test with a skipped slot and a live run of 3 consecutive change polls (M6); start alignment in the entrypoint (M7).",
+    "D8: the operator endpoint, its key handling and tests, the plugin hook and router table, the M4 security review, the Telegram parts; the T-PRO-12 Method cell if the candidate order is to be restated.",
+    "D9: the three moved clauses themselves at M4, M6 and M7; the M3 clauses that remain (owner originality statement, draft through the tool unsent after 10 minutes).",
+    "D10: probe defaults and T-ROUTE-09 row, the failover-time setting, the rerun of the 10 stop and start trials.",
+    "Row edits left to later steps: T-ROUTE-10 (D5), T-ROUTE-11 (D6), T-ROUTE-09 (D10 probe).",
+    "D1, D2, D3, D4, D5, D6: not part of this package.",
+    "Owner or coordinator decision: whether REQUIREMENTS.md Milestone cells should follow the D9 move."
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "c41c3da29decffbb7898ba514d2465f9dd57d3ff3610ee0c79b1e9e3d211da3b"
+    },
+    {
+      "path": "planning/TEST_PLAN.md",
+      "sha256": "5182e9cced415cb7db88f8ff62eb31c0cb37031d91cadb1f6748b81ceca43ab2"
+    },
+    {
+      "path": "planning/MILESTONES.md",
+      "sha256": "16066ebfb9d9114860a0cf6a9756a76b72f574d9d739bef65a7df18aa23af98b"
+    },
+    {
+      "path": "planning/milestones.json",
+      "sha256": "8e64a160e3c8ae558106428854590a802ca723c657bc918b2155ee603557ae8d"
+    },
+    {
+      "path": "planning/IMPLEMENTATION_PLAN.md",
+      "sha256": "461071bf8a2fc2fefa105974c30fc807c5b7b5483e17f27bd3edf06f64d42151"
+    },
+    {
+      "path": "laptop/gemma4-a3-e2b-mlx.Modelfile",
+      "sha256": "d99c583559b21f8e4defae478f56fb5b11a547bf9c71e9085b712d00df058ba5"
+    },
+    {
+      "path": "tests/test_plan_amendments.py",
+      "sha256": "efbeccf5cc9cf11959f45ae5aa03b4dfc045f85f79195b598a7f1e08d5ba98db"
+    },
+    {
+      "path": "planning/evidence/m1-ollama-show-both-tags-20261113.txt",
+      "sha256": "7224f89c1394d80e07bbd469b44ad7fdc8aa98b721a827cb7cc91e0eac98fc49"
+    }
+  ]
+}

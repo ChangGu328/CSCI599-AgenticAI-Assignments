@@ -8,6 +8,12 @@ Local route: the model name is replaced, reasoning effort is set to low,
 hosted (non-function) tools are dropped and reasoning items that came from the
 cloud are removed.
 
+Local route of a ``simple_task`` turn (ADR 0034 item T4 option A part 3): the
+tool fields are left out as well, so the local model cannot make the unneeded
+tool call that was measured on simple questions. ``may_omit_tools`` keeps them
+for a request whose input holds tool call items and for a request that demands
+a tool call.
+
 A ``reasoning`` item carries ``encrypted_content`` that only the backend that
 produced it can use. The cloud backend produces an opaque token; the local
 model returns readable text there. ``is_opaque_token`` tells them apart, so an
@@ -22,6 +28,12 @@ from collections.abc import Mapping
 
 LOCAL_REASONING_EFFORT = "low"
 REFUSED_CLOUD_EFFORT = "none"
+# The request fields that are only valid together with tool definitions.
+TOOL_FIELDS: tuple[str, ...] = ("tools", "tool_choice", "parallel_tool_calls")
+# Input items that refer to a tool call; a request that holds one keeps its tools.
+TOOL_ITEM_TYPES = frozenset({"function_call", "function_call_output"})
+# Values of ``tool_choice`` that leave the model free to answer without a tool.
+OPTIONAL_TOOL_CHOICES = frozenset({"auto", "none"})
 _OPAQUE_TOKEN = re.compile(r"[A-Za-z0-9+/=_-]{40,}")
 
 
@@ -52,14 +64,47 @@ def _filter_input(body: dict[str, object], for_cloud: bool, drop_all_reasoning: 
     return True
 
 
+def holds_tool_items(body: Mapping[str, object]) -> bool:
+    """True when any input item is a function call or the output of one."""
+    items = body.get("input")
+    if not isinstance(items, list):
+        return False
+    return any(isinstance(item, dict) and item.get("type") in TOOL_ITEM_TYPES for item in items)
+
+
+def may_omit_tools(body: Mapping[str, object]) -> bool:
+    """Whether the tool fields can be left out without breaking the request.
+
+    Not when the input holds tool call items, at any position: the model would
+    get calls and outputs of tools it is not told about. Not when ``tool_choice``
+    is anything but absent, ``auto`` or ``none``: the caller demands a tool call.
+    """
+    if holds_tool_items(body):
+        return False
+    choice = body.get("tool_choice")
+    return choice is None or (isinstance(choice, str) and choice in OPTIONAL_TOOL_CHOICES)
+
+
+def _drop_tool_fields(body: dict[str, object]) -> None:
+    for key in TOOL_FIELDS:
+        body.pop(key, None)
+
+
 def _encode(body: Mapping[str, object]) -> bytes:
     return json.dumps(body, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
 def build_local_body(
-    body: Mapping[str, object], local_model: str, crossing_targets: bool = False
+    body: Mapping[str, object],
+    local_model: str,
+    crossing_targets: bool = False,
+    omit_tools: bool = False,
 ) -> bytes:
-    """Rewrite a request for the local model (Ollama ``/v1/responses``)."""
+    """Rewrite a request for the local model (Ollama ``/v1/responses``).
+
+    ``omit_tools`` asks for a body without tool fields; it is honoured only
+    when ``may_omit_tools`` allows it.
+    """
     out = dict(body)
     out["model"] = local_model
     reasoning = out.get("reasoning")
@@ -72,8 +117,9 @@ def build_local_body(
         if functions:
             out["tools"] = functions
         else:
-            for key in ("tools", "tool_choice", "parallel_tool_calls"):
-                out.pop(key, None)
+            _drop_tool_fields(out)
+    if omit_tools and may_omit_tools(out):
+        _drop_tool_fields(out)
     _filter_input(out, for_cloud=False, drop_all_reasoning=crossing_targets)
     return _encode(out)
 
