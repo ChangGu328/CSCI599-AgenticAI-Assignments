@@ -81,6 +81,11 @@
   miss on e2b triggers the ADR 0020 mitigations (keep the model loaded, trim
   the tool list), then a new ADR if it still misses, not a model switch. The
   latency thresholds are unchanged (item T4).
+- Marked 2026-11-13 (ADR 0035, owner decision): M1 is complete with carried
+  clauses. The notes above that say it is not complete describe the state
+  before that mark. Every clause still open was carried forward unchanged by
+  ADR 0035; a carried clause is not a passed clause, and the mark does not
+  cover router or operator code committed after it.
 
 ## M2 Routing proxy
 
@@ -120,6 +125,11 @@
   interval 20 s, timeout 5 s, confirming probe 3 s after a first failure. They
   are proved on a fake clock only; the 10 live stop and start trials of
   T-ROUTE-19 are owed again with them.
+- Marked 2026-11-13 (ADR 0035, owner decision): M2 is complete with carried
+  clauses. The notes above that say it is not complete describe the state
+  before that mark. Every clause still open was carried forward unchanged by
+  ADR 0035; a carried clause is not a passed clause, and the mark does not
+  cover router or operator code committed after it.
 
 ## M3 Skills and public skill publication
 
@@ -150,6 +160,11 @@
   to M7. Until M4, `tests/test_skill_manifest.py` asserts offline that the
   plugin has 0 tools with `send` in the name; it does not cover the Hermes
   built-in channels.
+- Marked 2026-11-13 (ADR 0035, owner decision): M3 is complete with carried
+  clauses. The notes above that say it is not complete describe the state
+  before that mark. Every clause still open was carried forward unchanged by
+  ADR 0035; a carried clause is not a passed clause, and the mark does not
+  cover router or operator code committed after it.
 
 ## M4 Security and attack suite
 
@@ -171,6 +186,9 @@
   blocked turn is timed in the same attempts, recorded, and stays under the
   120 s web UI limit. The guard log therefore records two timestamps per
   blocked call, and the 20 attempts of T-SEC-19 are run on the M4 gate.
+- Carried in (ADR 0035): this milestone cannot be marked complete while a
+  clause that ADR 0035 carries to M4 is open. Each one passes here with
+  stored evidence or is re-decided by the owner in a new ADR.
 
 ## M5 Memory, personalization, persistence, and concurrent-write safety
 
@@ -226,6 +244,10 @@
 - Owner gates:
   - Approve the deployment cost and set the billing budget alert.
   - Sign in to ChatGPT on the cloud instance (separate from the laptop sign-in).
+- Carried in (ADR 0035): this milestone cannot be marked complete while a
+  clause that ADR 0035 carries to M7 is open (the deployment and Telegram
+  parts of M1 to M3). Each one passes here with stored evidence or is
+  re-decided by the owner in a new ADR.
 
 ## M8 Deployed acceptance and code freeze
 
@@ -249,6 +271,9 @@
   - Conflict C8 (video inside the ZIP or separate upload only) answered by the instructor, or its absence recorded, before the ZIP is built.
   - Approve the seed schedule that keeps the test accounts populated until regrades close (T-PRO-13).
   - Renew the Google authorization shortly before the window.
+- Carried in (ADR 0035): the M8 evidence run does not start while a clause
+  that ADR 0035 carries to "before the M8 evidence run" is open, and this
+  milestone cannot be marked complete while any carried clause is open.
 
 ## M9 48-hour window, evidence export, performance comparison report
 

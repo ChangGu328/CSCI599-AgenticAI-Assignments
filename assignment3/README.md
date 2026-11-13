@@ -31,10 +31,13 @@ What is and is not verified:
   few bounded live spikes are recorded in
   `planning/evidence/`; they are not a test of the assembled agent.
 - The agent is not deployed. There is no public URL.
-- No milestone is marked complete. Exit checks of M0 to M3 remain open; see
-  [ADR 0022](planning/decisions/0022-m1-spike-gates-carried-forward.md),
-  [ADR 0023](planning/decisions/0023-router-plan-rows-and-open-deviations.md)
-  and `planning/evidence/m0-m3-progress-audit-20261111.json`.
+- M0 to M3 are marked complete in the ledger (`planning/STATUS.md`). M1 to M3
+  are complete with carried clauses: by owner decision
+  ([ADR 0035](planning/decisions/0035-carry-forward-open-m1-m3-clauses-and-mark.md))
+  103 open exit clauses, 15 of them measured misses, were carried forward
+  unchanged to M4, M7 and the time before the M8 evidence run. A carried
+  clause is not a passed clause. The marks were made before the router and
+  operator changes of ADR 0034 were committed and do not cover them.
 - The routing section below (rule table, privacy policy, rate-limit switch
   commands) describes the proxy as built and is compared with the code by
   `tests/router/test_readme.py`. The other README sections required for
@@ -386,8 +389,8 @@ Every setting is an environment variable. The defaults live in `DEFAULTS` in
 | `A3_ROUTER_HOST` | `127.0.0.1` | address the proxy listens on |
 | `A3_ROUTER_PORT` | `8791` | port the proxy listens on |
 | `A3_CLOUD_BASE_URL` | `https://chatgpt.com/backend-api/codex` | base URL of the cloud backend |
-| `A3_CLOUD_GENERAL_MODEL` | (empty) | cloud model for every cloud rule except the two below; empty keeps the model named by the caller |
-| `A3_CLOUD_REASONING_MODEL` | (empty) | cloud model for `reasoning_heavy` and `long_context`; empty keeps the model named by the caller |
+| `A3_CLOUD_GENERAL_MODEL` | (empty) | cloud model for every cloud rule except those of the next row; empty keeps the model named by the caller |
+| `A3_CLOUD_REASONING_MODEL` | (empty) | cloud model for `reasoning_heavy`, `long_context` and `privacy_sensitive_exceeds_local_window`; empty keeps the model named by the caller |
 | `A3_CLOUD_MIN_REASONING_EFFORT` | `low` | effort that replaces `none` on a helper call sent to the cloud |
 | `A3_CLOUD_FIRST_BYTE_TIMEOUT_SECONDS` | `60` | wait for the cloud reply to start |
 | `A3_CLOUD_COOLDOWN_SECONDS` | `120` | time without cloud calls after a real HTTP 429 |
@@ -498,7 +501,12 @@ Deployment configuration, not code defaults:
   unavailable, because the cut says nothing about the local model; the
   health probe and the other local failures decide that as before. So the
   limit adds no case in which private text leaves for the cloud and does not
-  make a listed case start earlier. The limit applies only while the other
+  make a listed case start earlier, with one exception: a large helper call
+  (compression) that carries no marker word in its own input, for example of
+  a conversation whose marked message was already summarised away, is cut at
+  the limit and sent to the cloud, where it earlier used the whole deadline
+  on the local model. Whether helper calls fall under the limit is an agent
+  reading of ADR 0034 item D10, not confirmed by the owner. The limit applies only while the other
   backend could be called: with local reported unavailable, or the cloud in
   a cooldown or refused by the rate-limit simulation, the first attempt
   keeps the whole deadline. A value that is not below the total deadline is
@@ -613,7 +621,12 @@ On the `route_result` line `target`, `servedModel` and `reason` are those of
 the last call, `callIndex` is the number of calls the turn had, `latencyMs`
 is the time from the arrival of the first call to the end of the turn (tool
 time included), and `failover` is true when any call of the turn was answered
-by the other backend.
+by the other backend. On a line with target `held` (the synthetic message)
+`failover` is true when at least one attempt was made, also when no call was
+answered and only one backend was tried. A turn whose local first attempt was
+ended by the first-attempt limit and was then answered by the cloud is logged
+with a reason ending in `_local_unavailable` although local is not reported
+unavailable; the failed `model_call` line (errorKind `timeout`) shows the cut.
 
 The item types that count as a tool call for the caller:
 
