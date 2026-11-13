@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-13T100024Z-carry-forward-and-mark-m1-m3.md",
+      "sha256": "9d7437dfeed6467263473a147c2b590b5dc744a3f890d2386d033234b1191732"
+    }
+  ],
+  "git_commit": "6739c7b410d45a223bf5dd2ffb8543f5fd423dfe",
+  "id": "01794564062155497000-b7060a0ee66a",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner: carry the open M1 to M3 clauses forward and mark M1 to M3 complete",
+  "timestamp_utc": "2026-11-13T10:01:02.155521+00:00"
+}
