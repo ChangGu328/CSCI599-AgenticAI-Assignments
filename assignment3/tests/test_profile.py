@@ -1,9 +1,13 @@
 """Tests for the synthetic Personalization Profile and the seed command.
 
-The profile files under ``profile/`` are checked for the Hermes limits, for
-being specific, and for holding synthetic data only. ``seed_profile`` is run
-against temporary directories; no test reads the real home directory or a real
-Hermes home.
+The profile files under ``profile/`` are checked for the Hermes limits (copied
+constants, not read from an installed Hermes), for the specific phrases of each
+profile category, and for the absence of personal identifier shapes: a mail
+address outside the example domains, a phone-shaped number, a home path mark
+and the school mail domain. No test here looks for names; whether an invented
+name belongs to a real person is a review item. ``seed_profile`` is run against
+temporary directories; no test reads the real home directory or a real Hermes
+home.
 """
 
 from __future__ import annotations
@@ -53,6 +57,16 @@ PHONE_SHAPES = (
     re.compile(r"\(\d{3}\)\s*\d{3}"),
     re.compile(r"\+\d[\d -]{7,}\d"),
     re.compile(r"(?<!\d)\d{10,11}(?!\d)"),
+    re.compile(r"(?<!\d)\d{3}[- ]\d{4}[- ]\d{4}(?!\d)"),
+)
+# One sample per phone shape, in the same order; each is matched by its own
+# pattern. The samples are assembled so that this file holds no phone shape.
+PHONE_SAMPLES = (
+    "555" + "-010" + "-0199",
+    "(555" + ") 010",
+    "+1 555" + " 010 0199",
+    "55501" + "00199",
+    "155" + " 5010" + " 0199",
 )
 HOME_PATH_MARKS = ("/" + "Users" + "/", "/" + "home" + "/", "C:" + "\\", "~" + "/")
 SCHOOL_MAIL = re.compile(r"(?:@|\b)usc\.edu\b", re.IGNORECASE)
@@ -234,13 +248,27 @@ class ProfileFileTests(unittest.TestCase):
         match = EMAIL.search(mail)
         assert match is not None
         self.assertNotIn(match.group(1), ALLOWED_MAIL_DOMAINS)
+        self.assertFalse(match.group(1).endswith(ALLOWED_MAIL_SUFFIXES))
         self.assertIsNotNone(SCHOOL_MAIL.search(mail))
         self.assertIsNotNone(SCHOOL_MAIL.search("mail at usc" + ".edu"))
-        samples = ("555" + "-010" + "-0199", "(555" + ") 010", "+1 555" + " 010 0199")
-        for sample in samples:
-            with self.subTest(sample=sample):
-                self.assertTrue(any(pattern.search(sample) for pattern in PHONE_SHAPES))
+        self.assertEqual(len(PHONE_SAMPLES), len(PHONE_SHAPES))
+        for index, (pattern, sample) in enumerate(zip(PHONE_SHAPES, PHONE_SAMPLES, strict=True)):
+            with self.subTest(shape=index):
+                self.assertIsNotNone(pattern.search("call " + sample + " now"))
+        self.assertIsNotNone(PHONE_SHAPES[3].search("id " + "1" + "55501" + "00199"))
         self.assertFalse(any(p.search("10:00-12:00 on 2026-11-03") for p in PHONE_SHAPES))
+        self.assertFalse(any(p.search("08:00, 14:00 and 18:00") for p in PHONE_SHAPES))
+        paths = (
+            "/" + "Users" + "/pat/notes",
+            "/" + "home" + "/pat/notes",
+            "C:" + "\\" + "Users" + "\\" + "pat",
+            "~" + "/notes",
+        )
+        self.assertEqual(len(paths), len(HOME_PATH_MARKS))
+        for mark, path in zip(HOME_PATH_MARKS, paths, strict=True):
+            with self.subTest(mark=len(mark)):
+                self.assertIn(mark, "see " + path)
+                self.assertEqual(sum(other in path for other in HOME_PATH_MARKS), 1)
 
     def test_readme_documents_install_limits_fiction_and_hardware_note(self) -> None:
         flat = " ".join(read(README).split())
@@ -251,6 +279,8 @@ class ProfileFileTests(unittest.TestCase):
             "1375 characters",
             "2200 characters",
             "are invented for this assignment",
+            "check those identifier shapes mechanically",
+            "that stays a review item",
             "No hardware-accommodation note is included",
             "Gemma 4 E2B",
             "still needs the owner's confirmation",

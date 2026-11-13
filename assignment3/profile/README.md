@@ -17,9 +17,12 @@ when a session starts and places them in the system prompt.
 The user (Juniper Vale), the people around her (Dr. Osric Pell, Tavi Brandt,
 Wren Okafor), the Coastal Sensing Lab, the Quillmere Institute, the town of
 Port Saffron, Project Lanternfish and every other name, place and commitment in
-these files are invented for this assignment. No file contains a real name, an
-account name, an email address, a phone number or a home-directory path.
-`tests/test_profile.py` checks the shapes that can be checked mechanically.
+these files are invented for this assignment. No file contains an email
+address outside the reserved example domains, a phone-shaped number, a
+home-directory path or the school mail domain: `tests/test_profile.py` and
+`tests/test_synthetic_data.py` check those identifier shapes mechanically. No
+test can show that an invented name does not also belong to a real person;
+that stays a review item.
 
 ## How the files are installed
 

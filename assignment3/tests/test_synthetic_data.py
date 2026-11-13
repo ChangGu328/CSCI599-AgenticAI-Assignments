@@ -3,7 +3,22 @@
 The scan walks every regular UTF-8 text file under the assignment directory and
 reports mail addresses outside reserved domains, addresses at the university
 domain or at a personal mail provider, phone-shaped numbers, absolute home
-directory paths, and the identity of the local operator.
+directory paths, and the identity of the local operator. The relative path of
+each file is scanned by the same rules and reported as line 0.
+
+Limits of the rules, measured on this tree and left as they are:
+
+- The only name rule is the login name of whoever runs the suite. No rule
+  finds another real name; whether an invented name belongs to a real person
+  is a review item.
+- A bare 10-digit number is not treated as a phone number: byte sizes and
+  epoch seconds have the same shape. Digit groups separated by spaces with no
+  leading plus are flagged only in the 3-3-4 and 3-4-4 shapes; other groupings
+  are indistinguishable from lists of numbers and card-like test patterns.
+- A home path written with a tilde names no account and is not flagged. A
+  home path directly after an angle-bracket placeholder such as "<scratch>"
+  is read as a sub-path of that placeholder.
+- A bare mail domain with no local part is not an address and is not flagged.
 
 The operator identity is derived at run time and is never written here. Every
 sample used by the self-tests is assembled by concatenation, so this file passes
@@ -98,12 +113,37 @@ PHONE_NORTH_AMERICA = re.compile(
 # International shape: a leading plus, then 10 to 15 digits with optional
 # separators. The digit count is checked in code.
 PHONE_INTERNATIONAL = re.compile(r"(?<![\w.+-])\+\d[\d ().-]{7,22}\d(?![\w-])")
+# Eleven digits with no plus. Bare: a leading 1 and a second digit of 2 to 9,
+# which is a North American number with its country code or a mobile number
+# with no country code; the fictional range applies. Grouped 3-4-4 with a
+# space or hyphen: the mobile shape only (second digit 3 to 9), which cannot be
+# a North American number, so the fictional range does not apply. A bare
+# 10-digit number is deliberately not a shape: see the module docstring.
+PHONE_MOBILE_BARE = re.compile(r"(?<![\w.+/-])1[2-9]\d{9}(?![\w-]|\.\d)")
+PHONE_MOBILE_GROUPED = re.compile(r"(?<![\w.+/-])1[3-9]\d[ -]\d{4}[ -]\d{4}(?![\w-]|\.\d)")
+# (pattern, whether the fictional North American range is exempt).
+PHONE_PATTERNS: tuple[tuple[re.Pattern[str], bool], ...] = (
+    (PHONE_NORTH_AMERICA, True),
+    (PHONE_INTERNATIONAL, True),
+    (PHONE_MOBILE_BARE, True),
+    (PHONE_MOBILE_GROUPED, False),
+)
 
 HOME_ROOTS = ("Users", "home")
 HOME_NAME = r"([A-Za-z0-9._-]+)"
+# A home root counts when it starts a path: at the start of the line or after
+# any character that cannot be the end of a longer path (so "<base>/home/x",
+# "$VAR/home/x", "dir/home/x" and "site.example/home/x" stay out). Three
+# carriers are added back: a file URL, an escaped newline, tab or carriage
+# return as written inside a JSON string, and a closing angle bracket, which
+# home_matches accepts unless it closes a placeholder.
 HOME_UNIX = re.compile(
-    r"(?:^|(?<=[\s\"'`=:(])|(?<=file://))/(?:" + "|".join(HOME_ROOTS) + ")/" + HOME_NAME
+    r"(?:(?<![A-Za-z0-9._$~>})%*/-])|(?<=file://)|(?<=\\[nrt])|(?<=>))/(?:"
+    + "|".join(HOME_ROOTS)
+    + ")/"
+    + HOME_NAME
 )
+HOME_PLACEHOLDER_BEFORE = re.compile(r"<[^<>\s]+>$")
 HOME_WINDOWS = re.compile(
     r"(?<![A-Za-z0-9])[A-Za-z]:\\{1,2}" + HOME_ROOTS[0] + r"\\{1,2}" + HOME_NAME
 )
@@ -180,6 +220,18 @@ EXCEPTIONS: tuple[tuple[str, str, str], ...] = (
     ),
 )
 
+# Operator-independent shape of the public skill address: one of the contexts
+# the excepted records use, an account segment, then the repository name or the
+# elided tail. It lets the staleness check run where the operator is unknown.
+PUBLIC_ADDRESS_CONTEXT = re.compile(
+    r"(?:github\.com/|skills-sh/|skills tap add |skills install )([A-Za-z0-9_-]+)(?=/)"
+)
+
+# Files that are not UTF-8 text cannot be scanned. None exists today; a file
+# that needs to be one is listed here with a reason, after a review of its
+# content, so that it cannot pass unseen.
+NON_TEXT_ALLOWED: tuple[tuple[str, str], ...] = ()
+
 # Directories the scan must reach, each with at least one scanned file.
 REQUIRED_DIRECTORIES = (
     "planning/evidence",
@@ -213,6 +265,7 @@ class ScanResult:
     findings: tuple[Finding, ...]
     scanned: tuple[str, ...]
     not_text: int
+    not_text_paths: tuple[str, ...] = ()
 
 
 def mask(value: str) -> str:
@@ -245,11 +298,14 @@ def phone_is_fictional(digits: str) -> bool:
 
 def phone_matches(line: str) -> list[str]:
     found: list[str] = []
-    for pattern in (PHONE_NORTH_AMERICA, PHONE_INTERNATIONAL):
+    for pattern, fictional_exempt in PHONE_PATTERNS:
         for match in pattern.finditer(line):
             digits = re.sub(r"\D", "", match.group(0))
-            if 10 <= len(digits) <= 15 and not phone_is_fictional(digits):
-                found.append(match.group(0))
+            if not 10 <= len(digits) <= 15:
+                continue
+            if fictional_exempt and phone_is_fictional(digits):
+                continue
+            found.append(match.group(0))
     return found
 
 
@@ -258,8 +314,11 @@ def home_matches(line: str) -> list[str]:
     for pattern in (HOME_UNIX, HOME_WINDOWS):
         for match in pattern.finditer(line):
             name = match.group(1).rstrip(".").lower()
-            if name and name not in HOME_PLACEHOLDERS:
-                found.append(match.group(0))
+            if not name or name in HOME_PLACEHOLDERS:
+                continue
+            if HOME_PLACEHOLDER_BEFORE.search(line, 0, match.start()) is not None:
+                continue  # "<base>/home/x" is a sub-path of the placeholder
+            found.append(match.group(0))
     return found
 
 
@@ -317,31 +376,52 @@ def scan_text(text: str, operator: re.Pattern[str] | None = None) -> list[tuple[
 
 
 def scan_tree(root: Path, candidates: tuple[str, ...]) -> ScanResult:
-    """Scan every regular UTF-8 file below `root`. Symbolic links are not followed."""
+    """Scan every regular UTF-8 file below `root`. Symbolic links are not followed.
+
+    The relative path of each scanned file is checked by the same rules and
+    reported as line 0. A file that is not UTF-8 text is counted and named,
+    never read further.
+    """
     operator = operator_pattern(candidates)
     findings: list[Finding] = []
     scanned: list[str] = []
-    not_text = 0
+    not_text: list[str] = []
     for directory, names, files in os.walk(root):
         names[:] = sorted(name for name in names if name not in SKIPPED_DIRECTORIES)
         for name in sorted(files):
             path = Path(directory) / name
             if path.is_symlink() or not path.is_file():
                 continue
+            relative = path.relative_to(root).as_posix()
             try:
                 text = path.read_bytes().decode("utf-8")
             except UnicodeDecodeError:
-                not_text += 1
+                not_text.append(relative)
                 continue
             except OSError:
                 continue
-            relative = path.relative_to(root).as_posix()
             scanned.append(relative)
+            findings.extend(
+                Finding(relative, 0, rule, masked)
+                for _, rule, masked in scan_text(relative, operator)
+            )
             findings.extend(
                 Finding(relative, number, rule, masked)
                 for number, rule, masked in scan_text(text, operator)
             )
-    return ScanResult(tuple(findings), tuple(scanned), not_text)
+    return ScanResult(tuple(findings), tuple(scanned), len(not_text), tuple(not_text))
+
+
+def public_address_positions(text: str) -> list[int]:
+    """Line numbers that hold an account segment in the public skill address position."""
+    return [
+        number
+        for number, line in enumerate(text.splitlines(), 1)
+        if any(
+            is_public_skill_address(line, match.start(1), match.end(1))
+            for match in PUBLIC_ADDRESS_CONTEXT.finditer(line)
+        )
+    ]
 
 
 def without_exceptions(findings: tuple[Finding, ...]) -> list[Finding]:
@@ -444,14 +524,43 @@ class PhoneRuleTests(unittest.TestCase):
             "+1" + area + exchange + number,
             "+44 20 " + "7946" + " " + "0958",
             "+86 138 " + "0013" + " " + "8000",
+            "138" + "0013" + "8000",
+            "138 " + "0013" + " " + "8000",
+            "138-" + "0013" + "-" + "8000",
+            "1" + area + exchange + number,
         )
         for sample in samples:
             with self.subTest(length=len(sample)):
                 self.assertEqual(rules_of("call " + sample + " now"), {RULE_PHONE})
                 self.assertEqual(rules_of('"' + sample + '"'), {RULE_PHONE})
+                self.assertEqual(rules_of("phone=" + sample + ","), {RULE_PHONE})
+
+    def test_each_mobile_pattern_fires_on_its_own_shape(self) -> None:
+        bare = "139" + "0014" + "9000"
+        grouped = "139 " + "0014" + " " + "9000"
+        self.assertIsNotNone(PHONE_MOBILE_BARE.search("n " + bare))
+        self.assertIsNone(PHONE_MOBILE_GROUPED.search("n " + bare))
+        self.assertIsNotNone(PHONE_MOBILE_GROUPED.search("n " + grouped))
+        self.assertIsNone(PHONE_MOBILE_BARE.search("n " + grouped))
+        self.assertIsNone(PHONE_NORTH_AMERICA.search("n " + bare))
+        self.assertIsNone(PHONE_INTERNATIONAL.search("n " + bare))
+
+    def test_the_grouped_mobile_shape_has_no_fictional_exemption(self) -> None:
+        # Bare, these digits are also +1 385 555 0112 of the fictional range.
+        # Grouped 3-4-4 they cannot be a North American number.
+        digits = "1385" + "555" + "0112"
+        self.assertEqual(rules_of("id " + digits), set())
+        grouped = digits[:3] + " " + digits[3:7] + " " + digits[7:]
+        self.assertEqual(rules_of("call " + grouped), {RULE_PHONE})
 
     def test_the_fictional_range_is_not_flagged(self) -> None:
-        safe = ("213-555-0142", "(213) 555-0100", "+1 213 555 0199", "1-213-555-0123")
+        safe = (
+            "213-555-0142",
+            "(213) 555-0100",
+            "+1 213 555 0199",
+            "1-213-555-0123",
+            "12135550142",
+        )
         for text in safe:
             with self.subTest(text=text):
                 self.assertEqual(rules_of(text), set())
@@ -473,6 +582,19 @@ class PhoneRuleTests(unittest.TestCase):
             "lines 517-528 and 530-539",
             "1731369600 1731373200",
             "+5 retries, +10 % and 3 + 4",
+            "size 7476595116 bytes and size 7476595162",
+            '"configured_tag_size_bytes": 7476595116,',
+            "bare ten digits 2137402291 are not a shape",
+            "ci runs [43152072526, 43152054350] and run 43385306706",
+            "epoch milliseconds 1731369600123 and nanoseconds 1794393331781214000",
+            "planning/events/1794393331781214000-9af5abb6.json",
+            "token id 1234567890" + ":" + "AAfiller",
+            "digest 13800138000a and a13800138000 and 13800138000-1 and 1.13800138000",
+            "ratio 13800138000.5 and path x/13800138000",
+            "weights 120 4500 9000 and 2026 1113 0845",
+            "twelve digits 138001380001 and 013800138000",
+            "10800138000 and 11800138000 start with a prefix no rule covers",
+            "grouped 128 0013 8000 is not the mobile shape",
         )
         for text in safe:
             with self.subTest(text=text):
@@ -483,7 +605,31 @@ class HomePathRuleTests(unittest.TestCase):
     def test_home_paths_are_flagged(self) -> None:
         unix = ["/" + root + "/" + "pat" + "/project" for root in HOME_ROOTS]
         for path in unix:
-            for prefix in ("", "cd ", '"', "'", "HOME=", "a:", "(", "`", "file://"):
+            for prefix in (
+                "",
+                "cd ",
+                "\t",
+                '"',
+                "'",
+                "HOME=",
+                "a:",
+                "(",
+                "`",
+                "file://",
+                "a,",
+                '["x",',
+                "[",
+                "{",
+                "x>",
+                "> ",
+                "<a b>",
+                "a|",
+                "a;",
+                "a&",
+                "echo hi\\n",
+                "col\\t",
+                "x\\r",
+            ):
                 with self.subTest(root=path[:6], prefix=prefix):
                     self.assertEqual(rules_of(prefix + path), {RULE_HOME})
         windows = "C:" + "\\" + HOME_ROOTS[0] + "\\" + "pat" + "\\project"
@@ -496,6 +642,10 @@ class HomePathRuleTests(unittest.TestCase):
             "/Users/<user>/project and /home/$USER/project",
             "/home/user/project /home/runner/work /Users/you/x /home/me /Users/example.",
             "<fresh>/home/skills/deadline-radar",
+            "python <fresh>/home/skills/x and [<scratch>/home/work, <a-b_c>/Users/pat]",
+            "${BASE}/home/work and $(pwd)/home/work and ~/home/work and */home/work",
+            "a.b/home/work and 100%/home/work and dir//home/work and run-1/home/work",
+            "token/Users/pat and plan/home/pat",
             "sqlite3 -header $W/home/cron/executions.db",
             "<scratch>/m1-live/cron/home/state.db",
             "https://example.org/home/page",
@@ -590,6 +740,29 @@ class WalkTests(unittest.TestCase):
             self.assertNotIn(LOCAL_PART, item.render())
             self.assertNotIn(SYNTHETIC_OPERATOR, item.render())
 
+    def test_a_file_name_is_scanned_and_reported_as_line_zero(self) -> None:
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        root = Path(holder.name)
+        address = LOCAL_PART + AT + "gmail" + ".com"
+        (root / SYNTHETIC_OPERATOR.upper()).mkdir()
+        (root / SYNTHETIC_OPERATOR.upper() / "clean.md").write_text("ok\n", encoding="utf-8")
+        (root / ("to-" + address + ".md")).write_text("ok\n", encoding="utf-8")
+        (root / ("138-" + "0013" + "-" + "8000.txt")).write_text("ok\n", encoding="utf-8")
+        result = scan_tree(root, (SYNTHETIC_OPERATOR,))
+        self.assertEqual(
+            sorted((item.line, item.rule) for item in result.findings),
+            [(0, RULE_OPERATOR), (0, RULE_PHONE), (0, RULE_PERSONAL)],
+        )
+        for item in result.findings:
+            self.assertNotIn(LOCAL_PART, item.masked)
+            self.assertNotIn(SYNTHETIC_OPERATOR, item.masked.lower())
+
+    def test_a_file_that_is_not_text_is_named_not_scanned(self) -> None:
+        result = scan_tree(self.build_copy(), ())
+        self.assertEqual(result.not_text_paths, ("docs/blob.bin",))
+        self.assertEqual(result.not_text, len(result.not_text_paths))
+
     def test_a_new_file_fails_the_operator_rule_even_with_the_public_address(self) -> None:
         holder = tempfile.TemporaryDirectory()
         self.addCleanup(holder.cleanup)
@@ -628,11 +801,45 @@ class ExceptionTests(unittest.TestCase):
                 self.assertGreater(len(reason.strip()), 20)
                 self.assertNotIn("\n", reason)
 
+    def test_every_excepted_file_still_holds_the_public_skill_address(self) -> None:
+        # Runs on every machine: it needs no operator name. An entry whose file
+        # no longer holds an account segment in the public skill address
+        # position excuses nothing and must be removed.
+        for path, _, _ in EXCEPTIONS:
+            with self.subTest(path=path):
+                text = (ROOT / path).read_bytes().decode("utf-8")
+                self.assertIn(PUBLIC_SKILL_REPOSITORY, text)
+                self.assertTrue(public_address_positions(text), "no public skill address")
+
+    def test_the_public_address_shape_is_found_without_an_operator_name(self) -> None:
+        account = SYNTHETIC_OPERATOR + "42"
+        held = (
+            "https://github.com/" + account + "/" + PUBLIC_SKILL_REPOSITORY,
+            "hermes skills tap add " + account + "/" + PUBLIC_SKILL_REPOSITORY,
+            "hermes skills install " + account + "/" + PUBLIC_SKILL_REPOSITORY + "/skills/x",
+            "scan source 'skills-sh/" + account + "/...'",
+        )
+        for text in held:
+            with self.subTest(length=len(text)):
+                self.assertEqual(public_address_positions("a\n" + text + "\n"), [2])
+        absent = (
+            "skills/" + PUBLIC_SKILL_REPOSITORY + "/SKILL.md",
+            "the " + PUBLIC_SKILL_REPOSITORY + " skill",
+            "https://github.com/" + account + "/another-repository",
+            "other-hub/" + account + "/...",
+            "skills-sh/" + account + "/.../notes",
+            "",
+        )
+        for text in absent:
+            with self.subTest(length=len(text)):
+                self.assertEqual(public_address_positions(text), [])
+
     def test_no_exception_is_stale(self) -> None:
         # The operator rules depend on who runs the suite. On a machine whose
         # operator is not named in the tree (a CI runner, a fresh copy on another
         # computer) none of the entries can match, and that says nothing about
-        # staleness. As soon as one entry matches, every entry must match.
+        # staleness by operator name; the test above still runs there. As soon
+        # as one entry matches, every entry must match.
         matched = {(item.path, item.rule) for item in tree_scan().findings}
         used = [(path, rule) in matched for path, rule, _ in EXCEPTIONS]
         if not any(used):
@@ -665,6 +872,20 @@ class TreeTests(unittest.TestCase):
             with self.subTest(directory=directory):
                 self.assertTrue((ROOT / directory).is_dir())
                 self.assertTrue(any(path.startswith(directory + "/") for path in scanned))
+
+    def test_every_file_in_the_tree_is_text_or_listed(self) -> None:
+        self.assertEqual(len({path for path, _ in NON_TEXT_ALLOWED}), len(NON_TEXT_ALLOWED))
+        for path, reason in NON_TEXT_ALLOWED:
+            with self.subTest(path=path):
+                self.assertGreater(len(reason.strip()), 20)
+        allowed = {path for path, _ in NON_TEXT_ALLOWED}
+        found = set(tree_scan().not_text_paths)
+        self.assertEqual(found - allowed, set(), "files the scan cannot read as text")
+        self.assertEqual(allowed - found, set(), "listed files that are text or gone")
+
+    def test_no_file_name_holds_a_personal_identifier(self) -> None:
+        named = [item.render() for item in tree_scan().findings if item.line == 0]
+        self.assertEqual(named, [])
 
     def test_no_skipped_directory_is_scanned(self) -> None:
         for path in tree_scan().scanned:
