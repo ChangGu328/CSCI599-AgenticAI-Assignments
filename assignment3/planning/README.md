@@ -59,8 +59,8 @@ not later changes.
 | [0031](decisions/0031-probe-confirmation-deadline-scope-and-source-label.md) | Probe confirmation, total deadline scope, and the combined source label | agent decision awaiting owner review |
 | [0032](decisions/0032-m1-narrowed-scope-and-ordering-deviations-accepted.md) | M1 narrowed-scope and ordering deviations accepted as a group | accepted; owner decision, the exact list is the agent's reading |
 
-Numbers 0029 and 0033 to 0039 are unused. Numbers 0031 and 0032 were taken by the
-router-fix branch after M3 finished. M2 and M3 ran in parallel, and
+Numbers 0029 and 0033 to 0039 are unused. Number 0031 was taken by the router-fix
+branch and 0032 by an owner decision, both after M3 finished. M2 and M3 ran in parallel, and
 to avoid collisions M2 kept the range 0021 to 0029 and M3 was given 0030 to 0039
 (`prompts/2026-11-11T131105Z-start-m3-in-parallel-with-m2.md`, agent
 interpretation). The status column is a summary; the ADR file governs.

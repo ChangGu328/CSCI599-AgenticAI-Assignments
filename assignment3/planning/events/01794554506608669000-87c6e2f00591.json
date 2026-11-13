@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-13T072146Z-push-and-merge-owner-decisions-branch.md",
+      "sha256": "dcb735526deb226262316e9f87ed719731391139bab51e95444823c01bbe4398"
+    }
+  ],
+  "git_commit": "185c11436d445b4f723bf5a624b3e9bb0708f565",
+  "id": "01794554506608669000-87c6e2f00591",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved pushing and merging the owner-decisions branch after CI",
+  "timestamp_utc": "2026-11-13T07:21:46.608686+00:00"
+}
