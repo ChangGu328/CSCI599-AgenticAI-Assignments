@@ -249,7 +249,16 @@ class SettingsDocTest(unittest.TestCase):
             text,
         )
         self.assertIn(f"after {defaults.probe_failure_threshold} consecutive failed probes", text)
-        self.assertIn(f"runs {defaults.probe_retry_seconds:g} s after the first failure", text)
+        retry = defaults.probe_retry_seconds
+        self.assertIn(f"runs {retry:g} s after the first failure", text)
+        # The window the confirmation rides out, from the same defaults.
+        self.assertIn(
+            f"which is {retry:g} s after a probe that failed fast and {timeout + retry:g} s "
+            f"to {2 * timeout + retry:g} s after the start of a probe that timed out",
+            text,
+        )
+        self.assertEqual((defaults.probe_interval_seconds, timeout, retry), (20.0, 5.0, 3.0))
+        self.assertIn("ADR 0034", text)
         fast = defaults.probe_interval_seconds + defaults.probe_retry_seconds
         slow = fast + defaults.probe_failure_threshold * timeout
         self.assertIn(f"{fast:g} s when the probes fail fast", text)
@@ -257,6 +266,15 @@ class SettingsDocTest(unittest.TestCase):
         # The README may call the default numbers inside the bound only while they are.
         self.assertIn("inside the 35 s bound of T-ROUTE-19", text)
         self.assertLessEqual(slow, 35.0)
+
+    def test_first_attempt_limit_is_described_with_its_default(self) -> None:
+        defaults = config.load_settings({})
+        text = flat(readme_text())
+        limit = f"{defaults.first_attempt_max_seconds:g}"
+        self.assertIn(f"`A3_FIRST_ATTEMPT_MAX_SECONDS` (default {limit})", text)
+        self.assertIn("A turn with a privacy marker keeps the whole deadline", text)
+        left = defaults.total_deadline_seconds - defaults.first_attempt_max_seconds
+        self.assertIn(f"leaves {left:g} s for the other backend", text)
 
     def test_source_labels_in_the_readme_are_the_ones_the_code_writes(self) -> None:
         text = flat(readme_text())

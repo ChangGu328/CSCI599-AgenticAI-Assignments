@@ -34,10 +34,11 @@ DEFAULTS: dict[str, str] = {
     "A3_CONNECT_TIMEOUT_SECONDS": "4",
     "A3_STREAM_IDLE_TIMEOUT_SECONDS": "600",
     "A3_TOTAL_DEADLINE_SECONDS": "95",
-    "A3_PROBE_INTERVAL_SECONDS": "30",
-    "A3_PROBE_TIMEOUT_SECONDS": "2",
+    "A3_FIRST_ATTEMPT_MAX_SECONDS": "60",
+    "A3_PROBE_INTERVAL_SECONDS": "20",
+    "A3_PROBE_TIMEOUT_SECONDS": "5",
     "A3_PROBE_FAILURE_THRESHOLD": "2",
-    "A3_PROBE_RETRY_SECONDS": "0.5",
+    "A3_PROBE_RETRY_SECONDS": "3",
     "A3_TURN_PIN_TTL_SECONDS": "1800",
     "A3_TURN_PIN_MAX_ENTRIES": "512",
     "A3_SIMULATE_429": "0",
@@ -45,9 +46,9 @@ DEFAULTS: dict[str, str] = {
     "A3_BUILD_ID": "dev",
 }
 
-# The probe defaults are chosen together (ADR 0031): interval + retry + two
-# probe timeouts is the longest a silent host goes unreported, and it must stay
-# inside 35 s (T-ROUTE-19): 30 + 0.5 + 2 * 2 = 34.5.
+# The probe defaults are chosen together (ADR 0031, numbers set by ADR 0034 item
+# D10): interval + retry + two probe timeouts is the longest a silent host goes
+# unreported, and it must stay inside 35 s (T-ROUTE-19): 20 + 3 + 2 * 5 = 33.
 MAX_PROBE_TIMEOUT_SECONDS = 5.0
 # One proxied call, with its failover, never waits longer than this for a reply
 # to start (T-REL-07); a watchdog enforces it from the proxy handshake to the
@@ -79,6 +80,10 @@ class Settings:
     connect_timeout_seconds: float
     stream_idle_timeout_seconds: float
     total_deadline_seconds: float
+    # Longest first attempt of a turn without a privacy marker, so that the other
+    # backend still has time (ADR 0034 item D10). Equal to the total deadline when
+    # nothing can be reserved.
+    first_attempt_max_seconds: float
     probe_interval_seconds: float
     probe_timeout_seconds: float
     probe_failure_threshold: int
@@ -199,6 +204,23 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         )
         budget_tokens = context_tokens
 
+    total_deadline = reader.number("A3_TOTAL_DEADLINE_SECONDS", 0.05, MAX_TOTAL_DEADLINE_SECONDS)
+    first_attempt = reader.number("A3_FIRST_ATTEMPT_MAX_SECONDS", 0.05, MAX_TOTAL_DEADLINE_SECONDS)
+    if first_attempt >= total_deadline:
+        name = "A3_FIRST_ATTEMPT_MAX_SECONDS"
+        fallback = float(DEFAULTS[name])
+        if fallback < total_deadline:
+            reader.problems.append(
+                f"{name}: not below A3_TOTAL_DEADLINE_SECONDS; using default {DEFAULTS[name]!r}"
+            )
+            first_attempt = fallback
+        else:
+            reader.problems.append(
+                f"{name}: not below A3_TOTAL_DEADLINE_SECONDS, and neither is the default "
+                f"{DEFAULTS[name]!r}; no time is reserved for the other backend"
+            )
+            first_attempt = total_deadline
+
     local_model = reader.text("A3_LOCAL_MODEL")
     if not local_model:
         reader.problems.append("A3_LOCAL_MODEL: empty; using the default")
@@ -225,9 +247,8 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         ),
         connect_timeout_seconds=reader.number("A3_CONNECT_TIMEOUT_SECONDS", 0.05, 30.0),
         stream_idle_timeout_seconds=reader.number("A3_STREAM_IDLE_TIMEOUT_SECONDS", 0.05, 7200.0),
-        total_deadline_seconds=reader.number(
-            "A3_TOTAL_DEADLINE_SECONDS", 0.05, MAX_TOTAL_DEADLINE_SECONDS
-        ),
+        total_deadline_seconds=total_deadline,
+        first_attempt_max_seconds=first_attempt,
         probe_interval_seconds=reader.number("A3_PROBE_INTERVAL_SECONDS", 0.01, 3600.0),
         probe_timeout_seconds=probe_timeout,
         probe_failure_threshold=reader.integer("A3_PROBE_FAILURE_THRESHOLD", 1, 10),

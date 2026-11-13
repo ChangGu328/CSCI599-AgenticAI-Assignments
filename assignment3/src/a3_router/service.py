@@ -127,6 +127,12 @@ class RouterService:
         The call chain (every attempt, including the failover) shares one total
         deadline. When it passes before a backend has started to answer, the
         caller gets the synthetic unavailable message, never an HTTP error.
+
+        On a turn without a privacy marker the first attempt ends earlier, after
+        ``first_attempt_max_seconds``, so that the other backend still has time
+        (ADR 0034 item D10). A turn with a marker in its latest or in an earlier
+        user message keeps the whole deadline: the moment at which private text
+        may leave for the cloud does not change.
         """
         started = time.monotonic()
         self.state.count("requests_total")
@@ -140,7 +146,9 @@ class RouterService:
         props = classify(body, dict(headers))
         turn = self._resolve_turn(props, body.get("stream") is True, started)
         crossing_possible = props.is_turn_continuation
-        for target in (turn.target, CLOUD if turn.target == LOCAL else LOCAL):
+        other = CLOUD if turn.target == LOCAL else LOCAL
+        private = props.privacy or props.privacy_in_history
+        for target in (turn.target, other):
             blocked = self._gate(target)
             if not blocked and time.monotonic() >= turn.deadline:
                 blocked = SKIP_DEADLINE
@@ -151,9 +159,13 @@ class RouterService:
             crossing = crossing_possible and target != turn.target
             model = self._model_for(target, turn, props)
             attempt_started = time.monotonic()
+            limit = turn.deadline
+            if target == turn.target and not private and not self._gate(other):
+                # Time is reserved only while the other backend could be called.
+                limit = min(limit, started + self.settings.first_attempt_max_seconds)
             try:
                 upstream = self._open(
-                    target, model, headers, raw, body, props, crossing, turn.stream, turn.deadline
+                    target, model, headers, raw, body, props, crossing, turn.stream, limit
                 )
             except UpstreamError as error:
                 self._attempt_failed(turn, target, error, attempt_started)
@@ -300,7 +312,8 @@ class RouterService:
         exception: a failover attempt that only had the time the cloud attempt
         left over and was ended by the total deadline. That says nothing about
         the local model (a healthy model may simply need longer), and reporting
-        it down would send the next private or simple turn to the cloud.
+        it down would send the next private or simple turn to the cloud. A first
+        local attempt that was ended by its limit or by the deadline is reported.
         """
         if target == LOCAL:
             starved = error.deadline_cut and turn.attempts > 1

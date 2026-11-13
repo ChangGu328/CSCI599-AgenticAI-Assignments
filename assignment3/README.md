@@ -276,10 +276,11 @@ Every setting is an environment variable. The defaults live in `DEFAULTS` in
 | `A3_CONNECT_TIMEOUT_SECONDS` | `4` | wait for a connection to either backend |
 | `A3_STREAM_IDLE_TIMEOUT_SECONDS` | `600` | longest silence inside a cloud reply that has started |
 | `A3_TOTAL_DEADLINE_SECONDS` | `95` | total deadline of one proxied call with its failover; at most 100 |
-| `A3_PROBE_INTERVAL_SECONDS` | `30` | pause between two health probes of the local model |
-| `A3_PROBE_TIMEOUT_SECONDS` | `2` | time one whole health probe may take; at most 5 |
+| `A3_FIRST_ATTEMPT_MAX_SECONDS` | `60` | longest first attempt of a turn without a privacy marker; must be below the total deadline |
+| `A3_PROBE_INTERVAL_SECONDS` | `20` | pause between two health probes of the local model |
+| `A3_PROBE_TIMEOUT_SECONDS` | `5` | time one whole health probe may take; at most 5 |
 | `A3_PROBE_FAILURE_THRESHOLD` | `2` | consecutive failed probes before local is reported unavailable |
-| `A3_PROBE_RETRY_SECONDS` | `0.5` | pause before the probe that confirms a first failure |
+| `A3_PROBE_RETRY_SECONDS` | `3` | pause before the probe that confirms a first failure |
 | `A3_TURN_PIN_TTL_SECONDS` | `1800` | how long the route of a user turn is remembered |
 | `A3_TURN_PIN_MAX_ENTRIES` | `512` | how many turn routes are remembered |
 | `A3_SIMULATE_429` | `0` | start with the rate-limit simulation on (`1`) or off (`0`) |
@@ -330,23 +331,45 @@ Deployment configuration, not code defaults:
   idle timeout, not by the total deadline. A non-streamed reply is covered
   whole. The name lookup and the TCP connect to a backend are bounded by the
   connect timeout, not by the watchdog.
-- Health probe. The proxy asks Ollama for `/api/tags` every 30 s and treats a
-  list without the configured model as down. One probe has 2 s in all (the
+- Time kept for the failover. On a turn without a privacy marker the first
+  attempt may use at most `A3_FIRST_ATTEMPT_MAX_SECONDS` (default 60) to
+  start answering; it is then ended like an attempt that ran into the
+  deadline, and the other backend is asked. With the defaults that leaves
+  35 s for the other backend. A turn with a privacy marker keeps the whole
+  deadline for its first attempt, so the moment at which private text may
+  leave for the cloud is unchanged. The limit applies only while the other
+  backend could be called: with local reported unavailable, or the cloud in
+  a cooldown or refused by the rate-limit simulation, the first attempt
+  keeps the whole deadline. A value that is not below the total deadline is
+  refused and the default is used; when the deadline itself is set to 60 s
+  or less, no time is reserved, and the proxy reports that at start. Limits:
+  a local or non-streamed cloud answer that would have started after more
+  than 60 s is abandoned and the question is asked again of the other
+  backend; a first local attempt ended this way reports local unavailable
+  until the next successful probe. The 60 s is a proposal accepted by the
+  owner, not a measurement (ADR 0034 item D10), and it is tested offline
+  against fakes only.
+- Health probe. The proxy asks Ollama for `/api/tags` every 20 s and treats a
+  list without the configured model as down. One probe has 5 s in all (the
   setting allows at most 5) for the connection, the proxy handshake, the
   request and the reply. Local is reported unavailable after 2 consecutive
-  failed probes; the confirming probe runs 0.5 s after the first failure. One
+  failed probes; the confirming probe runs 3 s after the first failure. One
   successful probe reports it available again at once. Worst case from a stop
-  to the report: 30.5 s when the probes fail fast (connection refused), 34.5 s
-  when both probes run into the 2 s timeout. Both are inside the 35 s bound of
+  to the report: 23 s when the probes fail fast (connection refused), 33 s
+  when both probes run into the 5 s timeout. Both are inside the 35 s bound of
   T-ROUTE-19 in a fake-clock test of the probe loop; the 10 live trials of
-  T-ROUTE-19 have not been rerun with these numbers, so that check is not
-  claimed as met. Limit: the confirmation rides out a failure that is over
-  when the confirming probe runs, which is 0.5 s after a probe that failed
-  fast and 2.5 s to 4.5 s after the start of a probe that timed out. A longer
+  T-ROUTE-19 were run with the earlier numbers (30 s, 2 s, 0.5 s) and have
+  not been rerun with these, so that check is not claimed as met. Limit: the
+  confirmation rides out a failure that is over
+  when the confirming probe runs, which is 3 s after a probe that failed
+  fast and 8 s to 13 s after the start of a probe that timed out. A longer
   stall of Ollama (the length of the measured one is unknown) is still
-  reported as unavailable until the next successful probe. These numbers are
-  an agent decision awaiting owner review
-  ([ADR 0031](planning/decisions/0031-probe-confirmation-deadline-scope-and-source-label.md)).
+  reported as unavailable until the next successful probe. The confirmation
+  logic is described in
+  [ADR 0031](planning/decisions/0031-probe-confirmation-deadline-scope-and-source-label.md);
+  the three numbers were chosen by the owner in
+  [ADR 0034](planning/decisions/0034-owner-accepts-adr-0033-recommendations.md)
+  item D10.
 - Failed local calls. A local model call that fails reports local unavailable
   at once. One exception: a failover call to the local model that only had the
   time the cloud attempt left over and was ended by the total deadline does
@@ -381,7 +404,7 @@ logged by the operator path itself, with the job name and
   be reached costs the connect timeout (each step of the SOCKS5 handshake has
   that long) before the cloud is asked. A local model
   that accepts the call and answers slowly, or a slow cloud, is bounded only by
-  the total deadline. The clause "return within 10 s" of T-ROUTE-10 is
+  the first-attempt limit and the total deadline. The clause "return within 10 s" of T-ROUTE-10 is
   therefore not met with the default settings; the options are listed in ADR
   0031 and need the owner.
 - The proxy sends no keep-alive field to Ollama; how long the model stays

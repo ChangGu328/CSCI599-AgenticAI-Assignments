@@ -177,7 +177,8 @@ conversation above the local window (D3), and the default local window of
 Local availability:
 
 - A background probe calls Ollama `/api/tags` about every 30 seconds through the
-  SOCKS path. A failed local call also marks local as down immediately. The
+  SOCKS path (built default: every 20 seconds, ADR 0034 item D10). A failed
+  local call also marks local as down immediately. The
   target is that an Ollama stop or start is reflected within about 30 seconds,
   which the video steps rely on.
 - The probe never restarts anything for a known-offline laptop.

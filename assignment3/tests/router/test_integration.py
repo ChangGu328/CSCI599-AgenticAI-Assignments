@@ -873,6 +873,143 @@ class TotalDeadlineTest(RouterTestCase):
         self.assert_alive(router)
 
 
+class FirstAttemptLimitTest(RouterTestCase):
+    """ADR 0034 item D10: the first attempt leaves time for the other backend.
+
+    On a turn without a privacy marker the first attempt ends after
+    ``A3_FIRST_ATTEMPT_MAX_SECONDS``; a turn with a marker keeps the whole deadline.
+    """
+
+    DEADLINE = 2.0
+    LIMIT = 0.5
+    SLACK = 0.4
+
+    def limit_router(self, local_up: bool = True, **env: str) -> RouterHarness:
+        # The per-backend timeouts are longer than the deadline, so only the
+        # limit of the first attempt or the deadline can end a slow attempt.
+        settings = {
+            "A3_TOTAL_DEADLINE_SECONDS": str(self.DEADLINE),
+            "A3_FIRST_ATTEMPT_MAX_SECONDS": str(self.LIMIT),
+            "A3_CLOUD_FIRST_BYTE_TIMEOUT_SECONDS": "4",
+            "A3_LOCAL_REQUEST_TIMEOUT_SECONDS": "4",
+            "A3_STREAM_IDLE_TIMEOUT_SECONDS": "4",
+        }
+        settings.update(env)
+        harness = RouterHarness(self.cloud, self.local, settings, local_up)
+        self.addCleanup(harness.close)
+        self.assertEqual(harness.settings.problems, ())
+        self.assertEqual(harness.settings.first_attempt_max_seconds, self.LIMIT)
+        return harness
+
+    def assert_failover_at_the_limit(
+        self, router: RouterHarness, result: fakes.Result, first: str, second: str
+    ) -> None:
+        self.assertEqual(result.status, 200)
+        self.assertEqual(result.target, second)
+        self.assertEqual(result.text, f"{second} says hello")
+        # The other backend answered just after the limit, long before the deadline.
+        self.assertGreaterEqual(result.seconds, self.LIMIT - 0.1)
+        self.assertLess(result.seconds, self.LIMIT + self.SLACK)
+        failed, served = router.logs("model_call")
+        self.assertEqual(
+            (failed["target"], failed["succeeded"], failed["errorKind"], failed["attempt"]),
+            (first, False, "timeout", 1),
+        )
+        self.assertLess(int(str(failed["latencyMs"])), (self.LIMIT + self.SLACK) * 1000)
+        self.assertEqual((served["target"], served["succeeded"]), (second, True))
+        outcome = router.logs("route_result")[-1]
+        self.assertEqual((outcome["succeeded"], outcome["failover"]), (True, True))
+        self.assertEqual(outcome["target"], second)
+        self.assert_alive(router)
+
+    def test_a_hung_local_first_attempt_on_a_simple_turn_ends_in_a_cloud_answer(self) -> None:
+        for stream in (True, False):
+            with self.subTest(stream=stream):
+                router = self.limit_router()
+                self.local.mode = "hang"
+                result = router.post(fakes.ask(SIMPLE, stream=stream))
+                self.local.mode = "ok"
+                self.assert_failover_at_the_limit(router, result, "local", "cloud")
+                self.assertEqual(result.rule, "simple_task")
+                # A first local attempt that did not start to answer in its time
+                # reports local unavailable, as it did when it had the whole deadline.
+                self.assertFalse(router.state.snapshot().local_available)
+
+    def test_a_hung_cloud_first_attempt_ends_in_a_local_answer(self) -> None:
+        for stream in (True, False):
+            with self.subTest(stream=stream):
+                router = self.limit_router()
+                self.cloud.mode = "hang"
+                result = router.post(fakes.ask(REASONING, stream=stream))
+                self.cloud.mode = "ok"
+                self.assert_failover_at_the_limit(router, result, "cloud", "local")
+                self.assertEqual(result.rule, "reasoning_heavy")
+
+    def test_a_turn_with_a_privacy_marker_keeps_the_whole_deadline(self) -> None:
+        history = [fakes.user_item(PRIVATE), fakes.assistant_item("Done."), fakes.user_item(SIMPLE)]
+        cases = (
+            ("marker in the latest message", fakes.ask(PRIVATE)),
+            ("marker in an earlier message", fakes.main_request(history)),
+        )
+        for name, request in cases:
+            with self.subTest(name):
+                router = self.limit_router()
+                cloud_before = len(self.cloud.requests)
+                self.local.mode = "hang"
+                result = router.post(request)
+                self.local.mode = "ok"
+                self.assertEqual(result.rule, "privacy_sensitive")
+                # The local attempt had the whole deadline; nothing was sent to the cloud.
+                self.assertGreaterEqual(result.seconds, self.DEADLINE - 0.1)
+                self.assertLess(result.seconds, self.DEADLINE + self.SLACK)
+                self.assertEqual((result.status, result.target), (200, "held"))
+                self.assertEqual(len(self.cloud.requests), cloud_before)
+                (call,) = router.logs("model_call")
+                self.assertEqual((call["target"], call["errorKind"]), ("local", "timeout"))
+                self.assertGreaterEqual(int(str(call["latencyMs"])), (self.DEADLINE - 0.1) * 1000)
+                outcome = router.logs("route_result")[-1]
+                self.assertEqual(outcome["errorKind"], "deadline_exceeded")
+                self.assertEqual(outcome["skipped"], ["cloud:deadline_exceeded"])
+                self.assert_alive(router)
+
+    def test_no_time_is_reserved_when_the_other_backend_cannot_be_called(self) -> None:
+        slow = f"slow:{self.LIMIT * 2}"
+        with self.subTest("cloud first, local reported unavailable"):
+            router = self.limit_router(local_up=False)
+            self.cloud.mode = slow
+            result = router.post(fakes.ask(REASONING))
+            self.cloud.mode = "ok"
+            self.assert_route(result, "cloud", "reasoning_heavy")
+            self.assertEqual(result.text, "cloud says hello")
+            self.assertGreaterEqual(result.seconds, self.LIMIT * 2 - 0.1)
+            self.assertEqual(len(router.logs("model_call")), 1)
+        with self.subTest("local first, cloud refused by the rate-limit simulation"):
+            router = self.limit_router(A3_SIMULATE_429="1")
+            self.local.mode = slow
+            result = router.post(fakes.ask(REASONING))
+            self.local.mode = "ok"
+            self.assert_route(result, "local", "rate_limit_simulated")
+            self.assertEqual(result.text, "local says hello")
+            self.assertGreaterEqual(result.seconds, self.LIMIT * 2 - 0.1)
+            self.assertEqual(len(router.logs("model_call")), 1)
+
+    def test_a_first_attempt_that_answers_inside_the_limit_is_not_touched(self) -> None:
+        router = self.limit_router()
+        self.local.mode = f"slow:{self.LIMIT / 2}"
+        result = router.post(fakes.ask(SIMPLE))
+        self.local.mode = "ok"
+        self.assert_route(result, "local", "simple_task")
+        self.assertEqual(result.text, "local says hello")
+        (call,) = router.logs("model_call")
+        self.assertIs(call["succeeded"], True)
+        self.assertTrue(router.state.snapshot().local_available)
+
+    def test_with_default_settings_the_limit_is_60_seconds(self) -> None:
+        defaults = config.load_settings({})
+        self.assertEqual(defaults.first_attempt_max_seconds, 60.0)
+        self.assertLess(defaults.first_attempt_max_seconds, defaults.total_deadline_seconds)
+
+
 class HardDeadlineTest(unittest.TestCase):
     """The deadline of one upstream call, and the timeout of one probe, are hard bounds.
 

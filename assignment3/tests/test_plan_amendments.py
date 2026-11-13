@@ -42,6 +42,7 @@ AMENDED_ROWS = (
     "T-SKILL-04",
     "T-SEC-18",
     "T-REL-07",
+    "T-ROUTE-09",
 )
 
 
@@ -190,6 +191,15 @@ class AmendedRowsTest(unittest.TestCase):
 
     def test_d10_the_deadline_runs_until_the_reply_starts(self) -> None:
         self.assertIn("until the reply starts", check_rows()["T-REL-07"][3])
+
+    def test_d10_the_probe_defaults_are_the_accepted_ones(self) -> None:
+        criterion = check_rows()["T-ROUTE-09"][3]
+        self.assertIn("ADR 0034 item D10", criterion)
+        self.assertIn("Probe interval 20 s (configurable)", criterion)
+        self.assertIn("probe timeout 5 s", criterion)
+        self.assertIn("3 s after the first", criterion)
+        self.assertIn("first written with a 30 s interval", criterion)
+        self.assertNotIn("Probe interval 30 s", criterion)
 
     def test_d7_the_scheduler_rules_are_written_in_the_plan(self) -> None:
         plan = flat((PLANNING / "IMPLEMENTATION_PLAN.md").read_text(encoding="ascii"))
