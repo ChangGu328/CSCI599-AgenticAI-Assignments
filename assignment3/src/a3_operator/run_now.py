@@ -18,10 +18,14 @@ What the endpoint guarantees:
   settings; nothing else from the request is sent to Hermes: no body, no
   prompt, no header.
 - Authenticated requests are rate limited.
-- One JSON log line per request. A forwarded and accepted request is logged as
-  ``kind: run_now`` with the job name, ``source: cron`` and ``trigger: run_now``;
-  every other outcome as ``kind: run_now_refused`` with a reason.
+- One JSON log line per answered request. A forwarded and accepted request is
+  logged as ``kind: run_now`` with the job name, ``source: cron`` and
+  ``trigger: run_now``. A request that was sent to Hermes and got no usable
+  answer is ``kind: run_now_unconfirmed``: the job may have been scheduled, and
+  the line is not a run-now mark. Every other outcome is
+  ``kind: run_now_refused`` with a reason.
 - A failure of Hermes is an HTTP reply within a time limit, never an exception.
+  A defect of the endpoint itself is HTTP 500, not a Hermes outage.
 
 The plan places the endpoint behind the web UI, which does not exist yet.
 ``RunNowEndpoint.handle`` is the whole interface: it takes method, path,
@@ -75,6 +79,9 @@ DEFAULTS: dict[str, str] = {
 
 KIND_RUN_NOW = "run_now"
 KIND_REFUSED = "run_now_refused"
+# The forward was started and Hermes gave no usable answer: the job may or may
+# not have been scheduled. Not a run-now mark; it has no source and no trigger.
+KIND_UNCONFIRMED = "run_now_unconfirmed"
 SOURCE_CRON = "cron"
 TRIGGER_RUN_NOW = "run_now"
 
@@ -91,17 +98,22 @@ REPLY_TABLE: tuple[tuple[int, str], ...] = (
     (413, "invalid_request"),
     (415, "json_required"),
     (429, "rate_limited"),
+    (500, "internal_error"),
     (502, "hermes_refused"),
     (502, "hermes_reply_unreadable"),
     (503, "operator_key_not_configured"),
     (503, "hermes_key_not_configured"),
     (503, "hermes_unavailable"),
+    (504, "hermes_no_reply"),
 )
+# Replies after which the job may have been scheduled although no accepted
+# answer was read. They are logged as KIND_UNCONFIRMED.
+UNCONFIRMED_WORDS = frozenset({"hermes_no_reply", "hermes_reply_unreadable"})
 
 _JOB_NAME = re.compile(r"[a-z][a-z0-9_-]{0,31}")
 # The id format the Hermes route accepts (``_JOB_ID_RE`` in the pinned source).
 _JOB_ID = re.compile(r"[a-f0-9]{12}")
-_CONTENT_LENGTH = re.compile(rb"^content-length:[ \t]*([0-9]+)[ \t]*$", re.I | re.M)
+_CONTENT_LENGTH = re.compile(rb"^content-length:[ \t]*([0-9]+)[ \t]*\r?$", re.I | re.M)
 
 
 @dataclass(frozen=True)
@@ -134,6 +146,18 @@ class ForwardResult:
 
     status: int
     job_returned: bool
+
+
+class NoReplyError(OSError):
+    """The request was at least partly sent and no complete reply came back.
+
+    Hermes may have received the request, so the job may have been scheduled.
+    ``cause_name`` is the type name of the underlying error.
+    """
+
+    def __init__(self, cause_name: str) -> None:
+        super().__init__("no complete reply after the request was sent")
+        self.cause_name = cause_name
 
 
 Forward = Callable[[Settings, str, str], ForwardResult]
@@ -256,6 +280,27 @@ def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
     )
 
 
+def key_problems(environ: Mapping[str, str] | None = None) -> tuple[str, ...]:
+    """What is wrong with the two keys, for the start-up report. No key value is returned."""
+    env = os.environ if environ is None else environ
+    operator_key = env.get(OPERATOR_KEY_VARIABLE) or ""
+    hermes_key = env.get(HERMES_KEY_VARIABLE) or ""
+    problems: list[str] = []
+    if len(operator_key) < MIN_OPERATOR_KEY_CHARS:
+        problems.append(
+            f"{OPERATOR_KEY_VARIABLE} is not set or is shorter than "
+            f"{MIN_OPERATOR_KEY_CHARS} characters; every request gets HTTP 503"
+        )
+    elif operator_key == hermes_key:
+        problems.append(
+            f"{OPERATOR_KEY_VARIABLE} has the same value as {HERMES_KEY_VARIABLE}; "
+            "every request gets HTTP 503"
+        )
+    if not hermes_key:
+        problems.append(f"{HERMES_KEY_VARIABLE} is not set; no job can be forwarded")
+    return tuple(problems)
+
+
 class RateLimiter:
     """At most ``limit`` admitted requests in any ``window_seconds``."""
 
@@ -300,9 +345,10 @@ def forward_to_hermes(settings: Settings, job_id: str, hermes_key: str) -> Forwa
     """Ask Hermes on loopback to run one job. One time limit covers the whole exchange.
 
     The request has no body, so Hermes gets no prompt text. A redirect is not
-    followed. Raises ``OSError`` (``TimeoutError`` included) when Hermes cannot
-    be reached or does not answer in time, ``ValueError`` when the reply is not
-    HTTP or is too large.
+    followed. Raises ``OSError`` when Hermes cannot be reached, so nothing was
+    sent; ``NoReplyError`` when the connection was made and the time limit or a
+    connection error came before a complete reply; ``ValueError`` when the
+    reply is not HTTP or is too large.
     """
     deadline = time.monotonic() + settings.hermes_timeout_seconds
     address = (settings.hermes_host, settings.hermes_port)
@@ -318,19 +364,23 @@ def forward_to_hermes(settings: Settings, job_id: str, hermes_key: str) -> Forwa
     ).encode("ascii")
     received = bytearray()
     with socket.create_connection(address, timeout=settings.hermes_timeout_seconds) as connection:
-        connection.settimeout(max(deadline - time.monotonic(), 0.001))
-        connection.sendall(request)
-        while not _reply_complete(received):
-            left = deadline - time.monotonic()
-            if left <= 0:
-                raise TimeoutError("no complete reply inside the time limit")
-            connection.settimeout(left)
-            chunk = connection.recv(65536)
-            if not chunk:
-                break
-            received.extend(chunk)
-            if len(received) > MAX_HERMES_REPLY_BYTES:
-                raise ValueError("reply too large")
+        # From here on bytes of the request may have reached Hermes.
+        try:
+            connection.settimeout(max(deadline - time.monotonic(), 0.001))
+            connection.sendall(request)
+            while not _reply_complete(received):
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    raise TimeoutError("no complete reply inside the time limit")
+                connection.settimeout(left)
+                chunk = connection.recv(65536)
+                if not chunk:
+                    break
+                received.extend(chunk)
+                if len(received) > MAX_HERMES_REPLY_BYTES:
+                    raise ValueError("reply too large")
+        except OSError as error:
+            raise NoReplyError(type(error).__name__) from error
     response = http.client.HTTPResponse(cast(socket.socket, _ReplyBytes(bytes(received))))
     try:
         response.begin()
@@ -378,26 +428,49 @@ class RunNowEndpoint:
         self._log_lock = threading.Lock()
 
     def handle(self, method: str, path: str, headers: Mapping[str, str], body: bytes) -> Reply:
-        """Answer one request. Never raises."""
+        """Answer one request and write its log line. Never raises."""
         started = time.monotonic()
         try:
             reply, job, extra = self._decide(method, path, headers, body)
         except Exception as error:  # noqa: BLE001 - an operator request must get a reply
-            reply = Reply(503, {"error": "hermes_unavailable"})
+            # A defect of the endpoint, reached before any forward was started.
+            reply = Reply(500, {"error": "internal_error"})
             job, extra = None, {"errorType": type(error).__name__}
-        accepted = reply.status == 202
-        record: dict[str, object] = {
-            "kind": KIND_RUN_NOW if accepted else KIND_REFUSED,
-            "job": job,
-        }
-        if accepted:
-            record.update(source=SOURCE_CRON, trigger=TRIGGER_RUN_NOW, outcome="enqueued")
+        self._record(reply, job, extra, started)
+        return reply
+
+    def refuse(self, status: int, word: str, headers: tuple[tuple[str, str], ...] = ()) -> Reply:
+        """A refusal decided by the caller of ``handle`` (the HTTP server), with its log line.
+
+        For a request that never reaches ``handle``: a body above the size
+        limit, a request that is not HTTP. Never raises.
+        """
+        reply = Reply(status, {"error": word}, headers)
+        self._record(reply, None, {}, time.monotonic())
+        return reply
+
+    def _record(
+        self, reply: Reply, job: str | None, extra: dict[str, object], started: float
+    ) -> None:
+        extra = dict(extra)
+        forward_failed = bool(extra.pop("forwardFailed", False))
+        word = reply.body.get("error")
+        if reply.status == 202:
+            kind = KIND_RUN_NOW
+        elif word in UNCONFIRMED_WORDS or forward_failed:
+            kind = KIND_UNCONFIRMED
         else:
-            record.update(outcome="refused", reason=reply.body.get("error"))
+            kind = KIND_REFUSED
+        record: dict[str, object] = {"kind": kind, "job": job}
+        if kind == KIND_RUN_NOW:
+            record.update(source=SOURCE_CRON, trigger=TRIGGER_RUN_NOW, outcome="enqueued")
+        elif kind == KIND_UNCONFIRMED:
+            record.update(outcome="unknown", reason=word)
+        else:
+            record.update(outcome="refused", reason=word)
         record.update(statusCode=reply.status, **extra)
         record["latencyMs"] = int((time.monotonic() - started) * 1000)
         self._write(record)
-        return reply
 
     def _decide(
         self, method: str, path: str, headers: Mapping[str, str], body: bytes
@@ -422,7 +495,8 @@ class RunNowEndpoint:
         if len(operator_key) < MIN_OPERATOR_KEY_CHARS or operator_key == hermes_key:
             return Reply(503, {"error": "operator_key_not_configured"}), None, none
         scheme, _, token = (lowered.get("authorization") or "").partition(" ")
-        presented = token.strip() if scheme == "Bearer" else ""
+        # The scheme name is case-insensitive in HTTP; the key is matched exactly.
+        presented = token.strip() if scheme.lower() == "bearer" else ""
         # Digests of both sides: equal length whatever was sent, and any text is accepted.
         if not hmac.compare_digest(_digest(presented), _digest(operator_key)):
             reply = Reply(401, {"error": "invalid_operator_key"}, (("WWW-Authenticate", "Bearer"),))
@@ -448,9 +522,17 @@ class RunNowEndpoint:
         except ValueError as error:
             extra: dict[str, object] = {"errorType": type(error).__name__}
             return Reply(502, {"error": "hermes_reply_unreadable", "job": name}), name, extra
+        except NoReplyError as error:
+            # Sent, not answered: the job may have been scheduled.
+            extra = {"errorType": error.cause_name}
+            return Reply(504, {"error": "hermes_no_reply", "job": name}), name, extra
         except OSError as error:
             extra = {"errorType": type(error).__name__}
             return Reply(503, {"error": "hermes_unavailable", "job": name}), name, extra
+        except Exception as error:  # noqa: BLE001 - a defect must not look like a Hermes outage
+            # The forward had started, so nothing is known about the job.
+            extra = {"errorType": type(error).__name__, "forwardFailed": True}
+            return Reply(500, {"error": "internal_error", "job": name}), name, extra
         extra = {"hermesStatus": result.status}
         if result.status != 200:
             reply = Reply(

@@ -827,7 +827,8 @@ PYTHONPATH=src python3 -m a3_operator
 - Request: `POST /operator/run-now` with `Content-Type: application/json`,
   `Authorization: Bearer <operator key>` and a body that is exactly
   `{"job": "<name>"}`, at most 1024 bytes. Any other field, a request with an
-  `Origin` header, and any other media type are refused.
+  `Origin` header, and any other media type are refused. The scheme name
+  `Bearer` is matched without regard to case; the key is matched exactly.
 - The operator key is read from `A3_OPERATOR_KEY` at call time. It must have
   at least 32 characters and must differ from the Hermes API key; otherwise
   every request gets HTTP 503. The comparison is constant time, over SHA-256
@@ -839,11 +840,21 @@ PYTHONPATH=src python3 -m a3_operator
   the Hermes reply body is not passed on.
 - Requests with a valid key are rate limited, whatever their outcome. A
   request with a wrong key is refused before the limit and does not count.
-- One JSON line per request on standard output. An accepted request is
+- One JSON line per answered request on standard output, also for a request
+  the loopback server answers itself (body above the size limit, a
+  `Transfer-Encoding` header, a body shorter than announced, an unknown
+  method, a request line that is not HTTP). A connection that is closed or
+  times out (10 s) before its request line and headers arrive gets no reply
+  and no line. An accepted request is
   `"kind":"run_now"` with `job`, `"source":"cron"`, `"trigger":"run_now"` and
-  `"outcome":"enqueued"`. Every other request is `"kind":"run_now_refused"`
-  with a `reason` and without `source` and `trigger`; a refused name is not
-  written. No key and no request text is logged.
+  `"outcome":"enqueued"`. A request that was sent to Hermes and got no usable
+  answer is `"kind":"run_now_unconfirmed"` with `"outcome":"unknown"` and a
+  `reason`: the job may have been scheduled, so look at the job in Hermes
+  before sending the request again. Every other request is
+  `"kind":"run_now_refused"` with a `reason`. Only the accepted line has
+  `source` and `trigger`; a refused name is not written. No key and no request
+  text is logged.
+- A reply to `HEAD` has the headers of the reply and no body.
 <!-- run-now-request:end -->
 
 Example. The shell takes the key from its environment, so the key is not
@@ -858,20 +869,22 @@ curl -sS -X POST -H "Authorization: Bearer $A3_OPERATOR_KEY" -H "Content-Type: a
 | Status | Word in the body | Meaning |
 | --- | --- | --- |
 | 202 | `enqueued` | Hermes answered 200 with a job object |
-| 400 | `invalid_request` | The body is not exactly one job name |
+| 400 | `invalid_request` | The body is not exactly one job name; on the loopback server also a request that is not HTTP, has a `Transfer-Encoding` header or a body shorter than announced |
 | 401 | `invalid_operator_key` | Missing or wrong operator key |
 | 403 | `browser_request_refused` | The request has an `Origin` header |
 | 404 | `not_found` | Another path |
 | 404 | `unknown_job` | The name is not on the allow-list |
-| 405 | `method_not_allowed` | Not a POST |
+| 405 | `method_not_allowed` | Not a POST, unknown methods included |
 | 413 | `invalid_request` | Body above the size limit (loopback server only) |
 | 415 | `json_required` | Media type is not `application/json` |
 | 429 | `rate_limited` | Above the limit; `Retry-After` gives the seconds |
+| 500 | `internal_error` | A defect of the endpoint, not of Hermes; when the body names a `job` the forward had started and the outcome is unknown |
 | 502 | `hermes_refused` | Hermes answered another status, given as `hermesStatus` |
 | 502 | `hermes_reply_unreadable` | Hermes answered 200 without a job object, or not HTTP; the job may have been scheduled |
 | 503 | `operator_key_not_configured` | No usable operator key is set |
 | 503 | `hermes_key_not_configured` | `API_SERVER_KEY` is not set |
-| 503 | `hermes_unavailable` | Hermes did not answer inside the time limit |
+| 503 | `hermes_unavailable` | No connection to Hermes could be made; nothing was sent |
+| 504 | `hermes_no_reply` | The request was sent and no complete reply came inside the time limit, or the connection broke; the job may have been scheduled |
 <!-- run-now-replies:end -->
 
 Settings (environment variables; an unusable value is reported on standard
@@ -910,6 +923,15 @@ What this does not show yet:
   restart.
 - A scheduled run and a run started here cannot be told apart in the routing
   log; the run-now mark is the line of this endpoint only.
+- A run that Hermes started after a request logged as `run_now_unconfirmed`
+  has no run-now mark. For that run the amended T-PRO-12 clause (the operator
+  path logs the mark) is not met; the endpoint does not ask Hermes afterwards
+  whether the job ran. Sending the request again can schedule the job a second
+  time.
+- A complete Hermes reply is recognised by its `Content-Length` header. A
+  reply without one (for example chunked) is read until Hermes closes the
+  connection or the time limit ends. Which of the two the real Hermes server
+  does is read from source and is not observed.
 <!-- run-now-limits:end -->
 
 ## Where to look

@@ -19,6 +19,7 @@ import shlex
 import socket
 import sys
 import threading
+import time
 import unittest
 import unittest.mock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -442,9 +443,12 @@ class HermesDownTest(EndpointCase):
             A3_RUN_NOW_HERMES_TIMEOUT_SECONDS="0.3",
         )
         reply = self.call("recap")
-        self.assertEqual(reply.status, 503)
-        self.assertEqual(reply.body["error"], "hermes_unavailable")
-        self.assertEqual(self.lines()[0]["errorType"], "TimeoutError")
+        # The request was sent before the silence, so the job may be scheduled.
+        self.assertEqual(reply.status, 504)
+        self.assertEqual(reply.body, {"error": "hermes_no_reply", "job": "recap"})
+        (line,) = self.lines()
+        self.assertEqual(line["errorType"], "TimeoutError")
+        self.assertEqual(line["kind"], "run_now_unconfirmed")
 
     def test_a_refusal_by_hermes_is_reported_with_its_status_only(self) -> None:
         for status in (401, 404, 500, 503):
@@ -479,7 +483,13 @@ class HermesDownTest(EndpointCase):
         self.hermes.forced_status = 200
         reply = self.call("briefing")
         self.assertEqual(reply.status, 502)
-        self.assertEqual(self.lines()[-1]["kind"], "run_now_refused")
+        self.assertEqual(reply.body["error"], "hermes_reply_unreadable")
+        line = self.lines()[-1]
+        # Hermes answered 200, so the job may be scheduled: not "refused".
+        self.assertEqual(line["kind"], "run_now_unconfirmed")
+        self.assertEqual(line["outcome"], "unknown")
+        self.assertNotIn("trigger", line)
+        self.assertNotIn("source", line)
 
     def test_without_the_hermes_key_the_job_is_not_forwarded(self) -> None:
         del self.environ[run_now.HERMES_KEY_VARIABLE]
@@ -487,6 +497,265 @@ class HermesDownTest(EndpointCase):
         self.assertEqual(reply.status, 503)
         self.assertEqual(reply.body, {"error": "hermes_key_not_configured", "job": "briefing"})
         self.assertEqual(self.hermes.requests, [])
+
+
+class RawPeer:
+    """Test double: a loopback peer that reads one request and writes fixed bytes.
+
+    It is not an HTTP library, so the test chooses the header order and whether
+    the socket stays open after the reply.
+    """
+
+    def __init__(self, reply: bytes, *, keep_open: bool) -> None:
+        self.reply = reply
+        self.keep_open = keep_open
+        self.requests: list[bytes] = []
+        self.release = threading.Event()
+        self.listener = socket.socket()
+        self.listener.bind(("127.0.0.1", 0))
+        self.listener.listen(4)
+        self.port = int(self.listener.getsockname()[1])
+        self.thread = threading.Thread(target=self._serve, daemon=True)
+        self.thread.start()
+
+    def _serve(self) -> None:
+        try:
+            connection, _ = self.listener.accept()
+        except OSError:
+            return
+        with connection:
+            connection.settimeout(5)
+            data = b""
+            try:
+                while b"\r\n\r\n" not in data:
+                    chunk = connection.recv(65536)
+                    if not chunk:
+                        break
+                    data += chunk
+                self.requests.append(data)
+                if self.reply:
+                    connection.sendall(self.reply)
+            except OSError:
+                return
+            if self.keep_open:
+                self.release.wait(10)
+
+    def close(self) -> None:
+        self.release.set()
+        self.listener.close()
+        self.thread.join(timeout=5)
+
+
+def http_reply(*header_lines: str, body: bytes) -> bytes:
+    head = "\r\n".join(("HTTP/1.1 200 OK", *header_lines)) + "\r\n\r\n"
+    return head.encode("ascii") + body
+
+
+JOB_BODY = b'{"job": {"id": "0123456789ab"}}'
+
+
+class ReplyCompletionTest(EndpointCase):
+    """Repair of f92591a: a complete reply is recognised wherever Content-Length stands."""
+
+    def peer(self, reply: bytes, *, keep_open: bool, timeout: str = "3") -> RawPeer:
+        peer = RawPeer(reply, keep_open=keep_open)
+        self.addCleanup(peer.close)
+        self.endpoint = self.build(
+            A3_HERMES_API_BASE_URL=f"http://127.0.0.1:{peer.port}",
+            A3_RUN_NOW_HERMES_TIMEOUT_SECONDS=timeout,
+        )
+        return peer
+
+    def test_content_length_is_found_on_any_header_line(self) -> None:
+        length = f"Content-Length: {len(JOB_BODY)}"
+        for lines in (
+            (length, "Content-Type: application/json"),
+            ("Content-Type: application/json", length, "Server: fake"),
+            ("Content-Type: application/json", length),
+            (length.lower() + "  ", "Server: fake"),
+        ):
+            with self.subTest(lines=lines):
+                data = http_reply(*lines, body=JOB_BODY)
+                self.assertTrue(run_now._reply_complete(data))
+                self.assertFalse(run_now._reply_complete(data[:-1]))
+        self.assertFalse(run_now._reply_complete(b"HTTP/1.1 200 OK\r\nServer: fake\r\n\r\n{}"))
+        self.assertFalse(run_now._reply_complete(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n"))
+
+    def test_a_reply_with_content_length_first_and_an_open_socket_is_accepted_at_once(
+        self,
+    ) -> None:
+        reply = http_reply(
+            f"Content-Length: {len(JOB_BODY)}",
+            "Content-Type: application/json",
+            "Server: fake",
+            body=JOB_BODY,
+        )
+        peer = self.peer(reply, keep_open=True)
+        started = time.monotonic()
+        answer = self.call("briefing")
+        elapsed = time.monotonic() - started
+        self.assertEqual(answer.status, 202)
+        self.assertLess(elapsed, 1.5)
+        self.assertEqual(len(peer.requests), 1)
+        (line,) = self.lines()
+        self.assertEqual(line["kind"], "run_now")
+        self.assertEqual(line["trigger"], "run_now")
+
+
+class OutcomeUnknownTest(EndpointCase):
+    """Repair of f92591a: once the request is sent, a missing reply is not "refused"."""
+
+    def peer(self, reply: bytes, *, keep_open: bool) -> RawPeer:
+        peer = RawPeer(reply, keep_open=keep_open)
+        self.addCleanup(peer.close)
+        self.endpoint = self.build(
+            A3_HERMES_API_BASE_URL=f"http://127.0.0.1:{peer.port}",
+            A3_RUN_NOW_HERMES_TIMEOUT_SECONDS="0.3",
+        )
+        return peer
+
+    def assert_unconfirmed(self, line: dict[str, Any], reason: str) -> None:
+        self.assertEqual(line["kind"], "run_now_unconfirmed")
+        self.assertEqual(line["outcome"], "unknown")
+        self.assertEqual(line["reason"], reason)
+        self.assertEqual(line["job"], "briefing")
+        # Not a run-now mark: nothing shows that a run was started.
+        self.assertNotIn("trigger", line)
+        self.assertNotIn("source", line)
+
+    def test_a_request_that_was_received_and_not_answered_in_time_is_unconfirmed(self) -> None:
+        peer = self.peer(b"", keep_open=True)
+        reply = self.call("briefing")
+        self.assertEqual(reply.status, 504)
+        self.assertEqual(reply.body, {"error": "hermes_no_reply", "job": "briefing"})
+        self.assertEqual(len(peer.requests), 1)
+        (line,) = self.lines()
+        self.assert_unconfirmed(line, "hermes_no_reply")
+        self.assertEqual(line["errorType"], "TimeoutError")
+        self.assert_no_key_anywhere(reply)
+
+    def test_a_reply_cut_short_inside_the_time_limit_is_unconfirmed(self) -> None:
+        self.peer(b"HTTP/1.1 200 OK\r\nContent-Length: 99\r\n\r\n{", keep_open=True)
+        reply = self.call("briefing")
+        self.assertEqual(reply.status, 504)
+        self.assert_unconfirmed(self.lines()[0], "hermes_no_reply")
+
+    def test_a_peer_that_reads_the_request_and_closes_is_unconfirmed(self) -> None:
+        peer = self.peer(b"", keep_open=False)
+        reply = self.call("briefing")
+        self.assertEqual(reply.status, 502)
+        self.assertEqual(reply.body, {"error": "hermes_reply_unreadable", "job": "briefing"})
+        self.assertEqual(len(peer.requests), 1)
+        self.assert_unconfirmed(self.lines()[0], "hermes_reply_unreadable")
+
+    def test_nothing_sent_stays_a_refusal(self) -> None:
+        self.endpoint = self.build(A3_HERMES_API_BASE_URL=f"http://127.0.0.1:{free_port()}")
+        reply = self.call("briefing")
+        self.assertEqual(reply.status, 503)
+        (line,) = self.lines()
+        self.assertEqual(line["kind"], "run_now_refused")
+        self.assertEqual(line["outcome"], "refused")
+
+    def test_a_status_from_hermes_other_than_200_stays_a_refusal(self) -> None:
+        self.hermes.forced_status = 404
+        self.call("briefing")
+        self.assertEqual(self.lines()[0]["kind"], "run_now_refused")
+
+    def test_the_unconfirmed_request_counts_against_the_limit(self) -> None:
+        peer = RawPeer(b"", keep_open=False)
+        self.addCleanup(peer.close)
+        self.endpoint = self.build(
+            A3_HERMES_API_BASE_URL=f"http://127.0.0.1:{peer.port}",
+            A3_RUN_NOW_MAX_PER_WINDOW="1",
+        )
+        self.assertEqual(self.call("briefing").status, 502)
+        self.assertEqual(self.call("briefing").status, 429)
+        self.assertEqual(len(peer.requests), 1)
+
+
+class InternalErrorTest(EndpointCase):
+    """Repair of f92591a: a defect of the endpoint is not reported as a Hermes outage."""
+
+    def with_forward(self, forward: Any) -> None:
+        settings = run_now.load_settings({"A3_RUN_NOW_JOBS": JOBS})
+        self.endpoint = run_now.RunNowEndpoint(
+            settings, environ=self.environ, log=self.log, clock=self.clock, forward=forward
+        )
+
+    def test_a_forward_callable_that_raises_is_an_internal_error(self) -> None:
+        def broken(*_args: object) -> run_now.ForwardResult:
+            raise TypeError("defect " + self.hermes_key)
+
+        self.with_forward(broken)
+        reply = self.call("briefing")
+        self.assertEqual(reply.status, 500)
+        self.assertEqual(reply.body, {"error": "internal_error", "job": "briefing"})
+        (line,) = self.lines()
+        self.assertEqual(line["reason"], "internal_error")
+        self.assertEqual(line["errorType"], "TypeError")
+        # The forward had started, so nothing is known about the job.
+        self.assertEqual(line["kind"], "run_now_unconfirmed")
+        self.assert_no_key_anywhere(reply)
+
+    def test_a_defect_before_the_forward_is_an_internal_error_and_a_refusal(self) -> None:
+        self.with_forward(lambda *_args: run_now.ForwardResult(200, True))
+        with unittest.mock.patch.object(
+            run_now.RunNowEndpoint, "_job_name", side_effect=RuntimeError("defect")
+        ):
+            reply = self.call("briefing")
+        self.assertEqual((reply.status, reply.body), (500, {"error": "internal_error"}))
+        (line,) = self.lines()
+        self.assertEqual(line["kind"], "run_now_refused")
+        self.assertEqual(line["errorType"], "RuntimeError")
+
+
+class SchemeCaseTest(EndpointCase):
+    def test_the_bearer_scheme_name_is_matched_without_regard_to_case(self) -> None:
+        for scheme in ("bearer", "BEARER", "Bearer"):
+            with self.subTest(scheme=scheme):
+                self.clock.now += 100
+                reply = self.endpoint.handle(
+                    "POST",
+                    run_now.PATH,
+                    {**JSON_HEADERS, "Authorization": f"{scheme} {self.operator_key}"},
+                    b'{"job": "briefing"}',
+                )
+                self.assertEqual(reply.status, 202)
+
+    def test_the_key_itself_is_still_matched_exactly(self) -> None:
+        reply = self.endpoint.handle(
+            "POST",
+            run_now.PATH,
+            {**JSON_HEADERS, "Authorization": f"bearer {self.operator_key.upper()}X"},
+            b'{"job": "briefing"}',
+        )
+        self.assertEqual(reply.status, 401)
+
+
+class KeyProblemsTest(unittest.TestCase):
+    def test_each_unusable_key_setting_is_named_without_its_value(self) -> None:
+        good, other = secrets.token_hex(32), secrets.token_hex(32)
+        op, hermes = run_now.OPERATOR_KEY_VARIABLE, run_now.HERMES_KEY_VARIABLE
+        self.assertEqual(run_now.key_problems({op: good, hermes: other}), ())
+        missing = run_now.key_problems({hermes: other})
+        self.assertEqual(len(missing), 1)
+        self.assertIn("HTTP 503", missing[0])
+        short = run_now.key_problems({op: "short", hermes: other})
+        self.assertEqual(len(short), 1)
+        same = run_now.key_problems({op: good, hermes: good})
+        self.assertEqual(len(same), 1)
+        self.assertIn("same value", same[0])
+        self.assertIn("HTTP 503", same[0])
+        no_hermes = run_now.key_problems({op: good})
+        self.assertEqual(len(no_hermes), 1)
+        self.assertIn(hermes, no_hermes[0])
+        for text in (*missing, *short, *same, *no_hermes):
+            self.assertNotIn(good, text)
+            self.assertNotIn(other, text)
+
+    def test_the_start_command_prints_the_key_problems(self) -> None:
+        source = (ROOT / "src" / "a3_operator" / "__main__.py").read_text(encoding="ascii")
+        self.assertIn("key_problems(", source)
 
 
 class SettingsTest(unittest.TestCase):
@@ -638,6 +907,82 @@ class ServerTest(EndpointCase):
         self.assertEqual((status, payload), (413, {"error": "invalid_request"}))
         self.assertEqual(self.hermes.requests, [])
 
+    def raw(self, request: bytes) -> bytes:
+        host, port = self.server.server_address[0], self.server.server_address[1]
+        with socket.create_connection((str(host), int(port)), timeout=10) as connection:
+            connection.sendall(request)
+            data = b""
+            while True:
+                chunk = connection.recv(65536)
+                if not chunk:
+                    return data
+                data += chunk
+
+    def assert_one_refused_line(self, status: int, reason: str) -> None:
+        (line,) = self.lines()
+        self.assertEqual(line["kind"], "run_now_refused")
+        self.assertEqual((line["statusCode"], line["reason"]), (status, reason))
+        self.assertIsNone(line["job"])
+
+    def test_a_body_above_the_size_limit_writes_a_log_line(self) -> None:
+        status, _, _ = self.post(b" " * (run_now.MAX_BODY_BYTES + 1), self.operator_key)
+        self.assertEqual(status, 413)
+        self.assert_one_refused_line(413, "invalid_request")
+
+    def test_a_transfer_encoding_writes_a_log_line(self) -> None:
+        data = self.raw(
+            b"POST /operator/run-now HTTP/1.1\r\nHost: x\r\n"
+            b"Content-Type: application/json\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n"
+        )
+        self.assertTrue(data.startswith(b"HTTP/1.0 400 ") or data.startswith(b"HTTP/1.1 400 "))
+        self.assert_one_refused_line(400, "invalid_request")
+
+    def test_an_unknown_method_gets_the_json_405_and_a_log_line(self) -> None:
+        data = self.raw(b"BREW /operator/run-now HTTP/1.1\r\nHost: x\r\n\r\n")
+        head, _, body = data.partition(b"\r\n\r\n")
+        self.assertIn(b" 405 ", head.split(b"\r\n")[0])
+        self.assertIn(b"Content-Type: application/json", head)
+        self.assertIn(b"Allow: POST", head)
+        self.assertEqual(json.loads(body), {"error": "method_not_allowed"})
+        self.assert_one_refused_line(405, "method_not_allowed")
+
+    def test_a_request_line_that_is_not_http_gets_the_json_400_and_a_log_line(self) -> None:
+        data = self.raw(b"this is not a request line at all\r\n\r\n")
+        head, _, body = data.partition(b"\r\n\r\n")
+        self.assertIn(b" 400 ", head.split(b"\r\n")[0])
+        self.assertEqual(json.loads(body), {"error": "invalid_request"})
+        self.assertNotIn(b"<html", data.lower())
+        self.assert_one_refused_line(400, "invalid_request")
+
+    def test_a_body_shorter_than_announced_writes_a_log_line(self) -> None:
+        host, port = self.server.server_address[0], self.server.server_address[1]
+        with socket.create_connection((str(host), int(port)), timeout=10) as connection:
+            connection.sendall(
+                b"POST /operator/run-now HTTP/1.1\r\nHost: x\r\n"
+                b"Content-Type: application/json\r\nContent-Length: 50\r\n\r\n{"
+            )
+            connection.shutdown(socket.SHUT_WR)
+            data = b""
+            while chunk := connection.recv(65536):
+                data += chunk
+        self.assertIn(b" 400 ", data.split(b"\r\n")[0])
+        self.assert_one_refused_line(400, "invalid_request")
+
+    def test_a_head_request_is_answered_without_a_body(self) -> None:
+        data = self.raw(b"HEAD /operator/run-now HTTP/1.1\r\nHost: x\r\n\r\n")
+        head, separator, body = data.partition(b"\r\n\r\n")
+        self.assertIn(b" 405 ", head.split(b"\r\n")[0])
+        self.assertEqual(separator, b"\r\n\r\n")
+        self.assertEqual(body, b"")
+        self.assert_one_refused_line(405, "method_not_allowed")
+
+    def test_every_answered_request_writes_exactly_one_line(self) -> None:
+        self.post(b'{"job": "briefing"}', self.operator_key)
+        self.post(b'{"job": "briefing"}', "wrong")
+        self.post(b" " * (run_now.MAX_BODY_BYTES + 1), self.operator_key)
+        self.raw(b"BREW / HTTP/1.1\r\nHost: x\r\n\r\n")
+        self.assertEqual(len(self.lines()), 4)
+
 
 class ReadmeTest(unittest.TestCase):
     """The README section on the endpoint says what the code does."""
@@ -694,6 +1039,18 @@ class ReadmeTest(unittest.TestCase):
         self.assertIn("No live trigger has been made", text)
         self.assertIn("not measured", text)
         self.assertIn("not mounted", text)
+
+    def test_the_readme_names_the_unconfirmed_outcome_and_the_log_rule(self) -> None:
+        request = " ".join(self.block("run-now-request").split())
+        self.assertIn(f'"kind":"{run_now.KIND_UNCONFIRMED}"', request)
+        self.assertIn("One JSON line per answered request", request)
+        self.assertIn("without regard to case", request)
+        replies = self.block("run-now-replies")
+        for word in sorted(run_now.UNCONFIRMED_WORDS):
+            (row,) = [line for line in replies.splitlines() if f"`{word}`" in line]
+            self.assertIn("may have been scheduled", row, word)
+        limits = " ".join(self.block("run-now-limits").split())
+        self.assertIn("has no run-now mark", limits)
 
 
 if __name__ == "__main__":
