@@ -8,6 +8,7 @@ and of the plugin context; they are not evidence of live Hermes behaviour.
 from __future__ import annotations
 
 import ast
+import enum
 import importlib.util
 import json
 import os
@@ -566,6 +567,62 @@ class UnknownPlatformTests(PluginCase):
         self.assertEqual(row["platform"], "web_ui")
         self.assertEqual(row["platform_raw"], "api_server")
 
+    def test_a_session_without_an_id_never_lends_its_platform_to_another(self) -> None:
+        # Sessions that reach a hook without an id share one key. A write that also has no
+        # id must not be recorded with the platform of whichever of them came last.
+        self.plugin.on_session_start(model="m", platform="telegram")
+        self.plugin.pre_llm_call(session_id="", platform="telegram")
+        self.plugin.pre_llm_call(session_id=None, platform="telegram")
+        self.write("", batch("memory", {"action": "add", "content": FACT_KICKOFF}))
+        (row,) = ledger_lines(self.home)
+        self.assertEqual(row["platform"], "unknown")
+        self.assertEqual(row["origin_platform"], "unknown")
+        self.assertEqual(self.ctx.surface_calls, 1)
+
+        ctx = FakeContext(surface="api_server")
+        plugin = hooks.MemoryHooks(ctx, home=self.home, clock=self.clock)
+        plugin.pre_llm_call(session_id="", platform="telegram")
+        self.write("", batch("memory", {"action": "add", "content": FACT_UNITS}), plugin)
+        plugin.pre_llm_call(session_id="", platform="cron")
+        self.write("", batch("memory", {"action": "add", "content": FACT_REVIEW}), plugin)
+        rows = ledger_lines(self.home)
+        self.assertEqual([r["platform"] for r in rows], ["unknown", "web_ui", "web_ui"])
+        # Without an id nothing is remembered, so the context is asked on every write.
+        self.assertEqual(ctx.surface_calls, 2)
+        self.assertEqual(plugin.failures, 0)
+
+    def test_platform_given_as_an_enum_member_is_recorded_by_its_value(self) -> None:
+        class Channel(enum.Enum):
+            TELEGRAM = "telegram"
+            API = "api_server"
+            ODD = 7
+
+        class TextChannel(enum.StrEnum):
+            CRON = "cron"
+
+        self.plugin.on_session_start(session_id="tg-1", platform=Channel.TELEGRAM)
+        self.plugin.pre_llm_call(session_id="web-1", platform=Channel.API)
+        self.plugin.on_session_start(session_id="cron-1", platform=TextChannel.CRON)
+        self.plugin.on_session_start(session_id="odd-1", platform=Channel.ODD)
+        self.write("tg-1", batch("memory", {"action": "add", "content": FACT_KICKOFF}))
+        self.write("web-1", batch("memory", {"action": "add", "content": FACT_UNITS}))
+        self.write("cron-1", batch("memory", {"action": "add", "content": FACT_REVIEW}))
+        self.write("odd-1", batch("user", {"action": "add", "content": FACT_REVIEW}))
+        rows = ledger_lines(self.home)
+        self.assertEqual(
+            [row["platform"] for row in rows], ["telegram", "web_ui", "cron", "unknown"]
+        )
+        self.assertEqual(
+            [row["platform_raw"] for row in rows], ["telegram", "api_server", "cron", ""]
+        )
+        self.assertEqual(self.plugin.failures, 0)
+
+        ctx = FakeContext()
+        ctx.surface = Channel.TELEGRAM  # type: ignore[assignment]
+        plugin = hooks.MemoryHooks(ctx, home=self.home, clock=self.clock)
+        self.write("never-seen", {"action": "add", "target": "user", "content": "A."}, plugin)
+        self.assertEqual(ledger_lines(self.home)[-1]["platform"], "telegram")
+
     def test_a_context_without_helpers_or_with_broken_helpers_gives_unknown(self) -> None:
         for ctx in (BareContext(), FakeContext(broken=True), None):
             with self.subTest(ctx=type(ctx).__name__):
@@ -763,6 +820,50 @@ class CrossChannelTests(PluginCase):
         everything = {entry["label"]: entry["platform"] for entry in self.ask()}
         self.assertEqual(everything, {FACT_KICKOFF[:40]: "telegram", FACT_UNITS[:40]: "web_ui"})
         self.assertEqual(self.ask("no such words"), [])
+
+    def test_source_is_read_from_the_ledger_whichever_session_or_process_asks(self) -> None:
+        # The memory_sources tool takes no session: the platform comes from the ledger file
+        # alone. A second plugin instance on the same home stands in for another gateway
+        # process or for the same one after a restart; it has never seen the Telegram session.
+        self.start("tg-1", "telegram")
+        self.write("tg-1", batch("memory", {"action": "add", "content": FACT_KICKOFF}))
+        told = self.ask("kickoff")
+        self.clock.advance(86400)
+        later = hooks.MemoryHooks(FakeContext(), home=self.home, clock=self.clock)
+        self.assertEqual(later.sessions.platform("tg-1"), "")
+        later.on_session_start(session_id="web-1", platform="api_server")
+        for kwargs in ({}, {"task_id": "t"}, {"session_id": "web-1"}, {"session_id": "cron-9"}):
+            with self.subTest(kwargs=sorted(kwargs)):
+                answer = json.loads(later.memory_sources({"query": "kickoff"}, **kwargs))
+                self.assertEqual(answer, {"entries": told, "ok": True})
+        self.assertEqual(told[0]["platform"], "telegram")
+        self.assertEqual(told[0]["origin_platform"], "telegram")
+        block = later.pre_llm_call(session_id="web-1", platform="api_server")
+        assert block is not None
+        self.assertIn(f"- {FACT_KICKOFF[:40]} [telegram, 2026-11-17]", block)
+
+    def test_facts_taught_in_these_tests_are_not_in_the_profile(self) -> None:
+        # T-MEM-07 teaches "a fact that is not in the profile". The offline analogue uses
+        # these three sentences; none of them, and no detail of the kickoff fact, may come
+        # from the seeded profile. FACT_UNITS shares its topic with the profile on purpose
+        # (a taught preference), so only its exact sentence is checked.
+        profile = ROOT / "profile"
+        files = sorted(path for path in profile.rglob("*") if path.is_file())
+        self.assertGreaterEqual(len(files), 2)
+        seeded: set[str] = set()
+        for target in ("memory", "user"):
+            entries = sources.read_entries(profile, target)
+            self.assertTrue(entries, target)
+            seeded.update(sources.entry_sha256(entry) for entry in entries)
+        for fact in (FACT_KICKOFF, FACT_UNITS, FACT_REVIEW):
+            self.assertNotIn(sources.entry_sha256(fact), seeded)
+        for path in files:
+            text = " ".join(path.read_text(encoding="utf-8").lower().split())
+            with self.subTest(file=path.name):
+                for fact in (FACT_KICKOFF, FACT_UNITS, FACT_REVIEW):
+                    self.assertNotIn(fact.lower(), text)
+                for detail in ("kickoff", "tide lab", "sensor review"):
+                    self.assertNotIn(detail, text)
 
     def test_query_matches_the_full_text_but_only_the_label_is_returned(self) -> None:
         self.turn("tg-1", "telegram")
@@ -1222,10 +1323,6 @@ class DescribeTests(PluginCase):
         plugin.pre_llm_call(session_id="tg-1", platform="telegram")
         self.write("tg-1", batch("memory", {"action": "add", "content": FACT_KICKOFF}), plugin)
         self.assertEqual(ledger_lines(self.home)[0]["platform"], "telegram")
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 SHORT_SECRET = "Door code for the lab annex is 4821"
@@ -1722,3 +1819,7 @@ class CoercedArgumentTests(PluginCase):
         self.plugin.post_tool_call(tool_name="other", args={"action": "add"}, result=success)
         self.assertEqual(self.plugin.unattributed, 3)
         self.assertFalse(sources.ledger_path(self.home).exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

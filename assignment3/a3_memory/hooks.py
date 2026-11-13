@@ -21,6 +21,7 @@ name only, and the turn goes on. No message text, memory text or session id is l
 
 from __future__ import annotations
 
+import enum
 import importlib
 import json
 import logging
@@ -125,6 +126,13 @@ class SessionMap:
             return first_context_turn, item.first_seen
 
     def platform(self, session_id: str) -> str:
+        """Platform remembered for a session id; a missing id never names a platform.
+
+        Sessions that reach a callback without an id all share the empty key. Answering
+        for it would hand the platform of one of them to a write of another.
+        """
+        if not session_id:
+            return ""
         with self._lock:
             item = self._items.get(session_id)
             return item.platform_raw if item is not None else ""
@@ -132,6 +140,15 @@ class SessionMap:
 
 def _as_text(value: object) -> str:
     return value if isinstance(value, str) else ""
+
+
+def _platform_text(value: object) -> str:
+    """The platform a hook was given: a string, or an enum member whose value is one."""
+    if isinstance(value, str):
+        return str(value.value) if isinstance(value, enum.Enum) else value
+    if isinstance(value, enum.Enum) and isinstance(value.value, str):
+        return value.value
+    return ""
 
 
 def _parse_result(result: object) -> dict[str, Any] | None:
@@ -340,7 +357,9 @@ class MemoryHooks:
     def on_session_start(self, *args: Any, **kwargs: Any) -> None:
         try:
             self.sessions.remember(
-                _as_text(kwargs.get("session_id")), _as_text(kwargs.get("platform")), self._clock()
+                _as_text(kwargs.get("session_id")),
+                _platform_text(kwargs.get("platform")),
+                self._clock(),
             )
         except Exception as exc:
             self._failed("on_session_start", exc)
@@ -350,7 +369,7 @@ class MemoryHooks:
         try:
             first_turn, first_seen = self.sessions.remember(
                 _as_text(kwargs.get("session_id")),
-                _as_text(kwargs.get("platform")),
+                _platform_text(kwargs.get("platform")),
                 self._clock(),
                 context_turn=True,
             )
@@ -432,7 +451,7 @@ class MemoryHooks:
             return known
         surface = ""
         try:
-            surface = _as_text(self._ctx.session_surface()).strip()
+            surface = _platform_text(self._ctx.session_surface()).strip()
         except Exception:
             surface = ""
         if not surface:
@@ -441,7 +460,7 @@ class MemoryHooks:
                     surface = "cron"
             except Exception:
                 surface = ""
-        if surface:
+        if surface and session_id:
             try:
                 self.sessions.remember(session_id, surface, self._clock())
             except Exception:
