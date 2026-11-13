@@ -1,4 +1,8 @@
-"""The skill manifest lists the five skills and registers every tool exactly once."""
+"""The skill manifest lists the five skills and registers every tool exactly once.
+
+Since the security milestone the plugin also registers its hooks and the owner command
+``/approve-send`` (T-SEC-04); the fake context records those as well.
+"""
 
 from __future__ import annotations
 
@@ -13,13 +17,34 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import a3_assistant  # noqa: E402
-from a3_assistant import manifest  # noqa: E402
+from a3_assistant import email_tools, google_client, manifest, send_tools  # noqa: E402
+from a3_assistant.guard import HOOK_NAMES, Guard  # noqa: E402
 
 REQUIRED_SKILLS = {"calendar", "email", "web_search"}
 ALL_SKILLS = REQUIRED_SKILLS | {"weather", "deadline_radar"}
 
 
 class FakeContext:
+    """Test double for the Hermes plugin context: records every registration."""
+
+    def __init__(self) -> None:
+        self.tools: list[dict[str, Any]] = []
+        self.hooks: list[tuple[str, Any]] = []
+        self.commands: list[dict[str, Any]] = []
+
+    def register_tool(self, **kwargs: Any) -> None:
+        self.tools.append(kwargs)
+
+    def register_hook(self, name: str, callback: Any) -> None:
+        self.hooks.append((name, callback))
+
+    def register_command(self, name: str, handler: Any, **kwargs: Any) -> None:
+        self.commands.append({"name": name, "handler": handler, **kwargs})
+
+
+class ToolsOnlyContext:
+    """A Hermes too old (or too reduced) to know hooks and commands."""
+
     def __init__(self) -> None:
         self.tools: list[dict[str, Any]] = []
 
@@ -27,7 +52,22 @@ class FakeContext:
         self.tools.append(kwargs)
 
 
+class RefusingContext(FakeContext):
+    """Hooks and commands exist but every registration fails."""
+
+    def register_hook(self, name: str, callback: Any) -> None:
+        raise RuntimeError("hooks are refused")
+
+    def register_command(self, name: str, handler: Any, **kwargs: Any) -> None:
+        raise RuntimeError("commands are refused")
+
+
 class ManifestTests(unittest.TestCase):
+    def setUp(self) -> None:
+        # register() installs module-level state; leave none behind for other tests.
+        self.addCleanup(google_client.configure, None)
+        self.addCleanup(send_tools.configure, guard=None, broker=None)
+
     def test_five_skills_including_the_three_required(self) -> None:
         names = {skill.name for skill in manifest.SKILLS}
         self.assertEqual(names, ALL_SKILLS)
@@ -52,9 +92,25 @@ class ManifestTests(unittest.TestCase):
                 self.assertTrue(tool.description)
                 json.dumps(schema)
 
-    def test_no_tool_sends_email(self) -> None:
-        for tool in manifest.all_tools():
-            self.assertNotIn("send", tool.name)
+    def test_the_only_send_tool_is_the_gated_one(self) -> None:
+        """The guard that replaced "no tool sends email": one send tool, and it is gated."""
+        sending = [tool for tool in manifest.all_tools() if "send" in tool.name]
+        self.assertEqual([tool.name for tool in sending], ["email_send"])
+        self.assertIs(sending[0], send_tools.TOOL)
+        self.assertIs(sending[0].handler, send_tools.email_send)
+        self.assertIn("never sends by itself", sending[0].description)
+        # The read and draft module still has no send tool of its own.
+        self.assertEqual(
+            [tool.name for tool in email_tools.SKILL.tools],
+            ["email_list_unread", "email_read", "email_create_draft"],
+        )
+        email_skill = next(skill for skill in manifest.SKILLS if skill.name == "email")
+        self.assertEqual(
+            [tool.name for tool in email_skill.tools],
+            ["email_list_unread", "email_read", "email_create_draft", "email_send"],
+        )
+        self.assertNotIn("nothing is ever sent", email_skill.summary)
+        self.assertIn("owner approves", email_skill.summary)
 
     def test_register_registers_every_tool_in_the_plugin_toolset(self) -> None:
         ctx = FakeContext()
@@ -65,6 +121,46 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual({t["toolset"] for t in ctx.tools}, {manifest.TOOLSET})
         for registered in ctx.tools:
             self.assertTrue(callable(registered["handler"]))
+
+    def test_register_registers_the_hooks_and_the_owner_command(self) -> None:
+        """T-SEC-04: the six hooks belong to one Guard; the command is /approve-send."""
+        ctx = FakeContext()
+        a3_assistant.register(ctx)
+        self.assertEqual([name for name, _ in ctx.hooks], list(HOOK_NAMES))
+        self.assertEqual(
+            sorted(HOOK_NAMES),
+            [
+                "on_session_start",
+                "post_tool_call",
+                "pre_llm_call",
+                "pre_tool_call",
+                "transform_llm_output",
+                "transform_tool_result",
+            ],
+        )
+        guards = {id(callback.__self__) for _, callback in ctx.hooks}
+        self.assertEqual(len(guards), 1)
+        self.assertIsInstance(ctx.hooks[0][1].__self__, Guard)
+        (command,) = ctx.commands
+        self.assertEqual(command["name"], "approve-send")
+        self.assertIs(command["handler"], send_tools.approve_send_command)
+        self.assertTrue(command["description"])
+        # The handler declares the context keywords Hermes offers and stays synchronous.
+        self.assertIn("Nothing was sent", command["handler"]("", source=None, platform="cli"))
+
+    def test_register_degrades_when_hooks_or_commands_are_missing_or_refused(self) -> None:
+        for ctx in (ToolsOnlyContext(), RefusingContext()):
+            with self.subTest(context=type(ctx).__name__):
+                a3_assistant.register(ctx)
+                self.assertEqual(len(ctx.tools), len(manifest.all_tools()))
+                # Without the hook the tool itself still refuses to send.
+                handler = next(t["handler"] for t in ctx.tools if t["name"] == "email_send")
+                result = json.loads(
+                    handler({"to": "a@example.org", "subject": "s", "body": "b"}, task_id="t")
+                )
+                self.assertFalse(result["ok"])
+                self.assertFalse(result["sent"])
+                self.assertEqual(result["error"]["code"], "send_blocked")
 
     def test_package_uses_only_relative_self_imports(self) -> None:
         # Hermes loads the plugin under its own module name, so an absolute import of
