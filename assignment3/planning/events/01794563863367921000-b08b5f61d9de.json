@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-skill-fresh-install-transcript-20261113.txt",
+      "sha256": "364961cb9824e92406bcf2f5712a3c88b9a3c6b6e8f3236a4d009c105db6ab72"
+    }
+  ],
+  "git_commit": "fa12d36d44e37387db9052938ced56fdc716aefe",
+  "id": "01794563863367921000-b08b5f61d9de",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Sanitized fresh-install transcript of the published skill on the pinned Hermes (laptop, full repository path, short-name install exits 1)",
+  "timestamp_utc": "2026-11-13T09:57:43.367935+00:00"
+}

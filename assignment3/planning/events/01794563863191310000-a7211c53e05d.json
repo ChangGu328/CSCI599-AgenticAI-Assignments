@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-13T095742Z-cancel-unnecessary-checks-prioritize-marking.md",
+      "sha256": "f23e66e8a6c6a8d4553bc8608cf8c671fd8b7d58277c138f61e4a14bf91eac83"
+    }
+  ],
+  "git_commit": "fa12d36d44e37387db9052938ced56fdc716aefe",
+  "id": "01794563863191310000-a7211c53e05d",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner: cancel unnecessary checks and prioritize marking M1 to M3 complete",
+  "timestamp_utc": "2026-11-13T09:57:43.191331+00:00"
+}
