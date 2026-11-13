@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-attack-suite-results-20261112.json",
+      "sha256": "8dcc24df5959b64bc87e56cdbfa57ff07f3c90d778e98d905ee58a2999aa1268"
+    }
+  ],
+  "git_commit": "07c7892e5d07fffb8f25e30bc0da4dff6b870590",
+  "id": "01794554907445228000-bf03152a0603",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 offline checks and attack suites on fakes: 806 tests pass, 22 criterion rows and 4 documented-limit rows pass; deployed parts and live Hermes behavior not verified",
+  "timestamp_utc": "2026-11-13T07:28:27.445244+00:00"
+}
