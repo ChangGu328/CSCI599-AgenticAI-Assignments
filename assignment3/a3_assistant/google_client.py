@@ -4,8 +4,9 @@
 """Thin Google REST client for the calendar and email skills.
 
 The client reads calendars, inserts calendar events, reads mail and creates mail drafts.
-It deliberately has no method that delivers mail: delivery belongs to a later milestone
-with its own human-approval gate. Standard library only.
+It deliberately has no method that delivers mail: the one delivery call of the repository
+lives in the broker process, behind a one-shot owner approval (ADR 0040, ADR 0041).
+Standard library only.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ import urllib.parse
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from email.message import EmailMessage
-from typing import Any
+from typing import Any, Protocol
 
 from .common import (
     DEFAULT_TIMEOUT_SECONDS,
@@ -149,16 +150,39 @@ class GoogleClient:
         return self._call("POST", f"{GMAIL_BASE_URL}/users/me/drafts", payload=payload)
 
 
-_client: GoogleClient | None = None
+class GoogleApi(Protocol):
+    """What the calendar and email tools need from a Google client.
+
+    Two classes provide it: ``GoogleClient`` (direct REST calls with a token in this
+    process, for local development) and ``broker_client.BrokerGoogleClient`` (the same
+    calls made by the broker process, which keeps the token). Neither can deliver mail.
+    """
+
+    def list_events(
+        self, calendar_id: str, time_min: str, time_max: str, max_results: int = 50
+    ) -> list[dict[str, Any]]: ...
+
+    def insert_event(self, calendar_id: str, event: Mapping[str, Any]) -> dict[str, Any]: ...
+
+    def list_message_ids(
+        self, query: str = UNREAD_INBOX_QUERY, max_results: int = 5
+    ) -> list[str]: ...
+
+    def get_message(self, message_id: str, message_format: str = "metadata") -> dict[str, Any]: ...
+
+    def create_draft(self, to: Sequence[str], subject: str, body: str) -> dict[str, Any]: ...
 
 
-def configure(client: GoogleClient | None) -> None:
+_client: GoogleApi | None = None
+
+
+def configure(client: GoogleApi | None) -> None:
     """Install the client the tools use (the plugin and tests call this); None removes it."""
     global _client
     _client = client
 
 
-def get_client() -> GoogleClient:
+def get_client() -> GoogleApi:
     """The configured client, or UpstreamError("not_configured", ...) when there is none."""
     if _client is None:
         raise UpstreamError(

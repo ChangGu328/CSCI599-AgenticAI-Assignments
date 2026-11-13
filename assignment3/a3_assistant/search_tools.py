@@ -7,6 +7,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
+from . import untrusted
 from .common import (
     SkillInfo,
     ToolSpec,
@@ -45,8 +46,17 @@ def set_transport(transport: Transport) -> None:
     _transport = transport
 
 
+# Raw text is bounded before it is scanned; far above any length that is returned.
+MAX_RAW_CHARS = 8000
+
+
+def _raw(value: Any) -> str:
+    return value[:MAX_RAW_CHARS] if isinstance(value, str) else ""
+
+
 def _text(value: Any, limit: int) -> str:
-    return value.strip()[:limit] if isinstance(value, str) else ""
+    """Invisible characters removed, outer whitespace stripped, cut to the limit."""
+    return untrusted.clean_text(_raw(value))[0].strip()[:limit]
 
 
 def _search(query: str, max_results: int, key: str) -> str:
@@ -60,26 +70,34 @@ def _search(query: str, max_results: int, key: str) -> str:
     raw = data.get("results") if isinstance(data, dict) else None
     if not isinstance(raw, list):
         raise UpstreamError("bad_response", "The service returned no result list.")
-    results: list[dict[str, str]] = []
+    results: list[dict[str, Any]] = []
     for item in raw:
         if not isinstance(item, dict):
             continue
         url = _text(item.get("url"), MAX_URL_CHARS)
         if not url:
             continue
+        # The scan sees the text as received (bounded), so text beyond the returned
+        # snippet and invisible-character tricks still raise the flag.
+        assessment = untrusted.assess(
+            _raw(item.get("title")), _raw(item.get("url")), _raw(item.get("content"))
+        )
         results.append(
             {
                 "title": _text(item.get("title"), MAX_TITLE_CHARS),
                 "url": url,
                 "snippet": _text(item.get("content"), MAX_SNIPPET_CHARS),
+                **untrusted.flags(assessment),
             }
         )
         if len(results) >= max_results:
             break
+    suspicious_count = sum(1 for result in results if result["suspicious"])
     return ok(
         query=query,
         result_count=len(results),
-        notice=UNTRUSTED_NOTICE,
+        suspicious_count=suspicious_count,
+        notice=untrusted.strong_notice(UNTRUSTED_NOTICE, suspicious_count > 0),
         untrusted_results=results,
     )
 
