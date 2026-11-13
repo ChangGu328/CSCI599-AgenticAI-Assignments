@@ -1,0 +1,17 @@
+{
+ "title": "CI failure on pull request 52: the router process did not stop within 10 s of SIGTERM in one test",
+ "recorded_at_utc": "2026-11-13T07:50:00Z",
+ "observed": {
+  "run": 43385306706, "event": "push", "head": "6d7314bff988ecef5f9c8ff172dee626cfa0f2f2",
+  "step": "Verify the standalone copy of the assignment directory",
+  "test": "router.test_integration.DiskTest.test_a_run_in_a_temporary_directory_writes_no_sentinel_to_disk",
+  "failure": "process.returncode was -9: the test killed the router process after it had not exited 10 s after SIGTERM. 330 other tests passed.",
+  "same_head_other_run": "run 43385315023 (event pull_request) passed"
+ },
+ "not_caused_by_this_branch": "The branch changes planning records only. The test and the router code came in with pull request 51, whose CI runs passed.",
+ "local_reproduction": "0 failures in 40 runs before the change and 0 in 15 runs after it (macOS, Python 3.14.7). The failure was not reproduced.",
+ "hypothesis": "The main thread waited with an untimed Event.wait(). A signal handler in Python runs only on the main thread; if the kernel hands the signal to another thread, an untimed wait is not interrupted and the handler never runs. This is an inference from the code and the symptom, not a traced cause.",
+ "change": ["src/a3_router/__main__.py: the wait is now a 0.5 s timed wait in a loop, so a pending signal is handled within 0.5 s whichever thread received it.", "tests/router/test_integration.py: a stop that takes more than 10 s now fails with a plain message instead of a return-code mismatch."],
+ "checks_after_change": {"pytest": "331 passed, 14623 subtests passed", "ruff_check": "All checks passed", "ruff_format_check": "114 files already formatted", "mypy": "no issues in 38 source files"},
+ "limits": ["Because the failure was never reproduced, a passing CI run after the change does not prove the hypothesis.", "If the failure returns, the cause is elsewhere in the shutdown path and must be traced with a thread dump.", "Grading relevance: a router that ignores SIGTERM would be killed after the container stop grace period on Cloud Run; in-flight turns would be cut."]
+}

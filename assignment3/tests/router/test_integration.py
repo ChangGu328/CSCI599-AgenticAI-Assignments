@@ -1653,6 +1653,7 @@ class DiskTest(RouterTestCase):
                 except subprocess.TimeoutExpired:
                     process.kill()
                     stdout, stderr = process.communicate()
+                    self.fail("the proxy did not stop within 10 s of SIGTERM")
             files = [path for path in work.rglob("*") if path.is_file()]
             on_disk = b"".join(path.read_bytes() for path in files)
             # The run wrote no file at all, so there is no place a sentinel could be.

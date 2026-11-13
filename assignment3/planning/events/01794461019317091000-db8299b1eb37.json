@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-m2-merge-outcomes-20261112.json",
+      "sha256": "eda07ee683e0bdd98974b321612eeaa7bba132cc394b47bbe9b896f4e175785e"
+    }
+  ],
+  "git_commit": "f3e2068c342a47d3a4a6626b90c89d744649f9c9",
+  "id": "01794461019317091000-db8299b1eb37",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Pull requests 50 and 51 merged after the offline verification workflow passed on their exact heads; main is f3e2068",
+  "timestamp_utc": "2026-11-12T05:23:39.317103+00:00"
+}

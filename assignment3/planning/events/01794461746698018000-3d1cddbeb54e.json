@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-12T053546Z-accept-m1-narrowed-scope-and-ordering-deviations.md",
+      "sha256": "6ef004bad1b7163c70f274e09249d49d65dab27f5e05bf9e1d24e093a4df271a"
+    }
+  ],
+  "git_commit": "acbf117b1e82876117731dc85ff9e3d7afac2d42",
+  "id": "01794461746698018000-3d1cddbeb54e",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner accepted the M1 narrowed-scope and ordering deviations as a group",
+  "timestamp_utc": "2026-11-12T05:35:46.698035+00:00"
+}
