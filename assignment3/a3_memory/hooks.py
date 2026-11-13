@@ -5,12 +5,23 @@ but not in ``post_tool_call``. The callbacks here remember ``session id -> platf
 bounded in-memory map, and ``post_tool_call`` uses it to write one ledger record per
 successful write of the built-in ``memory`` tool.
 
+Hermes calls ``post_tool_call`` with the arguments as the model emitted them, before its own
+argument coercion, so ``write_ops`` repeats that coercion for ``operations`` (a JSON string,
+a bare object, string-encoded items). A successful write from which no operation could be
+derived is counted in ``unattributed`` and logged, never dropped silently.
+
+The context block of ``pre_llm_call`` is appended to the user message by Hermes. It leaves out
+every entry that the Hermes threat scanner (when it can be imported) or the built-in
+conservative rule objects to; the ``memory_sources`` tool still lists those entries, as
+Hermes keeps them visible in its live memory list.
+
 Every callback accepts any arguments and never raises: a failure is counted, logged by type
 name only, and the turn goes on. No message text, memory text or session id is logged.
 """
 
 from __future__ import annotations
 
+import importlib
 import json
 import logging
 import os
@@ -32,6 +43,9 @@ MAX_SESSIONS = 512
 MAX_TOOL_ENTRIES = 200
 MAX_QUERY_CHARS = 200
 HOOK_NAMES = ("on_session_start", "pre_llm_call", "post_tool_call")
+SCANNER_MODULE = "tools.threat_patterns"
+SCANNER_FUNCTION = "scan_for_threats"
+SCANNER_SCOPE = "strict"
 
 # A post_tool_call with one of these statuses did not write anything.
 _FAILED_STATUSES = frozenset({"error", "blocked", "failed", "timeout", "cancelled", "denied"})
@@ -145,6 +159,73 @@ def _own(result: Mapping[str, Any], key: str) -> str | None:
     return value if isinstance(value, str) and value.strip() else None
 
 
+def entry_screen() -> Callable[[str], bool]:
+    """The check that decides whether an entry is left out of the context block.
+
+    The Hermes scanner is looked up by name at call time, so the plugin never depends on
+    Hermes at import time. Without it the conservative rule of ``sources`` decides alone;
+    with it both must accept the entry. A scanner that raises counts as an objection.
+    """
+    scanner: Any = None
+    try:
+        scanner = getattr(importlib.import_module(SCANNER_MODULE), SCANNER_FUNCTION, None)
+    except Exception:
+        scanner = None
+    if not callable(scanner):
+        return sources.looks_like_instruction
+
+    def screen(entry: str) -> bool:
+        if sources.looks_like_instruction(entry):
+            return True
+        try:
+            return bool(scanner(entry, scope=SCANNER_SCOPE))
+        except Exception:
+            return True
+
+    return screen
+
+
+def _operation_items(value: object) -> list[object]:
+    """``operations`` as a list, coerced the way Hermes coerces it before running the tool.
+
+    A JSON string is parsed, a bare object becomes a one-item list and a tuple a list.
+    Anything else gives an empty list. Positions are kept: the tool result names patched and
+    removed entries by the 1-based index in this list.
+    """
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except ValueError:
+            return []
+    if isinstance(value, Mapping):
+        return [value]
+    if isinstance(value, (list, tuple)):
+        return list(value)
+    return []
+
+
+def _operation(item: object) -> Mapping[Any, Any] | None:
+    if isinstance(item, str):
+        try:
+            item = json.loads(item)
+        except ValueError:
+            return None
+    return item if isinstance(item, Mapping) else None
+
+
+def names_a_write(args: object) -> bool:
+    """Whether the arguments of a ``memory`` call ask for an add, a patch or a remove."""
+    if not isinstance(args, Mapping):
+        return False
+    try:
+        if args.get("operations"):
+            return True
+    except Exception:
+        return True
+    action = args.get("action")
+    return isinstance(action, str) and action in sources.ACTIONS
+
+
 def write_ops(args: object, result: Mapping[str, Any]) -> list[sources.WriteOp]:
     """The writes of one successful ``memory`` tool call, in both argument shapes.
 
@@ -152,6 +233,10 @@ def write_ops(args: object, result: Mapping[str, Any]) -> list[sources.WriteOp]:
     result names patched and removed entries by 1-based operation index. Legacy shape:
     ``{"action", "target", "content"?, "old_text"?}`` with ``new_text`` as an alias of
     ``content``; the result names the one entry directly.
+
+    ``operations`` is read after the coercion of ``_operation_items``. A value that is
+    present but gives no usable operation yields no writes; the legacy fields are read only
+    when ``operations`` is absent or empty.
     """
     if not isinstance(args, Mapping):
         return []
@@ -160,11 +245,12 @@ def write_ops(args: object, result: Mapping[str, Any]) -> list[sources.WriteOp]:
         target = "memory"
     if target not in sources.TARGETS:
         return []
-    operations = args.get("operations")
+    emitted = args.get("operations")
     found: list[sources.WriteOp] = []
-    if isinstance(operations, list) and operations:
-        for index, operation in enumerate(operations, 1):
-            if not isinstance(operation, Mapping):
+    if emitted:
+        for index, item in enumerate(_operation_items(emitted), 1):
+            operation = _operation(item)
+            if operation is None:
                 continue
             action = operation.get("action")
             content = _as_text(operation.get("content")) or _as_text(operation.get("new_text"))
@@ -224,6 +310,7 @@ class MemoryHooks:
         self._counter_lock = threading.Lock()
         self.failures = 0
         self.records_written = 0
+        self.unattributed = 0
 
     def home(self) -> Path:
         return self._home if self._home is not None else sources.resolve_home()
@@ -233,6 +320,18 @@ class MemoryHooks:
             self.failures += 1
         try:
             _logger.warning("a3_memory %s failed: %s", where, type(exc).__name__)
+        except Exception:
+            pass
+
+    def _unattributed(self) -> None:
+        """A memory write succeeded but no operation could be read from its arguments."""
+        with self._counter_lock:
+            self.unattributed += 1
+        try:
+            _logger.warning(
+                "a3_memory post_tool_call: a successful memory write has no source record "
+                "(unattributed, the argument shape was not recognised)"
+            )
         except Exception:
             pass
 
@@ -257,7 +356,8 @@ class MemoryHooks:
             )
             if not context_enabled():
                 return None
-            rows = [row for row in sources.lookup(self.home()) if row.known]
+            found = sources.lookup(self.home(), screen=entry_screen())
+            rows = [row for row in found if row.known and not row.flagged]
             if not first_turn:
                 rows = [
                     row for row in rows if (sources.parse_ts(row.recorded_utc) or 0.0) > first_seen
@@ -279,6 +379,8 @@ class MemoryHooks:
                 return None
             ops = write_ops(kwargs.get("args"), result)
             if not ops:
+                if names_a_write(kwargs.get("args")):
+                    self._unattributed()
                 return None
             session_id = _as_text(kwargs.get("session_id"))
             written = sources.record_writes(
