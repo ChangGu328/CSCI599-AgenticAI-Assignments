@@ -37,6 +37,7 @@ DEFAULTS: dict[str, str] = {
     "A3_STATE_MIN_INTERVAL_SECONDS": "15",
     "A3_STATE_MAX_INTERVAL_SECONDS": "300",
     "A3_STATE_SHUTDOWN_TIMEOUT_SECONDS": "30",
+    "A3_STATE_RESTORE_WAIT_SECONDS": "60",
     "A3_STATE_HTTP_TIMEOUT_SECONDS": "20",
     "A3_STATE_KEEP_SNAPSHOTS": "20",
     "A3_STATE_EXTRA_FILES": "",
@@ -47,6 +48,7 @@ DEFAULTS: dict[str, str] = {
 RUNTIME_DIR_NAME = "a3-state"
 SPOOL_DIR_NAME = "spool"
 SOCKET_NAME = "a3-state.sock"
+RESTORE_RECORD_NAME = "restore-result.json"
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 EXTRA_NAME = re.compile(r"[a-z0-9_-]{1,64}")
 _BUCKET_NAME = re.compile(r"[a-z0-9][a-z0-9._-]{1,220}[a-z0-9]")
@@ -71,6 +73,8 @@ class Settings:
     gcs_endpoint: str
     metadata_endpoint: str
     problems: tuple[str, ...] = ()
+    # How long ``restore`` keeps retrying a bucket that does not answer (0: no retry).
+    restore_wait_seconds: float = 60.0
 
     @property
     def bucket_configured(self) -> bool:
@@ -91,6 +95,11 @@ class Settings:
     def socket_path(self) -> Path:
         """The Unix socket of the marker service."""
         return self.runtime_dir / SOCKET_NAME
+
+    @property
+    def restore_record_path(self) -> Path:
+        """Where ``restore`` leaves its outcome for the sync daemon (outside the home)."""
+        return self.runtime_dir / RESTORE_RECORD_NAME
 
 
 def default_runtime_dir() -> Path:
@@ -273,5 +282,6 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         extra_files=_extra_files(reader, home),
         gcs_endpoint=reader.endpoint("A3_STATE_GCS_ENDPOINT"),
         metadata_endpoint=reader.endpoint("A3_STATE_METADATA_ENDPOINT"),
+        restore_wait_seconds=reader.number("A3_STATE_RESTORE_WAIT_SECONDS", 0.0, 3600.0),
         problems=tuple(reader.problems),
     )

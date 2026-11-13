@@ -15,6 +15,17 @@ A claim without a done marker means an earlier attempt claimed the slot and
 then stopped; whether it delivered is unknown. The default decision is to skip
 (at most once). The slot helpers map a late tick and a catch-up run to the same
 slot name, so that a restart cannot turn one scheduled run into two slots.
+
+A done marker is the stronger fact: a claim on a slot whose done marker is in
+the bucket answers "exists_done" even when no claim object was there (a
+delivery made while the bucket was away, confirmed after it came back).
+``confirm`` also writes the claim object when this store does not know that it
+exists, so that such a slot normally ends up with both objects.
+
+The marker path has its own bucket handle (``marker_bucket``) with a short
+per-request timeout and few attempts. ``MARKER_BUDGET_SECONDS`` is the longest
+one marker request can take inside the daemon; the client waits longer than
+that, so that a daemon that is alive always gives the answer itself.
 """
 
 from __future__ import annotations
@@ -22,6 +33,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import threading
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -29,7 +41,14 @@ from datetime import UTC, datetime, timedelta
 from typing import Literal
 from zoneinfo import ZoneInfo
 
-from a3_state.bucket import Bucket, BucketError, PreconditionFailed
+from a3_state.bucket import (
+    Bucket,
+    BucketError,
+    GcsBucket,
+    MetadataTokenProvider,
+    PreconditionFailed,
+)
+from a3_state.config import Settings
 from a3_state.snapshot import markers_prefix, utc_text
 
 CLAIM_SUFFIX = ".claim"
@@ -39,8 +58,13 @@ STATUS_CREATED = "created"
 STATUS_EXISTS_DONE = "exists_done"
 STATUS_EXISTS_UNCONFIRMED = "exists_unconfirmed"
 STATUS_DEGRADED = "degraded"
+# Only a read ("peek") answers this: the bucket holds no marker of the slot.
+STATUS_UNCLAIMED = "unclaimed"
 CLAIM_STATUSES = frozenset(
     {STATUS_CREATED, STATUS_EXISTS_DONE, STATUS_EXISTS_UNCONFIRMED, STATUS_DEGRADED}
+)
+PEEK_STATUSES = frozenset(
+    {STATUS_UNCLAIMED, STATUS_EXISTS_DONE, STATUS_EXISTS_UNCONFIRMED, STATUS_DEGRADED}
 )
 
 DECISION_DELIVER = "deliver"
@@ -55,6 +79,23 @@ REASON_NO_BUCKET = "no_bucket"
 REASON_BUCKET_UNAVAILABLE = "bucket_unavailable"
 REASON_DONE_UNKNOWN = "done_marker_unknown"
 REASON_INTERNAL = "internal_error"
+
+# The marker path's own limits. One marker request makes at most
+# MARKER_CALLS_PER_REQUEST bucket calls (a claim: upload, read back, done check);
+# each call makes at most MARKER_ATTEMPTS attempts; each attempt is at most one
+# token fetch and one request, each with its own timeout on every socket
+# operation; between two attempts the client waits MARKER_BACKOFF_SECONDS * 2**n.
+MARKER_HTTP_TIMEOUT_SECONDS = 2.0
+MARKER_TOKEN_TIMEOUT_SECONDS = 2.0
+MARKER_ATTEMPTS = 2
+MARKER_BACKOFF_SECONDS = 0.2
+MARKER_CALLS_PER_REQUEST = 3
+MARKER_BUDGET_SECONDS = MARKER_CALLS_PER_REQUEST * (
+    MARKER_ATTEMPTS * (MARKER_HTTP_TIMEOUT_SECONDS + MARKER_TOKEN_TIMEOUT_SECONDS)
+    + sum(MARKER_BACKOFF_SECONDS * 2**step for step in range(MARKER_ATTEMPTS - 1))
+)
+# How many claim objects a store remembers as present (oldest forgotten first).
+MAX_KNOWN_CLAIMS = 4096
 
 Decision = Literal["deliver", "skip", "deliver_degraded"]
 OnUnconfirmed = Literal["skip", "redeliver"]
@@ -166,12 +207,50 @@ def decide(result: ClaimResult, *, on_unconfirmed: OnUnconfirmed = "skip") -> De
     return "deliver_degraded"
 
 
+def marker_bucket(settings: Settings, bucket: Bucket | None) -> Bucket | None:
+    """The handle the marker service uses for ``bucket``.
+
+    For the Cloud Storage client: a second client for the same bucket, with the
+    same transport and the same ``User-Agent``, the short marker timeouts and
+    ``MARKER_ATTEMPTS`` attempts, so that a marker request is answered within
+    ``MARKER_BUDGET_SECONDS`` whatever the snapshot path is configured to
+    wait. A configured HTTP timeout below the marker timeout is kept. Any other
+    bucket object (none, or a test double) is returned as it is. Never raises.
+    """
+    if not isinstance(bucket, GcsBucket):
+        return bucket
+    try:
+        transport = getattr(bucket, "_transport", None)
+        agent = bucket.user_agent
+        limit = float(settings.http_timeout_seconds)
+        tokens = MetadataTokenProvider(
+            settings.metadata_endpoint,
+            transport,
+            timeout=min(MARKER_TOKEN_TIMEOUT_SECONDS, limit),
+            user_agent=agent,
+        )
+        return GcsBucket(
+            settings.bucket,
+            settings.gcs_endpoint,
+            tokens,
+            transport,
+            min(MARKER_HTTP_TIMEOUT_SECONDS, limit),
+            agent,
+            attempts=MARKER_ATTEMPTS,
+            backoff_seconds=MARKER_BACKOFF_SECONDS,
+        )
+    except Exception:
+        return bucket
+
+
 class MarkerStore:
     """Claims and confirmations against the bucket. No method raises on a bucket fault.
 
     ``clock`` is a wall clock in epoch seconds. Every claim body carries the
     boot id and a fresh nonce, so "the stored bytes equal mine" can only mean
     this very call wrote them (a retried upload whose first answer was lost).
+    The store remembers which claim objects it wrote or met, so that ``confirm``
+    writes a claim object only for a slot it never saw claimed.
     """
 
     def __init__(
@@ -185,6 +264,18 @@ class MarkerStore:
         self._prefix = prefix
         self._clock = clock
         self._boot_id = boot_id
+        self._known_lock = threading.Lock()
+        self._known_claims: dict[str, None] = {}
+
+    def _remember(self, claim_name: str) -> None:
+        with self._known_lock:
+            self._known_claims[claim_name] = None
+            while len(self._known_claims) > MAX_KNOWN_CLAIMS:
+                del self._known_claims[next(iter(self._known_claims))]
+
+    def _known(self, claim_name: str) -> bool:
+        with self._known_lock:
+            return claim_name in self._known_claims
 
     def _body(self, kind: str, job: str, slot: str) -> bytes:
         try:
@@ -212,17 +303,20 @@ class MarkerStore:
         body = self._body("claim", job, slot)
         try:
             bucket.put(claim_name, body, create_only=True)
-            return ClaimResult(STATUS_CREATED, job, slot)
         except PreconditionFailed:
             pass
         except BucketError:
             return ClaimResult(STATUS_DEGRADED, job, slot, REASON_BUCKET_UNAVAILABLE)
         except Exception:
             return ClaimResult(STATUS_DEGRADED, job, slot, REASON_INTERNAL)
+        else:
+            self._remember(claim_name)
+            return self._created_unless_done(bucket, done_name, job, slot)
         # The claim object exists. It is ours only if it holds this call's nonce.
+        self._remember(claim_name)
         try:
             if bucket.get(claim_name) == body:
-                return ClaimResult(STATUS_CREATED, job, slot)
+                return self._created_unless_done(bucket, done_name, job, slot)
         except Exception:
             pass
         try:
@@ -233,12 +327,69 @@ class MarkerStore:
             )
         return ClaimResult(STATUS_EXISTS_DONE if done else STATUS_EXISTS_UNCONFIRMED, job, slot)
 
+    @staticmethod
+    def _created_unless_done(bucket: Bucket, done_name: str, job: str, slot: str) -> ClaimResult:
+        """The answer for a claim object this call wrote.
+
+        A done marker without a claim is left by a delivery that was made
+        while the bucket was away and confirmed after it came back: the slot is
+        delivered. When the done marker cannot be read the answer stays
+        "created": the lone done marker is the rare case, and "exists" here
+        would lose an ordinary first delivery for good, because the claim
+        object now exists for every later attempt too.
+        """
+        try:
+            if bucket.exists(done_name):
+                return ClaimResult(STATUS_EXISTS_DONE, job, slot)
+        except Exception:
+            pass
+        return ClaimResult(STATUS_CREATED, job, slot)
+
+    def peek(self, job: str, slot: str) -> ClaimResult:
+        """Read the slot without claiming it. Raises ``ValueError`` only for an invalid name.
+
+        ``unclaimed``, ``exists_unconfirmed`` (a claim and no done marker, both
+        really read), ``exists_done``, or ``degraded`` when the bucket cannot
+        be read. Nothing is written.
+        """
+        claim_name = marker_object(self._prefix, job, slot, CLAIM_SUFFIX)
+        done_name = marker_object(self._prefix, job, slot, DONE_SUFFIX)
+        bucket = self._bucket
+        if bucket is None:
+            return ClaimResult(STATUS_DEGRADED, job, slot, REASON_NO_BUCKET)
+        try:
+            if bucket.exists(done_name):
+                return ClaimResult(STATUS_EXISTS_DONE, job, slot)
+            claimed = bucket.exists(claim_name)
+        except BucketError:
+            return ClaimResult(STATUS_DEGRADED, job, slot, REASON_BUCKET_UNAVAILABLE)
+        except Exception:
+            return ClaimResult(STATUS_DEGRADED, job, slot, REASON_INTERNAL)
+        if claimed:
+            self._remember(claim_name)
+        return ClaimResult(STATUS_EXISTS_UNCONFIRMED if claimed else STATUS_UNCLAIMED, job, slot)
+
     def confirm(self, job: str, slot: str) -> bool:
-        """Write the done marker. True when it is in the bucket now (a 412 is success)."""
+        """Write the done marker. True when it is in the bucket now (a 412 is success).
+
+        When this store has not seen the claim object of the slot (the delivery
+        was made in degraded mode), the claim object is written first, create
+        only; a fault of that write is ignored, because a claim on a slot with
+        a lone done marker is answered "exists_done" anyway.
+        """
+        claim_name = marker_object(self._prefix, job, slot, CLAIM_SUFFIX)
         done_name = marker_object(self._prefix, job, slot, DONE_SUFFIX)
         bucket = self._bucket
         if bucket is None:
             return False
+        if not self._known(claim_name):
+            try:
+                bucket.put(claim_name, self._body("claim", job, slot), create_only=True)
+                self._remember(claim_name)
+            except PreconditionFailed:
+                self._remember(claim_name)
+            except Exception:
+                pass
         try:
             bucket.put(done_name, self._body("done", job, slot), create_only=True)
         except PreconditionFailed:

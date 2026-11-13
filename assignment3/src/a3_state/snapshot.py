@@ -55,6 +55,15 @@ REASON_UNSTABLE = "unstable"
 REASON_UNREADABLE = "unreadable"
 REASON_VANISHED = "vanished"
 REASON_SQLITE_BACKUP_FAILED = "sqlite_backup_failed"
+# A file could not be read now and the blob of its earlier copy is gone from the bucket.
+REASON_BLOB_MISSING = "blob_missing"
+# Reasons that mean "not captured this time, try again": the file itself is still there.
+RETRY_REASONS: frozenset[str] = frozenset(
+    {REASON_UNSTABLE, REASON_UNREADABLE, REASON_SQLITE_BACKUP_FAILED, REASON_BLOB_MISSING}
+)
+OUTCOME_COMPLETE = "complete"
+OUTCOME_FAILED = "failed"
+OUTCOME_NOT_WRITTEN = "not_written"
 
 
 class ManifestError(ValueError):
@@ -113,7 +122,15 @@ class Manifest:
 
 @dataclass(frozen=True)
 class SnapshotResult:
-    """What ``take_snapshot`` did. ``manifest`` is set only when ``ok`` is True."""
+    """What ``take_snapshot`` did. ``manifest`` is set only when ``ok`` is True.
+
+    ``manifest_written`` is False when ``ok`` is True and nothing was written:
+    the capture gave exactly the files of the previous snapshot and at least
+    one of them could only be carried forward (see ``skip_unchanged``). Then
+    ``snapshot_id`` is the id of that previous snapshot and ``manifest`` is the
+    manifest that was not written, with its ``carried_forward`` flags.
+    The same holds when a file was skipped for a reason in ``RETRY_REASONS``.
+    """
 
     ok: bool
     snapshot_id: str = ""
@@ -124,6 +141,7 @@ class SnapshotResult:
     skipped: tuple[SkippedEntry, ...] = ()
     error: str = ""
     manifest: Manifest | None = None
+    manifest_written: bool = True
 
 
 # --- object names -------------------------------------------------------------------
@@ -271,7 +289,9 @@ def valid_manifest_path(path: object, extra_names: Collection[str] | None = None
     is the only form allowed below ``extra``; when ``extra_names`` is given the
     name must be one of them.
     """
-    if not isinstance(path, str) or not policy.safe_relative_path(path) or not path.isascii():
+    if not isinstance(path, str) or not policy.safe_relative_path(path):
+        return False
+    if not policy.manifest_safe_path(path):
         return False
     if path == "extra" or path.startswith(policy.EXTRA_PREFIX):
         name = path[len(policy.EXTRA_PREFIX) :]
@@ -348,7 +368,12 @@ def parse_manifest(
     for item in raw_skipped:
         if not isinstance(item, dict):
             raise ManifestError("bad_entry")
-        skipped.append(SkippedEntry(_text(item.get("path"), 1024), _text(item.get("reason"), 64)))
+        skipped.append(
+            SkippedEntry(
+                _text(item.get("path"), policy.MAX_MANIFEST_PATH_CHARS),
+                _text(item.get("reason"), 64),
+            )
+        )
     return Manifest(
         snapshot_id=snapshot_id,
         created_utc=_text(body.get("created_utc"), 32),
@@ -407,6 +432,19 @@ def latest_manifest(
         if manifest is not None:
             return manifest
     return None
+
+
+def manifest_candidates(bucket: Bucket, prefix: str) -> tuple[list[str], bool]:
+    """The ids of the snapshots that have a manifest object, newest first.
+
+    The second value is True when the bucket holds any snapshot object at all
+    (complete or not). Unlike ``latest_manifest`` this raises ``BucketError``:
+    the caller must be able to tell "nothing there" from "no answer".
+    """
+    start = len(snapshots_prefix(prefix))
+    names = [info.name for info in bucket.list(snapshots_prefix(prefix))]
+    ids = {name[start:].split("/")[0] for name in names if name.endswith("/" + MANIFEST_NAME)}
+    return sorted(ids, reverse=True), bool(names)
 
 
 # --- capture ------------------------------------------------------------------------
@@ -579,6 +617,29 @@ def _capture(
             skipped.append(SkippedEntry(item.rel, problem))
 
 
+def _same_content(new: Manifest, old: Manifest) -> bool:
+    """True when two manifests list the same files with the same bytes and the same skips."""
+
+    def files(manifest: Manifest) -> dict[str, tuple[str, int, int, str]]:
+        return {
+            item.path: (item.sha256, item.size, item.mode, item.kind) for item in manifest.files
+        }
+
+    return files(new) == files(old) and set(new.skipped) == set(old.skipped)
+
+
+def _local_bytes(item: _Captured) -> bytes | None:
+    """The bytes captured in this run, or None for a file that was only carried forward."""
+    if item.entry.carried_forward:
+        return None
+    if item.spool is not None:
+        data = item.spool.read_bytes()
+        if sha256_hex(data) != item.entry.sha256:
+            raise OSError("spool copy changed")
+        return data
+    return item.data if item.data is not None else b""
+
+
 def _take(
     settings: Settings,
     bucket: Bucket,
@@ -586,6 +647,7 @@ def _take(
     now: float,
     boot_id: str,
     spool_dir: Path,
+    skip_unchanged: bool,
 ) -> SnapshotResult:
     prefix = settings.prefix
     snapshot_id = next_snapshot_id(
@@ -593,12 +655,15 @@ def _take(
     )
     created = utc_text(now)
     planned = policy.plan_files(settings.home, settings.extra_map)
+    unsupported = policy.unsupported_paths(settings.home)
     spool_ready = _prepare_spool(spool_dir, settings.home)
     captured: list[_Captured] = []
-    skipped: list[SkippedEntry] = []
+    # A file whose path a manifest cannot carry is reported and left out, so that
+    # one such file never makes the whole snapshot unusable.
+    skipped = [SkippedEntry(path, policy.REASON_UNSUPPORTED_PATH) for path in unsupported]
     uploaded = reused = 0
-    try:
-        _capture(planned, previous, spool_dir, spool_ready, snapshot_id, captured, skipped)
+
+    def build() -> tuple[Manifest, bytes]:
         manifest = Manifest(
             snapshot_id=snapshot_id,
             created_utc=created,
@@ -607,16 +672,37 @@ def _take(
             skipped=tuple(skipped),
         )
         stored = manifest_bytes(manifest)
-        carried = sum(1 for item in captured if item.entry.carried_forward)
-        partial = SnapshotResult(
-            ok=False,
-            snapshot_id=snapshot_id,
-            files=len(captured),
-            carried_forward=carried,
-            skipped=tuple(skipped),
-            error=ERROR_BUCKET_UNAVAILABLE,
-        )
+        # Validated exactly as restore will: a manifest restore would reject is
+        # never written. ManifestError here ends the snapshot before any upload.
+        return parse_manifest(stored, expected_id=snapshot_id), stored
+
+    def carried_count() -> int:
+        return sum(1 for item in captured if item.entry.carried_forward)
+
+    try:
+        _capture(planned, previous, spool_dir, spool_ready, snapshot_id, captured, skipped)
+        checked, stored = build()
+        if (
+            skip_unchanged
+            and previous is not None
+            and (carried_count() or any(item.reason in RETRY_REASONS for item in skipped))
+            and _same_content(checked, previous)
+        ):
+            # Nothing new could be captured: another manifest would only push the
+            # older snapshots out of the retention window.
+            return SnapshotResult(
+                ok=True,
+                snapshot_id=previous.snapshot_id,
+                files=len(captured),
+                reused_blobs=len(captured),
+                carried_forward=carried_count(),
+                skipped=tuple(skipped),
+                manifest=checked,
+                manifest_written=False,
+            )
         known = set(previous.digests()) if previous is not None else set()
+        # Digests taken on trust from the previous manifest, not uploaded in this run.
+        trusted: set[str] = set()
         try:
             begin = {
                 "schema": SCHEMA,
@@ -629,31 +715,55 @@ def _take(
                 digest = item.entry.sha256
                 if item.entry.carried_forward or digest in known:
                     reused += 1
+                    trusted.add(digest)
                     continue
-                if item.spool is not None:
-                    data = item.spool.read_bytes()
-                    if sha256_hex(data) != digest:
-                        raise OSError("spool copy changed")
-                else:
-                    data = item.data if item.data is not None else b""
+                data = _local_bytes(item)
                 try:
-                    bucket.put(blob_key(prefix, digest), data, create_only=True)
+                    bucket.put(blob_key(prefix, digest), data or b"", create_only=True)
                     uploaded += 1
                 except PreconditionFailed:
                     # Content-addressed: the blob is already there.
                     reused += 1
                 known.add(digest)
+            if trusted:
+                # The previous manifest is not proof that a blob still exists (another
+                # writer's prune, or a loss in the bucket). One listing checks every
+                # reused digest; a missing one is uploaded again from the local bytes.
+                start = len(blobs_prefix(prefix))
+                present = {info.name[start:] for info in bucket.list(blobs_prefix(prefix))}
+                dropped = False
+                for item in list(captured):
+                    digest = item.entry.sha256
+                    if digest not in trusted or digest in present:
+                        continue
+                    data = _local_bytes(item)
+                    reused -= 1
+                    if data is None:
+                        # Carried forward and its blob is gone: restore would reject
+                        # the whole snapshot for it, so the entry is left out.
+                        captured.remove(item)
+                        skipped.append(SkippedEntry(item.entry.path, REASON_BLOB_MISSING))
+                        dropped = True
+                        continue
+                    try:
+                        bucket.put(blob_key(prefix, digest), data, create_only=True)
+                    except PreconditionFailed:
+                        pass
+                    uploaded += 1
+                    present.add(digest)
+                if dropped:
+                    checked, stored = build()
             # Last write: only now does the snapshot exist for restore.
             bucket.put(snapshot_key(prefix, snapshot_id, MANIFEST_NAME), stored)
         except BucketError:
             return SnapshotResult(
                 ok=False,
                 snapshot_id=snapshot_id,
-                files=partial.files,
+                files=len(captured),
                 uploaded_blobs=uploaded,
                 reused_blobs=reused,
-                carried_forward=carried,
-                skipped=partial.skipped,
+                carried_forward=carried_count(),
+                skipped=tuple(skipped),
                 error=ERROR_BUCKET_UNAVAILABLE,
             )
         return SnapshotResult(
@@ -662,9 +772,9 @@ def _take(
             files=len(captured),
             uploaded_blobs=uploaded,
             reused_blobs=reused,
-            carried_forward=carried,
+            carried_forward=carried_count(),
             skipped=tuple(skipped),
-            manifest=parse_manifest(stored, expected_id=snapshot_id),
+            manifest=checked,
         )
     finally:
         for item in captured:
@@ -681,6 +791,7 @@ def take_snapshot(
     clock: Callable[[], float],
     boot_id: str,
     spool_dir: Path,
+    skip_unchanged: bool = False,
 ) -> SnapshotResult:
     """Write one snapshot of the snapshot set. Never raises.
 
@@ -690,6 +801,14 @@ def take_snapshot(
     ``spool_dir`` must be outside the home; when it is not, SQLite files are
     carried forward or skipped. On a bucket failure the result has ``ok``
     False and error ``bucket_unavailable`` and no manifest is written.
+
+    Before the manifest is written, every blob that was not uploaded in this
+    run is looked up in one listing of the blobs; a missing one is uploaded
+    again, or, for a carried-forward file, its entry becomes a skipped entry
+    with reason ``blob_missing``. With ``skip_unchanged``, a capture that
+    equals ``previous`` and in which a file could not be captured (carried
+    forward, or skipped for a reason in ``RETRY_REASONS``) writes nothing (see
+    ``SnapshotResult.manifest_written``).
     """
     started = time.monotonic()
     error_type = ""
@@ -697,7 +816,9 @@ def take_snapshot(
         if bucket is None:
             result = SnapshotResult(ok=False, error=ERROR_NO_BUCKET)
         else:
-            result = _take(settings, bucket, previous, float(clock()), boot_id, spool_dir)
+            result = _take(
+                settings, bucket, previous, float(clock()), boot_id, spool_dir, skip_unchanged
+            )
     except Exception as error:
         error_type = type(error).__name__
         result = SnapshotResult(ok=False, error=ERROR_INTERNAL)
@@ -705,7 +826,13 @@ def take_snapshot(
         logger.emit(
             KIND_SNAPSHOT,
             event="snapshot",
-            outcome="complete" if result.ok else "failed",
+            outcome=(
+                OUTCOME_FAILED
+                if not result.ok
+                else OUTCOME_COMPLETE
+                if result.manifest_written
+                else OUTCOME_NOT_WRITTEN
+            ),
             ok=result.ok,
             snapshot_id=result.snapshot_id,
             previous_snapshot_id=previous.snapshot_id if previous is not None else "",

@@ -19,6 +19,7 @@ import tempfile
 import threading
 import time
 import unittest
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -26,7 +27,9 @@ from zoneinfo import ZoneInfo
 from a3_state.__main__ import main
 from a3_state.bucket import (
     Bucket,
+    BucketUnavailable,
     GcsBucket,
+    HttpResponse,
     MetadataTokenProvider,
     PreconditionFailed,
     make_user_agent,
@@ -34,16 +37,23 @@ from a3_state.bucket import (
 from a3_state.config import Settings
 from a3_state.logs import JsonLogger
 from a3_state.markers import (
+    MARKER_ATTEMPTS,
+    MARKER_BACKOFF_SECONDS,
+    MARKER_BUDGET_SECONDS,
+    MARKER_CALLS_PER_REQUEST,
+    MARKER_HTTP_TIMEOUT_SECONDS,
+    MARKER_TOKEN_TIMEOUT_SECONDS,
     ClaimResult,
     MarkerStore,
     daily_slot,
     decide,
     event_slot,
     interval_slot,
+    marker_bucket,
     marker_key,
     marker_object,
 )
-from a3_state.service import MarkerClient, MarkerService
+from a3_state.service import DEFAULT_CLIENT_TIMEOUT, MarkerClient, MarkerService
 
 from . import fakes
 
@@ -96,6 +106,27 @@ class _LostAnswerBucket(fakes.MemoryBucket):
         if self.lose_next and create_only:
             self.lose_next = False
             raise PreconditionFailed("object exists")
+
+
+class _SlowThenFailingBucket(fakes.MemoryBucket):
+    """The first upload succeeds slowly; every later upload fails as a bucket outage."""
+
+    def __init__(self, delay: float) -> None:
+        super().__init__()
+        self._delay = delay
+        self._first = threading.Lock()
+        self._uploads = 0
+        self.first_upload_started = threading.Event()
+
+    def put(self, name: str, data: bytes, *, create_only: bool = False) -> None:
+        with self._first:
+            self._uploads += 1
+            number = self._uploads
+        if number > 1:
+            raise BucketUnavailable("upload: injected failure")
+        self.first_upload_started.set()
+        time.sleep(self._delay)
+        super().put(name, data, create_only=create_only)
 
 
 class MarkerKeyTests(unittest.TestCase):
@@ -329,6 +360,168 @@ class MarkerStoreTests(unittest.TestCase):
     def test_decide_treats_an_unknown_status_as_degraded(self) -> None:
         self.assertEqual(decide(ClaimResult("something_else")), "deliver_degraded")
 
+    def test_a_lone_done_marker_means_the_slot_is_done(self) -> None:
+        self.bucket.set_raw(self.done_name, b"{}")
+        self.assertEqual(self.store.state(JOB, SLOT), "done")
+        result = self.store.claim(JOB, SLOT)
+        self.assertEqual(result.status, "exists_done")
+        self.assertEqual(decide(result), "skip")
+        self.assertEqual(decide(result, on_unconfirmed="redeliver"), "skip")
+        self.assertEqual(self.store.claim(JOB, SLOT).status, "exists_done")
+
+    def test_a_degraded_delivery_confirmed_later_is_skipped_by_the_next_container(self) -> None:
+        self.bucket.unavailable = True
+        first = self.store.claim(JOB, SLOT)
+        self.assertEqual((first.status, decide(first)), ("degraded", "deliver_degraded"))
+        # The bucket comes back before the job confirms its delivery.
+        self.bucket.unavailable = False
+        self.assertTrue(self.store.confirm(JOB, SLOT))
+        self.assertEqual(
+            self.bucket.names(f"{P}/markers/"),
+            (self.claim_name, self.done_name),
+            "the confirmation leaves the claim object too",
+        )
+        successor = MarkerStore(self.bucket, P, self.clock, "boot-b")
+        result = successor.claim(JOB, SLOT)
+        self.assertEqual((result.status, decide(result)), ("exists_done", "skip"))
+
+    def test_a_confirmation_whose_claim_write_fails_still_stores_the_done_marker(self) -> None:
+        self.bucket.fail_when(lambda op, name: op == "put" and name == self.claim_name)
+        self.assertTrue(self.store.confirm(JOB, SLOT))
+        self.assertEqual(self.bucket.names(f"{P}/markers/"), (self.done_name,))
+        self.bucket.fail_when(None)
+        successor = MarkerStore(self.bucket, P, self.clock, "boot-b")
+        self.assertEqual(successor.claim(JOB, SLOT).status, "exists_done")
+
+    def test_a_done_read_fault_does_not_suppress_a_first_delivery(self) -> None:
+        self.bucket.fail_when(lambda op, _name: op == "exists")
+        result = self.store.claim(JOB, SLOT)
+        self.assertEqual((result.status, decide(result)), ("created", "deliver"))
+        self.bucket.fail_when(None)
+        self.assertEqual(self.store.claim(JOB, SLOT).status, "exists_unconfirmed")
+
+    def test_confirm_of_a_slot_this_store_claimed_writes_only_the_done_marker(self) -> None:
+        self.store.claim(JOB, SLOT)
+        self.bucket.clear_logs()
+        self.assertTrue(self.store.confirm(JOB, SLOT))
+        self.assertEqual(self.bucket.calls(), [("put", self.done_name)])
+        # A store that never saw the claim (a restarted daemon) tries the claim first.
+        other = MarkerStore(self.bucket, P, self.clock, "boot-b")
+        self.bucket.clear_logs()
+        self.assertTrue(other.confirm(JOB, SLOT))
+        self.assertEqual(self.bucket.calls(), [("put", self.claim_name), ("put", self.done_name)])
+        self.assertEqual(self.bucket.writes(), [])
+
+    def test_a_claim_makes_at_most_the_budgeted_number_of_bucket_calls(self) -> None:
+        self.store.claim(JOB, SLOT)
+        self.assertLessEqual(len(self.bucket.calls()), MARKER_CALLS_PER_REQUEST)
+        for store in (self.store, MarkerStore(self.bucket, P, self.clock, "boot-b")):
+            self.bucket.clear_logs()
+            store.claim(JOB, SLOT)
+            self.assertLessEqual(len(self.bucket.calls()), MARKER_CALLS_PER_REQUEST)
+            self.bucket.clear_logs()
+            store.peek(JOB, SLOT)
+            self.assertLessEqual(len(self.bucket.calls()), MARKER_CALLS_PER_REQUEST)
+        self.bucket.clear_logs()
+        MarkerStore(self.bucket, P, self.clock, "boot-c").confirm(JOB, SLOT)
+        self.assertLessEqual(len(self.bucket.calls()), MARKER_CALLS_PER_REQUEST)
+
+    def test_peek_reads_the_slot_and_writes_nothing(self) -> None:
+        self.assertEqual(self.store.peek(JOB, SLOT).status, "unclaimed")
+        self.store.claim(JOB, SLOT)
+        self.bucket.clear_logs()
+        unconfirmed = self.store.peek(JOB, SLOT)
+        self.assertEqual((unconfirmed.status, unconfirmed.done_known), ("exists_unconfirmed", True))
+        self.store.confirm(JOB, SLOT)
+        self.assertEqual(self.store.peek(JOB, SLOT).status, "exists_done")
+        self.assertEqual(
+            [op for op, _name in self.bucket.writes()], ["put"], "only the done marker"
+        )
+        self.assertNotIn(("put", self.claim_name), self.bucket.calls())
+        self.bucket.unavailable = True
+        degraded = self.store.peek(JOB, SLOT)
+        self.assertEqual((degraded.status, degraded.reason), ("degraded", "bucket_unavailable"))
+        self.assertEqual(MarkerStore(None, P, self.clock, "b").peek(JOB, SLOT).reason, "no_bucket")
+        with self.assertRaises(ValueError):
+            self.store.peek("Bad Job", SLOT)
+
+
+class MarkerBudgetTests(unittest.TestCase):
+    def test_the_client_waits_longer_than_the_daemon_can_take(self) -> None:
+        per_call = MARKER_ATTEMPTS * (MARKER_HTTP_TIMEOUT_SECONDS + MARKER_TOKEN_TIMEOUT_SECONDS)
+        waits = sum(MARKER_BACKOFF_SECONDS * 2**step for step in range(MARKER_ATTEMPTS - 1))
+        self.assertAlmostEqual(MARKER_BUDGET_SECONDS, MARKER_CALLS_PER_REQUEST * (per_call + waits))
+        self.assertGreater(DEFAULT_CLIENT_TIMEOUT, MARKER_BUDGET_SECONDS)
+        self.assertLessEqual(DEFAULT_CLIENT_TIMEOUT, 60.0, "a cron gate must not hang for minutes")
+        self.assertGreaterEqual(MARKER_ATTEMPTS, 1)
+
+    def test_other_bucket_objects_are_used_as_they_are(self) -> None:
+        settings = fakes.make_settings(Path("/nonexistent/home"), Path("/nonexistent/rt"))
+        memory = fakes.MemoryBucket()
+        self.assertIs(marker_bucket(settings, memory), memory)
+        self.assertIsNone(marker_bucket(settings, None))
+
+    def test_the_marker_handle_has_short_timeouts_and_few_attempts(self) -> None:
+        seen: list[tuple[str, float]] = []
+        lock = threading.Lock()
+
+        def transport(
+            method: str, url: str, headers: Mapping[str, str], body: bytes | None, timeout: float
+        ) -> HttpResponse:
+            is_token = url.endswith(fakes.TOKEN_PATH)
+            with lock:
+                seen.append(("token" if is_token else method, timeout))
+            if is_token:
+                payload = {"access_token": fakes.TOKEN_SENTINEL, "expires_in": 3600}
+                return HttpResponse(200, {}, json.dumps(payload).encode("ascii"))
+            self.assertEqual(headers["User-Agent"], make_user_agent("sync"))
+            raise BucketUnavailable("network error: injected")
+
+        env = {
+            "A3_STATE_GCS_ENDPOINT": "http://127.0.0.1:9",
+            "A3_STATE_METADATA_ENDPOINT": "http://127.0.0.1:9",
+            "A3_STATE_HTTP_TIMEOUT_SECONDS": "20",
+        }
+        settings = fakes.make_settings(Path("/nonexistent/home"), Path("/nonexistent/rt"), env)
+        agent = make_user_agent("sync")
+        tokens = MetadataTokenProvider(settings.metadata_endpoint, transport, user_agent=agent)
+        snapshots = GcsBucket(
+            settings.bucket, settings.gcs_endpoint, tokens, transport, 20.0, agent
+        )
+        handle = marker_bucket(settings, snapshots)
+        self.assertIsInstance(handle, GcsBucket)
+        self.assertIsNot(handle, snapshots)
+        store = MarkerStore(handle, P, time.time, "boot-budget")
+        started = time.monotonic()
+        result = store.claim(JOB, SLOT)
+        self.assertLess(time.monotonic() - started, MARKER_BUDGET_SECONDS)
+        self.assertEqual((result.status, result.reason), ("degraded", "bucket_unavailable"))
+        self.assertEqual(
+            seen,
+            [("token", MARKER_TOKEN_TIMEOUT_SECONDS)]
+            + [("POST", MARKER_HTTP_TIMEOUT_SECONDS)] * MARKER_ATTEMPTS,
+        )
+
+    def test_a_shorter_configured_timeout_is_kept(self) -> None:
+        seen: list[float] = []
+
+        def transport(
+            method: str, url: str, headers: Mapping[str, str], body: bytes | None, timeout: float
+        ) -> HttpResponse:
+            seen.append(timeout)
+            raise BucketUnavailable("network error: injected")
+
+        env = {"A3_STATE_HTTP_TIMEOUT_SECONDS": "0.5"}
+        settings = fakes.make_settings(Path("/nonexistent/home"), Path("/nonexistent/rt"), env)
+        agent = make_user_agent("sync")
+        tokens = MetadataTokenProvider(settings.metadata_endpoint, transport, user_agent=agent)
+        snapshots = GcsBucket(settings.bucket, settings.gcs_endpoint, tokens, transport, 0.5, agent)
+        handle = marker_bucket(settings, snapshots)
+        assert handle is not None
+        with self.assertRaises(BucketUnavailable):
+            handle.exists("state/markers/x")
+        self.assertEqual(seen, [0.5] * MARKER_ATTEMPTS)
+
 
 class ServiceCase(unittest.TestCase):
     """A marker service on a Unix socket in front of the fake Cloud Storage server."""
@@ -402,9 +595,16 @@ class MarkerServiceTests(ServiceCase):
         third = self.client.claim(JOB, SLOT)
         self.assertEqual((third.status, third.decision), ("exists_done", "skip"))
 
+    def new_container(self) -> None:
+        """Forget the local markers, as a new container lifetime does."""
+        shutil.rmtree(self.runtime / "local-markers")
+
     def test_second_claim_sees_the_precondition_error_from_the_bucket(self) -> None:
         self.client.claim(JOB, SLOT)
         self.server.clear_requests()
+        # In the same container the second attempt only reads (see the next test);
+        # the precondition error is what an attempt of another container gets.
+        self.new_container()
         self.assertEqual(self.client.claim(JOB, SLOT).decision, "skip")
         uploads = [
             item
@@ -412,6 +612,18 @@ class MarkerServiceTests(ServiceCase):
             if item.method == "POST" and item.name == self.claim_name
         ]
         self.assertEqual([item.status for item in uploads], [412])
+
+    def test_a_second_attempt_in_the_same_container_only_reads(self) -> None:
+        self.client.claim(JOB, SLOT)
+        self.server.clear_requests()
+        again = self.client.claim(JOB, SLOT)
+        self.assertEqual(
+            (again.status, again.decision, again.local_marker),
+            ("exists_unconfirmed", "skip", "exists"),
+        )
+        self.assertEqual(self.server.write_requests(), [])
+        ops = [item["op"] for item in json_lines(self.log.getvalue()) if item.get("op")]
+        self.assertEqual(ops, ["claim", "peek"])
 
     def test_unconfirmed_redeliver_through_the_client(self) -> None:
         self.client.claim(JOB, SLOT)
@@ -422,7 +634,10 @@ class MarkerServiceTests(ServiceCase):
         self.client.claim(JOB, SLOT)
         self.client.confirm(JOB, SLOT)
         self.client.claim(JOB, SLOT)
+        self.new_container()
+        self.client.claim(JOB, SLOT)
         writes = self.server.write_requests()
+        # The claim, the done marker, and the refused claim of the other container.
         self.assertGreaterEqual(len(writes), 3)
         self.assertEqual({item.user_agent for item in writes}, {make_user_agent("sync")})
 
@@ -521,6 +736,14 @@ class MarkerServiceTests(ServiceCase):
         for thread in threads:
             thread.join(timeout=30)
         self.assertEqual(sorted(decisions), ["deliver"] + ["skip"] * 11)
+        # This test is the case of a healthy bucket: no attempt was degraded. The
+        # mixed case is test_concurrent_claims_with_bucket_faults_deliver_exactly_once.
+        records = [item for item in json_lines(self.log.getvalue()) if item.get("op")]
+        self.assertEqual(len(records), 12)
+        self.assertEqual([item for item in records if item["status"] == "degraded"], [])
+        self.assertEqual([item["op"] for item in records].count("claim"), 1)
+        uploads = [item.status for item in self.server.write_requests()]
+        self.assertEqual(uploads, [200], "one claim upload, and no follower wrote anything")
 
     def test_snapshot_now_without_a_daemon_behind_it_is_not_available(self) -> None:
         self.assertEqual(
@@ -616,6 +839,346 @@ class MarkerServiceTests(ServiceCase):
             ],
         )
         self.assertNotIn(fakes.TOKEN_SENTINEL, text)
+
+
+class LocalArbiterTests(unittest.TestCase):
+    """One container lifetime, one delivery per slot: the local marker decides who may ask."""
+
+    def setUp(self) -> None:
+        self.root = short_dir(self)
+        self.runtime = self.root / "rt"
+        self.bucket: fakes.MemoryBucket = fakes.MemoryBucket()
+        self.log = io.StringIO()
+        self.claim_name = f"{P}/markers/{JOB}/{SLOT}.claim"
+        self.done_name = f"{P}/markers/{JOB}/{SLOT}.done"
+        self.service: MarkerService | None = None
+        self.addCleanup(self.stop_service)
+        self.client = MarkerClient(self.runtime, timeout=10.0)
+
+    def start_service(self, bucket: fakes.MemoryBucket | None = None) -> None:
+        if bucket is not None:
+            self.bucket = bucket
+        store = MarkerStore(self.bucket, P, time.time, "boot-arbiter")
+        service = MarkerService(self.runtime / "a3-state.sock", store, logger=JsonLogger(self.log))
+        self.assertTrue(service.start())
+        self.service = service
+
+    def stop_service(self) -> None:
+        if self.service is not None:
+            self.service.stop()
+            self.service = None
+
+    def new_container(self) -> None:
+        shutil.rmtree(self.runtime / "local-markers")
+
+    def claim_puts(self) -> int:
+        return self.bucket.calls().count(("put", self.claim_name))
+
+    def row(self, on_unconfirmed: str = "skip") -> tuple[str, str, str, bool]:
+        if on_unconfirmed == "redeliver":
+            claim = self.client.claim(JOB, SLOT, on_unconfirmed="redeliver")
+        else:
+            claim = self.client.claim(JOB, SLOT)
+        return claim.local_marker, claim.status, claim.decision, claim.degraded
+
+    # --- an outage and its end (the sequential orderings) ---
+
+    def test_a_bucket_outage_then_recovery_delivers_once(self) -> None:
+        self.start_service()
+        self.bucket.unavailable = True
+        first = self.client.claim(JOB, SLOT)
+        self.assertEqual(
+            (first.status, first.decision, first.reason, first.local_marker),
+            ("degraded", "deliver_degraded", "bucket_unavailable", "created"),
+        )
+        self.bucket.unavailable = False
+        for _ in range(2):
+            later = self.client.claim(JOB, SLOT)
+            self.assertEqual(
+                (later.status, later.decision, later.degraded, later.local_marker, later.reason),
+                ("unclaimed", "skip", False, "exists", "local_marker_exists"),
+            )
+        self.assertEqual(self.client.claim(JOB, SLOT, on_unconfirmed="redeliver").decision, "skip")
+        self.assertEqual(self.bucket.names(), (), "a follower never creates the bucket marker")
+
+        # The job confirms its degraded delivery now that the bucket answers.
+        self.assertTrue(self.client.confirm(JOB, SLOT).ok)
+        self.assertEqual(self.bucket.names(), (self.claim_name, self.done_name))
+        self.assertEqual(self.row(), ("exists", "exists_done", "skip", False))
+        self.new_container()
+        self.assertEqual(self.row(), ("created", "exists_done", "skip", False))
+
+    def test_a_daemon_outage_then_recovery_delivers_once(self) -> None:
+        first = self.client.claim(JOB, SLOT)
+        self.assertEqual(
+            (first.status, first.decision, first.reason, first.local_marker),
+            ("degraded", "deliver_degraded", "daemon_unreachable", "created"),
+        )
+        self.assertEqual(stat.S_IMODE(os.stat(self.runtime).st_mode), 0o700)
+        self.start_service()
+        for _ in range(2):
+            self.assertEqual(self.row(), ("exists", "unclaimed", "skip", False))
+        self.assertEqual(self.bucket.names(), ())
+        self.stop_service()
+        self.assertEqual(self.row(), ("exists", "degraded", "skip", True))
+
+    def test_a_bad_reply_counts_as_no_daemon(self) -> None:
+        self.start_service()
+        self.assertEqual(self.row(), ("created", "created", "deliver", False))
+        self.stop_service()
+
+        class _OldStore(MarkerStore):
+            def peek(self, job: str, slot: str) -> ClaimResult:
+                return ClaimResult("created", job, slot)
+
+        service = MarkerService(
+            self.runtime / "a3-state.sock", _OldStore(self.bucket, P, time.time, "b")
+        )
+        self.assertTrue(service.start())
+        self.service = service
+        follower = self.client.claim(JOB, SLOT, on_unconfirmed="redeliver")
+        self.assertEqual(
+            (follower.status, follower.decision, follower.reason, follower.degraded),
+            ("degraded", "skip", "bad_reply", True),
+            "a peek cannot be answered created",
+        )
+
+    # --- the table of the module text, row by row ---
+
+    def test_holder_rows(self) -> None:
+        self.start_service()
+        self.assertEqual(self.row(), ("created", "created", "deliver", False))
+        for policy in ("skip", "redeliver"):
+            with self.subTest(answer="created", policy=policy):
+                self.new_container()
+                self.bucket.remove_raw(self.claim_name)
+                self.assertEqual(self.row(policy), ("created", "created", "deliver", False))
+            with self.subTest(answer="exists_done", policy=policy):
+                self.new_container()
+                self.bucket.set_raw(self.done_name, b"{}")
+                self.assertEqual(self.row(policy), ("created", "exists_done", "skip", False))
+                self.bucket.remove_raw(self.done_name)
+            with self.subTest(answer="degraded", policy=policy):
+                self.new_container()
+                self.bucket.unavailable = True
+                self.assertEqual(
+                    self.row(policy), ("created", "degraded", "deliver_degraded", True)
+                )
+                self.bucket.unavailable = False
+        self.new_container()
+        self.assertEqual(self.row(), ("created", "exists_unconfirmed", "skip", False))
+        self.new_container()
+        self.assertEqual(self.row("redeliver"), ("created", "exists_unconfirmed", "deliver", False))
+        self.new_container()
+        self.bucket.fail_when(lambda op, name: op == "exists" and name == self.done_name)
+        self.assertEqual(
+            self.row("redeliver"),
+            ("created", "exists_unconfirmed", "skip", False),
+            "no redelivery on a done marker that could not be read",
+        )
+        self.bucket.fail_when(None)
+        self.stop_service()
+        for policy in ("skip", "redeliver"):
+            with self.subTest(answer="no reply", policy=policy):
+                self.new_container()
+                self.assertEqual(
+                    self.row(policy), ("created", "degraded", "deliver_degraded", True)
+                )
+
+    def test_follower_rows(self) -> None:
+        self.start_service()
+        self.bucket.unavailable = True
+        self.assertEqual(self.row(), ("created", "degraded", "deliver_degraded", True))
+        for policy in ("skip", "redeliver"):
+            with self.subTest(answer="degraded", policy=policy):
+                self.assertEqual(self.row(policy), ("exists", "degraded", "skip", True))
+        self.bucket.unavailable = False
+        for policy in ("skip", "redeliver"):
+            with self.subTest(answer="unclaimed", policy=policy):
+                self.assertEqual(self.row(policy), ("exists", "unclaimed", "skip", False))
+        self.assertEqual(self.claim_puts(), 1, "only the holder asked for the bucket marker")
+
+        self.bucket.set_raw(self.claim_name, b"{}")
+        self.assertEqual(self.row(), ("exists", "exists_unconfirmed", "skip", False))
+        self.assertEqual(self.row("redeliver"), ("exists", "exists_unconfirmed", "deliver", False))
+        self.bucket.set_raw(self.done_name, b"{}")
+        for policy in ("skip", "redeliver"):
+            with self.subTest(answer="exists_done", policy=policy):
+                self.assertEqual(self.row(policy), ("exists", "exists_done", "skip", False))
+        self.stop_service()
+        for policy in ("skip", "redeliver"):
+            with self.subTest(answer="no reply", policy=policy):
+                self.assertEqual(self.row(policy), ("exists", "degraded", "skip", True))
+        self.assertEqual(self.claim_puts(), 1)
+
+    def test_an_unusable_local_marker_never_blocks_a_delivery(self) -> None:
+        self.start_service()
+        (self.runtime / "local-markers").write_bytes(b"not a directory")
+        self.assertEqual(self.row(), ("error", "created", "deliver", False))
+        self.assertEqual(self.row(), ("error", "exists_unconfirmed", "skip", False))
+        self.bucket.unavailable = True
+        self.assertEqual(self.row(), ("error", "degraded", "deliver_degraded", True))
+
+    # --- a marker left by a holder that was told to skip ---
+
+    def test_a_skipped_holder_keeps_the_marker_and_later_decisions_stay_right(self) -> None:
+        self.start_service()
+        self.bucket.set_raw(self.claim_name, b"{}")
+        self.assertEqual(self.row(), ("created", "exists_unconfirmed", "skip", False))
+        self.assertTrue((self.runtime / "local-markers" / JOB / f"{SLOT}.claim").is_file())
+        # Redelivery follows the bucket, not the local marker.
+        self.assertEqual(self.row("redeliver"), ("exists", "exists_unconfirmed", "deliver", False))
+        self.assertEqual(self.row(), ("exists", "exists_unconfirmed", "skip", False))
+        # The bucket goes away: this container has seen the slot claimed, so no
+        # degraded delivery, under either policy.
+        self.bucket.unavailable = True
+        self.assertEqual(self.row(), ("exists", "degraded", "skip", True))
+        self.assertEqual(self.row("redeliver"), ("exists", "degraded", "skip", True))
+
+    def test_a_done_slot_is_not_delivered_in_degraded_mode_after_it_was_seen(self) -> None:
+        self.start_service()
+        self.bucket.set_raw(self.claim_name, b"{}")
+        self.bucket.set_raw(self.done_name, b"{}")
+        self.assertEqual(self.row(), ("created", "exists_done", "skip", False))
+        self.bucket.unavailable = True
+        self.assertEqual(self.row(), ("exists", "degraded", "skip", True))
+        self.stop_service()
+        self.assertEqual(self.row(), ("exists", "degraded", "skip", True))
+
+    # --- attempts at the same time ---
+
+    def run_together(self, count: int, stagger: float = 0.0) -> list[tuple[str, str, str]]:
+        results: list[tuple[str, str, str]] = []
+        lock = threading.Lock()
+        start = threading.Barrier(count)
+
+        def attempt(number: int) -> None:
+            client = MarkerClient(self.runtime, timeout=20.0)
+            start.wait(timeout=10)
+            time.sleep(stagger * number)
+            claim = client.claim(JOB, SLOT)
+            with lock:
+                results.append((claim.decision, claim.status, claim.local_marker))
+
+        threads = [threading.Thread(target=attempt, args=(n,)) for n in range(count)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=30)
+        self.assertEqual(len(results), count)
+        return results
+
+    def test_two_overlapping_claims_one_failing_at_the_bucket_deliver_once(self) -> None:
+        # The first upload succeeds slowly, the second would fail: the reviewer's ordering.
+        self.start_service(_SlowThenFailingBucket(0.3))
+        results = self.run_together(2, stagger=0.1)
+        delivering = [item for item in results if item[0] != "skip"]
+        self.assertEqual(delivering, [("deliver", "created", "created")], results)
+        self.assertEqual(self.claim_puts(), 1, "the follower never asked for the bucket marker")
+
+    def test_concurrent_claims_with_bucket_faults_deliver_exactly_once(self) -> None:
+        for faults in (0, 1, 6, 12):
+            with self.subTest(faults=faults):
+                self.stop_service()
+                shutil.rmtree(self.runtime, ignore_errors=True)
+                self.start_service(fakes.MemoryBucket())
+                self.bucket.fail_next(faults, ops=("put",))
+                results = self.run_together(12)
+                delivering = [item[0] for item in results if item[0] != "skip"]
+                self.assertEqual(len(delivering), 1, results)
+                self.assertEqual(delivering, ["deliver" if faults == 0 else "deliver_degraded"])
+                self.assertEqual([item[2] for item in results].count("created"), 1)
+                self.assertEqual(self.claim_puts(), 1)
+
+    def test_a_follower_does_not_take_the_bucket_marker_from_a_holder_in_flight(self) -> None:
+        # If the follower claimed in the bucket, the holder would be told
+        # exists_unconfirmed and nobody would deliver.
+        bucket = _SlowThenFailingBucket(0.5)
+        self.start_service(bucket)
+        holder: list[tuple[str, str]] = []
+
+        def hold() -> None:
+            claim = MarkerClient(self.runtime, timeout=20.0).claim(JOB, SLOT)
+            holder.append((claim.decision, claim.status))
+
+        thread = threading.Thread(target=hold)
+        thread.start()
+        self.assertTrue(bucket.first_upload_started.wait(10))
+        self.assertEqual(self.row(), ("exists", "unclaimed", "skip", False))
+        thread.join(timeout=20)
+        self.assertEqual(holder, [("deliver", "created")])
+
+
+class RuntimeDirectoryTests(unittest.TestCase):
+    """The service never changes a directory it did not create."""
+
+    def setUp(self) -> None:
+        self.root = short_dir(self)
+        self.log = io.StringIO()
+        self.store = MarkerStore(fakes.MemoryBucket(), P, time.time, "boot-dir")
+
+    def service_in(self, directory: Path) -> MarkerService:
+        service = MarkerService(
+            directory / "a3-state.sock", self.store, logger=JsonLogger(self.log)
+        )
+        self.addCleanup(service.stop)
+        return service
+
+    def last_start(self) -> dict[str, object]:
+        return [item for item in json_lines(self.log.getvalue()) if item.get("event")][-1]
+
+    def test_a_new_directory_is_created_private(self) -> None:
+        runtime = self.root / "a" / "rt"
+        self.assertTrue(self.service_in(runtime).start())
+        self.assertEqual(stat.S_IMODE(os.stat(runtime).st_mode), 0o700)
+
+    def test_an_existing_shared_directory_is_refused_and_left_as_it_is(self) -> None:
+        for mode in (0o1777, 0o755, 0o750, 0o701):
+            with self.subTest(mode=oct(mode)):
+                shared = self.root / f"shared-{mode:o}"
+                shared.mkdir()
+                (shared / "someone-else.tmp").write_bytes(b"x")
+                os.chmod(shared, mode)
+                service = self.service_in(shared)
+                self.assertFalse(service.start())
+                self.assertEqual(stat.S_IMODE(os.stat(shared).st_mode), mode)
+                self.assertFalse(os.path.lexists(shared / "a3-state.sock"))
+                line = self.last_start()
+                self.assertEqual(
+                    (line["event"], line["ok"], line["error"]),
+                    ("service_start", False, "runtime_dir_not_private"),
+                )
+                # A job is not blocked: it gets the degraded answer.
+                claim = MarkerClient(shared).claim(JOB, SLOT)
+                self.assertEqual(claim.decision, "deliver_degraded")
+                self.assertEqual(stat.S_IMODE(os.stat(shared).st_mode), mode)
+
+    def test_an_existing_private_directory_of_this_user_is_used(self) -> None:
+        runtime = self.root / "rt"
+        os.mkdir(runtime, 0o700)
+        first = self.service_in(runtime)
+        self.assertTrue(first.start())
+        first.stop()
+        self.assertTrue(self.service_in(runtime).start(), "the directory of an earlier run")
+
+    def test_a_symbolic_link_or_a_file_is_refused(self) -> None:
+        target = self.root / "target"
+        os.mkdir(target, 0o700)
+        link = self.root / "link"
+        os.symlink(target, link)
+        self.assertFalse(self.service_in(link).start())
+        self.assertEqual(self.last_start()["error"], "runtime_dir_not_private")
+        plain = self.root / "plain"
+        plain.write_bytes(b"")
+        os.chmod(plain, 0o600)
+        self.assertFalse(self.service_in(plain).start())
+        self.assertEqual(os.listdir(target), [])
+
+    def test_a_job_that_runs_first_leaves_a_directory_the_service_accepts(self) -> None:
+        runtime = self.root / "b" / "rt"
+        self.assertEqual(MarkerClient(runtime).claim(JOB, SLOT).decision, "deliver_degraded")
+        self.assertEqual(stat.S_IMODE(os.stat(runtime).st_mode), 0o700)
+        self.assertTrue(self.service_in(runtime).start())
 
 
 class MarkerCliTests(ServiceCase):

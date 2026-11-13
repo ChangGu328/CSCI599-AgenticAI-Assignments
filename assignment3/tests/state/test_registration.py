@@ -27,6 +27,7 @@ if _SRC not in sys.path:
     sys.path.insert(0, _SRC)
 
 from a3_state import registration  # noqa: E402
+from a3_state.logs import JsonLogger  # noqa: E402
 from a3_state.registration import (  # noqa: E402
     AUTHORED_FIELDS,
     REQUIRED_JOB_NAMES,
@@ -828,6 +829,60 @@ class LoggingTests(unittest.TestCase):
         for spec in default_job_specs():
             self.assertNotIn(spec.prompt, text)
         self.assertNotIn("older prompt text", text)
+
+    def test_the_real_logger_keeps_every_field_of_a_registration_line(self) -> None:
+        # The structured logger drops any field that is not in its allowlist, so a
+        # field name it does not know would vanish without a trace.
+        api = FakeCronApi()
+        api.seed(default_job_specs()[0], prompt="older prompt text")
+        api.seed(default_job_specs()[0])
+        api.fail_on.add("create")
+        stream = io.StringIO()
+
+        report = register_jobs(api, default_job_specs(), logger=JsonLogger(stream))
+
+        lines = [json.loads(line) for line in stream.getvalue().splitlines()]
+        self.assertEqual({line["kind"] for line in lines}, {"registration"})
+        self.assertEqual({line["component"] for line in lines}, {"a3-state"})
+        jobs = [line for line in lines if line["event"] == "job"]
+        self.assertEqual(
+            [line["action"] for line in jobs], ["updated", "removed_duplicate", "error", "error"]
+        )
+        updated = jobs[0]
+        self.assertEqual(updated["job"], default_job_specs()[0].name)
+        self.assertEqual(updated["job_id"], report.updated[0].job_id)
+        self.assertTrue(updated["job_id"])
+        self.assertEqual(updated["fields"], ["prompt"], "names of the changed fields only")
+        failed = jobs[2]
+        self.assertEqual((failed["stage"], failed["error_type"]), ("create", "ValueError"))
+        self.assertEqual(failed["job_id"], "")
+        summary = lines[-1]
+        self.assertEqual(
+            {name: summary[name] for name in ("created", "updated", "unchanged", "removed")},
+            {"created": 0, "updated": 1, "unchanged": 0, "removed": 1},
+        )
+        self.assertEqual(
+            (summary["errors"], summary["paused"], summary["outcome"]), (2, 0, "errors")
+        )
+        for line in lines:
+            self.assertNotIn("jobId", line)
+            self.assertNotIn("errorType", line)
+        self.assertNotIn("older prompt text", stream.getvalue())
+        for spec in default_job_specs():
+            self.assertNotIn(spec.prompt, stream.getvalue())
+
+    def test_a_kept_paused_job_is_logged_with_its_id(self) -> None:
+        api = FakeCronApi()
+        spec = default_job_specs()[0]
+        paused_id = api.seed(spec, enabled=False, state="paused")
+        stream = io.StringIO()
+
+        register_jobs(api, (spec,), logger=JsonLogger(stream))
+
+        lines = [json.loads(line) for line in stream.getvalue().splitlines()]
+        kept = [line for line in lines if line.get("action") == "paused_kept"]
+        self.assertEqual([(line["job"], line["job_id"]) for line in kept], [(spec.name, paused_id)])
+        self.assertEqual(lines[-1]["paused"], 1)
 
     def test_an_error_line_names_the_exception_type_but_not_its_text(self) -> None:
         api = FakeCronApi()

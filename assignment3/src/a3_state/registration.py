@@ -366,7 +366,7 @@ class _Run:
         self.log(
             event="job",
             job=result.name,
-            jobId=result.job_id,
+            job_id=result.job_id,
             action=action,
             fields=list(result.fields),
         )
@@ -385,10 +385,10 @@ class _Run:
         self.log(
             event="job",
             job=name,
-            jobId=job_id,
+            job_id=job_id,
             action="error",
             stage=stage,
-            errorType=type(exc).__name__,
+            error_type=type(exc).__name__,
         )
 
     def report(self) -> RegistrationReport:
@@ -454,7 +454,7 @@ def _reconcile(api: CronApi, spec: JobSpec, matches: list[Mapping[str, Any]], ru
         run.done(run.unchanged, "unchanged", JobResult(spec.name, keeper_id))
     if _is_paused(keeper):
         run.paused.append(spec.name)
-        run.log(event="job", job=spec.name, jobId=keeper_id, action="paused_kept")
+        run.log(event="job", job=spec.name, job_id=keeper_id, action="paused_kept")
 
     # Duplicates are removed even when the update above failed: two live jobs
     # with one name mean two deliveries.

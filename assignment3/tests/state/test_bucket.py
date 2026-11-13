@@ -424,6 +424,10 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(settings.min_interval_seconds, 15.0)
         self.assertEqual(settings.max_interval_seconds, 300.0)
         self.assertEqual(settings.shutdown_timeout_seconds, 30.0)
+        self.assertEqual(settings.restore_wait_seconds, 60.0)
+        self.assertEqual(
+            settings.restore_record_path, default_runtime_dir() / "restore-result.json"
+        )
         self.assertEqual(settings.http_timeout_seconds, 20.0)
         self.assertEqual(settings.keep_snapshots, 20)
         self.assertEqual(settings.extra_files, ())

@@ -17,23 +17,36 @@ import json
 import os
 import shutil
 import signal
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import threading
 import time
 import unittest
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from functools import partial
 from pathlib import Path
 from typing import IO
 from unittest import mock
 
-from a3_state import policy
+from a3_state import policy, snapshot
 from a3_state.__main__ import main
 from a3_state.bucket import Bucket, GcsBucket, MetadataTokenProvider, make_user_agent
 from a3_state.config import Settings
 from a3_state.logs import JsonLogger
 from a3_state.markers import MarkerStore
+from a3_state.restore import (
+    OUTCOME_NONE,
+    OUTCOME_RESTORED,
+    RestoreRecord,
+    RestoreReport,
+    load_restore_record,
+    restore_latest,
+    write_restore_record,
+)
+from a3_state.retention import DEFAULT_GRACE_SECONDS
+from a3_state.seed import seed_profile
 from a3_state.service import MarkerClient
 from a3_state.snapshot import Manifest, blob_key, latest_manifest, load_manifest, sha256_hex
 from a3_state.sync import SyncDaemon, changed_paths
@@ -114,6 +127,8 @@ def child_env(
         "A3_STATE_MAX_INTERVAL_SECONDS": "1",
         "A3_STATE_SHUTDOWN_TIMEOUT_SECONDS": "20",
         "A3_STATE_HTTP_TIMEOUT_SECONDS": "30",
+        # A test of an outage must not sit out the default restore wait.
+        "A3_STATE_RESTORE_WAIT_SECONDS": "0",
     }
     env.update(server_env)
     env.update(overrides)
@@ -199,8 +214,9 @@ class RulesCase(unittest.TestCase):
         env["A3_STATE_EXTRA_FILES"] = f"node={self.extra}"
         self.settings = fakes.make_settings(self.home, self.runtime, env)
         self.assertEqual(self.settings.problems, ())
-        self.bucket = fakes.MemoryBucket()
         self.clock = fakes.ManualClock()
+        # The bucket shares the manual clock, so the age of an object is what the test says.
+        self.bucket = fakes.MemoryBucket(self.clock)
         self.log = io.StringIO()
         self.daemon = self.make_daemon()
 
@@ -423,10 +439,25 @@ class SyncRulesTests(RulesCase):
             manifest = load_manifest(self.bucket, P, snapshot_id)
             assert manifest is not None
             wanted |= {blob_key(P, digest) for digest in manifest.digests()}
-        self.assertEqual(set(self.bucket.names(f"{P}/blobs/")), wanted)
+        # A blob that nothing uses any more is deleted once it is older than the grace
+        # period (retention.DEFAULT_GRACE_SECONDS), not while it is young.
+        self.assertLess(wanted, set(self.bucket.names(f"{P}/blobs/")))
         prunes = events(self.records(), "sync", "prune")
         self.assertEqual(len(prunes), 7)
         self.assertEqual(prunes[-1]["kept_snapshots"], 3)
+        self.assertEqual([item["deleted_blobs"] for item in prunes], [0] * 7)
+        self.clock.advance(DEFAULT_GRACE_SECONDS + 1)
+        replace_text(self.home / MEMORY, "The version written an hour later.")
+        late = self.daemon.poll_once()
+        assert late is not None
+        self.assertTrue(late.ok)
+        wanted = set()
+        for snapshot_id in self.manifests():
+            manifest = load_manifest(self.bucket, P, snapshot_id)
+            assert manifest is not None
+            wanted |= {blob_key(P, digest) for digest in manifest.digests()}
+        self.assertEqual(set(self.bucket.names(f"{P}/blobs/")), wanted)
+        self.assertEqual(events(self.records(), "sync", "prune")[-1]["deleted_blobs"], 5)
 
     def test_a_failing_prune_does_not_fail_the_snapshot(self) -> None:
         self.first_snapshot()
@@ -538,6 +569,476 @@ class SyncRulesTests(RulesCase):
         (self.home / "logs/gateway.log").write_bytes(b"more log lines")
         self.assertNotIn("logs/gateway.log", self.daemon.fingerprint())
         self.assertNotIn("memories/MEMORY.md.lock", self.daemon.fingerprint())
+
+
+class LineageCase(RulesCase):
+    """Several container lifetimes on one bucket: a home and a runtime directory each."""
+
+    LEARNED = "Learned in the first life: the review moved to Thursday."
+
+    def life(self, name: str, env: Mapping[str, str] | None = None) -> Settings:
+        """Settings of a new container: an empty disk and a runtime directory of its own."""
+        values = dict(self.ENV)
+        values.update(env or {})
+        return fakes.make_settings(
+            self.root / name / "hermes-home", self.root / name / "rt", values
+        )
+
+    def restore(self, settings: Settings) -> RestoreReport:
+        return restore_latest(settings, self.bucket, logger=JsonLogger(self.log), clock=self.clock)
+
+    def seed(self, settings: Settings) -> None:
+        """What ``python -m a3_state seed`` does at boot: the profile files where absent."""
+        profile = self.root / "profile"
+        if not profile.exists():
+            (profile / "memories").mkdir(parents=True)
+            (profile / "SOUL.md").write_text("A synthetic persona.\n", encoding="ascii")
+            (profile / "memories" / "USER.md").write_text("Seed user.\n", encoding="ascii")
+            (profile / "memories" / "MEMORY.md").write_text("Seed memory.\n", encoding="ascii")
+        report = seed_profile(settings.home, profile)
+        self.assertEqual(report.errors, ())
+
+    def daemon_for(self, settings: Settings) -> SyncDaemon:
+        return SyncDaemon(settings, self.bucket, JsonLogger(self.log), self.clock)
+
+    def first_life(self) -> str:
+        """Life 1: a learned fact is in the newest complete snapshot. Returns its id."""
+        replace_text(self.home / MEMORY, self.LEARNED)
+        self.first_snapshot()
+        return self.manifests()[0]
+
+    def deletes(self) -> list[str]:
+        return [name for op, name in self.bucket.writes() if op == "delete"]
+
+    def memory_after_a_fresh_restore(self, name: str) -> tuple[RestoreReport, str]:
+        settings = self.life(name)
+        report = self.restore(settings)
+        path = settings.home / MEMORY
+        return report, path.read_text(encoding="utf-8") if path.exists() else ""
+
+
+class LineageGateTests(LineageCase):
+    @staticmethod
+    def is_get_of(wanted: str, op: str, name: str) -> bool:
+        return op == "get" and name == wanted
+
+    def test_an_outage_at_boot_then_recovery_never_shadows_the_learned_memory(self) -> None:
+        learned_id = self.first_life()
+        self.bucket.unavailable = True
+        second = self.life("life2")
+        report = self.restore(second)
+        self.assertEqual((report.outcome, report.reason), (OUTCOME_NONE, "bucket_unavailable"))
+        self.seed(second)
+        self.assertTrue((second.home / MEMORY).exists(), "the seeded home is not empty")
+        daemon = self.daemon_for(second)
+        down = daemon.poll_once()
+        assert down is not None
+        self.assertEqual(down.error, "bucket_unavailable")
+
+        self.bucket.unavailable = False
+        self.bucket.clear_logs()
+        self.clock.advance(15)
+        blocked = daemon.poll_once()
+        assert blocked is not None
+        self.assertEqual((blocked.ok, blocked.error), (False, "restore_not_applied"))
+        for trigger in ("request", "shutdown"):
+            with self.subTest(trigger=trigger):
+                forced = daemon.poll_once(force=True, trigger=trigger)
+                assert forced is not None
+                self.assertEqual((forced.ok, forced.error), (False, "restore_not_applied"))
+                self.assertEqual(daemon._describe(forced)["status"], "blocked")
+        attempts = 0
+        for _ in range(400):  # twenty simulated minutes of polling
+            self.clock.advance(3)
+            attempts += daemon.poll_once() is not None
+        self.assertLessEqual(attempts, 12, "blocked attempts back off")
+        self.assertEqual(self.manifests(), [learned_id], "no snapshot of the seed-only home")
+        self.assertEqual(self.bucket.writes(), [], "nothing written and nothing pruned")
+        status = daemon.status()
+        self.assertEqual(
+            (status["blocked"], status["blocked_reason"], status["pending"]),
+            (True, "restore_not_applied", True),
+        )
+        lines = events(self.records(), "sync", "snapshot_blocked")
+        self.assertGreaterEqual(len(lines), 2)
+        self.assertLessEqual(len(lines), attempts + 1, "at most one line per blocked attempt")
+        self.assertEqual(
+            (lines[0]["reason"], lines[0]["error"], lines[0]["snapshot_id"], lines[0]["blocked"]),
+            ("restore_not_applied", "bucket_unavailable", learned_id, True),
+        )
+
+        report, memory = self.memory_after_a_fresh_restore("life3")
+        self.assertEqual((report.outcome, report.snapshot_id), (OUTCOME_RESTORED, learned_id))
+        self.assertEqual(memory, self.LEARNED, "the learned fact survives the outage at boot")
+
+    def test_a_missing_stale_or_unreadable_record_blocks_the_writer(self) -> None:
+        learned_id = self.first_life()
+        stale = "20200101T000000Z-abcdef"
+        self.assertLess(stale, learned_id)
+        cases: dict[str, bytes | None] = {
+            "missing": None,
+            "unreadable": b"{not json",
+            "wrong shape": json.dumps({"schema": 1, "outcome": "restored"}).encode("ascii"),
+        }
+        for name, content in cases.items():
+            with self.subTest(case=name):
+                settings = self.life("case-" + name.replace(" ", "-"))
+                self.seed(settings)
+                if content is not None:
+                    settings.runtime_dir.mkdir(parents=True)
+                    settings.restore_record_path.write_bytes(content)
+                result = self.daemon_for(settings).poll_once()
+                assert result is not None
+                self.assertEqual(result.error, "restore_not_applied")
+        with self.subTest(case="stale"):
+            settings = self.life("case-stale")
+            self.seed(settings)
+            earlier = RestoreRecord(
+                outcome=OUTCOME_RESTORED, snapshot_id=stale, head=stale, prune_allowed=True
+            )
+            self.assertTrue(write_restore_record(settings, earlier))
+            result = self.daemon_for(settings).poll_once()
+            assert result is not None
+            self.assertEqual(result.error, "restore_not_applied")
+        self.assertEqual(self.manifests(), [learned_id])
+        self.assertEqual(self.deletes(), [])
+
+    def test_restore_removes_the_record_of_an_earlier_boot_before_it_starts(self) -> None:
+        learned_id = self.first_life()
+        settings = self.life("life2")
+        self.assertEqual(self.restore(settings).outcome, OUTCOME_RESTORED)
+        record = load_restore_record(settings)
+        assert record is not None
+        self.assertEqual(
+            (record.outcome, record.head, record.prune_allowed, record.written_by),
+            (OUTCOME_RESTORED, learned_id, True, "restore"),
+        )
+        self.bucket.unavailable = True
+        self.assertEqual(self.restore(settings).reason, "bucket_unavailable")
+        record = load_restore_record(settings)
+        assert record is not None
+        self.assertEqual(
+            (record.outcome, record.head, record.prune_allowed), (OUTCOME_NONE, "", False)
+        )
+        with mock.patch("a3_state.restore.write_restore_record", return_value=False):
+            self.restore(settings)
+        self.assertIsNone(load_restore_record(settings), "a stale record never survives a run")
+
+    def test_the_first_boot_on_an_empty_bucket_snapshots_the_seeded_home(self) -> None:
+        settings = self.life("first-ever")
+        report = self.restore(settings)
+        self.assertEqual((report.outcome, report.reason), (OUTCOME_NONE, "no_snapshot_found"))
+        self.seed(settings)
+        daemon = self.daemon_for(settings)
+        result = daemon.poll_once()
+        assert result is not None
+        self.assertTrue(result.ok, result.error)
+        self.assertEqual(len(self.manifests()), 1)
+        self.assertEqual(daemon.status()["blocked"], False)
+        self.assertEqual(len(events(self.records(), "sync", "prune")), 1, "prune runs as before")
+        record = load_restore_record(settings)
+        assert record is not None
+        self.assertEqual(record.head, self.manifests()[0], "the home descends from its own copy")
+
+    def test_no_restore_and_an_empty_bucket_is_not_blocked(self) -> None:
+        # No record at all (no restore ran): safe only because nothing can be shadowed.
+        self.assertIsNone(load_restore_record(self.settings))
+        self.first_snapshot()
+        gate = events(self.records(), "sync", "snapshot_gate")
+        self.assertEqual((gate[0]["outcome"], gate[0]["reason"]), ("open", "no_restore_record"))
+        record = load_restore_record(self.settings)
+        assert record is not None
+        self.assertEqual((record.written_by, record.head), ("sync", self.manifests()[0]))
+        # A daemon started again in the same container (same runtime directory) goes on.
+        replace_text(self.home / MEMORY, "After the daemon came back.")
+        again = self.make_daemon().poll_once()
+        assert again is not None
+        self.assertTrue(again.ok, again.error)
+
+    def test_a_restored_boot_writes_and_prunes_as_before(self) -> None:
+        learned_id = self.first_life()
+        second = self.life("life2")
+        self.assertEqual(self.restore(second).snapshot_id, learned_id)
+        replace_text(second.home / MEMORY, self.LEARNED + " And a second fact.")
+        daemon = self.daemon_for(second)
+        result = daemon.poll_once()
+        assert result is not None
+        self.assertTrue(result.ok, result.error)
+        self.assertEqual(result.uploaded_blobs, 1)
+        self.assertEqual(len(events(self.records(), "sync", "prune")), 2)
+        report, memory = self.memory_after_a_fresh_restore("life3")
+        self.assertEqual(report.snapshot_id, result.snapshot_id)
+        self.assertEqual(memory, self.LEARNED + " And a second fact.")
+
+    def test_a_partly_unread_restore_does_not_shadow_the_newer_snapshot(self) -> None:
+        self.first_life()
+        newer_text = self.LEARNED + " NEW FACT of the second snapshot."
+        replace_text(self.home / MEMORY, newer_text)
+        self.clock.advance(15)
+        second = self.daemon.poll_once()
+        assert second is not None and second.ok
+        older_id, newer_id = self.manifests()
+        faults = {
+            "blob": blob_key(P, sha256_hex(newer_text.encode("utf-8"))),
+            "manifest": f"{P}/snapshots/{newer_id}/manifest.json",
+        }
+        for name, broken in faults.items():
+            with self.subTest(fault=name):
+                self.bucket.fail_when(partial(self.is_get_of, broken))
+                settings = self.life("partial-" + name)
+                report = self.restore(settings)
+                self.assertEqual((report.outcome, report.snapshot_id), (OUTCOME_RESTORED, older_id))
+                self.assertEqual(
+                    [(item.snapshot_id, item.reason) for item in report.skipped],
+                    [(newer_id, "bucket_unavailable")],
+                )
+                record = load_restore_record(settings)
+                assert record is not None
+                self.assertEqual((record.head, record.unread), (older_id, (newer_id,)))
+                self.bucket.fail_when(None)
+                daemon = self.daemon_for(settings)
+                for _ in range(3):
+                    self.clock.advance(400)
+                    blocked = daemon.poll_once(force=True)
+                    assert blocked is not None
+                    self.assertEqual(blocked.error, "restore_not_applied")
+                self.assertEqual(self.manifests(), [older_id, newer_id])
+                report, memory = self.memory_after_a_fresh_restore("after-" + name)
+                self.assertEqual(report.snapshot_id, newer_id)
+                self.assertEqual(memory, newer_text, "the newer snapshot was never superseded")
+
+    def test_no_complete_snapshot_the_daemon_writes_but_never_prunes(self) -> None:
+        damaged_id = self.first_life()
+        damaged = self.newest()
+        entry = damaged.entry("SOUL.md")
+        assert entry is not None
+        self.bucket.corrupt(blob_key(P, entry.sha256))
+        settings = self.life("life2", {"A3_STATE_KEEP_SNAPSHOTS": "1"})
+        report = self.restore(settings)
+        self.assertEqual((report.outcome, report.reason), (OUTCOME_NONE, "no_complete_snapshot"))
+        self.seed(settings)
+        daemon = self.daemon_for(settings)
+        self.bucket.clear_logs()
+        for number in range(4):
+            replace_text(settings.home / MEMORY, f"Version {number} after the damaged boot.")
+            self.clock.advance(20)
+            result = daemon.poll_once()
+            assert result is not None
+            self.assertTrue(result.ok, result.error)
+        self.assertEqual(len(self.manifests()), 5, "keep is 1, and still nothing was removed")
+        self.assertIn(damaged_id, self.manifests())
+        self.assertEqual(self.deletes(), [])
+        self.assertEqual(events(self.records(), "sync", "prune")[1:], [], "only life 1 pruned")
+        skipped = events(self.records(), "sync", "prune_skipped")
+        self.assertEqual([item["reason"] for item in skipped], ["no_complete_snapshot"])
+        # A daemon restarted in the same container keeps the rule for that boot.
+        replace_text(settings.home / MEMORY, "Version after the daemon restart.")
+        again = self.daemon_for(settings).poll_once()
+        assert again is not None
+        self.assertTrue(again.ok, again.error)
+        self.assertEqual(self.deletes(), [])
+
+    def test_the_block_ends_when_nothing_is_left_to_shadow(self) -> None:
+        learned_id = self.first_life()
+        settings = self.life("life2")
+        self.seed(settings)
+        daemon = self.daemon_for(settings)
+        blocked = daemon.poll_once()
+        assert blocked is not None
+        self.assertEqual(blocked.error, "restore_not_applied")
+        self.bucket.remove_raw(f"{P}/snapshots/{learned_id}/manifest.json")
+        self.clock.advance(15)
+        result = daemon.poll_once()
+        assert result is not None
+        self.assertTrue(result.ok, result.error)
+        status = daemon.status()
+        self.assertEqual((status["blocked"], status["blocked_reason"]), (False, ""))
+        gate = events(self.records(), "sync", "snapshot_gate")
+        self.assertEqual(gate[-1]["outcome"], "unblocked")
+        self.assertEqual(self.deletes(), [], "no record of a restore: nothing is pruned")
+
+    def test_the_blocked_line_is_logged_at_most_once_per_minimum_interval(self) -> None:
+        self.first_life()
+        settings = self.life("life2")
+        self.seed(settings)
+        daemon = self.daemon_for(settings)
+        for _ in range(50):
+            forced = daemon.poll_once(force=True)
+            assert forced is not None
+            self.assertEqual(forced.error, "restore_not_applied")
+        self.assertEqual(len(events(self.records(), "sync", "snapshot_blocked")), 1)
+        self.clock.advance(15)
+        daemon.poll_once(force=True)
+        self.assertEqual(len(events(self.records(), "sync", "snapshot_blocked")), 2)
+
+
+class PartialSnapshotTests(RulesCase):
+    """A file that could not be captured stays pending and is tried again."""
+
+    def commit_row(self, text: str) -> None:
+        connection = sqlite3.connect(str(self.home / "state.db"))
+        try:
+            connection.execute("INSERT INTO notes (body) VALUES (?)", (text,))
+            connection.commit()
+        finally:
+            connection.close()
+
+    def state_db_digest(self) -> str:
+        entry = self.newest().entry("state.db")
+        assert entry is not None
+        return entry.sha256
+
+    def test_a_database_carried_forward_is_retried_until_it_is_copied(self) -> None:
+        self.first_snapshot()
+        before = self.state_db_digest()
+        self.commit_row("committed just before the spool broke")
+        self.clock.advance(15)
+        with mock.patch("a3_state.snapshot._prepare_spool", return_value=False):
+            carried = self.daemon.poll_once()
+            assert carried is not None
+            self.assertTrue(carried.ok)
+            self.assertEqual(carried.carried_forward, len(fakes.SQLITE_FILES))
+            status = self.daemon.status()
+            self.assertEqual((status["pending"], status["uncaptured"]), (True, 3))
+            self.assertEqual(self.daemon._describe(carried)["status"], "partial")
+            # A request or the final snapshot tries again; it does not answer "unchanged".
+            forced = self.daemon.poll_once(force=True, trigger="shutdown")
+            assert forced is not None, "a forced poll must attempt the uncaptured file"
+            self.assertEqual(self.daemon._outcome_of(forced), "partial")
+            self.assertIsNone(self.daemon.poll_once(), "an ordinary poll waits for the backoff")
+        self.assertEqual(self.state_db_digest(), before, "the bucket still has the old database")
+        self.assertTrue(self.daemon.status()["pending"])
+        self.assertEqual(len(self.manifests()), 1, "no manifest that only repeats the old copy")
+
+        self.clock.advance(120)
+        copied = self.daemon.poll_once()
+        assert copied is not None
+        self.assertTrue(copied.ok)
+        self.assertEqual((copied.carried_forward, copied.uploaded_blobs), (0, 1))
+        self.assertNotEqual(self.state_db_digest(), before)
+        status = self.daemon.status()
+        self.assertEqual((status["pending"], status["uncaptured"], status["queued"]), (False, 0, 0))
+        self.assertIsNone(self.daemon.poll_once(force=True))
+        partial = events(self.records(), "sync", "snapshot_partial")
+        self.assertEqual([item["uncaptured"] for item in partial], [3, 3])
+
+        target = fakes.make_settings(self.root / "t" / "hermes-home", self.root / "t" / "rt")
+        report = restore_latest(target, self.bucket, logger=None, clock=self.clock)
+        self.assertEqual(report.outcome, OUTCOME_RESTORED)
+        rows = fakes.db_rows(target.home / "state.db")
+        self.assertEqual(rows[-1][1], "committed just before the spool broke")
+
+    def test_a_persistent_fault_backs_off_and_does_not_churn_the_retention_window(self) -> None:
+        self.first_snapshot()
+        good_id = self.manifests()[0]
+        (self.home / "cron" / "executions.db").write_bytes(b"this is not a database " * 64)
+        attempts = 0
+        for _ in range(1200):  # one simulated hour, a poll every 3 seconds
+            self.clock.advance(3)
+            attempts += self.daemon.poll_once() is not None
+        self.assertGreaterEqual(attempts, 3)
+        self.assertLessEqual(attempts, 3600 // 120 + 4, "the wait grows up to the maximum interval")
+        self.assertEqual(self.manifests(), [good_id], "keep is 3 and the good snapshot is still it")
+        self.assertTrue(self.daemon.status()["pending"])
+        self.assertEqual([name for op, name in self.bucket.writes() if op == "delete"], [])
+
+        # Another file still goes out after the minimum interval, not after the backoff.
+        replace_text(self.home / MEMORY, "Told while the cron database was broken.")
+        self.clock.advance(15)
+        result = self.daemon.poll_once()
+        assert result is not None
+        self.assertTrue(result.ok)
+        self.assertEqual((result.uploaded_blobs, result.carried_forward), (1, 1))
+        entry = self.newest().entry(MEMORY)
+        assert entry is not None
+        self.assertEqual(entry.sha256, sha256_hex(b"Told while the cron database was broken."))
+        self.assertEqual(self.daemon._describe(result)["status"], "partial")
+        self.assertIn(good_id, self.manifests())
+
+    def test_an_unstable_plain_file_is_retried_too(self) -> None:
+        self.first_snapshot()
+        real = snapshot._stable_read
+
+        def unstable(path: Path) -> tuple[bytes, int] | str:
+            return "unstable" if path.name == "MEMORY.md" else real(path)
+
+        replace_text(self.home / MEMORY, "Torn while the snapshot read it.")
+        self.clock.advance(15)
+        with mock.patch.object(snapshot, "_stable_read", unstable):
+            carried = self.daemon.poll_once()
+            assert carried is not None
+            self.assertTrue(carried.ok)
+            self.assertEqual(carried.carried_forward, 1)
+        self.assertEqual(
+            (self.daemon.status()["pending"], self.daemon.status()["uncaptured"]), (True, 1)
+        )
+        self.clock.advance(15)
+        copied = self.daemon.poll_once()
+        assert copied is not None
+        self.assertEqual((copied.ok, copied.uploaded_blobs, copied.carried_forward), (True, 1, 0))
+        entry = self.newest().entry(MEMORY)
+        assert entry is not None
+        self.assertEqual(entry.sha256, sha256_hex(b"Torn while the snapshot read it."))
+        self.assertFalse(self.daemon.status()["pending"])
+
+
+class _HookedBucket(fakes.MemoryBucket):
+    """A MemoryBucket that runs a hook once, just before one manifest is stored."""
+
+    def __init__(self, clock: fakes.ManualClock) -> None:
+        super().__init__(clock)
+        self.before_manifest: Callable[[], None] | None = None
+
+    def put(self, name: str, data: bytes, *, create_only: bool = False) -> None:
+        hook = self.before_manifest
+        if hook is not None and name.endswith("/manifest.json"):
+            self.before_manifest = None
+            hook()
+        super().put(name, data, create_only=create_only)
+
+
+class TwoWritersTests(LineageCase):
+    def test_prune_of_one_writer_spares_the_blobs_of_a_snapshot_in_flight(self) -> None:
+        bucket = _HookedBucket(self.clock)
+        self.bucket = bucket
+        writer_a = self.make_daemon()
+        first = writer_a.poll_once()
+        assert first is not None and first.ok
+        second = self.life("writer-b")
+        self.assertEqual(self.restore(second).outcome, OUTCOME_RESTORED)
+        writer_b = self.daemon_for(second)
+        learned = "B learned X while A was still running."
+        replace_text(second.home / MEMORY, learned)
+
+        def a_snapshots_and_prunes() -> None:
+            replace_text(self.home / MEMORY, "A wrote this at the same time.")
+            self.clock.advance(20)
+            result = writer_a.poll_once()
+            assert result is not None and result.ok
+
+        bucket.before_manifest = a_snapshots_and_prunes
+        self.clock.advance(20)
+        result = writer_b.poll_once()
+        assert result is not None
+        self.assertTrue(result.ok, result.error)
+        blob = blob_key(P, sha256_hex(learned.encode("utf-8")))
+        self.assertTrue(bucket.exists(blob), "A's prune ran while B's manifest was not there yet")
+        # A saw B's unfinished snapshot; B then saw that A's snapshot is newer than its own.
+        foreign = events(self.records(), "sync", "foreign_writer")
+        self.assertEqual(len(foreign), 2)
+        prunes = events(self.records(), "sync", "prune")
+        self.assertEqual((prunes[1]["reason"], prunes[1]["deleted_blobs"]), ("foreign_writer", 0))
+
+        # B's snapshot is whole. (A's has the later id; without it restore must use B's.)
+        newest = self.manifests()[-1]
+        self.assertNotEqual(newest, result.snapshot_id)
+        bucket.remove_raw(f"{P}/snapshots/{newest}/manifest.json")
+        report, memory = self.memory_after_a_fresh_restore("reader")
+        self.assertEqual(
+            (report.outcome, report.snapshot_id), (OUTCOME_RESTORED, result.snapshot_id)
+        )
+        self.assertEqual([item.reason for item in report.skipped], ["no_manifest"])
+        self.assertEqual(memory, learned)
 
 
 # --- the run loop in a thread, against the fake server --------------------------------------
@@ -773,6 +1274,108 @@ class SyncRunTests(RunCase):
         self.assertEqual(set(after) - set(before), set(), "nothing was created in the home")
         started = events(self.records(), "sync", "service_start")
         self.assertEqual(started[0]["error"], "runtime_dir_inside_home")
+
+
+class BlockedDaemonRunTests(RunCase):
+    """Outage while ``restore`` runs, then seed, then the daemon: the real commands (T-MEM-02)."""
+
+    LEARNED = "Learned in the first life: the review moved to Thursday."
+
+    def command(self, *argv: str, env: Mapping[str, str]) -> list[dict[str, object]]:
+        out = io.StringIO()
+        self.assertEqual(main(list(argv), env=env, stdout=out), 0)
+        return json_lines(out.getvalue())
+
+    def test_blocked_after_an_outage_at_boot_markers_work_and_status_says_why(self) -> None:
+        # Life 1: a learned fact reaches the bucket.
+        first = fakes.make_settings(self.home, self.root / "rt1", self.env())
+        replace_text(self.home / MEMORY, self.LEARNED)
+        taken = SyncDaemon(first, fast_bucket(first), None).poll_once()
+        assert taken is not None and taken.ok
+        learned_id = self.manifests()[0]
+
+        # Life 2: an empty disk, and the bucket answers 503 while restore runs.
+        self.home = self.root / "life2" / "hermes-home"
+        env = {"HERMES_HOME": str(self.home), "A3_STATE_RUNTIME_DIR": str(self.runtime)}
+        env.update(self.env(A3_STATE_RESTORE_WAIT_SECONDS="0", A3_STATE_MIN_INTERVAL_SECONDS="0.2"))
+        self.server.set_unavailable(True)
+        restored = events(self.command("restore", env=env), "restore", "restore")[0]
+        self.assertEqual(
+            (restored["outcome"], restored["reason"], restored["degraded"], restored["recorded"]),
+            ("no snapshot restored", "bucket_unavailable", True, True),
+        )
+        profile = self.root / "profile"
+        (profile / "memories").mkdir(parents=True)
+        (profile / "SOUL.md").write_text("A synthetic persona.\n", encoding="ascii")
+        (profile / "memories" / "USER.md").write_text("Seed user.\n", encoding="ascii")
+        (profile / "memories" / "MEMORY.md").write_text("Seed memory.\n", encoding="ascii")
+        seeded = self.command("seed", "--profile-dir", str(profile), env=env)
+        self.assertEqual(seeded[-1]["kind"], "seed")
+        self.assertTrue((self.home / MEMORY).exists())
+        self.server.set_unavailable(False)
+        self.server.clear_requests()
+
+        daemon = self.start(A3_STATE_MIN_INTERVAL_SECONDS="0.2", A3_STATE_MAX_INTERVAL_SECONDS="1")
+        blocked = fakes.wait_until(
+            lambda: len(events(self.records(), "sync", "snapshot_blocked")) >= 2, 20.0
+        )
+        self.assertTrue(blocked, self.log.getvalue())
+        line = events(self.records(), "sync", "snapshot_blocked")[0]
+        self.assertEqual(
+            (line["reason"], line["error"], line["snapshot_id"]),
+            ("restore_not_applied", "bucket_unavailable", learned_id),
+        )
+        self.assertEqual(daemon.status()["blocked"], True)
+
+        # Markers are create-only objects of their own: they are served as always.
+        client = MarkerClient(self.runtime, timeout=10.0)
+        claim = client.claim("a3-briefing", "2026-11-17T08-00")
+        self.assertEqual(
+            (claim.status, claim.decision, claim.degraded), ("created", "deliver", False)
+        )
+        self.assertTrue(client.confirm("a3-briefing", "2026-11-17T08-00").ok)
+        again = client.claim("a3-briefing", "2026-11-17T08-00")
+        self.assertEqual(again.decision, "skip")
+
+        status = events(self.command("status", env=env), "config", "status")[0]
+        self.assertEqual(
+            (status["status"], status["blocked"], status["reason"], status["pending"]),
+            ("daemon_running", True, "restore_not_applied", True),
+        )
+        asked = events(self.command("snapshot", env=env), "sync", "snapshot_request")[0]
+        self.assertEqual((asked["status"], asked["reason"]), ("blocked", "restore_not_applied"))
+
+        self.finish()
+        self.assertEqual(self.codes, [0])
+        final = events(self.records(), "shutdown", "final_snapshot")[0]
+        self.assertEqual(final["outcome"], "blocked")
+        self.assertEqual(self.manifests(), [learned_id], "the seed-only home never became newest")
+        written = {item.name for item in self.server.write_requests()}
+        self.assertEqual(
+            written,
+            {
+                f"{P}/markers/a3-briefing/2026-11-17T08-00.claim",
+                f"{P}/markers/a3-briefing/2026-11-17T08-00.done",
+            },
+            "marker objects only: no snapshot object, no blob, no delete",
+        )
+
+        # Life 3: the learned fact is still what a restore brings back.
+        third = fakes.make_settings(
+            self.root / "life3" / "hermes-home", self.root / "rt3", self.server.env()
+        )
+        report = restore_latest(third, fast_bucket(third, "restore"), logger=None)
+        self.assertEqual((report.outcome, report.snapshot_id), (OUTCOME_RESTORED, learned_id))
+        self.assertEqual((third.home / MEMORY).read_text(encoding="utf-8"), self.LEARNED)
+
+    def test_status_without_a_daemon_reports_not_blocked(self) -> None:
+        env = {"HERMES_HOME": str(self.home), "A3_STATE_RUNTIME_DIR": str(self.runtime)}
+        env.update(self.env())
+        status = events(self.command("status", env=env), "config", "status")[0]
+        self.assertEqual(
+            (status["status"], status["blocked"], status["reason"]),
+            ("daemon_not_running", False, ""),
+        )
 
 
 # --- the daemon as a process: signals -------------------------------------------------------

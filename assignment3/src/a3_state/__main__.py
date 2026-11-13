@@ -12,8 +12,9 @@ And for use while the daemon runs:
 - ``snapshot``: ask the daemon for a snapshot now (never writes to the bucket itself);
 - ``marker claim|confirm --job J --slot S [--on-unconfirmed skip|redeliver]``:
   one JSON line with the ``decision``, for a cron script gate;
-- ``status``: settings problems, whether a bucket is configured, the paths, and
-  whether the daemon answers. No secrets.
+- ``status``: settings problems, whether a bucket is configured, the paths,
+  whether the daemon answers, and whether it is blocked from writing snapshots
+  (``blocked`` with the ``reason``). No secrets.
 
 Every command prints JSON log lines and returns 0, whatever is missing or
 broken (bucket, files, settings, daemon). Only an invalid command line returns 2.
@@ -206,6 +207,7 @@ def _marker(settings: Settings, logger: JsonLogger, args: argparse.Namespace) ->
 def _status(settings: Settings, logger: JsonLogger) -> None:
     reply = MarkerClient(settings.runtime_dir, timeout=2.0).status()
     daemon: dict[str, object] = reply if reply is not None else {}
+    uncaptured = daemon.get("uncaptured")
     logger.emit(
         KIND_CONFIG,
         event="status",
@@ -217,6 +219,10 @@ def _status(settings: Settings, logger: JsonLogger) -> None:
         status="daemon_running" if reply is not None else "daemon_not_running",
         pending=daemon.get("pending") is True,
         snapshot_id=str(daemon.get("snapshot_id") or ""),
+        # Blocked: the daemon writes no snapshot (see a3_state.sync); the reason says why.
+        blocked=daemon.get("blocked") is True,
+        reason=str(daemon.get("blocked_reason") or ""),
+        uncaptured=int(uncaptured) if isinstance(uncaptured, int) else 0,
     )
 
 

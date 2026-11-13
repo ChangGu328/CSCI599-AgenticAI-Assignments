@@ -55,7 +55,7 @@ INCLUDED_FILES: tuple[str, ...] = (
     "cron/jobs.json",
     "memories/MEMORY.md",
     "memories/USER.md",
-    "pairing/telegram.json",
+    "platforms/pairing/telegram-approved.json",
     "plugin-data/a3_memory/memory_sources.jsonl",
     "plugin-data/a3_stub/data.db",
     "sessions/sessions.json",
@@ -74,6 +74,7 @@ EXCLUDED_FILES: tuple[str, ...] = (
     "memories/.mem_abc123.tmp",
     "memories/MEMORY.md.bak.1700000000",
     "memories/MEMORY.md.lock",
+    "platforms/other/state.json",
     "plugin-data/a3_memory/memory_sources.jsonl.lock",
     "plugins/p/__init__.py",
     "runs_idempotency.db",
@@ -101,6 +102,9 @@ class MemoryBucket:
 
     - ``unavailable``: when True every call raises ``BucketUnavailable``.
 
+    ``clock`` (default: the real time) gives the ``updated`` time of a stored
+    object; pass the test's manual clock when the age of an object matters.
+
     Logs (copies are returned by the methods of the same name):
 
     - ``calls()``: every call as ``(op, name)`` in order, including failed ones;
@@ -116,7 +120,8 @@ class MemoryBucket:
     - ``corrupt(name)``: flip the stored bytes of an object without logging.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, clock: Callable[[], float] = time.time) -> None:
+        self._clock = clock
         self._lock = threading.RLock()
         self._objects: dict[str, bytes] = {}
         self._meta: dict[str, tuple[int, str]] = {}
@@ -226,7 +231,7 @@ class MemoryBucket:
     def _store(self, name: str, data: bytes) -> None:
         self._generation += 1
         self._objects[name] = data
-        self._meta[name] = (self._generation, _updated_text(time.time()))
+        self._meta[name] = (self._generation, _updated_text(float(self._clock())))
 
     def _enter(self, op: str, name: str) -> None:
         self._calls.append((op, name))
@@ -315,6 +320,19 @@ class _Handler(BaseHTTPRequestHandler):
         self.fake.handle(self, "DELETE")
 
 
+class _FakeHTTPServer(ThreadingHTTPServer):
+    """The HTTP server of the fake.
+
+    The listen backlog is far above the number of clients a test starts at
+    once: with the default of 5 a burst of connections is refused at the
+    socket level, which a test would see as a bucket outage it did not ask for.
+    """
+
+    allow_reuse_address = True
+    daemon_threads = True
+    request_queue_size = 128
+
+
 class FakeGcsServer:
     """A fake Cloud Storage JSON API and metadata server on ``127.0.0.1``. Thread-safe.
 
@@ -376,9 +394,7 @@ class FakeGcsServer:
         if self._server is not None:
             return self
         handler = type("_BoundHandler", (_Handler,), {"fake": self})
-        ThreadingHTTPServer.allow_reuse_address = True
-        server = ThreadingHTTPServer(("127.0.0.1", self._port), handler)
-        server.daemon_threads = True
+        server = _FakeHTTPServer(("127.0.0.1", self._port), handler)
         self._port = int(server.server_address[1])
         thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05})
         thread.daemon = True
@@ -750,7 +766,10 @@ def make_home(root: Path) -> Path:
     _write(home / "cron/admissions/a1.json", json.dumps({"admitted": True}))
     _write(home / "sessions/sessions.json", json.dumps({"sessions": {}}))
     _write(home / "channel_directory.json", json.dumps({"channels": []}))
-    _write(home / "pairing/telegram.json", json.dumps({"paired": []}))
+    # Hermes v0.22.7 keeps pairing approvals in platforms/pairing/<platform>-approved.json
+    # and scaffolds an empty legacy pairing/ directory, which it then does not use.
+    (home / "pairing").mkdir(mode=0o700)
+    _write(home / "platforms/pairing/telegram-approved.json", json.dumps({"1001": {}}))
     _write(home / "plugin-data/a3_memory/memory_sources.jsonl", '{"platform":"telegram"}\n')
     _make_db(home / "state.db", "WAL", 40)
     _make_db(home / "cron/executions.db", "DELETE", 12)
@@ -766,6 +785,7 @@ def make_home(root: Path) -> Path:
     _write(home / "memories/.mem_abc123.tmp", "temporary\n")
     _write(home / "memories/MEMORY.md.bak.1700000000", "old copy\n")
     _write(home / "memories/MEMORY.md.lock", "")
+    _write(home / "platforms/other/state.json", "{}\n")
     _write(home / "plugin-data/a3_memory/memory_sources.jsonl.lock", "")
     _write(home / "plugins/p/__init__.py", '"""Placeholder plugin."""\n')
     _make_db(home / "runs_idempotency.db", "DELETE", 1)
@@ -824,11 +844,14 @@ def make_settings(
     """Settings for a test: explicit home and runtime directory, never the real ones.
 
     ``env`` adds or overrides variables (for example ``FakeGcsServer.env()``).
+    Restore does not wait for a bucket that does not answer unless ``env`` sets
+    ``A3_STATE_RESTORE_WAIT_SECONDS``, so that a test of an outage stays fast.
     """
     values = {
         "HERMES_HOME": str(home),
         "A3_STATE_RUNTIME_DIR": str(runtime_dir),
         "A3_STATE_BUCKET": bucket,
+        "A3_STATE_RESTORE_WAIT_SECONDS": "0",
     }
     if env is not None:
         values.update(env)

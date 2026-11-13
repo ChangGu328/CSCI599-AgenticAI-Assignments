@@ -11,26 +11,32 @@ import dataclasses
 import io
 import json
 import os
+import shutil
+import signal
 import sqlite3
 import stat
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 from a3_state import policy, snapshot
 from a3_state.bucket import open_bucket
-from a3_state.config import Settings
-from a3_state.logs import JsonLogger
+from a3_state.config import Settings, load_settings
+from a3_state.logs import JsonLogger, clean_string
 from a3_state.restore import (
     LOG_TEXT_NONE,
     OUTCOME_NONE,
     OUTCOME_RESTORED,
     RestoreReport,
     SkippedSnapshot,
+    load_restore_record,
     restore_latest,
 )
-from a3_state.retention import prune
+from a3_state.retention import DEFAULT_GRACE_SECONDS, prune, updated_epoch
 from a3_state.snapshot import (
     FileEntry,
     Manifest,
@@ -38,6 +44,7 @@ from a3_state.snapshot import (
     SkippedEntry,
     SnapshotResult,
     blob_key,
+    boot_suffix,
     latest_manifest,
     load_manifest,
     manifest_bytes,
@@ -48,6 +55,7 @@ from a3_state.snapshot import (
     sqlite_integrity_ok,
     take_snapshot,
 )
+from a3_state.sync import SyncDaemon
 
 from . import fakes
 
@@ -1006,6 +1014,606 @@ class RestoreTests(StateCase):
         self.assertEqual(self.staging_leftovers(), [])
 
 
+class PairingLayoutTests(StateCase):
+    """Hermes v0.22.7 keeps pairing approvals in ``platforms/pairing`` (legacy: ``pairing``)."""
+
+    def test_both_pairing_locations_are_in_the_set_and_nothing_else_of_platforms(self) -> None:
+        for rel in (
+            "platforms/pairing/telegram-approved.json",
+            "platforms/pairing/telegram-pending.json",
+            "platforms/pairing/_rate_limits.json",
+            "pairing/telegram-approved.json",
+        ):
+            with self.subTest(rel=rel):
+                self.assertEqual(policy.classify(rel), "file")
+        for rel in (
+            "platforms/other/state.json",
+            "platforms/pairing",
+            "platforms/telegram-approved.json",
+            "platforms/pairing/telegram-approved.json.lock",
+            "platforms/pairing/x.db-wal",
+            "platforms-pairing/x.json",
+        ):
+            with self.subTest(rel=rel):
+                self.assertIsNone(policy.classify(rel))
+        self.assertEqual(policy.classify("platforms/pairing/store.db"), "file", "not SQLite")
+
+    def test_approvals_of_a_fresh_container_survive_a_restart(self) -> None:
+        # The layout of a fresh home: an empty legacy directory, the store under platforms/.
+        self.assertEqual(os.listdir(self.home / "pairing"), [])
+        approved = self.home / "platforms" / "pairing" / "telegram-approved.json"
+        approved.write_text(json.dumps({"1001": {"user_name": "synthetic"}}), encoding="ascii")
+        (approved.parent / "telegram-pending.json").write_text("{}", encoding="ascii")
+        rels = [item.rel for item in policy.plan_files(self.home, {})]
+        self.assertIn("platforms/pairing/telegram-approved.json", rels)
+        self.assertIn("platforms/pairing/telegram-pending.json", rels)
+        self.assertFalse([rel for rel in rels if rel.startswith("platforms/other/")])
+        self.good_snap()
+        target = self.fresh()
+        self.assertEqual(self.restore(target).outcome, OUTCOME_RESTORED)
+        restored = target.home / "platforms" / "pairing" / "telegram-approved.json"
+        self.assertEqual(restored.read_bytes(), approved.read_bytes())
+        self.assertFalse((target.home / "platforms" / "other").exists())
+        self.assertFalse((target.home / "pairing").exists(), "the legacy directory stays unused")
+
+    def test_a_symlinked_platforms_directory_is_not_followed(self) -> None:
+        outside = self.tmp / "outside-platforms"
+        (outside / "pairing").mkdir(parents=True)
+        (outside / "pairing" / "telegram-approved.json").write_text("{}", encoding="ascii")
+        shutil.rmtree(self.home / "platforms")
+        os.symlink(outside, self.home / "platforms")
+        rels = [item.rel for item in policy.plan_files(self.home, {})]
+        self.assertFalse([rel for rel in rels if rel.startswith("platforms/")])
+
+
+class UnsupportedPathTests(StateCase):
+    """One file whose path a manifest cannot carry must not disable persistence."""
+
+    DIRECTORIES = ("plugin-data/p", "pairing", "platforms/pairing", "pending/sub")
+
+    def daemon(self) -> SyncDaemon:
+        return SyncDaemon(self.settings, self.bucket, self.logger, self.clock)
+
+    def check_excluded_and_reported(self, directory: str, name: str) -> None:
+        odd = self.home / directory / name
+        odd.parent.mkdir(parents=True, exist_ok=True)
+        odd.write_bytes(b'{"odd": true}')
+        printable = policy.printable_path(f"{directory}/{name}")
+        self.assertTrue(printable.isascii())
+        self.assertEqual(policy.unsupported_paths(self.home), [printable])
+        self.assertNotIn(f"{directory}/{name}", [i.rel for i in policy.plan_files(self.home, {})])
+
+        memory = self.home / "memories" / "MEMORY.md"
+        daemon = self.daemon()
+        ids: list[str] = []
+        for number in range(1, 5):
+            memory.write_bytes(f"v{number}\n".encode("ascii"))
+            self.clock.advance(400)
+            result = daemon.poll_once(force=True)
+            assert result is not None
+            self.assertTrue(result.ok, result.error)
+            self.assertIn(SkippedEntry(printable, "unsupported_path"), result.skipped)
+            assert result.manifest is not None
+            self.assertEqual(
+                {item.path for item in result.manifest.files}, set(fakes.INCLUDED_FILES)
+            )
+            ids.append(result.snapshot_id)
+        self.assertEqual(ids, sorted(set(ids)), "every snapshot advanced")
+        status = daemon.status()
+        self.assertEqual((status["snapshots"], status["queued"], status["pending"]), (4, 0, False))
+        self.assertIsNone(daemon.poll_once(force=True), "the odd file is not an endless change")
+        logged = self.records("snapshot")[-1]["skipped_files"]
+        assert isinstance(logged, list)
+        self.assertIn(clean_string(f"{printable}:unsupported_path"), logged)
+
+        target = self.fresh("target-" + directory.replace("/", "-"))
+        report = self.restore(target)
+        self.assertEqual((report.outcome, report.snapshot_id), (OUTCOME_RESTORED, ids[-1]))
+        self.assertEqual(report.skipped, ())
+        self.assertEqual((target.home / "memories" / "MEMORY.md").read_bytes(), b"v4\n")
+
+    def test_a_non_ascii_file_name_is_left_out_and_reported(self) -> None:
+        name = "caf" + chr(0xE9) + ".json"
+        for directory in self.DIRECTORIES:
+            with self.subTest(directory=directory):
+                self.setUp()
+                self.check_excluded_and_reported(directory, name)
+
+    def test_an_over_long_path_is_left_out_and_reported(self) -> None:
+        # The real limit is 1024 characters; a short one keeps the path creatable everywhere.
+        self.assertEqual(policy.MAX_MANIFEST_PATH_CHARS, 1024)
+        self.assertIsNone(policy.classify("plugin-data/" + "a" * 1013))
+        self.assertEqual(policy.classify("plugin-data/" + "a" * 1012), "file")
+        longest = max(len(rel) for rel in fakes.INCLUDED_FILES)
+        for directory in self.DIRECTORIES:
+            with self.subTest(directory=directory):
+                self.setUp()
+                with mock.patch.object(policy, "MAX_MANIFEST_PATH_CHARS", longest + 8):
+                    self.check_excluded_and_reported(directory, "n" * (longest + 9) + ".json")
+
+    def test_a_manifest_that_restore_would_reject_is_never_written(self) -> None:
+        real = snapshot._capture
+
+        def capture_with_a_bad_path(*args: Any) -> None:
+            real(*args)
+            args[5].append(
+                snapshot._Captured(
+                    FileEntry("plugin-data/caf" + chr(0xE9) + ".json", "0" * 64, 1, 0o600, "file"),
+                    data=b"x",
+                )
+            )
+
+        with mock.patch.object(snapshot, "_capture", capture_with_a_bad_path):
+            result = self.snap()
+        self.assertEqual((result.ok, result.error), (False, "internal_error"))
+        self.assertEqual(self.bucket.writes(), [], "not even begin.json or a blob")
+
+
+class BlobReuseTests(StateCase):
+    """The previous manifest is not proof that a blob is still in the bucket."""
+
+    def test_a_reused_blob_that_is_gone_is_uploaded_again(self) -> None:
+        first = self.good_snap()
+        lost = blob_key(P, entry_of(first, "memories/MEMORY.md").sha256)
+        self.bucket.remove_raw(lost)
+        (self.home / "memories" / "USER.md").write_bytes(b"changed, so a snapshot is due")
+        second = self.snap(first)
+        self.assertTrue(second.ok, second.error)
+        self.assertEqual(second.uploaded_blobs, 2, "the changed file and the lost blob")
+        self.assertTrue(self.bucket.exists(lost))
+        self.assertEqual(second.uploaded_blobs + second.reused_blobs, second.files)
+        target = self.fresh()
+        report = self.restore(target)
+        self.assertEqual(
+            (report.outcome, report.snapshot_id), (OUTCOME_RESTORED, second.snapshot_id)
+        )
+        self.assertEqual(report.skipped, ())
+        self.assertEqual(
+            (target.home / "memories" / "MEMORY.md").read_bytes(),
+            (self.home / "memories" / "MEMORY.md").read_bytes(),
+        )
+
+    def test_a_lost_sqlite_blob_is_uploaded_again_from_a_fresh_copy(self) -> None:
+        first = self.good_snap()
+        lost = blob_key(P, entry_of(first, "state.db").sha256)
+        self.bucket.remove_raw(lost)
+        second = self.snap(first)
+        self.assertTrue(second.ok, second.error)
+        self.assertTrue(self.bucket.exists(lost))
+        self.assertEqual(self.restore(self.fresh()).snapshot_id, second.snapshot_id)
+
+    def test_a_carried_forward_file_whose_blob_is_gone_is_left_out_not_listed(self) -> None:
+        first = self.good_snap()
+        lost = blob_key(P, entry_of(first, "cron/executions.db").sha256)
+        (self.home / "cron" / "executions.db").write_bytes(b"this is not a database " * 64)
+        self.bucket.remove_raw(lost)
+        second = self.snap(first)
+        self.assertTrue(second.ok, second.error)
+        assert second.manifest is not None
+        self.assertIsNone(second.manifest.entry("cron/executions.db"))
+        self.assertIn(SkippedEntry("cron/executions.db", "blob_missing"), second.skipped)
+        self.assertEqual(second.carried_forward, 0)
+        self.assertEqual(second.files, len(fakes.INCLUDED_FILES) - 1)
+        report = self.restore(self.fresh())
+        self.assertEqual(
+            (report.outcome, report.snapshot_id), (OUTCOME_RESTORED, second.snapshot_id)
+        )
+        self.assertEqual(report.skipped, (), "restore does not reject the snapshot for the blob")
+
+    def test_a_bucket_that_cannot_list_the_blobs_writes_no_manifest(self) -> None:
+        first = self.good_snap()
+        (self.home / "memories" / "USER.md").write_bytes(b"changed")
+        self.bucket.fail_when(lambda op, name: op == "list" and name.endswith("/blobs/"))
+        result = self.snap(first)
+        self.assertEqual((result.ok, result.error), (False, "bucket_unavailable"))
+        self.assertEqual(len(self.bucket.names(f"{P}/snapshots/")), 3, "begin.json only")
+
+    def test_the_daemon_heals_a_snapshot_whose_blob_was_deleted(self) -> None:
+        daemon = SyncDaemon(self.settings, self.bucket, self.logger, self.clock)
+        first = daemon.poll_once()
+        assert first is not None and first.manifest is not None
+        lost = blob_key(P, entry_of(first.manifest, "memories/MEMORY.md").sha256)
+        self.bucket.remove_raw(lost)
+        (self.home / "memories" / "USER.md").write_bytes(b"another change")
+        self.clock.advance(400)
+        second = daemon.poll_once()
+        assert second is not None
+        self.assertTrue(second.ok, second.error)
+        report = self.restore(self.fresh())
+        self.assertEqual((report.snapshot_id, report.skipped), (second.snapshot_id, ()))
+
+
+class RetentionSafetyTests(StateCase):
+    """Prune never deletes what another writer, or a snapshot in flight, may still need."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.bucket = fakes.MemoryBucket(self.clock)
+
+    def orphan(self, tag: str) -> str:
+        name = blob_key(P, sha256_hex(tag.encode("ascii")))
+        self.bucket.set_raw(name, tag.encode("ascii"))
+        return name
+
+    def test_a_young_blob_is_kept_and_an_old_one_is_deleted(self) -> None:
+        self.good_snap()
+        orphan = self.orphan("uploaded for a manifest that is not written yet")
+        young = prune(self.settings, self.bucket, keep=5, logger=None, clock=self.clock)
+        self.assertEqual((young.ok, young.deleted_blobs), (True, 0))
+        self.assertTrue(self.bucket.exists(orphan))
+        self.clock.advance(DEFAULT_GRACE_SECONDS - 10)
+        self.assertEqual(
+            prune(self.settings, self.bucket, keep=5, logger=None, clock=self.clock).deleted_blobs,
+            0,
+        )
+        self.clock.advance(20)
+        old = prune(self.settings, self.bucket, keep=5, logger=None, clock=self.clock)
+        self.assertEqual(old.deleted_blobs, 1)
+        self.assertFalse(self.bucket.exists(orphan))
+
+    def test_an_unreadable_time_counts_as_young(self) -> None:
+        self.assertIsNone(updated_epoch(""))
+        self.assertIsNone(updated_epoch("not a time"))
+        self.assertEqual(updated_epoch("2027-01-15T08:00:00.123Z"), 1_800_000_000.0)
+        self.good_snap()
+        orphan = self.orphan("no usable time")
+        with mock.patch("a3_state.retention.updated_epoch", return_value=None):
+            result = prune(self.settings, self.bucket, keep=5, logger=None, clock=self.clock)
+        self.assertEqual(result.deleted_blobs, 0)
+        self.assertTrue(self.bucket.exists(orphan))
+
+    def test_an_unfinished_snapshot_of_another_writer_stops_blob_deletion(self) -> None:
+        mine = self.good_snap()
+        own = boot_suffix(self.boot_id)
+        other = "20260101T000000Z-" + ("0" * 6 if own != "0" * 6 else "1" * 6)
+        self.assertLess(other, mine.snapshot_id, "an id that sorts before the newest complete one")
+        self.clock.advance(DEFAULT_GRACE_SECONDS + 60)  # every blob so far is old
+        blob = self.orphan("B uploaded this for its coming manifest")
+        self.bucket.set_raw(snapshot_key(P, other, "begin.json"), b"{}")
+        self.clock.advance(60)
+        # Grace 0: only the detection of the other writer protects the blob here.
+        result = prune(
+            self.settings,
+            self.bucket,
+            keep=5,
+            logger=self.logger,
+            own_suffix=own,
+            clock=self.clock,
+            grace_seconds=0,
+        )
+        self.assertEqual((result.ok, result.foreign_writer), (True, False), "grace 0: not recent")
+        self.assertFalse(self.bucket.exists(blob))
+
+        blob = self.orphan("B uploaded this one as well")
+        self.bucket.set_raw(snapshot_key(P, other, "begin.json"), b"{}")
+        result = prune(
+            self.settings, self.bucket, keep=5, logger=self.logger, own_suffix=own, clock=self.clock
+        )
+        self.assertEqual(
+            (result.ok, result.foreign_writer, result.deleted_blobs, result.deleted_incomplete),
+            (True, True, 0, 0),
+        )
+        self.assertTrue(self.bucket.exists(blob))
+        self.assertTrue(self.bucket.exists(snapshot_key(P, other, "begin.json")))
+        lines = [row for row in self.records("sync") if row["event"] == "foreign_writer"]
+        self.assertEqual((len(lines), lines[0]["count"]), (1, 1))
+
+        # Once that directory is old (its writer is gone) it is cleaned up as before.
+        self.clock.advance(DEFAULT_GRACE_SECONDS + 1)
+        later = prune(
+            self.settings, self.bucket, keep=5, logger=None, own_suffix=own, clock=self.clock
+        )
+        self.assertEqual((later.foreign_writer, later.deleted_incomplete), (False, 1))
+        self.assertFalse(self.bucket.exists(blob))
+
+    def test_a_newer_complete_snapshot_of_another_writer_stops_blob_deletion(self) -> None:
+        mine = self.good_snap()
+        self.clock.advance(DEFAULT_GRACE_SECONDS + 60)
+        blob = self.orphan("old and unreferenced")
+        self.clock.advance(DEFAULT_GRACE_SECONDS + 60)
+        other_boot = self.boot_id + "-other"
+        (self.home / "memories" / "USER.md").write_bytes(b"written by the other writer")
+        theirs = take_snapshot(
+            self.settings,
+            self.bucket,
+            previous=mine,
+            logger=None,
+            clock=self.clock,
+            boot_id=other_boot,
+            spool_dir=self.settings.spool_dir,
+        )
+        self.assertTrue(theirs.ok)
+        self.assertGreater(theirs.snapshot_id, mine.snapshot_id)
+        self.clock.advance(DEFAULT_GRACE_SECONDS + 60)
+        result = prune(
+            self.settings,
+            self.bucket,
+            keep=5,
+            logger=None,
+            own_suffix=boot_suffix(self.boot_id),
+            clock=self.clock,
+        )
+        self.assertEqual((result.foreign_writer, result.deleted_blobs), (True, 0))
+        self.assertTrue(self.bucket.exists(blob))
+        # The same listing seen by the writer of the newest snapshot: nothing foreign.
+        result = prune(
+            self.settings,
+            self.bucket,
+            keep=5,
+            logger=None,
+            own_suffix=boot_suffix(other_boot),
+            clock=self.clock,
+        )
+        self.assertEqual((result.foreign_writer, result.deleted_blobs), (False, 1))
+
+
+class RestoreWaitTests(StateCase):
+    """A bucket that does not answer is retried; a bad snapshot is not."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.sleeps: list[float] = []
+
+    def target(self, name: str = "target", wait: str = "60") -> Settings:
+        env = {"A3_STATE_RESTORE_WAIT_SECONDS": wait}
+        return fakes.make_settings(self.tmp / name / "hermes-home", self.tmp / name / "rt", env)
+
+    def restore_with_wait(self, settings: Settings) -> RestoreReport:
+        return restore_latest(
+            settings, self.bucket, logger=self.logger, clock=self.clock, sleep=self.sleeps.append
+        )
+
+    def fail_first(self, count: int, op: str, name: str) -> None:
+        left = {"count": count}
+
+        def predicate(seen_op: str, seen_name: str) -> bool:
+            if seen_op == op and seen_name == name and left["count"] > 0:
+                left["count"] -= 1
+                return True
+            return False
+
+        self.bucket.fail_when(predicate)
+
+    def two_snapshots(self) -> tuple[Manifest, Manifest, str]:
+        (self.home / "memories" / "MEMORY.md").write_bytes(b"v1\n")
+        older = self.good_snap()
+        (self.home / "memories" / "MEMORY.md").write_bytes(b"v1\nv2 NEW FACT\n")
+        newer = self.good_snap(older)
+        return older, newer, blob_key(P, sha256_hex(b"v1\nv2 NEW FACT\n"))
+
+    def test_the_default_wait_is_sixty_seconds_and_a_bad_value_is_reported(self) -> None:
+        base = {"HERMES_HOME": str(self.home), "A3_STATE_RUNTIME_DIR": str(self.tmp / "run")}
+        self.assertEqual(load_settings(base).restore_wait_seconds, 60.0)
+        zero = load_settings({**base, "A3_STATE_RESTORE_WAIT_SECONDS": "0"})
+        self.assertEqual((zero.restore_wait_seconds, zero.problems), (0.0, ()))
+        for bad in ("-1", "soon", "99999", "nan"):
+            with self.subTest(bad=bad):
+                settings = load_settings({**base, "A3_STATE_RESTORE_WAIT_SECONDS": bad})
+                self.assertEqual(settings.restore_wait_seconds, 60.0)
+                self.assertEqual(len(settings.problems), 1)
+
+    def test_a_listing_that_fails_at_first_is_retried_and_the_restore_succeeds(self) -> None:
+        manifest = self.good_snap()
+        self.fail_first(3, "list", f"{P}/snapshots/")
+        report = self.restore_with_wait(self.target())
+        self.assertEqual(
+            (report.outcome, report.snapshot_id), (OUTCOME_RESTORED, manifest.snapshot_id)
+        )
+        self.assertEqual(self.sleeps, [1.0, 2.0, 4.0])
+        line = self.records("restore")[-1]
+        self.assertEqual((line["attempt"], line["waited_ms"], line["degraded"]), (4, 7000, False))
+
+    def test_the_wait_is_bounded_and_the_boot_continues(self) -> None:
+        self.good_snap()
+        self.bucket.unavailable = True
+        target = self.target()
+        report = self.restore_with_wait(target)
+        self.assertEqual((report.outcome, report.reason), (OUTCOME_NONE, "bucket_unavailable"))
+        self.assertEqual(self.sleeps, [1.0, 2.0, 4.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 5.0])
+        self.assertEqual(sum(self.sleeps), 60.0)
+        self.assertFalse(target.home.exists())
+        record = load_restore_record(target)
+        assert record is not None
+        self.assertEqual(
+            (record.reason, record.head, record.prune_allowed), ("bucket_unavailable", "", False)
+        )
+        self.assertTrue(self.records("restore")[-1]["degraded"])
+
+    def test_no_wait_configured_means_no_retry(self) -> None:
+        self.bucket.unavailable = True
+        report = self.restore_with_wait(self.target(wait="0"))
+        self.assertEqual(report.reason, "bucket_unavailable")
+        self.assertEqual(self.sleeps, [])
+
+    def test_a_clock_that_runs_bounds_the_wait_too(self) -> None:
+        self.bucket.unavailable = True
+
+        def slow_sleep(seconds: float) -> None:
+            self.sleeps.append(seconds)
+            self.clock.advance(40.0)  # every pause, and the call after it, took far longer
+
+        report = restore_latest(
+            self.target(), self.bucket, logger=None, clock=self.clock, sleep=slow_sleep
+        )
+        self.assertEqual(report.reason, "bucket_unavailable")
+        self.assertEqual(len(self.sleeps), 2, "80 seconds on the clock end a 60 second wait")
+
+    def test_a_sleep_that_raises_ends_the_wait(self) -> None:
+        self.bucket.unavailable = True
+
+        def broken(_seconds: float) -> None:
+            raise RuntimeError("no sleep here")
+
+        report = restore_latest(
+            self.target(), self.bucket, logger=None, clock=self.clock, sleep=broken
+        )
+        self.assertEqual((report.outcome, report.reason), (OUTCOME_NONE, "bucket_unavailable"))
+
+    def test_a_blob_that_fails_at_first_is_retried_on_the_same_snapshot(self) -> None:
+        _older, newer, new_blob = self.two_snapshots()
+        self.fail_first(2, "get", new_blob)
+        self.bucket.clear_logs()
+        target = self.target()
+        report = self.restore_with_wait(target)
+        self.assertEqual(
+            (report.outcome, report.snapshot_id), (OUTCOME_RESTORED, newer.snapshot_id)
+        )
+        self.assertEqual(report.skipped, (), "the newer snapshot was not given up")
+        self.assertEqual(
+            (target.home / "memories" / "MEMORY.md").read_bytes(), b"v1\nv2 NEW FACT\n"
+        )
+        self.assertEqual(self.sleeps, [1.0, 2.0])
+        gets = [name for op, name in self.bucket.calls() if op == "get" and "/blobs/" in name]
+        self.assertEqual(gets.count(new_blob), 3)
+        self.assertEqual(len(gets), len(newer.files) + 2, "no other blob was downloaded twice")
+
+    def test_a_manifest_that_fails_at_first_is_retried_on_the_same_snapshot(self) -> None:
+        _older, newer, _blob = self.two_snapshots()
+        self.fail_first(1, "get", self.manifest_key(newer.snapshot_id))
+        report = self.restore_with_wait(self.target())
+        self.assertEqual(
+            (report.outcome, report.snapshot_id), (OUTCOME_RESTORED, newer.snapshot_id)
+        )
+        self.assertEqual(self.sleeps, [1.0])
+
+    def test_a_missing_or_corrupt_blob_is_not_waited_for(self) -> None:
+        older, newer, new_blob = self.two_snapshots()
+        self.bucket.remove_raw(new_blob)
+        report = self.restore_with_wait(self.target("missing"))
+        self.assertEqual(
+            (report.outcome, report.snapshot_id), (OUTCOME_RESTORED, older.snapshot_id)
+        )
+        self.assertEqual(report.skipped, (SkippedSnapshot(newer.snapshot_id, "blob_missing"),))
+        self.assertEqual(self.sleeps, [], "a bad snapshot is skipped at once")
+        record = load_restore_record(self.target("missing"))
+        assert record is not None
+        self.assertEqual((record.rejected, record.unread), ((newer.snapshot_id,), ()))
+
+    def test_after_the_wait_the_older_snapshot_is_installed_and_the_record_says_unread(
+        self,
+    ) -> None:
+        older, newer, new_blob = self.two_snapshots()
+        self.bucket.fail_when(lambda op, name: op == "get" and name == new_blob)
+        target = self.target()
+        report = self.restore_with_wait(target)
+        self.assertEqual(
+            (report.outcome, report.snapshot_id), (OUTCOME_RESTORED, older.snapshot_id)
+        )
+        self.assertEqual(sum(self.sleeps), 60.0)
+        record = load_restore_record(target)
+        assert record is not None
+        self.assertEqual(
+            (record.head, record.unread, record.rejected),
+            (older.snapshot_id, (newer.snapshot_id,), ()),
+        )
+        line = self.records("restore")[-1]
+        self.assertEqual((line["degraded"], line["recorded"]), (True, True))
+
+    def test_the_record_is_never_written_inside_the_home(self) -> None:
+        self.good_snap()
+        inside = dataclasses.replace(
+            self.target(), runtime_dir=self.tmp / "target" / "hermes-home" / "rt"
+        )
+        report = restore_latest(inside, self.bucket, logger=self.logger, clock=self.clock)
+        self.assertEqual(report.outcome, OUTCOME_RESTORED)
+        self.assertFalse(inside.runtime_dir.exists())
+        self.assertIsNone(load_restore_record(inside))
+        self.assertFalse(self.records("restore")[-1]["recorded"])
+
+    def test_the_record_file_is_private_and_holds_ids_only(self) -> None:
+        manifest = self.good_snap()
+        target = self.target()
+        self.restore_with_wait(target)
+        path = target.restore_record_path
+        self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+        body = json.loads(path.read_bytes())
+        self.assertEqual(
+            body,
+            {
+                "schema": 1,
+                "outcome": "restored",
+                "reason": "",
+                "snapshot_id": manifest.snapshot_id,
+                "head": manifest.snapshot_id,
+                "unread": [],
+                "rejected": [],
+                "prune_allowed": True,
+                "written_by": "restore",
+            },
+        )
+        self.assertEqual(os.listdir(target.runtime_dir), ["restore-result.json"])
+
+
+class KilledWriterWalTests(StateCase):
+    """The snapshot of a database whose writer was killed leaves the home files as they are.
+
+    A WAL with frames and no live connection is the state after the gateway was
+    killed. A reader that could write would checkpoint it: rewrite ``state.db``
+    and delete the ``-wal`` file. The sync process opens the database read-only.
+    """
+
+    ROWS = 300
+
+    def kill_a_writer(self) -> None:
+        script = (
+            "import os, signal, sqlite3, sys\n"
+            "connection = sqlite3.connect(sys.argv[1])\n"
+            "connection.execute('PRAGMA wal_autocheckpoint=0')\n"
+            "connection.executemany('INSERT INTO notes (body) VALUES (?)',\n"
+            "    [('wal only row %d' % n,) for n in range(int(sys.argv[2]))])\n"
+            "connection.commit()\n"
+            "os.kill(os.getpid(), signal.SIGKILL)\n"
+        )
+        done = subprocess.run(
+            [sys.executable, "-c", script, str(self.home / "state.db"), str(self.ROWS)],
+            capture_output=True,
+            timeout=60,
+            check=False,
+        )
+        self.assertEqual(done.returncode, -signal.SIGKILL, done.stderr)
+        self.assertGreater((self.home / "state.db-wal").stat().st_size, 0, "frames in the WAL")
+
+    def digests(self) -> dict[str, tuple[str, int]]:
+        found: dict[str, tuple[str, int]] = {}
+        for name in ("state.db", "state.db-wal"):
+            data = (self.home / name).read_bytes()
+            found[name] = (sha256_hex(data), len(data))
+        return found
+
+    def test_the_backup_reads_the_wal_and_leaves_both_files_byte_identical(self) -> None:
+        self.kill_a_writer()
+        before = self.digests()
+        names_before = set(fakes.tree_digest(self.home, ignore_sqlite_sidecars=False))
+        copy = self.tmp / "copy.db"
+        self.assertTrue(snapshot._backup_sqlite(self.home / "state.db", copy))
+        self.assertEqual(self.digests(), before, "state.db and its WAL were not touched")
+        self.assertEqual(len(fakes.db_rows(copy)), 40 + self.ROWS, "the copy has the WAL rows")
+        added = set(fakes.tree_digest(self.home, ignore_sqlite_sidecars=False)) - names_before
+        self.assertLessEqual(added, {"state.db-shm"})
+
+    def test_a_snapshot_and_a_daemon_poll_leave_both_files_byte_identical(self) -> None:
+        self.kill_a_writer()
+        before = self.digests()
+        plain_before = fakes.tree_digest(self.home)
+        names_before = set(fakes.tree_digest(self.home, ignore_sqlite_sidecars=False))
+        self.good_snap()
+        self.assertEqual(self.digests(), before)
+        daemon = SyncDaemon(self.settings, self.bucket, self.logger, self.clock)
+        for _ in range(2):
+            self.clock.advance(400)
+            daemon.poll_once(force=True)
+        self.assertEqual(self.digests(), before)
+        self.assertEqual(fakes.tree_digest(self.home), plain_before)
+        added = set(fakes.tree_digest(self.home, ignore_sqlite_sidecars=False)) - names_before
+        self.assertLessEqual(added, {"state.db-shm"})
+
+        target = self.fresh()
+        self.assertEqual(self.restore(target).outcome, OUTCOME_RESTORED)
+        rows = fakes.db_rows(target.home / "state.db")
+        self.assertEqual(len(rows), 40 + self.ROWS)
+        self.assertEqual(rows[-1][1], f"wal only row {self.ROWS - 1}")
+
+
 class EndToEndOverHttpTests(unittest.TestCase):
     def test_snapshot_and_restore_through_the_fake_storage_server(self) -> None:
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -1070,7 +1678,8 @@ class RetentionTests(StateCase):
         self.bucket.set_raw(f"{P}/markers/a3-briefing/2027-01-15T08-00.done", b"done")
         self.bucket.set_raw(f"{P}/blobs/" + "f" * 64, b"orphan")
         self.bucket.clear_logs()
-        result = prune(self.settings, self.bucket, keep=2, logger=self.logger)
+        # Without the grace period: a young blob is kept (see the grace test below).
+        result = prune(self.settings, self.bucket, keep=2, logger=self.logger, grace_seconds=0)
         self.assertTrue(result.ok)
         self.assertEqual((result.kept_snapshots, result.deleted_snapshots), (2, 3))
         self.assertEqual(result.deleted_incomplete, 0)
@@ -1106,7 +1715,7 @@ class RetentionTests(StateCase):
         self.bucket.fail_when(lambda op, name: op == "put" and name.endswith("manifest.json"))
         new_incomplete = self.snap(newest)
         self.bucket.fail_when(None)
-        result = prune(self.settings, self.bucket, keep=5, logger=None)
+        result = prune(self.settings, self.bucket, keep=5, logger=None, grace_seconds=0)
         self.assertEqual((result.ok, result.kept_snapshots), (True, 2))
         self.assertEqual((result.deleted_snapshots, result.deleted_incomplete), (0, 1))
         ids = {name.split("/")[2] for name in self.bucket.names(f"{P}/snapshots/")}

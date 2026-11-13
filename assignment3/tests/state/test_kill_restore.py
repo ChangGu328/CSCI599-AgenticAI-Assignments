@@ -19,10 +19,13 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
 import unittest
 from pathlib import Path
 
+from a3_state.markers import MARKER_HTTP_TIMEOUT_SECONDS
 from a3_state.restore import OUTCOME_NONE, OUTCOME_RESTORED, RestoreReport, restore_latest
+from a3_state.service import DEFAULT_CLIENT_TIMEOUT, MarkerClient
 
 from . import fakes, stub_job
 from . import test_sync as helpers
@@ -324,17 +327,108 @@ class DegradedDeliveryTests(KillRestoreCase):
         self.assertEqual(self.delivered(), [f"{JOB} {slot}"])
         self.assertEqual(self.server.object_names(), ())
         marker_lines = [
-            item
+            (item["op"], item["status"])
             for item in daemon.records()
-            if item["kind"] == "marker" and item.get("op") == "claim"
+            if item["kind"] == "marker" and item.get("op") in ("claim", "peek")
         ]
-        self.assertEqual([item["status"] for item in marker_lines], ["degraded", "degraded"])
+        # The first attempt holds the local marker and asks for the bucket marker; the
+        # second finds the local marker and only reads.
+        self.assertEqual(marker_lines, [("claim", "degraded"), ("peek", "degraded")])
 
         # The bucket comes back: the daemon stops cleanly and its final snapshot is whole.
         self.server.set_unavailable(False)
         daemon.signal(signal.SIGTERM)
         self.assertEqual(daemon.wait(), 0, daemon.text())
         self.assertEqual(len(self.manifests()), 1)
+
+    def test_a_degraded_delivery_is_not_repeated_when_the_bucket_is_back(self) -> None:
+        slot = "2026-12-06T08-00"
+        home = fakes.make_home(self.root / "degraded")
+        runtime = self.new_runtime()
+        stub_job.write_job_state(home, slot)
+        self.server.set_unavailable(True)
+        daemon = self.spawn_daemon(home, runtime)
+        first = self.run_job(home, runtime)
+        self.assertEqual(
+            (first["decision"], first["status"], first["delivered"]),
+            ("deliver_degraded", "degraded", True),
+        )
+        self.assertFalse(first["confirmed"])
+
+        # The bucket is back and the same slot comes up again in this container.
+        self.server.set_unavailable(False)
+        for _ in range(2):
+            stub_job.write_job_state(home, slot)
+            again = self.run_job(home, runtime)
+            self.assertEqual(
+                (again["decision"], again["status"], again["degraded"], again["delivered"]),
+                ("skip", "unclaimed", False, False),
+            )
+            self.assertEqual(again["local_marker"], "exists")
+        self.assertEqual(self.delivered(), [f"{JOB} {slot}"], "exactly once in this lifetime")
+        self.assertEqual(
+            self.server.object_names(f"{P}/markers/"), (), "a follower never claims in the bucket"
+        )
+        daemon.signal(signal.SIGTERM)
+        self.assertEqual(daemon.wait(), 0, daemon.text())
+
+    def test_a_delivery_made_without_a_daemon_is_not_repeated_when_the_daemon_is_up(self) -> None:
+        slot = "2026-12-07T08-00"
+        home = fakes.make_home(self.root / "degraded")
+        runtime = self.new_runtime()
+        stub_job.write_job_state(home, slot)
+        first = self.run_job(home, runtime)
+        self.assertEqual(
+            (first["decision"], first["status"], first["delivered"]),
+            ("deliver_degraded", "degraded", True),
+        )
+        self.assertEqual(os.stat(runtime).st_mode & 0o777, 0o700, "the job made it private")
+
+        daemon = self.spawn_daemon(home, runtime)
+        stub_job.write_job_state(home, slot)
+        again = self.run_job(home, runtime)
+        self.assertEqual(
+            (again["decision"], again["status"], again["delivered"]), ("skip", "unclaimed", False)
+        )
+        self.assertEqual(self.delivered(), [f"{JOB} {slot}"])
+        daemon.signal(signal.SIGTERM)
+        self.assertEqual(daemon.wait(), 0, daemon.text())
+
+
+class SlowBucketTests(KillRestoreCase):
+    def test_a_stalled_bucket_request_does_not_turn_a_done_slot_into_a_delivery(self) -> None:
+        """The client with its default timeout outlasts the daemon's marker budget."""
+        slot = "2026-12-08T08-00"
+        claim_name = f"{P}/markers/{JOB}/{slot}.claim"
+        home = fakes.make_home(self.root / "slow")
+        runtime = self.new_runtime()
+        # The slot was delivered and confirmed by an earlier container.
+        self.server.put_object(claim_name, b"{}")
+        self.server.put_object(f"{P}/markers/{JOB}/{slot}.done", b"{}")
+        daemon = self.spawn_daemon(home, runtime)
+        self.assertTrue(fakes.wait_until(lambda: bool(self.manifests()), 30.0, 0.02), daemon.text())
+
+        # One bucket request of the claim stalls for longer than the marker timeout
+        # (and than the 5 seconds the client used to wait).
+        stall = MARKER_HTTP_TIMEOUT_SECONDS + 5.0
+        self.assertLess(stall, DEFAULT_CLIENT_TIMEOUT)
+        self.server.hold_timeout_seconds = stall
+        hold = self.server.hold_next_upload(lambda name: name == claim_name)
+        self.addCleanup(hold.release.set)
+        started = time.monotonic()
+        claim = MarkerClient(runtime).claim(JOB, slot)
+        elapsed = time.monotonic() - started
+        self.assertTrue(hold.reached.is_set(), "the stall happened")
+        self.assertEqual(
+            (claim.decision, claim.status, claim.degraded, claim.reason),
+            ("skip", "exists_done", False, ""),
+            daemon.text(),
+        )
+        self.assertGreaterEqual(elapsed, MARKER_HTTP_TIMEOUT_SECONDS * 0.9)
+        self.assertLess(elapsed, stall, "the daemon gave up on the stalled request itself")
+        hold.release.set()
+        daemon.signal(signal.SIGTERM)
+        self.assertEqual(daemon.wait(), 0, daemon.text())
 
 
 if __name__ == "__main__":

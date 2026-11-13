@@ -9,6 +9,7 @@ live evidence.
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import os
@@ -20,7 +21,7 @@ import time
 import unittest
 from pathlib import Path
 
-from a3_state.restore import OUTCOME_RESTORED, restore_latest
+from a3_state.restore import OUTCOME_RESTORED, RestoreReport, restore_latest
 from a3_state.snapshot import sqlite_integrity_ok
 
 from . import fakes
@@ -217,11 +218,93 @@ class ConcurrentWritersTests(ConcurrencyCase):
         )
 
 
+class NoLocalLockTests(unittest.TestCase):
+    """T-MEM-03: no step relies on a local file lock for bucket safety.
+
+    A static check of the source, not a behavioural proof: no module of
+    ``a3_state`` imports a file-locking module or names a locking call or flag.
+    (The only lock in these tests is in the writer double, ``memory_writer.py``,
+    which stands for Hermes and is not part of ``a3_state``.)
+    """
+
+    MODULES = frozenset(
+        {"fcntl", "msvcrt", "filelock", "portalocker", "lockfile", "oslo_concurrency"}
+    )
+    NAMES = frozenset(
+        {"flock", "lockf", "locking", "LOCK_EX", "LOCK_SH", "LOCK_NB", "LOCK_UN"}
+        | {"O_EXLOCK", "O_SHLOCK", "F_SETLK", "F_SETLKW", "F_OFD_SETLK", "F_OFD_SETLKW"}
+    )
+
+    def findings(self, tree: ast.AST) -> list[str]:
+        found: list[str] = []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                found += [a.name for a in node.names if a.name.split(".")[0] in self.MODULES]
+            elif isinstance(node, ast.ImportFrom):
+                if (node.module or "").split(".")[0] in self.MODULES:
+                    found.append(node.module or "")
+                found += [alias.name for alias in node.names if alias.name in self.NAMES]
+            elif isinstance(node, ast.Attribute) and node.attr in self.NAMES:
+                found.append(node.attr)
+            elif isinstance(node, ast.Name) and node.id in self.NAMES:
+                found.append(node.id)
+            elif isinstance(node, ast.Constant) and node.value in self.MODULES:
+                found.append(str(node.value))  # importlib.import_module("fcntl")
+        return found
+
+    def test_no_module_of_the_state_package_uses_a_file_lock(self) -> None:
+        package = helpers.SRC / "a3_state"
+        modules = sorted(package.rglob("*.py"))
+        names = {path.name for path in modules}
+        self.assertGreaterEqual(len(modules), 10, "the walk covered the package")
+        for expected in ("snapshot.py", "sync.py", "restore.py", "retention.py", "markers.py"):
+            self.assertIn(expected, names)
+        for path in modules:
+            with self.subTest(module=path.name):
+                tree = ast.parse(path.read_text(encoding="ascii"), filename=str(path))
+                self.assertEqual(self.findings(tree), [])
+
+    def test_the_check_recognises_each_form_of_lock_use(self) -> None:
+        samples = (
+            "import fcntl",
+            "import os, msvcrt",
+            "from fcntl import flock",
+            "from filelock import FileLock",
+            "import os\nos.lockf(3, os.F_LOCK, 0)",
+            "import os\nos.open('x', os.O_RDWR | os.O_EXLOCK)",
+            "import importlib\nimportlib.import_module('fcntl')",
+            "from os import O_SHLOCK",
+        )
+        for source in samples:
+            with self.subTest(source=source):
+                self.assertTrue(self.findings(ast.parse(source)))
+        self.assertEqual(self.findings(ast.parse("import os\nos.replace('a', 'b')")), [])
+        self.assertTrue(self.findings(ast.parse(WRITER_SCRIPT.read_text(encoding="ascii"))))
+
+
 class KillDuringWriteTests(ConcurrencyCase):
     def leftovers(self) -> list[str]:
         known = {"MEMORY.md", "MEMORY.md.lock", "USER.md", "MEMORY.md.bak.1700000000"}
         known.add(".mem_abc123.tmp")  # placed there by make_home
         return sorted(set(os.listdir(self.home / "memories")) - known)
+
+    def restore_after_the_kill(self, name: str, allowed: set[str]) -> RestoreReport:
+        """What a new container would get right now, while the daemon is still running."""
+        target = self.root / name / "hermes-home"
+        settings = fakes.make_settings(target, self.root / name / "rt", self.server.env())
+        report = restore_latest(settings, helpers.fast_bucket(settings, "restore"), logger=None)
+        self.assertEqual(report.outcome, OUTCOME_RESTORED)
+        self.assertIn(report.snapshot_id, self.manifests())
+        self.assertEqual(report.skipped_files, ())
+        # Exactly the snapshot set: no half-written temporary file and no lock file.
+        self.assertEqual(set(fakes.tree_digest(target)), set(fakes.INCLUDED_FILES))
+        self.assertEqual(
+            sorted(os.listdir(target / "memories")), ["MEMORY.md", "USER.md"], "no leftover"
+        )
+        self.assert_whole_entries((target / MEMORY).read_bytes(), allowed, f"restore {name}")
+        for rel in fakes.SQLITE_FILES:
+            self.assertTrue(sqlite_integrity_ok(target / rel), rel)
+        return report
 
     def test_a_writer_killed_in_the_middle_of_a_write_leaves_whole_entries(self) -> None:
         daemon = self.spawn_daemon()
@@ -254,6 +337,10 @@ class KillDuringWriteTests(ConcurrencyCase):
         self.assertGreater(len(partial), 0)
         self.assertLess(len(partial), len(self.memory_path.read_bytes()))
 
+        # A kill during a write leaves a complete snapshot restorable: restore now, with
+        # the leftover still on disk and the daemon still running.
+        self.restore_after_the_kill("after-kill", allowed)
+
         # The lock died with the process: another writer gets through at once.
         late = self.spawn_writer("solo-c", 5)
         _out, err = late.communicate(timeout=60)
@@ -268,6 +355,11 @@ class KillDuringWriteTests(ConcurrencyCase):
         self.assertEqual(set(self.manifest(last_id)), set(fakes.INCLUDED_FILES))
         for snapshot_id in self.manifests():
             self.assert_whole_entries(self.memory_blob(snapshot_id), allowed, snapshot_id)
+        # The snapshot taken after the kill restores as well.
+        after = self.restore_after_the_kill("after-next-snapshot", allowed)
+        self.assertGreaterEqual(after.snapshot_id, last_id)
+        writes = {item.user_agent for item in self.server.write_requests()}
+        self.assertEqual(writes, {daemon.user_agent}, "only the daemon ever wrote to the bucket")
         daemon.signal(signal.SIGTERM)
         self.assertEqual(daemon.wait(), 0, daemon.text())
 
@@ -292,6 +384,7 @@ class KillDuringWriteTests(ConcurrencyCase):
         entries = self.assert_whole_entries(self.memory_path.read_bytes(), allowed, "local")
         self.assertGreater(len(entries), 40)
         self.assertLessEqual(len(self.leftovers()), 1)
+        self.restore_after_the_kill("after-kill", allowed)
         last_id = self.wait_latest_holds_local_memory(daemon)
         self.assertEqual(
             self.assert_whole_entries(self.memory_blob(last_id), allowed, last_id), entries

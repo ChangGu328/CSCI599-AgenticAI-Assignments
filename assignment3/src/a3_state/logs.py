@@ -95,6 +95,10 @@ ALLOWED_FIELDS = frozenset(
         "timeout_seconds",
         "waited_ms",
         "interval_seconds",
+        "blocked",
+        "uncaptured",
+        "recorded",
+        "prune_allowed",
         # retention
         "keep",
         "kept_snapshots",
@@ -115,6 +119,13 @@ ALLOWED_FIELDS = frozenset(
         "kept",
         "missing_source",
         "jobs",
+        "job_id",
+        "action",
+        "stage",
+        "removed",
+        "paused",
+        # names of the job fields that an update changed, never their values
+        "fields",
         # configuration and status
         "problems",
         "bucket_configured",

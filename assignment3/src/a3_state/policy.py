@@ -41,7 +41,10 @@ SQLITE_FILES: tuple[str, ...] = (
 # (directory, required suffix): direct children only.
 GLOB_DIRS: tuple[tuple[str, str], ...] = (("cron/admissions", ".json"),)
 # Everything below these directories; a ``*.db`` under plugin-data is SQLite.
-RECURSIVE_DIRS: tuple[str, ...] = ("plugin-data", "pairing", "pending")
+# Hermes keeps the pairing store in ``platforms/pairing`` and uses the legacy
+# ``pairing`` only when that directory already has content, so both are listed.
+# No other directory below ``platforms`` belongs to the set.
+RECURSIVE_DIRS: tuple[str, ...] = ("plugin-data", "pairing", "platforms/pairing", "pending")
 SQLITE_RECURSIVE_DIRS: tuple[str, ...] = ("plugin-data",)
 
 # Excluded even inside an allowed directory.
@@ -56,6 +59,10 @@ CREDENTIAL_FILES: tuple[str, ...] = ("auth.json",)
 IMMEDIATE_FILES: tuple[str, ...] = ("auth.json",)
 
 REASON_INVALID_CREDENTIAL = "invalid_credential_file"
+# A file whose relative path a manifest cannot carry (not ASCII, or too long).
+REASON_UNSUPPORTED_PATH = "unsupported_path"
+# The longest path a manifest entry may hold; ``snapshot.parse_manifest`` uses it too.
+MAX_MANIFEST_PATH_CHARS = 1024
 
 # Deliberately not in the set, with the reason (for the decision record).
 NOT_IN_SET: tuple[tuple[str, str], ...] = (
@@ -103,8 +110,26 @@ def safe_relative_path(rel: str) -> bool:
     return all(segment not in ("", ".", "..") for segment in rel.split("/"))
 
 
+def manifest_safe_path(rel: str) -> bool:
+    """True when a manifest can carry the path: ASCII and not longer than the limit."""
+    return rel.isascii() and len(rel) <= MAX_MANIFEST_PATH_CHARS
+
+
+def printable_path(rel: str) -> str:
+    """An ASCII form of any path, bounded, for a skipped entry or a log line."""
+    return rel.encode("ascii", "backslashreplace").decode("ascii")[:MAX_MANIFEST_PATH_CHARS]
+
+
 def classify(rel: str) -> str | None:
-    """The kind of a home-relative path, or None when it is not in the snapshot set."""
+    """The kind of a home-relative path, or None when it is not in the snapshot set.
+
+    A path that a manifest cannot carry (see ``manifest_safe_path``) is never in
+    the set, so planning a snapshot and validating its manifest always agree.
+    """
+    return _classify(rel) if manifest_safe_path(rel) else None
+
+
+def _classify(rel: str) -> str | None:
     if not safe_relative_path(rel):
         return None
     parts = rel.split("/")
@@ -118,7 +143,7 @@ def classify(rel: str) -> str | None:
     for directory, suffix in GLOB_DIRS:
         if "/".join(parts[:-1]) == directory and name.endswith(suffix):
             return KIND_FILE
-    if len(parts) >= 2 and parts[0] in RECURSIVE_DIRS:
+    if any(rel.startswith(directory + "/") for directory in RECURSIVE_DIRS):
         if parts[0] in SQLITE_RECURSIVE_DIRS and name.endswith(".db"):
             return KIND_SQLITE
         return KIND_FILE
@@ -191,6 +216,20 @@ def plan_files(home: Path, extra: Mapping[str, Path]) -> list[PlannedFile]:
     listed as ``extra/<name>``. Never raises; an unreadable directory is simply
     not listed.
     """
+    return _scan(home, extra)[0]
+
+
+def unsupported_paths(home: Path) -> list[str]:
+    """Files left out of the plan only because of their path, as ``printable_path`` text.
+
+    Each one is a regular file that belongs to the set by its place and name,
+    but whose relative path a manifest cannot carry (not ASCII, or too long).
+    Such a file is never planned; the caller reports it. Never raises.
+    """
+    return _scan(home, {})[1]
+
+
+def _scan(home: Path, extra: Mapping[str, Path]) -> tuple[list[PlannedFile], list[str]]:
     candidates: dict[str, Path] = {}
     for rel in PLAIN_FILES + SQLITE_FILES:
         if real_parents(home, rel):
@@ -205,15 +244,20 @@ def plan_files(home: Path, extra: Mapping[str, Path]) -> list[PlannedFile]:
             for name in names:
                 candidates[f"{directory}/{name}"] = base / name
     for directory in RECURSIVE_DIRS:
-        if _is_real_dir(home / directory):
+        if real_parents(home, directory + "/x") and _is_real_dir(home / directory):
             _walk(home / directory, directory, candidates)
 
     planned: list[PlannedFile] = []
+    unsupported: list[str] = []
     for rel in sorted(candidates):
         kind = classify(rel)
-        if kind is not None and _is_regular(candidates[rel]):
-            planned.append(PlannedFile(rel, candidates[rel], kind))
+        if kind is not None:
+            if _is_regular(candidates[rel]):
+                planned.append(PlannedFile(rel, candidates[rel], kind))
+        elif _classify(rel) is not None and _is_regular(candidates[rel]):
+            # In the set by its place and name; only the path itself is the problem.
+            unsupported.append(printable_path(rel))
     for name in sorted(extra):
         if _is_regular(extra[name]):
             planned.append(PlannedFile(EXTRA_PREFIX + name, extra[name], KIND_FILE))
-    return sorted(planned, key=lambda item: item.rel)
+    return sorted(planned, key=lambda item: item.rel), sorted(set(unsupported))
