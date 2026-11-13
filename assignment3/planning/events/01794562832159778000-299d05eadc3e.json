@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-13T093919Z-accept-all-14-adr-0033-recommendations.md",
+      "sha256": "9122b979be2ebeec3328cd7cc3012975d7baf430e152daaeee1c48b24f475f41"
+    }
+  ],
+  "git_commit": "b11947368f0671e951d64ade23fa732b77c7d98d",
+  "id": "01794562832159778000-299d05eadc3e",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner accepts all 14 recommendations of ADR 0033 as a group",
+  "timestamp_utc": "2026-11-13T09:40:32.159811+00:00"
+}

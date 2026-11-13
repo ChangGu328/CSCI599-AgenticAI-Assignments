@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0034-owner-accepts-adr-0033-recommendations.md",
+      "sha256": "7622b02a0b3930e3fa500a72efaf68a7ec1aa4ff6e0932569defd8a577e838db"
+    }
+  ],
+  "git_commit": "b11947368f0671e951d64ade23fa732b77c7d98d",
+  "id": "01794562832277405000-1e348eae7606",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0034: the recommended option of each of T1 to T4 and D1 to D10 is accepted; no check is marked met by it",
+  "timestamp_utc": "2026-11-13T09:40:32.277425+00:00"
+}

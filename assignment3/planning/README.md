@@ -59,9 +59,10 @@ not later changes.
 | [0031](decisions/0031-probe-confirmation-deadline-scope-and-source-label.md) | Probe confirmation, total deadline scope, and the combined source label | agent decision awaiting owner review |
 | [0032](decisions/0032-m1-narrowed-scope-and-ordering-deviations-accepted.md) | M1 narrowed-scope and ordering deviations accepted as a group | accepted; owner decision, the exact list is the agent's reading |
 | [0033](decisions/0033-open-m1-m3-decisions-proposals.md) | Open M1 to M3 decisions, proposals for the owner (items T1 to T4 and D1 to D10) | proposed; every item awaits the owner |
+| [0034](decisions/0034-owner-accepts-adr-0033-recommendations.md) | Owner accepts the 14 recommendations of ADR 0033 as a group | accepted; owner decision |
 
-Numbers 0029 and 0034 to 0039 are unused. Number 0031 was taken by the router-fix
-branch, 0032 by an owner decision and 0033 by the proposal sheet, all after M3
+Numbers 0029 and 0035 to 0039 are unused. Number 0031 was taken by the router-fix
+branch, 0032 and 0034 by owner decisions and 0033 by the proposal sheet, all after M3
 finished. M2 and M3 ran in parallel, and
 to avoid collisions M2 kept the range 0021 to 0029 and M3 was given 0030 to 0039
 (`prompts/2026-11-11T131105Z-start-m3-in-parallel-with-m2.md`, agent
