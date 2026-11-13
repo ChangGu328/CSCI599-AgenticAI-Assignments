@@ -76,6 +76,7 @@ def main() -> int:
         pass
     prober.stop(wait=False)
     server.shutdown()
+    # Closing the server also writes the flush line of every turn still open.
     server.server_close()
     return 0
 

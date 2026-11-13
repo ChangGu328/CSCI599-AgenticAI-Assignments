@@ -1,9 +1,9 @@
 """Doc tests: the routing section of README.md says what the router code does.
 
-T-ROUTE-01 (the README rule table), T-ROUTE-06 (the policy sentence and the
-list of cases in which private text can reach the cloud) and T-ROUTE-08 (the
-exact switch commands). Each block of the README that is compared sits between
-two HTML comment markers.
+T-ROUTE-01 (the README rule table), T-ROUTE-02 (the log lines of a turn),
+T-ROUTE-06 (the policy sentence and the list of cases in which private text
+can reach the cloud) and T-ROUTE-08 (the exact switch commands). Each block
+of the README that is compared sits between two HTML comment markers.
 """
 
 from __future__ import annotations
@@ -14,9 +14,19 @@ import shlex
 import unittest
 from pathlib import Path
 
-from a3_router import classify, config, policy, server
+from a3_router import classify, config, policy, server, service, upstreams
+from a3_router.service import RouterService
 
-from .fakes import FakeBackend, RouterHarness, ask
+from .fakes import (
+    CLOUD_SERVED,
+    LOCAL_SERVED,
+    FakeBackend,
+    RouterHarness,
+    ask,
+    main_request,
+    tool_round,
+    user_item,
+)
 
 README = Path(__file__).resolve().parents[2] / "README.md"
 REASONING = "Explain step by step why the sky is blue."
@@ -351,6 +361,63 @@ class CommandsDocTest(unittest.TestCase):
         self.assertIn(["touch", path], commands)
         self.assertIn(["rm", path], commands)
         self.assertIn("A3_SIMULATE_429=1", readme_text())
+
+
+class LogLinesDocTest(unittest.TestCase):
+    """ADR 0034 item D1: the README log description equals what the router writes."""
+
+    def test_tool_call_types_are_the_scanner_list(self) -> None:
+        listed = [word.strip("`") for word in block("router-client-tool-call-types").split(", ")]
+        self.assertEqual(listed, sorted(upstreams.CLIENT_TOOL_CALL_TYPES))
+        self.assertNotIn("web_search_call", upstreams.CLIENT_TOOL_CALL_TYPES)
+
+    def test_flush_names_and_the_idle_limit_are_the_code_values(self) -> None:
+        defaults = config.load_settings({})
+        text = flat(readme_text())
+        idle = f"{defaults.turn_idle_flush_seconds:g}"
+        self.assertIn(f"for `A3_TURN_IDLE_FLUSH_SECONDS` (default {idle})", text)
+        self.assertIn(f"`errorKind` `{service.FLUSH_IDLE}`", text)
+        self.assertIn(f"`errorKind` `{service.FLUSH_STOPPING}`", text)
+        self.assertIn(f"idle limit plus {service.FLUSH_INTERVAL_MAX_SECONDS:g} s", text)
+        self.assertLessEqual(RouterService(defaults).flush_interval_seconds(), 5.0)
+        self.assertIn("counts it as `calls_after_turn_closed`", text)
+        self.assertNotIn("open owner items D1 and D2", text)
+
+    def test_a_tool_loop_writes_the_lines_the_readme_lists(self) -> None:
+        text = flat(readme_text())
+        for sentence in (
+            "1 `route_decision` line, when the first call of the turn arrives.",
+            "1 `model_call` line per upstream call, failed attempts included.",
+            "Exactly 1 `route_result` line.",
+            "that line has `turnFinal` true",
+            "its line has target `held` and `succeeded` false",
+            "a `route_result` line with `turnFinal` false, `succeeded` false",
+        ):
+            self.assertIn(sentence, text)
+        cloud, local = FakeBackend(CLOUD_SERVED), FakeBackend(LOCAL_SERVED)
+        self.addCleanup(cloud.stop)
+        self.addCleanup(local.stop)
+        router = RouterHarness(cloud, local)
+        self.addCleanup(router.close)
+        cloud.script += ["tool", "status:500"]
+        local.script.append("tool")
+        items = [user_item(REASONING)]
+        for index in range(3):
+            if index:
+                items += tool_round(f"call_{index}", "{}", "data")
+            router.post(main_request(list(items)))
+        kinds = [str(r["kind"]) for r in router.turn_logs()]
+        self.assertEqual(kinds, ["route_decision"] + ["model_call"] * 4 + ["route_result"])
+        self.assertEqual(len({r["requestId"] for r in router.turn_logs()}), 1)
+        calls = router.logs("model_call")
+        self.assertEqual([c["callIndex"] for c in calls], [1, 2, 2, 3])
+        for name in ("pinned", "stream", "attempt"):
+            self.assertTrue(all(name in c for c in calls))
+        self.assertEqual([c.get("failover") for c in calls], [False, None, True, False])
+        (outcome,) = router.logs("route_result")
+        self.assertEqual((outcome["turnFinal"], outcome["callIndex"]), (True, 3))
+        self.assertEqual((outcome["target"], outcome["failover"]), ("local", True))
+        self.assertGreaterEqual(int(str(outcome["latencyMs"])), int(str(calls[-1]["latencyMs"])))
 
 
 class SettingsDocTest(unittest.TestCase):

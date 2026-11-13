@@ -59,6 +59,12 @@ class RouterServer(ThreadingHTTPServer):
     def __init__(self, settings: Settings, service: RouterService) -> None:
         self.service = service
         super().__init__((settings.host, settings.port), RouterHandler)
+        service.start_flusher()
+
+    def server_close(self) -> None:
+        """Close the socket, then write the flush line of every turn still open."""
+        super().server_close()
+        self.service.stop()
 
     def handle_error(self, request: object, client_address: object) -> None:
         # Type name only: a traceback or message could carry request content.

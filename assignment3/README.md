@@ -407,6 +407,7 @@ Every setting is an environment variable. The defaults live in `DEFAULTS` in
 | `A3_PROBE_RETRY_SECONDS` | `3` | pause before the probe that confirms a first failure |
 | `A3_TURN_PIN_TTL_SECONDS` | `1800` | how long the route of a user turn is remembered |
 | `A3_TURN_PIN_MAX_ENTRIES` | `512` | how many turn routes are remembered |
+| `A3_TURN_IDLE_FLUSH_SECONDS` | `300` | time without a call after which a turn that got no final reply is closed in the log by a flush line |
 | `A3_SIMULATE_429` | `0` | start with the rate-limit simulation on (`1`) or off (`0`) |
 | `A3_SIMULATE_429_FLAG_FILE` | (empty) | path of a file whose existence turns the simulation on; empty disables this input |
 | `A3_BUILD_ID` | `dev` | label reported by `/health` |
@@ -574,8 +575,89 @@ Deployment configuration, not code defaults:
 - The proxy never restarts or reconfigures Ollama, Tailscale or the network.
   An offline laptop or a missing model only changes the route.
 - A cloud HTTP 429 starts a cooldown during which the cloud is not called. A
-  cloud HTTP 401 is returned to the caller, which owns the sign-in. When no
-  backend can answer, the caller gets the same assistant message as above.
+  cloud HTTP 401 is returned to the caller, which owns the sign-in; it does
+  not end the turn in the log (see "Log lines of a turn"). When no backend
+  can answer, the caller gets the same assistant message as above.
+
+### Log lines of a turn
+
+Every line is one JSON object with `ts`, `component`, `kind`, `requestId`,
+`source`, `target`, `servedModel`, `reason`, `succeeded` and `latencyMs`. A
+user turn writes, under one `requestId` (ADR 0034 item D1, option A):
+
+- 1 `route_decision` line, when the first call of the turn arrives.
+- 1 `model_call` line per upstream call, failed attempts included. It carries
+  `callIndex` (the position of the call in the turn), `pinned`, `stream`,
+  `attempt`, and on an answered call `failover`.
+- Exactly 1 `route_result` line. It is written when a reply of the turn
+  completed and holds no tool call that the caller has to run; that line has
+  `turnFinal` true. A reply that holds such a tool call does not end the turn,
+  so the earlier calls of a tool loop write `model_call` lines only. The
+  synthetic "unavailable" reply ends the turn as well; its line has target
+  `held` and `succeeded` false.
+
+On the `route_result` line `target`, `servedModel` and `reason` are those of
+the last call, `callIndex` is the number of calls the turn had, `latencyMs`
+is the time from the arrival of the first call to the end of the turn (tool
+time included), and `failover` is true when any call of the turn was answered
+by the other backend.
+
+The item types that count as a tool call for the caller:
+
+<!-- router-client-tool-call-types:begin -->
+`apply_patch_call`, `computer_call`, `custom_tool_call`, `function_call`, `local_shell_call`, `shell_call`
+<!-- router-client-tool-call-types:end -->
+
+A tool call the backend runs itself inside the reply (`web_search_call`, for
+example) does not keep the turn open. This list is the router's own reading
+of the Responses API; only `function_call` appears in the captured Hermes
+traffic and in the tests against the fakes.
+
+A turn that never gets a final reply is closed by a flush line: a
+`route_result` line with `turnFinal` false, `succeeded` false and `errorKind`
+`turn_idle_flush`. It is written once the turn has had no call, and none in
+flight, for `A3_TURN_IDLE_FLUSH_SECONDS` (default 300). Such turns are: a
+caller that went away during a reply, a reply that broke off after it had
+started, a cloud HTTP 401 that the caller did not follow with another call,
+and a tool loop the caller stopped. When the proxy stops it closes every open
+turn the same way with `errorKind` `router_stopping`. The flush line is late
+by design: it appears up to the idle limit plus 5 s after the last call, out
+of time order with the lines of other turns.
+
+How a turn is recognised. The `requestId` is created by the first call of a
+turn and stored under a key made of the `session_id` header, the call family
+(main or helper) and the input items up to and including the latest user
+message. A later call of the turn adds items only after that message, so it
+has the same key and joins the turn. A helper call (title generation and the
+like) has its own key, so each one is a turn of its own with its own 3 lines.
+Known limits of this rule:
+
+- A first call (nothing after the latest user message) always starts a new
+  turn. When the caller repeats a first call, for example after a reply that
+  broke off, the repeat gets a new `requestId` and the earlier turn is closed
+  by the flush line.
+- When the remembered key is lost in the middle of a turn (proxy restart,
+  `A3_TURN_PIN_TTL_SECONDS`, `A3_TURN_PIN_MAX_ENTRIES`), or the caller rewrites
+  the earlier items in the middle of a turn, the next call starts a new turn
+  and the earlier one is closed by the flush line. Whether Hermes rewrites
+  earlier items in the middle of a turn (context compression) is not measured.
+- Two conversations that send the same session id (or none) and the same
+  items up to the latest user message share one key while both run.
+- A tool that runs longer than the idle limit: the turn is flushed while the
+  tool runs, and its later calls write `model_call` lines only.
+- A call that arrives after the turn was closed (by a final reply or by a
+  flush) writes its `model_call` line under the same `requestId` and no second
+  `route_result`; `/health` counts it as `calls_after_turn_closed`. Whether
+  Hermes ever sends such a call after a reply without a tool call (a retry of
+  an empty reply, a summary at the iteration limit) is not verified. If it
+  does, the `route_result` line of that turn describes the earlier reply.
+- A caller that went away is only noticed when writing to it fails. A short
+  reply can be written whole to a closed connection; that turn is then logged
+  as final.
+
+All of this is tested offline against the fakes. It has not been observed with
+a real Hermes tool loop, and T-ROUTE-18 (the log command on the deployed
+instance) is a later check.
 
 ### Log source labels
 
@@ -592,8 +674,8 @@ logged by the operator path itself, with the job name and
 
 ### Not built or not decided
 
-- A second cloud provider (NVIDIA NIM) and one `route_result` line per user
-  turn are open owner items D1 and D2 of ADR 0023.
+- A second cloud provider (NVIDIA NIM), item D2 of ADR 0034, is not built in
+  this proxy yet.
 - Helper calls at or above `A3_HELPER_SMALL_PROMPT_TOKENS` (compression, by
   the measured sizes) have no time limit of their own: a local model that
   accepts the call and answers slowly, or a slow cloud, is bounded only by

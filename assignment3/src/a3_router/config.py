@@ -43,6 +43,7 @@ DEFAULTS: dict[str, str] = {
     "A3_PROBE_RETRY_SECONDS": "3",
     "A3_TURN_PIN_TTL_SECONDS": "1800",
     "A3_TURN_PIN_MAX_ENTRIES": "512",
+    "A3_TURN_IDLE_FLUSH_SECONDS": "300",
     "A3_SIMULATE_429": "0",
     "A3_SIMULATE_429_FLAG_FILE": "",
     "A3_BUILD_ID": "dev",
@@ -97,6 +98,9 @@ class Settings:
     probe_retry_seconds: float
     turn_pin_ttl_seconds: float
     turn_pin_max_entries: int
+    # A turn that got no turn-final reply is closed in the log after this long
+    # without a call (ADR 0034 item D1).
+    turn_idle_flush_seconds: float
     simulate_429: bool
     simulate_429_flag_file: str
     build_id: str
@@ -266,6 +270,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         probe_retry_seconds=reader.number("A3_PROBE_RETRY_SECONDS", 0.01, 3600.0),
         turn_pin_ttl_seconds=reader.number("A3_TURN_PIN_TTL_SECONDS", 1.0, 86400.0),
         turn_pin_max_entries=reader.integer("A3_TURN_PIN_MAX_ENTRIES", 1, 100_000),
+        turn_idle_flush_seconds=reader.number("A3_TURN_IDLE_FLUSH_SECONDS", 0.05, 86400.0),
         simulate_429=reader.flag("A3_SIMULATE_429"),
         simulate_429_flag_file=reader.text("A3_SIMULATE_429_FLAG_FILE"),
         build_id=reader.text("A3_BUILD_ID") or DEFAULTS["A3_BUILD_ID"],

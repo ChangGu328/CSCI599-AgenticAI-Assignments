@@ -196,7 +196,7 @@ Routing log (stdout, structured JSON, read through Cloud Logging):
 | --- | --- |
 | `ts` | UTC timestamp |
 | `component` | The component that wrote the line |
-| `kind` | `route_decision` and `route_result` once per user turn; `model_call` once per upstream call (open: the built proxy writes `route_result` once per proxied call; ADR 0023 item D1) |
+| `kind` | `route_decision` and `route_result` once per user turn; `model_call` once per upstream call (built 2026-11-13, ADR 0034 item D1: the proxy writes `route_result` once per turn, when a completed reply holds no tool call for the caller, with `turnFinal` true; a turn without such a reply gets one flush line with `turnFinal` false; tested offline only) |
 | `kind` (additional value) | `state_change`: probe, cooldown and switch transitions |
 | `requestId` | One per user turn, shared by all three kinds |
 | `source` | `api_server`, `telegram`, `cron`, or `auxiliary`. That the proxy can tell these apart in the requests it receives is unverified **[A-24]** (open: cron and Telegram are logged as `unknown` today; ADR 0023 item D5) |

@@ -438,12 +438,15 @@ class SimpleLocalNoToolsTest(RouterTestCase):
 
 class TurnPinningTest(RouterTestCase):
     def tool_loop(self, router: RouterHarness, first: str, calls: int = 5) -> list[fakes.Result]:
+        """One turn of ``calls`` calls: every reply but the last holds a tool call."""
         items = [fakes.user_item(first)]
-        results = [router.post(fakes.main_request(list(items)))]
-        for index in range(1, calls):
-            # A privacy marker and reasoning cues in tool output must not matter.
-            output = f"confidential password; explain step by step {index}"
-            items += fakes.tool_round(f"call_{index}", "{}", output, fakes.LOCAL_REASONING)
+        results = []
+        for index in range(calls):
+            if index:
+                # A privacy marker and reasoning cues in tool output must not matter.
+                output = f"confidential password; explain step by step {index}"
+                items += fakes.tool_round(f"call_{index}", "{}", output, fakes.LOCAL_REASONING)
+            self.local.mode = self.cloud.mode = "tool" if index < calls - 1 else "ok"
             results.append(router.post(fakes.main_request(list(items))))
         return results
 
@@ -456,9 +459,14 @@ class TurnPinningTest(RouterTestCase):
         self.assertEqual(len(self.cloud.calls()), 0)
         self.assertEqual(len(router.logs("route_decision")), 1)
         self.assertEqual(len(router.logs("model_call")), 5)
-        results_logged = router.logs("route_result")
-        self.assertEqual([r["callIndex"] for r in results_logged], [1, 2, 3, 4, 5])
-        self.assertEqual([r["pinned"] for r in results_logged], [False, True, True, True, True])
+        calls_logged = router.logs("model_call")
+        self.assertEqual([c["callIndex"] for c in calls_logged], [1, 2, 3, 4, 5])
+        self.assertEqual([c["pinned"] for c in calls_logged], [False, True, True, True, True])
+        # ADR 0034 item D1: one route_result for the turn, written by its last call.
+        (outcome,) = router.logs("route_result")
+        self.assertEqual((outcome["callIndex"], outcome["pinned"]), (5, True))
+        self.assertIs(outcome["turnFinal"], True)
+        self.assertEqual(router.turn_logs()[-1], outcome)
         self.assertEqual({r["requestId"] for r in router.turn_logs()}, {results[0].request_id})
 
     def test_a_pinned_turn_ignores_state_changes_that_are_not_failures(self) -> None:
@@ -482,6 +490,9 @@ class TurnPinningTest(RouterTestCase):
 
     def test_mid_turn_failover_moves_the_rest_of_the_turn_and_drops_reasoning_items(self) -> None:
         router = self.router()
+        # Every reply but the fifth holds a tool call, so the turn runs on.
+        self.local.script += ["tool", "tool"]
+        self.cloud.script += ["tool", "tool"]
         items = [fakes.user_item(SIMPLE)]
         results = [router.post(fakes.main_request(list(items)))]
         items += fakes.tool_round("call_1", "{}", "data", fakes.LOCAL_REASONING)
@@ -501,12 +512,14 @@ class TurnPinningTest(RouterTestCase):
             kinds = call.input_kinds()
             self.assertNotIn("reasoning", kinds)
             self.assertIn("function_call_output", kinds)
-        logged = router.logs("route_result")
-        self.assertEqual([r["failover"] for r in logged], [False, False, True, False, False])
+        served = [m for m in router.logs("model_call") if m["succeeded"]]
+        self.assertEqual([m["failover"] for m in served], [False, False, True, False, False])
+        (outcome,) = router.logs("route_result")
         self.assertEqual(
-            [r["reason"] for r in logged],
-            ["simple_task"] * 2 + ["simple_task_local_unavailable"] * 3,
+            (outcome["target"], outcome["reason"], outcome["failover"]),
+            ("cloud", "simple_task_local_unavailable", True),
         )
+        self.assertEqual((outcome["turnFinal"], outcome["callIndex"]), (True, 5))
         self.assertEqual([m["succeeded"] for m in router.logs("model_call")],
                          [True, True, False, True, True, True])  # fmt: skip
 
@@ -716,11 +729,12 @@ class FailureInjectionTest(RouterTestCase):
         self.assertEqual((failed["target"], failed["statusCode"]), ("cloud", 401))
         self.assertIs(failed["succeeded"], False)
         self.assert_alive(router)
-        outcome = router.logs("route_result")[-1]
-        self.assertEqual(
-            (outcome["target"], outcome["succeeded"], outcome["errorKind"]),
-            ("cloud", False, "cloud_auth_rejected"),
-        )
+        # A 401 is not a reply that ends the turn (ADR 0034 item D1): the caller
+        # signs in again and repeats the call. The turn stays open for a flush.
+        self.assertEqual(router.logs("route_result"), [])
+        self.assertEqual(router.state.open_turn_count(), 1)
+        counters = router.get("/health").json["counters"]
+        self.assertEqual(counters["cloud_auth_rejected_total"], 1)  # type: ignore[index]
         self.assertTrue(router.state.snapshot().local_available)
 
     def test_when_nothing_works_a_plain_assistant_message_arrives_fast(self) -> None:
@@ -772,10 +786,11 @@ class FailureInjectionTest(RouterTestCase):
                 self.assertEqual(result.events[0]["type"], "response.created")
                 self.assertEqual(len(self.local.calls()), local_before)
                 call = router.logs("model_call")[-1]
-                outcome = router.logs("route_result")[-1]
                 self.assertEqual((call["succeeded"], call["errorKind"]), (False, kind))
-                self.assertEqual((outcome["succeeded"], outcome["target"]), (False, "cloud"))
-                self.assertEqual(outcome["servedModel"], fakes.CLOUD_SERVED)
+                self.assertEqual((call["target"], call["failover"]), ("cloud", False))
+                self.assertEqual(call["servedModel"], fakes.CLOUD_SERVED)
+                # A broken reply does not end the turn; no route_result yet.
+                self.assertEqual(router.logs("route_result"), [])
                 self.assert_alive(router)
 
     def test_client_that_disconnects_mid_stream_does_not_break_the_server(self) -> None:
@@ -785,10 +800,14 @@ class FailureInjectionTest(RouterTestCase):
         payload = json.dumps(fakes.ask(REASONING)).encode()
         connection.request("POST", "/v1/responses", payload, fakes.main_headers())
         connection.close()
-        self.assertTrue(wait_until(lambda: len(router.logs("route_result")) == 1))
+        self.assertTrue(wait_until(lambda: router.finished() == 1))
+        # The reply could not be delivered, so at most the flush closes that turn.
+        self.assertLessEqual(len(router.logs("route_result")), 1)
         self.assert_alive(router)
         self.assert_route(router.request("POST", "/v1/responses", payload, fakes.main_headers()),
                           "cloud", "reasoning_heavy")  # fmt: skip
+        self.assertTrue(wait_until(lambda: router.finished() == 2))
+        self.assertIs(router.logs("route_result")[-1]["turnFinal"], True)
 
 
 class TotalDeadlineTest(RouterTestCase):
@@ -1208,8 +1227,8 @@ class FirstAttemptLimitTest(RouterTestCase):
             self.assertEqual(second.request_id, first.request_id)
             self.assertGreaterEqual(second.seconds, self.LIMIT - 0.1)
             self.assertLess(second.seconds, self.LIMIT + self.SLACK)
-            outcome = router.logs("route_result")[-1]
-            self.assertEqual((outcome["pinned"], outcome["failover"]), (True, True))
+            served = router.logs("model_call")[-1]
+            self.assertEqual((served["pinned"], served["failover"]), (True, True))
             self.assertTrue(router.state.snapshot().local_available)
         with self.subTest("marker: the continuation call keeps the whole deadline"):
             router = self.limit_router()
@@ -1709,8 +1728,11 @@ class LogSchemaTest(RouterTestCase):
         tool_calls = 0
         for index in range(50):
             items = [fakes.user_item(f"{texts[index % 5]} ({index})")]
+            # Every tenth turn is a tool loop: its first reply holds a tool call.
+            self.local.mode = self.cloud.mode = "tool" if index % 10 == 0 else "ok"
             router.post(fakes.main_request(list(items)), fakes.main_headers(f"api-{index}"))
             if index % 10 == 0:
+                self.local.mode = self.cloud.mode = "ok"
                 items += fakes.tool_round("c1", "{}", "data")
                 router.post(fakes.main_request(list(items)), fakes.main_headers(f"api-{index}"))
                 tool_calls += 1
@@ -1720,7 +1742,9 @@ class LogSchemaTest(RouterTestCase):
         self.assertEqual(len(decisions), 50)
         self.assertEqual(len({d["requestId"] for d in decisions}), 50)
         self.assertEqual(len(router.logs("model_call")), 50 + tool_calls)
-        self.assertEqual(len(router.logs("route_result")), 50 + tool_calls)
+        # T-ROUTE-02: the route_result count equals the handled turn count.
+        self.assertEqual(len(router.logs("route_result")), 50)
+        self.assertEqual(router.state.open_turn_count(), 0)
         self.assertEqual({d["target"] for d in decisions}, {"local", "cloud"})
         for record in records:
             for name in BASE_LOG_FIELDS:
@@ -1740,10 +1764,15 @@ class LogSchemaTest(RouterTestCase):
         for kinds in by_request.values():
             self.assertEqual(kinds[0], "route_decision")
             self.assertEqual(kinds.count("route_decision"), 1)
-            self.assertEqual(kinds.count("model_call"), kinds.count("route_result"))
+            self.assertEqual(kinds.count("route_result"), 1)
+            self.assertEqual(kinds[-1], "route_result")
+            self.assertIn(kinds.count("model_call"), (1, 2))
+        self.assertEqual(
+            sum(kinds.count("model_call") == 2 for kinds in by_request.values()), tool_calls
+        )
         for result in router.logs("route_result"):
-            self.assertIn("turnFinal", result)
-            self.assertIsNone(result["turnFinal"])
+            self.assertIs(result["turnFinal"], True)
+            self.assertIs(result["succeeded"], True)
             self.assertIn(result["target"], ("local", "cloud", "held"))
 
     def test_served_model_is_the_identity_the_answering_backend_reported(self) -> None:
@@ -1855,25 +1884,32 @@ class PrivateTextCloudCaseTest(RouterTestCase):
         router = self.router()
         # Local is reported up, is chosen, and fails before it sent a byte.
         self.local.script.append("status:500")
+        # The cloud answers the first call with a tool call, so the turn runs on.
+        self.cloud.script.append("tool")
         items = [fakes.user_item(PRIVATE)]
         first = router.post(fakes.main_request(list(items)))
         self.assertEqual((first.status, first.target), (200, "cloud"))
         (decision,) = router.logs("route_decision")
         self.assertEqual((decision["target"], decision["reason"]), ("local", "privacy_sensitive"))
-        outcome = router.logs("route_result")[-1]
-        self.assertEqual(
-            (outcome["target"], outcome["reason"], outcome["failover"]),
-            ("cloud", "privacy_sensitive_local_unavailable", True),
-        )
+        served = router.logs("model_call")[-1]
+        self.assertEqual((served["target"], served["failover"]), ("cloud", True))
+        self.assertEqual(router.logs("route_result"), [])
         self.assertEqual(self.cloud_receipts(), 1)
         # The rest of the turn is answered by the cloud as well.
         items += fakes.tool_round("call_1", "{}", "data", fakes.OPAQUE_REASONING)
         second = router.post(fakes.main_request(list(items)))
         self.assertEqual((second.target, second.request_id), ("cloud", first.request_id))
         self.assertEqual(self.cloud_receipts(), 2)
+        (outcome,) = router.logs("route_result")
+        self.assertEqual(
+            (outcome["target"], outcome["reason"], outcome["failover"]),
+            ("cloud", "privacy_sensitive_local_unavailable", True),
+        )
+        self.assertEqual((outcome["turnFinal"], outcome["callIndex"]), (True, 2))
         # The same holds when a later call of a turn that began locally fails.
         router.state.record_probe(True)
         again = [fakes.user_item(PRIVATE_BACK + " My " + self.MARK)]
+        self.local.script.append("tool")
         self.assertEqual(router.post(fakes.main_request(list(again))).target, "local")
         self.assertEqual(self.cloud_receipts(), 2)
         self.local.script.append("drop")
@@ -1893,6 +1929,7 @@ class PrivateTextCloudCaseTest(RouterTestCase):
                 router.state.record_probe(True)
                 receipts, local_calls = self.cloud_receipts(), len(self.local.calls())
                 turn = [fakes.user_item(f"{PRIVATE_BACK} Note {index}: my {self.MARK}")]
+                self.local.script.append("tool")
                 first = router.post(fakes.main_request(list(turn)))
                 self.assert_route(first, "local", "privacy_sensitive")
                 self.assertEqual(self.cloud_receipts(), receipts)
@@ -1945,6 +1982,7 @@ class PrivateTextCloudCaseTest(RouterTestCase):
         local_calls = len(self.local.calls())
         # Above the working window while the local model is up: the cloud, own reason.
         items = [fakes.user_item(self.private_text(600))]
+        self.cloud.script.append("tool")
         first = router.post(fakes.main_request(list(items)))
         self.assert_route(first, "cloud", self.EXCEEDS)
         decision = router.logs("route_decision")[-1]
@@ -1954,11 +1992,6 @@ class PrivateTextCloudCaseTest(RouterTestCase):
             ("cloud", self.EXCEEDS, True),
         )
         self.assertIs(decision["privacy"], True)
-        outcome = router.logs("route_result")[-1]
-        self.assertEqual(
-            (outcome["target"], outcome["reason"], outcome["failover"]),
-            ("cloud", self.EXCEEDS, False),
-        )
         self.assertEqual(self.cloud_receipts(), 1)
         # The later calls of the turn stay on the cloud.
         items += fakes.tool_round("call_1", "{}", "data", fakes.OPAQUE_REASONING)
@@ -1966,6 +1999,12 @@ class PrivateTextCloudCaseTest(RouterTestCase):
         self.assert_route(second, "cloud", self.EXCEEDS)
         self.assertEqual(second.request_id, first.request_id)
         self.assertEqual(self.cloud_receipts(), 2)
+        outcome = router.logs("route_result")[-1]
+        self.assertEqual(
+            (outcome["target"], outcome["reason"], outcome["failover"]),
+            ("cloud", self.EXCEEDS, False),
+        )
+        self.assertEqual((outcome["requestId"], outcome["callIndex"]), (first.request_id, 2))
         # A later turn whose history holds the marked message is above the window too.
         items += [fakes.assistant_item("Noted."), fakes.user_item(SIMPLE)]
         third = router.post(fakes.main_request(list(items)))
@@ -1997,6 +2036,8 @@ class PrivateTextCloudCaseTest(RouterTestCase):
                 A3_TURN_PIN_MAX_ENTRIES=max_entries,
             )
             items = [fakes.user_item(self.private_text(250))]
+            # The first reply holds a tool call, so the turn runs on.
+            self.local.script.append("tool")
             first = router.post(fakes.main_request(list(items)))
             self.assert_route(first, "local", "privacy_sensitive")
             if lose_route:
@@ -2332,7 +2373,15 @@ class NoLeakTest(RouterTestCase):
             exposed = [router.log_text(), router.get("/health").body.decode(),
                        router.get("/admin/state").body.decode()]  # fmt: skip
         exposed += [stdout.getvalue(), stderr.getvalue()]
-        self.assertEqual(len(router.logs("route_result")), 110)
+        # 100 main calls and 10 title calls ended. A turn has at most one
+        # route_result; a 401 or a reply that broke off leaves its turn open.
+        self.assertEqual(router.finished(), 110)
+        results = router.logs("route_result")
+        self.assertEqual(len({r["requestId"] for r in results}), len(results))
+        self.assertEqual(
+            len(results) + router.state.open_turn_count(), len(router.logs("route_decision"))
+        )
+        self.assertGreater(len(results), 60)
         self.assertGreater(len([m for m in router.logs("model_call") if not m["succeeded"]]), 20)
         for name, sentinel in s.items():
             for blob in exposed:
