@@ -37,6 +37,8 @@ DOWN_SIMULATED = replace(DOWN, simulate_429=True)
 
 LONG_TEXT = "Please summarize this text. " + "lorem ipsum dolor " * 1500  # about 6800 tokens
 HUGE_TEXT = "Please summarize this text. " + "lorem ipsum dolor " * 2500  # above the window
+PRIVATE_LONG_TEXT = "This is confidential. " + LONG_TEXT  # above the budget, inside the window
+PRIVATE_HUGE_TEXT = "This is confidential. " + HUGE_TEXT  # above the window
 WORDY_TEXT = "Tell me about the history of the bicycle and its inventors. " * 12
 
 # (name, latest user text, state, expected target, expected rule, expected model)
@@ -89,6 +91,19 @@ CASES: list[tuple[str, str, p.StateSnapshot, str, str, str]] = [
      "privacy_sensitive", fakes.LOCAL_MODEL),
     ("privacy beats simulation", "This is sensitive: what is 2 plus 2?", UP_SIMULATED, "local",
      "privacy_sensitive", fakes.LOCAL_MODEL),
+    # privacy_sensitive_exceeds_local_window (ADR 0034 item D3)
+    ("private, above the budget but inside the window", PRIVATE_LONG_TEXT, UP, "local",
+     "privacy_sensitive", fakes.LOCAL_MODEL),
+    ("private, above the budget, local down", PRIVATE_LONG_TEXT, DOWN, "cloud",
+     "privacy_sensitive_local_unavailable", "general-x"),
+    ("private, above the window", PRIVATE_HUGE_TEXT, UP, "cloud",
+     "privacy_sensitive_exceeds_local_window", "reasoning-x"),
+    ("private, above the window, local down", PRIVATE_HUGE_TEXT, DOWN, "cloud",
+     "privacy_sensitive_exceeds_local_window", "reasoning-x"),
+    ("private, above the window, cooldown", PRIVATE_HUGE_TEXT, UP_COOLDOWN, "cloud",
+     "privacy_sensitive_exceeds_local_window", "reasoning-x"),
+    ("private, above the window, simulation", PRIVATE_HUGE_TEXT, UP_SIMULATED, "cloud",
+     "privacy_sensitive_exceeds_local_window", "reasoning-x"),
     # long_context
     ("long context", LONG_TEXT, UP, "cloud", "long_context", "reasoning-x"),
     ("long context, local down", LONG_TEXT, DOWN, "cloud", "long_context", "reasoning-x"),
@@ -161,6 +176,8 @@ def rule_matches(rule: str, props: c.TaskProperties, state: p.StateSnapshot) -> 
     up = state.local_available
     conditions = {
         "auxiliary_task": props.is_auxiliary,
+        "privacy_sensitive_exceeds_local_window": private
+        and props.est_prompt_tokens > SETTINGS.local_context_tokens,
         "privacy_sensitive": private and up,
         "privacy_sensitive_local_unavailable": private and not up,
         "long_context": props.est_prompt_tokens > SETTINGS.local_prompt_budget_tokens,
@@ -194,7 +211,7 @@ class RuleTableTest(unittest.TestCase):
         """T-ROUTE-01: the rules are read from README.md, and each case is counted
         under the rule the code decides for it, helper calls included."""
         in_readme = [rule for _, rule, _ in readme_rule_rows()]
-        self.assertEqual(len(in_readme), 10)
+        self.assertEqual(len(in_readme), 11)
         cases_per_rule = {rule: 0 for rule in in_readme}
         for *_, decision in decided():
             if decision.rule in cases_per_rule:
@@ -210,10 +227,10 @@ class RuleTableTest(unittest.TestCase):
         it. The result must equal what ``decide`` returns.
         """
         rows = readme_rule_rows()
-        self.assertEqual([order for order, _, _ in rows], list(range(1, 11)))
+        self.assertEqual([order for order, _, _ in rows], list(range(1, 12)))
         text = " ".join(README.read_text(encoding="ascii").split())
         sentence = re.search(
-            r"Rows 1 to (\d+) and (\d+) to 10 are checked in this order and the first row "
+            r"Rows 1 to (\d+) and (\d+) to 11 are checked in this order and the first row "
             r"that matches decides the turn\. Row (\d+) is then applied to a cloud result "
             r"of rows ([0-9, or]+):",
             text,
@@ -274,6 +291,80 @@ class RuleTableTest(unittest.TestCase):
         names = [rule for rule, _, _ in p.RULE_TABLE]
         self.assertEqual(len(names), len(set(names)))
         self.assertIn("privacy_sensitive_local_unavailable", p.PRIVACY_POLICY_SENTENCE)
+        self.assertIn("privacy_sensitive_exceeds_local_window", p.PRIVACY_POLICY_SENTENCE)
+
+
+class PrivateAboveTheWindowTest(unittest.TestCase):
+    """ADR 0034 items D3 and D4: a marked turn above the router working window."""
+
+    RULE = "privacy_sensitive_exceeds_local_window"
+
+    def private_props(self, tokens: int, history: bool = False) -> c.TaskProperties:
+        items = [fakes.user_item("This is confidential: my plan.")]
+        if history:
+            items += [fakes.assistant_item("Noted."), fakes.user_item("What is 12 times 9?")]
+        props = c.classify(fakes.main_request(items), HEADERS)
+        self.assertEqual((props.privacy, props.privacy_in_history), (not history, history))
+        return replace(props, est_prompt_tokens=tokens)
+
+    def test_the_threshold_is_the_working_window_not_the_prompt_budget(self) -> None:
+        window, budget = SETTINGS.local_context_tokens, SETTINGS.local_prompt_budget_tokens
+        self.assertLess(budget, window)
+        for history in (False, True):
+            for tokens, target, rule in (
+                (budget, "local", "privacy_sensitive"),
+                (budget + 1, "local", "privacy_sensitive"),
+                (window, "local", "privacy_sensitive"),
+                (window + 1, "cloud", self.RULE),
+            ):
+                with self.subTest(tokens=tokens, history=history):
+                    decision = p.decide(self.private_props(tokens, history), UP, SETTINGS)
+                    self.assertEqual((decision.target, decision.rule), (target, rule))
+
+    def test_the_default_threshold_is_32768_estimated_tokens(self) -> None:
+        defaults = load_settings({"A3_LOCAL_MODEL": fakes.LOCAL_MODEL})
+        self.assertEqual(defaults.local_context_tokens, 32768)
+        self.assertEqual(defaults.local_prompt_budget_tokens, 24000)
+        for tokens, target, rule in (
+            (24001, "local", "privacy_sensitive"),
+            (32768, "local", "privacy_sensitive"),
+            (32769, "cloud", self.RULE),
+        ):
+            with self.subTest(tokens=tokens):
+                decision = p.decide(self.private_props(tokens), UP, defaults)
+                self.assertEqual((decision.target, decision.rule), (target, rule))
+
+    def test_local_unavailable_keeps_its_reason_only_inside_the_window(self) -> None:
+        window = SETTINGS.local_context_tokens
+        for state in (DOWN, DOWN_COOLDOWN, DOWN_SIMULATED):
+            with self.subTest(state=state):
+                inside = p.decide(self.private_props(window), state, SETTINGS)
+                self.assertEqual(
+                    (inside.target, inside.rule), ("cloud", "privacy_sensitive_local_unavailable")
+                )
+                above = p.decide(self.private_props(window + 1), state, SETTINGS)
+                self.assertEqual((above.target, above.rule), ("cloud", self.RULE))
+
+    def test_the_rate_limit_redirect_never_takes_such_a_turn_back_to_local(self) -> None:
+        above = self.private_props(SETTINGS.local_context_tokens + 1)
+        for state in (UP_COOLDOWN, UP_SIMULATED):
+            with self.subTest(state=state):
+                decision = p.decide(above, state, SETTINGS)
+                self.assertEqual((decision.target, decision.rule), ("cloud", self.RULE))
+                self.assertEqual(decision.cloud_bound_rule, "")
+
+    def test_the_cloud_leg_uses_the_model_of_the_long_context_rule(self) -> None:
+        above = self.private_props(SETTINGS.local_context_tokens + 1)
+        self.assertEqual(p.decide(above, UP, SETTINGS).model, "reasoning-x")
+        self.assertIn(self.RULE, p.REASONING_MODEL_RULES)
+
+    def test_an_unmarked_turn_of_the_same_size_is_not_given_the_privacy_reason(self) -> None:
+        self.assertEqual(decide_text(HUGE_TEXT, UP).rule, "long_context")
+
+    def test_a_helper_call_is_not_given_the_privacy_reason(self) -> None:
+        props = replace(auxiliary_props(), est_prompt_tokens=SETTINGS.local_context_tokens + 1)
+        props = replace(props, privacy=True)
+        self.assertEqual(p.decide(props, UP, SETTINGS).rule, "auxiliary_task")
 
 
 class ScriptedDemoTest(unittest.TestCase):

@@ -147,22 +147,25 @@ Route decision:
 | Order | Rule (logged as `reason`) | Condition | Target |
 | ---: | --- | --- | --- |
 | 1 | `auxiliary_task` | helper call: no tools and a short system prompt | local when up, else cloud |
-| 2 | `privacy_sensitive` | privacy marker in the latest or an earlier user message; local is up | local |
-| 3 | `privacy_sensitive_local_unavailable` | same, local is down | cloud (ADR 0005) |
-| 4 | `long_context` | estimated prompt tokens above the local prompt budget | cloud |
-| 5 | `reasoning_heavy` | reasoning cue or a long user message | cloud |
-| 6 | `tool_task` | mail, calendar, search, weather or reminder wording | cloud |
-| 7 | `cloud_rate_limited` (logged as `rate_limit_simulated` when the switch is the cause) | cloud-bound work while a 429 cooldown or the simulation is active, local up and the prompt fits the local window | local |
-| 8 | `simple_task` | short greeting, arithmetic or one-line fact question; local is up | local |
-| 9 | `simple_task_local_unavailable` | same, local is down | cloud |
-| 10 | `default_cloud` | anything else | cloud |
+| 2 | `privacy_sensitive_exceeds_local_window` | privacy marker in the latest or an earlier user message; estimated prompt tokens above the local working window | cloud (ADR 0034 item D3) |
+| 3 | `privacy_sensitive` | same marker; prompt inside the local working window; local is up | local |
+| 4 | `privacy_sensitive_local_unavailable` | same marker and size, local is down | cloud (ADR 0005) |
+| 5 | `long_context` | estimated prompt tokens above the local prompt budget | cloud |
+| 6 | `reasoning_heavy` | reasoning cue or a long user message | cloud |
+| 7 | `tool_task` | mail, calendar, search, weather or reminder wording | cloud |
+| 8 | `cloud_rate_limited` (logged as `rate_limit_simulated` when the switch is the cause) | cloud-bound work while a 429 cooldown or the simulation is active, local up and the prompt fits the local working window | local |
+| 9 | `simple_task` | short greeting, arithmetic or one-line fact question; local is up | local |
+| 10 | `simple_task_local_unavailable` | same, local is down | cloud |
+| 11 | `default_cloud` | anything else | cloud |
 
 The table mirrors `RULE_TABLE` in `src/a3_router/policy.py` (ADR 0021 item 5).
 The M0 plan had 9 rows with the rate-limit rule first, no `tool_task` rule, and
 the names `rate_limited_cloud` and `long_context_exceeds_local_window`; ADR 0023
-class A records the change. Open and not decided here (ADR 0023): a private
-conversation above the local window (D3), and the default local window of
-32768 in the proxy settings against the served 65536 (D4).
+class A records the change. Row 2 was added on 2026-11-13 by ADR 0034 item D3.
+The local working window is the proxy setting `A3_LOCAL_CONTEXT_TOKENS`,
+default 32768: deliberately half of the served context 65536, to leave room
+for the reply and for estimate error (ADR 0034 item D4). The one measured
+local turn near 30000 estimated tokens that item D4 asks for is still owed.
 
 - Target `held` exists in the log schema only for a request that neither side can
   serve (for example both cloud models fail and local is down; ADR 0005). It is

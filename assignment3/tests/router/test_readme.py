@@ -79,7 +79,7 @@ class RuleTableDocTest(unittest.TestCase):
         in_table = {row[1].strip("`") for row in table_rows("routing-rule-table")}
         self.assertEqual(reasons - in_table, {policy.RULE_RATE_LIMIT_SIMULATED})
         # The one reason without a row of its own is named in the row it belongs to.
-        row = table_rows("routing-rule-table")[6]
+        row = table_rows("routing-rule-table")[7]
         self.assertEqual(row[1], code(policy.RULE_CLOUD_RATE_LIMITED))
         self.assertIn(policy.RULE_RATE_LIMIT_SIMULATED, row[2])
         self.assertIn(code(policy.RULE_RATE_LIMIT_SIMULATED), readme_text())
@@ -151,6 +151,49 @@ class PrivacyPolicyDocTest(unittest.TestCase):
             self.assertIn(f"def test_case_{name}", tests)
         asserted = set(re.findall(r"def test_case_(\w+)\(", tests))
         self.assertEqual(asserted, {name for name, _ in policy.PRIVATE_TEXT_CLOUD_CASES})
+
+    def test_readme_explains_the_router_working_window(self) -> None:
+        """ADR 0034 items D3 and D4: the threshold, and why it is below the served context."""
+        defaults = config.load_settings({})
+        window = defaults.local_context_tokens
+        modelfile = (README.parent / "laptop" / "gemma4-a3-e2b-mlx.Modelfile").read_text("ascii")
+        (served,) = re.findall(r"^PARAMETER num_ctx (\d+)$", modelfile, re.M)
+        # "Half" may be written only while it is true of the two numbers.
+        self.assertEqual((window, int(served)), (32768, 65536))
+        self.assertEqual(2 * window, int(served))
+        self.assertLess(defaults.local_prompt_budget_tokens, window)
+        text = flat(readme_text())
+        for phrase in (
+            f"`A3_LOCAL_CONTEXT_TOKENS` (default {window}) is the router working window",
+            f"deliberately half of the served context of {served} tokens",
+            "room for the reply and for estimate error",
+            "It is a setting of the router, not a property of the model",
+            f"not the {defaults.local_prompt_budget_tokens} of `A3_LOCAL_PROMPT_BUDGET_TOKENS`",
+            f"logged as {code(policy.RULE_PRIVACY_EXCEEDS_LOCAL_WINDOW)}",
+            "ADR 0034 items D3 and D4",
+        ):
+            with self.subTest(phrase):
+                self.assertIn(phrase, text)
+        # The 32768 is never presented as the context window of the model.
+        for wrong in ("local context window", "model's window", "model's context window",
+                      "is still sent to the local model", "open owner item D3"):  # fmt: skip
+            with self.subTest(wrong):
+                self.assertNotIn(wrong, text)
+        rows = {row[0].strip("`"): row[2] for row in table_rows("router-settings")}
+        self.assertIn("router working window", rows["A3_LOCAL_CONTEXT_TOKENS"])
+        self.assertIn(f"half of the served {served}", rows["A3_LOCAL_CONTEXT_TOKENS"])
+
+    def test_the_new_reason_is_a_rule_row_before_the_other_privacy_rows(self) -> None:
+        rules = [row[1].strip("`") for row in table_rows("routing-rule-table")]
+        self.assertEqual(
+            rules[1:4],
+            [
+                policy.RULE_PRIVACY_EXCEEDS_LOCAL_WINDOW,
+                policy.RULE_PRIVACY,
+                policy.RULE_PRIVACY_LOCAL_UNAVAILABLE,
+            ],
+        )
+        self.assertEqual(table_rows("routing-rule-table")[1][3], "cloud")
 
     def test_readme_makes_no_absolute_privacy_claim(self) -> None:
         text = flat(readme_text()).lower()

@@ -43,6 +43,8 @@ AMENDED_ROWS = (
     "T-SEC-18",
     "T-REL-07",
     "T-ROUTE-09",
+    "T-ROUTE-06",
+    "T-DOC-05",
 )
 
 
@@ -188,6 +190,24 @@ class AmendedRowsTest(unittest.TestCase):
         self.assertIn("logged by the operator path", criterion)
         self.assertIn("job name", criterion)
         self.assertIn("`trigger: run_now`", criterion)
+
+    def test_d3_the_private_turn_above_the_working_window_is_a_named_case(self) -> None:
+        rows = check_rows()
+        method, criterion = rows["T-ROUTE-06"][2], rows["T-ROUTE-06"][3]
+        self.assertIn("above the router working window", method)
+        self.assertIn("ADR 0034 item D3", criterion)
+        self.assertIn("`privacy_sensitive_exceeds_local_window`", criterion)
+        self.assertIn("`A3_LOCAL_CONTEXT_TOKENS`", criterion)
+        self.assertIn("at or below it", criterion)
+        # The clauses the row had before stay in it.
+        self.assertIn("the cloud upstream receives the private text 0 times", criterion)
+        self.assertIn("`privacy_sensitive_local_unavailable`", criterion)
+        self.assertIn("0 undocumented cases", criterion)
+        doc = rows["T-DOC-05"][3]
+        self.assertIn("ADR 0034 item D3", doc)
+        self.assertIn("`private_turn_exceeds_local_window`", doc)
+        self.assertIn("every claim maps to 1 passing test and 1 log example", doc)
+        self.assertIn("0 absolute claims", doc)
 
     def test_d10_the_deadline_runs_until_the_reply_starts(self) -> None:
         self.assertIn("until the reply starts", check_rows()["T-REL-07"][3])

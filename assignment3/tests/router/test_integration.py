@@ -1442,6 +1442,7 @@ class PrivacyPolicyTest(RouterTestCase):
 
     def test_documented_cases_in_which_private_text_reaches_the_cloud(self) -> None:
         self.assertIn("privacy_sensitive_local_unavailable", PRIVACY_POLICY_SENTENCE)
+        self.assertIn("privacy_sensitive_exceeds_local_window", PRIVACY_POLICY_SENTENCE)
         router = self.router(local_up=False)
         # Case "private turn, local down".
         self.assert_route(
@@ -1562,6 +1563,106 @@ class PrivateTextCloudCaseTest(RouterTestCase):
                          if r["kind"] == "model_call"]  # fmt: skip
                 self.assertEqual([(c["target"], c["succeeded"]) for c in calls],
                                  [("local", True), ("cloud", True)])  # fmt: skip
+        self.assertNotIn(self.MARK, router.log_text())
+
+    # A small working window, so that a test prompt can be above it (ADR 0034 item D3).
+    WINDOW = 2000
+    BUDGET = 1500
+    EXCEEDS = "privacy_sensitive_exceeds_local_window"
+
+    def window_router(self, local_up: bool = True) -> RouterHarness:
+        return self.router(
+            local_up,
+            A3_LOCAL_CONTEXT_TOKENS=str(self.WINDOW),
+            A3_LOCAL_PROMPT_BUDGET_TOKENS=str(self.BUDGET),
+        )
+
+    def private_text(self, filler_words: int) -> str:
+        return "This is confidential: my " + self.MARK + ". " + "lorem ipsum " * filler_words
+
+    def test_case_private_turn_exceeds_local_window(self) -> None:
+        router = self.window_router()
+        # Above the prompt budget but inside the working window: local, as before.
+        inside = router.post(fakes.ask(self.private_text(250)))
+        self.assert_route(inside, "local", "privacy_sensitive")
+        decision = router.logs("route_decision")[-1]
+        estimate = int(str(decision["estPromptTokens"]))
+        self.assertGreater(estimate, self.BUDGET)
+        self.assertLessEqual(estimate, self.WINDOW)
+        self.assertEqual(self.cloud_receipts(), 0)
+        local_calls = len(self.local.calls())
+        # Above the working window while the local model is up: the cloud, own reason.
+        items = [fakes.user_item(self.private_text(600))]
+        first = router.post(fakes.main_request(list(items)))
+        self.assert_route(first, "cloud", self.EXCEEDS)
+        decision = router.logs("route_decision")[-1]
+        self.assertGreater(int(str(decision["estPromptTokens"])), self.WINDOW)
+        self.assertEqual(
+            (decision["target"], decision["reason"], decision["localAvailable"]),
+            ("cloud", self.EXCEEDS, True),
+        )
+        self.assertIs(decision["privacy"], True)
+        outcome = router.logs("route_result")[-1]
+        self.assertEqual(
+            (outcome["target"], outcome["reason"], outcome["failover"]),
+            ("cloud", self.EXCEEDS, False),
+        )
+        self.assertEqual(self.cloud_receipts(), 1)
+        # The later calls of the turn stay on the cloud.
+        items += fakes.tool_round("call_1", "{}", "data", fakes.OPAQUE_REASONING)
+        second = router.post(fakes.main_request(list(items)))
+        self.assert_route(second, "cloud", self.EXCEEDS)
+        self.assertEqual(second.request_id, first.request_id)
+        self.assertEqual(self.cloud_receipts(), 2)
+        # A later turn whose history holds the marked message is above the window too.
+        items += [fakes.assistant_item("Noted."), fakes.user_item(SIMPLE)]
+        third = router.post(fakes.main_request(list(items)))
+        self.assert_route(third, "cloud", self.EXCEEDS)
+        decision = router.logs("route_decision")[-1]
+        self.assertEqual((decision["privacy"], decision["privacyInHistory"]), (False, True))
+        self.assertEqual(self.cloud_receipts(), 3)
+        # None of the three calls above the window was sent to the local model.
+        self.assertEqual(len(self.local.calls()), local_calls)
+        self.assertNotIn(self.MARK, router.log_text())
+
+    def test_private_turn_above_the_window_with_local_unavailable(self) -> None:
+        router = self.window_router(local_up=False)
+        # Above the window the size reason is logged, whatever the local state is.
+        self.assert_route(router.post(fakes.ask(self.private_text(600))), "cloud", self.EXCEEDS)
+        decision = router.logs("route_decision")[-1]
+        self.assertIs(decision["localAvailable"], False)
+        # Inside the window the local-unavailable reason is logged, as before.
+        self.assert_route(
+            router.post(fakes.ask(self.private_text(250))),
+            "cloud",
+            "privacy_sensitive_local_unavailable",
+        )
+        self.assertEqual(self.cloud_receipts(), 2)
+        self.assertEqual(len(self.local.calls()), 0)
+        self.assertNotIn(self.MARK, router.log_text())
+
+    def test_private_turn_above_the_window_when_the_cloud_cannot_answer(self) -> None:
+        """Not a cloud case: with the cloud refused or failing, the local model is tried."""
+        router = self.window_router()
+        router.state.set_simulate_429(True)
+        refused = router.post(fakes.ask(self.private_text(600)))
+        self.assertEqual((refused.status, refused.target), (200, "local"))
+        outcome = router.logs("route_result")[-1]
+        self.assertEqual(
+            (outcome["target"], outcome["reason"], outcome["failover"]),
+            ("local", self.EXCEEDS, True),
+        )
+        self.assertEqual(outcome["skipped"], ["cloud:rate_limit_simulated"])
+        self.assertEqual(self.cloud_receipts(), 0)
+        router.state.set_simulate_429(False)
+        self.cloud.script.append("status:500")
+        failed = router.post(fakes.ask(self.private_text(601)))
+        self.assertEqual((failed.status, failed.target), (200, "local"))
+        self.assertIs(router.logs("route_result")[-1]["failover"], True)
+        # With the cloud refused and local down, such a turn is held, not sent.
+        router.state.set_simulate_429(True)
+        router.state.mark_local_down()
+        self.assertEqual(router.post(fakes.ask(self.private_text(602))).target, "held")
         self.assertNotIn(self.MARK, router.log_text())
 
     def test_case_auxiliary_call_without_local(self) -> None:

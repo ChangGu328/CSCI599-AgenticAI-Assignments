@@ -67,10 +67,10 @@ Nothing is deployed, so no statement here is a claim about a deployed instance.
 
 ### Rule table
 
-Rows 1 to 6 and 8 to 10 are checked in this order and the first row that
-matches decides the turn. Row 7 is then applied to a cloud result of rows 4, 5,
-6 or 10: while the cloud is rate limited, the local model is up and the prompt
-fits the local context window, that work goes to the local model instead. The
+Rows 1 to 7 and 9 to 11 are checked in this order and the first row that
+matches decides the turn. Row 8 is then applied to a cloud result of rows 5, 6,
+7 or 11: while the cloud is rate limited, the local model is up and the prompt
+fits the local working window, that work goes to the local model instead. The
 table mirrors `RULE_TABLE` in `src/a3_router/policy.py`; the tests route every
 table case by this README text alone and compare the result with the code.
 
@@ -78,15 +78,16 @@ table case by this README text alone and compare the result with the code.
 | Order | Rule (logged as `reason`) | Condition | Target |
 | --- | --- | --- | --- |
 | 1 | `auxiliary_task` | helper call: no tools and a short system prompt | local if up, else cloud |
-| 2 | `privacy_sensitive` | privacy marker in the latest or an earlier user message; local up | local |
-| 3 | `privacy_sensitive_local_unavailable` | same marker; local down | cloud |
-| 4 | `long_context` | estimated prompt tokens above the local prompt budget | cloud |
-| 5 | `reasoning_heavy` | reasoning cue or a long user message | cloud |
-| 6 | `tool_task` | mail, calendar, search, weather or reminder wording | cloud |
-| 7 | `cloud_rate_limited` | cloud-bound work while a 429 cooldown is active; local up and the prompt fits the local context window (logged as rate_limit_simulated when the simulation switch is the cause) | local |
-| 8 | `simple_task` | short greeting, arithmetic or one-line fact question; local up | local |
-| 9 | `simple_task_local_unavailable` | same; local down | cloud |
-| 10 | `default_cloud` | anything else | cloud |
+| 2 | `privacy_sensitive_exceeds_local_window` | privacy marker in the latest or an earlier user message; estimated prompt tokens above the local working window | cloud |
+| 3 | `privacy_sensitive` | same marker; prompt inside the local working window; local up | local |
+| 4 | `privacy_sensitive_local_unavailable` | same marker; prompt inside the local working window; local down | cloud |
+| 5 | `long_context` | estimated prompt tokens above the local prompt budget | cloud |
+| 6 | `reasoning_heavy` | reasoning cue or a long user message | cloud |
+| 7 | `tool_task` | mail, calendar, search, weather or reminder wording | cloud |
+| 8 | `cloud_rate_limited` | cloud-bound work while a 429 cooldown is active; local up and the prompt fits the local working window (logged as rate_limit_simulated when the simulation switch is the cause) | local |
+| 9 | `simple_task` | short greeting, arithmetic or one-line fact question; local up | local |
+| 10 | `simple_task_local_unavailable` | same; local down | cloud |
+| 11 | `default_cloud` | anything else | cloud |
 <!-- routing-rule-table:end -->
 
 Notes on the table:
@@ -94,9 +95,13 @@ Notes on the table:
 - `rate_limit_simulated` is the name `cloud_rate_limited` is logged under when
   the simulation switch, not a real HTTP 429, is the cause. It is not a rule of
   its own.
-- Row 7 is the only row that overrides a row above it. Rows 3 and 9 stay on
-  the cloud because the local model is not available, and rows 1, 2 and 8 are
-  local already.
+- Row 8 is the only row that overrides a row above it. Rows 4 and 10 stay on
+  the cloud because the local model is not available, row 2 stays there
+  because its prompt does not fit the local working window, and rows 1, 3 and
+  9 are local already.
+- The "local working window" of rows 2, 3, 4 and 8 is the setting
+  `A3_LOCAL_CONTEXT_TOKENS`, explained under "Privacy policy" below. The
+  "local prompt budget" of row 5 is `A3_LOCAL_PROMPT_BUDGET_TOKENS`.
 - The route is decided on the first call of a user turn and reused by the
   later calls of that turn (tool loops). Only a logged failover changes it.
   Before every call the proxy checks again whether the chosen backend may be
@@ -154,8 +159,11 @@ reasoning-heavy. Prompt tokens are estimated as characters divided by 4.
 
 <!-- privacy-policy-sentence:begin -->
 A request with an explicit privacy marker is answered by the local model when
-it is available; when the local model is unavailable the request is answered by
-the cloud model and logged as privacy_sensitive_local_unavailable.
+it is available and the estimated prompt fits the router working window; when
+the local model is unavailable the request is answered by the cloud model and
+logged as privacy_sensitive_local_unavailable, and when the estimated prompt is
+above the router working window the request is answered by the cloud model and
+logged as privacy_sensitive_exceeds_local_window.
 <!-- privacy-policy-sentence:end -->
 
 "Available" means the state the proxy holds at that moment: the result of its
@@ -169,12 +177,19 @@ cases (`PRIVATE_TEXT_CLOUD_CASES` in `src/a3_router/policy.py`; each one is
 asserted by name in `tests/router/test_integration.py`):
 
 <!-- private-text-cloud-cases:begin -->
+- `private_turn_exceeds_local_window`: A turn with a privacy marker in its
+  latest or in an earlier user message has, on its first call, an estimated
+  prompt above the router working window. Every call of that turn goes to the
+  cloud with the whole conversation, logged as
+  privacy_sensitive_exceeds_local_window, whether the local model is available
+  or not.
 - `private_turn_local_unavailable`: A turn with a privacy marker in its latest
-  or in an earlier user message is decided while the local model is
-  unavailable. Every call of that turn goes to the cloud with the whole
-  conversation, logged as privacy_sensitive_local_unavailable.
-- `private_turn_local_failed`: The local model was chosen for such a turn, but
-  before that call or a later call of the turn the local model had been
+  or in an earlier user message, and with an estimated prompt inside the router
+  working window, is decided while the local model is unavailable. Every call
+  of that turn goes to the cloud with the whole conversation, logged as
+  privacy_sensitive_local_unavailable.
+- `private_turn_local_failed`: The local model was chosen for a marked turn,
+  but before that call or a later call of the turn the local model had been
   reported unavailable (failed probes, or a failed local call of any request),
   or the local call itself failed before any byte of its reply reached the
   caller. That call and the rest of the turn are answered by the cloud with the
@@ -195,11 +210,42 @@ What the tests show for the other direction: while the local model is
 available and answers, a private turn, a later turn of the same conversation
 and a helper call on it send 0 requests to the cloud backend.
 
-Not decided yet: a private conversation whose prompt is larger than the local
-context window is still sent to the local model, because the privacy rule is
-checked before the size rule. What the local model does with such a prompt is
-not tested. This is open owner item D3 in
-[ADR 0023](planning/decisions/0023-router-plan-rows-and-open-deviations.md).
+A private conversation that is too large for the local model (ADR 0034 items
+D3 and D4). `A3_LOCAL_CONTEXT_TOKENS` (default 32768) is the router working
+window: the largest estimated prompt the router sends to the local model as a
+marked turn or as a rate-limit redirect. It is a setting of the router, not a
+property of the model. The model is served with `num_ctx 65536`, and the
+working window is deliberately half of the served context of 65536 tokens, to
+leave room for the reply and for estimate error: the estimate is characters
+divided by 4 and can undercount. What this means for a turn with a privacy
+marker:
+
+- The threshold is the working window, not the 24000 of
+  `A3_LOCAL_PROMPT_BUDGET_TOKENS`. A marked turn of up to 32768 estimated
+  tokens goes to the local model when it is available, including the range
+  from 24001 to 32768 in which an unmarked turn is `long_context`.
+- A marked turn whose estimated prompt is above the working window on its
+  first call goes to the cloud and is logged as
+  `privacy_sensitive_exceeds_local_window`, whether the local model is
+  available or not. Its cloud leg uses `A3_CLOUD_REASONING_MODEL`, like
+  `long_context`.
+- Inside the working window nothing changed: local when available, otherwise
+  the cloud as `privacy_sensitive_local_unavailable`.
+- The size is read once, on the first call of a turn. A marked turn that
+  starts inside the working window and grows past it during its tool calls
+  stays on the local model; what the local model does with such a prompt is
+  not tested.
+- When the cloud cannot be called (rate-limit cooldown or the simulation
+  switch) or its call fails, the proxy tries the local model with the same
+  oversized prompt, as it does for every cloud-bound turn. The `route_result`
+  line then shows target local, the reason
+  `privacy_sensitive_exceeds_local_window` and failover true. With the local
+  model unavailable as well, the turn gets the synthetic "unavailable" reply.
+- A helper call is not given this reason; it follows `auxiliary_task`.
+
+Not measured: no local turn between 24000 and 32768 estimated tokens has been
+timed, and no run of this rule against the real backends exists. The tests use
+fake backends and a small window setting.
 
 The routing log holds no message text and no credential. The cloud credential
 of a request is forwarded to the cloud backend only; the local backend
@@ -270,7 +316,7 @@ Every setting is an environment variable. The defaults live in `DEFAULTS` in
 | `A3_LOCAL_BASE_URL` | `http://127.0.0.1:11434` | Ollama root URL; the proxy calls `/v1/responses` and `/api/tags` under it |
 | `A3_LOCAL_MODEL` | `gemma4-a3:e2b-mlx` | Ollama tag of the local model |
 | `A3_LOCAL_SOCKS5` | (empty) | SOCKS5 proxy for the local route only; empty means a direct connection |
-| `A3_LOCAL_CONTEXT_TOKENS` | `32768` | local context window used by the rate-limit redirect |
+| `A3_LOCAL_CONTEXT_TOKENS` | `32768` | router working window: largest estimated prompt sent to the local model by the privacy rule and by the rate-limit redirect; half of the served 65536 on purpose |
 | `A3_LOCAL_PROMPT_BUDGET_TOKENS` | `24000` | estimated prompt size above which `long_context` fires |
 | `A3_LOCAL_REQUEST_TIMEOUT_SECONDS` | `120` | wait for the local reply to start and between its chunks |
 | `A3_CONNECT_TIMEOUT_SECONDS` | `4` | wait for a connection to either backend |
@@ -411,9 +457,8 @@ logged by the operator path itself, with the job name and
 
 ### Not built or not decided
 
-- A second cloud provider (NVIDIA NIM), one `route_result` line per user turn,
-  the handling of a private conversation above the local window, and the
-  local window default are open owner items D1 to D4 of ADR 0023.
+- A second cloud provider (NVIDIA NIM) and one `route_result` line per user
+  turn are open owner items D1 and D2 of ADR 0023.
 - Helper calls (title generation) have no time limit of their own. With local
   reported unavailable no local call is made, and a local model that cannot
   be reached costs the connect timeout (each step of the SOCKS5 handshake has

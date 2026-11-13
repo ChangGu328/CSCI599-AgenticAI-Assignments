@@ -1,0 +1,59 @@
+{
+  "title": "M2 router: a private turn above the router working window goes to the cloud under its own reason; the 32768 window is documented",
+  "recorded_at_utc": "2026-11-13T10:20:00Z",
+  "adr_item": "ADR 0034 item D3 (option B) and item D4 (option B), as worded in ADR 0033 items D3 and D4; no new decision is recorded here.",
+  "branch": "a3/m1-m3-acceptance",
+  "parent_revision": "b06ac9d",
+  "built": [
+    "src/a3_router/policy.py: new reason privacy_sensitive_exceeds_local_window. A main turn with a privacy marker in its latest or in an earlier user message whose estimated prompt is above settings.local_context_tokens (A3_LOCAL_CONTEXT_TOKENS, default 32768) is decided for the cloud under that reason; at or below the window the turn routes as before (local when up, otherwise privacy_sensitive_local_unavailable). The threshold is not the 24000 prompt budget. The rule is row 2 of RULE_TABLE (11 rows now), is in REASONING_MODEL_RULES, is in PRIVACY_POLICY_SENTENCE, and is a new entry private_turn_exceeds_local_window of PRIVATE_TEXT_CLOUD_CASES. The wording 'local context window' in the rate-limit row became 'local working window'. No change to service.py, config.py or any default.",
+    "README.md: rule table (11 rows) and its row-number sentences; policy sentence; the list of cases in which marked text reaches the cloud (5 cases); a new paragraph that replaces the 'Not decided yet' paragraph and explains the working window (32768, a router setting, deliberately half of the served 65536, room for the reply and for estimate error), the threshold, the pinned-turn limit and what happens when the cloud cannot answer; the settings table description of A3_LOCAL_CONTEXT_TOKENS; the 'Not built or not decided' item now names D1 and D2 only.",
+    "planning/TEST_PLAN.md: rows T-ROUTE-06 (method and criterion) and T-DOC-05 (criterion) amended, each citing ADR 0034 item D3; one sentence in the header note.",
+    "planning/IMPLEMENTATION_PLAN.md: the rule table copy has the new row 2 and the renumbered rows; the sentence that called D3 and D4 open is replaced."
+  ],
+  "tests_added": [
+    "tests/router/test_classify_policy.py: 6 new table cases (marked text above the budget but inside the window, local up and down; marked text above the window with local up, local down, cooldown, simulation); class PrivateAboveTheWindowTest with 7 tests: both sides of the threshold at budget, budget+1, window and window+1 for a marker in the latest and in an earlier message; the default 32768 (24001 and 32768 local, 32769 cloud); local-unavailable interplay in three states; no rate-limit redirect back to local; cloud model; an unmarked turn of the same size stays long_context; a helper call stays auxiliary_task. The README-order test now expects 11 rows and has the new row condition.",
+    "tests/router/test_integration.py PrivateTextCloudCaseTest: test_case_private_turn_exceeds_local_window (inside the window local with 0 cloud receipts; above it cloud, reason and log fields, later calls of the turn and a later turn of the conversation stay on the cloud, 0 extra local calls, no message text in the log); test_private_turn_above_the_window_with_local_unavailable; test_private_turn_above_the_window_when_the_cloud_cannot_answer. PrivacyPolicyTest: one assertion on the policy sentence.",
+    "tests/router/test_readme.py PrivacyPolicyDocTest: test_readme_explains_the_router_working_window (phrases, 2 * default == num_ctx of the tracked Modelfile, forbidden phrases such as 'local context window' and 'model's window', settings table cell); test_the_new_reason_is_a_rule_row_before_the_other_privacy_rows. The existing doc tests (rule table, policy sentence, case list, each case asserted by name) now cover the new reason and case.",
+    "tests/test_plan_amendments.py: T-ROUTE-06 and T-DOC-05 added to the amended rows; test_d3_the_private_turn_above_the_working_window_is_a_named_case."
+  ],
+  "test_first_order": "The policy tests were written and run first: 16 failures against the unchanged code. The integration and README tests were written before the policy edit but in the same edit step; they were then run against the committed policy.py restored from HEAD (6 failures and 2 errors) before the new policy.py was put back. The README and plan-document assertions failed before the document edits (2 and 3 failures).",
+  "checks_after": {
+    "python3 -m unittest discover -s tests -p test_*.py": "373 tests, OK (360 before this package)",
+    "uv run --frozen ruff check .": "All checks passed",
+    "uv run --frozen ruff format --check .": "126 files already formatted",
+    "uv run --frozen mypy": "no issues found in 39 source files",
+    "uv run python scripts/workflow.py check --no-record": "passed true, 0 issues",
+    "ascii": "every changed file passes bytes.isascii()"
+  },
+  "agent_choices": [
+    "Reason name: privacy_sensitive_exceeds_local_window, the example name of ADR 0033 item D3.",
+    "Order against the local-unavailable rule: the size is checked first, so a marked turn above the window is logged as privacy_sensitive_exceeds_local_window whether the local model is up or down. This is the literal reading of 'above the local working window a private turn goes to the cloud under its own named reason'. The alternative (local down keeps privacy_sensitive_local_unavailable at every size) was not chosen. Inside the window the local-unavailable reason is unchanged, so grader task GT-16 is unaffected.",
+    "Comparison: strictly above the window goes to the cloud; a prompt of exactly 32768 estimated tokens stays local. This is the same comparison the rate-limit redirect already uses for 'fits'.",
+    "Cloud model of the new rule: the reasoning model setting (A3_CLOUD_REASONING_MODEL), as for long_context, because an unmarked prompt of that size already uses it. The other private cloud reason keeps the general model. The ADR does not name a model; both settings are empty by default.",
+    "No change to the failover code: when the cloud is refused (cooldown or simulation) or fails, the existing loop tries the local model with the oversized prompt, as it does for long_context. Stated in the README and pinned by a test; not a new behavior.",
+    "The size is read only on the first call of a turn (existing turn pin). A marked turn that grows past the window during its tool loop stays local. Not changed, because re-deciding inside a turn is a change the ADR does not ask for; stated in the README.",
+    "The privacy policy sentence (README and policy constant) was extended with the size clause, because the old sentence would have been false for the new case.",
+    "No requirement row was added to planning/REQUIREMENTS.md; the package named only the T-ROUTE-06 and T-DOC-05 mapping. T-ROUTE-06 stays mapped to its existing requirements.",
+    "planning/IMPLEMENTATION_PLAN.md was edited (rule table copy and the sentence that called D3 and D4 open), because it says it mirrors RULE_TABLE.",
+    "README item 'Not built or not decided' now names only D1 and D2 of ADR 0023 as open; its wording about D1 and D2 was not otherwise changed."
+  ],
+  "limits": [
+    "Offline only: fake cloud and fake Ollama on 127.0.0.1, with a window of 2000 and a budget of 1500 set for the integration tests. The default 32768 is tested in the pure policy function only.",
+    "The prompt size is an estimate, characters divided by 4. A marked prompt whose real token count is above 32768 while its estimate is not stays local; the half-of-65536 margin is the only protection and its size was not measured.",
+    "No local latency exists between 24000 and 32768 estimated tokens. A marked turn in that range goes to the local model with the whole 95 s deadline and may still end in the synthetic unavailable reply.",
+    "A marked turn above the window is tried on the local model when the cloud is refused or fails; what the local model does with it is not tested.",
+    "A marked turn that grows past the window inside its tool loop stays on the local model.",
+    "This rule is one more case in which text the user marked private is sent to the cloud. It is listed in the README; a grader who expects marked text never to leave may still object.",
+    "The half relation (32768 against 65536) holds for the defaults and the tracked Modelfile only; a deployment that changes either setting makes the README sentence untrue for that deployment. The doc test checks the defaults.",
+    "Statements about ADR 0034 item D4 are documentation; no code changed for D4."
+  ],
+  "still_owed": [
+    "ADR 0034 item D4: one measured local turn near 30000 estimated tokens on the laptop. Not run here (no laptop call in this package).",
+    "T-DOC-05 (M10): one deployed log line with reason privacy_sensitive_exceeds_local_window, and the review of every README privacy sentence against the deployed log.",
+    "T-ROUTE-06 at M10 on the deployed instance; the M2 clause was run offline only.",
+    "A live turn of the new rule against the real cloud backend and the real Ollama.",
+    "Owner or coordinator review of the agent choices above, in particular the order against the local-unavailable reason and the cloud model of the new rule.",
+    "A decision on whether planning/REQUIREMENTS.md needs a requirement row for the new case, and whether a grader task (GT) for a long confidential text should be added.",
+    "planning/STATUS.md and ADR 0035 open-clause rows were not touched by this package."
+  ]
+}
