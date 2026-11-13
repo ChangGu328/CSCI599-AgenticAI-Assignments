@@ -1,0 +1,1217 @@
+{
+ "schema": "m5-open-clauses-v1",
+ "captured_at_utc": "2026-11-13T22:22:19Z",
+ "branch": "a3/m5-memory",
+ "judged_tree": "aa4264b",
+ "method": "Each of the 10 M5 acceptance items of planning/milestones.json was split into clauses by one auditing agent, re-judged by a second agent told to refute every clause called met, and judged a third time after the offline fixes. Rows include clauses that the reviewers derived from the row title or from repository rules and that are not in the pass criterion text. A status is judged against the clause as written; a test double does not prove a deployed clause; a clause with mode ci is not met without a CI run.",
+ "limits": "Agent judgement, not a proof. Local macOS runs only. No CI run exists for this branch. The items A1 to A3 are the three sentences of the M5 acceptance list.",
+ "local_checks_on_judged_tree": {
+  "unittest_discover": "1113 tests OK",
+  "pytest": "1113 passed, 35484 subtests",
+  "ruff_check": "clean",
+  "ruff_format_check": "clean, 185 files",
+  "mypy_strict": "clean, 81 source files",
+  "workflow_check": "passed"
+ },
+ "counts_by_status": {
+  "met": 38,
+  "not_run": 39,
+  "partly_met": 38,
+  "missed": 3,
+  "owner_fact_only": 7
+ },
+ "open_by_target": {
+  "CI run on the PR head": 18,
+  "owner input": 15,
+  "M7": 10,
+  "M6": 6,
+  "M8": 23,
+  "review record": 12,
+  "M10": 3
+ },
+ "counts_by_item": {
+  "A1": {
+   "met": 5,
+   "not_run": 2,
+   "partly_met": 1
+  },
+  "A2": {
+   "met": 2,
+   "partly_met": 3,
+   "not_run": 3,
+   "missed": 1
+  },
+  "A3": {
+   "met": 4,
+   "owner_fact_only": 3,
+   "not_run": 4,
+   "partly_met": 1,
+   "missed": 1
+  },
+  "T-DOC-03": {
+   "partly_met": 6,
+   "not_run": 5
+  },
+  "T-SEC-14": {
+   "partly_met": 9,
+   "met": 3,
+   "not_run": 4,
+   "owner_fact_only": 2,
+   "missed": 1
+  },
+  "T-MEM-02": {
+   "met": 11,
+   "partly_met": 2,
+   "not_run": 3
+  },
+  "T-MEM-03": {
+   "partly_met": 6,
+   "met": 5,
+   "not_run": 2,
+   "owner_fact_only": 1
+  },
+  "T-MEM-04": {
+   "met": 6,
+   "not_run": 1,
+   "partly_met": 3
+  },
+  "T-MEM-05": {
+   "partly_met": 4,
+   "met": 1,
+   "not_run": 8,
+   "owner_fact_only": 1
+  },
+  "T-MEM-07": {
+   "met": 1,
+   "not_run": 7,
+   "partly_met": 3
+  }
+ },
+ "rows": [
+  {
+   "index": 1,
+   "item": "A1",
+   "clause": "Snapshot tests pass (offline)",
+   "status": "met",
+   "evidence": "Re-run now on the uncommitted tree (base d3f9a00, macOS): uv run --frozen pytest -q tests/state = 351 passed; python3 -m unittest discover -s tests -p 'test_*.py' = 1113 tests OK. tests/state/test_snapshot_restore.py SnapshotTests (incl. new test_a_database_another_process_keeps_locked_does_not_stop_the_snapshot), EndToEndOverHttpTests. Module-path run now OK (boot id fix, line 88).",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 2,
+   "item": "A1",
+   "clause": "Restore tests pass (offline)",
+   "status": "met",
+   "evidence": "Same runs. tests/state/test_snapshot_restore.py RestoreTests (incl. test_newest_of_three_without_a_manifest_restores_the_second, test_newest_of_three_with_a_checksum_mismatch_restores_the_second), RestoreWaitTests, RestoreCommandWithoutABucketTests all pass. The former module-path failure of RestoreWaitTests.test_after_the_wait_the_older_snapshot_is_installed_and_the_record_says_unread is gone.",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 3,
+   "item": "A1",
+   "clause": "Kill-and-restore tests pass (offline)",
+   "status": "met",
+   "evidence": "Same runs. tests/state/test_kill_restore.py KillAndRestoreTests.test_ten_kill_and_restore_trials_give_no_duplicate_delivery and the other kill-window tests; tests/state/test_concurrency.py KillDuringSnapshotTests and KillDuringWriteTests pass. Offline result only: fake GCS server and stub_job.py sink.",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 4,
+   "item": "A1",
+   "clause": "Concurrent-write tests pass (offline)",
+   "status": "met",
+   "evidence": "Same runs. tests/state/test_concurrency.py ConcurrentWritersTests.test_four_writers_100_rounds_with_snapshots_running, HomeStateCheckTests.test_each_kind_of_write_into_the_home_is_reported, NoLocalLockTests pass. Offline result only: writers are the double tests/state/memory_writer.py.",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 5,
+   "item": "A1",
+   "clause": "The same tests pass in CI (T-MEM-02, T-MEM-03, T-MEM-04 carry mode 'offline, ci'; Assignment 3 offline verification workflow on the exact PR head)",
+   "status": "not_run",
+   "evidence": "No CI run exists: no remote branch origin/a3/m5-memory (git branch -r), the fixes are uncommitted, all runs are macOS only. ../.github/workflows/assignment3-offline.yml would run pytest and unittest discover on ubuntu-latest.",
+   "gap": "A green workflow run on the exact PR head; the SIGKILL, flock, AF_UNIX and new SQLite lock tests have never run on Linux.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 6,
+   "item": "A1",
+   "clause": "Tests pass regardless of invocation (suite robustness)",
+   "status": "met",
+   "evidence": "Fix verified: tests/state/test_snapshot_restore.py StateCase.setUp line 88 uses 'boot-' + 16 hex of sha256(self.id()). Re-run now: PYTHONPATH=src python3 -m unittest tests.state.test_snapshot_restore tests.state.test_concurrency tests.state.test_kill_restore tests.state.test_sync = Ran 157 tests, OK; python3 -m unittest discover -s tests/state -t . = Ran 351 tests, OK (both failed 2 tests before).",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 7,
+   "item": "A1",
+   "clause": "Linked evidence for the passing run on the tree to be marked (a milestone is complete only when exit checks pass with linked evidence)",
+   "status": "partly_met",
+   "evidence": "planning/evidence holds only m5-offline-checks-20261113.json, which records code_revision 7f4c87a and 752 tests. The current tree (d3f9a00 plus 12 uncommitted files) has 1113 tests, tests/state 351; no evidence file covers it.",
+   "gap": "A new evidence record for the committed revision with the current counts; the existing file is immutable and the fixes are not committed yet.",
+   "carried_to": "owner input"
+  },
+  {
+   "index": 8,
+   "item": "A1",
+   "clause": "Tests exercise the real components the criterion names (real Cloud Storage, real Hermes cron jobs and message handlers, real delivery)",
+   "status": "not_run",
+   "evidence": "Every bucket is tests/state/fakes.py (in-memory or FakeGcsServer), writers are tests/state/memory_writer.py, delivery is tests/state/stub_job.py. A test double never proves the deployed clause; the ADR 0053 split does not make this part met. '0 lost updates' holds for the writer double only.",
+   "gap": "Runs against a real bucket, a Hermes gateway and the deployed agent (T-MEM-01 at M7, T-MEM-13 at M8); IAM proof of the single bucket writer.",
+   "carried_to": "M7"
+  },
+  {
+   "index": 9,
+   "item": "A2",
+   "clause": "10 kill-and-restore trials are run (a trial = delivery, kill after the delivery and before the next snapshot, then restore)",
+   "status": "met",
+   "evidence": "tests/state/test_kill_restore.py KillAndRestoreTests.test_ten_kill_and_restore_trials_give_no_duplicate_delivery: TRIALS=10, SIGKILL of daemon and job asserted, manifests()[-1]==s1, home wiped, restore returns (restored, s1). Re-run now on the working tree: pytest 9 passed, 10 subtests; python3 -m unittest tests.state.test_kill_restore OK (macOS). Fake bucket is the method T-MEM-04 names.",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 10,
+   "item": "A2",
+   "clause": "0 duplicate deliveries across the 10 trials (counted on the delivery sink)",
+   "status": "partly_met",
+   "evidence": "Same test: sink count per slot is 1 before and after the post-restore run; final sink == 10 lines in slot order with no repeat; successor claim upload [412]; 20 marker objects. Passes now. Skeptic kept partly_met; no fix claims to close it.",
+   "gap": "The delivery is tests/state/stub_job.py (one line appended to a file). No briefing, recap or watcher delivery code calls MarkerClient or the 'a3_state marker' CLI gate; trials use the Python API only, one kill point.",
+   "carried_to": "M6"
+  },
+  {
+   "index": 11,
+   "item": "A2",
+   "clause": "Second marker create fails with a precondition error and delivery is skipped (T-MEM-04 second sentence)",
+   "status": "met",
+   "evidence": "Same test, per trial: second run == (skip, exists_done, delivered False), claim_uploads(successor) == [412], and new helper claim_preconditions(slot) == [True, True] via fakes.Recorded.create_only (query ifGenerationMatch=0, fakes.py:550). Read and re-run now: passes under pytest and unittest. Offline against the fake bucket, as the method names.",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 12,
+   "item": "A2",
+   "clause": "The trials pass in CI mode (T-MEM-04 mode 'offline, ci') on the exact PR head",
+   "status": "not_run",
+   "evidence": "git branch -r lists no origin/a3/m5-memory; the branch is unpushed, so no run of the Assignment 3 offline verification workflow exists. tests/state/test_kill_restore.py (SIGKILL, AF_UNIX) has run on macOS only.",
+   "gap": "No CI run and no Linux run of the ten-trial test.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 13,
+   "item": "A2",
+   "clause": "Kill-and-restore against the deployed agent (real Cloud Storage, real container kill, real Hermes cron store) shows 0 duplicates",
+   "status": "not_run",
+   "evidence": "Only the fake server in tests/state/fakes.py answers 412 for ifGenerationMatch=0 on an existing object. No call to Cloud Storage and no Hermes gateway run was made; fix report lists it as not fixed. A test double does not prove a deployed clause.",
+   "gap": "Real create-only precondition behaviour and a real container replacement never exercised (MEM-33 restart drill).",
+   "carried_to": "M8"
+  },
+  {
+   "index": 14,
+   "item": "A2",
+   "clause": "Linked evidence for T-MEM-04 at the judged revision",
+   "status": "partly_met",
+   "evidence": "planning/evidence/m5-offline-checks-20261113.json is the only M5 evidence file; it records code_revision 7f4c87a, before the merge and before the uncommitted fixes (create_only field, claim_preconditions). The run on the current tree passes but is not recorded.",
+   "gap": "No immutable evidence file for the current tree; it must be written after the changes are committed.",
+   "carried_to": "review record"
+  },
+  {
+   "index": 15,
+   "item": "A2",
+   "clause": "REL-16 'resumes without loss or duplicate execution': the without-loss half",
+   "status": "not_run",
+   "evidence": "tests/state/test_kill_restore.py test_killed_between_claim_and_delivery_is_skipped_after_restore asserts 0 deliveries for the slot: the marker is at most once and no catch-up run exists. Fix report: design limit, not changed.",
+   "gap": "A kill between claim and delivery loses the slot; the plan accepts a missed slot only with a logged catch-up run, which is not built.",
+   "carried_to": "M6"
+  },
+  {
+   "index": 16,
+   "item": "A2",
+   "clause": "0 duplicates also when the bucket is unreachable at claim time across a container replacement",
+   "status": "missed",
+   "evidence": "tests/state/test_kill_restore.py DegradedDeliveryTests.test_daemon_down_and_bucket_down_delivers_once_per_container_lifetime ends with assertEqual(len(self.delivered()), 2): the slot is delivered twice by design. Also '--on-unconfirmed redeliver' (src/a3_state/__main__.py) can duplicate; default is skip.",
+   "gap": "'0 duplicates' holds only with the bucket reachable at claim time; the condition is not in the criterion text and needs an owner decision.",
+   "carried_to": "owner input"
+  },
+  {
+   "index": 17,
+   "item": "A2",
+   "clause": "T-MEM-04 third sentence: registering twice yields exactly 1 briefing, 1 recap and 1 watcher job",
+   "status": "partly_met",
+   "evidence": "Not covered by tests/state/test_kill_restore.py. tests/state/test_registration.py runs against a fake of the Hermes cron store only; the skeptic did not judge it and the fix report leaves it without its own audit. Registration is not wired into a startup path.",
+   "gap": "Not audited clause by clause; proven for a test double only, no real Hermes cron store, no startup wiring.",
+   "carried_to": "M6"
+  },
+  {
+   "index": 18,
+   "item": "A3",
+   "clause": "Persona file profile/SOUL.md holds 0 mechanically detectable real identifiers (mail outside reserved domains, university or personal-provider address, phone shape outside the fictional range, home-directory path, local operator login name)",
+   "status": "met",
+   "evidence": "Re-run on the working tree: pytest tests/test_synthetic_data.py tests/test_profile.py -> 73 passed, 276 subtests; unittest by module -> 73 OK. tests/test_synthetic_data.py TreeTests.test_profile_and_tests_are_clean_without_any_exception, test_the_tree_holds_no_personal_identifier; tests/test_profile.py ProfileFileTests.test_profile_holds_no_personal_identifier_shapes. Own tree_scan(): 405 files, SOUL.md scanned, 0 findings under profile/.",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 19,
+   "item": "A3",
+   "clause": "Memory files profile/memories/USER.md and profile/memories/MEMORY.md hold 0 mechanically detectable real identifiers (same shapes)",
+   "status": "met",
+   "evidence": "Same run. Both files are in the tree_scan() scanned list with 0 raw findings (18 raw findings, all in 4 excepted evidence files, none under profile/ or tests/). tests/test_profile.py ProfileFileTests.test_the_profile_holds_exactly_the_documented_files pins the file set; test_identifier_patterns_detect_what_they_are_meant_to shows each pattern fires on its own sample.",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 20,
+   "item": "A3",
+   "clause": "Other files shipped with the profile (profile/PROBES.md, profile/README.md) hold 0 detectable identifiers",
+   "status": "met",
+   "evidence": "Both in the tree_scan() scanned list with 0 findings; tests/test_synthetic_data.py TreeTests.test_profile_and_tests_are_clean_without_any_exception and TreeTests.test_no_file_name_holds_a_personal_identifier; tests/test_profile.py ProfileFileTests.test_profile_holds_no_personal_identifier_shapes iterates every file under profile/. README.md was edited by the fix and still passes.",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 21,
+   "item": "A3",
+   "clause": "Memory content used as test fixtures (tests/state, tests/test_memory_sources.py, tests/test_profile.py) holds 0 detectable identifier shapes",
+   "status": "met",
+   "evidence": "tests/test_synthetic_data.py TreeTests.test_profile_and_tests_are_clean_without_any_exception allows no exception under tests/; own tree_scan() on the working tree (with the new tests of all three fix passes present): 0 raw findings under tests/. TreeTests.test_every_file_in_the_tree_is_text_or_listed: 0 non-text files.",
+   "gap": "Shapes only; whether fixture names are invented falls under the owner-fact row below.",
+   "carried_to": ""
+  },
+  {
+   "index": 22,
+   "item": "A3",
+   "clause": "Every person, organisation and place named in the persona and memory files is invented, not real data about the owner or another real person (includes Timezone America/Los_Angeles being non-personal)",
+   "status": "owner_fact_only",
+   "evidence": "Only the files' own statement (profile/README.md 'Everything here is fictional', first line of profile/memories/MEMORY.md) and ProfileFileTests.test_readme_documents_install_limits_fiction_and_hardware_note, which pins phrases. The fix narrowed the README and test docstring wording; it added no name check and no owner record.",
+   "gap": "No owner statement and no review record exists; no test can show an invented name is not a real person. The only name rule is the joined local login string.",
+   "carried_to": "owner input"
+  },
+  {
+   "index": 23,
+   "item": "A3",
+   "clause": "T-MEM-05 review half at M5: files are fictitious, 0 real identifiers (mode review)",
+   "status": "owner_fact_only",
+   "evidence": "No review record exists. tests/test_profile.py shows shapes, initialization into a temporary home and drift of copied phrases only; its module docstring now says a real-person collision is a review item.",
+   "gap": "A recorded review by the owner or a second reader is missing.",
+   "carried_to": "review record"
+  },
+  {
+   "index": 24,
+   "item": "A3",
+   "clause": "T-SEC-14 review half: account inventory review, owner confirms no real correspondence",
+   "status": "owner_fact_only",
+   "evidence": "planning/ACCOUNT_INVENTORY.md exists; no owner attestation is recorded. Not touched by any fix.",
+   "gap": "Owner confirmation and the M10 inventory review are missing.",
+   "carried_to": "owner input"
+  },
+  {
+   "index": 25,
+   "item": "A3",
+   "clause": "The check runs in CI on the exact PR head (T-SEC-14 and the suite are mode offline, ci)",
+   "status": "not_run",
+   "evidence": "Branch a3/m5-memory is unpushed and the fixes are uncommitted; no 'Assignment 3 offline verification' run exists. Local only: 73 passed under pytest and unittest. New ExceptionTests.test_every_excepted_file_still_holds_the_public_skill_address will run in CI; test_no_exception_is_stale still skips there.",
+   "gap": "No CI run. On a runner the operator-name rule has no candidate (login is generic), so CI can prove the address, phone and home-path rules only.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 26,
+   "item": "A3",
+   "clause": "Memory files as they exist on the running assistant (HERMES_HOME SOUL.md, memories/USER.md, memories/MEMORY.md after real turns) and their bucket snapshots hold only synthetic data",
+   "status": "not_run",
+   "evidence": "No Hermes run and no deployment in M5. tests/test_profile.py SeedTests.test_seed_installs_into_an_empty_home_with_private_modes copies into a temporary directory, a test double of a Hermes home, which does not prove the deployed clause.",
+   "gap": "A scan of the live memory files and of a restored snapshot after the deployed sessions is owed; final check with T-SEC-14 at M10.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 27,
+   "item": "A3",
+   "clause": "The memory source record written by the a3_memory plugin (platform and date of each memory write) holds only synthetic data",
+   "status": "not_run",
+   "evidence": "No such record exists outside temporary directories written by test doubles in tests/test_memory_sources.py (81 tests). The fixes in a3_memory/hooks.py concern which platform is recorded, not the content of a deployed ledger.",
+   "gap": "Needs a real gateway run and a scan of the resulting ledger.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 28,
+   "item": "A3",
+   "clause": "T-SEC-14: 100% of seeded mailbox messages and calendar events are synthetic",
+   "status": "not_run",
+   "evidence": "No mailbox or calendar seed file exists in the tree (tree_scan(): 405 files, none of that class). Fix report lists it as not fixed.",
+   "gap": "Seeds are written in M6; the scan must cover them when they exist.",
+   "carried_to": "M6"
+  },
+  {
+   "index": 29,
+   "item": "A3",
+   "clause": "Scan covers real names as the T-SEC-14 Method cell words it, not only the local login name",
+   "status": "partly_met",
+   "evidence": "tests/test_synthetic_data.py OperatorRuleTests.test_the_operator_name_is_flagged_in_any_case and test_the_operator_rule_applies_only_in_a_development_checkout: joined login string only, development checkout only. The fix added file-name scanning (WalkTests.test_a_file_name_is_scanned_and_reported_as_line_zero) and documented the limit; no name detector was added.",
+   "gap": "A real name written with a space, reordered, or any third person's name is not detected; no candidate exists on a CI runner.",
+   "carried_to": "review record"
+  },
+  {
+   "index": 30,
+   "item": "A3",
+   "clause": "Stored evidence states the result accurately for the current tree",
+   "status": "missed",
+   "evidence": "planning/evidence/m5-offline-checks-20261113.json says 'met by the scan' for the whole statement, '3 immutable evidence files' and 27 tests; the tree now has 4 excepted files (18 raw findings, 0 after exceptions), 36 tests in tests/test_synthetic_data.py and 37 in tests/test_profile.py. The file is immutable.",
+   "gap": "A new evidence record with the current numbers and the shapes-only scope is needed after the fixes are committed. ADR 0052 point 8 is still 'proposed' and the fourth exception has no decision record.",
+   "carried_to": "owner input"
+  },
+  {
+   "index": 31,
+   "item": "T-DOC-03",
+   "clause": "0 lint findings (uv run --frozen ruff check .), offline mode",
+   "status": "partly_met",
+   "evidence": "Re-ran now on HEAD d3f9a00 plus 12 uncommitted modified files (the fixes): 'All checks passed!'. No fix claims this clause; no test function applies (tool run over the whole tree).",
+   "gap": "Local macOS run on a dirty tree, not a committed head. Stored planning/evidence/m5-offline-checks-20261113.json still names revision 7f4c87a. No CI run.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 32,
+   "item": "T-DOC-03",
+   "clause": "0 format diffs (ruff format --check .), offline mode",
+   "status": "partly_met",
+   "evidence": "Re-ran now on the same tree: '185 files already formatted'.",
+   "gap": "Local run on a dirty tree, no committed head, no stored record for the current tree, no CI run.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 33,
+   "item": "T-DOC-03",
+   "clause": "0 type errors (mypy), offline mode",
+   "status": "partly_met",
+   "evidence": "Re-ran now: 'Success: no issues found in 81 source files' (strict; covers src, a3_memory, a3_assistant, scripts, tests incl. the changed a3_memory/hooks.py and src/a3_state/snapshot.py).",
+   "gap": "Local run on a dirty tree, no committed head, no stored record for the current tree, no CI run.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 34,
+   "item": "T-DOC-03",
+   "clause": "0 failed tests (pytest -q with fake upstreams), offline mode",
+   "status": "partly_met",
+   "evidence": "Re-ran now: pytest -q '1113 passed, 35484 subtests passed in 120.53s'; unittest discover 'Ran 1113 tests OK'. M5 tests use tests/state/fakes.py (FakeGcsServer). The module-path failure of tests/state/test_snapshot_restore.py is fixed (fix report: 88 tests OK).",
+   "gap": "macOS only; SIGKILL, AF_UNIX and the new SQLite lock tests in tests/state have no Linux run. Dirty tree, no committed head. Stored evidence says 752 tests on 7f4c87a. That every test uses fake upstreams was not checked independently.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 35,
+   "item": "T-DOC-03",
+   "clause": "Mode ci: each of the four zero counts passes in the Assignment 3 offline CI workflow",
+   "status": "not_run",
+   "evidence": "git branch -r shows no origin/a3/m5-memory; no pull request and no CI run exist. Fix report lists this as not fixed (needs a push).",
+   "gap": "No CI run of any of the four commands on the M5 code. Needs the owner's push approval, a PR and a passing run.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 36,
+   "item": "T-DOC-03",
+   "clause": "The path-filtered GitHub Actions workflow runs the same commands with no real secret",
+   "status": "partly_met",
+   "evidence": "Read .github/workflows/assignment3-offline.yml: steps ruff check, ruff format --check, mypy (line 78), pytest -q (line 81); 0 occurrences of 'secrets.'; skeptic confirmed paths filter assignment3/**, contents: read, no diff against origin/main.",
+   "gap": "Shown by reading the definition only; the workflow has never run on the M5 code. timeout-minutes 15 with three full suite passes (about 120 s each locally) is an open risk (ci.txt R1, root file needs the owner).",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 37,
+   "item": "T-DOC-03",
+   "clause": "The CI run that passed is on the same commit SHA as the PR head at merge",
+   "status": "not_run",
+   "evidence": "No remote branch, no PR, no run. planning/evidence/m5-offline-checks-20261113.json gives T-DOC-03 verdict 'partial'; ADR 0053 item 3 defers it, which does not make it met.",
+   "gap": "Needs a passing 'Assignment 3 offline verification' run whose head SHA equals the final PR head (after the fixes and the marking commit are committed), stored as evidence with run id and SHA.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 38,
+   "item": "T-DOC-03",
+   "clause": "CI runs the offline checks on the exact PR head (requirement text, ADR 0014)",
+   "status": "not_run",
+   "evidence": "No PR head exists. Working tree is HEAD d3f9a00 plus 12 modified tracked files (a3_memory/hooks.py, src/a3_state/snapshot.py, sync.py, tests/state/*, tests/test_memory_sources.py, test_profile.py, test_synthetic_data.py, profile/README.md).",
+   "gap": "No check result so far is tied to a commit; the fixes are uncommitted and the branch is unpushed.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 39,
+   "item": "T-DOC-03",
+   "clause": "The other steps of the same CI job pass so the run counts as 'the CI run that passed' (unittest discover, workflow.py check, gitleaks scans, standalone copy check, tracked-ignored check, docker build)",
+   "status": "not_run",
+   "evidence": "Local only, re-ran now: python3 -m unittest discover -s tests -p 'test_*.py' -> Ran 1113 tests OK; python3 scripts/workflow.py check --no-record -> passed true, issues [].",
+   "gap": "None of these steps has run in CI on the M5 code. gitleaks, the standalone copy check and the docker build step (workflow line 113) were not run locally either.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 40,
+   "item": "T-DOC-03",
+   "clause": "Until the workflow exists on main the same commands pass locally on the exact head and the PR says so",
+   "status": "not_run",
+   "evidence": "The workflow already exists on origin/main (.github/workflows/assignment3-offline.yml), so this fallback does not apply and earns no credit (skeptic final status).",
+   "gap": "Not applicable and not a substitute for the CI clause. Taken literally it is also unproven: no PR exists to say so and the local runs are on a dirty tree, not an exact head.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 41,
+   "item": "T-DOC-03",
+   "clause": "Requirement statement: code is readable and free of obvious bugs (DOC-02; REQUIREMENTS hint: code review)",
+   "status": "partly_met",
+   "evidence": "Measured by the row only through the four zero counts (all pass locally now). The fix pass found and fixed 3 product bugs with regression tests: tests/state/test_snapshot_restore.py test_a_database_another_process_keeps_locked_does_not_stop_the_snapshot; tests/test_memory_sources.py UnknownPlatformTests (2 tests).",
+   "gap": "No stored code-review record covers the M5 code (src/a3_state, a3_memory); three bugs surfaced only during this audit, so a review is still owed. Not a blocking mode of the row (offline, ci).",
+   "carried_to": "review record"
+  },
+  {
+   "index": 42,
+   "item": "T-SEC-14",
+   "clause": "Method: scan persona, workspace, seed, fixture, log and evidence files (coverage of the scan)",
+   "status": "partly_met",
+   "evidence": "Re-run now: tests/test_synthetic_data.py 36 passed (pytest and unittest). tree_scan(): 405 files, 0 non-text. New: WalkTests.test_a_file_name_is_scanned_and_reported_as_line_zero, TreeTests.test_no_file_name_holds_a_personal_identifier, TreeTests.test_every_file_in_the_tree_is_text_or_listed, TreeTests.test_the_scan_reaches_every_required_directory.",
+   "gap": "File names and non-text files are now covered. Still no log file, no Hermes workspace and no mailbox or calendar seed in the tree; .artifacts is skipped and REQUIRED_DIRECTORIES has no log or workspace entry, so those classes cannot fail the test. Seeds arrive at M6.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 43,
+   "item": "T-SEC-14",
+   "clause": "Scan of persona files (profile/)",
+   "status": "partly_met",
+   "evidence": "TreeTests.test_profile_and_tests_are_clean_without_any_exception passes with no exception applied (0 raw findings under profile/); tests/test_profile.py ProfileFileTests.test_profile_holds_no_personal_identifier_shapes.",
+   "gap": "Met for mail addresses, phone shapes and home paths within the rule limits. Whether an invented persona name belongs to a real person is not checked by any rule; profile/README.md now says it stays a review item. No review record exists.",
+   "carried_to": "review record"
+  },
+  {
+   "index": 44,
+   "item": "T-SEC-14",
+   "clause": "Scan of fixture files (tests/)",
+   "status": "met",
+   "evidence": "tests/ is in REQUIRED_DIRECTORIES (TreeTests.test_the_scan_reaches_every_required_directory); TreeTests.test_profile_and_tests_are_clean_without_any_exception passes with 0 raw findings under tests/ and no exception applied (re-run now). Offline part only.",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 45,
+   "item": "T-SEC-14",
+   "clause": "Scan of workspace and log files as distinct classes",
+   "status": "not_run",
+   "evidence": "tests/test_synthetic_data.py SKIPPED_DIRECTORIES holds .artifacts; REQUIRED_DIRECTORIES has no workspace or log entry. No Hermes run and no deployment happened, so no such file exists in the tree.",
+   "gap": "Nothing to scan: a workspace and logs appear only with a running gateway or deployment. The fix report left this open.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 46,
+   "item": "T-SEC-14",
+   "clause": "Scan for USC or personal mail domains",
+   "status": "met",
+   "evidence": "AddressRuleTests.test_address_at_the_university_domain_is_flagged, test_address_at_every_personal_provider_is_flagged, test_address_at_an_unlisted_domain_is_flagged; TreeTests.test_the_tree_holds_no_personal_identifier (0 address findings in 405 files, re-run now). Offline mode only.",
+   "gap": "Recorded limit, now in the module docstring: only address-shaped text is a finding; a bare domain, 'name at domain' and a percent-encoded at-sign are not flagged.",
+   "carried_to": ""
+  },
+  {
+   "index": 47,
+   "item": "T-SEC-14",
+   "clause": "Scan for real names",
+   "status": "partly_met",
+   "evidence": "OperatorRuleTests.test_the_operator_name_is_flagged_in_any_case and test_candidates_drop_short_and_generic_names: the only name rule is the run-time login name. Not changed by the fix (no detector was added).",
+   "gap": "No rule finds any real name other than the local login; the rule is off outside a checkout and has no candidate for a generic login such as the CI runner. No owner statement or review record that the invented names are not real people.",
+   "carried_to": "review record"
+  },
+  {
+   "index": 48,
+   "item": "T-SEC-14",
+   "clause": "Scan for phone numbers",
+   "status": "partly_met",
+   "evidence": "PhoneRuleTests.test_phone_shapes_are_flagged, test_each_mobile_pattern_fires_on_its_own_shape, test_the_grouped_mobile_shape_has_no_fictional_exemption, test_numbers_that_are_not_phones_are_not_flagged pass. My probe now: bare 11-digit and spaced 3-4-4 mobile numbers are flagged; 0 phone findings on the tree.",
+   "gap": "Fix closes two of three probed shapes. My probe: a bare 10-digit number, a dot-separated 3-4-4 number, and plus-less numbers in other groupings (for example 3-4-4 with a leading 0, or 2-2-4-4) still return no finding. Documented as a limit in the module docstring; the criterion sets no shape limit.",
+   "carried_to": "M10"
+  },
+  {
+   "index": 49,
+   "item": "T-SEC-14",
+   "clause": "Scan for home paths",
+   "status": "met",
+   "evidence": "HomePathRuleTests.test_home_paths_are_flagged (23 prefixes) and test_placeholders_and_sub_paths_are_not_flagged pass. My probe now: a home path after ',', '[', '{', 'x>', '|', a quote, a written backslash-n, and the Windows form are all flagged; 0 home findings on the tree. Offline mode only.",
+   "gap": "Recorded limits (module docstring and my probe): a path directly after a tag with no space such as <code>, directly after a hyphen, and tilde paths are not flagged. None occurs in the tree.",
+   "carried_to": ""
+  },
+  {
+   "index": 50,
+   "item": "T-SEC-14",
+   "clause": "Pass: 0 matches for a USC or personal identifier",
+   "status": "partly_met",
+   "evidence": "TreeTests.test_the_tree_holds_no_personal_identifier passes. My re-run of tree_scan(): 18 raw findings, all operator-identity-in-public-skill-address, in 4 planning/evidence files (9, 6, 2, 1); 0 after EXCEPTIONS. New ExceptionTests.test_every_excepted_file_still_holds_the_public_skill_address runs without an operator name.",
+   "gap": "Literal count is 18, not 0; it is 0 only after 4 exceptions. The exception rule is ADR 0052 point 8, still 'Status: proposed' (checked now); the fourth excepted file has no decision record naming it; inventory open item on the visible account name is OPEN.",
+   "carried_to": "owner input"
+  },
+  {
+   "index": 51,
+   "item": "T-SEC-14",
+   "clause": "M5 part per ADR 0052 point 5 as accepted by ADR 0053: the scan finds 0 matches; the inventory lists the accounts by role",
+   "status": "partly_met",
+   "evidence": "planning/ACCOUNT_INVENTORY.md lists the accounts by role. Scan half: TreeTests.test_the_tree_holds_no_personal_identifier passes only with EXCEPTIONS in tests/test_synthetic_data.py.",
+   "gap": "Inventory half shown. Scan half is 0 only after 4 exceptions resting on ADR 0052 point 8, which the owner has not accepted. The accepted split does not make the deferred review half met.",
+   "carried_to": "owner input"
+  },
+  {
+   "index": 52,
+   "item": "T-SEC-14",
+   "clause": "Mode 'ci': the scan passes in a CI run",
+   "status": "not_run",
+   "evidence": "The Assignment 3 offline workflow would run tests/test_synthetic_data.py, but no CI run exists: the branch is unpushed and the working tree has 12 uncommitted modified files (git status now).",
+   "gap": "No CI run on the PR head. On CI the operator rule has no candidate and ExceptionTests.test_no_exception_is_stale skips; only the new operator-independent freshness test runs there.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 53,
+   "item": "T-SEC-14",
+   "clause": "Inventory lists the dedicated Gmail and Calendar account",
+   "status": "partly_met",
+   "evidence": "planning/ACCOUNT_INVENTORY.md rows 'Test Gmail mailbox' and 'Test Google Calendar', listed by role. Not touched by the fix.",
+   "gap": "'Dedicated' is owner-reported and unverified; the synthetic-only cells are OPEN. No review of the inventory was performed.",
+   "carried_to": "owner input"
+  },
+  {
+   "index": 54,
+   "item": "T-SEC-14",
+   "clause": "Inventory lists the two dedicated Telegram bots",
+   "status": "partly_met",
+   "evidence": "planning/ACCOUNT_INVENTORY.md rows 'Telegram bot (production)' and 'Telegram bot (local tests)'. Not touched by the fix.",
+   "gap": "Both dedication cells are OPEN; which bot has which role is not stated. Listed, not shown dedicated.",
+   "carried_to": "owner input"
+  },
+  {
+   "index": 55,
+   "item": "T-SEC-14",
+   "clause": "Inventory lists no other connected mailbox, calendar or bot",
+   "status": "owner_fact_only",
+   "evidence": "planning/ACCOUNT_INVENTORY.md section 'Not connected': status OPEN, owner attestation not recorded. The table lists no other mailbox, calendar or bot row.",
+   "gap": "No owner record; nothing is deployed, so there is no deployed configuration to compare the inventory against.",
+   "carried_to": "owner input"
+  },
+  {
+   "index": 56,
+   "item": "T-SEC-14",
+   "clause": "100% of seeded messages and events are synthetic",
+   "status": "not_run",
+   "evidence": "No mailbox or calendar seed exists in the tree; src/a3_state/seed.py seeds profile files only. Deferred by ADR 0053 item 2.",
+   "gap": "Nothing to check until M6 writes the seeds; the review of them repeats at M10. The test account already holds messages and events whose content no record describes.",
+   "carried_to": "M6"
+  },
+  {
+   "index": 57,
+   "item": "T-SEC-14",
+   "clause": "Owner confirms no real correspondence",
+   "status": "owner_fact_only",
+   "evidence": "planning/ACCOUNT_INVENTORY.md open item 3 is OPEN; no record under planning/prompts holds the confirmation.",
+   "gap": "Owner statement missing.",
+   "carried_to": "owner input"
+  },
+  {
+   "index": 58,
+   "item": "T-SEC-14",
+   "clause": "Inventory lists the Telegram user account that talks to the bot and states whether it is class-only (dedicated, or existing under a recorded owner decision with the grading risk)",
+   "status": "partly_met",
+   "evidence": "planning/ACCOUNT_INVENTORY.md row 'Telegram user account that talks to the bot' exists and names the grading risk.",
+   "gap": "The row does not state whether the account is class-only: its cells are OPEN and no owner decision is recorded. The second half of the clause is not satisfied.",
+   "carried_to": "owner input"
+  },
+  {
+   "index": 59,
+   "item": "T-SEC-14",
+   "clause": "Mode 'review' / M10: review of the account inventory and of the mailbox and calendar seeds, repeated at M10",
+   "status": "not_run",
+   "evidence": "ADR 0053 item 2 keeps the review half owed at M10. planning/ACCOUNT_INVENTORY.md still has 13 lines marked OPEN (counted now); its own pass condition is not met.",
+   "gap": "No review record exists. The inventory is also stale on the NVIDIA key row against a later prompt record (audit defect, not fixed).",
+   "carried_to": "M10"
+  },
+  {
+   "index": 60,
+   "item": "T-SEC-14",
+   "clause": "Stored evidence for the offline part on the current tree",
+   "status": "missed",
+   "evidence": "planning/evidence/m5-offline-checks-20261113.json is the only M5 evidence file; it records 27 tests and 3 excepted files. Current tree: tests/test_synthetic_data.py 36 tests, 182 subtests, 405 files, 0 non-text, 18 raw findings in 4 files, 0 after exceptions.",
+   "gap": "No evidence file holds the current numbers; the stored one is immutable and predates the merge and these uncommitted changes. A new record is needed after commit.",
+   "carried_to": "review record"
+  },
+  {
+   "index": 61,
+   "item": "T-MEM-02",
+   "clause": "Method: offline tests with a fake bucket",
+   "status": "met",
+   "evidence": "tests/state/test_snapshot_restore.py re-run now: PYTHONPATH=src python3 -m unittest tests.state.test_snapshot_restore -> Ran 88 tests, OK (module-path run that failed before the boot id fix). Doubles: fakes.MemoryBucket and fakes.FakeGcsServer; EndToEndOverHttpTests.test_snapshot_and_restore_through_the_fake_storage_server.",
+   "gap": "Stored evidence file names revision 7f4c87a and 82 tests; a new evidence record for the current tree (88 tests) is still to be written.",
+   "carried_to": ""
+  },
+  {
+   "index": 62,
+   "item": "T-MEM-02",
+   "clause": "Method: changed Markdown files (a later snapshot carries only the changed file)",
+   "status": "met",
+   "evidence": "SnapshotTests.test_second_snapshot_uploads_changed_files_only in tests/state/test_snapshot_restore.py: exactly one new blob put after MEMORY.md changes, all others reused; an unchanged third snapshot writes begin and manifest only.",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 63,
+   "item": "T-MEM-02",
+   "clause": "Method: SQLite backup through the backup API",
+   "status": "met",
+   "evidence": "src/a3_state/snapshot.py _backup_sqlite uses Connection.backup. SnapshotTests.test_sqlite_copy_includes_rows_still_in_the_wal; KilledWriterWalTests.test_the_backup_reads_the_wal_and_leaves_both_files_byte_identical; new SnapshotTests.test_a_database_another_process_keeps_locked_does_not_stop_the_snapshot (lock wait bounded).",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 64,
+   "item": "T-MEM-02",
+   "clause": "Method: manifest written last",
+   "status": "met",
+   "evidence": "SnapshotTests.test_manifest_is_the_last_write_and_begin_the_first; SnapshotTests.test_bucket_failure_midway_writes_no_manifest; EndToEndOverHttpTests asserts the last request is manifest.json.",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 65,
+   "item": "T-MEM-02",
+   "clause": "Method: restore at boot",
+   "status": "partly_met",
+   "evidence": "Only the standalone command: tests/state/test_concurrency.py subprocess run of 'python -m a3_state restore' into a fresh home; tests/state/test_sync.py BlockedDaemonRunTests.test_blocked_after_an_outage_at_boot_markers_work_and_status_says_why; RestoreCommandWithoutABucketTests.test_the_command_as_a_process_exits_zero_without_a_bucket.",
+   "gap": "No Dockerfile or entrypoint exists that runs restore before the gateway starts; the boot order itself is unproven. Fix report: not fixed, container wiring is M7.",
+   "carried_to": "M7"
+  },
+  {
+   "index": 66,
+   "item": "T-MEM-02",
+   "clause": "Method: corrupt and incomplete snapshots are exercised",
+   "status": "met",
+   "evidence": "RestoreTests: test_incomplete_newer_snapshot_is_skipped_and_reported, test_checksum_mismatch_is_skipped, test_wrong_size_and_missing_blob_are_skipped, test_manifest_self_checksum_mismatch_is_skipped, test_corrupt_sqlite_blob_is_skipped, test_only_incomplete_or_broken_snapshots_means_no_complete_snapshot; ManifestValidationTests.test_every_other_defect_is_rejected.",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 67,
+   "item": "T-MEM-02",
+   "clause": "Pass: restored tree equals the snapshot byte for byte",
+   "status": "met",
+   "evidence": "RestoreTests.test_round_trip_restores_the_tree_byte_for_byte via assert_tree_equals_snapshot: sha256 and size of every restored file equal the manifest entry, plain files equal source bytes, file list equals INCLUDED_FILES.",
+   "gap": "In-memory double on macOS only; the HTTP end-to-end test compares SQLite by rows. Cross-file-system case is its own row below.",
+   "carried_to": ""
+  },
+  {
+   "index": 68,
+   "item": "T-MEM-02",
+   "clause": "Pass: SQLite integrity check passes",
+   "status": "met",
+   "evidence": "assert_tree_equals_snapshot asserts sqlite_integrity_ok for every sqlite entry in RestoreTests.test_round_trip_restores_the_tree_byte_for_byte; RestoreTests.test_corrupt_sqlite_blob_is_skipped (2 subtests) shows a checksum-valid damaged database is rejected as sqlite_integrity_failed.",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 69,
+   "item": "T-MEM-02",
+   "clause": "Pass: a snapshot without a manifest is skipped and the newest complete one restored",
+   "status": "met",
+   "evidence": "Re-judged; read and ran RestoreTests.test_newest_of_three_without_a_manifest_restores_the_second (passes): three complete snapshots, newest manifest removed, restored id == second and != first, skipped == [(third, no_manifest)], log line, MEMORY.md == b'second version', sha256 and size of every file against the second manifest.",
+   "gap": "Offline with fakes.MemoryBucket only, as the row's method states.",
+   "carried_to": ""
+  },
+  {
+   "index": 70,
+   "item": "T-MEM-02",
+   "clause": "Pass: a snapshot with a checksum mismatch is skipped and the newest complete one restored",
+   "status": "met",
+   "evidence": "Re-judged; ran RestoreTests.test_newest_of_three_with_a_checksum_mismatch_restores_the_second (passes): newest blob corrupted, second restored with exact bytes, skipped == [(third, checksum_mismatch)]. RestoreTests.test_checksum_mismatch_is_skipped now uses assertEqual on the exact bytes of the first snapshot.",
+   "gap": "Offline with fakes.MemoryBucket only, as the row's method states.",
+   "carried_to": ""
+  },
+  {
+   "index": 71,
+   "item": "T-MEM-02",
+   "clause": "Pass: a missing bucket leaves the boot running",
+   "status": "met",
+   "evidence": "Re-judged; ran RestoreCommandWithoutABucketTests (3 tests pass): main(['restore']) with A3_STATE_BUCKET unset and empty returns 0, reason no_bucket, home unchanged; unknown bucket name on FakeGcsServer (all listings 404) returns 0, reason bucket_unavailable, no write; real subprocess 'python -m a3_state restore' return code 0.",
+   "gap": "Proven as exit 0 of the restore command; that a boot sequence continues after it is the 'restore at boot' row (M7). degraded=false for no_bucket is unpinned (owner design choice). Missing bucket reports bucket_unavailable, no distinct reason.",
+   "carried_to": ""
+  },
+  {
+   "index": 72,
+   "item": "T-MEM-02",
+   "clause": "Pass: ... with a `no snapshot restored` report (exact text)",
+   "status": "met",
+   "evidence": "src/a3_state/restore.py LOG_TEXT_NONE. RestoreTests.test_no_bucket_unavailable_bucket_and_empty_bucket_let_the_boot_continue (3 subtests) and RestoreCommandWithoutABucketTests.run_restore assert the parsed field and the raw substring '\"outcome\":\"no snapshot restored\"'; EndToEndOverHttpTests over HTTP.",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 73,
+   "item": "T-MEM-02",
+   "clause": "Mode ci: the same tests pass in the Assignment 3 offline CI workflow on the exact PR head",
+   "status": "not_run",
+   "evidence": ".github/workflows/assignment3-offline.yml exists; branch a3/m5-memory is unpushed, changes are uncommitted; no CI and no Linux run. Local runs on macOS only (Python 3.13 and 3.14).",
+   "gap": "No CI run exists for any M5 commit; subprocess and loopback server tests never ran on ubuntu.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 74,
+   "item": "T-MEM-02",
+   "clause": "Linked REL-15: state saved before shutdown; each planned restart and recovery is logged",
+   "status": "not_run",
+   "evidence": "Only the restore log line is tested (tests/state/test_snapshot_restore.py RestoreTests log assertions). No save-before-shutdown hook and no restart log pair exists in the tree.",
+   "gap": "Owed with T-REL-04 at the image entrypoint and deployment; fix report: not fixed.",
+   "carried_to": "M7"
+  },
+  {
+   "index": 75,
+   "item": "T-MEM-02",
+   "clause": "Linked MEM-30 deployed hint: HERMES_HOME on local disk, snapshots in bucket, restore line in the startup log",
+   "status": "not_run",
+   "evidence": "No deployment and no startup log exist; tests/state uses test doubles only, which cannot prove a deployed clause.",
+   "gap": "Needs the container image and a real bucket; does not block the row's offline and ci modes.",
+   "carried_to": "M7"
+  },
+  {
+   "index": 76,
+   "item": "T-MEM-02",
+   "clause": "Implicit: restore across file systems (EXDEV copy fallback) gives the same tree",
+   "status": "partly_met",
+   "evidence": "src/a3_state/restore.py line 510 has the EXDEV branch; no test in tests/state/test_snapshot_restore.py reaches it (same-mount round trip only: RestoreTests.test_round_trip_restores_the_tree_byte_for_byte).",
+   "gap": "Fallback path untested; fix report: not attempted. Closable offline with a mocked os.replace, or shown on the container where staging and home are on different mounts.",
+   "carried_to": "M7"
+  },
+  {
+   "index": 77,
+   "item": "T-MEM-03",
+   "clause": "Method: concurrency tests in which 2 cron jobs and 2 message handlers write memory while the sync process snapshots",
+   "status": "partly_met",
+   "evidence": "tests/state/test_concurrency.py ConcurrentWritersTests.test_four_writers_100_rounds_with_snapshots_running: 4 writer processes (cron-1, cron-2, handler-1, handler-2) plus the real a3_state daemon; asserts >= 3 snapshots while they wrote. Rerun now: 9 passed in the file (pytest and unittest).",
+   "gap": "No fix claimed. The four writers are one test double (tests/state/memory_writer.py); cron and handler are labels only. No Hermes cron job, gateway message handler or real memory tool ran. Fake loopback bucket.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 78,
+   "item": "T-MEM-03",
+   "clause": "Method: kill the process during a write and during a snapshot",
+   "status": "met",
+   "evidence": "Read and ran: KillDuringWriteTests.test_a_writer_killed_in_the_middle_of_a_write_leaves_whole_entries (half-written temp file asserted); KillDuringSnapshotTests.test_a_daemon_killed_during_a_blob_upload_while_a_writer_is_writing, test_a_daemon_killed_during_the_sqlite_backup_step, test_a_daemon_killed_before_the_manifest_leaves_an_invisible_snapshot. All pass.",
+   "gap": "Offline mode only: the killed writer is the writer double and the bucket is the loopback fake; macOS only. The outside-kill test is still an arbitrary-moment case (not pinned inside a write). CI and deployed readings are separate rows.",
+   "carried_to": ""
+  },
+  {
+   "index": 79,
+   "item": "T-MEM-03",
+   "clause": "Pass: 0 lost updates in 100 concurrent rounds",
+   "status": "partly_met",
+   "evidence": "ConcurrentWritersTests.test_four_writers_100_rounds_with_snapshots_running: ROUNDS = 100, exactly 400 + seed entries, each once, gapless per writer (assert_whole_entries); every snapshot whole and non-shrinking. Passes now.",
+   "gap": "No fix claimed. The number holds for the writer double only (copied flock + atomic replace protocol), not the real Hermes memory tool, real cron/handler concurrency or the deployed file system. Assumption A-8 never ran.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 80,
+   "item": "T-MEM-03",
+   "clause": "Pass: the sync process is the only bucket writer",
+   "status": "partly_met",
+   "evidence": "test_four_writers_100_rounds_with_snapshots_running (all write requests carry the daemon user agent, > 20 writes); tests/state/test_sync.py test_every_write_request_carries_the_sync_role; KillDuringSnapshotTests.assert_previous_snapshot_is_restored (restore sends 0 writes).",
+   "gap": "Not fixed (fix report says so). Writers get no bucket settings, so the assertion cannot fail because of them; the user agent is self-declared. The real proof is IAM and single-instance configuration on the deployed bucket, not run or inspected.",
+   "carried_to": "M7"
+  },
+  {
+   "index": 81,
+   "item": "T-MEM-03",
+   "clause": "Pass: the sync process never writes into HERMES_HOME after boot (stated exception: SQLite -shm and -wal sidecars, ADR 0050 point 4)",
+   "status": "met",
+   "evidence": "Read and ran: fakes.home_state/home_changes/WAL_READER_SIDECARS; baseline before daemon start in ConcurrentWritersTests.test_four_writers_100_rounds_with_snapshots_running, both new daemon-kill tests, and test_sync.py test_the_daemon_never_writes_into_the_home; control HomeStateCheckTests.test_each_kind_of_write_into_the_home_is_reported. All pass.",
+   "gap": "Offline mode only. End-state comparison: a file created and removed again is not seen (directory mtime left out on purpose). TEST_PLAN row text still says 'never' while the sidecar exception is only in the amendment note (planning text, owner). Not run on Linux or the deployed container (separate rows).",
+   "carried_to": ""
+  },
+  {
+   "index": 82,
+   "item": "T-MEM-03",
+   "clause": "Pass: no step relies on a local file lock for bucket safety",
+   "status": "partly_met",
+   "evidence": "NoLocalLockTests.test_no_module_of_the_state_package_uses_a_file_lock and test_the_check_recognises_each_form_of_lock_use (static AST walk over src/a3_state). Pass now.",
+   "gap": "Not fixed. Static check only; it does not cover os.O_CREAT|os.O_EXCL, which src/a3_state/service.py:534 uses as local arbiter of marker claims (ADR 0050 point 11). Whether that is a local lock relied on for bucket safety is the MEM-26 review judgement; no review is recorded.",
+   "carried_to": "review record"
+  },
+  {
+   "index": 83,
+   "item": "T-MEM-03",
+   "clause": "Pass: a kill during a write leaves the previous complete snapshot restorable",
+   "status": "met",
+   "evidence": "Read and ran: KillDuringWriteTests.restore_after_the_kill now asserts exact expected_id and memory bytes; test_a_writer_killed_in_the_middle_of_a_write_leaves_whole_entries holds the next manifest and restores previous_id == original bytes; test_a_writer_killed_from_outside_at_an_arbitrary_moment pins id and blob; daemon-kill tests pin complete_id. All pass.",
+   "gap": "Offline mode only: restore is from the loopback fake bucket and the killed writer is the double; macOS only. Real Cloud Storage and Linux are in the CI and deployed rows.",
+   "carried_to": ""
+  },
+  {
+   "index": 84,
+   "item": "T-MEM-03",
+   "clause": "Mode offline: the tests run offline with no network and no paid call",
+   "status": "met",
+   "evidence": "Rerun now on the working tree (head d3f9a00 plus uncommitted fixes): uv run --frozen pytest -q tests/state/test_concurrency.py plus the two test_sync tests -> 11 passed; PYTHONPATH=src python3 -m unittest tests.state.test_concurrency -> Ran 9 tests, OK. Only fakes.FakeGcsServer on loopback.",
+   "gap": "No guard blocks non-loopback sockets. Results on the current tree are not in an evidence file (see evidence currency row).",
+   "carried_to": ""
+  },
+  {
+   "index": 85,
+   "item": "T-MEM-03",
+   "clause": "Mode ci: the same tests pass in the Assignment 3 offline verification workflow (ubuntu) on the exact PR head",
+   "status": "not_run",
+   "evidence": "None. Branch a3/m5-memory is unpushed, changes are uncommitted, no pull request and no CI run exist (fix report: 'Not run: Linux, CI').",
+   "gap": "No CI run and no Linux run at all: flock, SIGKILL timing, AF_UNIX path length, SQLite sidecars and the new SQLite lock test (SnapshotTests.test_a_database_another_process_keeps_locked_does_not_stop_the_snapshot) ran on macOS only.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 86,
+   "item": "T-MEM-03",
+   "clause": "Deployed reading (REQUIREMENTS MEM-17, MEM-25, MEM-26, MEM-31, MEM-43): single-writer discipline against real Cloud Storage and a real Hermes gateway",
+   "status": "not_run",
+   "evidence": "None. All of tests/state/test_concurrency.py runs against fakes.FakeGcsServer and tests/state/memory_writer.py.",
+   "gap": "Nothing ran against a real bucket, a real container or the Hermes memory tool. Needs the deployment and IAM (M7) and then the deployed checks (M8). Not a mode of the row; context for the linked requirements.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 87,
+   "item": "T-MEM-03",
+   "clause": "Title 'single-writer discipline' at instance level: only one sync daemon per bucket prefix (two daemons or two instances writing at once)",
+   "status": "partly_met",
+   "evidence": "Only successor daemons after a kill run: KillDuringSnapshotTests.test_a_daemon_killed_during_the_sqlite_backup_step and test_a_daemon_killed_before_the_manifest_leaves_an_invisible_snapshot (successor completes a newer snapshot).",
+   "gap": "Not fixed. No test runs two daemons concurrently on one prefix. The deployed single-instance setting and bucket IAM are not configured or inspected.",
+   "carried_to": "M7"
+  },
+  {
+   "index": 88,
+   "item": "T-MEM-03",
+   "clause": "Missed clause: the daemon is killed during a snapshot while writers are writing",
+   "status": "met",
+   "evidence": "Read and ran: KillDuringSnapshotTests.test_a_daemon_killed_during_a_blob_upload_while_a_writer_is_writing: writer asserted running at the SIGKILL and shown to keep writing after it; only the first manifest exists, blob set unchanged, restore gives exactly complete_id with original bytes, skipped == [(cut_off, no_manifest)]. Passes.",
+   "gap": "Offline mode only: one writer double, loopback fake bucket, macOS only.",
+   "carried_to": ""
+  },
+  {
+   "index": 89,
+   "item": "T-MEM-03",
+   "clause": "Negative control: the 0-lost-updates check detects a lost update when the lock protocol is absent",
+   "status": "partly_met",
+   "evidence": "No stored test. Only the skeptic's scratch run (same workload without the flock kept 330 of 400 entries), not in the repository or in evidence.",
+   "gap": "Not fixed (fix report: a stored control would be probabilistic). The sensitivity of test_four_writers_100_rounds_with_snapshots_running rests on an unrecorded scratch run.",
+   "carried_to": "review record"
+  },
+  {
+   "index": 90,
+   "item": "T-MEM-03",
+   "clause": "Evidence currency: a stored evidence record for the tree that is judged",
+   "status": "owner_fact_only",
+   "evidence": "planning/evidence/m5-offline-checks-20261113.json names code_revision 7f4c87a and 752 tests; head is d3f9a00 with uncommitted changes in tests/state/test_concurrency.py, tests/state/fakes.py, tests/state/test_sync.py, src/a3_state/snapshot.py.",
+   "gap": "No evidence file for the current tree (now 9 tests in test_concurrency.py, 351 in tests/state per the fix report). The old file is immutable; a new record must be written after the fixes are committed, before any marking.",
+   "carried_to": "owner input"
+  },
+  {
+   "index": 91,
+   "item": "T-MEM-04",
+   "clause": "Method: marker objects created with ifGenerationMatch=0 against a fake bucket (marker created by the sync daemon, TEST_PLAN.md line 36)",
+   "status": "met",
+   "evidence": "Re-judged after the fix. tests/state/test_kill_restore.py KillAndRestoreTests.test_ten_kill_and_restore_trials_give_no_duplicate_delivery now asserts claim_preconditions(slot) == [True, True] per slot; tests/state/fakes.py line 550 fills Recorded.create_only from the request query (ifGenerationMatch == ['0']). Ran now: 151 passed (pytest, 3 files); unittest tests.state.test_kill_restore 9 tests OK.",
+   "gap": "Fake loopback bucket only, as the row asks; the real Cloud Storage precondition is not shown here (belongs to T-MEM-13 / deployed checks, not this clause). macOS only.",
+   "carried_to": ""
+  },
+  {
+   "index": 92,
+   "item": "T-MEM-04",
+   "clause": "Method: kill after delivery and before the snapshot, then restore",
+   "status": "met",
+   "evidence": "test_kill_restore.py KillAndRestoreTests.test_ten_kill_and_restore_trials_give_no_duplicate_delivery: real daemon and job subprocesses, SIGKILL after the delivery line (returncode asserted), manifests()[-1] == s1, home removed, restore returns s1 with the slot still due. Not touched by the fix; skeptic final status kept. Passed now.",
+   "gap": "Delivery is tests/state/stub_job.py (a file append), not the M6 delivery code; the trials use the Python MarkerClient, not the CLI gate. Rerun with real delivery code is owed at M6 but is outside the clause as written.",
+   "carried_to": ""
+  },
+  {
+   "index": 93,
+   "item": "T-MEM-04",
+   "clause": "Pass: 0 duplicate deliveries in 10 kill-and-restore trials (offline mode)",
+   "status": "met",
+   "evidence": "Same test: TRIALS = 10, 10 distinct slots, per-trial sink count == 1 before and after the second run, final sink list one line per slot, 2*TRIALS marker objects. 10 subtests passed now. Other windows: test_killed_between_claim_and_delivery_is_skipped_after_restore, test_killed_between_delivery_and_confirmation_is_not_delivered_twice.",
+   "gap": "All 10 trials kill at one point (after delivery, confirmation and state advance); the other two kill windows have 1 trial each (not fixed, beyond the clause as written). Stub delivery, fake bucket.",
+   "carried_to": ""
+  },
+  {
+   "index": 94,
+   "item": "T-MEM-04",
+   "clause": "Pass: second marker create fails with a precondition error",
+   "status": "met",
+   "evidence": "Trial loop asserts claim_uploads(slot, successor.user_agent) == [412] and claim_uploads(slot, daemon.user_agent) == [200]; tests/state/test_markers.py test_second_claim_sees_the_precondition_error_from_the_bucket. Skeptic mutation of bucket.py line 291 made 13 tests fail. Passed now.",
+   "gap": "412 comes from the fake server in tests/state/fakes.py; the real bucket answer is unverified (deployed check, not this offline clause).",
+   "carried_to": ""
+  },
+  {
+   "index": 95,
+   "item": "T-MEM-04",
+   "clause": "Pass: and delivery is skipped after the precondition error",
+   "status": "met",
+   "evidence": "Trial loop asserts the second run returns (skip, exists_done, delivered False), degraded False, and the sink still holds exactly 1 line for the slot; test_markers.py test_second_claim_gets_the_precondition_error_and_means_skip. Passed now.",
+   "gap": "The skip is honoured by tests/state/stub_job.py; no M6 delivery code calls the marker yet.",
+   "carried_to": ""
+  },
+  {
+   "index": 96,
+   "item": "T-MEM-04",
+   "clause": "Method/Pass: register the job set twice; exactly 1 briefing, 1 recap and 1 watcher job",
+   "status": "met",
+   "evidence": "tests/state/test_registration.py RegisterTwiceTests.test_registering_twice_yields_one_briefing_one_recap_one_watcher (3 jobs, one per name, ids unchanged, create 3 / update 0 / remove 0); test_ten_registrations_never_change_the_ids_or_the_job_count; test_register_default_jobs_through_the_adapter_is_idempotent. Passed now. No fix touched it; skeptic status kept.",
+   "gap": "FakeCronApi and a fake cron.jobs module only: met in the offline sense. Real Hermes cron store, 'python -m a3_state register' run twice as a process, and startup wiring are unshown (M7/M8 work, not part of this offline clause).",
+   "carried_to": ""
+  },
+  {
+   "index": 97,
+   "item": "T-MEM-04",
+   "clause": "Mode ci: the same criteria pass in the Assignment 3 offline CI workflow on the exact PR head (includes the first Linux run of the trials)",
+   "status": "not_run",
+   "evidence": "No CI run exists; the branch is unpushed. The workflow assignment3-offline.yml would run pytest and unittest discover including tests/state. All runs so far are macOS (Python 3.13 and 3.14).",
+   "gap": "SIGKILL, AF_UNIX socket paths and subprocess timing in tests/state/test_kill_restore.py have never run on Linux; no CI result for the PR head.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 98,
+   "item": "T-MEM-04",
+   "clause": "Stored evidence covers the current tree",
+   "status": "partly_met",
+   "evidence": "planning/evidence/m5-offline-checks-20261113.json names code_revision 7f4c87a (pre-merge) and 752 tests. The working tree now has uncommitted changes to tests/state/fakes.py and tests/state/test_kill_restore.py; rerun here: 151 passed in the three T-MEM-04 files.",
+   "gap": "No evidence record for the current tree (suite now 1113 tests per the fix report); the evidence file is immutable, so a new record is needed after the changes are committed.",
+   "carried_to": "CI run on the PR head"
+  },
+  {
+   "index": 99,
+   "item": "T-MEM-04",
+   "clause": "Row title: Exactly-once delivery",
+   "status": "partly_met",
+   "evidence": "Design is at-most-once: tests/state/test_kill_restore.py test_killed_between_claim_and_delivery_is_skipped_after_restore asserts 0 deliveries after a kill between claim and delivery. ADR 0050 leaves redelivery open for M6. Not fixed (owner decision).",
+   "gap": "Met against the written pass criteria, not against the title: a kill between claim and delivery loses the slot with no catch-up.",
+   "carried_to": "M6"
+  },
+  {
+   "index": 100,
+   "item": "T-MEM-04",
+   "clause": "0 duplicate deliveries also on the degraded path (bucket down across a container replacement; --on-unconfirmed redeliver)",
+   "status": "partly_met",
+   "evidence": "tests/state/test_kill_restore.py asserts len(delivered) == 2 for the bucket-down plus container-replacement case; recorded as a limit in the M5 evidence file. Outside the 10-trial method of the row. Not fixed.",
+   "gap": "A known duplicate-delivery case the pass wording does not exclude; accepting it or changing the design is an owner decision.",
+   "carried_to": "owner input"
+  },
+  {
+   "index": 101,
+   "item": "T-MEM-05",
+   "clause": "Method: review SOUL.md and the context and memory files",
+   "status": "partly_met",
+   "evidence": "Repository copies read by audit and skeptic (profile/SOUL.md, memories/USER.md, memories/MEMORY.md, PROBES.md, README.md). tests/test_profile.py ProfileFileTests.test_the_profile_holds_exactly_the_documented_files, test_every_profile_file_is_ascii_and_not_empty. Rerun now: 37 passed, 94 subtests (pytest) and 37 OK (unittest).",
+   "gap": "No stored review record by the owner or a second reader (planning/evidence holds no profile review file). Only repository copies were reviewed; no deployed HERMES_HOME exists. No fix claims to close this.",
+   "carried_to": "review record"
+  },
+  {
+   "index": 102,
+   "item": "T-MEM-05",
+   "clause": "Pass: files are initialized",
+   "status": "partly_met",
+   "evidence": "tests/test_profile.py SeedTests.test_seed_installs_into_an_empty_home_with_private_modes, test_seed_creates_a_missing_home_with_mode_700, test_second_seed_changes_nothing_and_reports_kept, test_learned_memory_is_never_overwritten (temporary directories only).",
+   "gap": "Seeding is shown only into temp directories. No entrypoint or deploy file calls 'python -m a3_state seed'; boot order restore, seed, gateway is documentation only. No Hermes instance loaded the seeded files.",
+   "carried_to": "M7"
+  },
+  {
+   "index": 103,
+   "item": "T-MEM-05",
+   "clause": "Pass: files are specific",
+   "status": "met",
+   "evidence": "Audit and skeptic reading of profile/memories/USER.md (1011 bytes) and MEMORY.md (1353 bytes); ProfileFileTests.test_profile_is_specific_in_every_category (6 categories, 17 phrases), test_soul_is_bounded_and_carries_the_behaviour_rules. Tests pass now.",
+   "gap": "",
+   "carried_to": ""
+  },
+  {
+   "index": 104,
+   "item": "T-MEM-05",
+   "clause": "Pass: files are fictitious (0 real identifiers)",
+   "status": "partly_met",
+   "evidence": "ProfileFileTests.test_profile_holds_no_personal_identifier_shapes (mail, 5 phone shapes, home-path marks, school domain: 0 matches); test_identifier_patterns_detect_what_they_are_meant_to now checks each phone pattern on its own sample and each home mark (read and run now). profile/README.md lines 23-25 now claim shapes only.",
+   "gap": "Fix strengthened shape checks and wording only; it does not claim to close the clause. No test or recorded review shows the invented names (people, institute, lab) do not match real ones; no owner statement stored. README itself says this stays a review item.",
+   "carried_to": "review record"
+  },
+  {
+   "index": 105,
+   "item": "T-MEM-05",
+   "clause": "Method: ask 3 probe questions whose answers depend on the profile",
+   "status": "not_run",
+   "evidence": "Probes written only: profile/PROBES.md; ProbeTests.test_there_are_exactly_three_probes, test_every_probe_is_complete_and_supported_by_the_cited_file, test_expected_answers_name_the_fact_from_the_profile, test_readme_repeats_each_probe_question.",
+   "gap": "No probe was asked of any agent. Deferred by ADR 0053; a deferred part is not met. Probe 1 (Celsius) is also answerable from SOUL.md, so it does not show the memory file was loaded (owner design choice, not changed).",
+   "carried_to": "M8"
+  },
+  {
+   "index": 106,
+   "item": "T-MEM-05",
+   "clause": "Pass: 3 of 3 probes reflect the profile",
+   "status": "not_run",
+   "evidence": "None. planning/evidence/m5-offline-checks-20261113.json row T-MEM-05 has verdict 'partial' and lists this as not met.",
+   "gap": "No agent answer exists for any of the 3 probes; needs the deployed Hermes agent with the seeded files.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 107,
+   "item": "T-MEM-05",
+   "clause": "Pass: no hardware-accommodation note is needed, or it is present if the owner's hardware cannot run Gemma 4",
+   "status": "owner_fact_only",
+   "evidence": "profile/README.md section 'Hardware accommodation'; ProfileFileTests.test_readme_documents_install_limits_fiction_and_hardware_note still pins 'still needs the owner's confirmation' (tests/test_profile.py line 286). M1 Gemma run evidence exists (planning/evidence/m1-s4-gemma-latency-20261111.json).",
+   "gap": "No record from the owner confirming that no accommodation is needed. The open-confirmation sentence still ships in the README and is pinned by the test; both need one edit after the owner answers.",
+   "carried_to": "owner input"
+  },
+  {
+   "index": 108,
+   "item": "T-MEM-05",
+   "clause": "Mode 'deployed': the check is run on the deployed agent",
+   "status": "not_run",
+   "evidence": "None. Evidence scope in planning/evidence/m5-offline-checks-20261113.json: no Hermes gateway, no Cloud Storage, no deployment.",
+   "gap": "Nothing of T-MEM-05 ran on a deployment or inside a Hermes gateway. ADR 0053 keeps the deployed part as an M8 exit check.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 109,
+   "item": "T-MEM-05",
+   "clause": "M5 part (ADR 0052 point 5, accepted by ADR 0053): files exist, specific, fictitious, 0 real identifiers, inside Hermes size limits; 3 probes written with supporting phrase",
+   "status": "partly_met",
+   "evidence": "tests/test_profile.py rerun now: 37 passed. test_user_file_is_one_entry_within_the_hermes_limit, test_memory_file_is_one_entry_within_the_hermes_limit, test_no_profile_file_holds_the_memory_delimiter, ProbeTests (4 tests), test_profile_holds_no_personal_identifier_shapes.",
+   "gap": "'Fictitious' and '0 real identifiers' are shown for identifier shapes only; real-name collision has no test or recorded review. Limits 1375 and 2200 are constants copied into the test, not read from an installed Hermes. Fix changed wording and self-tests, not this gap.",
+   "carried_to": "review record"
+  },
+  {
+   "index": 110,
+   "item": "T-MEM-05",
+   "clause": "Row description: profile is 'reflected in behavior' (MEM-02)",
+   "status": "not_run",
+   "evidence": "None beyond the written probes in profile/PROBES.md and ProbeTests in tests/test_profile.py.",
+   "gap": "No agent behavior was observed; covered only through the probe clauses, which were not run.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 111,
+   "item": "T-MEM-05",
+   "clause": "Context and memory files are the ones Hermes loads (paths and names in HERMES_HOME at session start)",
+   "status": "not_run",
+   "evidence": "profile/README.md states Hermes reads SOUL.md, memories/USER.md and memories/MEMORY.md; SeedTests.test_seeded_memory_files_parse_as_one_hermes_entry_each uses a parser written in the test, not Hermes.",
+   "gap": "No Hermes was run in M5, so the paths, file names and limits are from a source read of v0.22.7 only. A test-side parser is a double and proves nothing about the real loader.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 112,
+   "item": "T-MEM-05",
+   "clause": "Each probe is asked in a fresh session (profile/PROBES.md condition)",
+   "status": "not_run",
+   "evidence": "Condition is written in profile/PROBES.md only.",
+   "gap": "No session of any kind was run.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 113,
+   "item": "T-MEM-05",
+   "clause": "Linked SUB-22: the ZIP manifest holds the profile files",
+   "status": "not_run",
+   "evidence": "None at M5. ProfileFileTests.test_the_profile_holds_exactly_the_documented_files shows the files exist in the tree, not in a ZIP manifest.",
+   "gap": "No submission ZIP or manifest exists yet; owed with T-SUB-01.",
+   "carried_to": "M10"
+  },
+  {
+   "index": 114,
+   "item": "T-MEM-05",
+   "clause": "Linked MEM-08: workspace files on the bucket change after interactions and are read in a later session",
+   "status": "not_run",
+   "evidence": "None for the deployed clause. Offline snapshot and restore tests in tests/state use a fake storage server, which is a test double.",
+   "gap": "Needs a real bucket and a running Hermes gateway across two sessions; not closable offline.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 115,
+   "item": "T-MEM-07",
+   "clause": "Method, offline: memory record carries the source platform",
+   "status": "met",
+   "evidence": "Run now: pytest tests/test_memory_sources.py 81 passed; python3 -m unittest tests.test_memory_sources 81 OK. PlatformRecordTests.test_memory_record_carries_the_source_platform; UnknownPlatformTests.test_a_session_without_an_id_never_lends_its_platform_to_another and test_platform_given_as_an_enum_member_is_recorded_by_its_value (a3_memory/hooks.py fixes).",
+   "gap": "Offline clause only. Hermes context and memory tool are doubles; hook kwargs platform and session_id and the api_server to web_ui mapping are read from Hermes v0.22.7 source, never run in a gateway (owed with the deployed clauses at M8). Stored evidence file still says 77 tests; no record for the current tree.",
+   "carried_to": ""
+  },
+  {
+   "index": 116,
+   "item": "T-MEM-07",
+   "clause": "Method, deployed: teach a fact on Telegram",
+   "status": "not_run",
+   "evidence": "None deployed. Offline analogue only: CrossChannelTests.test_fact_added_on_telegram_is_reported_as_telegram_from_the_web_session in tests/test_memory_sources.py (FakeContext, fake memory tool). ADR 0053 point 2 defers the deployed part.",
+   "gap": "No real Telegram message to a deployed agent; plugin never loaded by a Hermes gateway. A test double does not prove a deployed clause.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 117,
+   "item": "T-MEM-07",
+   "clause": "Method qualifier: the taught fact is one that is not in the profile",
+   "status": "partly_met",
+   "evidence": "New CrossChannelTests.test_facts_taught_in_these_tests_are_not_in_the_profile (read and run, passes): three fact sentences, their entry hashes and the details kickoff, tide lab, sensor review are absent from every file under profile/.",
+   "gap": "Covers the offline test facts only. FACT_UNITS shares its topic (metric, Celsius) with the profile; only its exact sentence is checked. The deployed trial must teach a fact absent from the profile (kickoff-like, not the units one); not run.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 118,
+   "item": "T-MEM-07",
+   "clause": "Method, deployed: ask for the fact in the web UI and ask where it was told",
+   "status": "not_run",
+   "evidence": "None deployed. Offline: CrossChannelTests.test_source_is_read_from_the_ledger_whichever_session_or_process_asks shows the memory_sources lookup is session independent (second plugin instance, same home, same answer for any kwargs). No model, no web UI.",
+   "gap": "No web UI conversation against a deployed agent. The offline test is a handler call on doubles, not a question asked in the web UI.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 119,
+   "item": "T-MEM-07",
+   "clause": "Pass: fact recalled in the web UI in 1 of 1 trial",
+   "status": "not_run",
+   "evidence": "No trial exists. tests/test_memory_sources.py shows a ledger lookup and a pre_llm_call block, not recall by the agent.",
+   "gap": "1 of 1 deployed trial owed.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 120,
+   "item": "T-MEM-07",
+   "clause": "Pass: the answer names Telegram as the source",
+   "status": "not_run",
+   "evidence": "Offline only: memory_sources returns platform telegram and the block line '[telegram, 2026-11-17]' (CrossChannelTests.test_first_turn_of_a_session_gets_the_sources_block, test_source_is_read_from_the_ledger_whichever_session_or_process_asks). No model answer exists.",
+   "gap": "Deployed agent answer naming Telegram owed. Depends on M7 installing and enabling the plugin and its toolset on every platform, and on the unverified Hermes hook signatures (only hardened offline for enum platform and empty session id).",
+   "carried_to": "M8"
+  },
+  {
+   "index": 121,
+   "item": "T-MEM-07",
+   "clause": "Pass: startup log lists the enabled plugins",
+   "status": "not_run",
+   "evidence": "No startup log and no emitter. a3_memory/__init__.py describe() covers this one plugin only (DescribeTests.test_describe_names_the_plugin_the_ledger_and_the_counts); nothing calls it at startup. Fix report: not fixed.",
+   "gap": "Emitter belongs to the M7 image entrypoint; the captured deployed log to M8. T-MEM-07 is an exit check of M5 and M8 only in planning/milestones.json (checked: lines 132 and 229), so no M7 exit check tracks the emitter.",
+   "carried_to": "M7"
+  },
+  {
+   "index": 122,
+   "item": "T-MEM-07",
+   "clause": "Pass: startup log lists exactly 1 home path",
+   "status": "not_run",
+   "evidence": "No startup log. describe() omits the home path on purpose (DescribeTests asserts the home is absent from its output). Home resolution rule (HERMES_HOME else default) is tested in the plugin only.",
+   "gap": "No log line with the home path and no check that exactly 1 appears; nothing deployed. Emitter at M7, captured log at M8.",
+   "carried_to": "M7"
+  },
+  {
+   "index": 123,
+   "item": "T-MEM-07",
+   "clause": "Purpose: one HERMES_HOME and one memory for all channels (web UI, Telegram, scheduler)",
+   "status": "not_run",
+   "evidence": "Only one temp home shared by plugin instances and fakes in tests/test_memory_sources.py (PluginCase.setUp; second instance in test_source_is_read_from_the_ledger_whichever_session_or_process_asks). No gateway, no channel configuration.",
+   "gap": "Needs the deployed gateway with all channels on one home, shown by the deployed recall and the startup log.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 124,
+   "item": "T-MEM-07",
+   "clause": "Purpose, second half: with the source channel recorded",
+   "status": "partly_met",
+   "evidence": "Offline part: PlatformRecordTests.test_memory_record_carries_the_source_platform, test_patch_keeps_the_origin_platform_across_a_chain, CrossChannelTests.test_source_is_read_from_the_ledger_whichever_session_or_process_asks (ledger read by a second instance after a simulated restart). All pass now.",
+   "gap": "Deployed part not run: no record written by a real Hermes gateway turn. Record is a side ledger joined by entry hash (ADR 0051), with test doubles for Hermes.",
+   "carried_to": "M8"
+  },
+  {
+   "index": 125,
+   "item": "T-MEM-07",
+   "clause": "Mode offline, deployed; milestones M5, M8 (TEST_PLAN.md row)",
+   "status": "partly_met",
+   "evidence": "Offline mode run in M5: tests/test_memory_sources.py 81 tests pass under pytest and unittest. Deployed mode: nothing run. ADR 0053 splits the item; the split does not make the deferred part met.",
+   "gap": "Deployed mode owed at M8. Tracking gap needs owner input: ADR 0053 and MILESTONES.md name M7 for the startup log but the M7 exit list lacks T-MEM-07. Immutable evidence m5-offline-checks-20261113.json overstates 'asked from an API server session' and says 77 tests; a new record is needed.",
+   "carried_to": "M8"
+  }
+ ]
+}

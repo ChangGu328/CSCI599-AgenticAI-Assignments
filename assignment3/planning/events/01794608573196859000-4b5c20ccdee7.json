@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0054-carry-forward-open-m5-clauses-and-mark.md",
+      "sha256": "0db30fc270277ecfb442b1a37673c9de93a5063ad883274daf71b79ee5fa50c4"
+    }
+  ],
+  "git_commit": "aa4264b3f1a299cc845712b7ee8c0a1e1affa537",
+  "id": "01794608573196859000-4b5c20ccdee7",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0054 proposed by the agent: carry the open M5 clauses forward and mark M5 after CI passes on the pull-request head; not in force until the owner accepts",
+  "timestamp_utc": "2026-11-13T22:22:53.196871+00:00"
+}

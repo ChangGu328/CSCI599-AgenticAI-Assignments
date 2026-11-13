@@ -48,7 +48,7 @@ copied out of the semester repository into an otherwise empty directory.
     parts stay exit checks of M8 and M7, the review half of T-SEC-14 is owed
     at M10, and none of these is passed. The inventory has open rows that need
     the owner.
-  - Decisions are ADRs 0001 to 0028, 0030 to 0035 and 0050 to 0053 (0033 holds the proposals that
+  - Decisions are ADRs 0001 to 0028, 0030 to 0035 and 0050 to 0054 (0033 holds the proposals that
     0034 accepts; 0035 carries the open M1 to M3 clauses forward). Numbers 0029 and
     0036 to 0039 are unused: the ranges were reserved for parallel work units. M4 uses
     0040 to 0049 and M5 uses 0050 to 0059.
