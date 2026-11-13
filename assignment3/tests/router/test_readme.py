@@ -321,10 +321,23 @@ class CommandsDocTest(unittest.TestCase):
         package = README.parent / "src" / "a3_router"
         self.assertTrue((package / "__main__.py").is_file())
 
+    def router_posts(self) -> list[list[str]]:
+        """The documented POST commands addressed to the router.
+
+        The README also documents a POST to the run-now operator endpoint, which
+        listens on another port and is checked by ``tests/test_run_now_endpoint.py``.
+        """
+        base = f"http://{config.DEFAULTS['A3_ROUTER_HOST']}:{config.DEFAULTS['A3_ROUTER_PORT']}/"
+        return [
+            c
+            for c in self.commands()
+            if c[0] == "curl" and "-X" in c and any(word.startswith(base) for word in c)
+        ]
+
     def test_switch_commands_use_the_default_address_and_the_admin_paths(self) -> None:
         base = f"http://{config.DEFAULTS['A3_ROUTER_HOST']}:{config.DEFAULTS['A3_ROUTER_PORT']}"
         curls = [c for c in self.commands() if c[0] == "curl"]
-        posts = [c for c in curls if "-X" in c]
+        posts = self.router_posts()
         self.assertEqual(len(posts), 2)
         for command in posts:
             self.assertEqual(command[command.index("-X") + 1], "POST")
@@ -340,7 +353,7 @@ class CommandsDocTest(unittest.TestCase):
         router = RouterHarness(cloud, local)
         for closer in (router.close, cloud.stop, local.stop):
             self.addCleanup(closer)
-        posts = [c for c in self.commands() if c[0] == "curl" and "-X" in c]
+        posts = self.router_posts()
         on, off = (c[c.index("-d") + 1].encode("ascii") for c in posts)
         headers = {"Content-Type": "application/json"}
         self.assertEqual(

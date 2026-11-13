@@ -18,6 +18,8 @@ What exists in the tree:
   cloud model for each user turn.
 - `a3_assistant/`: the Hermes skills plugin (calendar, email, web search,
   weather, deadline tools).
+- `src/a3_operator/`: the run-now operator endpoint (offline tests only; not
+  mounted in a web UI, which does not exist yet).
 - `skills/deadline-radar/`: the original skill, also published to a separate
   public repository
   (`planning/evidence/m3-skill-publication-20261111.json`).
@@ -772,8 +774,9 @@ What this does not show yet:
   none exists yet (M7).
 - The `cron` and `trigger: run_now` clause of T-PRO-12 is amended by ADR 0034
   item D8: the run-now mark is to be logged by the operator path itself, with
-  the job name and `trigger: run_now`. That operator path is not built yet,
-  and the amendment is a disclosed re-decision, not a pass.
+  the job name and `trigger: run_now`. That operator path is built and tested
+  offline only (see "Run-now operator endpoint" below); no live trigger has
+  been made, and the amendment is a disclosed re-decision, not a pass.
 
 ### Not built or not decided
 
@@ -800,6 +803,114 @@ What this does not show yet:
 - Two compression helper calls were
   captured live on 2026-11-13; the offline tests use the title shape only,
   with a long input for the large case.
+
+## Run-now operator endpoint
+
+`src/a3_operator` starts one named cron job out of schedule without a chat
+message (ADR 0034 item D8, option R2 of ADR 0033; candidate 2 of T-PRO-12). It
+is standard library only. It forwards to the job-run route of the Hermes API
+server on loopback, `POST /api/jobs/{job_id}/run`. In the pinned Hermes source
+(v0.22.7) that route is registered in `gateway/platforms/api_server.py` line
+1587 and handled at lines 3435 to 3454; it checks the bearer key
+`API_SERVER_KEY` (lines 1413 to 1435), accepts a job id of 12 lowercase
+hexadecimal characters only (lines 3278 and 3299 to 3303), and calls
+`trigger_job` (`cron/jobs.py` lines 2227 to 2250), documented there as
+"Schedule a job for the next tick".
+
+Start it on loopback:
+
+```sh
+PYTHONPATH=src python3 -m a3_operator
+```
+
+<!-- run-now-request:begin -->
+- Request: `POST /operator/run-now` with `Content-Type: application/json`,
+  `Authorization: Bearer <operator key>` and a body that is exactly
+  `{"job": "<name>"}`, at most 1024 bytes. Any other field, a request with an
+  `Origin` header, and any other media type are refused.
+- The operator key is read from `A3_OPERATOR_KEY` at call time. It must have
+  at least 32 characters and must differ from the Hermes API key; otherwise
+  every request gets HTTP 503. The comparison is constant time, over SHA-256
+  digests of both sides.
+- The name must be on the allow-list `A3_RUN_NOW_JOBS`, which maps each name
+  to a Hermes job id. Only that id goes to Hermes, with the Hermes key from
+  `API_SERVER_KEY`. The forwarded request has no body, so no prompt text and
+  nothing else from the caller reaches Hermes. A redirect is not followed and
+  the Hermes reply body is not passed on.
+- Requests with a valid key are rate limited, whatever their outcome. A
+  request with a wrong key is refused before the limit and does not count.
+- One JSON line per request on standard output. An accepted request is
+  `"kind":"run_now"` with `job`, `"source":"cron"`, `"trigger":"run_now"` and
+  `"outcome":"enqueued"`. Every other request is `"kind":"run_now_refused"`
+  with a `reason` and without `source` and `trigger`; a refused name is not
+  written. No key and no request text is logged.
+<!-- run-now-request:end -->
+
+Example. The shell takes the key from its environment, so the key is not
+typed and is not shown in the terminal; it is still an argument of the `curl`
+process while that runs:
+
+```sh
+curl -sS -X POST -H "Authorization: Bearer $A3_OPERATOR_KEY" -H "Content-Type: application/json" -d '{"job": "briefing"}' http://127.0.0.1:8792/operator/run-now
+```
+
+<!-- run-now-replies:begin -->
+| Status | Word in the body | Meaning |
+| --- | --- | --- |
+| 202 | `enqueued` | Hermes answered 200 with a job object |
+| 400 | `invalid_request` | The body is not exactly one job name |
+| 401 | `invalid_operator_key` | Missing or wrong operator key |
+| 403 | `browser_request_refused` | The request has an `Origin` header |
+| 404 | `not_found` | Another path |
+| 404 | `unknown_job` | The name is not on the allow-list |
+| 405 | `method_not_allowed` | Not a POST |
+| 413 | `invalid_request` | Body above the size limit (loopback server only) |
+| 415 | `json_required` | Media type is not `application/json` |
+| 429 | `rate_limited` | Above the limit; `Retry-After` gives the seconds |
+| 502 | `hermes_refused` | Hermes answered another status, given as `hermesStatus` |
+| 502 | `hermes_reply_unreadable` | Hermes answered 200 without a job object, or not HTTP; the job may have been scheduled |
+| 503 | `operator_key_not_configured` | No usable operator key is set |
+| 503 | `hermes_key_not_configured` | `API_SERVER_KEY` is not set |
+| 503 | `hermes_unavailable` | Hermes did not answer inside the time limit |
+<!-- run-now-replies:end -->
+
+Settings (environment variables; an unusable value is reported on standard
+error and replaced by its default, and never stops the start):
+
+<!-- run-now-settings:begin -->
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `A3_OPERATOR_HOST` | `127.0.0.1` | Listen address; only a literal loopback address is accepted |
+| `A3_OPERATOR_PORT` | `8792` | Listen port |
+| `A3_HERMES_API_BASE_URL` | `http://127.0.0.1:8081` | Hermes API server; only `http` to a literal loopback address and port |
+| `A3_RUN_NOW_JOBS` | `(empty)` | Allow-list, `name=jobid` pairs separated by commas; empty allows no job |
+| `A3_RUN_NOW_MAX_PER_WINDOW` | `6` | Requests with a valid key allowed per window |
+| `A3_RUN_NOW_WINDOW_SECONDS` | `60` | Length of the window |
+| `A3_RUN_NOW_HERMES_TIMEOUT_SECONDS` | `5` | One limit for the whole exchange with Hermes (at most 30) |
+<!-- run-now-settings:end -->
+
+<!-- run-now-limits:begin -->
+What this does not show yet:
+
+- No live trigger has been made. The tests run against a fake Hermes API
+  server on 127.0.0.1; no real Hermes process, no cron job and no Telegram
+  delivery was involved. The 3 of 3 triggers of T-PRO-12 need the bot and are
+  not met.
+- Whether a job started through this route runs at once or waits for the next
+  scheduler tick is not measured.
+- The endpoint is not mounted in the web UI, which does not exist yet (M7).
+  The web UI can mount it by calling `RunNowEndpoint.handle(method, path,
+  headers, body)`; until then it is reachable on loopback only, so there is
+  no operator path from outside the instance.
+- The job ids of the briefing and the recap do not exist yet (M6), so no
+  tracked configuration sets `A3_RUN_NOW_JOBS`, and no secret named
+  `A3_OPERATOR_KEY` has been created.
+- The security review of this endpoint is owed in M4. The rate limit is one
+  counter for all callers and is held in memory; it starts empty after a
+  restart.
+- A scheduled run and a run started here cannot be told apart in the routing
+  log; the run-now mark is the line of this endpoint only.
+<!-- run-now-limits:end -->
 
 ## Where to look
 
