@@ -56,15 +56,19 @@ PRIVACY_POLICY_SENTENCE = (
 # Every case in which text the user marked private can reach the cloud backend,
 # as (name, description). The README lists exactly these and the tests assert
 # each one by name (T-ROUTE-06). This describes the behaviour; it does not
-# configure it.
+# configure it. "Decided" means the call for which the service runs ``decide``:
+# the first call of a turn, or a later call whose pinned route was lost.
 PRIVATE_TEXT_CLOUD_CASES: tuple[tuple[str, str], ...] = (
     (
         "private_turn_exceeds_local_window",
         "A turn with a privacy marker in its latest or in an earlier user message has, "
-        "on its first call, an estimated prompt above the router working window. "
-        "Every call of that turn goes to the cloud with the whole conversation, logged "
-        f"as {RULE_PRIVACY_EXCEEDS_LOCAL_WINDOW}, whether the local model is available "
-        "or not.",
+        "on the call that decides the turn, an estimated prompt above the router working "
+        "window. The deciding call is normally the first call of the turn; it is a later "
+        "call when the route of the turn is no longer remembered (expired, evicted, or "
+        "the proxy restarted), and a turn that began on the local model can then move to "
+        "the cloud. The deciding call and the calls after it go to the cloud with the "
+        f"whole conversation, logged as {RULE_PRIVACY_EXCEEDS_LOCAL_WINDOW}, whether the "
+        "local model is available or not.",
     ),
     (
         "private_turn_local_unavailable",

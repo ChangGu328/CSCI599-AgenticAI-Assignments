@@ -183,6 +183,63 @@ class PrivacyPolicyDocTest(unittest.TestCase):
         self.assertIn("router working window", rows["A3_LOCAL_CONTEXT_TOKENS"])
         self.assertIn(f"half of the served {served}", rows["A3_LOCAL_CONTEXT_TOKENS"])
 
+    def test_the_window_case_names_the_call_that_decides_the_turn(self) -> None:
+        """The size is read by the deciding call, which is a later call after a lost route."""
+        cases = dict(policy.PRIVATE_TEXT_CLOUD_CASES)
+        case = cases["private_turn_exceeds_local_window"]
+        self.assertIn("on the call that decides the turn", case)
+        self.assertIn("normally the first call of the turn", case)
+        self.assertIn("a later call when the route of the turn is no longer remembered", case)
+        self.assertIn("a turn that began on the local model can then move to the cloud", case)
+        self.assertNotIn("on its first call", case)
+        defaults = config.load_settings({})
+        text = flat(readme_text())
+        for phrase in (
+            "The size is read on the call that decides the turn",
+            "stays on the local model while the route of the turn is remembered",
+            f"`A3_TURN_PIN_TTL_SECONDS` (default {defaults.turn_pin_ttl_seconds:g} s",
+            f"`A3_TURN_PIN_MAX_ENTRIES` (default {defaults.turn_pin_max_entries})",
+            "not kept across a restart of the proxy",
+            "is decided again with the size it has then",
+            "under a new `requestId`",
+            "has not been decided by the owner",
+        ):
+            with self.subTest(phrase):
+                self.assertIn(phrase, text)
+        for wrong in (
+            "The size is read once, on the first call of a turn",
+            "above the working window on its first call",
+        ):
+            with self.subTest(wrong):
+                self.assertNotIn(wrong, text)
+
+    def test_readme_states_that_a_silent_cloud_leaves_no_time_for_local_on_a_marked_turn(
+        self,
+    ) -> None:
+        """A marked turn is exempt from the first-attempt limit, also when the cloud is first."""
+        defaults = config.load_settings({})
+        deadline = defaults.total_deadline_seconds
+        first_byte = defaults.cloud_first_byte_timeout_seconds
+        # The numbers of the README sentence, from the defaults.
+        self.assertEqual((deadline, first_byte), (95.0, 60.0))
+        self.assertGreater(defaults.stream_idle_timeout_seconds, deadline)
+        text = flat(readme_text())
+        for phrase in (
+            "or its call fails with an error",
+            "A cloud call that is accepted and then does not answer is different",
+            "also when that first attempt is the cloud",
+            f"a non-streamed call waits for the cloud until the {deadline:g} s deadline and "
+            "the local model is not tried",
+            f"a streamed call gives up on the cloud after {first_byte:g} s "
+            "(`A3_CLOUD_FIRST_BYTE_TIMEOUT_SECONDS`)",
+            f"leaves {deadline - first_byte:g} s for the local model",
+            "An unmarked `long_context` turn of the same size",
+            "has not been decided by the owner (ADR 0034 item D10",
+        ):
+            with self.subTest(phrase):
+                self.assertIn(phrase, text)
+        self.assertNotIn("or its call fails, the proxy tries the local model", text)
+
     def test_the_new_reason_is_a_rule_row_before_the_other_privacy_rows(self) -> None:
         rules = [row[1].strip("`") for row in table_rows("routing-rule-table")]
         self.assertEqual(

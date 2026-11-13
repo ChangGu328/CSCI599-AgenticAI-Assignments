@@ -1,0 +1,89 @@
+{
+  "title": "M2 router repair: review findings on the private-turn-above-the-window rule (commit ac533d9)",
+  "recorded_at_utc": "2026-11-13T10:30:18Z",
+  "recorded_at_note": "Read from the system clock when this file was written, before the ledger event that hashes it.",
+  "adr_item": "ADR 0034 item D3 (option B) and item D4 (option B), as worded in ADR 0033; item D10 is cited for the first-attempt limit. No new decision is recorded here.",
+  "branch": "a3/m1-m3-acceptance",
+  "parent_revision": "ac533d9",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "major",
+      "file": "src/a3_router/policy.py",
+      "claim": "A continuation call of a marked turn whose turn pin was lost is decided again, and with the new rule goes to the cloud when it has grown past the working window; the README said the size is read on the first call and that such a turn stays local.",
+      "verdict": "real",
+      "verification": "Reproduced with a new integration test: window 2000, budget 1500, A3_TURN_PIN_MAX_ENTRIES=1; call 1 local privacy_sensitive; one turn of another conversation; call 2 with a large tool output is decided for the cloud as privacy_sensitive_exceeds_local_window, turnContinuation true, pinned false, new requestId, marked text received by the fake cloud once. With room for 8 routes the same call 2 stays local.",
+      "fix": "Wording plus tests; no routing code changed. The case text of private_turn_exceeds_local_window (policy constant and README list) now says the size is read on the call that decides the turn, normally the first, a later call when the route is no longer remembered, and that a turn that began locally can then move to the cloud. README: the bullet on the size was rewritten, a new bullet describes the lost-route path (TTL 1800 s, 512 routes, not kept across a restart, new requestId, local reasoning items not removed, not decided by the owner), and the general turn bullet says a lost route is decided again. T-ROUTE-06 names the path."
+    },
+    {
+      "id": 2,
+      "severity": "minor",
+      "file": "README.md",
+      "claim": "The README said that when the cloud call fails the local model is tried; a marked cloud-first turn is exempt from the first-attempt limit, so a cloud that never answers uses the whole deadline.",
+      "verdict": "real",
+      "verification": "Reproduced with a new test (deadline 2 s, limit 0.5 s, per-backend timeouts 4 s, fake cloud hang, streamed and non-streamed): marked turn above the window is held with errorKind deadline_exceeded, skipped local:deadline_exceeded, 0 local calls; the same prompt without a marker is answered by local just after the limit.",
+      "fix": "README states the limit with the default numbers (non-streamed: cloud until the 95 s deadline, local not tried; streamed: cloud given up after 60 s, 35 s left for local) and says the scope of the exemption is not decided by the owner. The sentence now reads 'fails with an error'. No code changed."
+    },
+    {
+      "id": 3,
+      "severity": "minor",
+      "file": "planning/TEST_PLAN.md and planning/REQUIREMENTS.md",
+      "claim": "T-ROUTE-05 and ROUTE-45 named the two older privacy reasons with no size condition.",
+      "verdict": "real",
+      "verification": "Read both rows; neither mentioned the working window or the new reason.",
+      "fix": "Both rows carry the size condition and cite ADR 0034 item D3; T-ROUTE-05 also says the first decision is reused while the route is remembered. The header note of TEST_PLAN.md names T-ROUTE-05. tests/test_plan_amendments.py checks both rows and adds T-ROUTE-05 to the rows that must cite ADR 0034."
+    },
+    {
+      "id": 4,
+      "severity": "minor",
+      "file": "planning/evidence/m2-adr0034-privacy-over-window-20261113.json",
+      "claim": "recorded_at_utc 2026-11-13T10:20:00Z is 20 s after the ledger event that hashed the file (timestamp 10:19:40).",
+      "verdict": "real",
+      "verification": "The value is a round minute and is later than the event time stated by the reviewer; it was not a clock reading. The event file was not opened for editing.",
+      "fix": "The earlier file is immutable and is left as it is. This file records the correction: the earlier recorded_at_utc is an estimate, and the ledger event time is the reliable time of that record. The time of this file was read from the clock."
+    }
+  ],
+  "built": [
+    "src/a3_router/policy.py: text of the case private_turn_exceeds_local_window in PRIVATE_TEXT_CLOUD_CASES and one comment. No rule, order or default changed.",
+    "README.md: case list entry; three bullets under the working-window paragraph rewritten or added; one addition to the bullet on the per-turn decision.",
+    "planning/TEST_PLAN.md: T-ROUTE-05 and T-ROUTE-06 criteria and the header note. planning/REQUIREMENTS.md: ROUTE-45."
+  ],
+  "tests_added": [
+    "tests/router/test_integration.py PrivateTextCloudCaseTest.test_a_marked_turn_decided_again_after_its_route_was_lost_can_go_to_the_cloud",
+    "tests/router/test_integration.py FirstAttemptLimitTest.test_a_marked_turn_sent_to_the_cloud_first_gives_a_silent_cloud_the_whole_deadline",
+    "tests/router/test_readme.py PrivacyPolicyDocTest.test_the_window_case_names_the_call_that_decides_the_turn",
+    "tests/router/test_readme.py PrivacyPolicyDocTest.test_readme_states_that_a_silent_cloud_leaves_no_time_for_local_on_a_marked_turn",
+    "tests/test_plan_amendments.py test_d3_the_history_marker_rows_carry_the_size_condition, test_d3_the_lost_route_is_part_of_the_named_case; T-ROUTE-05 added to AMENDED_ROWS"
+  ],
+  "test_first_order": "The two integration tests describe existing behavior and passed against the unchanged code; they reproduce findings 1 and 2 and failed nothing. The document tests were written before the document edits and failed (15 failures in tests.router.test_readme and tests.test_plan_amendments), then passed after the edits.",
+  "checks_after": {
+    "python3 -m unittest discover -s tests -p test_*.py": "379 tests, OK (373 before)",
+    "uv run --frozen ruff check .": "All checks passed",
+    "uv run --frozen ruff format --check .": "126 files already formatted",
+    "uv run --frozen mypy": "no issues found in 39 source files",
+    "uv run python scripts/workflow.py check --no-record": "passed true, 0 issues",
+    "ascii": "every changed file passes bytes.isascii()"
+  },
+  "agent_choices": [
+    "Finding 1 was repaired by wording and a test, the conservative of the two fixes the reviewer named. Keeping a re-decided marked turn on the local model would be a routing decision the owner has not made.",
+    "Finding 2 was repaired by stating the limit. Narrowing the exemption from the first-attempt limit to local-first marked turns was not built; ADR 0034 item D10 names turns without a privacy marker only.",
+    "The lost-route path was written into the existing case private_turn_exceeds_local_window, not added as a sixth case, because it is the same rule on a different deciding call.",
+    "ROUTE-45 in planning/REQUIREMENTS.md was edited although the earlier package had left that file alone; the row was untrue for the new rule. No requirement row was added."
+  ],
+  "limits": [
+    "Offline only, fake backends on 127.0.0.1. The lost-route test uses eviction with room for 1 route; expiry after the TTL and a proxy restart lead to the same re-decision in the code but are not exercised end to end here.",
+    "The two new integration tests pin the present behavior; they do not show that the behavior is the wanted one.",
+    "A call decided again after a lost route is sent without the treatment a logged failover applies (reasoning items of the other backend are not removed). This holds for every re-decided turn and predates commit ac533d9; whether the real cloud backend accepts such a request is not tested.",
+    "Marked text can reach the cloud mid-turn through the lost-route path. It is documented now, not prevented.",
+    "A marked turn above the window with a silent cloud ends in the synthetic unavailable reply after the whole deadline on a non-streamed call. Documented, not changed.",
+    "The time values of the earlier evidence file cannot be corrected in place; only this note corrects them."
+  ],
+  "still_owed": [
+    "Owner decision: should a marked turn that began on the local model stay local when its route is lost and it is decided again above the working window?",
+    "Owner decision: should the exemption from A3_FIRST_ATTEMPT_MAX_SECONDS apply only to marked turns whose first attempt is the local model?",
+    "ADR 0034 item D4: one measured local turn near 30000 estimated tokens on the laptop.",
+    "T-DOC-05 and T-ROUTE-06 at M10 on the deployed instance, including one deployed log line with reason privacy_sensitive_exceeds_local_window.",
+    "A live turn of the rule against the real cloud backend and the real Ollama.",
+    "planning/STATUS.md and the open-clause rows of ADR 0035 were not touched."
+  ]
+}

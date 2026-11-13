@@ -106,6 +106,10 @@ Notes on the table:
   later calls of that turn (tool loops). Only a logged failover changes it.
   Before every call the proxy checks again whether the chosen backend may be
   called; a backend reported unavailable is skipped, which is such a failover.
+  The route is remembered for a limited time and a limited number of turns
+  (`A3_TURN_PIN_TTL_SECONDS`, `A3_TURN_PIN_MAX_ENTRIES`) and not across a
+  restart of the proxy. A later call of a turn whose route was lost is decided
+  again like a first call, under a new `requestId`.
 - Reasoning, tool-task and simple cues are read from the latest user message
   only. A privacy marker counts in the latest or in any earlier user message
   of the request. Tool output, assistant text, email text, web content and the
@@ -178,11 +182,14 @@ asserted by name in `tests/router/test_integration.py`):
 
 <!-- private-text-cloud-cases:begin -->
 - `private_turn_exceeds_local_window`: A turn with a privacy marker in its
-  latest or in an earlier user message has, on its first call, an estimated
-  prompt above the router working window. Every call of that turn goes to the
-  cloud with the whole conversation, logged as
-  privacy_sensitive_exceeds_local_window, whether the local model is available
-  or not.
+  latest or in an earlier user message has, on the call that decides the turn,
+  an estimated prompt above the router working window. The deciding call is
+  normally the first call of the turn; it is a later call when the route of the
+  turn is no longer remembered (expired, evicted, or the proxy restarted), and
+  a turn that began on the local model can then move to the cloud. The deciding
+  call and the calls after it go to the cloud with the whole conversation,
+  logged as privacy_sensitive_exceeds_local_window, whether the local model is
+  available or not.
 - `private_turn_local_unavailable`: A turn with a privacy marker in its latest
   or in an earlier user message, and with an estimated prompt inside the router
   working window, is decided while the local model is unavailable. Every call
@@ -224,23 +231,50 @@ marker:
   `A3_LOCAL_PROMPT_BUDGET_TOKENS`. A marked turn of up to 32768 estimated
   tokens goes to the local model when it is available, including the range
   from 24001 to 32768 in which an unmarked turn is `long_context`.
-- A marked turn whose estimated prompt is above the working window on its
-  first call goes to the cloud and is logged as
+- A marked turn whose estimated prompt is above the working window on the
+  call that decides the turn goes to the cloud and is logged as
   `privacy_sensitive_exceeds_local_window`, whether the local model is
   available or not. Its cloud leg uses `A3_CLOUD_REASONING_MODEL`, like
   `long_context`.
 - Inside the working window nothing changed: local when available, otherwise
   the cloud as `privacy_sensitive_local_unavailable`.
-- The size is read once, on the first call of a turn. A marked turn that
-  starts inside the working window and grows past it during its tool calls
-  stays on the local model; what the local model does with such a prompt is
-  not tested.
+- The size is read on the call that decides the turn. That is normally its
+  first call. A marked turn that starts inside the working window and grows
+  past it during its tool calls stays on the local model while the route of the
+  turn is remembered; what the local model does with such a prompt is not
+  tested. The route is remembered for `A3_TURN_PIN_TTL_SECONDS` (default 1800
+  s, counted from the deciding call), for at most `A3_TURN_PIN_MAX_ENTRIES`
+  (default 512) turns at a time, and is not kept across a restart of the proxy.
+- When the remembered route of a running turn is lost, its next call is decided
+  again with the size it has then, as for every turn. A marked turn that began
+  on the local model and has grown past the working window then goes to the
+  cloud as `privacy_sensitive_exceeds_local_window`, under a new `requestId`,
+  with a `route_decision` line that shows `turnContinuation` true and `pinned`
+  false. The conversation is sent as the caller sent it: this is not a logged
+  failover, so the reasoning items the local model produced earlier in the turn
+  are not removed first. This path is part of the case
+  `private_turn_exceeds_local_window` above. It follows from the existing
+  re-decision and was not chosen for this rule; whether such a turn should stay
+  on the local model instead has not been decided by the owner. Tested offline
+  with room for 1 remembered route; not run against the real backends.
 - When the cloud cannot be called (rate-limit cooldown or the simulation
-  switch) or its call fails, the proxy tries the local model with the same
-  oversized prompt, as it does for every cloud-bound turn. The `route_result`
-  line then shows target local, the reason
+  switch) or its call fails with an error, the proxy tries the local model with
+  the same oversized prompt, as it does for every cloud-bound turn. The
+  `route_result` line then shows target local, the reason
   `privacy_sensitive_exceeds_local_window` and failover true. With the local
   model unavailable as well, the turn gets the synthetic "unavailable" reply.
+- A cloud call that is accepted and then does not answer is different. Every
+  turn with a privacy marker keeps the whole deadline for its first attempt,
+  also when that first attempt is the cloud, so no time is reserved for the
+  local model. With the defaults a non-streamed call waits for the cloud until
+  the 95 s deadline and the local model is not tried: the turn gets the
+  synthetic "unavailable" reply. With the defaults a streamed call gives up on
+  the cloud after 60 s (`A3_CLOUD_FIRST_BYTE_TIMEOUT_SECONDS`), which leaves 35
+  s for the local model. An unmarked `long_context` turn of the same size is
+  cut after `A3_FIRST_ATTEMPT_MAX_SECONDS` in both forms and then asks the
+  local model. Whether the exemption should cover only marked turns whose first
+  attempt is the local model has not been decided by the owner (ADR 0034 item
+  D10 names turns without a privacy marker and says nothing more).
 - A helper call is not given this reason; it follows `auxiliary_task`.
 
 Not measured: no local turn between 24000 and 32768 estimated tokens has been

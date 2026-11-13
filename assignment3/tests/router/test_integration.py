@@ -976,6 +976,45 @@ class FirstAttemptLimitTest(RouterTestCase):
                 self.assertFalse(router.state.snapshot().local_available)
                 self.assert_alive(router)
 
+    def test_a_marked_turn_sent_to_the_cloud_first_gives_a_silent_cloud_the_whole_deadline(
+        self,
+    ) -> None:
+        """A limit of the rule of ADR 0034 item D3, stated in the README.
+
+        Every turn with a marker is exempt from the first-attempt limit, also the
+        one whose first attempt is the cloud because its prompt is above the
+        working window. A cloud that accepts the call and never starts to answer
+        then uses the whole deadline, and the local model is not tried. The
+        same prompt without a marker (``long_context``) is answered locally.
+        """
+        window = {"A3_LOCAL_CONTEXT_TOKENS": "2000", "A3_LOCAL_PROMPT_BUDGET_TOKENS": "1500"}
+        filler = "lorem ipsum " * 800
+        for stream in (True, False):
+            with self.subTest("marked", stream=stream):
+                router = self.limit_router(True, **window)
+                local_before = len(self.local.calls())
+                self.cloud.mode = "hang"
+                result = router.post(fakes.ask("This is confidential. " + filler, stream=stream))
+                self.cloud.mode = "ok"
+                self.assertEqual(result.rule, "privacy_sensitive_exceeds_local_window")
+                self.assertEqual((result.status, result.target), (200, "held"))
+                self.assertGreaterEqual(result.seconds, self.DEADLINE - 0.1)
+                self.assertLess(result.seconds, self.DEADLINE + self.SLACK)
+                (call,) = router.logs("model_call")
+                self.assertEqual((call["target"], call["errorKind"]), ("cloud", "timeout"))
+                outcome = router.logs("route_result")[-1]
+                self.assertEqual(outcome["errorKind"], "deadline_exceeded")
+                self.assertEqual(outcome["skipped"], ["local:deadline_exceeded"])
+                self.assertEqual(len(self.local.calls()), local_before)
+                self.assert_alive(router)
+            with self.subTest("unmarked", stream=stream):
+                router = self.limit_router(True, **window)
+                self.cloud.mode = "hang"
+                result = router.post(fakes.ask("Please note this. " + filler, stream=stream))
+                self.cloud.mode = "ok"
+                self.assert_failover_at_the_limit(router, result, "cloud", "local")
+                self.assertEqual(result.rule, "long_context")
+
     def test_a_local_attempt_cut_by_the_limit_keeps_the_next_private_turn_local(self) -> None:
         """The limit must not move the moment at which private text may leave.
 
@@ -1624,6 +1663,66 @@ class PrivateTextCloudCaseTest(RouterTestCase):
         # None of the three calls above the window was sent to the local model.
         self.assertEqual(len(self.local.calls()), local_calls)
         self.assertNotIn(self.MARK, router.log_text())
+
+    def test_a_marked_turn_decided_again_after_its_route_was_lost_can_go_to_the_cloud(
+        self,
+    ) -> None:
+        """Part of the case private_turn_exceeds_local_window: the deciding call is a later one.
+
+        The route of a turn is remembered for a limited time and for a limited
+        number of turns. When it is lost, the next call of the turn is decided
+        again with the size it has then, so a marked turn that began locally
+        and grew past the window during its tool calls goes to the cloud.
+        """
+        grown_output = "data " * 1300
+
+        def run(max_entries: str, lose_route: bool) -> tuple[RouterHarness, str, fakes.Result]:
+            router = self.router(
+                True,
+                A3_LOCAL_CONTEXT_TOKENS=str(self.WINDOW),
+                A3_LOCAL_PROMPT_BUDGET_TOKENS=str(self.BUDGET),
+                A3_TURN_PIN_MAX_ENTRIES=max_entries,
+            )
+            items = [fakes.user_item(self.private_text(250))]
+            first = router.post(fakes.main_request(list(items)))
+            self.assert_route(first, "local", "privacy_sensitive")
+            if lose_route:
+                # One turn of another conversation; with room for 1 route it evicts ours.
+                self.assert_route(router.post(fakes.ask(SIMPLE)), "local", "simple_task")
+            items += fakes.tool_round("call_1", "{}", grown_output, fakes.LOCAL_REASONING)
+            second = router.post(fakes.main_request(list(items)))
+            self.assertNotIn(self.MARK, router.log_text())
+            return router, first.request_id, second
+
+        # While the route is remembered the grown turn stays on the local model.
+        receipts = self.cloud_receipts()
+        router, first_id, second = run("8", lose_route=False)
+        self.assert_route(second, "local", "privacy_sensitive")
+        self.assertEqual(second.request_id, first_id)
+        self.assertEqual(len(router.logs("route_decision")), 1)
+        self.assertEqual(self.cloud_receipts(), receipts)
+        # The same with a second conversation in between, but room for both routes.
+        router, first_id, second = run("8", lose_route=True)
+        self.assert_route(second, "local", "privacy_sensitive")
+        self.assertEqual(self.cloud_receipts(), receipts)
+        # Route lost: the call is decided again, above the window, for the cloud.
+        router, first_id, second = run("1", lose_route=True)
+        self.assert_route(second, "cloud", self.EXCEEDS)
+        self.assertNotEqual(second.request_id, first_id)
+        decision = router.logs("route_decision")[-1]
+        self.assertGreater(int(str(decision["estPromptTokens"])), self.WINDOW)
+        self.assertEqual(
+            (decision["target"], decision["reason"], decision["localAvailable"]),
+            ("cloud", self.EXCEEDS, True),
+        )
+        self.assertEqual((decision["turnContinuation"], decision["pinned"]), (True, False))
+        outcome = router.logs("route_result")[-1]
+        self.assertEqual(
+            (outcome["target"], outcome["reason"], outcome["failover"]),
+            ("cloud", self.EXCEEDS, False),
+        )
+        # The marked text reached the cloud once, in that call.
+        self.assertEqual(self.cloud_receipts(), receipts + 1)
 
     def test_private_turn_above_the_window_with_local_unavailable(self) -> None:
         router = self.window_router(local_up=False)

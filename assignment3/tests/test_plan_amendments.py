@@ -45,6 +45,7 @@ AMENDED_ROWS = (
     "T-ROUTE-09",
     "T-ROUTE-06",
     "T-DOC-05",
+    "T-ROUTE-05",
 )
 
 
@@ -208,6 +209,34 @@ class AmendedRowsTest(unittest.TestCase):
         self.assertIn("`private_turn_exceeds_local_window`", doc)
         self.assertIn("every claim maps to 1 passing test and 1 log example", doc)
         self.assertIn("0 absolute claims", doc)
+
+    def test_d3_the_history_marker_rows_carry_the_size_condition(self) -> None:
+        """T-ROUTE-05 and ROUTE-45 named two privacy reasons with no size condition."""
+        criterion = check_rows()["T-ROUTE-05"][3]
+        requirements = (PLANNING / "REQUIREMENTS.md").read_text(encoding="ascii")
+        (requirement,) = [
+            line for line in requirements.splitlines() if line.startswith("| ROUTE-45 |")
+        ]
+        for name, text in (("T-ROUTE-05", criterion), ("ROUTE-45", requirement)):
+            with self.subTest(row=name):
+                self.assertIn("ADR 0034 item D3", text)
+                self.assertIn("estimated prompt inside the router working window", text)
+                self.assertIn("`privacy_sensitive_exceeds_local_window`", text)
+                self.assertIn("above that window", text)
+                # The clauses the row had before stay in it.
+                self.assertIn("`privacy_sensitive` (local up)", text)
+                self.assertIn("`privacy_sensitive_local_unavailable` (local down)", text)
+                self.assertIn("`privacyInHistory` true", text)
+                self.assertIn("never change the route", text)
+        self.assertIn("All calls of one turn reuse the first decision", criterion)
+        # A turn whose remembered route was lost is decided again; the row says so.
+        self.assertIn("while the route of the turn is remembered", criterion)
+
+    def test_d3_the_lost_route_is_part_of_the_named_case(self) -> None:
+        criterion = check_rows()["T-ROUTE-06"][3]
+        self.assertIn("on the call that decides the turn", criterion)
+        self.assertIn("route of the turn is no longer remembered", criterion)
+        self.assertIn("0 undocumented cases", criterion)
 
     def test_d10_the_deadline_runs_until_the_reply_starts(self) -> None:
         self.assertIn("until the reply starts", check_rows()["T-REL-07"][3])
