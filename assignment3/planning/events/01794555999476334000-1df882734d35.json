@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-13T074639Z-advance-m1-m3-acceptance.md",
+      "sha256": "fc65acb20c381e623e5a6e94dbc2507d65b32f941ea3babcb44a932f9896cb1b"
+    }
+  ],
+  "git_commit": "252fdccd3fcb1062286bfc53a5c056bc3d1d76b5",
+  "id": "01794555999476334000-1df882734d35",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instructed to advance M1 to M3 acceptance; agent closes what needs no owner decision and drafts proposals for the rest",
+  "timestamp_utc": "2026-11-13T07:46:39.476358+00:00"
+}

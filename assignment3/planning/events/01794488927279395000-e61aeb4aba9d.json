@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-12T130847Z-make-ollama-keep-alive-persistent.md",
+      "sha256": "383f07296c1fdc0cc5208cb11c3bf22297d826370f6bea481b95b27d051cdacf"
+    }
+  ],
+  "git_commit": "c597eb58c7868db188b2a85daf1eb706ae0a91bd",
+  "id": "01794488927279395000-e61aeb4aba9d",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved a persistent 60-minute Ollama keep-alive; a per-user launch agent sets it at login; not yet verified across a restart",
+  "timestamp_utc": "2026-11-12T13:08:47.279414+00:00"
+}

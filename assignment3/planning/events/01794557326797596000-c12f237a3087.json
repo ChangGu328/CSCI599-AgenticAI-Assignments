@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-skill-copied-code-review-20261113.json",
+      "sha256": "b4d88407a2340a6196bcef6baa7d88ce7d94af2279f21e3f9a1758a54beadc04"
+    }
+  ],
+  "git_commit": "a20d796c6ad777a295cddac1fbfb1ed89d259165",
+  "id": "01794557326797596000-c12f237a3087",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-SKILL-04 copied-code review of deadline-radar inside the repository: only the MIT text and an import preamble repeat as exact blocks; the owner statement is still required",
+  "timestamp_utc": "2026-11-13T08:08:46.797613+00:00"
+}

@@ -1,0 +1,102 @@
+{
+  "title": "M2 router: repair of the first-attempt limit after independent review of commit 56dd3a3",
+  "recorded_at_utc": "2026-11-13T10:10:00Z",
+  "adr_item": "ADR 0034 item D10, choice 3 option B (time for the failover) as worded in ADR 0033 item D10; no new decision is recorded here.",
+  "branch": "a3/m1-m3-acceptance",
+  "parent_revision": "56dd3a3",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "major",
+      "file": "src/a3_router/service.py",
+      "finding": "A first local attempt of a turn without a marker that was cut by the first-attempt limit reported local unavailable, so a private turn in the following probe interval went to the cloud although the local model was healthy; the README said the moment at which private text may leave was unchanged.",
+      "verdict": "real",
+      "verified_by": "New integration test (limit 0.5 s, deadline 2.0 s, local mode slow:1.0): before the fix local_available was False after the cut. Six subtests failed before the fix.",
+      "fix": "handle_responses passes limit_cut (the error is a deadline cut and the bound in force was earlier than the total deadline) to _attempt_failed, which then does not call mark_local_down. A first local attempt that used the whole deadline, and a local timeout of its own inside the limit, report local unavailable as before. README sentence replaced and the 'Failed local calls' paragraph now names both exceptions."
+    },
+    {
+      "id": 2,
+      "severity": "minor",
+      "file": "src/a3_router/service.py",
+      "finding": "The limit also applies to a cloud first attempt; for a non-streamed cloud call the whole reply must arrive inside the limit.",
+      "verdict": "real as a description; behavior kept, not changed",
+      "reason": "ADR 0034 item D10 says 'first attempt at most 60 s on turns without a privacy marker' without naming a backend. Narrowing it to local first attempts would be a decision the owner did not make. The consequence is now stated in the README, together with the statement that this reading was not confirmed separately by the owner.",
+      "fix": "README wording only. Needs an owner answer: keep for both backends, or local first attempts only."
+    },
+    {
+      "id": 3,
+      "severity": "minor",
+      "file": "README.md",
+      "finding": "Two inexact sentences: 'would have started after more than 60 s' is wrong for non-streamed replies, and 'when the deadline itself is set to 60 s or less, no time is reserved' is false when a lower limit is also set.",
+      "verdict": "real",
+      "fix": "README now says a streamed reply must start, and a non-streamed reply on either backend must be complete, within the limit; and 'when the deadline itself is set to 60 s or less and no lower limit is set'. Doc test asserts both phrases; a unit assertion pins deadline 30 with limit 20 -> 20.0 and no problem (this assertion passed before the change; it pins existing behavior)."
+    },
+    {
+      "id": 4,
+      "severity": "minor",
+      "file": "tests/router/test_integration.py",
+      "finding": "No helper-call case and no continuation-call case in FirstAttemptLimitTest; default pair asserted as configuration only; 13 s end of the confirmation window untested.",
+      "verdict": "real",
+      "fix": "Added helper-call cases (no marker: limit applies, streamed and not; marker: whole deadline, 0 cloud requests) and continuation-call cases on a pinned turn (no marker: cut at the limit and answered by the cloud under the same request id; marker: whole deadline, 0 cloud requests). Not fixed: integration timing with 60 s and 95 s, and the 13 s end of the confirmation window; both stay disclosed limits."
+    },
+    {
+      "id": 5,
+      "severity": "minor",
+      "file": "planning/evidence/m2-adr0034-probe-first-attempt-20261113.json",
+      "finding": "Stale details in the hashed file and its event: parent_revision and event git_commit 6739c7b while the parent of commit 56dd3a3 is e6b099f; 'ruff format: 124 files' while a rerun reports 126.",
+      "verdict": "real",
+      "fix": "The file and its event are immutable and were not edited. Correction recorded here: commit 56dd3a3 has parent e6b099f; ruff format --check on the current tree reports 126 files. Also superseded here: its agent choice 'A first local attempt ended by the limit reports local unavailable' and its limit on the same behavior no longer describe the code."
+    },
+    {
+      "id": 6,
+      "severity": "minor",
+      "file": "planning/MILESTONES.md",
+      "finding": "The branch says both 'M1 to M3 complete' (ADR 0035, another work unit) and 'the 10 live trials are owed again' (M2 note).",
+      "verdict": "real, outside this package; not changed",
+      "reason": "ADR files and milestone marks are not edited by this package. Read-only check of ADR 0035: rows 17 to 19 carry the T-ROUTE-19 rerun and row 109 carries the T-ROUTE-09 clause 'a failed local call marks local down at once'. No row was found for a live observation of the first-attempt limit; the coordinator has to add it in a new record."
+    }
+  ],
+  "built": [
+    "src/a3_router/service.py: a local attempt ended by the first-attempt limit (earlier than the total deadline) no longer reports local unavailable; _attempt_failed takes limit_cut.",
+    "README.md: 'Time kept for the failover' paragraph rewritten (privacy claim qualified, scope of the marker rule, non-streamed replies, both backends, lowered deadline, new limit for a local model that accepts calls and never answers); 'Failed local calls' paragraph names two exceptions.",
+    "tests: see tests_added."
+  ],
+  "tests_added": [
+    "tests/router/test_integration.py FirstAttemptLimitTest.test_a_local_attempt_cut_by_the_limit_keeps_the_next_private_turn_local (new; failed before the fix)",
+    "tests/router/test_integration.py FirstAttemptLimitTest.test_a_local_timeout_of_its_own_inside_the_limit_still_reports_local_unavailable (new; passed before the fix, pins unchanged behavior)",
+    "tests/router/test_integration.py FirstAttemptLimitTest.test_helper_calls_follow_the_same_rule (new; the no-marker part failed before the fix)",
+    "tests/router/test_integration.py FirstAttemptLimitTest.test_a_later_call_of_a_pinned_turn_follows_the_same_rule (new; the no-marker part failed before the fix)",
+    "tests/router/test_integration.py: the hung-local test now asserts local stays reported available after a limit cut (was: unavailable); the marker test now also asserts that a first local attempt that used the whole deadline reports local unavailable",
+    "tests/router/test_readme.py SettingsDocTest.test_first_attempt_limit_is_described_with_its_default: five new assertions on the README wording",
+    "tests/router/test_units.py ConfigTest: deadline 30 with limit 20 gives 20.0 and no problem"
+  ],
+  "test_first_order": "The integration tests were written first; 6 subtests failed before the code change (local reported unavailable after a limit cut). The README assertions were written before the README edit.",
+  "checks_after": {
+    "python3 -m unittest discover -s tests -p test_*.py": "360 tests, OK",
+    "uv run --frozen ruff check .": "All checks passed",
+    "uv run --frozen ruff format --check .": "126 files already formatted",
+    "uv run --frozen mypy": "no issues found in 39 source files",
+    "uv run python scripts/workflow.py check --no-record": "passed true, 0 issues",
+    "ascii": "every changed file passes bytes.isascii()"
+  },
+  "agent_choices": [
+    "Finding 1 was fixed with the conservative variant the reviewer named (a cut by the limit does not report local unavailable) instead of waiting for an owner decision, because ADR 0033 gives 'does not change when private text leaves the laptop' as the reason for option B.",
+    "A limit cut is recognized as: the error is a deadline cut and the bound in force for the attempt was earlier than the total deadline. When the limit equals the deadline (nothing reserved) the earlier behavior applies.",
+    "Finding 2: the limit stays on first attempts of both backends (literal ADR text); only the README was changed.",
+    "A limit cut is still logged as errorKind timeout on the model_call line; no log field was added."
+  ],
+  "limits": [
+    "Offline only: in-process fakes on 127.0.0.1, limit 0.5 s and deadline 2.0 s. The default pair 60 s and 95 s is asserted as configuration only.",
+    "New cost of the fix: a local model that accepts calls and never answers, while /api/tags still answers, is no longer reported unavailable by the limit cut, so every turn without a marker waits the full limit (60 s by default) before the cloud is asked, until a probe or another local failure reports it. Before this repair one such cut reported local unavailable until the next successful probe.",
+    "A healthy non-streamed cloud answer that completes between 60 and 95 s is abandoned and asked again of the local model with 35 s left (finding 2, kept).",
+    "The 13 s end of the confirmation window is still untested.",
+    "The README says the limit adds no case in which private text leaves for the cloud; this is shown for the reproduced scenario and for helper and continuation calls with a marker, not proved for every interleaving."
+  ],
+  "still_owed": [
+    "Owner answer on finding 2: limit for first attempts of both backends (built) or of the local backend only.",
+    "Owner awareness of the changed clause 'a failed local call marks local down at once' (T-ROUTE-09; ADR 0035 row 109): it now has a second exception.",
+    "A carried-forward row for a live observation of the first-attempt limit; ADR 0035 has none.",
+    "The 10 live stop and start trials of T-ROUTE-19 with 20 / 5 / 3 s, a silent-host trial, and a live observation of the limit, as listed in the earlier evidence file.",
+    "No milestone was marked by this record."
+  ]
+}

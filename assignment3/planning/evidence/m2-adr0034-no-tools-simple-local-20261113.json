@@ -1,0 +1,63 @@
+{
+  "title": "ADR 0034 item T4 option A parts (2) and (3): no tool definitions on local simple_task turns, and a warm-up step in the README",
+  "recorded_at_utc": "2026-11-13T10:48:39Z",
+  "adr_item": "ADR 0034 item T4, option A of ADR 0033, part (3) (router change) and part (2) (warm-up step as text only)",
+  "branch": "a3/m1-m3-acceptance",
+  "started_from_revision": "11039e9",
+  "built": [
+    "src/a3_router/rewrite.py: build_local_body takes omit_tools. When it is set and may_omit_tools allows it, the fields tools, tool_choice and parallel_tool_calls are left out of the local request body; nothing else of the body changes. New helpers holds_tool_items and may_omit_tools; constants TOOL_FIELDS, TOOL_ITEM_TYPES, OPTIONAL_TOOL_CHOICES.",
+    "src/a3_router/service.py: omit_tools is set only for a call sent to the local model on a turn whose decided target is local and whose rule is simple_task. The cloud body builder is not touched, so a simple_task turn that goes to the cloud (simple_task_local_unavailable, or a failover) keeps its tools.",
+    "Guard: a request whose input holds a function_call or function_call_output item at any position keeps its tools. Guard: a request whose tool_choice is anything other than absent, auto or none keeps its tools.",
+    "No routing rule, reason name, log field or setting changed. The estimated prompt tokens are still counted over the request as the caller sent it.",
+    "src/a3_router/policy.py: SIMPLE_LOCAL_NO_TOOLS_SENTENCE, quoted by the README and compared by a doc test.",
+    "README.md: a block and a list under the rule table (what is removed, why, the trade-off that such a turn cannot call a tool, the two guards, what is not affected, and that the latency effect is not yet measured); a warm-up step with one loopback curl command after the paragraph on the local model variant.",
+    "tests/router/test_integration.py: the existing assertion in HappyPathTest.test_simple_turn_is_answered_by_the_local_model that the local simple turn carries two function tools was replaced by the assertion that it carries no tool field. This is the behaviour ADR 0034 changes."
+  ],
+  "finding_tool_call_items_and_classification": [
+    "classify reads the simple, reasoning and tool-task cues from the latest user message only; function_call and function_call_output items are never inspected and do not change the class.",
+    "A later call of a turn (items after the latest user message) is not classified for routing again: it reuses the pinned target and rule of the turn. A pinned later call of a local simple_task turn therefore has rule simple_task and holds tool call items. Since the first call of such a turn is now sent without tools, the local model cannot start that loop itself; the case arises when the caller sends such a request anyway.",
+    "A later call whose pin is lost (expired, evicted, proxy restarted) is decided again from the latest user message and can be decided as simple_task while its input holds tool call items.",
+    "A new simple turn in a conversation whose earlier turn used a tool is decided as simple_task and its input holds the earlier tool call items if the caller still sends them.",
+    "In all three cases the guard keeps the tools; each is covered by SimpleLocalNoToolsTest.test_a_request_that_holds_tool_call_items_keeps_its_tools."
+  ],
+  "tests_added": [
+    "tests/router/test_units.py RewriteTest: test_omit_tools_removes_the_tool_fields_and_nothing_else, test_omit_tools_never_applies_to_a_request_that_holds_tool_call_items, test_omit_tools_never_applies_when_the_caller_demands_a_tool_call",
+    "tests/router/test_integration.py SimpleLocalNoToolsTest: test_a_simple_turn_on_the_local_model_is_sent_without_tool_fields, test_a_simple_turn_that_goes_to_the_cloud_keeps_its_tools, test_a_simple_turn_that_fails_over_to_the_cloud_keeps_its_tools, test_other_reasons_that_reach_the_local_model_keep_their_tools, test_a_cloud_turn_that_fails_over_to_the_local_model_keeps_its_tools, test_a_request_that_holds_tool_call_items_keeps_its_tools, test_a_helper_call_is_unchanged",
+    "tests/router/test_readme.py SimpleLocalNoToolsDocTest: test_readme_sentence_equals_the_policy_constant, test_readme_states_the_trade_off_and_its_limits, test_warm_up_step_is_one_local_request_with_the_default_model"
+  ],
+  "test_order": "The unit and integration tests were written and run first and failed (4 failures, 13 errors in 150 router tests); after the code change the same 150 passed. The three README doc tests were written together with the README text and were not seen failing.",
+  "checks_after": {
+    "python3 -m unittest discover -s tests -p test_*.py": "405 tests, OK",
+    "uv run --frozen ruff check .": "passed",
+    "uv run --frozen ruff format --check .": "126 files already formatted",
+    "uv run --frozen mypy": "no issues in 39 source files",
+    "uv run python scripts/workflow.py check --no-record": "passed, 0 issues",
+    "ascii": "the 7 changed files and this file pass Python bytes.isascii"
+  },
+  "agent_choices": [
+    "The tool-call-item guard looks at the whole input, not only at the items after the latest user message. This is the literal reading of the instruction and the conservative one; its cost is that a simple turn in a conversation that used a tool earlier keeps its tools and so keeps the measured unneeded-call risk.",
+    "A request with a tool_choice other than absent, auto or none keeps its tools. The ADR does not mention tool_choice; removing the tools from a request that demands a tool call would change what the caller asked for.",
+    "The rule applies only when the decided target of the turn is local and the rule is simple_task. A turn decided as simple_task_local_unavailable keeps its tools on every leg, including a local leg after a cloud failure.",
+    "Under the rate-limit simulation or a cooldown a simple turn with local up is still decided as simple_task (that rule already chooses local), so it is sent without tools; work redirected under cloud_rate_limited or rate_limit_simulated keeps its tools.",
+    "No log field was added for the omission. The log schema is fixed and tested, and ADR 0034 does not ask for one; the omission follows from target local and reason simple_task in the existing line, except where a guard kept the tools.",
+    "No setting to switch the behaviour off was added; the ADR asks for none.",
+    "No runbook file exists in the repository. The warm-up step was put in the README settings part, after the paragraph that describes the local model variant on the laptop.",
+    "The warm-up command calls Ollama on the laptop directly (127.0.0.1:11434, default model tag), not through the proxy, so it does not write a routing log line.",
+    "TEST_PLAN.md and REQUIREMENTS.md were not edited: the task named code, tests and README, and T-ROUTE-15 thresholds are unchanged by option A."
+  ],
+  "limits": [
+    "Offline only: fake backends on 127.0.0.1. No request was sent to Ollama, the laptop model, or any cloud service in this work unit.",
+    "The effect on latency and on the unneeded tool call is not measured. The numbers quoted in the README (4.79, 19.46 and 13.91 s, 2 of 3 with an unneeded call, cold load 48.09 s) are earlier measurements cited from ADR 0033 and planning/evidence/m1-local-live-checks-20261112.json, taken with tools attached.",
+    "The warm-up command was not run. Its shape (POST /v1/responses with model and a string input) is the one the proxy sends and the tests check only that it names the default address and model.",
+    "Whether Ollama or Gemma behaves well on a request without tools whose instructions still describe tools (the Hermes system prompt is not changed) is not tested.",
+    "A simple_task turn on the local model that needed a tool now cannot call one and may answer worse; this is the disclosed trade-off of ADR 0034 item T4 and a grading risk.",
+    "The routing log does not say whether the tools were left out or kept by a guard.",
+    "A simple turn in a conversation with earlier tool call items keeps its tools, so the measured cause is not removed for such turns."
+  ],
+  "still_owed": [
+    "T4 part (4): the rerun of the whole laptop gate (T-ROUTE-15) under recording conditions with recorder, browser and Telegram open, with the owner at the laptop. T-ROUTE-15 is not passed by this change.",
+    "T4 part (1): the persistent keep-alive verified across a real restart (with item D6).",
+    "One run of the warm-up command on the laptop, with its timing recorded.",
+    "A live local simple turn through the proxy that shows the request without tools is answered and how long it takes."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/ci-flake-router-sigterm-20261113.json",
+      "sha256": "913b74a1bc3b2f29faf74f78b6dd847fccfcb15f5ae4a14c308d21de6701dfc7"
+    }
+  ],
+  "git_commit": "6d7314bff988ecef5f9c8ff172dee626cfa0f2f2",
+  "id": "01794554922025590000-7f314f0460c9",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Router main loop now uses a timed wait so SIGTERM is handled within 0.5 s; follows one CI run where the process did not stop within 10 s; cause is a hypothesis, not reproduced",
+  "timestamp_utc": "2026-11-13T07:28:42.025600+00:00"
+}

@@ -1,0 +1,275 @@
+{
+ "captured_on_utc_date": "2026-11-12",
+ "check": "T-SKILL-04, clause: 0 code copied without attribution (review part only)",
+ "reviewed_at": {
+  "branch": "a3/m1-m3-acceptance",
+  "head": "a20d796c6ad777a295cddac1fbfb1ed89d259165",
+  "working_tree": "clean before and after; read-only pass; no network calls; auth.json and .env not opened"
+ },
+ "result": "REVIEW RECORDED, CLAUSE NOT CLOSED. Within the corpus that the repository holds, no copied code was found other than the standard MIT license text, an import preamble, and common standard-library idioms listed below. A repository review cannot prove the absence of copying from sources outside the repository. The owner's originality statement is still required and is not recorded anywhere yet.",
+ "files": [
+  {
+   "path": "<repo>/skills/deadline-radar/LICENSE",
+   "lines": 21,
+   "bytes": 1082,
+   "sha256": "d1871031e0fb16934c27b17492a9a8f7565cbe6020a0b963d636292425c5fc08",
+   "ascii": true,
+   "header_or_license_line": "MIT License; 'Copyright (c) 2026 the deadline-radar author'",
+   "origin": "standard MIT license text with the skill's own copyright line"
+  },
+  {
+   "path": "<repo>/skills/deadline-radar/README.md",
+   "lines": 139,
+   "bytes": 4752,
+   "sha256": "3a95f4b8643c4e8744b3d1a1c46b8a3b79c2be71efe4832c64bbfe49f0cee979",
+   "ascii": true,
+   "header_or_license_line": "no header; ends with 'MIT. See LICENSE'; 1 URL, the Hermes Agent project page",
+   "origin": "no source stated; no shared block found"
+  },
+  {
+   "path": "<repo>/skills/deadline-radar/skills/deadline-radar/SKILL.md",
+   "lines": 145,
+   "bytes": 6901,
+   "sha256": "29686733ae24f8b02279454756397ddd57061eb7862ae37b7d2e814189168e90",
+   "ascii": true,
+   "header_or_license_line": "front matter: 'author: the author', 'license: MIT', 'version: 1.0.0'",
+   "origin": "no source stated; front matter and section headings follow the Hermes skill format"
+  },
+  {
+   "path": "<repo>/skills/deadline-radar/skills/deadline-radar/scripts/deadline_radar.py",
+   "lines": 746,
+   "bytes": 27781,
+   "sha256": "a345542ab082ef2bb2f38e4472763097b5e3cfc3e7477a3f59d4be99d009fdb1",
+   "ascii": true,
+   "header_or_license_line": "shebang and module docstring; no license line, no author line, no 'Adapted from' line, 0 URLs",
+   "origin": "no source stated; overlaps listed under shared_blocks"
+  }
+ ],
+ "total_lines": 1051,
+ "git_origin": {
+  "command": "git log --follow, per file",
+  "first_and_only_commit_for_all_4_files": "2829bdf, 2026-11-11T05:25:14-08:00, 'feat(a3): add the five assistant skills as a Hermes plugin'",
+  "commits_touching_the_directory": 1,
+  "changes_since_that_commit": "none (empty diff from 2829bdf to head)",
+  "author_and_committer": "the owner's git identity for both fields (name not stored here)",
+  "trailer": "the commit carries one Co-Authored-By trailer naming an AI coding model, so the files were produced with an AI coding agent. No earlier history exists for these files; git cannot show where the text came from before that commit."
+ },
+ "published_copy": {
+  "coursework_tree_of_skills_deadline_radar_at_head": "c145dfe08c2c2543e6846d00c6758504b50d0f15",
+  "public_tree_recorded_in": "planning/evidence/m3-skill-publication-20261111.json",
+  "public_tree_recorded": "c145dfe08c2c2543e6846d00c6758504b50d0f15",
+  "equal": true,
+  "note": "The public repository was not fetched in this review (no network). Equality rests on the stored publication evidence for the public side and on a local git rev-parse for the coursework side. If the trees are equal, the review of the 4 local files covers the published files."
+ },
+ "method": {
+  "script": "<scratch>/cmp.py, raw output <scratch>/report.json (scratch files, not stored in the repository)",
+  "normalisation": "each line: whitespace runs collapsed to one space, ends stripped; blank lines dropped; original line numbers kept",
+  "exact_pass": "maximal runs of 6 or more consecutive identical normalised lines, each of the 4 skill files against every corpus file",
+  "near_pass": "6-line windows that share at least 3 identical lines at the same offset and have a character similarity ratio of 0.80 or more (difflib)",
+  "structural_pass": "Python only: names replaced by N (keywords kept), strings by S, numbers by 0, comments dropped; runs of 6 or more identical token lines; this deliberately over-reports, to catch renamed copies",
+  "corpora": [
+   {
+    "name": "hermes_tracked",
+    "what": "every file tracked by git in <repo>/.artifacts/hermes-v0.22.7 (tag v0.22.7, commit b200f5bc60e31588ba2cb60e288029c4a54ba5fa, 0 local modifications), including skills/ and optional-skills/ (196 SKILL.md files)",
+    "files_listed": 22255,
+    "text_files_compared": 22082,
+    "skipped_binary_or_over_5_MB_or_link": 173,
+    "nonblank_lines": 3983369
+   },
+   {
+    "name": "hermes_venv_site_packages",
+    "what": "third-party packages in the virtual environment inside that clone; only .py, .md, .txt, .rst and LICENSE files; exact and near passes only",
+    "text_files_compared": 4888,
+    "nonblank_lines": 1067518
+   },
+   {
+    "name": "repo_other_tracked",
+    "what": "every tracked file of <repo> except skills/deadline-radar, which includes the other four skills (a3_assistant/calendar_tools.py, email_tools.py, search_tools.py, weather_tools.py) and their shared modules (common.py, google_client.py, deadline_tools.py, manifest.py)",
+    "text_files_compared": 243,
+    "nonblank_lines": 24986
+   }
+  ]
+ },
+ "shared_blocks": {
+  "exact_6_or_more_lines": [
+   {
+    "skill_file": "LICENSE",
+    "skill_lines": "5-21",
+    "nonblank_lines": 15,
+    "other": "<repo>/.artifacts/hermes-v0.22.7/LICENSE lines 5-21, and 13 more MIT license files in the Hermes tree at the same length (for example optional-skills/software-development/ast-grep/LICENSE 5-21, skills/creative/humanizer/LICENSE 5-21, plugins/hermes-achievements/LICENSE 5-21); 2 more at 6 lines (skills/productivity/pdf/LICENSE 5-10, skills/productivity/microsoft-office/LICENSE 5-10); 32 license files in site-packages",
+    "assessment": "standard MIT permission and warranty text, meant to be reproduced verbatim; the copyright line (line 3) is the skill's own and matched nothing"
+   },
+   {
+    "skill_file": "scripts/deadline_radar.py",
+    "skill_lines": "21-29",
+    "nonblank_lines": 7,
+    "other": "<repo>/.artifacts/hermes-v0.22.7/pm/environments.py lines 6-13 (7 lines); 6 lines each in evals/token_accounting/replay_gates.py 30-37, scripts/ci/desktop_build_cache.py 6-12, tests/install/e2e-assets/verify-plugin-preservation.py 27-34; and <repo>/scripts/workflow.py lines 13-21 (7 lines)",
+    "assessment": "closing docstring quotes, 'from __future__ import annotations', then argparse, hashlib, json, os, re in alphabetical order: an import preamble with no logic"
+   }
+  ],
+  "exact_blocks_in_README_md": 0,
+  "exact_blocks_in_SKILL_md": 0,
+  "exact_blocks_between_the_skill_and_a3_assistant": 0,
+  "exact_blocks_between_the_skill_s_own_4_files": 0,
+  "near_identical_windows": [
+   {
+    "skill_file": "SKILL.md",
+    "skill_lines": "4-9",
+    "matches": "43 bundled Hermes SKILL.md files, highest ratio 0.938, for example optional-skills/autonomous-ai-agents/agent-merge-conflict-arbiter/SKILL.md lines 4-9",
+    "assessment": "front matter keys required by the Hermes skill format (version, author, license, platforms, metadata, hermes); the values are the skill's own"
+   },
+   {
+    "skill_file": "scripts/deadline_radar.py",
+    "skill_lines": "21-36",
+    "matches": "several hundred Hermes files, 13 site-packages files and 5 repository files (scripts/workflow.py 13-20, src/a3_router/upstreams.py 13-20, tests/router/fakes.py 6-13, tests/router/test_integration.py 6-13, tests/test_skill_deadline.py 3-9)",
+    "assessment": "import preamble only"
+   },
+   {
+    "skill_file": "scripts/deadline_radar.py",
+    "skill_lines": "280-285",
+    "matches": "<repo>/.artifacts/hermes-v0.22.7/pm/filesystem.py lines 173-178, ratio 0.859",
+    "assessment": "see atomic_write_note"
+   },
+   {
+    "skill_file": "scripts/deadline_radar.py",
+    "skill_lines": "286-291",
+    "matches": "hermes_cli/backup_restore.py 533-538 (0.993), hermes_cli/env_loader.py 612-617 (0.958), optional-skills/productivity/memento-flashcards/scripts/memento_cards.py 62-67 (0.958), hermes_cli/config.py 2554-2559 (0.952), scripts/docker_rebootstrap_nous_session.py 203-208 (0.952), and 1 site-packages file, browser_harness/auth.py 472-477 (0.857)",
+    "assessment": "see atomic_write_note"
+   },
+   {
+    "skill_file": "scripts/deadline_radar.py",
+    "skill_lines": "287-294",
+    "matches": "hermes_cli/boot_bootstrap.py 207-214 (0.850), skills/research/grounded-citations/scripts/sources.py 144-151 (0.833)",
+    "assessment": "tail of the same cleanup block followed by blank-line and section-comment layout"
+   }
+  ],
+  "atomic_write_note": "Lines 280-291 of deadline_radar.py (save_store) are the one place where function-body code is near-identical to Hermes code: try, os.fdopen, write, flush, os.fsync, os.replace, except BaseException, os.unlink, except OSError, pass, raise. The same sequence appears in at least 7 unrelated Hermes files and in a third-party package, each with different variable names (the skill uses temp_name and handle; the others use tmp_name, tmp_path, temporary, fd). The longest structural match is 9 lines against scripts/docker_rebootstrap_nous_session.py 200-208. This is consistent with a common standard-library idiom for atomic file replacement and does not point to one source, but this review cannot rule out that it was taken from one of them. It carries no attribution line. Whether a 12-line common idiom needs attribution is the owner's call.",
+  "structural_python_matches": {
+   "count_against_hermes_tracked": 4236,
+   "count_against_repo_other_tracked": 49,
+   "longest": 11,
+   "skill_line_ranges_touched": [
+    "2-34",
+    "42-52",
+    "76-84",
+    "100-118",
+    "280-291",
+    "378-383",
+    "413-419",
+    "464-471"
+   ],
+   "lines_in_those_ranges": 105,
+   "lines_of_the_file_with_no_structural_match": 641,
+   "what_they_are": [
+    "2-34: module docstring plus imports (shape: one string, then import lines)",
+    "42-52: a run of constant assignments; longest 10 lines against <repo>/a3_assistant/search_tools.py 23-32 and 7 lines against <repo>/a3_assistant/email_tools.py 26-32; the names and values differ",
+    "76-84: a frozen dataclass header with typed fields",
+    "100-118: the to_json dict literal of the form key: self.field; longest match in the whole review, 11 lines against gateway/host_rendezvous.py 114-124; the keys and fields differ",
+    "280-291: the atomic write idiom, see atomic_write_note",
+    "378-383: a keyword-only parameter list with defaults",
+    "413-419 and 464-471: constructor calls with keyword=value lines"
+   ],
+   "assessment": "apart from 280-291, every structural match is a generic syntactic shape whose identifiers and literals differ. No match touches the parsing, urgency, id derivation, planning, summary or command line logic."
+  }
+ },
+ "other_four_skills": {
+  "location": "<repo>/a3_assistant (calendar_tools.py 465 lines, email_tools.py 320, search_tools.py 143, weather_tools.py 229; shared common.py 160, google_client.py 185, deadline_tools.py 209, manifest.py 30)",
+  "exact_shared_blocks_of_6_or_more_lines_with_deadline_radar": 0,
+  "near_identical_windows_with_deadline_radar": 0,
+  "structural_matches": "search_tools.py 23-32 (10 constant assignments) and email_tools.py 26-32 (7), both generic",
+  "relation": "deadline_tools.py loads the skill script by path and wraps it; it does not duplicate its code"
+ },
+ "third_party_imports": {
+  "modules_imported_by_deadline_radar_py": [
+   "__future__",
+   "argparse",
+   "collections.abc",
+   "dataclasses",
+   "datetime",
+   "hashlib",
+   "json",
+   "os",
+   "pathlib",
+   "re",
+   "sys",
+   "tempfile",
+   "typing",
+   "zoneinfo"
+  ],
+  "third_party": [],
+  "how_checked": "ast walk of the file; every top-level module name is in sys.stdlib_module_names of the interpreter that ran the check (CPython 3.13.7)",
+  "licenses": "none to record: the skill has no third-party dependency. <repo>/pyproject.toml declares 'dependencies = []'; its dev group (mypy, pytest, ruff) is not imported by the skill. README.md and SKILL.md both state standard library only.",
+  "skill_license": "MIT, in <repo>/skills/deadline-radar/LICENSE and in the SKILL.md front matter"
+ },
+ "attribution_lines_adr_0025": {
+  "required_form": "# Adapted from <source URL> - <one-line rationale>, separator is space, ASCII hyphen, space",
+  "in_skills_deadline_radar": "0 'Adapted from' lines in all 4 files. This is consistent with the files claiming no adapted source; it is not proof that none was used.",
+  "elsewhere_in_the_repository_code": [
+   {
+    "file": "<repo>/a3_assistant/weather_tools.py",
+    "line": 1,
+    "separator_present_on_that_line": true,
+    "ascii": true
+   },
+   {
+    "file": "<repo>/a3_assistant/search_tools.py",
+    "line": 1,
+    "separator_present_on_that_line": true,
+    "ascii": true
+   },
+   {
+    "file": "<repo>/a3_assistant/google_client.py",
+    "line": "1-3",
+    "separator_present_on_that_line": false,
+    "ascii": true,
+    "note": "the comment names 2 URLs and wraps over 3 lines; the space-hyphen-space separator is on line 2, not on line 1. A T-INT-01 script that tests line 1 alone would fail this file."
+   }
+  ],
+  "non_ascii_separator_found": false,
+  "not_yet_present": "no attribution manifest file and no PROCESS_LOG.md exist yet (both are M10 items under T-INT-01 and T-INT-02), so the manifest and Process Log halves of ADR 0025 could not be checked. The AI co-author trailer on commit 2829bdf means the Process Log's AI-generated code attribution part will need to list the skill files."
+ },
+ "limits": [
+  "A repository review cannot prove the absence of copying from sources outside the repository (web pages, other repositories, books, other students' work, model training data). Only the pinned Hermes clone, its installed third-party packages and this repository were searched.",
+  "The owner's originality statement is still required by T-SKILL-04 and no such statement is recorded in planning/prompts, planning/events or planning/evidence.",
+  "The published copy was not fetched; its equality with the local files rests on the stored publication evidence.",
+  "The near pass needs 3 identical lines inside a 6-line window, so a copied block in which every line was edited would be missed by it; the structural pass covers that case for Python only, not for README.md or SKILL.md prose.",
+  "Paraphrased prose and translated or restructured code are not detectable by these passes.",
+  "173 Hermes files were skipped as binary, over 5 MB or links; site-packages was limited to .py, .md, .txt, .rst and license files.",
+  "The thresholds (6 lines, ratio 0.80) are this review's choice; shorter shared fragments were not reported.",
+  "Git history starts at one commit for all 4 files, so authorship before that commit is not visible.",
+  "The other T-SKILL-04 clauses (use case documented, transcript, use by a proactive feature or grader task) were not reviewed here."
+ ],
+ "owner_statement_needed": {
+  "exact_sentence": "I confirm that the deadline-radar skill (LICENSE, README.md, SKILL.md and scripts/deadline_radar.py, at tree c145dfe08c2c2543e6846d00c6758504b50d0f15) is my original work for this assignment, written with the AI coding assistance recorded in the commit history; apart from the standard MIT license text, no code or text in it was copied or adapted from any other source, inside or outside this repository, and so no attribution line is owed.",
+  "if_the_owner_cannot_confirm_as_written": "name the source and the lines, add the ADR 0025 attribution line to the file in the coursework copy and in the published copy, and rerun this review",
+  "how_to_record": "a reviewed English prompt record plus its event under planning/, as the assignment capture policy requires"
+ },
+ "coordinator_note": {
+  "stored_at_utc": "2026-11-13T09:00:00Z",
+  "produced_by": "read-only agent, key skill-review; not re-checked by a second agent",
+  "agent_findings": [
+   "Review performed and ready to store; the clause is NOT closed by it: a repository review cannot prove the absence of copying from outside sources, and no owner originality statement is recorded anywhere.",
+   "The skill is 4 files, 1051 lines: LICENSE 21, README.md 139, SKILL.md 145, scripts/deadline_radar.py 746. All ASCII. All four entered git in one commit (2829bdf, 2026-11-11) under the owner's git identity with an AI co-author trailer, and are unchanged since; no earlier history exists.",
+   "Exact shared blocks of 6 or more normalised lines: only two. (1) LICENSE lines 5-21 equal the standard MIT text in <repo>/.artifacts/hermes-v0.22.7/LICENSE and 15 other Hermes license files. (2) deadline_radar.py lines 21-29, an import preamble, equal pm/environments.py 6-13 and three other Hermes files, and <repo>/scripts/workflow.py 13-21. README.md and SKILL.md have none.",
+   "One function-body overlap worth the owner's attention: deadline_radar.py lines 280-291 (atomic write: mkstemp, fdopen, fsync, os.replace, unlink on failure) is near-identical (ratio 0.85 to 0.99) to the same idiom in at least 7 unrelated Hermes files (for example hermes_cli/backup_restore.py 533-538, pm/filesystem.py 173-178, scripts/docker_rebootstrap_nous_session.py 200-208) with different variable names. It looks like a common standard-library idiom, not a single-source copy, but the review cannot exclude it and it has no attribution line.",
+   "SKILL.md front matter lines 4-9 are near-identical to 43 bundled Hermes skills because the keys are the required skill format; values are the skill's own.",
+   "Identifier-agnostic structural pass over Python: 4236 hits in Hermes and 49 in the repository, longest 11 lines, all confined to 105 of 746 lines (docstring plus imports, constant runs, dataclass fields, a to_json dict, keyword-argument calls, the atomic write). No hit touches the parsing, urgency, id, planning, summary or CLI logic.",
+   "Against the other four skills in <repo>/a3_assistant: 0 exact blocks and 0 near-identical windows; only generic constant-assignment shapes (search_tools.py 23-32, email_tools.py 26-32).",
+   "Third-party imports: none. All 14 imported modules are standard library; pyproject.toml declares no runtime dependencies. No third-party license applies; the skill itself is MIT.",
+   "ADR 0025: the skill has 0 'Adapted from' lines (consistent with claiming no adapted source). The repository's 3 attribution comments are ASCII with the hyphen separator, but <repo>/a3_assistant/google_client.py wraps its comment over 3 lines and the separator is on line 2, so a T-INT-01 script that tests line 1 alone would fail it. No attribution manifest or PROCESS_LOG.md exists yet (M10).",
+   "Published copy: local tree hash of skills/deadline-radar at head is c145dfe08c2c2543e6846d00c6758504b50d0f15, equal to the public tree recorded in m3-skill-publication-20261111.json; the public repository itself was not fetched.",
+   "Sentence the owner would need to confirm: 'I confirm that the deadline-radar skill (LICENSE, README.md, SKILL.md and scripts/deadline_radar.py, at tree c145dfe08c2c2543e6846d00c6758504b50d0f15) is my original work for this assignment, written with the AI coding assistance recorded in the commit history; apart from the standard MIT license text, no code or text in it was copied or adapted from any other source, inside or outside this repository, and so no attribution line is owed.'"
+  ],
+  "agent_limits": [
+   "Only the pinned Hermes clone (22082 tracked text files), its site-packages (4888 files, limited types) and this repository (243 tracked files) were searched; nothing outside the repository can be ruled out.",
+   "The owner's statement is still required; this review does not replace it.",
+   "No network: the published copy was not fetched; equality rests on the stored publication evidence plus a local tree hash.",
+   "Thresholds are this review's choice (6 lines; near ratio 0.80 with 3 identical anchor lines per window). Fully edited blocks, paraphrased prose and restructured code can be missed; the structural pass covers Python only.",
+   "173 Hermes files skipped as binary, over 5 MB or links.",
+   "Git shows a single commit for all four files, so earlier provenance is not visible.",
+   "Manifest and Process Log halves of ADR 0025 could not be checked because neither file exists yet.",
+   "Other T-SKILL-04 clauses (use case, transcript, proactive-feature use, owner confirmation) were not reviewed here.",
+   "Scratch script and raw output are at <scratch>/accept/skill-review/cmp.py and <scratch>/accept/skill-review/report.json; they are not stored in the repository and the session scratch directory may not persist."
+  ]
+ }
+}

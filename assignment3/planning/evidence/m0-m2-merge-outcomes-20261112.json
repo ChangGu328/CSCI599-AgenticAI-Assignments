@@ -1,0 +1,11 @@
+{
+ "title": "Merge outcomes of pull requests 50 and 51",
+ "recorded_at_utc": "2026-11-12T05:40:00Z",
+ "owner_approval": "planning/prompts/2026-11-12T051853Z-push-and-merge-m0-complete-and-router-fixes.md",
+ "pull_requests": [
+  {"number": 50, "branch": "a3/m0-complete-m1-m3-reconciliation", "head": "9e30cd3488da301744dbb41f3d1f839ad79fdad5", "merge_commit": "be398ba", "ci_workflow": "Assignment 3 offline verification", "ci_runs_on_head": [43160570806], "ci_conclusion": "success"},
+  {"number": 51, "branch": "a3/m2-router-fixes", "head": "5a661a5fb8e9d1d07d24f5f3be643f8e85852745", "merge_commit": "f3e2068", "ci_workflow": "Assignment 3 offline verification", "ci_runs_on_head": [43160573632, 43160565015], "ci_conclusion": "success"}
+ ],
+ "after_merge": {"local_main": "fast-forwarded to f3e2068", "pytest_on_merged_main_locally": "331 passed, 14623 subtests passed", "milestones": "M0 complete; M1, M2, M3 in progress"},
+ "limits": ["The merged tree of main was run locally, not in CI, by this record.", "The M4 and M5 worktree branches were cut before these merges and do not contain the router fixes until they merge main."]
+}

@@ -1,0 +1,130 @@
+{
+ "title": "ADR 0034 item D8, source option S1: the a3_assistant plugin reports session platform and helper task to a loopback endpoint of the router, which labels the log source from a bounded table",
+ "recorded_at_utc": "2026-11-13T12:03:38Z",
+ "adr_item": "ADR 0034 item D8, source option S1 of ADR 0033 (source label only; the run-now operator path R2 is another package)",
+ "branch": "a3/m1-m3-acceptance",
+ "started_from_revision": "c3448e3",
+ "verification_level": "offline only, against fakes on 127.0.0.1; no Hermes process, no Telegram, no cloud call, no network call other than loopback",
+ "hermes_references": {
+  "clone": ".artifacts/hermes-v0.22.7 (pinned clone, read only, HEAD b200f5bc60e31588ba2cb60e288029c4a54ba5fa)",
+  "items": [
+   {
+    "what": "hook table row for pre_api_request: observer, per provider attempt, immediately before the request, return ignored; fields include session_id and platform",
+    "file": "website/docs/user-guide/features/hooks.md",
+    "line": 460
+   },
+   {
+    "what": "hook table row for pre_auxiliary_call: fields include aux_task, session_id and platform (the parent turn's, empty outside a turn)",
+    "file": "website/docs/user-guide/features/hooks.md",
+    "line": 463
+   },
+   {
+    "what": "prose for pre_api_request",
+    "file": "website/docs/user-guide/features/hooks.md",
+    "line": 1835
+   },
+   {
+    "what": "prose for pre_auxiliary_call: helper calls do not fire pre_api_request; observer-only and fail-open",
+    "file": "website/docs/user-guide/features/hooks.md",
+    "line": 1849
+   },
+   {
+    "what": "registration form: def register(ctx) calling ctx.register_hook(name, callback); callbacks receive keyword arguments and should accept **kwargs",
+    "file": "website/docs/developer-guide/observer-hooks.md",
+    "line": 31
+   },
+   {
+    "what": "PluginContext.register_hook(hook_name, callback, *, hold_stream=False)",
+    "file": "hermes_cli/plugins.py",
+    "line": 935
+   },
+   {
+    "what": "both names are in the valid hook list",
+    "file": "hermes_cli/plugins.py",
+    "line": 119
+   },
+   {
+    "what": "track_hook stores the callback (unknown names warn but are stored)",
+    "file": "hermes_cli/plugins_dispatch.py",
+    "line": 567
+   },
+   {
+    "what": "pre_api_request is fired with session_id=agent.session_id or '' (line 85) and platform=agent.platform or '' (line 88); the call site is line 193",
+    "file": "agent/turn_api_request.py",
+    "line": 60
+   },
+   {
+    "what": "pre_auxiliary_call is fired from _AuxCallHooks.pre; a failing subscriber is logged, never propagated (line 198)",
+    "file": "agent/auxiliary_hooks.py",
+    "line": 119
+   },
+   {
+    "what": "invoke_hook runs callbacks in order on the calling path; both hooks are in the bounded set (line 42), so a callback is abandoned after plugins.hook_callback_timeout, default 30 s (line 183)",
+    "file": "hermes_cli/plugins_dispatch.py",
+    "line": 275
+   },
+   {
+    "what": "the wire header session_id is the raw session id passed to the transport, which is what the router hashes and looks up",
+    "file": "agent/transports/codex.py",
+    "line": 868
+   }
+  ]
+ },
+ "built": [
+  "src/a3_router/sources.py (new, stdlib only): SourceTable with a lock and an injectable clock. Session reports are stored under the SHA-256 of the session id (the id itself is not kept), with expiry and a size bound, oldest report dropped first. Helper reports wait in a queue of at most 32 for at most 15 s. parse_report accepts exactly two JSON shapes.",
+  "src/a3_router/server.py: POST /admin/source. The peer is checked before the body is read: loopback peer, loopback local address of the accepted connection, no X-Forwarded-For or Forwarded header; otherwise HTTP 403 and the connection is closed. Body limit 4096 bytes (HTTP 413). An exception while storing answers HTTP 500 and the proxy keeps running.",
+  "src/a3_router/service.py: handle_source_report (HTTP 200 {\"ok\": true} or HTTP 400; counters source_reports_accepted and source_reports_rejected; no log line). _label_source: a main call whose session was reported gets the reported platform as source; otherwise the prefix rule of today is unchanged (api- is api_server, local- is cli_or_cron, else unknown). A helper call stays auxiliary and takes the task name of the waiting helper report only when exactly one is waiting. /admin/state shows the two counts under sourceTable.",
+  "src/a3_router/classify.py and logs.py: two new route_decision log fields, sourceBy (plugin, prefix, shape, none) and helperTask.",
+  "src/a3_router/config.py: A3_SOURCE_TABLE_TTL_SECONDS (default 1800) and A3_SOURCE_TABLE_MAX_ENTRIES (default 512); a bad value falls back to the default and is reported, as for every other setting.",
+  "a3_assistant/source_report.py (new, stdlib only): SourceReporter with on_pre_api_request and on_pre_auxiliary_call (**kwargs, return None), registered by register_hooks(ctx) with ctx.register_hook under the names pre_api_request and pre_auxiliary_call. One POST per hook call through http.client (no proxy variables, no redirect). Address from A3_ROUTER_SOURCE_URL; time for one report from A3_ROUTER_SOURCE_TIMEOUT_SECONDS (default 0.25 s, bounds 0.05 to 2). After a timeout no report is tried for 5 s. Every exception is swallowed.",
+  "a3_assistant/__init__.py: register calls register_hooks after the tools; a context without register_hook, or one that raises, still gets every tool.",
+  "README.md: section 'Log source labels' rewritten (steps, endpoint limits, plugin settings, what is not shown yet); two rows added to the settings table."
+ ],
+ "tests_added": [
+  "tests/router/test_sources.py (36 tests): table expiry, refresh, bound, validation, no raw id held; helper queue claim, expiry, ambiguity, bound; report parser; peer rule; settings; endpoint against a running router (label on every line of a turn, three sessions with different platforms, fallback to the prefix without a report and after expiry, table size setting, label fixed by the first call of a turn, helper task name, bad reports HTTP 400, forwarded report HTTP 403, large report HTTP 413, no GET form, session id and its digest absent from the log, /health and /admin/state, no backend call); the real plugin hooks against the real router in one process.",
+  "tests/test_plugin_source_report.py (22 tests): registration of the two hooks, a loader without hooks, a failing registration; body holds only session id and platform or only the task name (a sentinel placed in every raw-text argument is absent); nothing sent without usable values; address rules (unset, https, non-loopback, userinfo, query, no port); proxy variables not followed; timeout parsing; a closed port costs under 1 s for 10 calls and raises nothing; a router that accepts and never answers costs one timeout, then 0 connections during the pause, then 1 more after it; an error inside the hook is swallowed; the module imports http.client and not urllib.request.",
+  "tests/router/test_readme.py (5 tests): the README lists the sourceBy values in code order, the endpoint limits and defaults, the plugin settings and pause, the HTTP statuses of an accepted and of three refused reports, and does not claim the live check."
+ ],
+ "tdd_note": "Both new test files were written and run before the code; the run failed with ImportError (module a3_assistant.source_report missing). After the code the 58 tests passed on the first run. No intermediate red-to-green step per test was recorded.",
+ "checks_after": {
+  "python3 -m unittest discover -s tests -p \"test_*.py\"": "exit 0, 523 tests, OK",
+  "uv run --frozen ruff check .": "exit 0, All checks passed",
+  "uv run --frozen ruff format --check .": "exit 0, 132 files already formatted",
+  "uv run --frozen mypy": "exit 0, no issues in 44 source files",
+  "uv run python scripts/workflow.py check --no-record": "exit 0, passed true, 0 issues",
+  "ascii": "every changed or new file is ASCII by bytes.isascii()"
+ },
+ "agent_choices": [
+  "Endpoint path /admin/source on the existing listener, not a second listener. 'Bound to loopback only' is met by refusing any connection whose local address is not loopback, in addition to the loopback peer rule and the forwarding-header rule of the other admin endpoints. With the default A3_ROUTER_HOST 127.0.0.1 the whole listener is loopback.",
+  "The table stores the SHA-256 of the session id, not the id. The plugin sends the id itself over loopback, as the ADR text says ('posts session id and platform').",
+  "Defaults 1800 s and 512 entries, the same numbers as the turn pin settings. They are proposals, not measurements.",
+  "The reported platform is used as the source label as it is (lower case, identifier of at most 32 characters). There is no allow-list of platform names, because the names Hermes reports for cron and Telegram sessions have not been observed. The three fallback labels cannot be reported.",
+  "Two new log fields on route_decision: sourceBy and helperTask. The ADR does not ask for them; sourceBy lets the T-ROUTE-23 run show which lines were labelled by the plugin.",
+  "Helper task: a helper call has no session id on the wire, so the report cannot be keyed. Most conservative reading chosen: the source stays auxiliary, and the task name is attached only when exactly one helper report is waiting; with two or more none is named. Queue of 32, lifetime 15 s, fixed constants.",
+  "The plugin reports nothing unless A3_ROUTER_SOURCE_URL is set, and only to a plain http loopback address. There is no default address. Grading risk: if the deployed configuration omits the variable, every cron line reads cli_or_cron; an M7 configuration check should assert it.",
+  "The plugin posts synchronously inside the hook, so that the report is stored before Hermes sends the request. Time limit 0.25 s in all per report, pause of 5 s after a timeout, no pause after a refused connection.",
+  "A report is sent before every request and is not cached in the plugin, so a restarted router is relabelled at the next request.",
+  "The label is taken at the first call of a turn and kept for the turn (existing pin behaviour).",
+  "Reports write no log line; they are counted in /health counters only.",
+  "No ADR file, no prompt record and no milestone mark were written; ADR 0034 is the decision record for this package."
+ ],
+ "limits": [
+  "Not run with Hermes. It is not verified that the hooks fire in cron and Telegram sessions, that the hook's session_id equals the session_id header on the wire there, that the report is stored before the request arrives, or which platform strings Hermes passes (cron, telegram and api_server are expected from the documentation, not observed).",
+  "Hermes skips every plugin hook when its safe worker mode is on (hermes_cli/plugins_dispatch.py line 287); such a process would send no report.",
+  "A hung router delays one model request by at most the report time limit (0.25 s by default) per 5 s. That is a delay, small and bounded; 'never delay' is met only for a router that is down or healthy. On an asynchronous helper path the blocking POST runs wherever Hermes calls the hook.",
+  "Helper task names are matched by arrival order, not by identity. A helper call that Hermes sends to another provider leaves a report that can name the next helper request within 15 s. Overlapping helper calls are not named.",
+  "Any process on the host can post reports and so change log labels (not routing: the label is not an input of any rule). The security review of this endpoint is owed in M4, as ADR 0034 says.",
+  "The non-loopback refusal is tested as a pure function with computed addresses and through the forwarding-header case; no test opens a connection from a non-loopback address.",
+  "The payload marker line 'Platform: cron', 'Platform: cli' or 'Platform: api_server' exists in the instructions of every main request (planning/evidence/m1-m3-laptop-live-checks-20261113.json, quoted in ADR 0034). It is not used as a signal here; whether it replaces or backs up S1 is an open question for the owner.",
+  "T-ROUTE-23 is not met by this package. The amended run-now clause of T-PRO-12 is a disclosed re-decision, not a pass, and the operator path is not part of this package.",
+  "The pre-existing ResourceWarning lines of the router fakes still appear in the unittest output; the two new test modules emit none."
+ ],
+ "still_owed": [
+  "The live run of T-ROUTE-23: 9 turns plus 1 run-now job with the plugin loaded and A3_ROUTER_SOURCE_URL set, through API server, cron and Telegram (needs the Telegram bot values from the owner).",
+  "A measurement that the report arrives before the request in each of the three session kinds, and the platform strings actually reported.",
+  "A3_ROUTER_SOURCE_URL in the deployed configuration, with a static check (M7).",
+  "The M4 security review of POST /admin/source.",
+  "The owner's answer on the 'Platform:' marker line (replace, back up, or ignore).",
+  "The run-now operator path R2 and its log mark (other package)."
+ ]
+}

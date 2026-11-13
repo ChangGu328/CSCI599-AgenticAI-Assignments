@@ -2,9 +2,9 @@
 
 Holds local availability (fed by the health probe and by request failures), the
 cloud cooldown that follows a real HTTP 429, the reversible 429 simulation
-switch, the per-turn route pins and plain counters. State changes are reported
-to an optional listener so that they can be logged; the listener is always
-called outside the lock.
+switch, the per-turn route pins, the turns that have no route_result line yet
+and plain counters. State changes are reported to an optional listener so that
+they can be logged; the listener is always called outside the lock.
 """
 
 from __future__ import annotations
@@ -39,6 +39,32 @@ class TurnPin:
     calls: int = 0
 
 
+@dataclass
+class OpenTurn:
+    """A user turn that has a ``route_decision`` and no ``route_result`` yet.
+
+    Holds what the closing log line needs, taken from the latest call of the
+    turn. Times are values of the state clock.
+    """
+
+    request_id: str
+    source: str
+    target: str
+    reason: str
+    opened_at: float
+    last_activity: float
+    served_model: str | None = None
+    calls: int = 1
+    in_flight: int = 1
+    failover: bool = False
+    closed_at: float = 0.0
+
+    @property
+    def age_ms(self) -> int:
+        """Milliseconds from the arrival of the first call to the close of the turn."""
+        return int((self.closed_at - self.opened_at) * 1000)
+
+
 class RouterState:
     """All mutable router state behind one lock."""
 
@@ -64,6 +90,7 @@ class RouterState:
         self._simulate_switch = settings.simulate_429
         self._simulate_reported = settings.simulate_429
         self._pins: OrderedDict[str, TurnPin] = OrderedDict()
+        self._open_turns: dict[str, OpenTurn] = {}
         self._counters: dict[str, int] = {}
 
     # --- local availability ---------------------------------------------------
@@ -80,9 +107,15 @@ class RouterState:
             self._notify(EVENT_LOCAL_AVAILABILITY, {"available": available, "cause": cause})
         return changed
 
-    def record_probe(self, healthy: bool) -> bool:
-        """Apply one health-probe result (a healthy probe is the only way back up)."""
+    def record_probe(self, healthy: bool, confirmed: bool = True) -> bool:
+        """Apply one health-probe result (a healthy probe is the only way back up).
+
+        A failed probe that is not yet ``confirmed`` (the prober has seen fewer
+        consecutive failures than its threshold) is counted and changes nothing.
+        """
         self.count("probe_ok" if healthy else "probe_failed")
+        if not healthy and not confirmed:
+            return False
         return self.set_local_available(healthy, "probe")
 
     def mark_local_down(self, cause: str = "request_failure") -> bool:
@@ -188,6 +221,90 @@ class RouterState:
         with self._lock:
             return len(self._pins)
 
+    # --- open turns (one route_result per user turn, ADR 0034 item D1) ---------
+
+    def open_turn(self, request_id: str, source: str, target: str, reason: str) -> None:
+        """Register a new turn with its first call in flight."""
+        now = self._clock()
+        with self._lock:
+            self._open_turns[request_id] = OpenTurn(request_id, source, target, reason, now, now)
+
+    def join_turn(self, request_id: str) -> bool:
+        """Count one more call on a turn. False when the turn is already closed."""
+        now = self._clock()
+        with self._lock:
+            turn = self._open_turns.get(request_id)
+            if turn is None:
+                return False
+            turn.calls += 1
+            turn.in_flight += 1
+            turn.last_activity = now
+            return True
+
+    def leave_turn(
+        self,
+        request_id: str,
+        final: bool,
+        target: str | None = None,
+        served_model: str | None = None,
+        reason: str | None = None,
+        failover: bool = False,
+    ) -> OpenTurn | None:
+        """End one call of a turn; return the turn when this call closed it.
+
+        ``final`` closes the turn. A call that is not final only records what it
+        ended with, for a later flush line. A turn that is no longer open (it
+        was closed by an earlier call or flushed) returns None, so a turn is
+        handed out for logging exactly once.
+        """
+        now = self._clock()
+        with self._lock:
+            turn = self._open_turns.get(request_id)
+            if turn is None:
+                return None
+            turn.in_flight = max(0, turn.in_flight - 1)
+            turn.last_activity = now
+            if target is not None:
+                turn.target = target
+                turn.served_model = served_model
+            if reason is not None:
+                turn.reason = reason
+            turn.failover = turn.failover or failover
+            if not final:
+                return None
+            del self._open_turns[request_id]
+            turn.closed_at = now
+            return turn
+
+    def take_idle_turns(self) -> list[OpenTurn]:
+        """Remove and return the open turns with no call in flight for the idle limit."""
+        now = self._clock()
+        limit = self._settings.turn_idle_flush_seconds
+        with self._lock:
+            idle = [
+                turn
+                for turn in self._open_turns.values()
+                if turn.in_flight == 0 and now - turn.last_activity >= limit
+            ]
+            for turn in idle:
+                del self._open_turns[turn.request_id]
+                turn.closed_at = now
+        return idle
+
+    def take_open_turns(self) -> list[OpenTurn]:
+        """Remove and return every open turn, with or without a call in flight."""
+        now = self._clock()
+        with self._lock:
+            turns = list(self._open_turns.values())
+            self._open_turns.clear()
+            for turn in turns:
+                turn.closed_at = now
+        return turns
+
+    def open_turn_count(self) -> int:
+        with self._lock:
+            return len(self._open_turns)
+
     # --- counters and reporting -------------------------------------------------
 
     def count(self, name: str, amount: int = 1) -> None:
@@ -223,17 +340,77 @@ def _iso(wall_seconds: float) -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(wall_seconds))
 
 
-class HealthProber:
-    """Background thread that probes the local model at a fixed interval."""
+class TurnFlusher:
+    """Background thread that closes abandoned turns in the log at a fixed interval.
+
+    ``flush`` is ``RouterService.flush_idle_turns``. ``wait`` replaces the pause
+    (seconds in, True to stop) so that a test can drive ``run`` without sleeping.
+    """
 
     def __init__(
-        self, state: RouterState, probe: Callable[[], bool], interval_seconds: float
+        self,
+        flush: Callable[[], object],
+        interval_seconds: float,
+        wait: Callable[[float], bool] | None = None,
+    ) -> None:
+        self._flush = flush
+        self._interval = interval_seconds
+        self._stop = threading.Event()
+        self._wait = wait if wait is not None else self._stop.wait
+        self._thread = threading.Thread(target=self.run, name="a3-router-flush", daemon=True)
+
+    def start(self) -> None:
+        self._thread.start()
+
+    def stop(self, wait: bool = True) -> None:
+        self._stop.set()
+        if wait and self._thread.is_alive():
+            self._thread.join(timeout=10)
+
+    def run(self) -> None:
+        """Flush until stopped. ``start`` runs this in the background thread."""
+        while not self._stop.is_set():
+            if self._wait(self._interval):
+                break
+            try:
+                self._flush()
+            except Exception:  # the flush thread must never die
+                pass
+
+
+class HealthProber:
+    """Background thread that probes the local model at a fixed interval.
+
+    Local is reported unavailable only after ``failure_threshold`` consecutive
+    failed probes, so one slow answer (seen while Ollama loads the model) does
+    not send local work to the cloud. After a failure that is not yet confirmed
+    the next probe follows after ``retry_seconds`` instead of a whole interval.
+    One healthy probe reports local available at once. Worst case from a stop to
+    the report, with N the threshold: interval + (N - 1) * retry + N * the time
+    one failing probe takes, which is at most the probe timeout (ADR 0031).
+
+    ``wait`` replaces the pause between two probes (seconds in, True to stop);
+    tests pass a fake that advances a clock, so that ``run`` itself is timed.
+    """
+
+    def __init__(
+        self,
+        state: RouterState,
+        probe: Callable[[], bool],
+        interval_seconds: float,
+        failure_threshold: int = 1,
+        retry_seconds: float | None = None,
+        wait: Callable[[float], bool] | None = None,
     ) -> None:
         self._state = state
         self._probe = probe
         self._interval = interval_seconds
+        self._threshold = max(1, failure_threshold)
+        self._retry = interval_seconds if retry_seconds is None else retry_seconds
+        self._failures = 0
         self._stop = threading.Event()
-        self._thread = threading.Thread(target=self._run, name="a3-router-probe", daemon=True)
+        self._wait = wait if wait is not None else self._stop.wait
+        self._thread = threading.Thread(target=self.run, name="a3-router-probe", daemon=True)
 
     def start(self) -> None:
         self._thread.start()
@@ -249,10 +426,17 @@ class HealthProber:
             healthy = bool(self._probe())
         except Exception:  # the probe thread must never die
             healthy = False
-        self._state.record_probe(healthy)
+        self._failures = 0 if healthy else self._failures + 1
+        self._state.record_probe(healthy, confirmed=self._failures >= self._threshold)
         return healthy
 
-    def _run(self) -> None:
+    def next_wait_seconds(self) -> float:
+        """Seconds until the next probe: short while a failure awaits confirmation."""
+        pending = 0 < self._failures < self._threshold
+        return self._retry if pending else self._interval
+
+    def run(self) -> None:
+        """Probe until stopped. ``start`` runs this in the background thread."""
         while not self._stop.is_set():
             self.probe_once()
-            self._stop.wait(self._interval)
+            self._wait(self.next_wait_seconds())

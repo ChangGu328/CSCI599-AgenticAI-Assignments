@@ -1,0 +1,96 @@
+{
+  "title": "Repair of ADR 0034 item D1 (one route_result per user turn) after an independent review of commit 44141f6",
+  "recorded_at_utc": "2026-11-13T11:50:13Z",
+  "adr_item": "ADR 0034 item D1, option A of ADR 0033",
+  "branch": "a3/m1-m3-acceptance",
+  "started_from_revision": "44141f6",
+  "corrects": "planning/evidence/m2-adr0034-turn-final-result-20261113.json (unchanged; its limits[1] and agent_choices[6] are corrected by findings 1 and 2 below, and its claim that a clean stop closes every open turn is narrowed by finding 6)",
+  "findings": [
+    {
+      "number": 1,
+      "severity": "major",
+      "verdict": "real",
+      "problem": "README and the earlier evidence said a cloud 401 leaves the turn open for the repeated call. That holds only for a 401 on a later call of a turn. After a 401 on the first call the repeated call is again a first call: it gets a new requestId, and the first requestId is closed about 300 s later by a flush line (succeeded false, errorKind turn_idle_flush).",
+      "fix": "Documentation and a pinning test; behaviour unchanged. README now separates the two cases and says that one user request then shows 2 requestIds and 2 route_result lines, and that no route_result names the 401. New test test_a_cloud_401_on_a_first_call_is_closed_only_by_the_flush states the lines. No code change: merging a repeated first call into the open turn, or closing a first-call 401 at once under its own errorKind, would be a new decision."
+    },
+    {
+      "number": 2,
+      "severity": "major",
+      "verdict": "real",
+      "problem": "The earlier evidence (limits[1], agent_choices[6]) and README said a call after a reply without a tool call writes model_call only. That holds only for a call with items after the latest user message. A repeat with the same input as the first call (a retry of an empty reply on a one-call turn) starts a second turn: 2 route_decision and 2 route_result lines with turnFinal true for one user turn, and calls_after_turn_closed stays 0.",
+      "fix": "Documentation and a pinning test; behaviour unchanged. README limits rewritten (first-call bullet and later-call bullet). New test test_a_repeated_plain_first_call_writes_two_final_results. This is the '2 final lines' grading risk of ADR 0033 and it is not removed, only stated."
+    },
+    {
+      "number": 3,
+      "severity": "minor",
+      "verdict": "real",
+      "problem": "An unexpected exception inside handle_responses left the turn open (decision, no result) although the HTTP layer answers with the synthetic message; the turn got a turn_idle_flush line 300 s later. The except path was untested.",
+      "fix": "Code. handle_responses now closes the turn on an Exception with a turn-final route_result: target held, succeeded false, errorKind internal_error. A BaseException that is not an Exception (interrupt) still only ends the call. _Turn.ended makes the end of a call count once when the error comes after the turn was already closed. Tests InternalErrorTest (3 tests, 2 failed before the fix; the third was added to cover the once-only guard)."
+    },
+    {
+      "number": 4,
+      "severity": "minor",
+      "verdict": "real",
+      "problem": "TurnEndScanner took a JSON body without a status field for a completed reply, so any HTTP 200 JSON object without an error key ended the turn.",
+      "fix": "Code. A JSON (non-streaming) body ends the turn only when it says status completed. In a stream the response.completed event still counts when its response object has no status field. Tests test_a_json_body_without_a_completed_status_does_not_end_the_turn (failed before the fix) and test_a_completed_event_without_a_status_field_ends_the_turn."
+    },
+    {
+      "number": 5,
+      "severity": "minor",
+      "verdict": "real",
+      "problem": "Three behaviour mutants survived the router tests: (a) leave_turn not refreshing last_activity, (b) final=upstream.ends_turn without 'succeeded and', (c) the except-path _end_call.",
+      "fix": "Tests. (a) test_the_idle_limit_runs_from_the_end_of_the_last_call, (b) test_a_reply_read_to_its_end_but_not_delivered_does_not_end_the_turn, (c) InternalErrorTest. Each mutant was applied in a scratch copy of src and tests and is now killed by tests/router/test_turn_final.py, as are mutants of the three code fixes (stop check, once-only guard, status requirement). The two redundant-code survivors the reviewer named (join_turn refreshing last_activity, the turn_open guard) were left as they are."
+    },
+    {
+      "number": 6,
+      "severity": "minor",
+      "verdict": "real (read from the code; reproduced deterministically with a logger that calls stop() right after the route_decision line)",
+      "problem": "A turn whose route_decision was written before stop() ran its flush, and that was registered after it, kept a decision and no result.",
+      "fix": "Code. stop() sets a flag before it flushes; _resolve_turn flushes again right after registering a turn when the flag is set, so such a turn gets its router_stopping line. Test StopRaceTest (failed before the fix). Not closed: handler threads are daemon threads and are not joined, so a process that exits before the handler reaches that step, or is killed, still leaves a decision without a result."
+    }
+  ],
+  "built": [
+    "src/a3_router/service.py: ERROR_INTERNAL; the Exception path of handle_responses closes the turn (finding 3); _Turn.ended and the guard in _end_call; _stopping flag set by stop() and checked after state.open_turn (finding 6).",
+    "src/a3_router/upstreams.py: TurnEndScanner._inspect_response takes status_required; true for JSON bodies, false for the response.completed event (finding 4).",
+    "README.md, section 'Log lines of a turn' and the 401 sentence above it: the two 401 cases, the repeated first call with 2 final lines, the later-call bullet limited to calls with items after the user message, the internal_error line, the status rule for JSON replies, the stop case.",
+    "Router code stays standard library only."
+  ],
+  "tests_added": [
+    "tests/router/test_turn_final.py: 10 tests. RepeatedFirstCallTest (2), InternalErrorTest (3), CallEndTest (2), StopRaceTest (1), TurnEndScannerTest (2 more).",
+    "tests/router/test_readme.py: LogLinesDocTest.test_the_stated_limits_of_the_one_result_rule_are_in_the_readme (the new README sentences are present, the two wrong ones are gone, the internal_error name equals the code constant)."
+  ],
+  "order_of_work": "The 10 tests in test_turn_final.py were written first, except the once-only guard test, and run against commit 44141f6: 5 failed or errored (findings 3, 4, 6), 4 passed (findings 1, 2 and 5 state or cover existing behaviour, so they cannot fail first). Then the code, then the README and its doc test.",
+  "checks_after": {
+    "python3 -m unittest discover -s tests -p test_*.py": "460 tests, OK (449 before)",
+    "uv run --frozen ruff check .": "All checks passed",
+    "uv run --frozen ruff format --check .": "128 files already formatted",
+    "uv run --frozen mypy": "no issues found in 40 source files",
+    "uv run python scripts/workflow.py check --no-record": "passed true, 0 issues",
+    "tests/router/test_turn_final.py repeated 4 times": "OK each time",
+    "mutants in a scratch copy": "6 of 6 killed by tests/router/test_turn_final.py",
+    "ascii": "every changed and new file passes bytes.isascii()"
+  },
+  "agent_choices": [
+    "Findings 1 and 2 are repaired in the documents and pinned by tests; the router behaviour is not changed. A repeated first call is still a new turn.",
+    "A first-call 401 keeps the generic late flush line. Restoring an immediate closing line with errorKind cloud_auth_rejected was not done, because the turn-final rule of ADR 0033 names only the idle flush for turns that never finish.",
+    "The line that closes a turn after an internal error is turn-final (turnFinal true, target held, succeeded false), like every other synthetic unavailable message, with the new errorKind internal_error.",
+    "The service closes the turn on an internal error on the assumption that its caller sends the synthetic message; server.py does. A different caller of RouterService that answers otherwise would make that line untrue.",
+    "A JSON body needs an explicit status completed; a response.completed stream event does not need the status field.",
+    "After stop() every newly registered turn is flushed at once with router_stopping. A service object is not meant to serve after stop()."
+  ],
+  "limits": [
+    "Offline only: fakes on 127.0.0.1 and mocked exceptions. Nothing was run against real Hermes, Ollama or the cloud.",
+    "One user turn can still show 2 route_result lines in two cases: a 401 on the first call followed by the repeat (one flush line with succeeded false plus one final line), and a repeated first call after a completed reply (2 final lines). Whether Hermes does the second is not verified. In the T-ROUTE-18 window either case shows as an extra line.",
+    "The first requestId of a first-call 401 is closed about 300 s late by a line that does not name the 401.",
+    "If a real backend answers a non-streaming call with HTTP 200 and no status field, that turn now ends in a flush line instead of a final line. The fakes and the synthetic message carry status completed; the real Ollama and cloud JSON reply shapes are not captured.",
+    "The stop race is closed only for a handler that reaches the registration step. Daemon handler threads are not joined at exit, and a kill leaves no line.",
+    "An exception raised while a reply is being relayed (after handle_responses returned) is outside this repair; that path was not examined beyond the existing tests.",
+    "The mutation runs covered the mutants named above, not a full mutation sweep."
+  ],
+  "still_owed": [
+    "A live check with real Hermes: whether it repeats a first call after a completed reply or after a 401, and whether it sends a call after a reply without a tool call.",
+    "An owner decision, if wanted, on merging a repeated first call into the open turn or on closing a first-call 401 at once under its own errorKind.",
+    "A capture of a real non-streaming reply from Ollama and from the cloud backend, to confirm the status field.",
+    "Everything listed as still owed in planning/evidence/m2-adr0034-turn-final-result-20261113.json."
+  ]
+}

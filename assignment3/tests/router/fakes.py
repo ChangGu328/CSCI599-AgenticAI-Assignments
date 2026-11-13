@@ -185,6 +185,34 @@ def ok_stream(model: str, text: str) -> list[bytes]:
     ]
 
 
+def tool_call_item(status: str = "completed") -> Json:
+    """A function call the caller has to run: the reply that holds it does not end the turn."""
+    return {"id": "fc_1", "type": "function_call", "status": status, "call_id": "call_fake",
+            "name": "read_file", "arguments": "{}" if status == "completed" else ""}  # fmt: skip
+
+
+def tool_response_object(model: str, status: str = "completed") -> Json:
+    output = [tool_call_item()] if status == "completed" else []
+    return dict(response_object(model, None, status), output=output)
+
+
+def tool_stream(model: str) -> list[bytes]:
+    """A streamed reply that holds one function call and no text."""
+    where: Json = {"item_id": "fc_1", "output_index": 0}
+    started: Json = {"response": tool_response_object(model, "in_progress")}
+    return [
+        sse_event("response.created", started),
+        sse_event("response.in_progress", started),
+        sse_event(
+            "response.output_item.added", {"output_index": 0, "item": tool_call_item("in_progress")}
+        ),
+        sse_event("response.function_call_arguments.delta", dict(where, delta="{}")),
+        sse_event("response.function_call_arguments.done", dict(where, arguments="{}")),
+        sse_event("response.output_item.done", {"output_index": 0, "item": tool_call_item()}),
+        sse_event("response.completed", {"response": tool_response_object(model)}),
+    ]
+
+
 def parse_sse(body: bytes) -> list[Json]:
     """Decode an SSE body into its JSON payloads."""
     events: list[Json] = []
@@ -265,8 +293,9 @@ class _BackendHandler(BaseHTTPRequestHandler):
         self._record()
         path = self.path.partition("?")[0]
         if path == "/api/tags":
-            if backend.tags_status != 200:
-                self._json(backend.tags_status, {"error": "tags unavailable"})
+            status = backend.next_tags_status()
+            if status != 200:
+                self._json(status, {"error": "tags unavailable"})
             else:
                 models = [{"name": name, "model": name} for name in backend.tags]
                 self._json(200, {"models": models})
@@ -286,11 +315,24 @@ class _BackendHandler(BaseHTTPRequestHandler):
             return
         mode = backend.next_mode()
         model, text = backend.model, backend.reply_text
+        if mode == "tool_until_output":
+            # A tool call for a first call, text once a tool output came back.
+            mode = "ok" if "function_call_output" in recorded.input_kinds() else "tool"
+        if mode.startswith("slow:"):
+            # Answer correctly, but only after the given number of seconds.
+            backend.release.wait(timeout=float(mode.split(":")[1]))
+            mode = "ok"
         if mode == "ok":
             if recorded.json.get("stream") is True:
                 self._chunks(ok_stream(model, text))
             else:
                 self._json(200, response_object(model, text, "completed"))
+        elif mode == "tool":
+            # A completed reply that asks the caller to run a tool.
+            if recorded.json.get("stream") is True:
+                self._chunks(tool_stream(model))
+            else:
+                self._json(200, tool_response_object(model))
         elif mode == "ok_no_content_type":
             # The real ChatGPT Codex backend streams events with no Content-Type.
             self.send_response(200)
@@ -307,10 +349,38 @@ class _BackendHandler(BaseHTTPRequestHandler):
             self.send_header("Connection", "close")
             self.end_headers()
             self.wfile.write(b"".join(ok_stream(model, text)))
+        elif mode == "ok_length_close":
+            # A whole short stream with a declared length and no keep-alive: the
+            # client library closes the socket as soon as the body is read.
+            data = b"".join(ok_stream(model, text))
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(data)
+            self.close_connection = True
         elif mode.startswith("status:"):
             self._json(int(mode.split(":")[1]), {"error": {"message": backend.error_text}})
         elif mode == "hang":
             backend.release.wait(timeout=5)
+            self.close_connection = True
+        elif mode.startswith("drip:"):
+            # A JSON reply sent one byte at a time: no single read ever times out.
+            data = json.dumps(response_object(model, text, "completed")).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            pause = float(mode.split(":")[1])
+            try:
+                for index in range(len(data)):
+                    self.wfile.write(data[index : index + 1])
+                    self.wfile.flush()
+                    if backend.release.wait(timeout=pause):
+                        break
+            except OSError:
+                pass
             self.close_connection = True
         elif mode == "drop":
             self.close_connection = True
@@ -343,10 +413,16 @@ class _BackendServer(ThreadingHTTPServer):
 class FakeBackend:
     """A fake model backend that plays the cloud (Codex path) or Ollama.
 
-    ``mode`` selects the behaviour of ``POST .../responses``: ``ok``, ``ok_close``,
-    ``status:<code>``, ``hang``, ``drop``, ``error_event``, ``failed_event``,
-    ``late_error``, ``truncate`` or ``json_failed``. ``script`` holds one-shot
-    modes consumed before ``mode`` applies.
+    ``mode`` selects the behaviour of ``POST .../responses``: ``ok``, ``tool`` (a
+    completed reply that holds a function call), ``tool_until_output`` (``tool``
+    until the request holds a tool output, then ``ok``), ``ok_close``,
+    ``ok_length_close``, ``status:<code>``, ``hang``, ``slow:<seconds>`` (a late but
+    correct answer),
+    ``drip:<seconds>`` (a JSON body sent one byte per pause), ``drop``,
+    ``error_event``, ``failed_event``, ``late_error``, ``truncate`` or
+    ``json_failed``. ``script`` holds one-shot modes consumed before ``mode``
+    applies. ``tags_script`` holds one-shot ``/api/tags`` statuses consumed
+    before ``tags_status`` applies.
     """
 
     def __init__(self, model: str, reply_text: str = "fake reply") -> None:
@@ -357,6 +433,7 @@ class FakeBackend:
         self.script: list[str] = []
         self.tags: list[str] = [model]
         self.tags_status = 200
+        self.tags_script: list[int] = []
         self.requests: list[Recorded] = []
         self.release = threading.Event()
         self._lock = threading.Lock()
@@ -383,9 +460,82 @@ class FakeBackend:
         with self._lock:
             return self.script.pop(0) if self.script else self.mode
 
+    def next_tags_status(self) -> int:
+        with self._lock:
+            return self.tags_script.pop(0) if self.tags_script else self.tags_status
+
     def calls(self, suffix: str = "/responses") -> list[Recorded]:
         """Recorded requests whose path (without query) ends with ``suffix``."""
         return [r for r in list(self.requests) if r.path.partition("?")[0].endswith(suffix)]
+
+
+# --- stalling server ----------------------------------------------------------------
+
+
+class StallingServer:
+    """A raw TCP server that answers late and in pieces, then stays silent.
+
+    For every connection and every ``(pause, data)`` step it reads what the
+    client sent, waits ``pause`` seconds and sends ``data``. After the steps it
+    sends ``drip[1]`` every ``drip[0]`` seconds for as long as the client stays,
+    or nothing at all. It plays a backend (or a SOCKS5 proxy) whose every
+    single answer is in time while the whole exchange never finishes.
+    """
+
+    def __init__(
+        self, steps: list[tuple[float, bytes]], drip: tuple[float, bytes] | None = None
+    ) -> None:
+        self._steps = steps
+        self._drip = drip
+        self._listener = socket.socket()
+        self._listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self._listener.bind(("127.0.0.1", 0))
+        self._listener.listen(16)
+        self.port = int(self._listener.getsockname()[1])
+        self.connections = 0
+        self._stopped = threading.Event()
+        self._thread = threading.Thread(target=self._accept, daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        if self._stopped.is_set():
+            return
+        self._stopped.set()
+        try:
+            socket.create_connection(("127.0.0.1", self.port), timeout=1).close()
+        except OSError:
+            pass
+        self._thread.join(timeout=5)
+        self._listener.close()
+
+    def _accept(self) -> None:
+        while True:
+            try:
+                client, _ = self._listener.accept()
+            except OSError:
+                return
+            if self._stopped.is_set():
+                client.close()
+                return
+            self.connections += 1
+            threading.Thread(target=self._serve, args=(client,), daemon=True).start()
+
+    def _serve(self, client: socket.socket) -> None:
+        try:
+            for pause, data in self._steps:
+                client.recv(65536)
+                if self._stopped.wait(pause):
+                    return
+                client.sendall(data)
+            pause, data = self._drip if self._drip is not None else (30.0, b"")
+            while not self._stopped.wait(pause):
+                if not data:
+                    return
+                client.sendall(data)
+        except OSError:
+            pass
+        finally:
+            client.close()
 
 
 # --- fake SOCKS5 proxy --------------------------------------------------------------
@@ -584,16 +734,26 @@ class RouterHarness:
         headers: dict[str, str] | None = None,
         path: str = "/v1/responses",
     ) -> Result:
-        """Send a Responses request and wait until its route_result line is logged."""
+        """Send a Responses request and wait until the router has logged its end.
+
+        The router counts a request as finished after it has written the last
+        log line of that request (``requests_finished`` in ``/health``).
+        """
         payload = json.dumps(body).encode()
         result = self.request("POST", path, payload, headers or main_headers())
         self._results_seen += 1
         deadline = time.monotonic() + 5
-        while len(self.logs("route_result")) < self._results_seen:
+        while self.finished() < self._results_seen:
             if time.monotonic() > deadline:
-                raise AssertionError("route_result was not logged")
+                raise AssertionError("the end of the request was not logged")
             time.sleep(0.005)
         return result
+
+    def finished(self) -> int:
+        """How many Responses requests the router has finished and logged."""
+        counters = self.state.health()["counters"]
+        assert isinstance(counters, dict)
+        return int(counters.get("requests_finished", 0))
 
     def get(self, path: str, headers: dict[str, str] | None = None) -> Result:
         return self.request("GET", path, None, headers)

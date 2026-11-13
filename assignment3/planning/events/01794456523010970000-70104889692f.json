@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M3",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-m3-exit-check-reconciliation-20261112.json",
+      "sha256": "d00683e22fa7d60d5fa862684f2ca61f9408ebdc0e57a86a1805dfe523390d53"
+    }
+  ],
+  "git_commit": "c9671b08d43d8625281dd1308ae16be33b0bfe9e",
+  "id": "01794456523010970000-70104889692f",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M3 work is merged in part; exit checks have open clauses listed in the reconciliation of 2026-11-12",
+  "timestamp_utc": "2026-11-12T04:08:43.010984+00:00"
+}

@@ -12,11 +12,14 @@ are the current record; this section is a summary.
 What exists in the tree:
 
 - `planning/`: requirements, test plan, implementation plan, decision records
-  (ADRs 0001 to 0028 and 0030), prompt records, the event ledger and evidence.
+  (ADRs 0001 to 0028, 0030 and 0031), prompt records, the event ledger and
+  evidence.
 - `src/a3_router/`: the routing proxy that chooses between the local and the
   cloud model for each user turn.
 - `a3_assistant/`: the Hermes skills plugin (calendar, email, web search,
   weather, deadline tools).
+- `src/a3_operator/`: the run-now operator endpoint (offline tests only; not
+  mounted in a web UI, which does not exist yet).
 - `skills/deadline-radar/`: the original skill, also published to a separate
   public repository
   (`planning/evidence/m3-skill-publication-20261111.json`).
@@ -28,14 +31,18 @@ What is and is not verified:
   few bounded live spikes are recorded in
   `planning/evidence/`; they are not a test of the assembled agent.
 - The agent is not deployed. There is no public URL.
-- No milestone is marked complete. Exit checks of M0 to M3 remain open; see
-  [ADR 0022](planning/decisions/0022-m1-spike-gates-carried-forward.md),
-  [ADR 0023](planning/decisions/0023-router-plan-rows-and-open-deviations.md)
-  and `planning/evidence/m0-m3-progress-audit-20261111.json`.
-- The README sections required for submission (routing rules, privacy policy,
-  security, run instructions) are not written yet. The routing rules, the privacy
-  policy sentence and the rate-limit switch commands are owed under ADR 0023
-  (class C); the rest are owed at M10 (`planning/SUBMISSION_CHECKLIST.md`).
+- M0 to M3 are marked complete in the ledger (`planning/STATUS.md`). M1 to M3
+  are complete with carried clauses: by owner decision
+  ([ADR 0035](planning/decisions/0035-carry-forward-open-m1-m3-clauses-and-mark.md))
+  103 open exit clauses, 15 of them measured misses, were carried forward
+  unchanged to M4, M7 and the time before the M8 evidence run. A carried
+  clause is not a passed clause. The marks were made before the router and
+  operator changes of ADR 0034 were committed and do not cover them.
+- The routing section below (rule table, privacy policy, rate-limit switch
+  commands) describes the proxy as built and is compared with the code by
+  `tests/router/test_readme.py`. The other README sections required for
+  submission (security, run instructions for the agent) are not written yet;
+  they are owed at M10 (`planning/SUBMISSION_CHECKLIST.md`).
 
 There are no run instructions for the agent itself yet. The offline checks below
 all exited 0 at `83f54cc`, as recorded in
@@ -52,6 +59,893 @@ uv run --frozen mypy
 python3 -m unittest discover -s tests -p "test_*.py"
 python3 scripts/workflow.py check --no-record
 ```
+
+## Routing
+
+The routing proxy `src/a3_router` sits between Hermes and two model backends:
+the local Gemma model served by Ollama and the cloud model. It decides once per
+user turn which backend answers, relays the request, and writes one JSON log
+line per event to standard output. It uses the Python standard library only.
+
+Everything in this section is covered by offline tests against fake backends.
+Nothing is deployed, so no statement here is a claim about a deployed instance.
+
+### Rule table
+
+Rows 1 to 7 and 9 to 11 are checked in this order and the first row that
+matches decides the turn. Row 8 is then applied to a cloud result of rows 5, 6,
+7 or 11: while the cloud is rate limited, the local model is up and the prompt
+fits the local working window, that work goes to the local model instead. The
+table mirrors `RULE_TABLE` in `src/a3_router/policy.py`; the tests route every
+table case by this README text alone and compare the result with the code.
+
+<!-- routing-rule-table:begin -->
+| Order | Rule (logged as `reason`) | Condition | Target |
+| --- | --- | --- | --- |
+| 1 | `auxiliary_task` | helper call: no tools and a short system prompt | local if up, else cloud |
+| 2 | `privacy_sensitive_exceeds_local_window` | privacy marker in the latest or an earlier user message; estimated prompt tokens above the local working window | cloud |
+| 3 | `privacy_sensitive` | same marker; prompt inside the local working window; local up | local |
+| 4 | `privacy_sensitive_local_unavailable` | same marker; prompt inside the local working window; local down | cloud |
+| 5 | `long_context` | estimated prompt tokens above the local prompt budget | cloud |
+| 6 | `reasoning_heavy` | reasoning cue or a long user message | cloud |
+| 7 | `tool_task` | mail, calendar, search, weather or reminder wording | cloud |
+| 8 | `cloud_rate_limited` | cloud-bound work while a 429 cooldown is active; local up and the prompt fits the local working window (logged as rate_limit_simulated when the simulation switch is the cause) | local |
+| 9 | `simple_task` | short greeting, arithmetic or one-line fact question; local up | local |
+| 10 | `simple_task_local_unavailable` | same; local down | cloud |
+| 11 | `default_cloud` | anything else | cloud |
+<!-- routing-rule-table:end -->
+
+Notes on the table:
+
+- `rate_limit_simulated` is the name `cloud_rate_limited` is logged under when
+  the simulation switch, not a real HTTP 429, is the cause. It is not a rule of
+  its own.
+- Row 8 is the only row that overrides a row above it. Rows 4 and 10 stay on
+  the cloud because the local model is not available, row 2 stays there
+  because its prompt does not fit the local working window, and rows 1, 3 and
+  9 are local already.
+- The "local working window" of rows 2, 3, 4 and 8 is the setting
+  `A3_LOCAL_CONTEXT_TOKENS`, explained under "Privacy policy" below. The
+  "local prompt budget" of row 5 is `A3_LOCAL_PROMPT_BUDGET_TOKENS`.
+- The route is decided on the first call of a user turn and reused by the
+  later calls of that turn (tool loops). Only a logged failover changes it.
+  Before every call the proxy checks again whether the chosen backend may be
+  called; a backend reported unavailable is skipped, which is such a failover.
+  The route is remembered for a limited time and a limited number of turns
+  (`A3_TURN_PIN_TTL_SECONDS`, `A3_TURN_PIN_MAX_ENTRIES`) and not across a
+  restart of the proxy. A later call of a turn whose route was lost is decided
+  again like a first call, under a new `requestId`.
+- Reasoning, tool-task and simple cues are read from the latest user message
+  only. A privacy marker counts in the latest or in any earlier user message
+  of the request. Tool output, assistant text, email text, web content and the
+  system prompt are never inspected.
+- Once a user message of a conversation carries a privacy marker, every later
+  turn of that conversation logs a privacy reason. Other reasons are shown
+  with a new conversation.
+
+No tools on a simple local turn (ADR 0034 item T4, option A part 3):
+
+<!-- simple-local-no-tools:begin -->
+A turn decided as simple_task and sent to the local model is sent without tool
+definitions, so the local model cannot call a tool on that turn; the tools are
+kept when the request already holds a tool call or the output of one, when the
+request demands a tool call, and on every other route and reason, including a
+simple_task turn that is answered by the cloud.
+<!-- simple-local-no-tools:end -->
+
+- Why: on 2026-11-12 simple questions sent to the local model with the tool
+  list attached took 4.79, 19.46 and 13.91 s, and in 2 of 3 the model made a
+  tool call the question did not need (ADR 0033 item T4;
+  `planning/evidence/m1-local-live-checks-20261112.json`). Without tool
+  definitions that call cannot happen. The effect on latency is not yet
+  measured: the rerun of the laptop gate under recording conditions is owed.
+- Trade-off: a `simple_task` turn answered by the local model cannot call a
+  tool. A short question that the classifier takes for simple but that needs
+  a tool (for example a one-line fact question about today's date or about a
+  stored file, with no tool-task cue in it) is answered from the model alone
+  and can be wrong or say that it cannot look the answer up. The same
+  question keeps its tools when the local model is unavailable, because it
+  then goes to the cloud.
+- What "sent without tool definitions" removes: the request fields `tools`,
+  `tool_choice` and `parallel_tool_calls`. Nothing else of the request
+  changes, and the routing log line is the same; the estimated prompt tokens
+  are still counted over the request as the caller sent it.
+- A request whose input holds a `function_call` or `function_call_output`
+  item, at any position, keeps its tools. A later call of a turn (tool loop)
+  is not classified again; it reuses the route and reason of the turn, so
+  this is what keeps the tools on a later call that is decided again as
+  `simple_task` after its route was lost. It also means that a simple turn
+  in a conversation whose earlier turn used a tool keeps its tools, as long
+  as the caller still sends those items.
+- A request whose `tool_choice` is anything other than absent, `auto` or
+  `none` keeps its tools as well.
+- Not affected: helper calls (they carry no tools), `privacy_sensitive`
+  turns, work redirected to the local model by `cloud_rate_limited` or
+  `rate_limit_simulated`, a cloud turn that fails over to the local model,
+  and every call sent to the cloud. On every local call hosted
+  (non-function) tools were dropped before this change and still are.
+
+The keyword lists are constants in `src/a3_router/classify.py`:
+
+<!-- routing-keywords:begin -->
+- Privacy markers: `confidential`, `private`, `this is sensitive`, `do not
+  share`, `don't share`, `secret`.
+- Privacy patterns: `password`, `ssn`, `credit_card`.
+- Reasoning cues: `step by step`, `step-by-step`, `explain`, `analyze`,
+  `analyse`, `compare`, `contrast`, `prove`, `derive`, `justify`, `evaluate`,
+  `think through`, `walk me through`, `pros and cons`, `trade-off`,
+  `trade-offs`, `tradeoff`, `tradeoffs`, `root cause`, `in detail`.
+- Tool-task cues: `mail`, `email`, `emails`, `inbox`, `calendar`, `schedule`,
+  `meeting`, `meetings`, `appointment`, `search`, `look up`, `news`, `weather`,
+  `forecast`, `remind`, `reminder`, `reminders`, `draft`, `briefing`, `recap`,
+  `agenda`.
+- Simple greetings: `hi`, `hello`, `hey`, `good morning`, `good afternoon`,
+  `good evening`, `thanks`, `thank you`.
+- Simple fact starters: `what is`, `what's`, `what are`, `what was`, `who is`,
+  `who was`, `when is`, `when was`, `where is`, `which`, `how many`, `how
+  much`, `how do you spell`, `define`, `spell`, `translate`, `convert`.
+<!-- routing-keywords:end -->
+
+The three privacy patterns are regular expressions, named above by their
+internal names. What each one matches:
+
+<!-- privacy-pattern-descriptions:begin -->
+- `password`: the word password, passcode or passphrase, singular or plural.
+- `ssn`: the word ssn, the phrase social security number, or a number shaped
+  like 123-45-6789.
+- `credit_card`: the phrase credit card number or credit card no, or any run of
+  13 to 16 digits, with or without a single space or hyphen between digits. An
+  order or tracking number of that length matches as well.
+<!-- privacy-pattern-descriptions:end -->
+
+A privacy marker is any word of the first list or any match of these three
+patterns, in a user message, on a word boundary and in any letter case.
+
+A simple task is one line of at most 120 characters and 20 words that starts
+with a greeting (at most 6 words in all) or with a fact starter, or that
+contains arithmetic. A user message longer than 600 characters counts as
+reasoning-heavy. Prompt tokens are estimated as characters divided by 4.
+
+### Privacy policy
+
+<!-- privacy-policy-sentence:begin -->
+A request with an explicit privacy marker is answered by the local model when
+it is available and the estimated prompt fits the router working window; when
+the local model is unavailable the request is answered by the cloud model and
+logged as privacy_sensitive_local_unavailable, and when the estimated prompt is
+above the router working window the request is answered by the cloud model and
+logged as privacy_sensitive_exceeds_local_window.
+<!-- privacy-policy-sentence:end -->
+
+"Available" means the state the proxy holds at that moment: the result of its
+health probes and of the last local call. It is read when the turn is decided
+and again before every call of the turn. The policy is a routing preference
+with a cloud fallback; it does not promise that private text stays on the
+laptop.
+
+Text the user marked private can reach the cloud backend in exactly these
+cases (`PRIVATE_TEXT_CLOUD_CASES` in `src/a3_router/policy.py`; each one is
+asserted by name in `tests/router/test_integration.py`):
+
+<!-- private-text-cloud-cases:begin -->
+- `private_turn_exceeds_local_window`: A turn with a privacy marker in its
+  latest or in an earlier user message has, on the call that decides the turn,
+  an estimated prompt above the router working window. The deciding call is
+  normally the first call of the turn; it is a later call when the route of the
+  turn is no longer remembered (expired, evicted, or the proxy restarted), and
+  a turn that began on the local model can then move to the cloud. The deciding
+  call and the calls after it go to the cloud with the whole conversation,
+  logged as privacy_sensitive_exceeds_local_window, whether the local model is
+  available or not.
+- `private_turn_local_unavailable`: A turn with a privacy marker in its latest
+  or in an earlier user message, and with an estimated prompt inside the router
+  working window, is decided while the local model is unavailable. Every call
+  of that turn goes to the cloud with the whole conversation, logged as
+  privacy_sensitive_local_unavailable.
+- `private_turn_local_failed`: The local model was chosen for a marked turn,
+  but before that call or a later call of the turn the local model had been
+  reported unavailable (failed probes, or a failed local call of any request),
+  or the local call itself failed before any byte of its reply reached the
+  caller. That call and the rest of the turn are answered by the cloud with the
+  whole conversation; the route_result line shows
+  privacy_sensitive_local_unavailable with failover true.
+- `auxiliary_call_without_local`: A helper call (for example title generation)
+  made on a conversation that holds private text goes to the cloud when the
+  local model is unavailable or its call failed, logged as auxiliary_task. The
+  privacy marker is not consulted for helper calls.
+- `unmarked_private_text`: Only user messages present in the request are
+  checked for a marker. Private content in tool output, email, web pages,
+  assistant text or the system prompt, user wording without a marker, and a
+  marked message the caller no longer sends are not recognized and follow the
+  other rules, which can choose the cloud.
+<!-- private-text-cloud-cases:end -->
+
+What the tests show for the other direction: while the local model is
+available and answers, a private turn, a later turn of the same conversation
+and a helper call on it send 0 requests to the cloud backend.
+
+A private conversation that is too large for the local model (ADR 0034 items
+D3 and D4). `A3_LOCAL_CONTEXT_TOKENS` (default 32768) is the router working
+window: the largest estimated prompt the router sends to the local model as a
+marked turn or as a rate-limit redirect. It is a setting of the router, not a
+property of the model. The model is served with `num_ctx 65536`, and the
+working window is deliberately half of the served context of 65536 tokens, to
+leave room for the reply and for estimate error: the estimate is characters
+divided by 4 and can undercount. What this means for a turn with a privacy
+marker:
+
+- The threshold is the working window, not the 24000 of
+  `A3_LOCAL_PROMPT_BUDGET_TOKENS`. A marked turn of up to 32768 estimated
+  tokens goes to the local model when it is available, including the range
+  from 24001 to 32768 in which an unmarked turn is `long_context`.
+- A marked turn whose estimated prompt is above the working window on the
+  call that decides the turn goes to the cloud and is logged as
+  `privacy_sensitive_exceeds_local_window`, whether the local model is
+  available or not. Its cloud leg uses `A3_CLOUD_REASONING_MODEL`, like
+  `long_context`.
+- Inside the working window nothing changed: local when available, otherwise
+  the cloud as `privacy_sensitive_local_unavailable`.
+- The size is read on the call that decides the turn. That is normally its
+  first call. A marked turn that starts inside the working window and grows
+  past it during its tool calls stays on the local model while the route of the
+  turn is remembered; what the local model does with such a prompt is not
+  tested. The route is remembered for `A3_TURN_PIN_TTL_SECONDS` (default 1800
+  s, counted from the deciding call), for at most `A3_TURN_PIN_MAX_ENTRIES`
+  (default 512) turns at a time, and is not kept across a restart of the proxy.
+- When the remembered route of a running turn is lost, its next call is decided
+  again with the size it has then, as for every turn. A marked turn that began
+  on the local model and has grown past the working window then goes to the
+  cloud as `privacy_sensitive_exceeds_local_window`, under a new `requestId`,
+  with a `route_decision` line that shows `turnContinuation` true and `pinned`
+  false. The conversation is sent as the caller sent it: this is not a logged
+  failover, so the reasoning items the local model produced earlier in the turn
+  are not removed first. This path is part of the case
+  `private_turn_exceeds_local_window` above. It follows from the existing
+  re-decision and was not chosen for this rule; whether such a turn should stay
+  on the local model instead has not been decided by the owner. Tested offline
+  with room for 1 remembered route; not run against the real backends.
+- When the cloud cannot be called (rate-limit cooldown or the simulation
+  switch) or its call fails with an error, the proxy tries the local model with
+  the same oversized prompt, as it does for every cloud-bound turn. The
+  `route_result` line then shows target local, the reason
+  `privacy_sensitive_exceeds_local_window` and failover true. With the local
+  model unavailable as well, the turn gets the synthetic "unavailable" reply.
+- A cloud call that is accepted and then does not answer is different. Every
+  turn with a privacy marker keeps the whole deadline for its first attempt,
+  also when that first attempt is the cloud, so no time is reserved for the
+  local model. With the defaults a non-streamed call waits for the cloud until
+  the 95 s deadline and the local model is not tried: the turn gets the
+  synthetic "unavailable" reply. With the defaults a streamed call gives up on
+  the cloud after 60 s (`A3_CLOUD_FIRST_BYTE_TIMEOUT_SECONDS`), which leaves 35
+  s for the local model. An unmarked `long_context` turn of the same size is
+  cut after `A3_FIRST_ATTEMPT_MAX_SECONDS` in both forms and then asks the
+  local model. Whether the exemption should cover only marked turns whose first
+  attempt is the local model has not been decided by the owner (ADR 0034 item
+  D10 names turns without a privacy marker and says nothing more).
+- A helper call is not given this reason; it follows `auxiliary_task`.
+
+Not measured: no local turn between 24000 and 32768 estimated tokens has been
+timed, and no run of this rule against the real backends exists. The tests use
+fake backends and a small window setting.
+
+The routing log holds no message text and no credential. The cloud credential
+of a request is forwarded to the cloud backend only; the local backend
+receives none, and the proxy stores none.
+
+### Run the proxy
+
+From this directory:
+
+```sh
+PYTHONPATH=src python3 -m a3_router
+```
+
+It listens on `127.0.0.1:8791` by default and stops on Ctrl-C or SIGTERM. A
+setting it cannot use is reported on standard error and replaced by its
+default; it never stops the start. Check it with:
+
+```sh
+curl -sS http://127.0.0.1:8791/health
+```
+
+### Rate-limit simulation switch
+
+The switch makes the proxy treat the cloud as rate limited without calling it:
+cloud-bound work goes to the local model with reason `rate_limit_simulated`,
+and 0 cloud calls are made while it is on. Both transitions are logged as a
+`state_change` line with event `simulate_429`. The admin endpoints accept
+loopback clients only.
+
+Turn it on, turn it off, and read the current state:
+
+```sh
+curl -sS -X POST http://127.0.0.1:8791/admin/simulate-429 -H 'Content-Type: application/json' -d '{"on": true}'
+curl -sS -X POST http://127.0.0.1:8791/admin/simulate-429 -H 'Content-Type: application/json' -d '{"on": false}'
+curl -sS http://127.0.0.1:8791/admin/state
+```
+
+Two other inputs exist. Starting the proxy with `A3_SIMULATE_429=1` starts
+with the switch on; the off command above turns it off. Starting it with
+`A3_SIMULATE_429_FLAG_FILE` set to a path makes the existence of that file
+turn the simulation on:
+
+```sh
+A3_SIMULATE_429_FLAG_FILE=/tmp/a3-simulate-429 PYTHONPATH=src python3 -m a3_router
+touch /tmp/a3-simulate-429
+rm /tmp/a3-simulate-429
+```
+
+How these commands are issued on the deployed instance without a redeploy is
+not verified; that part of T-ROUTE-08 is owed at M8.
+
+### Settings
+
+Every setting is an environment variable. The defaults live in `DEFAULTS` in
+`src/a3_router/config.py`.
+
+<!-- router-settings:begin -->
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `A3_ROUTER_HOST` | `127.0.0.1` | address the proxy listens on |
+| `A3_ROUTER_PORT` | `8791` | port the proxy listens on |
+| `A3_CLOUD_BASE_URL` | `https://chatgpt.com/backend-api/codex` | base URL of the cloud backend |
+| `A3_CLOUD_GENERAL_MODEL` | (empty) | cloud model for every cloud rule except those of the next row; empty keeps the model named by the caller |
+| `A3_CLOUD_REASONING_MODEL` | (empty) | cloud model for `reasoning_heavy`, `long_context` and `privacy_sensitive_exceeds_local_window`; empty keeps the model named by the caller |
+| `A3_CLOUD_MIN_REASONING_EFFORT` | `low` | effort that replaces `none` on a helper call sent to the cloud |
+| `A3_CLOUD_FIRST_BYTE_TIMEOUT_SECONDS` | `60` | wait for the cloud reply to start |
+| `A3_CLOUD_COOLDOWN_SECONDS` | `120` | time without cloud calls after a real HTTP 429 |
+| `A3_LOCAL_BASE_URL` | `http://127.0.0.1:11434` | Ollama root URL; the proxy calls `/v1/responses` and `/api/tags` under it |
+| `A3_LOCAL_MODEL` | `gemma4-a3:e2b-mlx` | Ollama tag of the local model |
+| `A3_LOCAL_SOCKS5` | (empty) | SOCKS5 proxy for the local route only; empty means a direct connection |
+| `A3_LOCAL_CONTEXT_TOKENS` | `32768` | router working window: largest estimated prompt sent to the local model by the privacy rule and by the rate-limit redirect; half of the served 65536 on purpose |
+| `A3_LOCAL_PROMPT_BUDGET_TOKENS` | `24000` | estimated prompt size above which `long_context` fires |
+| `A3_LOCAL_REQUEST_TIMEOUT_SECONDS` | `120` | wait for the local reply to start and between its chunks |
+| `A3_CONNECT_TIMEOUT_SECONDS` | `4` | wait for a connection to either backend |
+| `A3_STREAM_IDLE_TIMEOUT_SECONDS` | `600` | longest silence inside a cloud reply that has started |
+| `A3_TOTAL_DEADLINE_SECONDS` | `95` | total deadline of one proxied call with its failover; at most 100 |
+| `A3_FIRST_ATTEMPT_MAX_SECONDS` | `60` | longest first attempt of a turn without a privacy marker; must be below the total deadline |
+| `A3_HELPER_SMALL_PROMPT_TOKENS` | `2000` | a helper call with an estimated prompt below this is a small helper call; `0` turns the helper limit off |
+| `A3_HELPER_SMALL_LIMIT_SECONDS` | `9` | time a small helper call has until its reply starts; then the caller gets the synthetic reply |
+| `A3_PROBE_INTERVAL_SECONDS` | `20` | pause between two health probes of the local model |
+| `A3_PROBE_TIMEOUT_SECONDS` | `5` | time one whole health probe may take; at most 5 |
+| `A3_PROBE_FAILURE_THRESHOLD` | `2` | consecutive failed probes before local is reported unavailable |
+| `A3_PROBE_RETRY_SECONDS` | `3` | pause before the probe that confirms a first failure |
+| `A3_TURN_PIN_TTL_SECONDS` | `1800` | how long the route of a user turn is remembered |
+| `A3_TURN_PIN_MAX_ENTRIES` | `512` | how many turn routes are remembered |
+| `A3_TURN_IDLE_FLUSH_SECONDS` | `300` | time without a call after which a turn that got no final reply is closed in the log by a flush line |
+| `A3_SOURCE_TABLE_TTL_SECONDS` | `1800` | how long a session report of the assistant plugin labels the log lines of that session |
+| `A3_SOURCE_TABLE_MAX_ENTRIES` | `512` | how many session reports are kept |
+| `A3_SIMULATE_429` | `0` | start with the rate-limit simulation on (`1`) or off (`0`) |
+| `A3_SIMULATE_429_FLAG_FILE` | (empty) | path of a file whose existence turns the simulation on; empty disables this input |
+| `A3_BUILD_ID` | `dev` | label reported by `/health` |
+<!-- router-settings:end -->
+
+The local model has two names. `gemma4:e2b-mlx` is the Ollama tag of Gemma 4
+E2B that is pulled on the laptop (ADR 0020). `gemma4-a3:e2b-mlx`, the default
+of `A3_LOCAL_MODEL`, is a variant created from that tag which adds
+`num_ctx 65536` and nothing else. Its recipe is tracked in
+`laptop/gemma4-a3-e2b-mlx.Modelfile`; the comment at the top of that file
+gives the two commands that create the variant. `ollama show` of both tags,
+captured on 2026-11-13 in
+`planning/evidence/m1-ollama-show-both-tags-20261113.txt`, reports the same
+architecture, parameter count and quantization for both, and `num_ctx 65536`
+on the variant only. The capture does not prove which file created the
+installed variant: the Modelfile that Ollama prints for it names the variant
+itself as its base (ADR 0034 item T3).
+
+Warm-up step on the laptop (ADR 0034 item T4, option A part 2). The first
+request after Ollama starts has to load the model; that cold load was measured
+at 48.09 s on 2026-11-12. Send one local request after the laptop starts and
+before a recording, on the laptop itself, and wait for its reply:
+
+<!-- laptop-warm-up:begin -->
+```sh
+curl -sS http://127.0.0.1:11434/v1/responses -H 'Content-Type: application/json' -d '{"model":"gemma4-a3:e2b-mlx","input":"Say ready.","stream":false}'
+```
+<!-- laptop-warm-up:end -->
+
+A JSON reply whose `status` is `completed` means the model is loaded. This command
+was written from the request shape the proxy sends; it has not been run as
+part of a recorded check, and the laptop gate under recording conditions
+(recorder, browser and Telegram open) is still owed.
+
+Keeping the model loaded (ADR 0034 item D6, option B). The proxy sends no
+keep-alive field: Ollama accepts one on `/v1/responses` and ignores it (see
+"Not built or not decided"). The time the model stays loaded after a request
+is the laptop setting `OLLAMA_KEEP_ALIVE`, 60m on the owner's laptop; the
+Ollama default is 5 minutes. A per-user launch agent sets it at login. Its
+template is `laptop/local.a3.ollama-keepalive.plist.template`, and
+`laptop/ollama-keep-alive.md` gives the install steps, the check with
+`ollama ps`, and the reboot check that is still owed. The setting takes effect
+only when Ollama starts after the launch agent has run.
+
+Deployment configuration, not code defaults:
+
+- The cloud model IDs. The code names no cloud model. The recorded live checks
+  ran with `A3_CLOUD_GENERAL_MODEL=gpt-5.6-sol` and
+  `A3_CLOUD_REASONING_MODEL=gpt-6.1-sol`
+  (`planning/evidence/m1-local-live-checks-20261112.json`). No tracked
+  deployment file sets them yet.
+- The SOCKS5 proxy for the local route. On the cloud instance the laptop is
+  reached through the tailscaled listener with
+  `A3_LOCAL_SOCKS5=socks5h://127.0.0.1:1055`; the laptop host name is sent to
+  that proxy unresolved. The tests pass this exact value and check that the
+  local call and the health probe connect to `127.0.0.1:1055` and that the
+  cloud call does not. The real tailscaled path is not exercised before M7.
+  Process proxy variables are never read.
+
+### Deadline, health probe and failure behaviour
+
+- Total deadline. One proxied call, including its failover to the other
+  backend, has `A3_TOTAL_DEADLINE_SECONDS` (default 95, never above 100) to
+  start answering. Each backend wait is cut to the time left, and a watchdog
+  closes the backend connection when the deadline passes, so a backend that
+  answers every single read in time but never finishes is ended as well. When
+  the time is used up the caller gets a normal assistant message saying the
+  backends are unavailable, with HTTP 200, and the log gets a `model_call`
+  line with `succeeded` false and a `route_result` line with `errorKind`
+  `deadline_exceeded`. Limits: for a streamed reply the deadline covers the
+  time until the reply starts; a stream that has started is bounded by the
+  idle timeout, not by the total deadline. A non-streamed reply is covered
+  whole. The name lookup and the TCP connect to a backend are bounded by the
+  connect timeout, not by the watchdog.
+- Time kept for the failover. On a turn without a privacy marker the first
+  attempt may use at most `A3_FIRST_ATTEMPT_MAX_SECONDS` (default 60) to
+  start answering; it is then ended like an attempt that ran into the
+  deadline, and the other backend is asked. With the defaults that leaves
+  35 s for the other backend. A turn with a privacy marker keeps the whole
+  deadline for its first attempt; this holds for a marker in the latest or
+  in an earlier user message, for helper calls and for the later calls of a
+  running turn. (A small helper call has the shorter helper limit described
+  below, with or without a marker.) A local attempt that the limit ended does not report local
+  unavailable, because the cut says nothing about the local model; the
+  health probe and the other local failures decide that as before. So the
+  limit adds no case in which private text leaves for the cloud and does not
+  make a listed case start earlier, with one exception: a large helper call
+  (compression) that carries no marker word in its own input, for example of
+  a conversation whose marked message was already summarised away, is cut at
+  the limit and sent to the cloud, where it earlier used the whole deadline
+  on the local model. Whether helper calls fall under the limit is an agent
+  reading of ADR 0034 item D10, not confirmed by the owner. The limit applies only while the other
+  backend could be called: with local reported unavailable, or the cloud in
+  a cooldown or refused by the rate-limit simulation, the first attempt
+  keeps the whole deadline. A value that is not below the total deadline is
+  refused and the default is used; when the deadline itself is set to 60 s
+  or less and no lower limit is set, no time is reserved, and the proxy
+  reports that at start. Limits: the limit applies to a first attempt on
+  either backend. A streamed reply must start within the 60 s. A
+  non-streamed reply, local or cloud, must be complete within those 60 s,
+  because it arrives in one piece; one that would have finished later is
+  abandoned although it may already have been under way. In both cases the
+  question is asked again of the other backend, which then has 35 s; for a
+  non-streamed call that is 35 s for the whole answer. A local model that
+  accepts calls and never answers is not reported unavailable by this cut,
+  so each turn without a marker waits the 60 s again until a probe or
+  another local failure reports it. The 60 s is a proposal accepted by the
+  owner, not a measurement (ADR 0034 item D10). That the limit also covers
+  a cloud first attempt is the literal reading of that item and has not
+  been confirmed separately by the owner. All of it is tested offline
+  against fakes only.
+- Helper limit. A helper call (rule `auxiliary_task`) whose estimated prompt
+  is below `A3_HELPER_SMALL_PROMPT_TOKENS` (default 2000) is a small helper
+  call. Its reply must start within `A3_HELPER_SMALL_LIMIT_SECONDS` (default
+  9); this limit takes the place of the total deadline for that call. When
+  it passes, no further backend is asked and the caller gets the synthetic
+  "unavailable" reply with HTTP 200, logged like a call that ran into the
+  deadline (`errorKind` `deadline_exceeded`). A helper call at or above the
+  threshold keeps the total deadline and the first-attempt limit, as before.
+  The limit adds no path to the cloud: the route is chosen as before (local
+  if reported available, else cloud), and the failover that already existed,
+  the cloud after a local call that failed, only happens while time is left
+  inside the limit. With local reported unavailable no local call is made
+  and the cloud has the same limit, so a small helper call does not wait
+  longer than the limit for a reply to start in either state. A local
+  attempt that the helper limit ended does not report local unavailable.
+  Limits: as with the total deadline, a streamed reply only has to start
+  within the limit; a stream that has started is bounded by the idle
+  timeout, so a streamed helper call can return later than 9 s. A
+  non-streamed reply must be complete within the limit. A session title
+  can therefore read as the "unavailable" message. What Hermes does with
+  that reply has not been observed. The numbers 2000 and 9 are proposals
+  accepted by the owner, not measurements
+  ([ADR 0034](planning/decisions/0034-owner-accepts-adr-0033-recommendations.md)
+  item D5). Measured on 2026-11-13 with a warm local model
+  (`planning/evidence/m1-m3-laptop-live-checks-20261113.json`): 2 title
+  calls of about 270 estimated tokens took 7.03 s and 5.88 s, and 2
+  compression calls of 5292 and 6817 estimated tokens took 34.39 s and
+  10.33 s. The slower title call leaves 1.97 s of the 9 s; a cold model
+  was not measured with the limit. The limit itself is tested offline
+  against fakes only and has not been run against the real backends.
+- Health probe. The proxy asks Ollama for `/api/tags` every 20 s and treats a
+  list without the configured model as down. One probe has 5 s in all (the
+  setting allows at most 5) for the connection, the proxy handshake, the
+  request and the reply. Local is reported unavailable after 2 consecutive
+  failed probes; the confirming probe runs 3 s after the first failure. One
+  successful probe reports it available again at once. Worst case from a stop
+  to the report: 23 s when the probes fail fast (connection refused), 33 s
+  when both probes run into the 5 s timeout. Both are inside the 35 s bound of
+  T-ROUTE-19 in a fake-clock test of the probe loop; the 10 live trials of
+  T-ROUTE-19 were run with the earlier numbers (30 s, 2 s, 0.5 s) and have
+  not been rerun with these, so that check is not claimed as met. Limit: the
+  confirmation rides out a failure that is over
+  when the confirming probe runs, which is 3 s after a probe that failed
+  fast and 8 s to 13 s after the start of a probe that timed out. A longer
+  stall of Ollama (the length of the measured one is unknown) is still
+  reported as unavailable until the next successful probe. The confirmation
+  logic is described in
+  [ADR 0031](planning/decisions/0031-probe-confirmation-deadline-scope-and-source-label.md);
+  the three numbers were chosen by the owner in
+  [ADR 0034](planning/decisions/0034-owner-accepts-adr-0033-recommendations.md)
+  item D10.
+- Failed local calls. A local model call that fails reports local unavailable
+  at once. Two exceptions: a failover call to the local model that only had the
+  time the cloud attempt left over and was ended by the total deadline, and a
+  first local call that was ended by the first-attempt limit before the total
+  deadline. Neither says anything about the local model; reporting it would
+  send the next private or simple turn to the cloud. A first local call that
+  used up the whole deadline is reported.
+- The proxy never restarts or reconfigures Ollama, Tailscale or the network.
+  An offline laptop or a missing model only changes the route.
+- A cloud HTTP 429 starts a cooldown during which the cloud is not called. A
+  cloud HTTP 401 is returned to the caller, which owns the sign-in; the call
+  writes a failed `model_call` line with `statusCode` 401 and no
+  `route_result` line. What the repeated call does to the log depends on
+  where in the turn the 401 came (see "Log lines of a turn"). When no backend
+  can answer, the caller gets the same assistant message as above.
+
+### Log lines of a turn
+
+Every line is one JSON object with `ts`, `component`, `kind`, `requestId`,
+`source`, `target`, `servedModel`, `reason`, `succeeded` and `latencyMs`. A
+user turn writes, under one `requestId` (ADR 0034 item D1, option A):
+
+- 1 `route_decision` line, when the first call of the turn arrives.
+- 1 `model_call` line per upstream call, failed attempts included. It carries
+  `callIndex` (the position of the call in the turn), `pinned`, `stream`,
+  `attempt`, and on an answered call `failover`.
+- Exactly 1 `route_result` line. It is written when a reply of the turn
+  completed and holds no tool call that the caller has to run; that line has
+  `turnFinal` true. A reply that holds such a tool call does not end the turn,
+  so the earlier calls of a tool loop write `model_call` lines only. The
+  synthetic "unavailable" reply ends the turn as well; its line has target
+  `held` and `succeeded` false. That includes the synthetic reply sent after
+  an unexpected error inside the proxy: its line has `errorKind`
+  `internal_error`, and such a turn can lack a `model_call` line for the
+  call that failed.
+
+A JSON (non-streaming) reply counts as completed only when its body says
+`"status": "completed"`; an HTTP 200 body without that field does not end
+the turn. In a stream the `response.completed` event states it.
+
+On the `route_result` line `target`, `servedModel` and `reason` are those of
+the last call, `callIndex` is the number of calls the turn had, `latencyMs`
+is the time from the arrival of the first call to the end of the turn (tool
+time included), and `failover` is true when any call of the turn was answered
+by the other backend. On a line with target `held` (the synthetic message)
+`failover` is true when at least one attempt was made, also when no call was
+answered and only one backend was tried. A turn whose local first attempt was
+ended by the first-attempt limit and was then answered by the cloud is logged
+with a reason ending in `_local_unavailable` although local is not reported
+unavailable; the failed `model_call` line (errorKind `timeout`) shows the cut.
+
+The item types that count as a tool call for the caller:
+
+<!-- router-client-tool-call-types:begin -->
+`apply_patch_call`, `computer_call`, `custom_tool_call`, `function_call`, `local_shell_call`, `shell_call`
+<!-- router-client-tool-call-types:end -->
+
+A tool call the backend runs itself inside the reply (`web_search_call`, for
+example) does not keep the turn open. This list is the router's own reading
+of the Responses API; only `function_call` appears in the captured Hermes
+traffic and in the tests against the fakes.
+
+A turn that never gets a final reply is closed by a flush line: a
+`route_result` line with `turnFinal` false, `succeeded` false and `errorKind`
+`turn_idle_flush`. It is written once the turn has had no call, and none in
+flight, for `A3_TURN_IDLE_FLUSH_SECONDS` (default 300). Such turns are: a
+caller that went away during a reply, a reply that broke off after it had
+started, a cloud HTTP 401 on the first call of a turn, a cloud HTTP 401 on a
+later call that the caller did not repeat, and a tool loop the caller
+stopped. When the proxy stops it closes every open
+turn the same way with `errorKind` `router_stopping`. The flush line is late
+by design: it appears up to the idle limit plus 5 s after the last call, out
+of time order with the lines of other turns.
+
+A cloud HTTP 401, in detail. On a later call of a turn (after a tool
+result) the turn stays open, the repeated call joins it, and the turn ends
+with its one line as usual. On the first call of a turn (the usual case of
+an expired sign-in) the repeated call is again a first call, so it starts a
+new turn with a new `requestId`. One user request then shows 2 `requestId`
+values and 2 `route_result` lines: the second turn has its normal line, and
+the first is closed by the flush line, `succeeded` false, `errorKind`
+`turn_idle_flush`, about the idle limit later. No line names the 401 as the
+reason on a `route_result`; the `model_call` line with `statusCode` 401
+under the first `requestId` is the record of it.
+
+How a turn is recognised. The `requestId` is created by the first call of a
+turn and stored under a key made of the `session_id` header, the call family
+(main or helper) and the input items up to and including the latest user
+message. A later call of the turn adds items only after that message, so it
+has the same key and joins the turn. A helper call (title generation and the
+like) has its own key, so each one is a turn of its own with its own 3 lines.
+Known limits of this rule:
+
+- A first call (nothing after the latest user message) always starts a new
+  turn. When the caller repeats a first call, the repeat gets a new
+  `requestId`, its own `route_decision` and its own `route_result`. If the
+  earlier call did not end its turn (a reply that broke off, a cloud HTTP
+  401), the earlier turn is closed by the flush line. If the earlier call did
+  end its turn (a completed reply that the caller sends again, for example a
+  retry of an empty reply), one user turn shows 2 `route_result` lines with
+  `turnFinal` true under 2 `requestId` values. The proxy does not merge the
+  two; whether Hermes repeats a first call this way is not verified.
+- When the remembered key is lost in the middle of a turn (proxy restart,
+  `A3_TURN_PIN_TTL_SECONDS`, `A3_TURN_PIN_MAX_ENTRIES`), or the caller rewrites
+  the earlier items in the middle of a turn, the next call starts a new turn
+  and the earlier one is closed by the flush line. Whether Hermes rewrites
+  earlier items in the middle of a turn (context compression) is not measured.
+- Two conversations that send the same session id (or none) and the same
+  items up to the latest user message share one key while both run.
+- A tool that runs longer than the idle limit: the turn is flushed while the
+  tool runs, and its later calls write `model_call` lines only.
+- A later call (items after the latest user message) that arrives after its
+  turn was closed, by a final reply or by a flush, writes its `model_call`
+  line under the same `requestId` and no second `route_result`; `/health`
+  counts it as `calls_after_turn_closed`. The `route_result` line of that
+  turn then describes the earlier reply. This holds only for a call with
+  items after the latest user message (a summary call at the iteration limit
+  after tool rounds would be one). A call with the same input as the first
+  call falls under the first limit above and starts a second turn. Whether
+  Hermes sends either kind of call after a reply without a tool call is not
+  verified.
+- A call that arrives while the proxy stops: a turn registered during the
+  stop is closed with `router_stopping` right away. A request that the
+  stopping process never finishes reading, or a process that is killed
+  rather than stopped, leaves no line.
+- A caller that went away is only noticed when writing to it fails. A short
+  reply can be written whole to a closed connection; that turn is then logged
+  as final.
+
+All of this is tested offline against the fakes. It has not been observed with
+a real Hermes tool loop, and T-ROUTE-18 (the log command on the deployed
+instance) is a later check.
+
+### Log source labels
+
+The `source` field of a log line is found in two steps (ADR 0034 item D8,
+source option S1). The log field `sourceBy` on the `route_decision` line says
+which step gave the label.
+
+<!-- source-label-steps:begin -->
+- `plugin`: the assistant plugin reported the platform of this session, and the report has not expired; the label is the reported platform name
+- `prefix`: no report; the label comes from the Hermes `session_id` header prefix
+- `shape`: a helper call, recognised by its shape; the label is `auxiliary`
+- `none`: no report and no known prefix; the label is `unknown`
+<!-- source-label-steps:end -->
+
+The prefix rule is the fallback and is unchanged: `api-` is logged as
+`api_server`, `local-` as `cli_or_cron`, a helper call as `auxiliary`, anything
+else as `unknown`. Command-line turns and cron jobs both arrive with a `local-`
+session id (measured 2026-11-12, 9 of 9 cron requests), so the prefix alone
+gives a combined label. The Telegram prefix has not been measured.
+
+The report comes from the `a3_assistant` plugin
+(`a3_assistant/source_report.py`). Hermes calls two observer hooks immediately
+before a model request, and the plugin registers both with
+`ctx.register_hook`:
+
+- `pre_api_request` (main agent calls) passes `session_id` and `platform`. The
+  plugin posts `{"kind": "session", "session_id": ..., "platform": ...}`.
+- `pre_auxiliary_call` (title, compression and other helper calls) passes
+  `aux_task`. The plugin posts `{"kind": "helper", "task": ...}`.
+
+Both go to `POST /admin/source` on the proxy:
+
+<!-- source-report-endpoint:begin -->
+- The endpoint answers only a loopback client that connected to a loopback address of the host and sent no forwarding header; any other request gets HTTP 403 and its body is not read.
+- A request that carries an `Origin` header gets HTTP 403, and one whose `Content-Type` is not `application/json` gets HTTP 415, both with the body unread. A web page open in a browser on the host sends the first on a cross-origin `POST` and cannot send the second without a preflight request, which the proxy does not answer with a permission.
+- A body above 4096 bytes gets HTTP 413; a body that is not one of the two reports gets HTTP 400.
+- A session report is stored under the SHA-256 of the session id, not under the id, for `A3_SOURCE_TABLE_TTL_SECONDS` (default 1800 s, counted from the latest report of that session) and in a table of at most `A3_SOURCE_TABLE_MAX_ENTRIES` (default 512) sessions; the oldest report is dropped first.
+- A platform name must be a lower-case identifier of at most 32 characters and cannot be one of the fallback labels `auxiliary`, `cli_or_cron` and `unknown`.
+- A helper report waits at most 15 s, among at most 32. A helper request takes the oldest waiting report away, and its `route_decision` line carries the task name as `helperTask` only when exactly one report was waiting.
+- A report writes no log line. The session id is not written to the log, to `/health` or to `/admin/state`; `/admin/state` shows the two counts under `sourceTable`.
+<!-- source-report-endpoint:end -->
+
+The label is fixed by the first call of a user turn; later calls of the turn
+keep it. A helper call keeps the source `auxiliary` whatever was reported.
+
+The plugin side is off until its address is set. A proxy that is down or
+healthy does not hold up a model request; one that hangs or answers slowly
+holds up one request by the time limit below, and then none for the pause:
+
+<!-- source-report-plugin:begin -->
+- `A3_ROUTER_SOURCE_URL` is the address of the endpoint, for example `http://127.0.0.1:8791/admin/source`. Without it the plugin sends nothing and every label comes from the prefix rule.
+- Only a plain `http` address with a port on `127.0.0.0/8`, `::1` or `localhost` is used; any other value turns the reports off. The name `localhost` is connected to only where it resolves to a loopback address.
+- `A3_ROUTER_SOURCE_TIMEOUT_SECONDS` (default 0.25, kept between 0.05 and 2) is the time one report may take in all: connecting, sending and waiting for the reply head. The time left is checked again before every read, so a proxy that answers slowly but steadily is cut off at the same limit. The reply body is not read.
+- After a report that ran out of time, no report is tried for 5 s. A proxy that is down refuses the connection at once, so no pause is needed for it.
+- Every error is swallowed and the hook returns nothing. Only the session id, the platform name and the helper task name are sent.
+<!-- source-report-plugin:end -->
+
+What this does not show yet:
+
+- It is tested offline only: the table, the endpoint and the plugin hooks
+  against fakes, and the plugin hooks against the proxy in one process. No
+  real Hermes session has run with the hooks registered, so it is not verified
+  that the report reaches the proxy before the request in cron and Telegram
+  sessions, nor which platform names Hermes reports there.
+- T-ROUTE-23 (9 of 9 turns plus 1 run-now job with the correct source) needs
+  that live run and the Telegram bot; it is not met. A missed or late report
+  shows as `cli_or_cron` or `unknown` on that line.
+- A helper call has no session id on the wire, so its task name is matched by
+  arrival order. With two helper calls in flight neither is named. A helper
+  call that Hermes sends to another provider leaves a report that waits up to
+  15 s and could name the next helper request.
+- Hermes also writes a line `Platform: ...` into the instructions of every
+  main request (measured 2026-11-13). The proxy does not read it; whether it
+  replaces or backs up the plugin report is an open question for the owner.
+- `A3_ROUTER_SOURCE_URL` is not set in any tracked deployment configuration;
+  none exists yet (M7).
+- The `cron` and `trigger: run_now` clause of T-PRO-12 is amended by ADR 0034
+  item D8: the run-now mark is to be logged by the operator path itself, with
+  the job name and `trigger: run_now`. That operator path is built and tested
+  offline only (see "Run-now operator endpoint" below); no live trigger has
+  been made, and the amendment is a disclosed re-decision, not a pass.
+
+### Not built or not decided
+
+- A second cloud provider (NVIDIA NIM), item D2 of ADR 0034, is not built in
+  this proxy yet.
+- Helper calls at or above `A3_HELPER_SMALL_PROMPT_TOKENS` (compression, by
+  the measured sizes) have no time limit of their own: a local model that
+  accepts the call and answers slowly, or a slow cloud, is bounded only by
+  the first-attempt limit and the total deadline. The clause "return within
+  10 s" of T-ROUTE-10 as first written was missed (compression calls of
+  34.39 s and 10.33 s). ADR 0034 item D5 amends it to the helper limit
+  above for small helper calls only; that is a disclosed re-decision, not a
+  pass. With local reported unavailable no local call is made, and a local
+  model that cannot be reached costs the connect timeout (each step of the
+  SOCKS5 handshake has that long) before the cloud is asked.
+- The proxy sends no keep-alive field to Ollama (ADR 0034 item D6, option
+  B). A request field was tested on 2026-11-13: Ollama 0.40.16 answered HTTP
+  200 and ignored it on `/v1/responses`, with `"45m"` and with `1800`; the
+  expiry stayed at the server value of 60 minutes
+  (`planning/evidence/m2-adr0034-keep-alive-field-20261113.json`).
+  How long the model stays loaded is therefore set on the laptop, by
+  `OLLAMA_KEEP_ALIVE`; see "Keeping the model loaded" above. That setting is
+  not verified across a restart of the laptop.
+- Two compression helper calls were
+  captured live on 2026-11-13; the offline tests use the title shape only,
+  with a long input for the large case.
+
+## Run-now operator endpoint
+
+`src/a3_operator` starts one named cron job out of schedule without a chat
+message (ADR 0034 item D8, option R2 of ADR 0033; candidate 2 of T-PRO-12). It
+is standard library only. It forwards to the job-run route of the Hermes API
+server on loopback, `POST /api/jobs/{job_id}/run`. In the pinned Hermes source
+(v0.22.7) that route is registered in `gateway/platforms/api_server.py` line
+1587 and handled at lines 3435 to 3454; it checks the bearer key
+`API_SERVER_KEY` (lines 1413 to 1435), accepts a job id of 12 lowercase
+hexadecimal characters only (lines 3278 and 3299 to 3303), and calls
+`trigger_job` (`cron/jobs.py` lines 2227 to 2250), documented there as
+"Schedule a job for the next tick".
+
+Start it on loopback:
+
+```sh
+PYTHONPATH=src python3 -m a3_operator
+```
+
+<!-- run-now-request:begin -->
+- Request: `POST /operator/run-now` with `Content-Type: application/json`,
+  `Authorization: Bearer <operator key>` and a body that is exactly
+  `{"job": "<name>"}`, at most 1024 bytes. Any other field, a request with an
+  `Origin` header, and any other media type are refused. The scheme name
+  `Bearer` is matched without regard to case; the key is matched exactly.
+- The operator key is read from `A3_OPERATOR_KEY` at call time. It must have
+  at least 32 characters and must differ from the Hermes API key; otherwise
+  every request gets HTTP 503. The comparison is constant time, over SHA-256
+  digests of both sides.
+- The name must be on the allow-list `A3_RUN_NOW_JOBS`, which maps each name
+  to a Hermes job id. Only that id goes to Hermes, with the Hermes key from
+  `API_SERVER_KEY`. The forwarded request has no body, so no prompt text and
+  nothing else from the caller reaches Hermes. A redirect is not followed and
+  the Hermes reply body is not passed on.
+- Requests with a valid key are rate limited, whatever their outcome. A
+  request with a wrong key is refused before the limit and does not count.
+- One JSON line per answered request on standard output, also for a request
+  the loopback server answers itself (body above the size limit, a
+  `Transfer-Encoding` header, a body shorter than announced, an unknown
+  method, a request line that is not HTTP). A connection that is closed or
+  times out (10 s) before its request line and headers arrive gets no reply
+  and no line. An accepted request is
+  `"kind":"run_now"` with `job`, `"source":"cron"`, `"trigger":"run_now"` and
+  `"outcome":"enqueued"`. A request that was sent to Hermes and got no usable
+  answer is `"kind":"run_now_unconfirmed"` with `"outcome":"unknown"` and a
+  `reason`: the job may have been scheduled, so look at the job in Hermes
+  before sending the request again. Every other request is
+  `"kind":"run_now_refused"` with a `reason`. Only the accepted line has
+  `source` and `trigger`; a refused name is not written. No key and no request
+  text is logged.
+- A reply to `HEAD` has the headers of the reply and no body.
+<!-- run-now-request:end -->
+
+Example. The shell takes the key from its environment, so the key is not
+typed and is not shown in the terminal; it is still an argument of the `curl`
+process while that runs:
+
+```sh
+curl -sS -X POST -H "Authorization: Bearer $A3_OPERATOR_KEY" -H "Content-Type: application/json" -d '{"job": "briefing"}' http://127.0.0.1:8792/operator/run-now
+```
+
+<!-- run-now-replies:begin -->
+| Status | Word in the body | Meaning |
+| --- | --- | --- |
+| 202 | `enqueued` | Hermes answered 200 with a job object |
+| 400 | `invalid_request` | The body is not exactly one job name; on the loopback server also a request that is not HTTP, has a `Transfer-Encoding` header or a body shorter than announced |
+| 401 | `invalid_operator_key` | Missing or wrong operator key |
+| 403 | `browser_request_refused` | The request has an `Origin` header |
+| 404 | `not_found` | Another path |
+| 404 | `unknown_job` | The name is not on the allow-list |
+| 405 | `method_not_allowed` | Not a POST, unknown methods included |
+| 413 | `invalid_request` | Body above the size limit (loopback server only) |
+| 415 | `json_required` | Media type is not `application/json` |
+| 429 | `rate_limited` | Above the limit; `Retry-After` gives the seconds |
+| 500 | `internal_error` | A defect of the endpoint, not of Hermes; when the body names a `job` the forward had started and the outcome is unknown |
+| 502 | `hermes_refused` | Hermes answered another status, given as `hermesStatus` |
+| 502 | `hermes_reply_unreadable` | Hermes answered 200 without a job object, or not HTTP; the job may have been scheduled |
+| 503 | `operator_key_not_configured` | No usable operator key is set |
+| 503 | `hermes_key_not_configured` | `API_SERVER_KEY` is not set |
+| 503 | `hermes_unavailable` | No connection to Hermes could be made; nothing was sent |
+| 504 | `hermes_no_reply` | The request was sent and no complete reply came inside the time limit, or the connection broke; the job may have been scheduled |
+<!-- run-now-replies:end -->
+
+Settings (environment variables; an unusable value is reported on standard
+error and replaced by its default, and never stops the start):
+
+<!-- run-now-settings:begin -->
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `A3_OPERATOR_HOST` | `127.0.0.1` | Listen address; only a literal loopback address is accepted |
+| `A3_OPERATOR_PORT` | `8792` | Listen port |
+| `A3_HERMES_API_BASE_URL` | `http://127.0.0.1:8081` | Hermes API server; only `http` to a literal loopback address and port |
+| `A3_RUN_NOW_JOBS` | `(empty)` | Allow-list, `name=jobid` pairs separated by commas; empty allows no job |
+| `A3_RUN_NOW_MAX_PER_WINDOW` | `6` | Requests with a valid key allowed per window |
+| `A3_RUN_NOW_WINDOW_SECONDS` | `60` | Length of the window |
+| `A3_RUN_NOW_HERMES_TIMEOUT_SECONDS` | `5` | One limit for the whole exchange with Hermes (at most 30) |
+<!-- run-now-settings:end -->
+
+<!-- run-now-limits:begin -->
+What this does not show yet:
+
+- No live trigger has been made. The tests run against a fake Hermes API
+  server on 127.0.0.1; no real Hermes process, no cron job and no Telegram
+  delivery was involved. The 3 of 3 triggers of T-PRO-12 need the bot and are
+  not met.
+- Whether a job started through this route runs at once or waits for the next
+  scheduler tick is not measured.
+- The endpoint is not mounted in the web UI, which does not exist yet (M7).
+  The web UI can mount it by calling `RunNowEndpoint.handle(method, path,
+  headers, body)`; until then it is reachable on loopback only, so there is
+  no operator path from outside the instance.
+- The job ids of the briefing and the recap do not exist yet (M6), so no
+  tracked configuration sets `A3_RUN_NOW_JOBS`, and no secret named
+  `A3_OPERATOR_KEY` has been created.
+- The security review of this endpoint is owed in M4. The rate limit is one
+  counter for all callers and is held in memory; it starts empty after a
+  restart.
+- A scheduled run and a run started here cannot be told apart in the routing
+  log; the run-now mark is the line of this endpoint only.
+- A run that Hermes started after a request logged as `run_now_unconfirmed`
+  has no run-now mark. For that run the amended T-PRO-12 clause (the operator
+  path logs the mark) is not met; the endpoint does not ask Hermes afterwards
+  whether the job ran. Sending the request again can schedule the job a second
+  time.
+- A complete Hermes reply is recognised by its `Content-Length` header. A
+  reply without one (for example chunked) is read until Hermes closes the
+  connection or the time limit ends. Which of the two the real Hermes server
+  does is read from source and is not observed.
+<!-- run-now-limits:end -->
 
 ## Where to look
 

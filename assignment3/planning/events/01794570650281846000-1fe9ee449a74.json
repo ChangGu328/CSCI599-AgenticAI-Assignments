@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-adr0034-turn-final-result-repair-20261113.json",
+      "sha256": "4e082b754fa7c639c5e6da474368345a95a6794a086c6a6559f91141bf20c6d7"
+    }
+  ],
+  "git_commit": "44141f651a4947e15a447e47ed7ef467834c4110",
+  "id": "01794570650281846000-1fe9ee449a74",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Repair of ADR 0034 item D1 after review: internal errors close the turn, JSON replies need status completed, stop race closed, README limits corrected",
+  "timestamp_utc": "2026-11-13T11:50:50.281860+00:00"
+}

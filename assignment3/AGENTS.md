@@ -26,11 +26,14 @@ copied out of the semester repository into an otherwise empty directory.
     `a3_assistant` with the published `deadline-radar` skill (M3).
   - It is covered by offline tests against fakes, plus the bounded live spikes
     recorded in `planning/evidence/`. Nothing is deployed.
-  - No milestone is marked complete, because exit checks remain open. See
-    ADR 0022 (M1 gates carried forward), ADR 0023 (router and plan differences)
-    and `planning/evidence/m0-m3-progress-audit-20261111.json`.
-  - Decisions are ADRs 0001 to 0028 and 0030. Numbers 0029 and 0031 to
-    0039 are unused: the ranges were reserved for parallel work units.
+  - M0 to M3 are marked complete in the ledger. M1 to M3 are complete with
+    carried clauses (ADR 0035): 103 open exit clauses were carried forward
+    unchanged and none of them is passed. M4, M7 and M8 cannot be marked
+    complete while a clause carried to them is open.
+  - Decisions are ADRs 0001 to 0028 and 0030 to 0035 (0033 holds the proposals that
+    0034 accepts; 0035 carries the open M1 to M3 clauses forward). Numbers 0029 and
+    0036 to 0039 are unused: the ranges were reserved for parallel work units. M4 uses
+    0040 to 0049 and M5 uses 0050 to 0059.
   - ADR 0013 (restart cadence) is closed by ADR 0018. ADR 0016 (em dash or
     hyphen in the attribution formats) is closed by ADR 0025: ASCII hyphen. ADR
     0027 (where the video goes) is open and needs the owner.

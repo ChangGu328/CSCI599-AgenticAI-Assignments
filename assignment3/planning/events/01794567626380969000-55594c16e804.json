@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-adr0034-keep-alive-field-20261113.json",
+      "sha256": "3093a46454c07d0df52eb7a1baf28826992e83ab06d1b836bbf2a7e1bed2fa0c"
+    }
+  ],
+  "git_commit": "b52b3ee5d088d9d03db606289c4e452449f60dd1",
+  "id": "01794567626380969000-55594c16e804",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "ADR 0034 item D6: Ollama ignores a keep-alive request field on /v1/responses (loopback test), so option B: no router code, T-ROUTE-11 amended, laptop setting template and guide tracked, reboot check added to T-ROUTE-20",
+  "timestamp_utc": "2026-11-13T11:00:26.380980+00:00"
+}

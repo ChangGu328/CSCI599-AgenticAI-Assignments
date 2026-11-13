@@ -1,0 +1,102 @@
+{
+ "title": "Run-now operator endpoint (ADR 0034 item D8, option R2) built and tested offline against a fake Hermes API server, and the interim offline test that the plugin registers 0 send tools (ADR 0034 item D9)",
+ "recorded_at_utc": "2026-11-13T12:36:13Z",
+ "adr_item": "ADR 0034 item D8 (run-now option R2 of ADR 0033) and the interim offline test of ADR 0034 item D9",
+ "branch": "a3/m1-m3-acceptance",
+ "started_from_revision": "d2149ad",
+ "verification_level": "offline only, against a labeled fake of the Hermes job-run route on 127.0.0.1; no Hermes process, no cron job, no Telegram, no cloud call, no network call other than loopback",
+ "hermes_source_read": {
+  "clone": "<repo>/assignment3/.artifacts/hermes-v0.22.7 (read only, not tracked), revision b200f5bc60e3",
+  "findings": [
+   "gateway/platforms/api_server.py line 1587: route POST /api/jobs/{job_id}/run -> _handle_run_job",
+   "gateway/platforms/api_server.py lines 3435 to 3454: _handle_run_job; an optional JSON field 'prompt' of the request body becomes extra_prompt (length cap and scan), then trigger_job(job_id, extra_prompt=...) is called; the reply is HTTP 200 {\"job\": ...}, HTTP 404 when no job is found, HTTP 500 on an exception",
+   "gateway/platforms/api_server.py lines 3285 to 3304: _cron_request_guard; authentication, then a drain check (HTTP 503 with Retry-After while draining, lines 1167 to 1173), HTTP 501 when the cron module is missing, HTTP 400 unless the job id matches [a-f0-9]{12} (line 3278)",
+   "gateway/platforms/api_server.py lines 1413 to 1435: _check_auth; 'Authorization: Bearer <API_SERVER_KEY>', compared with hmac.compare_digest; HTTP 401 otherwise",
+   "cron/jobs.py lines 2227 to 2250: trigger_job, documented as 'Schedule a job for the next tick (ID or name)'; it sets enabled, state 'scheduled', next_run_at and manual_run_at to now, and manual_run_prompt to the extra prompt or None"
+  ],
+  "consequence_for_the_design": "The HTTP route accepts a 12-character hexadecimal job id only, not a job name, so the allow-list maps each operator-facing name to a job id. The route accepts a 'prompt' field, so the endpoint forwards no body at all."
+ },
+ "built": [
+  "src/a3_operator/run_now.py: settings (load_settings, never raises), RateLimiter, forward_to_hermes and RunNowEndpoint.handle(method, path, headers, body) -> Reply. Standard library only.",
+  "src/a3_operator/server.py and src/a3_operator/__main__.py: a small loopback HTTP server around the same object (python -m a3_operator); starts without keys and answers HTTP 503 until they are set.",
+  "Request: POST /operator/run-now, Content-Type application/json, Authorization: Bearer <operator key>, body exactly {\"job\": \"<name>\"} of at most 1024 bytes.",
+  "Operator key: read from A3_OPERATOR_KEY at call time; fewer than 32 characters, or equal to the Hermes API key, counts as not configured (HTTP 503). Compared with hmac.compare_digest over SHA-256 digests of both sides. Never stored in the settings, logged or echoed.",
+  "Allow-list A3_RUN_NOW_JOBS (name=jobid pairs). A name outside it gets HTTP 404 unknown_job and is not written to the log. Empty by default, so no job can be run until it is set.",
+  "Forward: POST /api/jobs/{job_id}/run to a literal loopback address (A3_HERMES_API_BASE_URL, default http://127.0.0.1:8081) with the Hermes key from API_SERVER_KEY, Content-Length 0, no caller header, one time limit for the whole exchange (default 5 s), reply size cap 1 MiB, no redirect followed, Hermes reply body not passed on.",
+  "Rate limit: 6 requests with a valid key per 60 s by default, one counter for all callers, counted whatever the outcome; HTTP 429 with Retry-After.",
+  "Log: one JSON line per request on standard output. Accepted: kind run_now with job, source cron, trigger run_now, outcome enqueued, statusCode, hermesStatus. Everything else: kind run_now_refused with reason, without source and trigger.",
+  "Listen address: 127.0.0.1:8792 by default; a value that is not a literal loopback address is replaced by the default and reported.",
+  "README.md: new section 'Run-now operator endpoint' with four blocks compared with the code by doc tests; the routing section sentence 'That operator path is not built yet' replaced; one line in the Status list.",
+  ".env.example: placeholder A3_OPERATOR_KEY= with no value.",
+  "tests/router/test_readme.py: the two tests of the documented switch commands now select POST commands addressed to the router port, because the README has a third POST command (the run-now example). Their assertions are otherwise unchanged."
+ ],
+ "tests_added": [
+  "tests/test_run_now_endpoint.py (43 tests): SuccessTest 4, BadKeyTest 7, UnknownJobTest 5, RateLimitTest 5, HermesDownTest 7, SettingsTest 7, ServerTest 3 (over HTTP through the loopback server), ReadmeTest 5",
+  "tests/test_plugin_no_send_tools.py (6 tests, ADR 0034 item D9): plugin.yaml has the keys name, version, description only and no send word; the skill manifest has 0 tools whose name matches send, deliver, reply or forward; register() on a recording context registers exactly the manifest tools and 0 send tools; the package has one register_tool call site, inside a loop over manifest.all_tools(); no package source names a mail delivery endpoint or imports a mail delivery library; the Google client makes exactly one non-GET Gmail call, to /users/me/drafts"
+ ],
+ "test_first_record": "Both test files were written before the code. First run: tests.test_run_now_endpoint failed to import (no module a3_operator); tests.test_plugin_no_send_tools had 1 failure caused by a defect in the test itself (the syntax tree was parsed twice), fixed in the test. The plugin code needed no change: the 0-send-tools test passes on the plugin as it was at d2149ad. After the code was written, 6 mutations of run_now.py were each run and each failed the suite: rate limit removed (3 failures), plain comparison instead of compare_digest (1), unknown name mapped to a job id (12), a body length announced to Hermes (15 failures, 2 errors), trigger written on a refused line (2), Hermes key accepted as operator key (2). The file was restored and compared byte for byte.",
+ "checks_after": [
+  {
+   "command": "python3 -m unittest discover -s tests -p \"test_*.py\"",
+   "result": "exit 0; Ran 586 tests, OK (537 before this change, 49 added)"
+  },
+  {
+   "command": "uv run --frozen ruff check .",
+   "result": "exit 0; All checks passed"
+  },
+  {
+   "command": "uv run --frozen ruff format --check .",
+   "result": "exit 0; 138 files already formatted"
+  },
+  {
+   "command": "uv run --frozen mypy",
+   "result": "exit 0; no issues found in 50 source files"
+  },
+  {
+   "command": "uv run python scripts/workflow.py check --no-record",
+   "result": "exit 0; passed true, 0 issues"
+  },
+  {
+   "command": "uv run --frozen pytest -q",
+   "result": "exit 0; 586 passed (run once, before the last test-only edit that split one synthetic string)"
+  },
+  {
+   "command": "PYTHONPATH=src python3 -m a3_operator (port 0, no keys, listen address set to a non-loopback value)",
+   "result": "started on 127.0.0.1, reported the replaced address, the missing keys and the empty allow-list on standard error, stopped with exit 0 on SIGTERM"
+  }
+ ],
+ "agent_choices": [
+  "Placement: a new package src/a3_operator beside the router, not inside a3_router and not inside the plugin. The web UI does not exist; RunNowEndpoint.handle is the interface it can mount later.",
+  "Job names map to job ids in the setting A3_RUN_NOW_JOBS, because the Hermes HTTP route refuses anything but a 12-character hexadecimal id.",
+  "Variable names A3_OPERATOR_KEY, A3_OPERATOR_HOST, A3_OPERATOR_PORT, A3_HERMES_API_BASE_URL, A3_RUN_NOW_JOBS, A3_RUN_NOW_MAX_PER_WINDOW, A3_RUN_NOW_WINDOW_SECONDS, A3_RUN_NOW_HERMES_TIMEOUT_SECONDS; path /operator/run-now; default port 8792; Hermes default port 8081 (the port the handout names).",
+  "Numbers: minimum operator key length 32 characters; rate limit 6 per 60 s; Hermes time limit 5 s (at most 30 s); request body limit 1024 bytes; reply cap 1 MiB. None of these is measured or decided by the owner.",
+  "An operator key equal to the Hermes API key is treated as not configured, as the reading of 'its own operator key'.",
+  "The listen address and the Hermes address accept literal loopback addresses only; a host name such as localhost is refused because it is not resolved. A non-loopback listen address cannot be configured at all; the reading of 'binds to loopback by default' was the conservative one.",
+  "source cron and trigger run_now are written only on the line of an accepted request, so that a refused request cannot be counted as a proactive run (T-PRO-06). Refused lines carry a reason instead.",
+  "A wrong key is refused before the rate limit and does not use it up, so a stranger cannot lock the operator out; the cost is that wrong-key requests are not rate limited.",
+  "Requests with an Origin header or a media type other than application/json are refused, the same rule the router source endpoint got after review.",
+  "HTTP 200 from Hermes without a job object is reported as 502 hermes_reply_unreadable, not as enqueued, although the job may have been scheduled.",
+  "The planning documents (IMPLEMENTATION_PLAN.md, TEST_PLAN.md) were not edited; only the README states that the endpoint exists."
+ ],
+ "limits": [
+  "No live trigger: the endpoint has never talked to a real Hermes API server. That the real route accepts a request with Content-Length 0 and Connection: close, and answers in the shape the fake uses, is read from the source and not observed.",
+  "Unmeasured: whether a job triggered through this route starts at once or waits for the next scheduler tick (trigger_job is documented as 'Schedule a job for the next tick').",
+  "T-PRO-12 is not met: 0 of 3 triggers made, no delivery to Telegram shown, 'same job function' not shown. The run-now log clause is the amended one (ADR 0034 item D8), a disclosed re-decision, not a pass.",
+  "Not mounted in a web UI; reachable on loopback only, so there is no operator path from outside an instance yet.",
+  "The rate limit is one in-memory counter for all callers; it is empty after a restart and does not limit wrong-key requests. Each wrong-key request writes one log line.",
+  "The forward runs in the request thread; up to the time limit (5 s by default) per request.",
+  "The key is an argument of the curl process in the documented example while it runs; the README says so.",
+  "The D9 test covers the a3_assistant plugin only, by names, call sites and endpoint strings. It does not cover Hermes built-in channels or tools, and a send path built from strings assembled at run time would not be seen.",
+  "The mutation runs and the smoke start were done in this session and are reported here; they are not repeatable tests in the tree."
+ ],
+ "still_owed": [
+  "Live: 3 of 3 run-now triggers on the M1 spike stack with delivery to the Telegram chat, 0 chat turns, and the exact command recorded (T-PRO-12; needs the bot). 2 of 2 on the frozen candidate at M8.",
+  "Measure the delay between the trigger and the start of the run (next-tick question) against the 45 s of video steps 13 and 15.",
+  "Option R1 (scheduler command through instance exec) tried at M7, and the faster path kept (ADR 0034 item D8).",
+  "Mounting behind the web UI and the deployment settings: A3_RUN_NOW_JOBS with the real job ids (M6), the secret A3_OPERATOR_KEY created by the owner, and its row in the credential inventory (M4 or M7).",
+  "The security review of the endpoint in M4 (ADR 0034 item D8).",
+  "T-PRO-07 (run-now and scheduled runs call the same function object) at M6.",
+  "D9: the T-SEC-18 clause 'the only send path is the gated tool' at M4 and the static configuration check at M7; the T-SKILL-04 usage clause at M6.",
+  "No milestone is marked by this change."
+ ]
+}

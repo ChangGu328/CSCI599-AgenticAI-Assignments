@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-adr0034-privacy-over-window-20261113.json",
+      "sha256": "2232bf7455fc8285253da10ba925c6c65f5e17267cb7b113ccef21d686ebecee"
+    }
+  ],
+  "git_commit": "b06ac9d84f78312a69ea0fd752a43935a8dd8904",
+  "id": "01794565180105189000-9a8d2726fdaa",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Router: a private turn above the 32768 working window goes to the cloud as privacy_sensitive_exceeds_local_window; README and test plan updated (ADR 0034 items D3 and D4)",
+  "timestamp_utc": "2026-11-13T10:19:40.105202+00:00"
+}

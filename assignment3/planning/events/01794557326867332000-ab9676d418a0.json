@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-hermes-direct-443-source-attribution-20261113.json",
+      "sha256": "1e0e69018fa04146d3247e06d59030c42553946fc97e862c5473384a01cc2abf"
+    }
+  ],
+  "git_commit": "a20d796c6ad777a295cddac1fbfb1ed89d259165",
+  "id": "01794557326867332000-ab9676d418a0",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Source-level attribution of the denied Hermes port-443 attempts: model catalogue refresh and update check; no sign of model traffic bypassing the proxy; recommended M7 configuration keys listed; untested",
+  "timestamp_utc": "2026-11-13T08:08:46.867346+00:00"
+}

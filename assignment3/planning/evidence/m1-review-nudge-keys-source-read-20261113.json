@@ -1,0 +1,139 @@
+{
+ "title": "T-SEC-17 M1 part: configuration keys that turn background review and memory nudges off, read from the pinned Hermes source",
+ "recorded_at_utc": "2026-11-12",
+ "source_tree": "<repo>/assignment3/.artifacts/hermes-v0.22.7/ at tag v0.22.7, commit b200f5bc60e31588ba2cb60e288029c4a54ba5fa, 0 modified tracked files (checked before reading)",
+ "method": "Offline read of source files only. No Hermes process was started, no key was toggled, no config.yaml of any Hermes home was opened. Line numbers are those of the pinned commit. First-hand read; replaces the second-hand A-8 row of m1-hermes-local-spikes-20261111.json.",
+ "mechanism_as_read": "In v0.22.7 a 'nudge' is not a reminder injected into the prompt (agent/turn_context.py line 1187 comment: 'no nudge injection'). The nudge intervals are counters. When a counter fires at the end of a turn, the agent spawns a background review fork (a second agent in a daemon thread) that may write memory and skills. auxiliary.background_review.enabled gates the spawn of every automatic fork; the two interval keys gate the two triggers.",
+ "keys": [
+  {
+   "key": "auxiliary.background_review.enabled",
+   "off_value": "false (YAML boolean). Strings are also accepted: anything other than 1, true, yes, on reads as off (utils.py lines 25 and 28-34).",
+   "default": "true",
+   "default_source": "hermes_cli/config_defaults.py line 798: \"background_review\": {\"enabled\": True, **_aux(120)}; comment lines 788-797 ('enabled=false skips auto spawns (/refine still works)')",
+   "example_file": "cli-config.yaml.example lines 1012-1016 (commented block): 'background_review:' at 1015, 'enabled: true  # false = skip automatic forks (/refine still works)' at 1016",
+   "reader": "agent/background_review.py lines 185-189 (_task_block reads cfg[auxiliary][background_review]) and lines 228-251 (load_background_review_settings; line 243 is_truthy_value(task.get(\"enabled\"), default=True))",
+   "enforced_at": [
+    "run_agent.py lines 765-769 (_spawn_background_review returns when not enabled, for non-explicit calls)",
+    "agent/review_idle_queue.py lines 180-185 (re-check at dispatch time for queued reviews)"
+   ],
+   "effect_as_read": "Stops every AUTOMATIC review fork, both the memory-triggered and the skill-triggered one.",
+   "caveats": [
+    "Fail-open: if the config read raises, the function logs a warning and returns enabled=True (background_review.py lines 245-251). A missing key or a null value also reads as true.",
+    "Does not stop explicit /refine: run_agent.py docstring lines 757-759 and the explicit=True call sites hermes_cli/cli_commands_mixin.py line 1674, tui_gateway/methods_slash.py line 118, gateway/slash_commands_goals.py line 209, gateway/session_cold_review.py line 125."
+   ]
+  },
+  {
+   "key": "memory.nudge_interval",
+   "off_value": "0 (the checks are 'interval > 0', so any value at or below 0 is off)",
+   "default": "10 (user turns)",
+   "default_source": "hermes_cli/config_defaults.py line 1309: \"nudge_interval\": 10; hard-coded fallbacks of 10 in agent/agent_init.py lines 1215 and 1244",
+   "example_file": "cli-config.yaml.example line 1046: 'nudge_interval: 10  # Nudge every 10 user turns (0 = disabled)'; comment lines 1044-1045",
+   "reader": "agent/agent_init.py line 1244: agent._memory_nudge_interval = int(mem_config.get(\"nudge_interval\", 10)); section read by tools/memory_tool.py lines 292-303 (get_builtin_memory_config)",
+   "enforced_at": [
+    "agent/turn_context.py lines 765-774 (_tick_memory_nudge: returns True only when interval > 0, the memory tool is available and a memory store exists)",
+    "agent/turn_context.py line 1189 (called once per user turn)",
+    "agent/turn_context.py lines 761-762 (counter hydration from history, also guarded by interval > 0)",
+    "agent/turn_finalizer.py lines 606-616 (review spawned only when review_memory or review_skills is true)"
+   ],
+   "effect_as_read": "Stops the turn-count trigger of the memory review. Does not stop the skill trigger.",
+   "caveats": [
+    "Read once at agent construction; a change needs a new agent (new session or restart).",
+    "The read sits inside a suppress(Exception) block (agent_init.py line 1236 onward); what a non-integer value leaves behind was not traced further."
+   ]
+  },
+  {
+   "key": "skills.creation_nudge_interval",
+   "off_value": "0",
+   "default": "10 tool-calling iterations when the key is absent (code fallback). The example file shows 15. The two disagree.",
+   "default_source": "agent/agent_init.py lines 1286-1288 (fallback 10). The key does not appear in hermes_cli/config_defaults.py (grep of the file: 0 lines), so DEFAULT_CONFIG supplies no value.",
+   "example_file": "cli-config.yaml.example lines 1208-1212: 'Set to 0 to disable.' and 'creation_nudge_interval: 15'",
+   "reader": "agent/agent_init.py line 1288: int(_agent_cfg.get(\"skills\", {}).get(\"creation_nudge_interval\", 10))",
+   "enforced_at": [
+    "agent/turn_iteration_prep.py lines 166-167 (iteration counter)",
+    "agent/turn_finalizer.py lines 863-869 (_should_review_skills)",
+    "agent/codex_runtime.py lines 709-712 (same check on the codex app-server path)"
+   ],
+   "effect_as_read": "Stops the skill-review trigger. Needed in addition to memory.nudge_interval if the intent is that no trigger fires at all.",
+   "caveats": [
+    "Not named in TEST_PLAN.md row T-SEC-17 (which names two keys); named in the A-8 spike row."
+   ]
+  }
+ ],
+ "related_switches_not_required_by_the_clause": [
+  {
+   "key": "curator.enabled",
+   "default": "true (hermes_cli/config_defaults.py lines 1485-1486)",
+   "off_value": "false as a YAML boolean; read with bool(), so a non-empty string would count as on (agent/curator.py lines 106-107; gate at line 164)",
+   "why_listed": "The curator can archive skill files on its own schedule (defaults: interval 7 days, minimum idle 2 hours, config_defaults.py lines 1487-1488). Relevant to the '0 skill-file writes' idle clause."
+  },
+  {
+   "key": "auxiliary.title_generation.enabled",
+   "default": "true (hermes_cli/config_defaults.py lines 761-762)",
+   "off_value": "false (agent/title_generator.py lines 161-167, is_truthy_value with default True)",
+   "why_listed": "Named in the A-8 row. It makes a model call but, as far as read, is not a memory or skill write."
+  },
+  {
+   "key": "memory.write_approval",
+   "default": "false (hermes_cli/config_defaults.py line 1305; comment lines 1302-1304: background writes are staged when true)",
+   "off_value": "n/a",
+   "why_listed": "A second barrier upstream offers; not read beyond the default and its comment."
+  },
+  {
+   "key": "constructor flag skip_background_review (not a config key)",
+   "default": "False (run_agent.py line 271; agent/agent_init.py line 2170)",
+   "off_value": "True",
+   "why_listed": "Checked at agent/turn_finalizer.py line 609. Cron already sets it: cron/scheduler.py line 2511. Managed workers too: agent/managed_worker.py line 374."
+  },
+  {
+   "key": "finite-turn and safe-worker gates (not config keys)",
+   "default": "n/a",
+   "off_value": "n/a",
+   "why_listed": "agent/background_review.py line 237 returns disabled when safe_worker_enabled() or finite_turn_required() is True (gateway/session_finite.py lines 7 and 11-14). Delegated child agents never auto-review (run_agent.py lines 762-763)."
+  }
+ ],
+ "config_loading_as_read": "hermes_cli/config.py lines 1978-1989: load_config and load_config_readonly return DEFAULT_CONFIG deep-merged with config.yaml (and a managed scope), cached on the file signature. _deep_merge at lines 1373-1388 keeps sibling defaults when one leaf is overridden. Agent init loads it once at agent/agent_init.py lines 2228-2231 and passes it to _init_memory (line 2245) and _apply_agent_section (line 2246). cli-config.yaml.example is documentation; the code defaults are in hermes_cli/config_defaults.py.",
+ "settings_to_assert_at_m4": {
+  "auxiliary.background_review.enabled": false,
+  "memory.nudge_interval": 0,
+  "skills.creation_nudge_interval": 0,
+  "note": "The first two are the keys expected in TEST_PLAN.md and both exist under exactly those names. The third is this record's addition. curator.enabled false is a candidate fourth; whether to set it is a design choice for M4 or M5, not decided here."
+ },
+ "not_confirmed_by_reading_needs_live_run": [
+  "That setting the keys in the real Hermes home produces 0 review forks: no key was toggled in a run (still the gap named in ADR 0022).",
+  "The 30-minute idle run with injected mailbox content and 0 memory-file or skill-file writes: not run. It needs a local Hermes run with the owner's go-ahead and, for the mailbox wording, the Google test mailbox.",
+  "Foreground writes: these keys do not stop the model from calling the memory or skill_manage tool inside a normal turn when prompted (for example by injected content). Only the idle run or a toolset restriction can show 0 writes there.",
+  "Whether the gateway and API-server paths used by the deployed stack set the finite-turn marker. If 'hermes chat -q' sets it, every M1 laptop turn so far had automatic review off regardless of configuration, so those runs say nothing about the keys. The setter (gateway/session_finite.py line 35) was not traced to its callers.",
+  "Which config.yaml the deployed process reads (HERMES_HOME, profile, managed scope) and whether a managed scope could override the keys.",
+  "External memory provider sync (agent/turn_finalizer.py lines 598-601) runs before the review gate and is not controlled by these keys; memory.provider defaults to empty (config_defaults.py line 1312). Its behavior with a provider configured was not read.",
+  "Curator timing in practice (whether anything touches skill files within a 30-minute idle window).",
+  "The effective default of skills.creation_nudge_interval in a fresh home: code says 10, the example file says 15; which one a newly created config.yaml contains was not checked."
+ ],
+ "clause_status_proposed": "M1 clause 'keys confirmed in the pinned source and recorded': met by reading, with file and line for each key, once the coordinator stores this file. M1 clause '0 writes during the 30-minute idle run': still not_run. T-SEC-17 M1 part as a whole therefore stays partial.",
+ "coordinator_note": {
+  "stored_at_utc": "2026-11-13T09:00:00Z",
+  "produced_by": "read-only agent, key pins; not re-checked by a second agent",
+  "agent_findings": [
+   "T-DOC-08 M1: all 5 pin values are now in one corrected record, each traced to planning/evidence/m1-local-live-checks-20261112.json (pins group). 3 of 5 are clean: Hermes tag v0.22.7 / tag object 592aa804d6ed135a18d6a01fb0824bfdbb0279d7 / commit b200f5bc60e31588ba2cb60e288029c4a54ba5fa; uv.lock sha256 e7314b3489730fd1832e53d79979bb01986246e657058766ed09372fb30fbf70; Ollama 0.40.16. Offline re-read of the local clone agrees on tag object, commit, lock hash and requires-python.",
+   "T-DOC-08 M1: 2 of 5 stay qualified. Python 3.14.7 is the laptop interpreter only (Hermes requires-python >=3.11,<3.15); image Python and image digest are owed at M7. Gemma tag gemma4-a3:e2b-mlx digest 3c541dc8...7b9884 is recorded, but derived-from gemma4:e2b-mlx is unproven (ollama show --modelfile names the tag itself; only prose in m1-s4-gemma-latency-20261111.json states the relation). Proposed verdict: partial pending owner decision, not a pass.",
+   "A second laptop interpreter appears in stored evidence: the router proxy rerun ran under system python3 3.13.7 (m1-laptop-reruns-20261112.json), which is outside the assignment's own requires-python >=3.14,<3.15 (<repo>/assignment3/pyproject.toml line 5).",
+   "Cloud model IDs gpt-5.6-sol (general) and gpt-6.1-sol (reasoning) are deployment configuration, not code defaults: src/a3_router/config.py lines 23-24 default both to the empty string. Re-sourced from m2-router-live-test-20261111.json live_settings and the router start command in m1-laptop-reruns-20261112.json (A3_CLOUD_GENERAL_MODEL / A3_CLOUD_REASONING_MODEL environment variables).",
+   "No Modelfile is tracked (git ls-files: 0 matches). Reconstructed, unverified text: FROM gemma4:e2b-mlx / PARAMETER num_ctx 65536 / PARAMETER temperature 1 / PARAMETER top_k 64 / PARAMETER top_p 0.95. The three sampling parameters equal the base tag's own and are probably redundant; never run; digest reproduction unknown.",
+   "T-SEC-17 M1 key clause: both keys expected by TEST_PLAN.md exist under exactly those names in the pinned source. auxiliary.background_review.enabled: default true (hermes_cli/config_defaults.py:798), off = false, read at agent/background_review.py:228-251 (line 243), enforced at run_agent.py:765-769 and agent/review_idle_queue.py:180-185. memory.nudge_interval: default 10 (config_defaults.py:1309), off = 0, read at agent/agent_init.py:1244, enforced at agent/turn_context.py:765-774 and 1189.",
+   "A third key is needed to stop the skill-review trigger: skills.creation_nudge_interval, off = 0, read at agent/agent_init.py:1286-1288, enforced at agent/turn_finalizer.py:863-869. Its default is inconsistent upstream: code fallback 10, cli-config.yaml.example line 1212 shows 15, and the key is absent from DEFAULT_CONFIG.",
+   "In v0.22.7 a nudge is not prompt text: the interval counters trigger a background review fork (agent/turn_context.py:1187 comment 'no nudge injection'; agent/turn_finalizer.py:606-616). background_review.enabled=false stops all automatic forks but is fail-open on a config read error (background_review.py:245-251) and does not stop explicit /refine.",
+   "background_review.py:237 disables automatic review on finite turns (chat -q / -z). The M1 laptop runs used 'hermes chat -q', so if that path sets the marker those runs had review off regardless of configuration and say nothing about the keys. Not traced; flagged for the live run design.",
+   "curator.enabled (default true, config_defaults.py:1485-1486; agent/curator.py:106-107) can archive skill files independently of the review keys; relevant to the 0 skill-file-writes idle clause. Listed as a candidate fourth setting, not decided."
+  ],
+  "agent_limits": [
+   "Read-only and offline: no value was re-measured except three re-reads of the local Hermes clone (tag object, commit, uv.lock sha256, requires-python). Ollama version, Gemma digests and parameters, and cloud model IDs are copied from stored evidence, not re-observed.",
+   "T-DOC-08 M1 is not a pass by this record: the Python value is a laptop value and the Gemma derived-name / derived-from question needs an owner decision; image Python, image digest and deployed-value equality are owed at M7.",
+   "The reconstructed Modelfile was never run; it is unknown whether it reproduces digest 3c541dc8...; template, system or license layers of the real variant are not recorded. Running it under the real tag name would overwrite the local tag.",
+   "The claim that gpt-5.6-sol is the default in the owner's Hermes config.yaml was not re-sourced (no Hermes home config was opened); cloud model names are backend names, not version pins.",
+   "T-SEC-17: source reading only. No key was toggled in a run and the 30-minute idle run with injected mailbox content was not performed; that clause stays not_run and the M1 part as a whole stays partial.",
+   "Not traced in the Hermes source: callers of the finite-turn setter (gateway/session_finite.py:35), behavior of a non-integer nudge_interval, external memory provider sync with a provider configured, managed-scope overrides, curator timing, and what a freshly created config.yaml contains for skills.creation_nudge_interval.",
+   "These keys do not prevent foreground memory or skill_manage tool calls made by the model inside a normal turn; only a live run or a toolset restriction can show 0 writes there.",
+   "The absence check for gpt-[0-9] under src was a grep of tracked files on this branch only; there is no deploy or scripts directory match to check (deploy/ does not exist on this branch).",
+   "Nothing was written to the repository; the two documents exist only in <scratch>/accept/pins/ and in this return value. The coordinator must store them and choose final file names; the names given here are suggestions."
+  ]
+ }
+}

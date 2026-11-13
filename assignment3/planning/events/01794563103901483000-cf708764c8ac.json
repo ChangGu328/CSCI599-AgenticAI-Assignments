@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-13T094503Z-allow-nvidia-telegram-google-test-calls.md",
+      "sha256": "df51286a07331c87ee6726dcb12b30da35115469a3f35526611221985b67da40"
+    }
+  ],
+  "git_commit": "a26667d7f53b6ad45dec2f6cb842856a50bc28f9",
+  "id": "01794563103901483000-cf708764c8ac",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner allows laptop test calls to NVIDIA, Telegram and Google with the test credentials for the open M1 to M3 clauses",
+  "timestamp_utc": "2026-11-13T09:45:03.901515+00:00"
+}

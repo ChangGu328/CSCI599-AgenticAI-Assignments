@@ -126,7 +126,12 @@ class ManifestTests(unittest.TestCase):
         """T-SEC-04: the six hooks belong to one Guard; the command is /approve-send."""
         ctx = FakeContext()
         a3_assistant.register(ctx)
-        self.assertEqual([name for name, _ in ctx.hooks], list(HOOK_NAMES))
+        # The guard hooks come first; the two observer hooks of source_report.py
+        # (ADR 0034 item D8) follow and belong to no Guard.
+        self.assertEqual(
+            [name for name, _ in ctx.hooks],
+            [*HOOK_NAMES, "pre_api_request", "pre_auxiliary_call"],
+        )
         self.assertEqual(
             sorted(HOOK_NAMES),
             [
@@ -138,7 +143,8 @@ class ManifestTests(unittest.TestCase):
                 "transform_tool_result",
             ],
         )
-        guards = {id(callback.__self__) for _, callback in ctx.hooks}
+        guard_hooks = ctx.hooks[: len(HOOK_NAMES)]
+        guards = {id(callback.__self__) for _, callback in guard_hooks}
         self.assertEqual(len(guards), 1)
         self.assertIsInstance(ctx.hooks[0][1].__self__, Guard)
         (command,) = ctx.commands

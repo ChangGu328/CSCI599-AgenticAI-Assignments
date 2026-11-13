@@ -147,22 +147,25 @@ Route decision:
 | Order | Rule (logged as `reason`) | Condition | Target |
 | ---: | --- | --- | --- |
 | 1 | `auxiliary_task` | helper call: no tools and a short system prompt | local when up, else cloud |
-| 2 | `privacy_sensitive` | privacy marker in the latest or an earlier user message; local is up | local |
-| 3 | `privacy_sensitive_local_unavailable` | same, local is down | cloud (ADR 0005) |
-| 4 | `long_context` | estimated prompt tokens above the local prompt budget | cloud |
-| 5 | `reasoning_heavy` | reasoning cue or a long user message | cloud |
-| 6 | `tool_task` | mail, calendar, search, weather or reminder wording | cloud |
-| 7 | `cloud_rate_limited` (logged as `rate_limit_simulated` when the switch is the cause) | cloud-bound work while a 429 cooldown or the simulation is active, local up and the prompt fits the local window | local |
-| 8 | `simple_task` | short greeting, arithmetic or one-line fact question; local is up | local |
-| 9 | `simple_task_local_unavailable` | same, local is down | cloud |
-| 10 | `default_cloud` | anything else | cloud |
+| 2 | `privacy_sensitive_exceeds_local_window` | privacy marker in the latest or an earlier user message; estimated prompt tokens above the local working window | cloud (ADR 0034 item D3) |
+| 3 | `privacy_sensitive` | same marker; prompt inside the local working window; local is up | local |
+| 4 | `privacy_sensitive_local_unavailable` | same marker and size, local is down | cloud (ADR 0005) |
+| 5 | `long_context` | estimated prompt tokens above the local prompt budget | cloud |
+| 6 | `reasoning_heavy` | reasoning cue or a long user message | cloud |
+| 7 | `tool_task` | mail, calendar, search, weather or reminder wording | cloud |
+| 8 | `cloud_rate_limited` (logged as `rate_limit_simulated` when the switch is the cause) | cloud-bound work while a 429 cooldown or the simulation is active, local up and the prompt fits the local working window | local |
+| 9 | `simple_task` | short greeting, arithmetic or one-line fact question; local is up | local |
+| 10 | `simple_task_local_unavailable` | same, local is down | cloud |
+| 11 | `default_cloud` | anything else | cloud |
 
 The table mirrors `RULE_TABLE` in `src/a3_router/policy.py` (ADR 0021 item 5).
 The M0 plan had 9 rows with the rate-limit rule first, no `tool_task` rule, and
 the names `rate_limited_cloud` and `long_context_exceeds_local_window`; ADR 0023
-class A records the change. Open and not decided here (ADR 0023): a private
-conversation above the local window (D3), and the default local window of
-32768 in the proxy settings against the served 65536 (D4).
+class A records the change. Row 2 was added on 2026-11-13 by ADR 0034 item D3.
+The local working window is the proxy setting `A3_LOCAL_CONTEXT_TOKENS`,
+default 32768: deliberately half of the served context 65536, to leave room
+for the reply and for estimate error (ADR 0034 item D4). The one measured
+local turn near 30000 estimated tokens that item D4 asks for is still owed.
 
 - Target `held` exists in the log schema only for a request that neither side can
   serve (for example both cloud models fail and local is down; ADR 0005). It is
@@ -177,7 +180,8 @@ conversation above the local window (D3), and the default local window of
 Local availability:
 
 - A background probe calls Ollama `/api/tags` about every 30 seconds through the
-  SOCKS path. A failed local call also marks local as down immediately. The
+  SOCKS path (built default: every 20 seconds, ADR 0034 item D10). A failed
+  local call also marks local as down immediately. The
   target is that an Ollama stop or start is reflected within about 30 seconds,
   which the video steps rely on.
 - The probe never restarts anything for a known-offline laptop.
@@ -192,7 +196,7 @@ Routing log (stdout, structured JSON, read through Cloud Logging):
 | --- | --- |
 | `ts` | UTC timestamp |
 | `component` | The component that wrote the line |
-| `kind` | `route_decision` and `route_result` once per user turn; `model_call` once per upstream call (open: the built proxy writes `route_result` once per proxied call; ADR 0023 item D1) |
+| `kind` | `route_decision` and `route_result` once per user turn; `model_call` once per upstream call (built 2026-11-13, ADR 0034 item D1: the proxy writes `route_result` once per turn, when a completed reply holds no tool call for the caller, with `turnFinal` true; a turn without such a reply gets one flush line with `turnFinal` false; tested offline only) |
 | `kind` (additional value) | `state_change`: probe, cooldown and switch transitions |
 | `requestId` | One per user turn, shared by all three kinds |
 | `source` | `api_server`, `telegram`, `cron`, or `auxiliary`. That the proxy can tell these apart in the requests it receives is unverified **[A-24]** (open: cron and Telegram are logged as `unknown` today; ADR 0023 item D5) |
@@ -313,9 +317,32 @@ deployed build.
     who plants a meeting hours away still sees an effect.
 - The watcher job is aligned to fixed wall-clock minutes, so the minute in which
   an alert arrives is predictable for the video (T-VID-01).
+- Scheduler rules (ADR 0034 item D7, options A and B). The Hermes in-process
+  scheduler is kept. On 2026-11-12 it silently skipped the slot right after a
+  run that ended past the next minute boundary (4 cases, no "missed" record),
+  and runs started 56.69 to 56.79 s after the minute, because the tick phase is
+  the second at which the gateway started. The rules below make that harmless;
+  they are design rules, not test results.
+  1. The watcher is a script-gated poll: a script decides whether anything
+     changed, and a poll without a change makes no model call.
+  2. Every job is state-based: it compares what it reads with a stored cursor
+     and never assumes that the previous slot ran. So a skipped slot delays the
+     work by one poll and loses nothing.
+  3. The daily jobs (briefing, recap) are unaffected by a skipped polling slot.
+  4. Lateness of up to one tick is part of the timing budget (T-VID-01).
+  5. The container entrypoint starts the gateway in the first seconds of a
+     minute, so that runs start a few seconds after the minute and a run must
+     last almost a full minute to cross the next boundary. This is built at M7
+     and checked after each planned restart; it adds up to 60 s to a start.
+  Owed: an offline watcher test with a skipped slot and one live run of 3
+  consecutive change polls (M6); the start alignment (M7). Not verified: that
+  the first tick fires at start on the deployed stack; the drift over a
+  three-hour run is assumed small, not measured.
 - Run-now. The briefing and recap can be triggered out of schedule by an
-  operator command that runs the same job function and delivery path and is
-  logged as `source: cron`, `trigger: run_now`. It is never a chat prompt. With
+  operator command that runs the same job function and delivery path. The
+  operator path itself logs the run-now mark, with the job name and
+  `trigger: run_now` (ADR 0034 item D8; first written as "logged as
+  `source: cron`, `trigger: run_now`"). It is never a chat prompt. With
   the terminal toolsets removed and no guaranteed shell on the instance, the
   mechanism is not known yet **[A-23]**: spike T-PRO-12 tries, in order, the
   scheduler command through an instance shell, an operator-only HTTP endpoint
@@ -519,7 +546,7 @@ owed. Rows below keep their M0 wording.
 | A-20 | An OAuth consent screen published In production (unverified, test account only) issues refresh tokens without the 7-day expiry; the broker can re-read a new token without a restart | Email and calendar fail during grading | S11 Google OAuth | Token minted under In production status; re-authorization picked up within 60 s without a restart; daily token-age report present. The 7-day survival cannot be observed in a spike and is tracked in the credential-expiry ledger |
 | A-21 | Hermes cron is not exactly-once; our marker objects with `ifGenerationMatch=0` make delivery idempotent | Duplicate or missed deliveries | M5 test, not a spike | Kill after delivery and before snapshot, restore: zero duplicates in 10 trials |
 | A-22 | Restart duration is short enough for the chosen cadence | Dead URL for graders | M7 measurement | 95th percentile restart duration recorded; feeds Section 3.8 |
-| A-23 | Hermes cron at v0.22.7 supports an explicit timezone, delivers a job result to the owner's Telegram chat, ticks about every 60 s, can run a polling job with no model call, and a job can be run now through the scheduled delivery path on an instance with no terminal toolset | Briefing, recap, alerts or video steps 13 and 15 cannot be shown as scheduled deliveries | S12 Hermes cron and run-now (T-PRO-14, T-PRO-12) | 3 of 3 cron runs within 90 s of the configured local time, delivered to the allowlisted chat; measured tick at most 60 s; 0 model calls in 5 of 5 no-change polls; 3 of 3 run-now triggers produce the same delivery record with `trigger: run_now` and 0 chat turns |
+| A-23 | Hermes cron at v0.22.7 supports an explicit timezone, delivers a job result to the owner's Telegram chat, ticks about every 60 s, can run a polling job with no model call, and a job can be run now through the scheduled delivery path on an instance with no terminal toolset | Briefing, recap, alerts or video steps 13 and 15 cannot be shown as scheduled deliveries | S12 Hermes cron and run-now (T-PRO-14, T-PRO-12) | 3 of 3 cron runs within 90 s of the configured local time, delivered to the allowlisted chat; configured tick interval at most 60 s and each measured gap at most 65 s (amended by ADR 0034 item T2 after a miss on "measured tick at most 60 s"); 0 model calls in 5 of 5 no-change polls; 3 of 3 run-now triggers produce the same delivery record with `trigger: run_now` and 0 chat turns |
 | A-24 | The proxy can tell the source of a request (API server, Telegram, cron, auxiliary) and the plugin can record the platform of each session | The routing log `source` column and the cron-send block are wrong or missing | S13 request source (T-ROUTE-23) | 9 of 9 turns labelled with the correct source and 1 auxiliary call labelled `auxiliary`; platform recorded for 9 of 9 sessions |
 
 Other risks:

@@ -343,7 +343,10 @@ class RegistrationTests(WorldTestCase):
         ctx = self.world.ctx
         self.assertEqual(sorted(ctx.tools), sorted(t.name for t in manifest.all_tools()))
         self.assertIs(ctx.tools["email_send"], send_tools.email_send)
-        self.assertEqual(sorted(ctx.hooks), sorted(HOOK_NAMES))
+        # The six guard hooks plus the two observer hooks of source_report.py (ADR 0034).
+        self.assertEqual(
+            sorted(ctx.hooks), sorted((*HOOK_NAMES, "pre_api_request", "pre_auxiliary_call"))
+        )
         # Only the reply rewrite holds the stream, so no raw reply is streamed first.
         self.assertEqual(
             [name for name, held in ctx.held.items() if held], ["transform_llm_output"]

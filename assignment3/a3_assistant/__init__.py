@@ -8,7 +8,9 @@ The plugin registers:
   ``platform_toolsets`` or the tools do not exist for the model;
 - the security hooks of ``guard.py`` (forbidden tools, tainted turns, the send block);
 - the owner command ``/approve-send``, the only way a filed email is ever sent. The owner
-  types it; there is no button, and nothing the model writes can stand in for it.
+  types it; there is no button, and nothing the model writes can stand in for it;
+- two observer hooks, ``pre_api_request`` and ``pre_auxiliary_call``, that report the session
+  platform and the helper task name to the routing proxy (``source_report.py``).
 """
 
 from __future__ import annotations
@@ -80,3 +82,9 @@ def register(ctx: Any, *, env: Mapping[str, str] | None = None, broker: Any = No
             )
         except Exception:  # noqa: S110 - a missing command blocks sends; it opens nothing
             pass
+
+    # Tell the routing proxy which platform each session belongs to (ADR 0034 item D8).
+    # Off unless A3_ROUTER_SOURCE_URL is set; it can never delay or fail a model request.
+    from . import source_report
+
+    source_report.register_hooks(ctx)

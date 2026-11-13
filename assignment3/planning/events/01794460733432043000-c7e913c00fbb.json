@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-12T051853Z-push-and-merge-m0-complete-and-router-fixes.md",
+      "sha256": "c455cc6dc62d015ea8637cb322750333ec91023a15218fd224eaff523f9417c4"
+    }
+  ],
+  "git_commit": "04490a3ae22ce1db5e919bb2d7be48ad07a5b3a0",
+  "id": "01794460733432043000-c7e913c00fbb",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved pushing and merging the M0-complete and router-fix branches after CI; not a review of ADR 0031",
+  "timestamp_utc": "2026-11-12T05:18:53.432059+00:00"
+}
