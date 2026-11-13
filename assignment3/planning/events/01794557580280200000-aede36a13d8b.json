@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-offline-checks-20261113.json",
+      "sha256": "13249a1de97e8c780704c0232bba733b2c4bc1394546d807c86ce46ceafed864"
+    }
+  ],
+  "git_commit": "7f4c87a624747c813641f43b1a360781f874dac9",
+  "id": "01794557580280200000-aede36a13d8b",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M5 code added on branch a3/m5-memory: src/a3_state, a3_memory plugin, profile files, tests, account inventory; pyproject mypy list extended",
+  "timestamp_utc": "2026-11-13T08:13:00.280225+00:00"
+}

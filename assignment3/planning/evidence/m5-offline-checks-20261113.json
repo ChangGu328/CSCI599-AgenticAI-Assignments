@@ -1,0 +1,175 @@
+{
+ "title": "M5 offline checks: state sync, markers, memory source record, profile, synthetic-data scan",
+ "recorded_at_utc": "2026-11-13T08:20:00Z",
+ "branch": "a3/m5-memory",
+ "code_revision": "7f4c87a",
+ "brief": "planning/prompts/2026-11-12T040232Z-m5-session-brief-from-coordinating-session.md",
+ "decisions": [
+  "planning/decisions/0050-state-sync-design.md",
+  "planning/decisions/0051-memory-source-plugin.md",
+  "planning/decisions/0052-profile-and-offline-parts-of-m5-checks.md"
+ ],
+ "scope": "Offline only, on the owner's laptop (macOS, Apple silicon). Every bucket is a test double: an in-memory bucket, or a loopback HTTP server that imitates the Cloud Storage JSON API and the metadata token endpoint. No Cloud Storage call, no Google call, no Telegram call, no model call, no Hermes gateway, no Linux run, no CI run (nothing was pushed).",
+ "commands": [
+  {
+   "label": "m5-ruff-check",
+   "command": "uv run --frozen ruff check .",
+   "result": "All checks passed",
+   "exit_code": 0
+  },
+  {
+   "label": "m5-ruff-format",
+   "command": "uv run --frozen ruff format --check .",
+   "result": "0 files would be reformatted",
+   "exit_code": 0
+  },
+  {
+   "label": "m5-mypy",
+   "command": "uv run --frozen mypy",
+   "result": "0 issues in 68 source files (strict; includes a3_memory)",
+   "exit_code": 0
+  },
+  {
+   "label": "m5-pytest",
+   "command": "uv run --frozen pytest -q",
+   "result": "752 passed, 0 failed, 21877 subtests passed, 56.67 s",
+   "exit_code": 0,
+   "python": "3.14.7"
+  },
+  {
+   "label": "m5-unittest-system-python",
+   "command": "python3 -m unittest discover -s tests -p test_*.py",
+   "result": "752 tests, OK",
+   "exit_code": 0,
+   "python": "3.13.7"
+  },
+  {
+   "label": "not recorded by the recorder",
+   "command": "uv run python scripts/workflow.py check --no-record",
+   "result": "passed true, 0 issues",
+   "exit_code": 0
+  }
+ ],
+ "test_files": [
+  {
+   "path": "tests/state/test_bucket.py",
+   "tests": 52
+  },
+  {
+   "path": "tests/state/test_snapshot_restore.py",
+   "tests": 82
+  },
+  {
+   "path": "tests/state/test_sync.py",
+   "tests": 51
+  },
+  {
+   "path": "tests/state/test_markers.py",
+   "tests": 81
+  },
+  {
+   "path": "tests/state/test_concurrency.py",
+   "tests": 6
+  },
+  {
+   "path": "tests/state/test_kill_restore.py",
+   "tests": 9
+  },
+  {
+   "path": "tests/state/test_registration.py",
+   "tests": 61
+  },
+  {
+   "path": "tests/test_memory_sources.py",
+   "tests": 77
+  },
+  {
+   "path": "tests/test_profile.py",
+   "tests": 37
+  },
+  {
+   "path": "tests/test_synthetic_data.py",
+   "tests": 27
+  }
+ ],
+ "new_tests_total": 483,
+ "checks": [
+  {
+   "check": "T-DOC-03",
+   "verdict": "partial",
+   "measured": "0 lint findings, 0 format diffs, 0 type errors, 0 failed tests of 752, on revision 7f4c87a, locally.",
+   "not_met": "The CI run on the exact pull-request head. Nothing was pushed and no pull request exists; the brief forbids both without the owner's approval."
+  },
+  {
+   "check": "T-MEM-02",
+   "verdict": "pass (offline, test doubles)",
+   "measured": "82 tests in test_snapshot_restore.py. Restored tree equals the snapshot byte for byte; SQLite integrity check passes on every restored database; the manifest is the last write of a snapshot; a newer snapshot without a manifest, with an invalid manifest, with a missing blob, with a checksum mismatch or with a corrupt database is skipped and the newest complete one is restored and named; a missing, empty or unavailable bucket leaves the boot running with the log text 'no snapshot restored'; a failure on the last blob leaves every target file unchanged.",
+   "limits": "Not run against Cloud Storage. The copy fallback across file systems has no test."
+  },
+  {
+   "check": "T-MEM-03",
+   "verdict": "pass (offline, test doubles)",
+   "measured": "4 writer processes (2 named as cron jobs, 2 as message handlers), 100 rounds each, with the sync daemon snapshotting at the same time: 400 of 400 entries present, 0 lost updates; every snapshot taken during the run holds whole entries only; every bucket write request carried the daemon's client name; the home tree was unchanged by the daemon apart from SQLite sidecars; a writer killed in the middle of a write leaves whole entries and a restorable snapshot; a daemon killed in the middle of a snapshot leaves the previous complete snapshot restorable and the unfinished one is skipped and reported.",
+   "limits": "The writers are a test double of the Hermes memory tool protocol (lock file, re-read, atomic replace), read from the Hermes v0.22.7 source; the real tool was not run. The clause that no step relies on a local file lock for bucket safety is shown by a static check of the package source, not by behaviour. That Hermes background writers are off (assumption A-8) was not run."
+  },
+  {
+   "check": "T-MEM-04",
+   "verdict": "pass (offline, test doubles)",
+   "measured": "10 kill-and-restore trials with a stub job in place of the M6 delivery code: delivery, kill of the daemon and the job before any new snapshot, wipe of the home, restore of the older snapshot, second run of the same slot: exactly 1 delivery per slot in 10 of 10 trials, 0 duplicates; the second marker create got the precondition error and delivery was skipped; registering the job set twice gave exactly 1 briefing, 1 recap and 1 watcher job with unchanged job IDs.",
+   "limits": "The delivery is a stub that appends a line to a file. A kill between the claim and the delivery gives 0 duplicates and 1 missed delivery; the test asserts this and names it as the known window. With the bucket down across a container replacement the slot is delivered again; the test asserts this limit too. The registration ran against a fake of the Hermes cron store; the real adapter was not run."
+  },
+  {
+   "check": "T-MEM-05",
+   "verdict": "partial",
+   "measured": "37 tests in test_profile.py: the profile files exist, are ASCII, are inside the Hermes size limits, name invented people, projects, tools, schedule and style preferences, hold 0 mail addresses, 0 phone shapes, 0 home paths; 3 probes are written and each expected answer is supported by a phrase in the cited file; the seed installs into an empty home with modes 600 and 700 and never replaces an existing file.",
+   "not_met": "3 of 3 probes answered by the deployed agent (M8). The owner's confirmation that no hardware-accommodation note is needed (ROUTE-30)."
+  },
+  {
+   "check": "T-MEM-07",
+   "verdict": "partial",
+   "measured": "77 tests in test_memory_sources.py: a memory write made in a session on Telegram, the API server or cron gets a record with that platform; a fact added on Telegram is reported as told on Telegram when asked from an API server session; a patch keeps the platform where the entry began; 8 threads with 50 appends each give 400 whole lines.",
+   "not_met": "The deployed part: recall in the web UI with Telegram named, and the startup log with the plugins and exactly 1 home path (M7, M8). The plugin never ran inside a Hermes gateway; hook names and arguments were read from the v0.22.7 source."
+  },
+  {
+   "check": "T-SEC-14",
+   "verdict": "partial",
+   "measured": "27 tests in test_synthetic_data.py: the scan of the assignment tree finds 0 addresses outside the reserved example domains, 0 addresses at the university domain or a personal mail provider, 0 phone shapes, 0 home paths, and the local login name only in 3 immutable evidence files that quote the address of the public skill repository (recorded exceptions). planning/ACCOUNT_INVENTORY.md lists 12 accounts by role.",
+   "not_met": "The review half: the inventory has open rows (Telegram user account, whether both bots are dedicated, the ChatGPT sign-in, the owner's statement that no personal or university mailbox or calendar is connected); the mailbox and calendar seeds do not exist until M6; the owner's confirmation of no real correspondence."
+  }
+ ],
+ "review": {
+  "method": "Six reviewers with different lenses, each finding re-checked by an independent verifier that tried to refute it.",
+  "findings_confirmed": 19,
+  "findings_rejected": 0,
+  "fixed": 19,
+  "regression_tests": "Each fix has tests that fail on the code before the fix; two findings were test gaps and were closed by tests that fail on a deliberately broken copy of the code.",
+  "most_serious": "A bucket outage during the restore at boot let the seeded home become the newest snapshot, which replaced the learned memory at the next restart and was later pruned for good. Fixed by the writer gate of ADR 0050 point 8."
+ },
+ "exit_statements": [
+  {
+   "statement": "Snapshot, restore, kill-and-restore and concurrent-write tests pass",
+   "state": "met offline with test doubles"
+  },
+  {
+   "statement": "0 duplicate deliveries in 10 kill-and-restore trials",
+   "state": "met offline with a stub delivery"
+  },
+  {
+   "statement": "Persona and memory files hold only synthetic data",
+   "state": "met by the scan; whether an invented name matches a real person is a review item"
+  }
+ ],
+ "milestone_state": "M5 is not marked complete. Three exit checks are partial, T-DOC-03 lacks its CI run, and M5 depends on M2, which is not marked complete.",
+ "shared_files_touched": [
+  "pyproject.toml (mypy file list: a3_memory added)",
+  "planning/ACCOUNT_INVENTORY.md (new file)",
+  "planning/decisions/0050, 0051, 0052 (new files)"
+ ],
+ "not_verified": [
+  "Any call to Cloud Storage or the metadata server",
+  "Any run inside a Hermes gateway (plugin hooks, real memory tool, real cron store, the marker command used as a cron script gate)",
+  "Linux and the CI workflow",
+  "Size and upload time of a real state.db",
+  "A 30-minute idle run showing that Hermes background writers are off"
+ ]
+}

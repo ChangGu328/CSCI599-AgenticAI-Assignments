@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0050-state-sync-design.md",
+      "sha256": "35492f0230a217856991d6dd5ba9f5e80715bc5098aba476304146689e31fcf7"
+    }
+  ],
+  "git_commit": "7f4c87a624747c813641f43b1a360781f874dac9",
+  "id": "01794557579963110000-1693b8eab3c8",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0050: state sync design with the snapshot allowlist, the restore outcome gate on the bucket writer, and the local marker arbiter",
+  "timestamp_utc": "2026-11-13T08:12:59.963125+00:00"
+}
