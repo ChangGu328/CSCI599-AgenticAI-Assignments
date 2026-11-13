@@ -14,6 +14,7 @@ prompts are translated explicitly before they are recorded here.
 | `TEST_PLAN.md` | Every check, the fault matrix drills, grader tasks, held-out protocol, 48-hour window acceptance | Reviewed edit; traceability test |
 | `milestones.json` | Stable milestone definitions; no status fields | Owner-authorized plan changes only |
 | `STATUS.md` | Generated progress summary | `workflow.py status` |
+| `ACCOUNT_INVENTORY.md` | Accounts, sign-ins and keys by role, with what the records say about each; no account name or value; has open rows for the owner (T-SEC-14 review half) | Reviewed documentation edit |
 | `SUBMISSION_CHECKLIST.md` | What is uploaded, where, and the checks before upload | Reviewed documentation edit |
 | `decisions/` | Numbered decision records (ADRs) | Automatic agent capture; new or superseding record |
 | `prompts/` | Material owner prompts as labeled English translations | Automatic agent capture |
@@ -109,6 +110,10 @@ shows the exit checks passed.
 - Record observable model behavior, not hidden reasoning.
 - Keep small essential evidence in version control. Large or sensitive raw output
   stays outside the submission, summarized in a sanitized report.
+
+The M5 offline checks (state sync, markers, memory source record, profile,
+synthetic-data scan) are in `evidence/m5-offline-checks-20261113.json`. Every
+bucket in them is a test double; the file lists what was not verified.
 
 ## Source inputs
 

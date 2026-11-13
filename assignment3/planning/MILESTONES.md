@@ -192,7 +192,7 @@
 
 ## M5 Memory, personalization, persistence, and concurrent-write safety
 
-- Branch: `a3/m5-memory-persistence`.
+- Branch: `a3/m5-memory`.
 - Requirement rows with a check in this milestone: ROUTE 1, SEC 9, MEM 14, DOC 1, REL 2, SUB 3.
 - Deliverables:
   - State sync (single bucket writer, SQLite backups, manifest last, restore at boot).
@@ -203,6 +203,27 @@
   - 0 duplicate deliveries in 10 kill-and-restore trials.
   - Persona and memory files hold only synthetic data.
 - Exit checks (7): T-DOC-03, T-SEC-14, T-MEM-02, T-MEM-03, T-MEM-04, T-MEM-05, T-MEM-07.
+- Built, not marked complete (2026-11-13): the state sync package
+  `src/a3_state` (ADR 0050), the plugin `a3_memory` that records the source
+  platform of a memory write (ADR 0051) and the synthetic profile in
+  `profile/` with `planning/ACCOUNT_INVENTORY.md` (ADR 0052). Per
+  `evidence/m5-offline-checks-20261113.json` the checks ran offline against
+  test doubles only: T-MEM-02, T-MEM-03 and T-MEM-04 met their criteria in
+  that mode, with a stub in place of the M6 delivery code. Nothing ran against
+  real Cloud Storage, on Linux, in CI or inside a Hermes gateway. The CI run
+  of T-DOC-03 on the pull-request head is owed. The 7 exit checks above are
+  unchanged.
+- Judged on the offline part (ADR 0053, owner decision, accepting the split
+  of ADR 0052 point 5; text and thresholds unchanged, and a deferred part is
+  not a passed part): for M5, T-MEM-05, T-MEM-07 and T-SEC-14 are judged on
+  their offline part, which the evidence above shows met. Still owed: the 3
+  probes answered by the deployed agent (T-MEM-05, M8); the cross-channel
+  recall with Telegram named and the startup log with the plugins and exactly
+  1 home path (T-MEM-07; ADR 0053 names M8 and M7 for it, and the check is
+  listed under M8 only); the review half of T-SEC-14 (the owner's
+  confirmations in the account inventory, the mailbox and calendar seeds that
+  M6 writes, and the repeat at M10). The owner's confirmation that no
+  hardware-accommodation note is needed (ROUTE-30) is open.
 
 ## M6 Proactive features
 

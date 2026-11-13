@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-13T213745Z-resolve-leftovers-and-advance-m5-marking.md",
+      "sha256": "8ca6a9af1f469b59c97093ab2d121327baefd7df92567c013fd45318fa71dadc"
+    }
+  ],
+  "git_commit": "7bbb8e3e1d41477c131b3055a8868eeb571d6c65",
+  "id": "01794605865546223000-0fd0d08a96a1",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner instructed the M5 session to resolve the leftover items and advance the M5 marking; push, PR and merge are asked separately",
+  "timestamp_utc": "2026-11-13T21:37:45.546243+00:00"
+}
