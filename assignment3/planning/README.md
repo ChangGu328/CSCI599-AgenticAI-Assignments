@@ -58,9 +58,11 @@ not later changes.
 | [0030](decisions/0030-skills-as-a-hermes-plugin.md) | Five skills delivered as one Hermes plugin; search through Tavily | accepted as an agent design under ADR 0009; the search backend may still change |
 | [0031](decisions/0031-probe-confirmation-deadline-scope-and-source-label.md) | Probe confirmation, total deadline scope, and the combined source label | agent decision awaiting owner review |
 | [0032](decisions/0032-m1-narrowed-scope-and-ordering-deviations-accepted.md) | M1 narrowed-scope and ordering deviations accepted as a group | accepted; owner decision, the exact list is the agent's reading |
+| [0033](decisions/0033-open-m1-m3-decisions-proposals.md) | Open M1 to M3 decisions, proposals for the owner (items T1 to T4 and D1 to D10) | proposed; every item awaits the owner |
 
-Numbers 0029 and 0033 to 0039 are unused. Number 0031 was taken by the router-fix
-branch and 0032 by an owner decision, both after M3 finished. M2 and M3 ran in parallel, and
+Numbers 0029 and 0034 to 0039 are unused. Number 0031 was taken by the router-fix
+branch, 0032 by an owner decision and 0033 by the proposal sheet, all after M3
+finished. M2 and M3 ran in parallel, and
 to avoid collisions M2 kept the range 0021 to 0029 and M3 was given 0030 to 0039
 (`prompts/2026-11-11T131105Z-start-m3-in-parallel-with-m2.md`, agent
 interpretation). The status column is a summary; the ADR file governs.

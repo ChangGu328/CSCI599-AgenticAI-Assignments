@@ -1,0 +1,19 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-pin-record-20261113.json",
+      "sha256": "ad7fac20140cfc1d3f78c3c1360807de2f5900f7d7361b46f22016a8c9dfb205"
+    },
+    {
+      "path": "planning/evidence/m1-review-nudge-keys-source-read-20261113.json",
+      "sha256": "9d8e72e334599b3eff05967bb45d1863a4d6e121acbd8856d5c1367d781ece04"
+    }
+  ],
+  "git_commit": "a20d796c6ad777a295cddac1fbfb1ed89d259165",
+  "id": "01794557326725647000-df51a4244084",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-DOC-08 M1 pin record corrected and stored (3 of 5 values clean, Python is a laptop value, Gemma derived-from unproven); T-SEC-17 key names, off values and source lines read from the pinned Hermes source; neither check is a pass",
+  "timestamp_utc": "2026-11-13T08:08:46.725662+00:00"
+}
