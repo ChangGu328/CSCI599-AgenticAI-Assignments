@@ -1,0 +1,72 @@
+# GENERATED FILE - do not edit by hand.
+# Source: a3_assistant/hermes_config.py, security_baseline(), rendered by render_yaml().
+# Regenerate from the assignment directory with:
+#   python3 -c "from a3_assistant import hermes_config as h; print(h.render_yaml(h.security_baseline()), end='')" > deploy/hermes/security-baseline.yaml
+# These are the security keys of the Hermes config.yaml (Hermes Agent v0.22.7), not the
+# whole file. a3_assistant/isolation.py checks a real configuration against them.
+platform_toolsets:
+  cli:
+    - a3_assistant
+    - memory
+    - todo
+    - skills
+    - clarify
+    - session_search
+    - no_mcp
+  api_server:
+    - a3_assistant
+    - memory
+    - todo
+    - skills
+    - session_search
+    - no_mcp
+  telegram:
+    - a3_assistant
+    - memory
+    - todo
+    - skills
+    - clarify
+    - session_search
+    - no_mcp
+  cron:
+    - a3_assistant
+    - memory
+    - todo
+    - skills
+    - session_search
+    - no_mcp
+agent:
+  disabled_toolsets:
+    - terminal
+    - code_execution
+    - file
+    - browser
+    - delegation
+    - computer_use
+    - web
+    - connections
+plugins:
+  enabled:
+    - a3_assistant
+approvals:
+  mode: manual
+  cron_mode: deny
+  unattended_mode: deny
+  single_query_mode: deny
+auxiliary:
+  background_review:
+    enabled: false
+memory:
+  nudge_interval: 0
+skills:
+  creation_nudge_interval: 0
+curator:
+  enabled: false
+tools:
+  tool_search:
+    enabled: false
+  connectors:
+    enabled: false
+platforms:
+  email:
+    enabled: false
