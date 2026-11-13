@@ -336,18 +336,31 @@ Deployment configuration, not code defaults:
   start answering; it is then ended like an attempt that ran into the
   deadline, and the other backend is asked. With the defaults that leaves
   35 s for the other backend. A turn with a privacy marker keeps the whole
-  deadline for its first attempt, so the moment at which private text may
-  leave for the cloud is unchanged. The limit applies only while the other
+  deadline for its first attempt; this holds for a marker in the latest or
+  in an earlier user message, for helper calls and for the later calls of a
+  running turn. A local attempt that the limit ended does not report local
+  unavailable, because the cut says nothing about the local model; the
+  health probe and the other local failures decide that as before. So the
+  limit adds no case in which private text leaves for the cloud and does not
+  make a listed case start earlier. The limit applies only while the other
   backend could be called: with local reported unavailable, or the cloud in
   a cooldown or refused by the rate-limit simulation, the first attempt
   keeps the whole deadline. A value that is not below the total deadline is
   refused and the default is used; when the deadline itself is set to 60 s
-  or less, no time is reserved, and the proxy reports that at start. Limits:
-  a local or non-streamed cloud answer that would have started after more
-  than 60 s is abandoned and the question is asked again of the other
-  backend; a first local attempt ended this way reports local unavailable
-  until the next successful probe. The 60 s is a proposal accepted by the
-  owner, not a measurement (ADR 0034 item D10), and it is tested offline
+  or less and no lower limit is set, no time is reserved, and the proxy
+  reports that at start. Limits: the limit applies to a first attempt on
+  either backend. A streamed reply must start within the 60 s. A
+  non-streamed reply, local or cloud, must be complete within those 60 s,
+  because it arrives in one piece; one that would have finished later is
+  abandoned although it may already have been under way. In both cases the
+  question is asked again of the other backend, which then has 35 s; for a
+  non-streamed call that is 35 s for the whole answer. A local model that
+  accepts calls and never answers is not reported unavailable by this cut,
+  so each turn without a marker waits the 60 s again until a probe or
+  another local failure reports it. The 60 s is a proposal accepted by the
+  owner, not a measurement (ADR 0034 item D10). That the limit also covers
+  a cloud first attempt is the literal reading of that item and has not
+  been confirmed separately by the owner. All of it is tested offline
   against fakes only.
 - Health probe. The proxy asks Ollama for `/api/tags` every 20 s and treats a
   list without the configured model as down. One probe has 5 s in all (the
@@ -371,10 +384,12 @@ Deployment configuration, not code defaults:
   [ADR 0034](planning/decisions/0034-owner-accepts-adr-0033-recommendations.md)
   item D10.
 - Failed local calls. A local model call that fails reports local unavailable
-  at once. One exception: a failover call to the local model that only had the
-  time the cloud attempt left over and was ended by the total deadline does
-  not, because it says nothing about the local model; reporting it would send
-  the next private or simple turn to the cloud.
+  at once. Two exceptions: a failover call to the local model that only had the
+  time the cloud attempt left over and was ended by the total deadline, and a
+  first local call that was ended by the first-attempt limit before the total
+  deadline. Neither says anything about the local model; reporting it would
+  send the next private or simple turn to the cloud. A first local call that
+  used up the whole deadline is reported.
 - The proxy never restarts or reconfigures Ollama, Tailscale or the network.
   An offline laptop or a missing model only changes the route.
 - A cloud HTTP 429 starts a cooldown during which the cloud is not called. A

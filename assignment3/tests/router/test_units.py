@@ -209,6 +209,11 @@ class ConfigTest(unittest.TestCase):
                 self.assertEqual(len(settings.problems), 1)
                 self.assertTrue(settings.problems[0].startswith(name + ":"))
                 self.assertIn("no time is reserved", settings.problems[0])
+        # A limit set below such a deadline is accepted: time is reserved again
+        # and nothing is reported.
+        settings = config.load_settings({total: "30", name: "20"})
+        self.assertEqual(settings.first_attempt_max_seconds, 20.0)
+        self.assertEqual(settings.problems, ())
 
     def test_no_api_key_variable_is_used_anywhere_in_the_repository_source(self) -> None:
         """T-ROUTE-11: 0 uses of the OpenAI API-key variable in our code, not only the router."""

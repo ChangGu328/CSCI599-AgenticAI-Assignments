@@ -931,9 +931,10 @@ class FirstAttemptLimitTest(RouterTestCase):
                 self.local.mode = "ok"
                 self.assert_failover_at_the_limit(router, result, "local", "cloud")
                 self.assertEqual(result.rule, "simple_task")
-                # A first local attempt that did not start to answer in its time
-                # reports local unavailable, as it did when it had the whole deadline.
-                self.assertFalse(router.state.snapshot().local_available)
+                # The limit, not the local model's own timeout or the deadline,
+                # ended the attempt: that says nothing about the local model, so
+                # local stays reported available and the probe keeps the say.
+                self.assertTrue(router.state.snapshot().local_available)
 
     def test_a_hung_cloud_first_attempt_ends_in_a_local_answer(self) -> None:
         for stream in (True, False):
@@ -970,7 +971,108 @@ class FirstAttemptLimitTest(RouterTestCase):
                 outcome = router.logs("route_result")[-1]
                 self.assertEqual(outcome["errorKind"], "deadline_exceeded")
                 self.assertEqual(outcome["skipped"], ["cloud:deadline_exceeded"])
+                # Unchanged: a first local attempt that used up the whole deadline
+                # reports local unavailable.
+                self.assertFalse(router.state.snapshot().local_available)
                 self.assert_alive(router)
+
+    def test_a_local_attempt_cut_by_the_limit_keeps_the_next_private_turn_local(self) -> None:
+        """The limit must not move the moment at which private text may leave.
+
+        A healthy local model that needs longer than the limit, but less than the
+        deadline, is cut on a simple turn. Local must stay reported available, so
+        that the private turn that follows is still answered locally and the cloud
+        receives none of its text.
+        """
+        for stream in (True, False):
+            with self.subTest(stream=stream):
+                router = self.limit_router()
+                self.local.mode = f"slow:{self.LIMIT * 2}"
+                result = router.post(fakes.ask(SIMPLE, stream=stream))
+                self.local.mode = "ok"
+                self.assert_failover_at_the_limit(router, result, "local", "cloud")
+                self.assertTrue(router.state.snapshot().local_available)
+                changes = [
+                    line for line in router.logs("state_change")
+                    if line.get("event") == "local_availability" and line.get("available") is False
+                ]  # fmt: skip
+                self.assertEqual(changes, [])
+                cloud_before = len(self.cloud.requests)
+                private = router.post(fakes.ask(PRIVATE, stream=stream))
+                self.assert_route(private, "local", "privacy_sensitive")
+                self.assertEqual(private.text, "local says hello")
+                self.assertEqual(len(self.cloud.requests), cloud_before)
+                for call in self.cloud.requests:
+                    self.assertNotIn(b"locker code", call.body)
+
+    def test_a_local_timeout_of_its_own_inside_the_limit_still_reports_local_unavailable(
+        self,
+    ) -> None:
+        # The local model's own timeout fires before the limit: a backend failure.
+        router = self.limit_router(A3_LOCAL_REQUEST_TIMEOUT_SECONDS=str(self.LIMIT / 2))
+        self.local.mode = "hang"
+        result = router.post(fakes.ask(SIMPLE))
+        self.local.mode = "ok"
+        self.assert_route(result, "cloud", "simple_task")
+        self.assertLess(result.seconds, self.LIMIT)
+        self.assertFalse(router.state.snapshot().local_available)
+
+    def test_helper_calls_follow_the_same_rule(self) -> None:
+        with self.subTest("no marker: the limit applies"):
+            for stream in (True, False):
+                router = self.limit_router()
+                self.local.mode = "hang"
+                body = dict(fakes.title_request(SIMPLE), stream=stream)
+                result = router.post(body, fakes.title_headers())
+                self.local.mode = "ok"
+                self.assert_failover_at_the_limit(router, result, "local", "cloud")
+                self.assertEqual(result.rule, "auxiliary_task")
+                self.assertTrue(router.state.snapshot().local_available)
+        with self.subTest("marker: the whole deadline, nothing sent to the cloud"):
+            router = self.limit_router()
+            cloud_before = len(self.cloud.requests)
+            self.local.mode = "hang"
+            result = router.post(fakes.title_request(PRIVATE), fakes.title_headers())
+            self.local.mode = "ok"
+            self.assertEqual(result.rule, "auxiliary_task")
+            self.assertEqual((result.status, result.target), (200, "held"))
+            self.assertGreaterEqual(result.seconds, self.DEADLINE - 0.1)
+            self.assertEqual(len(self.cloud.requests), cloud_before)
+            (call,) = router.logs("model_call")
+            self.assertEqual((call["target"], call["errorKind"]), ("local", "timeout"))
+            self.assertEqual(router.logs("route_result")[-1]["source"], "auxiliary")
+
+    def test_a_later_call_of_a_pinned_turn_follows_the_same_rule(self) -> None:
+        with self.subTest("no marker: the limit applies to the continuation call"):
+            router = self.limit_router()
+            items = [fakes.user_item(SIMPLE)]
+            first = router.post(fakes.main_request(list(items)))
+            self.assert_route(first, "local", "simple_task")
+            items += fakes.tool_round("call_1", "{}", "data", fakes.LOCAL_REASONING)
+            self.local.mode = "hang"
+            second = router.post(fakes.main_request(list(items)))
+            self.local.mode = "ok"
+            self.assertEqual((second.status, second.target), (200, "cloud"))
+            self.assertEqual(second.request_id, first.request_id)
+            self.assertGreaterEqual(second.seconds, self.LIMIT - 0.1)
+            self.assertLess(second.seconds, self.LIMIT + self.SLACK)
+            outcome = router.logs("route_result")[-1]
+            self.assertEqual((outcome["pinned"], outcome["failover"]), (True, True))
+            self.assertTrue(router.state.snapshot().local_available)
+        with self.subTest("marker: the continuation call keeps the whole deadline"):
+            router = self.limit_router()
+            items = [fakes.user_item(PRIVATE)]
+            first = router.post(fakes.main_request(list(items)))
+            self.assert_route(first, "local", "privacy_sensitive")
+            items += fakes.tool_round("call_1", "{}", "data", fakes.LOCAL_REASONING)
+            cloud_before = len(self.cloud.requests)
+            self.local.mode = "hang"
+            second = router.post(fakes.main_request(list(items)))
+            self.local.mode = "ok"
+            self.assertEqual((second.status, second.target), (200, "held"))
+            self.assertEqual(second.request_id, first.request_id)
+            self.assertGreaterEqual(second.seconds, self.DEADLINE - 0.1)
+            self.assertEqual(len(self.cloud.requests), cloud_before)
 
     def test_no_time_is_reserved_when_the_other_backend_cannot_be_called(self) -> None:
         slow = f"slow:{self.LIMIT * 2}"

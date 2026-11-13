@@ -275,6 +275,15 @@ class SettingsDocTest(unittest.TestCase):
         self.assertIn("A turn with a privacy marker keeps the whole deadline", text)
         left = defaults.total_deadline_seconds - defaults.first_attempt_max_seconds
         self.assertIn(f"leaves {left:g} s for the other backend", text)
+        # A cut by the limit is not a failure of the local model.
+        self.assertIn("does not report local unavailable", text)
+        self.assertNotIn(
+            "the moment at which private text may leave for the cloud is unchanged", text
+        )
+        self.assertNotIn("a first local attempt ended this way reports local unavailable", text)
+        # A non-streamed reply must be complete inside the limit, on either backend.
+        self.assertIn(f"must be complete within those {limit} s", text)
+        self.assertIn("and no lower limit is set", text)
 
     def test_source_labels_in_the_readme_are_the_ones_the_code_writes(self) -> None:
         text = flat(readme_text())

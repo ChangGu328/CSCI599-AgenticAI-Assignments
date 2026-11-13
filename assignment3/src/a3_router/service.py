@@ -131,8 +131,10 @@ class RouterService:
         On a turn without a privacy marker the first attempt ends earlier, after
         ``first_attempt_max_seconds``, so that the other backend still has time
         (ADR 0034 item D10). A turn with a marker in its latest or in an earlier
-        user message keeps the whole deadline: the moment at which private text
-        may leave for the cloud does not change.
+        user message keeps the whole deadline. A local attempt that this limit
+        ended is not reported as a failure of the local model (see
+        ``_attempt_failed``), so the limit does not send a later private turn
+        to the cloud.
         """
         started = time.monotonic()
         self.state.count("requests_total")
@@ -168,7 +170,8 @@ class RouterService:
                     target, model, headers, raw, body, props, crossing, turn.stream, limit
                 )
             except UpstreamError as error:
-                self._attempt_failed(turn, target, error, attempt_started)
+                limit_cut = error.deadline_cut and limit < turn.deadline
+                self._attempt_failed(turn, target, error, attempt_started, limit_cut)
                 if target == CLOUD and error.status == CLOUD_AUTH_STATUS:
                     # The caller owns the credential: it must see the 401 so it can
                     # refresh its sign-in. Answering from another backend would hide it.
@@ -304,20 +307,28 @@ class RouterService:
         return open_upstream(endpoint, "POST", path, relayed, payload, timeouts, socks5, deadline)
 
     def _attempt_failed(
-        self, turn: _Turn, target: Target, error: UpstreamError, attempt_started: float
+        self,
+        turn: _Turn,
+        target: Target,
+        error: UpstreamError,
+        attempt_started: float,
+        limit_cut: bool = False,
     ) -> None:
         """Log a failed attempt and update availability or the cooldown.
 
-        A failed local call reports local unavailable at once, with one
-        exception: a failover attempt that only had the time the cloud attempt
-        left over and was ended by the total deadline. That says nothing about
-        the local model (a healthy model may simply need longer), and reporting
-        it down would send the next private or simple turn to the cloud. A first
-        local attempt that was ended by its limit or by the deadline is reported.
+        A failed local call reports local unavailable at once, with two
+        exceptions. One: a failover attempt that only had the time the cloud
+        attempt left over and was ended by the total deadline. Two
+        (``limit_cut``): a first attempt that was ended by the first-attempt
+        limit, earlier than the total deadline. Neither says anything about the
+        local model (a healthy model may simply need longer), and reporting it
+        down would send the next private or simple turn to the cloud. A first
+        local attempt that used up the whole deadline, or that ran into the
+        local model's own timeout, is reported as before.
         """
         if target == LOCAL:
             starved = error.deadline_cut and turn.attempts > 1
-            if not starved:
+            if not starved and not limit_cut:
                 self.state.mark_local_down()
         elif error.kind == KIND_RATE_LIMITED:
             self.state.start_cloud_cooldown()
