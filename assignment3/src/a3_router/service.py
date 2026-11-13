@@ -59,6 +59,9 @@ SKIP_DEADLINE = "deadline_exceeded"
 # ``errorKind`` of the route_result line that closes a turn without a final reply.
 FLUSH_IDLE = "turn_idle_flush"
 FLUSH_STOPPING = "router_stopping"
+# ``errorKind`` of the turn-final line when a call ended in an unexpected
+# exception; the HTTP layer answers such a call with the synthetic message.
+ERROR_INTERNAL = "internal_error"
 # The flush thread looks for idle turns this often at most, and at least four
 # times per idle limit.
 FLUSH_INTERVAL_MAX_SECONDS = 5.0
@@ -118,6 +121,8 @@ class _Turn:
     # False when the turn already has its route_result (a call that arrived
     # after the final reply or after a flush): such a call logs model_call only.
     turn_open: bool = True
+    # True once the end of this call was recorded, so that it is recorded once.
+    ended: bool = False
     attempts: int = 0
     skipped: list[str] = field(default_factory=list)
 
@@ -141,6 +146,8 @@ class RouterService:
         self._local = local_endpoint(settings)
         self._cloud = cloud_endpoint(settings)
         self._flusher: TurnFlusher | None = None
+        # Set by ``stop``; a turn registered after that is flushed at once.
+        self._stopping = False
 
     # --- POST /responses ----------------------------------------------------------
 
@@ -163,6 +170,11 @@ class RouterService:
         D5, see ``_deadline``). It replaces the total deadline for that call,
         so when it passes no further backend is asked and the caller gets the
         synthetic message.
+
+        An unexpected exception is raised to the caller of this method, which
+        answers with the synthetic message (``server.py``). That message ends
+        the turn like any other synthetic one, so the turn is closed here with
+        ``errorKind`` ``internal_error`` before the exception leaves.
         """
         started = time.monotonic()
         self.state.count("requests_total")
@@ -177,9 +189,21 @@ class RouterService:
         turn = self._resolve_turn(props, body.get("stream") is True, started)
         try:
             return self._serve_call(turn, props, headers, raw, body, started)
+        except Exception:
+            self._end_call(
+                turn,
+                final=True,
+                target=TARGET_HELD,
+                reason=turn.rule,
+                failover=turn.attempts > 0,
+                succeeded=False,
+                error_kind=ERROR_INTERNAL,
+            )
+            raise
         except BaseException:
-            # The call ends without a reply of its own; the turn must not keep
-            # a call in flight for ever, or it would never be flushed.
+            # No reply follows (the process is being interrupted); the turn
+            # must not keep a call in flight for ever, or it would never be
+            # flushed.
             self._end_call(turn, final=False)
             raise
 
@@ -291,6 +315,10 @@ class RouterService:
         )
         # After the decision line, so that the result can never come before it.
         self.state.open_turn(request_id, props.source, decision.target, decision.rule)
+        if self._stopping:
+            # ``stop`` ran its flush between the decision line and the line
+            # above; without this the turn would have a decision and no result.
+            self.flush_open_turns()
         return _Turn(
             request_id,
             decision.target,
@@ -564,6 +592,9 @@ class RouterService:
         error_kind: str | None = None,
     ) -> None:
         """End one call; write the single route_result line when it ended the turn."""
+        if turn.ended:
+            return
+        turn.ended = True
         closed = None
         if turn.turn_open:
             closed = self.state.leave_turn(
@@ -634,6 +665,7 @@ class RouterService:
 
     def stop(self) -> None:
         """Stop the flush thread and close every open turn in the log. Safe to repeat."""
+        self._stopping = True
         flusher, self._flusher = self._flusher, None
         if flusher is not None:
             flusher.stop()

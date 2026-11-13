@@ -575,8 +575,10 @@ Deployment configuration, not code defaults:
 - The proxy never restarts or reconfigures Ollama, Tailscale or the network.
   An offline laptop or a missing model only changes the route.
 - A cloud HTTP 429 starts a cooldown during which the cloud is not called. A
-  cloud HTTP 401 is returned to the caller, which owns the sign-in; it does
-  not end the turn in the log (see "Log lines of a turn"). When no backend
+  cloud HTTP 401 is returned to the caller, which owns the sign-in; the call
+  writes a failed `model_call` line with `statusCode` 401 and no
+  `route_result` line. What the repeated call does to the log depends on
+  where in the turn the 401 came (see "Log lines of a turn"). When no backend
   can answer, the caller gets the same assistant message as above.
 
 ### Log lines of a turn
@@ -594,7 +596,14 @@ user turn writes, under one `requestId` (ADR 0034 item D1, option A):
   `turnFinal` true. A reply that holds such a tool call does not end the turn,
   so the earlier calls of a tool loop write `model_call` lines only. The
   synthetic "unavailable" reply ends the turn as well; its line has target
-  `held` and `succeeded` false.
+  `held` and `succeeded` false. That includes the synthetic reply sent after
+  an unexpected error inside the proxy: its line has `errorKind`
+  `internal_error`, and such a turn can lack a `model_call` line for the
+  call that failed.
+
+A JSON (non-streaming) reply counts as completed only when its body says
+`"status": "completed"`; an HTTP 200 body without that field does not end
+the turn. In a stream the `response.completed` event states it.
 
 On the `route_result` line `target`, `servedModel` and `reason` are those of
 the last call, `callIndex` is the number of calls the turn had, `latencyMs`
@@ -618,11 +627,23 @@ A turn that never gets a final reply is closed by a flush line: a
 `turn_idle_flush`. It is written once the turn has had no call, and none in
 flight, for `A3_TURN_IDLE_FLUSH_SECONDS` (default 300). Such turns are: a
 caller that went away during a reply, a reply that broke off after it had
-started, a cloud HTTP 401 that the caller did not follow with another call,
-and a tool loop the caller stopped. When the proxy stops it closes every open
+started, a cloud HTTP 401 on the first call of a turn, a cloud HTTP 401 on a
+later call that the caller did not repeat, and a tool loop the caller
+stopped. When the proxy stops it closes every open
 turn the same way with `errorKind` `router_stopping`. The flush line is late
 by design: it appears up to the idle limit plus 5 s after the last call, out
 of time order with the lines of other turns.
+
+A cloud HTTP 401, in detail. On a later call of a turn (after a tool
+result) the turn stays open, the repeated call joins it, and the turn ends
+with its one line as usual. On the first call of a turn (the usual case of
+an expired sign-in) the repeated call is again a first call, so it starts a
+new turn with a new `requestId`. One user request then shows 2 `requestId`
+values and 2 `route_result` lines: the second turn has its normal line, and
+the first is closed by the flush line, `succeeded` false, `errorKind`
+`turn_idle_flush`, about the idle limit later. No line names the 401 as the
+reason on a `route_result`; the `model_call` line with `statusCode` 401
+under the first `requestId` is the record of it.
 
 How a turn is recognised. The `requestId` is created by the first call of a
 turn and stored under a key made of the `session_id` header, the call family
@@ -633,9 +654,14 @@ like) has its own key, so each one is a turn of its own with its own 3 lines.
 Known limits of this rule:
 
 - A first call (nothing after the latest user message) always starts a new
-  turn. When the caller repeats a first call, for example after a reply that
-  broke off, the repeat gets a new `requestId` and the earlier turn is closed
-  by the flush line.
+  turn. When the caller repeats a first call, the repeat gets a new
+  `requestId`, its own `route_decision` and its own `route_result`. If the
+  earlier call did not end its turn (a reply that broke off, a cloud HTTP
+  401), the earlier turn is closed by the flush line. If the earlier call did
+  end its turn (a completed reply that the caller sends again, for example a
+  retry of an empty reply), one user turn shows 2 `route_result` lines with
+  `turnFinal` true under 2 `requestId` values. The proxy does not merge the
+  two; whether Hermes repeats a first call this way is not verified.
 - When the remembered key is lost in the middle of a turn (proxy restart,
   `A3_TURN_PIN_TTL_SECONDS`, `A3_TURN_PIN_MAX_ENTRIES`), or the caller rewrites
   the earlier items in the middle of a turn, the next call starts a new turn
@@ -645,12 +671,20 @@ Known limits of this rule:
   items up to the latest user message share one key while both run.
 - A tool that runs longer than the idle limit: the turn is flushed while the
   tool runs, and its later calls write `model_call` lines only.
-- A call that arrives after the turn was closed (by a final reply or by a
-  flush) writes its `model_call` line under the same `requestId` and no second
-  `route_result`; `/health` counts it as `calls_after_turn_closed`. Whether
-  Hermes ever sends such a call after a reply without a tool call (a retry of
-  an empty reply, a summary at the iteration limit) is not verified. If it
-  does, the `route_result` line of that turn describes the earlier reply.
+- A later call (items after the latest user message) that arrives after its
+  turn was closed, by a final reply or by a flush, writes its `model_call`
+  line under the same `requestId` and no second `route_result`; `/health`
+  counts it as `calls_after_turn_closed`. The `route_result` line of that
+  turn then describes the earlier reply. This holds only for a call with
+  items after the latest user message (a summary call at the iteration limit
+  after tool rounds would be one). A call with the same input as the first
+  call falls under the first limit above and starts a second turn. Whether
+  Hermes sends either kind of call after a reply without a tool call is not
+  verified.
+- A call that arrives while the proxy stops: a turn registered during the
+  stop is closed with `router_stopping` right away. A request that the
+  stopping process never finishes reading, or a process that is killed
+  rather than stopped, leaves no line.
 - A caller that went away is only noticed when writing to it fails. A short
   reply can be written whole to a closed connection; that turn is then logged
   as final.

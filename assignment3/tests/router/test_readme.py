@@ -394,6 +394,24 @@ class LogLinesDocTest(unittest.TestCase):
             "a `route_result` line with `turnFinal` false, `succeeded` false",
         ):
             self.assertIn(sentence, text)
+
+    def test_the_stated_limits_of_the_one_result_rule_are_in_the_readme(self) -> None:
+        """Repair of ADR 0034 item D1: the cases with 2 lines for one user turn are stated."""
+        text = flat(readme_text())
+        for sentence in (
+            "a cloud HTTP 401 on the first call of a turn, a cloud HTTP 401 on a later "
+            "call that the caller did not repeat",
+            "One user request then shows 2 `requestId` values and 2 `route_result` lines",
+            "one user turn shows 2 `route_result` lines with `turnFinal` true under 2 "
+            "`requestId` values",
+            "A call with the same input as the first call falls under the first limit above",
+            f"its line has `errorKind` `{service.ERROR_INTERNAL}`",
+            'only when its body says `"status": "completed"`',
+            "a turn registered during the stop is closed with `router_stopping` right away",
+        ):
+            self.assertIn(sentence, text)
+        self.assertNotIn("that the caller did not follow with another call", text)
+        self.assertNotIn("it does not end the turn in the log", text)
         cloud, local = FakeBackend(CLOUD_SERVED), FakeBackend(LOCAL_SERVED)
         self.addCleanup(cloud.stop)
         self.addCleanup(local.stop)

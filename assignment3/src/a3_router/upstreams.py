@@ -359,6 +359,11 @@ class TurnEndScanner:
     ``response.completed`` event; for a JSON reply it reads the body. It keeps
     no message text: an event is parsed, two type names are read, and the
     event is dropped. Anything it cannot read counts as "not final".
+
+    A JSON body must say ``"status": "completed"`` itself: an HTTP 200 object
+    without that field is not taken for a completed reply. In a stream the
+    ``response.completed`` event states the completion, so there only a status
+    other than ``completed`` (or an error) counts against it.
     """
 
     def __init__(self, streaming: bool) -> None:
@@ -426,18 +431,19 @@ class TurnEndScanner:
             if _holds_client_tool_call([payload.get("item")]):
                 self.tool_call = True
         elif event_type == EVENT_COMPLETED:
-            self._inspect_response(payload.get("response"))
+            self._inspect_response(payload.get("response"), status_required=False)
 
     def _inspect_json(self, body: bytes) -> None:
         try:
-            self._inspect_response(json.loads(body))
+            self._inspect_response(json.loads(body), status_required=True)
         except ValueError:
             return
 
-    def _inspect_response(self, response: object) -> None:
+    def _inspect_response(self, response: object, status_required: bool) -> None:
         if not isinstance(response, dict):
             return
-        if response.get("status", "completed") == "completed" and response.get("error") is None:
+        status = response.get("status") if status_required else response.get("status", "completed")
+        if status == "completed" and response.get("error") is None:
             self.completed = True
         if _holds_client_tool_call(response.get("output")):
             self.tool_call = True

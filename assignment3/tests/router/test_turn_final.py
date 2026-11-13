@@ -383,6 +383,144 @@ class AbandonedTurnTest(DirectCase):
                 self.assertEqual((flush["turnFinal"], flush["succeeded"]), (False, False))
 
 
+class RepeatedFirstCallTest(DirectCase):
+    """A first call that the caller sends again starts a second turn (README limit).
+
+    These tests state what the router does today; merging the repeat into the
+    open turn would be a new decision.
+    """
+
+    def test_a_cloud_401_on_a_first_call_is_closed_only_by_the_flush(self) -> None:
+        self.cloud.script.append("status:401")
+        rejected = self.open_call(fakes.ask(REASONING))
+        self.assertEqual(rejected.status, 401)
+        rejected.close()
+        self.assertEqual(self.logs("route_result"), [])
+        # The caller refreshes its sign-in and sends the same first call again.
+        self.call(fakes.ask(REASONING))
+        first, second = (d["requestId"] for d in self.logs("route_decision"))
+        self.assertNotEqual(first, second)
+        (answered,) = self.logs("route_result")
+        self.assertEqual((answered["requestId"], answered["turnFinal"]), (second, True))
+        self.assertEqual(self.state.open_turn_count(), 1)
+        self.clock.advance(IDLE)
+        self.assertEqual(self.service.flush_idle_turns(), 1)
+        flush = self.logs("route_result")[-1]
+        self.assertEqual((flush["requestId"], flush["errorKind"]), (first, FLUSH_IDLE))
+        self.assertEqual((flush["turnFinal"], flush["succeeded"]), (False, False))
+        self.assertEqual((flush["target"], flush["callIndex"]), ("cloud", 1))
+        calls = [(c["requestId"], c["statusCode"]) for c in self.logs("model_call")]
+        self.assertEqual(calls, [(first, 401), (second, 200)])
+
+    def test_a_repeated_plain_first_call_writes_two_final_results(self) -> None:
+        # What a retry of an empty reply on a one-call turn would look like.
+        self.call(fakes.ask(REASONING))
+        self.call(fakes.ask(REASONING))
+        self.assertEqual(len({d["requestId"] for d in self.logs("route_decision")}), 2)
+        results = self.logs("route_result")
+        self.assertEqual([r["turnFinal"] for r in results], [True, True])
+        self.assertEqual(len({r["requestId"] for r in results}), 2)
+        counters = self.state.health()["counters"]
+        assert isinstance(counters, dict)
+        self.assertNotIn("calls_after_turn_closed", counters)
+
+
+class InternalErrorTest(TurnCase):
+    def test_an_internal_error_closes_the_turn_with_the_synthetic_message(self) -> None:
+        router = self.router()
+        with mock.patch.object(RouterService, "_relay", side_effect=RuntimeError("boom")):
+            with mock.patch.object(sys, "stderr", io.StringIO()):
+                result = router.post(fakes.ask(REASONING))
+        self.assertEqual((result.status, result.text), (200, synth.UNAVAILABLE_MESSAGE))
+        (decision,) = router.logs("route_decision")
+        (outcome,) = router.logs("route_result")
+        self.assertEqual(outcome["requestId"], decision["requestId"])
+        self.assertEqual((outcome["turnFinal"], outcome["succeeded"]), (True, False))
+        self.assertEqual((outcome["target"], outcome["errorKind"]), ("held", "internal_error"))
+        self.assertEqual(router.state.open_turn_count(), 0)
+        self.assertEqual(router.finished(), 1)
+        self.assert_one_result_per_turn(router)
+
+    def test_an_internal_error_on_a_later_call_closes_the_turn_once(self) -> None:
+        router = self.router()
+        self.cloud.script.append("tool")
+        items = [fakes.user_item(REASONING)]
+        router.post(fakes.main_request(list(items)))
+        items += fakes.tool_round("call_1", "{}", "data")
+        with mock.patch.object(RouterService, "_held", side_effect=RuntimeError("boom")):
+            with mock.patch.object(RouterService, "_gate", return_value="test_gate"):
+                with mock.patch.object(sys, "stderr", io.StringIO()):
+                    router.post(fakes.main_request(list(items)))
+        (outcome,) = router.logs("route_result")
+        self.assertEqual((outcome["errorKind"], outcome["callIndex"]), ("internal_error", 2))
+        self.assertEqual(router.finished(), 2)
+        self.assert_one_result_per_turn(router)
+
+    def test_an_error_after_the_turn_was_closed_does_not_end_the_call_twice(self) -> None:
+        router = self.router(local_up=False)
+        router.service.set_simulate_429(True)
+        replies = [RuntimeError("boom"), synth.build_sse()]
+        with mock.patch.object(synth, "build_sse", side_effect=replies):
+            with mock.patch.object(sys, "stderr", io.StringIO()):
+                result = router.post(fakes.ask(REASONING))
+        self.assertEqual(result.text, synth.UNAVAILABLE_MESSAGE)
+        (outcome,) = router.logs("route_result")
+        self.assertEqual((outcome["errorKind"], outcome["turnFinal"]),
+                         ("no_backend_available", True))  # fmt: skip
+        self.assertEqual(router.finished(), 1)
+
+
+class CallEndTest(DirectCase):
+    def test_the_idle_limit_runs_from_the_end_of_the_last_call(self) -> None:
+        self.cloud.script.append("tool")
+        reply = self.open_call(fakes.ask(REASONING))
+        self.clock.advance(200)  # the call itself takes 200 s
+        b"".join(reply.chunks)
+        reply.close()
+        self.clock.advance(150)  # then the tool runs: 350 s after the call arrived
+        self.assertEqual(self.service.flush_idle_turns(), 0)
+        self.assertEqual(self.state.open_turn_count(), 1)
+        self.clock.advance(150)
+        self.assertEqual(self.service.flush_idle_turns(), 1)
+
+    def test_a_reply_read_to_its_end_but_not_delivered_does_not_end_the_turn(self) -> None:
+        reply = self.open_call(fakes.ask(REASONING))
+        b"".join(reply.chunks)
+        reply.close(client_gone=True)  # the last write to the caller failed
+        (call,) = self.logs("model_call")
+        self.assertEqual((call["succeeded"], call["errorKind"]), (False, "client_disconnected"))
+        self.assertEqual(self.logs("route_result"), [])
+        self.assertEqual(self.state.open_turn_count(), 1)
+
+
+class _StopOnDecision(JsonLogger):
+    """Stops the router right after a route_decision line was written."""
+
+    service: RouterService | None = None
+
+    def emit(self, kind: str, **fields: object) -> None:
+        super().emit(kind, **fields)
+        if kind == "route_decision" and self.service is not None:
+            self.service.stop()
+
+
+class StopRaceTest(DirectCase):
+    def test_a_turn_registered_while_the_router_stops_still_gets_its_flush_line(self) -> None:
+        logger = _StopOnDecision(self.stream)
+        self.service = RouterService(self.settings, logger, self.state)
+        logger.service = self.service
+        reply = self.open_call(fakes.ask(REASONING))
+        (decision,) = self.logs("route_decision")
+        (flush,) = self.logs("route_result")
+        self.assertEqual(flush["requestId"], decision["requestId"])
+        self.assertEqual((flush["errorKind"], flush["turnFinal"]), (FLUSH_STOPPING, False))
+        self.assertEqual(self.state.open_turn_count(), 0)
+        b"".join(reply.chunks)
+        reply.close()
+        self.assertEqual(len(self.logs("route_result")), 1)
+        self.assertEqual([r["kind"] for r in self.logs()][0], "route_decision")
+
+
 class ShutdownTest(DirectCase):
     def test_stop_flushes_open_turns_and_a_call_still_in_flight(self) -> None:
         self.cloud.script.append("tool")
@@ -657,6 +795,25 @@ class TurnEndScannerTest(unittest.TestCase):
         self.assertFalse(self.scan([tool], streaming=False).ends_turn)
         self.assertFalse(self.scan([failed], streaming=False).ends_turn)
         self.assertFalse(self.scan([b"not json"], streaming=False).ends_turn)
+
+    def test_a_json_body_without_a_completed_status_does_not_end_the_turn(self) -> None:
+        for body in (
+            b'{"detail":"nope"}',
+            b'{"output":[]}',
+            b'{"status":"in_progress","output":[]}',
+            b'{"status":null}',
+            b"[]",
+        ):
+            with self.subTest(body):
+                self.assertFalse(self.scan([body], streaming=False).ends_turn)
+        self.assertTrue(self.scan([b'{"status":"completed","output":[]}'], False).ends_turn)
+
+    def test_a_completed_event_without_a_status_field_ends_the_turn(self) -> None:
+        # In a stream the event name states the completion; a JSON body has no such name.
+        event = fakes.sse_event("response.completed", {"response": {"output": []}})
+        self.assertTrue(self.scan([event]).ends_turn)
+        failed = fakes.sse_event("response.completed", {"response": {"status": "failed"}})
+        self.assertFalse(self.scan([failed]).ends_turn)
 
     def test_the_synthetic_message_is_a_reply_that_ends_the_turn(self) -> None:
         self.assertTrue(self.scan([synth.build_sse()]).ends_turn)
