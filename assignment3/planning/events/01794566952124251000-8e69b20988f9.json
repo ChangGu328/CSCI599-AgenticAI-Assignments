@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-adr0034-no-tools-simple-local-20261113.json",
+      "sha256": "8ea80a83b5450efda17edf7a4b93f8be8f887ce0b430175ecd04ea794985e34e"
+    }
+  ],
+  "git_commit": "11039e96942c5d3782b91de90e566d58dbf9f1a2",
+  "id": "01794566952124251000-8e69b20988f9",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Local simple_task turns are sent without tool definitions; README states the trade-off and a laptop warm-up step (ADR 0034 item T4)",
+  "timestamp_utc": "2026-11-13T10:49:12.124262+00:00"
+}

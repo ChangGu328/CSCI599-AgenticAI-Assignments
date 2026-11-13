@@ -35,6 +35,7 @@ REASONING = "Explain step by step why the sky is blue."
 PRIVATE = "This is confidential: remind me my locker code is on a sticky note."
 PRIVATE_BACK = 'This is confidential: say "back online" in three words.'
 DEFAULT = "Write a limerick about routers."
+TOOL_FIELDS = ("tools", "tool_choice", "parallel_tool_calls")
 BASE_LOG_FIELDS = ("kind", "requestId", "source", "target", "servedModel", "reason", "succeeded",
                    "latencyMs", "ts", "component")  # fmt: skip
 
@@ -85,9 +86,9 @@ class HappyPathTest(RouterTestCase):
         sent = call.json
         self.assertEqual(sent["model"], fakes.LOCAL_MODEL)
         self.assertEqual(sent["reasoning"], {"effort": "low", "summary": "auto"})
-        tools = sent["tools"]
-        assert isinstance(tools, list)
-        self.assertEqual([tool["type"] for tool in tools], ["function", "function"])
+        # ADR 0034 item T4: a simple_task turn on the local model gets no tools.
+        for key in TOOL_FIELDS:
+            self.assertNotIn(key, sent)
         self.assertEqual(sent["input"], fakes.ask(SIMPLE)["input"])
         for name in ("authorization", "chatgpt-account-id", "originator", "cookie"):
             self.assertNotIn(name, call.headers)
@@ -321,6 +322,118 @@ class HappyPathTest(RouterTestCase):
         self.assertEqual(counters["requests_total"], 1)
         self.assertEqual(counters["model_calls_ok_local"], 1)
         self.assertNotIn(fakes.BEARER_SENTINEL, health.body.decode())
+
+
+class SimpleLocalNoToolsTest(RouterTestCase):
+    """ADR 0034 item T4 option A part (3): no tool definitions on local simple_task turns."""
+
+    def function_tools(self, call: fakes.Recorded) -> list[str]:
+        tools = call.json.get("tools", [])
+        assert isinstance(tools, list)
+        return [str(tool["name"]) for tool in tools]
+
+    def assert_no_tool_fields(self, call: fakes.Recorded) -> None:
+        for key in TOOL_FIELDS:
+            self.assertNotIn(key, call.json)
+
+    def assert_local_tools_kept(self, call: fakes.Recorded) -> None:
+        self.assertEqual(self.function_tools(call), ["read_file", "web_fetch"])
+        self.assertEqual(call.json["tool_choice"], "auto")
+        self.assertEqual(call.json["parallel_tool_calls"], True)
+
+    def test_a_simple_turn_on_the_local_model_is_sent_without_tool_fields(self) -> None:
+        router = self.router()
+        result = router.post(fakes.ask(SIMPLE))
+        self.assert_route(result, "local", "simple_task")
+        (call,) = self.local.calls()
+        self.assert_no_tool_fields(call)
+        # Everything else of the local body is as before.
+        expected = fakes.ask(SIMPLE)
+        for key in ("instructions", "input", "stream", "store", "include", "prompt_cache_key"):
+            self.assertEqual(call.json[key], expected[key])
+        # The decision still counts the tools the caller sent.
+        (decision,) = router.logs("route_decision")
+        self.assertEqual(
+            decision["estPromptTokens"], classify.estimate_prompt_tokens(fakes.ask(SIMPLE))
+        )
+
+    def test_a_simple_turn_that_goes_to_the_cloud_keeps_its_tools(self) -> None:
+        router = self.router(local_up=False)
+        body = fakes.ask(SIMPLE)
+        result = router.post(body)
+        self.assert_route(result, "cloud", "simple_task_local_unavailable")
+        (call,) = self.cloud.calls()
+        self.assertEqual(call.body, json.dumps(body).encode())
+
+    def test_a_simple_turn_that_fails_over_to_the_cloud_keeps_its_tools(self) -> None:
+        router = self.router()
+        self.local.mode = "status:500"
+        body = fakes.ask(SIMPLE)
+        result = router.post(body)
+        self.assertEqual((result.status, result.target), (200, "cloud"))
+        self.assert_no_tool_fields(self.local.calls()[0])
+        (call,) = self.cloud.calls()
+        self.assertEqual(call.json["tools"], body["tools"])
+        self.assertEqual(call.json["tool_choice"], "auto")
+        self.assertEqual(call.json["parallel_tool_calls"], True)
+
+    def test_other_reasons_that_reach_the_local_model_keep_their_tools(self) -> None:
+        router = self.router()
+        self.assert_route(router.post(fakes.ask(PRIVATE)), "local", "privacy_sensitive")
+        self.assert_local_tools_kept(self.local.calls()[-1])
+        # A simple question in a conversation with a marker logs the privacy reason.
+        items = [fakes.user_item(PRIVATE), fakes.assistant_item("ok"), fakes.user_item(SIMPLE)]
+        self.assert_route(router.post(fakes.main_request(items)), "local", "privacy_sensitive")
+        self.assert_local_tools_kept(self.local.calls()[-1])
+        # Cloud-bound work redirected by the rate-limit rule, a simple turn included.
+        router.state.set_simulate_429(True)
+        for text in (REASONING, DEFAULT, SIMPLE):
+            result = router.post(fakes.ask(text))
+            self.assertEqual(result.target, "local")
+            if text == SIMPLE:
+                self.assertEqual(result.rule, "simple_task")
+                self.assert_no_tool_fields(self.local.calls()[-1])
+            else:
+                self.assertEqual(result.rule, "rate_limit_simulated")
+                self.assert_local_tools_kept(self.local.calls()[-1])
+
+    def test_a_cloud_turn_that_fails_over_to_the_local_model_keeps_its_tools(self) -> None:
+        router = self.router()
+        self.cloud.mode = "status:500"
+        result = router.post(fakes.ask(DEFAULT))
+        self.assertEqual((result.status, result.target), (200, "local"))
+        self.assert_local_tools_kept(self.local.calls()[-1])
+
+    def test_a_request_that_holds_tool_call_items_keeps_its_tools(self) -> None:
+        router = self.router()
+        # A later call of a simple turn whose route is not remembered is decided
+        # again as simple_task; its input holds tool call items.
+        items = [fakes.user_item(SIMPLE), *fakes.tool_round("c1", "{}", "data")]
+        first = router.post(fakes.main_request(list(items)))
+        self.assert_route(first, "local", "simple_task")
+        self.assert_local_tools_kept(self.local.calls()[-1])
+        # The pinned later call of the same turn.
+        items += fakes.tool_round("c2", "{}", "data")
+        self.assert_route(router.post(fakes.main_request(list(items))), "local", "simple_task")
+        self.assert_local_tools_kept(self.local.calls()[-1])
+        # A new simple turn of a conversation whose earlier turn used a tool.
+        items += [fakes.assistant_item("108"), fakes.user_item("What is 7 plus 5?")]
+        third = router.post(fakes.main_request(list(items)))
+        self.assert_route(third, "local", "simple_task")
+        self.assertNotEqual(third.request_id, first.request_id)
+        self.assert_local_tools_kept(self.local.calls()[-1])
+        # The same new turn without tool call items in the conversation.
+        plain = [fakes.user_item(SIMPLE), fakes.assistant_item("108")]
+        plain.append(fakes.user_item("What is 7 plus 5?"))
+        self.assert_route(router.post(fakes.main_request(plain)), "local", "simple_task")
+        self.assert_no_tool_fields(self.local.calls()[-1])
+
+    def test_a_helper_call_is_unchanged(self) -> None:
+        router = self.router()
+        result = router.post(fakes.title_request("hi"), fakes.title_headers())
+        self.assert_route(result, "local", "auxiliary_task")
+        self.assert_no_tool_fields(self.local.calls()[-1])
+        self.assertEqual(self.local.calls()[-1].json["input"], fakes.title_request("hi")["input"])
 
 
 class TurnPinningTest(RouterTestCase):

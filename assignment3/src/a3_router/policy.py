@@ -53,6 +53,17 @@ PRIVACY_POLICY_SENTENCE = (
     "by the cloud model and logged as privacy_sensitive_exceeds_local_window."
 )
 
+# What a simple_task turn on the local model is sent without (ADR 0034 item T4
+# option A part 3). The README quotes this sentence; the rule itself is applied
+# in ``service`` and ``rewrite``.
+SIMPLE_LOCAL_NO_TOOLS_SENTENCE = (
+    f"A turn decided as {RULE_SIMPLE} and sent to the local model is sent without "
+    "tool definitions, so the local model cannot call a tool on that turn; the "
+    "tools are kept when the request already holds a tool call or the output of "
+    "one, when the request demands a tool call, and on every other route and "
+    f"reason, including a {RULE_SIMPLE} turn that is answered by the cloud."
+)
+
 # Every case in which text the user marked private can reach the cloud backend,
 # as (name, description). The README lists exactly these and the tests assert
 # each one by name (T-ROUTE-06). This describes the behaviour; it does not

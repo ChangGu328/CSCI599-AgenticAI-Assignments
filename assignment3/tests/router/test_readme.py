@@ -258,6 +258,42 @@ class PrivacyPolicyDocTest(unittest.TestCase):
             self.assertNotIn(claim, text)
 
 
+class SimpleLocalNoToolsDocTest(unittest.TestCase):
+    """ADR 0034 item T4 option A parts (2) and (3): the README states both."""
+
+    def test_readme_sentence_equals_the_policy_constant(self) -> None:
+        self.assertEqual(
+            flat(block("simple-local-no-tools")), policy.SIMPLE_LOCAL_NO_TOOLS_SENTENCE
+        )
+        sentence = policy.SIMPLE_LOCAL_NO_TOOLS_SENTENCE
+        self.assertIn(policy.RULE_SIMPLE, sentence)
+        self.assertIn("cannot call a tool", sentence)
+
+    def test_readme_states_the_trade_off_and_its_limits(self) -> None:
+        text = flat(readme_text())
+        for claim in (
+            "Trade-off: a `simple_task` turn answered by the local model cannot call a tool",
+            "`function_call` or `function_call_output`",
+            "is not yet measured",
+        ):
+            self.assertIn(claim, text)
+
+    def test_warm_up_step_is_one_local_request_with_the_default_model(self) -> None:
+        commands = [shlex.split(line) for line in block("laptop-warm-up").splitlines()[1:-1]]
+        self.assertEqual(len(commands), 1)
+        (command,) = commands
+        defaults = config.load_settings({})
+        self.assertEqual(command[:2], ["curl", "-sS"])
+        self.assertIn(config.DEFAULTS["A3_LOCAL_BASE_URL"] + "/v1/responses", command)
+        self.assertTrue(config.DEFAULTS["A3_LOCAL_BASE_URL"].startswith("http://127.0.0.1:"))
+        body = json.loads(command[command.index("-d") + 1])
+        self.assertEqual(body["model"], defaults.local_model)
+        self.assertIsInstance(body["input"], str)
+        self.assertNotIn("tools", body)
+        text = flat(readme_text())
+        self.assertIn("after the laptop starts and before a recording", text)
+
+
 class CommandsDocTest(unittest.TestCase):
     """T-ROUTE-08: the README gives the exact on, off and run commands."""
 

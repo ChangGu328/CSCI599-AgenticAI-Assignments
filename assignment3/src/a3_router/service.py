@@ -22,6 +22,7 @@ from a3_router.policy import (
     LOCAL,
     LOCAL_FAILOVER_REASONS,
     RULE_RATE_LIMIT_SIMULATED,
+    RULE_SIMPLE,
     Target,
     cloud_model_for,
     decide,
@@ -174,8 +175,11 @@ class RouterService:
                 # Time is reserved only while the other backend could be called.
                 limit = min(limit, started + self.settings.first_attempt_max_seconds)
             try:
+                # ADR 0034 item T4: only the local leg of a turn decided as
+                # simple_task for the local model; a failover leg keeps its tools.
+                omit = target == LOCAL and turn.target == LOCAL and turn.rule == RULE_SIMPLE
                 upstream = self._open(
-                    target, model, headers, raw, body, props, crossing, turn.stream, limit
+                    target, model, headers, raw, body, props, crossing, turn.stream, limit, omit
                 )
             except UpstreamError as error:
                 # Ended early by the first-attempt limit or by the helper limit.
@@ -311,12 +315,13 @@ class RouterService:
         crossing: bool,
         stream: bool,
         deadline: float,
+        omit_tools: bool = False,
     ) -> UpstreamResponse:
         settings = self.settings
         if target == LOCAL:
             first_byte = idle = settings.local_request_timeout_seconds
             endpoint, path = self._local, self._local.base_path + "/v1/responses"
-            payload = build_local_body(body, model, crossing)
+            payload = build_local_body(body, model, crossing, omit_tools)
             socks5 = settings.local_socks5
         else:
             first_byte = settings.cloud_first_byte_timeout_seconds

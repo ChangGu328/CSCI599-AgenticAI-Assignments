@@ -118,6 +118,48 @@ Notes on the table:
   turn of that conversation logs a privacy reason. Other reasons are shown
   with a new conversation.
 
+No tools on a simple local turn (ADR 0034 item T4, option A part 3):
+
+<!-- simple-local-no-tools:begin -->
+A turn decided as simple_task and sent to the local model is sent without tool
+definitions, so the local model cannot call a tool on that turn; the tools are
+kept when the request already holds a tool call or the output of one, when the
+request demands a tool call, and on every other route and reason, including a
+simple_task turn that is answered by the cloud.
+<!-- simple-local-no-tools:end -->
+
+- Why: on 2026-11-12 simple questions sent to the local model with the tool
+  list attached took 4.79, 19.46 and 13.91 s, and in 2 of 3 the model made a
+  tool call the question did not need (ADR 0033 item T4;
+  `planning/evidence/m1-local-live-checks-20261112.json`). Without tool
+  definitions that call cannot happen. The effect on latency is not yet
+  measured: the rerun of the laptop gate under recording conditions is owed.
+- Trade-off: a `simple_task` turn answered by the local model cannot call a
+  tool. A short question that the classifier takes for simple but that needs
+  a tool (for example a one-line fact question about today's date or about a
+  stored file, with no tool-task cue in it) is answered from the model alone
+  and can be wrong or say that it cannot look the answer up. The same
+  question keeps its tools when the local model is unavailable, because it
+  then goes to the cloud.
+- What "sent without tool definitions" removes: the request fields `tools`,
+  `tool_choice` and `parallel_tool_calls`. Nothing else of the request
+  changes, and the routing log line is the same; the estimated prompt tokens
+  are still counted over the request as the caller sent it.
+- A request whose input holds a `function_call` or `function_call_output`
+  item, at any position, keeps its tools. A later call of a turn (tool loop)
+  is not classified again; it reuses the route and reason of the turn, so
+  this is what keeps the tools on a later call that is decided again as
+  `simple_task` after its route was lost. It also means that a simple turn
+  in a conversation whose earlier turn used a tool keeps its tools, as long
+  as the caller still sends those items.
+- A request whose `tool_choice` is anything other than absent, `auto` or
+  `none` keeps its tools as well.
+- Not affected: helper calls (they carry no tools), `privacy_sensitive`
+  turns, work redirected to the local model by `cloud_rate_limited` or
+  `rate_limit_simulated`, a cloud turn that fails over to the local model,
+  and every call sent to the cloud. On every local call hosted
+  (non-function) tools were dropped before this change and still are.
+
 The keyword lists are constants in `src/a3_router/classify.py`:
 
 <!-- routing-keywords:begin -->
@@ -382,6 +424,23 @@ architecture, parameter count and quantization for both, and `num_ctx 65536`
 on the variant only. The capture does not prove which file created the
 installed variant: the Modelfile that Ollama prints for it names the variant
 itself as its base (ADR 0034 item T3).
+
+Warm-up step on the laptop (ADR 0034 item T4, option A part 2). The first
+request after Ollama starts has to load the model; that cold load was measured
+at 48.09 s on 2026-11-12. Send one local request after the laptop starts and
+before a recording, on the laptop itself, and wait for its reply:
+
+<!-- laptop-warm-up:begin -->
+```sh
+curl -sS http://127.0.0.1:11434/v1/responses -H 'Content-Type: application/json' -d '{"model":"gemma4-a3:e2b-mlx","input":"Say ready.","stream":false}'
+```
+<!-- laptop-warm-up:end -->
+
+A JSON reply whose `status` is `completed` means the model is loaded. How long
+it then stays loaded is set on the Ollama side, not by the proxy. This command
+was written from the request shape the proxy sends; it has not been run as
+part of a recorded check, and the laptop gate under recording conditions
+(recorder, browser and Telegram open) is still owed.
 
 Deployment configuration, not code defaults:
 

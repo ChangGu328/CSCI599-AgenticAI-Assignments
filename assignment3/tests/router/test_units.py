@@ -696,6 +696,59 @@ class RewriteTest(unittest.TestCase):
         title = json.loads(rewrite.build_local_body(fakes.title_request("hi"), "local-model"))
         self.assertEqual(title["reasoning"], {"effort": "low"})
 
+    def test_omit_tools_removes_the_tool_fields_and_nothing_else(self) -> None:
+        # ADR 0034 item T4 option A part (3).
+        body = fakes.ask("What is 12 times 9?")
+        kept = json.loads(rewrite.build_local_body(body, "local-model"))
+        out = json.loads(rewrite.build_local_body(body, "local-model", omit_tools=True))
+        for key in rewrite.TOOL_FIELDS:
+            self.assertIn(key, kept)
+            self.assertNotIn(key, out)
+        self.assertEqual(out, {k: v for k, v in kept.items() if k not in rewrite.TOOL_FIELDS})
+        # The caller's parsed body is not modified.
+        self.assertEqual(body["tools"], fakes.tools())
+        self.assertEqual(body["tool_choice"], "auto")
+
+    def test_omit_tools_never_applies_to_a_request_that_holds_tool_call_items(self) -> None:
+        call, output = fakes.tool_round("call_1", "{}", "data")
+        user = fakes.user_item("What is 12 times 9?")
+        later = [fakes.assistant_item("done"), fakes.user_item("What is 7 plus 5?")]
+        cases = {
+            "tool loop": [user, call, output],
+            "call only": [user, call],
+            "output only": [user, output],
+            "earlier turn": [user, call, output, *later],
+        }
+        for name, items in cases.items():
+            with self.subTest(name):
+                body = fakes.main_request(items)
+                self.assertTrue(rewrite.holds_tool_items(body))
+                out = json.loads(rewrite.build_local_body(body, "local-model", omit_tools=True))
+                self.assertEqual(out, json.loads(rewrite.build_local_body(body, "local-model")))
+                self.assertEqual([tool["type"] for tool in out["tools"]], ["function", "function"])
+                self.assertEqual(out["tool_choice"], "auto")
+        self.assertFalse(rewrite.holds_tool_items(fakes.main_request([user, *later])))
+        self.assertFalse(rewrite.holds_tool_items({"input": "What is 12 times 9?"}))
+        self.assertFalse(rewrite.holds_tool_items({}))
+
+    def test_omit_tools_never_applies_when_the_caller_demands_a_tool_call(self) -> None:
+        forced = ("required", {"type": "function", "name": "read_file"}, 7)
+        for choice in forced:
+            with self.subTest(choice=choice):
+                body = dict(fakes.ask("What is 12 times 9?"), tool_choice=choice)
+                out = json.loads(rewrite.build_local_body(body, "local-model", omit_tools=True))
+                self.assertEqual(out["tool_choice"], choice)
+                self.assertEqual(len(out["tools"]), 2)
+        for choice in ("auto", "none"):
+            with self.subTest(choice=choice):
+                body = dict(fakes.ask("What is 12 times 9?"), tool_choice=choice)
+                out = json.loads(rewrite.build_local_body(body, "local-model", omit_tools=True))
+                self.assertNotIn("tools", out)
+        body = fakes.ask("What is 12 times 9?")
+        del body["tool_choice"]
+        out = json.loads(rewrite.build_local_body(body, "local-model", omit_tools=True))
+        self.assertNotIn("tools", out)
+
     def test_cloud_body_is_byte_identical_when_nothing_must_change(self) -> None:
         body = fakes.main_request([fakes.user_item("hi"), *self.items()[1:3]])
         raw = json.dumps(body, indent=2).encode()
