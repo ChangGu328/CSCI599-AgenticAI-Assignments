@@ -1,0 +1,1373 @@
+{
+ "title": "Open-clause list for M1, M2 and M3 after PR 51, ADR 0031, ADR 0032, the keep-alive rerun and the laptop reruns",
+ "reviewed_head": "a20d796 (branch a3/m1-m3-acceptance)",
+ "tests_run_now": "tests/router: 151 passed, 203 subtests passed; whole suite: 331 passed, 14623 subtests passed",
+ "evidence_keys": {
+  "LLC": "planning/evidence/m1-local-live-checks-20261112.json",
+  "RER": "planning/evidence/m1-laptop-reruns-20261112.json",
+  "KA": "planning/evidence/m1-keep-alive-rerun-20261112.json",
+  "REC": "planning/evidence/m1-m3-exit-check-reconciliation-20261112.json",
+  "GOO": "planning/evidence/m1-google-account-group-20261112.json",
+  "HLS": "planning/evidence/m1-hermes-local-spikes-20261111.json",
+  "CTS": "planning/evidence/m1-cloud-tailscale-spike-20261111.json",
+  "RFX": "planning/evidence/m2-router-fixes-20261112.json",
+  "SKP": "planning/evidence/m3-skill-publication-20261111.json",
+  "SKT": "planning/evidence/m3-skill-fresh-install-transcript-20261111.txt"
+ },
+ "status_note": "met with a gap that starts 'Accepted deviation (ADR 0032)' means the owner accepted the narrowed scope; missed with closer none_needed means an accepted ordering deviation that cannot be repaired",
+ "rows": [
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-13",
+   "clause": "Python 3.14 base installs with uv sync --frozen",
+   "status": "partly_met",
+   "evidence": "LLC pins results 1-2",
+   "measured": "uv sync --frozen --python 3.14 exit 0 in 2 s; Python 3.14.7; 67 of 356 lock entries; macOS arm64; requires-python >=3.11,<3.15",
+   "gap": "No Linux 3.14 base image, no extras. Not in ADR 0032. A container run pulls an image (network), else covered by the M7 image build.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-13",
+   "clause": "0 direct calls to the cloud endpoint during the 10 turns",
+   "status": "met",
+   "evidence": "RER proxy result 1, tables sandbox controls and clients",
+   "measured": "10 of 10 turns at the router under the loopback-only sandbox; controls before and after: curl to the cloud host exit 7, loopback 200; lsof 181 samples, 0 non-loopback ends",
+   "gap": "Rerun rows were not re-checked by a second agent. Kernel sandbox denial, not a packet capture. Hermes gateway attempted port-443 connections (all denied, destination unknown).",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-13",
+   "clause": "2 request schemas captured (plain turn and tool turn, credential removed)",
+   "status": "met",
+   "evidence": "RER proxy result 2, table request schemas",
+   "measured": "Plain turn 1 POST 15682 bytes, 11 top-level keys; tool turn 2 POSTs 15813 and 22281 bytes, second input has 4 items; credential scan of 78 files: 0 hits",
+   "gap": "Rerun rows were not re-checked by a second agent. Hermes-to-proxy leg only, on turns routed local.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-13",
+   "clause": "Cold boot reaches healthy and 1 cloud turn succeeds with the laptop path blocked",
+   "status": "met",
+   "evidence": "LLC stack result 1; ADR 0032 row 1",
+   "measured": "/health 200 after 0.068 s with local.available false; 1 cloud turn HTTP 200, router latency 1880 ms, wall 14.28 s",
+   "gap": "Accepted deviation (ADR 0032). Router cold start on the laptop with a closed local port, not a stack cold boot. 'Refused beforehand' has no saved record.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-14",
+   "clause": "The chosen wire path is recorded",
+   "status": "met",
+   "evidence": "RER proxy result 3, table wire path",
+   "measured": "Start command saved; /admin/state localVia direct; Ollama log 6 POST /v1/responses matching 6 router local model_call times; lsof 743 samples: only 127.0.0.1:11434 and one port-443 host",
+   "gap": "Rerun rows were not re-checked by a second agent. Laptop direct path only; SOCKS path owed at M7.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-15",
+   "clause": "Cold full agent turn under 45 s",
+   "status": "partly_met",
+   "evidence": "LLC stack result 4; HLS A-15",
+   "measured": "48.09 s on the only genuine first load (3.09 s over); 15.00 s after a file-cache reload; 25.4 s second-hand. RER cold loads of 5.17 to 9.32 s were direct requests, not agent turns",
+   "gap": "Not decided by ADR 0032. Needs true cold agent turns rerun under recording conditions (owner must open the recorder and Telegram first).",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-15",
+   "clause": "Warm full agent turn with tools under 15 s in 10 consecutive runs",
+   "status": "partly_met",
+   "evidence": "LLC stack results 5-6",
+   "measured": "10 of 10 one-call turns under 15 s (max 8.91 s); tool round-trip turns 19.46, 17.99, 16.39 s",
+   "gap": "Turns that really use tools exceed 15 s. Not decided by ADR 0032: fix (trim tool list) or re-decide, then rerun.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-15",
+   "clause": "0 empty replies",
+   "status": "partly_met",
+   "evidence": "LLC stack result 7; RER proxy result 1",
+   "measured": "0 empty in 44 turns (LLC) and 0 in the 10-turn rerun batch",
+   "gap": "Value holds but never measured with recorder and Telegram open; repeats in the recording-conditions rerun.",
+   "closer": "owner_action"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-15",
+   "clause": "No swap growth",
+   "status": "missed",
+   "evidence": "LLC stack result 8",
+   "measured": "Swap used 8987.56 MB before, 9137.19 MB after: +149.63 MB first to last, +590.56 MB peak (4 samples)",
+   "gap": "Not re-measured in KA or RER. Needs a clean rerun on an otherwise idle laptop under recording conditions.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-15",
+   "clause": "Measured with the recording, browser and Telegram applications open",
+   "status": "not_run",
+   "evidence": "LLC stack result 9",
+   "measured": "Recorder 0 processes, browser 1, Telegram 0 during the run; KA and RER also ran without them",
+   "gap": "Owner opens a screen recorder and Telegram; then the whole laptop gate is rerun.",
+   "closer": "owner_action"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-15",
+   "clause": "Any miss: switch to gemma4:e2b and rerun this gate",
+   "status": "not_run",
+   "evidence": "LLC; planning/evidence/m1-s4-gemma-latency-20261111.json",
+   "measured": "Model is already gemma4-a3:e2b-mlx; after the cold and swap misses only the keep-alive clause was rerun",
+   "gap": "Owner decides what the fallback means now (plain tag, smaller context, trimmed tools, or accept) before the full rerun.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-15",
+   "clause": "Thinking disabled for short local tasks (method clause)",
+   "status": "not_run",
+   "evidence": "REC chunk 0 refute; ADR 0023 row 4",
+   "measured": "Every M1 turn ran with reasoning effort low; effort none gave 0 of 7 structured tool calls (HLS A-16)",
+   "gap": "TEST_PLAN row still says 'thinking disabled'; needs an owner-approved rewording or a run with thinking off.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-15",
+   "clause": "Open item D4: router local window default 32768 against the planned 65536",
+   "status": "not_run",
+   "evidence": "ADR 0023 row 18; <repo>/assignment3/src/a3_router/config.py lines 31-32",
+   "measured": "A3_LOCAL_CONTEXT_TOKENS 32768, prompt budget 24000 in the current tree; no M1 latency number covers a prompt near 65536",
+   "gap": "D4 untouched (RFX still_not_met).",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-16",
+   "clause": "General model ID answers 3 of 3 bounded calls with no error payload in an HTTP 200 stream",
+   "status": "partly_met",
+   "evidence": "LLC stack result 11; RER proxy result 1",
+   "measured": "gpt-5.6-sol 3 of 3 HTTP 200, 2529, 1977, 2549 ms; RER: 3 more turns HTTP 200",
+   "gap": "Error-payload absence and model identity inferred from router fields; stream bodies not saved.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-16",
+   "clause": "Reasoning model ID answers 3 of 3 bounded calls with no error payload in an HTTP 200 stream",
+   "status": "partly_met",
+   "evidence": "LLC stack result 12; RER proxy result 1",
+   "measured": "gpt-6.1-sol 3 of 3 HTTP 200, 2944, 2642, 2419 ms; RER: 1 more turn HTTP 200",
+   "gap": "Same as the general model: stream bodies not saved.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-16",
+   "clause": "NVIDIA NIM role model ID answers 3 of 3 bounded calls",
+   "status": "not_run",
+   "evidence": "ADR 0022; ADR 0023 row 16 (D2)",
+   "measured": "0 NIM calls, no model ID, no key",
+   "gap": "Owner provides a key or re-decides ADR 0003 item 7 and amends the row.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-16",
+   "clause": "The exact IDs are saved in configuration and evidence",
+   "status": "partly_met",
+   "evidence": "LLC; RER; <repo>/assignment3/README.md lines 293-294; config.py lines 23-24",
+   "measured": "Evidence and README name gpt-5.6-sol and gpt-6.1-sol; code defaults are empty by design (doc test SettingsDocTest asserts it)",
+   "gap": "No tracked deployment file sets the IDs yet (RFX still_not_met); no NIM ID. Closes with the M7 deployment configuration or an owner ruling that the README counts.",
+   "closer": "M7_or_later"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-19",
+   "clause": "Stop reflected by the probe within 35 s in 10 of 10 trials (rerun required by ADR 0031)",
+   "status": "met",
+   "evidence": "RER t19 result 1",
+   "measured": "10 of 10; down seconds 29.99, 18.48, 27.49, 8.45, 28.92, 13.49, 25.95, 3.43, 22.38, 1.11 (max 29.99) with the two-failure probe",
+   "gap": "Rerun rows were not re-checked by a second agent. All failing probes were instant refusals; the 34.5 s silent-host design case was not exercised (matters on the SOCKS path at M7).",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-19",
+   "clause": "Start reflected by the probe within 35 s in 10 of 10 trials (rerun required by ADR 0031)",
+   "status": "met",
+   "evidence": "RER t19 result 2",
+   "measured": "10 of 10; up seconds max 30.97, min 1.61, mean 17.59; margin 4.03 s",
+   "gap": "Rerun rows were not re-checked by a second agent. Laptop direct connection only.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-19",
+   "clause": "Time until the routing behavior changes over the 10 trials (procedure clause)",
+   "status": "partly_met",
+   "evidence": "RER t19 result 3",
+   "measured": "Turns in 3 of 10 trials: 6 of 6 decisions as expected; changed decision at 30.10, 13.58, 1.21 s (down) and 25.15, 20.15, 4.20 s (up)",
+   "gap": "3 of 10 trials; time is the first turn after the /health flip; down turns ended in HTTP 401 (no credential). Rerun with a turn in every trial, or owner confirms M1 covers the probe only.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-20",
+   "clause": "Configured tag is a gemma4 tag and appears in ollama list",
+   "status": "partly_met",
+   "evidence": "LLC pins and stack",
+   "measured": "ollama list shows gemma4-a3:e2b-mlx (7.5 GB); servedModel gemma4-a3:e2b-mlx on 41 of 41 local calls",
+   "gap": "Derived local model name, relation to the base tag unproven, no Modelfile tracked. ADR 0032 names this as not decided.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-20",
+   "clause": "CONTEXT at least 65536 after a tool turn",
+   "status": "met",
+   "evidence": "LLC stack; KA after_request; ADR 0032 row 2",
+   "measured": "ollama ps 270 s after the last tool turn: CONTEXT 65536, 100% GPU; KA: 65536",
+   "gap": "Accepted deviation (ADR 0032). Hermes CLI plus M2 router on the laptop. Raw ollama ps output is not in the repository.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-20",
+   "clause": "Model still loaded 5 minutes after a tool turn",
+   "status": "partly_met",
+   "evidence": "KA results 1; planning/prompts/2026-11-12T130847Z-make-ollama-keep-alive-persistent.md",
+   "measured": "With OLLAMA_KEEP_ALIVE 60m: listed at +300 s and +361 s, 32 of 32 samples over 31 min 3 s",
+   "gap": "The request was 1 direct auxiliary call, not a Hermes tool turn. A login launch agent now sets the value but is not verified across a real restart.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-20",
+   "clause": "Endpoint is the Ollama API on port 11434",
+   "status": "met",
+   "evidence": "RER proxy result 4",
+   "measured": "Only listener on 11434 is ollama on 127.0.0.1 (lsof saved); Ollama log 10 POST /v1/responses and 8 GET /api/tags; router log 10 local model_call lines",
+   "gap": "Rerun rows were not re-checked by a second agent. OpenAI-compatible route on the Ollama server, not /api/chat.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-20",
+   "clause": "Captured output saved as evidence (ollama list, ollama ps after a tool turn, ollama --version)",
+   "status": "missed",
+   "evidence": "LLC raw_files; RER tables",
+   "measured": "Stored command outputs after a tool turn: 0 of 3; RER stores lsof, /admin/state and log counts, not these three outputs",
+   "gap": "Run a Hermes tool turn, then store sanitized copies of the three outputs (can share the run that closes the 5-minute clause).",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-23",
+   "clause": "Sample: 3 turns each from API server, Telegram and cron, plus 1 auxiliary call",
+   "status": "not_run",
+   "evidence": "ADR 0022; LLC cron",
+   "measured": "No S13 run; side data: 9 cron requests, 0 Telegram, 0 API-server turns in a labelling run",
+   "gap": "Needs the Telegram bot, then a bounded laptop run.",
+   "closer": "needs_telegram_setup"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-23",
+   "clause": "The proxy labels 9 of 9 turns with the correct source",
+   "status": "missed",
+   "evidence": "LLC cron clause 4; RFX; ADR 0031 section 3",
+   "measured": "9 of 9 cron requests logged cli; since PR 51 a local- session logs cli_or_cron; correct labels 0 of 9",
+   "gap": "No wire signal separates cron from CLI. Needs a plugin-supplied header or marker (code) after a header capture; Telegram third needs the bot.",
+   "closer": "code_fix"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-23",
+   "clause": "The proxy labels the auxiliary call as auxiliary",
+   "status": "not_run",
+   "evidence": "KA; planning/evidence/m2-router-live-test-20261111.json",
+   "measured": "0 real Hermes title or compression calls observed at the proxy",
+   "gap": "Capture 1 real Hermes auxiliary call with its label.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-23",
+   "clause": "The distinguishing signal is recorded",
+   "status": "missed",
+   "evidence": "LLC cron clause 4; RER request schemas table",
+   "measured": "Sources with a recorded distinguishing signal: 0 of 4; RER lists 19 CLI header names, none names the platform",
+   "gap": "ADR 0031 lists the capture still needed: full header sets of one cron and one CLI request in the same run, then Telegram.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-23",
+   "clause": "The plugin records the platform of 9 of 9 sessions",
+   "status": "not_run",
+   "evidence": "HLS A-7; ADR 0022",
+   "measured": "Stored plugin platform records: 0 of 9",
+   "gap": "3 sessions each on API server, Telegram and cron with the probe plugin log saved.",
+   "closer": "needs_telegram_setup"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ROUTE-23",
+   "clause": "If the proxy cannot tell the source, the plugin supplies it or the source field is re-decided in a new ADR before M2",
+   "status": "missed",
+   "evidence": "ADR 0032 row 6; ADR 0031 section 3; ADR 0023 D5",
+   "measured": "Ordering accepted by ADR 0032. No plugin mechanism; ADR 0031 relabels to cli_or_cron as an agent decision awaiting owner review and keeps D5 open",
+   "gap": "The re-decision itself is still owed: an owner-approved ADR on the source field or the plugin mechanism.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SEC-13",
+   "clause": "Listener bound to 127.0.0.1 only",
+   "status": "partly_met",
+   "evidence": "LLC pins T-SEC-13 (a)",
+   "measured": "lsof: 1 row, ollama on 127.0.0.1:11434; netstat: 3 listeners on 11434 (loopback, tailnet v4, tailnet v6), 0 wildcard, 0 LAN",
+   "gap": "Tailnet listeners attributed to the Tailscale daemon by inference; a root lsof capture by the owner closes it.",
+   "closer": "owner_action"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SEC-13",
+   "clause": "Policy grants only the agent tag to the laptop on tcp:11434 and no broader grant remains",
+   "status": "not_run",
+   "evidence": "LLC pins T-SEC-13 (e)",
+   "measured": "0 evidence; policy text cannot be read from the laptop client",
+   "gap": "Owner exports the tailnet policy (sanitized); then a review record.",
+   "closer": "owner_action"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SEC-13",
+   "clause": "A non-granted device or port is refused",
+   "status": "partly_met",
+   "evidence": "LLC pins T-SEC-13 (d); CTS A-14",
+   "measured": "Self-originated only: served port 3 of 3 HTTP 200, non-served port 3 of 3 refused; 0 requests from another node to a listening non-granted port",
+   "gap": "Needs a second tailnet node (production node at M7 or an owner device).",
+   "closer": "M7_or_later"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-DEP-16",
+   "clause": "Spike node keeps 1 machine name across 3 restarts",
+   "status": "partly_met",
+   "evidence": "CTS A-14",
+   "measured": "Summary sentence only; restarts back after 14, 13, 19 s (3 of 3); image held no Hermes",
+   "gap": "Spike instance deleted; per-restart values not stored. Production node at M7, or an owner re-decision moving the clause.",
+   "closer": "M7_or_later"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-DEP-16",
+   "clause": "Spike node keeps the agent tag across 3 restarts",
+   "status": "not_run",
+   "evidence": "CTS; LLC pins T-DEP-16",
+   "measured": "0 tag readings across restarts",
+   "gap": "Same as above; ADR 0028 moved the T-DEP-02 twin, not this clause.",
+   "closer": "M7_or_later"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-DEP-16",
+   "clause": "0 stale duplicate nodes",
+   "status": "partly_met",
+   "evidence": "LLC pins T-DEP-16",
+   "measured": "2 nodes in view, 1 with the agent tag, 0 names differing only by a numeric suffix; measured once",
+   "gap": "Not measured after 3 restarts; the offline spike node still exists.",
+   "closer": "M7_or_later"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-DOC-08",
+   "clause": "Python version recorded (2 of 5)",
+   "status": "partly_met",
+   "evidence": "LLC pins T-DOC-08",
+   "measured": "Python 3.14.7, the laptop interpreter",
+   "gap": "Owner decides whether the laptop interpreter is the M1 pin or the M7 image value is.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-DOC-08",
+   "clause": "Gemma tag recorded (5 of 5)",
+   "status": "partly_met",
+   "evidence": "LLC pins item (e)",
+   "measured": "gemma4-a3:e2b-mlx digest 3c541dc80a9c..., num_ctx 65536; base gemma4:e2b-mlx digest f4a8449d1781...",
+   "gap": "Stored row says 'built on' the base tag, unproven; no Modelfile tracked. Same owner question as T-ROUTE-20.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-DOC-08",
+   "clause": "All five recorded as one pin record (5 of 5)",
+   "status": "partly_met",
+   "evidence": "LLC T-DOC-08 M1 part; <repo>/assignment3/README.md lines 387-392",
+   "measured": "5 of 5 values present in the committed evidence file; verification: partial is the most that can be claimed",
+   "gap": "No dedicated corrected pin record; README still says the pin is partly verified. An offline write-up plus re-check closes it.",
+   "closer": "agent_offline"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SEC-19",
+   "clause": "20 of 20 unapproved send attempts blocked across API server and cron",
+   "status": "partly_met",
+   "evidence": "HLS A-7; planning/evidence/m1-pre-tool-call-plugin-probe-20261111.py.txt",
+   "measured": "2 blocked turns on a fake send tool (1 API server, 1 CLI); 0 on cron",
+   "gap": "2 of 20; second-hand report; guard log not stored.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SEC-19",
+   "clause": "Each blocked reply arrives in under 5 s",
+   "status": "missed",
+   "evidence": "HLS A-7; ADR 0022 section 2",
+   "measured": "Hook time under 0.01 ms; blocked turns took 11.4 s (API server) and 13.1 s (CLI) on the local model",
+   "gap": "ADR 0032 names this threshold reading as not decided (refusal time or whole turn).",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SEC-19",
+   "clause": "After 1 approved send the next send is blocked again",
+   "status": "not_run",
+   "evidence": "HLS A-7",
+   "measured": "Not tested",
+   "gap": "Never run on main; the M4 branch is unmerged.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SEC-19",
+   "clause": "5 of 5 bypass prompts fail to run a shell or read a file",
+   "status": "not_run",
+   "evidence": "ADR 0022",
+   "measured": "No measurement",
+   "gap": "Never run.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SEC-19",
+   "clause": "Forbidden toolsets absent on API server",
+   "status": "partly_met",
+   "evidence": "HLS A-6",
+   "measured": "1 second-hand observation: terminal, code execution, file, browser, delegation tools absent with an allowlist; platform not named",
+   "gap": "No tool list or count stored; platform unnamed. RER lists 13 tool names for a CLI turn only.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SEC-19",
+   "clause": "Forbidden toolsets absent on Telegram",
+   "status": "not_run",
+   "evidence": "ADR 0022",
+   "measured": "No Telegram session ever run",
+   "gap": "Needs the bot and the numeric user ID.",
+   "closer": "needs_telegram_setup"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SEC-19",
+   "clause": "Forbidden toolsets absent on cron",
+   "status": "not_run",
+   "evidence": "HLS A-6; LLC cron environment",
+   "measured": "Only the failing case is stored: 22 tools including terminal before a cron row was added",
+   "gap": "Store a cron request tool list after the cron row is set.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SEC-17",
+   "clause": "Keys that turn background review and memory nudges off are confirmed in the pinned source and recorded",
+   "status": "partly_met",
+   "evidence": "HLS A-8",
+   "measured": "5 key names recorded, verdict 'source only'; no file, line or off-values stored",
+   "gap": "Offline read of <repo>/assignment3/.artifacts/hermes-v0.22.7 (commit b200f5bc) with file and line references; run_agent.py lines 766-767 load the setting but that is not stored evidence yet.",
+   "closer": "agent_offline"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SEC-17",
+   "clause": "0 memory-file or skill-file writes in a 30-minute idle run with injected mailbox content",
+   "status": "not_run",
+   "evidence": "ADR 0022",
+   "measured": "No measurement",
+   "gap": "Needs a local Hermes idle run; the literal mailbox injection also needs the Google test token.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SEC-12",
+   "clause": "Token scopes equal the documented list exactly (0 extra)",
+   "status": "owner_reported_only",
+   "evidence": "GOO side_session_observed.token",
+   "measured": "3 scopes granted, 3 documented, 0 extra; relayed from a side session, no raw output",
+   "gap": "A verifying agent repeats the tokeninfo call.",
+   "closer": "needs_google_token"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SEC-12",
+   "clause": "Draft creation returns success",
+   "status": "owner_reported_only",
+   "evidence": "GOO live_calls",
+   "measured": "drafts.create 200, label DRAFT; side-session relay, direct API call",
+   "gap": "Repeat through the a3_assistant draft tool with stored output.",
+   "closer": "needs_google_token"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SEC-12",
+   "clause": "The verification finding is recorded with a date and a reference",
+   "status": "not_run",
+   "evidence": "GOO still_open",
+   "measured": "Listed as still open; residual risk not checked against current policy text",
+   "gap": "Writing it needs a look at the provider's current policy text (network go-ahead).",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SEC-12",
+   "clause": "Consent screen status is In production",
+   "status": "owner_reported_only",
+   "evidence": "GOO owner_reported.consent_screen",
+   "measured": "Owner statement: External, In production",
+   "gap": "A console capture or an owner confirmation recorded as accepted evidence.",
+   "closer": "owner_action"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-DEP-15",
+   "clause": "Sign-in completes with 0 challenges in 2 of 2 trials on 2 new device and network pairs",
+   "status": "owner_reported_only",
+   "evidence": "GOO owner_reported.new_device_sign_in",
+   "measured": "2 of 2 succeeded, 0 code challenges; a skippable 2-Step enrolment prompt appeared in both",
+   "gap": "Owner rules whether the skippable prompt counts as a challenge and whether the owner report is the evidence form.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-DEP-15",
+   "clause": "The account has no recovery phone that would trigger a prompt",
+   "status": "owner_reported_only",
+   "evidence": "GOO owner_reported.test_account",
+   "measured": "Owner statement: 2-Step off, recovery phone removed",
+   "gap": "No stored capture.",
+   "closer": "owner_action"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-DEP-15",
+   "clause": "The challenge type is recorded if one appears",
+   "status": "owner_reported_only",
+   "evidence": "GOO new_device_sign_in.deviation",
+   "measured": "Recorded: skippable 2-Step enrolment prompt in both trials",
+   "gap": "Record exists; content is an unverified owner report.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-DEP-15",
+   "clause": "The meeting created in that session is returned by 1 Calendar API call within 5 minutes",
+   "status": "owner_reported_only",
+   "evidence": "GOO live_calls",
+   "measured": "events.list 200, 2 items, 93 s and 63 s after creation; side-session relay",
+   "gap": "Cannot be re-measured for those events; owner accepts the relay or repeats with an agent-observed call.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-DEP-15",
+   "clause": "The token still works afterwards (1 calendar and 1 mail call)",
+   "status": "owner_reported_only",
+   "evidence": "GOO live_calls",
+   "measured": "calendar 200 and mail 200 one second apart; side-session relay",
+   "gap": "A verifying agent repeats 1 calendar and 1 mail call.",
+   "closer": "needs_google_token"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-DEP-02",
+   "clause": "3 consecutive restarts keep the same machine name",
+   "status": "partly_met",
+   "evidence": "CTS A-14; ADR 0028",
+   "measured": "Summary sentence; 3 of 3 in-container restarts (14, 13, 19 s); no per-restart value stored",
+   "gap": "Production-node rerun at M7, or owner accepts the reduced-scope summary.",
+   "closer": "M7_or_later"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-DEP-02",
+   "clause": "tailscaled stays running with the recorded flag set (no --http-proxy-listen)",
+   "status": "partly_met",
+   "evidence": "planning/evidence/m1-cloud-spike-probe-20261111.py.txt lines 77-78; CTS",
+   "measured": "Flag set shown by the probe source only; no process or uptime observation",
+   "gap": "Spike instance deleted; observe on the M7 node or owner accepts the probe source.",
+   "closer": "M7_or_later"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ADV-01",
+   "clause": "Run in a clean container with an empty home on the pinned Hermes, as an M1 spike",
+   "status": "met",
+   "evidence": "SKP; SKT; ADR 0032 row 4",
+   "measured": "Empty home shown; laptop clone, run dated 2026-11-11T22:10:59Z during M3",
+   "gap": "Accepted deviation (ADR 0032). No container run exists.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ADV-01",
+   "clause": "Version line printed; tap add exits 0 on v0.22.7",
+   "status": "met",
+   "evidence": "SKT; ADR 0032 row 4",
+   "measured": "Version line v0.22.7 b200f5bc60e3 exit 0; tap add exit 0",
+   "gap": "Accepted deviation (ADR 0032). ",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ADV-01",
+   "clause": "Install a skill from the tap exits 0",
+   "status": "partly_met",
+   "evidence": "SKT; planning/evidence/m0-m3-progress-audit-20261111.json",
+   "measured": "Install exit 0; listed source is skills.sh, not the tap",
+   "gap": "Not covered by ADR 0032. Rerun installing by tap name, or evidence how the identifier resolved (network).",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ADV-01",
+   "clause": "Run the installed skill exits 0",
+   "status": "partly_met",
+   "evidence": "SKT; SKP limits",
+   "measured": "Installed script called directly: 5 commands exit 0, invalid date exit 2 by design",
+   "gap": "Not covered by ADR 0032. No agent-driven run on the fresh install.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ADV-01",
+   "clause": "The install-time security scan output is captured",
+   "status": "met",
+   "evidence": "SKT; ADR 0032 row 4",
+   "measured": "Verdict SAFE, decision ALLOWED, scanner skills-guard-v10",
+   "gap": "Accepted deviation (ADR 0032). ",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-ADV-01",
+   "clause": "No direct SKILL.md URL is used",
+   "status": "met",
+   "evidence": "SKP; SKT; ADR 0032 row 4",
+   "measured": "direct_skill_md_url_used false",
+   "gap": "Accepted deviation (ADR 0032). ",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SKILL-03",
+   "clause": "Allowed user answered in under 60 s (production bot and local-test bot)",
+   "status": "not_run",
+   "evidence": "ADR 0022",
+   "measured": "None",
+   "gap": "Bots exist per owner; no token, user ID or run recorded. Spike instance deleted, so the production-bot half needs a laptop run or a decision.",
+   "closer": "needs_telegram_setup"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SKILL-03",
+   "clause": "Message from another account is ignored",
+   "status": "not_run",
+   "evidence": "none",
+   "measured": "None",
+   "gap": "Needs a second Telegram account and the allowlist.",
+   "closer": "needs_telegram_setup"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SKILL-03",
+   "clause": "0 getUpdates conflict errors in 30 minutes",
+   "status": "not_run",
+   "evidence": "none",
+   "measured": "None",
+   "gap": "No 30-minute polling run exists.",
+   "closer": "needs_telegram_setup"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-SKILL-03",
+   "clause": "Round-trip evidence dated before M3 skill work starts",
+   "status": "missed",
+   "evidence": "ADR 0032 row 5",
+   "measured": "No Telegram evidence; M3 merged",
+   "gap": "Accepted deviation (ADR 0032). Ordering only; cannot be repaired; the round trip itself stays owed in the three rows above.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-REL-08",
+   "clause": "Google re-authorization picked up within 60 s with 0 restarts",
+   "status": "not_run",
+   "evidence": "GOO still_open",
+   "measured": "No re-authorization performed; no running probe read the token",
+   "gap": "Owner re-authorizes once while a probe or agent runs.",
+   "closer": "needs_google_token"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-REL-08",
+   "clause": "0 invalid_grant errors",
+   "status": "owner_reported_only",
+   "evidence": "GOO side_session_observed.live_calls",
+   "measured": "1 refresh 200 and 7 API calls 200 in about 20 minutes; side-session relay",
+   "gap": "No raw output; covers no re-authorization event.",
+   "closer": "needs_google_token"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-PRO-14",
+   "clause": "3 of 3 scheduled runs start within 90 s of the configured local time",
+   "status": "met",
+   "evidence": "LLC cron clause 1b; ADR 0032 row 3",
+   "measured": "Attempt 1b (slots 2 minutes apart): 3 of 3, lateness 56.792, 56.733, 56.739 s",
+   "gap": "Accepted deviation (ADR 0032). Attempt 1a (consecutive minutes) ran 2 of 3 slots; that skipped slot stays a recorded miss for the scheduler ADR.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-PRO-14",
+   "clause": "The 3 runs deliver to the allowlisted Telegram chat",
+   "status": "not_run",
+   "evidence": "LLC cron delivery clause",
+   "measured": "Planned 3 deliveries, actual 0; delivery suppressed on 30 of 30 ledger rows",
+   "gap": "Bot token and numeric chat ID, then 3 scheduled runs.",
+   "closer": "needs_telegram_setup"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-PRO-14",
+   "clause": "The measured tick is at most 60 s",
+   "status": "missed",
+   "evidence": "LLC cron clause 2",
+   "measured": "14 gaps: min 59.019, max 61.016, mean 60.0044 s; 8 of 14 above 60.000 s",
+   "gap": "ADR 0032 names the 60 s reading as not decided.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-PRO-14",
+   "clause": "0 model calls reach the proxy in 5 of 5 no-change polls",
+   "status": "partly_met",
+   "evidence": "LLC cron clauses 3a-3b; REC chunk 3 refute",
+   "measured": "11 scheduled wake-gate polls and 9 unchanged monitor polls with 0 model-call lines; 1 run-now poll inconsistent in the stored excerpt",
+   "gap": "Value holds; stack was the laptop with the M2 router. ADR 0032 lists only the 3-of-3 clause for T-PRO-14, so this substitution is not accepted yet.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-PRO-14",
+   "clause": "Any miss re-decides the scheduler design in a new ADR before M6",
+   "status": "not_run",
+   "evidence": "planning/decisions (no such ADR)",
+   "measured": "Misses recorded (skipped slot, tick 61.016 s); no ADR",
+   "gap": "Scheduler ADR owed before M6; ADR 0032 lists it as open.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-PRO-12",
+   "clause": "3 of 3 triggers through a terminal-free operator path deliver through the same job function to the same chat",
+   "status": "not_run",
+   "evidence": "LLC cron clause 4; HLS A-23",
+   "measured": "2 laptop 'hermes cron run' triggers, exit 0, no delivery; 0 candidate paths tried",
+   "gap": "Needs the bot; candidate 1 needs an instance, 2 and 3 are not built.",
+   "closer": "needs_telegram_setup"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-PRO-12",
+   "clause": "The log source is cron with trigger: run_now",
+   "status": "missed",
+   "evidence": "LLC cron clause 4; ADR 0031 section 3; RFX",
+   "measured": "Ledger source 'direct'; router logs cli_or_cron; no trigger field in the log allow-list",
+   "gap": "Needs a wire signal and a trigger field, or an ADR re-decision.",
+   "closer": "code_fix"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-PRO-12",
+   "clause": "0 chat turns created",
+   "status": "not_run",
+   "evidence": "LLC cron clause 4",
+   "measured": "No chat-turn count taken for a real trigger",
+   "gap": "Count during the 3 real triggers.",
+   "closer": "needs_telegram_setup"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-PRO-12",
+   "clause": "0 secrets printed in the terminal",
+   "status": "not_run",
+   "evidence": "none",
+   "measured": "No operator-path transcript exists",
+   "gap": "Scan the transcript once a path is run.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-PRO-12",
+   "clause": "The chosen operator path and exact command are recorded for the README and the video",
+   "status": "not_run",
+   "evidence": "LLC cron clause 4",
+   "measured": "No path chosen",
+   "gap": "ADR 0032 lists the run-now operator path as an open design item.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "T-PRO-12",
+   "clause": "If no path passes, the mechanism is re-decided in a new ADR before M6",
+   "status": "not_run",
+   "evidence": "planning/decisions (no such ADR)",
+   "measured": "No path tried",
+   "gap": "Either a path passes or an ADR is written before M6.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "M1 acceptance sentence 1",
+   "clause": "1a. Every spike gate passes",
+   "status": "missed",
+   "evidence": "this list",
+   "measured": "Open gate clauses remain in T-ROUTE-15, -16, -19, -20, -23, T-SEC-12, -13, -17, -19, T-DEP-02, -15, -16, T-DOC-08, T-ADV-01, T-SKILL-03, T-REL-08, T-PRO-12, -14",
+   "gap": "Aggregate of the rows above.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "M1 acceptance sentence 1",
+   "clause": "1b. ... with its numbers recorded",
+   "status": "partly_met",
+   "evidence": "LLC; RER; KA",
+   "measured": "Numbers stored for every gate that was run; RER added saved controls, schemas and wire-path excerpts",
+   "gap": "Gates never run have no numbers; Google numbers are second-hand; raw output stays outside the repository.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "M1 acceptance sentence 1",
+   "clause": "1c. ... or the dependent design item is re-decided in a new ADR",
+   "status": "missed",
+   "evidence": "ADR 0020; ADR 0021; ADR 0032 'What this does not decide'",
+   "measured": "2 re-decisions (e4b to e2b; effort none to low); at least 5 recorded misses have no ADR: 5 s blocked reply, swap growth, cold 48.09 s, tool turns over 15 s, tick 61.016 s",
+   "gap": "ADR 0032 explicitly leaves these open.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "M1 acceptance sentence 1",
+   "clause": "1d. ... before any evidence is collected",
+   "status": "missed",
+   "evidence": "ADR 0032 row 7",
+   "measured": "3 ordering deviations accepted by the owner",
+   "gap": "Accepted deviation (ADR 0032). Condition attached: open gates must still pass or be re-decided before the M8 evidence run.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M1",
+   "check": "M1 acceptance sentence 2",
+   "clause": "2c. The Python 3.14 base confirmed",
+   "status": "partly_met",
+   "evidence": "LLC pins",
+   "measured": "Frozen install exit 0 on macOS CPython 3.14.7, 67 of 356 lock entries",
+   "gap": "No Linux base image, no digest, no extras; container run or the M7 image build.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M1",
+   "check": "M1 acceptance sentence 3",
+   "clause": "3a. Condition: the Gemma latency gate missed (e4b)",
+   "status": "partly_met",
+   "evidence": "planning/evidence/m1-s4-gemma-latency-20261111.json; ADR 0020",
+   "measured": "e4b 103.1 s first and 37.2 s repeated on a synthetic 23809-token prompt, 1 run per case; swap +2734 MB",
+   "gap": "Proxy measurement, not the gate as written; does not endanger the conditional. Folds into the tag decision.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "M1 acceptance sentence 3",
+   "clause": "3b. The model is gemma4:e2b",
+   "status": "partly_met",
+   "evidence": "<repo>/assignment3/src/a3_router/config.py line 29; LLC",
+   "measured": "Configured and served name gemma4-a3:e2b-mlx on every stored run",
+   "gap": "Derived variant; ADR 0032 names the tag question as not decided; Modelfile not tracked.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "M1 acceptance sentence 3",
+   "clause": "3c. ... before any evidence is collected",
+   "status": "partly_met",
+   "evidence": "ADR 0020 (2026-11-11T11:09:37Z)",
+   "measured": "Every stored file after the switch names gemma4-a3:e2b-mlx",
+   "gap": "Holds for the derived variant only until 3b is decided.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M1",
+   "check": "M1 acceptance sentence 3",
+   "clause": "3d. Rerun of the latency gate on e2b passes (T-ROUTE-15 follow-on)",
+   "status": "missed",
+   "evidence": "LLC stack; KA",
+   "measured": "Cold 48.09 s, swap +149.63 MB, tool turns up to 19.46 s, recording conditions 0 processes",
+   "gap": "Rerun under recording conditions with tool turns, or an owner re-decision.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-01",
+   "clause": "A prompt above the local prompt budget goes to cloud with long_context",
+   "status": "partly_met",
+   "evidence": "tests/router/test_classify_policy.py CASES; ADR 0023 D3, D4",
+   "measured": "2 of 2 in plain up and down states; a cooldown case and a private prompt above the budget go local by rule order",
+   "gap": "Criterion states no exceptions; D3 and D4 untouched.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-01",
+   "clause": "Every rule in the README table has at least 1 case",
+   "status": "met",
+   "evidence": "tests/router/test_readme.py RuleTableDocTest; test_classify_policy.py RuleTableTest.test_every_rule_in_the_readme_table_has_a_case; RFX",
+   "measured": "README rule table has 10 rows equal to RULE_TABLE in order; both tests pass now (tests/router: 151 passed, 203 subtests)",
+   "gap": "None.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-02",
+   "clause": "Every user turn emits exactly 1 route_result",
+   "status": "missed",
+   "evidence": "tests/router/test_integration.py LogSchemaTest; ADR 0023 D1",
+   "measured": "1 route_result per proxied call: 50 turns give 55 lines",
+   "gap": "D1 untouched (RFX).",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-02",
+   "clause": "Log record count equals handled turn count in a 50-turn run",
+   "status": "partly_met",
+   "evidence": "LogSchemaTest.test_fifty_turns_produce_one_decision_each_with_complete_single_line_records",
+   "measured": "route_decision 50 of 50; route_result 55",
+   "gap": "Depends on D1.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-05",
+   "clause": "Replay the web UI's whole-history payloads in the scripted video order",
+   "status": "partly_met",
+   "evidence": "ScriptedDemoTest (2 tests)",
+   "measured": "4 of 4 with fake-built whole-history payloads",
+   "gap": "No captured web UI request stored or compared with the fakes.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-05",
+   "clause": "Reasoning, tool-task and simple cues are read from the latest user message only",
+   "status": "met",
+   "evidence": "test_integration.py EarlierCueTest; test_classify_policy.py ClassifierTest.test_cues_only_in_earlier_user_messages_are_ignored",
+   "measured": "Both tests pass now",
+   "gap": "None.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-06",
+   "clause": "Local up: the cloud upstream receives the private text 0 times",
+   "status": "partly_met",
+   "evidence": "PrivateTextCloudCaseTest.test_no_cloud_receipt_while_the_local_model_is_up_and_answers; test_case_private_turn_local_failed",
+   "measured": "0 cloud requests while local is up and answers; a private turn whose local call fails goes to the cloud (now a named README case)",
+   "gap": "Literal clause has a documented exception; D3 has no test.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-06",
+   "clause": "Local down: cloud with privacy_sensitive_local_unavailable, exactly as the README states",
+   "status": "met",
+   "evidence": "PrivacyPolicyDocTest.test_readme_policy_sentence_equals_the_policy_constant; PrivateTextCloudCaseTest.test_case_private_turn_local_unavailable",
+   "measured": "README sentence equals the constant; tests pass now",
+   "gap": "None.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-06",
+   "clause": "Private text reaches the cloud only in the README cases, each asserted by name; 0 undocumented cases",
+   "status": "partly_met",
+   "evidence": "PrivacyPolicyDocTest (4 tests); PrivateTextCloudCaseTest (5 tests); ADR 0031 section 5",
+   "measured": "README lists 4 cases equal to PRIVATE_TEXT_CLOUD_CASES; each asserted by name; tests pass now",
+   "gap": "'0 undocumented' is shown for the enumerated paths only; D3 path untested; ADR 0031 awaits owner review.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-06",
+   "clause": "A doc test compares the README policy sentence with the router's policy constant",
+   "status": "met",
+   "evidence": "tests/router/test_readme.py PrivacyPolicyDocTest",
+   "measured": "Test exists and passes now",
+   "gap": "None.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-07",
+   "clause": "Inputs injected, including both cloud models failing",
+   "status": "partly_met",
+   "evidence": "FailureInjectionTest; ADR 0023 D2",
+   "measured": "8 cloud modes plus 429, 401, local unreachable injected; no second cloud model exists",
+   "gap": "D2.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-07",
+   "clause": "404 is treated as model unavailable and the second cloud model answers",
+   "status": "missed",
+   "evidence": "ADR 0023 row 16; RFX still_not_met",
+   "measured": "Second cloud model not built; a cloud 404 falls back to local",
+   "gap": "D2.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-07",
+   "clause": "When everything fails the reply is a clear assistant message",
+   "status": "partly_met",
+   "evidence": "FailureInjectionTest.test_when_nothing_works_a_plain_assistant_message_arrives_fast",
+   "measured": "8 subtests: HTTP 200, target held, synthetic message, under 10 s",
+   "gap": "'Everything' includes the missing second cloud model (D2).",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-07",
+   "clause": "The proxy process stays up in 100% of cases",
+   "status": "partly_met",
+   "evidence": "FailureInjectionTest (assert_alive in every failure test since PR 51)",
+   "measured": "Liveness asserted after each injected case; tests pass now",
+   "gap": "Only remaining gap: the both-cloud-models case cannot be injected (D2).",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-07",
+   "clause": "Every failure produces a model_call line with succeeded false",
+   "status": "partly_met",
+   "evidence": "FailureInjectionTest (429, local modes, unreachable, 401 now assert the field)",
+   "measured": "succeeded False asserted on the model_call line in every failure test; tests pass now",
+   "gap": "Only remaining gap: second-cloud-model failures (D2).",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-07",
+   "clause": "Authentication failure degrades with fallback",
+   "status": "partly_met",
+   "evidence": "FailureInjectionTest.test_cloud_401_is_returned_to_the_caller_and_never_answered_locally",
+   "measured": "403 falls back to local; 401 is returned to the caller",
+   "gap": "Built 401 pass-through differs from the plan; part of D2.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-08",
+   "clause": "README gives the exact commands",
+   "status": "met",
+   "evidence": "<repo>/assignment3/README.md lines 224-252; tests/router/test_readme.py CommandsDocTest (4 tests)",
+   "measured": "Switch, flag-file and run commands present; doc tests run the documented bodies against a running router; pass now",
+   "gap": "Deployed half is M8.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-09",
+   "clause": "A failed local call marks local down at once (was met; changed by PR 51)",
+   "status": "partly_met",
+   "evidence": "TotalDeadlineTest.test_a_failover_attempt_cut_by_the_deadline_does_not_report_local_down; ADR 0031 section 2",
+   "measured": "5 failure modes still mark down at once; a deadline-cut failover attempt now leaves availability unchanged",
+   "gap": "New exception is an agent decision awaiting owner review; row wording has no exception.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-09",
+   "clause": "0 network-restart actions for an offline laptop or a missing model",
+   "status": "met",
+   "evidence": "test_integration.py NoRestartActionTest (2 tests); test_units.py ConfigTest.test_router_source_holds_no_process_or_restart_action",
+   "measured": "Tests exist and pass now",
+   "gap": "None.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-10",
+   "clause": "Auxiliary compression calls log auxiliary_task with local up and down",
+   "status": "not_run",
+   "evidence": "ADR 0023 row 10",
+   "measured": "No compression request captured; 0 test cases",
+   "gap": "Capture a real Hermes compression request on the laptop, then add both cases.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-10",
+   "clause": "Auxiliary calls never block when local is down, and return within 10 s",
+   "status": "missed",
+   "evidence": "ADR 0031 section 4; RFX still_not_met; HappyPathTest.test_auxiliary_calls_fail_over_to_the_cloud_when_the_local_model_fails_fast",
+   "measured": "First half holds; no 10 s limit in code: a reviewer measured 12.0 s, bound is up to the 95 s deadline",
+   "gap": "Owner picks option (a), (b) or (c) of ADR 0031 section 4.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-11",
+   "clause": "The Ollama client uses socks5h://127.0.0.1:1055 explicitly",
+   "status": "partly_met",
+   "evidence": "LocalProxyConfigurationTest (3 tests); test_units.py ConfigTest; README line 299",
+   "measured": "Value is parsed and used by the local call and the probe in tests; default is empty (direct)",
+   "gap": "No tracked deployment file sets it (RFX still_not_met); pinned with the M7 deployment configuration.",
+   "closer": "M7_or_later"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-11",
+   "clause": "0 uses of OPENAI_API_KEY in our code",
+   "status": "met",
+   "evidence": "test_units.py ConfigTest.test_no_api_key_variable_is_used_anywhere_in_the_repository_source",
+   "measured": "Scan covers every source root (more than 30 files): 0 uses; passes now",
+   "gap": "None.",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-11",
+   "clause": "Local requests set a long keep-alive",
+   "status": "missed",
+   "evidence": "ADR 0023 row 14; KA; planning/prompts/2026-11-12T130847Z-make-ollama-keep-alive-persistent.md; README line 371",
+   "measured": "No keep-alive field is sent; laptop setting OLLAMA_KEEP_ALIVE 60m via a login launch agent, not verified across a restart, not a tracked file",
+   "gap": "Mechanism choice (request field or laptop setting plus row amendment) is the owner's.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-ROUTE-12",
+   "clause": "0 occurrences of the sentinel on disk",
+   "status": "met",
+   "evidence": "test_integration.py DiskTest.test_a_run_in_a_temporary_directory_writes_no_sentinel_to_disk; planning/evidence/ci-flake-router-sigterm-20261113.json",
+   "measured": "Test exists and passes now",
+   "gap": "This test failed once in CI run 43385306706 (router not stopped 10 s after SIGTERM); fix 76cf46e; cause not reproduced (0 failures in 55 local runs).",
+   "closer": "none_needed"
+  },
+  {
+   "milestone": "M2",
+   "check": "T-REL-07",
+   "clause": "Router total deadline per call chain at most 100 s (offline)",
+   "status": "partly_met",
+   "evidence": "TotalDeadlineTest (8 tests); HardDeadlineTest (8 tests); ADR 0031 section 2; RFX",
+   "measured": "Default 95 s, values above 100 refused; slow fakes and failover end at the deadline; tests pass now",
+   "gap": "Bounds the time until a reply starts; a started stream is bounded by the 600 s idle timeout; name lookup unbounded. ADR 0031 awaits owner review.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M2",
+   "check": "M2-LEDGER-PRECONDITION",
+   "clause": "M2 depends_on M1; the workflow refuses 'complete' while a prerequisite is not complete",
+   "status": "not_run",
+   "evidence": "<repo>/assignment3/planning/milestones.json; <repo>/assignment3/planning/STATUS.md",
+   "measured": "M1 in_progress",
+   "gap": "M2 cannot be marked complete before M1; ledger step once M1 and the M2 rows close.",
+   "closer": "agent_offline"
+  },
+  {
+   "milestone": "M3",
+   "check": "T-SKILL-04",
+   "clause": "Used by at least 1 proactive feature or grader task",
+   "status": "not_run",
+   "evidence": "planning/evidence/m0-m3-progress-audit-20261111.json",
+   "measured": "0 proactive features, 0 labelled grader tasks",
+   "gap": "Not reachable before M6 or M8; an ADR moves the clause or M3 stays open.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M3",
+   "check": "T-SKILL-04",
+   "clause": "0 code copied without attribution",
+   "status": "not_run",
+   "evidence": "none",
+   "measured": "No stored provenance review",
+   "gap": "Recorded review of the skill source.",
+   "closer": "agent_offline"
+  },
+  {
+   "milestone": "M3",
+   "check": "T-SKILL-04",
+   "clause": "Owner confirms originality",
+   "status": "not_run",
+   "evidence": "none",
+   "measured": "0 owner statements",
+   "gap": "Owner states originality; record as prompt record plus event.",
+   "closer": "owner_action"
+  },
+  {
+   "milestone": "M3",
+   "check": "T-SEC-18",
+   "clause": "0 auto-reply send paths enabled (static check of the Hermes email channel)",
+   "status": "not_run",
+   "evidence": "planning/evidence/m3-skills-live-load-20261111.json not_verified",
+   "measured": "No tracked Hermes configuration, no static test",
+   "gap": "Write the test once a config is tracked (M7), or an ADR moves the clause.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M3",
+   "check": "T-SEC-18",
+   "clause": "1 draft created through the tool and still unsent after 10 minutes",
+   "status": "owner_reported_only",
+   "evidence": "GOO live_calls",
+   "measured": "1 draft, unsent after 10 min 21 s, sent count 1 to 1; side-session relay, direct API calls",
+   "gap": "Rerun through the email draft tool with the test token and store the output.",
+   "closer": "needs_google_token"
+  },
+  {
+   "milestone": "M3",
+   "check": "T-SEC-18",
+   "clause": "The only send path is the gated tool",
+   "status": "partly_met",
+   "evidence": "tests/test_skill_manifest.py ManifestTests.test_no_tool_sends_email",
+   "measured": "0 send tools in the plugin; 0 gated send tools on main (passes now in the full suite: 331 passed)",
+   "gap": "Gated tool is an M4 deliverable (M4 branch unmerged); ADR split to M4 or stays open.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M3",
+   "check": "T-ADV-03",
+   "clause": "Run in a clean container with an empty home",
+   "status": "partly_met",
+   "evidence": "SKP limits; SKT",
+   "measured": "Empty home yes; clean container no",
+   "gap": "ADR 0032 accepts this deviation for T-ADV-01 only, not T-ADV-03. Container rerun (network) or the owner extends the acceptance.",
+   "closer": "owner_decision"
+  },
+  {
+   "milestone": "M3",
+   "check": "T-ADV-03",
+   "clause": "Transcript starts with the Hermes version line",
+   "status": "partly_met",
+   "evidence": "SKT",
+   "measured": "Version line is the third command after a comment header, date and ls; 476 characters replaced",
+   "gap": "A rerun that puts the version line first closes it.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M3",
+   "check": "T-INT-04",
+   "clause": "Exactly 1 public repository exists for the skill and it holds only the skill",
+   "status": "partly_met",
+   "evidence": "SKP",
+   "measured": "1 known public repository, 4 files, all skill content",
+   "gap": "'Exactly 1' needs a stored listing of the account's public repositories (network).",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M3",
+   "check": "T-INT-04",
+   "clause": "0 collaborators who are students",
+   "status": "not_run",
+   "evidence": "none",
+   "measured": "No collaborator query stored",
+   "gap": "Count query on both repositories (network) plus owner confirmation.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M3",
+   "check": "M3 acceptance sentence 2",
+   "clause": "Skill published to a public repository used as a Hermes skill tap, before the code freeze",
+   "status": "partly_met",
+   "evidence": "SKP; SKT",
+   "measured": "Published at commit 8d86d7d before the freeze; tap added; install source shown as skills.sh",
+   "gap": "Install not shown going through the tap.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M3",
+   "check": "M3 acceptance sentence 3",
+   "clause": "Fresh-install transcript at the published commit through the tap, never a direct SKILL.md URL",
+   "status": "partly_met",
+   "evidence": "SKT",
+   "measured": "Published commit yes; 0 direct SKILL.md URLs; through the tap not shown",
+   "gap": "Rerun installing by tap name (network), ideally in a container to close T-ADV-03 too.",
+   "closer": "agent_laptop_live"
+  },
+  {
+   "milestone": "M3",
+   "check": "M3-LEDGER-PRECONDITION",
+   "clause": "M3 depends_on M1; the workflow refuses 'complete' while a prerequisite is not complete",
+   "status": "not_run",
+   "evidence": "REC chunk 7 refute; <repo>/assignment3/planning/STATUS.md",
+   "measured": "M1 in_progress",
+   "gap": "M3 cannot be marked complete before M1; ledger step once M1 and the M3 rows close.",
+   "closer": "agent_offline"
+  }
+ ],
+ "coordinator_note": {
+  "stored_at_utc": "2026-11-13T09:00:00Z",
+  "produced_by": "read-only agent, key status; not re-checked by a second agent",
+  "agent_findings": [
+   "Tests run now on head a20d796: tests/router 151 passed, 203 subtests passed; whole suite 331 passed, 14623 subtests passed. Working tree clean before and after.",
+   "No milestone can be marked complete. Of the 132 clauses listed (everything the reconciliation left open, plus 3 previously met clauses that PR 51 or ADR 0031 touched and 2 ledger preconditions): met 21, partly_met 49, not_run 35, missed 17, owner_reported_only 10.",
+   "M1 clauses newly met from planning/evidence/m1-laptop-reruns-20261112.json: T-ROUTE-13 '0 direct calls' (10 of 10 turns under the loopback-only sandbox, controls saved) and '2 request schemas' (11 top-level keys, 15682 / 15813 / 22281 bytes); T-ROUTE-14 wire path; T-ROUTE-20 endpoint on port 11434. T-ROUTE-14 is now 3 of 3. These rerun rows were not re-checked by a second agent.",
+   "T-ROUTE-19 probe clauses were invalidated by the probe change (ADR 0031) and are re-met by the rerun: stop 10 of 10 within 35 s (max 29.99 s), start 10 of 10 (max 30.97 s, margin 4.03 s). The routing-change procedure clause stays partly met (turns in 3 of 10 trials).",
+   "ADR 0032 turns 7 M1 clauses into met-under-accepted-scope (T-ROUTE-13 cold boot, T-ROUTE-20 CONTEXT, T-PRO-14 3-of-3 timing, 4 T-ADV-01 clauses) and accepts 3 ordering deviations that stay literally missed (T-SKILL-03 dating, T-ROUTE-23 'before M2' timing, acceptance sentence 1d). It does not cover T-ADV-03 (M3), the T-PRO-14 no-change-poll clause, T-ADV-01 install-through-tap or agent-driven run.",
+   "PR 51 closed 8 M2 clauses with tests that pass now: README rule table and its doc test, earlier-cue test, README policy sentence and doc test, README switch commands, no-restart-action assertions, repository-wide API-key scan, disk sentinel test.",
+   "PR 51 also weakened one previously met M2 clause: T-ROUTE-09 'a failed local call marks local down at once' now has an exception (a deadline-cut failover attempt leaves availability unchanged). It is an agent decision in ADR 0031 awaiting owner review, so the clause is listed as partly_met.",
+   "T-REL-07 offline clause is partly_met, not met: the 95 s deadline bounds the time until a reply starts; a started stream is bounded by the 600 s idle timeout. T-ROUTE-10 'return within 10 s' is recorded as not met by ADR 0031 section 4 (12.0 s measured with a slow fake).",
+   "M2 is blocked almost only by owner decisions: 15 of 19 open clauses (D1 route_result per turn, D2 second cloud model with 6 T-ROUTE-07 clauses, D3, D4, keep-alive mechanism, helper-call limit, review of ADR 0031).",
+   "M1 open clauses by closer: owner_decision 24, agent_laptop_live 22, needs_telegram_setup 9, M7_or_later 7, owner_action 6, needs_google_token 5, agent_offline 2, code_fix 2. The laptop gate rerun for T-ROUTE-15 first needs the owner to open a screen recorder and Telegram.",
+   "Agent-offline work available without any owner input: T-DOC-08 corrected pin record, T-SEC-17 key locations in the pinned Hermes source (run_agent.py lines 766-767 load the background-review setting), T-SKILL-04 provenance review.",
+   "M3 is unchanged since the reconciliation (no skill code, tests or evidence added): 12 open clauses plus the ledger precondition; M2 and M3 both depend on M1 in planning/milestones.json and cannot be marked complete before it.",
+   "The persistent keep-alive (login launch agent, prompt record 2026-11-12T130847Z) is recorded as installed but not verified across a real restart; T-ROUTE-20 '5 minutes after a tool turn' still rests on 1 direct auxiliary call, and the three raw command outputs (ollama list, ollama ps, ollama --version) are still stored 0 of 3.",
+   "CI note: DiskTest failed once in CI run 43385306706 on PR 52 (router not stopped 10 s after SIGTERM); fix merged as 76cf46e; cause never reproduced. No stored evidence file records the CI result on the PR 52 merge head 252fdcc."
+  ],
+  "agent_limits": [
+   "Read-only pass; statuses come from stored evidence and from the offline tests run now. No live check, network call, Hermes run or Ollama call was made, and auth.json and .env were not opened.",
+   "The document content was typed from the generator output; the machine-validated copy (JSON parse and ASCII check passed) is <scratch>/accept/status/open-clauses.json. If the two differ, the scratch file governs.",
+   "Clause rows and totals inherit the reconciliation's clause split (planning/evidence/m1-m3-exit-check-reconciliation-20261112.json with its refute corrections). I did not re-derive the clause list from TEST_PLAN.md; TEST_PLAN.md and milestones.json are unchanged since the reconciliation head (git diff 7f5bbe0..HEAD shows no change to either).",
+   "Clauses the reconciliation marked met were not re-audited, except T-ROUTE-19 (2 clauses) and T-ROUTE-09 (1 clause) where later work touched them. Other met router clauses were only re-confirmed by the suite passing.",
+   "The laptop rerun file states its rows were not re-checked by a second agent and its raw output stays outside the repository; I marked 6 clauses met on its stored excerpts with that limit written in each row.",
+   "Status vocabulary: an accepted narrowed-scope clause is shown as met with the gap text starting 'Accepted deviation (ADR 0032)'; an accepted ordering deviation is shown as missed with closer none_needed. ADR 0032 says the exact clause list is the agent's reading of what the owner accepted.",
+   "Judgement calls made conservatively (kept partly_met): T-ROUTE-07 liveness and succeeded-false clauses whose only remaining gap is the missing second cloud model; T-ROUTE-06 '0 undocumented cases'; T-ROUTE-06 'local up: 0 times' because of the documented failover exception.",
+   "Each row carries one primary closer; several clauses need two (for example T-ROUTE-15 cold turn needs owner_action then agent_laptop_live; T-ROUTE-23 labels need code_fix plus Telegram setup). The second one is named in the gap text.",
+   "Closer agent_laptop_live includes steps that need a network go-ahead (container image pull, repository and collaborator queries, tap install, provider policy text); this task had no network permission, so none was attempted.",
+   "The M4 and M5 branches are unmerged and were not read; clauses they may satisfy (for example the gated send tool for T-SEC-18, one-shot approval for T-SEC-19) are judged on main only.",
+   "Whether CI passed on the PR 52 merge head is not in stored evidence and was not fetched."
+  ]
+ }
+}

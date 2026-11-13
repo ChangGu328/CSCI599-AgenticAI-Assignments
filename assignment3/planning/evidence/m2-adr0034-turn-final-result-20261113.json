@@ -1,0 +1,80 @@
+{
+  "title": "ADR 0034 item D1: the routing proxy writes exactly one route_result per user turn",
+  "recorded_at_utc": "2026-11-13T11:19:51Z",
+  "adr_item": "ADR 0034 item D1, option A of ADR 0033",
+  "branch": "a3/m1-m3-acceptance",
+  "started_from_revision": "8d4a41c",
+  "built": [
+    "src/a3_router/upstreams.py: TurnEndScanner reads every relayed reply (SSE stream or JSON body) and reports whether it completed and holds no tool call the caller has to run. It parses only events that name response.output_item.* or response.completed, reads the item type and the response status, and keeps no text. CLIENT_TOOL_CALL_TYPES lists the six item types that keep a turn open. UpstreamResponse.ends_turn exposes the verdict.",
+    "src/a3_router/state.py: OpenTurn and the RouterState methods open_turn, join_turn, leave_turn, take_idle_turns, take_open_turns, open_turn_count hold every turn that has a route_decision and no route_result yet, keyed by requestId, behind the existing lock and on the injectable state clock. leave_turn hands a turn out for logging exactly once. TurnFlusher is the background thread that calls the idle flush.",
+    "src/a3_router/service.py: a relayed call ends the turn only when it succeeded and ends_turn is true; the synthetic unavailable message always ends the turn. Only then the single route_result is written, with turnFinal true. Earlier calls of the turn write model_call only. A cloud 401, a client disconnect and a reply that broke off after it started leave the turn open. flush_idle_turns writes a route_result with turnFinal false, succeeded false and errorKind turn_idle_flush for a turn with no call in flight and none for the idle limit; it runs in the flush thread and also at the start of every new turn. stop() ends the thread and closes every open turn with errorKind router_stopping.",
+    "src/a3_router/service.py: the route_result line now describes the turn: target, servedModel and reason of the last call, callIndex = number of calls of the turn, latencyMs = arrival of the first call to the close of the turn, failover = true when any call of the turn was answered by the other backend. model_call lines gained callIndex, pinned, stream and (answered calls) failover, so nothing the per-call route_result used to carry is lost. Counters turns_final, turns_flushed, calls_after_turn_closed, requests_finished appear in /health; openTurns in /admin/state.",
+    "src/a3_router/server.py: RouterServer starts the flush thread after binding and server_close() calls service.stop(), so SIGTERM (via __main__) and every test harness flush on stop. src/a3_router/config.py: setting A3_TURN_IDLE_FLUSH_SECONDS, default 300, range 0.05 to 86400, bad value replaced by the default and reported.",
+    "README.md: new subsection 'Log lines of a turn' (lines per turn, fields of the turn-final line, the tool-call type list as a doc-tested block, the flush line, the turn-identity rule and its limits); one row in the settings table; the 'Not built or not decided' entry no longer lists D1; the 401 sentence says it does not end the turn. planning/IMPLEMENTATION_PLAN.md: the 'open' remark in the kind row of the log field table replaced by a 'built, tested offline only' remark.",
+    "Router code stays standard library only."
+  ],
+  "turn_identity_rule": {
+    "rule": "The requestId is created by the first call of a turn (uuid4) and stored in the existing turn pin under classify.turn_key: SHA-256 over the session_id request header, the call family (main or aux) and the JSON of the input items up to and including the latest user message. A call with items after the latest user message (a continuation) looks the pin up and joins that turn; a call whose last item is the user message always starts a new turn. This derivation existed before this change and was not altered; this change adds the open-turn record keyed by that requestId.",
+    "failure_modes": [
+      "A repeated first call (same session, same items, nothing after the user message) gets a new requestId; the earlier turn, if still open, is closed only by the idle flush.",
+      "Pin lost in the middle of a turn (proxy restart, A3_TURN_PIN_TTL_SECONDS, A3_TURN_PIN_MAX_ENTRIES): the next call is decided again under a new requestId; the earlier requestId is closed by the idle flush (or by the stop flush at a restart). One user turn then shows two requestIds, each with one decision and one result.",
+      "If the caller rewrites items before the latest user message in the middle of a turn (context compression), the key changes with the same effect. Whether Hermes does this mid-turn is not measured.",
+      "Two conversations with the same or no session_id and identical items up to the latest user message share one key while both run; their calls would be logged under one requestId.",
+      "The title-call fixture of the tests (modelled on the captured traffic) carries no session_id header, so two identical helper calls in flight share a key; each is a first call, so each still gets its own requestId.",
+      "A tool that runs longer than the idle limit: the turn is flushed while the tool runs, the later calls write model_call only, and the turn shows a flush line with succeeded false although the user got an answer.",
+      "A client that disconnects is noticed only when a write fails; a short reply written whole into a closed connection is logged as turn-final."
+    ]
+  },
+  "tests_added": [
+    "tests/router/test_turn_final.py (35 tests, new). Plain turn: decision, model_call, route_result with turnFinal true. Non-streaming replies: a JSON reply with a function call does not end the turn, a JSON text reply does. Tool loops of 2 and 3 calls: no route_result before the last call, one after it with callIndex 2 or 3. Failover inside a turn: one result, failover true, target cloud. First call that fails over. Synthetic message on a first call (stream and JSON) and on a later call of a turn. Client disconnect (service driven directly, close with client_gone): model_call client_disconnected, no result, flush after exactly the idle limit on a fake clock. Turn stopped after a tool call: one flush; a later call adds no second result. Call in flight is not flushed. Tool pause shorter than the limit keeps the turn open. A new turn flushes idle turns without the thread. A call after a final reply adds no second result. Cloud 401 leaves the turn open and the repeated call closes it. late_error and truncate do not end the turn. stop() flushes open turns including one in flight, once. Closing the server flushes. Real process: SIGTERM writes the router_stopping line. Flush thread on a real router with a 0.2 s limit. Flush loop survives a failing flush. Flush interval per idle limit. Interleaved turns of two sessions and parallel tool loops of eight sessions: one result per requestId. Helper calls: each its own turn while a main turn is open; a small helper call that runs out of time gets its one result. TurnEndScanner: text vs function call, every chunk size and CRLF, data-only events, missing last blank line, incomplete and failed replies, hosted web_search_call, all six client tool-call types, JSON bodies, the synthetic message, the size limit. Setting default and bounds.",
+    "tests/router/test_readme.py LogLinesDocTest (3 tests): the README type list equals CLIENT_TOOL_CALL_TYPES; the flush names, the default idle limit and the 5 s interval bound equal the code; a 3-call tool loop with a failover on the fakes writes exactly the lines the README lists.",
+    "tests/router/test_integration.py: 11 existing tests changed to the new rule. Tool-loop tests now let the fake answer with a function call on all but the last call. The 50-turn T-ROUTE-02 test now asserts 50 route_result lines for 50 turns (5 of them 2-call tool loops), exactly 1 decision and 1 result per requestId, the result last, turnFinal true. The 401, late-error and disconnect tests now assert that no route_result is written by that call. The 100-turn no-leak test asserts at most one result per requestId and results + open turns = decisions.",
+    "tests/router/fakes.py: backend modes 'tool' and 'tool_until_output', tool_stream and tool_response_object; RouterHarness.post now waits for the requests_finished counter instead of a route_result line."
+  ],
+  "order_of_work": "The scanner, the state methods and the setting were written first, then tests/router/test_turn_final.py, which failed at import (FLUSH_IDLE missing from service.py), then the service and server change. The behaviour tests were therefore written before the behaviour, but not each seen failing one by one. After the service change the full suite showed 8 failures and 3 errors in existing tests that asserted one route_result per proxied call; those were rewritten as listed.",
+  "checks_after": {
+    "python3 -m unittest discover -s tests -p test_*.py": "449 tests, OK",
+    "uv run --frozen pytest -q": "449 passed, 15041 subtests passed",
+    "uv run --frozen ruff check .": "All checks passed",
+    "uv run --frozen ruff format --check .": "128 files already formatted",
+    "uv run --frozen mypy": "no issues found in 40 source files",
+    "uv run python scripts/workflow.py check --no-record": "passed true, 0 issues",
+    "tests/router/test_turn_final.py repeated 6 times": "OK each time",
+    "ascii": "every changed and new file passes bytes.isascii()"
+  },
+  "agent_choices": [
+    "Which reply ends a turn: status completed, no error, and no output item of type function_call, custom_tool_call, local_shell_call, shell_call, apply_patch_call or computer_call. Tool calls the backend runs itself (web_search_call and similar) do not keep the turn open, because no further call follows them. ADR 0033 says only 'holds no tool call'. Only function_call occurs in the captured Hermes traffic and the fakes.",
+    "A reply that is incomplete, failed, cut off, not delivered (client gone) or unreadable by the scanner (one event above 16 MB) is not final; the turn waits for the flush. This is the conservative reading of 'a completed reply'.",
+    "A cloud 401 does not end the turn (it is not a completed reply and the caller repeats the call). The earlier per-call route_result with errorKind cloud_auth_rejected is gone; the failed model_call with statusCode 401 and the counter cloud_auth_rejected_total remain.",
+    "The synthetic unavailable message ends the turn (it is a completed reply without a tool call, sent by the router).",
+    "The flush line is a route_result (so that every requestId has exactly one) with turnFinal false, succeeded false, errorKind turn_idle_flush or router_stopping, and target, servedModel and reason of the last call of the turn.",
+    "Idle limit default 300 s (A3_TURN_IDLE_FLUSH_SECONDS). The ADR names no number. It is not measured against real tool durations. The flush thread wakes every quarter of the limit, at most every 5 s.",
+    "A call that arrives after its turn was closed writes model_call only, under the same requestId, and is counted (calls_after_turn_closed). This keeps 'exactly one' at the price that the route_result may describe an earlier reply.",
+    "route_result fields became turn-level: latencyMs is the whole turn (tool time included), callIndex the number of calls, failover true if any call failed over. model_call gained callIndex, pinned, stream, failover.",
+    "A repeated first call is not merged into the open turn of the same key; the existing rule 'a first call is always decided afresh' was left as it is.",
+    "On stop, turns with a call still in flight are flushed as well; the call that ends afterwards adds no line of kind route_result.",
+    "requests_finished counter added for the test harness (also visible in /health).",
+    "planning/IMPLEMENTATION_PLAN.md: one remark in one table row updated so the plan does not contradict the code. TEST_PLAN.md rows T-ROUTE-02 and T-ROUTE-18 were not edited."
+  ],
+  "limits": [
+    "Offline only: fakes on 127.0.0.1. No real Hermes tool loop, no real Ollama or cloud stream was run through the new code. The event shapes of a real function-call reply from Ollama and from the cloud backend are assumed to match the Responses API shapes used by the fakes.",
+    "Unverified risk named by ADR 0033: whether Hermes ever sends another call after a reply without a tool call (retry of an empty reply, a summary at the iteration limit). If it does, that call is logged as model_call only and the route_result of the turn describes the earlier reply. Not measured.",
+    "Unverified: whether Hermes ends a turn in any way other than a completed reply without a tool call (iteration limit without a summary call, user interrupt). Such a turn shows a flush line with succeeded false about 300 s later.",
+    "The 300 s idle limit is a proposal. A tool that runs longer produces a false flush line; a shorter limit would do so more often, a longer one delays the flush line of an abandoned turn.",
+    "A flush line is late and out of time order with other turns. In the T-ROUTE-18 log command an abandoned turn inside the 30 minute window shows a route_result with succeeded False.",
+    "T-ROUTE-18 itself is a deployed check (M8) and was not run. T-ROUTE-02 is met by the offline tests as far as they go; the milestone is not marked.",
+    "Open turns are held in memory only. A crash (not a clean stop) loses them without a flush line; those requestIds then have a decision and no result.",
+    "The open-turn table has no size cap of its own; it is bounded by the idle flush, which also runs at the start of every new turn.",
+    "Turn-identity limits as listed under turn_identity_rule.failure_modes.",
+    "Consumers of the old per-call route_result: none found in scripts/, a3_assistant/ or laptop/ by text search. Stored evidence of earlier runs shows the old shape (one result per call, turnFinal null) and was not changed.",
+    "Grading risk as stated in ADR 0034: this changes the routing core shortly before the code freeze; a wrong turn-end guess shows 0 final lines (then a flush line) for a request in the video log."
+  ],
+  "still_owed": [
+    "A live check with real Hermes: one plain turn, one tool turn on the local model and one on the cloud, confirming 1 route_decision, n model_call and 1 turn-final route_result per turn, and capturing whether any call follows a reply without a tool call.",
+    "A capture of a real function-call reply stream from Ollama and from the cloud backend, to confirm the item event shapes the scanner reads.",
+    "A measured basis for the idle limit (longest observed tool pause between two calls of one turn).",
+    "T-ROUTE-18 on the deployed instance (M8) and the measured line count of the 4-request script.",
+    "A measurement of whether Hermes compresses or rewrites earlier input items in the middle of a turn.",
+    "The M4 security review has not looked at the new /health counters or the scanner."
+  ]
+}

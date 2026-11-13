@@ -6,9 +6,9 @@ Run `python3 scripts/workflow.py status` to refresh. Do not edit this view by ha
 | ID | Milestone | Status |
 | --- | --- | --- |
 | M0 | Planning package, owner prerequisites, and credential-expiry ledger | complete |
-| M1 | Risk spikes with numeric gates | in_progress |
-| M2 | Routing proxy | in_progress |
-| M3 | Skills and public skill publication | in_progress |
+| M1 | Risk spikes with numeric gates | complete |
+| M2 | Routing proxy | complete |
+| M3 | Skills and public skill publication | complete |
 | M4 | Security and attack suite | pending |
 | M5 | Memory, personalization, persistence, and concurrent-write safety | pending |
 | M6 | Proactive features | pending |

@@ -1,0 +1,62 @@
+{
+  "title": "ADR 0034 item D5: a 9 s limit for small helper calls in the routing proxy",
+  "recorded_at_utc": "2026-11-13T10:36:57Z",
+  "adr_item": "ADR 0034 item D5, option D of ADR 0033",
+  "branch": "a3/m1-m3-acceptance",
+  "started_from_revision": "756070f",
+  "built": [
+    "Two settings in src/a3_router/config.py: A3_HELPER_SMALL_PROMPT_TOKENS (default 2000, integer 0 to 10000000, 0 turns the limit off) and A3_HELPER_SMALL_LIMIT_SECONDS (default 9, 0.05 to 100). An unusable value is replaced by the default and reported in Settings.problems.",
+    "src/a3_router/service.py: a call classified as auxiliary whose estimated prompt (characters / 4) is below the token setting gets the seconds setting as its deadline in place of the total deadline. When it passes, no further backend attempt is started and the caller gets the existing synthetic unavailable message with HTTP 200; route_result has target held and errorKind deadline_exceeded.",
+    "An auxiliary call at or above the token setting is handled exactly as before (total deadline and first-attempt limit).",
+    "No routing rule changed. The limit starts no cloud call: a local attempt cut by the limit is followed by a skipped entry cloud:deadline_exceeded.",
+    "A local attempt ended by the helper limit does not report local unavailable.",
+    "README.md: two rows in the settings table, a Helper limit paragraph in the reliability list, and the Not built or not decided entry rewritten.",
+    "planning/TEST_PLAN.md: T-ROUTE-10 criterion amended, citing ADR 0034 item D5 and the measured values; header note updated. planning/MILESTONES.md: M2 amendment note added."
+  ],
+  "tests_added": [
+    "tests/router/test_integration.py HelperLimitTest (11 tests): small call answered inside the limit; small call on a slow local fake ends in the synthetic message with 0 cloud requests and local still reported available (streamed and non-streamed); small call with local reported down is answered by the cloud and, with a slow cloud fake, gets the synthetic message at the limit with 0 local calls; small call with nothing listening on the local port; large call on a slow local fake is answered by local after the helper limit; large call with local down and a slow cloud; exclusive threshold and the 0 value; a user turn of the same size is not limited; defaults 9 s and 2000 tokens.",
+    "tests/router/test_units.py ConfigTest.test_helper_limit_defaults_to_9_seconds_below_2000_tokens",
+    "tests/router/test_readme.py SettingsDocTest.test_helper_limit_is_described_with_its_defaults",
+    "tests/test_plan_amendments.py AmendedRowsTest.test_d5_small_helper_calls_have_a_limit_and_large_ones_keep_the_deadline; T-ROUTE-10 added to AMENDED_ROWS"
+  ],
+  "checks_after": {
+    "unittest_discover": "392 tests, OK",
+    "ruff_check": "passed",
+    "ruff_format_check": "passed",
+    "mypy": "no issues in 39 source files",
+    "workflow_check_no_record": "passed, 0 issues",
+    "note": "Run on the working tree before the commit. The new tests were first run before the code existed and failed (15 errors, 1 failure of 19 selected tests)."
+  },
+  "agent_choices": [
+    "Setting names A3_HELPER_SMALL_PROMPT_TOKENS and A3_HELPER_SMALL_LIMIT_SECONDS; the ADR names no variable.",
+    "The limit uses the existing deadline mechanism, so it runs until the reply starts (the scope the owner accepted for the total deadline in item D10). A streamed helper reply that has started is not cut at 9 s.",
+    "A local attempt ended by the helper limit does not report local unavailable, like a cut by the first-attempt limit. Otherwise a slow title call would send the next private turn to the cloud.",
+    "The existing failover of a helper call (cloud after a local call that failed fast) is kept inside the limit; it is not a new path.",
+    "The limit applies to a small helper call with or without a privacy marker, and also when the cloud is the first backend (local reported down).",
+    "Below means strictly below: an estimate equal to the token setting is a large call. The value 0 turns the limit off.",
+    "A seconds setting at or above the total deadline is accepted without a report and has no effect.",
+    "Large helper calls keep the first-attempt limit of item D10 as well as the total deadline, that is, their behaviour is unchanged.",
+    "The M2 note in planning/MILESTONES.md and the header note of planning/TEST_PLAN.md were updated because they said T-ROUTE-10 was not amended yet."
+  ],
+  "limits": [
+    "Offline tests against fake backends only, with the limit scaled to 0.5 s. The limit was not run against Ollama, the cloud backend or Hermes.",
+    "For a streamed helper call the 9 s bound covers the time until the reply starts, not the whole reply. The measured title times (7.03 s and 5.88 s) are whole-call times, so a streamed title call can still return after 9 s or after 10 s.",
+    "What Hermes does with the synthetic message as a title or summary has not been observed. A session title can read as the unavailable message.",
+    "2000 tokens and 9 s are proposals accepted by the owner, not measurements. The slower measured title call leaves 1.97 s, on a warm model; a cold model was not measured against the limit.",
+    "A local model that accepts small helper calls and never answers costs the limit on each such call until the probe or another local failure reports it.",
+    "The token estimate is characters / 4 over instructions, input and tools, not a tokenizer count.",
+    "The amended T-ROUTE-10 clause is a disclosed re-decision after a miss, not a pass. The clause as first written (every auxiliary call within 10 s) stays missed for compression calls (34.39 s and 10.33 s)."
+  ],
+  "still_owed": [
+    "A live run of T-ROUTE-10 as amended: real title and compression calls through Hermes with local up and down, with the limit at its default.",
+    "An observation of what Hermes does when a title or compression call returns the synthetic message.",
+    "The compression-call shape as an offline fixture; the large case uses a title-shaped body with a long input.",
+    "T-ROUTE-11 (item D6) is not part of this package and is still not amended.",
+    "No milestone is marked by this change."
+  ],
+  "measured_values_cited": {
+    "source": "planning/evidence/m1-m3-laptop-live-checks-20261113.json",
+    "title_calls": "7.03 s and 5.88 s at about 270 estimated tokens",
+    "compression_calls": "34.39 s and 10.33 s at 5292 and 6817 estimated tokens"
+  }
+}

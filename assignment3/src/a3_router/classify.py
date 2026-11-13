@@ -152,6 +152,13 @@ SOURCE_SESSION_PREFIXES: tuple[tuple[str, str], ...] = (
 )
 SOURCE_AUXILIARY = "auxiliary"
 SOURCE_UNKNOWN = "unknown"
+# How a source label was found (log field ``sourceBy``): reported by the
+# assistant plugin (ADR 0034 item D8, see ``sources.py``), read from the session
+# id prefix, read from the shape of a helper call, or not found.
+SOURCE_BY_PLUGIN = "plugin"
+SOURCE_BY_PREFIX = "prefix"
+SOURCE_BY_SHAPE = "shape"
+SOURCE_BY_NONE = "none"
 
 CHARS_PER_TOKEN = 4
 
@@ -194,6 +201,10 @@ class TaskProperties:
     source: str
     turn_key: str
     requested_model: str
+    # The next two are completed by the service from the source table.
+    source_by: str = SOURCE_BY_NONE
+    # Task name the plugin reported for this helper call; empty when none.
+    helper_task: str = ""
 
 
 # --- Text predicates ----------------------------------------------------------
@@ -299,6 +310,18 @@ def detect_source(headers: Mapping[str, str], auxiliary: bool) -> str:
     return SOURCE_UNKNOWN
 
 
+def detect_source_by(source: str) -> str:
+    """How ``detect_source`` found the label it returned."""
+    if source == SOURCE_AUXILIARY:
+        return SOURCE_BY_SHAPE
+    return SOURCE_BY_NONE if source == SOURCE_UNKNOWN else SOURCE_BY_PREFIX
+
+
+def session_id_of(headers: Mapping[str, str]) -> str:
+    """The Hermes ``session_id`` header, or an empty string."""
+    return _header(headers, "session_id")
+
+
 def _header(headers: Mapping[str, str], name: str) -> str:
     for key, value in headers.items():
         if key.lower() == name:
@@ -330,6 +353,7 @@ def classify(body: Mapping[str, object], headers: Mapping[str, str]) -> TaskProp
     earlier_texts = [_message_text(items[index]) for index in user_positions[:-1]]
     auxiliary = is_auxiliary_call(body)
     model = body.get("model")
+    source = detect_source(headers, auxiliary)
     return TaskProperties(
         user_chars=len(latest_text),
         user_words=len(latest_text.split()),
@@ -341,7 +365,8 @@ def classify(body: Mapping[str, object], headers: Mapping[str, str]) -> TaskProp
         simple=is_simple_task(latest_text),
         is_auxiliary=auxiliary,
         is_turn_continuation=last_user >= 0 and last_user < len(items) - 1,
-        source=detect_source(headers, auxiliary),
+        source=source,
         turn_key=turn_key(_header(headers, "session_id"), auxiliary, items[: last_user + 1]),
         requested_model=model if isinstance(model, str) else "",
+        source_by=detect_source_by(source),
     )

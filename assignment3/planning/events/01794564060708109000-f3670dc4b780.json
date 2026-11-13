@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-adr0034-probe-first-attempt-20261113.json",
+      "sha256": "5281ed0f036fe199dcd2ab614d3adb2b3776313ce2e9a84a507c5a83800aed84"
+    }
+  ],
+  "git_commit": "6739c7b410d45a223bf5dd2ffb8543f5fd423dfe",
+  "id": "01794564060708109000-f3670dc4b780",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Probe defaults 20/5/3 s and a 60 s first-attempt limit on turns without a privacy marker (ADR 0034 item D10), offline tests only",
+  "timestamp_utc": "2026-11-13T10:01:00.708127+00:00"
+}

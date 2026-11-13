@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-router-length-close-fix-20261113.json",
+      "sha256": "0da36ef709e102d7f356cdd494b3a5f22f6e2801198b7ae6ae3bb0d1e44c62e6"
+    }
+  ],
+  "git_commit": "29ad741af692a6f061e598b8565b9d2f25d8516f",
+  "id": "01794562423600277000-136b7a087155",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Router: a reply with a declared length and Connection: close is relayed and logged instead of ending in an internal error; test added",
+  "timestamp_utc": "2026-11-13T09:33:43.600292+00:00"
+}

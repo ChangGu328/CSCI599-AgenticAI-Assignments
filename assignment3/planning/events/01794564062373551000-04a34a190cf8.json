@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0035-carry-forward-open-m1-m3-clauses-and-mark.md",
+      "sha256": "f25329d1f0cc7c758e87685a273f4f24f86d95ae30f9e370b8eabfe7f2057bba"
+    }
+  ],
+  "git_commit": "6739c7b410d45a223bf5dd2ffb8543f5fd423dfe",
+  "id": "01794564062373551000-04a34a190cf8",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0035: 103 open M1 to M3 clauses carried forward unchanged to M4, M7 and the M8 evidence run; M1 to M3 to be marked complete with carried clauses",
+  "timestamp_utc": "2026-11-13T10:01:02.373582+00:00"
+}

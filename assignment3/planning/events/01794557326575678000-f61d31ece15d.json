@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0033-open-m1-m3-decisions-proposals.md",
+      "sha256": "c7ac981aaca441568320dc1eaddc6234de73003a683c5a49f8b19daa1c5aa6d7"
+    }
+  ],
+  "git_commit": "a20d796c6ad777a295cddac1fbfb1ed89d259165",
+  "id": "01794557326575678000-f61d31ece15d",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0033 (proposed): proposals for 14 open M1 to M3 items T1 to T4 and D1 to D10; every item awaits the owner; nothing decided",
+  "timestamp_utc": "2026-11-13T08:08:46.575693+00:00"
+}

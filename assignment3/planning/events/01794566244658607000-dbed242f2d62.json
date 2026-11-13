@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-adr0034-helper-limit-20261113.json",
+      "sha256": "8aa1c336ddd3665033672d99546654bc1b51f0ed738165457de55137d94a23e1"
+    }
+  ],
+  "git_commit": "756070f5733ef9b640537056d94b21adc36d71ec",
+  "id": "01794566244658607000-dbed242f2d62",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "ADR 0034 item D5: small helper calls get a 9 s limit that ends in the synthetic message; T-ROUTE-10 amended",
+  "timestamp_utc": "2026-11-13T10:37:24.658620+00:00"
+}

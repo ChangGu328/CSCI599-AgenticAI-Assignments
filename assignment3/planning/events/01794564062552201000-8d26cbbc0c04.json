@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M1",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/decisions/0035-carry-forward-open-m1-m3-clauses-and-mark.md",
+      "sha256": "f25329d1f0cc7c758e87685a273f4f24f86d95ae30f9e370b8eabfe7f2057bba"
+    }
+  ],
+  "git_commit": "6739c7b410d45a223bf5dd2ffb8543f5fd423dfe",
+  "id": "01794564062552201000-8d26cbbc0c04",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M1 complete with carried clauses (ADR 0035): 74 clauses carried forward unchanged, not passed",
+  "timestamp_utc": "2026-11-13T10:01:02.552230+00:00"
+}

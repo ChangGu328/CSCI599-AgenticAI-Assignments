@@ -50,6 +50,26 @@ _FAILED_MARKERS: tuple[bytes, ...] = (
     b'"type": "response.failed"',
 )
 _MARKER_OVERLAP = max(len(marker) for marker in _FAILED_MARKERS) - 1
+# Output item types that the caller has to execute and answer with one more
+# model call. A reply that holds one of them does not end the user turn (ADR
+# 0034 item D1). Tool calls the backend runs itself inside the same reply
+# (``web_search_call`` and the like) are not listed: no further call follows.
+CLIENT_TOOL_CALL_TYPES = frozenset(
+    {
+        "function_call",
+        "custom_tool_call",
+        "local_shell_call",
+        "shell_call",
+        "apply_patch_call",
+        "computer_call",
+    }
+)
+EVENT_COMPLETED = "response.completed"
+_ITEM_EVENT_TYPES = frozenset({"response.output_item.added", "response.output_item.done"})
+# Only events that hold one of these byte strings are parsed.
+_TURN_END_MARKERS: tuple[bytes, ...] = (b"response.output_item.", b"response.completed")
+# One event larger than this is not inspected; the reply then counts as not final.
+TURN_END_EVENT_LIMIT_BYTES = 16 * 1024 * 1024
 
 # Headers that describe one hop and are rebuilt for the upstream connection.
 # Accept-Encoding is dropped so that the upstream answers uncompressed and the
@@ -322,6 +342,113 @@ class FailureScanner:
         self._tail = window[-_MARKER_OVERLAP:]
 
 
+def _holds_client_tool_call(output: object) -> bool:
+    """True when a Responses ``output`` list holds a tool call the caller must run."""
+    if not isinstance(output, list):
+        return False
+    return any(
+        isinstance(item, dict) and item.get("type") in CLIENT_TOOL_CALL_TYPES for item in output
+    )
+
+
+class TurnEndScanner:
+    """Decides whether a relayed reply ends the user turn (ADR 0034 item D1).
+
+    A reply ends the turn when it completed and holds no tool call that the
+    caller has to run. For a stream the scanner reads the item events and the
+    ``response.completed`` event; for a JSON reply it reads the body. It keeps
+    no message text: an event is parsed, two type names are read, and the
+    event is dropped. Anything it cannot read counts as "not final".
+
+    A JSON body must say ``"status": "completed"`` itself: an HTTP 200 object
+    without that field is not taken for a completed reply. In a stream the
+    ``response.completed`` event states the completion, so there only a status
+    other than ``completed`` (or an error) counts against it.
+    """
+
+    def __init__(self, streaming: bool) -> None:
+        self._streaming = streaming
+        self._buffer = bytearray()
+        self._searched = 0
+        self._gave_up = False
+        self.completed = False
+        self.tool_call = False
+
+    @property
+    def ends_turn(self) -> bool:
+        """True when the reply seen so far is a completed reply without a tool call."""
+        if self._buffer and not self._gave_up:
+            # A JSON body, or a last event that no blank line followed.
+            rest = bytes(self._buffer)
+            self._buffer.clear()
+            if self._streaming:
+                self._inspect_event(rest)
+            else:
+                self._inspect_json(rest)
+        return self.completed and not self.tool_call and not self._gave_up
+
+    def feed(self, chunk: bytes) -> None:
+        if self._gave_up:
+            return
+        self._buffer += chunk
+        while self._streaming:
+            ends = [
+                (found, len(sep))
+                for sep in (b"\n\n", b"\r\n\r\n")
+                if (found := self._buffer.find(sep, self._searched)) >= 0
+            ]
+            if not ends:
+                self._searched = max(0, len(self._buffer) - 3)
+                break
+            end, width = min(ends)
+            event = bytes(self._buffer[:end])
+            del self._buffer[: end + width]
+            self._searched = 0
+            self._inspect_event(event)
+        if len(self._buffer) > TURN_END_EVENT_LIMIT_BYTES:
+            self._gave_up = True
+            self._buffer.clear()
+
+    def _inspect_event(self, event: bytes) -> None:
+        if not any(marker in event for marker in _TURN_END_MARKERS):
+            return
+        event_type = ""
+        data_lines: list[bytes] = []
+        for line in event.splitlines():
+            if line.startswith(b"event:"):
+                event_type = line[6:].strip().decode("ascii", "replace")
+            elif line.startswith(b"data:"):
+                data_lines.append(line[5:].strip())
+        try:
+            payload = json.loads(b"\n".join(data_lines)) if data_lines else None
+        except ValueError:
+            return
+        if not isinstance(payload, dict):
+            return
+        if isinstance(payload.get("type"), str):
+            event_type = payload["type"]
+        if event_type in _ITEM_EVENT_TYPES:
+            if _holds_client_tool_call([payload.get("item")]):
+                self.tool_call = True
+        elif event_type == EVENT_COMPLETED:
+            self._inspect_response(payload.get("response"), status_required=False)
+
+    def _inspect_json(self, body: bytes) -> None:
+        try:
+            self._inspect_response(json.loads(body), status_required=True)
+        except ValueError:
+            return
+
+    def _inspect_response(self, response: object, status_required: bool) -> None:
+        if not isinstance(response, dict):
+            return
+        status = response.get("status") if status_required else response.get("status", "completed")
+        if status == "completed" and response.get("error") is None:
+            self.completed = True
+        if _holds_client_tool_call(response.get("output")):
+            self.tool_call = True
+
+
 def _first_event_end(buffer: bytes) -> int:
     """Index just past the first complete SSE event, or -1."""
     ends = [buffer.find(sep) + len(sep) for sep in (b"\n\n", b"\r\n\r\n") if sep in buffer]
@@ -387,6 +514,7 @@ class UpstreamResponse:
             "text/event-stream" if streaming else "application/json"
         )
         self._scanner = FailureScanner()
+        self._turn_end = TurnEndScanner(streaming)
         self.bytes_relayed = 0
 
     @property
@@ -394,12 +522,18 @@ class UpstreamResponse:
         """True when a failure event was seen after the head had been accepted."""
         return self._scanner.failed
 
+    @property
+    def ends_turn(self) -> bool:
+        """True when the relayed reply completed and holds no tool call for the caller."""
+        return self._turn_end.ends_turn
+
     def iter_bytes(self) -> Iterator[bytes]:
         """Yield the body as it arrives. Raises ``UpstreamError`` if the stream breaks."""
         try:
             chunk = self._head
             while chunk:
                 self._scanner.feed(chunk)
+                self._turn_end.feed(chunk)
                 self.bytes_relayed += len(chunk)
                 yield chunk
                 if not self.streaming:
@@ -527,7 +661,13 @@ def open_upstream(
             # The deadline passed while the head was being accepted: the socket
             # is shut, so the rest of the reply could not be relayed.
             raise deadline_error()
-        sock.settimeout(timeouts.idle)
+        try:
+            sock.settimeout(timeouts.idle)
+        except OSError:
+            # A reply with a declared length and "Connection: close" can be read
+            # to its end with the head; the library has then closed the socket
+            # and no read is left to time.
+            pass
         return UpstreamResponse(connection, response, head, streaming, model)
     except BaseException:
         connection.close()

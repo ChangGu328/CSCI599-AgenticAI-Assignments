@@ -57,7 +57,7 @@ class ConfigTest(unittest.TestCase):
         settings = config.load_settings({})
         self.assertEqual(settings.problems, ())
         self.assertEqual(settings.host, "127.0.0.1")
-        self.assertEqual(settings.probe_interval_seconds, 30.0)
+        self.assertEqual(settings.probe_interval_seconds, 20.0)
         self.assertLessEqual(settings.probe_timeout_seconds, 5.0)
         self.assertIsNone(settings.local_socks5)
         self.assertEqual(settings.cloud_min_reasoning_effort, "low")
@@ -82,6 +82,7 @@ class ConfigTest(unittest.TestCase):
             "A3_PROBE_FAILURE_THRESHOLD": "4",
             "A3_PROBE_RETRY_SECONDS": "1.5",
             "A3_TOTAL_DEADLINE_SECONDS": "80",
+            "A3_FIRST_ATTEMPT_MAX_SECONDS": "40",
             "A3_LOCAL_REQUEST_TIMEOUT_SECONDS": "90",
             "A3_CLOUD_COOLDOWN_SECONDS": "45",
             "A3_SIMULATE_429": "true",
@@ -103,6 +104,7 @@ class ConfigTest(unittest.TestCase):
         self.assertEqual(settings.probe_failure_threshold, 4)
         self.assertEqual(settings.probe_retry_seconds, 1.5)
         self.assertEqual(settings.total_deadline_seconds, 80.0)
+        self.assertEqual(settings.first_attempt_max_seconds, 40.0)
         self.assertEqual(settings.local_request_timeout_seconds, 90.0)
         self.assertEqual(settings.cloud_cooldown_seconds, 45.0)
         self.assertTrue(settings.simulate_429)
@@ -135,7 +137,7 @@ class ConfigTest(unittest.TestCase):
         self.assertEqual(settings.cloud_base_url, defaults.cloud_base_url)
         self.assertEqual(settings.local_base_url, defaults.local_base_url)
         self.assertEqual(settings.probe_timeout_seconds, 5.0)
-        self.assertEqual(settings.probe_interval_seconds, 30.0)
+        self.assertEqual(settings.probe_interval_seconds, 20.0)
         self.assertEqual(settings.local_prompt_budget_tokens, settings.local_context_tokens)
         self.assertEqual(settings.local_model, defaults.local_model)
         self.assertFalse(settings.simulate_429)
@@ -143,16 +145,18 @@ class ConfigTest(unittest.TestCase):
     def test_probe_confirmation_and_deadline_defaults(self) -> None:
         settings = config.load_settings({})
         self.assertEqual(settings.probe_failure_threshold, 2)
-        self.assertEqual(settings.probe_retry_seconds, 0.5)
-        self.assertEqual(settings.probe_timeout_seconds, 2.0)
-        # T-ROUTE-09: the interval stays 30 s; the other three numbers are chosen so
-        # that a silent host is reported inside the 35 s of T-ROUTE-19.
-        self.assertEqual(settings.probe_interval_seconds, 30.0)
-        self.assertLessEqual(
+        self.assertEqual(settings.probe_retry_seconds, 3.0)
+        self.assertEqual(settings.probe_timeout_seconds, 5.0)
+        self.assertEqual(settings.probe_timeout_seconds, config.MAX_PROBE_TIMEOUT_SECONDS)
+        # T-ROUTE-09 as amended by ADR 0034 item D10: interval 20 s, timeout 5 s,
+        # retry 3 s. A silent host is then reported after at most 33 s, inside the
+        # 35 s of T-ROUTE-19.
+        self.assertEqual(settings.probe_interval_seconds, 20.0)
+        self.assertEqual(
             settings.probe_interval_seconds
             + (settings.probe_failure_threshold - 1) * settings.probe_retry_seconds
             + settings.probe_failure_threshold * settings.probe_timeout_seconds,
-            35.0,
+            33.0,
         )
         self.assertLessEqual(settings.total_deadline_seconds, 100.0)
         bad = config.load_settings(
@@ -171,6 +175,76 @@ class ConfigTest(unittest.TestCase):
                 settings.total_deadline_seconds,
             ),
         )
+
+    def test_helper_limit_defaults_to_9_seconds_below_2000_tokens(self) -> None:
+        # ADR 0034 item D5: two settings, defaults 9 s and 2000 estimated tokens.
+        seconds, tokens = "A3_HELPER_SMALL_LIMIT_SECONDS", "A3_HELPER_SMALL_PROMPT_TOKENS"
+        self.assertEqual((config.DEFAULTS[seconds], config.DEFAULTS[tokens]), ("9", "2000"))
+        defaults = config.load_settings({})
+        self.assertEqual(defaults.helper_small_limit_seconds, 9.0)
+        self.assertEqual(defaults.helper_small_prompt_tokens, 2000)
+        settings = config.load_settings({seconds: "4.5", tokens: "1500"})
+        self.assertEqual(settings.problems, ())
+        self.assertEqual(settings.helper_small_limit_seconds, 4.5)
+        self.assertEqual(settings.helper_small_prompt_tokens, 1500)
+        self.assertEqual(config.load_settings({tokens: "0"}).helper_small_prompt_tokens, 0)
+        # A value that cannot be used is replaced by the default and reported.
+        for name, values, attribute, fallback in (
+            (seconds, ("0", "-1", "nan", "inf", "soon", "101"), "helper_small_limit_seconds", 9.0),
+            (tokens, ("-1", "1.5", "many", "10000001"), "helper_small_prompt_tokens", 2000),
+        ):
+            for value in values:
+                with self.subTest(name=name, value=value):
+                    settings = config.load_settings({name: value})
+                    self.assertEqual(getattr(settings, attribute), fallback)
+                    self.assertEqual(len(settings.problems), 1)
+                    self.assertTrue(settings.problems[0].startswith(name + ":"))
+        # A limit at or above the total deadline is accepted; the deadline then
+        # ends the call first, so the helper limit has no effect.
+        settings = config.load_settings(
+            {seconds: "50", "A3_TOTAL_DEADLINE_SECONDS": "30", "A3_FIRST_ATTEMPT_MAX_SECONDS": "20"}
+        )
+        self.assertEqual(settings.problems, ())
+        self.assertEqual(settings.helper_small_limit_seconds, 50.0)
+
+    def test_first_attempt_limit_defaults_to_60_seconds_and_must_be_below_the_deadline(
+        self,
+    ) -> None:
+        # ADR 0034 item D10, failover time: one setting, default 60 s, refused
+        # unless it is below the total deadline.
+        name, total = "A3_FIRST_ATTEMPT_MAX_SECONDS", "A3_TOTAL_DEADLINE_SECONDS"
+        defaults = config.load_settings({})
+        self.assertEqual(config.DEFAULTS[name], "60")
+        self.assertEqual(defaults.first_attempt_max_seconds, 60.0)
+        self.assertLess(defaults.first_attempt_max_seconds, defaults.total_deadline_seconds)
+        self.assertEqual(config.load_settings({name: "45.5"}).first_attempt_max_seconds, 45.5)
+        self.assertEqual(config.load_settings({name: "94.9"}).problems, ())
+        # Not below the deadline, or not a usable number: the default is used.
+        for value in ("95", "96", "100", "500", "0", "-1", "nan", "inf", "soon"):
+            with self.subTest(value):
+                settings = config.load_settings({name: value})
+                self.assertEqual(settings.first_attempt_max_seconds, 60.0)
+                self.assertEqual(len(settings.problems), 1)
+                self.assertTrue(settings.problems[0].startswith(name + ":"))
+        # The comparison uses the deadline that is in force, not its default.
+        settings = config.load_settings({name: "70", total: "70"})
+        self.assertEqual(settings.first_attempt_max_seconds, 60.0)
+        self.assertEqual(len(settings.problems), 1)
+        self.assertEqual(config.load_settings({name: "70", total: "80"}).problems, ())
+        # A deadline at or below the default limit leaves nothing to reserve: no
+        # time is reserved (the limit equals the deadline), and that is reported.
+        for env in ({total: "60"}, {total: "30"}, {total: "30", name: "40"}):
+            with self.subTest(env=env):
+                settings = config.load_settings(env)
+                self.assertEqual(settings.first_attempt_max_seconds, float(env[total]))
+                self.assertEqual(len(settings.problems), 1)
+                self.assertTrue(settings.problems[0].startswith(name + ":"))
+                self.assertIn("no time is reserved", settings.problems[0])
+        # A limit set below such a deadline is accepted: time is reserved again
+        # and nothing is reported.
+        settings = config.load_settings({total: "30", name: "20"})
+        self.assertEqual(settings.first_attempt_max_seconds, 20.0)
+        self.assertEqual(settings.problems, ())
 
     def test_no_api_key_variable_is_used_anywhere_in_the_repository_source(self) -> None:
         """T-ROUTE-11: 0 uses of the OpenAI API-key variable in our code, not only the router."""
@@ -217,6 +291,30 @@ class ConfigTest(unittest.TestCase):
             if path.name != "config.py":
                 self.assertNotIn(default_tag, text, path.name)
                 self.assertIsNone(re.search(r"gemma\d|gpt-\d", text, re.IGNORECASE), path.name)
+
+    def test_the_router_sends_no_keep_alive_field(self) -> None:
+        """T-ROUTE-11 (ADR 0034 item D6, option B): the router sends none; the laptop sets it.
+
+        Ollama 0.40.16 answered HTTP 200 and ignored the field on ``/v1/responses``
+        (planning/evidence/m2-adr0034-keep-alive-field-20261113.json), so a field
+        here would look like a setting and do nothing.
+        """
+        field = "keep" + "_alive"  # built here so that a search for the word finds no use
+        for path in sorted(SRC.glob("*.py")):
+            self.assertNotIn(field, path.read_text(encoding="ascii"), path.name)
+        self.assertEqual([name for name in config.DEFAULTS if "KEEP" in name], [])
+        bodies = (
+            {"model": "any", "input": "hi", "stream": True},
+            fakes.title_request("hi"),
+            {"model": "any", "input": "hi", "reasoning": {"effort": "high"}},
+        )
+        for body in bodies:
+            for omit_tools in (False, True):
+                out = json.loads(
+                    rewrite.build_local_body(body, "local-model", omit_tools=omit_tools)
+                )
+                self.assertNotIn(field, out)
+                self.assertEqual(out["reasoning"]["effort"], "low")
 
 
 class StateTest(unittest.TestCase):
@@ -406,11 +504,13 @@ class ProbeConfirmationTest(unittest.TestCase):
         self.assertEqual(available, [True, True, True, False])
 
     def test_one_failed_probe_between_successes_changes_nothing(self) -> None:
-        # The measured flap: one probe (the one at 30 s) fails while Ollama loads the
-        # model; the confirming probe that follows it succeeds.
+        # The measured flap: one probe (the second one, one interval after the
+        # start) fails while Ollama loads the model; the confirming probe that
+        # follows it succeeds.
         settings = self.SETTINGS
         timeout = settings.probe_timeout_seconds
-        changes, state = self.simulate(29.0, 32.0, timeout)
+        second_probe = settings.probe_interval_seconds
+        changes, state = self.simulate(second_probe - 1.0, second_probe + 2.0, timeout)
         self.assertEqual(changes, [(0.0, True)])
         self.assertTrue(state.snapshot().local_available)
         counters = state.health()["counters"]
@@ -420,7 +520,7 @@ class ProbeConfirmationTest(unittest.TestCase):
         interval, retry = settings.probe_interval_seconds, settings.probe_retry_seconds
         self.assertEqual(self.waits[:4], [interval, retry, interval, interval])
         # With a threshold of 1 the same single failure does report local down.
-        flapping, _ = self.simulate(29.0, 32.0, timeout, threshold=1)
+        flapping, _ = self.simulate(second_probe - 1.0, second_probe + 2.0, timeout, threshold=1)
         self.assertEqual([available for _, available in flapping], [True, False, True])
 
     def test_a_stall_longer_than_the_confirmation_window_is_still_reported(self) -> None:
@@ -428,8 +528,13 @@ class ProbeConfirmationTest(unittest.TestCase):
         # longer than one probe timeout plus the retry pause.
         timeout = self.SETTINGS.probe_timeout_seconds
         window = timeout + self.SETTINGS.probe_retry_seconds
-        changes, _ = self.simulate(29.0, 30.0 + window + 0.1, timeout)
+        self.assertEqual(window, 8.0)
+        second_probe = self.SETTINGS.probe_interval_seconds
+        changes, _ = self.simulate(second_probe - 1.0, second_probe + window + 0.1, timeout)
         self.assertEqual([available for _, available in changes], [True, False, True])
+        # A stall that is over just before the confirming probe starts is ridden out.
+        ridden, _ = self.simulate(second_probe - 1.0, second_probe + window - 0.1, timeout)
+        self.assertEqual([available for _, available in ridden], [True])
 
     def test_second_consecutive_failure_reports_down_after_the_short_retry(self) -> None:
         settings = self.SETTINGS
@@ -440,7 +545,7 @@ class ProbeConfirmationTest(unittest.TestCase):
     def test_worst_case_stop_detection_with_fast_failures_is_inside_35_seconds(self) -> None:
         worst = self.worst_stop_detection(0.0, None)
         bound = self.stated_bound(0.0)
-        self.assertEqual(bound, 30.5)
+        self.assertEqual(bound, 23.0)
         self.assertLessEqual(worst, bound)
         self.assertGreater(worst, bound - 0.2)  # the bound is reached, not merely respected
         self.assertLessEqual(worst, self.T_ROUTE_19_BOUND)
@@ -453,7 +558,7 @@ class ProbeConfirmationTest(unittest.TestCase):
         timeout = self.SETTINGS.probe_timeout_seconds
         worst = self.worst_stop_detection(timeout, None)
         bound = self.stated_bound(timeout)
-        self.assertEqual(bound, 34.5)
+        self.assertEqual(bound, 33.0)
         self.assertLessEqual(worst, bound)
         self.assertGreater(worst, bound - 0.2)
         self.assertLessEqual(worst, self.T_ROUTE_19_BOUND)
@@ -614,6 +719,59 @@ class RewriteTest(unittest.TestCase):
             self.assertNotIn(key, out)
         title = json.loads(rewrite.build_local_body(fakes.title_request("hi"), "local-model"))
         self.assertEqual(title["reasoning"], {"effort": "low"})
+
+    def test_omit_tools_removes_the_tool_fields_and_nothing_else(self) -> None:
+        # ADR 0034 item T4 option A part (3).
+        body = fakes.ask("What is 12 times 9?")
+        kept = json.loads(rewrite.build_local_body(body, "local-model"))
+        out = json.loads(rewrite.build_local_body(body, "local-model", omit_tools=True))
+        for key in rewrite.TOOL_FIELDS:
+            self.assertIn(key, kept)
+            self.assertNotIn(key, out)
+        self.assertEqual(out, {k: v for k, v in kept.items() if k not in rewrite.TOOL_FIELDS})
+        # The caller's parsed body is not modified.
+        self.assertEqual(body["tools"], fakes.tools())
+        self.assertEqual(body["tool_choice"], "auto")
+
+    def test_omit_tools_never_applies_to_a_request_that_holds_tool_call_items(self) -> None:
+        call, output = fakes.tool_round("call_1", "{}", "data")
+        user = fakes.user_item("What is 12 times 9?")
+        later = [fakes.assistant_item("done"), fakes.user_item("What is 7 plus 5?")]
+        cases = {
+            "tool loop": [user, call, output],
+            "call only": [user, call],
+            "output only": [user, output],
+            "earlier turn": [user, call, output, *later],
+        }
+        for name, items in cases.items():
+            with self.subTest(name):
+                body = fakes.main_request(items)
+                self.assertTrue(rewrite.holds_tool_items(body))
+                out = json.loads(rewrite.build_local_body(body, "local-model", omit_tools=True))
+                self.assertEqual(out, json.loads(rewrite.build_local_body(body, "local-model")))
+                self.assertEqual([tool["type"] for tool in out["tools"]], ["function", "function"])
+                self.assertEqual(out["tool_choice"], "auto")
+        self.assertFalse(rewrite.holds_tool_items(fakes.main_request([user, *later])))
+        self.assertFalse(rewrite.holds_tool_items({"input": "What is 12 times 9?"}))
+        self.assertFalse(rewrite.holds_tool_items({}))
+
+    def test_omit_tools_never_applies_when_the_caller_demands_a_tool_call(self) -> None:
+        forced = ("required", {"type": "function", "name": "read_file"}, 7)
+        for choice in forced:
+            with self.subTest(choice=choice):
+                body = dict(fakes.ask("What is 12 times 9?"), tool_choice=choice)
+                out = json.loads(rewrite.build_local_body(body, "local-model", omit_tools=True))
+                self.assertEqual(out["tool_choice"], choice)
+                self.assertEqual(len(out["tools"]), 2)
+        for choice in ("auto", "none"):
+            with self.subTest(choice=choice):
+                body = dict(fakes.ask("What is 12 times 9?"), tool_choice=choice)
+                out = json.loads(rewrite.build_local_body(body, "local-model", omit_tools=True))
+                self.assertNotIn("tools", out)
+        body = fakes.ask("What is 12 times 9?")
+        del body["tool_choice"]
+        out = json.loads(rewrite.build_local_body(body, "local-model", omit_tools=True))
+        self.assertNotIn("tools", out)
 
     def test_cloud_body_is_byte_identical_when_nothing_must_change(self) -> None:
         body = fakes.main_request([fakes.user_item("hi"), *self.items()[1:3]])

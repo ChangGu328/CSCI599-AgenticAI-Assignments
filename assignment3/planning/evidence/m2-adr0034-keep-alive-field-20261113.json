@@ -1,0 +1,125 @@
+{
+  "title": "ADR 0034 item D6: Ollama ignores a keep-alive request field on /v1/responses, so the router sends none and the laptop sets it (option B)",
+  "recorded_at_utc": "2026-11-13T10:57:52Z",
+  "adr_item": "ADR 0034 item D6 (C if one loopback test shows the field is honoured, otherwise B); outcome: option B of ADR 0033",
+  "branch": "a3/m1-m3-acceptance",
+  "started_from_revision": "b52b3ee",
+  "loopback_test": {
+    "what": "One bounded test on the laptop itself: four small non-streamed POST /v1/responses calls to http://127.0.0.1:11434, sent one after another by a stdlib script. Each asked for one word with reasoning effort low and max_output_tokens 16. No Ollama setting was changed; Ollama was not stopped, quit or restarted.",
+    "ollama_version": "0.40.16",
+    "model": "gemma4-a3:e2b-mlx",
+    "server_default": "OLLAMA_KEEP_ALIVE 60m (stated by the task for this laptop; not re-read from the server log in this test)",
+    "expiry_source": "expires_at of GET /api/ps, read about 1 s after each reply, minus the clock of the laptop at the read",
+    "requests": [
+      {
+        "n": 1,
+        "sent_utc": "2026-11-13T10:54:01Z",
+        "keep_alive_field": "absent",
+        "http_status": 200,
+        "reply_status": "completed",
+        "wall_seconds": 7.25,
+        "model_loaded_before": false,
+        "expires_in_seconds_before": null,
+        "expires_in_seconds_after": 3599.0
+      },
+      {
+        "n": 2,
+        "sent_utc": "2026-11-13T10:54:02Z",
+        "keep_alive_field": "string 45m",
+        "http_status": 200,
+        "reply_status": "completed",
+        "wall_seconds": 0.09,
+        "model_loaded_before": true,
+        "expires_in_seconds_before": 3598.9,
+        "expires_in_seconds_after": 3599.0,
+        "expected_if_honoured_seconds": 2700
+      },
+      {
+        "n": 3,
+        "sent_utc": "2026-11-13T10:54:03Z",
+        "keep_alive_field": "number 1800",
+        "http_status": 200,
+        "reply_status": "completed",
+        "wall_seconds": 0.08,
+        "model_loaded_before": true,
+        "expires_in_seconds_before": 3598.9,
+        "expires_in_seconds_after": 3599.0,
+        "expected_if_honoured_seconds": 1800
+      },
+      {
+        "n": 4,
+        "sent_utc": "2026-11-13T10:54:04Z",
+        "keep_alive_field": "absent",
+        "http_status": 200,
+        "reply_status": "completed",
+        "wall_seconds": 0.08,
+        "model_loaded_before": true,
+        "expires_in_seconds_before": 3599.0,
+        "expires_in_seconds_after": 3599.0
+      }
+    ],
+    "ollama_ps": {
+      "before_request_1_at_2026-11-13T10:53:37Z": "header line only; no model loaded",
+      "after_request_4_at_2026-11-13T10:54:11Z": {
+        "NAME": "gemma4-a3:e2b-mlx",
+        "SIZE": "7.4 GB",
+        "PROCESSOR": "100% GPU",
+        "CONTEXT": "65536",
+        "RUNNER": "mlx",
+        "UNTIL": "59 minutes from now"
+      },
+      "note": "The probe also ran ollama ps before and after every request, but it kept only the last three words of the UNTIL cell, so the number was cut off (the kept text was 'minutes from now' each time while a model was loaded). The per-request expiry values above come from /api/ps. The full UNTIL cell was read once, after request 4."
+    },
+    "verdict": "Ignored. Both value forms were accepted with HTTP 200 and a completed reply, and the expiry after each was 3599.0 s, the server value of 60 minutes, not 2700 s or 1800 s. The field is neither honoured nor rejected on /v1/responses of Ollama 0.40.16. Option B applies; no router code was added."
+  },
+  "built": [
+    "No router code. src/a3_router is unchanged.",
+    "laptop/local.a3.ollama-keepalive.plist.template: a launch-agent template (Label local.a3.ollama-keepalive, ProgramArguments /bin/launchctl setenv OLLAMA_KEEP_ALIVE 60m, RunAtLoad true). Written from the description of the installed agent; the installed file was not opened, copied or changed.",
+    "laptop/ollama-keep-alive.md: why the setting is on the laptop, install steps, the check with launchctl getenv and ollama ps, the reboot check, and the limits.",
+    "planning/TEST_PLAN.md: the keep-alive clause of T-ROUTE-11 amended to 'the router sends none; the laptop sets it', with the first wording quoted and the test result cited; a reboot check line added to the M8 part of T-ROUTE-20; header note updated.",
+    "planning/MILESTONES.md: the M2 note that said T-ROUTE-11 waits for code is replaced by an amendment note for item D6.",
+    "README.md: a 'Keeping the model loaded' paragraph after the warm-up step that names the setting, the template and the guide; the 'Not built or not decided' entry rewritten with the test result."
+  ],
+  "tests_added": [
+    "tests/router/test_units.py ConfigTest.test_the_router_sends_no_keep_alive_field: 0 uses of the field name in src/a3_router, no setting whose name contains KEEP, and no such key in local request bodies built from three request shapes with and without omit_tools.",
+    "tests/test_plan_amendments.py AmendedRowsTest.test_d6_the_router_sends_no_keep_alive_and_the_laptop_sets_it and test_d6_the_reboot_check_is_part_of_the_deployed_laptop_check; T-ROUTE-11 added to AMENDED_ROWS.",
+    "tests/test_plan_amendments.py LaptopKeepAliveTest (3 tests): the template parses as a property list with exactly the three expected keys and holds no home path; the guide holds the install command, the check commands, the reboot check and the limits; the README names the template, the guide, the setting and this record."
+  ],
+  "checks_after": {
+    "unittest_discover": "411 tests, OK",
+    "ruff_check": "passed",
+    "ruff_format_check": "passed",
+    "mypy": "no issues",
+    "workflow_check_no_record": "passed, 0 issues",
+    "plutil_lint_of_the_template": "OK",
+    "note": "Run on the working tree before the commit. The document tests were written first and failed before the documents existed (20 failures and 2 errors of 72 selected tests; one of the failures was an unrelated static test tripped by a phrase in the new test, which was then changed). The router unit test passed at once, because option B adds no code: it pins the existing behaviour and did not fail first."
+  },
+  "agent_choices": [
+    "Reading of 'honoured': the expiry after the request must follow the field. HTTP 200 with an unchanged expiry is counted as ignored, which selects option B.",
+    "A unit test asserts that the router sends no keep-alive field, so that the amended T-ROUTE-11 clause has an offline assertion. The ADR asks for no code under option B; a test is not router code.",
+    "File names laptop/local.a3.ollama-keepalive.plist.template and laptop/ollama-keep-alive.md; the ADR names none.",
+    "The template has only Label, ProgramArguments and RunAtLoad. Whether the installed agent has more keys is unknown, because the installed file was not read.",
+    "Reboot check wording in T-ROUTE-20: launchctl getenv prints 60m, and ollama ps right after one local request shows UNTIL above 50 minutes; whether Ollama had to be restarted by hand is recorded, not a pass condition. The 50-minute threshold is an agent proposal: it separates the 60-minute setting from the 5-minute default and leaves room for the rounding of the UNTIL column.",
+    "The reboot check asks for one local request sent on the laptop, in addition to the deployed tool turn the row already names.",
+    "The install steps set the value for the running session with launchctl setenv and ask for a restart of Ollama; they do not use launchctl bootstrap, to keep the steps to commands whose effect was already observed on this laptop on 2026-11-12.",
+    "A request body that already carries a keep-alive field from the caller is still passed through unchanged by the local request builder; Hermes sends none (ADR 0033 item D6), and the code was not touched.",
+    "The sentence in the README warm-up paragraph 'How long it then stays loaded is set on the Ollama side' was replaced by the new paragraph.",
+    "REQUIREMENTS.md hints of ROUTE-29 and VID-20 mention keep_alive in general terms and were left unchanged."
+  ],
+  "limits": [
+    "The field test covers POST /v1/responses of Ollama 0.40.16 with one model, non-streamed, on loopback, one run. The native /api endpoints, a streamed request and other versions were not tested.",
+    "The per-request UNTIL column was not captured in full (see loopback_test.ollama_ps.note); the conclusion rests on the expires_at values of /api/ps and one full UNTIL read after request 4.",
+    "Requests 2 to 4 returned in 0.08 to 0.09 s. Each reported status completed and the expiry was refreshed to 3599.0 s after each, but the output text and token counts were not saved.",
+    "That the server default is 60m was taken from the task and from the 3599 s baseline of request 1; the server log was not read.",
+    "The laptop setting is not verified across a restart of the laptop, and it takes effect only when Ollama starts after the launch agent has run. If it is lost, the model unloads after 5 minutes and a private turn pays a cold load (48.09 s measured on 2026-11-12).",
+    "The install steps in the guide were not run from the guide, and the template was not compared with the installed agent.",
+    "The amended T-ROUTE-11 clause is a disclosed re-decision, not a pass. The row as first written asked for a long keep-alive set by local requests; that is not built, because the endpoint ignores the field.",
+    "The new tests prove what the documents and the request builder say. They prove nothing about the laptop."
+  ],
+  "still_owed": [
+    "The reboot check of T-ROUTE-20 (M8 part), with the owner at the laptop: restart, log in, run the three commands of the guide, save the output.",
+    "A comparison of the tracked template with the installed launch agent, by the owner or with the owner's approval to read it.",
+    "T-ROUTE-20 M1 clause 'model still loaded 5 minutes after a request' through the stack and the storage of the three command outputs, as listed before this package.",
+    "No milestone is marked by this change."
+  ]
+}

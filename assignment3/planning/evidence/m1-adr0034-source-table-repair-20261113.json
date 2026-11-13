@@ -1,0 +1,131 @@
+{
+ "title": "Repair of the ADR 0034 item D8 source-table package (commit 8cc9cb7) after an independent review: six findings, each verified, with verdict and fix",
+ "recorded_at_utc": "2026-11-13T12:17:27Z",
+ "adr_item": "ADR 0034 item D8, source option S1 of ADR 0033 (source label only)",
+ "branch": "a3/m1-m3-acceptance",
+ "started_from_revision": "8cc9cb7",
+ "corrects": "planning/evidence/m1-adr0034-source-table-20261113.json (unchanged; this file supersedes the statements named under finding 5)",
+ "verification_level": "offline only, against fakes on 127.0.0.1; no Hermes process, no Telegram, no cloud call, no network call other than loopback",
+ "findings": [
+  {
+   "number": 1,
+   "severity": "major",
+   "file": "a3_assistant/source_report.py",
+   "claim": "The report time limit was not a total limit while the reply was read; a reply that drips was not cut off and set no pause.",
+   "verdict": "real",
+   "verified_how": "New test test_a_reply_that_drips_is_cut_at_the_time_limit_and_starts_the_pause, run before the fix: a loopback fake that writes its reply one byte every 0.15 s held on_pre_api_request for 11.18 s against a limit of 0.25 s. The part of the claim about a gap between reply head and reply body was not reproduced: the old code closed the reply without reading the body, and test_the_reply_body_is_not_waited_for passed before the fix too.",
+   "fix": "One deadline now covers the whole exchange. _connect resolves the host and connects with the time left; the request leaves in one sendall whose socket timeout is the time left; _read_reply_head works out the time left before every recv and raises TimeoutError when none is left, stops at the end of the reply head, at the end of the stream, or after 8192 bytes. Every TimeoutError sets the 5 s pause as before. The reply body is not read; the proxy stores a report before it writes the first reply byte.",
+   "measured_after": "Same fake after the fix: first call 0.253 s, pause set; second call 0.000 s with no new connection.",
+   "tests": [
+    "test_a_reply_that_drips_is_cut_at_the_time_limit_and_starts_the_pause (failed before the fix)",
+    "test_a_reply_head_that_comes_late_is_a_timeout (passed before the fix; kept as a guard)",
+    "test_the_reply_body_is_not_waited_for (passed before the fix; kept as a guard)",
+    "test_an_endless_reply_head_is_cut_by_size (new behaviour)"
+   ]
+  },
+  {
+   "number": 2,
+   "severity": "minor",
+   "file": "src/a3_router/server.py",
+   "claim": "No test would fail if the handler passed the peer address as the local address to source_report_allowed.",
+   "verdict": "real",
+   "verified_how": "Mutation: source_report_allowed(peer, local_address, ...) replaced by source_report_allowed(peer, peer, ...). Before this repair the reviewer reports all tests passing; with the new tests the mutated code fails 2 tests (run in this session, then the file was restored from a copy).",
+   "fix": "No code change; the line was correct. New HandlerLocalAddressTest drives the real RouterHandler with a stand-in connection whose getsockname reports a chosen local address: loopback peer on a loopback local address is served; loopback peer on another local address gets HTTP 403 and the service is not called; another peer is refused on either; a failing getsockname gets HTTP 403.",
+   "tests": [
+    "tests/router/test_sources.py HandlerLocalAddressTest (4 tests)"
+   ]
+  },
+  {
+   "number": 3,
+   "severity": "minor",
+   "file": "src/a3_router/server.py",
+   "claim": "A web page open in a browser on the host could post reports with a simple cross-origin POST, because neither Content-Type nor Origin was checked.",
+   "verdict": "real",
+   "verified_how": "New tests run before the fix failed on import of the rule; reading of the handler confirms that no header other than the forwarding headers was looked at.",
+   "fix": "POST /admin/source now refuses, before the body is read and with the connection closed: a request with an Origin header (HTTP 403), and a request whose Content-Type media type is not application/json (HTTP 415). The plugin sends application/json and no Origin, so its reports are unchanged. An OPTIONS request still gets an error without any Access-Control header, so a preflight grants nothing. README endpoint list updated with a doc test.",
+   "tests": [
+    "ContentTypeRuleTest.test_only_the_json_media_type_is_a_report",
+    "SourceEndpointTest.test_a_report_with_an_origin_header_is_refused",
+    "SourceEndpointTest.test_a_report_that_is_not_sent_as_json_is_refused",
+    "SourceEndpointTest.test_a_preflight_request_gets_no_permission",
+    "tests/router/test_readme.py test_a_refused_and_an_accepted_report_answer_as_the_readme_says (extended)"
+   ]
+  },
+  {
+   "number": 4,
+   "severity": "minor",
+   "file": "tests/router/test_readme.py",
+   "claim": "The comment '\"cron\" alone is never logged' was no longer true.",
+   "verdict": "real",
+   "fix": "Comment rewritten: the prefix rule alone never gives cron or cli; a line reads cron only after a plugin report. The test now also asserts the README sentence about the combined label and the plugin step of the label list.",
+   "tests": [
+    "test_source_labels_in_the_readme_are_the_ones_the_code_writes (extended)"
+   ]
+  },
+  {
+   "number": 5,
+   "severity": "minor",
+   "file": "planning/evidence/m1-adr0034-source-table-20261113.json",
+   "claim": "Two inaccuracies: the line reference 198 in agent/auxiliary_hooks.py, and the bound 'at most the report time limit' for a hung router.",
+   "verdict": "real",
+   "fix": "That file is hashed and stays as it is. Corrections, checked in the pinned clone at b200f5bc: (1) in agent/auxiliary_hooks.py, _fire is defined at line 197; line 198 is its docstring, which says that a failing subscriber is logged and never propagated; the code that does it is the except clause at line 204. (2) The bound 'at most the report time limit per 5 s' was false for commit 8cc9cb7 when the router answered slowly (finding 1). From this commit on it holds for connecting, sending and reading, up to the overrun named under limits."
+  },
+  {
+   "number": 6,
+   "severity": "minor",
+   "file": "a3_assistant/source_report.py",
+   "claim": "Agent choices beyond the ADR text that the owner has not decided; none made silently.",
+   "verdict": "real as a list; no defect",
+   "fix": "One item changed because it became cheap: the name localhost is now resolved by the plugin itself and connected to only where it resolves to a loopback address (tests test_a_name_that_resolves_outside_loopback_is_not_connected_to and test_a_name_that_resolves_to_loopback_is_used). The others are unchanged and are carried to the owner under agent_choices."
+  }
+ ],
+ "built": [
+  "a3_assistant/source_report.py: _send with one deadline for the whole exchange (_connect, _remaining, _read_reply_head); loopback-only connect after resolving; MAX_REPLY_HEAD_BYTES 8192; module text corrected.",
+  "src/a3_router/server.py: is_json_content_type; POST /admin/source refuses an Origin header (HTTP 403) and a Content-Type other than application/json (HTTP 415) before reading the body.",
+  "README.md, section 'Log source labels': endpoint list (Origin and Content-Type rule), plugin list (what the time limit covers, body not read, localhost rule), and the sentence 'it cannot hold up a model request' replaced by what is true: a proxy that is down or healthy does not hold a request up; one that hangs or answers slowly holds up one request by the time limit and then none for the pause."
+ ],
+ "tests_added": [
+  "tests/test_plugin_source_report.py: 6 tests (dripping reply, late head, late body, endless head, name resolving outside loopback, name resolving to loopback) and the SlowRouter test double.",
+  "tests/router/test_sources.py: 8 tests (ContentTypeRuleTest 1, HandlerLocalAddressTest 4, SourceEndpointTest 3).",
+  "tests/router/test_readme.py: 3 existing tests extended; no new test."
+ ],
+ "tdd_note": "The plugin tests were written and run before the plugin fix: 1 failure (dripping reply, 11.18 s) and 2 errors (no socket import in the module); the late-head and late-body tests passed already. The router tests were written before the router change and failed at import (is_json_content_type missing). The HandlerLocalAddressTest tests pass against the unchanged handler line by design; a mutation run shows that they fail when the line is wrong.",
+ "checks_after": {
+  "python3 -m unittest discover -s tests -p \"test_*.py\"": "exit 0, 537 tests, OK",
+  "uv run --frozen ruff check .": "exit 0, All checks passed",
+  "uv run --frozen ruff format --check .": "exit 0, 132 files already formatted",
+  "uv run --frozen mypy": "exit 0, no issues in 44 source files",
+  "uv run python scripts/workflow.py check --no-record": "exit 0, passed true, 0 issues",
+  "ascii": "the six changed files and this file are ASCII by bytes.isascii()",
+  "repeat": "tests.test_plugin_source_report run three more times, OK each time"
+ },
+ "agent_choices": [
+  "New in this repair: the Origin rule (HTTP 403) and the Content-Type rule (HTTP 415) on POST /admin/source. The reviewer placed this in the M4 review; it was built now because it is small and removes no function of the plugin. Refusals of this kind are not counted in the /health counters, like the forwarding-header refusal.",
+  "New in this repair: the reply body is not read and reading stops at the end of the reply head (or 8192 bytes). The plugin closes the connection while the proxy may still write its 11-byte body; the proxy treats a closed client as normal.",
+  "New in this repair: localhost is connected to only where it resolves to a loopback address; before, the name was trusted.",
+  "New in this repair: the deadline is enforced on the calling thread by socket timeouts, not by a helper thread, so no thread outlives the hook.",
+  "Carried from the first package, undecided by the owner: the two extra log fields sourceBy and helperTask.",
+  "Carried: the reported platform is used as the label without an allow-list of names.",
+  "Carried: helper reports are matched by arrival order. The hook pre_auxiliary_call also passes session_id and platform of the parent turn (hooks.md line 463); the plugin does not send them, because the helper request has no session id on the wire to match against.",
+  "Carried: no default address; the reports are off until A3_ROUTER_SOURCE_URL is set.",
+  "Carried: synchronous post inside the hook, 0.25 s default limit, 5 s pause, 1800 s and 512 entries for the table.",
+  "No ADR file, no prompt record and no milestone mark were written; ADR 0034 is the decision record."
+ ],
+ "limits": [
+  "The time limit is enforced by socket timeouts set from one deadline. The last blocking call may end a scheduling moment after the deadline (measured 0.253 s for 0.25 s on this laptop; the test allows 0.35 s over). Name resolution of localhost (socket.getaddrinfo) is not under the deadline; an address given as 127.0.0.1 or ::1 needs none.",
+  "A proxy that hangs or answers slowly still delays one model request by the time limit, once per 5 s. 'Never delay' holds only for a proxy that is down or healthy; the README now says so.",
+  "The Origin and Content-Type rules stop a web page in a current browser. They do not stop another local process, which can send any header: any process on the host can still post reports and change log labels (labels only; policy.py and rewrite.py do not read source, sourceBy or helperTask, as the reviewer verified). The Host header is not checked.",
+  "HandlerLocalAddressTest uses a stand-in connection object, not a socket bound to a non-loopback address; no test opens a real connection on a non-loopback interface.",
+  "Not run with Hermes. Everything the first evidence file lists as unverified in cron and Telegram sessions is still unverified.",
+  "T-ROUTE-23 is not met by this repair.",
+  "python3 on this laptop is 3.13.7 for the unittest command; the uv commands use the project interpreter."
+ ],
+ "still_owed": [
+  "The live run of T-ROUTE-23 with the plugin loaded and A3_ROUTER_SOURCE_URL set, through API server, cron and Telegram (needs the Telegram bot values from the owner).",
+  "A measurement that the report arrives before the request in each session kind, and the platform strings actually reported.",
+  "A3_ROUTER_SOURCE_URL in the deployed configuration, with a static check (M7); without it every cron line reads cli_or_cron.",
+  "The M4 security review of POST /admin/source, now including: reports from other local processes, a Host header rule, and whether refusals should be counted.",
+  "The owner's view on the agent choices listed above, and the answer on the 'Platform:' marker line.",
+  "The run-now operator path R2 and its log mark (other package)."
+ ]
+}
