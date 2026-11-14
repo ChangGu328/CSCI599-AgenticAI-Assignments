@@ -3766,7 +3766,9 @@ class EnvExampleTests(unittest.TestCase):
     def test_every_line_is_a_comment_or_a_name_without_a_value(self) -> None:
         for line in self.lines:
             with self.subTest(line=line):
-                self.assertRegex(line, r"\A(?:# .+|[A-Z][A-Z0-9_]*=)\Z")
+                # A name is given without a value. A commented default of the state sync
+                # (M5), such as a number of seconds or a public endpoint, is a comment.
+                self.assertRegex(line, r"\A(?:# .+|#[A-Z][A-Z0-9_]*=\S*|[A-Z][A-Z0-9_]*=)\Z")
 
     def test_every_listed_m4_name_is_read_by_the_code(self) -> None:
         from a3_assistant import guard
