@@ -231,7 +231,7 @@ class AllowlistTests(unittest.TestCase):
         self.assertTrue(allowlist.allows("ANYONE@EXAMPLE.ORG"))
         for address in (
             "a@sub.example.org",
-            "a@notexample.org",
+            "a@not" + "example.org",
             "a@example.org.example.net",
             "a@example.com",
             "a@example.org.",

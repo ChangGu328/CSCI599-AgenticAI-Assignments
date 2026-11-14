@@ -2075,7 +2075,7 @@ class RedactionTests(unittest.TestCase):
         "DB_PASSWORD": "short",
         "SOME_CREDENTIALS": "credential-" + "c4" * 6,
         "CLIENT_SECRET": "secret-" + "d5" * 6,
-        "HOME": "/home/assistant-user",
+        "HOME": "/home/user",
         "A3_TIMEZONE": "America/Los_Angeles",
     }
 
@@ -2093,7 +2093,7 @@ class RedactionTests(unittest.TestCase):
         ):
             self.assertIn(expected, values)
         self.assertNotIn("short", values)
-        self.assertNotIn("/home/assistant-user", values)
+        self.assertNotIn("/home/user", values)
         self.assertNotIn("America/Los_Angeles", values)
         self.assertEqual(list(values), sorted(values, key=lambda item: (-len(item), item)))
 

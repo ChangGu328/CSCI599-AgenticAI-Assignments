@@ -193,19 +193,19 @@ class ConfigRenderingTests(unittest.TestCase):
             self.assertIn(line, rendered)
 
     def test_sandbox_profile_allows_loopback_only_and_denies_protected_places(self) -> None:
-        profile = gate.sandbox_profile([Path("/Users/someone/.hermes"), Path('/tmp/odd"name')])
+        profile = gate.sandbox_profile([Path("/Users/user/.hermes"), Path('/tmp/odd"name')])
         self.assertIn("(deny network-outbound)", profile)
         self.assertIn('(allow network-outbound (remote ip "localhost:*"))', profile)
-        self.assertIn('(deny file-read* file-write* (subpath "/Users/someone/.hermes"))', profile)
+        self.assertIn('(deny file-read* file-write* (subpath "/Users/user/.hermes"))', profile)
         self.assertIn('(subpath "/tmp/odd\\"name")', profile)
 
     def test_child_environment_inherits_no_credential(self) -> None:
         fake_token = "-".join(["tok", "from", "caller", "0000"])
         caller = {
-            "HOME": "/Users/someone",
-            "USER": "someone",
+            "HOME": "/Users/user",
+            "USER": "user",
             "TMPDIR": "/tmp/x",
-            "HERMES_HOME": "/Users/someone/.hermes",
+            "HERMES_HOME": "/Users/user/.hermes",
             "A3_GOOGLE_ACCESS_TOKEN": fake_token,
             "A3_BROKER_KEY": fake_token,
             "TELEGRAM_BOT_TOKEN": fake_token,
@@ -216,7 +216,7 @@ class ConfigRenderingTests(unittest.TestCase):
         }
         env = gate.child_environment(Path("/work/hermes-home"), caller)
         self.assertEqual(env["HERMES_HOME"], "/work/hermes-home")
-        self.assertEqual(env["HOME"], "/Users/someone")
+        self.assertEqual(env["HOME"], "/Users/user")
         self.assertNotIn(fake_token, env.values())
         self.assertEqual(env["PATH"], "/usr/bin:/bin:/usr/sbin:/sbin")
         inherited = {name for name in env if name in caller and env[name] == caller[name]}

@@ -2269,7 +2269,7 @@ def holds(place: Path, resolved: Path) -> bool:
     """Whether ``resolved`` (a real path) is ``place`` or lies inside it.
 
     Compared three ways, because ``os.path.realpath`` does not change the letter case
-    of a name and the default file system of macOS takes ``/USERS/x`` for ``/Users/x``:
+    of a name and the default file system of macOS takes ``/USERS/name`` for ``/Users/name``:
     by the path text; by file identity of ``place`` and each existing parent of
     ``resolved``; and, where the file system ignores case, by the case-folded path text
     (for parts that do not exist yet).

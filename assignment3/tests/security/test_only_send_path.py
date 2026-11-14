@@ -15,7 +15,13 @@ and hold the fakes: they are held to the two rules that would show a real send f
 under ``scripts/`` that a person runs by hand (``DEVELOPER_TOOLS``) are read like shipped
 code, with the differences listed per tool in ``TOOL_EXEMPTIONS``, ``TOOL_IMPORTS`` and
 ``TOOL_HOSTS``, each with its reason. "Service code" is the shipped Python code without
-those tools.
+those tools: the plugin packages ``a3_assistant`` and ``a3_memory`` at the assignment root
+and the packages under ``src`` (``a3_broker``, ``a3_router``, ``a3_operator`` and the state
+sync ``a3_state``). ``a3_state`` and ``a3_memory`` came with M5 and are held to the same
+tables: ``a3_state`` writes two hosts, the Cloud Storage endpoint and the metadata server
+that issues its token, in one file; it names no Gmail address, imports no mail library
+(one file takes the header type ``email.message.Message`` for an annotation) and holds no
+broker call. ``a3_memory`` imports no module that opens a connection.
 
 What is asserted, in this order:
 
@@ -42,13 +48,17 @@ What is asserted, in this order:
    a name of a library module that starts with an underscore is refused unless it is
    listed for its file with a reason (``PRIVATE_USES``, empty today); and a call spelled
    ``getattr``, ``setattr`` or ``delattr`` whose name is not fixed text is refused on any
-   object unless it is listed for its file (``COMPUTED_LOOKUPS``, one call today). Two
+   object unless it is listed for its file (``COMPUTED_LOOKUPS``, two calls today). Two
    rules keep such a call from being made under a name the scan does not look for: those
    three names are refused wherever they are written other than as the function of a
    call (as a value, under an import alias, as a whole text, in a class pattern), and
    none of the six lookup built-ins (those three, ``hasattr``, ``vars``, ``dir``) may be
    defined, assigned, imported or taken as a parameter in service code. A name that a
-   file binds to more than one module is refused as well. The code of each listed
+   file binds to more than one module is refused as well, unless it is listed for its
+   file (one name today, for two first-party modules of ``a3_state``). An import made at
+   run time whose module name is not written as text in the call is refused in every
+   file unless the call is listed for its file (``COMPUTED_IMPORTS``, two calls today,
+   each with a name that the same file assigns once as fixed text). The code of each listed
    attribute of a harmless module is read as far as Python code exists for it
    (``code_reach``), and what it names is nothing or is reviewed with a reason
    (``REVIEWED_REACH``). The deny tables stay as a second check: a program starter by
@@ -166,10 +176,28 @@ claim that there is no other.
   a longer text without a scheme; and a host without a scheme in a file that is no Python
   (``curl host/path`` in a shell script), because such files are searched for hosts after
   a scheme only: a file name and a dotted key have the shape of a host there.
-- What the network-capable files send. For the eight files of ``CAPABLE_MODULES`` that
+- What the network-capable files send. For the ten files of ``CAPABLE_MODULES`` that
   hold a network module, this file pins which files they are and which hosts they write,
   not their requests. A raw socket conversation with a mail server in one of them would
   not be seen.
+- The bucket client of the state sync (``src/a3_state/bucket.py``). Its requests are
+  pinned by host and by call site only, not by content: the two hosts that
+  ``src/a3_state/config.py`` writes (Cloud Storage and the metadata server) and the two
+  places that hand a request to its transport are listed, and nothing here reads the
+  address, the method, the headers or the body of a request. The address is built at run
+  time from the endpoint setting, which this file does not follow (the settings code
+  accepts the default or a loopback address; that is tested in ``tests/state/``, not
+  here). The transport of that file is its own (``urllib``, no redirect, no proxy), not
+  the transport of the plugin tools. Every bucket in the M5 tests is a test double.
+- Modules loaded under a name held in a constant. ``a3_memory/hooks.py`` and
+  ``src/a3_state/registration.py`` each load one module of Hermes by a name that the file
+  assigns once as fixed text (``COMPUTED_IMPORTS``). The module reader does not follow
+  such a load: the name is pinned by a test, the attributes taken from the loaded module
+  are not judged (four cron store functions called on the returned module; one function
+  taken by a name held in a second constant), and code that is not read could assign
+  another text to the constant at run time. The registration hands Hermes a deliver
+  target for each cron job; the three targets written today are ``telegram`` and
+  ``local``, and the text rules of this file are what holds a mail target there.
 - Request sites. A transport reached under another name (``send = _transport``) is not
   counted as a request site.
 - Modules and attributes. The rules follow the forms listed in the section above and no
@@ -222,7 +250,10 @@ claim that there is no other.
   table and allow list instead), or anything decided at run time. An empty result is no
   statement that the attribute is harmless, and ``os.kill``, a signal, or a file written
   where another program runs it would not be told apart from a harmless call (they fail
-  today only because they are not in the allow list).
+  today only because they are not in the allow list). ``os.kill`` is in the allow list
+  since M5: the one call (``src/a3_state/restore.py``) passes signal 0, which asks
+  whether a process exists and delivers nothing; the table holds the name, not the
+  argument, so a second call with a real signal in service code would pass here.
 - The tables. Allow lists and deny lists alike record what was read and reviewed on
   Python 3.14; none of them is a proof. The allow list of attributes is exact only for
   the forms the reader follows. The reasons in ``REVIEWED_REACH`` are one reading of the
@@ -308,7 +339,15 @@ EXCLUDED_DIRS: frozenset[str] = frozenset({".artifacts", ".venv", "__pycache__"}
 EXCLUDED_SUFFIXES: tuple[str, ...] = (".lock", ".pyc", ".pyo")
 # Directories that hold shipped code or shipped text. A file in one of them is read as soon
 # as it exists, tracked or not.
-SOURCE_DIRS: tuple[str, ...] = ("src", "a3_assistant", "scripts", "skills", "deploy", "laptop")
+SOURCE_DIRS: tuple[str, ...] = (
+    "src",
+    "a3_assistant",
+    "a3_memory",
+    "scripts",
+    "skills",
+    "deploy",
+    "laptop",
+)
 # Files that are not text may be images or documents; anything else that cannot be read as
 # text fails the scan, so that a send path cannot hide in a file the scan skipped.
 BINARY_SUFFIXES: frozenset[str] = frozenset(
@@ -638,6 +677,14 @@ KNOWN_HOSTS: dict[str, str] = {
     "api.open-meteo.com": "weather forecast",
     "geocoding-api.open-meteo.com": "place lookup for the weather",
     "chatgpt.com": "default cloud model endpoint of the routing proxy",
+    "storage.googleapis.com": (
+        "Cloud Storage JSON API: the bucket of the state sync (a3_state), the default of "
+        "its endpoint setting; no mail API"
+    ),
+    "metadata.google.internal": (
+        "metadata server of the instance: issues the service-account token that the "
+        "state sync sends to Cloud Storage; the default of its endpoint setting"
+    ),
     "127.0.0.1": "loopback: broker, router, operator endpoint, local model",
     "localhost": "loopback",
 }
@@ -665,6 +712,19 @@ NOT_HOSTS: dict[str, str] = {
     "plugins.enabled": "configuration key named in a finding of the isolation check",
     "skills.disabled": "configuration key named in a finding of the isolation check",
     "deadlines.json": "file name of the deadline store of the published skill",
+    "MEMORY.md": "file name of a Hermes memory file that the memory plugin reads (a3_memory)",
+    "USER.md": "file name of a Hermes memory file that the memory plugin reads (a3_memory)",
+    "SOUL.md": "file name of the persona file in the Hermes home (a3_state policy and seed)",
+    "auth.json": "file name of the Hermes sign-in state in the snapshot set of a3_state",
+    "state.db": "file name of a Hermes database in the snapshot set of a3_state",
+    "config.yaml": "file name in the list of what the snapshot set of a3_state leaves out",
+    "gateway.lock": "file name in the list of what the snapshot set of a3_state leaves out",
+    "gateway.pid": "file name in the list of what the snapshot set of a3_state leaves out",
+    "processes.json": "file name in the list of what the snapshot set of a3_state leaves out",
+    "a3-state.sock": "file name of the Unix socket of the marker service (a3_state)",
+    "restore-result.json": "file name of the restore record of the state sync",
+    "begin.json": "object name of the begin record of a snapshot in the bucket",
+    "manifest.json": "object name of the manifest of a snapshot in the bucket",
 }
 # Hosts written in shipped files that are neither Python nor Markdown, beyond KNOWN_HOSTS.
 CONFIG_FILE_HOSTS: dict[str, str] = {
@@ -750,11 +810,24 @@ HARMLESS_MODULES: frozenset[str] = frozenset(
 # Every other module a service file imports or reaches, in any form (``ModuleReader``):
 # file -> module -> why it is there. These are the files that hold a module that can open
 # a connection (``urllib.request``, ``http.client``, ``http.server``, ``socket``, ``ssl``),
-# load code by name (``importlib``) or build a mail message (``email.message``). A file
+# load code by name (``importlib``) or build a mail message (``email.message``), and, since
+# M5, the files that hold a module outside the harmless list for local work (``shutil``,
+# ``sqlite3``, ``fcntl``). A file
 # that newly imports or reaches such a module, and a new module in a listed file, fail
 # the scan. An entry that starts with ``computed:`` is a use of a module that cannot be
 # followed and is allowed for that file as it is pinned in the test.
 _LISTENER = "listens on loopback; opens no connection of its own"
+STATE_PREFIX = "src/a3_state/"
+MEMORY_PREFIX = "a3_memory/"
+STATE_BUCKET = "src/a3_state/bucket.py"
+STATE_CONFIG = "src/a3_state/config.py"
+STATE_RESTORE = "src/a3_state/restore.py"
+STATE_SERVICE = "src/a3_state/service.py"
+# The two hosts the state sync writes, both in its settings file.
+STATE_HOSTS: frozenset[str] = frozenset({"storage.googleapis.com", "metadata.google.internal"})
+STATE_MAIN = "src/a3_state/__main__.py"
+STATE_REGISTRATION = "src/a3_state/registration.py"
+MEMORY_HOOKS = "a3_memory/hooks.py"
 CAPABLE_MODULES: dict[str, dict[str, str]] = {
     "a3_assistant/common.py": {
         "urllib.request": "the HTTP transport of the plugin tools; who uses it: REQUEST_SITES",
@@ -795,6 +868,75 @@ CAPABLE_MODULES: dict[str, dict[str, str]] = {
         "importlib": "loads the optional certificate bundle by fixed name",
         "certifi": "optional certificate bundle; absent in a default install",
     },
+    # M5: the state sync (a3_state) and the memory source plugin (a3_memory). Each entry
+    # was read in the file it names.
+    STATE_BUCKET: {
+        "urllib.request": (
+            "the transport of the Cloud Storage client: one opener without redirect and "
+            "without proxy; the only file of a3_state that opens a network connection"
+        ),
+        "http.client": "the exception type of a failed read of a bucket answer; no connection",
+        "email.message": (
+            "the type of the header argument in the signature of the redirect handler; no "
+            "message is built and nothing is sent"
+        ),
+    },
+    STATE_SERVICE: {
+        "socket": (
+            "the marker service and its client on a Unix domain socket in a private "
+            "directory; no network address family is used"
+        ),
+    },
+    STATE_MAIN: {
+        "importlib": (
+            "loads a3_state.seed and a3_state.registration by fixed name when their command is run"
+        ),
+        "computed: the name module stands for more than one module": (
+            "two functions each bind the local name module, one to a3_state.seed and one "
+            "to a3_state.registration; both are first-party and pinned in the test"
+        ),
+    },
+    STATE_REGISTRATION: {
+        "importlib": "loads the cron store module of Hermes (COMPUTED_IMPORTS)",
+    },
+    STATE_RESTORE: {
+        "shutil": "removes its own staging directory tree after a restore; local files only",
+    },
+    "src/a3_state/snapshot.py": {
+        "sqlite3": (
+            "copies a database of the Hermes home with the online backup and checks the "
+            "copy; local files only, no extension is loaded"
+        ),
+    },
+    MEMORY_HOOKS: {
+        "importlib": "loads the threat scanner module of Hermes (COMPUTED_IMPORTS)",
+    },
+    "a3_memory/sources.py": {
+        "fcntl": "an advisory lock on the lock file of the memory source ledger",
+    },
+}
+# Imports made at run time whose module name is not written as text in the call: file ->
+# the call as written -> (the name that holds the module name, the module, why). The scan
+# refuses such a call in every file; these two are listed because the name is assigned
+# once, as fixed text, in the same file, which the test checks. The reader does not follow
+# the loaded module (see "What this check does not show").
+COMPUTED_IMPORTS: dict[str, dict[str, tuple[str, str, str]]] = {
+    MEMORY_HOOKS: {
+        "importlib.import_module(SCANNER_MODULE)": (
+            "SCANNER_MODULE",
+            "tools.threat_patterns",
+            "module of Hermes: the threat scanner that screens a memory entry before it is "
+            "shown; absent outside Hermes, and then the rule of the plugin decides alone",
+        ),
+    },
+    STATE_REGISTRATION: {
+        "importlib.import_module(self.MODULE_NAME)": (
+            "MODULE_NAME",
+            "cron.jobs",
+            "module of Hermes: the cron store, of which the adapter calls list_jobs, "
+            "create_job, update_job and remove_job; absent outside Hermes",
+        ),
+    },
 }
 # Modules of CAPABLE_MODULES that can open a connection to another host.
 OUTBOUND_MODULES: frozenset[str] = frozenset({"urllib.request", "http.client", "socket", "ssl"})
@@ -824,6 +966,15 @@ REQUEST_SITES: dict[tuple[str, str, str, str], str] = {
     (BROKER_GOOGLE, SEND_FUNCTION, "request_json", "'POST'"): "the one send request",
     (BROKER_SERVICE, "build_broker", "deadline_transport", "transport"): (
         "builds the wrapped transport; makes no request"
+    ),
+    # M5. The transport of the bucket client is its own, not the transport of the tools;
+    # its attribute has the same name, so the two calls are request sites by the rule.
+    (STATE_BUCKET, "MetadataTokenProvider._fetch", "self._transport", "'GET'"): (
+        "reads the service-account token from the metadata endpoint"
+    ),
+    (STATE_BUCKET, "GcsBucket._send", "self._transport", "method"): (
+        "one Cloud Storage call (upload, download, list, delete, stat) to the storage "
+        "endpoint, with the method its caller in the same class gave"
     ),
 }
 
@@ -911,21 +1062,50 @@ CAPABLE_HOMES: frozenset[str] = frozenset(
 # at and added, whatever it does, and the test holds the table to exactly what is used.
 # The modules of ``CAPABLE_MODULES`` are in the table too; which file may hold such a
 # module is pinned there, which of its attributes are used is pinned here.
+#
+# Added with M5 (a3_state and a3_memory), each read where it is used:
+# - ``os``: ``kill`` is called once, with signal 0, to ask whether the process that owns
+#   a staging directory is alive (the test holds the argument); ``link`` installs a
+#   seeded profile file under its final name only if none is there; ``chmod``,
+#   ``fchmod``, ``umask``, ``mkdir`` and ``makedirs`` make private files and
+#   directories; ``access``, ``W_OK`` and ``X_OK`` ask whether the parent of the home can
+#   hold the staging directory; ``lstat``, ``listdir``, ``scandir``, ``read`` and the
+#   open flags walk and read the files of the snapshot set; ``geteuid`` checks the owner
+#   of the socket directory.
+# - ``os.path``: ``abspath``, ``realpath``, ``isdir`` and ``lexists`` judge local paths.
+# - ``shutil.rmtree`` removes the staging directory of a restore.
+# - ``sqlite3``: ``connect``, ``Connection``, ``Error`` and the two lock codes copy and
+#   check a local database.
+# - ``fcntl``: ``flock`` with ``LOCK_EX`` and ``LOCK_UN`` locks the ledger of a3_memory.
+# - ``socket.AF_UNIX``: the marker service socket; ``stat.S_ISSOCK`` recognises it.
+# - ``email.message.Message``: an annotation in the bucket client, see CAPABLE_MODULES.
+# - ``signal.Signals`` names the stop signal in a log line; ``types.FrameType`` is the
+#   annotation of the handler. ``calendar.timegm`` and ``time.strptime`` read time
+#   stamps; ``tempfile.gettempdir`` is the fallback place of the run-time directory;
+#   ``functools.partial`` binds the arguments of a bucket read for a retry;
+#   ``errno.EXDEV``, ``enum.Enum``, ``collections.abc.Collection``, ``typing.IO`` and
+#   ``typing.TypeVar`` are a constant, a base class and annotations.
 LIBRARY_USES: dict[str, frozenset[str]] = {
     "__future__": frozenset({"annotations"}),
     "argparse": frozenset({"ArgumentParser", "Namespace"}),
     "atexit": frozenset({"register"}),
     "base64": frozenset({"urlsafe_b64decode", "urlsafe_b64encode"}),
     "binascii": frozenset({"Error"}),
+    "calendar": frozenset({"timegm"}),
     "certifi": frozenset({"where"}),
     "collections": frozenset({"OrderedDict", "deque"}),
-    "collections.abc": frozenset({"Callable", "Iterable", "Iterator", "Mapping", "Sequence"}),
+    "collections.abc": frozenset(
+        {"Callable", "Collection", "Iterable", "Iterator", "Mapping", "Sequence"}
+    ),
     "contextlib": frozenset({"contextmanager"}),
     "cron.execution_identity": frozenset({"current_cron_execution"}),
     "dataclasses": frozenset({"dataclass", "field", "replace"}),
     "datetime": frozenset({"UTC", "date", "datetime", "time", "timedelta", "tzinfo"}),
-    "email.message": frozenset({"EmailMessage"}),
-    "functools": frozenset({"wraps"}),
+    "email.message": frozenset({"EmailMessage", "Message"}),
+    "enum": frozenset({"Enum"}),
+    "errno": frozenset({"EXDEV"}),
+    "fcntl": frozenset({"LOCK_EX", "LOCK_UN", "flock"}),
+    "functools": frozenset({"partial", "wraps"}),
     "gateway.session_context": frozenset({"get_session_env"}),
     "hashlib": frozenset({"sha256"}),
     "hmac": frozenset({"compare_digest"}),
@@ -946,36 +1126,64 @@ LIBRARY_USES: dict[str, frozenset[str]] = {
             "O_APPEND",
             "O_CLOEXEC",
             "O_CREAT",
+            "O_EXCL",
             "O_NOFOLLOW",
             "O_NONBLOCK",
+            "O_RDONLY",
+            "O_RDWR",
             "O_WRONLY",
+            "W_OK",
+            "X_OK",
+            "access",
+            "chmod",
             "close",
             "environ",
+            "fchmod",
             "fdopen",
             "fstat",
             "fsync",
             "getenv",
+            "geteuid",
             "getpid",
+            "kill",
+            "link",
+            "listdir",
+            "lstat",
+            "makedirs",
+            "mkdir",
             "open",
             "path",
+            "read",
             "replace",
+            "scandir",
             "stat",
+            "umask",
             "unlink",
             "urandom",
             "write",
         }
     ),
-    "os.path": frozenset({"exists", "islink"}),
+    "os.path": frozenset({"abspath", "exists", "isdir", "islink", "lexists", "realpath"}),
     "pathlib": frozenset({"Path"}),
     "queue": frozenset({"Empty", "Full", "Queue"}),
     "re": frozenset({"I", "IGNORECASE", "M", "Pattern", "compile", "escape"}),
     "secrets": frozenset({"compare_digest", "token_hex"}),
-    "signal": frozenset({"SIGINT", "SIGTERM", "signal"}),
+    "shutil": frozenset({"rmtree"}),
+    "signal": frozenset({"SIGINT", "SIGTERM", "Signals", "signal"}),
     "socket": frozenset(
-        {"AF_INET6", "SHUT_RDWR", "SOCK_STREAM", "create_connection", "getaddrinfo", "socket"}
+        {
+            "AF_INET6",
+            "AF_UNIX",
+            "SHUT_RDWR",
+            "SOCK_STREAM",
+            "create_connection",
+            "getaddrinfo",
+            "socket",
+        }
     ),
+    "sqlite3": frozenset({"Connection", "Error", "SQLITE_BUSY", "SQLITE_LOCKED", "connect"}),
     "ssl": frozenset({"SSLContext", "create_default_context"}),
-    "stat": frozenset({"S_ISREG"}),
+    "stat": frozenset({"S_IMODE", "S_ISDIR", "S_ISREG", "S_ISSOCK"}),
     "sys": frozenset(
         {
             "dont_write_bytecode",
@@ -988,7 +1196,7 @@ LIBRARY_USES: dict[str, frozenset[str]] = {
             "stdout",
         }
     ),
-    "tempfile": frozenset({"mkstemp"}),
+    "tempfile": frozenset({"gettempdir", "mkstemp"}),
     "threading": frozenset({"Event", "Lock", "Thread", "Timer", "local"}),
     "time": frozenset(
         {
@@ -998,12 +1206,15 @@ LIBRARY_USES: dict[str, frozenset[str]] = {
             "perf_counter",
             "sleep",
             "strftime",
+            "strptime",
             "time",
             "time_ns",
         }
     ),
-    "types": frozenset({"MappingProxyType", "ModuleType"}),
-    "typing": frozenset({"Any", "Literal", "NamedTuple", "Protocol", "TextIO", "cast"}),
+    "types": frozenset({"FrameType", "MappingProxyType", "ModuleType"}),
+    "typing": frozenset(
+        {"Any", "IO", "Literal", "NamedTuple", "Protocol", "TextIO", "TypeVar", "cast"}
+    ),
     "unicodedata": frozenset({"category", "normalize"}),
     "urllib": frozenset({"error", "parse", "request"}),
     "urllib.error": frozenset({"HTTPError", "URLError"}),
@@ -1056,6 +1267,13 @@ COMPUTED_LOOKUPS: dict[str, dict[str, str]] = {
         "getattr(guard, name)": (
             "register_hooks takes each hook method of the guard object, which is no module, "
             "by a name out of the fixed tuple HOOK_NAMES"
+        ),
+    },
+    MEMORY_HOOKS: {
+        "getattr(importlib.import_module(SCANNER_MODULE), SCANNER_FUNCTION, None)": (
+            "entry_screen takes the scan function of the threat scanner module of Hermes "
+            "by the name in SCANNER_FUNCTION, which the file assigns once as fixed text "
+            "(scan_for_threats); the module is the listed one of COMPUTED_IMPORTS"
         ),
     },
 }
@@ -2154,6 +2372,9 @@ def program_starters(trees: Mapping[str, ast.Module]) -> set[str]:
 IMPORTLIB_USES: dict[str, frozenset[str]] = {
     "a3_assistant/guard.py": frozenset({"importlib.import_module"}),
     "src/a3_router/upstreams.py": frozenset({"importlib.import_module"}),
+    STATE_MAIN: frozenset({"importlib.import_module"}),
+    STATE_REGISTRATION: frozenset({"importlib.import_module"}),
+    MEMORY_HOOKS: frozenset({"importlib.import_module"}),
     "a3_assistant/deadline_tools.py": frozenset(
         {
             "importlib.util",
@@ -2503,6 +2724,45 @@ def computed_imports(trees: Mapping[str, ast.Module]) -> list[tuple[str, str]]:
     return sorted(found)
 
 
+def fixed_text_of(relative: str, holder: str) -> str | None:
+    """The text that the shipped file ``relative`` assigns to the name ``holder``, when
+    that name is assigned exactly once in the file, as a text constant, at module level or
+    in a class body, and when no shipped Python file writes it as the target of an
+    attribute assignment or as a whole text (the name of a ``setattr``). None otherwise.
+    A new value given at run time by code that is not read is not seen."""
+    targets = [
+        node
+        for node in walk(tree_of(relative))
+        if isinstance(node, ast.Name)
+        and node.id == holder
+        and isinstance(node.ctx, (ast.Store, ast.Del))
+    ]
+    values = [
+        node.value
+        for scope, node in scoped(tree_of(relative))
+        if isinstance(node, ast.Assign)
+        and len(node.targets) == 1
+        and isinstance(node.targets[0], ast.Name)
+        and node.targets[0].id == holder
+        and "." not in scope.replace(MODULE, "")
+    ]
+    elsewhere = [
+        name
+        for name, tree in python_trees().items()
+        for node in walk(tree)
+        if (
+            isinstance(node, ast.Attribute)
+            and node.attr == holder
+            and isinstance(node.ctx, (ast.Store, ast.Del))
+        )
+        or (isinstance(node, ast.Constant) and node.value == holder)
+    ]
+    if len(targets) != 1 or len(values) != 1 or elsewhere:
+        return None
+    value = values[0]
+    return value.value if isinstance(value, ast.Constant) and isinstance(value.value, str) else None
+
+
 def is_mail_module(module: str) -> bool:
     return module.split(".")[0] in MAIL_MODULES
 
@@ -2526,7 +2786,7 @@ def mail_imports(trees: Mapping[str, ast.Module]) -> list[tuple[str, str]]:
 
 @functools.cache
 def first_party_packages() -> frozenset[str]:
-    packages = {"a3_assistant"}
+    packages = {"a3_assistant", "a3_memory"}
     for path in (ROOT / "src").iterdir():
         if (path / "__init__.py").is_file():
             packages.add(path.name)
@@ -2888,6 +3148,9 @@ class RepositoryScanTests(unittest.TestCase):
         )
 
     def test_every_google_address_is_one_of_three_constants(self) -> None:
+        """The three constants of the mail and calendar path (Gmail, Calendar, the token
+        refresh) and, since M5, a fourth address that is no part of it: the Cloud Storage
+        endpoint of the state sync, written in its settings file and nowhere else."""
         found = {
             name: sorted({text for text in strings(tree) if GOOGLE_HOST in text})
             for name, tree in service_trees().items()
@@ -2900,8 +3163,14 @@ class RepositoryScanTests(unittest.TestCase):
                     "https://www.googleapis.com/calendar/v3",
                 ],
                 BROKER_GOOGLE: ["https://oauth2.googleapis.com/token"],
+                STATE_CONFIG: ["https://storage.googleapis.com"],
             },
         )
+        # The state sync and the memory plugin name no Gmail address and no mail host.
+        for name, tree in service_trees().items():
+            if name.startswith((STATE_PREFIX, MEMORY_PREFIX)):
+                hosts = written_hosts(tree) - {"127.0.0.1", "localhost"}
+                self.assertEqual(hosts, STATE_HOSTS if name == STATE_CONFIG else set(), name)
 
     def test_every_host_written_in_the_code_is_a_known_host(self) -> None:
         """A second way out over HTTP needs an address. Every host that service code writes
@@ -2955,10 +3224,28 @@ class RepositoryScanTests(unittest.TestCase):
         self.assertEqual(import_offences(service_trees()), [])
         # No name of a service file stands for more than one module, so every use of a
         # name is judged against the one module the file binds it to.
+        # The one name that is listed: two functions of the state sync command each bind
+        # the local name ``module``, to one first-party module each, by a fixed name, and
+        # take three functions of those two modules from it.
         names_reader = ModuleReader()
         for relative in service_trees():
-            self.assertEqual(names_reader.names(relative).several(), [], relative)
-        # The one computed use that is listed: the deadline tools enter the skill script
+            names = names_reader.names(relative)
+            if relative != STATE_MAIN:
+                self.assertEqual(names.several(), [], relative)
+                continue
+            self.assertEqual(names.several(), ["module"])
+            self.assertEqual(names.all_of("module"), ("a3_state.registration", "a3_state.seed"))
+        taken_of_module = {
+            node.attr
+            for node in walk(tree_of(STATE_MAIN))
+            if isinstance(node, ast.Attribute)
+            and isinstance(node.value, ast.Name)
+            and node.value.id == "module"
+        }
+        self.assertEqual(
+            taken_of_module, {"default_profile_dir", "seed_profile", "register_default_jobs"}
+        )
+        # The other computed use that is listed: the deadline tools enter the skill script
         # in the module table and take it out again, under one private name, and read
         # nothing from the table.
         computed_entries = {
@@ -2968,7 +3255,13 @@ class RepositoryScanTests(unittest.TestCase):
             if module.startswith(COMPUTED_USE)
         }
         deadline = "a3_assistant/deadline_tools.py"
-        self.assertEqual(computed_entries, {(deadline, COMPUTED_USE + SYSTEM_MODULE_TABLE)})
+        self.assertEqual(
+            computed_entries,
+            {
+                (deadline, COMPUTED_USE + SYSTEM_MODULE_TABLE),
+                (STATE_MAIN, COMPUTED_USE + "the name module stands for more than one module"),
+            },
+        )
         parents = parents_of(tree_of(deadline))
         table_uses = sorted(
             ast.unparse(parents[id(node)])
@@ -3068,9 +3361,32 @@ class RepositoryScanTests(unittest.TestCase):
                 "src/a3_operator/run_now.py",
                 "src/a3_operator/server.py",
                 "src/a3_router/upstreams.py",
+                # M5: the Cloud Storage client, and the marker service on a Unix socket.
+                STATE_BUCKET,
+                STATE_SERVICE,
             },
         )
         self.assertIn("a3_assistant/common.py", outbound)
+        # Of the state sync, the bucket client is the one file that holds a module which
+        # opens a network connection; the marker service makes Unix sockets and names no
+        # other address family, and no other file of the package or of the memory plugin
+        # holds such a module.
+        self.assertEqual(
+            {name for name in outbound if name.startswith((STATE_PREFIX, MEMORY_PREFIX))},
+            {STATE_BUCKET, STATE_SERVICE},
+        )
+        families = {
+            node.attr
+            for node in walk(tree_of(STATE_SERVICE))
+            if isinstance(node, ast.Attribute) and node.attr.startswith("AF_")
+        }
+        self.assertEqual(families, {"AF_UNIX"})
+        made = [
+            ast.unparse(node)
+            for node in walk(tree_of(STATE_SERVICE))
+            if isinstance(node, ast.Call) and ast.unparse(node.func).startswith("socket.")
+        ]
+        self.assertEqual(set(made), {"socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)"})
         # The mail tools, the send module, the guard and the broker service hold none.
         for relative in ("a3_assistant/email_tools.py", SEND_TOOLS, BROKER_SERVICE, MAIL_CLIENT):
             self.assertIn(relative, service_trees())
@@ -3161,6 +3477,18 @@ class RepositoryScanTests(unittest.TestCase):
             self.assertIn(attribute, LIBRARY_USES[module])
             self.assertTrue(reason)
             self.assertTrue(code_reach(module, attribute), (module, attribute))
+        # ``os.kill`` is in the table for one call, which asks whether a process exists:
+        # the signal is written as 0 in the call.
+        kills = [
+            (relative, ast.unparse(node))
+            for relative, tree in trees.items()
+            for node in walk(tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "kill"
+        ]
+        self.assertEqual(kills, [(STATE_RESTORE, "os.kill(pid, 0)")])
+        self.assertEqual(files_mentioning("kill", trees), [STATE_RESTORE])
         for relative, private in PRIVATE_USES.items():
             self.assertIn(relative, trees)
             for dotted, reason in private.items():
@@ -3193,17 +3521,21 @@ class RepositoryScanTests(unittest.TestCase):
 
     def test_every_lookup_by_a_computed_name_is_a_listed_one(self) -> None:
         """``getattr(thing, name)`` takes whatever name it is given from whatever it is
-        given. Service code writes one such call, on the guard object over a fixed tuple,
-        and names the three built-ins that take a name nowhere but as the function of a
-        call."""
+        given. Service code writes two such calls, one on the guard object over a fixed
+        tuple and one on a module of Hermes with a name held in a constant, and names the
+        three built-ins that take a name nowhere but as the function of a call."""
         trees = service_trees()
         self.assertEqual(lookup_offences(trees), [])
-        self.assertEqual(set(COMPUTED_LOOKUPS), {"a3_assistant/guard.py"})
+        self.assertEqual(set(COMPUTED_LOOKUPS), {"a3_assistant/guard.py", MEMORY_HOOKS})
         for relative, calls in COMPUTED_LOOKUPS.items():
             self.assertEqual(sorted(computed_lookups(trees[relative])), sorted(calls))
             self.assertTrue(all(calls.values()))
         every = [call for tree in trees.values() for call in computed_lookups(tree)]
-        self.assertEqual(every, ["getattr(guard, name)"])
+        scanner_call = "getattr(importlib.import_module(SCANNER_MODULE), SCANNER_FUNCTION, None)"
+        self.assertEqual(sorted(every), sorted(["getattr(guard, name)", scanner_call]))
+        # The name the second call takes is assigned once, as fixed text, and is written
+        # nowhere else as a target or as a text.
+        self.assertEqual(fixed_text_of(MEMORY_HOOKS, "SCANNER_FUNCTION"), "scan_for_threats")
         # None of the six lookup built-ins has another meaning in a service file, and the
         # three that take a name are written as the function of a call and nowhere else, so
         # that the calls counted above are the calls there are, as far as names are fixed.
@@ -3361,7 +3693,10 @@ class RepositoryScanTests(unittest.TestCase):
 
     def test_no_mail_library_and_no_third_party_package_is_imported(self) -> None:
         own = first_party_packages()
-        self.assertLessEqual({"a3_assistant", "a3_broker", "a3_router", "a3_operator"}, own)
+        self.assertEqual(
+            own,
+            {"a3_assistant", "a3_memory", "a3_broker", "a3_router", "a3_operator", "a3_state"},
+        )
         mail_builders: list[tuple[str, str]] = []
         named: list[tuple[str, str]] = []
         foreign: list[tuple[str, str]] = []
@@ -3394,15 +3729,71 @@ class RepositoryScanTests(unittest.TestCase):
         self.assertEqual(named, [])
         self.assertEqual(foreign, [])
         # No file, service or developer tool, loads a module whose name it computes. A
-        # module chosen at run time must be written as a fixed name. No file is excused:
-        # ``DetectorTests`` shows a computed name in each developer tool being reported.
-        self.assertEqual(computed_imports(python_trees()), [])
+        # module chosen at run time must be written as a fixed name. No developer tool is
+        # excused: ``DetectorTests`` shows a computed name in each of them being reported.
+        # Two service files of M5 hand the importing function a name instead of a text;
+        # each call is listed, and the name it hands over is assigned once in that file,
+        # as the fixed text the table states, and is no mail module and no module of the
+        # standard library.
+        self.assertEqual(
+            computed_imports(python_trees()),
+            sorted(
+                (relative, written)
+                for relative, calls in COMPUTED_IMPORTS.items()
+                for written in calls
+            ),
+        )
+        self.assertEqual(set(COMPUTED_IMPORTS), {MEMORY_HOOKS, STATE_REGISTRATION})
+        for relative, calls in COMPUTED_IMPORTS.items():
+            self.assertIn("importlib", CAPABLE_MODULES[relative])
+            self.assertEqual(len(calls), 1)
+            for written, (holder, module, reason) in calls.items():
+                with self.subTest(file=relative, call=written):
+                    self.assertTrue(reason)
+                    self.assertTrue(written.endswith(f"{holder})"))
+                    self.assertEqual(fixed_text_of(relative, holder), module)
+                    self.assertFalse(is_mail_module(module))
+                    self.assertNotIn(module.split(".")[0], sys.stdlib_module_names)
+                    self.assertNotIn(module.split(".")[0], own)
         self.assertGreaterEqual(
             sum(len(dynamic_imports(tree)) for tree in python_trees().values()), 3
         )
         # The standard ``email`` package builds a message and has no network code. One
-        # module uses it: the mail client, for the draft and for the approved send.
-        self.assertEqual(mail_builders, [(MAIL_CLIENT, "email.message")])
+        # module builds a message with it: the mail client, for the draft and for the
+        # approved send. The bucket client of the state sync imports the package for one
+        # name, the header type ``Message``, which it writes once, as the annotation of a
+        # parameter of its redirect handler.
+        self.assertEqual(
+            sorted(mail_builders),
+            [(MAIL_CLIENT, "email.message"), (STATE_BUCKET, "email.message")],
+        )
+        self.assertEqual(
+            sorted(
+                relative
+                for (module, _), files in library_uses(service_trees()).items()
+                if module.split(".")[0] == "email"
+                for relative in files
+            ),
+            [MAIL_CLIENT, STATE_BUCKET],
+        )
+        self.assertIn(STATE_BUCKET, library_uses(service_trees())[("email.message", "Message")])
+        self.assertEqual(
+            library_uses(service_trees())[("email.message", "EmailMessage")], {MAIL_CLIENT}
+        )
+        bucket_tree = tree_of(STATE_BUCKET)
+        message_uses = [
+            node
+            for node in walk(bucket_tree)
+            if isinstance(node, ast.Name) and node.id == "Message"
+        ]
+        annotations = [
+            argument.annotation
+            for node in walk(bucket_tree)
+            if isinstance(node, ast.FunctionDef) and node.name == "redirect_request"
+            for argument in node.args.args
+        ]
+        self.assertEqual(len(message_uses), 1)
+        self.assertIn(message_uses[0], annotations)
 
     def test_no_test_imports_a_mail_library(self) -> None:
         """Tests hold fakes, not a mailbox: none of them imports a module that could send."""
@@ -4458,7 +4849,47 @@ class PluginSideTests(unittest.TestCase):
         # of that helper is counted, not only those with a fixed name: there are five,
         # each with one of the five read and draft operations as fixed text, and the
         # helper is used in no other way and in no other file.
-        self.assertEqual(computed, [(BROKER_CLIENT, f"BrokerGoogleClient.{RESULT_HELPER}")])
+        # The restore of the state sync has a method of the same name on another object:
+        # ``_Budget.call`` runs a bucket read again until its waiting time is used up. Its
+        # three calls are written on the name ``budget``, which is annotated or built as
+        # that class, and the file names no broker and imports nothing of the plugin.
+        budget_calls = [(STATE_RESTORE, "_stage"), (STATE_RESTORE, "_restore")]
+        self.assertEqual(
+            sorted(set(computed)),
+            sorted([(BROKER_CLIENT, f"BrokerGoogleClient.{RESULT_HELPER}"), *budget_calls]),
+        )
+        self.assertEqual(len(computed), 4)
+        restore = tree_of(STATE_RESTORE)
+        receivers = {
+            ast.unparse(node.func.value)
+            for node in walk(restore)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "call"
+        }
+        self.assertEqual(receivers, {"budget"})
+        bound = {
+            ast.unparse(node.annotation)
+            for node in walk(restore)
+            if isinstance(node, ast.arg) and node.arg == "budget" and node.annotation
+        } | {
+            ast.unparse(node.value.func)
+            for node in walk(restore)
+            if isinstance(node, ast.Assign)
+            and ast.unparse(node.targets[0]) == "budget"
+            and isinstance(node.value, ast.Call)
+        }
+        self.assertEqual(bound, {"_Budget"})
+        self.assertIn("call", methods_of(restore, "_Budget"))
+        self.assertNotIn(STATE_RESTORE, BROKER_NAMING_FILES)
+        for name, tree in service_trees().items():
+            if name.startswith((STATE_PREFIX, MEMORY_PREFIX)):
+                self.assertEqual(
+                    [word for word in identifiers(tree) if "broker" in word.lower()], [], name
+                )
+                self.assertEqual(
+                    [text for text in strings(tree) if OPERATION_NAME.match(text)], [], name
+                )
         self.assertEqual(uncalled, [])
         self.assertEqual(result_helper_offences(tree_of(BROKER_CLIENT)), [])
         self.assertEqual(len(READ_AND_DRAFT_OPS), 5)
@@ -4467,20 +4898,46 @@ class PluginSideTests(unittest.TestCase):
         self.assertEqual([name for name in READ_AND_DRAFT_OPS if name.startswith("send.")], [])
         self.assertEqual(files_mentioning(RESULT_HELPER), [BROKER_CLIENT])
         # A broker request is written in one place: the body with the key "op" and the
-        # call path are text of the client's ``call`` method and of nothing else.
+        # call path are text of the client's ``call`` method. The call path is text of
+        # nothing else. The key "op" is also written by the state sync, where it is no
+        # broker request: the marker service and its client speak their own protocol on a
+        # Unix socket (five operations, none of them a name of the dispatch table), and
+        # the log module names "op" as a field of a log line.
         writers = {
-            name: sorted(
-                scope
-                for scope, node in scoped(tree)
-                if isinstance(node, ast.Constant) and node.value in ("op", "/v1/call")
-            )
-            for name, tree in service_trees().items()
-            if not name.startswith(BROKER_PREFIX)
+            text: {
+                name: sorted(
+                    {
+                        scope
+                        for scope, node in scoped(tree)
+                        if isinstance(node, ast.Constant) and node.value == text
+                    }
+                )
+                for name, tree in service_trees().items()
+                if not name.startswith(BROKER_PREFIX)
+            }
+            for text in ("op", "/v1/call")
         }
         self.assertEqual(
-            {name: scopes for name, scopes in writers.items() if scopes},
-            {BROKER_CLIENT: [MODULE, "BrokerClient.call"]},
+            {name: scopes for name, scopes in writers["/v1/call"].items() if scopes},
+            {BROKER_CLIENT: [MODULE]},
         )
+        self.assertEqual(
+            {name: scopes for name, scopes in writers["op"].items() if scopes},
+            {
+                BROKER_CLIENT: ["BrokerClient.call"],
+                "src/a3_state/logs.py": [MODULE],
+                STATE_SERVICE: [
+                    "MarkerClient._ask",
+                    "MarkerClient.confirm",
+                    "MarkerClient.snapshot_now",
+                    "MarkerClient.status",
+                    "MarkerService.answer",
+                ],
+            },
+        )
+        marker_operations = {"claim", "peek", "confirm", "status", "snapshot_now"}
+        self.assertLessEqual(marker_operations, set(strings(tree_of(STATE_SERVICE))))
+        self.assertEqual(marker_operations & set(OPS), set())
         outside = {
             name: tree
             for name, tree in service_trees().items()
@@ -6041,9 +6498,9 @@ class DetectorTests(unittest.TestCase):
             # A public name that no service file takes today.
             (weather, "import uuid\nuuid.uuid1()\n", {new + "uuid.uuid1"}),
             (weather, "import uuid\nuuid.getnode()\n", {new + "uuid.getnode"}),
-            (weather, "os.kill(1, 9)\n", {new + "os.kill"}),
+            (weather, "os.killpg(1, 9)\n", {new + "os.killpg"}),
             (weather, "from os import getcwd as here\n", {new + "os.getcwd"}),
-            (weather, 'getattr(os, "listdir")(".")\n', {new + "os.listdir"}),
+            (weather, 'getattr(os, "rmdir")(".")\n', {new + "os.rmdir"}),
             (weather, 'setattr(os, "linesep", "x")\n', {new + "os.linesep"}),
             (
                 weather,
@@ -6158,7 +6615,7 @@ class DetectorTests(unittest.TestCase):
         text = "__import__('o' + 's').popen('x')"
         cases: tuple[tuple[str, set[str]], ...] = (
             (
-                "import functools\n@functools.singledispatch\ndef show(value):\n    return 0\n"
+                "import functools\n" + "@functools.singledispatch\ndef show(value):\n    return 0\n"
                 f'@show.register\ndef _(value: "{text}"):\n    return 1\n',
                 {capable + "functools.singledispatch" + runs},
             ),
@@ -6301,9 +6758,9 @@ class DetectorTests(unittest.TestCase):
             ),
             (
                 sources,
-                "def _v1_send():\n    import os as _masked\n    return _masked.kill(1, 9)\n"
+                "def _v1_send():\n    import os as _masked\n    return _masked.killpg(1, 9)\n"
                 "def _v1_other():\n    import a3_router.state as _masked\n    return None\n",
-                {new + "os.kill"},
+                {new + "os.killpg"},
             ),
             (
                 weather,
@@ -6315,9 +6772,9 @@ class DetectorTests(unittest.TestCase):
             # A module taken out of a library module under the masked name.
             (
                 weather,
-                "def _s():\n    from uuid import os as _masked\n    return _masked.kill(1, 9)\n"
+                "def _s():\n    from uuid import os as _masked\n    return _masked.killpg(1, 9)\n"
                 "def _o():\n    from . import common as _masked\n",
-                {new + "uuid.os", new + "os.kill"},
+                {new + "uuid.os", new + "os.killpg"},
             ),
             # Bound by an assignment or by the default of a parameter.
             (
