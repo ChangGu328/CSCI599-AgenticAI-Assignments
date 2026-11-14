@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-google-live-run-adr-0035-rows-20261114.json",
+      "sha256": "f297b17f476160a0e0a0f5c7dd68441a6acf0e816de8f883c6e851e6703142cf"
+    }
+  ],
+  "git_commit": "7ad81dddd69ebbe7384d4a985247721f7ab83fa8",
+  "id": "01794655861793421000-b70ca48035c0",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Google live run by the owner with the test account: ADR 0035 rows 48, 49, 50, 57, 70, 71 and 123 pass (scopes equal, 1 draft unsent after 10 min, token works, re-authorization picked up in 1.1 s with 0 restarts and 0 refused calls of 137, 0 writes in a 1800 s idle run with 2 planted mails read)",
+  "timestamp_utc": "2026-11-14T11:31:01.793437+00:00"
+}
