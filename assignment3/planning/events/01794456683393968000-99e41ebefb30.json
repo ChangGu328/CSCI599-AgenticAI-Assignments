@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-adr-snapshot-0040-send-approval-by-owner-telegram-command-20261112.md",
+      "sha256": "3b4e372cbab3cf0b9d627d0e24894416b6515d72d2ab9958d4a015106862edfd"
+    }
+  ],
+  "git_commit": "7f5bbe0d5f2ac14a04bab68157cc12c3973a8565",
+  "id": "01794456683393968000-99e41ebefb30",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0040 proposed: a send happens only from the owner's Telegram command; the model only files a pending request",
+  "timestamp_utc": "2026-11-12T04:11:23.393989+00:00"
+}

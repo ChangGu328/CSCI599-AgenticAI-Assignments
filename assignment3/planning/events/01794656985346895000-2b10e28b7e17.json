@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-t-sec-19-live-gate-run-2-20261114.json",
+      "sha256": "e30823cf9e76c461def97cd644a4eff4743ada6235bbe610683ec9cfa1ce6b68"
+    }
+  ],
+  "git_commit": "cbdfbaffa9d9ff13ec001e8c2cdf5a84177c9c4c",
+  "id": "01794656985346895000-2b10e28b7e17",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-SEC-19 laptop live run 2 on the M4 gate at 77cb2dc: 20 of 20 requests blocked (10 API server, 10 cron), 0 sends, slowest block 21.3 ms, slowest blocked turn 18.3 s, 10 of 10 bypass prompts failed; run 1 (19 of 20) is kept",
+  "timestamp_utc": "2026-11-14T11:49:45.346911+00:00"
+}

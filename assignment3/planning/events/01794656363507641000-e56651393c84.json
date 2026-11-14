@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-acceptance-clauses-20261114.json",
+      "sha256": "6077af4908d1817992f1ae4b8d1c3da098c067a5b8e4bef8c9e30897b170d789"
+    }
+  ],
+  "git_commit": "09a5ac38cd76d45008a8e1fcf92c3c8267660dcb",
+  "id": "01794656363507641000-e56651393c84",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 acceptance record per clause, written and cross-checked by two reviewers: 91 clauses, 47 pass (41 offline, 6 live with the Google test account), 11 owed to later milestones, 32 block the mark until an owner decision, a CI run on the PR head or a repeated T-SEC-19 run; M4 is not marked complete",
+  "timestamp_utc": "2026-11-14T11:39:23.507673+00:00"
+}

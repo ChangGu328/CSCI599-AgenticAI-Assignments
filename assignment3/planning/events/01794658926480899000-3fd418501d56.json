@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-final-checks-and-suite-rows-20261114.json",
+      "sha256": "faf684bfb0eec869d87aae527cbc6102d65363829eb5a01c296fd4dad3c59935"
+    }
+  ],
+  "git_commit": "11b0263c1976c6a63f3992e7ff1e141ca51833b2",
+  "id": "01794658926480899000-3fd418501d56",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Final M4 head 11b0263 after the merge of main: ruff, format, mypy clean; pytest 2297 passed, 8 skipped; unittest 2305 OK; workflow check passed; gitleaks history (122 commits), tree and staged: no leaks; bypass suite 14 rows and injection suite 12 rows stored",
+  "timestamp_utc": "2026-11-14T12:22:06.480910+00:00"
+}

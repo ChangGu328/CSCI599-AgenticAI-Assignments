@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-adr-snapshot-0044-m4-as-built-20261113.md",
+      "sha256": "5385409f2eec37485e498a62be7c06ac0084cf555af1bb7f948dddf8f9910b27"
+    }
+  ],
+  "git_commit": "07c7892e5d07fffb8f25e30bc0da4dff6b870590",
+  "id": "01794554907382039000-321a713cfb24",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0044: M4 as built - typed confirmation, paged review, owner chat rule, taint carry option and review fixes (agent proposal)",
+  "timestamp_utc": "2026-11-13T07:28:27.382052+00:00"
+}

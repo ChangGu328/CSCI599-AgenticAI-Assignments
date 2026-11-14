@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-14T114657Z-owner-approves-m4-decisions-push-and-pr.md",
+      "sha256": "48ca4d858644e3f8482eaa9a5eb801fa2a7c963c737bde941368d181a71076b4"
+    }
+  ],
+  "git_commit": "77cb2dc728d05efeec383417a45a9afae897c023",
+  "id": "01794656831064008000-dcea2cd57ad5",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approves the M4 decisions as recommended, the merge of main into the M4 branch, the push and the pull request, and asks to drop repeated checks; merging the pull request is not covered",
+  "timestamp_utc": "2026-11-14T11:47:11.064025+00:00"
+}

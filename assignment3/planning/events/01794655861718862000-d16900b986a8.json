@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-14T113500Z-sibling-session-hands-over-google-live-results.md",
+      "sha256": "c822ca63f72c3b75551157e2b998fb7063d816cc152a9938853d1360d2318bf7"
+    }
+  ],
+  "git_commit": "7ad81dddd69ebbe7384d4a985247721f7ab83fa8",
+  "id": "01794655861718862000-d16900b986a8",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "A sibling session hands over the results of the owner's Google live run for the 7 clauses carried by ADR 0035; information only, no approval of a push, PR or mark",
+  "timestamp_utc": "2026-11-14T11:31:01.718883+00:00"
+}

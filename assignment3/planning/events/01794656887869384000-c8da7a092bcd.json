@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-adr-snapshot-0048-owner-settles-m4-open-clauses-20261114.md",
+      "sha256": "98128db86091927de80d1daee46a8e037212b4b7c4fe309d4a6bc9108c4e57e3"
+    }
+  ],
+  "git_commit": "77cb2dc728d05efeec383417a45a9afae897c023",
+  "id": "01794656887869384000-c8da7a092bcd",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0048: the owner settles the open M4 clauses as recommended (count reading of T-SEC-19, partly met clauses, agent proposals of ADR 0046 and 0047 confirmed, deployed parts to M7 and M8) and approves the merge of main, the push and the pull request",
+  "timestamp_utc": "2026-11-14T11:48:07.869414+00:00"
+}

@@ -186,7 +186,7 @@ class FakeContext:
     def register_tool(self, **kwargs: Any) -> None:
         self.tools.append(kwargs)
 
-    def register_hook(self, hook_name: str, callback: Any) -> None:
+    def register_hook(self, hook_name: str, callback: Any, **_: Any) -> None:
         self.hooks.append((hook_name, callback))
 
 
@@ -204,8 +204,12 @@ class RegistrationTests(unittest.TestCase):
     def test_register_adds_the_two_observer_hooks(self) -> None:
         ctx = FakeContext()
         a3_assistant.register(ctx)
+        # The security hooks of the M4 guard are registered first; the two observer
+        # hooks come last and no security hook uses either name.
         names = [name for name, _ in ctx.hooks]
-        self.assertEqual(names, ["pre_api_request", "pre_auxiliary_call"])
+        self.assertEqual(names[-2:], ["pre_api_request", "pre_auxiliary_call"])
+        self.assertEqual(names.count("pre_api_request"), 1)
+        self.assertEqual(names.count("pre_auxiliary_call"), 1)
         for _, callback in ctx.hooks:
             self.assertTrue(callable(callback))
         self.assertTrue(ctx.tools)
@@ -232,7 +236,7 @@ class RegistrationTests(unittest.TestCase):
 
     def test_a_failing_hook_registration_does_not_stop_the_plugin(self) -> None:
         class Failing(FakeContext):
-            def register_hook(self, hook_name: str, callback: Any) -> None:
+            def register_hook(self, hook_name: str, callback: Any, **_: Any) -> None:
                 raise RuntimeError("no hooks here")
 
         ctx = Failing()
