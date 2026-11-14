@@ -14,6 +14,7 @@ prompts are translated explicitly before they are recorded here.
 | `TEST_PLAN.md` | Every check, the fault matrix drills, grader tasks, held-out protocol, 48-hour window acceptance | Reviewed edit; traceability test |
 | `milestones.json` | Stable milestone definitions; no status fields | Owner-authorized plan changes only |
 | `STATUS.md` | Generated progress summary | `workflow.py status` |
+| `ACCOUNT_INVENTORY.md` | Accounts, sign-ins and keys by role, with what the records say about each; no account name or value; has open rows for the owner (T-SEC-14 review half) | Reviewed documentation edit |
 | `SUBMISSION_CHECKLIST.md` | What is uploaded, where, and the checks before upload | Reviewed documentation edit |
 | `decisions/` | Numbered decision records (ADRs) | Automatic agent capture; new or superseding record |
 | `prompts/` | Material owner prompts as labeled English translations | Automatic agent capture |
@@ -70,8 +71,15 @@ not later changes.
 | [0046](decisions/0046-owner-confirms-m4-design-and-approves-live-runs.md) | Owner confirms the M4 design and approves the live runs | points 1 to 4 are owner decisions; points 5 to 8 are agent proposals, confirmed in ADR 0048 |
 | [0047](decisions/0047-m4-acceptance-builds-agent-proposals.md) | Agent proposals built during the M4 acceptance work | agent proposals, built on the M4 branch; points 1 to 8 confirmed and point 9 decided in ADR 0048 |
 | [0048](decisions/0048-owner-settles-m4-open-clauses.md) | Owner settles the open M4 clauses and approves the push | accepted; owner decision, each point taken as the agent recommended |
+| [0050](decisions/0050-state-sync-design.md) | State sync design: snapshot set, restore gate and marker arbiter (refines ADR 0011) | accepted as an agent design under the M5 brief; open points inside |
+| [0051](decisions/0051-memory-source-plugin.md) | The source platform of a memory write is recorded by a separate plugin, `a3_memory` | accepted as an agent design; unverified inside a Hermes gateway |
+| [0052](decisions/0052-profile-and-offline-parts-of-m5-checks.md) | Synthetic profile, and which parts of T-MEM-05, T-MEM-07 and T-SEC-14 are offline | proposed; point 5 accepted by ADR 0053 |
+| [0053](decisions/0053-owner-accepts-m5-check-split.md) | Owner accepts the offline and deployed split of three M5 checks | accepted; owner decision |
+| [0054](decisions/0054-carry-forward-open-m5-clauses-and-mark.md) | Open M5 clauses carried forward; M5 marked complete after CI on the pull-request head | accepted by ADR 0055 |
+| [0055](decisions/0055-owner-accepts-adr-0054-and-account-confirmations.md) | Owner accepts ADR 0054; account and hardware confirmations | accepted; owner decision |
 
-Numbers 0029 and 0036 to 0039 are unused. Numbers 0040 to 0049 belong to M4 and 0050 to 0059 to M5. Number 0031 was taken by the router-fix
+Numbers 0029, 0036 to 0039, 0049 and 0056 to 0059 are unused; 0040 to 0049 belong to
+the M4 work unit and 0050 to 0059 to the M5 work unit. Number 0031 was taken by the router-fix
 branch, 0032, 0034 and 0035 by owner decisions and 0033 by the proposal sheet, all after M3
 finished. M2 and M3 ran in parallel, and
 to avoid collisions M2 kept the range 0021 to 0029 and M3 was given 0030 to 0039
@@ -113,6 +121,10 @@ shows the exit checks passed.
 - Record observable model behavior, not hidden reasoning.
 - Keep small essential evidence in version control. Large or sensitive raw output
   stays outside the submission, summarized in a sanitized report.
+
+The M5 offline checks (state sync, markers, memory source record, profile,
+synthetic-data scan) are in `evidence/m5-offline-checks-20261113.json`. Every
+bucket in them is a test double; the file lists what was not verified.
 
 ## Source inputs
 

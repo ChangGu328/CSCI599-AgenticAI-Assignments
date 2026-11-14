@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-14T050406Z-owner-answers-push-carry-forward-and-account-confirmations.md",
+      "sha256": "f046e0181629f3174948c00ec615f3779916f192a1db3d1f2a20bacd93b80197"
+    }
+  ],
+  "git_commit": "57b118a906a3567c9974d547dc979d84f4b42d11",
+  "id": "01794632660729987000-df5afd4e355d",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner answers: push and open a PR for a3/m5-memory; accept ADR 0054; four account and hardware attestations; Telegram user account is an existing personal account under a recorded exception",
+  "timestamp_utc": "2026-11-14T05:04:20.730011+00:00"
+}

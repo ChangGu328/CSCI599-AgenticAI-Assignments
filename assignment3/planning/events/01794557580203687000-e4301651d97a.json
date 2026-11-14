@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-offline-checks-20261113.json",
+      "sha256": "13249a1de97e8c780704c0232bba733b2c4bc1394546d807c86ce46ceafed864"
+    }
+  ],
+  "git_commit": "7f4c87a624747c813641f43b1a360781f874dac9",
+  "id": "01794557580203687000-e4301651d97a",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 offline checks on revision 7f4c87a: 752 tests pass; T-MEM-02, T-MEM-03, T-MEM-04 pass with test doubles; T-DOC-03, T-MEM-05, T-MEM-07, T-SEC-14 partial; 19 of 19 review findings fixed; M5 not marked complete",
+  "timestamp_utc": "2026-11-13T08:13:00.203712+00:00"
+}

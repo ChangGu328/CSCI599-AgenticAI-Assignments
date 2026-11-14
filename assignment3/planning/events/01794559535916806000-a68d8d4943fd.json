@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0053-owner-accepts-m5-check-split.md",
+      "sha256": "c54c3a9bf420976db7635990de1c218a21df1ead8bcc9d9e9101c33cd7ccfdc5"
+    }
+  ],
+  "git_commit": "4f061dc53d0da8de11f0df97f034c2507fceccb1",
+  "id": "01794559535916806000-a68d8d4943fd",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0053: owner accepts point 5 of ADR 0052; criteria unchanged; M5 still not marked complete",
+  "timestamp_utc": "2026-11-13T08:45:35.916825+00:00"
+}

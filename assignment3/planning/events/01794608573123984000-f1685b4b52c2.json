@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-open-clauses-20261113.json",
+      "sha256": "2237686ea34b8db47cd3a12ef82909503dcf0901dd007f3486ad52763fbbba34"
+    }
+  ],
+  "git_commit": "aa4264b3f1a299cc845712b7ee8c0a1e1affa537",
+  "id": "01794608573123984000-f1685b4b52c2",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M5 acceptance judged clause by clause on the fixed tree: 125 clauses, 38 met, 38 partly met, 39 not run, 7 owner fact only, 3 missed. Local checks: 1113 tests pass, ruff, format and mypy clean. No CI run exists",
+  "timestamp_utc": "2026-11-13T22:22:53.123996+00:00"
+}

@@ -1,0 +1,6 @@
+Seeded working notes about Juniper's world (every name here is fictional).
+Projects: (1) Project Lanternfish, a tide-pool sensor array of 12 nodes at Gull Shelf near Port Saffron, logging temperature, salinity and light; shared with Tavi Brandt; field visits follow the low tide, usually on Thursday mornings. (2) The thesis proposal draft, working title "Sparse sensing of intertidal microclimates"; Dr. Osric Pell reviews it chapter by chapter.
+Tools and workflows: tasks live in a plain-text list, one line per task with the due date first; deadlines are tracked with the deadline radar skill and reviewed in the morning briefing; meeting notes are kept as dated bullet lists; sensor data is checked each Monday before the status note is written.
+Recurring commitments: weekly lab sync on Tuesdays at 14:00 in room Kestrel 2; one-to-one with Dr. Pell every other Wednesday at 11:00; Lanternfish status note to Tavi Brandt every Monday; reading group on the first Thursday of the month at 16:00.
+Places: the lab is in the Marrow Quay building; the field site is Gull Shelf, 25 minutes by bicycle from the lab; the Saffron Line ferry is the fallback when the coast road is closed.
+Conventions: dates are written YYYY-MM-DD; a week starts on Monday; "the proposal" always means the thesis proposal draft; "the array" means the Lanternfish sensor array.

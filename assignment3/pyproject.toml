@@ -38,5 +38,5 @@ pythonpath = [".", "src"]
 [tool.mypy]
 python_version = "3.14"
 strict = true
-files = ["scripts", "tests", "src", "a3_assistant"]
+files = ["scripts", "tests", "src", "a3_assistant", "a3_memory"]
 mypy_path = "src"

@@ -18,7 +18,8 @@
   later file governs.
 - Decisions: ADRs 0001 to 0028 and 0030 in `decisions/`. ADR 0013 (restart
   cadence) is closed by ADR 0018. ADR 0016 (attribution separator) is closed by ADR 0025 (ASCII hyphen).
-  ADR 0027 (video placement, conflict C8) is open.
+  ADR 0027 (video placement, conflict C8) is open. ADRs 0050 to 0053 (M5) refine
+  Sections 3.2, 3.5 and 5 and assumptions A-21 and A-24; they are cited there.
 - Companion files: `MILESTONES.md` (gates), `REQUIREMENTS.md` (clause ->
   requirement -> check), `TEST_PLAN.md` (every check, drills, held-out protocol),
   `SUBMISSION_CHECKLIST.md`. Those files are the authority for requirement IDs,
@@ -97,10 +98,11 @@ The local model in the diagram is the ADR 0020 choice, served through the varian
 | --- | --- | --- |
 | Hermes gateway (pinned v0.22.7, ADR 0002) | Agent loop, sessions, memory files, Telegram adapter, API server on loopback, cron scheduler **[A-23]**, skill loading | Model choice, email send policy |
 | Routing proxy (ours, ADR 0004) | Decide the route once per user turn, forward to cloud or local, health-probe local, simulate a rate limit on request, write the routing log | Storing or logging credentials or message text |
-| a3 plugin (ours) | `pre_tool_call` policy (block or require one-shot approval), tools for Gmail, Calendar, weather, ledgers; records the platform of each session **[A-24]** | Holding the Google token |
+| a3 plugin (ours) | `pre_tool_call` policy (block or require one-shot approval), tools for Gmail, Calendar, weather, ledgers; records the platform of each session **[A-24]** (refined by ADR 0051: the source platform of a memory write is recorded by the separate `a3_memory` plugin, next row) | Holding the Google token |
+| `a3_memory` plugin (ours, ADR 0051; built in M5, tested offline with a fake plugin context, never run inside a Hermes gateway) | Remembers the platform of each session in `on_session_start` and `pre_llm_call`; after a successful `memory` tool call appends one record without entry text to `plugin-data/a3_memory/memory_sources.jsonl` under `HERMES_HOME`; tool `memory_sources`; a short context block that `A3_MEMORY_SOURCES_CONTEXT=off` turns off | Writing the memory files; bucket safety |
 | Google broker (ours, ADR 0010) | Holds the Google token under a different user; exposes read, draft, and send-with-approval; re-reads the token at call time | Deciding what the agent wants to do |
 | web_ui (adapted from the instructor script) | Public chat page; reverse proxy to the API server; `/health` | Authentication beyond passing the API key through |
-| State sync (ours, ADR 0011) | The only bucket writer: snapshots, manifests, restore at boot, idempotency markers, evidence objects | Serving requests |
+| State sync (ours, ADR 0011, refined by ADR 0050; package `src/a3_state`, built in M5 and tested offline against test doubles only) | The only bucket writer: snapshots, manifests, restore at boot, idempotency markers, evidence objects (evidence objects are not built) | Serving requests |
 | Start supervisor (ours) | Starts and supervises the processes, forwards SIGTERM, writes the isolation report and the version line, never exits on a single dependency failure | Business logic |
 | tailscaled (userspace) | SOCKS5 path to the laptop | Any other traffic; cloud calls stay direct |
 | Laptop | Ollama on loopback, `tailscale serve` TCP 11434, kept awake during the window and the video | Anything the grader needs while it is off |
@@ -273,20 +275,48 @@ deployed build.
   files and consistent SQLite backups (taken with the SQLite backup API, not a
   file copy) after each memory-tool call and each cron run, on a timer, and on
   SIGTERM. Each snapshot gets a manifest with checksums, written last.
+  (Refined by ADR 0050 points 3 and 5: a snapshot holds an allowlist of state
+  files, not the whole home; `config.yaml`, `.env`, `plugins/` and `skills/`
+  are never in it. There is no hook in Hermes: the daemon polls a fingerprint
+  of the set every `A3_STATE_POLL_SECONDS`, default 2, and snapshots a change
+  no sooner than `A3_STATE_MIN_INTERVAL_SECONDS`, default 15, after the last
+  attempt.)
 - At boot the newest complete snapshot (manifest present, checksums match) is
   restored. A corrupt or missing snapshot does not stop the boot: the agent starts
   with the previous complete snapshot or empty state and reports it.
+  (Refined by ADR 0050 points 6 to 8: a snapshot is verified in a staging
+  directory before any file is installed; a bucket that does not answer is
+  retried for up to `A3_STATE_RESTORE_WAIT_SECONDS`, default 60; and after a
+  boot that did not install the newest complete snapshot the daemon writes no
+  snapshot until the next restart, logged as `snapshot_blocked`.)
 - A refreshed ChatGPT `auth.json` is snapshotted immediately, because refresh
-  tokens are single-use **[A-10]**.
+  tokens are single-use **[A-10]**. (ADR 0050 points 3 and 5: a change of
+  `auth.json` skips the minimum interval, and the file is in a snapshot only
+  when it is a non-empty JSON object.)
 - Exactly-once delivery is ours, not Hermes': before delivering a briefing, a
   recap, or an alert, the job creates a marker object keyed by job and scheduled
   slot (or event ID) through the GCS API with `ifGenerationMatch=0`. If the
   marker exists, delivery is skipped. This holds after an abrupt kill followed by
   a restore of an older snapshot.
+  (Refined by ADR 0050 points 10 and 11: the job does not call the GCS API. It
+  runs `python -m a3_state marker claim --job J --slot S`, which asks the sync
+  daemon over a Unix socket, and the daemon creates the object with
+  `ifGenerationMatch=0`, so the sync process stays the only bucket writer. A
+  create-only local file arbitrates inside one container. A job killed after
+  its claim and before the delivery is skipped by default after the restore:
+  no duplicate, one missed delivery. Tested offline against a fake bucket
+  only.)
 - Concurrent-write safety for memory: single-writer discipline. Hermes' own
   memory tool is the only writer of the memory files; background writers are off;
   the sync process reads and never writes into `HERMES_HOME` after boot.
+  (ADR 0050 point 4 states one exception: SQLite itself may create or touch
+  the `-shm` and an empty `-wal` sidecar of a WAL-mode database when the
+  read-only backup connection attaches. ADR 0051 point 5: the `a3_memory`
+  ledger is a second shared file on local disk; its appends are serialized by
+  a lock file and compaction is an atomic replace. That lock is not used for
+  bucket safety.)
 - Evidence logs are written as new immutable objects, never appended in place.
+  (Not built in M5.)
 - The bucket is also attached to the instance as a Cloud Storage volume, mounted
   read-only at `/mnt/a3-evidence`, so that the instance description shows the
   required bucket (design note N1 in `REQUIREMENTS.md`). Nothing is written
@@ -297,6 +327,15 @@ deployed build.
   reports the local memory files as absent or older than the snapshot before the
   restore, and one run wipes the local state directory first, so the recalled
   fact can only have come from the bucket (T-MEM-01).
+- Built in M5 (ADRs 0050 and 0052), offline only: the boot order for M7 is
+  `python -m a3_state restore`, then `seed`, then the `sync` daemon, then the
+  gateway. `seed` copies the synthetic profile files of `profile/` into the
+  home only where a file is absent. `register` matches the three jobs
+  `a3-briefing`, `a3-recap` and `a3-watcher` by name, so a second run adds
+  none; their schedules and prompts are provisional until M6. No command
+  exits non-zero because a bucket, a file or a setting is missing. Nothing
+  here ran against real Cloud Storage, on Linux, in CI or beside a Hermes
+  gateway (`planning/evidence/m5-offline-checks-20261113.json`).
 
 ### 3.6 Proactive design (ADR 0009)
 
@@ -459,6 +498,14 @@ Expected behavior. Each cell becomes one drill on the deployed instance in M8.
 | Corrupt or incomplete snapshot | Skips it; restores the newest complete one; reports which | No effect | No effect | No effect |
 | Missing or unreadable secret | Starts; the dependent feature is marked unavailable; if the API server key is missing the page says the chat is unavailable | Clear message for the affected feature | Same | No effect |
 
+Refined by ADR 0050 (M5; built and tested offline only, no cell is drilled).
+Bucket unavailable: restore retries the bucket for up to 60 s before the boot
+continues; a marker that cannot be created is delivered once per container,
+so the same slot can be delivered again after a restart while the bucket is
+still down (ADR 0011 accepts at-least-once there). If the bucket holds a newer
+snapshot than the one this boot installed, the daemon saves nothing until the
+next restart and reports `snapshot_blocked`.
+
 ## 6. Milestones
 
 | ID | Content | Exit in brief |
@@ -508,7 +555,8 @@ or by a confirmation of the coordinator's question), **open**.
 
 The table lists the M0 decisions; rows D5 and D12 carry their later outcome.
 Decisions made after M0 (D17 to D24 and D30) are in ADRs 0017 to 0024 and 0030
-and are not repeated here.
+and are not repeated here. The M5 design decisions D50 to D53 are in ADRs
+0050 to 0053; ADR 0050 refines D10.
 
 ## 8. Risk register: assumptions, spikes, and numeric gates
 
@@ -520,7 +568,12 @@ on a throwaway `csci599-a3-spike` instance); wherever a row below says "the
 instance" for M1 it means that stack, not the production deployment of M7.
 
 Status after M1: see ADR 0022 for what each spike measured and what is still
-owed. Rows below keep their M0 wording.
+owed. Rows below keep their M0 wording. After M5: the A-21 trials ran offline
+against a fake bucket only (`planning/evidence/m5-offline-checks-20261113.json`),
+and the real precondition behaviour is unverified until M7 (ADR 0050). For
+A-24, the source platform of a memory write is recorded by the separate
+`a3_memory` plugin (ADR 0051); its hooks were read from source and never
+observed in a running gateway.
 
 | Ref | Unverified assumption | Effect if false | M1 spike | Numeric gate |
 | --- | --- | --- | --- | --- |

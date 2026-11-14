@@ -24,6 +24,21 @@ What exists in the tree:
   public repository
   (`planning/evidence/m3-skill-publication-20261111.json`).
 
+Added after that revision by the M5 work (memory and persistence; ADRs 0050
+to 0055). M5 is marked complete with carried clauses (ADR 0054): 38 of 125
+clauses are shown, 87 are carried forward unchanged to M6, M7, M8 and M10, and
+a carried clause is not a passed clause
+(`planning/evidence/m5-open-clauses-20261113.json`):
+
+- `src/a3_state/`: state persistence. Snapshots of the durable part of the
+  Hermes home in a Cloud Storage bucket, restore at boot, the sync daemon,
+  delivery markers, cron job registration and the profile seed. See "State
+  persistence" below.
+- `a3_memory/`: a second Hermes plugin that records the platform a memory
+  entry was told on. See "Memory source plugin" below.
+- `profile/`: the synthetic Personalization Profile. See "Personalization
+  profile and synthetic-data scan" below.
+
 What is and is not verified:
 
 - The code is covered by offline tests against fakes (fake model backends and a
@@ -31,6 +46,11 @@ What is and is not verified:
   few bounded live spikes are recorded in
   `planning/evidence/`; they are not a test of the assembled agent.
 - The agent is not deployed. There is no public URL.
+- The M5 parts are tested offline with test doubles only: an in-memory bucket,
+  a loopback HTTP server that imitates the Cloud Storage JSON API, and a fake
+  plugin context (`planning/evidence/m5-offline-checks-20261113.json`). Nothing
+  of them ran against a real bucket, on Linux, in CI or inside a Hermes
+  gateway.
 - M0 to M3 are marked complete in the ledger (`planning/STATUS.md`). M1 to M3
   are complete with carried clauses: by owner decision
   ([ADR 0035](planning/decisions/0035-carry-forward-open-m1-m3-clauses-and-mark.md))
@@ -1068,6 +1088,240 @@ What this does not show yet:
   connection or the time limit ends. Which of the two the real Hermes server
   does is read from source and is not observed.
 <!-- run-now-limits:end -->
+
+## State persistence
+
+`src/a3_state` keeps the durable part of the Hermes home (`HERMES_HOME`) in a
+Cloud Storage bucket, so that memory, sessions, cron state and the sign-in
+state survive a restart of the instance. It uses the Python standard library
+only. The design is recorded in
+[ADR 0050](planning/decisions/0050-state-sync-design.md), which refines ADR
+0011.
+
+Everything in this section is built and tested offline against test doubles
+(an in-memory bucket and a loopback HTTP server that imitates the Cloud
+Storage JSON API). No command here has run against a real bucket, with the
+metadata token of an instance, on Linux, or in CI. No tracked boot script or
+deployment file calls these commands yet; that is owed at M7, and the deployed
+drills at M8.
+
+### Commands
+
+From this directory:
+
+```sh
+PYTHONPATH=src python3 -m a3_state restore
+PYTHONPATH=src python3 -m a3_state seed [--profile-dir DIR]
+PYTHONPATH=src python3 -m a3_state sync
+PYTHONPATH=src python3 -m a3_state register [--timezone TZ]
+PYTHONPATH=src python3 -m a3_state snapshot [--timeout SECONDS]
+PYTHONPATH=src python3 -m a3_state marker claim --job J --slot S [--on-unconfirmed skip|redeliver]
+PYTHONPATH=src python3 -m a3_state marker confirm --job J --slot S
+PYTHONPATH=src python3 -m a3_state status
+```
+
+| Command | What it does |
+| --- | --- |
+| `restore` | Installs the newest complete snapshot into the home. Run before the gateway starts. |
+| `seed` | Copies the profile files into the home, each only where it is absent. |
+| `sync` | The long-running daemon and the only bucket writer; runs until SIGTERM or SIGINT. It also hosts the marker service. |
+| `register` | Makes the Hermes cron store hold one job for each of the names `a3-briefing`, `a3-recap` and `a3-watcher`. It needs the Hermes `cron.jobs` module; where that cannot be imported it reports and changes nothing. The schedules and prompts in the code are placeholders until M6. |
+| `snapshot` | Asks the running daemon for a snapshot now. It never writes to the bucket itself. |
+| `marker claim`, `marker confirm` | For a cron script gate: asks the daemon to claim or confirm the delivery marker of one job slot and prints one JSON line with the `decision` (`deliver`, `skip` or `deliver_degraded`). |
+| `status` | Prints the settings problems, whether a bucket is configured, the prefix, the home and runtime paths, whether the daemon answers, and whether it is blocked. No secrets. |
+
+Boot order planned for M7 (ADR 0050 point 1): `restore`, then `seed`, then the
+`sync` daemon, then the Hermes gateway. The restore runs first so that the
+seed fills in only what the restore did not bring back, and both run before
+Hermes can write its own default files. This order is not exercised by any
+tracked boot script yet.
+
+### What a snapshot holds
+
+The snapshot set is an allowlist relative to the home (`src/a3_state/policy.py`;
+ADR 0050 point 3): `SOUL.md`, `auth.json`, the two memory files, the cron job
+store, the session index, the channel files, everything under `plugin-data/`,
+the pairing directories and `pending/`, and the SQLite files, which are copied
+with the SQLite backup API and checked with `PRAGMA integrity_check`. Never in
+the set: `config.yaml`, `.env`, `plugins/`, `skills/`, `scripts/`, `hooks/`,
+`logs/`, caches, lock files, SQLite sidecars, temporary files and symbolic
+links. Files outside the home (the Tailscale node state is the intended use)
+are added by name with `A3_STATE_EXTRA_FILES`.
+
+Content is stored as blobs named by their SHA-256 under the prefix, and the
+manifest of a snapshot is written last, so a snapshot without a manifest is
+incomplete and is never restored. The daemon polls a fingerprint of the set
+and takes a snapshot after a change, no sooner than the minimum interval after
+the last attempt; a change of `auth.json` or of an extra file is copied at
+once. On SIGTERM one final snapshot is taken if anything changed, bounded by
+the shutdown timeout. State changed after the last snapshot and before an
+abrupt kill is lost.
+
+### Degrade and report
+
+- Every command prints JSON log lines on standard output and returns 0,
+  whatever is missing or broken (bucket, files, settings, daemon). Only an
+  invalid command line returns 2.
+- A setting that cannot be used is replaced by its default and reported in a
+  `config` log line by `restore`, `sync` and `status`. The value itself is
+  never echoed.
+- With no bucket configured, or a bucket that does not answer, `restore` logs
+  `no snapshot restored` with the reason and the boot continues with the local
+  state. A bucket that does not answer is retried for at most
+  `A3_STATE_RESTORE_WAIT_SECONDS`; a bad snapshot (no or an invalid manifest,
+  a missing blob, a wrong checksum, a broken database) is skipped and the next
+  older one is tried.
+- A snapshot attempt that fails stays queued and is retried with a growing
+  wait, never longer than `A3_STATE_MAX_INTERVAL_SECONDS`; a failure never
+  stops the daemon, and an unavailable bucket never blocks its exit. A file
+  that could not be captured is retried and the snapshot is reported as
+  `partial`.
+- A marker claim that cannot reach the daemon or the bucket answers
+  `deliver_degraded`: the job delivers once and the missing duplicate
+  protection is reported. That protection then holds inside one container
+  only.
+
+### Writer gate and the blocked state
+
+The daemon writes a snapshot only when the home descends from the newest
+complete snapshot in the bucket (ADR 0050 point 8). `restore` leaves its
+outcome in `restore-result.json` in the runtime directory, and the daemon
+reads it before its first snapshot and lists the bucket. While the bucket
+holds a complete snapshot that is newer than the one this home descends from,
+and that restore did not find unusable, the daemon is blocked:
+
+- it writes no snapshot and prunes nothing, also on a `snapshot` request and
+  for the final snapshot at shutdown;
+- it logs `snapshot_blocked` with the reason `restore_not_applied`, the
+  blocking snapshot id, and the restore outcome in `error`;
+- `status` shows `blocked` true with the `reason`;
+- marker claims keep working.
+
+A missing or unreadable restore record is treated like a failed restore. The
+check is repeated at every attempt, and the block ends by itself when the
+bucket holds no such snapshot. The reason for the gate: a home that was seeded
+after a failed restore would otherwise become the newest snapshot and replace
+the learned memory. The cost: a boot whose restore could not read the newest
+snapshot runs with older or seed state and saves nothing until it is
+unblocked or restarted. Alerting on that state is owed at M7.
+
+### State settings
+
+Every setting is an environment variable. The defaults live in `DEFAULTS` in
+`src/a3_state/config.py`.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `A3_STATE_BUCKET` | (empty) | bucket name, with or without a leading `gs://`; empty falls back to `GCS_BUCKET` |
+| `GCS_BUCKET` | (empty) | bucket name used when `A3_STATE_BUCKET` is empty; with both empty no bucket is configured and every bucket operation degrades and reports |
+| `A3_STATE_PREFIX` | `state` | object prefix inside the bucket |
+| `HERMES_HOME` | (empty) | the Hermes home; empty means `.hermes` in the home directory of the process user |
+| `A3_STATE_RUNTIME_DIR` | (empty) | directory for the SQLite spool, the marker socket and the restore record; empty means `a3-state` in the system temporary directory; a directory inside the Hermes home is refused |
+| `A3_STATE_POLL_SECONDS` | `2` | pause between two fingerprint polls of the snapshot set (0.01 to 3600) |
+| `A3_STATE_MIN_INTERVAL_SECONDS` | `15` | shortest time between two snapshot attempts (0 to 86400) |
+| `A3_STATE_MAX_INTERVAL_SECONDS` | `300` | longest wait before a failed snapshot is retried; raised to the minimum interval when below it |
+| `A3_STATE_SHUTDOWN_TIMEOUT_SECONDS` | `30` | time the final snapshot may take at stop (0.1 to 600) |
+| `A3_STATE_RESTORE_WAIT_SECONDS` | `60` | how long `restore` keeps retrying a bucket that does not answer; `0` means no retry (at most 3600) |
+| `A3_STATE_HTTP_TIMEOUT_SECONDS` | `20` | timeout of one bucket HTTP call (0.1 to 600) |
+| `A3_STATE_KEEP_SNAPSHOTS` | `20` | complete snapshots kept by retention (1 to 10000) |
+| `A3_STATE_EXTRA_FILES` | (empty) | files outside the home to include, as `name=/absolute/path` pairs separated by commas; an entry inside the home is ignored |
+| `A3_STATE_GCS_ENDPOINT` | `https://storage.googleapis.com` | storage endpoint; only the default or an `http` loopback URL (tests) is accepted |
+| `A3_STATE_METADATA_ENDPOINT` | `http://metadata.google.internal` | metadata endpoint that issues the access token; only the default or an `http` loopback URL (tests) is accepted |
+
+`A3_PROFILE_DIR` (default: the `profile/` directory of this assignment) is
+read by `seed` only, in `src/a3_state/seed.py`; the `--profile-dir` option
+takes precedence over it.
+
+No setting holds a credential. The access token comes from the metadata
+endpoint and is cached in memory only. No tracked deployment configuration
+sets any of these variables yet (M7).
+
+### What this does not show yet
+
+- The real Cloud Storage precondition behaviour (create-only objects), the
+  metadata token and a Linux run are unverified until M7 and CI.
+- The kill-and-restore drill, the single-writer check and the 0-duplicate
+  marker check on the deployed instance are owed at M8.
+- The size and cost of the uploads are unmeasured. `state.db` is read whole
+  into memory for each upload.
+- The three registered jobs are placeholders; M6 supplies the real schedules
+  and prompts, and decides whether a briefing uses `--on-unconfirmed
+  redeliver`.
+
+## Memory source plugin
+
+`a3_memory/` is a second Hermes plugin, standard library only
+([ADR 0051](planning/decisions/0051-memory-source-plugin.md)). The built-in
+Hermes `memory` tool stores an entry as plain text with no field for a
+platform, so this plugin keeps a side ledger that says where each entry was
+told.
+
+- It registers the hooks `on_session_start`, `pre_llm_call` and
+  `post_tool_call`, and one tool, `memory_sources`, in the toolset
+  `a3_memory`.
+- After a successful `memory` tool call it appends one record per operation
+  to `plugin-data/a3_memory/memory_sources.jsonl` under `HERMES_HOME`, which
+  is in the snapshot set. A record holds the UTC time, the normalised
+  platform (`telegram`, `web_ui`, `cli`, `cron`, or a reduced form of another
+  name), a hash of the session id, the target, the action and the SHA-256 of
+  the entry text. It holds no entry text.
+- `memory_sources` takes an optional `query` and returns, for the matching
+  entries of the current memory files, a short label, the platform and the
+  date. An entry with no record is reported as unknown.
+- `pre_llm_call` adds a short fenced block that lists the memory entries saved
+  since the session was first seen, with their platform.
+  `A3_MEMORY_SOURCES_CONTEXT` set to `off`, `0`, `false` or `no` turns that
+  block off; unset or any other value leaves it on. It is the only setting
+  the plugin has besides `HERMES_HOME`.
+- No hook raises into a turn; a registration that fails is skipped.
+
+Installation, owed at M7 and not done in any tracked configuration: copy the
+directory to `plugins/a3_memory` under `HERMES_HOME`, list `a3_memory` in
+`plugins.enabled`, and list the toolset `a3_memory` for every platform in
+`platform_toolsets`. Without the last step the tool does not exist for the
+model. `plugins/` is not in the snapshot set, so the plugin comes from the
+image and never from the bucket.
+
+What this does not show yet: the plugin was tested with a fake plugin context
+only (`tests/test_memory_sources.py`). It has not been loaded by a Hermes
+gateway; the hook names and their arguments were read from the Hermes v0.22.7
+source and not observed. The deployed part of T-MEM-07 (a fact told on
+Telegram, recalled in the web UI with Telegram named) is owed at M8 and is
+not met.
+
+## Personalization profile and synthetic-data scan
+
+`profile/` holds the Personalization Profile: `SOUL.md` (the persona),
+`memories/USER.md` and `memories/MEMORY.md` (one entry each), `PROBES.md` (the
+three probe questions with the phrase that supports each answer) and a
+[README](profile/README.md) with the details. Every person, institute, town
+and project in these files is invented
+([ADR 0052](planning/decisions/0052-profile-and-offline-parts-of-m5-checks.md)).
+`python -m a3_state seed` installs the three installed files into the home,
+each only where it is absent, so a learned or restored memory file is never
+replaced. `tests/test_profile.py` checks the files mechanically. The three
+probes have not been asked of a deployed agent; that part of T-MEM-05 is owed
+at M8.
+
+`tests/test_synthetic_data.py` is the offline half of T-SEC-14. It walks every
+text file under this directory and reports a mail address outside the
+reserved example domains, an address at the university domain or at a
+personal mail provider, a phone-shaped number outside the fictional range, a
+home-directory path, and the login name of whoever runs the test. The
+login-name rule runs only in a development checkout. The scan walks untracked
+files as well, so a local `.env` that holds a real address fails it. Run it
+alone with:
+
+```sh
+uv run --frozen pytest -q tests/test_synthetic_data.py
+```
+
+The review half of T-SEC-14 is not automated. `planning/ACCOUNT_INVENTORY.md`
+lists the connected accounts by role and has open rows that need the owner;
+that half is owed at M10. By owner decision
+([ADR 0053](planning/decisions/0053-owner-accepts-m5-check-split.md)) T-MEM-05,
+T-MEM-07 and T-SEC-14 are judged in M5 on their offline part only; the
+deferred parts are not passed.
 
 ## Where to look
 
