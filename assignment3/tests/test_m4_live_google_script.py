@@ -35,6 +35,7 @@ import tempfile
 import threading
 import time
 import unittest
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
@@ -863,8 +864,14 @@ class AuthorizeTests(RunnerCase):
         def fetch() -> None:
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             with contextlib.suppress(OSError):
-                opener.open(target, timeout=5).close()
+                try:
+                    opener.open(target, timeout=5).close()
+                except urllib.error.HTTPError as error:
+                    # The error holds the reply; closed here, it prints no warning later.
+                    error.close()
 
+        # Free error objects of earlier tests now, not inside the capture below.
+        gc.collect()
         thread = threading.Thread(target=fetch, daemon=True)
         thread.start()
         with contextlib.redirect_stderr(written):
