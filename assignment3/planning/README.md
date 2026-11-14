@@ -67,8 +67,9 @@ not later changes.
 | [0043](decisions/0043-security-baseline-config-and-tool-surface.md) | Security baseline configuration, tool surface and open dependencies | agent proposal, built on the M4 branch; confirmed by the owner as a whole in ADR 0046 |
 | [0044](decisions/0044-m4-as-built-typed-confirm-paged-review.md) | M4 as built: typed confirmation, paged review, owner chat rule and review fixes | agent proposal, built on the M4 branch; confirmed by the owner as a whole in ADR 0046 |
 | [0045](decisions/0045-taint-carry-defaults-to-one-turn.md) | Taint carry defaults to one turn | accepted; the value 1 is the owner's decision, the handling of unset or unreadable values was the agent's proposal, confirmed in ADR 0046 |
-| [0046](decisions/0046-owner-confirms-m4-design-and-approves-live-runs.md) | Owner confirms the M4 design and approves the live runs | points 1 to 4 are owner decisions; points 5 to 8 are agent proposals, not confirmed by the owner |
-| [0047](decisions/0047-m4-acceptance-builds-agent-proposals.md) | Agent proposals built during the M4 acceptance work | agent proposals, built on the M4 branch; not confirmed by the owner; point 9 is an open owner question |
+| [0046](decisions/0046-owner-confirms-m4-design-and-approves-live-runs.md) | Owner confirms the M4 design and approves the live runs | points 1 to 4 are owner decisions; points 5 to 8 are agent proposals, confirmed in ADR 0048 |
+| [0047](decisions/0047-m4-acceptance-builds-agent-proposals.md) | Agent proposals built during the M4 acceptance work | agent proposals, built on the M4 branch; points 1 to 8 confirmed and point 9 decided in ADR 0048 |
+| [0048](decisions/0048-owner-settles-m4-open-clauses.md) | Owner settles the open M4 clauses and approves the push | accepted; owner decision, each point taken as the agent recommended |
 
 Numbers 0029 and 0036 to 0039 are unused. Numbers 0040 to 0049 belong to M4 and 0050 to 0059 to M5. Number 0031 was taken by the router-fix
 branch, 0032, 0034 and 0035 by owner decisions and 0033 by the proposal sheet, all after M3
