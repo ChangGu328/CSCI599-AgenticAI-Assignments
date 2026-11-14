@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-ci-run-on-pr-head-20261114.json",
+      "sha256": "1209a8a313e71b1a39b42bdcacb9cf937da4852488d01072f5721c187e1d804a"
+    }
+  ],
+  "git_commit": "06dec5c60f8049d0bbfab21fd85d8d935ebd306b",
+  "id": "01794633470324919000-0a7ae9e3f734",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "CI workflow Assignment 3 offline verification passed on pull request 54 head 06dec5c (run 43560101652): 1112 passed and 1 skipped under pytest, 1113 under unittest, lint, types, secret scans and standalone copy all pass",
+  "timestamp_utc": "2026-11-14T05:17:50.324935+00:00"
+}

@@ -25,7 +25,10 @@ What exists in the tree:
   (`planning/evidence/m3-skill-publication-20261111.json`).
 
 Added after that revision by the M5 work (memory and persistence; ADRs 0050
-to 0053). M5 is not marked complete:
+to 0055). M5 is marked complete with carried clauses (ADR 0054): 38 of 125
+clauses are shown, 87 are carried forward unchanged to M6, M7, M8 and M10, and
+a carried clause is not a passed clause
+(`planning/evidence/m5-open-clauses-20261113.json`):
 
 - `src/a3_state/`: state persistence. Snapshots of the durable part of the
   Hermes home in a Cloud Storage bucket, restore at boot, the sync daemon,

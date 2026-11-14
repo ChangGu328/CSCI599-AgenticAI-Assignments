@@ -30,8 +30,10 @@ copied out of the semester repository into an otherwise empty directory.
     carried clauses (ADR 0035): 103 open exit clauses were carried forward
     unchanged and none of them is passed. M4, M7 and M8 cannot be marked
     complete while a clause carried to them is open.
-  - The M5 work is built on the branch `a3/m5-memory` and M5 is not marked
-    complete. It consists of the state sync package `src/a3_state` (commands
+  - M5 is marked complete with carried clauses (ADR 0054, accepted by ADR
+    0055): 87 of 125 clauses were carried forward unchanged to M6, M7, M8 and
+    M10 and none of them is passed
+    (`planning/evidence/m5-open-clauses-20261113.json`). The M5 work consists of the state sync package `src/a3_state` (commands
     `python -m a3_state restore|seed|sync|register|snapshot|marker|status`,
     run with `src` on `PYTHONPATH`;
     settings `A3_STATE_*`, with every default in `src/a3_state/config.py`), the
@@ -43,7 +45,8 @@ copied out of the semester repository into an otherwise empty directory.
   - The M5 offline checks are recorded in
     `planning/evidence/m5-offline-checks-20261113.json`. Every bucket in them
     is a test double. Nothing of M5 ran against real Cloud Storage, inside a
-    Hermes gateway, on Linux or in CI. For M5 the checks T-MEM-05, T-MEM-07
+    Hermes gateway. The offline checks passed in CI on Linux
+    (`planning/evidence/m5-ci-run-on-pr-head-20261114.json`). For M5 the checks T-MEM-05, T-MEM-07
     and T-SEC-14 are judged on their offline part (ADR 0053); the deployed
     parts stay exit checks of M8 and M7, the review half of T-SEC-14 is owed
     at M10, and none of these is passed. The inventory has open rows that need

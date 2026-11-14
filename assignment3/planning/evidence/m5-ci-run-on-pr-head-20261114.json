@@ -1,0 +1,30 @@
+{
+ "schema": "ci-run-record-v1",
+ "captured_at_utc": "2026-11-14T05:20:00Z",
+ "workflow": "Assignment 3 offline verification",
+ "event": "pull_request",
+ "pull_request_number": 54,
+ "run_id": 43560101652,
+ "head_branch": "a3/m5-memory",
+ "head_sha": "06dec5c60f8049d0bbfab21fd85d8d935ebd306b",
+ "pull_request_head_sha_when_read": "06dec5c60f8049d0bbfab21fd85d8d935ebd306b",
+ "runner": "ubuntu-latest",
+ "conclusion": "success",
+ "started_at_utc": "2026-11-14T05:08:59Z",
+ "completed_at_utc": "2026-11-14T05:17:18Z",
+ "steps": {
+  "Reject tracked files that bypass ignore rules": "success",
+  "Lint": "success: ruff check 'All checks passed!', ruff format --check '188 files already formatted'",
+  "Type check": "success: 'no issues found in 81 source files'",
+  "Run tests in the locked environment": "success: '1112 passed, 1 skipped, 35484 subtests passed in 158.02s'",
+  "Run foundation tests with the standard library runner": "success: 'Ran 1113 tests in 154.181s', 'OK (skipped=1)'",
+  "Check scaffold, traceability inputs, ASCII, and credential shapes": "success: passed true",
+  "Scan the Assignment 3 history without exposing matched values": "success",
+  "Scan the tracked Assignment 3 files without exposing matched values": "success",
+  "Verify the standalone copy of the assignment directory": "success: 'Ran 1113 tests in 153.909s', 'OK (skipped=2)', check passed true",
+  "Build the container image when a Dockerfile exists": "skipped: no Dockerfile in the tree"
+ },
+ "how_read": "gh run view and gh run view --log by the M5 agent after the run completed; the repository address is left out of this file on purpose",
+ "what_this_shows": "The offline checks of T-DOC-03 passed in CI on the commit that was the pull-request head when the run was read. It is the first Linux run of the M5 process, lock and socket tests.",
+ "what_this_does_not_show": "The clause 'on the same commit SHA as the PR head at merge': the commits that record this run and the M5 mark move the head, so the run on the final head must pass before the merge. The skipped test is the operator-name rule of the synthetic-data scan, which has no candidate on a CI runner. A second run of the same workflow for the push event on the same commit was still in progress when this file was written. Nothing here concerns a deployment, Cloud Storage or a Hermes gateway."
+}

@@ -203,7 +203,8 @@
   - 0 duplicate deliveries in 10 kill-and-restore trials.
   - Persona and memory files hold only synthetic data.
 - Exit checks (7): T-DOC-03, T-SEC-14, T-MEM-02, T-MEM-03, T-MEM-04, T-MEM-05, T-MEM-07.
-- Built, not marked complete (2026-11-13): the state sync package
+- Built (2026-11-13; marked complete with carried clauses on 2026-11-14, see
+  the last note of this section): the state sync package
   `src/a3_state` (ADR 0050), the plugin `a3_memory` that records the source
   platform of a memory write (ADR 0051) and the synthetic profile in
   `profile/` with `planning/ACCOUNT_INVENTORY.md` (ADR 0052). Per
@@ -229,6 +230,10 @@
   open clauses are carried forward unchanged to M6, M7, M8 and M10, and M5 is
   marked complete with carried clauses after CI passes on the pull-request
   head. A carried clause is not a passed clause.
+- Marked (2026-11-14): the workflow passed on the pull-request head
+  (`evidence/m5-ci-run-on-pr-head-20261114.json`) and M5 was marked "complete
+  with carried clauses (ADR 0054)". Sentences above that say nothing of M5
+  ran on Linux or in CI describe the state before that run.
 
 ## M6 Proactive features
 
