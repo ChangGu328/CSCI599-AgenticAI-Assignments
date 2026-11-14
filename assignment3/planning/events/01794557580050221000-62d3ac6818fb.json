@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0051-memory-source-plugin.md",
+      "sha256": "fd83b62faf9f19baa949604f8d8ca1df2b73b7beb39aafa69ffa87943ba2b953"
+    }
+  ],
+  "git_commit": "7f4c87a624747c813641f43b1a360781f874dac9",
+  "id": "01794557580050221000-62d3ac6818fb",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0051: the source platform of a memory write is recorded by the separate a3_memory plugin; unverified inside a running gateway",
+  "timestamp_utc": "2026-11-13T08:13:00.050239+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-13T084535Z-owner-accepts-m5-check-split.md",
+      "sha256": "8b4557af5d23eb4fa772ce59408831019c069cc314dddb2920e8749e274dfdf8"
+    }
+  ],
+  "git_commit": "4f061dc53d0da8de11f0df97f034c2507fceccb1",
+  "id": "01794559535847794000-34afa77bc018",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner accepted the split of T-MEM-05, T-MEM-07 and T-SEC-14 into an M5 offline part and later deployed and review parts",
+  "timestamp_utc": "2026-11-13T08:45:35.847813+00:00"
+}

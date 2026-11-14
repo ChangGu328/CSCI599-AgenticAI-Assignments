@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-14T060402Z-owner-approves-merge-of-pr-54.md",
+      "sha256": "48596c56a4af1de3f7000d84a403c96ab43429909050f48c1a54b8ec3ffe5090"
+    }
+  ],
+  "git_commit": "cbe7471bb734ae89ffa7f0388f32e422bd1bec61",
+  "id": "01794636242698892000-ccc301f4e932",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved the merge of pull request 54 into main through GitHub after CI passes on the exact head",
+  "timestamp_utc": "2026-11-14T06:04:02.698913+00:00"
+}

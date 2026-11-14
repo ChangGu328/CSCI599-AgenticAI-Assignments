@@ -24,6 +24,19 @@
   was amended when the probe defaults of ADR 0034 item D10 were built. T-ROUTE-06
   and T-DOC-05 were amended when the rule of ADR 0034 item D3 was built, and
   T-ROUTE-05 was given the size condition of that rule in the repair that followed.
+- M5 (2026-11-13): ADRs 0050 to 0053 change no row of this file. The offline
+  tests of T-MEM-02, T-MEM-03 and T-MEM-04 are in `tests/state/`, of T-MEM-05
+  in `tests/test_profile.py`, of T-MEM-07 in `tests/test_memory_sources.py`
+  and of T-SEC-14 in `tests/test_synthetic_data.py`; they ran against test
+  doubles only (`evidence/m5-offline-checks-20261113.json`), not against Cloud
+  Storage, in CI or inside a Hermes gateway. By ADR 0053 (owner decision) M5
+  judges T-MEM-05, T-MEM-07 and T-SEC-14 on the offline part named in ADR 0052
+  point 5; the deployed and review parts stay owed (M8, M7, M10), and a
+  deferred part is not a passed part. Two design refinements to read with the
+  rows: in T-MEM-04 the marker is created by the sync daemon on the job's
+  request (ADR 0050 point 10), and for the T-MEM-03 clause "never writes into
+  `HERMES_HOME` after boot" ADR 0050 point 4 states one exception, the SQLite
+  `-shm` and `-wal` sidecars that a read-only backup connection may create.
 
 ## Modes
 

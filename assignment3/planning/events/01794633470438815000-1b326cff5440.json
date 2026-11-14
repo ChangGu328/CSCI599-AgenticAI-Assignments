@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M5",
+    "previous_status": "pending",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-open-clauses-20261113.json",
+      "sha256": "2237686ea34b8db47cd3a12ef82909503dcf0901dd007f3486ad52763fbbba34"
+    }
+  ],
+  "git_commit": "06dec5c60f8049d0bbfab21fd85d8d935ebd306b",
+  "id": "01794633470438815000-1b326cff5440",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "complete with carried clauses (ADR 0054)",
+  "timestamp_utc": "2026-11-14T05:17:50.438845+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-13T212355Z-owner-approves-local-merge-of-main-into-m5.md",
+      "sha256": "58003c90e877ed35936dfb2d4affd149172f276e342c4e25c31f5280ef459988"
+    }
+  ],
+  "git_commit": "e7b09d47378dc3ff1c2ab291a35c91b83b5b7f8f",
+  "id": "01794605044000786000-2d77d51f6f7b",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved, via the coordinating session, a local merge of origin/main into a3/m5-memory; no push, PR or milestone mark",
+  "timestamp_utc": "2026-11-13T21:24:04.000801+00:00"
+}

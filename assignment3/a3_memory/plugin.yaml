@@ -1,0 +1,3 @@
+name: a3_memory
+version: 0.1.0
+description: Assignment 3 memory sources - records the source platform of each memory write and answers where a saved fact was told

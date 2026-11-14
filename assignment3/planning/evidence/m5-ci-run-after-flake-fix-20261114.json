@@ -1,0 +1,28 @@
+{
+ "schema": "ci-run-record-v1",
+ "captured_at_utc": "2026-11-14T06:05:00Z",
+ "workflow": "Assignment 3 offline verification",
+ "pull_request_number": 54,
+ "head_branch": "a3/m5-memory",
+ "runs": [
+  {
+   "run_id": 43561286737,
+   "event": "pull_request",
+   "head_sha": "6ad3c229bd1595af3fc3d8777c27ed08c9d52dcd",
+   "conclusion": "failure",
+   "failed_step": "Verify the standalone copy of the assignment directory",
+   "detail": "1 failure in 1113 tests: tests/state/test_concurrency.py test_a_daemon_killed_during_the_sqlite_backup_step asserted an empty spool directory right after the first manifest was visible; the spool copies of that snapshot were not removed yet. The two earlier runs of the same suite in the same job passed. A race in the test, not in the product code.",
+   "fix": "commit cbe7471: the test waits for the spool cleanup"
+  },
+  {
+   "run_id": 43563643586,
+   "event": "pull_request",
+   "head_sha": "cbe7471bb734ae89ffa7f0388f32e422bd1bec61",
+   "conclusion": "success",
+   "completed_at_utc": "2026-11-14T06:01:10Z",
+   "detail": "pytest '1112 passed, 1 skipped, 35484 subtests passed in 153.35s'; unittest 'Ran 1113 tests in 151.449s', 'OK (skipped=1)'; standalone copy 'Ran 1113 tests in 150.652s', 'OK (skipped=2)'; lint 'All checks passed!'. Pull request state read afterwards: mergeable, merge state clean, head cbe7471."
+  }
+ ],
+ "open_observation": "One local run of 'python3 -m unittest discover' on macOS, made after the fix and before the push, ended with 'FAILED (failures=1)'; the failing test was not captured. 5 later full local runs, 6 runs of tests/state and the CI run above passed. The cause is unknown and a timing-sensitive test may remain.",
+ "what_this_does_not_show": "The run on the head that holds this file. The merge waits for that run."
+}

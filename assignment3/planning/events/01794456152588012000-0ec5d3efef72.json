@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-12T040232Z-m5-session-brief-from-coordinating-session.md",
+      "sha256": "0b98a1260f22ea4b7464afffcfe712ea9d4912b7b7277ea793c6bafd5b586f38"
+    }
+  ],
+  "git_commit": "7f5bbe0d5f2ac14a04bab68157cc12c3973a8565",
+  "id": "01794456152588012000-0ec5d3efef72",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "M5 session brief received from the coordinating session under the owner instruction to fork M4 and M5 work",
+  "timestamp_utc": "2026-11-12T04:02:32.588031+00:00"
+}

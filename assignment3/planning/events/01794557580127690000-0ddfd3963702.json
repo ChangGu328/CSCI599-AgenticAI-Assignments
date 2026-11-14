@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0052-profile-and-offline-parts-of-m5-checks.md",
+      "sha256": "207d9f3ee0ee2c9de4e18ee2a324bead4c180993ecb128ef2bfba4226d1cd430"
+    }
+  ],
+  "git_commit": "7f4c87a624747c813641f43b1a360781f874dac9",
+  "id": "01794557580127690000-0ddfd3963702",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0052 (proposed): synthetic profile layout and the offline parts of T-MEM-05, T-MEM-07 and T-SEC-14; the split awaits the owner",
+  "timestamp_utc": "2026-11-13T08:13:00.127706+00:00"
+}
