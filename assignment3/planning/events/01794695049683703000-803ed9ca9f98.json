@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-14T222409Z-owner-resumes-m6-after-m4-merge.md",
+      "sha256": "bda58cd7b8547d1bb6f7d1dcaaf6d3413522d913e1313264f6c90c6fe49a9629"
+    }
+  ],
+  "git_commit": "5bafb1c3e399d9f3348c2046f48b71421f407298",
+  "id": "01794695049683703000-803ed9ca9f98",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner resumed M6 after M4 was merged and M1 to M5 were marked complete; push, PR, merge, live calls and the M6 mark are asked separately",
+  "timestamp_utc": "2026-11-14T22:24:09.683729+00:00"
+}
