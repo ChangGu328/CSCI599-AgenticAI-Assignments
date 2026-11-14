@@ -2,8 +2,11 @@
 
 A setting that cannot be used is reported on standard error and replaced by its
 default. A missing operator key, or one equal to the Hermes API key, is
-reported and does not stop the start: the endpoint then answers HTTP 503 until
-the key is set.
+reported and does not stop the start: until the key is set, every request that
+reaches the key check is answered HTTP 503. An operator key with white space
+around it is reported in one line, without the key, and is used without the
+white space. On SIGTERM or SIGINT the count of refusals that were not written
+as log lines is written before the process ends.
 """
 
 from __future__ import annotations
@@ -20,7 +23,7 @@ def main() -> int:
     settings = load_settings()
     for problem in settings.problems:
         print(f"a3-operator: configuration: {problem}", file=sys.stderr, flush=True)
-    # Presence and equality only; a key value is never printed.
+    # Presence, shape and equality only; a key value is never printed.
     for problem in key_problems():
         print(f"a3-operator: {problem}", file=sys.stderr, flush=True)
     if not settings.jobs:
@@ -52,6 +55,8 @@ def main() -> int:
         pass
     server.shutdown()
     server.server_close()
+    # The count of refusals that were not written as lines, if one is held.
+    server.endpoint.close()
     return 0
 
 
