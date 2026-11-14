@@ -373,8 +373,7 @@ curl -sS http://127.0.0.1:8791/health
 The switch makes the proxy treat the cloud as rate limited without calling it:
 cloud-bound work goes to the local model with reason `rate_limit_simulated`,
 and 0 cloud calls are made while it is on. Both transitions are logged as a
-`state_change` line with event `simulate_429`. The admin endpoints accept
-loopback clients only.
+`state_change` line with event `simulate_429`.
 
 Turn it on, turn it off, and read the current state:
 
@@ -397,6 +396,65 @@ rm /tmp/a3-simulate-429
 
 How these commands are issued on the deployed instance without a redeploy is
 not verified; that part of T-ROUTE-08 is owed at M8.
+
+#### The admin gate
+
+The three paths under `/admin/` (`POST /admin/simulate-429`, `GET
+/admin/state` and `POST /admin/source`) have no authentication. The proxy
+answers them only when every rule below holds, and the commands above pass all
+of them. ADR 0046 point 8 names `POST /admin/source` only; the security review
+of M4 applies the same rules to the other two paths, and the last rule to
+every path of the proxy, so each rule is listed here with what it refuses:
+
+- The peer is a loopback address and the request has no `Forwarded` or
+  `X-Forwarded-For` header; otherwise HTTP 403. This rule is older than M4.
+- The request has no `Origin` header, whatever its value; otherwise HTTP 403.
+  A browser sends the header on every `POST` and on every CORS fetch to
+  another origin, so a web page cannot turn the switch or post a report. A
+  plain `GET` from another page (an image, a script, a navigation) carries no
+  `Origin` and is answered; it changes nothing, and it is the same-origin rule
+  of the browser, not the proxy, that keeps the page from reading the reply.
+- The request has exactly one `Host` header and it names `localhost`, an
+  address in `127.0.0.0/8` or `[::1]`, with or without a port; otherwise HTTP
+  403. Refused as well: no `Host` header (HTTP/1.0), two `Host` headers,
+  `localhost.` with a trailing dot, a name under `.localhost`, and any other
+  name that resolves to loopback, such as an alias in the hosts file or a
+  container name. Use `127.0.0.1` or `localhost`. `/health`, `/v1/models` and
+  `/v1/responses` have no `Host` rule.
+- A `POST` to an admin path states its length in one `Content-Length` header
+  of ASCII digits; a missing, signed, repeated or non-decimal length and
+  `Transfer-Encoding: chunked` get HTTP 411. `curl -d` sends such a header.
+- The body of an admin `POST` is at most 4096 bytes (HTTP 413; before M4 the
+  switch accepted up to 64 MiB) and must arrive within 5 s in all (HTTP 408).
+- `POST /admin/simulate-429` does not require a media type: the commands above
+  also work without the `Content-Type` header. `POST /admin/source` has two
+  further rules, given under "Log source labels".
+- Every connection to the proxy, on every path, has an idle time of 60 s for
+  each read and each write. A request head or body that stops arriving for
+  that long ends the connection (a stalled body of a model request gets HTTP
+  408 first), and a kept connection that sends no new request for 60 s is
+  closed. Before M4 there was no time limit. The pinned Hermes closes its
+  own idle connections after 20 s; that value was read in the Hermes source
+  and the pair was not measured against a running Hermes.
+
+The 403 rules are checked before any body is read. A refused request is
+answered and its connection is closed; when it left a body unread, the client
+may see a connection reset instead of the reply.
+
+The gate keeps a web page out. It does not keep another process of the same
+host out: such a process can send a loopback `Host` and no `Origin`.
+
+`GET /admin/state` (and the reply of the switch) shows, next to the routing
+state, `gateRefusals` (one count for each of `403_peer`, `403_origin`,
+`403_host`, `408_body_timeout`, `411_length_required`, `413_too_large` and
+`415_content_type`), `clientsGone` (handlers that ended because the client
+reset or left the connection) and `sourceTallies` (see "Log source
+labels"). On standard error these counts appear in one line, `a3-router:
+requests refused or dropped since the start: ...`: at the first refusal, then
+at most once per 60 s (a burst is reported in full when its 60 s end), and
+once more when the proxy stops. No line is written per refused request, and
+the former line `a3-router: handler error <type>` is no longer written for a
+client that reset or left its connection (it still is for any other error).
 
 ### Settings
 
@@ -762,13 +820,16 @@ before a model request, and the plugin registers both with
 Both go to `POST /admin/source` on the proxy:
 
 <!-- source-report-endpoint:begin -->
-- The endpoint answers only a loopback client that connected to a loopback address of the host and sent no forwarding header; any other request gets HTTP 403 and its body is not read.
+- The endpoint is behind the admin gate described under "The admin gate": a loopback peer, no forwarding header, no `Origin` header, exactly one `Host` header that names `localhost`, `127.0.0.0/8` or `[::1]`, one plain `Content-Length`, and 5 s in all for the body.
+- In addition the connection must have come in on a loopback address of the host, so a proxy that listens on every address still serves this endpoint on loopback only; any other request gets HTTP 403 and its body is not read.
 - A request that carries an `Origin` header gets HTTP 403, and one whose `Content-Type` is not `application/json` gets HTTP 415, both with the body unread. A web page open in a browser on the host sends the first on a cross-origin `POST` and cannot send the second without a preflight request, which the proxy does not answer with a permission.
 - A body above 4096 bytes gets HTTP 413; a body that is not one of the two reports gets HTTP 400.
 - A session report is stored under the SHA-256 of the session id, not under the id, for `A3_SOURCE_TABLE_TTL_SECONDS` (default 1800 s, counted from the latest report of that session) and in a table of at most `A3_SOURCE_TABLE_MAX_ENTRIES` (default 512) sessions; the oldest report is dropped first.
 - A platform name must be a lower-case identifier of at most 32 characters and cannot be one of the fallback labels `auxiliary`, `cli_or_cron` and `unknown`.
 - A helper report waits at most 15 s, among at most 32. A helper request takes the oldest waiting report away, and its `route_decision` line carries the task name as `helperTask` only when exactly one report was waiting.
 - A report writes no log line. The session id is not written to the log, to `/health` or to `/admin/state`; `/admin/state` shows the two counts under `sourceTable`.
+- A report carries no credential, so any process on the host that can open a loopback connection can post one. A report only sets the `source` and `helperTask` labels of log lines; no routing rule reads either, and an offline test on fake backends shows the upstream request and the reply unchanged whatever is reported. The labels themselves are not protected: the last report for a session wins, a process that keeps posting holds the label on most lines, and `sourceBy: plugin` means "a process on this host reported this platform", not proof of where a turn came from. No shared secret is built.
+- `/admin/state` shows four counts under `sourceTallies`: `sessionsRelabeled`, `sessionsEvicted`, `helpersDropped` and `helpersAmbiguous`. A growing relabel count says that two senders disagree about a session, or that a session moved to another platform; it does not say which label was true.
 <!-- source-report-endpoint:end -->
 
 The label is fixed by the first call of a user turn; later calls of the turn
@@ -862,10 +923,16 @@ PYTHONPATH=src python3 -m a3_operator
   `{"job": "<name>"}`, at most 1024 bytes. Any other field, a request with an
   `Origin` header, and any other media type are refused. The scheme name
   `Bearer` is matched without regard to case; the key is matched exactly.
-- The operator key is read from `A3_OPERATOR_KEY` at call time. It must have
-  at least 32 characters and must differ from the Hermes API key; otherwise
-  every request gets HTTP 503. The comparison is constant time, over SHA-256
-  digests of both sides.
+- The operator key is read from `A3_OPERATOR_KEY` at call time and is taken
+  from the `Authorization` header only. It must have at least 32 characters
+  and must differ from the Hermes API key; otherwise every request that
+  reaches the key check gets HTTP 503 (a request refused for its path,
+  method, `Origin` header or media type, or by the loopback server itself,
+  keeps that reply). White space around either key is not part of the key, and both rules
+  apply to the keys without it. When `A3_OPERATOR_KEY` has white space
+  around it, the start command says so in one line on standard error,
+  without the key, and the server runs with the key without the white space.
+  The comparison is constant time, over SHA-256 digests of both sides.
 - The name must be on the allow-list `A3_RUN_NOW_JOBS`, which maps each name
   to a Hermes job id. Only that id goes to Hermes, with the Hermes key from
   `API_SERVER_KEY`. The forwarded request has no body, so no prompt text and
@@ -873,20 +940,55 @@ PYTHONPATH=src python3 -m a3_operator
   the Hermes reply body is not passed on.
 - Requests with a valid key are rate limited, whatever their outcome. A
   request with a wrong key is refused before the limit and does not count.
-- One JSON line per answered request on standard output, also for a request
-  the loopback server answers itself (body above the size limit, a
-  `Transfer-Encoding` header, a body shorter than announced, an unknown
-  method, a request line that is not HTTP). A connection that is closed or
-  times out (10 s) before its request line and headers arrive gets no reply
-  and no line. An accepted request is
-  `"kind":"run_now"` with `job`, `"source":"cron"`, `"trigger":"run_now"` and
-  `"outcome":"enqueued"`. A request that was sent to Hermes and got no usable
-  answer is `"kind":"run_now_unconfirmed"` with `"outcome":"unknown"` and a
-  `reason`: the job may have been scheduled, so look at the job in Hermes
-  before sending the request again. Every other request is
-  `"kind":"run_now_refused"` with a `reason`. Only the accepted line has
-  `source` and `trigger`; a refused name is not written. No key and no request
-  text is logged.
+  A request with the right key that is inside the rate limit is called
+  admitted below; an answered request is any request that gets a reply.
+- One JSON line per admitted request on standard output, always. An accepted
+  request is `"kind":"run_now"` with `job`, `"source":"cron"`,
+  `"trigger":"run_now"` and `"outcome":"enqueued"`. A request that was sent
+  to Hermes and got no usable answer is `"kind":"run_now_unconfirmed"` with
+  `"outcome":"unknown"` and a `reason`: the job may have been scheduled, so
+  look at the job in Hermes before sending the request again. Every other
+  line is `"kind":"run_now_refused"` with a `reason`. Only the accepted line
+  has `source` and `trigger`; a refused name is not written. No key and no
+  request text is logged.
+- A request that is answered but not admitted costs its caller nothing, so
+  its lines are limited. These are: no key or a wrong key, another path or
+  method, an `Origin` header, another media type, no usable operator key, a
+  request above the rate limit, and every request the loopback server
+  refuses itself (next item). The first 20 of them in each 60 s are written
+  one line each. The next one writes one line with
+  `"reason":"refusal_lines_paused"` and `windowStarted`, and the rest of
+  that 60 s are counted, not written. The counts are written as one line
+  with `"reason":"refusals_not_written"`: `count`, `byReason` (one count for
+  each status and word), and the time span the counts belong to,
+  `windowStarted` (the first refusal of that 60 s) and `windowEnded` (the
+  end of that 60 s, or the stop of the server when that is earlier). That
+  line is written when the next line of any kind is written after the 60 s,
+  or when the server is stopped with SIGTERM or SIGINT, so its own `ts` can
+  be much later than the refusals it counts. If the process is killed first,
+  the counts are lost. The two lines stand for no single request and have no
+  `statusCode`. Each such 60 s therefore adds at most 22 lines from callers
+  that were not admitted: 20 in full, the pause line and the count line.
+- The loopback server refuses some requests itself, with the same JSON reply
+  and a line: a request of more than 16 KiB in all (request line, headers
+  and body), a body announced above 1024 bytes, a `Transfer-Encoding`
+  header, a body shorter than announced, an unknown method, a request line
+  that is not HTTP, and a POST whose `Host` header names anything but
+  `localhost` or a literal loopback address (every `Host` header when there
+  are several; a request without one is accepted). One time limit of 10 s
+  covers the whole request: request line, headers and body together. A body
+  that has not arrived by then gets HTTP 400 and a line. A connection that
+  sends nothing, or is reset or reaches the time limit before its request
+  line and headers have arrived, gets no reply and no line; a reset during
+  the body is a body shorter than announced. A request line of two words
+  (no HTTP version) is answered like any other: HTTP 405 for a GET and
+  HTTP 400 for another method. At most 16 connections
+  are served at a time; a further one is closed without a reply and gets a
+  line with `"reason":"connection_limit"` and `"statusCode":null`. A defect
+  of the server while it serves a connection is a line with
+  `"reason":"internal_error"`, `"statusCode":null` and `errorType`. These
+  lines are limited as in the item above, and the server writes nothing to
+  standard error for a request or a broken connection.
 - A reply to `HEAD` has the headers of the reply and no body.
 <!-- run-now-request:end -->
 
@@ -902,20 +1004,20 @@ curl -sS -X POST -H "Authorization: Bearer $A3_OPERATOR_KEY" -H "Content-Type: a
 | Status | Word in the body | Meaning |
 | --- | --- | --- |
 | 202 | `enqueued` | Hermes answered 200 with a job object |
-| 400 | `invalid_request` | The body is not exactly one job name; on the loopback server also a request that is not HTTP, has a `Transfer-Encoding` header or a body shorter than announced |
+| 400 | `invalid_request` | The body is not exactly one job name; on the loopback server also a request of more than 16 KiB in all, a request that is not HTTP, a `Transfer-Encoding` header, and a body that is shorter than announced or has not arrived inside the time limit |
 | 401 | `invalid_operator_key` | Missing or wrong operator key |
-| 403 | `browser_request_refused` | The request has an `Origin` header |
+| 403 | `browser_request_refused` | The request has an `Origin` header; on the loopback server also a POST whose `Host` header does not name loopback |
 | 404 | `not_found` | Another path |
 | 404 | `unknown_job` | The name is not on the allow-list |
 | 405 | `method_not_allowed` | Not a POST, unknown methods included |
-| 413 | `invalid_request` | Body above the size limit (loopback server only) |
+| 413 | `invalid_request` | A body announced above 1024 bytes; it is not read (loopback server only) |
 | 415 | `json_required` | Media type is not `application/json` |
 | 429 | `rate_limited` | Above the limit; `Retry-After` gives the seconds |
 | 500 | `internal_error` | A defect of the endpoint, not of Hermes; when the body names a `job` the forward had started and the outcome is unknown |
 | 502 | `hermes_refused` | Hermes answered another status, given as `hermesStatus` |
 | 502 | `hermes_reply_unreadable` | Hermes answered 200 without a job object, or not HTTP; the job may have been scheduled |
-| 503 | `operator_key_not_configured` | No usable operator key is set |
-| 503 | `hermes_key_not_configured` | `API_SERVER_KEY` is not set |
+| 503 | `operator_key_not_configured` | No usable operator key is set: it is missing, shorter than 32 characters, or equal to the Hermes key |
+| 503 | `hermes_key_not_configured` | `API_SERVER_KEY` is not set, or has a control character or a character outside ASCII; nothing is sent |
 | 503 | `hermes_unavailable` | No connection to Hermes could be made; nothing was sent |
 | 504 | `hermes_no_reply` | The request was sent and no complete reply came inside the time limit, or the connection broke; the job may have been scheduled |
 <!-- run-now-replies:end -->
@@ -951,9 +1053,29 @@ What this does not show yet:
 - The job ids of the briefing and the recap do not exist yet (M6), so no
   tracked configuration sets `A3_RUN_NOW_JOBS`, and no secret named
   `A3_OPERATOR_KEY` has been created.
-- The security review of this endpoint is owed in M4. The rate limit is one
-  counter for all callers and is held in memory; it starts empty after a
-  restart.
+- The security review of this endpoint (M4) was made offline, against test
+  doubles on 127.0.0.1 (`tests/test_run_now_security.py`). No browser was
+  driven and no timing was measured: the `Origin` and `Host` rules rest on
+  how browsers are documented to send those headers, and the constant-time
+  comparison is read from the code.
+- The rate limit is one counter for all callers and is held in memory; it
+  starts empty after a restart. The counts for the `refusals_not_written`
+  line are held in memory too.
+- Wrong keys are not slowed down, because a limit on them would let a caller
+  without the key lock the operator out. Only the length of the operator key
+  is checked, so it must be random: 32 random bytes written in hexadecimal
+  are enough.
+- A local process that holds 16 connections open keeps the operator out for
+  as long as it does so; each connection closed for that reason is counted
+  in the log.
+- The size, time, connection and `Host` rules belong to the loopback server.
+  `RunNowEndpoint.handle` has none of them, so a web UI that mounts it must
+  bring its own (M7).
+- In the pinned Hermes source `trigger_job` also sets `enabled` to true and
+  clears the paused state (`cron/jobs.py` lines 2240 to 2244), so a run-now
+  request for a paused job puts that job back on its schedule. This is read
+  from source and is not observed; the endpoint does not look at the state
+  of a job first.
 - A scheduled run and a run started here cannot be told apart in the routing
   log; the run-now mark is the line of this endpoint only.
 - A run that Hermes started after a request logged as `run_now_unconfirmed`

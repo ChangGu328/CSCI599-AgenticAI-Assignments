@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-merge-main-70f3f9b-results-20261113.json",
+      "sha256": "f69797c5c63f94fe47b2e89ccffba9f7ccef7312d47d1c63506b97e212fefe61"
+    }
+  ],
+  "git_commit": "b71d735d953e2905811be47a559edee1e94edfa2",
+  "id": "01794605550575257000-212626e1859e",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Merged origin/main 70f3f9b into a3/m4-security (merge b71d735): 1 conflict resolved keeping both sides, 4 test files adjusted, 1146 tests pass, local checks pass; nothing pushed",
+  "timestamp_utc": "2026-11-13T21:32:30.575282+00:00"
+}

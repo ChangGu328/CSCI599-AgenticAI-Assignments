@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-taint-carry-default-1-results-20261113.json",
+      "sha256": "8c9d979adac7d744cae1760a40669dce1fe948c5e1326ef77c3db359b1d255f1"
+    }
+  ],
+  "git_commit": "8d2120b2dae95b5d33d2cb6773fb6984d01aabda",
+  "id": "01794559826147816000-b042efca0a01",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M4 with taint carry default 1: 807 tests pass; 22 criterion rows and 4 documented-limit rows pass on fakes; T-SEC-06 still partly met",
+  "timestamp_utc": "2026-11-13T08:50:26.147833+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "7cb5cd080c3b314fb66fe5e6eba7e50b30ad68cf",
+  "id": "01794692659389334000-88666da46118",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Correction: the approval to raise the CI time limit was given at 2026-11-14T21:32:47Z; the record 2026-11-14T133500Z-owner-approves-raising-ci-time-limit.md carries 13:35, the time the question was asked. Recorded evidence is not edited. Pull request 56 (time limit 30 minutes) passed CI on 8d1fc92 (run 43643397264) and was merged as 5f60a0c",
+  "timestamp_utc": "2026-11-14T21:44:19.389347+00:00"
+}

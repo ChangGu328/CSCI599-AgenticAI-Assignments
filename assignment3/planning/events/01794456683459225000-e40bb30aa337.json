@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-adr-snapshot-0041-google-broker-process-20261112.md",
+      "sha256": "1a7e5656d6aa445f30fa75c3fc236bbd8b5aaabef396276c5847958bf13b5cc1"
+    }
+  ],
+  "git_commit": "7f5bbe0d5f2ac14a04bab68157cc12c3973a8565",
+  "id": "01794456683459225000-e40bb30aa337",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0041 proposed: Google broker as a separate loopback process holding the token, approvals and allowlist",
+  "timestamp_utc": "2026-11-12T04:11:23.459241+00:00"
+}

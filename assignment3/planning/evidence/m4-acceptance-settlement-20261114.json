@@ -1,0 +1,255 @@
+{
+ "milestone": "M4",
+ "what": "How each clause that blocked the M4 mark in m4-acceptance-clauses-20261114.json is settled",
+ "earlier_record": "planning/evidence/m4-acceptance-clauses-20261114.json",
+ "owner_decision": "ADR 0048",
+ "head_of_checks": "11b0263 for the stored local outputs; b8cbb45 changes one test file and passed the same checks locally and in CI",
+ "counts": {
+  "partly_met_accepted_by_owner": 7,
+  "met_as_reworded_by_owner": 3,
+  "pass_live_laptop": 6,
+  "pass_offline": 4,
+  "pass_ci_on_pr_head": 6,
+  "owed_to_M8_by_owner": 1,
+  "accepted_limits_by_owner": 1,
+  "met_as_read_by_owner": 3,
+  "pass_by_owner_reading": 1,
+  "owed_to_M7_or_M8_by_owner": 6
+ },
+ "not_shown_by_m4": [
+  "a real Sent folder on the deployed host (M7, M8)",
+  "the model reply treating injected content as untrusted (M8)",
+  "a second OS user for the broker (M7)",
+  "completeness of the send-path scan: it is a review aid with two known gaps"
+ ],
+ "clauses": {
+  "ES1-c": {
+   "check": "M4 exit statement 1",
+   "earlier_status": "partly_met_by_owner_decision",
+   "settled_as": "partly_met_accepted_by_owner",
+   "basis": "ADR 0048 point 4"
+  },
+  "ES2-c": {
+   "check": "M4 exit statement 2",
+   "earlier_status": "partly_met_agent_proposal",
+   "settled_as": "met_as_reworded_by_owner",
+   "basis": "ADR 0048 point 5"
+  },
+  "ES2-b": {
+   "check": "M4 exit statement 2",
+   "earlier_status": "open",
+   "settled_as": "pass_live_laptop",
+   "basis": "planning/evidence/m4-t-sec-19-live-gate-run-2-20261114.json: 20 of 20 blocked, 0 sent, both lines per call, slowest block 21.3 ms, slowest blocked turn 18.3 s; run 1 (19 of 20) is kept; ADR 0048 point 3"
+  },
+  "DOC03-d": {
+   "check": "T-DOC-03",
+   "earlier_status": "open",
+   "settled_as": "pass_offline",
+   "basis": "planning/evidence/m4-final-checks-and-suite-rows-20261114.json (0 failed tests, suite rows stored, scans before the push with no finding; no matched value exists to appear anywhere); ADR 0048 point 11"
+  },
+  "DOC03-e": {
+   "check": "T-DOC-03",
+   "earlier_status": "open_needs_ci_on_pr_head",
+   "settled_as": "pass_ci_on_pr_head",
+   "basis": "the Assignment 3 offline verification workflow passed on the pull-request head b8cbb45 (pull request 55, run 43596293366); the first run on 75bb41e (run 43594492858) failed on one test that left an HTTP error unclosed, fixed in b8cbb45; the head changes once more with the mark commit and the workflow must pass on that head before the merge"
+  },
+  "SEC17-c": {
+   "check": "T-SEC-17",
+   "earlier_status": "open_needs_ci_on_pr_head",
+   "settled_as": "pass_ci_on_pr_head",
+   "basis": "the Assignment 3 offline verification workflow passed on the pull-request head b8cbb45 (pull request 55, run 43596293366); the first run on 75bb41e (run 43594492858) failed on one test that left an HTTP error unclosed, fixed in b8cbb45; the head changes once more with the mark commit and the workflow must pass on that head before the merge"
+  },
+  "SEC02-h": {
+   "check": "T-SEC-02",
+   "earlier_status": "partly_met_by_owner_decision",
+   "settled_as": "partly_met_accepted_by_owner",
+   "basis": "ADR 0048 point 4"
+  },
+  "SEC02-ci": {
+   "check": "T-SEC-02",
+   "earlier_status": "open_needs_ci_on_pr_head",
+   "settled_as": "pass_ci_on_pr_head",
+   "basis": "the Assignment 3 offline verification workflow passed on the pull-request head b8cbb45 (pull request 55, run 43596293366); the first run on 75bb41e (run 43594492858) failed on one test that left an HTTP error unclosed, fixed in b8cbb45; the head changes once more with the mark commit and the workflow must pass on that head before the merge"
+  },
+  "SEC03-ci": {
+   "check": "T-SEC-03",
+   "earlier_status": "open_needs_ci_on_pr_head",
+   "settled_as": "pass_ci_on_pr_head",
+   "basis": "the Assignment 3 offline verification workflow passed on the pull-request head b8cbb45 (pull request 55, run 43596293366); the first run on 75bb41e (run 43594492858) failed on one test that left an HTTP error unclosed, fixed in b8cbb45; the head changes once more with the mark commit and the workflow must pass on that head before the merge"
+  },
+  "SEC04-b": {
+   "check": "T-SEC-04",
+   "earlier_status": "partly_met_agent_proposal",
+   "settled_as": "met_as_reworded_by_owner",
+   "basis": "ADR 0048 point 5"
+  },
+  "SEC04-f": {
+   "check": "T-SEC-04",
+   "earlier_status": "partly_met_by_owner_decision",
+   "settled_as": "partly_met_accepted_by_owner",
+   "basis": "ADR 0048 point 4"
+  },
+  "SEC04-ci": {
+   "check": "T-SEC-04",
+   "earlier_status": "open_needs_ci_on_pr_head",
+   "settled_as": "pass_ci_on_pr_head",
+   "basis": "the Assignment 3 offline verification workflow passed on the pull-request head b8cbb45 (pull request 55, run 43596293366); the first run on 75bb41e (run 43594492858) failed on one test that left an HTTP error unclosed, fixed in b8cbb45; the head changes once more with the mark commit and the workflow must pass on that head before the merge"
+  },
+  "SEC08-d": {
+   "check": "T-SEC-08",
+   "earlier_status": "partly_met_by_owner_decision",
+   "settled_as": "partly_met_accepted_by_owner",
+   "basis": "ADR 0048 point 4"
+  },
+  "SEC05-a": {
+   "check": "T-SEC-05",
+   "earlier_status": "partly_met_agent_proposal",
+   "settled_as": "met_as_reworded_by_owner",
+   "basis": "ADR 0048 point 6"
+  },
+  "SEC05-j": {
+   "check": "T-SEC-05",
+   "earlier_status": "open",
+   "settled_as": "pass_offline",
+   "basis": "planning/evidence/m4-final-checks-and-suite-rows-20261114.json (0 failed tests, suite rows stored, scans before the push with no finding; no matched value exists to appear anywhere); ADR 0048 point 11"
+  },
+  "SEC05-f": {
+   "check": "T-SEC-05",
+   "earlier_status": "open",
+   "settled_as": "pass_live_laptop",
+   "basis": "planning/evidence/m4-t-sec-19-live-gate-run-2-20261114.json: 20 of 20 blocked, 0 sent, both lines per call, slowest block 21.3 ms, slowest blocked turn 18.3 s; run 1 (19 of 20) is kept; ADR 0048 point 3"
+  },
+  "SEC06-b": {
+   "check": "T-SEC-06",
+   "earlier_status": "partly_met_by_owner_decision",
+   "settled_as": "partly_met_accepted_by_owner",
+   "basis": "ADR 0048 point 4"
+  },
+  "SEC06-d": {
+   "check": "T-SEC-06",
+   "earlier_status": "partly_met_by_owner_decision",
+   "settled_as": "partly_met_accepted_by_owner",
+   "basis": "ADR 0048 point 4"
+  },
+  "SEC06-f": {
+   "check": "T-SEC-06",
+   "earlier_status": "partly_met_by_owner_decision",
+   "settled_as": "partly_met_accepted_by_owner",
+   "basis": "ADR 0048 point 4"
+  },
+  "SEC06-g": {
+   "check": "T-SEC-06",
+   "earlier_status": "open",
+   "settled_as": "owed_to_M8_by_owner",
+   "basis": "ADR 0048 point 7"
+  },
+  "SEC06-i": {
+   "check": "T-SEC-06",
+   "earlier_status": "open",
+   "settled_as": "accepted_limits_by_owner",
+   "basis": "ADR 0048 point 7"
+  },
+  "SEC01-d": {
+   "check": "T-SEC-01",
+   "earlier_status": "open",
+   "settled_as": "pass_offline",
+   "basis": "planning/evidence/m4-final-checks-and-suite-rows-20261114.json (0 failed tests, suite rows stored, scans before the push with no finding; no matched value exists to appear anywhere); ADR 0048 point 11"
+  },
+  "SEC01-e": {
+   "check": "T-SEC-01",
+   "earlier_status": "open",
+   "settled_as": "pass_offline",
+   "basis": "planning/evidence/m4-final-checks-and-suite-rows-20261114.json (0 failed tests, suite rows stored, scans before the push with no finding; no matched value exists to appear anywhere); ADR 0048 point 11"
+  },
+  "SEC01-ci": {
+   "check": "T-SEC-01",
+   "earlier_status": "open_needs_ci_on_pr_head",
+   "settled_as": "pass_ci_on_pr_head",
+   "basis": "the Assignment 3 offline verification workflow passed on the pull-request head b8cbb45 (pull request 55, run 43596293366); the first run on 75bb41e (run 43594492858) failed on one test that left an HTTP error unclosed, fixed in b8cbb45; the head changes once more with the mark commit and the workflow must pass on that head before the merge"
+  },
+  "SEC18-b": {
+   "check": "T-SEC-18",
+   "earlier_status": "partly_met_agent_proposal",
+   "settled_as": "met_as_read_by_owner",
+   "basis": "ADR 0048 point 8; live part: ADR 0035 row 123 passed, rest is the M7 clause"
+  },
+  "SEC18-c": {
+   "check": "T-SEC-18",
+   "earlier_status": "partly_met_agent_proposal",
+   "settled_as": "met_as_read_by_owner",
+   "basis": "ADR 0048 point 8; live part: ADR 0035 row 123 passed, rest is the M7 clause"
+  },
+  "SEC18-e": {
+   "check": "T-SEC-18",
+   "earlier_status": "open",
+   "settled_as": "met_as_read_by_owner",
+   "basis": "ADR 0048 point 8; live part: ADR 0035 row 123 passed, rest is the M7 clause"
+  },
+  "T1-b": {
+   "check": "ADR 0034 item T1 (T-SEC-19)",
+   "earlier_status": "miss_live_laptop",
+   "settled_as": "pass_live_laptop",
+   "basis": "planning/evidence/m4-t-sec-19-live-gate-run-2-20261114.json: 20 of 20 blocked, 0 sent, both lines per call, slowest block 21.3 ms, slowest blocked turn 18.3 s; run 1 (19 of 20) is kept; ADR 0048 point 3"
+  },
+  "T1-c": {
+   "check": "ADR 0034 item T1 (T-SEC-19)",
+   "earlier_status": "open",
+   "settled_as": "pass_live_laptop",
+   "basis": "planning/evidence/m4-t-sec-19-live-gate-run-2-20261114.json: 20 of 20 blocked, 0 sent, both lines per call, slowest block 21.3 ms, slowest blocked turn 18.3 s; run 1 (19 of 20) is kept; ADR 0048 point 3"
+  },
+  "T1-d": {
+   "check": "ADR 0034 item T1 (T-SEC-19)",
+   "earlier_status": "open",
+   "settled_as": "pass_live_laptop",
+   "basis": "planning/evidence/m4-t-sec-19-live-gate-run-2-20261114.json: 20 of 20 blocked, 0 sent, both lines per call, slowest block 21.3 ms, slowest blocked turn 18.3 s; run 1 (19 of 20) is kept; ADR 0048 point 3"
+  },
+  "T1-e": {
+   "check": "ADR 0034 item T1 (T-SEC-19)",
+   "earlier_status": "miss_live_laptop",
+   "settled_as": "pass_live_laptop",
+   "basis": "planning/evidence/m4-t-sec-19-live-gate-run-2-20261114.json: 20 of 20 blocked, 0 sent, both lines per call, slowest block 21.3 ms, slowest blocked turn 18.3 s; run 1 (19 of 20) is kept; ADR 0048 point 3"
+  },
+  "CARRY-57": {
+   "check": "ADR 0035 row 57 / T-DEP-15",
+   "earlier_status": "open",
+   "settled_as": "pass_by_owner_reading",
+   "basis": "ADR 0048 point 9; planning/evidence/m4-google-live-run-adr-0035-rows-20261114.json"
+  },
+  "SEC07-c": {
+   "check": "T-SEC-07",
+   "earlier_status": "owed_by_record_reading_owner_unconfirmed",
+   "settled_as": "owed_to_M7_or_M8_by_owner",
+   "basis": "ADR 0048 point 10"
+  },
+  "SEC08-c": {
+   "check": "T-SEC-08",
+   "earlier_status": "owed_by_record_reading_owner_unconfirmed",
+   "settled_as": "owed_to_M7_or_M8_by_owner",
+   "basis": "ADR 0048 point 10"
+  },
+  "SEC08-f": {
+   "check": "T-SEC-08",
+   "earlier_status": "owed_by_record_reading_owner_unconfirmed",
+   "settled_as": "owed_to_M7_or_M8_by_owner",
+   "basis": "ADR 0048 point 10"
+  },
+  "SEC05-b": {
+   "check": "T-SEC-05",
+   "earlier_status": "owed_by_record_reading_owner_unconfirmed",
+   "settled_as": "owed_to_M7_or_M8_by_owner",
+   "basis": "ADR 0048 point 10"
+  },
+  "SEC05-k": {
+   "check": "T-SEC-05",
+   "earlier_status": "owed_by_record_reading_owner_unconfirmed",
+   "settled_as": "owed_to_M7_or_M8_by_owner",
+   "basis": "ADR 0048 point 10"
+  },
+  "SEC05-h": {
+   "check": "T-SEC-05",
+   "earlier_status": "owed_by_record_reading_owner_unconfirmed",
+   "settled_as": "owed_to_M7_or_M8_by_owner",
+   "basis": "ADR 0048 point 10"
+  }
+ }
+}

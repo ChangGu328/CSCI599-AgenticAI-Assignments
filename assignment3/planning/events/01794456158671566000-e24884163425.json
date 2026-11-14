@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-12T040238Z-m4-session-brief-from-coordinating-session.md",
+      "sha256": "dc85904d79b06a7b8d91afa72c8cf3002dc989693e9b45fd07c681e2d6fc8916"
+    }
+  ],
+  "git_commit": "7f5bbe0d5f2ac14a04bab68157cc12c3973a8565",
+  "id": "01794456158671566000-e24884163425",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "M4 session brief received from the coordinating session: build M4 in its own worktree on a3/m4-security, offline only, ADR range 0040 to 0049",
+  "timestamp_utc": "2026-11-12T04:02:38.671597+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-14T123304Z-owner-approves-m4-mark-and-merge.md",
+      "sha256": "83ab33ca780a36713bf0581b83086626901a267b853cc1d4ead56bf7570456c6"
+    }
+  ],
+  "git_commit": "75bb41e985f83568fcea0c7779319c31f1ba131c",
+  "id": "01794659597126019000-b2edcd99ba24",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approves marking M4 complete after CI passes on the pull-request head and merging pull request 55 after CI passes on the final head",
+  "timestamp_utc": "2026-11-14T12:33:17.126034+00:00"
+}

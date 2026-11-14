@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M4",
+    "previous_status": "pending",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-acceptance-settlement-20261114.json",
+      "sha256": "ea5dd8281978e7098f06e9e04e25ae07883d261cda4b541ae8a017f3527e2ae0"
+    }
+  ],
+  "git_commit": "b8cbb457ad99629b7a3de9248d3dc235d38620f3",
+  "id": "01794661170841832000-74de8417e174",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M4 security and attack suite complete: every clause of the M4 exit list passes or is settled by the owner in ADR 0048 (7 partly met, clauses owed to M7 and M8 named there); T-SEC-19 run 2 blocked 20 of 20 with 0 sent; the 7 clauses carried by ADR 0035 pass on the Google live run; CI passed on the pull-request head b8cbb45 (run 43596293366)",
+  "timestamp_utc": "2026-11-14T12:59:30.841863+00:00"
+}

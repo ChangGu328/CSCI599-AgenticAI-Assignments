@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-13T213559Z-owner-asks-to-close-m4-leftovers-and-move-to-acceptance.md",
+      "sha256": "3a3d0d6a247089981d716c3d3b79db90722c6ccec4a848e8a89252a16af74b7a"
+    }
+  ],
+  "git_commit": "e0ab7fe960779ffe3c653ed850409df6a48b3ed6",
+  "id": "01794605759309360000-3a8c5176276a",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner asked to close the M4 leftovers and move M4 toward its completion mark; no push or live call is named",
+  "timestamp_utc": "2026-11-13T21:35:59.309379+00:00"
+}

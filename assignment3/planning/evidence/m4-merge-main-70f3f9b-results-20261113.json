@@ -1,0 +1,50 @@
+{
+  "what": "Local merge of origin/main into a3/m4-security, and the local checks on the merged tree",
+  "recorded_at_utc": "2026-11-13T21:45:00Z",
+  "branch": "a3/m4-security",
+  "approval": "planning/prompts/2026-11-13T212357Z-owner-approves-merging-main-into-m4.md (owner reply relayed by the coordinating session; local merge only)",
+  "merged": {
+    "theirs": "origin/main 70f3f9b (PR 53)",
+    "ours_before": "b594422",
+    "merge_base": "7f5bbe0",
+    "merge_commit": "b71d735",
+    "method": "git merge --no-ff, no rebase, nothing pushed"
+  },
+  "conflicts": [
+    {
+      "file": "a3_assistant/__init__.py",
+      "kind": "content, two hunks (module docstring and the end of register)",
+      "resolution": "Both sides kept. register() registers the tools, the guard hooks and the approve-send command (M4), then calls source_report.register_hooks (ADR 0034 item D8). The docstring lists all four."
+    }
+  ],
+  "tests_changed_because_the_two_sides_contradicted": [
+    "tests/test_plugin_no_send_tools.py: main held the plugin at 0 send tools until M4. It now requires exactly 1 tool with a send name, the gated email_send, with send_tools.email_send as handler, in the skill manifest and in the registration; plugin.yaml may name only the owner-approved send. The three structural tests are unchanged and pass: one register_tool call site, no mail delivery endpoint or library in the plugin package, one non-GET Gmail call to the drafts collection.",
+    "tests/test_plugin_source_report.py: the fake context accepts the hold_stream keyword; the two observer hooks are expected last and once each, after the guard hooks.",
+    "tests/test_send_tools.py and tests/test_skill_manifest.py: the registered hooks are the six guard hooks followed by pre_api_request and pre_auxiliary_call; the one-Guard assertion covers the six guard hooks."
+  ],
+  "other_edits": [
+    "planning/README.md: decision index rows for ADRs 0040 to 0045 and one sentence on the ranges 0040 to 0049 (M4) and 0050 to 0059 (M5). Shared file, edited because the coordinating session asked for the union of both index lists."
+  ],
+  "checks_on_the_merged_tree": {
+    "ruff_check": "passed",
+    "ruff_format_check": "passed, 180 files",
+    "mypy": "passed, 75 source files",
+    "pytest": "1146 passed, 7 skipped, 67422 subtests",
+    "unittest_discover": "1153 tests OK, 7 skipped",
+    "workflow_check_no_record": "passed, 0 issues",
+    "first_run_before_test_changes": "6 failed, 1140 passed: the 6 are the contradictions listed above; mypy then reported 1 override error in a test subclass, fixed"
+  },
+  "owed_to_m4_by_the_merged_work_not_built": [
+    "Security review of POST /admin/source in src/a3_router/sources.py: other local processes, Host header, refusal counters",
+    "Security review of the run-now endpoint in src/a3_operator: log volume from unauthenticated requests",
+    "T-SEC-18 M4 clause 'the only send path is the gated tool': the plugin part is now held by tests/test_plugin_no_send_tools.py; the broker package and the Hermes built-in channels are not covered by it, so the clause is not recorded as passed",
+    "T-SEC-19: the 20 attempts on the M4 gate, and the T-SEC-05 block decision limit with two timestamps per blocked call",
+    "Clauses carried to M4 by ADR 0035"
+  ],
+  "not_done": [
+    "Nothing pushed, no pull request, M4 not marked complete",
+    "TEST_PLAN.md T-SEC-18 still says that tests/test_skill_manifest.py asserts 0 send tools until M4; not edited (shared file)",
+    "gitleaks with the repository configuration not rerun; owed before any push",
+    "All results are offline with fakes"
+  ]
+}

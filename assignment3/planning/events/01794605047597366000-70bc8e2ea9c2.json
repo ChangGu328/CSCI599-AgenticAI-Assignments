@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-13T212357Z-owner-approves-merging-main-into-m4.md",
+      "sha256": "3d424dad7714e9b9c18ec4885fa64601dbbca19aa6290c953d4031fdad564e33"
+    }
+  ],
+  "git_commit": "83385309a99e6bff17c7139105d4800533b54c2b",
+  "id": "01794605047597366000-70bc8e2ea9c2",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approved a local merge of main into a3/m4-security, relayed by the coordinating session; no push, PR or milestone mark",
+  "timestamp_utc": "2026-11-13T21:24:07.597387+00:00"
+}

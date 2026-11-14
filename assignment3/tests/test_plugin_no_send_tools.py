@@ -1,11 +1,14 @@
-"""Interim offline check of ADR 0034 item D9: the plugin registers 0 send tools.
+"""Offline check of the plugin's send surface (T-SEC-18, M4 clause, plugin part).
 
-The clause "the only send path is the gated tool" of T-SEC-18 moved to M4. Until
-then this test holds the plugin at 0 send tools, read from three places: the
-plugin manifest file, the skill manifest, and the registration code.
+Before M4 this file held the plugin at 0 send tools (ADR 0034 item D9). The M4
+branch adds the gated tool ``email_send`` (ADR 0040), so the check is now: the
+plugin has exactly 1 tool with a send name, it is the gated tool, and no plugin
+code names a mail delivery endpoint or library. The Gmail send call lives in the
+broker package only (ADR 0041). Read from three places: the plugin manifest
+file, the skill manifest, and the registration code.
 
 It covers the ``a3_assistant`` plugin only. It says nothing about the Hermes
-built-in channels or about the gated tool that M4 owes.
+built-in channels (the M7 clause of T-SEC-18).
 """
 
 from __future__ import annotations
@@ -21,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import a3_assistant  # noqa: E402
-from a3_assistant import manifest  # noqa: E402
+from a3_assistant import manifest, send_tools  # noqa: E402
 
 PACKAGE = ROOT / "a3_assistant"
 # A tool is a send tool when its name says so, or when its code can reach an
@@ -47,21 +50,25 @@ def package_trees() -> list[tuple[str, ast.Module]]:
 
 
 class NoSendToolTest(unittest.TestCase):
-    def test_the_plugin_manifest_file_declares_no_send_capability(self) -> None:
+    def test_the_plugin_manifest_file_names_only_the_owner_approved_send(self) -> None:
         text = (PACKAGE / "plugin.yaml").read_text(encoding="ascii")
         keys = [line.split(":", 1)[0] for line in text.splitlines() if line.strip()]
         # The file names the plugin and describes it; it lists no tool of its own.
         self.assertEqual(keys, ["name", "version", "description"])
-        self.assertIsNone(SEND_NAME.search(text))
-        self.assertIn("read and draft", text)
+        # Every send word in the file is the owner-approved one.
+        self.assertEqual(SEND_NAME.findall(text), ["send"])
+        self.assertIn("owner-approved send", text)
+        self.assertIn("read, draft", text)
 
-    def test_the_skill_manifest_has_0_send_tools(self) -> None:
+    def test_the_skill_manifest_has_1_send_tool_and_it_is_the_gated_tool(self) -> None:
         tools = manifest.all_tools()
         self.assertGreater(len(tools), 0)
-        send_tools = [tool.name for tool in tools if SEND_NAME.search(tool.name)]
-        self.assertEqual(send_tools, [])
+        named = [tool.name for tool in tools if SEND_NAME.search(tool.name)]
+        self.assertEqual(named, [send_tools.TOOL.name])
+        (gated,) = [tool for tool in tools if tool.name == send_tools.TOOL.name]
+        self.assertIs(gated.handler, send_tools.email_send)
 
-    def test_register_registers_0_send_tools(self) -> None:
+    def test_register_registers_1_send_tool_and_it_is_the_gated_tool(self) -> None:
         ctx = RecordingContext()
         a3_assistant.register(ctx)
         self.assertEqual(
@@ -69,11 +76,12 @@ class NoSendToolTest(unittest.TestCase):
             sorted(tool.name for tool in manifest.all_tools()),
         )
         registered_send = [
-            tool["name"]
+            tool
             for tool in ctx.tools
             if SEND_NAME.search(tool["name"]) or SEND_NAME.search(tool["schema"]["name"])
         ]
-        self.assertEqual(len(registered_send), 0)
+        self.assertEqual([tool["name"] for tool in registered_send], [send_tools.TOOL.name])
+        self.assertIs(registered_send[0]["handler"], send_tools.email_send)
 
     def test_the_only_registration_call_registers_the_manifest_tools(self) -> None:
         trees = package_trees()

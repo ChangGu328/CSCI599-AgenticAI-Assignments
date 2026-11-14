@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-adr-snapshot-0045-taint-carry-default-20261113.md",
+      "sha256": "fbe0829d94433ae607b036b9864f4a616dd5a6e392c78f2801a4cb4d480817ec"
+    }
+  ],
+  "git_commit": "8d2120b2dae95b5d33d2cb6773fb6984d01aabda",
+  "id": "01794559826068959000-d982720b2df9",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0045: taint carry defaults to one turn (owner confirmed the value; unset or bad value means 1 is an agent proposal)",
+  "timestamp_utc": "2026-11-13T08:50:26.068980+00:00"
+}

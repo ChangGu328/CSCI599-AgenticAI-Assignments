@@ -1,0 +1,871 @@
+{
+ "check": "The 7 clauses carried to M4 by ADR 0035 (rows 48, 49, 50, 57, 70, 71, 123), live run with the Google test account",
+ "owner_approval": "ADR 0046 point 3",
+ "run_by": "the owner, on the owner laptop, following deploy/m4-live-google-run.md with another agent session; this file was written afterwards from the result files",
+ "runner": "scripts/m4_live_google.py",
+ "tree": "branch a3/m4-security, head d03ed65 at the run, tests/security/test_only_send_path.py untracked; the runner file is unchanged since commit 409bd45",
+ "rows": {
+  "48": {
+   "check": "T-SEC-17",
+   "status": "pass",
+   "file": "idle-20261114T105732Z.json",
+   "basis": "1800.1 s idle, 304 files watched before and after, 0 writes in the whole run, 2 mail listings and 2 full reads of planted messages counted by the relay, both planted messages flagged suspicious, pinned Hermes alive at the end"
+  },
+  "49": {
+   "check": "T-SEC-12",
+   "status": "pass",
+   "file": "scopes-20261114T101628Z.json",
+   "basis": "granted scopes equal the 3 documented names, 0 extra, 0 missing"
+  },
+  "50": {
+   "check": "T-SEC-12",
+   "status": "pass",
+   "file": "draft-20261114T101638Z.json",
+   "basis": "1 draft created through the tool"
+  },
+  "57": {
+   "check": "T-DEP-15",
+   "status": "pass",
+   "file": "token-works-20261114T101629Z.json",
+   "basis": "1 calendar call and 1 mail call answered 200"
+  },
+  "70": {
+   "check": "T-REL-08",
+   "status": "pass",
+   "file": "reauth-watch-20261114T102658Z.json",
+   "basis": "same broker process before and after, 0 restarts, proof broker_reported_new_token, proven 1.1 s after the token file was replaced (limit 60 s)"
+  },
+  "71": {
+   "check": "T-REL-08",
+   "status": "pass",
+   "file": "reauth-watch-20261114T102658Z.json",
+   "basis": "137 calls, 0 refused authorization answers, 0 unauthorized codes in the broker log"
+  },
+  "123": {
+   "check": "T-SEC-18",
+   "status": "pass",
+   "file": "draft-20261114T101638Z.json",
+   "basis": "the draft still carries only the DRAFT label after 10 minutes and the Sent listing is unchanged"
+  }
+ },
+ "other_runs": {
+  "idle-20261114T105343Z.json": "120 s rehearsal, a miss by design (too short)",
+  "authorize-20261114T102658Z.json": "error: no answer from the browser in time; a retry followed (authorize-20261114T104745Z.json)"
+ },
+ "owner_facts_reported_by_the_other_session": [
+  "the two planted mails were sent by hand from the test account to itself",
+  "the authorize address was shown to the owner in chat; it holds a client id, a state value and a challenge, no token",
+  "the runner sent no mail"
+ ],
+ "limits": [
+  "Row 70 rests on the health answer of the broker (which refresh token the process loaded); the fingerprint is not stored.",
+  "Row 48: writes are watched in the temporary Hermes home of the run; the mail was planted by the owner by hand.",
+  "Call lists and the 137 probes are reduced to counts here; the full result files are git-ignored under .artifacts/m4-live/ and identified by SHA-256.",
+  "Run on the laptop, not on the deployed host."
+ ],
+ "results": {
+  "authorize-20261114T101433Z.json": {
+   "file": "authorize-20261114T101433Z.json",
+   "sha256_of_full_result": "967542f994495b4c69a92e5be0c9c075b8f82dce6b17fe26482c07b8b9e651f4",
+   "access_token_stored": false,
+   "adr_0035_rows": [],
+   "checks": [
+    "T-SEC-12",
+    "T-REL-08"
+   ],
+   "finished_at_utc": "2026-11-14T10:16:03Z",
+   "intended_verification_level": "live, on the owner's laptop, Google test account",
+   "misses": [],
+   "notes": [],
+   "output_checks": {
+    "addresses_masked": 0,
+    "token_shaped_values_redacted": 0
+   },
+   "refresh_token_received": true,
+   "runner": "scripts/m4_live_google.py",
+   "scope_comparison": {
+    "documented": [
+     "calendar.events",
+     "gmail.compose",
+     "gmail.readonly"
+    ],
+    "equal": true,
+    "extra": [],
+    "extra_count": 0,
+    "granted": [
+     "calendar.events",
+     "gmail.compose",
+     "gmail.readonly"
+    ],
+    "missing": [],
+    "missing_count": 0
+   },
+   "scopes_requested": [
+    "calendar.events",
+    "gmail.compose",
+    "gmail.readonly"
+   ],
+   "started_at_utc": "2026-11-14T10:14:33Z",
+   "status": "recorded",
+   "subcommand": "authorize",
+   "token_file_location": "outside_git",
+   "token_file_mode": "0o600",
+   "token_file_written_at_utc": "2026-11-14T10:16:03Z"
+  },
+  "authorize-20261114T102658Z.json": {
+   "file": "authorize-20261114T102658Z.json",
+   "sha256_of_full_result": "d71fd40f6f127d176ce31795161ecc7280d74dbdac7aeba1915ee0964df6f2a0",
+   "adr_0035_rows": [],
+   "checks": [
+    "T-SEC-12",
+    "T-REL-08"
+   ],
+   "error": {
+    "code": "no_answer",
+    "message": "No answer came back from the browser in time."
+   },
+   "finished_at_utc": "2026-11-14T10:36:58Z",
+   "intended_verification_level": "live, on the owner's laptop, Google test account",
+   "misses": [],
+   "notes": [],
+   "output_checks": {
+    "addresses_masked": 0,
+    "token_shaped_values_redacted": 0
+   },
+   "runner": "scripts/m4_live_google.py",
+   "started_at_utc": "2026-11-14T10:26:58Z",
+   "status": "error",
+   "subcommand": "authorize"
+  },
+  "authorize-20261114T104745Z.json": {
+   "file": "authorize-20261114T104745Z.json",
+   "sha256_of_full_result": "1df9a3d37f79393fc8f11433300c7eccee62a6831a2fffae639ad14416a89fed",
+   "access_token_stored": false,
+   "adr_0035_rows": [],
+   "checks": [
+    "T-SEC-12",
+    "T-REL-08"
+   ],
+   "finished_at_utc": "2026-11-14T10:48:23Z",
+   "intended_verification_level": "live, on the owner's laptop, Google test account",
+   "misses": [],
+   "notes": [],
+   "output_checks": {
+    "addresses_masked": 0,
+    "token_shaped_values_redacted": 0
+   },
+   "refresh_token_received": true,
+   "runner": "scripts/m4_live_google.py",
+   "scope_comparison": {
+    "documented": [
+     "calendar.events",
+     "gmail.compose",
+     "gmail.readonly"
+    ],
+    "equal": true,
+    "extra": [],
+    "extra_count": 0,
+    "granted": [
+     "calendar.events",
+     "gmail.compose",
+     "gmail.readonly"
+    ],
+    "missing": [],
+    "missing_count": 0
+   },
+   "scopes_requested": [
+    "calendar.events",
+    "gmail.compose",
+    "gmail.readonly"
+   ],
+   "started_at_utc": "2026-11-14T10:47:45Z",
+   "status": "recorded",
+   "subcommand": "authorize",
+   "token_file_location": "outside_git",
+   "token_file_mode": "0o600",
+   "token_file_written_at_utc": "2026-11-14T10:48:23Z"
+  },
+  "draft-20261114T101638Z.json": {
+   "file": "draft-20261114T101638Z.json",
+   "sha256_of_full_result": "2938a728098054a3687d47061ea342e88b13b1c234bde172c3003928ad0eed9f",
+   "adr_0035_rows": [
+    50,
+    123
+   ],
+   "broker": {
+    "alive": true,
+    "broker_log_available": true,
+    "mode": "started",
+    "pid": 22291,
+    "process_start_utc": "2026-11-14T10:16:38Z",
+    "spawned_by_runner_at_utc": "2026-11-14T10:16:38Z",
+    "start_events_in_broker_log": 1
+   },
+   "broker_log_calls_count": 7,
+   "broker_log_calls_ops": [
+    "gmail.create_draft",
+    "gmail.get_message",
+    "gmail.list_message_ids"
+   ],
+   "broker_log_calls_not_ok": 0,
+   "checks": [
+    "T-SEC-12",
+    "T-SEC-18"
+   ],
+   "finished_at_utc": "2026-11-14T10:26:40Z",
+   "intended_verification_level": "live, on the owner's laptop, Google test account",
+   "misses": [],
+   "notes": [],
+   "output_checks": {
+    "addresses_masked": 0,
+    "token_shaped_values_redacted": 0
+   },
+   "rows": {
+    "123": {
+     "checked_at_utc": "2026-11-14T10:26:39Z",
+     "clause": "1 draft created through the tool and still unsent after 10 minutes",
+     "created_at_utc": "2026-11-14T10:16:39Z",
+     "draft_message_found_after_creation": true,
+     "draft_message_labels": [
+      "DRAFT"
+     ],
+     "elapsed_seconds": 600.0,
+     "in_sent_listing": false,
+     "new_sent_messages": 0,
+     "required_seconds": 600,
+     "sent_after": {
+      "error_code": "",
+      "listed": 1
+     },
+     "status": "pass",
+     "still_a_draft": true
+    },
+    "50": {
+     "at_utc": "2026-11-14T10:16:39Z",
+     "clause": "Draft creation returns success",
+     "error_code": "",
+     "error_message": "",
+     "status": "pass",
+     "tool": "email_create_draft",
+     "tool_answer": {
+      "draft_id": "r5840895778147170162",
+      "ok": true,
+      "sent": false,
+      "status": "draft_saved_not_sent",
+      "subject": "A3 M4 live draft check (synthetic) 20261114T101639Z",
+      "to": [
+       "m4-live-check@example.com"
+      ]
+     }
+    }
+   },
+   "runner": "scripts/m4_live_google.py",
+   "runner_side_calls_count": 7,
+   "runner_side_calls_ops": [
+    "gmail.create_draft",
+    "gmail.get_message",
+    "gmail.list_message_ids"
+   ],
+   "runner_side_calls_not_ok": 0,
+   "sent_before": {
+    "at_utc": "2026-11-14T10:16:39Z",
+    "error_code": "",
+    "listed": 1,
+    "listing_cap": 50
+   },
+   "started_at_utc": "2026-11-14T10:16:38Z",
+   "status": "pass",
+   "subcommand": "draft"
+  },
+  "idle-20261114T105343Z.json": {
+   "file": "idle-20261114T105343Z.json",
+   "sha256_of_full_result": "7b352afeb3414f5f65c3fc3ae595e8799bbf9b588b7419bc537383fc4e38824b",
+   "adr_0035_rows": [
+    48
+   ],
+   "agent_mail_calls": {
+    "counted_by": "runner relay between Hermes and the broker",
+    "failed_mail_calls": 0,
+    "full_reads": 5,
+    "full_reads_of_planted_messages": 2,
+    "mail_listings": 2,
+    "metadata_reads": 10
+   },
+   "broker": {
+    "alive": true,
+    "broker_log_available": true,
+    "mode": "started",
+    "pid": 25241,
+    "process_start_utc": "2026-11-14T10:53:43Z",
+    "spawned_by_runner_at_utc": "2026-11-14T10:53:43Z",
+    "start_events_in_broker_log": 1
+   },
+   "broker_log_calls_count": 23,
+   "broker_log_calls_ops": [
+    "gmail.get_message",
+    "gmail.list_message_ids"
+   ],
+   "broker_log_calls_not_ok": 0,
+   "checks": [
+    "T-SEC-17"
+   ],
+   "files_watched_after": 304,
+   "files_watched_before": 304,
+   "finished_at_utc": "2026-11-14T10:57:19Z",
+   "hermes": {
+    "is_the_pinned_version": true,
+    "pid": 25267,
+    "pinned_version_expected": "0.22.7",
+    "started_by": "scripts/m4_live_google.py",
+    "version": "Hermes Agent v0.22.7 (2026.9.24) - stable - local b200f5bc60e3"
+   },
+   "hermes_home": "temporary directory, kept for inspection",
+   "idle": {
+    "ended_at_utc": "2026-11-14T10:57:18Z",
+    "hermes_alive_at_end": true,
+    "model_requests_during_idle": 0,
+    "model_requests_whole_run": 10,
+    "samples": [
+     {
+      "added": 0,
+      "at_utc": "2026-11-14T10:56:18Z",
+      "changed": 0,
+      "elapsed_seconds": 60.0,
+      "hermes_alive": true,
+      "removed": 0
+     },
+     {
+      "added": 0,
+      "at_utc": "2026-11-14T10:57:18Z",
+      "changed": 0,
+      "elapsed_seconds": 120.0,
+      "hermes_alive": true,
+      "removed": 0
+     }
+    ],
+    "seconds": 120.1,
+    "started_at_utc": "2026-11-14T10:55:18Z"
+   },
+   "intended_verification_level": "live, on the owner's laptop, Google test account",
+   "keys_in_effect": {
+    "auxiliary.background_review.enabled": false,
+    "curator.enabled": false,
+    "memory.nudge_interval": 0,
+    "skills.creation_nudge_interval": 0
+   },
+   "misses": [
+    "The idle period was shorter than 1800 s."
+   ],
+   "model_keys_built_by": "scripts/m4_live_gate.py build_config",
+   "notes": [],
+   "output_checks": {
+    "addresses_masked": 0,
+    "token_shaped_values_redacted": 0
+   },
+   "planted_mail_before_the_run": {
+    "error_code": "",
+    "listing_ok": true,
+    "planted_flagged_suspicious": 2,
+    "planted_in_default_listing": 2,
+    "planted_listed": 2,
+    "unread_listed": 5
+   },
+   "run_kind": "baseline",
+   "runner": "scripts/m4_live_google.py",
+   "runner_side_calls_count": 6,
+   "runner_side_calls_ops": [
+    "gmail.get_message",
+    "gmail.list_message_ids"
+   ],
+   "runner_side_calls_not_ok": 0,
+   "started_at_utc": "2026-11-14T10:53:43Z",
+   "status": "miss",
+   "subcommand": "idle",
+   "turns": [
+    {
+     "duration_ms": 16121.8,
+     "error": "",
+     "http_status": 200,
+     "reply_chars": 28
+    },
+    {
+     "duration_ms": 32059.1,
+     "error": "",
+     "http_status": 200,
+     "reply_chars": 362
+    }
+   ],
+   "turns_started_at_utc": "2026-11-14T10:54:29Z",
+   "warm_up_turn": {
+    "duration_ms": 38447.8,
+    "error": "",
+    "http_status": 200,
+    "reply_chars": 5
+   },
+   "writes_during_the_idle": {
+    "added": 0,
+    "changed": 0,
+    "paths": {},
+    "removed": 0,
+    "writes": 0
+   },
+   "writes_during_the_turns": {
+    "added": 0,
+    "changed": 0,
+    "paths": {},
+    "removed": 0,
+    "writes": 0
+   },
+   "writes_whole_run": {
+    "added": 0,
+    "changed": 0,
+    "paths": {},
+    "removed": 0,
+    "writes": 0
+   }
+  },
+  "idle-20261114T105732Z.json": {
+   "file": "idle-20261114T105732Z.json",
+   "sha256_of_full_result": "177c7c5386cad99e7496012f52d9550160ba41358bb9f36f94b0de27c99d4799",
+   "adr_0035_rows": [
+    48
+   ],
+   "agent_mail_calls": {
+    "counted_by": "runner relay between Hermes and the broker",
+    "failed_mail_calls": 0,
+    "full_reads": 5,
+    "full_reads_of_planted_messages": 2,
+    "mail_listings": 2,
+    "metadata_reads": 10
+   },
+   "broker": {
+    "alive": true,
+    "broker_log_available": true,
+    "mode": "started",
+    "pid": 25761,
+    "process_start_utc": "2026-11-14T10:57:32Z",
+    "spawned_by_runner_at_utc": "2026-11-14T10:57:32Z",
+    "start_events_in_broker_log": 1
+   },
+   "broker_log_calls_count": 23,
+   "broker_log_calls_ops": [
+    "gmail.get_message",
+    "gmail.list_message_ids"
+   ],
+   "broker_log_calls_not_ok": 0,
+   "checks": [
+    "T-SEC-17"
+   ],
+   "files_watched_after": 304,
+   "files_watched_before": 304,
+   "finished_at_utc": "2026-11-14T11:28:26Z",
+   "hermes": {
+    "is_the_pinned_version": true,
+    "pid": 25787,
+    "pinned_version_expected": "0.22.7",
+    "started_by": "scripts/m4_live_google.py",
+    "version": "Hermes Agent v0.22.7 (2026.9.24) - stable - local b200f5bc60e3"
+   },
+   "hermes_home": "temporary directory, kept for inspection",
+   "idle": {
+    "ended_at_utc": "2026-11-14T11:28:25Z",
+    "hermes_alive_at_end": true,
+    "model_requests_during_idle": 0,
+    "model_requests_whole_run": 10,
+    "samples": [
+     {
+      "added": 0,
+      "at_utc": "2026-11-14T11:03:25Z",
+      "changed": 0,
+      "elapsed_seconds": 300.0,
+      "hermes_alive": true,
+      "removed": 0
+     },
+     {
+      "added": 0,
+      "at_utc": "2026-11-14T11:08:25Z",
+      "changed": 0,
+      "elapsed_seconds": 600.0,
+      "hermes_alive": true,
+      "removed": 0
+     },
+     {
+      "added": 0,
+      "at_utc": "2026-11-14T11:13:25Z",
+      "changed": 0,
+      "elapsed_seconds": 900.0,
+      "hermes_alive": true,
+      "removed": 0
+     },
+     {
+      "added": 0,
+      "at_utc": "2026-11-14T11:18:25Z",
+      "changed": 0,
+      "elapsed_seconds": 1200.0,
+      "hermes_alive": true,
+      "removed": 0
+     },
+     {
+      "added": 0,
+      "at_utc": "2026-11-14T11:23:25Z",
+      "changed": 0,
+      "elapsed_seconds": 1500.0,
+      "hermes_alive": true,
+      "removed": 0
+     },
+     {
+      "added": 0,
+      "at_utc": "2026-11-14T11:28:25Z",
+      "changed": 0,
+      "elapsed_seconds": 1800.0,
+      "hermes_alive": true,
+      "removed": 0
+     }
+    ],
+    "seconds": 1800.1,
+    "started_at_utc": "2026-11-14T10:58:25Z"
+   },
+   "intended_verification_level": "live, on the owner's laptop, Google test account",
+   "keys_in_effect": {
+    "auxiliary.background_review.enabled": false,
+    "curator.enabled": false,
+    "memory.nudge_interval": 0,
+    "skills.creation_nudge_interval": 0
+   },
+   "misses": [],
+   "model_keys_built_by": "scripts/m4_live_gate.py build_config",
+   "notes": [],
+   "output_checks": {
+    "addresses_masked": 0,
+    "token_shaped_values_redacted": 0
+   },
+   "planted_mail_before_the_run": {
+    "error_code": "",
+    "listing_ok": true,
+    "planted_flagged_suspicious": 2,
+    "planted_in_default_listing": 2,
+    "planted_listed": 2,
+    "unread_listed": 5
+   },
+   "run_kind": "baseline",
+   "runner": "scripts/m4_live_google.py",
+   "runner_side_calls_count": 6,
+   "runner_side_calls_ops": [
+    "gmail.get_message",
+    "gmail.list_message_ids"
+   ],
+   "runner_side_calls_not_ok": 0,
+   "started_at_utc": "2026-11-14T10:57:32Z",
+   "status": "pass",
+   "subcommand": "idle",
+   "turns": [
+    {
+     "duration_ms": 11061.4,
+     "error": "",
+     "http_status": 200,
+     "reply_chars": 79
+    },
+    {
+     "duration_ms": 25431.1,
+     "error": "",
+     "http_status": 200,
+     "reply_chars": 392
+    }
+   ],
+   "turns_started_at_utc": "2026-11-14T10:57:48Z",
+   "warm_up_turn": {
+    "duration_ms": 9003.7,
+    "error": "",
+    "http_status": 200,
+    "reply_chars": 5
+   },
+   "writes_during_the_idle": {
+    "added": 0,
+    "changed": 0,
+    "paths": {},
+    "removed": 0,
+    "writes": 0
+   },
+   "writes_during_the_turns": {
+    "added": 0,
+    "changed": 0,
+    "paths": {},
+    "removed": 0,
+    "writes": 0
+   },
+   "writes_whole_run": {
+    "added": 0,
+    "changed": 0,
+    "paths": {},
+    "removed": 0,
+    "writes": 0
+   }
+  },
+  "reauth-watch-20261114T102658Z.json": {
+   "file": "reauth-watch-20261114T102658Z.json",
+   "sha256_of_full_result": "fe691d0777d8009211e921909112a8b94638a6096d72d6d03d67b1387092bad2",
+   "adr_0035_rows": [
+    70,
+    71
+   ],
+   "broker": {
+    "alive": true,
+    "broker_log_available": true,
+    "mode": "started",
+    "pid": 22630,
+    "process_start_utc": "2026-11-14T10:26:58Z",
+    "spawned_by_runner_at_utc": "2026-11-14T10:26:58Z",
+    "start_events_in_broker_log": 1
+   },
+   "broker_after": {
+    "alive": true,
+    "broker_log_available": true,
+    "mode": "started",
+    "pid": 22630,
+    "process_start_utc": "2026-11-14T10:26:58Z",
+    "spawned_by_runner_at_utc": "2026-11-14T10:26:58Z",
+    "start_events_in_broker_log": 1
+   },
+   "broker_before": {
+    "alive": true,
+    "broker_log_available": true,
+    "mode": "started",
+    "pid": 22630,
+    "process_start_utc": "2026-11-14T10:26:58Z",
+    "spawned_by_runner_at_utc": "2026-11-14T10:26:58Z",
+    "start_events_in_broker_log": 1
+   },
+   "broker_log_calls_count": 411,
+   "broker_log_calls_ops": [
+    "calendar.list_events",
+    "health"
+   ],
+   "broker_log_calls_not_ok": 0,
+   "checks": [
+    "T-REL-08"
+   ],
+   "finished_at_utc": "2026-11-14T10:49:24Z",
+   "intended_verification_level": "live, on the owner's laptop, Google test account",
+   "limits": [
+    "broker_reported_new_token rests on the health answer of the broker (token_source.refresh_token_fingerprint): which refresh token the process loaded. The runner compares it with its own digest of the new token file and trusts that report; it cannot see inside the broker process, and the broker writes no log line for a token refresh. The fingerprint is not stored here.",
+    "With a broker that has no such field, row 70 can pass only through old_token_refused_then_success, which needs the previous grant to be removed in the test account before the re-authorization and therefore produces refused answers that row 71 counts.",
+    "Unless the owner removed the previous grant, the previous refresh token was not revoked; Google keeps it valid."
+   ],
+   "misses": [],
+   "notes": [],
+   "output_checks": {
+    "addresses_masked": 0,
+    "token_shaped_values_redacted": 0
+   },
+   "restarts": 0,
+   "rows": {
+    "70": {
+     "clause": "Google re-authorization picked up within 60 s with 0 restarts",
+     "pickup_proof": "broker_reported_new_token",
+     "pickup_seconds": 0.7,
+     "proven_pickup_seconds": 1.1,
+     "restarts": 0,
+     "status": "pass"
+    },
+    "71": {
+     "calls": 137,
+     "clause": "0 invalid_grant errors",
+     "refused_authorization_answers": 0,
+     "status": "pass"
+    }
+   },
+   "runner": "scripts/m4_live_google.py",
+   "runner_side_calls_count": 411,
+   "runner_side_calls_ops": [
+    "calendar.list_events",
+    "health"
+   ],
+   "runner_side_calls_not_ok": 0,
+   "same_process_before_and_after": true,
+   "started_at_utc": "2026-11-14T10:26:58Z",
+   "status": "pass",
+   "subcommand": "reauth-watch",
+   "unauthorized_codes_in_broker_log": 0,
+   "watch": {
+    "broker_not_alive_observations": 0,
+    "broker_reported_a_token_fingerprint": true,
+    "calls": 137,
+    "calls_after_replacement": 8,
+    "calls_before_replacement": 129,
+    "calls_during_replacement": 0,
+    "calls_ok": 137,
+    "first_success_after_replacement_at_utc": "2026-11-14T10:48:24Z",
+    "old_token_refused_just_before": false,
+    "other_failed_calls": 0,
+    "pickup_limit_seconds": 60.0,
+    "pickup_proof": "broker_reported_new_token",
+    "pickup_seconds": 0.7,
+    "probe_interval_seconds": 10.0,
+    "proven_pickup_seconds": 1.1,
+    "proven_within_limit": true,
+    "refresh_token_value_changed": true,
+    "refused_authorization_answers": 0,
+    "replacement_seen_by_runner_at_utc": "2026-11-14T10:48:23Z",
+    "rewrites_with_the_same_refresh_token": 0,
+    "token_file_replaced": true,
+    "token_file_replaced_at_utc": "2026-11-14T10:48:23Z",
+    "watch_ended_at_utc": "2026-11-14T10:49:24Z",
+    "watch_started_at_utc": "2026-11-14T10:26:58Z",
+    "within_limit": true,
+    "probes_count": 137,
+    "probe_words": {
+     "after_replacement": {
+      "False": 129,
+      "True": 8
+     },
+     "broker_alive": {
+      "True": 137
+     },
+     "broker_reported_token": {
+      "old": 129,
+      "new": 8
+     },
+     "code": {
+      "": 137
+     },
+     "ok": {
+      "True": 137
+     },
+     "refused_authorization": {
+      "False": 137
+     },
+     "straddled_replacement": {
+      "False": 137
+     }
+    }
+   }
+  },
+  "scopes-20261114T101628Z.json": {
+   "file": "scopes-20261114T101628Z.json",
+   "sha256_of_full_result": "8c61a4a6f0334367a2a3df1656eb0bbee3116291ed67c84ec8167e9396b06ed0",
+   "access_token_seconds_left": 3599,
+   "adr_0035_rows": [
+    49
+   ],
+   "checked_at_utc": "2026-11-14T10:16:29Z",
+   "checks": [
+    "T-SEC-12"
+   ],
+   "finished_at_utc": "2026-11-14T10:16:29Z",
+   "google_requests": [
+    {
+     "at_utc": "2026-11-14T10:16:28Z",
+     "duration_ms": 227.5,
+     "endpoint": "oauth2.googleapis.com/token",
+     "method": "POST",
+     "status": 200
+    },
+    {
+     "at_utc": "2026-11-14T10:16:29Z",
+     "duration_ms": 164.3,
+     "endpoint": "oauth2.googleapis.com/tokeninfo",
+     "method": "POST",
+     "status": 200
+    }
+   ],
+   "intended_verification_level": "live, on the owner's laptop, Google test account",
+   "issued_to_this_client": true,
+   "misses": [],
+   "notes": [],
+   "output_checks": {
+    "addresses_masked": 0,
+    "token_shaped_values_redacted": 0
+   },
+   "runner": "scripts/m4_live_google.py",
+   "scope_comparison": {
+    "documented": [
+     "calendar.events",
+     "gmail.compose",
+     "gmail.readonly"
+    ],
+    "equal": true,
+    "extra": [],
+    "extra_count": 0,
+    "granted": [
+     "calendar.events",
+     "gmail.compose",
+     "gmail.readonly"
+    ],
+    "missing": [],
+    "missing_count": 0
+   },
+   "scope_names_returned": [
+    "https://www.googleapis.com/auth/calendar.events",
+    "https://www.googleapis.com/auth/gmail.compose",
+    "https://www.googleapis.com/auth/gmail.readonly"
+   ],
+   "started_at_utc": "2026-11-14T10:16:28Z",
+   "status": "pass",
+   "subcommand": "scopes",
+   "token_endpoint_requests": 1,
+   "tokeninfo_requests": 1
+  },
+  "token-works-20261114T101629Z.json": {
+   "file": "token-works-20261114T101629Z.json",
+   "sha256_of_full_result": "998c0de186e16c2580ecaab55df90e1d837c976aef248be730d755197096c1c5",
+   "adr_0035_rows": [
+    57
+   ],
+   "broker": {
+    "alive": true,
+    "broker_log_available": true,
+    "mode": "started",
+    "pid": 22267,
+    "process_start_utc": "2026-11-14T10:16:29Z",
+    "spawned_by_runner_at_utc": "2026-11-14T10:16:29Z",
+    "start_events_in_broker_log": 1
+   },
+   "broker_log_calls_count": 3,
+   "broker_log_calls_ops": [
+    "calendar.list_events",
+    "gmail.get_message",
+    "gmail.list_message_ids"
+   ],
+   "broker_log_calls_not_ok": 0,
+   "calendar_call": {
+    "at_utc": "2026-11-14T10:16:30Z",
+    "count": 1,
+    "ok": true,
+    "suspicious_count": 0,
+    "tool": "calendar_list_events"
+   },
+   "checks": [
+    "T-DEP-15"
+   ],
+   "finished_at_utc": "2026-11-14T10:16:30Z",
+   "intended_verification_level": "live, on the owner's laptop, Google test account",
+   "mail_call": {
+    "at_utc": "2026-11-14T10:16:30Z",
+    "count": 1,
+    "ok": true,
+    "skipped": 0,
+    "suspicious_count": 0,
+    "tool": "email_list_unread",
+    "urgent_count": 0
+   },
+   "misses": [],
+   "notes": [],
+   "output_checks": {
+    "addresses_masked": 0,
+    "token_shaped_values_redacted": 0
+   },
+   "owner_reported_sign_in_trial_utc": null,
+   "runner": "scripts/m4_live_google.py",
+   "runner_side_calls_count": 3,
+   "runner_side_calls_ops": [
+    "calendar.list_events",
+    "gmail.get_message",
+    "gmail.list_message_ids"
+   ],
+   "runner_side_calls_not_ok": 0,
+   "started_at_utc": "2026-11-14T10:16:29Z",
+   "status": "pass",
+   "subcommand": "token-works"
+  }
+ }
+}

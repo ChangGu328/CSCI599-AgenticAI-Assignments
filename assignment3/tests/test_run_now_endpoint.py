@@ -31,7 +31,7 @@ _SRC = str(ROOT / "src")
 if _SRC not in sys.path:
     sys.path.insert(0, _SRC)
 
-from a3_operator import run_now  # noqa: E402
+from a3_operator import run_now, server  # noqa: E402
 from a3_operator.server import build_server  # noqa: E402
 
 BRIEFING_ID = "0123456789ab"
@@ -1043,7 +1043,13 @@ class ReadmeTest(unittest.TestCase):
     def test_the_readme_names_the_unconfirmed_outcome_and_the_log_rule(self) -> None:
         request = " ".join(self.block("run-now-request").split())
         self.assertIn(f'"kind":"{run_now.KIND_UNCONFIRMED}"', request)
-        self.assertIn("One JSON line per answered request", request)
+        # Admitted, not answered: a refusal before admission is limited in the
+        # log (tests/test_run_now_security.py), so it has no line of its own
+        # once the window is used up.
+        self.assertIn("One JSON line per admitted request on standard output, always.", request)
+        self.assertIn(
+            "A request with the right key that is inside the rate limit is called", request
+        )
         self.assertIn("without regard to case", request)
         replies = self.block("run-now-replies")
         for word in sorted(run_now.UNCONFIRMED_WORDS):
@@ -1051,6 +1057,114 @@ class ReadmeTest(unittest.TestCase):
             self.assertIn("may have been scheduled", row, word)
         limits = " ".join(self.block("run-now-limits").split())
         self.assertIn("has no run-now mark", limits)
+
+    def reply_row(self, status: int, word: str) -> str:
+        (row,) = [
+            line
+            for line in self.block("run-now-replies").splitlines()
+            if line.startswith(f"| {status} | `{word}` |")
+        ]
+        return row
+
+    def test_the_readme_has_none_of_the_text_from_before_the_m4_review(self) -> None:
+        # Each of these was true before the M4 security review and is not true now.
+        section = " ".join(
+            " ".join(self.block(name).split())
+            for name in ("run-now-request", "run-now-replies", "run-now-limits")
+        )
+        for stale in (
+            "per answered request",
+            "before its request line and headers arrive",
+            "times out (10 s)",
+            "is owed in M4",
+            "| The request has an `Origin` header |",
+            "| `API_SERVER_KEY` is not set |",
+            "| Body above the size limit (loopback server only) |",
+        ):
+            with self.subTest(stale=stale):
+                self.assertNotIn(stale, section)
+
+    def test_the_readme_states_the_refusal_line_budget_with_the_numbers_of_the_code(self) -> None:
+        request = " ".join(self.block("run-now-request").split())
+        lines = run_now.REFUSAL_LOG_LINES_PER_WINDOW
+        window = run_now.REFUSAL_LOG_WINDOW_SECONDS
+        self.assertIn(
+            f"The first {lines} of them in each {window} s are written one line each", request
+        )
+        self.assertIn(f'"reason":"{run_now.REASON_LOG_PAUSED}"', request)
+        self.assertIn(f'"reason":"{run_now.REASON_LOG_SUMMARY}"', request)
+        for field in ("`count`", "`byReason`", "`windowStarted`", "`windowEnded`"):
+            self.assertIn(field, request)
+        # In full, the pause line and the count line.
+        self.assertIn(f"adds at most {lines + 2} lines", request)
+        self.assertIn("stopped with SIGTERM or SIGINT", request)
+        self.assertIn("its own `ts` can be much later", request)
+        self.assertIn("the counts are lost", request)
+        self.assertIn("have no `statusCode`", request)
+
+    def test_the_readme_states_the_limits_of_the_loopback_server_with_the_numbers_of_the_code(
+        self,
+    ) -> None:
+        request = " ".join(self.block("run-now-request").split())
+        self.assertEqual(server.MAX_REQUEST_BYTES % 1024, 0)
+        size = f"{server.MAX_REQUEST_BYTES // 1024} KiB"
+        self.assertIn(f"a request of more than {size} in all", request)
+        self.assertIn(
+            f"One time limit of {server.READ_TIMEOUT_SECONDS} s covers the whole request", request
+        )
+        self.assertIn(
+            f"At most {server.MAX_OPEN_CONNECTIONS} connections are served at a time", request
+        )
+        self.assertIn('`"reason":"connection_limit"` and `"statusCode":null`', request)
+        self.assertIn(
+            "a POST whose `Host` header names anything but `localhost` or a literal loopback "
+            "address",
+            request,
+        )
+        self.assertIn("a request without one is accepted", request)
+        self.assertIn(
+            "A connection that sends nothing, or is reset or reaches the time limit before its "
+            "request line and headers have arrived, gets no reply and no line; a reset during "
+            "the body is a body shorter than announced.",
+            request,
+        )
+        self.assertIn(
+            "A request line of two words (no HTTP version) is answered like any other: "
+            "HTTP 405 for a GET and HTTP 400 for another method.",
+            request,
+        )
+        self.assertIn(f"more than {size} in all", self.reply_row(400, "invalid_request"))
+        self.assertIn(f"{run_now.MAX_BODY_BYTES} bytes", self.reply_row(413, "invalid_request"))
+        self.assertIn("`Host` header", self.reply_row(403, "browser_request_refused"))
+        self.assertIn("control character", self.reply_row(503, "hermes_key_not_configured"))
+        self.assertIn(
+            f"shorter than {run_now.MIN_OPERATOR_KEY_CHARS} characters",
+            self.reply_row(503, "operator_key_not_configured"),
+        )
+        limits = " ".join(self.block("run-now-limits").split())
+        self.assertIn(f"holds {server.MAX_OPEN_CONNECTIONS} connections open", limits)
+        self.assertIn("`RunNowEndpoint.handle` has none of them", limits)
+
+    def test_the_readme_states_the_white_space_rule_for_the_keys(self) -> None:
+        request = " ".join(self.block("run-now-request").split())
+        self.assertIn("White space around either key is not part of the key", request)
+        self.assertIn("says so in one line on standard error, without the key", request)
+        self.assertIn("taken from the `Authorization` header only", request)
+
+    def test_the_readme_does_not_say_that_a_missing_key_answers_every_request_with_503(
+        self,
+    ) -> None:
+        # The path, method, Origin and media-type checks, and the checks of
+        # the loopback server, come before the key check and keep their replies.
+        request = " ".join(self.block("run-now-request").split())
+        self.assertIn("otherwise every request that reaches the key check gets HTTP 503", request)
+        self.assertNotIn("every request gets HTTP 503", request)
+        self.assertNotIn("sends nothing, is reset, or reaches", request)
+        environ = {run_now.OPERATOR_KEY_VARIABLE: "", run_now.HERMES_KEY_VARIABLE: "h" * 40}
+        both = {run_now.OPERATOR_KEY_VARIABLE: "k" * 40, run_now.HERMES_KEY_VARIABLE: "k" * 40}
+        for case in (environ, both):
+            (problem,) = [line for line in run_now.key_problems(case) if "503" in line]
+            self.assertIn("every request that reaches the key check gets HTTP 503", problem)
 
 
 if __name__ == "__main__":
