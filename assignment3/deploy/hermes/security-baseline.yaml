@@ -60,6 +60,12 @@ memory:
   nudge_interval: 0
 skills:
   creation_nudge_interval: 0
+  disabled:
+    - himalaya
+    - google-workspace
+    - email-inbox-triage
+    - agentmail
+    - unbroker
 curator:
   enabled: false
 tools:

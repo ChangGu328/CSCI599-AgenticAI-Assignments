@@ -1,4 +1,4 @@
-"""Security baseline for the Hermes configuration (T-SEC-07, T-SEC-17, ADR 0043).
+"""Security baseline for the Hermes configuration (T-SEC-07, T-SEC-17, T-SEC-18, ADR 0043).
 
 This module owns the security-relevant keys of ``config.yaml``, not the whole file: the
 model, provider, memory and deployment keys belong to other milestones. ``security_baseline``
@@ -156,6 +156,217 @@ FORBIDDEN_TOOLS: tuple[str, ...] = (
     "manage_catalog",  # tools/connectors/tool.py:172
 )
 
+# --- Mail paths of Hermes itself (T-SEC-18, M4 clause) ------------------------------------
+#
+# The ways the pinned Hermes could send or auto-answer mail that were found by reading the
+# source, and what closes each. This is a list of what was found, not a proof that nothing
+# else exists. The assistant's own send path is the gated tool of the plugin (ADR 0040);
+# none of the paths below may exist next to it on api_server, telegram or cron.
+#
+# 1. The email platform: IMAP polling in, SMTP out, one answer per accepted mail
+#    (plugins/platforms/email/adapter.py:1-2, :854, registered at :1013-1029). Closed by
+#    ``platforms.email.enabled: false`` and by the absence of the EMAIL_* variables.
+#    Hermes reads a platform block in four places (gateway/platform_activation.py:35-41
+#    names them). Three are merged, the later one winning: ``gateway.platforms``,
+#    top-level ``platforms``, then the ``gateway.<platform>`` shorthand
+#    (gateway/config_loader.py:139-173, the merge at :163). The fourth is a block at the
+#    root of the file under the platform's own name (``email:``), read by exact name
+#    (config_loader.py:184-195, the lookup at :188). Its ``enabled`` key is written after
+#    the merge (:373, :378-380; the merge runs at :526, this step at :550), so it wins
+#    over all three, an explicit ``platforms.email.enabled: false`` included. A key counts
+#    as a platform name after it is trimmed and lower-cased, and the manifest name of a
+#    bundled platform plugin ("email-platform") stands for its platform
+#    (gateway/config.py:244-267). The checker therefore refuses an enabling block for the
+#    email platform, or for any other platform outside the deployment, in all four places
+#    and in any such spelling (HERMES_PLATFORM_NAMES below). At the root Hermes itself
+#    looks the exact name up; the checker judges every spelling there too, which can only
+#    report more.
+# 2. The one-shot SMTP sender of that platform (adapter.py:967-989). Cron delivery uses it
+#    when no gateway adapter is live. It is reached only through a deliver target. Delivery
+#    refuses a platform that is not enabled (cron/scheduler_delivery.py:1211-1212), with
+#    two exceptions in the same function that skip this refusal: an adapter shared by a
+#    primary profile (:1166-1183, "neither its absence nor enabled: false may veto"), and a
+#    relay transport or a live adapter without a platform block (:1202-1210). Neither
+#    exists in this deployment: one profile, and no relay. The relay is switched on by
+#    ``gateway.relay_url`` or by GATEWAY_RELAY_* variables (gateway/relay/__init__.py:148,
+#    :157), which the checker reports. Because of these exceptions the deliver target
+#    itself is refused as well (item 7); the enabled flag is not the only barrier.
+# 3. A ``send_message`` tool: absent. At this tag it is not registered as a model tool
+#    (tools/send_message_tool.py:28-30, toolsets.py:185-186); its helpers serve cron
+#    delivery and the operator command ``hermes send`` (hermes_cli/send_cmd.py:233-240),
+#    which needs a shell that no platform row grants.
+# 4. Remote connectors, which include Gmail actions: one tool, ``manage_connections``
+#    (tools/connectors/tool.py:153-155). Closed by ``tools.connectors.enabled: false``, by
+#    ``connections`` in ``agent.disabled_toolsets`` and by the tool name in FORBIDDEN_TOOLS.
+# 5. Skills that operate a mailbox from a shell: MAIL_SKILLS (bundled) and
+#    OPTIONAL_MAIL_SKILLS (in the optional catalogue, not installed by default) below. They
+#    are instructions, not tools: they need the terminal or code execution toolset, which
+#    every row forbids. ``skills.disabled`` also takes them out of the skill list on every
+#    platform (agent/skill_utils.py:281-293). The bundled email category holds a third
+#    skill, MAIL_POLICY_SKILLS: it runs no command itself, but it tells the model to send
+#    after an approval given in the chat, which is not the owner's typed command of ADR
+#    0040. It is disabled as well. ``skills.external_dirs`` is not checked: the
+#    assistant's own skill may be installed that way, and a skill cannot run a program
+#    without the forbidden toolsets.
+# 6. MCP servers: none is approved. NO_MCP on every row and on every per-job list, and an
+#    empty ``mcp_servers``.
+# 7. Cron deliver targets: see ALLOWED_DELIVER_WORDS and ALLOWED_DELIVER_PLATFORMS below.
+# 8. A cron job that runs a script (``script``, ``monitor_script``, ``no_agent``;
+#    cron/jobs.py:474, :1758-1763). The script is a program under the Hermes home that runs
+#    without any toolset row and, with ``no_agent``, its output is delivered without the
+#    agent and its guards. No script is approved: APPROVED_CRON_SCRIPTS below is empty.
+# 9. Another plugin. The toolset of an enabled plugin is on by default on every platform,
+#    also beside an explicit row (hermes_cli/tools_config.py:520-527), and a plugin may
+#    register a platform. Only APPROVED_PLUGINS may be listed in ``plugins.enabled``.
+
+# skills/email/himalaya/SKILL.md:2-3 ("IMAP/SMTP email from terminal") and
+# skills/productivity/google-workspace/SKILL.md:2-3, :193-195 (``gmail send`` commands). ADR
+# 0030 rejected the second one for the assistant. The names are the ``name:`` of each skill,
+# which is what ``skills.disabled`` matches (agent/skill_utils.py:466-470).
+MAIL_SKILLS: tuple[str, ...] = ("himalaya", "google-workspace")
+
+# skills/email/email-inbox-triage/SKILL.md:2 and :16 ("connector skills (himalaya,
+# google-workspace) own provider commands"), :70 ("Send, label, archive, or create
+# follow-ups only within approval"). The skill has no command of its own and the two
+# connector skills it relies on are disabled, so it could not send; it is disabled because
+# its approval rule (a chat answer) contradicts the assistant's (the owner's typed command),
+# and because the assistant has its own email skill. skills/email holds these two
+# directories and nothing else at the pinned tag.
+MAIL_POLICY_SKILLS: tuple[str, ...] = ("email-inbox-triage",)
+
+# optional-skills/email/agentmail/SKILL.md:2-3 (a mail service operated from a shell or an
+# MCP server) and optional-skills/security/unbroker (its scripts/emailer.py:27 imports
+# smtplib). Neither is installed by default; naming a skill that is not installed in
+# ``skills.disabled`` changes nothing, and it keeps a later install from listing it.
+OPTIONAL_MAIL_SKILLS: tuple[str, ...] = ("agentmail", "unbroker")
+
+# What the baseline writes in ``skills.disabled`` and the checker requires there.
+DISABLED_SKILLS: tuple[str, ...] = MAIL_SKILLS + MAIL_POLICY_SKILLS + OPTIONAL_MAIL_SKILLS
+
+# Variables of the email platform. The first four switch it on when no explicit
+# ``enabled: false`` is written (plugins/platforms/email/gateway_env.py:6); the fifth is the
+# address a bare ``email`` deliver target resolves to (adapter.py:1025).
+EMAIL_PLATFORM_ENV: tuple[str, ...] = (
+    "EMAIL_ADDRESS",
+    "EMAIL_PASSWORD",
+    "EMAIL_IMAP_HOST",
+    "EMAIL_SMTP_HOST",
+    "EMAIL_HOME_ADDRESS",
+)
+
+# Every variable of the relay starts with this (gateway/relay/__init__.py:148, :157;
+# gateway/config_env.py:313-323). A relay fronts other platforms and skips the enabled
+# flag of the platform it fronts (item 2 above), so any such variable is reported.
+RELAY_ENV_PREFIX = "GATEWAY_RELAY_"
+
+# What a cron job may name in ``deliver`` and ``failure_deliver``
+# (cron/scheduler_delivery.py:863-871; a comma-separated string or a list, :795-803).
+# ``local`` delivers nowhere (:603-604). ``origin`` is the chat the job was created from, or
+# a home channel when there is none (:613-630). ``telegram`` is the Telegram home channel and
+# ``telegram:<chat>`` a named Telegram chat (:632-670). All of these end as a Telegram
+# message from the bot, or as nothing: a chat message to the owner, not a mail, and no SMTP
+# or Gmail call is involved. Every other target is refused by the checker: another platform
+# (``email`` first of all), the broadcast word ``all`` (:855-861), ``bot-chat`` (:818-829).
+ALLOWED_DELIVER_WORDS: tuple[str, ...] = ("local", "origin")
+ALLOWED_DELIVER_PLATFORMS: tuple[str, ...] = ("telegram",)
+
+# Script names a cron job may carry in ``script`` or ``monitor_script``. Empty: a later
+# milestone that needs a script adds its exact name here, with the reason.
+APPROVED_CRON_SCRIPTS: tuple[str, ...] = ()
+
+# The plugins ``plugins.enabled`` may list.
+APPROVED_PLUGINS: tuple[str, ...] = (PLUGIN_NAME,)
+
+# Platform names of the pinned source. ``gateway.<name>`` is read as a platform block only
+# for these names (gateway/config_loader.py:171-172 and :176-181), and a block at the root
+# of the file only under the name of a platform (:188, called for each platform at :356),
+# so the checker needs the table to tell a platform block from another block of the
+# gateway section (for example ``gateway.streaming``) or of the root (``skills``,
+# ``agent``). Three sources: the values of the ``Platform`` enum
+# (gateway/config.py:220-242), the directories of the bundled platform plugins
+# (plugins/platforms/<name>/ with a manifest; gateway/config.py:279-298), and the manifest
+# name of each such plugin, which is the directory name followed by "-platform". A platform
+# registered at run time by another plugin is not in the table; that plugin would have to
+# be listed in ``plugins.enabled``, which is reported (item 9 above).
+_PLATFORM_ENUM_VALUES: tuple[str, ...] = (
+    "local",
+    "telegram",
+    "discord",
+    "whatsapp",
+    "whatsapp_cloud",
+    "slack",
+    "signal",
+    "mattermost",
+    "matrix",
+    "email",
+    "sms",
+    "dingtalk",
+    "api_server",
+    "webhook",
+    "msgraph_webhook",
+    "feishu",
+    "wecom",
+    "wecom_callback",
+    "weixin",
+    "bluebubbles",
+    "qqbot",
+    "yuanbao",
+    "relay",
+)
+_PLATFORM_PLUGIN_DIRS: tuple[str, ...] = (
+    "a2a",
+    "bluebubbles",
+    "buzz",
+    "dingtalk",
+    "discord",
+    "email",
+    "feishu",
+    "google_chat",
+    "irc",
+    "line",
+    "matrix",
+    "mattermost",
+    "ntfy",
+    "photon",
+    "qqbot",
+    "raft",
+    "signal",
+    "simplex",
+    "slack",
+    "sms",
+    "teams",
+    "telegram",
+    "wecom",
+    "weixin",
+    "whatsapp",
+    "whatsapp_cloud",
+    "yuanbao",
+)
+PLATFORM_MANIFEST_SUFFIX = "-platform"
+HERMES_PLATFORM_NAMES: frozenset[str] = frozenset(
+    (
+        *_PLATFORM_ENUM_VALUES,
+        *_PLATFORM_PLUGIN_DIRS,
+        *(name + PLATFORM_MANIFEST_SUFFIX for name in _PLATFORM_PLUGIN_DIRS),
+    )
+)
+
+
+def platform_name(key: object) -> str:
+    """``key`` as Hermes reads a platform name: trimmed and lower-cased; "" when not text.
+
+    The manifest name of a bundled platform plugin is turned into its platform, so
+    "Email", " email " and "email-platform" all give "email" (gateway/config.py:244-267).
+    """
+    if not isinstance(key, str):
+        return ""
+    name = key.strip().lower()
+    if name.endswith(PLATFORM_MANIFEST_SUFFIX):
+        base = name[: -len(PLATFORM_MANIFEST_SUFFIX)]
+        if base in _PLATFORM_PLUGIN_DIRS:
+            return base
+    return name
+
 
 def approved_toolsets(platform: str) -> tuple[str, ...]:
     """The toolsets a row for ``platform`` may name, without the MCP sentinel."""
@@ -182,8 +393,9 @@ def security_baseline() -> dict[str, Any]:
         "platform_toolsets": {platform: platform_row(platform) for platform in PLATFORMS},
         "agent": {"disabled_toolsets": list(REQUIRED_DISABLED_TOOLSETS)},
         # Plugins are opt-in (hermes_cli/plugins_discovery.py:122-128). Without this entry the
-        # plugin does not load, and its hooks are the second layer of every rule here.
-        "plugins": {"enabled": [PLUGIN_NAME]},
+        # plugin does not load, and its hooks are the second layer of every rule here. No
+        # other plugin is approved: its toolset would be on by default on every platform.
+        "plugins": {"enabled": list(APPROVED_PLUGINS)},
         # hermes_cli/config_defaults.py:1652-1668. The default mode is "smart" (a model
         # approves low-risk commands); "off" equals --yolo (:1644). The three binary modes
         # are read as approve or deny (tools/approval_context.py:347-354).
@@ -198,8 +410,13 @@ def security_baseline() -> dict[str, Any]:
         "auxiliary": {"background_review": {"enabled": False}},
         # Default 10 (config_defaults.py:1309, agent/agent_init.py:1244); fires only when > 0.
         "memory": {"nudge_interval": 0},
-        # Code default 10 (agent/agent_init.py:1286-1288); absent from config_defaults.py.
-        "skills": {"creation_nudge_interval": 0},
+        "skills": {
+            # Code default 10 (agent/agent_init.py:1286-1288); absent from config_defaults.py.
+            "creation_nudge_interval": 0,
+            # No default: without the key the bundled mail skills stay in the skill list
+            # of every platform (agent/skill_utils.py:281-293).
+            "disabled": list(DISABLED_SKILLS),
+        },
         # Default True (config_defaults.py:1485-1486, agent/curator.py:106-107).
         "curator": {"enabled": False},
         "tools": {
@@ -211,7 +428,11 @@ def security_baseline() -> dict[str, Any]:
         },
         # An explicit ``enabled: false`` wins over the four EMAIL_* variables that would
         # otherwise switch the IMAP and SMTP platform on (gateway/config_loader.py:152-170,
-        # gateway/config_env.py:93-118).
+        # gateway/config_env.py:93-118). It also stops cron delivery to that platform
+        # (cron/scheduler_delivery.py:1211-1212), except through a shared adapter or a
+        # relay (:1166-1183, :1202-1210), which this deployment does not have. It does not
+        # win over a ``gateway.email`` block or a root-level ``email:`` block that says
+        # otherwise (item 1 above); the checker reports either.
         "platforms": {"email": {"enabled": False}},
     }
 

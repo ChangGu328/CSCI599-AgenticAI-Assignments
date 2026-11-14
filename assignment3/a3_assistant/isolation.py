@@ -1,9 +1,11 @@
-"""Isolation check: compare a Hermes configuration with the security baseline (T-SEC-07, T-SEC-17).
+"""Isolation check: compare a Hermes configuration with the security baseline.
 
-``check_config`` reads a parsed ``config.yaml`` (a plain mapping), ``check_cron_jobs`` reads
-job definitions and ``check_environment`` reads the process environment. Each returns
-findings; none raises, changes anything or stops a start. The start supervisor (M7) runs
-``isolation_report`` and reports a failed check; what it then does is its own decision.
+For T-SEC-07, T-SEC-17 and the Hermes side of T-SEC-18 (no built-in mail path next to the
+gated send tool). ``check_config`` reads a parsed ``config.yaml`` (a plain mapping),
+``check_cron_jobs`` reads job definitions and ``check_environment`` reads the process
+environment. Each returns findings; none raises, changes anything or stops a start. The
+start supervisor (M7) runs ``isolation_report`` and reports a failed check; what it then
+does is its own decision.
 
 The check is strict on purpose. A key that Hermes would read leniently (a string "false",
 a list written as a string) is still a finding here, because the baseline file writes one
@@ -44,7 +46,35 @@ _BRINGS: dict[str, tuple[str, ...]] = {
 # not gateway platforms, but naming them keeps a harmless block from becoming a finding.
 _EXPECTED_PLATFORM_BLOCKS = frozenset({"telegram", "api_server", "cli", "cron"})
 
-_EMAIL_PLATFORM_ENV = ("EMAIL_ADDRESS", "EMAIL_PASSWORD", "EMAIL_IMAP_HOST", "EMAIL_SMTP_HOST")
+_EMAIL_PLATFORM = "email"
+# The four places where Hermes reads a platform block, in the order it applies them
+# (gateway/platform_activation.py:35-41 in the pinned source names all four). The first
+# three are merged, the ``gateway.<platform>`` shorthand last, so it wins over
+# ``platforms.<platform>`` (gateway/config_loader.py:139-173). The fourth is the root of
+# the file, written here as the empty path: a ``<platform>:`` block there is looked up by
+# name (:184-195) and its ``enabled`` key is written after the merge (:373, :378-380), so
+# it wins over the other three.
+_ROOT_SECTION: tuple[str, ...] = ()
+_PLATFORM_SECTIONS: tuple[tuple[str, ...], ...] = (
+    ("gateway", "platforms"),
+    ("platforms",),
+    ("gateway",),
+    _ROOT_SECTION,
+)
+# Sections that hold other blocks beside platform blocks: there only a key that is a
+# platform name is judged.
+_MIXED_SECTIONS: frozenset[tuple[str, ...]] = frozenset({("gateway",), _ROOT_SECTION})
+# Hermes skips this platform when it reads root-level blocks (config_loader.py:354-355), and
+# it is no messaging platform: a root-level ``local`` block is left alone.
+_LOCAL_PLATFORM = "local"
+# The baseline writes this one key, and ``_check_tool_surface`` requires it to be false.
+_REQUIRED_EMAIL_KEY = ("platforms", _EMAIL_PLATFORM)
+# The two fields of a cron job that name where a result goes
+# (cron/scheduler_delivery.py:863-871).
+_DELIVER_FIELDS = ("deliver", "failure_deliver")
+# The fields of a cron job that name a program to run (cron/jobs.py:1758-1763).
+_SCRIPT_FIELDS = ("script", "monitor_script")
+_PLATFORM_NAME = re.compile(r"[a-z][a-z0-9_-]{0,31}\Z")
 YOLO_ENV = "HERMES_YOLO_MODE"
 BROKER_URL_ENV = "A3_BROKER_URL"
 ACCESS_TOKEN_ENV = "A3_GOOGLE_ACCESS_TOKEN"
@@ -233,24 +263,95 @@ def _check_tool_surface(config: Mapping[str, Any]) -> list[Finding]:
             config, ("platforms", "email", "enabled"), "on when the EMAIL_* variables are set"
         ),
     ]
-    blocks = _get(config, "platforms")
-    if isinstance(blocks, Mapping):
-        for name, block in blocks.items():
-            if name in _EXPECTED_PLATFORM_BLOCKS or name == "email":
-                continue
-            if _get(block, "enabled") not in (_MISSING, False):
-                findings.append(
-                    Finding(
-                        f"platforms.{_label(name)}.enabled",
-                        "switches on a platform that is not part of the deployment",
-                    )
-                )
+    findings.extend(_platform_block_findings(config))
     servers = _get(config, "mcp_servers")
     if servers is not _MISSING and servers:
         findings.append(Finding("mcp_servers", "is not empty: no MCP server is approved"))
     if _get(config, "cron", "allow_agent_scheduling") not in (_MISSING, False):
         findings.append(
             Finding("cron.allow_agent_scheduling", "lets a scheduled run create further jobs")
+        )
+    return findings
+
+
+def _platform_block_findings(config: Mapping[str, Any]) -> list[Finding]:
+    """Findings for platform blocks that switch on a platform outside the deployment.
+
+    Hermes reads a block in four places (``_PLATFORM_SECTIONS``) and reads its key
+    leniently: trimmed, lower-cased, and the manifest name of a bundled platform plugin
+    stands for its platform (``hermes_config.platform_name``). Every spelling is judged by
+    the platform it means. Under ``gateway`` and at the root of the file only a key that
+    is a platform name is a platform block; the other blocks there (``gateway.streaming``,
+    the root-level ``skills``) are left alone. An ``enabled`` key is a finding unless it
+    is missing or exactly false; for the email platform a null value is a finding too. A
+    root-level block is reported under ``<platform>.enabled``.
+    """
+    findings: list[Finding] = []
+    for section in _PLATFORM_SECTIONS:
+        blocks = _get(config, *section)
+        if not isinstance(blocks, Mapping):
+            continue
+        mixed = section in _MIXED_SECTIONS
+        for key, block in blocks.items():
+            if (*section, key) == _REQUIRED_EMAIL_KEY:
+                continue
+            if mixed and (key == "platforms" or not isinstance(block, Mapping)):
+                continue
+            name = hermes_config.platform_name(key)
+            if mixed and name not in hermes_config.HERMES_PLATFORM_NAMES:
+                continue
+            if name in _EXPECTED_PLATFORM_BLOCKS:
+                continue
+            if section == _ROOT_SECTION and name == _LOCAL_PLATFORM:
+                continue
+            enabled = _get(block, "enabled")
+            where = ".".join((*section, _label(key), "enabled"))
+            if name == _EMAIL_PLATFORM:
+                if enabled is not _MISSING and enabled is not False:
+                    findings.append(
+                        Finding(
+                            where,
+                            "is not false: this block can switch the Hermes email platform on",
+                        )
+                    )
+            elif enabled not in (_MISSING, False):
+                findings.append(
+                    Finding(where, "switches on a platform that is not part of the deployment")
+                )
+    return findings
+
+
+def _check_mail_paths(config: Mapping[str, Any]) -> list[Finding]:
+    """T-SEC-18: the built-in mail paths of Hermes that only these keys close.
+
+    The other paths are checked where their key already is: the platform blocks, the
+    connectors, the MCP servers, the plugin list and the toolset rows.
+    """
+    findings: list[Finding] = []
+    disabled = _get(config, "skills", "disabled")
+    if not isinstance(disabled, list):
+        findings.append(
+            Finding(
+                "skills.disabled",
+                "is missing or not a list: the bundled mail skills stay in the skill list",
+            )
+        )
+    else:
+        findings.extend(
+            Finding("skills.disabled", f"lacks the mail skill {name}")
+            for name in hermes_config.DISABLED_SKILLS
+            if name not in disabled
+        )
+    relay = _get(config, "gateway", "relay_url")
+    if relay is not _MISSING and relay not in (None, ""):
+        # gateway/relay/__init__.py:148 in the pinned source: the address alone switches
+        # the relay on, and cron delivery through a relay skips the enabled flag of the
+        # platform it fronts (cron/scheduler_delivery.py:1202-1210).
+        findings.append(
+            Finding(
+                "gateway.relay_url",
+                "is set: a relay fronts other platforms and is not part of the deployment",
+            )
         )
     return findings
 
@@ -275,6 +376,19 @@ def _check_plugins(config: Mapping[str, Any]) -> list[Finding]:
                 "guards would not load",
             )
         )
+    if isinstance(enabled, list):
+        # The toolset of an enabled plugin is on by default on every platform, also beside
+        # an explicit row (hermes_cli/tools_config.py:520-527 in the pinned source).
+        for entry in enabled:
+            if isinstance(entry, str) and entry in hermes_config.APPROVED_PLUGINS:
+                continue
+            findings.append(
+                Finding(
+                    "plugins.enabled",
+                    f"lists {_label(entry)}, which is not an approved plugin: its tools "
+                    "would be on by default on every platform",
+                )
+            )
     return findings
 
 
@@ -289,15 +403,110 @@ def check_config(config: Mapping[str, Any]) -> tuple[Finding, ...]:
         *_check_approvals(config),
         *_check_background_work(config),
         *_check_tool_surface(config),
+        *_check_mail_paths(config),
     )
 
 
+def _deliver_targets(value: Any) -> list[str] | None:
+    """The targets a deliver value names, or None when it is not text or a list of text."""
+    if isinstance(value, str):
+        parts = [value]
+    elif isinstance(value, (list, tuple)) and all(isinstance(item, str) for item in value):
+        parts = list(value)
+    else:
+        return None
+    return [piece.strip() for part in parts for piece in part.split(",") if piece.strip()]
+
+
+def _deliver_findings(job: Mapping[str, Any], name: str) -> list[Finding]:
+    """Findings for where one cron job sends its result (T-SEC-18).
+
+    Allowed: nothing, ``local``, ``origin``, ``telegram`` and ``telegram:<chat>``, in the
+    exact spelling the baseline writes. A finding names a platform only when the target
+    starts with a plain platform name; an address or a chat id is never repeated.
+    """
+    findings: list[Finding] = []
+    uses_origin = False
+    for field in _DELIVER_FIELDS:
+        key = f"cron.jobs[{name}].{field}"
+        value = job.get(field)
+        if value is None or value == "":
+            continue
+        targets = _deliver_targets(value)
+        if targets is None:
+            findings.append(Finding(key, "is not a delivery target or a list of them"))
+            continue
+        for target in targets:
+            platform = target.split(":", 1)[0]
+            if target in hermes_config.ALLOWED_DELIVER_WORDS:
+                uses_origin = uses_origin or target == "origin"
+            elif platform in hermes_config.ALLOWED_DELIVER_PLATFORMS:
+                continue
+            elif platform == _EMAIL_PLATFORM:
+                findings.append(Finding(key, "delivers by mail through the Hermes email platform"))
+            elif _PLATFORM_NAME.match(platform):
+                findings.append(
+                    Finding(key, f"names the delivery target {platform}, which is not approved")
+                )
+            else:
+                findings.append(Finding(key, "names a delivery target that is not approved"))
+    origin = job.get("origin")
+    created_on = origin.get("platform") if isinstance(origin, Mapping) else None
+    if uses_origin and isinstance(created_on, str) and created_on:
+        # ``origin`` goes back to the platform the job was created on.
+        if created_on.lower() not in hermes_config.PLATFORMS:
+            findings.append(
+                Finding(
+                    f"cron.jobs[{name}].origin",
+                    "is a platform outside the deployment, and the job delivers to its origin",
+                )
+            )
+    return findings
+
+
+def _script_findings(job: Mapping[str, Any], name: str) -> list[Finding]:
+    """Findings for a cron job that runs a program instead of, or before, the agent.
+
+    ``script`` and ``monitor_script`` name a program under the Hermes home; it runs
+    without any toolset row. With ``no_agent`` its output is delivered as it is, without
+    the agent and the guards of the plugin (cron/jobs.py:1842-1848 in the pinned source).
+    Only a script named in ``hermes_config.APPROVED_CRON_SCRIPTS`` passes. The name of the
+    script is never repeated.
+    """
+    findings: list[Finding] = []
+    approved = True
+    named = False
+    for field in _SCRIPT_FIELDS:
+        value = job.get(field)
+        if value is None or value == "":
+            continue
+        named = True
+        if not isinstance(value, str) or value not in hermes_config.APPROVED_CRON_SCRIPTS:
+            approved = False
+            findings.append(
+                Finding(
+                    f"cron.jobs[{name}].{field}",
+                    "runs a program outside the toolset rows, and it is not an approved script",
+                )
+            )
+    if job.get("no_agent") not in (None, False) and not (named and approved):
+        findings.append(
+            Finding(
+                f"cron.jobs[{name}].no_agent",
+                "delivers the output of a program without the agent and its guards",
+            )
+        )
+    return findings
+
+
 def check_cron_jobs(jobs: Iterable[Mapping[str, Any]]) -> tuple[Finding, ...]:
-    """Findings for per-job ``enabled_toolsets`` lists.
+    """Findings for per-job ``enabled_toolsets`` lists, delivery targets and scripts.
 
     A job that carries its own list skips the ``cron`` platform row
     (cron/scheduler.py:482-487 in the pinned source), so the list must pass the same test
     as the row. No list (the row applies) and an empty list (no toolset at all) are fine.
+    A delivery target must be one the baseline allows (``_deliver_findings``), and a job
+    may not run a script that is not approved (``_script_findings``).
     """
     findings: list[Finding] = []
     approved = hermes_config.approved_toolsets("cron")
@@ -307,6 +516,8 @@ def check_cron_jobs(jobs: Iterable[Mapping[str, Any]]) -> tuple[Finding, ...]:
             continue
         ident = job.get("id") or job.get("name")
         name = _label(ident) if isinstance(ident, str) and ident else str(index)
+        findings.extend(_deliver_findings(job, name))
+        findings.extend(_script_findings(job, name))
         key = f"cron.jobs[{name}].enabled_toolsets"
         toolsets = job.get("enabled_toolsets")
         if toolsets is None:
@@ -331,10 +542,24 @@ def check_environment(env: Mapping[str, str]) -> tuple[Finding, ...]:
     if _present(env, YOLO_ENV):
         # Any value is refused, also a "false" one: the variable has no place in a deployment.
         findings.append(Finding(YOLO_ENV, "is set: it can switch every approval off"))
-    for name in _EMAIL_PLATFORM_ENV:
+    for name in hermes_config.EMAIL_PLATFORM_ENV:
         if _present(env, name):
             findings.append(
                 Finding(name, "is set: it belongs to the Hermes email platform, which can send")
+            )
+    relay = sorted(
+        name
+        for name in env
+        if isinstance(name, str) and name.startswith(hermes_config.RELAY_ENV_PREFIX)
+    )
+    for name in relay:
+        if _present(env, name):
+            findings.append(
+                Finding(
+                    _label(name),
+                    "is set: it belongs to the Hermes relay, which fronts other platforms "
+                    "and is not part of the deployment",
+                )
             )
     if _present(env, ACCESS_TOKEN_ENV) and _present(env, BROKER_URL_ENV):
         findings.append(
