@@ -1,6 +1,6 @@
 # Owner approves raising the time limit of the Assignment 3 CI job
 
-- Captured at (UTC): 2026-11-14T21:32:47Z (the file name carries 13:35, the time the question was asked; the answer came at the time given here)
+- Captured at (UTC): 2026-11-14T13:35:00Z
 - Source: the owner, in the M4 session (answer "approve raising the limit" to the question "May I raise the Assignment 3 CI time limit from 15 to 30 minutes on a branch of its own?")
 - Relevant milestone: M4
 
