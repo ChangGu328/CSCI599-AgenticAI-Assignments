@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-ci-run-after-flake-fix-20261114.json",
+      "sha256": "093f1b5e97f3fd853ac1554511c42a605ca048ecefa6bd454fa101b14d4fb4ee"
+    }
+  ],
+  "git_commit": "cbe7471bb734ae89ffa7f0388f32e422bd1bec61",
+  "id": "01794636242791016000-03035199e700",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "CI on pull request 54: run 43561286737 failed on 6ad3c22 by a race in one test; fixed in cbe7471; run 43563643586 passed on cbe7471. One unreproduced local failure remains unexplained",
+  "timestamp_utc": "2026-11-14T06:04:02.791039+00:00"
+}
