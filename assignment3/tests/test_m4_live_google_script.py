@@ -18,6 +18,7 @@ import argparse
 import ast
 import base64
 import contextlib
+import gc
 import hashlib
 import importlib.util
 import io
@@ -2452,6 +2453,9 @@ class RelayFailureTests(unittest.TestCase):
         self.addCleanup(self.upstream.close)
 
     def fetch(self, url: str) -> int:
+        # An error object of an earlier test that is freed inside the capture below would
+        # print a resource warning there; free such objects first.
+        gc.collect()
         answer = broker_client.loopback_transport(
             "POST", url, {"Content-Type": "application/json"}, b'{"op": "health"}', 5.0
         )

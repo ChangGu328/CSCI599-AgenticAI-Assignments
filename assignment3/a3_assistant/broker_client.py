@@ -99,7 +99,9 @@ def loopback_transport(
                 raise UpstreamError("too_large", "The broker response was too large.")
             return HttpResponse(response.status, data, dict(response.headers.items()))
     except urllib.error.HTTPError as exc:
-        return HttpResponse(exc.code, exc.read(MAX_RESPONSE_BYTES), dict(exc.headers.items()))
+        # The error holds the response body; close it here instead of at collection time.
+        with exc:
+            return HttpResponse(exc.code, exc.read(MAX_RESPONSE_BYTES), dict(exc.headers.items()))
     except TimeoutError as exc:
         raise UpstreamError("timeout", "The broker did not answer in time.") from exc
     except (urllib.error.URLError, OSError) as exc:
