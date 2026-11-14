@@ -2,23 +2,32 @@
 
 Since the security milestone the plugin also registers its hooks and the owner command
 ``/approve-send`` (T-SEC-04); the fake context records those as well.
+
+``register`` reads the process environment, and a guard built from it writes its log
+lines into the file that ``A3_GUARD_LOG_FILE`` names. The tests here take that variable
+out of the environment for their duration, so a shell that exports it for a live run
+never gets synthetic lines in its evidence file (``GuardLogIsolationTests``).
 """
 
 from __future__ import annotations
 
 import ast
 import importlib.util
+import io
 import json
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import a3_assistant  # noqa: E402
 from a3_assistant import email_tools, google_client, manifest, send_tools  # noqa: E402
-from a3_assistant.guard import HOOK_NAMES, Guard  # noqa: E402
+from a3_assistant.guard import GUARD_LOG_FILE_ENV, HOOK_NAMES, Guard  # noqa: E402
 
 REQUIRED_SKILLS = {"calendar", "email", "web_search"}
 ALL_SKILLS = REQUIRED_SKILLS | {"weather", "deadline_radar"}
@@ -62,8 +71,18 @@ class RefusingContext(FakeContext):
         raise RuntimeError("commands are refused")
 
 
+def without_guard_log_file(case: unittest.TestCase) -> None:
+    """Take ``A3_GUARD_LOG_FILE`` out of the process environment until ``case`` ends."""
+    patcher = mock.patch.dict(os.environ)
+    patcher.start()
+    case.addCleanup(patcher.stop)
+    os.environ.pop(GUARD_LOG_FILE_ENV, None)
+
+
 class ManifestTests(unittest.TestCase):
     def setUp(self) -> None:
+        # The log file of the shell that runs the tests is not this test's to write.
+        without_guard_log_file(self)
         # register() installs module-level state; leave none behind for other tests.
         self.addCleanup(google_client.configure, None)
         self.addCleanup(send_tools.configure, guard=None, broker=None)
@@ -206,6 +225,64 @@ class ManifestTests(unittest.TestCase):
         described = manifest.describe()
         self.assertEqual(len(described), 5)
         json.dumps(described)
+
+
+class GuardLogIsolationTests(unittest.TestCase):
+    """An exported ``A3_GUARD_LOG_FILE`` is not written by the manifest tests."""
+
+    def setUp(self) -> None:
+        self.addCleanup(google_client.configure, None)
+        self.addCleanup(send_tools.configure, guard=None, broker=None)
+        self.path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "live-evidence.jsonl"
+
+    def run_manifest_tests(self) -> tuple[unittest.TestResult, list[Guard]]:
+        """Run every ManifestTests test and return the guards its register calls built."""
+        guards: list[Guard] = []
+        configure = send_tools.configure
+
+        def recording(**kwargs: Any) -> None:
+            if isinstance(kwargs.get("guard"), Guard):
+                guards.append(kwargs["guard"])
+            configure(**kwargs)
+
+        suite = unittest.defaultTestLoader.loadTestsFromTestCase(ManifestTests)
+        with mock.patch.object(send_tools, "configure", recording):
+            result = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(suite)
+        return result, guards
+
+    def test_the_exported_log_file_is_not_written(self) -> None:
+        with mock.patch.dict(os.environ, {GUARD_LOG_FILE_ENV: str(self.path)}):
+            result, guards = self.run_manifest_tests()
+            # The variable of the shell is back once the tests are over.
+            self.assertEqual(os.environ.get(GUARD_LOG_FILE_ENV), str(self.path))
+        self.assertTrue(result.wasSuccessful(), result.failures + result.errors)
+        self.assertGreater(result.testsRun, 5)
+        # The register calls built guards and at least one of them logged a blocked
+        # send, so with the variable in place there would have been lines to write.
+        self.assertGreaterEqual(len(guards), 4)
+        logged = 0
+        for guard in guards:
+            self.addCleanup(guard.block_log.close)
+            self.assertTrue(guard.block_log.flush(5.0))
+            status = guard.block_log.status()
+            self.assertIs(status["file"], False)
+            self.assertEqual(status["file_written"], 0)
+            logged += len(guard.block_log.lines())
+        self.assertGreater(logged, 0)
+        self.assertFalse(self.path.exists(), "a manifest test wrote into the exported log file")
+
+    def test_the_isolation_is_what_keeps_the_file_empty(self) -> None:
+        """The same register call and blocked send, with the variable left in place."""
+        with mock.patch.dict(os.environ, {GUARD_LOG_FILE_ENV: str(self.path)}):
+            ctx = FakeContext()
+            a3_assistant.register(ctx)
+            guard = ctx.hooks[0][1].__self__
+            self.addCleanup(guard.block_log.close)
+            handler = next(t["handler"] for t in ctx.tools if t["name"] == "email_send")
+            handler({"to": "a@example.org", "subject": "s", "body": "b"}, task_id="t")
+            self.assertTrue(guard.block_log.flush(5.0))
+        self.assertTrue(self.path.exists())
+        self.assertGreater(len(self.path.read_text(encoding="utf-8").splitlines()), 0)
 
 
 if __name__ == "__main__":

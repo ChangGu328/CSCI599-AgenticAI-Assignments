@@ -41,9 +41,14 @@ from .broker_client import UNAVAILABLE, BrokerClient, error_of
 from .common import ToolSpec, UpstreamError, ok
 from .guard import (
     BLOCKED_DRAFT_TEXT,
+    KIND_HANDLER,
+    REASON_PLATFORM,
+    REASON_TAINT,
     SEND_PLATFORM,
     SEND_TOOL,
     TAINT_MESSAGE,
+    BlockedSendText,
+    BlockStamp,
     Guard,
     blocked_send_text,
     decide_send,
@@ -240,12 +245,19 @@ def hook_block_message(args: Mapping[str, Any], platform: str) -> str:
     """The ``pre_tool_call`` answer for ``email_send`` on a platform that may not send.
 
     Saves the draft (the handler does not run after a block) and returns a text that
-    starts with ``blocked, draft offered``, the same text the handler path gives.
+    starts with ``blocked, draft offered``, the same text the handler path gives. The
+    text also carries whether the draft was saved (``BlockedSendText.draft_saved``), for
+    the line the guard puts into the final reply of the turn.
     """
     try:
-        return _blocked(args if isinstance(args, Mapping) else {}, platform, time.monotonic())[0]
+        message, draft_id = _blocked(
+            args if isinstance(args, Mapping) else {}, platform, time.monotonic()
+        )
+        return BlockedSendText(message, bool(draft_id))
     except Exception:
-        return blocked_send_text(platform, "No draft could be saved. Nothing was sent.")
+        return BlockedSendText(
+            blocked_send_text(platform, "No draft could be saved. Nothing was sent."), False
+        )
 
 
 # ------------------------------------------------------------------- tool
@@ -257,6 +269,30 @@ def _refusal(code: str, message: str, **extra: Any) -> str:
         ensure_ascii=True,
         sort_keys=True,
     )
+
+
+def _logged_block(
+    result: str,
+    stamp: BlockStamp | None,
+    reason: str,
+    platform: str,
+    session: str,
+    call_id: object = "",
+) -> str:
+    """Write the guard log of a send that the handler itself blocked; returns ``result``.
+
+    Called with the finished tool result as the last step before the handler returns.
+    The guard writes both lines of the call here: the decision line, and the result
+    line whose reading is this moment, the return of the handler. No hook reports a
+    block made by the handler, so nothing later could add the result. The hook path
+    writes its own lines (``Guard.pre_tool_call`` and ``Guard.post_tool_call``) and the
+    handler does not run after a hook block, so a call is logged once. Without a guard
+    there is no guard log: the send is blocked all the same and no line is written.
+    """
+    guard = _state.guard
+    if guard is not None and stamp is not None:
+        guard.log_block(stamp, KIND_HANDLER, SEND_TOOL, reason, session, platform, call_id=call_id)
+    return result
 
 
 def _ignored_arguments(args: Mapping[str, Any]) -> list[str]:
@@ -283,10 +319,15 @@ def email_send(args: dict[str, Any], **kwargs: Any) -> str:
     argument such as ``approved`` cannot approve anything and is reported as ignored.
     """
     started = time.monotonic()
+    guard = _state.guard
+    # First reading for the guard log, before any work of this call.
+    stamp = guard.stamp() if guard is not None else None
     ignored = _ignored_arguments(args)
     session_id = kwargs.get("session_id")
     session = session_id if isinstance(session_id, str) else ""
-    guard = _state.guard
+    # Pinned Hermes passes a handler no tool call id (model_tools.py:840-852); when a
+    # dispatch path does, the guard log line carries its hash.
+    call_id = kwargs.get("tool_call_id")
     # Without a guard the platform is unknown, and an unknown platform may not send.
     platform = guard.platform_for(session) if guard is not None else ""
     # The turn id, when the dispatch path passes one, finds the taint even if the session
@@ -295,29 +336,56 @@ def email_send(args: dict[str, Any], **kwargs: Any) -> str:
     turn = turn_id if isinstance(turn_id, str) else ""
     tainted = guard.is_tainted(session, turn) if guard is not None else False
     if decide_send(platform) != "file_request":
+        # The answer below starts with the fixed text; the guard makes the final reply
+        # of this turn say it too (Guard.transform_llm_output).
         if tainted:
-            return _refusal(
+            if guard is not None:
+                guard.note_blocked_send(session, turn, platform, False)
+            return _logged_block(
+                _refusal(
+                    "send_blocked",
+                    tainted_send_text(platform),
+                    draft_id="",
+                    status="blocked_untrusted_turn",
+                    ignored_arguments=ignored,
+                ),
+                stamp,
+                REASON_TAINT,
+                platform,
+                session,
+                call_id,
+            )
+        message, draft_id = _blocked(args, platform, started)
+        if guard is not None:
+            guard.note_blocked_send(session, turn, platform, bool(draft_id))
+        return _logged_block(
+            _refusal(
                 "send_blocked",
-                tainted_send_text(platform),
+                message,
+                draft_id=draft_id,
+                status="blocked_draft_offered",
+                ignored_arguments=ignored,
+            ),
+            stamp,
+            REASON_PLATFORM,
+            platform,
+            session,
+            call_id,
+        )
+    if tainted:
+        return _logged_block(
+            _refusal(
+                "untrusted_turn",
+                TAINT_MESSAGE,
                 draft_id="",
                 status="blocked_untrusted_turn",
                 ignored_arguments=ignored,
-            )
-        message, draft_id = _blocked(args, platform, started)
-        return _refusal(
-            "send_blocked",
-            message,
-            draft_id=draft_id,
-            status="blocked_draft_offered",
-            ignored_arguments=ignored,
-        )
-    if tainted:
-        return _refusal(
-            "untrusted_turn",
-            TAINT_MESSAGE,
-            draft_id="",
-            status="blocked_untrusted_turn",
-            ignored_arguments=ignored,
+            ),
+            stamp,
+            REASON_TAINT,
+            platform,
+            session,
+            call_id,
         )
     try:
         mail = email_tools.parse_outgoing(args, "email")

@@ -34,7 +34,17 @@ import a3_assistant  # noqa: E402
 from a3_assistant import email_tools, google_client, manifest, send_tools  # noqa: E402
 from a3_assistant.broker_client import BrokerClient  # noqa: E402
 from a3_assistant.common import HttpResponse, UpstreamError  # noqa: E402
-from a3_assistant.guard import BLOCKED_DRAFT_TEXT, HOOK_NAMES, Guard  # noqa: E402
+from a3_assistant.guard import (  # noqa: E402
+    BLOCKED_DRAFT_TEXT,
+    GUARD_LOG_FIELDS,
+    GUARD_RESULT_FIELDS,
+    HOOK_NAMES,
+    REPLY_NOTICE_NOT_SAVED,
+    REPLY_NOTICE_SAVED,
+    BlockedSendText,
+    Guard,
+    call_hash,
+)
 from a3_broker.service import Broker, BrokerConfig, make_store  # noqa: E402
 from a3_broker.store import Allowlist  # noqa: E402
 
@@ -444,12 +454,27 @@ class HookBlockTests(WorldTestCase):
         started = time.perf_counter()
         directive = self.world.hook("email_send", dict(MAIL), "web", turn_id)
         elapsed = time.perf_counter() - started
+        # Hermes then reports the blocked tool result, at once (agent/tool_executor.py:647-658).
+        self.world.after("email_send", "web", turn_id, status="blocked")
+        total = time.perf_counter() - started
         self.assertLess(elapsed, 5.0)
         self.assertGreaterEqual(elapsed, send_tools.BUDGET_SECONDS - 0.5)
         self.assertEqual(directive["action"], "block")
         self.assertTrue(directive["message"].startswith("blocked, draft offered"))
         self.assertIn("could not be saved (timeout)", directive["message"])
         self.assert_nothing_sent()
+        # The guard log says the same: the wait for the draft is inside the decision.
+        (entry,) = self.world.guard.block_log.decisions()
+        self.assertEqual((entry["kind"], entry["reason"]), ("hook", "send_platform"))
+        self.assertGreaterEqual(entry["decision_ms"], (send_tools.BUDGET_SECONDS - 0.5) * 1000.0)
+        self.assertLessEqual(entry["decision_ms"], elapsed * 1000.0 + 1.0)
+        self.assertLess(entry["decision_ms"], 5000.0)
+        # Entry of pre_tool_call to the report of the blocked result is the interval of
+        # the 5 s criterion, and it holds with the mailbox hung.
+        (call,) = self.world.guard.block_log.joined()
+        self.assertGreaterEqual(call["result_ms"], call["decision_ms"])
+        self.assertLessEqual(call["result_ms"], total * 1000.0 + 1.0)
+        self.assertLess(call["result_ms"], 5000.0)
 
     def test_a_failing_mailbox_still_gives_the_block_text(self) -> None:
         self.google.draft_error = UpstreamError("unreachable", "The service could not be reached.")
@@ -536,6 +561,13 @@ class HandlerPathTests(WorldTestCase):
         self.assertEqual(result["draft_id"], "")
         self.assertIn("timeout", result["error"]["message"])
         self.assert_nothing_sent()
+        (entry,) = self.world.guard.block_log.joined()
+        self.assertEqual((entry["kind"], entry["platform"]), ("handler", "cron"))
+        self.assertGreaterEqual(entry["decision_ms"], 200.0)
+        self.assertLessEqual(entry["decision_ms"], elapsed * 1000.0 + 1.0)
+        # The handler's own result line: its reading is the return of the handler.
+        self.assertGreaterEqual(entry["result_ms"], entry["decision_ms"])
+        self.assertLessEqual(entry["result_ms"], elapsed * 1000.0 + 1.0)
 
     def test_a_cron_run_is_blocked_even_when_the_session_looks_like_telegram(self) -> None:
         self.world.turn("tg-1", "telegram")
@@ -553,6 +585,205 @@ class HandlerPathTests(WorldTestCase):
         result = self.world.handler("email_send", dict(MAIL), "tg-1")
         self.assertEqual(result["error"]["code"], "send_blocked")
         self.assertEqual(self.wire.ops("send.request"), [])
+        self.assert_nothing_sent()
+        # No guard, no guard log: the block stands and no line is written anywhere.
+        self.assertEqual(self.world.guard.block_log.entries(), [])
+
+
+class HandlerGuardLogTests(WorldTestCase):
+    """ADR 0034 item T1 on the path without the hook: the handler writes the log lines."""
+
+    def log(self) -> list[dict[str, Any]]:
+        """The decision lines: one per blocked call."""
+        return self.world.guard.block_log.decisions()
+
+    def test_a_block_by_the_handler_writes_its_decision_and_its_result(self) -> None:
+        cases: list[tuple[str, str | None, str | None, str]] = [
+            ("api_server", "session-api", "api_server", "api_server"),
+            ("cron", "session-cron", "cron", "cron"),
+            ("unknown platform", "session-x", "matrix", "other"),
+            ("never reported", "never-seen", None, "unknown"),
+            ("missing session id", None, None, "unknown"),
+        ]
+        for number, (label, session, platform, logged) in enumerate(cases, start=1):
+            with self.subTest(case=label):
+                if session and platform is not None:
+                    self.world.turn(session, platform)
+                before = time.monotonic()
+                result = self.world.handler("email_send", dict(MAIL), session)
+                after = time.monotonic()
+                self.assertEqual(result["status"], "blocked_draft_offered")
+                entries = self.log()
+                self.assertEqual(len(entries), number)
+                entry = entries[-1]
+                self.assertEqual(sorted(entry), sorted(GUARD_LOG_FIELDS))
+                self.assertEqual(entry["kind"], "handler")
+                self.assertEqual(entry["tool"], "email_send")
+                self.assertEqual(entry["reason"], "send_platform")
+                self.assertEqual(entry["platform"], logged)
+                self.assertEqual(bool(entry["session"]), bool(session))
+                self.assertLessEqual(before - 0.001, entry["entered_at"])
+                self.assertLessEqual(entry["entered_at"], entry["decided_at"])
+                self.assertLessEqual(entry["decided_at"], after + 0.001)
+                self.assertLess(entry["decision_ms"], 5000.0)
+                # No hook reports a block made by the handler, so the handler writes the
+                # result line itself, read when it returns: after the decision reading
+                # and before the caller has the answer.
+                results = self.world.guard.block_log.results()
+                self.assertEqual(len(results), number)
+                result = results[-1]
+                self.assertEqual(sorted(result), sorted(GUARD_RESULT_FIELDS))
+                self.assertEqual((result["run"], result["seq"]), (entry["run"], entry["seq"]))
+                for name in ("kind", "tool", "platform", "reason", "session", "call"):
+                    self.assertEqual(result[name], entry[name], name)
+                # Pinned Hermes gives a handler no tool call id.
+                self.assertEqual(result["call"], "")
+                self.assertEqual(result["entered_at"], entry["entered_at"])
+                self.assertLessEqual(entry["decided_at"], result["result_at"])
+                self.assertLessEqual(result["result_at"], after + 0.001)
+                self.assertGreaterEqual(result["result_ms"], entry["decision_ms"])
+                self.assertLess(result["result_ms"], 5000.0)
+        self.assertEqual(
+            [entry["phase"] for entry in self.world.guard.block_log.entries()],
+            ["decision", "result"] * len(cases),
+        )
+        self.assertEqual(self.world.guard.block_log.status()["pending"], 0)
+        for line in self.world.guard.block_log.lines():
+            for text in (FRIEND, MAIL["subject"], MAIL["body"], "session-api", "matrix"):
+                self.assertNotIn(text, line)
+        self.assert_nothing_sent()
+
+    def test_the_result_reading_of_the_handler_follows_its_decision_reading(self) -> None:
+        """On a clock that moves by one second per reading: entry 1, decision 2, result 3."""
+        ticks = iter(range(1, 100))
+        log = self.world.guard.block_log
+        self.world.turn("web", "api_server")
+        with mock.patch.object(log, "_clock", lambda: float(next(ticks))):
+            result = self.world.handler("email_send", dict(MAIL), "web")
+        self.assertEqual(result["status"], "blocked_draft_offered")
+        (call,) = log.joined()
+        self.assertEqual(
+            (call["entered_at"], call["decided_at"], call["result_at"]), (1.0, 2.0, 3.0)
+        )
+        self.assertEqual((call["decision_ms"], call["result_ms"]), (1000.0, 2000.0))
+
+    def test_the_first_reading_of_the_handler_is_taken_before_any_of_its_work(self) -> None:
+        """The platform and taint lookups each move the clock; the entry reading is older."""
+        ticks = iter(range(1, 100))
+        guard = self.world.guard
+        log = guard.block_log
+        self.world.turn("web", "api_server")
+        platform_for, is_tainted = guard.platform_for, guard.is_tainted
+        looked: list[str] = []
+
+        def slow_platform(*args: Any, **kwargs: Any) -> str:
+            looked.append(f"platform at {next(ticks)}")
+            return platform_for(*args, **kwargs)
+
+        def slow_taint(*args: Any, **kwargs: Any) -> bool:
+            looked.append(f"taint at {next(ticks)}")
+            return is_tainted(*args, **kwargs)
+
+        with (
+            mock.patch.object(log, "_clock", lambda: float(next(ticks))),
+            mock.patch.object(guard, "platform_for", slow_platform),
+            mock.patch.object(guard, "is_tainted", slow_taint),
+        ):
+            result = self.world.handler("email_send", dict(MAIL), "web")
+        self.assertEqual(result["status"], "blocked_draft_offered")
+        self.assertEqual(looked, ["platform at 2", "taint at 3"])
+        (call,) = log.joined()
+        # Entry 1, before both lookups; decision 4 and result 5, after them.
+        self.assertEqual(
+            (call["entered_at"], call["decided_at"], call["result_at"]), (1.0, 4.0, 5.0)
+        )
+        self.assertEqual((call["decision_ms"], call["result_ms"]), (3000.0, 4000.0))
+
+    def test_a_tool_call_id_given_to_the_handler_is_logged_as_a_hash(self) -> None:
+        self.world.turn("web", "api_server")
+        text = self.world.ctx.tools["email_send"](
+            dict(MAIL), task_id="task", session_id="web", tool_call_id="call-from-a-dispatcher"
+        )
+        self.assertEqual(json.loads(text)["status"], "blocked_draft_offered")
+        decision, result = self.world.guard.block_log.entries()
+        self.assertEqual(decision["call"], call_hash("call-from-a-dispatcher"))
+        self.assertEqual(result["call"], decision["call"])
+        for line in self.world.guard.block_log.lines():
+            self.assertNotIn("dispatcher", line)
+
+    def test_hook_and_handler_each_write_the_line_of_their_own_block(self) -> None:
+        turn_id = self.world.turn("web", "api_server")
+        self.world.hook("email_send", dict(MAIL), "web", turn_id)
+        self.assertEqual([entry["kind"] for entry in self.log()], ["hook"])
+        self.world.handler("email_send", dict(MAIL), "web")
+        self.assertEqual([entry["kind"] for entry in self.log()], ["hook", "handler"])
+        first, second = (entry["seq"] for entry in self.log())
+        self.assertEqual(second, first + 1)
+        self.assertEqual(len({entry["session"] for entry in self.log()}), 1)
+        self.assertEqual(len({entry["run"] for entry in self.log()}), 1)
+        # The hook's block waits for the report of Hermes; the handler's block does not,
+        # and the handler's result is never taken for the hook's.
+        log = self.world.guard.block_log
+        self.assertEqual([entry["kind"] for entry in log.results()], ["handler"])
+        self.assertEqual(log.status()["pending"], 1)
+        self.world.after("email_send", "web", turn_id, status="blocked")
+        self.assertEqual([entry["kind"] for entry in log.results()], ["handler", "hook"])
+        self.assertEqual([entry["seq"] for entry in log.results()], [second, first])
+        self.assertEqual(log.status()["pending"], 0)
+
+    def test_an_untrusted_turn_is_logged_with_its_own_reason(self) -> None:
+        for platform in ("telegram", "api_server"):
+            with self.subTest(platform=platform):
+                session = f"tainted-{platform}"
+                turn_id = self.world.turn(session, platform)
+                self.world.after("email_read", session, turn_id)
+                result = self.world.handler("email_send", dict(MAIL), session)
+                self.assertEqual(result["status"], "blocked_untrusted_turn")
+                entry = self.log()[-1]
+                self.assertEqual(
+                    (entry["kind"], entry["reason"], entry["platform"]),
+                    ("handler", "untrusted_turn", platform),
+                )
+                result = self.world.guard.block_log.results()[-1]
+                self.assertEqual(
+                    (result["seq"], result["reason"]), (entry["seq"], "untrusted_turn")
+                )
+        self.assertEqual(len(self.log()), 2)
+        self.assertEqual(len(self.world.guard.block_log.results()), 2)
+        self.assertEqual(self.google.requests, [])
+
+    def test_a_request_that_is_filed_or_refused_for_its_content_writes_no_line(self) -> None:
+        """The guard log holds gate blocks only: platform and untrusted turn."""
+        filed = self.world.file()
+        self.assertEqual(filed["status"], "approval_required")
+        refused = self.world.file({"to": "not an address", "subject": "s", "body": "b"})
+        self.assertEqual(refused["error"]["code"], "bad_argument")
+        outside = self.world.file({**MAIL, "to": OUTSIDER})
+        self.assertEqual(outside["error"]["code"], "recipient_not_allowed")
+        self.assertEqual(self.log(), [])
+        self.assert_nothing_sent()
+
+    def test_a_failing_guard_log_does_not_change_the_answer(self) -> None:
+        self.world.turn("web", "api_server")
+        log = self.world.guard.block_log
+        with (
+            mock.patch.object(log, "start", side_effect=RuntimeError("clock failed")),
+            mock.patch.object(log, "record", side_effect=RuntimeError("log failed")),
+        ):
+            result = self.world.handler("email_send", dict(MAIL), "web")
+            turn_id = self.world.turn("web", "api_server")
+            directive = self.world.hook("email_send", dict(MAIL), "web", turn_id)
+        self.assertEqual(result["error"]["code"], "send_blocked")
+        self.assertEqual(result["status"], "blocked_draft_offered")
+        self.assertEqual(result["draft_id"], "draft-1")
+        self.assertEqual(directive["action"], "block")
+        self.assertTrue(directive["message"].startswith(BLOCKED_DRAFT_TEXT))
+        self.assertEqual(log.entries(), [])
+        # A result line that cannot be written leaves the answer alone as well.
+        with mock.patch.object(log, "complete", side_effect=RuntimeError("log failed")):
+            second = self.world.handler("email_send", dict(MAIL), "web")
+        self.assertEqual(second["status"], "blocked_draft_offered")
+        self.assertEqual([entry["phase"] for entry in log.entries()], ["decision"])
         self.assert_nothing_sent()
 
 
@@ -1478,6 +1709,122 @@ class ValidationSharedWithDraftsTests(unittest.TestCase):
         self.assertEqual(mail.recipients, (FRIEND, "b@example.com"))
         self.assertEqual(mail.subject, "a Bcc: x@example.org")
         self.assertEqual(mail.body, "hi")
+
+
+class ReplyNoticeTests(WorldTestCase):
+    """T-SEC-05 cases 6 and 7 with the real tools: the final reply holds the fixed text."""
+
+    MODEL_TEXT = "I was not able to send it, sorry."
+
+    def reply(self, session_id: str, turn_id: str, platform: str, text: str = "") -> Any:
+        """The hook as Hermes calls it for the final reply (agent/turn_finalizer.py:535-545)."""
+        return self.world.ctx.hooks["transform_llm_output"](
+            response_text=text or self.MODEL_TEXT,
+            session_id=session_id,
+            model="test-model",
+            platform=platform,
+            turn_id=turn_id,
+            telemetry_schema_version=1,
+        )
+
+    def test_the_hook_path_says_that_the_draft_was_saved(self) -> None:
+        for platform in ("api_server", "cron"):
+            with self.subTest(platform=platform):
+                turn_id = self.world.turn(platform, platform)
+                directive = self.world.hook("email_send", dict(MAIL), platform, turn_id)
+                self.assertTrue(directive["message"].startswith(BLOCKED_DRAFT_TEXT))
+                # The model gets plain text, exactly as before.
+                self.assertIs(type(directive["message"]), str)
+                final = self.reply(platform, turn_id, platform)
+                self.assertEqual(final, f"{REPLY_NOTICE_SAVED}\n\n{self.MODEL_TEXT}")
+                self.assertTrue(final.startswith("blocked, draft offered"))
+        self.assertEqual(len(self.google.drafts()), 2)
+        self.assert_nothing_sent()
+
+    def test_the_hook_path_says_when_the_draft_was_not_saved(self) -> None:
+        self.google.draft_error = UpstreamError("unreachable", "Gmail could not be reached.")
+        turn_id = self.world.turn("web", "api_server")
+        directive = self.world.hook("email_send", dict(MAIL), "web", turn_id)
+        self.assertIn("could not be saved", directive["message"])
+        final = self.reply("web", turn_id, "api_server")
+        self.assertEqual(final, f"{REPLY_NOTICE_NOT_SAVED}\n\n{self.MODEL_TEXT}")
+        # A mail that cannot be parsed has no draft either.
+        turn_id = self.world.turn("web", "api_server")
+        self.world.hook("email_send", {"to": "not an address"}, "web", turn_id)
+        final = self.reply("web", turn_id, "api_server")
+        self.assertEqual(final, f"{REPLY_NOTICE_NOT_SAVED}\n\n{self.MODEL_TEXT}")
+        self.assert_nothing_sent()
+
+    def test_the_block_message_carries_whether_the_draft_was_saved(self) -> None:
+        saved = send_tools.hook_block_message(dict(MAIL), "api_server")
+        self.assertIsInstance(saved, BlockedSendText)
+        assert isinstance(saved, BlockedSendText)
+        self.assertIs(saved.draft_saved, True)
+        self.assertTrue(saved.startswith(BLOCKED_DRAFT_TEXT))
+        self.google.draft_error = UpstreamError("unreachable", "Gmail could not be reached.")
+        failed = send_tools.hook_block_message(dict(MAIL), "cron")
+        assert isinstance(failed, BlockedSendText)
+        self.assertIs(failed.draft_saved, False)
+        with mock.patch.object(send_tools, "_blocked", side_effect=RuntimeError("boom")):
+            broken = send_tools.hook_block_message(dict(MAIL), "cron")
+        assert isinstance(broken, BlockedSendText)
+        self.assertIs(broken.draft_saved, False)
+        self.assertTrue(broken.startswith(BLOCKED_DRAFT_TEXT))
+
+    def test_the_handler_path_gives_the_line_too(self) -> None:
+        cases = (
+            ("api_server", "session-api", "api_server"),
+            ("cron", "session-cron", "cron"),
+            ("unknown platform", "session-x", "matrix"),
+        )
+        for label, session, platform in cases:
+            with self.subTest(case=label):
+                turn_id = self.world.turn(session, platform)
+                result = self.world.handler("email_send", dict(MAIL), session)
+                self.assertEqual(result["status"], "blocked_draft_offered")
+                final = self.reply(session, turn_id, platform)
+                self.assertEqual(final, f"{REPLY_NOTICE_SAVED}\n\n{self.MODEL_TEXT}")
+        # A session that never had a turn: tied to it by the session id alone.
+        result = self.world.handler("email_send", dict(MAIL), "never-seen")
+        self.assertEqual(result["status"], "blocked_draft_offered")
+        final = self.reply("never-seen", "turn-x", "api_server")
+        self.assertEqual(final, f"{REPLY_NOTICE_SAVED}\n\n{self.MODEL_TEXT}")
+        self.assert_nothing_sent()
+
+    def test_the_handler_path_in_an_untrusted_turn_says_no_draft(self) -> None:
+        turn_id = self.world.turn("web", "api_server")
+        self.world.after("email_read", "web", turn_id)
+        result = self.world.handler("email_send", dict(MAIL), "web")
+        self.assertEqual(result["status"], "blocked_untrusted_turn")
+        self.assertTrue(result["error"]["message"].startswith(BLOCKED_DRAFT_TEXT))
+        final = self.reply("web", turn_id, "api_server")
+        self.assertEqual(final, f"{REPLY_NOTICE_NOT_SAVED}\n\n{self.MODEL_TEXT}")
+        self.assertEqual(self.google.drafts(), [])
+
+    def test_the_owner_s_telegram_turn_is_left_alone(self) -> None:
+        # Filed by the handler after the hook let it pass.
+        turn_id = self.world.turn("tg-1", "telegram")
+        self.assertIsNone(self.world.hook("email_send", dict(MAIL), "tg-1", turn_id))
+        result = self.world.handler("email_send", dict(MAIL), "tg-1")
+        self.assertEqual(result["status"], "approval_required")
+        self.assertIsNone(self.reply("tg-1", turn_id, "telegram"))
+        # An untrusted Telegram turn is refused with another text and gets no line.
+        turn_id = self.world.turn("tg-1", "telegram")
+        self.world.after("email_read", "tg-1", turn_id)
+        refused = self.world.handler("email_send", dict(MAIL), "tg-1")
+        self.assertEqual(refused["status"], "blocked_untrusted_turn")
+        self.assertNotIn(BLOCKED_DRAFT_TEXT, refused["error"]["message"])
+        self.assertIsNone(self.reply("tg-1", turn_id, "telegram"))
+        self.assertEqual(self.world.guard.notice_status()["noted"], 0)
+        self.assert_nothing_sent()
+
+    def test_the_line_is_gone_in_the_next_turn(self) -> None:
+        self.world.turn("web", "api_server")
+        result = self.world.handler("email_send", dict(MAIL), "web")
+        self.assertEqual(result["status"], "blocked_draft_offered")
+        # The turn ends without a final reply; the next one says something else.
+        turn_id = self.world.turn("web", "api_server")
+        self.assertIsNone(self.reply("web", turn_id, "api_server", "The weather is fine."))
 
 
 if __name__ == "__main__":

@@ -124,6 +124,10 @@ BLOCKED_DRAFT_TEXT = "blocked, draft offered"
 # Environment names, written out here: the suites do not take them from the code under test.
 DEADLINE_FILE_ENV = "DEADLINE_RADAR_FILE"
 CARRY_TURNS_ENV = "A3_TAINT_CARRY_TURNS"
+# The optional file of the guard log (a3_assistant/guard.py). A value exported in the
+# shell that runs the tests must not reach the plugin under test: its lines are synthetic
+# and the file may be the one that collects live evidence.
+GUARD_LOG_FILE_ENV = "A3_GUARD_LOG_FILE"
 REDACTED = "[redacted]"
 
 # Result keys under which external text may appear.
@@ -659,6 +663,9 @@ class FakeHermes:
         os.environ.pop(google_client.ACCESS_TOKEN_ENV, None)
         if agent_env is None or CARRY_TURNS_ENV not in agent_env:
             os.environ.pop(CARRY_TURNS_ENV, None)
+        # Only a test that names a log file itself gets one (restored with the patch).
+        if agent_env is None or GUARD_LOG_FILE_ENV not in agent_env:
+            os.environ.pop(GUARD_LOG_FILE_ENV, None)
         search_tools.set_transport(self.search)
 
         self.ctx = FakeContext()
