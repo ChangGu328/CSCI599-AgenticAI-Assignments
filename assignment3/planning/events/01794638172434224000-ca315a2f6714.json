@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-14T063612Z-owner-starts-m6-then-pauses-it-until-m4-completes.md",
+      "sha256": "0533eb8df037256d565231f06ffbfa98e52003c71b77371adce39fdbc2c6423b"
+    }
+  ],
+  "git_commit": "46e3a85250f0a29063386a5c463f256a5026407b",
+  "id": "01794638172434224000-ca315a2f6714",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner started M6 and then paused it until M4 is complete; the merge of the unfinished M4 branch into the M6 branch was aborted; no M6 work was done",
+  "timestamp_utc": "2026-11-14T06:36:12.434241+00:00"
+}
