@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-14T133500Z-owner-approves-raising-ci-time-limit.md",
+      "sha256": "f8fe4731e327d285811a4e0d9ac273161e14d39a52c6837a6838dcbaae96a62b"
+    }
+  ],
+  "git_commit": "0e0ba220355674ef3cc33d6147972e61b38fe4b4",
+  "id": "01794691967672442000-87aef2a2bfff",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approves raising the Assignment 3 CI job time limit from 15 to 30 minutes on its own branch and pull request, then bringing main into the M4 branch and merging pull request 55 after CI",
+  "timestamp_utc": "2026-11-14T21:32:47.672462+00:00"
+}
