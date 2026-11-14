@@ -11,11 +11,15 @@ none of it. Standard library only.
 No function here returns a credential to a caller outside the broker process:
 ``TokenSource.access_token`` feeds the broker's own Google client, and
 ``TokenSource.secrets_for_redaction`` exists only so that the service can
-remove those values from everything it answers.
+remove those values from everything it answers. ``TokenSource.fingerprint``
+returns 12 hex characters of a SHA-256 digest, which tell a holder of the
+refresh token whether the broker has loaded that same token and tell nobody
+else anything.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import threading
@@ -39,6 +43,7 @@ from a3_assistant.google_client import GMAIL_BASE_URL, GoogleClient, build_raw_m
 
 __all__ = [
     "EXPIRY_MARGIN_SECONDS",
+    "FINGERPRINT_CHARS",
     "MIN_CALL_SECONDS",
     "MIN_SECRET_CHARS",
     "SEND_URL",
@@ -65,6 +70,10 @@ MIN_SECRET_CHARS = 6
 # Values of replaced files stay known for scrubbing: an upstream error that
 # arrives after a re-authorization may still echo the previous token.
 _REMEMBERED_SECRETS = 24
+
+# Hex characters of the SHA-256 of the loaded refresh token that the broker
+# reports as "which token do I hold" (48 bits; see TokenSource.fingerprint).
+FINGERPRINT_CHARS = 12
 
 # With less time than this left, a Google request is not started at all.
 MIN_CALL_SECONDS = 0.05
@@ -199,6 +208,9 @@ class TokenSource:
         self._current_access = ""
         self._stale = False
         self._seen: deque[str] = deque(maxlen=_REMEMBERED_SECRETS)
+        # Guarded by _state_lock: the fingerprint of the refresh token that
+        # _credentials holds, "" while no usable credentials are loaded.
+        self._fingerprint = ""
 
     def __repr__(self) -> str:
         # Never the paths' contents, never a value.
@@ -267,6 +279,30 @@ class TokenSource:
             raise UpstreamError("no_token", _BAD_TOKEN)
         return _Credentials(client_id, client_secret, refresh_token)
 
+    def _hold(self, credentials: _Credentials | None) -> None:
+        """Set the credentials in use together with their fingerprint."""
+        mark = ""
+        if credentials is not None:
+            digest = hashlib.sha256(credentials.refresh_token.encode("utf-8", "replace"))
+            mark = digest.hexdigest()[:FINGERPRINT_CHARS]
+        self._credentials = credentials
+        with self._state_lock:
+            self._fingerprint = mark
+
+    def fingerprint(self) -> str:
+        """Which refresh token is loaded: 12 hex characters, or "" when none is.
+
+        The first ``FINGERPRINT_CHARS`` characters of the SHA-256 of the
+        refresh token that was last loaded from the token file and is in use.
+        It reports what this object holds in memory, not what the file says
+        now: a replaced file shows here only after the next ``access_token``
+        call has loaded it. No file is read, no request is made, and it never
+        waits for a refresh. The value identifies a token to somebody who
+        already has that token; the token cannot be derived from it.
+        """
+        with self._state_lock:
+            return self._fingerprint
+
     def _remember(self, *values: str) -> None:
         with self._state_lock:
             for value in values:
@@ -293,15 +329,17 @@ class TokenSource:
                 self._access_token = ""
                 self._valid_until = 0.0
             signature = self._stat()
-            if self._credentials is None or signature != self._signature:
+            credentials = self._credentials
+            if credentials is None or signature != self._signature:
                 self._access_token = ""
                 self._valid_until = 0.0
-                self._credentials = None
-                self._credentials = self._load()
+                self._hold(None)
+                credentials = self._load()
+                self._hold(credentials)
                 self._signature = signature
             if self._access_token and self._clock() < self._valid_until:
                 return self._access_token
-            return self._refresh(self._credentials)
+            return self._refresh(credentials)
         finally:
             self._refresh_lock.release()
 

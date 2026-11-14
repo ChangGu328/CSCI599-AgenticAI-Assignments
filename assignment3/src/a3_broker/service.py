@@ -22,6 +22,7 @@ from typing import Any
 from a3_assistant.common import Transport, UpstreamError, urllib_transport
 from a3_assistant.google_client import UNREAD_INBOX_QUERY, GoogleClient
 from a3_broker.google import (
+    FINGERPRINT_CHARS,
     MIN_SECRET_CHARS,
     OperationDeadline,
     SendError,
@@ -300,6 +301,7 @@ class Broker:
         scrub: Callable[[], tuple[str, ...]] = lambda: (),
         clock: Callable[[], float] = time.time,
         google_ready: Callable[[], bool] | None = None,
+        token_fingerprint: Callable[[], str] | None = None,
         on_unauthorized: Callable[[], None] | None = None,
         deadline: OperationDeadline | None = None,
     ) -> None:
@@ -310,6 +312,9 @@ class Broker:
         # Must be the store's clock, or "expires_in" would not match the store.
         self._clock = clock
         self._google_ready = google_ready
+        # Says which refresh token the token source has loaded (12 hex
+        # characters of a digest, never the token). Read from memory only.
+        self._token_fingerprint = token_fingerprint
         self._on_unauthorized = on_unauthorized
         # Pass the deadline that also bounds the Google transport (as
         # build_broker does); without one the limit is only checked here.
@@ -417,7 +422,29 @@ class Broker:
             owner_configured=self._store.owner_configured,
             allowlist_size=len(self._store.allowlist),
             pending=len(self._store.pending()),
+            token_source={"refresh_token_fingerprint": self._loaded_token_fingerprint()},
         )
+
+    def _loaded_token_fingerprint(self) -> str:
+        """12 lowercase hex characters, or "" when no refresh token is loaded.
+
+        Anything else the source gives (an error, another type, another shape)
+        is reported as "": the field never carries a value that is not a
+        digest prefix, and a broken source never fails the health answer.
+        """
+        if self._token_fingerprint is None:
+            return ""
+        try:
+            value = self._token_fingerprint()
+        except Exception:
+            return ""
+        if (
+            isinstance(value, str)
+            and len(value) == FINGERPRINT_CHARS
+            and all(char in "0123456789abcdef" for char in value)
+        ):
+            return value
+        return ""
 
     # ------------------------------------------------- calendar and mail reads
 
@@ -718,6 +745,7 @@ def build_broker(
         scrub=source.secrets_for_redaction,
         clock=clock,
         google_ready=source.files_present,
+        token_fingerprint=source.fingerprint,
         on_unauthorized=source.invalidate,
         deadline=deadline,
     )

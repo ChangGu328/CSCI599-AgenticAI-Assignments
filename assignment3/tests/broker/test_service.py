@@ -16,9 +16,12 @@ of the single-user layout (ADR 0041), pinned by
 from __future__ import annotations
 
 import base64
+import contextlib
 import email
 import email.policy
 import email.utils
+import hashlib
+import io
 import json
 import os
 import tempfile
@@ -29,11 +32,13 @@ from collections.abc import Callable, Mapping
 from email.message import EmailMessage
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 from a3_assistant.common import HttpResponse, UpstreamError
 from a3_assistant.google_client import GoogleClient
 from a3_broker import google as broker_google
 from a3_broker.google import (
+    FINGERPRINT_CHARS,
     DeadlineExceeded,
     OperationDeadline,
     SendError,
@@ -64,6 +69,12 @@ REFRESH_TOKEN = "refresh" + "-sentinel-" + "r2" * 10
 CLIENT_SECRET = "client" + "-secret-sentinel-" + "c3" * 8
 CLIENT_ID = "client-id-for-tests.apps.example.com"
 SENTINELS = (BROKER_KEY, ACCESS_TOKEN, REFRESH_TOKEN, CLIENT_SECRET)
+
+
+def fingerprint_of(refresh_token: str) -> str:
+    """What the broker must report for a loaded refresh token (computed apart from it)."""
+    return hashlib.sha256(refresh_token.encode("utf-8")).hexdigest()[:12]
+
 
 OWNER_ID = "424242"
 FRIEND = "friend@example.org"
@@ -192,6 +203,7 @@ class Fixture:
         with_google: bool = True,
         owner_chat_id: str = "",
         scrub: Callable[[], tuple[str, ...]] = lambda: (ACCESS_TOKEN,),
+        token_fingerprint: Callable[[], Any] | None = None,
     ) -> None:
         self.transport = FakeTransport()
         google_routes(self.transport)
@@ -215,6 +227,7 @@ class Fixture:
             store=self.store,
             scrub=scrub,
             clock=self.clock,
+            token_fingerprint=token_fingerprint,
             on_unauthorized=self._on_unauthorized,
         )
 
@@ -391,6 +404,7 @@ class ConfigTests(unittest.TestCase):
                 "owner_configured": True,
                 "allowlist_size": 2,
                 "pending": 1,
+                "token_source": {"refresh_token_fingerprint": ""},
             },
         )
         bare = Fixture(allowlist="", owner="", with_google=False).call("health")
@@ -402,6 +416,7 @@ class ConfigTests(unittest.TestCase):
                 "owner_configured": False,
                 "allowlist_size": 0,
                 "pending": 0,
+                "token_source": {"refresh_token_fingerprint": ""},
             },
         )
 
@@ -1872,6 +1887,207 @@ class TokenReplacementTests(TokenFilesTestCase):
         self.assertTrue(sent["ok"], sent)
         (request,) = self.transport.sends()
         self.assertEqual(request.headers["Authorization"], f"Bearer {ACCESS_TOKEN}")
+
+
+class TokenFingerprintTests(TokenFilesTestCase):
+    """The health field that says which refresh token the broker has loaded.
+
+    ``token_source.refresh_token_fingerprint`` is the first 12 hex characters of the
+    SHA-256 of the refresh token held in memory, or "" when none is loaded. It lets
+    the holder of a new token file see that the running broker picked it up (row 70
+    of the live Google sheet) without the broker giving out anything usable.
+    """
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.write_client()
+        self.write_token()
+        self.transport.add("GET", MESSAGES_PATH, {"messages": [{"id": "m1"}]})
+
+    def reported(self, broker: Broker) -> Any:
+        health = call(broker, "health")
+        self.assertTrue(health["ok"])
+        self.assertEqual(set(health["token_source"]), {"refresh_token_fingerprint"})
+        return health["token_source"]["refresh_token_fingerprint"]
+
+    def test_empty_before_a_load_and_set_after_it(self) -> None:
+        self.assertEqual(FINGERPRINT_CHARS, 12)
+        source = self.source()
+        self.assertEqual(source.fingerprint(), "")
+        self.assertEqual(source.access_token(), ACCESS_TOKEN)
+        value = source.fingerprint()
+        self.assertEqual(value, fingerprint_of(REFRESH_TOKEN))
+        self.assertRegex(value, r"\A[0-9a-f]{12}\Z")
+
+    def test_health_reports_it_through_build_broker(self) -> None:
+        broker = self.broker()
+        # The files are there, but nothing has been loaded yet: the field says so.
+        self.assertTrue(call(broker, "health")["google_configured"])
+        self.assertEqual(self.reported(broker), "")
+        self.assertEqual(self.transport.requests, [])
+        self.assertTrue(call(broker, "gmail.list_message_ids")["ok"])
+        self.assertEqual(self.reported(broker), fingerprint_of(REFRESH_TOKEN))
+
+    def test_it_changes_when_a_replaced_token_file_is_loaded_and_not_before(self) -> None:
+        broker = self.broker()
+        self.assertTrue(call(broker, "gmail.list_message_ids")["ok"])
+        old = self.reported(broker)
+        newer = REFRESH_TOKEN[::-1]
+        self.replace_token(newer)
+        # What was loaded, not what the file says now: health does not read the file.
+        self.assertEqual(self.reported(broker), old)
+        self.assertTrue(call(broker, "gmail.list_message_ids")["ok"])
+        self.assertEqual(self.reported(broker), fingerprint_of(newer))
+        self.assertNotEqual(fingerprint_of(newer), old)
+        self.assertEqual(self.transport.token_requests()[-1].form()["refresh_token"], [newer])
+
+    def test_reading_it_opens_no_file_and_makes_no_request(self) -> None:
+        source = self.source()
+        broker = self.broker()
+        source.access_token()
+        self.assertTrue(call(broker, "gmail.list_message_ids")["ok"])
+        requests_before = len(self.transport.requests)
+        self.replace_token(REFRESH_TOKEN[::-1])
+        with mock.patch("builtins.open", side_effect=AssertionError("a file was opened")):
+            self.assertEqual(source.fingerprint(), fingerprint_of(REFRESH_TOKEN))
+            self.assertEqual(self.reported(broker), fingerprint_of(REFRESH_TOKEN))
+        self.assertEqual(len(self.transport.requests), requests_before)
+
+    def test_a_reload_that_finds_no_usable_token_empties_it(self) -> None:
+        broker = self.broker()
+        self.assertTrue(call(broker, "gmail.list_message_ids")["ok"])
+        self.assertNotEqual(self.reported(broker), "")
+        temporary = self.directory / "token.json.new"
+        temporary.write_text(json.dumps({"refresh_token": ""}), encoding="utf-8")
+        os.replace(temporary, self.token_path)
+        self.assertEqual(call(broker, "gmail.list_message_ids")["error"]["code"], "no_token")
+        self.assertEqual(self.reported(broker), "")
+        # The broker recovers with the next good file and says which one it holds.
+        newer = "restored-" + "t7" * 12
+        self.replace_token(newer)
+        self.assertTrue(call(broker, "gmail.list_message_ids")["ok"])
+        self.assertEqual(self.reported(broker), fingerprint_of(newer))
+
+    def test_a_removed_token_file_keeps_the_fingerprint_of_what_is_still_held(self) -> None:
+        """Nothing was loaded in its place, so the answer still names the held token."""
+        broker = self.broker()
+        self.assertTrue(call(broker, "gmail.list_message_ids")["ok"])
+        self.token_path.unlink()
+        self.assertEqual(call(broker, "gmail.list_message_ids")["error"]["code"], "no_token")
+        health = call(broker, "health")
+        self.assertFalse(health["google_configured"])
+        self.assertEqual(
+            health["token_source"]["refresh_token_fingerprint"], fingerprint_of(REFRESH_TOKEN)
+        )
+
+    def test_it_never_contains_the_token_and_the_answer_holds_no_secret(self) -> None:
+        tokens = [REFRESH_TOKEN, REFRESH_TOKEN[::-1], "0123456789abcdef" * 4, "f" * 12 + "-tail"]
+        seen: set[str] = set()
+        for token in tokens:
+            with self.subTest(length=len(token)):
+                self.write_token(token)
+                broker = self.broker()
+                self.assertTrue(call(broker, "gmail.list_message_ids")["ok"])
+                health = call(broker, "health")
+                value = health["token_source"]["refresh_token_fingerprint"]
+                self.assertRegex(value, r"\A[0-9a-f]{12}\Z")
+                self.assertEqual(value, fingerprint_of(token))
+                # A digest, not a piece of the value: no part of the token is repeated.
+                self.assertNotIn(value, token)
+                self.assertNotEqual(value, token[:12])
+                self.assertNotEqual(value, token[-12:])
+                text = json.dumps(health)
+                for secret in (token, CLIENT_SECRET, BROKER_KEY, ACCESS_TOKEN):
+                    self.assertNotIn(secret, text)
+                self.assertNotIn(REDACTED, text)
+                seen.add(value)
+        self.assertEqual(len(seen), len(tokens))
+
+    def test_it_is_written_to_no_log_and_no_stream(self) -> None:
+        out, err = io.StringIO(), io.StringIO()
+        with (
+            self.assertNoLogs(level="DEBUG"),
+            contextlib.redirect_stdout(out),
+            contextlib.redirect_stderr(err),
+        ):
+            source = self.source()
+            source.access_token()
+            source.fingerprint()
+            shown = repr(source) + str(source) + repr(vars(source).keys())
+            broker = self.broker()
+            call(broker, "gmail.list_message_ids")
+            self.replace_token(REFRESH_TOKEN[::-1])
+            call(broker, "gmail.list_message_ids")
+            call(broker, "health")
+        self.assertEqual((out.getvalue(), err.getvalue()), ("", ""))
+        for value in (fingerprint_of(REFRESH_TOKEN), fingerprint_of(REFRESH_TOKEN[::-1])):
+            self.assertNotIn(value, shown)
+
+    def test_it_answers_while_a_token_refresh_is_in_flight(self) -> None:
+        """The state lock only: a slow Google never delays the status answer."""
+        entered, release = threading.Event(), threading.Event()
+        self.addCleanup(release.set)
+        source = self.source()
+        source.access_token()
+        self.replace_token(REFRESH_TOKEN[::-1])
+
+        def slow_token(request: Recorded) -> HttpResponse:
+            entered.set()
+            release.wait(10)
+            return reply({"access_token": ACCESS_TOKEN, "expires_in": 3600})
+
+        self.transport.add("POST", TOKEN_HOST, slow_token)
+        refreshing = threading.Thread(target=source.access_token)
+        refreshing.start()
+        self.addCleanup(refreshing.join, 10)
+        self.assertTrue(entered.wait(10))
+        answers: list[str] = []
+        probing = threading.Thread(target=lambda: answers.append(source.fingerprint()))
+        probing.start()
+        probing.join(2.0)
+        answered_while_refreshing = not probing.is_alive() and refreshing.is_alive()
+        release.set()
+        refreshing.join(10)
+        self.assertTrue(answered_while_refreshing)
+        # The new file was loaded before the token request went out.
+        self.assertEqual(answers, [fingerprint_of(REFRESH_TOKEN[::-1])])
+
+    def test_a_broken_or_misshapen_source_reports_empty_and_health_still_answers(self) -> None:
+        def broken() -> str:
+            raise RuntimeError("no fingerprint")
+
+        good = "0123456789ab"
+        self.assertEqual(
+            Fixture(token_fingerprint=lambda: good).call("health")["token_source"],
+            {"refresh_token_fingerprint": good},
+        )
+        for source in (
+            broken,
+            lambda: None,
+            lambda: 12,
+            lambda: b"0123456789ab",
+            lambda: "0123456789AB",
+            lambda: "0123456789a",
+            lambda: "0123456789abc",
+            lambda: "0123456789ag",
+            lambda: REFRESH_TOKEN,
+            lambda: REFRESH_TOKEN[:12],
+        ):
+            health = Fixture(token_fingerprint=source).call("health")
+            self.assertTrue(health["ok"])
+            self.assertEqual(health["token_source"], {"refresh_token_fingerprint": ""})
+
+    def test_a_broker_without_a_usable_key_does_not_report_it(self) -> None:
+        """The field is as reachable as the rest of health was, and no further."""
+        env = {
+            "A3_BROKER_KEY": "too-short",
+            "A3_GOOGLE_CLIENT_FILE": str(self.client_path),
+            "A3_GOOGLE_TOKEN_FILE": str(self.token_path),
+        }
+        broker = build_broker(env, transport=self.transport, clock=self.clock)
+        answer = call(broker, "health")
+        self.assertEqual(answer["error"]["code"], "not_configured")
+        self.assertEqual(set(answer), {"ok", "error"})
 
 
 class OperationDeadlineTests(TokenFilesTestCase):

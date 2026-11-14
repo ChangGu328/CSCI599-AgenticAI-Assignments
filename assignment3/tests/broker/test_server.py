@@ -158,6 +158,7 @@ class RoundTripTests(ServerTestCase):
                 "owner_configured": True,
                 "allowlist_size": 2,
                 "pending": 0,
+                "token_source": {"refresh_token_fingerprint": ""},
             },
         )
 
@@ -421,6 +422,22 @@ class LogTests(ServerTestCase):
         text = json.dumps(self.records)
         for value in (MAIL["subject"], MAIL["body"], FRIEND, OWNER_ID, filed["code"], *SENTINELS):
             self.assertNotIn(value, text)
+
+    def test_the_token_fingerprint_is_answered_to_a_key_holder_only_and_not_logged(self) -> None:
+        mark = "0123456789ab"
+        self.fx.broker._token_fingerprint = lambda: mark
+        self.assertEqual(self.call("health")["token_source"], {"refresh_token_fingerprint": mark})
+        # Without the key, or with a wrong one, the answer holds no such field.
+        open_route = request(self.port, "GET", "/health")
+        self.assertEqual(open_route.json(), {"ok": True})
+        for key in (None, "wrong-" + "w" * 20):
+            refused = self.post({"op": "health"}, key=key)
+            self.assertEqual(refused.status, 401)
+            self.assertNotIn(mark, refused.body.decode("utf-8"))
+            self.assertNotIn("token_source", refused.body.decode("utf-8"))
+        self.assertNotIn(mark, json.dumps(self.records))
+        for record in self.records:
+            self.assertEqual(set(record), LOG_FIELDS)
 
     def test_a_secret_sent_as_operation_name_or_echoed_as_error_code_is_not_logged(self) -> None:
         for sentinel in SENTINELS:
