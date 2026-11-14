@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-14T050343Z-owner-answers-four-m4-acceptance-questions.md",
+      "sha256": "c4a34559563a0a60524a423e0ed67a8a7e91903f167331f167deca0eac69e962"
+    }
+  ],
+  "git_commit": "86d80638c27b151ba07d629ca43b8c2c5cef5d76",
+  "id": "01794632623671462000-9f41669f1804",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner answered four M4 acceptance questions: run the carried Google clauses live now, approve the laptop run of T-SEC-19, keep drafts and calendar writes open in a tainted turn, confirm ADRs 0040 to 0044 as a whole",
+  "timestamp_utc": "2026-11-14T05:03:43.671483+00:00"
+}

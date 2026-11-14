@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-adr-snapshot-0046-owner-confirms-m4-design-20261113.md",
+      "sha256": "af032c0b242e85be1fbed3f751790ef7d877745d281d9db8b58bc533ff891df6"
+    }
+  ],
+  "git_commit": "86d80638c27b151ba07d629ca43b8c2c5cef5d76",
+  "id": "01794632623799494000-7e606b610e6d",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0046: owner confirms the M4 design and approves the M4 live runs; four agent proposals listed as not confirmed",
+  "timestamp_utc": "2026-11-14T05:03:43.799521+00:00"
+}
