@@ -607,7 +607,11 @@ class KillDuringSnapshotTests(ConcurrencyCase):
         self.assertEqual(self.memory_blob(complete_id), original)
         self.assertTrue(daemon.wait_ready())
         spool = self.runtime / "spool"
-        self.assertEqual(list(spool.iterdir()), [])
+        # The spool copies of a snapshot are removed after its manifest is uploaded,
+        # so the manifest can be visible a moment before the directory is empty.
+        self.assertTrue(
+            fakes.wait_until(lambda: not list(spool.iterdir()), 30.0, 0.005), daemon.text()
+        )
         objects_before = self.server.object_names()
 
         # A database writer holds the exclusive lock of the first SQLite file of the
