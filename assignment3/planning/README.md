@@ -66,9 +66,10 @@ not later changes.
 | [0051](decisions/0051-memory-source-plugin.md) | The source platform of a memory write is recorded by a separate plugin, `a3_memory` | accepted as an agent design; unverified inside a Hermes gateway |
 | [0052](decisions/0052-profile-and-offline-parts-of-m5-checks.md) | Synthetic profile, and which parts of T-MEM-05, T-MEM-07 and T-SEC-14 are offline | proposed; point 5 accepted by ADR 0053 |
 | [0053](decisions/0053-owner-accepts-m5-check-split.md) | Owner accepts the offline and deployed split of three M5 checks | accepted; owner decision |
-| [0054](decisions/0054-carry-forward-open-m5-clauses-and-mark.md) | Open M5 clauses carried forward; M5 marked complete after CI on the pull-request head | proposed; awaits the owner |
+| [0054](decisions/0054-carry-forward-open-m5-clauses-and-mark.md) | Open M5 clauses carried forward; M5 marked complete after CI on the pull-request head | accepted by ADR 0055 |
+| [0055](decisions/0055-owner-accepts-adr-0054-and-account-confirmations.md) | Owner accepts ADR 0054; account and hardware confirmations | accepted; owner decision |
 
-Numbers 0029, 0036 to 0039 and 0055 to 0059 are unused; 0040 to 0049 belong to
+Numbers 0029, 0036 to 0039 and 0056 to 0059 are unused; 0040 to 0049 belong to
 the M4 work unit and 0050 to 0059 to the M5 work unit. Number 0031 was taken by the router-fix
 branch, 0032, 0034 and 0035 by owner decisions and 0033 by the proposal sheet, all after M3
 finished. M2 and M3 ran in parallel, and

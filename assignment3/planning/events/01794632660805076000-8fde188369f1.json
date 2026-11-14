@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/decisions/0055-owner-accepts-adr-0054-and-account-confirmations.md",
+      "sha256": "9ac3f6afab534b7647d0b6d127a0438582b713830d2d5d2a1ddbf112e96b1553"
+    }
+  ],
+  "git_commit": "57b118a906a3567c9974d547dc979d84f4b42d11",
+  "id": "01794632660805076000-8fde188369f1",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0055: owner accepts ADR 0054 and gives the account and hardware confirmations; merge not approved",
+  "timestamp_utc": "2026-11-14T05:04:20.805097+00:00"
+}

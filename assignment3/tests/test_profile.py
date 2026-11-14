@@ -283,7 +283,7 @@ class ProfileFileTests(unittest.TestCase):
             "that stays a review item",
             "No hardware-accommodation note is included",
             "Gemma 4 E2B",
-            "still needs the owner's confirmation",
+            "The owner confirmed this",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, flat)

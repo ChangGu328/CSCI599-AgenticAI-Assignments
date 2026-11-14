@@ -222,8 +222,13 @@
   1 home path (T-MEM-07; ADR 0053 names M8 and M7 for it, and the check is
   listed under M8 only); the review half of T-SEC-14 (the owner's
   confirmations in the account inventory, the mailbox and calendar seeds that
-  M6 writes, and the repeat at M10). The owner's confirmation that no
-  hardware-accommodation note is needed (ROUTE-30) is open.
+  M6 writes, and the repeat at M10). The owner confirmed that no
+  hardware-accommodation note is needed (ROUTE-30, ADR 0055).
+- Clause list (2026-11-13): `evidence/m5-open-clauses-20261113.json` holds
+  125 clauses, 38 met and 87 open. By ADR 0054, accepted by ADR 0055, the
+  open clauses are carried forward unchanged to M6, M7, M8 and M10, and M5 is
+  marked complete with carried clauses after CI passes on the pull-request
+  head. A carried clause is not a passed clause.
 
 ## M6 Proactive features
 

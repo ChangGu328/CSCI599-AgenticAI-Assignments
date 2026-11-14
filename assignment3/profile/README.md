@@ -73,5 +73,5 @@ The full records, with the supporting phrase for each, are in `PROBES.md`.
 ## Hardware accommodation
 
 No hardware-accommodation note is included, because the owner's laptop ran
-Gemma 4 E2B in the M1 checks. This statement still needs the owner's
-confirmation.
+Gemma 4 E2B in the M1 checks. The owner confirmed this on 2026-11-13
+(ADR 0055).
