@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-adr-snapshot-0047-m4-acceptance-builds-agent-proposals-20261114.md",
+      "sha256": "0059e6165a04b6c9355001b73b68128d986574fa1db09f67a0887640c33b6180"
+    }
+  ],
+  "git_commit": "409bd45960f9eee0600612f08c585b7e9c88ebd5",
+  "id": "01794649815986865000-7f4401e28599",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0047: agent proposals built during the M4 acceptance work (reply text, guard log, admin gate, baseline, send-path scan, broker fingerprint); not owner-confirmed; the count reading of T-SEC-19 is an open owner question",
+  "timestamp_utc": "2026-11-14T09:50:15.986880+00:00"
+}

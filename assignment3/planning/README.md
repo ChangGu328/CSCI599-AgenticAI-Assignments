@@ -61,12 +61,14 @@ not later changes.
 | [0033](decisions/0033-open-m1-m3-decisions-proposals.md) | Open M1 to M3 decisions, proposals for the owner (items T1 to T4 and D1 to D10) | proposed; every item awaits the owner |
 | [0034](decisions/0034-owner-accepts-adr-0033-recommendations.md) | Owner accepts the 14 recommendations of ADR 0033 as a group | accepted; owner decision |
 | [0035](decisions/0035-carry-forward-open-m1-m3-clauses-and-mark.md) | Open M1 to M3 clauses carried forward unchanged; M1 to M3 marked complete with carried clauses | accepted; owner decision, the mapping is the agent's proposal |
-| [0040](decisions/0040-send-approval-by-owner-telegram-command.md) | A send happens only from the owner's Telegram command | agent proposal, built on the M4 branch; not confirmed by the owner |
-| [0041](decisions/0041-google-broker-process.md) | Google broker as a separate loopback process | agent proposal, built on the M4 branch; not confirmed by the owner |
-| [0042](decisions/0042-injection-defense-taint-scan-redaction.md) | Injection defense by turn taint, pattern scan and redaction | agent proposal, built on the M4 branch; not confirmed by the owner |
-| [0043](decisions/0043-security-baseline-config-and-tool-surface.md) | Security baseline configuration, tool surface and open dependencies | agent proposal, built on the M4 branch; not confirmed by the owner |
-| [0044](decisions/0044-m4-as-built-typed-confirm-paged-review.md) | M4 as built: typed confirmation, paged review, owner chat rule and review fixes | agent proposal, built on the M4 branch; not confirmed by the owner |
-| [0045](decisions/0045-taint-carry-defaults-to-one-turn.md) | Taint carry defaults to one turn | accepted; the value 1 is the owner's decision, the handling of unset or unreadable values is the agent's |
+| [0040](decisions/0040-send-approval-by-owner-telegram-command.md) | A send happens only from the owner's Telegram command | agent proposal, built on the M4 branch; confirmed by the owner as a whole in ADR 0046 |
+| [0041](decisions/0041-google-broker-process.md) | Google broker as a separate loopback process | agent proposal, built on the M4 branch; confirmed by the owner as a whole in ADR 0046 |
+| [0042](decisions/0042-injection-defense-taint-scan-redaction.md) | Injection defense by turn taint, pattern scan and redaction | agent proposal, built on the M4 branch; confirmed by the owner as a whole in ADR 0046 |
+| [0043](decisions/0043-security-baseline-config-and-tool-surface.md) | Security baseline configuration, tool surface and open dependencies | agent proposal, built on the M4 branch; confirmed by the owner as a whole in ADR 0046 |
+| [0044](decisions/0044-m4-as-built-typed-confirm-paged-review.md) | M4 as built: typed confirmation, paged review, owner chat rule and review fixes | agent proposal, built on the M4 branch; confirmed by the owner as a whole in ADR 0046 |
+| [0045](decisions/0045-taint-carry-defaults-to-one-turn.md) | Taint carry defaults to one turn | accepted; the value 1 is the owner's decision, the handling of unset or unreadable values was the agent's proposal, confirmed in ADR 0046 |
+| [0046](decisions/0046-owner-confirms-m4-design-and-approves-live-runs.md) | Owner confirms the M4 design and approves the live runs | points 1 to 4 are owner decisions; points 5 to 8 are agent proposals, not confirmed by the owner |
+| [0047](decisions/0047-m4-acceptance-builds-agent-proposals.md) | Agent proposals built during the M4 acceptance work | agent proposals, built on the M4 branch; not confirmed by the owner; point 9 is an open owner question |
 
 Numbers 0029 and 0036 to 0039 are unused. Numbers 0040 to 0049 belong to M4 and 0050 to 0059 to M5. Number 0031 was taken by the router-fix
 branch, 0032, 0034 and 0035 by owner decisions and 0033 by the proposal sheet, all after M3
