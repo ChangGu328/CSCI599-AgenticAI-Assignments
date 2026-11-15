@@ -300,11 +300,9 @@ class World:
 
     def close(self) -> None:
         if self.process is not None and self.process.poll() is None:
-            try:
-                os.killpg(self.process.pid, signal.SIGKILL)
-            except OSError:
-                pass
-            self.process.wait(timeout=5)
+            # SIGTERM first: the supervisor then stops its helpers, which run in sessions of
+            # their own and would outlive a SIGKILL of its process group.
+            self.stop(timeout=40.0)
         self.secret_manager.stop()
         self.gcs.stop()
         if self.storage is not self.gcs:

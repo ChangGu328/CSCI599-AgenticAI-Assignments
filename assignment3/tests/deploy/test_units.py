@@ -77,6 +77,41 @@ class FakeGcp:
         return SecretValue("missing")
 
 
+class HeartbeatGcp(FakeGcp):
+    def __init__(self) -> None:
+        super().__init__(b'{"enabled": false}')
+        self.created: list[tuple[str, str, bytes]] = []
+
+    def create_object(self, bucket: str, name: str, data: bytes) -> str:
+        self.created.append((bucket, name, data))
+        return "ok" if len(self.created) == 1 else "unavailable"
+
+
+class HeartbeatTests(unittest.TestCase):
+    """ADR 0074: one heartbeat line and one create-only bucket object per beat."""
+
+    def test_a_beat_writes_a_line_and_an_object_with_the_boot_id_and_statuses(self) -> None:
+        out = io.StringIO()
+        gcp = HeartbeatGcp()
+        sup = Supervisor(config.load({"A3_STATE_BUCKET": "b"}), Log(out), gcp=gcp)  # type: ignore[arg-type]
+        sup.heartbeat()
+        sup.heartbeat()
+        lines = [json.loads(line) for line in out.getvalue().splitlines()]
+        beats = [line for line in lines if line["kind"] == "heartbeat"]
+        self.assertEqual(len(beats), 2)
+        record = beats[0]["heartbeat"]
+        self.assertEqual(record["bootId"], sup.log.boot_id)
+        self.assertIn("uptimeSeconds", record)
+        self.assertEqual(set(record["dependencies"]), set(health.FAULT_DEPENDENCIES))
+        bucket, name, data = gcp.created[0]
+        self.assertEqual(bucket, "b")
+        self.assertTrue(name.startswith("evidence/heartbeat/"))
+        self.assertTrue(name.endswith(f"-{sup.log.boot_id}.json"))
+        self.assertEqual(json.loads(data)["bootId"], sup.log.boot_id)
+        failures = [line for line in lines if line["kind"] == "heartbeat_object_failed"]
+        self.assertEqual(len(failures), 1)
+
+
 class PlannedRestartTests(unittest.TestCase):
     def test_an_enabled_switch_past_its_slot_starts_a_clean_planned_restart(self) -> None:
         out = io.StringIO()

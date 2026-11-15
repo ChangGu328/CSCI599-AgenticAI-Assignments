@@ -2,9 +2,10 @@
 
 The access token comes from the metadata server of the instance and is cached in memory
 until shortly before it expires. Secrets are read with the Secret Manager REST API; the
-restart switch object is read with the Cloud Storage JSON API. Nothing here writes to
-Google Cloud: the state sync daemon stays the only writer of the bucket (ADR 0050). Every
-call has a timeout and returns an outcome instead of raising.
+restart switch object is read with the Cloud Storage JSON API. The one write is
+``create_object``: a create-only heartbeat object under the evidence prefix of the bucket
+(ADR 0074); the state prefix keeps its single writer, the state sync daemon (ADR 0050).
+Every call has a timeout and returns an outcome instead of raising.
 """
 
 from __future__ import annotations
@@ -169,6 +170,33 @@ class Gcp:
         return SecretValue("ok", value, version, created)
 
     # --- Cloud Storage (read only) ---
+
+    def create_object(self, bucket: str, name: str, data: bytes) -> str:
+        """Create one object that must not exist yet (``ifGenerationMatch=0``).
+
+        Returns ``ok``, ``exists``, ``no_bucket``, ``no_token`` or ``unavailable``.
+        """
+        if not bucket:
+            return "no_bucket"
+        token = self.token()
+        if token is None:
+            return "no_token"
+        url = (
+            f"{self._gcs}/upload/storage/v1/b/{urllib.parse.quote(bucket, safe='')}/o"
+            f"?uploadType=media&ifGenerationMatch=0&name={urllib.parse.quote(name, safe='')}"
+        )
+        request = urllib.request.Request(
+            url,
+            data=data,
+            method="POST",
+            headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
+        )
+        status, _ = self._open(request, self._timeout)
+        if status == 200:
+            return "ok"
+        if status == 412:
+            return "exists"
+        return "unavailable"
 
     def read_object(self, bucket: str, name: str) -> tuple[str, bytes]:
         """``("ok", body)``, ``("missing", b"")`` or ``(<reason>, b"")``."""

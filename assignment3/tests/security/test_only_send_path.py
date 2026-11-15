@@ -780,6 +780,10 @@ NOT_HOSTS: dict[str, str] = {
     "ts-up.key": "file name of the short-lived key file that tailscale up reads",
     "127.0.0.1:1055": "default address of the SOCKS5 listener of tailscaled, on loopback",
     "uv.lock": "file name of the Hermes lockfile, hashed for the version line of the supervisor",
+    "cpu.stat": "file name of the cgroup CPU counters that the supervisor reads (T-DEP-01)",
+    "memory.current": "file name of the cgroup memory counter that the supervisor reads",
+    "memory.max": "file name of the cgroup memory limit that the supervisor reads",
+    "memory.peak": "file name of the cgroup peak memory that the supervisor reads",
     "daily-sweep.json": (
         "file name of the notes of the watcher's sweep of missed daily slots in the plugin "
         "data directory"
@@ -791,6 +795,16 @@ CONFIG_FILE_HOSTS: dict[str, str] = {
         "document type address in the header of the launchd property list template; "
         "nothing connects to it"
     ),
+    # M7: the Dockerfile and the attribution manifest. Build-time downloads and the
+    # documentation addresses of attribution lines; the running instance connects to none.
+    "github.com": "the Hermes clone at build time, and source addresses of attribution lines",
+    "sqlite.org": "the SQLite source download at build time, checked by its SHA-256",
+    "sources.buildroot.net": "the mirror of the SQLite source at build time, same checksum",
+    "tailscale.com": "documentation address in an attribution line",
+    "cloud.google.com": "documentation address in an attribution line",
+    "developers.google.com": "documentation address in an attribution line",
+    "docs.tavily.com": "documentation address in an attribution line",
+    "open-meteo.com": "documentation address in an attribution line",
 }
 DOCUMENT_SUFFIXES: tuple[str, ...] = (".md",)
 
@@ -1229,6 +1243,7 @@ LIBRARY_USES: dict[str, frozenset[str]] = {
     "math": frozenset({"ceil", "isfinite", "nan"}),
     "os": frozenset(
         {
+            "cpu_count",
             "O_APPEND",
             "O_CLOEXEC",
             "O_CREAT",

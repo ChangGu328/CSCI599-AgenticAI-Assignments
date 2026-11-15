@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from a3_assistant import isolation
-from a3_supervisor import health, home
+from a3_supervisor import health, home, resources
 from a3_supervisor.children import Child, ChildSpec, child_env, command, run_once, stop_process
 from a3_supervisor.config import OWNER_SETTING_KEYS, SECRET_NAMES, Settings
 from a3_supervisor.gcp import Gcp, SecretValue
@@ -178,6 +178,7 @@ class Supervisor:
         self.web: WebServer | None = None
         self.received_signal: str | None = None
         self.transition_lock = threading.Lock()
+        self._heartbeat_object_ok = True
 
     # ------------------------------------------------------------------ helpers
 
@@ -815,26 +816,76 @@ class Supervisor:
             self.planned.set()
             self.stop_event.set()
 
+    def heartbeat(self) -> None:
+        """One heartbeat (ADR 0074, TEST_PLAN Section 13): a ``heartbeat`` log line and one
+        create-only object under the evidence prefix, each with the uptime, the boot id and
+        the status of every dependency. A failed object write is logged on its first failure
+        after a success and never stops the loop."""
+        payload = self.health_payload()
+        moment = time.time()
+        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(moment))
+        record: dict[str, Any] = {
+            "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(moment)),
+            "bootId": self.log.boot_id,
+            "buildId": self.s.build_id,
+            "imageDigest": self.s.image_digest or None,
+            "uptimeSeconds": payload["uptimeSeconds"],
+            "status": payload["status"],
+            "chatAvailable": (payload.get("chat") or {}).get("available"),
+            "dependencies": {
+                name: entry.get("status") for name, entry in payload["dependencies"].items()
+            },
+            "processes": {
+                name: (info or {}).get("state") for name, info in payload["processes"].items()
+            },
+            "restartSwitch": (payload.get("restartSwitch") or {}).get("state"),
+            "googleTokenCreated": (payload["dependencies"].get("google") or {}).get("tokenCreated"),
+            "memoryCurrentBytes": (payload.get("resources") or {}).get("memoryCurrentBytes"),
+            "cpuUsageSeconds": (payload.get("resources") or {}).get("cpuUsageSeconds"),
+        }
+        self.log.emit("heartbeat", heartbeat=record)
+        name = f"{self.s.heartbeat_prefix}/{stamp[:8]}/{stamp}-{self.log.boot_id}.json"
+        outcome = self.gcp.create_object(
+            self.s.bucket, name, json.dumps(record, sort_keys=True).encode("ascii")
+        )
+        if outcome != "ok" and self._heartbeat_object_ok:
+            self.log.emit("heartbeat_object_failed", "WARNING", outcome=outcome)
+        self._heartbeat_object_ok = outcome == "ok"
+
+    def log_resources(self) -> None:
+        """One ``resources`` line: memory and CPU of the container, numbers only (T-DEP-01)."""
+        self.log.emit(
+            "resources",
+            uptimeSeconds=round(time.monotonic() - self.started_mono, 1),
+            facts=resources.snapshot(),
+        )
+
     def watch(self) -> None:
         s = self.s
         due = {
             "health": 0.0,
             "secrets": time.monotonic() + s.secret_refresh_seconds,
             "control": 0.0,
+            "resources": 0.0,
+            "heartbeat": 0.0,
         }
         periods = {
             "health": s.health_poll_seconds,
             "secrets": s.secret_refresh_seconds,
             "control": s.control_poll_seconds,
+            "resources": s.resources_log_seconds,
+            "heartbeat": s.heartbeat_seconds,
         }
         actions = {
             "health": self.poll,
             "secrets": self.refresh_secrets,
             "control": self.poll_control,
+            "resources": self.log_resources,
+            "heartbeat": self.heartbeat,
         }
         while not self.stop_event.is_set():
             now = time.monotonic()
-            for name in ("health", "secrets", "control"):
+            for name in ("health", "secrets", "control", "resources", "heartbeat"):
                 if now >= due[name]:
                     try:
                         actions[name]()
@@ -873,6 +924,7 @@ class Supervisor:
             },
             "secrets": snapshot.get("secrets", {}),
             "restartSwitch": snapshot.get("restart_switch", Switch("missing").describe()),
+            "resources": resources.snapshot(),
         }
 
     # ------------------------------------------------------------------ run

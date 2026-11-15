@@ -39,6 +39,9 @@ DEFAULTS: dict[str, str] = {
     "A3_CONTROL_POLL_SECONDS": "60",
     "A3_SECRET_REFRESH_SECONDS": "300",
     "A3_HEALTH_POLL_SECONDS": "15",
+    "A3_RESOURCES_LOG_SECONDS": "600",
+    "A3_HEARTBEAT_SECONDS": "60",
+    "A3_HEARTBEAT_PREFIX": "evidence/heartbeat",
     "A3_HTTP_TIMEOUT_SECONDS": "10",
     "A3_ALIGN_GATEWAY_START": "1",
     "A3_TAILSCALE_HOSTNAME": "csci599-a3",
@@ -115,6 +118,9 @@ class Settings:
     control_poll_seconds: float
     secret_refresh_seconds: float
     health_poll_seconds: float
+    resources_log_seconds: float
+    heartbeat_seconds: float
+    heartbeat_prefix: str
     http_timeout_seconds: float
     align_gateway_start: bool
     tailscale_hostname: str
@@ -257,6 +263,9 @@ def load(env: Mapping[str, str] | None = None) -> Settings:
         control_poll_seconds=reader.number("A3_CONTROL_POLL_SECONDS", 0.05, 3600.0),
         secret_refresh_seconds=reader.number("A3_SECRET_REFRESH_SECONDS", 0.05, 86400.0),
         health_poll_seconds=reader.number("A3_HEALTH_POLL_SECONDS", 0.05, 3600.0),
+        resources_log_seconds=reader.number("A3_RESOURCES_LOG_SECONDS", 1.0, 86400.0),
+        heartbeat_seconds=reader.number("A3_HEARTBEAT_SECONDS", 0.05, 3600.0),
+        heartbeat_prefix=reader.text("A3_HEARTBEAT_PREFIX").strip("/"),
         http_timeout_seconds=reader.number("A3_HTTP_TIMEOUT_SECONDS", 0.1, 120.0),
         align_gateway_start=reader.flag("A3_ALIGN_GATEWAY_START"),
         tailscale_hostname=reader.text("A3_TAILSCALE_HOSTNAME"),

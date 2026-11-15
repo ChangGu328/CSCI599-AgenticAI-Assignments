@@ -1,6 +1,6 @@
 {
  "schema": "a3-attribution-manifest-v1",
- "description": "Every file of this assignment that starts with an attribution line '# Adapted from <source> - <rationale>' (ADR 0025: space, ASCII hyphen, space). Checked by tests/test_attribution_manifest.py (T-INT-01). The Process Log lists the same files (owed at M10, written by the owner).",
+ "description": "Every file of this assignment that starts with an attribution line '# Adapted from <source> - <rationale>' (ADR 0025: space, ASCII hyphen, space). Checked by tests/test_attribution_manifest.py (T-INT-01). The Process Log lists the same files (owed at M10, written by the owner). A source may be written as a prefix of the address in the header.",
  "entries": [
   {
    "path": "Dockerfile",
@@ -34,7 +34,7 @@
   },
   {
    "path": "src/a3_broker/google.py",
-   "source": "https://developers.google.com/identity/protocols/oauth2/web-server#offline; https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send",
+   "source": "https://developers.google.com/identity/protocols/oauth2/web-server#offline; https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages",
    "kind": "documentation"
   },
   {
