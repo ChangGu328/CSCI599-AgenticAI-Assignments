@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-window-normal-use-script-20261115.md",
+      "sha256": "6f94e0a838d39db7c936cdb8a1016d25498e53da793bcb51e24114d7c885f908"
+    }
+  ],
+  "git_commit": "5caae3923372a2001b0927203fbe32fa9c453216",
+  "id": "01794737336986355000-c6aaf54d9ac1",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Fixed normal-use script for the 48-hour window (TEST_PLAN Section 13): 4 Telegram and 4 web UI turns per window day with synthetic content, every skill covered, plus the second-account Telegram check; fixed at 2026-11-15T10:07:07Z",
+  "timestamp_utc": "2026-11-15T10:08:56.986367+00:00"
+}

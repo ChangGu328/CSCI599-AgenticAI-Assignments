@@ -1,0 +1,24 @@
+{
+ "schema": "a3-record-time-corrections-v1",
+ "milestone": "M7",
+ "what": "Corrections of time fields in M7 records that were written as estimates instead of clock readings. The records themselves stay unchanged (they are hashed by events or snapshotted); this file supersedes their time fields (AGENTS.md: a correction adds a superseding record).",
+ "found_utc": "2026-11-15T09:59:00Z",
+ "found_how": "date -u returned 2026-11-15T09:59:00Z while ADR 0075 and the acceptance record already stated later times; every M7 record time ending in :00 was then compared with Git commit times and event timestamps",
+ "bounds_sources": "first commit time of each ADR file (git log --diff-filter=A), commit 9f12538 at 2026-11-15T09:52:34Z, and the timestamp_utc of the event that hashed each file",
+ "corrections": [
+  {"record": "planning/decisions/0073-m7-derp-path-and-fixed-sqlite.md", "field": "Captured at (UTC)", "stated": "2026-11-15T08:20:00Z", "problem": "later than the file's first commit", "bound": "written at or before 2026-11-15T08:16:46Z (first commit 297c1fb)"},
+  {"record": "planning/decisions/0075-carry-forward-open-m7-clauses-and-mark.md (and its snapshot planning/evidence/m7-adr-snapshot-0075-carry-forward-open-m7-clauses-20261115.md)", "field": "Captured at (UTC)", "stated": "2026-11-15T10:15:00Z", "problem": "a future time when written", "bound": "written at or before 2026-11-15T09:51:14Z (decision event 01794736274564751000-60e6e0cfe5cf)"},
+  {"record": "planning/evidence/m7-acceptance-20261115.json", "field": "recorded_at_utc", "stated": "2026-11-15T10:05:00Z", "problem": "a future time when written", "bound": "final content at or before 2026-11-15T09:51:55Z (verification event 01794736315971134000-595fb4822362)"},
+  {"record": "planning/evidence/m7-deployed-checks-20261115.json", "field": "recorded_at_utc", "stated": "2026-11-15T09:45:00Z", "problem": "an approximation; the last edit was made after it", "bound": "final content at or before 2026-11-15T09:51:41Z (verification event 01794736301343590000-966cbe059798)"},
+  {"record": "planning/decisions/0070-m7-deployment-design.md", "field": "Captured at (UTC)", "stated": "2026-11-15T07:02:00Z", "problem": "an approximation (round minute), consistent with the bound", "bound": "written at or before 2026-11-15T07:37:47Z (first commit 2f488d2)"},
+  {"record": "planning/decisions/0071-m7-re-decisions-broker-user-secrets-memory-plugin.md", "field": "Captured at (UTC)", "stated": "2026-11-15T07:05:00Z", "problem": "an approximation (round minute), consistent with the bound", "bound": "written at or before 2026-11-15T07:37:47Z (first commit 2f488d2)"},
+  {"record": "planning/decisions/0072-owner-pre-approves-m7-and-minimal-checks.md", "field": "Captured at (UTC)", "stated": "2026-11-15T07:06:00Z", "problem": "an approximation (round minute), consistent with the bound", "bound": "written at or before 2026-11-15T07:37:36Z (its snapshot's decision event)"},
+  {"record": "planning/decisions/0074-start-the-window-on-the-frozen-m7-candidate.md", "field": "Captured at (UTC)", "stated": "2026-11-15T08:50:00Z", "problem": "an approximation (round minute), consistent with the bound", "bound": "written at or before 2026-11-15T08:56:55Z (first commit b237542)"}
+ ],
+ "not_affected": [
+  "The window start 2026-11-15T09:20:57Z was read from the clock at the moment of start (date -u), as Section 13 requires.",
+  "Prompt record capture times of M7 are clock readings.",
+  "Times inside evidence that come from Cloud Logging, gcloud or HTTP replies are tool outputs, not estimates."
+ ],
+ "rule_for_the_rest_of_the_work": "Every Captured at and recorded_at field is read from date -u at the moment of writing."
+}

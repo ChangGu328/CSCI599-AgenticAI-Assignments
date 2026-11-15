@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-record-time-corrections-20261115.json",
+      "sha256": "518f89b1f0925827826c505014a8c0f6eb46f1633995667716e1c9a686c79045"
+    }
+  ],
+  "git_commit": "5caae3923372a2001b0927203fbe32fa9c453216",
+  "id": "01794737337032166000-a0c108ee6fc3",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Correction: several M7 record time fields were estimates; ADR 0073 states a capture time later than its first commit, and ADR 0075 and the M7 acceptance record state times later than the clock; true bounds from commit and event times supersede those fields; the hashed records stay unchanged",
+  "timestamp_utc": "2026-11-15T10:08:57.032178+00:00"
+}
