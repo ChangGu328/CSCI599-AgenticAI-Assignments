@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "695ee2fd4b68fba4b0aa0a2f14e428b242d742fc",
+  "id": "01794733623850135000-e1ea408cbc1c",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Added the M8 grader-task runner for GT-01 to GT-26 with laptop-on and laptop-off labels and owner prompts for the Telegram, mailbox and calendar steps, with offline tests (commit 3f9c266); nothing ran live",
+  "timestamp_utc": "2026-11-15T09:07:03.850151+00:00"
+}

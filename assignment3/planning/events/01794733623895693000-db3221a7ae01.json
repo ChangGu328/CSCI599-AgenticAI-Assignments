@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "695ee2fd4b68fba4b0aa0a2f14e428b242d742fc",
+  "id": "01794733623895693000-db3221a7ae01",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Added the M8 routing log command adapted from the instructor's routing_log.sh with an offline T-ROUTE-18 checker, and the timed 16-step video dry run (T-VID-01), with offline tests (commit 695ee2f); nothing ran live",
+  "timestamp_utc": "2026-11-15T09:07:03.895706+00:00"
+}

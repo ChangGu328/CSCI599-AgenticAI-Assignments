@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "695ee2fd4b68fba4b0aa0a2f14e428b242d742fc",
+  "id": "01794733623804639000-e98700241ec1",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Added the M8 fault drills (44 cells, T-REL-01), the restart drill (T-REL-05), the shared helpers, their procedures and the serial run plan, with offline tests against labelled test doubles (commit d369f07); nothing ran live",
+  "timestamp_utc": "2026-11-15T09:07:03.804658+00:00"
+}

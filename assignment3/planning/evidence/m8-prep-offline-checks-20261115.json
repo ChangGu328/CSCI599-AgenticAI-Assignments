@@ -1,0 +1,42 @@
+{
+  "milestone": "M8 (preparation; M8 is not marked and not approved)",
+  "what": "The T-DOC-03 commands run on the M8 preparation tree before its commits: ruff, format check, strict mypy, pytest and unittest under the project interpreter",
+  "branch": "a3/m8-deployed-acceptance",
+  "head": "695ee2f",
+  "head_note": "The checks ran on the working tree whose content became commits 9d24724, d369f07, 3f9c266 and 695ee2f (on top of dcdebf9); no tracked file changed between the start of the checks and those commits. This evidence file and its events were added after them in the next commit.",
+  "run_utc": {
+    "started": "2026-11-15T08:56:58Z",
+    "finished": "2026-11-15T09:05:55Z"
+  },
+  "where": "owner laptop, macOS, Python 3.14.7 from the project environment (uv run --frozen)",
+  "checks": [
+    {"command": "uv run --frozen ruff check .", "exit": 0, "result": "All checks passed!"},
+    {"command": "uv run --frozen ruff format --check .", "exit": 0, "result": "311 files already formatted"},
+    {"command": "uv run --frozen mypy", "exit": 0, "result": "Success: no issues found in 152 source files"},
+    {"command": "uv run --frozen pytest -q", "exit": 0, "result": "3135 passed, 8 skipped, 202749 subtests passed in 264.64s"},
+    {"command": "uv run --frozen python -m unittest discover -s tests -p test_*.py", "exit": 0, "result": "Ran 3143 tests in 253.100s, OK (skipped=8)"}
+  ],
+  "new_files_tested": [
+    "scripts/m8_common.py", "scripts/m8_fault_drills.py", "scripts/m8_restart_drill.py",
+    "scripts/m8_grader_tasks.py", "scripts/m8_routing_log.py", "scripts/m8_video_timer.py",
+    "tests/m8_doubles.py", "tests/test_m8_common.py", "tests/test_m8_fault_drills_script.py",
+    "tests/test_m8_restart_drill_script.py", "tests/test_m8_grader_tasks_script.py",
+    "tests/test_m8_routing_log_script.py", "tests/test_m8_video_timer_script.py"
+  ],
+  "existing_file_changed": {
+    "path": "tests/security/test_only_send_path.py",
+    "change": "append-only registration of the six M8 developer tools (DEVELOPER_TOOLS, TOOL_EXEMPTIONS, TOOL_IMPORTS, TOOL_HOSTS), in commit 9d24724 alone",
+    "authority": "allowed by the coordinating session (planning/prompts/2026-11-15T082208Z-coordinator-allows-registering-m8-tools-in-send-path-scan.md); not stated by the owner",
+    "grading_risk": "a reader may see a security scan widened; it is widened only for listed developer tools, and scripts/ is not in the image build context"
+  },
+  "review": "The coordinating agent reviewed the two delegated parts before accepting them (attribution line, fixed-name loading of m8_common, task definitions against TEST_PLAN Section 16, the generated routing log command) and fixed one long line that a file-level lint exemption hid; its own drill runner was self-reviewed, which found and fixed a defect (the F10 crafted snapshot ids were recomputed between upload and restore) and added a test for it.",
+  "not_done": [
+    "No live run of any M8 tool against the instance, Cloud Logging, Secret Manager, the laptop, Google or Telegram.",
+    "No CI run: this branch was not pushed (a push, a pull request and a merge need the owner's approval).",
+    "No Gitleaks scan: it is required before a push, and nothing was pushed."
+  ],
+  "notes": [
+    "The system python3 of the laptop is 3.13.7; the delegated agents also ran their own test files under it with unittest and they passed. The unittest result above is from the project interpreter, as CI runs it.",
+    "Every server, command answer and clock in the new tests is a labelled test double; the tests show what the tools compute from such answers, not how the deployed instance behaves."
+  ]
+}
