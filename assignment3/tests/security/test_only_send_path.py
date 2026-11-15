@@ -452,6 +452,31 @@ DEVELOPER_TOOLS: dict[str, str] = {
         "operator endpoint and a dummy model, all on loopback; it counts the requests of the "
         "fake Google by kind and writes no send operation"
     ),
+    "scripts/m8_common.py": (
+        "shared helpers of the M8 deployed-acceptance tools (ADR 0080): runs gcloud commands "
+        "and, with the operator's flag, osascript, open and tailscale on the laptop, through "
+        "one Runner that is DRY_RUN by default; plain HTTP requests to the instance; JSON-lines "
+        "records with the held keys redacted; no broker client"
+    ),
+    "scripts/m8_fault_drills.py": (
+        "M8 fault drills on the deployed instance (T-REL-01): plans and runs the 44 cells "
+        "through m8_common; its F08 helper long-polls the Telegram getUpdates API with the "
+        "owner's token and confirms no update"
+    ),
+    "scripts/m8_restart_drill.py": (
+        "M8 restart drill on the deployed instance (T-REL-05) through m8_common"
+    ),
+    "scripts/m8_grader_tasks.py": (
+        "M8 grader-task runner (GT-01 to GT-26) over the public chat API through m8_common; "
+        "the tasks ask for drafts only and the tool never approves a send"
+    ),
+    "scripts/m8_routing_log.py": (
+        "M8 routing log command of video step 10 (T-ROUTE-18) and its offline checker, "
+        "through m8_common"
+    ),
+    "scripts/m8_video_timer.py": (
+        "M8 timed video dry run (T-VID-01): records the operator's key presses; no network"
+    ),
 }
 # What each tool may do beyond service code. Nothing here lets a tool import a mail
 # library, name the Gmail API, name a mail program or pass a mail deliver target.
@@ -478,6 +503,17 @@ TOOL_EXEMPTIONS: dict[str, dict[str, str]] = {
             "commands of a3_state"
         ),
     },
+    "scripts/m8_common.py": {
+        STARTS_PROGRAMS: (
+            "its Runner runs gcloud, and with the operator's flag osascript, open and tailscale "
+            "on the laptop; DRY_RUN unless --live and --confirm are given"
+        ),
+    },
+    "scripts/m8_fault_drills.py": {},
+    "scripts/m8_restart_drill.py": {},
+    "scripts/m8_grader_tasks.py": {},
+    "scripts/m8_routing_log.py": {},
+    "scripts/m8_video_timer.py": {},
 }
 # Modules outside the standard library and the service packages that a tool may load.
 TOOL_IMPORTS: dict[str, dict[str, str]] = {
@@ -494,11 +530,32 @@ TOOL_IMPORTS: dict[str, dict[str, str]] = {
         ),
         "tests": "the labeled fake Google of tests/security/harness.py, for its broker child",
     },
+    "scripts/m8_fault_drills.py": {
+        "m8_common": "the shared helpers of the M8 tools, by fixed name from scripts/"
+    },
+    "scripts/m8_restart_drill.py": {
+        "m8_common": "the shared helpers of the M8 tools, by fixed name from scripts/"
+    },
+    "scripts/m8_grader_tasks.py": {
+        "m8_common": "the shared helpers of the M8 tools, by fixed name from scripts/"
+    },
+    "scripts/m8_routing_log.py": {
+        "m8_common": "the shared helpers of the M8 tools, by fixed name from scripts/"
+    },
+    "scripts/m8_video_timer.py": {
+        "m8_common": "the shared helpers of the M8 tools, by fixed name from scripts/"
+    },
 }
 # Hosts that only a developer tool writes.
 TOOL_HOSTS: dict[str, dict[str, str]] = {
     LIVE_GOOGLE_TOOL: {
         "accounts.google.com": "OAuth consent page that the owner opens in a browser"
+    },
+    "scripts/m8_fault_drills.py": {
+        "api.telegram.org": (
+            "Telegram Bot API: the second getUpdates consumer of fault drill F08, run by the "
+            "owner with the production token"
+        )
     },
 }
 # Files that can start a program or configure one that does.
