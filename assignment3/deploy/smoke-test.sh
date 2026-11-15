@@ -4,8 +4,8 @@
 # The container starts with no Google Cloud access at all: the metadata server address is a
 # closed loopback port, so no token, no secret and no bucket. It must still answer / and
 # /health with HTTP 200, refuse chat with HTTP 503 "chat unavailable", run as a non-root
-# user, log the isolation report and the version line, and stop within 45 s of SIGTERM with
-# exit status 0 and its shutdown line. The log goes to /workspace/smoke.log.
+# user, log the isolation report and a version line that names Hermes v0.22.7, and stop
+# within 45 s of SIGTERM with exit status 0 and its shutdown line. The log goes to /workspace/smoke.log.
 #
 # Usage: smoke-test.sh <image>
 set -u
@@ -66,8 +66,11 @@ for kind in isolation_report version boot_complete shutdown_begin shutdown_compl
   echo "${kind}_lines=$(grep -c "\"kind\": \"$kind\"" /workspace/smoke.log)"
 done
 grep -o '"kind": "[a-z_]*"' /workspace/smoke.log | sort | uniq -c
+version_line=$(grep '"kind": "version"' /workspace/smoke.log | grep -o '"hermes": "[^"]*"' | head -n 1)
+echo "version_line=$version_line"
 
 test "$ok" = 1 \
   && test "$code" = 0 \
   && grep -q '"kind": "shutdown_complete"' /workspace/smoke.log \
+  && case "$version_line" in *"Hermes Agent v0.22.7"*) true ;; *) false ;; esac \
   && case "$chat" in 503*) true ;; *) false ;; esac

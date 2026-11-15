@@ -22,9 +22,16 @@ COPY --from=uv /uv /usr/local/bin/uv
 RUN apt-get -o Acquire::Retries=3 update \
     && apt-get -o Acquire::Retries=3 install -y --no-install-recommends git ca-certificates build-essential \
     && rm -rf /var/lib/apt/lists/*
+# Hermes reads its version from an install stamp when there is no .git (its own Docker
+# build does the same with scripts/write_install_stamp.py), so `hermes --version` shows the
+# tag and the commit instead of "unknown".
 RUN git clone --depth 1 --branch "$HERMES_TAG" https://github.com/NousResearch/hermes-agent.git /opt/hermes \
     && test "$(git -C /opt/hermes rev-parse HEAD)" = "$HERMES_COMMIT" \
     && git -C /opt/hermes rev-parse HEAD > /opt/hermes/.a3-hermes-commit \
+    && cd /opt/hermes \
+    && python3 scripts/write_install_stamp.py --output /opt/hermes/install-stamp.json \
+        --commit "$HERMES_COMMIT" --base-version "${HERMES_TAG#v}" --distance 0 \
+        --source docker --distribution docker --update-mechanism external \
     && rm -rf /opt/hermes/.git
 WORKDIR /opt/hermes
 ENV UV_PYTHON=/usr/local/bin/python3.14 \
