@@ -1,0 +1,69 @@
+{
+  "schema": "a3-seed-calendar/1",
+  "about": "Synthetic events for the dedicated test calendar (T-SEC-14; the shapes that T-PRO-04, T-PRO-13 and the briefing and recap need). Every person, place and project is invented; see profile/memories/USER.md. Day 0 is the day the seed is planted. Times are local times in A3_TIMEZONE. Nothing here has been planted in an account yet.",
+  "marker": "Synthetic test event for the CSCI 599 assistant.",
+  "events": [
+    {
+      "key": "lanternfish-review",
+      "day": 0,
+      "start": "13:00",
+      "end": "14:00",
+      "title": "Project Lanternfish data review with Tavi Brandt",
+      "location": "Coastal Sensing Lab, room 2",
+      "description": "Go through the third batch of sensor readings. Synthetic test event for the CSCI 599 assistant."
+    },
+    {
+      "key": "advisor-meeting",
+      "day": 0,
+      "start": "14:00",
+      "end": "15:00",
+      "title": "Advisor meeting with Dr. Osric Pell",
+      "location": "Quillmere Institute, office 311",
+      "description": "Monthly progress meeting. Synthetic test event for the CSCI 599 assistant."
+    },
+    {
+      "key": "kit-handover",
+      "day": 0,
+      "start": "14:30",
+      "end": "15:30",
+      "title": "Field kit handover with Wren Okafor",
+      "location": "Equipment room",
+      "description": "Hand over the field kit and the tide tables. Synthetic test event for the CSCI 599 assistant."
+    },
+    {
+      "key": "calibration-call",
+      "day": 0,
+      "start": "16:30",
+      "end": "17:00",
+      "title": "Sensor calibration call",
+      "location": "Video call",
+      "description": "Check the drift of the conductivity sensors. Synthetic test event for the CSCI 599 assistant."
+    },
+    {
+      "key": "tide-sampling",
+      "day": 1,
+      "start": "08:30",
+      "end": "09:15",
+      "title": "Early tide sampling at the north pier",
+      "location": "Port Saffron north pier",
+      "description": "Low tide sampling run. Synthetic test event for the CSCI 599 assistant."
+    },
+    {
+      "key": "survey-day",
+      "day": 2,
+      "all_day": true,
+      "title": "Tide survey day",
+      "location": "Port Saffron shoreline",
+      "description": "Whole-day shoreline survey. Synthetic test event for the CSCI 599 assistant."
+    },
+    {
+      "key": "lab-seminar",
+      "day": 3,
+      "start": "15:00",
+      "end": "16:00",
+      "title": "Lab seminar on coastal sensor networks",
+      "location": "Quillmere Institute, hall B",
+      "description": "Seminar series of the Coastal Sensing Lab. Synthetic test event for the CSCI 599 assistant."
+    }
+  ]
+}
