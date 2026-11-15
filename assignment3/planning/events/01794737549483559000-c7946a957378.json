@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-15T101116Z-coordinator-relays-window-start-and-drill-freeze.md",
+      "sha256": "953ecf59f6572ceaa980f8d61ee9a4e1b289f8d7aa01efef1711eaacfbc3f84d"
+    }
+  ],
+  "git_commit": "fa95b1c9526317326343a2d04d42003f7e3a4b15",
+  "id": "01794737549483559000-c7946a957378",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator relays that the 48-hour window runs since 2026-11-15T09:20:57Z: no fault drill, restart drill, secret, IAM or lifecycle action on the instance; normal use only after the cost report and the owner's go-ahead; add the drill question to the owner list",
+  "timestamp_utc": "2026-11-15T10:12:29.483573+00:00"
+}

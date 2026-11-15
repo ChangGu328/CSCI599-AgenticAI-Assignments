@@ -4,6 +4,19 @@ Status: prepared, not run. Nothing in this file has been run against the
 instance. The tool is `scripts/m8_fault_drills.py`; its offline tests
 (`tests/test_m8_fault_drills_script.py`) use test doubles only.
 
+## The 48-hour window runs: do not run these drills now
+
+The 48-hour window has run since 2026-11-15T09:20:57Z (relayed by the
+coordinating session). Every cell of this file stops or starts the instance,
+changes a secret version, an IAM binding or a snapshot object, or breaks a
+dependency of the running agent, and any of that voids the window (`AGENTS.md`;
+TEST_PLAN Section 13). Whether, when and how the drills run now is ADR 0081
+Q20 (options: not run and disclosed; run after the window and before
+submission; void the window). Until the owner answers, this file is a
+procedure only: `plan` and DRY_RUN only. The tool refuses a live cell, and the
+F08 consumer, unless `--outside-window` is given, which states that the window
+has ended or that the owner chose to void it.
+
 T-REL-01 asks for one drill per cell of the fault matrix of TEST_PLAN Section 12:
 11 dependency failures (F01 to F11) by 4 phases (B boot, R request, C cron job,
 S shutdown), 44 cells, each with a recorded UTC time, an injection, an
@@ -82,8 +95,8 @@ environment blocks every live run.
 python3 scripts/m8_fault_drills.py list
 python3 scripts/m8_fault_drills.py plan --cell F09-R
 python3 scripts/m8_fault_drills.py plan --drill F09
-python3 scripts/m8_fault_drills.py run --drill F09 --live --confirm F09
-python3 scripts/m8_fault_drills.py run --cell F11-B --secret csci599-a3-api-server-key --live --confirm F11-B
+python3 scripts/m8_fault_drills.py run --drill F09 --live --confirm F09 --outside-window
+python3 scripts/m8_fault_drills.py run --cell F11-B --secret csci599-a3-api-server-key --live --confirm F11-B --outside-window
 ```
 
 `plan`, and `run` without `--live`, print the plan of the cell (every command
@@ -141,7 +154,7 @@ Notes:
   `parse_manifest` rejects the crafted manifest with `checksum_mismatch`.
 - F08: the owner exports the production bot token in a second terminal without
   printing it and runs
-  `python3 scripts/m8_fault_drills.py telegram-conflict --seconds 120 --live --confirm telegram-conflict`.
+  `python3 scripts/m8_fault_drills.py telegram-conflict --seconds 120 --live --confirm telegram-conflict --outside-window`.
   The consumer long-polls `getUpdates` without an offset, so it confirms no
   update and no message is lost; it makes at most 60 requests and prints only
   status counts.

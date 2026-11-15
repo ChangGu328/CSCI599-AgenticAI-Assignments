@@ -1184,6 +1184,11 @@ def build_parser() -> argparse.ArgumentParser:
         cmd.add_argument("--out-dir", default=str(common.DEFAULT_OUT_DIR / "drills"))
         if name == "run":
             cmd.add_argument("--live", action="store_true", help="act on the real instance")
+            cmd.add_argument(
+                "--outside-window",
+                action="store_true",
+                help="state that the 48-hour window has ended or the owner voided it",
+            )
             cmd.add_argument("--confirm", default="", help="must equal the cell or drill id")
             cmd.add_argument("--allow-laptop-commands", action="store_true")
             cmd.add_argument("--prerequisites-confirmed", action="store_true")
@@ -1191,6 +1196,7 @@ def build_parser() -> argparse.ArgumentParser:
     conflict = sub.add_parser("telegram-conflict", help="F08: a second getUpdates consumer")
     conflict.add_argument("--seconds", type=float, default=TELEGRAM_CONFLICT_SECONDS)
     conflict.add_argument("--live", action="store_true")
+    conflict.add_argument("--outside-window", action="store_true")
     conflict.add_argument("--confirm", default="")
     conflict.add_argument("--out-dir", default=str(common.DEFAULT_OUT_DIR / "drills"))
     return parser
@@ -1270,6 +1276,9 @@ def main(
         refusal = common.live_refusal(
             live=args.live, confirm=args.confirm, target="telegram-conflict", env=env
         )
+        refusal = refusal or common.window_refusal(
+            live=args.live, outside_window=args.outside_window
+        )
         token = (env.get(ENV_TELEGRAM_TOKEN) or "").strip()
         if refusal or not args.live:
             out(
@@ -1314,6 +1323,9 @@ def main(
     live = args.command == "run" and args.live
     if args.command == "run":
         refusal = common.live_refusal(live=args.live, confirm=args.confirm, target=target, env=env)
+        refusal = refusal or common.window_refusal(
+            live=args.live, outside_window=args.outside_window
+        )
         if refusal:
             out(refusal)
             return 2

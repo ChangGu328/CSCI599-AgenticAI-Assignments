@@ -4,6 +4,18 @@ Status: prepared, not run. Nothing in this file has been run against the
 instance. The tool is `scripts/m8_restart_drill.py`; its offline tests
 (`tests/test_m8_restart_drill_script.py`) use test doubles only.
 
+## The 48-hour window runs: do not run a cycle now
+
+The 48-hour window has run since 2026-11-15T09:20:57Z. A cycle stops and
+starts the instance, which voids the window (`AGENTS.md`; TEST_PLAN Section
+13). Whether, when and how the restart drills run now is ADR 0081 Q20. The tool
+refuses a live `cycle` unless `--outside-window` is given; `teach` is a chat
+turn (normal use) and needs no such flag. During the window, the planned
+restarts every three hours (ADR 0018) are logged with their stop, start,
+restore and first-job lines; they give restart and recovery evidence of the
+frozen build, but they are not the `gcloud beta run instances stop` and `start`
+method that T-REL-05 names.
+
 T-REL-05 (M8 criterion): 5 restarts with `gcloud beta run instances stop` then
 `start`; after each, describe, `/health`, a memory recall, the job list and a
 local turn; 5 of 5 restarts end in state running with `/health` 200; memory, job
@@ -67,11 +79,11 @@ environment variables.
 
 ```sh
 python3 scripts/m8_restart_drill.py teach --word quillfern-<6 hex> --live --confirm teach
-python3 scripts/m8_restart_drill.py cycle --index 1 --word quillfern-<6 hex> --live --confirm cycle-1
-python3 scripts/m8_restart_drill.py cycle --index 2 --word quillfern-<6 hex> --live --confirm cycle-2
-python3 scripts/m8_restart_drill.py cycle --index 3 --word quillfern-<6 hex> --live --confirm cycle-3
-python3 scripts/m8_restart_drill.py cycle --index 4 --word quillfern-<6 hex> --live --confirm cycle-4
-python3 scripts/m8_restart_drill.py cycle --index 5 --word quillfern-<6 hex> --live --confirm cycle-5
+python3 scripts/m8_restart_drill.py cycle --index 1 --word quillfern-<6 hex> --live --confirm cycle-1 --outside-window
+python3 scripts/m8_restart_drill.py cycle --index 2 --word quillfern-<6 hex> --live --confirm cycle-2 --outside-window
+python3 scripts/m8_restart_drill.py cycle --index 3 --word quillfern-<6 hex> --live --confirm cycle-3 --outside-window
+python3 scripts/m8_restart_drill.py cycle --index 4 --word quillfern-<6 hex> --live --confirm cycle-4 --outside-window
+python3 scripts/m8_restart_drill.py cycle --index 5 --word quillfern-<6 hex> --live --confirm cycle-5 --outside-window
 python3 scripts/m8_restart_drill.py summary --results .artifacts/m8/restart
 ```
 

@@ -5,6 +5,25 @@ the open owner questions are ADR 0081. The deployed runs are serial on the one
 instance `csci599-a3`; a destructive step never overlaps another session's
 live check (lock note `m8-live-lock.md` in the shared notes folder).
 
+## The window started on 2026-11-15T09:20:57Z
+
+The 48-hour window started (relayed by the coordinating session) before the
+M8 evidence run, the freeze record and the preliminary soak below. While it
+runs, nothing may deploy, update, stop or restart the instance or change a
+secret or an IAM binding. What that means for this plan:
+
+- May run during the window, after the cost report and the owner's M8
+  go-ahead (ADR 0081 Q1), as normal use: step 2 (Telegram and API turns, the
+  owner's approved send), steps 3 and 4 (grader tasks; GT-08 uses a planned
+  restart of the window), step 9 (the held-out run), step 10 (video rehearsals,
+  with the restart switch paused by the owner first), run-now of the briefing
+  and recap, the laptop-side parts of step 1, and read-only reads (the freeze
+  record from describes).
+- Waits for the owner's answer to ADR 0081 Q20: steps 5 to 7 (restart drills
+  and the 44 fault drills; the tools refuse them without `--outside-window`).
+- Superseded: step 8 (the frozen build is the one at the window start), steps
+  11 and 12 (the window is now the long run; no preliminary soak ran).
+
 ## Gates before any live M8 step
 
 1. M7 reports its own deployed checks finished, and ADR 0070 is compared with

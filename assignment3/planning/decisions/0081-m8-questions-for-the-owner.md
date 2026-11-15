@@ -464,6 +464,99 @@ blocked) need a live run with Telegram, which only the deployed instance has.
 - Technical risk: none for the readings; a merge rule for row 94 would be new
   router code.
 
+### Addendum 2 (clock reading 2026-11-15T10:11:16Z when written; the window is running)
+
+The coordinating session relayed at that time that the 48-hour window has run
+since 2026-11-15T09:20:57Z (prompt record
+`planning/prompts/2026-11-15T101116Z-coordinator-relays-window-start-and-drill-freeze.md`).
+Nothing may deploy, update, stop or restart the instance, or change a secret or
+an IAM binding, while it runs; a production change voids the window
+(`AGENTS.md`, TEST_PLAN Section 13). The window started without the M8
+evidence run, the freeze record and the preliminary soak of
+`deploy/m8-run-plan.md`.
+
+### Q20. Whether, when and how the fault drills and the restart drill run now
+
+The 44 fault drills (T-REL-01), the 5-cycle restart drill (T-REL-05) and the
+restart drills of T-MEM-13 stop or start the instance, disable secret versions
+or change an IAM binding, so none of them can run during the window. Evidence
+that exists or can exist without them: the offline 44-cell fault matrix with
+fakes (T-REL-02, an M7 check), the window's own planned restarts every three
+hours (ADR 0018) with their stop, start, restore and first-job lines, and the
+laptop offline periods of the window (normal operation, TEST_PLAN Section 13),
+which are the F01 failure seen in the request and cron phases.
+
+- (a) Record the drills and the restart drills as not run on the deployed
+  instance; the evidence is the offline fault matrix, the planned restarts and
+  the laptop offline periods of the window; the README, the security audit and
+  the final rubric audit say so plainly.
+  - Grading risk: T-REL-01, T-REL-05 and T-MEM-13 stay unpassed, so M8 cannot
+    be marked complete with them and the rubric audit carries an exception; a
+    grader can test only the laptop-off case, which the window and the grader
+    tasks show anyway.
+  - Technical risk: none for the window; a degradation defect that only a drill
+    would show stays hidden until it happens for real during grading.
+- (b) Run the drills after the window ends and before submission, restore every
+  step, and leave the instance exactly as frozen for grading. Order: first the
+  window evidence export (it must start within 60 minutes after the end), then
+  the drills, then the video recording with the restart switch paused.
+  - Grading risk: low for the drill evidence; but a drill that finds a defect
+    cannot lead to a fix, because a code or image change after the window voids
+    the completed window and a new 48 hours do not fit before the due time; such
+    failures are disclosed. The second cloud model (Q17) cannot be built, so
+    F03, F04 and F06 fail as things stand and are disclosed.
+  - Technical risk: the window ends 2026-11-17T09:20:57Z; the drills take about
+    5 hours, then the video and the ZIP follow before 2026-11-18T07:59Z (or the
+    grace day); a failed restore (F03 sign-in, F07 token) needs the owner at
+    once, and a broken agent at upload time is the worst case.
+- (c) Void the window and start a new one after M8 as planned: the second cloud
+  model (Q17) and any fix built and deployed, the 44 drills and restart drills
+  run, the freeze recorded, the preliminary soak passed.
+  - Grading risk: the strongest drill and freeze evidence and room for fixes;
+    but the first hour of the window is lost, and a new window that starts
+    after about 12 more hours of M8 work ends around 2026-11-17T22:00Z, which
+    leaves about 10 hours before the due time for the export, the report, the
+    video and the ZIP, so the grace day is likely needed; a slip anywhere risks
+    a late submission or no complete window.
+  - Technical risk: more churn on the instance and new router code under time
+    pressure.
+- Variant of (a) or (b) during the window, with the owner's consent: F01 in the
+  request and cron phases (Ollama quit or the laptop offline, no change to the
+  instance) observed as a logged laptop offline period, and GT-08 using the next
+  planned restart of the window instead of an operator restart.
+- Recommendation: (b), with the variant during the window. It keeps the window,
+  which carries the 48-hour run of the Memory criterion, runs every drill
+  before submission, narrows no check, and discloses any failure it cannot fix.
+  (c) is the choice if the owner ranks drill passes and the second cloud model
+  above the deadline risk.
+
+### What the running window changes in the earlier questions
+
+- Q1 (go-ahead and cost) now covers normal use during the window only: the
+  chat turns of the grader tasks in both laptop states, the single held-out run,
+  the video rehearsals and run-now of the briefing and recap. They call the chat
+  API (the cloud model through the instance's ChatGPT sign-in, no per-call
+  charge), Tavily search on its free tier (a few dozen searches), the Google
+  APIs of the test account (no charge), Telegram (no charge) and Cloud Logging
+  reads (inside the free allotment). The instance is billed by the window
+  anyway. Expected extra cost: about zero (an estimate, not a measurement). The
+  budget used so far cannot be read from this session. Nothing is created, so
+  nothing needs removing. Pausing the restart switch before a rehearsal is the
+  owner's allowed operation 2, logged with a UTC time.
+- Q2 (schedule) is superseded: the window started at 2026-11-15T09:20:57Z.
+- Q8 (destructive drills) and Q9 (the kill drill) wait for Q20; the kill
+  mechanism of Q9 is a code change, possible only under (c).
+- Q10 (Google renewal): under (a) the renewal is allowed operation 1
+  (re-authorization without a restart), done before the video and within 7
+  days of it; under (b) it can still be the restore step of F07 after the
+  window.
+- Q16 (soak overlap) is superseded: no preliminary soak ran before the window.
+- Q17 (second cloud model): building and deploying it voids the window, so it
+  is possible only under (c); under (a) or (b) its absence is disclosed.
+- The freeze record (M8): the frozen build is the one deployed at the window
+  start; it is recorded from read-only describes (image digest, revision,
+  instance description), which is allowed operation 5.
+
 ## Alternatives
 
 Each question names its alternatives. Asking the questions one at a time was

@@ -395,6 +395,11 @@ def build_parser() -> argparse.ArgumentParser:
     cycle.add_argument("--index", type=int, required=True)
     cycle.add_argument("--word", required=False, default="")
     cycle.add_argument("--laptop", choices=("on", "off"), default="on")
+    cycle.add_argument(
+        "--outside-window",
+        action="store_true",
+        help="state that the 48-hour window has ended or the owner voided it",
+    )
     summary = sub.add_parser("summary", help="durations, 95th percentile and verdict")
     summary.add_argument("--results", default=str(common.DEFAULT_OUT_DIR / "restart"))
     for cmd in (teach, cycle):
@@ -432,6 +437,8 @@ def main(
         return 0 if report["verdict"] == PASS else 1
     target = "teach" if args.command == "teach" else f"cycle-{args.index}"
     refusal = common.live_refusal(live=args.live, confirm=args.confirm, target=target, env=env)
+    if not refusal and args.command == "cycle":
+        refusal = common.window_refusal(live=args.live, outside_window=args.outside_window)
     if refusal:
         out(refusal)
         return 2

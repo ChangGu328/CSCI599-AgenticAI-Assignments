@@ -575,6 +575,30 @@ def dry_run_forced(env: Mapping[str, str]) -> bool:
     return value not in ("", "0", "false", "no")
 
 
+# The 48-hour window of M9 started at this time (relayed by the coordinating session;
+# planning/prompts/2026-11-15T101116Z-coordinator-relays-window-start-and-drill-freeze.md).
+WINDOW_START_UTC = "2026-11-15T09:20:57Z"
+OUTSIDE_WINDOW_FLAG = "--outside-window"
+
+
+def window_refusal(*, live: bool, outside_window: bool) -> str:
+    """Why a live step that stops or starts the instance, or changes a secret, an IAM
+    binding, a snapshot object or a dependency of the running agent, is refused.
+
+    Such a step voids the 48-hour window that runs since ``WINDOW_START_UTC`` (AGENTS.md;
+    TEST_PLAN Section 13). The operator passes ``--outside-window`` only after the window
+    has ended, or after the owner chose to void it (ADR 0081 Q20). Chat turns, run-now and
+    read-only reads are normal use and need no such flag.
+    """
+    if not live or outside_window:
+        return ""
+    return (
+        f"refused: the 48-hour window runs since {WINDOW_START_UTC}; this step would void "
+        f"it. Pass {OUTSIDE_WINDOW_FLAG} only after the window has ended or the owner chose "
+        "to void it (ADR 0081 Q20)"
+    )
+
+
 def live_refusal(*, live: bool, confirm: str, target: str, env: Mapping[str, str]) -> str:
     """Why a live run is refused, or an empty string when it may go ahead."""
     if not live:

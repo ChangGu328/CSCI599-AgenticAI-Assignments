@@ -77,9 +77,13 @@ class Harness:
 
         self.gcloud.on_command.append(hook)
 
-    def run(self, argv: list[str], url: str, *, input_fn: Any = "default") -> int:
+    def run(
+        self, argv: list[str], url: str, *, input_fn: Any = "default", window: bool = False
+    ) -> int:
+        """Run the tool; a live run states --outside-window unless ``window`` is True."""
+        flags = ["--outside-window"] if "--live" in argv and not window else []
         return drills.main(
-            [*argv, "--out-dir", str(self.folder)],
+            [*argv, *flags, "--out-dir", str(self.folder)],
             env=self.env(url),
             clock=self.clock,
             execute=self.gcloud,
@@ -259,7 +263,17 @@ class LiveGateTests(unittest.TestCase):
             self.assertEqual(harness.run(["run", "--cell", "F09-R", "--live"], url), 2)
             self.assertEqual(
                 drills.main(
-                    ["run", "--cell", "F09-R", "--live", "--confirm", "F09-R", "--out-dir", folder],
+                    [
+                        "run",
+                        "--cell",
+                        "F09-R",
+                        "--live",
+                        "--confirm",
+                        "F09-R",
+                        "--outside-window",
+                        "--out-dir",
+                        folder,
+                    ],
                     env={**harness.env(url), "DRY_RUN": "1"},
                     clock=harness.clock,
                     execute=harness.gcloud,
@@ -282,11 +296,51 @@ class LiveGateTests(unittest.TestCase):
             )
             self.assertEqual(harness.gcloud.calls, [])
 
+    def test_a_live_cell_is_refused_while_the_window_runs(self) -> None:
+        with live_harness() as (harness, instance):
+            code = harness.run(
+                ["run", "--cell", "F09-R", "--live", "--confirm", "F09-R"],
+                instance.url,
+                window=True,
+            )
+            self.assertEqual(code, 2)
+            self.assertEqual(harness.gcloud.calls, [])
+            self.assertEqual(instance.state.requests, [])
+            self.assertIn("48-hour window", harness.printed[-1])
+            self.assertIn(common.WINDOW_START_UTC, harness.printed[-1])
+
+    def test_the_second_consumer_is_refused_while_the_window_runs(self) -> None:
+        printed: list[str] = []
+        token = doubles.sentinel_key("bot")
+        code = drills.main(
+            ["telegram-conflict", "--live", "--confirm", "telegram-conflict"],
+            env={drills.ENV_TELEGRAM_TOKEN: token},
+            echo=printed.append,
+            telegram_post=lambda _u, _t: self.fail("no request while the window runs"),
+        )
+        self.assertEqual(code, 2)
+        self.assertIn("48-hour window", printed[-1])
+        self.assertNotIn(token, "\n".join(printed))
+
+    def test_plan_needs_no_window_flag(self) -> None:
+        printed: list[str] = []
+        self.assertEqual(drills.main(["plan", "--cell", "F09-R"], env={}, echo=printed.append), 0)
+
     def test_live_needs_a_public_url(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             harness = Harness(Path(folder))
             code = drills.main(
-                ["run", "--cell", "F09-R", "--live", "--confirm", "F09-R", "--out-dir", folder],
+                [
+                    "run",
+                    "--cell",
+                    "F09-R",
+                    "--live",
+                    "--confirm",
+                    "F09-R",
+                    "--outside-window",
+                    "--out-dir",
+                    folder,
+                ],
                 env={common.ENV_API_KEY: harness.key},
                 clock=harness.clock,
                 execute=harness.gcloud,
@@ -635,7 +689,7 @@ class TelegramConflictTests(unittest.TestCase):
         self.assertEqual(drills.main(["telegram-conflict"], env={}, echo=printed.append), 0)
         self.assertIn("DRY_RUN", printed[-1])
         code = drills.main(
-            ["telegram-conflict", "--live", "--confirm", "telegram-conflict"],
+            ["telegram-conflict", "--live", "--confirm", "telegram-conflict", "--outside-window"],
             env={},
             echo=printed.append,
         )

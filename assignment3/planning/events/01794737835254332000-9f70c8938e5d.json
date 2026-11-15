@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-adr-snapshot-0081-m8-questions-for-the-owner-v2-20261115.md",
+      "sha256": "d2975450bb02002e1c5597f43fa4b8423ad3bf2ac327a50fd7c275b86bd9047c"
+    }
+  ],
+  "git_commit": "fa95b1c9526317326343a2d04d42003f7e3a4b15",
+  "id": "01794737835254332000-9f70c8938e5d",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0081 addendum 2 (proposed, open): Q20 asks whether, when and how the 44 fault drills and the restart drills run now that the 48-hour window runs since 2026-11-15T09:20:57Z: (a) not run and disclosed, (b) after the window and before submission (recommended, with F01 and GT-08 observed during the window), (c) void the window; and what the window changes in Q1, Q2, Q8 to Q10, Q16 and Q17",
+  "timestamp_utc": "2026-11-15T10:17:15.254347+00:00"
+}

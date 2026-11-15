@@ -45,6 +45,9 @@ class Harness:
         if env is not None:
             environment = env
         extra = ["--out-dir", str(self.folder)] if argv[0] in ("teach", "cycle") else []
+        if argv[0] == "cycle" and "--live" in argv and "--in-window" not in argv:
+            extra.append("--outside-window")
+        argv = [part for part in argv if part != "--in-window"]
         return restart.main(
             [*argv, *extra],
             env=environment,
@@ -98,6 +101,34 @@ class DryRunTests(unittest.TestCase):
             self.assertEqual(harness.run([*argv, "--confirm", "cycle-2"], env={"DRY_RUN": "1"}), 2)
             self.assertEqual(harness.run([*argv, "--confirm", "cycle-2"], env={}), 2)
             self.assertEqual(harness.gcloud.calls, [])
+
+
+class WindowGuardTests(unittest.TestCase):
+    def test_a_live_cycle_is_refused_while_the_window_runs(self) -> None:
+        with live() as harness:
+            code = harness.run(
+                [
+                    "cycle",
+                    "--index",
+                    "1",
+                    "--word",
+                    "w",
+                    "--live",
+                    "--confirm",
+                    "cycle-1",
+                    "--in-window",
+                ]
+            )
+            self.assertEqual(code, 2)
+            self.assertEqual(harness.gcloud.calls, [])
+            self.assertIn("48-hour window", harness.printed[-1])
+
+    def test_teach_is_a_chat_turn_and_needs_no_window_flag(self) -> None:
+        with live() as harness:
+            code = harness.run(["teach", "--word", "w-9", "--live", "--confirm", "teach"])
+            self.assertEqual(code, 0)
+            self.assertEqual(harness.gcloud.calls, [])
+            self.assertEqual(harness.state.word, "w-9")
 
 
 class LiveCycleTests(unittest.TestCase):

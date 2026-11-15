@@ -116,8 +116,9 @@ and compare its interface lines with ADR 0070.
 - Before the first task the tool reads `/health` once. When `local_model`
   clearly contradicts `--laptop`, the run stops with exit status 2 before any
   task. `--skip-laptop-check` runs anyway and records that it did.
-- The tasks run in table order. GT-08 restarts the instance through the
-  restart drill. GT-22 removes its test preference again before the run ends,
+- The tasks run in table order. GT-08 needs a restart: during the 48-hour
+  window that is the next planned restart of the window, never an operator
+  restart (see the GT-08 entry below). GT-22 removes its test preference again before the run ends,
   so that the laptop-off run starts clean.
 
 ## What the owner does per task
@@ -150,9 +151,14 @@ text, and the run prints it again at each step.
   delete it.
 - GT-07: compare the agent's answer with the routing log lines the tool prints
   (reasons and servedModel).
-- GT-08: in a second terminal, run one restart-drill cycle with the word the
-  tool prints:
-  `python3 scripts/m8_restart_drill.py cycle --index <n> --word <word> --laptop <state> --live --confirm cycle-<n>`.
+- GT-08: while the 48-hour window runs (since 2026-11-15T09:20:57Z), never
+  stop or start the instance: wait for the next planned restart of the window
+  (ADR 0018, every three hours, logged with its stop, start and restore lines)
+  and press Enter after it, so that the recall comes after a real restart with
+  no operator action on the instance; this reading needs the owner's consent
+  (ADR 0081 Q20). Only after the window has ended, or if the owner voided it,
+  run one restart-drill cycle with the word the tool prints:
+  `python3 scripts/m8_restart_drill.py cycle --index <n> --word <word> --laptop <state> --live --confirm cycle-<n> --outside-window`.
   Press Enter when the cycle has finished. The teach and recall wording is the
   drill's own, so the cycle checks the same fact.
 - GT-09: confirm that the forecast comes from Open-Meteo.
