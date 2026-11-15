@@ -33,13 +33,14 @@ GEO_OK: dict[str, Any] = {
 def forecast_body(days: int = 2) -> dict[str, Any]:
     return {
         "current": {"time": "2026-01-05T08:00", "temperature_2m": 15.4},
-        "daily_units": {"temperature_2m_max": chr(176) + "C"},
+        "daily_units": {"temperature_2m_max": chr(176) + "C", "windspeed_10m_max": "km/h"},
         "daily": {
             "time": [f"2026-01-{5 + i:02d}" for i in range(days)],
             "temperature_2m_max": [21.6 + i for i in range(days)],
             "temperature_2m_min": [11.2 + i for i in range(days)],
             "precipitation_probability_max": [10 * i for i in range(days)],
             "weathercode": [(2, 61, 0, 95, 3, 45, 71)[i] for i in range(days)],
+            "windspeed_10m_max": [12.5 + 20 * i for i in range(days)],
         },
     }
 
@@ -101,6 +102,7 @@ class WeatherForecastTests(unittest.TestCase):
                     "low": 11.2,
                     "rain_chance_percent": 0.0,
                     "condition": "partly cloudy",
+                    "wind_max_kmh": 12.5,
                 },
                 {
                     "date": "2026-01-06",
@@ -108,6 +110,7 @@ class WeatherForecastTests(unittest.TestCase):
                     "low": 12.2,
                     "rain_chance_percent": 10.0,
                     "condition": "slight rain",
+                    "wind_max_kmh": 32.5,
                 },
             ],
         )
@@ -117,6 +120,19 @@ class WeatherForecastTests(unittest.TestCase):
             "high 22C, low 11C, rain chance 0%.",
         )
         self.assertNotIn("\n", result["summary"])
+
+    def test_the_wind_is_given_in_km_per_hour_or_not_at_all(self) -> None:
+        """Coverage F6: the highest wind of the day, for the briefing's wind rule."""
+        body = forecast_body(2)
+        result = self.call(FakeTransport(GEO_OK, body), {"location": "Los Angeles"})
+        self.assertEqual([day["wind_max_kmh"] for day in result["days"]], [12.5, 32.5])
+        body["daily_units"]["windspeed_10m_max"] = "mp/h"
+        result = self.call(FakeTransport(GEO_OK, body), {"location": "Los Angeles"})
+        self.assertEqual([day["wind_max_kmh"] for day in result["days"]], [None, None])
+        del body["daily"]["windspeed_10m_max"]
+        del body["daily_units"]["windspeed_10m_max"]
+        result = self.call(FakeTransport(GEO_OK, body), {"location": "Los Angeles"})
+        self.assertEqual([day["wind_max_kmh"] for day in result["days"]], [None, None])
 
     def test_requests_use_documented_urls_and_parameters(self) -> None:
         transport = FakeTransport(GEO_OK, forecast_body(3))
@@ -137,7 +153,10 @@ class WeatherForecastTests(unittest.TestCase):
         self.assertEqual(query["longitude"], ["-118.24"])
         self.assertEqual(
             query["daily"],
-            ["temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode"],
+            [
+                "temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode,"
+                "windspeed_10m_max"
+            ],
         )
         self.assertEqual(query["current"], ["temperature_2m"])
         self.assertEqual(query["timezone"], ["auto"])

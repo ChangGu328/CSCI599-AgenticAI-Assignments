@@ -39,6 +39,22 @@ a carried clause is not a passed clause
 - `profile/`: the synthetic Personalization Profile. See "Personalization
   profile and synthetic-data scan" below.
 
+M4 (security and the attack suite) is also marked complete in the ledger
+(`planning/STATUS.md`).
+
+Added by the M6 work (proactive features; ADRs 0060 to 0062). M6 is marked
+complete on its offline checks; the deployed parts of T-PRO-04, T-PRO-06,
+T-PRO-07 and T-PRO-10 stay exit checks of M8
+(`planning/evidence/m6-acceptance-20261115.json`):
+
+- `a3_assistant/proactive.py` and its modules: the morning briefing, the
+  evening recap, the alert watcher, the calendar intelligence tools and the
+  deliveries and activity ledgers. See "Proactive features" below.
+- `scripts/m6_cron_check.py`: an offline check of the three jobs on the pinned
+  Hermes scheduler, with a dummy model and a fake Google service.
+- `deploy/seeds/`: synthetic mailbox and calendar seeds, not planted in any
+  account.
+
 What is and is not verified:
 
 - The code is covered by offline tests against fakes (fake model backends and a
@@ -1244,9 +1260,10 @@ sets any of these variables yet (M7).
   marker check on the deployed instance are owed at M8.
 - The size and cost of the uploads are unmeasured. `state.db` is read whole
   into memory for each upload.
-- The three registered jobs are placeholders; M6 supplies the real schedules
-  and prompts, and decides whether a briefing uses `--on-unconfirmed
-  redeliver`.
+- M6 replaced the placeholder jobs with the real schedules and prompts (see
+  "Proactive features" below). The proactive jobs claim their markers in the
+  plugin; a claim left without a done mark is delivered again once as a
+  logged catch-up (ADR 0060 point 4).
 
 ## Memory source plugin
 
@@ -1322,6 +1339,165 @@ that half is owed at M10. By owner decision
 ([ADR 0053](planning/decisions/0053-owner-accepts-m5-check-split.md)) T-MEM-05,
 T-MEM-07 and T-SEC-14 are judged in M5 on their offline part only; the
 deferred parts are not passed.
+
+## Proactive features
+
+M6 adds the morning briefing, the evening recap, the alert watcher, three
+calendar intelligence tools and two ledgers to the plugin `a3_assistant`
+(`a3_assistant/proactive.py` and the modules it calls). The design is recorded
+in [ADR 0060](planning/decisions/0060-m6-proactive-design.md); the readings
+that the owner accepted in ADR 0062 are in
+[ADR 0061](planning/decisions/0061-m6-readings-for-the-owner.md).
+
+Everything in this section is built and tested offline: with test doubles, and
+on the pinned Hermes in a throwaway home with a dummy model and a fake Google
+service (`scripts/m6_cron_check.py`). Nothing has run against the real test
+accounts, on Telegram or on a deployed instance; those checks belong to M8.
+
+### What runs and where it is delivered
+
+| Job | Schedule (local time, `A3_TIMEZONE`) | Delivers |
+| --- | --- | --- |
+| `a3-briefing` | daily at `A3_BRIEFING_TIME` (08:00) | today's events and the free blocks of 30 minutes or more inside working hours (a briefing made later in the day lists only what is left, from the next quarter hour; after working hours it says none is left), the forecast for `A3_DEFAULT_LOCATION`, up to 5 unread or starred messages with one-line summaries, deadlines from the `deadline-radar` skill; news only when `A3_BRIEFING_NEWS` is on |
+| `a3-recap` | daily at `A3_RECAP_TIME` (18:00) | requests handled today by channel and by task, the drafts and send approvals waiting for the owner, briefings and alerts delivered, background checks counted apart, tomorrow's early meetings and deadlines |
+| `a3-watcher` | every 5 minutes | meeting alerts 30 minutes ahead with context and a preparation offer, catch-up alerts, "new event detected" notices, urgent and unanswered time-sensitive mail, deadline alerts; nothing when nothing changed |
+
+- Delivery: the owner's Telegram chat (`A3_OWNER_TELEGRAM_CHAT_ID`), or the
+  Telegram home channel when that is unset.
+- Event-driven claim: alerts come from cron-invoked polling every 5 minutes.
+  This assignment counts that as event driven (ADR 0009); the interval is part
+  of the claim. An event created inside the 30-minute window gets an alert at
+  the next poll.
+- How the text is made: the plugin's `pre_llm_call` hook runs the job in code
+  and hands Hermes the finished text, so a proactive run makes no model call
+  and no model reads the mailbox in a background run. A poll with nothing new
+  answers with a sentence that starts with `[SILENT]`, which Hermes records as
+  a successful run with nothing to send.
+- No tools for the jobs: every job is registered with an empty tool list
+  (Hermes `enabled_toolsets: []`). The hook needs no tool. If the hook did not
+  run (Hermes skips a hook that runs longer than its time limit, or the plugin
+  is not loaded), the model that answers instead can read no account data; its
+  prompt asks for one fixed notice ("Morning briefing unavailable: ...",
+  "Evening recap unavailable: ..."; the watcher's notice is silent).
+- Pending send approvals: the recap counts them with the broker's existing
+  read-only listing (`send.pending`, the one `/approve-send` shows). It
+  approves, sends and cancels nothing.
+- Telegram text: the jobs send plain text. Markup inside external text (a link
+  written as `[label](address)`, emphasis or spoiler pairs, a `MEDIA:` path)
+  is broken up before delivery, so a message or event title cannot turn into a
+  link or an attachment. An asterisk becomes the look-alike asterisk operator
+  (U+2217).
+
+### How a grader verifies an alert
+
+1. Create an event in the test calendar that starts within the next 30
+   minutes (or one hours away, to see a "new event detected" notice).
+2. Within 5 minutes the alert arrives in the owner's Telegram chat.
+3. In the web UI, ask "what alerts have you sent today?". The tool
+   `alert_ledger` reads the deliveries ledger and lists each alert with its
+   trigger time, delivery time, outcome and text. "Show me today's briefing"
+   uses `briefing_history` the same way.
+
+### Run-now
+
+The briefing and the recap can be run out of schedule through the operator
+endpoint (see "Run-now operator endpoint" above), never through a chat
+message. `PYTHONPATH=src python3 -m a3_state register --print-run-now-env`
+registers the jobs and prints, as its last line, the `A3_RUN_NOW_JOBS=` value
+that the endpoint reads (`a3-briefing=<id>,a3-recap=<id>`); the request body is
+then `{"job": "a3-briefing"}` or `{"job": "a3-recap"}`. A run-now run goes
+through the same job function and delivery target as a scheduled run. It
+starts at the next scheduler tick, so it can take up to about a minute; the
+offline check measured 3.8 s and 60.3 s for the best and worst place in the
+tick cycle. Run-now also resumes a paused job (Hermes `trigger_job`).
+
+### Delivered once
+
+Every delivery claims a marker of the state sync service first (ADR 0050).
+
+- A run that died before it handed its text to Hermes is delivered again,
+  once, starting with "(Catch-up) ". An alert is caught up by the next watcher
+  poll. A briefing or recap is caught up by the watcher's sweep of missed
+  daily slots, because Hermes never runs such an occurrence again; the sweep
+  acts 3 minutes to 12 hours after the slot, only when an earlier poll saw the
+  claim without a done mark at least 2 minutes before and Hermes shows that the
+  run did not finish.
+- An explicit delivery failure reported by Hermes is resent at most 3 times,
+  on the local day of the first try, starting with "(Resent, first try
+  HH:MM) ". An unknown outcome is not resent.
+- A death after the done mark and before Hermes delivers loses that delivery
+  (at most once, ADR 0050).
+- Without a reachable marker service a job delivers once and records that it
+  ran degraded.
+
+### Ledgers
+
+Both live under `$HERMES_HOME/plugin-data/a3_assistant/ledger/`
+(`A3_PROACTIVE_DATA_DIR` overrides the directory), one JSON-lines file per
+stream and local day, append-only, with private file modes.
+
+- Deliveries: every briefing, recap, alert and new-event notice with its
+  trigger (`schedule` or `run_now`), trigger time, the delivered text, whether
+  it was shown in the message, the record it replaces (`supersedes`, for a
+  catch-up) and, later, the delivery outcome that Hermes recorded.
+- Activity: one record per user turn (channel, a short task label, tools,
+  route, outcome) and per job run; no message text.
+
+### Settings
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `A3_TIMEZONE` | America/Los_Angeles | local zone of the jobs, the texts and the calendar and deadline tools |
+| `A3_BRIEFING_TIME`, `A3_RECAP_TIME` | 08:00, 18:00 | daily job times, read by the register command |
+| `A3_WATCHER_LEAD_MINUTES` | 30 | meeting alert lead time |
+| `A3_WATCHER_HORIZON_HOURS` | 48 | how far ahead new events are noticed |
+| `A3_WATCHER_UNANSWERED_HOURS` | 4 | age of an unread time-sensitive message before its alert |
+| `A3_WORK_HOURS`, `A3_FOCUS_HOURS` | 09:00-18:00, 10:00-12:00 | working hours and the weekday deep-work block |
+| `A3_MEETINGS_NOT_BEFORE`, `A3_FRIDAY_MEETINGS_END` | 10:00, 12:00 | profile rules for call and meeting slots |
+| `A3_DEFAULT_LOCATION` | Los Angeles | weather place (the profile's town is invented) |
+| `A3_BRIEFING_DEADLINES`, `A3_BRIEFING_NEWS` | on, off | optional briefing sections |
+| `A3_BRIEFING_NEWS_QUERY` | coastal ecology research news | search words of the news section |
+| `A3_PROACTIVE_DATA_DIR` | `$HERMES_HOME/plugin-data/a3_assistant` | ledgers, watcher state and sweep notes (an absolute path) |
+
+A value that cannot be used falls back to its default and is reported once in
+the log; it never fails a run. The deadline tools give the `deadline-radar`
+skill the assistant's clock in `A3_TIMEZONE`, the same clock the jobs use;
+`DEADLINE_RADAR_NOW` still fixes the clock for a test.
+
+### What the deployment must provide (M7)
+
+- The Hermes baseline keys of the proactive jobs, written by
+  `deploy/hermes/security-baseline.yaml`: the top-level `timezone`,
+  `cron.wrap_response: false` (the delivered text equals the ledger text) and
+  `plugins.hook_callback_timeout: 30` (a run keeps to a 24-second budget inside
+  that limit). The isolation check reports a baseline without them.
+- `HERMES_HOME` set for the gateway, `src` on its `PYTHONPATH` (the plugin
+  imports `a3_state` for the markers) and the same `A3_STATE_RUNTIME_DIR` as
+  the state sync daemon. Without the markers every run is delivered once in
+  degraded mode, with no catch-up.
+
+### Checks
+
+- Offline tests: `tests/proactive/`, `tests/state/test_registration.py`,
+  `tests/test_seeds.py` and `tests/test_no_sleep_polling.py`, all part of the
+  commands under "Status".
+- On the pinned Hermes: `scripts/m6_cron_check.py` (see
+  `deploy/m6-cron-check-run.md`). It shows, on the real scheduler, the model
+  requests of each run, the trigger of each run, the shared job function, three
+  consecutive change polls, the silent poll, run-now through the operator
+  endpoint, and that the jobs carry no tools.
+- `tests/test_no_sleep_polling.py` prints the table of waiting loops outside
+  the proactive code, each with its reason; the proactive code has none.
+
+### What this does not show yet
+
+- Delivery on Telegram, the deployed scheduler, restarts on the instance and
+  real test-account data (M8).
+- Exactly-once with a running marker daemon on Hermes: the offline check runs
+  without one, so its runs are degraded; the catch-ups are tested offline
+  against the real marker service.
+- The synthetic seeds in `deploy/seeds/` are written but not planted in the
+  test accounts (M8, with the owner's approval).
 
 ## Where to look
 

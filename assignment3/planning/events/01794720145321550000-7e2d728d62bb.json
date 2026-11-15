@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-adr-snapshot-0060-m6-proactive-design-20261115.md",
+      "sha256": "5befa50e03d44178180e68ae8c891fbbac7393a4ba66176fa4e6c74cc5552041"
+    }
+  ],
+  "git_commit": "06d9e4c4346d3d8a086280b3cca927369cd872f7",
+  "id": "01794720145321550000-7e2d728d62bb",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0060: M6 deliveries are rendered by code in the plugin's pre_llm_call hook (0 model calls), one run_job for schedule and run-now, jobs registered with no tools and fixed-notice fallback prompts, M5 markers with logged catch-ups and a sweep of missed daily slots",
+  "timestamp_utc": "2026-11-15T05:22:25.321566+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-offline-checks-20261115.json",
+      "sha256": "016e3b176de4e6e5868115d9f02b9ed52115677b8bac983328faf184f6613365"
+    }
+  ],
+  "git_commit": "06d9e4c4346d3d8a086280b3cca927369cd872f7",
+  "id": "01794720145463793000-2e75bda12837",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M6 head 06d9e4c: ruff, format and mypy clean; pytest 2951 passed, 8 skipped; unittest 2959 OK under Python 3.14; workflow check passed; gitleaks history (133 commits) and tree: no leaks; real-Hermes check 12 of 12 gating and 3 of 3 informational verdicts passed, 0 model requests in 7 proactive runs, jobs stored with empty tool lists",
+  "timestamp_utc": "2026-11-15T05:22:25.463809+00:00"
+}

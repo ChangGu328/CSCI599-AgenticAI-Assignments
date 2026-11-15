@@ -19,8 +19,8 @@ copied out of the semester repository into an otherwise empty directory.
 - Milestones run M0 to M10 (see `planning/IMPLEMENTATION_PLAN.md` Section 6). M1
   consists of risk spikes with numeric gates. A design statement that M1 has not
   verified is an assumption, and every document must label it as one.
-- State at main `83f54cc` (2026-11-11). Trust `planning/STATUS.md` and the event
-  ledger over this paragraph when they differ.
+- State at main `00626f9` (2026-11-14) plus the M6 work described below. Trust
+  `planning/STATUS.md` and the event ledger over this paragraph when they differ.
   - The work of M0 to M3 is merged: the planning package (M0), the M1 risk
     spikes, the routing proxy `src/a3_router` (M2), and the skills plugin
     `a3_assistant` with the published `deadline-radar` skill (M3).
@@ -51,10 +51,26 @@ copied out of the semester repository into an otherwise empty directory.
     parts stay exit checks of M8 and M7, the review half of T-SEC-14 is owed
     at M10, and none of these is passed. The inventory has open rows that need
     the owner.
-  - Decisions are ADRs 0001 to 0028, 0030 to 0035 and 0050 to 0055 (0033 holds the proposals that
-    0034 accepts; 0035 carries the open M1 to M3 clauses forward). Numbers 0029 and
-    0036 to 0039 are unused: the ranges were reserved for parallel work units. M4 uses
-    0040 to 0049 and M5 uses 0050 to 0059.
+  - M4 (security and the attack suite; ADRs 0040 to 0048) is merged and marked
+    complete in the ledger (`planning/STATUS.md`).
+  - M6 (proactive features) is marked complete on its offline checks
+    (`planning/evidence/m6-acceptance-20261115.json`); the deployed parts of
+    T-PRO-04, T-PRO-06, T-PRO-07 and T-PRO-10 stay exit checks of M8. Its
+    design is ADR 0060; ADR 0061 holds the readings
+    that the owner accepted in ADR 0062. The work is the plugin modules
+    `a3_assistant/proactive.py` (the single job function and the
+    `pre_llm_call` hook that renders the three cron jobs without a model
+    call), `briefing.py`, `recap.py`, `watcher.py`, `calendar_intel.py`,
+    `ledger.py`, `ledger_tools.py` and `activity.py`, the real job set in
+    `src/a3_state/registration.py`, the offline check on the pinned Hermes
+    `scripts/m6_cron_check.py`, the seeds in `deploy/seeds/`, and the tests in
+    `tests/proactive/` and the M6 test modules at the top of `tests/`. It is
+    tested offline and on the pinned Hermes, not on a deployed instance.
+  - Decisions are ADRs 0001 to 0028, 0030 to 0035, 0040 to 0048, 0050 to 0055
+    and 0060 to 0062 (0033 holds the proposals that 0034 accepts; 0035 carries
+    the open M1 to M3 clauses forward). Numbers 0029 and 0036 to 0039 are
+    unused: the ranges were reserved for parallel work units. M4 uses 0040 to
+    0049, M5 uses 0050 to 0059 and M6 uses 0060 to 0069.
   - ADR 0013 (restart cadence) is closed by ADR 0018. ADR 0016 (em dash or
     hyphen in the attribution formats) is closed by ADR 0025: ASCII hyphen. ADR
     0027 (where the video goes) is open and needs the owner.

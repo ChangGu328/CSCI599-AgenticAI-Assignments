@@ -27,7 +27,13 @@ GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 DEFAULT_LOCATION_ENV = "A3_DEFAULT_LOCATION"
 FALLBACK_LOCATION = "Los Angeles"
-DAILY_FIELDS = "temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode"
+DAILY_FIELDS = (
+    "temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode,"
+    "windspeed_10m_max"
+)
+# Open-Meteo gives wind speeds in km/h unless asked for another unit; the profile's rule
+# (wind above 30 km/h is worth a mention in the briefing) is written in km/h.
+WIND_UNIT = "km/h"
 MIN_DAYS = 1
 MAX_DAYS = 7
 DEFAULT_DAYS = 2
@@ -153,6 +159,13 @@ def _forecast(location: str, days: int) -> str:
         raise UpstreamError("bad_response", "The service returned no daily forecast.")
 
     codes = daily.get("weathercode", daily.get("weather_code"))
+    winds = daily.get("windspeed_10m_max", daily.get("wind_speed_10m_max"))
+    units = data.get("daily_units")
+    wind_unit = None
+    if isinstance(units, dict):
+        wind_unit = units.get("windspeed_10m_max", units.get("wind_speed_10m_max"))
+    # A wind in another unit than km/h is left out rather than misread.
+    wind_known = wind_unit is None or wind_unit == WIND_UNIT
     forecast: list[dict[str, Any]] = []
     for index, date in enumerate(daily["time"][:days]):
         forecast.append(
@@ -164,6 +177,7 @@ def _forecast(location: str, days: int) -> str:
                     _at(daily.get("precipitation_probability_max"), index)
                 ),
                 "condition": condition_text(_at(codes, index)),
+                "wind_max_kmh": _number(_at(winds, index)) if wind_known else None,
             }
         )
 
@@ -171,7 +185,6 @@ def _forecast(location: str, days: int) -> str:
     current = (
         _number(current_block.get("temperature_2m")) if isinstance(current_block, dict) else None
     )
-    units = data.get("daily_units")
     unit = units.get("temperature_2m_max") if isinstance(units, dict) else None
     unit_text = unit if isinstance(unit, str) and unit.isascii() else "C"
     unit_text = unit_text.lstrip() or "C"
@@ -200,8 +213,8 @@ def weather_forecast(args: dict[str, Any], **kwargs: Any) -> str:
 WEATHER_FORECAST = ToolSpec(
     name="weather_forecast",
     description=(
-        "Get the current temperature and a daily forecast (high, low, rain chance, conditions) "
-        "for a place. Temperatures are in degrees Celsius."
+        "Get the current temperature and a daily forecast (high, low, rain chance, conditions, "
+        "highest wind speed) for a place. Temperatures are in degrees Celsius, wind in km/h."
     ),
     parameters={
         "type": "object",

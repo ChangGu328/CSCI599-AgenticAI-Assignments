@@ -728,6 +728,25 @@ def _numbers(pages: list[int]) -> str:
     return ", ".join(str(number) for number in pages)
 
 
+def pending_count() -> int:
+    """How many send requests wait for the owner's approval (the evening recap, T-PRO-02).
+
+    Read-only: it asks the configured broker for its existing ``send.pending`` listing, the
+    one the owner's command shows, and counts the rows. It approves, sends and cancels
+    nothing, and it reaches neither function that names a send operation. Raises
+    ``UpstreamError`` when no broker is configured, when the broker cannot be reached or
+    refuses, and for an answer that is not a listing.
+    """
+    broker = _state.broker
+    if broker is None:
+        raise UpstreamError("not_configured", "no send broker is configured")
+    answer = broker.call("send.pending", {})
+    requests = answer.get("requests")
+    if answer.get("ok") is not True or not isinstance(requests, list):
+        raise UpstreamError("bad_response", "the send broker did not give its list of requests")
+    return sum(1 for row in requests if isinstance(row, dict))
+
+
 def _list_pending(broker: BrokerClient) -> str:
     answer = broker.call("send.pending", {})
     if answer.get("ok") is not True:

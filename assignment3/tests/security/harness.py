@@ -649,13 +649,16 @@ class FakeHermes:
         self.wire = InProcessBroker(self.broker, BROKER_KEY)
 
         # The agent process: secrets in its environment, no Google token of its own.
-        # The deadline store is a file of this test, never the one in the home directory.
+        # The deadline store is a file of this test, never the one in the home directory,
+        # and so are the proactive ledgers that the activity hooks of the plugin write
+        # (A3_PROACTIVE_DATA_DIR wins over HERMES_HOME and its default ~/.hermes).
         self.deadline_file = folder / "deadlines.json"
         environment = {
             **AGENT_SECRETS,
             "A3_BROKER_URL": BROKER_URL,
             "A3_TIMEZONE": "UTC",
             DEADLINE_FILE_ENV: str(self.deadline_file),
+            "A3_PROACTIVE_DATA_DIR": str(folder / "plugin-data"),
             **dict(agent_env or {}),
         }
         self._env = mock.patch.dict(os.environ, environment)

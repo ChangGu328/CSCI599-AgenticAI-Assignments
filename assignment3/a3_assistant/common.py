@@ -9,6 +9,7 @@ Standard library only.
 from __future__ import annotations
 
 import json
+import math
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -28,6 +29,15 @@ class UpstreamError(Exception):
         self.code = code
         self.message = message
         self.status = status
+
+
+class BadArgument(UpstreamError):
+    """A tool argument that cannot be used. It is an ``UpstreamError`` with the code
+    ``bad_argument``, so every handler that turns an ``UpstreamError`` into ``fail()`` JSON
+    answers it as a refused argument instead of an internal error."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__("bad_argument", message)
 
 
 @dataclass(frozen=True)
@@ -153,8 +163,20 @@ def string_arg(
 
 
 def int_arg(args: Mapping[str, Any], key: str, *, default: int, low: int, high: int) -> int:
+    """A whole number argument held between ``low`` and ``high``; ``default`` when it is
+    missing or not a number.
+
+    A number that is not finite (``Infinity`` or ``NaN``, which a JSON reader accepts) is
+    refused with ``BadArgument`` instead of being turned into an internal error by the
+    ``OverflowError`` that ``int`` raises for it.
+    """
+    raw = args.get(key, default)
+    if isinstance(raw, float) and not math.isfinite(raw):
+        raise BadArgument(f"{key} must be a finite number.")
     try:
-        value = int(args.get(key, default))
+        value = int(raw)
+    except OverflowError as exc:
+        raise BadArgument(f"{key} must be a finite number.") from exc
     except (TypeError, ValueError):
         value = default
     return max(low, min(high, value))

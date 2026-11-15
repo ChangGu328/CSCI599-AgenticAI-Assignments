@@ -4,6 +4,12 @@ The skill is self-contained and lives under ``skills/deadline-radar``. This adap
 its script by file path (no ``sys.path`` change) and exposes four tools. Every handler
 returns ``ok()`` or ``fail()`` JSON and never raises: a missing script, a corrupt store or
 an unwritable disk becomes a readable message, and the agent keeps running.
+
+The tools give the skill the clock of the assistant (``tool_now``): the local time in
+A3_TIMEZONE, the clock that the briefing, recap and watcher give it as well, so that a
+chat answer and a proactive delivery agree on what is due today (T-SKILL-04). On its own
+the skill would read DEADLINE_RADAR_TZ, then TZ, then UTC, and nothing in the deployment
+sets either variable.
 """
 
 from __future__ import annotations
@@ -13,13 +19,17 @@ import os
 import sys
 import threading
 from collections.abc import Callable, Mapping
+from datetime import datetime
 from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from .common import SkillInfo, ToolSpec, fail, int_arg, ok, string_arg
+from . import calendar_tools
+from .common import BadArgument, SkillInfo, ToolSpec, fail, int_arg, ok, string_arg
 
 SCRIPT_ENV = "DEADLINE_RADAR_SCRIPT"
+# The skill's own fixed clock (its --now option as a variable), for tests and demonstrations.
+NOW_ENV = "DEADLINE_RADAR_NOW"
 _MODULE_NAME = "_a3_deadline_radar_skill"
 _SKILL_RELATIVE = Path("deadline-radar") / "scripts" / "deadline_radar.py"
 _lock = threading.Lock()
@@ -73,6 +83,20 @@ def load_skill_module() -> ModuleType:
     raise FileNotFoundError("the deadline-radar script was not found")
 
 
+def tool_now(module: ModuleType) -> datetime:
+    """The clock the tools give the skill: naive local time to the minute, as the skill
+    works. The skill's fixed clock when DEADLINE_RADAR_NOW is set; otherwise the plugin's
+    clock (``calendar_tools.current_time``) in A3_TIMEZONE
+    (``calendar_tools.configured_timezone``), which is also the clock of the proactive jobs
+    (``proactive.LiveSources.deadlines``)."""
+    if os.environ.get(NOW_ENV, "").strip():
+        clock: datetime = module.current_time()
+        return clock
+    zone = calendar_tools.configured_timezone()
+    local = calendar_tools.current_time().astimezone(zone)
+    return local.replace(tzinfo=None, second=0, microsecond=0)
+
+
 def _guarded(action: Callable[[ModuleType, Mapping[str, Any]], str]) -> Callable[..., str]:
     """Wrap a tool body so that every failure becomes ``fail()`` JSON."""
 
@@ -88,6 +112,9 @@ def _guarded(action: Callable[[ModuleType, Mapping[str, Any]], str]) -> Callable
                 return fail(str(exc.code), str(exc.message))
             if isinstance(exc, OSError):
                 return fail("store_unavailable", "The deadline store could not be read or written.")
+            if isinstance(exc, BadArgument):
+                # A refused argument (common.int_arg: a number that is not finite).
+                return fail(exc.code, exc.message)
             return fail("internal_error", "The deadline tool failed unexpectedly.")
 
     return handler
@@ -105,7 +132,7 @@ def _hours(args: Mapping[str, Any]) -> float | None:
 
 
 def _add(module: ModuleType, args: Mapping[str, Any]) -> str:
-    now = module.current_time()
+    now = tool_now(module)
     item = module.add_deadline(
         module.resolve_store_path(),
         string_arg(args, "title", max_length=1000),
@@ -119,13 +146,13 @@ def _add(module: ModuleType, args: Mapping[str, Any]) -> str:
 
 
 def _list(module: ModuleType, args: Mapping[str, Any]) -> str:
-    items = module.list_deadlines(module.resolve_store_path(), module.current_time())
+    items = module.list_deadlines(module.resolve_store_path(), tool_now(module))
     return ok(count=len(items), items=items)
 
 
 def _due_soon(module: ModuleType, args: Mapping[str, Any]) -> str:
     days = int_arg(args, "days", default=3, low=0, high=365)
-    now = module.current_time()
+    now = tool_now(module)
     path = module.resolve_store_path()
     items = module.due_soon(path, now, days)
     summary = module.summarize(path, now, days=days)
@@ -133,7 +160,7 @@ def _due_soon(module: ModuleType, args: Mapping[str, Any]) -> str:
 
 
 def _done(module: ModuleType, args: Mapping[str, Any]) -> str:
-    now = module.current_time()
+    now = tool_now(module)
     item = module.mark_done(module.resolve_store_path(), string_arg(args, "id", max_length=40), now)
     return ok(item=module.describe(item, now))
 

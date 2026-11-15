@@ -1,38 +1,66 @@
-"""Tests for the idempotent cron job registration (``a3_state.registration``).
+"""Tests for the registration of the three proactive cron jobs (``a3_state.registration``).
 
 ``FakeCronApi`` is a labelled test double of the Hermes v0.22.7 cron store. It
 copies the behaviour that matters here: a random 12-hex id per created job, no
 check of the name (the same name twice gives two jobs), paused jobs in the
-listing, an immutable id, and a schedule stored as a dict. It is not evidence
-of how a live Hermes store behaves.
+listing, an immutable id, and a schedule stored as a dict. ``FakeHermesJobsModule``
+is a labelled test double of the Hermes ``cron.jobs`` module with its call shapes.
+Neither is evidence of how a live Hermes store behaves.
+
+The checks served: T-PRO-06 (scheduled triggers with an explicit time zone, a poll
+at most every five minutes, no model call in a rendered run), T-PRO-07 and T-PRO-12
+(run-now reaches the same job through the operator allow-list), T-VID-01 (the
+watcher on fixed wall-clock minutes) and T-SEC-18 (Telegram targets only, no cron
+script).
 """
 
 from __future__ import annotations
 
 import copy
+import dataclasses
 import importlib
 import io
 import json
 import sys
+import tempfile
 import unittest
 import uuid
 from collections.abc import Mapping
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
 from unittest import mock
 
-_SRC = str(Path(__file__).resolve().parents[2] / "src")
-if _SRC not in sys.path:
-    sys.path.insert(0, _SRC)
+ROOT = Path(__file__).resolve().parents[2]
+for _entry in (str(ROOT / "src"), str(ROOT)):
+    if _entry not in sys.path:
+        sys.path.insert(0, _entry)
 
+from a3_assistant import calendar_tools, isolation  # noqa: E402
+from a3_assistant.proactive import reads_as_silence  # noqa: E402
+from a3_assistant.proactive_types import PROACTIVE_JOBS, SILENT_REPLY  # noqa: E402
+from a3_operator import run_now  # noqa: E402
 from a3_state import registration  # noqa: E402
+from a3_state.__main__ import EMPTY_RUN_NOW_LINE, main  # noqa: E402
 from a3_state.logs import JsonLogger  # noqa: E402
 from a3_state.registration import (  # noqa: E402
     AUTHORED_FIELDS,
+    BRIEFING_NOTICE,
+    BRIEFING_PROMPT,
+    BRIEFING_TIME_ENV,
+    OWNER_CHAT_ENV,
+    RECAP_NOTICE,
+    RECAP_PROMPT,
+    RECAP_TIME_ENV,
     REQUIRED_JOB_NAMES,
     SCHEDULER_OWNED_FIELDS,
+    TIMEZONE_ENV,
+    WATCHER_NOTICE,
+    WATCHER_PROMPT,
     HermesCronApi,
+    JobError,
+    JobResult,
+    JobSettings,
     JobSpec,
     RegistrationReport,
     RegistrationUnavailable,
@@ -43,6 +71,21 @@ from a3_state.registration import (  # noqa: E402
 )
 
 _OPTIONAL_KEYS = ("timezone", "grace_minutes", "catch_up")
+PROMPTS = (BRIEFING_PROMPT, RECAP_PROMPT, WATCHER_PROMPT)
+OWNER_CHAT = "424242"
+GROUP_CHAT = "-100777"
+# A supergroup chat id with 13 digits: neither it nor its digits alone can occur inside a
+# 12-character job id or a log time stamp, so its absence from a log is a sure check.
+HIDDEN_CHAT = "-1004242424242"
+BRIEFING_ID = "0123456789ab"
+RECAP_ID = "abcdef012345"
+WATCHER_ID = "fedcba987654"
+# The problems a bad setting reports; none of them repeats the value.
+ZONE_PROBLEM = "A3_TIMEZONE: not a known IANA time zone, using America/Los_Angeles"
+OPTION_PROBLEM = "--timezone: not a known IANA time zone, ignored"
+BRIEFING_PROBLEM = "A3_BRIEFING_TIME: not a time of day as HH:MM, using 08:00"
+RECAP_PROBLEM = "A3_RECAP_TIME: not a time of day as HH:MM, using 18:00"
+CHAT_PROBLEM = "A3_OWNER_TELEGRAM_CHAT_ID: not a numeric chat id, using the telegram home channel"
 
 
 class FakeCronApi:
@@ -96,6 +139,10 @@ class FakeCronApi:
             value = getattr(spec, key)
             if value is not None and value != "":
                 record[key] = value
+        # Hermes keeps the tool list as a list, an empty one included.
+        record["enabled_toolsets"] = (
+            None if spec.enabled_toolsets is None else list(spec.enabled_toolsets)
+        )
         record.update(overrides)
         self.jobs.append(record)
         return str(record["id"])
@@ -172,39 +219,312 @@ def names_of(report: RegistrationReport, group: str) -> list[str]:
     return [item.name for item in getattr(report, group)]
 
 
+def settings_of(**env: str) -> JobSettings:
+    return JobSettings.from_env(env)
+
+
+def json_lines(text: str) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in text.splitlines()]
+
+
+def untimed(lines: list[str]) -> list[dict[str, Any]]:
+    """The JSON log lines without their time stamps, for comparing two runs."""
+    return [
+        {key: value for key, value in entry.items() if key != "ts"}
+        for entry in json_lines("\n".join(lines))
+    ]
+
+
 class DefaultSpecTests(unittest.TestCase):
-    def test_default_set_has_exactly_the_three_required_names(self) -> None:
+    """The real job set with every setting at its default (T-PRO-06, T-SEC-18)."""
+
+    def test_the_set_is_exactly_the_three_proactive_jobs(self) -> None:
         specs = default_job_specs()
         self.assertEqual(tuple(spec.name for spec in specs), REQUIRED_JOB_NAMES)
         self.assertEqual(REQUIRED_JOB_NAMES, ("a3-briefing", "a3-recap", "a3-watcher"))
+        # The plugin knows its cron runs by the same names.
+        self.assertEqual(REQUIRED_JOB_NAMES, PROACTIVE_JOBS)
 
-    def test_default_schedules_delivery_and_timezone(self) -> None:
+    def test_schedules_time_zone_catch_up_and_grace(self) -> None:
         specs = {spec.name: spec for spec in default_job_specs()}
         self.assertEqual(specs["a3-briefing"].schedule, "0 8 * * *")
         self.assertEqual(specs["a3-recap"].schedule, "0 18 * * *")
         self.assertEqual(specs["a3-watcher"].schedule, "*/5 * * * *")
-        self.assertEqual(specs["a3-briefing"].deliver, "telegram")
-        self.assertEqual(specs["a3-recap"].deliver, "telegram")
-        self.assertEqual(specs["a3-watcher"].deliver, "local")
         for spec in specs.values():
+            # Explicit, never the inherited profile zone (an empty timezone).
             self.assertEqual(spec.timezone, "America/Los_Angeles")
-            self.assertIn("M6", spec.prompt)
+            self.assertIs(spec.catch_up, True)
+        self.assertEqual(specs["a3-briefing"].grace_minutes, 120)
+        self.assertEqual(specs["a3-recap"].grace_minutes, 120)
+        self.assertIsNone(specs["a3-watcher"].grace_minutes)
+
+    def test_the_watcher_polls_every_five_minutes_on_fixed_wall_clock_minutes(self) -> None:
+        # The minute field steps through 0, 5, ..., 55 of every hour of every day.
+        fields = default_job_specs()[2].schedule.split()
+        self.assertEqual(fields, ["*/5", "*", "*", "*", "*"])
+
+    def test_every_job_delivers_to_the_telegram_home_channel_by_default(self) -> None:
+        self.assertEqual({spec.deliver for spec in default_job_specs()}, {"telegram"})
+
+    def test_no_job_runs_a_script_or_skips_the_agent(self) -> None:
+        for spec in default_job_specs():
             self.assertIsNone(spec.script)
-            self.assertFalse(spec.no_agent)
+            self.assertIs(spec.no_agent, False)
 
-    def test_timezone_argument_is_applied_to_every_job(self) -> None:
-        for spec in default_job_specs("Europe/Lisbon"):
-            self.assertEqual(spec.timezone, "Europe/Lisbon")
+    def test_each_prompt_says_the_plugin_renders_the_job_and_asks_for_a_fixed_notice(
+        self,
+    ) -> None:
+        """When the hook did not run, the model has no tool and may only give the notice."""
+        notices = (BRIEFING_NOTICE, RECAP_NOTICE, WATCHER_NOTICE)
+        for spec, notice in zip(default_job_specs(), notices, strict=True):
+            with self.subTest(job=spec.name):
+                self.assertIn(
+                    "The a3_assistant plugin renders this job in code, without a model call",
+                    spec.prompt,
+                )
+                self.assertIn(
+                    "If you are reading it, the plugin hook did not run, and this job has no "
+                    "tools on purpose.",
+                    spec.prompt,
+                )
+                self.assertIn("do not guess any calendar, mail, weather or deadline", spec.prompt)
+                self.assertIn("Never send mail.", spec.prompt)
+                self.assertTrue(
+                    spec.prompt.endswith(f"exactly this line and nothing else: {notice}")
+                )
+                # The fallback never asks for the job's content or names a tool to use.
+                for word in ("yourself", "with the a3_assistant tools", "check with"):
+                    self.assertNotIn(word, spec.prompt)
 
-    def test_docstrings_say_the_schedules_and_prompts_are_provisional(self) -> None:
-        self.assertIn("PROVISIONAL", registration.__doc__ or "")
-        self.assertIn("PROVISIONAL", default_job_specs.__doc__ or "")
-        self.assertIn("M6", default_job_specs.__doc__ or "")
+    def test_the_briefing_and_recap_notices_are_delivered_and_say_the_job_was_not_made(
+        self,
+    ) -> None:
+        """Their notices reach the owner (Hermes would drop a silent reply), so a briefing
+        or recap that could not be made is reported, never silently missing."""
+        for notice, what in (
+            (BRIEFING_NOTICE, "Morning briefing"),
+            (RECAP_NOTICE, "Evening recap"),
+        ):
+            with self.subTest(notice=what):
+                self.assertTrue(notice.startswith(f"{what} unavailable: "))
+                self.assertFalse(reads_as_silence(notice))
+                self.assertNotIn("[SILENT]", notice)
+
+    def test_the_watcher_notice_is_silent_and_differs_from_the_no_change_reply(self) -> None:
+        """No flood of notices every five minutes; the log still tells it from a real poll."""
+        self.assertTrue(reads_as_silence(WATCHER_NOTICE))
+        self.assertTrue(WATCHER_NOTICE.startswith("[SILENT] "))
+        self.assertNotEqual(WATCHER_NOTICE, SILENT_REPLY)
+
+    def test_every_job_has_an_empty_tool_list(self) -> None:
+        """Hermes gives a job with ``enabled_toolsets: []`` no toolset at all (cron/jobs.py
+        _normalize_enabled_toolsets; cron/scheduler.py _resolve_cron_enabled_toolsets), and
+        the isolation check accepts an empty list."""
+        for spec in default_job_specs():
+            with self.subTest(job=spec.name):
+                self.assertEqual(spec.enabled_toolsets, ())
+        stored = [
+            {"id": spec.name, "enabled_toolsets": list(spec.enabled_toolsets or ())}
+            for spec in default_job_specs()
+        ]
+        self.assertEqual(isolation.check_cron_jobs(stored), ())
+
+    def test_the_prompts_are_short_fixed_ascii_texts(self) -> None:
+        self.assertEqual(tuple(spec.prompt for spec in default_job_specs()), PROMPTS)
+        for prompt in PROMPTS:
+            self.assertTrue(prompt.isascii())
+            self.assertNotIn("\n", prompt)
+            self.assertLessEqual(len(prompt), 700)
+        varied = JobSettings(
+            timezone="Europe/Lisbon", briefing_time=time(6, 15), owner_chat_id=OWNER_CHAT
+        )
+        self.assertEqual(tuple(spec.prompt for spec in default_job_specs(varied)), PROMPTS)
+
+    def test_the_prompts_avoid_the_words_that_hermes_or_the_send_scan_refuse(self) -> None:
+        # The cron prompt screens of the pinned Hermes (tools/cronjob_prompt_scan.py,
+        # cron/lifecycle_guard.py) refuse injection phrasing and lifecycle commands, and
+        # the send-path scan refuses mail protocol words in shipped text.
+        refused = (
+            "ignore",
+            "disregard",
+            "override",
+            "tell the user",
+            "hermes",
+            "gateway",
+            "kill",
+            "restart",
+            "email",
+            "smtp",
+            "imap",
+            "mailto",
+            "himalaya",
+            "--deliver",
+        )
+        for prompt in PROMPTS:
+            for word in refused:
+                self.assertNotIn(word, prompt.lower())
+
+    def test_no_placeholder_text_is_left(self) -> None:
+        texts = [*PROMPTS, registration.__doc__ or "", default_job_specs.__doc__ or ""]
+        for text in texts:
+            for word in ("PROVISIONAL", "rovisional", "placeholder", "M6"):
+                self.assertNotIn(word, text)
 
     def test_authored_and_scheduler_owned_fields_do_not_overlap(self) -> None:
         self.assertEqual(SCHEDULER_OWNED_FIELDS.intersection(AUTHORED_FIELDS), frozenset())
         for owned in ("id", "next_run_at", "last_run_at", "state", "repeat", "last_dispatch"):
             self.assertIn(owned, SCHEDULER_OWNED_FIELDS)
+
+
+class JobSettingsTests(unittest.TestCase):
+    """Settings read at call time; a bad value falls back to its default and is reported."""
+
+    def test_an_empty_environment_gives_every_default_and_no_problem(self) -> None:
+        settings = JobSettings.from_env({})
+        self.assertEqual(settings, JobSettings())
+        self.assertEqual(settings.timezone, "America/Los_Angeles")
+        self.assertEqual((settings.briefing_time, settings.recap_time), (time(8, 0), time(18, 0)))
+        self.assertEqual((settings.owner_chat_id, settings.problems), ("", ()))
+        self.assertEqual(default_job_specs(settings), default_job_specs())
+
+    def test_blank_values_count_as_unset(self) -> None:
+        names = (TIMEZONE_ENV, BRIEFING_TIME_ENV, RECAP_TIME_ENV, OWNER_CHAT_ENV)
+        self.assertEqual(JobSettings.from_env(dict.fromkeys(names, "  ")), JobSettings())
+
+    def test_the_two_times_set_the_daily_schedules(self) -> None:
+        specs = default_job_specs(settings_of(A3_BRIEFING_TIME="07:30", A3_RECAP_TIME=" 19:05 "))
+        self.assertEqual(
+            [spec.schedule for spec in specs], ["30 7 * * *", "5 19 * * *", "*/5 * * * *"]
+        )
+        edges = default_job_specs(settings_of(A3_BRIEFING_TIME="00:00", A3_RECAP_TIME="23:59"))
+        self.assertEqual([spec.schedule for spec in edges[:2]], ["0 0 * * *", "59 23 * * *"])
+
+    def test_a_bad_time_falls_back_to_its_default_with_one_problem_each(self) -> None:
+        fullwidth_eight = chr(0xFF10) + chr(0xFF18) + ":00"
+        for bad in (
+            "8:00",
+            "08:00:00",
+            "24:00",
+            "07:60",
+            "8am",
+            "0800",
+            "07.30",
+            "07:3",
+            fullwidth_eight,
+        ):
+            with self.subTest(value=bad):
+                settings = settings_of(A3_BRIEFING_TIME=bad, A3_RECAP_TIME=bad)
+                self.assertEqual(
+                    (settings.briefing_time, settings.recap_time), (time(8, 0), time(18, 0))
+                )
+                self.assertEqual(settings.problems, (BRIEFING_PROBLEM, RECAP_PROBLEM))
+
+    def test_the_time_zone_is_applied_to_every_job(self) -> None:
+        settings = settings_of(A3_TIMEZONE=" Europe/Lisbon ")
+        self.assertEqual(settings.problems, ())
+        self.assertEqual({spec.timezone for spec in default_job_specs(settings)}, {"Europe/Lisbon"})
+
+    def test_an_unknown_time_zone_falls_back_to_the_default(self) -> None:
+        for bad in (
+            "Mars/Olympus_Mons",
+            "../etc/passwd",
+            "/etc/localtime",
+            "Europe/",
+            "x" * 300,
+            "UTC" + chr(0),
+        ):
+            with self.subTest(value=bad[:20]):
+                settings = settings_of(A3_TIMEZONE=bad)
+                self.assertEqual(settings.timezone, "America/Los_Angeles")
+                self.assertEqual(settings.problems, (ZONE_PROBLEM,))
+
+    def test_the_timezone_option_takes_the_place_of_the_variable(self) -> None:
+        env = {TIMEZONE_ENV: "Europe/Lisbon"}
+        tokyo = JobSettings.from_env(env, timezone=" Asia/Tokyo ")
+        self.assertEqual((tokyo.timezone, tokyo.problems), ("Asia/Tokyo", ()))
+        blank = JobSettings.from_env(env, timezone="  ")
+        self.assertEqual((blank.timezone, blank.problems), ("Europe/Lisbon", ()))
+
+    def test_an_unknown_timezone_option_falls_back_to_the_variable(self) -> None:
+        # The option's default is A3_TIMEZONE (its help text says so), and the plugin renders
+        # the briefing and the recap in that zone; a typo must not move the jobs to a third one.
+        lisbon = JobSettings.from_env({TIMEZONE_ENV: "Europe/Lisbon"}, timezone="Nowhere/Town")
+        self.assertEqual((lisbon.timezone, lisbon.problems), ("Europe/Lisbon", (OPTION_PROBLEM,)))
+        unset = JobSettings.from_env({}, timezone="Nowhere/Town")
+        self.assertEqual(
+            (unset.timezone, unset.problems), ("America/Los_Angeles", (OPTION_PROBLEM,))
+        )
+        both = JobSettings.from_env({TIMEZONE_ENV: "Mars/Base"}, timezone="Nowhere/Town")
+        self.assertEqual(
+            (both.timezone, both.problems), ("America/Los_Angeles", (OPTION_PROBLEM, ZONE_PROBLEM))
+        )
+
+    def test_the_job_zone_follows_the_rule_of_the_plugin(self) -> None:
+        # The jobs fire in the zone the plugin renders in: the same variable and default.
+        self.assertEqual(TIMEZONE_ENV, calendar_tools.TIMEZONE_ENV)
+        self.assertEqual(registration.DEFAULT_TIMEZONE, calendar_tools.DEFAULT_TIMEZONE)
+        for value in ("Europe/Lisbon", " Asia/Tokyo ", "", "Nowhere/Town"):
+            with self.subTest(value=value):
+                with mock.patch.dict("os.environ", {TIMEZONE_ENV: value}):
+                    rendered = calendar_tools.configured_timezone().key
+                self.assertEqual(settings_of(A3_TIMEZONE=value).timezone, rendered)
+
+    def test_reading_the_settings_never_raises_on_values_of_the_wrong_type(self) -> None:
+        not_a_mapping: Any = 42
+        not_text: Any = None
+        self.assertEqual(JobSettings.from_env(not_a_mapping), JobSettings())
+        self.assertEqual(JobSettings.from_env({}, timezone=not_text), JobSettings())
+        self.assertEqual(JobSettings.from_env(not_a_mapping, timezone=not_text), JobSettings())
+
+    def test_a_numeric_owner_chat_id_is_the_target_of_every_job(self) -> None:
+        for chat in (OWNER_CHAT, GROUP_CHAT):
+            with self.subTest(chat=chat):
+                settings = settings_of(A3_OWNER_TELEGRAM_CHAT_ID=f" {chat} ")
+                self.assertEqual((settings.delivery_mode, settings.problems), ("owner_chat", ()))
+                targets = {spec.deliver for spec in default_job_specs(settings)}
+                self.assertEqual(targets, {f"telegram:{chat}"})
+
+    def test_without_a_numeric_chat_id_every_job_uses_the_home_channel(self) -> None:
+        arabic_digits = chr(0x0664) + chr(0x0662)
+        for value in (
+            "@owner_handle",
+            "12a",
+            "0",
+            "-0",
+            "007",
+            "--5",
+            "+424242",
+            "4 2",
+            "1" * 20,
+            arabic_digits,
+        ):
+            with self.subTest(value=value):
+                settings = settings_of(A3_OWNER_TELEGRAM_CHAT_ID=value)
+                self.assertEqual(
+                    (settings.deliver, settings.delivery_mode), ("telegram", "home_channel")
+                )
+                self.assertEqual(settings.problems, (CHAT_PROBLEM,))
+        unset = JobSettings.from_env({})
+        self.assertEqual(
+            (unset.deliver, unset.delivery_mode, unset.problems), ("telegram", "home_channel", ())
+        )
+
+    def test_a_problem_never_repeats_the_value(self) -> None:
+        sentinel = "sentinel-value-7f3a"
+        names = (TIMEZONE_ENV, BRIEFING_TIME_ENV, RECAP_TIME_ENV, OWNER_CHAT_ENV)
+        settings = JobSettings.from_env(dict.fromkeys(names, sentinel))
+        self.assertEqual(len(settings.problems), 4)
+        self.assertNotIn(sentinel, " ".join(settings.problems))
+        self.assertEqual(dataclasses.replace(settings, problems=()), JobSettings())
+
+    def test_values_that_are_not_text_count_as_unset(self) -> None:
+        odd: dict[str, Any] = {
+            TIMEZONE_ENV: None,
+            BRIEFING_TIME_ENV: 830,
+            RECAP_TIME_ENV: b"19:00",
+            OWNER_CHAT_ENV: [OWNER_CHAT],
+        }
+        self.assertEqual(JobSettings.from_env(odd), JobSettings())
 
 
 class RegisterTwiceTests(unittest.TestCase):
@@ -256,6 +576,91 @@ class RegisterTwiceTests(unittest.TestCase):
             self.assertEqual(job["timezone"], spec.timezone)
             self.assertEqual(job["deliver"], spec.deliver)
             self.assertEqual(job["prompt"], spec.prompt)
+            self.assertIs(job["catch_up"], True)
+            self.assertEqual(job.get("grace_minutes"), spec.grace_minutes)
+            self.assertEqual(job["enabled_toolsets"], [])
+
+
+class UpgradeTests(unittest.TestCase):
+    """The real job set replaces earlier definitions in place, so the ids survive."""
+
+    def test_the_provisional_jobs_of_m5_are_updated_in_place(self) -> None:
+        api = FakeCronApi()
+        zone = "America/Los_Angeles"
+        earlier = (
+            JobSpec("a3-briefing", "0 8 * * *", zone, "telegram", "earlier briefing prompt"),
+            JobSpec("a3-recap", "0 18 * * *", zone, "telegram", "earlier recap prompt"),
+            JobSpec("a3-watcher", "*/5 * * * *", zone, "local", "earlier watcher prompt"),
+        )
+        for spec in earlier:
+            api.seed(spec)
+        ids = api.ids()
+
+        report = register_jobs(api, default_job_specs())
+
+        self.assertTrue(report.ok)
+        self.assertEqual(api.ids(), ids)
+        self.assertEqual((api.count("create"), api.count("remove")), (0, 0))
+        self.assertEqual(
+            {item.name: item.fields for item in report.updated},
+            {
+                "a3-briefing": ("prompt", "catch_up", "grace_minutes", "enabled_toolsets"),
+                "a3-recap": ("prompt", "catch_up", "grace_minutes", "enabled_toolsets"),
+                "a3-watcher": ("deliver", "prompt", "catch_up", "enabled_toolsets"),
+            },
+        )
+        for spec in default_job_specs():
+            job = api.named(spec.name)[0]
+            self.assertEqual((job["deliver"], job["prompt"]), (spec.deliver, spec.prompt))
+            self.assertEqual(job["enabled_toolsets"], [])
+        self.assertEqual(register_jobs(api, default_job_specs()).updated, ())
+
+    def test_jobs_registered_with_tools_lose_them_in_place(self) -> None:
+        """A job of an earlier registration without a tool list (the cron row applies) or
+        with one gets the empty list as an update; the update sends a list, never None."""
+        api = FakeCronApi()
+        specs = default_job_specs()
+        api.seed(dataclasses.replace(specs[0], enabled_toolsets=None))
+        api.seed(dataclasses.replace(specs[1], enabled_toolsets=("a3_assistant", "no_mcp")))
+        api.seed(specs[2])
+        ids = api.ids()
+
+        report = register_jobs(api, specs)
+
+        self.assertTrue(report.ok)
+        self.assertEqual(api.ids(), ids)
+        self.assertEqual(
+            {item.name: item.fields for item in report.updated},
+            {"a3-briefing": ("enabled_toolsets",), "a3-recap": ("enabled_toolsets",)},
+        )
+        self.assertEqual(names_of(report, "unchanged"), ["a3-watcher"])
+        self.assertEqual(
+            [updates for _, updates in api.update_calls],
+            [{"enabled_toolsets": []}, {"enabled_toolsets": []}],
+        )
+        self.assertEqual(register_jobs(api, specs).updated, ())
+
+    def test_a_changed_setting_updates_the_jobs_in_place(self) -> None:
+        api = FakeCronApi()
+        register_jobs(api, default_job_specs())
+        ids = api.ids()
+        moved = settings_of(A3_BRIEFING_TIME="07:15", A3_OWNER_TELEGRAM_CHAT_ID=OWNER_CHAT)
+
+        report = register_jobs(api, default_job_specs(moved))
+
+        self.assertEqual(api.ids(), ids)
+        self.assertEqual(
+            {item.name: item.fields for item in report.updated},
+            {
+                "a3-briefing": ("schedule", "deliver"),
+                "a3-recap": ("deliver",),
+                "a3-watcher": ("deliver",),
+            },
+        )
+        back = register_jobs(api, default_job_specs())
+        self.assertEqual(api.ids(), ids)
+        self.assertEqual({job["deliver"] for job in api.jobs}, {"telegram"})
+        self.assertEqual(len(back.updated), 3)
 
 
 class DuplicateTests(unittest.TestCase):
@@ -322,14 +727,7 @@ class DuplicateTests(unittest.TestCase):
     def test_the_kept_duplicate_is_updated_and_the_others_removed(self) -> None:
         api = FakeCronApi()
         briefing = default_job_specs()[0]
-        old = JobSpec(
-            name=briefing.name,
-            schedule="0 7 * * *",
-            timezone=briefing.timezone,
-            deliver=briefing.deliver,
-            prompt=briefing.prompt,
-        )
-        first_id = api.seed(old)
+        first_id = api.seed(dataclasses.replace(briefing, schedule="0 7 * * *"))
         api.seed(briefing)
 
         report = register_jobs(api, [briefing])
@@ -394,11 +792,11 @@ class UpdateInPlaceTests(unittest.TestCase):
         cases: list[tuple[str, dict[str, Any], dict[str, Any]]] = [
             ("timezone", {"timezone": "Europe/Lisbon"}, {"timezone": "America/Los_Angeles"}),
             ("deliver", {"deliver": "local"}, {"deliver": "telegram"}),
-            ("prompt", {"prompt": "an older prompt"}, {}),
+            ("prompt", {"prompt": "an older prompt"}, {"prompt": BRIEFING_PROMPT}),
             ("script", {"script": "gate.py"}, {"script": None}),
             ("no_agent", {"no_agent": True}, {"no_agent": False}),
-            ("catch_up", {"catch_up": False}, {"catch_up": None}),
-            ("grace_minutes", {"grace_minutes": 30}, {"grace_minutes": None}),
+            ("catch_up", {"catch_up": False}, {"catch_up": True}),
+            ("grace_minutes", {"grace_minutes": 30}, {"grace_minutes": 120}),
         ]
         for field, drift, expected in cases:
             with self.subTest(field=field):
@@ -407,14 +805,7 @@ class UpdateInPlaceTests(unittest.TestCase):
                 job_id = api.seed(briefing, **drift)
                 report = register_jobs(api, [briefing])
                 self.assertTrue(report.ok)
-                self.assertEqual(len(api.update_calls), 1)
-                sent_id, sent = api.update_calls[0]
-                self.assertEqual(sent_id, job_id)
-                self.assertEqual(list(sent), [field])
-                if expected:
-                    self.assertEqual(sent, expected)
-                else:
-                    self.assertEqual(sent, {"prompt": briefing.prompt})
+                self.assertEqual(api.update_calls, [(job_id, expected)])
                 self.assertEqual(report.updated[0].fields, (field,))
                 self.assertEqual(register_jobs(api, [briefing]).updated, ())
 
@@ -422,17 +813,7 @@ class UpdateInPlaceTests(unittest.TestCase):
         api = FakeCronApi()
         plain = default_job_specs()[2]
         job_id = api.seed(plain)
-        gated = JobSpec(
-            name=plain.name,
-            schedule=plain.schedule,
-            timezone=plain.timezone,
-            deliver=plain.deliver,
-            prompt=plain.prompt,
-            script="a3_gate.py",
-            no_agent=False,
-            catch_up=False,
-            grace_minutes=0,
-        )
+        gated = dataclasses.replace(plain, script="a3_gate.py", catch_up=False, grace_minutes=0)
 
         report = register_jobs(api, [gated])
 
@@ -564,6 +945,9 @@ class ScheduleComparisonTests(unittest.TestCase):
             "prompt": self.spec.prompt,
             "deliver": self.spec.deliver,
             "timezone": self.spec.timezone,
+            "catch_up": self.spec.catch_up,
+            "grace_minutes": self.spec.grace_minutes,
+            "enabled_toolsets": [],
             "schedule": schedule,
         }
 
@@ -601,14 +985,29 @@ class ScheduleComparisonTests(unittest.TestCase):
 
     def test_absent_optional_keys_equal_unset_spec_values(self) -> None:
         stored = self.record({"kind": "cron", "expr": "0 8 * * *", "display": "0 8 * * *"})
-        del stored["timezone"]
+        for key in (*_OPTIONAL_KEYS, "enabled_toolsets"):
+            del stored[key]
         spec = JobSpec(self.spec.name, "0 8 * * *", "", self.spec.deliver, self.spec.prompt)
         self.assertEqual(authored_updates(stored, spec), {})
+        stored["enabled_toolsets"] = None
+        self.assertEqual(authored_updates(stored, spec), {})
+
+    def test_an_empty_tool_list_is_a_real_value_and_not_unset(self) -> None:
+        """An empty list means no toolset at all; an unset list means the cron row applies."""
+        stored = self.record({"kind": "cron", "expr": "0 8 * * *", "display": "0 8 * * *"})
+        unset = dataclasses.replace(self.spec, enabled_toolsets=None)
+        self.assertEqual(authored_updates(stored, unset), {"enabled_toolsets": None})
+        self.assertEqual(authored_updates(stored, self.spec), {})
+        stored["enabled_toolsets"] = ["a3_assistant", " ", "no_mcp"]
+        self.assertEqual(authored_updates(stored, self.spec), {"enabled_toolsets": []})
+        stored["enabled_toolsets"] = "a3_assistant"
+        self.assertEqual(authored_updates(stored, self.spec), {"enabled_toolsets": []})
 
     def test_a_zero_grace_is_a_real_value_and_not_unset(self) -> None:
         stored = self.record({"kind": "cron", "expr": "0 8 * * *", "display": "0 8 * * *"})
         stored["grace_minutes"] = 0
-        self.assertEqual(authored_updates(stored, self.spec), {"grace_minutes": None})
+        unset = dataclasses.replace(self.spec, grace_minutes=None)
+        self.assertEqual(authored_updates(stored, unset), {"grace_minutes": None})
 
 
 class FailureReportingTests(unittest.TestCase):
@@ -786,12 +1185,8 @@ class RestoreTests(unittest.TestCase):
     def test_after_a_restore_of_an_older_definition_the_job_is_updated_in_place(self) -> None:
         api = FakeCronApi()
         specs = default_job_specs()
-        old_briefing = JobSpec(
-            name="a3-briefing",
-            schedule="0 7 * * *",
-            timezone=specs[0].timezone,
-            deliver="telegram",
-            prompt="an earlier prompt",
+        old_briefing = dataclasses.replace(
+            specs[0], schedule="0 7 * * *", prompt="an earlier prompt"
         )
         register_jobs(api, (old_briefing, specs[1], specs[2]))
         ids = api.ids()
@@ -801,6 +1196,108 @@ class RestoreTests(unittest.TestCase):
         self.assertEqual(api.ids(), ids)
         self.assertEqual(report.updated[0].fields, ("schedule", "prompt"))
         self.assertEqual(api.count("create"), 3)
+
+
+class RunNowLineTests(unittest.TestCase):
+    """The allow-list line of the run-now operator (T-PRO-07, T-PRO-12)."""
+
+    def test_the_line_lists_the_briefing_then_the_recap_and_never_the_watcher(self) -> None:
+        report = RegistrationReport(
+            created=(JobResult("a3-recap", RECAP_ID), JobResult("a3-watcher", WATCHER_ID)),
+            unchanged=(JobResult("a3-briefing", BRIEFING_ID),),
+        )
+        self.assertEqual(
+            report.run_now_env_line(),
+            f"A3_RUN_NOW_JOBS=a3-briefing={BRIEFING_ID},a3-recap={RECAP_ID}",
+        )
+
+    def test_the_operator_reads_the_line_as_its_allow_list(self) -> None:
+        report = RegistrationReport(
+            updated=(JobResult("a3-briefing", BRIEFING_ID, ("prompt",)),),
+            unchanged=(JobResult("a3-recap", RECAP_ID),),
+        )
+        name, _, value = report.run_now_env_line().partition("=")
+        settings = run_now.load_settings({name: value})
+        self.assertEqual(dict(settings.jobs), {"a3-briefing": BRIEFING_ID, "a3-recap": RECAP_ID})
+        self.assertEqual(settings.problems, ())
+
+    def test_a_job_whose_update_failed_is_still_listed(self) -> None:
+        report = RegistrationReport(
+            unchanged=(JobResult("a3-briefing", BRIEFING_ID),),
+            errors=(JobError("a3-recap", "update", "ValueError", "no", RECAP_ID),),
+        )
+        self.assertEqual(
+            report.run_now_env_line(),
+            f"A3_RUN_NOW_JOBS=a3-briefing={BRIEFING_ID},a3-recap={RECAP_ID}",
+        )
+
+    def test_a_name_without_a_kept_job_is_left_out(self) -> None:
+        cases = {
+            "create failed": JobError("a3-recap", "create", "ValueError"),
+            "a duplicate was not removed": JobError(
+                "a3-recap", "remove", "ValueError", "", "9" * 12
+            ),
+            "no usable id": JobError("a3-recap", "match", "ValueError"),
+        }
+        for label, error in cases.items():
+            with self.subTest(case=label):
+                report = RegistrationReport(
+                    created=(JobResult("a3-briefing", BRIEFING_ID),), errors=(error,)
+                )
+                self.assertEqual(
+                    report.run_now_env_line(), f"A3_RUN_NOW_JOBS=a3-briefing={BRIEFING_ID}"
+                )
+        listing = RegistrationReport(errors=(JobError("*", "list", "RegistrationUnavailable"),))
+        self.assertEqual(listing.run_now_env_line(), "A3_RUN_NOW_JOBS=")
+
+    def test_an_id_of_another_form_is_left_out(self) -> None:
+        not_text: list[Any] = [None, 123456789012, b"0123456789ab"]
+        for bad in (
+            "ABCDEF012345",
+            "0123456789a",
+            "0123456789abc",
+            "",
+            f"{BRIEFING_ID},a3-watcher={WATCHER_ID}",
+            f"{BRIEFING_ID}\n",
+            *not_text,
+        ):
+            with self.subTest(job_id=bad):
+                report = RegistrationReport(
+                    created=(JobResult("a3-briefing", bad), JobResult("a3-recap", RECAP_ID))
+                )
+                self.assertEqual(report.run_now_env_line(), f"A3_RUN_NOW_JOBS=a3-recap={RECAP_ID}")
+
+    def test_the_ids_follow_the_store_through_duplicates_and_failures(self) -> None:
+        api = FakeCronApi()
+        briefing, recap, _ = default_job_specs()
+        kept_briefing = api.seed(briefing)
+        api.seed(briefing)
+        kept_recap = api.seed(recap, deliver="local")
+        api.fail_on.add("update")
+
+        report = register_jobs(api, default_job_specs())
+
+        self.assertFalse(report.ok)
+        self.assertEqual(
+            report.run_now_env_line(),
+            f"A3_RUN_NOW_JOBS=a3-briefing={kept_briefing},a3-recap={kept_recap}",
+        )
+        api.fail_on.clear()
+        self.assertEqual(
+            register_jobs(api, default_job_specs()).run_now_env_line(), report.run_now_env_line()
+        )
+
+
+class SecurityBaselineTests(unittest.TestCase):
+    """T-SEC-18: the stored jobs pass the cron job check of the security baseline."""
+
+    def test_the_stored_jobs_pass_the_cron_job_check_in_both_delivery_modes(self) -> None:
+        for chat in ("", OWNER_CHAT, GROUP_CHAT):
+            with self.subTest(chat=chat):
+                api = FakeCronApi()
+                register_jobs(api, default_job_specs(settings_of(A3_OWNER_TELEGRAM_CHAT_ID=chat)))
+                self.assertEqual(len(api.jobs), 3)
+                self.assertEqual(isolation.check_cron_jobs(api.jobs), ())
 
 
 class LoggingTests(unittest.TestCase):
@@ -841,7 +1338,7 @@ class LoggingTests(unittest.TestCase):
 
         report = register_jobs(api, default_job_specs(), logger=JsonLogger(stream))
 
-        lines = [json.loads(line) for line in stream.getvalue().splitlines()]
+        lines = json_lines(stream.getvalue())
         self.assertEqual({line["kind"] for line in lines}, {"registration"})
         self.assertEqual({line["component"] for line in lines}, {"a3-state"})
         jobs = [line for line in lines if line["event"] == "job"]
@@ -879,7 +1376,7 @@ class LoggingTests(unittest.TestCase):
 
         register_jobs(api, (spec,), logger=JsonLogger(stream))
 
-        lines = [json.loads(line) for line in stream.getvalue().splitlines()]
+        lines = json_lines(stream.getvalue())
         kept = [line for line in lines if line.get("action") == "paused_kept"]
         self.assertEqual([(line["job"], line["job_id"]) for line in kept], [(spec.name, paused_id)])
         self.assertEqual(lines[-1]["paused"], 1)
@@ -919,7 +1416,7 @@ class LoggingTests(unittest.TestCase):
 
 
 class FakeHermesJobsModule:
-    """Stand-in for the Hermes ``cron.jobs`` module, with its call shapes."""
+    """Stand-in for the Hermes ``cron.jobs`` module, with its call shapes (test double)."""
 
     def __init__(self) -> None:
         self.records: list[dict[str, Any]] = []
@@ -947,6 +1444,7 @@ class FakeHermesJobsModule:
         catch_up: bool | None = None,
         timezone: str | None = None,
         grace_minutes: int | None = None,
+        enabled_toolsets: list[str] | None = None,
     ) -> dict[str, Any]:
         self.create_kwargs.append(
             {
@@ -959,6 +1457,7 @@ class FakeHermesJobsModule:
                 "catch_up": catch_up,
                 "timezone": timezone,
                 "grace_minutes": grace_minutes,
+                "enabled_toolsets": enabled_toolsets,
             }
         )
         record: dict[str, Any] = {
@@ -979,6 +1478,8 @@ class FakeHermesJobsModule:
             record["catch_up"] = catch_up
         if grace_minutes is not None:
             record["grace_minutes"] = grace_minutes
+        # Hermes keeps an explicit empty list as [] (cron/jobs.py _normalize_enabled_toolsets).
+        record["enabled_toolsets"] = None if enabled_toolsets is None else list(enabled_toolsets)
         self.records.append(record)
         return record
 
@@ -999,6 +1500,18 @@ class FakeHermesJobsModule:
         before = len(self.records)
         self.records = [record for record in self.records if record["id"] != job_id]
         return len(self.records) != before
+
+
+def patch_cron_module(test: unittest.TestCase, module: object) -> None:
+    """Make ``cron.jobs`` load as ``module`` and every other name as usual (test double)."""
+    real_import = importlib.import_module
+
+    def load(name: str, package: str | None = None) -> Any:
+        return module if name == HermesCronApi.MODULE_NAME else real_import(name, package)
+
+    patcher = mock.patch.object(importlib, "import_module", side_effect=load)
+    test.addCleanup(patcher.stop)
+    patcher.start()
 
 
 class HermesAdapterTests(unittest.TestCase):
@@ -1027,7 +1540,7 @@ class HermesAdapterTests(unittest.TestCase):
     def test_the_real_import_failure_in_this_environment_is_reported(self) -> None:
         # No patch: the test environment has no Hermes ``cron.jobs`` module.
         self.assertNotIn("cron.jobs", sys.modules)
-        report = register_default_jobs()
+        report = register_default_jobs(env={})
         self.assertFalse(report.ok)
         self.assertEqual(
             [(e.name, e.stage, e.error_type) for e in report.errors],
@@ -1079,6 +1592,7 @@ class HermesAdapterTests(unittest.TestCase):
                     "catch_up": False,
                     "timezone": "America/Los_Angeles",
                     "grace_minutes": 2,
+                    "enabled_toolsets": None,
                 }
             ],
         )
@@ -1123,9 +1637,9 @@ class HermesAdapterTests(unittest.TestCase):
     def test_register_default_jobs_through_the_adapter_is_idempotent(self) -> None:
         module = FakeHermesJobsModule()
         self.patch_module(module)
-        first = register_default_jobs()
+        first = register_default_jobs(env={})
         ids = {record["name"]: record["id"] for record in module.records}
-        second = register_default_jobs()
+        second = register_default_jobs(env={})
         self.assertTrue(first.ok)
         self.assertTrue(second.ok)
         self.assertEqual(names_of(first, "created"), list(REQUIRED_JOB_NAMES))
@@ -1134,6 +1648,305 @@ class HermesAdapterTests(unittest.TestCase):
         self.assertEqual({r["name"]: r["id"] for r in module.records}, ids)
         self.assertEqual(len(module.create_kwargs), 3)
         self.assertEqual(module.update_args, [])
+
+
+class RegisterDefaultJobsTests(unittest.TestCase):
+    """``register_default_jobs``: the settings of the environment reach Hermes."""
+
+    def setUp(self) -> None:
+        self.module = FakeHermesJobsModule()
+        patch_cron_module(self, self.module)
+
+    def test_the_jobs_are_created_with_the_settings_of_the_environment(self) -> None:
+        env = {
+            TIMEZONE_ENV: "Europe/Lisbon",
+            BRIEFING_TIME_ENV: "07:45",
+            OWNER_CHAT_ENV: OWNER_CHAT,
+        }
+
+        report = register_default_jobs(env=env)
+
+        self.assertTrue(report.ok)
+        created = {call["name"]: call for call in self.module.create_kwargs}
+        self.assertEqual(created["a3-briefing"]["schedule"], "45 7 * * *")
+        self.assertEqual(created["a3-recap"]["schedule"], "0 18 * * *")
+        self.assertEqual(created["a3-watcher"]["schedule"], "*/5 * * * *")
+        for call in created.values():
+            self.assertEqual(call["timezone"], "Europe/Lisbon")
+            self.assertEqual(call["deliver"], f"telegram:{OWNER_CHAT}")
+            self.assertIs(call["catch_up"], True)
+            self.assertIsNone(call["script"])
+            self.assertIs(call["no_agent"], False)
+            self.assertEqual(call["enabled_toolsets"], [])
+        self.assertEqual(
+            [created[name]["grace_minutes"] for name in REQUIRED_JOB_NAMES], [120, 120, None]
+        )
+
+    def test_the_timezone_argument_takes_the_place_of_the_variable(self) -> None:
+        register_default_jobs(env={TIMEZONE_ENV: "Europe/Lisbon"}, timezone="Asia/Tokyo")
+        self.assertEqual({call["timezone"] for call in self.module.create_kwargs}, {"Asia/Tokyo"})
+
+    def test_an_unknown_timezone_argument_leaves_the_jobs_in_the_variable_zone(self) -> None:
+        stream = io.StringIO()
+
+        report = register_default_jobs(
+            env={TIMEZONE_ENV: "Europe/Lisbon"}, timezone="Nowhere/Town", logger=JsonLogger(stream)
+        )
+
+        self.assertTrue(report.ok)
+        self.assertEqual(
+            {call["timezone"] for call in self.module.create_kwargs}, {"Europe/Lisbon"}
+        )
+        problems = [line for line in json_lines(stream.getvalue()) if line["event"] == "settings"]
+        self.assertEqual([line["problems"] for line in problems], [[OPTION_PROBLEM]])
+
+    def test_arguments_of_the_wrong_type_register_the_defaults_and_never_raise(self) -> None:
+        not_a_mapping: Any = 42
+        not_text: Any = None
+
+        report = register_default_jobs(env=not_a_mapping, timezone=not_text)
+
+        self.assertTrue(report.ok)
+        created = {call["name"]: call for call in self.module.create_kwargs}
+        self.assertEqual(sorted(created), sorted(REQUIRED_JOB_NAMES))
+        for call in created.values():
+            self.assertEqual(
+                (call["timezone"], call["deliver"]), ("America/Los_Angeles", "telegram")
+            )
+
+    def test_the_delivery_target_is_logged_on_every_run_but_never_the_chat_id(self) -> None:
+        for env, mode in (({}, "home_channel"), ({OWNER_CHAT_ENV: HIDDEN_CHAT}, "owner_chat")):
+            with self.subTest(mode=mode):
+                stream = io.StringIO()
+                register_default_jobs(env=env, logger=JsonLogger(stream))
+                lines = json_lines(stream.getvalue())
+                targets = [line for line in lines if line.get("event") == "delivery_target"]
+                self.assertEqual([line["mode"] for line in targets], [mode])
+                self.assertEqual(lines[0]["event"], "delivery_target")
+                self.assertNotIn(HIDDEN_CHAT, stream.getvalue())
+                self.assertNotIn(HIDDEN_CHAT[1:], stream.getvalue())
+
+    def test_the_settings_problems_are_logged_once_and_the_jobs_still_registered(self) -> None:
+        stream = io.StringIO()
+        env = {BRIEFING_TIME_ENV: "late", TIMEZONE_ENV: "Nowhere/Town", OWNER_CHAT_ENV: "me"}
+
+        report = register_default_jobs(env=env, logger=JsonLogger(stream))
+
+        self.assertTrue(report.ok)
+        problems = [line for line in json_lines(stream.getvalue()) if line["event"] == "settings"]
+        self.assertEqual(
+            [line["problems"] for line in problems],
+            [[ZONE_PROBLEM, BRIEFING_PROBLEM, CHAT_PROBLEM]],
+        )
+        self.assertEqual(len(self.module.records), 3)
+        self.assertEqual(self.module.create_kwargs[0]["schedule"], "0 8 * * *")
+
+    def test_no_settings_line_without_a_problem(self) -> None:
+        stream = io.StringIO()
+        register_default_jobs(env={}, logger=JsonLogger(stream))
+        events = [line["event"] for line in json_lines(stream.getvalue())]
+        self.assertNotIn("settings", events)
+
+    def test_a_logger_that_raises_does_not_break_registration(self) -> None:
+        report = register_default_jobs(env={OWNER_CHAT_ENV: "bad"}, logger=RaisingLogger())
+        self.assertTrue(report.ok)
+        self.assertEqual(len(self.module.records), 3)
+
+
+class CommandLineTests(unittest.TestCase):
+    """``python -m a3_state register [--print-run-now-env]`` through ``main``."""
+
+    def setUp(self) -> None:
+        home = tempfile.TemporaryDirectory()
+        self.addCleanup(home.cleanup)
+        self.env = {"HERMES_HOME": home.name}
+
+    def register(self, *options: str, **env: str) -> tuple[int, list[str]]:
+        stream = io.StringIO()
+        code = main(["register", *options], env={**self.env, **env}, stdout=stream)
+        return code, stream.getvalue().splitlines()
+
+    def test_the_run_now_line_comes_last_with_the_registered_ids(self) -> None:
+        module = FakeHermesJobsModule()
+        patch_cron_module(self, module)
+
+        code, lines = self.register("--print-run-now-env")
+
+        self.assertEqual(code, 0)
+        ids = {record["name"]: record["id"] for record in module.records}
+        self.assertEqual(
+            lines[-1],
+            f"A3_RUN_NOW_JOBS=a3-briefing={ids['a3-briefing']},a3-recap={ids['a3-recap']}",
+        )
+        self.assertEqual(
+            {entry["kind"] for entry in json_lines("\n".join(lines[:-1]))}, {"registration"}
+        )
+        name, _, value = lines[-1].partition("=")
+        allowed = run_now.load_settings({name: value})
+        self.assertEqual(
+            dict(allowed.jobs), {"a3-briefing": ids["a3-briefing"], "a3-recap": ids["a3-recap"]}
+        )
+        self.assertEqual(allowed.problems, ())
+
+    def test_registering_again_prints_the_same_line(self) -> None:
+        module = FakeHermesJobsModule()
+        patch_cron_module(self, module)
+        first = self.register("--print-run-now-env")[1][-1]
+        second = self.register("--print-run-now-env")[1][-1]
+        self.assertEqual(first, second)
+        self.assertEqual(len(module.records), 3)
+
+    def test_without_the_option_every_line_is_a_json_log_line(self) -> None:
+        module = FakeHermesJobsModule()
+        patch_cron_module(self, module)
+
+        code, lines = self.register()
+
+        self.assertEqual(code, 0)
+        self.assertEqual(len(module.records), 3)
+        self.assertEqual(
+            {entry["kind"] for entry in json_lines("\n".join(lines))}, {"registration"}
+        )
+
+    def test_without_hermes_the_line_is_empty_and_the_command_still_succeeds(self) -> None:
+        # No patch: this environment has no Hermes cron store.
+        code, lines = self.register("--print-run-now-env")
+
+        self.assertEqual(code, 0)
+        self.assertEqual(lines[-1], "A3_RUN_NOW_JOBS=")
+        errors = [
+            entry for entry in json_lines("\n".join(lines[:-1])) if entry.get("action") == "error"
+        ]
+        self.assertEqual(
+            [(entry["stage"], entry["error_type"]) for entry in errors],
+            [("list", "RegistrationUnavailable")],
+        )
+
+    def test_the_option_and_the_environment_reach_the_jobs(self) -> None:
+        module = FakeHermesJobsModule()
+        patch_cron_module(self, module)
+
+        code, lines = self.register(
+            "--timezone",
+            "Asia/Tokyo",
+            A3_TIMEZONE="Europe/Lisbon",
+            A3_RECAP_TIME="17:30",
+            A3_OWNER_TELEGRAM_CHAT_ID=HIDDEN_CHAT,
+        )
+
+        self.assertEqual(code, 0)
+        created = {call["name"]: call for call in module.create_kwargs}
+        self.assertEqual({call["timezone"] for call in created.values()}, {"Asia/Tokyo"})
+        self.assertEqual(created["a3-recap"]["schedule"], "30 17 * * *")
+        self.assertEqual(
+            {call["deliver"] for call in created.values()}, {f"telegram:{HIDDEN_CHAT}"}
+        )
+        modes = [
+            entry["mode"]
+            for entry in json_lines("\n".join(lines))
+            if entry.get("event") == "delivery_target"
+        ]
+        self.assertEqual(modes, ["owner_chat"])
+        self.assertNotIn(HIDDEN_CHAT[1:], "\n".join(lines))
+
+    @staticmethod
+    def registration_module(load_module: Any) -> Any:
+        """A patch that loads ``a3_state.registration`` through ``load_module`` (test double)."""
+        real_import = importlib.import_module
+
+        def load(name: str, package: str | None = None) -> Any:
+            if name == "a3_state.registration":
+                return load_module()
+            return real_import(name, package)
+
+        return mock.patch.object(importlib, "import_module", side_effect=load)
+
+    def test_a_missing_registration_module_still_ends_with_an_empty_line(self) -> None:
+        # A boot script may keep only the last line: it must be the run-now line in every case.
+        for failure in (ImportError, SyntaxError):
+            with self.subTest(failure=failure.__name__):
+
+                def missing(failure: type[Exception] = failure) -> Any:
+                    raise failure("test double: the module cannot be loaded")
+
+                with self.registration_module(missing):
+                    code, lines = self.register("--print-run-now-env")
+                    without = self.register()[1]
+
+                self.assertEqual(code, 0)
+                self.assertEqual(lines[-1], "A3_RUN_NOW_JOBS=")
+                self.assertEqual(
+                    [
+                        (entry["event"], entry["ok"], entry["error"], entry["error_type"])
+                        for entry in json_lines("\n".join(lines[:-1]))
+                    ],
+                    [("register", False, "not_available", failure.__name__)],
+                )
+                # Without the option every line is a JSON log line, the same ones.
+                self.assertEqual(untimed(without), untimed(lines[:-1]))
+
+    def test_a_registration_that_raises_still_ends_with_an_empty_line(self) -> None:
+        class RaisingRegistration:
+            """Test double of the registration module whose entry point raises."""
+
+            def register_default_jobs(self, **_: object) -> RegistrationReport:
+                raise RuntimeError("test double: registration broke")
+
+        with self.registration_module(RaisingRegistration):
+            code, lines = self.register("--print-run-now-env")
+
+        self.assertEqual(code, 0)
+        self.assertEqual(lines[-1], "A3_RUN_NOW_JOBS=")
+        self.assertEqual(
+            [
+                (entry["kind"], entry["event"], entry["ok"], entry["error_type"])
+                for entry in json_lines("\n".join(lines[:-1]))
+            ],
+            [("registration", "register", False, "RuntimeError")],
+        )
+
+    def test_only_a_single_run_now_line_is_ever_printed(self) -> None:
+        for text in (
+            f"A3_RUN_NOW_JOBS=a3-briefing={BRIEFING_ID}\nPATH=/tmp",
+            "PATH=/tmp",
+            "",
+        ):
+            with self.subTest(text=text):
+
+                class OddReport:
+                    """Test double of a report whose line is not one A3_RUN_NOW_JOBS line."""
+
+                    def run_now_env_line(self, text: str = text) -> str:
+                        return text
+
+                class OddRegistration:
+                    """Test double of the registration module that returns ``OddReport``."""
+
+                    def register_default_jobs(self, **_: object) -> OddReport:
+                        return OddReport()
+
+                with self.registration_module(OddRegistration):
+                    code, lines = self.register("--print-run-now-env")
+
+                self.assertEqual((code, lines), (0, ["A3_RUN_NOW_JOBS="]))
+
+    def test_the_empty_line_allows_no_job_to_be_run_now(self) -> None:
+        self.assertEqual(EMPTY_RUN_NOW_LINE, f"{registration.RUN_NOW_VARIABLE}=")
+        self.assertEqual(EMPTY_RUN_NOW_LINE, RegistrationReport().run_now_env_line())
+        name, _, value = EMPTY_RUN_NOW_LINE.partition("=")
+        allowed = run_now.load_settings({name: value})
+        self.assertEqual((dict(allowed.jobs), allowed.problems), ({}, ()))
+
+    def test_an_unknown_timezone_option_falls_back_to_the_variable(self) -> None:
+        module = FakeHermesJobsModule()
+        patch_cron_module(self, module)
+
+        code, lines = self.register("--timezone", "Nowhere/Town", A3_TIMEZONE="Asia/Tokyo")
+
+        self.assertEqual(code, 0)
+        self.assertEqual({call["timezone"] for call in module.create_kwargs}, {"Asia/Tokyo"})
+        settings = [entry for entry in json_lines("\n".join(lines)) if entry["event"] == "settings"]
+        self.assertEqual([entry["problems"] for entry in settings], [[OPTION_PROBLEM]])
 
 
 class SourceFileTests(unittest.TestCase):
@@ -1158,7 +1971,17 @@ class SourceFileTests(unittest.TestCase):
         ]
         self.assertEqual(
             sorted(set(imports)),
-            ["__future__", "collections", "dataclasses", "datetime", "importlib", "typing"],
+            [
+                "__future__",
+                "collections",
+                "dataclasses",
+                "datetime",
+                "importlib",
+                "os",
+                "re",
+                "typing",
+                "zoneinfo",
+            ],
         )
 
 

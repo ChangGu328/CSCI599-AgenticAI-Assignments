@@ -179,9 +179,16 @@ class FakeContext:
     def register_hook(
         self, hook_name: str, callback: Callable[..., Any], *, hold_stream: bool = False
     ) -> None:
-        """Signature of the pinned source (hermes_cli/plugins.py:935)."""
-        self.hooks[hook_name] = callback
-        self.held[hook_name] = hold_stream
+        """Signature of the pinned source (hermes_cli/plugins.py:935).
+
+        Hermes keeps every callback of a hook in registration order. This double keeps the
+        first one of each name: the guard registers its hooks first, and the hooks of the
+        proactive features registered after it (``pre_llm_call``, ``post_tool_call``) are
+        not part of the send path these tests drive.
+        """
+        if hook_name not in self.hooks:
+            self.hooks[hook_name] = callback
+            self.held[hook_name] = hold_stream
 
     def register_command(self, name: str, handler: Callable[..., Any], **kwargs: Any) -> None:
         self.commands[name] = handler
@@ -353,10 +360,24 @@ class RegistrationTests(WorldTestCase):
         ctx = self.world.ctx
         self.assertEqual(sorted(ctx.tools), sorted(t.name for t in manifest.all_tools()))
         self.assertIs(ctx.tools["email_send"], send_tools.email_send)
-        # The six guard hooks plus the two observer hooks of source_report.py (ADR 0034).
+        # The six guard hooks, the hook names of the proactive features that the guard does
+        # not use (the activity ledger, M6), and the two observer hooks of source_report.py
+        # (ADR 0034). The guard's callback is the one kept for each of its names.
         self.assertEqual(
-            sorted(ctx.hooks), sorted((*HOOK_NAMES, "pre_api_request", "pre_auxiliary_call"))
+            sorted(ctx.hooks),
+            sorted(
+                (
+                    *HOOK_NAMES,
+                    "post_api_request",
+                    "post_llm_call",
+                    "on_session_end",
+                    "pre_api_request",
+                    "pre_auxiliary_call",
+                )
+            ),
         )
+        for name in HOOK_NAMES:
+            self.assertIsInstance(getattr(ctx.hooks[name], "__self__", None), Guard)
         # Only the reply rewrite holds the stream, so no raw reply is streamed first.
         self.assertEqual(
             [name for name, held in ctx.held.items() if held], ["transform_llm_output"]
@@ -953,6 +974,48 @@ class NoBrokerTests(unittest.TestCase):
         result = world.file()
         self.assertEqual(result["error"]["code"], "not_configured")
         self.assertEqual(result["draft_id"], "")
+
+
+class PendingCountTests(WorldTestCase):
+    """M6, T-PRO-02: the recap's count of waiting send requests reads the broker's listing
+    and nothing else; it approves, sends and cancels nothing."""
+
+    def test_the_count_is_the_number_of_waiting_requests(self) -> None:
+        self.assertEqual(send_tools.pending_count(), 0)
+        self.assertTrue(self.world.file()["ok"])
+        self.assertTrue(self.world.file(dict(MAIL, subject="Second note"))["ok"])
+        before = len(self.wire.calls)
+        self.assertEqual(send_tools.pending_count(), 2)
+        self.assertEqual([op for op, _ in self.wire.calls[before:]], ["send.pending"])
+        self.assertEqual(self.wire.ops("send.pending")[-1], {})
+        self.assert_nothing_sent()
+        # Counting twice changes nothing: both requests still wait.
+        self.assertEqual(send_tools.pending_count(), 2)
+        self.assertEqual(len(self.world.store.pending()), 2)
+
+    def test_no_broker_or_an_unusable_answer_is_an_upstream_error(self) -> None:
+        send_tools.configure(guard=None, broker=None)
+        with self.assertRaises(UpstreamError) as caught:
+            send_tools.pending_count()
+        self.assertEqual(caught.exception.code, "not_configured")
+
+        class Refusing:
+            """Test double of a broker client that refuses every request."""
+
+            def call(
+                self,
+                op: str,
+                args: Mapping[str, Any] | None = None,
+                *,
+                timeout: float | None = None,
+            ) -> dict[str, Any]:
+                return {"ok": False, "error": {"code": "unauthorized", "message": "No."}}
+
+        refusing: Any = Refusing()
+        send_tools.configure(guard=None, broker=refusing)
+        with self.assertRaises(UpstreamError) as caught:
+            send_tools.pending_count()
+        self.assertEqual(caught.exception.code, "bad_response")
 
 
 class CommandIdentityTests(WorldTestCase):

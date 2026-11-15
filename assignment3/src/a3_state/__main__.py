@@ -5,7 +5,10 @@ Commands, in the order a container uses them at boot:
 - ``restore``: install the newest complete snapshot (before the gateway starts);
 - ``seed [--profile-dir DIR]``: copy the profile files where they are absent;
 - ``sync``: the long-running daemon, the only bucket writer;
-- ``register [--timezone TZ]``: make the cron store hold one job per required name.
+- ``register [--timezone TZ] [--print-run-now-env]``: make the cron store hold one
+  job per required name; with ``--print-run-now-env`` then print the line
+  ``A3_RUN_NOW_JOBS=a3-briefing=<id>,a3-recap=<id>`` that the run-now operator
+  needs, so a boot script can hand it the current job ids.
 
 And for use while the daemon runs:
 
@@ -18,6 +21,10 @@ And for use while the daemon runs:
 
 Every command prints JSON log lines and returns 0, whatever is missing or
 broken (bucket, files, settings, daemon). Only an invalid command line returns 2.
+The one line that is not JSON is the ``A3_RUN_NOW_JOBS=`` line. It is printed
+only when it is asked for, and then always as the last line, also when the
+registration module is missing or failed; its value is then empty, which the
+run-now operator reads as no job.
 """
 
 from __future__ import annotations
@@ -53,6 +60,8 @@ EXIT_USAGE = 2
 ERROR_NOT_AVAILABLE = "not_available"
 ERROR_INVALID_MARKER = "invalid_marker_name"
 STOP_SIGNALS = (signal.SIGTERM, signal.SIGINT)
+# The run-now line when no job id is known: the operator then accepts no job name.
+EMPTY_RUN_NOW_LINE = "A3_RUN_NOW_JOBS="
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -65,7 +74,14 @@ def build_parser() -> argparse.ArgumentParser:
     seed.add_argument("--profile-dir", default="", help="directory holding the profile files")
     commands.add_parser("sync", help="run the sync daemon until SIGTERM or SIGINT")
     register = commands.add_parser("register", help="register the cron jobs exactly once")
-    register.add_argument("--timezone", default="", help="IANA zone name for the schedules")
+    register.add_argument(
+        "--timezone", default="", help="IANA zone name for the schedules (default: A3_TIMEZONE)"
+    )
+    register.add_argument(
+        "--print-run-now-env",
+        action="store_true",
+        help="then print the A3_RUN_NOW_JOBS line with the current briefing and recap ids",
+    )
     snapshot = commands.add_parser("snapshot", help="ask the daemon for a snapshot now")
     snapshot.add_argument("--timeout", type=float, default=DEFAULT_SNAPSHOT_WAIT)
     marker = commands.add_parser("marker", help="claim or confirm an idempotency marker")
@@ -105,16 +121,47 @@ def _seed(settings: Settings, logger: JsonLogger, profile_dir: str, env: Mapping
     module.seed_profile(settings.home, source, logger=logger)
 
 
-def _register(logger: JsonLogger, timezone: str) -> None:
+def _register(
+    logger: JsonLogger,
+    env: Mapping[str, str],
+    timezone: str,
+    print_run_now_env: bool,
+    stdout: TextIO | None,
+) -> None:
+    """Register the proactive jobs; then, when asked, print the run-now allow-list line.
+
+    The line carries the ids of the jobs just registered, so the operator's run-now
+    starts the same job as the schedule (T-PRO-07, T-PRO-12); a name without a usable id
+    is left out of it. When asked for, it is the last line in every case, so a boot
+    script can take the last line: when the registration module cannot be loaded or
+    the registration raises, the failure is logged first and the line is empty.
+    """
+    line = EMPTY_RUN_NOW_LINE
     try:
         module: Any = importlib.import_module("a3_state.registration")
-    except ImportError:
-        logger.emit(KIND_REGISTRATION, event="register", ok=False, error=ERROR_NOT_AVAILABLE)
-        return
-    if timezone:
-        module.register_default_jobs(timezone=timezone, logger=logger)
+    except Exception as error:  # missing or broken module: logged, the line stays empty
+        logger.emit(
+            KIND_REGISTRATION,
+            event="register",
+            ok=False,
+            error=ERROR_NOT_AVAILABLE,
+            error_type=type(error).__name__,
+        )
     else:
-        module.register_default_jobs(logger=logger)
+        try:
+            report = module.register_default_jobs(env=env, timezone=timezone, logger=logger)
+            candidate = str(report.run_now_env_line())
+            # Exactly one line of that variable, or the empty one: a boot script may export it.
+            if candidate.startswith(EMPTY_RUN_NOW_LINE) and candidate.isprintable():
+                line = candidate
+        except Exception as error:  # degrade and report; the line below is still printed
+            logger.emit(
+                KIND_REGISTRATION, event="register", ok=False, error_type=type(error).__name__
+            )
+    if print_run_now_env:
+        out = stdout if stdout is not None else sys.stdout
+        out.write(f"{line}\n")
+        out.flush()
 
 
 def run_sync(settings: Settings, logger: JsonLogger, stop: threading.Event | None = None) -> int:
@@ -252,7 +299,7 @@ def main(
         elif args.command == "sync":
             run_sync(settings, logger)
         elif args.command == "register":
-            _register(logger, str(args.timezone))
+            _register(logger, values, str(args.timezone), bool(args.print_run_now_env), stdout)
         elif args.command == "snapshot":
             _snapshot(settings, logger, float(args.timeout))
         elif args.command == "marker":

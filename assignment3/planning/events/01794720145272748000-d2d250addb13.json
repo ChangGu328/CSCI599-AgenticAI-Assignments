@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-15T051320Z-owner-accepts-adr-0061-and-pre-approves-m6-acceptance.md",
+      "sha256": "1a47ae59f917fec6801829568677092c4bed860b13b78bd729b3f366e1a980e7"
+    }
+  ],
+  "git_commit": "06d9e4c4346d3d8a086280b3cca927369cd872f7",
+  "id": "01794720145272748000-d2d250addb13",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner accepted ADR 0061, pre-approved the M6 steps (push of the branch, pull request, mark after CI on the pull-request head, merge after CI on the final head) and asked for M6 as soon as possible with only the most necessary verification",
+  "timestamp_utc": "2026-11-15T05:22:25.272762+00:00"
+}

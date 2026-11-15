@@ -1,8 +1,10 @@
 """Security baseline for the Hermes configuration (T-SEC-07, T-SEC-17, T-SEC-18, ADR 0043).
 
-This module owns the security-relevant keys of ``config.yaml``, not the whole file: the
-model, provider, memory and deployment keys belong to other milestones. ``security_baseline``
-returns the required keys, ``render_yaml`` writes them to
+This module owns the security-relevant keys of ``config.yaml``, and since M6 the three keys
+that the proactive jobs rely on (``timezone``, ``cron.wrap_response`` and
+``plugins.hook_callback_timeout``), not the whole file: the model, provider, memory and
+deployment keys belong to other milestones. ``security_baseline`` returns the required
+keys, ``render_yaml`` writes them to
 ``deploy/hermes/security-baseline.yaml``, and ``isolation.check_config`` compares a real
 configuration with them.
 
@@ -277,6 +279,21 @@ APPROVED_CRON_SCRIPTS: tuple[str, ...] = ()
 # The plugins ``plugins.enabled`` may list.
 APPROVED_PLUGINS: tuple[str, ...] = (PLUGIN_NAME,)
 
+# The zone of the Hermes scheduler and of its own times (M6, T-PRO-06 "scheduler timezone is
+# set explicitly"). Equal to the default of A3_TIMEZONE (calendar_tools.DEFAULT_TIMEZONE)
+# and of the job registration (a3_state.registration.DEFAULT_TIMEZONE); kept literal so
+# that this module loads no tool module. A test pins the equality.
+SCHEDULER_TIMEZONE = "America/Los_Angeles"
+
+# Seconds that Hermes gives one in-process plugin hook callback before it abandons it and
+# goes on without its result (``plugins.hook_callback_timeout``, default 30 in
+# hermes_cli/config_defaults.py:1704, read at hermes_cli/plugins.py:1049-1073; 0 means no
+# cap). A proactive run answers inside the ``pre_llm_call`` hook and keeps to its own budget
+# of 24 seconds (``proactive.RUN_BUDGET_SECONDS``); a shorter cap would abandon the hook and
+# hand the cron turn to a model (T-PRO-06). The baseline writes the value out, and the
+# checker reports a cap above 0 and below it.
+HOOK_CALLBACK_TIMEOUT_SECONDS = 30
+
 # Platform names of the pinned source. ``gateway.<name>`` is read as a platform block only
 # for these names (gateway/config_loader.py:171-172 and :176-181), and a block at the root
 # of the file only under the name of a platform (:188, called for each platform at :356),
@@ -395,7 +412,11 @@ def security_baseline() -> dict[str, Any]:
         # Plugins are opt-in (hermes_cli/plugins_discovery.py:122-128). Without this entry the
         # plugin does not load, and its hooks are the second layer of every rule here. No
         # other plugin is approved: its toolset would be on by default on every platform.
-        "plugins": {"enabled": list(APPROVED_PLUGINS)},
+        "plugins": {
+            "enabled": list(APPROVED_PLUGINS),
+            # M6: the time a proactive run may take inside its hook (see the constant).
+            "hook_callback_timeout": HOOK_CALLBACK_TIMEOUT_SECONDS,
+        },
         # hermes_cli/config_defaults.py:1652-1668. The default mode is "smart" (a model
         # approves low-risk commands); "off" equals --yolo (:1644). The three binary modes
         # are read as approve or deny (tools/approval_context.py:347-354).
@@ -434,6 +455,14 @@ def security_baseline() -> dict[str, Any]:
         # win over a ``gateway.email`` block or a root-level ``email:`` block that says
         # otherwise (item 1 above); the checker reports either.
         "platforms": {"email": {"enabled": False}},
+        # M6, the proactive jobs. Default "" (hermes_cli/config_defaults.py:1514), which is
+        # the server's local time (hermes_time.py:83-107; UTC on Cloud Run): the scheduler
+        # zone is written out (T-PRO-06). Each job also names its own zone.
+        "timezone": SCHEDULER_TIMEZONE,
+        # Default True (config_defaults.py:1825): the cron delivery then puts a header and a
+        # footer around every reply (cron/scheduler_delivery.py:1818-1838). False delivers
+        # the text that the plugin rendered and that the deliveries ledger stores (T-PRO-10).
+        "cron": {"wrap_response": False},
     }
 
 
@@ -445,8 +474,10 @@ _HEADER = (
     "# Regenerate from the assignment directory with:",
     '#   python3 -c "from a3_assistant import hermes_config as h;'
     " print(h.render_yaml(h.security_baseline()), end='')\" > deploy/hermes/security-baseline.yaml",
-    "# These are the security keys of the Hermes config.yaml (Hermes Agent v0.22.7), not the",
-    "# whole file. a3_assistant/isolation.py checks a real configuration against them.",
+    "# These are the security keys of the Hermes config.yaml (Hermes Agent v0.22.7) and the",
+    "# keys of the proactive jobs (timezone, cron.wrap_response, plugins.hook_callback_timeout),",
+    "# not the whole file.",
+    "# a3_assistant/isolation.py checks a real configuration against them.",
 )
 
 _PLAIN = re.compile(r"[A-Za-z_][A-Za-z0-9_-]*\Z")

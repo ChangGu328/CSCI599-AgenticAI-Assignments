@@ -1,7 +1,10 @@
 """Isolation check: compare a Hermes configuration with the security baseline.
 
 For T-SEC-07, T-SEC-17 and the Hermes side of T-SEC-18 (no built-in mail path next to the
-gated send tool). ``check_config`` reads a parsed ``config.yaml`` (a plain mapping),
+gated send tool), and since M6 for the keys the proactive jobs rely on (the scheduler
+zone, T-PRO-06; ``cron.wrap_response: false``, T-PRO-10; and a hook time limit that leaves
+a proactive run its time). ``check_config`` reads a parsed ``config.yaml`` (a plain
+mapping),
 ``check_cron_jobs`` reads job definitions and ``check_environment`` reads the process
 environment. Each returns findings; none raises, changes anything or stops a start. The
 start supervisor (M7) runs ``isolation_report`` and reports a failed check; what it then
@@ -23,6 +26,7 @@ import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from . import hermes_config
 
@@ -392,6 +396,57 @@ def _check_plugins(config: Mapping[str, Any]) -> list[Finding]:
     return findings
 
 
+def _known_zone(name: str) -> bool:
+    try:
+        ZoneInfo(name)
+    except Exception:  # an unknown or malformed key, or no zone database at all
+        return False
+    return True
+
+
+def _check_proactive_keys(config: Mapping[str, Any]) -> list[Finding]:
+    """M6: the scheduler zone is written out (T-PRO-06), cron replies are delivered without
+    the Hermes header and footer, so that they equal the ledger text (T-PRO-10), and the
+    hook time limit leaves a proactive run its time (``_check_hook_timeout``)."""
+    findings: list[Finding] = []
+    zone = _get(config, "timezone")
+    if zone is _MISSING:
+        findings.append(
+            Finding("timezone", "is missing: the Hermes default is the server's local time")
+        )
+    elif not isinstance(zone, str) or not zone.strip():
+        findings.append(Finding("timezone", "is not the name of a time zone"))
+    elif not _known_zone(zone.strip()):
+        findings.append(Finding("timezone", "is not a known IANA time zone"))
+    findings.extend(_require_false(config, ("cron", "wrap_response"), "true"))
+    findings.extend(_check_hook_timeout(config))
+    return findings
+
+
+def _check_hook_timeout(config: Mapping[str, Any]) -> list[Finding]:
+    """M6: ``plugins.hook_callback_timeout`` leaves a proactive run its time. Hermes reads the
+    value with ``float()`` and keeps its default of 30 seconds for a missing, unreadable or
+    negative value; 0 means no cap (hermes_cli/plugins.py:1049-1073). A cap above 0 and below
+    ``hermes_config.HOOK_CALLBACK_TIMEOUT_SECONDS`` would abandon the ``pre_llm_call`` hook of
+    a proactive run, and the cron turn would go to a model (T-PRO-06)."""
+    value = _get(config, "plugins", "hook_callback_timeout")
+    if value is _MISSING or value is None:
+        return []
+    try:
+        seconds = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return []
+    if 0 < seconds < hermes_config.HOOK_CALLBACK_TIMEOUT_SECONDS:
+        return [
+            Finding(
+                "plugins.hook_callback_timeout",
+                f"is below {hermes_config.HOOK_CALLBACK_TIMEOUT_SECONDS} seconds: Hermes would "
+                "abandon the hook of a proactive run and hand the cron turn to a model",
+            )
+        ]
+    return []
+
+
 def check_config(config: Mapping[str, Any]) -> tuple[Finding, ...]:
     """Every difference between ``config`` and the security baseline. Empty means it conforms."""
     if not isinstance(config, Mapping):
@@ -404,6 +459,7 @@ def check_config(config: Mapping[str, Any]) -> tuple[Finding, ...]:
         *_check_background_work(config),
         *_check_tool_surface(config),
         *_check_mail_paths(config),
+        *_check_proactive_keys(config),
     )
 
 

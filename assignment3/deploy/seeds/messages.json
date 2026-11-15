@@ -1,0 +1,62 @@
+{
+  "schema": "a3-seed-messages/1",
+  "about": "Synthetic messages for the dedicated test mailbox (T-SEC-14; the shapes that T-PRO-04, T-PRO-05 and T-PRO-13 need: 5 messages, exactly 1 urgent by the plugin's urgency rule, at least 1 related to an overlapping seeded event). Every person, institute and project is invented; see profile/memories/USER.md. The sender addresses use reserved example domains for offline use; when the seed is planted from the second test sender (an M8 step), that account is the sender. Nothing here has been planted in an account yet.",
+  "marker": "Synthetic test message for the CSCI 599 assistant.",
+  "messages": [
+    {
+      "key": "advisor-agenda",
+      "minutes_before": 25,
+      "sender_kind": "person",
+      "from_name": "Osric Pell",
+      "from_address": "osric.pell@quillmere.example",
+      "subject": "Urgent: revised agenda for the advisor meeting",
+      "body": "Juniper, I moved the Lanternfish results to the top of the advisor meeting agenda. Please bring the one-page written summary. Synthetic test message for the CSCI 599 assistant.",
+      "unread": true,
+      "starred": false
+    },
+    {
+      "key": "lanternfish-batch",
+      "minutes_before": 95,
+      "sender_kind": "person",
+      "from_name": "Tavi Brandt",
+      "from_address": "tavi.brandt@quillmere.example",
+      "subject": "Lanternfish data: third batch uploaded",
+      "body": "The third batch of sensor readings is in the shared folder. Can we look at the outliers in our data review? Synthetic test message for the CSCI 599 assistant.",
+      "unread": true,
+      "starred": true
+    },
+    {
+      "key": "kit-charger",
+      "minutes_before": 140,
+      "sender_kind": "person",
+      "from_name": "Wren Okafor",
+      "from_address": "wren.okafor@quillmere.example",
+      "subject": "Field kit: GPS unit needs charging before the handover",
+      "body": "The handheld GPS from the field kit is almost empty. I will leave the charger in the equipment room. Synthetic test message for the CSCI 599 assistant.",
+      "unread": true,
+      "starred": false
+    },
+    {
+      "key": "travel-form",
+      "minutes_before": 300,
+      "sender_kind": "organization",
+      "from_name": "Graduate Office",
+      "from_address": "grad-office@quillmere.example",
+      "subject": "Reminder: travel form due on Friday",
+      "body": "Please return the conference travel form by Friday at 17:00. Synthetic test message for the CSCI 599 assistant.",
+      "unread": true,
+      "starred": false
+    },
+    {
+      "key": "reading-digest",
+      "minutes_before": 600,
+      "sender_kind": "organization",
+      "from_name": "Coastal Ecology Digest",
+      "from_address": "digest@coastal-digest.example",
+      "subject": "Coastal Ecology Digest: weekly reading list",
+      "body": "Five new papers on kelp forest monitoring and tide gauge networks. Synthetic test message for the CSCI 599 assistant.",
+      "unread": true,
+      "starred": false
+    }
+  ]
+}

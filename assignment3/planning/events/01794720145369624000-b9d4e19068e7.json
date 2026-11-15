@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-adr-snapshot-0061-m6-readings-for-the-owner-20261115.md",
+      "sha256": "214961d08ed9f0c866f7eb4a0d5a7f1ed714ac0cc542c33b3f87f317b4614336"
+    }
+  ],
+  "git_commit": "06d9e4c4346d3d8a086280b3cca927369cd872f7",
+  "id": "01794720145369624000-b9d4e19068e7",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0061: twelve M6 readings put to the owner (offline and deployed split of T-PRO-04, 06, 07 and 10, sleep-loop table, T-SKILL-04, exactly-once window, 3 change polls on the pinned Hermes, alert rules, router trigger field, seeds, template risk, fallback notice, allow-list additions)",
+  "timestamp_utc": "2026-11-15T05:22:25.369636+00:00"
+}
