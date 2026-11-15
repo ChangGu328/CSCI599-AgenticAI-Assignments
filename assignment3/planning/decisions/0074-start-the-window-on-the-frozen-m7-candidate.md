@@ -50,10 +50,18 @@ start voids the window, and the due date leaves about one window.
    window as normal use. Checks that need one (fault drills that change a
    secret version or an IAM binding, deliberate stops) do not run inside the
    window; they are run after it or re-decided by the owner in a record.
-5. Memory: the memory of the running candidate is measured with the
-   `resources` line. If its peak exceeds 60 % of 1 GiB, the instance moves to
-   2 GiB before the start, with that measurement as the recorded reason
-   (ADR 0012, T-DEP-01, T-DEP-05); otherwise it stays at 1 GiB.
+5. Memory: the instance moved to 2 GiB before the start (2026-11-15T09:08Z,
+   memory-only instance update; same image and build id). Measured reason
+   (ADR 0012, T-DEP-01, T-DEP-05): the sandbox exposes no cgroup memory files,
+   and the summed resident memory of the container's processes was 408 MiB at
+   70 s of uptime and 527 MiB (51 % of 1 GiB) after three chat turns at 2.4
+   minutes; Hermes' session state grows with use over 48 hours, and an
+   out-of-memory kill during the window would cost a restart with a heartbeat
+   gap close to the 180-s limit. The first rule of this point (move above
+   60 %) was tightened by the owner's later instruction that the window must
+   not need a re-run (`planning/prompts/2026-11-15T085814Z-owner-window-first-and-no-rerun.md`).
+   The summed resident memory counts shared pages once per process, so it is
+   an upper bound.
 
 ## Alternatives
 

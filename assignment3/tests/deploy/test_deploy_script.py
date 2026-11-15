@@ -62,7 +62,7 @@ class DeployScriptTests(unittest.TestCase):
         line = deploy[0]
         for flag in (
             "--cpu 1",
-            "--memory 1Gi",
+            "--memory 2Gi",
             "--port 8080",
             "--restart-policy always",
             "--public",
