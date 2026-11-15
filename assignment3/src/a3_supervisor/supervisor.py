@@ -206,6 +206,12 @@ class Supervisor:
         env["A3_STATE_EXTRA_FILES"] = (
             f"tailscaled.state={self.s.tailscale_dir / 'tailscaled.state'}"
         )
+        # ADR 0073 point 4: the deadline store of the custom skill lives under plugin-data,
+        # which is in the snapshot set, so deadlines survive a restart.
+        env.setdefault(
+            "DEADLINE_RADAR_FILE",
+            str(self.s.hermes_home / "plugin-data" / "deadline-radar" / "deadlines.json"),
+        )
         for key, value in self._owner_settings().items():
             env[key] = value
         return env

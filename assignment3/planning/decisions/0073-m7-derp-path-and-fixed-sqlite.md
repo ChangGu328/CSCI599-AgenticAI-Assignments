@@ -1,4 +1,4 @@
-# ADR 0073: M7 Runtime Findings - Tailscale over DERP, a Fixed SQLite, the Hermes Version Stamp
+# ADR 0073: M7 Runtime Findings - Tailscale over DERP, a Fixed SQLite, the Version Stamp, the Deadline Store
 
 - Captured at (UTC): 2026-11-15T08:20:00Z
 - Status: accepted. Agent proposals adopted under the owner's general approval
@@ -29,6 +29,11 @@ show.
    has the upstream WAL-reset corruption bug; Hermes' own image builds SQLite
    3.53.4 for that reason.
 3. Without its `.git` directory Hermes reported its version as "unknown".
+4. A turn "remember ... is due on Friday" was answered with the deadline tools
+   of the custom skill, which keep their store at
+   `$HERMES_HOME/deadline-radar/deadlines.json`. That path is not in the
+   snapshot set (ADR 0050), so every deadline would be lost at each restart,
+   the planned restarts of the window included.
 
 ## Decision
 
@@ -42,6 +47,11 @@ show.
 3. The image writes Hermes' own install stamp (`scripts/write_install_stamp.py`,
    as its Docker build does), so `hermes --version` names v0.22.7 and the
    commit; the smoke test fails without that version line.
+
+4. The supervisor sets the skill's own setting `DEADLINE_RADAR_FILE` to
+   `$HERMES_HOME/plugin-data/deadline-radar/deadlines.json` for every helper, so
+   the store is under `plugin-data/`, which the snapshot set already holds; the
+   state sync code is not changed.
 
 ## Alternatives
 
