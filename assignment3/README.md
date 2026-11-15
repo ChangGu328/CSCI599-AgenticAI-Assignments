@@ -1499,6 +1499,133 @@ skill the assistant's clock in `A3_TIMEZONE`, the same clock the jobs use;
 - The synthetic seeds in `deploy/seeds/` are written but not planted in the
   test accounts (M8, with the owner's approval).
 
+## Deployment (M7)
+
+The assistant runs as one Google Cloud Run **instance** (not a service),
+`csci599-a3` in `us-west2`, 1 vCPU and 1 GiB, built from this directory alone.
+The design is [ADR 0070](planning/decisions/0070-m7-deployment-design.md); the
+re-decisions it needed are in
+[ADR 0071](planning/decisions/0071-m7-re-decisions-broker-user-secrets-memory-plugin.md).
+
+### What runs in the container
+
+The entrypoint is the start supervisor, `python -m a3_supervisor`
+(`src/a3_supervisor`, standard library only). It serves the web UI first, so
+the page and `/health` answer within seconds of a start, and then starts, in
+this order: the secrets (read from Secret Manager), `python -m a3_state
+restore`, `seed`, the Hermes home (config, both plugins, the installed skill,
+the cloud sign-in seed), the version line, the state sync daemon, `tailscaled`
+(userspace, SOCKS5 on `127.0.0.1:1055`) with `tailscale up` in the background,
+the routing proxy, the Google broker, the job registration
+(`register --print-run-now-env`, whose last line becomes `A3_RUN_NOW_JOBS` of
+the operator endpoint), the run-now operator endpoint, the isolation report,
+and the Hermes gateway (`hermes gateway run`) in the first seconds of a minute.
+
+- A failed step is logged and the boot goes on; the supervisor never exits
+  because a dependency failed. A helper that dies is restarted after a wait
+  that doubles from 2 s; after 5 restarts in 10 minutes it stays down and
+  `/health` shows it as `failed` until the window has passed.
+- On SIGTERM it stops the gateway first, then the operator endpoint, the
+  broker and the router, then the sync daemon (whose final snapshot is bounded
+  by `A3_STATE_SHUTDOWN_TIMEOUT_SECONDS`, 15 s on the instance), and
+  `tailscaled` last.
+- Every line a helper writes is forwarded as one JSON line to standard output
+  (Cloud Logging), with every value read from Secret Manager replaced by
+  `<redacted>`. Supervisor lines carry `bootId` and `kind`: `startup`,
+  `version`, `isolation_report`, `plugins_enabled`, `boot_complete`,
+  `dependency_state` (once per change of a dependency), `restart_switch`,
+  `planned_restart`, `shutdown_begin`, `shutdown_complete`, and more.
+- `HERMES_HOME` is `/var/lib/a3/hermes` on container disk, `src` is on the
+  gateway's `PYTHONPATH`, and the gateway and the sync daemon share
+  `A3_STATE_RUNTIME_DIR=/var/lib/a3/state` (the preconditions of
+  "What the deployment must provide (M7)" below).
+
+### Web UI and `/health`
+
+`src/a3_web` is adapted from the instructor's `web_ui.py` (see "Attribution").
+
+| Path | What it does |
+| --- | --- |
+| `GET /` | the chat page; it keeps the conversation in the browser and sends it whole |
+| `GET /health` | HTTP 200 whenever the web UI runs, with one entry per dependency (below), `chat.available`, the processes, the restart switch, `hermesVersion`, `buildId` and `bootId` |
+| `/v1/*` | proxied to the Hermes API server on `127.0.0.1:8081`, after a check of the key: no key or a wrong key gets HTTP 401 (also while Hermes is down); without a configured server key every chat request gets HTTP 503 and the page says chat is unavailable |
+| `POST /operator/run-now` | proxied to the run-now operator endpoint on loopback, which checks its own key |
+
+Other Hermes routes (`/api/*`, which can create cron jobs) are not reachable
+from outside. The dependency entries of `/health` follow the fault matrix:
+`local_model`, `tailscale`, `cloud_signin`, `cloud_model`, `cloud_fallback`
+(the second cloud model is not built and always says `not_built`), `google`,
+`telegram`, `bucket`, `snapshot` and `secrets`.
+
+### Secrets
+
+The instance reads its credentials at run time from Secret Manager with its
+own identity, never through instance configuration, so a missing secret turns
+one feature off and never stops a start. They are read again every 300 s; a
+new Google token reaches the broker without a restart, and a new API server
+key, bot token or search key restarts only the gateway.
+
+| Secret | Used by |
+| --- | --- |
+| `csci599-a3-api-server-key` | Hermes API server and the web UI key check |
+| `csci599-a3-operator-key` | the run-now operator endpoint |
+| `csci599-a3-telegram-bot-token` | the Telegram adapter (the production bot only) |
+| `csci599-a3-tavily-api-key` | the web search tool |
+| `csci599-a3-google-oauth-client`, `csci599-a3-google-token` | the Google broker |
+| `csci599-a3-chatgpt-auth` | the cloud sign-in seed (below) |
+| `csci599-a3-tailscale-authkey` | `tailscale up` |
+| `csci599-a3-owner-settings` | numeric Telegram ids, send allowlist and the laptop's tailnet address: not secret, but personal |
+
+The owner puts the values in with `bash deploy/owner-secrets.sh`; no value is
+printed or put on a command line. The cloud sign-in is a separate ChatGPT
+sign-in made on the laptop in a new, empty Hermes home and moved through
+Secret Manager. The instance writes it to `auth.json` only when the restore
+answered and brought none back; after the first refresh the bucket snapshot is
+the source, because a refresh token is single-use.
+
+### Planned restarts (ADR 0018)
+
+During the 48-hour window the instance restarts cleanly every three hours. The
+switch lives in the state bucket, outside the image and the instance
+configuration, and needs neither the laptop nor a redeploy:
+
+```sh
+printf '%s' '{"enabled": true, "interval_minutes": 180, "offset_minutes": 37}' | gcloud storage cp - gs://<state bucket>/control/restart-cadence.json
+printf '%s' '{"enabled": false}' | gcloud storage cp - gs://<state bucket>/control/restart-cadence.json
+```
+
+The supervisor reads the object once a minute and never writes it; a missing
+or unreadable object means paused. While it is enabled the instance restarts
+at the fixed UTC slots `offset + k * interval` (00:37, 03:37, ..., 21:37 UTC by
+default; the nearest to the 08:00 and 18:00 Pacific jobs are 07:37 and 16:37
+Pacific), no sooner than 10 minutes
+after a start and no sooner than the first slot after the switch was enabled.
+Each restart logs `planned_restart`, saves the state, exits with status 0, and
+the restart policy `always` starts the container again, which restores the
+state and resumes the jobs. The switch is paused before the video recording
+and stays paused through grading and regrades; pausing it is an allowed
+operation, not a production change. Basis: the description recommends a
+planned clean restart every three hours during the 48-hour run; the later
+local-Gemma handout asks for no restarts during the recording and grading.
+
+### Deploy
+
+From this directory, with `gcloud` signed in to the project:
+
+```sh
+DRY_RUN=1 bash deploy/deploy.sh deploy
+bash deploy/deploy.sh setup
+bash deploy/deploy.sh deploy
+bash deploy/deploy.sh verify
+```
+
+`setup` creates the runtime and build identities, the staging bucket, the
+labels and the IAM bindings; `deploy` runs Cloud Build (shellcheck, the image,
+and a smoke test of the image in a local container) and deploys the image by
+digest with `gcloud beta run instances deploy`; `verify` prints a value-free
+description and the `/health` answer. `teardown --yes` removes what the script
+created and keeps the state bucket.
+
 ## Where to look
 
 - [AGENTS.md](AGENTS.md): working rules for this assignment.

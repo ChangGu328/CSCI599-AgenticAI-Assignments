@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-adr-snapshot-0072-owner-pre-approves-m7-20261115.md",
+      "sha256": "c4f99aee5de357945db234dc94bcd0408e932e2143874d8018acec08a623ef2e"
+    }
+  ],
+  "git_commit": "60f15f8bb422a8646618961a1202ef6e2b1d4152",
+  "id": "01794728256504876000-b83a88088359",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0072: the owner pre-approved the M7 operations (push of the branch, pull request, mark after CI, merge after CI on the exact head, the A3 cloud resources), adopted every M7 recommendation of the agent, and asked for the most necessary checks only",
+  "timestamp_utc": "2026-11-15T07:37:36.504898+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-adr-snapshot-0070-m7-deployment-design-20261115.md",
+      "sha256": "9b408ebe4eeb3a3f0461e6138ffed413681b2f6858c89b11043207d4064a2910"
+    }
+  ],
+  "git_commit": "60f15f8bb422a8646618961a1202ef6e2b1d4152",
+  "id": "01794728256558251000-2a8f1c431930",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0070: M7 deployment design (agent proposal adopted under ADR 0072): image from the assignment directory, start supervisor with bounded helper restarts, web UI with key check, secrets read at run time, cloud sign-in seed rules, planned-restart switch as an object in the state bucket, Cloud Run instance us-west2 1 vCPU 1 GiB, csci599-a3 runtime and build identities",
+  "timestamp_utc": "2026-11-15T07:37:36.558269+00:00"
+}
