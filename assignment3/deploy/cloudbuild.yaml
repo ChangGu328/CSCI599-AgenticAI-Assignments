@@ -1,0 +1,51 @@
+# Cloud Build configuration used by deploy/deploy.sh (ADR 0070 point 10).
+#
+# Runs as the csci599-a3-build service account with logs in Cloud Logging only. Steps:
+#   1. shellcheck on the deploy scripts (T-DEP-04);
+#   2. the image build for linux/amd64 from the uploaded assignment directory;
+#   3. deploy/smoke-test.sh: the built image in a local container with no Google Cloud
+#      access at all (T-DEP-04); see that script for what it checks;
+#   4. deploy/image-files.sh and Gitleaks 8.30.1 with the assignment's .gitleaks.toml over
+#      the files the image adds (T-SEC-10 image layer scan); any finding fails the build.
+# deploy.sh then deploys the pushed image by digest, never by tag.
+#
+# Substitutions (set by deploy.sh):
+#   _IMAGE          <region>-docker.pkg.dev/<project>/<repository>/<image>:<tag>
+#   _SOURCE_COMMIT  the Git commit of the uploaded tree
+#   _SKILL_TAP      owner/repository of the public skill
+steps:
+  - id: shellcheck
+    name: docker.io/koalaman/shellcheck:v0.10.0@sha256:2097951f02e735b613f4a34de20c40f937a6c8f18ecb170612c88c34517221fb
+    args: ["-S", "warning", "deploy/deploy.sh", "deploy/owner-secrets.sh", "deploy/install-skill.sh", "deploy/smoke-test.sh", "deploy/image-files.sh"]
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    env:
+      - DOCKER_BUILDKIT=1
+    args:
+      - build
+      - --platform=linux/amd64
+      - --label=app=csci599-a3
+      - --build-arg=SOURCE_COMMIT=${_SOURCE_COMMIT}
+      - --build-arg=SKILL_TAP=${_SKILL_TAP}
+      - --tag=${_IMAGE}
+      - .
+  - id: smoke
+    name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    args: ["deploy/smoke-test.sh", "${_IMAGE}"]
+  - id: image-files
+    name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    args: ["deploy/image-files.sh", "${_IMAGE}"]
+  - id: image-secret-scan
+    name: docker.io/zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+    args: ["dir", "/workspace/image-fs", "--config", "/workspace/.gitleaks.toml", "--no-banner", "--redact", "--exit-code", "1"]
+images:
+  - ${_IMAGE}
+options:
+  logging: CLOUD_LOGGING_ONLY
+timeout: 2400s
+substitutions:
+  _IMAGE: ""
+  _SOURCE_COMMIT: unknown
+  _SKILL_TAP: ""

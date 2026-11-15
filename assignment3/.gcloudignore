@@ -1,0 +1,28 @@
+# Cloud Build upload allowlist; the same list as .dockerignore (T-SEC-01 M7 clause).
+# gcloud uploads only what this file lets through, then Docker applies .dockerignore.
+# Secrets, local state, planning records and tests never leave this machine.
+*
+!Dockerfile
+!src/
+!a3_assistant/
+!a3_memory/
+!profile/
+!skills/
+!deploy/hermes/
+!deploy/install-skill.sh
+!deploy/deploy.sh
+!deploy/owner-secrets.sh
+!deploy/smoke-test.sh
+!deploy/cloudbuild.yaml
+!deploy/image-files.sh
+!.gitleaks.toml
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*
+**/auth.json
+**/tailscaled.state
+**/google_token.json
+**/*.pem
+**/*.key
+!.dockerignore
