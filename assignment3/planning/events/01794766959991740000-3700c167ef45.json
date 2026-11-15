@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-adr-snapshot-0077-ci-image-build-skill-tap-20261115.md",
+      "sha256": "ac959c4819200664340bbbf153c64826e49c8af7ad7b7f22f40e90eedd47f2ec"
+    }
+  ],
+  "git_commit": "15c8c2cb0fc4668b4b690b909943b5c424bc8660",
+  "id": "01794766959991740000-3700c167ef45",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0077: the CI image build gets the public skill tap from the tracked publication record (root change on its own branch a3/ci-image-skill-tap, PR 59, job limit 45 min); the branch is merged into a3/m7-deploy so PR 58 builds the image; no image input changes",
+  "timestamp_utc": "2026-11-15T18:22:39.991751+00:00"
+}
