@@ -25,7 +25,7 @@ concurrency:
 jobs:
   offline:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
@@ -110,4 +110,11 @@ jobs:
       - name: Build the container image when a Dockerfile exists
         if: ${{ hashFiles('assignment3/Dockerfile') != '' }}
         working-directory: assignment3
-        run: docker build --pull --tag csci599-a3:ci .
+        shell: bash
+        # The image installs the custom skill from its public repository (T-ADV-03), as
+        # deploy/cloudbuild.yaml does. The address comes from the same tracked record that
+        # deploy/deploy.sh reads, so no account name is written in this file.
+        run: |
+          skill_tap=$(python3 -c 'import json, sys; loc = json.load(open(sys.argv[1]))["public_repository"]["location"]; print(loc.rstrip("/").split("github.com/", 1)[1])' planning/evidence/m3-skill-publication-20261111.json)
+          test -n "$skill_tap"
+          docker build --pull --build-arg SKILL_TAP="$skill_tap" --tag csci599-a3:ci .
