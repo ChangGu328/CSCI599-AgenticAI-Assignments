@@ -711,6 +711,11 @@ class Supervisor:
             if isinstance(local, dict) and isinstance(local.get("available"), bool):
                 available = local["available"]
         seen = Observation(available, ts.get("backend"), ts.get("laptopOnline"))
+        if seen.backend in ("NeedsLogin", "NeedsMachineAuth") and not self.values.get(
+            "tailscale_authkey"
+        ):
+            # Without an auth key a login cannot succeed; /health already says no_auth_key.
+            return
         target_port = 11434
         model = self._base_env().get("A3_LOCAL_MODEL", "gemma4-a3:e2b-mlx")
 

@@ -1476,6 +1476,12 @@ skill the assistant's clock in `A3_TIMEZONE`, the same clock the jobs use;
   the state sync daemon. Without the markers every run is delivered once in
   degraded mode, with no catch-up.
 
+Since M7 the start supervisor provides all of these (see "Deployment (M7)"):
+it writes `config.yaml` from the baseline, sets `HERMES_HOME`, `src` on the
+gateway's `PYTHONPATH` and one `A3_STATE_RUNTIME_DIR` for the gateway and the
+sync daemon, and runs `register --print-run-now-env` at every boot, whose last
+line becomes `A3_RUN_NOW_JOBS` of the operator endpoint.
+
 ### Checks
 
 - Offline tests: `tests/proactive/`, `tests/state/test_registration.py`,

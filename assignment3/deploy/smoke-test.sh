@@ -19,7 +19,7 @@ docker run -d --name a3smoke \
   "$image" >/dev/null
 
 fetch() {
-  docker exec a3smoke /opt/hermes/.venv/bin/python - "$1" "$2" <<'PY'
+  docker exec -i a3smoke /opt/hermes/.venv/bin/python - "$1" "$2" <<'PY'
 import sys
 import urllib.error
 import urllib.request
