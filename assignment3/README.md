@@ -42,8 +42,10 @@ a carried clause is not a passed clause
 M4 (security and the attack suite) is also marked complete in the ledger
 (`planning/STATUS.md`).
 
-Added by the M6 work (proactive features; ADRs 0060 to 0062), which is in
-progress and not marked complete:
+Added by the M6 work (proactive features; ADRs 0060 to 0062). M6 is marked
+complete on its offline checks; the deployed parts of T-PRO-04, T-PRO-06,
+T-PRO-07 and T-PRO-10 stay exit checks of M8
+(`planning/evidence/m6-acceptance-20261115.json`):
 
 - `a3_assistant/proactive.py` and its modules: the morning briefing, the
   evening recap, the alert watcher, the calendar intelligence tools and the

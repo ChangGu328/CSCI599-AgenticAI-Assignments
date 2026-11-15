@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M6",
+    "previous_status": "pending",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-acceptance-20261115.json",
+      "sha256": "2bbf2a963f22f683c1246438648440893496dc34356c2d2b2f357bfb29fc835b"
+    }
+  ],
+  "git_commit": "771602389e9597de64819902298f02fc63b87072",
+  "id": "01794721704591670000-13f8e98baba6",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M6 proactive features complete: every item of the M6 exit list passes offline or, for T-SKILL-04 and the sleep-loop reading, by the owner's acceptance in ADR 0062; the deployed parts of T-PRO-04, T-PRO-06, T-PRO-07 and T-PRO-10 stay exit checks of M8; the six M5 rows carried to M6 pass offline as read in ADR 0062; real-Hermes check 15 of 15 verdicts; CI passed on the pull-request head 7716023 (runs 43680856420 and 43680839988)",
+  "timestamp_utc": "2026-11-15T05:48:24.591697+00:00"
+}

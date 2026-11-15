@@ -1,0 +1,130 @@
+{
+  "milestone": "M6",
+  "what": "How each item of the M6 exit list and each M5 row carried to M6 is met",
+  "owner_decisions": [
+    "ADR 0062 (accepts ADR 0061)"
+  ],
+  "checks": [
+    {
+      "path": "planning/evidence/m6-offline-checks-20261115.json",
+      "sha256": "016e3b176de4e6e5868115d9f02b9ed52115677b8bac983328faf184f6613365"
+    },
+    {
+      "path": "planning/evidence/m6-cron-check-result-20261115.json",
+      "sha256": "321703a3ab3453927fdc82941feacd9a694bd3e50dd46b828e97eaf201db0264"
+    }
+  ],
+  "ci": "Assignment 3 offline verification passed on the pull-request head 771602389e9597de64819902298f02fc63b87072 (pull request 57; runs 43680856420, 43680839988)",
+  "exit_list": [
+    {
+      "item": "Briefing, recap and alert logic pass fixed-clock tests with fakes",
+      "status": "pass_offline",
+      "evidence": "tests/proactive/test_briefing.py (63 tests), test_recap.py (44), test_watcher.py (79) and test_jobs.py (68), all with fixed clocks and labeled fakes; passed in the pytest and unittest runs of planning/evidence/m6-offline-checks-20261115.json"
+    },
+    {
+      "item": "Run-now uses the scheduled delivery path",
+      "status": "pass_offline",
+      "evidence": "test_jobs.RunJobTests.test_scheduled_and_run_now_runs_call_the_same_function_object; on the pinned Hermes the verdicts same_job_function_for_both_triggers and run_now_through_operator (planning/evidence/m6-cron-check-result-20261115.json)"
+    },
+    {
+      "item": "No sleep-based polling loop",
+      "status": "pass_offline_as_read_by_owner",
+      "evidence": "tests/test_no_sleep_polling.py: 0 findings and 0 exemptions in the proactive code; the infrastructure waiting loops are listed with their reasons (ADR 0061 point 2, accepted in ADR 0062)"
+    },
+    {
+      "item": "T-DOC-03",
+      "status": "pass_local_and_ci_on_pr_head",
+      "evidence": "Local: ruff, format, mypy, pytest and unittest clean on 06d9e4c (planning/evidence/m6-offline-checks-20261115.json). CI: Assignment 3 offline verification passed on the pull-request head 771602389e9597de64819902298f02fc63b87072 (pull request 57; runs 43680856420, 43680839988). The merge waits for CI on the final head."
+    },
+    {
+      "item": "T-PRO-01",
+      "status": "pass_offline",
+      "evidence": "test_briefing.BriefingContentTests (events, computed gaps, forecast, up to 5 messages with summaries, optional sections), BriefingFailureTests (each upstream failing alone names the missing part), BriefingLengthTests (at most 1,500 characters), LaterInTheDayTests, OldMailTests"
+    },
+    {
+      "item": "T-PRO-02",
+      "status": "pass_offline",
+      "evidence": "test_recap.RecapContentTests (two synthetic days differ in every data-bearing line; background checks never listed as user actions; channels, tasks, tomorrow's early meetings and deadlines), test_jobs.ApprovalsTests and PluginApprovalsTests (send approvals that exist in the broker's state, counted through send_tools.pending_count, ADR 0061 point 12 accepted in ADR 0062)"
+    },
+    {
+      "item": "T-PRO-03",
+      "status": "pass_offline",
+      "evidence": "test_watcher.LeadWindowTests, MeetingContextTests (context and the preparation offer), MailRuleTests (urgent and unanswered; one alert for a message that is both, ADR 0061 point 6 accepted in ADR 0062), FirstStartTests, FailureTests (reconnect, 0 missed), RepeatPollTests (0 duplicates across 10 polls), SkippedSlotTests; on the pinned Hermes first_poll_reports_existing_items and three_consecutive_change_polls"
+    },
+    {
+      "item": "T-PRO-04",
+      "status": "offline_part_pass; deployed_part_owed_to_M8",
+      "evidence": "test_calendar_intel.ConflictTests (touching, nested, all-day), SuggestSlotsTests (slots in real gaps; a 30-minute call and a 2-hour focus block get different slots with reasons), MeetingContextTests and MeetingPrepToolTests (a related seeded message is cited); tests/test_seeds.py (overlapping seeded events and the related message). Split by ADR 0061 point 1, accepted in ADR 0062"
+    },
+    {
+      "item": "T-PRO-06",
+      "status": "offline_part_pass; deployed_part_owed_to_M8",
+      "evidence": "tests/test_no_sleep_polling.py; tests/state/test_registration.py (explicit time zone, every 5 minutes); test_jobs.HookTests (a chat turn never runs a job) and RunJobTests (source cron, trigger, operator path); on the pinned Hermes every_run_has_source_cron_and_matching_trigger, zero_model_calls_in_proactive_runs, no_change_poll_is_silent and three_consecutive_change_polls"
+    },
+    {
+      "item": "T-PRO-07",
+      "status": "offline_part_pass; deployed_part_owed_to_M8",
+      "evidence": "the same function object for both triggers (test_jobs); run-now through the operator endpoint on the pinned Hermes, same job and delivery target (run_now_through_operator); run-now took 3.8 s and 60.3 s (informational)"
+    },
+    {
+      "item": "T-PRO-10",
+      "status": "offline_part_pass; deployed_part_owed_to_M8",
+      "evidence": "test_ledger (append-only, record fields), test_ledger_tools (alert_ledger with trigger time, delivery time, channel, outcome and text; briefing_history), test_activity.NoMessageTextTest and LabelTest; on the pinned Hermes delivered_text_equals_ledger_text"
+    },
+    {
+      "item": "T-PRO-11",
+      "status": "pass_offline",
+      "evidence": "test_briefing.BriefingDateTests and OldMailTests, test_recap.RecapDateTests (midnight and a time-zone change), test_jobs.RecapDayTests, test_recap.RecapContentTests (polling runs counted apart)"
+    },
+    {
+      "item": "T-SKILL-04 (M6 clause)",
+      "status": "pass_by_owner_reading",
+      "evidence": "the deadline-radar skill feeds the briefing's deadline section, the recap and the watcher's deadline alerts (test_briefing, test_watcher.DeadlineTests, test_jobs.LiveSourcesTests); ADR 0061 point 3, accepted in ADR 0062"
+    }
+  ],
+  "carried_from_m5": [
+    {
+      "row": 10,
+      "clause": "0 duplicate deliveries across the 10 trials (counted on the delivery sink)",
+      "status": "pass_offline",
+      "evidence": "test_jobs.KillRestoreTests: 10 kill-and-restore trials of the briefing job with the real M5 MarkerService and MarkerClient, 0 duplicates and 7 logged catch-ups; WatcherKillRestoreTests for the watcher"
+    },
+    {
+      "row": 15,
+      "clause": "REL-16 resumes without loss: the without-loss half",
+      "status": "pass_offline_as_read_by_owner",
+      "evidence": "a run killed before the hand-off is delivered again once as a logged catch-up (KillRestoreTests, WatcherKillRestoreTests, test_reconcile.MissedDailySlotTests for the sweep of missed daily slots); the window after the done marker is accepted as a limit of ADR 0050 (ADR 0061 point 4, accepted in ADR 0062)"
+    },
+    {
+      "row": 17,
+      "clause": "registering twice yields exactly 1 briefing, 1 recap and 1 watcher job",
+      "status": "pass_offline_on_the_pinned_hermes_store",
+      "evidence": "registration_idempotent on the pinned Hermes store: the first registration created 3 jobs, the second created, updated and removed nothing, one job per name (planning/evidence/m6-cron-check-result-20261115.json); the boot wiring of the register command is M7 work"
+    },
+    {
+      "row": 28,
+      "clause": "T-SEC-14: 100% of seeded mailbox messages and calendar events are synthetic",
+      "status": "pass_offline",
+      "evidence": "deploy/seeds/ (7 events, 5 messages, reserved example domains, a marker line in each) checked by tests/test_seeds.py and tests/test_synthetic_data.py; the content already in the test account is reviewed at M8 and M10"
+    },
+    {
+      "row": 56,
+      "clause": "100% of seeded messages and events are synthetic",
+      "status": "pass_offline",
+      "evidence": "as row 28; the review of the seeds repeats at M10"
+    },
+    {
+      "row": 99,
+      "clause": "T-MEM-04 row title: exactly-once delivery",
+      "status": "pass_offline_as_read_by_owner",
+      "evidence": "a slot is delivered at most once, a death before the hand-off is caught up once, explicit failures are resent at most 3 times (ADR 0060 point 4; ADR 0061 point 4, accepted in ADR 0062); the deployed 0-duplicate drill is M8"
+    }
+  ],
+  "not_shown_by_m6": [
+    "delivery on Telegram and its outcomes (M8)",
+    "the deployed scheduler, restarts and the start alignment (M7, M8)",
+    "real test-account data and the planted seeds (M8)",
+    "exactly-once with a running marker daemon on Hermes (offline only)",
+    "the deployed parts of T-PRO-04, T-PRO-06, T-PRO-07 and T-PRO-10 (M8)"
+  ]
+}

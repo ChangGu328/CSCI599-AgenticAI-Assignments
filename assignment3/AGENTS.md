@@ -53,8 +53,10 @@ copied out of the semester repository into an otherwise empty directory.
     the owner.
   - M4 (security and the attack suite; ADRs 0040 to 0048) is merged and marked
     complete in the ledger (`planning/STATUS.md`).
-  - M6 (proactive features) is in progress on branch `a3/m6-proactive` and is
-    not marked complete. Its design is ADR 0060; ADR 0061 holds the readings
+  - M6 (proactive features) is marked complete on its offline checks
+    (`planning/evidence/m6-acceptance-20261115.json`); the deployed parts of
+    T-PRO-04, T-PRO-06, T-PRO-07 and T-PRO-10 stay exit checks of M8. Its
+    design is ADR 0060; ADR 0061 holds the readings
     that the owner accepted in ADR 0062. The work is the plugin modules
     `a3_assistant/proactive.py` (the single job function and the
     `pre_llm_call` hook that renders the three cron jobs without a model
@@ -63,7 +65,7 @@ copied out of the semester repository into an otherwise empty directory.
     `src/a3_state/registration.py`, the offline check on the pinned Hermes
     `scripts/m6_cron_check.py`, the seeds in `deploy/seeds/`, and the tests in
     `tests/proactive/` and the M6 test modules at the top of `tests/`. It is
-    tested offline only.
+    tested offline and on the pinned Hermes, not on a deployed instance.
   - Decisions are ADRs 0001 to 0028, 0030 to 0035, 0040 to 0048, 0050 to 0055
     and 0060 to 0062 (0033 holds the proposals that 0034 accepts; 0035 carries
     the open M1 to M3 clauses forward). Numbers 0029 and 0036 to 0039 are
