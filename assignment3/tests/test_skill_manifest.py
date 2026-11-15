@@ -1,7 +1,8 @@
-"""The skill manifest lists the five skills and registers every tool exactly once.
+"""The skill manifest lists the six skills and registers every tool exactly once.
 
 Since the security milestone the plugin also registers its hooks and the owner command
-``/approve-send`` (T-SEC-04); the fake context records those as well.
+``/approve-send`` (T-SEC-04); since M6 it registers the calendar intelligence and ledger
+tools and the hooks of the proactive features as well. The fake context records all of it.
 
 ``register`` reads the process environment, and a guard built from it writes its log
 lines into the file that ``A3_GUARD_LOG_FILE`` names. The tests here take that variable
@@ -26,11 +27,30 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import a3_assistant  # noqa: E402
-from a3_assistant import email_tools, google_client, manifest, send_tools  # noqa: E402
+from a3_assistant import (  # noqa: E402
+    calendar_intel,
+    calendar_tools,
+    email_tools,
+    google_client,
+    ledger_tools,
+    manifest,
+    send_tools,
+)
+from a3_assistant.activity import ActivityRecorder  # noqa: E402
 from a3_assistant.guard import GUARD_LOG_FILE_ENV, HOOK_NAMES, Guard  # noqa: E402
 
 REQUIRED_SKILLS = {"calendar", "email", "web_search"}
-ALL_SKILLS = REQUIRED_SKILLS | {"weather", "deadline_radar"}
+ALL_SKILLS = REQUIRED_SKILLS | {"weather", "deadline_radar", "proactive_ledger"}
+# The hooks of the proactive features (M6), registered after the guard hooks: the hook that
+# answers the three cron jobs, then the five hooks of the activity ledger.
+PROACTIVE_HOOKS = [
+    "pre_llm_call",
+    "pre_llm_call",
+    "post_tool_call",
+    "post_api_request",
+    "post_llm_call",
+    "on_session_end",
+]
 
 
 class FakeContext:
@@ -86,8 +106,9 @@ class ManifestTests(unittest.TestCase):
         # register() installs module-level state; leave none behind for other tests.
         self.addCleanup(google_client.configure, None)
         self.addCleanup(send_tools.configure, guard=None, broker=None)
+        self.addCleanup(calendar_intel.configure_profile_people, None)
 
-    def test_five_skills_including_the_three_required(self) -> None:
+    def test_six_skills_including_the_three_required(self) -> None:
         names = {skill.name for skill in manifest.SKILLS}
         self.assertEqual(names, ALL_SKILLS)
         self.assertTrue(REQUIRED_SKILLS <= names)
@@ -145,12 +166,21 @@ class ManifestTests(unittest.TestCase):
         """T-SEC-04: the six hooks belong to one Guard; the command is /approve-send."""
         ctx = FakeContext()
         a3_assistant.register(ctx)
-        # The guard hooks come first; the two observer hooks of source_report.py
-        # (ADR 0034 item D8) follow and belong to no Guard.
+        # The guard hooks come first; the hooks of the proactive features follow (M6), then
+        # the two observer hooks of source_report.py (ADR 0034 item D8). Neither of the
+        # later groups belongs to a Guard.
         self.assertEqual(
             [name for name, _ in ctx.hooks],
-            [*HOOK_NAMES, "pre_api_request", "pre_auxiliary_call"],
+            [*HOOK_NAMES, *PROACTIVE_HOOKS, "pre_api_request", "pre_auxiliary_call"],
         )
+        proactive_hooks = ctx.hooks[len(HOOK_NAMES) : len(HOOK_NAMES) + len(PROACTIVE_HOOKS)]
+        self.assertEqual(proactive_hooks[0][1].__name__, "pre_llm_call")
+        recorders = {id(callback.__self__) for _, callback in proactive_hooks[1:]}
+        self.assertEqual(len(recorders), 1)
+        self.assertIsInstance(proactive_hooks[1][1].__self__, ActivityRecorder)
+        # Outside a cron run of a proactive job (here: no execution identity at all) the
+        # proactive hook stays out of the turn.
+        self.assertIsNone(proactive_hooks[0][1](session_id="s", platform="telegram"))
         self.assertEqual(
             sorted(HOOK_NAMES),
             [
@@ -223,8 +253,29 @@ class ManifestTests(unittest.TestCase):
 
     def test_describe_is_plain_data(self) -> None:
         described = manifest.describe()
-        self.assertEqual(len(described), 5)
+        self.assertEqual(len(described), 6)
         json.dumps(described)
+
+    def test_the_calendar_skill_carries_the_calendar_intelligence_tools(self) -> None:
+        calendar = next(skill for skill in manifest.SKILLS if skill.name == "calendar")
+        self.assertEqual(
+            [tool.name for tool in calendar.tools],
+            [
+                *(tool.name for tool in calendar_tools.SKILL.tools),
+                "calendar_conflicts",
+                "calendar_suggest_slot",
+                "meeting_prep",
+            ],
+        )
+        self.assertEqual(calendar.tools[-3:], calendar_intel.CALENDAR_INTEL_TOOLS)
+
+    def test_the_proactive_ledger_skill_carries_the_ledger_tools(self) -> None:
+        ledger = next(skill for skill in manifest.SKILLS if skill.name == "proactive_ledger")
+        self.assertEqual(ledger.tools, ledger_tools.LEDGER_TOOLS)
+        self.assertEqual(
+            [tool.name for tool in ledger.tools],
+            ["alert_ledger", "briefing_history", "activity_ledger"],
+        )
 
 
 class GuardLogIsolationTests(unittest.TestCase):
@@ -233,6 +284,7 @@ class GuardLogIsolationTests(unittest.TestCase):
     def setUp(self) -> None:
         self.addCleanup(google_client.configure, None)
         self.addCleanup(send_tools.configure, guard=None, broker=None)
+        self.addCleanup(calendar_intel.configure_profile_people, None)
         self.path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "live-evidence.jsonl"
 
     def run_manifest_tests(self) -> tuple[unittest.TestResult, list[Guard]]:

@@ -3,10 +3,16 @@
 Hermes loads this package from ``$HERMES_HOME/plugins/a3_assistant`` and calls ``register``.
 The plugin registers:
 
-- the tools of five skills (calendar, email, web search, weather and deadline radar) in the
-  toolset ``a3_assistant``. That toolset must be listed for every platform in
-  ``platform_toolsets`` or the tools do not exist for the model;
+- the tools of six skills (calendar with its calendar intelligence, email, web search,
+  weather, deadline radar, and the proactive ledger) in the toolset ``a3_assistant``. That
+  toolset must be listed for every platform in ``platform_toolsets`` or the tools do not
+  exist for the model;
 - the security hooks of ``guard.py`` (forbidden tools, tainted turns, the send block);
+- the hooks of the proactive features, after the guard hooks (``proactive.py``): a
+  ``pre_llm_call`` hook that answers the three cron jobs a3-briefing, a3-recap and
+  a3-watcher with text computed by the plugin and no model call, and the five hooks of the
+  activity ledger (``activity.ActivityRecorder``), which record each user turn without its
+  text;
 - the owner command ``/approve-send``, the only way a filed email is ever sent. The owner
   types it; there is no button, and nothing the model writes can stand in for it;
 - two observer hooks, ``pre_api_request`` and ``pre_auxiliary_call``, that report the session
@@ -67,6 +73,20 @@ def register(ctx: Any, *, env: Mapping[str, str] | None = None, broker: Any = No
         )
 
     register_hooks(ctx, guard)
+
+    # The proactive jobs and the activity ledger (M6): registered after the guard hooks, so
+    # that the guard sees every turn first; each registration only when the context has
+    # ``register_hook``. Delivered text is redacted with the guard's own list of secrets.
+    # The recap counts the pending send approvals with the send module's read-only listing
+    # (``send.pending``, the one the owner's command shows); it sends nothing.
+    from . import proactive
+
+    try:
+        proactive.register_hooks(
+            ctx, env=env, redact=guard.redact, approvals=send_tools.pending_count
+        )
+    except Exception:  # noqa: S110 - a missing proactive hook stops no other part
+        pass
 
     # ``register_command(name, handler, description, args_hint)`` is
     # hermes_cli/plugins.py:649 of the pinned source; the handler gets the raw arguments

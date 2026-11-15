@@ -250,9 +250,18 @@ class TaintTests(GuardTestCase):
                     "web_search",
                     "web_extract",
                     "session_search",
+                    # M6: calendar intelligence returns event titles and mail subjects; two
+                    # ledger tools return delivered text that quotes them. activity_ledger
+                    # returns counts and names only and is not tainting.
+                    "calendar_conflicts",
+                    "calendar_suggest_slot",
+                    "meeting_prep",
+                    "alert_ledger",
+                    "briefing_history",
                 }
             ),
         )
+        self.assertNotIn("activity_ledger", UNTRUSTED_SOURCE_TOOLS)
         self.assertEqual(UNTRUSTED_SOURCE_TOOLS & TAINT_GATED_TOOLS, frozenset())
 
     def test_a_tainted_turn_blocks_sends_and_durable_writes(self) -> None:

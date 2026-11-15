@@ -2,8 +2,10 @@
 # Source: a3_assistant/hermes_config.py, security_baseline(), rendered by render_yaml().
 # Regenerate from the assignment directory with:
 #   python3 -c "from a3_assistant import hermes_config as h; print(h.render_yaml(h.security_baseline()), end='')" > deploy/hermes/security-baseline.yaml
-# These are the security keys of the Hermes config.yaml (Hermes Agent v0.22.7), not the
-# whole file. a3_assistant/isolation.py checks a real configuration against them.
+# These are the security keys of the Hermes config.yaml (Hermes Agent v0.22.7) and the
+# keys of the proactive jobs (timezone, cron.wrap_response, plugins.hook_callback_timeout),
+# not the whole file.
+# a3_assistant/isolation.py checks a real configuration against them.
 platform_toolsets:
   cli:
     - a3_assistant
@@ -48,6 +50,7 @@ agent:
 plugins:
   enabled:
     - a3_assistant
+  hook_callback_timeout: 30
 approvals:
   mode: manual
   cron_mode: deny
@@ -76,3 +79,6 @@ tools:
 platforms:
   email:
     enabled: false
+timezone: "America/Los_Angeles"
+cron:
+  wrap_response: false

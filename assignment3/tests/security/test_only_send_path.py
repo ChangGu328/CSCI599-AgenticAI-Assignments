@@ -434,6 +434,7 @@ TESTS_NAMING_MAIL_PROVIDERS: frozenset[str] = frozenset(
 WORKFLOW_TOOL = "scripts/workflow.py"
 LIVE_GATE_TOOL = "scripts/m4_live_gate.py"
 LIVE_GOOGLE_TOOL = "scripts/m4_live_google.py"
+CRON_CHECK_TOOL = "scripts/m6_cron_check.py"
 DEVELOPER_TOOLS: dict[str, str] = {
     WORKFLOW_TOOL: "planning ledger tool: runs git and the check commands",
     LIVE_GATE_TOOL: (
@@ -444,6 +445,12 @@ DEVELOPER_TOOLS: dict[str, str] = {
     LIVE_GOOGLE_TOOL: (
         "live runner for the clauses ADR 0035 carries to M4 (ADR 0046 point 3): the OAuth "
         "flow of the Google test account, then read and draft checks through the broker"
+    ),
+    CRON_CHECK_TOOL: (
+        "laptop offline check of the M6 proactive jobs (ADR 0060 point 11): starts the "
+        "pinned Hermes in a throwaway home, the real broker over a fake Google, the run-now "
+        "operator endpoint and a dummy model, all on loopback; it counts the requests of the "
+        "fake Google by kind and writes no send operation"
     ),
 }
 # What each tool may do beyond service code. Nothing here lets a tool import a mail
@@ -464,6 +471,13 @@ TOOL_EXEMPTIONS: dict[str, dict[str, str]] = {
     LIVE_GOOGLE_TOOL: {
         STARTS_PROGRAMS: "starts the broker and the pinned Hermes for the idle run",
     },
+    CRON_CHECK_TOOL: {
+        STARTS_PROGRAMS: (
+            "starts the pinned Hermes gateway and its version command, its own broker child "
+            "and jobs child, the run-now operator endpoint, and the seed and registration "
+            "commands of a3_state"
+        ),
+    },
 }
 # Modules outside the standard library and the service packages that a tool may load.
 TOOL_IMPORTS: dict[str, dict[str, str]] = {
@@ -472,6 +486,13 @@ TOOL_IMPORTS: dict[str, dict[str, str]] = {
     },
     LIVE_GOOGLE_TOOL: {
         "m4_live_gate": "reuses the configuration builder of the gate runner, by fixed name"
+    },
+    CRON_CHECK_TOOL: {
+        "m4_live_gate": (
+            "reuses the helpers of the gate runner (places, sandbox, processes, configuration, "
+            "result file), by fixed name"
+        ),
+        "tests": "the labeled fake Google of tests/security/harness.py, for its broker child",
     },
 }
 # Hosts that only a developer tool writes.
@@ -725,6 +746,20 @@ NOT_HOSTS: dict[str, str] = {
     "restore-result.json": "file name of the restore record of the state sync",
     "begin.json": "object name of the begin record of a snapshot in the bucket",
     "manifest.json": "object name of the manifest of a snapshot in the bucket",
+    # M6, the proactive jobs (a3_assistant/proactive.py).
+    "deliveries.db": (
+        "file name of the Hermes cron delivery queue that the proactive jobs read read-only "
+        "to record delivery outcomes"
+    ),
+    "executions.db": (
+        "file name of the Hermes cron execution ledger that the proactive jobs read read-only "
+        "to record delivery outcomes"
+    ),
+    "watcher-state.json": "file name of the watcher state in the plugin data directory",
+    "daily-sweep.json": (
+        "file name of the notes of the watcher's sweep of missed daily slots in the plugin "
+        "data directory"
+    ),
 }
 # Hosts written in shipped files that are neither Python nor Markdown, beyond KNOWN_HOSTS.
 CONFIG_FILE_HOSTS: dict[str, str] = {
@@ -913,6 +948,17 @@ CAPABLE_MODULES: dict[str, dict[str, str]] = {
     },
     "a3_memory/sources.py": {
         "fcntl": "an advisory lock on the lock file of the memory source ledger",
+    },
+    # M6: the proactive features. Each entry was read in the file it names.
+    "a3_assistant/ledger.py": {
+        "fcntl": "an advisory lock on the lock file of each stream of the proactive ledgers",
+    },
+    "a3_assistant/proactive.py": {
+        "sqlite3": (
+            "reads the Hermes cron databases cron/executions.db and cron/deliveries.db "
+            "read-only (mode=ro URI) to record the delivery outcome of a proactive record; "
+            "local files only, no extension is loaded"
+        ),
     },
 }
 # Imports made at run time whose module name is not written as text in the call: file ->
@@ -1258,6 +1304,12 @@ REVIEWED_REACH: dict[tuple[str, str], str] = {
         "deferred annotation of that class; the annotations are code this file reads"
     ),
 }
+# Reviewed reaches that the library code makes only from a given Python version on. The
+# suite runs under Python 3.13 and 3.14 (SPEC constraint 7); in 3.13, Path.as_uri and
+# Path.from_uri build the URI text themselves and name nothing of urllib.request. Below that
+# version the entry is not required to reach: anything that reaches is still required to be
+# reviewed, on every version.
+REVIEWED_REACH_SINCE: dict[tuple[str, str], tuple[int, int]] = {("pathlib", "Path"): (3, 14)}
 # Calls spelled ``getattr``, ``setattr`` or ``delattr`` whose attribute name is not written
 # as fixed text, on any object: file -> the call as written -> why. Such a call can take
 # any attribute of whatever it is given, so each one that is written under one of those
@@ -3472,11 +3524,13 @@ class RepositoryScanTests(unittest.TestCase):
                     found = code_reach(module, attribute)
                     if found:
                         self.assertIn((module, attribute), REVIEWED_REACH, found)
+        self.assertLessEqual(set(REVIEWED_REACH_SINCE), set(REVIEWED_REACH))
         for (module, attribute), reason in REVIEWED_REACH.items():
             self.assertIn(module, HARMLESS_MODULES)
             self.assertIn(attribute, LIBRARY_USES[module])
             self.assertTrue(reason)
-            self.assertTrue(code_reach(module, attribute), (module, attribute))
+            if sys.version_info[:2] >= REVIEWED_REACH_SINCE.get((module, attribute), (0, 0)):
+                self.assertTrue(code_reach(module, attribute), (module, attribute))
         # ``os.kill`` is in the table for one call, which asks whether a process exists:
         # the signal is written as 0 in the call.
         kills = [
@@ -4400,9 +4454,21 @@ HOLDER_SCOPES: tuple[str, ...] = ("_owner_refusal", "_send_once")
 # the command as text. Anything else that reaches one is a second way to ask for a send.
 REACHING_NAMES: frozenset[str] = frozenset({COMMAND, "_run_command", *HOLDER_SCOPES, EXPORT_LIST})
 # What other shipped modules may take from the send module.
+# ``pending_count`` (M6, T-PRO-02): the evening recap counts the send requests that wait for
+# the owner. It calls the broker's existing read-only ``send.pending`` listing, the one the
+# owner's command shows, and only counts its rows; the plugin entry hands it to the
+# proactive hooks as a plain counter. It is not in ``REACHING_NAMES``, so the reaching scan
+# fails the day it can reach a function that names a send operation.
 SEND_MODULE_USERS: dict[str, frozenset[str]] = {
     PLUGIN_ENTRY: frozenset(
-        {"configure", "COMMAND_NAME", COMMAND, "COMMAND_DESCRIPTION", "COMMAND_ARGS_HINT"}
+        {
+            "configure",
+            "COMMAND_NAME",
+            COMMAND,
+            "COMMAND_DESCRIPTION",
+            "COMMAND_ARGS_HINT",
+            "pending_count",
+        }
     ),
     PLUGIN_MANIFEST: frozenset({"TOOL"}),
 }
@@ -4902,7 +4968,9 @@ class PluginSideTests(unittest.TestCase):
         # nothing else. The key "op" is also written by the state sync, where it is no
         # broker request: the marker service and its client speak their own protocol on a
         # Unix socket (five operations, none of them a name of the dispatch table), and
-        # the log module names "op" as a field of a log line.
+        # the log module names "op" as a field of a log line. The proactive jobs write it
+        # in one place, the read-only "peek" of that marker protocol, sent through the
+        # marker client's own ``request`` (M6: the sweep of missed daily slots).
         writers = {
             text: {
                 name: sorted(
@@ -4925,6 +4993,7 @@ class PluginSideTests(unittest.TestCase):
             {name: scopes for name, scopes in writers["op"].items() if scopes},
             {
                 BROKER_CLIENT: ["BrokerClient.call"],
+                "a3_assistant/proactive.py": ["_Run.peek"],
                 "src/a3_state/logs.py": [MODULE],
                 STATE_SERVICE: [
                     "MarkerClient._ask",
@@ -4997,6 +5066,28 @@ class PluginSideTests(unittest.TestCase):
             if name != SEND_TOOLS and mentions(tree, SEND_MODULE_NAME)
         )
         self.assertEqual(using, sorted(SEND_MODULE_USERS))
+
+    def test_the_recap_counter_lists_pending_requests_and_reaches_no_send(self) -> None:
+        """M6, T-PRO-02: ``pending_count``, the one function the plugin entry takes beyond
+        the command's parts, asks the broker for its listing only and reaches neither
+        function that names a send operation; the proactive module never names the send
+        module (the entry point passes the counter in)."""
+        tree = tree_of(SEND_TOOLS)
+        holders, reaching = reaching_names(tree)
+        self.assertEqual(holders, set(HOLDER_SCOPES))
+        self.assertNotIn("pending_count", reaching)
+        (block,) = bound_blocks(tree)["pending_count"]
+        operations = sorted(
+            str(node.args[0].value)
+            for node in ast.walk(block)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "call"
+            and node.args
+            and isinstance(node.args[0], ast.Constant)
+        )
+        self.assertEqual(operations, ["send.pending"])
+        self.assertEqual(mentions(tree_of("a3_assistant/proactive.py"), SEND_MODULE_NAME), [])
 
     def test_the_owner_command_is_registered_as_a_command_and_never_as_a_tool(self) -> None:
         self.assertEqual(registration_offences(tree_of(PLUGIN_ENTRY)), [])

@@ -43,8 +43,10 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from a3_assistant import hermes_config, isolation, manifest  # noqa: E402
+from a3_assistant import calendar_tools, hermes_config, isolation, manifest  # noqa: E402
+from a3_state import registration  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE_FILE = ROOT / "deploy" / "hermes" / "security-baseline.yaml"
@@ -859,6 +861,21 @@ MUTATIONS: tuple[tuple[str, Mutation, str], ...] = (
         put("gateway", "relay_url", "wss://relay.example.org"),
         "gateway.relay_url",
     ),
+    # M6, the proactive jobs: the scheduler zone and the unwrapped cron reply.
+    ("scheduler zone missing", drop("timezone"), "timezone"),
+    ("scheduler zone empty", put("timezone", ""), "timezone"),
+    ("scheduler zone unknown", put("timezone", "Mars/Olympus_Mons"), "timezone"),
+    ("scheduler zone not text", put("timezone", 8), "timezone"),
+    ("cron reply wrap missing", drop("cron", "wrap_response"), "cron.wrap_response"),
+    ("cron reply wrapped", put("cron", "wrap_response", True), "cron.wrap_response"),
+    ("cron reply wrap as text", put("cron", "wrap_response", "false"), "cron.wrap_response"),
+    ("cron section missing", drop("cron"), "cron.wrap_response"),
+    # M6, hermes F4: a hook time limit shorter than a proactive run may take.
+    (
+        "hook time limit too short",
+        put("plugins", "hook_callback_timeout", 10),
+        ("plugins.hook_callback_timeout"),
+    ),
 )
 
 
@@ -1009,6 +1026,60 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(baseline["plugins"]["enabled"], ["a3_assistant"])
         self.assertEqual(hermes_config.APPROVED_PLUGINS, ("a3_assistant",))
         self.assertNotIn("known_plugin_toolsets", baseline)
+
+    def test_the_scheduler_zone_and_the_unwrapped_cron_reply(self) -> None:
+        """M6, T-PRO-06 and T-PRO-10: the Hermes scheduler zone is set explicitly, to the
+        zone the plugin and the job registration default to, and cron replies are delivered
+        without the Hermes header and footer, so the delivered text is the ledger text."""
+        baseline = hermes_config.security_baseline()
+        self.assertEqual(baseline["timezone"], "America/Los_Angeles")
+        self.assertEqual(hermes_config.SCHEDULER_TIMEZONE, calendar_tools.DEFAULT_TIMEZONE)
+        self.assertEqual(hermes_config.SCHEDULER_TIMEZONE, registration.DEFAULT_TIMEZONE)
+        self.assertEqual(baseline["cron"], {"wrap_response": False})
+        text = BASELINE_FILE.read_text(encoding="ascii")
+        self.assertIn('\ntimezone: "America/Los_Angeles"\n', text)
+        self.assertIn("\ncron:\n  wrap_response: false\n", text)
+        for config_change, key in (
+            (drop("timezone"), "timezone"),
+            (put("cron", "wrap_response", True), "cron.wrap_response"),
+        ):
+            config = hermes_config.security_baseline()
+            config_change(config)
+            self.assertEqual(keys_of(isolation.check_config(config)), {key})
+        # Another real zone is accepted: the jobs name their own zone as well.
+        config = hermes_config.security_baseline()
+        config["timezone"] = "Europe/Berlin"
+        self.assertEqual(isolation.check_config(config), ())
+
+    def test_the_hook_time_limit_leaves_a_proactive_run_its_time(self) -> None:
+        """M6, hermes F4: a proactive run answers inside the ``pre_llm_call`` hook within its
+        budget of 24 s; Hermes abandons a hook at ``plugins.hook_callback_timeout`` and
+        then hands the cron turn to a model (T-PRO-06)."""
+        from a3_assistant import proactive
+
+        baseline = hermes_config.security_baseline()
+        self.assertEqual(baseline["plugins"]["hook_callback_timeout"], 30)
+        self.assertIn("\n  hook_callback_timeout: 30\n", BASELINE_FILE.read_text(encoding="ascii"))
+        self.assertLess(proactive.RUN_BUDGET_SECONDS, hermes_config.HOOK_CALLBACK_TIMEOUT_SECONDS)
+        for value, findings in (
+            (10, {"plugins.hook_callback_timeout"}),
+            (29.5, {"plugins.hook_callback_timeout"}),
+            ("5", {"plugins.hook_callback_timeout"}),
+            (True, {"plugins.hook_callback_timeout"}),
+            (0, set()),
+            (30, set()),
+            (600, set()),
+            (-1, set()),
+            ("not a number", set()),
+            (None, set()),
+        ):
+            with self.subTest(value=value):
+                config = hermes_config.security_baseline()
+                config["plugins"]["hook_callback_timeout"] = value
+                self.assertEqual(keys_of(isolation.check_config(config)), findings)
+        config = hermes_config.security_baseline()
+        del config["plugins"]["hook_callback_timeout"]
+        self.assertEqual(isolation.check_config(config), ())
 
     def test_baseline_is_a_fresh_structure_each_call(self) -> None:
         first = hermes_config.security_baseline()
@@ -1868,7 +1939,7 @@ class MutationTests(unittest.TestCase):
         config["platforms"]["discord"] = {"enabled": False}
         config["command_allowlist"] = []
         config["mcp_servers"] = {}
-        config["cron"] = {"allow_agent_scheduling": False}
+        config["cron"]["allow_agent_scheduling"] = False
         config["platform_toolsets"]["cli"].remove("clarify")
         config["skills"]["disabled"].append("another-skill")
         config["gateway"] = {
@@ -2563,7 +2634,10 @@ class MailSendPathTests(unittest.TestCase):
             pinned_fragments(),
         )
         baseline = hermes_config.security_baseline()
-        self.assertEqual(baseline["plugins"], {"enabled": ["a3_assistant"]})
+        # The plugin list holds this plugin only; the hook time limit of M6 sits beside it.
+        self.assertEqual(
+            baseline["plugins"], {"enabled": ["a3_assistant"], "hook_callback_timeout": 30}
+        )
         for extra in ("mail-plugin", "email", "a3_assistant2", 7, None, ["a3_assistant"]):
             with self.subTest(extra=repr(extra)):
                 config = hermes_config.security_baseline()
@@ -2590,7 +2664,7 @@ class MailSendPathTests(unittest.TestCase):
                     isolation.check_config(config), f"platform_toolsets.{platform}", "not approved"
                 )
         config = hermes_config.security_baseline()
-        config["cron"] = {"allow_agent_scheduling": True}
+        config["cron"]["allow_agent_scheduling"] = True
         self.assertEqual(keys_of(isolation.check_config(config)), {"cron.allow_agent_scheduling"})
 
     def test_every_mail_path_fragment_is_part_of_the_pinned_extract(self) -> None:
@@ -2683,7 +2757,7 @@ class RenderYamlTests(unittest.TestCase):
         first = hermes_config.render_yaml(baseline)
         self.assertEqual(first, hermes_config.render_yaml(copy.deepcopy(baseline)))
         body = [line for line in first.splitlines() if not line.startswith("#")]
-        top = [line[:-1] for line in body if line and not line.startswith((" ", "-"))]
+        top = [line.split(":", 1)[0] for line in body if line and not line.startswith((" ", "-"))]
         self.assertEqual(top, list(baseline))
 
     def test_structure_of_the_text(self) -> None:
@@ -3110,6 +3184,9 @@ PINNED_DEFAULTS: tuple[tuple[str, Any, str, str], ...] = (
         "hermes_cli/config_defaults.py",
         '"connectors": {"enabled": True}',
     ),
+    # M6: the scheduler zone (empty: the server's local time) and the cron reply wrapper.
+    ("timezone", "", "hermes_cli/config_defaults.py", '"timezone": ""'),
+    ("cron.wrap_response", True, "hermes_cli/config_defaults.py", '"wrap_response": True'),
 )
 
 # T-SEC-18: source text that shows each built-in mail path of Hermes and what closes it:
@@ -3606,7 +3683,7 @@ class PinnedExtractTests(unittest.TestCase):
                 else:
                     self.assertEqual(keys, {dotted})
                     hardened += 1
-        self.assertEqual(hardened, 8)
+        self.assertEqual(hardened, 10)
 
     def test_background_review_and_nudge_defaults_are_on_in_the_pinned_source(self) -> None:
         """T-SEC-17: the three keys the check names are on by default, so each must be set."""
@@ -3647,16 +3724,22 @@ class PinnedExtractTests(unittest.TestCase):
         for name in variables:
             with self.subTest(variable=name):
                 self.assertEqual(keys_of(isolation.check_environment({name: "1"})), {name})
-        absent: tuple[tuple[str, str, Any], ...] = (
-            ("command_allowlist", '"command_allowlist": []', ["rm *"]),
-            ("cron", '"allow_agent_scheduling": False', {"allow_agent_scheduling": True}),
+        # Keys the baseline does not write because the Hermes default is the safe value; the
+        # cron section itself is written since M6 (cron.wrap_response), so its key is named
+        # by its path.
+        absent: tuple[tuple[tuple[str, ...], str, Any], ...] = (
+            (("command_allowlist",), '"command_allowlist": []', ["rm *"]),
+            (("cron", "allow_agent_scheduling"), '"allow_agent_scheduling": False', True),
         )
-        for key, fragment, weakened in absent:
-            with self.subTest(key=key):
+        for path, fragment, weakened in absent:
+            with self.subTest(key=".".join(path)):
                 self.assertIn(fragment, fragments)
-                self.assertNotIn(key, hermes_config.security_baseline())
+                node: Any = hermes_config.security_baseline()
+                for part in path[:-1]:
+                    node = node[part]
+                self.assertNotIn(path[-1], node)
                 config = hermes_config.security_baseline()
-                config[key] = weakened
+                put(*path, weakened)(config)
                 self.assertEqual(len(isolation.check_config(config)), 1)
 
 

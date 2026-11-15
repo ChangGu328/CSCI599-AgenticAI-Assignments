@@ -576,5 +576,46 @@ class SelfContainmentTests(unittest.TestCase):
         )
 
 
+class AssistantClockTests(StoreCase):
+    """Coverage F7 (T-SKILL-04): the chat tools give the skill the assistant's clock in
+    A3_TIMEZONE, the clock the briefing, recap and watcher give it, so both agree on what is
+    due today. On its own the skill reads DEADLINE_RADAR_TZ, then TZ, then UTC, and nothing
+    in the deployment sets either."""
+
+    def test_the_tools_and_the_proactive_jobs_agree_on_today(self) -> None:
+        from datetime import UTC
+        from zoneinfo import ZoneInfo
+
+        from a3_assistant import calendar_tools, proactive
+
+        zone = ZoneInfo("America/Los_Angeles")
+        # 17:00 in Los Angeles is 01:00 UTC of the next day.
+        now = datetime(2026, 3, 11, 17, 0, tzinfo=zone).astimezone(UTC)
+        env = {"DEADLINE_RADAR_FILE": str(self.store), "A3_TIMEZONE": "America/Los_Angeles"}
+        created = datetime(2026, 3, 10, 9, 0)
+        radar.add_deadline(self.store, "Lab report", "2026-03-11T20:00", now=created)
+        radar.add_deadline(self.store, "Poster", "2026-03-12T09:00", now=created)
+        tools = {tool.name: tool for tool in deadline_tools.SKILL.tools}
+        with (
+            mock.patch.dict(os.environ, env),
+            mock.patch.object(calendar_tools, "current_time", return_value=now),
+        ):
+            chat = json.loads(tools["deadline_due_soon"].handler({"days": 3}, task_id="t-1"))
+            listed = json.loads(tools["deadline_list"].handler({}, task_id="t-1"))
+            live = proactive.LiveSources(env, zone).deadlines(now, 3)
+        self.assertIs(chat["ok"], True)
+        urgency = {item["title"]: item["urgency"] for item in chat["items"]}
+        self.assertEqual(urgency, {"Lab report": "today", "Poster": "soon"})
+        self.assertEqual({item["title"]: item["urgency"] for item in listed["items"]}, urgency)
+        self.assertEqual({item.title: item.urgency for item in live}, urgency)
+
+    def test_the_skill_s_fixed_clock_still_wins(self) -> None:
+        env = {"DEADLINE_RADAR_FILE": str(self.store), "DEADLINE_RADAR_NOW": NOW_TEXT}
+        self.add("Lab report", "2026-03-11T17:00")
+        module = deadline_tools.load_skill_module()
+        with mock.patch.dict(os.environ, env):
+            self.assertEqual(deadline_tools.tool_now(module), NOW)
+
+
 if __name__ == "__main__":
     unittest.main()

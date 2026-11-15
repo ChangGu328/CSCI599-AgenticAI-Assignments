@@ -63,6 +63,10 @@ REDACTED = "[redacted]"
 # are forbidden by name as well, and are listed in case a later baseline allows them.
 # session_search is the Hermes recall tool (toolsets.py:128); it returns stored messages
 # of earlier conversations, tool results included (tools/session_search_tool.py:237-251).
+# The M6 tools: calendar_conflicts, calendar_suggest_slot and meeting_prep return event
+# titles and mail subjects (calendar_intel.py), and alert_ledger and briefing_history return
+# the delivered text of alerts, briefings and recaps, which quotes calendar entries and mail
+# (ledger_tools.py). activity_ledger returns counts and names only and is not listed.
 UNTRUSTED_SOURCE_TOOLS: frozenset[str] = frozenset(
     {
         "email_list_unread",
@@ -76,6 +80,11 @@ UNTRUSTED_SOURCE_TOOLS: frozenset[str] = frozenset(
         "web_search",
         "web_extract",
         "session_search",
+        "calendar_conflicts",
+        "calendar_suggest_slot",
+        "meeting_prep",
+        "alert_ledger",
+        "briefing_history",
     }
 )
 
