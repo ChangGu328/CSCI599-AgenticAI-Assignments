@@ -55,18 +55,40 @@ T-PRO-07 and T-PRO-10 stay exit checks of M8
 - `deploy/seeds/`: synthetic mailbox and calendar seeds, not planted in any
   account.
 
+Added by the M7 work (deployment; ADRs 0070 to 0075). M7 is marked complete
+with carried clauses (ADR 0075); a carried clause is not a passed clause
+(`planning/evidence/m7-acceptance-20261115.json`):
+
+- `src/a3_supervisor/`: the start supervisor of the container (boot order,
+  helper restarts, planned restarts, heartbeat). See "Deployment (M7)" below.
+- `src/a3_web/`: the web UI and `/health`, adapted from the instructor's
+  `web_ui.py`.
+- `Dockerfile` and `deploy/`: the image, the Cloud Build file, and the deploy,
+  secret and smoke-test scripts.
+
+The 48-hour window runs on the frozen M7 candidate since 2026-11-15T09:20:57Z
+(`planning/evidence/m7-freeze-and-window-start-20261115.json`). Until it ends,
+and through grading, the deployment is not changed.
+
 What is and is not verified:
 
 - The code is covered by offline tests against fakes (fake model backends and a
   fake SOCKS5 server for the router, fake HTTP transports for the skills). A
   few bounded live spikes are recorded in
   `planning/evidence/`; they are not a test of the assembled agent.
-- The agent is not deployed. There is no public URL.
-- The M5 parts are tested offline with test doubles only: an in-memory bucket,
-  a loopback HTTP server that imitates the Cloud Storage JSON API, and a fake
-  plugin context (`planning/evidence/m5-offline-checks-20261113.json`). Nothing
-  of them ran against a real bucket, on Linux, in CI or inside a Hermes
-  gateway.
+- The agent is deployed as one Cloud Run instance
+  (`planning/evidence/m7-deployed-checks-20261115.json`). Its public URL is not
+  written in this repository because it contains the project number; the owner
+  gives it to the graders with the submission. The deployed checks still owed
+  (among them the Telegram round trip with two accounts, five stop-and-start
+  restarts, the 6-hour CPU average and the fault drills) are listed in the M7
+  acceptance record.
+- The M5 parts are tested offline with test doubles (an in-memory bucket, a
+  loopback HTTP server that imitates the Cloud Storage JSON API, and a fake
+  plugin context; `planning/evidence/m5-offline-checks-20261113.json`). On the
+  instance they run against the real state bucket inside the Hermes gateway:
+  restore at every boot, snapshots, delivery markers and memory recall across
+  restarts are in the M7 deployed checks.
 - M0 to M3 are marked complete in the ledger (`planning/STATUS.md`). M1 to M3
   are complete with carried clauses: by owner decision
   ([ADR 0035](planning/decisions/0035-carry-forward-open-m1-m3-clauses-and-mark.md))
@@ -1508,10 +1530,15 @@ line becomes `A3_RUN_NOW_JOBS` of the operator endpoint.
 ## Deployment (M7)
 
 The assistant runs as one Google Cloud Run **instance** (not a service),
-`csci599-a3` in `us-west2`, 1 vCPU and 1 GiB, built from this directory alone.
+`csci599-a3` in `us-west2`, 1 vCPU and 2 GiB, built from this directory alone.
 The design is [ADR 0070](planning/decisions/0070-m7-deployment-design.md); the
 re-decisions it needed are in
-[ADR 0071](planning/decisions/0071-m7-re-decisions-broker-user-secrets-memory-plugin.md).
+[ADR 0071](planning/decisions/0071-m7-re-decisions-broker-user-secrets-memory-plugin.md),
+the fixes found on the instance in
+[ADR 0073](planning/decisions/0073-m7-derp-path-and-fixed-sqlite.md), and the
+heartbeat, the 2 GiB memory (with its measured reason) and the start of the
+48-hour window in
+[ADR 0074](planning/decisions/0074-start-the-window-on-the-frozen-m7-candidate.md).
 
 ### What runs in the container
 
@@ -1521,7 +1548,8 @@ the page and `/health` answer within seconds of a start, and then starts, in
 this order: the secrets (read from Secret Manager), `python -m a3_state
 restore`, `seed`, the Hermes home (config, both plugins, the installed skill,
 the cloud sign-in seed), the version line, the state sync daemon, `tailscaled`
-(userspace, SOCKS5 on `127.0.0.1:1055`) with `tailscale up` in the background,
+(userspace, SOCKS5 on `127.0.0.1:1055`, relayed over DERP only because direct
+UDP lost large packets; ADR 0073) with `tailscale up` in the background,
 the routing proxy, the Google broker, the job registration
 (`register --print-run-now-env`, whose last line becomes `A3_RUN_NOW_JOBS` of
 the operator endpoint), the run-now operator endpoint, the isolation report,
@@ -1545,6 +1573,25 @@ and the Hermes gateway (`hermes gateway run`) in the first seconds of a minute.
   gateway's `PYTHONPATH`, and the gateway and the sync daemon share
   `A3_STATE_RUNTIME_DIR=/var/lib/a3/state` (the preconditions of
   "What the deployment must provide (M7)" below).
+- Every 60 s the supervisor logs a `heartbeat` line and creates one bucket
+  object under `evidence/heartbeat/<UTC date>/` with the uptime, the boot id
+  and every dependency status; every 600 s it logs a `resources` line. The
+  sandbox exposes no cgroup files, so the memory figure is the summed resident
+  memory of the container's processes and the CPU counter is empty (ADR 0074);
+  the submitted build has no CPU measurement (ADR 0075).
+- `/health` says `"status": "degraded"` with `failing: ["cloud_fallback"]`
+  while everything else is `ok`: the second cloud model is not built and its
+  entry counts as failing. The page's status dot follows `chat.available`
+  and stays green.
+- Known defect, found on 2026-11-15 and not fixed in the submitted build: the
+  Tailscale node state is not kept across restarts. The supervisor names its
+  extra snapshot file `tailscaled.state`, and `a3_state` accepts only
+  `[a-z0-9_-]` in such names, so it ignores the entry. Each boot therefore
+  registers a new tailnet node (`csci599-a3`, `csci599-a3-1`, ...) with the
+  same tag, and stale nodes accumulate until they are removed in the tailnet
+  admin console. Local routing is not affected, because the laptop grants
+  access by tag. A fix would change the image, a production change that voids
+  the 48-hour window (ADR 0075).
 
 ### Web UI and `/health`
 
@@ -1632,6 +1679,26 @@ digest with `gcloud beta run instances deploy`; `verify` prints a value-free
 description and the `/health` answer. `teardown --yes` removes what the script
 created and keeps the state bucket.
 
+### Versions (T-DOC-08)
+
+The frozen M7 candidate (`planning/evidence/m7-freeze-and-window-start-20261115.json`).
+Each value equals the one read from the deployed instance on 2026-11-15:
+
+| Item | Value | Read from |
+| --- | --- | --- |
+| Hermes Agent | tag `v0.22.7`, commit `b200f5bc60e31588ba2cb60e288029c4a54ba5fa` | the version line of every boot (`Hermes Agent v0.22.7 (2026.9.24)`, `hermesCommit`) and `/health` `hermesVersion` |
+| Python | 3.14.7 (`python:3.14.7-slim-trixie`, pinned by digest) | the version line of every boot and `/health` |
+| Hermes lockfile | `uv.lock` SHA-256 `e7314b3489730fd1832e53d79979bb01986246e657058766ed09372fb30fbf70` | the version line (`hermesLockSha256`) |
+| Ollama | 0.40.16 | the laptop's Ollama server, which answers the instance's local turns (the instance has no version route) |
+| Local model | `gemma4-a3:e2b-mlx` | the model field of the instance's local-turn routing lines |
+| Image | `sha256:bbbe34dfee93183b88a413bfb7e89f8fd1788c130ef3f39910e20819aa4dbcaa` | the instance description, `/health` `imageDigest` and every heartbeat |
+
+The image is built from commit `ea440a9` of this repository with the lockfile
+`assignment3/uv.lock` (SHA-256
+`56553b4b3063c3b2a863ef3b1703c5daf00be28e4f3a6b61a2df4a105c0e6ca5`) and links
+SQLite 3.53.4. The custom skill is installed from its public repository at
+commit `8d86d7deb458652d7fbec7214393f36ca3b442a2`.
+
 ## Where to look
 
 - [AGENTS.md](AGENTS.md): working rules for this assignment.
@@ -1643,10 +1710,13 @@ created and keeps the state bucket.
 
 ## Attribution
 
-The platform is Hermes Agent (Nous Research) at git tag `v0.22.7`; tracked
-evidence shows the short revision `b200f5bc60e3` and Python 3.14.7, while the
-full 40-character commit, the tag object, a frozen install and the base image
-digest are not yet in evidence, so the pin is partly verified (ADR 0022,
-section 4) and the rest is owed at M7. The
-fork-point attribution, license, and other external projects will be listed here
-once the pin is confirmed (owed at M7).
+The platform is Hermes Agent by Nous Research
+(`https://github.com/NousResearch/hermes-agent`), used unmodified at tag
+`v0.22.7` (tag object `592aa804d6ed135a18d6a01fb0824bfdbb0279d7`, commit
+`b200f5bc60e31588ba2cb60e288029c4a54ba5fa`), MIT License (the `LICENSE` file at
+that commit, read on 2026-11-15). The image clones that tag, checks the
+commit, and installs it with `uv sync --frozen`. The deployed instance reports
+the same commit at every boot (see "Versions (T-DOC-08)"). The base image
+digest is pinned in the `Dockerfile`. The other external projects (the
+Tailscale and uv images, SQLite, Ollama, the Gemma model) and their licenses
+are listed for the submission at M10.

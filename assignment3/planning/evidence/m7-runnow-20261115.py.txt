@@ -1,0 +1,57 @@
+"""M7 run-now probe (developer tool, kept as evidence as a .py.txt file).
+
+Sends one run-now request for a named job to the deployed web UI's operator route. The
+operator key is read from Secret Manager into this process and handed to curl inside its
+configuration on standard input; it is never printed, logged or put on a command line.
+Prints the UTC time, the HTTP status and the reply body (which holds no secret).
+
+  python3 m7_runnow.py a3-briefing
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import time
+
+
+def run(*args: str) -> str:
+    return subprocess.run(["gcloud", *args, "--quiet"], capture_output=True, text=True,
+                          timeout=120, check=True).stdout
+
+
+def main() -> int:
+    job = sys.argv[1]
+    url = run("beta", "run", "instances", "describe", "csci599-a3", "--region", "us-west2",
+              "--format", "value(status.urls[0])").strip()
+    key = run("secrets", "versions", "access", "latest", "--secret",
+              "csci599-a3-operator-key").strip()
+    config = "\n".join(
+        [
+            f'url = "{url}/operator/run-now"',
+            'request = "POST"',
+            'header = "Content-Type: application/json"',
+            f'header = "Authorization: Bearer {key}"',
+            f"data = {json.dumps(json.dumps({'job': job}))}",
+            'write-out = "\\n%{http_code}"',
+            "max-time = 30",
+            "silent",
+        ]
+    )
+    started = time.time()
+    result = subprocess.run(["curl", "--config", "-"], input=config, capture_output=True,
+                            text=True, timeout=60)
+    del key
+    body, _, status = result.stdout.rpartition("\n")
+    print(json.dumps({
+        "startedUtc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
+        "job": job,
+        "httpStatus": int(status) if status.isdigit() else 0,
+        "reply": body[:300],
+    }))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

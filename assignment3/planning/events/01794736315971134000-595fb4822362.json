@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-acceptance-20261115.json",
+      "sha256": "74a97b216ea565751667c40c6a38c21b83f11005ef761cdfcc01bee7bbd8f6a1"
+    }
+  ],
+  "git_commit": "69050236cb286a9a9dfd864b6e1bc747bcf9b24f",
+  "id": "01794736315971134000-595fb4822362",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M7 acceptance record: 38 exit items (19 pass, 17 partly met, 2 not run), 25 ADR 0035 rows, 10 M5 rows and the ADR 0048 points with status and target (ADR 0075)",
+  "timestamp_utc": "2026-11-15T09:51:55.971150+00:00"
+}
