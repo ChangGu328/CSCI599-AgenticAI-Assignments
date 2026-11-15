@@ -156,6 +156,32 @@ EXEMPTIONS: tuple[Exemption, ...] = (
         "local and cloud routing (ADR 0031).",
     ),
     Exemption(
+        "src/a3_supervisor/children.py",
+        "Child._watch",
+        "Restart wait of one helper process of the start supervisor (M7, ADR 0070 point 2): "
+        "after the helper exits it waits a backoff that doubles from "
+        "A3_RESTART_FIRST_BACKOFF_SECONDS up to 60 s before it starts the helper again, and "
+        "after the restart limit it waits until the oldest restart leaves the window; a stop "
+        "wakes both waits at once. It restarts a process and starts no job.",
+        calls=2,
+    ),
+    Exemption(
+        "src/a3_supervisor/supervisor.py",
+        "Supervisor._tailscale_up",
+        "Bounded retry of `tailscale up` (M7): at most A3_TAILSCALE_UP_ATTEMPTS_PER_HOUR "
+        "attempts (default 3), with a wait that grows from 5 s between them; a stop wakes the "
+        "wait. It joins the tailnet and starts no job.",
+    ),
+    Exemption(
+        "src/a3_supervisor/supervisor.py",
+        "Supervisor.watch",
+        "Watch loop of the start supervisor (M7): every A3_HEALTH_POLL_SECONDS (default 15 s) "
+        "it reads the helpers' health, every A3_SECRET_REFRESH_SECONDS (default 300 s) the "
+        "secrets and every A3_CONTROL_POLL_SECONDS (default 60 s) the restart switch; a stop "
+        "wakes the wait. It may restart a helper or the container (ADR 0018), and it starts no "
+        "proactive run: those come from the Hermes scheduler only.",
+    ),
+    Exemption(
         "src/a3_state/bucket.py",
         "GcsBucket._send",
         "Bounded retry of one Cloud Storage request: a backoff (0.2 s, doubling) before each "

@@ -21,7 +21,11 @@ sync ``a3_state``). ``a3_state`` and ``a3_memory`` came with M5 and are held to 
 tables: ``a3_state`` writes two hosts, the Cloud Storage endpoint and the metadata server
 that issues its token, in one file; it names no Gmail address, imports no mail library
 (one file takes the header type ``email.message.Message`` for an annotation) and holds no
-broker call. ``a3_memory`` imports no module that opens a connection.
+broker call. ``a3_memory`` imports no module that opens a connection. M7 added two
+packages, held to the same tables: the start supervisor ``a3_supervisor``, the one service
+package that starts programs (``SERVICE_PROGRAM_STARTERS``: one file, which starts the
+helper processes of the instance from fixed command lists and names no mail program), and
+the web UI ``a3_web``, which listens on the container port and forwards to loopback only.
 
 What is asserted, in this order:
 
@@ -708,6 +712,16 @@ KNOWN_HOSTS: dict[str, str] = {
     ),
     "127.0.0.1": "loopback: broker, router, operator endpoint, local model",
     "localhost": "loopback",
+    # M7, the start supervisor and the web UI.
+    "secretmanager.googleapis.com": (
+        "Secret Manager REST API: the start supervisor reads the secrets of the instance, "
+        "read only, the default of its endpoint setting; no mail API"
+    ),
+    "0.0.0.0": "listen address of the web UI inside the container; opens no connection",
+    "local-tailscaled.sock": (
+        "Host header of the request to the local API of tailscaled over its Unix socket; "
+        "no network host"
+    ),
 }
 URL_HOST = re.compile(r"[a-z][a-z0-9+.-]*://([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?)", re.I)
 # A text that is, as a whole, a host: a dotted name whose last label starts with a letter,
@@ -756,6 +770,16 @@ NOT_HOSTS: dict[str, str] = {
         "to record delivery outcomes"
     ),
     "watcher-state.json": "file name of the watcher state in the plugin data directory",
+    # M7, the start supervisor.
+    "plugin.yaml": "file name of a plugin manifest that the supervisor looks for in the image",
+    "client.json": "file name of the Google client file that the supervisor writes for the broker",
+    "token.json": "file name of the Google token file that the supervisor writes for the broker",
+    "jobs.json": "file name of the Hermes cron store that the supervisor reads for its report",
+    "tailscaled.sock": "file name of the Unix socket of tailscaled",
+    "tailscaled.state": "file name of the node state of tailscaled",
+    "ts-up.key": "file name of the short-lived key file that tailscale up reads",
+    "127.0.0.1:1055": "default address of the SOCKS5 listener of tailscaled, on loopback",
+    "uv.lock": "file name of the Hermes lockfile, hashed for the version line of the supervisor",
     "daily-sweep.json": (
         "file name of the notes of the watcher's sweep of missed daily slots in the plugin "
         "data directory"
@@ -953,6 +977,42 @@ CAPABLE_MODULES: dict[str, dict[str, str]] = {
     "a3_assistant/ledger.py": {
         "fcntl": "an advisory lock on the lock file of each stream of the proactive ledgers",
     },
+    # M7: the start supervisor and the web UI. Each entry was read in the file it names.
+    "src/a3_supervisor/children.py": {
+        "subprocess": (
+            "starts and stops the helper processes of the instance (tailscaled, the router, "
+            "the broker, the operator endpoint, the state commands and the Hermes gateway) "
+            "from fixed command lists (ADR 0070 point 2); see SERVICE_PROGRAM_STARTERS"
+        ),
+    },
+    "src/a3_supervisor/gcp.py": {
+        "urllib.request": (
+            "reads the metadata token, the secrets of the instance (Secret Manager) and the "
+            "restart switch object (Cloud Storage); every request is a read"
+        ),
+    },
+    "src/a3_supervisor/home.py": {
+        "shutil": "copies both plugins and the installed skill from the image into the home",
+    },
+    "src/a3_supervisor/supervisor.py": {
+        "http.client": "reads the /health answers of the helpers on loopback",
+        "socket": "the status request to the marker service on its Unix socket",
+        "platform": "the Python version of the version line; no connection",
+    },
+    "src/a3_supervisor/tailnet.py": {
+        "http.client": "reads the status of tailscaled from its local API over a Unix socket",
+        "socket": (
+            "that Unix socket, and the one fresh request of T-REL-09 to the local model "
+            "through the SOCKS5 listener of tailscaled on loopback"
+        ),
+    },
+    "src/a3_web/server.py": {
+        "http.server": "listens on the container port for the chat page, /health and proxies",
+        "http.client": (
+            "forwards a chat request to the Hermes API server and a run-now request to the "
+            "operator endpoint, both on loopback"
+        ),
+    },
     "a3_assistant/proactive.py": {
         "sqlite3": (
             "reads the Hermes cron databases cron/executions.db and cron/deliveries.db "
@@ -1135,7 +1195,7 @@ LIBRARY_USES: dict[str, frozenset[str]] = {
     "__future__": frozenset({"annotations"}),
     "argparse": frozenset({"ArgumentParser", "Namespace"}),
     "atexit": frozenset({"register"}),
-    "base64": frozenset({"urlsafe_b64decode", "urlsafe_b64encode"}),
+    "base64": frozenset({"b64decode", "urlsafe_b64decode", "urlsafe_b64encode"}),
     "binascii": frozenset({"Error"}),
     "calendar": frozenset({"timegm"}),
     "certifi": frozenset({"where"}),
@@ -1190,8 +1250,11 @@ LIBRARY_USES: dict[str, frozenset[str]] = {
             "fsync",
             "getenv",
             "geteuid",
+            "getgid",
             "getpid",
+            "getuid",
             "kill",
+            "killpg",
             "link",
             "listdir",
             "lstat",
@@ -1199,6 +1262,7 @@ LIBRARY_USES: dict[str, frozenset[str]] = {
             "mkdir",
             "open",
             "path",
+            "pathsep",
             "read",
             "replace",
             "scandir",
@@ -1211,11 +1275,12 @@ LIBRARY_USES: dict[str, frozenset[str]] = {
     ),
     "os.path": frozenset({"abspath", "exists", "isdir", "islink", "lexists", "realpath"}),
     "pathlib": frozenset({"Path"}),
+    "platform": frozenset({"python_version"}),
     "queue": frozenset({"Empty", "Full", "Queue"}),
     "re": frozenset({"I", "IGNORECASE", "M", "Pattern", "compile", "escape"}),
     "secrets": frozenset({"compare_digest", "token_hex"}),
-    "shutil": frozenset({"rmtree"}),
-    "signal": frozenset({"SIGINT", "SIGTERM", "Signals", "signal"}),
+    "shutil": frozenset({"copy2", "copytree", "ignore_patterns", "rmtree"}),
+    "signal": frozenset({"SIGINT", "SIGKILL", "SIGTERM", "Signals", "signal"}),
     "socket": frozenset(
         {
             "AF_INET6",
@@ -1230,11 +1295,14 @@ LIBRARY_USES: dict[str, frozenset[str]] = {
     "sqlite3": frozenset({"Connection", "Error", "SQLITE_BUSY", "SQLITE_LOCKED", "connect"}),
     "ssl": frozenset({"SSLContext", "create_default_context"}),
     "stat": frozenset({"S_IMODE", "S_ISDIR", "S_ISREG", "S_ISSOCK"}),
+    "struct": frozenset({"pack"}),
+    "subprocess": frozenset({"DEVNULL", "PIPE", "Popen", "TimeoutExpired"}),
     "sys": frozenset(
         {
             "dont_write_bytecode",
             "exc_info",
             "exception",
+            "executable",
             "exit",
             "maxsize",
             "modules",
@@ -1333,6 +1401,15 @@ COMPUTED_LOOKUPS: dict[str, dict[str, str]] = {
 PROGRAM_STARTERS: frozenset[str] = frozenset(
     name for name, granted in TOOL_EXEMPTIONS.items() if STARTS_PROGRAMS in granted
 )
+# Service files that may start a program, with the reason (M7). The mail-program check of
+# ``test_no_code_starts_a_mail_program`` applies to them as to the developer tools.
+SERVICE_PROGRAM_STARTERS: dict[str, str] = {
+    "src/a3_supervisor/children.py": (
+        "the start supervisor of the container starts its helper processes from fixed "
+        "command lists (ADR 0070 point 2); a test override of the lists is read from the "
+        "instance configuration, which only the deployer sets"
+    ),
+}
 # The one tool that may write the names of the send-capable operations.
 SEND_OPERATION_NAMERS: frozenset[str] = frozenset(
     name for name, granted in TOOL_EXEMPTIONS.items() if NAMES_SEND_OPERATIONS in granted
@@ -3216,6 +3293,11 @@ class RepositoryScanTests(unittest.TestCase):
                 ],
                 BROKER_GOOGLE: ["https://oauth2.googleapis.com/token"],
                 STATE_CONFIG: ["https://storage.googleapis.com"],
+                # M7: the defaults of the supervisor's read-only endpoints.
+                "src/a3_supervisor/config.py": [
+                    "https://secretmanager.googleapis.com",
+                    "https://storage.googleapis.com",
+                ],
             },
         )
         # The state sync and the memory plugin name no Gmail address and no mail host.
@@ -3416,6 +3498,12 @@ class RepositoryScanTests(unittest.TestCase):
                 # M5: the Cloud Storage client, and the marker service on a Unix socket.
                 STATE_BUCKET,
                 STATE_SERVICE,
+                # M7: the supervisor's read-only Google calls, its loopback and Unix
+                # socket probes, and the web UI's forwards to loopback.
+                "src/a3_supervisor/gcp.py",
+                "src/a3_supervisor/supervisor.py",
+                "src/a3_supervisor/tailnet.py",
+                "src/a3_web/server.py",
             },
         )
         self.assertIn("a3_assistant/common.py", outbound)
@@ -3749,7 +3837,16 @@ class RepositoryScanTests(unittest.TestCase):
         own = first_party_packages()
         self.assertEqual(
             own,
-            {"a3_assistant", "a3_memory", "a3_broker", "a3_router", "a3_operator", "a3_state"},
+            {
+                "a3_assistant",
+                "a3_memory",
+                "a3_broker",
+                "a3_router",
+                "a3_operator",
+                "a3_state",
+                "a3_supervisor",
+                "a3_web",
+            },
         )
         mail_builders: list[tuple[str, str]] = []
         named: list[tuple[str, str]] = []
@@ -3858,9 +3955,9 @@ class RepositoryScanTests(unittest.TestCase):
         ``os.system``. Both are found in every form: an import, a from-import under any
         alias, an attribute chain, a lookup with a fixed name (``program_starters``)."""
         starters = program_starters(python_trees())
-        self.assertLessEqual(starters, set(PROGRAM_STARTERS))
+        self.assertLessEqual(starters, set(PROGRAM_STARTERS) | set(SERVICE_PROGRAM_STARTERS))
         self.assertIn(WORKFLOW_TOOL, starters)
-        self.assertEqual(starters & set(service_trees()), set())
+        self.assertEqual(starters & set(service_trees()), set(SERVICE_PROGRAM_STARTERS))
         # The files that may start a program are tools of the developer; none of them
         # names a mail program. ``DeveloperToolTests`` shows that no service loads one.
         for starter in sorted(starters):
@@ -4510,7 +4607,17 @@ RESULT_HELPER = "_result"
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 # The only files outside the broker package whose code names the broker at all.
 BROKER_NAMING_FILES: frozenset[str] = frozenset(
-    {PLUGIN_ENTRY, BROKER_CLIENT, SEND_TOOLS, "a3_assistant/isolation.py"}
+    {
+        PLUGIN_ENTRY,
+        BROKER_CLIENT,
+        SEND_TOOLS,
+        "a3_assistant/isolation.py",
+        # M7: the supervisor starts the broker, gives it its port and key and reads its
+        # /health; it holds no broker client and makes no broker call.
+        "src/a3_supervisor/config.py",
+        "src/a3_supervisor/health.py",
+        "src/a3_supervisor/supervisor.py",
+    }
 )
 BROKER_CALL = "broker.call"
 
@@ -6392,7 +6499,7 @@ class DetectorTests(unittest.TestCase):
         )
         files = sorted(service_trees())
         self.assertGreater(len(files), 30)
-        self.assertEqual(program_starters(service_trees()), set())
+        self.assertEqual(program_starters(service_trees()), set(SERVICE_PROGRAM_STARTERS))
         for relative in files:
             for code, attribute in forms:
                 with self.subTest(file=relative, attribute=attribute):
@@ -6589,7 +6696,7 @@ class DetectorTests(unittest.TestCase):
             # A public name that no service file takes today.
             (weather, "import uuid\nuuid.uuid1()\n", {new + "uuid.uuid1"}),
             (weather, "import uuid\nuuid.getnode()\n", {new + "uuid.getnode"}),
-            (weather, "os.killpg(1, 9)\n", {new + "os.killpg"}),
+            (weather, "os.nice(1)\n", {new + "os.nice"}),
             (weather, "from os import getcwd as here\n", {new + "os.getcwd"}),
             (weather, 'getattr(os, "rmdir")(".")\n', {new + "os.rmdir"}),
             (weather, 'setattr(os, "linesep", "x")\n', {new + "os.linesep"}),
@@ -6849,9 +6956,9 @@ class DetectorTests(unittest.TestCase):
             ),
             (
                 sources,
-                "def _v1_send():\n    import os as _masked\n    return _masked.killpg(1, 9)\n"
+                "def _v1_send():\n    import os as _masked\n    return _masked.nice(1)\n"
                 "def _v1_other():\n    import a3_router.state as _masked\n    return None\n",
-                {new + "os.killpg"},
+                {new + "os.nice"},
             ),
             (
                 weather,
@@ -6863,9 +6970,9 @@ class DetectorTests(unittest.TestCase):
             # A module taken out of a library module under the masked name.
             (
                 weather,
-                "def _s():\n    from uuid import os as _masked\n    return _masked.killpg(1, 9)\n"
+                "def _s():\n    from uuid import os as _masked\n    return _masked.nice(1)\n"
                 "def _o():\n    from . import common as _masked\n",
-                {new + "uuid.os", new + "os.killpg"},
+                {new + "uuid.os", new + "os.nice"},
             ),
             # Bound by an assignment or by the default of a parameter.
             (
