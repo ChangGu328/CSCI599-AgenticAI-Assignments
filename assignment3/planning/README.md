@@ -77,9 +77,13 @@ not later changes.
 | [0053](decisions/0053-owner-accepts-m5-check-split.md) | Owner accepts the offline and deployed split of three M5 checks | accepted; owner decision |
 | [0054](decisions/0054-carry-forward-open-m5-clauses-and-mark.md) | Open M5 clauses carried forward; M5 marked complete after CI on the pull-request head | accepted by ADR 0055 |
 | [0055](decisions/0055-owner-accepts-adr-0054-and-account-confirmations.md) | Owner accepts ADR 0054; account and hardware confirmations | accepted; owner decision |
+| [0060](decisions/0060-m6-proactive-design.md) | M6 proactive design: deliveries rendered by code through a Hermes hook, jobs with no tools, markers with logged catch-ups | accepted as an agent design under the M6 instruction; the points put to the owner were accepted in ADR 0062 |
+| [0061](decisions/0061-m6-readings-for-the-owner.md) | M6 readings that need the owner (check split, rubric readings, fallback, allow-list additions) | accepted by ADR 0062 |
+| [0062](decisions/0062-owner-accepts-adr-0061-and-pre-approves-m6-acceptance.md) | Owner accepts ADR 0061 and pre-approves the M6 acceptance steps | accepted; owner decision |
 
-Numbers 0029, 0036 to 0039, 0049 and 0056 to 0059 are unused; 0040 to 0049 belong to
-the M4 work unit and 0050 to 0059 to the M5 work unit. Number 0031 was taken by the router-fix
+Numbers 0029, 0036 to 0039, 0049, 0056 to 0059 and 0063 to 0069 are unused so far; 0040
+to 0049 belong to the M4 work unit, 0050 to 0059 to the M5 work unit and 0060 to 0069 to
+the M6 work unit. Number 0031 was taken by the router-fix
 branch, 0032, 0034 and 0035 by owner decisions and 0033 by the proposal sheet, all after M3
 finished. M2 and M3 ran in parallel, and
 to avoid collisions M2 kept the range 0021 to 0029 and M3 was given 0030 to 0039

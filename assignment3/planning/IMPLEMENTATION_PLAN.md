@@ -202,7 +202,7 @@ Routing log (stdout, structured JSON, read through Cloud Logging):
 | `kind` (additional value) | `state_change`: probe, cooldown and switch transitions |
 | `requestId` | One per user turn, shared by all three kinds |
 | `source` | `api_server`, `telegram`, `cron`, or `auxiliary`. That the proxy can tell these apart in the requests it receives is unverified **[A-24]** (open: cron and Telegram are logged as `unknown` today; ADR 0023 item D5) |
-| `trigger` | On `cron` lines only: `schedule` or `run_now` (not built; owed before M6, ADR 0023 class C) |
+| `trigger` | On `cron` lines only: `schedule` or `run_now` (not built; owed before M6, ADR 0023 class C; closed as not applicable by ADR 0061 point 8, accepted in ADR 0062, because proactive runs make no model call since ADR 0060) |
 | `target` | `local`, `cloud`, or `held` (`held` with two cloud models is open; ADR 0023 item D2) |
 | `servedModel` | The model identity reported by the upstream that answered |
 | `reason` | The rule name from the table above |
@@ -336,6 +336,10 @@ deployed build.
   exits non-zero because a bucket, a file or a setting is missing. Nothing
   here ran against real Cloud Storage, on Linux, in CI or beside a Hermes
   gateway (`planning/evidence/m5-offline-checks-20261113.json`).
+- M6 sets the schedules and the prompts of the three jobs and registers them
+  with no tools (ADR 0060 points 1 and 3), and adds `register
+  --print-run-now-env`, which prints the job ids that the run-now endpoint
+  reads.
 
 ### 3.6 Proactive design (ADR 0009)
 
@@ -364,6 +368,10 @@ deployed build.
   they are design rules, not test results.
   1. The watcher is a script-gated poll: a script decides whether anything
      changed, and a poll without a change makes no model call.
+     As built in M6 (ADR 0060 point 1), the deciding code is the plugin's
+     `pre_llm_call` hook, not a cron script: M4 approves no cron script.
+     The hook renders the delivery in code, and a poll without a change
+     returns a `[SILENT]` sentence with no model call.
   2. Every job is state-based: it compares what it reads with a stored cursor
      and never assumes that the previous slot ran. So a skipped slot delays the
      work by one poll and loses nothing.
@@ -374,7 +382,10 @@ deployed build.
      last almost a full minute to cross the next boundary. This is built at M7
      and checked after each planned restart; it adds up to 60 s to a start.
   Owed: an offline watcher test with a skipped slot and one live run of 3
-  consecutive change polls (M6); the start alignment (M7). Not verified: that
+  consecutive change polls (M6); the start alignment (M7). In M6 the
+  skipped-slot test is in `tests/proactive/test_watcher.py`, and by ADR 0061
+  point 5 (accepted in ADR 0062) the run of `scripts/m6_cron_check.py` on the
+  pinned Hermes scheduler is the run of 3 change polls. Not verified: that
   the first tick fires at start on the deployed stack; the drift over a
   three-hour run is assumed small, not measured.
 - Run-now. The briefing and recap can be triggered out of schedule by an

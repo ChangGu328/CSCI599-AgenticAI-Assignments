@@ -253,6 +253,15 @@
 - Clause moved in from M3 (ADR 0034 item D9; text and threshold unchanged; not
   passed by the move): T-SKILL-04, "used by at least 1 proactive feature or
   grader task".
+- Rows carried in from M5 (ADR 0054; unchanged, not passed by the move): rows
+  10, 15, 17, 28, 56 and 99 of `planning/evidence/m5-open-clauses-20261113.json`
+  (delivery code behind the markers, the catch-up after a kill between claim
+  and delivery, registration against the real Hermes store, the synthetic
+  seeds).
+- Design: ADR 0060 (code-rendered deliveries through a Hermes hook). Readings
+  that need the owner, among them the split of T-PRO-04, T-PRO-06, T-PRO-07
+  and T-PRO-10 into an M6 and an M8 part: ADR 0061, accepted by the owner in
+  ADR 0062.
 
 ## M7 Container and Cloud Run instance deployment, web UI, recovery
 
