@@ -1,0 +1,25 @@
+{
+  "schema": "m8-instance-look-v1",
+  "captured_at_utc": "2026-11-15T09:09:55Z",
+  "branch": "a3/m8-deployed-acceptance",
+  "purpose": "The one read-only, free check the M8 preparation brief allows at the end of the offline work: does the instance exist, and does /health answer. Not an M8 check and not evidence of any exit clause.",
+  "observations": [
+    {
+      "utc": "2026-11-15T09:07:49Z",
+      "command": "gcloud beta run instances describe csci599-a3 --region us-west2 --quiet --format='value(status.url)'",
+      "result": "exit 0 and an empty value: the instance resource exists, and it has no field status.url"
+    },
+    {
+      "utc": "2026-11-15T09:08:08Z",
+      "command": "gcloud beta run instances describe csci599-a3 --region us-west2 --quiet --format='json(status)', reduced by a local filter to field names and condition states",
+      "result": "status fields: conditions, logUri, observedGeneration (6), urls (1 entry); conditions: ContainerReady True, ResourcesAvailable True, Retry True (WaitingForOperation), Running Unknown (Stopping)"
+    }
+  ],
+  "health": "Not fetched: the first call gave no URL, and the instance was stopping (another session's work on it, presumably M7). The brief forbids polling, so no second attempt was made.",
+  "consequences": [
+    "The URL of the instance resource is status.urls (a list); the tools and procedures now read value(status.urls[0]) (scripts/m8_common.py instance_url, deploy/m8-fault-drills.md, deploy/m8-grader-tasks.md).",
+    "The running state is a Running condition, not a status.state word; scripts/m8_restart_drill.py instance_running reads a Running or Ready condition with a status or state field and returns None (needs review) for Unknown.",
+    "The command in the M8 brief, --format='value(status.url)', returns nothing for this resource; ADR 0070 should name the field."
+  ],
+  "values_recorded": "No URL value, no secret and no configuration value is recorded here."
+}

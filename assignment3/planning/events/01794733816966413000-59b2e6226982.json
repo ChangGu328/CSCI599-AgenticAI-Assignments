@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-instance-read-only-look-20261115.json",
+      "sha256": "5b7be50373782032209ffd685933b15c4a034997de43b1570fdcea7615cdba5e"
+    }
+  ],
+  "git_commit": "b09947c7727dd1f04f0763aa7710cf58757eac64",
+  "id": "01794733816966413000-59b2e6226982",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "One read-only look at the instance: it exists (generation 6) and was stopping at 2026-11-15T09:08Z; its URL is status.urls, not status.url; /health was not fetched and not polled",
+  "timestamp_utc": "2026-11-15T09:10:16.966428+00:00"
+}

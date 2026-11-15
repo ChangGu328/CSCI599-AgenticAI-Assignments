@@ -66,7 +66,7 @@ drills:
 ```sh
 export M8_PROJECT="<project id>"
 export M8_BUCKET="<state bucket name>"
-export M8_BASE_URL="$(gcloud beta run instances describe csci599-a3 --region us-west2 --quiet --format='value(status.url)')"
+export M8_BASE_URL="$(gcloud beta run instances describe csci599-a3 --region us-west2 --quiet --format='value(status.urls[0])')"
 read -rs M8_API_KEY && export M8_API_KEY
 read -rs M8_OPERATOR_KEY && export M8_OPERATOR_KEY
 ```

@@ -55,7 +55,7 @@ time.
 ## Environment
 
 - `M8_BASE_URL`: the public URL, from the instance description:
-  `gcloud beta run instances describe csci599-a3 --region us-west2 --quiet --format='value(status.url)'`.
+  `gcloud beta run instances describe csci599-a3 --region us-west2 --quiet --format='value(status.urls[0])'`.
 - `M8_API_KEY`: the API server key. It is read from the environment only and
   is never printed, stored or passed as an argument. The owner sets it without
   echo: `read -rs M8_API_KEY && export M8_API_KEY`.

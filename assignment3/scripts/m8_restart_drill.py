@@ -153,10 +153,20 @@ def last_time_before(lines: Sequence[Mapping[str, Any]], moment: datetime) -> da
 RUNNING_STATES = frozenset({"RUNNING", "ACTIVE", "READY", "STARTED"})
 
 
+TRUE_WORDS = frozenset({"TRUE", "CONDITION_SUCCEEDED"})
+FALSE_WORDS = frozenset({"FALSE", "CONDITION_FAILED"})
+
+
 def instance_running(describe_stdout: str) -> bool | None:
     """Whether a value-free describe output says the instance runs: a ``status.state``
-    word, or a ``Ready`` condition. None when neither is there (the M7 schema of the
-    instance resource is to be confirmed with ADR 0070)."""
+    word, or a ``Running`` or ``Ready`` condition whose ``status`` or ``state`` is true.
+    None when neither says so either way: a condition that is ``Unknown`` (for example
+    while the instance is stopping) or a schema without them.
+
+    Observed once, read-only, on 2026-11-15T09:08Z: the instance resource has
+    ``status.conditions`` (types ContainerReady, ResourcesAvailable, Retry, Running) and
+    ``status.urls``; its exact condition fields are to be confirmed with ADR 0070.
+    """
     try:
         body = json.loads(describe_stdout or "{}")
     except ValueError:
@@ -169,9 +179,16 @@ def instance_running(describe_stdout: str) -> bool | None:
         return state.upper() in RUNNING_STATES
     conditions = status.get("conditions")
     if isinstance(conditions, list):
-        for condition in conditions:
-            if isinstance(condition, dict) and condition.get("type") in ("Ready", "Running"):
-                return str(condition.get("status")) == "True"
+        for wanted in ("Running", "Ready"):
+            for condition in conditions:
+                if not isinstance(condition, dict) or condition.get("type") != wanted:
+                    continue
+                word = str(condition.get("status") or condition.get("state") or "").upper()
+                if word in TRUE_WORDS:
+                    return True
+                if word in FALSE_WORDS:
+                    return False
+                return None
     return None
 
 

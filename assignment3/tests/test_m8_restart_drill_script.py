@@ -272,6 +272,15 @@ class JudgeTests(unittest.TestCase):
         self.assertIs(restart.instance_running(ready), True)
         not_ready = '{"status": {"conditions": [{"type": "Ready", "status": "False"}]}}'
         self.assertIs(restart.instance_running(not_ready), False)
+        stopping = (
+            '{"status": {"conditions": [{"type": "ContainerReady", "state": "True"}, '
+            '{"type": "Running", "state": "Unknown", "reason": "Stopping"}]}}'
+        )
+        self.assertIsNone(restart.instance_running(stopping))
+        running = (
+            '{"status": {"conditions": [{"type": "Running", "state": "CONDITION_SUCCEEDED"}]}}'
+        )
+        self.assertIs(restart.instance_running(running), True)
         self.assertIsNone(restart.instance_running('{"status": {}}'))
         self.assertIsNone(restart.instance_running("not json"))
 

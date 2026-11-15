@@ -621,7 +621,7 @@ def instance_url(settings: Settings) -> list[str]:
         settings.region,
         *_project(settings),
         "--quiet",
-        "--format=value(status.url)",
+        "--format=value(status.urls[0])",
     ]
 
 
