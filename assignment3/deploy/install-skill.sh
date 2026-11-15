@@ -54,6 +54,9 @@ if [ ! -f "$work/skills/deadline-radar/SKILL.md" ]; then
   echo "install-skill.sh: SKILL.md was not installed" >&2
   exit 1
 fi
+# The hub's download cache of the public skill index is not needed at run time and holds
+# third-party catalogue data that nobody reviewed for this image; it is not kept.
+rm -rf "$work/skills/.hub/index-cache"
 cp -a "$work/skills/." /opt/a3/skills/
 rm -rf "$work"
 echo "install-skill.sh: installed into /opt/a3/skills"
