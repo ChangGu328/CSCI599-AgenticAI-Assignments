@@ -45,6 +45,7 @@ DEFAULTS: dict[str, str] = {
     "A3_TAILSCALE_DIR": "/var/lib/a3/tailscale",
     "A3_TAILSCALE_SOCKS": "127.0.0.1:1055",
     "A3_TAILSCALE_UP_ATTEMPTS_PER_HOUR": "3",
+    "A3_TAILSCALE_FORCE_DERP": "1",
     "A3_TAILSCALED_BIN": "/usr/local/bin/tailscaled",
     "A3_TAILSCALE_BIN": "/usr/local/bin/tailscale",
     "A3_CHILD_COMMANDS_JSON": "",
@@ -120,6 +121,7 @@ class Settings:
     tailscale_dir: Path
     tailscale_socks: str
     tailscale_up_attempts_per_hour: int
+    tailscale_force_derp: bool
     tailscaled_bin: str
     tailscale_bin: str
     child_commands: dict[str, list[str]]
@@ -261,6 +263,7 @@ def load(env: Mapping[str, str] | None = None) -> Settings:
         tailscale_dir=reader.path("A3_TAILSCALE_DIR"),
         tailscale_socks=reader.text("A3_TAILSCALE_SOCKS"),
         tailscale_up_attempts_per_hour=reader.integer("A3_TAILSCALE_UP_ATTEMPTS_PER_HOUR", 1, 60),
+        tailscale_force_derp=reader.flag("A3_TAILSCALE_FORCE_DERP"),
         tailscaled_bin=reader.text("A3_TAILSCALED_BIN"),
         tailscale_bin=reader.text("A3_TAILSCALE_BIN"),
         child_commands=reader.commands("A3_CHILD_COMMANDS_JSON"),

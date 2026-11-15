@@ -493,7 +493,12 @@ class Supervisor:
                 f"--socket={d / 'tailscaled.sock'}",
             ],
         )
-        return ChildSpec("tailscaled", argv, child_env(self._base_env(), {}), stop_seconds=3.0)
+        extra: dict[str, str] = {}
+        if self.s.tailscale_force_derp:
+            # ADR 0073: the direct UDP path from the instance dropped large packets, so a
+            # model request never reached the laptop; DERP relays over TLS on TCP.
+            extra["TS_DEBUG_ALWAYS_USE_DERP"] = "true"
+        return ChildSpec("tailscaled", argv, child_env(self._base_env(), extra), stop_seconds=3.0)
 
     def _router_spec(self) -> ChildSpec:
         argv = self._cmd("router", [self._python(), "-m", "a3_router"])

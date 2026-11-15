@@ -4,8 +4,8 @@
  "entries": [
   {
    "path": "Dockerfile",
-   "source": "https://tailscale.com/docs/install/cloud/cloudrun",
-   "kind": "documentation"
+   "source": "https://tailscale.com/docs/install/cloud/cloudrun; https://github.com/NousResearch/hermes-agent/blob/v0.22.7/Dockerfile",
+   "kind": "documentation; hermes"
   },
   {
    "path": "a3_assistant/google_client.py",
