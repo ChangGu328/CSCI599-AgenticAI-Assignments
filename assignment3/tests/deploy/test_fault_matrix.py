@@ -6,7 +6,8 @@ request through the operator endpoint (cron job phase) and SIGTERM (shutdown pha
 Every cell checks the common criterion of TEST_PLAN.md Section 12 as it applies to the
 fakes: the process is alive, ``/health`` answers HTTP 200 with the dependency marked, a
 cloud-routable chat request completes, exactly 1 structured failure line names the
-dependency, and no helper restarts in a loop (at most 1 start beyond the first).
+dependency with the injected failure state, and no helper restarts in a loop (at most 1
+start beyond the first).
 
 The dependencies are test doubles (fake Hermes, fake router, fake tailscaled and
 tailscale, fake Secret Manager, fake Cloud Storage); the broker, the operator endpoint and
@@ -119,10 +120,14 @@ class FaultMatrixTests(unittest.TestCase):
                 return bool(entry.get("status") == expect)
 
             def failure_lines() -> list[dict[str, Any]]:
+                # The line that names the injected failure. A transient state on the way
+                # there (for example "unknown" while the gateway's detail is not readable
+                # yet on a slow runner) is a state line, not a second failure line; a
+                # repeated or flapping failure still logs the expected state twice.
                 return [
                     line
                     for line in w.kinds("dependency_state")
-                    if line.get("dependency") == dependency and line.get("status") != "ok"
+                    if line.get("dependency") == dependency and line.get("status") == expect
                 ]
 
             def ready() -> bool:
