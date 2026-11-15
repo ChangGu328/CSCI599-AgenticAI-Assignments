@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-adr-snapshot-0062-owner-accepts-adr-0061-20261115.md",
+      "sha256": "3436899df082474a0429430ee9bcd1f747ba9b6ed11c13427145eed1b72913ad"
+    }
+  ],
+  "git_commit": "06d9e4c4346d3d8a086280b3cca927369cd872f7",
+  "id": "01794720145417486000-9b4a6d2e603f",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0062: the owner accepted every proposal of ADR 0061 and pre-approved the M6 push, pull request, mark after CI on the pull-request head and merge after CI on the final head; verification cut to the necessary checks",
+  "timestamp_utc": "2026-11-15T05:22:25.417503+00:00"
+}

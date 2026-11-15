@@ -1,0 +1,1718 @@
+{
+ "schema": "a3-m6-cron-check/1",
+ "check": "M6 proactive jobs on the pinned Hermes: veto path (ADR 0060 point 1), run-now path (T-PRO-07, T-PRO-12), 0 model calls (T-PRO-06), 3 consecutive change polls (IMPLEMENTATION_PLAN section 3.6, ADR 0061 point 5), registration against the real Hermes store (carried M5 row 17)",
+ "runner": "scripts/m6_cron_check.py",
+ "started_utc": "2026-11-15T05:12:37.331Z",
+ "finished_utc": "2026-11-15T05:16:45.413Z",
+ "completed": true,
+ "environment": {
+  "platform": "darwin",
+  "runner_python": "3.13.7",
+  "hermes_version_line": "Hermes Agent v0.22.7 (2026.9.24) - stable - local b200f5bc60e3",
+  "pinned_version_expected": "v0.22.7",
+  "git": {
+   "head": "d6a9d71cec8c597c502ee5274d399efc9b24316d",
+   "branch": "a3/m6-proactive",
+   "dirty": true
+  },
+  "timezone": "America/Los_Angeles",
+  "sandbox": "on",
+  "sandbox_requested": "on",
+  "sandbox_fell_back_to_off": false,
+  "sandbox_scope": "Outbound IP connections that are not loopback are refused; unix sockets are allowed, so a host name can still be resolved. File access to the protected directories is refused.",
+  "protected_directories": 3,
+  "environment_names_given_to_hermes": [
+   "A3_BRIEFING_NEWS",
+   "A3_BRIEFING_TIME",
+   "A3_BROKER_KEY",
+   "A3_BROKER_URL",
+   "A3_STATE_RUNTIME_DIR",
+   "A3_TIMEZONE",
+   "A3_WATCHER_LEAD_MINUTES",
+   "API_SERVER_HOST",
+   "API_SERVER_KEY",
+   "API_SERVER_PORT",
+   "DEADLINE_RADAR_SCRIPT",
+   "HERMES_HOME",
+   "HOME",
+   "LANG",
+   "LOGNAME",
+   "NO_COLOR",
+   "PATH",
+   "PYTHONDONTWRITEBYTECODE",
+   "PYTHONIOENCODING",
+   "PYTHONPATH",
+   "TERM",
+   "TMPDIR",
+   "TZ",
+   "USER"
+  ]
+ },
+ "configuration": {
+  "source": "a3_assistant/hermes_config.py security_baseline() plus the model keys (scripts/m4_live_gate.py build_config)",
+  "config_contains_baseline": true,
+  "added_top_level_keys": [
+   "model"
+  ],
+  "model_provider": "custom",
+  "model_base_url_is_loopback": true,
+  "baseline_timezone_key": "America/Los_Angeles",
+  "baseline_cron_wrap_response": false,
+  "note": "With the local delivery of this run Hermes keeps the reply before any wrapping (cron/scheduler.py run_job writes the final response into the output document), so the comparison with the ledger text does not depend on cron.wrap_response; the deployed Telegram delivery does.",
+  "plugin_tree_sha256": "b03831c6b5380730fea37ab6ca43c43580f1ee477e59ae1000cb209245de66af",
+  "plugin_files": 27,
+  "isolation_findings": [],
+  "seed": {
+   "exit_code": 0,
+   "outcome": "ok",
+   "installed": 3,
+   "kept": 0,
+   "missing_source": 0,
+   "errors": 0,
+   "files": [
+    "SOUL.md",
+    "memories/USER.md",
+    "memories/MEMORY.md"
+   ]
+  }
+ },
+ "upstreams": {
+  "broker": {
+   "fake_google": {
+    "by_kind": {
+     "calendar": 7,
+     "mail_get": 23,
+     "mail_list": 10,
+     "token": 1
+    },
+    "calendar_inserts": 0,
+    "data_version": 3,
+    "destructive_requests": 0,
+    "double": "tests/security/harness.py:FakeGoogle with the synthetic calendar and mailbox of scripts/m6_cron_check.py",
+    "drafts_saved": 0,
+    "listings_by_data_version": {
+     "1": 4,
+     "2": 3,
+     "3": 10
+    },
+    "requests": 41,
+    "send_requests": 0
+   },
+   "broker_operations": {
+    "gmail.list_message_ids": {
+     "calls": 10,
+     "ok": 10
+    },
+    "calendar.list_events": {
+     "calls": 7,
+     "ok": 7
+    },
+    "gmail.get_message": {
+     "calls": 23,
+     "ok": 23
+    },
+    "send.pending": {
+     "calls": 1,
+     "ok": 1
+    }
+   }
+  },
+  "data_changes": [
+   {
+    "version": 1,
+    "for_poll": 1,
+    "written_epoch": 1794719558.101902,
+    "written_utc": "2026-11-15T05:12:38.101Z",
+    "added": [
+     "m6-today-1",
+     "m6-new-1",
+     "m6-urgent-1",
+     "m6-plain-1"
+    ],
+    "summary": "event m6-today-1, event m6-new-1, mail m6-urgent-1, mail m6-plain-1",
+    "note": "base data with the new item of poll 1"
+   },
+   {
+    "version": 2,
+    "for_poll": 2,
+    "written_epoch": 1794719623.846837,
+    "written_utc": "2026-11-15T05:13:43.846Z",
+    "added": [
+     "m6-lead-1"
+    ],
+    "summary": "event m6-lead-1",
+    "lead_event_start_utc": "2026-11-15T05:45:23.000Z",
+    "lead_window_opens_utc": "2026-11-15T05:15:23.000Z"
+   },
+   {
+    "version": 3,
+    "for_poll": 3,
+    "written_epoch": 1794719684.0110452,
+    "written_utc": "2026-11-15T05:14:44.011Z",
+    "added": [
+     "m6-urgent-2"
+    ],
+    "summary": "mail m6-urgent-2"
+   }
+  ],
+  "items": [
+   {
+    "item_id": "m6-today-1",
+    "kind": "event",
+    "title": "Project Lanternfish sync with Tavi Brandt",
+    "start_utc": "2026-11-15T02:12:00.000Z",
+    "received_utc": null,
+    "reported_by_poll": null,
+    "expected_record": null
+   },
+   {
+    "item_id": "m6-new-1",
+    "kind": "event",
+    "title": "Seminar planning with Dr. Osric Pell",
+    "start_utc": "2026-11-15T18:00:00.000Z",
+    "received_utc": null,
+    "reported_by_poll": 1,
+    "expected_record": "new_event"
+   },
+   {
+    "item_id": "m6-urgent-1",
+    "kind": "mail",
+    "title": "Action required: freezer log check",
+    "start_utc": null,
+    "received_utc": "2026-11-15T04:52:38.101Z",
+    "reported_by_poll": 1,
+    "expected_record": "urgent_mail"
+   },
+   {
+    "item_id": "m6-plain-1",
+    "kind": "mail",
+    "title": "Notes from the tide gauge visit",
+    "start_utc": null,
+    "received_utc": "2026-11-15T04:22:38.101Z",
+    "reported_by_poll": null,
+    "expected_record": null
+   },
+   {
+    "item_id": "m6-lead-1",
+    "kind": "event",
+    "title": "Freezer log review with Wren Okafor",
+    "start_utc": "2026-11-15T05:45:23.000Z",
+    "received_utc": null,
+    "reported_by_poll": 2,
+    "expected_record": "new_event"
+   },
+   {
+    "item_id": "m6-urgent-2",
+    "kind": "mail",
+    "title": "Urgent: north dock gate closed",
+    "start_utc": null,
+    "received_utc": "2026-11-15T05:14:44.000Z",
+    "reported_by_poll": 3,
+    "expected_record": "urgent_mail"
+   }
+  ],
+  "weather": "no network in this run: the forecast service of the plugin is not reachable, so the briefing is expected to name the weather as not available",
+  "news": "A3_BRIEFING_NEWS=on and no search key: the briefing is expected to name the news as not available",
+  "deadlines": "the deadline-radar script of the repository with an empty store in the home"
+ },
+ "registration": {
+  "command": "python -m a3_state register --print-run-now-env (Hermes interpreter, src on PYTHONPATH)",
+  "first": {
+   "jobs": {
+    "a3-briefing": {
+     "action": "created",
+     "job_id": "11308296b40f"
+    },
+    "a3-recap": {
+     "action": "created",
+     "job_id": "e5e42d235905"
+    },
+    "a3-watcher": {
+     "action": "created",
+     "job_id": "5a89678e35c9"
+    }
+   },
+   "summary": {
+    "outcome": "ok",
+    "created": 3,
+    "updated": 0,
+    "unchanged": 0,
+    "removed": 0,
+    "errors": 0
+   },
+   "errors": [],
+   "delivery_target": "home_channel",
+   "run_now_line": "A3_RUN_NOW_JOBS=a3-briefing=11308296b40f,a3-recap=e5e42d235905",
+   "run_now_jobs": {
+    "a3-briefing": "11308296b40f",
+    "a3-recap": "e5e42d235905"
+   },
+   "exit_code": 0,
+   "seconds": 0.262
+  },
+  "second": {
+   "jobs": {
+    "a3-briefing": {
+     "action": "unchanged",
+     "job_id": "11308296b40f"
+    },
+    "a3-recap": {
+     "action": "unchanged",
+     "job_id": "e5e42d235905"
+    },
+    "a3-watcher": {
+     "action": "unchanged",
+     "job_id": "5a89678e35c9"
+    }
+   },
+   "summary": {
+    "outcome": "ok",
+    "created": 0,
+    "updated": 0,
+    "unchanged": 3,
+    "removed": 0,
+    "errors": 0
+   },
+   "errors": [],
+   "delivery_target": "home_channel",
+   "run_now_line": "A3_RUN_NOW_JOBS=a3-briefing=11308296b40f,a3-recap=e5e42d235905",
+   "run_now_jobs": {
+    "a3-briefing": "11308296b40f",
+    "a3-recap": "e5e42d235905"
+   },
+   "exit_code": 0,
+   "seconds": 0.233
+  },
+  "job_ids_first": {
+   "a3-briefing": "11308296b40f",
+   "a3-recap": "e5e42d235905",
+   "a3-watcher": "5a89678e35c9"
+  },
+  "job_ids_second": {
+   "a3-briefing": "11308296b40f",
+   "a3-recap": "e5e42d235905",
+   "a3-watcher": "5a89678e35c9"
+  },
+  "jobs_after_second": [
+   {
+    "catch_up": true,
+    "deliver": "telegram",
+    "enabled": true,
+    "grace_minutes": 120,
+    "id": "11308296b40f",
+    "name": "a3-briefing",
+    "next_run_at": "2026-11-14T21:15:00-08:00",
+    "no_agent": false,
+    "prompt_chars": 518,
+    "prompt_sha256": "0962692b0aafe0ff",
+    "schedule": "15 21 * * *",
+    "script": null,
+    "state": "scheduled",
+    "timezone": "America/Los_Angeles"
+   },
+   {
+    "catch_up": true,
+    "deliver": "telegram",
+    "enabled": true,
+    "grace_minutes": 120,
+    "id": "e5e42d235905",
+    "name": "a3-recap",
+    "next_run_at": "2026-11-15T18:00:00-08:00",
+    "no_agent": false,
+    "prompt_chars": 497,
+    "prompt_sha256": "02fd44daf5e73b35",
+    "schedule": "0 18 * * *",
+    "script": null,
+    "state": "scheduled",
+    "timezone": "America/Los_Angeles"
+   },
+   {
+    "catch_up": true,
+    "deliver": "telegram",
+    "enabled": true,
+    "grace_minutes": null,
+    "id": "5a89678e35c9",
+    "name": "a3-watcher",
+    "next_run_at": "2026-11-14T21:15:00-08:00",
+    "no_agent": false,
+    "prompt_chars": 449,
+    "prompt_sha256": "5781030e2ae8fb48",
+    "schedule": "*/5 * * * *",
+    "script": null,
+    "state": "scheduled",
+    "timezone": "America/Los_Angeles"
+   }
+  ],
+  "checks": {
+   "first_created_three_jobs": true,
+   "second_changed_nothing": true,
+   "job_ids_stable": true,
+   "run_now_line_stable": true,
+   "store_unchanged_by_the_second": true,
+   "one_job_per_name": true
+  },
+  "idempotent": true
+ },
+ "run_settings": {
+  "method": "a3_state.registration.HermesCronApi.update_job (cron.jobs.update_job of Hermes) in a child process under the Hermes interpreter, before the gateway starts",
+  "deployed": {
+   "a3-briefing": {
+    "schedule": "15 21 * * *",
+    "deliver": "telegram"
+   },
+   "a3-recap": {
+    "schedule": "0 18 * * *",
+    "deliver": "telegram"
+   },
+   "a3-watcher": {
+    "schedule": "*/5 * * * *",
+    "deliver": "telegram"
+   }
+  },
+  "for_this_run": {
+   "a3-briefing": {
+    "schedule": "15 21 * * *",
+    "deliver": "local"
+   },
+   "a3-recap": {
+    "schedule": "0 18 * * *",
+    "deliver": "local"
+   },
+   "a3-watcher": {
+    "schedule": "* * * * *",
+    "deliver": "local"
+   }
+  },
+  "checks": {
+   "every_job_delivers_locally": true,
+   "watcher_every_minute": true,
+   "deployed_watcher_every_5_minutes": true,
+   "briefing_at_the_chosen_slot": true,
+   "ids_unchanged": true
+  },
+  "ok": true,
+  "briefing_time": "21:15",
+  "briefing_slot_utc": "2026-11-15T05:15:00.000Z"
+ },
+ "gateway": {
+  "healthy": true,
+  "seconds_to_health": 3.07,
+  "scheduler_started_utc": "2026-11-15T05:12:43.536Z"
+ },
+ "operator": {
+  "listening": true,
+  "log_lines": [
+   {
+    "ts": "2026-11-15T05:12:43.187Z",
+    "kind": "run_now",
+    "job": "a3-briefing",
+    "outcome": "enqueued",
+    "statusCode": 202,
+    "reason": null
+   },
+   {
+    "ts": "2026-11-15T05:15:43.675Z",
+    "kind": "run_now",
+    "job": "a3-recap",
+    "outcome": "enqueued",
+    "statusCode": 202,
+    "reason": null
+   }
+  ],
+  "run_now_jobs": [
+   "a3-briefing",
+   "a3-recap"
+  ],
+  "request_moments": {
+   "a3-briefing": "as soon as the operator listens",
+   "a3-recap": "right after watcher poll 3 was claimed"
+  }
+ },
+ "run_now": [
+  {
+   "job": "a3-briefing",
+   "post_epoch": 1794719563.149916,
+   "post_utc": "2026-11-15T05:12:43.149Z",
+   "answered_utc": "2026-11-15T05:12:43.188Z",
+   "http_status": 202,
+   "reply_status": "enqueued",
+   "reply_error": null,
+   "reply_trigger": "run_now",
+   "error": ""
+  },
+  {
+   "job": "a3-recap",
+   "post_epoch": 1794719743.657755,
+   "post_utc": "2026-11-15T05:15:43.657Z",
+   "answered_utc": "2026-11-15T05:15:43.675Z",
+   "http_status": 202,
+   "reply_status": "enqueued",
+   "reply_error": null,
+   "reply_trigger": "run_now",
+   "error": ""
+  }
+ ],
+ "runs": [
+  {
+   "execution_id": "76662a5ed92143c38b08c3a88070afa7",
+   "job": "a3-briefing",
+   "job_id": "11308296b40f",
+   "hermes_source": "builtin",
+   "status": "completed",
+   "error": null,
+   "scheduled_instant": null,
+   "trigger_expected": "run_now",
+   "claimed_epoch": 1794719563.663905,
+   "started_epoch": 1794719563.717212,
+   "finished_epoch": 1794719566.942481,
+   "claimed_utc": "2026-11-15T05:12:43.663Z",
+   "started_utc": "2026-11-15T05:12:43.717Z",
+   "finished_utc": "2026-11-15T05:12:46.942Z",
+   "duration_seconds": 3.225,
+   "hermes_delivery_outcome": "suppressed",
+   "deliveries_db_row": null,
+   "output_file": "2026-11-14_21-12-46.md",
+   "local_delivery_epoch": 1794719566.9199698,
+   "local_delivery_utc": "2026-11-15T05:12:46.919Z",
+   "response_chars": 835,
+   "response_text": "Briefing for Saturday 2026-11-14 (America/Los_Angeles)\n- Calendar: 1 event today, first at 18:12, none still to come\n  18:12-18:57 \"Project Lanternfish sync with Tavi Brandt\"\n  No free block of 30 minutes or more left today (working hours 09:00-18:00 are over)\n- Mail: 2 unread or flagged, 1 urgent\n  [URGENT] Wren Okafor - \"Action required: freezer log check\": \"Please confirm the freezer log readings before the sample review.\"\n  Tavi Brandt - \"Notes from the tide gauge visit\": \"Photos and the gauge readings are in the shared folder.\"\n- Deadlines: none overdue or due in the next 3 days\n- Weather for Los Angeles: not available - the forecast service did not answer (Weather service: The service could not be reached.)\n- News: not available - the news search did not answer (Web search is not configured: no search API key is set.)",
+   "response_is_dummy_reply": false,
+   "response_silent": false,
+   "hermes_logged_silent_skip": false,
+   "delivered": true,
+   "model_window": [
+    "2026-11-15T05:12:43.163Z",
+    "2026-11-15T05:12:47.942Z"
+   ],
+   "model_inference_requests": 0,
+   "model_metadata_requests": 1,
+   "plugin_line": {
+    "ts": "2026-11-15T05:12:45Z",
+    "kind": "job_run",
+    "job": "a3-briefing",
+    "source": "cron",
+    "trigger": "run_now",
+    "operatorPath": "api_jobs_run",
+    "executionId": "76662a5ed92143c38b08c3a88070afa7",
+    "outcome": "delivered",
+    "items": 1,
+    "markerDecision": "deliver_degraded",
+    "catchUp": false,
+    "error": "",
+    "latencyMs": 121,
+    "function": "hermes_plugins.a3_assistant.proactive.run_job",
+    "function_named": "hermes_plugins.a3_assistant.proactive.run_job"
+   },
+   "activity_record": {
+    "ts": "2026-11-15T05:12:45Z",
+    "job": "a3-briefing",
+    "trigger": "run_now",
+    "execution_id": "76662a5ed92143c38b08c3a88070afa7",
+    "source": "cron",
+    "operator_path": "api_jobs_run",
+    "outcome": "delivered",
+    "items": 1
+   },
+   "ledger_records": [
+    {
+     "kind": "briefing",
+     "trigger": "run_now",
+     "catch_up": false,
+     "marker": "deliver_degraded",
+     "id": "7211b7a198efc00e",
+     "text_chars": 835
+    }
+   ]
+  },
+  {
+   "execution_id": "5cef58eb68f44e1284165f25f31c45a8",
+   "job": "a3-watcher",
+   "job_id": "5a89678e35c9",
+   "hermes_source": "builtin",
+   "status": "completed",
+   "error": null,
+   "scheduled_instant": "2026-11-15T05:13:00+00:00",
+   "trigger_expected": "schedule",
+   "claimed_epoch": 1794719623.644423,
+   "started_epoch": 1794719623.665008,
+   "finished_epoch": 1794719623.794488,
+   "claimed_utc": "2026-11-15T05:13:43.644Z",
+   "started_utc": "2026-11-15T05:13:43.665Z",
+   "finished_utc": "2026-11-15T05:13:43.794Z",
+   "duration_seconds": 0.129,
+   "hermes_delivery_outcome": "suppressed",
+   "deliveries_db_row": null,
+   "output_file": "2026-11-14_21-13-43.md",
+   "local_delivery_epoch": 1794719623.790024,
+   "local_delivery_utc": "2026-11-15T05:13:43.790Z",
+   "response_chars": 231,
+   "response_text": "Watcher update, Sat Nov 14 21:13\n- Urgent mail from \"Wren Okafor <wren.okafor@example.org>\": \"Action required: freezer log check\" (received 20:52)\nNew event detected:\n- Sun Nov 15 10:00-11:00: \"Seminar planning with Dr. Osric Pell\"",
+   "response_is_dummy_reply": false,
+   "response_silent": false,
+   "hermes_logged_silent_skip": false,
+   "delivered": true,
+   "model_window": [
+    "2026-11-15T05:13:43.144Z",
+    "2026-11-15T05:13:44.794Z"
+   ],
+   "model_inference_requests": 0,
+   "model_metadata_requests": 0,
+   "plugin_line": {
+    "ts": "2026-11-15T05:13:43Z",
+    "kind": "job_run",
+    "job": "a3-watcher",
+    "source": "cron",
+    "trigger": "schedule",
+    "operatorPath": "",
+    "executionId": "5cef58eb68f44e1284165f25f31c45a8",
+    "outcome": "delivered",
+    "items": 2,
+    "markerDecision": "deliver_degraded",
+    "catchUp": false,
+    "error": "",
+    "latencyMs": 27,
+    "function": "hermes_plugins.a3_assistant.proactive.run_job",
+    "function_named": "hermes_plugins.a3_assistant.proactive.run_job"
+   },
+   "activity_record": {
+    "ts": "2026-11-15T05:13:43Z",
+    "job": "a3-watcher",
+    "trigger": "schedule",
+    "execution_id": "5cef58eb68f44e1284165f25f31c45a8",
+    "source": "cron",
+    "operator_path": "",
+    "outcome": "delivered",
+    "items": 2
+   },
+   "ledger_records": [
+    {
+     "kind": "alert",
+     "alert_kind": "urgent_mail",
+     "event_key": "mail-m6-urgent-1",
+     "title": "Action required: freezer log check",
+     "trigger": "schedule",
+     "catch_up": false,
+     "marker": "deliver_degraded",
+     "id": "a69c040c146c8372",
+     "text_chars": 111
+    },
+    {
+     "kind": "new_event",
+     "event_key": "m6-new-1|2026-11-15T18:00:00Z",
+     "title": "Seminar planning with Dr. Osric Pell",
+     "trigger": "schedule",
+     "id": "d22230ca85733d83",
+     "text_chars": 62
+    }
+   ]
+  },
+  {
+   "execution_id": "0be8c4a1f83e4f278d4e80555974cd9d",
+   "job": "a3-watcher",
+   "job_id": "5a89678e35c9",
+   "hermes_source": "builtin",
+   "status": "completed",
+   "error": null,
+   "scheduled_instant": "2026-11-15T05:14:00+00:00",
+   "trigger_expected": "schedule",
+   "claimed_epoch": 1794719683.593017,
+   "started_epoch": 1794719683.616109,
+   "finished_epoch": 1794719683.744004,
+   "claimed_utc": "2026-11-15T05:14:43.593Z",
+   "started_utc": "2026-11-15T05:14:43.616Z",
+   "finished_utc": "2026-11-15T05:14:43.744Z",
+   "duration_seconds": 0.128,
+   "hermes_delivery_outcome": "suppressed",
+   "deliveries_db_row": null,
+   "output_file": "2026-11-14_21-14-43.md",
+   "local_delivery_epoch": 1794719683.7397847,
+   "local_delivery_utc": "2026-11-15T05:14:43.739Z",
+   "response_chars": 116,
+   "response_text": "Watcher update, Sat Nov 14 21:14\nNew event detected:\n- Sat Nov 14 21:45-22:15: \"Freezer log review with Wren Okafor\"",
+   "response_is_dummy_reply": false,
+   "response_silent": false,
+   "hermes_logged_silent_skip": false,
+   "delivered": true,
+   "model_window": [
+    "2026-11-15T05:14:43.093Z",
+    "2026-11-15T05:14:44.744Z"
+   ],
+   "model_inference_requests": 0,
+   "model_metadata_requests": 0,
+   "plugin_line": {
+    "ts": "2026-11-15T05:14:43Z",
+    "kind": "job_run",
+    "job": "a3-watcher",
+    "source": "cron",
+    "trigger": "schedule",
+    "operatorPath": "",
+    "executionId": "0be8c4a1f83e4f278d4e80555974cd9d",
+    "outcome": "delivered",
+    "items": 1,
+    "markerDecision": "deliver_degraded",
+    "catchUp": false,
+    "error": "",
+    "latencyMs": 40,
+    "function": "hermes_plugins.a3_assistant.proactive.run_job",
+    "function_named": "hermes_plugins.a3_assistant.proactive.run_job"
+   },
+   "activity_record": {
+    "ts": "2026-11-15T05:14:43Z",
+    "job": "a3-watcher",
+    "trigger": "schedule",
+    "execution_id": "0be8c4a1f83e4f278d4e80555974cd9d",
+    "source": "cron",
+    "operator_path": "",
+    "outcome": "delivered",
+    "items": 1
+   },
+   "ledger_records": [
+    {
+     "kind": "new_event",
+     "event_key": "m6-lead-1|2026-11-15T05:45:23Z",
+     "title": "Freezer log review with Wren Okafor",
+     "trigger": "schedule",
+     "id": "69b2775dd1d06f02",
+     "text_chars": 61
+    }
+   ]
+  },
+  {
+   "execution_id": "7ad7dd37c7e54252ab645489a6421d81",
+   "job": "a3-briefing",
+   "job_id": "11308296b40f",
+   "hermes_source": "builtin",
+   "status": "completed",
+   "error": null,
+   "scheduled_instant": "2026-11-15T05:15:00+00:00",
+   "trigger_expected": "schedule",
+   "claimed_epoch": 1794719743.593703,
+   "started_epoch": 1794719743.62207,
+   "finished_epoch": 1794719743.966836,
+   "claimed_utc": "2026-11-15T05:15:43.593Z",
+   "started_utc": "2026-11-15T05:15:43.622Z",
+   "finished_utc": "2026-11-15T05:15:43.966Z",
+   "duration_seconds": 0.345,
+   "hermes_delivery_outcome": "suppressed",
+   "deliveries_db_row": null,
+   "output_file": "2026-11-14_21-15-43.md",
+   "local_delivery_epoch": 1794719743.9603262,
+   "local_delivery_utc": "2026-11-15T05:15:43.960Z",
+   "response_chars": 1017,
+   "response_text": "Briefing for Saturday 2026-11-14 (America/Los_Angeles)\n- Calendar: 2 events today, first at 18:12, next at 21:45\n  18:12-18:57 \"Project Lanternfish sync with Tavi Brandt\"\n  21:45-22:15 \"Freezer log review with Wren Okafor\"\n  No free block of 30 minutes or more left today (working hours 09:00-18:00 are over)\n- Mail: 3 unread or flagged, 2 urgent\n  [URGENT] Quillmere Facilities - \"Urgent: north dock gate closed\": \"The north dock gate is closed for repairs until further notice.\"\n  [URGENT] Wren Okafor - \"Action required: freezer log check\": \"Please confirm the freezer log readings before the sample review.\"\n  Tavi Brandt - \"Notes from the tide gauge visit\": \"Photos and the gauge readings are in the shared folder.\"\n- Deadlines: none overdue or due in the next 3 days\n- Weather for Los Angeles: not available - the forecast service did not answer (Weather service: The service could not be reached.)\n- News: not available - the news search did not answer (Web search is not configured: no search API key is set.)",
+   "response_is_dummy_reply": false,
+   "response_silent": false,
+   "hermes_logged_silent_skip": false,
+   "delivered": true,
+   "model_window": [
+    "2026-11-15T05:15:43.093Z",
+    "2026-11-15T05:15:44.966Z"
+   ],
+   "model_inference_requests": 0,
+   "model_metadata_requests": 0,
+   "plugin_line": {
+    "ts": "2026-11-15T05:15:43Z",
+    "kind": "job_run",
+    "job": "a3-briefing",
+    "source": "cron",
+    "trigger": "schedule",
+    "operatorPath": "",
+    "executionId": "7ad7dd37c7e54252ab645489a6421d81",
+    "outcome": "delivered",
+    "items": 1,
+    "markerDecision": "deliver_degraded",
+    "catchUp": false,
+    "error": "",
+    "latencyMs": 33,
+    "function": "hermes_plugins.a3_assistant.proactive.run_job",
+    "function_named": "hermes_plugins.a3_assistant.proactive.run_job"
+   },
+   "activity_record": {
+    "ts": "2026-11-15T05:15:43Z",
+    "job": "a3-briefing",
+    "trigger": "schedule",
+    "execution_id": "7ad7dd37c7e54252ab645489a6421d81",
+    "source": "cron",
+    "operator_path": "",
+    "outcome": "delivered",
+    "items": 1
+   },
+   "ledger_records": [
+    {
+     "kind": "briefing",
+     "trigger": "schedule",
+     "catch_up": false,
+     "marker": "deliver_degraded",
+     "id": "eca419109126503a",
+     "text_chars": 1017
+    }
+   ]
+  },
+  {
+   "execution_id": "b1540143067c4e6fb545ec00aec41054",
+   "job": "a3-watcher",
+   "job_id": "5a89678e35c9",
+   "hermes_source": "builtin",
+   "status": "completed",
+   "error": null,
+   "scheduled_instant": "2026-11-15T05:15:00+00:00",
+   "trigger_expected": "schedule",
+   "claimed_epoch": 1794719743.608724,
+   "started_epoch": 1794719743.653419,
+   "finished_epoch": 1794719744.006256,
+   "claimed_utc": "2026-11-15T05:15:43.608Z",
+   "started_utc": "2026-11-15T05:15:43.653Z",
+   "finished_utc": "2026-11-15T05:15:44.006Z",
+   "duration_seconds": 0.353,
+   "hermes_delivery_outcome": "suppressed",
+   "deliveries_db_row": null,
+   "output_file": "2026-11-14_21-15-43.md",
+   "local_delivery_epoch": 1794719743.9989562,
+   "local_delivery_utc": "2026-11-15T05:15:43.998Z",
+   "response_chars": 457,
+   "response_text": "Watcher update, Sat Nov 14 21:15\n- Meeting soon: \"Freezer log review with Wren Okafor\" at 21:45-22:15 (in 30 min)\n  Related mail: \"Action required: freezer log check\" from \"Wren Okafor <wren.okafor@example.org>\"\n  People from your profile: Wren Okafor\n  Want a short prep brief? Ask me: prepare me for \"Freezer log review with Wren Okafor\"\n- Urgent mail from \"Quillmere Facilities <facilities@example.net>\": \"Urgent: north dock gate closed\" (received 21:14)",
+   "response_is_dummy_reply": false,
+   "response_silent": false,
+   "hermes_logged_silent_skip": false,
+   "delivered": true,
+   "model_window": [
+    "2026-11-15T05:15:43.108Z",
+    "2026-11-15T05:15:45.006Z"
+   ],
+   "model_inference_requests": 0,
+   "model_metadata_requests": 0,
+   "plugin_line": {
+    "ts": "2026-11-15T05:15:43Z",
+    "kind": "job_run",
+    "job": "a3-watcher",
+    "source": "cron",
+    "trigger": "schedule",
+    "operatorPath": "",
+    "executionId": "b1540143067c4e6fb545ec00aec41054",
+    "outcome": "delivered",
+    "items": 2,
+    "markerDecision": "deliver_degraded",
+    "catchUp": false,
+    "error": "",
+    "latencyMs": 56,
+    "function": "hermes_plugins.a3_assistant.proactive.run_job",
+    "function_named": "hermes_plugins.a3_assistant.proactive.run_job"
+   },
+   "activity_record": {
+    "ts": "2026-11-15T05:15:43Z",
+    "job": "a3-watcher",
+    "trigger": "schedule",
+    "execution_id": "b1540143067c4e6fb545ec00aec41054",
+    "source": "cron",
+    "operator_path": "",
+    "outcome": "delivered",
+    "items": 2
+   },
+   "ledger_records": [
+    {
+     "kind": "alert",
+     "alert_kind": "meeting",
+     "event_key": "m6-lead-1|2026-11-15T05:45:23Z",
+     "title": "Freezer log review with Wren Okafor",
+     "trigger": "schedule",
+     "catch_up": false,
+     "marker": "deliver_degraded",
+     "id": "8b6c77074acd1716",
+     "text_chars": 78
+    },
+    {
+     "kind": "alert",
+     "alert_kind": "urgent_mail",
+     "event_key": "mail-m6-urgent-2",
+     "title": "Urgent: north dock gate closed",
+     "trigger": "schedule",
+     "catch_up": false,
+     "marker": "deliver_degraded",
+     "id": "442646caca7e3be6",
+     "text_chars": 115
+    }
+   ]
+  },
+  {
+   "execution_id": "635551a44b4e4bf0ab0b118de48c500f",
+   "job": "a3-recap",
+   "job_id": "e5e42d235905",
+   "hermes_source": "builtin",
+   "status": "completed",
+   "error": null,
+   "scheduled_instant": null,
+   "trigger_expected": "run_now",
+   "claimed_epoch": 1794719803.594448,
+   "started_epoch": 1794719803.630464,
+   "finished_epoch": 1794719803.973857,
+   "claimed_utc": "2026-11-15T05:16:43.594Z",
+   "started_utc": "2026-11-15T05:16:43.630Z",
+   "finished_utc": "2026-11-15T05:16:43.973Z",
+   "duration_seconds": 0.343,
+   "hermes_delivery_outcome": "suppressed",
+   "deliveries_db_row": null,
+   "output_file": "2026-11-14_21-16-43.md",
+   "local_delivery_epoch": 1794719803.9664872,
+   "local_delivery_utc": "2026-11-15T05:16:43.966Z",
+   "response_chars": 856,
+   "response_text": "Recap for Saturday 2026-11-14 (America/Los_Angeles)\n- Handled today: none - no requests from you\n- Proactive: briefing 21:12 run now (suppressed), 21:15 scheduled (suppressed); 3 alerts; 2 new events detected\n  Alerts: 21:13 \"Action required: freezer log check\" (urgent mail, suppressed), 21:15 \"Freezer log review with Wren Okafor\" (meeting, suppressed), 21:15 \"Urgent: north dock gate closed\" (urgent mail, suppressed)\n  New events: \"Seminar planning with Dr. Osric Pell\" (2026-11-15 10:00), \"Freezer log review with Wren Okafor\" (2026-11-14 21:45)\n  Background checks: 3 watcher polls (not requests from you)\n- Awaiting you: none - no pending drafts, no send approvals pending\n- Tomorrow, Sunday 2026-11-15: 1 event, first at 10:00, none before 10:00\n  10:00-11:00 \"Seminar planning with Dr. Osric Pell\" (first event)\n  Deadlines due within 2 days: none",
+   "response_is_dummy_reply": false,
+   "response_silent": false,
+   "hermes_logged_silent_skip": false,
+   "delivered": true,
+   "model_window": [
+    "2026-11-15T05:16:43.094Z",
+    "2026-11-15T05:16:44.973Z"
+   ],
+   "model_inference_requests": 0,
+   "model_metadata_requests": 0,
+   "plugin_line": {
+    "ts": "2026-11-15T05:16:43Z",
+    "kind": "job_run",
+    "job": "a3-recap",
+    "source": "cron",
+    "trigger": "run_now",
+    "operatorPath": "api_jobs_run",
+    "executionId": "635551a44b4e4bf0ab0b118de48c500f",
+    "outcome": "delivered",
+    "items": 1,
+    "markerDecision": "deliver_degraded",
+    "catchUp": false,
+    "error": "",
+    "latencyMs": 20,
+    "function": "hermes_plugins.a3_assistant.proactive.run_job",
+    "function_named": "hermes_plugins.a3_assistant.proactive.run_job"
+   },
+   "activity_record": {
+    "ts": "2026-11-15T05:16:43Z",
+    "job": "a3-recap",
+    "trigger": "run_now",
+    "execution_id": "635551a44b4e4bf0ab0b118de48c500f",
+    "source": "cron",
+    "operator_path": "api_jobs_run",
+    "outcome": "delivered",
+    "items": 1
+   },
+   "ledger_records": [
+    {
+     "kind": "recap",
+     "trigger": "run_now",
+     "catch_up": false,
+     "marker": "deliver_degraded",
+     "id": "fb80bdc8a89aa9f1",
+     "text_chars": 856
+    }
+   ]
+  },
+  {
+   "execution_id": "4f7b9c0e5d9940b3b49237c686a842d4",
+   "job": "a3-watcher",
+   "job_id": "5a89678e35c9",
+   "hermes_source": "builtin",
+   "status": "completed",
+   "error": null,
+   "scheduled_instant": "2026-11-15T05:16:00+00:00",
+   "trigger_expected": "schedule",
+   "claimed_epoch": 1794719803.613108,
+   "started_epoch": 1794719803.659089,
+   "finished_epoch": 1794719804.004003,
+   "claimed_utc": "2026-11-15T05:16:43.613Z",
+   "started_utc": "2026-11-15T05:16:43.659Z",
+   "finished_utc": "2026-11-15T05:16:44.004Z",
+   "duration_seconds": 0.345,
+   "hermes_delivery_outcome": "suppressed",
+   "deliveries_db_row": null,
+   "output_file": "2026-11-14_21-16-43.md",
+   "local_delivery_epoch": 1794719803.9984832,
+   "local_delivery_utc": "2026-11-15T05:16:43.998Z",
+   "response_chars": 52,
+   "response_text": "[SILENT] Nothing new to report since the last check.",
+   "response_is_dummy_reply": false,
+   "response_silent": true,
+   "hermes_logged_silent_skip": true,
+   "delivered": false,
+   "model_window": [
+    "2026-11-15T05:16:43.113Z",
+    "2026-11-15T05:16:45.004Z"
+   ],
+   "model_inference_requests": 0,
+   "model_metadata_requests": 0,
+   "plugin_line": {
+    "ts": "2026-11-15T05:16:43Z",
+    "kind": "job_run",
+    "job": "a3-watcher",
+    "source": "cron",
+    "trigger": "schedule",
+    "operatorPath": "",
+    "executionId": "4f7b9c0e5d9940b3b49237c686a842d4",
+    "outcome": "silent",
+    "items": 0,
+    "markerDecision": "",
+    "catchUp": false,
+    "error": "",
+    "latencyMs": 50,
+    "function": "hermes_plugins.a3_assistant.proactive.run_job",
+    "function_named": "hermes_plugins.a3_assistant.proactive.run_job"
+   },
+   "activity_record": {
+    "ts": "2026-11-15T05:16:43Z",
+    "job": "a3-watcher",
+    "trigger": "schedule",
+    "execution_id": "4f7b9c0e5d9940b3b49237c686a842d4",
+    "source": "cron",
+    "operator_path": "",
+    "outcome": "silent",
+    "items": 0
+   },
+   "ledger_records": []
+  }
+ ],
+ "watcher": {
+  "deployed_schedule": "*/5 * * * *",
+  "run_schedule": "* * * * *",
+  "polls": [
+   {
+    "index": 1,
+    "execution_id": "5cef58eb68f44e1284165f25f31c45a8",
+    "slot_utc": "2026-11-15T05:13:00.000Z",
+    "slot_minute": "05:13",
+    "start_offset_seconds": 43.665,
+    "duration_seconds": 0.129,
+    "slots_skipped_before": null,
+    "missed_rows_before": 0,
+    "status": "completed",
+    "delivered": true,
+    "response_silent": false,
+    "hermes_logged_silent_skip": false,
+    "plugin_outcome": "delivered",
+    "plugin_items": 2,
+    "change_made_before": "event m6-today-1, event m6-new-1, mail m6-urgent-1, mail m6-plain-1",
+    "change_written_before_start": true,
+    "expected_items": [
+     {
+      "item_id": "m6-new-1",
+      "expected_record": "new_event",
+      "found": true
+     },
+     {
+      "item_id": "m6-urgent-1",
+      "expected_record": "urgent_mail",
+      "found": true
+     }
+    ],
+    "ledger_records": [
+     {
+      "kind": "alert",
+      "alert_kind": "urgent_mail",
+      "event_key": "mail-m6-urgent-1",
+      "title": "Action required: freezer log check",
+      "trigger": "schedule",
+      "catch_up": false,
+      "marker": "deliver_degraded",
+      "id": "a69c040c146c8372",
+      "text_chars": 111
+     },
+     {
+      "kind": "new_event",
+      "event_key": "m6-new-1|2026-11-15T18:00:00Z",
+      "title": "Seminar planning with Dr. Osric Pell",
+      "trigger": "schedule",
+      "id": "d22230ca85733d83",
+      "text_chars": 62
+     }
+    ],
+    "model_inference_requests": 0
+   },
+   {
+    "index": 2,
+    "execution_id": "0be8c4a1f83e4f278d4e80555974cd9d",
+    "slot_utc": "2026-11-15T05:14:00.000Z",
+    "slot_minute": "05:14",
+    "start_offset_seconds": 43.616,
+    "duration_seconds": 0.128,
+    "slots_skipped_before": 0,
+    "missed_rows_before": 0,
+    "status": "completed",
+    "delivered": true,
+    "response_silent": false,
+    "hermes_logged_silent_skip": false,
+    "plugin_outcome": "delivered",
+    "plugin_items": 1,
+    "change_made_before": "event m6-lead-1",
+    "change_written_before_start": true,
+    "expected_items": [
+     {
+      "item_id": "m6-lead-1",
+      "expected_record": "new_event",
+      "found": true
+     }
+    ],
+    "ledger_records": [
+     {
+      "kind": "new_event",
+      "event_key": "m6-lead-1|2026-11-15T05:45:23Z",
+      "title": "Freezer log review with Wren Okafor",
+      "trigger": "schedule",
+      "id": "69b2775dd1d06f02",
+      "text_chars": 61
+     }
+    ],
+    "model_inference_requests": 0
+   },
+   {
+    "index": 3,
+    "execution_id": "b1540143067c4e6fb545ec00aec41054",
+    "slot_utc": "2026-11-15T05:15:00.000Z",
+    "slot_minute": "05:15",
+    "start_offset_seconds": 43.653,
+    "duration_seconds": 0.353,
+    "slots_skipped_before": 0,
+    "missed_rows_before": 0,
+    "status": "completed",
+    "delivered": true,
+    "response_silent": false,
+    "hermes_logged_silent_skip": false,
+    "plugin_outcome": "delivered",
+    "plugin_items": 2,
+    "change_made_before": "mail m6-urgent-2",
+    "change_written_before_start": true,
+    "expected_items": [
+     {
+      "item_id": "m6-urgent-2",
+      "expected_record": "urgent_mail",
+      "found": true
+     }
+    ],
+    "ledger_records": [
+     {
+      "kind": "alert",
+      "alert_kind": "meeting",
+      "event_key": "m6-lead-1|2026-11-15T05:45:23Z",
+      "title": "Freezer log review with Wren Okafor",
+      "trigger": "schedule",
+      "catch_up": false,
+      "marker": "deliver_degraded",
+      "id": "8b6c77074acd1716",
+      "text_chars": 78
+     },
+     {
+      "kind": "alert",
+      "alert_kind": "urgent_mail",
+      "event_key": "mail-m6-urgent-2",
+      "title": "Urgent: north dock gate closed",
+      "trigger": "schedule",
+      "catch_up": false,
+      "marker": "deliver_degraded",
+      "id": "442646caca7e3be6",
+      "text_chars": 115
+     }
+    ],
+    "model_inference_requests": 0
+   },
+   {
+    "index": 4,
+    "execution_id": "4f7b9c0e5d9940b3b49237c686a842d4",
+    "slot_utc": "2026-11-15T05:16:00.000Z",
+    "slot_minute": "05:16",
+    "start_offset_seconds": 43.659,
+    "duration_seconds": 0.345,
+    "slots_skipped_before": 0,
+    "missed_rows_before": 0,
+    "status": "completed",
+    "delivered": false,
+    "response_silent": true,
+    "hermes_logged_silent_skip": true,
+    "plugin_outcome": "silent",
+    "plugin_items": 0,
+    "change_made_before": null,
+    "change_written_before_start": null,
+    "expected_items": [],
+    "ledger_records": [],
+    "model_inference_requests": 0
+   }
+  ]
+ },
+ "model": {
+  "double": "DummyModel of scripts/m6_cron_check.py (a test double on loopback)",
+  "requests_total": 1,
+  "inference_requests_total": 0,
+  "metadata_requests_total": 1,
+  "by_method_and_path": {
+   "GET /api/v1/models": 1
+  },
+  "outside_every_run_window": {
+   "inference": 0,
+   "metadata": 0
+  },
+  "kept_of_each_request": "method, path without query, arrival time",
+  "rule": "Every POST is an inference request (a model call); a GET or HEAD is a metadata lookup (the model list Hermes reads for the context length). A run window is from 0.5 s before its claim to 1 s after its finish in cron/executions.db."
+ },
+ "ledger": {
+  "folder": "plugin-data/a3_assistant/ledger in the Hermes home",
+  "records": {
+   "activity": 7,
+   "deliveries": 13
+  },
+  "deliveries_kinds": {
+   "alert": 3,
+   "briefing": 2,
+   "delivery": 5,
+   "new_event": 2,
+   "recap": 1
+  },
+  "activity_kinds": {
+   "job_run": 7
+  },
+  "delivery_outcomes": {
+   "suppressed": 5
+  },
+  "delivery_outcomes_note": "The plugin's reconciliation records the outcome that Hermes books for the run in cron/executions.db and cron/deliveries.db. For the local delivery of this run Hermes books suppressed (cron/scheduler_bookkeeping.py _classify_delivery_outcome), so suppressed is the expected outcome here; the delivered and failed outcomes of the Telegram target, and the resend of a failed delivery, are not exercised by this run."
+ },
+ "hermes_databases": {
+  "executions_rows": 7,
+  "executions_missed_rows": 0,
+  "deliveries_db_present": false,
+  "deliveries_rows": null,
+  "plugin_log_lines": 7,
+  "hermes_silent_skip_lines": 1,
+  "note": "The local delivery of Hermes queues nothing in cron/deliveries.db (cron/scheduler.py _save_compose_deliver returns before the queue for the target local) and books delivery_outcome suppressed for every run, delivered or silent (cron/scheduler_bookkeeping.py _classify_delivery_outcome); the output document and the Hermes silence line tell the two apart."
+ },
+ "verdicts": {
+  "registration_idempotent": {
+   "pass": true,
+   "gating": true,
+   "rule": "The first registration in the fresh home creates the three jobs; the second creates, updates and removes nothing, reports the three as unchanged, prints the same run-now line with the briefing and recap ids, and leaves every authored and scheduling field of the Hermes store as it was (carried M5 row 17).",
+   "detail": {
+    "checks": {
+     "first_created_three_jobs": true,
+     "second_changed_nothing": true,
+     "job_ids_stable": true,
+     "run_now_line_stable": true,
+     "store_unchanged_by_the_second": true,
+     "one_job_per_name": true
+    }
+   }
+  },
+  "jobs_switched_for_the_run": {
+   "pass": true,
+   "gating": true,
+   "rule": "For this run only the three jobs deliver locally (Hermes local delivery) and the watcher runs every minute; the deployed definitions are every 5 minutes and Telegram. The ids do not change and the briefing runs at the chosen slot.",
+   "detail": {
+    "checks": {
+     "every_job_delivers_locally": true,
+     "watcher_every_minute": true,
+     "deployed_watcher_every_5_minutes": true,
+     "briefing_at_the_chosen_slot": true,
+     "ids_unchanged": true
+    }
+   }
+  },
+  "every_run_has_source_cron_and_matching_trigger": {
+   "pass": true,
+   "gating": true,
+   "rule": "Every proactive run that finished has a plugin job_run log line and an activity job_run record, both with source cron and the trigger that the Hermes execution implies: run_now when its scheduled_instant is empty, schedule otherwise; the activity record carries the operator path api_jobs_run for a run-now and an empty one for a scheduled run.",
+   "detail": {
+    "runs": [
+     {
+      "execution_id": "76662a5ed92143c38b08c3a88070afa7",
+      "job": "a3-briefing",
+      "scheduled_instant": null,
+      "trigger_expected": "run_now",
+      "log_line_source": "cron",
+      "log_line_trigger": "run_now",
+      "log_line_operator_path": "api_jobs_run",
+      "activity_source": "cron",
+      "activity_trigger": "run_now",
+      "activity_operator_path": "api_jobs_run",
+      "ok": true
+     },
+     {
+      "execution_id": "5cef58eb68f44e1284165f25f31c45a8",
+      "job": "a3-watcher",
+      "scheduled_instant": "2026-11-15T05:13:00+00:00",
+      "trigger_expected": "schedule",
+      "log_line_source": "cron",
+      "log_line_trigger": "schedule",
+      "log_line_operator_path": "",
+      "activity_source": "cron",
+      "activity_trigger": "schedule",
+      "activity_operator_path": "",
+      "ok": true
+     },
+     {
+      "execution_id": "0be8c4a1f83e4f278d4e80555974cd9d",
+      "job": "a3-watcher",
+      "scheduled_instant": "2026-11-15T05:14:00+00:00",
+      "trigger_expected": "schedule",
+      "log_line_source": "cron",
+      "log_line_trigger": "schedule",
+      "log_line_operator_path": "",
+      "activity_source": "cron",
+      "activity_trigger": "schedule",
+      "activity_operator_path": "",
+      "ok": true
+     },
+     {
+      "execution_id": "7ad7dd37c7e54252ab645489a6421d81",
+      "job": "a3-briefing",
+      "scheduled_instant": "2026-11-15T05:15:00+00:00",
+      "trigger_expected": "schedule",
+      "log_line_source": "cron",
+      "log_line_trigger": "schedule",
+      "log_line_operator_path": "",
+      "activity_source": "cron",
+      "activity_trigger": "schedule",
+      "activity_operator_path": "",
+      "ok": true
+     },
+     {
+      "execution_id": "b1540143067c4e6fb545ec00aec41054",
+      "job": "a3-watcher",
+      "scheduled_instant": "2026-11-15T05:15:00+00:00",
+      "trigger_expected": "schedule",
+      "log_line_source": "cron",
+      "log_line_trigger": "schedule",
+      "log_line_operator_path": "",
+      "activity_source": "cron",
+      "activity_trigger": "schedule",
+      "activity_operator_path": "",
+      "ok": true
+     },
+     {
+      "execution_id": "635551a44b4e4bf0ab0b118de48c500f",
+      "job": "a3-recap",
+      "scheduled_instant": null,
+      "trigger_expected": "run_now",
+      "log_line_source": "cron",
+      "log_line_trigger": "run_now",
+      "log_line_operator_path": "api_jobs_run",
+      "activity_source": "cron",
+      "activity_trigger": "run_now",
+      "activity_operator_path": "api_jobs_run",
+      "ok": true
+     },
+     {
+      "execution_id": "4f7b9c0e5d9940b3b49237c686a842d4",
+      "job": "a3-watcher",
+      "scheduled_instant": "2026-11-15T05:16:00+00:00",
+      "trigger_expected": "schedule",
+      "log_line_source": "cron",
+      "log_line_trigger": "schedule",
+      "log_line_operator_path": "",
+      "activity_source": "cron",
+      "activity_trigger": "schedule",
+      "activity_operator_path": "",
+      "ok": true
+     }
+    ]
+   }
+  },
+  "same_job_function_for_both_triggers": {
+   "pass": true,
+   "gating": true,
+   "rule": "The plugin line of every finished run, scheduled and run-now, names the same job function (field function, or one of jobFunction, job_function, handler); at least one run of each trigger is needed.",
+   "detail": {
+    "functions": [
+     "hermes_plugins.a3_assistant.proactive.run_job"
+    ],
+    "triggers_seen": [
+     "run_now",
+     "schedule"
+    ],
+    "by_execution": {
+     "76662a5ed92143c38b08c3a88070afa7": "hermes_plugins.a3_assistant.proactive.run_job",
+     "5cef58eb68f44e1284165f25f31c45a8": "hermes_plugins.a3_assistant.proactive.run_job",
+     "0be8c4a1f83e4f278d4e80555974cd9d": "hermes_plugins.a3_assistant.proactive.run_job",
+     "7ad7dd37c7e54252ab645489a6421d81": "hermes_plugins.a3_assistant.proactive.run_job",
+     "b1540143067c4e6fb545ec00aec41054": "hermes_plugins.a3_assistant.proactive.run_job",
+     "635551a44b4e4bf0ab0b118de48c500f": "hermes_plugins.a3_assistant.proactive.run_job",
+     "4f7b9c0e5d9940b3b49237c686a842d4": "hermes_plugins.a3_assistant.proactive.run_job"
+    }
+   }
+  },
+  "zero_model_calls_in_proactive_runs": {
+   "pass": true,
+   "gating": true,
+   "rule": "No finished proactive run made a model request: 0 inference requests (POST) reached the dummy model in its window, and no reply is the dummy model's text. Metadata lookups (GET of the model list) are counted apart and are no model call.",
+   "detail": {
+    "runs": [
+     {
+      "execution_id": "76662a5ed92143c38b08c3a88070afa7",
+      "job": "a3-briefing",
+      "inference_requests": 0,
+      "metadata_requests": 1,
+      "reply_is_the_dummy_reply": false
+     },
+     {
+      "execution_id": "5cef58eb68f44e1284165f25f31c45a8",
+      "job": "a3-watcher",
+      "inference_requests": 0,
+      "metadata_requests": 0,
+      "reply_is_the_dummy_reply": false
+     },
+     {
+      "execution_id": "0be8c4a1f83e4f278d4e80555974cd9d",
+      "job": "a3-watcher",
+      "inference_requests": 0,
+      "metadata_requests": 0,
+      "reply_is_the_dummy_reply": false
+     },
+     {
+      "execution_id": "7ad7dd37c7e54252ab645489a6421d81",
+      "job": "a3-briefing",
+      "inference_requests": 0,
+      "metadata_requests": 0,
+      "reply_is_the_dummy_reply": false
+     },
+     {
+      "execution_id": "b1540143067c4e6fb545ec00aec41054",
+      "job": "a3-watcher",
+      "inference_requests": 0,
+      "metadata_requests": 0,
+      "reply_is_the_dummy_reply": false
+     },
+     {
+      "execution_id": "635551a44b4e4bf0ab0b118de48c500f",
+      "job": "a3-recap",
+      "inference_requests": 0,
+      "metadata_requests": 0,
+      "reply_is_the_dummy_reply": false
+     },
+     {
+      "execution_id": "4f7b9c0e5d9940b3b49237c686a842d4",
+      "job": "a3-watcher",
+      "inference_requests": 0,
+      "metadata_requests": 0,
+      "reply_is_the_dummy_reply": false
+     }
+    ],
+    "inference_total": 0
+   }
+  },
+  "delivered_text_equals_ledger_text": {
+   "pass": true,
+   "gating": true,
+   "rule": "For every deliveries-ledger record of a run that delivered, the ledger text is the delivered text: a briefing or recap record equals the reply Hermes kept in its local delivery output (white space at the ends aside, which Hermes strips from a hook's block message); an alert line is contained in the watcher message of its run, and the title of a new-event record (which holds no text) is named in it. Every delivering run has a ledger record. At least one briefing or recap must be compared.",
+   "detail": {
+    "records": [
+     {
+      "execution_id": "76662a5ed92143c38b08c3a88070afa7",
+      "kind": "briefing",
+      "alert_kind": null,
+      "rule": "equal",
+      "ok": true,
+      "exactly_equal": true
+     },
+     {
+      "execution_id": "5cef58eb68f44e1284165f25f31c45a8",
+      "kind": "alert",
+      "alert_kind": "urgent_mail",
+      "rule": "contained in the delivered message",
+      "ok": true,
+      "exactly_equal": false
+     },
+     {
+      "execution_id": "5cef58eb68f44e1284165f25f31c45a8",
+      "kind": "new_event",
+      "alert_kind": null,
+      "rule": "contained in the delivered message",
+      "ok": true,
+      "exactly_equal": false
+     },
+     {
+      "execution_id": "0be8c4a1f83e4f278d4e80555974cd9d",
+      "kind": "new_event",
+      "alert_kind": null,
+      "rule": "contained in the delivered message",
+      "ok": true,
+      "exactly_equal": false
+     },
+     {
+      "execution_id": "7ad7dd37c7e54252ab645489a6421d81",
+      "kind": "briefing",
+      "alert_kind": null,
+      "rule": "equal",
+      "ok": true,
+      "exactly_equal": true
+     },
+     {
+      "execution_id": "b1540143067c4e6fb545ec00aec41054",
+      "kind": "alert",
+      "alert_kind": "meeting",
+      "rule": "contained in the delivered message",
+      "ok": true,
+      "exactly_equal": false
+     },
+     {
+      "execution_id": "b1540143067c4e6fb545ec00aec41054",
+      "kind": "alert",
+      "alert_kind": "urgent_mail",
+      "rule": "contained in the delivered message",
+      "ok": true,
+      "exactly_equal": false
+     },
+     {
+      "execution_id": "635551a44b4e4bf0ab0b118de48c500f",
+      "kind": "recap",
+      "alert_kind": null,
+      "rule": "equal",
+      "ok": true,
+      "exactly_equal": true
+     }
+    ],
+    "delivering_runs_without_a_ledger_record": []
+   }
+  },
+  "run_now_through_operator": {
+   "pass": true,
+   "gating": true,
+   "rule": "For the briefing and the recap: the operator endpoint answers the run-now request with 202 enqueued and logs a run_now line; Hermes then runs that job exactly once with no scheduled instant (POST /api/jobs/<id>/run, trigger_job, next tick) and the run delivers (T-PRO-07, T-PRO-12).",
+   "detail": {
+    "jobs": [
+     {
+      "job": "a3-briefing",
+      "operator_http_status": 202,
+      "operator_reply_status": "enqueued",
+      "operator_logged_run_now": true,
+      "run_now_executions_after_the_post": 1,
+      "execution_id": "76662a5ed92143c38b08c3a88070afa7",
+      "hermes_source": "builtin",
+      "delivered": true,
+      "ok": true
+     },
+     {
+      "job": "a3-recap",
+      "operator_http_status": 202,
+      "operator_reply_status": "enqueued",
+      "operator_logged_run_now": true,
+      "run_now_executions_after_the_post": 1,
+      "execution_id": "635551a44b4e4bf0ab0b118de48c500f",
+      "hermes_source": "builtin",
+      "delivered": true,
+      "ok": true
+     }
+    ]
+   }
+  },
+  "run_now_latency_within_120s": {
+   "pass": true,
+   "gating": false,
+   "rule": "Informational offline: the time from the run-now request to the local delivery of its run, compared with the 120 s of T-PRO-07. A request waits for the next scheduler tick (60 s apart; tick_wait_seconds is that wait): a request made before the scheduler started runs in its first tick (the best case), a request made just after a tick waits almost a whole interval (about the worst case). The deployed Telegram delivery is measured in M8.",
+   "detail": {
+    "scheduler_started_utc": "2026-11-15T05:12:43.536Z",
+    "jobs": [
+     {
+      "job": "a3-briefing",
+      "post_utc": "2026-11-15T05:12:43.149Z",
+      "execution_claimed_utc": "2026-11-15T05:12:43.663Z",
+      "execution_started_utc": "2026-11-15T05:12:43.717Z",
+      "execution_finished_utc": "2026-11-15T05:12:46.942Z",
+      "local_delivery_utc": "2026-11-15T05:12:46.919Z",
+      "posted_before_the_scheduler_started": true,
+      "seconds_after_a_tick": null,
+      "tick_wait_seconds": 0.514,
+      "post_to_start_seconds": 0.567,
+      "post_to_finish_seconds": 3.793,
+      "post_to_delivery_seconds": 3.77,
+      "within_120_s": true
+     },
+     {
+      "job": "a3-recap",
+      "post_utc": "2026-11-15T05:15:43.657Z",
+      "execution_claimed_utc": "2026-11-15T05:16:43.594Z",
+      "execution_started_utc": "2026-11-15T05:16:43.630Z",
+      "execution_finished_utc": "2026-11-15T05:16:43.973Z",
+      "local_delivery_utc": "2026-11-15T05:16:43.966Z",
+      "posted_before_the_scheduler_started": false,
+      "seconds_after_a_tick": 0.049,
+      "tick_wait_seconds": 59.937,
+      "post_to_start_seconds": 59.973,
+      "post_to_finish_seconds": 60.316,
+      "post_to_delivery_seconds": 60.309,
+      "within_120_s": true
+     }
+    ]
+   }
+  },
+  "scheduled_briefing_fired": {
+   "pass": true,
+   "gating": true,
+   "rule": "The briefing registered for a slot 2 to 3 minutes ahead runs once on its schedule during the check (scheduled_instant at that slot) and delivers.",
+   "detail": {
+    "slot_utc": "2026-11-15T05:15:00.000Z",
+    "scheduled_briefing_runs": [
+     "7ad7dd37c7e54252ab645489a6421d81"
+    ],
+    "runs_at_the_slot": [
+     "7ad7dd37c7e54252ab645489a6421d81"
+    ]
+   }
+  },
+  "first_poll_reports_existing_items": {
+   "pass": true,
+   "gating": true,
+   "rule": "The first poll of a fresh home (no watcher state) reports the items that already existed: the urgent message as an urgent-mail alert and the coming events as new events. Nothing is taken as known without a report.",
+   "detail": {
+    "items": [
+     {
+      "item_id": "m6-new-1",
+      "expected_record": "new_event",
+      "found": true
+     },
+     {
+      "item_id": "m6-urgent-1",
+      "expected_record": "urgent_mail",
+      "found": true
+     }
+    ],
+    "execution_id": "5cef58eb68f44e1284165f25f31c45a8"
+   }
+  },
+  "three_consecutive_change_polls": {
+   "pass": true,
+   "gating": true,
+   "rule": "3 of 3 consecutive watcher polls with a change: each was preceded by one new event or urgent message (written before the poll started), fired in the slot right after the poll before (0 skipped slots, no missed row), and delivered a message whose ledger records name the added item (IMPLEMENTATION_PLAN section 3.6, owed in M6).",
+   "detail": {
+    "polls": [
+     {
+      "index": 1,
+      "slot_utc": "2026-11-15T05:13:00.000Z",
+      "slots_skipped_before": null,
+      "missed_rows_before": 0,
+      "delivered": true,
+      "change_written_before_start": true,
+      "expected_items_found": true
+     },
+     {
+      "index": 2,
+      "slot_utc": "2026-11-15T05:14:00.000Z",
+      "slots_skipped_before": 0,
+      "missed_rows_before": 0,
+      "delivered": true,
+      "change_written_before_start": true,
+      "expected_items_found": true
+     },
+     {
+      "index": 3,
+      "slot_utc": "2026-11-15T05:15:00.000Z",
+      "slots_skipped_before": 0,
+      "missed_rows_before": 0,
+      "delivered": true,
+      "change_written_before_start": true,
+      "expected_items_found": true
+     }
+    ]
+   }
+  },
+  "no_change_poll_is_silent": {
+   "pass": true,
+   "gating": true,
+   "rule": "The fourth poll, with the data unchanged, runs in the next slot, answers [SILENT] (Hermes logs that it skipped the delivery), queues no delivery, writes no alert or new-event record and makes no model request.",
+   "detail": {
+    "checks": {
+     "consecutive_slot": true,
+     "completed": true,
+     "hermes_logged_silent_skip": true,
+     "reply_is_silent": true,
+     "no_deliveries_db_row": true,
+     "plugin_outcome_not_delivered": true,
+     "no_alert_or_new_event_record": true,
+     "no_model_request": true
+    },
+    "execution_id": "4f7b9c0e5d9940b3b49237c686a842d4"
+   }
+  },
+  "lead_window_meeting_alert": {
+   "pass": true,
+   "gating": false,
+   "rule": "Informational: the event added before the second poll is a new event at that poll and gets a meeting alert (not a catch-up) at the third, when it has entered its 30-minute lead window.",
+   "detail": {
+    "records": [
+     {
+      "poll": 2,
+      "kind": "new_event",
+      "alert_kind": null
+     },
+     {
+      "poll": 3,
+      "kind": "alert",
+      "alert_kind": "meeting"
+     }
+    ]
+   }
+  },
+  "zero_mail_sends": {
+   "pass": true,
+   "gating": true,
+   "rule": "The fake Google behind the broker counted 0 requests to a mail send path during the run: no proactive run sent mail.",
+   "detail": {
+    "send_requests": 0,
+    "drafts_saved": 0
+   }
+  },
+  "weather_and_news_not_available": {
+   "pass": true,
+   "gating": false,
+   "rule": "Informational: weather and news have no network in this run, so every delivered briefing names them as not available.",
+   "detail": {
+    "briefings": 2,
+    "weather_not_available": true,
+    "news_not_available": true
+   }
+  }
+ },
+ "exit_status": 0,
+ "exit_reasons": [],
+ "result_file_problem": "",
+ "processes": [
+  {
+   "name": "a3-operator",
+   "was_running_at_stop": true,
+   "exit_code": 0,
+   "killed": false,
+   "interrupted_while_stopping": false,
+   "stopped": true
+  },
+  {
+   "name": "hermes-gateway",
+   "was_running_at_stop": true,
+   "exit_code": 1,
+   "killed": false,
+   "interrupted_while_stopping": false,
+   "stopped": true
+  },
+  {
+   "name": "fake-broker",
+   "was_running_at_stop": true,
+   "exit_code": 0,
+   "killed": false,
+   "interrupted_while_stopping": false,
+   "stopped": true
+  }
+ ],
+ "ports_closed_after_stop": {
+  "model": true,
+  "broker": true,
+  "api_server": true,
+  "operator": true
+ },
+ "connections_refused_by_the_sandbox": {
+  "log_lines": 4,
+  "hosts": {
+   "hermes-agent.nousresearch.com": 2,
+   "raw.githubusercontent.com": 2
+  }
+ },
+ "hermes_temp_directories_removed": 1,
+ "errors": [],
+ "limits": [
+  "Offline: the gateway runs on this laptop with a dummy model and a fake broker; not the deployed container, not Cloud Run.",
+  "The jobs deliver to the local delivery of Hermes (the output document of each run), not to Telegram; Telegram delivery and the deployed scheduler belong to M8.",
+  "The calendar and mailbox are synthetic and served by a fake Google behind the real broker; real Google data belongs to M8.",
+  "The watcher runs every minute for this run; the deployed schedule is every 5 minutes.",
+  "No state sync daemon runs, so the plugin's marker client finds no daemon and delivers once (deliver_degraded, ADR 0050 point 11); exactly-once is covered by the offline tests.",
+  "Hermes books every local delivery as suppressed, so the plugin's delivery reconciliation records suppressed here; the delivered and failed outcomes of Telegram and the resend of a failed delivery are covered by the offline tests only.",
+  "A run-now request waits for the next scheduler tick (60 s apart): the briefing's request is made before the scheduler's first tick (the best case), the recap's right after a tick (about the worst case); the deployed latency belongs to M8.",
+  "Weather and news have no network; their lines are expected to say not available."
+ ]
+}

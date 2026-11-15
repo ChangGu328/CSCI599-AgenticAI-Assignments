@@ -1,0 +1,167 @@
+{
+  "milestone": "M6",
+  "what": "Checks run before the push of the M6 branch (ADR 0062 point 3): the T-DOC-03 commands under the project interpreter, the workflow check, Gitleaks, and one run of the real-Hermes offline check on the final tree",
+  "branch": "a3/m6-proactive",
+  "head": "06d9e4c4346d3d8a086280b3cca927369cd872f7",
+  "head_note": "The test suites and the real-Hermes run used the working tree whose content became this head; this evidence file, the ADR snapshots and the events were added after them in the next commit.",
+  "run_utc": "2026-11-15",
+  "where": "owner laptop, macOS, Python 3.14.7 from the project environment",
+  "checks": {
+    "uv run --frozen ruff check .": {
+      "exit": 0,
+      "result": "All checks passed!"
+    },
+    "uv run --frozen ruff format --check .": {
+      "exit": 0,
+      "result": "283 files already formatted"
+    },
+    "uv run --frozen mypy": {
+      "exit": 0,
+      "result": "Success: no issues found in 139 source files"
+    },
+    "uv run --frozen pytest -q": {
+      "exit": 0,
+      "result": "2951 passed, 8 skipped, 202528 subtests passed in 247.36s (0:04:07)"
+    },
+    "uv run --frozen python -m unittest discover -s tests -p test_*.py": {
+      "exit": 0,
+      "result": "Ran 2959 tests in 240.124s OK (skipped=8)"
+    },
+    "python3 scripts/workflow.py check --no-record (after workflow.py status)": {
+      "exit": 0,
+      "result": "passed, 0 issues"
+    },
+    "gitleaks 8.30.1 git, repository configuration, all refs, path assignment3": {
+      "exit": 0,
+      "result": "133 commits scanned; scanned ~8511455 bytes (8.51 MB) in 1.06s; no leaks found"
+    },
+    "gitleaks 8.30.1 dir, git archive of the head plus the run result file": {
+      "exit": 0,
+      "result": "scanned ~8414577 bytes (8.41 MB) in 1.05s; no leaks found"
+    },
+    "ASCII check of every changed or new file (Python isascii)": {
+      "exit": 0,
+      "result": "59 files, 0 with non-ASCII bytes"
+    }
+  },
+  "real_hermes_check": {
+    "script": "scripts/m6_cron_check.py",
+    "run_doc": "deploy/m6-cron-check-run.md",
+    "result_file": [
+      {
+        "path": "planning/evidence/m6-cron-check-result-20261115.json",
+        "sha256": "321703a3ab3453927fdc82941feacd9a694bd3e50dd46b828e97eaf201db0264"
+      }
+    ],
+    "started_utc": "2026-11-15T05:12:37.331Z",
+    "finished_utc": "2026-11-15T05:16:45.413Z",
+    "exit_status": 0,
+    "hermes_version_line": "Hermes Agent v0.22.7 (2026.9.24) - stable - local b200f5bc60e3",
+    "sandbox": "on",
+    "git_of_the_run": "d6a9d71 on a3/m6-proactive with the M6 changes not yet committed (the result says dirty); the plugin, registration and script content equals the head above",
+    "verdicts": {
+      "registration_idempotent": {
+        "pass": true,
+        "gating": true
+      },
+      "jobs_switched_for_the_run": {
+        "pass": true,
+        "gating": true
+      },
+      "every_run_has_source_cron_and_matching_trigger": {
+        "pass": true,
+        "gating": true
+      },
+      "same_job_function_for_both_triggers": {
+        "pass": true,
+        "gating": true
+      },
+      "zero_model_calls_in_proactive_runs": {
+        "pass": true,
+        "gating": true
+      },
+      "delivered_text_equals_ledger_text": {
+        "pass": true,
+        "gating": true
+      },
+      "run_now_through_operator": {
+        "pass": true,
+        "gating": true
+      },
+      "run_now_latency_within_120s": {
+        "pass": true,
+        "gating": false
+      },
+      "scheduled_briefing_fired": {
+        "pass": true,
+        "gating": true
+      },
+      "first_poll_reports_existing_items": {
+        "pass": true,
+        "gating": true
+      },
+      "three_consecutive_change_polls": {
+        "pass": true,
+        "gating": true
+      },
+      "no_change_poll_is_silent": {
+        "pass": true,
+        "gating": true
+      },
+      "lead_window_meeting_alert": {
+        "pass": true,
+        "gating": false
+      },
+      "zero_mail_sends": {
+        "pass": true,
+        "gating": true
+      },
+      "weather_and_news_not_available": {
+        "pass": true,
+        "gating": false
+      }
+    },
+    "gating_passed": 12,
+    "gating_total": 12,
+    "informational_passed": 3,
+    "proactive_runs": 7,
+    "model_inference_requests_total": 0,
+    "run_now_seconds_from_request_to_local_delivery": {
+      "a3-briefing": 3.77,
+      "a3-recap": 60.309
+    },
+    "stored_tool_lists": "enabled_toolsets is [] for a3-briefing, a3-recap and a3-watcher in cron/jobs.json of the throwaway Hermes home after the run (read directly; the registration change of ADR 0060 point 1)",
+    "earlier_runs": "Four earlier runs of the check passed all 15 verdicts on earlier states of the tree (started 2026-11-15T02:09Z, 02:24Z, 02:40Z and 04:30Z); their result files stayed outside the repository."
+  },
+  "review": "Round 1: four adversarial reviewers (exactly once, security, coverage, Hermes integration) reported 37 findings on the integrated tree; a fix agent handled all of them: 31 fixed with regression tests (some found by more than one reviewer), 3 documentation items and 3 split between a fix and documentation. Round 2 was stopped before it reported, by the owner's instruction (ADR 0062); its half-made edit of scripts/m6_cron_check.py was replaced by the last complete version.",
+  "merge_outcomes_of_earlier_work": [
+    {
+      "pull_request": 55,
+      "branch": "a3/m4-security",
+      "head": "05d0cb80e65f86ad8c72818c3ce761000c37830d",
+      "merge_commit": "00626f9496e9b233a9d650cc71ec4c08e325c11b",
+      "merged_utc": "2026-11-14T22:09:02Z",
+      "ci_runs_on_the_head": [
+        43644977833,
+        43644974298
+      ],
+      "ci_conclusion": "success"
+    },
+    {
+      "pull_request": 56,
+      "branch": "a3/ci-time-limit",
+      "head": "8d1fc92424b697699b4ec9bff591681607f1e6a0",
+      "merge_commit": "5f60a0caa60a858742ba3eaeec906d3b5a0c0d5e",
+      "merged_utc": "2026-11-14T21:44:01Z",
+      "ci_runs_on_the_head": [
+        43643397264
+      ],
+      "ci_conclusion": "success"
+    }
+  ],
+  "notes": [
+    "The system python3 of the laptop is 3.13.7, which the project does not support (requires-python >=3.14,<3.15); unittest was run with the project interpreter, as CI does. Under 3.13 one operator test, tests/test_run_now_security.py RequestSizeAndTimeTest.test_a_request_line_without_a_version_gets_the_json_reply_and_one_line, fails in 4 subtests (run on 2026-11-15); the reviewers saw it fail the same way on a git archive of the branch head before the M6 changes (main 00626f9 plus one prompt record), it is outside M6, and a separate task was proposed.",
+    "Every proactive run of the real-Hermes check delivered in degraded mode, because no marker daemon runs there; the catch-ups and the sweep are tested offline against the real M5 marker service (tests/proactive/test_jobs.py, tests/proactive/test_reconcile.py).",
+    "Under local delivery Hermes books every delivered run as suppressed; the delivered and failed outcomes are tested offline only."
+  ]
+}
