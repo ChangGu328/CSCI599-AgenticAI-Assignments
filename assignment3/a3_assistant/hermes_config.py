@@ -29,6 +29,10 @@ PLATFORMS: tuple[str, ...] = ("cli", "api_server", "telegram", "cron")
 # imported by a start supervisor without loading the tool modules. A test pins the equality.
 PLUGIN_TOOLSET = "a3_assistant"
 PLUGIN_NAME = "a3_assistant"
+# The memory source plugin (ADR 0051), approved for the deployment by ADR 0071 point 3. Its
+# one tool, ``memory_sources``, only reads. Kept literal like the names above.
+MEMORY_PLUGIN = "a3_memory"
+MEMORY_TOOLSET = "a3_memory"
 
 # Sentinel entry of a platform row or a per-job cron list that switches every MCP server off
 # for it (hermes_cli/tools_config.py:746-747, cron/scheduler.py:443-444). Without it every
@@ -277,7 +281,7 @@ ALLOWED_DELIVER_PLATFORMS: tuple[str, ...] = ("telegram",)
 APPROVED_CRON_SCRIPTS: tuple[str, ...] = ()
 
 # The plugins ``plugins.enabled`` may list.
-APPROVED_PLUGINS: tuple[str, ...] = (PLUGIN_NAME,)
+APPROVED_PLUGINS: tuple[str, ...] = (PLUGIN_NAME, MEMORY_PLUGIN)
 
 # The zone of the Hermes scheduler and of its own times (M6, T-PRO-06 "scheduler timezone is
 # set explicitly"). Equal to the default of A3_TIMEZONE (calendar_tools.DEFAULT_TIMEZONE)
@@ -386,10 +390,16 @@ def platform_name(key: object) -> str:
 
 
 def approved_toolsets(platform: str) -> tuple[str, ...]:
-    """The toolsets a row for ``platform`` may name, without the MCP sentinel."""
+    """The toolsets a row for ``platform`` may name, without the MCP sentinel.
+
+    The built-in toolsets and the assistant toolset of ``ALLOWED_TOOLSETS``, then the
+    memory source toolset (ADR 0071 point 3).
+    """
     if platform in _NO_CLARIFY_PLATFORMS:
-        return tuple(name for name in ALLOWED_TOOLSETS if name != "clarify")
-    return ALLOWED_TOOLSETS
+        names = tuple(name for name in ALLOWED_TOOLSETS if name != "clarify")
+    else:
+        names = ALLOWED_TOOLSETS
+    return (*names, MEMORY_TOOLSET)
 
 
 def platform_row(platform: str) -> list[str]:
