@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-adr-snapshot-0081-m8-questions-for-the-owner-20261115.md",
+      "sha256": "07fe998a4d9e3f588334b209ab4792552433cb1c0484a4b7faaff68bffa34dbd"
+    }
+  ],
+  "git_commit": "550e9494f4dbadf96f7368a586d494d30af53289",
+  "id": "01794732529278077000-9726099f9e9b",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0081 (proposed, open): one batch of 19 M8 questions for the owner (go-ahead and cost, schedule, ADR 0035 owner decisions NEW-A to NEW-L, recording-conditions rerun, Tailscale check, destructive drills, kill drill, Google renewal, seeds, regrade date, C8, held-out runner, second cloud model, readings)",
+  "timestamp_utc": "2026-11-15T08:48:49.278130+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-held-out-seal-20261115.json",
+      "sha256": "af1a3767db092a9831401da132384d14cd0fc21d745c206f1b06351bdf876dbf"
+    }
+  ],
+  "git_commit": "550e9494f4dbadf96f7368a586d494d30af53289",
+  "id": "01794732506163303000-d1f2f3c47e34",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "T-SUB-09: held-out suite sealed 2026-11-15T08:03:08Z, SHA-256 a6c4ed0cf468b7cef53299f9dbfd35ceaab45abd1620f29406324430327679ce recorded before the first run (relayed, not recomputed; suite not opened); 97 tasks; independence caveat disclosed, owner acceptance open",
+  "timestamp_utc": "2026-11-15T08:48:26.163336+00:00"
+}

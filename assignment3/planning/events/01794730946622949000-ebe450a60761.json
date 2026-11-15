@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-15T082208Z-coordinator-allows-registering-m8-tools-in-send-path-scan.md",
+      "sha256": "1060d7c48a07f914e202c94cb07e0af0c0ee62b917eda794427b050c22fbda89"
+    }
+  ],
+  "git_commit": "550e9494f4dbadf96f7368a586d494d30af53289",
+  "id": "01794730946622949000-ebe450a60761",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Coordinator (not the owner) allows an append-only registration of the six M8 developer tools in tests/security/test_only_send_path.py, in its own commit, with recorded grading risk",
+  "timestamp_utc": "2026-11-15T08:22:26.622969+00:00"
+}

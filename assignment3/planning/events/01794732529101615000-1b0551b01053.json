@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-adr-snapshot-0080-m8-preparation-design-20261115.md",
+      "sha256": "de25908e83512fa3720f65470607775454154e8039610402735702b8ef5cf003"
+    }
+  ],
+  "git_commit": "550e9494f4dbadf96f7368a586d494d30af53289",
+  "id": "01794732529101615000-1b0551b01053",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0080 (proposed): M8 preparation design - DRY_RUN tools under scripts/m8_*.py, one target per invocation, no waits inside loops, keys from the environment only, operator-judged behaviours, relayed M7 interfaces in named constants",
+  "timestamp_utc": "2026-11-15T08:48:49.101702+00:00"
+}
