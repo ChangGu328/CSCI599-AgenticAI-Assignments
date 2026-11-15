@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-15T085814Z-owner-window-first-and-no-rerun.md",
+      "sha256": "0e5baf77d48760ce2e3d5e5180830330faf4b0bb23681e23d4fbb208f9ea208c"
+    }
+  ],
+  "git_commit": "b23754208b6896f0ff6c34abd54af95beda74e84",
+  "id": "01794733117048898000-b35099577082",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner pre-approved all operations, adopted every recommendation, and required the 48-hour window to start first and to be valid on its first run; read as: show the planned restart, a scheduled delivery, the heartbeat and the memory headroom on the instance before the start",
+  "timestamp_utc": "2026-11-15T08:58:37.048915+00:00"
+}
