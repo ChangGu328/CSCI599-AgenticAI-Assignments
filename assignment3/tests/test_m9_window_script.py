@@ -1398,6 +1398,36 @@ class ExportTests(unittest.TestCase):
             with self.assertRaises(m9.Refused):
                 self.export(root, window_fixture(self.since, self.until))
 
+    def test_reconciliation_reads_the_clock_once(self) -> None:
+        """The recorded time and the file name come from one reading, even when the clock
+        moves on between calls."""
+        with temp_root() as root:
+            self.assertEqual(self.export(root, window_fixture(self.since, self.until))[0], 0)
+            ticks = iter(range(100))
+
+            def ticking() -> datetime:
+                return self.until + timedelta(minutes=20, seconds=next(ticks))
+
+            _, out, _ = quiet(
+                lambda: m9.reconcile_command(
+                    root,
+                    ".artifacts/m9/export-20261115T113057Z",
+                    177.0,
+                    180.0,
+                    ".artifacts/m9/x",
+                    ticking,
+                )
+            )
+            written = sorted(
+                (root / ".artifacts" / "m9" / "x").glob("m9-window-reconciliation-*.json")
+            )
+            self.assertEqual(
+                [path.name for path in written], ["m9-window-reconciliation-20261115T114057Z.json"]
+            )
+            report = json.loads(written[0].read_text(encoding="ascii"))
+            self.assertEqual(report["reconciled_utc"], "2026-11-15T11:40:57Z")
+            self.assertIn(".artifacts/m9/x/m9-window-reconciliation-20261115T114057Z.json", out)
+
     def test_reconcile_of_the_export(self) -> None:
         with temp_root() as root:
             fake = window_fixture(self.since, self.until)

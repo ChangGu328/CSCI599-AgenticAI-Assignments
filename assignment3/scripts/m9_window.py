@@ -2851,6 +2851,7 @@ def reconcile_command(
     for name, value in (("--planned-limit", planned_limit), ("--normal-limit", normal_limit)):
         if not 0 < value <= 600:
             raise UsageError(f"{name} must be above 0 and at most 600 seconds")
+    reconciled = clock()
     data = load_export(root, export_text)
     evidence_dir = place(root, evidence_text, (EVIDENCE_DIR, ARTIFACTS))
     recorded_start = window_start(root)
@@ -3002,7 +3003,7 @@ def reconcile_command(
         "schema": "a3-m9-window-reconciliation-v1",
         "title": "Reconciliation of the 48-hour window export against TEST_PLAN Section 13",
         "tool": f"{TOOL} reconcile",
-        "reconciled_utc": utc_text(clock()),
+        "reconciled_utc": utc_text(reconciled),
         "export": {
             "dir": data.directory,
             "summary_sha256": data.summary_sha256,
@@ -3026,7 +3027,7 @@ def reconcile_command(
         for problem in problems:
             print(f"refused to write: {problem}", file=sys.stderr)
         return EXIT_FAILED
-    path = evidence_dir / f"{RECONCILE_PREFIX}{stamp_of(clock())}.json"
+    path = evidence_dir / f"{RECONCILE_PREFIX}{stamp_of(reconciled)}.json"
     if path.exists():
         raise Refused("the reconciliation file exists already")
     write_new(path, text)
