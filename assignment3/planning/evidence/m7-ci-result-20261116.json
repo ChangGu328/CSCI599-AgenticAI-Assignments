@@ -1,0 +1,19 @@
+{
+ "schema": "a3-ci-result-v1",
+ "milestone": "M7",
+ "workflow": "Assignment 3 offline verification (.github/workflows/assignment3-offline.yml), job offline",
+ "recorded_at_utc": "2026-11-16T09:41:51Z",
+ "pull_request": "58 (branch a3/m7-deploy)",
+ "acceptance_record": "planning/evidence/m7-acceptance-20261115.json (its field ci was pending; this file records the result)",
+ "runs": [
+  {"run": 43701375825, "event": "push", "head": "9f12538", "conclusion": "failure", "cause": "the attribution test found a secret role named without the csci599-a3- prefix in the value-scan evidence copy", "fix": "5caae39 (ADR 0076 point 3)"},
+  {"run": 43701401075, "event": "pull_request", "head": "9f12538", "conclusion": "failure", "cause": "the same attribution finding, and fault cell F08 counted a transient telegram unknown line as a second failure line on a slow runner", "fix": "5caae39 (ADR 0076 point 3)"},
+  {"run": 43702493043, "event": "push", "head": "5caae39", "conclusion": "failure", "cause": "every test step passed (2990 passed, 12 skipped); the last step, the image build, stopped in install-skill.sh because the workflow gave no SKILL_TAP build argument", "fix": "branch a3/ci-image-skill-tap, commit 6c37f41 (ADR 0077)"},
+  {"run": 43702496142, "event": "pull_request", "head": "5caae39", "conclusion": "failure", "cause": "as run 43702493043", "fix": "6c37f41 (ADR 0077)"},
+  {"run": 43746259324, "event": "workflow_dispatch", "head": "6c37f41 (branch a3/ci-image-skill-tap, PR 59)", "conclusion": "success", "note": "the image step is skipped there because main has no Dockerfile; PR 59 was merged into main at 3fe1b5e on 2026-11-16"},
+  {"run": 43746486860, "event": "pull_request", "head": "b3cb534", "conclusion": "success", "note": "every step passed, including the full image build with the public skill tap; this head holds the fixes of 5caae39 and 6c37f41"},
+  {"run": 43746483870, "event": "push", "head": "b3cb534", "conclusion": "failure", "cause": "in the standalone-copy unittest step, fault cell F07's cron phase got HTTP 503 upstream_unavailable from the web server while a helper restarted (the pytest step of the same run and the pull-request run passed this cell)", "fix": "the next commit repeats the run-now request only on that 503 (no request reaches the operator's rate limit twice) and still requires 202; F07 and F08 pass locally"}
+ ],
+ "mark_condition": "ADR 0075 point 1 and ADR 0076 point 6: M7 is marked complete after CI passes on a pull-request head that holds the test fixes. Met by run 43746486860 (pull_request event, head b3cb534).",
+ "merge_condition": "PR 58 is merged with a merge commit after the workflow passes on the exact final head (ADR 0072)."
+}
