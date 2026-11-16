@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-scanner-review-20261116.json",
+      "sha256": "6aa378494490eb84ccf6d5dcebcdd33cb1dff3165be33798206b8d09d987f624"
+    }
+  ],
+  "git_commit": "9414f4ebcc3e0faa5780093d17cb93f57ec37c41",
+  "id": "01794869583609061000-76626777e506",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Scanner review: the generic-api-key finding in published commit dca1142 (synthetic event_key_sha12 fixture of the M9 tool tests) is a false positive; removed from the tree in 9414f4e; history kept; after one exact allowlist entry the CI history scan and the tree scan find nothing",
+  "timestamp_utc": "2026-11-16T22:53:03.609080+00:00"
+}
