@@ -439,6 +439,7 @@ WORKFLOW_TOOL = "scripts/workflow.py"
 LIVE_GATE_TOOL = "scripts/m4_live_gate.py"
 LIVE_GOOGLE_TOOL = "scripts/m4_live_google.py"
 CRON_CHECK_TOOL = "scripts/m6_cron_check.py"
+WINDOW_TOOL = "scripts/m9_window.py"
 DEVELOPER_TOOLS: dict[str, str] = {
     WORKFLOW_TOOL: "planning ledger tool: runs git and the check commands",
     LIVE_GATE_TOOL: (
@@ -455,6 +456,11 @@ DEVELOPER_TOOLS: dict[str, str] = {
         "pinned Hermes in a throwaway home, the real broker over a fake Google, the run-now "
         "operator endpoint and a dummy model, all on loopback; it counts the requests of the "
         "fake Google by kind and writes no send operation"
+    ),
+    WINDOW_TOOL: (
+        "owner-run window-end tool of M9 (TEST_PLAN Section 13): records the end of the "
+        "48-hour window, exports the window evidence with fixed read-only gcloud commands and "
+        "reconciles the export; it holds no broker call and writes nothing to the cloud"
     ),
 }
 # What each tool may do beyond service code. Nothing here lets a tool import a mail
@@ -482,6 +488,14 @@ TOOL_EXEMPTIONS: dict[str, dict[str, str]] = {
             "commands of a3_state"
         ),
     },
+    WINDOW_TOOL: {
+        STARTS_PROGRAMS: (
+            "runs date -u and the read-only gcloud commands of the window export (logging "
+            "read, storage ls and cat, config get-value, the instance describe with a "
+            "conditions-only format); its runner refuses any other command, and any command "
+            "without --quiet, before it starts"
+        ),
+    },
 }
 # Modules outside the standard library and the service packages that a tool may load.
 TOOL_IMPORTS: dict[str, dict[str, str]] = {
@@ -497,6 +511,12 @@ TOOL_IMPORTS: dict[str, dict[str, str]] = {
             "result file), by fixed name"
         ),
         "tests": "the labeled fake Google of tests/security/harness.py, for its broker child",
+    },
+    WINDOW_TOOL: {
+        "workflow": (
+            "reuses the ASCII and secret-shape check of the planning ledger tool (safe_text), "
+            "by fixed name, so that every file it writes passes workflow.py check"
+        ),
     },
 }
 # Hosts that only a developer tool writes.
