@@ -418,6 +418,8 @@ LOCAL_DEPENDENCY = "local_model"
 LOCAL_OK: frozenset[str] = frozenset({"ok", "starting"})
 LOCAL_RECORD_EVERY = timedelta(minutes=5)
 PENDING_DELIVERY = timedelta(minutes=30)
+# The one delivery outcome that is not final (a3_assistant/ledger.py FINAL_OUTCOMES).
+QUEUED = "queued"
 CHANGE_LINE_WINDOW = timedelta(seconds=120)
 PAUSE_SLACK = timedelta(seconds=120)
 # A job cannot start before its slot; a start computed from the log time minus the run's
@@ -2112,9 +2114,12 @@ class Ledger:
 
 
 def pair_run(run: Run, ledger: Ledger) -> dict[str, Any]:
-    """One delivered run against the deliveries ledger: exactly one delivery record."""
+    """One delivered run against the deliveries ledger: exactly one delivery record with a
+    final outcome. A ``queued`` record is not final (the ledger's own reader lets a later
+    final outcome replace it), so it neither pairs a run nor makes a duplicate."""
     records = ledger.by_execution.get(run.execution, []) if run.execution else []
-    found = ledger.deliveries_of(records, run.execution)
+    every = ledger.deliveries_of(records, run.execution)
+    found = [delivery for delivery in every if _text(delivery, "outcome") != QUEUED]
     recent = (
         ledger.snapshot_utc is not None and run.finished > ledger.snapshot_utc - PENDING_DELIVERY
     )
@@ -2123,13 +2128,14 @@ def pair_run(run: Run, ledger: Ledger) -> dict[str, Any]:
         **run.as_json(),
         "records": len(records),
         "delivery_records": len(found),
+        "queued_records": len(every) - len(found),
     }
     if ledger.snapshot_utc is not None and run.finished > ledger.snapshot_utc:
         item["status"] = "after_ledger_snapshot"
     elif not records:
         item["status"] = "pending" if recent else "no_handed_over_record"
     elif not found:
-        item["status"] = "pending" if recent else "missing_delivery_record"
+        item["status"] = "pending" if recent or every else "missing_delivery_record"
     elif len(found) > 1:
         item["status"] = "duplicate_delivery_records"
     else:
@@ -2137,8 +2143,6 @@ def pair_run(run: Run, ledger: Ledger) -> dict[str, Any]:
         item["delivery_outcome"] = outcome
         if outcome == "delivered":
             item["status"] = "paired"
-        elif outcome == "queued":
-            item["status"] = "pending"
         else:
             retried = [
                 other
@@ -2406,9 +2410,9 @@ def duplicate_report(
         if len(items) > 1
     ]
     per_execution = [
-        {"execution_id": execution, "delivery_records": len(items)}
+        {"execution_id": execution, "delivery_records": len(final)}
         for execution, items in sorted(ledger.delivery_by_execution.items())
-        if len(items) > 1
+        if len(final := [item for item in items if _text(item, "outcome") != QUEUED]) > 1
     ]
     return {
         "verdict": FAIL if duplicates or per_execution else PASS,

@@ -888,6 +888,19 @@ class DeliveryTests(unittest.TestCase):
         report = self.report([taken], ledger_lines(self.briefing(), self.delivery(["1" * 16])))
         self.assertEqual(report["slots"][0]["status"], "delivered")
 
+    def test_a_queued_record_is_not_final_and_no_duplicate(self) -> None:
+        """The ledger lets a later final outcome replace a queued one, so a queued record and
+        the final record after it pair the run once; a queued record alone is pending."""
+        queued = dict(self.delivery(["1" * 16], "queued", "a" * 16), ts="2026-11-15T16:01:00Z")
+        run_now = run("a3-briefing", self.slot + timedelta(seconds=14), "delivered", self.execution)
+        records = ledger_lines(self.briefing(), queued, self.delivery(["1" * 16]))
+        item = m9.pair_run(run_now, self.ledger(records))
+        self.assertEqual((item["status"], item["queued_records"]), ("paired", 1))
+        duplicates = m9.duplicate_report(self.ledger(records), defs().zone, self.since, self.until)
+        self.assertEqual(duplicates["verdict"], "pass")
+        alone = m9.pair_run(run_now, self.ledger(ledger_lines(self.briefing(), queued)))
+        self.assertEqual(alone["status"], "pending")
+
     def test_failed_delivery_with_a_delivered_resend(self) -> None:
         """A resend after a failed delivery is a later run (its own execution id) whose
         record names the first one in retry_of."""
