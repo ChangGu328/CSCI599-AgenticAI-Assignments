@@ -149,7 +149,19 @@ class FaultMatrixTests(unittest.TestCase):
             self.assertEqual(json.loads(body)["choices"][0]["message"]["content"], "fake reply")
             self.check_common(w, drill, "request")
             # Cron job phase: run-now through the operator endpoint, the job path of M6.
-            status, body = w.run_now()
+            # While a helper restarts (at most once per cell, checked below) the web server
+            # cannot reach the operator and answers 503 upstream_unavailable without running
+            # anything. Only that answer is repeated, so the operator's rate limit still sees
+            # one request and any other answer must be 202.
+            replies: list[tuple[int, bytes]] = []
+
+            def run_now_answered() -> bool:
+                replies.append(w.run_now())
+                status, body = replies[-1]
+                return not (status == 503 and b"upstream_unavailable" in body)
+
+            self.assertTrue(w.wait_for(run_now_answered, 30), f"{drill}: {replies[-1]!r}")
+            status, body = replies[-1]
             self.assertEqual(status, 202, f"{drill}: {body[:200]!r}")
             self.check_common(w, drill, "cron")
             # Shutdown phase: SIGTERM with the failure still present.
