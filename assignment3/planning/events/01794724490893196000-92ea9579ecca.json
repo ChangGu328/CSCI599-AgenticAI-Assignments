@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "550e9494f4dbadf96f7368a586d494d30af53289",
+  "id": "01794724490893196000-92ea9579ecca",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Removed an uncommitted event (01794724028273013000-aee9654da54d) and its uncommitted evidence file m6-merge-outcome-pr57-20261115.json before any commit: the evidence held the pull-request address, which names the owner's hosting account (operator-identity finding of tests/test_synthetic_data.py). Replaced by m6-merge-outcome-of-pr57-20261115.json with the same facts",
+  "timestamp_utc": "2026-11-15T06:34:50.893215+00:00"
+}

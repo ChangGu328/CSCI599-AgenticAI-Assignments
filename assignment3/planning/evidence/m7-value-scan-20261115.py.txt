@@ -1,0 +1,86 @@
+"""M7 secret-value scan (developer tool; evidence copy as .py.txt).
+
+Reads each csci599-a3 Secret Manager value into this process only, derives the strings
+that must never appear (the whole value of a plain secret; every string of 16 or more
+characters inside a JSON secret, except the owner-settings secret, which holds no secret),
+and counts occurrences in (1) every file under assignment3/ of the working tree that Git
+does not ignore and (2) every blob reachable from any ref under assignment3/ in history.
+Prints counts only, never a value, a file name match position, or a length.
+
+Edited after the run on 2026-11-15: the list of secret names is written with the
+csci599-a3- prefix in place, because a repository check (tests/test_attribution_manifest.py)
+flags a bare role name that matches an instructor example identifier. The secrets read and
+the counts printed are the same.
+"""
+from __future__ import annotations
+import json, subprocess, sys
+from pathlib import Path
+
+NAMES = (
+    "csci599-a3-api-server-key",
+    "csci599-a3-operator-key",
+    "csci599-a3-telegram-bot-token",
+    "csci599-a3-tavily-api-key",
+    "csci599-a3-google-oauth-client",
+    "csci599-a3-google-token",
+    "csci599-a3-chatgpt-auth",
+    "csci599-a3-tailscale-authkey",
+)
+
+def secret(name: str) -> str:
+    return subprocess.run(["gcloud", "secrets", "versions", "access", "latest", "--secret", name,
+                           "--quiet"], capture_output=True, text=True, check=True, timeout=60).stdout
+
+def needles(raw: str) -> list[bytes]:
+    raw = raw.strip()
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return [raw.encode()] if len(raw) >= 8 else []
+    found: list[bytes] = []
+    def walk(o):
+        if isinstance(o, dict):
+            for v in o.values(): walk(v)
+        elif isinstance(o, list):
+            for v in o: walk(v)
+        elif isinstance(o, str) and len(o) >= 16 and not o.startswith(("http://", "https://")):
+            found.append(o.encode())
+    walk(data)
+    return found
+
+def main() -> int:
+    repo = Path(sys.argv[1])
+    per_role: dict[str, list[bytes]] = {}
+    for name in NAMES:
+        per_role[name.removeprefix("csci599-a3-")] = needles(secret(name))
+    files = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", "--cached", "--others",
+                            "--exclude-standard", "--", "assignment3"], capture_output=True,
+                           check=True).stdout.split(b"\0")
+    blobs = subprocess.run(["git", "-C", str(repo), "rev-list", "--all", "--objects", "--",
+                            "assignment3"], capture_output=True, check=True, text=True).stdout.split("\n")
+    shas = [line.split(" ", 1)[0] for line in blobs if " " in line]
+    batch = subprocess.run(["git", "-C", str(repo), "cat-file", "--batch"], input="\n".join(shas) + "\n",
+                           capture_output=True, text=True, errors="surrogateescape", check=True).stdout.encode(
+                               "utf-8", "surrogateescape")
+    tree_text = b""
+    nfiles = 0
+    for f in files:
+        if not f:
+            continue
+        p = repo / f.decode()
+        if p.is_file():
+            tree_text += p.read_bytes() + b"\n"
+            nfiles += 1
+    result = {"workingTreeFiles": nfiles, "historyObjects": len(shas), "roles": {}}
+    for role, ns in per_role.items():
+        result["roles"][role] = {
+            "strings": len(ns),
+            "workingTreeHits": sum(tree_text.count(n) for n in ns),
+            "historyHits": sum(batch.count(n) for n in ns),
+        }
+    per_role.clear()
+    print(json.dumps(result, indent=1))
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -919,7 +919,12 @@ class BaselineTests(unittest.TestCase):
             with self.subTest(platform=platform):
                 self.assertIn(manifest.TOOLSET, row)
                 self.assertIn("no_mcp", row)
-                self.assertLessEqual(set(row) - {"no_mcp"}, set(hermes_config.ALLOWED_TOOLSETS))
+                self.assertLessEqual(
+                    set(row) - {"no_mcp"},
+                    {*hermes_config.ALLOWED_TOOLSETS, hermes_config.MEMORY_TOOLSET},
+                )
+                # ADR 0071 point 3: the memory source toolset is on every platform row.
+                self.assertIn(hermes_config.MEMORY_TOOLSET, row)
                 self.assertEqual(len(row), len(set(row)))
         self.assertNotIn("clarify", baseline["platform_toolsets"]["cron"])
         self.assertNotIn("clarify", baseline["platform_toolsets"]["api_server"])
@@ -1023,8 +1028,9 @@ class BaselineTests(unittest.TestCase):
             baseline["skills"]["disabled"],
             ["himalaya", "google-workspace", "email-inbox-triage", "agentmail", "unbroker"],
         )
-        self.assertEqual(baseline["plugins"]["enabled"], ["a3_assistant"])
-        self.assertEqual(hermes_config.APPROVED_PLUGINS, ("a3_assistant",))
+        # ADR 0071 point 3 approved the memory source plugin beside the assistant.
+        self.assertEqual(baseline["plugins"]["enabled"], ["a3_assistant", "a3_memory"])
+        self.assertEqual(hermes_config.APPROVED_PLUGINS, ("a3_assistant", "a3_memory"))
         self.assertNotIn("known_plugin_toolsets", baseline)
 
     def test_the_scheduler_zone_and_the_unwrapped_cron_reply(self) -> None:
@@ -2634,9 +2640,11 @@ class MailSendPathTests(unittest.TestCase):
             pinned_fragments(),
         )
         baseline = hermes_config.security_baseline()
-        # The plugin list holds this plugin only; the hook time limit of M6 sits beside it.
+        # The plugin list holds this plugin and, since M7, the memory source plugin (ADR 0071
+        # point 3); the hook time limit of M6 sits beside it.
         self.assertEqual(
-            baseline["plugins"], {"enabled": ["a3_assistant"], "hook_callback_timeout": 30}
+            baseline["plugins"],
+            {"enabled": ["a3_assistant", "a3_memory"], "hook_callback_timeout": 30},
         )
         for extra in ("mail-plugin", "email", "a3_assistant2", 7, None, ["a3_assistant"]):
             with self.subTest(extra=repr(extra)):

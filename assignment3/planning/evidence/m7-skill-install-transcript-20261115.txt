@@ -1,0 +1,55 @@
+# M7 custom-skill install transcript (T-ADV-03; rows 125 and 126 of ADR 0035)
+# Source: Cloud Build log of the final build 86c9de00-f955-497c-a881-c7be1354ebb2 (source commit ea440a9),
+# step 1 'build', BuildKit step #23, which runs deploy/install-skill.sh in a new, empty Hermes home.
+# Extracted 2026-11-15 with gcloud logging read (every line of step #23, in order). Edits: the build-log
+# prefix removed; the owner's account name replaced by <owner> on the RUN line (the script itself already
+# prints <owner>); non-ASCII box-drawing characters and the middle dot replaced by ASCII. Nothing else
+# changed. The first command of the transcript is the Hermes version line.
+
+#23 [stage-4  9/17] RUN sh /opt/a3/install-skill.sh "<owner>/deadline-radar"
+#23 sha256:722db9b8d01b9b963d61d580e91b55b332d0de240200199adf091a86a374cac8
+#23 14.06 # UTC 2026-11-15T09:02:20Z, inside the image build, HERMES_HOME new and empty
+#23 14.06 $ /opt/hermes/.venv/bin/hermes --version
+#23 14.06 Hermes Agent v0.22.7 (2026.9.24) - upstream b200f5bc
+#23 14.06 Install directory: /opt/hermes
+#23 14.06 Install method: unknown
+#23 14.06 Python: 3.14.7
+#23 14.06 OpenAI SDK: 2.54.0
+#23 14.06 [exit 0]
+#23 14.06 $ /opt/hermes/.venv/bin/hermes skills tap list
+#23 14.06 No custom taps configured. Using default sources only.
+#23 14.06
+#23 14.06 [exit 0]
+#23 14.06 $ /opt/hermes/.venv/bin/hermes skills tap add <owner>/deadline-radar
+#23 14.06 Added tap: <owner>/deadline-radar
+#23 14.06
+#23 14.06 [exit 0]
+#23 14.06 $ /opt/hermes/.venv/bin/hermes skills install <owner>/deadline-radar/skills/deadline-radar --yes
+#23 14.06
+#23 14.06 Fetching: <owner>/deadline-radar/skills/deadline-radar
+#23 14.06 Quarantined to .hub/quarantine/deadline-radar
+#23 14.06 Running security scan...
+#23 14.06 Scan: deadline-radar (skills-sh/<owner>/deadline-radar/skills/deadline-radar/community)  Verdict: SAFE
+#23 14.06 Decision: ALLOWED - Allowed (community source, safe verdict)
+#23 14.06 Scan provenance: fresh; scanner skills-guard-v10; hash sha256:282fb3d0d63784b692a7cd4b696be075279198ef3d502115aa665296e5ae467e
+#23 14.06 Source: https://github.com/<owner>/deadline-radar/tree/8d86d7deb458652d7fbec7214393f36ca3b442a2/skills/deadline-radar; scanned 2026-11-15T09:02:31.887770+00:00; rules: none
+#23 14.06 ------------------------------------------------------------------------------------------ Upstream Metadata -------------------------------------------------------------------------------------------
+#23 14.06 | Repo: https://github.com/<owner>/deadline-radar                                                                                                                                                   |
+#23 14.06 | Detail Page: https://skills.sh/<owner>/deadline-radar/skills/deadline-radar                                                                                                                       |
+#23 14.06 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+#23 14.06 Installed: deadline-radar
+#23 14.06 Files: SKILL.md, scripts/deadline_radar.py
+#23 14.06
+#23 14.06 [exit 0]
+#23 14.06 $ /opt/hermes/.venv/bin/hermes skills list
+#23 14.06                        Installed Skills
+#23 14.06 ---------------------------------------------------------------
+#23 14.06 | Name           | Category | Source    | Trust     | Status  |
+#23 14.06 ---------------------------------------------------------------
+#23 14.06 | deadline-radar |          | skills.sh | community | enabled |
+#23 14.06 ---------------------------------------------------------------
+#23 14.06 1 hub-installed, 0 builtin, 0 local - 1 enabled, 0 disabled
+#23 14.06
+#23 14.06 [exit 0]
+#23 14.08 install-skill.sh: installed into /opt/a3/skills
+#23 DONE 14.3s

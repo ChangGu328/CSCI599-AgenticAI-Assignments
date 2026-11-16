@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-adr-snapshot-0071-m7-re-decisions-20261115.md",
+      "sha256": "6dedeab92c562eb67952fd2a923998cab5eee156dfa3ce17d653bb857c94f809"
+    }
+  ],
+  "git_commit": "60f15f8bb422a8646618961a1202ef6e2b1d4152",
+  "id": "01794728256608448000-e38814d4a748",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0071: M7 re-decisions (agent proposals adopted under ADR 0072): broker under the same non-root user (ADR 0048 point 4 stays a residual risk), Tavily key in Secret Manager and no NVIDIA secret while NIM is unbuilt (T-SEC-10 counts 7 of 7), a3_memory approved in the baseline, the T-SEC-18 scan extended with one listed program starter",
+  "timestamp_utc": "2026-11-15T07:37:36.608459+00:00"
+}

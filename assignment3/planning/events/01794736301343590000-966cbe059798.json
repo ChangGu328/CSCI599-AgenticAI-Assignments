@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-deployed-checks-20261115.json",
+      "sha256": "102675d9bb1783b4af86ed5592b44bfa9fbe67dcff5807efd328152fa6f64d69"
+    }
+  ],
+  "git_commit": "69050236cb286a9a9dfd864b6e1bc747bcf9b24f",
+  "id": "01794736301343590000-966cbe059798",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M7 deployed checks: instance, identities, final build, public URL, 8 boots, turns, run-now, planned restarts at 09:19Z and 09:37Z (heartbeat gaps 58 s and 116 s), persistence; findings: Tailscale node state not kept (new node per boot), no CPU counter in the sandbox, /health degraded because cloud_fallback is not built",
+  "timestamp_utc": "2026-11-15T09:51:41.343605+00:00"
+}

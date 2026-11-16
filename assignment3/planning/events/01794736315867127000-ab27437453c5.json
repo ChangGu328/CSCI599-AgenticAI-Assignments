@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-boot-reports-20261115.json",
+      "sha256": "e733abfb37d2a4f672fc488cf8681eefac09cdfa311368282926a8d184d95a87"
+    }
+  ],
+  "git_commit": "69050236cb286a9a9dfd864b6e1bc747bcf9b24f",
+  "id": "01794736315867127000-ab27437453c5",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M7 boot reports: isolation report, enabled plugins and state paths of all 8 M7 boots copied from Cloud Logging (T-SEC-09, T-SEC-07, T-MEM-07, T-MEM-09)",
+  "timestamp_utc": "2026-11-15T09:51:55.867144+00:00"
+}

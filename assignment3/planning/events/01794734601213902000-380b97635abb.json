@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-freeze-and-window-start-20261115.json",
+      "sha256": "5e32ccb72bd6db2e6f9c65d608470195ba1039e62cc52246085555e6c5eb55c6"
+    }
+  ],
+  "git_commit": "69050236cb286a9a9dfd864b6e1bc747bcf9b24f",
+  "id": "01794734601213902000-380b97635abb",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Froze the M7 release candidate (commit 6905023, image built from ea440a9, digest sha256:bbbe34df...) after a live planned restart (heartbeat gap 58 s), a run-now delivery and a memory recall, and started the 48-hour window at 2026-11-15T09:20:57Z with the switch at 180/37 and an external /health probe",
+  "timestamp_utc": "2026-11-15T09:23:21.213919+00:00"
+}

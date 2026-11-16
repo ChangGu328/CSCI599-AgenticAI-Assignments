@@ -288,6 +288,18 @@
   clause that ADR 0035 carries to M7 is open (the deployment and Telegram
   parts of M1 to M3). Each one passes here with stored evidence or is
   re-decided by the owner in a new ADR.
+- Marked 2026-11-15 (ADR 0075, an agent proposal adopted under the owner's
+  general approval in ADR 0072): M7 is complete with carried clauses once CI
+  passes on the pull-request head. On the frozen candidate 19 of the 38
+  exit-list items pass, 17 are partly met and 2 were not run. The open
+  clauses move unchanged to M8 and M10
+  (`planning/evidence/m7-acceptance-20261115.json`). Two cannot be fixed on
+  the graded build without voiding the 48-hour window and are disclosed
+  instead: the machine name across restarts (T-DEP-02, T-DEP-16) and the
+  6-hour CPU average (T-DEP-01). A carried clause is not a passed clause.
+  The gateway start in the first seconds of a minute (deliverable above) is
+  built: the supervisor starts the gateway at second 1, logged at every
+  boot (second 1.0 in 7 of 8 boots, 4.6 in one).
 
 ## M8 Deployed acceptance and code freeze
 

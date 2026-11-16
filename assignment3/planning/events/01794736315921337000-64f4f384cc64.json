@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-skill-install-transcript-20261115.txt",
+      "sha256": "a181df5f113c2e64ebce44cae75b3c45c86e26fe37b528328fa62ae084c184b1"
+    }
+  ],
+  "git_commit": "69050236cb286a9a9dfd864b6e1bc747bcf9b24f",
+  "id": "01794736315921337000-64f4f384cc64",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M7 custom-skill install transcript from the final build: new, empty Hermes home, first command hermes --version, skill installed from the public tap at commit 8d86d7d (T-ADV-03)",
+  "timestamp_utc": "2026-11-15T09:51:55.921358+00:00"
+}

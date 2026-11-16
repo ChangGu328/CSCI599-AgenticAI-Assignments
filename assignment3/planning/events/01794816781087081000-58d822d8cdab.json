@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-window-web-turns-day1-20261116.json",
+      "sha256": "22972341707e1baa14dbe9fba2a40946c7f24ec85a7ae923117cdab05a08eaad"
+    }
+  ],
+  "git_commit": "da9bc54cf727242e270cbc16f5512934385a0935",
+  "id": "01794816781087081000-58d822d8cdab",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Normal use, window day 1: the agent sent the scripted web UI turns W1-W4 (ADR 0078 point 1a) at 08:08-08:12Z on 2026-11-16, all HTTP 200 in 8-15 s; answers thin because no seeds are planted; W3 saved no draft (no matching message); no email sent",
+  "timestamp_utc": "2026-11-16T08:13:01.087094+00:00"
+}

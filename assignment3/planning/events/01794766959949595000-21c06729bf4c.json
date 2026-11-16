@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-window-check-20261115T1805Z.json",
+      "sha256": "a9a0aafc166f74bd570c31716624b881596d9ae6067ba8a13859fa4554efa444"
+    }
+  ],
+  "git_commit": "15c8c2cb0fc4668b4b690b909943b5c424bc8660",
+  "id": "01794766959949595000-21c06729bf4c",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Window check 18:03-18:12Z: valid so far, no void condition; one image digest in all 523 heartbeats; heartbeat gaps at most 139 s at a planned slot (limit 177 s) and 94 s otherwise (limit 180 s); incidents: maintenance pauses 16:27Z and 17:10Z, platform replacement 17:13Z with automatic recovery; briefing delivered 16:00Z; 0 duplicates; findings: job_run lines at severity ERROR, ledger route labels local turns as cloud",
+  "timestamp_utc": "2026-11-15T18:22:39.949606+00:00"
+}

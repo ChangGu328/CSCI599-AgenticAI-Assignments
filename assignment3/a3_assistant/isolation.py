@@ -174,7 +174,11 @@ def _check_platform_rows(config: Mapping[str, Any]) -> list[Finding]:
                 continue
             key = f"platform_toolsets.{_label(platform)}"
             if isinstance(row, list):
-                findings.extend(_row_findings(key, row, hermes_config.ALLOWED_TOOLSETS))
+                findings.extend(
+                    _row_findings(
+                        key, row, (*hermes_config.ALLOWED_TOOLSETS, hermes_config.MEMORY_TOOLSET)
+                    )
+                )
             else:
                 findings.append(Finding(key, "is not a list"))
     return findings

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-adr-snapshot-0073-m7-derp-path-and-fixed-sqlite-20261115.md",
+      "sha256": "624769820468f78f424ac37552ad364687763ef08218d96a0e5d00ea6e0c803f"
+    }
+  ],
+  "git_commit": "69050236cb286a9a9dfd864b6e1bc747bcf9b24f",
+  "id": "01794735206523178000-52c1d753e0c4",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0073: Tailscale traffic of the instance goes over DERP only (direct UDP lost large packets), the image links a fixed SQLite 3.53.4, a Hermes install stamp gives the version line, and the deadline store lives under plugin-data so snapshots keep it; agent proposals adopted under ADR 0072",
+  "timestamp_utc": "2026-11-15T09:33:26.523191+00:00"
+}

@@ -1,0 +1,68 @@
+{
+ "milestone": "M7",
+ "what": "Checks run once for M7 (ADR 0072 point 3): the T-DOC-03 commands under the project interpreter on the last code commits, the README-reading tests after the README edit, Gitleaks over the history, the working tree and the Cloud Build upload set, a secret-value scan of the tree and the history, and the ASCII check",
+ "branch": "a3/m7-deploy",
+ "where": "owner laptop, macOS, Python 3.14.7 from the project environment; gcloud for the build context list and the secret reads",
+ "code_commits": {
+  "b23754208b6896f0ff6c34abd54af95beda74e84": "heartbeat and resource lines (the last change of service code)",
+  "ea440a929c8f24c93f0878638d99e3f5d8a383d2": "planning records only; the image source commit of the frozen candidate",
+  "69050236cb286a9a9dfd864b6e1bc747bcf9b24f": "deploy/deploy.sh memory 2Gi, the matching line of tests/deploy/test_deploy_script.py, planning records; the freeze commit",
+  "after_the_freeze": "README, planning records and evidence only; no file under src, a3_assistant, a3_memory, profile, skills, deploy or tests"
+ },
+ "checks": {
+  "uv run --frozen ruff check . (at b237542)": {
+   "exit": 0,
+   "result": "All checks passed!"
+  },
+  "uv run --frozen ruff format --check . (at b237542)": {
+   "exit": 0,
+   "result": "319 files already formatted"
+  },
+  "uv run --frozen mypy (at b237542)": {
+   "exit": 0,
+   "result": "Success: no issues found in 161 source files"
+  },
+  "uv run --frozen pytest -q (at b237542)": {
+   "exit": 0,
+   "result": "2993 passed, 9 skipped, 202906 subtests passed in 301.44s (0:05:01)"
+  },
+  "uv run --frozen python -m unittest discover -s tests -p test_*.py (at 6905023)": {
+   "exit": 0,
+   "result": "Ran 3002 tests in 287.113s OK (skipped=9)"
+  },
+  "uv run --frozen pytest -q on the 12 test files that read the README or the manifest, after the README edit": {
+   "exit": 0,
+   "result": "393 passed, 1 skipped, 3312 subtests passed in 41.68s (the skip: tests/test_attribution_manifest.py, PROCESS_LOG.md does not exist yet)"
+  },
+  "gitleaks 8.30.1 git, assignment3/.gitleaks.toml, --log-opts '--all -- assignment3'": {
+   "exit": 0,
+   "result": "155 commits scanned; scanned ~9644594 bytes (9.64 MB); no leaks found"
+  },
+  "gitleaks 8.30.1 dir assignment3 (working tree)": {
+   "exit": 0,
+   "result": "scanned ~9326256 bytes (9.33 MB); no leaks found"
+  },
+  "gitleaks 8.30.1 dir over a copy of the Cloud Build upload set (gcloud meta list-files-for-upload)": {
+   "exit": 0,
+   "result": "108 files (0 under planning or tests); scanned ~1552415 bytes (1.55 MB); no leaks found"
+  },
+  "secret-value scan (planning/evidence/m7-value-scan-20261115.py.txt)": {
+   "exit": 0,
+   "result": "635 working-tree files and 1941 history objects under assignment3; 0 hits for the API server key, the operator key, the Telegram bot token, the Tavily key, the Google OAuth client strings, the Google refresh token, the ChatGPT sign-in strings and the Tailscale auth key. The Google token secret also holds a non-secret obtained_at_utc timestamp; its 4 hits (tree and history) are that timestamp in planning/evidence/m4-google-live-run-adr-0035-rows-20261114.json"
+  },
+  "ASCII check (Python isascii) of every file added or changed after the freeze commit, before this file's final edit": {
+   "exit": 0,
+   "result": "20 files (README, MILESTONES, ADR 0075, 4 events, 13 evidence files), 0 with non-ASCII bytes"
+  }
+ },
+ "gitleaks_binary": {
+  "version": "8.30.1",
+  "sha256": "052d18829513f92eb683b63cd15b34d845f9a7adec761fe26cd462eb3c771422",
+  "equals_pin_in": ".gitleaks.toml"
+ },
+ "ignore_files_reviewed": {
+  ".dockerignore": "allowlist: everything excluded, then Dockerfile, src, a3_assistant, a3_memory, profile, skills, deploy/hermes and deploy/install-skill.sh let back in; .env files, auth.json, tailscaled.state, google_token.json, *.pem and *.key excluded inside them",
+  ".gcloudignore": "the same allowlist plus the whole deploy directory and .gitleaks.toml (the build's own shellcheck and image-scan steps need them)"
+ },
+ "not_run_again": "ruff, format, mypy and pytest were not rerun on 6905023 or later (ADR 0072 point 3); the CI workflow runs them on the exact pull-request head"
+}

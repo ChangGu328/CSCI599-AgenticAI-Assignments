@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-15T083649Z-owner-allows-2-gib-instance-memory.md",
+      "sha256": "1a1b831145fdbac3f5b66c61d1df4282223718a8bf3dc1bdf94e0ab1dd2cf24c"
+    }
+  ],
+  "git_commit": "bc74b559fb1ab33e4e89b5bab080462d73e13589",
+  "id": "01794731821678867000-2c1ed8533d38",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner allowed the instance to use 2.0 GB; read as instance memory 2 GiB (the container disk is held in memory), to be applied with the measured reason that ADR 0012 and T-DEP-01 require",
+  "timestamp_utc": "2026-11-15T08:37:01.678883+00:00"
+}

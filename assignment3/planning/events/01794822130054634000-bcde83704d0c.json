@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M7",
+    "previous_status": "pending",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-ci-result-20261116.json",
+      "sha256": "b6c6f5e587b29ad984b11b57c2f8df0d98219f53b4c676dc0890de0ef12353c9"
+    }
+  ],
+  "git_commit": "a7f5b724f5feb636e90743c1cff96e6948aa9198",
+  "id": "01794822130054634000-bcde83704d0c",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M7 container and Cloud Run instance deployment, web UI, recovery complete with carried clauses (ADR 0075: 38 exit items, 19 pass, 17 partly met, 2 not run, each carried to M8 during or after the window or to M10; ADR 0076 point 1 carries the 6-hour CPU and memory gate to M8 and M9); CI passed on pull-request head b3cb534 (run 43746486860, including the full image build with the public skill tap of ADR 0077); the earlier failures and their test-only fixes are in the CI record; the 48-hour window started 2026-11-15T09:20:57Z on the frozen build and is valid at the checks of 2026-11-15T18:05Z and 2026-11-16T08:05Z",
+  "timestamp_utc": "2026-11-16T09:42:10.054656+00:00"
+}

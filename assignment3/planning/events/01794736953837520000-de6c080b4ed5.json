@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-15T100211Z-owner-fork-carries-6-hour-gate-and-approves-window-plan.md",
+      "sha256": "2647ffa8f9ec32e698c6033f63434f1ff9f875502ac8ae8dbb2b3c7594c2acd9"
+    }
+  ],
+  "git_commit": "9f12538fc45ca33871e8777624a546be1772b744",
+  "id": "01794736953837520000-de6c080b4ed5",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner decisions typed in a forked session (08:32Z to 08:39Z, relayed at about 10:00Z after the window started): carry the 6-hour CPU and memory gate of T-DEP-01 and the 6-hour run of T-REL-12 to M8 and M9; window first; send the fork's window plan (steps 1 to 4, D1 to D4) to the M7 session",
+  "timestamp_utc": "2026-11-15T10:02:33.837536+00:00"
+}

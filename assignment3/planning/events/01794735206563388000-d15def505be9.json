@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-adr-snapshot-0074-start-the-window-20261115.md",
+      "sha256": "a9b29e58aa42384e1fe31835d1f865e8f56210e8a9025a62b90cdd09ab1d6295"
+    }
+  ],
+  "git_commit": "69050236cb286a9a9dfd864b6e1bc747bcf9b24f",
+  "id": "01794735206563388000-d15def505be9",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0074: the 48-hour window starts on the frozen M7 candidate after a last build with the heartbeat and resource lines; the first 6 hours serve as the T-MEM-15 soak; M8 checks that need a production change move after the window; instance memory 2 GiB with the measured reason; owner priority and memory allowance in words, the method an agent proposal adopted under ADR 0072",
+  "timestamp_utc": "2026-11-15T09:33:26.563398+00:00"
+}

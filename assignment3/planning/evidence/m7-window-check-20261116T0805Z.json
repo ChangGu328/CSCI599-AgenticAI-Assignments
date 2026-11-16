@@ -1,0 +1,68 @@
+{
+ "schema": "a3-window-check-v1",
+ "milestone": "M7",
+ "what": "Second read-only check of the 48-hour window, asked by the owner. Inputs: the instance description (conditions only), one /health reply, the heartbeat objects of 2026-11-15 and 2026-11-16 in the state bucket, Cloud Logging (supervisor, router, platform, request and Cloud Run audit lines) and the newest snapshot's ledger files (counts and labels only). No operation changed the instance, its configuration, a secret, IAM, the switch or the bucket.",
+ "checked_between_utc": ["2026-11-16T08:05:11Z", "2026-11-16T08:08:30Z"],
+ "recorded_at_utc": "2026-11-16T08:09:04Z",
+ "previous_check": "planning/evidence/m7-window-check-20261115T1805Z.json",
+ "window": {"start_utc": "2026-11-15T09:20:57Z", "earliest_end_utc": "2026-11-17T09:20:57Z", "elapsed_at_check": "22 h 44 min", "remaining_to_48_h": "25 h 16 min"},
+ "verdict": "valid so far: no void condition of TEST_PLAN Section 13 observed",
+ "production_unchanged": {
+  "image_digest_in_every_heartbeat": "sha256:bbbe34dfee93183b88a413bfb7e89f8fd1788c130ef3f39910e20819aa4dbcaa (1351 of 1351 heartbeat lines)",
+  "build_id_in_every_heartbeat": "ea440a929c8f",
+  "instance_generation": "6 (observed 6)",
+  "cloud_run_audit_lines_since_2026_11_15T09_15Z": "10, all system_event Instances.ReplaceInstance without a principal: the 9 planned restarts' replacements (09:19:34Z before the start; 09:37:35Z, 12:38:10Z, 15:38:08Z, 18:37:56Z, 21:37:35Z, 00:37:43Z, 03:37:31Z, 06:37:37Z) and the platform replacement of 17:13:55Z; no update, stop, start or deploy by any principal",
+  "restart_switch_object": "{\"enabled\": true, \"interval_minutes\": 180, \"offset_minutes\": 37} (unchanged)"
+ },
+ "heartbeat": {
+  "bucket_objects_since_start": 1351,
+  "log_lines_since_start": 1351,
+  "first_utc": "2026-11-15T09:21:01Z",
+  "last_utc_at_check": "2026-11-16T08:05:26Z",
+  "largest_gaps_seconds": [
+   {"gap": 139, "at": "2026-11-15T12:37Z planned slot", "limit": 177},
+   {"gap": 121, "at": "2026-11-16T03:37Z planned slot (log lines: 120)", "limit": 177},
+   {"gap": 116, "at": "2026-11-15T09:37Z planned slot", "limit": 177},
+   {"gap": 115, "at": "2026-11-15T21:37Z planned slot", "limit": 177},
+   {"gap": 113, "at": "2026-11-16T00:37Z planned slot", "limit": 177},
+   {"gap": 112, "at": "2026-11-16T06:37Z planned slot (log lines: 111)", "limit": 177},
+   {"gap": 94, "at": "2026-11-15T17:13Z platform replacement (incident 3)", "limit": 180},
+   {"gap": 93, "at": "2026-11-15T18:37Z planned slot", "limit": 177},
+   {"gap": 83, "at": "2026-11-15T15:37Z planned slot", "limit": 177},
+   {"gap": 63, "at": "2026-11-16T02:22Z normal operation", "limit": 180}
+  ],
+  "gaps_above_177_s": 0,
+  "gaps_above_180_s": 0,
+  "boots_in_order": ["c33ecb670cae", "981fdd1b8d14", "a2502538cf65", "8af5bc3b3ae6", "7742e88c60f1", "525621fa7043", "47b85dd70469", "0447b22059da", "5c522729a6fd", "9fd817ce6dba"],
+  "dependency_states": "ok in 1335 of 1351 heartbeat lines; the other 16 are the first one or two lines after a boot (telegram starting, unknown or degraded/connecting; once local_model and tailscale starting); cloud_fallback is not_built throughout",
+  "google_token_created_field": "null in every heartbeat (no token-age report from the instance; M9, T-REL-08)"
+ },
+ "planned_restarts_since_previous_check": [
+  {"slot_utc": "2026-11-15T18:37:00Z", "shutdown_seconds": 6.866, "exit": 0, "restore_files": 17, "alignment_wait_s": 5.2, "boot_complete_utc": "2026-11-15T18:38:01Z"},
+  {"slot_utc": "2026-11-15T21:37:00Z", "shutdown_seconds": 6.862, "exit": 0, "restore_files": 17, "alignment_wait_s": 28.0, "boot_complete_utc": "2026-11-15T21:38:01Z"},
+  {"slot_utc": "2026-11-16T00:37:00Z", "shutdown_seconds": 10.985, "exit": 0, "restore_files": 17, "alignment_wait_s": 20.1, "boot_complete_utc": "2026-11-16T00:38:01Z"},
+  {"slot_utc": "2026-11-16T03:37:00Z", "shutdown_seconds": 10.527, "exit": 0, "restore_files": 17, "alignment_wait_s": 32.2, "boot_complete_utc": "2026-11-16T03:38:01Z"},
+  {"slot_utc": "2026-11-16T06:37:00Z", "shutdown_seconds": 7.226, "exit": 0, "restore_files": 17, "alignment_wait_s": 25.7, "boot_complete_utc": "2026-11-16T06:38:01Z"}
+ ],
+ "planned_restarts_in_window_total": 8,
+ "incidents_since_previous_check": [],
+ "incidents_total": "the four of the previous check (maintenance pauses 16:27Z and 17:10Z, platform replacement 17:13Z, probe 500s during the 12:37Z planned restart); since then only planned-restart probe answers: /health 503 at 2026-11-15T18:37:36Z and 2026-11-16T00:37:20Z while the container was down inside a planned restart",
+ "local_reachability": "the router reported the local model available after every boot (9 state_change lines, cause probe) and no unavailable transition; local_model ok in every heartbeat outside the first line after a boot; no laptop offline period",
+ "jobs": {
+  "a3_briefing": "1 scheduled run, 2026-11-15T16:00:14Z, delivered (items 1); next 2026-11-16T16:00:00Z",
+  "a3_recap": "1 scheduled run, 2026-11-16T02:00:12Z, delivered (items 1); delivery ledger 02:05:10Z delivered",
+  "a3_watcher": "274 scheduled runs 2026-11-15T09:21:22Z to 2026-11-16T08:05:09Z (272 silent, 2 delivered: alert 2026-11-16T01:00:11Z, new_event 07:00:09Z, each with one delivery record); intervals 226-351 s, the longer ones span the 12:37Z planned restart (330 s), the 17:13Z replacement (351 s) and the 03:37Z planned restart (345 s)",
+  "duplicate_deliveries": 0,
+  "delivery_errors_in_logs": 0
+ },
+ "normal_use_ledger_counts": {
+  "source": "activity ledger files of snapshot 20261116T080636Z (counts and labels only)",
+  "turns_since_window_start": {"telegram": 12, "web_ui": 5},
+  "turns_after_the_fixed_script_10_07_07Z": {"telegram": 8, "web_ui": 2},
+  "tools_used_in_window_turns": "email_list_unread, calendar_list_events, weather_forecast (Telegram, 2026-11-15T19:28-19:29Z); the other window turns used no tool",
+  "day_1_status": "counts met (at least 3 Telegram and 3 web UI turns); the turns were not the scripted ones, and web search, the deadline radar, memory and proactive history were not used inside day 1 at the time of the check; the agent sends the scripted web UI turns W1-W4 next (ADR 0078 point 1a)"
+ },
+ "platform_condition": "Retry True, reason WaitingForOperation, lastTransitionTime 2026-11-16T07:26:49Z (it moves about every 30 minutes; no effect seen: Running True, every dependency ok)",
+ "memory": "RSS total 503.6 MiB of 2 GiB in /health; CPU unmeasured on this build",
+ "not_checked": "the owner's Telegram chat; the second-account Telegram check"
+}
