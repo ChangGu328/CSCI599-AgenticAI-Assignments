@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-window-check-20261116T0805Z.json",
+      "sha256": "0f44835ca98643d9414af729002168991eba9c2f6872d7acbd91eed9690e2a2a"
+    }
+  ],
+  "git_commit": "da9bc54cf727242e270cbc16f5512934385a0935",
+  "id": "01794816603580623000-1e07f066292e",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Window check 2026-11-16T08:05Z: valid so far after 22 h 44 min; one image digest in all 1351 heartbeats; 8 clean planned restarts, largest gap 139 s at a planned slot (limit 177 s), 94 s otherwise (limit 180 s); no incident since the previous check; briefing and recap delivered, 274 watcher runs, 0 duplicates; local model reachable throughout; day-1 normal-use counts met but not the scripted turns",
+  "timestamp_utc": "2026-11-16T08:10:03.580647+00:00"
+}
