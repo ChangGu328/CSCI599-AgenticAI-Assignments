@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-window-calendar-seeds-20261116.json",
+      "sha256": "eb117b3f68e4c17da62f7678abc8f8bb88c29b33a5d0568608208db9593b5782"
+    }
+  ],
+  "git_commit": "67afb88f82b892b67193674b9a3f553997d656a2",
+  "id": "01794826568468143000-f09df3c238fc",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Calendar seeds of T-PRO-13 planted through web UI chat turns (normal use, ADR 0078 point 1b): 7 of 7 events exist, day 0 = 2026-11-16 Pacific; four needed an explicit confirmation and the survey day an override of the deep-work block; mail seeds still need the owner's second test sender",
+  "timestamp_utc": "2026-11-16T10:56:08.468159+00:00"
+}

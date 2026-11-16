@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M9",
+    "previous_status": "pending",
+    "status": "in_progress"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-tool-checks-20261116.json",
+      "sha256": "41516f4370359c67ec1292065e9054b727f2aa501c3cfed980dd53506f2ec5fc"
+    }
+  ],
+  "git_commit": "67afb88f82b892b67193674b9a3f553997d656a2",
+  "id": "01794826568598452000-dfceb2001fbe",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M9 in progress: the 48-hour window runs since 2026-11-15T09:20:57Z (ADR 0074); the window-end tool for the end record, export and reconciliation is built and checked (ADR 0090); the end, export, reconciliation, incident list and performance report follow at or after 2026-11-17T09:20:57Z",
+  "timestamp_utc": "2026-11-16T10:56:08.598475+00:00"
+}
