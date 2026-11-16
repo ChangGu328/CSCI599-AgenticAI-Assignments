@@ -929,7 +929,7 @@ class DeliveryTests(unittest.TestCase):
             "job": "a3-watcher",
             "trigger": "schedule",
             "alert_kind": "meeting",
-            "event_key_sha12": "a1b2c3d4e5f6",
+            "event_key_sha12": "ab" * 6,
             "retry_of": "",
             "supersedes": "",
         }
