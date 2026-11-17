@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-adr-snapshot-0090-window-end-tool-readings-20261116.md",
+      "sha256": "ed6f04c3961d17d64e9e144b48f00ebed5e2fd13edc758176f3ebacfeddcf6be"
+    }
+  ],
+  "git_commit": "67afb88f82b892b67193674b9a3f553997d656a2",
+  "id": "01794826568420810000-ee41a443ab2b",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0090: M9 window-end tool readings: the watcher is judged on its five-minute grid with catch-up within 300 s of boot_complete; configuration identity from heartbeat digest and build id plus instance audit lines; skill counting by tool name with search_web as web search; empty bucket variable refused; the end is recorded by whoever is active first at or after 2026-11-17T09:20:57Z",
+  "timestamp_utc": "2026-11-16T10:56:08.420830+00:00"
+}

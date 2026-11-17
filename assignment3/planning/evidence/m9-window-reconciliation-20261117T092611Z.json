@@ -1,0 +1,1248 @@
+{
+ "schema": "a3-m9-window-reconciliation-v1",
+ "title": "Reconciliation of the 48-hour window export against TEST_PLAN Section 13",
+ "tool": "scripts/m9_window.py reconcile",
+ "reconciled_utc": "2026-11-17T09:26:11Z",
+ "export": {
+  "dir": ".artifacts/m9/export-20261117T092509Z",
+  "summary_sha256": "b529d86d606f81cadb2acca9357d03ab69e1971bf3b8f5f8e5b15022de18cd42",
+  "files_verified_against_summary": true,
+  "since_utc": "2026-11-15T09:20:57Z",
+  "until_utc": "2026-11-17T09:25:05Z",
+  "started_utc": "2026-11-17T09:25:09Z",
+  "partial_window": false
+ },
+ "verdicts": {
+  "window_length": "pass",
+  "heartbeat_gaps": "pass",
+  "production_unchanged": "pass",
+  "jobs": "pass",
+  "incidents": "pass",
+  "local_reachability": "pass",
+  "skills": "pass",
+  "normal_use": "pass",
+  "export": "pass"
+ },
+ "window_void_conditions_seen": [],
+ "rules": {
+  "window_length": {
+   "verdict": "pass",
+   "start_utc": "2026-11-15T09:20:57Z",
+   "end_utc": "2026-11-17T09:25:05Z",
+   "end_source": "planning/evidence/m9-window-end-20261117T092505Z.json",
+   "seconds": 173048,
+   "length": "48 h 4 min 8 s",
+   "required_seconds": 172800,
+   "end_records": [
+    "planning/evidence/m9-window-end-20261117T092505Z.json"
+   ]
+  },
+  "heartbeat_gaps": {
+   "verdict": "pass",
+   "limits": {
+    "planned_restart_slot_seconds": 177.0,
+    "normal_seconds": 180.0
+   },
+   "expected_heartbeats_at_60_s": 2884,
+   "log_lines": {
+    "heartbeats": 2854,
+    "gaps": 2855,
+    "planned_restart_slots": 16,
+    "max_planned_seconds": 140.1,
+    "max_normal_seconds": 93.8,
+    "largest": [
+     {
+      "seconds": 140.1,
+      "from_utc": "2026-11-16T12:36:40.969024Z",
+      "to_utc": "2026-11-16T12:39:01.060332Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "44d3a6bd58f4",
+      "boot_after": "3c40e8924f73",
+      "edge": null
+     },
+     {
+      "seconds": 139.0,
+      "from_utc": "2026-11-15T12:36:42.055332Z",
+      "to_utc": "2026-11-15T12:39:01.065021Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "981fdd1b8d14",
+      "boot_after": "a2502538cf65",
+      "edge": null
+     },
+     {
+      "seconds": 136.7,
+      "from_utc": "2026-11-16T15:36:44.373713Z",
+      "to_utc": "2026-11-16T15:39:01.060484Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "3c40e8924f73",
+      "boot_after": "a8683b61e153",
+      "edge": null
+     },
+     {
+      "seconds": 131.9,
+      "from_utc": "2026-11-16T09:36:49.160812Z",
+      "to_utc": "2026-11-16T09:39:01.062601Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "9fd817ce6dba",
+      "boot_after": "44d3a6bd58f4",
+      "edge": null
+     },
+     {
+      "seconds": 120.8,
+      "from_utc": "2026-11-16T21:36:00.233984Z",
+      "to_utc": "2026-11-16T21:38:01.071361Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "8990162994ab",
+      "boot_after": "3db434fb5e7e",
+      "edge": null
+     },
+     {
+      "seconds": 120.3,
+      "from_utc": "2026-11-16T03:36:00.751666Z",
+      "to_utc": "2026-11-16T03:38:01.090292Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "0447b22059da",
+      "boot_after": "5c522729a6fd",
+      "edge": null
+     },
+     {
+      "seconds": 116.7,
+      "from_utc": "2026-11-17T06:36:04.364984Z",
+      "to_utc": "2026-11-17T06:38:01.062286Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "b8790879c9b6",
+      "boot_after": "0132bbc1f1c0",
+      "edge": null
+     },
+     {
+      "seconds": 116.6,
+      "from_utc": "2026-11-17T00:36:04.470767Z",
+      "to_utc": "2026-11-17T00:38:01.088582Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "3db434fb5e7e",
+      "boot_after": "4f74737b4eb2",
+      "edge": null
+     },
+     {
+      "seconds": 116.1,
+      "from_utc": "2026-11-16T18:36:05.045700Z",
+      "to_utc": "2026-11-16T18:38:01.131815Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "a8683b61e153",
+      "boot_after": "8990162994ab",
+      "edge": null
+     },
+     {
+      "seconds": 116.0,
+      "from_utc": "2026-11-15T09:36:05.086772Z",
+      "to_utc": "2026-11-15T09:38:01.048771Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "c33ecb670cae",
+      "boot_after": "981fdd1b8d14",
+      "edge": null
+     }
+    ],
+    "over_limit": []
+   },
+   "bucket_objects": {
+    "heartbeats": 2854,
+    "gaps": 2855,
+    "planned_restart_slots": 16,
+    "max_planned_seconds": 141.0,
+    "max_normal_seconds": 94.0,
+    "largest": [
+     {
+      "seconds": 141.0,
+      "from_utc": "2026-11-16T12:36:40.000000Z",
+      "to_utc": "2026-11-16T12:39:01.000000Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "44d3a6bd58f4",
+      "boot_after": "3c40e8924f73",
+      "edge": null
+     },
+     {
+      "seconds": 139.0,
+      "from_utc": "2026-11-15T12:36:42.000000Z",
+      "to_utc": "2026-11-15T12:39:01.000000Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "981fdd1b8d14",
+      "boot_after": "a2502538cf65",
+      "edge": null
+     },
+     {
+      "seconds": 137.0,
+      "from_utc": "2026-11-16T15:36:44.000000Z",
+      "to_utc": "2026-11-16T15:39:01.000000Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "3c40e8924f73",
+      "boot_after": "a8683b61e153",
+      "edge": null
+     },
+     {
+      "seconds": 132.0,
+      "from_utc": "2026-11-16T09:36:49.000000Z",
+      "to_utc": "2026-11-16T09:39:01.000000Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "9fd817ce6dba",
+      "boot_after": "44d3a6bd58f4",
+      "edge": null
+     },
+     {
+      "seconds": 121.0,
+      "from_utc": "2026-11-16T03:36:00.000000Z",
+      "to_utc": "2026-11-16T03:38:01.000000Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "0447b22059da",
+      "boot_after": "5c522729a6fd",
+      "edge": null
+     },
+     {
+      "seconds": 121.0,
+      "from_utc": "2026-11-16T21:36:00.000000Z",
+      "to_utc": "2026-11-16T21:38:01.000000Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "8990162994ab",
+      "boot_after": "3db434fb5e7e",
+      "edge": null
+     },
+     {
+      "seconds": 117.0,
+      "from_utc": "2026-11-17T00:36:04.000000Z",
+      "to_utc": "2026-11-17T00:38:01.000000Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "3db434fb5e7e",
+      "boot_after": "4f74737b4eb2",
+      "edge": null
+     },
+     {
+      "seconds": 117.0,
+      "from_utc": "2026-11-17T06:36:04.000000Z",
+      "to_utc": "2026-11-17T06:38:01.000000Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "b8790879c9b6",
+      "boot_after": "0132bbc1f1c0",
+      "edge": null
+     },
+     {
+      "seconds": 116.0,
+      "from_utc": "2026-11-15T09:36:05.000000Z",
+      "to_utc": "2026-11-15T09:38:01.000000Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "c33ecb670cae",
+      "boot_after": "981fdd1b8d14",
+      "edge": null
+     },
+     {
+      "seconds": 116.0,
+      "from_utc": "2026-11-16T18:36:05.000000Z",
+      "to_utc": "2026-11-16T18:38:01.000000Z",
+      "kind": "planned_restart_slot",
+      "limit": 177.0,
+      "boot_before": "a8683b61e153",
+      "boot_after": "8990162994ab",
+      "edge": null
+     }
+    ],
+    "over_limit": []
+   },
+   "planned_restart_lines": 16
+  },
+  "production_unchanged": {
+   "verdict": "pass",
+   "heartbeats_checked": 2854,
+   "image_digests": [
+    {
+     "value": "sha256:bbbe34dfee93183b88a413bfb7e89f8fd1788c130ef3f39910e20819aa4dbcaa",
+     "heartbeats": 2854
+    }
+   ],
+   "build_ids": [
+    {
+     "value": "ea440a929c8f",
+     "heartbeats": 2854
+    }
+   ],
+   "frozen_image_digest": "sha256:bbbe34dfee93183b88a413bfb7e89f8fd1788c130ef3f39910e20819aa4dbcaa",
+   "frozen_build_id": "ea440a929c8f",
+   "matches_freeze_record": true,
+   "audit": {
+    "lines": 17,
+    "system_event_replace_instance_without_principal": 17,
+    "operator_actions_with_principal": [],
+    "unexpected_without_principal": []
+   },
+   "restart_switch_in_heartbeats": {
+    "enabled": 2854
+   },
+   "restart_switch_lines": [
+    {
+     "ts": "2026-11-15T09:38:01.046883Z",
+     "state": "enabled",
+     "previous": "missing"
+    },
+    {
+     "ts": "2026-11-15T12:39:01.063100Z",
+     "state": "enabled",
+     "previous": "missing"
+    },
+    {
+     "ts": "2026-11-15T15:38:05.183470Z",
+     "state": "enabled",
+     "previous": "missing"
+    },
+    {
+     "ts": "2026-11-15T17:14:01.091721Z",
+     "state": "enabled",
+     "previous": "missing"
+    },
+    {
+     "ts": "2026-11-15T18:38:01.081644Z",
+     "state": "enabled",
+     "previous": "missing"
+    },
+    {
+     "ts": "2026-11-15T21:38:01.086155Z",
+     "state": "enabled",
+     "previous": "missing"
+    },
+    {
+     "ts": "2026-11-16T00:38:01.093876Z",
+     "state": "enabled",
+     "previous": "missing"
+    },
+    {
+     "ts": "2026-11-16T03:38:01.088873Z",
+     "state": "enabled",
+     "previous": "missing"
+    },
+    {
+     "ts": "2026-11-16T06:38:01.065896Z",
+     "state": "enabled",
+     "previous": "missing"
+    },
+    {
+     "ts": "2026-11-16T09:39:01.060204Z",
+     "state": "enabled",
+     "previous": "missing"
+    },
+    {
+     "ts": "2026-11-16T12:39:01.058064Z",
+     "state": "enabled",
+     "previous": "missing"
+    },
+    {
+     "ts": "2026-11-16T15:39:01.058510Z",
+     "state": "enabled",
+     "previous": "missing"
+    },
+    {
+     "ts": "2026-11-16T18:38:01.128990Z",
+     "state": "enabled",
+     "previous": "missing"
+    },
+    {
+     "ts": "2026-11-16T21:38:01.065532Z",
+     "state": "enabled",
+     "previous": "missing"
+    },
+    {
+     "ts": "2026-11-17T00:38:01.086359Z",
+     "state": "enabled",
+     "previous": "missing"
+    },
+    {
+     "ts": "2026-11-17T03:38:01.137419Z",
+     "state": "enabled",
+     "previous": "missing"
+    },
+    {
+     "ts": "2026-11-17T06:38:01.059933Z",
+     "state": "enabled",
+     "previous": "missing"
+    }
+   ],
+   "secrets_changed_lines": []
+  },
+  "jobs": {
+   "verdict": "pass",
+   "definitions": {
+    "source": "src/a3_state/registration.py",
+    "timezone": "America/Los_Angeles",
+    "briefing_local": "08:00",
+    "recap_local": "18:00",
+    "watcher_schedule": "*/5 * * * *",
+    "daily_grace_minutes": 120,
+    "deployed_jobs_registered": [
+     {
+      "name": "a3-briefing",
+      "schedule": "0 8 * * *",
+      "timezone": "America/Los_Angeles"
+     },
+     {
+      "name": "a3-recap",
+      "schedule": "0 18 * * *",
+      "timezone": "America/Los_Angeles"
+     },
+     {
+      "name": "a3-watcher",
+      "schedule": "*/5 * * * *",
+      "timezone": "America/Los_Angeles"
+     }
+    ],
+    "deployed_matches_definitions": true
+   },
+   "briefing": {
+    "verdict": "pass",
+    "expected": 2,
+    "delivered": 2,
+    "open": 0,
+    "missed": 0,
+    "duplicate": 0,
+    "delivered_slots_without_claim_and_done_markers": [],
+    "slots": [
+     {
+      "slot_utc": "2026-11-15T16:00:00Z",
+      "slot_local": "2026-11-15T08:00 PST",
+      "status": "delivered",
+      "runs": [
+       {
+        "finished_utc": "2026-11-15T16:00:14.542207Z",
+        "trigger": "schedule",
+        "outcome": "delivered",
+        "catchUp": false,
+        "executionId": "4e974a7d7d864a87a1de65c64fa9d2bc"
+       }
+      ],
+      "attempts_in_grace": [],
+      "delivery": [
+       {
+        "job": "a3-briefing",
+        "finished_utc": "2026-11-15T16:00:14.542207Z",
+        "trigger": "schedule",
+        "outcome": "delivered",
+        "catchUp": false,
+        "executionId": "4e974a7d7d864a87a1de65c64fa9d2bc",
+        "records": 1,
+        "delivery_records": 1,
+        "queued_records": 0,
+        "delivery_outcome": "delivered",
+        "status": "paired"
+       }
+      ],
+      "markers": {
+       "claim": true,
+       "done": true
+      }
+     },
+     {
+      "slot_utc": "2026-11-16T16:00:00Z",
+      "slot_local": "2026-11-16T08:00 PST",
+      "status": "delivered",
+      "runs": [
+       {
+        "finished_utc": "2026-11-16T16:00:15.374858Z",
+        "trigger": "schedule",
+        "outcome": "delivered",
+        "catchUp": false,
+        "executionId": "76071541a2924e718bf8c90eeaaaa240"
+       }
+      ],
+      "attempts_in_grace": [],
+      "delivery": [
+       {
+        "job": "a3-briefing",
+        "finished_utc": "2026-11-16T16:00:15.374858Z",
+        "trigger": "schedule",
+        "outcome": "delivered",
+        "catchUp": false,
+        "executionId": "76071541a2924e718bf8c90eeaaaa240",
+        "records": 1,
+        "delivery_records": 1,
+        "queued_records": 0,
+        "delivery_outcome": "delivered",
+        "status": "paired"
+       }
+      ],
+      "markers": {
+       "claim": true,
+       "done": true
+      }
+     }
+    ]
+   },
+   "recap": {
+    "verdict": "pass",
+    "expected": 2,
+    "delivered": 2,
+    "open": 0,
+    "missed": 0,
+    "duplicate": 0,
+    "delivered_slots_without_claim_and_done_markers": [],
+    "slots": [
+     {
+      "slot_utc": "2026-11-16T02:00:00Z",
+      "slot_local": "2026-11-15T18:00 PST",
+      "status": "delivered",
+      "runs": [
+       {
+        "finished_utc": "2026-11-16T02:00:12.064046Z",
+        "trigger": "schedule",
+        "outcome": "delivered",
+        "catchUp": false,
+        "executionId": "bf16d130d48e4aae95dbbdeeec15b2a0"
+       }
+      ],
+      "attempts_in_grace": [],
+      "delivery": [
+       {
+        "job": "a3-recap",
+        "finished_utc": "2026-11-16T02:00:12.064046Z",
+        "trigger": "schedule",
+        "outcome": "delivered",
+        "catchUp": false,
+        "executionId": "bf16d130d48e4aae95dbbdeeec15b2a0",
+        "records": 1,
+        "delivery_records": 1,
+        "queued_records": 0,
+        "delivery_outcome": "delivered",
+        "status": "paired"
+       }
+      ],
+      "markers": {
+       "claim": true,
+       "done": true
+      }
+     },
+     {
+      "slot_utc": "2026-11-17T02:00:00Z",
+      "slot_local": "2026-11-16T18:00 PST",
+      "status": "delivered",
+      "runs": [
+       {
+        "finished_utc": "2026-11-17T02:00:21.571160Z",
+        "trigger": "schedule",
+        "outcome": "delivered",
+        "catchUp": false,
+        "executionId": "1108fc3f279f4c50b05b3fd0587d504b"
+       }
+      ],
+      "attempts_in_grace": [],
+      "delivery": [
+       {
+        "job": "a3-recap",
+        "finished_utc": "2026-11-17T02:00:21.571160Z",
+        "trigger": "schedule",
+        "outcome": "delivered",
+        "catchUp": false,
+        "executionId": "1108fc3f279f4c50b05b3fd0587d504b",
+        "records": 1,
+        "delivery_records": 1,
+        "queued_records": 0,
+        "delivery_outcome": "delivered",
+        "status": "paired"
+       }
+      ],
+      "markers": {
+       "claim": true,
+       "done": true
+      }
+     }
+    ]
+   },
+   "watcher": {
+    "verdict": "pass",
+    "rule": "every 300 s slot of */5 * * * * (America/Los_Angeles) from the first slot at or after the window start has exactly one scheduled run started inside it; a slot inside a restart gap without one is expected-missed and passes with a run within 300 s after boot_complete (catch-up)",
+    "runs": 577,
+    "runs_in_window_before_first_slot": 1,
+    "expected_slots": 577,
+    "matched_slots": 576,
+    "open_slots_at_export_end": [
+     "2026-11-17T09:25:00Z"
+    ],
+    "expected_missed_with_catch_up": [],
+    "missed_slots": [],
+    "duplicate_slots": [],
+    "outcomes": {
+     "silent": 565,
+     "delivered": 12
+    },
+    "catch_up_flag_runs": 0,
+    "raw_intervals": {
+     "count": 576,
+     "min_seconds": 225.7,
+     "max_seconds": 389.6,
+     "over_step": 288,
+     "over_step_outside_restart_gaps": 273,
+     "max_outside_restart_gaps_seconds": 303.5,
+     "over_step_spanning_restart_gaps": 15,
+     "note": "finish-to-finish times of consecutive runs, for information; the verdict is the grid rule above"
+    }
+   },
+   "delivery_pairing": {
+    "verdict": "pass",
+    "rule": "each delivered run (job_run line, outcome delivered) has exactly one delivery record in the deliveries ledger, through its handed-over records or its execution id",
+    "ledger_snapshot_utc": "2026-11-17T09:25:53Z",
+    "delivered_runs": 16,
+    "by_status": {
+     "paired": 16
+    },
+    "by_job": {
+     "a3-briefing": 2,
+     "a3-watcher": 12,
+     "a3-recap": 2
+    },
+    "problems": [],
+    "pending": []
+   },
+   "duplicate_deliveries": {
+    "verdict": "pass",
+    "duplicate_handed_over_groups": [],
+    "executions_with_several_delivery_records": []
+   }
+  },
+  "incidents": {
+   "verdict": "pass",
+   "rule": "incidents are listed with UTC times; only a gap over its limit and an operator action are void conditions here (a platform-managed restart with automatic recovery is an incident, not a void condition)",
+   "count": 6,
+   "items": [
+    {
+     "kind": "maintenance_pause",
+     "start_utc": "2026-11-15T16:27:37.258753Z",
+     "end_utc": "2026-11-15T16:28:01.928083Z",
+     "seconds": 24.7,
+     "what": "Cloud Run task paused and resumed for scheduled maintenance (platform system log)",
+     "void": false,
+     "id": 1,
+     "timezone": "UTC"
+    },
+    {
+     "kind": "probe_non_2xx_outside_restart_gaps",
+     "start_utc": "2026-11-15T16:27:42.353857Z",
+     "status": 499,
+     "client": "GoogleStackdriverMonitoring-UptimeChecks",
+     "during_maintenance_pause": true,
+     "void": false,
+     "id": 2,
+     "timezone": "UTC"
+    },
+    {
+     "kind": "maintenance_pause",
+     "start_utc": "2026-11-15T17:10:16.271913Z",
+     "end_utc": "2026-11-15T17:10:40.992005Z",
+     "seconds": 24.7,
+     "what": "Cloud Run task paused and resumed for scheduled maintenance (platform system log)",
+     "void": false,
+     "id": 3,
+     "timezone": "UTC"
+    },
+    {
+     "kind": "probe_non_2xx_outside_restart_gaps",
+     "start_utc": "2026-11-15T17:10:20.535447Z",
+     "status": 499,
+     "client": "GoogleStackdriverMonitoring-UptimeChecks",
+     "during_maintenance_pause": true,
+     "void": false,
+     "id": 4,
+     "timezone": "UTC"
+    },
+    {
+     "kind": "probe_non_2xx_outside_restart_gaps",
+     "start_utc": "2026-11-15T17:10:42.308460Z",
+     "status": 500,
+     "client": "GoogleStackdriverMonitoring-UptimeChecks",
+     "during_maintenance_pause": true,
+     "void": false,
+     "id": 5,
+     "timezone": "UTC"
+    },
+    {
+     "kind": "platform_replacement",
+     "start_utc": "2026-11-15T17:13:26.849820Z",
+     "end_utc": "2026-11-15T17:14:01.001603Z",
+     "seconds": 34.2,
+     "what": "shutdown (stop_signal, signal SIGTERM) without a planned_restart line; recovered by the platform",
+     "heartbeat_gap_seconds": 93.8,
+     "void": false,
+     "id": 6,
+     "timezone": "UTC"
+    }
+   ],
+   "probe_non_2xx_inside_restart_gaps": 6,
+   "other_non_2xx_requests": {
+    "/v1/chat/completions 401": 7,
+    "/favicon.ico 404": 5,
+    "/apple-touch-icon-precomposed.png 404": 4,
+    "/apple-touch-icon.png 404": 4,
+    "/_ah/stop 503": 2,
+    "/api/jobs 404": 1
+   }
+  },
+  "local_reachability": {
+   "verdict": "pass",
+   "heartbeats_with_local_status": 2854,
+   "widest_interval_seconds": 140.1,
+   "limit_seconds": 300.0,
+   "statuses": {
+    "ok": 2853,
+    "starting": 1
+   },
+   "transitions": [
+    {
+     "between_utc": [
+      "2026-11-15T15:36:42.630916Z",
+      "2026-11-15T15:38:05.185652Z"
+     ],
+     "from": "ok",
+     "to": "starting",
+     "line": true
+    },
+    {
+     "between_utc": [
+      "2026-11-15T15:38:05.185652Z",
+      "2026-11-15T15:39:05.467359Z"
+     ],
+     "from": "starting",
+     "to": "ok",
+     "line": true
+    }
+   ],
+   "failure_transitions_without_a_line": [],
+   "unavailable_periods": [],
+   "router_local_availability_lines": [
+    {
+     "ts": "2026-11-15T09:37:32.480326Z",
+     "available": true,
+     "cause": "probe"
+    },
+    {
+     "ts": "2026-11-15T12:38:09.224499Z",
+     "available": true,
+     "cause": "probe"
+    },
+    {
+     "ts": "2026-11-15T15:38:32.511056Z",
+     "available": true,
+     "cause": "probe"
+    },
+    {
+     "ts": "2026-11-15T17:13:53.957989Z",
+     "available": true,
+     "cause": "probe"
+    },
+    {
+     "ts": "2026-11-15T18:37:57.979957Z",
+     "available": true,
+     "cause": "probe"
+    },
+    {
+     "ts": "2026-11-15T21:37:35.198235Z",
+     "available": true,
+     "cause": "probe"
+    },
+    {
+     "ts": "2026-11-16T00:37:43.229774Z",
+     "available": true,
+     "cause": "probe"
+    },
+    {
+     "ts": "2026-11-16T03:37:31.287843Z",
+     "available": true,
+     "cause": "probe"
+    },
+    {
+     "ts": "2026-11-16T06:37:37.535132Z",
+     "available": true,
+     "cause": "probe"
+    },
+    {
+     "ts": "2026-11-16T09:38:23.545564Z",
+     "available": true,
+     "cause": "probe"
+    },
+    {
+     "ts": "2026-11-16T12:38:08.782351Z",
+     "available": true,
+     "cause": "probe"
+    },
+    {
+     "ts": "2026-11-16T15:38:19.346819Z",
+     "available": true,
+     "cause": "probe"
+    },
+    {
+     "ts": "2026-11-16T18:37:35.526281Z",
+     "available": true,
+     "cause": "probe"
+    },
+    {
+     "ts": "2026-11-16T21:37:34.468651Z",
+     "available": true,
+     "cause": "probe"
+    },
+    {
+     "ts": "2026-11-17T00:37:37.044006Z",
+     "available": true,
+     "cause": "probe"
+    },
+    {
+     "ts": "2026-11-17T03:37:35.150329Z",
+     "available": true,
+     "cause": "probe"
+    },
+    {
+     "ts": "2026-11-17T06:37:36.826355Z",
+     "available": true,
+     "cause": "probe"
+    }
+   ],
+   "dependency_state_lines_for_local_model": 0
+  },
+  "skills": {
+   "verdict": "pass",
+   "rule": "each of the 5 skills at least 1 tool use in the window, the custom skill (deadline_radar) at least 2",
+   "turns_in_window": 57,
+   "skills": {
+    "calendar": {
+     "tool_uses_lower_bound": 28,
+     "turns": 17,
+     "tools": {
+      "calendar_list_events": 16,
+      "calendar_conflicts": 3,
+      "calendar_suggest_slot": 1,
+      "calendar_create_event": 8
+     },
+     "required": 1
+    },
+    "email": {
+     "tool_uses_lower_bound": 9,
+     "turns": 7,
+     "tools": {
+      "email_list_unread": 7,
+      "email_read": 2
+     },
+     "required": 1
+    },
+    "web_search": {
+     "tool_uses_lower_bound": 3,
+     "turns": 3,
+     "tools": {
+      "search_web": 3
+     },
+     "required": 1
+    },
+    "weather": {
+     "tool_uses_lower_bound": 4,
+     "turns": 4,
+     "tools": {
+      "weather_forecast": 4
+     },
+     "required": 1
+    },
+    "deadline_radar": {
+     "tool_uses_lower_bound": 8,
+     "turns": 4,
+     "tools": {
+      "deadline_list": 2,
+      "deadline_add": 2,
+      "deadline_due_soon": 3,
+      "deadline_done": 1
+     },
+     "required": 2
+    }
+   }
+  },
+  "normal_use": {
+   "verdict": "pass",
+   "rule": "each 24-hour window day at least 6 user turns, at least 3 through Telegram and 3 through the web UI",
+   "days": [
+    {
+     "day": 1,
+     "from_utc": "2026-11-15T09:20:57Z",
+     "to_utc": "2026-11-16T09:20:57Z",
+     "complete_in_export": true,
+     "telegram": 12,
+     "web_ui": 9,
+     "other": 0,
+     "verdict": "pass"
+    },
+    {
+     "day": 2,
+     "from_utc": "2026-11-16T09:20:57Z",
+     "to_utc": "2026-11-17T09:20:57Z",
+     "complete_in_export": true,
+     "telegram": 10,
+     "web_ui": 26,
+     "other": 0,
+     "verdict": "pass"
+    }
+   ]
+  },
+  "export": {
+   "verdict": "pass",
+   "since_equals_recorded_start": true,
+   "until_equals_recorded_end": true,
+   "started_within_60_minutes_after_end": true,
+   "kinds_present": {
+    "lifecycle": 357,
+    "heartbeat": 5708,
+    "routing": 235,
+    "job": 581,
+    "alert": 14,
+    "backup_or_restore": 11059,
+    "present": 6,
+    "of": 6
+   },
+   "all_six_kinds_present": true,
+   "sanitizer_clean": true,
+   "all_sources_read": true,
+   "source_errors": []
+  }
+ },
+ "restarts": [
+  {
+   "kind": "planned_restart",
+   "boot": "c33ecb670cae",
+   "slot_utc": "2026-11-15T09:37:00Z",
+   "planned_restart_line_utc": "2026-11-15T09:37:05.072605Z",
+   "shutdown_begin_utc": "2026-11-15T09:37:05.072623Z",
+   "reason": "planned_restart",
+   "signal": null,
+   "shutdown_seconds": 6.732,
+   "exit_status": 0,
+   "new_boot": "981fdd1b8d14",
+   "restore_outcome": "restored",
+   "restore_files": 16,
+   "gateway_alignment_wait_seconds": 31.101,
+   "boot_complete_utc": "2026-11-15T09:38:01.001304Z",
+   "down_seconds": 55.9,
+   "heartbeat_gap_seconds": 116.0
+  },
+  {
+   "kind": "planned_restart",
+   "boot": "981fdd1b8d14",
+   "slot_utc": "2026-11-15T12:37:00Z",
+   "planned_restart_line_utc": "2026-11-15T12:37:41.984690Z",
+   "shutdown_begin_utc": "2026-11-15T12:37:41.984697Z",
+   "reason": "planned_restart",
+   "signal": null,
+   "shutdown_seconds": 9.586,
+   "exit_status": 0,
+   "new_boot": "a2502538cf65",
+   "restore_outcome": "restored",
+   "restore_files": 17,
+   "gateway_alignment_wait_seconds": 54.135,
+   "boot_complete_utc": "2026-11-15T12:39:01.003229Z",
+   "down_seconds": 79.0,
+   "heartbeat_gap_seconds": 139.0
+  },
+  {
+   "kind": "planned_restart",
+   "boot": "a2502538cf65",
+   "slot_utc": "2026-11-15T15:37:00Z",
+   "planned_restart_line_utc": "2026-11-15T15:37:42.564435Z",
+   "shutdown_begin_utc": "2026-11-15T15:37:42.564468Z",
+   "reason": "planned_restart",
+   "signal": null,
+   "shutdown_seconds": 6.767,
+   "exit_status": 0,
+   "new_boot": "8af5bc3b3ae6",
+   "restore_outcome": "restored",
+   "restore_files": 17,
+   "gateway_alignment_wait_seconds": 0.0,
+   "boot_complete_utc": "2026-11-15T15:38:05.116416Z",
+   "down_seconds": 22.6,
+   "heartbeat_gap_seconds": 82.6
+  },
+  {
+   "kind": "platform_replacement",
+   "boot": "8af5bc3b3ae6",
+   "slot_utc": null,
+   "planned_restart_line_utc": null,
+   "shutdown_begin_utc": "2026-11-15T17:13:26.849820Z",
+   "reason": "stop_signal",
+   "signal": "SIGTERM",
+   "shutdown_seconds": 6.607,
+   "exit_status": 0,
+   "new_boot": "7742e88c60f1",
+   "restore_outcome": "restored",
+   "restore_files": 17,
+   "gateway_alignment_wait_seconds": 9.313,
+   "boot_complete_utc": "2026-11-15T17:14:01.001603Z",
+   "down_seconds": 34.2,
+   "heartbeat_gap_seconds": 93.8
+  },
+  {
+   "kind": "planned_restart",
+   "boot": "7742e88c60f1",
+   "slot_utc": "2026-11-15T18:37:00Z",
+   "planned_restart_line_utc": "2026-11-15T18:37:28.186315Z",
+   "shutdown_begin_utc": "2026-11-15T18:37:28.186323Z",
+   "reason": "planned_restart",
+   "signal": null,
+   "shutdown_seconds": 6.866,
+   "exit_status": 0,
+   "new_boot": "525621fa7043",
+   "restore_outcome": "restored",
+   "restore_files": 17,
+   "gateway_alignment_wait_seconds": 5.218,
+   "boot_complete_utc": "2026-11-15T18:38:01.002178Z",
+   "down_seconds": 32.8,
+   "heartbeat_gap_seconds": 92.9
+  },
+  {
+   "kind": "planned_restart",
+   "boot": "525621fa7043",
+   "slot_utc": "2026-11-15T21:37:00Z",
+   "planned_restart_line_utc": "2026-11-15T21:37:06.415175Z",
+   "shutdown_begin_utc": "2026-11-15T21:37:06.415198Z",
+   "reason": "planned_restart",
+   "signal": null,
+   "shutdown_seconds": 6.862,
+   "exit_status": 0,
+   "new_boot": "47b85dd70469",
+   "restore_outcome": "restored",
+   "restore_files": 17,
+   "gateway_alignment_wait_seconds": 28.017,
+   "boot_complete_utc": "2026-11-15T21:38:01.002266Z",
+   "down_seconds": 54.6,
+   "heartbeat_gap_seconds": 114.6
+  },
+  {
+   "kind": "planned_restart",
+   "boot": "47b85dd70469",
+   "slot_utc": "2026-11-16T00:37:00Z",
+   "planned_restart_line_utc": "2026-11-16T00:37:08.316899Z",
+   "shutdown_begin_utc": "2026-11-16T00:37:08.316909Z",
+   "reason": "planned_restart",
+   "signal": null,
+   "shutdown_seconds": 10.985,
+   "exit_status": 0,
+   "new_boot": "0447b22059da",
+   "restore_outcome": "restored",
+   "restore_files": 17,
+   "gateway_alignment_wait_seconds": 20.094,
+   "boot_complete_utc": "2026-11-16T00:38:01.001786Z",
+   "down_seconds": 52.7,
+   "heartbeat_gap_seconds": 112.8
+  },
+  {
+   "kind": "planned_restart",
+   "boot": "0447b22059da",
+   "slot_utc": "2026-11-16T03:37:00Z",
+   "planned_restart_line_utc": "2026-11-16T03:37:00.797194Z",
+   "shutdown_begin_utc": "2026-11-16T03:37:00.797202Z",
+   "reason": "planned_restart",
+   "signal": null,
+   "shutdown_seconds": 10.527,
+   "exit_status": 0,
+   "new_boot": "5c522729a6fd",
+   "restore_outcome": "restored",
+   "restore_files": 17,
+   "gateway_alignment_wait_seconds": 32.243,
+   "boot_complete_utc": "2026-11-16T03:38:01.001347Z",
+   "down_seconds": 60.2,
+   "heartbeat_gap_seconds": 120.3
+  },
+  {
+   "kind": "planned_restart",
+   "boot": "5c522729a6fd",
+   "slot_utc": "2026-11-16T06:37:00Z",
+   "planned_restart_line_utc": "2026-11-16T06:37:09.557446Z",
+   "shutdown_begin_utc": "2026-11-16T06:37:09.557453Z",
+   "reason": "planned_restart",
+   "signal": null,
+   "shutdown_seconds": 7.226,
+   "exit_status": 0,
+   "new_boot": "9fd817ce6dba",
+   "restore_outcome": "restored",
+   "restore_files": 17,
+   "gateway_alignment_wait_seconds": 25.715,
+   "boot_complete_utc": "2026-11-16T06:38:01.001567Z",
+   "down_seconds": 51.4,
+   "heartbeat_gap_seconds": 111.5
+  },
+  {
+   "kind": "planned_restart",
+   "boot": "9fd817ce6dba",
+   "slot_utc": "2026-11-16T09:37:00Z",
+   "planned_restart_line_utc": "2026-11-16T09:37:49.122195Z",
+   "shutdown_begin_utc": "2026-11-16T09:37:49.122219Z",
+   "reason": "planned_restart",
+   "signal": null,
+   "shutdown_seconds": 6.965,
+   "exit_status": 0,
+   "new_boot": "44d3a6bd58f4",
+   "restore_outcome": "restored",
+   "restore_files": 18,
+   "gateway_alignment_wait_seconds": 44.712,
+   "boot_complete_utc": "2026-11-16T09:39:01.001858Z",
+   "down_seconds": 71.9,
+   "heartbeat_gap_seconds": 131.9
+  },
+  {
+   "kind": "planned_restart",
+   "boot": "44d3a6bd58f4",
+   "slot_utc": "2026-11-16T12:37:00Z",
+   "planned_restart_line_utc": "2026-11-16T12:37:40.878698Z",
+   "shutdown_begin_utc": "2026-11-16T12:37:40.878707Z",
+   "reason": "planned_restart",
+   "signal": null,
+   "shutdown_seconds": 6.457,
+   "exit_status": 0,
+   "new_boot": "3c40e8924f73",
+   "restore_outcome": "restored",
+   "restore_files": 19,
+   "gateway_alignment_wait_seconds": 54.432,
+   "boot_complete_utc": "2026-11-16T12:39:01.001461Z",
+   "down_seconds": 80.1,
+   "heartbeat_gap_seconds": 140.1
+  },
+  {
+   "kind": "planned_restart",
+   "boot": "3c40e8924f73",
+   "slot_utc": "2026-11-16T15:37:00Z",
+   "planned_restart_line_utc": "2026-11-16T15:37:44.368502Z",
+   "shutdown_begin_utc": "2026-11-16T15:37:44.368507Z",
+   "reason": "planned_restart",
+   "signal": null,
+   "shutdown_seconds": 12.417,
+   "exit_status": 0,
+   "new_boot": "a8683b61e153",
+   "restore_outcome": "restored",
+   "restore_files": 19,
+   "gateway_alignment_wait_seconds": 44.004,
+   "boot_complete_utc": "2026-11-16T15:39:01.001611Z",
+   "down_seconds": 76.6,
+   "heartbeat_gap_seconds": 136.7
+  },
+  {
+   "kind": "planned_restart",
+   "boot": "a8683b61e153",
+   "slot_utc": "2026-11-16T18:37:00Z",
+   "planned_restart_line_utc": "2026-11-16T18:37:05.170574Z",
+   "shutdown_begin_utc": "2026-11-16T18:37:05.170581Z",
+   "reason": "planned_restart",
+   "signal": null,
+   "shutdown_seconds": 10.609,
+   "exit_status": 0,
+   "new_boot": "8990162994ab",
+   "restore_outcome": "restored",
+   "restore_files": 19,
+   "gateway_alignment_wait_seconds": 27.711,
+   "boot_complete_utc": "2026-11-16T18:38:01.002997Z",
+   "down_seconds": 55.8,
+   "heartbeat_gap_seconds": 116.1
+  },
+  {
+   "kind": "planned_restart",
+   "boot": "8990162994ab",
+   "slot_utc": "2026-11-16T21:37:00Z",
+   "planned_restart_line_utc": "2026-11-16T21:37:00.246381Z",
+   "shutdown_begin_utc": "2026-11-16T21:37:00.246390Z",
+   "reason": "planned_restart",
+   "signal": null,
+   "shutdown_seconds": 11.044,
+   "exit_status": 0,
+   "new_boot": "3db434fb5e7e",
+   "restore_outcome": "restored",
+   "restore_files": 19,
+   "gateway_alignment_wait_seconds": 28.73,
+   "boot_complete_utc": "2026-11-16T21:38:01.002626Z",
+   "down_seconds": 60.8,
+   "heartbeat_gap_seconds": 120.8
+  },
+  {
+   "kind": "planned_restart",
+   "boot": "3db434fb5e7e",
+   "slot_utc": "2026-11-17T00:37:00Z",
+   "planned_restart_line_utc": "2026-11-17T00:37:04.424390Z",
+   "shutdown_begin_utc": "2026-11-17T00:37:04.424410Z",
+   "reason": "planned_restart",
+   "signal": null,
+   "shutdown_seconds": 10.368,
+   "exit_status": 0,
+   "new_boot": "4f74737b4eb2",
+   "restore_outcome": "restored",
+   "restore_files": 20,
+   "gateway_alignment_wait_seconds": 26.206,
+   "boot_complete_utc": "2026-11-17T00:38:01.002081Z",
+   "down_seconds": 56.6,
+   "heartbeat_gap_seconds": 116.6
+  },
+  {
+   "kind": "planned_restart",
+   "boot": "4f74737b4eb2",
+   "slot_utc": "2026-11-17T03:37:00Z",
+   "planned_restart_line_utc": "2026-11-17T03:37:05.164520Z",
+   "shutdown_begin_utc": "2026-11-17T03:37:05.164527Z",
+   "reason": "planned_restart",
+   "signal": null,
+   "shutdown_seconds": 8.416,
+   "exit_status": 0,
+   "new_boot": "b8790879c9b6",
+   "restore_outcome": "restored",
+   "restore_files": 20,
+   "gateway_alignment_wait_seconds": 27.989,
+   "boot_complete_utc": "2026-11-17T03:38:01.001694Z",
+   "down_seconds": 55.8,
+   "heartbeat_gap_seconds": 115.9
+  },
+  {
+   "kind": "planned_restart",
+   "boot": "b8790879c9b6",
+   "slot_utc": "2026-11-17T06:37:00Z",
+   "planned_restart_line_utc": "2026-11-17T06:37:04.376163Z",
+   "shutdown_begin_utc": "2026-11-17T06:37:04.376168Z",
+   "reason": "planned_restart",
+   "signal": null,
+   "shutdown_seconds": 10.42,
+   "exit_status": 0,
+   "new_boot": "0132bbc1f1c0",
+   "restore_outcome": "restored",
+   "restore_files": 20,
+   "gateway_alignment_wait_seconds": 26.544,
+   "boot_complete_utc": "2026-11-17T06:38:01.002834Z",
+   "down_seconds": 56.6,
+   "heartbeat_gap_seconds": 116.7
+  }
+ ],
+ "boots_in_order": [
+  "c33ecb670cae",
+  "981fdd1b8d14",
+  "a2502538cf65",
+  "8af5bc3b3ae6",
+  "7742e88c60f1",
+  "525621fa7043",
+  "47b85dd70469",
+  "0447b22059da",
+  "5c522729a6fd",
+  "9fd817ce6dba",
+  "44d3a6bd58f4",
+  "3c40e8924f73",
+  "a8683b61e153",
+  "8990162994ab",
+  "3db434fb5e7e",
+  "4f74737b4eb2",
+  "b8790879c9b6",
+  "0132bbc1f1c0"
+ ]
+}

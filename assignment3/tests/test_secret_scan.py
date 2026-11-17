@@ -82,7 +82,24 @@ class SecretScanTests(unittest.TestCase):
         config = tomllib.loads(CONFIG.read_text(encoding="utf-8"))
         self.assertIs(config["extend"]["useDefault"], True)
         self.assertNotIn("allowlist", config)
-        self.assertNotIn("allowlists", config)
+        # Only exact, reviewed entries (ADR 0091): one anchored file path and one
+        # whole-line pattern that must both match, and a scanner-review report that
+        # exists under planning/evidence/. No directory, rule, commit or stopword.
+        for entry in config.get("allowlists", []):
+            self.assertEqual(entry.get("condition"), "AND", entry)
+            self.assertEqual(entry.get("regexTarget"), "line", entry)
+            self.assertEqual(len(entry.get("paths", [])), 1, entry)
+            path = entry["paths"][0]
+            self.assertTrue(path.startswith("^") and path.endswith("$"), path)
+            self.assertNotIn("/.*", path)
+            self.assertEqual(len(entry.get("regexes", [])), 1, entry)
+            line = entry["regexes"][0]
+            self.assertTrue(line.startswith("^") and line.endswith("$"), line)
+            for broad in ("commits", "stopwords", "targetRules"):
+                self.assertNotIn(broad, entry)
+            report = entry.get("description", "").rsplit("(", 1)[-1].rstrip(")")
+            self.assertRegex(report, r"^m[0-9]+-scanner-review-[0-9]{8}$")
+            self.assertTrue((ROOT / "planning" / "evidence" / f"{report}.json").is_file())
         identifiers = [rule["id"] for rule in config["rules"]]
         self.assertEqual(len(identifiers), len(set(identifiers)))
         self.assertEqual(sorted(identifiers), sorted(rule for rule, _ in SAMPLES.values()))

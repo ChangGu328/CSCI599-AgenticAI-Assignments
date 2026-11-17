@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-16T224725Z-owner-approves-a-scheduled-window-end-run.md",
+      "sha256": "6425344dd045c6a36eb08d574808280476d5dc36302aaa0f0fe9133fa59c1fc8"
+    }
+  ],
+  "git_commit": "9414f4ebcc3e0faa5780093d17cb93f57ec37c41",
+  "id": "01794869258795677000-f33bbaf936d3",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approves one scheduled local run (macOS launchd, 2026-11-17 01:25 Pacific = 09:25Z or the next wake) that records the window end with the M9 tool and runs the read-only export and the reconciliation; no switch pause, commit or push by the job",
+  "timestamp_utc": "2026-11-16T22:47:38.795697+00:00"
+}

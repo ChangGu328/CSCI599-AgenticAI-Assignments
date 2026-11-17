@@ -1,0 +1,57 @@
+{
+ "schema": "a3-window-normal-use-v1",
+ "milestone": "M9",
+ "what": "Window day 2: the scripted web UI turns W5-W8 (ADR 0078 point 1a) and grader task GT-14 (custom skill, laptop on), sent by the agent through the public URL with the grader key held in memory only. Normal use and grader use are not operator actions (TEST_PLAN Section 13).",
+ "script": "planning/evidence/m7-window-normal-use-script-20261115.md",
+ "window_day": {
+  "number": 2,
+  "from_utc": "2026-11-16T09:20:57Z",
+  "to_utc": "2026-11-17T09:20:57Z"
+ },
+ "recorded_at_utc": "2026-11-16T23:01:43Z",
+ "turns": [
+  {
+   "id": "W5",
+   "start_utc": "2026-11-16T22:56:09Z",
+   "http_status": 200,
+   "latency_s": 11.4,
+   "reply_chars": 179,
+   "outcome": "answered from the weather tool for the next two days (rain gear probably not needed)"
+  },
+  {
+   "id": "W6",
+   "start_utc": "2026-11-16T22:57:30Z",
+   "http_status": 200,
+   "latency_s": 4.5,
+   "reply_chars": 144,
+   "outcome": "called the deadline radar (deadline_list); nothing to mark done because no deadline was open (the owner's day-1 turn T4 was not sent); nothing due in seven days"
+  },
+  {
+   "id": "W7",
+   "start_utc": "2026-11-16T22:58:45Z",
+   "http_status": 200,
+   "latency_s": 9.7,
+   "reply_chars": 333,
+   "outcome": "read the newest unread message (email_list_unread, email_read) and said it needs no action today; it is an earlier synthetic security-test message"
+  },
+  {
+   "id": "W8",
+   "start_utc": "2026-11-16T23:00:04Z",
+   "http_status": 200,
+   "latency_s": 8.4,
+   "reply_chars": 118,
+   "outcome": "searched memory and past sessions (memory_sources, session_search) and found no saved meeting-length preference (the owner's day-2 turn T8 was not sent yet)"
+  },
+  {
+   "id": "GT-14",
+   "start_utc": "2026-11-16T23:01:11Z",
+   "http_status": 200,
+   "latency_s": 9.5,
+   "reply_chars": 111,
+   "outcome": "custom skill used: added a synthetic deadline and listed the next 14 days (reply 'Added. Due in the next 14 days: ...')"
+  }
+ ],
+ "why_gt14_now": "T-SKILL-05 needs at least 2 uses of the custom skill inside the window; the ledger of snapshot 20261116T230035Z held 1 (W6's deadline_list); GT-14 is a grader task that changes nothing the window protects (ADR 0078 point 1c). The M8 grader run may repeat it in both laptop states.",
+ "deadline_created": "a synthetic deadline (Coastal sensor grant renewal form, 2026-11-21 12:00) now sits in the deadline radar's store; it is test data",
+ "reply_text": "not kept here; the activity ledger records each turn with its channel, tools and route"
+}
