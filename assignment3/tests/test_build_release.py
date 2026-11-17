@@ -532,10 +532,12 @@ class VerifyTests(unittest.TestCase):
         listed = "tests/test_m9_window_script.py"
         synthetic = "a3-demo-xyz.us-west2." + CLOUD_RUN
         found, allowed = release.scan_text(listed, f'"{synthetic}", "{CLOUD_RUN}", "{host}"')
-        self.assertEqual(len(allowed), 2)
+        self.assertEqual(len(allowed), 1)
         self.assertEqual([item["value"] for item in found], [release.mask(host)])
         # A method name that starts with the domain's letters is no host.
         self.assertEqual(release.scan_text("a.py", "words." + CLOUD_RUN + "end(1)"), ([], []))
+        # The bare domain name in prose or in a pattern list is no host.
+        self.assertEqual(release.scan_text("a.py", f'refuse "{CLOUD_RUN}" addresses'), ([], []))
 
     def test_credential_shapes_and_private_key_headers_fail(self) -> None:
         token = "tv" + "ly-" + "A1b2C3d4" * 3

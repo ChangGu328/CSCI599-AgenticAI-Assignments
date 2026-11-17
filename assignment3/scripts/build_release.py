@@ -174,10 +174,12 @@ ADDRESS = re.compile(
 RESERVED_DOMAINS = ("example.com", "example.org", "example.net")
 RESERVED_SUFFIXES = (".invalid", ".test", ".example", ".localhost")
 PLACEHOLDER_DOMAINS = ("host.tld",)
-# A host under the Cloud Run app domain with all its labels, or the bare domain. A word
-# that only starts with the domain's letters, such as a method name, is no match.
+# A host under the Cloud Run app domain with all its labels. A real instance address
+# always has labels before the domain (the project number sits in them); the bare domain
+# name alone, as written in a pattern list or in prose, is no host. A word that only
+# starts with the domain's letters, such as a method name, is no match either.
 CLOUD_RUN_HOST = re.compile(
-    r"(?<![A-Za-z0-9.-])((?:[A-Za-z0-9-]+\.)*run\.app)(?![A-Za-z0-9-])", re.IGNORECASE
+    r"(?<![A-Za-z0-9.-])((?:[A-Za-z0-9-]+\.)+run\.app)(?![A-Za-z0-9-])", re.IGNORECASE
 )
 PRIVATE_KEY = re.compile(r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----")
 SECRET_PATTERNS: tuple[re.Pattern[str], ...] = tuple(workflow.SECRET_PATTERNS)
