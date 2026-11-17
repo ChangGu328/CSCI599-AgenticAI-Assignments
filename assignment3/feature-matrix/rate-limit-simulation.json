@@ -1,0 +1,281 @@
+{
+ "what": "Rate-limit simulation (T-ROUTE-08): the stored laptop live run, the stored check rows, and what the routing log of the deployed window shows",
+ "laptop_live_run": {
+  "recorded_in": "planning/evidence/m2-router-live-test-20261111.json",
+  "captured_at_utc": "2026-11-11T13:38:41Z",
+  "scope": "M2 routing proxy a3_router: offline suite and a live run on the laptop with real Hermes v0.22.7 (provider openai-codex, HERMES_CODEX_BASE_URL at the proxy), real Ollama (direct, no SOCKS) and the real ChatGPT backend. Not run through the web UI, Tailscale or the deployed instance.",
+  "live_settings": {
+   "local_model": "gemma4-a3:e2b-mlx",
+   "cloud_general_model": "gpt-5.6-sol",
+   "cloud_reasoning_model": "gpt-6.1-sol"
+  },
+  "turns": [
+   {
+    "prompt_kind": "arithmetic (handout request 1)",
+    "target": "local",
+    "reason": "simple_task",
+    "served_model": "gemma4-a3:e2b-mlx",
+    "latency_ms": 2201,
+    "answer_correct": true
+   },
+   {
+    "prompt_kind": "explain step by step (handout request 2)",
+    "target": "cloud",
+    "reason": "reasoning_heavy",
+    "served_model": "gpt-6.1-sol",
+    "latency_ms": 7302
+   },
+   {
+    "prompt_kind": "confidential marker (handout request 4), local up",
+    "target": "local",
+    "reason": "privacy_sensitive",
+    "served_model": "gemma4-a3:e2b-mlx",
+    "latency_ms": 213
+   },
+   {
+    "prompt_kind": "comparison while the 429 simulation flag file exists",
+    "target": "local",
+    "reason": "rate_limit_simulated",
+    "cloud_bound_rule": "reasoning_heavy",
+    "cloud_calls": 0,
+    "latency_ms": 3684
+   },
+   {
+    "prompt_kind": "web search request, flag removed",
+    "target": "cloud",
+    "reason": "tool_task",
+    "served_model": "gpt-5.6-sol",
+    "model_calls_in_turn": 2,
+    "shared_request_id": true
+   },
+   {
+    "prompt_kind": "open question",
+    "target": "cloud",
+    "reason": "default_cloud",
+    "served_model": "gpt-5.6-sol",
+    "latency_ms": 2556
+   }
+  ],
+  "switch_on_turn": 4,
+  "switch_off_turn": 5,
+  "not_tested": [
+   "local route through tailscaled SOCKS5 with this proxy",
+   "local-down detection and the scripted request 3 live",
+   "auxiliary title calls live",
+   "token refresh after a real 401",
+   "a real 429",
+   "Hermes consuming the synthetic unavailable message",
+   "the web UI path"
+  ],
+  "kept": "the record keeps the routing fields of each turn (target, reason, rule, model, cloud calls, latency); it holds no raw routing log line and no transcript"
+ },
+ "check_rows_2026_11_12": {
+  "recorded_in": "planning/evidence/m1-m3-exit-check-reconciliation-20261112.json",
+  "rows": [
+   {
+    "clause": "Switch on: target local with reason rate_limit_simulated and 0 real cloud calls (offline)",
+    "milestone_part": "M2 holds the offline part; the deployed repeat is M8",
+    "status": "met",
+    "evidence": "tests/router/test_integration.py::SimulationSwitchTest (test_environment_switch, test_flag_file_switch, test_admin_endpoint_switch; pass now); planning/evidence/m2-router-live-test-20261111.json live turn 4",
+    "measured": "Offline: route local / rate_limit_simulated, cloud.requests == [] while on (also with local down: target held, still no cloud call). Laptop live: target local, reason rate_limit_simulated, cloud_calls 0, 3684 ms.",
+    "gap": "None for the offline part."
+   },
+   {
+    "clause": "Switch off: normal routing on the next turn",
+    "milestone_part": "M2 offline part",
+    "status": "met",
+    "evidence": "tests/router/test_integration.py SimulationSwitchTest.assert_simulated_then_normal lines 588-590 (passes now); m2-router-live-test-20261111.json live turn 5",
+    "measured": "After off: next turn routes cloud / reasoning_heavy with len(cloud.calls()) == 1. Live: flag removed, next turn cloud / tool_task.",
+    "gap": "None for the offline part."
+   },
+   {
+    "clause": "Both transitions logged",
+    "milestone_part": "M2 offline part",
+    "status": "met",
+    "evidence": "tests/router/test_integration.py lines 591-592, 609-610, 617-618 (pass now)",
+    "measured": "state_change simulate_429 values == [True, False] for the flag-file and admin-endpoint switches; for the environment switch only the last value False is asserted (it starts on).",
+    "gap": "None."
+   },
+   {
+    "clause": "README gives the exact commands",
+    "milestone_part": "M2",
+    "status": "missed",
+    "evidence": "README.md lines 35-37; ADR 0023 row 12 (class C)",
+    "measured": "README states the rate-limit switch commands 'are owed under ADR 0023'; grep for A3_SIMULATE / simulate in README.md finds 0 command lines.",
+    "gap": "Write the README routing section with the exact on/off commands (and a README-to-code comparison test)."
+   },
+   {
+    "clause": "0 real quota consumed",
+    "milestone_part": "M2 offline part",
+    "status": "met",
+    "evidence": "tests/router/test_integration.py line 585; m2-router-live-test-20261111.json",
+    "measured": "Offline: cloud.requests == [] while the switch is on. Live laptop turn: cloud_calls 0.",
+    "gap": "None for M2."
+   },
+   {
+    "clause": "Repeat on the deployed instance without a redeploy",
+    "milestone_part": "Belongs to M8 (Milestone cell 'M2, M8'; method 'deployed')",
+    "status": "moved_or_other_milestone",
+    "evidence": "planning/TEST_PLAN.md line 92; planning/MILESTONES.md line 187 lists T-ROUTE-08 again",
+    "measured": "No deployed instance exists; not run.",
+    "gap": "Run at M8 on the deployed stack."
+   }
+  ]
+ },
+ "check_rows_2026_11_13": {
+  "recorded_in": "planning/evidence/m1-m3-open-clauses-v2-20261113.json",
+  "rows": [
+   {
+    "clause": "README gives the exact commands",
+    "status": "met",
+    "evidence": "<repo>/assignment3/README.md lines 224-252; tests/router/test_readme.py CommandsDocTest (4 tests)",
+    "measured": "Switch, flag-file and run commands present; doc tests run the documented bodies against a running router; pass now",
+    "gap": "Deployed half is M8."
+   }
+  ]
+ },
+ "deployed_window": {
+  "route_lines": 235,
+  "route_decisions_by_target_reason_model": {
+   "cloud/default_cloud/gpt-5.6-sol": 15,
+   "cloud/long_context/gpt-6.1-sol": 6,
+   "cloud/reasoning_heavy/gpt-6.1-sol": 12,
+   "cloud/tool_task/gpt-5.6-sol": 21,
+   "local/privacy_sensitive/gemma4-a3:e2b-mlx": 1,
+   "local/simple_task/gemma4-a3:e2b-mlx": 2
+  },
+  "route_results_by_target_reason_succeeded": {
+   "cloud/default_cloud/True": 15,
+   "cloud/long_context/True": 6,
+   "cloud/reasoning_heavy/True": 12,
+   "cloud/tool_task/True": 21,
+   "local/privacy_sensitive/True": 1,
+   "local/simple_task/True": 2
+  },
+  "lines_with_reason_rate_limit_simulated": 0,
+  "state_change_lines_by_event": {
+   "local_availability": 17
+  },
+  "state_change_simulate_429_lines": 0,
+  "local_route_lines": [
+   {
+    "ts": "2026-11-15T09:50:23.136701Z",
+    "kind": "route_decision",
+    "bootId": "981fdd1b8d14",
+    "source": "api_server",
+    "target": "local",
+    "reason": "privacy_sensitive",
+    "model": "gemma4-a3:e2b-mlx",
+    "latencyMs": 0
+   },
+   {
+    "ts": "2026-11-15T09:50:51.572296Z",
+    "kind": "model_call",
+    "bootId": "981fdd1b8d14",
+    "source": "api_server",
+    "target": "local",
+    "reason": "privacy_sensitive",
+    "servedModel": "gemma4-a3:e2b-mlx",
+    "succeeded": true,
+    "latencyMs": 28435
+   },
+   {
+    "ts": "2026-11-15T09:50:51.572437Z",
+    "kind": "route_result",
+    "bootId": "981fdd1b8d14",
+    "source": "api_server",
+    "target": "local",
+    "reason": "privacy_sensitive",
+    "servedModel": "gemma4-a3:e2b-mlx",
+    "succeeded": true,
+    "latencyMs": 28435
+   },
+   {
+    "ts": "2026-11-15T10:06:08.515600Z",
+    "kind": "route_decision",
+    "bootId": "981fdd1b8d14",
+    "source": "unknown",
+    "target": "local",
+    "reason": "simple_task",
+    "model": "gemma4-a3:e2b-mlx",
+    "latencyMs": 0
+   },
+   {
+    "ts": "2026-11-15T10:06:13.198664Z",
+    "kind": "model_call",
+    "bootId": "981fdd1b8d14",
+    "source": "unknown",
+    "target": "local",
+    "reason": "simple_task",
+    "servedModel": "gemma4-a3:e2b-mlx",
+    "succeeded": true,
+    "latencyMs": 4682
+   },
+   {
+    "ts": "2026-11-15T10:06:13.198672Z",
+    "kind": "route_result",
+    "bootId": "981fdd1b8d14",
+    "source": "unknown",
+    "target": "local",
+    "reason": "simple_task",
+    "servedModel": "gemma4-a3:e2b-mlx",
+    "succeeded": true,
+    "latencyMs": 4683
+   },
+   {
+    "ts": "2026-11-15T10:25:33.388453Z",
+    "kind": "route_decision",
+    "bootId": "981fdd1b8d14",
+    "source": "unknown",
+    "target": "local",
+    "reason": "simple_task",
+    "model": "gemma4-a3:e2b-mlx",
+    "latencyMs": 0
+   },
+   {
+    "ts": "2026-11-15T10:25:34.213308Z",
+    "kind": "model_call",
+    "bootId": "981fdd1b8d14",
+    "source": "unknown",
+    "target": "local",
+    "reason": "simple_task",
+    "servedModel": "gemma4-a3:e2b-mlx",
+    "succeeded": true,
+    "latencyMs": 824
+   },
+   {
+    "ts": "2026-11-15T10:25:34.213315Z",
+    "kind": "route_result",
+    "bootId": "981fdd1b8d14",
+    "source": "unknown",
+    "target": "local",
+    "reason": "simple_task",
+    "servedModel": "gemma4-a3:e2b-mlx",
+    "succeeded": true,
+    "latencyMs": 824
+   }
+  ]
+ },
+ "sources": [
+  {
+   "path": "planning/evidence/m2-router-live-test-20261111.json",
+   "sha256": "55fb7b72c40ed0095ca9fb0a8ac2920abd3a66aa2e2205d2794f810978dfe627"
+  },
+  {
+   "path": "planning/evidence/m1-m3-exit-check-reconciliation-20261112.json",
+   "sha256": "d00683e22fa7d60d5fa862684f2ca61f9408ebdc0e57a86a1805dfe523390d53"
+  },
+  {
+   "path": "planning/evidence/m1-m3-open-clauses-v2-20261113.json",
+   "sha256": "b65e943f1bea962d485ff7ca32b437673872965f8d4eb446453ddc9fb5ad4cb2"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-routing.jsonl",
+   "sha256": "9c09875f09b5e02d3ffa45adb520f653b7e50ee647ff85221f682459f920f7f8"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-state-change.jsonl",
+   "sha256": "0c41c38e60e5b9e6af9f333fd1b0ad25472ae138b5a65a3577077997b5085ffe"
+  }
+ ]
+}

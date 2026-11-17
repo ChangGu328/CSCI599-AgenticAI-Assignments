@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "342f1e7fa5f5c5d48290d0e70769b4e023d92116",
+  "id": "01794952176120211000-6f8410f80922",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M10 drafts integrated: submission README (19 required statements mapped), SECURITY_AUDIT.md, deployment-evidence/ and feature-matrix/ excerpts with their generator, Process Log facts for the owner, and the deterministic release builder; TODO(M8) markers remain for the deployed acceptance results",
+  "timestamp_utc": "2026-11-17T21:49:36.120224+00:00"
+}

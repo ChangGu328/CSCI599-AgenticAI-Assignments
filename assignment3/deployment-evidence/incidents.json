@@ -1,0 +1,483 @@
+{
+ "what": "Incident list of the window (T-DOC-07): the incidents of the reconciliation with their log lines, every restart, the uptime-check answers that were not 2xx, heartbeat gaps over a limit, missed job slots and laptop offline periods",
+ "rule": "incidents are listed with UTC times; only a gap over its limit and an operator action are void conditions here (a platform-managed restart with automatic recovery is an incident, not a void condition)",
+ "verdict": "pass",
+ "count": 6,
+ "void_items": 0,
+ "window_void_conditions_seen": [],
+ "items": [
+  {
+   "kind": "maintenance_pause",
+   "start_utc": "2026-11-15T16:27:37.258753Z",
+   "end_utc": "2026-11-15T16:28:01.928083Z",
+   "seconds": 24.7,
+   "what": "Cloud Run task paused and resumed for scheduled maintenance (platform system log)",
+   "void": false,
+   "id": 1,
+   "timezone": "UTC",
+   "log_lines": [
+    {
+     "kind": "platform",
+     "severity": "INFO",
+     "text": "Cloud Run task pausing due to scheduled maintenance",
+     "ts": "2026-11-15T16:27:37.258753Z"
+    },
+    {
+     "kind": "platform",
+     "severity": "INFO",
+     "text": "Cloud Run task resuming after scheduled maintenance",
+     "ts": "2026-11-15T16:28:01.928083Z"
+    }
+   ]
+  },
+  {
+   "kind": "probe_non_2xx_outside_restart_gaps",
+   "start_utc": "2026-11-15T16:27:42.353857Z",
+   "status": 499,
+   "client": "GoogleStackdriverMonitoring-UptimeChecks",
+   "during_maintenance_pause": true,
+   "void": false,
+   "id": 2,
+   "timezone": "UTC",
+   "log_lines": [
+    {
+     "ts": "2026-11-15T16:27:42.353857Z",
+     "kind": "request",
+     "method": "GET",
+     "path": "/health",
+     "status": 499,
+     "latencySeconds": 0.001876,
+     "userAgentFamily": "GoogleStackdriverMonitoring-UptimeChecks"
+    }
+   ]
+  },
+  {
+   "kind": "maintenance_pause",
+   "start_utc": "2026-11-15T17:10:16.271913Z",
+   "end_utc": "2026-11-15T17:10:40.992005Z",
+   "seconds": 24.7,
+   "what": "Cloud Run task paused and resumed for scheduled maintenance (platform system log)",
+   "void": false,
+   "id": 3,
+   "timezone": "UTC",
+   "log_lines": [
+    {
+     "kind": "platform",
+     "severity": "INFO",
+     "text": "Cloud Run task pausing due to scheduled maintenance",
+     "ts": "2026-11-15T17:10:16.271913Z"
+    },
+    {
+     "kind": "platform",
+     "severity": "INFO",
+     "text": "Cloud Run task resuming after scheduled maintenance",
+     "ts": "2026-11-15T17:10:40.992005Z"
+    }
+   ]
+  },
+  {
+   "kind": "probe_non_2xx_outside_restart_gaps",
+   "start_utc": "2026-11-15T17:10:20.535447Z",
+   "status": 499,
+   "client": "GoogleStackdriverMonitoring-UptimeChecks",
+   "during_maintenance_pause": true,
+   "void": false,
+   "id": 4,
+   "timezone": "UTC",
+   "log_lines": [
+    {
+     "ts": "2026-11-15T17:10:20.535447Z",
+     "kind": "request",
+     "method": "GET",
+     "path": "/health",
+     "status": 499,
+     "latencySeconds": 0.001081,
+     "userAgentFamily": "GoogleStackdriverMonitoring-UptimeChecks"
+    }
+   ]
+  },
+  {
+   "kind": "probe_non_2xx_outside_restart_gaps",
+   "start_utc": "2026-11-15T17:10:42.308460Z",
+   "status": 500,
+   "client": "GoogleStackdriverMonitoring-UptimeChecks",
+   "during_maintenance_pause": true,
+   "void": false,
+   "id": 5,
+   "timezone": "UTC",
+   "log_lines": [
+    {
+     "ts": "2026-11-15T17:10:42.308460Z",
+     "kind": "request",
+     "method": "GET",
+     "path": "/health",
+     "status": 500,
+     "latencySeconds": 0.0,
+     "userAgentFamily": "GoogleStackdriverMonitoring-UptimeChecks"
+    }
+   ]
+  },
+  {
+   "kind": "platform_replacement",
+   "start_utc": "2026-11-15T17:13:26.849820Z",
+   "end_utc": "2026-11-15T17:14:01.001603Z",
+   "seconds": 34.2,
+   "what": "shutdown (stop_signal, signal SIGTERM) without a planned_restart line; recovered by the platform",
+   "heartbeat_gap_seconds": 93.8,
+   "void": false,
+   "id": 6,
+   "timezone": "UTC",
+   "log_lines": [
+    {
+     "bootId": "8af5bc3b3ae6",
+     "component": "a3-supervisor",
+     "kind": "shutdown_begin",
+     "reason": "stop_signal",
+     "signal": "SIGTERM",
+     "ts": "2026-11-15T17:13:26.849820Z"
+    },
+    {
+     "bootId": "8af5bc3b3ae6",
+     "component": "a3-supervisor",
+     "exitStatus": 0,
+     "kind": "shutdown_complete",
+     "reason": "stop_signal",
+     "seconds": 6.607,
+     "ts": "2026-11-15T17:13:33.456774Z"
+    },
+    {
+     "bootId": "7742e88c60f1",
+     "buildId": "ea440a929c8f",
+     "component": "a3-supervisor",
+     "configProblems": [],
+     "imageDigest": "sha256:bbbe34dfee93183b88a413bfb7e89f8fd1788c130ef3f39910e20819aa4dbcaa",
+     "kind": "startup",
+     "ts": "2026-11-15T17:13:46.137946Z"
+    },
+    {
+     "attempt": 1,
+     "bootId": "7742e88c60f1",
+     "component": "a3-state",
+     "degraded": false,
+     "duration_ms": 1004,
+     "error_type": "",
+     "files_restored": 17,
+     "kind": "restore",
+     "outcome": "restored",
+     "reason": "",
+     "skipped_files_count": 0,
+     "skipped_snapshots_count": 0,
+     "snapshot_id": "20261115T171329Z-9fb3da",
+     "ts": "2026-11-15T17:13:48.644003Z"
+    },
+    {
+     "bootId": "7742e88c60f1",
+     "component": "a3-supervisor",
+     "count": 3,
+     "jobs": [
+      {
+       "deliver": "owner_chat",
+       "enabled": true,
+       "name": "a3-briefing",
+       "schedule": "0 8 * * *",
+       "timezone": "America/Los_Angeles",
+       "toolsets": 0
+      },
+      {
+       "deliver": "owner_chat",
+       "enabled": true,
+       "name": "a3-recap",
+       "schedule": "0 18 * * *",
+       "timezone": "America/Los_Angeles",
+       "toolsets": 0
+      },
+      {
+       "deliver": "owner_chat",
+       "enabled": true,
+       "name": "a3-watcher",
+       "schedule": "*/5 * * * *",
+       "timezone": "America/Los_Angeles",
+       "toolsets": 0
+      }
+     ],
+     "kind": "jobs_registered",
+     "ts": "2026-11-15T17:13:51.682772Z"
+    },
+    {
+     "bootId": "7742e88c60f1",
+     "component": "a3-supervisor",
+     "kind": "gateway_start_aligned",
+     "ts": "2026-11-15T17:13:51.688868Z",
+     "waitSeconds": 9.313
+    },
+    {
+     "kind": "audit",
+     "log": "system_event",
+     "methodName": "/Instances.ReplaceInstance",
+     "principalPresent": false,
+     "severity": "INFO",
+     "ts": "2026-11-15T17:13:55.425348Z"
+    },
+    {
+     "bootId": "7742e88c60f1",
+     "component": "a3-supervisor",
+     "kind": "boot_complete",
+     "seconds": 14.881,
+     "ts": "2026-11-15T17:14:01.001603Z"
+    }
+   ]
+  }
+ ],
+ "restarts": {
+  "by_kind": {
+   "planned_restart": 16,
+   "platform_replacement": 1
+  },
+  "listed_in": "restarts.jsonl",
+  "times": [
+   {
+    "kind": "planned_restart",
+    "shutdown_begin_utc": "2026-11-15T09:37:05.072623Z",
+    "boot_complete_utc": "2026-11-15T09:38:01.001304Z",
+    "heartbeat_gap_seconds": 116.0
+   },
+   {
+    "kind": "planned_restart",
+    "shutdown_begin_utc": "2026-11-15T12:37:41.984697Z",
+    "boot_complete_utc": "2026-11-15T12:39:01.003229Z",
+    "heartbeat_gap_seconds": 139.0
+   },
+   {
+    "kind": "planned_restart",
+    "shutdown_begin_utc": "2026-11-15T15:37:42.564468Z",
+    "boot_complete_utc": "2026-11-15T15:38:05.116416Z",
+    "heartbeat_gap_seconds": 82.6
+   },
+   {
+    "kind": "platform_replacement",
+    "shutdown_begin_utc": "2026-11-15T17:13:26.849820Z",
+    "boot_complete_utc": "2026-11-15T17:14:01.001603Z",
+    "heartbeat_gap_seconds": 93.8
+   },
+   {
+    "kind": "planned_restart",
+    "shutdown_begin_utc": "2026-11-15T18:37:28.186323Z",
+    "boot_complete_utc": "2026-11-15T18:38:01.002178Z",
+    "heartbeat_gap_seconds": 92.9
+   },
+   {
+    "kind": "planned_restart",
+    "shutdown_begin_utc": "2026-11-15T21:37:06.415198Z",
+    "boot_complete_utc": "2026-11-15T21:38:01.002266Z",
+    "heartbeat_gap_seconds": 114.6
+   },
+   {
+    "kind": "planned_restart",
+    "shutdown_begin_utc": "2026-11-16T00:37:08.316909Z",
+    "boot_complete_utc": "2026-11-16T00:38:01.001786Z",
+    "heartbeat_gap_seconds": 112.8
+   },
+   {
+    "kind": "planned_restart",
+    "shutdown_begin_utc": "2026-11-16T03:37:00.797202Z",
+    "boot_complete_utc": "2026-11-16T03:38:01.001347Z",
+    "heartbeat_gap_seconds": 120.3
+   },
+   {
+    "kind": "planned_restart",
+    "shutdown_begin_utc": "2026-11-16T06:37:09.557453Z",
+    "boot_complete_utc": "2026-11-16T06:38:01.001567Z",
+    "heartbeat_gap_seconds": 111.5
+   },
+   {
+    "kind": "planned_restart",
+    "shutdown_begin_utc": "2026-11-16T09:37:49.122219Z",
+    "boot_complete_utc": "2026-11-16T09:39:01.001858Z",
+    "heartbeat_gap_seconds": 131.9
+   },
+   {
+    "kind": "planned_restart",
+    "shutdown_begin_utc": "2026-11-16T12:37:40.878707Z",
+    "boot_complete_utc": "2026-11-16T12:39:01.001461Z",
+    "heartbeat_gap_seconds": 140.1
+   },
+   {
+    "kind": "planned_restart",
+    "shutdown_begin_utc": "2026-11-16T15:37:44.368507Z",
+    "boot_complete_utc": "2026-11-16T15:39:01.001611Z",
+    "heartbeat_gap_seconds": 136.7
+   },
+   {
+    "kind": "planned_restart",
+    "shutdown_begin_utc": "2026-11-16T18:37:05.170581Z",
+    "boot_complete_utc": "2026-11-16T18:38:01.002997Z",
+    "heartbeat_gap_seconds": 116.1
+   },
+   {
+    "kind": "planned_restart",
+    "shutdown_begin_utc": "2026-11-16T21:37:00.246390Z",
+    "boot_complete_utc": "2026-11-16T21:38:01.002626Z",
+    "heartbeat_gap_seconds": 120.8
+   },
+   {
+    "kind": "planned_restart",
+    "shutdown_begin_utc": "2026-11-17T00:37:04.424410Z",
+    "boot_complete_utc": "2026-11-17T00:38:01.002081Z",
+    "heartbeat_gap_seconds": 116.6
+   },
+   {
+    "kind": "planned_restart",
+    "shutdown_begin_utc": "2026-11-17T03:37:05.164527Z",
+    "boot_complete_utc": "2026-11-17T03:38:01.001694Z",
+    "heartbeat_gap_seconds": 115.9
+   },
+   {
+    "kind": "planned_restart",
+    "shutdown_begin_utc": "2026-11-17T06:37:04.376168Z",
+    "boot_complete_utc": "2026-11-17T06:38:01.002834Z",
+    "heartbeat_gap_seconds": 116.7
+   }
+  ]
+ },
+ "uptime_check_non_2xx_inside_restart_gaps": [
+  {
+   "ts": "2026-11-15T12:37:53.570908Z",
+   "kind": "request",
+   "method": "GET",
+   "path": "/health",
+   "status": 500,
+   "latencySeconds": 0.0,
+   "userAgentFamily": "GoogleStackdriverMonitoring-UptimeChecks"
+  },
+  {
+   "ts": "2026-11-15T12:37:54.064251Z",
+   "kind": "request",
+   "method": "GET",
+   "path": "/health",
+   "status": 500,
+   "latencySeconds": 0.0,
+   "userAgentFamily": "GoogleStackdriverMonitoring-UptimeChecks"
+  },
+  {
+   "ts": "2026-11-15T18:37:36.732655Z",
+   "kind": "request",
+   "method": "GET",
+   "path": "/health",
+   "status": 503,
+   "latencySeconds": 0.00049,
+   "userAgentFamily": "GoogleStackdriverMonitoring-UptimeChecks"
+  },
+  {
+   "ts": "2026-11-16T00:37:20.534449Z",
+   "kind": "request",
+   "method": "GET",
+   "path": "/health",
+   "status": 503,
+   "latencySeconds": 0.000566,
+   "userAgentFamily": "GoogleStackdriverMonitoring-UptimeChecks"
+  },
+  {
+   "ts": "2026-11-16T09:37:59.764514Z",
+   "kind": "request",
+   "method": "GET",
+   "path": "/health",
+   "status": 500,
+   "latencySeconds": 0.0,
+   "userAgentFamily": "GoogleStackdriverMonitoring-UptimeChecks"
+  },
+  {
+   "ts": "2026-11-16T15:37:59.767744Z",
+   "kind": "request",
+   "method": "GET",
+   "path": "/health",
+   "status": 500,
+   "latencySeconds": 0.0,
+   "userAgentFamily": "GoogleStackdriverMonitoring-UptimeChecks"
+  }
+ ],
+ "uptime_check_non_2xx_outside_restart_gaps": [
+  {
+   "ts": "2026-11-15T16:27:42.353857Z",
+   "kind": "request",
+   "method": "GET",
+   "path": "/health",
+   "status": 499,
+   "latencySeconds": 0.001876,
+   "userAgentFamily": "GoogleStackdriverMonitoring-UptimeChecks"
+  },
+  {
+   "ts": "2026-11-15T17:10:20.535447Z",
+   "kind": "request",
+   "method": "GET",
+   "path": "/health",
+   "status": 499,
+   "latencySeconds": 0.001081,
+   "userAgentFamily": "GoogleStackdriverMonitoring-UptimeChecks"
+  },
+  {
+   "ts": "2026-11-15T17:10:42.308460Z",
+   "kind": "request",
+   "method": "GET",
+   "path": "/health",
+   "status": 500,
+   "latencySeconds": 0.0,
+   "userAgentFamily": "GoogleStackdriverMonitoring-UptimeChecks"
+  }
+ ],
+ "reconciliation_probe_non_2xx_inside_restart_gaps": 6,
+ "other_non_2xx_requests": {
+  "/v1/chat/completions 401": 7,
+  "/favicon.ico 404": 5,
+  "/apple-touch-icon-precomposed.png 404": 4,
+  "/apple-touch-icon.png 404": 4,
+  "/_ah/stop 503": 2,
+  "/api/jobs 404": 1
+ },
+ "heartbeat_gaps_over_limit": {
+  "log_lines": [],
+  "bucket_objects": []
+ },
+ "missed_job_slots": {
+  "briefing": 0,
+  "recap": 0,
+  "watcher_missed_slots": [],
+  "watcher_expected_missed_with_catch_up": [],
+  "watcher_open_slots_at_export_end": [
+   "2026-11-17T09:25:00Z"
+  ]
+ },
+ "laptop_offline_periods": [],
+ "local_failure_transitions_without_a_line": [],
+ "tailscale_recovery_lines": [
+  {
+   "action": "tailscale_up",
+   "bootId": "8af5bc3b3ae6",
+   "component": "a3-supervisor",
+   "kind": "tailscale_recovery",
+   "reason": "backend_NeedsLogin",
+   "ts": "2026-11-15T15:38:05.144183Z"
+  }
+ ],
+ "sources": [
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-platform.jsonl",
+   "sha256": "445f0782b494845fb94033ed9dfde24eb86899634f4f67010d7b34f032996866"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-requests.jsonl",
+   "sha256": "67b371d2fdcab5a22445f408a425a3dda919eeafd4c821f3d739b6c8a663f07c"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-lifecycle.jsonl",
+   "sha256": "1f098c1643959693081b937aefa45e5420c30d9a931d650b37f5edd8c4e0aa18"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-audit.jsonl",
+   "sha256": "02e665e99584cd3e6ee30a79a0811597d1fc75c7e13991d85e9ae93c08d8e59c"
+  },
+  {
+   "path": "planning/evidence/m9-window-reconciliation-20261117T092611Z.json",
+   "sha256": "39d4b1da0c2d044252131b751c40eb56abce2b681e4553b9447edb4816b228fd"
+  }
+ ]
+}

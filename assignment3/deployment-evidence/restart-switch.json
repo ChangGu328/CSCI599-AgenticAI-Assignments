@@ -1,0 +1,164 @@
+{
+ "what": "The restart-cadence switch: its value at the window start, its state in every heartbeat and restart_switch line of the window, and the pause after the window",
+ "at_window_start": {
+  "object": {
+   "bucket": "csci599-a3-state-<number>",
+   "object": "control/restart-cadence.json"
+  },
+  "value": {
+   "enabled": true,
+   "interval_minutes": 180,
+   "offset_minutes": 37
+  },
+  "written_utc": "2026-11-15T09:20:45Z",
+  "health_after": {
+   "state": "enabled",
+   "intervalMinutes": 180,
+   "offsetMinutes": 37,
+   "nextRestartUtc": "2026-11-15T09:37:00Z"
+  },
+  "slots_utc": "00:37, 03:37, 06:37, 09:37, 12:37, 15:37, 18:37, 21:37",
+  "recorded_in": "planning/evidence/m7-freeze-and-window-start-20261115.json"
+ },
+ "during_window": {
+  "heartbeats_by_switch_state": {
+   "enabled": 2854
+  },
+  "restart_switch_lines": [
+   {
+    "ts": "2026-11-15T09:38:01.046883Z",
+    "state": "enabled",
+    "previous": "missing"
+   },
+   {
+    "ts": "2026-11-15T12:39:01.063100Z",
+    "state": "enabled",
+    "previous": "missing"
+   },
+   {
+    "ts": "2026-11-15T15:38:05.183470Z",
+    "state": "enabled",
+    "previous": "missing"
+   },
+   {
+    "ts": "2026-11-15T17:14:01.091721Z",
+    "state": "enabled",
+    "previous": "missing"
+   },
+   {
+    "ts": "2026-11-15T18:38:01.081644Z",
+    "state": "enabled",
+    "previous": "missing"
+   },
+   {
+    "ts": "2026-11-15T21:38:01.086155Z",
+    "state": "enabled",
+    "previous": "missing"
+   },
+   {
+    "ts": "2026-11-16T00:38:01.093876Z",
+    "state": "enabled",
+    "previous": "missing"
+   },
+   {
+    "ts": "2026-11-16T03:38:01.088873Z",
+    "state": "enabled",
+    "previous": "missing"
+   },
+   {
+    "ts": "2026-11-16T06:38:01.065896Z",
+    "state": "enabled",
+    "previous": "missing"
+   },
+   {
+    "ts": "2026-11-16T09:39:01.060204Z",
+    "state": "enabled",
+    "previous": "missing"
+   },
+   {
+    "ts": "2026-11-16T12:39:01.058064Z",
+    "state": "enabled",
+    "previous": "missing"
+   },
+   {
+    "ts": "2026-11-16T15:39:01.058510Z",
+    "state": "enabled",
+    "previous": "missing"
+   },
+   {
+    "ts": "2026-11-16T18:38:01.128990Z",
+    "state": "enabled",
+    "previous": "missing"
+   },
+   {
+    "ts": "2026-11-16T21:38:01.065532Z",
+    "state": "enabled",
+    "previous": "missing"
+   },
+   {
+    "ts": "2026-11-17T00:38:01.086359Z",
+    "state": "enabled",
+    "previous": "missing"
+   },
+   {
+    "ts": "2026-11-17T03:38:01.137419Z",
+    "state": "enabled",
+    "previous": "missing"
+   },
+   {
+    "ts": "2026-11-17T06:38:01.059933Z",
+    "state": "enabled",
+    "previous": "missing"
+   }
+  ],
+  "planned_restart_lines": 16,
+  "recorded_in": "planning/evidence/m9-window-reconciliation-20261117T092611Z.json"
+ },
+ "pause_after_window": {
+  "object": {
+   "bucket": "csci599-a3-state-<number>",
+   "object": "control/restart-cadence.json"
+  },
+  "operation": "pause the restart switch (an allowed operation of AGENTS.md and SUBMISSION_CHECKLIST Section 7)",
+  "before": {
+   "enabled": true,
+   "interval_minutes": 180,
+   "offset_minutes": 37
+  },
+  "after": {
+   "enabled": false
+  },
+  "command": "printf '%s' '{\"enabled\": false}' | gcloud storage cp - gs://<state bucket>/control/restart-cadence.json (README, Deployment (M7))",
+  "write_started_utc": "2026-11-17T20:19:50Z",
+  "write_finished_utc": "2026-11-17T20:19:52Z",
+  "read_back": "gcloud storage cat of the object returned {\"enabled\": false}",
+  "supervisor_line": {
+   "timestamp_utc": "2026-11-17T20:20:36.871562Z",
+   "boot_id": "678bf7be7549",
+   "text": "component=a3-supervisor;kind=restart_switch;previous=enabled;state=paused"
+  },
+  "heartbeat_after": {
+   "timestamp_utc": "2026-11-17T20:21:36.988572Z",
+   "build_id": "ea440a929c8f",
+   "dependencies": "bucket ok, cloud_model ok, cloud_signin ok, google ok, local_model ok, secrets ok, snapshot ok, tailscale ok, telegram ok, cloud_fallback not_built (disclosed)"
+  },
+  "timing_note": "ADR 0078 point 4 asks for the pause right after the export starts (2026-11-17T09:25:09Z). The scheduled run did not pause it (by design, prompt record 2026-11-16T224725Z), so the switch stayed enabled until this pause, 10 h 55 min later; four planned restarts (2026-11-17 at 09:37, 12:37, 15:37 and 18:37 UTC, each with its planned_restart and boot lines in Cloud Logging) fell after the recorded window end and outside the reconciled export.",
+  "scheduled_job": "the one-shot launchd job com.csci599.a3.window-end ran once (exit 0) and was removed at 2026-11-17T20:19:57Z (bootout and plist deleted)",
+  "production_change": "none: the switch object lives outside the image and the instance configuration",
+  "recorded_in": "planning/evidence/m9-restart-switch-pause-20261117.json"
+ },
+ "sources": [
+  {
+   "path": "planning/evidence/m7-freeze-and-window-start-20261115.json",
+   "sha256": "5e32ccb72bd6db2e6f9c65d608470195ba1039e62cc52246085555e6c5eb55c6"
+  },
+  {
+   "path": "planning/evidence/m9-window-reconciliation-20261117T092611Z.json",
+   "sha256": "39d4b1da0c2d044252131b751c40eb56abce2b681e4553b9447edb4816b228fd"
+  },
+  {
+   "path": "planning/evidence/m9-restart-switch-pause-20261117.json",
+   "sha256": "9d8754fb5fce1740e0671e3d572513b8eecf61c80c6bb0d664bb0e60d14db395"
+  }
+ ]
+}

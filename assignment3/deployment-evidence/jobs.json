@@ -1,0 +1,610 @@
+{
+ "what": "Scheduled job runs of the window: counts by job, outcome and trigger, every delivered run, and the jobs verdicts of the reconciliation",
+ "definitions": {
+  "source": "src/a3_state/registration.py",
+  "timezone": "America/Los_Angeles",
+  "briefing_local": "08:00",
+  "recap_local": "18:00",
+  "watcher_schedule": "*/5 * * * *",
+  "daily_grace_minutes": 120,
+  "deployed_jobs_registered": [
+   {
+    "name": "a3-briefing",
+    "schedule": "0 8 * * *",
+    "timezone": "America/Los_Angeles"
+   },
+   {
+    "name": "a3-recap",
+    "schedule": "0 18 * * *",
+    "timezone": "America/Los_Angeles"
+   },
+   {
+    "name": "a3-watcher",
+    "schedule": "*/5 * * * *",
+    "timezone": "America/Los_Angeles"
+   }
+  ],
+  "deployed_matches_definitions": true
+ },
+ "jobs_registered_lines": {
+  "in_window": 17,
+  "identical_job_lists": true,
+  "jobs": [
+   {
+    "deliver": "owner_chat",
+    "enabled": true,
+    "name": "a3-briefing",
+    "schedule": "0 8 * * *",
+    "timezone": "America/Los_Angeles",
+    "toolsets": 0
+   },
+   {
+    "deliver": "owner_chat",
+    "enabled": true,
+    "name": "a3-recap",
+    "schedule": "0 18 * * *",
+    "timezone": "America/Los_Angeles",
+    "toolsets": 0
+   },
+   {
+    "deliver": "owner_chat",
+    "enabled": true,
+    "name": "a3-watcher",
+    "schedule": "*/5 * * * *",
+    "timezone": "America/Los_Angeles",
+    "toolsets": 0
+   }
+  ]
+ },
+ "run_counts": [
+  {
+   "job": "a3-briefing",
+   "outcome": "delivered",
+   "trigger": "schedule",
+   "source": "cron",
+   "runs": 2
+  },
+  {
+   "job": "a3-recap",
+   "outcome": "delivered",
+   "trigger": "schedule",
+   "source": "cron",
+   "runs": 2
+  },
+  {
+   "job": "a3-watcher",
+   "outcome": "delivered",
+   "trigger": "schedule",
+   "source": "cron",
+   "runs": 12
+  },
+  {
+   "job": "a3-watcher",
+   "outcome": "silent",
+   "trigger": "schedule",
+   "source": "cron",
+   "runs": 565
+  }
+ ],
+ "per_job": {
+  "a3-briefing": {
+   "runs": 2,
+   "first_utc": "2026-11-15T16:00:14.542207Z",
+   "last_utc": "2026-11-16T16:00:15.374858Z"
+  },
+  "a3-recap": {
+   "runs": 2,
+   "first_utc": "2026-11-16T02:00:12.064046Z",
+   "last_utc": "2026-11-17T02:00:21.571160Z"
+  },
+  "a3-watcher": {
+   "runs": 577,
+   "first_utc": "2026-11-15T09:21:22.745575Z",
+   "last_utc": "2026-11-17T09:20:16.696435Z"
+  }
+ },
+ "runs_not_by_schedule": 0,
+ "catch_up_runs": 0,
+ "delivered_runs": [
+  {
+   "ts": "2026-11-15T16:00:14.542207Z",
+   "bootId": "8af5bc3b3ae6",
+   "job": "a3-briefing",
+   "source": "cron",
+   "trigger": "schedule",
+   "operatorPath": "",
+   "outcome": "delivered",
+   "items": 1,
+   "catchUp": false,
+   "markerDecision": "deliver",
+   "takenSlot": "",
+   "latencyMs": 1089,
+   "error": "",
+   "executionId": "4e974a7d7d864a87a1de65c64fa9d2bc"
+  },
+  {
+   "ts": "2026-11-16T01:00:11.425394Z",
+   "bootId": "0447b22059da",
+   "job": "a3-watcher",
+   "source": "cron",
+   "trigger": "schedule",
+   "operatorPath": "",
+   "outcome": "delivered",
+   "items": 1,
+   "catchUp": false,
+   "markerDecision": "deliver",
+   "takenSlot": "",
+   "latencyMs": 2330,
+   "error": "",
+   "executionId": "e0d3b590dc5b43f3a0c4973c5eeff1a6"
+  },
+  {
+   "ts": "2026-11-16T02:00:12.064046Z",
+   "bootId": "0447b22059da",
+   "job": "a3-recap",
+   "source": "cron",
+   "trigger": "schedule",
+   "operatorPath": "",
+   "outcome": "delivered",
+   "items": 1,
+   "catchUp": false,
+   "markerDecision": "deliver",
+   "takenSlot": "",
+   "latencyMs": 2426,
+   "error": "",
+   "executionId": "bf16d130d48e4aae95dbbdeeec15b2a0"
+  },
+  {
+   "ts": "2026-11-16T07:00:09.801176Z",
+   "bootId": "9fd817ce6dba",
+   "job": "a3-watcher",
+   "source": "cron",
+   "trigger": "schedule",
+   "operatorPath": "",
+   "outcome": "delivered",
+   "items": 1,
+   "catchUp": false,
+   "markerDecision": "deliver",
+   "takenSlot": "",
+   "latencyMs": 1300,
+   "error": "",
+   "executionId": "375f6b9eea3b4041b426292784d1ecfc"
+  },
+  {
+   "ts": "2026-11-16T09:45:06.352277Z",
+   "bootId": "44d3a6bd58f4",
+   "job": "a3-watcher",
+   "source": "cron",
+   "trigger": "schedule",
+   "operatorPath": "",
+   "outcome": "delivered",
+   "items": 1,
+   "catchUp": false,
+   "markerDecision": "deliver",
+   "takenSlot": "",
+   "latencyMs": 1082,
+   "error": "",
+   "executionId": "38129314879c40178723959d9676aefd"
+  },
+  {
+   "ts": "2026-11-16T09:50:06.344433Z",
+   "bootId": "44d3a6bd58f4",
+   "job": "a3-watcher",
+   "source": "cron",
+   "trigger": "schedule",
+   "operatorPath": "",
+   "outcome": "delivered",
+   "items": 1,
+   "catchUp": false,
+   "markerDecision": "deliver",
+   "takenSlot": "",
+   "latencyMs": 1094,
+   "error": "",
+   "executionId": "1785c199969041b5913246809e12442e"
+  },
+  {
+   "ts": "2026-11-16T09:55:06.507167Z",
+   "bootId": "44d3a6bd58f4",
+   "job": "a3-watcher",
+   "source": "cron",
+   "trigger": "schedule",
+   "operatorPath": "",
+   "outcome": "delivered",
+   "items": 2,
+   "catchUp": false,
+   "markerDecision": "deliver",
+   "takenSlot": "",
+   "latencyMs": 1224,
+   "error": "",
+   "executionId": "87949d6f194c4b5db0f935190dd3ca0d"
+  },
+  {
+   "ts": "2026-11-16T10:00:06.550174Z",
+   "bootId": "44d3a6bd58f4",
+   "job": "a3-watcher",
+   "source": "cron",
+   "trigger": "schedule",
+   "operatorPath": "",
+   "outcome": "delivered",
+   "items": 2,
+   "catchUp": false,
+   "markerDecision": "deliver",
+   "takenSlot": "",
+   "latencyMs": 1306,
+   "error": "",
+   "executionId": "8ce25790e07e437f8c57536056654234"
+  },
+  {
+   "ts": "2026-11-16T16:00:05.533589Z",
+   "bootId": "a8683b61e153",
+   "job": "a3-watcher",
+   "source": "cron",
+   "trigger": "schedule",
+   "operatorPath": "",
+   "outcome": "delivered",
+   "items": 1,
+   "catchUp": false,
+   "markerDecision": "deliver",
+   "takenSlot": "",
+   "latencyMs": 1146,
+   "error": "",
+   "executionId": "9ac40b3632744c3180b8e0b2bb16e4eb"
+  },
+  {
+   "ts": "2026-11-16T16:00:15.374858Z",
+   "bootId": "a8683b61e153",
+   "job": "a3-briefing",
+   "source": "cron",
+   "trigger": "schedule",
+   "operatorPath": "",
+   "outcome": "delivered",
+   "items": 1,
+   "catchUp": false,
+   "markerDecision": "deliver",
+   "takenSlot": "",
+   "latencyMs": 10972,
+   "error": "",
+   "executionId": "76071541a2924e718bf8c90eeaaaa240"
+  },
+  {
+   "ts": "2026-11-16T19:30:27.296345Z",
+   "bootId": "8990162994ab",
+   "job": "a3-watcher",
+   "source": "cron",
+   "trigger": "schedule",
+   "operatorPath": "",
+   "outcome": "delivered",
+   "items": 1,
+   "catchUp": false,
+   "markerDecision": "deliver",
+   "takenSlot": "",
+   "latencyMs": 2419,
+   "error": "",
+   "executionId": "b9d550291c304270804aee2706bc9b6d"
+  },
+  {
+   "ts": "2026-11-16T20:30:27.460029Z",
+   "bootId": "8990162994ab",
+   "job": "a3-watcher",
+   "source": "cron",
+   "trigger": "schedule",
+   "operatorPath": "",
+   "outcome": "delivered",
+   "items": 1,
+   "catchUp": false,
+   "markerDecision": "deliver",
+   "takenSlot": "",
+   "latencyMs": 2599,
+   "error": "",
+   "executionId": "97a72152ac934e799891953c414bb007"
+  },
+  {
+   "ts": "2026-11-16T21:30:27.448891Z",
+   "bootId": "8990162994ab",
+   "job": "a3-watcher",
+   "source": "cron",
+   "trigger": "schedule",
+   "operatorPath": "",
+   "outcome": "delivered",
+   "items": 1,
+   "catchUp": false,
+   "markerDecision": "deliver",
+   "takenSlot": "",
+   "latencyMs": 2604,
+   "error": "",
+   "executionId": "ab71699fbbbc4f3a88bee31ea868020a"
+  },
+  {
+   "ts": "2026-11-16T22:00:18.113727Z",
+   "bootId": "3db434fb5e7e",
+   "job": "a3-watcher",
+   "source": "cron",
+   "trigger": "schedule",
+   "operatorPath": "",
+   "outcome": "delivered",
+   "items": 1,
+   "catchUp": false,
+   "markerDecision": "deliver",
+   "takenSlot": "",
+   "latencyMs": 2488,
+   "error": "",
+   "executionId": "a1f630c82012455284e248e57ab08343"
+  },
+  {
+   "ts": "2026-11-17T00:00:18.377785Z",
+   "bootId": "3db434fb5e7e",
+   "job": "a3-watcher",
+   "source": "cron",
+   "trigger": "schedule",
+   "operatorPath": "",
+   "outcome": "delivered",
+   "items": 1,
+   "catchUp": false,
+   "markerDecision": "deliver",
+   "takenSlot": "",
+   "latencyMs": 2638,
+   "error": "",
+   "executionId": "0178f9cbf8e1478e897ddff1a112874c"
+  },
+  {
+   "ts": "2026-11-17T02:00:21.571160Z",
+   "bootId": "4f74737b4eb2",
+   "job": "a3-recap",
+   "source": "cron",
+   "trigger": "schedule",
+   "operatorPath": "",
+   "outcome": "delivered",
+   "items": 1,
+   "catchUp": false,
+   "markerDecision": "deliver",
+   "takenSlot": "",
+   "latencyMs": 834,
+   "error": "",
+   "executionId": "1108fc3f279f4c50b05b3fd0587d504b"
+  }
+ ],
+ "activity_ledger_job_runs_in_window": {
+  "a3-briefing/delivered": 2,
+  "a3-recap/delivered": 2,
+  "a3-watcher/delivered": 12,
+  "a3-watcher/silent": 565
+ },
+ "activity_ledger_job_runs_after_window_end": [
+  {
+   "ts": "2026-11-17T09:25:16Z",
+   "job": "a3-watcher",
+   "outcome": "silent",
+   "trigger": "schedule",
+   "source": "cron"
+  }
+ ],
+ "reconciliation": {
+  "verdict": "pass",
+  "briefing": {
+   "verdict": "pass",
+   "expected": 2,
+   "delivered": 2,
+   "open": 0,
+   "missed": 0,
+   "duplicate": 0,
+   "delivered_slots_without_claim_and_done_markers": [],
+   "slots": [
+    {
+     "slot_utc": "2026-11-15T16:00:00Z",
+     "slot_local": "2026-11-15T08:00 PST",
+     "status": "delivered",
+     "runs": [
+      {
+       "finished_utc": "2026-11-15T16:00:14.542207Z",
+       "trigger": "schedule",
+       "outcome": "delivered",
+       "catchUp": false,
+       "executionId": "4e974a7d7d864a87a1de65c64fa9d2bc"
+      }
+     ],
+     "attempts_in_grace": [],
+     "delivery": [
+      {
+       "job": "a3-briefing",
+       "finished_utc": "2026-11-15T16:00:14.542207Z",
+       "trigger": "schedule",
+       "outcome": "delivered",
+       "catchUp": false,
+       "executionId": "4e974a7d7d864a87a1de65c64fa9d2bc",
+       "records": 1,
+       "delivery_records": 1,
+       "queued_records": 0,
+       "delivery_outcome": "delivered",
+       "status": "paired"
+      }
+     ],
+     "markers": {
+      "claim": true,
+      "done": true
+     }
+    },
+    {
+     "slot_utc": "2026-11-16T16:00:00Z",
+     "slot_local": "2026-11-16T08:00 PST",
+     "status": "delivered",
+     "runs": [
+      {
+       "finished_utc": "2026-11-16T16:00:15.374858Z",
+       "trigger": "schedule",
+       "outcome": "delivered",
+       "catchUp": false,
+       "executionId": "76071541a2924e718bf8c90eeaaaa240"
+      }
+     ],
+     "attempts_in_grace": [],
+     "delivery": [
+      {
+       "job": "a3-briefing",
+       "finished_utc": "2026-11-16T16:00:15.374858Z",
+       "trigger": "schedule",
+       "outcome": "delivered",
+       "catchUp": false,
+       "executionId": "76071541a2924e718bf8c90eeaaaa240",
+       "records": 1,
+       "delivery_records": 1,
+       "queued_records": 0,
+       "delivery_outcome": "delivered",
+       "status": "paired"
+      }
+     ],
+     "markers": {
+      "claim": true,
+      "done": true
+     }
+    }
+   ]
+  },
+  "recap": {
+   "verdict": "pass",
+   "expected": 2,
+   "delivered": 2,
+   "open": 0,
+   "missed": 0,
+   "duplicate": 0,
+   "delivered_slots_without_claim_and_done_markers": [],
+   "slots": [
+    {
+     "slot_utc": "2026-11-16T02:00:00Z",
+     "slot_local": "2026-11-15T18:00 PST",
+     "status": "delivered",
+     "runs": [
+      {
+       "finished_utc": "2026-11-16T02:00:12.064046Z",
+       "trigger": "schedule",
+       "outcome": "delivered",
+       "catchUp": false,
+       "executionId": "bf16d130d48e4aae95dbbdeeec15b2a0"
+      }
+     ],
+     "attempts_in_grace": [],
+     "delivery": [
+      {
+       "job": "a3-recap",
+       "finished_utc": "2026-11-16T02:00:12.064046Z",
+       "trigger": "schedule",
+       "outcome": "delivered",
+       "catchUp": false,
+       "executionId": "bf16d130d48e4aae95dbbdeeec15b2a0",
+       "records": 1,
+       "delivery_records": 1,
+       "queued_records": 0,
+       "delivery_outcome": "delivered",
+       "status": "paired"
+      }
+     ],
+     "markers": {
+      "claim": true,
+      "done": true
+     }
+    },
+    {
+     "slot_utc": "2026-11-17T02:00:00Z",
+     "slot_local": "2026-11-16T18:00 PST",
+     "status": "delivered",
+     "runs": [
+      {
+       "finished_utc": "2026-11-17T02:00:21.571160Z",
+       "trigger": "schedule",
+       "outcome": "delivered",
+       "catchUp": false,
+       "executionId": "1108fc3f279f4c50b05b3fd0587d504b"
+      }
+     ],
+     "attempts_in_grace": [],
+     "delivery": [
+      {
+       "job": "a3-recap",
+       "finished_utc": "2026-11-17T02:00:21.571160Z",
+       "trigger": "schedule",
+       "outcome": "delivered",
+       "catchUp": false,
+       "executionId": "1108fc3f279f4c50b05b3fd0587d504b",
+       "records": 1,
+       "delivery_records": 1,
+       "queued_records": 0,
+       "delivery_outcome": "delivered",
+       "status": "paired"
+      }
+     ],
+     "markers": {
+      "claim": true,
+      "done": true
+     }
+    }
+   ]
+  },
+  "watcher": {
+   "verdict": "pass",
+   "rule": "every 300 s slot of */5 * * * * (America/Los_Angeles) from the first slot at or after the window start has exactly one scheduled run started inside it; a slot inside a restart gap without one is expected-missed and passes with a run within 300 s after boot_complete (catch-up)",
+   "runs": 577,
+   "runs_in_window_before_first_slot": 1,
+   "expected_slots": 577,
+   "matched_slots": 576,
+   "open_slots_at_export_end": [
+    "2026-11-17T09:25:00Z"
+   ],
+   "expected_missed_with_catch_up": [],
+   "missed_slots": [],
+   "duplicate_slots": [],
+   "outcomes": {
+    "silent": 565,
+    "delivered": 12
+   },
+   "catch_up_flag_runs": 0,
+   "raw_intervals": {
+    "count": 576,
+    "min_seconds": 225.7,
+    "max_seconds": 389.6,
+    "over_step": 288,
+    "over_step_outside_restart_gaps": 273,
+    "max_outside_restart_gaps_seconds": 303.5,
+    "over_step_spanning_restart_gaps": 15,
+    "note": "finish-to-finish times of consecutive runs, for information; the verdict is the grid rule above"
+   }
+  },
+  "delivery_pairing": {
+   "verdict": "pass",
+   "rule": "each delivered run (job_run line, outcome delivered) has exactly one delivery record in the deliveries ledger, through its handed-over records or its execution id",
+   "ledger_snapshot_utc": "2026-11-17T09:25:53Z",
+   "delivered_runs": 16,
+   "by_status": {
+    "paired": 16
+   },
+   "by_job": {
+    "a3-briefing": 2,
+    "a3-watcher": 12,
+    "a3-recap": 2
+   },
+   "problems": [],
+   "pending": []
+  },
+  "duplicate_deliveries": {
+   "verdict": "pass",
+   "duplicate_handed_over_groups": [],
+   "executions_with_several_delivery_records": []
+  }
+ },
+ "sources": [
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-job-run.jsonl",
+   "sha256": "32822fad46754a38970f55aee29a24a424c3cf56cafc700ca6ddd75269b567a7"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-lifecycle.jsonl",
+   "sha256": "1f098c1643959693081b937aefa45e5420c30d9a931d650b37f5edd8c4e0aa18"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/ledger-activity.jsonl",
+   "sha256": "962c21b2758899e62a8f30fd6ddbad03cd04c2cea3794b87d11b94af7bd9301e"
+  },
+  {
+   "path": "planning/evidence/m9-window-reconciliation-20261117T092611Z.json",
+   "sha256": "39d4b1da0c2d044252131b751c40eb56abce2b681e4553b9447edb4816b228fd"
+  }
+ ]
+}

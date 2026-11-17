@@ -1,0 +1,219 @@
+{
+ "feature": "Personal knowledge base",
+ "trigger": {
+  "kind": "user request (activity ledger turn)",
+  "tools": [
+   "memory",
+   "memory_sources",
+   "session_search"
+  ],
+  "turns": 5,
+  "by_channel": {
+   "telegram": 3,
+   "web_ui": 2
+  },
+  "by_tool": {
+   "memory": 2,
+   "memory_sources": 3,
+   "session_search": 1
+  },
+  "first_utc": "2026-11-16T23:00:13Z",
+  "last_utc": "2026-11-17T07:17:14Z"
+ },
+ "execution": {
+  "outcomes": {
+   "held": 1,
+   "ok": 4
+  },
+  "turn_records": [
+   {
+    "ts": "2026-11-16T23:00:13Z",
+    "channel": "web_ui",
+    "label": "memory",
+    "tools": [
+     "memory_sources",
+     "session_search"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   },
+   {
+    "ts": "2026-11-16T23:00:49Z",
+    "channel": "telegram",
+    "label": "memory",
+    "tools": [
+     "memory"
+    ],
+    "route": "cloud",
+    "outcome": "held"
+   },
+   {
+    "ts": "2026-11-16T23:01:10Z",
+    "channel": "telegram",
+    "label": "memory",
+    "tools": [
+     "memory"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   },
+   {
+    "ts": "2026-11-16T23:02:18Z",
+    "channel": "telegram",
+    "label": "memory",
+    "tools": [
+     "memory_sources"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   },
+   {
+    "ts": "2026-11-17T07:17:14Z",
+    "channel": "web_ui",
+    "label": "memory",
+    "tools": [
+     "memory_sources"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   }
+  ],
+  "reconciliation_skills": {}
+ },
+ "checks": [],
+ "sources": [
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/ledger-activity.jsonl",
+   "sha256": "962c21b2758899e62a8f30fd6ddbad03cd04c2cea3794b87d11b94af7bd9301e"
+  },
+  {
+   "path": "planning/evidence/m9-window-reconciliation-20261117T092611Z.json",
+   "sha256": "39d4b1da0c2d044252131b751c40eb56abce2b681e4553b9447edb4816b228fd"
+  },
+  {
+   "path": "planning/evidence/m6-acceptance-20261115.json",
+   "sha256": "2bbf2a963f22f683c1246438648440893496dc34356c2d2b2f357bfb29fc835b"
+  },
+  {
+   "path": "planning/evidence/m7-deployed-checks-20261115.json",
+   "sha256": "102675d9bb1783b4af86ed5592b44bfa9fbe67dcff5807efd328152fa6f64d69"
+  },
+  {
+   "path": "planning/evidence/m5-open-clauses-20261113.json",
+   "sha256": "2237686ea34b8db47cd3a12ef82909503dcf0901dd007f3486ad52763fbbba34"
+  },
+  {
+   "path": "planning/evidence/m7-acceptance-20261115.json",
+   "sha256": "74a97b216ea565751667c40c6a38c21b83f11005ef761cdfcc01bee7bbd8f6a1"
+  }
+ ],
+ "deployed_recall_before_window": {
+  "fact_snapshot": "20261115T082854Z-0f1501 (memories/USER.md holds the fact)",
+  "turns": [
+   {
+    "utc": "2026-11-15T08:28:35Z",
+    "status": 200,
+    "seconds": 8.2,
+    "memory": "USER.md in snapshot 20261115T082854Z-0f1501 holds the fact"
+   },
+   {
+    "utc": "2026-11-15T09:07:17Z",
+    "status": 200,
+    "seconds": 3.7,
+    "memory": "new conversation on boot 16a9f10ca9b8, after the redeploys of 08:29Z and 08:58Z"
+   }
+  ],
+  "kept": "time, status, seconds and the memory note of each turn; prompts and replies are not copied",
+  "recorded_in": "planning/evidence/m7-deployed-checks-20261115.json"
+ },
+ "check_rows": {
+  "t_mem_07_at_m5": {
+   "rows": [
+    {
+     "index": 115,
+     "clause": "Method, offline: memory record carries the source platform",
+     "status": "met",
+     "carried_to": ""
+    },
+    {
+     "index": 116,
+     "clause": "Method, deployed: teach a fact on Telegram",
+     "status": "not_run",
+     "carried_to": "M8"
+    },
+    {
+     "index": 117,
+     "clause": "Method qualifier: the taught fact is one that is not in the profile",
+     "status": "partly_met",
+     "carried_to": "M8"
+    },
+    {
+     "index": 118,
+     "clause": "Method, deployed: ask for the fact in the web UI and ask where it was told",
+     "status": "not_run",
+     "carried_to": "M8"
+    },
+    {
+     "index": 119,
+     "clause": "Pass: fact recalled in the web UI in 1 of 1 trial",
+     "status": "not_run",
+     "carried_to": "M8"
+    },
+    {
+     "index": 120,
+     "clause": "Pass: the answer names Telegram as the source",
+     "status": "not_run",
+     "carried_to": "M8"
+    },
+    {
+     "index": 121,
+     "clause": "Pass: startup log lists the enabled plugins",
+     "status": "not_run",
+     "carried_to": "M7"
+    },
+    {
+     "index": 122,
+     "clause": "Pass: startup log lists exactly 1 home path",
+     "status": "not_run",
+     "carried_to": "M7"
+    },
+    {
+     "index": 123,
+     "clause": "Purpose: one HERMES_HOME and one memory for all channels (web UI, Telegram, scheduler)",
+     "status": "not_run",
+     "carried_to": "M8"
+    },
+    {
+     "index": 124,
+     "clause": "Purpose, second half: with the source channel recorded",
+     "status": "partly_met",
+     "carried_to": "M8"
+    },
+    {
+     "index": 125,
+     "clause": "Mode offline, deployed; milestones M5, M8 (TEST_PLAN.md row)",
+     "status": "partly_met",
+     "carried_to": "M8"
+    }
+   ],
+   "recorded_in": "planning/evidence/m5-open-clauses-20261113.json"
+  },
+  "t_mem_07_at_m7": {
+   "rows": [
+    {
+     "index": 121,
+     "clause": "Startup log lists the enabled plugins",
+     "status": "pass_deployed",
+     "evidence": "plugins_enabled [a3_assistant, a3_memory] at each of 8 boots (m7-boot-reports)"
+    },
+    {
+     "index": 122,
+     "clause": "Startup log lists exactly 1 home path",
+     "status": "pass_deployed",
+     "evidence": "plugins_enabled homeCount 1, homes [/var/lib/a3/hermes] at each of 8 boots"
+    }
+   ],
+   "recorded_in": "planning/evidence/m7-acceptance-20261115.json"
+  }
+ }
+}

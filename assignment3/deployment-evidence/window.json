@@ -1,0 +1,553 @@
+{
+ "what": "Bounds of the 48-hour window, the start of the export and the nine verdicts of the reconciliation, copied from the stored records",
+ "instance": {
+  "name": "csci599-a3",
+  "region": "us-west2"
+ },
+ "window": {
+  "start_utc": "2026-11-15T09:20:57Z",
+  "end_utc": "2026-11-17T09:25:05Z",
+  "elapsed_seconds": 173048,
+  "elapsed": "48 h 4 min 8 s",
+  "required_seconds": 172800,
+  "length_rule": "end minus start at least 48 h 0 min 0 s (TEST_PLAN Section 13): met",
+  "start_recorded_in": "planning/evidence/m7-freeze-and-window-start-20261115.json",
+  "end_recorded_in": "planning/evidence/m9-window-end-20261117T092505Z.json",
+  "end_read_from": "date -u '+%Y-%m-%dT%H:%M:%SZ'"
+ },
+ "export": {
+  "recorded_in": "planning/evidence/m9-window-export-20261117T092509Z.json",
+  "started_utc": "2026-11-17T09:25:09Z",
+  "finished_utc": "2026-11-17T09:26:11Z",
+  "seconds_after_window_end": 4.0,
+  "complete": true,
+  "source_errors": [],
+  "kinds_present": {
+   "lifecycle": 357,
+   "heartbeat": 5708,
+   "routing": 235,
+   "job": 581,
+   "alert": 14,
+   "backup_or_restore": 11059,
+   "present": 6,
+   "of": 6
+  },
+  "files": [
+   {
+    "name": "logs-heartbeat",
+    "records": 2854,
+    "first_utc": "2026-11-15T09:21:01Z",
+    "last_utc": "2026-11-17T09:24:45Z",
+    "sha256": "9e05a18f571a6757f787874091a958037a6474ff3ff6b138f281f3d5b5d10545"
+   },
+   {
+    "name": "logs-lifecycle",
+    "records": 357,
+    "first_utc": "2026-11-15T09:37:05Z",
+    "last_utc": "2026-11-17T06:38:01Z",
+    "sha256": "1f098c1643959693081b937aefa45e5420c30d9a931d650b37f5edd8c4e0aa18"
+   },
+   {
+    "name": "logs-dependency-state",
+    "records": 66,
+    "first_utc": "2026-11-15T09:38:01Z",
+    "last_utc": "2026-11-17T06:39:16Z",
+    "sha256": "cbb85e5e0094d35743210bd3f361cc6462b457da3ec83ac543965802ef8a0ad2"
+   },
+   {
+    "name": "logs-job-run",
+    "records": 581,
+    "first_utc": "2026-11-15T09:21:22Z",
+    "last_utc": "2026-11-17T09:20:16Z",
+    "sha256": "32822fad46754a38970f55aee29a24a424c3cf56cafc700ca6ddd75269b567a7"
+   },
+   {
+    "name": "logs-routing",
+    "records": 235,
+    "first_utc": "2026-11-15T09:50:19Z",
+    "last_utc": "2026-11-17T07:17:14Z",
+    "sha256": "9c09875f09b5e02d3ffa45adb520f653b7e50ee647ff85221f682459f920f7f8"
+   },
+   {
+    "name": "logs-state-change",
+    "records": 17,
+    "first_utc": "2026-11-15T09:37:32Z",
+    "last_utc": "2026-11-17T06:37:36Z",
+    "sha256": "0c41c38e60e5b9e6af9f333fd1b0ad25472ae138b5a65a3577077997b5085ffe"
+   },
+   {
+    "name": "logs-web-request",
+    "records": 61,
+    "first_utc": "2026-11-15T09:22:23Z",
+    "last_utc": "2026-11-17T07:17:14Z",
+    "sha256": "7642ca4efcb50b09ad4dd1562a46e82767e0468a2a652f690844246d924c1654"
+   },
+   {
+    "name": "logs-marker",
+    "records": 113,
+    "first_utc": "2026-11-15T09:21:22Z",
+    "last_utc": "2026-11-17T06:37:33Z",
+    "sha256": "afb9ef8cb0440a3388140361c5ba1e1b17fa5f9effffd30fd1c636f36f550898"
+   },
+   {
+    "name": "logs-sync",
+    "records": 11042,
+    "first_utc": "2026-11-15T09:21:01Z",
+    "last_utc": "2026-11-17T09:24:51Z",
+    "sha256": "529173e3ffbe919ae7ac10d3b03e3ef880cfb14a99844677b506c2c31bf775fc"
+   },
+   {
+    "name": "logs-platform",
+    "records": 37,
+    "first_utc": "2026-11-15T09:37:11Z",
+    "last_utc": "2026-11-17T06:37:35Z",
+    "sha256": "445f0782b494845fb94033ed9dfde24eb86899634f4f67010d7b34f032996866"
+   },
+   {
+    "name": "logs-requests",
+    "records": 32,
+    "first_utc": "2026-11-15T09:22:23Z",
+    "last_utc": "2026-11-17T07:13:59Z",
+    "sha256": "67b371d2fdcab5a22445f408a425a3dda919eeafd4c821f3d739b6c8a663f07c"
+   },
+   {
+    "name": "logs-audit",
+    "records": 17,
+    "first_utc": "2026-11-15T09:37:35Z",
+    "last_utc": "2026-11-17T06:37:35Z",
+    "sha256": "02e665e99584cd3e6ee30a79a0811597d1fc75c7e13991d85e9ae93c08d8e59c"
+   },
+   {
+    "name": "instance-conditions",
+    "records": 4,
+    "first_utc": null,
+    "last_utc": null,
+    "sha256": "307f34329c96e1671129314185ffaaf82e9a0759c49dba6fdb7f0294ea30d3e4"
+   },
+   {
+    "name": "bucket-heartbeat",
+    "records": 2854,
+    "first_utc": "2026-11-15T09:21:01Z",
+    "last_utc": "2026-11-17T09:24:45Z",
+    "sha256": "9f4378c547fe2767970e1cf95f915149334dc66bbab604395b268c760e1e5009"
+   },
+   {
+    "name": "bucket-snapshots",
+    "records": 21,
+    "first_utc": null,
+    "last_utc": null,
+    "sha256": "692e1cfa52cf0be6e64f70d02ff4f7a5b13bd8dd8c2c9aead2dc19de08bf187e"
+   },
+   {
+    "name": "bucket-markers",
+    "records": 40,
+    "first_utc": null,
+    "last_utc": null,
+    "sha256": "478176cddc09f66369f7cac697d2532ab006da89832c4c2d5ba562e0c6bb2651"
+   },
+   {
+    "name": "ledger-activity",
+    "records": 639,
+    "first_utc": "2026-11-15T09:21:22Z",
+    "last_utc": "2026-11-17T09:25:16Z",
+    "sha256": "962c21b2758899e62a8f30fd6ddbad03cd04c2cea3794b87d11b94af7bd9301e"
+   },
+   {
+    "name": "ledger-deliveries",
+    "records": 34,
+    "first_utc": "2026-11-15T16:00:14Z",
+    "last_utc": "2026-11-17T02:05:21Z",
+    "sha256": "15f7f0c5e056fc86000319e8b65496438bcd7439b2e86ade39d2c1b2cea79499"
+   }
+  ],
+  "sanitizer": {
+   "ascii_verified": true,
+   "secret_shape_findings": 0,
+   "identifiers_left": 0
+  },
+  "privacy": {
+   "message_text_kept": false,
+   "audit_principals_kept": false,
+   "request_hosts_queries_and_addresses_kept": false,
+   "private_state_backups_copied": 0
+  },
+  "cloud_writes": 0
+ },
+ "reconciliation": {
+  "recorded_in": "planning/evidence/m9-window-reconciliation-20261117T092611Z.json",
+  "reconciled_utc": "2026-11-17T09:26:11Z",
+  "export_summary_sha256": "b529d86d606f81cadb2acca9357d03ab69e1971bf3b8f5f8e5b15022de18cd42",
+  "export_summary_sha256_equals_export_json": true,
+  "verdicts": [
+   {
+    "rule": "window_length",
+    "verdict": "pass"
+   },
+   {
+    "rule": "heartbeat_gaps",
+    "verdict": "pass"
+   },
+   {
+    "rule": "production_unchanged",
+    "verdict": "pass"
+   },
+   {
+    "rule": "jobs",
+    "verdict": "pass"
+   },
+   {
+    "rule": "incidents",
+    "verdict": "pass"
+   },
+   {
+    "rule": "local_reachability",
+    "verdict": "pass"
+   },
+   {
+    "rule": "skills",
+    "verdict": "pass"
+   },
+   {
+    "rule": "normal_use",
+    "verdict": "pass"
+   },
+   {
+    "rule": "export",
+    "verdict": "pass"
+   }
+  ],
+  "every_verdict_pass": true,
+  "window_void_conditions_seen": [],
+  "rules": [
+   {
+    "name": "window_length",
+    "verdict": "pass",
+    "start_utc": "2026-11-15T09:20:57Z",
+    "end_utc": "2026-11-17T09:25:05Z",
+    "end_source": "planning/evidence/m9-window-end-20261117T092505Z.json",
+    "seconds": 173048,
+    "length": "48 h 4 min 8 s",
+    "required_seconds": 172800,
+    "end_records": [
+     "planning/evidence/m9-window-end-20261117T092505Z.json"
+    ]
+   },
+   {
+    "name": "heartbeat_gaps",
+    "verdict": "pass",
+    "limits": {
+     "planned_restart_slot_seconds": 177.0,
+     "normal_seconds": 180.0
+    },
+    "expected_heartbeats_at_60_s": 2884,
+    "planned_restart_lines": 16,
+    "log_lines": {
+     "heartbeats": 2854,
+     "gaps": 2855,
+     "planned_restart_slots": 16,
+     "max_planned_seconds": 140.1,
+     "max_normal_seconds": 93.8,
+     "over_limit": []
+    },
+    "bucket_objects": {
+     "heartbeats": 2854,
+     "gaps": 2855,
+     "planned_restart_slots": 16,
+     "max_planned_seconds": 141.0,
+     "max_normal_seconds": 94.0,
+     "over_limit": []
+    }
+   },
+   {
+    "name": "production_unchanged",
+    "verdict": "pass",
+    "heartbeats_checked": 2854,
+    "image_digests": [
+     {
+      "value": "sha256:bbbe34dfee93183b88a413bfb7e89f8fd1788c130ef3f39910e20819aa4dbcaa",
+      "heartbeats": 2854
+     }
+    ],
+    "build_ids": [
+     {
+      "value": "ea440a929c8f",
+      "heartbeats": 2854
+     }
+    ],
+    "frozen_image_digest": "sha256:bbbe34dfee93183b88a413bfb7e89f8fd1788c130ef3f39910e20819aa4dbcaa",
+    "frozen_build_id": "ea440a929c8f",
+    "matches_freeze_record": true,
+    "audit": {
+     "lines": 17,
+     "system_event_replace_instance_without_principal": 17,
+     "operator_actions_with_principal": [],
+     "unexpected_without_principal": []
+    },
+    "restart_switch_in_heartbeats": {
+     "enabled": 2854
+    },
+    "secrets_changed_lines": []
+   },
+   {
+    "name": "jobs",
+    "verdict": "pass",
+    "definitions": {
+     "source": "src/a3_state/registration.py",
+     "timezone": "America/Los_Angeles",
+     "briefing_local": "08:00",
+     "recap_local": "18:00",
+     "watcher_schedule": "*/5 * * * *",
+     "daily_grace_minutes": 120,
+     "deployed_jobs_registered": [
+      {
+       "name": "a3-briefing",
+       "schedule": "0 8 * * *",
+       "timezone": "America/Los_Angeles"
+      },
+      {
+       "name": "a3-recap",
+       "schedule": "0 18 * * *",
+       "timezone": "America/Los_Angeles"
+      },
+      {
+       "name": "a3-watcher",
+       "schedule": "*/5 * * * *",
+       "timezone": "America/Los_Angeles"
+      }
+     ],
+     "deployed_matches_definitions": true
+    },
+    "briefing": {
+     "verdict": "pass",
+     "expected": 2,
+     "delivered": 2,
+     "open": 0,
+     "missed": 0,
+     "duplicate": 0,
+     "delivered_slots_without_claim_and_done_markers": []
+    },
+    "recap": {
+     "verdict": "pass",
+     "expected": 2,
+     "delivered": 2,
+     "open": 0,
+     "missed": 0,
+     "duplicate": 0,
+     "delivered_slots_without_claim_and_done_markers": []
+    },
+    "watcher": {
+     "verdict": "pass",
+     "rule": "every 300 s slot of */5 * * * * (America/Los_Angeles) from the first slot at or after the window start has exactly one scheduled run started inside it; a slot inside a restart gap without one is expected-missed and passes with a run within 300 s after boot_complete (catch-up)",
+     "runs": 577,
+     "runs_in_window_before_first_slot": 1,
+     "expected_slots": 577,
+     "matched_slots": 576,
+     "open_slots_at_export_end": [
+      "2026-11-17T09:25:00Z"
+     ],
+     "expected_missed_with_catch_up": [],
+     "missed_slots": [],
+     "duplicate_slots": [],
+     "outcomes": {
+      "silent": 565,
+      "delivered": 12
+     },
+     "catch_up_flag_runs": 0
+    },
+    "delivery_pairing": {
+     "verdict": "pass",
+     "rule": "each delivered run (job_run line, outcome delivered) has exactly one delivery record in the deliveries ledger, through its handed-over records or its execution id",
+     "ledger_snapshot_utc": "2026-11-17T09:25:53Z",
+     "delivered_runs": 16,
+     "by_status": {
+      "paired": 16
+     },
+     "by_job": {
+      "a3-briefing": 2,
+      "a3-watcher": 12,
+      "a3-recap": 2
+     },
+     "problems": [],
+     "pending": []
+    },
+    "duplicate_deliveries": {
+     "verdict": "pass",
+     "duplicate_handed_over_groups": [],
+     "executions_with_several_delivery_records": []
+    }
+   },
+   {
+    "name": "incidents",
+    "verdict": "pass",
+    "rule": "incidents are listed with UTC times; only a gap over its limit and an operator action are void conditions here (a platform-managed restart with automatic recovery is an incident, not a void condition)",
+    "count": 6,
+    "probe_non_2xx_inside_restart_gaps": 6,
+    "other_non_2xx_requests": {
+     "/v1/chat/completions 401": 7,
+     "/favicon.ico 404": 5,
+     "/apple-touch-icon-precomposed.png 404": 4,
+     "/apple-touch-icon.png 404": 4,
+     "/_ah/stop 503": 2,
+     "/api/jobs 404": 1
+    },
+    "items": 6
+   },
+   {
+    "name": "local_reachability",
+    "verdict": "pass",
+    "heartbeats_with_local_status": 2854,
+    "widest_interval_seconds": 140.1,
+    "limit_seconds": 300.0,
+    "statuses": {
+     "ok": 2853,
+     "starting": 1
+    },
+    "transitions": [
+     {
+      "between_utc": [
+       "2026-11-15T15:36:42.630916Z",
+       "2026-11-15T15:38:05.185652Z"
+      ],
+      "from": "ok",
+      "to": "starting",
+      "line": true
+     },
+     {
+      "between_utc": [
+       "2026-11-15T15:38:05.185652Z",
+       "2026-11-15T15:39:05.467359Z"
+      ],
+      "from": "starting",
+      "to": "ok",
+      "line": true
+     }
+    ],
+    "failure_transitions_without_a_line": [],
+    "unavailable_periods": [],
+    "dependency_state_lines_for_local_model": 0,
+    "router_local_availability_lines": 17
+   },
+   {
+    "name": "skills",
+    "verdict": "pass",
+    "rule": "each of the 5 skills at least 1 tool use in the window, the custom skill (deadline_radar) at least 2",
+    "turns_in_window": 57,
+    "skills": {
+     "calendar": {
+      "tool_uses_lower_bound": 28,
+      "turns": 17,
+      "tools": {
+       "calendar_list_events": 16,
+       "calendar_conflicts": 3,
+       "calendar_suggest_slot": 1,
+       "calendar_create_event": 8
+      },
+      "required": 1
+     },
+     "email": {
+      "tool_uses_lower_bound": 9,
+      "turns": 7,
+      "tools": {
+       "email_list_unread": 7,
+       "email_read": 2
+      },
+      "required": 1
+     },
+     "web_search": {
+      "tool_uses_lower_bound": 3,
+      "turns": 3,
+      "tools": {
+       "search_web": 3
+      },
+      "required": 1
+     },
+     "weather": {
+      "tool_uses_lower_bound": 4,
+      "turns": 4,
+      "tools": {
+       "weather_forecast": 4
+      },
+      "required": 1
+     },
+     "deadline_radar": {
+      "tool_uses_lower_bound": 8,
+      "turns": 4,
+      "tools": {
+       "deadline_list": 2,
+       "deadline_add": 2,
+       "deadline_due_soon": 3,
+       "deadline_done": 1
+      },
+      "required": 2
+     }
+    }
+   },
+   {
+    "name": "normal_use",
+    "verdict": "pass",
+    "rule": "each 24-hour window day at least 6 user turns, at least 3 through Telegram and 3 through the web UI",
+    "days": [
+     {
+      "day": 1,
+      "from_utc": "2026-11-15T09:20:57Z",
+      "to_utc": "2026-11-16T09:20:57Z",
+      "complete_in_export": true,
+      "telegram": 12,
+      "web_ui": 9,
+      "other": 0,
+      "verdict": "pass"
+     },
+     {
+      "day": 2,
+      "from_utc": "2026-11-16T09:20:57Z",
+      "to_utc": "2026-11-17T09:20:57Z",
+      "complete_in_export": true,
+      "telegram": 10,
+      "web_ui": 26,
+      "other": 0,
+      "verdict": "pass"
+     }
+    ]
+   },
+   {
+    "name": "export",
+    "verdict": "pass",
+    "since_equals_recorded_start": true,
+    "until_equals_recorded_end": true,
+    "started_within_60_minutes_after_end": true,
+    "kinds_present": {
+     "lifecycle": 357,
+     "heartbeat": 5708,
+     "routing": 235,
+     "job": 581,
+     "alert": 14,
+     "backup_or_restore": 11059,
+     "present": 6,
+     "of": 6
+    },
+    "all_six_kinds_present": true,
+    "sanitizer_clean": true,
+    "all_sources_read": true,
+    "source_errors": []
+   }
+  ]
+ },
+ "sources": [
+  {
+   "path": "planning/evidence/m9-window-end-20261117T092505Z.json",
+   "sha256": "1cb5611406bd9f274c8e6a9808d3c835e400bd02ff725c1115c9f4698cd54711"
+  },
+  {
+   "path": "planning/evidence/m9-window-export-20261117T092509Z.json",
+   "sha256": "b529d86d606f81cadb2acca9357d03ab69e1971bf3b8f5f8e5b15022de18cd42"
+  },
+  {
+   "path": "planning/evidence/m9-window-reconciliation-20261117T092611Z.json",
+   "sha256": "39d4b1da0c2d044252131b751c40eb56abce2b681e4553b9447edb4816b228fd"
+  },
+  {
+   "path": "planning/evidence/m7-freeze-and-window-start-20261115.json",
+   "sha256": "5e32ccb72bd6db2e6f9c65d608470195ba1039e62cc52246085555e6c5eb55c6"
+  }
+ ]
+}
