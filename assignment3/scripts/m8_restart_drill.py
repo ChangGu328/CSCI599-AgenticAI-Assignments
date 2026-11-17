@@ -76,6 +76,7 @@ QUERY_TIMEOUT_SECONDS = 120.0
 HEALTH_TIMEOUT_SECONDS = 15.0
 CHAT_TIMEOUT_SECONDS = 120.0
 LOCAL_PROMPT = "What is 12 times 9?"
+WARMUP_PROMPT = "Hi"
 LOCAL_ANSWER = "108"
 CLOUD_PROMPT = "Explain step by step why the sky is blue."
 TEACH_TEMPLATE = (
@@ -100,14 +101,16 @@ def new_word() -> str:
     return f"quillfern-{secrets_module.token_hex(3)}"
 
 
-def chat(tools: Tools, prompt: str) -> dict[str, Any]:
+def chat(tools: Tools, prompt: str, history: Sequence[Mapping[str, str]] = ()) -> dict[str, Any]:
     if tools.http is None:
         return {"status": 0, "seconds": None, "reply": "", "error": "no http client"}
+    payload: dict[str, Any] = dict(common.chat_payload(prompt, model=tools.settings.chat_model))
+    payload["messages"] = [dict(turn) for turn in history] + list(payload["messages"])
     result = tools.http.request(
         "POST",
         common.CHAT_PATH,
         timeout=CHAT_TIMEOUT_SECONDS,
-        payload=common.chat_payload(prompt, model=tools.settings.chat_model),
+        payload=payload,
         headers=common.bearer(tools.settings.api_key) if tools.settings.api_key else None,
     )
     return {
@@ -259,8 +262,19 @@ def run_cycle(index: int, word: str, laptop: str, tools: Tools) -> dict[str, Any
     after_status, after_health = health(tools)
     boot_after = common.health_field(after_health, "bootId")
     recall = chat(tools, RECALL_PROMPT)
+    # The first message of a conversation carries Hermes's per-turn notes and is routed on
+    # that text (planning/evidence/m8-routing-first-turn-20261117.json), so the local turn
+    # is the second message of its conversation, after a neutral first message.
+    warmup = chat(tools, WARMUP_PROMPT)
     local_sent = tools.clock.now()
-    local = chat(tools, LOCAL_PROMPT)
+    local = chat(
+        tools,
+        LOCAL_PROMPT,
+        (
+            {"role": "user", "content": WARMUP_PROMPT},
+            {"role": "assistant", "content": str(warmup["reply"])},
+        ),
+    )
     cloud = chat(tools, CLOUD_PROMPT)
     boots = log_lines(tools, common.KIND_BOOT_COMPLETE, stop_at)
     beats = log_lines(tools, KIND_HEARTBEAT, stop_at - timedelta(minutes=5))
@@ -378,7 +392,8 @@ def plan_lines(index: int, laptop: str, settings: Any) -> list[str]:
         f"4. Start: {common.shell_text(common.instance_start(settings))}",
         f"5. Wait {BOOT_SETTLE_SECONDS:g} s once, then describe and GET /health (200, new bootId)",
         f"6. Memory recall in a new conversation: {RECALL_PROMPT!r}",
-        f"7. Local turn {LOCAL_PROMPT!r}: reply holds {LOCAL_ANSWER}; route_result served by "
+        f"7. Local turn {LOCAL_PROMPT!r} as the second message after {WARMUP_PROMPT!r}: reply "
+        f"holds {LOCAL_ANSWER}; route_result served by "
         f"{GEMMA_TAG} (laptop on)",
         f"8. Cloud turn {CLOUD_PROMPT!r}: a reply (the T-REL-08 restart clause)",
         "9. Logs: boot_complete (restart duration), heartbeat gap, registration (exactly "
