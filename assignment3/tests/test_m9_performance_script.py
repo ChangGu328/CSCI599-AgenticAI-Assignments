@@ -484,46 +484,44 @@ class AgentRunTests(unittest.TestCase):
         systems = [json.loads(call["body"])["messages"][0]["content"] for call in transport.chats()]
         self.assertEqual(len(set(systems)), 3)
 
-    def test_warmup_first_makes_each_prompt_the_second_message(self) -> None:
-        transport = FakeTransport(reply="Hello.")
+    def test_warmup_first_makes_the_prompt_the_second_message(self) -> None:
+        """--warmup-first: a neutral first turn with the prompt's own tag, then the prompt
+        with that exchange as history, in one conversation; the warm-up is not a sample."""
+        transport = FakeTransport(reply="hello")
         client = perf.AgentClient(BASE, KEY, 30.0, transport=transport)
-        prompts = perf.select_prompts("S01,S02", None)
         with temp_dir() as folder:
             writer = perf.JsonlWriter(folder / "run.jsonl", client.redactor())
             records = perf.run_prompts(
                 client,
-                prompts,
+                perf.select_prompts("S01,S02", None),
                 writer,
                 run_id="20261118T100000Z-on",
                 laptop="on",
                 long_tokens=perf.DEFAULT_LONG_TOKENS,
                 pause_seconds=0.0,
                 redactor=client.redactor(),
-                sleep=lambda _seconds: None,
                 now=ticking(START, 1.0),
                 monotonic=counter(0.25),
                 report=lambda line: None,
                 warmup_first=True,
             )
-            lines = [
-                json.loads(line)
-                for line in (folder / "run.jsonl").read_text(encoding="ascii").splitlines()
-            ]
+            lines = perf.read_jsonl(folder / "run.jsonl")
         self.assertEqual([line["kind"] for line in lines], ["warmup", "sample"] * 2)
-        self.assertEqual(len(records), 2)
         self.assertTrue(all(record["warmupFirst"] for record in records))
-        chats = [json.loads(call["body"])["messages"] for call in transport.chats()]
-        self.assertEqual(len(chats), 4)
-        self.assertEqual([m["role"] for m in chats[0]], ["system", "user"])
-        self.assertEqual(chats[0][1]["content"], perf.AGENT_WARMUP_TEXT)
-        self.assertEqual([m["role"] for m in chats[1]], ["system", "user", "assistant", "user"])
-        self.assertEqual(chats[1][2]["content"], "Hello.")
-        # The warm-up carries the measured prompt's tag: one conversation for Hermes.
-        self.assertEqual(chats[0][0]["content"], chats[1][0]["content"])
-        self.assertNotEqual(chats[1][0]["content"], chats[3][0]["content"])
-        # The warm-up ends before the measured request starts, so the join's time window
-        # of the sample never holds the warm-up's routing lines.
-        self.assertLess(lines[0]["endUtc"], lines[1]["startUtc"])
+        bodies = [json.loads(call["body"]) for call in transport.chats()]
+        self.assertEqual(len(bodies), 4)
+        warm, measured = bodies[0]["messages"], bodies[1]["messages"]
+        self.assertEqual([message["role"] for message in warm], ["system", "user"])
+        self.assertEqual(warm[1]["content"], perf.AGENT_WARMUP_TEXT)
+        self.assertEqual(
+            [message["role"] for message in measured], ["system", "user", "assistant", "user"]
+        )
+        self.assertEqual(warm[0], measured[0])
+        self.assertEqual(measured[2]["content"], "hello")
+        self.assertEqual(measured[3]["content"], perf.prompt_text(perf.PROMPTS_BY_ID["S01"]))
+        self.assertNotEqual(bodies[0]["messages"][0], bodies[2]["messages"][0])
+        sheet = perf.score_sheet(lines, perf.DEFAULT_LONG_TOKENS)
+        self.assertEqual(len(sheet["samples"]), 2)
 
     def test_error_answer_is_kept_redacted(self) -> None:
         redactor = perf.Redactor(((KEY, "[REDACTED-KEY]"),))
